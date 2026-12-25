@@ -459,13 +459,11 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         refuse(EDIT, "neutral.tsv line") { work(props { it.replace("ro.x.a 1", "ro.x.a 2") }) }
         refuse(EDIT, "neutral.tsv line") { work(props("ab_model_prop_y.txt")) }
 
-        // A label alone, a directory that keeps the one it has, and one beside the system directory.
-        work(desk { rows.add(20, "logger|label|-|etc/again.rc|-|-|-|-|u:object_r:system_lib_file:s0"); rows.add(21, "logger|directory|-|lib|-|0700|0|0|-"); rows.add(22, "logger|directory|-|/lost+found|-|0755|0|0|-") }).let { other ->
-            check(other.after.getValue("system/etc/again.rc")!!.attributes == LayerDesk.file("again\n", label = "u:object_r:system_lib_file:s0").first.attributes && "system/etc/again.rc" !in other.contents)
+        // A directory that keeps the one it has, and one beside the system directory.
+        work(desk { rows.add(20, "logger|directory|-|lib|-|0700|0|0|-"); rows.add(21, "logger|directory|-|/lost+found|-|0755|0|0|-") }).let { other ->
             check(other.after.getValue("system/lib") == LayerDesk.folder("0700", label = "u:object_r:system_lib_file:s0").first && other.after.getValue("lost+found") == LayerDesk.folder().first)
         }
         desk { rows.add(20, "logger|directory|-|etc/new|-|0755|0|0|-") }.let { refuse(LABEL, "neutral.tsv line", "system/etc/new") { work(it) } }
-        desk { rows.add(20, "logger|label|-|etc/again.rc|-|-|-|-|u:object_r:neutral_other:s0") }.let { refuse(LABEL, "neutral.tsv line", "system/etc/again.rc") { work(it) } }
         // Two lists do the same as one.
         check(work(desk { files["below.txt"] = LayerDesk.removal("etc/old.conf"); files["remove.txt"] = LayerDesk.removal("app/Old"); rows.add(1, "remove|remove|-|.|below.txt|-|-|-|-") }).after == work(desk()).after)
         "refused"

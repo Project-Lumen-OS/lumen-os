@@ -78,7 +78,7 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         }
         walk("recipes", model.recipe, emptyList())
         val merged = merged(rows)
-        val used = merged.mapNotNull { it.attributes?.label ?: it.value.takeIf { _ -> it.operation == LayerOperation.LABEL } }.map(LayerPlan::type).toSet()
+        val used = merged.mapNotNull { it.attributes?.label }.map(LayerPlan::type).toSet()
         return LayerPlan(model, types intersect used, tables, merged, LayerReadings(merged, files), unfixed, duties.filter { it.recipe == model.recipe && model.holds(it.condition) }, left.filter { it.recipe == model.recipe && model.holds(it.condition) }).also(::consistent)
     }
 
@@ -106,20 +106,20 @@ internal class LayerTables private constructor(private val directory: Path, /** 
             ImageAttributes(mode, id("uid"), id("gid"), label)
         }
         // A word that names an input stands for the name of that file, as in the texts.
-        val value = if (operation == LayerOperation.LABEL) label else if (line.has("value")) text(line["value"], "$at value").let { model.expand(it, "$at value") { word -> if (this.files.knows(word)) LayerInput(word).name else word } } else null
+        val value = if (line.has("value")) text(line["value"], "$at value").let { model.expand(it, "$at value") { word -> if (this.files.knows(word)) LayerInput(word).name else word } } else null
         return LayerRow(table.name, line.line, operation, editor?.word, if (operation.changes || editor != null) LayerMoment.NOW else LayerMoment.entries.single { it.word == line["by"] }, place, sources, value, line["by"] == LayerPlan.OVER, attributes)
     }
 
-    /** A recipe can make a directory in one row and label it in another, also in one of its parts. Together they are one row, in the place of the first. */
+    /** A recipe and its parts can name the same directory, one of them without its label. Together they are one row, in the place of the first. */
     private fun merged(rows: List<LayerRow>): List<LayerRow> {
         val all = mutableListOf<LayerRow>()
         for (row in rows) {
-            val at = if (row.operation == LayerOperation.DIRECTORY || row.operation == LayerOperation.LABEL) all.indexOfFirst { it.operation == LayerOperation.DIRECTORY && it.path == row.path } else -1
+            val at = if (row.operation == LayerOperation.DIRECTORY) all.indexOfFirst { it.operation == LayerOperation.DIRECTORY && it.path == row.path } else -1
             if (at < 0) { all += row; continue }
             val first = all[at]
             val before = first.attributes!!
-            val label = if (row.operation == LayerOperation.LABEL) row.value else row.attributes!!.label
-            layerNeed((label == null || before.label == null || label == before.label) && (row.attributes == null || row.attributes.copy(label = null) == before.copy(label = null)), DUPLICATE, "${row.where}: another answer than ${first.where}")
+            val label = row.attributes!!.label
+            layerNeed((label == null || before.label == null || label == before.label) && row.attributes.copy(label = null) == before.copy(label = null), DUPLICATE, "${row.where}: another answer than ${first.where}")
             all[at] = first.copy(attributes = before.copy(label = before.label ?: label))
         }
         return all
@@ -360,7 +360,7 @@ internal class LayerTables private constructor(private val directory: Path, /** 
             val placed = operation in setOf(LayerOperation.DIRECTORY, LayerOperation.FILE, LayerOperation.EMPTY) || editor?.placed == true
             expect(placed, "mode", "uid", "gid")
             // A directory can get its label from another row, or keep the one that it has.
-            expect(if (operation == LayerOperation.DIRECTORY) null else placed || operation == LayerOperation.LABEL, "label")
+            expect(if (operation == LayerOperation.DIRECTORY) null else placed, "label")
             return result
         }
 

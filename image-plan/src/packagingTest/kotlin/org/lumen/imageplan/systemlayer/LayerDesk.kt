@@ -59,7 +59,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
     /** The condition of the rows with a [tag]. */
     private fun condition(tag: String) = if (tag == "props") "xgimi" else if (tag in included && tag != "mkdir2") "*" else "pub"
 
-    /** tag, operation, by, path, source, mode, uid, gid, label and, if there is one, value. The tag says in which table the row stands and under which condition. With two tags a directory gets its label in a row of its own. */
+    /** tag, operation, by, path, source, mode, uid, gid, label and, if there is one, value. The tag says in which table the row stands and under which condition. With two tags a directory stands in two rows, and only the second one has its label. */
     val rows = mutableListOf("remove|remove|-|.|remove.txt|-|-|-|-", "mkdir2,label2|directory|-|etc/neutral|-|0755|0|0|$SYSTEM", "mkdir2,label3|directory|-|etc/neutral/deep|-|0755|0|0|$LIB",
         "exists|present|-|etc/scale.rc|-|-|-|-|-", "scale|file|-|etc/scale.rc|scale.rc|0644|0|0|$SYSTEM", "again|file|-|etc/again.rc|again.rc|0644|0|0|$SYSTEM",
         "script|file|-|etc/neutral/logger.sh|logger.sh|0755|0|0|$SYSTEM", "extra|file|-|product/usr/keylayout/Extra.kl|Extra.kl|0644|0|0|$SYSTEM",
@@ -103,7 +103,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
                 val tags = cells[0].split(',')
                 fun put(operation: String, attributes: List<String>) { written += (listOf(condition(tags[0]), operation) + cells.subList(2, 4) + file(cells[4]) + cells.drop(9).joinToString("|").ifEmpty { "-" } + attributes).joinToString("\t") }
                 places[row] = table to written.size + 1
-                if (cells[1] == "directory" && tags.size == 2) { put("directory", cells.subList(5, 8) + "-"); put("label", listOf("-", "-", "-", cells[8])) } else put(cells[1], cells.subList(5, 9))
+                if (cells[1] == "directory" && tags.size == 2) { put("directory", cells.subList(5, 8) + "-"); put("directory", cells.subList(5, 9)) } else put(cells[1], cells.subList(5, 9))
             }
             if (!inPart && written.none { "\tinclude\t" in it }) include()
             Files.write(table, written)

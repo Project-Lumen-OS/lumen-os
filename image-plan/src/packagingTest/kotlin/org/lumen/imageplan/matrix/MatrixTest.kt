@@ -203,7 +203,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         val home = packages.first { it.startsWith("priv-app/LumenHome/") }
         val desk = desk {
             add("below", "file|-|etc/scale.rc/below.conf|conf.txt|0644|0|0|u:object_r:system_file:s0")
-            add("package", "label|-|$home|-|-|-|-|u:object_r:system_file:s0")
+            add("package", "append|-|$home|more.cil|-|-|-|-")
             add("above", "empty|-|priv-app|-|0644|0|0|u:object_r:system_file:s0")
             add("twice", "file|-|etc/again.rc|conf.txt|0644|0|0|u:object_r:system_file:s0")
             add("over", "file|-|etc/policy.cil|conf.txt|0644|0|0|u:object_r:system_file:s0")
@@ -214,7 +214,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
                 add("$name-rm", "remove|-|etc/$name.cil|-|-|-|-|-")
                 if (name == "anew") add("$name-file", "file|-|etc/$name.cil|conf.txt|0644|0|0|u:object_r:system_file:s0")
                 add("$name-more", "append|-|etc/$name.cil|more.cil|-|-|-|-")
-                add("$name-label", "label|-|etc/$name.cil|-|-|-|-|u:object_r:system_file:s0")
+                add("$name-line", "line|-|etc/$name.cil|-|-|-|-|-|x")
                 add("$name-ask", "present|-|etc/$name.cil|-|-|-|-|-")
             }
         }
@@ -225,7 +225,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
             *below.map { listOf(MatrixIssue.PATH) + place("above") + "$it is a package below" }.toTypedArray(), listOf(MatrixIssue.PATH) + place("package") + "lies below priv-app",
             listOf(LayerIssue.DUPLICATE) + place("twice") + "", listOf(MatrixIssue.ORDER) + place("over") + "placed over the work of neutral.tsv line ${desk.at(desk.row("append")).second}",
             listOf(MatrixIssue.ORDER) + place("late") + "goes after more.tsv", listOf(MatrixIssue.ORDER) + place("gone") + "below etc/stale",
-            *listOf("more", "label", "ask").map { listOf(MatrixIssue.ORDER) + place("off-$it") + "etc/off.cil was removed by neutral.tsv line ${desk.at(desk.row("off-rm")).second}" }.toTypedArray())
+            *listOf("more", "line", "ask").map { listOf(MatrixIssue.ORDER) + place("off-$it") + "etc/off.cil was removed by neutral.tsv line ${desk.at(desk.row("off-rm")).second}" }.toTypedArray())
         // The list of the privileged apps rests on everything before it.
         val behind = desk { add("late", "remove|-|etc/old.conf|-|-|-|-|-"); rows.add(rows.removeAt(rows.size - 2)) }
         expect(ask(behind), listOf(LayerIssue.EDITS) + at(behind.at(behind.row("list"))).toList() + "")
@@ -328,7 +328,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         /** The problems that the sound tables do not have. */
         fun more(issue: Any, table: String, what: String, model: String, rows: List<List<String>>) = (rows.filter { it[0] != "FAILED" } - sound.toSet()).let { new -> check(new.any { it[0] == "$issue" && it[1] == model && it[2] == table && what in it[4] }) { "no $issue $table $what in $new" }; named++; new }
         fun unused(table: String, what: String) = check(sound.any { it[0] == "UNUSED" && it[2] == table && what in it[4] }) { "$what: $sound" }.also { named++ }
-        unused("layer/recipes", "an editor bluetooth,"); unused("layer/recipes", "an operation only,"); unused("layer/recipes", "a word RELEASE_NUMBER,")
+        unused("layer/recipes", "an editor bluetooth,"); unused("layer/recipes", "an operation no-name,"); unused("layer/recipes", "a word RELEASE_NUMBER,")
         unused("layer/models.tsv", "a word BC_SHA,"); unused("layer/recipes", "an operation of check prop-is,"); unused("layer/FORMAT.md", "does not name `append`")
         check(sound.none { "an editor power-keys," in it[4] || "an operation append," in it[4] || "a word MPROPF," in it[4] }) { "$sound" }
         check(ask(desk().also { Files.writeString(it.layer.resolve("FORMAT.md"), "`append`\n") }).none { "`append`" in it[4] })

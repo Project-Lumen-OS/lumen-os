@@ -125,7 +125,6 @@ system directory, `.` is this directory. The `mode` of a script below `etc/` is 
 | --- | --- |
 | `include` | source = the name of a part: `arm64_layer` is `parts/arm64_layer.tsv` |
 | `directory` | path mode uid gid, label or `-`. `/name` is a directory beside the system directory |
-| `label` | path label |
 | `file`, `empty` | path mode uid gid label, source for `file`. by = `over` for a file in the place of one from an earlier row |
 | `remove` | path, or `.` with source = the removal list, see below |
 | `append` | path source, the content of the source behind that of the file |
@@ -136,7 +135,7 @@ system directory, `.` is this directory. The `mode` of a script below `etc/` is 
 | `link` `no-name` | path, value = the target, a pattern with `*` |
 
 In the rows from `present` on `by` says which tree is meant: `-` as the rows before left it, `base`, or `final`, the finished one with the
-packages in it. A row that changes something never comes after a `final` one. `directory` and `label` rows of one path become one row.
+packages in it. A row that changes something never comes after a `final` one. Two `directory` rows of one path become one row.
 A package has no row here, it is in the application plan. Neither has the directory that it has for itself: `PackDirectories` in `PackLayer.kt` says its mode, owner and label once for every image,
 and nothing else can. The rows work in their order: what a later one asks or changes is the tree as the earlier ones left it. Two equal `check` rows
 with no change between them are a mistake. So is a row that asks for a file as an earlier row has placed it: the plan says that.

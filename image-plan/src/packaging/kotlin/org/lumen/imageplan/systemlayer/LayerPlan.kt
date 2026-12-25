@@ -14,7 +14,7 @@ import org.lumen.imageplan.systemlayer.LayerIssue.*
  * From PRESENT on they change nothing. They only ask, and CHECK is a question that needs a function of its own.
  */
 internal enum class LayerOperation {
-    DIRECTORY, FILE, EMPTY, LABEL, REMOVE, APPEND, EDIT,
+    DIRECTORY, FILE, EMPTY, REMOVE, APPEND, EDIT,
     PRESENT, ABSENT, LINK, LINE, LINE_START, NO_LINE, NO_NAME, CHECK;
 
     val word = name.lowercase().replace('_', '-')

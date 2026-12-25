@@ -8,7 +8,7 @@ import org.lumen.imageplan.systemlayer.LayerPlan
 import org.lumen.imageplan.systemlayer.LayerRow
 
 /** What works on a node that has to be there, or asks for one. */
-private val standing = setOf(LayerOperation.APPEND, LayerOperation.LABEL, LayerOperation.EDIT, LayerOperation.PRESENT, LayerOperation.LINK, LayerOperation.LINE, LayerOperation.LINE_START)
+private val standing = setOf(LayerOperation.APPEND, LayerOperation.EDIT, LayerOperation.PRESENT, LayerOperation.LINK, LayerOperation.LINE, LayerOperation.LINE_START)
 
 /** Something that is wrong with [row], whatever the base has. [what] names another row the way that the reader knows it. */
 internal class MatrixRow(val issue: MatrixIssue, val row: LayerRow, val what: ((LayerRow) -> String) -> String)

@@ -142,7 +142,6 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
             }
             LayerOperation.FILE -> place(row, path, LayerContent(inputs[row.input]))
             LayerOperation.EMPTY -> place(row, path, LayerContent(ByteArray(0)))
-            LayerOperation.LABEL -> there(row, path).let { put(row, path, it.payload, typed(row, path, it.attributes.copy(label = row.value))) }
             LayerOperation.REMOVE -> { there(row, path); remove(row, inside(path)) }
             LayerOperation.APPEND -> rewrite(row, path, LayerContent(content(row, path) + inputs[row.input]))
             else -> edited(row, path)
