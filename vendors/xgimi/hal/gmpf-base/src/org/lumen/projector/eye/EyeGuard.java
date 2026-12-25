@@ -276,10 +276,11 @@ public final class EyeGuard {
     private static void apply(String why) {
         Cover want = interactive() ? sRequest.cover() : Cover.NONE;
         if (want == sShown) return;
-        hide(why);
-        if (want != Cover.NONE) show(want, why);
+        if (want == Cover.NONE) hide(why);
+        else show(want, why);
     }
 
+    /** The new window is there before the old one goes. */
     private static void show(Cover what, String why) {
         boolean layer = what == Cover.LIGHT_OFF;
         View v = layer ? new KeyLayer(sApp) : new Mask(sApp, what);
@@ -292,11 +293,17 @@ public final class EyeGuard {
             return;
         }
         Log.i(TAG, "mask up (" + why + "): " + what);
+        remove(sView);
         sView = v;
         sShown = what;
         KEYS.reset();
         v.requestFocus();
-        if (what == Cover.LIGHT_DOWN) Family.eyeWatchdog(true);
+        Family.eyeWatchdog(what == Cover.LIGHT_DOWN);
+    }
+
+    private static void remove(View v) {
+        if (v == null) return;
+        try { OverlayHost.get(sApp).removeStatic(v); } catch (Throwable t) { Log.w(TAG, "remove: " + t); }
     }
 
     /** Removes the mask / layer and disarms the watchdog. Sends no 148. */
@@ -306,9 +313,7 @@ public final class EyeGuard {
         sView = null;
         sShown = Cover.NONE;
         Log.i(TAG, "mask removed (" + why + ")");
-        if (v != null) {
-            try { OverlayHost.get(sApp).removeStatic(v); } catch (Throwable t) { Log.w(TAG, "remove: " + t); }
-        }
+        remove(v);
         Family.eyeWatchdog(false);
     }
 

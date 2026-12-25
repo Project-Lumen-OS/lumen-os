@@ -11,6 +11,7 @@ import android.os.PowerManager;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -18,7 +19,9 @@ import java.util.List;
 
 import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.ui.OverlayHost;
+import org.robolectric.shadow.api.Shadow;
 import org.robolectric.shadows.ShadowSystemProperties;
+import org.robolectric.shadows.ShadowWindowManagerImpl;
 import org.robolectric.util.ReflectionHelpers;
 
 /**
@@ -133,6 +136,11 @@ final class Eyes {
 
     private static View window() { return ReflectionHelpers.getStaticField(EyeGuard.class, "sView"); }
 
+    /** The windows of the app on the screen. */
+    private int attached() {
+        return ((ShadowWindowManagerImpl) Shadow.extract(app.getSystemService(WindowManager.class))).getViews().size();
+    }
+
     private static String words(View v) {
         if (v instanceof TextView) return ((TextView) v).getText() + "\n";
         StringBuilder out = new StringBuilder();
@@ -234,10 +242,22 @@ final class Eyes {
         press(KeyEvent.KEYCODE_BACK);
         world.pass(20_000);
         uncovered("the user wants the picture");
+        prop(READER, "ready");
+        world.pass(2 * A_LOOK);
+        prop(READER, "down");
+        world.pass(2 * A_LOOK);
+        covered("it dies again", "eye_unavailable");
+        int[] windows = {-1};                                       // how many are there when this one has gone
+        window().addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) {}
+
+            @Override public void onViewDetachedFromWindow(View v) { windows[0] = attached(); }
+        });
         prop(HEARD, "mask");
         prop(READER, "ready");
         world.pass(2 * A_LOOK);
         covered("the reader is back, and somebody is there");
+        assertWithMessage("no picture between the two windows").that(windows[0]).isEqualTo(1);
         prop(READER, "down");
         world.pass(2 * A_LOOK);
         covered("it dies meanwhile");
