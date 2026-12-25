@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Kazakh translation of res/values/strings.xml. -->
 <resources>
-    <string name="app_name">Экранды қайталау</string>
     <string name="status_off">Өшірулі. Телефондар мен компьютерлер проекторды көрмейді.</string>
     <string name="status_starting">Іске қосылуда</string>
     <string name="status_ready">Дайын. Телефондар мен компьютерлер проекторды %1$s деп көреді.</string>
@@ -9,14 +8,12 @@
     <string name="status_unsupported">Бұл проекторда Wi‑Fi Direct қолжетімсіз.</string>
     <string name="status_waiting_wifi">Wi‑Fi қосылуын күтудеміз.</string>
     <string name="status_restarting">Wi‑Fi Direct жауап беруді тоқтатты. Қайта іске қосып жатырмыз.</string>
-    <string name="status_no_answer">Wi‑Fi Direct жауап бермейді. Проекторды қайта іске қосыңыз. AirPlay мен DLNA жұмыс істейді.</string>
-    <string name="status_connect_broken">Телефондар проекторды көреді, бірақ жүйенің бұл нұсқасы қосылуды әлі аяқтай алмайды. AirPlay мен DLNA жұмыс істейді.</string>
-    <string name="status_in_use">%1$s экраны көрсетілуде</string>
+    <string name="status_no_answer">Wi‑Fi Direct жауап бермейді. Проекторды қайта іске қосыңыз.</string>
+    <string name="status_connect_broken">Телефондар проекторды көреді, бірақ жүйенің бұл нұсқасы қосылуды әлі аяқтай алмайды.</string>
     <string name="quality_1080_60">1080p дейін, секундына 60 кадр</string>
     <string name="quality_1080_30">1080p дейін, секундына 30 кадр</string>
     <string name="quality_720">720p дейін</string>
     <string name="notif_ready">%1$s ретінде экранды қабылдауға дайын</string>
-    <string name="notif_in_use">%1$s экраны көрсетілуде</string>
     <string name="prompt_title">%1$s өз экранын көрсеткісі келеді</string>
     <string name="prompt_hint">Сол құрылғының суреті мен дыбысы проекторда ойнатылады.</string>
     <string name="prompt_allow">Рұқсат ету</string>

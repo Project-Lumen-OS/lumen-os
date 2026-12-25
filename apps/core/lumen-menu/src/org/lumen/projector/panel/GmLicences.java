@@ -12,9 +12,9 @@ public final class GmLicences {
     private GmLicences() {}
 
     /**
-     * The written offer of the GPL-3.0 AirPlay receiver (org.lumen.airplay, UxPlay based) that every image ships: its
-     * Corresponding Source is attached to every Lumen OS release (tools/devices/airplay_source.py) at the same place as
-     * the image, and its licence texts are in the app (Screen casting, Licences).
+     * The written offer of the GPL-3.0 AirPlay receiver (org.lumen.airplay, UxPlay based), an app of Lumen Store that
+     * the images carried before: its Corresponding Source is attached to every Lumen OS release
+     * (tools/devices/airplay_source.py), and its licence texts are in the app (Screen casting, Licences).
      */
     static final String AIRPLAY_SOURCE = "The AirPlay receiver (org.lumen.airplay) is free software under the GNU General "
             + "Public License version 3 (GPL-3.0). It is built on UxPlay (https://github.com/FDH2/UxPlay, GPL-3.0) and "

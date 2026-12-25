@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Turkish translation of res/values/strings.xml. -->
 <resources>
-    <string name="app_name">Ekran yansıtma</string>
     <string name="status_off">Kapalı. Telefonlar ve bilgisayarlar bu projektörü görmez.</string>
     <string name="status_starting">Başlatılıyor</string>
     <string name="status_ready">Hazır. Telefonlar ve bilgisayarlar bu projektörü %1$s olarak görür.</string>
@@ -9,14 +8,12 @@
     <string name="status_unsupported">Bu projektörde Wi‑Fi Direct kullanılamıyor.</string>
     <string name="status_waiting_wifi">Wi‑Fi bağlantısı bekleniyor.</string>
     <string name="status_restarting">Wi‑Fi Direct yanıt vermeyi bıraktı. Yeniden başlatılıyor.</string>
-    <string name="status_no_answer">Wi‑Fi Direct yanıt vermiyor. Projektörü yeniden başlatın. AirPlay ve DLNA çalışmaya devam ediyor.</string>
-    <string name="status_connect_broken">Telefonlar bu projektörü görüyor, ancak bu sistem sürümü bağlantıyı henüz tamamlayamıyor. AirPlay ve DLNA çalışıyor.</string>
-    <string name="status_in_use">%1$s ekranı gösteriliyor</string>
+    <string name="status_no_answer">Wi‑Fi Direct yanıt vermiyor. Projektörü yeniden başlatın.</string>
+    <string name="status_connect_broken">Telefonlar bu projektörü görüyor, ancak bu sistem sürümü bağlantıyı henüz tamamlayamıyor.</string>
     <string name="quality_1080_60">1080p\'ye kadar, saniyede 60 kare</string>
     <string name="quality_1080_30">1080p\'ye kadar, saniyede 30 kare</string>
     <string name="quality_720">720p\'ye kadar</string>
     <string name="notif_ready">%1$s olarak ekran almaya hazır</string>
-    <string name="notif_in_use">%1$s ekranı gösteriliyor</string>
     <string name="prompt_title">%1$s ekranını göstermek istiyor</string>
     <string name="prompt_hint">O cihazın görüntüsü ve sesi projektörde oynatılacak.</string>
     <string name="prompt_allow">İzin ver</string>

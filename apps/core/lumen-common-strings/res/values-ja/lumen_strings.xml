@@ -17,11 +17,13 @@
     <string name="lumen_airplay_receiver">AirPlay レシーバー</string>
     <string name="lumen_all_settings">すべての設定</string>
     <string name="lumen_ambient_speaker">アンビエントスピーカー</string>
+    <string name="lumen_android_smart_view_cast_or">Android：クイック設定の Smart View、キャスト、ワイヤレスディスプレイ。Windows：Win と K を同時に押して %1$s を選びます。</string>
     <string name="lumen_android_tv_classic">Android TV（クラシック）</string>
     <string name="lumen_apps">アプリ</string>
     <string name="lumen_arrows_move_the_corner_ok">矢印：角を移動 · OK：次の角</string>
     <string name="lumen_arrows_move_the_picture_back">矢印: 画面を移動 · 戻る: 完了</string>
     <string name="lumen_arrows_move_the_picture_ok">矢印: 画面を移動 · OK長押し: サイズ · 戻る: 完了</string>
+    <string name="lumen_ask_before_connecting">接続前に確認する</string>
     <string name="lumen_aspect_ratio">アスペクト比</string>
     <string name="lumen_at_every_start_and_once">起動するたびと1日1回：モデル、バージョン、ビルド、アップデート情報、国、ランダムなインストール番号、シリアル番号（サーバーはハッシュのみ保存）。IP アドレスは保存されません。</string>
     <string name="lumen_at_least_8_characters">8 文字以上</string>
@@ -77,6 +79,7 @@
     <string name="lumen_custom_2">カスタム</string>
     <string name="lumen_cyan">シアン</string>
     <string name="lumen_dark">ダーク</string>
+    <string name="lumen_device_name">デバイス名</string>
     <string name="lumen_diagnostics">診断</string>
     <string name="lumen_done">完了</string>
     <string name="lumen_dynamic_black_enhancement">ダイナミック黒強調</string>
@@ -150,6 +153,7 @@
     <string name="lumen_medium">中</string>
     <string name="lumen_menu_grid_over_the_picture">メニュー：グリッド / テストチャート / 映像の上に枠 / テスト四角形</string>
     <string name="lumen_mid">中</string>
+    <string name="lumen_mirroring_quality">画面ミラーリングの画質</string>
     <string name="lumen_motion_smoothing">動きなめらか</string>
     <string name="lumen_move">移動</string>
     <string name="lumen_movie">映画</string>
@@ -216,10 +220,12 @@
     <string name="lumen_scan_with_a_phone_to">スマートフォンでスキャンして開く</string>
     <string name="lumen_screen_casting">画面キャスト</string>
     <string name="lumen_screen_mirroring">画面ミラーリング</string>
+    <string name="lumen_screen_mirroring_miracast">画面ミラーリング（Miracast）</string>
     <string name="lumen_screensaver">スクリーンセーバー</string>
     <string name="lumen_send_anonymous_statistics">匿名の統計情報を送信</string>
     <string name="lumen_sensors">センサー</string>
     <string name="lumen_sharpness">シャープネス</string>
+    <string name="lumen_showing_the_screen_of_1">%1$s の画面を表示中</string>
     <string name="lumen_signal">信号</string>
     <string name="lumen_size">サイズ</string>
     <string name="lumen_size_1_d_of_2">サイズ %1$d / %2$d</string>

@@ -17,11 +17,13 @@
     <string name="lumen_airplay_receiver">AirPlay alıcısı</string>
     <string name="lumen_all_settings">Tüm ayarlar</string>
     <string name="lumen_ambient_speaker">Ortam hoparlörü</string>
+    <string name="lumen_android_smart_view_cast_or">Android: hızlı ayarlarda Smart View, Yayınla ya da Kablosuz ekran. Windows: Win ve K tuşlarına birlikte basın, sonra %1$s seçin.</string>
     <string name="lumen_android_tv_classic">Android TV (klasik)</string>
     <string name="lumen_apps">Uygulamalar</string>
     <string name="lumen_arrows_move_the_corner_ok">Oklar: köşeyi taşı · OK: sonraki köşe</string>
     <string name="lumen_arrows_move_the_picture_back">Oklar: görüntüyü kaydır · Geri: bitti</string>
     <string name="lumen_arrows_move_the_picture_ok">Oklar: görüntüyü kaydır · OK basılı tut: boyut · Geri: bitti</string>
+    <string name="lumen_ask_before_connecting">Bağlanmadan önce sor</string>
     <string name="lumen_aspect_ratio">En boy oranı</string>
     <string name="lumen_at_every_start_and_once">Her açılışta ve günde bir kez: model, sürüm, derleme, güncelleme bilgileri, ülke, rastgele bir kurulum numarası ve seri numarası (sunucu yalnızca karma değerini saklar). IP adresiniz saklanmaz.</string>
     <string name="lumen_at_least_8_characters">En az 8 karakter</string>
@@ -77,6 +79,7 @@
     <string name="lumen_custom_2">Özel</string>
     <string name="lumen_cyan">Camgöbeği</string>
     <string name="lumen_dark">Koyu</string>
+    <string name="lumen_device_name">Aygıt adı</string>
     <string name="lumen_diagnostics">Tanılama</string>
     <string name="lumen_done">Bitti</string>
     <string name="lumen_dynamic_black_enhancement">Dinamik siyah iyileştirme</string>
@@ -150,6 +153,7 @@
     <string name="lumen_medium">Orta</string>
     <string name="lumen_menu_grid_over_the_picture">Menü: ızgara / test deseni / görüntü üzerinde / test dörtgeni</string>
     <string name="lumen_mid">Orta</string>
+    <string name="lumen_mirroring_quality">Ekran yansıtma kalitesi</string>
     <string name="lumen_motion_smoothing">Hareket yumuşatma</string>
     <string name="lumen_move">Taşı</string>
     <string name="lumen_movie">Film</string>
@@ -216,10 +220,12 @@
     <string name="lumen_scan_with_a_phone_to">Açmak için telefonla tarayın</string>
     <string name="lumen_screen_casting">Ekran yansıtma</string>
     <string name="lumen_screen_mirroring">Ekran yansıtma</string>
+    <string name="lumen_screen_mirroring_miracast">Ekran yansıtma (Miracast)</string>
     <string name="lumen_screensaver">Ekran koruyucu</string>
     <string name="lumen_send_anonymous_statistics">Anonim istatistik gönder</string>
     <string name="lumen_sensors">Sensörler</string>
     <string name="lumen_sharpness">Keskinlik</string>
+    <string name="lumen_showing_the_screen_of_1">%1$s ekranı gösteriliyor</string>
     <string name="lumen_signal">Sinyal</string>
     <string name="lumen_size">Boyut</string>
     <string name="lumen_size_1_d_of_2">Boyut %1$d / %2$d</string>

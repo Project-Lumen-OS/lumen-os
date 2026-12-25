@@ -12,7 +12,6 @@ Allow copying the XGIMI files?	apps/core/lumen-updater:consent_title apps/live-i
 Ambient speaker	apps/LumenProjector/core:p6_lid_speaker apps/core/lumen-common-strings:lumen_ambient_speaker	translations differ: ar be de fr it kk ko pl pt pt-rBR ru uk zh-rTW
 Android	apps/core/lumen-about:lumen_about_android support/apps/LumenInfo:r_android	not in all 17 locales: support/apps/LumenInfo:r_android(1)
 App	apps/files:files_d_app apps/files:kind_apk	translations differ: ar
-Ask before connecting	apps/airplay:cast_row_ask apps/core/lumen-menu:lumen_qpd_mirror_ask	translations differ: be fr ja kk
 Aspect ratio	apps/core/lumen-common-strings:lumen_aspect_ratio apps/core/lumen-menu:lumen_gm_ar	translations differ: ar be de es fr it ja kk pl pt pt-rBR ru tr uk
 Audio format	apps/core/lumen-common-strings:lumen_audio_format support/apps/LumenInfo:r_audio_format	not in all 17 locales: support/apps/LumenInfo:r_audio_format(1)
 Auto	apps/core/lumen-common-strings:lumen_auto apps/core/lumen-common-strings:lumen_auto_2 apps/core/lumen-common-strings:lumen_auto_output apps/core/lumen-common-strings:lumen_auto_short apps/core/lumen-menu:lumen_gm_auto apps/core/lumen-signal:lumen_signal_aspect_auto apps/core/lumen-signal:lumen_signal_fmt_auto apps/core/lumen-signal:lumen_signal_range_auto	not in all 17 locales: apps/core/lumen-signal:lumen_signal_aspect_auto(1) apps/core/lumen-signal:lumen_signal_fmt_auto(1) apps/core/lumen-signal:lumen_signal_range_auto(1); translations differ: be de es fr it kk pl pt pt-rBR ru uk
@@ -144,12 +143,10 @@ Right	apps/core/lumen-menu:lumen_gm_fps_3 apps/core/lumen-menu:lumen_m_menu_righ
 Save	apps/files:save apps/home:folder_save	same translations
 Saved	apps/LumenProjector/host/activity:lm_saved apps/core/lumen-remote:lumen_remote_keys_saved apps/setup:net_saved	pt and pt-rBR differ; translations differ: ar es it ja kk pl pt pt-rBR ru tr uk
 Scan with a phone to open	apps/core/lumen-about:lumen_about_scan apps/core/lumen-common-strings:lumen_scan_with_a_phone_to	same translations
-Screen mirroring	apps/core/lumen-common-strings:lumen_screen_mirroring apps/miracast:app_name	same translations
 Search	apps/files:files_search apps/home:hero_find apps/home:search apps/keyboard:label_search_key	not in all 17 locales: apps/keyboard:label_search_key(14); translations differ: be de kk pt pt-rBR ru uk
 Select	apps/core/lumen-menu:lumen_qe_select apps/files:files_select	translations differ: ar es fr it pl pt pt-rBR zh-rTW
 Send anonymous statistics	apps/core/lumen-common-strings:lumen_send_anonymous_statistics apps/live-installer:stats_title	in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:stats_title(1)
 Sensors	apps/core/lumen-common-strings:lumen_sensors apps/core/lumen-sensors:lumen_sensors_title	not in all 17 locales: apps/core/lumen-sensors:lumen_sensors_title(1)
-Showing the screen of %1$s	apps/miracast:notif_in_use apps/miracast:status_in_use	same translations
 Signal	apps/core/lumen-common-strings:lumen_signal apps/core/lumen-signal:lumen_signal_title	not in all 17 locales: apps/core/lumen-signal:lumen_signal_title(1)
 Sleep	apps/core/lumen-common-strings:lumen_sleep apps/home:tile_sleep	translations differ: es it kk
 Sleep timer	apps/core/lumen-common-strings:lumen_sleep_timer apps/home:tile_sleep_timer	translations differ: fr it ja pl pt pt-rBR tr zh-rTW

@@ -13,7 +13,6 @@
     <string name="audio_unknown">AirPlay sesi</string>
     <string name="video_loading">Video yükleniyor…</string>
     <string name="video_failed">Bu video burada oynatılamıyor. Bunun yerine ekran yansıtmayı kullanın.</string>
-    <string name="set_name">Aygıt adı</string>
     <string name="access_off">Bu ağdaki herkes</string>
     <string name="access_pin">İlk bağlantıda kod</string>
     <string name="access_fixed">Sabit kod</string>
@@ -22,7 +21,6 @@
     <string name="set_forget">Güvenilen aygıtları unut</string>
     <string name="trusted_count">Güvenilen aygıtlar: %1$d</string>
     <string name="forget_done">Güvenilen aygıtlar unutuldu</string>
-    <string name="set_quality">Ekran yansıtma kalitesi</string>
     <string name="quality_1080">1080p H.264 (en düşük gecikme)</string>
     <string name="quality_4k">4K</string>
     <string name="set_latency">Gecikme</string>
@@ -42,7 +40,6 @@
     <string name="cast_airplay_title">iPhone, iPad ve Mac</string>
     <string name="cast_airplay_how">iPhone ya da iPad: Denetim Merkezi\'ni açın, Ekran Yansıtma\'ya dokunun ve %1$s seçin. Mac: Denetim Merkezi\'ndeki Ekran Yansıtma ya da bir videonun AirPlay düğmesi.</string>
     <string name="cast_mirroring_title">Android ve Windows</string>
-    <string name="cast_mirroring_how">Android: hızlı ayarlarda Smart View, Yayınla ya da Kablosuz ekran. Windows: Win ve K tuşlarına birlikte basın, sonra %1$s seçin.</string>
     <string name="cast_dlna">DLNA</string>
     <string name="cast_dlna_title">Uygulamalardan videolar</string>
     <string name="cast_dlna_how">Şurada oynat ya da DLNA olan bir uygulamada %1$s seçin. Videoyu Lumen Play gösterir.</string>
@@ -55,6 +52,5 @@
     <string name="cast_state_no_wifi">Wi-Fi gerekli</string>
     <string name="cast_state_error">Çalışmıyor</string>
     <string name="cast_row_code">Ekranda kod</string>
-    <string name="cast_row_ask">Bağlanmadan önce sor</string>
     <string name="cast_row_licences">Lisanslar ve kaynak kodu</string>
 </resources>

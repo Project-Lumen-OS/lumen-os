@@ -13,7 +13,6 @@
     <string name="audio_unknown">AirPlay аудиосы</string>
     <string name="video_loading">Бейне жүктелуде…</string>
     <string name="video_failed">Бұл бейнені мұнда ойнату мүмкін емес. Оның орнына экранды қайталауды пайдаланыңыз.</string>
-    <string name="set_name">Құрылғы атауы</string>
     <string name="access_off">Осы желідегі барлығы</string>
     <string name="access_pin">Алғаш қосылғанда код</string>
     <string name="access_fixed">Тұрақты код</string>
@@ -22,7 +21,6 @@
     <string name="set_forget">Сенімді құрылғыларды ұмыту</string>
     <string name="trusted_count">Сенімді құрылғылар: %1$d</string>
     <string name="forget_done">Сенімді құрылғылар ұмытылды</string>
-    <string name="set_quality">Экранды қайталау сапасы</string>
     <string name="quality_1080">1080p H.264 (ең аз кідіріс)</string>
     <string name="quality_4k">4K</string>
     <string name="set_latency">Кідіріс</string>
@@ -42,7 +40,6 @@
     <string name="cast_airplay_title">iPhone, iPad және Mac</string>
     <string name="cast_airplay_how">iPhone не iPad: Басқару орталығын ашып, Экранды қайталау түймесін басыңыз да, %1$s таңдаңыз. Mac: Басқару орталығындағы Экранды қайталау не бейнедегі AirPlay түймесі.</string>
     <string name="cast_mirroring_title">Android және Windows</string>
-    <string name="cast_mirroring_how">Android: жылдам параметрлердегі Smart View, Трансляция не Сымсыз дисплей. Windows: Win мен K пернелерін бірге басып, %1$s таңдаңыз.</string>
     <string name="cast_dlna">DLNA</string>
     <string name="cast_dlna_title">Қолданбалардағы бейне</string>
     <string name="cast_dlna_how">Ойнату не DLNA түймесі бар қолданбада %1$s таңдаңыз. Бейнені Lumen Play көрсетеді.</string>
@@ -55,6 +52,5 @@
     <string name="cast_state_no_wifi">Wi-Fi қажет</string>
     <string name="cast_state_error">Жұмыс істемейді</string>
     <string name="cast_row_code">Экрандағы код</string>
-    <string name="cast_row_ask">Қосылар алдында сұрау</string>
     <string name="cast_row_licences">Лицензиялар және бастапқы код</string>
 </resources>

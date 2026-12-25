@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Polish translation of res/values/strings.xml. -->
 <resources>
-    <string name="app_name">Dublowanie ekranu</string>
     <string name="status_off">Wyłączone. Telefony i komputery nie widzą tego projektora.</string>
     <string name="status_starting">Uruchamianie</string>
     <string name="status_ready">Gotowe. Telefony i komputery widzą ten projektor jako %1$s.</string>
@@ -9,14 +8,12 @@
     <string name="status_unsupported">Wi‑Fi Direct nie jest dostępne w tym projektorze.</string>
     <string name="status_waiting_wifi">Czekam na połączenie Wi‑Fi.</string>
     <string name="status_restarting">Wi‑Fi Direct przestało odpowiadać. Uruchamiam je ponownie.</string>
-    <string name="status_no_answer">Wi‑Fi Direct nie odpowiada. Uruchom projektor ponownie. AirPlay i DLNA nadal działają.</string>
-    <string name="status_connect_broken">Telefony widzą ten projektor, ale ta wersja systemu nie może jeszcze dokończyć połączenia. AirPlay i DLNA działają.</string>
-    <string name="status_in_use">Wyświetlany jest ekran %1$s</string>
+    <string name="status_no_answer">Wi‑Fi Direct nie odpowiada. Uruchom projektor ponownie.</string>
+    <string name="status_connect_broken">Telefony widzą ten projektor, ale ta wersja systemu nie może jeszcze dokończyć połączenia.</string>
     <string name="quality_1080_60">Do 1080p, 60 klatek na sekundę</string>
     <string name="quality_1080_30">Do 1080p, 30 klatek na sekundę</string>
     <string name="quality_720">Do 720p</string>
     <string name="notif_ready">Gotowy do odbioru ekranu jako %1$s</string>
-    <string name="notif_in_use">Wyświetlany jest ekran %1$s</string>
     <string name="prompt_title">%1$s chce pokazać swój ekran</string>
     <string name="prompt_hint">Obraz i dźwięk z tego urządzenia będą odtwarzane na projektorze.</string>
     <string name="prompt_allow">Zezwól</string>

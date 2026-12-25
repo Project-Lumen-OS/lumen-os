@@ -24,8 +24,8 @@ import org.lumen.projector.ui.ToggleRow;
  * The receiver (org.lumen.miracast, apps/miracast) owns every value. This only reads and changes them through
  * its StateProvider (call "state" / "set_enabled" / "set_ask", signature permission
  * org.lumen.miracast.permission.CONTROL), on its own worker thread, never on the main thread, and a switch shows
- * only what the receiver read back (QpdLayout.settled). Renaming needs a text field, so the Name row opens the
- * receiver's settings screen straight on its name field (extra "edit" = "name"), which closes again after it.
+ * only what the receiver read back (QpdLayout.settled). Renaming needs a text field, so the Name row opens the page of
+ * the receiver with its name field (extra "edit" = "name").
  */
 final class QpdMirror {
     private static final String TAG = "LumenPanel";
@@ -146,9 +146,9 @@ final class QpdMirror {
 
     // ------------------------------------------------------------------ the receiver's own screen
     /**
-     * Where a row of the popup leads: the name field of the receiver's settings, else the one casting screen (AirPlay,
-     * screen mirroring and DLNA together, apps/airplay CastActivity), the receiver's settings only where an image
-     * has no casting screen yet.
+     * Where a row of the popup leads: the name field of the receiver's page, else the casting screen (AirPlay, screen
+     * mirroring and DLNA together, apps/airplay CastActivity) where Lumen AirPlay is installed, and the receiver's page
+     * (apps/miracast SettingsActivity) where it is not.
      */
     static Intent target(Context c, boolean editName) {
         Intent cast = new Intent(ModuleScreens.CASTING_ACTION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

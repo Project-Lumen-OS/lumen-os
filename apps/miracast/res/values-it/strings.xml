@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Italian translation of res/values/strings.xml. -->
 <resources>
-    <string name="app_name">Mirroring dello schermo</string>
     <string name="status_off">Disattivato. Telefoni e computer non vedono questo proiettore.</string>
     <string name="status_starting">Avvio</string>
     <string name="status_ready">Pronto. Telefoni e computer vedono questo proiettore come %1$s.</string>
@@ -9,14 +8,12 @@
     <string name="status_unsupported">Wi‑Fi Direct non è disponibile su questo proiettore.</string>
     <string name="status_waiting_wifi">In attesa della connessione Wi‑Fi.</string>
     <string name="status_restarting">Wi‑Fi Direct ha smesso di rispondere. Riavvio in corso.</string>
-    <string name="status_no_answer">Wi‑Fi Direct non risponde. Riavvia il proiettore. AirPlay e DLNA funzionano ancora.</string>
-    <string name="status_connect_broken">I telefoni vedono questo proiettore, ma questa versione del sistema non riesce ancora a completare la connessione. AirPlay e DLNA funzionano.</string>
-    <string name="status_in_use">Schermo di %1$s in riproduzione</string>
+    <string name="status_no_answer">Wi‑Fi Direct non risponde. Riavvia il proiettore.</string>
+    <string name="status_connect_broken">I telefoni vedono questo proiettore, ma questa versione del sistema non riesce ancora a completare la connessione.</string>
     <string name="quality_1080_60">Fino a 1080p, 60 fotogrammi al secondo</string>
     <string name="quality_1080_30">Fino a 1080p, 30 fotogrammi al secondo</string>
     <string name="quality_720">Fino a 720p</string>
     <string name="notif_ready">Pronto a ricevere uno schermo come %1$s</string>
-    <string name="notif_in_use">Schermo di %1$s in riproduzione</string>
     <string name="prompt_title">%1$s vuole mostrare il suo schermo</string>
     <string name="prompt_hint">Immagine e audio di quel dispositivo verranno riprodotti sul proiettore.</string>
     <string name="prompt_allow">Consenti</string>

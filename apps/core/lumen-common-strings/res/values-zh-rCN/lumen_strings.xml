@@ -17,11 +17,13 @@
     <string name="lumen_airplay_receiver">AirPlay 接收器</string>
     <string name="lumen_all_settings">全部设置</string>
     <string name="lumen_ambient_speaker">氛围音箱</string>
+    <string name="lumen_android_smart_view_cast_or">Android：快捷设置里的 Smart View、投放或无线显示。Windows：同时按 Win 和 K，然后选择 %1$s。</string>
     <string name="lumen_android_tv_classic">Android TV（经典）</string>
     <string name="lumen_apps">应用</string>
     <string name="lumen_arrows_move_the_corner_ok">方向键：移动角点 · OK：下一个角</string>
     <string name="lumen_arrows_move_the_picture_back">方向键：移动画面 · 返回：完成</string>
     <string name="lumen_arrows_move_the_picture_ok">方向键：移动画面 · 长按 OK：大小 · 返回：完成</string>
+    <string name="lumen_ask_before_connecting">连接前询问</string>
     <string name="lumen_aspect_ratio">画面比例</string>
     <string name="lumen_at_every_start_and_once">每次开机时及每天一次：型号、版本、构建、更新信息、国家、随机安装编号和序列号（服务器只保存其哈希值）。不会保存您的 IP 地址。</string>
     <string name="lumen_at_least_8_characters">至少 8 个字符</string>
@@ -77,6 +79,7 @@
     <string name="lumen_custom_2">自定义</string>
     <string name="lumen_cyan">青色</string>
     <string name="lumen_dark">深色</string>
+    <string name="lumen_device_name">设备名称</string>
     <string name="lumen_diagnostics">诊断</string>
     <string name="lumen_done">完成</string>
     <string name="lumen_dynamic_black_enhancement">动态黑位增强</string>
@@ -150,6 +153,7 @@
     <string name="lumen_medium">中</string>
     <string name="lumen_menu_grid_over_the_picture">菜单：网格 / 测试图 / 画面上边框 / 测试四边形</string>
     <string name="lumen_mid">中</string>
+    <string name="lumen_mirroring_quality">屏幕镜像画质</string>
     <string name="lumen_motion_smoothing">运动补偿</string>
     <string name="lumen_move">移动</string>
     <string name="lumen_movie">电影</string>
@@ -216,10 +220,12 @@
     <string name="lumen_scan_with_a_phone_to">用手机扫描即可打开</string>
     <string name="lumen_screen_casting">投屏</string>
     <string name="lumen_screen_mirroring">屏幕镜像</string>
+    <string name="lumen_screen_mirroring_miracast">屏幕镜像（Miracast）</string>
     <string name="lumen_screensaver">屏幕保护程序</string>
     <string name="lumen_send_anonymous_statistics">发送匿名统计信息</string>
     <string name="lumen_sensors">传感器</string>
     <string name="lumen_sharpness">锐度</string>
+    <string name="lumen_showing_the_screen_of_1">正在显示 %1$s 的屏幕</string>
     <string name="lumen_signal">信号</string>
     <string name="lumen_size">大小</string>
     <string name="lumen_size_1_d_of_2">大小 %1$d / %2$d</string>

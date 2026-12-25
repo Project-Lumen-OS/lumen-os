@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Spanish translation of res/values/strings.xml. -->
 <resources>
-    <string name="app_name">Duplicar pantalla</string>
     <string name="status_off">Desactivado. Los teléfonos y ordenadores no ven este proyector.</string>
     <string name="status_starting">Iniciando</string>
     <string name="status_ready">Listo. Los teléfonos y ordenadores ven este proyector como %1$s.</string>
@@ -9,14 +8,12 @@
     <string name="status_unsupported">Wi‑Fi Direct no está disponible en este proyector.</string>
     <string name="status_waiting_wifi">Esperando a que se conecte el Wi‑Fi.</string>
     <string name="status_restarting">Wi‑Fi Direct dejó de responder. Se está reiniciando.</string>
-    <string name="status_no_answer">Wi‑Fi Direct no responde. Reinicia el proyector. AirPlay y DLNA siguen funcionando.</string>
-    <string name="status_connect_broken">Los teléfonos ven este proyector, pero esta versión del sistema aún no puede completar la conexión. AirPlay y DLNA funcionan.</string>
-    <string name="status_in_use">Mostrando la pantalla de %1$s</string>
+    <string name="status_no_answer">Wi‑Fi Direct no responde. Reinicia el proyector.</string>
+    <string name="status_connect_broken">Los teléfonos ven este proyector, pero esta versión del sistema aún no puede completar la conexión.</string>
     <string name="quality_1080_60">Hasta 1080p, 60 fotogramas por segundo</string>
     <string name="quality_1080_30">Hasta 1080p, 30 fotogramas por segundo</string>
     <string name="quality_720">Hasta 720p</string>
     <string name="notif_ready">Listo para recibir una pantalla como %1$s</string>
-    <string name="notif_in_use">Mostrando la pantalla de %1$s</string>
     <string name="prompt_title">%1$s quiere mostrar su pantalla</string>
     <string name="prompt_hint">La imagen y el sonido de ese dispositivo se reproducirán en el proyector.</string>
     <string name="prompt_allow">Permitir</string>

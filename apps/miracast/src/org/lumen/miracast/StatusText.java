@@ -7,7 +7,7 @@ import org.lumen.miracast.core.Control;
 import org.lumen.miracast.core.P2pHealth;
 import org.lumen.miracast.core.ReceiverStatus;
 
-/** The status line of screen mirroring, the same on the casting screen and in the projector's quick menu. */
+/** The status line of screen mirroring, the same on its page, on the casting screen and in the projector's quick menu. */
 final class StatusText {
     private StatusText() {}
 
@@ -20,7 +20,7 @@ final class StatusText {
                 s == null ? null : s.p2pState().name(), s == null ? null : s.fault().name());
     }
 
-    /** The picture quality as the casting screen's row shows it. */
+    /** The picture quality as a row shows it. */
     static String quality(Context c, org.lumen.miracast.core.WfdQuality q) {
         switch (q) {
             case P1080_30: return c.getString(R.string.quality_1080_30);
@@ -40,7 +40,7 @@ final class StatusText {
         }
     }
 
-    /** The cause behind a STARTING or FAULT status (the casting screen shows it on the card), null when none. */
+    /** The cause behind a STARTING or FAULT status (the casting screen of Lumen AirPlay shows it on the card), null when none. */
     static String detail(Context c, ReceiverStatus st) {
         MiracastService s = MiracastService.instance();
         if (s == null || (st != ReceiverStatus.STARTING && st != ReceiverStatus.FAULT)) return null;

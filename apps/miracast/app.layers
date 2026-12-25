@@ -1,6 +1,9 @@
-# Recipe of the screen mirroring receiver (org.lumen.miracast, APK name LumenMiracast) for every model
-# : the theme of every Lumen screen (apps/core/lumen-ui), then the app. One APK for every model.
+# Recipe of the screen mirroring receiver (org.lumen.miracast, APK name LumenMiracast) for every model: the shared texts,
+# icons and look of every Lumen screen, then the app. One APK for every model.
 app       LumenMiracast
+# the shared texts (apps/core/lumen-common-strings): every text two places show, once
+module    lumen-common-strings
+module    lumen-icons
 module    lumen-ui
 top       apps/miracast
 # never part of an app tree: build output, tests, APKs, notes, the build version (read by the image scripts)

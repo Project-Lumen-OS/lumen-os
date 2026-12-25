@@ -20,9 +20,8 @@ public final class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent i) {
         String a = i.getAction();
         if (ACTION_SET_ENABLED.equals(a)) {
-            boolean on = i.getBooleanExtra(EXTRA_ENABLED, Prefs.enabled(c));
-            Prefs.get(c).edit().putBoolean(Prefs.ENABLED, on).commit();
-            Log.i(MiracastService.TAG, "set enabled " + on + " by broadcast");
+            Prefs.setEnabled(c, i.getBooleanExtra(EXTRA_ENABLED, Prefs.enabled(c)));
+            return;
         }
         try {
             MiracastService.sync(c);

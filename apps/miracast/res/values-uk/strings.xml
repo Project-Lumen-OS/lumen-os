@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ukrainian translation of res/values/strings.xml. -->
 <resources>
-    <string name="app_name">Дублювання екрана</string>
     <string name="status_off">Вимкнено. Телефони й комп\'ютери не бачать проектор.</string>
     <string name="status_starting">Запуск</string>
     <string name="status_ready">Готово. Телефони й комп\'ютери бачать проектор як %1$s.</string>
@@ -9,14 +8,12 @@
     <string name="status_unsupported">Wi‑Fi Direct на цьому проекторі недоступний.</string>
     <string name="status_waiting_wifi">Чекаємо підключення Wi‑Fi.</string>
     <string name="status_restarting">Wi‑Fi Direct перестав відповідати. Перезапускаю його.</string>
-    <string name="status_no_answer">Wi‑Fi Direct не відповідає. Перезапустіть проєктор. AirPlay і DLNA працюють.</string>
-    <string name="status_connect_broken">Телефони бачать проєктор, але ця версія системи поки не може завершити підключення. AirPlay і DLNA працюють.</string>
-    <string name="status_in_use">Показується екран %1$s</string>
+    <string name="status_no_answer">Wi‑Fi Direct не відповідає. Перезапустіть проєктор.</string>
+    <string name="status_connect_broken">Телефони бачать проєктор, але ця версія системи поки не може завершити підключення.</string>
     <string name="quality_1080_60">До 1080p, 60 кадрів за секунду</string>
     <string name="quality_1080_30">До 1080p, 30 кадрів за секунду</string>
     <string name="quality_720">До 720p</string>
     <string name="notif_ready">Готовий прийняти екран як %1$s</string>
-    <string name="notif_in_use">Показується екран %1$s</string>
     <string name="prompt_title">%1$s хоче показати свій екран</string>
     <string name="prompt_hint">Зображення та звук із цього пристрою відтворюватимуться на проекторі.</string>
     <string name="prompt_allow">Дозволити</string>

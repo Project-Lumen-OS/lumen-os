@@ -26,6 +26,12 @@ Play is disabled or DLNA is switched off in its settings, needs Wi-Fi without a 
 place; a priv-app, so no Store APK); Lumen AirPlay and Lumen Play come from Lumen Store (Apps). The All settings row
 Screen casting shows only once the casting screen resolves (`ModuleScreens`: Lumen AirPlay installed).
 
+So the sink has a page of its own (`org.lumen.miracast.SETTINGS`, `SettingsActivity`): its state and how to connect, the
+switch, Ask before connecting, the device name and the picture quality. Lumen Home's tile, the popup of the quick menu
+and the notification of the sink open it. The open page turns Wi-Fi on once while the sink is switched on, because Wi-Fi
+Direct needs the radio even on a cable. Where Lumen AirPlay is installed the page hands over to the casting screen
+(`org.lumen.cast.SCREEN`), which shows the same settings beside its own.
+
 ## Why the HB and the X50 family had no Miracast
 
 Not the hardware. Every stock dump probed (G0082, G0111 v1.2.64 and v1.3.38, G0130, G0148, G0155, H0062 v1.2.99)
@@ -72,6 +78,7 @@ The receiver is GPL-3.0 (UxPlay). Every image that ships it must offer the Corre
 ## Tests
 
 - `sh apps/airplay/test/run.sh` (rules, model table, manifest wiring)
+- `./gradlew :miracast:check` (the protocol of the sink, its page, its question over a picture, its control provider)
 - `python3 tools/devices/test/cast_models_test.py` (the rule, red cases, the source zip)
 - lumen-menu, HB menu, LumenProjector, RS30 image tests (snapshots carry the new tile and row)
 - Renders (headless emulator, demo states): the working notes

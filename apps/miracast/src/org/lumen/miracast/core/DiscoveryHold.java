@@ -9,7 +9,7 @@ package org.lumen.miracast.core;
  * MiracastManager stops the screen mirroring service while its AirPlay screen is in front.
  *
  * A hold is a lease: it ends by itself {@link #MAX_MS} at most after the last renewal, so a holder that died leaves
- * the receiver visible again. Plain Java, no Android: test/run.sh runs it.
+ * the receiver visible again. Plain Java, no Android.
  */
 public final class DiscoveryHold {
     /** The longest lease a call may ask for (the AirPlay app renews every 30 s with 90 s). */

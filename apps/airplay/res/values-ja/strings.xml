@@ -13,7 +13,6 @@
     <string name="audio_unknown">AirPlay オーディオ</string>
     <string name="video_loading">ビデオを読み込んでいます…</string>
     <string name="video_failed">このビデオはここでは再生できません。画面ミラーリングを使用してください。</string>
-    <string name="set_name">デバイス名</string>
     <string name="access_off">このネットワーク上の全員</string>
     <string name="access_pin">初回接続時にコードが必要</string>
     <string name="access_fixed">固定コード</string>
@@ -22,7 +21,6 @@
     <string name="set_forget">信頼済みデバイスを削除</string>
     <string name="trusted_count">信頼済みデバイス：%1$d</string>
     <string name="forget_done">信頼済みデバイスを削除しました</string>
-    <string name="set_quality">画面ミラーリングの画質</string>
     <string name="quality_1080">1080p H.264（遅延が最小）</string>
     <string name="quality_4k">4K</string>
     <string name="set_latency">遅延</string>
@@ -42,7 +40,6 @@
     <string name="cast_airplay_title">iPhone、iPad、Mac</string>
     <string name="cast_airplay_how">iPhone または iPad：コントロールセンターを開き、画面ミラーリングをタップして %1$s を選びます。Mac：コントロールセンターの画面ミラーリング、またはビデオの AirPlay ボタン。</string>
     <string name="cast_mirroring_title">Android と Windows</string>
-    <string name="cast_mirroring_how">Android：クイック設定の Smart View、キャスト、ワイヤレスディスプレイ。Windows：Win と K を同時に押して %1$s を選びます。</string>
     <string name="cast_dlna">DLNA</string>
     <string name="cast_dlna_title">アプリのビデオ</string>
     <string name="cast_dlna_how">再生先または DLNA があるアプリで %1$s を選びます。ビデオは Lumen Play が表示します。</string>
@@ -55,6 +52,5 @@
     <string name="cast_state_no_wifi">Wi-Fi が必要</string>
     <string name="cast_state_error">動作していません</string>
     <string name="cast_row_code">画面のコード</string>
-    <string name="cast_row_ask">接続前に確認</string>
     <string name="cast_row_licences">ライセンスとソースコード</string>
 </resources>

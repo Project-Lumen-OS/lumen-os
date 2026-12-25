@@ -17,11 +17,13 @@
     <string name="lumen_airplay_receiver">AirPlay қабылдағышы</string>
     <string name="lumen_all_settings">Барлық параметрлер</string>
     <string name="lumen_ambient_speaker">Колонка және жарық</string>
+    <string name="lumen_android_smart_view_cast_or">Android: жылдам параметрлердегі Smart View, Трансляция не Сымсыз дисплей. Windows: Win мен K пернелерін бірге басып, %1$s таңдаңыз.</string>
     <string name="lumen_android_tv_classic">Android TV (классикалық)</string>
     <string name="lumen_apps">Қолданбалар</string>
     <string name="lumen_arrows_move_the_corner_ok">Көрсеткілер: бұрышты жылжыту · OK: келесі бұрыш</string>
     <string name="lumen_arrows_move_the_picture_back">Көрсеткілер: суретті жылжыту · Артқа: дайын</string>
     <string name="lumen_arrows_move_the_picture_ok">Көрсеткілер: суретті жылжыту · OK басып тұру: өлшем · Артқа: дайын</string>
+    <string name="lumen_ask_before_connecting">Қосылмас бұрын сұрау</string>
     <string name="lumen_aspect_ratio">Арақатынас</string>
     <string name="lumen_at_every_start_and_once">Әр қосылған сайын және күніне бір рет: модель, нұсқа, жинақ, жаңарту туралы мәлімет, ел, кездейсоқ орнату нөмірі және сериялық нөмір (сервер тек оның хэшін сақтайды). IP мекенжайыңыз сақталмайды.</string>
     <string name="lumen_at_least_8_characters">Кемінде 8 таңба</string>
@@ -77,6 +79,7 @@
     <string name="lumen_custom_2">Өзіндік</string>
     <string name="lumen_cyan">Көгілдір</string>
     <string name="lumen_dark">Күңгірт</string>
+    <string name="lumen_device_name">Құрылғы атауы</string>
     <string name="lumen_diagnostics">Диагностика</string>
     <string name="lumen_done">Дайын</string>
     <string name="lumen_dynamic_black_enhancement">Қараны күшейту</string>
@@ -150,6 +153,7 @@
     <string name="lumen_medium">Орташа</string>
     <string name="lumen_menu_grid_over_the_picture">Мәзір: тор / сынақ кестесі / сурет үстінде / тест контуры</string>
     <string name="lumen_mid">Орташа</string>
+    <string name="lumen_mirroring_quality">Экранды қайталау сапасы</string>
     <string name="lumen_motion_smoothing">Қозғалыс тегістігі</string>
     <string name="lumen_move">Жылжыту</string>
     <string name="lumen_movie">Фильм</string>
@@ -216,10 +220,12 @@
     <string name="lumen_scan_with_a_phone_to">Ашу үшін телефонмен сканерлеңіз</string>
     <string name="lumen_screen_casting">Экранды тарату</string>
     <string name="lumen_screen_mirroring">Экранды қайталау</string>
+    <string name="lumen_screen_mirroring_miracast">Экранды қайталау (Miracast)</string>
     <string name="lumen_screensaver">Скринсейвер</string>
     <string name="lumen_send_anonymous_statistics">Анонимді статистика жіберу</string>
     <string name="lumen_sensors">Датчиктер</string>
     <string name="lumen_sharpness">Анықтық</string>
+    <string name="lumen_showing_the_screen_of_1">%1$s экраны көрсетілуде</string>
     <string name="lumen_signal">Сигнал</string>
     <string name="lumen_size">Өлшем</string>
     <string name="lumen_size_1_d_of_2">Өлшем %1$d / %2$d</string>

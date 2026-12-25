@@ -17,11 +17,13 @@
     <string name="lumen_airplay_receiver">AirPlay-Empfänger</string>
     <string name="lumen_all_settings">Alle Einstellungen</string>
     <string name="lumen_ambient_speaker">Ambient-Lautsprecher</string>
+    <string name="lumen_android_smart_view_cast_or">Android: Smart View, Streamen oder Drahtlose Anzeige in den Schnelleinstellungen. Windows: Win und K zusammen drücken, dann %1$s wählen.</string>
     <string name="lumen_android_tv_classic">Android TV (klassisch)</string>
     <string name="lumen_apps">Apps</string>
     <string name="lumen_arrows_move_the_corner_ok">Pfeile: Ecke verschieben · OK: nächste Ecke</string>
     <string name="lumen_arrows_move_the_picture_back">Pfeile: Bild verschieben · Zurück: fertig</string>
     <string name="lumen_arrows_move_the_picture_ok">Pfeile: Bild verschieben · OK halten: Größe · Zurück: fertig</string>
+    <string name="lumen_ask_before_connecting">Vor dem Verbinden fragen</string>
     <string name="lumen_aspect_ratio">Seitenverhältnis</string>
     <string name="lumen_at_every_start_and_once">Bei jedem Start und einmal am Tag: Modell, Version, Build, Update-Angaben, Land, eine zufällige Installationsnummer und die Seriennummer (der Server speichert nur ihren Hash). Deine IP-Adresse wird nicht gespeichert.</string>
     <string name="lumen_at_least_8_characters">Mindestens 8 Zeichen</string>
@@ -77,6 +79,7 @@
     <string name="lumen_custom_2">Eigene</string>
     <string name="lumen_cyan">Cyan</string>
     <string name="lumen_dark">Dunkel</string>
+    <string name="lumen_device_name">Gerätename</string>
     <string name="lumen_diagnostics">Diagnose</string>
     <string name="lumen_done">Fertig</string>
     <string name="lumen_dynamic_black_enhancement">Dynamische Schwarzverstärkung</string>
@@ -150,6 +153,7 @@
     <string name="lumen_medium">Mittel</string>
     <string name="lumen_menu_grid_over_the_picture">Menü: Raster / Testbild / über dem Bild / Testviereck</string>
     <string name="lumen_mid">Mittel</string>
+    <string name="lumen_mirroring_quality">Qualität der Bildschirmspiegelung</string>
     <string name="lumen_motion_smoothing">Bewegungsglättung</string>
     <string name="lumen_move">Verschieben</string>
     <string name="lumen_movie">Film</string>
@@ -216,10 +220,12 @@
     <string name="lumen_scan_with_a_phone_to">Zum Öffnen mit dem Handy scannen</string>
     <string name="lumen_screen_casting">Bildschirmübertragung</string>
     <string name="lumen_screen_mirroring">Bildschirmspiegelung</string>
+    <string name="lumen_screen_mirroring_miracast">Bildschirmspiegelung (Miracast)</string>
     <string name="lumen_screensaver">Bildschirmschoner</string>
     <string name="lumen_send_anonymous_statistics">Anonyme Statistik senden</string>
     <string name="lumen_sensors">Sensoren</string>
     <string name="lumen_sharpness">Schärfe</string>
+    <string name="lumen_showing_the_screen_of_1">Bildschirm von %1$s wird gezeigt</string>
     <string name="lumen_signal">Signal</string>
     <string name="lumen_size">Größe</string>
     <string name="lumen_size_1_d_of_2">Größe %1$d von %2$d</string>

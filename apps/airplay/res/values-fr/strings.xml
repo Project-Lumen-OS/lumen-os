@@ -13,7 +13,6 @@
     <string name="audio_unknown">Audio AirPlay</string>
     <string name="video_loading">Chargement de la vidéo…</string>
     <string name="video_failed">Cette vidéo ne peut pas être lue ici. Utilisez plutôt la recopie de l’écran.</string>
-    <string name="set_name">Nom de l’appareil</string>
     <string name="access_off">Tout le monde sur ce réseau</string>
     <string name="access_pin">Code à la première connexion</string>
     <string name="access_fixed">Code fixe</string>
@@ -22,7 +21,6 @@
     <string name="set_forget">Oublier les appareils de confiance</string>
     <string name="trusted_count">Appareils de confiance : %1$d</string>
     <string name="forget_done">Appareils de confiance oubliés</string>
-    <string name="set_quality">Qualité de la recopie de l’écran</string>
     <string name="quality_1080">1080p H.264 (délai minimal)</string>
     <string name="quality_4k">4K</string>
     <string name="set_latency">Délai</string>
@@ -42,7 +40,6 @@
     <string name="cast_airplay_title">iPhone, iPad et Mac</string>
     <string name="cast_airplay_how">iPhone ou iPad : ouvrez le centre de contrôle, touchez Recopie de l\'écran et choisissez %1$s. Mac : Recopie de l\'écran dans le centre de contrôle, ou le bouton AirPlay d\'une vidéo.</string>
     <string name="cast_mirroring_title">Android et Windows</string>
-    <string name="cast_mirroring_how">Android : Smart View, Caster ou Affichage sans fil dans les réglages rapides. Windows : appuyez ensemble sur Win et K, puis choisissez %1$s.</string>
     <string name="cast_dlna">DLNA</string>
     <string name="cast_dlna_title">Vidéos des applis</string>
     <string name="cast_dlna_how">Dans une appli avec Lire sur ou DLNA, choisissez %1$s. Lumen Play affiche la vidéo.</string>
@@ -55,6 +52,5 @@
     <string name="cast_state_no_wifi">Wi-Fi nécessaire</string>
     <string name="cast_state_error">Ne fonctionne pas</string>
     <string name="cast_row_code">Code à l\'écran</string>
-    <string name="cast_row_ask">Demander avant de connecter</string>
     <string name="cast_row_licences">Licences et code source</string>
 </resources>

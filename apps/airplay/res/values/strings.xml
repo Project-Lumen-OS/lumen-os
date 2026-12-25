@@ -20,7 +20,7 @@
     <string name="video_failed">This video can\'t be played here. Use screen mirroring instead.</string>
 
     <!-- Settings -->
-    <string name="set_name">Device name</string>
+    <string name="set_name">@string/lumen_device_name</string>
     <string name="access_off">Anyone on this network</string>
     <string name="access_pin">Code on first connection</string>
     <string name="access_fixed">Fixed code</string>
@@ -29,7 +29,7 @@
     <string name="set_forget">Forget trusted devices</string>
     <string name="trusted_count">Trusted devices: %1$d</string>
     <string name="forget_done">Trusted devices forgotten</string>
-    <string name="set_quality">Mirroring quality</string>
+    <string name="set_quality">@string/lumen_mirroring_quality</string>
     <string name="quality_1080">1080p H.264 (lowest delay)</string>
     <string name="quality_4k">4K</string>
     <string name="set_latency">Delay</string>
@@ -52,7 +52,7 @@
     <string name="cast_airplay_title">iPhone, iPad and Mac</string>
     <string name="cast_airplay_how">iPhone or iPad: open Control Center, tap Screen Mirroring and pick %1$s. Mac: Screen Mirroring in Control Center, or the AirPlay button of a video.</string>
     <string name="cast_mirroring_title">Android and Windows</string>
-    <string name="cast_mirroring_how">Android: Smart View, Cast or Wireless display in the quick settings. Windows: press Win and K together, then pick %1$s.</string>
+    <string name="cast_mirroring_how">@string/lumen_android_smart_view_cast_or</string>
     <string name="cast_dlna">DLNA</string>
     <string name="cast_dlna_title">Videos from apps</string>
     <string name="cast_dlna_how">In an app with Play to or DLNA, pick %1$s. Lumen Play shows the video.</string>
@@ -67,6 +67,6 @@
     <string name="cast_airplay">@string/lumen_airplay</string>
     <string name="cast_miracast" translatable="false">Miracast</string>
     <string name="cast_row_code">On-screen code</string>
-    <string name="cast_row_ask">Ask before connecting</string>
+    <string name="cast_row_ask">@string/lumen_ask_before_connecting</string>
     <string name="cast_row_licences">Licenses and source code</string>
 </resources>

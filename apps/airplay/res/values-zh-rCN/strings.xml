@@ -13,7 +13,6 @@
     <string name="audio_unknown">AirPlay 音频</string>
     <string name="video_loading">正在加载视频…</string>
     <string name="video_failed">此视频无法在这里播放。请改用屏幕镜像。</string>
-    <string name="set_name">设备名称</string>
     <string name="access_off">此网络中的任何人</string>
     <string name="access_pin">首次连接时需要代码</string>
     <string name="access_fixed">固定代码</string>
@@ -22,7 +21,6 @@
     <string name="set_forget">忘记受信任的设备</string>
     <string name="trusted_count">受信任的设备：%1$d</string>
     <string name="forget_done">已忘记受信任的设备</string>
-    <string name="set_quality">屏幕镜像画质</string>
     <string name="quality_1080">1080p H.264（延迟最低）</string>
     <string name="quality_4k">4K</string>
     <string name="set_latency">延迟</string>
@@ -42,7 +40,6 @@
     <string name="cast_airplay_title">iPhone、iPad 和 Mac</string>
     <string name="cast_airplay_how">iPhone 或 iPad：打开控制中心，轻点屏幕镜像，选择 %1$s。Mac：控制中心里的屏幕镜像，或视频的 AirPlay 按钮。</string>
     <string name="cast_mirroring_title">Android 和 Windows</string>
-    <string name="cast_mirroring_how">Android：快捷设置里的 Smart View、投放或无线显示。Windows：同时按 Win 和 K，然后选择 %1$s。</string>
     <string name="cast_dlna">DLNA</string>
     <string name="cast_dlna_title">应用里的视频</string>
     <string name="cast_dlna_how">在带有播放到或 DLNA 的应用里选择 %1$s。视频由 Lumen Play 播放。</string>
@@ -55,6 +52,5 @@
     <string name="cast_state_no_wifi">需要 Wi-Fi</string>
     <string name="cast_state_error">无法使用</string>
     <string name="cast_row_code">屏幕上的代码</string>
-    <string name="cast_row_ask">连接前询问</string>
     <string name="cast_row_licences">许可证和源代码</string>
 </resources>

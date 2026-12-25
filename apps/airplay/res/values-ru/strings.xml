@@ -13,7 +13,6 @@
     <string name="audio_unknown">Аудио AirPlay</string>
     <string name="video_loading">Загрузка видео…</string>
     <string name="video_failed">Это видео нельзя воспроизвести здесь. Используйте повтор экрана.</string>
-    <string name="set_name">Имя устройства</string>
     <string name="access_off">Все в этой сети</string>
     <string name="access_pin">Код при первом подключении</string>
     <string name="access_fixed">Постоянный код</string>
@@ -22,7 +21,6 @@
     <string name="set_forget">Забыть доверенные устройства</string>
     <string name="trusted_count">Доверенных устройств: %1$d</string>
     <string name="forget_done">Доверенные устройства забыты</string>
-    <string name="set_quality">Качество повтора экрана</string>
     <string name="quality_1080">1080p H.264 (минимальная задержка)</string>
     <string name="quality_4k">4K</string>
     <string name="set_latency">Задержка</string>
@@ -42,7 +40,6 @@
     <string name="cast_airplay_title">iPhone, iPad и Mac</string>
     <string name="cast_airplay_how">iPhone или iPad: откройте Пункт управления, нажмите Повтор экрана и выберите %1$s. Mac: Повтор экрана в Пункте управления или кнопка AirPlay в видео.</string>
     <string name="cast_mirroring_title">Android и Windows</string>
-    <string name="cast_mirroring_how">Android: Smart View, Трансляция или Беспроводной дисплей в быстрых настройках. Windows: нажмите вместе Win и K и выберите %1$s.</string>
     <string name="cast_dlna">DLNA</string>
     <string name="cast_dlna_title">Видео из приложений</string>
     <string name="cast_dlna_how">В приложении с кнопкой Воспроизвести на или DLNA выберите %1$s. Видео покажет Lumen Play.</string>
@@ -55,6 +52,5 @@
     <string name="cast_state_no_wifi">Нужен Wi-Fi</string>
     <string name="cast_state_error">Не работает</string>
     <string name="cast_row_code">Код на экране</string>
-    <string name="cast_row_ask">Спрашивать перед подключением</string>
     <string name="cast_row_licences">Лицензии и исходный код</string>
 </resources>

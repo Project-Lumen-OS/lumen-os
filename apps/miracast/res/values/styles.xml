@@ -10,8 +10,10 @@
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
-    <!-- The app's default (no activity shows it: the prompt card draws its own theme colours). -->
+    <!-- The page, drawn by itself on the colours of the theme. No window before it: where Lumen AirPlay is installed the
+         page only opens the casting screen. -->
     <style name="Theme.Miracast.Settings" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:windowDisablePreview">true</item>
     </style>
 </resources>

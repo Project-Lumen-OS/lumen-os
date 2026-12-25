@@ -13,7 +13,6 @@
     <string name="audio_unknown">Dźwięk AirPlay</string>
     <string name="video_loading">Wczytywanie wideo…</string>
     <string name="video_failed">Tego wideo nie można tu odtworzyć. Użyj synchronizacji ekranu.</string>
-    <string name="set_name">Nazwa urządzenia</string>
     <string name="access_off">Każdy w tej sieci</string>
     <string name="access_pin">Kod przy pierwszym połączeniu</string>
     <string name="access_fixed">Stały kod</string>
@@ -22,7 +21,6 @@
     <string name="set_forget">Zapomnij zaufane urządzenia</string>
     <string name="trusted_count">Zaufane urządzenia: %1$d</string>
     <string name="forget_done">Zaufane urządzenia zostały zapomniane</string>
-    <string name="set_quality">Jakość synchronizacji ekranu</string>
     <string name="quality_1080">1080p H.264 (najmniejsze opóźnienie)</string>
     <string name="quality_4k">4K</string>
     <string name="set_latency">Opóźnienie</string>
@@ -42,7 +40,6 @@
     <string name="cast_airplay_title">iPhone, iPad i Mac</string>
     <string name="cast_airplay_how">iPhone lub iPad: otwórz centrum sterowania, stuknij Synchronizacja ekranu i wybierz %1$s. Mac: Synchronizacja ekranu w centrum sterowania albo przycisk AirPlay w filmie.</string>
     <string name="cast_mirroring_title">Android i Windows</string>
-    <string name="cast_mirroring_how">Android: Smart View, Przesyłanie lub Wyświetlacz bezprzewodowy w szybkich ustawieniach. Windows: naciśnij razem Win i K, potem wybierz %1$s.</string>
     <string name="cast_dlna">DLNA</string>
     <string name="cast_dlna_title">Filmy z aplikacji</string>
     <string name="cast_dlna_how">W aplikacji z opcją Odtwórz na lub DLNA wybierz %1$s. Film pokaże Lumen Play.</string>
@@ -55,6 +52,5 @@
     <string name="cast_state_no_wifi">Potrzebne Wi-Fi</string>
     <string name="cast_state_error">Nie działa</string>
     <string name="cast_row_code">Kod na ekranie</string>
-    <string name="cast_row_ask">Pytaj przed połączeniem</string>
     <string name="cast_row_licences">Licencje i kod źródłowy</string>
 </resources>

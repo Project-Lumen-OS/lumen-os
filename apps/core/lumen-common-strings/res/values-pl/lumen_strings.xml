@@ -17,11 +17,13 @@
     <string name="lumen_airplay_receiver">Odbiornik AirPlay</string>
     <string name="lumen_all_settings">Wszystkie ustawienia</string>
     <string name="lumen_ambient_speaker">Głośnik z nastrojowym światłem</string>
+    <string name="lumen_android_smart_view_cast_or">Android: Smart View, Przesyłanie lub Wyświetlacz bezprzewodowy w szybkich ustawieniach. Windows: naciśnij razem Win i K, potem wybierz %1$s.</string>
     <string name="lumen_android_tv_classic">Android TV (klasyczny)</string>
     <string name="lumen_apps">Aplikacje</string>
     <string name="lumen_arrows_move_the_corner_ok">Strzałki: przesuń róg · OK: następny róg</string>
     <string name="lumen_arrows_move_the_picture_back">Strzałki: przesuń obraz · Wstecz: gotowe</string>
     <string name="lumen_arrows_move_the_picture_ok">Strzałki: przesuń obraz · Przytrzymaj OK: rozmiar · Wstecz: gotowe</string>
+    <string name="lumen_ask_before_connecting">Pytaj przed połączeniem</string>
     <string name="lumen_aspect_ratio">Proporcje obrazu</string>
     <string name="lumen_at_every_start_and_once">Przy każdym uruchomieniu i raz dziennie: model, wersja, kompilacja, dane o aktualizacji, kraj, losowy numer instalacji i numer seryjny (serwer przechowuje tylko jego skrót). Twój adres IP nie jest zapisywany.</string>
     <string name="lumen_at_least_8_characters">Co najmniej 8 znaków</string>
@@ -77,6 +79,7 @@
     <string name="lumen_custom_2">Własny</string>
     <string name="lumen_cyan">Cyjan</string>
     <string name="lumen_dark">Ciemny</string>
+    <string name="lumen_device_name">Nazwa urządzenia</string>
     <string name="lumen_diagnostics">Diagnostyka</string>
     <string name="lumen_done">Gotowe</string>
     <string name="lumen_dynamic_black_enhancement">Dynamiczne wzmocnienie czerni</string>
@@ -150,6 +153,7 @@
     <string name="lumen_medium">Średnia</string>
     <string name="lumen_menu_grid_over_the_picture">Menu: siatka / plansza testowa / na obrazie / czworokąt testowy</string>
     <string name="lumen_mid">Średni</string>
+    <string name="lumen_mirroring_quality">Jakość dublowania ekranu</string>
     <string name="lumen_motion_smoothing">Płynność ruchu</string>
     <string name="lumen_move">Przenieś</string>
     <string name="lumen_movie">Film</string>
@@ -216,10 +220,12 @@
     <string name="lumen_scan_with_a_phone_to">Zeskanuj telefonem, aby otworzyć</string>
     <string name="lumen_screen_casting">Przesyłanie ekranu</string>
     <string name="lumen_screen_mirroring">Dublowanie ekranu</string>
+    <string name="lumen_screen_mirroring_miracast">Dublowanie ekranu (Miracast)</string>
     <string name="lumen_screensaver">Wygaszacz ekranu</string>
     <string name="lumen_send_anonymous_statistics">Wysyłaj anonimowe statystyki</string>
     <string name="lumen_sensors">Czujniki</string>
     <string name="lumen_sharpness">Wyostrzenie</string>
+    <string name="lumen_showing_the_screen_of_1">Wyświetlany jest ekran %1$s</string>
     <string name="lumen_signal">Sygnał</string>
     <string name="lumen_size">Rozmiar</string>
     <string name="lumen_size_1_d_of_2">Rozmiar %1$d z %2$d</string>

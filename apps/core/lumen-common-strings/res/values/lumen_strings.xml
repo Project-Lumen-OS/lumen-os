@@ -17,11 +17,13 @@
     <string name="lumen_airplay_receiver">AirPlay receiver</string>
     <string name="lumen_all_settings">All settings</string>
     <string name="lumen_ambient_speaker">Ambient speaker</string>
+    <string name="lumen_android_smart_view_cast_or">Android: Smart View, Cast or Wireless display in the quick settings. Windows: press Win and K together, then pick %1$s.</string>
     <string name="lumen_android_tv_classic">Android TV (classic)</string>
     <string name="lumen_apps">Apps</string>
     <string name="lumen_arrows_move_the_corner_ok">Arrows: move the corner · OK: next corner</string>
     <string name="lumen_arrows_move_the_picture_back">Arrows: move the picture · Back: done</string>
     <string name="lumen_arrows_move_the_picture_ok">Arrows: move the picture · Hold OK: size · Back: done</string>
+    <string name="lumen_ask_before_connecting">Ask before connecting</string>
     <string name="lumen_aspect_ratio">Aspect ratio</string>
     <string name="lumen_at_every_start_and_once">At every start and once a day: model, version, build, update details, country, a random install number and the serial number (the server keeps only its hash). Your IP address is not stored.</string>
     <string name="lumen_at_least_8_characters">At least 8 characters</string>
@@ -80,6 +82,7 @@
     <string name="lumen_custom_2">Custom</string>
     <string name="lumen_cyan">Cyan</string>
     <string name="lumen_dark">Dark</string>
+    <string name="lumen_device_name">Device name</string>
     <string name="lumen_diagnostics">Diagnostics</string>
     <string name="lumen_done">Done</string>
     <string name="lumen_dynamic_black_enhancement">Dynamic black enhancement</string>
@@ -153,6 +156,7 @@
     <string name="lumen_medium">Medium</string>
     <string name="lumen_menu_grid_over_the_picture">Menu: grid / test chart / over the picture / test quad</string>
     <string name="lumen_mid">Mid</string>
+    <string name="lumen_mirroring_quality">Mirroring quality</string>
     <string name="lumen_motion_smoothing">Motion smoothing</string>
     <string name="lumen_move">Move</string>
     <string name="lumen_movie">Movie</string>
@@ -219,10 +223,12 @@
     <string name="lumen_scan_with_a_phone_to">Scan with a phone to open</string>
     <string name="lumen_screen_casting">Screen casting</string>
     <string name="lumen_screen_mirroring">Screen mirroring</string>
+    <string name="lumen_screen_mirroring_miracast">Screen mirroring (Miracast)</string>
     <string name="lumen_screensaver">Screensaver</string>
     <string name="lumen_send_anonymous_statistics">Send anonymous statistics</string>
     <string name="lumen_sensors">Sensors</string>
     <string name="lumen_sharpness">Sharpness</string>
+    <string name="lumen_showing_the_screen_of_1">Showing the screen of %1$s</string>
     <string name="lumen_signal">Signal</string>
     <string name="lumen_size">Size</string>
     <string name="lumen_size_1_d_of_2">Size %1$d of %2$d</string>

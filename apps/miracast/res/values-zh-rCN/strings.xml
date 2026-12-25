@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Simplified Chinese translation of res/values/strings.xml. -->
 <resources>
-    <string name="app_name">屏幕镜像</string>
     <string name="status_off">已关闭。手机和电脑看不到这台投影仪。</string>
     <string name="status_starting">正在启动</string>
     <string name="status_ready">已就绪。手机和电脑会看到这台投影仪，名称为 %1$s。</string>
@@ -9,14 +8,12 @@
     <string name="status_unsupported">这台投影仪不支持 Wi‑Fi Direct。</string>
     <string name="status_waiting_wifi">正在等待 Wi‑Fi 连接。</string>
     <string name="status_restarting">Wi‑Fi Direct 已停止响应，正在重新启动。</string>
-    <string name="status_no_answer">Wi‑Fi Direct 无响应。请重新启动投影仪。AirPlay 和 DLNA 仍可使用。</string>
-    <string name="status_connect_broken">手机能看到这台投影仪，但当前系统版本暂时无法完成连接。AirPlay 和 DLNA 可以使用。</string>
-    <string name="status_in_use">正在显示 %1$s 的屏幕</string>
+    <string name="status_no_answer">Wi‑Fi Direct 无响应。请重新启动投影仪。</string>
+    <string name="status_connect_broken">手机能看到这台投影仪，但当前系统版本暂时无法完成连接。</string>
     <string name="quality_1080_60">最高 1080p，每秒 60 帧</string>
     <string name="quality_1080_30">最高 1080p，每秒 30 帧</string>
     <string name="quality_720">最高 720p</string>
     <string name="notif_ready">已准备好以 %1$s 接收投屏</string>
-    <string name="notif_in_use">正在显示 %1$s 的屏幕</string>
     <string name="prompt_title">%1$s 想要显示其屏幕</string>
     <string name="prompt_hint">该设备的画面和声音将在投影仪上播放。</string>
     <string name="prompt_allow">允许</string>

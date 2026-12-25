@@ -13,7 +13,6 @@
     <string name="audio_unknown">صوت AirPlay</string>
     <string name="video_loading">جارٍ تحميل الفيديو…</string>
     <string name="video_failed">لا يمكن تشغيل هذا الفيديو هنا. استخدم انعكاس الشاشة بدلاً من ذلك.</string>
-    <string name="set_name">اسم الجهاز</string>
     <string name="access_off">أي شخص على هذه الشبكة</string>
     <string name="access_pin">رمز عند أول اتصال</string>
     <string name="access_fixed">رمز ثابت</string>
@@ -22,7 +21,6 @@
     <string name="set_forget">نسيان الأجهزة الموثوقة</string>
     <string name="trusted_count">الأجهزة الموثوقة: %1$d</string>
     <string name="forget_done">تم نسيان الأجهزة الموثوقة</string>
-    <string name="set_quality">جودة انعكاس الشاشة</string>
     <string name="quality_1080">1080p H.264 (أقل تأخير)</string>
     <string name="quality_4k">4K</string>
     <string name="set_latency">التأخير</string>
@@ -42,7 +40,6 @@
     <string name="cast_airplay_title">iPhone و iPad و Mac</string>
     <string name="cast_airplay_how">iPhone أو iPad: افتح مركز التحكم واضغط انعكاس الشاشة ثم اختر %1$s. Mac: انعكاس الشاشة في مركز التحكم أو زر AirPlay في الفيديو.</string>
     <string name="cast_mirroring_title">Android و Windows</string>
-    <string name="cast_mirroring_how">Android: Smart View أو البث أو العرض اللاسلكي في الإعدادات السريعة. Windows: اضغط Win و K معًا ثم اختر %1$s.</string>
     <string name="cast_dlna">DLNA</string>
     <string name="cast_dlna_title">فيديوهات من التطبيقات</string>
     <string name="cast_dlna_how">في تطبيق فيه التشغيل على أو DLNA اختر %1$s. يعرض Lumen Play الفيديو.</string>
@@ -55,6 +52,5 @@
     <string name="cast_state_no_wifi">يحتاج Wi-Fi</string>
     <string name="cast_state_error">لا يعمل</string>
     <string name="cast_row_code">رمز على الشاشة</string>
-    <string name="cast_row_ask">السؤال قبل الاتصال</string>
     <string name="cast_row_licences">التراخيص والشيفرة المصدرية</string>
 </resources>

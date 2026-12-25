@@ -13,7 +13,6 @@
     <string name="audio_unknown">Аўдыя AirPlay</string>
     <string name="video_loading">Загрузка відэа…</string>
     <string name="video_failed">Гэта відэа нельга прайграць тут. Скарыстайцеся паўторам экрана.</string>
-    <string name="set_name">Назва прылады</string>
     <string name="access_off">Усе ў гэтай сетцы</string>
     <string name="access_pin">Код пры першым падключэнні</string>
     <string name="access_fixed">Пастаянны код</string>
@@ -22,7 +21,6 @@
     <string name="set_forget">Забыць давераныя прылады</string>
     <string name="trusted_count">Давераных прылад: %1$d</string>
     <string name="forget_done">Давераныя прылады забытыя</string>
-    <string name="set_quality">Якасць паўтору экрана</string>
     <string name="quality_1080">1080p H.264 (найменшая затрымка)</string>
     <string name="quality_4k">4K</string>
     <string name="set_latency">Затрымка</string>
@@ -42,7 +40,6 @@
     <string name="cast_airplay_title">iPhone, iPad і Mac</string>
     <string name="cast_airplay_how">iPhone ці iPad: адкрыйце Пункт кіравання, націсніце Паўтор экрана і выберыце %1$s. Mac: Паўтор экрана ў Пункце кіравання ці кнопка AirPlay у відэа.</string>
     <string name="cast_mirroring_title">Android і Windows</string>
-    <string name="cast_mirroring_how">Android: Smart View, Трансляцыя ці Бесправадны дысплэй у хуткіх наладах. Windows: націсніце разам Win і K, потым выберыце %1$s.</string>
     <string name="cast_dlna">DLNA</string>
     <string name="cast_dlna_title">Відэа з праграм</string>
     <string name="cast_dlna_how">У праграме з кнопкай Прайграць на ці DLNA выберыце %1$s. Відэа пакажа Lumen Play.</string>
@@ -55,6 +52,5 @@
     <string name="cast_state_no_wifi">Патрэбны Wi-Fi</string>
     <string name="cast_state_error">Не працуе</string>
     <string name="cast_row_code">Код на экране</string>
-    <string name="cast_row_ask">Пытаць перад падключэннем</string>
     <string name="cast_row_licences">Ліцэнзіі і зыходны код</string>
 </resources>

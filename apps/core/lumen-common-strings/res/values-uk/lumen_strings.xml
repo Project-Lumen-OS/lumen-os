@@ -17,11 +17,13 @@
     <string name="lumen_airplay_receiver">Приймач AirPlay</string>
     <string name="lumen_all_settings">Усі налаштування</string>
     <string name="lumen_ambient_speaker">Колонка і світло</string>
+    <string name="lumen_android_smart_view_cast_or">Android: Smart View, Трансляція або Бездротовий дисплей у швидких налаштуваннях. Windows: натисніть разом Win і K, потім виберіть %1$s.</string>
     <string name="lumen_android_tv_classic">Android TV (класичний)</string>
     <string name="lumen_apps">Застосунки</string>
     <string name="lumen_arrows_move_the_corner_ok">Стрілки: зсув кута · OK: наступний кут</string>
     <string name="lumen_arrows_move_the_picture_back">Стрілки: зсув картинки · Назад: готово</string>
     <string name="lumen_arrows_move_the_picture_ok">Стрілки: зсув картинки · Утримуйте OK: розмір · Назад: готово</string>
+    <string name="lumen_ask_before_connecting">Питати перед підключенням</string>
     <string name="lumen_aspect_ratio">Співвідношення сторін</string>
     <string name="lumen_at_every_start_and_once">Під час кожного ввімкнення і раз на день: модель, версія, збірка, відомості про оновлення, країна, випадковий номер встановлення та серійний номер (сервер зберігає лише його хеш). Ваша IP-адреса не зберігається.</string>
     <string name="lumen_at_least_8_characters">Щонайменше 8 символів</string>
@@ -77,6 +79,7 @@
     <string name="lumen_custom_2">Власний</string>
     <string name="lumen_cyan">Блакитний</string>
     <string name="lumen_dark">Темна</string>
+    <string name="lumen_device_name">Назва пристрою</string>
     <string name="lumen_diagnostics">Діагностика</string>
     <string name="lumen_done">Готово</string>
     <string name="lumen_dynamic_black_enhancement">Посилення чорного</string>
@@ -150,6 +153,7 @@
     <string name="lumen_medium">Середня</string>
     <string name="lumen_menu_grid_over_the_picture">Меню: сітка / тестова таблиця / поверх зображення / тест-контур</string>
     <string name="lumen_mid">Середній</string>
+    <string name="lumen_mirroring_quality">Якість дублювання екрана</string>
     <string name="lumen_motion_smoothing">Плавність руху</string>
     <string name="lumen_move">Перемістити</string>
     <string name="lumen_movie">Фільм</string>
@@ -216,10 +220,12 @@
     <string name="lumen_scan_with_a_phone_to">Відскануйте телефоном, щоб відкрити</string>
     <string name="lumen_screen_casting">Трансляція екрана</string>
     <string name="lumen_screen_mirroring">Дублювання екрана</string>
+    <string name="lumen_screen_mirroring_miracast">Дублювання екрана (Miracast)</string>
     <string name="lumen_screensaver">Заставка</string>
     <string name="lumen_send_anonymous_statistics">Надсилати анонімну статистику</string>
     <string name="lumen_sensors">Датчики</string>
     <string name="lumen_sharpness">Чіткість</string>
+    <string name="lumen_showing_the_screen_of_1">Показується екран %1$s</string>
     <string name="lumen_signal">Сигнал</string>
     <string name="lumen_size">Розмір</string>
     <string name="lumen_size_1_d_of_2">Розмір %1$d з %2$d</string>

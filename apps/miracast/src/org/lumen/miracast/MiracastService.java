@@ -37,6 +37,7 @@ import org.lumen.miracast.core.P2pHealth;
 import org.lumen.miracast.core.P2pRules;
 import org.lumen.miracast.core.P2pVerdict;
 import org.lumen.miracast.core.WfdSession;
+import org.lumen.ui.TvFocus;
 
 import java.io.File;
 import java.io.FileDescriptor;
@@ -430,8 +431,8 @@ public final class MiracastService extends Service implements P2pController.Call
             session = null;
             releaseFocus();
             if (p2p != null) p2p.disconnect();
-            if (!reason.startsWith("cancelled") && !reason.equals("stopped") && prompt != null) {
-                prompt.toast(getString(R.string.ended));
+            if (!reason.startsWith("cancelled") && !reason.equals("stopped") && prompt != null && !prompt.asking()) {
+                TvFocus.toast(this, R.string.ended, true);
             }
             updateNotification();
             notifyUi();
@@ -561,8 +562,7 @@ public final class MiracastService extends Service implements P2pController.Call
             text = getString(R.string.notif_ready, Prefs.name(this));
         }
         PendingIntent pi = PendingIntent.getActivity(this, 0,
-                SettingsActivity.castScreen(this, null),
-                PendingIntent.FLAG_IMMUTABLE);
+                new Intent(this, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_mirroring)
                 .setContentTitle(getString(R.string.app_name))

@@ -13,7 +13,6 @@
     <string name="audio_unknown">Audio AirPlay</string>
     <string name="video_loading">Caricamento video…</string>
     <string name="video_failed">Questo video non può essere riprodotto qui. Usa invece la duplicazione schermo.</string>
-    <string name="set_name">Nome dispositivo</string>
     <string name="access_off">Chiunque su questa rete</string>
     <string name="access_pin">Codice alla prima connessione</string>
     <string name="access_fixed">Codice fisso</string>
@@ -22,7 +21,6 @@
     <string name="set_forget">Dimentica dispositivi attendibili</string>
     <string name="trusted_count">Dispositivi attendibili: %1$d</string>
     <string name="forget_done">Dispositivi attendibili dimenticati</string>
-    <string name="set_quality">Qualità duplicazione schermo</string>
     <string name="quality_1080">1080p H.264 (ritardo minimo)</string>
     <string name="quality_4k">4K</string>
     <string name="set_latency">Ritardo</string>
@@ -42,7 +40,6 @@
     <string name="cast_airplay_title">iPhone, iPad e Mac</string>
     <string name="cast_airplay_how">iPhone o iPad: apri Centro di Controllo, tocca Duplica schermo e scegli %1$s. Mac: Duplica schermo in Centro di Controllo o il pulsante AirPlay di un video.</string>
     <string name="cast_mirroring_title">Android e Windows</string>
-    <string name="cast_mirroring_how">Android: Smart View, Trasmetti o Display wireless nelle impostazioni rapide. Windows: premi insieme Win e K, poi scegli %1$s.</string>
     <string name="cast_dlna">DLNA</string>
     <string name="cast_dlna_title">Video dalle app</string>
     <string name="cast_dlna_how">In un\'app con Riproduci su o DLNA scegli %1$s. Lumen Play mostra il video.</string>
@@ -55,6 +52,5 @@
     <string name="cast_state_no_wifi">Serve il Wi-Fi</string>
     <string name="cast_state_error">Non funziona</string>
     <string name="cast_row_code">Codice sullo schermo</string>
-    <string name="cast_row_ask">Chiedi prima di connettere</string>
     <string name="cast_row_licences">Licenze e codice sorgente</string>
 </resources>

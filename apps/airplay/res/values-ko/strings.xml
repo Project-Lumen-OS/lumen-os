@@ -13,7 +13,6 @@
     <string name="audio_unknown">AirPlay 오디오</string>
     <string name="video_loading">동영상 로드 중…</string>
     <string name="video_failed">이 동영상은 여기에서 재생할 수 없습니다. 대신 화면 미러링을 사용하세요.</string>
-    <string name="set_name">기기 이름</string>
     <string name="access_off">이 네트워크의 모든 사용자</string>
     <string name="access_pin">처음 연결할 때 코드 입력</string>
     <string name="access_fixed">고정 코드</string>
@@ -22,7 +21,6 @@
     <string name="set_forget">신뢰하는 기기 지우기</string>
     <string name="trusted_count">신뢰하는 기기: %1$d</string>
     <string name="forget_done">신뢰하는 기기를 지웠습니다</string>
-    <string name="set_quality">화면 미러링 화질</string>
     <string name="quality_1080">1080p H.264(지연 최소)</string>
     <string name="quality_4k">4K</string>
     <string name="set_latency">지연</string>
@@ -42,7 +40,6 @@
     <string name="cast_airplay_title">iPhone, iPad, Mac</string>
     <string name="cast_airplay_how">iPhone 또는 iPad: 제어 센터를 열고 화면 미러링을 탭한 다음 %1$s 선택. Mac: 제어 센터의 화면 미러링 또는 동영상의 AirPlay 버튼.</string>
     <string name="cast_mirroring_title">Android, Windows</string>
-    <string name="cast_mirroring_how">Android: 빠른 설정의 Smart View, 전송 또는 무선 디스플레이. Windows: Win과 K를 함께 누른 다음 %1$s 선택.</string>
     <string name="cast_dlna">DLNA</string>
     <string name="cast_dlna_title">앱의 동영상</string>
     <string name="cast_dlna_how">다음에서 재생 또는 DLNA가 있는 앱에서 %1$s 선택. 동영상은 Lumen Play가 보여 줍니다.</string>
@@ -55,6 +52,5 @@
     <string name="cast_state_no_wifi">Wi-Fi 필요</string>
     <string name="cast_state_error">작동 안 함</string>
     <string name="cast_row_code">화면의 코드</string>
-    <string name="cast_row_ask">연결 전에 묻기</string>
     <string name="cast_row_licences">라이선스 및 소스 코드</string>
 </resources>

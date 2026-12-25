@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Screen mirroring (Miracast receiver). -->
 <resources>
-    <string name="app_name">Screen mirroring</string>
+    <string name="app_name">@string/lumen_screen_mirroring</string>
     <string name="status_off">Off. Phones and computers do not see this projector.</string>
     <string name="status_starting">Starting</string>
     <string name="status_ready">Ready. Phones and computers see this projector as %1$s.</string>
@@ -9,14 +9,19 @@
     <string name="status_unsupported">Wi-Fi Direct is not available on this projector.</string>
     <string name="status_waiting_wifi">Waiting for Wi-Fi to connect.</string>
     <string name="status_restarting">Wi-Fi Direct stopped answering. Restarting it.</string>
-    <string name="status_no_answer">Wi-Fi Direct does not answer. Restart the projector. AirPlay and DLNA still work.</string>
-    <string name="status_connect_broken">Phones see this projector, but this system version cannot finish the connection yet. AirPlay and DLNA work.</string>
-    <string name="status_in_use">Showing the screen of %1$s</string>
+    <string name="status_no_answer">Wi-Fi Direct does not answer. Restart the projector.</string>
+    <string name="status_connect_broken">Phones see this projector, but this system version cannot finish the connection yet.</string>
+    <string name="status_in_use">@string/lumen_showing_the_screen_of_1</string>
     <string name="quality_1080_60">Up to 1080p, 60 frames per second</string>
     <string name="quality_1080_30">Up to 1080p, 30 frames per second</string>
     <string name="quality_720">Up to 720p</string>
+    <string name="page_how">@string/lumen_android_smart_view_cast_or</string>
+    <string name="page_on">@string/lumen_screen_mirroring_miracast</string>
+    <string name="page_ask">@string/lumen_ask_before_connecting</string>
+    <string name="page_name">@string/lumen_device_name</string>
+    <string name="page_quality">@string/lumen_mirroring_quality</string>
     <string name="notif_ready">Ready to show a screen as %1$s</string>
-    <string name="notif_in_use">Showing the screen of %1$s</string>
+    <string name="notif_in_use">@string/lumen_showing_the_screen_of_1</string>
     <string name="prompt_title">%1$s wants to show its screen</string>
     <string name="prompt_hint">The picture and sound of that device will play on the projector.</string>
     <string name="prompt_allow">Allow</string>

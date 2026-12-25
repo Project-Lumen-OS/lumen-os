@@ -17,11 +17,13 @@
     <string name="lumen_airplay_receiver">مستقبِل AirPlay</string>
     <string name="lumen_all_settings">كل الإعدادات</string>
     <string name="lumen_ambient_speaker">مكبر الصوت المحيطي</string>
+    <string name="lumen_android_smart_view_cast_or">Android: Smart View أو البث أو العرض اللاسلكي في الإعدادات السريعة. Windows: اضغط Win و K معًا ثم اختر %1$s.</string>
     <string name="lumen_android_tv_classic">Android TV (الكلاسيكية)</string>
     <string name="lumen_apps">التطبيقات</string>
     <string name="lumen_arrows_move_the_corner_ok">الأسهم: تحريك الزاوية · OK: الزاوية التالية</string>
     <string name="lumen_arrows_move_the_picture_back">الأسهم: تحريك الصورة · رجوع: تم</string>
     <string name="lumen_arrows_move_the_picture_ok">الأسهم: تحريك الصورة · اضغط مطولًا على OK: الحجم · رجوع: تم</string>
+    <string name="lumen_ask_before_connecting">السؤال قبل الاتصال</string>
     <string name="lumen_aspect_ratio">نسبة العرض إلى الارتفاع</string>
     <string name="lumen_at_every_start_and_once">عند كل تشغيل ومرة واحدة يوميًا: الطراز والإصدار والبنية ومعلومات التحديث والبلد ورقم تثبيت عشوائي والرقم التسلسلي (يحتفظ الخادم بقيمته المُجزّأة فقط). لا يتم حفظ عنوان IP الخاص بك.</string>
     <string name="lumen_at_least_8_characters">8 أحرف على الأقل</string>
@@ -77,6 +79,7 @@
     <string name="lumen_custom_2">مخصص</string>
     <string name="lumen_cyan">سماوي</string>
     <string name="lumen_dark">داكن</string>
+    <string name="lumen_device_name">اسم الجهاز</string>
     <string name="lumen_diagnostics">التشخيص</string>
     <string name="lumen_done">تم</string>
     <string name="lumen_dynamic_black_enhancement">تعزيز الأسود الديناميكي</string>
@@ -150,6 +153,7 @@
     <string name="lumen_medium">متوسط</string>
     <string name="lumen_menu_grid_over_the_picture">القائمة: شبكة / نمط الاختبار / فوق الصورة / شكل اختبار</string>
     <string name="lumen_mid">متوسط</string>
+    <string name="lumen_mirroring_quality">جودة عكس الشاشة</string>
     <string name="lumen_motion_smoothing">تنعيم الحركة</string>
     <string name="lumen_move">نقل</string>
     <string name="lumen_movie">فيلم</string>
@@ -216,10 +220,12 @@
     <string name="lumen_scan_with_a_phone_to">امسح الرمز بالهاتف لفتحه</string>
     <string name="lumen_screen_casting">بث الشاشة</string>
     <string name="lumen_screen_mirroring">عكس الشاشة</string>
+    <string name="lumen_screen_mirroring_miracast">عكس الشاشة (Miracast)</string>
     <string name="lumen_screensaver">شاشة التوقف</string>
     <string name="lumen_send_anonymous_statistics">إرسال إحصاءات مجهولة الهوية</string>
     <string name="lumen_sensors">أجهزة الاستشعار</string>
     <string name="lumen_sharpness">الحدة</string>
+    <string name="lumen_showing_the_screen_of_1">يتم عرض شاشة %1$s</string>
     <string name="lumen_signal">الإشارة</string>
     <string name="lumen_size">الحجم</string>
     <string name="lumen_size_1_d_of_2">الحجم %1$d من %2$d</string>
