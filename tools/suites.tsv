@@ -194,6 +194,7 @@ release-prune	test	-	tools/release/test/prune_test.py
 release-publish	test	-	tools/release/test/publish_test.py
 release-signature	test	program:openssl	tools/release/test/signature_test.py
 release-stable	test	-	tools/release/test/stable_test.py
+release-stage	test	-	tools/release/test/stage_test.py
 release-store-gate	test	-	tools/release/test/store_gate_test.py
 release-trust-kit	hand	-	release/ota/block/test_trust_kit.py
 release-wave	test	-	tools/release/test/wave_test.py

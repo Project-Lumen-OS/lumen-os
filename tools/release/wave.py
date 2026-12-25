@@ -69,6 +69,10 @@ class Absent(Wait):
     """nothing of this model is on this computer"""
 
 
+class Unsigned(Wait):
+    """the computer with the keys has not answered yet"""
+
+
 def tool(argv, log, env=None):
     """one program of the kit, its whole output in log -> (exit code, output)"""
     with open(log, "w", encoding="utf-8") as f:
@@ -234,7 +238,7 @@ class Model:
         try:
             ask(self.facts, self.version, folder, self.handover)
         except signature.Waits as e:
-            raise Wait("the signature: %s" % e)
+            raise Unsigned("the signature: %s" % e)
         except signature.Refused as e:
             raise Stop(str(e))
 
@@ -315,29 +319,33 @@ def lock(work):
     return f
 
 
-def run(a, rows):
-    held = lock(a.work)
-    red, waits, absent = [], [], []
-    for m in chosen(rows, a.models):
-        one = Model(a.work, rows[m], a.images, a.publish, a.free_gib * GIB, a.handover)
+def walk(rows, models, work, images=None, handover=None, publish=False, until=None, free=0):
+    """Every model as far as it gets -> {model: (the step it stands at or None, the exception that stopped it or None)}"""
+    held, out = lock(work), {}
+    for m in chosen(rows, models):
+        one, why = Model(work, rows[m], images, publish, free, handover), None
         try:
-            one.run(a.until)
-        except Absent as e:
-            absent.append(m)
-            waits += [(m, one.next(), str(e))] if a.models else []
-        except Wait as e:
-            waits.append((m, one.next(), str(e)))
-        except (Stop, github.Failed, OSError, ValueError, KeyError) as e:
-            red.append((m, one.next(), str(e) or type(e).__name__))
-    for m, step, why in waits:
-        print("WAITS    %s at %s for %s" % (m, step, why))
+            one.run(until)
+        except (Wait, Stop, github.Failed, OSError, ValueError, KeyError) as e:
+            why = e
+        out[m] = (one.next(), why)
+    held.close()
+    return out
+
+
+def run(a, rows):
+    out = walk(rows, a.models, a.work, a.images, a.handover, a.publish, a.until, a.free_gib * GIB)
+    absent = [m for m, (_, why) in out.items() if isinstance(why, Absent)]
+    waits = [m for m, (_, why) in out.items() if isinstance(why, Wait)]
+    red = [m for m, (_, why) in out.items() if why and m not in waits]
+    for m in waits:
+        if m not in absent or a.models:
+            print("WAITS    %s at %s for %s" % (m, *out[m]))
     if absent and not a.models:
         print("ABSENT   no image here of %s" % " ".join(absent))
-    for m, step, why in red:
-        print("STOPPED  %s at %s: %s" % (m, step, why))
-    count = len(set(absent) | {m for m, _, _ in waits})
-    print("WAVE_%s done=%d waits=%d stopped=%d" % ("RED" if red else "OK", len(chosen(rows, a.models)) - len(red) - count, count, len(red)))
-    held.close()
+    for m in red:
+        print("STOPPED  %s at %s: %s" % (m, out[m][0], str(out[m][1]) or type(out[m][1]).__name__))
+    print("WAVE_%s done=%d waits=%d stopped=%d" % ("RED" if red else "OK", len(out) - len(red) - len(waits), len(waits), len(red)))
     return 1 if red else 0
 
 
@@ -350,15 +358,16 @@ def status(a, rows):
     return 0
 
 
-def go(a, rows):
-    chosen(rows, [a.model])
-    one = Model(a.work, rows[a.model])
-    if rows[a.model]["decision"] == "open":
-        raise SystemExit("wave: the decision about %s is open in wave.tsv" % a.model)
+def go(rows, work, code, tag, commit):
+    """the word that lets one model go, for the image of its dry run alone"""
+    chosen(rows, [code])
+    one = Model(work, rows[code])
+    if rows[code]["decision"] == "open":
+        raise SystemExit("wave: the decision about %s is open in wave.tsv" % code)
     if one.done("dry") is None:
-        raise SystemExit("wave: %s has had no dry run yet" % a.model)
+        raise SystemExit("wave: %s has had no dry run yet" % code)
     one.sha = one.done("dry")["image"]
-    if "%s %s" % (a.tag, a.commit) != "%s %s" % (one.facts["TAG"], one.commit()):
+    if "%s %s" % (tag, commit) != "%s %s" % (one.facts["TAG"], one.commit()):
         raise SystemExit("wave: this is %s of the commit %s" % (one.facts["TAG"], one.commit()))
     with open(os.path.join(one.dir, "GO"), "w", encoding="utf-8") as f:
         f.write(one.go_word() + "\n")
@@ -422,7 +431,9 @@ def main(argv):
     if a.cmd == "candidates":
         print("\n".join(candidates(rows, chosen(rows, a.models))))
         return 0
-    return {"run": run, "status": status, "go": go, "again": again}[a.cmd](a, rows)
+    if a.cmd == "go":
+        return go(rows, a.work, a.model, a.tag, a.commit)
+    return {"run": run, "status": status, "again": again}[a.cmd](a, rows)
 
 
 if __name__ == "__main__":
