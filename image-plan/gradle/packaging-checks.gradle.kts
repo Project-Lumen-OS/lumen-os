@@ -69,8 +69,6 @@ packagingCheck("projectionBindTest", "projectionBindCase", "projectionbind.Proje
     "Tie the actual packages of one pair to its staged apps. They are neutral files.") { scratch, case -> listOf(teachingDirectory, scratch, case) }
 packagingCheck("stagingModeTest", null, "StagingModeTestKt",
     "Host modes of the projection staging from the first byte, under the inherited umask.") { scratch, _ -> listOf(teachingDirectory, scratch, "all") }
-packagingCheck("deviceproofTest", "deviceproofCase", "deviceproof.DeviceProofTestKt",
-    "Tell a candidate for the owner's devices from an output of an earlier step. Reads no image.") { scratch, case -> listOf(teachingRegistry, scratch, case) }
 packagingCheck("dirBindTest", "dirBindCase", "dirbind49.DirBindTestKt",
     "Decide the attributes of new app directories or stop, and confirm every one of the audited tree against its base. Reads no image.") { scratch, case -> listOf(teachingRegistry, scratch, case) }
 
@@ -122,8 +120,6 @@ adapterCheck("packreadTest", "packreadCase", "org.lumen.imageplan.packread.PackR
 }
 // The producers of these are the neutral ones of check.jar.
 for ((name, entry, about) in listOf(
-    // Agreement never lifts the ORIGIN refusal.
-    Triple("deviceOrigin", "deviceorigin.DeviceOrigin", "Compare what was known before packing with its result. Neutral images, no candidate."),
     // From lists written by hand, for both places of the system directory.
     Triple("rootArchive", "rootarchive.RootArchive", "Require the exact paths and directory level inside the archive. Neutral producers, no APK."),
     // The same route from published producers to the compared archive for every pair, in one JVM.

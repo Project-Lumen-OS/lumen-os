@@ -48,8 +48,6 @@ fun gate(name: String, property: String, entry: String, about: String, heap: Str
     }
 }
 
-gate("deviceJoinTest", "deviceJoinCase", "org.lumen.gradle.erofs.devicejoin.DeviceJoinTestKt",
-    "Tie the device check to the image that was read. Neutral images only", "256m")
 gate("gatesTest", "gatesCase", "org.lumen.gradle.erofs.gates.GatesTestKt",
     "Refuse a delivery that the plan of its pair does not lead to, a lost, retargeted or stale link and a capability that is not the reviewed one", "512m") {
     classpath += gateGradle

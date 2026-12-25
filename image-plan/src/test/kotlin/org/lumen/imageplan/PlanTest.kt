@@ -26,7 +26,7 @@ internal fun Planner.liveChecks() {
         check(policy.review(owners.getValue("g0082"), member, "v6.17.12") == Verdict.REFUSE)
     }
     check(policy.review(hb, hb.id, "v6.16.24") == Verdict.LIVE)
-    // The two devices that DeviceProof knows, and which of their stocks were only tried. The suites about packaging ask this rule of the teaching tables alone.
+    // Stocks that are open and stocks that were only tried.
     for ((model, stock, verdict) in listOf(Triple("g0082", "v6.15.58", Verdict.LIVE), Triple("g0082", "v6.15.19", Verdict.DRY), Triple("g0171", "v1.2.11", Verdict.LIVE),
         Triple("g0171", "v1.1.78", Verdict.DRY), Triple("g0171", "v1.1.66", Verdict.DRY))) check(policy.review(owners.getValue(model), model, stock) == verdict) { "$model $stock" }
     for (m in listOf("g0104", "g0109", "g0110", "g0058")) {
