@@ -25,7 +25,7 @@ public final class MenuSpec {
 
     // ------------------------------------------------------------------ fixed layout (every device)
 
-    /** Section ids (QuickPanel.SECTION_* use the same words). */
+    /** Section ids; the older names that Lumen Home sends are MenuRequest.homePlace's. */
     public static final String KEYSTONE = "keystone", FOCUS = "focus", PICTURE = "picture", SOUND = "sound",
             GAME = "game", PROJECTION = "projection", EYE = "eye", GENERAL = "general", LAMP = "lamp",
             DEVELOPER = "developer";

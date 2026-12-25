@@ -281,22 +281,32 @@ public final class Family {
     public static final java.util.Set<String> STOCK_BT_NAMES = new java.util.HashSet<>(java.util.Arrays.asList(
             "我的Play 6", "我的Play6", "INUI_TV", "XGIMI TV", "AOSP TV on ARM"));
 
-    // ---- the quick menu behind core QuickPanel: the shared menu through Play6Menu (no restorer, no locale hook)
-    public static void menuToggle(Context c) { org.lumen.projector.panel.Play6Menu.quickToggle(c); }
-
-    public static void menuGearShort(Context c) { org.lumen.projector.panel.Play6Menu.quickGearShort(c); }
-
-    public static void menuShow(Context c, String section) { org.lumen.projector.panel.Play6Menu.quickShow(c, section); }
-
-    public static void menuRefresh() { org.lumen.projector.panel.Play6Menu.quickRefresh(); }
-
-    public static Runnable menuRestorer() { return null; }
-
-    public static void menuExtension(String section, org.lumen.projector.panel.QuickPanel.Extension ext) {
-        org.lumen.projector.panel.Play6Menu.quickExtension(section, ext);
+    // ---- panel.QuickPanel and home.PanelRequestReceiver: this family's menu and what Lumen Home's tiles do
+    /** Runs {@code use} on the menu, built on first use and dropped when its last window closes (Play6Menu). */
+    public static void menu(Context app, java.util.function.Consumer<org.lumen.projector.panel.MenuController> use) {
+        org.lumen.projector.panel.Play6Menu.use(app, use);
     }
 
-    public static void menuLocaleChanged(Context c) {}
+    /** The menu if it is built now, else null. */
+    public static org.lumen.projector.panel.MenuController menuBuilt() {
+        return org.lumen.projector.panel.Play6Menu.built();
+    }
+
+    /** The screen of the four corners; BACK goes to the keystone page of the menu. */
+    public static void openManualKeystone(Context app) {
+        org.lumen.projector.panel.Play6KeystonePanel.open(app,
+                () -> org.lumen.projector.panel.QuickPanel.show(app, org.lumen.menu.MenuSpec.KEYSTONE));
+    }
+
+    /** Milliseconds since the user ended the lamp-only standby. */
+    public static long msSinceStandbyWake() {
+        return org.lumen.projector.power.LampStandby.msSinceWake();
+    }
+
+    /** The power menu with its sleep timer tile focused. */
+    public static void openSleepTimer(Context app) {
+        org.lumen.projector.power.PowerMenu.show(app, true);
+    }
 
     // ---- the power actions of the shared power menu, sleep timer and Home tile (Play6PowerKey.PowerActions)
     public static final long POWER_FADE_SHORT_MS = org.lumen.projector.power.Play6PowerKey.PowerActions.FADE_SHORT_MS;

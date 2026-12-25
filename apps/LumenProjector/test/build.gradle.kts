@@ -3,8 +3,10 @@
 //   test             JUnit 5 + Truth: LensShiftTest, the lens shift page of the X50 family (host/activity LensHold): held
 //                    arrows, counted steps, the ends of the travel and calls that got lost
 //                    geometry (core/geometry): the rules of keystone, zoom and motors, all plain Java
+//                    TileActionTest: when a tile of Lumen Home is not run; ManifestTest: what each app declares for the menu
 //   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
+//                    PanelReceiverTest: where a menu request leads on the MT9681 family
 // The other suites run from core/test and host/activity/test (their run.sh).
 plugins {
     id("lumen.host-test")
@@ -12,7 +14,13 @@ plugins {
 }
 
 lumen.classes("main", listOf("apps/LumenProjector/host/activity/src", "apps/LumenProjector/core/src", "apps/core/lumen-menu/src",
-    "vendors/xgimi/hal/mt9681-aidl/src").map(lumen.gsi::resolve), "org/lumen/x50/projector/LensHold.java", "org/lumen/menu/LensPulse.java", "org/lumen/projector/geometry/*.java")
+    "vendors/xgimi/hal/mt9681-aidl/src").map(lumen.gsi::resolve), "org/lumen/x50/projector/LensHold.java", "org/lumen/menu/LensPulse.java", "org/lumen/projector/geometry/*.java",
+    "org/lumen/projector/home/TileAction.java")
+
+tasks.named<Test>("test") {
+    lumen.readsTree(this, "apps/LumenProjector/core/AndroidManifest.xml", "apps/LumenProjector/host/activity/AndroidManifest.xml",
+        "devices/g0058/app/LumenProjector.manifest.xml", "devices/kd11cn/app/LumenProjector.manifest.diff", "vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff")
+}
 
 // the cards reach the menu through its OK key, and the menu reaches into most of the shared modules
 val core = lumen.gsi.resolve("apps/LumenProjector/core")
@@ -22,7 +30,7 @@ val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.r
 lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory } + core.resolve("src")
     + host.resolve("src") + listOf("mt9681-aidl", "gmpf", "hidl-gmpf").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") },
     "org/lumen/projector/video/VideoCards.java", "org/lumen/projector/video/VideoFormat.java",
-    "org/lumen/projector/panel/PlacementRows.java")
+    "org/lumen/projector/panel/PlacementRows.java", "org/lumen/x50/projector/PanelReceiver.java")
 val res = (modules + core + host).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
 lumen.resourceNames("org.lumen.projector", *res)
 lumen.resourceNames("org.lumen.x50.projector", *res)

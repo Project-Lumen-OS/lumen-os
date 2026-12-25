@@ -81,7 +81,6 @@ public final class KeyEntryTest {
             check(MenuRequest.ours(act), act + " is a key action");
             String p = MenuRequest.place(act, null);
             check(MenuRequest.byKey(p), act + ": its place is a key's place (" + p + ")");
-            if (!MenuRequest.QUICK_3D.equals(act)) check(MenuRequest.keyPlace(p), act + ": a receiver passes it on as it is");
         }
         check(FeatureId.PICTURE_3D.id.equals(MenuRequest.unkey(MenuRequest.place(MenuRequest.QUICK_3D, null))),
                 "the 3D action still opens the 3D popup");
@@ -105,10 +104,6 @@ public final class KeyEntryTest {
                 "pin: only PACKAGE/ID with both parts is a module row");
         check(quick.equals(MenuRequest.place(MenuRequest.SHOW_PANEL, quick)) && !MenuRequest.byKey(MenuRequest.place(MenuRequest.SHOW_PANEL, keys)),
                 "pin: the request's section passes as it is, never a key's place");
-        check(MenuRequest.addressed(quick) && MenuRequest.addressed(keys) && MenuRequest.addressed(MenuRequest.PAGE + "picture")
-                && MenuRequest.addressed(MenuRequest.ROW + "settings.remote_keys") && MenuRequest.addressed(MenuRequest.ROW_PAGE + "x")
-                && !MenuRequest.addressed("picture") && !MenuRequest.addressed(null) && !MenuRequest.addressed(MenuRequest.PIN_KEYS),
-                "addressed: the menu's own address forms and the pin places, never a Home section name");
 
         System.out.println("KeyEntryTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

@@ -20,6 +20,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import org.lumen.menu.MenuSpec;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.panel.QuickPanel;
@@ -295,7 +296,7 @@ final class UiResPanel extends Panel {
         } else if (mode == CONFIRM && ("back".equals(how) || "cancel".equals(how))) {
             Ui.main().post(() -> showChooser(app, fromQuickPanel));
         } else if (mode == CHOOSE && "back".equals(how) && fromQuickPanel) {
-            Ui.main().post(() -> QuickPanel.show(app, QuickPanel.SECTION_PICTURE));
+            Ui.main().post(() -> QuickPanel.show(app, MenuSpec.PICTURE));
         }
     }
 

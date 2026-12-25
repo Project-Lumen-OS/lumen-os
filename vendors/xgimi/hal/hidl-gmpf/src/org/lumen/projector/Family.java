@@ -181,7 +181,7 @@ public final class Family {
         return null;
     }
 
-    /** panel.ProjectorMenu: the owner builds a new menu on a locale change itself (QuickPanelController, ProjectorMenu.reset). */
+    /** panel.ProjectorMenu: the app drops the menu on a locale change itself (App, ProjectorMenu.onLocaleChanged). */
     public static final boolean MENU_LOCALE_REBUILD = false;
 
     /** panel.ProjectorMenu: the game menu io of this family (as 1.0.10: always). */
@@ -189,10 +189,6 @@ public final class Family {
         return new org.lumen.projector.panel.Z9xGameIo(c);
     }
 
-    /** panel.QuickPanelController: the stock has 3D (the 3D popup request opens it). */
-    public static final boolean HAS_3D = true;
-    /** panel.QuickPanelController: BACK of the manual keystone opened from outside the menu just closes it. */
-    public static final boolean KST_BACK_TO_MENU = false;
     /** KeyReceiver: no deep sleep blocked notice (power.StrNotice) on this family. */
     public static final boolean STR_NOTICE = false;
 
@@ -740,22 +736,31 @@ public final class Family {
         return org.lumen.projector.cec.CecPolicy.cecWakeActive();
     }
 
-    // ---- the quick menu behind core QuickPanel: the shared menu through QuickPanelOwner / QuickPanelController
-    public static void menuToggle(Context c) { org.lumen.projector.panel.QuickPanelOwner.toggle(c); }
-
-    public static void menuGearShort(Context c) { org.lumen.projector.panel.QuickPanelOwner.gearShort(c); }
-
-    public static void menuShow(Context c, String section) { org.lumen.projector.panel.QuickPanelOwner.show(c, section); }
-
-    public static void menuRefresh() { org.lumen.projector.panel.QuickPanelOwner.refreshIfShowing(); }
-
-    public static Runnable menuRestorer() { return org.lumen.projector.panel.QuickPanelOwner.restorer(); }
-
-    public static void menuExtension(String section, org.lumen.projector.panel.QuickPanel.Extension ext) {
-        org.lumen.projector.panel.QuickPanelOwner.addExtension(section, ext);
+    // ---- panel.QuickPanel and home.PanelRequestReceiver: this family's menu and what Lumen Home's tiles do
+    /** Runs {@code use} on the menu, built on first use. */
+    public static void menu(Context app, java.util.function.Consumer<org.lumen.projector.panel.MenuController> use) {
+        use.accept(org.lumen.projector.panel.ProjectorMenu.get(app));
     }
 
-    public static void menuLocaleChanged(Context c) { org.lumen.projector.panel.QuickPanelOwner.onLocaleChanged(c); }
+    /** The menu if it is built now, else null. */
+    public static org.lumen.projector.panel.MenuController menuBuilt() {
+        return org.lumen.projector.panel.ProjectorMenu.built();
+    }
+
+    /** The screen of the four corners; opened from outside the menu, BACK just closes it. */
+    public static void openManualKeystone(Context app) {
+        org.lumen.projector.panel.ManualKeystonePanel.open(app, null);
+    }
+
+    /** Milliseconds since a key of the standby screen ended the lamp-only standby. */
+    public static long msSinceStandbyWake() {
+        return org.lumen.projector.power.StandbyActivity.msSinceWake();
+    }
+
+    /** The power menu with its sleep timer tile focused. */
+    public static void openSleepTimer(Context app) {
+        org.lumen.projector.power.PowerMenu.show(app, true);
+    }
 
     // ---- the power actions of the shared power menu, sleep timer and Home tile (PowerKey.PowerActions)
     public static final long POWER_FADE_SHORT_MS = org.lumen.projector.power.PowerKey.PowerActions.FADE_SHORT_MS;

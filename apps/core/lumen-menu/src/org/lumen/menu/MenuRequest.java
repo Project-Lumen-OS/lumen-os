@@ -4,7 +4,8 @@ package org.lumen.menu;
 /**
  * Requests that open a place of the menu from outside it: Lumen Home's SHOW_PANEL tiles name a section, the remote's
  * 3D key (lumen-remote key action "3d", vendors/xgimi/remotes/key_actions.tsv: it sends {@link #QUICK_3D} to the projector
- * app) opens the 3D popup beside its tile, the other key actions of the stock custom keys open their place. A device's request receiver asks {@link #place} and shows that place.
+ * app) opens the 3D popup beside its tile, the other key actions of the stock custom keys open their place. A device's
+ * request receiver asks {@link #place} and shows that place: MenuController.show alone knows which places the menu has.
  */
 public final class MenuRequest {
     /**
@@ -48,8 +49,7 @@ public final class MenuRequest {
     public static final String XGIMI_SYSTEM = "settings.xgimi_system";
     /**
      * The mark of a place a remote key opened (the key actions above, the picture keys, the keystone key): BACK on the
-     * page it opened closes the menu at once, as stock (KeyEntry). Every family's receiver passes it on with the place;
-     * MenuController.show takes it off. A Home tile or an old screen's address is never marked.
+     * page it opened closes the menu at once, as stock (KeyEntry). MenuController.show takes it off. A Home tile or an old screen's address is never marked.
      */
     public static final String KEY = "key:";
     /**
@@ -80,16 +80,6 @@ public final class MenuRequest {
         return slash > 0 && slash < key.length() - 1 ? key : null;
     }
 
-    /**
-     * True for a place named by the menu's own address forms ({@link #PAGE}, {@link #ROW}, {@link #ROW_PAGE} and the
-     * Store's pin places): a receiver that maps Lumen Home's section names (the X50 family's HomePanel) passes these to
-     * the menu as they are.
-     */
-    public static boolean addressed(String place) {
-        return place != null && (place.startsWith(PAGE) || place.startsWith(ROW) || place.startsWith(ROW_PAGE)
-                || pinQuick(place) != null || pinKeys(place) != null);
-    }
-
     /** {@code place} as a remote key opened it; null (the card) stays null, a marked place stays as it is. */
     public static String key(String place) {
         return place == null || byKey(place) ? place : KEY + place;
@@ -115,17 +105,23 @@ public final class MenuRequest {
         if (BRIGHTNESS.equals(action)) return key(MenuSpec.LAMP);
         if (GAME_MODE.equals(action)) return key(MenuSpec.GAME);
         if (GAME_MENU.equals(action)) return key(GAME_MENU_PLACE);
-        return section == null || section.isEmpty() ? null : section;
+        return homePlace(section);
     }
 
     /**
-     * True for a place of the key actions above that a receiver passes to the menu as it is (not a Home section), with
-     * or without the key's mark.
+     * The menu place of a SHOW_PANEL section: the three names of the first quick panel, which Lumen Home and older apps
+     * still send, are the pages they meant, every other name goes on as it is (with the key's mark, a page, a row, the
+     * address of an old settings screen, a pin of the Store). What the menu does not know opens the card there.
      */
-    public static boolean keyPlace(String place) {
-        String p = unkey(place);
-        return p != null && (p.startsWith(PAGE) || GAME_MENU_PLACE.equals(p) || MenuSpec.GAME.equals(p)
-                || MenuSpec.LAMP.equals(p) || PRO_PAGE.equals(p) || p.startsWith(ROW));
+    public static String homePlace(String section) {
+        if (byKey(section)) return key(homePlace(unkey(section)));
+        if (section == null || section.isEmpty()) return null;
+        switch (section) {
+            case "projection": return MenuSpec.KEYSTONE;
+            case "projection_mode": return MenuSpec.PROJECTION;
+            case "hdmi": return MenuSpec.GAME;
+            default: return section;
+        }
     }
 
     /** True for an action a request receiver of the menu answers besides its own (the key actions above). */

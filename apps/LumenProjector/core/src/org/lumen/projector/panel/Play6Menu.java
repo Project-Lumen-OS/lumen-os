@@ -7,17 +7,13 @@ import android.view.View;
 
 import org.lumen.menu.FeatureStore;
 import org.lumen.menu.MenuProfile;
-import org.lumen.menu.MenuRequest;
-import org.lumen.menu.MenuSpec;
 import org.lumen.projector.Device;
-import org.lumen.projector.KeyReceiver;
-import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.OverlayHost;
-import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.Panel;
 
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /**
  * Play 6 (dragon_healthy): the owner of the shared projector menu (apps/core/lumen-menu, the design notes sections
@@ -81,89 +77,14 @@ public final class Play6Menu {
     /** The menu built now, or null (QuickPanel.addExtension: rows reach the built menu too). */
     public static MenuController built() { return sMenu; }
 
-    /** Gear short press: the card, or close it. */
-    static void toggle(Context c) {
+    /**
+     * Family.menu: {@code what} on the menu, built on first use. The controller is dropped when the window it opened is
+     * gone. Main thread.
+     */
+    public static void use(Context c, Consumer<MenuController> what) {
         sHeld = false;
-        get(c).toggle();
+        what.accept(get(c));
         watch(c.getApplicationContext());
-    }
-
-    /** The card (null) or a section popup ("general" = All settings, "lamp" = the light bar). */
-    static void show(Context c, String section) {
-        sHeld = false;
-        get(c).show(section);
-        watch(c.getApplicationContext());
-    }
-
-    /** Re-reads the values of the menu on screen (no-op without one). */
-    static void refreshShown() {
-        MenuController m = sMenu;
-        if (m != null) m.refreshIfShowing();
-    }
-
-    // ---- core QuickPanel on the Play 6 (play6-hidl Family.menu*): the old section names onto the shared menu
-    private static final String PANEL_TAG = "LumenPanel";
-
-    public static void quickToggle(Context c) { toggle(c); }
-
-    /** Gear short press: the user's choice, the card or Picture settings (MenuController.onGearShort), or close it. */
-    public static void quickGearShort(Context c) {
-        sHeld = false;
-        get(c).onGearShort();
-        watch(c.getApplicationContext());
-    }
-
-    /** Not pages: SECTION_MANUAL_KEYSTONE opens the corner card, SECTION_INPUT the Source key. */
-    public static void quickShow(Context ctx, String section) {
-        Context app = ctx.getApplicationContext();
-        if (QuickPanel.SECTION_MANUAL_KEYSTONE.equals(section)) {
-            Play6KeystonePanel.open(app, () -> show(app, MenuSpec.KEYSTONE));
-            return;
-        }
-        if (QuickPanel.SECTION_INPUT.equals(section)) {
-            if (KeyReceiver.isSetupComplete(app)) org.lumen.source.SourceKey.press(app, "quick_menu");
-            else Ui.toast(app, R.string.toast_setup_running);
-            return;
-        }
-        show(app, sectionOf(section));
-    }
-
-    public static void quickRefresh() { refreshShown(); }
-
-    /** Extension rows reach the shared menu (the built one too). */
-    public static void quickExtension(String section, QuickPanel.Extension ext) {
-        String sec = sectionOf(section);
-        if (sec == null) {
-            Log.w(PANEL_TAG, "extension for " + section + " (" + ext.getClass().getName() + "): not a menu section");
-            return;
-        }
-        MenuController.Extension x = new MenuController.Extension() {
-            @Override public void addRows(Context app, Page page) { ext.addRows(app, page); }
-
-            @Override public void onPageShown() { ext.onPageShown(); }
-        };
-        MenuController.addExtension(sec, x, built());
-    }
-
-    /** The old section names of the callers as MenuSpec sections (null = the card). */
-    static String sectionOf(String section) {
-        if (section == null) return null;
-        if (MenuRequest.byKey(section)) return MenuRequest.key(sectionOf(MenuRequest.unkey(section)));
-        switch (section) {
-            case QuickPanel.SECTION_PROJECTION: return MenuSpec.KEYSTONE;
-            case QuickPanel.SECTION_PROJECTION_MODE: return MenuSpec.PROJECTION;
-            case QuickPanel.SECTION_GAME: return MenuSpec.GAME;
-            case QuickPanel.SECTION_FOCUS: return MenuSpec.FOCUS;
-            case QuickPanel.SECTION_KEYSTONE: return MenuSpec.KEYSTONE;
-            case QuickPanel.SECTION_LAMP: return MenuSpec.LAMP;
-            case QuickPanel.SECTION_PICTURE: return MenuSpec.PICTURE;
-            case QuickPanel.SECTION_SOUND: return MenuSpec.SOUND;
-            case QuickPanel.SECTION_EYE: return MenuSpec.EYE;
-            case QuickPanel.SECTION_GENERAL: return MenuSpec.GENERAL;
-            default:
-                Log.i(PANEL_TAG, "section " + section + ": not a menu section, the card opens");
-                return null;
-        }
     }
 
     /**
@@ -199,9 +120,6 @@ public final class Play6Menu {
             if (fallback != null) fallback.run();
         }
     }
-
-    /** The controller exists right now (tests of the release rule, diagnostics). */
-    static boolean isBuilt() { return sMenu != null; }
 
     /** After a show: drop the controller once its window is gone and no other menu window of ours is up. */
     private static void watch(Context app) {

@@ -15,6 +15,7 @@ import android.view.KeyEvent;
 import org.lumen.menu.GearPress;
 import org.lumen.menu.KeyTools;
 import org.lumen.menu.MenuRequest;
+import org.lumen.menu.MenuSpec;
 import org.lumen.projector.panel.GearEvent;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.ui.OverlayHost;
@@ -53,7 +54,7 @@ import org.lumen.projector.ui.OverlayHost;
  *    (after setup only, like LineageParts KeyHandler did).
  *    Never acts on a key that began while the screen was off (EXTRA_BEGAN_FROM_NON_INTERACTIVE).
  *  - Source (KEYCODE_TV_INPUT): first DOWN -> lumen-source SourceKey (after setup), as stock.
- *  - KEYSTONE/LENS (KEYCODE_TV_NETWORK): UP -> QuickPanel.show(projection section) as a remote key's place
+ *  - KEYSTONE/LENS (KEYCODE_TV_NETWORK): UP -> QuickPanel.show(the Keystone page) as a remote key's place
  *    (MenuRequest.key: BACK on that page closes the menu at once, as stock).
  *
  * Lumen OS 1.0 (Google Assistant removed): the mic key (KEYCODE_SEARCH) opens Lumen Home
@@ -203,7 +204,7 @@ public final class KeyReceiver extends BroadcastReceiver {
             return;
         }
         if (code == Z9xKeys.PROJECTOR_PANEL) {
-            if (upOk) QuickPanel.show(ctx, MenuRequest.key(QuickPanel.SECTION_PROJECTION));
+            if (upOk) QuickPanel.show(ctx, MenuRequest.key(MenuSpec.KEYSTONE));
             return;
         }
         for (int i = 0; i < Z9xKeys.APP_SLOTS.length; i++) {

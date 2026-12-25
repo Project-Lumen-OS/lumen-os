@@ -298,7 +298,7 @@ final class ProPicture {
                         // stock: original frame rate turns Ultra 120 Hz off (161(6), 2160p60)
                         boolean ok = g.setOutputTiming(OutputTiming.ULTRA_120_OFF);
                         Log.i(TAG, "161(6) with original frame rate: " + ok);
-                        if (ok) prefs.edit().putBoolean(QuickPanelController.KEY_ULTRA_120, false).apply();
+                        if (ok) prefs.edit().putBoolean(QuickPanel.KEY_ULTRA_120, false).apply();
                     }
             });
         }).run());

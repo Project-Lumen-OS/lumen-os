@@ -5,13 +5,13 @@ import android.content.Context;
 import android.util.Log;
 
 import org.lumen.projector.R;
-import org.lumen.projector.panel.QuickPanel;
+import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.ToggleRow;
 
 /**
  * MODULE "game" (v6.2): rows this module adds to the quick panel's Game mode page through the panel's
- * extension point (QuickPanel.addExtension(SECTION_GAME, ...), registered by GameProfile.install), so
+ * extension point (QuickPanel.addExtension(MenuSpec.GAME, ...), registered by GameProfile.install), so
  * no panel file is edited.
  *
  *  - "Auto game mode for consoles" (default on): CEC console / ALLM / >= 100 Hz detection.
@@ -21,7 +21,7 @@ import org.lumen.projector.ui.ToggleRow;
  *    ALLM, 60 Hz). Enabled only while an HDMI input is on screen.
  * Only preferences are written here (no HAL call); GameProfile applies or restores on its own threads.
  */
-final class GamePanelRows implements QuickPanel.Extension {
+final class GamePanelRows implements MenuController.Extension {
     private static final String TAG = "LumenGame";
 
     private Context app;

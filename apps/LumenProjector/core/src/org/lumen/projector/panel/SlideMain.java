@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
  * SlideMain: panel/SlideCoalescer on the device (HB-only file): the main-thread scheduler and the vendor write of one
- * slider value on the HAL thread. Used by panel/ProPicture and panel/QuickPanelController for their picture sliders.
+ * slider value on the HAL thread. Used by panel/ProPicture and the family adapters of the menu for their picture sliders.
  *
  * The write runs through Hal.query (the HAL thread, the result back on the main thread, null when the HAL is not
  * connected), so the coalescer always gets its done(ok) and never sends the next value of the same slider before the

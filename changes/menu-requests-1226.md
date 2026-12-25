@@ -1,0 +1,6 @@
+- Settings, About, Back to the XGIMI system opens its page again, and so do the old addresses of the HDMI options and of Parental controls. On every projector the quick menu came up instead.
+- Z9X, Z9X HB, RS 20, T10 and Play 6: a row that you pin in Lumen Store to the quick menu or to a button of the remote is pinned. Only the X50, TITAN, RS30 and MIRA families did that before.
+- Z9X HB: a button of the remote with Professional settings, Brightness, Game mode or Game menu opens its page. It did nothing.
+- Play 6: a button with Professional settings, Game mode or Game menu opens its page and not the quick menu, the game page in place of the game menu, which this model does not have. System language, Date and time, Remote buttons, screen casting and the other Android pages open from the menu again.
+- Z9X, RS 20, T10 and Play 6: the press that wakes the projector no longer starts the Sleep tile of Lumen Home, as on the Z9X HB.
+- Checked by tests, not yet on a projector.

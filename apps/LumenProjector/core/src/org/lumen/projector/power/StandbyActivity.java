@@ -40,7 +40,7 @@ import org.lumen.ui.theme.Theme;
  * inside the DOWN, so Lumen Home got the focus while the press was still going on, and Home acts on an OK
  * UP (HomeActivity.dispatchKeyEvent, no check that it saw the DOWN): on the "Sleep" tile that started the
  * standby again 357 ms after the wake (live log 19:04:59.765 exit, 19:05:00.122 action:lamp_standby, three
- * times in a row). {@link #msSinceWake} lets home.HbPanelRequestReceiver refuse a power tile right after a
+ * times in a row). {@link #msSinceWake} lets home.PanelRequestReceiver refuse a power tile right after a
  * wake as a second guard. A finish for a sleep (SCREEN_OFF) is never held.
  */
 public final class StandbyActivity extends Activity {

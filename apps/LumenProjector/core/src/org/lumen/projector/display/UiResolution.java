@@ -13,12 +13,14 @@ import android.os.SystemProperties;
 import android.util.DisplayMetrics;
 import android.util.Log;
 
+import org.lumen.menu.MenuSpec;
 import org.lumen.projector.Hal;
 import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.power.StandbyController;
 import org.lumen.projector.power.WakeCurtain;
@@ -125,7 +127,7 @@ public final class UiResolution {
         sH = SafeHandler.newThread("lumen-uires");
         if (!enabled()) return;
         try {
-            QuickPanel.addExtension(QuickPanel.SECTION_PICTURE, new PanelRow());
+            QuickPanel.addExtension(MenuSpec.PICTURE, new PanelRow());
         } catch (Throwable t) {
             Log.w(TAG, "quick panel row: " + t);
         }
@@ -577,7 +579,7 @@ public final class UiResolution {
     // =================================================================== quick panel row
 
     /** "Interface resolution  4K >" on the quick panel's Picture page: opens the chooser. Main thread. */
-    private static final class PanelRow implements QuickPanel.Extension {
+    private static final class PanelRow implements MenuController.Extension {
         private Context app;
         private NavRow row;
 

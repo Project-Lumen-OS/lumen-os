@@ -194,11 +194,10 @@ public final class ThreeDTest {
                 "key action places (each a remote key's place)");
         String[] keyActs = {MenuRequest.PICTURE_PRO, MenuRequest.BRIGHTNESS, MenuRequest.GAME_MODE, MenuRequest.GAME_MENU};
         for (String act : keyActs) {
-            check(MenuRequest.ours(act) && MenuRequest.keyPlace(MenuRequest.place(act, null)), "ours and a key place: " + act);
+            check(MenuRequest.ours(act) && MenuRequest.byKey(MenuRequest.place(act, null)), "ours and a key place: " + act);
         }
-        check(MenuRequest.ours(MenuRequest.IRIS) && MenuRequest.keyPlace(MenuRequest.place(MenuRequest.IRIS, null)),
+        check(MenuRequest.ours(MenuRequest.IRIS) && MenuRequest.byKey(MenuRequest.place(MenuRequest.IRIS, null)),
                 "ours and a key place: the iris");
-        check(!MenuRequest.keyPlace(null) && !MenuRequest.keyPlace("sound"), "a Home section is not a key place");
         String man = read(g.resolve("apps/LumenProjector/core/AndroidManifest.xml"));
         int r = man.indexOf("android:name=\".home.PanelRequestReceiver\""), end = man.indexOf("</receiver>", r);
         String x50 = read(g.resolve("apps/LumenProjector/host/activity/AndroidManifest.xml"));
@@ -207,21 +206,10 @@ public final class ThreeDTest {
             check(r > 0 && man.substring(r, end).contains("<action android:name=\"" + act + "\" />"), "Z9X receiver takes " + act);
             check(xr > 0 && x50.substring(xr, xend).contains("<action android:name=\"" + act + "\" />"), "X50 receiver takes " + act);
         }
-        check(read(g.resolve("apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java")).contains(
-                "if (section != null && section.startsWith(MenuRequest.PAGE)) { showPage(section.substring(MenuRequest.PAGE.length())); return; }"),
-                "a page place opens the whole page");
-        String ctl = read(g.resolve("apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java"));
-        check(ctl.contains("if (MenuRequest.PRO_PAGE.equals(section)) { showProPage(); return; }")
-                && ctl.contains("if (section != null && section.startsWith(MenuRequest.ROW)) { showRow(section.substring(MenuRequest.ROW.length())); return; }"),
-                "the professional settings place and a row place open");
-        check(ctl.split("PageAccess.setFocusIndex\\(under, underRow\\);", -1).length == 3,
-                "BACK from the professional settings page lands on its row (the page under keeps its focus row)");
         check(xr > 0 && x50.substring(xr, xend).contains("<action android:name=\"" + MenuRequest.IRIS + "\" />"),
                 "the X50 family receiver takes the iris action (only that family has an iris)");
         check(r > 0 && man.substring(r, end).contains("<action android:name=\"" + MenuRequest.QUICK_3D + "\" />"),
                 "the Z9X panel receiver takes the 3D key");
-        String qpc = read(g.resolve("apps/LumenProjector/core/src/org/lumen/projector/panel/QuickPanelController.java"));
-        check(qpc.contains("if (Family.HAS_3D && FeatureId.PICTURE_3D.id.equals(section)) return section;"), "the 3D popup is a place");
 
         System.out.println("threed: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

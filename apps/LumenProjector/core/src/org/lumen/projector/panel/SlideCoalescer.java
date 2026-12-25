@@ -2,7 +2,7 @@
 /*
  * SlideCoalescer: the vendor writes of one picture slider while a remote key is held (HB-only file, no HAL access,
  * free of Android classes so test/slider/run.sh checks it on the host). Used by panel/ProPicture (white balance and
- * colour correction pages) and panel/QuickPanelController (brightness, contrast, saturation, sharpness).
+ * colour correction pages) and the family adapters of the menu (brightness, contrast, saturation, sharpness).
  *
  * The report (4PDA, 2026-11-10): the picture flickers in the advanced picture settings when a slider moves fast over
  * several steps (key held for about a second); one or two slow steps are fine. Lumen before this class: SliderRow

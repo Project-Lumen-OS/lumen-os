@@ -61,7 +61,7 @@ if gate in h and stop in h and power in h:
                           "return;", "}"], "the gate: only the eye-protection mask may take the key, then return: %s" % h[g + 1:g + 4])
     later = h[g + 4:]
     for call in ("Family.eyeKey(ev)", "AkOverlay.isActive()", "Ui.wakeFromDream(ctx)", "handleGear(ctx, intent, ev)",
-                 'org.lumen.source.SourceKey.press(ctx, "key")', "QuickPanel.show(ctx, MenuRequest.key(QuickPanel.SECTION_PROJECTION))", "AppSlots.launch(ctx, i + 1)",
+                 'org.lumen.source.SourceKey.press(ctx, "key")', "QuickPanel.show(ctx, MenuRequest.key(MenuSpec.KEYSTONE))", "AppSlots.launch(ctx, i + 1)",
                  "handleMic(ctx, intent, ev)", "startAmbient(ctx)", "Family.openManualFocus(ctx)", "requestAutofocus(ctx)",
                  "KeyBind.onGlobalKey(ctx, ev, isSetupComplete(ctx))"):
         ok(any(call in l for l in later), "every key action stays behind the gate: %s" % call)

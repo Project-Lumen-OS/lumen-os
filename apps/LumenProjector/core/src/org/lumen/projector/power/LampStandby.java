@@ -71,6 +71,8 @@ public final class LampStandby {
     // main thread state
     private static Context sApp;
     private static long sEnteredAt;
+    /** uptimeMillis of the last {@link #exit}, -1 before the first. */
+    private static long sWokeAt = -1;
     private static String sEnterWhy;
     private static PowerManager.WakeLock sWakeLock;
     private static AudioFocusRequest sFocus;
@@ -94,6 +96,11 @@ public final class LampStandby {
     /** The lamp-only standby is on (also while its lamp-off is still running). Any thread. */
     public static boolean isActive() {
         return sActive;
+    }
+
+    /** Milliseconds since the user or an HDMI device ended the standby; Long.MAX_VALUE if none did. */
+    public static long msSinceWake() {
+        return sWokeAt < 0 ? Long.MAX_VALUE : SystemClock.uptimeMillis() - sWokeAt;
     }
 
     /** Our power-off or restart (power menu) was requested less than a minute ago. Any thread. */
@@ -167,6 +174,7 @@ public final class LampStandby {
         if (!sActive) return;
         final Context app = ctx.getApplicationContext();
         Log.i(TAG, "exit (" + why + ") after " + (SystemClock.elapsedRealtime() - sEnteredAt) / 1000 + " s");
+        sWokeAt = SystemClock.uptimeMillis();
         end(app);
         try { WakeCurtain.onStandbyWake(); } catch (Throwable t) { Log.w(TAG, "curtain: " + t); }
         Lamp.on("standby exit", on -> {

@@ -7,72 +7,68 @@ import android.content.Intent;
 import android.util.Log;
 
 import org.lumen.menu.MenuRequest;
+import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.Ui;
 import org.lumen.projector.panel.QuickPanel;
-import org.lumen.projector.power.PowerMenu;
-import org.lumen.projector.Family;
 
 /**
- * Lumen OS 1.0 (home spec 5.6): Lumen Home's "Projector" shortcut tiles. Explicit broadcast
- * {@code org.lumen.projector.action.SHOW_PANEL}, signature permission org.lumen.projector.permission.SHOW_PANEL.
- * Extras (one of):
+ * The menu requests of other apps on every projector: Lumen Home's Projector tiles, the old settings screens of
+ * org.lumen.tvinput, Lumen Home and Settings > About, the Store's pins, and the actions of the remote's keys
+ * (lumen-remote, sent by this app to itself). Explicit broadcast {@link MenuRequest#SHOW_PANEL} or one of
+ * {@link MenuRequest#ours}, signature permission org.lumen.projector.permission.SHOW_PANEL. Extras (one of):
  * <ul>
- * <li>{@code section}: a quick panel page (QuickPanel.SECTION_*: keystone, picture, sound, eye, general,
- *     ...); empty or unknown = the tile grid;</li>
- * <li>{@code action}: {@code autofocus} (remote-style AF, debounced and gated as the focus key),
- *     {@code lamp_standby} (the short POWER press: lamp off, then STR), {@code sleep_timer} (the power
- *     menu with the timer tile focused), {@code recents} (Recent apps).</li>
+ * <li>{@code section}: a place of the menu ({@link MenuRequest#homePlace}); none or an unknown one = the card;</li>
+ * <li>{@code action}: a tile that is no page, {@link TileAction}.</li>
  * </ul>
- * The remote's 3D key (lumen-remote key action, org.lumen.menu.MenuRequest.QUICK_3D, sent by this app to itself)
- * opens the 3D popup the same way. Nothing here can reach a HAL code that the quick panel itself cannot.
+ * Nothing here can reach a HAL code that the menu itself cannot.
  */
 public final class PanelRequestReceiver extends BroadcastReceiver {
     private static final String TAG = "LumenPanel";
-    public static final String ACTION = "org.lumen.projector.action.SHOW_PANEL";
 
     @Override
     public void onReceive(Context ctx, Intent i) {
         try {
-            if (i == null || !(ACTION.equals(i.getAction()) || MenuRequest.ours(i.getAction()))) return;
+            if (i == null || !(MenuRequest.SHOW_PANEL.equals(i.getAction()) || MenuRequest.ours(i.getAction()))) return;
             final Context app = ctx.getApplicationContext();
             final String action = i.getStringExtra("action");
-            final String section = MenuRequest.place(i.getAction(), i.getStringExtra("section"));
-            Ui.main().post(() -> handle(app, action, section));
+            final String place = MenuRequest.place(i.getAction(), i.getStringExtra("section"));
+            Ui.main().post(() -> handle(app, action, place));
         } catch (Throwable t) {
             Log.w(TAG, "SHOW_PANEL: " + t);
         }
     }
 
-    private static void handle(Context app, String action, String section) {
+    private static void handle(Context app, String action, String place) {
         try {
-            if (Family.standbyActive()) {
-                Log.i(TAG, "SHOW_PANEL ignored: standby");
+            String no = TileAction.refused(action, Family.standbyActive(), Family.msSinceStandbyWake());
+            if (no != null) {
+                Log.i(TAG, "SHOW_PANEL " + (action != null ? action : place) + " ignored: " + no);
                 return;
             }
-            if (action != null) {
-                switch (action) {
-                    case "autofocus":
-                        Hal.requestAutofocus(app);
-                        return;
-                    case "lamp_standby":
-                        Family.powerSleepWithFade(app, "Lumen Home tile");
-                        return;
-                    case "sleep_timer":
-                        PowerMenu.show(app, true);
-                        return;
-                    case "recents":
-                        if (KeyReceiver.isSetupComplete(app)) org.lumen.projector.recents.RecentsActivity.open(app);
-                        return;
-                    default:
-                        Log.w(TAG, "SHOW_PANEL: unknown action " + action);
-                        return;
-                }
+            if (action == null) {
+                QuickPanel.show(app, place);
+                return;
             }
-            QuickPanel.show(app, section);
+            switch (action) {
+                case TileAction.AUTOFOCUS:
+                    Hal.requestAutofocus(app);                       // as the focus key: its debounce and gates
+                    return;
+                case TileAction.SLEEP:
+                    Family.powerSleepWithFade(app, "Lumen Home tile");
+                    return;
+                case TileAction.SLEEP_TIMER:
+                    Family.openSleepTimer(app);
+                    return;
+                case TileAction.RECENTS:
+                    if (KeyReceiver.isSetupComplete(app)) org.lumen.projector.recents.RecentsActivity.open(app);
+                    return;
+                default:
+                    Log.w(TAG, "SHOW_PANEL: unknown action " + action);
+            }
         } catch (Throwable t) {
-            Log.w(TAG, "SHOW_PANEL " + action + "/" + section + ": " + t);
+            Log.w(TAG, "SHOW_PANEL " + action + "/" + place + ": " + t);
         }
     }
 }

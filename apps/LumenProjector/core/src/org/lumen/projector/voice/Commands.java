@@ -31,7 +31,7 @@ public final class Commands {
         }
     }
 
-    /** Quick panel sections the commands can open (the same strings as QuickPanel.SECTION_* of both apps). */
+    /** The places of the menu that the commands open (lumen-menu MenuSpec, "input": the Source key). */
     public static final String SEC_SOUND = "sound", SEC_PICTURE = "picture", SEC_LAMP = "lamp", SEC_FOCUS = "focus",
             SEC_KEYSTONE = "keystone", SEC_INPUT = "input";
 

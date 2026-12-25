@@ -189,31 +189,18 @@ public final class Family {
         return null;
     }
 
-    public static void menuToggle(Context c) {
-        org.lumen.projector.panel.ProjectorMenu.get(c).toggle();
+    /** panel.QuickPanel: runs {@code use} on the menu, built on first use. */
+    public static void menu(Context app, java.util.function.Consumer<org.lumen.projector.panel.MenuController> use) {
+        use.accept(org.lumen.projector.panel.ProjectorMenu.get(app));
     }
 
-    public static void menuGearShort(Context c) {
-        org.lumen.projector.panel.ProjectorMenu.get(c).onGearShort();
+    /** panel.QuickPanel: the menu if it is built now, else null. */
+    public static org.lumen.projector.panel.MenuController menuBuilt() {
+        return org.lumen.projector.panel.ProjectorMenu.built();
     }
 
-    public static void menuShow(Context c, String section) {
-        org.lumen.projector.panel.ProjectorMenu.get(c).show(section);
-    }
-
-    /** panel.QuickPanel: no HAL event of this family changes a shown row. */
-    public static void menuRefresh() {
-    }
-
-    public static Runnable menuRestorer() {
-        return null;
-    }
-
-    /** panel.QuickPanel: no module of this family adds rows to a section. */
-    public static void menuExtension(String section, org.lumen.projector.panel.QuickPanel.Extension ext) {
-    }
-
-    public static void menuLocaleChanged(Context c) {
+    /** panel.QuickPanel: no screen of the four corners on this family yet. */
+    public static void openManualKeystone(Context app) {
     }
 
     /** Settings > About hours: the JMGO shark HAL has no usage counter. */

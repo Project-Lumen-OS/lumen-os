@@ -13,4 +13,4 @@ generated `R` classes with their names, `NoVirtualDevices` lets a window open on
 Test code only: no recipe may name it (`module lumen-testkit` would put test code into an APK). A suite's `test/run.sh`
 compiles `apps/core/lumen-testkit/src/org/lumen/testkit/Check.java` with its tests.
 
-Users (2026-11-10): LumenEyeGuard (EyeGuardTest), LumenProjector (ProjectorTest, HdmiAudioTest, HomePanelTest).
+Users (2026-11-10): LumenEyeGuard (EyeGuardTest), LumenProjector (ProjectorTest, HdmiAudioTest).

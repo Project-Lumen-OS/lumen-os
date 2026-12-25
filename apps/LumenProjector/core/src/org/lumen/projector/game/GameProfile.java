@@ -141,10 +141,10 @@ public final class GameProfile {
     private static final String K_PREV_PANEL = "prev_panel";    // panel game_mode before us (-1 none)
     private static final String K_ATTEMPTS = "restore_attempts";
 
-    /** Shared with the quick panel (QuickPanel.PREFS / QuickPanelController.KEY_GAME_MODE): 0 off, 1 on, 2 auto. */
+    /** Shared with the quick panel (QuickPanel.PREFS / KEY_GAME_MODE): 0 off, 1 on, 2 auto. */
     private static final String PANEL_PREFS = "lumen_panel";
     private static final String PANEL_KEY_GAME_MODE = "game_mode";
-    /** QuickPanelController.KEY_ULTRA_120: last Ultra 120 Hz value set (the panel syncs it from 157). */
+    /** QuickPanel.KEY_ULTRA_120: last Ultra 120 Hz value set (the panel syncs it from 157). */
     private static final String PANEL_KEY_ULTRA_120 = "ultra_120";
 
     private static final int MODE_UNKNOWN = -1, MODE_OFF = 0, MODE_ON = 1, MODE_AUTO = 2;
@@ -406,7 +406,7 @@ public final class GameProfile {
         });
         resync("start");
         try {
-            org.lumen.projector.panel.QuickPanel.addExtension(org.lumen.projector.panel.QuickPanel.SECTION_GAME,
+            org.lumen.projector.panel.QuickPanel.addExtension(org.lumen.menu.MenuSpec.GAME,
                     new GamePanelRows());
         } catch (Throwable t) {
             Log.w(TAG, "quick panel rows: " + t);

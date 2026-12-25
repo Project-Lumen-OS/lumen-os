@@ -82,7 +82,7 @@ public final class SetupBridgeProvider extends SetupBridge {
                 if (!Family.setupHas("kst_manual")) return err("unsupported");
                 if (!Hal.isReady()) return err("not_ready");
                 if (Hal.isKeystoneRunning() || AkOverlay.isActive()) return err("busy");
-                Ui.main().post(() -> QuickPanel.show(app, QuickPanel.SECTION_MANUAL_KEYSTONE));
+                Ui.main().post(() -> QuickPanel.show(app, QuickPanel.MANUAL_KEYSTONE));
                 return ok();
             }
             case "focus_manual": {

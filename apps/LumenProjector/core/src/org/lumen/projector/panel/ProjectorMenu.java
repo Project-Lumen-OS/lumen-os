@@ -94,8 +94,12 @@ public final class ProjectorMenu {
         Ui.main().postDelayed(INPUTS_CHECK, INPUTS_SETTLE_MS);
     }
 
-    /** Locale changed: the next use builds the menu again with the new texts. */
-    static void reset() { sMenu = null; }
+    /** Locale changed (App, main thread): the shown menu closes, the next use builds it again with the new texts. */
+    public static void onLocaleChanged() {
+        MenuController m = sMenu;
+        sMenu = null;
+        if (m != null) m.close();
+    }
 
     /**
      * App.onCreate: the rows of the professional settings page become "Remote buttons" actions that this menu answers

@@ -45,7 +45,7 @@ import static org.lumen.menu.utils.MenuValues.uniqueToken;
 public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.LensSteps {
     static final String TAG = "LumenFeatures";
     static final String KEY_GAME_MODE = QuickPanel.KEY_GAME_MODE;
-    static final String KEY_ULTRA_120 = QuickPanelController.KEY_ULTRA_120;
+    static final String KEY_ULTRA_120 = QuickPanel.KEY_ULTRA_120;
 
     /**
      * Every feature of devices/horse_popular/menu.json; the 1.0.10 quick panel had each of them but the sleep timer

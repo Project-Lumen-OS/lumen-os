@@ -7,7 +7,7 @@ import android.util.Log;
 
 import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.R;
-import org.lumen.projector.panel.QuickPanel;
+import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.HeaderRow;
 import org.lumen.projector.ui.NavRow;
@@ -26,7 +26,7 @@ import org.lumen.projector.ui.ToggleRow;
  * which runs it on "lumen-lamp". No HAL call here (the lamp level is applied by DreamLamp while
  * dreaming).
  */
-final class DreamPanelRows implements QuickPanel.Extension {
+final class DreamPanelRows implements MenuController.Extension {
     private static final String TAG = "LumenDream";
 
     private Context app;

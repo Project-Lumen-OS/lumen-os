@@ -150,7 +150,7 @@ public final class MenuController {
         Page page(FeatureId id, MenuController menu);
     }
 
-    /** Rows another module adds to a section page (Z9X / HB QuickPanel.addExtension): UI resolution, screensaver. */
+    /** Rows another module adds to a section page (QuickPanel.addExtension): UI resolution, screensaver, the consoles. */
     public interface Extension {
         /** Once per built menu (again after a locale change): add rows with {@code page.add(...)}. */
         void addRows(Context app, Page page);
@@ -1725,7 +1725,10 @@ public final class MenuController {
         if (MenuRequest.PRO_PAGE.equals(section)) { showProPage(); return; }
         if (section != null && section.startsWith(MenuRequest.ROW)) { showRow(section.substring(MenuRequest.ROW.length())); return; }
         if (section != null && section.startsWith(MenuRequest.ROW_PAGE)) { showRowPage(section.substring(MenuRequest.ROW_PAGE.length())); return; }
-        if (MenuRequest.GAME_MENU_PLACE.equals(section)) { if (profile.gameMenu()) GameMenu.onRequest(app); return; }
+        if (MenuRequest.GAME_MENU_PLACE.equals(section)) {
+            if (profile.gameMenu()) { GameMenu.onRequest(app); return; }
+            section = MenuSpec.GAME;                          // a model without a game menu: its game page
+        }
         if (FeatureId.SETTINGS_HDMI.id.equals(section)) { showHdmiPage(); return; }
         if (MenuRequest.XGIMI_SYSTEM.equals(section)) { showXgimiSystem(); return; }
         if (FeatureId.SETTINGS_PARENTAL.id.equals(section)) {   // the parental controls' old address
@@ -1892,6 +1895,7 @@ public final class MenuController {
         if (MenuSpec.allSettingsOnly(section)) { openAll(section, focusRow); return; }
         if (MenuSpec.LAMP.equals(section)) { showBar(); return; }
         if (FeatureId.MIRRORING.id.equals(section) && mirror == null) section = null;
+        if (section != null && popupPage(section) == null) Log.i(TAG, "place " + section + ": not in this menu, the card opens");
         openSection(section, focusRow);
     }
 

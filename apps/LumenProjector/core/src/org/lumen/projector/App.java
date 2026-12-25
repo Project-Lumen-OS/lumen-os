@@ -12,7 +12,7 @@ import android.os.UserManager;
 import android.util.Log;
 
 import org.lumen.projector.ak.AkOverlay;
-import org.lumen.projector.panel.QuickPanel;
+import org.lumen.projector.panel.ProjectorMenu;
 
 /**
  * Persistent process entry. Everything is wrapped: a crash here would restart the persistent
@@ -95,8 +95,7 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         Family.startModules(this);
         // Lumen Core, the door of Lumen Store modules (apps/core/lumen-core): the menu's engine the network API drives
         try {
-            org.lumen.core.android.LumenCore.start(this, () -> org.lumen.projector.panel.ProjectorMenu.get(this).remote(),
-                    org.lumen.projector.panel.ProjectorMenu::built);
+            org.lumen.core.android.LumenCore.start(this, () -> ProjectorMenu.get(this).remote(), ProjectorMenu::built);
         } catch (Throwable t) { Log.e(TAG, "LumenCore.start", t); }
         // a family that is not direct boot aware starts after the unlock: its receiver serves the Recents boot-clean
         if (!Family.DIRECT_BOOT) {
@@ -148,7 +147,7 @@ public final class App extends Application implements org.lumen.about.AboutHost 
             if (now == null || now.equals(mLocales)) return;
             Log.i(TAG, "locale changed " + mLocales + " -> " + now + ": rebuilding overlays");
             mLocales = now;
-            try { QuickPanel.onLocaleChanged(this); } catch (Throwable t) { Log.w(TAG, "QuickPanel locale: " + t); }
+            try { ProjectorMenu.onLocaleChanged(); } catch (Throwable t) { Log.w(TAG, "menu locale: " + t); }
             try { AkOverlay.onLocaleChanged(); } catch (Throwable t) { Log.w(TAG, "AkOverlay locale: " + t); }
         } catch (Throwable t) {
             Log.e(TAG, "onConfigurationChanged", t);

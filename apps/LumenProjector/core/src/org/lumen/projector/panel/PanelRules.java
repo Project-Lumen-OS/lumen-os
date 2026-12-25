@@ -11,7 +11,7 @@ package org.lumen.projector.panel;
  * callers read the values (Snapshot on the main thread, or fresh reads on the HAL thread), this class only decides.
  * sh test/rules/run.sh
  * <p>
- * Z9X only in effect: the Z9X QuickPanelController / ProPicture / keystone screens (HB forks of their own) and
+ * Z9X only in effect: the Z9X HidlFeatures / ProPicture / keystone screens (HB forks of their own) and
  * display.ThreeD while {@code ThreeD.useStockRules()} was called (Z9X App only).
  */
 public final class PanelRules {

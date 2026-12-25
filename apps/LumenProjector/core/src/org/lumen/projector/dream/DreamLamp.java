@@ -182,7 +182,7 @@ public final class DreamLamp {
         }
         try {
             // the "Screensaver" section on the quick panel's All settings page
-            org.lumen.projector.panel.QuickPanel.addExtension(org.lumen.projector.panel.QuickPanel.SECTION_GENERAL,
+            org.lumen.projector.panel.QuickPanel.addExtension(org.lumen.menu.MenuSpec.GENERAL,
                     new DreamPanelRows());
         } catch (Throwable t) {
             Log.w(TAG, "quick panel rows: " + t);
