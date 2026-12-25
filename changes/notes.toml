@@ -177,6 +177,14 @@ en = "The sleep timer goes on when Lumen Core is updated or starts again. Before
 ru = "Таймер сна продолжает идти, когда Lumen Core обновляется или запускается заново. Раньше он сбрасывался, и проектор оставался включённым."
 
 [[note]]
+id = "dangbei-original-frame"
+day = "2026-12-26"
+for = "dangbei"
+from = "dangbei-original-frame-1226.md"
+en = "Original frame rate is no longer offered on this projector: Lumen OS always answered that it is not available here."
+ru = "«Исходная частота кадров» на этом проекторе больше не предлагается: Lumen OS на неё всегда отвечала, что она недоступна."
+
+[[note]]
 id = "sleep-timer-page"
 day = "2026-12-26"
 for = "all -jmgo"

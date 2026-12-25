@@ -3,6 +3,7 @@
 # model codes<TAB>key<TAB>values, blank separated. A code that no row names has no light rows: a new model gets its rows
 # here, or a file of its own, once its own stock was read.
 # Dangbei S9 Ultra Max, Product_optimusprime, known from Lumen Installer reports only.
+# No original_frame: its tree has image_mode_motion_compensation_v4, but nobody has seen the calls behind it on this model.
 G0153	traits	dolby_modes
 # Rows of the family that are off: not in its tree (level angles, automatic mode switch, style filter; the projection mode opens Dangbei's own
 # app), or not proven before the files of a unit are read (zoom, lens shift, lens memory, the light rows, the four corners, the keystone reset).

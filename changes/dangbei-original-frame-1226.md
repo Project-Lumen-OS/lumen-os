@@ -1,0 +1,1 @@
+- Dangbei S9 Ultra Max (G0153): motion compensation no longer lists Original frame rate, and the two options that go with it (Turn off original frame rate in 3D, Allow original frame rate in game mode) are gone from the menu. The app refused all three on this model, because nobody has checked these calls on it. Checked by tests, not yet on a projector.
