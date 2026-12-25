@@ -36,6 +36,8 @@ X50U_OFF = (',\n  "off": {\n    "picture.anti_rbe_mode": "the dianapro and diana
 
 MUTANTS = [
     ("v1_any_letter", 'CODES = {1: r"G[0-9]{4}", 2: r"[A-Z][0-9]{4}", 3: r"[A-Z][A-Z0-9]{3,11}"}', 'CODES = {1: r"[A-Z][0-9]{4}", 2: r"[A-Z][0-9]{4}", 3: r"[A-Z][A-Z0-9]{3,11}"}'),
+    ("live_alone_install", 'way == "trial" and not live_alone and net.install', 'way == "trial" and net.install'),
+    ("live_alone_stock", 'dict(s, install=False) for s in e["stock"]', 'dict(s) for s in e["stock"]'),
     ("v2_g_only", 'CODES = {1: r"G[0-9]{4}", 2: r"[A-Z][0-9]{4}", 3: r"[A-Z][A-Z0-9]{3,11}"}', 'CODES = {1: r"G[0-9]{4}", 2: r"G[0-9]{4}", 3: r"[A-Z][A-Z0-9]{3,11}"}'),
     ("v2_any_case", 'CODES = {1: r"G[0-9]{4}", 2: r"[A-Z][0-9]{4}", 3: r"[A-Z][A-Z0-9]{3,11}"}', 'CODES = {1: r"G[0-9]{4}", 2: r"[A-Za-z][0-9]{4}", 3: r"[A-Z][A-Z0-9]{3,11}"}'),
     ("v2_takes_v3_codes", 'CODES = {1: r"G[0-9]{4}", 2: r"[A-Z][0-9]{4}", 3: r"[A-Z][A-Z0-9]{3,11}"}', 'CODES = {1: r"G[0-9]{4}", 2: r"[A-Z][A-Z0-9]{3,11}", 3: r"[A-Z][A-Z0-9]{3,11}"}'),

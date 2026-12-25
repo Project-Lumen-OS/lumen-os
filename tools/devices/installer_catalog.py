@@ -26,7 +26,8 @@ certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say whi
   rules    a model is listed only with at least one build; a build is 'trial' (the app starts it as a trial) on an
            A/B projector (/metadata and gsid), 'computer' on a single-slot one (the guide's computer installer);
            'install' = the image carries the installer that installs from the trial (erofs lookup of its two files
-           over HTTP ranges, cached by sha256); the build's stock list is the model's stock versions, narrowed to the
+           over HTTP ranges, cached by sha256), and the release is not one of Lumen OS Live alone (its image has a name of
+           images_before); a model that has only such releases gets no stock version with install; the build's stock list is the model's stock versions, narrowed to the
            channel manifest's when it names this build; a channel manifest that names another version stops the
            build (the updater and the app must offer the same build); 'clears_leftovers' = the build installs
            from the trial and is at least the version of catalog.conf leftovers_cleared_from (its in-trial installer
@@ -931,7 +932,10 @@ def builds_of(d, conf, pems, rels, net):
             continue
         v, tag, name, size = newest[ch]
         allowed = None
-        if conf.get(ch + "_manifest") and name == conf["image"].replace("{version}", v):
+        # an image under a name of images_before is a release of Lumen OS Live alone. It has no channel file, so a projector on which somebody
+        # installed it for good would never see an update: no install is offered, whatever the image carries
+        live_alone = name != conf["image"].replace("{version}", v)
+        if conf.get(ch + "_manifest") and not live_alone:
             man = manifest(net, conf[ch + "_manifest"], pems, d["codename"])
             if man.get("version") != v:
                 die("%s: the %s channel manifest names %s, the newest %s release is %s: publish or flip the channel first"
@@ -948,7 +952,7 @@ def builds_of(d, conf, pems, rels, net):
         base = "https://github.com/%s/releases/download/%s/" % (REPO, tag)
         b = {"version": v, "channel": ch, "edition": "gms" if "-gms-" in name else "nogms", "way": way,
              "image": base + name, "size": size, "sha256": sha, "sums": base + "SHA256SUMS",
-             "install": way == "trial" and net.install(tag, name, sha) == 1}
+             "install": way == "trial" and not live_alone and net.install(tag, name, sha) == 1, "live_alone": live_alone}
         since = conf.get("leftovers_cleared_from")
         if since and not re.fullmatch(VERSION, since):
             die("%s: leftovers_cleared_from %r is not a version" % (d["codename"], since))
@@ -1090,7 +1094,10 @@ def build(serial=None, net=None, trial_rules=True, published=None):
                 die("%s: its models have different certificates" % d["codename"])
             mine = [s["version"] for s in e["stock"]]
             e["builds"] = []
+            if found and all(b["live_alone"] for b, _ in found):   # no build that anybody could install for good
+                e["stock"] = [dict(s, install=False) for s in e["stock"]]
             for b, allowed in found:
+                b = {k: x for k, x in b.items() if k != "live_alone"}
                 st = [v for v in mine if allowed is None or v in allowed]
                 if st:
                     e["builds"].append(dict(b, stock=st))

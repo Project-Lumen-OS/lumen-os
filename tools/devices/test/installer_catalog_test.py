@@ -1035,6 +1035,21 @@ def stock_install_cases():
                   "%s: permanent installation on %s, trial only on %s" % (model, allowed, trial or "none"))
 
 
+def live_alone_cases(c):
+    """a model with updates in the registry whose only release has the trial image (images_before): nobody installs it for good"""
+    class Carries(ic.Net):   # an image that has the installer in it, which such a release may have
+        def install(self, tag, name, sha):
+            return 1
+    again = ic.build(serial=1, net=Carries(str(FIX)))
+    for what, cat in (("as recorded", c), ("with the installer in its image", again)):
+        got, e = builds(cat, "G0155")
+        check(got["beta"]["image"].endswith("/system_dsu.img") and not got["beta"]["install"] and not got["beta"]["clears_leftovers"]
+              and not any(s["install"] for s in e["stock"]) and all("live_alone" not in b for b in e["builds"]),
+              "G0155 %s: a release of Lumen OS Live alone offers no install, on no stock version" % what)
+    check([s["install"] for s in builds(again, "G0082")[1]["stock"]] == [True, True, False] and builds(again, "G0082")[0]["beta"]["install"],
+          "G0082: a release with updates keeps its install")
+
+
 def main():
     stock_install_cases()
     rels = json.loads((FIX / "releases.json").read_text())
@@ -1044,6 +1059,7 @@ def main():
     ic.strict(c, 2)
     ic.strict(ic.for_file(c, 3), 3)
     published_cases(c, rels, True)
+    live_alone_cases(c)
     _, z = builds(c, "G0082")
     check(z["stock"] == [{"version": "v6.15.58", "install": True}, {"version": "v6.15.62", "install": True},
                          {"version": "v6.15.19", "install": False}] and z["product"] == "Product_dapeng" and not z["config_check"],
