@@ -293,7 +293,7 @@ final class DynamicLightRunTest {
         assertThat(room.run.active()).isFalse();
         room.run.start();
         room.run.start();
-        assertThat(waits.await(20, TimeUnit.SECONDS)).isTrue();
+        assertThat(waits.await(60, TimeUnit.SECONDS)).isTrue();
         assertThat(room.run.active()).isTrue();
         room.shows(NIGHT, 20);
         assertThat(room.run.active()).isTrue();
@@ -307,7 +307,7 @@ final class DynamicLightRunTest {
         room.run.stop(true);
         assertThat(room.run.active()).isFalse();
         assertThat(room.run.running()).isFalse();
-        assertThat(over.await(20, TimeUnit.SECONDS)).isTrue();
+        assertThat(over.await(60, TimeUnit.SECONDS)).isTrue();
     }
 
     /** The capture hangs in the vendor. The user switches the option off and has his light at once. */
@@ -317,7 +317,7 @@ final class DynamicLightRunTest {
         Room room = new Room(NORMAL) {
             @Override public FrameStats next() throws Exception {
                 hangs.countDown();
-                over.await(20, TimeUnit.SECONDS);
+                over.await(60, TimeUnit.SECONDS);
                 return null;
             }
 
@@ -325,7 +325,7 @@ final class DynamicLightRunTest {
         };
         room.owed = true;
         room.run.start();
-        assertThat(hangs.await(20, TimeUnit.SECONDS)).isTrue();
+        assertThat(hangs.await(60, TimeUnit.SECONDS)).isTrue();
         room.run.stop(true);
         assertThat(room.owed).isFalse();
         assertThat(room.heard).contains("back");

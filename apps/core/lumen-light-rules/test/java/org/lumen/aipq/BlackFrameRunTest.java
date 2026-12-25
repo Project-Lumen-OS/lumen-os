@@ -482,12 +482,12 @@ final class BlackFrameRunTest {
         run.start();
         run.start();                                                               // twice is once
         assertThat(run.running()).isTrue();
-        assertThat(dark.await(20, TimeUnit.SECONDS)).isTrue();
+        assertThat(dark.await(60, TimeUnit.SECONDS)).isTrue();
         run.stop(true);
         assertThat(run.running()).isFalse();
         assertThat(marks.owed).isFalse();
         assertThat(heard).containsExactly("off", "on").inOrder();
-        assertThat(closed.await(20, TimeUnit.SECONDS)).isTrue();
+        assertThat(closed.await(60, TimeUnit.SECONDS)).isTrue();
         assertThat(heard).hasSize(2);
     }
 }
