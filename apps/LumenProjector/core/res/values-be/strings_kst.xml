@@ -6,10 +6,7 @@
     <string name="kst_reason_check">Праектар адхіляе любую праверку вуглоў</string>
     <string name="kst_outside_title">Спачатку патрэбны скід</string>
     <string name="kst_reset_first">Утрымлівайце OK, каб скінуць да поўнай выявы</string>
-    <string name="panel_optical_zoom_summary">Памер карцінкі без страты выразнасці. Аўтатрапецыя і «Упісваць у экран» зноў змяняюць зум.</string>
-    <string name="zoom_hint">Управа: больш · Улева: менш · Назад: гатова</string>
     <string name="zoom_refused">Праектар не зрушыў зум</string>
     <string name="zoom_unavailable">Аптычны зум зараз недаступны</string>
-    <string name="zoom_reset_hint">Меню: скінуць зум (самая вялікая карцінка)</string>
     <string name="zoom_reset_done">Зум скінуты</string>
 </resources>

@@ -43,7 +43,7 @@ def keys(d):
 base = keys("values")
 NEW = ["setup_step_of", "remote_not_found", "remote_not_found_hint", "action_search_again", "remote_other", "net_nearby",
        "net_secured", "net_open", "net_none_hint", "net_wrong_password", "net_password_rule", "google_skip_hint",
-       "google_sign_in_sub", "google_help_sub", "done_stats_short", "alice_code_label", "alice_note", "remote_found",
+       "google_sign_in_sub", "google_help_sub", "alice_code_label", "alice_note", "remote_found",
        "remote_press_ok", "theme_title", "theme_subtitle", "theme_light", "theme_dark", "theme_auto", "theme_auto_sub"]
 bad = n = 0
 locs = sorted(d for d in os.listdir(res) if d.startswith("values"))

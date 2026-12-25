@@ -3,9 +3,6 @@
 <resources>
     <string name="search">Rechercher</string>
     <string name="settings_button">Paramètres</string>
-    <string name="battery_level">Batterie %1$s</string>
-    <string name="battery_charging">Batterie %1$s, en charge</string>
-    <string name="battery_plugged">Batterie %1$s, adaptateur secteur branché</string>
     <string name="row_continue">Reprendre la lecture</string>
     <string name="customize_home">Personnaliser l’accueil</string>
     <string name="meta_live_now">En direct</string>
@@ -18,8 +15,6 @@
     <string name="hero_resume">Reprendre</string>
     <string name="hero_more">Plus d’infos</string>
     <string name="hero_kind_next">Épisode suivant</string>
-    <string name="apps_install_usb">Installer depuis une clé USB</string>
-    <string name="input_wake_hint">Appuyez sur OK pour l’allumer</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">« %1$s » · Prêt</string>
     <string name="tile_autofocus">Mise au point</string>
@@ -33,9 +28,7 @@
     <string name="menu_uninstall">Désinstaller</string>
     <string name="menu_remove_continue">Retirer de Reprendre la lecture</string>
     <string name="cannot_open">Impossible d’ouvrir</string>
-    <string name="weather">Météo</string>
     <string name="weather_today">Aujourd’hui</string>
-    <string name="weather_city">Ville</string>
     <string name="weather_show">Afficher la météo</string>
     <string name="wx_clear">dégagé</string>
     <string name="wx_partly">partiellement nuageux</string>
@@ -59,13 +52,10 @@
     <string name="voice_hold">Maintenez le bouton du micro enfoncé pendant que vous parlez</string>
     <string name="kb_title">Clavier</string>
     <string name="kb_get_app">Obtenir un clavier : %1$s</string>
-    <string name="kb_no_play">Google Play n’est pas disponible. Installez une application de clavier pour écrire dans votre langue.</string>
     <string name="kb_no_store">Installez une appli de clavier depuis une clé USB : Applis &gt; Installer depuis une clé USB.</string>
     <string name="voice_none">La recherche vocale nécessite une appli de reconnaissance vocale. Tapez plutôt votre recherche.</string>
     <string name="cz_hidden_apps">Applis masquées</string>
     <string name="cz_continue">Reprendre la lecture sur l’accueil</string>
-    <string name="cz_continue_sub">Masqué, l’accueil n’affiche que l’heure, la date et la météo sur le fond d’écran vivant, ainsi que vos applis. Les chaînes des applis ne sont pas affichées non plus.</string>
-    <string name="about_version">Lumen Home %1$s</string>
     <string name="safe_mode_title">Lumen Home a rencontré un problème</string>
     <string name="safe_mode_desc">L’accueil s’est arrêté plusieurs fois de suite, cette liste simple s’affiche donc à la place.</string>
     <string name="safe_mode_retry">Réessayer</string>

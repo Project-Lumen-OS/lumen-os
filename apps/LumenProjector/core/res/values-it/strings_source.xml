@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Italian translation of res/values/strings_source.xml. -->
-<resources>
-    <string name="source_open_failed">Impossibile aprire %1$s</string>
-</resources>

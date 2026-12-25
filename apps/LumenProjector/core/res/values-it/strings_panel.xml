@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Italian translation of res/values/strings_panel.xml. -->
 <resources>
-    <string name="panel_image_correction_settings">Impostazioni correzione</string>
     <string name="panel_reset_keystone_msg">L\'immagine torna al formato pieno senza correzione. Continuare?</string>
     <string name="panel_reset_keystone_done">Trapezio ripristinato</string>
     <string name="panel_kst_wait">Lettura degli angoli…</string>
@@ -11,13 +10,11 @@
     <string name="panel_proj_confirm_ceiling">Passare al montaggio a soffitto? L\'immagine verrà capovolta e alcune funzioni, come il trapezio in tempo reale, non saranno disponibili.</string>
     <string name="panel_pm_performance_msg">Assicurati che le prese d\'aria non siano ostruite e che la stanza non superi i 25 °C. Non usare questa modalità a lungo.</string>
     <string name="panel_boost_3d">Disattiva il 3D e riprova</string>
-    <string name="panel_boost_hot">Il proiettore è troppo caldo per Boost. Riprova più tardi</string>
     <string name="panel_ultra120_msg">L\'uscita passa a 1080p a 120 Hz e l\'immagine resta nera per qualche secondo. Per i giochi via HDMI usa invece la modalità gioco.</string>
     <string name="panel_ultra120_3d">Non disponibile in 3D</string>
     <string name="panel_ultra120_hdmi">Non disponibile per un ingresso HDMI. Usa la modalità gioco</string>
     <string name="panel_ultra120_refused">Ultra 120 Hz non è disponibile per questo contenuto</string>
     <string name="panel_game_hdmi_only">Disponibile solo mentre è visualizzato un ingresso HDMI</string>
-    <string name="panel_ct_blocked_office">Temperatura colore non disponibile in modalità Ufficio</string>
     <string name="panel_picture_reset_msg">Luminosità, contrasto, saturazione e nitidezza tornano ai valori predefiniti. Continuare?</string>
     <string name="panel_eye_on_msg">Attivare la protezione occhi? La luce si attenua quando qualcuno è davanti all\'obiettivo.</string>
     <string name="panel_eye_off_msg">Disattivare la protezione occhi? La luce non verrà più attenuata quando qualcuno è davanti all\'obiettivo.</string>

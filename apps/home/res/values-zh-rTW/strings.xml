@@ -3,9 +3,6 @@
 <resources>
     <string name="search">搜尋</string>
     <string name="settings_button">設定</string>
-    <string name="battery_level">電池電量 %1$s</string>
-    <string name="battery_charging">電池電量 %1$s，充電中</string>
-    <string name="battery_plugged">電池電量 %1$s，已接上電源變壓器</string>
     <string name="row_continue">繼續觀看</string>
     <string name="customize_home">自訂主畫面</string>
     <string name="meta_live_now">正在直播</string>
@@ -18,8 +15,6 @@
     <string name="hero_resume">繼續播放</string>
     <string name="hero_more">詳細資訊</string>
     <string name="hero_kind_next">下一集</string>
-    <string name="apps_install_usb">從 USB 安裝</string>
-    <string name="input_wake_hint">按 OK 鍵喚醒</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">「%1$s」· 就緒</string>
     <string name="tile_autofocus">自動對焦</string>
@@ -33,9 +28,7 @@
     <string name="menu_uninstall">解除安裝</string>
     <string name="menu_remove_continue">從「繼續觀看」中移除</string>
     <string name="cannot_open">無法開啟</string>
-    <string name="weather">天氣</string>
     <string name="weather_today">今天</string>
-    <string name="weather_city">城市</string>
     <string name="weather_show">顯示天氣</string>
     <string name="wx_clear">晴</string>
     <string name="wx_partly">多雲</string>
@@ -59,13 +52,10 @@
     <string name="voice_hold">說話時請按住麥克風按鈕</string>
     <string name="kb_title">鍵盤</string>
     <string name="kb_get_app">取得鍵盤：%1$s</string>
-    <string name="kb_no_play">Google Play 無法使用。請安裝鍵盤應用程式，以便用您的語言輸入。</string>
     <string name="kb_no_store">請從 USB 隨身碟安裝鍵盤應用程式：應用程式 &gt; 從 USB 安裝。</string>
     <string name="voice_none">語音搜尋需要語音辨識應用程式。請改為輸入文字。</string>
     <string name="cz_hidden_apps">已隱藏的應用程式</string>
     <string name="cz_continue">首頁上的繼續觀看</string>
-    <string name="cz_continue_sub">隱藏後，首頁只會在動態桌布上顯示時間、日期和天氣，以及你的應用程式。應用程式頻道也不會顯示。</string>
-    <string name="about_version">Lumen Home %1$s</string>
     <string name="safe_mode_title">Lumen Home 發生問題</string>
     <string name="safe_mode_desc">主畫面連續停止運作多次，因此改為顯示這個簡單清單。</string>
     <string name="safe_mode_retry">重試</string>

@@ -5,11 +5,6 @@
     <string name="hb_curtain_guide_desc">Stellen Sie den Projektor so auf, dass das Bild an allen vier Kanten etwas über die Leinwand hinausgeht, und starten Sie dann die Korrektur.</string>
     <string name="hb_curtain_guide_btn">Trapezkorrektur starten</string>
     <string name="pro_dynamic_black_off_hb">%1$s schaltet die dynamische Schwarzverstärkung aus</string>
-    <string name="kst_settings_hb">Trapez-Optionen</string>
-    <string name="kst_enhancement_hb">Zusätzliche Korrektur</string>
-    <string name="kst_size_position_hb">Bildgröße und Lage</string>
-    <string name="kst_projection_type_hb">Projektionsart</string>
-    <string name="kst_manual_hb">Ecken von Hand einstellen</string>
     <string name="pro_contrast_hb">Kontrast</string>
     <string name="pro_gamma_index_hb">Gamma</string>
     <string name="pro_dyn_black_hb">Schwarz verstärken</string>

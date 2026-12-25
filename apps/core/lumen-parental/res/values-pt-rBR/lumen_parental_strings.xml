@@ -21,7 +21,6 @@
     <string name="lumen_lp_boot_pin">Senha ao ligar</string>
     <string name="lumen_lp_boot_child">Modo infantil ao ligar</string>
     <string name="lumen_lp_change_pin">Mudar senha</string>
-    <string name="lumen_lp_eye">Proteção dos olhos</string>
     <string name="lumen_lp_eye_desc">A proteção dos olhos é ajustada nas configurações do projetor</string>
     <string name="lumen_lp_pin_enter">Digite a senha do bloqueio infantil</string>
     <string name="lumen_lp_pin_hint">Aperte os botões de seta do controle</string>

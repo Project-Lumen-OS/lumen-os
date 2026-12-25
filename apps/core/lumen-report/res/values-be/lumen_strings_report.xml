@@ -31,13 +31,11 @@
     <string name="lumen_report_err_server">На серверы справаздач адбылася памылка. Паспрабуйце пазней.</string>
     <string name="lumen_report_err_collect">Не ўдалося падрыхтаваць справаздачу.</string>
     <string name="lumen_report_retry">Паўтарыць</string>
-    <string name="lumen_report_auto">Адпраўляць аўтаматычна</string>
     <string name="lumen_report_queued_title">Справаздача адправіцца пазней</string>
     <string name="lumen_report_queued_text">Сервер справаздач зараз недаступны. Праектар сам адправіць справаздачу, як толькі зможа. Тады тут з’явіцца яе код.</string>
     <string name="lumen_report_last_auto">Апошняя аўтаматычная справаздача</string>
     <string name="lumen_report_heading">Справаздача пра праблему</string>
     <string name="lumen_report_send_sub">Журналы і стан праектара</string>
-    <string name="lumen_report_auto_sub">Пры збоі сістэмы або праграмы Lumen</string>
     <string name="lumen_report_what">Што ўваходзіць у справаздачу</string>
     <string name="lumen_report_what_sub">І што ніколі не адпраўляецца</string>
     <string name="lumen_report_inc_devices">HDMI, гук і сілкаванне: прылады і паведамленні CEC</string>

@@ -2571,8 +2571,7 @@ public final class ProjectorTest {
             File gf = new File(app, "res/values" + loc + "/strings_speed.xml");
             ok("strings_speed.xml texts in values" + loc, Check.strings(gf).contains("<string "));
             s += Check.strings(gf);
-            for (String[] p : new String[][] {{"row_game_speed", "strings_panel.xml", "panel_game_speed"},
-                    {"speed_standard", "strings_panel.xml", "panel_speed_standard"}, {"speed_top", "strings_panel.xml", "panel_speed_top"},
+            for (String[] p : new String[][] {{"speed_top", "strings_panel.xml", "panel_speed_top"},
                     {"speed_switch", "strings_panel.xml", "panel_switch"},
                     {"speed_top_confirm", "strings_parity.xml", "game_top_speed_confirm"}}) {
                 String v = stringOf(gf, p[0]);
@@ -2597,13 +2596,6 @@ public final class ProjectorTest {
             }
             File zf = new File(app, "res/values" + loc + "/strings_zoom.xml");
             s += Check.strings(zf);
-            // the statistics switch row: strings_stats.xml, the Z9X settings text (no new translation)
-            File tf = new File(app, "res/values" + loc + "/strings_stats.xml");
-            ok("strings_stats.xml texts in values" + loc, Check.strings(tf).contains("<string "));
-            s += Check.strings(tf);
-            String st = stringOf(tf, "row_stats");
-            ok("row_stats = LumenProjector stats_row in values" + loc, st != null && st.equals(stringOf(
-                    z9xRes(gsi, "values" + loc, "strings_stats.xml"), "stats_row")));
             for (String k : need) ok("string " + k + " in values" + loc, s.contains("name=\"" + k + "\""));
             // t15: the short row values reuse existing translations (t14 live: the long texts broke the row layout)
             String hd = resolved(app, gsi, loc, "strings_hdmi.xml", "hdmi_only");
@@ -2618,21 +2610,11 @@ public final class ProjectorTest {
             // the module text is the row value, so the row keeps its one-line length here (longest today: ar, 34)
             ok("remote_searching fits the row in values" + loc + " (one line, at most 36 characters)",
                     rs != null && rs.length() <= 36 && !rs.contains("\\n"));
-            // t16: the ALLM row values are the Z9X panel's texts for the same stock choice
-            for (String[] p : new String[][] {{"allm_signal", "panel_allm_signal"}, {"allm_device", "panel_allm_device"}}) {
-                String v = resolved(app, gsi, loc, "strings_hdmi.xml", p[0]);
-                ok(p[0] + " = LumenProjector " + p[1] + " in values" + loc, v != null && v.equals(stringOf(
-                        z9xRes(gsi, "values" + loc, "strings_panel.xml"), p[1])));
-            }
             ok("no contrast enhancement text left in values" + loc, !s.contains("name=\"row_contrast_enhance\""));
             // t17: sound mode 3 is the stock AI mode, its text is the Z9X panel's "AI sound"
             String sa = resolved(app, gsi, loc, "strings.xml", "sound_ai");
             ok("sound_ai = LumenProjector panel_sound_ai in values" + loc, sa != null && sa.equals(stringOf(
                     z9xRes(gsi, "values" + loc, "strings_panel.xml"), "panel_sound_ai")));
-            // t18: the Auto placement radio is the Z9X panel's projection "Auto" (panel_proj_auto)
-            String pa = resolved(app, gsi, loc, "strings.xml", "put_auto");
-            ok("put_auto = LumenProjector panel_proj_auto in values" + loc, pa != null && pa.equals(stringOf(
-                    z9xRes(gsi, "values" + loc, "strings_panel.xml"), "panel_proj_auto")));
             for (String gone : new String[] {"sound_auto", "row_power_on_af", "row_move_af", "sound_now"}) {
                 ok("no " + gone + " text left in values" + loc, !s.contains("name=\"" + gone + "\""));
             }

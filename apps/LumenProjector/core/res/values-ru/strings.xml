@@ -1,18 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Russian translation of res/values/strings.xml (English base). -->
 <resources>
-    <string name="version_line">Версия %1$s</string>
-
-    <string name="sec_auto">Автоматика</string>
-
-    <string name="act_refresh">Обновить</string>
-
-    <string name="tg_power_on_af">Автофокус при включении</string>
-    <string name="tg_power_on_ak">Автотрапеция при включении</string>
-    <string name="tg_move_af">Автофокус после перемещения</string>
-    <string name="tg_move_ak">Автотрапеция после перемещения</string>
-
-
     <string name="ok">OK</string>
     <string name="app_not_found">Приложение для этой кнопки не найдено</string>
 

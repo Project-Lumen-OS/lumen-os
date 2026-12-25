@@ -29,7 +29,6 @@
     <string name="lumen_m_signal_refresh_note">Жылдам: кадр сирек дірілдеуі мүмкін</string>
     <string name="lumen_m_hdr_developer">Әзірлеушілерге</string>
     <string name="lumen_m_power_on_ac">Қуат қосылғанда автоматты іске қосу</string>
-    <string name="lumen_m_power_on_ac_tip">Қуат қосылғаннан кейін проектор автоматты түрде іске қосылады</string>
     <string name="lumen_m_custom_base">Негізі</string>
     <string name="lumen_m_custom_delete">Пайдаланушы режимін жою</string>
     <string name="lumen_m_custom_delete_ask">Пайдаланушы сурет режимін жою керек пе?</string>

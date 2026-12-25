@@ -3,9 +3,6 @@
 <resources>
     <string name="search">Pesquisar</string>
     <string name="settings_button">Configurações</string>
-    <string name="battery_level">Bateria %1$s</string>
-    <string name="battery_charging">Bateria %1$s, carregando</string>
-    <string name="battery_plugged">Bateria %1$s, adaptador de energia conectado</string>
     <string name="row_continue">Continuar assistindo</string>
     <string name="customize_home">Personalizar a tela inicial</string>
     <string name="meta_live_now">Ao vivo agora</string>
@@ -18,8 +15,6 @@
     <string name="hero_resume">Continuar</string>
     <string name="hero_more">Mais informações</string>
     <string name="hero_kind_next">Próximo episódio</string>
-    <string name="apps_install_usb">Instalar por USB</string>
-    <string name="input_wake_hint">Pressione OK para ligar</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">“%1$s” · Pronto</string>
     <string name="tile_autofocus">Foco automático</string>
@@ -33,9 +28,7 @@
     <string name="menu_uninstall">Desinstalar</string>
     <string name="menu_remove_continue">Remover de Continuar assistindo</string>
     <string name="cannot_open">Não foi possível abrir</string>
-    <string name="weather">Clima</string>
     <string name="weather_today">Hoje</string>
-    <string name="weather_city">Cidade</string>
     <string name="weather_show">Mostrar o clima</string>
     <string name="wx_clear">céu limpo</string>
     <string name="wx_partly">parcialmente nublado</string>
@@ -59,13 +52,10 @@
     <string name="voice_hold">Mantenha pressionado o botão do microfone enquanto fala</string>
     <string name="kb_title">Teclado</string>
     <string name="kb_get_app">Obter um teclado: %1$s</string>
-    <string name="kb_no_play">O Google Play não está disponível. Instale um app de teclado para digitar no seu idioma.</string>
     <string name="kb_no_store">Instale um app de teclado a partir de um pendrive: Apps &gt; Instalar por USB.</string>
     <string name="voice_none">A pesquisa por voz precisa de um app de reconhecimento de fala. Digite a pesquisa.</string>
     <string name="cz_hidden_apps">Apps ocultos</string>
     <string name="cz_continue">Continuar assistindo na tela inicial</string>
-    <string name="cz_continue_sub">Se ocultar, a tela inicial mostra só o relógio, a data e o clima sobre o plano de fundo vivo, e seus apps. Os canais dos apps também deixam de aparecer.</string>
-    <string name="about_version">Lumen Home %1$s</string>
     <string name="safe_mode_title">O Lumen Home teve um problema</string>
     <string name="safe_mode_desc">A tela inicial parou várias vezes seguidas, por isso esta lista simples é exibida.</string>
     <string name="safe_mode_retry">Tentar novamente</string>

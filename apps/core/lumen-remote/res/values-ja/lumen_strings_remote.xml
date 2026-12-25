@@ -9,5 +9,4 @@
     <string name="lumen_remote_pair_not_found">リモコンが見つかりません</string>
     <string name="lumen_remote_pair_failed">リモコンをペア設定できませんでした</string>
     <string name="lumen_remote_bt_off">Bluetooth がオフです</string>
-    <string name="lumen_remote_pair_action">リモコンをペア設定</string>
 </resources>

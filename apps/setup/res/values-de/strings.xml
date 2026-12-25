@@ -111,6 +111,5 @@
     <string name="net_password_rule">Mindestens 8 Zeichen. Groß- und Kleinschreibung zählt.</string>
     <string name="google_sign_in_sub">Du brauchst dein Smartphone oder dein Passwort</string>
     <string name="google_help_sub">Was tun, wenn Google eine Registrierung verlangt</string>
-    <string name="done_stats_short">Modell, Version und Land. Die IP-Adresse wird nicht gespeichert.</string>
     <string name="theme_subtitle">So sieht Lumen aus. Du kannst es später im Schnellmenü ändern.</string>
 </resources>

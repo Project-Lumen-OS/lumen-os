@@ -11,7 +11,6 @@
     <string name="lumen_qpd_picture_more">Réglages de l’image</string>
     <string name="lumen_qpd_sound_more">Tous les réglages du son</string>
     <string name="lumen_qpd_boost_note">Luminosité maximale. Les ventilateurs sont plus bruyants.</string>
-    <string name="lumen_qpd_tip_picture">Choisissez un mode selon ce que vous regardez.</string>
     <string name="lumen_qpd_tip_rear">Vous et le projecteur êtes de part et d’autre de l’écran.</string>
     <string name="lumen_qpd_tip_front">Vous et le projecteur êtes du même côté de l’écran.</string>
     <string name="lumen_qpd_tip_table">Le projecteur est posé sur une table.</string>

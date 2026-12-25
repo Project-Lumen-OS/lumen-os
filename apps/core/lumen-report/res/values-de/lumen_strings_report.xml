@@ -31,13 +31,11 @@
     <string name="lumen_report_err_server">Fehler beim Berichtsserver. Bitte später erneut versuchen.</string>
     <string name="lumen_report_err_collect">Der Bericht konnte nicht erstellt werden.</string>
     <string name="lumen_report_retry">Erneut versuchen</string>
-    <string name="lumen_report_auto">Automatisch senden</string>
     <string name="lumen_report_queued_title">Der Bericht wird später gesendet</string>
     <string name="lumen_report_queued_text">Der Berichtsserver ist gerade nicht erreichbar. Der Projektor sendet den Bericht von selbst, sobald es geht. Dann erscheint hier sein Code.</string>
     <string name="lumen_report_last_auto">Letzter automatischer Bericht</string>
     <string name="lumen_report_heading">Problembericht</string>
     <string name="lumen_report_send_sub">Protokolle und Zustand des Projektors</string>
-    <string name="lumen_report_auto_sub">Wenn das System oder eine Lumen-App ausfällt</string>
     <string name="lumen_report_what">Was ein Bericht enthält</string>
     <string name="lumen_report_what_sub">Und was nie gesendet wird</string>
     <string name="lumen_report_inc_devices">HDMI, Ton und Strom: Geräte und CEC-Nachrichten</string>

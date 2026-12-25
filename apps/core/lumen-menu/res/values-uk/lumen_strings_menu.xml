@@ -29,7 +29,6 @@
     <string name="lumen_m_signal_refresh_note">Швидке: можливі рідкісні посмикування кадру</string>
     <string name="lumen_m_hdr_developer">Для розробників</string>
     <string name="lumen_m_power_on_ac">Увімкнення живлення й автозапуск</string>
-    <string name="lumen_m_power_on_ac_tip">Після ввімкнення живлення проєктор запускається автоматично</string>
     <string name="lumen_m_custom_base">На основі</string>
     <string name="lumen_m_custom_delete">Видалити користувацький</string>
     <string name="lumen_m_custom_delete_ask">Видалити користувацький режим зображення?</string>

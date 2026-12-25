@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- German translation of res/values/strings.xml. -->
 <resources>
-    <string name="version_line">Version %1$s</string>
-    <string name="sec_auto">Automatik</string>
-    <string name="act_refresh">Aktualisieren</string>
-    <string name="tg_power_on_af">Autofokus beim Einschalten</string>
-    <string name="tg_power_on_ak">Trapezkorrektur beim Einschalten</string>
-    <string name="tg_move_af">Autofokus nach Bewegen</string>
-    <string name="tg_move_ak">Trapezkorrektur nach Bewegen</string>
     <string name="ok">OK</string>
     <string name="app_not_found">Keine App für diese Taste gefunden</string>
     <string name="diag_app_version">App-Version: %1$s</string>

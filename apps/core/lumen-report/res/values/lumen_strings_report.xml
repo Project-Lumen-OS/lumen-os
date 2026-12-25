@@ -33,13 +33,11 @@
     <string name="lumen_report_retry">Try again</string>
     <string name="lumen_report_close">@string/lumen_close</string>
     <string name="lumen_report_cancel">@string/lumen_cancel</string>
-    <string name="lumen_report_auto">Send automatically</string>
     <string name="lumen_report_queued_title">The report will be sent later</string>
     <string name="lumen_report_queued_text">The report server cannot be reached right now. The projector sends the report by itself as soon as it can. Its code then shows up here.</string>
     <string name="lumen_report_last_auto">Last automatic report</string>
     <string name="lumen_report_heading">Problem report</string>
     <string name="lumen_report_send_sub">Logs and the projector state</string>
-    <string name="lumen_report_auto_sub">When the system or a Lumen app fails</string>
     <string name="lumen_report_what">What is in a report</string>
     <string name="lumen_report_what_sub">And what is never sent</string>
     <string name="lumen_report_inc_devices">HDMI, sound and power: devices and CEC messages</string>

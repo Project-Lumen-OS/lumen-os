@@ -31,13 +31,11 @@
     <string name="lumen_report_err_server">На сервере отчётов произошла ошибка. Повторите попытку позже.</string>
     <string name="lumen_report_err_collect">Не удалось подготовить отчёт.</string>
     <string name="lumen_report_retry">Повторить</string>
-    <string name="lumen_report_auto">Отправлять автоматически</string>
     <string name="lumen_report_queued_title">Отчёт отправится позже</string>
     <string name="lumen_report_queued_text">Сервер отчётов сейчас недоступен. Проектор сам отправит отчёт, как только сможет. Тогда здесь появится его код.</string>
     <string name="lumen_report_last_auto">Последний автоматический отчёт</string>
     <string name="lumen_report_heading">Отчёт о проблеме</string>
     <string name="lumen_report_send_sub">Журналы и состояние проектора</string>
-    <string name="lumen_report_auto_sub">При сбое системы или приложения Lumen</string>
     <string name="lumen_report_what">Что входит в отчёт</string>
     <string name="lumen_report_what_sub">И что никогда не отправляется</string>
     <string name="lumen_report_inc_devices">HDMI, звук и питание: устройства и сообщения CEC</string>

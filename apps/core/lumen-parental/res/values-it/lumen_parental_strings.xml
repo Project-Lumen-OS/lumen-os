@@ -21,7 +21,6 @@
     <string name="lumen_lp_boot_pin">Password all\'accensione</string>
     <string name="lumen_lp_boot_child">Modalità bambini all\'accensione</string>
     <string name="lumen_lp_change_pin">Cambia password</string>
-    <string name="lumen_lp_eye">Protezione occhi</string>
     <string name="lumen_lp_eye_desc">La protezione occhi si imposta nelle impostazioni del proiettore</string>
     <string name="lumen_lp_pin_enter">Inserisci la password del blocco bambini</string>
     <string name="lumen_lp_pin_hint">Premi i tasti freccia del telecomando</string>

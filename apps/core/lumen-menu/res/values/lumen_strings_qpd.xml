@@ -19,7 +19,6 @@
     <string name="lumen_qpd_picture_more">Picture settings</string>
     <string name="lumen_qpd_sound_more">All sound settings</string>
     <string name="lumen_qpd_boost_note">Maximum brightness. The fans get louder.</string>
-    <string name="lumen_qpd_tip_picture">Choose a mode for what you watch.</string>
     <string name="lumen_qpd_tip_rear">You and the projector are on opposite sides of the screen.</string>
     <string name="lumen_qpd_tip_front">You and the projector are on the same side of the screen.</string>
     <string name="lumen_qpd_tip_table">The projector stands on a table.</string>

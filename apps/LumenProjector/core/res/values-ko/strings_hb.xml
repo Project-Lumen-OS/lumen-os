@@ -5,11 +5,6 @@
     <string name="hb_curtain_guide_desc">화면이 스크린의 네 가장자리를 조금씩 넘도록 프로젝터를 옮긴 다음 보정을 시작하세요.</string>
     <string name="hb_curtain_guide_btn">자동 키스톤 보정 시작</string>
     <string name="pro_dynamic_black_off_hb">%1$s 기능은 다이내믹 블랙 강화를 끕니다</string>
-    <string name="kst_settings_hb">키스톤 옵션</string>
-    <string name="kst_enhancement_hb">추가 보정</string>
-    <string name="kst_size_position_hb">화면 크기와 위치</string>
-    <string name="kst_projection_type_hb">투사 유형</string>
-    <string name="kst_manual_hb">모서리 수동 조정</string>
     <string name="pro_contrast_hb">명암비</string>
     <string name="pro_gamma_index_hb">감마</string>
     <string name="pro_dyn_black_hb">블랙 강화</string>

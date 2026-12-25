@@ -21,7 +21,6 @@
     <string name="lumen_lp_boot_pin">Açılışta şifre</string>
     <string name="lumen_lp_boot_child">Açılışta çocuk modu</string>
     <string name="lumen_lp_change_pin">Şifreyi değiştir</string>
-    <string name="lumen_lp_eye">Göz koruması</string>
     <string name="lumen_lp_eye_desc">Göz koruması projektör ayarlarından yapılır</string>
     <string name="lumen_lp_pin_enter">Çocuk kilidi şifresini girin</string>
     <string name="lumen_lp_pin_hint">Kumandadaki ok tuşlarına basın</string>

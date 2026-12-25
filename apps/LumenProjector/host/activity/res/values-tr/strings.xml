@@ -28,7 +28,6 @@
     <string name="perms_ok">Verildi</string>
     <string name="perms_missing">Bluetooth izni yok</string>
     <string name="working">Çalışıyor</string>
-    <string name="started">Başlatıldı</string>
     <string name="failed">Başarısız</string>
     <string name="ak_not_started">Yamuk düzeltme başlamadı</string>
     <string name="unavailable">Kullanılamıyor</string>

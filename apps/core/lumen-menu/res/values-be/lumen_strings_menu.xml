@@ -29,7 +29,6 @@
     <string name="lumen_m_signal_refresh_note">Хуткае: магчымыя рэдкія тузанні кадра</string>
     <string name="lumen_m_hdr_developer">Для распрацоўшчыкаў</string>
     <string name="lumen_m_power_on_ac">Уключэнне харчавання і аўтазапуск</string>
-    <string name="lumen_m_power_on_ac_tip">Пасля ўключэння харчавання праектар запускаецца аўтаматычна</string>
     <string name="lumen_m_custom_base">На аснове</string>
     <string name="lumen_m_custom_delete">Выдаліць карыстальніцкі</string>
     <string name="lumen_m_custom_delete_ask">Выдаліць карыстальніцкі рэжым выявы?</string>

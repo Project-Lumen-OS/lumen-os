@@ -21,7 +21,6 @@
     <string name="lumen_lp_boot_pin">Palavra passe ao ligar</string>
     <string name="lumen_lp_boot_child">Modo infantil ao ligar</string>
     <string name="lumen_lp_change_pin">Alterar palavra passe</string>
-    <string name="lumen_lp_eye">Proteção ocular</string>
     <string name="lumen_lp_eye_desc">A proteção ocular define se nas definições do projetor</string>
     <string name="lumen_lp_pin_enter">Introduza a palavra passe do bloqueio infantil</string>
     <string name="lumen_lp_pin_hint">Prima os botões de seta do comando</string>

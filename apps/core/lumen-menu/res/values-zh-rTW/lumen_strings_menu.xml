@@ -29,7 +29,6 @@
     <string name="lumen_m_signal_refresh_note">快速：畫面偶爾可能卡頓</string>
     <string name="lumen_m_hdr_developer">開發人員</string>
     <string name="lumen_m_power_on_ac">開機和自動啟動</string>
-    <string name="lumen_m_power_on_ac_tip">打開電源後，投影機將自動啓動</string>
     <string name="lumen_m_custom_base">基於</string>
     <string name="lumen_m_custom_delete">刪除自訂</string>
     <string name="lumen_m_custom_delete_ask">刪除自訂畫質模式？</string>

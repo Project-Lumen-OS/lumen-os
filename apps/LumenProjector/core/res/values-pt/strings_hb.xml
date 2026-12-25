@@ -5,11 +5,6 @@
     <string name="hb_curtain_guide_desc">Mova o projetor para que a imagem passe um pouco das quatro bordas da tela e depois inicie a correção.</string>
     <string name="hb_curtain_guide_btn">Iniciar trapézio automático</string>
     <string name="pro_dynamic_black_off_hb">%1$s desativa o realce dinâmico do preto</string>
-    <string name="kst_settings_hb">Opções do trapézio</string>
-    <string name="kst_enhancement_hb">Correção adicional</string>
-    <string name="kst_size_position_hb">Tamanho e posição da imagem</string>
-    <string name="kst_projection_type_hb">Tipo de projeção</string>
-    <string name="kst_manual_hb">Ajuste manual dos cantos</string>
     <string name="pro_contrast_hb">Contraste</string>
     <string name="pro_gamma_index_hb">Gama</string>
     <string name="pro_dyn_black_hb">Reforço do preto</string>

@@ -11,7 +11,6 @@
     <string name="lumen_qpd_picture_more">映像の設定</string>
     <string name="lumen_qpd_sound_more">すべての音声設定</string>
     <string name="lumen_qpd_boost_note">最大の明るさです。ファンの音が大きくなります。</string>
-    <string name="lumen_qpd_tip_picture">見る内容に合わせてモードを選んでください。</string>
     <string name="lumen_qpd_tip_rear">あなたとプロジェクターはスクリーンの反対側にいます。</string>
     <string name="lumen_qpd_tip_front">あなたとプロジェクターはスクリーンの同じ側にいます。</string>
     <string name="lumen_qpd_tip_table">プロジェクターはテーブルに置かれています。</string>

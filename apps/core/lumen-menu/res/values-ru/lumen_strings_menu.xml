@@ -29,7 +29,6 @@
     <string name="lumen_m_signal_refresh_note">Быстрое: возможны редкие подёргивания кадра</string>
     <string name="lumen_m_hdr_developer">Для разработчиков</string>
     <string name="lumen_m_power_on_ac">Включение питания и автозапуск</string>
-    <string name="lumen_m_power_on_ac_tip">После включения питания проектор запускается автоматически</string>
     <string name="lumen_m_custom_base">На основе</string>
     <string name="lumen_m_custom_delete">Удалить пользовательский</string>
     <string name="lumen_m_custom_delete_ask">Удалить пользовательский режим изображения?</string>

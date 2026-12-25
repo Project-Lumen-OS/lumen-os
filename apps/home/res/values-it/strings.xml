@@ -3,9 +3,6 @@
 <resources>
     <string name="search">Cerca</string>
     <string name="settings_button">Impostazioni</string>
-    <string name="battery_level">Batteria %1$s</string>
-    <string name="battery_charging">Batteria %1$s, in carica</string>
-    <string name="battery_plugged">Batteria %1$s, alimentatore collegato</string>
     <string name="row_continue">Continua a guardare</string>
     <string name="customize_home">Personalizza la Home</string>
     <string name="meta_live_now">In diretta</string>
@@ -18,8 +15,6 @@
     <string name="hero_resume">Riprendi</string>
     <string name="hero_more">Altre info</string>
     <string name="hero_kind_next">Episodio successivo</string>
-    <string name="apps_install_usb">Installa da USB</string>
-    <string name="input_wake_hint">Premi OK per accenderlo</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">«%1$s» · Pronto</string>
     <string name="tile_autofocus">Messa a fuoco</string>
@@ -33,9 +28,7 @@
     <string name="menu_uninstall">Disinstalla</string>
     <string name="menu_remove_continue">Rimuovi da Continua a guardare</string>
     <string name="cannot_open">Impossibile aprire</string>
-    <string name="weather">Meteo</string>
     <string name="weather_today">Oggi</string>
-    <string name="weather_city">Città</string>
     <string name="weather_show">Mostra il meteo</string>
     <string name="wx_clear">sereno</string>
     <string name="wx_partly">parzialmente nuvoloso</string>
@@ -59,13 +52,10 @@
     <string name="voice_hold">Tieni premuto il tasto del microfono mentre parli</string>
     <string name="kb_title">Tastiera</string>
     <string name="kb_get_app">Ottieni una tastiera: %1$s</string>
-    <string name="kb_no_play">Google Play non è disponibile. Installa un’app tastiera per scrivere nella tua lingua.</string>
     <string name="kb_no_store">Installa un’app tastiera da una chiavetta USB: App &gt; Installa da USB.</string>
     <string name="voice_none">La ricerca vocale richiede un’app di riconoscimento vocale. Digita la ricerca.</string>
     <string name="cz_hidden_apps">App nascoste</string>
     <string name="cz_continue">Continua a guardare nella Home</string>
-    <string name="cz_continue_sub">Se nascosto, la Home mostra solo ora, data e meteo sullo sfondo vivo e le tue app. Anche i canali delle app non vengono mostrati.</string>
-    <string name="about_version">Lumen Home %1$s</string>
     <string name="safe_mode_title">Lumen Home ha avuto un problema</string>
     <string name="safe_mode_desc">La Home si è interrotta più volte di seguito, quindi viene mostrato questo semplice elenco.</string>
     <string name="safe_mode_retry">Riprova</string>

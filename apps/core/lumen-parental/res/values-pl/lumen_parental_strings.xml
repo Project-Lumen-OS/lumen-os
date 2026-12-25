@@ -21,7 +21,6 @@
     <string name="lumen_lp_boot_pin">Hasło przy włączaniu</string>
     <string name="lumen_lp_boot_child">Tryb dziecięcy przy włączaniu</string>
     <string name="lumen_lp_change_pin">Zmień hasło</string>
-    <string name="lumen_lp_eye">Ochrona oczu</string>
     <string name="lumen_lp_eye_desc">Ochronę oczu ustawia się w ustawieniach projektora</string>
     <string name="lumen_lp_pin_enter">Wpisz hasło blokady dziecięcej</string>
     <string name="lumen_lp_pin_hint">Naciskaj przyciski strzałek na pilocie</string>

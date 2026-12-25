@@ -122,7 +122,7 @@ public class ListPanel extends ViewGroup {
         addView(mTitle);
         mSub = new TextView(c);
         Theme.text(mSub, Text.BODY, Theme.TEXT2);
-        // up to 6 lines: a setting's explanation (cz_continue_sub: 4 lines in most languages in the safe
+        // up to 6 lines: a setting's explanation (4 lines in most languages in the safe
         // area's 536 px, 6 at font scale 1.3) must not lose its last sentence
         mSub.setMaxLines(6);
         mSub.setEllipsize(TextUtils.TruncateAt.END);

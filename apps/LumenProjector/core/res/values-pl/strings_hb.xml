@@ -5,11 +5,6 @@
     <string name="hb_curtain_guide_desc">Przesuń projektor tak, aby obraz lekko wychodził poza wszystkie cztery krawędzie ekranu, a potem uruchom korekcję.</string>
     <string name="hb_curtain_guide_btn">Uruchom korekcję trapezu</string>
     <string name="pro_dynamic_black_off_hb">%1$s wyłącza dynamiczne wzmocnienie czerni</string>
-    <string name="kst_settings_hb">Opcje trapezu</string>
-    <string name="kst_enhancement_hb">Dodatkowa korekcja</string>
-    <string name="kst_size_position_hb">Rozmiar i położenie obrazu</string>
-    <string name="kst_projection_type_hb">Typ projekcji</string>
-    <string name="kst_manual_hb">Ręczne ustawianie narożników</string>
     <string name="pro_contrast_hb">Kontrast</string>
     <string name="pro_gamma_index_hb">Gamma</string>
     <string name="pro_dyn_black_hb">Wzmocnienie czerni</string>

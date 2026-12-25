@@ -74,7 +74,6 @@
     <string name="on">@string/lumen_on</string>
     <string name="off">@string/lumen_off</string>
     <string name="working">Working</string>
-    <string name="started">Started</string>
     <string name="done">Done</string>
     <string name="failed">Failed</string>
     <string name="ak_running">@string/lumen_correcting_the_picture</string>

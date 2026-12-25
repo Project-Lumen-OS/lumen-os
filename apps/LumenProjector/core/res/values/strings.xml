@@ -1,25 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- org.lumen.projector base strings: ENGLISH is the default (v6.1 requirements item 6).
-     Translations live in values-<lang>/strings.xml (values-ru is the reference translation).
-     Module strings are in strings_panel.xml, strings_ak.xml, strings_power.xml, strings_source.xml,
-     strings_sys.xml (one file per module). -->
+<!-- The general texts of org.lumen.projector. Each module has its own file beside this one (strings_panel.xml,
+     strings_ak.xml, strings_power.xml and so on). -->
 <resources>
     <string name="app_name">@string/lumen_projector</string>
-    <string name="version_line">Version %1$s</string>
-
-    <string name="sec_auto">Automation</string>
-    <string name="sec_diag">@string/lumen_diagnostics</string>
-
-    <string name="act_kst_now">@string/lumen_auto_keystone_now</string>
-    <string name="act_refresh">Refresh</string>
-
-    <string name="tg_power_on_af">Autofocus at power-on</string>
-    <string name="tg_power_on_ak">Auto keystone at power-on</string>
-    <string name="tg_move_af">Autofocus after moving</string>
-    <string name="tg_move_ak">Auto keystone after moving</string>
-    <string name="tg_curtain">@string/lumen_fit_to_the_screen</string>
-    <string name="tg_obstacle">@string/lumen_obstacle_avoidance</string>
-
 
     <string name="cancel">@string/lumen_cancel</string>
     <string name="ok">OK</string>

@@ -21,7 +21,6 @@
     <string name="lumen_lp_boot_pin">Қосқанда құпия сөз</string>
     <string name="lumen_lp_boot_child">Қосқанда балалар режимі</string>
     <string name="lumen_lp_change_pin">Құпия сөзді өзгерту</string>
-    <string name="lumen_lp_eye">Көзді қорғау</string>
     <string name="lumen_lp_eye_desc">Көзді қорғау проектор параметрлерінде реттеледі</string>
     <string name="lumen_lp_pin_enter">Балалар құлпының құпия сөзін енгізіңіз</string>
     <string name="lumen_lp_pin_hint">Пульттегі көрсеткі түймелерін басыңыз</string>

@@ -31,13 +31,11 @@
     <string name="lumen_report_err_server">報告伺服器發生問題，請稍後再試。</string>
     <string name="lumen_report_err_collect">無法準備報告。</string>
     <string name="lumen_report_retry">重試</string>
-    <string name="lumen_report_auto">自動傳送</string>
     <string name="lumen_report_queued_title">報告將稍後傳送</string>
     <string name="lumen_report_queued_text">目前無法連線到報告伺服器。投影機會在可以連線時自動傳送報告，屆時報告代碼會顯示在這裡。</string>
     <string name="lumen_report_last_auto">上次自動報告</string>
     <string name="lumen_report_heading">問題報告</string>
     <string name="lumen_report_send_sub">記錄和投影機狀態</string>
-    <string name="lumen_report_auto_sub">系統或 Lumen 應用程式出錯時</string>
     <string name="lumen_report_what">報告包含什麼</string>
     <string name="lumen_report_what_sub">以及什麼永遠不會傳送</string>
     <string name="lumen_report_inc_devices">HDMI、聲音和電源：裝置和 CEC 訊息</string>

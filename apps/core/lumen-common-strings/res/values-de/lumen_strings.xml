@@ -34,8 +34,6 @@
     <string name="lumen_auto_keystone_now">Trapezkorrektur starten</string>
     <string name="lumen_auto_output">Automatisch</string>
     <string name="lumen_auto_short">Auto</string>
-    <string name="lumen_autofocus_after_moving">Autofokus nach Bewegen</string>
-    <string name="lumen_autofocus_at_power_on">Autofokus beim Einschalten</string>
     <string name="lumen_autofocus_now">Autofokus starten</string>
     <string name="lumen_af_in_progress">Auto-Fokus läuft</string>
     <string name="lumen_back">Zurück</string>
@@ -135,7 +133,6 @@
     <string name="lumen_karaoke">Karaoke</string>
     <string name="lumen_keystone">Trapezkorrektur</string>
     <string name="lumen_keystone_saved">Trapezkorrektur gespeichert</string>
-    <string name="lumen_later">Später</string>
     <string name="lumen_licenses">Lizenzen</string>
     <string name="lumen_light">Hell</string>
     <string name="lumen_light_by_day_dark_after">Tagsüber hell, nach Sonnenuntergang dunkel</string>
@@ -163,7 +160,6 @@
     <string name="lumen_night">Nacht</string>
     <string name="lumen_noise_reduction">Rauschunterdrückung</string>
     <string name="lumen_not_available_at_the_boost_brightness_level">Bei der Helligkeitsstufe Boost nicht verfügbar</string>
-    <string name="lumen_not_available_in_the_ai_picture_mode">Im Modus KI-Bild nicht verfügbar</string>
     <string name="lumen_not_available_in_the_office_mode">Im Modus Büro nicht verfügbar</string>
     <string name="lumen_not_available_in_the_performance_mode">Im Modus Leistung nicht verfügbar</string>
     <string name="lumen_not_available_while_game_mode_is_on">Nicht verfügbar, solange der Spielmodus an ist</string>
@@ -175,7 +171,6 @@
     <string name="lumen_on">Ein</string>
     <string name="lumen_on_allm_signal">Bei ALLM-Signal</string>
     <string name="lumen_on_game_console">Bei Spielkonsole</string>
-    <string name="lumen_open_at_power_on">Beim Einschalten öffnen</string>
     <string name="lumen_optical_zoom">Optischer Zoom</string>
     <string name="lumen_original">Original</string>
     <string name="lumen_original_frame_rate">Originale Bildrate</string>
@@ -192,7 +187,6 @@
     <string name="lumen_picture_rotation_is_not_available">Bilddrehung ist gerade nicht verfügbar</string>
     <string name="lumen_position">Position</string>
     <string name="lumen_power_off">Ausschalten</string>
-    <string name="lumen_power_on">Einschalten</string>
     <string name="lumen_power_saving">Energiesparmodus</string>
     <string name="lumen_preparing">Vorbereitung …</string>
     <string name="lumen_professional_settings">Profi-Einstellungen</string>
@@ -200,7 +194,6 @@
     <string name="lumen_projection_mode">Projektionsmodus</string>
     <string name="lumen_projector">Projektor</string>
     <string name="lumen_projector_name">Projektorname</string>
-    <string name="lumen_projector_settings">Projektoreinstellungen</string>
     <string name="lumen_projector_speaker">Projektorlautsprecher</string>
     <string name="lumen_quick_settings">Schnelleinstellungen</string>
     <string name="lumen_real_time_keystone">Echtzeit-Trapezkorrektur</string>
@@ -214,7 +207,6 @@
     <string name="lumen_reset_all_picture_settings">Alle Bildeinstellungen zurücksetzen</string>
     <string name="lumen_reset_keystone">Trapezkorrektur zurücksetzen</string>
     <string name="lumen_reset_picture_settings">Bildeinstellungen zurücksetzen</string>
-    <string name="lumen_reset_picture_to_original">Bild auf Ausgangszustand</string>
     <string name="lumen_reset_to_defaults">Auf Standardwerte setzen</string>
     <string name="lumen_restart">Neu starten</string>
     <string name="lumen_restart_now">Jetzt neu starten</string>
@@ -263,7 +255,6 @@
     <string name="lumen_the_adjustment_screen_could_not">Der Einstellbildschirm konnte nicht geöffnet werden</string>
     <string name="lumen_the_current_corners_are_beyond">Die aktuellen Ecken liegen außerhalb des manuellen Bereichs</string>
     <string name="lumen_the_current_corners_could_not">Die aktuellen Ecken konnten nicht gelesen werden</string>
-    <string name="lumen_the_light_is_dimmed_when">Das Licht wird gedimmt, wenn sich jemand vor dem Objektiv befindet.</string>
     <string name="lumen_the_picture_is_at_the">Das Bild ist am Rand</string>
     <string name="lumen_the_projector_did_not_answer">Der Projektor hat nicht geantwortet</string>
     <string name="lumen_the_projector_did_not_apply">Der Projektor hat die Ecke nicht übernommen</string>

@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Spanish translation of res/values/strings.xml. -->
 <resources>
-    <string name="version_line">Versión %1$s</string>
-    <string name="sec_auto">Automatización</string>
-    <string name="act_refresh">Actualizar</string>
-    <string name="tg_power_on_af">Autoenfoque al encender</string>
-    <string name="tg_power_on_ak">Trapecio automático al encender</string>
-    <string name="tg_move_af">Autoenfoque al mover</string>
-    <string name="tg_move_ak">Trapecio automático al mover</string>
     <string name="ok">Aceptar</string>
     <string name="app_not_found">No hay ninguna aplicación para este botón</string>
     <string name="diag_app_version">Versión de la aplicación: %1$s</string>

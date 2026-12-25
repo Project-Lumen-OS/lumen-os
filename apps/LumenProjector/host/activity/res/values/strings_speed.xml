@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- t19 game speed row (Menu.Row GAME_SPEED): the texts of apps/LumenProjector/core panel_game_speed, panel_speed_standard,
-     panel_speed_top, panel_switch and game_top_speed_confirm, copied as is (ProjectorTest holds every locale equal to
-     them). Not in apps/core/lumen-common-strings: a new vocabulary entry would change the frozen HB LumenDsuInstall APK. -->
+<!-- The game speed row (MenuRow.GAME_SPEED). -->
 <resources>
     <string name="row_game_speed">@string/lumen_game_speed</string>
     <string name="speed_standard">@string/lumen_standard_3</string>

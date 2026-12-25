@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Kazakh translation of res/values/strings.xml. -->
 <resources>
-    <string name="version_line">Нұсқа %1$s</string>
-    <string name="sec_auto">Автоматика</string>
-    <string name="act_refresh">Жаңарту</string>
-    <string name="tg_power_on_af">Қосқанда автофокус</string>
-    <string name="tg_power_on_ak">Қосқанда трапецияны автотүзету</string>
-    <string name="tg_move_af">Жылжытқаннан кейін автофокус</string>
-    <string name="tg_move_ak">Жылжытқаннан кейін трапецияны түзету</string>
     <string name="ok">Жарайды</string>
     <string name="app_not_found">Бұл түймеге қолданба табылмады</string>
     <string name="diag_app_version">Қолданба нұсқасы: %1$s</string>

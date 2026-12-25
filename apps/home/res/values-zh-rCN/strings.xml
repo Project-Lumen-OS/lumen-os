@@ -3,9 +3,6 @@
 <resources>
     <string name="search">搜索</string>
     <string name="settings_button">设置</string>
-    <string name="battery_level">电池电量 %1$s</string>
-    <string name="battery_charging">电池电量 %1$s，正在充电</string>
-    <string name="battery_plugged">电池电量 %1$s，电源适配器已接入</string>
     <string name="row_continue">继续观看</string>
     <string name="customize_home">自定义主屏幕</string>
     <string name="meta_live_now">正在直播</string>
@@ -18,8 +15,6 @@
     <string name="hero_resume">继续播放</string>
     <string name="hero_more">详细信息</string>
     <string name="hero_kind_next">下一集</string>
-    <string name="apps_install_usb">从 U 盘安装</string>
-    <string name="input_wake_hint">按 OK 键唤醒</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">“%1$s” · 就绪</string>
     <string name="tile_autofocus">自动对焦</string>
@@ -33,9 +28,7 @@
     <string name="menu_uninstall">卸载</string>
     <string name="menu_remove_continue">从“继续观看”中移除</string>
     <string name="cannot_open">无法打开</string>
-    <string name="weather">天气</string>
     <string name="weather_today">今天</string>
-    <string name="weather_city">城市</string>
     <string name="weather_show">显示天气</string>
     <string name="wx_clear">晴</string>
     <string name="wx_partly">多云</string>
@@ -59,13 +52,10 @@
     <string name="voice_hold">说话时请按住麦克风按钮</string>
     <string name="kb_title">键盘</string>
     <string name="kb_get_app">获取键盘：%1$s</string>
-    <string name="kb_no_play">Google Play 不可用。请安装键盘应用，以便用您的语言输入。</string>
     <string name="kb_no_store">请从 U 盘安装键盘应用：应用 &gt; 从 U 盘安装。</string>
     <string name="voice_none">语音搜索需要语音识别应用。请改为输入文字。</string>
     <string name="cz_hidden_apps">已隐藏的应用</string>
     <string name="cz_continue">主页上的继续观看</string>
-    <string name="cz_continue_sub">隐藏后，主页只在动态壁纸上显示时间、日期和天气，以及你的应用。应用频道也不再显示。</string>
-    <string name="about_version">Lumen Home %1$s</string>
     <string name="safe_mode_title">Lumen Home 出现问题</string>
     <string name="safe_mode_desc">主屏幕连续多次停止运行，因此改为显示这个简单列表。</string>
     <string name="safe_mode_retry">重试</string>

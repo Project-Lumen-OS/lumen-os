@@ -34,8 +34,6 @@
     <string name="lumen_auto_keystone_now">立即自動梯形校正</string>
     <string name="lumen_auto_output">自動</string>
     <string name="lumen_auto_short">自動</string>
-    <string name="lumen_autofocus_after_moving">移動後自動對焦</string>
-    <string name="lumen_autofocus_at_power_on">開機自動對焦</string>
     <string name="lumen_autofocus_now">立即自動對焦</string>
     <string name="lumen_af_in_progress">自動對焦進行中</string>
     <string name="lumen_back">返回</string>
@@ -135,7 +133,6 @@
     <string name="lumen_karaoke">卡拉 OK</string>
     <string name="lumen_keystone">梯形校正</string>
     <string name="lumen_keystone_saved">已儲存梯形校正</string>
-    <string name="lumen_later">稍後</string>
     <string name="lumen_licenses">授權</string>
     <string name="lumen_light">淺色</string>
     <string name="lumen_light_by_day_dark_after">白天淺色，日落後深色</string>
@@ -163,7 +160,6 @@
     <string name="lumen_night">夜間</string>
     <string name="lumen_noise_reduction">降噪</string>
     <string name="lumen_not_available_at_the_boost_brightness_level">Boost 亮度等級下無法使用</string>
-    <string name="lumen_not_available_in_the_ai_picture_mode">AI 畫質模式下無法使用</string>
     <string name="lumen_not_available_in_the_office_mode">辦公模式下無法使用</string>
     <string name="lumen_not_available_in_the_performance_mode">效能模式下無法使用</string>
     <string name="lumen_not_available_while_game_mode_is_on">遊戲模式開啟時無法使用</string>
@@ -175,7 +171,6 @@
     <string name="lumen_on">開啟</string>
     <string name="lumen_on_allm_signal">偵測到 ALLM 訊號時</string>
     <string name="lumen_on_game_console">偵測到遊戲主機時</string>
-    <string name="lumen_open_at_power_on">開機時開啟</string>
     <string name="lumen_optical_zoom">光學變焦</string>
     <string name="lumen_original">原始比例</string>
     <string name="lumen_original_frame_rate">原始影格率</string>
@@ -192,7 +187,6 @@
     <string name="lumen_picture_rotation_is_not_available">畫面旋轉暫時無法使用</string>
     <string name="lumen_position">位置</string>
     <string name="lumen_power_off">關機</string>
-    <string name="lumen_power_on">開機</string>
     <string name="lumen_power_saving">節能模式</string>
     <string name="lumen_preparing">準備中…</string>
     <string name="lumen_professional_settings">專業設定</string>
@@ -200,7 +194,6 @@
     <string name="lumen_projection_mode">投影方式</string>
     <string name="lumen_projector">投影機</string>
     <string name="lumen_projector_name">投影機名稱</string>
-    <string name="lumen_projector_settings">投影機設定</string>
     <string name="lumen_projector_speaker">投影機喇叭</string>
     <string name="lumen_quick_settings">快速設定</string>
     <string name="lumen_real_time_keystone">即時梯形校正</string>
@@ -214,7 +207,6 @@
     <string name="lumen_reset_all_picture_settings">重設所有影像設定</string>
     <string name="lumen_reset_keystone">重設梯形校正</string>
     <string name="lumen_reset_picture_settings">重設影像設定</string>
-    <string name="lumen_reset_picture_to_original">回復原始畫面</string>
     <string name="lumen_reset_to_defaults">回復預設值</string>
     <string name="lumen_restart">重新啟動</string>
     <string name="lumen_restart_now">立即重新啟動</string>
@@ -263,7 +255,6 @@
     <string name="lumen_the_adjustment_screen_could_not">無法開啟調整畫面</string>
     <string name="lumen_the_current_corners_are_beyond">目前的角落超出手動調整範圍</string>
     <string name="lumen_the_current_corners_could_not">無法讀取目前的角落</string>
-    <string name="lumen_the_light_is_dimmed_when">有人位於鏡頭前方時，光線會自動調暗。</string>
     <string name="lumen_the_picture_is_at_the">畫面已到邊緣</string>
     <string name="lumen_the_projector_did_not_answer">投影機沒有回應</string>
     <string name="lumen_the_projector_did_not_apply">投影機未套用此角點</string>

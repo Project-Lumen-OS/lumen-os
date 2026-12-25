@@ -21,7 +21,6 @@
     <string name="lumen_lp_boot_pin">開機需要密碼驗證</string>
     <string name="lumen_lp_boot_child">開機後自動進入兒童模式</string>
     <string name="lumen_lp_change_pin">變更密碼</string>
-    <string name="lumen_lp_eye">護眼</string>
     <string name="lumen_lp_eye_desc">護眼相關功能可在投影機設定中修改</string>
     <string name="lumen_lp_pin_enter">輸入兒童鎖密碼</string>
     <string name="lumen_lp_pin_hint">按遙控器方向鍵輸入密碼</string>

@@ -9,5 +9,4 @@
     <string name="lumen_remote_pair_not_found">Kumanda bulunamadı</string>
     <string name="lumen_remote_pair_failed">Kumanda eşlenemedi</string>
     <string name="lumen_remote_bt_off">Bluetooth kapalı</string>
-    <string name="lumen_remote_pair_action">Kumandayı eşle</string>
 </resources>

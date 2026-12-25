@@ -11,7 +11,6 @@
     <string name="lumen_qpd_picture_more">Bildeinstellungen</string>
     <string name="lumen_qpd_sound_more">Alle Toneinstellungen</string>
     <string name="lumen_qpd_boost_note">Maximale Helligkeit. Die Lüfter werden lauter.</string>
-    <string name="lumen_qpd_tip_picture">Wählen Sie einen Modus für das, was Sie sehen.</string>
     <string name="lumen_qpd_tip_rear">Sie und der Projektor sind auf verschiedenen Seiten der Leinwand.</string>
     <string name="lumen_qpd_tip_front">Sie und der Projektor sind auf derselben Seite der Leinwand.</string>
     <string name="lumen_qpd_tip_table">Der Projektor steht auf einem Tisch.</string>

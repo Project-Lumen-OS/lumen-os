@@ -21,7 +21,6 @@
     <string name="lumen_lp_boot_pin">كلمة مرور عند التشغيل</string>
     <string name="lumen_lp_boot_child">وضع الأطفال عند التشغيل</string>
     <string name="lumen_lp_change_pin">تغيير كلمة المرور</string>
-    <string name="lumen_lp_eye">حماية العين</string>
     <string name="lumen_lp_eye_desc">تُضبط حماية العين في إعدادات جهاز العرض</string>
     <string name="lumen_lp_pin_enter">أدخل كلمة مرور قفل الأطفال</string>
     <string name="lumen_lp_pin_hint">اضغط أزرار الأسهم في جهاز التحكم</string>

@@ -5,11 +5,6 @@
     <string name="hb_curtain_guide_desc">Projektörü, görüntü perdenin dört kenarından da biraz taşacak şekilde yerleştirin, sonra düzeltmeyi başlatın.</string>
     <string name="hb_curtain_guide_btn">Otomatik yamuk düzeltmeyi başlat</string>
     <string name="pro_dynamic_black_off_hb">%1$s dinamik siyah iyileştirmeyi kapatır</string>
-    <string name="kst_settings_hb">Trapez seçenekleri</string>
-    <string name="kst_enhancement_hb">Ek düzeltme</string>
-    <string name="kst_size_position_hb">Görüntü boyutu ve yeri</string>
-    <string name="kst_projection_type_hb">Projeksiyon Türü</string>
-    <string name="kst_manual_hb">Köşeleri elle ayarla</string>
     <string name="pro_contrast_hb">Kontrast</string>
     <string name="pro_gamma_index_hb">Gama</string>
     <string name="pro_dyn_black_hb">Siyah güçlendirme</string>

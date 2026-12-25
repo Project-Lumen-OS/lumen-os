@@ -29,7 +29,6 @@
     <string name="lumen_m_signal_refresh_note">Rapide : de rares saccades sont possibles</string>
     <string name="lumen_m_hdr_developer">Pour les développeurs</string>
     <string name="lumen_m_power_on_ac">Mise en marche et démarrage automatique</string>
-    <string name="lumen_m_power_on_ac_tip">Après la mise sous tension, le projecteur démarre automatiquement</string>
     <string name="lumen_m_custom_base">Basé sur</string>
     <string name="lumen_m_custom_delete">Supprimer Personnaliser</string>
     <string name="lumen_m_custom_delete_ask">Supprimer le mode image personnalisé ?</string>

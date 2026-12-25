@@ -111,6 +111,5 @@
     <string name="net_password_rule">8 文字以上。大文字と小文字は区別されます。</string>
     <string name="google_sign_in_sub">スマートフォンかパスワードが必要です</string>
     <string name="google_help_sub">Google から登録を求められたときは</string>
-    <string name="done_stats_short">モデル、バージョン、国。IP アドレスは保存されません。</string>
     <string name="theme_subtitle">Lumen の見た目です。あとでクイックメニューから変更できます。</string>
 </resources>

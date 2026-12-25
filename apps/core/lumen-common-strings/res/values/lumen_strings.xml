@@ -34,8 +34,6 @@
     <string name="lumen_auto_keystone_now">Auto keystone now</string>
     <string name="lumen_auto_output">Auto</string>
     <string name="lumen_auto_short">Auto</string>
-    <string name="lumen_autofocus_after_moving">Autofocus after moving</string>
-    <string name="lumen_autofocus_at_power_on">Autofocus at power-on</string>
     <string name="lumen_autofocus_now">Autofocus now</string>
     <string name="lumen_af_in_progress">Auto focus in progress</string>
     <string name="lumen_back">Back</string>
@@ -138,7 +136,6 @@
     <string name="lumen_karaoke">Karaoke</string>
     <string name="lumen_keystone">Keystone</string>
     <string name="lumen_keystone_saved">Keystone saved</string>
-    <string name="lumen_later">Later</string>
     <string name="lumen_licenses">Licenses</string>
     <string name="lumen_light">Light</string>
     <string name="lumen_light_by_day_dark_after">Light by day, dark after sunset</string>
@@ -166,7 +163,6 @@
     <string name="lumen_night">Night</string>
     <string name="lumen_noise_reduction">Noise reduction</string>
     <string name="lumen_not_available_at_the_boost_brightness_level">Not available at the Boost brightness level</string>
-    <string name="lumen_not_available_in_the_ai_picture_mode">Not available in the AI picture mode</string>
     <string name="lumen_not_available_in_the_office_mode">Not available in the Office mode</string>
     <string name="lumen_not_available_in_the_performance_mode">Not available in the Performance mode</string>
     <string name="lumen_not_available_while_game_mode_is_on">Not available while game mode is on</string>
@@ -178,7 +174,6 @@
     <string name="lumen_on">On</string>
     <string name="lumen_on_allm_signal">On ALLM signal</string>
     <string name="lumen_on_game_console">On game console</string>
-    <string name="lumen_open_at_power_on">Open at power-on</string>
     <string name="lumen_optical_zoom">Optical zoom</string>
     <string name="lumen_original">Original</string>
     <string name="lumen_original_frame_rate">Original frame rate</string>
@@ -195,7 +190,6 @@
     <string name="lumen_picture_rotation_is_not_available">Picture rotation is not available now</string>
     <string name="lumen_position">Position</string>
     <string name="lumen_power_off">Power off</string>
-    <string name="lumen_power_on">Power on</string>
     <string name="lumen_power_saving">Power saving</string>
     <string name="lumen_preparing">Preparing…</string>
     <string name="lumen_professional_settings">Professional settings</string>
@@ -203,7 +197,6 @@
     <string name="lumen_projection_mode">Projection mode</string>
     <string name="lumen_projector">Projector</string>
     <string name="lumen_projector_name">Projector name</string>
-    <string name="lumen_projector_settings">Projector settings</string>
     <string name="lumen_projector_speaker">Projector speaker</string>
     <string name="lumen_quick_settings">Quick settings</string>
     <string name="lumen_real_time_keystone">Real-time keystone</string>
@@ -217,7 +210,6 @@
     <string name="lumen_reset_all_picture_settings">Reset all picture settings</string>
     <string name="lumen_reset_keystone">Reset keystone</string>
     <string name="lumen_reset_picture_settings">Reset picture settings</string>
-    <string name="lumen_reset_picture_to_original">Reset picture to original</string>
     <string name="lumen_reset_to_defaults">Reset to defaults</string>
     <string name="lumen_restart">Restart</string>
     <string name="lumen_restart_now">Restart now</string>
@@ -266,7 +258,6 @@
     <string name="lumen_the_adjustment_screen_could_not">The adjustment screen could not be opened</string>
     <string name="lumen_the_current_corners_are_beyond">The current corners are beyond the manual range</string>
     <string name="lumen_the_current_corners_could_not">The current corners could not be read</string>
-    <string name="lumen_the_light_is_dimmed_when">The light is dimmed when someone is in front of the lens.</string>
     <string name="lumen_the_picture_is_at_the">The picture is at the edge</string>
     <string name="lumen_the_projector_did_not_answer">The projector did not answer</string>
     <string name="lumen_the_projector_did_not_apply">The projector did not apply the corner</string>

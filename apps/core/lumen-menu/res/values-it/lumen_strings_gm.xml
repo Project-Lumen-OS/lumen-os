@@ -70,7 +70,6 @@
     <string name="lumen_gm_hint_first">Durante il gioco tieni premuto il tasto impostazioni per aprire questo menu</string>
     <string name="lumen_gm_kind_console">console</string>
     <string name="lumen_gm_kind_computer">computer</string>
-    <string name="lumen_gm_licences_d">Autori dei materiali usati da Lumen OS</string>
     <string name="lumen_gm_credits_intro">Le immagini dei controller nel menu di gioco vengono da questi modelli 3D:</string>
     <string name="lumen_gm_so_value">Regola</string>
     <string name="lumen_gm_so_move">▲▼ Regola la posizione</string>

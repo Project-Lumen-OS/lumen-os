@@ -6,14 +6,8 @@
     <string name="hb_curtain_guide_btn">Start auto keystone</string>
     <string name="pro_dynamic_black_off_hb">%1$s turns off dynamic black enhancement</string>
     <string name="pro_cs_hdr_hb">Color space is not supported in HDR content</string>
-    <string name="kst_restore_hb">@string/lumen_reset_picture_to_original</string>
     <string name="kst_restore_done_hb">@string/lumen_picture_reset_to_original</string>
-    <string name="kst_settings_hb">Keystone options</string>
-    <string name="kst_enhancement_hb">Correction extras</string>
-    <string name="kst_size_position_hb">Picture size and position</string>
     <string name="more_hb">@string/lumen_other</string>
-    <string name="kst_projection_type_hb">Projection type</string>
-    <string name="kst_manual_hb">Adjust corners by hand</string>
     <string name="kst_precise_hb">@string/lumen_fine_corner_adjustment</string>
     <string name="pro_contrast_hb">Contrast</string>
     <string name="pro_gamma_index_hb">Gamma</string>
@@ -30,6 +24,5 @@
     <string name="pro_medium_hb">@string/lumen_mid</string>
     <string name="pro_strong_hb">@string/lumen_high_2</string>
     <string name="pro_auto_hb">Automatic</string>
-    <string name="hb_boost_effect">@string/lumen_boost_higher_brightness_leaving_boost</string>
     <string name="hb_boost_locked">In the %1$s picture mode Boost is part of the mode and cannot be turned off here. Choose another picture mode.</string>
 </resources>

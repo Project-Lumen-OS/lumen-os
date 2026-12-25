@@ -5,11 +5,6 @@
     <string name="hb_curtain_guide_desc">移动投影仪，让画面略微超出幕布的四条边，然后开始校正。</string>
     <string name="hb_curtain_guide_btn">开始自动梯形校正</string>
     <string name="pro_dynamic_black_off_hb">%1$s会关闭动态黑位增强</string>
-    <string name="kst_settings_hb">梯形校正选项</string>
-    <string name="kst_enhancement_hb">附加校正</string>
-    <string name="kst_size_position_hb">画面大小与位置</string>
-    <string name="kst_projection_type_hb">投影仪摆放方式</string>
-    <string name="kst_manual_hb">手动调整四角</string>
     <string name="pro_contrast_hb">对比度</string>
     <string name="pro_gamma_index_hb">伽马</string>
     <string name="pro_dyn_black_hb">黑色增强</string>

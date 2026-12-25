@@ -6,10 +6,7 @@
     <string name="kst_reason_check">Проєктор відхиляє будь-яку перевірку кутів</string>
     <string name="kst_outside_title">Спочатку потрібне скидання</string>
     <string name="kst_reset_first">Утримуйте OK, щоб скинути до повного зображення</string>
-    <string name="panel_optical_zoom_summary">Розмір зображення без втрати чіткості. Автотрапеція і «Вписувати в екран» знову змінюють зум.</string>
-    <string name="zoom_hint">Праворуч: більше · Ліворуч: менше · Назад: готово</string>
     <string name="zoom_refused">Проєктор не зрушив зум</string>
     <string name="zoom_unavailable">Оптичний зум зараз недоступний</string>
-    <string name="zoom_reset_hint">Меню: скинути зум (найбільше зображення)</string>
     <string name="zoom_reset_done">Зум скинуто</string>
 </resources>

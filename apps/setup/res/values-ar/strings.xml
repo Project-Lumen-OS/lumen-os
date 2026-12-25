@@ -111,6 +111,5 @@
     <string name="net_password_rule">8 أحرف على الأقل. حالة الأحرف مهمة.</string>
     <string name="google_sign_in_sub">ستحتاج إلى هاتفك أو كلمة المرور</string>
     <string name="google_help_sub">ماذا تفعل إذا طلبت Google التسجيل</string>
-    <string name="done_stats_short">الطراز والإصدار والبلد. لا يتم حفظ عنوان IP.</string>
     <string name="theme_subtitle">مظهر Lumen. يمكنك تغييره لاحقًا من القائمة السريعة.</string>
 </resources>

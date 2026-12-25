@@ -9,5 +9,4 @@
     <string name="lumen_remote_pair_not_found">Пульт не знайдено</string>
     <string name="lumen_remote_pair_failed">Не вдалося підключити пульт</string>
     <string name="lumen_remote_bt_off">Bluetooth вимкнено</string>
-    <string name="lumen_remote_pair_action">Підключити пульт</string>
 </resources>

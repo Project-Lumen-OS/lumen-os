@@ -111,6 +111,5 @@
     <string name="net_password_rule">En az 8 karakter. Büyük ve küçük harf fark eder.</string>
     <string name="google_sign_in_sub">Telefonunuz veya şifreniz gerekecek</string>
     <string name="google_help_sub">Google kayıt isterse ne yapmalı</string>
-    <string name="done_stats_short">Model, sürüm ve ülke. IP adresi saklanmaz.</string>
     <string name="theme_subtitle">Lumen nasıl görünecek. Bunu daha sonra hızlı menüden değiştirebilirsiniz.</string>
 </resources>

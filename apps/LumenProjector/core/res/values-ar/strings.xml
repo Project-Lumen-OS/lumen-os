@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Arabic translation of res/values/strings.xml. -->
 <resources>
-    <string name="version_line">الإصدار %1$s</string>
-    <string name="sec_auto">الأتمتة</string>
-    <string name="act_refresh">تحديث</string>
-    <string name="tg_power_on_af">تركيز تلقائي عند التشغيل</string>
-    <string name="tg_power_on_ak">تصحيح شبه المنحرف عند التشغيل</string>
-    <string name="tg_move_af">تركيز تلقائي بعد التحريك</string>
-    <string name="tg_move_ak">تصحيح شبه المنحرف بعد التحريك</string>
     <string name="ok">حسنًا</string>
     <string name="app_not_found">لم يتم العثور على تطبيق لهذا الزر</string>
     <string name="diag_app_version">إصدار التطبيق: %1$s</string>

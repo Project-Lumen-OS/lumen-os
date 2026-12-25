@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Korean translation of res/values/strings_panel.xml. -->
 <resources>
-    <string name="panel_image_correction_settings">화면 보정 설정</string>
     <string name="panel_reset_keystone_msg">화면이 보정 전 전체 화면으로 돌아갑니다. 계속할까요?</string>
     <string name="panel_reset_keystone_done">키스톤 보정을 초기화했습니다</string>
     <string name="panel_kst_wait">모서리 위치를 읽는 중…</string>
@@ -11,13 +10,11 @@
     <string name="panel_proj_confirm_ceiling">천장 설치로 전환할까요? 화면이 뒤집히고 실시간 키스톤 보정 등 일부 기능을 사용할 수 없게 됩니다.</string>
     <string name="panel_pm_performance_msg">통풍구가 막혀 있지 않고 실내 온도가 25 °C 이하인지 확인하세요. 이 모드를 오래 사용하지 마세요.</string>
     <string name="panel_boost_3d">3D를 끄고 다시 시도하세요</string>
-    <string name="panel_boost_hot">프로젝터 온도가 높아 Boost를 사용할 수 없습니다. 잠시 후 다시 시도하세요</string>
     <string name="panel_ultra120_msg">출력이 1080p 120 Hz로 전환되며 몇 초 동안 화면이 꺼집니다. HDMI 게임에는 게임 모드를 사용하세요.</string>
     <string name="panel_ultra120_3d">3D에서는 사용할 수 없음</string>
     <string name="panel_ultra120_hdmi">HDMI 입력에서는 사용할 수 없습니다. 게임 모드를 사용하세요</string>
     <string name="panel_ultra120_refused">이 콘텐츠에서는 Ultra 120 Hz를 사용할 수 없습니다</string>
     <string name="panel_game_hdmi_only">HDMI 입력을 표시하는 동안에만 사용할 수 있습니다</string>
-    <string name="panel_ct_blocked_office">사무 모드에서는 색온도를 바꿀 수 없습니다</string>
     <string name="panel_picture_reset_msg">밝기, 명암, 채도, 선명도가 기본값으로 돌아갑니다. 계속할까요?</string>
     <string name="panel_eye_on_msg">눈 보호를 켤까요? 렌즈 앞에 사람이 있으면 빛이 어두워집니다.</string>
     <string name="panel_eye_off_msg">눈 보호를 끌까요? 렌즈 앞에 사람이 있어도 더 이상 빛이 어두워지지 않습니다.</string>

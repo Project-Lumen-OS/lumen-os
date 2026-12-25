@@ -25,17 +25,4 @@
         <item name="android:colorAccent">@color/lumen_light_accent</item>
         <item name="android:defaultFocusHighlightEnabled">false</item>
     </style>
-    <!-- brand mark colours (ui/MarkView inflates the mark through one of these) -->
-    <style name="Lumen.Mark.Light" parent="">
-        <item name="lumenMarkA">@color/lumen_light_mark_a</item>
-        <item name="lumenMarkB">@color/lumen_light_mark_b</item>
-        <item name="lumenMarkCore">@color/lumen_light_mark_core</item>
-        <item name="lumenWord">@color/lumen_light_word</item>
-    </style>
-    <style name="Lumen.Mark.Dark" parent="">
-        <item name="lumenMarkA">@color/lumen_dark_mark_a</item>
-        <item name="lumenMarkB">@color/lumen_dark_mark_b</item>
-        <item name="lumenMarkCore">@color/lumen_dark_mark_core</item>
-        <item name="lumenWord">@color/lumen_dark_word</item>
-    </style>
 </resources>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Polish translation of res/values/strings_panel.xml. -->
 <resources>
-    <string name="panel_image_correction_settings">Ustawienia korekcji</string>
     <string name="panel_reset_keystone_msg">Obraz wróci do pełnej klatki bez korekcji. Kontynuować?</string>
     <string name="panel_reset_keystone_done">Trapez zresetowany</string>
     <string name="panel_kst_wait">Odczytywanie rogów…</string>
@@ -11,13 +10,11 @@
     <string name="panel_proj_confirm_ceiling">Przełączyć na montaż sufitowy? Obraz zostanie odwrócony, a niektóre funkcje, np. korekcja trapezu na bieżąco, będą niedostępne.</string>
     <string name="panel_pm_performance_msg">Upewnij się, że otwory wentylacyjne nie są zasłonięte, a temperatura w pokoju nie przekracza 25 °C. Nie używaj tego trybu zbyt długo.</string>
     <string name="panel_boost_3d">Wyłącz 3D i spróbuj ponownie</string>
-    <string name="panel_boost_hot">Projektor jest zbyt nagrzany na Boost. Spróbuj później</string>
     <string name="panel_ultra120_msg">Wyjście przełączy się na 1080p 120 Hz, a obraz zgaśnie na kilka sekund. Do gier przez HDMI użyj trybu gry.</string>
     <string name="panel_ultra120_3d">Niedostępne w trybie 3D</string>
     <string name="panel_ultra120_hdmi">Niedostępne dla wejścia HDMI. Użyj trybu gry</string>
     <string name="panel_ultra120_refused">Ultra 120 Hz jest niedostępne dla tej treści</string>
     <string name="panel_game_hdmi_only">Dostępne tylko podczas wyświetlania wejścia HDMI</string>
-    <string name="panel_ct_blocked_office">Temperatura barwowa jest niedostępna w trybie Biuro</string>
     <string name="panel_picture_reset_msg">Jasność, kontrast, nasycenie i wyostrzenie wrócą do wartości domyślnych. Kontynuować?</string>
     <string name="panel_eye_on_msg">Włączyć ochronę wzroku? Światło jest przyciemniane, gdy ktoś stoi przed obiektywem.</string>
     <string name="panel_eye_off_msg">Wyłączyć ochronę wzroku? Światło nie będzie już przyciemniane, gdy ktoś stoi przed obiektywem.</string>

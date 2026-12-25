@@ -70,7 +70,6 @@
     <string name="lumen_gm_hint_first">Durante un juego, mantén pulsado el botón de ajustes para abrir este menú</string>
     <string name="lumen_gm_kind_console">consola</string>
     <string name="lumen_gm_kind_computer">ordenador</string>
-    <string name="lumen_gm_licences_d">Autores del material que usa Lumen OS</string>
     <string name="lumen_gm_credits_intro">Las imágenes de mandos del menú de juego salen de estos modelos 3D:</string>
     <string name="lumen_gm_so_value">Ajustar</string>
     <string name="lumen_gm_so_move">▲▼ Ajustar posición</string>

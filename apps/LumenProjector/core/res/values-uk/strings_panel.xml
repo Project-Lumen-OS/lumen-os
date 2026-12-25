@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ukrainian translation of res/values/strings_panel.xml. -->
 <resources>
-    <string name="panel_image_correction_settings">Налаштування корекції</string>
     <string name="panel_reset_keystone_msg">Зображення повернеться до повного кадру без корекції. Продовжити?</string>
     <string name="panel_reset_keystone_done">Трапецію скинуто</string>
     <string name="panel_kst_wait">Зчитування кутів…</string>
@@ -11,13 +10,11 @@
     <string name="panel_proj_confirm_ceiling">Перейти на стельовий монтаж? Зображення перевернеться, а деякі функції, як-от трапеція в реальному часі, стануть недоступні.</string>
     <string name="panel_pm_performance_msg">Переконайтеся, що вентиляційні отвори не закриті, а в кімнаті не тепліше за 25 °C. Не використовуйте цей режим довго.</string>
     <string name="panel_boost_3d">Вимкніть 3D і спробуйте ще раз</string>
-    <string name="panel_boost_hot">Проєктор надто нагрівся для Boost. Спробуйте пізніше</string>
     <string name="panel_ultra120_msg">Вихід перемкнеться на 1080p 120 Гц, екран на кілька секунд згасне. Для ігор через HDMI використовуйте ігровий режим.</string>
     <string name="panel_ultra120_3d">Недоступно в режимі 3D</string>
     <string name="panel_ultra120_hdmi">Недоступно для входу HDMI. Використовуйте ігровий режим</string>
     <string name="panel_ultra120_refused">Ultra 120 Гц недоступний для цього вмісту</string>
     <string name="panel_game_hdmi_only">Доступно лише під час перегляду входу HDMI</string>
-    <string name="panel_ct_blocked_office">Колірна температура недоступна в режимі «Офіс»</string>
     <string name="panel_picture_reset_msg">Яскравість, контрастність, насиченість і чіткість повернуться до стандартних значень. Продовжити?</string>
     <string name="panel_eye_on_msg">Увімкнути захист очей? Світло приглушується, коли хтось перед об\'єктивом.</string>
     <string name="panel_eye_off_msg">Вимкнути захист очей? Світло більше не приглушуватиметься, коли хтось перед об\'єктивом.</string>

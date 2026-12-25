@@ -111,6 +111,5 @@
     <string name="net_password_rule">8자 이상. 대소문자를 구분합니다.</string>
     <string name="google_sign_in_sub">휴대전화나 비밀번호가 필요합니다</string>
     <string name="google_help_sub">Google이 등록을 요청할 때 할 일</string>
-    <string name="done_stats_short">모델, 버전, 국가. IP 주소는 저장되지 않습니다.</string>
     <string name="theme_subtitle">Lumen의 모습입니다. 나중에 빠른 메뉴에서 바꿀 수 있습니다.</string>
 </resources>

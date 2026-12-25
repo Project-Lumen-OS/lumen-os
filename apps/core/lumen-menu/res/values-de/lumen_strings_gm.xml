@@ -70,7 +70,6 @@
     <string name="lumen_gm_hint_first">Halte im Spiel die Einstellungstaste, um dieses Menü zu öffnen</string>
     <string name="lumen_gm_kind_console">Konsole</string>
     <string name="lumen_gm_kind_computer">Computer</string>
-    <string name="lumen_gm_licences_d">Urheber der Inhalte in Lumen OS</string>
     <string name="lumen_gm_credits_intro">Die Controller Bilder im Spielmenü stammen aus diesen 3D Modellen:</string>
     <string name="lumen_gm_so_value">Anpassen</string>
     <string name="lumen_gm_so_move">▲▼ Position anpassen</string>

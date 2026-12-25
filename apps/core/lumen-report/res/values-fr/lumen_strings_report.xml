@@ -31,13 +31,11 @@
     <string name="lumen_report_err_server">Le serveur de rapports a rencontré un problème. Réessayez plus tard.</string>
     <string name="lumen_report_err_collect">Impossible de préparer le rapport.</string>
     <string name="lumen_report_retry">Réessayer</string>
-    <string name="lumen_report_auto">Envoyer automatiquement</string>
     <string name="lumen_report_queued_title">Le rapport sera envoyé plus tard</string>
     <string name="lumen_report_queued_text">Le serveur de rapports est injoignable pour le moment. Le projecteur enverra le rapport tout seul dès que possible. Son code apparaîtra alors ici.</string>
     <string name="lumen_report_last_auto">Dernier rapport automatique</string>
     <string name="lumen_report_heading">Rapport de problème</string>
     <string name="lumen_report_send_sub">Journaux et état du projecteur</string>
-    <string name="lumen_report_auto_sub">Quand le système ou une application Lumen plante</string>
     <string name="lumen_report_what">Contenu d’un rapport</string>
     <string name="lumen_report_what_sub">Et ce qui n’est jamais envoyé</string>
     <string name="lumen_report_inc_devices">HDMI, son et alimentation : appareils et messages CEC</string>

@@ -92,7 +92,7 @@ final class Menu {
         return "eye_on";
     }
 
-    /** Text key of a placement radio (Auto = the Z9X panel's panel_proj_auto text, the stock auto_turn radio). */
+    /** Text key of a placement radio (Auto = the stock auto_turn radio). */
     static String placementKey(Placement p) {
         if (p == null) return "unavailable";
         switch (p) {
@@ -229,7 +229,7 @@ final class Menu {
 
     /**
      * ALLM row value from TV 130: true = "on ALLM signal" (stock game content, timing 0; vendor default), false = "on a
-     * game console" (stock game device, timing 1). Texts = LumenProjector panel_allm_signal / panel_allm_device.
+     * game console" (stock game device, timing 1).
      */
     /** Game speed row value from DM 77 (HdmiSequences.topSpeed: 2 / 3 = top speed); -1 = unreadable. */
     static String speedKey(int option) {

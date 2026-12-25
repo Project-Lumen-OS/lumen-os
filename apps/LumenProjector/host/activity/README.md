@@ -176,14 +176,13 @@ the tree order Auto, desk, ceiling. Auto sends MotionDetection 8 setAutoReverse(
 is on the row says "Auto" (stock leaves desk and ceiling unchecked, no orientation is shown). Leaving Auto: the desk or
 ceiling radio = stock setProjectorPutModeV5 (8(false), then the put mode), the ceiling confirm by the put mode as before.
 The getter MotionDetection 9 getAutoReverse is read when the menu and the list open and after an Auto change (allow list
-68). "Auto" is the Z9X panel's panel_proj_auto text in all 18 locales.
+68).
 
 t19 (X50_MENU_STOCK.md "t19"): the HDMI section gets the stock game mode level as "Game speed" (Standard / Top
 speed) after the ALLM choice. Standard from top speed = DisplayManager 76 with the high frame rate half kept (2 -> 1,
 3 -> 0); top speed only after the stock confirm dialog, then 76 (1 -> 2, 0 -> 3) and the corner reset (38(0), 84,
 85(0, 0) if 6) as stock switchGameModeSpeed; nothing is sent when 77 already reads the chosen level. HDMI only (TV 4).
-The texts are the Z9X panel's (strings_speed.xml, copied: a vocabulary entry would change the frozen HB LumenDsuInstall
-APK). No new call (allow list 68).
+The texts are the shared ones (strings_speed.xml). No new call (allow list 68).
 
 ## Tests
 

@@ -34,8 +34,6 @@
     <string name="lumen_auto_keystone_now">今すぐ自動台形補正</string>
     <string name="lumen_auto_output">自動</string>
     <string name="lumen_auto_short">自動</string>
-    <string name="lumen_autofocus_after_moving">移動後にオートフォーカス</string>
-    <string name="lumen_autofocus_at_power_on">電源オン時にオートフォーカス</string>
     <string name="lumen_autofocus_now">今すぐオートフォーカス</string>
     <string name="lumen_af_in_progress">自動フォーカス中</string>
     <string name="lumen_back">戻る</string>
@@ -135,7 +133,6 @@
     <string name="lumen_karaoke">カラオケ</string>
     <string name="lumen_keystone">台形補正</string>
     <string name="lumen_keystone_saved">台形補正を保存しました</string>
-    <string name="lumen_later">後で</string>
     <string name="lumen_licenses">ライセンス</string>
     <string name="lumen_light">ライト</string>
     <string name="lumen_light_by_day_dark_after">日中はライト、日没後はダーク</string>
@@ -163,7 +160,6 @@
     <string name="lumen_night">ナイト</string>
     <string name="lumen_noise_reduction">ノイズリダクション</string>
     <string name="lumen_not_available_at_the_boost_brightness_level">Boost の明るさでは使用できません</string>
-    <string name="lumen_not_available_in_the_ai_picture_mode">AI 映像モードでは使用できません</string>
     <string name="lumen_not_available_in_the_office_mode">オフィスモードでは使用できません</string>
     <string name="lumen_not_available_in_the_performance_mode">パフォーマンスモードでは使用できません</string>
     <string name="lumen_not_available_while_game_mode_is_on">ゲームモードがオンの間は使用できません</string>
@@ -175,7 +171,6 @@
     <string name="lumen_on">オン</string>
     <string name="lumen_on_allm_signal">ALLM 信号の検出時</string>
     <string name="lumen_on_game_console">ゲーム機の検出時</string>
-    <string name="lumen_open_at_power_on">電源オン時に開く</string>
     <string name="lumen_optical_zoom">光学ズーム</string>
     <string name="lumen_original">オリジナル</string>
     <string name="lumen_original_frame_rate">オリジナルフレームレート</string>
@@ -192,7 +187,6 @@
     <string name="lumen_picture_rotation_is_not_available">画面の回転は現在使用できません</string>
     <string name="lumen_position">位置</string>
     <string name="lumen_power_off">電源を切る</string>
-    <string name="lumen_power_on">電源オン</string>
     <string name="lumen_power_saving">省電モード</string>
     <string name="lumen_preparing">準備中…</string>
     <string name="lumen_professional_settings">プロ設定</string>
@@ -200,7 +194,6 @@
     <string name="lumen_projection_mode">投写モード</string>
     <string name="lumen_projector">プロジェクター</string>
     <string name="lumen_projector_name">プロジェクター名</string>
-    <string name="lumen_projector_settings">プロジェクターの設定</string>
     <string name="lumen_projector_speaker">プロジェクターのスピーカー</string>
     <string name="lumen_quick_settings">クイック設定</string>
     <string name="lumen_real_time_keystone">リアルタイム台形補正</string>
@@ -214,7 +207,6 @@
     <string name="lumen_reset_all_picture_settings">映像の設定をすべてリセット</string>
     <string name="lumen_reset_keystone">台形補正をリセット</string>
     <string name="lumen_reset_picture_settings">映像の設定をリセット</string>
-    <string name="lumen_reset_picture_to_original">元の画面に戻す</string>
     <string name="lumen_reset_to_defaults">初期値に戻す</string>
     <string name="lumen_restart">再起動</string>
     <string name="lumen_restart_now">今すぐ再起動</string>
@@ -263,7 +255,6 @@
     <string name="lumen_the_adjustment_screen_could_not">調整画面を開けませんでした</string>
     <string name="lumen_the_current_corners_are_beyond">現在の角が手動調整の範囲外です</string>
     <string name="lumen_the_current_corners_could_not">現在の角を読み取れませんでした</string>
-    <string name="lumen_the_light_is_dimmed_when">レンズの前に人がいるときは光を弱めます。</string>
     <string name="lumen_the_picture_is_at_the">画面が端にあります</string>
     <string name="lumen_the_projector_did_not_answer">プロジェクターが応答しませんでした</string>
     <string name="lumen_the_projector_did_not_apply">プロジェクターがこの角を適用しませんでした</string>

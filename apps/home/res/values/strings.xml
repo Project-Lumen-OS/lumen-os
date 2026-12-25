@@ -7,11 +7,6 @@
     <string name="tab_apps">@string/lumen_apps</string>
     <string name="search">Search</string>
     <string name="settings_button">Settings</string>
-    <!-- header battery mark (projectors with an internal battery only), read out by a screen reader;
-         %1$s = the level in the locale's percent format (85%) -->
-    <string name="battery_level">Battery %1$s</string>
-    <string name="battery_charging">Battery %1$s, charging</string>
-    <string name="battery_plugged">Battery %1$s, power adapter connected</string>
 
     <!-- rows -->
     <string name="row_continue">Continue watching</string>
@@ -29,16 +24,8 @@
     <string name="hero_resume">Continue</string>
     <string name="hero_more">More info</string>
     <string name="hero_kind_next">Next episode</string>
-    <!-- Lumen OS 1.0.5 Home: the info block's hint (a key cap: holding OK opens the details), the eyebrow of a
-         recommendation, the For you row's heading while a recommendation is focused -->
-
-    <!-- apps -->
-    <string name="apps_install_usb">Install from USB</string>
-    <!-- 1.0.6: Files > Network folders (net/NetFolders: SMB shares of a PC, a Mac, a NAS) -->
-
     <!-- inputs, cast, projector tiles -->
     <!-- the device behind an HDMI port (the words of its state: lumen-hdmiports HdmiPorts.words) -->
-    <string name="input_wake_hint">Press OK to wake it</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_airplay">@string/lumen_airplay</string>
     <string name="cast_ready">“%1$s” · Ready</string>
@@ -66,9 +53,7 @@
     <string name="cannot_open">This can’t be opened</string>
 
     <!-- weather -->
-    <string name="weather">Weather</string>
     <string name="weather_today">Today</string>
-    <string name="weather_city">City</string>
     <string name="weather_show">Show weather</string>
     <!-- calm Home weather line: %1$s = temperature (12°), %2$s = condition below; the city follows after " · " -->
     <string name="wx_clear">clear</string>
@@ -98,15 +83,12 @@
     <string name="kb_title">Keyboard</string>
     <!-- %1$s = the UI language, e.g. "русский" -->
     <string name="kb_get_app">Get a keyboard for %1$s</string>
-    <string name="kb_no_play">Google Play is not available. Install a keyboard app to type in your language.</string>
     <string name="kb_no_store">Install a keyboard app from a USB stick: Apps &gt; Install from USB.</string>
     <string name="voice_none">Voice search needs a speech recognition app. Type your search instead.</string>
 
     <!-- customize -->
     <string name="cz_hidden_apps">Hidden apps</string>
     <string name="cz_continue">Continue watching on Home</string>
-    <string name="cz_continue_sub">Hidden, Home shows only the clock, the date and the weather over the living wallpaper, and your apps. App channels are not shown either.</string>
-    <string name="about_version">Lumen Home %1$s</string>
     <!-- TMDB's terms: this exact notice, in English, where the app credits its sources (1.0.5, builds with a TMDB key) -->
     <string name="tmdb_attribution" translatable="false">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
 

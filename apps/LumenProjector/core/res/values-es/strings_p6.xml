@@ -19,7 +19,6 @@
     <string name="p6_pic_game_hint">El modo de juego fija la imagen. Desactiva el modo de juego para elegir otro modo de imagen.</string>
     <string name="p6_game_off">Modo de juego desactivado</string>
     <string name="p6_af_fine_tune">Enfoque listo. Mantén pulsada la tecla de enfoque para ajustarlo con precisión.</string>
-    <string name="p6_lamp_hint">Con batería, el proyector activa el ahorro de energía y baja el brillo. Si subes el brillo, el ahorro de energía se desactiva.</string>
     <string name="p6_eco_on_title">¿Activar el ahorro de energía?</string>
     <string name="p6_eco_on_msg">El ahorro de energía reduce el brillo y el sonido para que la batería dure más. Recomendado en la base con batería XGIMI o con una batería externa.</string>
     <string name="p6_eco_off_title">¿Desactivar el ahorro de energía?</string>
@@ -62,8 +61,6 @@
     <string name="p6_light_green">Verde</string>
     <string name="p6_light_blue">Azul</string>
     <string name="p6_light_reset">Restablecer el brillo predeterminado</string>
-    <string name="p6_temperature">Temperatura del proyector</string>
-    <string name="p6_temperature_value">%1$d °C</string>
     <string name="p6_lens_lunar">Luna</string>
     <string name="p6_lens_dreamscape">Ensueño</string>
     <string name="p6_lens_ripple">Ondas</string>

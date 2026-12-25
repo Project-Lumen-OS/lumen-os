@@ -19,7 +19,6 @@
     <string name="p6_pic_game_hint">Der Spielmodus legt das Bild fest. Schalte den Spielmodus aus, um einen anderen Bildmodus zu wählen.</string>
     <string name="p6_game_off">Spielmodus aus</string>
     <string name="p6_af_fine_tune">Fokus eingestellt. Halten Sie die Fokustaste gedrückt, um ihn fein nachzustellen.</string>
-    <string name="p6_lamp_hint">Im Akkubetrieb schaltet der Projektor den Energiesparmodus ein und verringert die Helligkeit. Erhöhst du die Helligkeit, schaltet sich der Energiesparmodus aus.</string>
     <string name="p6_eco_on_title">Energiesparmodus einschalten?</string>
     <string name="p6_eco_on_msg">Der Energiesparmodus verringert Helligkeit und Ton, damit der Akku länger hält. Empfohlen am XGIMI Akku-Ständer oder an einer Powerbank.</string>
     <string name="p6_eco_off_title">Energiesparmodus ausschalten?</string>
@@ -62,8 +61,6 @@
     <string name="p6_light_green">Grün</string>
     <string name="p6_light_blue">Blau</string>
     <string name="p6_light_reset">Standardhelligkeit wiederherstellen</string>
-    <string name="p6_temperature">Projektortemperatur</string>
-    <string name="p6_temperature_value">%1$d °C</string>
     <string name="p6_lens_lunar">Mond</string>
     <string name="p6_lens_dreamscape">Traumwelt</string>
     <string name="p6_lens_ripple">Wellen</string>

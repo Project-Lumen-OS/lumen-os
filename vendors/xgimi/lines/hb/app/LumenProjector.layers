@@ -85,7 +85,7 @@ module    lumen-module-api
 module    lumen-core
 # the optional parts of the core this model's stock has (apps/LumenProjector/core.features): the AIDL gmpf line's own
 # pages and rules, none of the Z9X ones (no quick 3D, its own refusal rules, no audio port callbacks, no keystone restore)
-feature   curtain-align output-options boost-rules color-space-rule slide-coalescing zoom-tile sleep-timer-card
+feature   curtain-align output-options boost-rules color-space-rule slide-coalescing sleep-timer-card
 feature   home-tiles-aidl menu-pages-aidl stock-labels-aidl
 feature   hdmi-core-caps
 # the HB manifest: sharedUserId system, direct boot, the HB receivers and provider (image-plan/README-apps.md)

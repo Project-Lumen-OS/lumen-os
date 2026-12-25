@@ -28,7 +28,6 @@
     <string name="perms_ok">Accordées</string>
     <string name="perms_missing">Autorisation Bluetooth manquante</string>
     <string name="working">En cours</string>
-    <string name="started">Démarré</string>
     <string name="failed">Échec</string>
     <string name="ak_not_started">Le trapèze auto n\'a pas démarré</string>
     <string name="unavailable">Indisponible</string>

@@ -5,11 +5,6 @@
     <string name="hb_curtain_guide_desc">画面がスクリーンの四辺から少しはみ出すようにプロジェクターを動かしてから、補正を開始してください。</string>
     <string name="hb_curtain_guide_btn">自動台形補正を開始</string>
     <string name="pro_dynamic_black_off_hb">%1$sにするとダイナミック黒強調がオフになります</string>
-    <string name="kst_settings_hb">台形補正オプション</string>
-    <string name="kst_enhancement_hb">追加の補正</string>
-    <string name="kst_size_position_hb">画面のサイズと位置</string>
-    <string name="kst_projection_type_hb">投影タイプ</string>
-    <string name="kst_manual_hb">四隅を手動で調整</string>
     <string name="pro_contrast_hb">コントラスト</string>
     <string name="pro_gamma_index_hb">ガンマ</string>
     <string name="pro_dyn_black_hb">黒の強調</string>

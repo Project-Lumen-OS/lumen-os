@@ -70,7 +70,6 @@
     <string name="lumen_gm_hint_first">Pendant un jeu, maintenez le bouton des réglages pour ouvrir ce menu</string>
     <string name="lumen_gm_kind_console">console</string>
     <string name="lumen_gm_kind_computer">ordinateur</string>
-    <string name="lumen_gm_licences_d">Auteurs des contenus utilisés par Lumen OS</string>
     <string name="lumen_gm_credits_intro">Les images de manettes du menu de jeu viennent de ces modèles 3D :</string>
     <string name="lumen_gm_so_value">Régler</string>
     <string name="lumen_gm_so_move">▲▼ Régler la position</string>

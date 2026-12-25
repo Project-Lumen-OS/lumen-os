@@ -5,11 +5,6 @@
     <string name="hb_curtain_guide_desc">حرّك جهاز العرض بحيث تتجاوز الصورة حواف الشاشة الأربع قليلًا، ثم ابدأ التصحيح.</string>
     <string name="hb_curtain_guide_btn">بدء تصحيح شبه المنحرف</string>
     <string name="pro_dynamic_black_off_hb">يوقف %1$s تعزيز الأسود الديناميكي</string>
-    <string name="kst_settings_hb">خيارات تصحيح شبه المنحرف</string>
-    <string name="kst_enhancement_hb">تصحيح إضافي</string>
-    <string name="kst_size_position_hb">حجم الصورة وموضعها</string>
-    <string name="kst_projection_type_hb">نوع الإسقاط</string>
-    <string name="kst_manual_hb">ضبط الزوايا يدويًا</string>
     <string name="pro_contrast_hb">درجة التباين</string>
     <string name="pro_gamma_index_hb">جاما</string>
     <string name="pro_dyn_black_hb">تعزيز اللون الأسود</string>

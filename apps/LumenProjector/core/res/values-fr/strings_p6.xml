@@ -19,7 +19,6 @@
     <string name="p6_pic_game_hint">Le mode jeu règle l\'image. Désactivez le mode jeu pour choisir un autre mode d\'image.</string>
     <string name="p6_game_off">Mode jeu désactivé</string>
     <string name="p6_af_fine_tune">Mise au point terminée. Maintenez la touche de mise au point pour l\'affiner.</string>
-    <string name="p6_lamp_hint">Sur batterie, le projecteur active l\'économie d\'énergie et réduit la luminosité. Augmenter la luminosité désactive l\'économie d\'énergie.</string>
     <string name="p6_eco_on_title">Activer l\'économie d\'énergie ?</string>
     <string name="p6_eco_on_msg">L\'économie d\'énergie réduit la luminosité et le son pour que la batterie dure plus longtemps. Recommandé sur le support à batterie XGIMI ou une batterie externe.</string>
     <string name="p6_eco_off_title">Désactiver l\'économie d\'énergie ?</string>
@@ -62,8 +61,6 @@
     <string name="p6_light_green">Vert</string>
     <string name="p6_light_blue">Bleu</string>
     <string name="p6_light_reset">Rétablir la luminosité par défaut</string>
-    <string name="p6_temperature">Température du projecteur</string>
-    <string name="p6_temperature_value">%1$d °C</string>
     <string name="p6_lens_lunar">Lune</string>
     <string name="p6_lens_dreamscape">Rêverie</string>
     <string name="p6_lens_ripple">Ondes</string>

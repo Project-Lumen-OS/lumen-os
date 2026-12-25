@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Kazakh translation of res/values/strings_panel.xml. -->
 <resources>
-    <string name="panel_image_correction_settings">Түзету параметрлері</string>
     <string name="panel_reset_keystone_msg">Кескін түзетусіз толық кадрға оралады. Жалғастыру керек пе?</string>
     <string name="panel_reset_keystone_done">Трапеция қалпына келтірілді</string>
     <string name="panel_kst_wait">Бұрыштар оқылуда…</string>
@@ -11,13 +10,11 @@
     <string name="panel_proj_confirm_ceiling">Төбеге орнату режиміне ауысу керек пе? Кескін аударылады және кейбір функциялар, мысалы, трапецияны нақты уақытта түзету, қолжетімсіз болады.</string>
     <string name="panel_pm_performance_msg">Желдету саңылаулары жабылмағанына және бөлме температурасы 25 °C-тан аспайтынына көз жеткізіңіз. Бұл режимді ұзақ пайдаланбаңыз.</string>
     <string name="panel_boost_3d">3D режимін өшіріп, қайталап көріңіз</string>
-    <string name="panel_boost_hot">Проектор Boost үшін тым қызып кетті. Кейінірек қайталап көріңіз</string>
     <string name="panel_ultra120_msg">Шығыс 1080p 120 Гц режиміне ауысады, экран бірнеше секундқа қараяды. HDMI арқылы ойнау үшін ойын режимін пайдаланыңыз.</string>
     <string name="panel_ultra120_3d">3D режимінде қолжетімсіз</string>
     <string name="panel_ultra120_hdmi">HDMI кірісі үшін қолжетімсіз. Ойын режимін пайдаланыңыз</string>
     <string name="panel_ultra120_refused">Ultra 120 Гц бұл мазмұн үшін қолжетімсіз</string>
     <string name="panel_game_hdmi_only">Тек HDMI кірісі көрсетіліп тұрғанда қолжетімді</string>
-    <string name="panel_ct_blocked_office">«Кеңсе» режимінде түс температурасы қолжетімсіз</string>
     <string name="panel_picture_reset_msg">Жарықтық, контраст, қанықтық және анықтық әдепкі мәндерге оралады. Жалғастыру керек пе?</string>
     <string name="panel_eye_on_msg">Көзді қорғауды қосу керек пе? Объектив алдында адам болғанда жарық күңгірттеледі.</string>
     <string name="panel_eye_off_msg">Көзді қорғауды өшіру керек пе? Объектив алдында адам болғанда жарық енді күңгірттелмейді.</string>

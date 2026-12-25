@@ -2,10 +2,6 @@
 <!-- The last section of the keystone page on the Z9X. Our own words. Z9X only, not a shared file of
      apps/LumenProjector/core: panel_reset_keystone of strings_panel.xml stays for the Play 6, the HB has strings_hb.xml. -->
 <resources>
-    <!-- Keystone page: the section title at the place of the stock "More" section. -->
-    <string name="kst_more">@string/lumen_other</string>
-    <!-- Keystone page: the full reset row (at the place of the stock one): corners, zoom lens home (biggest picture). -->
-    <string name="kst_restore">@string/lumen_reset_picture_to_original</string>
     <!-- Notification after it (as stock shows one). -->
     <string name="kst_restore_done">@string/lumen_picture_reset_to_original</string>
 </resources>

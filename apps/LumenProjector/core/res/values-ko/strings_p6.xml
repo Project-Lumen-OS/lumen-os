@@ -19,7 +19,6 @@
     <string name="p6_pic_game_hint">게임 모드가 화질을 정합니다. 다른 화질 모드를 선택하려면 게임 모드를 끄세요.</string>
     <string name="p6_game_off">게임 모드 꺼짐</string>
     <string name="p6_af_fine_tune">초점 맞춤 완료. 초점 키를 길게 누르면 미세 조정할 수 있습니다.</string>
-    <string name="p6_lamp_hint">배터리 사용 중에는 프로젝터가 절전 모드를 켜고 밝기를 낮춥니다. 밝기를 높이면 절전 모드가 꺼집니다.</string>
     <string name="p6_eco_on_title">절전 모드를 켤까요?</string>
     <string name="p6_eco_on_msg">절전 모드는 배터리를 더 오래 쓸 수 있도록 밝기와 소리를 낮춥니다. XGIMI 배터리 스탠드나 보조 배터리 사용 시 권장합니다.</string>
     <string name="p6_eco_off_title">절전 모드를 끌까요?</string>
@@ -62,8 +61,6 @@
     <string name="p6_light_green">초록</string>
     <string name="p6_light_blue">파랑</string>
     <string name="p6_light_reset">기본 밝기로 복원</string>
-    <string name="p6_temperature">프로젝터 온도</string>
-    <string name="p6_temperature_value">%1$d °C</string>
     <string name="p6_lens_lunar">달</string>
     <string name="p6_lens_dreamscape">꿈결</string>
     <string name="p6_lens_ripple">물결</string>

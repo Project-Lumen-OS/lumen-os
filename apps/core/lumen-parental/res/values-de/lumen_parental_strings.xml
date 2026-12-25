@@ -21,7 +21,6 @@
     <string name="lumen_lp_boot_pin">Passwort beim Einschalten</string>
     <string name="lumen_lp_boot_child">Kindermodus beim Einschalten</string>
     <string name="lumen_lp_change_pin">Passwort ändern</string>
-    <string name="lumen_lp_eye">Augenschutz</string>
     <string name="lumen_lp_eye_desc">Der Augenschutz wird in den Projektoreinstellungen eingestellt</string>
     <string name="lumen_lp_pin_enter">Passwort der Kindersperre eingeben</string>
     <string name="lumen_lp_pin_hint">Drücken Sie die Pfeiltasten der Fernbedienung</string>

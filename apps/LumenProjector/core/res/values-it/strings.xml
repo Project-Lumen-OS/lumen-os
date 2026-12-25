@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Italian translation of res/values/strings.xml. -->
 <resources>
-    <string name="version_line">Versione %1$s</string>
-    <string name="sec_auto">Automatismi</string>
-    <string name="act_refresh">Aggiorna</string>
-    <string name="tg_power_on_af">Autofocus all\'accensione</string>
-    <string name="tg_power_on_ak">Trapezio auto all\'accensione</string>
-    <string name="tg_move_af">Autofocus dopo lo spostamento</string>
-    <string name="tg_move_ak">Trapezio auto dopo lo spostamento</string>
     <string name="ok">OK</string>
     <string name="app_not_found">Nessuna app trovata per questo tasto</string>
     <string name="diag_app_version">Versione app: %1$s</string>

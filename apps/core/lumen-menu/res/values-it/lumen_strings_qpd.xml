@@ -11,7 +11,6 @@
     <string name="lumen_qpd_picture_more">Impostazioni immagine</string>
     <string name="lumen_qpd_sound_more">Tutte le impostazioni audio</string>
     <string name="lumen_qpd_boost_note">Luminosità massima. Le ventole fanno più rumore.</string>
-    <string name="lumen_qpd_tip_picture">Scegli una modalità in base a cosa guardi.</string>
     <string name="lumen_qpd_tip_rear">Tu e il proiettore siete ai lati opposti dello schermo.</string>
     <string name="lumen_qpd_tip_front">Tu e il proiettore siete dallo stesso lato dello schermo.</string>
     <string name="lumen_qpd_tip_table">Il proiettore è appoggiato su un tavolo.</string>

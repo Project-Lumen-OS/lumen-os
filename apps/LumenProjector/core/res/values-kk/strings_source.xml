@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Kazakh translation of res/values/strings_source.xml. -->
-<resources>
-    <string name="source_open_failed">%1$s ашу мүмкін емес</string>
-</resources>

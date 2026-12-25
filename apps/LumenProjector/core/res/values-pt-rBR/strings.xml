@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Portuguese (Brazil) translation of res/values/strings.xml. -->
 <resources>
-    <string name="version_line">Versão %1$s</string>
-    <string name="sec_auto">Automação</string>
-    <string name="act_refresh">Atualizar</string>
-    <string name="tg_power_on_af">Foco automático ao ligar</string>
-    <string name="tg_power_on_ak">Trapézio automático ao ligar</string>
-    <string name="tg_move_af">Foco automático após mover</string>
-    <string name="tg_move_ak">Trapézio automático após mover</string>
     <string name="ok">OK</string>
     <string name="app_not_found">Nenhum app encontrado para este botão</string>
     <string name="diag_app_version">Versão do app: %1$s</string>

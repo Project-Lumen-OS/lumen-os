@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- German translation of res/values/strings_source.xml. -->
-<resources>
-    <string name="source_open_failed">%1$s kann nicht geöffnet werden</string>
-</resources>

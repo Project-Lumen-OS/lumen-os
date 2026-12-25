@@ -3,9 +3,6 @@
 <resources>
     <string name="search">Buscar</string>
     <string name="settings_button">Ajustes</string>
-    <string name="battery_level">Batería %1$s</string>
-    <string name="battery_charging">Batería %1$s, cargando</string>
-    <string name="battery_plugged">Batería %1$s, adaptador de corriente conectado</string>
     <string name="row_continue">Seguir viendo</string>
     <string name="customize_home">Personalizar inicio</string>
     <string name="meta_live_now">En directo</string>
@@ -18,8 +15,6 @@
     <string name="hero_resume">Continuar</string>
     <string name="hero_more">Más información</string>
     <string name="hero_kind_next">Siguiente episodio</string>
-    <string name="apps_install_usb">Instalar desde USB</string>
-    <string name="input_wake_hint">Pulsa OK para encenderlo</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">«%1$s» · Listo</string>
     <string name="tile_autofocus">Autoenfoque</string>
@@ -33,9 +28,7 @@
     <string name="menu_uninstall">Desinstalar</string>
     <string name="menu_remove_continue">Quitar de Seguir viendo</string>
     <string name="cannot_open">No se puede abrir</string>
-    <string name="weather">Tiempo</string>
     <string name="weather_today">Hoy</string>
-    <string name="weather_city">Ciudad</string>
     <string name="weather_show">Mostrar el tiempo</string>
     <string name="wx_clear">despejado</string>
     <string name="wx_partly">parcialmente nublado</string>
@@ -59,13 +52,10 @@
     <string name="voice_hold">Mantén pulsado el botón del micrófono mientras hablas</string>
     <string name="kb_title">Teclado</string>
     <string name="kb_get_app">Obtener un teclado: %1$s</string>
-    <string name="kb_no_play">Google Play no está disponible. Instala una aplicación de teclado para escribir en tu idioma.</string>
     <string name="kb_no_store">Instala una app de teclado desde una memoria USB: Apps &gt; Instalar desde USB.</string>
     <string name="voice_none">La búsqueda por voz necesita una app de reconocimiento de voz. Escribe tu búsqueda.</string>
     <string name="cz_hidden_apps">Apps ocultas</string>
     <string name="cz_continue">Seguir viendo en Inicio</string>
-    <string name="cz_continue_sub">Si se oculta, Inicio solo muestra la hora, la fecha y el tiempo sobre el fondo vivo, y tus apps. Tampoco se muestran los canales de las apps.</string>
-    <string name="about_version">Lumen Home %1$s</string>
     <string name="safe_mode_title">Lumen Home ha tenido un problema</string>
     <string name="safe_mode_desc">La pantalla de inicio se ha detenido varias veces seguidas, así que se muestra esta lista sencilla.</string>
     <string name="safe_mode_retry">Reintentar</string>

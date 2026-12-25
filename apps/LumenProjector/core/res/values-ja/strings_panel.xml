@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Japanese translation of res/values/strings_panel.xml. -->
 <resources>
-    <string name="panel_image_correction_settings">映像補正の設定</string>
     <string name="panel_reset_keystone_msg">映像は補正前の全画面に戻ります。続行しますか？</string>
     <string name="panel_reset_keystone_done">台形補正をリセットしました</string>
     <string name="panel_kst_wait">角の位置を読み込んでいます…</string>
@@ -11,13 +10,11 @@
     <string name="panel_proj_confirm_ceiling">天吊り設置に切り替えますか？映像が反転し、リアルタイム台形補正など一部の機能が使用できなくなります。</string>
     <string name="panel_pm_performance_msg">通気口がふさがれておらず、室温が 25 °C 以下であることを確認してください。このモードを長時間使用しないでください。</string>
     <string name="panel_boost_3d">3D をオフにしてからもう一度お試しください</string>
-    <string name="panel_boost_hot">プロジェクターが高温のため Boost を使用できません。しばらくしてからお試しください</string>
     <string name="panel_ultra120_msg">出力が 1080p 120 Hz に切り替わり、数秒間映像が消えます。HDMI のゲームにはゲームモードを使用してください。</string>
     <string name="panel_ultra120_3d">3D では使用できません</string>
     <string name="panel_ultra120_hdmi">HDMI 入力では使用できません。ゲームモードを使用してください</string>
     <string name="panel_ultra120_refused">このコンテンツでは Ultra 120 Hz を使用できません</string>
     <string name="panel_game_hdmi_only">HDMI 入力の表示中のみ使用できます</string>
-    <string name="panel_ct_blocked_office">オフィスモードでは色温度を変更できません</string>
     <string name="panel_picture_reset_msg">明るさ、コントラスト、色の濃さ、シャープネスがデフォルトに戻ります。続行しますか？</string>
     <string name="panel_eye_on_msg">目の保護をオンにしますか？レンズの前に人がいるときは光を弱めます。</string>
     <string name="panel_eye_off_msg">目の保護をオフにしますか？レンズの前に人がいても光は弱まらなくなります。</string>

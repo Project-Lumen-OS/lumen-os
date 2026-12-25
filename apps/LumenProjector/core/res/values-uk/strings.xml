@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ukrainian translation of res/values/strings.xml. -->
 <resources>
-    <string name="version_line">Версія %1$s</string>
-    <string name="sec_auto">Автоматика</string>
-    <string name="act_refresh">Оновити</string>
-    <string name="tg_power_on_af">Автофокус під час увімкнення</string>
-    <string name="tg_power_on_ak">Автотрапеція під час увімкнення</string>
-    <string name="tg_move_af">Автофокус після переміщення</string>
-    <string name="tg_move_ak">Автотрапеція після переміщення</string>
     <string name="ok">OK</string>
     <string name="app_not_found">Не знайдено програму для цієї кнопки</string>
     <string name="diag_app_version">Версія програми: %1$s</string>

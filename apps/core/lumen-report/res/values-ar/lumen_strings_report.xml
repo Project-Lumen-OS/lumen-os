@@ -31,13 +31,11 @@
     <string name="lumen_report_err_server">حدثت مشكلة في خادم التقارير. حاول مرة أخرى لاحقًا.</string>
     <string name="lumen_report_err_collect">تعذّر تجهيز التقرير.</string>
     <string name="lumen_report_retry">إعادة المحاولة</string>
-    <string name="lumen_report_auto">الإرسال تلقائيًا</string>
     <string name="lumen_report_queued_title">سيُرسَل التقرير لاحقًا</string>
     <string name="lumen_report_queued_text">يتعذّر الوصول إلى خادم التقارير الآن. سيرسل جهاز العرض التقرير من تلقاء نفسه عندما يستطيع. ثم يظهر رمزه هنا.</string>
     <string name="lumen_report_last_auto">آخر تقرير تلقائي</string>
     <string name="lumen_report_heading">تقرير عن مشكلة</string>
     <string name="lumen_report_send_sub">السجلات وحالة جهاز العرض</string>
-    <string name="lumen_report_auto_sub">عند تعطل النظام أو أحد تطبيقات Lumen</string>
     <string name="lumen_report_what">ما الذي يتضمنه التقرير</string>
     <string name="lumen_report_what_sub">وما الذي لا يُرسل أبدًا</string>
     <string name="lumen_report_inc_devices">HDMI والصوت والطاقة: الأجهزة ورسائل CEC</string>

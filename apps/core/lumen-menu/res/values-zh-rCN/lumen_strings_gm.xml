@@ -70,7 +70,6 @@
     <string name="lumen_gm_hint_first">游戏时长按设置键可打开此菜单</string>
     <string name="lumen_gm_kind_console">游戏机</string>
     <string name="lumen_gm_kind_computer">电脑</string>
-    <string name="lumen_gm_licences_d">Lumen OS 所用素材的作者</string>
     <string name="lumen_gm_credits_intro">游戏菜单中的手柄图片来自以下 3D 模型：</string>
     <string name="lumen_gm_so_value">调整</string>
     <string name="lumen_gm_so_move">▲▼ 调整位置</string>

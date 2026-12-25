@@ -3,9 +3,6 @@
 <resources>
     <string name="search">Suche</string>
     <string name="settings_button">Einstellungen</string>
-    <string name="battery_level">Akku %1$s</string>
-    <string name="battery_charging">Akku %1$s, wird geladen</string>
-    <string name="battery_plugged">Akku %1$s, Netzteil angeschlossen</string>
     <string name="row_continue">Weiterschauen</string>
     <string name="customize_home">Startbildschirm anpassen</string>
     <string name="meta_live_now">Jetzt live</string>
@@ -18,8 +15,6 @@
     <string name="hero_resume">Fortsetzen</string>
     <string name="hero_more">Mehr Infos</string>
     <string name="hero_kind_next">Nächste Folge</string>
-    <string name="apps_install_usb">Von USB installieren</string>
-    <string name="input_wake_hint">Zum Einschalten OK drücken</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">„%1$s“ · Bereit</string>
     <string name="tile_autofocus">Autofokus</string>
@@ -33,9 +28,7 @@
     <string name="menu_uninstall">Deinstallieren</string>
     <string name="menu_remove_continue">Aus „Weiterschauen“ entfernen</string>
     <string name="cannot_open">Kann nicht geöffnet werden</string>
-    <string name="weather">Wetter</string>
     <string name="weather_today">Heute</string>
-    <string name="weather_city">Stadt</string>
     <string name="weather_show">Wetter anzeigen</string>
     <string name="wx_clear">klar</string>
     <string name="wx_partly">teils bewölkt</string>
@@ -59,13 +52,10 @@
     <string name="voice_hold">Halte die Mikrofontaste gedrückt, während du sprichst</string>
     <string name="kb_title">Tastatur</string>
     <string name="kb_get_app">Tastatur für %1$s holen</string>
-    <string name="kb_no_play">Google Play ist nicht verfügbar. Installiere eine Tastatur-App, um in deiner Sprache zu tippen.</string>
     <string name="kb_no_store">Installiere eine Tastatur-App von einem USB-Stick: Apps &gt; Von USB installieren.</string>
     <string name="voice_none">Die Sprachsuche braucht eine Spracherkennungs-App. Bitte tippe deine Suche.</string>
     <string name="cz_hidden_apps">Ausgeblendete Apps</string>
     <string name="cz_continue">Weiterschauen auf der Startseite</string>
-    <string name="cz_continue_sub">Ausgeblendet zeigt die Startseite nur Uhrzeit, Datum und Wetter über dem lebendigen Hintergrund sowie Ihre Apps. Auch App-Kanäle werden nicht angezeigt.</string>
-    <string name="about_version">Lumen Home %1$s</string>
     <string name="safe_mode_title">Lumen Home hatte ein Problem</string>
     <string name="safe_mode_desc">Der Startbildschirm wurde mehrmals hintereinander beendet, deshalb wird diese einfache Liste angezeigt.</string>
     <string name="safe_mode_retry">Erneut versuchen</string>

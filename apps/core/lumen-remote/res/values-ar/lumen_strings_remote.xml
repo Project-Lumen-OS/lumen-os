@@ -9,5 +9,4 @@
     <string name="lumen_remote_pair_not_found">لم يتم العثور على جهاز التحكم عن بُعد</string>
     <string name="lumen_remote_pair_failed">تعذّر إقران جهاز التحكم عن بُعد</string>
     <string name="lumen_remote_bt_off">البلوتوث متوقف</string>
-    <string name="lumen_remote_pair_action">إقران جهاز التحكم عن بُعد</string>
 </resources>

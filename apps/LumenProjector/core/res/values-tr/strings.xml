@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Turkish translation of res/values/strings.xml. -->
 <resources>
-    <string name="version_line">Sürüm %1$s</string>
-    <string name="sec_auto">Otomasyon</string>
-    <string name="act_refresh">Yenile</string>
-    <string name="tg_power_on_af">Açılışta otomatik odak</string>
-    <string name="tg_power_on_ak">Açılışta otomatik yamuk düzeltme</string>
-    <string name="tg_move_af">Taşıdıktan sonra otomatik odak</string>
-    <string name="tg_move_ak">Taşıdıktan sonra yamuk düzeltme</string>
     <string name="ok">Tamam</string>
     <string name="app_not_found">Bu tuş için uygulama bulunamadı</string>
     <string name="diag_app_version">Uygulama sürümü: %1$s</string>

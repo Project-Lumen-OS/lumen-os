@@ -111,6 +111,5 @@
     <string name="net_password_rule">至少 8 个字符。区分大小写。</string>
     <string name="google_sign_in_sub">需要用到手机或密码</string>
     <string name="google_help_sub">Google 要求注册时该怎么办</string>
-    <string name="done_stats_short">型号、版本和国家或地区。不保存 IP 地址。</string>
     <string name="theme_subtitle">Lumen 的外观。之后可以在快捷菜单中更改。</string>
 </resources>

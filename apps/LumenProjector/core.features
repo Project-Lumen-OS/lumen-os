@@ -28,11 +28,10 @@ boost-rules         src/org/lumen/projector/panel/BoostRules.java src/org/lumen/
 boost-rules         src/org/lumen/projector/panel/BoostOutcome.java test/beta6/
 color-space-rule    src/org/lumen/projector/panel/ColorSpaceRule.java test/colorspace/
 slide-coalescing    test/slider/
-zoom-tile           res/drawable/ic_tile_zoom.xml
 sleep-timer-card    src/org/lumen/projector/power/HbSleepTimerPanel.java
 home-tiles-aidl     src/org/lumen/projector/home/HbPanelRequestReceiver.java
 menu-pages-aidl     src/org/lumen/projector/panel/HbMenuPages.java test/menu/
-stock-labels-aidl   res/values*/strings_hb.xml res/values*/strings_hb_game.xml
+stock-labels-aidl   res/values*/strings_hb.xml
 # the Play 6 stock parts: the Bluetooth speaker mode and its Bluetooth role, the battery cards and their test hook,
 # the game console check of game mode Auto
 speaker-mode        src/org/lumen/projector/speaker/
@@ -56,8 +55,8 @@ play6-start         src/org/lumen/projector/Play6App.java src/org/lumen/projecto
 menu-play6          src/org/lumen/projector/panel/Play6Menu.java src/org/lumen/projector/panel/Play6MenuGates.java src/org/lumen/projector/panel/Play6ZoomShiftPanel.java src/org/lumen/projector/panel/ZoomIo.java src/org/lumen/projector/panel/ShiftMove.java src/org/lumen/projector/panel/Play6MenuPages.java src/org/lumen/projector/panel/Play6KeystonePanel.java src/org/lumen/projector/panel/KeystoneIo.java src/org/lumen/projector/panel/Corners.java
 # the Play 6 lamp-only standby (the stock power menu's Screen off: the lamp off, Android awake, any key wakes)
 lamp-standby        src/org/lumen/projector/power/LampStandby.java
-# the Play 6 texts (strings_p6.xml) and its night and speaker tile icons
-texts-play6         res/values*/strings_p6.xml res/drawable/ic_tile_night.xml res/drawable/ic_tile_speaker.xml
+# the Play 6 texts
+texts-play6         res/values*/strings_p6.xml
 # the sleep timer of a stock that ends it with the power key (an alarm, the stock notices through the family's
 # SleepHost; the MT9681 family): the other families run the in-process fade power/SleepTimer
 sleep-alarm         src/org/lumen/projector/power/SleepAlarm.java src/org/lumen/projector/power/SleepHost.java

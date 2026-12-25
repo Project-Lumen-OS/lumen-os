@@ -19,7 +19,6 @@
     <string name="p6_pic_game_hint">Відарыс задае гульнявы рэжым. Выключыце гульнявы рэжым, каб выбраць іншы рэжым відарыса.</string>
     <string name="p6_game_off">Гульнявы рэжым выключаны</string>
     <string name="p6_af_fine_tune">Фокус наладжаны. Утрымлівайце кнопку фокуса, каб падладзіць яго дакладней.</string>
-    <string name="p6_lamp_hint">Пры рабоце ад батарэі праектар уключае энергазберажэнне і змяншае яркасць. Калі павялічыць яркасць, энергазберажэнне выключыцца.</string>
     <string name="p6_eco_on_title">Уключыць энергазберажэнне?</string>
     <string name="p6_eco_on_msg">Энергазберажэнне змяншае яркасць і гук, каб батарэя працавала даўжэй. Рэкамендуецца на падстаўцы XGIMI з батарэяй або ад павербанка.</string>
     <string name="p6_eco_off_title">Выключыць энергазберажэнне?</string>
@@ -62,8 +61,6 @@
     <string name="p6_light_green">Зялёны</string>
     <string name="p6_light_blue">Сіні</string>
     <string name="p6_light_reset">Вярнуць стандартную яркасць</string>
-    <string name="p6_temperature">Тэмпература праектара</string>
-    <string name="p6_temperature_value">%1$d °C</string>
     <string name="p6_lens_lunar">Месяц</string>
     <string name="p6_lens_dreamscape">Мары</string>
     <string name="p6_lens_ripple">Рабізна</string>

@@ -34,8 +34,6 @@
     <string name="lumen_auto_keystone_now">Corrigir trapézio agora</string>
     <string name="lumen_auto_output">Automática</string>
     <string name="lumen_auto_short">Automático</string>
-    <string name="lumen_autofocus_after_moving">Foco automático após mover</string>
-    <string name="lumen_autofocus_at_power_on">Foco automático ao ligar</string>
     <string name="lumen_autofocus_now">Focar agora</string>
     <string name="lumen_af_in_progress">Focagem automática em curso</string>
     <string name="lumen_back">Voltar</string>
@@ -135,7 +133,6 @@
     <string name="lumen_karaoke">Karaokê</string>
     <string name="lumen_keystone">Trapézio</string>
     <string name="lumen_keystone_saved">Trapézio salvo</string>
-    <string name="lumen_later">Depois</string>
     <string name="lumen_licenses">Licenças</string>
     <string name="lumen_light">Claro</string>
     <string name="lumen_light_by_day_dark_after">Claro de dia, escuro depois do pôr do sol</string>
@@ -163,7 +160,6 @@
     <string name="lumen_night">Noite</string>
     <string name="lumen_noise_reduction">Redução de ruído</string>
     <string name="lumen_not_available_at_the_boost_brightness_level">Indisponível no nível de brilho Boost</string>
-    <string name="lumen_not_available_in_the_ai_picture_mode">Indisponível no modo Imagem IA</string>
     <string name="lumen_not_available_in_the_office_mode">Indisponível no modo Escritório</string>
     <string name="lumen_not_available_in_the_performance_mode">Indisponível no modo Desempenho</string>
     <string name="lumen_not_available_while_game_mode_is_on">Indisponível enquanto o modo de jogo estiver ativado</string>
@@ -175,7 +171,6 @@
     <string name="lumen_on">Ativado</string>
     <string name="lumen_on_allm_signal">Com sinal ALLM</string>
     <string name="lumen_on_game_console">Com console de jogos</string>
-    <string name="lumen_open_at_power_on">Abrir ao ligar</string>
     <string name="lumen_optical_zoom">Zoom ótico</string>
     <string name="lumen_original">Original</string>
     <string name="lumen_original_frame_rate">Taxa de quadros original</string>
@@ -192,7 +187,6 @@
     <string name="lumen_picture_rotation_is_not_available">Rotação da imagem indisponível agora</string>
     <string name="lumen_position">Posição</string>
     <string name="lumen_power_off">Desligar</string>
-    <string name="lumen_power_on">Ligar</string>
     <string name="lumen_power_saving">Economia de energia</string>
     <string name="lumen_preparing">A preparar…</string>
     <string name="lumen_professional_settings">Configurações profissionais</string>
@@ -200,7 +194,6 @@
     <string name="lumen_projection_mode">Modo de projeção</string>
     <string name="lumen_projector">Projetor</string>
     <string name="lumen_projector_name">Nome do projetor</string>
-    <string name="lumen_projector_settings">Configurações do projetor</string>
     <string name="lumen_projector_speaker">Alto-falante do projetor</string>
     <string name="lumen_quick_settings">Configurações rápidas</string>
     <string name="lumen_real_time_keystone">Trapézio em tempo real</string>
@@ -214,7 +207,6 @@
     <string name="lumen_reset_all_picture_settings">Redefinir todas as configurações de imagem</string>
     <string name="lumen_reset_keystone">Redefinir trapézio</string>
     <string name="lumen_reset_picture_settings">Redefinir imagem</string>
-    <string name="lumen_reset_picture_to_original">Voltar à imagem original</string>
     <string name="lumen_reset_to_defaults">Voltar aos valores padrão</string>
     <string name="lumen_restart">Reiniciar</string>
     <string name="lumen_restart_now">Reiniciar agora</string>
@@ -263,7 +255,6 @@
     <string name="lumen_the_adjustment_screen_could_not">Não foi possível abrir a tela de ajuste</string>
     <string name="lumen_the_current_corners_are_beyond">Os cantos atuais estão além do ajuste manual</string>
     <string name="lumen_the_current_corners_could_not">Não foi possível ler os cantos atuais</string>
-    <string name="lumen_the_light_is_dimmed_when">A luz diminui quando alguém está na frente da lente.</string>
     <string name="lumen_the_picture_is_at_the">A imagem está na borda</string>
     <string name="lumen_the_projector_did_not_answer">O projetor não respondeu</string>
     <string name="lumen_the_projector_did_not_apply">O projetor não aplicou o canto</string>

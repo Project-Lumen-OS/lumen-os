@@ -29,7 +29,6 @@
     <string name="lumen_m_signal_refresh_note">Schnell: seltenes Ruckeln des Bildes möglich</string>
     <string name="lumen_m_hdr_developer">Für Entwickler</string>
     <string name="lumen_m_power_on_ac">Einschalten und automatischer Start</string>
-    <string name="lumen_m_power_on_ac_tip">Nach dem Einschalten startet der Projektor automatisch</string>
     <string name="lumen_m_custom_base">Basierend auf</string>
     <string name="lumen_m_custom_delete">Benutzerdefiniertes Löschen</string>
     <string name="lumen_m_custom_delete_ask">Benutzerdefinierten Bildmodus löschen?</string>

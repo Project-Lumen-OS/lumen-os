@@ -19,7 +19,6 @@
     <string name="p6_pic_game_hint">ゲームモードが映像を設定しています。別の映像モードを選ぶにはゲームモードをオフにしてください。</string>
     <string name="p6_game_off">ゲームモード オフ</string>
     <string name="p6_af_fine_tune">ピント合わせが完了しました。フォーカスキーを長押しすると微調整できます。</string>
-    <string name="p6_lamp_hint">バッテリー駆動中は、プロジェクターが省電モードをオンにして明るさを下げます。明るさを上げると省電モードはオフになります。</string>
     <string name="p6_eco_on_title">省電モードをオンにしますか？</string>
     <string name="p6_eco_on_msg">省電モードでは、バッテリーを長持ちさせるために明るさと音を抑えます。XGIMIバッテリースタンドやモバイルバッテリーでの使用時におすすめです。</string>
     <string name="p6_eco_off_title">省電モードをオフにしますか？</string>
@@ -62,8 +61,6 @@
     <string name="p6_light_green">緑</string>
     <string name="p6_light_blue">青</string>
     <string name="p6_light_reset">明るさを既定に戻す</string>
-    <string name="p6_temperature">プロジェクター温度</string>
-    <string name="p6_temperature_value">%1$d °C</string>
     <string name="p6_lens_lunar">月相</string>
     <string name="p6_lens_dreamscape">夢幻</string>
     <string name="p6_lens_ripple">波紋</string>

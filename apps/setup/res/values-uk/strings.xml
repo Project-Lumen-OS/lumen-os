@@ -111,6 +111,5 @@
     <string name="net_password_rule">Не менше 8 символів. Регістр літер важливий.</string>
     <string name="google_sign_in_sub">Знадобиться телефон або пароль</string>
     <string name="google_help_sub">Що робити, якщо Google просить реєстрацію</string>
-    <string name="done_stats_short">Модель, версія і країна. IP-адреса не зберігається.</string>
     <string name="theme_subtitle">Як виглядатиме Lumen. Потім це можна змінити у швидкому меню.</string>
 </resources>

@@ -5,11 +5,6 @@
     <string name="hb_curtain_guide_desc">Пересуньте проєктор так, щоб зображення трохи виходило за всі чотири краї екрана, потім запустіть корекцію.</string>
     <string name="hb_curtain_guide_btn">Запустити автокорекцію</string>
     <string name="pro_dynamic_black_off_hb">%1$s вимикає посилення чорного</string>
-    <string name="kst_settings_hb">Параметри трапеції</string>
-    <string name="kst_enhancement_hb">Додатково для корекції</string>
-    <string name="kst_size_position_hb">Розмір і місце зображення</string>
-    <string name="kst_projection_type_hb">Тип проєкції</string>
-    <string name="kst_manual_hb">Кути вручну</string>
     <string name="pro_contrast_hb">Контрастність</string>
     <string name="pro_gamma_index_hb">Гамма</string>
     <string name="pro_dyn_black_hb">Підсилення чорного</string>

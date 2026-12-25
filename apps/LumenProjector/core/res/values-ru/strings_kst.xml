@@ -6,10 +6,7 @@
     <string name="kst_reason_check">Проектор отклоняет любую проверку углов</string>
     <string name="kst_outside_title">Сначала нужен сброс</string>
     <string name="kst_reset_first">Удерживайте OK, чтобы сбросить к полной картинке</string>
-    <string name="panel_optical_zoom_summary">Размер картинки без потери чёткости. Автотрапеция и «Вписывать в экран» снова меняют зум.</string>
-    <string name="zoom_hint">Вправо: больше · Влево: меньше · Назад: готово</string>
     <string name="zoom_refused">Проектор не сдвинул зум</string>
     <string name="zoom_unavailable">Оптический зум сейчас недоступен</string>
-    <string name="zoom_reset_hint">Меню: сбросить зум (самая большая картинка)</string>
     <string name="zoom_reset_done">Зум сброшен</string>
 </resources>

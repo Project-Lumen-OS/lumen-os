@@ -34,8 +34,6 @@
     <string name="lumen_auto_keystone_now">지금 자동 키스톤 보정</string>
     <string name="lumen_auto_output">자동</string>
     <string name="lumen_auto_short">자동</string>
-    <string name="lumen_autofocus_after_moving">이동 후 자동 초점</string>
-    <string name="lumen_autofocus_at_power_on">켤 때 자동 초점</string>
     <string name="lumen_autofocus_now">지금 자동 초점</string>
     <string name="lumen_af_in_progress">자동 초점 진행 중</string>
     <string name="lumen_back">뒤로</string>
@@ -135,7 +133,6 @@
     <string name="lumen_karaoke">노래방</string>
     <string name="lumen_keystone">키스톤</string>
     <string name="lumen_keystone_saved">키스톤이 저장되었습니다</string>
-    <string name="lumen_later">나중에</string>
     <string name="lumen_licenses">라이선스</string>
     <string name="lumen_light">밝게</string>
     <string name="lumen_light_by_day_dark_after">낮에는 밝게, 해가 지면 어둡게</string>
@@ -163,7 +160,6 @@
     <string name="lumen_night">야간</string>
     <string name="lumen_noise_reduction">노이즈 감소</string>
     <string name="lumen_not_available_at_the_boost_brightness_level">Boost 밝기 단계에서는 사용할 수 없음</string>
-    <string name="lumen_not_available_in_the_ai_picture_mode">AI 화질 모드에서는 사용할 수 없음</string>
     <string name="lumen_not_available_in_the_office_mode">사무 모드에서는 사용할 수 없음</string>
     <string name="lumen_not_available_in_the_performance_mode">성능 모드에서는 사용할 수 없음</string>
     <string name="lumen_not_available_while_game_mode_is_on">게임 모드가 켜져 있는 동안에는 사용할 수 없습니다</string>
@@ -175,7 +171,6 @@
     <string name="lumen_on">켜짐</string>
     <string name="lumen_on_allm_signal">ALLM 신호 감지 시</string>
     <string name="lumen_on_game_console">게임 콘솔 감지 시</string>
-    <string name="lumen_open_at_power_on">전원 켤 때 열기</string>
     <string name="lumen_optical_zoom">광학 줌</string>
     <string name="lumen_original">원본</string>
     <string name="lumen_original_frame_rate">원본 프레임 속도</string>
@@ -192,7 +187,6 @@
     <string name="lumen_picture_rotation_is_not_available">화면 회전을 지금 사용할 수 없습니다</string>
     <string name="lumen_position">위치</string>
     <string name="lumen_power_off">전원 끄기</string>
-    <string name="lumen_power_on">전원 켜기</string>
     <string name="lumen_power_saving">절전 모드</string>
     <string name="lumen_preparing">준비 중…</string>
     <string name="lumen_professional_settings">전문가 설정</string>
@@ -200,7 +194,6 @@
     <string name="lumen_projection_mode">투사 모드</string>
     <string name="lumen_projector">프로젝터</string>
     <string name="lumen_projector_name">프로젝터 이름</string>
-    <string name="lumen_projector_settings">프로젝터 설정</string>
     <string name="lumen_projector_speaker">프로젝터 스피커</string>
     <string name="lumen_quick_settings">빠른 설정</string>
     <string name="lumen_real_time_keystone">실시간 키스톤 보정</string>
@@ -214,7 +207,6 @@
     <string name="lumen_reset_all_picture_settings">모든 화질 설정 초기화</string>
     <string name="lumen_reset_keystone">키스톤 보정 초기화</string>
     <string name="lumen_reset_picture_settings">화질 설정 초기화</string>
-    <string name="lumen_reset_picture_to_original">원래 화면으로 되돌리기</string>
     <string name="lumen_reset_to_defaults">기본값으로 되돌리기</string>
     <string name="lumen_restart">다시 시작</string>
     <string name="lumen_restart_now">지금 다시 시작</string>
@@ -263,7 +255,6 @@
     <string name="lumen_the_adjustment_screen_could_not">조정 화면을 열 수 없습니다</string>
     <string name="lumen_the_current_corners_are_beyond">현재 모서리가 수동 조정 범위를 벗어났습니다</string>
     <string name="lumen_the_current_corners_could_not">현재 모서리를 읽을 수 없습니다</string>
-    <string name="lumen_the_light_is_dimmed_when">렌즈 앞에 사람이 있으면 빛이 어두워집니다.</string>
     <string name="lumen_the_picture_is_at_the">화면이 가장자리에 있습니다</string>
     <string name="lumen_the_projector_did_not_answer">프로젝터가 응답하지 않았습니다</string>
     <string name="lumen_the_projector_did_not_apply">프로젝터가 모서리를 적용하지 않았습니다</string>

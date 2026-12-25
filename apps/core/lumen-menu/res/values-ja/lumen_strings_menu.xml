@@ -29,7 +29,6 @@
     <string name="lumen_m_signal_refresh_note">高速: まれに映像がカクつくことがあります</string>
     <string name="lumen_m_hdr_developer">開発者向け</string>
     <string name="lumen_m_power_on_ac">電源オンで自動スタート</string>
-    <string name="lumen_m_power_on_ac_tip">電源をオンにすると、プロジェクターは自動的に始動します</string>
     <string name="lumen_m_custom_base">基準</string>
     <string name="lumen_m_custom_delete">カスタム画質設定を削除</string>
     <string name="lumen_m_custom_delete_ask">カスタム画像モードを削除しますか？</string>

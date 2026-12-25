@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The CEC power policy (CecPolicy) of the Z9X and the HB. The texts of the HDMI-CEC page are in apps/core/lumen-cec
-     (lumen_cec_*). Prefix every name with "cec_". -->
-<resources>
-    <string name="cec_hdmi_options">@string/lumen_hdmi_input_options</string>
-</resources>

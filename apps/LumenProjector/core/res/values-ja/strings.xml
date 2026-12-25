@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Japanese translation of res/values/strings.xml. -->
 <resources>
-    <string name="version_line">バージョン %1$s</string>
-    <string name="sec_auto">自動機能</string>
-    <string name="act_refresh">更新</string>
-    <string name="tg_power_on_af">電源オン時にオートフォーカス</string>
-    <string name="tg_power_on_ak">電源オン時に自動台形補正</string>
-    <string name="tg_move_af">移動後にオートフォーカス</string>
-    <string name="tg_move_ak">移動後に自動台形補正</string>
     <string name="ok">OK</string>
     <string name="app_not_found">このボタンに対応するアプリが見つかりません</string>
     <string name="diag_app_version">アプリのバージョン：%1$s</string>

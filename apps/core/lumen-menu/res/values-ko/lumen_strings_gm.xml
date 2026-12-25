@@ -70,7 +70,6 @@
     <string name="lumen_gm_hint_first">게임 중에 설정 버튼을 길게 누르면 이 메뉴가 열립니다</string>
     <string name="lumen_gm_kind_console">콘솔</string>
     <string name="lumen_gm_kind_computer">컴퓨터</string>
-    <string name="lumen_gm_licences_d">Lumen OS가 사용하는 자료의 제작자</string>
     <string name="lumen_gm_credits_intro">게임 메뉴의 컨트롤러 그림은 다음 3D 모델로 만들었습니다:</string>
     <string name="lumen_gm_so_value">조정</string>
     <string name="lumen_gm_so_move">▲▼ 위치 조정</string>

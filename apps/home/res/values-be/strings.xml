@@ -3,9 +3,6 @@
 <resources>
     <string name="search">Пошук</string>
     <string name="settings_button">Налады</string>
-    <string name="battery_level">Батарэя %1$s</string>
-    <string name="battery_charging">Батарэя %1$s, зараджаецца</string>
-    <string name="battery_plugged">Батарэя %1$s, блок сілкавання падключаны</string>
     <string name="row_continue">Працягнуць прагляд</string>
     <string name="customize_home">Наладзіць галоўны экран</string>
     <string name="meta_live_now">Зараз у эфіры</string>
@@ -18,8 +15,6 @@
     <string name="hero_resume">Працягнуць</string>
     <string name="hero_more">Падрабязней</string>
     <string name="hero_kind_next">Наступная серыя</string>
-    <string name="apps_install_usb">Усталяваць з USB</string>
-    <string name="input_wake_hint">Націсніце OK, каб уключыць</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">«%1$s» · Гатова</string>
     <string name="tile_autofocus">Аўтафокус</string>
@@ -33,9 +28,7 @@
     <string name="menu_uninstall">Выдаліць</string>
     <string name="menu_remove_continue">Прыбраць з «Працягнуць прагляд»</string>
     <string name="cannot_open">Не атрымліваецца адкрыць</string>
-    <string name="weather">Надвор’е</string>
     <string name="weather_today">Сёння</string>
-    <string name="weather_city">Горад</string>
     <string name="weather_show">Паказваць надвор’е</string>
     <string name="wx_clear">ясна</string>
     <string name="wx_partly">пераменная воблачнасць</string>
@@ -59,13 +52,10 @@
     <string name="voice_hold">Утрымлівайце кнопку мікрафона, пакуль гаворыце</string>
     <string name="kb_title">Клавіятура</string>
     <string name="kb_get_app">Усталяваць клавіятуру: %1$s</string>
-    <string name="kb_no_play">Google Play недаступны. Усталюйце праграму-клавіятуру, каб друкаваць на сваёй мове.</string>
     <string name="kb_no_store">Усталюйце праграму-клавіятуру з USB-назапашвальніка: Праграмы &gt; Усталяваць з USB.</string>
     <string name="voice_none">Для галасавога пошуку патрэбна праграма распазнавання маўлення. Увядзіце запыт уручную.</string>
     <string name="cz_hidden_apps">Схаваныя праграмы</string>
     <string name="cz_continue">Працягнуць прагляд на галоўнай</string>
-    <string name="cz_continue_sub">Калі схаваць, на галоўнай застануцца толькі гадзіннік, дата і надвор’е над жывымі шпалерамі і вашы праграмы. Каналы праграм таксама не паказваюцца.</string>
-    <string name="about_version">Lumen Home %1$s</string>
     <string name="safe_mode_title">У Lumen Home адбылася памылка</string>
     <string name="safe_mode_desc">Галоўны экран некалькі разоў запар спыніўся, таму паказаны гэты просты спіс.</string>
     <string name="safe_mode_retry">Паўтарыць</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Russian translation of res/values/strings_panel.xml. -->
 <resources>
-    <string name="panel_image_correction_settings">Настройки коррекции</string>
     <string name="panel_reset_keystone_msg">Изображение вернётся к полному кадру без коррекции. Продолжить?</string>
     <string name="panel_reset_keystone_done">Трапеция сброшена</string>
     <string name="panel_kst_wait">Считываю углы…</string>
@@ -11,13 +10,11 @@
     <string name="panel_proj_confirm_ceiling">Перейти на потолочную установку? Изображение перевернётся, а некоторые функции, например трапеция в реальном времени, станут недоступны.</string>
     <string name="panel_pm_performance_msg">Убедитесь, что вентиляционные отверстия не закрыты, а в комнате не теплее 25 °C. Не используйте этот режим долго.</string>
     <string name="panel_boost_3d">Выключите 3D и повторите</string>
-    <string name="panel_boost_hot">Проектор слишком нагрелся для Boost. Повторите позже</string>
     <string name="panel_ultra120_msg">Выход переключится на 1080p 120 Гц, экран на несколько секунд погаснет. Для игр по HDMI используйте игровой режим.</string>
     <string name="panel_ultra120_3d">Недоступно в режиме 3D</string>
     <string name="panel_ultra120_hdmi">Недоступно для входа HDMI. Используйте игровой режим</string>
     <string name="panel_ultra120_refused">Ultra 120 Гц недоступен для этого контента</string>
     <string name="panel_game_hdmi_only">Доступно только при просмотре входа HDMI</string>
-    <string name="panel_ct_blocked_office">Цветовая температура недоступна в режиме «Офис»</string>
     <string name="panel_picture_reset_msg">Яркость, контрастность, насыщенность и чёткость вернутся к значениям по умолчанию. Продолжить?</string>
     <string name="panel_eye_on_msg">Включить защиту глаз? Свет приглушается, когда перед объективом кто-то есть.</string>
     <string name="panel_eye_off_msg">Выключить защиту глаз? Свет больше не будет приглушаться, когда перед объективом кто-то есть.</string>

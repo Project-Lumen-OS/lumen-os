@@ -31,13 +31,11 @@
     <string name="lumen_report_err_server">El servidor de informes tuvo un problema. Inténtalo más tarde.</string>
     <string name="lumen_report_err_collect">No se pudo preparar el informe.</string>
     <string name="lumen_report_retry">Reintentar</string>
-    <string name="lumen_report_auto">Enviar automáticamente</string>
     <string name="lumen_report_queued_title">El informe se enviará más tarde</string>
     <string name="lumen_report_queued_text">Ahora no se puede contactar con el servidor de informes. El proyector enviará el informe solo en cuanto pueda. Su código aparecerá entonces aquí.</string>
     <string name="lumen_report_last_auto">Último informe automático</string>
     <string name="lumen_report_heading">Informe de problema</string>
     <string name="lumen_report_send_sub">Registros y estado del proyector</string>
-    <string name="lumen_report_auto_sub">Cuando falla el sistema o una app de Lumen</string>
     <string name="lumen_report_what">Qué contiene un informe</string>
     <string name="lumen_report_what_sub">Y qué nunca se envía</string>
     <string name="lumen_report_inc_devices">HDMI, sonido y energía: dispositivos y mensajes CEC</string>

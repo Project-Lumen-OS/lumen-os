@@ -11,7 +11,6 @@
     <string name="lumen_qpd_picture_more">Definições de imagem</string>
     <string name="lumen_qpd_sound_more">Todas as definições de som</string>
     <string name="lumen_qpd_boost_note">Brilho máximo. As ventoinhas ficam mais ruidosas.</string>
-    <string name="lumen_qpd_tip_picture">Escolha um modo para o que está a ver.</string>
     <string name="lumen_qpd_tip_rear">Você e o projetor estão em lados opostos da tela.</string>
     <string name="lumen_qpd_tip_front">Você e o projetor estão do mesmo lado da tela.</string>
     <string name="lumen_qpd_tip_table">O projetor está apoiado em uma mesa.</string>

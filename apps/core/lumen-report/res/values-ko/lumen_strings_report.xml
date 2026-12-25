@@ -31,13 +31,11 @@
     <string name="lumen_report_err_server">보고서 서버에 문제가 있습니다. 잠시 후 다시 시도하세요.</string>
     <string name="lumen_report_err_collect">보고서를 준비하지 못했습니다.</string>
     <string name="lumen_report_retry">다시 시도</string>
-    <string name="lumen_report_auto">자동으로 보내기</string>
     <string name="lumen_report_queued_title">보고서는 나중에 전송됩니다</string>
     <string name="lumen_report_queued_text">지금은 보고서 서버에 연결할 수 없습니다. 연결되는 대로 프로젝터가 보고서를 자동으로 보냅니다. 그러면 여기에 코드가 표시됩니다.</string>
     <string name="lumen_report_last_auto">마지막 자동 보고서</string>
     <string name="lumen_report_heading">문제 보고서</string>
     <string name="lumen_report_send_sub">로그 및 프로젝터 상태</string>
-    <string name="lumen_report_auto_sub">시스템이나 Lumen 앱에 오류가 생길 때</string>
     <string name="lumen_report_what">보고서에 포함되는 내용</string>
     <string name="lumen_report_what_sub">그리고 절대 보내지 않는 것</string>
     <string name="lumen_report_inc_devices">HDMI, 사운드, 전원: 기기 및 CEC 메시지</string>

@@ -20,19 +20,14 @@ Auto	apps/core/lumen-common-strings:lumen_auto apps/core/lumen-common-strings:lu
 Auto (Full)	apps/core/lumen-menu:lumen_m_hdmi_range_auto_full apps/core/lumen-signal:lumen_signal_range_auto_full	not in all 17 locales: apps/core/lumen-signal:lumen_signal_range_auto_full(1)
 Auto (Limited)	apps/core/lumen-menu:lumen_m_hdmi_range_auto_limited apps/core/lumen-signal:lumen_signal_range_auto_limited	not in all 17 locales: apps/core/lumen-signal:lumen_signal_range_auto_limited(1)
 Auto focus	apps/LumenProjector/host/activity:row_auto_focus apps/setup:pic_af	pt and pt-rBR differ; translations differ: pt
-Auto keystone after moving	apps/LumenProjector/core:tg_move_ak apps/core/lumen-menu:lumen_m_panel_move_ak	translations differ: ru
-Auto keystone at power-on	apps/LumenProjector/core:tg_power_on_ak apps/core/lumen-common-strings:lumen_auto_keystone_at_power_on	translations differ: tr
 Auto keystone when moved	apps/LumenProjector/host/activity:row_move_ak apps/setup:pic_move_ak	translations differ: de es fr it ja pl pt pt-rBR tr
 Autofocus	apps/LumenProjector/core:toast_af apps/home:tile_autofocus	translations differ: fr it
-Autofocus after moving	apps/LumenProjector/core:tg_move_af apps/core/lumen-common-strings:lumen_autofocus_after_moving	translations differ: fr
-Autofocus at power-on	apps/LumenProjector/core:tg_power_on_af apps/core/lumen-common-strings:lumen_autofocus_at_power_on	translations differ: fr
 Back	apps/core/lumen-common-strings:lumen_back apps/live-installer:btn_back	in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:btn_back(1)
 Balanced	apps/core/lumen-menu:lumen_gm_snd_4 apps/core/lumen-menu:lumen_m_ct_balanced apps/core/lumen-menu:lumen_m_dl_balanced	translations differ: ar be es fr it pl pt pt-rBR ru uk
 Blue	apps/LumenProjector/core:p6_amb_c_blue apps/LumenProjector/core:p6_light_blue apps/core/lumen-common-strings:lumen_blue	translations differ: ja zh-rCN zh-rTW
 Bluetooth	apps/core/lumen-common-strings:lumen_bluetooth apps/core/lumen-signal:lumen_signal_out_bt	not in all 17 locales: apps/core/lumen-signal:lumen_signal_out_bt(1)
 Bright	apps/LumenProjector/host/activity:pm_bright apps/core/lumen-menu:lumen_m_pm_bright apps/core/lumen-signal:lumen_signal_dv_bright	not in all 17 locales: apps/core/lumen-signal:lumen_signal_dv_bright(1); translations differ: ko
 Cancel	apps/core/lumen-common-strings:lumen_cancel apps/live-installer:btn_cancel support/apps/LumenInfo:cancel	in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:btn_cancel(1) support/apps/LumenInfo:cancel(1)
-City	apps/home:sky_scene_city apps/home:weather_city	translations differ: ja
 Clarity	apps/LumenProjector/core:pro_clarity apps/core/lumen-menu:lumen_gm_snd_3 apps/core/lumen-menu:lumen_m_hdr_clarity	pt and pt-rBR differ; translations differ: ar de es fr it ja ko pt pt-rBR ru zh-rCN zh-rTW
 Close	apps/core/lumen-common-strings:lumen_close apps/core/lumen-sensors:lumen_sensors_hint_close apps/live-installer:btn_close support/apps/LumenInfo:close	in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/core/lumen-sensors:lumen_sensors_hint_close(1) apps/live-installer:btn_close(1) support/apps/LumenInfo:close(1)
 Color	apps/LumenProjector/core:pro_color apps/core/lumen-common-strings:lumen_color apps/core/lumen-menu:lumen_gm_aim_colour apps/core/lumen-menu:lumen_m_hdr_colour	translations differ: ja kk ko zh-rCN zh-rTW
@@ -55,7 +50,7 @@ Details	apps/files:files_details apps/live-installer:btn_details	in an app with 
 Dolby Vision	apps/core/lumen-signal:lumen_signal_hdr_dolby support/apps/LumenInfo:e_dv	not in all 17 locales: apps/core/lumen-signal:lumen_signal_hdr_dolby(1) support/apps/LumenInfo:e_dv(1)
 Done	apps/LumenProjector/host/activity:done apps/core/lumen-common-strings:lumen_done apps/keyboard:label_done_key	not in all 17 locales: apps/keyboard:label_done_key(14); translations differ: pt pt-rBR tr
 Everything on the projector is erased once. Apps, accounts, settings and files are removed.	apps/live-installer:about_what_2 apps/live-installer:what_1	in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:about_what_2(1) apps/live-installer:what_1(1)
-Eye protection	apps/core/lumen-common-strings:lumen_eye_protection apps/core/lumen-common-strings:lumen_eye_protection_2 apps/core/lumen-parental:lumen_lp_eye apps/eyeguard:eye_title	pt and pt-rBR differ; translations differ: es fr it pl pt-rBR tr zh-rCN zh-rTW
+Eye protection	apps/core/lumen-common-strings:lumen_eye_protection apps/core/lumen-common-strings:lumen_eye_protection_2 apps/eyeguard:eye_title	translations differ: es fr it pl zh-rCN zh-rTW
 File	apps/files:kind_other support/apps/LumenInfo:e_file	not in all 17 locales: support/apps/LumenInfo:e_file(1)
 Finish the setup first	apps/core/lumen-common-strings:lumen_finish_the_setup_first apps/tvinput:toast_setup_running	same translations
 Follow mode	apps/LumenProjector/host/activity:eye_mode_follow apps/LumenProjector/host/activity:eye_on_follow apps/core/lumen-menu:lumen_m_eye_follow	pt and pt-rBR differ
@@ -87,7 +82,7 @@ Install	apps/files:files_install apps/live-installer:btn_install apps/store:stor
 Install Lumen OS permanently	apps/live-installer:app_name apps/live-installer:offer_title	in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:app_name(1) apps/live-installer:offer_title(1)
 Keystone	apps/core/lumen-common-strings:lumen_keystone apps/home:tile_keystone	translations differ: de tr
 Language	apps/keyboard:keyboardview_keycode_language apps/setup:done_language	same translations
-Later	apps/LumenProjector/host/activity:cu_later apps/core/lumen-common-strings:lumen_later apps/core/lumen-updater:btn_later	built without a recipe: apps/core/lumen-updater; translations differ: pt pt-rBR zh-rCN zh-rTW
+Later	apps/LumenProjector/host/activity:cu_later apps/core/lumen-updater:btn_later	built without a recipe: apps/core/lumen-updater; translations differ: zh-rCN zh-rTW
 Layout	support/apps/LumenInfo:notif_layout support/apps/LumenInfo:o_layout	not in all 17 locales: support/apps/LumenInfo:notif_layout(1) support/apps/LumenInfo:o_layout(1)
 Left	apps/core/lumen-menu:lumen_gm_fps_1 apps/core/lumen-menu:lumen_m_menu_left apps/keyboard:keyboardview_keycode_left	not in all 17 locales: apps/keyboard:keyboardview_keycode_left(14); translations differ: fr it pl pt pt-rBR tr
 Licenses	apps/core/lumen-common-strings:lumen_licenses apps/live-installer:about_lic_title	in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:about_lic_title(1)
@@ -138,11 +133,8 @@ Press any button on the remote	apps/core/lumen-remote:lumen_remote_lost_wake app
 Professional settings	apps/core/lumen-common-strings:lumen_professional_settings apps/core/lumen-menu:lumen_m_picture_settings	pt and pt-rBR differ; translations differ: de fr ja ko pt
 Project page	apps/core/lumen-updater:about_project apps/live-installer:about_project_title	built without a recipe: apps/core/lumen-updater; in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:about_project_title(1)
 Projector	apps/core/lumen-common-strings:lumen_projector apps/core/lumen-signal:lumen_signal_sec_projector	not in all 17 locales: apps/core/lumen-signal:lumen_signal_sec_projector(1)
-Projector settings	apps/core/lumen-common-strings:lumen_projector_settings apps/home:tile_projector_settings	translations differ: fr pt pt-rBR
-Projector temperature	apps/LumenProjector/core:p6_temperature support/apps/LumenInfo:r_sys_temp	not in all 17 locales: support/apps/LumenInfo:r_sys_temp(1)
 Ready	apps/airplay:cast_state_ready apps/setup:pic_ready	translations differ: zh-rCN zh-rTW
 Red	apps/LumenProjector/core:p6_light_red apps/core/lumen-common-strings:lumen_red	translations differ: zh-rCN zh-rTW
-Refresh	apps/LumenProjector/core:act_refresh apps/core/lumen-sensors:lumen_sensors_hint_refresh	not in all 17 locales: apps/core/lumen-sensors:lumen_sensors_hint_refresh(1)
 Remote	apps/core/lumen-about:lumen_about_remote apps/setup:done_remote	pt and pt-rBR differ; translations differ: ar es pt
 Remote connected	apps/core/lumen-remote:lumen_remote_connected apps/setup:remote_connected	translations differ: ar ko pt pt-rBR
 Remote not found	apps/core/lumen-remote:lumen_remote_pair_not_found apps/setup:remote_not_found	translations differ: ar es pt pt-rBR

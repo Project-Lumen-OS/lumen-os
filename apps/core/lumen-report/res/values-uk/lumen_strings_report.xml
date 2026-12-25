@@ -31,13 +31,11 @@
     <string name="lumen_report_err_server">На сервері звітів сталася помилка. Спробуйте пізніше.</string>
     <string name="lumen_report_err_collect">Не вдалося підготувати звіт.</string>
     <string name="lumen_report_retry">Повторити</string>
-    <string name="lumen_report_auto">Надсилати автоматично</string>
     <string name="lumen_report_queued_title">Звіт буде надіслано пізніше</string>
     <string name="lumen_report_queued_text">Сервер звітів зараз недоступний. Проєктор сам надішле звіт, щойно зможе. Тоді тут з’явиться його код.</string>
     <string name="lumen_report_last_auto">Останній автоматичний звіт</string>
     <string name="lumen_report_heading">Звіт про проблему</string>
     <string name="lumen_report_send_sub">Журнали та стан проєктора</string>
-    <string name="lumen_report_auto_sub">Під час збою системи або програми Lumen</string>
     <string name="lumen_report_what">Що входить у звіт</string>
     <string name="lumen_report_what_sub">І що ніколи не надсилається</string>
     <string name="lumen_report_inc_devices">HDMI, звук і живлення: пристрої та повідомлення CEC</string>

@@ -3,9 +3,6 @@
 <resources>
     <string name="search">بحث</string>
     <string name="settings_button">الإعدادات</string>
-    <string name="battery_level">البطارية %1$s</string>
-    <string name="battery_charging">البطارية %1$s، قيد الشحن</string>
-    <string name="battery_plugged">البطارية %1$s، محوّل الطاقة موصول</string>
     <string name="row_continue">متابعة المشاهدة</string>
     <string name="customize_home">تخصيص الشاشة الرئيسية</string>
     <string name="meta_live_now">مباشر الآن</string>
@@ -18,8 +15,6 @@
     <string name="hero_resume">متابعة</string>
     <string name="hero_more">مزيد من المعلومات</string>
     <string name="hero_kind_next">الحلقة التالية</string>
-    <string name="apps_install_usb">التثبيت من USB</string>
-    <string name="input_wake_hint">اضغط OK للتشغيل</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">«%1$s» · جاهز</string>
     <string name="tile_autofocus">تركيز تلقائي</string>
@@ -33,9 +28,7 @@
     <string name="menu_uninstall">إلغاء التثبيت</string>
     <string name="menu_remove_continue">إزالة من متابعة المشاهدة</string>
     <string name="cannot_open">يتعذر الفتح</string>
-    <string name="weather">الطقس</string>
     <string name="weather_today">اليوم</string>
-    <string name="weather_city">المدينة</string>
     <string name="weather_show">عرض الطقس</string>
     <string name="wx_clear">صافٍ</string>
     <string name="wx_partly">غائم جزئيًا</string>
@@ -59,13 +52,10 @@
     <string name="voice_hold">اضغط مع الاستمرار على زر الميكروفون أثناء التحدث</string>
     <string name="kb_title">لوحة المفاتيح</string>
     <string name="kb_get_app">الحصول على لوحة مفاتيح: %1$s</string>
-    <string name="kb_no_play">‏Google Play غير متاح. ثبّت تطبيق لوحة مفاتيح للكتابة بلغتك.</string>
     <string name="kb_no_store">ثبّت تطبيق لوحة مفاتيح من ذاكرة USB: التطبيقات &gt; التثبيت من USB.</string>
     <string name="voice_none">يحتاج البحث الصوتي إلى تطبيق للتعرّف على الكلام. اكتب بحثك بدلاً من ذلك.</string>
     <string name="cz_hidden_apps">التطبيقات المخفية</string>
     <string name="cz_continue">متابعة المشاهدة في الرئيسية</string>
-    <string name="cz_continue_sub">عند الإخفاء، لا تعرض الرئيسية إلا الساعة والتاريخ والطقس فوق الخلفية الحية وتطبيقاتك. ولا تظهر قنوات التطبيقات أيضًا.</string>
-    <string name="about_version">Lumen Home %1$s</string>
     <string name="safe_mode_title">حدثت مشكلة في Lumen Home</string>
     <string name="safe_mode_desc">توقفت الشاشة الرئيسية عدة مرات متتالية، لذا تُعرض هذه القائمة البسيطة بدلاً منها.</string>
     <string name="safe_mode_retry">إعادة المحاولة</string>

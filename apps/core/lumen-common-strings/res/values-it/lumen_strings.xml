@@ -34,8 +34,6 @@
     <string name="lumen_auto_keystone_now">Correggi trapezio ora</string>
     <string name="lumen_auto_output">Automatica</string>
     <string name="lumen_auto_short">Auto</string>
-    <string name="lumen_autofocus_after_moving">Autofocus dopo lo spostamento</string>
-    <string name="lumen_autofocus_at_power_on">Autofocus all\'accensione</string>
     <string name="lumen_autofocus_now">Metti a fuoco ora</string>
     <string name="lumen_af_in_progress">Messa a fuoco automatica in corso</string>
     <string name="lumen_back">Indietro</string>
@@ -135,7 +133,6 @@
     <string name="lumen_karaoke">Karaoke</string>
     <string name="lumen_keystone">Trapezio</string>
     <string name="lumen_keystone_saved">Trapezio salvato</string>
-    <string name="lumen_later">Più tardi</string>
     <string name="lumen_licenses">Licenze</string>
     <string name="lumen_light">Chiaro</string>
     <string name="lumen_light_by_day_dark_after">Chiaro di giorno, scuro dopo il tramonto</string>
@@ -163,7 +160,6 @@
     <string name="lumen_night">Notte</string>
     <string name="lumen_noise_reduction">Riduzione rumore</string>
     <string name="lumen_not_available_at_the_boost_brightness_level">Non disponibile al livello di luminosità Boost</string>
-    <string name="lumen_not_available_in_the_ai_picture_mode">Non disponibile in modalità Immagine IA</string>
     <string name="lumen_not_available_in_the_office_mode">Non disponibile in modalità Ufficio</string>
     <string name="lumen_not_available_in_the_performance_mode">Non disponibile in modalità Prestazioni</string>
     <string name="lumen_not_available_while_game_mode_is_on">Non disponibile mentre la modalità gioco è attiva</string>
@@ -175,7 +171,6 @@
     <string name="lumen_on">Attivo</string>
     <string name="lumen_on_allm_signal">Con segnale ALLM</string>
     <string name="lumen_on_game_console">Con console di gioco</string>
-    <string name="lumen_open_at_power_on">Apri all’accensione</string>
     <string name="lumen_optical_zoom">Zoom ottico</string>
     <string name="lumen_original">Originale</string>
     <string name="lumen_original_frame_rate">Frequenza fotogrammi originale</string>
@@ -192,7 +187,6 @@
     <string name="lumen_picture_rotation_is_not_available">Rotazione immagine non disponibile ora</string>
     <string name="lumen_position">Posizione</string>
     <string name="lumen_power_off">Spegni</string>
-    <string name="lumen_power_on">Accensione</string>
     <string name="lumen_power_saving">Risparmio energetico</string>
     <string name="lumen_preparing">Preparazione…</string>
     <string name="lumen_professional_settings">Impostazioni professionali</string>
@@ -200,7 +194,6 @@
     <string name="lumen_projection_mode">Modalità di proiezione</string>
     <string name="lumen_projector">Proiettore</string>
     <string name="lumen_projector_name">Nome del proiettore</string>
-    <string name="lumen_projector_settings">Impostazioni proiettore</string>
     <string name="lumen_projector_speaker">Altoparlante del proiettore</string>
     <string name="lumen_quick_settings">Impostazioni rapide</string>
     <string name="lumen_real_time_keystone">Trapezio in tempo reale</string>
@@ -214,7 +207,6 @@
     <string name="lumen_reset_all_picture_settings">Ripristina tutte le impostazioni immagine</string>
     <string name="lumen_reset_keystone">Ripristina trapezio</string>
     <string name="lumen_reset_picture_settings">Ripristina immagine</string>
-    <string name="lumen_reset_picture_to_original">Torna all’immagine originale</string>
     <string name="lumen_reset_to_defaults">Torna ai valori predefiniti</string>
     <string name="lumen_restart">Riavvia</string>
     <string name="lumen_restart_now">Riavvia ora</string>
@@ -263,7 +255,6 @@
     <string name="lumen_the_adjustment_screen_could_not">Impossibile aprire la schermata di regolazione</string>
     <string name="lumen_the_current_corners_are_beyond">Gli angoli attuali superano l\'intervallo manuale</string>
     <string name="lumen_the_current_corners_could_not">Impossibile leggere gli angoli attuali</string>
-    <string name="lumen_the_light_is_dimmed_when">La luce si attenua quando qualcuno è davanti all\'obiettivo.</string>
     <string name="lumen_the_picture_is_at_the">L’immagine è al bordo</string>
     <string name="lumen_the_projector_did_not_answer">Il proiettore non ha risposto</string>
     <string name="lumen_the_projector_did_not_apply">Il proiettore non ha applicato l\'angolo</string>

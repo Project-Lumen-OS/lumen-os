@@ -29,7 +29,6 @@
     <string name="lumen_m_signal_refresh_note">Rápida: puede haber tirones raros de la imagen</string>
     <string name="lumen_m_hdr_developer">Para desarrolladores</string>
     <string name="lumen_m_power_on_ac">Encender e iniciar automáticamente</string>
-    <string name="lumen_m_power_on_ac_tip">Tras el encendido, el proyector se inicia automáticamente</string>
     <string name="lumen_m_custom_base">Basado en</string>
     <string name="lumen_m_custom_delete">Eliminar personalizado</string>
     <string name="lumen_m_custom_delete_ask">¿Eliminar el modo de imagen personalizado?</string>

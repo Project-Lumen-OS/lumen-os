@@ -29,7 +29,6 @@
     <string name="lumen_m_signal_refresh_note">Hızlı: nadiren görüntü takılması olabilir</string>
     <string name="lumen_m_hdr_developer">Geliştiriciler için</string>
     <string name="lumen_m_power_on_ac">Elektrik gelince otomatik açılış</string>
-    <string name="lumen_m_power_on_ac_tip">Elektrik bağlandıktan sonra projektör otomatik olarak açılır</string>
     <string name="lumen_m_custom_base">Temel</string>
     <string name="lumen_m_custom_delete">Özeli sil</string>
     <string name="lumen_m_custom_delete_ask">Özel resim modu silinsin mi?</string>

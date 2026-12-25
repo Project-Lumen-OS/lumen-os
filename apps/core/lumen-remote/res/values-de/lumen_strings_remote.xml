@@ -9,5 +9,4 @@
     <string name="lumen_remote_pair_not_found">Fernbedienung nicht gefunden</string>
     <string name="lumen_remote_pair_failed">Fernbedienung konnte nicht gekoppelt werden</string>
     <string name="lumen_remote_bt_off">Bluetooth ist aus</string>
-    <string name="lumen_remote_pair_action">Fernbedienung koppeln</string>
 </resources>

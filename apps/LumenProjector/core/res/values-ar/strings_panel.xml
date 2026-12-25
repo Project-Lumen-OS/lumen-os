@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Arabic translation of res/values/strings_panel.xml. -->
 <resources>
-    <string name="panel_image_correction_settings">إعدادات تصحيح الصورة</string>
     <string name="panel_reset_keystone_msg">ستعود الصورة إلى الإطار الكامل دون تصحيح. هل تريد المتابعة؟</string>
     <string name="panel_reset_keystone_done">تمت إعادة ضبط شبه المنحرف</string>
     <string name="panel_kst_wait">جارٍ قراءة الزوايا…</string>
@@ -11,13 +10,11 @@
     <string name="panel_proj_confirm_ceiling">هل تريد التبديل إلى التثبيت في السقف؟ سيتم قلب الصورة ولن تتوفر بعض الميزات، مثل تصحيح شبه المنحرف الفوري.</string>
     <string name="panel_pm_performance_msg">تأكّد من أن فتحات التهوية غير مسدودة وأن حرارة الغرفة لا تتجاوز 25 °C. لا تستخدم هذا الوضع لفترة طويلة.</string>
     <string name="panel_boost_3d">أوقف 3D وحاول مرة أخرى</string>
-    <string name="panel_boost_hot">جهاز العرض ساخن جدًا لاستخدام Boost. حاول مرة أخرى لاحقًا</string>
     <string name="panel_ultra120_msg">سيتحول الإخراج إلى 1080p بتردد 120 Hz وستختفي الصورة لبضع ثوانٍ. لألعاب HDMI استخدم وضع اللعب بدلاً من ذلك.</string>
     <string name="panel_ultra120_3d">غير متاح في وضع 3D</string>
     <string name="panel_ultra120_hdmi">غير متاح لمدخل HDMI. استخدم وضع اللعب</string>
     <string name="panel_ultra120_refused">Ultra 120 Hz غير متاح لهذا المحتوى</string>
     <string name="panel_game_hdmi_only">متاح فقط أثناء عرض دخل HDMI</string>
-    <string name="panel_ct_blocked_office">درجة حرارة اللون غير متاحة في وضع «مكتب»</string>
     <string name="panel_picture_reset_msg">سيعود السطوع والتباين والتشبع والحدة إلى القيم الافتراضية. هل تريد المتابعة؟</string>
     <string name="panel_eye_on_msg">هل تريد تفعيل حماية العين؟ يُخفَّض الضوء عند وجود شخص أمام العدسة.</string>
     <string name="panel_eye_off_msg">هل تريد إيقاف حماية العين؟ لن يُخفَّض الضوء بعد الآن عند وجود شخص أمام العدسة.</string>

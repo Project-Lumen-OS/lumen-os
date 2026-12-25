@@ -111,6 +111,5 @@
     <string name="net_password_rule">Кемінде 8 таңба. Әріп регистрі маңызды.</string>
     <string name="google_sign_in_sub">Телефон немесе құпия сөз керек болады</string>
     <string name="google_help_sub">Google тіркеуді сұраса не істеу керек</string>
-    <string name="done_stats_short">Модель, нұсқа және ел. IP мекенжайы сақталмайды.</string>
     <string name="theme_subtitle">Lumen қалай көрінеді. Кейін мұны жылдам мәзірде өзгертуге болады.</string>
 </resources>

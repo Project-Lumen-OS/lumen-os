@@ -31,13 +31,11 @@
     <string name="lumen_report_err_server">Rapor sunucusunda bir sorun oluştu. Daha sonra tekrar deneyin.</string>
     <string name="lumen_report_err_collect">Rapor hazırlanamadı.</string>
     <string name="lumen_report_retry">Tekrar dene</string>
-    <string name="lumen_report_auto">Otomatik gönder</string>
     <string name="lumen_report_queued_title">Rapor daha sonra gönderilecek</string>
     <string name="lumen_report_queued_text">Rapor sunucusuna şu anda ulaşılamıyor. Projektör raporu ilk fırsatta kendisi gönderir. Kodu daha sonra burada görünür.</string>
     <string name="lumen_report_last_auto">Son otomatik rapor</string>
     <string name="lumen_report_heading">Sorun raporu</string>
     <string name="lumen_report_send_sub">Günlükler ve projektör durumu</string>
-    <string name="lumen_report_auto_sub">Sistem veya bir Lumen uygulaması çöktüğünde</string>
     <string name="lumen_report_what">Raporda neler var</string>
     <string name="lumen_report_what_sub">Ve asla gönderilmeyenler</string>
     <string name="lumen_report_inc_devices">HDMI, ses ve güç: cihazlar ve CEC mesajları</string>

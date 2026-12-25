@@ -19,7 +19,6 @@
     <string name="p6_pic_game_hint">Изображение задаёт игровой режим. Выключите игровой режим, чтобы выбрать другой режим изображения.</string>
     <string name="p6_game_off">Игровой режим выключен</string>
     <string name="p6_af_fine_tune">Фокус настроен. Удерживайте кнопку фокуса, чтобы подстроить его точнее.</string>
-    <string name="p6_lamp_hint">При работе от батареи проектор включает энергосбережение и снижает яркость. Если увеличить яркость, энергосбережение выключится.</string>
     <string name="p6_eco_on_title">Включить энергосбережение?</string>
     <string name="p6_eco_on_msg">Энергосбережение снижает яркость и звук, чтобы батарея работала дольше. Рекомендуется на подставке XGIMI с батареей или от пауэрбанка.</string>
     <string name="p6_eco_off_title">Выключить энергосбережение?</string>
@@ -62,8 +61,6 @@
     <string name="p6_light_green">Зелёный</string>
     <string name="p6_light_blue">Синий</string>
     <string name="p6_light_reset">Вернуть стандартную яркость</string>
-    <string name="p6_temperature">Температура проектора</string>
-    <string name="p6_temperature_value">%1$d °C</string>
     <string name="p6_lens_lunar">Луна</string>
     <string name="p6_lens_dreamscape">Грёзы</string>
     <string name="p6_lens_ripple">Рябь</string>

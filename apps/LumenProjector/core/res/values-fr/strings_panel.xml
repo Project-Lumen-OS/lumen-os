@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- French translation of res/values/strings_panel.xml. -->
 <resources>
-    <string name="panel_image_correction_settings">Réglages de correction</string>
     <string name="panel_reset_keystone_msg">L\'image revient au cadre complet, sans correction. Continuer ?</string>
     <string name="panel_reset_keystone_done">Trapèze réinitialisé</string>
     <string name="panel_kst_wait">Lecture des coins…</string>
@@ -11,13 +10,11 @@
     <string name="panel_proj_confirm_ceiling">Passer en montage au plafond ? L\'image sera retournée et certaines fonctions, comme le trapèze en temps réel, ne seront plus disponibles.</string>
     <string name="panel_pm_performance_msg">Assurez-vous que les aérations ne sont pas obstruées et que la pièce ne dépasse pas 25 °C. N\'utilisez pas ce mode trop longtemps.</string>
     <string name="panel_boost_3d">Désactivez la 3D et réessayez</string>
-    <string name="panel_boost_hot">Le projecteur est trop chaud pour Boost. Réessayez plus tard</string>
     <string name="panel_ultra120_msg">La sortie passe en 1080p à 120 Hz et l\'image reste noire quelques secondes. Pour les jeux en HDMI, utilisez plutôt le mode jeu.</string>
     <string name="panel_ultra120_3d">Non disponible en 3D</string>
     <string name="panel_ultra120_hdmi">Non disponible pour une entrée HDMI. Utilisez le mode jeu</string>
     <string name="panel_ultra120_refused">Ultra 120 Hz n\'est pas disponible pour ce contenu</string>
     <string name="panel_game_hdmi_only">Disponible uniquement pendant l\'affichage d\'une entrée HDMI</string>
-    <string name="panel_ct_blocked_office">Température de couleur indisponible en mode Bureau</string>
     <string name="panel_picture_reset_msg">La luminosité, le contraste, la saturation et la netteté reviennent à leurs valeurs par défaut. Continuer ?</string>
     <string name="panel_eye_on_msg">Activer la protection des yeux ? La lumière baisse lorsque quelqu\'un se trouve devant l\'objectif.</string>
     <string name="panel_eye_off_msg">Désactiver la protection des yeux ? La lumière ne baissera plus lorsque quelqu\'un se trouve devant l\'objectif.</string>

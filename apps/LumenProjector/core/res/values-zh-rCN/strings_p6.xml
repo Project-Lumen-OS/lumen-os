@@ -19,7 +19,6 @@
     <string name="p6_pic_game_hint">游戏模式决定图像。关闭游戏模式后才能选择其他图像模式。</string>
     <string name="p6_game_off">游戏模式已关闭</string>
     <string name="p6_af_fine_tune">对焦完成。长按对焦键可进行微调。</string>
-    <string name="p6_lamp_hint">使用电池时，投影仪会开启节能模式并降低亮度。调高亮度会关闭节能模式。</string>
     <string name="p6_eco_on_title">开启节能模式？</string>
     <string name="p6_eco_on_msg">节能模式会降低亮度和音效，让电池使用更久。建议在使用 XGIMI 电池支架或充电宝供电时开启。</string>
     <string name="p6_eco_off_title">关闭节能模式？</string>
@@ -62,8 +61,6 @@
     <string name="p6_light_green">绿</string>
     <string name="p6_light_blue">蓝</string>
     <string name="p6_light_reset">恢复默认亮度</string>
-    <string name="p6_temperature">投影仪温度</string>
-    <string name="p6_temperature_value">%1$d °C</string>
     <string name="p6_lens_lunar">月相</string>
     <string name="p6_lens_dreamscape">柔光</string>
     <string name="p6_lens_ripple">流光</string>

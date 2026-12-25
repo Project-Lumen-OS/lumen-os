@@ -28,7 +28,6 @@
     <string name="perms_ok">Берілген</string>
     <string name="perms_missing">Bluetooth рұқсаты жоқ</string>
     <string name="working">Орындалуда</string>
-    <string name="started">Іске қосылды</string>
     <string name="failed">Қате</string>
     <string name="ak_not_started">Трапецияны түзету іске қосылмады</string>
     <string name="unavailable">Қолжетімсіз</string>

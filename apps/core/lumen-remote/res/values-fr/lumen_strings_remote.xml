@@ -9,5 +9,4 @@
     <string name="lumen_remote_pair_not_found">Télécommande introuvable</string>
     <string name="lumen_remote_pair_failed">Impossible d\'associer la télécommande</string>
     <string name="lumen_remote_bt_off">Le Bluetooth est désactivé</string>
-    <string name="lumen_remote_pair_action">Associer la télécommande</string>
 </resources>

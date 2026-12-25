@@ -3,9 +3,6 @@
 <resources>
     <string name="search">検索</string>
     <string name="settings_button">設定</string>
-    <string name="battery_level">バッテリー %1$s</string>
-    <string name="battery_charging">バッテリー %1$s、充電中</string>
-    <string name="battery_plugged">バッテリー %1$s、電源アダプター接続中</string>
     <string name="row_continue">視聴を続ける</string>
     <string name="customize_home">ホーム画面をカスタマイズ</string>
     <string name="meta_live_now">ライブ配信中</string>
@@ -18,8 +15,6 @@
     <string name="hero_resume">続きを見る</string>
     <string name="hero_more">詳細</string>
     <string name="hero_kind_next">次のエピソード</string>
-    <string name="apps_install_usb">USB からインストール</string>
-    <string name="input_wake_hint">OK を押すと起動します</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">「%1$s」· 準備完了</string>
     <string name="tile_autofocus">オートフォーカス</string>
@@ -33,9 +28,7 @@
     <string name="menu_uninstall">アンインストール</string>
     <string name="menu_remove_continue">「視聴を続ける」から削除</string>
     <string name="cannot_open">開けません</string>
-    <string name="weather">天気</string>
     <string name="weather_today">今日</string>
-    <string name="weather_city">都市</string>
     <string name="weather_show">天気を表示</string>
     <string name="wx_clear">晴れ</string>
     <string name="wx_partly">晴れ時々曇り</string>
@@ -59,13 +52,10 @@
     <string name="voice_hold">話している間はマイクボタンを押し続けてください</string>
     <string name="kb_title">キーボード</string>
     <string name="kb_get_app">キーボードを入手: %1$s</string>
-    <string name="kb_no_play">Google Play を利用できません。お使いの言語で入力するには、キーボード アプリをインストールしてください。</string>
     <string name="kb_no_store">キーボード アプリを USB メモリからインストールしてください: アプリ &gt; USB からインストール。</string>
     <string name="voice_none">音声検索には音声認識アプリが必要です。検索語を入力してください。</string>
     <string name="cz_hidden_apps">非表示のアプリ</string>
     <string name="cz_continue">ホームの「視聴を続ける」</string>
-    <string name="cz_continue_sub">非表示にすると、ホームには動く壁紙の上の時刻、日付、天気とアプリだけが表示されます。アプリのチャンネルも表示されません。</string>
-    <string name="about_version">Lumen Home %1$s</string>
     <string name="safe_mode_title">Lumen Home で問題が発生しました</string>
     <string name="safe_mode_desc">ホーム画面が続けて何度か停止したため、代わりにこのシンプルなリストを表示しています。</string>
     <string name="safe_mode_retry">再試行</string>

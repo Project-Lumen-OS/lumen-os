@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- French translation of res/values/strings.xml. -->
 <resources>
-    <string name="version_line">Version %1$s</string>
-    <string name="sec_auto">Automatismes</string>
-    <string name="act_refresh">Actualiser</string>
-    <string name="tg_power_on_af">Mise au point auto au démarrage</string>
-    <string name="tg_power_on_ak">Trapèze auto au démarrage</string>
-    <string name="tg_move_af">Mise au point auto après déplacement</string>
-    <string name="tg_move_ak">Trapèze auto après déplacement</string>
     <string name="ok">OK</string>
     <string name="app_not_found">Aucune application trouvée pour cette touche</string>
     <string name="diag_app_version">Version de l\'application : %1$s</string>

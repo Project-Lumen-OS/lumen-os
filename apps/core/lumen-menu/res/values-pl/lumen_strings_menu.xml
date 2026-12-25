@@ -29,7 +29,6 @@
     <string name="lumen_m_signal_refresh_note">Szybkie: możliwe rzadkie szarpnięcia obrazu</string>
     <string name="lumen_m_hdr_developer">Dla programistów</string>
     <string name="lumen_m_power_on_ac">Włącz zasilanie i uruchom automatycznie</string>
-    <string name="lumen_m_power_on_ac_tip">Po włączeniu projektor uruchamia się automatycznie</string>
     <string name="lumen_m_custom_base">Na podstawie</string>
     <string name="lumen_m_custom_delete">Usuń niestandardowe</string>
     <string name="lumen_m_custom_delete_ask">Usunąć tryb obrazu niestandardowego?</string>

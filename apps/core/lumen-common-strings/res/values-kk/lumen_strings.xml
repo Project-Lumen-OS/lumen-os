@@ -34,8 +34,6 @@
     <string name="lumen_auto_keystone_now">Қазір трапецияны түзету</string>
     <string name="lumen_auto_output">Автоматты</string>
     <string name="lumen_auto_short">Авто</string>
-    <string name="lumen_autofocus_after_moving">Жылжытқаннан кейін автофокус</string>
-    <string name="lumen_autofocus_at_power_on">Қосқанда автофокус</string>
     <string name="lumen_autofocus_now">Қазір автофокус</string>
     <string name="lumen_af_in_progress">Автофокустау орындалуда</string>
     <string name="lumen_back">Артқа</string>
@@ -135,7 +133,6 @@
     <string name="lumen_karaoke">Караоке</string>
     <string name="lumen_keystone">Трапеция</string>
     <string name="lumen_keystone_saved">Трапеция сақталды</string>
-    <string name="lumen_later">Кейінірек</string>
     <string name="lumen_licenses">Лицензиялар</string>
     <string name="lumen_light">Ашық</string>
     <string name="lumen_light_by_day_dark_after">Күндіз ашық, күн батқан соң күңгірт</string>
@@ -163,7 +160,6 @@
     <string name="lumen_night">Түн</string>
     <string name="lumen_noise_reduction">Шуды азайту</string>
     <string name="lumen_not_available_at_the_boost_brightness_level">Boost жарықтық деңгейінде қолжетімсіз</string>
-    <string name="lumen_not_available_in_the_ai_picture_mode">«AI кескіні» режимінде қолжетімсіз</string>
     <string name="lumen_not_available_in_the_office_mode">«Кеңсе» режимінде қолжетімсіз</string>
     <string name="lumen_not_available_in_the_performance_mode">«Өнімділік» режимінде қолжетімсіз</string>
     <string name="lumen_not_available_while_game_mode_is_on">Ойын режимі қосулы кезде қолжетімсіз</string>
@@ -175,7 +171,6 @@
     <string name="lumen_on">Қосулы</string>
     <string name="lumen_on_allm_signal">ALLM сигналы бойынша</string>
     <string name="lumen_on_game_console">Ойын консолі қосылғанда</string>
-    <string name="lumen_open_at_power_on">Қосылғанда ашу</string>
     <string name="lumen_optical_zoom">Оптикалық зум</string>
     <string name="lumen_original">Түпнұсқа</string>
     <string name="lumen_original_frame_rate">Бастапқы кадр жиілігі</string>
@@ -192,7 +187,6 @@
     <string name="lumen_picture_rotation_is_not_available">Суретті бұру қазір қолжетімсіз</string>
     <string name="lumen_position">Орын</string>
     <string name="lumen_power_off">Өшіру</string>
-    <string name="lumen_power_on">Қосылу</string>
     <string name="lumen_power_saving">Қуат үнемдеу</string>
     <string name="lumen_preparing">Дайындалуда…</string>
     <string name="lumen_professional_settings">Кәсіби параметрлер</string>
@@ -200,7 +194,6 @@
     <string name="lumen_projection_mode">Проекция режимі</string>
     <string name="lumen_projector">Проектор</string>
     <string name="lumen_projector_name">Проектор атауы</string>
-    <string name="lumen_projector_settings">Проектор параметрлері</string>
     <string name="lumen_projector_speaker">Проектор динамигі</string>
     <string name="lumen_quick_settings">Жылдам параметрлер</string>
     <string name="lumen_real_time_keystone">Нақты уақыттағы трапеция</string>
@@ -214,7 +207,6 @@
     <string name="lumen_reset_all_picture_settings">Барлық кескін параметрлерін қалпына келтіру</string>
     <string name="lumen_reset_keystone">Трапецияны қалпына келтіру</string>
     <string name="lumen_reset_picture_settings">Кескінді қалпына келтіру</string>
-    <string name="lumen_reset_picture_to_original">Бастапқы суретті қайтару</string>
     <string name="lumen_reset_to_defaults">Әдепкі мәндерді қайтару</string>
     <string name="lumen_restart">Қайта қосу</string>
     <string name="lumen_restart_now">Қайта қосу</string>
@@ -263,7 +255,6 @@
     <string name="lumen_the_adjustment_screen_could_not">Баптау экранын ашу мүмкін болмады</string>
     <string name="lumen_the_current_corners_are_beyond">Ағымдағы бұрыштар қолмен баптау шегінен тыс</string>
     <string name="lumen_the_current_corners_could_not">Ағымдағы бұрыштарды оқу мүмкін болмады</string>
-    <string name="lumen_the_light_is_dimmed_when">Объектив алдында адам болғанда жарық күңгірттеледі.</string>
     <string name="lumen_the_picture_is_at_the">Сурет шетте тұр</string>
     <string name="lumen_the_projector_did_not_answer">Проектор жауап бермеді</string>
     <string name="lumen_the_projector_did_not_apply">Проектор бұрышты қолданбады</string>

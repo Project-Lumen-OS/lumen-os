@@ -31,13 +31,11 @@
     <string name="lumen_report_err_server">レポートサーバーで問題が発生しました。しばらくしてからもう一度お試しください。</string>
     <string name="lumen_report_err_collect">レポートを準備できませんでした。</string>
     <string name="lumen_report_retry">再試行</string>
-    <string name="lumen_report_auto">自動で送信</string>
     <string name="lumen_report_queued_title">レポートは後で送信されます</string>
     <string name="lumen_report_queued_text">今はレポートサーバーに接続できません。接続できしだい、プロジェクターが自動でレポートを送信します。そのあとここにコードが表示されます。</string>
     <string name="lumen_report_last_auto">前回の自動レポート</string>
     <string name="lumen_report_heading">問題レポート</string>
     <string name="lumen_report_send_sub">ログとプロジェクターの状態</string>
-    <string name="lumen_report_auto_sub">システムや Lumen アプリが停止したとき</string>
     <string name="lumen_report_what">レポートの内容</string>
     <string name="lumen_report_what_sub">送信されないものについても</string>
     <string name="lumen_report_inc_devices">HDMI、音声、電源：機器と CEC メッセージ</string>

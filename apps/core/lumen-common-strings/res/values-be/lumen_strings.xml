@@ -34,8 +34,6 @@
     <string name="lumen_auto_keystone_now">Аўтатрапецыя зараз</string>
     <string name="lumen_auto_output">Аўтаматычна</string>
     <string name="lumen_auto_short">Аўта</string>
-    <string name="lumen_autofocus_after_moving">Аўтафокус пасля перамяшчэння</string>
-    <string name="lumen_autofocus_at_power_on">Аўтафокус пры ўключэнні</string>
     <string name="lumen_autofocus_now">Аўтафокус зараз</string>
     <string name="lumen_af_in_progress">Выконваецца аўтафакусоўка</string>
     <string name="lumen_back">Назад</string>
@@ -135,7 +133,6 @@
     <string name="lumen_karaoke">Караоке</string>
     <string name="lumen_keystone">Трапецыя</string>
     <string name="lumen_keystone_saved">Трапецыя захавана</string>
-    <string name="lumen_later">Пазней</string>
     <string name="lumen_licenses">Ліцэнзіі</string>
     <string name="lumen_light">Светлая</string>
     <string name="lumen_light_by_day_dark_after">Светлая ўдзень, цёмная пасля заходу сонца</string>
@@ -163,7 +160,6 @@
     <string name="lumen_night">Ноч</string>
     <string name="lumen_noise_reduction">Шумапрыглушэнне</string>
     <string name="lumen_not_available_at_the_boost_brightness_level">Недаступна на ўзроўні яркасці Boost</string>
-    <string name="lumen_not_available_in_the_ai_picture_mode">Недаступна ў рэжыме «AI-якасць»</string>
     <string name="lumen_not_available_in_the_office_mode">Недаступна ў рэжыме «Офіс»</string>
     <string name="lumen_not_available_in_the_performance_mode">Недаступна ў рэжыме «Прадукцыйнасць»</string>
     <string name="lumen_not_available_while_game_mode_is_on">Недаступна, пакуль уключаны гульнявы рэжым</string>
@@ -175,7 +171,6 @@
     <string name="lumen_on">Укл.</string>
     <string name="lumen_on_allm_signal">Па сігнале ALLM</string>
     <string name="lumen_on_game_console">З гульнявой кансоллю</string>
-    <string name="lumen_open_at_power_on">Адкрываць пры ўключэнні</string>
     <string name="lumen_optical_zoom">Аптычны зум</string>
     <string name="lumen_original">Арыгінал</string>
     <string name="lumen_original_frame_rate">Зыходная частата кадраў</string>
@@ -192,7 +187,6 @@
     <string name="lumen_picture_rotation_is_not_available">Паварот відарыса зараз недаступны</string>
     <string name="lumen_position">Становішча</string>
     <string name="lumen_power_off">Выключыць</string>
-    <string name="lumen_power_on">Уключэнне</string>
     <string name="lumen_power_saving">Энергазберажэнне</string>
     <string name="lumen_preparing">Падрыхтоўка…</string>
     <string name="lumen_professional_settings">Прафесійныя налады</string>
@@ -200,7 +194,6 @@
     <string name="lumen_projection_mode">Рэжым праекцыі</string>
     <string name="lumen_projector">Праектар</string>
     <string name="lumen_projector_name">Назва праектара</string>
-    <string name="lumen_projector_settings">Налады праектара</string>
     <string name="lumen_projector_speaker">Дынамік праектара</string>
     <string name="lumen_quick_settings">Хуткія налады</string>
     <string name="lumen_real_time_keystone">Трапецыя ў рэальным часе</string>
@@ -214,7 +207,6 @@
     <string name="lumen_reset_all_picture_settings">Скінуць усе налады відарыса</string>
     <string name="lumen_reset_keystone">Скінуць трапецыю</string>
     <string name="lumen_reset_picture_settings">Скід налад відарыса</string>
-    <string name="lumen_reset_picture_to_original">Вярнуць першапачатковую выяву</string>
     <string name="lumen_reset_to_defaults">Вярнуць стандартныя значэнні</string>
     <string name="lumen_restart">Перазапусціць</string>
     <string name="lumen_restart_now">Перазапусціць</string>
@@ -263,7 +255,6 @@
     <string name="lumen_the_adjustment_screen_could_not">Не ўдалося адкрыць экран наладкі</string>
     <string name="lumen_the_current_corners_are_beyond">Бягучыя вуглы па-за межамі ручной наладкі</string>
     <string name="lumen_the_current_corners_could_not">Не ўдалося прачытаць бягучыя вуглы</string>
-    <string name="lumen_the_light_is_dimmed_when">Святло прыглушаецца, калі хтосьці перад аб\'ектывам.</string>
     <string name="lumen_the_picture_is_at_the">Відарыс ля краю</string>
     <string name="lumen_the_projector_did_not_answer">Праектар не адказаў</string>
     <string name="lumen_the_projector_did_not_apply">Праектар не ўжыў кут</string>

@@ -21,7 +21,6 @@
     <string name="lumen_lp_boot_pin">起動時のパスワード</string>
     <string name="lumen_lp_boot_child">起動時にキッズモード</string>
     <string name="lumen_lp_change_pin">パスワードを変更</string>
-    <string name="lumen_lp_eye">目の保護</string>
     <string name="lumen_lp_eye_desc">目の保護はプロジェクターの設定で変更します</string>
     <string name="lumen_lp_pin_enter">チャイルドロックのパスワードを入力</string>
     <string name="lumen_lp_pin_hint">リモコンの矢印ボタンを押してください</string>

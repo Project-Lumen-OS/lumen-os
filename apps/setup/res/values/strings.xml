@@ -97,7 +97,6 @@
     <string name="done_name">@string/lumen_projector_name</string>
     <string name="done_home">@string/lumen_home_screen_3</string>
     <!-- the anonymous statistics switch (shared with the updater, which owns it); the note is the disclosure -->
-    <string name="done_stats">@string/lumen_send_anonymous_statistics</string>
     <string name="done_start">Start</string>
     <string name="done_offline_hint">No internet: sign in to Google and set the time zone later in Settings.</string>
     <string name="done_offline_hint_nogms">No internet: set the time zone later in Settings.</string>
@@ -105,7 +104,6 @@
     <string name="action_continue">@string/lumen_continue</string>
     <string name="action_skip">Skip</string>
     <string name="action_back">@string/lumen_back</string>
-    <string name="action_later">@string/lumen_later</string>
     <string name="action_cancel">@string/lumen_cancel</string>
     <string name="skip_setup_title">Skip setup?</string>
     <string name="skip_setup_text">The projector will start with default settings. You can change everything later in Settings.</string>
@@ -131,7 +129,6 @@
     <string name="net_password_rule">At least 8 characters. Upper and lower case matter.</string>
     <string name="google_sign_in_sub">You will need your phone or your password</string>
     <string name="google_help_sub">What to do if Google asks you to register</string>
-    <string name="done_stats_short">Model, version and country. The IP address is not stored.</string>
     <!-- theme step (after the language): the names reuse the quick menu's lumen_qpd_theme* and Lumen Home's theme_auto_sub translations -->
     <string name="theme_title">@string/lumen_theme</string>
     <string name="theme_subtitle">How Lumen looks. You can change it later in the quick menu.</string>

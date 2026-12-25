@@ -5,11 +5,6 @@
     <string name="hb_curtain_guide_desc">Sposta il proiettore in modo che l’immagine superi di poco tutti e quattro i bordi dello schermo, poi avvia la correzione.</string>
     <string name="hb_curtain_guide_btn">Avvia trapezio automatico</string>
     <string name="pro_dynamic_black_off_hb">%1$s disattiva il miglioramento dinamico del nero</string>
-    <string name="kst_settings_hb">Opzioni trapezio</string>
-    <string name="kst_enhancement_hb">Correzione aggiuntiva</string>
-    <string name="kst_size_position_hb">Dimensione e posizione dell’immagine</string>
-    <string name="kst_projection_type_hb">Tipo di proiezione</string>
-    <string name="kst_manual_hb">Regolazione manuale degli angoli</string>
     <string name="pro_contrast_hb">Contrasto</string>
     <string name="pro_gamma_index_hb">Gamma</string>
     <string name="pro_dyn_black_hb">Rinforzo del nero</string>

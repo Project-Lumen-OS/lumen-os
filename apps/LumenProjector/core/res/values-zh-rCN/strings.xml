@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Simplified Chinese translation of res/values/strings.xml. -->
 <resources>
-    <string name="version_line">版本 %1$s</string>
-    <string name="sec_auto">自动功能</string>
-    <string name="act_refresh">刷新</string>
-    <string name="tg_power_on_af">开机自动对焦</string>
-    <string name="tg_power_on_ak">开机自动梯形校正</string>
-    <string name="tg_move_af">移动后自动对焦</string>
-    <string name="tg_move_ak">移动后自动梯形校正</string>
     <string name="ok">确定</string>
     <string name="app_not_found">未找到此按键对应的应用</string>
     <string name="diag_app_version">应用版本：%1$s</string>

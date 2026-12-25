@@ -31,13 +31,11 @@
     <string name="lumen_report_err_server">Il server delle segnalazioni ha un problema. Riprova più tardi.</string>
     <string name="lumen_report_err_collect">Impossibile preparare la segnalazione.</string>
     <string name="lumen_report_retry">Riprova</string>
-    <string name="lumen_report_auto">Invia automaticamente</string>
     <string name="lumen_report_queued_title">La segnalazione verrà inviata più tardi</string>
     <string name="lumen_report_queued_text">Il server delle segnalazioni ora non è raggiungibile. Il proiettore invierà la segnalazione da solo appena possibile. Il suo codice comparirà poi qui.</string>
     <string name="lumen_report_last_auto">Ultima segnalazione automatica</string>
     <string name="lumen_report_heading">Segnalazione di problema</string>
     <string name="lumen_report_send_sub">Log e stato del proiettore</string>
-    <string name="lumen_report_auto_sub">Quando il sistema o un’app Lumen si blocca</string>
     <string name="lumen_report_what">Cosa contiene una segnalazione</string>
     <string name="lumen_report_what_sub">E cosa non viene mai inviato</string>
     <string name="lumen_report_inc_devices">HDMI, audio e alimentazione: dispositivi e messaggi CEC</string>

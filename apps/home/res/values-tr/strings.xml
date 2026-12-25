@@ -3,9 +3,6 @@
 <resources>
     <string name="search">Ara</string>
     <string name="settings_button">Ayarlar</string>
-    <string name="battery_level">Pil %1$s</string>
-    <string name="battery_charging">Pil %1$s, şarj oluyor</string>
-    <string name="battery_plugged">Pil %1$s, güç adaptörü takılı</string>
     <string name="row_continue">İzlemeye devam et</string>
     <string name="customize_home">Ana ekranı özelleştir</string>
     <string name="meta_live_now">Şu anda canlı</string>
@@ -18,8 +15,6 @@
     <string name="hero_resume">Devam et</string>
     <string name="hero_more">Daha fazla bilgi</string>
     <string name="hero_kind_next">Sonraki bölüm</string>
-    <string name="apps_install_usb">USB’den yükle</string>
-    <string name="input_wake_hint">Açmak için OK’e basın</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">“%1$s” · Hazır</string>
     <string name="tile_autofocus">Otomatik odak</string>
@@ -33,9 +28,7 @@
     <string name="menu_uninstall">Kaldır</string>
     <string name="menu_remove_continue">İzlemeye devam et listesinden kaldır</string>
     <string name="cannot_open">Açılamıyor</string>
-    <string name="weather">Hava durumu</string>
     <string name="weather_today">Bugün</string>
-    <string name="weather_city">Şehir</string>
     <string name="weather_show">Hava durumunu göster</string>
     <string name="wx_clear">açık</string>
     <string name="wx_partly">parçalı bulutlu</string>
@@ -59,13 +52,10 @@
     <string name="voice_hold">Konuşurken mikrofon düğmesini basılı tutun</string>
     <string name="kb_title">Klavye</string>
     <string name="kb_get_app">Klavye edinin: %1$s</string>
-    <string name="kb_no_play">Google Play kullanılamıyor. Kendi dilinizde yazmak için bir klavye uygulaması yükleyin.</string>
     <string name="kb_no_store">Bir klavye uygulamasını USB bellekten yükleyin: Uygulamalar &gt; USB’den yükle.</string>
     <string name="voice_none">Sesli arama için bir konuşma tanıma uygulaması gerekir. Aramanızı yazın.</string>
     <string name="cz_hidden_apps">Gizli uygulamalar</string>
     <string name="cz_continue">Ana sayfada izlemeye devam et</string>
-    <string name="cz_continue_sub">Gizlenirse ana sayfada yalnızca canlı duvar kağıdının üzerinde saat, tarih ve hava durumu ile uygulamalarınız kalır. Uygulama kanalları da gösterilmez.</string>
-    <string name="about_version">Lumen Home %1$s</string>
     <string name="safe_mode_title">Lumen Home bir sorunla karşılaştı</string>
     <string name="safe_mode_desc">Ana ekran art arda birkaç kez durdu, bu yüzden bunun yerine bu basit liste gösteriliyor.</string>
     <string name="safe_mode_retry">Tekrar dene</string>

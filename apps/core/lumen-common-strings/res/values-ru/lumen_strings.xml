@@ -34,8 +34,6 @@
     <string name="lumen_auto_keystone_now">Автотрапеция сейчас</string>
     <string name="lumen_auto_output">Автоматически</string>
     <string name="lumen_auto_short">Авто</string>
-    <string name="lumen_autofocus_after_moving">Автофокус после перемещения</string>
-    <string name="lumen_autofocus_at_power_on">Автофокус при включении</string>
     <string name="lumen_autofocus_now">Автофокус сейчас</string>
     <string name="lumen_af_in_progress">Выполняется автофокусировка</string>
     <string name="lumen_back">Назад</string>
@@ -135,7 +133,6 @@
     <string name="lumen_karaoke">Караоке</string>
     <string name="lumen_keystone">Трапеция</string>
     <string name="lumen_keystone_saved">Трапеция сохранена</string>
-    <string name="lumen_later">Позже</string>
     <string name="lumen_licenses">Лицензии</string>
     <string name="lumen_light">Светлая</string>
     <string name="lumen_light_by_day_dark_after">Светлая днём, тёмная после заката</string>
@@ -163,7 +160,6 @@
     <string name="lumen_night">Ночь</string>
     <string name="lumen_noise_reduction">Шумоподавление</string>
     <string name="lumen_not_available_at_the_boost_brightness_level">Недоступно на уровне яркости Boost</string>
-    <string name="lumen_not_available_in_the_ai_picture_mode">Недоступно в режиме «AI-качество»</string>
     <string name="lumen_not_available_in_the_office_mode">Недоступно в режиме «Офис»</string>
     <string name="lumen_not_available_in_the_performance_mode">Недоступно в режиме «Производительность»</string>
     <string name="lumen_not_available_while_game_mode_is_on">Недоступно, пока включён игровой режим</string>
@@ -175,7 +171,6 @@
     <string name="lumen_on">Вкл</string>
     <string name="lumen_on_allm_signal">При сигнале ALLM</string>
     <string name="lumen_on_game_console">С игровой консолью</string>
-    <string name="lumen_open_at_power_on">Открывать при включении</string>
     <string name="lumen_optical_zoom">Оптический зум</string>
     <string name="lumen_original">Исходный</string>
     <string name="lumen_original_frame_rate">Исходная частота кадров</string>
@@ -192,7 +187,6 @@
     <string name="lumen_picture_rotation_is_not_available">Поворот изображения сейчас недоступен</string>
     <string name="lumen_position">Положение</string>
     <string name="lumen_power_off">Выключить</string>
-    <string name="lumen_power_on">Включение</string>
     <string name="lumen_power_saving">Энергосбережение</string>
     <string name="lumen_preparing">Подготовка…</string>
     <string name="lumen_professional_settings">Профессиональные настройки</string>
@@ -200,7 +194,6 @@
     <string name="lumen_projection_mode">Режим проекции</string>
     <string name="lumen_projector">Проектор</string>
     <string name="lumen_projector_name">Имя проектора</string>
-    <string name="lumen_projector_settings">Настройки проектора</string>
     <string name="lumen_projector_speaker">Динамик проектора</string>
     <string name="lumen_quick_settings">Быстрые настройки</string>
     <string name="lumen_real_time_keystone">Трапеция в реальном времени</string>
@@ -214,7 +207,6 @@
     <string name="lumen_reset_all_picture_settings">Сбросить все настройки изображения</string>
     <string name="lumen_reset_keystone">Сбросить трапецию</string>
     <string name="lumen_reset_picture_settings">Сброс настроек изображения</string>
-    <string name="lumen_reset_picture_to_original">Вернуть исходное изображение</string>
     <string name="lumen_reset_to_defaults">Вернуть стандартные значения</string>
     <string name="lumen_restart">Перезагрузить</string>
     <string name="lumen_restart_now">Перезагрузить</string>
@@ -263,7 +255,6 @@
     <string name="lumen_the_adjustment_screen_could_not">Не удалось открыть экран настройки</string>
     <string name="lumen_the_current_corners_are_beyond">Текущие углы за пределами ручной настройки</string>
     <string name="lumen_the_current_corners_could_not">Не удалось прочитать текущие углы</string>
-    <string name="lumen_the_light_is_dimmed_when">Свет приглушается, когда перед объективом кто-то есть.</string>
     <string name="lumen_the_picture_is_at_the">Картинка у края</string>
     <string name="lumen_the_projector_did_not_answer">Проектор не ответил</string>
     <string name="lumen_the_projector_did_not_apply">Проектор не применил угол</string>

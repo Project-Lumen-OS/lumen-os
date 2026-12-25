@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Module "source": Russian translation of values/strings_source.xml. -->
-<resources>
-    <string name="source_open_failed">Не удалось открыть %1$s</string>
-</resources>

@@ -2,11 +2,6 @@
 <!-- Notes of the stock refusal rules (panel/PanelRules) and two stock autofocus tips, shown under the row title. Our
      own words with the stock meaning. Z9X only (not a shared file of apps/LumenProjector/core). -->
 <resources>
-    <!-- No Z9X row shows rules_not_ai any more (picture-rule-all): the picture settings pages say the stock texts
-         of the shared lumen-menu PictureSettingsRule. It stays as the source of the shared vocabulary text
-         lumen_not_available_in_the_ai_picture_mode (apps/core/lumen-common-strings/vocabulary.tsv), which every
-         app with the vocabulary carries, so the other pinned Z9X APKs keep their bytes. -->
-    <string name="rules_not_ai">@string/lumen_not_available_in_the_ai_picture_mode</string>
     <string name="rules_not_performance">@string/lumen_not_available_in_the_performance_mode</string>
     <string name="rules_not_office">@string/lumen_not_available_in_the_office_mode</string>
     <string name="rules_not_top_speed">Not available in the top-speed game mode</string>

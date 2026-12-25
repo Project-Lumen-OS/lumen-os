@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Polish translation of res/values/strings.xml. -->
 <resources>
-    <string name="version_line">Wersja %1$s</string>
-    <string name="sec_auto">Automatyka</string>
-    <string name="act_refresh">Odśwież</string>
-    <string name="tg_power_on_af">Autofokus po włączeniu</string>
-    <string name="tg_power_on_ak">Korekcja trapezu po włączeniu</string>
-    <string name="tg_move_af">Autofokus po przesunięciu</string>
-    <string name="tg_move_ak">Korekcja trapezu po przesunięciu</string>
     <string name="ok">OK</string>
     <string name="app_not_found">Nie znaleziono aplikacji dla tego przycisku</string>
     <string name="diag_app_version">Wersja aplikacji: %1$s</string>

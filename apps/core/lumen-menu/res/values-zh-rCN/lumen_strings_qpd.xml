@@ -11,7 +11,6 @@
     <string name="lumen_qpd_picture_more">图像设置</string>
     <string name="lumen_qpd_sound_more">全部声音设置</string>
     <string name="lumen_qpd_boost_note">最高亮度。风扇声音会变大。</string>
-    <string name="lumen_qpd_tip_picture">根据观看内容选择模式。</string>
     <string name="lumen_qpd_tip_rear">您和投影仪位于屏幕两侧。</string>
     <string name="lumen_qpd_tip_front">您和投影仪位于屏幕同一侧。</string>
     <string name="lumen_qpd_tip_table">投影仪放在桌面上。</string>

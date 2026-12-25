@@ -8,5 +8,4 @@
     <string name="toast_failed">@string/lumen_could_not_do_that</string>
     <string name="panel_speed_top_note">@string/lumen_top_speed_keystone_correction_is</string>
     <string name="panel_boost">@string/lumen_boost</string>
-    <string name="panel_aspect_original">@string/lumen_original</string>
 </resources>

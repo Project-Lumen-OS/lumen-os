@@ -31,13 +31,11 @@
     <string name="lumen_report_err_server">Есеп серверінде қате шықты. Кейінірек қайталап көріңіз.</string>
     <string name="lumen_report_err_collect">Есепті дайындау мүмкін болмады.</string>
     <string name="lumen_report_retry">Қайталау</string>
-    <string name="lumen_report_auto">Автоматты түрде жіберу</string>
     <string name="lumen_report_queued_title">Есеп кейінірек жіберіледі</string>
     <string name="lumen_report_queued_text">Есеп серверіне қазір қосылу мүмкін емес. Проектор мүмкіндік болғанда есепті өзі жібереді. Сонда оның коды осы жерде шығады.</string>
     <string name="lumen_report_last_auto">Соңғы автоматты есеп</string>
     <string name="lumen_report_heading">Ақау туралы есеп</string>
     <string name="lumen_report_send_sub">Журналдар және проектор күйі</string>
-    <string name="lumen_report_auto_sub">Жүйе немесе Lumen қолданбасы істен шыққанда</string>
     <string name="lumen_report_what">Есепке не кіреді</string>
     <string name="lumen_report_what_sub">Және ешқашан не жіберілмейді</string>
     <string name="lumen_report_inc_devices">HDMI, дыбыс және қуат: құрылғылар мен CEC хабарлары</string>

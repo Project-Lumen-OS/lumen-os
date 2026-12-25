@@ -11,7 +11,6 @@
     <string name="lumen_qpd_picture_more">화면 설정</string>
     <string name="lumen_qpd_sound_more">모든 사운드 설정</string>
     <string name="lumen_qpd_boost_note">최대 밝기입니다. 팬 소리가 커집니다.</string>
-    <string name="lumen_qpd_tip_picture">보는 콘텐츠에 맞는 모드를 고르세요.</string>
     <string name="lumen_qpd_tip_rear">사용자와 프로젝터가 스크린의 서로 반대편에 있습니다.</string>
     <string name="lumen_qpd_tip_front">사용자와 프로젝터가 스크린의 같은 쪽에 있습니다.</string>
     <string name="lumen_qpd_tip_table">프로젝터가 테이블 위에 놓여 있습니다.</string>

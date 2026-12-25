@@ -5,11 +5,6 @@
     <string name="hb_curtain_guide_desc">Déplacez le projecteur pour que l’image dépasse un peu les quatre bords de l’écran, puis lancez la correction.</string>
     <string name="hb_curtain_guide_btn">Lancer le trapèze auto</string>
     <string name="pro_dynamic_black_off_hb">%1$s désactive l’amélioration dynamique du noir</string>
-    <string name="kst_settings_hb">Options du trapèze</string>
-    <string name="kst_enhancement_hb">Correction avancée</string>
-    <string name="kst_size_position_hb">Taille et place de l’image</string>
-    <string name="kst_projection_type_hb">Type de projection</string>
-    <string name="kst_manual_hb">Réglage manuel des coins</string>
     <string name="pro_contrast_hb">Contraste</string>
     <string name="pro_gamma_index_hb">Gamma</string>
     <string name="pro_dyn_black_hb">Renfort des noirs</string>

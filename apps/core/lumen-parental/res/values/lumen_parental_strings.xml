@@ -22,7 +22,6 @@
     <string name="lumen_lp_boot_pin">Password at power on</string>
     <string name="lumen_lp_boot_child">Child mode at power on</string>
     <string name="lumen_lp_change_pin">Change password</string>
-    <string name="lumen_lp_eye">Eye protection</string>
     <string name="lumen_lp_eye_desc">Eye protection is set in the projector settings</string>
     <string name="lumen_lp_pin_enter">Enter the child lock password</string>
     <string name="lumen_lp_pin_hint">Press the arrow buttons on the remote</string>

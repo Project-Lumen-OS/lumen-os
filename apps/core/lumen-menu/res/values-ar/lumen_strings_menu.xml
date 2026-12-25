@@ -29,7 +29,6 @@
     <string name="lumen_m_signal_refresh_note">سريع: قد يحدث تقطع نادر في الصورة</string>
     <string name="lumen_m_hdr_developer">للمطورين</string>
     <string name="lumen_m_power_on_ac">التشغيل التلقائي عند توصيل الكهرباء</string>
-    <string name="lumen_m_power_on_ac_tip">يعمل جهاز العرض تلقائيًا بعد توصيل الكهرباء</string>
     <string name="lumen_m_custom_base">استنادًا إلى</string>
     <string name="lumen_m_custom_delete">حذف المخصص</string>
     <string name="lumen_m_custom_delete_ask">هل تريد حذف وضع الصورة المخصص؟</string>

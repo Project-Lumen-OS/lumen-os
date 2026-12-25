@@ -29,7 +29,6 @@
     <string name="lumen_m_signal_refresh_note">Rápida: podem ocorrer raros saltos da imagem</string>
     <string name="lumen_m_hdr_developer">Para programadores</string>
     <string name="lumen_m_power_on_ac">Ligar e iniciar automaticamente</string>
-    <string name="lumen_m_power_on_ac_tip">Após o arranque, o projetor inicia automaticamente</string>
     <string name="lumen_m_custom_base">Baseado em</string>
     <string name="lumen_m_custom_delete">Eliminar personalizado</string>
     <string name="lumen_m_custom_delete_ask">Eliminar modo de imagem personalizado?</string>

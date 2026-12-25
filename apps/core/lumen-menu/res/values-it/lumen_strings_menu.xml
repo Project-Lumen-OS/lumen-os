@@ -29,7 +29,6 @@
     <string name="lumen_m_signal_refresh_note">Veloce: possibili rari scatti del quadro</string>
     <string name="lumen_m_hdr_developer">Per sviluppatori</string>
     <string name="lumen_m_power_on_ac">Accensione e avvio automatico</string>
-    <string name="lumen_m_power_on_ac_tip">Dopo l\'accensione, il proiettore si avvia automaticamente</string>
     <string name="lumen_m_custom_base">Basato su</string>
     <string name="lumen_m_custom_delete">Eliminare la voce personalizzata</string>
     <string name="lumen_m_custom_delete_ask">Eliminare la modalità immagine personalizzata?</string>

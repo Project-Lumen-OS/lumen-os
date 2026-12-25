@@ -3,9 +3,6 @@
 <resources>
     <string name="search">Пошук</string>
     <string name="settings_button">Налаштування</string>
-    <string name="battery_level">Батарея %1$s</string>
-    <string name="battery_charging">Батарея %1$s, заряджається</string>
-    <string name="battery_plugged">Батарея %1$s, блок живлення підключено</string>
     <string name="row_continue">Продовжити перегляд</string>
     <string name="customize_home">Налаштувати головний екран</string>
     <string name="meta_live_now">Зараз в ефірі</string>
@@ -18,8 +15,6 @@
     <string name="hero_resume">Продовжити</string>
     <string name="hero_more">Докладніше</string>
     <string name="hero_kind_next">Наступна серія</string>
-    <string name="apps_install_usb">Установити з USB</string>
-    <string name="input_wake_hint">Натисніть OK, щоб увімкнути</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">«%1$s» · Готово</string>
     <string name="tile_autofocus">Автофокус</string>
@@ -33,9 +28,7 @@
     <string name="menu_uninstall">Видалити</string>
     <string name="menu_remove_continue">Прибрати з «Продовжити перегляд»</string>
     <string name="cannot_open">Не вдається відкрити</string>
-    <string name="weather">Погода</string>
     <string name="weather_today">Сьогодні</string>
-    <string name="weather_city">Місто</string>
     <string name="weather_show">Показувати погоду</string>
     <string name="wx_clear">ясно</string>
     <string name="wx_partly">мінлива хмарність</string>
@@ -59,13 +52,10 @@
     <string name="voice_hold">Утримуйте кнопку мікрофона, поки говорите</string>
     <string name="kb_title">Клавіатура</string>
     <string name="kb_get_app">Установити клавіатуру: %1$s</string>
-    <string name="kb_no_play">Google Play недоступний. Установіть застосунок-клавіатуру, щоб друкувати своєю мовою.</string>
     <string name="kb_no_store">Установіть застосунок-клавіатуру з USB-накопичувача: Застосунки &gt; Установити з USB.</string>
     <string name="voice_none">Для голосового пошуку потрібен застосунок розпізнавання мовлення. Введіть запит вручну.</string>
     <string name="cz_hidden_apps">Приховані застосунки</string>
     <string name="cz_continue">Продовжити перегляд на головній</string>
-    <string name="cz_continue_sub">Якщо приховати, на головній залишаться лише годинник, дата й погода над живими шпалерами та ваші застосунки. Канали застосунків теж не показуються.</string>
-    <string name="about_version">Lumen Home %1$s</string>
     <string name="safe_mode_title">У Lumen Home сталася помилка</string>
     <string name="safe_mode_desc">Головний екран кілька разів поспіль зупинився, тому показано цей простий список.</string>
     <string name="safe_mode_retry">Спробувати знову</string>

@@ -11,7 +11,6 @@
     <string name="lumen_qpd_picture_more">Ajustes de imagen</string>
     <string name="lumen_qpd_sound_more">Todos los ajustes de sonido</string>
     <string name="lumen_qpd_boost_note">Brillo máximo. Los ventiladores suenan más.</string>
-    <string name="lumen_qpd_tip_picture">Elija un modo según lo que vea.</string>
     <string name="lumen_qpd_tip_rear">Usted y el proyector están a lados opuestos de la pantalla.</string>
     <string name="lumen_qpd_tip_front">Usted y el proyector están del mismo lado de la pantalla.</string>
     <string name="lumen_qpd_tip_table">El proyector está sobre una mesa.</string>

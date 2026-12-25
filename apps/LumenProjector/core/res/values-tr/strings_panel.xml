@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Turkish translation of res/values/strings_panel.xml. -->
 <resources>
-    <string name="panel_image_correction_settings">Düzeltme ayarları</string>
     <string name="panel_reset_keystone_msg">Görüntü düzeltmesiz tam kareye döner. Devam edilsin mi?</string>
     <string name="panel_reset_keystone_done">Yamuk düzeltme sıfırlandı</string>
     <string name="panel_kst_wait">Köşeler okunuyor…</string>
@@ -11,13 +10,11 @@
     <string name="panel_proj_confirm_ceiling">Tavan montajına geçilsin mi? Görüntü ters çevrilir ve gerçek zamanlı yamuk düzeltme gibi bazı işlevler kullanılamaz.</string>
     <string name="panel_pm_performance_msg">Havalandırma deliklerinin kapalı olmadığından ve oda sıcaklığının 25 °C\'yi aşmadığından emin olun. Bu modu uzun süre kullanmayın.</string>
     <string name="panel_boost_3d">3D\'yi kapatıp tekrar deneyin</string>
-    <string name="panel_boost_hot">Projektör Boost için fazla sıcak. Daha sonra tekrar deneyin</string>
     <string name="panel_ultra120_msg">Çıkış 1080p 120 Hz\'e geçer ve görüntü birkaç saniye kararır. HDMI oyunları için bunun yerine oyun modunu kullanın.</string>
     <string name="panel_ultra120_3d">3D\'de kullanılamaz</string>
     <string name="panel_ultra120_hdmi">HDMI girişinde kullanılamaz. Oyun modunu kullanın</string>
     <string name="panel_ultra120_refused">Ultra 120 Hz bu içerik için kullanılamıyor</string>
     <string name="panel_game_hdmi_only">Yalnızca bir HDMI girişi gösterilirken kullanılabilir</string>
-    <string name="panel_ct_blocked_office">Renk sıcaklığı Ofis modunda kullanılamaz</string>
     <string name="panel_picture_reset_msg">Parlaklık, kontrast, doygunluk ve keskinlik varsayılan değerlere döner. Devam edilsin mi?</string>
     <string name="panel_eye_on_msg">Göz koruma açılsın mı? Merceğin önünde biri olduğunda ışık kısılır.</string>
     <string name="panel_eye_off_msg">Göz koruma kapatılsın mı? Merceğin önünde biri olduğunda ışık artık kısılmaz.</string>

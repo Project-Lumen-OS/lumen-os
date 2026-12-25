@@ -19,7 +19,6 @@
     <string name="p6_pic_game_hint">يحدد وضع اللعب الصورة. أوقف وضع اللعب لاختيار وضع صورة آخر.</string>
     <string name="p6_game_off">وضع اللعب متوقف</string>
     <string name="p6_af_fine_tune">اكتمل التركيز. اضغط مطولًا على زر التركيز لضبطه بدقة.</string>
-    <string name="p6_lamp_hint">عند العمل على البطارية يشغّل جهاز العرض توفير الطاقة ويخفض السطوع. رفع السطوع يوقف توفير الطاقة.</string>
     <string name="p6_eco_on_title">تشغيل توفير الطاقة؟</string>
     <string name="p6_eco_on_msg">يخفض توفير الطاقة السطوع والصوت لتدوم البطارية مدة أطول. يُنصح به على حامل البطارية من XGIMI أو مع بنك طاقة.</string>
     <string name="p6_eco_off_title">إيقاف توفير الطاقة؟</string>
@@ -62,8 +61,6 @@
     <string name="p6_light_green">أخضر</string>
     <string name="p6_light_blue">أزرق</string>
     <string name="p6_light_reset">استعادة السطوع الافتراضي</string>
-    <string name="p6_temperature">درجة حرارة جهاز العرض</string>
-    <string name="p6_temperature_value">%1$d °C</string>
     <string name="p6_lens_lunar">القمر</string>
     <string name="p6_lens_dreamscape">عالم الأحلام</string>
     <string name="p6_lens_ripple">تموّج</string>

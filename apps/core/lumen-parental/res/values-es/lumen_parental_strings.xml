@@ -21,7 +21,6 @@
     <string name="lumen_lp_boot_pin">Contraseña al encender</string>
     <string name="lumen_lp_boot_child">Modo infantil al encender</string>
     <string name="lumen_lp_change_pin">Cambiar contraseña</string>
-    <string name="lumen_lp_eye">Protección ocular</string>
     <string name="lumen_lp_eye_desc">La protección ocular se ajusta en los ajustes del proyector</string>
     <string name="lumen_lp_pin_enter">Introduce la contraseña del bloqueo infantil</string>
     <string name="lumen_lp_pin_hint">Pulsa los botones de flecha del mando</string>

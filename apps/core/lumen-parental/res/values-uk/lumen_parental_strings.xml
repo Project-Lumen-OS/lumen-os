@@ -21,7 +21,6 @@
     <string name="lumen_lp_boot_pin">Пароль під час увімкнення</string>
     <string name="lumen_lp_boot_child">Дитячий режим під час увімкнення</string>
     <string name="lumen_lp_change_pin">Змінити пароль</string>
-    <string name="lumen_lp_eye">Захист очей</string>
     <string name="lumen_lp_eye_desc">Захист очей налаштовується в налаштуваннях проєктора</string>
     <string name="lumen_lp_pin_enter">Введіть пароль дитячого замка</string>
     <string name="lumen_lp_pin_hint">Натискайте кнопки зі стрілками на пульті</string>

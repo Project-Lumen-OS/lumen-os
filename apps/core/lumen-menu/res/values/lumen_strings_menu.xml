@@ -39,7 +39,6 @@
     <string name="lumen_m_panel_ct_d65" translatable="false">D65</string>
     <string name="lumen_m_panel_dts_vx" translatable="false">DTS Virtual:X</string>
     <string name="lumen_m_panel_eye">@string/lumen_eye_protection</string>
-    <string name="lumen_m_panel_eye_desc">@string/lumen_the_light_is_dimmed_when</string>
     <string name="lumen_m_panel_fit_now">@string/lumen_fit_to_screen_now</string>
     <string name="lumen_m_panel_fit_screen">@string/lumen_fit_to_the_screen</string>
     <string name="lumen_m_panel_game_mode">@string/lumen_game_mode</string>
@@ -53,7 +52,6 @@
     <string name="lumen_m_panel_manual_keystone">@string/lumen_manual_keystone</string>
     <string name="lumen_m_panel_medium">@string/lumen_medium</string>
     <string name="lumen_m_panel_memc">@string/lumen_motion_smoothing</string>
-    <string name="lumen_m_panel_move_af">@string/lumen_autofocus_after_moving</string>
     <string name="lumen_m_panel_obstacle">@string/lumen_obstacle_avoidance</string>
     <string name="lumen_m_panel_off">@string/lumen_off</string>
     <string name="lumen_m_panel_on">@string/lumen_on</string>
@@ -67,7 +65,6 @@
     <string name="lumen_m_panel_pm_performance">@string/lumen_performance</string>
     <string name="lumen_m_panel_pm_sport">@string/lumen_sport</string>
     <string name="lumen_m_panel_pm_standard">@string/lumen_standard</string>
-    <string name="lumen_m_panel_power_on_af">@string/lumen_autofocus_at_power_on</string>
     <string name="lumen_m_panel_power_on_keystone">@string/lumen_auto_keystone_at_power_on</string>
     <string name="lumen_m_panel_pq_brightness">@string/lumen_brightness</string>
     <string name="lumen_m_panel_pq_contrast">@string/lumen_contrast</string>
@@ -78,7 +75,6 @@
     <string name="lumen_m_panel_proj_rear">@string/lumen_rear_projection</string>
     <string name="lumen_m_panel_proj_table">@string/lumen_table</string>
     <string name="lumen_m_panel_projection_mode">@string/lumen_projection_mode</string>
-    <string name="lumen_m_panel_projector_settings">@string/lumen_projector_settings</string>
     <string name="lumen_m_panel_rt_keystone">@string/lumen_real_time_keystone</string>
     <string name="lumen_m_panel_sec_game">@string/lumen_game_hdmi</string>
     <string name="lumen_m_panel_sec_general">@string/lumen_general</string>
@@ -159,7 +155,6 @@
     <string name="lumen_m_signal_refresh_note">Fast: rare frame stutter is possible</string>
     <string name="lumen_m_hdr_developer">For developers</string>
     <string name="lumen_m_power_on_ac">Power on auto boot</string>
-    <string name="lumen_m_power_on_ac_tip">Projector automatically boots after power is connected</string>
     <string name="lumen_m_custom_base">Based on</string>
     <string name="lumen_m_custom_delete">Delete custom</string>
     <string name="lumen_m_custom_delete_ask">Delete custom picture mode?</string>

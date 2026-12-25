@@ -3,9 +3,6 @@
 <resources>
     <string name="search">Іздеу</string>
     <string name="settings_button">Параметрлер</string>
-    <string name="battery_level">Батарея %1$s</string>
-    <string name="battery_charging">Батарея %1$s, зарядталуда</string>
-    <string name="battery_plugged">Батарея %1$s, қуат адаптері қосулы</string>
     <string name="row_continue">Көруді жалғастыру</string>
     <string name="customize_home">Басты экранды баптау</string>
     <string name="meta_live_now">Қазір эфирде</string>
@@ -18,8 +15,6 @@
     <string name="hero_resume">Жалғастыру</string>
     <string name="hero_more">Толығырақ</string>
     <string name="hero_kind_next">Келесі бөлім</string>
-    <string name="apps_install_usb">USB-ден орнату</string>
-    <string name="input_wake_hint">Қосу үшін OK басыңыз</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">«%1$s» · Дайын</string>
     <string name="tile_autofocus">Автофокус</string>
@@ -33,9 +28,7 @@
     <string name="menu_uninstall">Жою</string>
     <string name="menu_remove_continue">«Көруді жалғастыру» ішінен алу</string>
     <string name="cannot_open">Ашу мүмкін емес</string>
-    <string name="weather">Ауа райы</string>
     <string name="weather_today">Бүгін</string>
-    <string name="weather_city">Қала</string>
     <string name="weather_show">Ауа райын көрсету</string>
     <string name="wx_clear">ашық</string>
     <string name="wx_partly">ауыспалы бұлтты</string>
@@ -59,13 +52,10 @@
     <string name="voice_hold">Сөйлеген кезде микрофон түймесін басып тұрыңыз</string>
     <string name="kb_title">Пернетақта</string>
     <string name="kb_get_app">Пернетақта орнату: %1$s</string>
-    <string name="kb_no_play">Google Play қолжетімсіз. Өз тіліңізде теру үшін пернетақта қолданбасын орнатыңыз.</string>
     <string name="kb_no_store">Пернетақта қолданбасын USB жинақтағышынан орнатыңыз: Қолданбалар &gt; USB-ден орнату.</string>
     <string name="voice_none">Дауыспен іздеу үшін сөйлеуді тану қолданбасы керек. Сұрауды теріп жазыңыз.</string>
     <string name="cz_hidden_apps">Жасырын қолданбалар</string>
     <string name="cz_continue">Басты бетте көруді жалғастыру</string>
-    <string name="cz_continue_sub">Жасырсаңыз, басты бетте тек тірі тұсқағаз үстіндегі сағат, күн мен ауа райы және қолданбаларыңыз қалады. Қолданба арналары да көрсетілмейді.</string>
-    <string name="about_version">Lumen Home %1$s</string>
     <string name="safe_mode_title">Lumen Home қатесі орын алды</string>
     <string name="safe_mode_desc">Басты экран бірнеше рет қатарынан тоқтады, сондықтан орнына осы қарапайым тізім көрсетілді.</string>
     <string name="safe_mode_retry">Қайталау</string>

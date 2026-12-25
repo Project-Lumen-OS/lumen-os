@@ -70,7 +70,6 @@
     <string name="lumen_gm_hint_first">Під час гри утримуйте кнопку налаштувань, щоб відкрити це меню</string>
     <string name="lumen_gm_kind_console">приставка</string>
     <string name="lumen_gm_kind_computer">комп\'ютер</string>
-    <string name="lumen_gm_licences_d">Автори матеріалів, які використовує Lumen OS</string>
     <string name="lumen_gm_credits_intro">Зображення геймпадів в ігровому меню зроблено з цих 3D моделей:</string>
     <string name="lumen_gm_so_value">Налаштувати</string>
     <string name="lumen_gm_so_move">▲▼ Налаштувати положення</string>

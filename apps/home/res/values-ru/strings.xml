@@ -3,9 +3,6 @@
 <resources>
     <string name="search">Поиск</string>
     <string name="settings_button">Настройки</string>
-    <string name="battery_level">Батарея %1$s</string>
-    <string name="battery_charging">Батарея %1$s, заряжается</string>
-    <string name="battery_plugged">Батарея %1$s, адаптер питания подключён</string>
     <string name="row_continue">Продолжить просмотр</string>
     <string name="customize_home">Настроить главный экран</string>
     <string name="meta_live_now">Сейчас в эфире</string>
@@ -18,8 +15,6 @@
     <string name="hero_resume">Продолжить</string>
     <string name="hero_more">Подробнее</string>
     <string name="hero_kind_next">Следующая серия</string>
-    <string name="apps_install_usb">Установить с USB</string>
-    <string name="input_wake_hint">Нажмите OK, чтобы включить</string>
     <string name="cast_chromecast">Chromecast built-in</string>
     <string name="cast_ready">«%1$s» · Готово</string>
     <string name="tile_autofocus">Автофокус</string>
@@ -33,9 +28,7 @@
     <string name="menu_uninstall">Удалить</string>
     <string name="menu_remove_continue">Убрать из «Продолжить просмотр»</string>
     <string name="cannot_open">Не удаётся открыть</string>
-    <string name="weather">Погода</string>
     <string name="weather_today">Сегодня</string>
-    <string name="weather_city">Город</string>
     <string name="weather_show">Показывать погоду</string>
     <string name="wx_clear">ясно</string>
     <string name="wx_partly">переменная облачность</string>
@@ -59,13 +52,10 @@
     <string name="voice_hold">Удерживайте кнопку микрофона, пока говорите</string>
     <string name="kb_title">Клавиатура</string>
     <string name="kb_get_app">Установить клавиатуру: %1$s</string>
-    <string name="kb_no_play">Google Play недоступен. Установите приложение-клавиатуру, чтобы печатать на своём языке.</string>
     <string name="kb_no_store">Установите приложение-клавиатуру с USB-накопителя: Приложения &gt; Установить с USB.</string>
     <string name="voice_none">Для голосового поиска нужно приложение распознавания речи. Введите запрос вручную.</string>
     <string name="cz_hidden_apps">Скрытые приложения</string>
     <string name="cz_continue">Продолжить просмотр на главной</string>
-    <string name="cz_continue_sub">Если скрыть, на главной останутся только часы, дата и погода над живыми обоями и ваши приложения. Каналы приложений тоже не показываются.</string>
-    <string name="about_version">Lumen Home %1$s</string>
     <string name="safe_mode_title">В Lumen Home произошла ошибка</string>
     <string name="safe_mode_desc">Главный экран несколько раз подряд остановился, поэтому показан этот простой список.</string>
     <string name="safe_mode_retry">Повторить</string>

@@ -21,7 +21,6 @@
     <string name="lumen_lp_boot_pin">Пароль при включении</string>
     <string name="lumen_lp_boot_child">Детский режим при включении</string>
     <string name="lumen_lp_change_pin">Изменить пароль</string>
-    <string name="lumen_lp_eye">Защита глаз</string>
     <string name="lumen_lp_eye_desc">Защита глаз настраивается в настройках проектора</string>
     <string name="lumen_lp_pin_enter">Введите пароль детского замка</string>
     <string name="lumen_lp_pin_hint">Нажимайте кнопки со стрелками на пульте</string>

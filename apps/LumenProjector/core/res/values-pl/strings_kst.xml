@@ -6,10 +6,7 @@
     <string name="kst_reason_check">Projektor odrzuca każde sprawdzenie rogów</string>
     <string name="kst_outside_title">Najpierw potrzebny reset</string>
     <string name="kst_reset_first">Przytrzymaj OK, aby wrócić do pełnego obrazu</string>
-    <string name="panel_optical_zoom_summary">Rozmiar obrazu bez utraty ostrości. Automatyczna korekcja trapezu i „Dopasowanie do ekranu” znowu zmieniają zoom.</string>
-    <string name="zoom_hint">W prawo: większy · W lewo: mniejszy · Wstecz: gotowe</string>
     <string name="zoom_refused">Projektor nie przesunął zoomu</string>
     <string name="zoom_unavailable">Zoom optyczny jest teraz niedostępny</string>
-    <string name="zoom_reset_hint">Menu: resetuj zoom (największy obraz)</string>
     <string name="zoom_reset_done">Zoom zresetowany</string>
 </resources>

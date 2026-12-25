@@ -21,7 +21,6 @@
     <string name="lumen_lp_boot_pin">전원 켤 때 비밀번호</string>
     <string name="lumen_lp_boot_child">전원 켤 때 어린이 모드</string>
     <string name="lumen_lp_change_pin">비밀번호 변경</string>
-    <string name="lumen_lp_eye">눈 보호</string>
     <string name="lumen_lp_eye_desc">눈 보호는 프로젝터 설정에서 바꿉니다</string>
     <string name="lumen_lp_pin_enter">어린이 잠금 비밀번호 입력</string>
     <string name="lumen_lp_pin_hint">리모컨의 화살표 버튼을 누르세요</string>

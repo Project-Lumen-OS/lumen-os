@@ -2,7 +2,6 @@
 <!-- Module "remote" strings. English base; translations go to
      values-<lang>/strings_remote.xml. Prefix every name with "remote_". -->
 <resources>
-
     <!-- Notification card titles / descriptions (RemoteAutoPair). -->
     <string name="lumen_remote_connected">Remote connected</string>
     <string name="lumen_remote_pairing">Pairing the remote…</string>
@@ -14,6 +13,4 @@
     <string name="lumen_remote_pair_not_found">Remote not found</string>
     <string name="lumen_remote_pair_failed">Could not pair the remote</string>
     <string name="lumen_remote_bt_off">Bluetooth is off</string>
-    <!-- Optional quick-panel / settings item that calls RemoteAutoPair.startPairing. -->
-    <string name="lumen_remote_pair_action">Pair remote</string>
 </resources>

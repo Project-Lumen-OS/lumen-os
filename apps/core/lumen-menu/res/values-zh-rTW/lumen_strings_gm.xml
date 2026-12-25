@@ -70,7 +70,6 @@
     <string name="lumen_gm_hint_first">遊戲時長按設定鍵可開啟此選單</string>
     <string name="lumen_gm_kind_console">遊戲機</string>
     <string name="lumen_gm_kind_computer">電腦</string>
-    <string name="lumen_gm_licences_d">Lumen OS 所用素材的作者</string>
     <string name="lumen_gm_credits_intro">遊戲選單中的手把圖片來自以下 3D 模型：</string>
     <string name="lumen_gm_so_value">調整</string>
     <string name="lumen_gm_so_move">▲▼ 調整位置</string>
