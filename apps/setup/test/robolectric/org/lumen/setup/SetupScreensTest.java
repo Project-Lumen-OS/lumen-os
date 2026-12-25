@@ -142,6 +142,30 @@ public final class SetupScreensTest {
         for (String f : Legible.faults(page)) faults.add(where + ": " + f);
     }
 
+    /** The remote is Bluetooth only: until it is paired nothing else can be done with it. Then the words, the look, the network, and the end. */
+    @Test
+    public void theWizardGoesFromTheRemoteToTheEnd() throws Exception {
+        speak("");
+        SetupActivity a = open();
+        List<String> way = new ArrayList<>();
+        while (true) {
+            String step = a.current().id();
+            assertWithMessage("twice: " + way).that(way).doesNotContain(step);
+            way.add(step);
+            View f = page(a).findFocus();
+            assertWithMessage(step + ": the focus of the first key").that(f).isNotNull();
+            assertWithMessage(step + ": on something to press").that(f.isClickable() && f.isShown() && f.isEnabled()).isTrue();
+            if (step.equals(DoneStep.ID)) break;
+            a.next("next");
+            idle(600);
+        }
+        assertThat(way.get(0)).isEqualTo(RemoteStep.ID);
+        assertThat(way).containsAtLeast(RemoteStep.ID, WelcomeStep.ID, ThemeStep.ID, NetworkStep.ID, DoneStep.ID).inOrder();
+        a.back();
+        idle(600);
+        assertThat(a.current().id()).isEqualTo(way.get(way.size() - 2));
+    }
+
     /** The way out for somebody who holds BACK for 8 s: letting go of it is no answer, and nothing is skipped by a double OK. */
     @Test
     public void theHiddenSkipAsksAndStartsOnCancel() throws Exception {

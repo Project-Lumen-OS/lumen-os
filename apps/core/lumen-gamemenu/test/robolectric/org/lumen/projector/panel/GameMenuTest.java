@@ -5,10 +5,13 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 
 import java.io.File;
@@ -42,6 +45,7 @@ import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 /** When the game menu opens: the held gear and the key of a remote through the projector menu, and once by itself. */
 @RunWith(RobolectricTestRunner.class)
@@ -55,13 +59,13 @@ public final class GameMenuTest {
     /** A projector whose HDMI input and game mode the test sets. */
     private static final class Projector implements GameMenu.Io {
         int port = 1;
-        boolean game = true;
+        boolean game = true, console;
 
         @Override public void read(int port, Consumer<GameMenu.Snap> cb) { cb.accept(new GameMenu.Snap()); }
         @Override public void apply(String key, int value, int port, GameMenu.ApplyResult cb) { throw new AssertionError("nothing is changed"); }
         @Override public void fullFrame(Consumer<Boolean> cb) { cb.accept(true); }
         @Override public int activePort() { return port; }
-        @Override public boolean isConsolePort(int port) { return false; }
+        @Override public boolean isConsolePort(int port) { return console; }
         @Override public void gameRunning(Consumer<Boolean> cb) { cb.accept(game); }
         @Override public void fps(Consumer<Integer> cb) { cb.accept(-1); }
     }
@@ -109,12 +113,15 @@ public final class GameMenuTest {
         GameMenuEntry.set(null);
         GameMenu.sIo = null;
         GameMenu.Watch.sInstance = null;
+        Gm3dGate.sBroken = false;
     }
 
     @After
     public void close() {
+        projector.game = false;                                // else the menu shows itself for the first game now
         windows.dismissAll();
         idle(2_000);
+        assertThat(GameMenu.isShowing()).isFalse();
     }
 
     private static void idle(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
@@ -222,6 +229,40 @@ public final class GameMenuTest {
         assertThat(fallbacks).isEqualTo(1);
         idle(10_000);
         assertThat(GameMenu.isShowing()).isFalse();
+    }
+
+    private static <T extends View> T find(View v, Class<T> type) {
+        if (type.isInstance(v)) return type.cast(v);
+        for (int i = 0; v instanceof ViewGroup && i < ((ViewGroup) v).getChildCount(); i++) {
+            T t = find(((ViewGroup) v).getChildAt(i), type);
+            if (t != null) return t;
+        }
+        return null;
+    }
+
+    private static void draw(View v) { v.draw(new Canvas(Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888))); }
+
+    /** The controller of a console turns on the GPU. Without a first frame the card shows the pictures of it, and after a failure the next menu does not try. */
+    @Test
+    public void aControllerThatTheGpuDoesNotDrawIsShownInPictures() throws Exception {
+        projector.console = true;
+        MenuController menu = start();
+        holdGear(menu);
+        GmStage stage = find(windows.current().rootView(), GmStage.class);
+        Gm3dGate gate = ReflectionHelpers.getField(stage.view, "gate");
+        idle(Gm3dGate.READY_MS);                               // no model in this app, or no first frame of it in time
+        draw(stage.view);
+        assertThat(gate.frames()).isTrue();
+        assertThat(stage.model.getVisibility()).isEqualTo(View.INVISIBLE);
+        holdGear(menu);
+        assertThat(GameMenu.isShowing()).isFalse();
+        assertThat(ReflectionHelpers.<Boolean>getField(stage.model, "released")).isTrue();       // nothing of it stays on the GPU
+
+        stage.view.onModelFailed("ps", "no EGL", true);
+        holdGear(menu);
+        assertThat(GameMenu.isShowing()).isTrue();
+        assertThat(find(windows.current().rootView(), GmStage.class)).isNull();
+        assertThat(find(windows.current().rootView(), GmView.class)).isNotNull();
     }
 
     /** CC BY 4.0: the pictures are in the app, so their authors are named, also on a unit that cannot open the game menu. */
