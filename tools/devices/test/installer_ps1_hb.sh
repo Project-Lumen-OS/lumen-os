@@ -717,7 +717,7 @@ expect_cmds "$F getvar all;$F create-logical-partition lumen_blobs_$SL 4194304;$
 end
 
 begin flash_blobs_write_fails
-dev_stock; touch "$FB/flash_fail_z9x_blobs_$SL"; inst 'ERASE\n\n' -Ip "$ADDR" flash
+dev_stock; touch "$FB/flash_fail_lumen_blobs_$SL"; inst 'ERASE\n\n' -Ip "$ADDR" flash
 expect_rc 1; expect_out "lumen_blobs_$SL was not written. System was not touched. Nothing was written."
 expect_cmds "$F getvar all;$F create-logical-partition lumen_blobs_$SL 4194304;$F flash lumen_blobs_$SL backup/$BLOBN;$F reboot;"
 end

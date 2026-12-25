@@ -38,7 +38,7 @@ private val profile = """
     miracast = '1'
     [catalog]
     restore_file = 'ONE.bin'
-    restore_files = 'v1.0.1:5:https://x/a/ONE.bin v1.0.2:5:https://x/b/ONE.bin'
+    restore_files = 'v1.0.1:5:https://example.com/a/ONE.bin v1.0.2:5:https://example.com/b/ONE.bin'
     restore_stock = 'O0001:v1.0.1>v1.0.1,v1.0.2>v1.0.2'
     [installer]
     profile = 'o0001'
@@ -208,8 +208,8 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("[device] phone_remote is [205, v2.5], and the stock says [206, v2.5]", change = with(FACTS, "v2.5 205", "v2.5 206"))
         named("the hash that the app expects on O0001 v1.0.1 is null", firmware = Fake(hash = null))
         named("remotes.tsv does not say that the stock of O0001 has the remote 000d:3842", change = with(FACTS, "000d:3841", "000d:3842"))
-        named("[catalog] restore_file is ONE.bin, and the stock says TWO.bin", "restore_files: v1.0.1:5:https://x/a/ONE.bin is not TWO.bin", "restore_files: v1.0.2:5:https://x/b/ONE.bin is not TWO.bin", change = with(FACTS, "restore_bin\tONE.bin", "restore_bin\tTWO.bin"))
-        named("restore_files: v1.0.3:5:https://x/b/ONE.bin is not ONE.bin of a stock", "goes back to v1.0.2, which has no file", change = with("$ONE/model.toml", "v1.0.2:5", "v1.0.3:5"))
+        named("[catalog] restore_file is ONE.bin, and the stock says TWO.bin", "restore_files: v1.0.1:5:https://example.com/a/ONE.bin is not TWO.bin", "restore_files: v1.0.2:5:https://example.com/b/ONE.bin is not TWO.bin", change = with(FACTS, "restore_bin\tONE.bin", "restore_bin\tTWO.bin"))
+        named("restore_files: v1.0.3:5:https://example.com/b/ONE.bin is not ONE.bin of a stock", "goes back to v1.0.2, which has no file", change = with("$ONE/model.toml", "v1.0.2:5", "v1.0.3:5"))
         named("[catalog] restore_stock of O0001 is [v1.0.1], and the stock says [v1.0.1, v1.0.2]", change = with("$ONE/model.toml", ",v1.0.2>v1.0.2", ""))
         named("$FACTS: \"facts a b c\" is no kind, key, value and evidence", change = with(FACTS, "# what", "facts\ta\tb\tc\n# what"))
     },
