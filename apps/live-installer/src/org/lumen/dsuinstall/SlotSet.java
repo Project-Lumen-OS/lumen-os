@@ -161,7 +161,7 @@ final class SlotSet {
     /** the characters [0-9A-Za-z._-] after the first ASCII key in the first size bytes, null when the key is absent */
     static String text(Blk b, long size, String key) throws IOException {
         byte[] k = key.getBytes(StandardCharsets.US_ASCII);
-        long at = find(b, 0, size, k, false);
+        long at = find(b, size, k);
         if (at < 0) return null;
         byte[] v = b.read(at + k.length, (int) Math.min(64, size - at - k.length));
         int n = 0;
@@ -169,16 +169,14 @@ final class SlotSet {
         return n == 0 ? null : new String(v, 0, n, StandardCharsets.US_ASCII);
     }
 
-    /** the offset of the first k in [from, to) (digitAfter: only where a digit follows it), -1 when none */
-    static long find(Blk b, long from, long to, byte[] k, boolean digitAfter) throws IOException {
-        int need = k.length + (digitAfter ? 1 : 0);
-        for (long off = from; off + need <= to; off += CHUNK) {
-            int n = (int) Math.min(CHUNK + need - 1, to - off);
+    /** the offset of the first k in the first size bytes, -1 when none */
+    private static long find(Blk b, long size, byte[] k) throws IOException {
+        for (long off = 0; off + k.length <= size; off += CHUNK) {
+            int n = (int) Math.min(CHUNK + k.length - 1, size - off);
             byte[] w = b.read(off, n);
             outer:
-            for (int i = 0; i + need <= n; i++) {
+            for (int i = 0; i + k.length <= n; i++) {
                 for (int j = 0; j < k.length; j++) if (w[i + j] != k[j]) continue outer;
-                if (digitAfter && (w[i + k.length] < '0' || w[i + k.length] > '9')) continue;
                 return off + i;
             }
         }
