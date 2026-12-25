@@ -25,7 +25,7 @@
     <string name="beta_off">@string/lumen_off_2</string>
     <string name="beta_hint">Beta versions come earlier but are tested less. When you turn them off, your version stays until a newer regular version is out.</string>
     <!-- anonymous statistics (Stats): the row uses beta_on / beta_off for On / Off; stats_hint is the disclosure,
-         the same list as the setup wizard (done_stats_note) and the projector settings (stats_note) -->
+         the same list as in the setup wizard (done_stats_note) -->
     <string name="stats_hint">@string/lumen_at_every_start_and_once</string>
     <!-- the one-time statistics notice after an update (NoticeActivity); notice_where: %1$s = app_name -->
     <string name="notice_title">Anonymous statistics</string>

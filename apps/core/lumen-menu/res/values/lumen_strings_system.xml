@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <!-- lumen-menu labels of stock rows the X50 family adds: the key sound switch and the HDMI app's
-     settings row (the Z9X app's cec_hdmi_options with its translations), the colour vision choice and
+     settings row, the colour vision choice and
      the system temperature (stock General and About rows, own wording) -->
 <resources>
     <string name="lumen_m_sound_key_tone">Button sounds</string>

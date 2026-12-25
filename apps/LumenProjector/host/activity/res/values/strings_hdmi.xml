@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- x50-hdmi rows (Menu.Row SOUND_OUTPUT .. HDMI_INPUTS): the texts of the core (apps/LumenProjector/core), reused as is.
-     hdmi_only (t15): the short value of the core's panel_tile_hdmi_only, so a row keeps its title.
-     allm_signal / allm_device (t16): the core's panel_allm_signal / panel_allm_device, the ALLM row values. -->
+<!-- The sound output and HDMI rows (MenuRow.SOUND_OUTPUT to HDMI_INPUTS). hdmi_only is a short value, so a row keeps
+     its title; allm_signal and allm_device are the values of the ALLM row. -->
 <resources>
     <string name="row_earc" translatable="false">eARC</string>
     <string name="section_hdmi">@string/lumen_hdmi_settings</string>
