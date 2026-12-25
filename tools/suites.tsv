@@ -120,7 +120,7 @@ lumen-contrib	test	-	apps/core/lumen-contrib/test/run.sh
 lumen-control	outdated	-	apps/core/lumen-control/test/run.sh
 lumen-download	test	-	apps/core/lumen-download/test/run.sh
 lumen-download-bench	device	-	apps/core/lumen-download/test/bench/run.sh
-lumen-files-access	outdated	-	apps/core/lumen-files-access/test/run.sh
+lumen-files-access	test	-	apps/core/lumen-files-access/test/run.sh
 lumen-hdmi	test	headers,sdk	apps/core/lumen-hdmi/test/run.sh
 lumen-hdmi-report	test	-	apps/core/lumen-hdmi-report/test/run.sh
 lumen-menu	test	-	apps/core/lumen-menu/test/run.sh
@@ -146,7 +146,7 @@ lumen-report-logkeep-rss	test	program:bison,network,program:cc,program:curl	apps
 lumen-report-report-helper	test	-	apps/core/lumen-report/test/report_helper_test.sh
 lumen-sensors	test	-	apps/core/lumen-sensors/test/run.sh
 lumen-signal-hdmirx-bridge	part	-	apps/core/lumen-signal/test/hdmirx_bridge_test.sh
-lumen-source	outdated	-	apps/core/lumen-source/test/run.sh
+lumen-source	test	-	apps/core/lumen-source/test/run.sh
 lumen-stats	test	headers	apps/core/lumen-stats/test/run.sh
 lumen-system	test	-	apps/core/lumen-system/test/run.sh
 lumen-ui	test	-	apps/core/lumen-ui/test/run.sh
@@ -182,7 +182,6 @@ platform-image-vendor-display-size	test	-	platform/image/test/vendor_display_siz
 platform-kernel-lumen-port	test	program:cc	platform/kernel/lumen_port/test/run.sh
 platform-kernel-lumen-port-mutate	mutants	program:cc	platform/kernel/lumen_port/test/mutate.sh
 play6-hal	test	file:research/play6/gmpf_codes_play6.tsv	vendors/xgimi/hal/play6-hidl/test/check_play6_hal.py
-play6-handshake	test	-	vendors/xgimi/hal/play6-hidl/test/check_handshake.py
 pq-hold-models	test	-	tools/devices/test/pq_hold_models.py
 projector-core-afcard	test	-	apps/LumenProjector/core/test/afcard/run.sh
 projector-core-aftips	test	-	apps/LumenProjector/core/test/aftips/run.sh

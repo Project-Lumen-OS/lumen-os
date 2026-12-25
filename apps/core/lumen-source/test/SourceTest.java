@@ -16,7 +16,9 @@ public final class SourceTest {
 
     public static void main(String[] a) throws Exception {
         TreeMap<String, SourceRule> models = models(new File(System.getProperty("gsi"), "devices"));
-        ok(models.size() == 27, "27 projector models carry source.tsv: " + models.keySet());
+        Set<String> menus = new HashSet<>();
+        for (File d : new File(System.getProperty("gsi"), "devices").listFiles()) if (new File(d, "menu.json").isFile()) menus.add(d.getName());
+        ok(!menus.isEmpty() && models.keySet().equals(menus), "every model with a menu carries source.tsv: " + models.keySet());
         for (String c : models.keySet()) {
             SourceRule r = models.get(c);
             boolean play6 = c.equals("g0058");
