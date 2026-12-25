@@ -11,7 +11,6 @@
 # .ps1), runs the suites and stores the outputs under OUTDIR/<suite>/NNNNN (the suite's temp dir written as <W>, the
 # clock of each line as HH:MM:SS) and the suite's own log as OUTDIR/<suite>.log. The suites run one after another;
 # SUITE names a subset (default: every installer suite of the tree; the ps1 ones say 'skip' without pwsh).
-# (installer_x50_image.sh needs a real X50 image folder: run it on its own.)
 # Each capture is the output, its exit status and the fake adb and fastboot call logs of the suite at that moment ($FB/adb.log,
 # $FB/fb.log), so a refactor proves both the words the user saw and the calls made to the projector.
 # compare: every captured output of A must equal the one of B with the same number (the clock, dates in file names,

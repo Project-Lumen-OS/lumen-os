@@ -117,7 +117,7 @@ check_pair() {
   vp=$(conf "$dc" "$DEV" VERSION_PROP); [ -n "$vp" ] || die "devices.conf has no $DEV.VERSION_PROP"
   v=$(image_prop "$img" "$fs" "$vp")
   [ -n "$v" ] || die "cannot read $vp from $name (not a $fs system image?)"
-  [ "$v" = "$VER" ] || die "$name holds $vp=$v but is named $VER: the installer refuses such an image (give the image the version of its name: release_image.sh, or --version of swap_sf_into_image.sh / add_aic_to_image.sh)"
+  [ "$v" = "$VER" ] || die "$name holds $vp=$v but is named $VER: the installer refuses such an image"
   read -r lp lv <<< "$(conf "$dc" "$DEV" LUMEN_PROP)"
   if [ -n "${lp:-}" ]; then
     got=$(image_prop "$img" "$fs" "$lp")

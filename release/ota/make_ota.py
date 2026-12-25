@@ -7,11 +7,10 @@ go through update_engine. One program: one payload builder, one finisher, one ST
     make_ota.py [--device CODENAME [--root DIR]] finish ...      insert the signing computer's signatures, write the package
 
 Which model, which rules (tools/release/README.md):
-- no --device: the Z9X (g0082, no ota.conf; tools/devices/ota.py calls it so). Props ro.lumen.*, --super-group and
+- no --device: the Z9X (g0082, no ota.conf). Props ro.lumen.*, --super-group and
   --timestamp on the command line, the certificate by --cert, the private / clean-delta variants and the editions
   (section Z9X);
-- --device CODENAME (--device and --root may also follow the subcommand: tools/devices/ota.py passes them there): a
-  model with devices/<codename>/ota.conf (HB, X50 family, TITAN): wire id, super group, VABC, signature size, scanner,
+- --device CODENAME: a model with devices/<codename>/ota.conf (HB, X50 family, TITAN): wire id, super group, VABC, signature size, scanner,
   tags and channels come from the registry and ota.conf (section --device).
 Runs where the OTA host tools are: delta_generator from $DELTA_GENERATOR, PATH, ~/lumen-builder-backup/otatools/bin
 (LD_LIBRARY_PATH=<its folder>/../lib64 set here), ~/otatools/bin or ~/lineage/out/host/linux-x86/bin (build it once
@@ -504,9 +503,6 @@ def device_parser():
     f = sp.add_parser("finish")
     f.add_argument("--out", required=True)
     f.add_argument("--name", help="the package name (only the one it must have)")
-    for p in (u, f):
-        p.add_argument("--device", default=argparse.SUPPRESS)
-        p.add_argument("--root", default=argparse.SUPPRESS)
     return ap
 
 

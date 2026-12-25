@@ -17,16 +17,11 @@
 #
 # OTA cases: ota_wire_id must equal installer_id; ota_conf takes only yes,
 # and only with ota_engine=update_engine; for ota_conf=yes check-wire reads devices/<codename>/ota.conf (missing,
-# another wire id or two wire_id lines: red), without it the tools' own literals; ota.py runs the release/ota tool
-# with --device for ota_conf=yes and fails for a missing tool. The horse_popular route of the real tree: every case of
-# fixtures/ota_route/*.cases gives the same stdout, stderr and exit code (cmp) through ota.py as through the
-# release/ota program itself, --help included, and --dry-run prints exactly the command release/ota gets.
+# another wire id or two wire_id lines: red), without it the tools' own literals.
 set -u
 D=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$D/../.." && pwd)
-FX=$D/test/fixtures/ota_route
 py() { python3 -B "$D/devices.py" "$@"; }
-ota() { python3 -B "$D/ota.py" "$@"; }
 W=$(mktemp -d "${TMPDIR:-/tmp}/devices_test.XXXXXX")
 trap 'rm -rf "$W"' EXIT
 PASS=0 FAIL=0
@@ -274,7 +269,7 @@ assert devices.identify(devices.ROOT, "horse_popular", "G0082")["codename"] == "
 expect real_identify_rs30 0 test "$(cd "$G" && py identify horse_popular G0155)" = "$(printf 'g0155\tsupported')"
 expect real_rs30_profile_unfinished 0 sh -c 'cd "$2" && python3 -B "$1/devices.py" check-installer | grep -q "installer id rs30: NOT FINISHED, TODO for "' sh "$D" "$G"
 
-# ---- OTA: one id per device, ota_conf=yes, the wire id in ota.conf, the ota.py route
+# ---- OTA: one id per device, ota_conf=yes, the wire id in ota.conf
 ue() { # dir codename wire_id [ota_conf value]: the device gets update_engine OTA
   sed -i.bak -e 's/^ota_engine=.*/ota_engine=update_engine/' -e "s/^ota_wire_id=.*/ota_wire_id=$3/" \
     "$1/devices/$2/device.conf"
@@ -313,54 +308,6 @@ neutral "$R"; ue "$R" beta_two tb
 expect ota_no_conf_needs_literals 1 py --root "$R" check-wire
 mkdir -p "$R/release/ota"; echo 'md = "pre-device=tb\n"' > "$R/release/ota/make_ota.py"; echo '"device": "tb"' > "$R/release/ota/make_manifest.py"
 expect ota_no_conf_literals 0 py --root "$R" check-wire
-neutral "$R"
-expect ota_py_neutral_manifest 0 test "$(ota --root "$R" --device alpha_one manifest --out x 2>&1)" = \
-  "make_manifest.py --device alpha_one --out x"
-expect ota_py_neutral_payload 0 test "$(ota --root "$R" --device alpha_one payload --new a.img 2>&1)" = \
-  "make_ota.py unsigned --device alpha_one --new a.img"
-expect ota_py_neutral_finish 0 test "$(ota --root "$R" --device alpha_one finish --out d 2>&1)" = \
-  "make_ota.py finish --device alpha_one --out d"
-expect ota_py_neutral_dry_run 0 test "$(ota --root "$R" --device alpha_one --dry-run manifest --out x | sed -n '3,$p')" = \
-  "$(printf '%s\n' "$(python3 -c 'import os, sys; print(os.path.abspath(sys.argv[1]))' "$R")/release/ota/make_manifest.py" \
-  --device alpha_one --out x)"
-expect ota_py_none_stops 1 ota --root "$R" --device beta_two manifest --help
-expect ota_py_unknown_device 1 ota --root "$R" --device gamma_three manifest --help
-expect ota_py_usage 2 ota --root "$R" --device alpha_one
-neutral "$R"; rm "$R/release/ota/make_manifest.py"
-expect ota_py_neutral_tool_missing 1 ota --root "$R" --device alpha_one manifest --out x
-neutral "$R"; sed -i.bak 's/^wire_id=.*/wire_id=tb/' "$R/devices/alpha_one/ota.conf"
-expect ota_py_neutral_wire_mismatch 1 ota --root "$R" --device alpha_one manifest --out x
-
-# ---- the horse_popular route of the real tree: ota.py == release/ota, byte for byte
-route() { # verb tool_path tool_prefix... -- : every case of fixtures/ota_route/<verb>.cases through both routes
-  verb=$1 tool=$2; shift 2
-  while IFS=$'\t' read -r name rest; do
-    case $name in ''|'#'*) continue ;; esac
-    args=()
-    set -f
-    for w in $rest; do w=${w//@W@/$W/rt}; args+=("${w//@F@/$FX}"); done
-    set +f
-    rm -rf "$W/rt"; mkdir -p "$W/rt"
-    ( cd "$G" && DELTA_GENERATOR=/usr/bin/false python3 -B "$G/$tool" "$@" "${args[@]}" \
-      > "$W/rt.want.out" 2> "$W/rt.want.err"; echo $? > "$W/rt.want.rc" )
-    rm -rf "$W/rt"; mkdir -p "$W/rt"
-    ( cd "$G" && DELTA_GENERATOR=/usr/bin/false python3 -B "$D/ota.py" --device horse_popular "$verb" "${args[@]}" \
-      > "$W/rt.got.out" 2> "$W/rt.got.err"; echo $? > "$W/rt.got.rc" )
-    expect "route_${verb}_$name" 0 sh -c 'cmp "$1.want.out" "$1.got.out" && cmp "$1.want.err" "$1.got.err" &&
-      cmp "$1.want.rc" "$1.got.rc"' sh "$W/rt"
-  done < "$FX/$verb.cases"
-}
-route manifest release/ota/make_manifest.py
-route payload release/ota/make_ota.py unsigned
-route finish release/ota/make_ota.py finish
-expect route_manifest_help_text 0 sh -c 'cd "$1" && python3 -B tools/devices/ota.py manifest --help | diff - "$2"' sh "$G" \
-  <(cd "$G" && python3 -B release/ota/make_manifest.py --help)
-expect route_payload_help_text 0 sh -c 'cd "$1" && python3 -B tools/devices/ota.py payload --help | diff - "$2"' sh "$G" \
-  <(cd "$G" && python3 -B release/ota/make_ota.py unsigned --help)
-expect route_dry_run 0 test "$(ota --dry-run payload --new a.img --out d)" = \
-  "$(printf '%s\n' "$(python3 -c 'import sys; print(sys.executable)')" -B "$G/release/ota/make_ota.py" unsigned --new a.img --out d)"
-expect route_dry_run_manifest 0 test "$(ota --device horse_popular --dry-run manifest --version 1.0.8)" = \
-  "$(printf '%s\n' "$(python3 -c 'import sys; print(sys.executable)')" -B "$G/release/ota/make_manifest.py" --version 1.0.8)"
 
 # NAMES: the name users see per model code (installer catalog, Lumen OS Live, README tables, release titles): the
 # entry's name for its first code, the name with the code for the others, or a code's own model_names name with the

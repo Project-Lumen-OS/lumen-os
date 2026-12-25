@@ -69,7 +69,6 @@ files	test	sdk	apps/files/test/run.sh
 files-net	test	-	apps/files/test/net/run.sh
 forks	test	-	tools/devices/check_forks.py --all
 g0082-image-lumen-uires	test	-	devices/g0082/image/lumen_uires/test/run.sh
-g0111-image-sign-x50	part	-	devices/g0111/image/sign_x50_test.sh
 g0111-x50-blobs	simulation	-	devices/g0111/test/x50_blobs_test.sh
 g0111-x50-kconfig	test	-	devices/g0111/test/x50_kconfig_test.sh
 gmsprops	test	program:cc,program:python3	lineage/gmsprops/test/run.sh
@@ -105,7 +104,6 @@ image-edid-bridge	test	-	vendors/xgimi/image/test/edid_bridge_test.sh
 image-edid-bridge-mutate	mutants	-	vendors/xgimi/image/test/edid_bridge_mutate.sh
 image-lumen-carry	test	-	vendors/xgimi/image/test/lumen_carry_test.sh
 image-lumen-carry-mutate	mutants	-	vendors/xgimi/image/test/lumen_carry_mutate.sh
-image-test-play6-boottiming	test	-	vendors/xgimi/image/test/test_play6_boottiming.sh
 image-test-play6-early-mik	test	-	vendors/xgimi/image/test/test_play6_early_mik.sh
 image-vendor-fast-connect	test	-	vendors/xgimi/image/test/vendor_fast_connect_test.sh
 installer-ps1-parity	test	-	tools/devices/test/installer_ps1_parity.py
@@ -225,6 +223,7 @@ release-notes	test	-	tools/release/test/notes_test.py
 release-ota	simulation	-	release/ota/test/run.sh
 release-ota-gapps-mutate	mutants	-	release/ota/test/gapps_mutate.py
 release-ota-licences	test	-	release/ota/test/licences_test.py
+release-pack-installer	test	program:zip,program:unzip	release/ota/test/pack_installer.sh
 release-prune	test	-	tools/release/test/prune_test.py
 release-store-gate	test	-	tools/release/test/store_gate_test.py
 release-wave	test	-	tools/release/test/wave_test.py

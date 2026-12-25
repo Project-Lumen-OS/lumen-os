@@ -67,7 +67,6 @@ vendors/xgimi/kernel/lumen_port/prebuilt/*.ko
 *.sig
 # small made-up files that the tests read, and the start animation (own work, tools/brand)
 !tools/devices/test/privapp/*.bin
-!tools/devices/test/fixtures/ota_route/odd_size.bin
 !tools/base_patch/test/axml/manifest.bin
 !platform/image/bootanimation.zip
 out/

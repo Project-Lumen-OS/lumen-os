@@ -7,8 +7,7 @@
 #   - the insmod list equals the vendor's own order in init.fusion.rc from kheaders.ko to mik.ko (lines 28-49 of
 #     the stock vendor), checked against the pinned list below and, when the private stock dump is there, against
 #     that file itself
-#   - the image recipe installs it in EVERY variant (test, diag, ota, gms, no-dexpreopt, usb-adb), not only diag:
-#     the release images are made from the test image (release/image/release_image.sh)
+#   - the image recipe installs it in EVERY variant (test, diag, ota, gms, no-dexpreopt, usb-adb), not only diag
 #   - every XGIMI firmware the registry (vendor_firmware) or the installer (play6.VENDOR_OK) accepts has its
 #     watchdog boot path pinned in vendors/xgimi/image/test/early_mik_stock.tsv, with an init.fusion.rc whose chain was compared
 #   - every module exists in the stock vendor dump, and the dump's files equal the pins of its firmware (when there)

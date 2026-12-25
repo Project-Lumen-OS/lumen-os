@@ -9,7 +9,7 @@ every repository in one directory, `{keys}` in the texts and descriptors. `LUMEN
 | what | where |
 |---|---|
 | signing of packages, of the base and of the APEX modules, and the check of a signed image | `tools/sign/`, `tools/devices/sign_device.py`, `check_device_signers.py`, `gen_device_keys.sh`, `tools/play6/`, `lineage/bases/arm64/image/`, `devices/*/image/sign*` |
-| update packages, their payload, manifests and checks | `release/ota/` without `image/`, `licences.py` and `check_publish.py`, `tools/devices/ota.py` |
+| update packages, their payload, manifests and checks | `release/ota/` without `image/`, `licences.py` and `check_publish.py` |
 | the kit, the names, the channels, the publication, what stays online | `tools/release/` |
 | the catalog of the installer | `tools/devices/installer_catalog.py`, `installer_msgs_lang.py`, `trial_check.py`. They need a table of the separate Lumen Installer that is not here |
 | what these need beside it | `tools/lumen/apkinfo.py`, `nogms_remove.txt`, `tools/erofs_kcheck.py`, `tools/devices/image_plan.py` |

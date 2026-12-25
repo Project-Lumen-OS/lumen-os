@@ -38,7 +38,7 @@ BASE_GLOBS = ("devices/g0082/image/v1/*.rc", "devices/g0082/image/lumen_pwm_earl
               "vendors/*/image/first_boot.rc", "vendors/*/image/always_on.rc", "devices/g0082/image/lumen_uires/*.rc",
               "release/ota/image/*.rc",
               # of the images for tests, which the build does not make yet
-              "devices/*/image/lumen_boottiming.rc", "devices/*/image/lumen_perf.rc",
+              "devices/*/image/lumen_perf.rc",
               "devices/*/image/lumen_recovery.rc", "devices/*/image/lumen_netadb*.rc", "vendors/*/image/diag/*.rc")
 MIN_ADJ, MAX_ADJ = -1000, 1000
 STOCK = "stock"
@@ -91,12 +91,6 @@ SHORT = {
     "lumen_escape": "ends at boot_completed or after 15 min (reboot into fastbootd)",
     "lumen_gapps": "Play 6 one-time step",
     "lumen_recovery": "Play 6 one-time step",
-    "p6_timing_watch": "Play 6 diag: ends 45 s after boot_completed (870 s of uptime at most)",
-    "p6_timing_pfd": "Play 6 diag: one mark",
-    "p6_timing_zyg": "Play 6 diag: one mark",
-    "p6_timing_eb": "Play 6 diag: one mark",
-    "p6_timing_boot": "Play 6 diag: one mark",
-    "p6_timing_done": "Play 6 diag: one mark",
 }
 # services init runs with exec_start (SVC_EXEC | SVC_ONESHOT): short without an oneshot line
 EXEC_START = {"update_verifier"}
