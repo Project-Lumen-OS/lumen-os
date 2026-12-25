@@ -69,8 +69,6 @@ public final class AiPq {
 
     public int defaultScene() { return picDefault; }
 
-    String defaultType() { return typeDefault; }
-
     /** The scene of a video type of the table, null for an unknown type. */
     static Integer mode(String type) {
         if (type == null) return null;

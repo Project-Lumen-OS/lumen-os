@@ -57,8 +57,6 @@ lumen-report-logkeep	test	program:gawk	apps/core/lumen-report/test/logkeep_test.
 lumen-report-logkeep-rss	test	program:bison,network,program:cc,program:curl	apps/core/lumen-report/test/logkeep_rss_test.sh
 lumen-report-report-helper	test	-	apps/core/lumen-report/test/report_helper_test.sh
 lumen-ui-emu	hand	-	apps/core/lumen-ui/test/emu/run.sh
-modules-lumen-aipq	test	-	vendors/xgimi/modules/lumen-aipq/test/run.sh
-modules-lumen-aipq-mutate	mutants	-	vendors/xgimi/modules/lumen-aipq/test/mutate.py
 modules-lumen-fwcopy	test	-	vendors/xgimi/modules/lumen-fwcopy/test/run.sh
 modules-lumen-fwcopy-fwsim	hand	-	vendors/xgimi/modules/lumen-fwcopy/test/fwsim.sh
 modules-lumen-fwcopy-fwsim-hb	hand	-	vendors/xgimi/modules/lumen-fwcopy/test/fwsim_hb.sh

@@ -178,9 +178,8 @@ a frame already there is read without a lock, and no call waits for a capture in
 module calls in a loop and gets each frame once, at the capture's pace, without polling. The answers carry `seq`,
 `age_ms` (since the capture) and `capture_ms` (what the vendor's captureOneSync took). The pace: the vendor delivered
 about 20 frames a second on a TITAN Noir Max (600 frames in 30 s); 40 ms caps it at 25. The
-one pass costs 0.41 ms per 640x360 frame on a build host against 0.44 ms for the two passes it replaces
-(`vendors/xgimi/modules/lumen-aipq/test/FrameScanTest.java`, printed by its run): about 1 % of one host core at the
-pace. A Core of API 9 or older captures once for every module call, with a full pass each, and a DBLE switch can wait
+one pass cost 0.41 ms per 640x360 frame on a build host against 0.44 ms for the two passes it replaces (measured
+in November 2026): about 1 % of one host core at the pace. A Core of API 9 or older captures once for every module call, with a full pass each, and a DBLE switch can wait
 behind a capture there.
 
 DBLE: `dble.off` holds the vendor's dynamic black off for this module (renew within 3 s), `dble.back` ends this

@@ -4,7 +4,7 @@ The AI picture mode as stock XGIMI runs it (XRMService `AIPQ.java`, the same log
 picture mode AI (10) only, and this module turns it into the AI scene the model file names (`ro.xgimi.default.aipq`,
 film = 16) whenever the vendor reports a picture mode change, at start and at every screen on.
 
-- `AiPq`: the stock logic, plain Java (host tested by `test/AiPqTest.java`).
+- `AiPq`: the stock logic, plain Java (tested by `AiPqTest`).
 - `AiPqVendor`: the HAL calls, one implementation per projector family (gmpf apps: `AiScenePolicy`, X50 family: `X50AiPq`).
 - `AiPqDriver`: the Android side (video type broadcasts, the 1.5 s video monitor, one lock over every call).
 
@@ -17,6 +17,7 @@ The user's option Same contrast and DBLE everywhere (`picture.keep_contrast`, of
   signal, screen on, boot) run a check: read, write only what differs, read back. Each family gives a data table of
   fields over its own calls (X50 family: `PictureHoldTable`, `PictureHolds`); a value its stock row never writes, Dolby
   Vision, HLG and the picture modes where stock refuses a setting are left to the vendor. Tested by
-  `test/PictureHoldTest.java`.
+  `PictureHoldTest`.
 
-Tests: `sh vendors/xgimi/modules/lumen-aipq/test/run.sh`, mutants: `python3 vendors/xgimi/modules/lumen-aipq/test/mutate.py`.
+Tests: `./gradlew :lumen-aipq:check`, mutants: `./gradlew :lumen-aipq:pitCheck`. The light rules over the captured frames (Turn off light on black
+frames, Dynamic laser) are in `apps/core/lumen-light-rules`: `./gradlew :lumen-light-rules:check`.

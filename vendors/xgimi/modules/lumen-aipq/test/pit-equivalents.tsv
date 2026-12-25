@@ -1,0 +1,8 @@
+# PIT mutants of lumen-aipq that no test can kill: the mutated code gives the same result for every input the code can get. One row per mutant:
+# class, method, line, bytecode index and description as build/.../pitest/mutations.xml names them, then the proof.
+class	method	line	index	description	reason
+AiPq	monitorStep	234	51	negated conditional	both types are scenes of the table and no Youku state, and for each of those updatePQ with playing = false writes the scene of the model
+ThreeDBlack	owesAny	113	9	changed conditional boundary	s <= SLOTS asks for one slot more, whose key nobody writes: enter gives up at s == SLOTS
+ThreeDBlack	owedOn	125	9	changed conditional boundary	as above: the slot SLOTS is never owed
+ThreeDBlack	lambda$look$3	162	9	replaced int return with 0 for org/lumen/aipq/ThreeDBlack::lambda$look$3	look does not take the answer of the check that follows the way back
+ThreeDBlack	enter	184	56	changed conditional boundary	s <= SLOTS asks for the slot SLOTS too, which is never owed: the loop ends there with the same s
