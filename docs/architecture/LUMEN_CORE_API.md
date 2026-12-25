@@ -588,13 +588,13 @@ in host tests.
 
 | module | algorithm in the module | from Core |
 |---|---|---|
-| `black-frame` (Turn off light on black frames) | BlackFrame + BlackFrameRun | frames.lit, light.off/on, events source |
-| `dynamic-light` (Dynamic laser) | DynamicLight + DynamicLightRun | frames.stats, light.user/dim/back/state, rows.value, dble.off owner=1/back (held only while the rule acts, renewed every second), events feature/source |
+| `black-frame` (Turn off light on black frames) | BlackFrame + BlackFrameRun + Choice (its rows for sensitivity and speed) | frames.info/lit/close, light.off/on, light.state/user/dim/back (the fade), rows.value, events feature/source/light_back, hud.info/put |
+| `dynamic-light` (Dynamic laser) | DynamicLight + DynamicLightRun + Status (why it does nothing now) | frames.info/stats/close, light.user/dim/back/state, rows.value, dble.off owner=1/back (held only while the rule acts, renewed every second), caps, signal.info and stereo.info (what a pause is), settings.put/remove (the line under its row), events feature/source, hud.info/put |
 | `clipguard` (ClipGuard, GPL-3.0, FenceMan) | his DBLE model (High/Low by dble_level, the near-white light), his HTPC scene rules (gate, hold at cuts) | session, frames.level/stats (after, seq, peak, white, area), dble.off/back (dble_ms, dble_level, busy), signal.info every second |
 | `modes3d` (3D, a projector whose stock menu hides 3D) | Modes3d + Lumen3dService | rows.value/set, stereo.info/set/back, events feature/stereo |
 | `auto3d` (Auto 3D, every model with 3D) | Auto3d + Driver + CoreReads | signal.info, stereo.info/set/back/receiver, caps |
 | `dv-input` (Dolby Vision on this input) | DvInputs + DvBlackRow | hdmi_dv.info/set, dv_black.info/set, rows.value/set, settings, events feature/source |
-| `auto-colorspace` (Auto colour space) | AutoColorSpace + Driver + Memory | colorspace.info/set/auto, rows.value/set, settings, events |
+| `auto-colorspace` (Auto colour space) | AutoColorSpace + Driver + Memory (the user's value of each slot) | colorspace.info/set/auto, rows.value/set, settings.get/put (the memory), settings.put/remove (the line under its row), events signal/source/picture_mode/feature |
 | `picture-hud` (Picture HUD) | HudLine + HudLoop | hud.line, signal.info every second, frames.feed (stats) where the family has it |
 | `soundinfo` (Sound info) | Analyzer (MKV, TrueHD, E-AC-3, DTS, PCM, OAMD) + SoundInfo + Card | overlay.show/hide (one card: title, lines, room image, bars) |
 
