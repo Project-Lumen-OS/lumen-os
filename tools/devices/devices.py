@@ -139,8 +139,6 @@ WIRE = {
     "recovery-block": (("release/ota/block/make_manifest.py", '"device": "{id}"'),
                        ("devices/{codename}/apps/updater/target.spec", "\ndevice {id}\n")),
 }
-# the one folder of the OTA host tools (make_ota.py, sign_payload.py, make_manifest.py, verify_manifest.py)
-OTA_TOOLS = "release/ota"
 # ota_conf=yes: the tools take the device from the registry and read its wire id from its table [ota], which must say the
 # same as ota_wire_id
 WIRE_CONF = "devices/{codename}/ota.conf"
@@ -266,24 +264,6 @@ def vendor_conf(path):
             out[k.strip()] = v.strip()
     return out
 
-
-
-def app_name(root, folder):
-    """The app a folder builds: its row of apps/app_dirs.tsv (LumenProjector = vendors/xgimi/hal/mt9681-aidl), else
-    the app its own recipe app.layers names (apps/keyboard: LumenKeyboard), else the folder's name."""
-    p = os.path.join(root, "apps", "app_dirs.tsv")
-    if os.path.isfile(p):
-        for ln in open(p, encoding="utf-8"):
-            c = ln.rstrip("\n").split("\t")
-            if len(c) == 2 and not ln.startswith("#") and c[1].rstrip("/") == folder.rstrip("/"):
-                return c[0]
-    own = os.path.join(root, folder, "app.layers")
-    if os.path.isfile(own):
-        for ln in open(own, encoding="utf-8"):
-            w = ln.split("#", 1)[0].split()
-            if len(w) == 2 and w[0] == "app":
-                return w[1]
-    return os.path.basename(folder.rstrip("/"))
 
 MODEL_KEYS = ("model", "line", "image")
 

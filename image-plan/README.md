@@ -168,7 +168,7 @@ A new part needs nothing here, and neither does a new model. The task prints mod
 
 LumenAirPlay is the one app with code for the processor. No image has it, and only `storeApps` and `app -Papp=LumenAirPlay` build it: the submodules with the four sources of others and `./gradlew sdk -PwithNdk=true` come first ([docs/BUILD.md](../docs/BUILD.md#lumenairplay)), and a build without them says so. Its libraries lie uncompressed at pages of 16 KB in the package, for Android loads them from there.
 
-Tests that are scripts ask about recipes and menus with [tools/apps/app](../tools/apps/app), the program behind `assembleApps`. A test that needs an app of its own on an emulator makes it with `tools/apps/test_package.sh`.
+The tests of the modules and the generators that are Python ask about recipes and menus with [tools/apps/app](../tools/apps/app), the program behind `assembleApps`. A test that needs an app of its own on an emulator makes it with `tools/apps/test_package.sh`.
 
 `-PtmdbKeyFile=<file>` puts a key of the film database into LumenHome, for the posters. Without it the app works and shows none, and the build says so. The key is in no log and in no key of Gradle, and a package with it is never put into a build cache. `apps.tsv` says in its column `tmdb` whether there is one.
 

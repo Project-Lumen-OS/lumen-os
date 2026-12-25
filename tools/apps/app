@@ -1,25 +1,15 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# The sources of the apps, for the tests that are scripts: the program that ./gradlew assembleApps runs (image-plan/README-apps.md).
+# The sources of the apps, for the tests of the modules and the programs that are scripts: what ./gradlew assembleApps runs (image-plan/README-apps.md).
 #   app [--root DIR] WORD ...
-#     tree MODEL APP OUT   the source tree of the package that MODEL gets of APP. MODEL is - for an app that is the same for all models,
-#                          and APP may be the file of a recipe
+#     tree MODEL APP OUT   the source tree of the package that MODEL gets of APP. MODEL is - for an app that is the same for all models
 #     manifests OUT        OUT/<model>/<app>.xml, the finished manifest of each app of each model, and OUT/-/<app>.xml of those that are the same
 #                          for all models
-#     image-apps           MODEL and APP, for every app that the image of a model has (image-plan/registry.toml)
-#     files MODEL APP      the files of that tree, one line each: its name there and the file of the checkout that it is
-#     recipe MODEL APP     the lines of the recipe as they read for MODEL
-#     every-recipe         MODEL, APP and such a line, for every recipe in the folders of all models, then for every recipe beside the
+#     every-recipe         MODEL, APP and a line of the recipe as it reads for MODEL, for every recipe in the folders of all models, then for every recipe beside the
 #                          sources of an app with - as its MODEL. A module is there with its folder
 #     recipes [MODEL...]   MODEL, APP and the file of the recipe, for every recipe in the folders of all models
-#     modules MODEL APP    the folders of the shared modules of APP
-#     folder APP           the folder with the sources of APP
 #     menu FILE            the finished menu of the model whose own layer is FILE, devices/g0082/menu.json
-#     menu-layers FILE     the layers of that menu from the widest to FILE
 #     menus OUT            the finished menu of every model, OUT/<model>/menu.json
-#     menu-view OUT        the checkout as links, with the finished menu of each model in the place of its own layer
-#     menu-check           exit 1 if the layers of the menus have copies of each other
-#     patch FILE DIFF      FILE with DIFF, which has to fit exactly
 #     class-path           where this program is, for LUMEN_APPS of a test that starts Gradle in a copy of the tree
 # DIR is another checkout, or a part of one. To make a package: ./gradlew app -Papp=APP.
 set -eu

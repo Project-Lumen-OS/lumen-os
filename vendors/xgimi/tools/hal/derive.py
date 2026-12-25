@@ -204,7 +204,7 @@ def menu_layer(root, parent, absent, rel_spec):
     import sys
     sys.path.insert(0, os.path.join(root, "tools", "apps"))
     import lumen_apps  # noqa: E402  (one reader of recipes and menus, tools/apps/app)
-    eff = lumen_apps.menu(os.path.join(root, parent))
+    eff = lumen_apps.menu(root, parent)
     shown = set(eff.get("features", {}))
     off = {}
     for row, iface, methods, ev in needs(root):

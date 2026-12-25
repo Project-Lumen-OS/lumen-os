@@ -50,7 +50,7 @@ recipes: `vendors/<vendor>/lines/z9x/app/LumenFrameworkOverlay.layers` (G0082 an
 parts of `vendors/xgimi/overlays/framework.features`),
 the HB line's `app/LumenFrameworkOverlay.layers`, `devices/g0058/app/LumenFrameworkOverlay.layers`. A model's data folder
 never gives one of the shared files (the build refuses a file in front of another one, and
-`./gradlew :image-plan:appRules` refuses a copy). `apps/app_dirs.tsv` maps the four APK names to this folder.
+`./gradlew :image-plan:appRules` refuses a copy).
 
 A new model of a known family needs nothing here. A new family adds its data folder and a recipe of these lines.
 

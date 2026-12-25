@@ -1,8 +1,6 @@
 # lumen-testkit
 
-Host-test helpers that several modules share. `Check` is for the harnesses with a `main()` that are left: it counts passes and failures,
-prints `FAIL <what>` for each failure and `<Suite>: N passed, M failed` at the end, and throws after a failure and also when nothing ran, so
-such a harness ends the same as one JUnit test. A new test uses Truth.
+Host-test helpers that several modules share.
 
 `robolectric/` holds the shadows that Robolectric tests share (docs/TESTING.md): `NamedResources` answers for the ids of the
 generated `R` classes with their names, and with a picture that the test gives (`NamedResources.picture`), `AppTexts` reads the
