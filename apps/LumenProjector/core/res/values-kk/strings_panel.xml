@@ -19,8 +19,11 @@
     <string name="panel_eye_on_msg">Көзді қорғауды қосу керек пе? Объектив алдында адам болғанда жарық күңгірттеледі.</string>
     <string name="panel_eye_off_msg">Көзді қорғауды өшіру керек пе? Объектив алдында адам болғанда жарық енді күңгірттелмейді.</string>
     <string name="eye_notice_where">Өзгерту: Жылдам параметрлер &gt; Көзді қорғау</string>
+    <string name="eye_notice_none">Бұл проекторда әзірше жұмыс істемейді. Объективке қарамаңыз.</string>
     <string name="eye_notice_exit">Көзді қорғау: жарық қайта қосылды</string>
-    <string name="eye_mask_hint">Артқа немесе OK: суретті көрсету · Тісті доңғалақ түймесін басып тұрыңыз: көзді қорғауды өшіру</string>
+    <string name="eye_mask_hint">Артқа немесе OK: суретті көрсету</string>
+    <string name="eye_mask_hint_gear_held">Тісті доңғалақ түймесін басып тұрыңыз: көзді қорғауды өшіру</string>
+    <string name="eye_mask_hint_gear">Тісті доңғалақ түймесі: көзді қорғауды өшіру</string>
     <string name="eye_off_done">Көзді қорғау өшірілді</string>
     <string name="eye_bright_reduced">Проекция қашықтығы қысқа: жарықтық автоматты түрде төмендетілді</string>
     <string name="eye_unavailable">Көзді қорғау әлі дайын емес. Проекторды қайта іске қосып, қайталап көріңіз.</string>

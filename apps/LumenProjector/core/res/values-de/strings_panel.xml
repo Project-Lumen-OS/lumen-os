@@ -19,8 +19,11 @@
     <string name="panel_eye_on_msg">Augenschutz einschalten? Das Licht wird gedimmt, wenn sich jemand vor dem Objektiv befindet.</string>
     <string name="panel_eye_off_msg">Augenschutz ausschalten? Das Licht wird dann nicht mehr gedimmt, wenn sich jemand vor dem Objektiv befindet.</string>
     <string name="eye_notice_where">Ändern: Schnelleinstellungen &gt; Augenschutz</string>
+    <string name="eye_notice_none">Funktioniert auf diesem Projektor noch nicht. Schauen Sie nicht in das Objektiv.</string>
     <string name="eye_notice_exit">Augenschutz: Licht wieder an</string>
-    <string name="eye_mask_hint">Zurück oder OK: Bild anzeigen · Zahnradtaste halten: Augenschutz ausschalten</string>
+    <string name="eye_mask_hint">Zurück oder OK: Bild anzeigen</string>
+    <string name="eye_mask_hint_gear_held">Zahnradtaste halten: Augenschutz ausschalten</string>
+    <string name="eye_mask_hint_gear">Zahnradtaste: Augenschutz ausschalten</string>
     <string name="eye_off_done">Augenschutz ist aus</string>
     <string name="eye_bright_reduced">Kurzer Projektionsabstand: Helligkeit automatisch verringert</string>
     <string name="eye_unavailable">Augenschutz ist noch nicht bereit. Projektor neu starten und erneut versuchen.</string>

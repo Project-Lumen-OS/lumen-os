@@ -19,8 +19,11 @@
     <string name="panel_eye_on_msg">눈 보호를 켤까요? 렌즈 앞에 사람이 있으면 빛이 어두워집니다.</string>
     <string name="panel_eye_off_msg">눈 보호를 끌까요? 렌즈 앞에 사람이 있어도 더 이상 빛이 어두워지지 않습니다.</string>
     <string name="eye_notice_where">변경: 빠른 설정 &gt; 눈 보호</string>
+    <string name="eye_notice_none">이 프로젝터에서는 아직 작동하지 않습니다. 렌즈를 들여다보지 마세요.</string>
     <string name="eye_notice_exit">눈 보호: 밝기가 복원되었습니다</string>
-    <string name="eye_mask_hint">뒤로 또는 OK: 화면 표시 · 톱니바퀴 키 길게 누르기: 눈 보호 끄기</string>
+    <string name="eye_mask_hint">뒤로 또는 OK: 화면 표시</string>
+    <string name="eye_mask_hint_gear_held">톱니바퀴 키 길게 누르기: 눈 보호 끄기</string>
+    <string name="eye_mask_hint_gear">톱니바퀴 키: 눈 보호 끄기</string>
     <string name="eye_off_done">눈 보호가 꺼졌습니다</string>
     <string name="eye_bright_reduced">투사 거리가 짧아 밝기를 자동으로 낮췄습니다</string>
     <string name="eye_unavailable">눈 보호가 아직 준비되지 않았습니다. 프로젝터를 다시 시작한 후 다시 시도하세요.</string>

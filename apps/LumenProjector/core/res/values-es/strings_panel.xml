@@ -19,8 +19,11 @@
     <string name="panel_eye_on_msg">¿Activar la protección ocular? La luz se atenúa cuando hay alguien delante del objetivo.</string>
     <string name="panel_eye_off_msg">¿Desactivar la protección ocular? La luz ya no se atenuará cuando haya alguien delante del objetivo.</string>
     <string name="eye_notice_where">Para cambiarlo: Ajustes rápidos &gt; Protección ocular</string>
+    <string name="eye_notice_none">Aún no funciona en este proyector. No mires al objetivo.</string>
     <string name="eye_notice_exit">Protección ocular: luz restablecida</string>
-    <string name="eye_mask_hint">Atrás u OK: mostrar la imagen · Mantén pulsada la tecla del engranaje: desactivar la protección ocular</string>
+    <string name="eye_mask_hint">Atrás u OK: mostrar la imagen</string>
+    <string name="eye_mask_hint_gear_held">Mantén pulsada la tecla del engranaje: desactivar la protección ocular</string>
+    <string name="eye_mask_hint_gear">Tecla del engranaje: desactivar la protección ocular</string>
     <string name="eye_off_done">Protección ocular desactivada</string>
     <string name="eye_bright_reduced">Distancia de proyección corta: brillo reducido automáticamente</string>
     <string name="eye_unavailable">La protección ocular aún no está lista. Reinicia el proyector y vuelve a intentarlo.</string>

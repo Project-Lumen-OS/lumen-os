@@ -85,10 +85,13 @@
     <string name="panel_eye_on_msg">Turn on eye protection? The light is dimmed when someone is in front of the lens.</string>
     <string name="panel_eye_off_msg">Turn off eye protection? The light will no longer be dimmed when someone is in front of the lens.</string>
     <string name="eye_notice_where">To change it: Quick settings &gt; Eye protection</string>
+    <string name="eye_notice_none">Does not work on this projector yet. Do not look into the lens.</string>
     <string name="eye_notice_exit">Eye protection: light back on</string>
     <!-- v6.2b eye protection mask (EyeGuard, focusEvent 500) and notices -->
     <string name="eye_mask_title">@string/lumen_eye_protection</string>
-    <string name="eye_mask_hint">Back or OK: show the picture · Hold the gear key: turn eye protection off</string>
+    <string name="eye_mask_hint">Back or OK: show the picture</string>
+    <string name="eye_mask_hint_gear_held">Hold the gear key: turn eye protection off</string>
+    <string name="eye_mask_hint_gear">Gear key: turn eye protection off</string>
     <string name="eye_off_done">Eye protection is off</string>
     <string name="eye_bright_reduced">Short projection distance: brightness lowered automatically</string>
     <string name="eye_unavailable">Eye protection is not ready. Restart the projector and try again.</string>

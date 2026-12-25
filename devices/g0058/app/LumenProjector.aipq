@@ -9,6 +9,7 @@ src/org/lumen/projector/ManualFocusWindow.java
 # the vendor UI watchdog, the keys' power, focus, shortcut and screensaver
 # rules)
 src/org/lumen/projector/eye/EyeGuard.java
+src/org/lumen/projector/eye/EyeKeys.java
 # the power key, the power menu, the power actions and the sleep timer of every projector, with the wake curtain's part
 # (play6-hidl power/Play6Sleep: how the Play 6 sleeps)
 src/org/lumen/projector/power/CurtainSleep.java

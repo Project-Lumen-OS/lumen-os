@@ -19,8 +19,11 @@
     <string name="panel_eye_on_msg">Уключыць ахову вачэй? Святло прыглушаецца, калі хтосьці перад аб\'ектывам.</string>
     <string name="panel_eye_off_msg">Выключыць ахову вачэй? Святло больш не будзе прыглушацца, калі хтосьці перад аб\'ектывам.</string>
     <string name="eye_notice_where">Змяніць: Хуткія налады &gt; Ахова вачэй</string>
+    <string name="eye_notice_none">Пакуль не працуе на гэтым праектары. Не глядзіце ў аб\'ектыў.</string>
     <string name="eye_notice_exit">Ахова вачэй: святло зноў уключана</string>
-    <string name="eye_mask_hint">Назад або OK: паказаць відарыс · Утрымлівайце кнопку-шасцярню: выключыць ахову вачэй</string>
+    <string name="eye_mask_hint">Назад або OK: паказаць відарыс</string>
+    <string name="eye_mask_hint_gear_held">Утрымлівайце кнопку-шасцярню: выключыць ахову вачэй</string>
+    <string name="eye_mask_hint_gear">Кнопка-шасцярня: выключыць ахову вачэй</string>
     <string name="eye_off_done">Ахова вачэй выключана</string>
     <string name="eye_bright_reduced">Кароткая адлегласць праекцыі: яркасць зніжана аўтаматычна</string>
     <string name="eye_unavailable">Ахова вачэй пакуль не гатовая. Перазапусціце праектар і паспрабуйце зноў.</string>

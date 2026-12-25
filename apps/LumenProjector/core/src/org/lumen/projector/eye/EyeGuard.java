@@ -15,7 +15,6 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 
 import org.lumen.eye.EyeMaskView;
-import org.lumen.menu.GearPress;
 import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
@@ -46,9 +45,9 @@ import java.util.Locale;
  * | 601             | light restored by the vendor                  | mask removed                        |
  * | 501             | statistics JSON                               | none                                |
  * | 608             | "brightnessAdjust" (distance dimming thread)  | notice, at most once per 30 min     |
- * | 502/503/602/603 | cutout-class models (not seen on Z9X)         | unchanged from v6.1: 502 daily      |
- * |                 |                                               | notice, 503 transparent key layer   |
- * |                 |                                               | (BACK restores), 602/603 remove it  |
+ * | 502/503/602/603 | cutout-class models (not seen on Z9X)         | 502 a notice once a day, 503        |
+ * |                 |                                               | transparent key layer (BACK         |
+ * |                 |                                               | restores), 602/603 remove it        |
  *
  * The mask is the eye protection window of Lumen OS (apps/core/lumen-eye), the same as LumenEyeGuard shows on the MT9681
  * family. This class owns when it is there and what the keys do.
@@ -57,10 +56,11 @@ import java.util.Locale;
  *  - on the mask: BACK / ESC / OK / ENTER (key UP of a press that began on the mask) -> mask off +
  *    148 setHumanDetectScreenOnOff(TRUE);
  *  - gear (GLOBAL_BUTTON, via KeyReceiver -> {@link #onGlobalKey}): short -> same as BACK; held ->
- *    148(true), then 152 setHumanDetectOnOff(false) and a "turned off" notice;
- *  - while the opaque mask is up the vendor UI watchdog is armed: 115 uiHeartBeatSet("NativeUIWatch",
- *    1, 3000) and 114 uiHeartBeatDo every 1 s; if this process dies the vendor restores the light
- *    itself (heartBeat -> vtable+0x34 = setHumanDetectScreenOnOff(1), VERIFIED). 115(name, 0) on hide.
+ *    148(true), then 152 setHumanDetectOnOff(false) and a "turned off" notice. {@link EyeKeys} has the rule and where a
+ *    model differs, and the hint on the mask says it;
+ *  - on the HIDL gmpf family the vendor UI watchdog is armed while the opaque mask is up: 115
+ *    uiHeartBeatSet("NativeUIWatch", 1, 3000) and 114 uiHeartBeatDo every 1 s; if this process dies the vendor
+ *    restores the light itself (heartBeat -> vtable+0x34 = setHumanDetectScreenOnOff(1), VERIFIED). 115(name, 0) on hide.
  *    114/115 run on their own "lumen-eye" thread (Hal.runEye), never queued behind a slow lumen-hal
  *    task; a beat that completes later than period/2 is logged (tune on the device). A 115(0)
  *    refused because sys.lumen.nui_fifo was not "ready" is retried every 1 s (up to 30 s) once it is.
@@ -68,10 +68,10 @@ import java.util.Locale;
  *    still hold the light dimmed. Unless a 601 arrives first, the next lamp-on (LampControl.lit,
  *    after SCREEN_ON) sends one gated 148(true) unconditionally (harmless when the light is on;
  *    PowerPolicy's own 147 -> 148 check covers only the no-STR path with 196 false).
+ * The vendor UI watchdog (114 / 115) is the family's (Family.eyeWatchdog: eye/EyeWatchdog on the HIDL gmpf
+ * family). The Z9X HB and the Play 6 have none, its calls are banned there until their own review: if the process
+ * dies while the mask is up, the light stays dimmed until the next 148(true) at lamp-on or the vendor's own 601.
  * Gate (Family.nuiReaderReady, sys.lumen.nui_fifo == ready, set by the lumen_nui_fifo service): 148, 152, 114
- * The vendor UI watchdog (114 / 115) is the family's (Family.eyeWatchdog: eye/EyeWatchdog on the gmpf
- * families; none on the Play 6, banned there until its own review, Note A: if the process dies while the mask
- * is up, the light stays dimmed until the next 148(true) at lamp-on or the vendor's own 601).
  * and 115 are sent only while the fifo reader is up, because without it they block a HAL thread
  * (and ours) inside nuiCommand until reboot. Without the reader the mask is still shown on 500 (it
  * alone removes the image light) and BACK still removes it; nothing is sent. Never 148(false), 87, 88.
@@ -85,10 +85,6 @@ public final class EyeGuard {
     private static final String KEY_NOTICE_DAY = "follow_notice_day";
     /** 608 notice at most this often. */
     private static final long BRIGHT_NOTICE_GAP_MS = 30 * 60_000L;
-    /** Remote gear key (Z9xKeys.GEAR, package-private there). */
-    private static final int KEYCODE_GEAR = KeyEvent.KEYCODE_SETTINGS;
-    /** The remote's own gear hold (Z9xKeys.GEAR_HOLD): a held gear. */
-    private static final int KEYCODE_GEAR_HOLD = KeyEvent.KEYCODE_TV_MEDIA_CONTEXT_MENU;
 
     /** Opaque black card on 500 (Z9X multi-ToF) or the transparent key layer on 503 (cutout). */
     private static final int MODE_NONE = 0, MODE_MASK = 1, MODE_LAYER = 2;
@@ -99,10 +95,9 @@ public final class EyeGuard {
     /** Masked (or 500) at screen-off and no 601 since: 148(true) at the next lamp-on. */
     private static volatile boolean sRestoreAtLampOn;
     private static long sLastBrightNotice = -BRIGHT_NOTICE_GAP_MS;
-    /** The gear press that began while the mask was up (org.lumen.menu.GearPress, the rule of every app). */
-    private static final GearPress sGear = new GearPress();
-    /** The menu profile's keys.eye_gear_short, read once (null: not read yet). */
-    private static Boolean sShortGearOff;
+    private static final EyeKeys KEYS = new EyeKeys();
+    /** What the gear key does on this model, read once (null: not read yet). */
+    private static EyeKeys.GearOff sGearOff;
 
     private EyeGuard() {}
 
@@ -239,7 +234,8 @@ public final class EyeGuard {
         SharedPreferences p = sApp.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (today.equals(p.getString(KEY_NOTICE_DAY, null))) return;
         p.edit().putString(KEY_NOTICE_DAY, today).apply();
-        Notify.show(sApp, sApp.getString(R.string.panel_eye), sApp.getString(R.string.eye_notice_where));
+        Notify.show(sApp, sApp.getString(R.string.panel_eye), sApp.getString(gearOff() == EyeKeys.GearOff.NEVER
+                ? R.string.eye_notice_none : R.string.eye_notice_where));
     }
 
     /** 608 "brightnessAdjust": stock HighTemperatureTipsDialog-like tip, rate-limited, never over the mask. */
@@ -267,7 +263,7 @@ public final class EyeGuard {
         }
         sView = v;
         sMode = mode;
-        sGear.reset();
+        KEYS.reset();
         v.requestFocus();
         if (mode == MODE_MASK) Family.eyeWatchdog(true);
     }
@@ -318,110 +314,79 @@ public final class EyeGuard {
     }
 
     // ------------------------------------------------------------------ keys
-    private static boolean isRestoreKey(int code, boolean okKeysToo) {
-        switch (code) {
-            case KeyEvent.KEYCODE_BACK:
-            case KeyEvent.KEYCODE_ESCAPE:
-                return true;
-            case KeyEvent.KEYCODE_DPAD_CENTER:
-            case KeyEvent.KEYCODE_ENTER:
-            case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                return okKeysToo;
-            default:
-                return false;
+    /** What the gear key does on this model, for the keys, the hint and the notice. Read once; the mask comes up without it. */
+    private static EyeKeys.GearOff gearOff() {
+        try {
+            if (sGearOff == null) sGearOff = EyeKeys.GearOff.of(MenuController.profile(sApp));
+            return sGearOff;
+        } catch (Throwable t) {
+            Log.w(TAG, "menu profile: " + t);
+            return EyeKeys.GearOff.NEVER;
         }
     }
 
     /**
-     * What a short gear press does on the mask, from the menu profile (devices/&lt;c&gt;/menu.json keys.eye_gear_short):
-     * restore_off (HB stock SystemUI EyeProjectionDialog, the UP of key 82: cancel + restoreLight + closeHumanDetect)
-     * also turns eye protection off; restore (the default; Z9X and Play 6) only gives the picture back. Read once. A
-     * profile that cannot be read keeps eye protection on.
-     */
-    private static boolean shortGearTurnsOff() {
-        if (sShortGearOff == null && sApp != null) sShortGearOff = MenuController.profile(sApp).eyeGearShortOff();
-        return Boolean.TRUE.equals(sShortGearOff);
-    }
-
-    /**
      * KeyReceiver, every GLOBAL_BUTTON after the power key, main thread. Returns true (consumed)
-     * while the mask or layer is up: gear UP (short) restores the light (and also turns eye protection off where the
-     * profile says so, {@link #shortGearTurnsOff}), gear held (first repeat) or the remote's own gear hold
-     * restores it and turns eye protection off; every other global key is eaten so no panel or
-     * app opens behind the mask. A gear press that began before the mask appeared only gets eaten.
+     * while the mask or layer is up: the gear gives the picture back ({@link EyeKeys#global}); every other global key is
+     * eaten so no panel or app opens behind the mask.
      */
     public static boolean onGlobalKey(KeyEvent ev) {
         if (sMode == MODE_NONE) return false;
         try {
-            if (ev.getKeyCode() == KEYCODE_GEAR_HOLD) {
-                if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0) restoreByUser("gear held", true);
-                return true;
-            }
-            if (ev.getKeyCode() != KEYCODE_GEAR) {
-                if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0) {
-                    Log.i(TAG, "global key " + ev.getKeyCode() + " eaten (mask up)");
-                }
-                return true;
-            }
-            int action = ev.getAction();
-            if (action == KeyEvent.ACTION_DOWN) {
-                if (sGear.down(ev.getRepeatCount(), ev.getDownTime())) restoreByUser("gear held", true);
-            } else if (action == KeyEvent.ACTION_UP && sGear.up(ev.getDownTime(), ev.isCanceled())) {
-                restoreByUser("gear", shortGearTurnsOff());
-            }
+            String key = KeyEvent.keyCodeToString(ev.getKeyCode());
+            act(KEYS.global(ev, gearOff()), "global " + key, ev);
         } catch (Throwable t) {
             Log.w(TAG, "global key: " + t);
         }
         return true;
     }
 
-    // ------------------------------------------------------------------ views
-    /**
-     * Shared key handling: takes key focus and eats every key; the UP of a restore key whose DOWN
-     * also came to this window restores the light (a press that began elsewhere is ignored).
-     */
-    private static boolean handleWindowKey(KeyEvent e, boolean okKeysToo, int[] downCode) {
+    /** A key of the mask or the layer, which has the key focus: every key is eaten. */
+    private static boolean onWindowKey(KeyEvent ev, boolean okToo) {
         try {
-            int code = e.getKeyCode();
-            if (isRestoreKey(code, okKeysToo)) {
-                if (e.getAction() == KeyEvent.ACTION_DOWN) {
-                    if (e.getRepeatCount() == 0) downCode[0] = code;
-                } else if (e.getAction() == KeyEvent.ACTION_UP) {
-                    boolean go = downCode[0] == code && !e.isCanceled();
-                    downCode[0] = 0;
-                    if (go) restoreByUser("key " + KeyEvent.keyCodeToString(code), false);
-                }
-            } else if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
-                Log.i(TAG, "key " + KeyEvent.keyCodeToString(code) + " eaten (Back restores the picture)");
-            }
+            act(KEYS.window(ev, okToo), KeyEvent.keyCodeToString(ev.getKeyCode()), ev);
         } catch (Throwable t) {
             Log.w(TAG, "key: " + t);
         }
         return true;
     }
 
+    private static void act(EyeKeys.Act act, String key, KeyEvent ev) {
+        if (act != EyeKeys.Act.EAT) {
+            restoreByUser(key, act == EyeKeys.Act.PICTURE_AND_OFF);
+        } else if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0) {
+            Log.i(TAG, "key " + key + " down, eaten (mask up)");
+        }
+    }
+
+    // ------------------------------------------------------------------ views
+    /** The line on the mask that says what the keys do on this model. */
+    private static CharSequence hint(Context c) {
+        String back = c.getString(R.string.eye_mask_hint);
+        switch (gearOff()) {
+            case PRESS: return back + " · " + c.getString(R.string.eye_mask_hint_gear);
+            case HELD: return back + " · " + c.getString(R.string.eye_mask_hint_gear_held);
+            default: return back;
+        }
+    }
+
     /** 500: the eye protection window of Lumen OS (lumen-eye) with the keys that give the picture back. */
     private static final class Mask extends FrameLayout {
-        private final int[] down = new int[1];
-
         Mask(Context c) {
             super(c);
             setFocusable(true);
             setFocusableInTouchMode(true);
             setDefaultFocusHighlightEnabled(false);
-            addView(new EyeMaskView(c, c.getText(R.string.eye_mask_title), c.getText(R.string.lumen_eye_person),
-                    c.getText(R.string.eye_mask_hint)));
+            addView(new EyeMaskView(c, c.getText(R.string.eye_mask_title), c.getText(R.string.lumen_eye_person), hint(c)));
         }
 
         @Override public boolean dispatchKeyEvent(KeyEvent e) {
-            return handleWindowKey(e, true, down);
+            return onWindowKey(e, true);
         }
     }
 
     /** 503 (cutout models): transparent, draws nothing, takes key focus; BACK (UP) restores. */
     private static final class KeyLayer extends View {
-        private final int[] down = new int[1];
-
         KeyLayer(Context c) {
             super(c);
             setFocusable(true);
@@ -431,7 +396,7 @@ public final class EyeGuard {
         }
 
         @Override public boolean dispatchKeyEvent(KeyEvent e) {
-            return handleWindowKey(e, false, down);
+            return onWindowKey(e, false);
         }
     }
 }

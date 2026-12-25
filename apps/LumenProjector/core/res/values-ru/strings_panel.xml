@@ -19,8 +19,11 @@
     <string name="panel_eye_on_msg">Включить защиту глаз? Свет приглушается, когда перед объективом кто-то есть.</string>
     <string name="panel_eye_off_msg">Выключить защиту глаз? Свет больше не будет приглушаться, когда перед объективом кто-то есть.</string>
     <string name="eye_notice_where">Изменить: Быстрые настройки &gt; Защита глаз</string>
+    <string name="eye_notice_none">На этом проекторе пока не работает. Не смотрите в объектив.</string>
     <string name="eye_notice_exit">Защита глаз: свет снова включён</string>
-    <string name="eye_mask_hint">Назад или OK: показать изображение · Удерживайте кнопку-шестерёнку: выключить защиту глаз</string>
+    <string name="eye_mask_hint">Назад или OK: показать изображение</string>
+    <string name="eye_mask_hint_gear_held">Удерживайте кнопку-шестерёнку: выключить защиту глаз</string>
+    <string name="eye_mask_hint_gear">Кнопка-шестерёнка: выключить защиту глаз</string>
     <string name="eye_off_done">Защита глаз выключена</string>
     <string name="eye_bright_reduced">Короткое расстояние проекции: яркость снижена автоматически</string>
     <string name="eye_unavailable">Защита глаз пока не готова. Перезапустите проектор и попробуйте снова.</string>

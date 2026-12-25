@@ -77,10 +77,12 @@ public final class EyeMaskViewTest {
         assertThat(languages).containsExactlyElementsIn(AppTexts.languages(PROJECTOR, "strings_panel.xml"));
         for (String l : languages) {
             Map<String, String> own = AppTexts.of(OWN, "lumen_eye_strings.xml", l), app = AppTexts.of(PROJECTOR, "strings_panel.xml", l);
-            for (String s : SCREENS) {
-                EyeMaskView v = window(s, l, own.get("lumen_eye_person"), app.get("eye_mask_hint"));
-                assertThat(texts(v)).hasSize(3);
-                readable(l + " " + s, v);
+            for (String gear : new String[] {"eye_mask_hint_gear_held", "eye_mask_hint_gear"}) {
+                for (String s : SCREENS) {
+                    EyeMaskView v = window(s, l, own.get("lumen_eye_person"), app.get("eye_mask_hint") + " · " + app.get(gear));
+                    assertThat(texts(v)).hasSize(3);
+                    readable(l + " " + s, v);
+                }
             }
         }
     }
