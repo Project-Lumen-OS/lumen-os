@@ -516,6 +516,9 @@ class KernelModulesTest {
         assertThat(unit.reqs).hasSize(3);
         assertThat(new java.util.HashSet<>(unit.reqs)).hasSize(3);
         for (String q : unit.reqs) assertThat(q).matches("(load|unload)-[0-9a-z]+-[1-9][0-9]*");
+        unit.reqs.clear();
+        for (int start = 0; start < 2; start++) new KernelModules(unit).call("load", new LinkedHashMap<>(), MODULE);      // Core starts again and counts from 1:
+        assertThat(unit.reqs.get(0)).isNotEqualTo(unit.reqs.get(1));                       // the loader's last answer is still there, and not its answer
     }
 
     @Test void koFileRefusesEveryCutAndOnlyEverSaysBad() throws Exception {
@@ -551,6 +554,83 @@ class KernelModulesTest {
         byte[] o = b.clone();
         o[0x2c] = 1;                                                  // section headers past 4 GiB
         assertThrows(KoFile.Bad.class, () -> KoFile.parse(o));
+    }
+
+    /** Whatever section ends the file: its last byte is read, and nothing is read behind it. */
+    @Test void koFileReadsUpToTheLastByte() throws Exception {
+        for (int last = 0; last <= 6; last++) {
+            for (TestKo k : new TestKo[] {new TestKo(), new TestKo().arm32()}) {
+                k.last = last;
+                KoFile f = KoFile.parse(k.bytes());
+                assertThat(f.crc("printk")).isEqualTo(0x22222222L);
+                assertThat(f.infos("import_ns")).containsExactly("LUMEN_PORT");
+                assertThat(f.undefined()).containsExactly("lumen_port_v1_register", "printk").inOrder();
+                if (last == 4) continue;                              // of the struct module only the size is asked
+                byte[] b = k.bytes();
+                assertThrows(KoFile.Bad.class, () -> KoFile.parse(Arrays.copyOf(b, b.length - 1)), "section " + last);
+            }
+        }
+        TestKo none = new TestKo();                                   // no byte of a section at the very end is no error
+        none.modinfo.clear();
+        none.extraInfo.clear();
+        none.last = 2;
+        assertThat(KoFile.parse(none.bytes()).info("name")).isNull();
+    }
+
+    /** The kernel compares an unsigned long: a checksum that is right only in its low half is another one. */
+    @Test void koFileReadsAWholeChecksum() throws Exception {
+        TestKo k = new TestKo();
+        k.versions.put("module_layout", 0x1834ce987L);
+        assertThat(KoFile.parse(k.bytes()).crc("module_layout")).isEqualTo(0x1834ce987L);
+        assertThat(reasonOf(k)).isEqualTo(CoreProtocol.KMOD_MODULE_LAYOUT);
+    }
+
+    /** A name has to end inside of its table, also when a 0 of the next part follows. */
+    @Test void koFileNamesEndWhereTheyBelong() throws Exception {
+        for (TestKo k : new TestKo[] {new TestKo(), new TestKo().arm32()}) {
+            String fits = "s".repeat(KoFile.VERSION_ENTRY - (k.is64 ? 8 : 4) - 1);
+            k.versions.put(fits, 7L);
+            assertThat(KoFile.parse(k.bytes()).crc(fits)).isEqualTo(7L);
+            k.versions.remove(fits);
+            k.versions.put(fits + "s", 7L);
+            k.versions.put("after", 0x100L);                          // its lowest byte is 0
+            assertThrows(KoFile.Bad.class, () -> KoFile.parse(k.bytes()));
+        }
+    }
+
+    @Test void koFileInfoIsAKeyAndAValue() throws Exception {
+        TestKo k = new TestKo();
+        k.extraInfo.addAll(Arrays.asList("=nobody", "alone", "", "url=a=b"));
+        KoFile f = KoFile.parse(k.bytes());
+        assertThat(f.infos("")).isEmpty();
+        assertThat(f.info("alone")).isNull();
+        assertThat(f.info("url")).isEqualTo("a=b");
+        k.modinfo.put("vermagic", " SMP preempt");                     // a release that is empty
+        assertThat(KoFile.parse(k.bytes()).vermagicTail()).isEqualTo(" SMP preempt");
+        k.modinfo.put("depends", "lumen_port,,stock_drv");
+        assertThat(KoFile.parse(k.bytes()).depends()).containsExactly("lumen_port", "stock_drv").inOrder();
+    }
+
+    /** Core reads a whole file into memory first, and no more than this. */
+    @Test void koFileUpToItsLimits() throws Exception {
+        assertThat(KoFile.parse(Arrays.copyOf(new TestKo().bytes(), KoFile.MAX_BYTES)).info("name")).isEqualTo("lumen_test");
+        TestKo k = new TestKo();
+        k.spare = KoFile.MAX_SECTIONS - 7;
+        assertThat(KoFile.parse(k.bytes()).info("name")).isEqualTo("lumen_test");
+        k.spare++;
+        assertThrows(KoFile.Bad.class, () -> KoFile.parse(k.bytes()));
+    }
+
+    /** The section of the names is given by its number: one past the table is no section, and so is the first past it. */
+    @Test void koFileSectionsByTheirNumber() throws Exception {
+        byte[] good = new TestKo().bytes();
+        for (int at : new int[] {0x3e, (good[0x28] & 0xff | (good[0x29] & 0xff) << 8) + 5 * 64 + 0x28}) {      // e_shstrndx, the symtab's sh_link
+            for (int n : new int[] {7, 200}) {
+                byte[] b = good.clone();
+                b[at] = (byte) n;
+                assertThrows(KoFile.Bad.class, () -> KoFile.parse(b), at + " = " + n);
+            }
+        }
     }
 
     // ---- unload, parameters, removal
@@ -837,7 +917,6 @@ class KernelModulesTest {
         assertThat(a.api).isEqualTo(1);
         assertThat(a.params).containsExactly("mode", "peak").inOrder();
         assertThat(a.stages).containsExactly("pq.tmo_lut:100", "pq.hdr_active:-5").inOrder();
-        assertThat(a.toString()).isEqualTo("ko lumen_hdr k192 lumen_kmod/lumen_hdr_k192.ko " + sha + " api=1");
         assertThat(r.forProfile("k167").get(0).api).isEqualTo(0);
         assertThat(r.forProfile("k419")).isEmpty();
         assertThat(KmodRows.parse(null).all()).isEmpty();
@@ -848,10 +927,11 @@ class KernelModulesTest {
                 ok.replace("k192", "K-192"), ok.replace("lumen_kmod/a.ko", "../a.ko"), ok.replace("lumen_kmod/a.ko", "lumen_kmod/a.so"),
                 ok.replace(sha, sha.toUpperCase()), ok + " api=0", ok + " api=100", ok + " api=x", ok + " params=A",
                 ok + " params=a,a", ok + " stage=pq.tmo_lut", ok + " api=1 stage=x:99999", ok + " stage=pq.tmo_lut:1",
-                ok + " nope=1", ok + " api", ok + " api=1 api=1", ok + "\n" + ok,
+                ok + " nope=1", ok + " api", ok + " =1", ok + " api=1 api=1", ok + "\n" + ok,
                 ok + " api=1 params=a,b,c,d,e,f,g,h,i"}) {
             assertThrows(KmodRows.Bad.class, () -> KmodRows.parse(bad), bad);
         }
+        assertThat(assertThrows(KmodRows.Bad.class, () -> KmodRows.parse("# head\n" + ok + "\ninsmod x"))).hasMessageThat().isEqualTo("line 3: not a ko row: insmod");
         StringBuilder many = new StringBuilder();
         for (int i = 0; i <= KmodRows.MAX_ROWS; i++) many.append("ko m").append(i).append(" k192 lumen_kmod/a.ko ").append(sha).append('\n');
         assertThrows(KmodRows.Bad.class, () -> KmodRows.parse(many.toString()));
@@ -878,6 +958,8 @@ class KernelModulesTest {
         assertThat(p.hub("k189")).isNull();
         assertThat(KernelProfiles.parse(null).kernelCount()).isEqualTo(0);
         String prof = "profile\tk192\tarm64\t896\t834ce987\n";
+        assertThat(assertThrows(KernelProfiles.Bad.class, () -> KernelProfiles.parse(prof + "\nnope"))).hasMessageThat().isEqualTo("line 3: unknown row nope");
+        assertThat(assertThrows(KernelProfiles.Bad.class, () -> KernelProfiles.parse(prof + "kernel\tk1\t" + BANNER))).hasMessageThat().isEqualTo("line 2: no profile row for k1");
         for (String bad : new String[] {"nope\tx", "profile\tk192\tarm64\t896", "profile\tK\tarm64\t896\t834ce987",
                 "profile\tk192\tmips\t896\t834ce987", "profile\tk192\tarm64\t0\t834ce987", "profile\tk192\tarm64\t896\tXYZ",
                 prof + prof, "kernel\tk192\t" + BANNER, prof + "kernel\tk192\tLinux version x \n",

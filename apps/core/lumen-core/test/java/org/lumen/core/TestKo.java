@@ -24,6 +24,10 @@ final class TestKo {
     final Map<String, String> modinfo = new LinkedHashMap<>();
     final Map<String, Long> versions = new LinkedHashMap<>();
     final List<String> undefined = new ArrayList<>();
+    /** the section (its number below) that lies behind the section headers, up to the very end of the file; 0 = none */
+    int last;
+    /** empty sections more */
+    int spare;
     /** extra .modinfo entries (a key may repeat: import_ns) */
     final List<String> extraInfo = new ArrayList<>();
 
@@ -107,20 +111,22 @@ final class TestKo {
         int[] off = new int[names.length];
         int pos = ehsize;
         for (int i = 0; i < names.length; i++) {
+            if (i == last) continue;
             off[i] = pos;
             pos += data[i].length;
         }
-        int shoff = (pos + 7) & ~7;
-        ByteBuffer b = le(shoff + shentsize * names.length);
+        int shoff = (pos + 7) & ~7, shnum = names.length + spare, end = shoff + shentsize * shnum;
+        if (last != 0) off[last] = end;
+        ByteBuffer b = le(last == 0 ? end : end + data[last].length);
         b.put(new byte[] {0x7f, 'E', 'L', 'F', (byte) (is64 ? 2 : 1), 1, 1});
         b.position(16);
         b.putShort((short) type).putShort((short) machine).putInt(1);
         if (is64) {
             b.putLong(0).putLong(0).putLong(shoff).putInt(0).putShort((short) ehsize).putShort((short) 0)
-                    .putShort((short) 0).putShort((short) shentsize).putShort((short) names.length).putShort((short) 1);
+                    .putShort((short) 0).putShort((short) shentsize).putShort((short) shnum).putShort((short) 1);
         } else {
             b.putInt(0).putInt(0).putInt(shoff).putInt(0).putShort((short) ehsize).putShort((short) 0)
-                    .putShort((short) 0).putShort((short) shentsize).putShort((short) names.length).putShort((short) 1);
+                    .putShort((short) 0).putShort((short) shentsize).putShort((short) shnum).putShort((short) 1);
         }
         for (int i = 0; i < names.length; i++) {
             b.position(off[i]);

@@ -31,7 +31,6 @@ public final class KmodRows {
     static final Pattern SHA256 = Pattern.compile("[0-9a-f]{64}");
     static final Pattern KEY = Pattern.compile("[a-z][a-z0-9_]{0,39}");
     static final Pattern STAGE = Pattern.compile("[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*:-?[0-9]{1,4}");
-    static final int MAX_API = 99;
 
     /** One built kernel module for one profile. */
     public static final class Row {
@@ -48,10 +47,6 @@ public final class KmodRows {
             this.api = api;
             this.params = Collections.unmodifiableList(params);
             this.stages = Collections.unmodifiableList(stages);
-        }
-
-        @Override public String toString() {
-            return "ko " + name + " " + profile + " " + asset + " " + sha256 + (api > 0 ? " api=" + api : "");
         }
     }
 
@@ -95,9 +90,9 @@ public final class KmodRows {
             List<String> params = new ArrayList<>(), stages = new ArrayList<>();
             Set<String> opts = new HashSet<>();
             for (int k = 5; k < w.length; k++) {
-                int eq = w[k].indexOf('=');
-                if (eq <= 0) throw new Bad(n, "not an option: " + w[k]);
-                String key = w[k].substring(0, eq), value = w[k].substring(eq + 1);
+                String[] option = w[k].split("=", 2);
+                if (option.length != 2) throw new Bad(n, "not an option: " + w[k]);
+                String key = option[0], value = option[1];
                 if (!opts.add(key)) throw new Bad(n, "option twice: " + key);
                 switch (key) {
                     case "api": api = api(value, n); break;
@@ -121,9 +116,7 @@ public final class KmodRows {
 
     private static int api(String v, int line) throws Bad {
         if (!v.matches("[1-9][0-9]?")) throw new Bad(line, "bad api: " + v);
-        int a = Integer.parseInt(v);
-        if (a > MAX_API) throw new Bad(line, "bad api: " + v);
-        return a;
+        return Integer.parseInt(v);
     }
 
     private static List<String> list(String v, Pattern p, int max, int line, String what) throws Bad {

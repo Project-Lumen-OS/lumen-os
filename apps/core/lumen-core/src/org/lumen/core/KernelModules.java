@@ -412,9 +412,9 @@ public final class KernelModules implements CoreCalls.Capability {
 
     /** After the boot completed (and after an update of a module): every module that wants its kernel modules, in. */
     public synchronized List<String> bootLoad() {
-        List<String> done = new ArrayList<>();
         Env e = env();
-        if (e.profile == null) return done;
+        if (e.profile == null) return Collections.emptyList();
+        List<String> done = new ArrayList<>();
         refresh(e.profile.name);
         List<String> pkgs = new ArrayList<>();
         for (String k : unit.keys(WANT)) pkgs.add(k.substring(WANT.length()));
