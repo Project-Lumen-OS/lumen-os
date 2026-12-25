@@ -289,8 +289,8 @@ public final class ProPictureTest {
                 && "lumen_m_hdr10_only".equals(r.reason) && pro.writes().isEmpty());
         r = rs30.set(FeatureId.PICTURE_GAMMA_INDEX, "g2_0");
         ok("gamma value refused while BT.1886", r.kind == ResultKind.REFUSED && "lumen_m_gamma_refused".equals(r.reason));
-        ok("reset of every setting asks the stock question, this mode's reset does not",
-                rs30.f.confirm(FeatureId.PICTURE_RESET_ALL, null, s) != null && rs30.f.confirm(FeatureId.PICTURE_RESET, null, s) == null);
+        ok("both resets of the picture ask first, a value does not", rs30.f.confirm(FeatureId.PICTURE_RESET_ALL, null, s) != null
+                && rs30.f.confirm(FeatureId.PICTURE_RESET, null, s) != null && rs30.f.confirm(FeatureId.PICTURE_GAMMA_INDEX, "g2_0", s) == null);
         pro.log.clear();
         ok("reset this mode: 164 (0, 0, 1), (0, 0, 2)", rs30.run(FeatureId.PICTURE_RESET).kind == ResultKind.DONE
                 && pro.writes().equals(Arrays.asList("164 ResetPictureToDefault(0,0,1)", "164 ResetPictureToDefault(0,0,2)")));
