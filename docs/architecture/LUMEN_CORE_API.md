@@ -79,7 +79,9 @@ Menu operations (every model, the menu's own values, refusals and writes, withou
 `features`, `read`, `set`, `run`, `open`. `features` lists what can be done from outside on this unit now; a row that stays on
 the projector (network debugging, the hotspot, parental controls, updates) is refused with `not_offered` when it is named all the
 same, an option that the menu greys for the content on screen with `not_for_this_content`, and a row that leaves the menu while
-the first-run setup runs with `setup_running`. Everything else is `CAPABILITY.VERB`; `caps` answers which capabilities THIS unit has, their verbs and
+the first-run setup runs with `setup_running`. A row whose id changed answers to the former one too, in `features`, `read`, `set` and
+the event `feature`: `settings.remote_quiet` (on = nobody is asked for the remote) is `settings.remote_reminder` now, with the opposite
+value. Everything else is `CAPABILITY.VERB`; `caps` answers which capabilities THIS unit has, their verbs and
 limits, so a module adapts instead of guessing by model. Every answer carries `event_seq`.
 
 `read` of `picture.mode` may answer a token that is not among the options of the row: `game` (the vendor's own game picture

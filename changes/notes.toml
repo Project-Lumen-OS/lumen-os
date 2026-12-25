@@ -246,6 +246,42 @@ en = "The microphone button also works after a speech recognition app was remove
 ru = "Кнопка микрофона работает и после удаления приложения распознавания речи: слушает другое или открывается поиск. Сказанное больше не попадает в системный журнал."
 
 [[note]]
+id = "remote-reminder"
+day = "2026-12-26"
+for = "all -kd11cn"
+had = "2026-12-18"
+from = "remote-reminder-1226.md"
+en = "General: Show the remote reminder at start takes the place of Don't ask to reconnect the remote. On means that the projector asks for the remote when it did not connect within a minute. Your choice stays."
+ru = "«Общие»: вместо «Не просить переподключить пульт» теперь «Показывать напоминание о пульте при запуске». Включено значит, что проектор попросит подключить пульт, если за минуту тот не нашёлся. Ваш выбор сохранится."
+
+[[note]]
+id = "remote-battery-notice"
+day = "2026-12-26"
+for = "z9x rs20 t10 hb"
+from = "remote-reminder-1226.md"
+en = "The projector says when the batteries of the remote are low, at most once in half an hour."
+ru = "Проектор сообщает, что батарея пульта разряжена, не чаще раза в полчаса."
+short = ["Notice of a low remote battery.", "Сообщение о разряженной батарее пульта."]
+
+[[note]]
+id = "color-vision"
+day = "2026-12-26"
+for = "z9x rs20 t10"
+from = "remote-reminder-1226.md"
+en = "General has Color vision: filters for people who find some colors hard to tell apart."
+ru = "В «Общих» есть «Коррекция цвета»: фильтры для тех, кто плохо различает некоторые цвета."
+short = ["Color vision filters.", "Фильтры для коррекции цвета."]
+
+[[note]]
+id = "titan-parental"
+day = "2026-12-26"
+for = "titan"
+from = "remote-reminder-1226.md"
+en = "General has Parental controls, as on the other projectors."
+ru = "В «Общих» есть «Родительский контроль», как на других проекторах."
+short = ["Parental controls.", "Родительский контроль."]
+
+[[note]]
 id = "assistant-everywhere"
 day = "2026-12-26"
 for = "x50 titan rs30"
@@ -670,8 +706,8 @@ short = ["Posters in Lumen Home are back.", "Постеры в Lumen Home вер
 id = "small-things"
 day = "2026-12-18"
 for = "all"
-en = "New rows in General: Animation speed, and Don't ask to reconnect the remote (on, as in the system of XGIMI). A second press of the power button in the power menu puts the projector to sleep. The tiles of the quick menu no longer stop working, and the volume keys drive a soundbar on HDMI-CEC as in the system of XGIMI."
-ru = "Новые строки в «Общие»: «Скорость анимации» и «Не просить переподключить пульт» (включена, как в системе XGIMI). Второе нажатие кнопки питания в меню питания усыпляет проектор. Плитки быстрого меню больше не перестают работать, а кнопки громкости управляют саундбаром по HDMI-CEC, как в системе XGIMI."
+en = "New rows in General: Animation speed, and Show the remote reminder at start (off, as in the system of XGIMI). A second press of the power button in the power menu puts the projector to sleep. The tiles of the quick menu no longer stop working, and the volume keys drive a soundbar on HDMI-CEC as in the system of XGIMI."
+ru = "Новые строки в «Общие»: «Скорость анимации» и «Показывать напоминание о пульте при запуске» (выключена, как в системе XGIMI). Второе нажатие кнопки питания в меню питания усыпляет проектор. Плитки быстрого меню больше не перестают работать, а кнопки громкости управляют саундбаром по HDMI-CEC, как в системе XGIMI."
 short = ["Animation speed. Fixes in the quick menu and HDMI-CEC volume.", "Скорость анимации. Исправлены быстрое меню и громкость по HDMI-CEC."]
 
 [[note]]

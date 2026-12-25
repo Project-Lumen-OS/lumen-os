@@ -21,6 +21,10 @@ How to use the projector on Lumen OS 1.0.5. How to install the system is in the
 
 Give the app keys any app in "Projector > Remote keys".
 
+A remote that sleeps connects by itself at its first key. If you want the projector to remind you of a remote that did not
+connect within a minute, turn on "Show the remote reminder at start" in All settings, General. It is off as it comes, and
+pairing works the same without it.
+
 ## Voice assistant
 
 The microphone is used only for voice, only when you press the voice button. Nothing listens in the background.
