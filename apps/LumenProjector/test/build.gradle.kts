@@ -46,6 +46,8 @@
 //                    stops; FocusPanelTest: its manual focus
 //                    CornerPanelTest, RotatePanelTest, FocusCardTest, ZoomPanelTest: the keys of these cards on every projector
 //                    CornerViewTest, ZoomStageTest: their pictures and words in every language
+//                    Mt9681LiveMenusTest: the menu of every model of the family over the vendor, on each firmware: no row and no option is dead,
+//                    and the picture mode has one name on the card, in its list and on its page
 //                    X50VoiceTest: the mic key of the MT9681 family; RecentsActivityTest: the long press of Home; HomeRowsTest: the home
 //                    screen and the recent apps in the menu; CastOffTest: Google's Cast receiver
 // The other suites run from the tests of the adapters (their run.sh).
@@ -104,7 +106,7 @@ lumen.classes("main", app + listOf("apps/core/lumen-menu/src", "apps/core/lumen-
 val adapters = listOf("mt9681-aidl", "gmpf-base", "gmpf", "hidl-gmpf", "play6-hidl").map { lumen.gsi.resolve("vendors/xgimi/hal/$it") }
 lumen.androidClasses(plain + app
     + adapters.map { it.resolve("src") }
-    + lumen.gsi.resolve("vendors/xgimi/lines/x50/app/parts/src"),
+    + projectDir.resolve("parts"),
     "org/lumen/projector/video/VideoCards.java", "org/lumen/projector/video/VideoFormat.java",
     "org/lumen/projector/eye/EyeKeys.java", "org/lumen/projector/power/LevelLoan.java",
     "org/lumen/projector/panel/PlacementRows.java", "org/lumen/projector/geometry/OwedStore.java", "org/lumen/projector/App.java", "org/lumen/projector/BootReceiver.java", "org/lumen/projector/home/PanelRequestReceiver.java",
@@ -114,6 +116,7 @@ lumen.androidClasses(plain + app
     "org/lumen/x50/projector/X50VendorEvents.java", "org/lumen/projector/power/OtaStateReceiver.java", "org/lumen/projector/home/HomeScreens.java", "org/lumen/projector/sys/AndroidBoot.java",
     "org/lumen/projector/panel/GameMenuIo.java", "org/lumen/x50/projector/X50GameMenu.java",
     *listOf("AltitudeGmpf", "BoostGmpf", "DarkSceneGmpf", "LensMemoryGmpf", "PanTiltGmpf", "RotationGmpf", "SerialGmpf", "UniformityGmpf", "ZoomGmpf").map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),
+    "org/lumen/x50/projector/*Part.java",
     "org/lumen/core/android/ModuleMenu.java")
 // the sensors of the MT9681 family, and the stock's choice between a sleep and a power off
 lumen.androidClasses(app + lumen.gsi.resolve("vendors/xgimi/hal/mt9681-aidl/src"), "org/lumen/x50/projector/X50SensorReader.java",
@@ -129,9 +132,14 @@ lumen.resourceNames("org.lumen.remote.art")
 // the tables of the models, which the tests of both kinds read
 tasks.named<JavaCompile>("compileRobolectricTestJava") { source("java/org/lumen/projector/picture/ModelTables.java") }
 
+// the models with their finished menus, the menu in its window, and the vendor under it as a test plays it
+sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } +
+    listOf("gmpf/test/vendor", "aidl-gmpf/test/services").map { lumen.gsi.resolve("vendors/xgimi/hal/$it") })
+
 tasks.named<Test>("robolectricTest") {
-    lumen.readsTree(this, "vendors/xgimi/platforms/mt9681/sensors.tsv", "apps/eyeguard/AndroidManifest.xml", "devices", "vendors/xgimi/lines", "vendors/xgimi/hal-tables")
-    lumen.fileProperty(this, "projector.models", ofModels)
+    lumen.readsTree(this, "vendors/xgimi/platforms/mt9681/sensors.tsv", "apps/eyeguard/AndroidManifest.xml", "devices", "vendors/xgimi/lines", "vendors/xgimi/hal-tables",
+        "vendors/xgimi/hal/mt9681-aidl.features")
+    lumen.fileProperties(this, mapOf("projector.models" to ofModels, "lumen.models" to ofModels))
     lumen.fileProperty(this, "projector.parts", lumen.gsi.resolve("apps/LumenProjector/parts"))
     lumen.fileProperty(this, "projector.font", lumen.core("lumen-ui").resolve("assets/fonts/InterVariable.ttf"))
 }
