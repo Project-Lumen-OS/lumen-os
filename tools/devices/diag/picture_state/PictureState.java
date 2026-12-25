@@ -9,8 +9,8 @@
  *   adb shell rm /data/local/tmp/picture_state.jar
  *
  * Safety. READS below is the only thing that can reach the vendor HAL (xgimi.hardware.gmpf@1.0 IGmpf / IGmpf2).
- * Every row is a method the stock proxy table (the design notes) names get* / is*, with the wire
- * layout of that table; tools/devices/test/picture_state_test.sh proves every row against it. Arguments are
+ * Every row is a method that the stock proxy table (vendors/xgimi/hal-tables/gmpf-hidl) names get* / is*, with the
+ * arguments of that table; tools/devices/test/picture_state_test.sh proves every row against it. Arguments are
  * constants taken from the stock callers (window 0, AI PQ type 3, reserve 0) or the two values read first
  * (input source 696, picture mode 666). There is no setter, listener, session or factory call, and NEVER lists
  * the power codes that must not be sent at all. A row with a gate is printed as SKIPPED and not sent:
