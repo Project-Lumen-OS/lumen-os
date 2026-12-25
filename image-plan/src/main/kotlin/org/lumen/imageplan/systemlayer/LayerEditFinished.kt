@@ -4,6 +4,7 @@ package org.lumen.imageplan.systemlayer
 import java.io.IOException
 import java.nio.file.Path
 import java.util.zip.ZipFile
+import org.lumen.imageplan.imagepolicy.PropertyFile
 
 /** What the finished tree says at its first start. The property files of the device come between those of the image, so the worst of them is assumed. */
 internal object LayerEditFinished {
@@ -12,7 +13,7 @@ internal object LayerEditFinished {
     private const val VERSION = LayerPlaces.VERSION
     private const val ABOUT = LayerPlaces.ABOUT
     /** Android reads these before the ones of the device, and the product file after them. */
-    private val before = listOf(LayerPlaces.SYSTEM_PROPS, LayerPlaces.EXTENSION_PROPS)
+    private val before = PropertyFile.order - PRODUCT
     /** Zygote reads the last two only without a locale of the product. Still nothing else may set them. */
     private val legacy = listOf("$LOCALE.language", "$LOCALE.region")
     /** What the stock firmware of every model of the vendor sets. */
@@ -36,8 +37,9 @@ internal object LayerEditFinished {
         val at = places.singleOrNull()
         if (at == null) problems += "$PRODUCT: the settings are there ${places.size} times as one block"
         for ((index, line) in product.withIndex()) {
-            if (key(line) in keys && (at == null || index !in at until at + block.size)) problems += "$PRODUCT:${index + 1} sets ${key(line)} outside of the block"
-            if (line.trim().startsWith("import ") && index > (at ?: -1)) problems += "$PRODUCT:${index + 1} imports another file after the block"
+            val said = PropertyFile.line(index + 1, line) ?: continue
+            if (said.value != null && said.key in keys && (at == null || index !in at until at + block.size)) problems += "$PRODUCT:${index + 1} sets ${said.key} outside of the block"
+            if (said.import != null && index > (at ?: -1)) problems += "$PRODUCT:${index + 1} imports another file after the block"
         }
 
         fun resolved(device: Map<String, String>): Map<String, String> {
@@ -76,17 +78,15 @@ internal object LayerEditFinished {
     /** The row of the settings app shows the release name and the maintainer. Later lines and the product file win. */
     fun about(system: ByteArray, product: ByteArray): List<String> {
         val all = mutableMapOf<String, String>()
-        for (file in listOf(system, product)) for (line in lines(file)) line.trim().takeIf { '=' in it && !it.startsWith("#") }?.let { all[it.substringBefore('=')] = it.substringAfter('=') }
+        for (file in listOf(system, product)) all += PropertyFile.read(file).values
         val version = all[VERSION].orEmpty()
         return if (releaseName.matches(version) && all[ABOUT] == "$version (kmuradoff)") emptyList() else listOf("$ABOUT is ${all[ABOUT]}, the release name is $version")
     }
 
     private fun lines(file: ByteArray): List<String> = file.decodeToString().split('\n')
 
-    private fun key(line: String): String? = line.trim().takeIf { !it.startsWith("#") && !it.startsWith("import ") && '=' in it }?.substringBefore('=')?.trim()
-
     private fun load(all: MutableMap<String, String>, lines: List<String>) {
-        for (line in lines) key(line)?.let { all[it] = line.trim().substringAfter('=').trim() }
+        for (line in lines) PropertyFile.line(0, line)?.let { said -> said.value?.let { all[said.key] = it } }
     }
 
     /** As AndroidRuntime of Android 14 reads it. */

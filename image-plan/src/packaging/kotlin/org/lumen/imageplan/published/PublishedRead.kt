@@ -15,6 +15,7 @@ import java.util.zip.ZipException
 import java.util.zip.ZipFile
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.createPrivateDirectory
+import org.lumen.imageplan.imagepolicy.PropertyFile
 import org.lumen.imageplan.packinputs.PackStage
 import org.lumen.imageplan.packread.PackReadCompare.Capability
 import org.lumen.imageplan.published.PublishedList.Companion.NONE
@@ -39,12 +40,11 @@ internal object PublishedRead {
     /** Where the superblock of EROFS has its number of blocks. */
     private const val BLOCKS = SUPERBLOCK + 0x24
     private val archives = setOf("apk", "apex", "capex", "jar", "zip")
-    private val propertyFiles = setOf("build.prop", "default.prop", "prop.default")
     /** Entries with a private value. Neither the value nor its digest or length goes anywhere. */
     private val closed = setOf("assets/tmdb_key")
 
     fun isPackage(path: String) = path.substringAfterLast('/').substringAfterLast('.', "") in archives
-    fun isProperties(path: String) = path.substringAfterLast('/') in propertyFiles
+    fun isProperties(path: String) = PropertyFile.isOne(path)
 
     /**
      * The list of a published [image], EROFS with LZ4 or ext4. What lies behind the file system is not read, such as the tail with a check that an image for Lumen Live has.

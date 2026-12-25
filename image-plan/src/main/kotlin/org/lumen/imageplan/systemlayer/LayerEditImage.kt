@@ -3,6 +3,7 @@ package org.lumen.imageplan.systemlayer
 
 import java.util.regex.PatternSyntaxException
 import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.imagepolicy.PropertyFile
 
 /**
  * The rows of an image check (verify.tsv of a recipe) that the finished tree can answer: its properties, the names that may not be in it,
@@ -68,8 +69,6 @@ internal object LayerEditImage {
                 /** init takes the last line of a key that can change and the first one of the others, so the table says which one it means. */
                 fun properties(path: String, how: String): Map<String, String> = lines(path).filter { '=' in it && !it.startsWith("#") }.map { it.substringBefore('=') to it.substringAfter('=') }
                     .let { if (how == "last") it.toMap() else it.asReversed().toMap() }
-                /** The same as init trims them. The later line wins. */
-                fun trimmed(content: String): Map<String, String> = content.split('\n').map { it.trim() }.filter { '=' in it && !it.startsWith("#") }.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
                 fun every(found: List<String>, what: (String) -> String) { ask(true, ""); found.mapTo(problems, what) }
                 when (question) {
                     LayerQuestion.NEED -> (a - words.keys).firstOrNull()?.let { refuse("no word $it") }
@@ -149,11 +148,11 @@ internal object LayerEditImage {
                     LayerQuestion.KEY_LINE -> if (has(a[0])) ask(shape(a[1]).matches(String(tree.bytes(place(a[0])), Charsets.US_ASCII)), a[2])
                     // What the runtime and the compiler take from the property files stays as the base has it.
                     LayerQuestion.ART -> for (path in a.drop(1)) {
-                        val (old, new) = listOf(whole().before(place(path)).decodeToString(), text(path)).map { all -> trimmed(all).filterKeys(shape(a[0])::containsMatchIn) }
+                        val (old, new) = listOf(whole().before(place(path)), text(path).encodeToByteArray()).map { all -> PropertyFile.read(all).values.filterKeys(shape(a[0])::containsMatchIn) }
                         ask(old == new, "$path has other properties of the runtime than the base: ${(old.keys + new.keys).filter { old[it] != new[it] }.sorted().joinToString(" ")}")
                     }
                     LayerQuestion.OAT_GC -> {
-                        val fast = trimmed(text(a[0]))[COLLECTOR] ?: trimmed(text(a[1]))[COLLECTOR]
+                        val fast = a.take(2).firstNotNullOfOrNull { PropertyFile.read(text(it).encodeToByteArray()).values[COLLECTOR] }
                         for (path in a.drop(2)) ask(has(path) && LayerEditOat.note(whole().file(place(path)), "concurrent-copying") == if (fast == "true") "false" else "true", "$path is compiled for another collector than $COLLECTOR=$fast")
                     }
                     LayerQuestion.FILE_IS -> place(a[0]).let { path -> ask(path !in tree.paths || if (a[1].startsWith("stage/")) path in packages && a[1] == "stage/${path.substringAfterLast('/')}" else path !in packages && tree.bytes(path).contentEquals(list(a[1])), a[2]) }

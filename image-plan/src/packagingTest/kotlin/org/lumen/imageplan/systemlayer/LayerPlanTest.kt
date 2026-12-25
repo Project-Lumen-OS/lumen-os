@@ -7,6 +7,7 @@ import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.digest
+import org.lumen.imageplan.imagepolicy.ImagePolicy
 import org.lumen.imageplan.systemlayer.LayerIssue.*
 import org.lumen.tracks.gateproof.GateReceipt
 
@@ -43,7 +44,7 @@ private class LayerLab(registry: Path, val scratch: Path) {
     fun contract(desk: LayerDesk) = LayerContract.require(plan(desk))
 
     /** The neutral base in files, with the packages beside it, and what the layer makes of it. */
-    fun work(desk: LayerDesk, capable: Set<String> = emptySet(), stale: (Path) -> Unit = {}, tools: LayerTools = LayerDesk.Tools, change: (MutableMap<String, Pair<Node, String?>>) -> Unit = {}): LayerChange {
+    fun work(desk: LayerDesk, capable: Set<String> = emptySet(), stale: (Path) -> Unit = {}, tools: LayerTools = LayerDesk.Tools, policy: ImagePolicy = ImagePolicy.NONE, change: (MutableMap<String, Pair<Node, String?>>) -> Unit = {}): LayerChange {
         val below = LayerDesk.base.toMutableMap().also(change).toSortedMap()
         val nodes = linkedMapOf("" to LayerDesk.folder(), "lost+found" to LayerDesk.folder("0700"), "system" to LayerDesk.folder(), "system/app" to LayerDesk.folder()) + below.mapKeys { "system/${it.key}" }
         val tree = Files.createDirectory(desk.root.resolve("tree"))
@@ -52,7 +53,7 @@ private class LayerLab(registry: Path, val scratch: Path) {
         val apps = layout.entries.associate { "system/${it.path}" to Files.writeString(desk.root.resolve("${it.app}.package"), "NOT AN APK") }
         val plan = plan(desk)
         val inputs = LayerInputs.load(LayerFiles(desk.checkout), plan)
-        return LayerWork(plan, inputs, LayerDesk.values, LayerBase("system", nodes.mapValues { it.value.first }, capable, apps, tree), tools).run()
+        return LayerWork(plan, inputs, LayerDesk.values, LayerBase("system", nodes.mapValues { it.value.first }, capable, apps, tree), tools, policy).run()
     }
 }
 

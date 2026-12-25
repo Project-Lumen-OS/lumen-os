@@ -209,7 +209,7 @@ fun Task.ended() = state.executed && state.failure == null && !state.skipped
 
 /** Everything that decides an image beside the files that its stage names: the tables, the programs and the order. */
 fun imageGround(image: LocalImage, commit: String?, own: File?, signed: File?): String {
-    val tables = files("registry.toml", "revisions.tsv", "app-operations.tsv", "restored-bases.tsv", "published/codes.tsv", fileTree("layer") { include("**/*.tsv") }, fileTree("bases"), "gradle/images.gradle.kts", "gradle/pax-stream.gradle.kts")
+    val tables = files("registry.toml", "revisions.tsv", "app-operations.tsv", "restored-bases.tsv", "published/codes.tsv", fileTree("layer") { include("**/*.tsv") }, fileTree("policy") { include("*.tsv") }, fileTree("bases"), "gradle/images.gradle.kts", "gradle/pax-stream.gradle.kts")
     val programs = files(imageRuntime, buildscript.configurations.getByName("classpath"))
     val rows = tables.files.filter { it.isFile }.sortedBy { it.path }.map { it.relativeTo(projectDir).path to it } + programs.files.sortedBy { it.name }.map { it.name to it }
     // Which packages the model gets. Their bytes are compared one by one.

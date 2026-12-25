@@ -1,0 +1,9 @@
+image-policy-packages	1
+kind	package	why
+google	com.google.*	the services and the apps of Google, which the user adds himself
+google	com.mtg.*	the helpers of MindTheGapps
+google	com.android.vending	Google Play, and the replacement of it that has the same name
+retired	org.z9x.*	the names of our apps before Lumen OS 1.0.8. An app under both names would run twice
+retired	org.lumen.info	LumenInfo, gone since Lumen OS 1.0.8
+retired	org.lumen.installer	LumenInstaller, which no image has any more
+retired	org.lumen.flasher	LumenFlasher, which no image has any more

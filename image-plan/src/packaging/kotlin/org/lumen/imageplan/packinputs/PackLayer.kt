@@ -6,6 +6,7 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.ImageAttributes
+import org.lumen.imageplan.imagepolicy.ImagePolicy
 import org.lumen.imageplan.packinputs.PackInputsIssue.*
 import org.lumen.imageplan.systemlayer.LayerBase
 import org.lumen.imageplan.systemlayer.LayerChange
@@ -33,6 +34,9 @@ internal object PackDirectories {
 /** The system layer of one pair: the rows of its [plan] and the [files] that they name. All of them are read and compared with each other here, before anything of the base is looked at. */
 internal class PackLayer(val plan: LayerPlan, files: LayerFiles, private val records: PackRecords, private val tools: LayerTools) {
     val inputs: LayerInputs = plan.also(LayerContract::require).let { LayerInputs.load(files, it) }
+    private val policy: ImagePolicy = tools.policy(files)
+    /** Every file of the checkout that decides the change, with its SHA-256: the inputs of the rows and the tables of the policy. */
+    val sources: List<Pair<String, String>> = inputs.files(files) + policy.sources.map { (file, sha256) -> "${files.path(file)}" to sha256 }
 
     /**
      * The change of the recorded base. [apps] are the package files by their place, [tree] has the files of the base. Whoever looks for more
@@ -42,7 +46,7 @@ internal class PackLayer(val plan: LayerPlan, files: LayerFiles, private val rec
     fun change(apps: Map<String, Path>, tree: Path, asked: LayerPlan = plan, values: LayerValues = records.layer): LayerChange {
         demand(tree.isAbsolute && Files.isDirectory(tree, NOFOLLOW_LINKS) && tree.toRealPath() == tree, TREE_MISSING, "the base tree is not a directory")
         val base = LayerBase(records.root.prefix, records.nodes.associate { it.path to it.node }, records.nodes.filter { it.capability != 0uL }.map { it.path }.toSet(), apps, tree)
-        return LayerWork(asked, inputs, values, base, tools).run()
+        return LayerWork(asked, inputs, values, base, tools, policy).run()
     }
 
     /** What stage.tsv says about it. Files are counted with links. The last rows count what is left for the images of the model, see layer/left.tsv. */

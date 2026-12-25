@@ -134,6 +134,21 @@ tasks.register<SuiteRun>("matrixTest") {
     takes(listOf(projectDir, scratch.get().asFile, selection.get()))
 }
 
+// The policy of the images, asked of the rows of every recipe. release/ota/test/image_policy_test.py asks the program for the finished image by the same cases.
+suites.add("imagePolicyTest", ADAPTER, "org.lumen.imageplan.imagepolicy.ImagePolicyTestKt")
+tasks.register<SuiteRun>("imagePolicyTest") {
+    group = "verification"
+    description = "Hold policy/ to its cases for every kind of image, and to what the recipe of every model makes of an open base (-PimagePolicyCase=id,id). No real base, no APK."
+    dependsOn("compilePackagingChecks")
+    val selection = providers.gradleProperty("imagePolicyCase").orElse("all")
+    inputs.files(fileTree("layer"), fileTree("policy"), projectDir.resolveSibling("devices/_image/bare_apps.tsv")).withPathSensitivity(PathSensitivity.RELATIVE)
+    readsLayerFiles()
+    classpath = matrixChecks
+    mainClass.set("org.lumen.imageplan.imagepolicy.ImagePolicyTestKt")
+    maxHeapSize = "384m"
+    takes(listOf(projectDir, scratch.get().asFile, selection.get()))
+}
+
 // The same chain on the base of somebody who builds one for himself.
 suites.add("selfBuildTest", ADAPTER, "org.lumen.imageplan.selfbuild.SelfBuildTestKt")
 tasks.register<SuiteRun>("selfBuildTest") {

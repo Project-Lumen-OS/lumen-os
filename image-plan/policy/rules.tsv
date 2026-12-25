@@ -1,0 +1,21 @@
+image-policy	1
+rule	kind	subject	want	write	why
+adb-key	state	ro.adb.secure	1	yes	adb asks for the key of a computer. The files of the device say 0, and only the product file is read after them
+adb-off	state	persist.sys.usb.config	none	yes	USB debugging is off until the user turns it on
+adb-port	no-key	(service|persist)\.adb\.tcp\.port	-	-	adb opens to the network only with the switch of the user
+adb-listen	no-key	(service|persist)\.adb\.listen_addrs	-	-	it opens adb to the network too, and adbd reads it before the port
+adb-root	no-key	(persist\.)?(lineage\.)?service\.adb\.root	-	-	adb gives nobody a shell of root
+adb-switch	no-key	persist\.[^.=]+\.adb_net	-	-	whether adb listens to the network is the choice of the user, and no image makes it for him
+adb-set	no-set	adb-key adb-off adb-port adb-listen adb-root adb-switch	-	-	no init file and no script does by itself what the property files may not say
+adb-keys	no-name	*adb_keys*	-	-	no computer gets in without a question
+adb-test	no-name	*netadb* *testadb* *dsu_test*	-	-	the open door of a test image belongs into no other one
+key-file	no-name	*.pk8 *.key	-	-	no private key goes out with an image
+key-text	no-text	BEGIN [A-Z0-9 ]*PRIVATE KEY	-	-	no private key goes out with an image
+no-import	no-import	-	-	-	a file that is read in this place would have the last word, and nobody has looked at it
+secure	value	ro.secure	1	-	adbd gives up the rights of root
+build-type	value	ro.build.type	userdebug	-	the helpers of Lumen OS run in the domain su, which only this type has. It is meant so and not forgotten
+version-code	version	ro.lumen.version_code	{code}	-	the Store and the updates compare it, and with 0 a projector sees no module
+about	version	ro.lineage.display.version	{version} (kmuradoff)	-	the Settings show this row as the version of Lumen OS
+foreign-app	no-package	image-plan/policy/packages.tsv	-	-	a package of Google, or one that Lumen OS has given up
+store-app	no-package	devices/_image/bare_apps.tsv	-	-	it comes from Lumen Store, and the system brings none of its apps along
+device-file	no-file	image-plan/policy/device_files.tsv	-	-	a file of the manufacturer or of its chip maker is never given out

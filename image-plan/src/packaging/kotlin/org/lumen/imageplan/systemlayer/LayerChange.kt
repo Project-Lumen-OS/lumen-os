@@ -16,6 +16,11 @@ import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.dirpolicy.dirPolicyKey
+import org.lumen.imageplan.imagepolicy.ImagePolicy
+import org.lumen.imageplan.imagepolicy.PolicyFile
+import org.lumen.imageplan.imagepolicy.PolicyScope
+import org.lumen.imageplan.imagepolicy.PolicyTree
+import org.lumen.imageplan.imagepolicy.PropertyFile
 import org.lumen.imageplan.systemlayer.LayerIssue.*
 
 /** The functions that compute a content. The build uses the [Real] ones, a test its own neutral ones. */
@@ -31,9 +36,12 @@ internal interface LayerTools {
     fun editor(word: String): LayerEditor = LayerEditors[word]!!
     /** What a finished package says about itself. Null if it says nothing, and only a neutral one does not. */
     fun identity(apk: Path): PackageIdentity? = null
+    /** What no image may be, out of the tables of the checkout. A neutral one has no such tables. */
+    fun policy(files: LayerFiles): ImagePolicy = ImagePolicy.NONE
 
     object Real : LayerTools {
         override fun identity(apk: Path) = LayerManifest.identity(apk)
+        override fun policy(files: LayerFiles) = ImagePolicy.load { files.read(LayerInput(it)) }
         override fun buildProps(system: ByteArray, product: ByteArray, inputs: LayerPropInputs) = LayerEditProps.build(system, product, inputs)
         override fun firstStart(product: ByteArray, settings: ByteArray) = LayerEditProps.firstStart(product, settings)
         override fun powerKeys(layouts: Map<String, ByteArray>) = LayerEditKeys.apply(layouts)
@@ -81,13 +89,14 @@ internal class LayerChange(val after: SortedMap<String, Node?>, val contents: Ma
  * not fit the tree as the rows before it left it is a refusal. The packages are placed by the application plan, so a row may
  * not touch one of them or a directory above it.
  */
-internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerInputs, private val values: LayerValues, private val base: LayerBase, private val tools: LayerTools = LayerTools.Real) {
+internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerInputs, private val values: LayerValues, private val base: LayerBase, private val tools: LayerTools, private val policy: ImagePolicy) {
     private val now = base.nodes.toSortedMap()
     private val made = mutableMapOf<String, LayerContent>()
     private val gone = mutableSetOf<String>()
     private val types = base.nodes.values.map { LayerPlan.type(it.attributes) }.toSet() + plan.types
     private val above = base.apps.keys.flatMap { path -> generateSequence(path) { it.substringBeforeLast('/', "") }.takeWhile { it.isNotEmpty() } }.toSet() + ""
     private val words = LayerWords(plan.model, values)
+    private val scope = PolicyScope(plan.recipe, plan.flags)
 
     /** The contents that somebody wanted to look into as a package, by their digest, each in a file of its own. They go when the rows are done. */
     private val written = mutableMapOf<String, Path>()
@@ -101,13 +110,17 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
         val props = plan.rows.filter { it.editor in LayerEditors.props }
         // Whatever writes the property files of a recipe, its name starts so.
         val written = plan.rows.lastOrNull { it.editor?.startsWith("props") == true }
+        // No recipe has a row for the policy, so none can lose it.
+        val settled = plan.rows.lastOrNull(::settles)
         for (row in plan.rows) {
             if (row.operation.changes) answered.clear() else if (row.operation == LayerOperation.CHECK && !answered.add(listOf(row.editor, row.path, row.inputs, row.value))) continue
             if (row.editor in LayerEditors.props) { if (row === props.first()) properties(props) } else step(row)
             if (row === written) values.sourceCommit?.let { release(row, it) }
+            if (row === settled) states(row)
         }
         layerNeed(values.sourceCommit == null || written != null, EDIT, "${plan.recipe}.tsv: no row writes the property files, so nothing can name the commit of a release")
         written?.let(::statistics)
+        forbidden()
         val after = (base.nodes.keys + now.keys).filter { base.nodes[it] != now[it] }.associateWith { now[it] }.toSortedMap()
         val contents = after.filter { (path, node) -> node?.payload is Payload.Regular && node.payload != base.nodes[path]?.payload }.mapValues { made.getValue(it.key) }
         val unchanged = plan.rows.count { it.attributes != null && at(it) !in after }
@@ -116,6 +129,8 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
 
     private fun at(path: String?) = if (path == null || path == ".") base.prefix else if (path.startsWith("/")) path.drop(1) else dirPolicyKey(base.prefix, path)
     private fun at(row: LayerRow) = at(row.path)
+    /** The other way round, for a path below the system directory. */
+    private fun below(path: String) = if (base.prefix.isEmpty()) path else path.removePrefix("${base.prefix}/")
 
     private fun step(row: LayerRow) {
         if (!row.operation.changes && row.operation != LayerOperation.CHECK) return condition(row)
@@ -131,7 +146,7 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
             LayerOperation.FILE -> place(row, path, LayerContent(inputs[row.input]))
             LayerOperation.EMPTY -> place(row, path, LayerContent(ByteArray(0)))
             LayerOperation.LABEL -> there(row, path).let { put(row, path, it.payload, typed(row, path, it.attributes.copy(label = row.value))) }
-            LayerOperation.REMOVE -> { there(row, path); remove(row, below(path)) }
+            LayerOperation.REMOVE -> { there(row, path); remove(row, inside(path)) }
             LayerOperation.APPEND -> rewrite(row, path, LayerContent(content(row, path) + inputs[row.input]))
             else -> edited(row, path)
         }
@@ -161,7 +176,7 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
         for ((name, result) in results) {
             val target = at(name)
             when (result) {
-                LayerMade.Gone -> { there(row, target); remove(row, below(target)) }
+                LayerMade.Gone -> { there(row, target); remove(row, inside(target)) }
                 is LayerMade.File -> when {
                     editor.placed -> place(row, target, result.content)
                     result.attributes == null -> rewrite(row, target, result.content)
@@ -192,7 +207,27 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
         files.single().let { path -> rewrite(row, path, LayerContent(edit(row) { LayerEditProps.sourceCommit(path, content(row, path), commit) })) }
     }
 
-    private fun properties() = now.filter { (path, node) -> node.payload is Payload.Regular && path.substringAfterLast('/') in propertyFiles }.keys
+    private fun properties() = now.filter { (path, node) -> node.payload is Payload.Regular && PropertyFile.isOne(path) }.keys
+
+    /** Whether a row can change a property file. The one of the Play 6 speaks about the whole tree and changes two of them. */
+    private fun settles(row: LayerRow) = row.operation.changes && (row.editor?.startsWith("props") == true || row.path?.let(PropertyFile::isOne) == true)
+
+    /** Behind the last row that changes a property file, and before any check looks at them: what the policy writes stands there, whatever the rows have left. */
+    private fun states(row: LayerRow) {
+        for ((path, bytes) in policy.write(properties().associate { below(it) to content(row, it) }, scope)) rewrite(row, at(path), LayerContent(bytes))
+    }
+
+    /** What the finished tree of every recipe is asked. All that is wrong is said at once. */
+    private fun forbidden() {
+        val last = plan.rows.last()
+        val tree = object : PolicyTree {
+            override val nodes = now.mapValues { (_, node) -> (node.payload as? Payload.Regular)?.let { PolicyFile(it.sha256, it.length) } } + base.apps.mapValues { PolicyFile(null, null) }
+            override fun bytes(path: String) = content(last, path)
+            override fun owner(path: String) = tools.identity(base.apps[path] ?: archive(last, path))?.owner
+        }
+        val lines = policy.ask(tree, scope).lines(plan.model.id)
+        layerNeed(lines.isEmpty(), POLICY, lines.joinToString("\n$POLICY "))
+    }
 
     /**
      * All property files of the final tree together have one line with the apps that ask for statistics, and it is the recorded one.
@@ -238,14 +273,14 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
 
     private fun removal(row: LayerRow) {
         // A list speaks from the root of the partition, or from the system directory if the row has "." as its path.
-        val paths = if (row.path == null || base.prefix.isEmpty()) now.keys - "" else below(base.prefix).filter { it != base.prefix }.map { it.substring(base.prefix.length + 1) }.toSet()
+        val paths = if (row.path == null || base.prefix.isEmpty()) now.keys - "" else inside(base.prefix).filter { it != base.prefix }.map { it.substring(base.prefix.length + 1) }.toSet()
         val found = edit(row) { tools.debloat(inputs[row.input], paths) }
         val whole = paths.filter { path -> generateSequence(path) { it.substringBeforeLast('/', "") }.takeWhile { it.isNotEmpty() }.any { it in found } }.toSet()
         layerNeed(found.isNotEmpty() && whole == found, REMOVAL, "${row.where}: not whole directories", (whole - found).firstOrNull() ?: (found - whole).firstOrNull())
         remove(row, if (row.path == null) found else found.map { at(it) })
     }
 
-    private fun below(path: String) = now.keys.filter { it == path || it.startsWith("$path/") }
+    private fun inside(path: String) = now.keys.filter { it == path || it.startsWith("$path/") }
 
     private fun remove(row: LayerRow, paths: Collection<String>) {
         for (path in paths) { own(row, path); free(row, path) }
@@ -336,6 +371,5 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
         const val MAX_EDITED = 8 shl 20
         const val STATISTICS_KEY = "ro.lumen.stats.apps"
         val statisticsLine = Regex("[ \\t]*${Regex.escape(STATISTICS_KEY)}[ \\t]*=.*")
-        val propertyFiles = setOf("build.prop", "default.prop", "prop.default")
     }
 }

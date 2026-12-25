@@ -13,6 +13,8 @@ internal enum class LayerIssue {
     // the change of one base
     APP_PATH, PARENT_MISSING, PARENT_REMOVED, NODE_MISSING, NODE_REMOVED, NOT_A_FILE, NOT_A_DIRECTORY, ALREADY_THERE, CAPABILITY, LABEL, REMOVAL,
     BASE_FILE, EDIT, PRIVILEGED, STATISTICS, CONDITION,
+    // what no image may be, see policy/
+    POLICY,
 }
 
 /**

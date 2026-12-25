@@ -6,6 +6,7 @@ import java.time.DateTimeException
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import org.lumen.imageplan.imagepolicy.PropertyFile
 
 /** Text of the layer or of its base: UTF-8 with plain line feeds. */
 internal fun layerText(name: String, bytes: ByteArray): String {
@@ -172,8 +173,8 @@ internal object LayerEditProps {
         }
     }
 
-    /** The key of a line as init reads it: blanks around it do not count. */
-    private fun keyOf(line: String): String? = line.trim().takeIf { !it.startsWith("#") && '=' in it }?.substringBefore('=')?.trim()
+    /** The key of a line that gives one a value. */
+    private fun keyOf(line: String): String? = PropertyFile.line(0, line)?.takeIf { it.value != null }?.key
 
     private fun lines(name: String, file: ByteArray): MutableList<String> =
         layerText(name, file).split('\n').toMutableList().apply { if (last().isEmpty()) removeLast() }

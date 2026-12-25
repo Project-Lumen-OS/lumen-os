@@ -1,0 +1,27 @@
+image-policy-device-files	1
+kind	what	why
+list	release/ota/image/blobs_allow.txt	what the image of the Z9X takes from the stock system of the projector
+list	devices/g0111/image/x50_blobs_allow.txt	the same for the X50 Ultra and the TITAN models
+list	devices/g0130/image/blobs_allow.txt	the same for the Z9X Highlight and the Z6X Pro
+list	devices/g0153/image/g0153_blobs_allow.txt	the same for the Dangbei S9 Ultra Max
+list	devices/g0155/image/rs30_blobs_allow.txt	the same for the RS30 Ultra Max Flagship
+list	devices/g0168/image/g0168_blobs_allow.txt	the same for the RS30 Pro Highlight
+list	devices/g0169/image/g0169_blobs_allow.txt	the same for the RS30 Ultra Flagship
+list	devices/g0170/image/g0170_blobs_allow.txt	the same for the RS30 Ultra Highlight
+list	devices/g0171/image/g0171_blobs_allow.txt	the same for the RS30 Pro Flagship
+list	devices/kd11cn/image/kd11cn_blobs_allow.txt	the same for the JMGO N5S Ultra Max
+list	vendors/xgimi/lines/mira/image/mira_blobs_allow.txt	the same for the MIRA 4K and the AURA 3 Max
+list	vendors/xgimi/lines/rs30-v1/image/rs30old_blobs_allow.txt	the same for the RS30 Pro, Pro Max, Ultra and Ultra Max
+sha256	0df8ceb47a2f5acf7ea1ca823102addb5302f8746e2f6ba50e7ef8d7ee450197	the Codec2 store of MediaTek, 32 bit, which no image needs any more
+sha256	333d89323c3bdf8ae0b5fc4429e5ee0754696274e137cfcaa9f3008ade9e1774	the Codec2 store of MediaTek, 64 bit, which no image needs any more
+path	system/system_ext/lib/libcodec2store.so	the place of the Codec2 store of MediaTek
+path	system/system_ext/lib64/libcodec2store.so	the place of the Codec2 store of MediaTek
+path	system/etc/xgimi/libstagefright_foundation.so	the place of a library of MediaTek in the first images
+path	system/etc/xgimi/libstagefright_foundation64.so	the place of a library of MediaTek in the first images
+path	system/etc/xgimi/audio_policy_configuration.xml	the place of the audio policy of XGIMI in the first images
+empty	system/system_ext/lib/libc2plugin_store.so	the place over which the projector lays its own file
+empty	system/system_ext/lib64/libc2plugin_store.so	the place over which the projector lays its own file
+empty	system/system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so	the place over which the projector lays its own file
+empty	system/system_ext/lib64/vendor.mediatek.hardware.c2.info@1.0.so	the place over which the projector lays its own file
+empty	system/lib/libcodec2_soft_common.so	the place over which the projector lays its own file
+empty	system/lib64/libcodec2_soft_common.so	the place over which the projector lays its own file

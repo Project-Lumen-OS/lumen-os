@@ -43,13 +43,17 @@ internal class MatrixReport(pairs: List<Declaration>) {
     fun add(problem: MatrixProblem) { synchronized(found) { found += problem } }
 
     /** A refusal of a loader or of the layer. The path of the base stays out of the text, as there. */
-    fun add(failure: Exception, model: String?, stock: String?, place: Pair<String?, Int?> = null to null) = add(when (failure) {
-        is LayerRefused -> MatrixProblem(failure.issue, model, stock, place.first, place.second, failure.where)
-        is PackInputsRefused -> MatrixProblem(failure.issue, model, stock, place.first, place.second, failure.where)
-        is ReceiptBindRefused -> MatrixProblem(MatrixIssue.DOCUMENTS, model, stock, place.first, place.second, failure.message.orEmpty())
-        is TreeBindRejected -> MatrixProblem(MatrixIssue.TREE, model, stock, place.first, place.second, listOfNotNull(failure.message, failure.relativePath).joinToString(" "))
-        else -> MatrixProblem(MatrixIssue.FAILED, model, stock, place.first, place.second, "${failure.javaClass.simpleName}: ${failure.message}")
-    })
+    fun add(failure: Exception, model: String?, stock: String?, place: Pair<String?, Int?> = null to null) {
+        fun say(issue: Enum<*>, what: String) = add(MatrixProblem(issue, model, stock, place.first, place.second, what))
+        when (failure) {
+            // The policy says all that is wrong with a tree at once, each in a line of its own.
+            is LayerRefused -> failure.where.split("\n${failure.issue} ").forEach { say(failure.issue, it) }
+            is PackInputsRefused -> say(failure.issue, failure.where)
+            is ReceiptBindRefused -> say(MatrixIssue.DOCUMENTS, failure.message.orEmpty())
+            is TreeBindRejected -> say(MatrixIssue.TREE, listOfNotNull(failure.message, failure.relativePath).joinToString(" "))
+            else -> say(MatrixIssue.FAILED, "${failure.javaClass.simpleName}: ${failure.message}")
+        }
+    }
 
     /** In the order of the tables and their lines, whichever thread was first. */
     fun rows(): List<String> = problems.groupBy { it.copy(model = null, stock = null) }.entries.sortedWith(compareBy({ it.key.table.orEmpty() }, { it.key.line ?: 0 }, { it.key.what })).map { (one, all) ->

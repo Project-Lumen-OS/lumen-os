@@ -122,6 +122,9 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
             "*|directory|-|etc/neutral|-|-|0755|0|0|$SYSTEM", "*|file|-|etc/neutral/more.conf|neutral/conf.txt|-|$attributes", "contexts|check|contexts|.|-|etc/selinux/neutral_contexts|-|-|-|-")
         table("questions.tsv", "layer-questions|2", "question|recipe|when|times", "contexts|neutral|contexts|1")
         table("left.tsv", "layer-left|2", "recipe|when|state|what", "neutral|*|key|Nothing here is signed.")
+        // The packages are none and the property files are nearly empty, so of the policy only its form is left, with one rule.
+        table("../policy/rules.tsv", "image-policy|1", "rule|kind|subject|want|write|why", "neutral|no-name|*.neutral|-|-|nothing has this name")
+        table("../policy/exceptions.tsv", "image-policy-exceptions|1", "rule|scope|path|match|want|reason")
     }
 
     /** Lets the program of layerReport write the plans, which nobody reviews here. */

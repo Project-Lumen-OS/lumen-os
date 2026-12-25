@@ -96,7 +96,7 @@ internal class PackSources(private val module: Path, val order: PackOrder, priva
     fun rows(): List<List<String>> = packages.apks.map { apk -> Row.PACKAGE.row(apk.app, apk.recipe, apk.pin, identities[apk.app]?.code ?: Row.NONE) }
 
     /** Every file of the checkout, of the inputs and of the packages that decided the image, with its SHA-256, so that a later build knows whether it is still the same one. */
-    fun files(): List<Pair<String, String>> = packages.apks.map { "${it.file}" to it.pin } + layer.inputs.files(order.files)
+    fun files(): List<Pair<String, String>> = packages.apks.map { "${it.file}" to it.pin } + layer.sources
 }
 
 /** What several pairs of one process have in common, each read once. */

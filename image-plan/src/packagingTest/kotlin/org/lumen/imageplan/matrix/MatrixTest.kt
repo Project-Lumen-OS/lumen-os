@@ -19,6 +19,7 @@ import org.lumen.imageplan.StandIns
 import org.lumen.imageplan.Target
 import org.lumen.imageplan.allowing
 import org.lumen.imageplan.digest
+import org.lumen.imageplan.imagepolicy.ImagePolicy
 import org.lumen.imageplan.PACKAGES
 import org.lumen.imageplan.publishedPackages
 import org.lumen.imageplan.packinputs.Desk
@@ -27,6 +28,7 @@ import org.lumen.imageplan.packinputs.PackInputsIssue
 import org.lumen.imageplan.packinputs.PackReviews
 import org.lumen.imageplan.quietly
 import org.lumen.imageplan.systemlayer.LayerDesk
+import org.lumen.imageplan.systemlayer.LayerFiles
 import org.lumen.imageplan.systemlayer.LayerIssue
 import org.lumen.imageplan.systemlayer.LayerTables
 import org.lumen.imageplan.systemlayer.LayerTools
@@ -394,6 +396,11 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         expect(lacks, emptySet(), at("conf").let { (table, line) -> wrong(LayerIssue.OBJECT_MISSING, "inputs/neutral-1: not fetched, see inputs.lock", table, line) },
             at("again").let { (table, line) -> wrong(LayerIssue.OBJECT_MISSING, "made/arm32/Neutral.odex: no task has made it", table, line) })
         check(lacks.skipped == runner.names.sorted().map { "$it: its review and the attributes of its new directories" }) { "${lacks.skipped}" }
+        // What the policy refuses in a tree: each thing in a row of its own, for the reader of problems.tsv.
+        val strict = object : LayerTools by LayerDesk.Tools {
+            override fun policy(files: LayerFiles) = ImagePolicy.load { path -> (if (path.endsWith(ImagePolicy.RULES)) "image-policy\t1\nrule\tkind\tsubject\twant\twrite\twhy\nneutral\tno-name\tagain.* scale.*\t-\t-\tnobody may have it\n" else "image-policy-exceptions\t1\nrule\tscope\tpath\tmatch\twant\treason\n").encodeToByteArray() }
+        }
+        expect(runner.run(tools = strict), emptySet(), wrong(LayerIssue.POLICY, "/system/etc/again.rc: nobody may have it (image-plan/policy/rules.tsv line 3)"), wrong(LayerIssue.POLICY, "/system/etc/scale.rc: nobody may have it (image-plan/policy/rules.tsv line 3)"))
         // An inventory without a file is wrong for three questions, and each of them says so.
         val three = runner.run(runner.desk({ layer = this })) { it.named("inventory.tsv") { all -> all.removeAll { row -> row.startsWith("system/build.prop\t") } } }
         expect(three, emptySet(), wrong(PackInputsIssue.LIST_NODE_MISSING), wrong(PackInputsIssue.CENSUS_NODE), at("props").let { (table, line) -> wrong(LayerIssue.NODE_MISSING, "", table, line) })

@@ -277,6 +277,13 @@ gatesTest	pair-review
 gatesTest	tasks
 gatesTest	handover
 gatesTest	requested-root
+imagePolicyTest	property-file
+imagePolicyTest	cases
+imagePolicyTest	write
+imagePolicyTest	families
+imagePolicyTest	lost-rows
+imagePolicyTest	refused
+imagePolicyTest	tables
 imageRunTest	form
 imageRunTest	form-refusals
 imageRunTest	answers
