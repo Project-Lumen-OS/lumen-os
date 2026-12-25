@@ -278,4 +278,120 @@ final class StereoCapTest {
         k.clientGone(A);
         assertThat(worker).isEmpty();                                        // nothing of A's left
     }
+
+    private List<String> events() {
+        Map<String, Object> r = events.call("poll", new HashMap<>(), A);
+        List<String> out = new ArrayList<>();
+        for (String v : (String[]) r.get(CoreProtocol.KEY_VALUES)) out.add(v);
+        return out;
+    }
+
+    /** The mode a module set is known without another question to the vendor, and told once. */
+    @Test void aSetIsToldAtOnceAndOnce() {
+        call(A, "info", null);
+        int reads = unit.reads;
+        assertThat(call(A, "set", "sbs").get(CoreProtocol.KEY_VALUE)).isEqualTo("sbs");
+        call(A, "set", "sbs");
+        assertThat(events()).containsExactly("off", "sbs").inOrder();
+        assertThat(unit.reads).isEqualTo(reads);
+        now += unit.readMs();                                                  // its time is over, to the millisecond
+        call(A, "info", null);
+        assertThat(unit.reads).isEqualTo(reads + 1);
+    }
+
+    @Test void backAnswersWithTheModeAfterIt() {
+        call(A, "set", "sbs");
+        Map<String, Object> r = call(A, "back", null);
+        assertThat(r).containsAtLeast(CoreProtocol.KEY_VALUE, "off", CoreProtocol.KEY_HELD, false, CoreProtocol.KEY_BUSY, false);
+        assertThat(events()).containsExactly("sbs", "off").inOrder();
+        call(A, "set", "sbs");
+        unit.mode = "tb";                                                      // the vendor's own change, that nobody told
+        assertThat(call(A, "back", null).get(CoreProtocol.KEY_VALUE)).isEqualTo("tb");
+        assertThat(events()).containsExactly("sbs", "off", "sbs", "tb").inOrder();
+    }
+
+    /** The vendor refuses the off, or is dead: what is on screen is still the module's mode, and nobody is told otherwise. */
+    @Test void aVendorThatDoesNotSwitchOff() {
+        StereoCap.Unit stuck = new StereoCap.Unit() {
+            @Override public List<String> modes() { return unit.modes; }
+
+            @Override public String read() {
+                if (!unit.video) throw new IllegalStateException("no answer");
+                return unit.mode;
+            }
+
+            @Override public String write(String m) throws Exception {
+                if (!"off".equals(m)) return unit.write(m);
+                if (!unit.video) throw new IllegalStateException("no answer");
+                return CoreProtocol.STEREO_VENDOR;
+            }
+
+            @Override public long readMs() { return 5_000; }
+        };
+        for (boolean answers : new boolean[] {true, false}) {
+            events = new CoreEvents();
+            unit.video = true;
+            StereoCap c = new StereoCap(stuck, rx, events, () -> now);
+            core = new CoreCalls(() -> null, () -> "", () -> 0L, new HashMap<>(Map.of(CoreProtocol.CAP_STEREO, c)));
+            call(A, "set", "sbs");
+            unit.video = answers;
+            assertThat(call(A, "back", null)).containsAtLeast(CoreProtocol.KEY_VALUE, "sbs", CoreProtocol.KEY_HELD, false);
+            assertThat(events()).containsExactly("sbs");
+            assertThat(call(A, "set", "off").get(CoreProtocol.KEY_REASON)).isEqualTo(CoreProtocol.STEREO_VENDOR);
+        }
+    }
+
+    /** The unit reports its own changes to Core from its start on, and a mode the user picks is no module's any more. */
+    @Test void theUnitsOwnChangesReachTheModules() {
+        List<java.util.function.Consumer<String>> told = new ArrayList<>();
+        StereoCap.Unit speaking = new StereoCap.Unit() {
+            @Override public List<String> modes() { return unit.modes; }
+
+            @Override public String read() { return unit.read(); }
+
+            @Override public String write(String m) throws Exception { return unit.write(m); }
+
+            @Override public long readMs() { return unit.readMs(); }
+
+            @Override public void listen(java.util.function.Consumer<String> changed) { told.add(changed); }
+        };
+        cap = new StereoCap(speaking, rx, events, () -> now);
+        core = new CoreCalls(() -> null, () -> "", () -> 0L, new HashMap<>(Map.of(CoreProtocol.CAP_STEREO, cap)));
+        call(A, "set", "sbs");
+        assertThat(told).hasSize(1);
+        told.get(0).accept("tb");
+        assertThat(events()).containsExactly("sbs", "tb").inOrder();
+        assertThat(call(A, "info", null)).containsAtLeast(CoreProtocol.KEY_VALUE, "tb", CoreProtocol.KEY_HELD, false);
+        assertThat(cap.held()).isNull();
+        told.get(0).accept(null);                                              // no answer is no change
+        assertThat(events()).hasSize(2);
+    }
+
+    /**
+     * Whoever switches 3D off ends the hold of the module before it. Else the user who then picks the same mode in the menu would
+     * lose it when that module ends.
+     */
+    @Test void anOffOfAnotherModuleEndsTheHold() {
+        call(A, "set", "sbs");
+        assertThat(call(B, "set", "off")).containsAtLeast(CoreProtocol.KEY_HELD, false, CoreProtocol.KEY_BUSY, false);
+        assertThat(cap.held()).isNull();
+        unit.mode = "sbs";                                                     // the user's menu row
+        cap.changed("sbs");
+        core.clientGone(A);
+        assertThat(unit.mode).isEqualTo("sbs");
+        assertThat(unit.sent).containsExactly("sbs", "off").inOrder();
+        call(A, "set", "tb");
+        assertThat(call(A, "set", "off").get(CoreProtocol.KEY_HELD)).isEqualTo(false);      // and its own off as well
+    }
+
+    @Test void theReceiverIsReadAgainWhenItsTimeIsOver() {
+        call(A, "receiver", null);
+        now += 999;
+        call(A, "receiver", null);
+        assertThat(rx.reads).isEqualTo(1);
+        now += 1;
+        call(A, "receiver", null);
+        assertThat(rx.reads).isEqualTo(2);
+        assertThat(call(A, "nope", null).get(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_UNKNOWN_OP);
+    }
 }

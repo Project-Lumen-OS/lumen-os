@@ -2,6 +2,7 @@
 package org.lumen.core;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -93,9 +94,9 @@ public final class StereoCap implements CoreCalls.Capability {
     /** modules whose set runs now (their kill switch waits for it, then takes the mode back) */
     private final List<Object> writers = new ArrayList<>();
     private String mode;
-    private long readAt = Long.MIN_VALUE;
+    private long readAt;
     private Map<String, Object> lastReading;
-    private long readingAt = Long.MIN_VALUE;
+    private long readingAt;
 
     /** {@code receiver}: null where the image has no receiver bridge. A gone holder's mode goes off on the reporting thread. */
     public StereoCap(Unit unit, Receiver receiver, CoreEvents events, LongSupplier clock) {
@@ -120,8 +121,8 @@ public final class StereoCap implements CoreCalls.Capability {
     }
 
     @Override public Map<String, String> limits() {
+        if (unit.modes().isEmpty()) return Collections.emptyMap();
         Map<String, String> m = new LinkedHashMap<>();
-        if (unit.modes().isEmpty()) return m;
         m.put("modes", String.join(",", unit.modes()));
         m.put("mode_ms", String.valueOf(unit.readMs()));
         if (receiver != null) {
@@ -160,17 +161,20 @@ public final class StereoCap implements CoreCalls.Capability {
             if (now == null || now.equals(mode)) return;
             mode = now;
             readAt = clock.getAsLong();
-            if (holder != null && !now.equals(held)) {
-                holder = null;
-                held = null;
-            }
+            if (!now.equals(held)) hold(null, null);
         }
         events.post(CoreProtocol.EV_STEREO, now);
     }
 
+    /** Under the monitor: {@code client} holds {@code mode} from now on, or nobody holds one. */
+    private void hold(Object client, String mode) {
+        holder = client;
+        held = mode;
+    }
+
     /** {@code client} holds the mode or is setting one now. */
     private synchronized boolean mine(Object client) {
-        return client != null && (client.equals(holder) || writers.contains(client));
+        return client.equals(holder) || writers.contains(client);
     }
 
     private Map<String, Object> set(Map<String, Object> args, Object client) throws Exception {
@@ -190,15 +194,8 @@ public final class StereoCap implements CoreCalls.Capability {
                 }
                 if (why != null) return refused(why);
                 synchronized (this) {
-                    if (OFF.equals(want)) {
-                        if (client != null && client.equals(holder)) {
-                            holder = null;
-                            held = null;
-                        }
-                    } else {
-                        holder = client;
-                        held = want;
-                    }
+                    if (OFF.equals(want)) hold(null, null);        // whoever sent it, the holder's mode is no longer on screen
+                    else hold(client, want);
                 }
                 told(want);
             }
@@ -218,8 +215,7 @@ public final class StereoCap implements CoreCalls.Capability {
             synchronized (this) {
                 if (!client.equals(holder)) return;
                 was = held;
-                holder = null;
-                held = null;
+                hold(null, null);
             }
             String now;
             try {
@@ -249,7 +245,7 @@ public final class StereoCap implements CoreCalls.Capability {
     }
 
     private synchronized boolean stale(long now) {
-        return mode == null || readAt == Long.MIN_VALUE || now - readAt >= unit.readMs();
+        return mode == null || now - readAt >= unit.readMs();
     }
 
     private Map<String, Object> info(Object client) {
@@ -285,7 +281,7 @@ public final class StereoCap implements CoreCalls.Capability {
         synchronized (rx) {
             long now = clock.getAsLong();
             synchronized (this) {
-                if (lastReading != null && readingAt != Long.MIN_VALUE && now - readingAt < receiver.minMs()) return lastReading;
+                if (lastReading != null && now - readingAt < receiver.minMs()) return lastReading;
             }
             Reading x;
             try {
