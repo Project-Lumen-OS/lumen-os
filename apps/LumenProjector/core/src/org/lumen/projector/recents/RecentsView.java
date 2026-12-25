@@ -47,7 +47,7 @@ import org.lumen.ui.theme.Theme.Text;
 
 /**
  * Recent apps screen (speed spec 6.3, Google TV look, Lumen tokens). Framework views only, built in
- * code (no inflation): a 88 % black scrim (no blur: GPU cost on the MT9681), the title, a "Close all" pill
+ * code (no inflation): a 88 % black scrim (no blur: too much for the GPU of a projector), the title, a "Close all" pill
  * at the top right, and one horizontal row of 16:9 cards (384 x 216 design px, 16 px corners, 32 px gap)
  * with the app name and "now" / "N min ago" below.
  *

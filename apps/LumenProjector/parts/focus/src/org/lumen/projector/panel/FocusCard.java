@@ -17,8 +17,8 @@ import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
 /**
- * The manual focus, its picture and its keys, the same in every window it lives in: the tool window of the overlay projectors
- * (ManualFocusWindow) and the panel of the MT9681 family (FocusPanel). A small bar at the bottom over the picture, and behind it
+ * The manual focus, its picture and its keys, the same in every window that an adapter puts it into: a tool
+ * window or a panel. A small bar at the bottom over the picture, and behind it
  * the stock's focus chart where the model has one.
  *
  * <p>Keys, as the stock FocusAdjust: LEFT and RIGHT move the lens while they are held, and turn the rings of the chart; the volume

@@ -25,9 +25,9 @@ import org.lumen.projector.ui.PanelHost;
  */
 public final class SleepTimer {
     private static final String TAG = "LumenSleepTimer";
-    /** The file and the keys of the MT9681 app before the timer was shared: an update takes over the timer that runs. */
+    /** The names are older than this class: an update of the app goes on with the timer that runs. */
     private static final String PREFS = "sleep_timer", AT = "at", MINUTES = "min", BOOT = "boot";
-    /** The time of one's own, where the gmpf app always kept it. */
+    /** The time of one's own. It stays in the file where users have it. */
     private static final String CUSTOM_PREFS = "lumen_power", CUSTOM = "timer_custom_min";
     private static final int CUSTOM_DEFAULT = 45;
     private static final Object TOKEN = new Object();

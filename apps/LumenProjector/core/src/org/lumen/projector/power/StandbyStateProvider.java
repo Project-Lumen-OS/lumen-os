@@ -11,7 +11,7 @@ import android.os.Bundle;
 import org.lumen.projector.Family;
 
 /**
- * MODULE "power" (v6.5 review): the current lamp-only standby state for other Z9X apps.
+ * The current lamp-only standby state for the other apps of the image.
  *
  * Only {@link #call}: method {@value #METHOD} -> Bundle {standby: boolean} =
  * {@link StandbyState#isActive} (also true while a standby of this boot waits for its re-enter
@@ -19,7 +19,7 @@ import org.lumen.projector.Family;
  * permission {@link StandbyState#PERMISSION_STANDBY_STATE}, checked by hand in call() (the
  * framework enforces a provider's read / write permissions only for query / insert / update / delete).
  *
- * A family without the lamp-only standby (the MT9681 line) answers false and no CEC wake (Family.cecWake).
+ * A family without the lamp-only standby answers false and no CEC wake (Family.cecWake).
  *
  * Lumen OS 1.0: method {@value #METHOD_CEC_WAKE} (same permission): the CEC wake request of
  * org.lumen.tvinput (HdmiWatcher, &lt;Active Source&gt; during the lamp-only standby), answered by the cec module.

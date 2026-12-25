@@ -29,8 +29,8 @@ import org.lumen.ui.theme.Theme.Space;
 import java.util.Locale;
 
 /**
- * The one shared XGIMI "capsule" notification card for every status message of the app
- * (stock spec 1.2, VERIFIED SystemUI BaseAnimWindow/BaseAnimView, dialog_move_from_right):
+ * The one shared notification card, a "capsule", for every status message of the app, after the one of the stock
+ * (SystemUI BaseAnimWindow, BaseAnimView, dialog_move_from_right):
  *  - top-right, margin 48; sized to its text (design px, scaled by W/1920; NOT Android dp). Stock had a
  *    fixed 468 x 156 (PanelTheme.NOTIFY_W / NOTIFY_H, no longer used) and cut longer text with an ellipsis.
  *    Width = the widest text line + icon + paddings, clamped to {@link #MIN_W}..{@link #MAX_W}; content

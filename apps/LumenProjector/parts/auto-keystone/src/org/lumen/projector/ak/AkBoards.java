@@ -10,8 +10,8 @@ import java.util.List;
  * {@link #LCK1} .. {@link #LCK4} (107 by the vendor's value AK_Ui_LCK_P1 .. P4, 109 = {@link #LCK2}).
  *
  * Geometry in 1920 x 1080 design pixels, drawn by our own code (no picture is shipped): 35 px cells of a few boards
- * plus plain black bars. The numbers are facts measured on the stock screen's drawables (SystemUI release_838 of the
- * MT9681 firmwares, one APK for every model: ak4_bg, ak2_bg_lck1 .. 4) and, for {@link #AK4}, on the vendor's own
+ * plus plain black bars. The numbers are facts measured on the stock screen's drawables (SystemUI
+ * release_838, one APK for every model that draws them: ak4_bg, ak2_bg_lck1 .. 4) and, for {@link #AK4}, on the vendor's own
  * reference picture public/AK/2.png of the camera code (Autokst.ini AkClientPicBlackBg, AKZoomCaliPic), which ak4_bg
  * equals: drawing these rects gives the stock dark mask back to 280 anti-aliased edge pixels of 350350 (AK4) and
  * exactly (LCK1 .. 4). Every board carries the four ArUco markers DICT_4X4_50 ids 0 (top left), 1 (top right),

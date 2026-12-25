@@ -11,8 +11,8 @@ final class TileAction {
 
     /**
      * A press this soon after a key woke the projector from the lamp-only standby belongs to the wake (the window of
-     * PowerKey.WAKE_GUARD_MS). Seen on a Z9X HB: OK woke it, Home got the same OK on its Sleep tile 357 ms later and it
-     * slept again, over and over.
+     * PowerKey.WAKE_GUARD_MS). Without it OK wakes the projector, Home gets the same OK on its Sleep tile some 360 ms later and it
+     * sleeps again, over and over.
      */
     static final long WAKE_GUARD_MS = 1500;
 

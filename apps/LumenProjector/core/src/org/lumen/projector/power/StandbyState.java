@@ -7,9 +7,8 @@ import android.os.SystemClock;
 import android.util.Log;
 
 /**
- * Whether the projector stands by with the light off while Android stays awake, on every family: the standby that a family has
- * ({@link StandbyController} on the gmpf projectors, {@link LampStandby} on the Play 6) sets it, everybody else asks here, also
- * the other apps through {@link StandbyStateProvider}. A family without such a standby never sets it. Any thread.
+ * Whether the projector stands by with the light off while Android stays awake, on every family: the standby of the adapter
+ * sets it, everybody else asks here, also the other apps through {@link StandbyStateProvider}. A family without such a standby never sets it. Any thread.
  */
 public final class StandbyState {
     /** Lumen Home, org.lumen.tvinput and the problem reports listen for it: extra {@link #EXTRA_STANDBY}, under {@link #PERMISSION_STANDBY_STATE}. */

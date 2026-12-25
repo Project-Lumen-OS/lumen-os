@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
- * EarcLink: eARC the stock way on the Z9X and the Z9X HB (2026-11-04, stock analysis). Both
- * vendors run the same libxgimi flow and both stock frameworks carry the same patch. Calls: setEARCEnable = HB TV 65 /
- * Z9X IGmpf 633, getEARCEnableState = TV 66 / 632, getEARCStatus = TV 79 / 619 (GmpfClient setEarc / getEarc /
- * getEarcStatus in each fork).
+ * EarcLink: eARC the stock way. Every vendor has the same flow, and every stock framework the same patch; the calls setEARCEnable,
+ * getEARCEnableState and getEARCStatus are the adapter's.
  *
- * Stock end to end (G0130 release 838; the Z9X stock services.jar has the same seteARCStatus / geteArcStatus):
+ * Stock end to end:
  * <ul>
- *   <li>The vendor does the whole link. setEARCEnable(true) sets a runtime flag of libxgimi Msrv_Tv_Control; its CEC
+ *   <li>The vendor does the whole link. setEARCEnable(true) sets a runtime flag of its TV library; its CEC
  *       thread then sends &lt;Request ARC Termination&gt; to the soundbar, re-pulls the HPD of the ARC port, sets the MI
  *       eARC mode 3 and reads the link after 600 ms. A link change resets the audio output caps and the EDID from the
  *       soundbar's eARC capability data and raises the GmTv event 11 "eARCstate:1|0". getEARCStatus reads the link
@@ -15,15 +13,14 @@
  *   <li>XRMService (SignalChangeReceiver) turns event 11, and getEARCStatus == 3 at its start, into
  *       AudioManager.seteARCStatus(true|false); the stock AudioService then connects (or disconnects) the plain HDMI ARC
  *       output, and the stock HdmiCecLocalDeviceTv skips the ARC disconnect "while eARC mode" when the soundbar ends
- *       CEC ARC. The HB audio policy has no HDMI eARC device; the Z9X policy has one (vendor
- *       audio_policy_configuration.xml:276), which stock does not use: eARC audio leaves through the ARC output and
+ *       CEC ARC. Some audio policies of the vendors have an HDMI eARC device, which stock does not use: eARC audio leaves through the ARC output and
  *       the vendor's ARC path.</li>
  * </ul>
  * Lumen has the same vendor; this module plays the XRMService part and, until the base carries the framework part
  * (frameworks/base com.android.server.hdmi.VendorEarc, which sets sys.lumen.vendor_earc_glue), the AudioService part:
  * <ul>
  *   <li>No setEARCEnable of its own (only the panel row sends it, as stock): a toggle forces &lt;Request ARC
- *       Termination&gt; and an HPD re-pull, so a call at boot could break a working link (HB 2026-10-31, 11-03).</li>
+ *       Termination&gt; and an HPD re-pull, so a call at boot could break a working link.</li>
  *   <li>The link comes from the vendor's TV event 11 ({@link #onTvEvent}, the event callback every family registers
  *       already) and ONE getEARCStatus read at the start and after every HAL (re)connect, as stock XRMService. No
  *       polling: the earlier 1 s x 15 s watch after every screen on, hotplug and ARC output change plus the 10 s
@@ -40,10 +37,9 @@
  *       app's own removal of an output that CEC ARC had taken over, which the System Audio rule above and the
  *       framework part avoid.</li>
  * </ul>
- * The menus call the soundbar "HDMI eARC" while linked() (lumen-audio SoundOutput). Decisions in EarcRules (host test test/earc). HAL
+ * The menus call the soundbar "HDMI eARC" while linked() (lumen-audio SoundOutput). Decisions in EarcRules. HAL
  * calls on the family's HAL thread (Family.earcStatus), the rest on Family.EARC_THREAD. Log tag Family.EARC_TAG.
- * One class for every family: the X50 line (MT9681) has the same vendor flow (XRMService hdmi/SignalChangeReceiver,
- * TV 79). "ours" is kept in prefs with the boot id, so a stale output of a crashed process is still removed.
+ * "ours" is kept in prefs with the boot id, so a stale output of a crashed process is still removed.
  */
 package org.lumen.projector.cec;
 
@@ -136,7 +132,7 @@ public final class EarcLink {
         return ok;
     }
 
-    /** A menu that sent setEARCEnable itself (the X50 eARC row, TV 65): the vendor's event reports the link. */
+    /** A menu that sent setEARCEnable itself: the vendor's event reports the link. */
     public static void userChanged(boolean on) {
         Log.i(TAG, "user: eARC " + (on ? "Auto" : "Off") + " (the vendor's event reports the link)");
     }

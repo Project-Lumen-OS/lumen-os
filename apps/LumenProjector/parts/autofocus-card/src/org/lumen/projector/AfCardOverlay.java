@@ -15,13 +15,12 @@ import android.view.View;
 import android.widget.FrameLayout;
 
 /**
- * Lumen OS 1.0.8 (the parity report items 1 and 13): the full-screen autofocus card.
+ * The full-screen autofocus card.
  *
  * The vendor's camera AF (algorithm 13 for the remote key, xlab/Autofocus.ini) needs a test card on screen:
- * it sends focusEvent 335 on the Z9X (333 / 334 on other models, 4 / 8 / 10 for the older flows) and then
+ * it sends focusEvent 335 (333 / 334 on some models, 4 / 8 / 10 for the older flows) and then
  * waits about 3 s for sendFocusStatus(4) ("fast_global_focus_wait_UI: wait ui open time out", then
- * EVENT_FLOW_ERR without a motor move). Lumen 1.0 to 1.0.7 only showed a toast, so every AF that needed the
- * card failed (2 of 4 remote AF runs in logs/z9x_zoom_103, both right after the optical zoom).
+ * EVENT_FLOW_ERR without a motor move).
  *
  * Stock (its system UI): events 4 / 8 / 333 / 334 / 335 open the
  * AutoMaticFA window (TYPE_SYSTEM_ERROR, full screen, eats keys) and close the manual focus window;
@@ -29,7 +28,7 @@ import android.widget.FrameLayout;
  * and a shown card that goes sends 307(5) then 307(3). BACK, LEFT and RIGHT first send 307(3) (stop the AF);
  * LEFT / RIGHT then open the manual focus window.
  *
- * Here: the same protocol with our own card (no XGIMI logo or artwork): the stock auto_focus_dapeng
+ * Here: the same protocol with our own card (no artwork of the maker): the stock auto_focus_dapeng
  * geometry in 1920 x 1080 design units, scaled to the UI frame (4K or 1080p): dark grey with a fine grid,
  * a quarter Siemens star in a black square at each corner and rings in the centre (the vendor measures the
  * sharpness in the corners and the centre, AFG_CLARITY_CORNER_WIN). 307(4) goes out after the first frame
@@ -37,15 +36,13 @@ import android.widget.FrameLayout;
  * 20 s, by BACK (cancel) or LEFT / RIGHT (cancel, then manual focus); every other key except the volume
  * keys cancels too (stock oldVontrolAf). Never shown over the auto keystone overlay (the vendor AK draws its
  * own pattern and runs its own AF). Notification cards are held back while it is up (camera).
- * 2026-10-31 (HB video): a quick panel the card had to close comes back (same page, same row) once the card
+ * A quick panel the card had to close comes back (same page, same row) once the card
  * closed; a caller may also queue one action for then (runAfterCard: the optical zoom's BACK exit). Nothing comes
  * back after LEFT / RIGHT (the manual focus window opens), and no other overlay is ever restored.
- * 2026-10-31 (HB af2 test): a queued action also runs when the AF ends (events 5 / 7 / 2 / 18) without any card,
+ * A queued action also runs when the AF ends (events 5 / 7 / 2 / 18) without any card,
  * whichever comes first (AfAfter); the start-wait fallback only when neither came. It never runs twice.
- * 2026-12-09 (RS30 Ultra Max tester: autofocus close but never sharp, the vendor log of the same flow "wait ui open
- * time out"): the MT9681 app never answered the card protocol, so every family now shows this one card through its
- * {@link AfCardHost} (HalController apps: ControllerAfCardHost, MT9681: Mt9681AfCardHost); the vendor's camera passes
- * (coarse, then fine with backlash and settle, xlab/Autofocus.ini, all inside the vendor library) only run once 4 came.
+ * The camera passes of the vendor (coarse, then fine with backlash and settle, xlab/Autofocus.ini) only run once 4 came: without
+ * this card an autofocus ends close but never sharp.
  * Main thread only; the HAL calls run on the host's HAL thread.
  */
 public final class AfCardOverlay {
@@ -66,7 +63,7 @@ public final class AfCardOverlay {
     private static long sShownAt;
     /** The focus event that opened the card shown now. */
     private static int sOpenType;
-    /** 2026-11-04: the stock key modes of the card (AfAfter.leftRightOpensManual); set by the Z9X App only. */
+    /** The stock key modes of the card (AfAfter.leftRightOpensManual), for an adapter that asks for them. */
     private static volatile boolean sStockKeys;
     private static final Runnable TIMEOUT = () -> close("timeout", false, false);
     /** Runs once the card closed or the AF ended: the quick panel the card dismissed, or the action of runAfterCard. */
@@ -83,7 +80,7 @@ public final class AfCardOverlay {
     /** The app's side of the card (its start, before the vendor's focus events are registered). */
     public static void install(AfCardHost host) { sHost = host; }
 
-    /** Z9X App: LEFT / RIGHT open manual focus only on a card of event 8; the motor keys pass. */
+    /** From the adapter: LEFT / RIGHT open manual focus only on a card of event 8; the motor keys pass. */
     static void useStockKeys() { sStockKeys = true; }
 
     /** The card is on screen. Main thread. */
@@ -128,7 +125,7 @@ public final class AfCardOverlay {
         } else if (sShown && (type == 5 || type == 7 || type == 2)) {
             close("event " + type, false, false);
         } else if (!sShown) {
-            // the AF ended without a card (HB af2: optical step 0 -> 5 and 18 in 1.4 s, no 335): no fallback wait
+            // the AF ended without a card (optical step 0 -> 5 and 18 in 1.4 s, no 335): no fallback wait
             Runnable r = AFTER.focusEvent(type);
             if (r != null) {
                 MAIN.removeCallbacks(AFTER_NO_CARD);

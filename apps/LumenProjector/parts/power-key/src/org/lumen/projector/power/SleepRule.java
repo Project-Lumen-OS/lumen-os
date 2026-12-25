@@ -6,7 +6,7 @@ import android.os.SystemProperties;
 import android.provider.Settings;
 
 /**
- * MODULE "power": sleep or power off, the one stock rule of every XGIMI projector. Stock (PowerManagerService): every sleep
+ * Sleep or power off, the one rule of the XGIMI stock. Stock (PowerManagerService): every sleep
  * of the stock window manager reaches goToSleep with the vendor's own reason 100 (other reasons press the power key,
  * which leads there too), and that goToSleep asks getShutdownMode first. Its portable part powers the projector off
  * instead of the STR sleep while the user setup is not complete (Secure user_setup_complete 0) or once this boot's STR
@@ -16,16 +16,11 @@ import android.provider.Settings;
  * UpdateRestart), the vendor's own OTA and temperature props and the framework's pending broadcasts and false-wakeup
  * alarm (no writer of them runs under Lumen).
  *
- * <p>Read in the stock services.jar of the Z9X (v6.15.58), the RS 20 (v1.6.52), the Z9X HB (G0130 v6.16.24, G0148
- * v6.17.12), the Play 6 (v1.8.127), the X50 and TITAN (v1.3.38, v1.2.99), the RS30 (v1.1.42 to v1.2.27) and MIRA
- * (v1.3.1): the same property, the same 15, the same two conditions. No model sets the property, only factory boards do
- * (0). JMGO's stock has no such rule: its projectors do not take this class.
+ * <p>The same property, the same 15 and the same two conditions are in the stock of every XGIMI line. No model sets the property, only
+ * factory boards do (0). The adapter of a maker whose stock has no such rule does not ask here.
  *
- * <p>Lumen asks once per sleep ({@link Boot#decide}), where the host lets the projector go to STR: the Z9X, RS 20 and HB
- * in StandbyController (its STR request, the vendor prepare of a sleep Lumen starts, the STR gate of a sleep it did not
- * start), the Play 6 in its STR path and at SCREEN_OFF, the MT9681 family in its vendor sleep after the light standby
- * check (before the prepare of a sleep it starts, at SCREEN_OFF for one it did not). Every later ask of the
- * same sleep gets the same answer and counts nothing; a wake ({@link #woke}) ends the sleep. Never inside Lumen OS
+ * <p>Lumen asks once per sleep ({@link Boot#decide}), where the adapter lets the projector go to STR: before the vendor's
+ * prepare of a sleep that Lumen starts, at SCREEN_OFF for one that it did not. Every later ask of the same sleep gets the same answer and counts nothing; a wake ({@link #woke}) ends the sleep. Never inside Lumen OS
  * Live: a power off there leaves Live for the stock system. Never while an update is at work ({@link UpdateBusy}): it would
  * be cut off in the middle of its write.
  */

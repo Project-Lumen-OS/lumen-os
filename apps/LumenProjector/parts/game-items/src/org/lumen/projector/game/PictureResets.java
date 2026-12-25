@@ -6,12 +6,12 @@ package org.lumen.projector.game;
  * leaves wrong after them.
  * <ul>
  *   <li>It turns the dynamic black off and puts its level to low before it looks at what is to be reset (DispDispatchV4 calls
- *       resetDynamicBlackToDefault first, in the vendor library of the Z9X V6.15.62 as in that of the TITAN 1.3.38). Unless the reset is of the
+ *       resetDynamicBlackToDefault first). Unless the reset is of the
  *       settings that the dynamic black belongs to, it comes back as it was.</li>
  *   <li>In a game it stores the defaults and keeps the picture: its loading of a picture mode refuses the game picture ("Independent Game mode
- *       should NOT use this API", both libraries). So the values go out once more over their own setters, which it takes in a game: those of the
+ *       should NOT use this API"). So the values go out once more over their own setters, which it takes in a game: those of the
  *       style where the style has some, the others as they read now.</li>
- *   <li>With HDR10 it leaves the picture without the screen that it is made for (TITAN 1.3.44: "Cleared HDR panel nits for type 1"), though its
+ *   <li>With HDR10 it leaves the picture without the screen that it is made for ("Cleared HDR panel nits for type 1"), though its
  *       getter goes on telling it: {@link PictureValues#screenAgain}.</li>
  * </ul>
  * On the HAL thread. Plain Java.

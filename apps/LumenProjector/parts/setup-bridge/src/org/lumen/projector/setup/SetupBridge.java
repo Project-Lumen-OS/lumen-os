@@ -27,9 +27,8 @@ import org.lumen.projector.home.LauncherSwitcher;
  * (signature, defined here); only {@link #call} is used and it checks the permission itself (the
  * framework enforces a provider's permission only for query / insert / update / delete). The reply always
  * has {@code ok}; on failure {@code err} = not_ready | busy | feature_off | unsupported | denied.
- * The family's hardware methods are its subclass (hardware): SetupBridgeProvider for the gmpf families, posted to
- * their hal / kst threads, user actions on the main thread (as from a key) while the binder thread waits briefly;
- * Mt9681SetupBridge of the X50 family's host. Log: one line per call, the subclass's tag,
+ * The hardware methods are the subclass of the adapter ({@code hardware}): it runs them on its own threads, user actions on
+ * the main thread (as from a key), while the binder thread waits briefly. Log: one line per call, the subclass's tag,
  * {@code <caller> <method> -> <ok|err> <ms>} (the 1-2 Hz state polls only when they fail).
  *
  * <b>Methods</b>: ping, remote_state, hal_state, af_run, kst_auto, kst_fit, kst_manual, focus_manual,

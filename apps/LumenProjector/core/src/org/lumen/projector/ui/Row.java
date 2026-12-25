@@ -17,7 +17,7 @@ import android.view.View;
 import org.lumen.icons.IconText;
 
 /**
- * Base of every list row of the XGIMI-style panels: ONE View per row, drawn with Canvas (no nested
+ * Base of every list row of the panels: ONE View per row, drawn with Canvas (no nested
  * layouts, no XML), hardware accelerated, invalidate() on change only.
  *
  * Look (Theme / stock spec 1.3): unfocused = transparent background, title #E5FFFFFF, value
@@ -26,7 +26,7 @@ import org.lumen.icons.IconText;
  * ({@link #disabledPaint}), never as a transparent copy of an enabled row.
  *
  * Keys: DPAD_CENTER / ENTER -> {@link #onActivate()} on the release of a press whose DOWN this row got
- * (2026-10-31: a row that opens another window on the DOWN, the optical zoom or the manual keystone, let
+ * (a row that opens another window on the DOWN, the optical zoom or the manual keystone, let
  * the UP of the same press reach the window below, Lumen Home, which clicked its focused tile and
  * replaced the new screen; a whole press now stays in one window); DPAD_LEFT / RIGHT -> {@link #onStep(int, int)}
  * (repeat count passed). UP / DOWN are left to the framework focus search (ScrollView keeps the

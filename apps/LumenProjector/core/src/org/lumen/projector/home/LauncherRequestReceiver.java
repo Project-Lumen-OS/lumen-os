@@ -9,7 +9,7 @@ import android.util.Log;
 /**
  * Lumen OS 1.0: {@code org.lumen.projector.action.SET_LAUNCHER} from Lumen Home's Customize
  * screen (or any platform-signed app of this image: signature permission
- * org.lumen.projector.permission.SET_LAUNCHER). Extras: {@code mode} = z9x | classic, optional
+ * org.lumen.projector.permission.SET_LAUNCHER). Extras: {@code mode} = z9x (Lumen Home) | classic, optional
  * {@code start_home} (default true: the new launcher comes to the front). The switch runs on
  * LauncherSwitcher's worker; this receiver returns at once (persistent process).
  */

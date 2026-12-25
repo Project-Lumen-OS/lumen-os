@@ -2,8 +2,8 @@
 package org.lumen.projector.game;
 
 /**
- * One answer of the vendor's getGameModeProp for the HDMI input on screen, and the only decoder of it: the gmpf families
- * ask IGmpf2 55 (Play 6: 33), the AIDL line and the MT9681 family DisplayManager 148. The reply is {state, type, option}:
+ * One answer of the vendor's getGameModeProp for the HDMI input on screen, and the only decoder of it, whatever
+ * interface it came over. The reply is {state, type, option}:
  * state 0 = the game mode runs, 1 = it does not; type 0 = Manual, 1 = Auto; option = the speed level, the one
  * getGameModeOption reads. Anything else is no answer (null), never "off". Plain Java.
  */

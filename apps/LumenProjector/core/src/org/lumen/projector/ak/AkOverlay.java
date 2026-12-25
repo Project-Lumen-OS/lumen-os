@@ -7,9 +7,9 @@ import org.lumen.projector.Family;
 
 /**
  * The auto-keystone overlay seam of every projector: the Hal facade hands it each AK event (105-118, 120), other
- * modules ask {@link #isActive()} before they open a panel, start a motor or take a key. What it does is the HAL
- * family's: the gmpf families draw the stock AK screens ({@link AkScreen}), the Play 6 vendor runs its real-time AK
- * with no app (never active, the events are only logged with their timing).
+ * modules ask {@link #isActive()} before they open a panel, start a motor or take a key. What it does is the
+ * family's: most draw the stock AK screens ({@link AkScreen}); where the vendor corrects the picture without an app, it is never
+ * active.
  */
 public final class AkOverlay {
     private AkOverlay() {}

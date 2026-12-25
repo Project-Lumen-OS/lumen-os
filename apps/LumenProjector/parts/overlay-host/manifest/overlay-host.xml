@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What a projector app declares whose menu is an overlay window. The one of the MT9681 has activities for it, and its receivers for keys
-    and sources have names of their own -->
+<!-- What a projector app declares whose menu is an overlay window. An app with activities for it declares those, and receivers for keys and
+    sources with names of their own -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- the HDMI app says when a session starts and stops -->
     <permission

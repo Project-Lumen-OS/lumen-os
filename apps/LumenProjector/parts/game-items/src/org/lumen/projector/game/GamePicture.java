@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * The game picture and what is left of the removed option Allow picture mode in game mode.
  *
- * <h3>Stock</h3> On every line with a game mode (the MT9681 lines, the gmpf HIDL line, the gmpf AIDL line) the vendor
+ * <h3>Stock</h3> On every line with a game mode the vendor
  * runs its low latency game processing only inside its own game picture: the game mode start (setGameModeState 0) loads
  * picture 4, and the vendor's picture setter applies the PQ game flag stored with the picture it loads (its display
  * library's Msrv_Tv_ControlV2::_setPictureMode logs PQCfg game/pc/film from the picture table, where u8gameMode is 1
@@ -17,11 +17,10 @@ import java.util.List;
  * PictureNow).
  *
  * <h3>Copy into Game</h3> The menu's copy of a picture mode's values into the game picture (lumen-menu InputCopy) needs
- * both: the adapter names the game picture (the gmpf getters read its id 4, the MT9681 getter answers the user's mode
- * there, so that family goes by the game mode state) and the vendor resets the user's values of picture 4 (the field rules of
- * its picture database list mode 4 on the MT9681 lines and the gmpf AIDL line). The gmpf HIDL line's rules list no
- * picture field for mode 4: its ResetPictureToDefault, the one reader of these rules, takes none of them back, and whether the
- * vendor loads one again was never seen on a unit, so its menu keeps the row off.
+ * both: the adapter names the game picture (some getters read its id 4, others the user's mode, and then the game mode state
+ * says it) and the vendor resets the user's values of picture 4 (the field rules of its picture database list mode 4). The rules
+ * of the HIDL interface list no picture field for mode 4: ResetPictureToDefault, the one reader of these rules, takes none of them
+ * back, and whether the vendor loads one again was never seen on a unit, so the menu there keeps the row off.
  *
  * <h3>Left over</h3> While the option was on, Lumen turned the settings that add frames of delay (motion compensation,
  * noise reduction) off under the user's pick and held the user's own level per picture mode and HDR type in the app's
@@ -139,9 +138,8 @@ public final class GamePicture {
     // ------------------------------------------------------------------ the user's own values of the game picture
 
     /*
-     * The game picture has two layers on the lines whose vendor keeps user values of picture 4 (the MT9681 lines, the
-     * gmpf AIDL line): the values of picture 4 the picture settings page writes and reads, and the game picture style
-     * of the game menu (setGamePictureMode, TITAN Noir Max beta25 log), which writes its own table (sharpness,
+     * The game picture has two layers where the vendor keeps user values of picture 4: the values of picture 4 the picture settings page writes and reads, and the game picture style
+     * of the game menu (setGamePictureMode), which writes its own table (sharpness,
      * saturation, colour temperature, white balance) to the hardware over those values. Stock never meets the two: its
      * page refuses every row in game mode. Lumen opens the page there, so it writes the table of a style that it sends into
      * the kept values too ({@link GameStyles}). And a value the user wrote in the game picture was undone at the next style

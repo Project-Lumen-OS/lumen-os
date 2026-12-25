@@ -16,8 +16,8 @@ import org.lumen.hdmi.EdidBridge;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
- * Lumen Core's HDMI reads over lumen-hdmi, on the families whose projector app has it (feature hdmi-core-caps: the
- * MT9681 families, the Z9X, the Z9X HB, the RS 20; installed next to HdmiRelink by the family's start):
+ * Lumen Core's HDMI reads over lumen-hdmi, for the recipes that take the part hdmi-core-caps (installed next to HdmiRelink by the
+ * family's start):
  * <ul>
  *   <li>the CEC history of capability cec (Core API 8, lumen-core CecCaps): the framework's dump (CecDump, DUMP) parsed
  *       by CecLog, read only when a module asks;</li>

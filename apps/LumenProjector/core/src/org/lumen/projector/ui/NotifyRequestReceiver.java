@@ -7,10 +7,9 @@ import android.content.Intent;
 import android.util.Log;
 
 /**
- * Shows the shared XGIMI-style card ({@link Notify}) on request of another app of this image
+ * Shows the shared card ({@link Notify}) on request of another app of this image
  * (org.lumen.tvinput: setup-running hint, "no input", "bad input"), so every message of the system
- * looks the same and sits above our overlay windows (v6.1 requirements decision "one shared
- * XGIMI-style card for all notifications"). Exported, but the sender must hold
+ * looks the same and sits above our overlay windows. Exported, but the sender must hold
  * org.lumen.projector.permission.NOTIFY (signature: only platform-signed apps of this image).
  * Extras: {@link #EXTRA_TITLE} (required), {@link #EXTRA_DESCRIPTION} (optional); plain text,
  * cut to {@link #MAX_LEN} characters. Main thread, cheap.

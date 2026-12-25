@@ -3,7 +3,7 @@ package org.lumen.projector.game;
 
 /**
  * The vendor's calls of the game mode and the game menu, one to one, on the HAL thread. One adapter per interface to the
- * hardware: GmpfGameHal (HIDL and AIDL gmpf), Gmpf (MT9681), Play6GameHal. What a family has beside the first calls is in its
+ * hardware. What a family has beside the first calls is in its
  * {@link GameSteps}; a call that it does not have is never made, and throws. The order of the calls is in
  * {@link GameSwitch} and {@link GameWrites}.
  */

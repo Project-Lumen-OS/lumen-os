@@ -28,7 +28,7 @@ import org.lumen.projector.ui.PanelTheme;
 
 /**
  * Zoom and shift, one screen for every projector: {@link ZoomSession} works, {@link ZoomStage} draws, {@link ZoomKind} says what the
- * projector has, and the windows are those of the shared menu ({@link PanelHost}: an overlay, or the activity of the MT9681 family).
+ * projector has, and the windows are those of the shared menu ({@link PanelHost}: an overlay or an activity).
  *
  * <p>Keys: on the page of the size RIGHT and UP make the picture bigger, LEFT and DOWN smaller; on the other page the arrows move it. A
  * held OK turns the page, OK shows the test chart, the gear is the kind's ({@link ZoomKind.Gear}). BACK leads back to the menu.

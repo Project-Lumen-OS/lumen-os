@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
- * EarcRules: the decisions of cec/EarcLink (eARC the stock way, stock analysis), kept free of
- * Android classes so test/earc/run.sh checks them on the host. Same vendor flow on the Z9X and the Z9X HB.
+ * The decisions of EarcLink (eARC the stock way), without Android.
  */
 package org.lumen.projector.cec;
 
 public final class EarcRules {
-    /** getEARCStatus (Z9X IGmpf 619, HB TV 79): vendor EN_CEC_EarcStatus, 3 = eARC linked (stock XRMService "== 3"). */
+    /** getEARCStatus: EN_CEC_EarcStatus of the vendor, 3 = eARC linked (stock XRMService "== 3"). */
     public static final int EARC_LINKED = 3;
 
     private EarcRules() {}
@@ -27,8 +26,7 @@ public final class EarcRules {
      * {@link #step(int, boolean, boolean)} with the projector's state: asleep or going to sleep ({@code awake} false:
      * PowerManager not interactive) no HDMI ARC output is connected. The framework ends ARC for its standby (ARC
      * termination, the output removed) and the stock framework keeps its output while eARC is linked, so stock adds
-     * nothing then; connecting one after {@code <Standby>} made the vendor switch the sound path to ARC again (X50 live
-     * 2026-11-26 14:10:04.94, test/earc). The watch at screen on connects it again.
+     * nothing then; connecting one after {@code <Standby>} makes the vendor switch the sound path to ARC again. The watch at screen on connects it again.
      */
     public static EarcStep step(int status, boolean ours, boolean arcPresent, boolean awake) {
         EarcStep s = step(status, ours, arcPresent);
@@ -61,7 +59,7 @@ public final class EarcRules {
 
     /**
      * The digital output format goes to the HAL again when the eARC link comes up or goes down (stock: XRMService event 11
-     * -> AudioService.seteARCStatus -> an ARC output change -> libxgimiaudiopolicy sends the format with the path switch.
+     * -> AudioService.seteARCStatus -> an ARC output change -> the audio policy of the vendor sends the format with the path switch.
      * The vendor resets and updates its Aout on that change, "Update Aout and EDID when eARC connection status change",
      * while the HDMI ARC output Android lists may stay as it is, so no path switch tells the app). before = the last
      * read, -1 none yet (the first read of a process sends nothing: the boot send covers it).

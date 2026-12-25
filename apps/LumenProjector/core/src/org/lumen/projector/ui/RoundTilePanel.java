@@ -18,9 +18,9 @@ import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Motion;
 
 /**
- * The round power menu of every projector (Lumen OS 1.0, the stock-like look the owner keeps): {@link RoundTile}s in
- * one row, centred over a dimmed picture, full screen in the host that shows it (an overlay, or
- * the activity host of the X50 family, so a device's gate holds for it). A subclass adds its tiles
+ * The round power menu of every projector (the look of the stock): {@link RoundTile}s in
+ * one row, centred over a dimmed picture, full screen in the host that shows it (an overlay or an
+ * activity, so the gate of that host holds for it). A subclass adds its tiles
  * and their actions; the stage, the animations and the safety live here once.
  *
  * Safety (a menu must never act unseen): no tile has focus until the enter animation has finished (the tiles are

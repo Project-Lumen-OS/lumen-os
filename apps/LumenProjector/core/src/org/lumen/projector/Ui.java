@@ -10,9 +10,8 @@ import android.util.Log;
 import org.lumen.projector.ui.Notify;
 
 /**
- * Main-thread helpers. v6.1: every status message goes to the shared XGIMI notification card
- * (org.lumen.projector.ui.Notify: top-right capsule, a new message replaces the old one); Notify
- * falls back to a Toast if the overlay window cannot be added.
+ * The main thread of the app, and the short ways to a status message ({@link Notify}: one card, a new message replaces the old
+ * one) and out of a screensaver.
  */
 public final class Ui {
     private static SafeHandler sMain;

@@ -46,8 +46,8 @@ import java.nio.charset.StandardCharsets;
  * AK2Window + AkAnimView protocol)
  * and the event-105 result notices (stock spec 2.6, {@link AkNotices}).
  *
- * The vendor AK state machine (libxgimi AK_Process::uiAkDisplayMode @0x6ae8a0) sends a focusEvent
- * per step and then waits up to 5 s for IGmpf 146 uiAkDisplay(type). Each ack here is sent on the
+ * The AK state machine of the vendor (AK_Process::uiAkDisplayMode) sends a focusEvent
+ * per step and then waits up to 5 s for uiAkDisplay(type). Each ack here is sent on the
  * "lumen-ak" thread for exactly the type just rendered, and only while that step is still current
  * (a token per event; stale animation ends never ack).
  *
@@ -69,8 +69,8 @@ import java.nio.charset.StandardCharsets;
  * tilt-shift) are not rendered and not acked (returns false): we have no verified pattern for them.
  * KNOWN GAP (v6.1 requirements "AK Detect steps"): the vendor waits for an ack of 107 / 115 / 118
  * "AK_Ui_Mode_Detect" (ee1_doUserModeAutoKst.dis:1137-1150 for trigger 13, ee1_end.dis:318-322);
- * without it it times out after 5 s and takes its no-UI branch. Which trigger sends Detect on the
- * Z9X is UNVERIFIED (check logcat -d for 'Detect' on the device). So that the white curtain of the
+ * without it it times out after 5 s and takes its no-UI branch. Which trigger sends Detect is
+ * UNVERIFIED (look for 'Detect' in the log of a projector). So that the white curtain of the
  * preceding 106 does not stay up for the 8 s watchdog, a Detect step hides the overlay at once.
  * Once the stock env-monitor geometry (ak_env_monitor) is verified, render it and ack like the
  * normal steps.
@@ -108,11 +108,9 @@ import java.nio.charset.StandardCharsets;
  * "Auto keystone now" / "Fit to screen now" (Hal.requestKeystone -> 326 / 272(11)), because the
  * vendor sends the same events for all of them.
  *
- * Families (2026-12-10, RS30 Ultra Max tester: auto keystone did nothing on the MT9681 app, which drew no screen and
- * sent no ack): the app gives its {@link AkHost} at install: how the ack goes to the vendor, the standby gate and which
- * pattern its stock draws. The lattice families (HalController: Z9X, HB, RS 20) draw the config.yaml lattice; the board
- * families (MT9681: X50, TITAN, RS30, MIRA, AURA) draw {@link AkBoards} (AK4, or LCK1 .. LCK4 by value on the short-throw
- * models, the profile word of the short focus chart) and have the stock 108 step. The event rules: {@link AkSteps}.
+ * The adapter gives its {@link AkHost} at install: how the ack goes to the vendor, the standby gate and which pattern its
+ * stock draws: the lattice of the vendor's file, or {@link AkBoards} (AK4, or LCK1 .. LCK4 by value on the short-throw
+ * models), which have the stock 108 step. The event rules: {@link AkSteps}.
  *
  * Entry points (main thread): {@link #install}, {@link #onFocusEvent}; {@link #isActive} for other
  * modules (do not open panels over the pattern). The other modules reach it through {@link AkOverlay}
@@ -120,7 +118,6 @@ import java.nio.charset.StandardCharsets;
  */
 public final class AkScreen {
     private static final String TAG = "LumenAk";
-    static final String CONFIG_PATH = "/mnt/vendor/xgimiconfig/public/AK/config.yaml";
     private static final long WATCHDOG_MS = 8_000;
     private static final long CURTAIN_DELAY_MS = 100, CURTAIN_DELAY_SETUP_MS = 400;
     private static final long CURTAIN_MS = Theme.Motion.MS500, WHITE_MS = Theme.Motion.MS300,
@@ -203,7 +200,7 @@ public final class AkScreen {
         sMain = Ui.main();
         AkNotices.install(sApp);
         sGen = SafeHandler.newThread("lumen-akgen");
-        if (!host.boards()) sGen.post(AkScreen::loadSpec);
+        if (!host.boards()) sGen.post(() -> loadSpec(host.lattice()));
         try {
             BroadcastReceiver off = new BroadcastReceiver() {
                 @Override public void onReceive(Context c, Intent i) {
@@ -746,13 +743,13 @@ public final class AkScreen {
     }
 
     // ================================================================== pattern
-    /** "lumen-akgen": reads config.yaml once; falls back to the stock-derived geometry. */
-    private static void loadSpec() {
+    /** "lumen-akgen": reads the vendor's file once; falls back to the stock-derived geometry. */
+    private static void loadSpec(String file) {
         AkPatternSpec spec = null;
         try {
-            String yaml = readSmallFile(new File(CONFIG_PATH));
+            String yaml = readSmallFile(new File(file));
             spec = AkPatternSpec.fromConfig(yaml);
-            Log.i(TAG, "pattern from " + CONFIG_PATH + ": " + spec + (spec.latticeMatchesStock()
+            Log.i(TAG, "pattern from " + file + ": " + spec + (spec.latticeMatchesStock()
                     ? " (lattice == stock ak4_30w)" : " (lattice DIFFERS from stock ak4_30w)"));
         } catch (Throwable t) {
             Log.w(TAG, "config.yaml not usable (" + t + "), using the built-in stock geometry");

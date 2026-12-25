@@ -24,7 +24,7 @@ import org.lumen.projector.ui.PanelTheme;
 
 /**
  * The manual keystone by four corners, one card for every projector: {@link CornerSession} moves the corners, {@link CornerView}
- * draws them, the windows are those of the shared menu ({@link PanelHost}: an overlay, or the activity of the MT9681 family).
+ * draws them, the windows are those of the shared menu ({@link PanelHost}: an overlay or an activity).
  *
  * <p>The keys are the same everywhere: the arrows move the chosen corner, faster while they are held; OK takes the next corner,
  * a held OK moves by single pixels from then on, or by the stock's step again; the gear shows the next view, a held gear takes

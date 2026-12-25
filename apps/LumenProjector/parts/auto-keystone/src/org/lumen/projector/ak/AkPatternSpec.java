@@ -9,7 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Geometry of the auto-keystone test pattern ("ak4_30w" layout, Z9X obstacle_ak_image_type=1),
+ * Geometry of the auto-keystone test pattern (the lattice, "ak4_30w" of the stock),
  * in 1920 x 1080 design pixels (the stock UI size; Lumen OS 1.0.1 scales them to the real UI frame at
  * 1080p, 2K or 4K, so the pattern covers the same part of the picture at every resolution). Pure Java (no android.* imports) so the exact same code is rendered
  * by the app (AkPatternRenderer, android.graphics.Canvas) and by the test harness (Java2D) that
@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
  *
  * Where the numbers come from:
  *  - The checkerboard lattice (origin, square size, size, the hole in the middle) is derived at
- *    runtime from the device's own /mnt/vendor/xgimiconfig/public/AK/config.yaml "keyPoints":
+ *    runtime from the vendor's own file ({@link AkHost#lattice}), "keyPoints":
  *    those are the inner checker corners the vendor detector expects (pixel-centre convention,
  *    e.g. 184.48 = corner at pixel edge 185). A board cell is drawn black when (row + col) is odd and
  *    at least one of its in-lattice corners is a keyPoint; cells whose corners are all missing form
@@ -29,8 +29,7 @@ import java.util.regex.Pattern;
  *    so when they agree with the stock positions within 4 px the stock positions are used.
  *  - Parity (top-left cell white), the 4 corner brackets (inset 48, arm 80, 12 thick) and the
  *    caption band are not in config.yaml: VERIFIED constants measured on the stock image.
- * If config.yaml cannot be read or parsed (SELinux enforcing: only system_app may read
- * mnt_xgimiconfig_file), {@link #builtin()} gives the same geometry from the stock-derived facts.
+ * If that file cannot be read or parsed (an enforcing SELinux may keep it from the app), {@link #builtin()} gives the same geometry from the stock-derived facts.
  */
 final class AkPatternSpec implements AkLayout {
     static final int W = 1920, H = 1080;
@@ -242,7 +241,7 @@ final class AkPatternSpec implements AkLayout {
     /**
      * Lumen OS 1.0.1 (4K UI default): the factors {sx, sy} that turn the vendor's 109 corners {@code q}
      * (8 values, x/y pairs, as AkOverlay.parseCorners returns them; null = none) into pixels of a
-     * {@code viewW} x {@code viewH} view. Measured at the 1080p UI (a test Z9X, 2026-10-08): 109
+     * {@code viewW} x {@code viewH} view. Measured at the 1080p UI: 109
      * "86-180,1800-52,11-1016,1899-1034" was exactly half of the 116 actual_result panel corners
      * (172,360 3600,104 22,2032 3798,2068), i.e. the stock {@link #W} x {@link #H} units: scaled by
      * view / 1920. Whether the vendor keeps those units once the OSD region is 3840 x 2160 (the 4K UI) or

@@ -20,7 +20,7 @@ import java.util.ArrayDeque;
 import org.lumen.ui.theme.Ui;
 
 /**
- * The XGIMI-style right-side panel: dark translucent rounded card, title on top, a scrolling list of
+ * The panel at the right side: dark translucent rounded card, title on top, a scrolling list of
  * rows, and a page stack (sub-pages slide in; BACK pops, BACK on the root page closes).
  *
  * Usage (main thread):

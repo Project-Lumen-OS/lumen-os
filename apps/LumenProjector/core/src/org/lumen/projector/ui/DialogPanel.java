@@ -13,7 +13,7 @@ import org.lumen.ui.theme.Theme.Focus;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
- * Centred XGIMI-style confirmation card (title, message, up to two buttons). It is a Panel, so it
+ * Centred confirmation card (title, message, up to two buttons). It is a Panel, so it
  * replaces the current panel; to confirm INSIDE the quick panel instead, push
  * {@link #confirmPage} onto the PagedPanel. The result callback runs on the main thread once:
  * ok = true (positive button) or false (negative button, BACK, timeout, closed).

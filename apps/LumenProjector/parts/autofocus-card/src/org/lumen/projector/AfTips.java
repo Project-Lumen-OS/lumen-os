@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 
 /**
  * The projector's own autofocus tips, plain Java. Stock: SystemUI focus/unfelt
- * AutoFocusingTipsHelper and AutoFocusingTipsDialog (X50 firmware SystemUI_release_838), fed by focus event 336 that
+ * AutoFocusingTipsHelper and AutoFocusingTipsDialog, fed by focus event 336 that
  * the vendor's autofocus library (AF2_Process::autoFocusUiCtrl) sends with {"imgID", "cmd", "dust_percent"} on the
  * models whose stock Autofocus.ini [AF_UI_CONFIG] has noPicAFUIType = 1 (the autofocus without a test
  * picture). cmd 1 shows the tips (imgID 1: the blue pill "Auto focus in progress" at the bottom, imgID 0: no pill; any

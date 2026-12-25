@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Module "ak" strings. English base; translations go to
      values-<lang>/strings_ak.xml. Prefix every name with "ak_".
-     Texts marked "stock" are the English strings of the stock XGIMI SystemUI for the same vendor
+     Texts marked "stock" are the English strings of the stock SystemUI for the same vendor
      result value (FocusUIV2.onProjectorFocusEventAkCall); the others are ours. -->
 <resources>
 

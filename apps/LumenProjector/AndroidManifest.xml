@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- org.lumen.projector ("Projector") on the Z9X and the RS 20, and the base that the Z9X HB and the JMGO KD11CN patch. Here is only what
+<!-- org.lumen.projector ("Projector"), as it is or with a patch of the family (a family may have a manifest of its own). Here is only what
     belongs to this app itself. The components, permissions and actions of the shared modules, of the core, of its parts and of the adapters
     are in the file manifest/<name>.xml of each, and the build joins them (image-plan/README-apps.md). It lies in /system/app, signed with
     the platform key, without a sharedUserId. The platform key brings every signature permission, so no privapp-permissions file is needed.

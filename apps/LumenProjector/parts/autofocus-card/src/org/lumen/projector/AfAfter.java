@@ -9,9 +9,8 @@ package org.lumen.projector;
  * The action is handed out by whichever comes first:
  * <ul>
  * <li>the AF card closed (not by LEFT / RIGHT: the manual focus window opens then, nothing comes back);</li>
- * <li>the AF ended while no card is up (2026-10-31, HB af2 test: a lens move that ends at optical step 0 gets an AF
- *     that the vendor finishes in about 1.4 s with events 12, 5 "1:44" and 18 "AF_Success_Into_Adjust" and no
- *     335, so no card ever came and the panel waited the whole fallback, about 4 s too long);</li>
+ * <li>the AF ended while no card is up (a lens move that ends at optical step 0 gets an AF that the vendor finishes in
+ *     about 1.4 s with events 12, 5 "1:44" and 18 "AF_Success_Into_Adjust" and no 335, so no card ever comes);</li>
  * <li>the caller's fallback timer when neither came (the AF never started).</li>
  * </ul>
  * Not thread safe: main thread only, as AfCardOverlay.
@@ -21,7 +20,7 @@ final class AfAfter {
     private boolean card;
 
     /**
-     * Vendor focus events that end an AF (same set on the Z9X and the HB, the parity report items 1 and 14):
+     * Vendor focus events that end an AF:
      * 5 AF done (closes the card too), 7 and 2 AF stopped / failed (close the card too), 18 "AF_Success_Into_Adjust"
      * (the stock "focus complete" hint, comes right after 5).
      */
@@ -30,9 +29,9 @@ final class AfAfter {
     }
 
     /**
-     * 2026-11-04 (Z9X, stock FocusUIV2 / AutoMaticFA): LEFT / RIGHT on the card open manual focus only in the "new" AF
-     * mode, which only event 8 (stock message 15) starts (FocusUIV2.java:1338-1345, AutoMaticFA.java:491-503). The
-     * Z9X AF event 335 runs the old mode (FocusUIV2.java:645-651), where every key only cancels.
+     * The stock (FocusUIV2, AutoMaticFA): LEFT / RIGHT on the card open manual focus only in the "new" AF
+     * mode, which only event 8 (stock message 15) starts (FocusUIV2, AutoMaticFA). Event
+     * 335 runs the old mode, where every key only cancels.
      */
     static boolean leftRightOpensManual(int openEvent) {
         return openEvent == 8;

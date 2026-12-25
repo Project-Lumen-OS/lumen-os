@@ -403,8 +403,8 @@ public final class GameWrites {
 
     /**
      * The user's dynamic contrast switch sent again as it reads. The vendor's table of the styles has a dynamic contrast of its own
-     * and puts it on without asking the switch, which the menu goes on showing as off (setGamePictureMode calls setDlcLevel in the vendor
-     * library of the Z9X as in that of the TITAN): with a style that Lumen sends and with every start of the game mode by the vendor, so also
+     * and puts it on without asking the switch, which the menu goes on showing as off (setGamePictureMode calls setDlcLevel in every
+     * vendor library): with a style that Lumen sends and with every start of the game mode by the vendor, so also
      * where the user's own values lead and no style is sent.
      */
     private void contrastAgain(GameHal h) {

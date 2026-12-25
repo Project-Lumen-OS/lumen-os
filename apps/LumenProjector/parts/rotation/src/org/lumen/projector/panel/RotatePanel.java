@@ -34,7 +34,7 @@ import org.lumen.ui.theme.Theme.Text;
  * picture again too.
  *
  * <p>Two ways to follow the keys: one step at a time between two reads, and keys that come meanwhile are lost; or, where a turn is
- * slow (the Play 6), the keys add up, the card shows at once where they lead, they go out in as few turns as possible, and the
+ * slow, the keys add up, the card shows at once where they lead, they go out in as few turns as possible, and the
  * vendor is read again 1.5 s after the last one.
  */
 public final class RotatePanel extends Panel {

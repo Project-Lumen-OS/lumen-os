@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Module "panel" strings. English base; translations go to
      values-<lang>/strings_panel.xml. Prefix every name with "panel_".
-     Stock XGIMI has no English/Russian texts for these items (stock spec 1.4): all wording is ours. -->
+     All wording is ours. -->
 <resources>
     <string name="panel_title">@string/lumen_quick_settings</string>
 

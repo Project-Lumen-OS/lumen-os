@@ -6,8 +6,8 @@ import org.lumen.menu.ThreeDMode;
 /**
  * The one run of 3D, the same on every projector with 3D: the refusals of the family's stock, its call, the read-back after
  * the vendor's black frame ({@link #SETTLE_MS}), what the family does around 3D ({@link Unit#shown}), and while 3D is on a
- * look every {@link #WATCH_MS} whether a video still plays. No XGIMI vendor turns 3D off when the video ends (libporting
- * PlatformPanel::isAutoClose3DEnable returns 0 on the Z9X, the X50 and the RS30): without the watch the menus and the home
+ * look every {@link #WATCH_MS} whether a video still plays. No vendor turns 3D off when the video ends
+ * (PlatformPanel::isAutoClose3DEnable returns 0): without the watch the menus and the home
  * screen would stay split.
  *
  * <p>Whoever changes 3D calls {@link #set} and, SETTLE_MS later, hands the mode it reads to {@link #seen}. Every other read

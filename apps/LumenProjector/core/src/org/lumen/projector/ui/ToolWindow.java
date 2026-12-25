@@ -13,13 +13,12 @@ import org.lumen.menu.KeyTools;
 import org.lumen.remote.keys.KeyHook;
 
 /**
- * A Lumen tool screen of the overlay host's apps (Z9X, RS 20, HB, Play 6: the manual focus) that owns the remote while
+ * A tool screen of an app whose menu is an overlay window (the manual focus) that owns the remote while
  * it is on screen: one full-screen focusable overlay window of the persistent process ({@link OverlayHost#addTool}),
- * never an activity. Stock shows the same screen as a window (Z9X HB SystemUI FocusAdjust adds its view with
- * WindowManager.addView, type 2010, no activity: G0148 SystemUI_release_838), so the app in front, a player, stays
- * resumed and only loses the window focus, as under a menu panel. As an activity the tool paused the player and
- * resumed it on close: VK paused and played again (a user report, 12-07 18:46:17 / 18:46:33), DRM Play Lite restarted its
- * stream when manual focus closed.
+ * never an activity. Stock shows the same screen as a window too (SystemUI FocusAdjust adds its view with
+ * WindowManager.addView, type 2010), so the app in front, a player, stays
+ * resumed and only loses the window focus, as under a menu panel. An activity would pause the player and
+ * resume it on close, and some players then begin their stream again.
  *
  * <p>It joins org.lumen.menu.KeyTools as a ToolActivity does: in front as soon as its window is added (a menu panel
  * on screen steps aside, so this window has the keys), gone when it closes (that panel is back on the same page and

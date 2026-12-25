@@ -26,15 +26,15 @@ public final class ControllerAkHost implements AkHost {
 
     /**
      * The host of a unit whose stock feature list is {@code featureXml} (its feature.xml text; null = not readable: the
-     * lattice, as before), with the stock pattern rule ({@link AkSteps#stockBoards}).
+     * lattice, as before), with the stock pattern rule ({@link StockPattern#board}).
      */
     public static ControllerAkHost forFeatures(String featureXml) {
-        String adaptive = StockFeature.value(featureXml, AkSteps.KEY_ADAPTIVE_AK, null);
-        String type = StockFeature.value(featureXml, AkSteps.KEY_AK4_IMAGE, null);
-        boolean b = AkSteps.stockBoards(adaptive, type);
+        String adaptive = StockFeature.value(featureXml, StockPattern.KEY_ADAPTIVE, null);
+        String type = StockFeature.value(featureXml, StockPattern.KEY_IMAGE, null);
+        boolean b = StockPattern.board(adaptive, type);
         Log.i(TAG, "pattern: " + (b ? "the four-marker board" : "the config.yaml lattice") + " (feature list "
-                + (featureXml == null ? "not readable" : AkSteps.KEY_ADAPTIVE_AK + "=" + adaptive + ", "
-                + AkSteps.KEY_AK4_IMAGE + "=" + type) + ")");
+                + (featureXml == null ? "not readable" : StockPattern.KEY_ADAPTIVE + "=" + adaptive + ", "
+                + StockPattern.KEY_IMAGE + "=" + type) + ")");
         return new ControllerAkHost(b);
     }
 
@@ -49,4 +49,6 @@ public final class ControllerAkHost implements AkHost {
     @Override public boolean standby() { return StandbyState.isActive(); }
 
     @Override public boolean boards() { return boards; }
+
+    @Override public String lattice() { return StockPattern.LATTICE; }
 }

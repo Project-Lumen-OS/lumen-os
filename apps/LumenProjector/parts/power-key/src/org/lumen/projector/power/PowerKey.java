@@ -17,7 +17,7 @@ import org.lumen.projector.panel.PowerMenu;
 /**
  * The remote's power key and the power menu of every projector. The key is KEYCODE_STB_POWER, a global key that
  * KeyReceiver gets, also while the projector is asleep: the image's key layouts give it to every power and sleep key of the
- * XGIMI remotes and of the keypad, so none of them power-cycles the display. The system's own KEYCODE_POWER stays with the
+ * remotes and of the keypad, so none of them power-cycles the display. The system's own KEYCODE_POWER stays with the
  * factory remotes and does nothing on a short press while Android is awake.
  *
  * <p>What a press means is lumen-menu's {@link PowerPress} over the user's setting; what it does is {@link PowerActions}

@@ -29,7 +29,7 @@ final class Keys {
     /** The focus step keys of some remotes and keypads (stock FOCUS_LEFT, FOCUS_RIGHT). */
     static final int FOCUS_STEP_LEFT = KeyEvent.KEYCODE_MEDIA_STEP_BACKWARD;
     static final int FOCUS_STEP_RIGHT = KeyEvent.KEYCODE_MEDIA_STEP_FORWARD;
-    /** The screensaver, on the Play 6 the remote's shortcut key too (KeyActions.isShortcut). */
+    /** The screensaver, on some remotes the shortcut key too (KeyActions.isShortcut). */
     static final int AMBIENT = KeyEvent.KEYCODE_TV_SATELLITE_SERVICE;
     /** Stock MUSIC_SOUNDERMODE: the projector as a Bluetooth speaker. */
     static final int SPEAKER = KeyEvent.KEYCODE_TV_AUDIO_DESCRIPTION;

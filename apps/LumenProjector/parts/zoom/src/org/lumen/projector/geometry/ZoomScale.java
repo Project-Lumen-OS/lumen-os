@@ -13,8 +13,8 @@ package org.lumen.projector.geometry;
  * argument. The projector app counts sizes from the small end: 1 is the smallest picture, {@link #positions} the biggest.
  *
  * An end that the lens refuses (the move answered no and the fresh read did not change) is no position:
- * {@link #refusedAtEnd} drops it for the session. A Z9X HB reported one position more than it lets the lens reach, and
- * its stock dial, which moves before the answer, shows that position all the same.
+ * {@link #refusedAtEnd} drops it for the session. Some units report one position more than they let the lens reach, and
+ * the stock dial, which moves before the answer, shows that position all the same.
  */
 public final class ZoomScale {
     /** What the reads of a family may say at most; anything beyond is no dial. */

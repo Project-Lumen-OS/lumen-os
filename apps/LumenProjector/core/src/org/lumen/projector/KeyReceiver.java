@@ -35,7 +35,7 @@ import org.lumen.system.FirstSetup;
  * protection; the pattern of an auto keystone; a screensaver, which only ends; the app that the user gave the key; the first
  * setup. Then the table of the keys. What a key does with the projector is the family's ({@link KeyActions}).
  *
- * <p>Main thread, cheap. Not final: images of the MT9681 projectors name this receiver by the name of an older class.
+ * <p>Main thread, cheap. Not final: older images name this receiver by the name of an older class, which an adapter keeps.
  */
 public class KeyReceiver extends BroadcastReceiver {
     private static final String TAG = "LumenKeys";

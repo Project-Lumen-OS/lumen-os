@@ -5,9 +5,8 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * What the stock HDMI player does with the game mode of an input whose type is Auto. The same code is in the xhplayer of the Z9X
- * V6.15.62, the HB G0148 and G0170, the X50 and TITAN 1.3.38 and the Play 6 (GameMode.check, InputActivity.dealGameModeChange and
- * the TV_ALLM_STATUS and TV_ALLM_SW_STATUS_CHANGE branches of setGmTvListener, each through GameModeService):
+ * What the stock HDMI player does with the game mode of an input whose type is Auto. The same code is in the stock player of
+ * every line (GameMode.check, InputActivity.dealGameModeChange and the TV_ALLM_STATUS and TV_ALLM_SW_STATUS_CHANGE branches of setGmTvListener, each through GameModeService):
  * <ul>
  *   <li>with the ALLM switch on (getAllmEnableState) the game mode runs while the source asks for it (getAllmStatus);</li>
  *   <li>with it off the game mode runs while the device behind the input is a game console by its CEC name.</li>

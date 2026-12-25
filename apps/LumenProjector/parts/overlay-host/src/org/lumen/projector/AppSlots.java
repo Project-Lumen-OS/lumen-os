@@ -8,8 +8,8 @@ import android.util.Log;
 
 /**
  * What the remote app keys (slots 1..5, stock VIDEO0..VIDEO4) open while the user gave them no app ("As before" of
- * "Remote buttons", apps/core/lumen-remote keys: a key with an app never reaches this class). Z9X remotes differ: on
- * one remote (2026-11-05, getevent) the "China TV" / iQIYI key is scancode 230 (VIDEO1, slot 2) and the bilibili key
+ * "Remote buttons", apps/core/lumen-remote keys: a key with an app never reaches this class). The remotes differ: on
+ * one the "China TV" / iQIYI key is scancode 230 (VIDEO1, slot 2) and the bilibili key
  * is 134 (VIDEO4, slot 5), on others 235 (slot 3) and 144 (slot 4). So slot 2 opens what slot 3 opens and slot 5 what
  * slot 4 opens (keySlot); slot 1 stays its own.
  */

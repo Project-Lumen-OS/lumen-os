@@ -12,9 +12,8 @@ import org.lumen.remote.keys.KeyHook;
 import org.lumen.ui.theme.Overlays;
 
 /**
- * The autofocus card's own full-screen window for an app without an overlay host (the MT9681 app: X50, TITAN, RS30,
- * MIRA, AURA): a lumen-ui panel window that takes the keys, no window animation. {@link AfCardHost}'s default
- * addCard / removeCard use it; the HalController apps put the card into their OverlayHost instead.
+ * The autofocus card's own full-screen window for an app without an overlay host: a lumen-ui panel window that takes the keys, no window animation. {@link AfCardHost}'s default
+ * addCard / removeCard use it; an app with an OverlayHost puts the card there.
  */
 final class AfCardWindow {
     private static final String TAG = "AfCardWindow";

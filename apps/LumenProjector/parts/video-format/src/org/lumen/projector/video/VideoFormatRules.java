@@ -6,14 +6,14 @@ import java.util.regex.Pattern;
 
 /**
  * What stock does when a video format starts, as plain rules over the vendor's TV events (no Android, no HAL here: the
- * family answers {@link Io} on its HAL thread, {@link VideoFormat} draws). Evidence: the stock system UI and HDMI player
- * (RS30 Ultra Max SystemUI_release_848, X50 / Z9X HB / Z9X SystemUI_release_838, release_838_xhplayer):
+ * family answers {@link Io} on its HAL thread, {@link VideoFormat} draws). Evidence: the stock system UI and the stock HDMI
+ * player:
  * <ul>
  * <li>Screen tip (VideoCurtainGuideHelper.handleEvent): the model's capacity_hdr_screen bit of the format, the format
  * from event 13 "Hdrtype:2/4/5/6" (Dolby Vision, HLG, HDR10+, HDR Vivid) or event 5 "picturemode:2" (IMAX Enhanced),
  * any other event 5 while getHdrType() is 1 (HDR10). Shown once per format for good: the flag
- * curtain_guide_shown_&lt;format&gt; is set when the tip shows, not on OK. Only the system UI of the RS30 3.5 line and the
- * X50 family has the class; the families whose stock lacks it have no bit.</li>
+ * curtain_guide_shown_&lt;format&gt; is set when the tip shows, not on OK. A model whose
+ * system UI lacks the class has no bit.</li>
  * <li>Chain order (VideoHorizonUI.registerListener): the tip first, then the Dolby helper; an event the tip took goes
  * no further, so the first Dolby Vision start shows the tip and the Dolby mode waits for the next start.</li>
  * <li>Dolby Vision start (DolbyHelper.handleEvent, display_picture_mode_version not 0, which every current model has:

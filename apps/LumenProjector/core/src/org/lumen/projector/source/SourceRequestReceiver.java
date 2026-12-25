@@ -17,7 +17,7 @@ import org.lumen.system.FirstSetup;
  * org.lumen.tvinput (MENU inside its HDMI viewer), so every key that asks for the source acts the same. Not over the eye
  * protection: the HDMI viewer that the step starts would hide it. Exported, but the sender must hold
  * org.lumen.projector.permission.SHOW_SOURCE (signature: only platform-signed apps of this image). Action {@link #ACTION}.
- * Main thread, cheap. Not final: the HDMI app of older MT9681 images names this receiver by the name of an older class.
+ * Main thread, cheap. Not final: the HDMI app of older images names this receiver by the name of an older class, which an adapter keeps.
  */
 public class SourceRequestReceiver extends BroadcastReceiver {
     private static final String TAG = "LumenSource";

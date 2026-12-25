@@ -2,8 +2,7 @@
 package org.lumen.projector.geometry;
 
 /**
- * How the projector stands: the three choices of the row Projection and the put modes of the vendor behind them (the
- * same numbers on every XGIMI HAL). One rule for every family, as the stock ProjectionRepository: Auto is the auto flip
+ * How the projector stands: the three choices of the row Projection and the put modes of the vendor behind them. One rule for every family, as the stock ProjectionRepository: Auto is the auto flip
  * alone and shows no orientation; table and ceiling keep front or rear; the rear switch keeps table or ceiling. Only
  * what the vendor says now goes in: with the auto flip on it changes the put mode by itself.
  */
