@@ -144,7 +144,7 @@ public final class WebPageTest {
     /** What the screen shows once {@code last} is there, which it asks Core for beside the main thread. */
     private static List<String> texts(Screen s, String last) throws InterruptedException {
         List<String> out = new ArrayList<>();
-        for (int i = 0; i < 500 && !out.contains(last); i++) {
+        for (int i = 0; i < 6_000 && !out.contains(last); i++) {
             shadowOf(Looper.getMainLooper()).idle();
             out.clear();
             read(s.findViewById(android.R.id.content), out);

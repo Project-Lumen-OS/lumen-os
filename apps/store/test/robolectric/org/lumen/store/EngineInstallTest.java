@@ -240,7 +240,7 @@ public final class EngineInstallTest {
 
     /** The Store works on a thread of its own and tells its screens on the main one. */
     private static void until(String what, BooleanSupplier done) {
-        long end = System.nanoTime() + 20_000_000_000L;
+        long end = System.nanoTime() + 60_000_000_000L;
         while (!done.getAsBoolean()) {
             if (System.nanoTime() > end) throw new AssertionError("never: " + what);
             shadowOf(Looper.getMainLooper()).idle();

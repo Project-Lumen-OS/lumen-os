@@ -72,7 +72,7 @@ class KernelModulesTest {
             if (in != null) {                                  // the root loader takes its time (up to 20 s on a unit)
                 in.countDown();
                 try {
-                    if (!askRelease.await(10, java.util.concurrent.TimeUnit.SECONDS)) throw new IllegalStateException("never released");
+                    if (!askRelease.await(120, java.util.concurrent.TimeUnit.SECONDS)) throw new IllegalStateException("never released");
                 } catch (InterruptedException e) {
                     throw new IllegalStateException(e);
                 }

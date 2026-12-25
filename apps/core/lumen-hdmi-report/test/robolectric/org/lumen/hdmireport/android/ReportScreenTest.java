@@ -52,7 +52,7 @@ public final class ReportScreenTest {
     }
 
     private static void until(BooleanSupplier done) throws InterruptedException {
-        for (int i = 0; i < 500 && !done.getAsBoolean(); i++) {
+        for (int i = 0; i < 6_000 && !done.getAsBoolean(); i++) {
             shadowOf(Looper.getMainLooper()).idle();
             Thread.sleep(10);
         }

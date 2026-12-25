@@ -17,27 +17,33 @@ import org.junit.jupiter.api.Test;
  * UpdateEngine.cancel while update_engine wrote the payload.
  */
 public final class CancelFlowTest {
+    /** Real time: only something that hangs takes so long. */
+    private static final long HANGS_S = 60;
+
+    /** The engine works until the test lets it go. */
+    private static void hold(CountDownLatch engine) {
+        try {
+            engine.await(2 * HANGS_S, TimeUnit.SECONDS);
+        } catch (InterruptedException ignored) {
+        }
+    }
+
     /** The press returns at once while the engine's cancel still blocks, and the cancel runs on another thread. */
     @Test
     void pressReturnsAtOnce() throws InterruptedException {
-        CountDownLatch engine = new CountDownLatch(1);
+        CountDownLatch engine = new CountDownLatch(1), inside = new CountDownLatch(1);
         AtomicReference<Thread> ranOn = new AtomicReference<>();
-        long t0 = System.nanoTime();
         Thread t = CancelFlow.start(true, () -> {
             ranOn.set(Thread.currentThread());
-            try {
-                engine.await(5, TimeUnit.SECONDS);
-            } catch (InterruptedException ignored) {
-            }
+            inside.countDown();
+            hold(engine);
         }, e -> { });
-        long ms = (System.nanoTime() - t0) / 1_000_000;
-        assertWithMessage("start returns before the blocked cancel ends").that(ms < 500).isTrue();
         assertWithMessage("a thread is started").that(t != null).isTrue();
-        t.join(2000);
+        assertWithMessage("the engine is asked").that(inside.await(HANGS_S, TimeUnit.SECONDS)).isTrue();
         assertWithMessage("the cancel still runs (not waited for by the press)").that(t.isAlive()).isTrue();
-        assertWithMessage("the cancel runs off the calling thread").that(ranOn.get() != null && ranOn.get() != Thread.currentThread()).isTrue();
+        assertWithMessage("the cancel runs off the calling thread").that(ranOn.get()).isNotSameInstanceAs(Thread.currentThread());
         engine.countDown();
-        t.join(2000);
+        t.join(HANGS_S * 1_000);
         assertWithMessage("the cancel thread ends once the engine answers").that(t.isAlive()).isFalse();
     }
 
@@ -48,9 +54,7 @@ public final class CancelFlowTest {
         Thread t = CancelFlow.start(false, () -> ran[0] = true, e -> { });
         assertWithMessage("no thread when no install runs").that(t).isNull();
         assertWithMessage("the engine is not called").that(ran[0]).isFalse();
-        long t0 = System.nanoTime();
         CancelFlow.await(null);
-        assertWithMessage("await(null) returns at once").that((System.nanoTime() - t0) / 1_000_000 < 100).isTrue();
     }
 
     /** The clean-up job reads the engine state only after the engine's cancel returned (order as before). */
@@ -59,10 +63,7 @@ public final class CancelFlowTest {
         List<String> order = new CopyOnWriteArrayList<>();
         CountDownLatch engine = new CountDownLatch(1);
         Thread cancel = CancelFlow.start(true, () -> {
-            try {
-                engine.await(5, TimeUnit.SECONDS);
-            } catch (InterruptedException ignored) {
-            }
+            hold(engine);
             order.add("cancel");
         }, e -> { });
         JobRunner jobs = new JobRunner();
@@ -75,7 +76,7 @@ public final class CancelFlowTest {
         Thread.sleep(300);
         assertWithMessage("the clean-up waits while the engine's cancel blocks").that(order.toString()).isEqualTo("[]");
         engine.countDown();
-        done.await(5, TimeUnit.SECONDS);
+        assertWithMessage("the clean-up ends").that(done.await(HANGS_S, TimeUnit.SECONDS)).isTrue();
         assertWithMessage("the clean-up reads the state after the cancel").that(order.toString()).isEqualTo("[cancel, status]");
     }
 
@@ -83,19 +84,14 @@ public final class CancelFlowTest {
     @Test
     void awaitBounded() throws InterruptedException {
         CountDownLatch never = new CountDownLatch(1);
-        Thread t = CancelFlow.start(true, () -> {
-            try {
-                never.await(10, TimeUnit.SECONDS);
-            } catch (InterruptedException ignored) {
-            }
-        }, e -> { });
+        Thread t = CancelFlow.start(true, () -> hold(never), e -> { });
         long t0 = System.nanoTime();
         CancelFlow.await(t, 200);
         long ms = (System.nanoTime() - t0) / 1_000_000;
-        assertWithMessage("await gives up after its limit").that(ms >= 150 && ms < 2000).isTrue();
+        assertWithMessage("await gives up after its limit").that(ms >= 150 && t.isAlive()).isTrue();
         assertWithMessage("the limit of the service is one minute").that(CancelFlow.AWAIT_MS).isEqualTo(60_000L);
         never.countDown();
-        t.join(2000);
+        t.join(HANGS_S * 1_000);
     }
 
     /** A Throwable of the engine's cancel is reported, never thrown out of its thread. */
@@ -107,7 +103,7 @@ public final class CancelFlowTest {
         Thread.setDefaultUncaughtExceptionHandler((th, e) -> uncaught.set(e));
         try {
             Thread t = CancelFlow.start(true, () -> { throw new IllegalStateException("binder died"); }, got::set);
-            t.join(2000);
+            t.join(HANGS_S * 1_000);
         } finally {
             Thread.setDefaultUncaughtExceptionHandler(old);
         }

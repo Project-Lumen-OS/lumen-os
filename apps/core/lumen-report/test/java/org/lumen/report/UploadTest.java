@@ -141,7 +141,7 @@ final class UploadTest {
                 got = e.failure + ": " + e.getMessage();
             }
             long ms = (System.nanoTime() - t0) / 1_000_000;
-            check(got.startsWith("NETWORK: no answer within 1500 ms") && ms >= 1400 && ms < 10_000,
+            check(got.startsWith("NETWORK: no answer within 1500 ms") && ms >= 1400 && ms < 60_000,
                     "frozen connection cut at the deadline (" + ms + " ms: " + got + ")");
             for (Socket s : new ArrayList<>(held)) s.close();
         } finally {
@@ -191,10 +191,10 @@ final class UploadTest {
             up.setDaemon(true);
             long t0 = System.nanoTime();
             up.start();
-            up.join(20_000);
+            up.join(60_000);
             long ms = (System.nanoTime() - t0) / 1_000_000;
             check(!up.isAlive() && got[0].startsWith("NETWORK: no answer within 1500 ms") && sent[0] > 0
-                    && sent[0] < (8 << 20) && ms < 10_000,
+                    && sent[0] < (8 << 20) && ms < 60_000,
                     "body frozen half way: cut at the deadline (" + ms + " ms, " + sent[0] + " bytes: " + got[0] + ")");
             for (Socket s : new ArrayList<>(held)) s.close();
         } finally {

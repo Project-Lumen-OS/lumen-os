@@ -655,7 +655,7 @@ public final class CoreTest {
 
         Thread source = new Thread(() -> {
             try (Socket s = server.accept()) {
-                s.setSoTimeout(5000);
+                s.setSoTimeout(60_000);
                 InputStream in = s.getInputStream();
                 OutputStream out = s.getOutputStream();
                 RtspParser p = new RtspParser();
@@ -756,7 +756,7 @@ public final class CoreTest {
         conn.attach(session);
         // the sink asks for a key frame once media arrives (the test source waits for it)
         Thread idrAsker = new Thread(() -> {
-            long end = System.currentTimeMillis() + 5000;
+            long end = System.currentTimeMillis() + 60_000;
             while (System.currentTimeMillis() < end) {
                 if (units.v.size() >= 2) {
                     conn.requestIdr();
@@ -770,11 +770,11 @@ public final class CoreTest {
             }
         });
         idrAsker.start();
-        String why = conn.run(3000, 1000);
-        source.join(5000);
-        idrAsker.join(1000);
+        String why = conn.run(60_000, 10_000);
+        source.join(60_000);
+        idrAsker.join(60_000);
         rx.close();
-        rxThread.join(1000);
+        rxThread.join(60_000);
         server.close();
         eq(null, srcError.get(), "e2e: fake source script ran");
         eq("session closed", why, "e2e: run() ends with the session");

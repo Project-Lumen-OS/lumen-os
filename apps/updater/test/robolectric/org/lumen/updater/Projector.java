@@ -155,10 +155,10 @@ final class Projector implements AutoCloseable {
     boolean idle() { return service == null || shadowOf(service).isStoppedBySelf(); }
 
     void until(String what, BooleanSupplier there) {
-        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
         while (!there.getAsBoolean()) {
             if (System.nanoTime() > end) {
-                throw new AssertionError(what + ": not after 30 s. State " + store().state() + " " + store().errorRes() + ", update_engine " + engine
+                throw new AssertionError(what + ": not after 60 s. State " + store().state() + " " + store().errorRes() + ", update_engine " + engine
                         + ", asked for " + github.asked);
             }
             pause(5);
@@ -168,7 +168,7 @@ final class Projector implements AutoCloseable {
 
     /** The same for a thread of update_engine, which has no say over the main thread. */
     static void holdUntil(BooleanSupplier there) {
-        for (long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(10); !there.getAsBoolean() && System.nanoTime() < end; ) pause(1);
+        for (long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(60); !there.getAsBoolean() && System.nanoTime() < end; ) pause(1);
     }
 
     /** {@code ms} go by, and the main thread does what is due. */
@@ -248,7 +248,7 @@ final class Projector implements AutoCloseable {
         CountDownLatch told = new CountDownLatch(1);
         handler.post(told::countDown);
         try {
-            if (!told.await(20, TimeUnit.SECONDS)) throw new AssertionError("the updater still works on what update_engine said");
+            if (!told.await(60, TimeUnit.SECONDS)) throw new AssertionError("the updater still works on what update_engine said");
         } catch (InterruptedException e) {
             throw new IllegalStateException(e);
         }
@@ -313,7 +313,7 @@ final class Projector implements AutoCloseable {
             p.cancelledOn = Thread.currentThread();
             CountDownLatch held = p.cancelHeld;
             try {
-                if (held != null) held.await(20, TimeUnit.SECONDS);
+                if (held != null) held.await(60, TimeUnit.SECONDS);
             } catch (InterruptedException e) {
                 throw new IllegalStateException(e);
             }

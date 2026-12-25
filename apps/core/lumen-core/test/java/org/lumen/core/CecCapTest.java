@@ -45,7 +45,7 @@ class CecCapTest {
             trace.add("history");
             if (inside != null) {
                 inside.countDown();
-                if (!release.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("never released");
+                if (!release.await(120, TimeUnit.SECONDS)) throw new IllegalStateException("never released");
             }
             return history;
         }

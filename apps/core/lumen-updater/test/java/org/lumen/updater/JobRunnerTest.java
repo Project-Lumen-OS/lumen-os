@@ -16,8 +16,11 @@ import org.junit.jupiter.api.Test;
  * opened again.
  */
 public final class JobRunnerTest {
+    /** Real time: only something that hangs takes so long. */
+    private static final long HANGS_S = 60;
+
     private static void await(CountDownLatch l) throws InterruptedException {
-        if (!l.await(5, TimeUnit.SECONDS)) throw new AssertionError("timeout");
+        if (!l.await(HANGS_S, TimeUnit.SECONDS)) throw new AssertionError("timeout");
     }
 
     /** A job that runs until it is asked to stop, then reports whether it may end the service. */
@@ -66,7 +69,7 @@ public final class JobRunnerTest {
         assertWithMessage("Pause / Cancel of the service still reach it").that(r.stopRequested()).isFalse();
         assertWithMessage("the callback thread may not end the service under the job").that(r.mayEnd()).isFalse();
         r.requestStop();
-        first.join(5000);
+        first.join(HANGS_S * 1_000);
         assertWithMessage("the job may end the service once it is the newest").that(mayEnd.get()).isTrue();
         assertWithMessage("idle: anyone may end the service").that(r.mayEnd()).isTrue();
         assertWithMessage("idle: nothing repeats").that(r.repeats(ServiceJob.INSTALL)).isFalse();
@@ -84,18 +87,18 @@ public final class JobRunnerTest {
         Thread next = r.start(ServiceJob.DOWNLOAD_INSTALL, () -> {
             second.countDown();
             try {
-                release.await(5, TimeUnit.SECONDS);
+                release.await(HANGS_S, TimeUnit.SECONDS);
             } catch (InterruptedException ignored) {
             }
             newMayEnd.set(r.mayEnd());
         }, e -> { });
-        old.join(5000);
+        old.join(HANGS_S * 1_000);
         assertWithMessage("the replaced job must not end the service").that(oldMayEnd.get()).isFalse();
         await(second);
         assertWithMessage("the new job starts with the stop cleared").that(r.stopRequested()).isFalse();
         assertWithMessage("the new job repeats a second press").that(r.repeats(ServiceJob.INSTALL)).isTrue();
         release.countDown();
-        next.join(5000);
+        next.join(HANGS_S * 1_000);
         assertWithMessage("the newest job ends the service").that(newMayEnd.get()).isTrue();
     }
 
@@ -107,7 +110,7 @@ public final class JobRunnerTest {
         Thread t = r.start(ServiceJob.DOWNLOAD, () -> {
             started.countDown();
             try {
-                hold.await(5, TimeUnit.SECONDS);
+                hold.await(HANGS_S, TimeUnit.SECONDS);
             } catch (InterruptedException ignored) {
             }
         }, e -> { });
@@ -115,10 +118,10 @@ public final class JobRunnerTest {
         r.requestStop();
         assertWithMessage("Resume while the paused download still ends").that(r.repeats(ServiceJob.DOWNLOAD)).isFalse();
         hold.countDown();
-        t.join(5000);
+        t.join(HANGS_S * 1_000);
         assertWithMessage("ended job: not busy").that(r.busy()).isFalse();
         Thread done = r.start(ServiceJob.INSTALL, () -> { }, e -> { });
-        done.join(5000);
+        done.join(HANGS_S * 1_000);
         assertWithMessage("a job that ended by itself is no repeat").that(r.repeats(ServiceJob.INSTALL)).isFalse();
     }
 

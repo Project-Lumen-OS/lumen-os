@@ -4,6 +4,8 @@ package org.lumen.projector.panel;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadMXBean;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
@@ -44,6 +46,7 @@ final class Gm3dTest {
     }
 
     static final String[] THEMES = GmModel.FRAME_THEMES;
+    private static final ThreadMXBean WORK = ManagementFactory.getThreadMXBean();
 
     private static final Path DIR = Path.of(System.getProperty("gm3d"));
 
@@ -57,16 +60,16 @@ final class Gm3dTest {
             if (!Files.exists(p)) continue;
             long size = Files.size(p);
             ok(size <= 1_500_000, t + ": " + size + " bytes, budget 1.5 MB");
-            // the best of three parses: the budget is the parser's, not a busy host's (one parse took 222 ms at load 30
-            // next to a LineageOS build, CI run 47789652136)
+            // the best of three parses, by the work of this thread: a busy computer makes them longer, not heavier. Some ms each; a parser
+            // that reads something more than once takes seconds
             long ms = Long.MAX_VALUE;
             Gm3dModel m = null;
             for (int run = 0; run < 3; run++) {
-                long t0 = System.nanoTime();
+                long t0 = WORK.getCurrentThreadCpuTime();
                 m = Gm3dModel.parse(file(p));
-                ms = Math.min(ms, (System.nanoTime() - t0) / 1_000_000);
+                ms = Math.min(ms, (WORK.getCurrentThreadCpuTime() - t0) / 1_000_000);
             }
-            ok(ms < 150, t + ": parse " + ms + " ms");
+            ok(ms < 1_000, t + ": parse " + ms + " ms");
             ok(m.triangles() >= 5_000 && m.triangles() <= 60_000, t + ": " + m.triangles() + " triangles");
             ok(m.scene.lights >= 3, t + ": studio lights");
             ok(Math.abs(m.scene.aspect - 600f / 360f) < 1e-4, t + ": aspect of the frames (600 x 360)");

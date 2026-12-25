@@ -45,7 +45,7 @@ final class StereoCapTest {
             CountDownLatch in = writeInside;
             if (in != null) {
                 in.countDown();
-                if (!writeRelease.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("never released");
+                if (!writeRelease.await(120, TimeUnit.SECONDS)) throw new IllegalStateException("never released");
             }
             if (!"off".equals(m) && !video) return "lumen_m_3d_no_video";
             sent.add(m);
@@ -67,7 +67,7 @@ final class StereoCapTest {
             CountDownLatch in = readInside;
             if (in != null) {
                 in.countDown();
-                if (!readRelease.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("never released");
+                if (!readRelease.await(120, TimeUnit.SECONDS)) throw new IllegalStateException("never released");
             }
             return next;
         }

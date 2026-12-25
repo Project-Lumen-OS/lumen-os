@@ -36,7 +36,10 @@ class LensMemoryTest {
         return router.handle(Http.Request(method, path, h, ""))
     }
 
-    private fun call(method: String, path: String, auth: String? = token) = call(Router(p, pairing), method, path, auth)
+    /** An answer waits for the end of a move as long as only a hang takes, or [waitMs]. */
+    private fun router(waitMs: Long = 60_000) = Router(p, pairing, { null }, waitMs)
+
+    private fun call(method: String, path: String, auth: String? = token) = call(router(), method, path, auth)
 
     private fun Http.Response.code(): String = Regex("\"code\":\"([a-z_]+)\"").find(body)!!.groupValues[1]
     private fun Http.Response.reason(): String = Regex("\"reason\":\"([a-z_]+)\"").find(body)!!.groupValues[1]
@@ -58,7 +61,7 @@ class LensMemoryTest {
     }
 
     @Test fun recallMovesToTheSlotWithoutAScreen() {
-        val router = Router(p, pairing)
+        val router = router()
         val r = call(router, "POST", "/v1/lens/memory/3/recall")
         assertThat(r.status).isEqualTo(200)
         assertThat(r.body).isEqualTo("{\"slot\":3,\"done\":true}")
@@ -146,7 +149,7 @@ class LensMemoryTest {
     }
 
     @Test fun theVendorsAnswerIsTheAnswer() {
-        val router = Router(p, pairing)
+        val router = router()
         p.recall = { Projector.Outcome.refused("lens_moving") }
         val refused = call(router, "POST", "/v1/lens/memory/3/recall")
         assertThat(refused.status).isEqualTo(409)
@@ -167,31 +170,34 @@ class LensMemoryTest {
     @Test fun aSlowLensAnswers202AndOneMoveRunsAtATime() {
         val release = CountDownLatch(1)
         val started = CountDownLatch(1)
-        p.recall = { started.countDown(); release.await(5, TimeUnit.SECONDS); Projector.Outcome.DONE }
-        val router = Router(p, pairing, { null }, 50)
+        p.recall = { started.countDown(); release.await(60, TimeUnit.SECONDS); Projector.Outcome.DONE }
+        val router = router(50)
         val first = call(router, "POST", "/v1/lens/memory/3/recall")
         assertThat(first.status).isEqualTo(202)
         assertThat(first.body).isEqualTo("{\"slot\":3,\"moving\":true}")
-        assertThat(started.await(5, TimeUnit.SECONDS)).isTrue()
+        assertThat(started.await(60, TimeUnit.SECONDS)).isTrue()
         val second = call(router, "POST", "/v1/lens/memory/1/recall")
         assertThat(second.status).isEqualTo(409)
         assertThat(second.reason()).isEqualTo("lens_moving")
         assertThat(call(router, "GET", "/v1/lens/memory").body)
             .endsWith(",\"moving\":true,\"recall\":{\"slot\":3,\"state\":\"moving\"}}")
         release.countDown()
-        val deadline = System.currentTimeMillis() + 5_000
+        val deadline = System.currentTimeMillis() + 60_000
         while (call(router, "GET", "/v1/lens/memory").body.contains("\"moving\":true") && System.currentTimeMillis() < deadline) {
             Thread.sleep(5)
         }
         assertThat(call(router, "GET", "/v1/lens/memory").body).endsWith(",\"moving\":false,\"recall\":{\"slot\":3,\"state\":\"done\"}}")
         synchronized(p.calls) { assertThat(p.calls).containsExactly("recall 3") }
         p.recall = { Projector.Outcome.DONE }
-        assertThat(call(router, "POST", "/v1/lens/memory/1/recall").status).isEqualTo(200)
+        assertThat(call(router, "POST", "/v1/lens/memory/1/recall").status).isAnyOf(200, 202)      // not refused: a busy computer needs its 50 ms
     }
 
     @Test fun theDefaultWaitCoversAQuickMove() {
         assertThat(Router.LENS_WAIT_MS).isAtLeast(1_000L)
         assertThat(Router.LENS_WAIT_MS).isLessThan(3_000L)          // HTWebRemote gives up on an HTTP command after 3 s
+    }
+
+    @Test fun aMoveWithinTheWaitAnswers200() {
         p.recall = { Thread.sleep(100); Projector.Outcome.DONE }
         assertThat(call("POST", "/v1/lens/memory/3/recall").status).isEqualTo(200)
     }

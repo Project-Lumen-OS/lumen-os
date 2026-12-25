@@ -43,7 +43,7 @@ class EdidCapTest {
             trace.add("stock");
             if (inside != null) {
                 inside.countDown();
-                if (!release.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("never released");
+                if (!release.await(120, TimeUnit.SECONDS)) throw new IllegalStateException("never released");
             }
             return files;
         }

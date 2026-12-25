@@ -50,7 +50,7 @@ public final class X50KeySleepTest {
 
     private static void sleep() throws Exception {
         new X50KeySleep().sleep(RuntimeEnvironment.getApplication(), "power key");
-        for (Thread t : Thread.getAllStackTraces().keySet()) if ("lumen-standby".equals(t.getName())) t.join(10_000);
+        for (Thread t : Thread.getAllStackTraces().keySet()) if ("lumen-standby".equals(t.getName())) t.join(60_000);
     }
 
     @Test

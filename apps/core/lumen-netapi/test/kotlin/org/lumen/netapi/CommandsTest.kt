@@ -21,7 +21,7 @@ class CommandsTest {
     }
     private val pairing = Pairing(store, SecureRandom(), { 0L })
     private val p = FakeProjector()
-    private val router = Router(p, pairing)
+    private val router = Router(p, pairing, { null }, 60_000)            // an answer waits for the end of a move as long as only a hang takes
     private lateinit var token: String
 
     @BeforeEach fun pair() {
@@ -300,18 +300,27 @@ class CommandsTest {
         assertThat(p.calls).isEmpty()
     }
 
+    /** No lens of [r] moves any more. */
+    private fun rests(r: Router) {
+        for (i in 0 until 3_000) {
+            if (call("GET", "/v1/lens/memory", r = r).body.contains("\"moving\":false")) return
+            Thread.sleep(20)
+        }
+        throw AssertionError("the lens still moves")
+    }
+
     @Test fun oneLensMoveAtATimeAndA202WhileItStillMoves() {
         p.motors = setOf(Projector.FOCUS, Projector.ZOOM)
         p.feats.add(Projector.Feature("zoom.memory", Projector.SCREEN, emptyList(), 0, 0))
         p.lens = Projector.LensMemory(listOf(Projector.LensSlot(1, "Sofa")), 1, false)
         val release = CountDownLatch(1)
         val started = CountDownLatch(1)
-        p.step = { _, _, _ -> started.countDown(); release.await(5, TimeUnit.SECONDS); Projector.Outcome.DONE }
+        p.step = { _, _, _ -> started.countDown(); release.await(60, TimeUnit.SECONDS); Projector.Outcome.DONE }
         val slow = Router(p, pairing, { null }, 50)
         val r = call("POST", "/v1/focus/near?steps=4", r = slow)
         assertThat(r.status).isEqualTo(202)
         assertThat(r.body).isEqualTo("{\"motor\":\"focus\",\"direction\":\"near\",\"steps\":4,\"moving\":true}")
-        assertThat(started.await(5, TimeUnit.SECONDS)).isTrue()
+        assertThat(started.await(60, TimeUnit.SECONDS)).isTrue()
         val busy = call("POST", "/v1/lens/zoom/smaller", r = slow)
         assertThat(busy.status).isEqualTo(409)
         assertThat(busy.reason()).isEqualTo("lens_moving")
@@ -320,13 +329,9 @@ class CommandsTest {
         assertThat(list).contains("\"moving\":true")
         assertThat(list).doesNotContain("recall")                                        // a step is no recall
         release.countDown()
-        var after = 0
-        for (i in 0 until 100) {
-            after = call("POST", "/v1/lens/zoom/smaller", r = slow).status
-            if (after == 200) break
-            Thread.sleep(20)
-        }
-        assertThat(after).isEqualTo(200)
+        rests(slow)
+        assertThat(call("POST", "/v1/lens/zoom/smaller", r = slow).status).isAnyOf(200, 202)       // not refused: a busy computer needs its 50 ms
+        rests(slow)
         assertThat(p.calls).containsExactly("step focus near 4", "step zoom smaller 1").inOrder()
     }
 

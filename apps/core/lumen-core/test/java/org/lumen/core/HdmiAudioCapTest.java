@@ -62,7 +62,7 @@ class HdmiAudioCapTest {
         private static void slow(CountDownLatch inside, CountDownLatch release) throws InterruptedException {
             if (inside == null) return;
             inside.countDown();
-            if (!release.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("never released");
+            if (!release.await(120, TimeUnit.SECONDS)) throw new IllegalStateException("never released");
         }
 
         @Override public int shownPort() { return shown; }
@@ -349,15 +349,15 @@ class HdmiAudioCapTest {
         u.bindRelease = new CountDownLatch(1);
         Thread binder = new Thread(() -> pcm(MOD, 6));
         binder.start();
-        assertThat(u.bindInside.await(5, TimeUnit.SECONDS)).isTrue();
+        assertThat(u.bindInside.await(60, TimeUnit.SECONDS)).isTrue();
         u.earc = false;
         Thread watcher = new Thread(() -> cap.onEarc(false));
         watcher.start();
         while (watcher.isAlive() && watcher.getState() != Thread.State.BLOCKED) Thread.onSpinWait();
         assertThat(u.trace).containsExactly("stock", "bind 6 6ch").inOrder();   // waits for the bind, takes nothing yet
         u.bindRelease.countDown();
-        binder.join(5_000);
-        watcher.join(5_000);
+        binder.join(60_000);
+        watcher.join(60_000);
         assertThat(u.trace).containsExactly("stock", "bind 6 6ch", "unbind").inOrder();
         assertThat(cap.last()).isEqualTo("back: eARC gone");
         assertThat(call(MOD, "info").get("held")).isEqualTo(false);
@@ -370,12 +370,12 @@ class HdmiAudioCapTest {
         u.unbindRelease = new CountDownLatch(1);
         Thread back = new Thread(() -> call(MOD, "back"));
         back.start();
-        assertThat(u.unbindInside.await(5, TimeUnit.SECONDS)).isTrue();
+        assertThat(u.unbindInside.await(60, TimeUnit.SECONDS)).isTrue();
         assertThat(pcm(MOD, 8).get(CoreProtocol.KEY_REASON)).isEqualTo(HdmiAudioCap.BUSY);
         assertThat(pcm(OTHER, 8).get(CoreProtocol.KEY_REASON)).isEqualTo(HdmiAudioCap.BUSY);
         assertThat(cap.last()).isEqualTo("pcm 6 files 6");                 // read at once while the unbind runs
         u.unbindRelease.countDown();
-        back.join(5_000);
+        back.join(60_000);
         assertThat(cap.last()).isEqualTo("back: back");
         assertThat(pcm(OTHER, 8).get("held")).isEqualTo(true);
     }

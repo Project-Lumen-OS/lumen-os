@@ -51,7 +51,7 @@ final class KeysTest {
         eq("one past the keypad", null, UcontrolKeys.message(256, KeyAction.CLICK));
         eq("no scancode", null, UcontrolKeys.message(RemoteKey.NONE, KeyAction.CLICK));
         try (DatagramSocket daemon = new DatagramSocket(0, InetAddress.getLoopbackAddress())) {
-            daemon.setSoTimeout(3000);
+            daemon.setSoTimeout(60_000);
             UcontrolKeys k = new UcontrolKeys(InetAddress.getLoopbackAddress(), daemon.getLocalPort());
             yes("press sent", k.press(RemoteKey.OK.scancode, KeyAction.CLICK));
             yes("past the keypad not sent", !k.press(279, KeyAction.CLICK));

@@ -68,7 +68,7 @@ public final class SetupScreensTest {
 
     /** What a thread of the wizard brings. */
     private static void until(BooleanSupplier there) throws Exception {
-        for (int i = 0; i < 500 && !there.getAsBoolean(); i++) {
+        for (int i = 0; i < 6_000 && !there.getAsBoolean(); i++) {
             Thread.sleep(10);
             idle(10);
         }

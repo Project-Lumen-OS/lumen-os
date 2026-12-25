@@ -199,7 +199,7 @@ public final class AidlPictureTest extends GmpfSession {
     private static <T> T core(Callable<T> what) throws Exception {
         FutureTask<T> t = new FutureTask<>(what);
         new Thread(t, "core").start();
-        return t.get(10, TimeUnit.SECONDS);
+        return t.get(60, TimeUnit.SECONDS);
     }
 
     /** The picture flickered when a slider moved fast, because everything was read again after every step (2026-11-10). */

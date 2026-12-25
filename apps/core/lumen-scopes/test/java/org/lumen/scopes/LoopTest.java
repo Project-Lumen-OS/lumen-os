@@ -3,6 +3,8 @@ package org.lumen.scopes;
 
 import static com.google.common.truth.Truth.assertThat;
 
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadMXBean;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -433,19 +435,20 @@ public final class LoopTest {
         assertThat(Scopes.refusedKey("other")).isEqualTo("lumen_scopes_no_video");
     }
 
-    /** The work of one card per frame, well inside the CPU budget (under 3 % of a core at 4 to 10 cards a second). */
+    /** The work of one card per frame (of this thread, a busy computer adds nothing), well inside the CPU budget (under 3 % of a core at 4 to 10 cards a second). */
     @Test
     public void cardCost() {
         Feed f = Frames.of(PlotsTest.bars(Matrix.BT709), "pq");
         Reads r = Reads.of(CardsTest.signal(), 800, true);
         Scopes.Scope[] scopes = {new Scopes.WaveformScope("W"), new Scopes.VectorScope("V"), new Scopes.BrightnessScope("B")};
         scopes[0].row(Scopes.WaveformScope.VIEW, Scopes.WaveformScope.PARADE);
+        ThreadMXBean work = ManagementFactory.getThreadMXBean();
         for (Scopes.Scope s : scopes) {
             for (int i = 0; i < 20; i++) s.card(f, r, En.WORDS).args();          // warm up
-            long t0 = System.nanoTime();
+            long t0 = work.getCurrentThreadCpuTime();
             int n = 200;
             for (int i = 0; i < n; i++) s.card(f, r, En.WORDS).args();
-            double ms = (System.nanoTime() - t0) / 1e6 / n;
+            double ms = (work.getCurrentThreadCpuTime() - t0) / 1e6 / n;
             System.out.printf(java.util.Locale.ROOT, "card %s: %.3f ms%n", s.getClass().getSimpleName(), ms);
             assertThat(ms).isLessThan(30.0);                 // 3 % of a core at 10 cards a second, a slow host's margin
         }

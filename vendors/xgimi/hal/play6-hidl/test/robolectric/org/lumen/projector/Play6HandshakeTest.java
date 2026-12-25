@@ -37,7 +37,7 @@ public final class Play6HandshakeTest {
         ReflectionHelpers.setStaticField(Class.forName("org.lumen.play6.BootHandshake"), "started", false);
         Vendor.began();
         VendorStart.run(app);
-        for (Thread t : Thread.getAllStackTraces().keySet()) if ("lumen-boot".equals(t.getName())) t.join(20_000);
+        for (Thread t : Thread.getAllStackTraces().keySet()) if ("lumen-boot".equals(t.getName())) t.join(60_000);
     }
 
     @Test public void theSixCallsComeInTheOrderOfTheStock() throws Exception {

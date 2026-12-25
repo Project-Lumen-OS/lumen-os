@@ -124,7 +124,7 @@ public final class HidlPictureTest extends GmpfSession {
     private static <T> T core(Callable<T> what) throws Exception {
         FutureTask<T> t = new FutureTask<>(what);
         new Thread(t, "core").start();
-        return t.get(10, TimeUnit.SECONDS);
+        return t.get(60, TimeUnit.SECONDS);
     }
 
     @Test public void aStepOfASliderReadsNothingButItsOwnValue() {

@@ -387,7 +387,7 @@ public final class PowerMenuTest {
         MenuRemote remote = new MenuRemote(app, AppStore.of(app, new Device(), new OneThread()), f -> false);
         FutureTask<Outcome> asked = new FutureTask<>(() -> remote.open(FeatureId.SETTINGS_SLEEP_TIMER.id));
         new Thread(asked).start();
-        for (int i = 0; i < 200 && !asked.isDone(); i++) {
+        for (int i = 0; i < 6_000 && !asked.isDone(); i++) {
             Thread.sleep(10);
             idle(10);
         }

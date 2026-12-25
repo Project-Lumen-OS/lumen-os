@@ -72,7 +72,7 @@ public final class X50Unit {
         CountDownLatch done = new CountDownLatch(1);
         X50Menu.halThread().execute(done::countDown);
         try {
-            if (!done.await(20, TimeUnit.SECONDS)) throw new AssertionError("the menu's thread hangs");
+            if (!done.await(60, TimeUnit.SECONDS)) throw new AssertionError("the menu's thread hangs");
         } catch (InterruptedException e) {
             throw new AssertionError(e);
         }

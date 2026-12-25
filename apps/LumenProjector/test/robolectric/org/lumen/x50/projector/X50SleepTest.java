@@ -78,7 +78,7 @@ public final class X50SleepTest {
     private static List<String> asked() throws InterruptedException {
         AppProcess.settle();
         // the worker of the power actions has the same name, and never ends
-        for (Thread t : Thread.getAllStackTraces().keySet()) if ("lumen-halt".equals(t.getName()) && !(t instanceof HandlerThread)) t.join(10_000);
+        for (Thread t : Thread.getAllStackTraces().keySet()) if ("lumen-halt".equals(t.getName()) && !(t instanceof HandlerThread)) t.join(60_000);
         return FakeVendor.asked();
     }
 

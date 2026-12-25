@@ -215,7 +215,7 @@ final class WebAccessTest {
 
     private static String raw(int port, String request) throws Exception {
         try (Socket s = new Socket(InetAddress.getLoopbackAddress(), port)) {
-            s.setSoTimeout(5_000);
+            s.setSoTimeout(60_000);
             OutputStream o = s.getOutputStream();
             o.write(request.getBytes(StandardCharsets.ISO_8859_1));
             o.flush();

@@ -37,7 +37,7 @@ final class VcontrolServerTest {
             s.start();
             try {
                 eq("tcp up on its port", Integer.valueOf(e.tcp), s.tcpPort());
-                phone.setSoTimeout(5000);
+                phone.setSoTimeout(60_000);
                 String d;
                 try (DatagramSocket other = new DatagramSocket(0, InetAddress.getLoopbackAddress())) {
                     send(other, e.discovery, "{\"action\":9998,\"msgid\":\"1\",\"appid\":\"1\"}");
@@ -50,7 +50,7 @@ final class VcontrolServerTest {
                 yes("udp heartbeat answered", receive(phone).startsWith("{\"action\":10003,"));
                 eq("udp key ran", "REMOTE_KEY OK CLICK", sink.all());
                 try (Socket c = new Socket(InetAddress.getLoopbackAddress(), e.tcp)) {
-                    c.setSoTimeout(5000);
+                    c.setSoTimeout(60_000);
                     OutputStream out = c.getOutputStream();
                     out.write(new byte[] {9, 9, 9});
                     out.write(Frame.encode("{\"action\":10000,\"msgid\":\"2\"}"));
@@ -90,19 +90,19 @@ final class VcontrolServerTest {
         try {
             for (int k = 0; k < open.length; k++) {
                 open[k] = new Socket(InetAddress.getLoopbackAddress(), e.tcp);
-                open[k].setSoTimeout(5000);
+                open[k].setSoTimeout(60_000);
                 yes("connection " + (k + 1) + " served", heartbeat(open[k], "c" + k) != null);
             }
             try (Socket more = new Socket(InetAddress.getLoopbackAddress(), e.tcp)) {
-                more.setSoTimeout(5000);
+                more.setSoTimeout(60_000);
                 eq("one over the cap is closed", null, heartbeat(more, "x"));
             }
             open[0].close();
             String again = null;
-            for (int k = 0; k < 50 && again == null; k++) {
+            for (int k = 0; k < 3_000 && again == null; k++) {
                 Thread.sleep(20);
                 try (Socket next = new Socket(InetAddress.getLoopbackAddress(), e.tcp)) {
-                    next.setSoTimeout(5000);
+                    next.setSoTimeout(60_000);
                     again = heartbeat(next, "n");
                 }
             }
@@ -137,7 +137,7 @@ final class VcontrolServerTest {
                 }
                 eq("udp outside the LAN: no answer", null, got);
                 try (Socket c = new Socket(InetAddress.getLoopbackAddress(), e.tcp)) {
-                    c.setSoTimeout(5000);
+                    c.setSoTimeout(60_000);
                     eq("tcp outside the LAN: closed", null, heartbeat(c, "3"));
                 }
                 eq("outside the LAN ran nothing", "", sink.all());
@@ -169,10 +169,10 @@ final class VcontrolServerTest {
             s.start();
             try {
                 send(phone, e.commands, "{\"action\":20000,\"controlCmd\":{\"mode\":0,\"type\":5}}");
-                for (int k = 0; k < 100 && logged.indexOf("stopped") < 0; k++) Thread.sleep(20);
+                for (int k = 0; k < 3_000 && logged.indexOf("stopped") < 0; k++) Thread.sleep(20);
                 yes("a thrown error is logged with its input", logged.toString().contains("vcontrol-udp stopped: sink broke"));
                 eq("nothing reaches the process", "", uncaught.toString());
-                phone.setSoTimeout(5000);
+                phone.setSoTimeout(60_000);
                 send(phone, e.discovery, "{\"action\":9998,\"msgid\":\"7\"}");
                 yes("the other inputs stay up", receive(phone).startsWith("{\"action\":9999,"));
             } finally {
@@ -196,7 +196,7 @@ final class VcontrolServerTest {
                     (what, t) -> logged.append(what).append(';'));
             s.start();
             try {
-                phone.setSoTimeout(5000);
+                phone.setSoTimeout(60_000);
                 send(phone, e.commands, "{\"action\":50012,\"msgid\":\"8\"}");
                 send(phone, e.commands, "{\"action\":10002,\"msgid\":\"9\"}");
                 yes("a failing command leaves its input up", receive(phone).contains("\"msgid\":\"9\""));

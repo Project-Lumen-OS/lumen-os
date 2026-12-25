@@ -124,7 +124,7 @@ public final class SmbLoopTest {
         } catch (IOException e) {
             throw new AssertionError(what + e);
         }
-        s.join(3000);
+        s.join(60_000);
         for (String e : s.errors) throw new AssertionError(what + "server: " + e);
         assertWithMessage(what + "STATUS_PENDING interim sent and waited out").that(s.pendingSent).isTrue();
         assertWithMessage(what + "LOGOFF on close").that(s.loggedOff).isTrue();
@@ -144,7 +144,7 @@ public final class SmbLoopTest {
         } catch (SmbException e) {
             assertWithMessage("2.1 session encryption: " + e).that(e.kind).isEqualTo(SmbException.ENCRYPTION);
         }
-        s.join(3000);
+        s.join(60_000);
         // 3.1.1 without a cipher in common, one share encrypted: the session works, that share does not
         s = server(Smb2.D311, false, 1);
         s.cipher = 0;
@@ -157,7 +157,7 @@ public final class SmbLoopTest {
         } catch (SmbException e) {
             assertWithMessage("no cipher: encrypted share: " + e).that(e.kind).isEqualTo(SmbException.ENCRYPTION);
         }
-        s.join(3000);
+        s.join(60_000);
     }
 
     private static void wrongPassword(int dialect) throws Exception {
@@ -168,7 +168,7 @@ public final class SmbLoopTest {
         } catch (SmbException e) {
             assertWithMessage("wrong password: " + e).that(e.kind == SmbException.LOGON && e.status == SmbException.STATUS_LOGON_FAILURE).isTrue();
         }
-        s.join(3000);
+        s.join(60_000);
     }
 
     private static void anonymous(int dialect) throws Exception {
@@ -185,7 +185,7 @@ public final class SmbLoopTest {
         } catch (IOException e) {
             throw new AssertionError("anonymous: " + e);
         }
-        s.join(3000);
+        s.join(60_000);
         for (String e : s.errors) throw new AssertionError("anonymous " + Integer.toHexString(dialect) + " server: " + e);
     }
 
@@ -199,7 +199,7 @@ public final class SmbLoopTest {
         } catch (SmbException e) {
             assertWithMessage("missing share: " + e).that(e.kind).isEqualTo(SmbException.NO_SHARE);
         }
-        s.join(3000);
+        s.join(60_000);
     }
 
     @Test
@@ -310,7 +310,7 @@ public final class SmbLoopTest {
         public void run() {
             try (Socket s = ss.accept()) {
                 ss.close();
-                s.setSoTimeout(5000);
+                s.setSoTimeout(60_000);
                 DataInputStream in = new DataInputStream(s.getInputStream());
                 OutputStream out = s.getOutputStream();
                 while (true) {

@@ -34,7 +34,7 @@ import org.lumen.netapi.Projector;
  */
 public final class MenuThreadTest {
     private static final CoreCalls.Caller MODULE = new CoreCalls.Caller(true, false, "uid:10077");
-    private static final long WAIT_S = 10;
+    private static final long WAIT_S = 60;
 
     /** The test thread as Android's main thread: the tasks posted to it, run in order by {@link #loop}. */
     static final class Main implements Executor {

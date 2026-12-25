@@ -25,9 +25,9 @@ import java.util.concurrent.TimeUnit;
  * class loading never counts) unless {@code warm} is false.
  */
 final class MainThreadWaits {
-    /** An action of the main side must return within this (it waits for nothing slow). */
-    static final long RETURN_MS = 1_000;
-    private static final long INSIDE_MS = 5_000;
+    /** An action of the main side must return within this (it waits for nothing slow): far more than a busy computer needs, and less than the slow call waits. */
+    static final long RETURN_MS = 30_000;
+    private static final long INSIDE_MS = 60_000;
 
     private MainThreadWaits() {}
 
