@@ -2,9 +2,12 @@
 package org.lumen.core;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 import org.lumen.moduleapi.CoreProtocol;
@@ -41,7 +44,7 @@ public final class ControlCap implements CoreCalls.Capability {
         if (!(client instanceof CoreCalls.Caller) || !((CoreCalls.Caller) client).platform) {
             return CoreCalls.error(CoreProtocol.ERR_DENIED);
         }
-        if (!known(verb)) return null;
+        if (!Arrays.asList(VERBS).contains(verb)) return null;
         Projector p;
         try {
             p = engine.get();
@@ -52,23 +55,19 @@ public final class ControlCap implements CoreCalls.Capability {
         return answer(p, verb, args == null ? new HashMap<>() : args);
     }
 
-    private static boolean known(String verb) {
-        for (String v : VERBS) if (v.equals(verb)) return true;
-        return false;
-    }
-
     private static Map<String, Object> answer(Projector p, String verb, Map<String, Object> a) {
         Map<String, Object> r = new HashMap<>();
         switch (verb) {
             case CoreProtocol.CONTROL_KEY: {
                 String key = str(a, CoreProtocol.KEY_ID), action = str(a, CoreProtocol.KEY_VALUE);
                 if (key == null || action == null) return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
-                return p.key(key, action) ? r : CoreCalls.error(CoreProtocol.ERR_FAILED);
+                return p.key(key, action) ? Collections.emptyMap() : CoreCalls.error(CoreProtocol.ERR_FAILED);
             }
             case CoreProtocol.CONTROL_VOLUME: {
                 int[] v = p.volume();
-                r.put(CoreProtocol.KEY_MAX, v == null || v.length < 2 ? 0 : v[0]);
-                r.put(CoreProtocol.KEY_VALUE, v == null || v.length < 2 ? 0 : v[1]);
+                boolean known = v != null && v.length == 2;
+                r.put(CoreProtocol.KEY_MAX, known ? v[0] : 0);
+                r.put(CoreProtocol.KEY_VALUE, known ? v[1] : 0);
                 Boolean muted = p.muted();
                 if (muted != null) r.put(CoreProtocol.KEY_ON, muted);
                 return r;
@@ -76,7 +75,7 @@ public final class ControlCap implements CoreCalls.Capability {
             case CoreProtocol.CONTROL_VOLUME_SET: {
                 Integer step = num(a, CoreProtocol.KEY_VALUE);
                 if (step == null) return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
-                return p.setVolume(step) ? r : CoreCalls.error(CoreProtocol.ERR_FAILED);
+                return p.setVolume(step) ? Collections.emptyMap() : CoreCalls.error(CoreProtocol.ERR_FAILED);
             }
             case CoreProtocol.CONTROL_AWAKE:
                 r.put(CoreProtocol.KEY_ON, p.awake());
@@ -112,7 +111,7 @@ public final class ControlCap implements CoreCalls.Capability {
                 String what = str(a, CoreProtocol.KEY_ID);
                 if (what == null) return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
                 p.notice(what, str(a, CoreProtocol.KEY_VALUE));
-                return r;
+                return Collections.emptyMap();
             }
             case CoreProtocol.CONTROL_LENS_MEMORY: return lensMemory(p, r);
             case CoreProtocol.CONTROL_LENS_BUSY: {
@@ -134,7 +133,7 @@ public final class ControlCap implements CoreCalls.Capability {
                 if (slot == null) return CoreCalls.error(CoreProtocol.ERR_BAD_ARGS);
                 return CoreCalls.outcome(p.lensRecall(slot));
             }
-            default: return null;
+            default: throw new IllegalStateException("a verb without an answer: " + verb);
         }
     }
 
@@ -148,7 +147,7 @@ public final class ControlCap implements CoreCalls.Capability {
         String[] names = new String[m.slots.size()];
         for (int k = 0; k < ids.length; k++) {
             ids[k] = m.slots.get(k).id;
-            names[k] = m.slots.get(k).name == null ? "" : m.slots.get(k).name;
+            names[k] = Objects.toString(m.slots.get(k).name, "");
         }
         r.put(CoreProtocol.KEY_SLOTS, ids);
         r.put(CoreProtocol.KEY_NAMES, names);

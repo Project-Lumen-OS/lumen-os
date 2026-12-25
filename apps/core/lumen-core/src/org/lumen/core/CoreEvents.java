@@ -63,22 +63,19 @@ public final class CoreEvents implements CoreCalls.Capability {
         Object s = args == null ? null : args.get(CoreProtocol.KEY_SINCE);
         if (s instanceof Long) since = (Long) s;
         else if (s instanceof Integer) since = (Integer) s;
-        List<String> names = new ArrayList<>(), values = new ArrayList<>();
-        StringBuilder seqs = new StringBuilder();
-        long first = kept.isEmpty() ? seq + 1 : kept.peekFirst().seq;
+        List<String> names = new ArrayList<>(), values = new ArrayList<>(), seqs = new ArrayList<>();
         for (Event e : kept) {
             if (e.seq <= since) continue;
             names.add(e.name);
             values.add(e.value);
-            if (seqs.length() > 0) seqs.append(',');
-            seqs.append(e.seq);
+            seqs.add(String.valueOf(e.seq));
         }
         Map<String, Object> r = new LinkedHashMap<>();
         r.put(CoreProtocol.KEY_SEQ, seq);
         r.put(CoreProtocol.KEY_NAMES, names.toArray(new String[0]));
         r.put(CoreProtocol.KEY_VALUES, values.toArray(new String[0]));
-        r.put(CoreProtocol.KEY_SEQS, seqs.toString());
-        r.put("lost", since < seq && since + 1 < first);
+        r.put(CoreProtocol.KEY_SEQS, String.join(",", seqs));
+        r.put("lost", since < seq - kept.size());             // the newest are kept, without a gap
         return r;
     }
 }

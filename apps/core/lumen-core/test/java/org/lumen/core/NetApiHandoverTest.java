@@ -83,6 +83,9 @@ public final class NetApiHandoverTest {
         old.put(Projector.OLD_CLIENTS, big.toString());
         assertThat(NetApiHandover.move(old, s)).isTrue();
         assertThat(s.all(Projector.MODULE)).isEmpty();
+        old.put(Projector.OLD_CLIENTS, big.substring(1));                            // as long as the store takes
+        assertThat(NetApiHandover.move(old, s)).isTrue();
+        assertThat(s.all(Projector.MODULE)).containsExactly(Projector.HANDOVER_CLIENTS, big.substring(1));
     }
 
     @Test void theAppIsAModuleTheImageCarries() {

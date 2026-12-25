@@ -2,6 +2,7 @@
 package org.lumen.core;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -44,8 +45,6 @@ public final class UiRefresh {
             this.height = height;
             this.hz = hz;
         }
-
-        @Override public String toString() { return id + ":" + width + "x" + height + "@" + hz; }
     }
 
     /**
@@ -99,9 +98,7 @@ public final class UiRefresh {
     /** Whether the activity {@code pkg/class} is one of {@code screens}. */
     public static boolean listed(String top, Set<String> screens) {
         if (top == null || screens == null) return false;
-        int i = top.indexOf('/');
-        if (i <= 0) return false;
-        return screens.contains(top.substring(0, i + 1)) || screens.contains(top);
+        return screens.contains(top.substring(0, top.indexOf('/') + 1)) || screens.contains(top);
     }
 
     /**
@@ -110,13 +107,9 @@ public final class UiRefresh {
      */
     public static Mode target(List<Mode> modes, Mode current) {
         if (modes == null || current == null) return null;
-        Mode best = null;
-        for (Mode m : modes) {
-            if (m.width != current.width || m.height != current.height) continue;
-            if (Math.abs(m.hz - RATE) > TOLERANCE) continue;
-            if (best == null || m.id < best.id) best = m;
-        }
-        return best;
+        return modes.stream()
+                .filter(m -> m.width == current.width && m.height == current.height && Math.abs(m.hz - RATE) <= TOLERANCE)
+                .min(Comparator.comparingInt(m -> m.id)).orElse(null);
     }
 
     /**

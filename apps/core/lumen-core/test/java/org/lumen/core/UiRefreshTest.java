@@ -42,11 +42,12 @@ public final class UiRefreshTest {
     void whatLiesOverTheScreenDecidesNothing() {
         assertThat(rate("1", 120, FLAGSHIP, PANEL, HOME)).isEqualTo(120);
         assertThat(rate("1", 120, FLAGSHIP, COVER, PANEL, HOME)).isEqualTo(120);
-        assertThat(rate("1", 120, FLAGSHIP, null, "", HOME)).isEqualTo(120);
+        assertThat(rate("1", 120, FLAGSHIP, null, "", "/x", HOME)).isEqualTo(120);
         assertThat(rate("1", 120, FLAGSHIP, PANEL, FILM, HOME)).isEqualTo(0);
         assertThat(rate("1", 120, FLAGSHIP, PANEL, COVER)).isEqualTo(0);
         assertThat(rate("1", 120, FLAGSHIP)).isEqualTo(0);
         assertThat(UiRefresh.front(null, OVER)).isNull();
+        assertThat(UiRefresh.front(List.of(PANEL, COVER), OVER)).isNull();
         assertThat(UiRefresh.front(List.of(PANEL, HOME), null)).isEqualTo(PANEL);
     }
 

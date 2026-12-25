@@ -2,6 +2,7 @@
 package org.lumen.core;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,9 +26,13 @@ public final class LightGovernorTest {
     static final class Hal implements LightGovernor.Hal {
         final List<String> calls = new ArrayList<>();
         int user = 800;
-        boolean userOff, paused, failDim, failOff;
+        boolean userOff, paused, failUser, failDim, failOff;
 
-        @Override public int user() { calls.add("user"); return user; }
+        @Override public int user() throws Exception {
+            if (failUser) throw new IllegalStateException("no answer");
+            calls.add("user");
+            return user;
+        }
 
         @Override public void dim(int p) throws Exception {
             if (failDim) throw new IllegalStateException("refused");
@@ -139,7 +144,7 @@ public final class LightGovernorTest {
 
     @Test void aLevelWrittenDuringTheReadIsReadAgain() throws Exception {
         LightGovernor.Hal slow = new LightGovernor.Hal() {
-            @Override public int user() {
+            @Override public int user() throws Exception {
                 int before = hal.user();
                 if (before == 800) {
                     hal.user = 300;
@@ -309,5 +314,133 @@ public final class LightGovernorTest {
         assertThat(i).containsEntry("lease_ms", "1500");
         assertThat(g.call("nope", null, A)).isNull();
         assertThat(call(A, "user", null).get(CoreProtocol.KEY_USER)).isEqualTo(800);
+    }
+
+    @Test void aModuleGivesItsDimBackItself() throws Exception {
+        call(A, "dim", 300);
+        call(A, "back", null);
+        assertThat(hal.calls).containsExactly("user", "dim 300", "back").inOrder();
+        assertThat(g.heldDim()).isFalse();
+        assertThat(marks.owed(LightGovernor.DIM)).isFalse();
+        call(A, "dim", 200);                                   // the pace is between two dims, not after a back
+        assertThat(hal.calls).containsExactly("user", "dim 300", "back", "dim 200").inOrder();
+    }
+
+    /** Back at the user's own light a module holds nothing: a restart of Core has nothing to give back. */
+    @Test void aDimUpToTheUsersLightEndsTheDim() throws Exception {
+        call(A, "dim", 300);
+        now[0] += 80;
+        call(A, "dim", 800);
+        assertThat(g.heldDim()).isFalse();
+        assertThat(marks.owed(LightGovernor.DIM)).isFalse();
+        now[0] += 80;
+        assertThat(call(B, "dim", 300).get(CoreProtocol.KEY_PERMILLE)).isEqualTo(300);     // free for the next module
+    }
+
+    /** The lowest light a user can choose is a level like any other: it is read, kept, and a module stays at it. */
+    @Test void aUserAtTheLowestLight() throws Exception {
+        call(A, "dim", 300);
+        hal.user = 0;
+        g.userChanged();
+        now[0] += 80;
+        Map<String, Object> r = call(A, "dim", 300);
+        assertThat(r.get(CoreProtocol.KEY_PERMILLE)).isEqualTo(0);
+        assertThat(r.get(CoreProtocol.KEY_CLAMPED)).isEqualTo(true);
+        now[0] += 80;
+        call(A, "dim", 300);
+        assertThat(hal.calls).containsExactly("user", "dim 300", "user", "dim 0", "dim 0").inOrder();
+    }
+
+    /** The clock of a projector starts at 0, and so do the limits of what a module does there. */
+    @Test void theLimitsHoldFromTheFirstMoment() throws Exception {
+        now[0] = 0;
+        call(A, "dim", 300);
+        call(B, "off", null);
+        call(B, "on", null);
+        now[0] = 30;
+        assertThat(call(A, "dim", 200).get(CoreProtocol.KEY_LIMITED)).isEqualTo(true);
+        assertThat(call(B, "off", null).get(CoreProtocol.KEY_LIMITED)).isEqualTo(true);
+        assertThat(hal.calls).containsExactly("user", "dim 300", "off", "on").inOrder();
+    }
+
+    @Test void aDimmedLightSleepsAndComesBackWithTheWake() throws Exception {
+        call(A, "dim", 300);
+        g.sleep();
+        now[0] += 80;
+        assertThat(call(A, "dim", 200).get(CoreProtocol.KEY_LIMITED)).isEqualTo(true);     // the standby owns the light
+        assertThat(hal.calls).containsExactly("user", "dim 300").inOrder();
+        g.wake();
+        assertThat(hal.calls).containsExactly("user", "dim 300", "back").inOrder();
+        assertThat(marks.owed(LightGovernor.DIM)).isFalse();
+        call(A, "dim", 200);                                   // and the module may act again
+        assertThat(g.heldDim()).isTrue();
+    }
+
+    /** A lease ends after its time, not at it, and a frame renews that of a dim as well. */
+    @Test void theLeaseOfADim() throws Exception {
+        call(A, "dim", 300);
+        now[0] += 1000;
+        g.renew(A);
+        now[0] += 1500;
+        g.tick();
+        assertThat(g.heldDim()).isTrue();
+        g.renew(B);                                            // another module's frame is none of A's
+        now[0] += 1;
+        g.tick();
+        assertThat(hal.calls).containsExactly("user", "dim 300", "back").inOrder();
+    }
+
+    @Test void theLeaseOfAnOff() throws Exception {
+        call(A, "off", null);
+        now[0] += 1500;
+        g.tick();
+        assertThat(g.heldOff()).isTrue();
+        now[0] += 1;
+        g.tick();
+        assertThat(hal.calls).containsExactly("off", "on").inOrder();
+    }
+
+    @Test void theLevelMayComeAsALong() throws Exception {
+        assertThat(call(A, "dim", 300L).get(CoreProtocol.KEY_PERMILLE)).isEqualTo(300);
+        now[0] += 80;
+        assertThat(call(A, "dim", Long.MIN_VALUE).get(CoreProtocol.KEY_PERMILLE)).isEqualTo(0);
+        now[0] += 80;
+        assertThat(call(A, "dim", Long.MAX_VALUE).get(CoreProtocol.KEY_PERMILLE)).isEqualTo(800);
+    }
+
+    @Test void aDimWithoutALevelIsNoDim() {
+        for (Object none : new Object[] {null, "300", 300.0}) assertThrows(IllegalArgumentException.class, () -> call(A, "dim", none));
+        assertThrows(IllegalArgumentException.class, () -> g.call("dim", null, A));
+        assertThat(hal.calls).isEmpty();
+        assertThat(g.heldDim()).isFalse();
+    }
+
+    @Test void aLightThatCannotBeReadIsNotShown() {
+        hal.failUser = true;
+        assertThat(g.shown()).isEqualTo(-1);
+    }
+
+    @Test
+    public void theLightTheHudShowsIsReadNeverWritten() throws Exception {
+        now[0] = 0;
+        assertThat(g.full()).isEqualTo(1000);
+        assertThat(g.shown()).isEqualTo(800);                // the user's own light, a read
+        assertThat(hal.calls).containsExactly("user");
+        Map<String, Object> dim = new HashMap<>();
+        dim.put(CoreProtocol.KEY_PERMILLE, 420);
+        g.call("dim", dim, A);
+        assertThat(g.shown()).isEqualTo(420);                // a module's dim
+        g.call("back", new HashMap<>(), A);
+        g.call("off", new HashMap<>(), B);
+        assertThat(g.shown()).isEqualTo(0);                  // a module holds it off
+        hal.calls.clear();
+        g.shown();
+        assertThat(hal.calls).doesNotContain("dim 0");       // the HUD never writes the light
+        g.call("on", new HashMap<>(), B);
+        hal.user = -1;
+        now[0] += 60_000;                                    // the cached user light is old: read again, unreadable
+        LightGovernor fresh = new LightGovernor(hal, LIM, new Marks(), () -> now[0],
+                new CoreEvents());
+        assertThat(fresh.shown()).isEqualTo(-1);
     }
 }

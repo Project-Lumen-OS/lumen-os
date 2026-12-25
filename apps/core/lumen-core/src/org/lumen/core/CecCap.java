@@ -262,7 +262,7 @@ public final class CecCap implements CoreCalls.Capability {
                 // a TV's framework turns a device on only by selecting it (Set Stream Path, Power when it sleeps)
                 if (ui == UI_POWER || ui == UI_POWER_ON) return Send.no(CoreProtocol.CEC_UNSUPPORTED);
                 int k = androidKey(ui);
-                if (k < 0) return Send.no(CoreProtocol.CEC_UNSUPPORTED);
+                if (k == -1) return Send.no(CoreProtocol.CEC_UNSUPPORTED);
                 if (unit.activeSource() != to) return Send.no(CoreProtocol.CEC_NOT_ACTIVE);
                 Send s = Send.of("key");
                 s.key = k;

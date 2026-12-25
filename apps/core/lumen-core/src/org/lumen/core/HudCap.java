@@ -151,7 +151,7 @@ public final class HudCap implements CoreCalls.Capability {
 
     private Map<String, Object> line(Object text, Object client) {
         String t = text instanceof String ? ((String) text).trim() : null;
-        if (t == null || t.length() > CoreProtocol.HUD_LINE_CHARS || t.indexOf('\n') >= 0) return refused(CoreProtocol.WHY_SIZE);
+        if (t == null || t.length() > CoreProtocol.HUD_LINE_CHARS || t.contains("\n")) return refused(CoreProtocol.WHY_SIZE);
         if (!rowOn.test(client)) return refused(CoreProtocol.WHY_ROW_OFF);
         synchronized (this) {
             if (holder != null && !holder.equals(client)) tick();       // unless that module is silent, it stays
@@ -225,11 +225,10 @@ public final class HudCap implements CoreCalls.Capability {
         if (fields.length > CoreProtocol.HUD_FIELDS) return null;
         String[] out = new String[fields.length];
         for (int i = 0; i < fields.length; i++) {
-            String f = fields[i];
-            int eq = f == null ? -1 : f.indexOf('=');
-            if (eq < 0 || !KEY.matcher(f.substring(0, eq)).matches()) return null;
-            String t = f.substring(eq + 1).trim();
-            if (t.isEmpty() || t.length() > CoreProtocol.HUD_FIELD_CHARS || t.indexOf('|') >= 0 || t.indexOf('\n') >= 0) return null;
+            String[] f = fields[i] == null ? new String[0] : fields[i].split("=", 2);
+            if (f.length != 2 || !KEY.matcher(f[0]).matches()) return null;
+            String t = f[1].trim();
+            if (t.isEmpty() || t.length() > CoreProtocol.HUD_FIELD_CHARS || t.contains("|") || t.contains("\n")) return null;
             out[i] = t;
         }
         return out;

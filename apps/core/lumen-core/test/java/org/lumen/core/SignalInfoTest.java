@@ -191,4 +191,68 @@ final class SignalInfoTest {
             assertWithMessage("%s", line[0]).that(s.dumps).hasSize((Integer) line[2]);
         }
     }
+
+    @Test void whatOnlySomeInputsSay() throws Exception {
+        Sim s = model("x50", 2);
+        s.unit.interlaced = true;
+        s.unit.dvi = false;
+        s.unit.hdrType = 2;
+        s.unit.dvMode = 1;
+        assertThat(info(s)).containsAtLeast("interlaced", true, "dvi", false, "dv_mode", 1);
+    }
+
+    /** The receiver's report names what it does not know with 0, but 0 is a real transfer: SDR. */
+    @Test void aReportWithoutItsNumbers() throws Exception {
+        Sim s = model("z9x", 2);
+        s.report.depth = 0;
+        s.report.eotf = 0;
+        s.report.maxCll = 0;
+        info(s);
+        Map<String, Object> m = info(s);
+        assertThat(m).containsAtLeast("format", "yuv422", "eotf", 0);
+        assertThat(m.keySet()).containsNoneOf("depth", "max_cll");
+        s = model("z9x", 2);
+        s.report.eotf = -1;                                   // no HDR packet at all
+        info(s);
+        assertThat(info(s)).doesNotContainKey("eotf");
+    }
+
+    /** A module that asks every second for some minutes: a report a minute, but one for the whole signal where it stalls the picture. */
+    @Test void howOftenTheReceiverIsAsked() throws Exception {
+        for (Object[] line : new Object[][] {{"z9x", 2, 4}, {"hb", 0, 1}}) {
+            Sim s = model((String) line[0], (Integer) line[1]);
+            for (long start = s.now(); s.now() - start < 200_000; ) {
+                info(s);
+                s.run(1_000);
+            }
+            assertWithMessage("%s", line[0]).that(s.dumps.size()).isEqualTo(line[2]);
+        }
+    }
+
+    @Test void noColourSpaceWithoutAPicture() throws Exception {
+        Sim s = model("z9x", 2);
+        s.input(0, 0, 0);
+        ColorSpaceCap.Facts f = ColorSpaceFacts.read(s.state, true);
+        assertThat(f.port).isEqualTo(1);
+        assertThat(f.present).isFalse();
+        assertThat(f.label).isNull();
+        assertWithMessage("there is nothing to report").that(s.asks).isEmpty();
+    }
+
+    /** The user switches while the vendor still answers: the facts of the other input are not told as those of this one. */
+    @Test void anInputSwitchedInTheMiddleOfALook() throws Exception {
+        Sim s = model("z9x", 2);
+        s.later(() -> s.port = 2, 5);
+        ColorSpaceCap.Facts f = ColorSpaceFacts.read(s.state, true);
+        assertThat(f.port).isEqualTo(1);
+        assertThat(f.present).isFalse();
+        assertThat(f.hdrType).isNull();
+    }
+
+    @Test void aReceiverWithoutAPictureHasNoReading() throws Exception {
+        Sim s = model("z9x", 2);
+        s.report.width = 0;
+        s.report.height = 0;
+        assertThat(new StereoReceiver(() -> s.state).read()).isNull();
+    }
 }

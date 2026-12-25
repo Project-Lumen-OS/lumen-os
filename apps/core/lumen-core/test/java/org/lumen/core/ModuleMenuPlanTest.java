@@ -145,4 +145,16 @@ public final class ModuleMenuPlanTest {
         assertThat(plain).hasSize(2);                                    // no places: one group per section
         assertThat(plain.values().iterator().next()).hasSize(4);
     }
+
+    /** Android lists the packages in any order; the menu, and what the app keeps, have one of their own. */
+    @Test
+    public void modulesStandInTheOrderOfTheirPackages() throws Exception {
+        ModuleMenuPlan p = new ModuleMenuPlan(null);
+        ModuleMenuPlan.Result r = p.update(Arrays.asList(e("org.lumen.module.c", 1, SCREEN), e("org.lumen.module.a", 1, DL), e("org.lumen.module.b", 1, FFTB)));
+        List<String> added = new java.util.ArrayList<>(), all = new java.util.ArrayList<>();
+        for (ModuleMenuPlan.Entry m : r.added) added.add(m.pkg);
+        for (ModuleMenuPlan.Entry m : p.entries()) all.add(m.pkg);
+        assertThat(added).containsExactly("org.lumen.module.a", "org.lumen.module.b", "org.lumen.module.c").inOrder();
+        assertThat(all).containsExactly("org.lumen.module.a", "org.lumen.module.b", "org.lumen.module.c").inOrder();
+    }
 }

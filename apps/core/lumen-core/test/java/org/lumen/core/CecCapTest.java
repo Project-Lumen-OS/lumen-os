@@ -167,7 +167,8 @@ class CecCapTest {
 
     @Test void vendorCommandGoesWithItsPayload() {
         assertThat(send(0x04, 0x89, 0x01, 0xAB).get(CoreProtocol.KEY_VALUE)).isEqualTo("vendor_command");
-        assertThat(unit.trace).containsExactly("vendor 4 01 AB");
+        assertThat(send(0x04, 0x89, 0x00, 0xFF).get(CoreProtocol.KEY_VALUE)).isEqualTo("vendor_command");
+        assertThat(unit.trace).containsExactly("vendor 4 01 AB", "vendor 4 00 FF").inOrder();
         assertThat(reason(send(0x04, 0x89))).isEqualTo(CoreProtocol.CEC_BAD_FRAME);
     }
 
@@ -286,5 +287,23 @@ class CecCapTest {
         main.put("send", () -> send(0x05, 0x36));
         List<String> found = MainThreadWaits.check(() -> call(CoreProtocol.CEC_HISTORY, null), unit.inside, unit.release, main);
         assertThat(found).isEmpty();
+    }
+
+    /** Two modules ask at once: the second waits for the read of the first and takes it, the slow side is asked once. */
+    @Test void twoAsksAtOnceAreOneRead() throws Exception {
+        unit.inside = new CountDownLatch(1);
+        unit.release = new CountDownLatch(1);
+        List<Map<String, Object>> answers = Collections.synchronizedList(new ArrayList<>());
+        Thread first = new Thread(() -> answers.add(call(CoreProtocol.CEC_HISTORY, null))), second = new Thread(() -> answers.add(call(CoreProtocol.CEC_HISTORY, null)));
+        first.start();
+        assertThat(unit.inside.await(60, TimeUnit.SECONDS)).isTrue();
+        second.start();
+        while (second.isAlive() && second.getState() != Thread.State.BLOCKED) Thread.onSpinWait();
+        unit.release.countDown();
+        first.join(60_000);
+        second.join(60_000);
+        assertThat(unit.trace).containsExactly("history");
+        assertThat(answers).hasSize(2);
+        for (Map<String, Object> r : answers) assertThat((String[]) r.get(CoreProtocol.KEY_FRAMES)).hasLength(3);
     }
 }

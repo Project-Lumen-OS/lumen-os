@@ -69,7 +69,7 @@ public final class FrameFeed {
         int base = b.position();
         for (int y = 0; y < h; y++) {
             int row = base + y * pitch;
-            int ty = planes ? (int) ((long) y * H / h) : 0, cy = ty / 2;
+            int ty = (int) ((long) y * H / h), cy = ty / 2;
             for (int x = 0; x < w; x++) {
                 int i = row + x * 4;
                 int r = b.get(i) & 0xff, g = b.get(i + 1) & 0xff, bl = b.get(i + 2) & 0xff;
@@ -77,7 +77,7 @@ public final class FrameFeed {
                 hist[v]++;
                 brightest[Math.max(r, Math.max(g, bl))]++;
                 sum += v;
-                if (v > max) max = v;
+                max = Math.max(max, v);
                 if (planes) {
                     int tx = (int) ((long) x * W / w), cell = ty * W + tx, c = cy * CW + tx / 2;
                     ys[cell] += v;
@@ -91,24 +91,9 @@ public final class FrameFeed {
         }
         int pixels = w * h;
         int apl = (int) ((sum * 1000L + pixels * 255L / 2) / (pixels * 255L));
-        int p995 = 0;
-        long cum = 0;
-        for (int c = 0; c < LEVELS; c++) {
-            cum += hist[c];
-            if (cum * 1000L >= pixels * 995L) {
-                p995 = c;
-                break;
-            }
-        }
-        int peak = 0;
-        cum = 0;
-        for (int c = LEVELS - 1; c > 0; c--) {
-            cum += brightest[c];
-            if (cum * 10000L >= (long) PEAK_AREA * pixels) {
-                peak = c;
-                break;
-            }
-        }
+        int p995 = 0, peak = LEVELS - 1;                  // both sums reach every pixel, so both searches end
+        for (long dark = hist[0]; dark * 1000L < pixels * 995L; dark += hist[p995]) p995++;
+        for (long bright = brightest[peak]; bright * 10000L < (long) PEAK_AREA * pixels; bright += brightest[peak]) peak--;
         byte[] luma = null, cbs = null, crs = null;
         if (planes) {
             luma = new byte[W * H];
@@ -121,14 +106,10 @@ public final class FrameFeed {
                     continue;
                 }
                 long r = rs[k] / cn[k], g = gs[k] / cn[k], bl = bs[k] / cn[k];
-                cbs[k] = (byte) clamp(128 + ((-29 * r - 99 * g + 128 * bl) >> 8));
-                crs[k] = (byte) clamp(128 + ((128 * r - 116 * g - 12 * bl) >> 8));
+                cbs[k] = (byte) (128 + ((-29 * r - 99 * g + 128 * bl) >> 8));        // 0 to 255, for the weights of each sign sum up to 128
+                crs[k] = (byte) (128 + ((128 * r - 116 * g - 12 * bl) >> 8));
             }
         }
         return new FrameFeed(seq, hist, max, apl, p995, peak, pixels, luma, cbs, crs);
-    }
-
-    private static long clamp(long v) {
-        return v < 0 ? 0 : v > 255 ? 255 : v;
     }
 }

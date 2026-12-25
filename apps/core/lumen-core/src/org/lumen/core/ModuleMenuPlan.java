@@ -113,8 +113,8 @@ public final class ModuleMenuPlan {
      * runs is on from its install: its row's default; the user's off or its removal ends it).
      */
     public static Set<String> runs(Collection<Entry> installed, Values values, boolean awake) {
+        if (!awake) return Collections.emptySet();
         Set<String> out = new TreeSet<>();
-        if (!awake) return out;
         for (Entry e : installed) {
             for (ModuleRows.Row r : e.rows.rows()) {
                 if (r.runs() && r.on(values.get(e.pkg, r))) {
@@ -140,7 +140,7 @@ public final class ModuleMenuPlan {
             return o instanceof Place && ((Place) o).section.equals(section) && ((Place) o).beside.equals(beside);
         }
 
-        @Override public int hashCode() { return section.hashCode() * 31 + beside.hashCode(); }
+        @Override public int hashCode() { return beside.hashCode(); }
 
         @Override public String toString() { return beside.isEmpty() ? section : section + " beside " + beside; }
     }

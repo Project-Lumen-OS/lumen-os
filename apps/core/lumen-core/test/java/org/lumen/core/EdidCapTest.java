@@ -133,11 +133,6 @@ class EdidCapTest {
         assertThat(bridge.trace).isEmpty();
     }
 
-    /** The Android side of edid and cec asks the EDID bridge for its read only (edid_guard). */
-    @Test void theAndroidSideOnlyReadsTheBridge() throws Exception {
-        File gsi = new File(System.getProperty("lumen.gsi"));
-    }
-
     @Test void noCallerWaitsForAnothersSlowBridge() throws Exception {
         bridge.inside = new CountDownLatch(1);
         bridge.release = new CountDownLatch(1);
@@ -147,5 +142,23 @@ class EdidCapTest {
         main.put("gone", () -> cap.clientGone(module));
         List<String> found = MainThreadWaits.check(() -> call(CoreProtocol.EDID_READ), bridge.inside, bridge.release, main);
         assertThat(found).isEmpty();
+    }
+
+    /** Two modules ask at once: the second waits for the read of the first and takes it, the slow side is asked once. */
+    @Test void twoAsksAtOnceAreOneRead() throws Exception {
+        bridge.inside = new CountDownLatch(1);
+        bridge.release = new CountDownLatch(1);
+        List<Map<String, Object>> answers = Collections.synchronizedList(new ArrayList<>());
+        Thread first = new Thread(() -> answers.add(call(CoreProtocol.EDID_READ))), second = new Thread(() -> answers.add(call(CoreProtocol.EDID_READ)));
+        first.start();
+        assertThat(bridge.inside.await(60, TimeUnit.SECONDS)).isTrue();
+        second.start();
+        while (second.isAlive() && second.getState() != Thread.State.BLOCKED) Thread.onSpinWait();
+        bridge.release.countDown();
+        first.join(60_000);
+        second.join(60_000);
+        assertThat(bridge.trace).containsExactly("stock");
+        assertThat(answers).hasSize(2);
+        for (Map<String, Object> r : answers) assertThat((String[]) r.get(CoreProtocol.KEY_DATA)).hasLength(3);
     }
 }

@@ -273,4 +273,32 @@ public final class CoreCallsTest {
         assertThat(MODULE.toString()).contains("module");
         assertThat(PLATFORM.toString()).contains("platform");
     }
+
+    /**
+     * Who holds a light or a session is the app, by its uid: the notice of its removal knows neither its signer nor its log name.
+     * Only callers whose uid nobody knows are told apart by their names.
+     */
+    @Test
+    public void anAppIsTheSameByItsUid() {
+        for (int uid : new int[] {0, 10077}) {
+            CoreCalls.Caller calls = new CoreCalls.Caller(true, false, "uid:" + uid + " a", uid, "org.lumen.module.a");
+            CoreCalls.Caller removed = CoreCalls.Caller.of(uid, "org.lumen.module.a");
+            assertThat(removed).isEqualTo(calls);
+            assertThat(removed.hashCode()).isEqualTo(calls.hashCode());
+            assertThat(calls).isNotEqualTo(CoreCalls.Caller.of(uid + 1, "org.lumen.module.a"));
+            assertThat(calls).isNotEqualTo(new CoreCalls.Caller(true, false, calls.who));
+        }
+        assertThat(MODULE).isEqualTo(new CoreCalls.Caller(false, false, "uid:10077"));
+        assertThat(MODULE).isNotEqualTo(NOBODY);
+        assertThat(MODULE).isNotEqualTo("uid:10077");
+    }
+
+    @Test
+    public void aCapabilityThatNamesNoVerbsIsListedWithoutThem() {
+        Map<String, Object> r = core.call(MODULE, CoreProtocol.OP_CAPS, args());
+        ok(r);
+        assertThat((String[]) r.get(CoreProtocol.KEY_NAMES)).asList().containsExactly("light");
+        assertThat((String[]) r.get(CoreProtocol.KEY_VERBS)).asList().containsExactly("");
+        assertThat((String[]) r.get(CoreProtocol.KEY_LIMITS)).asList().containsExactly("");
+    }
 }

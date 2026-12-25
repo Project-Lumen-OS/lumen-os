@@ -37,7 +37,7 @@ public final class ColorSpaceFacts {
         if (s == null || (f.port = s.port()) <= 0) return f;
         Signal v = s.read(READ, WAIT_MS);
         if (v.port != f.port) return f;                       // switched meanwhile: the next look tells
-        f.present = v.width > 0 && v.height > 0;
+        f.present = v.width * v.height > 0;
         f.hdrType = v.vendorHdr;
         f.label = v.colorSpaceCode;
         f.game = Boolean.TRUE.equals(v.game);

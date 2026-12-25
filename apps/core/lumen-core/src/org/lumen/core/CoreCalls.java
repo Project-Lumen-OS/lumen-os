@@ -76,10 +76,10 @@ public final class CoreCalls {
         @Override public boolean equals(Object o) {
             if (!(o instanceof Caller)) return false;
             Caller c = (Caller) o;
-            return uid >= 0 || c.uid >= 0 ? uid == c.uid : java.util.Objects.equals(who, c.who);
+            return uid == c.uid && (uid >= 0 || java.util.Objects.equals(who, c.who));
         }
 
-        @Override public int hashCode() { return uid >= 0 ? uid : java.util.Objects.hashCode(who); }
+        @Override public int hashCode() { return uid; }
 
         public boolean trusted() { return module || platform; }
 

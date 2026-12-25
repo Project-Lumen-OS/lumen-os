@@ -23,7 +23,7 @@ public final class StereoReceiver implements StereoCap.Receiver {
     @Override public StereoCap.Reading read() throws Exception {
         SignalState s = state.get();
         HdmiRxInfo i = s == null ? null : s.readReceiver(minMs(), WAIT_MS);
-        if (i == null || i.width <= 0 || i.height <= 0) return null;
+        if (i == null || i.width * i.height <= 0) return null;
         return new StereoCap.Reading(i.port, i.width, i.height, i.interlaced, i.structure);
     }
 
