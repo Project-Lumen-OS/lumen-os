@@ -332,6 +332,7 @@ release-ota-gapps-mutate	mutants	-	release/ota/test/gapps_mutate.py
 release-ota-licences	test	-	release/ota/test/licences_test.py
 release-prune	test	-	tools/release/test/prune_test.py
 release-store-gate	test	-	tools/release/test/store_gate_test.py
+release-wave	test	-	tools/release/test/wave_test.py
 setup	test	headers,sdk	apps/setup/test/run.sh
 setup-pointer	test	-	apps/setup/test/pointer/run.sh
 setup-pointer-mutate	mutants	-	apps/setup/test/pointer/mutate.py
