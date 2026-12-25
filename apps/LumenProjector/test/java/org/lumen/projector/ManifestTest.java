@@ -99,8 +99,7 @@ public final class ManifestTest {
                 assertWithMessage(m.getPath()).that(actions).containsAtLeast(P + "PICTURE_PRO", P + "BRIGHTNESS", P + "GAME_MODE", P + "GAME_MENU");
                 assertWithMessage(m.getPath()).that(of(r, "permission")).isEqualTo("org.lumen.projector.permission.SHOW_PANEL");
             }
-            // the JMGO adapter answers no page of the menu yet
-            assertWithMessage(m.getPath()).that(found).isEqualTo(m.getParentFile().getName().equals("kd11cn") ? 0 : 1);
+            assertWithMessage(m.getPath()).that(found).isEqualTo(1);
         }
     }
 

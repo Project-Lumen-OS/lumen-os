@@ -39,7 +39,7 @@ import java.util.function.Consumer;
 public final class JmgoFeatures implements ProjectorFeatures {
     private static final String TAG = "LumenJmgoMenu";
     /** The table of the model: devices/&lt;code&gt;/hal/light.tsv. */
-    static final String LIGHT_TABLE = "lumen_jmgo/light.tsv";
+    private static final String LIGHT_TABLE = "lumen_jmgo/light.tsv";
     private static final Set<FeatureId> ROWS = Collections.unmodifiableSet(EnumSet.of(FeatureId.LAMP, FeatureId.LAMP_OFF, FeatureId.PROJECTION_MODE,
             FeatureId.PROJECTION_REAR, FeatureId.BLUETOOTH, FeatureId.NETWORK, FeatureId.MIRRORING, FeatureId.SETTINGS_SYSTEM));
     /** The put modes of {@link Placement} in the numbers of this vendor, and back: the two in the middle change places. */
@@ -51,13 +51,12 @@ public final class JmgoFeatures implements ProjectorFeatures {
     private final DlpBrightness light;
     private final DlpFlip flip;
 
-    public JmgoFeatures(Context app) { this(app, new SharkHidl(), DlpLight.get(app).thread(), r -> Ui.main().post(r)); }
+    public JmgoFeatures(Context app) { this(app, new SharkHidl(), table(app), DlpLight.get(app).thread(), r -> Ui.main().post(r)); }
 
-    JmgoFeatures(Context app, Shark shark, Executor thread, Executor main) {
+    JmgoFeatures(Context app, Shark shark, LightTable table, Executor thread, Executor main) {
         this.app = app;
         this.thread = thread;
         this.main = main;
-        LightTable table = table(app);
         light = table == null ? null : new DlpBrightness(shark, table, new FirstLight(app), SystemClock::sleep, m -> Log.i(TAG, m));
         flip = new DlpFlip(shark, SystemClock::sleep, SystemClock::elapsedRealtime, m -> Log.i(TAG, m));
     }

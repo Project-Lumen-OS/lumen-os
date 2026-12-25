@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector;
+
+import static com.google.common.truth.Truth.assertThat;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Application;
+import android.os.PowerManager;
+import android.view.KeyEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.lumen.projector.power.JmgoSleep;
+import org.lumen.projector.power.PowerActions;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+/** The parts of the app of a JMGO projector, and what its power key does. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
+public final class JmgoStartTest {
+    private final Application app = RuntimeEnvironment.getApplication();
+
+    @Test public void theLightComesBeforeThePowerKey() {
+        List<String> names = new ArrayList<>();
+        Family.modules().steps(null).forEach(s -> names.add(s.name));
+        assertThat(names).containsAtLeast("DlpLight", "JmgoLampOff", "PowerActions", "RemotePairing", "LumenCore.start").inOrder();
+    }
+
+    @Test public void theSleepIsAndroidsOwn() {
+        PowerActions.install(app, new JmgoSleep());
+        PowerActions.sleep("test");
+        assertThat(app.getSystemService(PowerManager.class).isInteractive()).isFalse();
+    }
+
+    /** The key of a remote is this app's, the one on the projector Android's. */
+    @Test public void onlyThePowerKeyOfARemoteIsOurs() {
+        assertThat(Family.keys().power(app, new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_POWER), false)).isFalse();
+        assertThat(Family.keys().power(app, new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SETTINGS), false)).isFalse();
+    }
+}

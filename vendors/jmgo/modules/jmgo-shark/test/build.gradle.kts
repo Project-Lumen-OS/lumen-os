@@ -21,6 +21,9 @@ sourceSets.main {
     }
 }
 
+// the vendor as a test plays it, for the adapter too (vendors/jmgo/hal/jmgo-hidl/test)
+sourceSets.test { java.srcDir("vendor") }
+
 sourceSets.named("android") {
     java {
         srcDir(src)

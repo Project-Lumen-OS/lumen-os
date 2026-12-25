@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import static com.google.common.truth.Truth.assertThat;
+
+import android.app.Application;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.lumen.jmgo.light.LightTable;
+import org.lumen.jmgo.power.FakeShark;
+import org.lumen.jmgo.shark.SharkCall;
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.MenuState;
+import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.menu.ResultKind;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+/** The rows of the JMGO adapter over a vendor that keeps the light and the projection mode. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
+public final class JmgoFeaturesTest {
+    private static final LightTable TABLE = LightTable.parse("1\t300\t300\t300\t0\n2\t400\t350\t380\t0\n3\t500\t400\t460\t0\n");
+
+    private final Application app = RuntimeEnvironment.getApplication();
+    private final Vendor hal = new Vendor();
+    private final Deque<Runnable> thread = new ArrayDeque<>();
+    private final JmgoFeatures menu = menu(TABLE);
+
+    /** The numbers that were written are read. */
+    private static final class Vendor extends FakeShark {
+        int mode;
+        boolean stuck;
+
+        @Override public int put(SharkCall call, int value) throws org.lumen.jmgo.shark.SharkException {
+            if (call == SharkCall.DISPLAY_SET_FLIP && !stuck) mode = value;
+            return super.put(call, value);
+        }
+
+        @Override public int get(SharkCall call) throws org.lumen.jmgo.shark.SharkException {
+            if (call == SharkCall.DISPLAY_GET_FLIP) getAnswers.add(mode);
+            return super.get(call);
+        }
+    }
+
+    private JmgoFeatures menu(LightTable table) { return new JmgoFeatures(app, hal, table, thread::add, Runnable::run); }
+
+    private void work() { while (!thread.isEmpty()) thread.poll().run(); }
+
+    private MenuState read(JmgoFeatures of) {
+        List<MenuState> got = new ArrayList<>();
+        of.read(got::add);
+        assertThat(got).isEmpty();                       // never on the thread that asks
+        work();
+        return got.get(0);
+    }
+
+    private Result set(FeatureId row, String value) {
+        List<Result> got = new ArrayList<>();
+        menu.set(row, value, got::add);
+        work();
+        return got.get(0);
+    }
+
+    @Test public void theLightHasTheLevelsBelowTheOneOfTheStart() {
+        hal.currents = "R400G350B380C0";
+        MenuState now = read(menu);
+        assertThat(now.number(FeatureId.LAMP)).isEqualTo(2);
+        assertThat(now.top(FeatureId.LAMP)).isEqualTo(2);
+        Result down = set(FeatureId.LAMP, "1");
+        assertThat(down.kind).isEqualTo(ResultKind.DONE);
+        assertThat(down.after.number(FeatureId.LAMP)).isEqualTo(1);
+        assertThat(down.after.top(FeatureId.LAMP)).isEqualTo(2);
+        assertThat(set(FeatureId.LAMP, "3").kind).isEqualTo(ResultKind.FAILED);
+        assertThat(set(FeatureId.LAMP, "2").kind).isEqualTo(ResultKind.DONE);
+        assertThat(hal.currents).isEqualTo("R400G350B380C0");
+    }
+
+    @Test public void noRowForALightWithNothingToChoose() {
+        hal.currents = "R300G300B300C0";
+        assertThat(read(menu).hidden(FeatureId.LAMP)).isTrue();
+        hal.currents = "R1G1B1C1";
+        assertThat(read(menu).hidden(FeatureId.LAMP)).isTrue();
+        assertThat(read(menu(null)).hidden(FeatureId.LAMP)).isTrue();
+    }
+
+    @Test public void aModelWithoutATableNeverWritesTheLight() {
+        List<Result> got = new ArrayList<>();
+        menu(null).set(FeatureId.LAMP, "1", got::add);
+        work();
+        assertThat(got.get(0).kind).isEqualTo(ResultKind.FAILED);
+        for (String call : hal.calls) assertThat(call).doesNotContain("put 201");
+    }
+
+    /** Front, rear, front ceiling, rear ceiling are 0 to 3 for this vendor. */
+    @Test public void theFourModesAreTwoRows() {
+        String[][] rows = {{"table", "off"}, {"table", "on"}, {"ceiling", "off"}, {"ceiling", "on"}};
+        for (int mode = 0; mode < rows.length; mode++) {
+            hal.mode = mode;
+            MenuState now = read(menu);
+            assertThat(now.get(FeatureId.PROJECTION_MODE)).isEqualTo(rows[mode][0]);
+            assertThat(now.get(FeatureId.PROJECTION_REAR)).isEqualTo(rows[mode][1]);
+        }
+        hal.mode = 7;
+        assertThat(read(menu).has(FeatureId.PROJECTION_MODE)).isFalse();
+        assertThat(read(menu).has(FeatureId.PROJECTION_REAR)).isFalse();
+    }
+
+    @Test public void eachRowKeepsWhatTheOtherSays() {
+        assertThat(set(FeatureId.PROJECTION_REAR, "on").kind).isEqualTo(ResultKind.DONE);
+        assertThat(hal.mode).isEqualTo(1);
+        assertThat(set(FeatureId.PROJECTION_MODE, "ceiling").after.get(FeatureId.PROJECTION_REAR)).isEqualTo("on");
+        assertThat(hal.mode).isEqualTo(3);
+        assertThat(set(FeatureId.PROJECTION_REAR, "off").kind).isEqualTo(ResultKind.DONE);
+        assertThat(hal.mode).isEqualTo(2);
+        assertThat(set(FeatureId.PROJECTION_MODE, "table").kind).isEqualTo(ResultKind.DONE);
+        assertThat(hal.mode).isEqualTo(0);
+    }
+
+    @Test public void theModeThatIsThereSendsNothing() {
+        assertThat(set(FeatureId.PROJECTION_MODE, "table").kind).isEqualTo(ResultKind.DONE);
+        for (String call : hal.calls) assertThat(call).startsWith("get ");
+    }
+
+    @Test public void aTurnThatDidNotHappenIsNoSuccess() {
+        hal.stuck = true;
+        Result r = set(FeatureId.PROJECTION_MODE, "ceiling");
+        assertThat(r.kind).isEqualTo(ResultKind.FAILED);
+        assertThat(r.after.get(FeatureId.PROJECTION_MODE)).isEqualTo("table");
+    }
+
+    @Test public void anUnknownWordOrADeadServiceIsNoSuccess() {
+        assertThat(set(FeatureId.PROJECTION_MODE, "wall").kind).isEqualTo(ResultKind.FAILED);
+        assertThat(set(FeatureId.LAMP, "bright").kind).isEqualTo(ResultKind.FAILED);
+        hal.dead = true;
+        assertThat(set(FeatureId.PROJECTION_MODE, "ceiling").kind).isEqualTo(ResultKind.FAILED);
+        for (String call : hal.calls) assertThat(call).startsWith("get ");
+    }
+
+    @Test public void aRowOfAnotherProjectorIsRefused() {
+        assertThat(set(FeatureId.KEYSTONE_REALTIME, "on").kind).isEqualTo(ResultKind.REFUSED);
+        List<Result> got = new ArrayList<>();
+        menu.run(FeatureId.FOCUS_AF_NOW, got::add);
+        assertThat(got.get(0).kind).isEqualTo(ResultKind.REFUSED);
+        assertThat(menu.open(FeatureId.FOCUS_MANUAL, null)).isFalse();
+        assertThat(hal.calls).isEmpty();
+    }
+}

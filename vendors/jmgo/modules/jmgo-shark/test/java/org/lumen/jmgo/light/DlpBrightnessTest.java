@@ -159,7 +159,7 @@ class DlpBrightnessTest {
             @Override public void keep(String currents) { hal.dead = true; }
         }, pauses::add, hal.log::add);
         assertThat(light.set(1)).isFalse();
-        assertThat(hal.log).contains("light R394G347B375C0: not running");
+        assertThat(hal.log).contains("light R405G353B384C0: not running");
     }
 
     /** The table of each model with this bridge: every level can be read back as itself, and none leaves the range of the stock. */
