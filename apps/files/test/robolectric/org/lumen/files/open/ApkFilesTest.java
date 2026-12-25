@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.files.open;
 
+import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -8,25 +9,24 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.Test;
+
 /** Install from USB (1.0.1): which files of a stick are offered (root, apks/, lumen-os/, one level deep). */
-final class ApkFilesTest {
-    /** Own run (test/run.sh): android.jar first, ApkFiles links PackageManager classes. */
-    public static void main(String[] a) throws Exception {
-        run();
-        System.out.println("apk file tests passed=" + T.passed + " failed=" + T.failed);
-        System.exit(T.failed == 0 ? 0 : 1);
+public final class ApkFilesTest {
+    @Test
+    public void whatCountsAsAnApp() throws Exception {
+        assertWithMessage("plain .apk").that(ApkFiles.candidate("Kodi.apk")).isTrue();
+        assertWithMessage("upper-case .APK").that(ApkFiles.candidate("FDROID.APK")).isTrue();
+        assertWithMessage("macOS resource fork ._ file").that(ApkFiles.candidate("._Kodi.apk")).isFalse();
+        assertWithMessage("hidden file").that(ApkFiles.candidate(".hidden.apk")).isFalse();
+        assertWithMessage(".apks bundle (not in 1.0.1)").that(ApkFiles.candidate("bundle.apks")).isFalse();
+        assertWithMessage(".xapk").that(ApkFiles.candidate("app.xapk")).isFalse();
+        assertWithMessage("bare extension").that(ApkFiles.candidate(".apk")).isFalse();
+        assertWithMessage("null").that(ApkFiles.candidate(null)).isFalse();
     }
 
-    static void run() throws Exception {
-        T.ok(ApkFiles.candidate("Kodi.apk"), "plain .apk");
-        T.ok(ApkFiles.candidate("FDROID.APK"), "upper-case .APK");
-        T.ok(!ApkFiles.candidate("._Kodi.apk"), "macOS resource fork ._ file");
-        T.ok(!ApkFiles.candidate(".hidden.apk"), "hidden file");
-        T.ok(!ApkFiles.candidate("bundle.apks"), ".apks bundle (not in 1.0.1)");
-        T.ok(!ApkFiles.candidate("app.xapk"), ".xapk");
-        T.ok(!ApkFiles.candidate(".apk"), "bare extension");
-        T.ok(!ApkFiles.candidate(null), "null");
-
+    @Test
+    public void theAppsOfAStick() throws Exception {
         File root = Files.createTempDirectory("usbapks").toFile();
         try {
             put(root, "b.apk", 3);
@@ -42,7 +42,7 @@ final class ApkFilesTest {
             List<String> got = new ArrayList<>();
             String rp = root.getAbsolutePath() + "/";
             for (File f : ApkFiles.files(root)) got.add(f.getAbsolutePath().substring(rp.length()));
-            T.eq(String.join(",", got), "A.APK,b.apk,apks/c.apk,lumen-os/e.apk", "files of a stick");
+            assertWithMessage("files of a stick").that(String.join(",", got)).isEqualTo("A.APK,b.apk,apks/c.apk,lumen-os/e.apk");
         } finally {
             delete(root);
         }
@@ -60,22 +60,5 @@ final class ApkFilesTest {
         File[] l = f.listFiles();
         if (l != null) for (File c : l) delete(c);
         f.delete();
-    }
-
-    /** The small assertion helper of Home's tests, kept with the moved test. */
-    static final class T {
-        static int passed, failed;
-
-        static void ok(boolean c, String what) {
-            if (c) passed++;
-            else {
-                failed++;
-                System.out.println("FAIL " + what);
-            }
-        }
-
-        static void eq(String got, String want, String what) {
-            ok(got.equals(want), what + ": got <" + got + "> want <" + want + ">");
-        }
     }
 }

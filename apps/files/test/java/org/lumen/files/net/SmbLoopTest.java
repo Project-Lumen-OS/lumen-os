@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.files.net;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -21,8 +23,10 @@ import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.junit.jupiter.api.Test;
+
 /**
- * Smb2 against a fake SMB2 server on loopback (FakeServer below, written from MS-SMB2 independently of the
+ * Whole sessions of Smb2 against a fake SMB2 server on loopback (FakeServer below, written from MS-SMB2 independently of the
  * client's code paths where it matters: it verifies the NTLMv2 proof with the password, every signature, the
  * MessageId / CreditCharge sequence and the credits granted; on 3.1.1 it keeps its own preauth hash, so a
  * wrong hash on the client shows as a bad signature or an undecryptable message; its AES-GMAC and AES-GCM go
@@ -34,41 +38,45 @@ import javax.crypto.spec.SecretKeySpec;
  * share and a closed port. Not a substitute for a real server: both sides share the author's reading of the
  * spec.
  */
-final class SmbLoopTest {
-    private SmbLoopTest() {}
-
-    static int run() throws Exception {
-        int errors = 0;
-        errors += scenario(server(Smb2.D302, true, 3_500_000), "user1", "secret");
-        errors += scenario(server(Smb2.D202, true, 200_000), "WORKGROUP\\user1", "secret");
-        errors += scenario(server(Smb2.D210, false, 70_000), "user1@home", "secret");
+public final class SmbLoopTest {
+    @Test
+    void everyDialect() throws Exception {
+        scenario(server(Smb2.D302, true, 3_500_000), "user1", "secret");
+        scenario(server(Smb2.D202, true, 200_000), "WORKGROUP\\user1", "secret");
+        scenario(server(Smb2.D210, false, 70_000), "user1@home", "secret");
         // 3.1.1: no signing context back (AES-CMAC), AES-GMAC, signing optional (TREE_CONNECT signed anyway)
-        errors += scenario(server(Smb2.D311, true, 1_300_000), "user1", "secret");
+        scenario(server(Smb2.D311, true, 1_300_000), "user1", "secret");
         FakeServer s = server(Smb2.D311, true, 2_200_000);
         s.signAlg = Smb2.SIGN_AES_GMAC;
-        errors += scenario(s, "user1", "secret");
+        scenario(s, "user1", "secret");
         s = server(Smb2.D311, false, 300_000);
         s.signAlg = Smb2.SIGN_AES_GMAC;
-        errors += scenario(s, "user1", "secret");
-        // encryption: the whole session or one share, each cipher; 3.0.x has AES-128-CCM only
+        scenario(s, "user1", "secret");
+    }
+
+    /** The whole session or one share, with each cipher; 3.0.x has AES-128-CCM only. */
+    @Test
+    void everyCipher() throws Exception {
         int[][] enc = {{Smb2.D311, Smb2.AES128_GCM, 1}, {Smb2.D311, Smb2.AES128_CCM, 0}, {Smb2.D311, Smb2.AES256_GCM, 0},
                 {Smb2.D311, Smb2.AES256_CCM, 1}, {Smb2.D302, Smb2.AES128_CCM, 1}, {Smb2.D300, Smb2.AES128_CCM, 0}};
         for (int[] e : enc) {
-            s = server(e[0], e[2] == 1, e[1] == Smb2.AES128_GCM ? 2_500_000 : 1_100_000);
+            FakeServer s = server(e[0], e[2] == 1, e[1] == Smb2.AES128_GCM ? 2_500_000 : 1_100_000);
             s.cipher = e[1];
             if (e[2] == 1) s.encryptSession = true;
             else s.encryptShare = true;
             if (e[1] == Smb2.AES128_GCM) s.signAlg = Smb2.SIGN_AES_GMAC;
-            errors += scenario(s, "user1", "secret");
+            scenario(s, "user1", "secret");
         }
-        errors += encryptionUnsupported();
-        errors += wrongPassword(Smb2.D302);
-        errors += wrongPassword(Smb2.D311);
-        errors += anonymous(Smb2.D302);
-        errors += anonymous(Smb2.D311);
-        errors += missingShare();
-        errors += closedPort();
-        return errors == 0 ? 0 : -1;
+    }
+
+    @Test
+    void aWrongPassword() throws Exception {
+        for (int dialect : new int[] {Smb2.D302, Smb2.D311}) wrongPassword(dialect);
+    }
+
+    @Test
+    void withoutAUser() throws Exception {
+        for (int dialect : new int[] {Smb2.D302, Smb2.D311}) anonymous(dialect);
     }
 
     static FakeServer server(int dialect, boolean sign, int size) throws IOException {
@@ -81,21 +89,21 @@ final class SmbLoopTest {
         return d;
     }
 
-    static int scenario(FakeServer s, String login, String pw) throws Exception {
+    private static void scenario(FakeServer s, String login, String pw) throws Exception {
         int dialect = s.dialect, size = s.file.length;
         String what = String.format("loop %x signing=%b alg=%d cipher=%d%s: ", dialect, s.requireSigning, s.signAlg,
                 s.cipher, s.encryptSession ? " session encrypted" : s.encryptShare ? " share encrypted" : "");
         s.start();
         try (Smb2 c = Smb2.connect("127.0.0.1", s.port(), login, pw)) {
-            SmbTest.ok(!c.guest(), what + "user session");
+            assertWithMessage(what + "user session").that(c.guest()).isFalse();
             List<String> shares = c.listShares();
-            SmbTest.ok(shares.equals(List.of("Movies", "Музыка")), what + "shares " + shares);
+            assertWithMessage(what + "shares " + shares).that(shares.equals(List.of("Movies", "Музыка"))).isTrue();
             int tree = c.treeConnect("Movies");
             List<Smb2.Entry> root = c.list(tree, "");
-            SmbTest.ok(root.size() == 2 && root.get(0).name.equals("Season 1") && root.get(0).dir
-                    && root.get(1).name.equals("film.mkv") && root.get(1).size == size, what + "list root");
+            assertWithMessage(what + "list root").that(root.size() == 2 && root.get(0).name.equals("Season 1") && root.get(0).dir
+                    && root.get(1).name.equals("film.mkv") && root.get(1).size == size).isTrue();
             Smb2.Handle h = c.openFile(tree, "/film.mkv");
-            SmbTest.ok(h.size == size, what + "EndOfFile");
+            assertWithMessage(what + "EndOfFile").that(h.size == size).isTrue();
             byte[] got = new byte[size];
             int done = 0, calls = 0;
             byte[] buf = new byte[1 << 20];
@@ -107,34 +115,34 @@ final class SmbLoopTest {
                 calls++;
                 if (calls > 1000) break;
             }
-            SmbTest.ok(done == size && Arrays.equals(got, s.file), what + "file read back (" + done + " in " + calls + " READs)");
-            if (dialect == Smb2.D202) SmbTest.ok(c.maxRead() == 65536, what + "64 KiB READs on 2.0.2");
-            else SmbTest.ok(c.maxRead() == 1 << 20, what + "1 MiB READs");
-            SmbTest.ok(c.read(h, size + 10, buf, 0, 100) == -1, what + "read past the end");
+            assertWithMessage(what + "file read back (" + done + " in " + calls + " READs)").that(done == size && Arrays.equals(got, s.file)).isTrue();
+            if (dialect == Smb2.D202) assertWithMessage(what + "64 KiB READs on 2.0.2").that(c.maxRead()).isEqualTo(65536);
+            else assertWithMessage(what + "1 MiB READs").that(c.maxRead() == 1 << 20).isTrue();
+            assertWithMessage(what + "read past the end").that(c.read(h, size + 10, buf, 0, 100)).isEqualTo(-1);
             c.closeFile(h);
             c.treeDisconnect(tree);
         } catch (IOException e) {
-            SmbTest.ok(false, what + e);
+            throw new AssertionError(what + e);
         }
         s.join(3000);
-        for (String e : s.errors) SmbTest.ok(false, what + "server: " + e);
-        SmbTest.ok(s.pendingSent, what + "STATUS_PENDING interim sent and waited out");
-        SmbTest.ok(s.loggedOff, what + "LOGOFF on close");
-        if (s.cipher != 0) SmbTest.ok(s.sealedSeen > 5, what + "encrypted requests " + s.sealedSeen);
+        for (String e : s.errors) throw new AssertionError(what + "server: " + e);
+        assertWithMessage(what + "STATUS_PENDING interim sent and waited out").that(s.pendingSent).isTrue();
+        assertWithMessage(what + "LOGOFF on close").that(s.loggedOff).isTrue();
+        if (s.cipher != 0) assertWithMessage(what + "encrypted requests " + s.sealedSeen).that(s.sealedSeen > 5).isTrue();
         // (an encrypted session encrypts TREE_CONNECT instead)
-        if (dialect == Smb2.D311 && !s.encryptSession) SmbTest.ok(s.signedTreeConnect, what + "TREE_CONNECT signed");
-        return 0;
+        if (dialect == Smb2.D311 && !s.encryptSession) assertWithMessage(what + "TREE_CONNECT signed").that(s.signedTreeConnect).isTrue();
     }
 
     /** A server that demands encryption the connection cannot do: SmbException.ENCRYPTION, which the UI explains. */
-    static int encryptionUnsupported() throws Exception {
+    @Test
+    void encryptionThatTheServerAsksForInVain() throws Exception {
         FakeServer s = server(Smb2.D210, false, 1);
         s.encryptSession = true;
         s.start();
         try (Smb2 c = Smb2.connect("127.0.0.1", s.port(), "user1", "secret")) {
-            SmbTest.ok(false, "2.1 session encryption accepted");
+            throw new AssertionError("2.1 session encryption accepted");
         } catch (SmbException e) {
-            SmbTest.ok(e.kind == SmbException.ENCRYPTION, "2.1 session encryption: " + e);
+            assertWithMessage("2.1 session encryption: " + e).that(e.kind).isEqualTo(SmbException.ENCRYPTION);
         }
         s.join(3000);
         // 3.1.1 without a cipher in common, one share encrypted: the session works, that share does not
@@ -143,71 +151,68 @@ final class SmbLoopTest {
         s.encryptShare = true;
         s.start();
         try (Smb2 c = Smb2.connect("127.0.0.1", s.port(), "user1", "secret")) {
-            SmbTest.ok(c.listShares().size() == 2, "no cipher: IPC$ still works");
+            assertWithMessage("no cipher: IPC$ still works").that(c.listShares().size()).isEqualTo(2);
             c.treeConnect("Movies");
-            SmbTest.ok(false, "no cipher: encrypted share accepted");
+            throw new AssertionError("no cipher: encrypted share accepted");
         } catch (SmbException e) {
-            SmbTest.ok(e.kind == SmbException.ENCRYPTION, "no cipher: encrypted share: " + e);
+            assertWithMessage("no cipher: encrypted share: " + e).that(e.kind).isEqualTo(SmbException.ENCRYPTION);
         }
         s.join(3000);
-        return 0;
     }
 
-    static int wrongPassword(int dialect) throws Exception {
+    private static void wrongPassword(int dialect) throws Exception {
         FakeServer s = server(dialect, true, 1);
         s.start();
         try (Smb2 c = Smb2.connect("127.0.0.1", s.port(), "user1", "wrong")) {
-            SmbTest.ok(false, "wrong password accepted");
+            throw new AssertionError("wrong password accepted");
         } catch (SmbException e) {
-            SmbTest.ok(e.kind == SmbException.LOGON && e.status == SmbException.STATUS_LOGON_FAILURE, "wrong password: " + e);
+            assertWithMessage("wrong password: " + e).that(e.kind == SmbException.LOGON && e.status == SmbException.STATUS_LOGON_FAILURE).isTrue();
         }
         s.join(3000);
-        return 0;
     }
 
-    static int anonymous(int dialect) throws Exception {
+    private static void anonymous(int dialect) throws Exception {
         FakeServer s = server(dialect, true, 5000);
         s.allowNull = true;
         s.start();
         try (Smb2 c = Smb2.connect("127.0.0.1", s.port(), "", "")) {
-            SmbTest.ok(c.guest(), "anonymous: null session");
+            assertWithMessage("anonymous: null session").that(c.guest()).isTrue();
             int tree = c.treeConnect("Movies");
             Smb2.Handle h = c.openFile(tree, "film.mkv");
             byte[] b = new byte[6000];
             int n = c.read(h, 0, b, 0, b.length);
-            SmbTest.ok(n == 5000, "anonymous: unsigned read " + n);
+            assertWithMessage("anonymous: unsigned read " + n).that(n).isEqualTo(5000);
         } catch (IOException e) {
-            SmbTest.ok(false, "anonymous: " + e);
+            throw new AssertionError("anonymous: " + e);
         }
         s.join(3000);
-        for (String e : s.errors) SmbTest.ok(false, "anonymous " + Integer.toHexString(dialect) + " server: " + e);
-        return 0;
+        for (String e : s.errors) throw new AssertionError("anonymous " + Integer.toHexString(dialect) + " server: " + e);
     }
 
-    static int missingShare() throws Exception {
+    @Test
+    void aShareThatIsNotThere() throws Exception {
         FakeServer s = new FakeServer(Smb2.D300, false, "user1", "secret", new byte[1]);
         s.start();
         try (Smb2 c = Smb2.connect("127.0.0.1", s.port(), "user1", "secret")) {
             c.treeConnect("Nope");
-            SmbTest.ok(false, "missing share accepted");
+            throw new AssertionError("missing share accepted");
         } catch (SmbException e) {
-            SmbTest.ok(e.kind == SmbException.NO_SHARE, "missing share: " + e);
+            assertWithMessage("missing share: " + e).that(e.kind).isEqualTo(SmbException.NO_SHARE);
         }
         s.join(3000);
-        return 0;
     }
 
-    static int closedPort() throws Exception {
+    @Test
+    void nobodyAnswers() throws Exception {
         int port;
         try (ServerSocket ss = new ServerSocket(0)) {
             port = ss.getLocalPort();
         }
         try (Smb2 c = Smb2.connect("127.0.0.1", port, "a", "b")) {
-            SmbTest.ok(false, "closed port connected");
+            throw new AssertionError("closed port connected");
         } catch (SmbException e) {
-            SmbTest.ok(e.kind == SmbException.UNREACHABLE, "closed port: " + e);
+            assertWithMessage("closed port: " + e).that(e.kind).isEqualTo(SmbException.UNREACHABLE);
         }
-        return 0;
     }
 
     // ------------------------------------------------------------------ reference ciphers for the fake server

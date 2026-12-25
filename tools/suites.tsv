@@ -44,8 +44,6 @@ devices-lumen-ota-next-mutate	mutants	-	tools/devices/test/lumen_ota_next_mutate
 devices-ota-tools	simulation	-	tools/devices/test/ota_tools_test.sh
 devices-picture-state	test	-	tools/devices/test/picture_state_test.sh
 devices-trial-check	test	-	tools/devices/test/trial_check_test.sh
-files	test	sdk	apps/files/test/run.sh
-files-net	test	-	apps/files/test/net/run.sh
 forks	test	-	tools/devices/check_forks.py --all
 g0111-x50-blobs	simulation	-	devices/g0111/test/x50_blobs_test.sh
 gmsprops	test	program:cc,program:python3	lineage/gmsprops/test/run.sh
