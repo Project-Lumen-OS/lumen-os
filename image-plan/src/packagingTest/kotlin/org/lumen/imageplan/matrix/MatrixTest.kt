@@ -269,7 +269,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         fun Declaration.like(id: String, fs: String = profile.capabilities.fs, abi: Target = profile.capabilities.abi) = copy(profile = profile.copy(id = id, capabilities = profile.capabilities.copy(fs = fs, abi = abi)))
         val ext4 = desk()
         expect(ask(ext4, own.map { it.like(MODEL, fs = "ext4") }) { layout(own.first()) }, listOf(MatrixIssue.FACT, "layer/models.tsv", line(ext4.models, "\tuuid\t"), "with ext4 is a text with words"))
-        val two = desk().also { sick -> Files.writeString(sick.models, Files.readString(sick.models) + "other\tlike\t$MODEL\nother\tword.MPROPF\told/conf.txt\nother\ttag\tother-{v}\n") }
+        val two = desk().also { sick -> Files.write(sick.models, Files.readAllLines(sick.models) + sister(sick.models, MODEL, "other", "word.MPROPF" to "old/conf.txt", "tag" to "other-{v}")) }
         val mixed = ask(two, own + own.map { it.like("other", abi = Target.ARM32) }) { layout(own.first()) }.report.rows().map { it.split('\t') }
         // The vendor of the second one has other programs than its base.
         check(mixed.single { it[0] == "ABI" }.let { it[1] == "other" && it[2] == "layer/models.tsv" && it[3] == "${line(two.models, "other\tbase\t")}" && "arm32 programs" in it[4] }) { "$mixed" }
@@ -445,7 +445,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         val tables = listOf(MatrixIssue.PIN to "registry.toml", MatrixIssue.NO_ROW to "revisions.tsv")
         for ((issue, table) in tables) check(rows.any { it[0] == "$issue" && it[2] == table }) { "$issue $table in $rows" }
         // Nobody has decided anything about the new model, nor about the new stock of the old one.
-        check(rows.filter { it[2] == "revisions.tsv" }.map { it[1] to it[3] } == listOf("g0999" to "-", "$MODEL-v9.9.9" to "-")) { "$rows" }
+        check(rows.filter { it[2] == "revisions.tsv" }.map { it[1] to it[3] } == listOf("$MODEL-v9.9.9" to "-", "g0999" to "-")) { "$rows" }
         check(rows.single { it[0] == "NO_TABLES" }[1].split(',').toSet() == (others + "g0999").toSet()) { "$rows" }
         // The rest is asked: the unused input is found, and the neutral recipe is not the one of the registry.
         check(rows.single { it[0] == "UNUSED" }.let { "spare.tsv" in it[4] } && rows.single { it[0] == "FACT" }.let { it[1] == MODEL && "neutral" in it[4] }) { "$rows" }
