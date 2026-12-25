@@ -184,7 +184,7 @@ behind a capture there.
 
 DBLE: `dble.off` holds the vendor's dynamic black off for this module (renew within 3 s), `dble.back` ends this
 module's hold; DBLE comes back only when the LAST holder lets go (`DbleLease`), and Core ends a module's hold by itself
-when its session dies, closes or its lease runs out (kill switch, TitanUxTest moduleCaps). `owner=1` on off: the module
+when its session dies, closes or its lease runs out (kill switch, ModuleDbleTest). `owner=1` on off: the module
 drives the laser (Dynamic laser) and owns DBLE while it holds it; the others' off answers `busy` and holds nothing, an
 owner arriving takes over from the switchers (ClipGuard), who learn `busy` at their next call; one owner at a time.
 Dynamic laser holds DBLE only while its rule acts (`DynamicLightRun.active`): paused for HDR, 3D, game, Full frame to
