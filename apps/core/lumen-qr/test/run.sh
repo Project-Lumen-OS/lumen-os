@@ -4,7 +4,6 @@
 #  1. QrCodeTest: versions, the length limit, the matrices of 58 texts pinned (the first-run app's former encoder drew
 #     the same), whole-pixel module geometry of QrView;
 #  2. the module sources compile against Android 34 (android.jar + the framework headers);
-#  3. no other QR encoder in the shared modules, the projector apps or the first-run app.
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../.." && pwd)
