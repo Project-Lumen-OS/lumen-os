@@ -40,7 +40,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <uses-permission android:name="org.lumen.projector.permission.SETUP_BRIDGE" />
-    <!-- Lumen Home's projector contract (apps/home proj/ProjectorBridge, lumen-system ProjectorApp): the three signature permissions LumenProjector defines on the Z9X, defined here (no org.lumen.projector
+    <!-- Lumen Home's projector contract (apps/home proj/ProjectorBridge, lumen-system ProjectorApp): the signature
+         permissions LumenProjector defines on the Z9X, defined here (no org.lumen.projector
          in this image). PanelReceiver, SourceReceiver, StandbyStateProvider. -->
     <permission
         android:name="org.lumen.projector.permission.SHOW_PANEL"
@@ -50,6 +51,10 @@
         android:protectionLevel="signature" />
     <permission
         android:name="org.lumen.projector.permission.STANDBY_STATE"
+        android:protectionLevel="signature" />
+    <!-- the HDMI app shows its messages on the shared card (ui.NotifyRequestReceiver) -->
+    <permission
+        android:name="org.lumen.projector.permission.NOTIFY"
         android:protectionLevel="signature" />
     <uses-permission android:name="org.lumen.home.permission.MIC" />
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
@@ -70,7 +75,7 @@
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <!-- x50-hdmi (stock analysis): sound output (setPreferredDeviceForStrategy, SPDIF off),
          the audio HAL parameters (digital_output_format, spk_volume, switch_start / switch_end, bluetooth_volume), the
-         media routing read, CEC System Audio / volume control, and org.lumen.tvinput's HDMI ports (HdmiSource). -->
+         media routing read, CEC System Audio / volume control, and org.lumen.tvinput's HDMI ports (X50InputWindow). -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.QUERY_AUDIO_STATE" />
@@ -245,6 +250,14 @@
             android:permission="org.lumen.projector.permission.SHOW_SOURCE">
             <intent-filter>
                 <action android:name="org.lumen.projector.action.SHOW_SOURCE" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="org.lumen.projector.ui.NotifyRequestReceiver"
+            android:exported="true"
+            android:permission="org.lumen.projector.permission.NOTIFY">
+            <intent-filter>
+                <action android:name="org.lumen.projector.action.NOTIFY" />
             </intent-filter>
         </receiver>
         <provider

@@ -11,6 +11,7 @@ src/org/lumen/projector/ui/HeaderRow.java
 src/org/lumen/projector/ui/Marquee.java
 src/org/lumen/projector/ui/NavRow.java
 src/org/lumen/projector/ui/Notify.java
+src/org/lumen/projector/ui/NotifyRequestReceiver.java
 src/org/lumen/projector/ui/OverlayHost.java
 src/org/lumen/projector/ui/CoreOverlay.java
 src/org/lumen/projector/ui/ToolWindow.java
