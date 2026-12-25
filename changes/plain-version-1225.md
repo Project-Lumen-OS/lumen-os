@@ -1,0 +1,1 @@
+- JMGO N5S Ultra Max (KD11CN): the image gives its version without the name of the model in front, as every other public image does. Lumen Store and Lumen Core compare this value, and with the name in front they could not read it.

@@ -42,7 +42,8 @@ public	let	kind	public
 *	die-lacks	{propf}	+ro.lumen.models={model}	{codename} {kind}: {propf} lacks '+ro.lumen.models={model}'
 *	die-lacks	{propf}	+ro.lumen.build_id=lumen-{prefix}-@V@-@BID@	{codename} {kind}: {propf} lacks '+ro.lumen.build_id=lumen-{prefix}-@V@-@BID@'
 ota	die-lacks	{propf}	+ro.lumen.version=@V@	{codename} {kind}: {propf} lacks '+ro.lumen.version=@V@'
-!ota	die-lacks	{propf}	+ro.lumen.version={prefix}-@V@	{codename} {kind}: {propf} lacks '+ro.lumen.version={prefix}-@V@'
+!ota,!public	die-lacks	{propf}	+ro.lumen.version={prefix}-@V@	{codename} {kind}: {propf} lacks '+ro.lumen.version={prefix}-@V@'
+!ota,public	die-lacks	{propf}	+ro.lumen.version=@V@	{codename} {kind}: {propf} lacks '+ro.lumen.version=@V@'
 xgimi	die-lacks	{propf}	+ro.lumen.image_family=x50	{codename} {kind}: {propf} lacks '+ro.lumen.image_family=x50'
 public,!openadb	die-prefix	{propf}	+persist.adb.tcp.port|+service.adb.tcp.port|ro.adb.secure=0|+ro.adb.secure=0	{propf} is not a public prop file
 openadb	die-noprefix	{propf}	+persist.adb.tcp.port|+service.adb.tcp.port|ro.adb.secure=0|+ro.adb.secure=0	{propf} is not an open adb prop file

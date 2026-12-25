@@ -71,7 +71,7 @@ ru = "На этом проекторе Lumen OS Live ещё никто не за
 id = "jmgo-live"
 day = "2026-12-25"
 for = "jmgo"
-from = "jmgo-live-1225.md"
+from = "jmgo-live-1225.md plain-version-1225.md"
 en = "A new Lumen OS Live for the JMGO N5S Ultra Max with everything that Lumen OS got since beta 5. It runs from the memory of the projector, and a restart brings the JMGO system back."
 ru = "Новый Lumen OS Live для JMGO N5S Ultra Max со всем, что появилось в Lumen OS после беты 5. Он работает из памяти проектора, и после перезапуска возвращается система JMGO."
 

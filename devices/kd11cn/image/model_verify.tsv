@@ -50,6 +50,6 @@ openadb	rc-on	system/etc/init/live_netadb.rc	all	property:ro.gsid.image_running=
 *	add	system/priv-app/LumenProjector/LumenProjector.apk	0:0	644	u:object_r:system_file:s0	stage/LumenProjector.apk
 # the release name: kd11cn_prop_pub.txt writes it into the system file, with the prefix, because this model has no updates.
 # init reads the product file last and its line would win, so no other file may have one
-*	prop-lines	system/build.prop	ro.lumen.version	{prefix}-{v}	system build.prop has @got@, not once ro.lumen.version={prefix}-{v}
+*	prop-lines	system/build.prop	ro.lumen.version	{v}	system build.prop has @got@, not once ro.lumen.version={v}
 *	prop-none	system/system_ext/etc/build.prop	last	system_ext build.prop has @0@, which belongs into the system file	ro.lumen.version
 *	prop-none	system/product/etc/build.prop	last	product build.prop has @0@, which belongs into the system file	ro.lumen.version
