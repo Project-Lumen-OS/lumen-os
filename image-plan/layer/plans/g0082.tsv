@@ -1,11 +1,11 @@
 layer-plan	2
 model	g0082
 recipe	z9x
-base	arm64	c360fbb1cd39e05a546dc16d1d2543532f7ac029d03d4b5a8afe767c9f9208ee	fc576e611345ba524c9f3a7034825c93cd14339a739e68d2771dbac0ffbfa53f
+base	arm64	ead543d71ea27ab82e9ba4e06b12ad5bc50817b9ebc5b9bb38e6356cc7b57670	ab9d44c1b37be08b8743dff84e8e40548aaeb568b382a3efd7e7090e9fa89142
 flag	pub
 word.AB_OTA	boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig
 word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
-word.INCREMENTAL	eng.root.20261217.124938.lumen10
+word.INCREMENTAL	eng.root.20261225.123840.lumen10
 word.MANIFEST	{MANIFEST_BASE}/update-public-nogms.json
 word.MANIFEST_BASE	https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x
 word.MODEL	G0082
@@ -42,9 +42,6 @@ file	-	etc/lumen/lumen_nodes.sh	platform/image/lumen_nodes.sh	-	0755	0	0	u:objec
 file	-	lib/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm.so	-	0644	0	0	u:object_r:system_lib_file:s0
 file	-	etc/init/lumen_gmsprops.rc	devices/_image/gmsprops/lumen_gmsprops.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gms_props.conf	devices/_image/gmsprops/gms_props.conf	-	0644	0	0	u:object_r:system_file:s0
-edit	base-fixes	priv-app/IntentResolver/IntentResolver.apk	tools/base_patch/patches.tsv,made/base-fixes/IntentResolver.dex,made/base-fixes/IntentResolver.xml	-	-	-	-	-
-edit	base-fixes	priv-app/PackageInstaller_tv/PackageInstaller_tv.apk	tools/base_patch/patches.tsv,made/base-fixes/PackageInstaller_tv.dex,made/base-fixes/PackageInstaller_tv.xml	-	-	-	-	-
-edit	base-fixes	system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk	tools/base_patch/patches.tsv,made/base-fixes/TvSettingsTwoPanel.dex,made/base-fixes/TvSettingsTwoPanel.xml,tools/base_patch/tvsettings_access/manifest.json	-	-	-	-	-
 file	-	lib64/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm64.so	-	0644	0	0	u:object_r:system_lib_file:s0
 file	-	bin/lumen_gmsprops	made/gmsprops/lumen_gmsprops-arm64	-	0755	0	2000	u:object_r:system_file:s0
 directory	-	product/etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
@@ -118,13 +115,10 @@ edit	props-edits	build.prop	devices/g0082/image/z9x_prop.txt	-	-	-	-	-
 edit	props-edits	product/etc/build.prop	devices/g0082/image/z9x_prop.txt	-	-	-	-	-
 edit	props-vendor	product/etc/build.prop	vendors/xgimi/image/vendor_log_prop.txt	-	-	-	-	-
 edit	props-more	product/etc/build.prop	apps/core/lumen-privacy/image/stats_apps_prop.txt	-	-	-	-	-
-edit	props-word	product/etc/build.prop	-	INCREMENTAL=eng.root.20261217.124938.lumen10	-	-	-	-
+edit	props-word	product/etc/build.prop	-	INCREMENTAL=eng.root.20261225.123840.lumen10	-	-	-	-
 edit	props-word	product/etc/build.prop	-	MANIFEST=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json	-	-	-	-
 edit	props-word	product/etc/build.prop	-	AB_OTA=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig	-	-	-	-
 edit	props-word	product/etc/build.prop	-	BUILDID=lumen-{v}-{bid}np	-	-	-	-
-remove	-	priv-app/IntentResolver/oat	-	-	-	-	-	-
-remove	-	priv-app/PackageInstaller_tv/oat	-	-	-	-	-	-
-remove	-	system_ext/priv-app/TvSettingsTwoPanel/oat	-	-	-	-	-	-
 file	-	etc/init/lumen_first_boot.rc	devices/g0082/image/first_boot.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_trapezoid.rc	devices/g0082/image/v1/lumen_trapezoid.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_diag.rc	devices/g0082/image/v1/lumen_diag.rc	-	0644	0	0	u:object_r:system_file:s0

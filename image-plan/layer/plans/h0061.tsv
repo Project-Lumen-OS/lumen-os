@@ -1,7 +1,7 @@
 layer-plan	2
 model	h0061
 recipe	x50
-base	arm64	c360fbb1cd39e05a546dc16d1d2543532f7ac029d03d4b5a8afe767c9f9208ee	fc576e611345ba524c9f3a7034825c93cd14339a739e68d2771dbac0ffbfa53f
+base	arm64	ead543d71ea27ab82e9ba4e06b12ad5bc50817b9ebc5b9bb38e6356cc7b57670	ab9d44c1b37be08b8743dff84e8e40548aaeb568b382a3efd7e7090e9fa89142
 flag	ota
 flag	pub
 flag	xgimi
@@ -45,9 +45,6 @@ file	-	etc/lumen/lumen_nodes.sh	platform/image/lumen_nodes.sh	-	0755	0	0	u:objec
 file	-	lib/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm.so	-	0644	0	0	u:object_r:system_lib_file:s0
 file	-	etc/init/lumen_gmsprops.rc	devices/_image/gmsprops/lumen_gmsprops.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gms_props.conf	devices/_image/gmsprops/gms_props.conf	-	0644	0	0	u:object_r:system_file:s0
-edit	base-fixes	priv-app/IntentResolver/IntentResolver.apk	tools/base_patch/patches.tsv,made/base-fixes/IntentResolver.dex,made/base-fixes/IntentResolver.xml	-	-	-	-	-
-edit	base-fixes	priv-app/PackageInstaller_tv/PackageInstaller_tv.apk	tools/base_patch/patches.tsv,made/base-fixes/PackageInstaller_tv.dex,made/base-fixes/PackageInstaller_tv.xml	-	-	-	-	-
-edit	base-fixes	system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk	tools/base_patch/patches.tsv,made/base-fixes/TvSettingsTwoPanel.dex,made/base-fixes/TvSettingsTwoPanel.xml,tools/base_patch/tvsettings_access/manifest.json	-	-	-	-	-
 file	-	lib64/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm64.so	-	0644	0	0	u:object_r:system_lib_file:s0
 file	-	bin/lumen_gmsprops	made/gmsprops/lumen_gmsprops-arm64	-	0755	0	2000	u:object_r:system_file:s0
 directory	-	product/etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
