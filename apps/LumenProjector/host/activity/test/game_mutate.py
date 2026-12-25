@@ -58,6 +58,9 @@ MUTANTS = [
     ("layers: the X50 host without the cover rule", "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50Menu.java", "        if (!h.hasStaticLayers()) h.setLayers(new CoverLayers(app, () -> eyeCoverUp(KeyReceiver.topPackage(app))));\n", "        if (!h.hasStaticLayers()) h.setLayers(new CoverLayers(app, () -> false));\n"),
     ("layers: another package taken for the cover", "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50Menu.java", "static final String EYE_GUARD = \"org.lumen.x50.eyeguard\";", "static final String EYE_GUARD = \"org.lumen.x50.eyeguard.cover\";"),
     # ---- the stock screen shift (SCREEN_OFFSET, ScreenOffsetDialog)
+    ("contrast: back only with a game style of Lumen", SEQ, "        contrastAsSet(h);                                                // without the style too",
+     "        if (style) contrastAsSet(h);                                     // without the style too"),
+    ("contrast: left as the picked game style puts it", SEQ, "                contrastAsSet(h);\n                int back", "                int back"),
     ("shift without the 21:9 / 32:9 check", SEQ, "if (ar != AR_21_9 && ar != AR_32_9) throw new Refused", "if (ar < 0) throw new Refused"),
     ("shift without the aspect gate", SEQ, 'if (gate(AR) != GATE_OPEN) throw new Refused("aspect ratio not proven this boot");', ""),
     ("shift move without the panel range", SEQ, "if (top < 0 || top > panel - a[3]) throw", "if (top < 0) throw"),

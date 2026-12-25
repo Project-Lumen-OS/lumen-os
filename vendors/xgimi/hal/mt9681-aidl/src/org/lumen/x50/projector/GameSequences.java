@@ -473,7 +473,7 @@ public final class GameSequences {
         resend(h, port, GamePicture.styleMay(port, h::hdrType));
     }
 
-    /** The VRR and, with {@code style}, the game picture style sent again with the values their getters read. */
+    /** The VRR and, with {@code style}, the game picture style sent again with the values their getters read, then the contrast. */
     private void resend(GameHal h, int port, boolean style) {
         if (gate(VRR) == GATE_OPEN) {
             try {
@@ -493,18 +493,19 @@ public final class GameSequences {
                 if (readInRange(PIC, v)) {
                     final int want = plain(PIC, v);
                     h.gamePictureSet(want, port);
-                    contrastAsSet(h);
                     readBack(PIC, want, () -> h.gamePicture(port));
                 }
             } catch (Throwable t) { noteNoAnswer(PIC); }
         }
+        contrastAsSet(h);                                                // without the style too: the vendor's own start has put it on
     }
 
     /**
-     * The user's dynamic contrast switch sent again as it reads, after a game picture style. The vendor's table of the styles has a
-     * dynamic contrast of its own (level 2 in every one) and puts it on without asking the switch, which the menu goes on showing as
-     * off (TITAN 1.3.38: Msrv_Tv_Control::setGamePictureMode calls setDlcLevel; a picture mode does ask it). The style itself is
-     * sent all the same when this fails.
+     * The user's dynamic contrast switch sent again as it reads. The vendor's table of the game picture styles has a dynamic contrast
+     * of its own (level 2 in every one) and puts it on without asking the switch, which the menu goes on showing as off: with a style
+     * sent by Lumen (TITAN 1.3.38: Msrv_Tv_Control::setGamePictureMode calls setDlcLevel; a picture mode does ask it) and with each
+     * game mode start of its own (RS30 v1.2.28, the vendor log of 2026-12-25: SetDLC bDlcEnable[1] with the switch off), so also where
+     * the user's own values of the game picture lead and Lumen sends no style. Everything else is sent all the same when this fails.
      */
     private static void contrastAsSet(GameHal h) {
         try {
