@@ -30,7 +30,7 @@ sealed interface LiveRelease<V : Comparable<V>> {
 
 /**
  * Beta release from the current source-of-truth snapshot, not an event payload. [number] is the code of its version, not the number of the
- * beta: 1.0.11-beta1 is newer than 1.0.10-beta49. The neutral releases of ciRecovery have no version, only numbers that grow.
+ * beta: 1.0.11-beta1 is newer than 1.0.10-beta49.
  */
 data class BetaRelease(
     override val tag: String,

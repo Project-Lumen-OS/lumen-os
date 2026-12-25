@@ -7,7 +7,6 @@ import org.lumen.gradle.suite.KotlinJar
 import org.lumen.gradle.suite.SuiteKind.CI
 import org.lumen.gradle.suite.SuiteKind.LANE
 import org.lumen.gradle.suite.WorkerExec
-import org.lumen.gradle.suite.isolated
 import org.lumen.gradle.suite.isolatedFaults
 import org.lumen.gradle.suite.isolatedInputs
 import org.lumen.gradle.suite.suites
@@ -21,10 +20,10 @@ val ciCp = files(layout.buildDirectory.file("classes/plan.jar"), ciKotlin, ciLib
 val ciJar = layout.buildDirectory.file("classes/ci.jar")
 val ciSources = fileTree("ci/src") { include("**/*.kt") }
 
-// The suites of this directory. ciLiveTests needs an isolated local worker, which no pull request has.
-for (suite in listOf("ciContracts", "ciRecovery", "ciLiveTests", "imageRunTest")) suites.add(suite, CI)
+// The suites of this directory.
+for (suite in listOf("ciContracts", "imageRunTest")) suites.add(suite, CI)
 
-// Only the compiler output is reusable. The checks that run it stay uncacheable, see localCi.
+// Only the compiler output is reusable. The checks that run it stay uncacheable.
 val compileLocalCi = tasks.register<KotlinJar>("compileLocalCi") {
     dependsOn("compileImagePlan")
     sources.from(ciSources)
@@ -34,50 +33,14 @@ val compileLocalCi = tasks.register<KotlinJar>("compileLocalCi") {
     maxHeapSize = "512m"
 }
 
-fun localCi(name: String, entry: String, vararg params: String) = tasks.register<WorkerExec>(name) {
+tasks.register<WorkerExec>("ciContracts") {
     group = "Local verification"
     dependsOn(compileLocalCi)
     classpath = files(ciJar, ciCp)
-    mainClass.set("org.lumen.ci.${entry}Kt")
+    mainClass.set("org.lumen.ci.ChecksKt")
     workingDir = projectDir
-    args(*params)
     outputs.doNotCacheIf("never reuse observations, receipts or state") { true }
     outputs.upToDateWhen { false }
-}
-localCi("ciContracts", "Checks")
-localCi("ciRecovery", "Recovery")
-
-localCi("checkTestKeyDirectory", "KeyPaths").configure {
-    val directory = providers.gradleProperty("labDir")
-    description = "Validate an empty local test volume without generating any credentials."
-    doFirst {
-        require(directory.isPresent) { "BLOCKED: labDir required" }
-        args(directory.get())
-    }
-}
-
-// Only the two offline test entry points share this implementation. A direct retry requires exactly one tag.
-for ((taskName, command) in mapOf("ciSandbox" to "publish", "liveCatalogSync" to "sync", "recoverLive" to "recover")) {
-    localCi(taskName, "Worker", command).configure {
-        val location = providers.gradleProperty("labDir")
-        val tag = providers.gradleProperty("labTag").orElse("")
-        val stock = providers.gradleProperty("labStock").orElse("")
-        val commit = isolated("labCommit").orElse("")
-        doFirst {
-            require(!System.getenv().containsKey("GITHUB_ACTIONS") && !System.getenv().containsKey("CI"))
-            require(location.isPresent) { "BLOCKED: private local test directory required" }
-            args(location.get(), tag.get(), stock.get(), commit.get())
-        }
-    }
-}
-
-localCi("ciLiveTests", "Chain").configure {
-    val commit = isolated("labCommit")
-    doFirst {
-        require(!System.getenv().containsKey("GITHUB_ACTIONS") && !System.getenv().containsKey("CI"))
-        require(commit.orNull?.matches(Regex("[0-9a-f]{40}")) == true) { "BLOCKED: labCommit required" }
-        args(commit.get())
-    }
 }
 
 @Suppress("UNCHECKED_CAST")

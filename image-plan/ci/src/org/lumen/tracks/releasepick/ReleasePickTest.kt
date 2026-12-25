@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.tracks.releasepick
 
-import java.nio.file.Path
 import org.lumen.imageplan.Registry
 
 private val titan = ModelStock("h0063", "v1.3.38")
@@ -10,7 +9,7 @@ private fun beta(number: Long, vararg targets: ModelStock) = BetaRelease(
     "fixture-beta$number", number, PublicationState.PUBLISHED, targets.associateWith { "image-$number" }
 )
 
-private fun cases(registry: Registry, starts: LiveStarts): Map<String, () -> Unit> {
+internal fun releasePickCases(registry: Registry, starts: LiveStarts): Map<String, () -> Unit> {
     val old = beta(25, titan)
     val new = beta(26, titan)
     fun pick(target: ModelStock, vararg entries: BetaRelease) = selectLatestBeta(registry, starts, target, entries.asList())
@@ -113,20 +112,4 @@ private fun firstEntry() {
     check(selectLatestBeta(fixture, starts, target, listOf(beta(1))) == null)
     check(selectLatestBeta(fixture, starts, target, listOf(beta(1, target))) ==
         SelectedBeta("fixture-beta1", 1, "image-1"))
-}
-
-fun main(args: Array<String>) {
-    require(args.size == 2) { "expected registry path and comma-separated cases" }
-    val path = Path.of(args[0])
-    val registry = Registry.load(path)
-    val cases = cases(registry, LiveStarts.load(path, registry))
-    val selected = args[1].split(',')
-    require(selected.size == selected.toSet().size && selected.all { it in cases }) {
-        "BLOCKED: no matching releasepick cases"
-    }
-    for (name in selected) {
-        cases.getValue(name).invoke()
-        println("releasepick $name OK")
-    }
-    println("releasepick executed=${selected.size}")
 }

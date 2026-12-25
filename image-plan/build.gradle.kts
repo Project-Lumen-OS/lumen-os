@@ -41,9 +41,6 @@ apply(from = "gradle/published.gradle.kts")
 apply(from = "gradle/pax-erofs.gradle.kts")
 // The same step for a kernel that reads no EROFS.
 apply(from = "gradle/pax-ext4.gradle.kts")
-// On top of all of them: what was ordered before packing. Nothing depends on this module.
-apply(from = "gradle/order-key.gradle.kts")
-
 apply(from = "gradle/suite-run-test.gradle.kts")
 // The source trees of the apps, by their recipes in the checkout.
 apply(from = "gradle/app-sources.gradle.kts")

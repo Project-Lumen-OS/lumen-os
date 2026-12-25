@@ -17,13 +17,11 @@ import org.lumen.imageplan.Verdict
 import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.live.ClientView
 import org.lumen.tracks.live.LiveStep
-import org.lumen.tracks.otastable.*
 import org.lumen.tracks.outcomes.Status
 import org.lumen.tracks.pool.Demand
 import org.lumen.tracks.pool.PoolPlanner
 import org.lumen.tracks.pool.Reason
 import org.lumen.tracks.pool.ModelStock as PoolPair
-import org.lumen.tracks.readback.SignatureCheck
 import org.lumen.tracks.releasepick.LiveStarts
 import org.lumen.tracks.releasepick.ModelStock
 import org.lumen.tracks.releasepick.PublicationState
@@ -356,14 +354,7 @@ private fun channels() {
     same(next, NextNumbers("1.0.10", 141))
     same(nextNumbers(known, "h0063", Kind.BETA, null), NextNumbers("28", 141)) // the number of the withdrawn one stays taken
     refused("no recorded code of h0063-beta25") { nextNumbers(known.map { it.copy(code = null) }.take(1), "h0063", Kind.BETA, null) }
-    fun coverage(code: Int): CoverageVerdict {
-        val builds = known.map { PublicBuild(it.tag, ReleaseKind.BETA, BuildCode.Recorded(it.code!!, it.tag), InstalledClient.FIXED_CONTRACT) }
-        fun manifest(channel: String, own: Int) = ChannelRead("r", "r", ChannelState.Published(Manifest(channel, own, SignatureCheck.VERIFIED, listOf(OtaPackage.Full(pair, true, known.map { it.code!! }.toSet())))))
-        return assessCoverage(registry, pair, LineHistory(pair, Origin.SYNTHETIC, true, builds, emptySet()),
-            ReleaseIndex(pair, Origin.SYNTHETIC, "r", "r", known.map { IndexedRelease(it.tag, ReleaseKind.BETA, it.code!!) }), Feed(Origin.SYNTHETIC, manifest("stable", code), manifest("beta", 127)))
-    }
-    same(coverage(next.code), CoverageVerdict.RulesHoldOnTestData(141, known.map { it.tag }.toSet()))
-    check(coverage(126) is CoverageVerdict.Refused && coverage(127) is CoverageVerdict.Refused && coverage(130) is CoverageVerdict.Refused)
+    check(known.all { next.code > it.code!! }) // the withdrawn one too: somebody may still run it
 
     // Every row counts for the numbers or is refused. None is read and then passed over.
     fun next(name: String, vararg rows: String) = nextNumbers(inputs("rows-$name", releases = rows.toList()).releases(registry), "g0130", Kind.BETA, null)

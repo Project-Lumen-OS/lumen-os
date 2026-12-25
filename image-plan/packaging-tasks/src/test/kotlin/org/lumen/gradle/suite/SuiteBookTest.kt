@@ -106,7 +106,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
     "readers" to {
         // Every input of a complete run has a task of it that asks. Without one a complete run would ask for an input that nobody reads.
         val all = IsolatedInputs.complete.keys
-        val asked = mapOf("first" to all - "paxExportSmall", "last" to setOf("paxExportSmall"), "aside" to setOf("labCommit"))
+        val asked = mapOf("first" to all - "paxExportSmall", "last" to setOf("paxExportSmall"), "aside" to setOf("treeRun"))
         fun faults(asked: Map<String, Set<String>>, open: Boolean = false, vararg part: String = arrayOf("first", "last")) = IsolatedInputs.faults(asked, part.toSet(), open)
         check(faults(asked).isEmpty())
         // The read is replaced by its default.
@@ -128,7 +128,6 @@ private val cases = linkedMapOf<String, () -> Unit>(
         check(taken(InputShape.FILE) == listOf(file)) { taken(InputShape.FILE) }
         check(taken(InputShape.DIRECTORY) == listOf(place.path)) { taken(InputShape.DIRECTORY) }
         check(taken(InputShape.RUN) == listOf("file", "run-1_a", "0".repeat(40), "1".repeat(40), "A".repeat(40))) { taken(InputShape.RUN) }
-        check(taken(InputShape.COMMIT) == listOf("1".repeat(40))) { taken(InputShape.COMMIT) }
         // Neither a socket nor a file system of its own is here.
         check(taken(InputShape.SOCKET).isEmpty() && taken(InputShape.SMALL_VOLUME).isEmpty())
     },

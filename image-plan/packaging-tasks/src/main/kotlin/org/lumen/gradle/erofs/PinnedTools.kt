@@ -24,7 +24,7 @@ private val VERSION_TEXT = Regex("[0-9]+(?:\\.[0-9]+){1,2}")
 private val HEX = HexFormat.of()
 
 /**
- * Pins copied from image-plan/ci/src/org/lumen/ci/Lab.kt in the reviewed source export. Every task declares [sha] again.
+ * A program or library with its pin. Every task declares [sha] again.
  * [directory] and [bytes] differ only for a stand-in, by which the checks show a fault that the real program never has.
  * [library] is the one of the host that decides bytes of an image together with the program. [release] is where the real file comes
  * from: every refusal of it ends with that, because whoever has to install it may not know the file.

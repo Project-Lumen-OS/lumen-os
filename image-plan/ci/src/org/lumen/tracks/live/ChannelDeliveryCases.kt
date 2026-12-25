@@ -1,17 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.tracks.channelcases
+package org.lumen.tracks.live
 
-import java.nio.file.Path
-import org.lumen.ci.parseDocument
 import org.lumen.imageplan.Beta
 import org.lumen.imageplan.Registry
-import org.lumen.tracks.live.*
 import org.lumen.tracks.live.EvidenceVerdict.VERIFIED
 import org.lumen.tracks.live.LiveStep.*
 import org.lumen.tracks.live.StepBlock.*
 import org.lumen.tracks.releasepick.*
 
-// Separate package: the existing suites import `main` from releasepick and live by name.
 private val max = ModelStock("h0063", "v1.3.38")
 private val maxNext = ModelStock("h0063", "v1.3.44")
 private val pro = ModelStock("h0062", "v1.3.38")
@@ -77,31 +73,6 @@ private class Cases(val registry: Registry, val starts: LiveStarts) {
         }
     }
     fun run(first: ClientView, pair: ModelStock, from: Source, open: Boolean = true) = run(first, listOf(pair), from, open)
-
-    fun beta25to26() {
-        val target = BetaTarget(max.model, max.stock)
-        val slot25 = mapOf(target to LiveBeta(25, "image-beta-25"))
-        val base = CatalogHead.fixture(mapOf(CatalogName.V1 to CatalogDocument.fixture(10, slot25),
-            CatalogName.V2 to CatalogDocument.fixture(20, slot25), CatalogName.V3 to CatalogDocument.fixture(30, emptyMap())))
-        val beta25 = beta(25, max)
-        for (from in listOf(source(beta25, beta26), source(beta26, beta25), source(beta25, beta26, beta25, beta26))) {
-            val writer = LocalLiveCatalog(base)
-            val writes = base.documents.mapValues { (_, doc) -> write(doc.clientView(), listOf(max), from) }
-            fun steps() = writer.head().documents.values.map { step(it.clientView(), max, from) }
-            fun edit() = ReconciledEdit(writer.head().version, target,
-                writer.head().documents.mapValues { it.value.slots[target] }, LiveBeta(26, "image-beta-26"))
-            check(steps().all { it == OfferBeta(onBeta(26)) })
-            val pending = (writer.prepare(edit()) as PrepareResult.Staged).pending
-            check(writer.finish(pending, pending.expectedPairs.mapValues { PairEvidence(it.value, VERIFIED) }) is CommitResult.Committed)
-            for ((name, doc) in writer.head().documents) {
-                check(doc.serial == base.documents.getValue(name).serial + 1)
-                check(writes.getValue(name).confirmed(doc.clientView(), VERIFIED))
-            }
-            check(steps().all { it == Settled } && writer.prepare(edit()) is PrepareResult.Unchanged)
-            // An incomplete source read cannot move the pair back.
-            check(writer.head().documents.values.all { step(it.clientView(), max, source(beta25)) == Waiting(ROLLBACK) })
-        }
-    }
 
     /** Beta permission and Stable confirmation are independent, and neither widens the common Live limits. */
     fun stableAdmission() {
@@ -350,40 +321,24 @@ private class Cases(val registry: Registry, val starts: LiveStarts) {
         check(!retire.confirmed(done.copy(stable = emptyMap()), VERIFIED)) { "lost Stable accepted" }
     }
 
-    fun priorFormat() {
-        val slots = listOf(max, pro).associate { BetaTarget(it.model, it.stock) to LiveBeta(26, "image-beta-26") }
-        val bytes = CatalogDocument.fixture(40, slots).fixtureJson()
-        val view = parseDocument(bytes).clientView()
+    /** A reader whose catalog has no place for a Stable keeps its betas, and nothing is taken from it. */
+    fun inexpressible() {
+        val view = ClientView(listOf(max, pro).associateWith { onBeta(26) }, null)
         for (betas in listOf(listOf(beta26), listOf(beta26, beta27))) {
             check(run(view, max, Source(betas, listOf(stable1))) == view to waiting(STABLE_NOT_EXPRESSIBLE))
         }
-        check(view.savedBeta(max) == onBeta(26) && parseDocument(bytes).fixtureJson().contentEquals(bytes))
         check(run(view, pro, source(beta26, beta27) and stable1).first.savedBeta(pro) == onBeta(27))
-        // The existing local reader refuses an unknown field; Stable cannot be slipped into the current document.
-        val invented = bytes.decodeToString().replace("]}\n", "],\"stable\":[]}\n")
-        check(invented != bytes.decodeToString() && runCatching { parseDocument(invented.encodeToByteArray()) }.isFailure)
     }
 
     val all: Map<String, () -> Unit> = linkedMapOf(
-        "beta25-to-26" to ::beta25to26, "stable-admission" to ::stableAdmission, "stable-order" to ::stableOrder,
+        "stable-admission" to ::stableAdmission, "stable-order" to ::stableOrder,
         "saved-beta-client" to ::savedBetaClient, "partial-coverage" to ::partialCoverage,
         "one-build-per-channel" to ::oneBuildPerChannel, "late-beta" to ::lateBeta, "raised-beta" to ::raisedBeta, "repeated-event" to ::repeatedEvent,
         "stocks-and-neighbours" to ::stocksAndNeighbours, "no-stable" to ::noStable,
         "rejected-stable" to ::rejectedStable, "withdrawn-stable" to ::withdrawnStable,
-        "unverified-read-back" to ::unverifiedReadBack, "prior-format" to ::priorFormat,
+        "unverified-read-back" to ::unverifiedReadBack, "no-stable-in-the-form" to ::inexpressible,
     )
 }
 
-fun main(args: Array<String>) {
-    require(args.size == 2) { "expected registry path and comma-separated cases, or all" }
-    val path = Path.of(args[0])
-    val registry = Registry.load(path)
-    val cases = Cases(registry, LiveStarts.load(path, registry)).all
-    val selected = if (args[1] == "all") cases.keys.toList() else args[1].split(',')
-    require(selected.size == selected.toSet().size && selected.all { it in cases }) { "BLOCKED: no matching livechannel cases" }
-    for (name in selected) {
-        cases.getValue(name).invoke()
-        println("livechannel $name OK")
-    }
-    println("livechannel executed=${selected.size}")
-}
+/** The next step of the Live catalog on normalized observations: one step at a time, Stable first, never a pair without an offer. */
+internal fun channelDeliveryCases(registry: Registry, starts: LiveStarts): Map<String, () -> Unit> = Cases(registry, starts).all

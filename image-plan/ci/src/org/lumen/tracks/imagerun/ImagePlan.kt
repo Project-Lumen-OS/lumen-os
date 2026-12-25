@@ -10,6 +10,7 @@ import org.lumen.imageplan.Beta
 import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.Declaration
 import org.lumen.imageplan.Planner
+import org.lumen.imageplan.Profile
 import org.lumen.imageplan.Request
 import org.lumen.imageplan.Verdict
 import org.lumen.imageplan.betaCandidates
@@ -17,7 +18,6 @@ import org.lumen.imageplan.systemlayer.LAYER_FORMAT
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFacts
 import org.lumen.imageplan.systemlayer.LayerStamps
-import org.lumen.tracks.otastable.route
 import org.lumen.tracks.pool.Job
 import org.lumen.tracks.pool.Mode
 import org.lumen.tracks.pool.Origin
@@ -44,6 +44,9 @@ internal data class Answer(val row: Declaration, val unbuildable: List<String>, 
     fun against(kind: Kind) = unbuildable + unpublishable[kind].orEmpty()
 }
 
+/** The image has the updater, and the model a way to install what it brings. */
+private val Profile.updates get() = routes.engine != "none" && "LumenUpdater" in apps.device.ifEmpty { apps.build }
+
 /**
  * The ways that are open for a pair. A start of Lumen Live writes nothing for good and asks live-starts.tsv alone. An installation and an update do,
  * so they ask revisions.tsv too. That table is about what a trial may write and has no rule for a projector without one, which a computer installs.
@@ -53,7 +56,7 @@ internal fun waysOf(planner: Planner, starts: LiveStarts, row: Declaration): Set
     val start = starts.open(row.key)
     val lasting = !row.profile.hasTrial || start && planner.policy.review(row.profile, row.profile.id, row.stock).verdict == Verdict.LIVE
     if (lasting && row.boundary != Boundary.LIVE_ONLY && row.profile.routes.flow != "live") add(Way.INSTALL)
-    if (lasting && route(planner.registry, row.key) == null) add(Way.OTA)
+    if (lasting && row.boundary == Boundary.DECLARATION_ONLY && row.profile.updates) add(Way.OTA)
     if (start) add(Way.LIVE)
 }
 

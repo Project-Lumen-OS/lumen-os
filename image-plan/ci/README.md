@@ -15,12 +15,3 @@ The Kotlin behind the workflows: the plan of a run, what one job hands to the ne
 | `live-starts.tsv`, `live-published.tsv`, `stable-admitted.tsv` | what Lumen Live may start, what its catalogue offers, which pairs may become stable |
 
 `ciFast` and `ciPublicClone` are two names of one check: everything that `check` asks, without kept answers, and two checks on control trees. A repeat needs a new `-PtreeRun` or none. `CASE synthetic` lines are planted faults and say nothing about a model.
-
-## The local laboratory of Lumen Live
-
-On synthetic data, without a network, and never in a workflow. It needs a new private directory (0700, name `lumen-test-…`) outside of the checkout on a temporary volume. The keys in it are for practice only.
-
-1. `:image-plan:ciRecovery` repeats interrupted work in processes of its own, `:image-plan:ciLiveTests -PlabCommit=<SHA>` runs the whole chain.
-2. `:image-plan:ciSandbox -PlabDir=<directory> -PlabTag=h0063-beta25 -PlabStock=v1.3.38 -PlabCommit=<SHA>` makes one synthetic release and brings the catalogue up to it. `liveCatalogSync -PlabTag=…` repeats one, `recoverLive` looks for all that were missed.
-
-An operation with an unknown result is never repeated by itself. No real application, catalogue or publication takes part.

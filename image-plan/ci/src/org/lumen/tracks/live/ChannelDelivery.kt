@@ -14,13 +14,8 @@ data class ClientView(
     val beta: Map<ModelStock, LiveOffer<Long>>, val stable: Map<ModelStock, LiveOffer<StableVersion>>?,
 )
 
-/** The local fixture document carries betas only; this tree does not show how the real catalogs carry Stable. */
-fun CatalogDocument.clientView(): ClientView = ClientView(
-    slots.entries.associate { (key, beta) ->
-        ModelStock(key.model, key.stock) to LiveOffer(beta.number.toLong(), beta.imageId)
-    },
-    stable = null,
-)
+/** What the reader of the catalog says about what it has read back. */
+enum class EvidenceVerdict { VERIFIED, REJECTED, UNKNOWN }
 
 enum class StepBlock {
     UNVERIFIED_READ_BACK, STABLE_NOT_ADMITTED, STABLE_NOT_EXPRESSIBLE, STABLE_WITHDRAWN,

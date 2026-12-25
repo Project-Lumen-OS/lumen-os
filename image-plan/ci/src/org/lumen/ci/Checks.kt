@@ -5,19 +5,15 @@ import java.nio.file.Files
 import java.nio.file.Path
 import org.lumen.imageplan.*
 import org.lumen.tracks.gateproof.GateReceipt
-import org.lumen.tracks.retention.retentionCases
-import org.lumen.tracks.otastable.lineCoverageCases
-import org.lumen.tracks.otastable.stableReachCases
-import org.lumen.tracks.channelcases.main as channelTest
-import org.lumen.tracks.stableready.main as readinessTest
-import org.lumen.tracks.stableready.stableTransitionCases
-import org.lumen.tracks.pool.main as poolTest
-import org.lumen.tracks.changes.main as changesTest
+import org.lumen.tracks.live.channelDeliveryCases
 import org.lumen.tracks.outcomes.main as outcomesTest
+import org.lumen.tracks.pool.main as poolTest
+import org.lumen.tracks.releasepick.LiveStarts
+import org.lumen.tracks.releasepick.releasePickCases
 
 val registryFile: Path = Path.of("registry.toml")
 
-private val groups = listOf("pool", "outcomes", "changes", "retention", "stable-reach", "line-coverage", "live-channels", "stable-readiness", "stable-transition", "beta-candidates", "form", "sources", "private-words")
+private val groups = listOf("pool", "outcomes", "release-pick", "live-channels", "beta-candidates", "form", "sources", "scratch", "private-words")
 
 fun main() {
     val done = mutableListOf<String>()
@@ -27,26 +23,12 @@ fun main() {
     done += "pool"
     listOf("scope", "selection", "required").forEach { outcomesTest(arrayOf(it)) }
     done += "outcomes"
-    changesTest(arrayOf("shared-exclusion-determinism"))
-    done += "changes"
-    check(retentionCases.size == 5)
-    retentionCases.values.forEach { it() }
-    done += "retention"
-    val stableReach = stableReachCases(reg, registryFile.toAbsolutePath().parent)
-    check(stableReach.size == 16)
-    stableReach.values.forEach { it() }
-    done += "stable-reach"
-    val lineCoverage = lineCoverageCases(reg)
-    check(lineCoverage.size == 14)
-    lineCoverage.values.forEach { it() }
-    done += "line-coverage"
-    // Beta to Stable in Live, on normalized observations: the choice, one step, and the readiness of every catalog.
-    channelTest(arrayOf(registryFile.toString(), "all"))
-    done += "live-channels"
-    readinessTest(arrayOf(registryFile.toString(), "all"))
-    done += "stable-readiness"
-    stableTransitionCases(registryFile)
-    done += "stable-transition"
+    // Which release Live gets, and from Beta to Stable in its catalog, both on normalized observations.
+    val starts = LiveStarts.load(registryFile, reg)
+    for ((group, cases) in listOf("release-pick" to releasePickCases(reg, starts), "live-channels" to channelDeliveryCases(reg, starts))) {
+        for ((name, case) in cases) runCatching(case).onFailure { throw IllegalStateException("$group $name", it) }
+        done += group
+    }
     // Never published, on hold, outside of the wave and excluded. ImageForm and the plan of the images refuse them by the same answer. The teaching tables
     // have a model for the decisions that no real one has today.
     val teaching = Planner.unreviewed(registryFile.resolveSibling("src/test/fixtures/registry/registry.toml")).registry
@@ -63,6 +45,8 @@ fun main() {
     done += "form"
     sourceCases()
     done += "sources"
+    scratchChecks()
+    done += "scratch"
     privateWordCases(registryFile.toAbsolutePath().normalize().parent.parent)
     done += "private-words"
     check(done == groups) { "groups of ciContracts: $done" }

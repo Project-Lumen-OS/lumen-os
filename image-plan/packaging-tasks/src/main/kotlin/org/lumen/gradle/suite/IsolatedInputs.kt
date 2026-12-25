@@ -6,7 +6,6 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import org.gradle.api.Task
 import org.gradle.api.provider.Provider
-import org.lumen.gradle.suite.InputShape.COMMIT
 import org.lumen.gradle.suite.InputShape.DIRECTORY
 import org.lumen.gradle.suite.InputShape.FILE
 import org.lumen.gradle.suite.InputShape.RUN
@@ -17,7 +16,6 @@ import org.lumen.gradle.suite.InputShape.SOCKET
 enum class InputShape(val hint: String? = null) {
     /** The name of an earlier run. */
     RUN,
-    COMMIT,
     FILE,
 
     /** With something in it. */
@@ -34,7 +32,6 @@ enum class InputShape(val hint: String? = null) {
 
     fun accepts(value: String): Boolean = when (this) {
         RUN -> value.matches(Regex("[A-Za-z0-9_-]{1,40}"))
-        COMMIT -> value.matches(Regex("[0-9a-f]{40}")) && value.any { it != '0' }
         FILE -> there(value) { Files.isRegularFile(it, NOFOLLOW_LINKS) && Files.size(it) > 0 }
         DIRECTORY -> there(value) { place -> Files.isDirectory(place, NOFOLLOW_LINKS) && Files.list(place).use { it.findAny().isPresent } }
         SOCKET -> there(value) { ((Files.getAttribute(it.resolve("source.sock"), "unix:mode", NOFOLLOW_LINKS) as Int) and 0xf000) == 0xc000 }
@@ -57,7 +54,7 @@ enum class InputShape(val hint: String? = null) {
  */
 object IsolatedInputs {
     /** A complete run needs all of these. */
-    val complete: Map<String, InputShape> = linkedMapOf("androidSdk" to DIRECTORY, "testLibraries" to DIRECTORY, "treeRun" to RUN, "labCommit" to COMMIT, "paxExportSmall" to SMALL_VOLUME)
+    val complete: Map<String, InputShape> = linkedMapOf("androidSdk" to DIRECTORY, "testLibraries" to DIRECTORY, "treeRun" to RUN, "paxExportSmall" to SMALL_VOLUME)
 
     operator fun contains(name: String): Boolean = name in complete
 
