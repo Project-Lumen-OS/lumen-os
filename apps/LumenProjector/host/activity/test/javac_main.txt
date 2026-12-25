@@ -7,6 +7,7 @@ S/Keystone.java
 G/apps/core/lumen-menu/src/org/lumen/menu/KeystoneStep.java
 G/apps/core/lumen-menu/src/org/lumen/menu/StockFeature.java
 S/Sequences.java
+G/apps/LumenProjector/core/src/org/lumen/projector/geometry/GeometryOwner.java
 G/apps/LumenProjector/core/src/org/lumen/projector/geometry/HeldMotor.java
 G/apps/LumenProjector/core/src/org/lumen/projector/geometry/OwedCalls.java
 G/apps/LumenProjector/core/src/org/lumen/projector/geometry/Placement.java
@@ -25,6 +26,7 @@ S/GearAction.java
 S/Zoom.java
 S/ZoomResult.java
 S/LensOpen.java
+S/LensFollow.java
 S/LensHold.java
 S/DirectLens.java
 G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HalLog.java

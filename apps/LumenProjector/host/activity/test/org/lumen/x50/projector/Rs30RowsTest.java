@@ -419,11 +419,12 @@ public final class Rs30RowsTest {
         h.failStops = 1;
         h.log.clear();
         ok("the stop of the released key fails: the call throws", throwsOn(() -> m.up(22)));
-        ok("a failed stop keeps the flag up and may be tried again", m.headMoving() && h.log.equals(List.of("fail(5)")) && m.retryStop());
+        ok("a failed stop keeps the flag up and is tried again", m.headMoving() && h.log.equals(List.of("fail(5)"))
+                && m.head().timer() == org.lumen.projector.geometry.HeldMotor.RETRY_MS);
         h.log.clear();
-        m.stopHead();
-        ok("the watchdog try: both stops go out, the flag drops, no more tries", !m.headMoving()
-                && h.log.equals(List.of("pantiltElectricMove(5,0.0)", "pantiltElectricMove(8,0.0)")) && !m.retryStop());
+        m.head().timeUp();
+        ok("the next try: both stops go out, the flag drops, no more tries", !m.headMoving()
+                && h.log.equals(List.of("pantiltElectricMove(5,0.0)", "pantiltElectricMove(8,0.0)")) && m.head().timer() < 0);
         m.down(22);
         m.down(19);
         h.failStops = 1;
@@ -434,20 +435,11 @@ public final class Rs30RowsTest {
         h.log.clear();
         ok("the watchdog stop with the pan stop failing: the tilt stop still goes out, the flag stays up", throwsOn(m::stopHead)
                 && h.log.equals(List.of("fail(5)", "pantiltElectricMove(8,0.0)")) && m.headMoving());
-        int tries = 0;
-        while (tries < 100 && m.retryStop()) tries++;
-        ok("the watchdog retries a failing stop " + PanTiltMove.STOP_RETRIES + " times in a row, then stops trying",
-                tries == PanTiltMove.STOP_RETRIES && PanTiltMove.STOP_RETRIES == 5 && !m.retryStop());
         h.failStops = 1;
         h.log.clear();
         ok("close with a failing stop: the other stop, the keystone resume and setKstPrepare(false, 1) still go out",
                 throwsOn(m::close) && h.log.equals(List.of("fail(5)", "pantiltElectricMove(8,0.0)", "temporarySwitchTrigger(2,true)",
                         "setKstPrepare(false,1)")));
-        m.stopHead();
-        m.open();
-        m.down(22);
-        h.failStops = 1;
-        ok("a new head turn may be retried again", throwsOn(() -> m.up(22)) && m.retryStop());
     }
 
     interface Step { void run() throws Exception; }

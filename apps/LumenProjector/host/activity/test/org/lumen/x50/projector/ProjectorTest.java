@@ -440,6 +440,10 @@ public final class ProjectorTest {
             log.add("getTiltShiftMovePositionPercentage(" + o + ")");
             return shiftAt[o];
         }
+        @Override public boolean shiftMoving(int o) {
+            log.add("getTiltShiftMoveStatus(" + o + ")");
+            return false;
+        }
         @Override public boolean pushPullScreenState(int s) {
             if (s != 0 && s != 1) throw new IllegalArgumentException("setPushPullScreenState " + s);
             log.add("setPushPullScreenState(" + s + ")");
@@ -684,7 +688,7 @@ public final class ProjectorTest {
             @Override public void start(int way) throws Exception { f.manualFocus(way); }
 
             @Override public void stop() throws Exception { f.manualFocus(Hal.FOCUS_STOP); }
-        });
+        }, GeometryOwed.memory().mark("focus"), HeldMotor.Written.AFTER_THE_START);
     }
 
     /** The stock remote overlay's lens moves (SystemUI FocusAdjust): 17 at open, 1 / 0 at DOWN, 2 at UP. */
@@ -1776,11 +1780,13 @@ public final class ProjectorTest {
         slept.clear();
         r = new DirectLens(s, zs, new LensOpen(s, zs), new LensHold(s), rec).shift("up", 2);
         List<String> want = new ArrayList<>(open);
-        want.addAll(List.of("getUitiltShiftSwithStatus(true)", "setKstPrepare(true,1)", "getProjectorPutMode()",
+        want.addAll(List.of("getUitiltShiftSwithStatus(true)", "getProjectorPutMode()", "getTiltShiftMovePositionPercentage(0)",
+                "getTiltShiftMovePositionPercentage(1)", "getTiltShiftMoveStatus(0)", "getTiltShiftMoveStatus(1)",
+                "setKstPrepare(true,1)", "getProjectorPutMode()",
                 "setTiltShiftMove(1,0.0)", "setTiltShiftMove(5,0.0)", "setTiltShiftCompensation()", "getProjectorPutMode()",
                 "setTiltShiftMove(1,0.0)", "setTiltShiftMove(5,0.0)", "setTiltShiftCompensation()", "getCurrentZoomStep2()",
                 "zoomFinish(0)", "setKstPrepare(false,1)", "setPushPullScreenState(0)"));
-        ok("API shift up x2: the screen's open, the shift page, two presses with their stops, the close", r.kind
+        ok("API shift up x2: the screen's open, the shift page, where the lens stands, two presses with their stops, the close", r.kind
                 == org.lumen.menu.ResultKind.DONE && s.log.equals(want));
         ok("API shift: each press held 400 ms, 150 ms apart", slept.equals(List.of(org.lumen.menu.LensPulse.SHIFT_MS,
                 org.lumen.menu.LensPulse.GAP_MS, org.lumen.menu.LensPulse.SHIFT_MS)));
@@ -1994,8 +2000,6 @@ public final class ProjectorTest {
         r.log.clear();
         ok("a reversed digital range has no digital steps: LEFT at the lens end sends nothing", q.step(1) == ZoomResult.AT_MIN
                 && !r.log.toString().contains("setDigitalZoomStep"));
-        ok("watchdog as the focus hold (700 ms), stop retry 200 ms x 10", LensHold.WATCHDOG_MS == 700
-                && LensHold.STOP_RETRY_MS == 200 && LensHold.STOP_RETRIES == 10);
     }
 
     // ------------------------------------------------------------------ t20 argument ranges (lumen-hal ArgSpec)

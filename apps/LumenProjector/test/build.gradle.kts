@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the projector app on Gradle (docs/TESTING.md): ./gradlew :LumenProjector:check
-//   test             JUnit 5 + Truth: LensShiftTest, the lens shift page of the X50 family (host/activity LensHold): held
-//                    arrows, counted steps, the ends of the travel and calls that got lost
+//   test             JUnit 5 + Truth: the moving parts of the MT9681 family against a vendor that loses or refuses calls:
+//                    LensShiftTest (held arrows, counted steps, the ends), LensFollowTest (what the picture of the lens shows),
+//                    LensStepsTest (the network API), PanTiltMoveTest (the head), GeometryOwedTest (a page whose process died)
 //                    geometry (core/geometry): the rules of keystone, zoom and motors, all plain Java
 //                    StereoRunTest: 3D from the pick to the end of its video
 //                    TileActionTest: when a tile of Lumen Home is not run; ManifestTest: what each app declares for the menu
@@ -16,6 +17,7 @@
 //                    serial port writes; X50KeySleepTest: how it sleeps; X50MenuPagesTest: its own page
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
+//                    GeometryActivityTest: when a page of the MT9681 family may open, and how long it has the motors
 // The other suites run from core/test and host/activity/test (their run.sh).
 plugins {
     id("lumen.host-test")
@@ -23,7 +25,9 @@ plugins {
 }
 
 lumen.classes("main", listOf("apps/LumenProjector/host/activity/src", "apps/LumenProjector/core/src", "apps/core/lumen-menu/src",
-    "vendors/xgimi/hal/mt9681-aidl/src").map(lumen.gsi::resolve), "org/lumen/x50/projector/LensHold.java", "org/lumen/menu/LensPulse.java",
+    "vendors/xgimi/hal/mt9681-aidl/src").map(lumen.gsi::resolve), "org/lumen/menu/LensPulse.java",
+    *listOf("DirectLens", "GeometryOwed", "LensFollow", "LensHold", "LensOpen", "PanTiltMove", "Sequences", "Zoom")
+        .map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),
     *listOf("GeometryOwner", "HeldMotor", "OwedCalls", "Placement", "Way", "ZoomScale").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
     "org/lumen/projector/home/TileAction.java", "org/lumen/projector/display/StereoRun.java")
 
@@ -68,7 +72,8 @@ lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory }
     "org/lumen/projector/video/VideoCards.java", "org/lumen/projector/video/VideoFormat.java",
     "org/lumen/projector/eye/EyeKeys.java", "org/lumen/projector/power/LevelLoan.java",
     "org/lumen/projector/panel/PlacementRows.java", "org/lumen/projector/geometry/OwedStore.java", "org/lumen/x50/projector/PanelReceiver.java", "org/lumen/x50/projector/X50Serial.java",
-    "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/X50KeySleep.java")
+    "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/X50KeySleep.java",
+    "org/lumen/x50/projector/GeometryActivity.java")
 val res = (modules + core + host).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
 lumen.resourceNames("org.lumen.projector", *res)
 lumen.resourceNames("org.lumen.x50.projector", *res)

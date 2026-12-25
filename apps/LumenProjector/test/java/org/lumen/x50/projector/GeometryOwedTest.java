@@ -1,0 +1,130 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.x50.projector;
+
+import static com.google.common.truth.Truth.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.io.IOException;
+
+import org.junit.jupiter.api.Test;
+import org.lumen.projector.geometry.Way;
+
+/** A page of an MT9681 projector whose process dies: the next one stops the motors and closes what is open, once. */
+public final class GeometryOwedTest {
+    private static final String RESUME = "moveAkTriggerSet[true]", SCREEN_OFF = "pushPullScreenState[0]";
+
+    private final MovingVendor vendor = new MovingVendor();
+
+    /** What the next process sends at its start. */
+    private int restart() {
+        vendor.sent.clear();
+        vendor.process();
+        return GeometryOwed.settle(vendor.hal, vendor.head);
+    }
+
+    @Test
+    public void aLensPageLeavesNothingWhenItCloses() throws Exception {
+        Zoom zoom = new Zoom(vendor.hal);
+        LensOpen page = new LensOpen(vendor.hal, zoom);
+        LensHold lens = new LensHold(vendor.hal);
+        page.open();
+        zoom.firstKey();
+        lens.press(Way.UP);
+        lens.stop();
+        zoom.close();
+        lens.hide();
+        page.leave();
+        assertThat(restart()).isEqualTo(0);
+        assertThat(vendor.sent).isEmpty();
+    }
+
+    @Test
+    public void aLensPageThatDiedIsClosedWithTheMotorFirst() throws Exception {
+        Zoom zoom = new Zoom(vendor.hal);
+        new LensOpen(vendor.hal, zoom).open();
+        zoom.firstKey();
+        new LensHold(vendor.hal).press(Way.UP);
+        restart();
+        assertThat(vendor.sent).containsExactly("shiftMove[" + Hal.SHIFT_STOP + "]", "shiftCompensation[]", "zoomFinish[]",
+                "kstPrepare[false, 1]", "kstPrepare[false, 2]", SCREEN_OFF).inOrder();
+        assertThat(restart()).isEqualTo(0);
+        assertThat(vendor.sent).isEmpty();
+    }
+
+    /** Without it the keystone after a move stayed off until the next reboot. */
+    @Test
+    public void aDisplacementPageThatDiedStopsTheHeadAndResumesTheKeystone() throws Exception {
+        PanTiltMove page = new PanTiltMove(vendor.head, true);
+        page.open();
+        page.down(PanTiltMove.KEY_LEFT);
+        restart();
+        assertThat(vendor.sent).containsExactly("headMove[" + PanTiltHal.HEAD_STOP_PAN + "]", "headMove[" + PanTiltHal.HEAD_STOP_TILT + "]",
+                "kstPrepare[false, 1]", RESUME).inOrder();
+    }
+
+    @Test
+    public void aCloseThatTheVendorDidNotTakeIsSentOnceMore() throws Exception {
+        new LensOpen(vendor.hal, new Zoom(vendor.hal)).open();
+        vendor.lost.add(SCREEN_OFF);
+        assertThat(restart()).isEqualTo(1);
+        assertThat(vendor.sent).containsExactly("zoomFinish[]", SCREEN_OFF).inOrder();
+        vendor.lost.clear();
+        vendor.sent.clear();
+        assertThat(GeometryOwed.settle(vendor.hal, vendor.head)).isEqualTo(0);
+        assertThat(vendor.sent).containsExactly(SCREEN_OFF);
+    }
+
+    /** The level angles of the menu and a page both pause it; the first that closes must not switch it on under the other. */
+    @Test
+    public void theKeystoneAfterAMoveResumesWithTheLastOneThatPausedIt() throws Exception {
+        Sequences.AngleWatch angles = new Sequences.AngleWatch(vendor.hal);
+        PanTiltMove page = new PanTiltMove(vendor.head, true);
+        angles.start();
+        page.open();
+        angles.stop();
+        assertThat(vendor.sent).doesNotContain(RESUME);
+        page.close();
+        assertThat(vendor.sent).contains(RESUME);
+        vendor.sent.clear();
+        page.open();
+        angles.start();
+        page.close();
+        assertThat(vendor.sent).doesNotContain(RESUME);
+        angles.stop();
+        assertThat(vendor.sent).contains(RESUME);
+    }
+
+    @Test
+    public void bothPausesOfADeadProcessAreResumedOnce() {
+        GeometryOwed.owe(GeometryOwed.ANGLES_AK);
+        GeometryOwed.owe(GeometryOwed.MOVE_AK);
+        restart();
+        assertThat(vendor.sent).containsExactly(RESUME);
+        restart();
+        assertThat(vendor.sent).isEmpty();
+    }
+
+    @Test
+    public void aPageThatOpenedInThisProcessClosesItself() throws Exception {
+        new LensOpen(vendor.hal, new Zoom(vendor.hal)).open();
+        vendor.process();
+        vendor.sent.clear();
+        LensOpen page = new LensOpen(vendor.hal, new Zoom(vendor.hal));
+        page.open();
+        vendor.sent.clear();
+        GeometryOwed.settle(vendor.hal, vendor.head);
+        assertThat(vendor.sent).isEmpty();
+    }
+
+    @Test
+    public void aHeadWhoseStopGotLostIsStoppedByTheNextProcess() throws Exception {
+        PanTiltMove page = new PanTiltMove(vendor.head, true);
+        page.down(PanTiltMove.KEY_UP);
+        vendor.lost.add("headMove[" + PanTiltHal.HEAD_STOP_TILT + "]");
+        assertThrows(IOException.class, () -> page.up(PanTiltMove.KEY_UP));
+        assertThat(page.headMoving()).isTrue();
+        vendor.lost.clear();
+        restart();
+        assertThat(vendor.sent).contains("headMove[" + PanTiltHal.HEAD_STOP_TILT + "]");
+    }
+}

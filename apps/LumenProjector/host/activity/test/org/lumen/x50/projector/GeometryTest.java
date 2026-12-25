@@ -2,7 +2,6 @@
 package org.lumen.x50.projector;
 
 import org.lumen.hal.ArgSpec;
-import org.lumen.projector.geometry.OwedCalls;
 import org.lumen.projector.geometry.Way;
 import org.lumen.projector.lens.LensSnapshot;
 import org.lumen.testkit.Check;
@@ -97,43 +96,6 @@ public final class GeometryTest {
     }
 
     /**
-     * The geometry vendor of the GeometryOwed checks: a plain log, not the HAL trace (those calls are the recovery after
-     * a dead process, not a stock sequence of test/golden/x50_hal.txt).
-     */
-    static final class PlainGeo implements GeometryHal {
-        final List<String> log = new ArrayList<>();
-        boolean moveAk = true;
-        String fails;
-
-        private boolean at(String s) {
-            log.add(s);
-            if (fails != null && s.startsWith(fails)) throw new IllegalStateException("vendor died at " + s);
-            return true;
-        }
-
-        @Override public boolean pushPullScreenState(int state) { return at("147(" + state + ")"); }
-
-        @Override public boolean kstPrepare(boolean enter, int type) { return at("185(" + enter + "," + type + ")"); }
-
-        @Override public boolean moveAk() {
-            at("7");
-            return moveAk;
-        }
-
-        @Override public boolean moveAkTriggerSet(boolean on) { return at("15(2," + on + ")"); }
-
-        @Override public float[] rotationInfo() { at("142"); return null; }
-
-        @Override public boolean rotate(int direction, float angle) { return at("134"); }
-
-        @Override public int gameOption() { at("77"); return 1; }
-
-        @Override public int[] gameProp() { at("148"); return new int[] {1, 0, 0}; }
-
-        @Override public int pictureMode() { at("34"); return 1; }
-    }
-
-    /**
      * The texts the stock vendor answers. v1.3.38 (libxgimi e1339920, X50 and TITAN: NimbleOpt_Process builds the list
      * with cJSON from std::to_string, so count and every id are JSON strings; the status streams isAtPosition as one raw
      * byte 0 or 1); the two empty answers were read live from an X50 on v1.3.38 (ProjectorFocusManager 111 and 121).
@@ -178,85 +140,12 @@ public final class GeometryTest {
 
     public static void main(String[] a) throws Exception {
         session();
-        owed();
         game();
         rotation();
         lensMemory();
         argSpec();
         LensRecall.run(new File(a[0]));
         CHECK.done();
-    }
-
-    // ------------------------------------------------------------------ closes a dead process owed (GeometryOwed)
-
-    static void owed() throws Exception {
-        GeometryOwed.install(new OwedCalls(new OwedCalls.Memory()));
-        PlainGeo g = new PlainGeo();
-        ok("owed: nothing owed on a fresh store", !GeometryOwed.any());
-        eq("owed: a settle with nothing owed sends nothing", 0, GeometryOwed.settle(g, GeometryOwed.owes()));
-        ok("owed: ... and no call", g.log.isEmpty());
-        // a full window round leaves nothing owed
-        GeometrySession k = new GeometrySession(g, GeometrySession.Kind.KEYSTONE);
-        k.open();
-        ok("owed: an open window owes 147(0)", GeometryOwed.owed(GeometryOwed.SCREEN));
-        ok("owed: ... and 15(2, true) for the paused move AK", GeometryOwed.owed(GeometryOwed.MOVE_AK));
-        ok("owed: no 185 before a key", !GeometryOwed.owed(GeometryOwed.prepare(0)));
-        k.key();
-        ok("owed: the first key owes 185(false, 0)", GeometryOwed.owed(GeometryOwed.prepare(0)));
-        k.close();
-        ok("owed: a closed window owes nothing", !GeometryOwed.any());
-        // the process dies with the corner page open after a key: the next start sends the stock hide order
-        k = new GeometrySession(g, GeometrySession.Kind.KEYSTONE);
-        k.open();
-        k.key();
-        g.log.clear();
-        PlainGeo next = new PlainGeo();                              // the vendor as the next process finds it
-        eq("owed: settle after a dead corner page: no failure", 0, GeometryOwed.settle(next, GeometryOwed.owes()));
-        eq("owed: 185(false, 0), 15(2, true), 147(0) in the KeyStoneWind hide order",
-                Arrays.asList("185(false,0)", "15(2,true)", "147(0)"), next.log);
-        ok("owed: all paid after the settle", !GeometryOwed.any());
-        next.log.clear();
-        GeometryOwed.settle(next, GeometryOwed.owes());
-        ok("owed: a second settle sends nothing", next.log.isEmpty());
-        // a vendor that is not up yet: the failed close keeps its marker, the others are paid
-        GeometryOwed.owe(GeometryOwed.prepare(2));
-        GeometryOwed.owe(GeometryOwed.SCREEN);
-        next.fails = "185(false,2)";
-        eq("owed: one failed call counted", 1, GeometryOwed.settle(next, GeometryOwed.owes()));
-        ok("owed: the failed 185(false, 2) stays owed", GeometryOwed.owed(GeometryOwed.prepare(2)));
-        ok("owed: the 147(0) that went out is paid", !GeometryOwed.owed(GeometryOwed.SCREEN));
-        next.fails = null;
-        next.log.clear();
-        GeometryOwed.settle(next, GeometryOwed.owes());
-        eq("owed: the retry sends only what is still owed", Arrays.asList("185(false,2)"), next.log);
-        // a page that opened after the settle was queued is left alone (its own close settles the vendor)
-        int queued = GeometryOwed.owes();
-        GeometrySession r = new GeometrySession(g, GeometrySession.Kind.ROTATION);
-        r.open();
-        next.log.clear();
-        eq("owed: settle skipped while a newer page is open", 0, GeometryOwed.settle(next, queued));
-        ok("owed: ... sends nothing", next.log.isEmpty());
-        ok("owed: ... and the open page still owes its 147(0)", GeometryOwed.owed(GeometryOwed.SCREEN));
-        r.close();
-        ok("owed: the page's own close pays", !GeometryOwed.any());
-        // a close that throws keeps exactly its own marker
-        k = new GeometrySession(g, GeometrySession.Kind.KEYSTONE);
-        k.open();
-        k.key();
-        g.fails = "15(2,true)";
-        boolean threw = false;
-        try {
-            k.close();
-        } catch (IllegalStateException e) {
-            threw = true;
-        }
-        g.fails = null;
-        ok("owed: the failed close is thrown", threw);
-        ok("owed: 185(false, 0) went out: paid", !GeometryOwed.owed(GeometryOwed.prepare(0)));
-        ok("owed: the failed 15(2, true) stays owed", GeometryOwed.owed(GeometryOwed.MOVE_AK));
-        ok("owed: 147(0) went out: paid", !GeometryOwed.owed(GeometryOwed.SCREEN));
-        GeometryOwed.settle(g, GeometryOwed.owes());
-        ok("owed: settled", !GeometryOwed.any());
     }
 
     // ------------------------------------------------------------------ the window session (KeyStoneWind / RotateWind)
