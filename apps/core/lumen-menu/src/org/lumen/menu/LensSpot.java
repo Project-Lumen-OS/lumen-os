@@ -42,7 +42,7 @@ public final class LensSpot {
         boolean desk = putMode == 0 || putMode == 2;
         float xPlus = h[desk ? 1 : 0], xMinus = h[desk ? 0 : 1];
         float yPlus = v[desk ? 0 : 1], yMinus = v[desk ? 1 : 0];
-        return new LensSpot(xPlus > 0 ? xPlus : -xMinus, yPlus > 0 ? yPlus : -yMinus, motion);
+        return new LensSpot(xPlus > 0 ? xPlus : 0f - xMinus, yPlus > 0 ? yPlus : 0f - yMinus, motion);
     }
 
     /** Both axes in one word, null = this axis did not answer. */

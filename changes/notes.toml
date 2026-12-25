@@ -81,6 +81,31 @@ en = "Projection with Auto switched on: Table, Ceiling and Rear projection start
 ru = "Проекция при включённом «Авто»: стол, потолок и обратная проекция считаются от того, как проектор стоит сейчас, а не от старого положения."
 
 [[note]]
+id = "lens-place"
+day = "2026-12-26"
+for = "x50 titan rs30"
+from = "lens-motors-1226.md"
+en = "Zoom and shift, Position: the frame shows where the lens really is and follows it until it stands, also after a reset. A line says when the lens moves, is at the edge or did not move."
+ru = "Масштаб и сдвиг, «Положение»: рамка показывает, где объектив на самом деле, и следует за ним до остановки, в том числе после сброса. Подпись говорит, что объектив движется, стоит у края или не сдвинулся."
+short = ["Lens position is shown as it is.", "Положение объектива показывается верно."]
+
+[[note]]
+id = "screen-shift-place"
+day = "2026-12-26"
+for = "rs30"
+from = "lens-motors-1226.md"
+en = "Screen shift shows where the picture stands and which way it can still go, and says when the projector turns."
+ru = "«Сдвиг изображения» показывает, где стоит картинка и куда её ещё можно сдвинуть, и сообщает, когда поворачивается сам проектор."
+
+[[note]]
+id = "one-mover"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei"
+from = "lens-motors-1226.md"
+en = "While auto keystone runs, manual focus, zoom and corners wait for its end and no longer disturb it."
+ru = "Пока идёт автокоррекция трапеции, ручной фокус, масштаб и углы ждут её конца и больше ей не мешают."
+
+[[note]]
 id = "menu-addresses"
 day = "2026-12-26"
 for = "all -jmgo -dangbei"
