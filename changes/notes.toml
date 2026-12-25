@@ -348,6 +348,38 @@ en = "The menu no longer calls a picture mode Standard: the system of XGIMI has 
 ru = "Меню больше не называет режим изображения «Стандарт»: в системе XGIMI у этого проектора такого режима нет."
 
 [[note]]
+id = "reset-asks"
+day = "2026-12-26"
+for = "hb"
+from = "gmpf-menu-1226.md"
+en = "Reset picture settings and Reset all picture settings ask first now."
+ru = "Сброс настроек изображения и сброс всех настроек изображения теперь сначала спрашивают."
+
+[[note]]
+id = "hdmi-rows"
+day = "2026-12-26"
+for = "hb"
+from = "gmpf-menu-1226.md"
+en = "The menu hides the rows of HDMI and of the game mode while no HDMI input is on screen, and the tiles say which input and which game mode is on."
+ru = "Меню скрывает строки HDMI и игрового режима, пока на экране нет входа HDMI, а плитки показывают, какой вход и какой игровой режим включены."
+
+[[note]]
+id = "picture-refused"
+day = "2026-12-26"
+for = "z9x rs20 t10"
+from = "gmpf-menu-1226.md"
+en = "When the projector refuses a change of a picture setting, the menu says so."
+ru = "Если проектор не принял настройку изображения, меню об этом говорит."
+
+[[note]]
+id = "vendor-restart"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura"
+from = "gmpf-menu-1226.md"
+en = "When a part of the XGIMI system restarts by itself, picture modes, the game mode, HDR and eARC are followed again at once."
+ru = "Если часть системы XGIMI сама перезапустилась, режимы изображения, игровой режим, HDR и eARC снова отслеживаются сразу."
+
+[[note]]
 id = "game-over"
 day = "2026-12-24"
 for = "x50 titan rs30 mira aura"

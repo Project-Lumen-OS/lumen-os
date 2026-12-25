@@ -11,7 +11,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * The stock of the HIDL gmpf projectors (Z9X, RS 20 line, T10) in the common menu: its refusals before a press, in the order of
+ * The stock of the HIDL gmpf projectors (Z9X, RS 20, T10) in the common menu: its refusals before a press, in the order of
  * its handlers (SettingMutexManager, common.json; {@link PanelRules}), and its questions. Plain Java.
  */
 final class HidlStock implements GmpfStock {

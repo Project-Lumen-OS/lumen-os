@@ -28,7 +28,7 @@ import org.lumen.projector.picture.ContrastHold;
 import java.util.function.Consumer;
 
 /**
- * What only the HIDL gmpf projectors (Z9X, RS 20 line, T10) have in the menu: 3D with the two options for it, Ultra 120 Hz, AI
+ * What only the HIDL gmpf projectors (Z9X, RS 20, T10) have in the menu: 3D with the two options for it, Ultra 120 Hz, AI
  * contrast, super resolution, the sound enhancement and the volume leveling; and their stock's own calls around Boost and the
  * restore of the picture.
  */
