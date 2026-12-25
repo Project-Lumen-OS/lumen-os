@@ -24,8 +24,13 @@ plugins {
     id("lumen.robolectric")
 }
 
-lumen.classes("main", listOf("apps/LumenProjector/host/activity/src", "apps/LumenProjector/core/src", "apps/core/lumen-menu/src",
-    "vendors/xgimi/hal/mt9681-aidl/src").map(lumen.gsi::resolve), "org/lumen/menu/LensPulse.java",
+val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.resolve(it).listFiles()!!.sorted() }
+    .filter { it.resolve("module.conf").isFile }
+val plain = modules.map { it.resolve("src") }.filter { it.isDirectory }
+
+// the sequences of the MT9681 family name its picture and HDMI tables, which are in the shared modules
+lumen.classes("main", listOf("apps/LumenProjector/host/activity/src", "apps/LumenProjector/core/src",
+    "vendors/xgimi/hal/mt9681-aidl/src").map(lumen.gsi::resolve) + plain, "org/lumen/menu/LensPulse.java",
     *listOf("DirectLens", "GeometryOwed", "LensFollow", "LensHold", "LensOpen", "PanTiltMove", "Sequences", "Zoom")
         .map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),
     *listOf("GeometryOwner", "HeldMotor", "OwedCalls", "Placement", "Way", "ZoomScale").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
@@ -65,9 +70,7 @@ tasks.named<Test>("test") {
 // the cards and the power key reach the menu, and the menu reaches into most of the shared modules
 val core = lumen.gsi.resolve("apps/LumenProjector/core")
 val host = lumen.gsi.resolve("apps/LumenProjector/host/activity")
-val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.resolve(it).listFiles()!!.sorted() }
-    .filter { it.resolve("module.conf").isFile }
-lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory } + core.resolve("src")
+lumen.androidClasses(plain + core.resolve("src")
     + host.resolve("src") + listOf("mt9681-aidl", "gmpf", "hidl-gmpf").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") },
     "org/lumen/projector/video/VideoCards.java", "org/lumen/projector/video/VideoFormat.java",
     "org/lumen/projector/eye/EyeKeys.java", "org/lumen/projector/power/LevelLoan.java",
