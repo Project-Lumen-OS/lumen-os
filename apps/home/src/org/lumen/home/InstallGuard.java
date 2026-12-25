@@ -17,7 +17,7 @@ import java.util.function.UnaryOperator;
  *
  * The rule is the installer's own (org.lumen.dsuinstall InstallLock.writing): the system runs as the installer's
  * trial (ro.gsid.image_running=1) and the installer's state is "installing". Plain rules host-tested:
- * test/install/run.sh.
+ * InstallGuardTest.
  */
 public final class InstallGuard {
     static final String PROP_RUNNING = "ro.gsid.image_running";

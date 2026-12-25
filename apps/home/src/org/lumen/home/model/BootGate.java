@@ -9,7 +9,7 @@ import java.util.ArrayList;
  * be read: Home's prefs, caches, TMDB files and the providers of other apps come with the unlock. Until then Home
  * shows the saved last screen (device protected) and nothing else; every step that needs the credential protected
  * storage waits here and runs once, in the order asked, when the user is unlocked. One per process (App); pure Java
- * (host test test/home2 BootGateTest).
+ * (host test BootGateTest).
  */
 public final class BootGate {
     /** HomeActivity's start: everything at once / the saved screen until the unlock / a plain field until the unlock. */

@@ -13,7 +13,7 @@ import java.util.concurrent.ThreadFactory;
  * Home's background work split by what it waits for, one thread per lane, so a slow network answer never holds up the
  * screen's data. {@link #LOAD}: the snapshot and the data of the screen (apps, Continue, inputs, cached showcase), local
  * reads only. {@link #NET}: everything that waits for a server (weather, the TMDB showcase); a fetch already queued or
- * running under the same key is not stacked again ({@link #once}). Pure Java (host test test/home2 lanes()).
+ * running under the same key is not stacked again ({@link #once}). Pure Java (host test HomeModelTest).
  */
 public final class Lanes {
     public static final String LOAD = "load", NET = "net";

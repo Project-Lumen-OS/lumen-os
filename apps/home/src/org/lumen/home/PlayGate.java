@@ -17,7 +17,7 @@ import android.util.Log;
  * AddAccountWithTypeActivity, account type com.google) instead of Play.
  *
  * Without GET_ACCOUNTS_PRIVILEGED (signature|privileged, Home is platform-signed) Home cannot see the accounts
- * and opens Play as before. Plain rules host-tested: test/play/run.sh.
+ * and opens Play as before. Tests: PlayGateTest.
  */
 public final class PlayGate {
     static final String PLAY = "com.android.vending";

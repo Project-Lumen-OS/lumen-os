@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.function.ToLongFunction;
 
 /**
- * Which Open-Meteo geocoding searches a typed city name needs (pure Java, test/weather/run.sh). The service matches
+ * Which Open-Meteo geocoding searches a typed city name needs (pure Java, CitySearchTest). The service matches
  * a name only in the language it is asked in (plus English): "Москва" with language=en finds nothing, and
  * transliterations people type ("Ekaterinburg", "Rostov-na-Donu", "Sankt-Peterburg") match no Latin name at all.
  * So: the UI language first; a Cyrillic name also in its own language; a Latin name that found no real city

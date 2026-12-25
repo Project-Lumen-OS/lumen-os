@@ -16,7 +16,7 @@ import java.util.List;
  * The last screen's data, kept so the next start draws it at once (Lumen Home 1.x did this, Home 2.0 had lost it):
  * magic, version, the stamp of the APK build (resource ids inside are valid only for that build) and the UI locale,
  * then every list of {@link HomeData} with every card field. {@link #same} says whether fresh data would change
- * anything on screen. Pure Java (host test test/home2 snapshot()); the file is data/SnapshotFile.
+ * anything on screen. Pure Java (host test HomeModelTest); the file is data/SnapshotFile.
  */
 public final class HomeSnapshot {
     private HomeSnapshot() {}
