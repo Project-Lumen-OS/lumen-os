@@ -1,0 +1,223 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.parts.lensmemory;
+
+import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.ProjectorFeatures.LensList;
+import org.lumen.menu.ResultKind;
+import org.lumen.projector.parts.zoom.WalkingLens;
+
+/** The stored positions of the lens: the list as each firmware writes it, the names, the six places, and one move at a time. */
+public final class LensMemoryTest {
+    private static final String SAVE = "lensCreate[", OPTION = LensMemory.NO_AF, COPY = LensMemory.SNAP;
+
+    private final WalkingLens vendor = new WalkingLens();
+    private final LensMemory memory = new LensMemory(vendor.memory);
+    private final List<String> sent = vendor.sent;
+
+    private static String entry(Object id, String name) { return "{\"id\":" + id + ",\"name\":\"" + name + "\"}"; }
+
+    private static String list(String... entries) { return "{\"count\":" + entries.length + ",\"memories\":[" + String.join(",", entries) + "]}"; }
+
+    // ------------------------------------------------------------------ what the vendor writes
+    /** 1.2.64 writes numbers, 1.3.38 writes texts. */
+    @Test
+    void bothFirmwaresHaveTheirList() throws Exception {
+        for (String text : new String[] {list(entry(1, "Sofa"), entry(3, "Bed")), "{\"count\":\"2\",\"memories\":[" + entry("\"1\"", "Sofa") + "," + entry("\"3\"", "Bed") + "]}"}) {
+            vendor.list = text;
+            assertThat(memory.list().toString()).isEqualTo("[1:Sofa, 3:Bed]");
+        }
+        for (String none : new String[] {"", "{", "[1]", "not json", "{\"count\":0}", "{\"count\":\"0\",\"memories\":[]}"}) {
+            vendor.list = none;
+            assertWithMessage(none).that(memory.list()).isEmpty();
+        }
+        vendor.list = list(entry(0, "zero"), entry(1000, "far"), "{\"name\":\"nobody\"}", "5", entry("\"x\"", "text"), entry("\"\"", "empty"), "{\"id\":2}");
+        assertWithMessage("what could not be sent back").that(memory.list().toString()).isEqualTo("[2:]");
+    }
+
+    /** 1.3.38 writes its yes as a raw byte. */
+    @Test
+    void whereTheLensStands() throws Exception {
+        String at = "{\"curID\":3,\"isAtPosition\":";
+        String[] yes = {at + "\u0001}", at + "true}"};
+        String[] no = {at + "\u0000}", at + "false}", "{\"curID\":-1,\"isAtPosition\":\u0000}", "garbage", "", null};
+        for (String s : yes) {
+            vendor.status = s;
+            assertWithMessage(s).that(memory.current()).isEqualTo(3);
+        }
+        for (String s : no) {
+            vendor.status = s;
+            assertWithMessage(s).that(memory.current()).isEqualTo(-1);
+        }
+    }
+
+    // ------------------------------------------------------------------ names and places
+    @Test
+    void aNewPositionGetsTheNextNumber() throws Exception {
+        vendor.list = list(entry(1, "Sofa"), entry(3, "Bed"));
+        assertThat(memory.create(" Wall ")).isEqualTo(LensMemory.Save.DONE);
+        assertThat(sent).containsExactly(SAVE + "4, {\"id\":4,\"name\":\"Wall\"}]");
+        sent.clear();
+        assertThat(memory.create("   ")).isEqualTo(LensMemory.Save.EMPTY_NAME);
+        assertThat(memory.create(" Sofa ")).isEqualTo(LensMemory.Save.TAKEN_NAME);
+        assertThat(sent).isEmpty();
+        vendor.refused.add(SAVE + "4, {\"id\":4,\"name\":\"Desk\"}]");
+        assertThat(memory.create("Desk")).isEqualTo(LensMemory.Save.REFUSED);
+    }
+
+    /** Old firmwares write a name into their list as it is, so a quote in it would break the list of all. */
+    @Test
+    void aNameIsShortAndCannotBreakTheList() throws Exception {
+        assertThat(LensMemory.clean(" a\nb\u0007\"\\c ")).isEqualTo("abc");
+        assertThat(LensMemory.clean("abcdefghijklmnopqrstuvwxyz0123456789")).hasLength(LensMemoryHal.NAME_MAX);
+        assertThat(LensMemory.clean(null)).isEmpty();
+        assertThat(LensMemory.json(1, "a\"b\\c", null)).isEqualTo("{\"id\":1,\"name\":\"a\\\"b\\\\c\"}");
+        assertThat(LensMemory.json(LensMemoryHal.ID_MAX, "é".repeat(LensMemoryHal.NAME_MAX), LensMemory.UPDATE_ALL).length()).isAtMost(LensMemoryHal.JSON_MAX);
+    }
+
+    @Test
+    void sixPositionsAreAll() throws Exception {
+        String[] all = new String[LensMemoryHal.SLOTS];
+        for (int i = 0; i < all.length; i++) all[i] = entry(i + 1, "P" + i);
+        vendor.list = list(all);
+        assertThat(memory.create("Seventh")).isEqualTo(LensMemory.Save.FULL);
+        vendor.list = list(java.util.Arrays.copyOf(all, all.length - 1));
+        assertThat(memory.create("Sixth")).isEqualTo(LensMemory.Save.DONE);
+        vendor.list = list(entry(LensMemoryHal.ID_MAX, "Last"));
+        assertThat(memory.create("No number left")).isEqualTo(LensMemory.Save.FULL);
+    }
+
+    /** What an old mistake left on projectors: six saves under one number. Each can be seen and deleted. */
+    @Test
+    void sixSavesUnderOneNumberCanBeDeletedOneByOne() throws Exception {
+        vendor.list = list(Collections.nCopies(6, entry("\"1\"", "Position 1")).toArray(new String[0]));
+        assertThat(memory.list()).hasSize(6);
+        assertThat(memory.delete(memory.list().get(5))).isTrue();
+        assertThat(sent).containsExactly("lensDelete[1]");
+    }
+
+    @Test
+    void aRenameAndANewSaveOfAPosition() throws Exception {
+        vendor.list = list(entry(1, "Sofa"), entry(3, "Bed"));
+        LensMemory.Entry sofa = memory.list().get(0);
+        assertThat(memory.rename(sofa, "Bed")).isEqualTo(LensMemory.Save.TAKEN_NAME);
+        assertThat(memory.rename(sofa, " ")).isEqualTo(LensMemory.Save.EMPTY_NAME);
+        assertThat(sent).isEmpty();
+        assertThat(memory.rename(sofa, "Sofa")).isEqualTo(LensMemory.Save.DONE);
+        assertThat(memory.update(sofa)).isTrue();
+        assertThat(sent).containsExactly("lensUpdate[1, {\"id\":1,\"name\":\"Sofa\",\"option\":\"rename_only\"}]", "lensUpdate[1, {\"id\":1,\"name\":\"Sofa\",\"option\":\"update_all\"}]").inOrder();
+    }
+
+    // ------------------------------------------------------------------ one move at a time
+    private static final String GO = "lensApply[3]";
+
+    /** Whoever moves it: the page, or the network API. */
+    @Test
+    void aSecondMoveWaitsForTheFirst() throws Exception {
+        LensRecall network = new LensRecall(new LensMemory(new WalkingLens().memory));
+        List<Object> meanwhile = new ArrayList<>();
+        vendor.list = list(entry(1, "Sofa"));
+        vendor.during = () -> {
+            meanwhile.add(LensMemory.moving());
+            meanwhile.add(memory.recall(1));
+            meanwhile.add(network.lensRecall(1).reason);
+            meanwhile.add(new LensRecall(memory).lensList().moving);
+        };
+        assertThat(memory.recall(3)).isEqualTo(LensMemory.Recall.DONE);
+        assertThat(meanwhile).containsExactly(true, LensMemory.Recall.BUSY, ProjectorFeatures.LensPositions.MOVING, true).inOrder();
+        assertThat(sent).containsExactly(GO);
+        assertThat(LensMemory.moving()).isFalse();
+        vendor.during = () -> { throw new IllegalStateException("the vendor died"); };
+        assertThrows(IllegalStateException.class, () -> memory.recall(3));
+        vendor.during = null;
+        vendor.refused.add(GO);
+        assertThat(memory.recall(3)).isEqualTo(LensMemory.Recall.REFUSED);
+        vendor.refused.clear();
+        assertWithMessage("a move that failed holds nothing").that(memory.recall(3)).isEqualTo(LensMemory.Recall.DONE);
+    }
+
+    @Test
+    void theNetworkSeesTheListAndMovesTheLens() {
+        LensRecall network = new LensRecall(memory);
+        vendor.list = list(entry(1, "Sofa"), entry(3, "Bed"));
+        vendor.status = "{\"curID\":3,\"isAtPosition\":\u0001}";
+        LensList l = network.lensList();
+        assertThat(l.toString()).isEqualTo("[1:Sofa, 3:Bed] at 3");
+        assertThat(l.moving).isFalse();
+        assertThat(network.lensRecall(3).kind).isEqualTo(ResultKind.DONE);
+        assertThat(sent).containsExactly(GO);
+        vendor.refused.add(GO);
+        assertThat(network.lensRecall(3).kind).isEqualTo(ResultKind.FAILED);
+        vendor.during = () -> { throw new IllegalStateException("the vendor died"); };
+        assertThat(network.lensRecall(3).kind).isEqualTo(ResultKind.FAILED);
+    }
+
+    // ------------------------------------------------------------------ Lumen's own copy of a position
+    private final LensMemory.MemoryStore store = new LensMemory.MemoryStore();
+    private final LensMemory copies = new LensMemory(vendor.memory, vendor.lens, store);
+
+    @Test
+    void aCopyComesWithASaveAndGoesWithThePosition() throws Exception {
+        vendor.list = list(entry(3, "Bed"));
+        assertThat(copies.noAutofocus(3)).isFalse();
+        assertThat(copies.create("Wall")).isEqualTo(LensMemory.Save.DONE);
+        assertThat(copies.kept(4)).isTrue();
+        copies.noAutofocus(4, true);
+        assertThat(copies.noAutofocus(4)).isTrue();
+        copies.noAutofocus(4, false);
+        assertThat(store.get(OPTION + 4)).isNull();
+        vendor.optical = 9;
+        LensMemory.Entry bed = new LensMemory.Entry(3, "Bed");
+        assertThat(copies.update(bed)).isTrue();
+        assertThat(LensSnapshot.decode(store.get(COPY + 3)).optical).isEqualTo(9);
+        String copy = store.get(COPY + 3);
+        vendor.optical = 2;
+        copies.rename(bed, "Bedroom");
+        assertThat(store.get(COPY + 3)).isEqualTo(copy);
+        copies.noAutofocus(3, true);
+        vendor.refused.add("lensDelete[3]");
+        assertThat(copies.delete(bed)).isFalse();
+        assertThat(copies.noAutofocus(3)).isTrue();
+        vendor.refused.clear();
+        assertThat(copies.delete(bed)).isTrue();
+        assertThat(store.get(COPY + 3)).isNull();
+        assertThat(store.get(OPTION + 3)).isNull();
+    }
+
+    @Test
+    void aSaveThatTheVendorRefusedLeavesNoCopy() throws Exception {
+        vendor.list = list();
+        vendor.refused.add(SAVE + "1, {\"id\":1,\"name\":\"Desk\"}]");
+        assertThat(copies.create("Desk")).isEqualTo(LensMemory.Save.REFUSED);
+        assertThat(store.get(COPY + 1)).isNull();
+    }
+
+    @Test
+    void aCopyIsReadBackAsItWasWritten() {
+        LensSnapshot all = new LensSnapshot(12, 3, -1, -120, 2400, 55, 6, new int[] {1, 2, 3, 4, 5, 6, 7, 8});
+        LensSnapshot some = new LensSnapshot(4, LensSnapshot.NONE, LensSnapshot.NONE, 0, 0, LensSnapshot.NONE, 7, null);
+        assertThat(all.encode()).isEqualTo("s1;12;3;-1;-120;2400;55;6;1,2,3,4,5,6,7,8");
+        assertThat(some.encode()).isEqualTo("s1;4;-;-;0;0;-;7;-");
+        for (LensSnapshot s : new LensSnapshot[] {all, some}) assertThat(LensSnapshot.decode(s.encode()).encode()).isEqualTo(s.encode());
+        for (String other : new String[] {null, "", "s2;1;2;3;4;5;6;7;-", "s1;1;2;3", "s1;x;2;3;4;5;6;7;-", "s1;1;2;3;4;5;6;7;1,2", "s1;1;2;3;9999;5;6;7;-"}) {
+            assertWithMessage(other).that(LensSnapshot.decode(other)).isNull();
+        }
+    }
+
+    @Test
+    void theHallsAreReadOutOfTheVendorsSentence() {
+        assertThat(LensSnapshot.halls("Hor hall -120, step 3480; ver hall 2400, step 3250")).isEqualTo(new int[] {-120, 2400});
+        assertThat(LensSnapshot.halls("Hor hall -5000, step 0; ver hall 5000, step 9")).isEqualTo(new int[] {-5000, 5000});
+        for (String none : new String[] {null, "", "no Tilt-Shift", "Hor hall 5001, step 1; ver hall 0, step 1", "Hor hall 0, step 1; ver hall -5001, step 1"}) {
+            assertWithMessage(none).that(LensSnapshot.halls(none)).isNull();
+        }
+    }
+}

@@ -3,7 +3,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <activity
-            android:name=".ColorUniformityActivity"
+            android:name="org.lumen.projector.parts.uniformity.ColorUniformityActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"

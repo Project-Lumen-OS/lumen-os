@@ -5,17 +5,14 @@ import android.content.Context;
 import android.os.Bundle;
 
 import org.lumen.projector.ak.AkScreen;
+import org.lumen.projector.ak.Mt9681AkHost;
+import org.lumen.projector.eye.EyeCover;
+import org.lumen.projector.hal.HalThread;
 import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.host.MenuParts;
 import org.lumen.projector.host.ProjectorModules;
 import org.lumen.projector.panel.GameMenuIo;
-import org.lumen.x50.projector.EyeCover;
-import org.lumen.x50.projector.HalThread;
-import org.lumen.x50.projector.Mt9681Keys;
-import org.lumen.x50.projector.Mt9681Menu;
-import org.lumen.x50.projector.Mt9681Modules;
-import org.lumen.x50.projector.Mt9681AkHost;
-import org.lumen.x50.projector.Mt9681GameMenu;
+import org.lumen.projector.panel.Mt9681GameMenu;
 
 import java.io.BufferedReader;
 import java.io.FileReader;

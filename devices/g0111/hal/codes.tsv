@@ -10,7 +10,7 @@
 #   variant<TAB>SUFFIX<TAB>TABLE[<TAB>PROXY] an older firmware's table: rows named ..._SUFFIX are proven against it only
 # columns: interface (stock name; "-" = AIDL meta call, valid on every interface), NAME, code, stock method,
 # args (AIDL signature), kind (get / set / call / meta), apps, source (evidence)
-java	LumenProjector	vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/HalCodes.java
+java	LumenProjector	vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/hal/HalCodes.java
 java	LumenEyeGuard	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/HalCodes.java
 # the X50 rows are proven against the v1.3.38 table: it holds every v1.2.64 row unchanged (code, method, signature) and
 # 53 appended ones, which firmware may receive a call says the call itself (GmpfCall, org.lumen.hal.GmpfFirmware)

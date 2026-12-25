@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.MenuState;
+import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.game.PictureResets;
+import org.lumen.projector.hal.Hal;
+import org.lumen.projector.source.HdmiHal;
+
+import java.util.Set;
+
+/**
+ * One section of the X50 adapter ({@link Mt9681Features}): reads its rows and writes its features with the stock
+ * sequences, on the HAL thread unless noted. A section never sends a call for a feature of another section.
+ */
+public abstract class Mt9681Rows {
+    public final RowsEnv env;
+    public final Hal hal;
+    public final HdmiHal hdmi;
+    public final Mt9681Features.Host host;
+    public final Set<FeatureId> features;
+
+    public Mt9681Rows(RowsEnv env) {
+        this.env = env;
+        this.hal = env.hal;
+        this.hdmi = env.hdmi;
+        this.host = env.host;
+        this.features = env.features;
+    }
+
+    /** Puts its rows into a state that is being read. HAL thread. */
+    public void readRows(MenuState.Builder b) {}
+
+    /** After a write of any section, with its answer. HAL thread. */
+    public void reported(FeatureId feature, String value, Result r) {}
+
+    /** Writes {@code feature} and reads back, or null when the feature is not in this section. */
+    public abstract Result set(FeatureId feature, String value) throws Exception;
+
+    /** Runs {@code action} and reads back, or null when it is not in this section. HAL thread. */
+    public Result run(FeatureId action) throws Exception { return null; }
+
+    public MenuState readNow() { return env.now.get(); }
+
+    public Result check(boolean ok) {
+        MenuState after = readNow();
+        return ok ? Result.done(after) : Result.failed(after);
+    }
+
+    /** A reset of this section (HAL thread) with what the vendor leaves wrong after it ({@link PictureResets}). */
+    Result reset(PictureResets.Part part, PictureResets.Vendor vendor) throws Exception {
+        return check(PictureResets.run(part, env.game, host.game(), vendor));
+    }
+}

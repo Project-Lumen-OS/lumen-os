@@ -11,11 +11,10 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.lumen.projector.game.PictureResets.Part;
 import org.lumen.projector.panel.StockSteps;
-import org.lumen.x50.projector.Mt9681Steps;
 
 /** What a reset leaves behind on every family that has ResetPictureToDefault, over a vendor that does what theirs do. */
 public final class PictureResetsTest {
-    private static final Map<String, GameSteps> FAMILIES = Map.of("MT9681", Mt9681Steps.steps(), "Z9X, RS 20 and T10", StockSteps.hidl(), "Z9X HB", StockSteps.aidl());
+    private static final Map<String, GameSteps> FAMILIES = Map.of("MT9681", Mt9681GameSteps.steps(), "Z9X, RS 20 and T10", StockSteps.hidl(), "Z9X HB", StockSteps.aidl());
     private static final List<Part> WITH_THE_BLACK = List.of(Part.PROFESSIONAL, Part.MODE, Part.ALL);
     private static final int RPG = 2;
     private GameVendor.Lane lane;

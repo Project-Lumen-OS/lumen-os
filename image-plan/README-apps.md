@@ -75,7 +75,7 @@ Each message names the file and the line. Everything that is wrong in one app is
 **Make a part optional.** If several adapters serve it, give it a folder of its own in the folder that the recipe takes with `parts`, as `apps/LumenProjector/parts/zoom`, and write `feature zoom` into the recipes that have it. Nothing else says which files are its own. If it is a part of one adapter, name its files and its rows in `<DIR>.features` beside the folder, one feature and what belongs to it on a line, and `feature NAME` in the recipes of the models that have it. Its activities and permissions are in `manifest/NAME.xml`, a manifest with nothing but what the part adds, and the task puts them into the manifest of the app:
 
 ```
-lens-memory  row:zoom.memory src/org/lumen/x50/projector/LensMemoryActivity.java manifest/lens-memory.xml
+lens-memory  row:zoom.memory src/org/lumen/projector/parts/lensmemory/*.java manifest/lens-memory.xml
 ```
 
 **Make a module.** A folder `apps/core/<name>` with `module.conf`. What it needs in the manifest of an app is in its own `manifest/<name>.xml`: its activities, services, receivers and providers with their guards, the permissions it asks for, its queries. Every app that takes the module gets them, and no app writes them down again.

@@ -4,7 +4,7 @@
     <application>
         <!-- the stock lens memory list (lens_memory), from the menu's zoom.memory row -->
         <activity
-            android:name=".LensMemoryActivity"
+            android:name="org.lumen.projector.parts.lensmemory.LensMemoryActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"

@@ -3,7 +3,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <activity
-            android:name=".SubtitleMaskActivity"
+            android:name="org.lumen.projector.parts.darkscene.SubtitleMaskActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"

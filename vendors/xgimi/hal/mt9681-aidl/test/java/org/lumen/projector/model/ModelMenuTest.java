@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.model;
+
+import static com.google.common.truth.Truth.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.io.ByteArrayInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.lumen.menu.FeatureId;
+import org.lumen.projector.display.Mt9681Stereo;
+import org.lumen.projector.picture.PictureModes;
+
+/** What the MT9681 projectors take from the tables of their model, and what is left when a table does not know the model. */
+public final class ModelMenuTest {
+    private static final String MODES = "picture.mode\tai\t10\tnode\npicture.mode\tmovie\t1\tnode\npicture.color_temp\tstandard\t0\tnode\npicture.color_temp\twarm\t17\tnode\n";
+    /** Two models of one image. */
+    private static final String ROWS = "# a comment\n"
+            + "G0001 G0002\trows\tzoom.move\n"
+            + "G0001 G0002\ttraits\tdolby_modes original_frame\n"
+            + "G0002\tabsent\tkeystone.manual\n"
+            + "G0001 G0002\tpicture.gamut\tnative p3\n"
+            + "G0001 G0002\tpicture.3d\toff sbs\n"
+            + "G0001\tlight\tlamp boost picture.iris picture.dynamic_black\n"
+            + "G0001\tpicture.iris\tf2 f5_5 f7 dynamic\n"
+            + "G0001\tiris_f2_modes\t5 40\n"
+            + "G0001\tlumens_mode.0\t10 9\n"
+            + "G0001\tlumens_mode.16\t1\n";
+
+    @AfterEach
+    void nothingLoaded() { ModelMenu.use(Map.of()); }
+
+    private static void load(String rows) throws IOException {
+        ModelMenu.load(name -> new ByteArrayInputStream((name.equals(ModelMenu.ROWS) ? rows : MODES).getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private static Map<String, ModelMenu> parse(String rows) { return ModelMenu.parse(rows, PictureModes.parse(MODES)); }
+
+    @Test
+    void aModelReadsItsOwnRows() throws IOException {
+        load(ROWS);
+        ModelMenu m = ModelMenu.of("G0002");
+        assertThat(m.has(FeatureId.ZOOM_MOVE)).isTrue();
+        assertThat(m.has(FeatureId.PICTURE_MEMC)).isTrue();
+        assertThat(m.has(FeatureId.SETTINGS_SERIAL)).isFalse();
+        assertThat(m.absent()).containsExactly(FeatureId.KEYSTONE_MANUAL);
+        assertThat(ModelMenu.lacks("G0002", FeatureId.KEYSTONE_MANUAL)).isTrue();
+        assertThat(ModelMenu.lacks("G0001", FeatureId.KEYSTONE_MANUAL)).isFalse();
+        assertThat(m.dolbyModes).isTrue();
+        assertThat(m.originalFrame()).isTrue();
+        assertThat(m.afTips()).isFalse();
+        assertThat(m.aiContrastInHdr()).isFalse();
+        assertThat(m.threeD).containsExactly("off", "sbs").inOrder();
+        assertThat(m.gamut("p3")).isTrue();
+        assertThat(m.gamut("adobe")).isFalse();
+        assertThat(ModelMenu.of(" G0002\n")).isSameInstanceAs(m);
+    }
+
+    @Test
+    void aValueOfTheVendorHasTheNameOfThisTree() throws IOException {
+        load(ROWS);
+        ModelMenu m = ModelMenu.of("G0001");
+        assertThat(m.pictureTokens()).containsExactly("ai", "movie").inOrder();
+        assertThat(m.pictureModes()).isEqualTo(new int[] {10, 1});
+        assertThat(m.pictureToken(1)).isEqualTo("movie");
+        assertThat(m.pictureToken(29)).isNull();
+        assertThat(m.pictureId("movie")).isEqualTo(1);
+        assertThat(m.pictureId("office")).isEqualTo(-1);
+        assertThat(m.offered(10)).isTrue();
+        assertThat(m.offered(5)).isFalse();
+        assertThat(m.colorTempToken(17)).isEqualTo("warm");
+        assertThat(m.colorTempWire("balanced")).isNull();
+        assertThat(m.colorTempToken(-1)).isNull();
+    }
+
+    @Test
+    void theLightIsThatOfTheModel() throws IOException {
+        load(ROWS);
+        StockLight l = StockLight.of("G0001");
+        assertThat(l.rows()).containsExactly(FeatureId.LAMP, FeatureId.BOOST, FeatureId.PICTURE_IRIS, FeatureId.PICTURE_DYNAMIC_BLACK).inOrder();
+        assertThat(StockLight.boost("G0001")).isTrue();
+        assertThat(StockLight.has("G0001", FeatureId.PICTURE_BLACK_TUNING)).isFalse();
+        assertThat(l.irisTokens()).containsExactly("f2", "f5_5", "f7", "dynamic").inOrder();
+        assertThat(l.irisOnlyF2(40)).isTrue();
+        assertThat(l.irisOnlyF2(10)).isFalse();
+        assertThat(l.narrowLight()).isTrue();
+        assertThat(l.lumensMode(9)).isEqualTo(0);
+        assertThat(l.lumensMode(1)).isEqualTo(16);
+        assertThat(l.lumensMode(5)).isEqualTo(-1);
+    }
+
+    /** A model that nobody has read must not get the light of its sister: the vendor would take values that were never checked there. */
+    @Test
+    void aModelWithoutLightRowsHasNoLight() throws IOException {
+        load(ROWS);
+        for (String code : new String[] {"G0002", "G0003", "g0001", "G00011", "", null}) {
+            assertThat(StockLight.of(code)).isNull();
+            assertThat(StockLight.boost(code)).isFalse();
+            assertThat(StockLight.has(code, FeatureId.LAMP)).isFalse();
+        }
+    }
+
+    @Test
+    void anUnknownModelReadsAsTheFirstOfTheImage() throws IOException {
+        load(ROWS);
+        for (String code : new String[] {"G0003", "g0001", "", null}) {
+            assertThat(ModelMenu.of(code)).isSameInstanceAs(ModelMenu.of("G0001"));
+            assertThat(ModelMenu.known(code)).isNull();
+            assertThat(Mt9681Stereo.options(code)).isEmpty();
+        }
+    }
+
+    @Test
+    void withoutItsTablesTheAppOffersNothing() {
+        assertThrows(FileNotFoundException.class, () -> ModelMenu.load(name -> { throw new FileNotFoundException(name); }));
+        ModelMenu m = ModelMenu.of("G0001");
+        assertThat(m.extras()).isEmpty();
+        assertThat(m.pictureModes()).isEmpty();
+        assertThat(m.colorTemp("standard")).isFalse();
+        assertThat(m.dolbyModes).isFalse();
+        assertThat(StockLight.of("G0001")).isNull();
+    }
+
+    @Test
+    void aBrokenTableIsRefusedAndTheOneBeforeStays() throws IOException {
+        load(ROWS);
+        ModelMenu before = ModelMenu.of("G0001");
+        assertThrows(IllegalArgumentException.class, () -> load("G0001\tlight\tlamp\tboost\n"));
+        assertThat(ModelMenu.of("G0001")).isSameInstanceAs(before);
+    }
+
+    @Test
+    void aRowThatTheAppDoesNotUnderstandIsRefused() {
+        for (String bad : new String[] {
+                "G0001\tlight", "G0001\tcolour\tred", "G0001\trows\tzoom.nowhere", "G0001\tabsent\t", "G0001\ttraits\timax",
+                "G0001\tpicture.gamut\tp4", "G0001\tpicture.3d\tsbs sbs", "G0001\tlight\tzoom", "G0001\tpicture.iris\tf2",
+                "G0001\tlight\tpicture.iris", "G0001\tlight\tboost", "G0001\tlight\tpicture.black_tuning",
+                "G0001\tlight\tlamp picture.iris\nG0001\tpicture.iris\tf9",
+                "G0001\trows\tzoom.move\nG0001 G0002\trows\tzoom.move",
+                "G0001\tlight\tlamp picture.iris\nG0001\tpicture.iris\tf2 f5_5 f7\nG0001\tlumens_mode.0\t10\nG0001\tlumens_mode.1\t10",
+                "G0001\tlight\tlamp picture.iris\nG0001\tpicture.iris\tf2 f5\nG0001\tlumens_mode.0\t10",
+                "G0001\tlight\tlamp\nG0001\tiris_f2_modes\toffice"}) {
+            assertThrows(IllegalArgumentException.class, () -> parse(bad), bad);
+        }
+    }
+
+    /** The motors and the corners of a projector whose own files nobody has read stay untouched, whatever its tables say. */
+    @Test
+    void theRefusalOnTheWireNeedsNoTable() {
+        for (String call : new String[] {"zoomControl", "setTiltShiftMove", "setProjectorPutMode", "setAutoReverse", "setCorrectKeystoneFullPiont", "correctKeystoneReset"}) {
+            assertThat(ModelMenu.refusesCall("G0153", call)).isTrue();
+            assertThat(ModelMenu.refusesCall(" G0153 ", call)).isTrue();
+            assertThat(ModelMenu.refusesCall("G0111", call)).isFalse();
+            assertThat(ModelMenu.refusesCall(null, call)).isFalse();
+        }
+        assertThat(ModelMenu.refusesCall("G0153", "setPictureMode")).isFalse();
+    }
+}

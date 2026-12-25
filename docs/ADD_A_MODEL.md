@@ -237,7 +237,7 @@ speaks. `hal_transport` in `[device]` is `hidl` or `aidl`, and a third way is a 
 **6. Give models with one interface their optional parts.** Not before the second model has less or more than the first. There are two ways, and the first is the better one:
 
 - A part that more than one adapter serves is a folder in `apps/LumenProjector/parts`, and `feature <part>` in a recipe takes it.
-- A part of one adapter stays in its folder. `vendors/xgimi/hal/mt9681-aidl.features` says which files belong to which part, and which row of the menu it is for. Each family there has a file `app/LumenProjector.parts` with its line `feature`, and beside it in `app/parts` a class `Parts` with the same parts for
+- A part of one adapter stays in the folder of that adapter, for example `vendors/xgimi/hal/mt9681-aidl/src/org/lumen/projector/parts/zoom`. `vendors/xgimi/hal/mt9681-aidl.features` says which files belong to which part, and which row of the menu it is for. Each family there has a file `app/LumenProjector.parts` with its line `feature`, and beside it in `app/parts` a class `Parts` with the same parts for
   the code. `PartsTest` in `./gradlew :LumenProjector:check` compares the two. A family with another list needs a word of its own for `projector`.
 
 **7. Choose the recipe.** Take the one of the nearest chip: `x50` and `rs30` are for 64 and 32 bit on the MT9681. What is XGIMI's in `x50` stands behind the flag `xgimi`. Without this flag two rows mean JMGO, `include model_steps` and the last check, and so does `include jmgo` in

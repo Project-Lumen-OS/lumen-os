@@ -10,11 +10,11 @@ home screen, Google's Cast receiver (`sys.AndroidBoot`). What this family puts i
 `Mt9681Keys` and `Mt9681Menu`. `KeyReceiver` and `SourceReceiver` of this package are empty: older images name them. Nothing opens over LumenEyeGuard's
 cover (`EyeCover`). `test/run.sh` has the host checks.
 
-**What only some models have is a part of its own** (`ModelPart`): colour uniformity, RS-232, the dynamic black page, the light level
+**What only some models have is a part of its own** (`Mt9681Part`): colour uniformity, RS-232, the dynamic black page, the light level
 at F5.5 and F7, Boost, high altitude, lens memory, pan and tilt, zoom, corners, rotation. The files of a part, its vendor calls, texts and
 manifest entries are one feature of the recipe (`../mt9681-aidl.features`), so an app without the part
 has nothing of it. A family names its parts twice, side by side: `<family>/app/LumenProjector.parts` for the recipe and
-`<family>/app/parts/.../Parts.java` for the code (`PartsTest` compares them). Shared code asks `ModelParts` and never a part by its name.
+`<family>/app/parts/.../Parts.java` for the code (`PartsTest` compares them). Shared code asks `Mt9681Parts` and never a part by its name.
 A menu that shows the row of a part that the app does not have, or the other way round, is refused when the app is put together
 ([README-apps.md](../../../../image-plan/README-apps.md)). A new part: its class `XPart`, its client `XGmpf extends Gmpf` for calls of its own,
 `manifest/<part>.xml`, a line in the table, and its name in the families that have it.

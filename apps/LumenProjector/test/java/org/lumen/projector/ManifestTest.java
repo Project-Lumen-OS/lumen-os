@@ -78,7 +78,7 @@ public final class ManifestTest {
     @Test
     public void theMt9681AppHasTheWindowOfTheEyeCard() throws Exception {
         for (File m : projectors(true)) {
-            Element card = activity(m, MT9681 + ".EyeCardActivity");
+            Element card = activity(m, "org.lumen.projector.eye.EyeCardActivity");
             assertWithMessage("a cover under it stays on").that(of(card, "theme")).isEqualTo(of(activity(m, "org.lumen.projector.ui.PanelActivity"), "theme"));
             assertWithMessage("other apps").that(of(card, "exported")).isEqualTo("false");
             assertWithMessage("a task of its own").that(of(card, "taskAffinity")).isEqualTo("org.lumen.x50.projector.eye");

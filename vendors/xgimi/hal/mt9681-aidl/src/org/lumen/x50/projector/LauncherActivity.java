@@ -4,6 +4,7 @@ package org.lumen.x50.projector;
 import android.app.Activity;
 import android.os.Bundle;
 
+import org.lumen.projector.model.Unit;
 import org.lumen.projector.panel.QuickPanel;
 
 /**

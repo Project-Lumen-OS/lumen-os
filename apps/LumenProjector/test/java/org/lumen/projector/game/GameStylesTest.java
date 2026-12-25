@@ -14,7 +14,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lumen.projector.panel.StockSteps;
-import org.lumen.x50.projector.Mt9681Steps;
 
 /**
  * The style of the game picture and the rows of the picture settings: they say what is on the screen, on every family with a game menu, over a vendor
@@ -22,7 +21,7 @@ import org.lumen.x50.projector.Mt9681Steps;
  */
 public final class GameStylesTest {
     private static final int SDR = 0, RPG = 2, RTS = 3, SHARPNESS = 3, GREEN = 5;
-    private static final Map<String, GameSteps> FAMILIES = Map.of("MT9681", Mt9681Steps.steps(), "Z9X, RS 20 and T10", StockSteps.hidl(), "Z9X HB", StockSteps.aidl());
+    private static final Map<String, GameSteps> FAMILIES = Map.of("MT9681", Mt9681GameSteps.steps(), "Z9X, RS 20 and T10", StockSteps.hidl(), "Z9X HB", StockSteps.aidl());
     private GameVendor.Lane lane;
     private GameVendor vendor;
 

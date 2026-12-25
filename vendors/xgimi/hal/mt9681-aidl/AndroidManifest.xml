@@ -39,7 +39,7 @@
         <!-- The switch of the eye protection over LumenEyeGuard's cover (EyeCover): the only screen that opens there.
              Translucent, so the cover stays started under it. -->
         <activity
-            android:name=".EyeCardActivity"
+            android:name="org.lumen.projector.eye.EyeCardActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
@@ -73,7 +73,7 @@
             </intent-filter>
         </receiver>
         <provider
-            android:name=".Mt9681SetupBridge"
+            android:name="org.lumen.projector.setup.Mt9681SetupBridge"
             android:authorities="org.lumen.projector.setupbridge"
             android:exported="true"
             android:permission="org.lumen.projector.permission.SETUP_BRIDGE" />
