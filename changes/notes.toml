@@ -49,9 +49,9 @@ id = "keystone-after-move"
 day = "2026-12-26"
 for = "mira aura t10"
 from = "geometry-rows-1225.md"
-en = "The Keystone page has the switch Keystone after a move, as the system of XGIMI does."
-ru = "На странице трапеции появился переключатель «Трапеция после перемещения», как в системе XGIMI."
-short = ["Keystone after a move.", "Трапеция после перемещения."]
+en = "The Keystone page has the switch Auto keystone after moving, as in the system of XGIMI."
+ru = "На странице трапеции появился переключатель «Автокоррекция трапеции после перемещения», как в системе XGIMI."
+short = ["Auto keystone after moving.", "Автокоррекция трапеции после перемещения."]
 
 [[note]]
 id = "remote-focus-picture"
