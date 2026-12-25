@@ -1,0 +1,3 @@
+- X50, TITAN, RS30, MIRA, AURA: the picture of an HDMI input comes up sooner after you choose it. The HDMI app now tells the projector at once which input it shows, before Lumen asked it once a second. Checked by tests, not yet on a projector.
+- X50, TITAN, RS30, MIRA, AURA: the messages of the HDMI input ("No input", "Setup is still running") come on the card of Lumen, no longer as plain Android messages. Checked by tests, not yet on a projector.
+- Play 6: with "HDMI devices off with the projector" switched on in the settings of Android, the projector now goes to sleep when the HDMI device that you watch turns off, as the other models do. Checked by tests, not yet on a projector.

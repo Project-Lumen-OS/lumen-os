@@ -143,6 +143,15 @@ en = "The sleep timer has the same choices everywhere: 15 minutes to 2 hours, or
 ru = "У таймера сна везде один и тот же выбор: от 15 минут до 2 часов или своё время до 4 часов. Он в «Все настройки», «Общие», и в меню питания."
 short = ["Sleep timer up to 4 hours.", "Таймер сна до 4 часов."]
 
+[[note]]
+id = "hdmi-picture-sooner"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura"
+from = "input-window-1226.md"
+en = "The picture of an HDMI input comes up sooner after you choose it, and the messages of the HDMI input look like all others."
+ru = "Картинка входа HDMI появляется быстрее после выбора, а сообщения этого входа выглядят так же, как все остальные."
+short = ["HDMI picture comes up sooner.", "Картинка HDMI появляется быстрее."]
+
 # ---------------------------------------------------------------- since the betas of 19 December
 [[note]]
 id = "for-good"

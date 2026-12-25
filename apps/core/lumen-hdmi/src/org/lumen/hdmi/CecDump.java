@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
  * timer of its own. Blocks up to {@link #WAIT_MS}: call it off the main thread.
  */
 public final class CecDump {
+    private static final String TAG = "LumenHdmi";
     /** The dump of a busy system_server can stall: the read gives up after this long. */
     static final long WAIT_MS = 2_000L;
     /** More than the framework ever writes (250 history lines and the device list). */
@@ -66,7 +67,7 @@ public final class CecDump {
             }
             return sb.toString();
         } catch (Throwable t) {
-            Log.w(HdmiRelink.tag(), "hdmi_control dump: " + t);
+            Log.w(TAG, "hdmi_control dump: " + t);
             return null;
         } finally {
             if (pipe != null) {
