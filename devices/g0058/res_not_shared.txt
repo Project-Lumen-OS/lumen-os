@@ -7,8 +7,8 @@ res/values*/strings_sound.xml	Z9X sound chain texts; Play 6 sound rows have thei
 res/values*/strings_game.xml	Z9X game speed and console texts; Play 6 game rows have their own text in strings_p6.xml
 res/values*/strings_ak.xml	decided when the AK overlay is ported (P2)
 res/values*/strings_dream.xml	decided when the dreams are ported (P2)
-res/drawable/brand_icon_projector.xml	single source apps/core/lumen-ui/share/brand (brand/sync.sh), not in FILES
-res/drawable/brand_banner_projector.xml	single source apps/core/lumen-ui/share/brand (brand/sync.sh), not in FILES
+res/drawable/brand_icon_projector.xml	single source apps/core/lumen-ui/share/brand (tools/brand/gen_drawables.py), not in FILES
+res/drawable/brand_banner_projector.xml	single source apps/core/lumen-ui/share/brand (tools/brand/gen_drawables.py), not in FILES
 res/xml/dream_clock.xml	dreams (P2)
 res/values*/strings_pro.xml	Z9X 1.0.4 professional picture page; the Play 6 picture rows have their own text in strings_p6.xml
 res/values*/strings_stock.xml	Z9X 1.0.4 stock features (HDMI, zoom and shift, rotation, power on, guide); Play 6 rows have their own text in strings_p6.xml

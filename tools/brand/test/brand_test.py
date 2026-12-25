@@ -75,13 +75,8 @@ class WordmarkTest(unittest.TestCase):
 
 
 class DrawablesTest(unittest.TestCase):
-    def test_committed_files_are_current(self):
-        files = gen_drawables.all_files()
-        self.assertEqual(len(files), 16)
-        for name, xml in files.items():
-            ET.fromstring(xml)
-            with open(os.path.join(gen_drawables.OUT_DEFAULT, name)) as f:
-                self.assertEqual(f.read(), xml, name + " is stale: run gen_drawables.py")
+    def test_every_app_with_a_glyph_has_an_icon_and_a_banner(self):
+        self.assertEqual(len(gen_drawables.all_files()), 4 + 2 * len(gen_drawables.APPS))
 
 
 class BootAnimationTest(unittest.TestCase):

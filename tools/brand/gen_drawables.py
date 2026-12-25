@@ -14,15 +14,17 @@
                             a drawable cannot carry text)
 
 Every file is a self-contained VectorDrawable (no @drawable reference), so an app can take any one
-of them alone (apps/core/lumen-ui/share/brand/sync.sh copies them).
+of them alone: it has a copy in its res/drawable, which this program keeps equal. A new copy is made by hand once.
 
-Usage:  gen_drawables.py [--out DIR] [--preview DIR]
+Usage:  gen_drawables.py [--check | --out DIR] [--preview DIR]
+  --check    only compares the drawables and their copies (./gradlew guardGenerated)
   --preview  also writes <name>.svg converted back FROM THE WRITTEN XML (an independent check of
              the pathData) and <name>.png rendered from it with ImageMagick, plus a contact sheet.
 Requires: Python 3.8+; ImageMagick (magick) only for --preview.
 """
 import argparse
 import os
+import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -37,6 +39,7 @@ import lumen_brand as B  # noqa: E402
 GSI = os.path.normpath(os.path.join(HERE, "..", ".."))
 OUT_DEFAULT = os.path.join(GSI, "apps", "core", "lumen-ui", "share", "brand", "drawable")
 ANDROID = "http://schemas.android.com/apk/res/android"
+LICENCE = r"SPDX-License-Identifier: \S+"
 
 MONO_GAP = 9.0          # slit width of the single-colour mark (viewport units of 200)
 ICON_MARK = 164.0       # mark size on the 240 tile (board)
@@ -279,21 +282,49 @@ def preview(files, pdir):
     print("preview: %s (%d drawables)" % (pdir, len(pngs)))
 
 
+def copies():
+    """[path] of every brand drawable that an app has in its own resources."""
+    found = []
+    for d, dirs, names in os.walk(os.path.join(GSI, "apps")):
+        dirs[:] = [x for x in dirs if x not in ("build", "third_party", "test")]
+        if d.endswith(os.path.join("res", "drawable")):
+            found += [os.path.join(d, n) for n in names]
+    return found
+
+
+def under_licence_of(path, xml):
+    """The drawable as the file at path says it: the copy in an app under another licence (Lumen AirPlay) keeps its first line."""
+    own = re.search(LICENCE, open(path).read()) if os.path.isfile(path) else None
+    return re.sub(LICENCE, own.group(0), xml, count=1) if own else xml
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
     ap.add_argument("--out", default=OUT_DEFAULT)
     ap.add_argument("--preview", default=None)
     args = ap.parse_args()
     files = all_files()
-    os.makedirs(args.out, exist_ok=True)
-    for name, xml in files.items():
+    for xml in files.values():
         ET.fromstring(xml)                      # well-formed
-        with open(os.path.join(args.out, name), "w") as f:
+    places = {os.path.join(args.out, name): xml for name, xml in files.items()}
+    if args.out == OUT_DEFAULT:
+        places.update({path: under_licence_of(path, files[os.path.basename(path)]) for path in copies() if os.path.basename(path) in files})
+    if args.check:
+        stale = [p for p, xml in places.items() if not os.path.isfile(p) or open(p).read() != xml]
+        for path in stale:
+            print("gen_drawables: %s is not what tools/brand/gen_drawables.py makes" % os.path.relpath(path, GSI))
+        print("gen_drawables: %d drawables and copies, %d differ" % (len(places), len(stale)))
+        return 1 if stale else 0
+    os.makedirs(args.out, exist_ok=True)
+    for path, xml in places.items():
+        with open(path, "w") as f:
             f.write(xml)
-        print("wrote %-28s %6d bytes" % (name, len(xml.encode())))
+        print("wrote %s" % os.path.relpath(path, GSI))
     if args.preview:
         preview(files, args.preview)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
