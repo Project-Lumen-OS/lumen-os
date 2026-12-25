@@ -11,11 +11,11 @@ ro.build.display.id=Lumen OS @TAGP@-@V@ (AP2A.240905.003, @BID@)
 +ro.lumen.clickcurve=1
 # the Google services add-on's setup app is 32-bit only: no deprecated-ABI warning
 +debug.wm.disable_deprecated_abi_dialog=true
-ro.build.version.incremental=eng.root.20261217.124938.@TAGP@.@V@.@BID@
+ro.build.version.incremental=eng.root.20261225.123840.@TAGP@.@V@.@BID@
 ro.build.date=@DATE@
 ro.build.date.utc=@UTC@
-ro.system.build.version.incremental=eng.root.20261217.124938.@TAGP@.@V@.@BID@
-ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261217.124938.@TAGP@.@V@.@BID@:userdebug/test-keys
+ro.system.build.version.incremental=eng.root.20261225.123840.@TAGP@.@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261225.123840.@TAGP@.@V@.@BID@:userdebug/test-keys
 ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
 [product]
@@ -57,4 +57,4 @@ bluetooth.device.class_of_device=44,4,60
 +ro.lumen.model=@MODEL@
 +ro.lumen.models=@MODEL@
 +ro.lumen.family=horse_popular
-+ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-fc576e611345
++ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-ab9d44c1b37b

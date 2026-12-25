@@ -11,7 +11,7 @@ import os
 import re
 
 # ---------------------------------------------------------------------------------------------------------- scope
-ROOTS = ("apps", "vendors", "tools/base_patch")
+ROOTS = ("apps", "vendors")
 # never UI: translations, generated string tables, build output, test code, the SDK stubs
 SKIP_DIRS = {"test", "tests", "build", "out", "sdk", "stubs", ".git", "lib", "jni", "assets"}
 SKIP_FILES = {"AndroidManifest.xml"}

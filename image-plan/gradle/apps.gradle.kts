@@ -5,7 +5,6 @@ import org.lumen.gradle.apps.AppIndex
 import org.lumen.gradle.apps.AppPackage
 import org.lumen.gradle.apps.AppRules
 import org.lumen.gradle.apps.AssembleApps
-import org.lumen.gradle.apps.BaseFixes
 import org.lumen.gradle.apps.GmsProps
 import org.lumen.gradle.apps.NativeLibraries
 import org.lumen.gradle.apps.PackageRow
@@ -110,22 +109,6 @@ tasks.register<GmsProps>("gmsProps") {
     ndk.set(named("imageNdk") ?: sdkPlace().resolve("ndk/$version"))
     destination.set(layout.buildDirectory.dir("images/made/gmsprops"))
     mustRunAfter(rootProject.tasks.named { it == "sdk" })
-}
-// The classes of three packages of the base with the fixes of tools/base_patch, for the rows made/base-fixes/ of the layer. basePackages in images.gradle.kts reads the packages out of a base.
-tasks.register<BaseFixes>("baseFixes") {
-    group = "lumen"
-    description = "Make the classes of the base packages of layer/base-fixes.tsv with the fixes of tools/base_patch, in build/images/made/base-fixes, and hold them to their recorded SHA-256. It needs a base and no key."
-    dependsOn("basePackages")
-    val tools = layout.projectDirectory.dir("../tools/base_patch")
-    packages.set(layout.buildDirectory.dir("images/base-packages"))
-    programs.from(fileTree(tools) { include("base_patch.py", "axml.py", "DexSwap.java", "patches.tsv", "tools.tsv", "*/**"); exclude("test/**", "**/__pycache__/**") })
-    program.set(tools.file("base_patch.py"))
-    headers.set(named("frameworkHeaders") ?: stored("framework-headers.jar"))
-    for (name in listOf("smali-dexlib2-3.0.10.jar", "guava-31.1-android.jar")) stored(name).let { libraries.from(it); names.put(name, it.path) }
-    sdk.set(sdkPlace())
-    lock.set(layout.projectDirectory.file("../android-tools.lock"))
-    destination.set(layout.buildDirectory.dir("images/made/base-fixes"))
-    mustRunAfter(rootProject.tasks.named { it in setOf("fetchInputs", "sdk") })
 }
 val AIR_PLAY = "LumenAirPlay"
 // The one app with code for the processor. It needs the NDK and four repositories of others. No image has it, so everything else is built without them.

@@ -358,9 +358,6 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         // A certificate that nobody knows, a strange package without any, and a packed module that would have to change.
         unsignable("Neutral.apk: the certificate ${Keys.foreign.sha256}", desk { it["system/app/Neutral/Neutral.apk"] = SignLab.sign(SignLab.zip(small("a")), Keys.foreign) })
         unsignable("Neutral.apk: it has no signature, and it is no package of Lumen OS", desk { it["system/app/Neutral/Neutral.apk"] = SignLab.zip(small("a")) })
-        // The build takes the signature away with a fix, so a package of base-fixes.tsv gets the key of the model.
-        val repaired = desk { it["system/app/Neutral/Neutral.apk"] = SignLab.zip(small("a")) }.also { Files.writeString(it.module.resolve("layer/base-fixes.tsv"), "layer-base-fixes\t2\npath\tsha256\tfixes\napp/Neutral/Neutral.apk\t${digest("as the base has it")}\ta_fix\n") }
-        check(rows(ordered(repaired)).single { it[0] == "system/app/Neutral/Neutral.apk" }.let { it[1] == "apk" && it[2] == "platform" })
         unsignable("Neutral.apk: no zip", desk { it["system/app/Neutral/Neutral.apk"] = "NOT AN APK, NEUTRAL TEXT\n".toByteArray() })
         unsignable("the package ab.apk in the module: the certificate ${Keys.foreign.sha256}", desk { it[APEX] = container(payload(inner(Keys.foreign), Keys.module), Keys.module) })
         unsignable("a packed module with a package that changes", desk { it[CAPEX] = packed(payload(inner(Keys.platform), Keys.module), Keys.module, "neutral.packed") })

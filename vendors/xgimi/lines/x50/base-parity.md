@@ -3,6 +3,9 @@
 > A record of 2026-12: what one test build of that day differed in from the published one. The tools and files that it names are those of that day.
 > How two images are compared today is in [BUILD.md](../../../../docs/BUILD.md).
 
+Since 2026-12-25 the recorded base `arm64` (source key ab9d44c1) has the whole list of patches of `lineage/bases/sets.toml`, so the fixes of
+Settings, "Open with" and the install dialog are built into its packages and no step of the image puts them there any more.
+
 The X50 recipe (`image-plan/layer/recipes/x50.tsv`) serves X50 Ultra (G0111), X50 Ultra Max (G0100), TITAN Noir, Noir Pro and
 Noir Max (H0061-H0063) and, without its XGIMI capability, JMGO KD11CN. Against
 the current published X50 beta: `x50-1.0.10-beta29` (G0111, public image with updates). Method as RS 20:

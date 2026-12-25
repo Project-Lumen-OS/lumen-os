@@ -13,11 +13,11 @@ ro.build.display.id=Lumen OS @PREFIX@-@V@ (AP2A.240905.003, @BID@)
 +debug.wm.disable_deprecated_abi_dialog=true
 # Every build has its own identity. Android gives the default permissions again and rescans the packages only if the
 # fingerprint is another one than that in /data. init makes ro.build.fingerprint of these.
-ro.build.version.incremental=eng.root.20261217.124938.@PREFIX@.@V@.@BID@
+ro.build.version.incremental=eng.root.20261225.123840.@PREFIX@.@V@.@BID@
 ro.build.date=@DATE@
 ro.build.date.utc=@UTC@
-ro.system.build.version.incremental=eng.root.20261217.124938.@PREFIX@.@V@.@BID@
-ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261217.124938.@PREFIX@.@V@.@BID@:userdebug/test-keys
+ro.system.build.version.incremental=eng.root.20261225.123840.@PREFIX@.@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261225.123840.@PREFIX@.@V@.@BID@:userdebug/test-keys
 ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
 [product]
@@ -44,7 +44,7 @@ ro.product.product.model=@NAME@
 +ro.lumen.model=@MODEL@
 +ro.lumen.models=@MODEL@
 +ro.lumen.family=horse_popular
-+ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-fc576e611345
++ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-ab9d44c1b37b
 # install from Lumen OS Live (apps/live-installer): on, 0 switches it off. No image sets the maintainer switch for a real
 # write, ro.lumen.dsu_install.stock_write
 +ro.lumen.dsu_install=1

@@ -20,12 +20,6 @@ internal object LayerEditorsArm {
         listOf(packed to LayerMade.Gone, plain to LayerMade.File(LayerContent { LayerEditApex.unpack(file, it) }, attributes))
     }.toMap()
 
-    /** The inputs of the row are the table of the fixes, the classes and the manifest that a task has made with them, and the digests of that manifest if a fix changes it. */
-    fun fixes(call: LayerCall): Map<String, LayerMade> {
-        val made = LayerEditFixes.Made(call.sources[0], call.sources[1], call.sources[2], call.sources.getOrNull(3))
-        return mapOf(call.path to LayerMade.File(LayerContent(LayerEditFixes.apply(call.path, call.file(call.path), made))))
-    }
-
     /** The text of the row is one note as key=value. */
     fun compiled(call: LayerCall): Map<String, LayerMade> {
         val (key, value) = call.value!!.split('=', limit = 2)

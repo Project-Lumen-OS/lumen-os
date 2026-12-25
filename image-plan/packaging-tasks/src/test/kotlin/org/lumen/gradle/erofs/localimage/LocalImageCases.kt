@@ -73,12 +73,12 @@ private fun image(model: String, base: String = BASE, models: String = MODELS, c
  * out by hand for version 0.0.0 and this build id, and Python made the UUID of the text.
  */
 internal fun imageFactsCase() {
-    val arm64 = "c360fbb1cd39e05a546dc16d1d2543532f7ac029d03d4b5a8afe767c9f9208ee"
+    val one = "c".repeat(64)
     val other = "b".repeat(64)
     for ((model, base, text, uuid) in listOf(
-        listOf("g0111", arm64, "lumen-x50:x50-0.0.0-pub:202612170949:$arm64", "876c4881-2072-553a-bbb7-739d13486eba"),
-        listOf("g0082", arm64, "lumen-x50:z9x-0.0.0:202612170949:$arm64", "927e7037-6035-59bb-bcd0-1b1440977546"),
-        listOf("g0063", arm64, "lumen-rs20plus:rs20plus-0.0.0:202612170949:$arm64", "80ee589a-3c62-5b32-89d0-6ed391cd7e9e"),
+        listOf("g0111", one, "lumen-x50:x50-0.0.0-pub:202612170949:$one", "f669a662-592b-5ebc-82f1-1abc08aba389"),
+        listOf("g0082", one, "lumen-x50:z9x-0.0.0:202612170949:$one", "85fbb673-ad88-52a0-8621-dcaf65b103de"),
+        listOf("g0063", one, "lumen-rs20plus:rs20plus-0.0.0:202612170949:$one", "fdd5e5a4-cea2-5afa-af58-ca947b05267c"),
         listOf("g0114", other, "lumen-rs30ultra-g0114:rs30ultra-g0114-0.0.0-pub:202612170949:$other", "fe18e223-c135-500f-ba2a-6086855878af"),
         // This one has no build id in its name.
         listOf("g0130", other, "lumen-hb:hb-0.0.0-release:$other", "0bef1f03-289f-52ed-9481-48e7d2617194"))) {

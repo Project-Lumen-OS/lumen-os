@@ -1,9 +1,0 @@
-sized 192x192: bitmap 192x192, drew at [0,0,0,0], bounds after [0,0,0,0], launcher size 192
-sized 1024x512 (downscaled): bitmap 250x125, drew at [0,0,0,0], bounds after [0,0,0,0], launcher size 192
-sized 4000x4000, launcher 100 (scaled to the launcher size): bitmap 100x100 (scaled), drew at [0,0,0,0], bounds after [0,0,0,0], launcher size 100
-no size of its own (-1): bitmap 192x192, drew at [0,0,192,192], bounds after [5,6,7,8], launcher size 192
-size 0x0: bitmap 192x192, drew at [0,0,192,192], bounds after [0,0,0,0], launcher size 192
-width only: bitmap 192x192, drew at [0,0,192,192], bounds after [0,0,0,0], launcher size 192
-no size, launcher 400 (the binder limit): bitmap 250x250, drew at [0,0,250,250], bounds after [0,0,0,0], launcher size 400
-no icon: bitmap 192x192, no icon, launcher size 192
-1000x1 (a side rounds to 0): bitmap 250x1, drew at [0,0,0,0], bounds after [0,0,0,0], launcher size 192

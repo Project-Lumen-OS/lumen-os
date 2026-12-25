@@ -2,10 +2,7 @@
 # in the records of a base (image-plan/layer/bases.tsv), key the one of the recipe as it stands here. Where the two differ, the recorded base
 # lacks what was changed since, and so do the images: image-plan/bases/<base>/sources.tsv names the patches that it was built with. Whoever
 # changes a recipe, a patch or the sources puts the new key here, ./gradlew check names it.
-#
-# arm64 was built before the common list of patches and lacks settings-fixes, intentresolver and packageinstaller. The images put these fixes
-# into its packages (tools/base_patch) until its next build.
 base	recorded-key	key
-arm64	fc576e611345ba524c9f3a7034825c93cd14339a739e68d2771dbac0ffbfa53f	ab9d44c1b37be08b8743dff84e8e40548aaeb568b382a3efd7e7090e9fa89142
+arm64	ab9d44c1b37be08b8743dff84e8e40548aaeb568b382a3efd7e7090e9fa89142	ab9d44c1b37be08b8743dff84e8e40548aaeb568b382a3efd7e7090e9fa89142
 arm32	933ccc8e832f393ef98869713c53d428dca1906c24085b2ae63ec076c28f3e98	933ccc8e832f393ef98869713c53d428dca1906c24085b2ae63ec076c28f3e98
 arm32-legacy	e4ec571234f69b8849a260c495a02a40d8e88a0d08fa4815a4b8124cf2d72787	e4ec571234f69b8849a260c495a02a40d8e88a0d08fa4815a4b8124cf2d72787

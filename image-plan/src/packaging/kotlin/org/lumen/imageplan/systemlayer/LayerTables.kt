@@ -29,7 +29,6 @@ internal class LayerTables private constructor(private val directory: Path, /** 
     }
 
     /** The packages of the bases that no release may have as they are. */
-    val unfixed: List<LayerUnfixed> = directory.resolve(UNFIXED).takeIf { Files.exists(it) }?.let(::unfixed).orEmpty()
 
     private val signers: List<LayerSigner> = directory.resolve(SIGNING).takeIf { Files.exists(it) }?.let(::signers).orEmpty()
 
@@ -79,7 +78,7 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         walk("recipes", model.recipe, emptyList())
         val merged = merged(rows)
         val used = merged.mapNotNull { it.attributes?.label }.map(LayerPlan::type).toSet()
-        return LayerPlan(model, types intersect used, tables, merged, LayerReadings(merged, files), unfixed, duties.filter { it.recipe == model.recipe && model.holds(it.condition) }, left.filter { it.recipe == model.recipe && model.holds(it.condition) }).also(::consistent)
+        return LayerPlan(model, types intersect used, tables, merged, LayerReadings(merged, files), duties.filter { it.recipe == model.recipe && model.holds(it.condition) }, left.filter { it.recipe == model.recipe && model.holds(it.condition) }).also(::consistent)
     }
 
     private fun row(table: LayerTable, line: LayerTable.Line, model: LayerModel): LayerRow {
@@ -203,7 +202,7 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         (bases.keys - models.values.map { it.base.name }.toSet()).firstOrNull()?.let { throw LayerRefused(UNUSED, "bases.tsv $it") }
         val wanted = setOf("FORMAT.md", "bases.tsv", "models.tsv", DUTIES, LEFT) + models.keys.map(::planFile) + recipes.map { "recipes/$it.tsv" } + parts.map { "parts/$it.tsv" }
         val found = files()
-        (found - wanted - UNFIXED - SIGNING).minOrNull()?.let { throw LayerRefused(UNUSED, "$it is no known table") }
+        (found - wanted - SIGNING).minOrNull()?.let { throw LayerRefused(UNUSED, "$it is no known table") }
         (wanted - found).minOrNull()?.let { throw LayerRefused(FILE, it) }
         signers.firstOrNull { it.recipe !in recipes }?.let { throw LayerRefused(UNUSED, "$SIGNING line ${it.line}: no model has the recipe ${it.recipe}") }
         for (model in models.values) for (row in signers(model.recipe)) if (row.found != LayerSigner.MODULE) row.certificate(model.id)?.let { layerNeed(files.knows(it), FILE, "$SIGNING line ${row.line}: $it") }
@@ -223,7 +222,6 @@ internal class LayerTables private constructor(private val directory: Path, /** 
     }
 
     companion object {
-        const val UNFIXED = "base-fixes.tsv"
         const val SIGNING = "signing.tsv"
         const val DUTIES = "questions.tsv"
         const val LEFT = "left.tsv"
@@ -263,14 +261,6 @@ internal class LayerTables private constructor(private val directory: Path, /** 
                 val (name, image, source, product, published) = cells
                 name to LayerGround(name, image, source, product, if (published == "-") image else published, cells[5], cells[6] == "yes")
             }
-        }
-
-        private fun unfixed(file: Path): List<LayerUnfixed> {
-            val (head, rows, at) = head(file, "layer-base-fixes", listOf("path", "sha256", "fixes"))
-            layerNeed(head.isEmpty(), HEAD, "$at line 2")
-            for ((index, cells) in rows.withIndex()) layerNeed(cells.size == 3 && LayerPlan.direct(cells[0]) && LayerPlan.sha.matches(cells[1]) && cells[2].isNotBlank(), VALUE, "$at line ${index + 3}")
-            layerNeed(rows.distinctBy { it[0] to it[1] }.size == rows.size, DUPLICATE, "$at has a package twice")
-            return rows.map { (path, sha256, fixes) -> LayerUnfixed(path, sha256, fixes) }
         }
 
         private fun signers(file: Path): List<LayerSigner> {

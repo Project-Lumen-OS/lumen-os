@@ -1,15 +1,12 @@
 layer-left	2
 recipe	when	state	what
 x50	*	key	The files of the base with the platform certificate, also those inside of four APEX modules, are not signed with the key of the model. signOrder names them.
-x50	*	key	The packages of base-fixes.tsv have their fixes and with them no signature any more, and each of them needs that of the key of the model.
 x50	xgimi	stock-data	The properties of the model are not compared with those of the device.
 x50	!xgimi	stock-data	Nobody has read whether the stock kernel has CONFIG_USERFAULTFD, for which the boot classes of the base are compiled.
 x50	xgimi	in-part	The check of the image does not ask which calls of the vendor interface the packages of hal_apps.json make.
 z9x	*	key	The files of the base with the platform certificate, also those inside of four APEX modules, are not signed with the key of the model. signOrder names them.
-z9x	*	key	The packages of base-fixes.tsv have their fixes and with them no signature any more, and each of them needs that of the key of the model.
 z9x	*	in-part	The table lumen_model_props.tsv is compared with its init file and not with the properties of the devices.
 rs20	*	key	The files of the base with the platform certificate, also those inside of four APEX modules, are not signed with the key of the model. signOrder names them.
-rs20	*	key	The packages of base-fixes.tsv have their fixes and with them no signature any more, and each of them needs that of the key of the model.
 rs20	*	stock-data	The properties of the model are not compared with those of the device.
 rs30	*	key	The files of the base with the platform certificate, also those inside of four APEX modules, are not signed with the key of the model. signOrder names them.
 rs30	*	stock-data	The kernel of the device is not asked for CONFIG_COMPAT, which the system needs.

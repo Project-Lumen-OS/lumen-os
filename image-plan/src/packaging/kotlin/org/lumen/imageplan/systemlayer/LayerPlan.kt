@@ -38,9 +38,6 @@ internal data class LayerRow(
     val where get() = "${table.substringAfterLast('/')} line $line"
 }
 
-/** A package of the bases as it is without the [fixes] that it needs, by its place below the system directory. A row of layer/base-fixes.tsv. */
-internal class LayerUnfixed(val path: String, val sha256: String, val fixes: String)
-
 /** A question, which is the word of an editor that only asks, and how many rows of a [recipe] ask it. A row of layer/questions.tsv. Several rows about one question that hold for a model add up. */
 internal class LayerDuty(val line: Int, val question: String, val recipe: String, val condition: String, val times: Int)
 
@@ -61,13 +58,12 @@ internal class LayerLeft(val line: Int, val recipe: String, val condition: Strin
 /** The rows of one system layer for one model, in the order of the tables that they come from. See layer/FORMAT.md. The packages are not among them, they come from the application plan. */
 internal class LayerPlan(val model: LayerModel, val types: Set<String>, /** The recipe and every part that it includes for the model, as recipes/x50.tsv. */ val tables: List<String>,
     val rows: List<LayerRow>, /** What the texts among the inputs say. */ private val readings: LayerReadings,
-    /** What a release has to have repaired by then. */ val unfixed: List<LayerUnfixed>,
     /** The rows of questions.tsv that hold for the model. */ val duties: List<LayerDuty>, /** Those of left.tsv. */ val left: List<LayerLeft>) {
     val recipe get() = model.recipe
     val flags get() = model.flags
 
     /** The same plan with other [rows]. */
-    fun with(rows: List<LayerRow>) = LayerPlan(model, types, tables, rows, readings, unfixed, duties, left)
+    fun with(rows: List<LayerRow>) = LayerPlan(model, types, tables, rows, readings, duties, left)
 
     /** What each text among the inputs takes from outside, by its file. */
     val uses get() = readings.uses

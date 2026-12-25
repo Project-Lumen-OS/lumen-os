@@ -501,11 +501,6 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         check(same.map(rowOf).distinct().size == 1)
         for (one in same) { stage(one); check(listOf("review", "same", "0", "none", "checking") in said(one)) }
         check(same.map { digest(Files.readAllBytes(it.destination.resolve("tree/system/product/etc/build.prop"))) }.distinct().size == 3)
-        // A package of the base without a fix that it needs. Once it has another content the row speaks about nothing.
-        fun Desk.unfixed(text: String) = also { Files.writeString(it.module.resolve("layer/base-fixes.tsv"), "layer-base-fixes\t2\npath\tsha256\tfixes\netc/again.rc\t${digest(text)}\tneutral_fix\n") }
-        refuse(BASE_FIXES, "system/etc/again.rc", released().unfixed("again\n")) {}
-        stage(released().unfixed("repaired\n"))
-        stage(desk().unfixed("again\n"))
         // The version code in the finished package itself: every image takes only the one of apps.tsv, and a release none below the one that went out. A row that waits for the owner opens nothing here.
         fun coded(desk: Desk, code: Int) = stage(desk, object : LayerTools by LayerDesk.Tools { override fun identity(apk: Path) = if (apk.fileName.toString() == "Miracast.apk") PackageIdentity("org.lumen.miracast", code, "1.0.12") else null })
         fun refusedCode(word: String, block: () -> Any) = runCatching(block).exceptionOrNull().let { check(it is PackInputsRefused && it.issue == PACKAGE_VERSION && word in it.where) { "$word: $it" }; this.refused++ }

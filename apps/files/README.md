@@ -21,7 +21,7 @@ its history, and Home keeps no file code.
 - Open: videos and music in Lumen Play (`com.xgimiru.player`) when it is installed, otherwise in the built-in player.
   Photos open in the built-in viewer. Anything else opens Files' own "Open with" list.
 - Open with: Files' own list in the side panel, never the system chooser. It was written because the IntentResolver
-  sheet of Android 14 QPR3 took no focus from a remote; since the system fix (tools/base_patch `intentresolver_focus`)
+  sheet of Android 14 QPR3 took no focus from a remote; since the system fix (`lineage/patches/intentresolver`)
   the sheet works, and Files keeps its own list on purpose (2026-12-02): it remembers a default per kind and
   type, which the system sheet does not. Every app that opens the type, Lumen Play first, the TV placeholder app
   (`com.android.tv.frameworkpackagestubs`, "None") left out like the system chooser leaves out lower priorities.

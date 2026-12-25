@@ -1,17 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.systemlayer
 
-import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder.LITTLE_ENDIAN
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Base64
-import java.util.zip.CRC32
-import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
-import java.util.zip.ZipInputStream
-import java.util.zip.ZipOutputStream
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.digest
@@ -49,65 +44,6 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         val whole = packed("original_apex" to plain)
         refuse("m.capex: damaged original_apex") { unpack(whole.copyOf().also { it[200]++ }) }
         for (cut in listOf(whole.size / 2, 0)) refuse("m.capex: not a readable module") { unpack(whole.copyOf(cut)) }
-    },
-    // Other classes in a package of the base. Everything else in it is the same byte for byte, and its signature is gone.
-    "base-fixes" to {
-        val place = "priv-app/A/A.apk"
-        val (old, middle, new) = listOf("old " to 500, "mid " to 100, "new " to 900).map { (word, count) -> word.repeat(count).bytes() }
-        val (xml, other) = "<a/>".repeat(300).bytes() to ByteArray(70_000) { (it * it shr 5).toByte() }
-        val parts = linkedMapOf("res/a.txt" to "note".bytes(), "classes.dex" to old, "resources.arsc" to "table".repeat(8).bytes(), "META-INF/a.version" to "1.00".bytes(), "AndroidManifest.xml" to xml, "res/b.xml" to "<b/>".repeat(99).bytes())
-        /** As the Android build does it: a text is packed and has its sum behind it, everything else is as it is. */
-        fun pack(parts: Map<String, ByteArray>): ByteArray = ByteArrayOutputStream().also { bytes ->
-            ZipOutputStream(bytes).use { zip ->
-                for ((name, content) in parts) {
-                    zip.putNextEntry(ZipEntry(name).apply { time = 946684800000; if (!name.endsWith(".xml")) { method = ZipEntry.STORED; size = content.size.toLong(); crc = CRC32().apply { update(content) }.value } })
-                    zip.write(content); zip.closeEntry()
-                }
-            }
-        }.toByteArray()
-        /** With [gap] before the directory. */
-        fun wide(bytes: ByteArray, gap: (Int) -> ByteArray): ByteArray = ByteBuffer.wrap(bytes).order(LITTLE_ENDIAN).getInt(bytes.size - 6).let { at ->
-            gap(at).let { more -> bytes.copyOf(at) + more + bytes.copyOfRange(at, bytes.size).also { ByteBuffer.wrap(it).order(LITTLE_ENDIAN).putInt(it.size - 6, at + more.size) } }
-        }
-        fun block(length: Long = 4088, magic: String = "APK Sig Block 42") = ByteBuffer.allocate(4096).order(LITTLE_ENDIAN).putLong(length).put(ByteArray(4064) { 7 }).putLong(4088).put(magic.bytes()).array()
-        fun signed(bytes: ByteArray, block: ByteArray = block(), fill: Byte = 0) = wide(bytes) { at -> ByteArray(4096 - at % 4096) { fill } + block }
-
-        fun row(path: String, id: String, base: ByteArray, out: ByteArray) = "system/$path\t$id\tLa/B;\t${digest(base)}\t${digest(out)}\n"
-        val table = "# neutral\n" + row("priv-app/B/B.apk", "b", old, middle) + row(place, "first", old, middle) + row(place, "strange", new, old) + row(place, "second", middle, new)
-        fun fixed(base: ByteArray = signed(pack(parts)), classes: ByteArray = new, manifest: ByteArray = xml, pins: String? = null, fixes: String = table): ByteArray {
-            clear(); put("system/$place", base)
-            val sources = listOfNotNull("patches.tsv" to fixes.bytes(), "A.dex" to classes, "A.xml" to manifest, pins?.let { "manifest.json" to it.bytes() })
-            return (run("base-fixes", place, null, *sources.toTypedArray()).getValue(place) as LayerMade.File).also { check(it.attributes == null) }.content.bytes()
-        }
-        // The same bytes as a package that was made with the new classes from the start and never signed, in either way.
-        check(LayerEditFixes.chain(table.bytes(), place, digest(old)) == (listOf("first", "second") to digest(new)))
-        val first = listOf("CERT.SF", "CERT.RSA", "MANIFEST.MF").associate { "META-INF/$it" to "old $it".repeat(4).bytes() }
-        for (base in listOf(signed(pack(parts)), pack(parts), signed(pack(parts + first)), pack(parts + first))) check(fixed(base).contentEquals(pack(parts + ("classes.dex" to new))))
-        // A manifest that a fix changes stands there without a packer, in two blocks here. Whoever reads the package from its end or from its beginning finds the same in it.
-        fun pins(base: ByteArray = xml, out: ByteArray = other) = "{\"base\": \"${digest(base)}\", \"ops\": [{\"op\": \"clone\", \"set\": {\"exported\": false}}],\n\"out\": \"${digest(out)}\"}\n"
-        val made = fixed(manifest = other, pins = pins())
-        val wanted = parts + mapOf("classes.dex" to new, "AndroidManifest.xml" to other)
-        ZipFile(file("made.apk", made).toFile()).use { zip -> check(zip.entries().toList().map { it.name } == wanted.keys.toList() && wanted.all { (name, bytes) -> zip.getInputStream(zip.getEntry(name)).use { it.readAllBytes() }.contentEquals(bytes) } && zip.getEntry("AndroidManifest.xml").run { method == ZipEntry.DEFLATED && compressedSize == 70_010L }) }
-        ZipInputStream(made.inputStream()).use { zip -> for ((name, bytes) in wanted) check(zip.nextEntry!!.name == name && zip.readAllBytes().contentEquals(bytes)) { name }; check(zip.nextEntry == null) }
-        check(made.size == fixed().size + 70_010 - ZipFile(file("base.apk", pack(parts)).toFile()).use { it.getEntry("AndroidManifest.xml").compressedSize.toInt() })
-
-        refuse("patches.tsv has no fix for the classes that A.apk has") { fixed(signed(pack(parts + ("classes.dex" to "x".bytes())))) }
-        refuse("patches.tsv has no fix for the classes that A.apk has") { fixed(fixes = row("priv-app/B/B.apk", "b", old, new)) }
-        refuse("patches.tsv line 1: no row of a fix") { fixed(fixes = "system/$place\tfirst\tLa/B;\t${digest(old)}\n") }
-        for (classes in listOf(old, middle, new + 0)) refuse("A.apk: the classes are not those that second leaves") { fixed(classes = classes) }
-        refuse("A.apk: the classes are not those that first leaves") { fixed(fixes = row(place, "first", old, middle)) }
-        refuse("a fix changes the manifest, and the row does not name its digests") { fixed(manifest = other) }
-        for ((what, wrong) in listOf("base" to pins(base = other), "out" to pins(out = xml), "base" to "[]", "base" to "{")) refuse("the manifest is not the one of $what") { fixed(manifest = other, pins = wrong) }
-        // A package that is made in another way: nobody could say what becomes of the rest of it.
-        for (base in listOf(signed(pack(parts), fill = 1), signed(pack(parts), block(length = 4087)), signed(pack(parts), block(magic = "APK Sig Block 43")), wide(pack(parts)) { ByteArray(31) })) refuse("something lies before the directory") { fixed(base) }
-        refuse("A.apk: no plain end") { fixed(pack(parts) + 0) }
-        pack(parts).let { whole -> refuse("A.apk") { fixed(whole.copyOf().also { it[30 + 2] = 'x'.code.toByte() }) } }
-        for (name in listOf("AndroidManifest.xml", "classes.dex")) refuse("A.apk: not one $name") { fixed(signed(pack(parts - name))) }
-        // Android maps what is not packed out of the file, so it stays where it was in a word, and a library in a page.
-        val odd = "newer".bytes()
-        refuse("resources.arsc would lie at another place of a word") { fixed(classes = odd, fixes = row(place, "first", old, odd)) }
-        check(fixed(signed(pack(linkedMapOf("resources.arsc" to old, "classes.dex" to old, "AndroidManifest.xml" to xml))), odd, fixes = row(place, "first", old, odd)).isNotEmpty())
-        refuse("lib/a.so would lie at another place of a page") { fixed(signed(pack(parts + ("lib/a.so" to old)))) }
     },
     "compiled" to {
         fun oat(notes: String, pages: Int = 1, version: String = "241", size: Int = notes.length) = ByteArray(4096 * pages) { 1 } +

@@ -153,7 +153,7 @@ gets a new scale step (or role), never a raw number.
 
 ## How check_theme works
 
-`scan.py` reads every Java file and resource XML under `apps/` and `tools/base_patch/` (not tests, build output,
+`scan.py` reads every Java file and resource XML under `apps/` and `vendors/` (not tests, build output,
 translations, `strings*.xml`, `AndroidManifest.xml`, assets, libraries or the theme package itself) and reports each
 raw UI value with its category. Counted (themed): colour, alpha, text_size, typeface, radius, stroke, spacing,
 elevation, motion, curve, scale, window, dimen. Reported only: size (geometry through px()/dp() no style call claims),

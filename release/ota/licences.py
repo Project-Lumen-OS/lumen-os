@@ -132,9 +132,6 @@ RULES = [(re.compile(rx), key) for rx, key in [
     (r"^(?:devices|vendors/[^/]+/[^/]+)/[^/]+/overlays/[^/]+/(?:AndroidManifest\.xml$|res/)", "aosp"),
     (r"(^|/)keylayout/[^/]+\.kl$", "aosp"),
     (r"^devices/[^/]+/test/base\d+_keylayout/", "aosp"),
-    # Lumen's own classes added to TvSettings by a fix ('+' rows of tools/base_patch/patches.tsv), next to the AOSP ones
-    (r"^tools/base_patch/tvsettings_access/HighPower(?:Activity|App)\.java$", "own"),
-    (r"^tools/base_patch/(?:tvsettings_[^/]+/|test/lineage21[^/]*/|test/(?:about_)?stubs/)", "aosp"),
     (r"^tools/sign/third_party/", "aosp"),
     (r"^(?:tools/sign/testcerts|apps/sdk/testkeys)/", "aosp"),
     (r"^lineage/patches/.*\.patch$", "aosp"),

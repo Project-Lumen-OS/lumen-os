@@ -16,8 +16,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * The rows of the system Settings About page (authority org.lumen.about): TvSettings' About page (the base_patch fix
- * tvsettings_about) calls method "rows" and adds what it gets right after Model. Each row is a Bundle: key, title,
+ * The rows of the system Settings About page (authority org.lumen.about): TvSettings' About page (with the patch
+ * lineage/patches/settings-fixes/0002 of the base) calls method "rows" and adds what it gets right after Model. Each row is a Bundle: key, title,
  * summary, and for the row that opens Back to the XGIMI system the activity class in this app ("screen"). Read only:
  * no other method, no query, no write.
  */

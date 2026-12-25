@@ -6,7 +6,7 @@ model has is data (its own config on the projector, its rows in Lumen Installer'
 
 ## Rows of the About page
 
-TvSettings' About page (`AboutFragment`, the base_patch fix `tools/base_patch/tvsettings_about`) asks the provider
+TvSettings' About page (`AboutFragment` with the patch `lineage/patches/settings-fixes/0002`, which every base has) asks the provider
 `content://org.lumen.about` (method `rows`, `AboutProvider`) and adds the rows it gets right after Model, as plain
 stock rows. Without the provider (an image without this module) the page stays as it was.
 
@@ -132,4 +132,4 @@ Every projector app has `lumen-qr` and `lumen-about` (`apps/LumenProjector/app.m
 
 `./gradlew :lumen-about:check`: XgimiFacts (properties,
 firmware forms, system.ini forms), the rows, the catalog (signature, frame, size cap, official addresses, version
-mapping, which copy is kept, the published catalog with the real certificate in `test/live/`), WayBack. The TvSettings side: `sh tools/base_patch/test/run.sh`, the catalog side: `tools/devices/test/installer_catalog_test.py`.
+mapping, which copy is kept, the published catalog with the real certificate in `test/live/`), WayBack. The catalog side: `tools/devices/test/installer_catalog_test.py`.

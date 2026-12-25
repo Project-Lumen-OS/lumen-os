@@ -13,7 +13,7 @@ internal class PackAnswers<T : Any>(val inputs: PackInputs, val difference: Pack
  * Every question about one model, in one order for the stage, for the processes behind it and for the check of the whole matrix. A question
  * that is added here is asked by all of them, and none of them has a list of its own. What only a release is asked is in [PackRelease].
  * [first] says whether the list of the build and the census of the image are compared with the records too: the stage does, and the processes behind it need
- * not again. The review, the fixes and the published codes are asked about the unsigned tree. Only then the signed files take their places, if there are any, and [deliver] makes the
+ * not again. The review and the published codes are asked about the unsigned tree. Only then the signed files take their places, if there are any, and [deliver] makes the
  * tree with them or audits it. The check of the matrix has none. [refused] gets what is wrong.
  * A build ends there. Whoever goes on hears every other question that does not rest on the refused one, and gets no answers. [skipped] gets the
  * questions that nobody asked because of it.
@@ -27,10 +27,7 @@ internal fun <T : Any> PackSources.ask(first: Boolean, refused: (Exception) -> U
     val covered = if (first) question { records.base.covered(places.list) } else null
     if (first) question { PackStage.census(places.tree.resolve(BaseTree.CENSUS_NAME), records) }
     val (inputs, change) = question { complete() } ?: return null.also { skipped("its review and the attributes of its new directories") }
-    release?.let { asked ->
-        question { asked.requireFixes(layer.plan, records.root.prefix, inputs.final) }
-        question { asked.requireReview(inputs.difference) }
-    }
+    release?.let { asked -> question { asked.requireReview(inputs.difference) } }
     val packed = question { delivery(inputs, change) } ?: return null.also { skipped("its signed files in the tree") }
     question { packed.inputs.route(places.image).let { (route, request) -> route.describe(request) } }
     val delivered = question { deliver(packed) }

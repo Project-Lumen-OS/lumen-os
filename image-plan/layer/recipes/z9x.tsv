@@ -15,9 +15,6 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	edit	props-word	product/etc/build.prop	-	MANIFEST={MANIFEST}	-	-	-	-
 *	edit	props-word	product/etc/build.prop	-	AB_OTA={AB_OTA}	-	-	-	-
 *	edit	props-word	product/etc/build.prop	-	BUILDID={build_id}	-	-	-	-
-*	remove	-	priv-app/IntentResolver/oat	-	-	-	-	-	-
-*	remove	-	priv-app/PackageInstaller_tv/oat	-	-	-	-	-	-
-*	remove	-	system_ext/priv-app/TvSettingsTwoPanel/oat	-	-	-	-	-	-
 *	file	-	etc/init/lumen_first_boot.rc	devices/g0082/image/first_boot.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/init/lumen_trapezoid.rc	devices/g0082/image/v1/lumen_trapezoid.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/init/lumen_diag.rc	devices/g0082/image/v1/lumen_diag.rc	-	0644	0	0	u:object_r:system_file:s0

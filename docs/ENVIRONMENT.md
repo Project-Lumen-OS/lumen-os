@@ -31,11 +31,11 @@ The programs that pack an image decide its bytes. With another version of them y
 
 ## The files
 
-Some files are too large for Git or come out of an Android build, and two are libraries for the [fixes of the base](../tools/base_patch/README.md). They are listed in [`inputs.lock`](../inputs.lock) with size, SHA-256, address, licence and purpose. Those without an address are the three Android bases, the compiler of one of them and the [OTA tools](RELEASE.md#the-ota-tools) of a release: **the project does not give them out**. The packages need none of them, an image needs [a base of your own](#the-android-base).
+Some files are too large for Git or come out of an Android build. They are listed in [`inputs.lock`](../inputs.lock) with size, SHA-256, address, licence and purpose. Those without an address are the three Android bases, the compiler of one of them and the [OTA tools](RELEASE.md#the-ota-tools) of a release: **the project does not give them out**. The packages need none of them, an image needs [a base of your own](#the-android-base).
 
 ```sh
 ./gradlew inputs          # which of them are here
-./gradlew fetchInputs     # download everything that is given out, 23 MB
+./gradlew fetchInputs     # download everything that is given out, 20 MB
 ./gradlew fetchInputs -Pinputs=framework-headers     # only this one
 ```
 

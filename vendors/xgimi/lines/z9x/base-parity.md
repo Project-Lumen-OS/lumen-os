@@ -3,6 +3,10 @@
 > A record of 2026-12: what one test build of that day differed in from the published one. The tools and files that it names are those of that day.
 > How two images are compared today is in [BUILD.md](../../../../docs/BUILD.md).
 
+Since 2026-12-25 the recorded base `arm64` (source key ab9d44c1) has the whole list of patches of `lineage/bases/sets.toml`, so the fixes of
+Settings, "Open with" and the install dialog are built into its packages and no step of the image puts them there any more. Their compiled
+code fits, so the image keeps the `oat/` folders of the three packages.
+
 Against the current published Z9X beta: `z9x-1.1.0-beta18` (G0082, `lumen-os-1.1.0-beta18-nogms-system.img`, built on
 the published 1.0.9 signed tar by the old tar recipe). Method as RS 20: `tools/build/manifest.py` over both images mounted read-only (erofsfuse as the user), every
 differing row explained here as intended or fixed.

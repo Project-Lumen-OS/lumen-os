@@ -13,9 +13,6 @@ airplay-ui	hand	-	apps/airplay/test/ui/run.sh
 apps-eyeguard	test	-	vendors/xgimi/apps/eyeguard/test/run.sh
 apps-eyeguard-mutate	mutants	-	vendors/xgimi/apps/eyeguard/test/mutate.sh
 apps-program	test	-	tools/apps/test/app_test.py
-base-patch	test	-	tools/base_patch/test/run.sh
-base-patch-base-patch	test	-	tools/base_patch/test/base_patch_test.py
-base-patch-manifest	test	-	tools/base_patch/test/manifest_test.py
 brand-bootanim-check	test	-	tools/brand/test/bootanim_check_test.py
 brand-brand	test	python:PIL,python:numpy	tools/brand/test/brand_test.py
 blobs-parity	simulation	-	tools/devices/test/blobs_parity.py

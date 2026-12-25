@@ -71,4 +71,4 @@ It lands in `build/gradle/framework-headers`. You need your own only if you chan
 
 A changed patch or recipe is in no image before a new base is built with it and recorded. `lineage/bases/recorded.tsv` has the source key of each recorded base beside the one that its recipe gives now, and `./gradlew check` stops if the second one is not up to date. So whoever changes a patch writes the new key there, and the two different keys say that the images do not have the change yet.
 
-What a recorded base was built with is in `image-plan/bases/<base>/sources.tsv`. `arm32` and `arm32-legacy` are those of today's recipes. `arm64` is older than the common list and lacks `settings-fixes`, `intentresolver` and `packageinstaller`. Until its next build the images put these fixes into its three packages themselves ([tools/base_patch](../tools/base_patch/README.md)).
+What a recorded base was built with is in `image-plan/bases/<base>/sources.tsv`. Today all three are those of the recipes here.

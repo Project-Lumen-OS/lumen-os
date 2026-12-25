@@ -91,16 +91,13 @@ val imageAsked: Result<ImageRequest>? = if (imageNamed) runCatching { ImageReque
 val imageWrong: String? get() = if (imageAsked == null) "BLOCKED: say which image: -Pmodel=g0111, or for images -Pmodels=g0111,g0063, -Pfamily=x50, -Pbrand=xgimi or -Pall" else imageAsked.exceptionOrNull()?.message
 
 // Files that Git cannot hold. The root project fetches them, see inputs.lock.
-/** Whether a row of the layer takes what baseFixes makes of the packages of the base. */
-fun imageFixes(model: String): Boolean = ",made/base-fixes/" in imageTable("layer/plans/$model.tsv")
 /** The names of the inputs that the images of [models] need: their bases, and what the rows of their recipes name. The plans in layer/plans have every row of a model. */
 fun imageInputs(models: Collection<String>, own: Boolean): List<String> = models.flatMap { model ->
     val plan = imageTable("layer/plans/$model.tsv")
     val base = LocalImage.baseOf(imageTable("layer/models.tsv"), model)
     val compiled = Regex("(?<=[\\t,])made/$base/").containsMatchIn(plan)
     check(!own || !compiled) { "BLOCKED: $model cannot stand on a base of your own, its layer has code that is compiled for the boot classes of the recorded one (image-plan/SELFBUILD.md)" }
-    Regex("(?<=[\\t,])inputs/([a-z0-9-]+)").findAll(plan).map { it.groupValues[1] } + (if (own) emptyList() else listOf("base-$base", "base-$base-files")) + (if (compiled) listOf("compiler-$base") else emptyList()) +
-        if (imageFixes(model)) listOf("framework-headers", "dexlib2", "guava") else emptyList()
+    Regex("(?<=[\\t,])inputs/([a-z0-9-]+)").findAll(plan).map { it.groupValues[1] } + (if (own) emptyList() else listOf("base-$base", "base-$base-files")) + if (compiled) listOf("compiler-$base") else emptyList()
 }.distinct().sorted()
 val imageModels: List<String> by lazy { imageAsked?.getOrThrow()?.models ?: ImageSelection(imageTable("registry.toml")).every() }
 /** Every model that is meant, with commas, for the tasks that look at many of them without an image: matrixStage, reviewDraft and signOrder. */
@@ -140,25 +137,6 @@ if (imageWord("lumenApps") == null) {
     }
 }
 
-/** The packages that the rows made/base-fixes/ repair, out of the base of the asked models that have such rows. baseFixes in apps.gradle.kts makes their classes. */
-val imageBasePackages = tasks.register<JavaExec>("basePackages") {
-    description = "Read the packages of layer/base-fixes.tsv out of the image of a base, without a mount."
-    dependsOn(rootProject.tasks.named("fetchImageInputs"))
-    val table = layout.projectDirectory.file("layer/base-fixes.tsv")
-    val result = imageRoot.dir("base-packages")
-    inputs.file(table).withPathSensitivity(PathSensitivity.NONE)
-    inputs.property("base", provider { imageAsked?.getOrNull()?.own?.resolve("base.tsv")?.readText() ?: "recorded" })
-    outputs.dir(result)
-    classpath = imageRuntime
-    mainClass.set("org.lumen.imageplan.systemlayer.LayerBasePackagesKt")
-    maxHeapSize = "256m"
-    doFirst {
-        delete(result)
-        val own = imageAsked?.getOrNull()?.own
-        args(projectDir, own?.resolve("system.img") ?: imageFetched.get().getValue("base-${LocalImage.baseOf(imageTable("layer/models.tsv"), imageModels.first(::imageFixes))}"), if (own == null) "recorded" else "own", result)
-    }
-}
-
 /** One file for every process of this build: what is asked for and where everything lies that is not in the checkout. PackOrder reads it. */
 val imageOrderFile: File = imageRoot.file("order.tsv").asFile
 val imageOrder = tasks.register("imageOrder") {
@@ -167,7 +145,6 @@ val imageOrder = tasks.register("imageOrder") {
     if (imageWord("lumenApps") == null) dependsOn("imagePackages")
     // The sign-in helper, as long as a row of an asked model names it.
     dependsOn(provider { if (imageModels.any { "\tmade/gmsprops/" in imageTable("layer/plans/$it.tsv") }) listOf("gmsProps") else emptyList() })
-    dependsOn(provider { if (imageModels.any(::imageFixes)) listOf("baseFixes") else emptyList() })
     outputs.file(imageOrderFile)
     outputs.upToDateWhen { false }
     doLast {

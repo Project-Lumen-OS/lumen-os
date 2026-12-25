@@ -62,10 +62,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same("a certificate of two recipes", changed { it.resolve("layer/signing.tsv").appendText("${one.key},${two.key}\tnew\tx\t-\t-\n") }, one.value + two.value)
         same("an exception of ${one.key}", changed { it.resolve("policy/exceptions.tsv").appendText("new\trecipe:${one.key}\t-\t-\t-\tx\n") }, one.value)
         // A part belongs to the recipes that include it, also through another part.
-        val through = "base_fixes"
+        val through = "gapps_addon"
         val direct = module.resolve("layer/recipes").listFiles()!!.map { it.nameWithoutExtension }.filter { recipe -> module.resolve("layer/recipes/$recipe.tsv").readLines().any { it.split('\t').getOrNull(4) == through } }
         val found = changed { it.edit("layer/parts/$through.tsv", "\n", "\nanother line\n") }
-        check(direct.isEmpty() && found.isNotEmpty()) { "$through is no longer the part of a part: $direct, $found" }
+        check(direct.isNotEmpty() && found.containsAll(direct.flatMap(fact("recipe")::getValue)) && (found - direct.flatMap(fact("recipe")::getValue).toSet()).isNotEmpty()) { "$through is no longer also the part of a part: $direct, $found" }
     },
     "one base" to {
         for ((base, models) in fact("base")) {
@@ -76,7 +76,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
     // What is about all of them, and what nobody has told this class about.
     "all" to {
         val all = models
-        for (name in listOf("policy/rules.tsv", "layer/base-fixes.tsv", "published/codes.tsv")) same(name, changed { it.resolve(name).appendText("another line\n") }, all)
+        for (name in listOf("policy/rules.tsv", "published/codes.tsv")) same(name, changed { it.resolve(name).appendText("another line\n") }, all)
         same("a new table", changed { it.resolve("layer/new.tsv").writeText("model\tkey\ng0111\tx\n") }, all)
         check(changed { it.resolve("policy/cases.tsv").appendText("another line\n") }.isEmpty()) { "a case of a test makes images" }
     },

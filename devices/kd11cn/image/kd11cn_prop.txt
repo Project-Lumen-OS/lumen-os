@@ -11,11 +11,11 @@ ro.build.display.id=Lumen OS kd11cn-@V@ (AP2A.240905.003, @BID@)
 +ro.lumen.clickcurve=1
 +debug.wm.disable_deprecated_abi_dialog=true
 # every build has its own identity (a reused Live /data re-runs the default grants only on a new fingerprint)
-ro.build.version.incremental=eng.root.20261217.124938.kd11cn.@V@.@BID@
+ro.build.version.incremental=eng.root.20261225.123840.kd11cn.@V@.@BID@
 ro.build.date=@DATE@
 ro.build.date.utc=@UTC@
-ro.system.build.version.incremental=eng.root.20261217.124938.kd11cn.@V@.@BID@
-ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261217.124938.kd11cn.@V@.@BID@:userdebug/test-keys
+ro.system.build.version.incremental=eng.root.20261225.123840.kd11cn.@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261225.123840.kd11cn.@V@.@BID@:userdebug/test-keys
 ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
 [product]
@@ -40,7 +40,7 @@ ro.product.product.model=JMGO N5S Ultra Max
 +ro.lumen.models=KD11CN
 +ro.lumen.family=kd11cn
 +ro.lumen.vendor=jmgo
-+ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-fc576e611345
++ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-ab9d44c1b37b
 # the Lumen rows the published Z9X 1.0.9 image carried in its build.prop files, now written from this file on the arm64
 # base this tree builds (vendors/xgimi/lines/x50/base-parity.md): TV characteristics, the Bluetooth class, the memory
 # killer, the dex2oat threads, the Bluetooth absolute volume default, the UI resolution cap, the Z9X edition rows
