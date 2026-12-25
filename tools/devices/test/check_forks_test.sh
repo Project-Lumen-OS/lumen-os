@@ -46,19 +46,19 @@ EOF
   printf '# service\tcode\tmethod\treason\n' > "$1/apps/${4}Boot/allowed.tsv"
   cp "$1/apps/${4}Boot/allowed.tsv" "$1/apps/${4}Boot/banned.tsv"
 }
-good() { # dir: alpha_one is the origin, beta_two holds a same copy and a fork of alpha_one's files
+good() { # dir: alpha_one is the origin, beta_two holds two copies of alpha_one's files, changed on purpose
   rm -rf "$1"; mkdir -p "$1"
   conf "$1" alpha_one ta Ta none
   conf "$1" beta_two tb Tb devices/beta_two/forks.tsv
   mkdir -p "$1/apps/TaApp/src" "$1/apps/TbApp/src"
-  printf 'class Same {\n    int x = 1;\n}\n' > "$1/apps/TaApp/src/Same.java"
   printf 'class Fork {\n    int y = 2;\n}\n' > "$1/apps/TaApp/src/Fork.java"
-  cp "$1/apps/TaApp/src/Same.java" "$1/apps/TbApp/src/Same.java"
+  printf '<resources><string name="who">a</string><string name="own">1</string></resources>\n' > "$1/apps/TaApp/src/values.xml"
+  printf '<resources><string name="who">a</string><string name="own">2</string></resources>\n' > "$1/apps/TbApp/src/values.xml"
   printf 'class Fork {\n    int y = 3;   // beta_two change\n}\n' > "$1/apps/TbApp/src/Fork.java"
   {
     printf '# test forks table\n'
     printf 'copy\torigin\torigin_sha256\tnote\n'
-    printf 'apps/TbApp/src/Same.java\tapps/TaApp/src/Same.java\t%s\tsame: byte-identical copy\n' "$(sha "$1/apps/TaApp/src/Same.java")"
+    printf 'apps/TbApp/src/values.xml\tapps/TaApp/src/values.xml\t%s\tfork: own is 2 on beta_two\tconfig_equal=who\n' "$(sha "$1/apps/TaApp/src/values.xml")"
     printf 'apps/TbApp/src/Fork.java\tapps/TaApp/src/Fork.java\t%s\tfork: y is 3 on beta_two\n' "$(sha "$1/apps/TaApp/src/Fork.java")"
   } > "$1/devices/beta_two/forks.tsv"
 }
@@ -76,24 +76,23 @@ expect good_device 0 cf --device beta_two
 expect good_all 0 cf --all
 expect origin_only 0 cf --device alpha_one
 
-good "$R"; printf 'class Same {\n    int x = 2;\n}\n' > "$R/apps/TbApp/src/Same.java"
-expect same_copy_edited 1 cf --device beta_two
-good "$R"; printf '\n' >> "$R/apps/TbApp/src/Same.java"
-expect same_copy_one_byte 1 cf --device beta_two
 good "$R"; printf '// more\n' >> "$R/apps/TbApp/src/Fork.java"
-expect fork_copy_edited 0 cf --device beta_two
+expect copy_edited 0 cf --device beta_two
 good "$R"; printf '// origin change\n' >> "$R/apps/TaApp/src/Fork.java"
-expect fork_origin_changed 1 cf --device beta_two
-good "$R"; printf '// origin change\n' >> "$R/apps/TaApp/src/Same.java"
-expect same_origin_changed 1 cf --device beta_two
-# the origin changed and its new sha256 was recorded, but the copy was not made again
-new=$(sha "$R/apps/TaApp/src/Same.java")
-sed -i.bak "s/^\(apps\/TbApp\/src\/Same.java	apps\/TaApp\/src\/Same.java	\)[0-9a-f]*/\1$new/" "$R/devices/beta_two/forks.tsv"
-expect same_rerecorded_not_copied 1 cf --device beta_two
-cp "$R/apps/TaApp/src/Same.java" "$R/apps/TbApp/src/Same.java"
-expect same_rerecorded_and_copied 0 cf --device beta_two
-good "$R"; rm "$R/apps/TbApp/src/Same.java"
-expect same_copy_missing 1 cf --device beta_two
+expect origin_changed 1 cf --device beta_two
+new=$(sha "$R/apps/TaApp/src/Fork.java")
+sed -i.bak "s/^\(apps\/TbApp\/src\/Fork.java	apps\/TaApp\/src\/Fork.java	\)[0-9a-f]*/\1$new/" "$R/devices/beta_two/forks.tsv"
+expect origin_reviewed 0 cf --device beta_two
+cp "$R/apps/TaApp/src/Fork.java" "$R/apps/TbApp/src/Fork.java"
+expect copy_the_same_as_its_origin 1 cf --device beta_two
+good "$R"; rm "$R/apps/TbApp/src/Fork.java"
+expect copy_missing 1 cf --device beta_two
+good "$R"; sed -i.bak 's/>a</>b</' "$R/apps/TbApp/src/values.xml"
+expect item_no_longer_equal 1 cf --device beta_two
+good "$R"; sed -i.bak 's/<string name="who">a<.string>//' "$R/apps/TbApp/src/values.xml"
+expect item_missing 1 cf --device beta_two
+good "$R"; sed -i.bak 's/config_equal=who/wire_size=4/' "$R/devices/beta_two/forks.tsv"
+expect unknown_check 1 cf --device beta_two
 
 echo "check_forks_test: $PASS passed, $FAIL failed"
 [ $FAIL = 0 ]

@@ -31,10 +31,6 @@ public final class Check {
         ok(what + (same ? "" : ": want " + want + ", got " + got), same);
     }
 
-    public int passed() { return pass; }
-
-    public int failed() { return fail; }
-
     /** The summary line; an AssertionError after a failure or when no check ran. */
     public void done() {
         System.out.println(suite + ": " + pass + " passed, " + fail + " failed");
@@ -57,12 +53,6 @@ public final class Check {
      *  {codename} and {device}/ resolved: tools/apps/app recipe. */
     public static String recipe(File gsi, String codename, String app) throws Exception {
         return "\n" + run(gsi, "sh", new File(gsi, "tools/apps/app").getPath(), "--root", gsi.getPath(), "recipe", codename, app);
-    }
-
-    /** A device's data file NAME (devices/<c>/NAME, else its nearest family folder's): tools/devices/layered.py --find. */
-    public static File deviceFile(File gsi, String codename, String name) throws Exception {
-        return new File(run(gsi, "python3", new File(gsi, "tools/devices/layered.py").getPath(), "--find",
-                new File(gsi, "devices/" + codename + "/device.conf").getPath(), name).trim());
     }
 
     /** A strings file as the APK resolves it: every alias of its res/values twin
@@ -157,17 +147,6 @@ public final class Check {
     public static int count(String s, String what) {
         int n = 0;
         for (int i = s.indexOf(what); i >= 0; i = s.indexOf(what, i + 1)) n++;
-        return n;
-    }
-
-    /** Occurrences outside comments (lines starting with '*', '//' or '/*'). */
-    public static int countCode(String s, String what) {
-        int n = 0;
-        for (String line : s.split("\n")) {
-            String t = line.trim();
-            if (t.startsWith("*") || t.startsWith("//") || t.startsWith("/*")) continue;
-            for (int i = t.indexOf(what); i >= 0; i = t.indexOf(what, i + 1)) n++;
-        }
         return n;
     }
 }

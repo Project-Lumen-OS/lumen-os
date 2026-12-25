@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
   org.lumen.updater ("Lumen OS update") for Lumen OS on the XGIMI Play 6: fork of apps/LumenUpdater
-  (tools/play6/forks.tsv; the Z9X app and its pin stay as they are).
+  (the Z9X app and its pin stay as they are).
   Install: /system/app/LumenUpdater/LumenUpdater.apk, signed with the Play 6 platform key.
   Build: `./gradlew apps` (Play 6 platform key); the version is in this manifest.
   Differences: the package is a whole recovery OTA zip (tools/play6/ota/make_block_ota.py, signed with the

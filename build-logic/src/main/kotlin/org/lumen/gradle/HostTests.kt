@@ -65,11 +65,6 @@ class HostTestPlugin : Plugin<Project> {
             options.compilerArgs.addAll(listOf("-proc:none", "-nowarn"))
         }
         p.tasks.withType(Test::class.java).configureEach { junit(this) }
-        p.tasks.register("testClasspath", WriteClasspath::class.java) {
-            description = "writes the test runtime classpath (tools/gradle/assert_parity.py --run)"
-            classpath.from(test.runtimeClasspath)
-            output.set(p.layout.buildDirectory.file("test-classpath.txt"))
-        }
         // the host-test lane of the root build (./gradlew hostTests, PipelinePlugin)
         p.rootProject.tasks.matching { it.name == "hostTests" }.configureEach { dependsOn(p.tasks.named("check")) }
         testInputs(p)

@@ -6,7 +6,7 @@
      to boot. Kept out on purpose: the factory test app, XGIMI's OTA updater (it must never try to install
      XGIMI firmware over Lumen) and the RGBD sensor firmware updater.
      t12: below the list, the framework values of Lumen OS. That part is
-     a fork of the Z9X family's res/values/config.xml (tools/play6/forks.tsv, check F:
+     a fork of the Z9X family's res/values/config.xml (devices/g0058/forks.tsv:
      config_defaultAssistant must equal the Z9X value; the HDMI-CEC
      defaults are those of every XGIMI projector, vendors/xgimi/overlays/framework). Left out on purpose:
        - the KEYCODE_POWER press items (config_shortPressOnPowerBehavior, config_longPressOnPowerBehavior):

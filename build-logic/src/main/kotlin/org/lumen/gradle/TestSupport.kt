@@ -7,7 +7,6 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.jar.JarOutputStream
 import java.util.zip.ZipFile
-import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.artifacts.transform.InputArtifact
 import org.gradle.api.artifacts.transform.TransformAction
@@ -15,17 +14,13 @@ import org.gradle.api.artifacts.transform.TransformOutputs
 import org.gradle.api.artifacts.transform.TransformParameters
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.FileSystemLocation
-import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
-import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
-import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
-import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.testing.TestDescriptor
 import org.gradle.api.tasks.testing.TestListener
 import org.gradle.api.tasks.testing.TestResult
@@ -74,23 +69,6 @@ abstract class TmpDirArg : CommandLineArgumentProvider {
 /** The `-Djava.io.tmpdir` argument of TMPDIR, or nothing when TMPDIR is not set. */
 fun tmpDirArgs(): List<String> = System.getenv("TMPDIR")?.takeIf { it.isNotEmpty() }
     ?.let { listOf("-Djava.io.tmpdir=$it") } ?: emptyList()
-
-/**
- * testClasspath: the test runtime classpath of a module, one path per line (main and test classes compiled), for the
- * tools that run tests outside Gradle (tools/gradle/assert_parity.py --run).
- */
-abstract class WriteClasspath : DefaultTask() {
-    @get:Classpath
-    abstract val classpath: ConfigurableFileCollection
-
-    @get:OutputFile
-    abstract val output: RegularFileProperty
-
-    @TaskAction
-    fun write() {
-        output.get().asFile.writeText(classpath.files.joinToString("") { it.absolutePath + "\n" })
-    }
-}
 
 /**
  * The old harnesses' report lines for the kits that read them (the runner of the suites takes a suite's last line, the

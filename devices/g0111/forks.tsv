@@ -1,6 +1,5 @@
-# Deliberate copies of Z9X and HB files in the X50 Ultra (g0111) port, checked by tools/devices/check_forks.py
-#. One row per copy, tab-separated, paths relative to the source tree:
-#   X50 path <TAB> origin <TAB> sha256 of the origin at fork time <TAB> note
-# Files the X50 image takes from the Z9X image unchanged are not forks: they stay the base image's bytes
-# (devices/g0111/image/compose_x50.sh, the image check devices/g0111/image/verify.tsv).
-devices/g0111/image/x50_blobs_allow.txt	release/ota/image/blobs_allow.txt	e3732340f049ef17e2709f5ff93713c672575a315e6b7d8ca66cc0f359621b46	the nine Z9X lines unchanged (the X50 stock copies have the same sha256), set x50-v1264-a, plus the two need=eye lines
+# Deliberate copies of files of the Z9X in the images of the MT9681 projectors, checked by tools/devices/check_forks.py. One row per copy,
+# tab-separated, paths from the root of the tree:
+#   copy <TAB> origin <TAB> sha256 of the origin when it was last reviewed <TAB> what differs
+copy	origin	origin_sha256	note
+devices/g0111/image/x50_blobs_allow.txt	release/ota/image/blobs_allow.txt	e3732340f049ef17e2709f5ff93713c672575a315e6b7d8ca66cc0f359621b46	the nine lines of the Z9X (the stock files have the same sha256), and the two need=eye lines

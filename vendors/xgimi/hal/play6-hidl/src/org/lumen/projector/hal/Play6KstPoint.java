@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
  * Play6KstPoint: xgimi.hardware.gmpf@1.0::IDisplayType::KstPoint on the XGIMI Play 6, the manual
- * keystone corner set of IGmpf 150 / 185 / 186. A fork of LumenProjector hal/KstPoint.java
- * (tools/play6/forks.tsv): the same 326-byte wire, another coordinate space.
+ * keystone corner set of IGmpf 150 / 185 / 186. The class of the Z9X is hal/KstPoint.java of
+ * vendors/xgimi/hal/hidl-gmpf: the same 326-byte wire, another coordinate space.
  *
  * Wire layout (326 bytes, one writeBuffer/readBuffer), as on the Z9X:
  *   offset 0     u8  kstMode         (0 = 4-point, 1 = 8-point 3x3 grid)

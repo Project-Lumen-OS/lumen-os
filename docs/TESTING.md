@@ -80,8 +80,7 @@ started by somebody who has what they want: an emulator, the files of a projecto
 
 A test script that nothing starts is refused by `./gradlew guards`. It needs its row, or a script with a row or a module that starts it.
 
-A new test for plain Java or Kotlin should be a JUnit test of a module. `tools/gradle/legacy2junit.py` turns a harness with a
-`main()` into a JUnit class, and `tools/gradle/assert_parity.py` proves that no assertion was lost on the way.
+A new test for plain Java or Kotlin is a JUnit test of a module.
 
 ## Files that a program makes
 

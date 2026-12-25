@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""check_forks.py: deliberate copies of one device's files in another device's port do not drift unnoticed
-. Reads the table named by the device's 'forks' key in devices/<codename>/device.conf.
+"""check_forks.py: deliberate copies of one device's files in another device's port do not drift unnoticed. Reads the table named
+by the device's 'forks' key.
 
   check_forks.py [--root DIR] (--device CODENAME | --all) [--forks FILE]
   --forks FILE   check this table instead of the registry's (one device only)
 
-Every device whose forks is not none: rows are copy <TAB> origin <TAB> origin sha256 <TAB> note [<TAB> check]
-   (the header row and '#' lines are skipped). Both files exist, no copy is listed twice, and the origin's sha256
-   still equals the recorded one (a change means: review it, port what applies, record the new sha256). A row whose
-   note starts with 'same:' is a byte-identical copy: the copy's sha256 must also equal the recorded one (an edited
-   copy, or an origin re-recorded without re-copying, is red). The optional fifth column names what must stay equal
-   between the copy and its origin (check F of the design notes):
-     keys                     the same handled key codes (Keys.*, KeyEvent.KEYCODE_*) and scancodes (Java)
-     wire_size=N              WIRE_SIZE is N in the copy and in the origin (Java)
-     config_equal=NAME,...    these items of an Android resource XML are equal in both
+Every device whose forks is not none: rows are copy <TAB> origin <TAB> origin sha256 <TAB> note [<TAB> config_equal=NAME,...]
+(the header row and '#' lines are skipped). Both files exist, no copy is listed twice, and the origin's sha256
+still equals the recorded one (a change means: review it, port what applies, record the new sha256). A copy that is
+the same as its origin is an error: the origin itself does, and the copy goes. The optional fifth column names items
+of an Android resource XML that are equal in both. A class of the same name that does another vendor's work is no copy
+and has no row.
 A device with forks=none is an origin only: "no forks", exit 0. Exit 0 = green, 1 = red, 2 = usage.
+The assembler of the apps reads the same tables (image-plan/README-apps.md): a file that stands in front of another one has its row.
 """
 import hashlib
 import os
@@ -29,59 +27,8 @@ sys.path.insert(0, HERE)
 import devices  # noqa: E402
 
 
-def mask(src):
-    """Same length as src: comment and literal contents become spaces (newlines kept)."""
-    out = list(src)
-    i, n = 0, len(src)
-    while i < n:
-        c = src[i]
-        if c == "/" and src.startswith("//", i):
-            j = src.find("\n", i)
-            j = n if j < 0 else j
-            for k in range(i, j):
-                out[k] = " "
-            i = j
-        elif c == "/" and src.startswith("/*", i):
-            j = src.find("*/", i + 2)
-            j = n if j < 0 else j + 2
-            for k in range(i, j):
-                if src[k] != "\n":
-                    out[k] = " "
-            i = j
-        elif src.startswith('"""', i):
-            j = src.find('"""', i + 3)
-            j = n if j < 0 else j + 3
-            for k in range(i + 3, j - 3):
-                if src[k] != "\n":
-                    out[k] = " "
-            i = j
-        elif c in "\"'":
-            j = i + 1
-            while j < n and src[j] != c and src[j] != "\n":
-                j += 2 if src[j] == "\\" else 1
-            for k in range(i + 1, min(j, n)):
-                out[k] = " "
-            i = j + 1
-        else:
-            i += 1
-    return "".join(out)
-
-
 def sha(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()
-
-
-def key_set(path):
-    m = mask(open(path, encoding="utf-8").read())
-    keys = set(re.findall(r"\b(?:Keys\.[A-Z][A-Z0-9_]*|KeyEvent\.KEYCODE_\w+)", m))
-    keys |= {"scancode " + x for x in re.findall(r"getScanCode\(\)\s*[=!]=\s*([\w.]+)", m)}
-    keys |= {"scancode " + x for x in re.findall(r"\b([\w.]+)\s*[=!]=\s*\w+\.getScanCode\(\)", m)}
-    return keys
-
-
-def wire_size(path):
-    m = re.search(r"\bWIRE_SIZE\s*=\s*(\d+)", mask(open(path, encoding="utf-8").read()))
-    return int(m.group(1)) if m else None
 
 
 def config_items(path):
@@ -97,34 +44,21 @@ def config_items(path):
 
 def check_pair(root, where, copy, origin, check, errors, notes):
     """The fifth column of a row: what must stay equal between the copy and its origin."""
-    cp, og = os.path.join(root, copy), os.path.join(root, origin)
     kind, _, arg = check.partition("=")
-    if kind == "keys" and not arg:
-        a, b = key_set(cp), key_set(og)
-        if a != b:
-            errors.append("%s: handled keys differ from %s: only the copy %s, only the origin %s"
-                          % (copy, origin, sorted(a - b), sorted(b - a)))
-        else:
-            notes.append("%s: same %d key codes / scancodes as %s" % (copy, len(a), origin))
-    elif kind == "wire_size" and arg.isdigit():
-        a, b = wire_size(cp), wire_size(og)
-        if a != int(arg) or b != int(arg):
-            errors.append("%s: WIRE_SIZE %s, origin %s %s (both must be %s)" % (copy, a, origin, b, arg))
-    elif kind == "config_equal" and arg:
-        names = arg.split(",")
-        try:
-            a, b = config_items(cp), config_items(og)
-        except ET.ParseError as e:
-            errors.append("%s: XML: %s" % (copy, e))
-            return
-        bad = sorted(n for n in names if a.get(n) != b.get(n))
-        if bad:
-            errors.append("%s: differs from %s in %s" % (copy, origin, ", ".join(bad)))
-        else:
-            notes.append("%s: %s equal %s (HDMI-CEC defaults: tools/devices/cec_defaults.py)"
-                         % (copy, ", ".join(names), origin))
+    if kind != "config_equal" or not arg:
+        errors.append("%s: unknown check %r (config_equal=NAME,...)" % (where, check))
+        return
+    names = arg.split(",")
+    try:
+        a, b = config_items(os.path.join(root, copy)), config_items(os.path.join(root, origin))
+    except ET.ParseError as e:
+        errors.append("%s: XML: %s" % (copy, e))
+        return
+    bad = sorted(n for n in names if n not in a or a[n] != b.get(n))
+    if bad:
+        errors.append("%s: differs from %s in %s" % (copy, origin, ", ".join(bad)))
     else:
-        errors.append("%s: unknown check %r (keys, wire_size=N, config_equal=NAME,...)" % (where, check))
+        notes.append("%s: %s equal %s" % (copy, ", ".join(names), origin))
 
 
 def check_table(root, codename, table, errors, notes):
@@ -141,7 +75,6 @@ def check_table(root, codename, table, errors, notes):
             errors.append("%s: expected copy, origin, sha256 (tab-separated)" % where)
             continue
         copy, origin, want = p[0], p[1], p[2]
-        same = len(p) >= 4 and p[3].startswith("same:")
         rows += 1
         if copy in seen:
             errors.append("%s: %s listed twice" % (where, copy))
@@ -156,11 +89,8 @@ def check_table(root, codename, table, errors, notes):
         if got != want:
             errors.append("%s: origin %s changed since the fork (sha256 %s, recorded %s): review the change, "
                           "port what applies to %s, then record the new sha256" % (where, origin, got, want, copy))
-        if same:
-            cgot = sha(os.path.join(root, copy))
-            if cgot != want:
-                errors.append("%s: %s is a 'same:' copy but differs from the recorded sha256 (copy %s, recorded %s): "
-                              "copy the origin again, never edit a same copy" % (where, copy, cgot, want))
+        if sha(os.path.join(root, copy)) == got:
+            errors.append("%s: %s is the same as %s: take the origin, delete the copy and its row" % (where, copy, origin))
         if len(p) >= 5 and p[4].strip():
             check_pair(root, where, copy, origin, p[4].strip(), errors, notes)
     notes.append("%s: %s: %d row(s)" % (codename, name, rows))
