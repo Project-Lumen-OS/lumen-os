@@ -7,7 +7,7 @@ import java.nio.file.attribute.FileTime
 import java.nio.file.attribute.PosixFilePermissions
 
 // Every case by name, apart from the code that runs it: one that is no longer reached is still declared here.
-private val modelCases = listOf("held-model", "unlisted-model", "absent-model", "unknown-stock")
+private val modelCases = listOf("held-model", "unlisted-model", "absent-model")
 private val targetCases = listOf(
     "native-identity", "foreign-library", "foreign-native", "empty-native", "unknown-native", "foreign-input", "no-digest",
     "missing-app", "repeated-app", "app-order", "no-apps", "other-digest", "short-output", "long-output",
@@ -16,9 +16,9 @@ private val targetCases = listOf(
     "file-length", "file-digest", "restored",
 )
 
-/** What treeTests has to complete, in its order: the models, the bindings of each pair, then the damage for each target. */
+/** What treeTests has to complete, in its order: the models, the bindings of each of them, then the damage for each target. */
 internal fun treeCases(planner: Planner): List<String> = modelCases +
-    planner.registry.matrix().filterNot { it.boundary == Boundary.HOLD }.map { "bindings/${it.profile.id}-${it.stock}" } +
+    planner.registry.planned().map { "bindings/${it.id}" } +
     Target.entries.flatMap { abi -> targetCases.map { "${abi.system}/$it" } }
 
 /** The cases that this run has completed. No real model is on hold today, so [teaching] has the one that is refused. */
@@ -31,46 +31,43 @@ internal fun treeTests(planner: Planner, teaching: Planner, scratch: Path): List
         denied++
         passed += case
     }
-    fun resolve(model: String, revision: String) = AppLayout.resolve(planner, model, revision)
+    fun resolve(model: String) = AppLayout.resolve(planner, model)
     val profiles = planner.registry.profiles
     val shared = profiles.getValue("g0153").capabilities.component
-    val held = teaching.registry.profiles.getValue("held000")
-    deny("held-model", "held profile") { AppLayout.resolve(teaching, held.id, held.versions.single()) }
-    deny("unlisted-model", "unknown model") { resolve("g0092", "v1.0.0") }
-    deny("absent-model", "unknown model") { resolve("absent", "v1.0.0") }
-    deny("unknown-stock", "unknown stock") { resolve("g0082", "v0.0.0") }
-    val matrix = planner.registry.matrix().filterNot { it.boundary == Boundary.HOLD }
+    val held = teaching.registry.model("held000")
+    deny("held-model", "held profile") { AppLayout.resolve(teaching, held.id) }
+    deny("unlisted-model", "unknown model") { resolve("g0092") }
+    deny("absent-model", "unknown model") { resolve("absent") }
+    val models = planner.registry.planned()
     val ids = mutableSetOf<String>()
     var combinations = 0
     var affected = 0
-    for (d in matrix) {
-        val p = d.profile
-        val base = resolve(p.id, d.stock)
+    for (p in models) {
+        val base = resolve(p.id)
         val inputs = base.controls()
         val tree = AppTree(base, inputs, CONTROL_TIME)
-        check(ids.add(tree.identity) && d == base.declaration)
-        check(p.id !in setOf("g0153", "kd11cn") || d.boundary == Boundary.LIVE_ONLY)
+        check(ids.add(tree.identity) && p == base.profile)
+        check(p.id !in setOf("g0153", "kd11cn") || p.boundary == Boundary.LIVE_ONLY)
         check(p.id != "g0058" || p.beta == Beta.OUTSIDE_WAVE)
-        val changed = AppLayout.resolve(planner, p.id, d.stock, revisions = mapOf(shared to 2))
+        val changed = AppLayout.resolve(planner, p.id, revisions = mapOf(shared to 2))
         check((changed.identity != base.identity) == (p.capabilities.component == shared))
         if (changed.identity != base.identity) affected++
-        check(changed.declaration == base.declaration && changed.entries == base.entries)
+        check(changed.profile == base.profile && changed.entries == base.entries)
         for (format in listOf(null, 1, 2, 3, 4)) for (installed in listOf(null, 1, 2)) for (prior in listOf(false, true)) {
             val state = StoreState(format, installed, if (prior) setOf("existing") else emptySet())
-            val same = AppLayout.resolve(planner, p.id, d.stock, state)
+            val same = AppLayout.resolve(planner, p.id, state)
             check(same.identity == base.identity && same.entries == base.entries && same.required == base.required)
-            check(planner.plan(p.id, d.stock, state).store == state)
+            check(planner.plan(p.id, state).store == state)
             combinations++
         }
-        passed += "bindings/${p.id}-${d.stock}"
+        passed += "bindings/${p.id}"
     }
-    check(ids.size == matrix.size && affected in 1 until matrix.size && combinations == 30 * matrix.size)
+    check(ids.size == models.size && affected in 1 until models.size && combinations == 30 * models.size)
     println("TREE BINDINGS identities=${ids.size} shared=$affected store=$combinations")
 
     for (abi in Target.entries) {
         val label = abi.system
-        val d = matrix.first { it.profile.capabilities.abi == abi }
-        val layout = resolve(d.profile.id, d.stock)
+        val layout = resolve(models.first { it.capabilities.abi == abi }.id)
         val opposite = Target.entries.single { it != abi }.primary
         val inputs = layout.controls()
         val first = inputs.first()

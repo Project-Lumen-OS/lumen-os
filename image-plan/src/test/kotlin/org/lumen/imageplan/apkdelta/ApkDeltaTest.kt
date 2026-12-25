@@ -63,10 +63,9 @@ private class Staged(
     val bound: TreeBindBound
 
     init {
-        val row = layout.declaration
-        val model = row.profile.id
+        val model = layout.profile.id
         val binding = Binding(layout.identity, digest(base), "system")
-        val key = TreeBindKey(model, row.stock, SOURCE, binding)
+        val key = TreeBindKey(model, SOURCE, binding)
         // The first placement replaces a stock file, the others are new.
         val first = layout.entries.first().path
         val stock = linkedMapOf("" to directory, "etc" to directory, "etc/neutral.conf" to file(base))
@@ -87,8 +86,8 @@ private class Staged(
         val review = TreeBindReview(key, TreeBindDigest.inventory(inventory), TreeBindDigest.delta(delta),
             TreeBindDigest.policy(policy), setOf(OTHER))
         val candidate = Files.write(root.resolve("base.bin"), base)
-        bound = TreeBind(planner, listOf(ReviewedSystemBase(model, row.stock, SOURCE, digest(base))), listOf(review), listOf(review).map { TreeBindRootReview(it.key.model, it.key.stock, it.inventorySha256, TreeBindRoot.PARTITION) })
-            .bind(model, row.stock, TreeBindInput(candidate, inventory, delta, policy))
+        bound = TreeBind(planner, listOf(ReviewedSystemBase(model, SOURCE, digest(base))), listOf(review), listOf(review).map { TreeBindRootReview(it.key.model, it.inventorySha256, TreeBindRoot.PARTITION) })
+            .bind(model, TreeBindInput(candidate, inventory, delta, policy))
     }
 
     fun check(contents: List<Content> = this.layout.contents(), delta: TreeBindDeclared<ApprovedDelta> = this.delta,
@@ -107,8 +106,7 @@ private class Shifting<T>(private val first: List<T>, private val later: List<T>
 
 private class Lab(val planner: Planner, private val scratch: Path) {
     var refused = 0
-    val layouts = planner.registry.matrix().filterNot { it.boundary == Boundary.HOLD }
-        .map { AppLayout.resolve(planner, it.profile.id, it.stock) }
+    val layouts = planner.registry.planned().map { AppLayout.resolve(planner, it.id) }
     val layout = layouts.maxBy { it.entries.size }
 
     fun root(): Path = Files.createTempDirectory(scratch, "run-")
@@ -126,7 +124,7 @@ private class Lab(val planner: Planner, private val scratch: Path) {
 }
 
 private val cases = linkedMapOf<String, Lab.() -> Unit>(
-    // Every declared pair, with the same identity that AppTree gives these contents.
+    // Every declared model, with the same identity that AppTree gives these contents.
     "exact" to {
         for (layout in layouts) {
             val run = staged(layout)
@@ -134,7 +132,7 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
             check(receipt.appTree == AppTree(layout, layout.contents(), TREE_TIME).identity)
             check(receipt.tree == run.bound.audit(run.dir) && receipt.tree.review.key == run.delta.key)
         }
-        println("APKDELTA pairs=${layouts.size} placements=${layouts.sumOf { it.entries.size }}")
+        println("APKDELTA models=${layouts.size} placements=${layouts.sumOf { it.entries.size }}")
     },
     // The gap: delta and stage agree on a foreign app, and the bind and its audit accept it.
     "foreign-sha" to {

@@ -18,7 +18,6 @@ import org.lumen.tracks.pool.PoolPlanner
 import org.lumen.tracks.pool.Reason
 import org.lumen.tracks.pool.Runner
 import org.lumen.tracks.pool.Snapshot
-import org.lumen.tracks.pool.ModelStock as PoolPair
 
 /** The state that the jobs of one host share, outside of every checkout. The lock is held by one process at a time. */
 internal class HostState(val root: Path, inputs: ImageInputs) {
@@ -56,11 +55,11 @@ internal fun hostNow(place: Path): HostNow {
  * image counts in full although a part of it is written already: that errs on the safe side.
  */
 internal class HostRoom(private val pool: PoolPlanner, private val state: HostState, private val runner: Runner) {
-    fun take(holder: String, pair: PoolPair, now: Instant, host: HostNow, demand: Demand = IMAGE_DEMAND): Reason? = state.locked("room") { place ->
+    fun take(holder: String, model: String, now: Instant, host: HostNow, demand: Demand = IMAGE_DEMAND): Reason? = state.locked("room") { place ->
         val held = leases(place, now).filterKeys { it != holder }.values
         val seen = runner.copy(total = host.total, freeMemoryMib = (host.memoryMib - held.sumOf { it.memoryMib }).coerceIn(0, host.total.memoryMib),
             freeDiskMib = (host.diskMib - held.sumOf { it.diskMib }).coerceIn(0, host.total.diskMib), occupiedSlots = minOf(held.size, runner.slots))
-        val job = Job("j_0", pair, Mode.LOCAL_IMAGE, now, 0, demand, requiresTrustedRunner = true)
+        val job = Job("j_0", model, Mode.LOCAL_IMAGE, now, 0, demand, requiresTrustedRunner = true)
         val answer = pool.place(Snapshot(Origin.INTERNAL, now, listOf(job), PoolInventory.validated(listOf(seen))))
         if (answer.assignments.isNotEmpty()) Table(KIND, listOf(listOf("until", "${now.plus(HOLD).epochSecond}"), listOf("memory", "${demand.memoryMib}"), listOf("disk", "${demand.diskMib}"))).write(place.resolve(file(holder)))
         answer.blocked.singleOrNull()?.reason

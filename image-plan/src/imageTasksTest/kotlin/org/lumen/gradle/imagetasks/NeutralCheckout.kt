@@ -36,7 +36,7 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
     private val facts = mutableMapOf(
         "g0111" to listOf("tag" to "neutral-{v}", "uuid" to "neutral:{tag}:{bid}:{base_sha256}"),
         "g0058" to listOf("flag" to "contexts", "labels" to "contexts", "uuid" to UUID, "word.hash_seed" to SEED, "word.reserve" to RESERVE))
-    /** The packages that both pairs take, and those of one alone, by the names of their files. */
+    /** The packages that both models take, and those of one alone, by the names of their files. */
     val taken: Map<String, List<String>>
     private val table: AppRows
 
@@ -53,17 +53,15 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
 
         val planner = Planner.load(module.resolve("registry.toml"))
         // Most apps have one package for both models, and each model has its own of the others.
-        val models = PAIRS.map { it.substringBefore('-') }
-        table = AppRows(models.flatMap { model -> planner.registry.profiles.getValue(model).apps.build.map { app -> Triple(if (app in ALONE) "$app-$model" else app, app, model) } }.groupBy { it.first }
+        table = AppRows(MODELS.flatMap { model -> planner.registry.profiles.getValue(model).apps.build.map { app -> Triple(if (app in ALONE) "$app-$model" else app, app, model) } }.groupBy { it.first }
             .map { (key, all) -> AppRow(key, all[0].second, PackageIdentity("org.lumen.neutral.${key.lowercase().replace('-', '.')}", 1, "1.0"), all.map { it.third }.toSet()) })
         val assigned = AppAssignment(planner, table) { _, _ -> } // the other models have no packages here
-        taken = PAIRS.associateWith { assigned.pairs.getValue(it).producers }
+        taken = MODELS.associateWith { assigned.models.getValue(it).producers }
         for (row in table.rows) pack(row.key, "first")
-        for (pair in PAIRS) {
-            val (model, stock) = pair.split('-')
-            val apps = AppLayout.resolve(planner, model, stock).required
+        for (model in MODELS) {
+            val apps = AppLayout.resolve(planner, model).required
             // The property that every image has once, with the packages that send statistics.
-            val names = apps.zip(taken.getValue(pair)).filter { it.first in listOf("LumenProjector", "LumenUpdater") }.map { assigned.identity(it.second).owner }.sorted()
+            val names = apps.zip(taken.getValue(model)).filter { it.first in listOf("LumenProjector", "LumenUpdater") }.map { assigned.identity(it.second).owner }.sorted()
             place("neutral/props-$model.txt", "ro.lumen.stats.apps=${names.joinToString(",")}\n")
         }
         place("neutral/conf.txt", "neutral line of a layer\n")
@@ -118,13 +116,13 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
         facts[model] = facts.getValue(model).map { if (it.first == key) key to value else it }.also { check(it != facts[model]) }
         tables()
         val (plans, report) = module.resolve("layer/plans") to root.resolve("report")
-        val before = PAIRS.map { it.substringBefore('-') }.filter { it != model }.associateWith { Files.readString(plans.resolve("$it.tsv")) }
+        val before = MODELS.map { it.substringBefore('-') }.filter { it != model }.associateWith { Files.readString(plans.resolve("$it.tsv")) }
         for (old in listOf(plans, report)) Files.walk(old).use { all -> all.toList().asReversed().forEach(Files::delete) }
         report(programs)
         check(before.all { (other, text) -> Files.readString(plans.resolve("$other.tsv")) == text }) { "the plan of another model has changed" }
     }
 
-    /** The layer: two files, a directory and the properties. The labels of the pair with ext4 come from the file contexts of the base, so it asks those too. */
+    /** The layer: two files, a directory and the properties. The labels of the model with ext4 come from the file contexts of the base, so it asks those too. */
     private fun tables() {
         fun table(name: String, vararg lines: String) = place("image-plan/layer/$name", lines.joinToString("\n", postfix = "\n") { it.replace('|', '\t') })
         val attributes = "0644|0|0|$SYSTEM"
@@ -171,23 +169,23 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
             for (name in listOf("pax-stream", "images")) apply(from = "${source.resolve("image-plan/gradle")}/${'$'}name.gradle.kts")
 
             // What goes wrong in a build, by the name that its case gives.
-            val pair = providers.gradleProperty("neutralPair").getOrElse("${PAIRS[0]}")
-            fun made(name: String) = layout.buildDirectory.file("images/work/${'$'}pair/${'$'}name").get().asFile
+            val model = providers.gradleProperty("neutralModel").getOrElse("${MODELS[0]}")
+            fun made(name: String) = layout.buildDirectory.file("images/work/${'$'}model/${'$'}name").get().asFile
             fun flip() = made("image").listFiles()!!.single { it.name.startsWith("image.") }.let { file -> java.io.RandomAccessFile(file, "rw").use { val at = it.length() / 2; it.seek(at); val old = it.read(); it.seek(at); it.write(old xor 1) } }
             when (val wrong = providers.gradleProperty("neutralWrong").orNull) {
                 null -> Unit
-                "image-before-check" -> tasks.named("imagePack-${'$'}pair") { doLast { flip() } }
-                "image-after-check" -> tasks.named("imageCheck-${'$'}pair") { doLast { flip() } }
-                "time-limit" -> tasks.named("imageCheck-${'$'}pair") { timeout.set(java.time.Duration.ofMillis(1)) }
-                "stage-text" -> tasks.named("imageStage-${'$'}pair") { doLast { made("delivery/stage.tsv").run { val old = readText(); writeText(old.replace(Regex("listed-files\t[0-9]+"), "listed-files\t99999").also { check(it != old) }) } } }
+                "image-before-check" -> tasks.named("imagePack-${'$'}model") { doLast { flip() } }
+                "image-after-check" -> tasks.named("imageCheck-${'$'}model") { doLast { flip() } }
+                "time-limit" -> tasks.named("imageCheck-${'$'}model") { timeout.set(java.time.Duration.ofMillis(1)) }
+                "stage-text" -> tasks.named("imageStage-${'$'}model") { doLast { made("delivery/stage.tsv").run { val old = readText(); writeText(old.replace(Regex("listed-files\t[0-9]+"), "listed-files\t99999").also { check(it != old) }) } } }
                 else -> error("unknown ${'$'}wrong")
             }
         """.trimIndent() + "\n")
     }
 
     companion object {
-        /** The newest stocks of a model with EROFS and of the one with ext4. */
-        val PAIRS = listOf("g0111-v1.3.38", "g0058-v1.8.127")
+        /** A model with EROFS and the one with ext4. */
+        val MODELS = listOf("g0111", "g0058")
         const val BASE = "neutral"
         const val UUID = "2c1d0e9f-8a7b-4c6d-9e5f-4a3b2c1d0e9f"
         const val SEED = "7a6b5c4d-3e2f-4d1c-8b9a-0f1e2d3c4b5a"

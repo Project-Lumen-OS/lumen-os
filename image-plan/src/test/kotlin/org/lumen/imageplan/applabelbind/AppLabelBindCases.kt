@@ -11,13 +11,13 @@ import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.applabelbind.AppLabelIssue.*
 import org.lumen.imageplan.applabelbind.AppLabelVerdict.*
 import org.lumen.imageplan.bind.BindLab
-import org.lumen.imageplan.bind.BindPair
+import org.lumen.imageplan.bind.BindModel
 import org.lumen.imageplan.bind.adding
 import org.lumen.imageplan.bind.apps
 import org.lumen.imageplan.bind.census
 import org.lumen.imageplan.bind.file
 import org.lumen.imageplan.bind.folder
-import org.lumen.imageplan.bind.pair
+import org.lumen.imageplan.bind.model
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.dirpolicy.DirPolicyField
 import org.lumen.imageplan.dirpolicy.DirPolicyField.*
@@ -25,12 +25,11 @@ import org.lumen.imageplan.treebind.TreeBindIssue
 import org.lumen.imageplan.treebind.TreeBindReceipt
 import org.lumen.imageplan.treebind.TreeBindRejected
 
-// Real pairs, app paths and declarations over neutral text files. No APK, image, real base or device policy.
+// Models of the teaching tables, app paths and declarations over neutral text files. No APK, image, real base or device policy.
 private const val OTHER = "etc/neutral.conf"
 private const val DECLARED = "u:object_r:system_file:s0"
 private const val NEUTRAL = "u:object_r:neutral_other:s0"
 
-private typealias ModelStock = Pair<String, String>
 
 private fun labelled(label: String): (Placement) -> ImageAttributes = { ImageAttributes("0644", 0, 0, label) }
 private fun only(app: String, change: ImageAttributes.() -> ImageAttributes): (Placement) -> ImageAttributes =
@@ -48,21 +47,21 @@ private fun writerAccepts(receipt: TreeBindReceipt, types: Set<String>) {
 private class LabelBindCases(private val lab: BindLab) {
     private val labels = lab.labels
     private val layout = lab.layout
-    /** The pairs whose recipe names neither owner nor label of a package. The declaration has both for them. */
-    private val open: Set<ModelStock> = lab.layouts.filter { layout -> layout.entries.all { it.attributes == ImageAttributes("0644", null, null, null) } }.map { it.pair }.toSet()
+    /** The models whose recipe names neither owner nor label of a package. The declaration has both for them. */
+    private val open: Set<String> = lab.layouts.filter { layout -> layout.entries.all { it.attributes == ImageAttributes("0644", null, null, null) } }.map { it.model }.toSet()
     /** One without a word about them, as no build has it: nobody declares anything about their packages. */
     private val undeclaring: AppLabels = labels(*open.map { it to null }.toTypedArray())
 
     /** One changed file of the base and the apps, with whatever [app] puts on them. */
-    private fun prepare(layout: AppLayout = this.layout, otherLabel: String = NEUTRAL, partition: String = "system", app: (Placement) -> ImageAttributes): BindPair {
+    private fun prepare(layout: AppLayout = this.layout, otherLabel: String = NEUTRAL, partition: String = "system", app: (Placement) -> ImageAttributes): BindModel {
         val folder = folder(ImageAttributes("0755", 0, 0, otherLabel))
         val owner = ImageAttributes("0640", 1000, 1001, otherLabel)
         val before = mapOf("" to folder, "etc" to folder, OTHER to file("before\n", owner))
-        return BindPair(lab, layout, before, (before + (OTHER to file("after\n", owner))).adding(apps(layout, attributes = app), folder), partition = partition)
+        return BindModel(lab, layout, before, (before + (OTHER to file("after\n", owner))).adding(apps(layout, attributes = app), folder), partition = partition)
     }
 
-    /** The declaration with other labels for some pairs, or none. */
-    private fun labels(vararg changed: Pair<ModelStock, String?>): AppLabels = changed.toMap().let { other -> AppLabels { (it.profile.id to it.stock).let { pair -> if (pair in other) other[pair] else DECLARED } } }
+    /** The declaration with other labels for some models, or none. */
+    private fun labels(vararg changed: Pair<String, String?>): AppLabels = changed.toMap().let { other -> AppLabels { if (it.id in other) other[it.id] else DECLARED } }
 
     private fun refuse(issue: AppLabelIssue, app: String? = null, action: () -> Unit): AppLabelRejected {
         val failure = lab.refusal<AppLabelRejected>(action)
@@ -77,10 +76,10 @@ private class LabelBindCases(private val lab: BindLab) {
     }
 
     val all = linkedMapOf<String, () -> Unit>(
-        // Every pair of the registry through the existing chain. The outcome of a pair follows from its declarations alone.
+        // Every model of the registry through the existing chain. The outcome of a model follows from its declarations alone.
         "registry" to {
             val undeclared = mutableMapOf<Set<DirPolicyField>, Int>()
-            val unconfirmed = mutableSetOf<ModelStock>()
+            val unconfirmed = mutableSetOf<String>()
             for (layout in lab.layouts) {
                 val receipt = prepare(layout, app = labelled(DECLARED)).receipt()
                 AppLabelBind.bind(labels, layout, receipt).let { all ->
@@ -92,7 +91,7 @@ private class LabelBindCases(private val lab: BindLab) {
                 check(result.devicePolicy == AppLabelDevicePolicy.NOT_TESTED && "device-policy=NOT_TESTED authorization=NOT_GRANTED" in result.summary())
                 check(result.rows.size + result.otherNodes == receipt.checked.nodes)
                 for (row in result.rows) undeclared.merge(row.undeclared, 1, Int::plus)
-                if (result.verdict == UNCONFIRMED) unconfirmed += layout.pair
+                if (result.verdict == UNCONFIRMED) unconfirmed += layout.model
                 check(runCatching { result.requireDeclared() }.isSuccess == (result.verdict == MATCHES_DECLARATION))
             }
             check(open.isNotEmpty() && unconfirmed == open) { "$unconfirmed" }
@@ -116,27 +115,27 @@ private class LabelBindCases(private val lab: BindLab) {
             writerAccepts(receipt, setOf("neutral_other"))
             contradicts(receipt, *layout.entries.map { AppLabelContradiction(it.app, LABEL, DECLARED, NEUTRAL) }.toTypedArray())
         },
-        "foreign-pair" to {
+        "foreign-model" to {
             // Same apps at the same paths, so only the identity of the layout or the declared label separates the two.
-            val (one, two) = lab.layouts.filter { it.pair !in open }.groupBy { it.entries.map { e -> e.app to e.path } }.values.first { it.size > 1 }
+            val (one, two) = lab.layouts.filter { it.model !in open }.groupBy { it.entries.map { e -> e.app to e.path } }.values.first { it.size > 1 }
             val mine = "u:object_r:neutral_one:s0"
             val theirs = "u:object_r:neutral_two:s0"
-            val both = labels(one.pair to mine, two.pair to theirs)
+            val both = labels(one.model to mine, two.model to theirs)
             val receipt = prepare(one, app = labelled(mine)).receipt()
             check(AppLabelBind.bind(both, one, receipt).verdict == MATCHES_DECLARATION)
             refuse(LAYOUT) { AppLabelBind.bind(both, two, receipt) }
-            // A receipt that only claims to be about the other pair.
+            // A receipt that only claims to be about the other model.
             val key = receipt.review.key
-            val claimed = receipt.copy(review = receipt.review.copy(key = key.copy(model = two.pair.first, stock = two.pair.second)))
+            val claimed = receipt.copy(review = receipt.review.copy(key = key.copy(model = two.model)))
             refuse(LAYOUT) { AppLabelBind.bind(both, two, claimed) }
-            refuse(PAIR) { AppLabelBind.bind(both, one, claimed) }
-            // The tree of this pair with the label that is right for the other one.
+            refuse(MODEL) { AppLabelBind.bind(both, one, claimed) }
+            // The tree of this model with the label that is right for the other one.
             contradicts(prepare(one, app = labelled(theirs)).receipt(), labels = both, layout = one,
                 expected = one.entries.map { AppLabelContradiction(it.app, LABEL, mine, theirs) }.toTypedArray())
         },
         // Missing declarations stay missing, whatever the tree says about them.
         "undeclared" to {
-            for (layout in lab.layouts.filter { it.pair in open }) for (label in listOf(DECLARED, NEUTRAL)) {
+            for (layout in lab.layouts.filter { it.model in open }) for (label in listOf(DECLARED, NEUTRAL)) {
                 val receipt = prepare(layout) { ImageAttributes("0644", 0, 2000, label) }.receipt()
                 // With the declaration as it is the owner and label count for these rows too, and each one alone.
                 contradicts(receipt, layout = layout, expected = layout.entries.flatMap { entry ->
@@ -147,7 +146,7 @@ private class LabelBindCases(private val lab: BindLab) {
                 check("UNCONFIRMED" in failure.message.orEmpty()) { "$failure" }
             }
             // Declared owner, open label. The owner still counts, the label does not become the usual one.
-            val unlabelled = labels(layout.pair to null)
+            val unlabelled = labels(layout.model to null)
             val result = AppLabelBind.bind(unlabelled, layout, prepare(app = labelled(DECLARED)).receipt())
             check(result.verdict == UNCONFIRMED && result.rows.all { it.undeclared == setOf(LABEL) })
             check("undeclared=LABEL:${layout.entries.size} " in result.summary()) { result.summary() }

@@ -96,7 +96,7 @@ An image stands on an Android base that the project does not give out ([BASE.md]
 ```sh
 ./gradlew image -Pmodel=g0990
 ./gradlew reviewDraft -Pmodels=g0990,g0063
-diff image-plan/build/review-draft/g0063-v1.6.52/delta.tsv image-plan/build/review-draft/g0990-v1.6.52/delta.tsv
+diff image-plan/build/review-draft/g0063/delta.tsv image-plan/build/review-draft/g0990/delta.tsv
 cp image-plan/build/review-draft/reviews.tsv image-plan/reviews.tsv      # keep only the new line of your model
 ```
 

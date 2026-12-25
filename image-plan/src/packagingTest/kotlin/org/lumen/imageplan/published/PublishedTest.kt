@@ -22,7 +22,7 @@ import org.lumen.tracks.paxreader.readPaxReaderImage
 
 // Lost files and every other kind of difference, planted into neutral lists. The images are the golden ones of the EROFS reader, and the packages and the
 // delivery are made here. No published image, no APK and no file of a base.
-private const val PAIR = "eye000-v1.0.1"
+private const val MODEL = "eye000"
 /** A package of this project and one of the base. */
 private const val PROJECTOR = "system/priv-app/LumenProjector/LumenProjector.apk"
 private const val BASE = "system/priv-app/Neutral/Neutral.apk"
@@ -105,7 +105,7 @@ private class PublishedLab(val module: Path, private val fixtures: Path, private
     }
 
     /** The two rows of the summary of an image that the report reads. */
-    fun summary(version: String, pair: String = PAIR) = ImageAnswer.read("pair\t$pair\nlayer-version\t$version\t202612220000\n")
+    fun summary(version: String, model: String = MODEL) = ImageAnswer.read("model\t$model\nlayer-version\t$version\t202612220000\n")
 }
 
 private val cases = linkedMapOf<String, PublishedLab.() -> String>(
@@ -249,7 +249,7 @@ private val cases = linkedMapOf<String, PublishedLab.() -> String>(
         fun list(text: String, name: String = "eye000.tsv") = fresh().resolve(name).also { Files.writeString(it, text) }
         fun answer(version: String, list: Path, vararg lines: String): Pair<Boolean, List<String>> {
             val out = fresh().resolve("report")
-            return publishedReport(module, PAIR, image(*lines), summary(version), list, out) to Files.readAllLines(out.resolve("report.tsv")).drop(1)
+            return publishedReport(module, MODEL, image(*lines), summary(version), list, out) to Files.readAllLines(out.resolve("report.tsv")).drop(1)
         }
         check(answer("1.0.10-beta36", list(sound.text()), *lines) == true to emptyList<String>())
         for ((version, passes) in listOf("0.0.0" to true, "1.0.10-beta36" to false)) {
@@ -259,14 +259,14 @@ private val cases = linkedMapOf<String, PublishedLab.() -> String>(
         // A reason that does not belong into the repository stands in a second table of the same form.
         val more = fresh().resolve("more.tsv").also { Files.writeString(it, "${PublishedRule.header.joinToString("\t")}\ngone-line\t*\tsystem/build.prop\tro.lumen.source_commit\t-\ta neutral reason\n") }
         fresh().resolve("report").let { out ->
-            check(publishedReport(module, PAIR, image(lines[0]), summary("1.0.10-beta36"), list(sound.text()), out, more) && Files.readAllLines(out.resolve("report.tsv")).last().endsWith("\ta neutral reason"))
+            check(publishedReport(module, MODEL, image(lines[0]), summary("1.0.10-beta36"), list(sound.text()), out, more) && Files.readAllLines(out.resolve("report.tsv")).last().endsWith("\ta neutral reason"))
         }
         // A list with files alone cannot say that nothing is gone.
         val alone = PublishedList(sound.nodes, emptyMap(), emptyMap()).text()
         check(answer("0.0.0", list(alone), *lines).first && !answer("1.0.10-beta36", list(alone), *lines).first)
         refused("has the name eye000.tsv") { answer("0.0.0", list(sound.text(), "g0082.tsv"), *lines) }
-        refused("another pair") { publishedReport(module, "eye000-v1.0.2", sound, summary("0.0.0"), list(sound.text()), fresh().resolve("report")) }
-        refused("names no version") { publishedReport(module, PAIR, sound, ImageAnswer.read("pair\t$PAIR\n"), list(sound.text()), fresh().resolve("report")) }
+        refused("another model") { publishedReport(module, MODEL, sound, summary("0.0.0", "g0082"), list(sound.text()), fresh().resolve("report")) }
+        refused("names no version") { publishedReport(module, MODEL, sound, ImageAnswer.read("model\t$MODEL\n"), list(sound.text()), fresh().resolve("report")) }
         named += 4
         "named"
     },

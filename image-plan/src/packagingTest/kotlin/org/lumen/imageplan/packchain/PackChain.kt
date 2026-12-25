@@ -78,30 +78,29 @@ private fun link(target: String) = Node(Payload.Symlink(target), ImageAttributes
 /** The tables beside [registry], which nobody has to have reviewed: the teaching ones, or those of a module. */
 internal class PackChainTables(registry: Path) {
     val planner = Planner.unreviewed(registry)
-    /** The labels without a word for each pair whose recipe names neither owner nor label, so that the refusal of an open row is still asked. */
-    val labels = AppLabels { if (it.profile.recipe in setOf("hb", "play6")) null else AppLabels.SYSTEM_FILE }
+    /** The labels without a word for each model whose recipe names neither owner nor label, so that the refusal of an open row is still asked. */
+    val labels = AppLabels { if (it.recipe in setOf("hb", "play6")) null else AppLabels.SYSTEM_FILE }
 }
 
 /**
- * One pair, with [links] also symbolic links. [change] stands for a fault: it alters a final node, its reviewed
+ * One model, with [links] also symbolic links. [change] stands for a fault: it alters a final node, its reviewed
  * description included. With [projection] the apps are its published producers, otherwise neutral text.
  * [system] is where this neutral base has its system directory. It says nothing about any real base.
  * [capabilities] adds files with a permitted mask, each with its reviewed row. A file with the mask 0 has neither. [more] adds files with a text, [moreLinks] links with a target, those
  * with a 0 at the end of an owner that needs a long inode.
  */
 internal class PackChainSample(
-    private val tables: PackChainTables, model: String, stock: String, links: Boolean = false,
+    private val tables: PackChainTables, val model: String, links: Boolean = false,
     private val change: (String, Node) -> Node = { _, node -> node }, private val projection: AppProjection? = null,
     private val system: TreeBindRoot = TreeBindRoot.PARTITION, private val capabilities: Map<String, ULong> = emptyMap(),
     private val more: Map<String, String> = emptyMap(), private val moreLinks: Map<String, String> = emptyMap(),
     private val moreDirectories: Set<String> = emptySet(), private val container: PackContainer = PackContainer.EROFS,
 ) {
     private val planner = tables.planner
-    val layout = AppLayout.resolve(planner, model, stock)
-    val pair = "$model-$stock"
+    val layout = AppLayout.resolve(planner, model)
 
     private val binding = Binding(layout.identity, digest(BASE_TEXT), "system")
-    private val key = TreeBindKey(model, stock, SOURCE, binding)
+    private val key = TreeBindKey(model, SOURCE, binding)
     private val texts = mutableMapOf<String, String>()
     private val places = system.place(layout)
 
@@ -124,8 +123,8 @@ internal class PackChainSample(
         // Most absolute links of a system image dangle outside the device. Neither the audit nor the archive may follow them.
         LINK to link("neutral-tool"), "etc/neutral-dangling" to link("/vendor/etc/none.conf"))).mapKeys { at(it.key) }
 
-    val contents: List<Content> = projection?.run { contents(layout, jobs.getValue(pair).second) } ?: layout.required.map { app ->
-        val bytes = "NOT AN APK\t$pair\t$app\n".encodeToByteArray()
+    val contents: List<Content> = projection?.run { contents(layout, jobs.getValue(model).second) } ?: layout.required.map { app ->
+        val bytes = "NOT AN APK\t${model.padEnd(8)}\t$app\n".encodeToByteArray()
         Content(app, layout.identity, bytes.size.toLong(), digest(bytes), null) { bytes.inputStream() }
     }
 
@@ -186,18 +185,18 @@ internal class PackChainSample(
     private val delta = TreeBindDeclared(key, ApprovedDelta(binding, edits))
     private val policy = TreeBindDeclared(key, EffectivePolicy(binding, final.map { AttributeEntry(it.key, it.value.attributes) }))
 
-    /** The reviewed row of the pair. It is recorded from this sample, a fault in [change] included. */
+    /** The reviewed row of the model. It is recorded from this sample, a fault in [change] included. */
     private val review = run {
         val apps = places.map { it.path }.toSet()
         val other = edits.filter { it.path !in apps && (it.before != null || it.after?.payload != Payload.Directory) }.map { it.path }.toSet()
         TreeBindReview(key, TreeBindDigest.inventory(inventory), TreeBindDigest.delta(delta), TreeBindDigest.policy(policy), other,
             evidence.capabilities?.let { TreeBindDigest.capabilities(evidence.binding, it) })
     }
-    private val bases = listOf(ReviewedSystemBase(key.model, key.stock, SOURCE, binding.baseArtifactSha256))
+    private val bases = listOf(ReviewedSystemBase(key.model, SOURCE, binding.baseArtifactSha256))
 
     /** What the reviewed row requires of the delivery. Reads nothing that [deliver] wrote. */
     fun plan(destination: Path) =
-        PackWirePlanExport.export(TreeBind(planner, bases, listOf(review), emptyList()), key.model, key.stock, destination)
+        PackWirePlanExport.export(TreeBind(planner, bases, listOf(review), emptyList()), key.model, destination)
 
     /**
      * The registers and the request of one run.
@@ -205,13 +204,13 @@ internal class PackChainSample(
      */
     fun request(candidate: Path, rules: List<DirPolicyRule> = this.rules, use: InputUse = InputUse.PACKAGING,
                 root: TreeBindRoot? = system): Pair<PackRoute, PackRequest> {
-        val subject = InputSubject(key.model, key.stock, SOURCE, binding.baseArtifactSha256)
+        val subject = InputSubject(key.model, SOURCE, binding.baseArtifactSha256)
         val sources = listOf(SourceInput("neutral/base", digest("neutral base").take(40)))
         val revision = checkNotNull(InputRevision.id(sources))
         val receipt = InputReceipt(planner.registry, listOf(RevisionRecord(subject, sources)),
             listOf(InventoryRecord(subject, revision, review.inventorySha256, InventoryOrigin.BUILD_STAGE)),
             listOf(UseRecord(subject, revision, review.inventorySha256, use, "neutral, not a decision")))
-        val roots = listOfNotNull(root).map { TreeBindRootReview(key.model, key.stock, review.inventorySha256, it) }
+        val roots = listOfNotNull(root).map { TreeBindRootReview(key.model, review.inventorySha256, it) }
         return PackRoute(planner, receipt, bases, listOf(review), roots, tables.labels, DirPolicyExceptions.of(planner, dirPolicyRegister)) to
             PackRequest(subject, sources, TreeBindInput(candidate, inventory, delta, policy), evidence, rules)
     }
@@ -220,7 +219,7 @@ internal class PackChainSample(
     fun audit(root: Path): TreeBindReceipt {
         val (route, request) = request(root.resolve("base.bin"))
         val stage = root.resolve("tree")
-        return (projection?.let { route.admit(request, stage, it.taken("${key.model}-${key.stock}")).checked } ?: route.check(request, stage, contents)).tree
+        return (projection?.let { route.admit(request, stage, it.taken(key.model)).checked } ?: route.check(request, stage, contents)).tree
     }
 
     /** A complete delivery: base.bin, tree/ and documents/. */
@@ -230,7 +229,7 @@ internal class PackChainSample(
         val documents = root.resolve("documents")
         if (projection == null) return audit(root).also { PackHandoff.export(layout, it, evidence, documents, container) }
         val (route, request) = request(root.resolve("base.bin"))
-        val admitted = route.admit(request, root.resolve("tree"), projection.taken("${key.model}-${key.stock}"))
+        val admitted = route.admit(request, root.resolve("tree"), projection.taken(key.model))
         PackHandoff.export(admitted, documents, container)
         return admitted.checked.tree
     }

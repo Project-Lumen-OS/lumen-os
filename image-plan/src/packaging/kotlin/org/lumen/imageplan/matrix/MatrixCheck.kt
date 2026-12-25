@@ -6,7 +6,7 @@ import java.nio.file.Path
 import kotlin.system.exitProcess
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.Boundary
-import org.lumen.imageplan.Declaration
+import org.lumen.imageplan.Profile
 import org.lumen.imageplan.systemlayer.LayerContract
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFiles
@@ -19,15 +19,15 @@ import org.lumen.imageplan.systemlayer.LayerTables
 import org.lumen.imageplan.systemlayer.LayerTerm
 import org.lumen.imageplan.systemlayer.layerNames
 
-/** What the repository gives one pair. All of it is worked out by the loaders of a real build. */
-internal class MatrixPair(val pair: Declaration, val plan: LayerPlan, val layout: AppLayout)
+/** What the repository gives one model. All of it is worked out by the loaders of a real build. */
+internal class MatrixModel(val profile: Profile, val plan: LayerPlan, val layout: AppLayout)
 
 /**
- * Every pair of the registry that may be built, against the tables of the module. Needs no base, record or package. The loaders
+ * Every model of the registry that may be built, against the tables of the module. Needs no base, record or package. The loaders
  * of a build say what is wrong. Where they stop, [MatrixCopy] lets them go on. [report] gets all of it, and [unasked] what was not
  * asked because it rests on something that is wrong already.
  */
-internal class MatrixCheck(private val layer: Path, private val scratch: Path, private val declared: List<Declaration>, /** Null if it was said already why there is none. */ private val layouts: (Declaration) -> AppLayout?, private val report: MatrixReport) {
+internal class MatrixCheck(private val layer: Path, private val scratch: Path, private val declared: List<Profile>, /** Null if it was said already why there is none. */ private val layouts: (Profile) -> AppLayout?, private val report: MatrixReport) {
     val unasked = mutableListOf<String>()
     private val copy = MatrixCopy.of(layer, scratch.resolve("tables"))
     /** The copies are of the tables alone, and their rows name the files of the checkout. */
@@ -43,23 +43,23 @@ internal class MatrixCheck(private val layer: Path, private val scratch: Path, p
     private val gone = mutableSetOf<String>()
     private lateinit var tables: LayerTables
 
-    fun run(): List<MatrixPair> {
+    fun run(): List<MatrixModel> {
         val open = declared.filter { it.boundary != Boundary.HOLD }
         val stated = MODELS.let(copy::lines).drop(HEAD).map { it.cells[0] }.toSet()
-        for (model in open.map { it.profile.id }.distinct() - stated) report.add(MatrixProblem(MatrixIssue.NO_TABLES, model, null, "layer/$MODELS", null, "a model of the registry without a recipe"))
-        for (model in stated - open.map { it.profile.id }.toSet()) report.add(MatrixProblem(MatrixIssue.NOT_DECLARED, model, null, "layer/$MODELS", null,
-            if (declared.any { it.profile.id == model }) "the registry holds this model, so nobody makes an image of it" else "no pair of the registry has this model"))
-        tables = MatrixCopy.asked(::shared) { LayerTables.load(copy.directory, files) } ?: return emptyList<MatrixPair>().also { unasked += "every recipe" }
+        for (model in open.map { it.id } - stated) report.add(MatrixProblem(MatrixIssue.NO_TABLES, model, null, "layer/$MODELS", null, "a model of the registry without a recipe"))
+        for (model in stated - open.map { it.id }.toSet()) report.add(MatrixProblem(MatrixIssue.NOT_DECLARED, model, null, "layer/$MODELS", null,
+            if (declared.any { it.id == model }) "the registry holds this model, so nobody makes an image of it" else "the registry has no such model"))
+        tables = MatrixCopy.asked(::shared) { LayerTables.load(copy.directory, files) } ?: return emptyList<MatrixModel>().also { unasked += "every recipe" }
         for (table in copy.names.filter { it.startsWith("recipes/") || it.startsWith("parts/") }) form(table)
         val plans = tables.models.keys.mapNotNull { id -> plan(id)?.let { id to it } }.toMap()
-        for (plan in plans.values) facts(plan.model, open.filter { it.profile.id == plan.model.id })
-        val pairs = open.mapNotNull { row -> plans[row.profile.id]?.let { pair(row, it) } }
+        for (plan in plans.values) open.firstOrNull { it.id == plan.model.id }?.let { facts(plan.model, it) }
+        val models = open.mapNotNull { profile -> plans[profile.id]?.let { whole(profile, it) } }
         audit()
-        return pairs
+        return models
     }
 
     private fun follows(refused: LayerRefused) = lost.any { it in refused.where } || refused.issue in setOf(LayerIssue.UNUSED, LayerIssue.TYPE_UNUSED) && unused.any { it in refused.where }
-    private fun say(refused: LayerRefused, model: String?, table: String?, line: Int?) { if (!follows(refused)) report.add(refused, model, null, table?.let { "layer/$it" } to line) }
+    private fun say(refused: LayerRefused, model: String?, table: String?, line: Int?) { if (!follows(refused)) report.add(refused, model, table?.let { "layer/$it" } to line) }
 
     /** The tables that belong to no recipe. */
     private fun shared(refused: LayerRefused): Boolean {
@@ -122,13 +122,13 @@ internal class MatrixCheck(private val layer: Path, private val scratch: Path, p
         if (sound) {
             if (id !in broken) try { tables.plan(id) } catch (refused: LayerRefused) { say(refused, id, LayerTables.planFile(id), WHERE.matchEntire(refused.where)?.groupValues?.get(2)?.toInt()) }
         } else if (broken.add(id)) unasked += "$id: its review"
-        val packages = declared.filter { it.profile.id == id && it.boundary != Boundary.HOLD }.mapNotNull { row -> runCatching { layouts(row) }.getOrNull() }.flatMap { all -> all.entries.map { it.path } }.toSet()
+        val packages = declared.firstOrNull { it.id == id && it.boundary != Boundary.HOLD }?.let { profile -> runCatching { layouts(profile) }.getOrNull() }?.entries.orEmpty().map { it.path }.toSet()
         fun number(row: LayerRow) = own.line(row.table, row.line)?.number
         for (wrong in matrixRows(plan, packages)) report.add(MatrixProblem(wrong.issue, id, null, wrong.row.place.first, number(wrong.row), wrong.what { "${it.table.substringAfterLast('/')} line ${number(it)}" }))
         // A question of the contract is about a row or about a fact of the model.
         // A row of a recipe or of the table that is gone from this copy would be missed among the questions a second time.
         val counted = (sound && LayerTables.DUTIES !in harmed).also { if (!it) unasked += "$id: whether its recipe asks every question" }
-        for (wrong in LayerContract.problems(plan, code = declared.firstOrNull { it.profile.id == id }?.profile?.parts?.versionCode)) if (lost.none { it in wrong.what } && (counted || LayerTables.DUTIES !in "$wrong")) {
+        for (wrong in LayerContract.problems(plan, code = declared.firstOrNull { it.id == id }?.parts?.versionCode)) if (lost.none { it in wrong.what } && (counted || LayerTables.DUTIES !in "$wrong")) {
             val row = plan.rows.firstOrNull { it.where == wrong.where }
             val (table, line) = if (row != null) row.place.first to number(row)
                 else if (wrong.where.startsWith("$MODELS ")) "layer/$MODELS" to stated(id, wrong.where.substringAfter(' '))
@@ -146,9 +146,7 @@ internal class MatrixCheck(private val layer: Path, private val scratch: Path, p
     }
 
     /** What the image of a model needs beside its rows, so that nobody finds out behind the stage. */
-    private fun facts(model: LayerModel, pairs: List<Declaration>) {
-        if (pairs.isEmpty()) return
-        val profile = pairs.first().profile
+    private fun facts(model: LayerModel, profile: Profile) {
         fun wrong(issue: MatrixIssue, key: String?, what: String) = report.add(MatrixProblem(issue, model.id, null, "layer/$MODELS", stated(model.id, key), what))
         val there = listOf(LayerFact.EPOCH to model.epoch, LayerFact.UUID to model.uuid) + if (model.ext4) emptyList() else listOf(LayerFact.BUDGET to model.budget?.toString())
         if (model.id !in broken) for ((fact, value) in there) if (value == null) wrong(MatrixIssue.FACT, null, "no ${fact.key}")
@@ -171,13 +169,12 @@ internal class MatrixCheck(private val layer: Path, private val scratch: Path, p
         }
     }
 
-    private fun pair(row: Declaration, plan: LayerPlan): MatrixPair? {
-        val id = plan.model.id
-        val layout = try { layouts(row) } catch (refused: RuntimeException) {
-            report.add(MatrixProblem(MatrixIssue.APPS, id, row.stock, null, null, "${refused.message}"))
+    private fun whole(profile: Profile, plan: LayerPlan): MatrixModel? {
+        val layout = try { layouts(profile) } catch (refused: RuntimeException) {
+            report.add(MatrixProblem(MatrixIssue.APPS, profile.id, null, null, null, "${refused.message}"))
             return null
-        } ?: return null.also { unasked += "${row.pair}: whether its packages fit the rows" }
-        return if (id in broken) null else MatrixPair(row, plan, layout)
+        } ?: return null.also { unasked += "${profile.id}: whether its packages fit the rows" }
+        return if (profile.id in broken) null else MatrixModel(profile, plan, layout)
     }
 
     /** Whatever no model uses. Only asked of tables that can be read, because a lost row or model uses nothing. */
@@ -187,7 +184,7 @@ internal class MatrixCheck(private val layer: Path, private val scratch: Path, p
             val words = refused.where.split(' ')
             when {
                 refused.issue != LayerIssue.UNUSED -> { if (broken.isEmpty()) say(refused, null, refused.where.takeIf { refused.issue == LayerIssue.FILE }, null) else unasked += "what no model uses"; false }
-                " is no known table" in refused.where -> { report.add(refused, null, null, "layer/${words[0]}" to null); copy.delete(words[0]); true }
+                " is no known table" in refused.where -> { report.add(refused, null, "layer/${words[0]}" to null); copy.delete(words[0]); true }
                 words[0] == LayerTables.DUTIES || words[0] == LayerTables.LEFT -> copy.line(words[0], words[2].removeSuffix(":").toInt())!!.let { line -> say(refused, null, words[0], line.number); copy.drop(words[0]) { it === line } > 0 }
                 words[0] == BASES -> copy.lines(words[0]).first { it.cells[0] == words[1].removeSuffix(":") }.let { line -> say(refused, null, words[0], line.number); copy.drop(words[0]) { it === line } > 0 }
                 // The word of one model, or a flag of whichever has it.
@@ -208,29 +205,29 @@ internal class MatrixCheck(private val layer: Path, private val scratch: Path, p
 }
 
 /** The check of a [module], with [whole] also what only all of its real tables together can answer. Null after a problem, and all of them are in the log. */
-internal fun matrixCheck(module: Path, packages: Path, scratch: Path, whole: Boolean = false, say: (MatrixReport) -> Unit = {}): List<MatrixPair>? {
+internal fun matrixCheck(module: Path, packages: Path, scratch: Path, whole: Boolean = false, say: (MatrixReport) -> Unit = {}): List<MatrixModel>? {
     val registry = MatrixRegistry(module, packages)
     val check = MatrixCheck(module.resolve("layer"), scratch, registry.declared, registry::layout, registry.report)
-    val pairs = if (registry.declared.isEmpty()) emptyList<MatrixPair>().also { registry.unasked += "layer/ and everything else" } else check.run()
-    val waiting = registry.packages?.let { matrixCodes(module, it, it.pairs.size == registry.open.size, registry.report) }.orEmpty()
-    val plans = pairs.map { it.plan }.distinctBy { it.model.id }
-    val complete = check.unasked.isEmpty() && plans.map { it.model.id }.toSet() == registry.open.map { it.profile.id }.toSet()
+    val models = if (registry.declared.isEmpty()) emptyList<MatrixModel>().also { registry.unasked += "layer/ and everything else" } else check.run()
+    val waiting = registry.packages?.let { matrixCodes(module, it, it.models.size == registry.open.size, registry.report) }.orEmpty()
+    val plans = models.map { it.plan }
+    val complete = check.unasked.isEmpty() && plans.map { it.model.id }.toSet() == registry.open.map { it.id }.toSet()
     if (whole && complete) matrixModule(module, scratch, checkNotNull(registry.registry), plans, registry.report)
     else if (whole) check.unasked += "whether all tables together fit the registry and the code, because a plan is missing"
     for (text in registry.unasked + check.unasked) println("MATRIX CHECK not asked: $text")
     for (text in waiting) println("MATRIX CHECK waits for the owner, and no release goes out before: $text")
     say(registry.report)
     try {
-        println(registry.report.answer("MATRIX CHECK pairs=${pairs.size} models=${pairs.map { it.plan.model.id }.distinct().size} rows=${pairs.distinctBy { it.plan.model.id }.sumOf { it.plan.rows.size }} editors=${pairs.flatMap { all -> all.plan.rows.mapNotNull { it.editor } }.distinct().size}. No base, no image"))
+        println(registry.report.answer("MATRIX CHECK models=${models.size} rows=${plans.sumOf { it.rows.size }} editors=${plans.flatMap { all -> all.rows.mapNotNull { it.editor } }.distinct().size}. No base, no image"))
     } catch (refused: IllegalStateException) {
         System.err.println(refused.message)
         return null
     }
-    return pairs
+    return models
 }
 
 /** Arguments: the module, or a copy of its declared files, the table of the packages that assembleApps leaves, and a scratch directory. */
 fun main(args: Array<String>) {
     require(args.size == 3) { "BLOCKED: module, packages.tsv and scratch directory required" }
-    val pairs = matrixCheck(Path.of(args[0]), Path.of(args[1]), Files.createDirectories(Path.of(args[2])), whole = true) ?: exitProcess(1)
+    matrixCheck(Path.of(args[0]), Path.of(args[1]), Files.createDirectories(Path.of(args[2])), whole = true) ?: exitProcess(1)
 }

@@ -11,11 +11,9 @@ operations	org.lumen.imageplan.PlanContracts#operations
 brand-boundary	org.lumen.imageplan.PlanContracts#brand_boundary
 shared-layout	org.lumen.imageplan.PlanContracts#shared_layout
 layout-abi	org.lumen.imageplan.PlanContracts#layout_abi
-foreign-stock	org.lumen.imageplan.PlanContracts#foreign_stock
 excluded-model-ingress	org.lumen.imageplan.PlanContracts#excluded_model_ingress
 outside-wave-layout	org.lumen.imageplan.PlanContracts#outside_wave_layout
 jmgo-layout	org.lumen.imageplan.PlanContracts#jmgo_layout
-stock-ownership	org.lumen.imageplan.PlanContracts#stock_ownership
 brand-component	org.lumen.imageplan.PlanContracts#brand_component
 held-model	org.lumen.imageplan.PlanContracts#held_model
 public-image	org.lumen.imageplan.PlanContracts#public_image

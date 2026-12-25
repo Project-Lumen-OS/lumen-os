@@ -44,8 +44,7 @@ The package is `image-plan/build/apps/store/AirPlay.apk`. `./gradlew doctor` say
 An image needs an Android base, and the project does not give its own ones out. Build one ([BASE.md](BASE.md)) and add `-Pbase=<directory>` to every command here ([SELFBUILD.md](../image-plan/SELFBUILD.md)). Without it the build looks for the recorded base, and only the computers of the project have that. The Play 6 (`g0058`) needs the recorded one.
 
 ```sh
-./gradlew image -Pmodel=g0111                        # for the newest stock firmware that the model has here
-./gradlew image -Pmodel=g0111 -Pstock=v1.3.38        # for this one
+./gradlew image -Pmodel=g0111                        # one image for all stock firmwares of the model
 ./gradlew images -Pmodels=g0111,g0063 --continue     # several, one after the other
 ./gradlew images -Pfamily=titan
 ./gradlew images -Pbrand=xgimi
@@ -54,7 +53,7 @@ An image needs an Android base, and the project does not give its own ones out. 
 
 `./gradlew models` prints the models, [registry.toml](../image-plan/registry.toml) has their stocks and families. `image` does everything that comes before it: it fetches what is missing of `inputs.lock` and given out, builds the packages of the model and puts packages, system layer and Android base together.
 
-In `image-plan/build/images/<model>-<stock>` lie then:
+In `image-plan/build/images/<model>` lie then:
 
 | file | what |
 |---|---|

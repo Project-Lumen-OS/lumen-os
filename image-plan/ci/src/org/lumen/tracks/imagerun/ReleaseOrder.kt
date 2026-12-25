@@ -6,7 +6,6 @@ import org.lumen.imageplan.Mark
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.Registry
 import org.lumen.tracks.imageanswers.RecordVersion
-import org.lumen.tracks.releasepick.ModelStock
 import org.lumen.tracks.releasepick.StableVersion
 import org.lumen.tracks.releasepick.codeOf
 
@@ -26,12 +25,12 @@ internal data class BetaName(val within: StableVersion, val number: Int) {
     }
 }
 
-/** The pairs that the owner has let into the Stable. Only the word `admitted` does that, so a remark or a refusal in the list opens nothing. */
-internal fun admittedPairs(file: Path, registry: Registry): Set<ModelStock> = listed(file, "model", "stock", "decision").map { row ->
-    val pair = ModelStock(row.getValue("model"), row.getValue("stock"))
-    need(registry.matrix().any { it.key == pair }, "stable-admitted.tsv has a pair that is not declared")
-    need(row.getValue("decision") == "admitted", "stable-admitted.tsv has another word than admitted for ${pair.name}")
-    pair
+/** The models that the owner has let into the Stable. Only the word `admitted` does that, so a remark or a refusal in the list opens nothing. */
+internal fun admittedModels(file: Path, registry: Registry): Set<String> = listed(file, "model", "decision").map { row ->
+    val model = row.getValue("model")
+    need(model in registry.profiles, "stable-admitted.tsv has a model that is not declared")
+    need(row.getValue("decision") == "admitted", "stable-admitted.tsv has another word than admitted for $model")
+    model
 }.toSet()
 
 /**

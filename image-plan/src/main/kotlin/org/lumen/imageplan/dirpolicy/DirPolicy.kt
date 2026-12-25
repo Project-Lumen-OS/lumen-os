@@ -112,7 +112,7 @@ internal fun dirPolicy(
     val outcomes = directories.map { directory ->
         val key = dirPolicyKey(prefix, directory.path)
         decide(directory, nodes[key]?.kind, base.facts[key], binding.baseArtifactSha256, stated[directory.path].orEmpty(),
-            exceptions.find(layout.declaration.profile.id, directory.path), inventory.resolvedSelinuxTypes)
+            exceptions.find(layout.profile.id, directory.path), inventory.resolvedSelinuxTypes)
     }
     val all = layout.entries.flatMap { entry ->
         generateSequence(entry.path.substringBeforeLast('/')) { it.substringBeforeLast('/', "") }.takeWhile { it.isNotEmpty() }

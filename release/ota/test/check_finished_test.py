@@ -41,7 +41,7 @@ def drop(f, name):
 # (the point that has to say no, a word of its answer, the fault)
 FAULTS = [
     ("receipt", "checking build", lambda f: f.without.add("release-candidate")),
-    ("receipt", "not about g0111", lambda f: (f.without.add("pair"), f.extra.append(["pair", "g0100-v1.3.38"]))),
+    ("receipt", "not about g0111", lambda f: (f.without.add("model"), f.extra.append(["model", "g0100"]))),
     ("signed", "says unsigned", lambda f: f.extra.append(["unsigned", "The files of the base are not signed."])),
     ("signed", "no signed table", lambda f: f.without.add("signed")),
     ("signed", "the platform certificate of the receipt", lambda f: (f.without.add("signed-by"), f.extra.append(["signed-by", "platform", "c" * 64]))),

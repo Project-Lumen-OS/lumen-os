@@ -55,7 +55,7 @@ class Table(unittest.TestCase):
 
     def test_candidates(self):
         rows = {"g0070": {"next": "1.0.10-beta2", "decision": "a decision"}}
-        self.assertEqual(wave.candidates(rows, ["g0070"]), ["# devices/g0070/model.toml", "candidates = [", "    'v1.6.3 1.0.10-beta2 a decision',", "]"])
+        self.assertEqual(wave.candidates(rows, ["g0070"]), ["# devices/g0070/model.toml", "candidates = ['1.0.10-beta2 a decision']"])
 
 
 class Queue(unittest.TestCase):
@@ -65,8 +65,8 @@ class Queue(unittest.TestCase):
         self.t, self.work, self.images = t.name, os.path.join(t.name, "work"), os.path.join(t.name, "images")
         write(os.path.join(self.t, "wave.tsv"), TABLE)
         self.calls, self.red = [], None
-        for m, stock in ((OTA, "v1.3.38"), (LIVE, "v1.2.27")):
-            self.image(m, stock, m)
+        for m in (OTA, LIVE):
+            self.image(m, m)
         self.answered, self.stable = False, []
         for p in (mock.patch.object(naming, "WAVE", os.path.join(self.t, "wave.tsv")), mock.patch.object(wave, "tool", self.tool), mock.patch.dict(os.environ, {"LUMEN_HANDOVER": ""}),
                   mock.patch.object(signature, "digests", lambda facts, version, folder, place: self.sign(folder, place, "payload.hash", "metadata.hash")),
@@ -75,9 +75,9 @@ class Queue(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
 
-    def image(self, m, stock, data):
-        write(os.path.join(self.images, m + "-" + stock, "system.img"), data)
-        write(os.path.join(self.images, m + "-" + stock, "summary.tsv"), "image\t%s\t%d\n" % (hashlib.sha256(data.encode()).hexdigest(), len(data)))
+    def image(self, m, data):
+        write(os.path.join(self.images, m, "system.img"), data)
+        write(os.path.join(self.images, m, "summary.tsv"), "image\t%s\t%d\n" % (hashlib.sha256(data.encode()).hexdigest(), len(data)))
 
     def sign(self, folder, place, *names):
         """the computer with the keys, which gives nothing before somebody has started it"""
@@ -222,7 +222,7 @@ class Queue(unittest.TestCase):
 
     def test_another_image_begins_again(self):
         self.run_all()
-        self.image(LIVE, "v1.2.27", "another image")
+        self.image(LIVE, "another image")
         with open(os.path.join(self.work, LIVE, "image", "system.img")) as f:
             self.assertEqual(f.read(), "another image")   # the same file as long as nobody replaces it, so the queue has to look
         rc, said = self.run_all(LIVE)
@@ -237,8 +237,6 @@ class Queue(unittest.TestCase):
         self.assertIn("its signed image in", self.wave("run", "--images", self.t, LIVE)[1])
         rc, said = self.wave("run", "--images", self.t)
         self.assertIn("ABSENT   no image here of g0114 g0111\nWAVE_OK done=0 waits=2 stopped=0", said)
-        self.image(LIVE, "v1.1.47", "two")
-        self.assertIn("which one is it", self.run_all(LIVE)[1])
         self.assertIn("no row in wave.tsv for g0100", self.run_all("g0100")[1])
 
     def test_one_queue_in_a_folder(self):

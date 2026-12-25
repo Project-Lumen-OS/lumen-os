@@ -29,7 +29,7 @@ internal object TreeBindDigest {
 
     /**
      * The reviewed capabilities of the final tree of [binding]. No source is named, because whoever holds the finished
-     * documents repeats this value from them: packaging-tasks does so in PackWirePlan. The layout belongs to one pair.
+     * documents repeats this value from them: packaging-tasks does so in PackWirePlan. The layout belongs to one model.
      */
     fun capabilities(binding: ImageMetadataWriter.Binding, from: FileCapabilities): String {
         val fields = Fields()
@@ -41,7 +41,7 @@ internal object TreeBindDigest {
     private fun commit(kind: String, from: TreeBindDeclared<*>, rows: Fields.() -> Unit): String {
         val key = from.key
         val fields = Fields()
-        for (field in listOf("treebind-v1", kind, key.model, key.stock, key.sourceId, key.binding.partition,
+        for (field in listOf("treebind-v2", kind, key.model, key.sourceId, key.binding.partition,
             key.binding.layoutId, key.binding.baseArtifactSha256)) fields.text(field)
         fields.rows()
         return digest(fields.bytes())

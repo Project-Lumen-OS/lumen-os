@@ -94,6 +94,4 @@ decision = 'LIVE_ONLY'
 starts = [
     'KD11CN 1.1.52.6 catalog 1797691916, 1.0.10-beta5',
 ]
-candidates = [
-    '1.1.52.6 1.0.10-beta6 owner-20261225',
-]
+candidates = ['1.0.10-beta6 owner-20261225']

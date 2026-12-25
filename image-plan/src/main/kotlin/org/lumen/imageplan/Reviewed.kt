@@ -10,16 +10,16 @@ package org.lumen.imageplan
 internal object Reviewed {
     // plan-conventions.gradle.kts reads these rows as text, before this file is compiled.
     val digests = mapOf(
-        "registry.toml" to "9858382824d612425035ae73fd73470660daaa2e376ef134be108fdbe3a2d2f8",
+        "registry.toml" to "0e937dfd13c61bf708dc87a4de49ab444dd8e1c171f2b080568f525a7d96e2e5",
         "app-operations.tsv" to "6e5049361255842006e5eb63560cc81753894b8bbf4c523f379d2439c704ef53",
         "revisions.tsv" to "27566b162b9c810b1d4b4783934965a0d3a77a8b8d623498278ecdbf942574cc",
         // The reports of planRegistry.
-        "apps.tsv" to "8c3071055fa2d8e21cc2ba87c747fa91da1a37655e2a5cae08a9dbdfea7bcced",
-        "hardware.tsv" to "4d4c0d0be28000eb563214e4b5f0a4db3f6a6040c8cd73c6986d573441575c58",
+        "apps.tsv" to "9aebc85783ce9cb90f2fead9d0196408dce2b75af9b4c7ea68241947d329374f",
+        "hardware.tsv" to "a293b31ae132501b3696326a5b0e413c9f7a4f2a60bce3792636c5f9f5427b5b",
         "installer-review.tsv" to "97dde2ea12f25d7e2d6960de4d5518bf294fee69d1f4a59c10dee98309d746fa",
         "live-rules.tsv" to "eb50766f3e13720d4355df02c5202aa3a1f5d1a7f96f4811b1917852062793ad",
-        "trace.tsv" to "5aef9f582ef471ae9926f5f80d79d4cf3ffb818ffbc1a4e8428e1106ea13df82",
-        // What verifyTreeControls stages for every pair. It says the new one itself, because its contents are of the tests.
-        "tree-controls" to "7f711c67bebe17de69766106645653a2d36ed40505785399b46cefd0a332b536",
+        "trace.tsv" to "f3fa933b5199eea53daca8ce71ccad700f3348ac8ea1ed76475af531f17cf3a1",
+        // What verifyTreeControls stages for every model. It says the new one itself, because its contents are of the tests.
+        "tree-controls" to "bf3e6c42a4a37a930402928b0b28c860b3a80e4d20c1bd35d965c80d31b36a6a",
     )
 }

@@ -14,7 +14,7 @@ private val groups = listOf("pool", "outcomes", "beta-candidates", "form", "sour
 fun main() {
     val done = mutableListOf<String>()
     val reg = Planner.load(registryFile).registry
-    listOf("matrix-plan-assignment", "free-capacity", "aging-after-pressure", "runner-loss", "trust-scope-and-pairs")
+    listOf("matrix-plan-assignment", "free-capacity", "aging-after-pressure", "runner-loss", "trust-scope-and-models")
         .forEach { poolTest(arrayOf(".", it)) }
     done += "pool"
     listOf("scope", "selection", "required").forEach { outcomesTest(arrayOf(it)) }

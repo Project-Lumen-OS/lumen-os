@@ -125,7 +125,7 @@ private val g0171 = Places("""
     system/product/overlay/LumenWifiP2pOverlay.apk
 """)
 
-private val pairs = linkedMapOf("g0082-v6.15.58" to g0082, "g0082-v6.15.62" to g0082, "g0082-v6.15.19" to g0082, "g0171-v1.2.11" to g0171)
+private val models = linkedMapOf("g0082" to g0082, "g0171" to g0171)
 private const val MOVED = "app/LumenTvInput" // in both models
 
 private class WrongPlaces(val missing: Set<String>, val extra: Set<String>) :
@@ -176,9 +176,9 @@ private class RootLab(module: Path, private val scratch: Path) {
     fun fresh(): Path = Files.createTempDirectory(scratch, "root-")
 
     /** Everything through PackRoute.admit, the documents and the archive. */
-    fun deliver(pair: String, system: TreeBindRoot = TreeBindRoot.PARTITION): Delivered = delivered.getOrPut(pair to system) {
+    fun deliver(model: String, system: TreeBindRoot = TreeBindRoot.PARTITION): Delivered = delivered.getOrPut(model to system) {
         val root = fresh()
-        val sample = PackChainSample(tables, pair.substringBefore('-'), pair.substringAfter('-'), projection = set, system = system)
+        val sample = PackChainSample(tables, model, projection = set, system = system)
         val receipt = sample.deliver(root)
         archive(root)
         Delivered(root, sample, checkNotNull(receipt.checked.tree).entries)
@@ -219,10 +219,10 @@ private class RootLab(module: Path, private val scratch: Path) {
 
     private fun kind(entry: Entry) = if (entry.node.payload == Payload.Directory) Kind.DIRECTORY else Kind.REGULAR
 
-    fun record(pair: String, source: String, archive: Opened) {
+    fun record(model: String, source: String, archive: Opened) {
         for ((name, entry) in archive.names.zip(archive.entries)) {
             val named = if (entry.path.isEmpty()) "system" else "system/${entry.path}"
-            rows += listOf(pair, source, name, named, entry.label).joinToString("\t")
+            rows += listOf(model, source, name, named, entry.label).joinToString("\t")
         }
     }
 
@@ -236,30 +236,30 @@ private class RootLab(module: Path, private val scratch: Path) {
 private val cases = linkedMapOf<String, RootLab.() -> String>(
     // The positive control: the real route, its documents, its archive.
     "packroute" to {
-        for ((pair, places) in pairs) {
-            val archive = Opened(deliver(pair).root)
+        for ((model, places) in models) {
+            val archive = Opened(deliver(model).root)
             archive.requirePlaces(places.atRoot)
             check(archive.names.none { it.startsWith("system") })
-            record(pair, "PACKROUTE", archive)
+            record(model, "PACKROUTE", archive)
         }
-        "pairs=${pairs.size} g0082=${g0082.atRoot.size} g0171=${g0171.atRoot.size}"
+        "models=${models.size} g0082=${g0082.atRoot.size} g0171=${g0171.atRoot.size}"
     },
     // The same base with its system directory inside the partition, through the same route. The reviewed root is all
     // that says so, and the paths are again the ones written out above.
     "directory" to {
-        for ((pair, places) in pairs) {
-            val archive = Opened(deliver(pair, TreeBindRoot.BELOW).root)
+        for ((model, places) in models) {
+            val archive = Opened(deliver(model, TreeBindRoot.BELOW).root)
             archive.requirePlaces(places.inDirectory)
             // Moving the finished tree of the first layout gives the very same archive.
-            check(Files.mismatch(archive.tar, Opened(repack(deliver(pair), place = ::inDirectory)).tar) == -1L)
-            record(pair, "PACKROUTE_BELOW", archive)
+            check(Files.mismatch(archive.tar, Opened(repack(deliver(model), place = ::inDirectory)).tar) == -1L)
+            record(model, "PACKROUTE_BELOW", archive)
         }
-        "pairs=${pairs.size} g0082=${g0082.inDirectory.size} g0171=${g0171.inDirectory.size}"
+        "models=${models.size} g0082=${g0082.inDirectory.size} g0171=${g0171.inDirectory.size}"
     },
     // The part below the route packs either layout as it is given.
     "directory-lower" to {
-        for ((pair, places) in pairs) {
-            val from = deliver(pair)
+        for ((model, places) in models) {
+            val from = deliver(model)
             val above = Opened(from.root)
             // The lower part alone gives the very archive of the route when nothing is moved.
             check(Files.mismatch(above.tar, Opened(repack(from) { it }).tar) == -1L)
@@ -268,14 +268,14 @@ private val cases = linkedMapOf<String, RootLab.() -> String>(
             // Only the place differs: content, owner, mode and label are those of the route.
             val byPath = below.entries.associateBy { it.path }
             for (entry in above.entries) check(byPath.getValue(inDirectory(entry.path)) == entry.copy(path = inDirectory(entry.path)))
-            record(pair, "LOWER_PART_ONLY", below)
+            record(model, "LOWER_PART_ONLY", below)
         }
-        "pairs=${pairs.size} g0082=${g0082.inDirectory.size} g0171=${g0171.inDirectory.size}"
+        "models=${models.size} g0082=${g0082.inDirectory.size} g0171=${g0171.inDirectory.size}"
     },
     // One level too many or too few, for the whole tree and for a single app.
     "level" to {
-        for ((pair, places) in pairs) {
-            val from = deliver(pair)
+        for ((model, places) in models) {
+            val from = deliver(model)
             val root = setOf("./")
             misplaced(Opened(from.root), places.inDirectory).run { check(missing == places.inDirectory - root && extra == places.atRoot - root) }
             misplaced(Opened(repack(from, place = ::inDirectory)), places.atRoot).run { check(missing == places.atRoot - root && extra == places.inDirectory - root) }
@@ -290,11 +290,11 @@ private val cases = linkedMapOf<String, RootLab.() -> String>(
                 check(extra == names("app/ app/LumenTvInput/ app/LumenTvInput/LumenTvInput.apk"))
             }
         }
-        "refused=${pairs.size * 4}"
+        "refused=${models.size * 4}"
     },
     "partition-name" to {
-        for ((pair, places) in pairs) {
-            val from = deliver(pair)
+        for ((model, places) in models) {
+            val from = deliver(model)
             val archive = Opened(from.root)
             fun Opened.named() = fsConfig.map { it.substringBefore(' ') }.toSet()
             // The trap: with the partition name left on, fs_config of the first layout reads like the archive of the second.
@@ -309,7 +309,7 @@ private val cases = linkedMapOf<String, RootLab.() -> String>(
                 check(Files.mismatch(renamed.tar, Opened(repack(from, place = place)).tar) == -1L)
             }
         }
-        "pairs=${pairs.size}"
+        "models=${models.size}"
     },
 )
 
@@ -324,6 +324,6 @@ fun main(args: Array<String>) {
     for (name in names) {
         println("ROOTARCHIVE PASS $name ${cases.getValue(name)(lab)}")
     }
-    Files.write(scratch.resolve("paths.tsv"), listOf("pair\tsource\tarchive_name\tfs_config_name\tlabel") + lab.rows)
+    Files.write(scratch.resolve("paths.tsv"), listOf("model\tsource\tarchive_name\tfs_config_name\tlabel") + lab.rows)
     println("ROOTARCHIVE cases=${names.size} neutral producers and base, no APK or image, NOT_GRANTED")
 }

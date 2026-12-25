@@ -10,7 +10,7 @@ private lateinit var scratch: File
 private lateinit var module: File
 private var serial = 0
 
-private val pairs: List<ImagePair> by lazy { ImageSelection(module.resolve("registry.toml").readText()).every() }
+private val models: List<String> by lazy { ImageSelection(module.resolve("registry.toml").readText()).every() }
 private fun fact(key: String): Map<String, List<String>> = module.resolve("layer/models.tsv").readLines().map { it.split('\t') }.filter { it.size == 3 && it[1] == key }.groupBy({ it[2] }, { it[0] })
 private fun copy() = scratch.resolve("${serial++}").also { to -> module.copyRecursively(to) }
 
@@ -18,7 +18,7 @@ private fun copy() = scratch.resolve("${serial++}").also { to -> module.copyRecu
 private fun changed(change: (File) -> Unit): Set<String> {
     val other = ImageTables(copy().also(change))
     val now = ImageTables(module)
-    return pairs.filter { now.digests(it) != other.digests(it) }.map { it.model }.toSet()
+    return models.filter { now.digests(it) != other.digests(it) }.toSet()
 }
 private fun same(what: String, found: Set<String>, wanted: Collection<String>) {
     check(wanted.isNotEmpty() && found == wanted.toSet()) { "$what: expected ${wanted.sorted()}\ngot ${found.sorted()}" }
@@ -29,30 +29,27 @@ private fun File.edit(name: String, old: String, new: String) = resolve(name).ru
 private val cases = linkedMapOf<String, () -> Unit>(
     // A line that no image has would be a change that nobody builds.
     "whole" to {
-        val seen = pairs.map { ImageTables(module).of(it) }
+        val seen = models.map { ImageTables(module).of(it) }
         val names = seen.flatMap { it.keys }.toSet()
-        val all = listOf("layer", "policy", "bases").flatMap { directory -> module.resolve(directory).walk().filter { it.isFile && it.extension == "tsv" } } + listOf("registry.toml", "revisions.tsv", "app-operations.tsv", "reviews.tsv", "published/codes.tsv").map(module::resolve)
+        val all = listOf("layer", "policy", "bases").flatMap { directory -> module.resolve(directory).walk().filter { it.isFile && it.extension == "tsv" } } + listOf("registry.toml", "app-operations.tsv", "reviews.tsv", "published/codes.tsv").map(module::resolve)
         for (file in all.filter { it.name != "cases.tsv" }) {
             val name = file.relativeTo(module).invariantSeparatorsPath
             check(name in names) { "$name is about no image" }
             val mine = seen.flatMap { it[name].orEmpty() }.toSet()
-            // The installer knows a member of a family that has no image of its own.
-            fun foreign(line: String) = name == "revisions.tsv" && line.split('\t')[1] !in pairs.map { it.model }
-            file.readLines().forEachIndexed { at, line -> check(line in mine || foreign(line)) { "$name line ${at + 1} is about no image: $line" } }
+            file.readLines().forEachIndexed { at, line -> check(line in mine) { "$name line ${at + 1} is about no image: $line" } }
         }
         check(all.size > 60) { "only ${all.size} tables" }
     },
     "one model" to {
-        val models = pairs.map { it.model }.toSet()
         for (model in listOf("g0111", "g0058").onEach { check(it in models) }) {
             same("the plan of $model", changed { it.edit("layer/plans/$model.tsv", "\n", "\nanother line\n") }, listOf(model))
             same("a fact of $model", changed { it.edit("layer/models.tsv", "\n$model\t", "\n$model\tword.new\tx\n$model\t") }, listOf(model))
             same("the registry about $model", changed { it.edit("registry.toml", "[model_$model]\n", "[model_$model]\nnew = 'x'\n") }, listOf(model))
         }
-        val (model, stock) = pairs.first()
-        val other = pairs.map { it.model }.first { it != model }
-        same("a review", changed { it.edit("reviews.tsv", "\n$model\t$stock\t", "\n$model\t$stock\tnew") }, listOf(model))
-        same("a verdict about a stock", changed { file -> file.resolve("revisions.tsv").appendText("$other\t$other\t0.0.1\tDRY\n") }, listOf(other))
+        val model = models.first()
+        same("a review", changed { it.edit("reviews.tsv", "\n$model\t", "\n$model\tnew") }, listOf(model))
+        // Where an image may be installed is no question about the image.
+        check(changed { it.resolve("revisions.tsv").appendText("$model\t$model\t0.0.1\tDRY\n") }.isEmpty()) { "a verdict about a stock makes images" }
     },
     "one recipe" to {
         for ((recipe, models) in fact("recipe")) {
@@ -78,7 +75,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
     },
     // What is about all of them, and what nobody has told this class about.
     "all" to {
-        val all = pairs.map { it.model }
+        val all = models
         for (name in listOf("policy/rules.tsv", "layer/base-fixes.tsv", "published/codes.tsv")) same(name, changed { it.resolve(name).appendText("another line\n") }, all)
         same("a new table", changed { it.resolve("layer/new.tsv").writeText("model\tkey\ng0111\tx\n") }, all)
         check(changed { it.resolve("policy/cases.tsv").appendText("another line\n") }.isEmpty()) { "a case of a test makes images" }
@@ -103,7 +100,7 @@ fun main(args: Array<String>) {
     scratch = File(args[1])
     // Only the tables. The module has a build directory beside them.
     val tables = scratch.resolve("tables")
-    for (name in listOf("registry.toml", "revisions.tsv", "app-operations.tsv", "reviews.tsv", "published", "layer", "policy", "bases")) module.resolve(name).copyRecursively(tables.resolve(name))
+    for (name in listOf("registry.toml", "app-operations.tsv", "reviews.tsv", "published", "layer", "policy", "bases")) module.resolve(name).copyRecursively(tables.resolve(name))
     module = tables
     val names = args.drop(2).let { if (it == listOf("all")) cases.keys.toList() else it }
     require(names.isNotEmpty() && names.all { it in cases }) { "BLOCKED: no matching cases of the image tables" }

@@ -134,9 +134,8 @@ class Keys:
 # ------------------------------------------------------------------ the questions
 def ask_receipt(img, rec, dev, errs):
     """the receipt is about these bytes, this model and a release"""
-    pair = rec.one("pair") or ""
-    if pair.rsplit("-", 1)[0] != dev["codename"]:
-        errs.append("receipt: it is about %s, not about %s" % (pair or "no pair", dev["codename"]))
+    if rec.one("model") != dev["codename"]:
+        errs.append("receipt: it is about %s, not about %s" % (rec.one("model") or "no model", dev["codename"]))
     sha, size = rec.one("image"), rec.one("image", 1)
     if not sha or size != str(os.path.getsize(img)) or sha != sha256_file(img):
         errs.append("receipt: the image is not the one that it was written for")

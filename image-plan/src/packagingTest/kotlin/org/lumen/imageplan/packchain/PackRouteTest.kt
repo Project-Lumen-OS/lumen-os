@@ -30,10 +30,10 @@ import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.imageplan.treebind.TreeBindRootIssue
 import org.lumen.imageplan.treebind.TreeBindRootRejected
 
-// The complete route from published producers to a compared archive, in one JVM. One pair of each recipe: most declare every
-// attribute of their apps, the others stop before the documents. The trees of all pairs are worked out by matrixStage from the real
+// The complete route from published producers to a compared archive, in one JVM. One model of each recipe: most declare every
+// attribute of their apps, the others stop before the documents. The trees of all models are worked out by matrixStage from the real
 // packages and bases. The packages here are the neutral files of ProducerBindTest. No APK, real base or image.
-private const val PAIR = "g0082-v6.15.58"
+private const val MODEL = "g0082"
 private const val SPARE = "etc/added.conf"
 private const val OWN = "priv-app/LumenHome"
 private const val SHARED = "product/overlay"
@@ -45,11 +45,11 @@ private class RouteLab(module: Path, private val scratch: Path) {
     val set by lazy(::published)
     var refused = 0
 
-    /** With the trees of all pairs, as a stage has them. */
+    /** With the trees of all models, as a stage has them. */
     fun published(): AppProjection = bench.projection().also { createPrivateDirectory(it.root); it.prepare(); it.verify() }
     fun fresh(): Path = Files.createTempDirectory(scratch, "route-")
-    fun sample(pair: String = PAIR, set: AppProjection = this.set, system: TreeBindRoot = TreeBindRoot.PARTITION) =
-        PackChainSample(tables, pair.substringBefore('-'), pair.substringAfter('-'), projection = set, system = system)
+    fun sample(model: String = MODEL, set: AppProjection = this.set, system: TreeBindRoot = TreeBindRoot.PARTITION) =
+        PackChainSample(tables, model, projection = set, system = system)
 
     /** A sound stage and base. Only the request or the producers differ from case to case. */
     fun staged(sample: PackChainSample): Path = fresh().also {
@@ -59,7 +59,7 @@ private class RouteLab(module: Path, private val scratch: Path) {
 
     fun PackChainSample.admit(root: Path, set: AppProjection, rules: List<DirPolicyRule> = this.rules, use: InputUse = InputUse.PACKAGING,
                               system: TreeBindRoot? = TreeBindRoot.PARTITION) =
-        request(root.resolve("base.bin"), rules, use, system).let { (route, request) -> route.admit(request, root.resolve("tree"), set.taken("${request.subject.model}-${request.subject.stock}")) }
+        request(root.resolve("base.bin"), rules, use, system).let { (route, request) -> route.admit(request, root.resolve("tree"), set.taken(request.subject.model)) }
 
     inline fun <reified T : Throwable> refuse(action: () -> Unit): T {
         val e = runCatching(action).exceptionOrNull()
@@ -71,24 +71,24 @@ private class RouteLab(module: Path, private val scratch: Path) {
 
 private val cases = linkedMapOf<String, RouteLab.() -> String>(
     // Producers, stage, documents, archive, its independent reading and the comparison of every node.
-    // The recipe says what is asked of a pair, so the first pair of each one stands for the others.
+    // The recipe says what is asked of a model, so the first model of each one stands for the others.
     "every-recipe" to {
-        val rows = planner.registry.planned().distinctBy { it.profile.recipe }
-        check(rows.map { it.profile.capabilities.abi }.toSet().size == 2 && rows.map { it.profile.capabilities.fs }.toSet() == setOf("erofs", "ext4")) { "$rows" }
+        val rows = planner.registry.planned().distinctBy { it.recipe }
+        check(rows.map { it.capabilities.abi }.toSet().size == 2 && rows.map { it.capabilities.fs }.toSet() == setOf("erofs", "ext4")) { "$rows" }
         var placed = 0
         var nodes = 0
         val undeclared = mutableListOf<String>()
-        // An archive does not name its pair: pairs with the same apps in the same places share one, and no others do.
+        // An archive does not name its model: models with the same apps in the same places share one, and no others do.
         val archives = mutableMapOf<String, Map<String, String>>()
         var exact = 0
         for (system in TreeBindRoot.entries) for (row in rows) {
-            val sample = sample("${row.profile.id}-${row.stock}", system = system)
+            val sample = sample(row.id, system = system)
             val root = fresh()
-            if (row.profile.recipe in listOf("hb", "play6")) {
+            if (row.recipe in listOf("hb", "play6")) {
                 // The sample supplies an owner and a label of its own. Nobody declared them, so nothing is handed over.
                 val e = refuse<IllegalStateException> { sample.deliver(root) }
-                check(e.message!!.startsWith("APPLABELS UNCONFIRMED pair=${sample.pair} ") && Files.notExists(root.resolve("documents"))) { "$e" }
-                undeclared += sample.pair
+                check(e.message!!.startsWith("APPLABELS UNCONFIRMED model=${sample.model} ") && Files.notExists(root.resolve("documents"))) { "$e" }
+                undeclared += sample.model
                 continue
             }
             val report = sample.check(sample.deliver(root), archive(root))
@@ -101,9 +101,9 @@ private val cases = linkedMapOf<String, RouteLab.() -> String>(
             nodes += report.nodes
         }
         val roots = TreeBindRoot.entries.size
-        val (open, declared) = rows.partition { it.profile.recipe in listOf("hb", "play6") }
+        val (open, declared) = rows.partition { it.recipe in listOf("hb", "play6") }
         check(exact == roots * declared.size && undeclared.size == roots * open.size && undeclared.toSet().size == open.size)
-        check(placed == roots * declared.sumOf { it.profile.apps.placed(ImageVariant.PUBLIC).size } && archives.values.toSet().size == archives.size)
+        check(placed == roots * declared.sumOf { it.apps.placed(ImageVariant.PUBLIC).size } && archives.values.toSet().size == archives.size)
         "exact=$exact placements=$placed nodes=$nodes archives=${archives.size} under two roots, undeclared=${undeclared.toSet()}"
     },
     // The route must not fall back to contents that only promise the pin of a producer.
@@ -111,7 +111,7 @@ private val cases = linkedMapOf<String, RouteLab.() -> String>(
         val set = published()
         val sample = sample(set = set)
         val root = staged(sample)
-        val (layout, apks) = set.jobs.getValue(PAIR)
+        val (layout, apks) = set.jobs.getValue(MODEL)
         sample.admit(root, set)
         for (apk in apks) {
             val good = Files.readAllBytes(apk.file)

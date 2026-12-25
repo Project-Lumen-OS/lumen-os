@@ -151,7 +151,7 @@ data class PaxErofsCapability(val fate: PaxErofsFate, val nodes: Int, val differ
 
 /** A separate conclusion for every attribute of one archive. A statement about that archive, never an approval. */
 class PaxErofsConclusion internal constructor(
-    val pairId: String, val layoutId: String, val archiveSha256: String, val entries: Int,
+    val modelId: String, val layoutId: String, val archiveSha256: String, val entries: Int,
     /** The control image, null if there is no usable control. */
     val imageSha256: String?,
     /** Reasons to disregard the control or the declaration as a whole. */
@@ -161,7 +161,7 @@ class PaxErofsConclusion internal constructor(
 ) {
     fun render(): String = buildString {
         appendLine("schema=pax-erofs-conclusion-v1\npurpose=conclusion-not-an-approval")
-        appendLine("pairId=$pairId\nlayoutId=$layoutId\narchiveSha256=$archiveSha256\nentries=$entries\nimageSha256=${imageSha256 ?: "none"}")
+        appendLine("modelId=$modelId\nlayoutId=$layoutId\narchiveSha256=$archiveSha256\nentries=$entries\nimageSha256=${imageSha256 ?: "none"}")
         for (f in findings) appendLine("${f.attribute}=${f.fate} nodes=${f.nodes} telling=${f.telling} different=${f.different} unread=${f.unread}")
         capability?.run { appendLine("CAPABILITY=$fate nodes=$nodes different=$different unread=$unread") }
         for (reason in objections) appendLine("objection=$reason")
@@ -175,7 +175,7 @@ class PaxErofsConclusion internal constructor(
     /** The findings describe the control image. They cover another build only if it produced the same bytes. */
     fun requireSameImage(sha256: String) {
         requireKept()
-        check(sha256 == imageSha256) { "The image of $pairId differs from its control: $sha256" }
+        check(sha256 == imageSha256) { "The image of $modelId differs from its control: $sha256" }
     }
 }
 
@@ -206,7 +206,7 @@ internal fun PaxErofsProfile.conclude(
             else -> PaxErofsFate.KEPT
         }, nodes.size, telling, different, unread)
     }
-    return PaxErofsConclusion(identity.target.pairId, input.layoutId, input.archiveSha256, input.entries,
+    return PaxErofsConclusion(identity.target.modelId, input.layoutId, input.archiveSha256, input.entries,
         usable?.readSha256, objections, findings, capability(expected, seen))
 }
 

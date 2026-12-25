@@ -29,7 +29,7 @@ fun PreparedErofsIdentity.readbackIssues(seen: ErofsIdentitySeen): List<ErofsIde
 fun PreparedErofsIdentity.requireReadback(seen: ErofsIdentitySeen) {
     val issues = readbackIssues(seen)
     check(issues.isEmpty()) {
-        issues.joinToString("; ", "EROFS readback does not match the declaration of ${target.pairId}: ") {
+        issues.joinToString("; ", "EROFS readback does not match the declaration of ${target.modelId}: ") {
             "${it.field} expected ${it.expected}, " + if (it.actual == null) "not read" else "found '${it.actual}'"
         }
     }

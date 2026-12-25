@@ -9,7 +9,7 @@ import org.lumen.imageplan.systemlayer.LayerIssue.WORD
 internal data class LayerValues(val recipe: String, val version: String, val buildId: String, val statsApps: String, /** The public commit of a release, null for a local image. */ val sourceCommit: String? = null)
 
 /**
- * What every term stands for in one build: the facts of the [model] and the [records] of the pair. It is made once, and whoever fills a text of the layer
+ * What every term stands for in one build: the facts of the [model] and the [records] of its image. It is made once, and whoever fills a text of the layer
  * takes the values from here. Without records only the facts have one, which is enough to ask whether a row can run.
  */
 internal class LayerWords(private val model: LayerModel, private val records: LayerValues?) {

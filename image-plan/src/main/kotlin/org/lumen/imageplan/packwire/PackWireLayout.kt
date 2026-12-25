@@ -20,7 +20,7 @@ internal object PackWireLayout {
     /** Names no root, so it accepts only apps at the root of the partition. Any other tree needs its receipt. */
     fun export(layout: AppLayout, inventory: ImageMetadataWriter.VerifiedInventory,
                declarations: ImageMetadataWriter.Declarations, destination: Path, container: PackContainer = PackContainer.EROFS) {
-        require(inventory.capabilities == null) { "capabilities without the reviewed row of their pair" }
+        require(inventory.capabilities == null) { "capabilities without the reviewed row of their model" }
         write(layout, layout.entries, inventory, declarations, destination, null, container)
     }
 
@@ -35,9 +35,8 @@ internal object PackWireLayout {
 
     private fun write(layout: AppLayout, placements: List<Placement>, inventory: ImageMetadataWriter.VerifiedInventory,
                       declarations: ImageMetadataWriter.Declarations, destination: Path, audited: PrepackTreeAudit.Tree?, container: PackContainer) {
-        val row = layout.declaration
         val binding = inventory.binding
-        container.require(row.profile.capabilities.fs)
+        container.require(layout.profile.capabilities.fs)
         require(binding.layoutId == layout.identity) { "metadata of another layout" }
         val output = if (audited == null) ImageMetadataWriter.render(inventory, declarations)
         else ImageMetadataWriter.renderAudited(inventory, declarations, audited)
@@ -59,7 +58,7 @@ internal object PackWireLayout {
         write("file_contexts", output.fileContexts)
         write("layout.txt", buildString {
             appendLine("schema=packwire-layout-v1")
-            appendLine("pairId=${row.profile.id}-${row.stock}")
+            appendLine("modelId=${layout.profile.id}")
             appendLine("layoutId=${binding.layoutId}")
             appendLine("baseArtifactSha256=${binding.baseArtifactSha256}")
             appendLine("partition=${binding.partition}")

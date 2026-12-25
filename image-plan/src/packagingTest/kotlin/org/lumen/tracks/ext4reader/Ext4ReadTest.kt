@@ -632,7 +632,7 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         val census = Ext4Census.decode(image.census)
         check(census.origin == InventoryOrigin.READ_FROM_IMAGE && census.copy(nodes = census.nodes.take(1)).origin == InventoryOrigin.READ_FROM_IMAGE)
         check(Ext4Census::class.java.declaredConstructors.none { InventoryOrigin::class.java in it.parameterTypes })
-        val subject = InputSubject("g0082", "v6.15.58", "neutral", census.imageSha256)
+        val subject = InputSubject("g0082", "neutral", census.imageSha256)
         val sources = listOf(SourceInput("neutral/base", digest("neutral base").take(40)))
         val revision = checkNotNull(InputRevision.id(sources))
         val record = census.record(subject, revision)

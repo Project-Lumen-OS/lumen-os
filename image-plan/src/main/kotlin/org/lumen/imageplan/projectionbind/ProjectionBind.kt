@@ -2,7 +2,7 @@
 package org.lumen.imageplan.projectionbind
 
 import java.nio.file.Path
-import org.lumen.imageplan.PairPackages
+import org.lumen.imageplan.ModelPackages
 import org.lumen.imageplan.PrepackTreeAudit.ApprovedDelta
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.apkdelta.ApkDelta
@@ -23,12 +23,12 @@ internal class ProjectionBindRejected(
 internal data class ProjectionBindReceipt(val apks: ApkDeltaReceipt, val recipes: Map<String, String>)
 
 /**
- * Joins the finished packages of one pair to [ApkDelta.audit]. The expected apps are those of its [PairPackages], never the stage, the delta or the files found on disk.
+ * Joins the finished packages of one model to [ApkDelta.audit]. The expected apps are those of its [ModelPackages], never the stage, the delta or the files found on disk.
  * Refusals of the existing checks pass through unchanged. The packages are unsigned ones.
  */
 internal object ProjectionBind {
     /** Call instead of [ApkDelta.audit], with the delta given to the bind. */
-    fun audit(packages: PairPackages, bound: TreeBindBound, stage: Path, delta: TreeBindDeclared<ApprovedDelta>): ProjectionBindReceipt {
+    fun audit(packages: ModelPackages, bound: TreeBindBound, stage: Path, delta: TreeBindDeclared<ApprovedDelta>): ProjectionBindReceipt {
         val layout = packages.layout
         // A content carries the digest that the file had when it was read, and it was read some time ago.
         for (apk in packages.apks) try {

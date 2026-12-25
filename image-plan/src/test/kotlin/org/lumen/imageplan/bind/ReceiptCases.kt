@@ -56,11 +56,11 @@ private data class Run(
     fun input(change: TreeBindInput.() -> TreeBindInput) = copy(input = input.change())
 }
 
-private val BindPair.run get() = Run(Registers(books, listOf(base()), listOf(review)), subject, sources, input)
+private val BindModel.run get() = Run(Registers(books, listOf(base()), listOf(review)), subject, sources, input)
 
-private val BindPair.packaging get() = books.uses.single()
-private val BindPair.comparison get() = packaging.copy(use = LOCAL_COMPARISON, decision = "neutral-comparison")
-private fun BindPair.allowing(vararg uses: UseRecord) = run.books { copy(uses = uses.toList()) }.binder(lab.planner)
+private val BindModel.packaging get() = books.uses.single()
+private val BindModel.comparison get() = packaging.copy(use = LOCAL_COMPARISON, decision = "neutral-comparison")
+private fun BindModel.allowing(vararg uses: UseRecord) = run.books { copy(uses = uses.toList()) }.binder(lab.planner)
 
 /** Stands in for the base. Any call on it, even for its name or its file system, ends the run and is kept. */
 private class Tripwire {
@@ -85,8 +85,8 @@ internal class ReceiptCases(private val lab: BindLab) {
     private val planner = lab.planner
     private val described = listOf(INVENTORY, DELTA, POLICY)
 
-    /** Two builds of one pair and one source ID: only the revision, the bytes and the inventory of each are its own. */
-    private fun two() = lab.pair("a") to lab.pair("b")
+    /** Two builds of one model and one source ID: only the revision, the bytes and the inventory of each are its own. */
+    private fun two() = lab.made("a") to lab.made("b")
 
     /** Control for the refusals below: with nothing wrong the base is opened, and by the receipt first. */
     private fun opened(run: Run) {
@@ -114,7 +114,7 @@ internal class ReceiptCases(private val lab: BindLab) {
 
     private val confirmed = linkedMapOf<String, () -> Unit>(
         "receipt-exact" to {
-            // The receipt knows two images of the pair and source ID. Only the expected one is bound.
+            // The receipt knows two images of the model and source ID. Only the expected one is bound.
             val (a, b) = two()
             val bound = a.run.books { this + b.books }.bind(planner)
             check(bound.input.run { subject == a.subject && revisionId == a.packaging.revisionId && inventorySha256 == a.review.inventorySha256 &&
@@ -122,7 +122,7 @@ internal class ReceiptCases(private val lab: BindLab) {
             val receipt = bound.tree.audit(a.stage())
             check(receipt.review == a.review && receipt.checked.nodes == a.after.size)
         },
-        "same-pair-other-sha" to {
+        "same-model-other-sha" to {
             val (a, b) = two()
             check(a.subject.copy(imageSha256 = b.subject.imageSha256) == b.subject)
             opened(a.run)
@@ -133,7 +133,7 @@ internal class ReceiptCases(private val lab: BindLab) {
                 refuse(BASE_SHA, part, a.run.input { relabelled(part, a.key, b.key.binding) })
                 refuse(BASE_SHA, part, a.run.input { relabelled(part, b.key, a.key.binding) })
             }
-            // One register is about the other image. TreeBind alone finds this review by the pair.
+            // One register is about the other image. TreeBind alone finds this review by the model.
             refuse(BASE_SHA, REVIEW, a.run.registers { copy(reviews = b.run.registers.reviews) })
             refuse(BASE_SHA, REVIEW, b.run.registers { copy(reviews = a.run.registers.reviews) })
             refuse(BASE_SHA, REVIEW, a.run.registers { copy(reviews = listOf(a.review.copy(key = b.key))) })
@@ -144,8 +144,8 @@ internal class ReceiptCases(private val lab: BindLab) {
             // Everything the run and TreeBind hold agrees on the other image; the request does not.
             refuse(BASE_SHA, REVIEW, b.run.copy(subject = a.subject))
         },
-        "same-pair-other-inventory" to {
-            // The key is copied, so pair, source ID, image and layout agree. Only the rows differ.
+        "same-model-other-inventory" to {
+            // The key is copied, so model, source ID, image and layout agree. Only the rows differ.
             val (a, b) = two()
             val other = a.input.copy(inventory = TreeBindDeclared(a.key, b.input.inventory.body.copy(binding = a.key.binding)))
             val reviewed = a.review.copy(inventorySha256 = TreeBindDigest.inventory(other.inventory))
@@ -161,19 +161,17 @@ internal class ReceiptCases(private val lab: BindLab) {
                 copy(body = body.copy(entries = body.entries + body.entries.last().copy(path = "etc/\uD800")))
             }) })
         },
-        "other-pair-or-source" to {
+        "other-model-or-source" to {
             val (a) = two()
             opened(a.run)
             for (part in described) {
-                refuse(PAIR, part, a.run.input { relabelled(part, a.key.copy(model = "x")) })
-                refuse(PAIR, part, a.run.input { relabelled(part, a.key.copy(stock = "x")) })
+                refuse(MODEL, part, a.run.input { relabelled(part, a.key.copy(model = "x")) })
                 refuse(SOURCE, part, a.run.input { relabelled(part, a.key.copy(sourceId = "x")) })
             }
             fun reviews(vararg rows: TreeBindReview) = a.run.registers { copy(reviews = rows.toList()) }
             refuse(SOURCE, REVIEW, reviews(a.review.copy(key = a.key.copy(sourceId = "x"))))
             refuse(NO_REVIEW, REVIEW, reviews())
             refuse(NO_REVIEW, REVIEW, reviews(a.review.copy(key = a.key.copy(model = "x"))))
-            refuse(NO_REVIEW, REVIEW, reviews(a.review.copy(key = a.key.copy(stock = "x"))))
             refuse(AMBIGUOUS_REVIEW, REVIEW, reviews(a.review, a.review))
         },
         "no-confirmation" to {
@@ -186,7 +184,7 @@ internal class ReceiptCases(private val lab: BindLab) {
             unconfirmed(a.run.books { copy(revisions = emptyList()) }, nothing[0])
             unconfirmed(a.run.books { copy(inventories = emptyList()) }, nothing[1])
             unconfirmed(a.run.books { copy(uses = emptyList()) }, nothing[2])
-            // Only the other image of the pair is confirmed.
+            // Only the other image of the model is confirmed.
             unconfirmed(a.run.books { b.books }, *nothing)
             unconfirmed(a.run.copy(sources = null), InputReceiptPart.REVISION to InputReceiptProblem.NOT_PRESENTED)
             unconfirmed(a.run.copy(sources = b.sources), InputReceiptPart.REVISION to InputReceiptProblem.DIFFERENT_REVISION)
@@ -230,14 +228,14 @@ internal class ReceiptCases(private val lab: BindLab) {
     )
 
     /** Control for the refusals below: with a packaging record the same request does reach the base. */
-    private fun BindPair.opened(vararg uses: UseRecord) {
+    private fun BindModel.opened(vararg uses: UseRecord) {
         val base = Tripwire()
         val e = runCatching { allowing(*uses).bindPackaging(subject, sources, input.copy(candidate = base.path)) }.exceptionOrNull()
         check(e is Tripwire.Tripped && base.calls == 1) { "expected the base to be opened, got $e" }
     }
 
     /** Refused by exactly this one problem of the use record, with the base untouched. */
-    private fun BindPair.unopened(problem: InputReceiptProblem, vararg uses: UseRecord) {
+    private fun BindModel.unopened(problem: InputReceiptProblem, vararg uses: UseRecord) {
         val base = Tripwire()
         val e = lab.refusal<ReceiptBindRefused> { allowing(*uses).bindPackaging(subject, sources, input.copy(candidate = base.path)) }
         check(base.calls == 0) { "the base was opened first" }
@@ -249,7 +247,7 @@ internal class ReceiptCases(private val lab: BindLab) {
         // Why the type exists. A comparison is a valid request of its own and still passes to the end, but neither
         // the tree nor its receipts say what they were confirmed for.
         "comparison-by-itself" to {
-            with(lab.pair()) {
+            with(lab.made()) {
                 val compared = allowing(comparison).bind(subject, LOCAL_COMPARISON, sources, input)
                 val packed = allowing(packaging).bind(subject, PACKAGING, sources, input)
                 check(compared.input.use == LOCAL_COMPARISON && packed.input.use == PACKAGING)
@@ -259,7 +257,7 @@ internal class ReceiptCases(private val lab: BindLab) {
             }
         },
         "comparison-is-not-packaging" to {
-            with(lab.pair()) {
+            with(lab.made()) {
                 opened(packaging)
                 unopened(InputReceiptProblem.OTHER_USE, comparison)
                 unopened(InputReceiptProblem.NOT_RECORDED)
@@ -271,7 +269,7 @@ internal class ReceiptCases(private val lab: BindLab) {
             }
         },
         "packaging" to {
-            with(lab.pair()) {
+            with(lab.made()) {
                 val stage = stage()
                 val bound = allowing(packaging).bindPackaging(subject, sources, input)
                 check(bound.input.use == PACKAGING && bound.input.decision == packaging.decision && bound.input.subject == subject)
@@ -281,7 +279,7 @@ internal class ReceiptCases(private val lab: BindLab) {
         },
         // Both uses are recorded for one image. Each request takes its own record, in either order.
         "both-recorded" to {
-            with(lab.pair()) {
+            with(lab.made()) {
                 val stage = stage()
                 for (uses in listOf(arrayOf(comparison, packaging), arrayOf(packaging, comparison))) {
                     val binder = allowing(*uses)
@@ -295,7 +293,7 @@ internal class ReceiptCases(private val lab: BindLab) {
         },
         // A sound comparison record next to an unusable packaging one does not stand in for it.
         "unusable-packaging-record" to {
-            with(lab.pair()) {
+            with(lab.made()) {
                 opened(comparison, packaging)
                 unopened(InputReceiptProblem.DIFFERENT_REVISION, comparison, packaging.copy(revisionId = digest("x")))
                 unopened(InputReceiptProblem.DIFFERENT_INVENTORY, comparison, packaging.copy(inventorySha256 = digest("x")))
@@ -306,7 +304,7 @@ internal class ReceiptCases(private val lab: BindLab) {
         },
         // One refusal of every check behind this call. The cases above have the rest.
         "original-checks" to {
-            with(lab.pair()) {
+            with(lab.made()) {
                 val binder = allowing(packaging)
                 val base = Tripwire()
                 val foreign = lab.refusal<TreeBindRejected> {

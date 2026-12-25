@@ -59,7 +59,7 @@ class Kit(unittest.TestCase):
         for word, fault in (("the version is", lambda f: f.props.update({"ro.lumen.version": "1.0.10-beta48"})),
                             ("the version code is 0", lambda f: f.props.update({"ro.lumen.version_code": "0"})),
                             ("the commit is", lambda f: f.props.update({"ro.lumen.source_commit": "f" * 40})),
-                            ("the model is", lambda f: (f.without.add("pair"), f.extra.append(["pair", "g0100-v1.3.38"]))),
+                            ("the model is", lambda f: (f.without.add("model"), f.extra.append(["model", "g0100"]))),
                             ("that of a checking build", lambda f: f.without.add("release-candidate")),
                             ("the receipt has no uuid", lambda f: f.without.add("uuid")),
                             ("the sha256 of the image is", lambda f: (f.without.add("image"), f.extra.append(["image", "0" * 64, str(1 << 20)])))):

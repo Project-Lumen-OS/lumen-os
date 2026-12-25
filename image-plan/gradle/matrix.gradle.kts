@@ -5,7 +5,7 @@ import org.lumen.gradle.suite.suites
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
-// The whole matrix of models and stocks without one image. packagingClasses and packagingLibraries come from packaging-adapter.gradle.kts.
+// The images of all models without one of them being made. packagingClasses and packagingLibraries come from packaging-adapter.gradle.kts.
 val matrixRuntime = files(extra["packagingClasses"], extra["packagingLibraries"])
 val matrixChecks = files(extra["packagingChecks"], matrixRuntime, layout.buildDirectory.file("classes/check.jar")) // neutral packages
 
@@ -23,7 +23,7 @@ fun SuiteRun.readsLayerFiles() {
 suites.add("matrixCheck", ADAPTER, "org.lumen.imageplan.matrix.MatrixCheckKt")
 tasks.register<SuiteRun>("matrixCheck") {
     group = "verification"
-    description = "Ask the tables of every model and stock of the registry all that can be asked without a base, and name everything that is wrong. New ones come in by themselves."
+    description = "Ask the tables of every model of the registry all that can be asked without a base, and name everything that is wrong. New ones come in by themselves."
     dependsOn("compilePackagingAdapter")
     inputs.files(fileTree("layer"), fileTree("bases"), "registry.toml", "app-operations.tsv", "revisions.tsv", "reviews.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
     readsLayerFiles()
@@ -54,15 +54,15 @@ tasks.register<JavaExec>("layerReport") {
     }
 }
 
-// The pairs that somebody means with the words of the images, or every one. It always runs: its answer is about files that lie outside of the checkout.
+// The models that somebody means with the words of the images, or every one. It always runs: its answer is about files that lie outside of the checkout.
 val imageTrees = extra["imageTrees"] as List<*>
 val matrixNamed = extra["imageNamed"] as Boolean
-val matrixPairs: String get() = (extra["imagePairs"] as Provider<*>).get().toString()
+val matrixModels: String get() = (extra["imageModels"] as Provider<*>).get().toString()
 
 tasks.register<WorkerExec>("matrixStage") {
     group = "lumen"
-    description = "Work out the finished tree of every pair on its base, or of those of -Pmodel, -Pmodels, -Pfamily, -Pbrand and -PallStocks, with the packages and inputs of an image. " +
-        "Names everything that is wrong and leaves build/matrix/trees.tsv and problems.tsv. -PmatrixWorkers pairs at a time. No archive and no image."
+    description = "Work out the finished tree of every model on its base, or of those of -Pmodel, -Pmodels, -Pfamily and -Pbrand, with the packages and inputs of an image. " +
+        "Names everything that is wrong and leaves build/matrix/trees.tsv and problems.tsv. -PmatrixWorkers models at a time. No archive and no image."
     dependsOn("imageOrder", "imageCode")
     mustRunAfter(imageTrees) // both read the trees of the bases into one place
     val result = layout.buildDirectory.dir("matrix")
@@ -74,14 +74,14 @@ tasks.register<WorkerExec>("matrixStage") {
     doFirst {
         delete(result)
         mkdir(result.get().asFile.parentFile)
-        args(projectDir, layout.buildDirectory.file("images/order.tsv").get().asFile, result.get().asFile, providers.gradleProperty("matrixWorkers").getOrElse("4"), matrixPairs)
+        args(projectDir, layout.buildDirectory.file("images/order.tsv").get().asFile, result.get().asFile, providers.gradleProperty("matrixWorkers").getOrElse("4"), matrixModels)
     }
 }
 
 // For the person who reviews what an image is. He compares the draft and copies the table. No task reads it.
 tasks.register<WorkerExec>("reviewDraft") {
     group = "lumen"
-    description = "Write reviews.tsv to build/review-draft as the images of -Pmodel, -Pmodels, -Pfamily, -Pbrand, -Pall or of all pairs would have it now, and for each pair delta.tsv, " +
+    description = "Write reviews.tsv to build/review-draft as the images of -Pmodel, -Pmodels, -Pfamily, -Pbrand or of all models would have it now, and for each model delta.tsv, " +
         "every path that differs from the base, and differences.tsv, those that are otherwise than reviewed. Changes nothing in the checkout, and makes no image."
     dependsOn("imageOrder", "imageCode")
     mustRunAfter("matrixStage", imageTrees)
@@ -94,7 +94,7 @@ tasks.register<WorkerExec>("reviewDraft") {
     doFirst {
         delete(result)
         mkdir(result.get().asFile.parentFile)
-        args(projectDir, layout.buildDirectory.file("images/order.tsv").get().asFile, result.get().asFile, matrixPairs)
+        args(projectDir, layout.buildDirectory.file("images/order.tsv").get().asFile, result.get().asFile, matrixModels)
     }
 }
 
@@ -115,7 +115,7 @@ tasks.register<WorkerExec>("signOrder") {
         if (!matrixNamed) throw GradleException("BLOCKED: say for which images: -Pmodel=g0111, -Pmodels=g0111,g0063, -Pfamily=x50, -Pbrand=xgimi or -Pall")
         delete(result)
         mkdir(result.get().asFile.parentFile)
-        args(projectDir, layout.buildDirectory.file("images/order.tsv").get().asFile, result.get().asFile, matrixPairs)
+        args(projectDir, layout.buildDirectory.file("images/order.tsv").get().asFile, result.get().asFile, matrixModels)
     }
 }
 

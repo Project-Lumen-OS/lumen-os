@@ -11,7 +11,7 @@ import java.security.MessageDigest
 import java.util.HexFormat
 
 // What an image is ordered as, which images somebody means and the answers about them, as texts: no image, archive or packer. The cases belong to PaxProfileTest.
-private val PAIR = ImagePair("g0111", "v1.3.38")
+private const val MODEL = "g0111"
 private const val BUILD = "202612170949"
 private const val MAKER = "d770f4cf4d3579da63584972ee1ad6b8da0c008947874dc469ebb1ef6648867d"
 private const val CHECKER = "8bc2596495e8d832cd94008aed4b301b1ec3fe512e430b39e608d5122a609d20"
@@ -66,7 +66,7 @@ private val MODELS = """
 """.trimIndent().replace('|', '\t')
 
 private fun image(model: String, base: String = BASE, models: String = MODELS, container: String = "erofs", version: String = "0.0.0", build: String = BUILD, file: String = base) =
-    LocalImage.of(models, ImagePair(model, "v1.0.0"), container, version, build, base, file)
+    LocalImage.of(models, model, container, version, build, base, file)
 
 /**
  * The UUID and the time that the recipe of a model gives an image. The vectors are not from this code: they were worked
@@ -168,22 +168,20 @@ private val REGISTRY = """
 /** Which images the words of a person mean. */
 internal fun imageSelectionCase() {
     val all = ImageSelection(REGISTRY)
-    fun many(names: String? = null, family: String? = null, brand: String? = null, every: Boolean = false, stocks: Boolean = false) = all.many(names, family, brand, every, stocks).joinToString(" ")
+    fun many(names: String? = null, family: String? = null, brand: String? = null, every: Boolean = false) = all.many(names, family, brand, every).joinToString(" ")
     fun same(found: String, wanted: String) = check(found == wanted) { "$found, expected $wanted" }
-    // The newest stock counts by its numbers and not by its letters.
-    same("${all.one("g0001")} ${all.one("G0001", "v1.2.99")} ${all.one("kd11cn")}", "g0001-v1.3.38 g0001-v1.2.99 kd11cn-1.1.52.6")
-    same(many("g0002, g0001,g0002"), "g0002-v1.0.0 g0001-v1.3.38")
-    same(many(every = true), "g0001-v1.3.38 g0002-v1.0.0 kd11cn-1.1.52.6")
-    same(many(every = true, stocks = true), "g0001-v1.2.99 g0001-v1.3.38 g0001-v1.3.5 g0002-v1.0.0 kd11cn-1.1.52.6 kd11cn-1.1.9.7")
-    check(all.every().joinToString(" ") == many(every = true, stocks = true))
+    // A model has one image, however many stocks it has.
+    same("${all.one("g0001")} ${all.one("G0001")} ${all.one("kd11cn")}", "g0001 g0001 kd11cn")
+    same(many("g0002, g0001,g0002"), "g0002 g0001")
+    same(many(every = true), "g0001 g0002 kd11cn")
+    check(all.every().joinToString(" ") == many(every = true))
     // A family is a recipe, a line or a family of the registry, and all words have to fit.
-    same("${many(family = "x50")} | ${many(family = "bigger")} | ${many(family = "horse")}", "g0001-v1.3.38 kd11cn-1.1.52.6 | g0002-v1.0.0 | g0001-v1.3.38 g0002-v1.0.0")
-    same(many(family = "x50", brand = "jmgo"), "kd11cn-1.1.52.6")
+    same("${many(family = "x50")} | ${many(family = "bigger")} | ${many(family = "horse")}", "g0001 kd11cn | g0002 | g0001 g0002")
+    same(many(family = "x50", brand = "jmgo"), "kd11cn")
     same(all.container("g0002") + all.container("kd11cn"), "erofsext4")
     refused("BLOCKED: say which images") { many() }
     refused("BLOCKED: the registry has no model g0092. It has g0001, g0002, g0153, kd11cn") { all.one("g0092") }
-    refused("BLOCKED: g0001 has no stock v9.9.9, only v1.2.99, v1.3.5, v1.3.38") { all.one("g0001", "v9.9.9") }
-    for (held in listOf({ all.one("g0153") }, { many("g0001,g0153") }, { many("g0153", stocks = true) })) refused("BLOCKED: g0153 is on hold, no image is made of it") { held() }
+    for (held in listOf({ all.one("g0153") }, { many("g0001,g0153") }, { many("g0153") })) refused("BLOCKED: g0153 is on hold, no image is made of it") { held() }
     refused("BLOCKED: the registry has no family rs99, only big, bigger, horse, rs30, x50, z9x") { many(family = "rs99") }
     refused("BLOCKED: the registry has no brand sony") { many(brand = "sony") }
     refused("BLOCKED: no model of the registry fits all of these words") { many(family = "z9x", brand = "jmgo") }
@@ -195,14 +193,14 @@ internal fun imageAnswersCase(scratch: Path) {
     val text = "NEUTRAL TEXT, NOT AN IMAGE\n".toByteArray()
     val file = Files.write(scratch.resolve("image.erofs"), text)
     val sum = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text))
-    val order = LocalImage.of(MODELS, PAIR, "erofs", "0.0.0", BUILD, BASE, OTHER)
+    val order = LocalImage.of(MODELS, MODEL, "erofs", "0.0.0", BUILD, BASE, OTHER)
     val uuid = order.identity.uuid
     fun published(sha: String = sum, size: Long = text.size.toLong(), budget: Long = 2_500_000_000L, files: Int = 20, compressed: Int? = 7, moved: Int? = 3, cleared: List<Int>? = listOf(4, 2), others: List<String> = emptyList()) =
         PaxErofsPublished(file.toFile(), sha, size, budget, ARCHIVE, 45, files, compressed, moved, cleared, others)
-    val nodes = "PACKREAD EXACT pair=$PAIR partition=system image=$sum read=$sum nodes=45 inodes=NOT_TESTED -\n"
+    val nodes = "PACKREAD EXACT model=$MODEL partition=system image=$sum read=$sum nodes=45 inodes=NOT_TESTED -\n"
     val header = "image\t$sum\nuuid\t$uuid\nepoch\t1230768000\nfiles\t20\ncompressed\t7\ncapabilities\t2\n"
     val report = order.report(published(), nodes, header)
-    check(report == "IMAGE MATCH pair=$PAIR image=$sum uuid=$uuid epoch=1230768000 files=20 compressed=7 capabilities=2 $NOTE\n$nodes") { report }
+    check(report == "IMAGE MATCH model=$MODEL image=$sum uuid=$uuid epoch=1230768000 files=20 compressed=7 capabilities=2 $NOTE\n$nodes") { report }
 
     fun header(text: String, change: (String) -> String) = refused(text) { change(header).let { check(it != header); order.report(published(), nodes, it) } }
     val twisted = OWN
@@ -212,27 +210,27 @@ internal fun imageAnswersCase(scratch: Path) {
     header("BLOCKED: header of the image") { "uuid\t$twisted\n$it" }
     header("BLOCKED: header of the image") { "" }
     header("BLOCKED: the header was read from another image") { it.replace(sum, OTHER) }
-    header("EROFS readback does not match the declaration of $PAIR: UUID expected $uuid, found") { it.replace(uuid, twisted) }
-    header("EROFS readback does not match the declaration of $PAIR: EPOCH_SECONDS expected 1230768000, found") { it.replace("1230768000", "1230768001") }
-    header("EROFS readback does not match the declaration of $PAIR: EPOCH_SECONDS expected 1230768000, not read") { it.replace("1230768000", "none") }
+    header("EROFS readback does not match the declaration of $MODEL: UUID expected $uuid, found") { it.replace(uuid, twisted) }
+    header("EROFS readback does not match the declaration of $MODEL: EPOCH_SECONDS expected 1230768000, found") { it.replace("1230768000", "1230768001") }
+    header("EROFS readback does not match the declaration of $MODEL: EPOCH_SECONDS expected 1230768000, not read") { it.replace("1230768000", "none") }
     header("BLOCKED: two readings count 20 files and 0 compressed, then 20 and 7") { it.replace("compressed\t7", "compressed\t0") }
     header("BLOCKED: two readings count 21 files") { it.replace("files\t20", "files\t21") }
-    for (other in listOf(nodes.replace("EXACT", "DIFFERENT"), nodes.replace(" -\n", " UID:1\n"), nodes.replace("nodes=45", "nodes=44"), nodes.replace("$PAIR", "g0082-v6.15.58"), nodes.replace(sum, OTHER), nodes + nodes, ""))
+    for (other in listOf(nodes.replace("EXACT", "DIFFERENT"), nodes.replace(" -\n", " UID:1\n"), nodes.replace("nodes=45", "nodes=44"), nodes.replace("$MODEL", "g0082"), nodes.replace(sum, OTHER), nodes + nodes, ""))
         refused("BLOCKED: no exact comparison of this image") { order.report(published(), other, header) }
 
     val counts = listOf("added", "removed", "edited").let { all -> all.map { "$it-files" } + all.map { "$it-directories" } + "unchanged-rows" }.mapIndexed { i, name -> "layer-$name\t${i + 1}" }
     val layer = listOf("layer\tneutral\t$OTHER", "layer-version\t0.0.0\t$BUILD") + counts + "layer-changes\t$OTHER" + listOf("key", "stock-data", "input-missing", "in-part", "open").mapIndexed { i, state -> "layer-$state-rows\t${i + 7}" }
     val packages = listOf("package\tLumenHome\tHome\t$OTHER\t110", "package\tLumenStore\tStore\t$ARCHIVE\t2")
     fun rows(all: List<String>) = all.joinToString("") { "$it\n" }
-    val stage = rows(listOf("packstage\t1", "pair\tg0111\tv1.3.38", "image\t$OTHER", "source\tneutral", "origin\tBUILD_STAGE", "commit\tnone", "review\tother\t2\tdelta", "authorization\tNOT_GRANTED", "nodes\t45", "build-list\t$LIST") + layer + packages +
+    val stage = rows(listOf("packstage\t1", "model\tg0111", "image\t$OTHER", "source\tneutral", "origin\tBUILD_STAGE", "commit\tnone", "review\tother\t2\tdelta", "authorization\tNOT_GRANTED", "nodes\t45", "build-list\t$LIST") + layer + packages +
         listOf("unsigned\tThe packages.", "unsigned\tThe modules.", "record\ta\tb", "record\tc\td"))
     fun digest(text: String) = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.toByteArray()))
-    fun answer(stage: String, report: String, published: PaxErofsPublished = published(), staged: String? = digest(stage), order: LocalImage = LocalImage.of(MODELS, PAIR, "erofs", "0.0.0", BUILD, BASE, OTHER)) = order.summary(published, staged, stage.toByteArray(), report)
+    fun answer(stage: String, report: String, published: PaxErofsPublished = published(), staged: String? = digest(stage), order: LocalImage = LocalImage.of(MODELS, MODEL, "erofs", "0.0.0", BUILD, BASE, OTHER)) = order.summary(published, staged, stage.toByteArray(), report)
     val summary = answer(stage, report)
     val wanted = """
         image-summary|1
         note|$NOTE
-        pair|$PAIR
+        model|$MODEL
         base|$BASE
         base-file|$OTHER
         stage|${digest(stage)}
@@ -265,7 +263,7 @@ internal fun imageAnswersCase(scratch: Path) {
     check(summary == wanted) { summary }
 
     fun stage(text: String, change: (String) -> String) = refused(text) { change(stage).let { check(it != stage); answer(it, report) } }
-    stage("BLOCKED: stage.tsv is about another delivery") { it.replace("v1.3.38", "v1.2.64") }
+    stage("BLOCKED: stage.tsv is about another delivery") { it.replace("model\tg0111", "model\tg0100") }
     stage("BLOCKED: stage.tsv is about another delivery") { it.replace("nodes\t45", "nodes\t46") }
     stage("BLOCKED: stage.tsv names an authorization") { it.replace("NOT_GRANTED", "GRANTED") }
     stage("BLOCKED: stage.tsv has no single row image") { it + "image\t$OTHER\n" }
@@ -300,7 +298,7 @@ internal fun imageAnswersCase(scratch: Path) {
     fun signed(text: String) = text.replace("unsigned\tThe packages.\nunsigned\tThe modules.\n", receipt).also { check(it != text) }
     val candidate = released.replace(source.first, source.second) + "release-candidate\tNEUTRAL-1\n"
     val allowed = signed(candidate)
-    fun beta(signed: Boolean) = LocalImage.of(MODELS, PAIR, "erofs", "1.0.10-beta4", BUILD, BASE, OTHER, signed)
+    fun beta(signed: Boolean) = LocalImage.of(MODELS, MODEL, "erofs", "1.0.10-beta4", BUILD, BASE, OTHER, signed)
     val beta = beta(true)
     val seen = beta.report(published(), nodes, header.replace(uuid, beta.identity.uuid))
     answer(allowed, seen, order = beta).let { said -> check("release-candidate\tNEUTRAL-1\nauthorization\tNOT_GRANTED\n" in said && source.second in said && "${receipt}build\tlocal-1.0.10-beta4-$BUILD\n" in said && "unsigned" !in said && "note\t$SIGNED\n" in said && seen.lines().first().endsWith(SIGNED)) { said } }
@@ -309,7 +307,7 @@ internal fun imageAnswersCase(scratch: Path) {
     refused("BLOCKED: stage.tsv is about signed files, and the image was ordered without any") { answer(signed(stage), report) }
     for (row in receipt.lines().filter { it.isNotEmpty() && "a.apk" !in it && "b.apk" !in it }) refused("BLOCKED: stage.tsv is about an unsigned delivery") { answer(allowed.replace("$row\n", ""), seen, order = beta) }
     // A checking image can be signed too, for the first trial on a projector.
-    LocalImage.of(MODELS, PAIR, "erofs", "0.0.0", BUILD, BASE, OTHER, signed = true).let { order -> check(receipt in answer(signed(stage), order.report(published(), nodes, header), order = order)) }
+    LocalImage.of(MODELS, MODEL, "erofs", "0.0.0", BUILD, BASE, OTHER, signed = true).let { order -> check(receipt in answer(signed(stage), order.report(published(), nodes, header), order = order)) }
     refused("BLOCKED: stage.tsv names no source commit for a release") { answer(released + "release-candidate\tNEUTRAL-1\n", seen, order = beta) }
     refused("BLOCKED: stage.tsv names no decision for the version 1.0.10-beta4") { answer(released, seen, order = beta) }
     refused("BLOCKED: stage.tsv names a decision for the version 0.0.0") { answer(stage + "release-candidate\tNEUTRAL-1\n", report) }

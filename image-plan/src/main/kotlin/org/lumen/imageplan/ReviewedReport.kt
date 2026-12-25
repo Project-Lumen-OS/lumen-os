@@ -11,19 +11,20 @@ private val REPORTS = listOf("apps", "hardware", "installer-review", "live-rules
 
 /** What the matrix adds up to, for a person who has changed the registry and knows how many models, stocks and packages came with it. Nobody holds a build to these numbers. */
 private fun Planner.counted(): Map<String, Any> {
-    val rows = registry.matrix()
-    val layouts = registry.planned().map { AppLayout.resolve(this, it.profile.id, it.stock) }
+    val models = registry.profiles.values.toList()
+    val layouts = registry.planned().map { AppLayout.resolve(this, it.id) }
     val labelled = layouts.filter { layout -> layout.entries.any { it.attributes.label != null } }
-    val beta = rows.filter { it.profile.beta == Beta.REVIEW_ONLY }
-    val plans = rows.map { plan(it.profile.id, it.stock) }
+    val beta = models.filter { it.beta == Beta.REVIEW_ONLY }
+    val plans = models.map { plan(it.id) }
+    val verdicts = models.flatMap { model -> model.versions.map { model to policy.review(model, model.id, it) } }
     fun <T> List<T>.by(word: (T) -> String): Map<String, Int> = groupingBy(word).eachCount().toSortedMap()
     return linkedMapOf(
-        "models" to registry.profiles.size, "pairs" to rows.size, "held" to rows.count { it.boundary == Boundary.HOLD }, "only for Lumen Live" to rows.count { it.boundary == Boundary.LIVE_ONLY },
-        "layouts" to layouts.size, "of them with EROFS" to layouts.count { it.declaration.profile.capabilities.fs == "erofs" }, "with LumenEyeGuard" to layouts.count { "LumenEyeGuard" in it.declaration.profile.apps.build },
+        "models" to models.size, "their stocks" to verdicts.size, "held models" to models.count { it.boundary == Boundary.HOLD }, "only for Lumen Live" to models.count { it.boundary == Boundary.LIVE_ONLY },
+        "layouts" to layouts.size, "of them with EROFS" to layouts.count { it.profile.capabilities.fs == "erofs" }, "with LumenEyeGuard" to layouts.count { "LumenEyeGuard" in it.profile.apps.build },
         "packages of all layouts" to layouts.sumOf { it.entries.size }, "layouts with owner and label" to labelled.size, "their packages" to labelled.sumOf { it.entries.size },
-        "pairs that a beta may have" to beta.size, "their models" to beta.map { it.profile.id }.distinct().size, "of them to be installed for good" to plans.count { it.declaration in beta && it.verdict == Verdict.LIVE },
+        "models that a beta may have" to beta.size, "their stocks to be installed for good" to verdicts.count { (model, verdict) -> model in beta && verdict == Verdict.LIVE },
         "rows of all recipes" to plans.sumOf { it.events.size }, "rules of revisions.tsv" to policy.rows.size, "layouts of each Projector build" to layouts.by { it.projector().id },
-        "pairs of each vendor interface" to rows.by { row -> row.profile.capabilities.component.run { "$hal/$transport" } }, "verdicts" to plans.by { it.verdict.name })
+        "models of each vendor interface" to models.by { model -> model.capabilities.component.run { "$hal/$transport" } }, "verdicts" to verdicts.by { (_, verdict) -> verdict.name })
 }
 
 /** What the tables of [module] give, as the files that a person copies, in the empty directory [out]. */

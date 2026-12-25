@@ -43,7 +43,7 @@ class PaxExt4Published internal constructor(
 )
 
 /**
- * Packs the verified PAX archive of one pair into an ext4 image, for a kernel that reads no EROFS. See Ext4Writer for the way. Two
+ * Packs the verified PAX archive of one model into an ext4 image, for a kernel that reads no EROFS. See Ext4Writer for the way. Two
  * runs have to write the same bytes, e2fsck has to find nothing, and a separate reader in its own JVM has to find every node of the
  * archive and nothing else. The image and its report then appear by one atomic move.
  *
@@ -53,7 +53,7 @@ class PaxExt4Published internal constructor(
 abstract class PaxExt4Pack : DefaultTask() {
     /** The only way to the archive: without a confirmed receipt there is none. [bindPaxExt4] sets it. */
     @get:Nested abstract val handover: PaxHandoverInputs
-    /** Start value of the directory hashes. The UUID comes from the declaration of the pair. */
+    /** Start value of the directory hashes. The UUID comes from the declaration of the model. */
     @get:Input abstract val hashSeed: Property<String>
     /** Free bytes that the image keeps, see Ext4Order. */
     @get:Input abstract val reserve: Property<Long>
@@ -132,7 +132,7 @@ abstract class PaxExt4Pack : DefaultTask() {
 
         val ready = Files.createDirectory(scratch.dir.resolve("ready"))
         val image = Files.move(written.image, ready.resolve(PUBLISHED_IMAGE), ATOMIC_MOVE)
-        Files.writeString(ready.resolve(PUBLISHED_REPORT), "schema=pax-ext4-pack-v1\npurpose=local-unsigned-image-not-an-approval\npairId=${identity.target.pairId}\nlayoutId=${input.layoutId}\n" + written.report)
+        Files.writeString(ready.resolve(PUBLISHED_REPORT), "schema=pax-ext4-pack-v1\npurpose=local-unsigned-image-not-an-approval\nmodelId=${identity.target.modelId}\nlayoutId=${input.layoutId}\n" + written.report)
         check(hash(image) == written.sha256) { "The image was changed after it was read" }
         val target = destination.get().asFile.toPath()
         Files.createDirectories(target.parent)
@@ -141,7 +141,7 @@ abstract class PaxExt4Pack : DefaultTask() {
         result = target.resolve(PUBLISHED_IMAGE).let {
             PaxExt4Published(it.toFile(), written.sha256, Files.size(it), allowed, input.archiveSha256, written.nodes, written.files, written.capabilities, order.reserve, written.freeBlocks, (programs.all + programs.library).mapNotNull { it.other() })
         }
-        logger.lifecycle("PAXEXT4 pair=${identity.target.pairId} archive=${input.archiveSha256} image=${written.sha256} nodes=${written.nodes} files=${written.files} " +
+        logger.lifecycle("PAXEXT4 model=${identity.target.modelId} archive=${input.archiveSha256} image=${written.sha256} nodes=${written.nodes} files=${written.files} " +
             "capabilities=${written.capabilities} local unsigned approval=none")
     }
 

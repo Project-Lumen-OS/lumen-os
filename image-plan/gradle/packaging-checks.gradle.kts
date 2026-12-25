@@ -49,7 +49,7 @@ packagingCheck("modelTreeTest", "modelTreeCase", "profile.ModelTreeTestKt",
 packagingCheck("prepackTreeTest", "prepackTreeCase", "PrepackTreeAuditSuiteKt",
     "Compare a staged tree with its base inventory, approved delta and policy.") { scratch, case -> listOf(scratch, case) }
 packagingCheck("bindTest", "bindCase", "bind.BindTestKt",
-    "Tie a base, the documents of its build, its reviewed change and the staged tree of one pair together. Its images are neutral text.") { scratch, case -> listOf(teachingRegistry, scratch, case) }
+    "Tie a base, the documents of its build, its reviewed change and the staged tree of one model together. Its images are neutral text.") { scratch, case -> listOf(teachingRegistry, scratch, case) }
 packagingCheck("linkMetaTest", null, "LinkMetaTestKt",
     "Render metadata of symbolic links only from an audited tree.") { _, _ -> emptyList() }
 packagingCheck("appRootTest", "appRootCase", "treebind.AppRootTestKt",
@@ -62,11 +62,11 @@ packagingCheck("layerEditsTest", "layerEditsCase", "systemlayer.LayerEditsTestKt
 packagingCheck("apkdeltaTest", "apkdeltaCase", "apkdelta.ApkDeltaTestKt",
     "Require every staged app to be the output of its producer.") { scratch, case -> listOf(teachingRegistry, scratch, case) }
 packagingCheck("producerBindTest", null, "ProducerBindTestKt",
-    "Give every pair its own packages, and refuse a foreign record before any app is opened, a package that is not the one of apps.tsv and a damaged tree. Its packages are neutral files.") { scratch, _ -> listOf(teachingDirectory, scratch, "all") }
+    "Give every model its own packages, and refuse a foreign record before any app is opened, a package that is not the one of apps.tsv and a damaged tree. Its packages are neutral files.") { scratch, _ -> listOf(teachingDirectory, scratch, "all") }
 packagingCheck("appLabelsTest", "appLabelsCase", "AppLabelsTestKt",
-    "Declare the label of every app of a pair or refuse the pair, and compare it with an audited neutral tree. No device policy is read.") { scratch, case -> listOf(teachingRegistry, scratch, case) }
+    "Declare the label of every app of a model or refuse the model, and compare it with an audited neutral tree. No device policy is read.") { scratch, case -> listOf(teachingRegistry, scratch, case) }
 packagingCheck("projectionBindTest", "projectionBindCase", "projectionbind.ProjectionBindTestKt",
-    "Tie the actual packages of one pair to its staged apps. They are neutral files.") { scratch, case -> listOf(teachingDirectory, scratch, case) }
+    "Tie the actual packages of one model to its staged apps. They are neutral files.") { scratch, case -> listOf(teachingDirectory, scratch, case) }
 packagingCheck("stagingModeTest", null, "StagingModeTestKt",
     "Host modes of the projection staging from the first byte, under the inherited umask.") { scratch, _ -> listOf(teachingDirectory, scratch, "all") }
 packagingCheck("dirBindTest", "dirBindCase", "dirbind49.DirBindTestKt",
@@ -122,7 +122,7 @@ adapterCheck("packreadTest", "packreadCase", "org.lumen.imageplan.packread.PackR
 for ((name, entry, about) in listOf(
     // From lists written by hand, for both places of the system directory.
     Triple("rootArchive", "rootarchive.RootArchive", "Require the exact paths and directory level inside the archive. Neutral producers, no APK."),
-    // The same route from published producers to the compared archive for every pair, in one JVM.
+    // The same route from published producers to the compared archive for every model, in one JVM.
     Triple("packRoute", "packchain.PackRoute", "Admit a tree only through every check before the archive. Neutral producers, no APK."),
 )) adapterCheck("${name}Test", "${name}Case", "org.lumen.imageplan.${entry}TestKt", about) { scratch, case -> listOf(teachingDirectory, scratch, case) }.configure {
     classpath += files(layout.buildDirectory.file("classes/check.jar"))

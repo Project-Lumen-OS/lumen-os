@@ -5,7 +5,7 @@ import org.lumen.gradle.suite.suites
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
-// The plan, PackWire and PaxReceipt of one pair against faults and foreign deliveries, on neutral trees only: no image, packer or approval.
+// The plan, PackWire and PaxReceipt of one model against faults and foreign deliveries, on neutral trees only: no image, packer or approval.
 // A module of its own, because packaging-checks.jar is compiled without the packaging tasks.
 val gateLib = requireNotNull(gradle.gradleHomeDir).resolve("lib")
 // The JAR that the gates themselves are registered from, not a second build of it.
@@ -49,7 +49,7 @@ fun gate(name: String, property: String, entry: String, about: String, heap: Str
 }
 
 gate("gatesTest", "gatesCase", "org.lumen.gradle.erofs.gates.GatesTestKt",
-    "Refuse a delivery that the plan of its pair does not lead to, a lost, retargeted or stale link and a capability that is not the reviewed one", "512m") {
+    "Refuse a delivery that the plan of its model does not lead to, a lost, retargeted or stale link and a capability that is not the reviewed one", "512m") {
     classpath += gateGradle
     jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED") // ProjectBuilder on JDK 21
 }

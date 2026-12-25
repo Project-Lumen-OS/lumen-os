@@ -110,7 +110,7 @@ fun main(args: Array<String>) {
     val (out, reports) = Path.of(args[3]) to Path.of(args[4])
     when (args[5]) {
         "plan" -> {
-            val images = Planner.load(Path.of(args[6])).registry.planned().map { it.profile }.distinctBy { it.id }.associate { it.id to it.apps.build }
+            val images = Planner.load(Path.of(args[6])).registry.planned().associate { it.id to it.apps.build }
             AppSources.plan(checkout, images, args[7], list(args[8]).toSet(), reports)
         }
         "tree" -> for (note in AppSources.tree(checkout, args[6], args[7].toBooleanStrict(), out, reports)) println("NOTE ${args[6]}: $note")

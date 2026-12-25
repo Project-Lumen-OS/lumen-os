@@ -16,11 +16,11 @@ import org.lumen.imageplan.systemlayer.LayerGround
 import org.lumen.imageplan.systemlayer.LayerTools
 
 /**
- * What the signing computer has to sign for the images of [pairs], in the new directory [out]: <model>/order.tsv for each model and one objects/ with the files of all of them, so a file that
+ * What the signing computer has to sign for the images of [models], in the new directory [out]: <model>/order.tsv for each model and one objects/ with the files of all of them, so a file that
  * many models share travels once. Each finished tree is worked out and asked everything that an image is asked, with the version of a release all that a release is. A model with a refusal has no
  * order, and then the answer is false. The other ones have theirs all the same. [read] makes sure that the tree of a base is there.
  */
-internal fun signOrder(module: Path, order: PackOrder, out: Path, pairs: String, tools: LayerTools = LayerTools.Real, read: ((LayerGround) -> Unit)? = null): Boolean {
+internal fun signOrder(module: Path, order: PackOrder, out: Path, models: String, tools: LayerTools = LayerTools.Real, read: ((LayerGround) -> Unit)? = null): Boolean {
     Files.createDirectory(out)
     val objects = Files.createDirectory(out.resolve(SignOrder.OBJECTS))
     val report = MatrixReport(emptyList())
@@ -29,27 +29,22 @@ internal fun signOrder(module: Path, order: PackOrder, out: Path, pairs: String,
     try {
         demand(order.signed == null, PackInputsIssue.SIGNING, "an order is about the unsigned files, so it is made without -PsignedFiles")
         val shared = PackShared(module, order)
-        for ((base, own) in pairs.split(',').distinct().groupBy { shared.model(it.substringBefore('-')).base }) {
+        for ((base, own) in models.split(',').distinct().groupBy { shared.model(it).base }) {
             if (read == null) shared.tree(base) else read(base)
-            for (pair in own) {
-                val (model, stock) = pair.substringBefore('-') to pair.substringAfter('-')
+            for (model in own) {
                 try {
-                    val signing = PackSources(module, order, pair, tools, shared).run { ask(first = true, refused = { refused += model; report.add(it, model, stock) }) { PackSigning(this, it.inputs, it.change) } }?.delivered ?: continue
-                    // One image serves every stock of its model, and so does one order.
-                    val before = made[model]
-                    demand(before == null || before.text == signing.order.text, PackInputsIssue.SIGNING, "the files of $pair are not those of the stock before it")
-                    if (before != null) continue
+                    val signing = PackSources(module, order, model, tools, shared).run { ask(first = true, refused = { refused += model; report.add(it, model) }) { PackSigning(this, it.inputs, it.change) } }?.delivered ?: continue
                     signing.copy(objects)
                     made[model] = signing.order
-                    println("SIGN ORDER $pair files=${signing.order.rows.size} bytes=${signing.order.rows.sumOf { it.size }} keys=${signing.order.certificates.keys.joinToString(",")} sha256=${signing.order.sha256}")
+                    println("SIGN ORDER $model files=${signing.order.rows.size} bytes=${signing.order.rows.sumOf { it.size }} keys=${signing.order.certificates.keys.joinToString(",")} sha256=${signing.order.sha256}")
                 } catch (failure: Exception) {
                     refused += model
-                    report.add(failure, model, stock)
+                    report.add(failure, model)
                 }
             }
         }
     } catch (failure: Exception) {
-        report.add(failure, null, null)
+        report.add(failure, null)
     }
     made -= refused
     for ((model, one) in made) Files.writeString(Files.createDirectory(out.resolve(model)).resolve(SignOrder.NAME), one.text)
@@ -63,9 +58,9 @@ internal fun signOrder(module: Path, order: PackOrder, out: Path, pairs: String,
     return true
 }
 
-/** Arguments: the module, the order of the build, a new directory and the pairs with commas. */
+/** Arguments: the module, the order of the build, a new directory and the models with commas. */
 fun main(args: Array<String>) {
-    require(args.size == 4) { "BLOCKED: module, order, a new directory and pairs required" }
+    require(args.size == 4) { "BLOCKED: module, order, a new directory and models required" }
     val module = Path.of(args[0])
     if (!signOrder(module, PackOrder.read(module, Path.of(args[1])), Path.of(args[2]), args[3])) exitProcess(1)
 }

@@ -12,7 +12,7 @@ import org.lumen.imageplan.bind.BindLab
 import org.lumen.imageplan.bind.SYSTEM_FILE
 import org.lumen.imageplan.bind.apps
 import org.lumen.imageplan.bind.census
-import org.lumen.imageplan.bind.pair
+import org.lumen.imageplan.bind.model
 import org.lumen.imageplan.bind.tree
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.dirpolicy.DirPolicyBase
@@ -80,12 +80,12 @@ private fun rule(path: String, mode: String? = null, uid: Int? = null, gid: Int?
                  source: String = "synthetic:1", open: Set<String> = emptySet()) =
     DirPolicyRule(path, mode, uid, gid, label, source, open)
 
-private fun BindLab.target(model: String, stock: String, prefix: String = "") = Target(this, layout(model to stock), prefix)
+private fun BindLab.target(model: String, prefix: String = "") = Target(this, layout(model), prefix)
 
 /** Every resolvable layout: what the rule covers and what it leaves alone. */
 private fun BindLab.scope() {
-    val held = planner.registry.matrix().filter { it.boundary == Boundary.HOLD }
-    for (row in held) rejects("held profile") { AppLayout.resolve(planner, row.profile.id, row.stock) }
+    val held = planner.registry.profiles.values.filter { it.boundary == Boundary.HOLD }
+    for (model in held) rejects("held profile") { AppLayout.resolve(planner, model.id) }
     for (layout in layouts) {
         val t = Target(this, layout, "")
         val (mine, other) = t.directories.partition { it.place == DirPolicyPlace.OWN }
@@ -104,15 +104,13 @@ private fun BindLab.scope() {
 private fun BindLab.norm() {
     // Every recipe of the teaching tables, two makers, arm32 and arm64, ext4 and erofs, a Live-only profile. The slot of the
     // projector differs between them and comes only from the assignment.
-    val picks = listOf(Triple("ext4000", "v1.0.2", "app"), Triple("line000", "v1.0.1", "app"), Triple("g0082", "v6.15.62", "app"),
-        Triple("eye000", "v1.0.2", "priv-app"), Triple("hb000", "v1.0.2", "priv-app"),
-        Triple("g0171", "v1.2.11", "priv-app"), Triple("other000", "1.0.0.1", "priv-app"))
+    val picks = listOf("ext4000" to "app", "line000" to "app", "g0082" to "app", "eye000" to "priv-app", "hb000" to "priv-app", "g0171" to "priv-app", "other000" to "priv-app")
     val profiles = picks.map { planner.registry.profiles.getValue(it.first) }
     check(profiles.map { it.hardware.brand }.toSet() == setOf("xgimi", "other") && profiles.map { it.recipe }.toSet() == planner.registry.profiles.values.map { it.recipe }.toSet())
     check(profiles.map { it.capabilities.abi.system }.toSet() == setOf("arm32", "arm64"))
     check(profiles.map { it.capabilities.fs }.toSet() == setOf("ext4", "erofs"))
-    for ((model, stock, slot) in picks) for (prefix in listOf("", "system")) {
-        val t = target(model, stock, prefix)
+    for ((model, slot) in picks) for (prefix in listOf("", "system")) {
+        val t = target(model, prefix)
         val result = t.run()
         val projector = "$slot/LumenProjector"
         check(result.outcomes.single { it.directory.app == "LumenProjector" }.directory.path == projector)
@@ -131,7 +129,7 @@ private fun BindLab.norm() {
 }
 
 private fun BindLab.inherited() {
-    for (t in listOf(target("g0171", "v1.2.11"), target("eye000", "v1.0.2", "system"))) {
+    for (t in listOf(target("g0171"), target("eye000", "system"))) {
         val old = ImageAttributes("0751", 0, 2000, "u:object_r:synthetic_app_file:s0")
         val kept = t.run(base = t.base(INPUT, DirPolicyBaseFact.Present(Kind.DIRECTORY, old)))
         check(kept.entry(INPUT).attributes == old && kept.entry(INPUT).reason == DirPolicyReason.Inherited(baseSha))
@@ -156,7 +154,7 @@ private fun BindLab.inherited() {
 }
 
 private fun BindLab.recipe() {
-    val t = target("line000", "v1.0.1", "system")
+    val t = target("line000", "system")
     // The earlier mode stays; only the silent fields are proposed, and the reason says which ones.
     val partial = t.run(rules = listOf(rule(INPUT, "0750", source = "synthetic:51"))).entry(INPUT)
     check(partial.attributes == ImageAttributes("0750", 0, 0, SYSTEM_FILE))
@@ -176,12 +174,12 @@ private fun BindLab.exceptions() {
     check(dirPolicyRegister.isEmpty()) { "a real exception needs its own review" }
     val special = ImageAttributes("0750", 0, 1000, "u:object_r:synthetic_app_file:s0")
     val exception = DirPolicyException("g0171", INPUT, special, "synthetic justification", evidence)
-    val t = target("g0171", "v1.2.11")
+    val t = target("g0171")
     val used = t.run(exceptions = listOf(exception))
     check(used.entry(INPUT).attributes == special && used.entry(HOME).reason == DirPolicyReason.Norm)
     check(used.entry(INPUT).reason == DirPolicyReason.Exception("synthetic justification", evidence))
     // Same recipe, same assignments, another profile: no carry-over.
-    val sibling = target("twin000", "v1.2.11")
+    val sibling = target("twin000")
     check(sibling.layout.entries == t.layout.entries)
     check(sibling.run(exceptions = listOf(exception)).entry(INPUT).reason == DirPolicyReason.Norm)
 
@@ -215,8 +213,8 @@ private fun BindLab.exceptions() {
 }
 
 private fun BindLab.evidence() {
-    val t = target("g0171", "v1.2.11")
-    val sibling = target("twin000", "v1.2.11")
+    val t = target("g0171")
+    val sibling = target("twin000")
     // Equal assignments do not make another profile's evidence usable.
     rejects("foreign directory layout") { t.run(inventory = sibling.inventory, base = sibling.base) }
     rejects("foreign base evidence") { t.run(base = sibling.base) }
@@ -235,7 +233,7 @@ private fun BindLab.evidence() {
 }
 
 private fun BindLab.paths() {
-    for (t in listOf(target("g0171", "v1.2.11"), target("other000", "1.0.0.1", "system"))) {
+    for (t in listOf(target("g0171"), target("other000", "system"))) {
         for (kind in Kind.entries - Kind.DIRECTORY)
             t.run(inventory = t.node(INPUT) { it.copy(kind = kind) }).stopsWith(INPUT, DirPolicyIssue.NOT_DIRECTORY)
         t.run(inventory = t.node(INPUT) { null }).stopsWith(INPUT, DirPolicyIssue.NOT_IN_IMAGE)
@@ -252,7 +250,7 @@ private fun BindLab.paths() {
 }
 
 private fun BindLab.writerGuards() {
-    val t = target("eye000", "v1.0.2", "system")
+    val t = target("eye000", "system")
     for ((mask, issue) in listOf(null to Issue.CAPABILITY_UNPROVEN, 1uL to Issue.CAPABILITY_UNSUPPORTED)) {
         val changed = t.node(INPUT) { it.copy(verifiedCapabilityMask = mask) }
         rejects(issue) { t.write(t.run(inventory = changed), changed) }
@@ -274,16 +272,16 @@ private fun BindLab.writerGuards() {
 
 /** One synthetic target that shows every basis side by side. */
 private fun BindLab.report() {
-    val t = target("g0171", "v1.2.11")
+    val t = target("g0171")
     val facts = t.base.facts + (t.at(HOME) to DirPolicyBaseFact.Present(Kind.DIRECTORY, ImageAttributes("0751", 0, 0, SYSTEM_FILE))) -
         t.at("app/LumenEyeGuard") - t.at("priv-app/LumenEyeGuard")
     val apps = t.directories.filter { it.place == DirPolicyPlace.OWN && it.app !in setOf("LumenHome", "LumenEyeGuard") }.map { it.path }
     val rows = t.run(base = t.base.copy(facts = facts), rules = listOf(rule(apps[0], "0750", source = "synthetic:7")),
         exceptions = listOf(DirPolicyException("g0171", apps[1], ImageAttributes("0711", 0, 0, SYSTEM_FILE), "synthetic justification", evidence))
     ).report().trimEnd().lines().map { it.split('\t') }
-    check(rows.all { it.size == 13 } && rows.drop(1).map { it[6] }.toSet() ==
+    check(rows.all { it.size == 12 } && rows.drop(1).map { it[5] }.toSet() ==
         setOf("PROPOSED_NORM", "OBSERVED_IN_BASE", "RECIPE", "EXCEPTION", "STOPPED", "OUTSIDE"))
-    check(rows.single { it[6] == "RECIPE" }.let { it[7] == "0750" && it[11] == "UID,GID,LABEL" && it[12] == "synthetic:7" })
+    check(rows.single { it[5] == "RECIPE" }.let { it[6] == "0750" && it[10] == "UID,GID,LABEL" && it[11] == "synthetic:7" })
     check(rows.filter { it[6] in setOf("OBSERVED_IN_BASE", "EXCEPTION", "STOPPED", "OUTSIDE") }.all { it[11] == "-" })
 }
 

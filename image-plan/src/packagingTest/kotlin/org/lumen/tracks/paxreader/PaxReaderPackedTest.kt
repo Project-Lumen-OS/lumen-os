@@ -540,7 +540,7 @@ private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
             PrepackTreeAudit.Entry(it.path.drop(1), PrepackTreeAudit.Node(payload, ImageAttributes(it.mode.toString(8).padStart(4, '0'), it.uid, it.gid, it.label)))
         }
         fun compare(masks: Map<String, ULong>): PackReadCompare.Report {
-            val subject = PackReadCompare.Subject("demo01", "v0.0.1", PrepackTreeAudit.Binding("1a".repeat(32), "2b".repeat(32), "system"), golden.sha256)
+            val subject = PackReadCompare.Subject("demo01", PrepackTreeAudit.Binding("1a".repeat(32), "2b".repeat(32), "system"), golden.sha256)
             val metadata = ImageMetadataWriter.VerifiedInventory(with(subject.binding) { ImageMetadataWriter.Binding(layoutId, baseArtifactSha256, partition) },
                 nodes.map { (path, node) -> ImageMetadataWriter.VerifiedNode(path, when (node.payload) {
                     Payload.Directory -> ImageMetadataWriter.Kind.DIRECTORY

@@ -70,7 +70,7 @@ class PaxErofsPublished internal constructor(
 )
 
 /**
- * Packs the verified PAX archive of one pair into an EROFS image. Two runs of the pinned mkfs.erofs have to
+ * Packs the verified PAX archive of one model into an EROFS image. Two runs of the pinned mkfs.erofs have to
  * write the same bytes, fsck.erofs has to accept them, and a separate reader in its own JVM has to find every node of
  * the archive in them. PaxErofsProfile concludes from those runs whether everything was kept. The image and its report
  * then appear by one atomic move. Nothing here is an approval: the image is local and unsigned.
@@ -206,7 +206,7 @@ abstract class PaxErofsPack : DefaultTask() {
         result = target.resolve(PUBLISHED_IMAGE).let {
             PaxErofsPublished(it.toFile(), sha256, Files.size(it), bounds.image, input.archiveSha256, conclusion.entries, files, compressed, first.moved, cleared, listOfNotNull(programs.mkfs, programs.fsck, programs.mkfs.library).mapNotNull { it.other() })
         }
-        logger.lifecycle("PAXEROFS pair=${conclusion.pairId} archive=${input.archiveSha256} image=$sha256 nodes=${conclusion.entries} files=$files " +
+        logger.lifecycle("PAXEROFS model=${conclusion.modelId} archive=${input.archiveSha256} image=$sha256 nodes=${conclusion.entries} files=$files " +
             "compressed=$compressed local unsigned " + standIns.keys.joinToString("") { "stand-in=$it " } + "approval=none")
     }
 

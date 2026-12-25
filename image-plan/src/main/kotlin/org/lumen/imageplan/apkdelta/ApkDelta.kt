@@ -63,7 +63,7 @@ internal object ApkDelta {
             demand(file.sha256 == content.sha256, SHA, app)
         }
         val receipt = bound.audit(stage)
-        // The rows compared above must be the audited ones, not another description of the same pair.
+        // The rows compared above must be the audited ones, not another description of the same model.
         val sha = try { TreeBindDigest.delta(rows) } catch (_: CharacterCodingException) { null }
         demand(sha == receipt.review.deltaSha256, DELTA)
         return ApkDeltaReceipt(receipt, tree.identity)

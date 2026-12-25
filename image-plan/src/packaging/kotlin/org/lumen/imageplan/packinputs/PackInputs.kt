@@ -46,8 +46,8 @@ import org.lumen.imageplan.treebind.TreeBindKey
 import org.lumen.imageplan.treebind.TreeBindReview
 import org.lumen.imageplan.treebind.TreeBindRootReview
 
-/** What the descriptions of these records are for: the layout that the registry gives this pair, on the base with this image. */
-private fun PackRecords.key(layout: AppLayout, image: String = subject.imageSha256) = subject.run { TreeBindKey(model, stock, sourceId, Binding(layout.identity, image, "system")) }
+/** What the descriptions of these records are for: the layout that the registry gives this model, on the base with this image. */
+private fun PackRecords.key(layout: AppLayout, image: String = subject.imageSha256) = subject.run { TreeBindKey(model, sourceId, Binding(layout.identity, image, "system")) }
 
 /**
  * How many new directories are like all directories beside them, how many have none beside them that could confirm their rule,
@@ -81,7 +81,7 @@ internal class PackInputs(
         demand(base[prefix]?.payload == Payload.Directory, SYSTEM_ROOT, "inventory.tsv has no directory $prefix")
         val places = records.root.place(layout)
         val sizes = contents.associateBy { it.app }
-        val declared = labels.attributes(layout) // refuses a pair without a declared owner and label
+        val declared = labels.attributes(layout) // refuses a model without a declared owner and label
         apps = layout.entries.zip(places).associate { (entry, placed) ->
             val before = base[placed.path]
             demand(before == null || before.payload is Payload.Regular, APP_PLACE, "inventory.tsv has no file in the place of ${entry.app}", placed.path)
@@ -153,7 +153,7 @@ internal class PackInputs(
             demand((directories[path] ?: base[path])?.attributes == PackDirectories.attributes, LAYER_RULE, "the directory of an app has another mode, owner or label than ${PackDirectories.attributes.run { "$mode $uid $gid $label" }}", path)
     }
 
-    /** The three documents about the base. Each of them names this pair, and all of them follow from the same records. */
+    /** The three documents about the base. Each of them names this model, and all of them follow from the same records. */
     private fun receipt() = records.base.run {
         val subject = records.subject
         val sha256 = TreeBindDigest.inventory(inventory)
@@ -178,22 +178,22 @@ internal class PackInputs(
         PackReview(TreeBindDigest.inventory(reviewable.first), TreeBindDigest.delta(reviewable.second), TreeBindDigest.policy(policy(reviewKey)), capable(reviewKey.binding), change?.pathsSha256 ?: LayerChange.NONE, edits.map(PackReview::mark).toSet())
     }
 
-    /** What is otherwise than the reviewed state of this pair. */
+    /** What is otherwise than the reviewed state of this model. */
     val difference by lazy { PackDifference(records.review, draft, edits) }
     /** What is behind the digest of the reviewed delta: every path that differs from the base, with its node before and after. The property files have the values of a review in them. */
     val edits: List<Edit> get() = reviewable.second.body.edits
 
     /** What the finished tree is held to: the descriptions that were worked out before anything was made. Whether they are the reviewed ones is another question, see [difference]. */
     private val described by lazy { TreeBindReview(key, TreeBindDigest.inventory(inventory), TreeBindDigest.delta(delta), TreeBindDigest.policy(policy), layered.keys, capable(binding)) }
-    private val reviewedBase get() = subject.run { ReviewedSystemBase(model, stock, sourceId, imageSha256) }
+    private val reviewedBase get() = subject.run { ReviewedSystemBase(model, sourceId, imageSha256) }
 
     /** The registers and the request of one run. [candidate] is the complete image, which the route reads and never opens as a file system. */
     fun route(candidate: Path): Pair<PackRoute, PackRequest> {
-        val root = TreeBindRootReview(subject.model, subject.stock, described.inventorySha256, records.root)
+        val root = TreeBindRootReview(subject.model, described.inventorySha256, records.root)
         val route = PackRoute(planner, receipt(), listOf(reviewedBase), listOf(described), listOf(root), labels, DirPolicyExceptions.of(planner, dirPolicyRegister))
         return route to PackRequest(subject, records.base.sources, TreeBindInput(candidate, inventory, delta, policy), evidence, records.rules)
     }
 
     /** What is required of a delivery: its layout, base, partition and capabilities. No delivery, package or image is read for it. */
-    fun plan(destination: Path, origin: String?) = PackWirePlanExport.export(TreeBind(planner, listOf(reviewedBase), listOf(described), emptyList()), subject.model, subject.stock, destination, origin)
+    fun plan(destination: Path, origin: String?) = PackWirePlanExport.export(TreeBind(planner, listOf(reviewedBase), listOf(described), emptyList()), subject.model, destination, origin)
 }

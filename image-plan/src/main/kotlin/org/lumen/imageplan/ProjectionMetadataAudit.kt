@@ -19,7 +19,7 @@ internal object ProjectionMetadataAudit {
     data class Staging(val uid: Int, val gid: Int, val rootMode: Int, val treesMode: Int, val inventoryMode: Int)
     enum class ImageInodes { NOT_TESTED }
     data class Result(
-        val inventorySha256: String, val inventoryRows: Int, val pairs: Int, val files: Int,
+        val inventorySha256: String, val inventoryRows: Int, val models: Int, val files: Int,
         val directories: Int, val uidDeclarations: Int, val gidDeclarations: Int, val labelDeclarations: Int,
         val imageInodes: ImageInodes = ImageInodes.NOT_TESTED,
     )
@@ -31,7 +31,7 @@ internal object ProjectionMetadataAudit {
     private val epoch = FileTime.from(Instant.ofEpochSecond(946684800))
     private enum class Kind(val bits: Int, val mode: Int) { DIR(0x4000, 0x1ed), FILE(0x8000, 0x1a4) }
     private data class Inventory(
-        val nodes: Map<String, Kind>, val rows: Int, val pairs: Int, val uid: Int, val gid: Int, val label: Int,
+        val nodes: Map<String, Kind>, val rows: Int, val models: Int, val uid: Int, val gid: Int, val label: Int,
     )
 
     private fun demand(ok: Boolean, issue: Issue) { if (!ok) throw Mismatch(issue) }
@@ -52,7 +52,7 @@ internal object ProjectionMetadataAudit {
         val text = Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()
         demand(text.endsWith('\n') && '\r' !in text, Issue.INVENTORY_SCHEMA)
         val nodes = mutableMapOf<String, Kind>()
-        val pairs = mutableMapOf<String, Pair<String, String>>()
+        val models = mutableSetOf<String>()
         val destinations = mutableSetOf<String>()
         var rows = 0
         var uid = 0
@@ -60,32 +60,30 @@ internal object ProjectionMetadataAudit {
         var label = 0
         for (line in text.dropLast(1).lineSequence()) {
             val row = line.split('\t')
-            demand(row.size == 16, Issue.INVENTORY_SCHEMA)
-            demand(safe(row[0]) && safe(row[1]) && row[6].split('/').all(::safe), Issue.INVENTORY_SCHEMA)
-            demand(octal.matches(row[7]) && declaredId(row[8]) && declaredId(row[9]) && row[10].isNotBlank(), Issue.INVENTORY_SCHEMA)
-            val pair = "${row[0]}-${row[1]}"
-            val origin = row[0] to row[1]
-            val previous = pairs.putIfAbsent(pair, origin)
-            demand(previous == null || previous == origin, Issue.INVENTORY_SCHEMA)
-            nodes.putIfAbsent(pair, Kind.DIR)
-            val path = "$pair/${row[6]}"
+            demand(row.size == 15, Issue.INVENTORY_SCHEMA)
+            demand(safe(row[0]) && row[5].split('/').all(::safe), Issue.INVENTORY_SCHEMA)
+            demand(octal.matches(row[6]) && declaredId(row[7]) && declaredId(row[8]) && row[9].isNotBlank(), Issue.INVENTORY_SCHEMA)
+            val model = row[0]
+            models += model
+            nodes.putIfAbsent(model, Kind.DIR)
+            val path = "$model/${row[5]}"
             demand(destinations.add(path), Issue.INVENTORY_SCHEMA)
-            demand((row[14] == "-") == (row[15] == "-"), Issue.INVENTORY_SCHEMA)
+            demand((row[13] == "-") == (row[14] == "-"), Issue.INVENTORY_SCHEMA)
             rows++
-            if (row[8] != "-") uid++
-            if (row[9] != "-") gid++
-            if (row[10] != "-") label++
-            if (row[15] == "-") continue
-            demand(digest.matches(row[15]), Issue.INVENTORY_SCHEMA)
+            if (row[7] != "-") uid++
+            if (row[8] != "-") gid++
+            if (row[9] != "-") label++
+            if (row[14] == "-") continue
+            demand(digest.matches(row[14]), Issue.INVENTORY_SCHEMA)
             demand(nodes.putIfAbsent(path, Kind.FILE) == null, Issue.INVENTORY_SCHEMA)
             var parent = path.substringBeforeLast('/')
-            while (parent != pair) {
+            while (parent != model) {
                 demand(nodes.putIfAbsent(parent, Kind.DIR) != Kind.FILE, Issue.INVENTORY_SCHEMA)
                 parent = parent.substringBeforeLast('/')
             }
         }
         demand(rows > 0, Issue.INVENTORY_SCHEMA)
-        return Inventory(nodes, rows, pairs.size, uid, gid, label)
+        return Inventory(nodes, rows, models.size, uid, gid, label)
     }
 
     fun verify(root: Path, expectedInventorySha256: String, staging: Staging): Result {
@@ -121,7 +119,7 @@ internal object ProjectionMetadataAudit {
             }
         }
         demand(remaining.isEmpty(), Issue.TREE_SET)
-        return Result(actual, expected.rows, expected.pairs, expected.nodes.count { it.value == Kind.FILE },
+        return Result(actual, expected.rows, expected.models, expected.nodes.count { it.value == Kind.FILE },
             expected.nodes.count { it.value == Kind.DIR }, expected.uid, expected.gid, expected.label)
     }
 }

@@ -21,23 +21,23 @@ internal class ImageStore(private val root: Path, private val limitMib: Long, pr
     fun file(sha256: String): Path = root.resolve("$sha256.img").also { need(sha256.matches(SHA), "not a digest") }
 
     /** Puts [image] there and says whether it is there now. A store without room keeps what it has, and the image is made again by whoever needs it. */
-    fun put(image: Path, seen: Seen, kind: Kind, pair: String): Boolean {
+    fun put(image: Path, seen: Seen, kind: Kind, model: String): Boolean {
         val to = file(seen.sha256)
         val note = to.resolveSibling("${seen.sha256}.tsv")
         if (!Files.exists(to, NOFOLLOW_LINKS) || look(to) != seen) {
             if (!makeRoom(seen.size)) return false
             place(to) { draft ->
                 Files.copy(image, draft)
-                need(look(draft) == seen, "the store of the images has written something else than $pair")
+                need(look(draft) == seen, "the store of the images has written something else than $model")
             }
         }
         // The same bytes may be a check first and a release later. Then they are kept as a release.
         val before = if (Files.exists(note)) Kind.valueOf(Table.read(NOTE, note).one("kind")) else Kind.CHECK
-        place(note) { draft -> Files.writeString(draft, Table(NOTE, listOf(listOf("pair", pair), listOf("kind", maxOf(before, kind).name), listOf("size", "${seen.size}"), listOf("since", "${now().epochSecond}"))).text) }
+        place(note) { draft -> Files.writeString(draft, Table(NOTE, listOf(listOf("model", model), listOf("kind", maxOf(before, kind).name), listOf("size", "${seen.size}"), listOf("since", "${now().epochSecond}"))).text) }
         return true
     }
 
-    /** Several computers may write the same name at once, two stocks with one image do that. Each has a draft of its own, and the last move stays. */
+    /** Several computers may write the same name at once, two runs with one image do that. Each has a draft of its own, and the last move stays. */
     private fun place(to: Path, write: (Path) -> Unit) {
         val draft = to.resolveSibling(".${java.util.UUID.randomUUID()}.draft")
         try {

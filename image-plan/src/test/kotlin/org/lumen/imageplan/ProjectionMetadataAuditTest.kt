@@ -10,11 +10,11 @@ import java.nio.file.attribute.PosixFilePermissions.fromString
 /** Perturb only temporary copies; never edit a published tree or its index. */
 internal object ProjectionMetadataAuditTest {
     fun exercise(published: Path, scratch: Path, pin: String, staging: Staging, exact: ProjectionMetadataAudit.Result, layouts: List<AppLayout>) {
-        check(exact.inventorySha256 == pin && exact.inventoryRows == layouts.sumOf { it.entries.size } && exact.pairs == layouts.size)
-        check(exact.files > 0 && exact.directories >= exact.pairs)
+        check(exact.inventorySha256 == pin && exact.inventoryRows == layouts.sumOf { it.entries.size } && exact.models == layouts.size)
+        check(exact.files > 0 && exact.directories >= exact.models)
         check(listOf(exact.uidDeclarations, exact.gidDeclarations, exact.labelDeclarations).all { count -> count == layouts.sumOf { layout -> layout.entries.count { it.attributes.label != null } } })
         check(exact.imageInodes == ProjectionMetadataAudit.ImageInodes.NOT_TESTED)
-        println("exact rows=${exact.inventoryRows} pairs=${exact.pairs} files=${exact.files} dirs=${exact.directories} declarations=${exact.uidDeclarations}/${exact.gidDeclarations}/${exact.labelDeclarations} image=${exact.imageInodes}")
+        println("exact rows=${exact.inventoryRows} models=${exact.models} files=${exact.files} dirs=${exact.directories} declarations=${exact.uidDeclarations}/${exact.gidDeclarations}/${exact.labelDeclarations} image=${exact.imageInodes}")
 
         val rejected = linkedSetOf<String>()
         fun reject(name: String, want: Issue, f: () -> Unit) {
@@ -60,7 +60,7 @@ internal object ProjectionMetadataAuditTest {
         val collectionMode = envelope("collection-mode")
         Files.setAttribute(collectionMode.resolve("trees"), "unix:mode", 0x3c0)
         reject("collection-special-bit", Issue.MODE) { verify(collectionMode) }
-        for ((column, name) in listOf(8 to "uid", 9 to "gid", 10 to "selinux")) {
+        for ((column, name) in listOf(7 to "uid", 8 to "gid", 9 to "selinux")) {
             val edited = envelope("index-$name")
             val index = edited.resolve("inventory.tsv")
             val text = Files.readString(index)
@@ -78,37 +78,34 @@ internal object ProjectionMetadataAuditTest {
         reject("unexpected-host-gid", Issue.OWNER) {
             ProjectionMetadataAudit.verify(published, pin, staging.copy(gid = staging.gid xor 1))
         }
-        val noPairs = envelope("empty-collection")
-        reject("missing-pairs", Issue.TREE_SET) { verify(noPairs) }
-        val extraPair = envelope("extra-pair")
-        dir(extraPair.resolve("trees/extra-pair"))
-        reject("unexpected-pair", Issue.TREE_SET) { verify(extraPair) }
-        val firstPair = Files.newBufferedReader(published.resolve("inventory.tsv")).use {
-            val row = it.readLine().split('\t')
-            "${row[0]}-${row[1]}"
-        }
+        val noModels = envelope("empty-collection")
+        reject("missing-models", Issue.TREE_SET) { verify(noModels) }
+        val extraModel = envelope("extra-model")
+        dir(extraModel.resolve("trees/extra-model"))
+        reject("unexpected-model", Issue.TREE_SET) { verify(extraModel) }
+        val firstModel = Files.newBufferedReader(published.resolve("inventory.tsv")).use { it.readLine().substringBefore('\t') }
         val epoch = java.nio.file.attribute.FileTime.from(java.time.Instant.ofEpochSecond(946684800))
-        fun pairFixture(name: String): Pair<Path, Path> {
+        fun modelFixture(name: String): Pair<Path, Path> {
             val root = envelope(name)
-            val pair = dir(root.resolve("trees").resolve(firstPair))
-            Files.setPosixFilePermissions(pair, fromString("rwxr-xr-x"))
-            Files.setLastModifiedTime(pair, epoch)
-            return root to pair
+            val model = dir(root.resolve("trees").resolve(firstModel))
+            Files.setPosixFilePermissions(model, fromString("rwxr-xr-x"))
+            Files.setLastModifiedTime(model, epoch)
+            return root to model
         }
-        val (mtRoot, mtPair) = pairFixture("pair-mtime")
-        Files.setLastModifiedTime(mtPair, java.nio.file.attribute.FileTime.fromMillis(epoch.toMillis() + 1))
-        reject("pair-mtime", Issue.MTIME) { verify(mtRoot) }
-        val (modeRoot, modePair) = pairFixture("pair-mode")
-        Files.setAttribute(modePair, "unix:mode", 0x3ed)
-        reject("pair-special-bit", Issue.MODE) { verify(modeRoot) }
-        val (linkRoot, linkPair) = pairFixture("pair-link")
-        Files.delete(linkPair)
-        Files.createSymbolicLink(linkPair, saved)
-        reject("pair-symlink", Issue.KIND) { verify(linkRoot) }
-        val (subRoot, subPair) = pairFixture("extra-inside-pair")
-        dir(subPair.resolve("audit-extra"))
-        Files.setLastModifiedTime(subPair, epoch)
-        reject("extra-inside-pair", Issue.TREE_SET) { verify(subRoot) }
+        val (mtRoot, mtModel) = modelFixture("model-mtime")
+        Files.setLastModifiedTime(mtModel, java.nio.file.attribute.FileTime.fromMillis(epoch.toMillis() + 1))
+        reject("model-mtime", Issue.MTIME) { verify(mtRoot) }
+        val (modeRoot, modeModel) = modelFixture("model-mode")
+        Files.setAttribute(modeModel, "unix:mode", 0x3ed)
+        reject("model-special-bit", Issue.MODE) { verify(modeRoot) }
+        val (linkRoot, linkModel) = modelFixture("model-link")
+        Files.delete(linkModel)
+        Files.createSymbolicLink(linkModel, saved)
+        reject("model-symlink", Issue.KIND) { verify(linkRoot) }
+        val (subRoot, subModel) = modelFixture("extra-inside-model")
+        dir(subModel.resolve("audit-extra"))
+        Files.setLastModifiedTime(subModel, epoch)
+        reject("extra-inside-model", Issue.TREE_SET) { verify(subRoot) }
         check(rejected.size == 19)
         println("PROJECTION METADATA rejected=${rejected.size} declarations=${exact.uidDeclarations}/${exact.gidDeclarations}/${exact.labelDeclarations}")
     }

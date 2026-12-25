@@ -70,7 +70,7 @@ internal class ImagePolicy private constructor(private val rules: List<Rule>, pr
         rule.name to Regex("\\b(?:setprop|resetprop)\\s+(?:-\\S+\\s+)*[\"']?(?<key>$keys)[\"']?(?![\\w.-])\\s*[\"']?(?<value>[^\\s;\"'&|)]*)")
     }
 
-    // The bases of all pairs have the same files, so each content is looked into once in a process.
+    // The bases of all models have the same files, so each content is looked into once in a process.
     private val owners = ConcurrentHashMap<String, String>()
     private val found = ConcurrentHashMap<String, Int>()
 

@@ -7,7 +7,7 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.security.GeneralSecurityException
 import java.util.zip.DataFormatException
-import org.lumen.imageplan.PairPackages
+import org.lumen.imageplan.ModelPackages
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.digest
@@ -34,7 +34,7 @@ import org.lumen.tracks.paxreader.PaxReaderArray
 import org.lumen.tracks.paxreader.PaxReaderSource
 
 /** The tree that is packed: its description, the files of the layer and the packages. [signed] is null for an unsigned one. */
-internal class PackDelivery(val inputs: PackInputs, val change: LayerChange, val packages: PairPackages, val signed: PackSigned? = null)
+internal class PackDelivery(val inputs: PackInputs, val change: LayerChange, val packages: ModelPackages, val signed: PackSigned? = null)
 
 /** Asks [block] and names the [path] that it was about. Whatever a damaged file does to a reader is a refusal too. */
 private fun <T> asked(issue: PackInputsIssue, path: String, block: () -> T): T = try { block() } catch (refused: PackInputsRefused) { throw refused } catch (failure: Exception) {
@@ -74,7 +74,7 @@ private class PackFiles(private val nodes: Map<String, Node>, private val packag
  * out again, each file is proven to be the unsigned one but for its signature, and only then it takes its place.
  */
 internal class PackSigning(private val sources: PackSources, private val inputs: PackInputs, private val change: LayerChange) {
-    private val model = sources.layout.declaration.profile.id
+    private val model = sources.layout.profile.id
     private val rules = asked(SIGNING, model) { SignRules(sources.tables, sources.order.files, model) }
     private val prefix = sources.records.root.prefix
     private val base = sources.places.tree.resolve(BaseTree.TREE_NAME)
@@ -130,7 +130,7 @@ internal class PackSigning(private val sources: PackSources, private val inputs:
         val after = change.after + laid.mapValues { (path, own) -> inputs.final.getValue(path).copy(payload = Payload.Regular(own.size, own.sha256)) }
         val packed = LayerChange(after.toSortedMap(), change.contents + laid, change.types, change.unchanged, sources.records.nodes.associate { it.path to it.node })
         val places = sources.placed.entries.associate { (path, file) -> file to path }
-        val packages = PairPackages(sources.layout, sources.packages.apks.map { apk -> apps.getValue(places.getValue(apk.file)).let { apk.copy(file = it.file, pin = it.sha256) } })
+        val packages = ModelPackages(sources.layout, sources.packages.apks.map { apk -> apps.getValue(places.getValue(apk.file)).let { apk.copy(file = it.file, pin = it.sha256) } })
         val finished = sources.inputs(packed, null, packages)
 
         // The whole tree once more: what was signed as it lies in it now, and everything that nobody touched as it was seen before.

@@ -38,19 +38,18 @@ private fun destination(event: Event): Placement {
 
 /** Resolve only the pinned app subtree. There is deliberately no command interpreter. */
 internal class AppLayout private constructor(
-    val declaration: Declaration, val entries: List<Placement>, val identity: String
+    val profile: Profile, val entries: List<Placement>, val identity: String
 ) {
-    val target = declaration.profile.capabilities.abi
-    val required = entries.map { it.app }.toSet().let { placed -> declaration.profile.apps.build.filter { it in placed } }
+    val target = profile.capabilities.abi
+    val required = entries.map { it.app }.toSet().let { placed -> profile.apps.build.filter { it in placed } }
 
     companion object {
-        fun resolve(planner: Planner, model: String, stock: String,
+        fun resolve(planner: Planner, model: String,
                     store: StoreState = StoreState(null, null, emptySet()),
                     revisions: Map<Component, Int> = emptyMap(), variant: ImageVariant = ImageVariant.PUBLIC): AppLayout {
-            val plan = planner.plan(model, stock, store, revisions, variant)
-            val row = plan.declaration
-            require(row.boundary != Boundary.HOLD && row.profile.routes.image != "none") { "held profile" }
-            val p = row.profile
+            val plan = planner.plan(model, store, revisions, variant)
+            val p = plan.profile
+            require(p.boundary != Boundary.HOLD && p.routes.image != "none") { "held profile" }
             val c = p.capabilities
             val expected = p.apps.placed(variant)
             val placed = linkedMapOf<String, Placement>()
@@ -85,11 +84,11 @@ internal class AppLayout private constructor(
                 inventory.input == placed.size.toString() && c.fs in setOf("ext4", "erofs")) { "wrong file system" }
             // Logical work identity, not permission to reuse prior outputs or a Gradle cache hit.
             val identity = digest(buildString {
-                appendLine(listOf("app-layout-v1", model, stock, c.abi.system, c.abi.primary, c.fs,
-                    p.hardware.platform, p.beta, row.boundary).joinToString("\t"))
+                appendLine(listOf("app-layout-v2", model, c.abi.system, c.abi.primary, c.fs,
+                    p.hardware.platform, p.beta, p.boundary).joinToString("\t"))
                 for (e in active) appendLine(listOf(e.action, e.item, e.input, e.output, e.guard, e.origin).joinToString("\t"))
             })
-            return AppLayout(row, placed.values.toList(), identity)
+            return AppLayout(p, placed.values.toList(), identity)
         }
     }
 }

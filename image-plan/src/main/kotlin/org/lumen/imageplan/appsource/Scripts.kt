@@ -34,7 +34,7 @@ internal class Scripts(private val root: Path, private val say: (String) -> Unit
             "files" -> for ((name, file) in assembled(word(1), word(2)).files) say("$name\t${file.origin}")
             "tree" -> tree(word(1), word(2), Path.of(word(3)), tests = false)
             "tree-with-tests" -> tree(word(1), word(2), Path.of(word(3)), tests = true)
-            "image-apps" -> for (profile in Planner.load(root.resolve("image-plan/registry.toml")).registry.planned().map { it.profile }.distinctBy { it.id }) for (app in profile.apps.build) say("${profile.id}\t$app")
+            "image-apps" -> for (profile in Planner.load(root.resolve("image-plan/registry.toml")).registry.planned()) for (app in profile.apps.build) say("${profile.id}\t$app")
             "menu" -> say(menu(word(1)).removeSuffix("\n"))
             "menu-layers" -> for (name in layers(word(1))) say(name)
             "menus" -> for (model in menus) write(Path.of(word(1)).resolve(model).resolve(MENU), menu("devices/$model/$MENU"))

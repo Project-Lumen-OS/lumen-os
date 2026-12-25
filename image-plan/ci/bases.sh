@@ -3,11 +3,11 @@
 # Brings the Android base of one image into the store of this runner: the files of inputs.lock without an address. They are in the release build-inputs-1 of the
 # private repository that has started this run, and TOKEN, the token of the run, may read it. It goes to curl through a pipe. The build compares every file with
 # inputs.lock before it stores it. What the store has already is not asked for, so most runs end here at once.
-# usage: bases.sh PAIR, such as g0111-v1.3.38
+# usage: bases.sh MODEL, such as g0111
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 : "${TOKEN:?}" "${GITHUB_API_URL:?}" "${GITHUB_REPOSITORY:?}" "${RUNNER_TEMP:?}"
-model=${1%%-*}
+model=$1
 [[ $model =~ ^[a-z0-9]+$ ]]
 base=$(awk -F '\t' -v model="$model" '$1 == model && $2 == "base" { print $3 }' image-plan/layer/models.tsv)
 [[ $base =~ ^[a-z0-9-]+$ ]] || { echo "::error::image-plan/layer/models.tsv has no base of $model"; exit 1; }

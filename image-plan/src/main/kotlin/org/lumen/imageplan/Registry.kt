@@ -58,11 +58,12 @@ data class Parts(
 )
 
 /**
- * What the owner allows: an image of [stock] with the [version] of a release inside. use.tsv of its records has to name the same [decision].
+ * What the owner allows: an image of the model with the [version] of a release inside. use.tsv of its records has to name the same [decision].
  * The image stays local and unsigned, and nothing here is a permission to publish it.
  */
-data class Candidate(val stock: String, val version: String, val decision: String)
+data class Candidate(val version: String, val decision: String)
 
+/** A model. It has one image for all of its [members] and [versions]: a version of the stock says only where that image may be started or installed, see [LivePolicy]. */
 data class Profile(
     val id: String, val hardware: Hardware, val capabilities: Capabilities,
     val routes: DeclaredRoutes, val versions: List<String>, val apps: AppLists,
@@ -70,26 +71,18 @@ data class Profile(
     val parts: Parts = Parts(), val candidates: List<Candidate> = emptyList()
 ) {
     val beta: Beta get() = decision.beta
+    val boundary: Boundary get() = decision.boundary
 }
-
-data class Declaration(val profile: Profile, val stock: String, val boundary: Boundary)
 
 /** [excluded] are models that the project does not take at all, under any other name either. */
 class Registry private constructor(val profiles: Map<String, Profile>, val excluded: Set<String>) {
-    fun plan(model: String, stock: String): Declaration {
-        val profile = requireNotNull(profiles[model]) { "unknown model" }
-        require(stock in profile.versions) { "unknown stock" }
-        return Declaration(profile, stock, profile.decision.boundary)
-    }
+    fun model(id: String): Profile = requireNotNull(profiles[id]) { "unknown model" }
 
-    fun matrix(): List<Declaration> = profiles.values.flatMap { p -> p.versions.map { plan(p.id, it) } }
+    /** The models that get apps and an image: all but a held one. */
+    fun planned(): List<Profile> = profiles.values.filter { it.boundary != Boundary.HOLD }
 
-    /** The pairs that get apps and an image: all but those of a held model. */
-    fun planned(): List<Declaration> = matrix().filter { it.boundary != Boundary.HOLD }
-
-    /** The same one without these pairs of model and stock, for a check that goes on with the others. No build asks for it. */
-    internal fun without(pairs: Set<Pair<String, String>>) =
-        Registry(profiles.mapValues { (id, p) -> p.copy(versions = p.versions.filter { id to it !in pairs }) }.filterValues { it.versions.isNotEmpty() }, excluded)
+    /** The same one without these models, for a check that goes on with the others. No build asks for it. */
+    internal fun without(models: Set<String>) = Registry(profiles - models, excluded)
 
     companion object {
         private val model = Regex("model_${ModelId.FORM}")
@@ -154,28 +147,25 @@ class Registry private constructor(val profiles: Map<String, Profile>, val exclu
                 val parts = Parts(p["projector"]?.let(ProjectorCase::of), p["versionCode"]?.let { named<VersionCode>(it, "version rule") } ?: VersionCode.ORDERED)
                 requireParts(apps, capabilities, parts)
                 val stocks = PyText.words(field("stock"))
-                val candidates = doc.tables.getValue(key)[CANDIDATES]?.let { candidates(it, id, decision, stocks, parts.versionCode) }.orEmpty()
+                val candidates = doc.tables.getValue(key)[CANDIDATES]?.let { candidates(it, id, decision, parts.versionCode) }.orEmpty()
                 profiles[id] = Profile(id, hardware, capabilities, routes, stocks, apps, members, field("recipe"), decision, parts, candidates)
             }
             require(profiles.isNotEmpty()) { "empty selection" }
             return Registry(profiles, excluded)
         }
 
-        /** Each one is "<stock> <version> <decision>". Only a model that can have a beta has any, and one that is only for Lumen Live can: its image is a release like every other. */
-        private fun candidates(node: TomlValue, id: String, decision: Decision, stocks: List<String>, rule: VersionCode): List<Candidate> {
+        /** Each one is "<version> <decision>". Only a model that can have a beta has any, and one that is only for Lumen Live can: its image is a release like every other. */
+        private fun candidates(node: TomlValue, id: String, decision: Decision, rule: VersionCode): List<Candidate> {
             require(node is TomlValue.Strings) { "invalid value type" }
             require(node.items.isNotEmpty()) { "invalid list" }
             require(decision.beta == Beta.REVIEW_ONLY) { "a candidate of a model with the decision $decision" }
             val all = node.items.map { text ->
-                val cells = text.split(' ', limit = 3)
-                require(cells.size == 3 && RecordVersion.stated(cells[2])) { "a candidate without its decision" }
-                Candidate(cells[0], cells[1], cells[2])
+                val cells = text.split(' ', limit = 2)
+                require(cells.size == 2 && RecordVersion.stated(cells[1])) { "a candidate without its decision" }
+                Candidate(cells[0], cells[1])
             }
-            for (one in all) {
-                require(one.stock in stocks) { "a candidate for an unknown stock" }
-                RecordVersion.uncounted(one.version, id, rule)?.let { throw IllegalArgumentException(it) }
-            }
-            require(all.distinctBy { it.stock to it.version }.size == all.size) { "two candidates for one stock and version" }
+            for (one in all) RecordVersion.uncounted(one.version, id, rule)?.let { throw IllegalArgumentException(it) }
+            require(all.distinctBy { it.version }.size == all.size) { "two candidates for one version" }
             return all
         }
 

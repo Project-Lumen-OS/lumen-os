@@ -14,7 +14,7 @@ import org.lumen.imageplan.inputreceipt.InputReceiptProblem.*
 /** The image a document is about. The source ID alone does not tell: two builds of one ID can differ
  * in bytes, and equal bytes can carry two IDs.
  */
-data class InputSubject(val model: String, val stock: String, val sourceId: String, val imageSha256: String)
+data class InputSubject(val model: String, val sourceId: String, val imageSha256: String)
 
 /** One input of a build. [name] is its place in the source set, [revision] a full Git or SHA-256 ID.
  * [location] is where one host kept it. It is never compared.
@@ -139,9 +139,9 @@ class InputReceipt(
         // Without agreed documents a multi-gigabyte image is not even opened.
         if (issues.isNotEmpty() || revisionId == null || inventory == null || permission == null) return RefusedInput(issues)
 
-        val expected = ReviewedSystemBase(subject.model, subject.stock, subject.sourceId, subject.imageSha256)
+        val expected = ReviewedSystemBase(subject.model, subject.sourceId, subject.imageSha256)
         val proof = SystemBaseProof(registry, listOf(expected))
-            .verify(subject.model, subject.stock, subject.sourceId, presented.candidate)
+            .verify(subject.model, subject.sourceId, presented.candidate)
         if (proof.status != BaseProofStatus.VERIFIED) return RefusedInput(setOf(InputReceiptIssue(IMAGE, BASE_PROOF)), proof)
         return Confirmed(subject, revisionId, inventory.sha256, inventory.origin, use, permission.decision)
     }

@@ -48,7 +48,7 @@ private val tree = mapOf(
             'ONE002 v1.0.2 live',
         ]
         starts = ['ONE002 v1.0.2 owner 01.02.2026, a neutral note', 'ONE001 v1.0.1 catalog 1, 1.0.0-beta1']
-        candidates = ['v1.0.1 1.0.1-beta1 10-NEUTRAL', 'v1.0.2 1.0.1-beta1 10-NEUTRAL']
+        candidates = ['1.0.1-beta1 10-NEUTRAL']
     """,
     TWO to """
         extends = 'vendors/v/lines/near'
@@ -248,7 +248,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
         registry.profiles.getValue("one001").run {
             same(listOf(hardware.brand, hardware.vendor, hardware.line, hardware.family, recipe, routes.revision), listOf("v", "v", "near", "neutral_family", "rs20", "first"))
             same(members to versions, listOf("one001", "one002") to listOf("v1.0.1", "v1.0.2"))
-            same(candidates.map { "${it.stock} ${it.version}" }, listOf("v1.0.1 1.0.1-beta1", "v1.0.2 1.0.1-beta1"))
+            same(candidates.map { it.version }, listOf("1.0.1-beta1"))
         }
         registry.profiles.getValue("two001").run { same(listOf(hardware.brand, routes.engine, "$decision"), listOf("other", "none", "OUTSIDE_WAVE")) }
         registry.profiles.getValue("live001").run { same(Triple(hardware.line, apps.test, parts.versionCode), Triple(null, listOf("LumenHome"), VersionCode.UNMARKED)) }
@@ -264,7 +264,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(made.packages(made.all().getValue(PACKAGES)), made.all().getValue(PACKAGES))
         // Nobody makes an image of a model on hold, so the registry alone has it.
         val held = tables(edit(LIVE, "LIVE_ONLY", "HOLD"))
-        same(Registry.parse(held.registry()).run { profiles.getValue("live001").decision to planned().map { it.profile.id }.distinct() }, Decision.HOLD to listOf("one001", "two001"))
+        same(Registry.parse(held.registry()).run { profiles.getValue("live001").decision to planned().map { it.id } }, Decision.HOLD to listOf("one001", "two001"))
         same("live001" in held.layer() || "live001" in held.packages(tree.getValue(PACKAGES)), false)
         // A word that no table takes would be lost without a sound.
         same(tables(edit(LINE, "base = 'arm64'", "base = 'arm64'\nbugdet = '1'\nflag = 'ota'\n'word.NOBODY' = '1'")).problems(), listOf("bugdet", "flag", "word.NOBODY").map { "$LINE: [image] has an unknown key $it" })

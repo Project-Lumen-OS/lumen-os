@@ -44,7 +44,7 @@ recipe = 'rs20'
 revision = 'g0063'
 decision = 'OPEN'
 projector = 'rs20-312'
-candidates = ['v1.6.52 1.0.10-beta17 owner-20261225']
+candidates = ['1.0.10-beta17 owner-20261225']
 
 [model_g0067]
 brand = 'xgimi'
@@ -66,7 +66,7 @@ recipe = 'rs20'
 revision = 'g0067'
 decision = 'OPEN'
 projector = 'rs20-312'
-candidates = ['v1.6.52 1.0.10-beta17 owner-20261225']
+candidates = ['1.0.10-beta17 owner-20261225']
 
 [model_g0070]
 brand = 'xgimi'
@@ -88,7 +88,7 @@ recipe = 'rs20'
 revision = 'g0070'
 decision = 'OPEN'
 projector = 'rs20-352'
-candidates = ['v1.6.3 1.0.10-beta2 owner-20261225']
+candidates = ['1.0.10-beta2 owner-20261225']
 
 [model_g0077]
 brand = 'xgimi'
@@ -110,7 +110,7 @@ recipe = 'rs20'
 revision = 'g0077'
 decision = 'OPEN'
 projector = 'rs20-312'
-candidates = ['v1.6.52 1.0.10-beta17 owner-20261225']
+candidates = ['1.0.10-beta17 owner-20261225']
 
 [model_g0078]
 brand = 'xgimi'
@@ -132,7 +132,7 @@ recipe = 'rs20'
 revision = 'g0078'
 decision = 'OPEN'
 projector = 'rs20-312'
-candidates = ['v1.6.52 1.0.10-beta17 owner-20261225']
+candidates = ['1.0.10-beta17 owner-20261225']
 
 [model_g0079]
 brand = 'xgimi'
@@ -154,7 +154,7 @@ recipe = 'rs20'
 revision = 'g0079'
 decision = 'OPEN'
 projector = 'rs20-312'
-candidates = ['v1.6.52 1.0.10-beta17 owner-20261225']
+candidates = ['1.0.10-beta17 owner-20261225']
 
 [model_g0082]
 brand = 'xgimi'
@@ -177,7 +177,7 @@ revision = 'z9x'
 decision = 'OPEN'
 projector = 'g0082'
 versionCode = 'ORDERED_LATE'
-candidates = ['v6.15.58 1.1.0-beta20 owner-20261225', 'v6.15.62 1.1.0-beta20 owner-20261225', 'v6.15.19 1.1.0-beta20 owner-20261225']
+candidates = ['1.1.0-beta20 owner-20261225']
 
 [model_g0086]
 brand = 'xgimi'
@@ -199,7 +199,7 @@ recipe = 'rs20'
 revision = 'g0086'
 decision = 'OPEN'
 projector = 'rs20-330'
-candidates = ['v1.6.50 1.0.10-beta17 owner-20261225']
+candidates = ['1.0.10-beta17 owner-20261225']
 
 [model_g0087]
 brand = 'xgimi'
@@ -221,7 +221,7 @@ recipe = 'rs20'
 revision = 'g0087'
 decision = 'OPEN'
 projector = 'rs20-330'
-candidates = ['v1.6.55 1.0.10-beta17 owner-20261225']
+candidates = ['1.0.10-beta17 owner-20261225']
 
 [model_g0088]
 brand = 'xgimi'
@@ -243,7 +243,7 @@ recipe = 'rs20'
 revision = 'g0088'
 decision = 'OPEN'
 projector = 'rs20-330'
-candidates = ['v1.6.50 1.0.10-beta17 owner-20261225']
+candidates = ['1.0.10-beta17 owner-20261225']
 
 [model_g0089]
 brand = 'xgimi'
@@ -265,7 +265,7 @@ recipe = 'rs20'
 revision = 'g0089'
 decision = 'OPEN'
 projector = 'rs20-330'
-candidates = ['v1.6.50 1.0.10-beta17 owner-20261225']
+candidates = ['1.0.10-beta17 owner-20261225']
 
 [model_g0100]
 brand = 'xgimi'
@@ -287,7 +287,7 @@ recipe = 'x50'
 revision = 'x50max'
 decision = 'OPEN'
 projector = 'mt9681-x50'
-candidates = ['v1.2.64 1.0.10-beta36 owner-20261225', 'v1.2.54 1.0.10-beta36 owner-20261225', 'v1.3.38 1.0.10-beta36 owner-20261225', 'v1.2.66 1.0.10-beta36 owner-20261225']
+candidates = ['1.0.10-beta36 owner-20261225']
 
 [model_g0104]
 brand = 'xgimi'
@@ -309,7 +309,7 @@ recipe = 'rs30'
 revision = 'refused'
 decision = 'OPEN'
 projector = 'mt9681-mira'
-candidates = ['v1.3.1 1.0.10-beta10 owner-20261225', 'v1.4.3 1.0.10-beta10 owner-20261225']
+candidates = ['1.0.10-beta10 owner-20261225']
 
 [model_g0109]
 brand = 'xgimi'
@@ -331,7 +331,7 @@ recipe = 'rs30'
 revision = 'refused'
 decision = 'OPEN'
 projector = 'mt9681-mira'
-candidates = ['v1.3.1 1.0.10-beta16 owner-20261225', 'v1.4.3 1.0.10-beta16 owner-20261225']
+candidates = ['1.0.10-beta16 owner-20261225']
 
 [model_g0110]
 brand = 'xgimi'
@@ -353,7 +353,7 @@ recipe = 'rs30'
 revision = 'refused'
 decision = 'OPEN'
 projector = 'mt9681-mira'
-candidates = ['v1.3.1 1.0.10-beta16 owner-20261225', 'v1.4.3 1.0.10-beta16 owner-20261225']
+candidates = ['1.0.10-beta16 owner-20261225']
 
 [model_g0111]
 brand = 'xgimi'
@@ -375,7 +375,7 @@ recipe = 'x50'
 revision = 'x50'
 decision = 'OPEN'
 projector = 'mt9681-x50'
-candidates = ['v1.2.64 1.0.10-beta36 owner-20261225', 'v1.2.54 1.0.10-beta36 owner-20261225', 'v1.3.38 1.0.10-beta36 owner-20261225', 'v1.2.66 1.0.10-beta36 owner-20261225']
+candidates = ['1.0.10-beta36 owner-20261225']
 
 [model_g0114]
 brand = 'xgimi'
@@ -397,7 +397,7 @@ recipe = 'rs30'
 revision = 'g0114'
 decision = 'OPEN'
 projector = 'mt9681-rs30'
-candidates = ['v1.2.27 1.0.10-beta9 owner-20261225', 'v1.1.47 1.0.10-beta9 owner-20261225']
+candidates = ['1.0.10-beta9 owner-20261225']
 
 [model_g0115]
 brand = 'xgimi'
@@ -419,7 +419,7 @@ recipe = 'rs30'
 revision = 'g0115'
 decision = 'OPEN'
 projector = 'mt9681-rs30'
-candidates = ['v1.2.27 1.0.10-beta9 owner-20261225', 'v1.1.47 1.0.10-beta9 owner-20261225']
+candidates = ['1.0.10-beta9 owner-20261225']
 
 [model_g0124]
 brand = 'xgimi'
@@ -441,7 +441,7 @@ recipe = 'rs30'
 revision = 'g0124'
 decision = 'OPEN'
 projector = 'mt9681-rs30'
-candidates = ['v1.2.27 1.0.10-beta10 owner-20261225', 'v1.1.47 1.0.10-beta10 owner-20261225']
+candidates = ['1.0.10-beta10 owner-20261225']
 
 [model_g0125]
 brand = 'xgimi'
@@ -463,7 +463,7 @@ recipe = 'rs30'
 revision = 'g0125'
 decision = 'OPEN'
 projector = 'mt9681-rs30'
-candidates = ['v1.2.27 1.0.10-beta10 owner-20261225', 'v1.1.47 1.0.10-beta10 owner-20261225']
+candidates = ['1.0.10-beta10 owner-20261225']
 
 [model_g0130]
 brand = 'xgimi'
@@ -485,7 +485,7 @@ recipe = 'hb'
 revision = 'hb'
 decision = 'OPEN'
 projector = 'hb'
-candidates = ['v6.16.24 1.0.10-beta41 owner-20261225', 'v6.17.12 1.0.10-beta41 owner-20261225']
+candidates = ['1.0.10-beta41 owner-20261225']
 
 [model_g0147]
 brand = 'xgimi'
@@ -528,7 +528,7 @@ recipe = 'rs30'
 revision = 'unmapped'
 decision = 'LIVE_ONLY'
 projector = 'mt9681-s9'
-candidates = ['v6.9.26 1.0.10-beta1 owner-20261225']
+candidates = ['1.0.10-beta1 owner-20261225']
 
 [model_g0155]
 brand = 'xgimi'
@@ -550,7 +550,7 @@ recipe = 'rs30'
 revision = 'g0155'
 decision = 'OPEN'
 projector = 'mt9681-rs30-flagship'
-candidates = ['v1.2.28 1.0.10-beta23 owner-20261225', 'v1.1.42 1.0.10-beta23 owner-20261225', 'v1.1.78 1.0.10-beta23 owner-20261225', 'v1.1.66 1.0.10-beta23 owner-20261225']
+candidates = ['1.0.10-beta23 owner-20261225']
 
 [model_g0168]
 brand = 'xgimi'
@@ -572,7 +572,7 @@ recipe = 'rs30'
 revision = 'g0168'
 decision = 'OPEN'
 projector = 'mt9681-rs30'
-candidates = ['v1.2.5 1.0.10-beta1 owner-20261225']
+candidates = ['1.0.10-beta1 owner-20261225']
 
 [model_g0169]
 brand = 'xgimi'
@@ -594,7 +594,7 @@ recipe = 'rs30'
 revision = 'g0169'
 decision = 'OPEN'
 projector = 'mt9681-rs30-flagship'
-candidates = ['v1.2.28 1.0.10-beta3 owner-20261225', 'v1.2.11 1.0.10-beta3 owner-20261225', 'v1.1.78 1.0.10-beta3 owner-20261225', 'v1.1.66 1.0.10-beta3 owner-20261225']
+candidates = ['1.0.10-beta3 owner-20261225']
 
 [model_g0170]
 brand = 'xgimi'
@@ -616,7 +616,7 @@ recipe = 'rs30'
 revision = 'g0170'
 decision = 'OPEN'
 projector = 'mt9681-rs30'
-candidates = ['v1.2.5 1.0.10-beta18 owner-20261225']
+candidates = ['1.0.10-beta18 owner-20261225']
 
 [model_g0171]
 brand = 'xgimi'
@@ -638,7 +638,7 @@ recipe = 'rs30'
 revision = 'g0171'
 decision = 'OPEN'
 projector = 'mt9681-rs30-flagship'
-candidates = ['v1.2.28 1.0.10-beta8 owner-20261225', 'v1.2.11 1.0.10-beta8 owner-20261225', 'v1.1.78 1.0.10-beta8 owner-20261225', 'v1.1.66 1.0.10-beta8 owner-20261225']
+candidates = ['1.0.10-beta8 owner-20261225']
 
 [model_h0061]
 brand = 'xgimi'
@@ -660,7 +660,7 @@ recipe = 'x50'
 revision = 'titannoir'
 decision = 'OPEN'
 projector = 'mt9681-x50'
-candidates = ['v1.2.99 1.0.10-beta27 owner-20261225', 'v1.2.54 1.0.10-beta27 owner-20261225', 'v1.3.38 1.0.10-beta27 owner-20261225', 'v1.3.44 1.0.10-beta27 owner-20261225']
+candidates = ['1.0.10-beta27 owner-20261225']
 
 [model_h0062]
 brand = 'xgimi'
@@ -682,7 +682,7 @@ recipe = 'x50'
 revision = 'titanpro'
 decision = 'OPEN'
 projector = 'mt9681-x50'
-candidates = ['v1.2.99 1.0.10-beta27 owner-20261225', 'v1.2.54 1.0.10-beta27 owner-20261225', 'v1.3.38 1.0.10-beta27 owner-20261225', 'v1.3.44 1.0.10-beta27 owner-20261225']
+candidates = ['1.0.10-beta27 owner-20261225']
 
 [model_h0063]
 brand = 'xgimi'
@@ -704,7 +704,7 @@ recipe = 'x50'
 revision = 'titanmax'
 decision = 'OPEN'
 projector = 'mt9681-x50'
-candidates = ['v1.2.99 1.0.10-beta27 owner-20261225', 'v1.2.54 1.0.10-beta27 owner-20261225', 'v1.3.38 1.0.10-beta27 owner-20261225', 'v1.3.44 1.0.10-beta27 owner-20261225']
+candidates = ['1.0.10-beta27 owner-20261225']
 
 [model_kd11cn]
 brand = 'jmgo'
@@ -724,4 +724,4 @@ recipe = 'x50'
 revision = 'unmapped'
 decision = 'LIVE_ONLY'
 projector = 'kd11cn'
-candidates = ['1.1.52.6 1.0.10-beta6 owner-20261225']
+candidates = ['1.0.10-beta6 owner-20261225']

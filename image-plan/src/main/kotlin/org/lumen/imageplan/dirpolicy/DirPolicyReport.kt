@@ -4,11 +4,11 @@ package org.lumen.imageplan.dirpolicy
 /** One line per layout directory. The basis column keeps what was found or decided apart from what is proposed;
  * the proposed column names the individual fields that come from the norm. */
 internal fun DirPolicyResult.report(): String {
-    val profile = layout.declaration.profile
-    val lines = mutableListOf(listOf("model", "stock", "abi", "path", "app", "assignment", "basis",
+    val profile = layout.profile
+    val lines = mutableListOf(listOf("model", "abi", "path", "app", "assignment", "basis",
         "mode", "uid", "gid", "label", "proposed", "detail"))
     fun row(path: String, app: String, origin: String, vararg rest: String) {
-        lines += listOf(profile.id, layout.declaration.stock, layout.target.system, dirPolicyKey(prefix, path), app, origin) + rest
+        lines += listOf(profile.id, layout.target.system, dirPolicyKey(prefix, path), app, origin) + rest
     }
     for (outcome in outcomes) {
         val (path, app, origin) = outcome.directory

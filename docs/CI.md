@@ -13,7 +13,7 @@ Whoever only visits or forks this repository sees the buttons nowhere: GitHub sh
 
 ## On the computers of the project
 
-Actions, image, Run workflow, only in `Project-Lumen-OS/lumen-os` and only from `main`. `target` takes one word of the list, `models` several (`g0111 g0063 family-titan`), `stock` one exact version or `all`. The job `ask` checks the form on a runner of GitHub and names the commit. Then GitHub asks the owner for his approval in the environment `lumen-build`: the title of the run has every field, the job `lumen` the full commit, and exactly this commit is built, wherever `main` is by then. The job `lumen` starts the form of the private repository `lumen-infra`, waits for its end and shows the same table here, without a log and without the names of the computers. Whoever cancels it here cancels it there.
+Actions, image, Run workflow, only in `Project-Lumen-OS/lumen-os` and only from `main`. `target` takes one word of the list, `models` several (`g0111 g0063 family-titan`). A model has one image for all of its stocks. The job `ask` checks the form on a runner of GitHub and names the commit. Then GitHub asks the owner for his approval in the environment `lumen-build`: the title of the run has every field, the job `lumen` the full commit, and exactly this commit is built, wherever `main` is by then. The job `lumen` starts the form of the private repository `lumen-infra`, waits for its end and shows the same table here, without a log and without the names of the computers. Whoever cancels it here cancels it there.
 
 **No image is made on a runner of GitHub**, and none is an artifact here: whatever a run of a public repository leaves can be downloaded by everybody, and an image has the whole Android base in it. The bases are not public ([BASE.md](BASE.md)). The finished images stay on the computers of the project, a report has only their SHA-256.
 
@@ -61,8 +61,7 @@ The form has these fields:
 
 | field | |
 |---|---|
-| `target` or `models` | one word of the list, or several in the text field. A family, a brand and `all` take the supported pairs, the report names every other one with its reason |
-| `stock` | `all`, or one version that every chosen model has |
+| `target` or `models` | one word of the list, or several in the text field. A family, a brand and `all` take the supported models, the report names every other one with its reason |
 | `kind` | `check` is built and goes nowhere. `beta` and `stable` have their version inside, which needs a decision in `candidates` of the model |
 | `delivery` | for a beta or a stable: `as_allowed`, `computer`, `live` or `ota`. Lumen Live is a way of delivery and no kind |
 | `version` | `auto`. A stable needs its number, and three numbers raise that of a beta |
@@ -87,7 +86,7 @@ python3 lumen-signer/tools/sign/sign_job.py HOST:HANDOVER --work DIR --keys DIR 
 python3 lumen-signer/tools/sign/sign_job.py HOST:HANDOVER --work DIR --keys DIR
 ```
 
-Then **Re-run failed jobs** of the same run finds the answers. A question is named by its content, so the same files are never asked twice, and all stocks of a model ask one question. No job waits on a runner meanwhile.
+Then **Re-run failed jobs** of the same run finds the answers. A question is named by its content, so the same files are never asked twice. No job waits on a runner meanwhile.
 
 The answer is believed by nobody: the build holds each file to the unsigned one and to the public certificates, and only Lumen Home may have one file more, the key of the film database. That key is with the other ones and on no runner.
 
@@ -115,13 +114,13 @@ A stage on the computer that publishes believes nothing that it is told. It asks
 
 All these rules are those of **one commit** of `main`, which the owner has written into the form of the private repository. A change of `main` alone changes none of them, and images from an older commit are judged by them too. A stage goes on only from earlier stages that were judged by the same commit. The gate takes nothing that another job has written: its Gradle comes from the address in the wrapper, compared by its digest, and without a cache. It compares its own copy of each image with the accepted one, and only that copy goes on.
 
-A stable follows a published beta of the same model, its code is above every known one, and `stable-admitted.tsv` has to name the pair. `live-starts.tsv` says which stocks Lumen Live may start, `revisions.tsv` what may be written for good. The registry says of each model whether it takes part in a Beta and by which way it goes out (`decision` and `flow` in `registry.toml`).
+A stable follows a published beta of the same model, its code is above every known one, and `stable-admitted.tsv` has to name the model. `live-starts.tsv` says which stocks Lumen Live may start, `revisions.tsv` what may be written for good. The registry says of each model whether it takes part in a Beta and by which way it goes out (`decision` and `flow` in `registry.toml`).
 
 ## Without GitHub
 
 ```sh
 ./gradlew :image-plan:imageRunTest
-./gradlew :image-plan:imageRehearsal '-PimageForm={"models":"g0111","stock":"v1.3.38"}' [-PimageReal=yes] [-PimageReleaseToo=yes]
+./gradlew :image-plan:imageRehearsal '-PimageForm={"models":"g0111"}' [-PimageReal=yes] [-PimageReleaseToo=yes]
 ```
 
 `imageRunTest` presses both buttons and runs the gate of every stage with neutral files, also with wrong approvals and without a signature. The programs behind the gate have tests of their own, `./gradlew suite-release-stage` and those beside it. `imageRehearsal` reads the workflows and the forms themselves and runs their jobs, conditions and bash lines on this computer, each in a checkout of its own. Without `-PimageReal=yes` everything is neutral and no image is made. With it the jobs make a real one, without network unless `LUMEN_OFFLINE=no` is set, so give them what this computer has already: `ANDROID_HOME`, `LUMEN_CACHE` with the inputs and `LUMEN_GRADLE_USER_HOME`. Not the same as on GitHub: the choice of the runner, its limits, the steps that ask Git or GitHub, the approval itself, and `hosted.sh`. A real beta ends there where it needs its signature, and the stages of a release are rehearsed with neutral files alone.

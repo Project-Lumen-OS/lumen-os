@@ -198,7 +198,7 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         check(honest.report.lines().count { it.startsWith("standIn.e2fsckSha256=") } == 1 && honest.sha256 == write(tree).sha256)
     },
     "task" to { Ext4TaskChecks(this, PackChainTables(registry)).all() },
-    // The two pairs of the only model with ext4, on neutral files.
+    // The only model with ext4, on neutral files.
     "chain" to { Ext4ChainChecks(this, PackChainTables(registry)).containers() },
     // Another program of the Android build that a model with ext4 needs. It has nothing to do with the image itself.
     "compiler" to { CompilerChecks(this).all() },

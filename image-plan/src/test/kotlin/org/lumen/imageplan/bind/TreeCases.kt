@@ -41,32 +41,32 @@ internal fun TreeBindInput.relabelled(key: TreeBindKey, body: Binding = key.bind
     delta = if (DELTA in parts) TreeBindDeclared(key, delta.body.copy(binding = body)) else delta,
     policy = if (POLICY in parts) TreeBindDeclared(key, policy.body.copy(binding = body)) else policy)
 
-/** The reviewed change of one pair against its base and the staged tree, and then the root that its apps lie under. */
+/** The reviewed change of one model against its base and the staged tree, and then the root that its apps lie under. */
 internal class TreeCases(private val lab: BindLab) {
     private val planner = lab.planner
-    private fun fixture(tag: String, layout: AppLayout = lab.layout) = lab.pair(tag, layout)
+    private fun fixture(tag: String, layout: AppLayout = lab.layout) = lab.made(tag, layout)
 
     private fun refuse(issue: TreeBindIssue, part: TreeBindPart, reason: BaseProofReason? = null, action: () -> Any) {
         val e = lab.refusal<TreeBindRejected>(action)
         check(e.issue == issue && e.part == part && e.proof?.reason == reason) { "expected $issue $part, got $e" }
     }
 
-    /** The base proof is joined to the audit before packing for one pair. */
+    /** The base proof is joined to the audit before packing for one model. */
     private val changes: Map<String, () -> Unit> = linkedMapOf(
         "tree-exact" to {
             val f = fixture("a")
             val input = f.input()
             val expected = PrepackTreeAudit.Checked(f.after.size, f.layout.entries.size + 2, 0)
             val stage = f.stage()
-            val receipt = f.binder().bind(f.model, f.stock, input).audit(stage)
+            val receipt = f.binder().bind(f.model, input).audit(stage)
             check(receipt.checked == expected && receipt.review == f.review())
             // The order of independent rows carries no meaning, the set does.
             val reordered = input.copy(inventory = input.inventory.run { copy(body = body.copy(entries = body.entries.reversed())) })
-            check(f.binder().bind(f.model, f.stock, reordered).audit(stage).checked == expected)
+            check(f.binder().bind(f.model, reordered).audit(stage).checked == expected)
         },
         "changed-file" to {
             val f = fixture("a")
-            val bound = f.binder().bind(f.model, f.stock, f.input())
+            val bound = f.binder().bind(f.model, f.input())
             val stage = f.stage()
             val file = stage.resolve("etc/edit")
             Files.writeString(file, Files.readString(file).replace("changed", "CHANGED"))
@@ -74,15 +74,15 @@ internal class TreeCases(private val lab: BindLab) {
             check(e.issue == PrepackTreeAudit.Issue.DIGEST && e.relativePath == "etc/edit") { "$e" }
             val g = fixture("a")
             Files.writeString(g.image, Files.readString(g.image).uppercase())
-            refuse(BASE_PROOF, BASE, BaseProofReason.FULL_SHA256_MISMATCH) { g.binder().bind(g.model, g.stock, g.input()) }
+            refuse(BASE_PROOF, BASE, BaseProofReason.FULL_SHA256_MISMATCH) { g.binder().bind(g.model, g.input()) }
         },
         "foreign-delta" to {
             val f = fixture("a")
             val foreign = fixture("b", lab.layouts.first { it.identity != f.layout.identity })
             val mixed = f.input().copy(delta = foreign.input().delta)
-            refuse(PAIR, DELTA) { f.binder().bind(f.model, f.stock, mixed) }
+            refuse(MODEL, DELTA) { f.binder().bind(f.model, mixed) }
             // With a copied key only the reviewed content still tells it apart.
-            refuse(CONTENT, DELTA) { f.binder().bind(f.model, f.stock, mixed.relabelled(f.key, parts = arrayOf(DELTA))) }
+            refuse(CONTENT, DELTA) { f.binder().bind(f.model, mixed.relabelled(f.key, parts = arrayOf(DELTA))) }
         },
         "foreign-set" to {
             // Control: a consistent foreign set with copied bindings satisfies the audit on its own.
@@ -91,7 +91,7 @@ internal class TreeCases(private val lab: BindLab) {
             val copied = foreign.input().relabelled(f.key, parts = described)
             val stage = foreign.stage()
             check(PrepackTreeAudit.verify(stage, f.key.binding, copied.inventory.body, copied.delta.body, copied.policy.body).nodes == f.after.size)
-            refuse(CONTENT, INVENTORY) { f.binder().bind(f.model, f.stock, copied.copy(candidate = f.image)) }
+            refuse(CONTENT, INVENTORY) { f.binder().bind(f.model, copied.copy(candidate = f.image)) }
             for (part in described) {
                 val one = f.input().run {
                     when (part) {
@@ -100,7 +100,7 @@ internal class TreeCases(private val lab: BindLab) {
                         else -> copy(policy = copied.policy.run { copy(body = body.copy(entries = body.entries.drop(1))) })
                     }
                 }
-                refuse(CONTENT, part) { f.binder().bind(f.model, f.stock, one) }
+                refuse(CONTENT, part) { f.binder().bind(f.model, one) }
             }
         },
         "every-field" to {
@@ -111,32 +111,32 @@ internal class TreeCases(private val lab: BindLab) {
             val input = f.input().copy(candidate = f.dir.resolve("absent"))
             val shared = mapOf(PARTITION to b.copy(partition = "product"), LAYOUT to b.copy(layoutId = digest("x")),
                 BASE_SHA to b.copy(baseArtifactSha256 = digest("x")))
-            val wrong = listOf(PAIR to k.copy(model = "x"), PAIR to k.copy(stock = "x"), SOURCE to k.copy(sourceId = "x")) +
+            val wrong = listOf(MODEL to k.copy(model = "x"), SOURCE to k.copy(sourceId = "x")) +
                 shared.map { it.key to k.copy(binding = it.value) }
             for (part in described) {
-                for ((issue, key) in wrong) refuse(issue, part) { f.binder().bind(f.model, f.stock, input.relabelled(key, b, part)) }
-                for ((issue, body) in shared) refuse(issue, part) { f.binder().bind(f.model, f.stock, input.relabelled(k, body, part)) }
+                for ((issue, key) in wrong) refuse(issue, part) { f.binder().bind(f.model, input.relabelled(key, b, part)) }
+                for ((issue, body) in shared) refuse(issue, part) { f.binder().bind(f.model, input.relabelled(k, body, part)) }
             }
-            refuse(BASE_PROOF, BASE, BaseProofReason.PATH_NOT_FOUND) { f.binder().bind(f.model, f.stock, input) }
+            refuse(BASE_PROOF, BASE, BaseProofReason.PATH_NOT_FOUND) { f.binder().bind(f.model, input) }
         },
         "review-row" to {
             val f = fixture("a")
             val row = f.review()
-            fun bind(vararg rows: TreeBindReview) = f.binder(rows.toList()).bind(f.model, f.stock, f.input())
+            fun bind(vararg rows: TreeBindReview) = f.binder(rows.toList()).bind(f.model, f.input())
             refuse(NO_REVIEW, REVIEW) { bind() }
-            refuse(NO_REVIEW, REVIEW) { bind(row.copy(key = row.key.copy(stock = "x"))) }
+            refuse(NO_REVIEW, REVIEW) { bind(row.copy(key = row.key.copy(model = "x"))) }
             refuse(AMBIGUOUS_REVIEW, REVIEW) { bind(row, row) }
             // The layout comes from the planner and the partition from the kind of proof, not from the row.
             refuse(LAYOUT, REVIEW) { bind(row.copy(key = row.key.copy(binding = row.key.binding.copy(layoutId = digest("x"))))) }
             refuse(PARTITION, REVIEW) { bind(row.copy(key = row.key.copy(binding = row.key.binding.copy(partition = "product")))) }
-            refuse(SELECTION, REVIEW) { f.binder().bind(lab.held.first, lab.held.second, f.input()) }
-            refuse(SELECTION, REVIEW) { f.binder().bind(f.model, "x", f.input()) }
+            refuse(SELECTION, REVIEW) { f.binder().bind(lab.held, f.input()) }
+            refuse(SELECTION, REVIEW) { f.binder().bind("x", f.input()) }
         },
         "complete-changes" to {
             // Every digest here is the reviewed one: the review itself approved an unsuitable delta.
             val f = fixture("a")
             val app = f.layout.entries.first().path
-            fun bind(edits: List<Edit>) = f.input(edits).let { f.binder(listOf(f.review(it))).bind(f.model, f.stock, it) }
+            fun bind(edits: List<Edit>) = f.input(edits).let { f.binder(listOf(f.review(it))).bind(f.model, it) }
             refuse(CHANGE_MISSING, DELTA) { bind(f.edits.filter { it.path != app }) }
             refuse(CHANGE_MISSING, DELTA) { bind(f.edits.map { if (it.path == app) it.copy(after = null) else it }) }
             refuse(CHANGE_MISSING, DELTA) { bind(f.edits.filter { it.path != "etc/drop" }) }
@@ -151,16 +151,16 @@ internal class TreeCases(private val lab: BindLab) {
             // The proof accepts these bytes for this source, but the descriptions are for another base.
             val actual = Files.writeString(f.dir.resolve("newer"), "newer base", CREATE_NEW)
             refuse(BASE_SHA, BASE) {
-                f.binder(bases = listOf(f.base(sha = digest("newer base")))).bind(f.model, f.stock, input.copy(candidate = actual))
+                f.binder(bases = listOf(f.base(sha = digest("newer base")))).bind(f.model, input.copy(candidate = actual))
             }
             // The right bytes known only under another source must not be borrowed.
             refuse(BASE_PROOF, BASE, BaseProofReason.NO_REVIEWED_BINDING) {
-                f.binder(bases = listOf(f.base(sourceId = "x"))).bind(f.model, f.stock, input)
+                f.binder(bases = listOf(f.base(sourceId = "x"))).bind(f.model, input)
             }
         },
         "replaced-base" to {
             val f = fixture("a")
-            val bound = f.binder().bind(f.model, f.stock, f.input())
+            val bound = f.binder().bind(f.model, f.input())
             val stage = f.stage()
             bound.audit(stage)
             // Even identical bytes: the proven file is not the one a packer would now open.
@@ -170,10 +170,10 @@ internal class TreeCases(private val lab: BindLab) {
         "frozen-lists" to {
             val f = fixture("a")
             val edits = f.edits.toMutableList()
-            val bound = f.binder().bind(f.model, f.stock, f.input(edits))
+            val bound = f.binder().bind(f.model, f.input(edits))
             edits.clear()
             check(bound.audit(f.stage()).checked.nodes == f.after.size)
-            refuse(CONTENT, DELTA) { f.binder().bind(f.model, f.stock, f.input(edits)) }
+            refuse(CONTENT, DELTA) { f.binder().bind(f.model, f.input(edits)) }
         },
     )
 
@@ -181,12 +181,12 @@ internal class TreeCases(private val lab: BindLab) {
     private val layout: AppLayout = lab.layouts.maxBy { it.entries.size }
 
     /** [more] is what the reviewed delta does beside the applications, null removes a file. */
-    private fun rows(layout: AppLayout, stock: Nodes, more: Map<String, Node?> = emptyMap()): BindPair {
+    private fun rows(layout: AppLayout, stock: Nodes, more: Map<String, Node?> = emptyMap()): BindModel {
         val before = tree(stock)
         val after = more.entries.fold(before) { nodes, (path, node) -> if (node == null) nodes - path else nodes.adding(mapOf(path to node)) }
-        return BindPair(lab, layout, before, after.adding(apps(layout)), more.keys)
+        return BindModel(lab, layout, before, after.adding(apps(layout)), more.keys)
     }
-    private fun run(layout: AppLayout, stock: Nodes = emptyMap(), more: Map<String, Node?> = emptyMap()): BindPair =
+    private fun run(layout: AppLayout, stock: Nodes = emptyMap(), more: Map<String, Node?> = emptyMap()): BindModel =
         rows(layout, mapOf(CONF to file("kept"), layout.entries.first().path to file("stock app")) + stock, more)
 
     /** However the second copy came into the rows: named by the review, kept, changed or removed by the delta. */
@@ -209,7 +209,7 @@ internal class TreeCases(private val lab: BindLab) {
                 }
             }
         },
-        "all-pairs" to {
+        "all-models" to {
             val rows = lab.layouts.map { run(it).rooted() }
             for (layout in lab.layouts) {
                 val run = run(layout)
@@ -263,15 +263,14 @@ internal class TreeCases(private val lab: BindLab) {
         "foreign-proof" to {
             val run = run(layout)
             val row = run.rooted()
-            val other = run(lab.layouts.first { it.declaration.profile.id != layout.declaration.profile.id })
+            val other = run(lab.layouts.first { it.model != layout.model })
             val receipt = run.receipt()
             fun confirm(vararg rows: TreeBindRootReview, layout: AppLayout = this.layout, receipt: TreeBindReceipt = run.receipt()) =
                 TreeBindRootProof.confirm(layout, receipt, rows.toList())
             check(confirm(row, receipt = receipt).root == TreeBindRoot.PARTITION)
             val moved = other.rooted()
             refuse(NO_PROOF) { confirm(moved) }
-            refuse(NO_PROOF) { confirm(row.copy(stock = "x")) }
-            refuse(FOREIGN_PROOF) { confirm(moved.copy(model = row.model, stock = row.stock)) }
+            refuse(FOREIGN_PROOF) { confirm(moved.copy(model = row.model)) }
             refuse(FOREIGN_PROOF) { confirm(run(layout, mapOf("etc/more" to file("more"))).rooted()) }
             refuse(AMBIGUOUS_PROOF) { confirm(row, row) }
             refuse(FOREIGN_TREE) { confirm(row, moved, layout = other.layout) }

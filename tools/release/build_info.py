@@ -46,7 +46,7 @@ def info(codename, version, img, rec, props):
         ("version", same("the version", rec.one("layer-version"), version)),
         ("version_code", same("the version code", props.get("ro.lumen.version_code"), image_policy.version_code(f["CODENAME"], version))),
         ("ota_channel", channel.group(1) if channel and f["KIND"] == "ota" else ""),
-        ("codename", same("the model", (rec.one("pair") or "").rsplit("-", 1)[0], f["CODENAME"])),
+        ("codename", same("the model", rec.one("model"), f["CODENAME"])),
         ("model", f["MODEL"]),
         ("source_commit", same("the commit", props.get("ro.lumen.source_commit"), rec.one("layer-source-commit"))),
         ("base_sha256", rec.one("base")),

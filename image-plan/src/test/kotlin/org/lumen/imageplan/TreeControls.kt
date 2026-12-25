@@ -10,43 +10,38 @@ internal const val CONTROL_TIME = 946684800L
 
 // Deliberately non-installable, fully specified test data. Not built packages.
 internal fun AppLayout.controls() = required.map { name ->
-    val bytes = "CONTROL-ONLY\t${declaration.profile.id}\t${declaration.stock}\t${target.system}\t$name\n".encodeToByteArray()
+    val bytes = "CONTROL-ONLY\t${profile.id}\t${target.system}\t$name\n".encodeToByteArray()
     Content(name, identity, bytes.size.toLong(), digest(bytes), null) { bytes.inputStream() }
 }
 
 private fun layouts(planner: Planner): Map<String, AppLayout> {
     val result = linkedMapOf<String, AppLayout>()
-    for (row in planner.registry.matrix()) {
-        val id = row.profile.id
-        if (row.boundary == Boundary.HOLD) {
-            rejects("held profile") { AppLayout.resolve(planner, id, row.stock) }
-        } else {
-            val layout = AppLayout.resolve(planner, id, row.stock)
-            check(layout.declaration == row && result.put("$id-${row.stock}", layout) == null)
-        }
+    for ((id, profile) in planner.registry.profiles) {
+        if (profile.boundary == Boundary.HOLD) rejects("held profile") { AppLayout.resolve(planner, id) }
+        else result[id] = AppLayout.resolve(planner, id).also { check(it.profile == profile) }
     }
     check(result.size == planner.registry.planned().size)
     return result
 }
 
-/** The pairs whose trees on disk were checked, once the inventory of all of them agrees with the reference. */
+/** The models whose trees on disk were checked, once the inventory of all of them agrees with the reference. */
 private fun verify(trees: Path, layouts: Map<String, AppLayout>, report: Path): List<String> {
     require(Files.isDirectory(trees, NOFOLLOW_LINKS) && trees.toRealPath() == trees) { "invalid control directory" }
     Files.list(trees).use { paths ->
         require(paths.map { it.fileName.toString() }.toList().toSet() == layouts.keys) { "wrong control set" }
     }
     val verified = mutableListOf<String>()
-    val lines = mutableListOf("model stock abi fs origin app path mode uid gid label bytes sha256 same boundary authorization".replace(' ', '\t'))
+    val lines = mutableListOf("model abi fs origin app path mode uid gid label bytes sha256 same boundary authorization".replace(' ', '\t'))
     for ((id, layout) in layouts) {
         val dir = trees.resolve(id)
         AppTree(layout, layout.controls(), CONTROL_TIME).verify(dir)
-        val row = layout.declaration
+        val model = layout.profile
         for (entry in layout.entries) {
             val file = dir.resolve(entry.path)
             val attr = entry.attributes
-            lines += listOf(row.profile.id, row.stock, layout.target.system, row.profile.capabilities.fs,
+            lines += listOf(model.id, layout.target.system, model.capabilities.fs,
                 entry.origin, entry.app, entry.path, attr.mode, attr.uid ?: "-", attr.gid ?: "-", attr.label ?: "-",
-                Files.size(file), digest(Files.readAllBytes(file)), entry.comparisons, row.boundary, "NOT_GRANTED")
+                Files.size(file), digest(Files.readAllBytes(file)), entry.comparisons, model.boundary, "NOT_GRANTED")
                 .joinToString("\t")
         }
         verified += id
@@ -57,7 +52,7 @@ private fun verify(trees: Path, layouts: Map<String, AppLayout>, report: Path): 
         "controlled inventory differs from reference, now ${digest(table)}"
     }
     Files.writeString(report, table, CREATE_NEW)
-    println("TREE VERIFIED pairs=${layouts.size} files=${lines.size - 1} non-apk NOT_GRANTED")
+    println("TREE VERIFIED models=${layouts.size} files=${lines.size - 1} non-apk NOT_GRANTED")
     return verified
 }
 
@@ -88,7 +83,7 @@ fun main(args: Array<String>) {
                 "occupied control directory"
             }
             for ((id, layout) in layouts) AppTree(layout, layout.controls(), CONTROL_TIME).prepare(trees.resolve(id))
-            println("TREE PREPARED pairs=${layouts.size} non-apk")
+            println("TREE PREPARED models=${layouts.size} non-apk")
         }
         "verify" -> {
             val layouts = layouts(planner)

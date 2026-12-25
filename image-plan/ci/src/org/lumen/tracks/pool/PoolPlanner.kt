@@ -30,8 +30,8 @@ class PoolPlanner(private val planner: Planner) {
         val jobs = snapshot.jobs.toList()
         if (jobs.isEmpty()) return reject(RequestIssue.EMPTY_SELECTION)
         if (jobs.distinctBy(Job::id).size != jobs.size) return reject(RequestIssue.DUPLICATE_JOB_ID)
-        // Identity is the exact declared pair, independent of job ID or requested review mode.
-        if (jobs.distinctBy(Job::pair).size != jobs.size) return reject(RequestIssue.OVERLAPPING_PAIR)
+        // Identity is the declared model, independent of job ID or requested review mode.
+        if (jobs.distinctBy(Job::model).size != jobs.size) return reject(RequestIssue.OVERLAPPING_MODEL)
         if (jobs.any { it.queuedAt > snapshot.observedAt }) return reject(RequestIssue.INVALID_QUEUE_TIME)
         val trust = when (snapshot.origin) {
             Origin.INTERNAL -> TrustPool.INTERNAL_ONLY
@@ -41,21 +41,16 @@ class PoolPlanner(private val planner: Planner) {
         val assignments = mutableListOf<Assignment>()
         val blocked = mutableListOf<Blocked>()
         for (job in jobs.sortedWith(compareBy<Job> { it.queuedAt }.thenByDescending { it.priority }.thenBy { it.id })) {
-            val reason = refused(snapshot.origin, job) ?: run {
-                val plan = planner.plan(job.pair.model, job.pair.stock)
-                allocate(job, plan.declaration.profile.capabilities.abi, inventory, assignments)
-            }
-            if (reason != null) blocked += Blocked(job.id, job.pair, job.mode, reason)
+            val reason = refused(snapshot.origin, job) ?: allocate(job, planner.registry.model(job.model).capabilities.abi, inventory, assignments)
+            if (reason != null) blocked += Blocked(job.id, job.model, job.mode, reason)
         }
         return Preview(assignments.toList(), blocked.toList())
     }
 
     private fun policyFailure(origin: Origin, job: Job): Reason? {
         if (origin == Origin.EXTERNAL_PR && job.requiresTrustedRunner) return Reason.EXTERNAL_PR_REQUIRES_TRUSTED_RUNNER
-        val (model, stock) = job.pair
-        val profile = planner.registry.profiles[model] ?: return Reason.UNKNOWN_MODEL
-        if (stock !in profile.versions) return Reason.UNKNOWN_STOCK
-        val boundary = planner.registry.plan(model, stock).boundary
+        val profile = planner.registry.profiles[job.model] ?: return Reason.UNKNOWN_MODEL
+        val boundary = profile.boundary
         return when {
             boundary == Boundary.HOLD || profile.beta == Beta.HOLD -> Reason.MODEL_HOLD
             profile.beta == Beta.OUTSIDE_WAVE -> Reason.MODEL_OUTSIDE_WAVE
@@ -98,7 +93,7 @@ class PoolPlanner(private val planner: Planner) {
             .thenByDescending { it.runner.priority }.thenBy { it.runner.id }
         val best = withDisk.minWith(preference)
         best.consume(job)
-        assignments += Assignment(job.id, job.pair, job.mode, target, best.runner.id)
+        assignments += Assignment(job.id, job.model, job.mode, target, best.runner.id)
         return null
     }
 }

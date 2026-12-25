@@ -28,8 +28,8 @@ import org.lumen.imageplan.treebind.TreeBindPart.*
 private const val SYSTEM = "system"
 private const val LABEL_TEMPLATE = "{LABEL}"
 
-/** What a description was made for. An audit binding alone names neither the pair nor the source. */
-internal data class TreeBindKey(val model: String, val stock: String, val sourceId: String, val binding: Binding)
+/** What a description was made for. An audit binding alone names neither the model nor the source. */
+internal data class TreeBindKey(val model: String, val sourceId: String, val binding: Binding)
 internal data class TreeBindDeclared<out T : Any>(val key: TreeBindKey, val body: T)
 
 /** Unchecked inputs of one run. The candidate is the complete base file, never opened as an image. */
@@ -38,7 +38,7 @@ internal data class TreeBindInput(
     val delta: TreeBindDeclared<ApprovedDelta>, val policy: TreeBindDeclared<EffectivePolicy>,
 )
 
-/** One independently reviewed row per pair. Record its digests with [TreeBindDigest] during the
+/** One independently reviewed row per model. Record its digests with [TreeBindDigest] during the
  * review, never from the inputs of the run being checked.
  */
 internal data class TreeBindReview(
@@ -56,7 +56,7 @@ internal data class TreeBindReview(
 
 internal enum class TreeBindPart { REVIEW, INVENTORY, DELTA, POLICY, BASE }
 internal enum class TreeBindIssue {
-    SELECTION, NO_REVIEW, AMBIGUOUS_REVIEW, PAIR, SOURCE, PARTITION, LAYOUT, BASE_SHA, CONTENT,
+    SELECTION, NO_REVIEW, AMBIGUOUS_REVIEW, MODEL, SOURCE, PARTITION, LAYOUT, BASE_SHA, CONTENT,
     CHANGE_MISSING, CHANGE_UNDECLARED, CHANGE_ATTRIBUTES, BASE_PROOF, BASE_REPLACED,
 }
 
@@ -83,7 +83,7 @@ private fun demand(ok: Boolean, issue: TreeBindIssue, part: TreeBindPart, path: 
 }
 
 /**
- * Joins [SystemBaseProof] to [PrepackTreeAudit]: one pair, source, partition, layout and base digest
+ * Joins [SystemBaseProof] to [PrepackTreeAudit]: one model, source, partition, layout and base digest
  * in every description, then the base bytes, then the staged tree. Neither check is repeated here.
  * Bases, reviews and roots come from an independent source of truth. Keep the candidate and the stage in
  * private immutable staging until packaging ends; the caller still owns that guarantee.
@@ -96,16 +96,16 @@ internal class TreeBind(
     private val proof = SystemBaseProof(planner.registry, bases)
     private val reviews = reviews.map { it.copy(otherChanges = it.otherChanges.toSet()) }
 
-    /** The reviewed row of one pair, for the layout that the registry gives this pair now. Needs no input of a run. */
-    fun approved(model: String, stock: String): TreeBindReview = select(model, stock).second
+    /** The reviewed row of one model, for the layout that the registry gives it now. Needs no input of a run. */
+    fun approved(model: String): TreeBindReview = select(model).second
 
-    private fun select(model: String, stock: String): Pair<AppLayout, TreeBindReview> {
+    private fun select(model: String): Pair<AppLayout, TreeBindReview> {
         val layout = try {
-            AppLayout.resolve(planner, model, stock)
+            AppLayout.resolve(planner, model)
         } catch (_: IllegalArgumentException) {
             reject(SELECTION, REVIEW)
         }
-        val rows = reviews.filter { it.key.model == model && it.key.stock == stock }
+        val rows = reviews.filter { it.key.model == model }
         demand(rows.isNotEmpty(), NO_REVIEW, REVIEW)
         val review = rows.singleOrNull() ?: reject(AMBIGUOUS_REVIEW, REVIEW)
         val key = review.key.copy(binding = review.key.binding.copy(layoutId = layout.identity, partition = SYSTEM))
@@ -114,12 +114,12 @@ internal class TreeBind(
     }
 
     /** What [bind] asks before it reads the base: the descriptions belong together and are the reviewed ones. No file is opened. */
-    fun describe(model: String, stock: String, input: TreeBindInput) { described(model, stock, input) }
+    fun describe(model: String, input: TreeBindInput) { described(model, input) }
 
     private class Described(val layout: AppLayout, val review: TreeBindReview, val root: TreeBindRoot, val base: BaseInventory, val delta: ApprovedDelta, val policy: EffectivePolicy)
 
-    private fun described(model: String, stock: String, input: TreeBindInput): Described {
-        val (layout, review) = select(model, stock)
+    private fun described(model: String, input: TreeBindInput): Described {
+        val (layout, review) = select(model)
         val key = review.key
 
         // The caller may still hold these lists. Check and audit one private copy.
@@ -139,11 +139,11 @@ internal class TreeBind(
         return Described(layout, review, root, base.body, delta.body, policy.body)
     }
 
-    fun bind(model: String, stock: String, input: TreeBindInput): TreeBindBound {
-        val about = described(model, stock, input)
+    fun bind(model: String, input: TreeBindInput): TreeBindBound {
+        val about = described(model, input)
         val key = about.review.key
         val seen = identity(input.candidate)
-        val result = proof.verify(model, stock, key.sourceId, input.candidate)
+        val result = proof.verify(model, key.sourceId, input.candidate)
         if (result.status != BaseProofStatus.VERIFIED) throw TreeBindRejected(BASE_PROOF, BASE, proof = result)
         // The proof has its own reviewed table. It may confirm a base other than the described one.
         demand(result.actualSha256 == key.binding.baseArtifactSha256, BASE_SHA, BASE)
@@ -151,7 +151,7 @@ internal class TreeBind(
     }
 
     private fun same(part: TreeBindPart, actual: TreeBindKey, body: Binding, want: TreeBindKey) {
-        demand(actual.model == want.model && actual.stock == want.stock, PAIR, part)
+        demand(actual.model == want.model, MODEL, part)
         demand(actual.sourceId == want.sourceId, SOURCE, part)
         for (binding in listOf(actual.binding, body)) {
             demand(binding.partition == want.binding.partition, PARTITION, part)

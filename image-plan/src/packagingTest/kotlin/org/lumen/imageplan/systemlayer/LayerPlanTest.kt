@@ -14,9 +14,7 @@ import org.lumen.imageplan.systemlayer.LayerIssue.*
 // are asked by matrixCheck.
 
 private class LayerLab(registry: Path, val scratch: Path) {
-    private val registry = Planner.unreviewed(registry)
-    fun layout(stock: String = "v1.0.1") = AppLayout.resolve(registry, "eye000", stock)
-    val layout = layout()
+    val layout = AppLayout.resolve(Planner.unreviewed(registry), "eye000")
     var refused = 0
 
     fun desk(change: LayerDesk.() -> Unit = {}): LayerDesk = LayerDesk(Files.createTempDirectory(scratch, "layer-"), layout).apply(change).write()
@@ -229,7 +227,7 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
     },
     // A change of the tables needs a second one in the plan of each model that has it, and nothing may lie in layer/ that no model uses.
     "review" to {
-        val reviewed = LayerTables.planFile(layout.declaration.profile.id)
+        val reviewed = LayerTables.planFile(layout.profile.id)
         fun changed(file: (LayerDesk) -> Path, change: (Path) -> Unit) = desk().also { change(file(it)) }
         val desk = desk()
         val (part, line) = desk.at(4)

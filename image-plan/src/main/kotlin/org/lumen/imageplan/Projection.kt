@@ -12,24 +12,24 @@ private fun exactSet(root: Path, names: Set<String>) {
     }
 }
 
-/** The layout of one pair and the key of the package of each app, in the order of [AppLayout.required]. */
+/** The layout of one model and the key of the package of each app, in the order of [AppLayout.required]. */
 internal class AppSelection(val layout: AppLayout, val producers: List<String>)
 
 /**
- * Which package every app of every pair gets. The registry says which apps a model has and where they go, and [packages] which package each of them is. This is
- * the only place that joins the two, and no package is read. [refused] hears what is wrong with one pair, and the others go on.
+ * Which package every app of every model gets. The registry says which apps a model has and where they go, and [packages] which package each of them is. This is
+ * the only place that joins the two, and no package is read. [refused] hears what is wrong with one model, and the others go on.
  */
-internal class AppAssignment(planner: Planner, private val packages: AppRows, refused: (Declaration, RuntimeException) -> Unit) {
-    val pairs = linkedMapOf<String, AppSelection>()
+internal class AppAssignment(planner: Planner, private val packages: AppRows, refused: (Profile, RuntimeException) -> Unit) {
+    val models = linkedMapOf<String, AppSelection>()
     /** Models of the packages that the registry does not have or holds. Then the packages were made from other sources than these. */
-    val strangers: Set<String> = packages.models - planner.registry.planned().map { it.profile.id }.toSet()
+    val strangers: Set<String> = packages.models - planner.registry.planned().map { it.id }.toSet()
 
     init {
-        for (pair in planner.registry.planned()) try {
-            val layout = AppLayout.resolve(planner, pair.profile.id, pair.stock)
+        for (model in planner.registry.planned()) try {
+            val layout = AppLayout.resolve(planner, model.id)
             require("LumenHome" in layout.required) { "missing Home binding" }
-            require(pairs.put("${pair.profile.id}-${pair.stock}", AppSelection(layout, layout.required.map { packages.of(pair.profile.id, it).key })) == null)
-        } catch (failure: RuntimeException) { refused(pair, failure) }
+            models[model.id] = AppSelection(layout, layout.required.map { packages.of(model.id, it).key })
+        } catch (failure: RuntimeException) { refused(model, failure) }
     }
 
     /** What the package [key] says about itself. */
@@ -37,43 +37,43 @@ internal class AppAssignment(planner: Planner, private val packages: AppRows, re
 }
 
 /**
- * The finished packages of [bundle] at their places. [root] is a directory for the trees of the pairs, never in the bundle. Every package is read and has to be the
- * one of its line in apps.tsv. A bundle may have only the packages of some models, as after `app`. Then only their pairs are here, and [packages] names what another one lacks.
+ * The finished packages of [bundle] at their places. [root] is a directory for the trees of the models, never in the bundle. Every package is read and has to be the
+ * one of its line in apps.tsv. A bundle may have only the packages of some models, as after `app`. Then only these are here, and [packages] names what another one lacks.
  */
 internal class AppProjection private constructor(private val assigned: AppAssignment, packages: AppBundle, bundle: Path, val root: Path, private val lacking: Map<String, String>) {
     constructor(planner: Planner, bundle: Path, root: Path) : this(planner, AppBundle(bundle), bundle, root, mutableMapOf())
     private constructor(planner: Planner, packages: AppBundle, bundle: Path, root: Path, lacking: MutableMap<String, String>) :
-        this(AppAssignment(planner, packages.rows) { pair, failure -> lacking["${pair.profile.id}-${pair.stock}"] = "${failure.message}" }.also { made ->
+        this(AppAssignment(planner, packages.rows) { model, failure -> lacking[model.id] = "${failure.message}" }.also { made ->
             require(made.strangers.isEmpty()) { "${AppBundle.INDEX} has packages for ${made.strangers.sorted().joinToString(", ")}, which this registry does not have. ./gradlew apps makes those of this checkout" }
         }, packages, bundle, root, lacking)
 
     constructor(module: Path, bundle: Path, root: Path) : this(Planner.load(module.resolve("registry.toml")), bundle, root)
 
-    /** For a check that goes on: the pairs that [assigned] has, and [refused] hears of every package that is not the one of its line. */
+    /** For a check that goes on: the models that [assigned] has, and [refused] hears of every package that is not the one of its line. */
     constructor(assigned: AppAssignment, bundle: Path, root: Path, refused: PackageRefused) : this(assigned, AppBundle(bundle, refused), bundle, root, emptyMap())
 
     val producers: Map<String, ReviewApk> = packages.packages
     val jobs = linkedMapOf<String, Pair<AppLayout, List<ReviewApk>>>()
-    /** Every place of every pair with its attributes, its package and the SHA-256 of that. */
+    /** Every place of every model with its attributes, its package and the SHA-256 of that. */
     val inventory: String
 
     init {
         require(root.isAbsolute && root.normalize() == root && root.parent?.toRealPath() == root.parent && !root.startsWith(bundle)) { "unsafe projection directory" }
-        for ((pair, own) in assigned.pairs) jobs[pair] = own.layout to own.producers.map(producers::getValue)
+        for ((model, own) in assigned.models) jobs[model] = own.layout to own.producers.map(producers::getValue)
         inventory = jobs.values.flatMap { (layout, apks) -> apks.associateBy { it.app }.let { own -> layout.entries.map { row(layout, it, own.getValue(it.app)) } } }.joinToString("") { it + "\n" }
     }
 
     private fun row(layout: AppLayout, p: Placement, apk: ReviewApk): String {
-        val (row, a) = layout.declaration to p.attributes
-        return listOf(row.profile.id, row.stock, layout.target.system, row.profile.capabilities.fs, p.origin, p.app, p.path, a.mode, a.uid ?: "-", a.gid ?: "-", a.label ?: "-", p.comparisons,
-            row.boundary, "NOT_GRANTED", apk.recipe, apk.pin).joinToString("\t")
+        val (model, a) = layout.profile to p.attributes
+        return listOf(model.id, layout.target.system, model.capabilities.fs, p.origin, p.app, p.path, a.mode, a.uid ?: "-", a.gid ?: "-", a.label ?: "-", p.comparisons,
+            model.boundary, "NOT_GRANTED", apk.recipe, apk.pin).joinToString("\t")
     }
 
     /** What the package [key] says about itself, by apps.tsv. */
     fun identity(key: String): PackageIdentity = assigned.identity(key)
 
-    /** The packages of one [pair] in the order of its layout. */
-    fun packages(pair: String): List<ReviewApk> = requireNotNull(jobs[pair]) { "the packages of $pair are not complete: ${lacking[pair] ?: "no such pair can be built"}" }.second
+    /** The packages of one [model] in the order of its layout. */
+    fun packages(model: String): List<ReviewApk> = requireNotNull(jobs[model]) { "the packages of $model are not complete: ${lacking[model] ?: "no such model can be built"}" }.second
 
     /**
      * Accepts only the records that [jobs] already holds for this layout, and returns those records.
@@ -115,17 +115,17 @@ internal class AppProjection private constructor(private val assigned: AppAssign
         exactSet(root, emptySet())
         requirePrivateRoot()
         val trees = createPrivateDirectory(root.resolve("trees"))
-        for ((pair, job) in jobs) tree(job.first, job.second).prepare(trees.resolve(pair))
+        for ((model, job) in jobs) tree(job.first, job.second).prepare(trees.resolve(model))
     }
 
     private fun verifyBytes() {
         val trees = root.resolve("trees")
         exactSet(trees, jobs.keys)
         val identities = mutableSetOf<String>()
-        for ((pair, job) in jobs) {
+        for ((model, job) in jobs) {
             val tree = tree(job.first, job.second)
             require(identities.add(tree.identity)) { "projection identity collision" }
-            tree.verify(trees.resolve(pair))
+            tree.verify(trees.resolve(model))
         }
     }
 
@@ -138,7 +138,7 @@ internal class AppProjection private constructor(private val assigned: AppAssign
 
     private fun metadata(): ProjectionMetadataAudit.Result {
         val audit = ProjectionMetadataAudit.verify(root, digest(inventory), staging())
-        require(audit.pairs == jobs.size && audit.files == jobs.values.sumOf { it.second.size }) { "projection metadata count" }
+        require(audit.models == jobs.size && audit.files == jobs.values.sumOf { it.second.size }) { "projection metadata count" }
         return audit
     }
 
@@ -149,7 +149,7 @@ internal class AppProjection private constructor(private val assigned: AppAssign
         return audit
     }
 
-    /** The pairs whose trees agree with the declaration, their producers and the inventory. */
+    /** The models whose trees agree with the declaration, their producers and the inventory. */
     fun verify(): Set<String> {
         exactSet(root, setOf("trees"))
         verifyBytes()
@@ -159,7 +159,7 @@ internal class AppProjection private constructor(private val assigned: AppAssign
         createPrivateFile(root.resolve("inventory.tsv")).use { it.write(inventory.encodeToByteArray()) }
         val audit = metadata()
         println("PROJECTION POSIX files=${audit.files} dirs=${audit.directories} rows=${audit.inventoryRows} image=${audit.imageInodes}")
-        println("PROJECTION REVIEW_ONLY pairs=${jobs.size} packages=${producers.size} placed=$count NOT_GRANTED")
+        println("PROJECTION REVIEW_ONLY models=${jobs.size} packages=${producers.size} placed=$count NOT_GRANTED")
         return jobs.keys
     }
 }

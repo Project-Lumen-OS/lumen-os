@@ -86,7 +86,7 @@ private fun control(vararg runs: PaxErofsRun) = PaxErofsRuns.of(runs.toList()).c
 
 private fun identity(version: String = "local", revision: String = "unsigned", epoch: Long = 946684800, uuid: String = UUID,
                      maker: String = "1.9", checker: String = "1.9") =
-    PreparedErofsIdentity(PackagingTarget(version, "g0082-v6.15.58", revision), epoch, uuid, "neutral", maker, checker)
+    PreparedErofsIdentity(PackagingTarget(version, "g0082", revision), epoch, uuid, "neutral", maker, checker)
 
 private fun uuidIssue(actual: String?, expected: String = UUID) = ErofsIdentityIssue(ErofsIdentityField.UUID, expected, actual)
 private fun epochIssue(actual: Long?, expected: Long = EPOCH) = ErofsIdentityIssue(ErofsIdentityField.EPOCH_SECONDS, "$expected", actual?.toString())
@@ -144,7 +144,7 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
         check(conclusion.render() == """
             schema=pax-erofs-conclusion-v1
             purpose=conclusion-not-an-approval
-            pairId=g0082-v6.15.58
+            modelId=g0082
             layoutId=$LAYOUT
             archiveSha256=$ARCHIVE
             entries=6
@@ -204,7 +204,7 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
     // An empty or incomplete list of findings is not a conclusion, and no finding outweighs an objection.
     "incomplete" to {
         fun of(findings: List<PaxErofsFinding>, vararg objections: String) =
-            PaxErofsConclusion("g0082-v6.15.58", LAYOUT, ARCHIVE, 6, IMAGE, objections.toList(), findings)
+            PaxErofsConclusion("g0082", LAYOUT, ARCHIVE, 6, IMAGE, objections.toList(), findings)
         val kept = conclude().findings
         of(kept).requireKept()
         for (faulty in listOf(of(emptyList()), of(kept.drop(1)), of(kept + kept.first()), of(kept, "no control"))) {
@@ -422,7 +422,7 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
     },
     "message" to {
         fun message(uuid: String?, epoch: Long?) = runCatching { identity().requireReadback(ErofsIdentitySeen(uuid, epoch)) }.exceptionOrNull()?.message
-        val prefix = "EROFS readback does not match the declaration of g0082-v6.15.58: "
+        val prefix = "EROFS readback does not match the declaration of g0082: "
         val both = message(ELSEWHERE, EPOCH + 1)
         check(both == "${prefix}UUID expected $UUID, found '$ELSEWHERE'; EPOCH_SECONDS expected 946684800, found '946684801'") { "$both" }
         val unread = message(null, null)

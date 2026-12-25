@@ -6,7 +6,7 @@ buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 // Everything they decide is in ci/src/org/lumen/tracks/imagerun. No key is connected to them. What publishes is in tools/release, behind imageStage.
 // What a computer gives them in its environment is in docs/CI.md.
 val imageClasspath = extra["ciClasspath"] as FileCollection
-val imageOptions = listOf("imagePair", "imageRoomMinutes", "imageOrder")
+val imageOptions = listOf("imageModel", "imageRoomMinutes", "imageOrder")
 
 fun imageTask(name: String, about: String, main: String, arguments: () -> List<Any>) = tasks.register<WorkerExec>(name) {
     group = "image workflow"
@@ -27,10 +27,10 @@ for ((name, about) in linkedMapOf(
     "imageNothing" to "Stands in a step for which these inputs have nothing to do.",
     "imageCommon" to "Record the packages of all images of the plan, in a rehearsal its neutral bases and layer inputs too.",
     "imageSharedBack" to "The last step of the common job: give its room back.",
-    "imageInputs" to "Compare the inputs of this runner for -PimagePair with the common part, ask the host for room and write the call that makes the image.",
+    "imageInputs" to "Compare the inputs of this runner for -PimageModel with the common part, ask the host for room and write the call that makes the image.",
     "imageStandIn" to "Only in a rehearsal with neutral inputs: leave what the task image would leave, or with -PimageOrder=yes what signOrder would.",
-    "imageResult" to "Record the image that was made for -PimagePair, for the job that checks all of them, and put it into the store of the images.",
-    "imageRoomBack" to "The last step of an image job: take the trees, archives and images of this checkout away and give the room of -PimagePair back.",
+    "imageResult" to "Record the image that was made for -PimageModel, for the job that checks all of them, and put it into the store of the images.",
+    "imageRoomBack" to "The last step of an image job: take the trees, archives and images of this checkout away and give the room of -PimageModel back.",
     "imageCheck" to "Compare every result with the plan by SHA-256. A missing, wrong or surplus one stops the run.",
     "imageStage" to "Let one stage of a release in, LUMEN_STAGE, behind the approval of its environment in the public repository, and lay the accepted images down for its programs.",
     "imageStageBack" to "Give the approval of LUMEN_STAGE back, because the stage only waits for a signature.")

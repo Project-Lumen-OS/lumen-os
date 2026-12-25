@@ -10,7 +10,7 @@ import org.lumen.imageplan.dirpolicy.DirPolicyField
 import org.lumen.imageplan.dirpolicy.fields
 import org.lumen.imageplan.treebind.TreeBindReceipt
 
-internal enum class AppLabelIssue { NO_TREE, LAYOUT, PAIR, BINDING, PARTITION, MISSING_APP, CONTRADICTION }
+internal enum class AppLabelIssue { NO_TREE, LAYOUT, MODEL, BINDING, PARTITION, MISSING_APP, CONTRADICTION }
 
 /** UNCONFIRMED: nothing contradicts the declaration, but it does not name every attribute of every app. */
 internal enum class AppLabelVerdict { MATCHES_DECLARATION, UNCONFIRMED }
@@ -41,7 +41,7 @@ private fun demand(ok: Boolean, issue: AppLabelIssue) {
 
 /**
  * Compares the declared attributes of every app with the audited final tree, after the audit and before packaging.
- * [AppLayout] declares the mode and, for most pairs, the owner. [AppLabels] declares the label that it leaves open, and the owner with it.
+ * [AppLayout] declares the mode and, for most models, the owner. [AppLabels] declares the label that it leaves open, and the owner with it.
  * No other check compares that label: TreeBind accepts any value for an open one, and ImageMetadataWriter only
  * looks up its type. Other files and all directories have no declaration here. They are counted, not checked.
  */
@@ -50,7 +50,7 @@ internal class AppLabelBind private constructor(val receipt: TreeBindReceipt, va
     val devicePolicy = AppLabelDevicePolicy.NOT_TESTED
 
     /** No paths. */
-    fun summary() = "APPLABELS $verdict pair=${receipt.review.key.run { "$model-$stock" }} delta=${receipt.review.deltaSha256} " +
+    fun summary() = "APPLABELS $verdict model=${receipt.review.key.model} delta=${receipt.review.deltaSha256} " +
         "apps=${rows.size} undeclared=${rows.flatMap { it.undeclared }.counted().ifEmpty { "-" }} other=$otherNodes:NOT_CHECKED " +
         "device-policy=$devicePolicy authorization=NOT_GRANTED"
 
@@ -63,12 +63,12 @@ internal class AppLabelBind private constructor(val receipt: TreeBindReceipt, va
             val tree = receipt.checked.tree ?: throw AppLabelRejected(NO_TREE)
             val key = receipt.review.key
             demand(tree.binding.layoutId == layout.identity, LAYOUT)
-            demand(key.model == layout.declaration.profile.id && key.stock == layout.declaration.stock, PAIR)
+            demand(key.model == layout.profile.id, MODEL)
             demand(key.binding == tree.binding, BINDING)
             demand(tree.binding.partition == "system", PARTITION) // The only one that has places for the layout.
 
             // AppLabels answers for a whole layout or refuses it. A refusal leaves every label undeclared:
-            // neither the audited value nor the label of another pair takes its place.
+            // neither the audited value nor the label of another model takes its place.
             val declared = try { labels.attributes(layout) } catch (_: IllegalArgumentException) { emptyMap() }
             val nodes = tree.entries.associate { it.path to it.node }
             val contradictions = mutableListOf<AppLabelContradiction>()

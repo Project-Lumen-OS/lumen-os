@@ -44,9 +44,9 @@ class LivePolicy internal constructor(val rows: List<Revision>) {
     }
     private fun row(rules: List<Revision>, stock: String) = version(stock)?.let { key -> rules.firstOrNull { it.version == key } }
 
-    /** Those of [pairs] that are refused, each with the row that says so, or null if there is none. No pair of the registry may be one of them. */
-    fun refused(pairs: List<Declaration>): Map<Declaration, Revision?> = pairs.filter { review(it.profile, it.profile.id, it.stock) == Verdict.REFUSE }
-        .associateWith { row(byMember[it.profile.routes.revision to it.profile.id].orEmpty(), it.stock) }
+    /** The stocks of [profile] that are refused, each with the row that says so, or null if there is none. No stock of the registry may be one of them. */
+    fun refused(profile: Profile): Map<String, Revision?> = profile.versions.filter { review(profile, profile.id, it) == Verdict.REFUSE }
+        .associateWith { row(byMember[profile.routes.revision to profile.id].orEmpty(), it) }
 
     /** The same one with the rows of these profiles and members alone, for a check that goes on with them. No build asks for it. */
     internal fun only(members: Set<Pair<String, String>>) = LivePolicy(rows.filter { it.profile to it.member in members })

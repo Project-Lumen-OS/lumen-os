@@ -10,7 +10,6 @@ import java.security.DigestInputStream
 import java.security.MessageDigest
 import java.util.HexFormat
 import org.lumen.imageplan.ModelId
-import org.lumen.imageplan.Stock
 
 /** Fixed reasons and words of the registry only. A value of the form is never echoed into a log. */
 class ImageRefused(reason: String) : IllegalArgumentException("BLOCKED: $reason")
@@ -19,7 +18,7 @@ internal fun refuse(reason: String): Nothing = throw ImageRefused(reason)
 internal fun need(ok: Boolean, reason: String) { if (!ok) refuse(reason) }
 
 internal val SHA = Regex("[0-9a-f]{64}")
-internal val PAIR = Regex("${ModelId.FORM}-${Stock.FORM}")
+internal val MODEL = Regex(ModelId.FORM)
 
 /** SHA-256 and size of a plain file. A link is refused and not followed. */
 internal data class Seen(val sha256: String, val size: Long)

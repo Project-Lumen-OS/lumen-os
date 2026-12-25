@@ -24,6 +24,4 @@ install = [
 starts = [
     'G0087 v1.6.55 catalog 1797691916, 1.0.10-beta16',
 ]
-candidates = [
-    'v1.6.55 1.0.10-beta17 owner-20261225',
-]
+candidates = ['1.0.10-beta17 owner-20261225']

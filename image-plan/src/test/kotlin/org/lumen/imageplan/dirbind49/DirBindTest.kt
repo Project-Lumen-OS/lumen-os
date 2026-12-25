@@ -12,14 +12,14 @@ import org.lumen.imageplan.PrepackTreeAudit.Entry
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.bind.BindLab
-import org.lumen.imageplan.bind.BindPair
+import org.lumen.imageplan.bind.BindModel
 import org.lumen.imageplan.bind.Nodes
 import org.lumen.imageplan.bind.apps
 import org.lumen.imageplan.bind.census
 import org.lumen.imageplan.bind.file
 import org.lumen.imageplan.bind.folder
 import org.lumen.imageplan.bind.link
-import org.lumen.imageplan.bind.pair
+import org.lumen.imageplan.bind.model
 import org.lumen.imageplan.bind.together
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.dirbind49.DirBindIssue.*
@@ -66,14 +66,14 @@ internal open class Directories(val lab: BindLab, val layout: AppLayout, val pre
     fun at(path: String) = dirPolicyKey(prefix, path)
 }
 
-/** One pair. The base has the slots, the stock keyboard and one application directory, all others are new. */
+/** One model. The base has the slots, the stock keyboard and one application directory, all others are new. */
 private class Sample(lab: BindLab, layout: AppLayout, val root: TreeBindRoot) : Directories(lab, layout, root.prefix) {
     val base: Nodes = (listOf("", prefix, at("app"), at("priv-app"), at("product"), at("product/app"), at("etc")).associateWith { folder() } +
         listOf(at(INPUT), at(KEYBOARD)).associateWith { folder(old) } + (at("etc/keep") to file("kept")))
     val fresh = directories.filter { at(it.path) !in base }.map { it.path }
     val final: Nodes = base + fresh.associate { at(it) to folder(stated) } + (at(OVERLAYS) to folder()) + apps(layout, root = root)
     val rules = fresh.map { stated.run { DirPolicyRule(it, mode, uid, gid, label, "neutral:1") } }
-    private val sound = BindPair(lab, layout, base, final, root = root)
+    private val sound = BindModel(lab, layout, base, final, root = root)
     val key = sound.key
 
     fun rules(path: String, change: (DirPolicyRule) -> DirPolicyRule?) = rules.mapNotNull { if (it.path == path) change(it) else it }
@@ -84,7 +84,7 @@ private class Sample(lab: BindLab, layout: AppLayout, val root: TreeBindRoot) : 
     private val stages = mutableMapOf<Map<String, Payload>, Path>()
 
     /** Everything up to the audit. The reviewer approves whatever the sample contains, faults included. */
-    fun receipt(base: Nodes = this.base, final: Nodes = this.final): TreeBindReceipt = BindPair(lab, layout, base, final, root = root).run {
+    fun receipt(base: Nodes = this.base, final: Nodes = this.final): TreeBindReceipt = BindModel(lab, layout, base, final, root = root).run {
         val stage = stages.getOrPut(final.mapValues { it.value.payload }) { stage() }
         // Below "system" the audit is called directly, so that a fault of these directories reaches DirBind.
         if (this@Sample.root == TreeBindRoot.BELOW) audited(stage) else receipt(stage)
@@ -102,7 +102,7 @@ private class Sample(lab: BindLab, layout: AppLayout, val root: TreeBindRoot) : 
 /** Every application directory of the audited tree against the reviewed base. */
 private class BindCases(private val lab: BindLab) {
     private val roots = TreeBindRoot.entries
-    private fun sample(root: TreeBindRoot, layout: AppLayout = lab.layout("g0171" to "v1.2.11")) = Sample(lab, layout, root)
+    private fun sample(root: TreeBindRoot, layout: AppLayout = lab.layout("g0171")) = Sample(lab, layout, root)
     private fun both(block: Sample.() -> Unit) = roots.forEach { sample(it).block() }
 
     private fun refuses(issue: DirBindIssue, vararg findings: DirBindFinding, action: () -> Any) {
@@ -130,7 +130,7 @@ private class BindCases(private val lab: BindLab) {
     val all = linkedMapOf<String, () -> Unit>(
         // Two makers, both slots of the Projector, arm32 and arm64.
         "inherited" to {
-            for (pair in listOf("g0171" to "v1.2.11", "line000" to "v1.0.1", "other000" to "1.0.0.1")) for (root in roots) sample(root, lab.layout(pair)).run {
+            for (model in listOf("g0171", "line000", "other000")) for (root in roots) sample(root, lab.layout(model)).run {
                 val receipt = receipt()
                 val passed = verify(receipt = receipt)
                 confirmed(passed)
@@ -225,14 +225,14 @@ private class BindCases(private val lab: BindLab) {
                 refused(declared(base.with(at(INPUT)) { stated }))
                 refused(declared(base + (at("etc/\uD800") to file("x"))))
 
-                // Another version of the same model, as it is and under the key of this run.
-                val foreign = sample(root, lab.layouts.first { it.pair.first == key.model && it.pair.second != key.stock })
+                // Another model with the same places, as it is and under the key of this run.
+                val foreign = sample(root, lab.layout("twin000"))
                 val rows = foreign.base.with(at(INPUT)) { it.copy(mode = "0700") }
                 refused(foreign.declared(rows))
                 refused(declared(rows))
                 val b = key.binding
                 val bindings = listOf(b.copy(layoutId = digest("x")), b.copy(baseArtifactSha256 = digest("x")), b.copy(partition = "vendor"))
-                for (other in listOf(key.copy(model = "x"), key.copy(stock = "x"), key.copy(sourceId = "x")) + bindings.map { key.copy(binding = it) })
+                for (other in listOf(key.copy(model = "x"), key.copy(sourceId = "x")) + bindings.map { key.copy(binding = it) })
                     refused(whole.copy(key = other))
                 for (other in bindings) refused(whole.copy(body = whole.body.copy(binding = other)))
                 // Even a reviewed description must not name a path twice.
@@ -247,18 +247,17 @@ private class BindCases(private val lab: BindLab) {
                 val receipt = receipt()
                 refuses(NO_TREE) { verify(receipt = receipt.copy(checked = receipt.checked.copy())) }
                 // The same assignments of another model do not make its receipt usable.
-                val sibling = AppLayout.resolve(planner, "twin000", key.stock)
+                val sibling = AppLayout.resolve(planner, "twin000")
                 check(sibling.entries == layout.entries)
-                refuses(PAIR) { verify(receipt = receipt, layout = sibling) }
-                // Same pair and same places, another revision of a component.
-                val revised = AppLayout.resolve(planner, "g0171", key.stock, revisions = mapOf(layout.declaration.profile.capabilities.component to 2))
+                refuses(MODEL) { verify(receipt = receipt, layout = sibling) }
+                // Same model and same places, another revision of a component.
+                val revised = AppLayout.resolve(planner, "g0171", revisions = mapOf(layout.profile.capabilities.component to 2))
                 check(revised.entries == layout.entries)
                 refuses("foreign directory layout") { verify(receipt = receipt, layout = revised) }
-                fun relabelled(key: TreeBindKey) = refuses(PAIR) {
+                fun relabelled(key: TreeBindKey) = refuses(MODEL) {
                     verify(receipt = receipt.copy(review = receipt.review.copy(key = key)), inventory = declared(base).copy(key = key))
                 }
                 relabelled(key.copy(model = "twin000"))
-                relabelled(key.copy(stock = "x"))
                 relabelled(key.copy(binding = key.binding.copy(baseArtifactSha256 = digest("x"))))
                 // A review row that names another source than the inventory it describes.
                 refuses(INVENTORY) { verify(receipt = receipt.copy(review = receipt.review.copy(key = key.copy(sourceId = "x")))) }
@@ -304,7 +303,7 @@ private class BindCases(private val lab: BindLab) {
                 check(verify(base = stock, final = final.with(at("app")) { it.copy(mode = "0777") }).undecided == listOf(at("app")))
             }
         },
-        "pairs" to {
+        "models" to {
             for (layout in lab.layouts) for (root in roots) sample(root, layout).run {
                 confirmed(verify())
                 val last = directories.last { it.place == DirPolicyPlace.OWN }.path

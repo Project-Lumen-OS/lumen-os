@@ -2,7 +2,7 @@
 package org.lumen.imageplan
 
 /**
- * A row that is wrong in one of the tables beside the registry that have rows for every pair. [line] is the one in the table, and its header is
+ * A row that is wrong in one of the tables beside the registry that have rows for every model. [line] is the one in the table, and its header is
  * the first. A build ends there. The check of the matrix leaves the row out and goes on, see MatrixRegistry.
  */
 internal class RowRefused(val table: String, val line: Int, val what: String) : IllegalArgumentException("$table line $line: $what")

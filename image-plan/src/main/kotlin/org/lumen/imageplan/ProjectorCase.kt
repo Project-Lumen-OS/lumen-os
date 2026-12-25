@@ -18,5 +18,5 @@ enum class ProjectorCase(val id: String, val hal: String) {
 /** The build of the Projector that stands at its place in this layout. */
 internal fun AppLayout.projector(): ProjectorCase {
     require(entries.count { it.app == "LumenProjector" } == 1) { "no Projector in this layout" }
-    return requireNotNull(declaration.profile.parts.projector) { "no Projector build named" }
+    return requireNotNull(profile.parts.projector) { "no Projector build named" }
 }

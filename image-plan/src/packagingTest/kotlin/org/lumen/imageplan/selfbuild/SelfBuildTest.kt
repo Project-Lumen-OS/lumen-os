@@ -21,7 +21,7 @@ import org.lumen.tracks.imageanswers.BaseOrigin
 
 // A base of somebody's own in the place of a recorded one, through the classes that the chain starts. The desk is the one of PackInputsTest with its neutral layer: a text instead of an
 // image, neutral packages, and tables whose recorded base is another image. No file of a real base or build, and no record here is about one.
-private const val PAIR = "g0111-v1.3.38"
+private const val OWN = "g0111"
 private const val BUILT = "neutral.1"
 private val said = "ro.build.product=neutral\nro.product.cpu.abi=arm64-v8a\nro.build.version.incremental=$BUILT\n"
 
@@ -32,7 +32,7 @@ private class SelfLab(val module: Path, scratch: Path) {
     /** [properties] is what the base says about itself. The directory of the base has everything that baseRecords writes. */
     fun own(properties: String = said): Desk {
         fun Pair<Node, String?>.text(change: (String) -> String) = change(second!!).let { LayerDesk.file(it, first.attributes.mode, first.attributes.uid!!, first.attributes.gid!!, first.attributes.label!!) }
-        val desk = lab.desk(PAIR, order = { version = "0.0.0"; baseTree = trees.resolve(PackOrder.OWN) }, after = { all -> all["build.prop"] = all.getValue("build.prop")!!.text { it.replace("s=1\n", "s=1\n$properties") } },
+        val desk = lab.desk(OWN, order = { version = "0.0.0"; baseTree = trees.resolve(PackOrder.OWN) }, after = { all -> all["build.prop"] = all.getValue("build.prop")!!.text { it.replace("s=1\n", "s=1\n$properties") } },
             recipe = { base = digest("a recorded image") to digest("a recorded source") }) { base -> base["system/build.prop"] = base.getValue("system/build.prop").text { it + properties } }
         desk.edit("origin.tsv") { it[1] = "${BaseOrigin.SELF_BUILD}\t-\t-" }
         val own = desk.root.resolve("own")
@@ -76,7 +76,7 @@ private val cases = linkedMapOf<String, SelfLab.() -> String>(
         lab.stage(own)
         check(listOf("review", "none", "0", "none", "none") in lab.said(own))
         val (trees, problems) = lab.matrixAnswer(own)
-        check(trees == listOf(PAIR) && problems.isEmpty()) { "$trees $problems" }
+        check(trees == listOf(OWN) && problems.isEmpty()) { "$trees $problems" }
         "nodes=${rows.single { it[0] == "nodes" }[1]}"
     },
     // The product, the ABI and the stamp are asked of base.tsv, and then of the base itself.

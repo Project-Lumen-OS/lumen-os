@@ -33,23 +33,23 @@ import java.nio.file.Path
 
 // What all cases of gatesTest share: a delivery that the real producers wrote and both contracts, PackWire and PaxReceipt, accepted as
 // a whole, and the two ways to ask them again after a fault. Neutral trees only: no image, no packer, no approval.
-internal const val MODEL = "g0082"
-internal const val FIRST = "v6.15.58"
-internal const val SECOND = "v6.15.62"
+/** Two models with the same apps at the same places. */
+internal const val FIRST = "g0171"
+internal const val SECOND = "twin000"
 internal const val LINK = "bin/neutral-link"
 internal const val TOOL = "bin/neutral-tool" // where LINK points
 internal const val BLOCK = 512
 private const val EPOCH = 946684800L // the one that the archives of PackChainSample are written with
 private val DOCUMENTS = listOf("inventory.tsv", "declarations.tsv", "fs_config", "file_contexts")
 
-internal const val FOREIGN_PAIR = "Layout record belongs to another pair"
+internal const val FOREIGN_MODEL = "Layout record belongs to another model"
 internal const val EXTENSION = "path or label"
 internal fun follows(name: String) = "$name does not follow from the current inventory"
 internal fun recorded(name: String) = "packwire record '$name' does not match the current input"
 internal fun receipted(name: String) = "Receipt '$name' does not describe the current input"
 
-/** What the producers of one pair left behind. Without a [made] the contents do not depend on the pair. */
-internal class Delivery(val root: Path, val pair: String, private val made: Pair<PackChainSample, TreeBindReceipt>? = null) {
+/** What the producers of one model left behind. Without a [made] the contents do not depend on the model. */
+internal class Delivery(val root: Path, val model: String, private val made: Pair<PackChainSample, TreeBindReceipt>? = null) {
     val sample get() = checkNotNull(made).first
     val receipt get() = checkNotNull(made).second
     val tree: Path = root.resolve("tree")
@@ -135,15 +135,15 @@ internal class GatesLab(private val tables: PackChainTables, private val scratch
     fun fresh(): Path = Files.createDirectory(scratch.resolve("run${serial++}"))
 
     /** The neutral sample. Its apps differ from version to version, its links and its files with a capability do not. */
-    fun sample(stock: String = FIRST, links: Boolean = true, capabilities: Map<String, ULong> = emptyMap(), system: TreeBindRoot = TreeBindRoot.PARTITION,
-               change: (String, Node) -> Node = { _, node -> node }) = PackChainSample(tables, MODEL, stock, links, change, system = system, capabilities = capabilities)
+    fun sample(model: String = FIRST, links: Boolean = true, capabilities: Map<String, ULong> = emptyMap(), system: TreeBindRoot = TreeBindRoot.PARTITION,
+               change: (String, Node) -> Node = { _, node -> node }) = PackChainSample(tables, model, links, change, system = system, capabilities = capabilities)
 
     /** A complete delivery by the real producers. It has to be accepted, or no refusal of the cases would mean anything. */
-    fun deliver(stock: String = FIRST, links: Boolean = true, capabilities: Map<String, ULong> = emptyMap(), system: TreeBindRoot = TreeBindRoot.PARTITION,
+    fun deliver(model: String = FIRST, links: Boolean = true, capabilities: Map<String, ULong> = emptyMap(), system: TreeBindRoot = TreeBindRoot.PARTITION,
                 change: (String, Node) -> Node = { _, node -> node }): Delivery {
-        val sample = sample(stock, links, capabilities, system, change)
+        val sample = sample(model, links, capabilities, system, change)
         val root = fresh()
-        val d = Delivery(root, sample.pair, sample to sample.deliver(root))
+        val d = Delivery(root, sample.model, sample to sample.deliver(root))
         archive(root)
         sample.plan(d.plan)
         val (binding, tar) = accept(d) to d.tar()
@@ -152,7 +152,7 @@ internal class GatesLab(private val tables: PackChainTables, private val scratch
         return d
     }
 
-    /** The plan of a pair without a delivery, or a second copy of one. */
+    /** The plan of a model without a delivery, or a second copy of one. */
     fun plan(sample: PackChainSample): Path = fresh().resolve("plan.txt").also(sample::plan)
 
     /** Both checks in their order. */
@@ -161,19 +161,19 @@ internal class GatesLab(private val tables: PackChainTables, private val scratch
         return receipt(d, plan = plan)
     }
 
-    private fun identity(pair: String) = PreparedErofsIdentity(PackagingTarget("neutral", pair, "neutral"), EPOCH,
-        "00000000-0000-4000-8000-000000000001", "neutral-$pair", "1.9.1", "1.9.1")
+    private fun identity(model: String) = PreparedErofsIdentity(PackagingTarget("neutral", model, "neutral"), EPOCH,
+        "00000000-0000-4000-8000-000000000001", "neutral-$model", "1.9.1", "1.9.1")
 
     /** [d] as PackWire reads it, with single inputs of another delivery. */
-    fun wire(d: Delivery, pair: String = d.pair, plan: Path = d.plan, fsConfig: Path = d.document("fs_config"), fileContexts: Path = d.document("file_contexts"),
+    fun wire(d: Delivery, model: String = d.model, plan: Path = d.plan, fsConfig: Path = d.document("fs_config"), fileContexts: Path = d.document("file_contexts"),
              layout: Path = d.layout): PackWireBinding =
-        PackWireSource(d.tree, fsConfig, fileContexts, layout, plan, identity(pair), ErofsProfile.PAX_LZ4HC_NOINLINE_V1, "a".repeat(64), "b".repeat(64)).bind()
+        PackWireSource(d.tree, fsConfig, fileContexts, layout, plan, identity(model), ErofsProfile.PAX_LZ4HC_NOINLINE_V1, "a".repeat(64), "b".repeat(64)).bind()
 
     /** [d] as PaxReceipt reads it, with single inputs of another delivery. */
-    fun receipt(d: Delivery, archives: Path = d.archives, pair: String = d.pair, plan: Path = d.plan, inventory: Path = d.document("inventory.tsv"),
+    fun receipt(d: Delivery, archives: Path = d.archives, model: String = d.model, plan: Path = d.plan, inventory: Path = d.document("inventory.tsv"),
                 declarations: Path = d.document("declarations.tsv"), fsConfig: Path = d.document("fs_config"), fileContexts: Path = d.document("file_contexts"),
                 layout: Path = d.layout, record: Path = d.record, reference: String? = null): PaxReceiptBinding =
-        PaxReceiptContract.verify(archives, PaxReceiptInputs(inventory, declarations, fsConfig, fileContexts, layout, plan, record, pair, EPOCH, reference))
+        PaxReceiptContract.verify(archives, PaxReceiptInputs(inventory, declarations, fsConfig, fileContexts, layout, plan, record, model, EPOCH, reference))
 
     /** [tar] beside the receipt of [now], which names that archive too unless it is [kept]: only the content is left to compare. */
     fun forged(now: Delivery, tar: ByteArray, kept: Boolean = false): Path {
@@ -186,7 +186,7 @@ internal class GatesLab(private val tables: PackChainTables, private val scratch
     }
 
     /** The tasks of [d], called directly: no nested build and nothing about its up-to-date checks. [reads] are the inputs that the plan task declares. */
-    fun wired(d: Delivery, pair: String = d.pair, plan: Path = d.plan, reads: List<Path> = emptyList()): Wired {
+    fun wired(d: Delivery, model: String = d.model, plan: Path = d.plan, reads: List<Path> = emptyList()): Wired {
         val project = ProjectBuilder.builder().withProjectDir(fresh().toFile()).withGradleUserHomeDir(fresh().toFile()).build()
         fun producer(name: String, output: Path, inputs: List<Path>) = project.tasks.register(name) {
             it.inputs.files(inputs)
@@ -196,7 +196,7 @@ internal class GatesLab(private val tables: PackChainTables, private val scratch
         val metadata = producer("metadata", d.documents, emptyList())
         val archived = producer("archive", d.archives, DOCUMENTS.map(d::document))
         fun document(name: String) = d.document(name).toFile()
-        val wire = project.registerPackWire(identity(pair), planned) {
+        val wire = project.registerPackWire(identity(model), planned) {
             it.preparedTree.set(d.tree.toFile())
             it.fsConfig.set(document("fs_config"))
             it.fileContexts.set(document("file_contexts"))
@@ -205,7 +205,7 @@ internal class GatesLab(private val tables: PackChainTables, private val scratch
             it.mkfsSha256.set("a".repeat(64))
             it.fsckSha256.set("b".repeat(64))
         }
-        val receipt = project.registerPaxReceipt(pair, planned, metadata, archived, wire.prepare) {
+        val receipt = project.registerPaxReceipt(model, planned, metadata, archived, wire.prepare) {
             it.archiveDirectory.set(d.archives.toFile())
             it.inventory.set(document("inventory.tsv"))
             it.declarations.set(document("declarations.tsv"))
@@ -233,9 +233,9 @@ internal class GatesLab(private val tables: PackChainTables, private val scratch
         println("  REFUSED $reason")
     }
 
-    fun bothRefuse(reason: String, d: Delivery, pair: String = d.pair, plan: Path = d.plan) {
-        refused(reason) { wire(d, pair, plan) }
-        refused(reason) { receipt(d, pair = pair, plan = plan) }
+    fun bothRefuse(reason: String, d: Delivery, model: String = d.model, plan: Path = d.plan) {
+        refused(reason) { wire(d, model, plan) }
+        refused(reason) { receipt(d, model = model, plan = plan) }
     }
 
     /** One fault in a delivery of its own. */

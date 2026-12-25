@@ -214,7 +214,7 @@ Look at the difference before you commit it: nothing but what you wanted may hav
    Its directory has to be in the base or needs a `directory` row before it. A label with a type that the base does not have needs a `type` line in the head.
 3. `layerReport`, then the copy of the plans as above. The new line has to stand in the plan of every model that you meant and in no other one.
 4. `matrixCheck`, which needs nothing from outside, and `matrixStage`, which works out the finished trees.
-5. `reviewDraft`, a look at `differences.tsv` of each pair that gets the file, and the copy of `reviews.tsv`, see [how a review works](../README.md#how-a-review-works). This and `matrixStage` need the recorded bases, so in a pull request from outside we do both.
+5. `reviewDraft`, a look at `differences.tsv` of each model that gets the file, and the copy of `reviews.tsv`, see [how a review works](../README.md#how-a-review-works). This and `matrixStage` need the recorded bases, so in a pull request from outside we do both.
 
 A file that goes, or gets another place, mode or label, takes the same steps. A file with another content alone needs only the last one.
 

@@ -10,12 +10,12 @@ import org.lumen.imageplan.systemlayer.LayerValues
 import org.lumen.tracks.imageanswers.AnswerRow
 
 /**
- * What is known about one image before anything of it is made. All of it follows from the registry, the tables, the [base] and the order: [subject] names the pair and its base, [layer]
- * has the values for the texts of the recipe, [rules] every directory that the packages add. Only [review] is the word of a person, from reviews.tsv, and null for a pair that nobody
+ * What is known about one image before anything of it is made. All of it follows from the registry, the tables, the [base] and the order: [subject] names the model and its base, [layer]
+ * has the values for the texts of the recipe, [rules] every directory that the packages add. Only [review] is the word of a person, from reviews.tsv, and null for a model that nobody
  * has looked at.
  */
 internal class PackRecords(val base: PackBase, layout: AppLayout, model: LayerModel, order: PackOrder, identities: Map<String, PackageIdentity>, val review: PackReview?) {
-    val subject = base.ground.let { ground -> InputSubject(layout.declaration.profile.id, layout.declaration.stock, ground.source, ground.file) }
+    val subject = base.ground.let { ground -> InputSubject(layout.profile.id, ground.source, ground.file) }
     val root get() = PackBase.ROOT
     val nodes get() = base.nodes
     val capabilities get() = base.capabilities

@@ -44,7 +44,7 @@ private fun demand(ok: Boolean, issue: TreeBindIssue, part: TreeBindPart) {
 
 /**
  * Starts [TreeBind] only for the image and inventory that [InputReceipt] confirmed. On its own, TreeBind
- * finds a review by the pair, and one pair can have several images; InputReceipt never sees the descriptions.
+ * finds a review by the model, and one model can have several images; InputReceipt never sees the descriptions.
  *
  * Both checks read the complete base, so everything that names an image is compared with the expected one
  * first. The registers come from an independent source of truth and are taken at their word, as in both checks.
@@ -62,25 +62,25 @@ internal class ReceiptBind(
         val inventory = described(subject, input)
         return when (val result = receipt.verify(subject, use, PresentedInput(input.candidate, sources, inventory))) {
             is RefusedInput -> throw ReceiptBindRefused(result)
-            is ConfirmedInput -> Bound(result, tree.bind(subject.model, subject.stock, input))
+            is ConfirmedInput -> Bound(result, tree.bind(subject.model, input))
         }
     }
 
     /** What [bind] and TreeBind ask of the descriptions alone. Nothing is confirmed by it, and the base is not opened. */
     fun describe(subject: InputSubject, input: TreeBindInput) {
         described(subject, input)
-        tree.describe(subject.model, subject.stock, input)
+        tree.describe(subject.model, input)
     }
 
     /** The digest of the inventory, which is the reviewed one. */
     private fun described(subject: InputSubject, input: TreeBindInput): String {
-        val rows = reviews.filter { it.key.model == subject.model && it.key.stock == subject.stock }
+        val rows = reviews.filter { it.key.model == subject.model }
         val review = rows.singleOrNull() ?: throw TreeBindRejected(if (rows.isEmpty()) NO_REVIEW else AMBIGUOUS_REVIEW, REVIEW)
         same(subject, REVIEW, review.key, review.key.binding)
         same(subject, INVENTORY, input.inventory.key, input.inventory.body.binding)
         same(subject, DELTA, input.delta.key, input.delta.body.binding)
         same(subject, POLICY, input.policy.key, input.policy.body.binding)
-        val base = ReviewedSystemBase(subject.model, subject.stock, subject.sourceId, subject.imageSha256)
+        val base = ReviewedSystemBase(subject.model, subject.sourceId, subject.imageSha256)
         demand(bases.filter { it.copy(sha256 = base.sha256) == base } == listOf(base), BASE_SHA, BASE)
         // Computed, not claimed. TreeBind compares its own copy of the rows with the same review again,
         // so what it binds is what the receipt confirmed, even if the caller changes a list in between.
@@ -90,7 +90,7 @@ internal class ReceiptBind(
     }
 
     private fun same(want: InputSubject, part: TreeBindPart, key: TreeBindKey, body: Binding) {
-        demand(key.model == want.model && key.stock == want.stock, PAIR, part)
+        demand(key.model == want.model, MODEL, part)
         demand(key.sourceId == want.sourceId, SOURCE, part)
         demand(listOf(key.binding, body).all { it.baseArtifactSha256 == want.imageSha256 }, BASE_SHA, part)
     }

@@ -5,7 +5,7 @@ import org.lumen.gradle.erofs.packwire.PACKWIRE_LAYOUT
 import org.lumen.gradle.erofs.packwire.PackWirePlan
 
 internal class PaxReceiptLayout(
-    val pairId: String, val layoutId: String, val base: String, val partition: String,
+    val modelId: String, val layoutId: String, val base: String, val partition: String,
     val fsConfigSha256: String, val fileContextsSha256: String, val plan: PackWirePlan,
 )
 
@@ -33,7 +33,7 @@ internal object PaxReceiptDocuments {
     private val CONTEXT = Regex("[A-Za-z0-9_]+:[A-Za-z0-9_]+:([A-Za-z0-9_]+):[A-Za-z0-9_.,:-]+")
     private val REGEX_META = Regex("[\\\\.^$|?*+()\\[\\]{}]")
 
-    /** No /60 document names the pair. They all name this layout, and the plan says whether it is the one of the pair. */
+    /** No /60 document names the model. They all name this layout, and the plan says whether it is the one of the model. */
     fun layout(bytes: ByteArray, plan: PackWirePlan): PaxReceiptLayout {
         val fields = requireNotNull(PACKWIRE_LAYOUT.matchEntire(text(bytes))) { "Invalid layout record" }.groupValues.drop(1)
         plan.requireLayout(fields[0], fields[1], fields[2], fields[3])
@@ -116,7 +116,7 @@ internal object PaxReceiptDocuments {
             "schema" to "packwire-v1", "layoutId" to layout.layoutId, "baseArtifactSha256" to layout.base,
             "partition" to layout.partition, "treeSha256" to treeDigest(entries), "entries" to "${entries.size}",
             "epochSeconds" to "$epochSeconds", "fsConfigSha256" to layout.fsConfigSha256, "fileContextsSha256" to layout.fileContextsSha256,
-            "pairId" to layout.pairId,
+            "modelId" to layout.modelId,
         ) + listOfNotNull(layout.plan.capabilitiesSha256?.let { "capabilitiesSha256" to it })
         for ((name, value) in expected) require(fields[name] == listOf(value)) { "packwire record '$name' does not match the current input" }
     }

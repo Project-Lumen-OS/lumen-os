@@ -169,7 +169,7 @@ private fun accepted(checked: PrepackTreeAudit.Checked, standIn: LinkMetaStandIn
     ok("nothing is inherited from the target")
 
     // The same census and tree are a usable reference for the comparison after packaging.
-    val subject = PackReadCompare.Subject("model", "stock", linkAudit, "3".repeat(64))
+    val subject = PackReadCompare.Subject("model", linkAudit, "3".repeat(64))
     val gaps = PackReadCompare.compare(PackReadCompare.Reference(subject, linked, census(nodes(linked))),
         PackReadCompare.Readback(null, null, null, emptyList())).gaps
     check(gaps.none { it.side == PackReadCompare.Side.REFERENCE })

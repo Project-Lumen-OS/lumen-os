@@ -15,7 +15,7 @@ enum class BaseOrigin(val said: Boolean, val recorded: Boolean) { BUILD_STAGE(fa
  */
 enum class AnswerRow(word: String? = null, /** It may stand more than once. */ val many: Boolean = false) {
     // What the delivery was made from.
-    PACK_STAGE("packstage"), PAIR, IMAGE, SOURCE, SOURCES, ORIGIN, /** The commit of the checkout, or none. */ COMMIT,
+    PACK_STAGE("packstage"), MODEL, IMAGE, SOURCE, SOURCES, ORIGIN, /** The commit of the checkout, or none. */ COMMIT,
     /** Whether the image is as reviews.tsv has it: same, other or none, then the number of the paths that are not, the digests that differ, and what the row says about its image: checking, or tried on a projector. */ REVIEW,
     RELEASE_CANDIDATE, AUTHORIZATION, NODES, APPS, DIRECTORIES,
     BUILD_LIST, LISTED_FILES, LISTED_LINKS, FILES_WITH_OWN_EVIDENCE, AS_RECORDED,

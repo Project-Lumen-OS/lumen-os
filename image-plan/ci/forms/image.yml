@@ -1,7 +1,7 @@
 name: Lumen images
 # It belongs into .github/workflows on main of a private repository that has the runners. The button image in the public repository starts it, and
 # it is a button of its own too. The jobs, the tables and every check are in the public repository, on its main. `./gradlew :image-plan:imageForms -PimageForms=DIRECTORY -PimageFormsWrite=true` writes this file there again when a model has come in.
-run-name: ${{ inputs.kind }} ${{ inputs.repeat && format('repeat {0}', inputs.repeat) || inputs.models || inputs.target }} ${{ inputs.stock }}
+run-name: ${{ inputs.kind }} ${{ inputs.repeat && format('repeat {0}', inputs.repeat) || inputs.models || inputs.target }}
 "on":
   workflow_dispatch:
     inputs:
@@ -16,11 +16,6 @@ run-name: ${{ inputs.kind }} ${{ inputs.repeat && format('repeat {0}', inputs.re
         required: false
         type: string
         default: ""
-      stock:
-        description: all, or one exact stock version such as v1.3.38
-        required: true
-        type: string
-        default: all
       kind:
         description: A check is built and goes nowhere. A beta or a stable is built with its version and waits for release
         required: true
@@ -28,7 +23,7 @@ run-name: ${{ inputs.kind }} ${{ inputs.repeat && format('repeat {0}', inputs.re
         options: [check, beta, stable]
         default: check
       delivery:
-        description: Only for a beta or a stable. as_allowed takes every way that is open for the pair
+        description: Only for a beta or a stable. as_allowed takes every way that is open for the model
         required: true
         type: choice
         options: [as_allowed, computer, live, ota]
@@ -44,7 +39,7 @@ run-name: ${{ inputs.kind }} ${{ inputs.repeat && format('repeat {0}', inputs.re
         type: string
         default: main
       repeat:
-        description: The number in the address of an earlier run, to make only the images that it did not finish. Leave the first three fields as they are
+        description: The number in the address of an earlier run, to make only the images that it did not finish. Leave the first two fields as they are
         required: false
         type: string
         default: ""

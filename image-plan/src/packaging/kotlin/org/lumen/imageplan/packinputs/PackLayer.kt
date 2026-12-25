@@ -31,7 +31,7 @@ internal object PackDirectories {
     fun own(layout: AppLayout): Set<String> = layout.entries.map { it.path.substringBeforeLast('/') to it.app }.filter { (path, app) -> path.substringAfterLast('/') == app }.map { it.first }.toSet()
 }
 
-/** The system layer of one pair: the rows of its [plan] and the [files] that they name. All of them are read and compared with each other here, before anything of the base is looked at. */
+/** The system layer of one model: the rows of its [plan] and the [files] that they name. All of them are read and compared with each other here, before anything of the base is looked at. */
 internal class PackLayer(val plan: LayerPlan, files: LayerFiles, private val records: PackRecords, private val tools: LayerTools) {
     val inputs: LayerInputs = plan.also(LayerContract::require).let { LayerInputs.load(files, it) }
     private val policy: ImagePolicy = tools.policy(files)

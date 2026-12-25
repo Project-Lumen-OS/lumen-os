@@ -15,13 +15,13 @@ import org.lumen.imageplan.treebind.TreeBindReceipt
  * finished. Never build it from a reader, a readback or a default.
  */
 internal data class PackManifestPacked(
-    val model: String, val stock: String, val binding: Binding,
+    val model: String, val binding: Binding,
     /** Null when the packer reported none. That is rejected, not filled in from elsewhere. */
     val imageSha256: String?,
 )
 
 internal enum class PackManifestPart { TREE, RECEIPT, PACKED, CAPABILITY }
-internal enum class PackManifestIssue { NO_TREE, PAIR, PARTITION, LAYOUT, BASE_SHA, IMAGE_SHA, EVIDENCE }
+internal enum class PackManifestIssue { NO_TREE, MODEL, PARTITION, LAYOUT, BASE_SHA, IMAGE_SHA, EVIDENCE }
 
 /** [gaps] can hold sensitive paths; as in the audit, they stay out of the default text. */
 internal class PackManifestRejected(
@@ -48,16 +48,16 @@ internal object PackManifest {
     ): PackReadCompare.Reference {
         val tree = receipt.checked.tree ?: throw PackManifestRejected(NO_TREE, RECEIPT)
         // Only an audit issues a tree, so its binding is the fixed point. A layout identity covers
-        // the pair: a tree of another model or stock fails here even under a relabelled receipt.
+        // the model: a tree of another one fails here even under a relabelled receipt.
         demand(tree.binding.layoutId == layout.identity, LAYOUT, TREE)
-        fun same(part: PackManifestPart, model: String, stock: String, binding: Binding) {
-            demand(model == layout.declaration.profile.id && stock == layout.declaration.stock, PAIR, part)
+        fun same(part: PackManifestPart, model: String, binding: Binding) {
+            demand(model == layout.profile.id, MODEL, part)
             demand(binding.partition == tree.binding.partition, PARTITION, part)
             demand(binding.layoutId == tree.binding.layoutId, LAYOUT, part)
             demand(binding.baseArtifactSha256 == tree.binding.baseArtifactSha256, BASE_SHA, part)
         }
-        receipt.review.key.run { same(RECEIPT, model, stock, binding) }
-        packed.run { same(PACKED, model, stock, binding) }
+        receipt.review.key.run { same(RECEIPT, model, binding) }
+        packed.run { same(PACKED, model, binding) }
         // The caller may still hold these collections. Check and hand over one private copy.
         val metadata = evidence.copy(nodes = Collections.unmodifiableList(evidence.nodes.toList()),
             resolvedSelinuxTypes = Collections.unmodifiableSet(evidence.resolvedSelinuxTypes.toSet()),

@@ -98,9 +98,8 @@ private class Sample(val layout: AppLayout, flavour: String = "one") {
 }
 
 private class Checks(planner: Planner, private val scratch: Path, private val small: Path) {
-    private val layouts = planner.registry.matrix().filter { it.boundary != Boundary.HOLD }
-        .map { AppLayout.resolve(planner, it.profile.id, it.stock) }
-    private val erofs = layouts.filter { it.declaration.profile.capabilities.fs == "erofs" }
+    private val layouts = planner.registry.planned().map { AppLayout.resolve(planner, it.id) }
+    private val erofs = layouts.filter { it.profile.capabilities.fs == "erofs" }
     private val one = Sample(erofs.minBy { it.entries.size })
     private val two = Sample(one.layout, "two")
     private val foreignLayout = erofs.first { it.identity != one.layout.identity }
@@ -172,8 +171,7 @@ private class Checks(planner: Planner, private val scratch: Path, private val sm
         check("node\t.\tdirectory\t0x0\t-" in inventory && "node\tbin/sample\tregular\t0x0\t$SAMPLE_SHA" in inventory)
         val declarations = Files.readString(out.resolve("declarations.tsv")).lines()
         check(declarations.first() == "paxstream-declarations\t1" && "entry\tbin/sample\t0755\t0\t2000\t$SHELL" in declarations)
-        val row = one.layout.declaration
-        println("  layout=${row.profile.id}-${row.stock} files=${one.files.size} nodes=${one.census.nodes.size}")
+        println("  layout=${one.layout.profile.id} files=${one.files.size} nodes=${one.census.nodes.size}")
         for ((name, sha) in receipt.sha256ByName.toSortedMap()) println("  $sha  $name")
     }
 
@@ -263,7 +261,7 @@ private class Checks(planner: Planner, private val scratch: Path, private val sm
         }
         denied("other-layout", "metadata of another layout") { one.export(it, layout = foreignLayout) }
         denied("ext4-layout", "not an EROFS layout") {
-            one.export(it, layout = layouts.first { l -> l.declaration.profile.capabilities.fs == "ext4" })
+            one.export(it, layout = layouts.first { l -> l.profile.capabilities.fs == "ext4" })
         }
     }
 

@@ -4,8 +4,8 @@ package org.lumen.gradle.erofs.gates
 import org.lumen.imageplan.packchain.PackChainTables
 import java.nio.file.Path
 
-// The gates between an audited tree and its packaging: the plan of the pair, the record of PackWire, the archive with its receipt and
-// the hand-over to a packer. The faults are in one plan or pair, in one link and in one capability.
+// The gates between an audited tree and its packaging: the plan of the model, the record of PackWire, the archive with its receipt and
+// the hand-over to a packer. The faults are in one plan or model, in one link and in one capability.
 private val cases = linkGates + capabilityGates + pairGates
 
 /** Arguments: registry.toml, an empty scratch directory, all or a list of cases. */

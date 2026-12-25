@@ -10,13 +10,13 @@ import java.util.HexFormat
 
 /**
  * What the consumer expects, only from its own side: the documents of the current metadata stage, the two /53 files
- * and the approved plan of the pair, which comes from none of them. [archiveSha256] is the reference that was
+ * and the approved plan of the model, which comes from none of them. [archiveSha256] is the reference that was
  * declared for /60, null when none was declared.
  */
 internal class PaxReceiptInputs(
     val inventory: Path, val declarations: Path, val fsConfig: Path, val fileContexts: Path,
     val layoutRecord: Path, val planRecord: Path, val packwireRecord: Path,
-    val pairId: String, val epochSeconds: Long, val archiveSha256: String?,
+    val modelId: String, val epochSeconds: Long, val archiveSha256: String?,
 )
 
 /** Values that were checked against each other. A statement about inputs, never an approval. */
@@ -40,7 +40,7 @@ internal object PaxReceiptContract {
             "inventory" to current.inventory, "declarations" to current.declarations,
             "fs_config" to current.fsConfig, "file_contexts" to current.fileContexts,
         ).mapValues { (name, path) -> readPlain(name, path) }
-        val plan = PackWirePlan.read(current.planRecord, current.pairId)
+        val plan = PackWirePlan.read(current.planRecord, current.modelId)
         val layout = PaxReceiptDocuments.layout(readPlain("layout record", current.layoutRecord), plan)
         val entries = PaxReceiptDocuments.entries(documents, layout)
         PaxReceiptDocuments.requirePackwire(readPlain("packwire record", current.packwireRecord), layout, entries, current.epochSeconds)

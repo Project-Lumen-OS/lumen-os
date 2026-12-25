@@ -36,7 +36,7 @@ class PaxHandover internal constructor(
 )
 
 /**
- * Inputs of a task that packages the PAX archive of one pair, for a property with @get:Nested. [bindPaxHandover]
+ * Inputs of a task that packages the PAX archive of one model, for a property with @get:Nested. [bindPaxHandover]
  * sets them. The task takes the archive from [open], never from [archiveDirectory].
  */
 abstract class PaxHandoverInputs {
@@ -87,7 +87,7 @@ abstract class PaxHandoverInputs {
         val gate = wire.requireMetadata.get()
         check(gate.ranInThisBuild()) { "${gate.path} did not complete in this build, the profile may lose Android metadata" }
         check(audit.ranInThisBuild()) { "${audit.path} did not complete in this build, the tree may be laid out for another root" }
-        // Each check passed for its own pair. Only the record that both of them read joins the two.
+        // Each check passed for its own model. Only the record that both of them read joins the two.
         require(receipt.packwireRecord.get() == wire.prepare.get().record.get()) {
             "${gate.path} and ${receipt.path} checked different declarations"
         }
@@ -104,11 +104,11 @@ abstract class PaxHandoverInputs {
             inventory, declarations, document(receipt.fsConfig, "fs_config"), document(receipt.fileContexts, "file_contexts"),
             document(receipt.layoutRecord, "layout.txt"), document(receipt.plan.record, "plan.txt"),
             document(receipt.packwireRecord, "packwire.txt"),
-            receipt.pairId.get(), receipt.epochSeconds.get(), receipt.archiveSha256.orNull))
-        // The plan does not name the root of the system directory, so this pair laid out for the other root passes all of
+            receipt.modelId.get(), receipt.epochSeconds.get(), receipt.archiveSha256.orNull))
+        // The plan does not name the root of the system directory, so this model laid out for the other root passes all of
         // the above. Only the audit knows the requested root, and its report names the one archive that it accepted.
         val report = Files.readString(copy(audit.outputs.files.singleFile.toPath(), root.resolve("audit.tsv")))
-        val accepted = listOf(receipt.pairId.get(), checked.archiveSha256, checked.archiveSha256, "${checked.entries}")
+        val accepted = listOf(receipt.modelId.get(), checked.archiveSha256, checked.archiveSha256, "${checked.entries}")
         require(EXACT.matchEntire(report)?.groupValues?.drop(1) == accepted) { "${audit.path} did not accept this archive for the requested root" }
         return PaxHandover(archives.resolve(PaxReceiptContract.ARCHIVE), inventory, declarations,
             checked.layoutId, checked.entries, checked.archiveSize, checked.archiveSha256)
@@ -137,9 +137,9 @@ fun Task.bindPaxHandover(
 
 private val PRIVATE = PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------"))
 
-/** PackReadCompare of image-plan writes this one line for an archive without a finding: pair, both digests, nodes. */
+/** PackReadCompare of image-plan writes this one line for an archive without a finding: model, both digests, nodes. */
 private val EXACT = Regex(
-    "PACKREAD EXACT pair=(\\S+) partition=[a-z][a-z0-9_]* image=([0-9a-f]{64}) read=([0-9a-f]{64}) nodes=([0-9]+) inodes=NOT_TESTED -\n"
+    "PACKREAD EXACT model=(\\S+) partition=[a-z][a-z0-9_]* image=([0-9a-f]{64}) read=([0-9a-f]{64}) nodes=([0-9]+) inodes=NOT_TESTED -\n"
 )
 
 /** For a gate that is never up to date: skipped means disabled, not executed means excluded. */

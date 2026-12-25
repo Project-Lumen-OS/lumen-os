@@ -10,7 +10,7 @@
     wave.py go --work DIR MODEL TAG COMMIT  the go for this one model, after its dry run. Nothing is published without it
     wave.py again --work DIR MODEL STEP     forget STEP and what came after it
 
---images has what the build left: <model>-<stock>/system.img with its summary.tsv, one folder for each model. The steps are
+--images has what the build left: <model>/system.img with its summary.tsv. The steps are
 
     updates          image notes unsigned digests finish kit sums verify dry go release channel clean
     Lumen OS Live    image notes kit sums verify dry go release clean
@@ -125,11 +125,10 @@ def table_problems(rows, tags=None):
 
 
 def candidates(rows, names):
-    """the lines for the table [release] of devices/<model>/model.toml: every stock of a model has its candidate, the image is the same one"""
+    """the lines for the table [release] of devices/<model>/model.toml. A model has one image for all of its stocks"""
     out = []
     for m in names:
-        out += ["# devices/%s/model.toml" % m, "candidates = ["]
-        out += ["    '%s %s %s'," % (stock, rows[m]["next"], rows[m]["decision"]) for stock in devices.get(G, m)["vendor_firmware"]] + ["]"]
+        out += ["# devices/%s/model.toml" % m, "candidates = ['%s %s']" % (rows[m]["next"], rows[m]["decision"])]
     return out
 
 
@@ -196,12 +195,9 @@ class Model:
     def do_image(self):
         if not self.images:
             raise Wait("--images, the folder with the signed image")
-        found = [d for d in sorted(os.listdir(self.images)) if d.rsplit("-", 1)[0] == self.code and os.path.isfile(os.path.join(self.images, d, "system.img"))]
-        if not found:
+        src = os.path.join(self.images, self.code)
+        if not os.path.isfile(os.path.join(src, "system.img")):
             raise Absent("its signed image in %s" % self.images)
-        if len(found) > 1:
-            raise Stop("image: %s, which one is it" % " and ".join(found))
-        src = os.path.join(self.images, found[0])
         self.room(ROOM[self.row["way"]] * os.path.getsize(os.path.join(src, "system.img")))
         shutil.rmtree(os.path.dirname(self.image), ignore_errors=True)
         os.makedirs(os.path.dirname(self.image))

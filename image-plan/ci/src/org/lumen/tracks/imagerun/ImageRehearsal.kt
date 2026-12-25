@@ -6,9 +6,8 @@ import java.nio.file.Path
 import kotlin.system.exitProcess
 import org.lumen.tracks.form.FlatJson
 
-/** Models of both ABIs with one and with several stocks, for a rehearsal that is given no inputs. */
-internal val NEUTRAL_PAIRS = mapOf("g0111-v1.3.38" to "arm64", "g0082-v6.15.58" to "arm64", "g0082-v6.15.62" to "arm64", "g0082-v6.15.19" to "arm64", "g0155-v1.1.78" to "arm32", "g0171-v1.2.11" to "arm32",
-    "g0130-v6.16.24" to "arm32", "g0058-v1.7.116" to "arm32-legacy", "kd11cn-1.1.52.6" to "arm64")
+/** Models of every base with their bases, for a rehearsal that is given no inputs. */
+internal val NEUTRAL_MODELS = mapOf("g0111" to "arm64", "g0082" to "arm64", "g0155" to "arm32", "g0171" to "arm32", "g0130" to "arm32", "g0058" to "arm32-legacy", "kd11cn" to "arm64")
 
 /**
  * CHECKOUT PLACE GRADLE FORM REAL RELEASE REVISION: one start of image.yml on this machine, with a Gradle process for every step. With RELEASE = yes every
@@ -24,7 +23,7 @@ fun main(args: Array<String>) {
         need(release != "yes" || real != "yes", "the stages of a release are rehearsed with neutral files alone: with real images their programs would publish")
         need(root.isAbsolute && Files.notExists(root) && Files.isDirectory(root.parent) && root.parent.toRealPath() == root.parent, "the rehearsal needs a new place")
         Files.createDirectory(root)
-        val inputs = if (real == "yes") null else LocalRunner.neutralInputs(Files.createDirectory(root.resolve("inputs")), NEUTRAL_PAIRS)
+        val inputs = if (real == "yes") null else LocalRunner.neutralInputs(Files.createDirectory(root.resolve("inputs")), NEUTRAL_MODELS)
         // One Gradle home for all hosts, as the hosts of one computer have. What the computer gives beside it goes on to the jobs.
         val shared = mapOf("LUMEN_GRADLE_USER_HOME" to "${Files.createDirectory(root.resolve("gradle-home"))}", "LUMEN_OFFLINE" to "yes") +
             System.getenv().filterKeys { it in setOf("LUMEN_GRADLE_USER_HOME", "LUMEN_BUILD_CACHE", "LUMEN_SHARED_CACHE", "LUMEN_OFFLINE", "LUMEN_WORKERS", "LUMEN_IMAGE_POOL", "LUMEN_CACHE", "ANDROID_HOME") }

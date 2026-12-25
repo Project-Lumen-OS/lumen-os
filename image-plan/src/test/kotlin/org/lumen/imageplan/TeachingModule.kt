@@ -30,7 +30,7 @@ internal fun teachingModule(teaching: Path, parent: Path): Path {
  */
 internal fun publishedPackages(module: Path, scratch: Path): Path {
     val codes = PublishedCodes.load(module)
-    val places = Planner.load(module.resolve("registry.toml")).registry.planned().map { it.profile }.distinct().flatMap { profile -> profile.apps.build.map { Triple(profile, it, codes.of(profile, it)) } }
+    val places = Planner.load(module.resolve("registry.toml")).registry.planned().flatMap { profile -> profile.apps.build.map { Triple(profile, it, codes.of(profile, it)) } }
     val rows = places.groupBy { (profile, app, row) -> if (app == "LumenProjector") "Projector-${profile.id}" else "${app.removePrefix("Lumen")}-${(row?.line ?: "*").replace("*", "every")}" }.map { (key, own) ->
         val (_, app, row) = own.first()
         // An app that only test images have never went out and has no row.
@@ -39,5 +39,5 @@ internal fun publishedPackages(module: Path, scratch: Path): Path {
     return Files.writeString(Files.createTempDirectory(scratch.toRealPath(), "table-").resolve(PACKAGES), AppRows.text(rows))
 }
 
-/** The packages that [pair] takes out of a neutral projection, as a stage gets them. */
-internal fun AppProjection.taken(pair: String): PairPackages = jobs.getValue(pair).let { (layout, apks) -> PairPackages(layout, apks) }
+/** The packages that [model] takes out of a neutral projection, as a stage gets them. */
+internal fun AppProjection.taken(model: String): ModelPackages = jobs.getValue(model).let { (layout, apks) -> ModelPackages(layout, apks) }

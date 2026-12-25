@@ -6,7 +6,7 @@ import org.lumen.imageplan.AppLabels
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.Content
 import org.lumen.imageplan.ImageMetadataWriter.VerifiedInventory
-import org.lumen.imageplan.PairPackages
+import org.lumen.imageplan.ModelPackages
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.applabelbind.AppLabelBind
 import org.lumen.imageplan.baseproof.ReviewedSystemBase
@@ -47,7 +47,7 @@ internal enum class PackRouteIssue { CAPABILITIES_DIFFERENT, ROOT_DIFFERENT, SHA
 // Paths can be sensitive; as in the audit, keep them out of the default text.
 internal class PackRouteRejected(val issue: PackRouteIssue, val relativePath: String) : IllegalStateException("pack route: $issue")
 
-/** Issued only by [PackRoute]. Its [labels] can be UNCONFIRMED: some pairs declare no owner and label for their apps. */
+/** Issued only by [PackRoute]. Its [labels] can be UNCONFIRMED: some models declare no owner and label for their apps. */
 internal sealed interface PackChecked {
     val tree: TreeBindReceipt
     val labels: AppLabelBind
@@ -73,7 +73,7 @@ private class Admitted(
 
 /**
  * The one way from unchecked inputs to a tree that may be handed to the archive: a base confirmed for packaging,
- * the reviewed descriptions of its pair, the published producers, the audited stage, then the attributes that the
+ * the reviewed descriptions of its model, the published producers, the audited stage, then the attributes that the
  * audit only compares with the caller's own policy: those of the apps and of every directory they need.
  * Each check keeps its own refusal. The registers come from an independent source and are taken at their word.
  */
@@ -87,11 +87,11 @@ internal class PackRoute(
     /** What [admit] asks of the descriptions before it opens the base or looks at a tree. */
     fun describe(request: PackRequest) = receipts.describe(request.subject, request.input)
 
-    fun admit(request: PackRequest, stage: Path, packages: PairPackages): PackAdmitted {
+    fun admit(request: PackRequest, stage: Path, packages: ModelPackages): PackAdmitted {
         val apps = bind(request).audit(stage, packages)
         val layout = layout(request)
         val checked = attributes(layout, apps.receipt.apks.tree, request)
-        // A pair without a declared owner and label is not completed from the tree or from another pair.
+        // A model without a declared owner and label is not completed from the tree or from another model.
         checked.labels.requireDeclared()
         return Admitted(layout, apps, checked, request.evidence)
     }
@@ -103,7 +103,7 @@ internal class PackRoute(
     }
 
     private fun bind(request: PackRequest) = receipts.bindPackaging(request.subject, request.sources, request.input)
-    private fun layout(request: PackRequest) = AppLayout.resolve(planner, request.subject.model, request.subject.stock)
+    private fun layout(request: PackRequest) = AppLayout.resolve(planner, request.subject.model)
 
     private fun attributes(layout: AppLayout, tree: TreeBindReceipt, request: PackRequest): PackChecked {
         if (!tree.review.allows(request.evidence)) throw PackRouteRejected(CAPABILITIES_DIFFERENT, "")

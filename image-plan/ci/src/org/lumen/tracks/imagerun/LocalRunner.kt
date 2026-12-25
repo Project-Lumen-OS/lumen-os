@@ -20,7 +20,6 @@ import org.lumen.tracks.imageanswers.AnswerRow
 import org.lumen.tracks.pool.Demand
 import org.lumen.tracks.pool.Job
 import org.lumen.tracks.pool.Mode
-import org.lumen.tracks.pool.ModelStock
 import org.lumen.tracks.pool.Origin
 import org.lumen.tracks.pool.PoolInventory
 import org.lumen.tracks.pool.PoolPlanner
@@ -159,10 +158,9 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
             if (button) return rows.withIndex().associate { (i, row) -> row to "github-$number-$name-${i + rows.size}" }
             if (label != IMAGES && label != COMMON) return mapOf(rows.first() to label)
             if (pool.isEmpty()) return rows.take(3).withIndex().associate { (i, row) -> row to "r_${i + 1}" }
-            if (rows.first().get("pair") == null) return rows.zip(pool).associate { (row, host) -> row to host.id }
+            if (rows.first().get("container") == null) return rows.zip(pool).associate { (row, host) -> row to host.id }
             val jobs = rows.mapIndexed { i, row ->
-                val pair = row.get("pair").asString
-                Job("j_$i", ModelStock(pair.substringBefore('-'), pair.substringAfter('-')), Mode.LOCAL_IMAGE, Instant.EPOCH, -i, IMAGE_DEMAND, requiresTrustedRunner = true)
+                Job("j_$i", row.get("model").asString, Mode.LOCAL_IMAGE, Instant.EPOCH, -i, IMAGE_DEMAND, requiresTrustedRunner = true)
             }
             val seen = PoolPlanner(planner).place(Snapshot(Origin.INTERNAL, Instant.EPOCH, jobs, PoolInventory.validated(pool)))
             need(seen.assignments.isNotEmpty(), "no host takes a job: ${seen.blocked.map { it.reason }.distinct()}")
@@ -370,15 +368,15 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
             return file
         }
 
-        /** Neutral inputs for [pairs]: texts in the places of the packages, bases and layer inputs, and a pool of three hosts. */
-        fun neutralInputs(root: Path, pairs: Map<String, String>, releases: List<String> = emptyList(), disk: Long = 100_000): Path {
+        /** Neutral inputs for [models], each with the name of its base: texts in the places of the packages, bases and layer inputs, and a pool of three hosts. */
+        fun neutralInputs(root: Path, models: Map<String, String>, releases: List<String> = emptyList(), disk: Long = 100_000): Path {
             fun put(name: String, text: String) = root.resolve(name).also { Files.createDirectories(it.parent); Files.writeString(it, text) }
             put(NeutralInputs.MARK, "")
-            for (base in pairs.values.distinct()) { put("bases/$base/system.img", "neutral base $base\n"); put("bases/$base/installed-files.json", "[]\n") }
+            for (base in models.values.distinct()) { put("bases/$base/system.img", "neutral base $base\n"); put("bases/$base/installed-files.json", "[]\n") }
             put("draft", "neutral layer input\n").let { draft -> Files.createDirectories(root.resolve("layer")); Files.move(draft, root.resolve("layer").resolve(look(draft).sha256)) }
             neutralPackage(root.resolve("packages/neutral/Neutral.apk"), "neutral")
-            put("pairs.tsv", (listOf(listOf("pair", "base", "base-sha256", "epoch", "uuid", "build", "version")) + pairs.map { (pair, base) ->
-                listOf(pair, base, look(root.resolve("bases/$base/system.img")).sha256, "1230768000", "00000000-0000-0000-0000-000000000001", "neutral", "1.0.10-beta1")
+            put("models.tsv", (listOf(listOf("model", "base", "base-sha256", "epoch", "uuid", "build", "version")) + models.map { (model, base) ->
+                listOf(model, base, look(root.resolve("bases/$base/system.img")).sha256, "1230768000", "00000000-0000-0000-0000-000000000001", "neutral", "1.0.10-beta1")
             }).joinToString("") { it.joinToString("\t", postfix = "\n") })
             put("pool.tsv", "runner\tslots\tmemory-mib\tdisk-mib\n" + (1..3).joinToString("") { "r_$it\t1\t16000\t$disk\n" })
             put("releases.tsv", (listOf("tag\tmodel\tversion\tstate") + releases).joinToString("") { "$it\n" })

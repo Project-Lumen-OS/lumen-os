@@ -60,7 +60,7 @@ internal fun layerFlags(condition: String): Set<String> = condition.split(',', '
 
 /** The keys of models.tsv beside the words, with the shape of a value. */
 internal enum class LayerFact(shape: String) {
-    /** As the records of a pair can name them. */ RECIPE("[a-z][a-z0-9-]*"), BASE("[a-z][a-z0-9-]{0,19}"), /** Of the stock kernel. */ UFFD("yes|no|${LayerModel.UNREAD}"), FLAG("[a-z][a-z0-9_]*"), MARK("# .+"), UUID(".+"), TAG(".+"),
+    /** As the records of an image can name them. */ RECIPE("[a-z][a-z0-9-]*"), BASE("[a-z][a-z0-9-]{0,19}"), /** Of the stock kernel. */ UFFD("yes|no|${LayerModel.UNREAD}"), FLAG("[a-z][a-z0-9_]*"), MARK("# .+"), UUID(".+"), TAG(".+"),
     EPOCH("[1-9][0-9]{0,11}|\\{[a-z]+}"), BUDGET("[1-9][0-9]{0,11}"), LABELS("recipe|contexts");
 
     val key = name.lowercase()

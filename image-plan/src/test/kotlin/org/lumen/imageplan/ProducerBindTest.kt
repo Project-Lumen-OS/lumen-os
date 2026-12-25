@@ -62,7 +62,7 @@ internal class Bench(private val source: Path, private val scratch: Path, privat
     fun projection(): AppProjection = bundle().let { AppProjection(source, it, it.resolveSibling("${it.fileName}-projection")) }
 
     /** Every model has its own package of the Projector. */
-    val models = planner().registry.planned().map { it.profile.id }.distinct().size
+    val models = planner().registry.planned().size
     /** How many packages there are. */
     val packages = Files.readAllLines(table).size - 1
 
@@ -75,7 +75,7 @@ internal class Bench(private val source: Path, private val scratch: Path, privat
     }
 
     /**
-     * Offers each forged record in place of the own one, for every record of every pair. A miss is counted by app
+     * Offers each forged record in place of the own one, for every record of every model. A miss is counted by app
      * and by what happened instead: reaching the absent file is not a refusal.
      */
     fun forge(reason: (ReviewApk) -> String, forged: AppProjection.(ReviewApk) -> List<ReviewApk>): Map<String, Int> {
@@ -92,9 +92,9 @@ internal class Bench(private val source: Path, private val scratch: Path, privat
     }
 
     fun planner() = Planner.load(source.resolve("registry.toml"))
-    /** App, model, stock and package of every place of every pair, by the table. */
+    /** App, model and package of every place of every model, by the table. */
     fun placements(): List<List<String>> = AppRows.parse(PACKAGES, Files.readString(table)).let { rows ->
-        planner().registry.planned().flatMap { pair -> pair.profile.apps.build.map { app -> listOf(app, pair.profile.id, pair.stock, rows.of(pair.profile.id, app).key) } }
+        planner().registry.planned().flatMap { model -> model.apps.build.map { app -> listOf(app, model.id, rows.of(model.id, app).key) } }
     }
 
     private companion object { val twins = listOf("UpdaterB", "UpdaterC", "UpdaterD") }
@@ -115,16 +115,16 @@ private val cases = linkedMapOf<String, (Bench) -> String>(
             check(set.tree(layout, apks.toList()).identity == AppTree(layout, own, CONTROL_TIME).identity)
         }
         val rows = bench.placements()
-        for ((name, model, stock, recipe) in rows) {
-            val (layout, apks) = set.jobs.getValue("$model-$stock")
+        for ((name, model, recipe) in rows) {
+            val (layout, apks) = set.jobs.getValue(model)
             // A package of the test images has its producer and no place in a public tree.
-            val wanted = if (name in layout.declaration.profile.apps.test) emptyList() else listOf(recipe)
-            check(apks.filter { it.app == name }.map { it.recipe } == wanted) { "$name $model $stock" }
+            val wanted = if (name in layout.profile.apps.test) emptyList() else listOf(recipe)
+            check(apks.filter { it.app == name }.map { it.recipe } == wanted) { "$name $model" }
         }
         val placed = set.jobs.values.flatMap { it.second }.map { it.recipe }.toSet()
         // Only a test image has the others.
-        check(set.producers.keys - placed == rows.filter { (app, model) -> app in bench.planner().registry.profiles.getValue(model).apps.test }.map { it[3] }.toSet() - placed)
-        "pairs=${set.jobs.size} records=${set.jobs.values.sumOf { it.second.size }} packages=${set.producers.size} placed=${placed.size} rows=${rows.size}"
+        check(set.producers.keys - placed == rows.filter { (app, model) -> app in bench.planner().registry.profiles.getValue(model).apps.test }.map { it[2] }.toSet() - placed)
+        "models=${set.jobs.size} records=${set.jobs.values.sumOf { it.second.size }} packages=${set.producers.size} placed=${placed.size} rows=${rows.size}"
     },
     // What apps.tsv and the directory say about each other, and about this registry.
     "table" to { bench ->
@@ -145,13 +145,13 @@ private val cases = linkedMapOf<String, (Bench) -> String>(
         refused("apps.tsv line 2: no SHA-256", row("DsuInstall") { it.replace(Regex("[0-9a-f]{64}"), "0") })
         refused("apps.tsv line 2: 9 cells are needed", row("DsuInstall") { it.substringBeforeLast('\t') })
         refused("apps.tsv: DsuInstall is not finished") { edit(it) { all -> all.map { line -> line.split('\t').take(6).joinToString("\t") } } }
-        // The packages of one model are enough for its own pairs, and for the others it is said what they lack.
+        // The packages of one model are enough for itself, and for the others it is said what they lack.
         val one = bench.bundle()
         edit(one) { all -> all.filterIndexed { index, line -> index == 0 || "g0082" in line.split('\t')[5].split(',') || Files.deleteIfExists(one.resolve(line.substringBefore('\t') + ".apk")).not() } }
         val some = AppProjection(bench.planner(), one, one.resolveSibling("unused"))
-        check(some.jobs.keys.isNotEmpty() && some.jobs.keys.all { it.startsWith("g0082-") } && some.packages(some.jobs.keys.first()).isNotEmpty())
-        rejects("the packages of eye000-v1.0.1 are not complete: there is no package of LumenEyeGuard for eye000") { some.packages("eye000-v1.0.1") }
-        rejects("the packages of held000-v1.0.1 are not complete: no such pair can be built") { some.packages("held000-v1.0.1") }
+        check(some.jobs.keys == setOf("g0082") && some.packages("g0082").isNotEmpty())
+        rejects("the packages of eye000 are not complete: there is no package of LumenEyeGuard for eye000") { some.packages("eye000") }
+        rejects("the packages of held000 are not complete: no such model can be built") { some.packages("held000") }
         "refused=10"
     },
     // The right name and the variant's own valid pin. Four Updater recipes even share one pin.
@@ -201,7 +201,7 @@ private val cases = linkedMapOf<String, (Bench) -> String>(
         }
         "lists=${set.jobs.size * 5} swapped=$swapped"
     },
-    "pairs" to { bench ->
+    "models" to { bench ->
         val set = bench.withoutFiles()
         var refused = 0
         var same = 0
@@ -223,9 +223,8 @@ private val cases = linkedMapOf<String, (Bench) -> String>(
         val set = bench.withoutFiles()
         val planner = bench.planner()
         for ((layout, apks) in set.jobs.values) {
-            val row = layout.declaration
-            val revised = AppLayout.resolve(planner, row.profile.id, row.stock,
-                revisions = mapOf(row.profile.capabilities.component to 2))
+            val revised = AppLayout.resolve(planner, layout.profile.id,
+                revisions = mapOf(layout.profile.capabilities.component to 2))
             check(revised.required == layout.required && revised.identity != layout.identity)
             rejects("unreviewed app layout") { set.tree(revised, apks) }
         }
@@ -254,7 +253,7 @@ private val cases = linkedMapOf<String, (Bench) -> String>(
         check(accepted > 0)
         "accepted=$accepted"
     },
-    // The trees of all pairs as a stage makes them, and every damage to them or to their inventory. The root belongs to the caller, so this one has to make it private.
+    // The trees of all models as a stage makes them, and every damage to them or to their inventory. The root belongs to the caller, so this one has to make it private.
     "staged" to { bench ->
         val set = bench.projection()
         createPrivateDirectory(set.root)
@@ -276,7 +275,7 @@ private val cases = linkedMapOf<String, (Bench) -> String>(
         Files.setLastModifiedTime(item, time)
         rejects("tree digest mismatch") { tree.verify(dir) }
         rejects("unsafe or occupied output") { tree.prepare(dir) }
-        "pairs=${set.jobs.size}"
+        "models=${set.jobs.size}"
     },
 )
 

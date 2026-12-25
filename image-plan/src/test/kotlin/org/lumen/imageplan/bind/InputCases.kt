@@ -43,20 +43,20 @@ private infix fun InputReceiptPart.has(problem: InputReceiptProblem) = InputRece
 /** One base image as a file, before anybody speaks of a tree: its bytes against the reviewed row, and then its three documents. */
 internal class InputCases(private val lab: BindLab) {
     private val registry = lab.planner.registry
-    private val pair = lab.layout.pair
+    private val model = lab.layout.model
 
     private val payload = ByteArray(150_007) { (it % 251).toByte() }
     private val changed = payload.copyOf().also { it[it.lastIndex] = (it.last().toInt() xor 1).toByte() }
     private fun placed(name: String = "neutral.bin"): Path = Files.write(lab.fresh().resolve(name), payload)
-    private fun row(pair: Pair<String, String> = this.pair, sha: String = ORIGINAL) = ReviewedSystemBase(pair.first, pair.second, NEUTRAL_SOURCE, sha)
+    private fun row(model: String = this.model, sha: String = ORIGINAL) = ReviewedSystemBase(model, NEUTRAL_SOURCE, sha)
 
     /** [change] is made after the same proof has passed on the same path. */
     private fun MutableMap<String, () -> Unit>.proof(case: String, status: BaseProofStatus, reason: BaseProofReason, sha: String? = null,
-        rows: List<ReviewedSystemBase> = listOf(row()), pair: Pair<String, String> = this@InputCases.pair, source: String? = NEUTRAL_SOURCE,
+        rows: List<ReviewedSystemBase> = listOf(row()), model: String = this@InputCases.model, source: String? = NEUTRAL_SOURCE,
         change: ((Path) -> Unit)? = null, input: () -> Path? = { placed() }) = put(case) {
         val proof = SystemBaseProof(registry, rows)
         val file = input()
-        fun expect(result: BaseProofResult) = proof.verify(pair.first, pair.second, source, file).let { check(it == result) { "got $it; expected $result" } }
+        fun expect(result: BaseProofResult) = proof.verify(model, source, file).let { check(it == result) { "got $it; expected $result" } }
         if (change != null) {
             expect(BaseProofResult(VERIFIED, FULL_SHA256_MATCH, ORIGINAL))
             change(checkNotNull(file))
@@ -64,7 +64,7 @@ internal class InputCases(private val lab: BindLab) {
         expect(BaseProofResult(status, reason, sha))
     }
 
-    /** A base is accepted only by a reviewed pair, source and complete SHA-256. */
+    /** A base is accepted only by a reviewed model, source and complete SHA-256. */
     private val proofs = buildMap<String, () -> Unit> {
         proof("exact-multi-buffer", VERIFIED, FULL_SHA256_MATCH, ORIGINAL)
         proof("changed-tail-same-path-size-time", DIGEST_MISMATCH, FULL_SHA256_MISMATCH, CHANGED, change = { file ->
@@ -80,12 +80,8 @@ internal class InputCases(private val lab: BindLab) {
         proof("no-source-id", UNCONFIRMED_ORIGIN, SOURCE_ID_NOT_DECLARED, source = null)
         proof("source-id-is-literal", UNCONFIRMED_ORIGIN, NO_REVIEWED_BINDING, source = NEUTRAL_SOURCE.uppercase())
         proof("declaration-only", UNCONFIRMED_ORIGIN, NO_REVIEWED_BINDING, rows = emptyList())
-        val (model, stock) = pair
-        proof("foreign-stock-binding-same-bytes", UNCONFIRMED_ORIGIN, NO_REVIEWED_BINDING, pair = lab.layouts.first { it.pair.first == model && it.pair != pair }.pair)
-        val (one, two) = lab.layouts.groupBy { it.pair.second }.values.first { it.size > 1 }.map { it.pair }
-        proof("foreign-model-binding-same-stock-and-bytes", UNCONFIRMED_ORIGIN, NO_REVIEWED_BINDING, rows = listOf(row(one)), pair = two)
-        proof("stock-literal-required", UNCONFIRMED_ORIGIN, UNKNOWN_SELECTION, pair = model to stock.removePrefix("v"))
-        proof("model-literal-required", UNCONFIRMED_ORIGIN, UNKNOWN_SELECTION, pair = model.uppercase() to stock)
+        proof("foreign-model-binding-same-bytes", UNCONFIRMED_ORIGIN, NO_REVIEWED_BINDING, rows = listOf(row("g0171")), model = "twin000")
+        proof("model-literal-required", UNCONFIRMED_ORIGIN, UNKNOWN_SELECTION, model = model.uppercase())
         for ((case, sha) in listOf("matching-prefix" to ORIGINAL.take(12), "git-sha" to "a".repeat(40), "nonhex-64" to "z".repeat(64),
             "digest-with-space" to " $ORIGINAL")) proof(case, UNCONFIRMED_ORIGIN, INVALID_REVIEWED_SHA256, rows = listOf(row(sha = sha)))
         proof("ambiguous-origin", UNCONFIRMED_ORIGIN, AMBIGUOUS_BINDING, rows = listOf(row(), row(sha = FOREIGN)))
@@ -94,16 +90,16 @@ internal class InputCases(private val lab: BindLab) {
         proof("parent-symlink", FILE_UNUSABLE, NON_CANONICAL_PATH) {
             placed().let { Files.createSymbolicLink(lab.fresh().resolve("parent-link"), it.parent).resolve(it.fileName) }
         }
-        proof("hold-is-not-eligible-even-with-bytes", UNCONFIRMED_ORIGIN, IMAGE_HELD, rows = listOf(row(lab.held)), pair = lab.held)
-        val live = lab.layouts.first { it.declaration.boundary == Boundary.LIVE_ONLY }.pair
-        proof("live-only-checks-bytes-not-authorization", VERIFIED, FULL_SHA256_MATCH, ORIGINAL, rows = listOf(row(live)), pair = live)
+        proof("hold-is-not-eligible-even-with-bytes", UNCONFIRMED_ORIGIN, IMAGE_HELD, rows = listOf(row(lab.held)), model = lab.held)
+        val live = lab.layouts.first { it.profile.boundary == Boundary.LIVE_ONLY }.model
+        proof("live-only-checks-bytes-not-authorization", VERIFIED, FULL_SHA256_MATCH, ORIGINAL, rows = listOf(row(live)), model = live)
     }
 
-    /** One neutral build: its sources, its image and the documents issued for exactly that image. The pair may be one that has no layout. */
+    /** One neutral build: its sources, its image and the documents issued for exactly that image. The model may be one that has no layout. */
     private inner class Build(tag: String, val inputs: List<SourceInput>, sourceId: String = NEUTRAL_SOURCE,
-        pair: Pair<String, String> = this@InputCases.pair, text: String = "neutral image $tag") {
+        model: String = this@InputCases.model, text: String = "neutral image $tag") {
         val image: Path = Files.writeString(lab.fresh().resolve("image-$tag"), text, CREATE_NEW)
-        val subject = InputSubject(pair.first, pair.second, sourceId, digest(text))
+        val subject = InputSubject(model, sourceId, digest(text))
         val revisionId = checkNotNull(InputRevision.id(inputs))
         val inventory = digest("inventory of $tag")
         val books = books(subject, inputs, inventory)
@@ -146,13 +142,13 @@ internal class InputCases(private val lab: BindLab) {
         // What SystemBaseProof answers on its own. Correct for bytes, and the reason for a second check.
         "proof-alone" to {
             val (a, b) = two()
-            fun row(s: InputSubject, sha: String = s.imageSha256) = ReviewedSystemBase(s.model, s.stock, s.sourceId, sha)
+            fun row(s: InputSubject, sha: String = s.imageSha256) = ReviewedSystemBase(s.model, s.sourceId, sha)
             fun reason(rows: List<ReviewedSystemBase>, s: InputSubject, file: Path) =
-                SystemBaseProof(registry, rows).verify(s.model, s.stock, s.sourceId, file).reason
+                SystemBaseProof(registry, rows).verify(s.model, s.sourceId, file).reason
             // Two images of one ID cannot both be reviewed: even the right file is refused.
             for (build in listOf(a, b)) check(reason(listOf(row(a.subject), row(b.subject)), build.subject, build.image) == AMBIGUOUS_BINDING)
-            // For two pairs of one ID, rows swapped together with the files are accepted.
-            val c = Build("c", sources(), pair = lab.layouts.first { it.pair.first != pair.first }.pair)
+            // For two models of one ID, rows swapped together with the files are accepted.
+            val c = Build("c", sources(), model = lab.layouts.first { it.model != model }.model)
             val swapped = listOf(row(a.subject, c.subject.imageSha256), row(c.subject, a.subject.imageSha256))
             check(reason(swapped, a.subject, a.image) == FULL_SHA256_MISMATCH)
             check(reason(swapped, a.subject, c.image) == FULL_SHA256_MATCH)
@@ -310,10 +306,10 @@ internal class InputCases(private val lab: BindLab) {
             refuse(a.books.copy(uses = listOf(packaging.copy(revisionId = digest("earlier")))), a.subject, a.presented, USE has DIFFERENT_REVISION)
         },
         "held-model" to {
-            // Complete documents do not lift a hold or invent a stock.
-            val a = Build("a", sources(), pair = lab.held)
+            // Complete documents do not lift a hold or invent a model.
+            val a = Build("a", sources(), model = lab.held)
             refuseImage(a.books, a.subject, a.presented, IMAGE_HELD)
-            val b = Build("b", sources(), pair = pair.first to "v0.0.1")
+            val b = Build("b", sources(), model = "g0000")
             refuseImage(b.books, b.subject, b.presented, UNKNOWN_SELECTION)
         },
         "frozen-records" to {

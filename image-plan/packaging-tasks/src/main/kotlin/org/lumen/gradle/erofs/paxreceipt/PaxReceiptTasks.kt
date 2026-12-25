@@ -45,14 +45,14 @@ abstract class PaxReceiptVerify : DefaultTask() {
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
     abstract val layoutRecord: RegularFileProperty
 
-    /** Layout, base and partition that the approved plan gives [pairId]. */
+    /** Layout, base and partition that the approved plan gives [modelId]. */
     @get:Nested abstract val plan: PackWirePlanInput
 
     /** Record of packwirePrepare. */
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
     abstract val packwireRecord: RegularFileProperty
 
-    @get:Input abstract val pairId: Property<String>
+    @get:Input abstract val modelId: Property<String>
     @get:Input abstract val epochSeconds: Property<Long>
 
     /** The reference declared for /60, from that declaration and not from the receipt. */
@@ -81,27 +81,27 @@ abstract class PaxReceiptVerify : DefaultTask() {
         val binding = PaxReceiptContract.verify(directory.toPath(), PaxReceiptInputs(
             path(inventory), path(declarations), path(fsConfig), path(fileContexts), path(layoutRecord),
             plan.current(layoutRecord), path(packwireRecord),
-            pairId.get(), epochSeconds.get(), archiveSha256.orNull))
-        logger.lifecycle("PAXRECEIPT pair=${pairId.get()} layout=${binding.layoutId} entries=${binding.entries} " +
+            modelId.get(), epochSeconds.get(), archiveSha256.orNull))
+        logger.lifecycle("PAXRECEIPT model=${modelId.get()} layout=${binding.layoutId} entries=${binding.entries} " +
             "size=${binding.archiveSize} archive=${binding.archiveSha256} approval=none")
     }
 }
 
 /**
- * Registers paxReceiptVerify_<pair>. [metadata] writes the inventory, the declarations, both metadata files and the
- * layout record of this pair, [paxstream] is its /60 task and [packwire] its packwirePrepare. [plan] writes the approved
- * plan of the pair as its only output and runs without the other three. [chain] stands before the pair in the name, as in registerPackWire.
+ * Registers paxReceiptVerify_<model>. [metadata] writes the inventory, the declarations, both metadata files and the
+ * layout record of this model, [paxstream] is its /60 task and [packwire] its packwirePrepare. [plan] writes the approved
+ * plan of the model as its only output and runs without the other three. [chain] stands before the model in the name, as in registerPackWire.
  */
 fun Project.registerPaxReceipt(
-    pairId: String, plan: TaskProvider<out Task>,
+    modelId: String, plan: TaskProvider<out Task>,
     metadata: TaskProvider<out Task>, paxstream: TaskProvider<out Task>, packwire: TaskProvider<out Task>,
     chain: String = "", configure: Action<PaxReceiptVerify>,
 ): TaskProvider<PaxReceiptVerify> =
-    tasks.register("paxReceiptVerify_" + (chain + pairId).replace(Regex("[-.]"), "_"), PaxReceiptVerify::class.java) {
+    tasks.register("paxReceiptVerify_" + (chain + modelId).replace(Regex("[-.]"), "_"), PaxReceiptVerify::class.java) {
         it.group = "verification"
-        it.description = "Check that the PAX archive of $pairId belongs to the current inventory, not an approval"
-        it.pairId.set(pairId)
-        it.pairId.disallowChanges()
+        it.description = "Check that the PAX archive of $modelId belongs to the current inventory, not an approval"
+        it.modelId.set(modelId)
+        it.modelId.disallowChanges()
         it.plan.bind(plan, layout)
         it.bindProducers(metadata, paxstream, packwire)
         configure.execute(it)

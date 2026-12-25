@@ -55,7 +55,7 @@ internal object PackHandoff {
     fun export(layout: AppLayout, receipt: TreeBindReceipt, evidence: VerifiedInventory, destination: Path, container: PackContainer = PackContainer.EROFS): PaxExportReceipt {
         val tree = requireNotNull(receipt.checked.tree) { "an audit without its tree" }
         val key = receipt.review.key
-        require(key.model == layout.declaration.profile.id && key.stock == layout.declaration.stock) { "audit of another pair" }
+        require(key.model == layout.profile.id) { "audit of another model" }
         val binding = tree.binding.run { ImageMetadataWriter.Binding(layoutId, baseArtifactSha256, partition) }
         require(key.binding == tree.binding && evidence.binding == binding) { "evidence of another tree" }
         // The files were verified under the census of the audit. Capability evidence has to describe the same one.
@@ -74,7 +74,7 @@ internal object PackHandoff {
     /** Compares every node of the finished archive with the audited tree. */
     fun check(layout: AppLayout, receipt: TreeBindReceipt, evidence: VerifiedInventory, archives: Path): PackReadCompare.Report {
         val key = receipt.review.key
-        val packed = PackManifestPacked(key.model, key.stock, key.binding, recorded(archives.resolve(PaxStreamArchive.RECEIPT)))
+        val packed = PackManifestPacked(key.model, key.binding, recorded(archives.resolve(PaxStreamArchive.RECEIPT)))
         val reference = PackManifest.reference(layout, receipt, evidence, packed)
         return PackReadCompare.compare(reference, readback(archives.resolve(PaxStreamArchive.ARCHIVE), key.binding.partition))
     }
@@ -120,12 +120,12 @@ internal object PackHandoff {
     ): PackReadCompare.Report =
         checkImage(layout, receipt, evidence, recorded) { partition -> LargeFile.open(image).use { readback(it, partition, profile, seen) } }
 
-    /** The pair, the tree and the recorded digest are accepted before [read] touches the image. */
+    /** The model, the tree and the recorded digest are accepted before [read] touches the image. */
     private fun checkImage(
         layout: AppLayout, receipt: TreeBindReceipt, evidence: VerifiedInventory, recorded: String?, read: (String) -> PackReadCompare.Readback,
     ): PackReadCompare.Report {
         val key = receipt.review.key
-        val packed = PackManifestPacked(key.model, key.stock, key.binding, recorded)
+        val packed = PackManifestPacked(key.model, key.binding, recorded)
         return PackReadCompare.compare(PackManifest.reference(layout, receipt, evidence, packed), read(key.binding.partition))
     }
 

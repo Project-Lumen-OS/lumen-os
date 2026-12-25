@@ -78,12 +78,12 @@ internal class PackWireSource(
 ) {
     fun bind(): PackWireBinding {
         require(SHA256.matches(mkfsSha256) && SHA256.matches(fsckSha256)) { "Invalid declared executable SHA-256" }
-        val plan = PackWirePlan.read(planRecord, identity.target.pairId)
+        val plan = PackWirePlan.read(planRecord, identity.target.modelId)
         val fsBytes = readPlain(fsConfig)
         val contextBytes = readPlain(fileContexts)
         val layout = requireNotNull(PACKWIRE_LAYOUT.matchEntire(readPlain(layoutRecord).decodeToString())) { "Invalid layout record" }
-        val (pairId, layoutId, base, partition, fsHash, contextHash) = layout.destructured
-        plan.requireLayout(pairId, layoutId, base, partition)
+        val (modelId, layoutId, base, partition, fsHash, contextHash) = layout.destructured
+        plan.requireLayout(modelId, layoutId, base, partition)
         require(sha256(fsBytes) == fsHash) { "fs_config does not belong to this layout record" }
         require(sha256(contextBytes) == contextHash) { "file_contexts does not belong to this layout record" }
 
@@ -122,7 +122,7 @@ internal fun packWireCensus(tree: Path): String =
 private val SHA256 = Regex("[0-9a-f]{64}")
 /** layout.txt as PackWireLayout of the planner writes it. The reader of the receipt takes it from here too. */
 internal val PACKWIRE_LAYOUT = Regex(
-    "schema=packwire-layout-v1\npairId=(.+)\nlayoutId=([0-9a-f]{64})\nbaseArtifactSha256=([0-9a-f]{64})\n" +
+    "schema=packwire-layout-v1\nmodelId=(.+)\nlayoutId=([0-9a-f]{64})\nbaseArtifactSha256=([0-9a-f]{64})\n" +
         "partition=([a-z][a-z0-9_]*)\nfsConfigSha256=([0-9a-f]{64})\nfileContextsSha256=([0-9a-f]{64})\n"
 )
 

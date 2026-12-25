@@ -167,12 +167,12 @@ internal val linkGates: Map<String, GatesLab.() -> Unit> = linkedMapOf(
         Files.copy(before.record, tasks.record, REPLACE_EXISTING)
         refused(WIRE_STALE) { tasks.requireMetadata() }
     },
-    "wire-pair" to {
+    "wire-model" to {
         val now = deliver()
         val other = deliver(SECOND)
-        refused(FOREIGN_PAIR) { wire(now, other.pair, other.plan) }
-        refused(FOREIGN_PAIR) { wire(now, layout = other.layout) }
-        refused(FOREIGN_PAIR) { wire(now, fsConfig = other.document("fs_config"), fileContexts = other.document("file_contexts"), layout = other.layout) }
+        refused(FOREIGN_MODEL) { wire(now, other.model, other.plan) }
+        refused(FOREIGN_MODEL) { wire(now, layout = other.layout) }
+        refused(FOREIGN_MODEL) { wire(now, fsConfig = other.document("fs_config"), fileContexts = other.document("file_contexts"), layout = other.layout) }
         val tasks = prepared(now)
         Files.copy(prepared(other).record, tasks.record, REPLACE_EXISTING)
         refused(WIRE_STALE) { tasks.requireMetadata() }
@@ -254,7 +254,7 @@ internal val linkGates: Map<String, GatesLab.() -> Unit> = linkedMapOf(
         refused(recorded("fileContextsSha256")) { receipt(now, record = label.record) }
     },
 
-    // Every single input from the previous review of the same pair, in which one link was different throughout.
+    // Every single input from the previous review of the same model, in which one link was different throughout.
     "receipt-stale" to {
         val now = deliver()
         val before = deliver(change = only(LINK) { it.to(OTHER_TARGET).with { copy(gid = 7, label = TOOL_LABEL) } })
@@ -273,22 +273,22 @@ internal val linkGates: Map<String, GatesLab.() -> Unit> = linkedMapOf(
         editLine(now.archives.resolve("receipt.tsv"), "reference\t") { cell(it, 1, reference) }
         refused("Archive differs from the consumer reference") { receipt(now, reference = reference) }
     },
-    "receipt-pair" to {
+    "receipt-model" to {
         val now = deliver()
         val other = deliver(SECOND)
-        // The links of both pairs are the same, so nothing about them can tell the pairs apart.
+        // The links of both models are the same, so nothing about them can tell the models apart.
         val links = listOf(now, other).map { d -> d.nodes().filter { it[2] == "symlink" } }
         check(links[0] == links[1] && links[0].size == 2)
-        refused(FOREIGN_PAIR) { receipt(now, pair = other.pair, plan = other.plan) }
-        refused(FOREIGN_PAIR) { receipt(now, layout = other.layout) }
-        refused(FOREIGN_PAIR) { receipt(other, pair = now.pair, plan = now.plan) }
+        refused(FOREIGN_MODEL) { receipt(now, model = other.model, plan = other.plan) }
+        refused(FOREIGN_MODEL) { receipt(now, layout = other.layout) }
+        refused(FOREIGN_MODEL) { receipt(other, model = now.model, plan = now.plan) }
         refused("inventory 'layout' does not match the layout record") { receipt(now, inventory = other.document("inventory.tsv")) }
         refused("declarations 'layout' does not match the layout record") { receipt(now, declarations = other.document("declarations.tsv")) }
         refused(recorded("layoutId")) { receipt(now, record = other.record) }
         refused(receipted("inventory")) { receipt(now, other.archives) }
         val (mine, theirs) = listOf(now, other).map { it.nodes() }
         val first = mine.zip(theirs).first { (a, b) -> a != b }
-        check(first.first[1] == first.second[1]) { "the pairs differ in more than the content of their apps" }
+        check(first.first[1] == first.second[1]) { "the models differ in more than the content of their apps" }
         refused(now.differs(first.first[1], "content")) { receipt(now, forged(now, other.tar())) }
     },
 )

@@ -16,13 +16,13 @@ internal val IMAGE_DEMAND = Demand(memoryMib = 3072, diskMib = IMAGE_DISK_MIB)
 internal val SHARED_DEMAND = Demand(memoryMib = 3072, diskMib = 6144)
 
 /**
- * What is known about one pair before its image is made: the name of its base, and what the image will say about itself. A value that follows from its recipe
+ * What is known about one model before its image is made: the name of its base, and what the image will say about itself. A value that follows from its recipe
  * is [LATER] here, and the image says it.
  */
-internal data class PairFacts(val base: String, val baseSha256: String, val epoch: String, val uuid: String, val build: String)
+internal data class ModelFacts(val base: String, val baseSha256: String, val epoch: String, val uuid: String, val build: String)
 
 /**
- * The inputs of a rehearsal: neutral files in the place of everything that a checkout makes, so the whole workflow runs in seconds and without an image. pairs.tsv,
+ * The inputs of a rehearsal: neutral files in the place of everything that a checkout makes, so the whole workflow runs in seconds and without an image. models.tsv,
  * pool.tsv, releases.tsv, packages, bases/NAME with system.img and installed-files.json, and layer with one file for each SHA-256. The file [MARK] says what they
  * are. They are refused in GitHub Actions, and a real image is only made from a checkout, see [CheckoutInputs].
  */
@@ -36,21 +36,21 @@ internal class NeutralInputs(val root: Path, env: Map<String, String>) : ImageIn
         need("GITHUB_ACTIONS" !in env, "inputs of a rehearsal in GitHub Actions")
     }
 
-    override val pairs: Map<String, PairFacts> by lazy {
-        val rows = listed(root.resolve("pairs.tsv"), "pair", "base", "base-sha256", "epoch", "uuid", "build", "version")
+    override val models: Map<String, ModelFacts> by lazy {
+        val rows = listed(root.resolve("models.tsv"), "model", "base", "base-sha256", "epoch", "uuid", "build", "version")
         rows.associate { row ->
-            val facts = PairFacts(row.getValue("base"), row.getValue("base-sha256"), row.getValue("epoch"), row.getValue("uuid"), row.getValue("build"))
-            need(row.getValue("pair").matches(PAIR) && facts.base.matches(BASE) && facts.baseSha256.matches(SHA) && facts.epoch.matches(EPOCH) && (facts.uuid == "-" || facts.uuid.matches(UUID)) &&
-                facts.build.matches(TAG) && row.getValue("version").matches(TAG), "pairs.tsv has a damaged row")
-            versions[row.getValue("pair")] = row.getValue("version")
-            row.getValue("pair") to facts
-        }.also { need(it.size == rows.size, "pairs.tsv names a pair twice") }
+            val facts = ModelFacts(row.getValue("base"), row.getValue("base-sha256"), row.getValue("epoch"), row.getValue("uuid"), row.getValue("build"))
+            need(row.getValue("model").matches(MODEL) && facts.base.matches(BASE) && facts.baseSha256.matches(SHA) && facts.epoch.matches(EPOCH) && (facts.uuid == "-" || facts.uuid.matches(UUID)) &&
+                facts.build.matches(TAG) && row.getValue("version").matches(TAG), "models.tsv has a damaged row")
+            versions[row.getValue("model")] = row.getValue("version")
+            row.getValue("model") to facts
+        }.also { need(it.size == rows.size, "models.tsv names a model twice") }
     }
 
     override val releasesFile: Path get() = root.resolve("releases.tsv")
     override val poolFile: Path get() = root.resolve("pool.tsv")
 
-    override fun version(pair: String): String = (pairs[pair] ?: refuse("no neutral inputs of this pair")).let { versions.getValue(pair) }
+    override fun version(model: String): String = (models[model] ?: refuse("no neutral inputs of this model")).let { versions.getValue(model) }
 
     fun base(name: String): Path = root.resolve("bases").resolve(name).resolve("system.img")
     fun buildList(name: String): Path = root.resolve("bases").resolve(name).resolve("installed-files.json")

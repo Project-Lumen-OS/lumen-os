@@ -26,11 +26,11 @@ internal class PackExt4Facts(val uuid: String, val head: Map<String, List<String
 internal object PackExt4 {
     /**
      * Compares every node of an image with the audited tree. [recorded] is the digest that its packer reported, never one computed
-     * from [image] here. The pair, the tree and that digest are accepted before the image is touched. [seen] gets the rest.
+     * from [image] here. The model, the tree and that digest are accepted before the image is touched. [seen] gets the rest.
      */
     fun check(layout: AppLayout, receipt: TreeBindReceipt, evidence: VerifiedInventory, recorded: String?, image: Path, seen: (PackExt4Facts) -> Unit = {}): PackReadCompare.Report {
         val key = receipt.review.key
-        val reference = PackManifest.reference(layout, receipt, evidence, PackManifestPacked(key.model, key.stock, key.binding, recorded))
+        val reference = PackManifest.reference(layout, receipt, evidence, PackManifestPacked(key.model, key.binding, recorded))
         val (head, census) = LargeFile.open(image).use(Ext4Seen::read)
         seen(PackExt4Facts("${census.uuid}", head, census))
         // Every used inode has as many names as it claims, or the reader refuses. So the inodes in use that are no reserved ones are the nodes.

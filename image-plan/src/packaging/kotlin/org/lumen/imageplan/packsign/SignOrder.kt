@@ -14,7 +14,7 @@ internal class SignOrderRow(val path: String, val kind: String, val role: String
  *     certificate   role   SHA-256 of the certificate          for each role that a row below has
  *     path   kind   role   sha256   size   inner               then one row for each file, sorted by the path
  *
- * One image serves every stock of a model, so there is one order for all of them. reviewSha256 is the digest of delta.tsv, which reviewDraft writes: every path that differs from the base.
+ * reviewSha256 is the digest of delta.tsv, which reviewDraft writes: every path that differs from the base.
  */
 internal class SignOrder(val model: String, head: List<Pair<String, String>>, certificates: Map<String, SignCertificate>, val rows: List<SignOrderRow>) {
     val certificates: Map<String, SignCertificate> = rows.flatMap { row -> row.inner.values + listOfNotNull(row.role.takeIf { row.kind == SignSeen.APK }) }.toSortedSet().associateWith(certificates::getValue)

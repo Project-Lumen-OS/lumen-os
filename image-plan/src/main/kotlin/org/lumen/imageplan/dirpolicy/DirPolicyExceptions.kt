@@ -28,9 +28,7 @@ internal class DirPolicyExceptions private constructor(private val entries: Map<
             val result = mutableMapOf<Pair<String, String>, DirPolicyException>()
             for (entry in entries) {
                 val profile = requireNotNull(planner.registry.profiles[entry.model]) { "exception for an unknown profile" }
-                require(profile.versions.all { stock ->
-                    dirPolicyDirectories(AppLayout.resolve(planner, profile.id, stock)).any { it.path == entry.path }
-                }) { "exception outside application directories" }
+                require(dirPolicyDirectories(AppLayout.resolve(planner, profile.id)).any { it.path == entry.path }) { "exception outside application directories" }
                 val attributes = entry.attributes
                 require(attributes.fields().size == DirPolicyField.entries.size && mode.matches(attributes.mode)) {
                     "incomplete exception attributes"

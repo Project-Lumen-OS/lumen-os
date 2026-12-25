@@ -4,7 +4,7 @@ package org.lumen.imageplan.receiptbind
 import java.nio.file.Path
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.Content
-import org.lumen.imageplan.PairPackages
+import org.lumen.imageplan.ModelPackages
 import org.lumen.imageplan.PrepackTreeAudit.ApprovedDelta
 import org.lumen.imageplan.apkdelta.ApkDelta
 import org.lumen.imageplan.apkdelta.ApkDeltaReceipt
@@ -21,8 +21,8 @@ import org.lumen.imageplan.treebind.TreeBindInput
 internal sealed interface PackagingBound {
     val input: ConfirmedInput
 
-    /** [ProjectionBind.audit] with the delta given to the bind: the apps are the finished packages of the pair. */
-    fun audit(stage: Path, packages: PairPackages): PackagingAudit
+    /** [ProjectionBind.audit] with the delta given to the bind: the apps are the finished packages of the model. */
+    fun audit(stage: Path, packages: ModelPackages): PackagingAudit
 
     /**
      * [ApkDelta.audit] for contents that no producer stands behind, such as those of a neutral tree. The tree is
@@ -47,9 +47,9 @@ private class PackagingSession(
 ) : PackagingBound {
     override val input get() = bound.input
 
-    override fun audit(stage: Path, packages: PairPackages): PackagingAudit {
-        // The pair is the confirmed one. Nobody can name another here.
-        require(packages.layout.declaration.run { profile.id to stock } == bound.input.subject.run { model to stock }) { "packages of another pair" }
+    override fun audit(stage: Path, packages: ModelPackages): PackagingAudit {
+        // The model is the confirmed one. Nobody can name another here.
+        require(packages.layout.profile.id == bound.input.subject.model) { "packages of another model" }
         return PackagingAudited(bound.input, ProjectionBind.audit(packages, bound.tree, stage, delta))
     }
 

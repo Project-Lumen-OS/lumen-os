@@ -8,16 +8,15 @@ import java.security.Security
 import java.util.HexFormat
 import org.lumen.imageplan.AppLabels
 import org.lumen.imageplan.AppLayout
-import org.lumen.imageplan.Boundary
-import org.lumen.imageplan.Declaration
+import org.lumen.imageplan.Decision
 import org.lumen.imageplan.PackageIdentity
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.PrepackTreeAudit.Node
+import org.lumen.imageplan.Profile
 import org.lumen.imageplan.PublishedCodes
 import org.lumen.imageplan.Reviewed
 import org.lumen.imageplan.StandIns
 import org.lumen.imageplan.Target
-import org.lumen.imageplan.allowing
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.imagepolicy.ImagePolicy
 import org.lumen.imageplan.PACKAGES
@@ -37,17 +36,18 @@ import org.lumen.imageplan.systemlayer.sister
 // Faults of every kind in the neutral tables of LayerDesk, more than one at a time, and all of them have to be named with their lines
 // in one run. Then the neutral base of PackInputsTest for the trees. No real table, base, package or record is read here.
 private const val MODEL = "g0111"
+/** Another real model with the same recipe and the same apps. */
+private const val SECOND = "h0061"
 
 private class MatrixLab(val module: Path, private val scratch: Path) {
     /** The packages of the real models, see [publishedPackages]. */
     val table: Path = publishedPackages(module, scratch)
     val planner = Planner.load(module.resolve("registry.toml"))
-    val own = planner.registry.matrix().filter { it.profile.id == MODEL }.map { it.copy(profile = it.profile.copy(recipe = "neutral")) }
-    fun pairs(model: String) = planner.registry.matrix().filter { it.profile.id == model }
-    /** The rows of a model on hold. No real one is there today. */
-    fun held() = pairs("g0153").map { it.copy(boundary = Boundary.HOLD) }
-    fun layout(row: Declaration) = AppLayout.resolve(planner, row.profile.id, row.stock).also(AppLabels.every::attributes)
-    val packages = layout(own.first()).entries.map { it.path }
+    val own = planner.registry.model(MODEL).copy(recipe = "neutral")
+    /** A model on hold. No real one is there today. */
+    val held = planner.registry.model("g0153").copy(decision = Decision.HOLD)
+    fun layout(profile: Profile) = AppLayout.resolve(planner, profile.id).also(AppLabels.every::attributes)
+    val packages = layout(own).entries.map { it.path }
     fun fresh(): Path = Files.createTempDirectory(scratch, "matrix-")
     /** The neutral module with the published version codes too, which only the matrix asks for. */
     fun Desk.tables(): Path = module.also { to ->
@@ -62,7 +62,7 @@ private class MatrixLab(val module: Path, private val scratch: Path) {
     var named = 0
 
     /** Sound tables of one neutral recipe with everything that an image needs. */
-    fun desk(change: LayerDesk.() -> Unit = {}) = LayerDesk(fresh(), layout(own.first())).apply { image() }.apply(change).write().also { Files.writeString(it.layer.resolve("FORMAT.md"), "neutral\n") }
+    fun desk(change: LayerDesk.() -> Unit = {}) = LayerDesk(fresh(), layout(own)).apply { image() }.apply(change).write().also { Files.writeString(it.layer.resolve("FORMAT.md"), "neutral\n") }
 
     fun LayerDesk.image() { facts += listOf("uuid" to "neutral:{tag}:{bid}:{base_sha256}", "tag" to "neutral-{v}", "epoch" to "1", "budget" to "4096") }
 
@@ -78,8 +78,8 @@ private class MatrixLab(val module: Path, private val scratch: Path) {
     /** The number of the only line with this text. */
     fun line(file: Path, text: String) = Files.readAllLines(file).withIndex().single { text in it.value }.index + 1
 
-    class Answer(val report: MatrixReport, val pairs: List<MatrixPair>, val unasked: List<String>)
-    fun ask(desk: LayerDesk, declared: List<Declaration> = own, layouts: (Declaration) -> AppLayout = ::layout): Answer {
+    class Answer(val report: MatrixReport, val models: List<MatrixModel>, val unasked: List<String>)
+    fun ask(desk: LayerDesk, declared: List<Profile> = listOf(own), layouts: (Profile) -> AppLayout = ::layout): Answer {
         val report = MatrixReport(declared)
         val check = MatrixCheck(desk.layer, fresh(), declared, layouts, report)
         return Answer(report, check.run(), check.unasked)
@@ -90,13 +90,13 @@ private class MatrixLab(val module: Path, private val scratch: Path) {
         rows.add(rows.size - 1, "$name|present|-|etc/none.$name|-|-|-|-|-")
     }
 
-    /** Exactly these problems in problems.tsv, with their pairs, and trees for exactly the pairs of these numbers. */
+    /** Exactly these problems in problems.tsv, with their models, and trees for exactly the models of these numbers. */
     fun expect(answer: MatrixRunner.Answer, trees: Set<Int> = setOf(0, 1), vararg wanted: List<Any?>) {
-        val names = own.take(2).map { it.pair }
+        val names = listOf(MODEL, SECOND)
         val left = answer.rows.toMutableList()
-        for ((issue, table, line, word, pairs) in wanted) {
-            val hit = left.firstOrNull { it[0] == "$issue" && it[1] == (if (pairs == MODEL_PAIRS) names.sorted().joinToString(",") else pairs) && it[2] == (table ?: "-") && it[3] == "${line ?: "-"}" && "$word" in it[4] }
-            check(hit != null) { "no $issue $table $line $word for $pairs in ${answer.rows}" }
+        for ((issue, table, line, word, models) in wanted) {
+            val hit = left.firstOrNull { it[0] == "$issue" && it[1] == (if (models == BOTH) names.joinToString(",") else models) && it[2] == (table ?: "-") && it[3] == "${line ?: "-"}" && "$word" in it[4] }
+            check(hit != null) { "no $issue $table $line $word for $models in ${answer.rows}" }
             left -= hit
         }
         check(left.isEmpty()) { "nobody planted $left" }
@@ -104,7 +104,7 @@ private class MatrixLab(val module: Path, private val scratch: Path) {
         named += wanted.size
     }
 
-    /** Exactly these problems, each with its table, its line and a word of its text, for every stock of the one model. */
+    /** Exactly these problems, each with its table, its line and a word of its text. */
     fun expect(answer: Answer, vararg wanted: List<Any?>) {
         val found = answer.report.rows().map { it.split('\t') }
         val left = found.toMutableList()
@@ -118,19 +118,26 @@ private class MatrixLab(val module: Path, private val scratch: Path) {
     }
 }
 
-/** Both pairs in one row of the answer. */
-private const val MODEL_PAIRS = "both"
+/** Both models in one row of the answer. */
+private const val BOTH = "both"
 
-/** Two neutral pairs with one base, one set of packages and one module, and what matrixStage leaves about them. */
+/** Two models with one neutral base, one recipe and one module, and what matrixStage leaves about them. */
 private class MatrixRunner(private val matrix: MatrixLab) {
     val lab = InputsLab(matrix.module, matrix.fresh(), packages = matrix.table)
-    val pairs = matrix.own.take(2)
-    val names = pairs.map { it.pair }
+    val names = listOf(MODEL, SECOND)
 
     class Answer(val passed: Boolean, val rows: List<List<String>>, val trees: List<List<String>>, val skipped: List<String>)
 
-    /** The review of this desk is the one of the first pair. Nobody has looked at the second one. */
-    fun desk(recipe: LayerDesk.() -> Unit = {}, base: (MutableMap<String, Pair<Node, String?>>) -> Unit = {}) = lab.desk(names[0], recipe = recipe, change = base)
+    /** The review of this desk is the one of the first model. Nobody has looked at the second one, whose words are those of the first but for a file of its own with the same text. */
+    fun desk(recipe: LayerDesk.() -> Unit = {}, base: (MutableMap<String, Pair<Node, String?>>) -> Unit = {}) = lab.desk(MODEL, recipe = recipe, change = base).also { desk ->
+        val layer = desk.module.resolve("layer")
+        val checkout = desk.module.parent
+        Files.copy(checkout.resolve("old/x50_model_prop.txt"), checkout.resolve("old/second_model_prop.txt"))
+        layer.resolve("models.tsv").let { Files.write(it, Files.readAllLines(it) + sister(it, MODEL, SECOND, "word.MPROPF" to "old/second_model_prop.txt")) }
+        Files.writeString(layer.resolve(LayerTables.planFile(SECOND)), runCatching { LayerTables.load(layer).resolve(SECOND).text }.getOrDefault("layer-plan\t2\n"))
+    }
+    /** The tables of the first model alone, with everything that matrixCheck asks for. */
+    fun tables(): Path = matrix.run { lab.desk(MODEL, recipe = { image() }).tables() }
 
     fun run(desk: Desk = desk(), asked: List<String> = names, tools: LayerTools = LayerDesk.Tools, change: (Desk) -> Unit = {}): Answer {
         change(desk)
@@ -146,17 +153,17 @@ private fun at(place: Pair<Path, Int>) = "layer/${if (place.first.fileName.toStr
 
 private val cases = linkedMapOf<String, MatrixLab.() -> String>(
     "sound" to {
-        // A held model asks for nothing, and every stock of the model is asked.
-        val answer = ask(desk(), own + held())
+        // A held model asks for nothing.
+        val answer = ask(desk(), listOf(own, held))
         expect(answer)
-        check(answer.pairs.map { it.pair } == own && answer.unasked.isEmpty() && own.size > 1)
-        "pairs=${answer.pairs.size}"
+        check(answer.models.single().profile == own && answer.unasked.isEmpty())
+        "models=${answer.models.size}"
     },
     // The registry says which models there are. Nobody has to add one here.
     "models" to {
-        expect(ask(desk(), own + pairs("g0100")), listOf(MatrixIssue.NO_TABLES, "layer/models.tsv", null, "without a recipe"))
+        expect(ask(desk(), listOf(own, planner.registry.model("g0100"))), listOf(MatrixIssue.NO_TABLES, "layer/models.tsv", null, "without a recipe"))
         // Tables of a model that nobody declares, and of one that the owner holds.
-        for ((id, declared, what) in listOf(Triple("other", own, "no pair of the registry has this model"), Triple("g0153", own + held(), "the registry holds this model"))) {
+        for ((id, declared, what) in listOf(Triple("other", listOf(own), "the registry has no such model"), Triple("g0153", listOf(own, held), "the registry holds this model"))) {
             val more = desk()
             Files.write(more.models, Files.readAllLines(more.models) + sister(more.models, MODEL, id, "word.MPROPF" to "old/conf.txt", "tag" to "$id-{v}"))
             Files.writeString(more.plans.resolveSibling("$id.tsv"), LayerTables.load(more.layer).resolve(id).text)
@@ -168,15 +175,15 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
     // A model with the name of an earlier one. It is named with its own line and nobody asks for it any more. What is wrong with a third model is found in the same run.
     "one-name" to {
         val others = listOf("third", "twin")
-        val declared = own + others.flatMap { id -> own.map { it.copy(profile = it.profile.copy(id = id)) } }
+        val declared = listOf(own) + others.map { own.copy(id = it) }
         val desk = desk()
         Files.write(desk.models, Files.readAllLines(desk.models) + sister(desk.models, MODEL, "third", "word.MPROPF" to "old/conf.txt", "tag" to "third-{v}", "word.PRODUCT" to "a-{NOBODY}") + sister(desk.models, MODEL, "twin", "tag" to "twin-{v}"))
-        val answer = ask(desk, declared) { layout(own.first()) }
+        val answer = ask(desk, declared) { layout(own) }
         val rows = answer.report.rows().map { it.split('\t') }
         check(rows.single { "twin" in it[1] } == listOf("DUPLICATE", "twin", "layer/models.tsv", "${line(desk.models, "twin\tword.MPROPF")}", "models.tsv twin word.MPROPF is that of $MODEL too")) { "$rows" }
         check(rows.single { it[0] == "WORD" }.let { it[1] == "third" && it[3] == "${line(desk.models, "third\tword.PRODUCT")}" && "{NOBODY}" in it[4] }) { "$rows" }
         // The first model is as sound as before, and nobody says that an input is unused which only the twin may have taken.
-        check(rows.none { MODEL in it[1] || it[0] == "UNUSED" } && answer.pairs.map { it.pair.profile.id }.let { MODEL in it && "twin" !in it }) { "$rows" }
+        check(rows.none { MODEL in it[1] || it[0] == "UNUSED" } && answer.models.map { it.profile.id }.let { MODEL in it && "twin" !in it }) { "$rows" }
         check(answer.unasked.any { it.startsWith("twin: ") } && "what no model uses" in answer.unasked) { "${answer.unasked}" }
         named += 2
         "named"
@@ -196,7 +203,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         expect(answer, listOf(LayerIssue.VALUE, operation.first, operation.second, "operation"), listOf(LayerIssue.VALUE, editor.first, editor.second, " by"), listOf(LayerIssue.WORD, word.first, word.second, "{NOBODY}"),
             listOf(LayerIssue.VALUE, mode.first, mode.second, "mode"), listOf(LayerIssue.VALUE, label.first, label.second, "label"), listOf(LayerIssue.INPUT_UNKNOWN, pin.first, pin.second, "old/missing.cil"),
             listOf(LayerIssue.INPUT_UNKNOWN, again.first, again.second, "old/missing.cil"), listOf(LayerIssue.VALUE, owner.first, owner.second, "uid"))
-        check(answer.pairs.isEmpty() && answer.unasked.any { MODEL in it }) { "${answer.unasked}" }
+        check(answer.models.isEmpty() && answer.unasked.any { MODEL in it }) { "${answer.unasked}" }
         "named"
     },
     "places" to {
@@ -254,7 +261,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
             // Nothing in the neutral tables takes these two words.
             listOf(LayerIssue.UNUSED, "layer/models.tsv", line(desk.models, "word.NAME"), "word.NAME"), listOf(LayerIssue.UNUSED, "layer/models.tsv", line(desk.models, "word.PRODUCT"), "word.PRODUCT"))
         val other = desk { facts += "word.MODEL" to "G0100"; facts.replaceAll { (key, value) -> key to if (key == "uuid") "00000000-0000-0000-0000-000000000001" else value } }
-        expect(ask(other, own.map { it.copy(profile = it.profile.copy(recipe = "x50")) }), listOf(MatrixIssue.FACT, "layer/models.tsv", line(other.models, "\trecipe\t"), "the registry has x50"), listOf(MatrixIssue.FACT, "layer/models.tsv", line(other.models, "word.MODEL"), "G0100"),
+        expect(ask(other, listOf(own.copy(recipe = "x50"))), listOf(MatrixIssue.FACT, "layer/models.tsv", line(other.models, "\trecipe\t"), "the registry has x50"), listOf(MatrixIssue.FACT, "layer/models.tsv", line(other.models, "word.MODEL"), "G0100"),
             listOf(MatrixIssue.FACT, "layer/models.tsv", line(other.models, "\tuuid\t"), "with erofs"),
             // What the tables themselves say about such a model, each fact for itself.
             *listOf("hash_seed", "reserve").map { listOf(LayerIssue.CONTRACT, "layer/models.tsv", Files.readAllLines(other.models).size, "word.$it: an ext4 image needs it") }.toTypedArray(), listOf(LayerIssue.UNUSED, "layer/models.tsv", line(other.models, "word.MODEL"), "word.MODEL"))
@@ -267,11 +274,11 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         val number = desk().also { edit(it.models, line(it.models, "\tbudget\t"), "4096", "0x10") }
         expect(ask(number), listOf(LayerIssue.VALUE, "layer/models.tsv", line(number.models, "\tbudget\t"), "budget"))
         // The registry says which container it is.
-        fun Declaration.like(id: String, fs: String = profile.capabilities.fs, abi: Target = profile.capabilities.abi) = copy(profile = profile.copy(id = id, capabilities = profile.capabilities.copy(fs = fs, abi = abi)))
+        fun like(id: String, fs: String = own.capabilities.fs, abi: Target = own.capabilities.abi) = own.copy(id = id, capabilities = own.capabilities.copy(fs = fs, abi = abi))
         val ext4 = desk()
-        expect(ask(ext4, own.map { it.like(MODEL, fs = "ext4") }) { layout(own.first()) }, listOf(MatrixIssue.FACT, "layer/models.tsv", line(ext4.models, "\tuuid\t"), "with ext4 is a text with words"))
+        expect(ask(ext4, listOf(like(MODEL, fs = "ext4"))) { layout(own) }, listOf(MatrixIssue.FACT, "layer/models.tsv", line(ext4.models, "\tuuid\t"), "with ext4 is a text with words"))
         val two = desk().also { sick -> Files.write(sick.models, Files.readAllLines(sick.models) + sister(sick.models, MODEL, "other", "word.MPROPF" to "old/conf.txt", "tag" to "other-{v}")) }
-        val mixed = ask(two, own + own.map { it.like("other", abi = Target.ARM32) }) { layout(own.first()) }.report.rows().map { it.split('\t') }
+        val mixed = ask(two, listOf(own, like("other", abi = Target.ARM32))) { layout(own) }.report.rows().map { it.split('\t') }
         // The vendor of the second one has other programs than its base.
         check(mixed.single { it[0] == "ABI" }.let { it[1] == "other" && it[2] == "layer/models.tsv" && it[3] == "${line(two.models, "other\tbase\t")}" && "arm32 programs" in it[4] }) { "$mixed" }
         // A stock kernel without userfaultfd below a base for one that has it. What nobody has read is no fault, and what nobody says is one.
@@ -315,7 +322,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
     // What all tables of the module say together, asked here of the neutral ones. They use little of what the code knows, and each thing that nobody uses is named.
     "module" to {
         fun ask(desk: LayerDesk): List<List<String>> {
-            val report = MatrixReport(own)
+            val report = MatrixReport(listOf(own))
             matrixModule(desk.module, fresh(), planner.registry, listOf(LayerTables.load(desk.layer).plan(MODEL)), report)
             return report.rows().map { it.split('\t') }
         }
@@ -339,40 +346,40 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         more("FACT", "layer/models.tsv", "nobody refuses it", MODEL, ask(desk { rows.removeAt(13); facts.removeAll { it.first in setOf("word.MPROPF", "tag", "uuid") } }))
         "named"
     },
-    "pairs" to {
-        val answer = ask(desk(), own) { row -> if (row.stock == own.last().stock) throw IllegalArgumentException("neutral refusal") else layout(row) }
+    "layout" to {
+        val answer = ask(desk()) { throw IllegalArgumentException("neutral refusal") }
         expect(answer, listOf(MatrixIssue.APPS, null, null, "neutral refusal"))
-        check(answer.report.problems.single().stock == own.last().stock && answer.pairs.size == own.size - 1)
+        check(answer.report.problems.single().run { model == MODEL && stock == null } && answer.models.isEmpty())
         "named"
     },
     // The tree that is worked out without a delivery is the one of a real stage, and one that is refused stops no other.
     "trees" to {
         val runner = MatrixRunner(this)
-        val real = runner.pairs.map { row -> runner.lab.desk(row.pair).let { desk -> runner.lab.stage(desk); runner.lab.said(desk).filter { it[0] == "document" }.associate { it[1] to it[2] } } }
+        val real = runner.names.map { model -> runner.lab.desk(model).let { desk -> runner.lab.stage(desk); runner.lab.said(desk).filter { it[0] == "document" }.associate { it[1] to it[2] } } }
         val sound = runner.run()
         expect(sound)
         check(sound.passed && sound.trees.map { it[0] } == runner.names && sound.trees.zip(real).all { (tree, documents) -> tree[3] == documents["inventory.tsv"] && tree[4] == documents["declarations.tsv"] })
         // Each tree says whether it is the reviewed one. A checking build is made of it either way.
-        check(sound.trees.map { it[5] } == listOf("every path is as reviews.tsv has it", "nobody has reviewed this pair, reviews.tsv has no row for it")) { "${sound.trees}" }
+        check(sound.trees.map { it[5] } == listOf("every path is as reviews.tsv has it", "nobody has reviewed this model, reviews.tsv has no row for it")) { "${sound.trees}" }
         val other = runner.run { Files.writeString(it.module.parent.resolve("old/scale.rc"), "SCALED\n") }
         check(other.passed && other.trees[0][5].startsWith("reviews.tsv has another delta: 1 paths are new or have another content or attribute")) { "${other.trees}" }
-        // A pair that nobody knows is asked for.
-        expect(runner.run(asked = runner.names + "g0111-v9.9.9"), setOf(0, 1), listOf(MatrixIssue.NOT_DECLARED, null, null, "g0111-v9.9.9", "-"))
+        // A model that nobody knows is asked for.
+        expect(runner.run(asked = runner.names + "g9999"), setOf(0, 1), listOf(MatrixIssue.NOT_DECLARED, null, null, "g9999", "-"))
         // Two questions that the tree fails: the first one does not hide the second, and what the rows behind them do is worked out all the same.
         var layer: LayerDesk? = null
         val asked = runner.run(runner.desk({ layer = this; nobody("one"); nobody("two") }))
         fun line(tag: String) = layer!!.run { at(row(tag)).second }
-        expect(asked, emptySet(), *listOf("one", "two").map { listOf(LayerIssue.NODE_MISSING, "layer/recipes/neutral.tsv", line(it), "", MODEL_PAIRS) }.toTypedArray())
+        expect(asked, emptySet(), *listOf("one", "two").map { listOf(LayerIssue.NODE_MISSING, "layer/recipes/neutral.tsv", line(it), "", BOTH) }.toTypedArray())
         // Without the base there is an answer too.
-        expect(runner.run { it.inputs -= "base-neutral" }, emptySet(), listOf(PackInputsIssue.MISSING, null, null, "the input base-neutral of inputs.lock", MODEL_PAIRS))
+        expect(runner.run { it.inputs -= "base-neutral" }, emptySet(), listOf(PackInputsIssue.MISSING, null, null, "the input base-neutral of inputs.lock", BOTH))
         // Nor is a release worked out that the registry does not allow.
         expect(runner.run { it.version = "1.0.12"; it.commit = "0123456789".repeat(4) }, emptySet(), *runner.names.map { listOf(PackInputsIssue.RELEASE, null, null, "1.0.12 for $it: ", it) }.toTypedArray())
-        "pairs=${sound.trees.size}"
+        "models=${sound.trees.size}"
     },
-    // Every question that the stage asks before it writes something. The base is the same for all of its pairs, and so is what is wrong with it. One refusal does not hide another.
+    // Every question that the stage asks before it writes something. The base is the same for all of its models, and so is what is wrong with it. One refusal does not hide another.
     "questions" to {
         val runner = MatrixRunner(this)
-        fun wrong(issue: Any, word: String = "", table: String? = null, line: Int? = null) = listOf(issue, table, line, word, MODEL_PAIRS)
+        fun wrong(issue: Any, word: String = "", table: String? = null, line: Int? = null) = listOf(issue, table, line, word, BOTH)
         expect(runner.run { desk -> Files.writeString(desk.buildList, Files.readString(desk.buildList).replace("neutral-link", "neutral-lin")); Files.delete(desk.baseTree.resolve("census.tsv")) }, emptySet(),
             wrong(PackInputsIssue.LIST_DIGEST), wrong(PackInputsIssue.CENSUS))
         expect(runner.run { it.cell("origin.tsv", "BUILD_STAGE", "name", "READ_FROM_IMAGE") }, emptySet(), wrong(MatrixIssue.DOCUMENTS, "NOT_INDEPENDENT"))
@@ -385,7 +392,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         fun at(tag: String) = at(layer!!.at(layer!!.row(tag)))
         val lacking = runner.desk({ layer = this }) { it.remove("system/framework/framework-res.apk") }
         expect(runner.run(lacking), emptySet(), at("list").let { (table, line) -> wrong(LayerIssue.CONTRACT, "needs framework/framework-res.apk, which the base does not have", table, line) })
-        // Two files that the build makes or fetches are not there. Both are named with their lines, for both pairs, and what rests on the layer stands in the log.
+        // Two files that the build makes or fetches are not there. Both are named with their lines, for both models, and what rests on the layer stands in the log.
         val lacks = runner.run(runner.desk({ layer = this; replace(row("conf"), "|conf.txt|", "|inputs/neutral-1|"); replace(row("again"), "|again.rc|", "|made/arm32-legacy/Neutral.odex|") }))
         expect(lacks, emptySet(), at("conf").let { (table, line) -> wrong(LayerIssue.OBJECT_MISSING, "inputs/neutral-1: not fetched, see inputs.lock", table, line) },
             at("again").let { (table, line) -> wrong(LayerIssue.OBJECT_MISSING, "made/arm32-legacy/Neutral.odex: no task has made it", table, line) })
@@ -397,7 +404,8 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
             Files.writeString(directory.resolve(ImagePolicy.RULES), "image-policy\t1\nrule\tkind\tsubject\twant\twrite\twhy\nneutral\tno-name\tagain.* scale.*\t-\t-\tnobody may have it\n")
             Files.writeString(directory.resolve(ImagePolicy.EXCEPTIONS), "image-policy-exceptions\t1\nrule\tscope\tpath\tmatch\twant\treason\n")
         }
-        expect(ruled, emptySet(), wrong(LayerIssue.POLICY, "/system/etc/again.rc: nobody may have it (image-plan/policy/rules.tsv line 3)"), wrong(LayerIssue.POLICY, "/system/etc/scale.rc: nobody may have it (image-plan/policy/rules.tsv line 3)"))
+        // The policy says for which model it speaks, so each one has rows of its own.
+        expect(ruled, emptySet(), *runner.names.flatMap { model -> listOf("again", "scale").map { listOf(LayerIssue.POLICY, null, null, "neutral $model - /system/etc/$it.rc: nobody may have it (image-plan/policy/rules.tsv line 3)", model) } }.toTypedArray())
         // An inventory without a file is wrong for three questions, and each of them says so.
         val three = runner.run(runner.desk({ layer = this })) { it.named("inventory.tsv") { all -> all.removeAll { row -> row.startsWith("system/build.prop\t") } } }
         expect(three, emptySet(), wrong(PackInputsIssue.LIST_NODE_MISSING), wrong(PackInputsIssue.CENSUS_NODE), at("props").let { (table, line) -> wrong(LayerIssue.NODE_MISSING, "", table, line) })
@@ -419,33 +427,33 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
             check(delta[0] == "path\tin the base\tin the image" && delta.any { it.startsWith("system/etc/stale/a\t") } && delta.all { it.count { c -> c == '\t' } == 2 }) { "$delta" }
         }
         val rows = Files.readAllLines(out.resolve(PackReviews.TABLE)).drop(1).map { it.split('\t') }
-        check(rows.size == 2 && rows.single { it.take(2) == sound.take(2) } == sound) { "$rows" }
+        check(rows.size == 2 && rows.single { it[0] == sound[0] } == sound) { "$rows" }
         // With both rows in the module every tree is the reviewed one.
         Files.copy(out.resolve(PackReviews.TABLE), desk.document(PackReviews.TABLE), StandardCopyOption.REPLACE_EXISTING)
         check(runner.run(desk).trees.all { it[5] == "every path is as reviews.tsv has it" })
-        // A pair that cannot be worked out is named, and the other one has its draft.
+        // A model that cannot be worked out is named, and the other one has its draft.
         val sick = runner.desk()
         val half = fresh().resolve("out")
-        check(!reviewDraft(sick.module, sick.order, half, "${runner.names[0]},g0100-v1.3.38", LayerDesk.Tools) {} || Files.notExists(half.resolve("g0100-v1.3.38")))
+        check(!reviewDraft(sick.module, sick.order, half, "$MODEL,g0063", LayerDesk.Tools) {} || Files.notExists(half.resolve("g0063")))
         named++
-        "pairs=${runner.names.size}"
+        "models=${runner.names.size}"
     },
     // The registry has one more stock and one more model, and nothing else knows them. Each table that lacks them is named, and the others are asked.
     "registry" to {
         val runner = MatrixRunner(this)
-        val module = runner.desk({ image() }).tables()
+        val module = runner.tables()
         Files.writeString(module.resolve("layer/spare.tsv"), "spare\n")
         Files.writeString(module.resolve("layer/FORMAT.md"), "neutral\n")
         val registry = module.resolve(MatrixRegistry.REGISTRY)
-        val text = Files.readString(registry).allowing() // an entry of the owner names a stock that the new model does not have
+        val text = Files.readString(registry)
         /** The fields of a model with these in the place of its own ones. */
         fun String.having(vararg fields: Pair<String, String>) = (fields.map { (name, value) -> "$name = '$value'" } + lines().filter { line -> fields.none { line.startsWith("${it.first} = ") } }).joinToString("\n")
-        val block = text.substringAfter("[model_$MODEL]\n").substringBefore("\n[").having("stock" to own.joinToString(" ") { it.stock })
-        Files.writeString(registry, text.substringBefore("[model_$MODEL]\n") + "[model_$MODEL]\n${block.having("stock" to "${own.joinToString(" ") { it.stock }} v9.9.9")}\n[model_g0999]\n${block.replace(MODEL, "g0999").having("stock" to "v9.9.8", "line" to "neutral")}\n[" +
+        val block = text.substringAfter("[model_$MODEL]\n").substringBefore("\n[")
+        Files.writeString(registry, text.substringBefore("[model_$MODEL]\n") + "[model_$MODEL]\n${block.having("stock" to "${own.versions.joinToString(" ")} v9.9.9")}\n[model_g0999]\n${block.replace(MODEL, "g0999").having("stock" to "v9.9.8", "line" to "neutral")}\n[" +
             text.substringAfter("[model_$MODEL]\n").substringAfter("\n["))
         var rows = emptyList<List<String>>()
         check(matrixCheck(module, table, fresh()) { report -> rows = report.rows().map { it.split('\t') } } == null)
-        val others = planner.registry.planned().filter { it.profile.id != MODEL }.map { it.profile.id }.distinct()
+        val others = planner.registry.planned().map { it.id } - MODEL
         val tables = listOf(MatrixIssue.PIN to "registry.toml", MatrixIssue.NO_ROW to "revisions.tsv")
         for ((issue, table) in tables) check(rows.any { it[0] == "$issue" && it[2] == table }) { "$issue $table in $rows" }
         // Nobody has decided anything about the new model, nor about the new stock of the old one.
@@ -455,17 +463,17 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         check(rows.single { it[0] == "UNUSED" }.let { "spare.tsv" in it[4] } && rows.single { it[0] == "FACT" }.let { it[1] == MODEL && "neutral" in it[4] }) { "$rows" }
         check(rows.size == tables.size + 4) { "nobody planted all of $rows" }
         named += rows.size
-        // The old pairs have their trees, and the new ones are named.
-        val stage = runner.run(change = { desk -> Files.copy(registry, desk.module.resolve(MatrixRegistry.REGISTRY), StandardCopyOption.REPLACE_EXISTING) }, asked = runner.names + "g0111-v9.9.9")
+        // The models that were there have their trees: where an image may be installed is no question about the image.
+        val stage = runner.run(change = { desk -> Files.copy(registry, desk.module.resolve(MatrixRegistry.REGISTRY), StandardCopyOption.REPLACE_EXISTING) })
         check(stage.trees.map { it[0] } == runner.names && !stage.passed && stage.rows.map { it[0] to it[2] }.toSet() == tables.map { (issue, table) -> issue.name to table }.toSet()) { "${stage.rows} ${stage.trees}" }
         // A table that nobody can read is a problem with a name, and there is still an answer.
         Files.writeString(registry, "[model_g0111]\nnothing = 'here'\n")
         check(matrixCheck(module, table, fresh()) { report -> rows = report.rows().map { it.split('\t') } } == null && rows.single().let { it[0] == "FAILED" && it[2] == "registry.toml" }) { "$rows" }
         named += 2
-        // A variant for a line that no model has, and one that was built by another recipe. The pairs that take the second one are named, and no other pair.
-        fun sick(name: String, change: (List<String>) -> List<String>) = runner.desk({ image() }).tables().let { sick -> sick.resolve(name).let { Files.write(it, change(Files.readAllLines(it))) }; found(sick) }
+        // A variant for a line that no model has, and one that was built by another recipe. The models that take the second one are named, and no other one.
+        fun sick(name: String, change: (List<String>) -> List<String>) = runner.tables().let { sick -> sick.resolve(name).let { Files.write(it, change(Files.readAllLines(it))) }; found(sick) }
         /** What the matrix finds with another table of the packages. */
-        fun packages(change: (List<String>) -> List<String>) = found(runner.desk({ image() }).tables(), fresh().resolve(PACKAGES).also { Files.write(it, change(Files.readAllLines(table))) })
+        fun packages(change: (List<String>) -> List<String>) = found(runner.tables(), fresh().resolve(PACKAGES).also { Files.write(it, change(Files.readAllLines(table))) })
         // A model without a package of one app, one that two packages want, and a package for a model that nobody has.
         rows = packages { all -> all.map { if (it.startsWith("Miracast-every\t")) it.replace("g0063,", "") else it } }
         check(rows.single { it[0] == "APPS" }.let { it[1] == "g0063" && "its packages: there is no package of LumenMiracast for g0063" in it[4] }) { "$rows" }
@@ -473,10 +481,10 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         check(rows.single { it[0] == "APPS" }.let { it[1] == "-" && "g0067 gets Projector-g0063 and Projector-g0067 as LumenProjector" in it[4] }) { "$rows" }
         rows = packages { all -> all.map { if (it.startsWith("Miracast-every\t")) "$it,g9999" else it } }
         check(rows.single { it[0] == "NOT_DECLARED" }.let { "packages for g9999, which is no model" in it[4] }) { "$rows" }
-        // Another version of an app. The pairs are asked with it, and it is lower than the published one.
+        // Another version of an app. The models are asked with it, and it is lower than the published one.
         rows = packages { all -> all.map { it.replaceFirst("\torg.lumen.miracast\t112\t1.0.12\t", "\torg.lumen.miracast\t1\t1.0\t") } }
         check(rows.filter { it[0] == "CODE" }.let { all -> all.isNotEmpty() && all.all { "LumenMiracast has the version code 1," in it[4] } }) { "$rows" }
-        // A row that nobody can read has its line, and then no pair has its packages.
+        // A row that nobody can read has its line, and then no model has its packages.
         rows = packages { all -> all.take(1) + all[1].substringBeforeLast('\t') + all.drop(2) }
         check(rows.single { it[0] == "APPS" }.let { "packages.tsv line 2: 6 cells are needed" in it[4] }) { "$rows" }
         named += 5
@@ -487,12 +495,11 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         "named"
     },
     // Rows that nobody can read, that are there twice or that do not fit the others, several at once in each table beside the registry. Each one is named with its line and
-    // the pairs that take it, and every other pair has its packages.
+    // the models that take it, and every other model has its packages. A row about an installation has its stock too, and the image of that model is made all the same.
     "damaged" to {
         val runner = MatrixRunner(this)
         val open = planner.registry.planned()
-        fun pair(name: String) = open.filter { it.pair == name }.also { check(it.size == 1) { name } }
-        fun recipe(name: String) = open.filter { it.profile.recipe == name }.also { check(it.isNotEmpty()) { name } }
+        fun recipe(name: String) = open.filter { it.recipe == name }.map { it.id }.also { check(it.isNotEmpty()) { name } }
         /** Another text for the first row that begins so, and one more row. Both give the line. */
         fun MutableList<String>.spoil(start: String, change: (String) -> String): Int {
             val index = indexOfFirst { it.startsWith(start) }
@@ -501,44 +508,42 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
             return index + 1
         }
         fun MutableList<String>.more(row: String): Int { add(row); return size }
-        /** [change] gives each line that it has spoiled, with what is wrong there and the pairs that take the row. */
-        fun sick(table: String, change: (MutableList<String>) -> List<Triple<Int, String, List<Declaration>>>): MatrixRegistry {
+        /** [change] gives each line that it has spoiled, with what is wrong there and who takes the row: a model, or a model with its stock. */
+        fun sick(table: String, change: (MutableList<String>) -> List<Triple<Int, String, List<String>>>): MatrixRegistry {
             val file = runner.desk().tables().resolve(table)
             val lines = Files.readAllLines(file).toMutableList()
             val wanted = change(lines)
             Files.write(file, lines)
             val registry = MatrixRegistry(file.parent, this.table)
             val (rows, rest) = registry.report.problems.partition { it.issue == MatrixIssue.ROW && it.table == table }
-            val found = rows.groupBy({ it.line to it.what }) { one -> one.model?.let { "$it-${one.stock}" } }.mapValues { (_, pairs) -> pairs.filterNotNull().toSet() }
-            check(found == wanted.associate { (line, what, pairs) -> (line to what) to pairs.map { it.pair }.toSet() }) { "$found" }
+            val found = rows.groupBy({ it.line to it.what }) { one -> one.model?.let { listOfNotNull(it, one.stock).joinToString("-") } }.mapValues { (_, takers) -> takers.filterNotNull().toSet() }
+            check(found == wanted.associate { (line, what, takers) -> (line to what) to takers.toSet() }) { "$found" }
             check(rest.map { it.issue to it.table } == listOf(MatrixIssue.PIN to table)) { "$rest" }
-            val out = wanted.flatMap { it.third }.map { it.pair }.toSet()
-            check(open.filter { registry.layout(it) == null }.map { it.pair }.toSet() == out && checkNotNull(registry.packages).pairs.keys == open.map { it.pair }.toSet() - out) { "$table: other pairs than $out are left out" }
+            val out = wanted.flatMap { it.third }.filter { '-' !in it }.toSet()
+            check(open.filter { registry.layout(it) == null }.map { it.id }.toSet() == out && checkNotNull(registry.packages).models.keys == open.map { it.id }.toSet() - out) { "$table: other models than $out are left out" }
             named += wanted.size
             return registry
         }
         sick("revisions.tsv") { all ->
-            listOf(Triple(all.spoil("hb\tg0130\t6.17.12\t") { it.replace("\tLIVE", "\tLIV") }, "unknown verdict LIV", pair("g0130-v6.17.12")),
-                Triple(all.spoil("z9x\tg0082\t6.15.62\t") { it.substringBeforeLast('\t') }, "4 cells are needed", pair("g0082-v6.15.62")),
+            listOf(Triple(all.spoil("hb\tg0130\t6.17.12\t") { it.replace("\tLIVE", "\tLIV") }, "unknown verdict LIV", listOf("g0130-v6.17.12")),
+                Triple(all.spoil("z9x\tg0082\t6.15.62\t") { it.substringBeforeLast('\t') }, "4 cells are needed", listOf("g0082-v6.15.62")),
                 Triple(all.more("x50\tg0111\tANY\tLIVE"), "ANY is no version", emptyList()),
-                Triple(all.more(all.first { it.startsWith("x50\tg0111\t1.3.38\t") }), "conflicting revision", pair("g0111-v1.3.38")))
+                Triple(all.more(all.first { it.startsWith("x50\tg0111\t1.3.38\t") }), "conflicting revision", listOf("g0111-v1.3.38")))
         }
         // The rows of an included recipe belong to the models that take it, and a number that is too large is the fault of its own row and not of the ones below.
         sick("app-operations.tsv") { all ->
-            listOf(Triple(all.spoil("jmgo\t43\t") { it.replace("\tplace\t", "\tplase\t") }, "unknown operation plase", open.filter { it.profile.hardware.vendor == "jmgo" }),
+            listOf(Triple(all.spoil("jmgo\t43\t") { it.replace("\tplace\t", "\tplase\t") }, "unknown operation plase", open.filter { it.hardware.vendor == "jmgo" }.map { it.id }),
                 Triple(all.spoil("play6\t8\t3\t") { it.replaceFirst("\t8\t3\t", "\t80\t3\t") }, "unordered operations", recipe("play6")),
                 Triple(all.spoil("hb\t") { it.substringBeforeLast('\t') }, "8 cells are needed", recipe("hb")),
                 Triple(all.more(all.last { it.startsWith("z9x\t") }), "unordered operations", recipe("z9x")))
         }
-        // The stage works out the tree of the other pair. With the reviewed digest the row is wrong all the same, and nobody says that the digest is.
-        val first = runner.names[0]
+        // The stage works out both trees. With the reviewed digest the row is wrong all the same, and nobody says that the digest is.
         var line = 0
-        fun spoiled(module: Path): Path = module.resolve("revisions.tsv").also { file -> Files.write(file, Files.readAllLines(file).toMutableList().also { all -> line = all.spoil("x50\t${first.replaceFirst("-v", "\t")}\t") { "${it}x" } }) }
+        fun spoiled(module: Path): Path = module.resolve("revisions.tsv").also { file -> Files.write(file, Files.readAllLines(file).toMutableList().also { all -> line = all.spoil("x50\t$MODEL\t1.3.38\t") { "${it}x" } }) }
         val stage = runner.run { spoiled(it.module) }
-        val row = listOf(MatrixIssue.ROW, "revisions.tsv", line, "unknown verdict", first)
-        expect(stage, setOf(1), listOf(MatrixIssue.PIN, "revisions.tsv", null, "unreviewed revisions", "-"), row)
-        check("$first: its tree, because its packages are not known" in stage.skipped) { "${stage.skipped}" }
-        expect(runner.run(change = { desk -> StandIns.pins[HexFormat.of().formatHex(StandIns.real().digest(Files.readAllBytes(spoiled(desk.module))))] = Reviewed.digests.getValue("revisions.tsv") }), setOf(1), row)
+        val row = listOf(MatrixIssue.ROW, "revisions.tsv", line, "unknown verdict", "$MODEL-v1.3.38")
+        expect(stage, setOf(0, 1), listOf(MatrixIssue.PIN, "revisions.tsv", null, "unreviewed revisions", "-"), row)
+        expect(runner.run(change = { desk -> StandIns.pins[HexFormat.of().formatHex(StandIns.real().digest(Files.readAllBytes(spoiled(desk.module))))] = Reviewed.digests.getValue("revisions.tsv") }), setOf(0, 1), row)
         "named"
     },
     // A package that is not there, or that is not the one of apps.tsv. What else is wrong is still found.
@@ -546,17 +551,17 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         val runner = MatrixRunner(this)
         /** The packages without some, or with another content of one. */
         fun moved(change: (Path) -> Unit) = { desk: Desk -> desk.apps = runner.lab.copyOfBundle().also(change) }
-        expect(runner.run(change = moved { Files.delete(it.resolve("Keyboard-every.apk")) }), emptySet(), listOf(PackInputsIssue.MISSING, null, null, "the package Keyboard-every.apk of LumenKeyboard", MODEL_PAIRS))
-        // One that neither pair takes.
+        expect(runner.run(change = moved { Files.delete(it.resolve("Keyboard-every.apk")) }), emptySet(), listOf(PackInputsIssue.MISSING, null, null, "the package Keyboard-every.apk of LumenKeyboard", BOTH))
+        // One that neither model takes.
         expect(runner.run(change = moved { Files.delete(it.resolve("TvInput-hb.apk")) }))
-        expect(runner.run(change = moved { all -> all.resolve("Keyboard-every.apk").let { Files.write(it, Files.readAllBytes(it) + 0) } }), emptySet(), listOf(PackInputsIssue.VALUE, null, null, "Keyboard-every.apk is not the package of apps.tsv", MODEL_PAIRS))
+        expect(runner.run(change = moved { all -> all.resolve("Keyboard-every.apk").let { Files.write(it, Files.readAllBytes(it) + 0) } }), emptySet(), listOf(PackInputsIssue.VALUE, null, null, "Keyboard-every.apk is not the package of apps.tsv", BOTH))
         // Other bytes are another image and no problem. The tree says that nobody has looked at it.
         val other = runner.run(change = moved { runner.lab.repack(it, "Keyboard-every") })
         check(other.passed && other.trees[0][5].startsWith("reviews.tsv has another delta: 1 paths")) { "${other.trees}" }
         val foreign = object : LayerTools by LayerDesk.Tools { override fun identity(apk: Path) = if (apk.fileName.toString() == "Keyboard-every.apk") PackageIdentity("org.lumen.other", 1, "1.0") else null }
         var layer: LayerDesk? = null
-        expect(runner.run(runner.desk({ layer = this; nobody("one") }), tools = foreign), emptySet(), listOf(PackInputsIssue.PACKAGE_VERSION, null, null, "LumenKeyboard is org.lumen.other", MODEL_PAIRS),
-            listOf(LayerIssue.NODE_MISSING, "layer/recipes/neutral.tsv", layer!!.at(layer!!.row("one")).second, "", MODEL_PAIRS))
+        expect(runner.run(runner.desk({ layer = this; nobody("one") }), tools = foreign), emptySet(), listOf(PackInputsIssue.PACKAGE_VERSION, null, null, "LumenKeyboard is org.lumen.other", BOTH),
+            listOf(LayerIssue.NODE_MISSING, "layer/recipes/neutral.tsv", layer!!.at(layer!!.row("one")).second, "", BOTH))
         named++
         "named"
     },
@@ -566,7 +571,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         val real = Files.readAllLines(this.module.resolve(PublishedCodes.TABLE))
         fun line(start: String) = "${real.indexOfFirst { it.startsWith(start) } + 1}".also { check(it != "0") { start } }
         fun sick(change: (List<String>) -> List<String>): List<List<String>> {
-            val own = runner.desk({ image() }).tables()
+            val own = runner.tables()
             own.resolve(PublishedCodes.TABLE).let { Files.write(it, change(Files.readAllLines(it))) }
             return found(own).filter { it[2] == PublishedCodes.TABLE }
         }
@@ -597,7 +602,7 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         val idle = sick { all -> all + "Files\tneutral\torg.lumen.files\t-\t-\t-\t-\t-" }.single()
         check(idle[0] == "NOT_DECLARED" && idle[3] == "${real.size + 1}") { "$idle" }
         check(sick { all -> all.map { if (it.startsWith("Files\t*\t")) "Files\t*\torg.lumen.files\t-\t-\t-\t-\t-" else it } }.isEmpty())
-        val none = runner.desk({ image() }).tables().also { Files.delete(it.resolve(PublishedCodes.TABLE)) }
+        val none = runner.tables().also { Files.delete(it.resolve(PublishedCodes.TABLE)) }
         check(found(none).single { it[2] == PublishedCodes.TABLE }[0] == "FAILED")
         named += 6
         "named"

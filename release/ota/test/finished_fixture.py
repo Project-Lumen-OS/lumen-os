@@ -205,7 +205,7 @@ class Fixture:
         with open(self.image, "wb") as f:
             f.write(body)
         sha = hashlib.sha256
-        rows = [["image-summary", "1"], ["pair", "%s-%s" % (self.codename, self.dev["vendor_firmware"][0])], ["base", "b" * 64],
+        rows = [["image-summary", "1"], ["model", self.codename], ["base", "b" * 64],
                 ["image", sha(body).hexdigest(), str(len(body))], ["layer-version", self.version, "202612250000"], ["layer-source-commit", COMMIT],
                 ["epoch", "1230768000"], ["uuid", "8b0c3a52-5d0e-4c5e-9a3a-000000000001"],
                 ["signed", "d" * 64, "e" * 64], ["signed-by", "platform", sha(self.platform).hexdigest()]]

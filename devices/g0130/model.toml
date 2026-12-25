@@ -110,7 +110,4 @@ starts = [
     'G0148 v6.17.12 catalog 1797691916, 1.0.10-beta40',
     'G0118 v6.17.12 catalog 1797691916, 1.0.10-beta40',
 ]
-candidates = [
-    'v6.16.24 1.0.10-beta41 owner-20261225',
-    'v6.17.12 1.0.10-beta41 owner-20261225',
-]
+candidates = ['1.0.10-beta41 owner-20261225']

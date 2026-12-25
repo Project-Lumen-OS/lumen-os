@@ -69,7 +69,7 @@ private val LONG = mapOf("etc/long.conf" to "a neutral line that is repeated\n".
 internal fun digest(bytes: ByteArray): String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
 private fun names(directory: Path) = Files.list(directory).use { all -> all.map { "${it.fileName}" }.toList().toSet() }
 
-/** Everything that the neutral chain writes for one pair before its image. */
+/** Everything that the neutral chain writes for one model before its image. */
 internal class Delivery(val root: Path, val sample: PackChainSample) {
     val documents: Path = root.resolve("documents")
     val archives: Path = root.resolve("archive")
@@ -103,10 +103,10 @@ internal class PaxErofsLab(private val tables: PackChainTables, private val scra
     }
 
     /** A small tree without a capability, in which no file is longer than a block. */
-    fun chain(model: String = "g0082", stock: String = "v6.15.58"): Delivery = delivery(PackChainSample(tables, model, stock, true))
+    fun chain(model: String = "g0171"): Delivery = delivery(PackChainSample(tables, model, true))
 
     /** With two capabilities and two files that lz4hc makes shorter, unless [long] is false. */
-    fun local(model: String = "eye000", stock: String = "v1.0.1", long: Boolean = true, links: Int = 0): Delivery = delivery(PackChainSample(tables, model, stock, true,
+    fun local(model: String = "eye000", long: Boolean = true, links: Int = 0): Delivery = delivery(PackChainSample(tables, model, true,
         capabilities = mapOf("bin/neutral-ping" to 0xc0uL, "bin/neutral-run" to 0xc0uL), more = if (long) LONG else emptyMap(), moreLinks = (0 until links).associate { "etc/neutral-link-$it" to "../bin/neutral-target-".padEnd(24 + it % 40, 'n') }))
 
     private fun delivery(sample: PackChainSample): Delivery {
@@ -131,13 +131,13 @@ internal class PaxErofsLab(private val tables: PackChainTables, private val scra
             it.outputs.file(output)
         }
         fun document(name: String) = d.documents.resolve(name)
-        val pair = d.sample.pair
+        val model = d.sample.model
         val planned = producer("plan", d.plan)
         val metadata = producer("metadata", d.documents)
         val archived = producer("archive", d.archives, listOf("inventory.tsv", "declarations.tsv", "fs_config", "file_contexts").map(::document))
         val audit = producer("audit", d.report)
         finish(planned, metadata, archived)
-        val identity = PreparedErofsIdentity(PackagingTarget(target.first, pair, target.second), EPOCH, UUID, "neutral-$pair", maker, checker)
+        val identity = PreparedErofsIdentity(PackagingTarget(target.first, model, target.second), EPOCH, UUID, "neutral-$model", maker, checker)
         val wire = project.registerPackWire(identity, planned) {
             it.preparedTree.set(d.root.resolve("tree").toFile())
             it.fsConfig.set(document("fs_config").toFile())
@@ -147,7 +147,7 @@ internal class PaxErofsLab(private val tables: PackChainTables, private val scra
             it.mkfsSha256.set(makerSha)
             it.fsckSha256.set(checkerSha)
         }
-        val receipt = project.registerPaxReceipt(pair, planned, metadata, archived, wire.prepare) {
+        val receipt = project.registerPaxReceipt(model, planned, metadata, archived, wire.prepare) {
             it.archiveDirectory.set(d.archives.toFile())
             it.inventory.set(document("inventory.tsv").toFile())
             it.declarations.set(document("declarations.tsv").toFile())
@@ -207,7 +207,7 @@ internal class PaxErofsLab(private val tables: PackChainTables, private val scra
         return ToolPin(name, if (name == "mkfs.erofs") MKFS_SHA else FSCK_SHA, directory.toRealPath(), digest(Files.readAllBytes(file)))
     }
 
-    /** The complete chain of one pair with a stand-in for mkfs.erofs. */
+    /** The complete chain of one model with a stand-in for mkfs.erofs. */
     fun making(body: String, d: Delivery = chain(), limit: Duration = Duration.ofSeconds(30)): Wired = wired(d).also {
         it.pack.programs = PaxErofsPrograms(mkfs = standIn("mkfs.erofs", body), limit = limit)
     }
@@ -242,7 +242,7 @@ internal class PaxErofsLab(private val tables: PackChainTables, private val scra
         return raw
     }
 
-    /** The complete chain of one pair with a stand-in for fsck.erofs. */
+    /** The complete chain of one model with a stand-in for fsck.erofs. */
     fun checking(body: String): Wired = wired(chain()).also { it.pack.programs = PaxErofsPrograms(fsck = standIn("fsck.erofs", body)) }
 }
 
@@ -274,7 +274,7 @@ private fun PaxErofsLab.accepted(w: Wired, compressed: Int = 0): PaxErofsPublish
         "imageBytes" to "${raw.size}", "mkfsSha256" to MKFS_SHA, "fsckSha256" to FSCK_SHA, "profile" to "PAX_LZ4HC_NOINLINE_V1",
         "arguments" to "--workers=4 -b4096 -zlz4hc -E noinline_data -T$EPOCH --all-time -U$UUID --tar=f out.erofs in.tar",
         "equalContents" to "${files.size}", "compressedFiles" to "$compressed", "imageBudget" to "2500000000",
-        "conclusion.pairId" to d.sample.pair, "conclusion.imageSha256" to sha256, "conclusion.entries" to "${d.sample.nodes}")
+        "conclusion.modelId" to d.sample.model, "conclusion.imageSha256" to sha256, "conclusion.entries" to "${d.sample.nodes}")
     check(report.size == lines.size && wanted.all { (name, value) -> report[name] == value }) { "$report" }
     check(report["conclusion.CAPABILITY"] == if (capabilities == 0) null else "KEPT nodes=$capabilities different=0 unread=0") { "$report" }
     requireStandIns(w, report)
@@ -323,15 +323,15 @@ private fun flipped(path: Path, at: Long) = Files.readAllBytes(path)[at.toInt()]
 
 private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
     "packed" to {
-        val digests = listOf("g0082" to "v6.15.58", "eye000" to "v1.0.1").map { (model, stock) ->
-            val w = wired(chain(model, stock))
+        val digests = listOf("g0171", "eye000").map { model ->
+            val w = wired(chain(model))
             refused(":pack did not pack an image in this build") { w.pack.published() }
             val first = accepted(w)
             // The one line that may be another one after another run of the program is left out.
             fun said() = Files.readAllLines(w.delivery.erofs.resolve("report.txt")).filterNot { it.startsWith("clearedPaddings=") }
             val report = said()
             // Again over its own result, and in another project: the same bytes and the same report.
-            check(accepted(w).sha256 == first.sha256 && accepted(wired(chain(model, stock))).sha256 == first.sha256)
+            check(accepted(w).sha256 == first.sha256 && accepted(wired(chain(model))).sha256 == first.sha256)
             check(said() == report)
             first.sha256
         }
@@ -355,16 +355,16 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         fails("image.tar is missing or linked", late)
     },
     "foreign-receipt" to {
-        // The archive and receipt of another version of the same model, which agree with each other.
+        // The archive and receipt of another model with the same apps, which agree with each other.
         val w = wired(chain())
-        val other = chain(stock = "v6.15.62")
+        val other = chain("twin000")
         val own = Files.readAllBytes(w.delivery.archives.resolve("receipt.tsv"))
         for (name in listOf("image.tar", "receipt.tsv")) Files.write(w.delivery.archives.resolve(name), Files.readAllBytes(other.archives.resolve(name)))
         fails("Receipt 'inventory' does not describe the current input", w)
         Files.write(w.delivery.archives.resolve("receipt.tsv"), own)
         fails("an entry of the archive differs from the current inventory", w) { it.startsWith("Archive entry ") && it.endsWith(" differs from the current inventory") }
         // A receipt check that did not run in this build, whatever its files say.
-        val receipt = "paxReceiptVerify_g0082_v6_15_58"
+        val receipt = "paxReceiptVerify_g0171"
         for ((outcome, text) in listOf(null to "not executed", TaskExecutionOutcome.SKIPPED to "SKIPPED")) {
             fails(":$receipt did not complete in this build: $text", wired(chain(), checked = outcome))
         }
@@ -707,11 +707,11 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         fails("objection=image header", making("exec $REAL \"\$@\" -T946684801"), accept = concluded("objection=image header is not the declared one"))
         fails("The separate reader refused the image: SUPERBLOCK: unsupported volume name", making("exec $REAL \"\$@\" -Lneutral"))
 
-        // The archive of the other version: the same nodes, owners and labels with other contents.
-        val other = chain(stock = "v6.15.62").tar
+        // The archive of the other model: the same nodes, owners and labels with other contents.
+        val other = chain("twin000").tar
         val command = PaxErofsProfile.PAX_LZ4HC_NOINLINE_V1.copy(epochSeconds = EPOCH, uuid = UUID).mkfsArguments("out.erofs", "$other")
-        fails("The separate reader found other contents in 16 files", making("exec $REAL ${command.joinToString(" ")}")) {
-            it.startsWith("The separate reader found other contents in 16 files, wanted 20, the first is ")
+        fails("The separate reader found other contents in 15 files", making("exec $REAL ${command.joinToString(" ")}")) {
+            it.startsWith("The separate reader found other contents in 15 files, wanted 19, the first is ")
         }
         // One bit of one file, behind the block that the checksum covers.
         val sound = accepted(wired(chain()))
@@ -720,7 +720,7 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         }
         val octal = flipped(sound.image.toPath(), entry.start).toString(8).padStart(3, '0')
         val damage = "$REAL \"\$@\" || exit 9; /usr/bin/printf '\\$octal' | /usr/bin/dd of=out.erofs bs=1 seek=${entry.start} conv=notrunc 2>&1"
-        fails("The separate reader found other contents in 1 files, wanted 20, the first is ${entry.owner.removePrefix("/").removeSuffix(" data")}", making(damage))
+        fails("The separate reader found other contents in 1 files, wanted 19, the first is ${entry.owner.removePrefix("/").removeSuffix(" data")}", making(damage))
     },
     // Whatever is missing in the table of the reader, nobody guesses it.
     "lz4hc-table" to {
@@ -812,7 +812,7 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         // A reader that finds everything in its place and then adds a byte.
         val late = wired(chain())
         late.pack.reader.setFrom(changingReader(), late.pack.reader.files)
-        fails("The image of g0082-v6.15.58 differs from its control", late) { it.matches(Regex("The image of g0082-v6[.]15[.]58 differs from its control: [0-9a-f]{64}")) }
+        fails("The image of g0171 differs from its control", late) { it.matches(Regex("The image of g0171 differs from its control: [0-9a-f]{64}")) }
     },
     // Somebody else puts a result into the same place while this one is made. An empty directory could be replaced by a move.
     "appeared" to {

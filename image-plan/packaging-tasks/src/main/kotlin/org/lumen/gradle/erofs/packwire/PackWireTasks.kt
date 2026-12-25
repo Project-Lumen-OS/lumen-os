@@ -37,7 +37,7 @@ abstract class PackWireTask : DefaultTask() {
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
     abstract val layoutRecord: RegularFileProperty
 
-    /** Layout, base and partition that the approved plan gives this pair. */
+    /** Layout, base and partition that the approved plan gives this model. */
     @get:Nested abstract val plan: PackWirePlanInput
     @get:Input abstract val profile: Property<ErofsProfile>
     @get:Input abstract val mkfsSha256: Property<String>
@@ -64,7 +64,7 @@ abstract class PackWireTask : DefaultTask() {
 /**
  * Never UP-TO-DATE. AppTree gives every staged file the same time, and Gradle takes other content of the same length in the
  * same place for the old one. The record would keep the treeSha256 of the tree before, and the receipt check then refuses
- * every later run of this pair.
+ * every later run of this model.
  */
 @UntrackedTask(because = "Read the tree itself: Gradle trusts the size and time of its files")
 abstract class PackWirePrepare : PackWireTask() {
@@ -99,25 +99,25 @@ class PackWireTasks internal constructor(
 )
 
 /**
- * Registers packwirePrepare_<pair> and packwireRequireMetadata_<pair> from one declaration. [plan] writes the approved
- * plan of the same pair as its only output and runs without the delivery. [chain] stands before the pair in every name, for a
- * second delivery of a pair in the same build.
+ * Registers packwirePrepare_<model> and packwireRequireMetadata_<model> from one declaration. [plan] writes the approved
+ * plan of the same model as its only output and runs without the delivery. [chain] stands before the model in every name, for a
+ * second delivery of a model in the same build.
  */
 fun Project.registerPackWire(
     identity: PreparedErofsIdentity, plan: TaskProvider<out Task>, chain: String = "", configure: Action<PackWireTask>,
 ): PackWireTasks {
-    val pair = identity.target.pairId
-    val suffix = (chain + pair).replace(Regex("[-.]"), "_")
+    val model = identity.target.modelId
+    val suffix = (chain + model).replace(Regex("[-.]"), "_")
     val prepare = tasks.register("packwirePrepare_$suffix", PackWirePrepare::class.java) {
         it.group = "verification"
-        it.description = "Bind the checked packaging inputs of $pair, not an approval"
+        it.description = "Bind the checked packaging inputs of $model, not an approval"
         it.bindIdentity(identity, plan)
         configure.execute(it)
-        it.record.set(layout.buildDirectory.file("packwire/$chain$pair.txt"))
+        it.record.set(layout.buildDirectory.file("packwire/$chain$model.txt"))
     }
     val requireMetadata = tasks.register("packwireRequireMetadata_$suffix", PackWireRequireMetadata::class.java) {
         it.group = "verification"
-        it.description = "Refuse to package $pair if the backend would lose Android metadata"
+        it.description = "Refuse to package $model if the backend would lose Android metadata"
         it.bindIdentity(identity, plan)
         configure.execute(it)
         it.record.set(prepare.flatMap { task -> task.record })

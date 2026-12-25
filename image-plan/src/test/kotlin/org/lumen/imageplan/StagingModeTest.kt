@@ -41,9 +41,9 @@ private fun onDisk(top: Path): List<String> = Files.walk(top).use { all ->
 }
 
 /** The same rows from the declarations alone: the tree modes do not depend on the umask or on the staging modes. */
-private fun declared(pair: String, layout: AppLayout, sha: (String) -> String): List<String> {
+private fun declared(model: String, layout: AppLayout, sha: (String) -> String): List<String> {
     val time = CONTROL_TIME * 1000
-    val files = layout.entries.associate { "$pair/${it.path}" to sha(it.app) }
+    val files = layout.entries.associate { "$model/${it.path}" to sha(it.app) }
     val dirs = files.keys.flatMap { path ->
         generateSequence(path) { it.substringBeforeLast('/', "").ifEmpty { null } }.drop(1)
     }.toSet()
@@ -51,8 +51,7 @@ private fun declared(pair: String, layout: AppLayout, sha: (String) -> String): 
 }
 
 private fun Bench.layouts() = planner().let { planner ->
-    planner.registry.matrix().filterNot { it.boundary == Boundary.HOLD }
-        .associate { "${it.profile.id}-${it.stock}" to AppLayout.resolve(planner, it.profile.id, it.stock) }
+    planner.registry.planned().associate { it.id to AppLayout.resolve(planner, it.id) }
 }
 
 private fun Content.reading(before: () -> Unit) = copy(open = {
@@ -72,8 +71,8 @@ private val stagingCases = linkedMapOf<String, (Bench, Path) -> String>(
         val top = scratch.resolve("created").create(0x1e8)
         val expected = mutableListOf<String>()
         var seen = 0
-        for ((pair, layout) in bench.layouts()) {
-            val root = top.resolve(pair)
+        for ((model, layout) in bench.layouts()) {
+            val root = top.resolve(model)
             val controls = layout.controls()
             val inputs = controls.map { own ->
                 val file = root.resolve(layout.entries.single { it.app == own.app }.path)
@@ -85,7 +84,7 @@ private val stagingCases = linkedMapOf<String, (Bench, Path) -> String>(
                 }
             }
             AppTree(layout, inputs, CONTROL_TIME).prepare(root)
-            expected += declared(pair, layout) { app -> controls.single { it.app == app }.sha256 }
+            expected += declared(model, layout) { app -> controls.single { it.app == app }.sha256 }
         }
         val rows = onDisk(top)
         check(rows == expected.sorted() && seen == bench.layouts().values.sumOf { it.entries.size })
@@ -181,8 +180,8 @@ private val stagingCases = linkedMapOf<String, (Bench, Path) -> String>(
         mode(index, PRIVATE_FILE)
         check(Files.readString(regular(index)) == set.inventory)
         val rows = onDisk(trees)
-        check(rows == set.jobs.flatMap { (pair, job) ->
-            declared(pair, job.first) { app -> job.second.single { it.app == app }.pin }
+        check(rows == set.jobs.flatMap { (model, job) ->
+            declared(model, job.first) { app -> job.second.single { it.app == app }.pin }
         }.sorted())
         // The audit still decides. A wide envelope and a tree left with staging modes are both refused.
         val nested = trees.resolve(set.jobs.keys.first())

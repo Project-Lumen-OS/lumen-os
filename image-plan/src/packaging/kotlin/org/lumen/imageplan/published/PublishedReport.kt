@@ -154,20 +154,19 @@ internal class PublishedCompare(private val published: PublishedList, private va
 }
 
 /**
- * What a finished image of [pair] has, [now], against the [list] of the last published image of its model, a file `<model>.tsv` in the form of [PublishedList]. Everything that is different goes to report.tsv in
+ * What a finished image of [model] has, [now], against the [list] of the last published image of its model, a file `<model>.tsv` in the form of [PublishedList]. Everything that is different goes to report.tsv in
  * the new directory [out], and what is gone without a decision into the log. False for an image with the version of a release if there is any of that, or if the list does not say what
  * is in the packages and the property files. [summary] is the summary.tsv of the image. A checking build gets the same report and no refusal.
  * [more] is a second table of reasons, for those that do not belong into the repository.
  */
-internal fun publishedReport(module: Path, pair: String, now: PublishedList, summary: ImageAnswer, list: Path, out: Path, more: Path? = null): Boolean {
-    val (model, stock) = pair.split('-', limit = 2).also { require(it.size == 2) { "BLOCKED: $pair is no pair of a model and a stock" } }
+internal fun publishedReport(module: Path, model: String, now: PublishedList, summary: ImageAnswer, list: Path, out: Path, more: Path? = null): Boolean {
     require(list.fileName.toString() == "$model.tsv") { "BLOCKED: the list of the published image of $model has the name $model.tsv" }
-    require(summary.one(AnswerRow.PAIR) == listOf(pair)) { "BLOCKED: the image is about another pair than $pair" }
+    require(summary.one(AnswerRow.MODEL) == listOf(model)) { "BLOCKED: the image is about another model than $model" }
     val version = requireNotNull(summary.one(AnswerRow.LAYER_VERSION)) { "BLOCKED: the summary of the image names no version" }.first()
     val release = !AnswerRow.localVersion(version)
-    val layout = AppLayout.resolve(Planner.load(module.resolve("registry.toml")), model, stock)
+    val layout = AppLayout.resolve(Planner.load(module.resolve("registry.toml")), model)
     val apps = layout.entries.map { it.path }.toSet()
-    val takers = setOfNotNull(PublishedRule.EVERY, model, layout.declaration.profile.hardware.line)
+    val takers = setOfNotNull(PublishedRule.EVERY, model, layout.profile.hardware.line)
     val published = PublishedList.parse(Files.readString(list))
     val found = PublishedCompare(published, now, listOfNotNull(module.resolve(PublishedRule.TABLE), more).flatMap { PublishedRule.parse(Files.readString(it)) }, takers) { it.removePrefix("system/") in apps }.run()
     val rows = found.map { listOf(it.kind.word, it.path, it.entry, it.published, it.now, it.decision ?: NONE).joinToString("\t") { cell -> cell.replace('\t', ' ') } }
@@ -178,14 +177,14 @@ internal fun publishedReport(module: Path, pair: String, now: PublishedList, sum
     for (row in open) println("PUBLISHED REPORT nobody has decided: $row")
     if (!published.whole) println("PUBLISHED REPORT not asked: the packages and the properties, because the list has files alone. publishedList makes a whole one from the published image")
     val whole = open.isEmpty() && published.whole
-    println("PUBLISHED REPORT $pair $version: differences=${found.size} open=${open.size} published=${published.image?.first ?: "unknown"}. No permission to release")
+    println("PUBLISHED REPORT $model $version: differences=${found.size} open=${open.size} published=${published.image?.first ?: "unknown"}. No permission to release")
     if (release && !whole) System.err.println("BLOCKED: $version is the version of a release, and ${if (open.isEmpty()) "its list says nothing about packages and properties" else "${open.size} things of the published image are gone or other ones without a row in ${PublishedRule.TABLE}"}")
     return whole || !release
 }
 
-/** Arguments: the module, the pair, the directory with its system.img and summary.tsv, the list of the published image, a new directory for the packages in the image, one for the report and, if there is one, a second table of reasons. */
+/** Arguments: the module, the model, the directory with its system.img and summary.tsv, the list of the published image, a new directory for the packages in the image, one for the report and, if there is one, a second table of reasons. */
 fun main(args: Array<String>) {
-    require(args.size in 6..7) { "BLOCKED: module, pair, image, list, scratch and a new directory required" }
+    require(args.size in 6..7) { "BLOCKED: module, model, image, list, scratch and a new directory required" }
     val image = Path.of(args[2])
     val scratch = createPrivateDirectory(Path.of(args[4]))
     val now = try { PublishedRead.image(image.resolve("system.img"), scratch) } finally { PackStage.discard(scratch) }

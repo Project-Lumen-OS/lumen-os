@@ -48,7 +48,7 @@ import org.lumen.imageplan.treebind.TreeBindReview
 import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.imageplan.treebind.TreeBindRootReview
 
-// What bindTest, appLabelsTest and dirBindTest stand on: the pairs, places and attributes of the teaching tables over neutral text. No real table, image, APK or inventory
+// What bindTest, appLabelsTest and dirBindTest stand on: the models, places and attributes of the teaching tables over neutral text. No real table, image, APK or inventory
 // of a real base is read. Whatever a person would review, record or decide is made up here and is evidence of nothing.
 internal const val NEUTRAL_SOURCE = "neutral-source"
 internal const val SYSTEM_FILE = "u:object_r:system_file:s0"
@@ -91,22 +91,22 @@ internal fun Nodes.census(binding: Binding, types: Set<String> = values.map { it
         }, 0uL)
     }, types)
 
-internal val AppLayout.pair get() = declaration.profile.id to declaration.stock
+internal val AppLayout.model get() = profile.id
 
 /** The registry with the tables beside it, taken in here and nowhere else, and a place for the files of the cases. */
 internal class BindLab(registry: Path, parent: Path) {
     val planner = Planner.unreviewed(registry)
     val labels = AppLabels.every
-    val layouts = planner.registry.planned().map { AppLayout.resolve(planner, it.profile.id, it.stock) }
-    /** The pair of every case that needs no other one. */
-    val layout = layout("g0082" to "v6.15.58")
-    val held = planner.registry.matrix().first { it.boundary == Boundary.HOLD }.run { profile.id to stock }
+    val layouts = planner.registry.planned().map { AppLayout.resolve(planner, it.id) }
+    /** The model of every case that needs no other one. */
+    val layout = layout("g0082")
+    val held = planner.registry.profiles.values.first { it.boundary == Boundary.HOLD }.id
     private val scratch = Files.createTempDirectory(parent.toRealPath(), "bind")
     private var serial = 0
     /** Counted for each case. */
     var refused = 0
 
-    fun layout(pair: Pair<String, String>) = layouts.single { it.pair == pair }
+    fun layout(model: String) = layouts.single { it.model == model }
     fun fresh(): Path = Files.createDirectory(scratch.resolve("${serial++}"))
 
     fun stage(nodes: Nodes): Path = fresh().also { root ->
@@ -117,10 +117,10 @@ internal class BindLab(registry: Path, parent: Path) {
         }
     }
 
-    /** The usual tree of a pair: one file of the base is changed, one is taken out, one stays, and the apps are new. */
-    fun pair(tag: String = "a", layout: AppLayout = this.layout): BindPair {
+    /** The usual tree of a model: one file of the base is changed, one is taken out, one stays, and the apps are new. */
+    fun made(tag: String = "a", layout: AppLayout = this.layout): BindModel {
         val before = tree(listOf("keep", "edit", "drop").associate { "etc/$it" to file("etc/$it neutral $tag") })
-        return BindPair(this, layout, before, (before - "etc/drop" + ("etc/edit" to file("etc/edit changed $tag"))).adding(apps(layout, tag)), tag = tag)
+        return BindModel(this, layout, before, (before - "etc/drop" + ("etc/edit" to file("etc/edit changed $tag"))).adding(apps(layout, tag)), tag = tag)
     }
 
     inline fun <reified T : Throwable> refusal(action: () -> Any?): T {
@@ -164,20 +164,19 @@ internal fun books(subject: InputSubject, sources: List<SourceInput>, inventory:
 }
 
 /**
- * One pair and everything that is said about it, all of it in agreement: a text for the base image, the tree [before] and [after] the change, the three
+ * One model and everything that is said about it, all of it in agreement: a text for the base image, the tree [before] and [after] the change, the three
  * descriptions with their review, and the records of the build. The reviewer approves whatever the trees hold, so a case plants its fault in them or in one
  * of the documents. [reviewed] are the changes beside the apps, if the review is not to follow the trees.
  */
-internal class BindPair(
+internal class BindModel(
     val lab: BindLab, val layout: AppLayout, val before: Nodes, val after: Nodes, reviewed: Set<String>? = null, private val tag: String = "a",
     private val partition: String = "system", private val root: TreeBindRoot = TreeBindRoot.PARTITION,
 ) {
-    val model = layout.pair.first
-    val stock = layout.pair.second
+    val model = layout.model
     val dir = lab.fresh()
     val image: Path = Files.writeString(dir.resolve("base"), "neutral base $tag, not an image\n", CREATE_NEW)
-    val subject = InputSubject(model, stock, NEUTRAL_SOURCE, digest(Files.readString(image)))
-    val key = TreeBindKey(model, stock, NEUTRAL_SOURCE, Binding(layout.identity, subject.imageSha256, partition))
+    val subject = InputSubject(model, NEUTRAL_SOURCE, digest(Files.readString(image)))
+    val key = TreeBindKey(model, NEUTRAL_SOURCE, Binding(layout.identity, subject.imageSha256, partition))
     val edits = (before.keys + after.keys).filter { before[it] != after[it] }.map { Edit(it, before[it], after[it]) }
     private val other = reviewed ?: root.place(layout).map { it.path }.toSet().let { apps ->
         edits.filter { it.path !in apps && (it.before != null || it.after?.payload != Payload.Directory) }.map { it.path }.toSet()
@@ -200,8 +199,8 @@ internal class BindPair(
     /** What a reviewer would record for exactly these descriptions. */
     fun review(input: TreeBindInput = this.input) = TreeBindReview(key, TreeBindDigest.inventory(input.inventory),
         TreeBindDigest.delta(input.delta), TreeBindDigest.policy(input.policy), other)
-    fun rooted(root: TreeBindRoot = this.root) = TreeBindRootReview(model, stock, review.inventorySha256, root)
-    fun base(sourceId: String = key.sourceId, sha: String = key.binding.baseArtifactSha256) = ReviewedSystemBase(model, stock, sourceId, sha)
+    fun rooted(root: TreeBindRoot = this.root) = TreeBindRootReview(model, review.inventorySha256, root)
+    fun base(sourceId: String = key.sourceId, sha: String = key.binding.baseArtifactSha256) = ReviewedSystemBase(model, sourceId, sha)
 
     fun binder(reviews: List<TreeBindReview> = listOf(review), bases: List<ReviewedSystemBase> = listOf(base()), roots: List<TreeBindRootReview> = roots(reviews)) =
         TreeBind(lab.planner, bases, reviews, roots)
@@ -209,16 +208,16 @@ internal class BindPair(
 
     /** The order of a real run, up to and with the audit. */
     fun receipt(stage: Path = stage(), roots: List<TreeBindRootReview> = listOf(rooted())): TreeBindReceipt =
-        ApkDelta.audit(binder(roots = roots).bind(model, stock, input), stage, layout, contents, input.delta).tree
+        ApkDelta.audit(binder(roots = roots).bind(model, input), stage, layout, contents, input.delta).tree
 
     /** The audit alone, as a caller without [TreeBind] would use it. It knows nothing about apps. */
     fun audited(stage: Path = stage()) = TreeBindReceipt(review,
         PrepackTreeAudit.verify(stage, key.binding, input.inventory.body, input.delta.body, input.policy.body), root)
 
-    /** The same pair with another tree after the change, described and reviewed as it is. */
-    fun altered(change: Nodes.() -> Nodes) = BindPair(lab, layout, before, after.change(), null, tag, partition, root)
+    /** The same model with another tree after the change, described and reviewed as it is. */
+    fun altered(change: Nodes.() -> Nodes) = BindModel(lab, layout, before, after.change(), null, tag, partition, root)
 }
 
 /** The reviewed root of each of [reviews], the partition itself. */
 internal fun roots(reviews: List<TreeBindReview>) =
-    reviews.map { TreeBindRootReview(it.key.model, it.key.stock, it.inventorySha256, TreeBindRoot.PARTITION) }
+    reviews.map { TreeBindRootReview(it.key.model, it.inventorySha256, TreeBindRoot.PARTITION) }

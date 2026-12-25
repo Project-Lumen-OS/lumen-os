@@ -108,7 +108,7 @@ private fun differs(
 
 /** The comparison of whole trees, with the reading that PackHandoff makes of an image. */
 private fun compare(image: Image): PackReadCompare.Report {
-    val subject = PackReadCompare.Subject("demo01", "v0.0.1", PrepackTreeAudit.Binding("1a".repeat(32), "2b".repeat(32), "system"), "3c".repeat(32))
+    val subject = PackReadCompare.Subject("demo01", PrepackTreeAudit.Binding("1a".repeat(32), "2b".repeat(32), "system"), "3c".repeat(32))
     val metadata = ImageMetadataWriter.VerifiedInventory(
         with(subject.binding) { ImageMetadataWriter.Binding(layoutId, baseArtifactSha256, partition) },
         inventory.map { (path, node) -> ImageMetadataWriter.VerifiedNode(path, when (node.payload) {

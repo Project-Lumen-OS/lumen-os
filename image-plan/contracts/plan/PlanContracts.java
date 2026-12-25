@@ -24,14 +24,12 @@ public final class PlanContracts {
     @Test public void components() { check("components"); }
     @Test public void beta() { check("beta"); }
     @Test public void store() { check("store"); }
-    @Test public void stock_ownership() { check("stock-ownership"); }
     @Test public void brand_component() { check("brand-component"); }
     @Test public void held_model() { check("held-model"); }
     @Test public void operations() { check("operations"); }
     @Test public void brand_boundary() { check("brand-boundary"); }
     @Test public void shared_layout() { check("shared-layout"); }
     @Test public void layout_abi() { check("layout-abi"); }
-    @Test public void foreign_stock() { check("foreign-stock"); }
     @Test public void excluded_model_ingress() { check("excluded-model-ingress"); }
     @Test public void outside_wave_layout() { check("outside-wave-layout"); }
     @Test public void jmgo_layout() { check("jmgo-layout"); }

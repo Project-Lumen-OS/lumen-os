@@ -8,7 +8,7 @@ import org.lumen.imageplan.AppAssignment
 import org.lumen.imageplan.AppLabels
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.PackageIdentity
-import org.lumen.imageplan.PairPackages
+import org.lumen.imageplan.ModelPackages
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.packchain.PackAdmitted
 import org.lumen.imageplan.packchain.PackExt4
@@ -32,33 +32,30 @@ import org.lumen.tracks.paxreader.PaxReaderImage
 import org.lumen.tracks.paxreader.PaxReaderProfile
 import org.lumen.tracks.paxreader.PaxReaderType
 
-/** The registry with the tables beside it. A build has those of its module. The check of the matrix brings the pairs that every table knows. */
+/** The registry with the tables beside it. A build has those of its module. The check of the matrix brings the models that every table knows. */
 internal class PackRegistry(val planner: Planner) {
     companion object {
         fun load(module: Path) = PackRegistry(Planner.load(module.resolve("registry.toml")))
     }
 }
 
-/** What the registry, the tables, the records of the base and the order say about one pair. Every process of the chain reads all of it for itself. */
-internal class PackSources(private val module: Path, val order: PackOrder, private val pair: String, private val tools: LayerTools = LayerTools.Real, private val shared: PackShared = PackShared(module, order)) {
+/** What the registry, the tables, the records of the base and the order say about one model. Every process of the chain reads all of it for itself. */
+internal class PackSources(private val module: Path, val order: PackOrder, private val id: String, private val tools: LayerTools = LayerTools.Real, private val shared: PackShared = PackShared(module, order)) {
     private val registry = shared.registry
     val planner get() = registry.planner
-    val layout: AppLayout = pair.split('-', limit = 2).let { cells ->
-        demand(cells.size == 2, PAIR, "$pair is no model with a stock")
-        AppLayout.resolve(planner, cells[0], cells[1])
-    }
-    private val profile = layout.declaration.profile
+    val layout: AppLayout = AppLayout.resolve(planner, id)
+    private val profile = layout.profile
     /** What the version of a release is asked more, null for a checking build. */
-    val release: PackRelease? = PackRelease.of(order, profile, layout.declaration.stock)
+    val release: PackRelease? = PackRelease.of(order, profile)
     private val model: LayerModel = shared.model(profile.id)
     val tables: LayerTables get() = shared.tables
     val places: PackPlaces = order.places(model.base)
     private val base: PackBase = shared.base(model, layout)
-    val packages: PairPackages = shared.packages(pair)
+    val packages: ModelPackages = shared.packages(id)
 
     /** What the finished packages say about themselves, by their app. */
     private val identities: Map<String, PackageIdentity> = packages.apks.associate { apk -> apk.app to (tools.identity(apk.file) ?: shared.assigned.identity(apk.recipe)) }
-    val records = PackRecords(base, layout, model, order, identities, shared.reviews.of(pair))
+    val records = PackRecords(base, layout, model, order, identities, shared.reviews.of(id))
     /** Null for a build stage, whose answers say nothing more. */
     val origin: String? = base.origin.name.takeIf { name -> BaseOrigin.entries.any { it.name == name && it.said } }
 
@@ -66,7 +63,7 @@ internal class PackSources(private val module: Path, val order: PackOrder, priva
     val layer: PackLayer by lazy { PackLayer(if (base.own == null) shared.tables.plan(profile.id) else shared.tables.plan(profile.id, base.own::into), order.files, records, tools) }
 
     /** Without a [change] as the base and the apps alone make it. That is enough for the documents and never for the review of a layer. */
-    fun inputs(change: LayerChange? = null, reviewed: LayerChange? = change, packages: PairPackages = this.packages) = PackInputs(planner, AppLabels.every, layout, records, packages.contents(), change, reviewed)
+    fun inputs(change: LayerChange? = null, reviewed: LayerChange? = change, packages: ModelPackages = this.packages) = PackInputs(planner, AppLabels.every, layout, records, packages.contents(), change, reviewed)
 
     /** What is packed, after every question about the unsigned tree: that tree as it is, or with the signed files in it that the order of this build names. */
     fun delivery(inputs: PackInputs, change: LayerChange): PackDelivery = order.signed?.let { PackSigning(this, inputs, change).signed(it) } ?: PackDelivery(inputs, change, packages)
@@ -98,15 +95,15 @@ internal class PackSources(private val module: Path, val order: PackOrder, priva
     fun files(): List<Pair<String, String>> = packages.apks.map { "${it.file}" to it.pin } + layer.sources
 }
 
-/** What several pairs of one process have in common, each read once. */
+/** What several models of one process have in common, each read once. */
 internal class PackShared(private val module: Path, private val order: PackOrder, val registry: PackRegistry = PackRegistry.load(module), val tables: LayerTables = LayerTables.load(module.resolve("layer"), order.files), assignment: AppAssignment? = null) {
     val assigned: AppAssignment by lazy { assignment ?: finished.assigned(registry.planner) }
     val reviews: PackReviews by lazy { PackReviews.load(module) }
     private val finished by lazy { PackPackages(order.packages) }
     private val bases = mutableMapOf<String, PackBase>()
 
-    fun model(id: String): LayerModel = tables.models[id] ?: throw PackInputsRefused(PAIR, "layer/models.tsv has no $id")
-    fun packages(pair: String): PairPackages = finished.of(assigned, pair)
+    fun model(id: String): LayerModel = tables.models[id] ?: throw PackInputsRefused(MODEL, "layer/models.tsv has no $id")
+    fun packages(model: String): ModelPackages = finished.of(assigned, model)
 
     /** Reads the image of a base into its tree and census, unless they are there. Whoever takes a file or an attribute of them compares it with the records. */
     fun tree(ground: LayerGround) = order.places(ground).let { places ->
@@ -154,7 +151,7 @@ internal object PackAudit {
     }
 
     /**
-     * One process. [args] are the action, the module directory, the order and the pair, then the paths of that action.
+     * One process. [args] are the action, the module directory, the order and the model, then the paths of that action.
      * Every answer is a new file. The last one appears only if nothing was refused.
      *
      *     plan     plan record

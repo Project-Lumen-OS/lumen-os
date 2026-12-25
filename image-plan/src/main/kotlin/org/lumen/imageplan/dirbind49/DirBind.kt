@@ -29,7 +29,7 @@ import org.lumen.imageplan.treebind.TreeBindDeclared
 import org.lumen.imageplan.treebind.TreeBindDigest
 import org.lumen.imageplan.treebind.TreeBindReceipt
 
-internal enum class DirBindIssue { NO_TREE, PAIR, INVENTORY, CENSUS, SYSTEM_ROOT, DIRECTORIES }
+internal enum class DirBindIssue { NO_TREE, MODEL, INVENTORY, CENSUS, SYSTEM_ROOT, DIRECTORIES }
 
 /** One refused application directory. [stop]: dirPolicy has no answer. [unconfirmed]: only the proposed norm
  * speaks for these fields, even if the tree agrees with it. [different]: the tree departs from a confirmed value. */
@@ -72,8 +72,8 @@ internal object DirBind {
     ): DirBindReceipt {
         val tree = receipt.checked.tree ?: throw DirBindRejected(NO_TREE)
         val key = receipt.review.key
-        // dirPolicy itself refuses another layout of this pair and evidence with another binding.
-        demand(key.model == layout.declaration.profile.id && key.stock == layout.declaration.stock && key.binding == tree.binding, PAIR)
+        // dirPolicy itself refuses another layout of this model and evidence with another binding.
+        demand(key.model == layout.profile.id && key.binding == tree.binding, MODEL)
         // A path missing from this description is taken as absent from the base. Only the reviewed one can say that.
         val before = inventory.body.entries.associate { it.path to it.node }
         demand(inventory.key == key && inventory.body.binding == key.binding &&

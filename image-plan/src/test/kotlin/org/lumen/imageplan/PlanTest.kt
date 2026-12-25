@@ -6,9 +6,11 @@ import java.nio.file.Path
 import org.lumen.tracks.imageanswers.RecordVersion
 
 internal fun Planner.liveChecks() {
-    val rows = registry.matrix()
-    policy.refused(rows).let { refused -> check(refused.isEmpty()) { "revisions.tsv opens nothing for ${refused.keys.map { "${it.profile.id}-${it.stock}" }}" } }
-    check(rows.map { policy.review(it.profile, it.profile.id, it.stock) }.toSet() == Verdict.entries.toSet() - Verdict.REFUSE)
+    val models = registry.profiles.values
+    for (p in models) policy.refused(p).keys.let { check(it.isEmpty()) { "revisions.tsv opens nothing for ${p.id} on ${it.joinToString(" ")}" } }
+    check(models.flatMap { p -> p.versions.map { policy.review(p, p.id, it) } }.toSet() == Verdict.entries.toSet() - Verdict.REFUSE)
+    // The versions of a stock are those of its own model, and a similar one is none of them.
+    for ((model, foreign) in listOf("g0082" to "v1.2.11", "g0171" to "v6.15.58", "g0168" to "v1.2.11", "g0082" to "v6.15.59")) check(policy.review(registry.model(model), model, foreign) == Verdict.REFUSE) { "$model $foreign" }
     val owners = registry.profiles.values.flatMap { p -> p.members.map { it to p } }.toMap()
     val reordered = LivePolicy(policy.rows.reversed())
     for (r in policy.rows) {
@@ -78,22 +80,22 @@ internal fun Planner.componentChecks() {
     check(dangbei.hardware.brand == "dangbei" && dangbei.hardware.vendor == "xgimi")
     check(dangbei.parts.projector == ProjectorCase.MT_S9)
     check(common == dangbei.capabilities.component && profiles.getValue("kd11cn").capabilities.component != common)
-    val prior = registry.matrix().map { plan(it.profile.id, it.stock, StoreState(3, 1, setOf("prior"))) }
+    val prior = registry.profiles.keys.map { plan(it, StoreState(3, 1, setOf("prior"))) }
     val next = replanComponent(prior, common, 2)
     val changed = prior.zip(next).filter { (old, new) ->
-        check(old.verdict == new.verdict && old.declaration == new.declaration && old.store == new.store)
+        check(old.profile == new.profile && old.store == new.store)
         check(old.events.filterNot { it.action == "component" } == new.events.filterNot { it.action == "component" })
-        val dependent = old.declaration.profile.capabilities.component == common
+        val dependent = old.profile.capabilities.component == common
         if (dependent) check(new.events.single { it.action == "component" }.output == "2")
         else check(old === new)
         old != new
     }
-    check(changed.map { it.first.declaration } == registry.matrix().filter { it.profile.capabilities.component == common })
-    check(changed.map { it.first.declaration.profile.capabilities.abi }.toSet() == Target.entries.toSet())
+    check(changed.map { it.first.profile } == registry.profiles.values.filter { it.capabilities.component == common })
+    check(changed.map { it.first.profile.capabilities.abi }.toSet() == Target.entries.toSet())
     rejects("invalid component revision") { replanComponent(prior, common, 0) }
     rejects("incomplete or foreign matrix") { replanComponent(prior.drop(1), common, 2) }
     rejects("unknown component") { replanComponent(prior, Component("unknown", "unknown"), 2) }
-    val affected = changed.map { it.first.declaration.profile.id }.toSet()
+    val affected = changed.map { it.first.profile.id }.toSet()
     check(affected.containsAll(setOf("g0100", "g0104", "g0109", "g0110", "g0111", "g0114", "g0115", "g0124", "g0125",
         "g0153", "g0155", "g0168", "g0169", "g0170", "g0171", "h0061", "h0062", "h0063")))
 }
@@ -134,8 +136,8 @@ private fun Registry.refusedBetas(vararg refused: Pair<String, Beta>) {
 
 internal fun Planner.storeChecks() {
     val prior = StoreState(4, 7, setOf("prior", "premium"))
-    for (row in registry.matrix()) {
-        val result = plan(row.profile.id, row.stock, prior)
+    for (row in registry.profiles.values) {
+        val result = plan(row.id, prior)
         check(result.store == prior)
         check(result.events.single { it.action == "store" } ==
             Event(true, "store", "LumenStore", "external", "preserve", "*", "contract"))
@@ -146,14 +148,13 @@ internal fun Planner.storeChecks() {
     }
 
     var runs = 0
-    for (r in registry.matrix()) {
-        val original = plan(r.profile.id, r.stock)
+    for (p in registry.profiles.values) {
+        val original = plan(p.id)
         for (format in listOf(null, 1, 2, 3, 4)) for (installed in listOf(null, 1, 2)) {
             for (rights in listOf(emptySet(), setOf("prior"))) {
                 val state = StoreState(format, installed, rights)
-                val after = plan(r.profile.id, r.stock, state)
-                check(after.events == original.events && after.store == state && after.verdict == original.verdict)
-                val p = r.profile
+                val after = plan(p.id, state)
+                check(after.events == original.events && after.store == state)
                 val own = setOf(p.id)
                 val primary = setOf(p.capabilities.abi.primary)
                 val other = setOf(Target.entries.single { it != p.capabilities.abi }.primary)
@@ -174,26 +175,26 @@ internal fun Planner.storeChecks() {
                 runs++
             }
         }
-        rejects("unknown Store format") { plan(r.profile.id, r.stock, StoreState(5, 1, emptySet())) }
+        rejects("unknown Store format") { plan(p.id, StoreState(5, 1, emptySet())) }
     }
-    check(runs == registry.matrix().size * 30)
+    check(runs == registry.profiles.size * 30)
 }
 
 internal fun Planner.operationChecks() {
-    val plans = registry.matrix().map { plan(it.profile.id, it.stock) }
+    val plans = registry.profiles.keys.map { plan(it) }
     val events = plans.flatMap { it.events }
-    val packages = registry.planned().sumOf { it.profile.apps.placed(ImageVariant.PUBLIC).size }
+    val packages = registry.planned().sumOf { it.apps.placed(ImageVariant.PUBLIC).size }
     check(events.count { it.action == "require" } == packages)
     check(events.count { it.enabled && it.action in setOf("place", "install") } == packages)
     check(events.filterNot { it.enabled }.none { it.action == "require" })
     // The rows for a system without the parts of the other vendor belong to the vendor and not to one model.
     fun Plan.jmgo() = this.events.count { it.enabled && it.origin.startsWith("jmgo:") }
-    check(plans.filter { it.declaration.profile.id == "kd11cn" }.let { own -> own.isNotEmpty() && own.all { it.jmgo() == 4 } })
-    check(plans.all { (it.jmgo() > 0) == (it.declaration.profile.hardware.vendor == "jmgo") })
+    check(plans.single { it.profile.id == "kd11cn" }.jmgo() == 4)
+    check(plans.all { (it.jmgo() > 0) == (it.profile.hardware.vendor == "jmgo") })
     val first = rules.first { it.source == "play6" && it.action == Action.install }
     val p = registry.profiles.getValue("g0058")
     fun altered(change: (Rule) -> Rule) = Planner(registry, policy, rules.map { if (it == first) change(it) else it })
-        .plan(p.id, p.versions.first())
+        .plan(p.id)
     rejects("incomplete placements") { altered { it.copy(guard = "image") } }
     rejects("unknown condition") { altered { it.copy(guard = "image,unknown") } }
     rejects("conflicting condition") { altered { it.copy(guard = "image,!image") } }
@@ -291,7 +292,7 @@ internal fun registryFactChecks(text: String, teaching: String) {
         projector = 'rs20-312'
     """.trimIndent() + "\n"
     val more = Registry.parse(text + "\n" + other)
-    check(more.planned().size == Registry.parse(text).planned().size + 1 && more.plan("ab7x2", "4.0.1.17").boundary == Boundary.DECLARATION_ONLY)
+    check(more.planned().size == Registry.parse(text).planned().size + 1 && more.model("ab7x2").boundary == Boundary.DECLARATION_ONLY)
     check(more.betaCandidates(Request.GROUP, "other") == setOf("ab7x2"))
     for (wrong in listOf("AB7x2", "other", "ab", "7ab2", "ab7-x2", "ab7")) rejects("invalid table") { Registry.parse(text + "\n" + other.replace("[model_ab7x2]", "[model_$wrong]")) }
     for (wrong in listOf("4.0.17", "v4.0.1.17", "4.0.1", "latest")) rejects("invalid stock") { Registry.parse(text + "\n" + other.replace("4.0.1.17", wrong)) }
@@ -302,7 +303,7 @@ internal fun registryFactChecks(text: String, teaching: String) {
 internal fun String.allowing(model: String? = null, vararg entries: String): String = lines().filterNot { it.startsWith("candidates = ") }.joinToString("\n")
     .let { text -> if (model == null) text else text.planted("model_$model", "[model_$model]\n", "[model_$model]\ncandidates = [${entries.joinToString { "'$it'" }}]\n") }
 
-/** The version of a release needs an entry of the registry with the stock, the version and the decision. */
+/** The version of a release needs an entry of the registry with the version and the decision. */
 internal fun candidateChecks(text: String, teaching: String) {
     // No entry for a model that can have no beta, and those of today by their names. One that is only for Lumen Live has its betas too.
     for ((tables, shut, open) in listOf(Triple(text, listOf("g0058"), listOf("g0153", "g0171", "kd11cn")), Triple(teaching, listOf("other000", "held000", "ext4000"), listOf("g0171")))) {
@@ -310,24 +311,23 @@ internal fun candidateChecks(text: String, teaching: String) {
         check(none.profiles.values.all { it.candidates.isEmpty() })
         val closed = none.profiles.values.filter { it.decision != Decision.OPEN && it.decision != Decision.LIVE_ONLY }
         check(closed.map { it.id }.run { containsAll(shut) && open.none(::contains) })
-        for (one in none.profiles.values) tables.allowing(one.id, "${one.versions.first()} 1.0.12 10-NEUTRAL").let { entry ->
+        for (one in none.profiles.values) tables.allowing(one.id, "1.0.12 10-NEUTRAL").let { entry ->
             if (one in closed) rejects("a candidate of a model with the decision ${one.decision}") { Registry.parse(entry) }
             // Nothing but that word closes a model. Its way of delivery does not: G0147 has only Live, and the plan of a release asks for its open rule.
-            else check(Registry.parse(entry).profiles.getValue(one.id).candidates == listOf(Candidate(one.versions.first(), "1.0.12", "10-NEUTRAL"))) { one.id }
+            else check(Registry.parse(entry).profiles.getValue(one.id).candidates == listOf(Candidate("1.0.12", "10-NEUTRAL"))) { one.id }
         }
     }
 
-    val exact = "v1.3.38 1.0.12-beta1 10-NEUTRAL"
-    val one = Registry.parse(text.allowing("g0111", exact, "v1.2.64 1.0.12-beta1 10-NEUTRAL", "v1.3.38 1.0.12 the words of a decision"))
-    check(one.profiles.getValue("g0111").candidates.size == 3 && one.profiles.values.all { it.id == "g0111" || it.candidates.isEmpty() })
+    val exact = "1.0.12-beta1 10-NEUTRAL"
+    val one = Registry.parse(text.allowing("g0111", exact, "1.0.12 the words of a decision"))
+    check(one.profiles.getValue("g0111").candidates.size == 2 && one.profiles.values.all { it.id == "g0111" || it.candidates.isEmpty() })
 
     fun refused(reason: String, vararg entries: String, model: String = "g0111") = rejects(reason) { Registry.parse(text.allowing(model, *entries)) }
-    refused("a candidate for an unknown stock", "v1.7.116 1.0.12 10-NEUTRAL")
-    refused("two candidates for one stock and version", exact, exact.replace("10-NEUTRAL", "10-OTHER"))
-    for (short in listOf("v1.3.38 1.0.12", "v1.3.38 1.0.12 ", "v1.3.38 1.0.12 -", "v1.3.38 1.0.12  10-NEUTRAL", "v1.3.38")) refused("a candidate without its decision", short)
-    for (version in listOf("0.0.0", "0.0.0-beta1", "1.0", "01.0.12", "v1.0.12", "1.0.12-beta", "1.0.12-r2")) refused("$version is no version of a release", "v1.3.38 $version 10-NEUTRAL")
-    for (version in listOf("1.0.12-beta50", "1.0.12-rc49")) refused("$version has no code: a beta goes to 49 and a candidate to 48", "v1.3.38 $version 10-NEUTRAL")
-    refused("g0082 had the code 10012 for 1.0.10, and an image that is made now has 1001099", "v6.15.58 1.0.10 10-NEUTRAL", model = "g0082")
+    refused("two candidates for one version", exact, exact.replace("10-NEUTRAL", "10-OTHER"))
+    for (short in listOf("1.0.12", "1.0.12 ", "1.0.12 -", "1.0.12  10-NEUTRAL")) refused("a candidate without its decision", short)
+    for (version in listOf("0.0.0", "0.0.0-beta1", "1.0", "01.0.12", "v1.0.12", "1.0.12-beta", "1.0.12-r2")) refused("$version is no version of a release", "$version 10-NEUTRAL")
+    for (version in listOf("1.0.12-beta50", "1.0.12-rc49")) refused("$version has no code: a beta goes to 49 and a candidate to 48", "$version 10-NEUTRAL")
+    refused("g0082 had the code 10012 for 1.0.10, and an image that is made now has 1001099", "1.0.10 10-NEUTRAL", model = "g0082")
     refused("invalid list")
     val sound = text.allowing("g0111", exact)
     rejects("invalid value type") { Registry.parse(sound.replace("['$exact']", "'$exact'")) }

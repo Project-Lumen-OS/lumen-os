@@ -9,7 +9,7 @@ internal data class FileCapabilityRow(val relativePath: String, val permitted: U
 
 /**
  * All files of one final tree that may have security.capability. The rows come from a review, never from the tree or
- * from a reading of it, and the reviewed row of the pair holds their digest. They travel with the census they speak
+ * from a reading of it, and the reviewed row of the model holds their digest. They travel with the census they speak
  * about. A census without them is the ordinary case: no node of it may have a capability.
  */
 internal data class FileCapabilities(val rows: List<FileCapabilityRow>)

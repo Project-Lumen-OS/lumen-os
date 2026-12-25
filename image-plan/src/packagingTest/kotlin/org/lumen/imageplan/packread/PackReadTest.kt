@@ -46,11 +46,10 @@ import org.lumen.tracks.paxreader.NeutralBytes
 import org.lumen.tracks.paxreader.NeutralImage
 import org.lumen.tracks.paxreader.NeutralNode
 
-// From the audited tree of one pair to the comparison with what was read back: PackManifest hands the tree over as the reference,
+// From the audited tree of one model to the comparison with what was read back: PackManifest hands the tree over as the reference,
 // PackReadCompare holds a reading against it. The tree is the one of PackChainSample. Most readings are values written here, some come
 // from an image that NeutralImage lays out. No packer, mount or device, and nothing here is evidence about a real image.
 private const val MODEL = "g0082"
-private const val STOCK = "v6.15.58"
 private val IMAGE = "3c".repeat(32)
 private val OTHER_IMAGE = "4d".repeat(32)
 
@@ -78,7 +77,7 @@ private val stored = mapOf(TOOL to TOOL_CAPS, HIGH to HIGH_CAPS)
 
 /** One audited delivery, its reference, and what a right reader reports. The [nodes] come from the sample, not from the audit or a reader. */
 private class Packed(private val tables: PackChainTables, val root: Path, capabilities: Map<String, ULong>, more: Map<String, String>) {
-    val sample = PackChainSample(tables, MODEL, STOCK, links = true, capabilities = capabilities, more = more)
+    val sample = PackChainSample(tables, MODEL, links = true, capabilities = capabilities, more = more)
     val receipt = sample.deliver(root)
     val key = receipt.review.key
     val nodes = sample.tree.map { (path, node) ->
@@ -86,7 +85,7 @@ private class Packed(private val tables: PackChainTables, val root: Path, capabi
     }
     val reference: Reference = reference()
 
-    fun packed(sha: String? = IMAGE) = PackManifestPacked(MODEL, STOCK, key.binding, sha)
+    fun packed(sha: String? = IMAGE) = PackManifestPacked(MODEL, key.binding, sha)
     fun reference(receipt: TreeBindReceipt = this.receipt, evidence: ImageMetadataWriter.VerifiedInventory = sample.evidence,
                   packed: PackManifestPacked = packed(), on: AppLayout = sample.layout) = PackManifest.reference(on, receipt, evidence, packed)
 
@@ -131,13 +130,13 @@ private class Lab(val tables: PackChainTables, private val scratch: Path) {
     /** The same without one, as the parser of an uncompressed image wants it. */
     val plain by lazy { pack() }
 
-    /** Every finding names the pair, the partition and the image; the summary names no path. */
+    /** Every finding names the model, the partition and the image; the summary names no path. */
     private fun bound(report: Report) {
-        val key = here.key.binding.run { listOf(MODEL, STOCK, "system", layoutId, baseArtifactSha256, IMAGE) }
+        val key = here.key.binding.run { listOf(MODEL, "system", layoutId, baseArtifactSha256, IMAGE) }
         val rows = report.rows().map { it.split('\t') }
-        check(rows.size == report.gaps.size + report.differences.size && rows.all { it.size == 12 && it.take(6) == key }) { "unbound finding" }
+        check(rows.size == report.gaps.size + report.differences.size && rows.all { it.size == 11 && it.take(5) == key }) { "unbound finding" }
         val summary = report.summary()
-        check("pair=$MODEL-$STOCK partition=system image=$IMAGE " in summary && "inodes=NOT_TESTED" in summary) { summary }
+        check("model=$MODEL partition=system image=$IMAGE " in summary && "inodes=NOT_TESTED" in summary) { summary }
         check(listOf("neutral", "etc", "bin").none { it in summary }) { "path in summary" }
         check(report.imageInodes == ImageInodes.NOT_TESTED)
     }
@@ -188,26 +187,26 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         // The audited value itself is handed over, and it is the tree that the sample was told to make.
         here.reference.run {
             check(entries === here.receipt.checked.tree?.entries && entries.associate { it.path to it.node } == here.sample.tree && entries.size == here.sample.nodes)
-            check(subject == Subject(MODEL, STOCK, here.key.binding, IMAGE) && metadata == here.sample.evidence)
+            check(subject == Subject(MODEL, here.key.binding, IMAGE) && metadata == here.sample.evidence)
         }
         exact(here.compare())
         exact(here.compare(here.nodes.reversed(), here.reference.copy(entries = here.reference.entries.reversed())))
     },
-    "registry-pairs" to {
+    "registry-models" to {
         val planner = tables.planner
-        val pairs = planner.registry.matrix().filter { it.boundary != Boundary.HOLD }
-        val subjects = pairs.map { row ->
-            val layout = AppLayout.resolve(planner, row.profile.id, row.stock)
+        val models = planner.registry.planned()
+        val subjects = models.map { model ->
+            val layout = AppLayout.resolve(planner, model.id)
             PackReadCompare.subject(layout, here.key.binding.baseArtifactSha256, "system", IMAGE).also {
-                check(it.model == row.profile.id && it.stock == row.stock && it.binding.layoutId == layout.identity)
+                check(it.model == model.id && it.binding.layoutId == layout.identity)
             }
         }
-        check(subjects.map { it.binding.layoutId }.toSet().size == pairs.size) { "ambiguous pair" }
-        // Evidence written for one pair must not serve another pair with an identical tree.
+        check(subjects.map { it.binding.layoutId }.toSet().size == models.size) { "ambiguous model" }
+        // Evidence written for one model must not serve another one with an identical tree.
         val other = subjects.first { it.model != MODEL }
         val report = here.compare(from = here.reference.copy(subject = other))
         check(report.verdict == Verdict.REJECTED && report.gaps.single().issue == Issue.BINDING)
-        check(report.rows().single().startsWith("${other.model}\t${other.stock}\tsystem\t"))
+        check(report.rows().single().startsWith("${other.model}\tsystem\t"))
     },
     "content-same-length" to {
         differs(here.compare(here.edited(NOTE) { it.copy(found = Found.Node(Payload.Regular(6, CHANGED))) }), "/$NOTE SHA256 $AFTER $CHANGED")
@@ -356,11 +355,11 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         val (key, review) = made.receipt.review.run { key to this }
         val input = made.sample.request(made.root.resolve("base.bin")).second.input
         val lists = input.run { listOf(inventory.body.entries, delta.body.edits, policy.body.entries) }.map { it as MutableList<*> }
-        val bases = listOf(ReviewedSystemBase(key.model, key.stock, key.sourceId, key.binding.baseArtifactSha256))
-        val roots = listOf(TreeBindRootReview(key.model, key.stock, review.inventorySha256, TreeBindRoot.PARTITION))
+        val bases = listOf(ReviewedSystemBase(key.model, key.sourceId, key.binding.baseArtifactSha256))
+        val roots = listOf(TreeBindRootReview(key.model, review.inventorySha256, TreeBindRoot.PARTITION))
         val stage = made.root.resolve("tree")
         // TreeBind: the caller changes its lists between the check and the audit. And the audit alone, without the copies that TreeBind makes.
-        val bound = TreeBind(tables.planner, bases, listOf(review), roots).bind(key.model, key.stock, input)
+        val bound = TreeBind(tables.planner, bases, listOf(review), roots).bind(key.model, input)
         val direct = PrepackTreeAudit.verify(stage, key.binding, input.inventory.body, input.delta.body, input.policy.body)
         lists.forEach { it.clear() }
         val receipt = bound.audit(stage)
@@ -394,21 +393,20 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         val other = digest("other")
         val (key, binding, packed) = plain.run { Triple(key, key.binding, packed()) }
         fun relabel(key: TreeBindKey) = plain.receipt.run { copy(review = review.copy(key = key)) }
-        val (stock, model) = listOf(MODEL to "v6.15.62", "hb000" to "v1.0.2")
-        for ((name, version) in listOf(stock, model)) denied(PAIR, RECEIPT) { plain.reference(relabel(key.copy(model = name, stock = version))) }
-        denied(PAIR, PACKED) { plain.reference(packed = packed.copy(model = model.first)) }
-        denied(PAIR, PACKED) { plain.reference(packed = packed.copy(stock = stock.second)) }
+        val others = listOf("line000", "hb000")
+        for (name in others) denied(PackManifestIssue.MODEL, RECEIPT) { plain.reference(relabel(key.copy(model = name))) }
+        denied(PackManifestIssue.MODEL, PACKED) { plain.reference(packed = packed.copy(model = others.first())) }
         for ((issue, wrong) in mapOf(PARTITION to binding.copy(partition = "vendor"), LAYOUT to binding.copy(layoutId = other), BASE_SHA to binding.copy(baseArtifactSha256 = other))) {
             denied(issue, RECEIPT) { plain.reference(relabel(key.copy(binding = wrong))) }
             denied(issue, PACKED) { plain.reference(packed = packed.copy(binding = wrong)) }
             val copied = ImageMetadataWriter.Binding(wrong.layoutId, wrong.baseArtifactSha256, wrong.partition)
             denied(EVIDENCE, CAPABILITY, Issue.BINDING) { plain.reference(evidence = plain.sample.evidence.copy(binding = copied)) }
         }
-        // Another selected pair, and then with the receipt and the packer record both relabelled to it.
-        for ((name, version) in listOf(stock, model)) {
-            val on = AppLayout.resolve(tables.planner, name, version)
+        // Another selected model, and then with the receipt and the packer record both relabelled to it.
+        for (name in others) {
+            val on = AppLayout.resolve(tables.planner, name)
             denied(LAYOUT, TREE) { plain.reference(on = on) }
-            denied(LAYOUT, TREE) { plain.reference(relabel(key.copy(model = name, stock = version)), packed = packed.copy(model = name, stock = version), on = on) }
+            denied(LAYOUT, TREE) { plain.reference(relabel(key.copy(model = name)), packed = packed.copy(model = name), on = on) }
         }
     },
     "evidence" to {

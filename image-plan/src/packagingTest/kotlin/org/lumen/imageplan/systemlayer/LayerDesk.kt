@@ -30,7 +30,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
     val bases: Path = layer.resolve("bases.tsv")
     val duties: Path = layer.resolve(LayerTables.DUTIES)
     val left: Path = layer.resolve(LayerTables.LEFT)
-    val model = layout.declaration.profile.id
+    val model = layout.profile.id
     /** The reviewed plan. */
     val plans: Path = layer.resolve(LayerTables.planFile(model))
 

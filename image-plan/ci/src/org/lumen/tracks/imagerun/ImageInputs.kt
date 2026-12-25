@@ -21,24 +21,24 @@ internal const val LATER = "-"
 internal data class PoolHost(val runner: Runner, val seen: Instant?, val bases: List<String>)
 
 /**
- * What the jobs ask about the pairs, the computers and the known releases. A real image comes from the checkout, see [CheckoutInputs], and a rehearsal can
+ * What the jobs ask about the models, the computers and the known releases. A real image comes from the checkout, see [CheckoutInputs], and a rehearsal can
  * have neutral files in its place, see [NeutralInputs].
  */
 internal abstract class ImageInputs(private val env: Map<String, String>) {
     /** Neutral inputs of a rehearsal. They are refused in GitHub Actions and never meet real ones. */
     abstract val rehearsal: Boolean
-    /** Every pair that has inputs here. */
-    abstract val pairs: Map<String, PairFacts>
+    /** Every model that has inputs here. */
+    abstract val models: Map<String, ModelFacts>
     /** Where the list of the known releases is, null if nobody gave one. */
     abstract val releasesFile: Path?
     protected open val poolFile: Path? = null
 
     /** The same inputs, asked for an image of this [kind]. */
     open fun of(kind: Kind): ImageInputs = this
-    /** The version that an image of [pair] has inside. */
-    abstract fun version(pair: String): String
+    /** The version that an image of [model] has inside. */
+    abstract fun version(model: String): String
     /** What an image is made of beside the sources. The plan holds it, so no computer makes an image of something else. */
-    fun made(pair: String): Map<String, String> = (pairs[pair] ?: refuse("no inputs of this pair")).let { linkedMapOf("base" to it.baseSha256, "epoch" to it.epoch, "uuid" to it.uuid, "build" to it.build, "layer" to "yes", "version" to version(pair)) }
+    fun made(model: String): Map<String, String> = (models[model] ?: refuse("no inputs of this model")).let { linkedMapOf("base" to it.baseSha256, "epoch" to it.epoch, "uuid" to it.uuid, "build" to it.build, "layer" to "yes", "version" to version(model)) }
 
     protected fun given(name: String): String? = env[name]?.takeIf { it.isNotBlank() }
 
@@ -120,15 +120,12 @@ internal class CheckoutInputs(private val env: Map<String, String>, private val 
     override val rehearsal = given("LUMEN_IMAGE_REHEARSAL") != null
     init { need(!rehearsal || "GITHUB_ACTIONS" !in env, "inputs of a rehearsal in GitHub Actions") }
 
-    override val pairs: Map<String, PairFacts> by lazy {
-        registry.matrix().filter { it.profile.id in recipes }.associate { row -> recipes.getValue(row.profile.id).let { row.key.name to PairFacts(it.base, LATER, LATER, it.uuid ?: LATER, LATER) } }
+    override val models: Map<String, ModelFacts> by lazy {
+        registry.profiles.keys.filter { it in recipes }.associateWith { id -> recipes.getValue(id).let { ModelFacts(it.base, LATER, LATER, it.uuid ?: LATER, LATER) } }
     }
     override val releasesFile: Path? get() = given("LUMEN_KNOWN_RELEASES")?.let(Path::of)?.takeIf { Files.exists(it, NOFOLLOW_LINKS) }
     override fun of(kind: Kind) = CheckoutInputs(env, registry, recipes, kind)
 
-    /** A check has the version of no release. A release has the newest one that the owner has allowed for this stock in registry.toml. */
-    override fun version(pair: String): String = if (kind == Kind.CHECK) LOCAL else {
-        val (model, stock) = pair.substringBefore('-') to pair.substringAfter('-')
-        registry.profiles.getValue(model).candidates.lastOrNull { it.stock == stock }?.version ?: LOCAL
-    }
+    /** A check has the version of no release. A release has the newest one that the owner has allowed in registry.toml. */
+    override fun version(model: String): String = if (kind == Kind.CHECK) LOCAL else registry.model(model).candidates.lastOrNull()?.version ?: LOCAL
 }

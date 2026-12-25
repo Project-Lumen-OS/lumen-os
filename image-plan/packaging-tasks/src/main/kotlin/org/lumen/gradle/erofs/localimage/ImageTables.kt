@@ -6,22 +6,23 @@ import java.util.jar.JarFile
 
 /**
  * What the tables of image-plan in [module] say about one image, so that a line about another model does not make it anew. A table is cut only where it is
- * known whom its lines are about. Everything else, and every table that this class has never heard of, belongs to every image.
+ * known whom its lines are about. Everything else, and every table that this class has never heard of, belongs to every image. revisions.tsv is none of them: it says
+ * on which stock an image may be installed and nothing about what is in it.
  */
 class ImageTables(private val module: File) {
-    /** The lines about [pair], by the path of their table. A table that says nothing about it is not there. */
-    fun of(pair: ImagePair): Map<String, List<String>> {
-        val facts = rows("layer/models.tsv").filter { it.first() == pair.model }.groupBy({ it[1] }, { it[2] })
-        fun fact(key: String) = requireNotNull(facts[key]?.singleOrNull()) { "BLOCKED: layer/models.tsv has no $key for ${pair.model}" }
+    /** The lines about [model], by the path of their table. A table that says nothing about it is not there. */
+    fun of(model: String): Map<String, List<String>> {
+        val facts = rows("layer/models.tsv").filter { it.first() == model }.groupBy({ it[1] }, { it[2] })
+        fun fact(key: String) = requireNotNull(facts[key]?.singleOrNull()) { "BLOCKED: layer/models.tsv has no $key for $model" }
         val (recipe, base) = fact("recipe") to fact("base")
         // Every part that a recipe can bring, whatever the condition of its row is.
         val parts = closure(recipe) { name -> rows(if (name == recipe) "layer/recipes/$name.tsv" else "layer/parts/$name.tsv").filter { it[1] == INCLUDE }.map { it[4] } }
         val operations = lines(OPERATIONS).map { it.split('\t') }
-        val own = mapOf("model" to setOf(pair.model), "recipe" to setOf(recipe), "base" to setOf(base), "stock" to setOf(pair.stock))
+        val own = mapOf("model" to setOf(model), "recipe" to setOf(recipe), "base" to setOf(base))
         return files().filter { name ->
             val (place, file) = name.substringBeforeLast('/', "") to name.substringAfterLast('/').removeSuffix(".tsv")
             when {
-                place == "layer/plans" -> file == pair.model
+                place == "layer/plans" -> file == model
                 place == "layer/recipes" -> file == recipe
                 place == "layer/parts" -> file in parts
                 place.startsWith("bases/") -> place.split('/')[1] == base
@@ -31,7 +32,7 @@ class ImageTables(private val module: File) {
             val lines = lines(name)
             val columns = CUT[name]
             when {
-                name == REGISTRY -> registry(lines, pair.model)
+                name == REGISTRY -> registry(lines, model)
                 name == OPERATIONS -> cut(lines, mapOf("recipe" to closure(recipe) { from -> operations.filter { it.first() == from && it.getOrNull(4) == INCLUDE }.map { it[5] } }))
                 columns != null -> cut(lines, columns.associateWith(own::getValue))
                 name == EXCEPTIONS -> lines.filter { line -> line.split('\t').getOrNull(1)?.let { !it.startsWith(RECIPE) || it == "$RECIPE$recipe" } ?: true }
@@ -40,8 +41,8 @@ class ImageTables(private val module: File) {
         }
     }
 
-    /** One line for each of these tables: its path and the SHA-256 of what it says about [pair]. */
-    fun digests(pair: ImagePair): List<String> = of(pair).map { (name, lines) -> "$name ${imageDigest(lines.joinToString("\n").encodeToByteArray())}" }
+    /** One line for each of these tables: its path and the SHA-256 of what it says about [model]. */
+    fun digests(model: String): List<String> = of(model).map { (name, lines) -> "$name ${imageDigest(lines.joinToString("\n").encodeToByteArray())}" }
 
     private fun files(): List<String> = (TABLES.filter { module.resolve(it).isFile } + DIRECTORIES.flatMap { directory ->
         module.resolve(directory).walk().filter { it.isFile && (directory == "bases" || it.extension == "tsv") }.map { it.relativeTo(module).invariantSeparatorsPath }
@@ -81,11 +82,11 @@ class ImageTables(private val module: File) {
         private const val OPERATIONS = "app-operations.tsv"
         private const val RECIPE = "recipe:"
         private const val INCLUDE = "include"
-        private val TABLES = listOf(REGISTRY, "revisions.tsv", OPERATIONS, "reviews.tsv", "published/codes.tsv")
+        private val TABLES = listOf(REGISTRY, OPERATIONS, "reviews.tsv", "published/codes.tsv")
         private val DIRECTORIES = listOf("layer", "policy", "bases")
         /** The columns that say whom a row is about. */
         private val CUT = mapOf("layer/models.tsv" to listOf("model"), "layer/bases.tsv" to listOf("base"), "layer/questions.tsv" to listOf("recipe"), "layer/left.tsv" to listOf("recipe"),
-            "layer/signing.tsv" to listOf("recipe"), "revisions.tsv" to listOf("model"), "reviews.tsv" to listOf("model", "stock"))
+            "layer/signing.tsv" to listOf("recipe"), "reviews.tsv" to listOf("model"))
         /** Neutral trees for the tests of the policy. No image asks them. */
         private val ASIDE = setOf("policy/cases.tsv")
         /** The digests of the reviewed tables. Every change of any model writes them anew, and what the tables say about a model is asked here line by line. */

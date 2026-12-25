@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan
 
-/** The finished packages of one pair: one for each app of its [layout], in the same order, each with the digest that it had when it was read. */
-internal class PairPackages(val layout: AppLayout, val apks: List<ReviewApk>) {
+/** The finished packages of one model: one for each app of its [layout], in the same order, each with the digest that it had when it was read. */
+internal class ModelPackages(val layout: AppLayout, val apks: List<ReviewApk>) {
     init { require(apks.map { it.app } == layout.required) { "incomplete or unordered app inputs" } }
 
     /** The build that made each app. */

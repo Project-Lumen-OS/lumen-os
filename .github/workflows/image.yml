@@ -6,7 +6,7 @@ name: image
 # By a call from a repository with runners of its own: ci/forms/image.yml of image-plan is the form that does it. Never add a runner of your own to a
 # public repository: a pull request could start its code there.
 # No image is made on a runner of GitHub: everybody could take it, and the Android base in it, from the page of the run. The bases are not public, see docs/BASE.md.
-run-name: ${{ inputs.form && 'images' || format('{0} {1} {2}, delivery {3}, version {4}, from {5}', inputs.kind, inputs.repeat && format('repeat {0}', inputs.repeat) || inputs.models || inputs.target, inputs.stock, inputs.delivery, inputs.version, inputs.revision) }}
+run-name: ${{ inputs.form && 'images' || format('{0} {1}, delivery {2}, version {3}, from {4}', inputs.kind, inputs.repeat && format('repeat {0}', inputs.repeat) || inputs.models || inputs.target, inputs.delivery, inputs.version, inputs.revision) }}
 "on":
   workflow_dispatch:
     inputs:
@@ -21,11 +21,6 @@ run-name: ${{ inputs.form && 'images' || format('{0} {1} {2}, delivery {3}, vers
         required: false
         type: string
         default: ""
-      stock:
-        description: all, or one exact stock version such as v1.3.38
-        required: true
-        type: string
-        default: all
       kind:
         description: A check is built and goes nowhere. A beta or a stable has its version inside and waits for release
         required: true
@@ -33,7 +28,7 @@ run-name: ${{ inputs.form && 'images' || format('{0} {1} {2}, delivery {3}, vers
         options: [check, beta, stable]
         default: check
       delivery:
-        description: Only for a beta or a stable. as_allowed takes every way that is open for the pair
+        description: Only for a beta or a stable. as_allowed takes every way that is open for the model
         required: true
         type: choice
         options: [as_allowed, computer, live, ota]
@@ -49,7 +44,7 @@ run-name: ${{ inputs.form && 'images' || format('{0} {1} {2}, delivery {3}, vers
         type: string
         default: main
       repeat:
-        description: The number of an earlier run, as its report names it, to make only the images that it did not finish. Leave the first three choices of images as they are
+        description: The number of an earlier run, as its report names it, to make only the images that it did not finish. Leave the first two fields as they are
         required: false
         type: string
         default: ""
@@ -280,14 +275,14 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.images) }}
     env:
       LUMEN_IMAGE_PLAN: ${{ needs.plan.outputs.plan }}
-      PAIR: ${{ matrix.pair }}
+      MODEL: ${{ matrix.model }}
       CONTAINER: ${{ matrix.container }}
     steps:
       # The values of the plan are data here as everywhere: they reach a command only through the environment, and only in their one form.
-      - name: One pair and one file system
+      - name: One model and one file system
         shell: bash
         run: |
-          [[ $PAIR =~ ^[a-z0-9]{3,12}-v?[0-9]+(\.[0-9]+){1,4}$ && $CONTAINER =~ ^(erofs|ext4)$ ]]
+          [[ $MODEL =~ ^[a-z0-9]{3,17}$ && $CONTAINER =~ ^(erofs|ext4)$ ]] || { echo "::error::the plan names no model. Sources from before one image for each model are not built by this workflow any more"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: ${{ job.workflow_repository }}
@@ -306,22 +301,22 @@ jobs:
           path: ${{ runner.temp }}/handover/common
       - name: Compare the inputs of this runner and ask for room
         shell: bash
-        run: ./image-plan/ci/step.sh :image-plan:imageInputs "-PimagePair=$PAIR" -PimageRoomMinutes=30
+        run: ./image-plan/ci/step.sh :image-plan:imageInputs "-PimageModel=$MODEL" -PimageRoomMinutes=30
       # The base is in a release of the private repository, which the token of this run may read. Only what this runner lacks comes from there. An older commit of
       # main has no such script and can be built where its base is in the store already.
       - name: Get the base of the project
         shell: bash
         env:
           TOKEN: ${{ github.token }}
-        run: if test -f image-plan/ci/bases.sh; then ./image-plan/ci/bases.sh "$PAIR"; else echo "this commit is older than the script, its base has to be in the store"; fi
+        run: if test -f image-plan/ci/bases.sh; then ./image-plan/ci/bases.sh "$MODEL"; else echo "this commit is older than the script, its base has to be in the store"; fi
       # An older commit of main has no such script, and can still be built as a check.
       - name: Take the signed files of a beta or a stable, or ask for them
         shell: bash
-        run: if test -f image-plan/ci/signed.sh; then ./image-plan/ci/signed.sh "$PAIR"; fi
+        run: if test -f image-plan/ci/signed.sh; then ./image-plan/ci/signed.sh "$MODEL"; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: failure()
         with:
-          name: waits-${{ matrix.pair }}
+          name: waits-${{ matrix.model }}
           path: image-plan/build/image-run/waits
           if-no-files-found: ignore
           retention-days: 14
@@ -331,18 +326,18 @@ jobs:
         run: ./image-plan/ci/step.sh @image-plan/build/image-run/image.args
       - name: Record the result
         shell: bash
-        run: ./image-plan/ci/step.sh :image-plan:imageResult "-PimagePair=$PAIR"
+        run: ./image-plan/ci/step.sh :image-plan:imageResult "-PimageModel=$MODEL"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: image-${{ matrix.pair }}
-          path: image-plan/build/image-run/image-${{ matrix.pair }}
+          name: image-${{ matrix.model }}
+          path: image-plan/build/image-run/image-${{ matrix.model }}
           if-no-files-found: error
           retention-days: 14
           overwrite: true
       - name: Take the trees away and give the room back
         if: always()
         shell: bash
-        run: ./image-plan/ci/step.sh :image-plan:imageRoomBack "-PimagePair=$PAIR"
+        run: ./image-plan/ci/step.sh :image-plan:imageRoomBack "-PimageModel=$MODEL"
 
   report:
     # Also when an image failed: the answer names every image of the plan, and what is missing can be repeated.

@@ -61,14 +61,14 @@ internal fun matrixModule(module: Path, scratch: Path, registry: Registry, plans
 
     // The records of every base are whole.
     for (ground in tables.bases.values) try { PackBase.load(module.resolve("bases").resolve(ground.name).toRealPath(), ground) }
-        catch (refused: Exception) { report.add(refused, null, null, "bases/${ground.name}" to null) }
+        catch (refused: Exception) { report.add(refused, null, "bases/${ground.name}" to null) }
 
-    // A review of a pair that is no longer built, and the ones that nobody has looked at. Those are no fault: a checking build says it, and a release is refused.
-    val pairs = registry.planned().map { it.pair }.toSet()
-    try { PackReviews.load(module).pairs.let { reviewed ->
-        for (pair in (reviewed - pairs).sorted()) say(MatrixIssue.NOT_DECLARED, PackReviews.TABLE, "$pair is no pair of the registry that is built")
-        if ((pairs - reviewed).isNotEmpty()) println("MATRIX CHECK nobody has reviewed ${(pairs - reviewed).size} pairs, so no release can be made of them: ${(pairs - reviewed).sorted().joinToString(" ")}")
-    } } catch (refused: PackInputsRefused) { report.add(refused, null, null, PackReviews.TABLE to null) }
+    // A review of a model that is no longer built, and the ones that nobody has looked at. Those are no fault: a checking build says it, and a release is refused.
+    val built = registry.planned().map { it.id }.toSet()
+    try { PackReviews.load(module).models.let { reviewed ->
+        for (model in (reviewed - built).sorted()) say(MatrixIssue.NOT_DECLARED, PackReviews.TABLE, "$model is no model of the registry that is built")
+        if ((built - reviewed).isNotEmpty()) println("MATRIX CHECK nobody has reviewed ${(built - reviewed).size} models, so no release can be made of them: ${(built - reviewed).sorted().joinToString(" ")}")
+    } } catch (refused: PackInputsRefused) { report.add(refused, null, PackReviews.TABLE to null) }
 
     /** Each of [known] that nobody has [used]. The tables themselves refuse what nobody knows, but for the operations of a text. */
     fun idle(table: String, what: String, known: Collection<String>, used: Collection<String>) = (known.toSet() - used.toSet()).sorted().forEach { say(LayerIssue.UNUSED, table, "$what $it, which no model needs") }

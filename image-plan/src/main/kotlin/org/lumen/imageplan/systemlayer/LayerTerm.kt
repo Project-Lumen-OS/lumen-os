@@ -5,7 +5,7 @@ package org.lumen.imageplan.systemlayer
 internal enum class LayerOrigin {
     /** A row word.<NAME> of models.tsv. */ FACT,
     /** The model itself: its name. */ MODEL,
-    /** The records of the pair. */ RECORDS,
+    /** The records of the image. */ RECORDS,
     /** Worked out of the version or the build id. */ DERIVED,
 }
 

@@ -8,7 +8,7 @@ import org.lumen.imageplan.Planner
 
 /**
  * What the tables in layer/ give for every model, written for a person who looks at a change of them: plans/<model>.tsv with every word resolved, in the form of the reviewed
- * ones in layer/plans/, and apps.tsv with the application plan of every stock. Nothing here writes into the module.
+ * ones in layer/plans/, and apps.tsv with the application plan of every model. Nothing here writes into the module.
  * Arguments: module directory, a new directory.
  */
 fun main(args: Array<String>) {
@@ -20,8 +20,8 @@ fun main(args: Array<String>) {
     val apps = mutableListOf<List<Any?>>()
     for (model in tables.models.keys) {
         val plan = tables.resolve(model)
-        val layouts = layerLayouts(planner, model)
-        for (layout in layouts) layout.entries.mapTo(apps) { listOf(model, layout.declaration.stock, layout.identity, it.app, it.path) + it.attributes.run { listOf(mode, uid, gid, label) } }
+        val layout = AppLayout.resolve(planner, model)
+        layout.entries.mapTo(apps) { listOf(model, layout.identity, it.app, it.path) + it.attributes.run { listOf(mode, uid, gid, label) } }
         out.resolve(LayerTables.planFile(model)).let { Files.createDirectories(it.parent); Files.writeString(it, plan.text) }
         // A build refuses these. Here they stand beside the text, for the person who has just changed a table.
         LayerContract.problems(plan).forEach { println("PROBLEM $it") }
@@ -29,7 +29,3 @@ fun main(args: Array<String>) {
     }
     Files.writeString(out.resolve("apps.tsv"), apps.joinToString("") { it.joinToString("\t", postfix = "\n") })
 }
-
-/** The application plan of every stock of a model that an image can be made for. */
-internal fun layerLayouts(planner: Planner, model: String): List<AppLayout> =
-    planner.registry.matrix().filter { it.profile.id == model }.map { it.stock }.also { layerNeed(it.isNotEmpty(), LayerIssue.MODEL, "$model has no stock in the registry") }.map { AppLayout.resolve(planner, model, it) }

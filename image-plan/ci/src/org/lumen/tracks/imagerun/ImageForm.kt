@@ -2,11 +2,9 @@
 package org.lumen.tracks.imagerun
 
 import com.google.gson.Gson
-import org.lumen.imageplan.Declaration
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.Registry
 import org.lumen.tracks.form.FlatJson
-import org.lumen.tracks.releasepick.ModelStock
 import org.lumen.tracks.releasepick.StableVersion
 
 /** Live is a way to deliver a Beta or a Stable, never a third kind. A check is delivered nowhere. */
@@ -21,7 +19,7 @@ internal sealed interface Choice {
     /** Several of the others, from the field `models`. A model that two of them have is built once. */
     data class Several(val all: List<Choice>) : Choice
     /** What an earlier run has planned and not finished. */
-    data class Pairs(val all: List<ModelStock>) : Choice
+    data class Former(val models: List<String>) : Choice
 
     companion object {
         const val NOTHING = "choose"
@@ -36,55 +34,50 @@ internal sealed interface Choice {
 }
 
 /**
- * The form of one start: what, for which stock, as what and how it is delivered. A choice that cannot be carried out is refused
+ * The form of one start: what, as what and how it is delivered. A model has one image for all of its stocks, so nobody chooses one. A choice that cannot be carried out is refused
  * with its reason. It is never replaced by a similar one. [version] is the one of a Stable. A beta names it only when its x.y.z is raised,
  * as after its last number, and then the queue counts on in that one. [repeat] is an earlier run of which only the images are made that it did not finish.
  */
-internal data class ImageForm(val choice: Choice, val stock: String, val kind: Kind, val delivery: Way?, val version: StableVersion?, val repeat: Long? = null) {
+internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: Way?, val version: StableVersion?, val repeat: Long? = null) {
     init {
         if (kind == Kind.CHECK) need(delivery == null, "a check build is not delivered, keep delivery as_allowed")
         if (kind == Kind.STABLE) need(version != null, "a stable needs its version, such as 1.0.10")
         if (kind == Kind.CHECK) need(version == null, "only a stable takes a version, or a beta whose number is raised")
     }
 
-    /** A pair that a person named may not be left out: not a stock that was typed, and no stock of a model for want of an input. */
-    fun named(answer: Answer) = choice is Choice.Pairs || (choice is Choice.Model || choice is Choice.Several && Choice.Model(answer.row.profile.id) in choice.all) && (stock != ALL || answer.unbuildable.isNotEmpty())
+    /** A model that a person named may not be left out. */
+    fun named(model: String) = choice is Choice.Former || choice == Choice.Model(model) || choice is Choice.Several && Choice.Model(model) in choice.all
 
-    /** The declared pairs of the choice. What may be built or published is asked afterwards. */
-    fun declared(registry: Registry): List<Declaration> {
-        if (choice is Choice.Pairs) return choice.all.map { pair ->
-            need(pair.stock in registry.profiles[pair.model]?.versions.orEmpty(), "${pair.name} of the earlier run is not declared in these sources")
-            registry.plan(pair.model, pair.stock)
-        }
+    /** The declared models of the choice. What may be built or published is asked afterwards. */
+    fun declared(registry: Registry): List<Profile> {
+        if (choice is Choice.Former) return choice.models.map { registry.profiles[it] ?: refuse("$it of the earlier run is not declared in these sources") }
         fun Choice.has(p: Profile): Boolean = when (this) {
             Choice.All -> true
             is Choice.Brand -> p.hardware.brand == name
             is Choice.Family -> p.hardware.line == line
             is Choice.Model -> p.id == id
             is Choice.Several -> all.any { it.has(p) }
-            is Choice.Pairs -> false
+            is Choice.Former -> false
         }
-        val models = registry.profiles.values.filter { choice.has(it) }
-        need(models.isNotEmpty(), "nothing is declared for this choice")
-        val foreign = if (stock == ALL) emptyList() else models.filter { stock !in it.versions }
-        if (choice is Choice.Model) need(foreign.isEmpty(), "this stock is not declared for ${models[0].id}, declared are ${models[0].versions.joinToString(" ")}")
-        else need(foreign.isEmpty(), "this stock is not declared for every model of the choice, not for ${foreign.joinToString(" ") { it.id }}: choose one model, or stock all")
-        return models.flatMap { p -> (if (stock == ALL) p.versions else listOf(stock)).map { registry.plan(p.id, it) } }
+        return registry.profiles.values.filter { choice.has(it) }.also { need(it.isNotEmpty(), "nothing is declared for this choice") }
     }
 
     companion object {
-        const val ALL = "all"
+        /** A form of the private repository that is older than these sources still sends it, see docs/CI.md. */
+        private const val STOCK = "stock"
         /** Every field with the value of one that is left out. The form of a fork has only some of them. */
-        val defaults = linkedMapOf("target" to Choice.NOTHING, "models" to "", "stock" to ALL, "kind" to "check", "delivery" to "as_allowed", "version" to "auto", "revision" to "main", "repeat" to "")
+        val defaults = linkedMapOf("target" to Choice.NOTHING, "models" to "", "kind" to "check", "delivery" to "as_allowed", "version" to "auto", "revision" to "main", "repeat" to "")
         val ways = linkedMapOf("as_allowed" to null, "computer" to Way.INSTALL, "live" to Way.LIVE, "ota" to Way.OTA)
         /** What Git may be asked for: a branch, a tag or a commit. The job plan asks whether it is on main. */
         private val REVISION = Regex("[A-Za-z0-9][A-Za-z0-9._/-]{0,99}")
 
         /** [unfinished] are the images that the run of this number has planned and not made. */
-        fun read(raw: String, registry: Registry, unfinished: (Long) -> List<ModelStock> = { refuse("nobody gave the plan of the earlier run") }): ImageForm {
+        fun read(raw: String, registry: Registry, unfinished: (Long) -> List<String> = { refuse("nobody gave the plan of the earlier run") }): ImageForm {
             need(raw.length in 2..2048, "the form is empty or too long")
             // A field that is there twice is refused by the reader, whatever its values are.
-            val given = try { FlatJson(raw).parse() } catch (_: RuntimeException) { refuse("the form is not one flat object with each field once") }
+            val sent = try { FlatJson(raw).parse() } catch (_: RuntimeException) { refuse("the form is not one flat object with each field once") }
+            need(sent[STOCK].let { it == null || it == "all" }, "a model has one image for all of its stocks: leave the field stock on all")
+            val given = sent - STOCK
             need(defaults.keys.containsAll(given.keys), "the form has other fields than ${defaults.keys.joinToString(" ")}")
             fun text(name: String) = (given[name] ?: defaults.getValue(name)) as? String ?: refuse("$name is not a text")
             need(REVISION.matches(text("revision")) && ".." !in text("revision"), "revision is main, a tag or a commit")
@@ -98,19 +91,18 @@ internal data class ImageForm(val choice: Choice, val stock: String, val kind: K
             }
             val delivery = text("delivery").let { need(it in ways, "delivery is ${ways.keys.joinToString(", ")}"); ways[it] }
             val version = text("version").let { if (it == "auto") null else StableVersion.parse(it) ?: refuse("version is auto or three numbers such as 1.0.10") }
-            val stock = text("stock").also { need(it.isNotBlank(), "stock is all or one exact version") }
             val choice = if (repeat == null) choice(text("target"), text("models"), registry) else {
-                need(text("target") == Choice.NOTHING && text("models").isBlank() && stock == ALL, "repeat takes its images from the earlier run: leave target, models and stock as they are")
-                Choice.Pairs(unfinished(repeat)).also { need(it.all.isNotEmpty(), "the earlier run has made every image of its plan") }
+                need(text("target") == Choice.NOTHING && text("models").isBlank(), "repeat takes its images from the earlier run: leave target and models as they are")
+                Choice.Former(unfinished(repeat)).also { need(it.models.isNotEmpty(), "the earlier run has made every image of its plan") }
             }
-            return ImageForm(choice, stock, kind, delivery, version, repeat)
+            return ImageForm(choice, kind, delivery, version, repeat)
         }
 
         /**
          * The form [raw], which [read] has taken, as one line for the form of the private repository. A word of the list goes into the text field: GitHub refuses
          * a word that the list over there does not have yet, such as that of a new model. [commit] is the one that somebody approves, whatever main is later.
          */
-        fun handOn(raw: String, commit: String): String = (defaults + FlatJson(raw).parse() + ("revision" to commit)).let { form ->
+        fun handOn(raw: String, commit: String): String = (defaults + (FlatJson(raw).parse() - STOCK) + ("revision" to commit)).let { form ->
             Gson().toJson(if (form["target"] == Choice.NOTHING) form else form + mapOf("target" to Choice.NOTHING, "models" to form["target"]))
         }
 

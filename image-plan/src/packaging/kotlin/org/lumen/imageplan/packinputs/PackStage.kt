@@ -29,7 +29,7 @@ import org.lumen.tracks.imageanswers.AnswerRow as Row
 import org.lumen.tracks.imageanswers.ImageAnswer
 
 /**
- * Makes the delivery of one pair for the archive task: tree/ and documents/. The apps come from the finished packages, everything around them from the tree of the
+ * Makes the delivery of one model for the archive task: tree/ and documents/. The apps come from the finished packages, everything around them from the tree of the
  * base, and the records say what both have to be. The files, removals and edits of the system layer come on top of the base, after the census has accepted it.
  * A delivery is local and unsigned. It is no image and no permission to install, sign or release.
  */
@@ -38,7 +38,7 @@ internal object PackStage {
     const val DOCUMENTS_NAME = "documents"
     /** What was put together from what, for whoever reads the archive later. No permission either. */
     const val SUMMARY_NAME = "stage.tsv"
-    /** What is otherwise than the reviewed state of the pair, path by path. */
+    /** What is otherwise than the reviewed state of the model, path by path. */
     const val DIFFERENCE_NAME = "differences.tsv"
     /** Every file that decided the tree, with its SHA-256. */
     const val FILES_NAME = "files.tsv"
@@ -64,7 +64,7 @@ internal object PackStage {
                 route.admit(request, tree, packed.packages)
             })
             val admitted = asked.delivered
-            val exported = PackHandoff.export(admitted, result.resolve(DOCUMENTS_NAME), PackContainer.entries.single { it.fs == sources.layout.declaration.profile.capabilities.fs })
+            val exported = PackHandoff.export(admitted, result.resolve(DOCUMENTS_NAME), PackContainer.entries.single { it.fs == sources.layout.profile.capabilities.fs })
             check(exported.leftover == null) { "documents of a new directory left something behind" }
             fun put(name: String, text: String) = createPrivateFile(result.resolve(name)).use { it.write(text.encodeToByteArray()) }
             put(DIFFERENCE_NAME, asked.difference.rows.joinToString("") { "$it\n" })
@@ -193,7 +193,7 @@ internal object PackStage {
         val (inputs, ground) = asked.inputs to asked.ground
         val covered = checkNotNull(asked.covered)
         val difference = asked.difference
-        val rows = listOf(Row.PACK_STAGE.row(1), Row.PAIR.row(input.subject.model, input.subject.stock), Row.IMAGE.row(input.subject.imageSha256),
+        val rows = listOf(Row.PACK_STAGE.row(1), Row.MODEL.row(input.subject.model), Row.IMAGE.row(input.subject.imageSha256),
             Row.SOURCE.row(input.subject.sourceId), Row.SOURCES.row(input.revisionId), Row.ORIGIN.row(input.origin.name), Row.COMMIT.row(sources.order.commit ?: Row.NONE),
             Row.REVIEW.row(if (difference.same) Row.SAME else if (difference.review == null) Row.NONE else Row.OTHER, difference.paths.size, difference.columns.joinToString(",").ifEmpty { Row.NONE }, difference.review?.state ?: Row.NONE),
             Row.AUTHORIZATION.row(Row.NOT_GRANTED)) + listOfNotNull(sources.release?.let { Row.RELEASE_CANDIDATE.row(it.decision) }) + listOf(
@@ -218,16 +218,16 @@ internal object PackStage {
     private val FILE_MODE = PosixFilePermissions.fromString("rw-r--r--")
 }
 
-/** Arguments: module directory, order, pair and the directory to create. */
+/** Arguments: module directory, order, model and the directory to create. */
 fun main(args: Array<String>) {
-    require(args.size == 4) { "BLOCKED: module, order, pair and destination required" }
+    require(args.size == 4) { "BLOCKED: module, order, model and destination required" }
     val start = System.nanoTime()
-    val (module, pair) = Path.of(args[0]) to args[2]
-    val sources = PackSources(module, PackOrder.read(module, Path.of(args[1])), pair)
+    val (module, model) = Path.of(args[0]) to args[2]
+    val sources = PackSources(module, PackOrder.read(module, Path.of(args[1])), model)
     demand(sources.release == null || sources.order.signed != null, RELEASE, "an image with the version ${sources.order.version} is only finished with its signed files. ./gradlew signOrder makes the order for them, and -PsignedFiles=<directory> names what came back")
     val admitted = PackStage.stage(sources, Path.of(args[3]))
     val nodes = checkNotNull(admitted.checked.tree.checked.tree).entries.map { it.node.payload }
-    println("IMAGE STAGE $pair nodes=${nodes.size} files=${nodes.count { it is Payload.Regular }} links=${nodes.count { it is Payload.Symlink }} " +
+    println("IMAGE STAGE $model nodes=${nodes.size} files=${nodes.count { it is Payload.Regular }} links=${nodes.count { it is Payload.Symlink }} " +
         "apps=${admitted.layout.entries.size} ms=${(System.nanoTime() - start) / 1_000_000}")
-    if (admitted.apps.input.origin == InventoryOrigin.SELF_BUILD) println("IMAGE STAGE $pair base=${InventoryOrigin.SELF_BUILD}, a base of your own")
+    if (admitted.apps.input.origin == InventoryOrigin.SELF_BUILD) println("IMAGE STAGE $model base=${InventoryOrigin.SELF_BUILD}, a base of your own")
 }

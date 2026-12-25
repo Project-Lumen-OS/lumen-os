@@ -29,7 +29,7 @@ private fun guards(p: Profile, apps: List<String>): (String) -> Boolean {
 
 data class Event(val enabled: Boolean, val action: String, val item: String, val input: String,
                  val output: String, val guard: String, val origin: String)
-data class Plan(val declaration: Declaration, val verdict: Verdict, val events: List<Event>, val store: StoreState,
+data class Plan(val profile: Profile, val events: List<Event>, val store: StoreState,
                 val variant: ImageVariant = ImageVariant.PUBLIC)
 
 /** A pure review of app inputs and destination fields; no file mutations or executable steps. */
@@ -44,14 +44,13 @@ class Planner internal constructor(val registry: Registry, val policy: LivePolic
             policy.rows.map { it.profile to it.member }.toSet()) { "profile and revision mismatch" }
     }
 
-    fun plan(model: String, stock: String, store: StoreState = StoreState(null, null, emptySet()),
+    /** What the image of [model] is put together from. It is the same for every stock of the model, so nothing here asks for one. */
+    fun plan(model: String, store: StoreState = StoreState(null, null, emptySet()),
              componentVersions: Map<Component, Int> = emptyMap(), variant: ImageVariant = ImageVariant.PUBLIC): Plan {
-        val row = registry.plan(model, stock)
-        val p = row.profile
+        val p = registry.model(model)
         val c = p.capabilities
         val version = componentVersions.getOrDefault(c.component, 1)
         require(version > 0) { "invalid component revision" }
-        val verdict = policy.review(p, model, stock)
         store.checkBoundary()
         require(variant == ImageVariant.PUBLIC || p.apps.test.isNotEmpty()) { "no test image" }
         val apps = p.apps.placed(variant)
@@ -60,32 +59,30 @@ class Planner internal constructor(val registry: Registry, val policy: LivePolic
         fun add(action: String, name: String, input: String, output: String) {
             events += Event(true, action, name, input, output, "*", "contract")
         }
-        add("select", model, stock, p.recipe)
+        add("select", model, "-", p.recipe)
         add("target", c.abi.system, p.hardware.platform, c.abi.primary)
         add("component", c.component.hal, c.component.transport, version.toString())
-        val profile = p.routes.revision.takeUnless { it == "refused" || it == "unmapped" } ?: "-"
-        add("review", profile, verdict.name, row.boundary.name)
+        add("review", p.revisions, "-", p.boundary.name)
         add("store", "LumenStore", "external", "preserve")
-        if (row.boundary == Boundary.HOLD) {
+        if (p.boundary == Boundary.HOLD) {
             add("hold", model, requireNotNull(p.routes.image), "reference-required")
         } else {
             apps.forEach { add("require", it, "build.apps", "$it.apk") }
             expand(p, apps, events)
             add("inventory", c.fs, apps.size.toString(), "review")
         }
-        return Plan(row, verdict, events.toList(), store, variant)
+        return Plan(p, events.toList(), store, variant)
     }
 
     /** A component revision is a change to shared logic, not a cross-ABI library or a grant.
      * Only valid for a change of this one input within the same registry snapshot. */
     fun replanComponent(plans: List<Plan>, component: Component, revision: Int): List<Plan> {
         require(revision > 0) { "invalid component revision" }
-        require(plans.map { it.declaration } == registry.matrix()) { "incomplete or foreign matrix" }
-        require(plans.any { it.declaration.profile.capabilities.component == component }) { "unknown component" }
+        require(plans.map { it.profile } == registry.profiles.values.toList()) { "incomplete or foreign matrix" }
+        require(plans.any { it.profile.capabilities.component == component }) { "unknown component" }
         return plans.map { prior ->
-            val row = prior.declaration
-            if (row.profile.capabilities.component != component) prior
-            else plan(row.profile.id, row.stock, prior.store, mapOf(component to revision), prior.variant)
+            if (prior.profile.capabilities.component != component) prior
+            else plan(prior.profile.id, prior.store, mapOf(component to revision), prior.variant)
         }
     }
 
@@ -181,8 +178,12 @@ class Planner internal constructor(val registry: Registry, val policy: LivePolic
     }
 }
 
+/** The rows of revisions.tsv that speak about the model, "-" if none does. */
+private val Profile.revisions get() = routes.revision.takeUnless { it == "refused" || it == "unmapped" } ?: "-"
+
+/** One row for each image, and in installer-review.tsv one for each stock that it may meet. */
 internal fun Planner.render(dir: Path) {
-    val plans = registry.matrix().map { plan(it.profile.id, it.stock) }
+    val plans = registry.profiles.values.map { plan(it.id) }
     Files.createDirectories(dir)
     require(Files.isDirectory(dir, NOFOLLOW_LINKS)) { "invalid destination" }
     fun write(name: String, header: String, rows: List<List<String>>) {
@@ -190,30 +191,22 @@ internal fun Planner.render(dir: Path) {
         require(!Files.isSymbolicLink(file)) { "linked output" }
         Files.writeString(file, rows.joinToString("\n", header.replace(' ', '\t') + "\n", "\n") { it.joinToString("\t") })
     }
-    fun view(name: String, columns: String, values: (Plan, Profile) -> List<String>) {
-        write(name, "model stock $columns", plans.map { plan ->
-            val row = plan.declaration
-            listOf(row.profile.id, row.stock) + values(plan, row.profile)
-        })
-    }
-    view("hardware", "brand vendor platform line family abi primaryAppAbi fs hal transport slots") { _, p ->
+    write("hardware", "model brand vendor platform line family abi primaryAppAbi fs hal transport slots", registry.profiles.values.map { p ->
         val h = p.hardware
         val c = p.capabilities
-        listOf(h.brand, h.vendor, h.platform, h.line.orEmpty(), h.family.orEmpty(), c.abi.system, c.abi.primary,
+        listOf(p.id, h.brand, h.vendor, h.platform, h.line.orEmpty(), h.family.orEmpty(), c.abi.system, c.abi.primary,
             c.fs, c.component.hal, c.component.transport, c.slots)
-    }
-    view("installer-review", "declaredFlow declaredEngine reviewBoundary profile revision beta authorization") { plan, p ->
-        val routes = p.routes
-        listOf(routes.flow, routes.engine, plan.declaration.boundary.name, plan.events.single { it.action == "review" }.item,
-            plan.verdict.name, p.beta.name, "NOT_GRANTED")
-    }
-    view("apps", "buildApps") { _, p -> listOf(p.apps.build.joinToString(" ")) }
-    write("trace", "model stock number state action item input output guard origin", plans.flatMap { plan ->
+    })
+    write("installer-review", "model stock declaredFlow declaredEngine reviewBoundary profile revision beta authorization", registry.profiles.values.flatMap { p -> p.versions.map { stock ->
+        listOf(p.id, stock, p.routes.flow, p.routes.engine, p.boundary.name, p.revisions, policy.review(p, p.id, stock).name, p.beta.name, "NOT_GRANTED")
+    } })
+    write("apps", "model buildApps", registry.profiles.values.map { p -> listOf(p.id, p.apps.build.joinToString(" ")) })
+    write("trace", "model number state action item input output guard origin", plans.flatMap { plan ->
         plan.events.mapIndexed { i, e ->
-            listOf(plan.declaration.profile.id, plan.declaration.stock, (i + 1).toString(), if (e.enabled) "ON" else "OFF",
+            listOf(plan.profile.id, (i + 1).toString(), if (e.enabled) "ON" else "OFF",
                 e.action, e.item, e.input, e.output, e.guard, e.origin)
         }
     })
     write("live-rules", "profile member version verdict", policy.rows.map { listOf(it.profile, it.member, it.version, it.verdict.name) })
-    println("PLANS models=${registry.profiles.size} pairs=${plans.size} events=${plans.sumOf { it.events.size }} authorization=NOT_GRANTED")
+    println("PLANS models=${plans.size} stocks=${registry.profiles.values.sumOf { it.versions.size }} events=${plans.sumOf { it.events.size }} authorization=NOT_GRANTED")
 }

@@ -1,19 +1,18 @@
 # From the checkout to a system image
 
 ```sh
-./gradlew image -Pmodel=g0111                    # the newest stock of the model
-./gradlew image -Pmodel=g0111 -Pstock=v1.3.38
+./gradlew image -Pmodel=g0111
 ./gradlew images -Pmodels=g0111,g0063 --continue
 ```
 
 That is all on a computer that has the Android bases. The project does not give them out, so everybody else builds one and adds `-Pbase=<dir>` ([SELFBUILD.md](SELFBUILD.md)). The build fetches the inputs of [inputs.lock](../inputs.lock), makes the packages that this model has, puts both and the system layer on the Android base and packs
-`image-plan/build/images/<model>-<stock>/system.img`. The first time needs Linux, the programs that `./gradlew doctor` names, and 14 GB of free disk
+`image-plan/build/images/<model>/system.img`. A model has one image, one review and one sign order for all of its stocks: a stock is a row of what may be installed over it (`revisions.tsv`) and started (`ci/live-starts.tsv`). The first time needs Linux, the programs that `./gradlew doctor` names, and 14 GB of free disk
 (see [ENVIRONMENT.md](../docs/ENVIRONMENT.md)). The image is **unsigned**: it cannot be installed, and nothing here is a permission to publish it. [Signed files](#signed-files) says how the signatures get into it.
 
 | property | meaning |
 | --- | --- |
-| `-Pmodel` `-Pstock` | one image, for its newest stock if none is named. The names stand in [registry.toml](registry.toml) |
-| `-Pmodels=a,b` `-Pfamily=x50` `-Pbrand=xgimi` `-Pall` | several, for `images`. A family is a recipe, a line or a family of the registry. All words have to fit. `-PallStocks` takes every stock instead of the newest one |
+| `-Pmodel` | one image. The names stand in [registry.toml](registry.toml) |
+| `-Pmodels=a,b` `-Pfamily=x50` `-Pbrand=xgimi` `-Pall` | several, for `images`. A family is a recipe, a line or a family of the registry. All words have to fit |
 | `-PbuildId=yyyyMMddHHmm` | the minute in UTC that the image shows as its build. Without it, it is that of the commit, so the same commit gives the same image |
 | `-PimageVersion=1.0.12` | the version of a release, see below. Without it the image is a checking build with the version 0.0.0 |
 | `-PsignedFiles=<dir>` | what came back from the signing computer for the order of `signOrder`, see below. Without it the image is unsigned |
@@ -47,7 +46,7 @@ The compiled code that the Play 6 has beside six packages is made from the packa
 | [policy/](policy/README.md) | what no image of any model may be: an open adb, a key, a foreign app, a file of a manufacturer. The build asks it of every tree, and `release/ota/image_policy.py` of the finished image |
 | `layer/bases.tsv` `bases/<name>/` | the three Android bases and the records about each: every node, what it was built from, what proves it, which files may have capabilities |
 | `layer/signing.tsv` | which key takes the place of which certificate, and where its public certificate lies |
-| `reviews.tsv` | what a person has looked at for each pair of a model and a stock |
+| `reviews.tsv` | what a person has looked at for each model |
 
 | `published/` | the version codes that went out, and what a release may lack against the one before |
 | `src/main/kotlin/org/lumen/imageplan/Reviewed.kt` | the digests of the reviewed tables. `reviewedReport` writes it |
@@ -60,7 +59,7 @@ new model needs, and [the last chapter](#what-a-message-means) what the messages
 
 ## How a review works
 
-`reviews.tsv` has a row for each pair: its state, digests of the base, of every path that the image changes, of all owners, modes and labels, and of the capabilities, then a short mark for each changed path. A checking
+`reviews.tsv` has a row for each model: its state, digests of the base, of every path that the image changes, of all owners, modes and labels, and of the capabilities, then a short mark for each changed path. A checking
 build compares the image with it. What differs is printed by its path and written to `differences.tsv`, and the image is made all the same. An image of a release is only made without a difference.
 
 The state is `checking`: the paths were looked at, and nobody has tried this image on a projector. Who has tried it writes `tried` there by hand, and the next change of the image takes the word back.
@@ -70,18 +69,18 @@ The review is about the image without its version, its build id and its commit, 
 recorded base as its Android build made it, so nobody can make a row on a base of his own.
 
 ```sh
-./gradlew matrixStage -Pmodels=g0111,g0063    # the finished tree without an image, some seconds for each pair, all of them without a word
-./gradlew reviewDraft                         # build/review-draft/reviews.tsv, and for each pair delta.tsv and differences.tsv
+./gradlew matrixStage -Pmodels=g0111,g0063    # the finished tree without an image, some seconds for each model, all of them without a word
+./gradlew reviewDraft                         # build/review-draft/reviews.tsv, and for each model delta.tsv and differences.tsv
 cp image-plan/build/review-draft/reviews.tsv image-plan/reviews.tsv
 git diff --stat image-plan/reviews.tsv
 ```
 
 `delta.tsv` has every path that differs from the base, as it was and as it will be, and `differences.tsv` those that nobody has looked at. Copy the table only after you have. A changed file of the layer and a changed package need new
-rows for every pair that has them.
+rows for every model that has them.
 
 ## What a release asks more
 
-`PackRelease.kt` has the list, and it is the only place: a recorded base and one commit without a changed file, an entry for the stock and the version in `candidates` of `registry.toml`, no package with a lower version code than the one that went
+`PackRelease.kt` has the list, and it is the only place: a recorded base and one commit without a changed file, an entry for the version in `candidates` of `registry.toml`, no package with a lower version code than the one that went
 out (`published/codes.tsv`), no package of `layer/base-fixes.tsv` as the base has it, without its fixes, and a review without a difference. All of that is asked about the unsigned tree. An image of a release is only finished with its
 signed files. What an unsigned one lacks stands in its rows `unsigned`, which come from `layer/left.tsv`.
 
@@ -116,7 +115,7 @@ The build itself writes the certificate of the model into `plat_mac_permissions.
 
 A checking build with the version 0.0.0 can be signed in the same way, for the first trial on a projector.
 
-`publishedList -PpublishedImage=<image> -PpublishedModel=<model>` writes down what the last published image has, and `publishedReport -PpublishedPair=<model>-<stock> -PpublishedList=<model>.tsv` names every file, entry of a package and
+`publishedList -PpublishedImage=<image> -PpublishedModel=<model>` writes down what the last published image has, and `publishedReport -PpublishedModel=<model> -PpublishedList=<model>.tsv` names every file, entry of a package and
 property that the new one lacks. Each of them needs a reason in `published/changes.tsv`, or in a table of your own of the same form with `-PpublishedDecisions=<file>`. The lists name the files of a base, so they stay outside of the repository.
 
 ## The packages
@@ -178,14 +177,14 @@ second time with the tools of that build, because Android keeps no list of owner
 | --- | --- |
 | `missing or unreviewed snapshot: registry.toml`, `PIN` in `matrixCheck` | the tables are not those in `Reviewed.kt`. Run `reviewedReport` |
 | `controlled inventory differs from reference, now ...` in `verifyTreeControls` | the one digest that `reviewedReport` does not write. Put the one that it says to `tree-controls` in `Reviewed.kt` |
-| `NO_ROW` in `matrixCheck` | the table that it names has no row for this pair. |
+| `NO_ROW` in `matrixCheck` | the table that it names has no row for this model. |
 | `registry.toml line N has ..., and the models say ...` in `modelTables` | somebody has changed a `model.toml` or a family and not the tables. Run it with `-PmodelTablesWrite=true` and read what has changed |
 | `[release] install: no line for CODE STOCK` | nobody has decided whether this stock may be installed for good. The line can say `refuse` |
 | `devices/NEW/menu.json shows the row eye, and [capabilities] ...` | the menu offers something that a script of the image refuses. Correct the word in the family, or take the row away with a reason |
 | `SCRIPT does not ask for ro.lumen.cap...` | a capability has no reader any more. Take it out of `Capability.kt` and of the models |
 | `[image] has an unknown key ...`, `[capabilities] ..., which no program asks for` | a key is written wrong, or its reader is gone |
 | `live-starts.tsv has no record that this stock was ever started on a projector ...` in the plan of a beta | the stock has no row there, `starts` in `[release]` of the model |
-| `live-starts.tsv line N: ...` | this row is about a pair that is not declared, about one that the owner holds or never publishes, or about a projector with a single slot, or it is there twice, or its source has neither of the two forms, a day that is none or a version that is none |
+| `live-starts.tsv line N: ...` | this row is about a stock that is not declared, about a model that the owner holds or never publishes, or about a projector with a single slot, or it is there twice, or its source has neither of the two forms, a day that is none or a version that is none |
 | `CODE` in `matrixCheck` | a package would go out with a lower version code or another name than in the release that `published/codes.tsv` names. Raise its version. See `PublishedCodes.kt` |
 | `no word about the version that LumenX went out with` | a new app needs a row in `published/codes.tsv`, with `-` from the code on. A new model or line needs none |
 | `NO_TABLES NEW` in `matrixCheck` | the model has no rows in `layer/models.tsv`. Run `modelTables` |
@@ -198,7 +197,7 @@ second time with the tools of that build, because Android keeps no list of owner
 | `POLICY ...` in `matrixStage`, or a list that `imagePolicyTest` misses | the tree has something that no image may have, and the line says what and where, see [policy/](policy/README.md). A list of the files that the image takes from its projector needs a row in `policy/device_files.tsv` |
 | `questions.tsv line N: the recipe ... has to ask ...`, `asks ..., and questions.tsv does not know it ...` | a recipe has lost a question or has a new one, see [layer/FORMAT.md](layer/FORMAT.md#questionstsv) |
 | `LAYER_RULE` | the directory of a package has another mode, owner or label in the base than every package has it |
-| `ROW` in `matrixCheck` | the row in this line of `revisions.tsv` or `app-operations.tsv` cannot be read, is there twice or does not fit the others. Only the pairs that take it are left out. A build says the same as `revisions.tsv line N: ...` |
+| `ROW` in `matrixCheck` | the row in this line of `revisions.tsv` or `app-operations.tsv` cannot be read, is there twice or does not fit the others. Only the models that take it are left out. A build says the same as `revisions.tsv line N: ...` |
 | `there is no package of LumenX for NEW` | the packages were made before the model was there, or only some of them. Run `./gradlew apps` |
 | `X is not the package of apps.tsv`, `X.apk is missing, and apps.tsv has it`, `beside the packages of apps.tsv lies the foreign ...` | the directory with the packages is a mixture of two builds, or somebody has put something into it. Run `./gradlew apps` |
 | `INPUT_UNKNOWN` | a row of a recipe names a file that is not in the checkout, not in `inputs.lock` and not one that the build makes |

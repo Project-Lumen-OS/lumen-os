@@ -1,8 +1,8 @@
 # The teaching tables
 
-These are the tables of the registry in small, in the form of the real ones. The suites about packaging run on them. They ask whether a tree, an archive or an image is what was reviewed, and for that any pairs will do. The suites about the real models take the real tables: `planCases`, `planRegistry`, `matrixCheck`, `matrixTest`, `projectorDataTest`, `selfBuildTest` and the others that [image-plan/README.md](../../../../README.md) names.
+These are the tables of the registry in small, in the form of the real ones. The suites about packaging run on them. They ask whether a tree, an archive or an image is what was reviewed, and for that any models will do. The suites about the real models take the real tables: `planCases`, `planRegistry`, `matrixCheck`, `matrixTest`, `projectorDataTest`, `selfBuildTest` and the others that [image-plan/README.md](../../../../README.md) names.
 
-**Nothing here is a fact about a device.** The ids, stocks and digests are made up. Only `g0082` and `g0171` are ids of real models, because `DeviceProof` knows the two devices of the owner by these names. What the tables say about them here is made up all the same.
+**Nothing here is a fact about a device.** The ids, stocks and digests are made up. `g0082` and `g0171` are ids of real models too, and what the tables say about them here is made up all the same.
 
 ## Who touches them
 
@@ -14,9 +14,9 @@ Somebody who adds or changes a **rule** of the registry or of a table: a new fie
 
 | id | stocks | which question it is there for |
 |---|---|---|
-| `g0082` | 3 | The pair of a case that needs no other one is `v6.15.58`: arm64, EROFS, the Projector in `app/`, owner and label in the recipe. `v6.15.62` has the same apps at the same places, so only the pair itself tells the two apart. `v6.15.19` was only tried: `DeviceProof` refuses it. |
+| `g0082` | 3 | The model of a case that needs no other one: arm64, EROFS, the Projector in `app/`, owner and label in the recipe. |
 | `g0171` | 3 | arm32, the Projector in `priv-app/`, only for Lumen Live. `v1.2.11` is open, the two others were only tried. |
-| `twin000` | 2 | Another model with the stocks, apps and places of `g0171`, and open for everything: evidence and exceptions of one are none for the other. |
+| `twin000` | 2 | Another model with the stocks, apps and places of `g0171`, and open for everything: only the model itself tells the two apart, and evidence and exceptions of one are none for the other. |
 | `eye000` | 3 | The recipe with includes, on arm64: LumenEyeGuard, both kinds of overlays, 17 apps. The records, layers and releases of `packInputsTest` are about it. |
 | `hb000` | 2 | A recipe that names neither owner nor label of a package. |
 | `ext4000` | 2 | ext4 in place of EROFS, no line, no beta, and a test app that has a package of its own. |

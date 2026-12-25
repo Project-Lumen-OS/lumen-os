@@ -167,7 +167,7 @@ internal val capabilityGates: Map<String, GatesLab.() -> Unit> = linkedMapOf(
         handed(reviewed, d.receipt.copy(review = d.receipt.review.copy(capabilitiesSha256 = digest(others[0]))))
         // Without an audit there is no review either.
         val declared = Declarations(evidence.binding, d.receipt.checked.tree!!.entries.map { Declaration(it.path, it.node.attributes) })
-        refused("capabilities without the reviewed row of their pair") { PackWireLayout.export(d.sample.layout, evidence, declared, again) }
+        refused("capabilities without the reviewed row of their model") { PackWireLayout.export(d.sample.layout, evidence, declared, again) }
 
         // A review that is wrong itself agrees with its own rows. The writer still refuses the tree by name.
         fun mistaken(issue: Issue, rows: FileCapabilities, vararg masks: Pair<String, ULong>) = refused(issue) {
@@ -383,7 +383,7 @@ internal val capabilityGates: Map<String, GatesLab.() -> Unit> = linkedMapOf(
         fun faulty(reason: String, inject: (Delivery) -> Unit) = wireFault(reason, NEUTRAL_CAPABILITIES) { inject(it); rebind(it) }
         fun Delivery.config(prefix: String, value: String) = editLine(document("fs_config"), prefix) { it.substringBefore(" capabilities=") + " capabilities=$value" }
         val plain = sample(capabilities = NEUTRAL_CAPABILITIES.mapValues { 0uL })
-        // As before for every pair whose plan names no capability.
+        // As before for every model whose plan names no capability.
         val d = capable()
         refused("Unsupported fs_config line") { wire(d, plan = plan(plain)) }
         for (value in listOf("0xc1", "0x0", "0x1000000000")) faulty("fs_config: $UNPLANNED") { it.config(line, value) }

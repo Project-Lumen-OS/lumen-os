@@ -75,13 +75,13 @@ bash release/ota/pack_ota_tools.sh /big/ota-tools/host/linux-x86 <directory>
 |---|---|---|
 | checking build | 0.0.0 | whoever has built it. It can differ from the reviewed state, and the build says in what |
 | beta | `1.0.12-beta3` | people who have chosen Beta |
-| stable | `1.0.12` | everybody. It follows a beta of the same model and stock that was used on projectors |
+| stable | `1.0.12` | everybody. It follows a beta of the same model that was used on projectors |
 
 **Lumen OS Live is a way to deliver a beta or a stable, no kind of its own.** It starts Lumen OS and leaves the system of the manufacturer as it is. Whether a model can be installed for good is another question. The owner answers all of them for each model by itself, in the table `[release]` of `devices/<model>/model.toml`:
 
 | key | what it says | table in `image-plan` that is made of it |
 |---|---|---|
-| `candidates` | which version of which stock was released for a build | `registry.toml` |
+| `candidates` | which version of the model was released for a build | `registry.toml` |
 | `starts` | the stocks that Lumen OS Live may start | `ci/live-starts.tsv` |
 | `install` | the stocks on which Lumen OS may be installed for good | `revisions.tsv`, and `InstallModels.java` of the installer |
 
@@ -89,7 +89,7 @@ Two more tables in `image-plan` are about what went out:
 
 | table | what it says |
 |---|---|
-| `ci/stable-admitted.tsv` | the pairs of model and stock that may become stable |
+| `ci/stable-admitted.tsv` | the models that may become stable |
 | `published/codes.tsv` | the version code that each package went out with. A lower one is refused, because Android takes none. After Lumen Store has delivered a package an equal one is refused too, see [below](#another-version-of-an-app) |
 
 ## Version codes

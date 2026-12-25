@@ -17,12 +17,12 @@ import java.util.HexFormat
  * before packaging belongs to PrepackTreeAudit and is not examined again.
  */
 internal object PackReadCompare {
-    /** [imageSha256] is the packer's record for this pair and partition, never the reader's claim. */
+    /** [imageSha256] is the packer's record for this model and partition, never the reader's claim. */
     data class Subject(
-        val model: String, val stock: String, val binding: PrepackTreeAudit.Binding, val imageSha256: String,
+        val model: String, val binding: PrepackTreeAudit.Binding, val imageSha256: String,
     ) {
         init {
-            require(word.matches(model) && word.matches(stock) && partitionName.matches(binding.partition) &&
+            require(word.matches(model) && partitionName.matches(binding.partition) &&
                 listOf(binding.layoutId, binding.baseArtifactSha256, imageSha256).all(sha::matches)) {
                 "incomplete packread subject"
             }
@@ -86,17 +86,17 @@ internal object PackReadCompare {
         fun summary(): String {
             val counts = gaps.groupingBy { "${it.side}.${it.issue}" }.eachCount() +
                 differences.groupingBy { "${it.field}" }.eachCount()
-            return "PACKREAD $verdict pair=${subject.model}-${subject.stock} partition=${subject.binding.partition} " +
+            return "PACKREAD $verdict model=${subject.model} partition=${subject.binding.partition} " +
                 "image=${subject.imageSha256} read=${readImageSha256?.takeIf(sha::matches) ?: "-"} nodes=$nodes " +
                 "inodes=$imageInodes ${counts.entries.joinToString(",") { "${it.key}:${it.value}" }.ifEmpty { "-" }}"
         }
 
-        /** Private evidence, one TSV line per finding: model, stock, partition, layout, base artifact,
+        /** Private evidence, one TSV line per finding: model, partition, layout, base artifact,
          * image, GAP or DIFF, side, path from the partition root, issue or field, expected, actual.
          */
         fun rows(): List<String> {
             val key = with(subject) {
-                listOf(model, stock, binding.partition, binding.layoutId, binding.baseArtifactSha256, imageSha256)
+                listOf(model, binding.partition, binding.layoutId, binding.baseArtifactSha256, imageSha256)
             }
             return (gaps.map { listOf("GAP", it.side.name, it.path?.let { p -> "/$p" }, it.issue.name, null, null) } +
                 differences.map { listOf("DIFF", null, "/${it.path}", it.field.name, it.expected, it.actual) })
@@ -114,9 +114,9 @@ internal object PackReadCompare {
     private val context = Regex("[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_]+:[A-Za-z0-9_.,:-]+")
     private const val DIRECTORY = "directory"
 
-    /** The pair and its layout identity come from one resolved layout and cannot be mixed up. */
+    /** The model and its layout identity come from one resolved layout and cannot be mixed up. */
     fun subject(layout: AppLayout, baseArtifactSha256: String, partition: String, imageSha256: String) = Subject(
-        layout.declaration.profile.id, layout.declaration.stock,
+        layout.profile.id,
         PrepackTreeAudit.Binding(layout.identity, baseArtifactSha256, partition), imageSha256,
     )
 

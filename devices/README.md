@@ -47,9 +47,9 @@ devices/g0111  ->  vendors/xgimi/lines/x50-ultra  ->  vendors/xgimi/lines/x50  -
 | key | what it says |
 | --- | --- |
 | `decision` | `OPEN`, `LIVE_ONLY` (never installed), `OUTSIDE_WAVE` (in no beta), `NEVER_PUBLISHED` or `HOLD` (no image at all) |
-| `install` | `CODE STOCK live`, `dry` or `refuse` for each code and stock version: may it be installed for good? `dry` is for a model that nobody has tried yet: only the check and a dry run. Behind the word stands the reason, and `refuse` needs one. A pair without a line stops the build, and a version that is not named is refused on the projector |
+| `install` | `CODE STOCK live`, `dry` or `refuse` for each code and stock version: may it be installed for good? `dry` is for a model that nobody has tried yet: only the check and a dry run. Behind the word stands the reason, and `refuse` needs one. A stock without a line stops the build, and a version that is not named is refused on the projector |
 | `starts` | `CODE STOCK SOURCE` for each stock that Lumen OS Live may start: `catalog SERIAL, VERSION` or `owner DD.MM.YYYY, WHERE IT IS WRITTEN` |
-| `candidates` | `STOCK VERSION DECISION`, a version of a release that may be built. Without it every image is 0.0.0 |
+| `candidates` | `VERSION DECISION`, the version of a release that may be built, one line for the image of the model. Without it every image is 0.0.0 |
 
 **`[capabilities]`** The image says each word as a property, `ro.lumen.cap.<name>`, and the script asks for it. So no script and no app has a list of models. A new capability is a line in `Capability.kt`, with the script that asks.
 

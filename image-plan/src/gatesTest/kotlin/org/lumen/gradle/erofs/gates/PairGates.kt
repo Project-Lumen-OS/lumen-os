@@ -32,18 +32,18 @@ import java.nio.file.Path
 import java.nio.file.StandardOpenOption.CREATE_NEW
 import java.nio.file.attribute.PosixFilePermissions
 
-// The selected pair decides which layout, base and partition a delivery has to name, and only the approved plan knows
+// The selected model decides which layout, base and partition a delivery has to name, and only the approved plan knows
 // them. Every delivery below was written by the real producers and agrees with itself; the foreign ones are then renamed.
 private const val COMMON_BASE = "NEUTRAL BASE OF TWO VERSIONS\n"
 
-private const val OTHER_PLAN = "Approved plan belongs to another pair"
+private const val OTHER_PLAN = "Approved plan belongs to another model"
 private const val INVALID_PLAN = "Invalid approved plan"
 private const val NO_PLAN = "Approved plan is missing or linked"
 private const val FROM_DELIVERY = ":plan takes the plan from the delivery"
 private const val NOT_AUDITED = ":audit did not complete in this build, the tree may be laid out for another root"
 private const val OTHER_ARCHIVE = ":audit did not accept this archive for the requested root"
 
-private fun unplanned(field: String, pair: String) = "Layout record '$field' does not follow from the approved plan of $pair"
+private fun unplanned(field: String, model: String) = "Layout record '$field' does not follow from the approved plan of $model"
 private fun notPlanned(outcome: String) = ":plan did not calculate the plan in this build: $outcome"
 
 private fun value(file: Path, name: String) = Files.readAllLines(file).single { it.startsWith("$name=") }.substringAfter('=')
@@ -56,21 +56,21 @@ private fun edited(from: Path, name: String, value: String?, to: Path = from): P
     return Files.write(to, after)
 }
 
-/** All that a delivery says about its pair is one line in two files. No byte of the rest has to change. */
-private fun rename(d: Delivery, pair: String) {
-    for (file in listOf(d.layout, d.record)) edited(file, "pairId", pair)
+/** All that a delivery says about its model is one line in two files. No byte of the rest has to change. */
+private fun rename(d: Delivery, model: String) {
+    for (file in listOf(d.layout, d.record)) edited(file, "modelId", model)
 }
 
 /** The files of [own] that a consumer reads, each with the same one of [other]. */
 private fun places(own: Delivery, other: Delivery) = listOf("inventory.tsv", "declarations.tsv", "fs_config", "file_contexts", "layout.txt").map { own.document(it) to other.document(it) } +
     listOf("image.tar", "receipt.tsv").map { own.archives.resolve(it) to other.archives.resolve(it) }
 
-private fun GatesLab.layout(stock: String) = AppLayout.resolve(planner, MODEL, stock)
+private fun GatesLab.layout(model: String) = AppLayout.resolve(planner, model)
 
 /** Contents that do not depend on the version, for a base that both versions have. */
-private fun GatesLab.common(stock: String, base: String = COMMON_BASE, partition: String = "system"): Delivery {
-    val layout = layout(stock)
-    val d = Delivery(fresh(), "$MODEL-$stock")
+private fun GatesLab.common(model: String, base: String = COMMON_BASE, partition: String = "system"): Delivery {
+    val layout = layout(model)
+    val d = Delivery(fresh(), model)
     val texts = layout.entries.associate { it.path to "neutral ${it.app}\n" }
     val folders = texts.keys.flatMap { path -> generateSequence(path) { it.substringBeforeLast('/', "") }.drop(1).takeWhile { it.isNotEmpty() } }
     val kinds = ((folders + "").associateWith { Kind.DIRECTORY } + texts.mapValues { Kind.REGULAR }).toSortedMap()
@@ -86,22 +86,22 @@ private fun GatesLab.common(stock: String, base: String = COMMON_BASE, partition
     })
     PaxExport.export(layout, census, declared, PaxExportContent(binding, PaxExport.censusId(census), texts.mapValues { digest(it.value) }), d.documents)
     archive(d.root)
-    PackWirePlanExport.export(plans(row(stock)), MODEL, stock, d.plan)
+    PackWirePlanExport.export(plans(row(model)), model, d.plan)
     return d
 }
 
 /** One reviewed row. What it says about the descriptions of a tree plays no part in the plan. */
-private fun GatesLab.row(stock: String, change: (Binding) -> Binding = { it }): TreeBindReview {
+private fun GatesLab.row(model: String, change: (Binding) -> Binding = { it }): TreeBindReview {
     val none = digest("not used here")
-    return TreeBindReview(TreeBindKey(MODEL, stock, "neutral-source", change(Binding(layout(stock).identity, digest(COMMON_BASE), "system"))),
+    return TreeBindReview(TreeBindKey(model, "neutral-source", change(Binding(layout(model).identity, digest(COMMON_BASE), "system"))),
         none, none, none, emptySet())
 }
 
 private fun GatesLab.plans(vararg rows: TreeBindReview) = TreeBind(planner, emptyList(), rows.toList(), emptyList())
 
-private fun GatesLab.unreviewed(issue: TreeBindIssue, part: TreeBindPart, plans: TreeBind, stock: String = FIRST, model: String = MODEL) {
+private fun GatesLab.unreviewed(issue: TreeBindIssue, part: TreeBindPart, plans: TreeBind, model: String = FIRST) {
     val target = fresh().resolve("plan.txt")
-    val error = runCatching { PackWirePlanExport.export(plans, model, stock, target) }.exceptionOrNull()
+    val error = runCatching { PackWirePlanExport.export(plans, model, target) }.exceptionOrNull()
     check(error is TreeBindRejected && error.issue == issue && error.part == part) { "expected $issue $part, got $error" }
     check(Files.notExists(target)) { "a refused plan was written" }
     count(error.message)
@@ -146,28 +146,28 @@ private fun GatesLab.tasksRefuse(reason: String, tasks: Wired) {
 internal val pairGates: Map<String, GatesLab.() -> Unit> = linkedMapOf(
     "own-plan" to {
         for (make in listOf(::chainOf, ::commonOf)) {
-            val pairs = listOf(FIRST, SECOND).map { stock ->
-                val d = make(this, stock)
-                check(accept(d).layoutId == layout(stock).identity)
+            val models = listOf(FIRST, SECOND).map { model ->
+                val d = make(this, model)
+                check(accept(d).layoutId == layout(model).identity)
                 check(Files.readAllLines(d.plan).drop(1) == Files.readAllLines(d.layout).subList(1, 5)) { "plan and record name different values" }
-                println("  ACCEPTED ${d.pair}")
+                println("  ACCEPTED ${d.model}")
                 Files.readAllLines(d.plan)
             }
-            // One base and one partition for both versions. Only the layout tells their plans apart.
-            check(pairs[0].zip(pairs[1]).filter { (a, b) -> a != b }.map { it.first.substringBefore('=') } == listOf("pairId", "layoutId"))
+            // One base and one partition for both models. Only the layout tells their plans apart.
+            check(models[0].zip(models[1]).filter { (a, b) -> a != b }.map { it.first.substringBefore('=') } == listOf("modelId", "layoutId"))
         }
     },
 
-    // The finding of /102: a complete delivery of the other version passed after one line was changed.
+    // The finding of /102: a complete delivery of the other model passed after one line was changed.
     "foreign-delivery" to {
         for (make in listOf(::chainOf, ::commonOf)) for ((selected, foreign) in listOf(FIRST to SECOND, SECOND to FIRST)) {
             val own = make(this, selected)
             val other = make(this, foreign)
             accept(own)
             accept(other)
-            bothRefuse(FOREIGN_PAIR, other.also { edited(it.plan, "pairId", own.pair) }, own.pair)
-            rename(other, own.pair)
-            bothRefuse(unplanned("layoutId", own.pair), other, own.pair, own.plan)
+            bothRefuse(FOREIGN_MODEL, other.also { edited(it.plan, "modelId", own.model) }, own.model)
+            rename(other, own.model)
+            bothRefuse(unplanned("layoutId", own.model), other, own.model, own.plan)
         }
     },
     "common-image" to {
@@ -175,22 +175,22 @@ internal val pairGates: Map<String, GatesLab.() -> Unit> = linkedMapOf(
         val seen = listOf(first, second).map { accept(it) }
         check(first.tar().contentEquals(second.tar()) && seen[0].archiveSha256 == seen[1].archiveSha256 && seen[0].layoutId != seen[1].layoutId)
         for (name in listOf("treeSha256", "baseArtifactSha256", "partition")) check(value(first.record, name) == value(second.record, name)) { name }
-        // The archive itself names no pair. The one of the other version is as good as the own one.
+        // The archive itself names no model. The one of the other model is as good as the own one.
         Files.write(first.archives.resolve("image.tar"), second.tar())
         receipt(first)
-        println("  ACCEPTED one archive for two versions ${seen[0].archiveSha256}")
+        println("  ACCEPTED one archive for two models ${seen[0].archiveSha256}")
     },
 
     // Consistent in itself and with the right name and layout, but not for the base or the partition of the plan.
     "base" to {
         val d = common(FIRST, base = "ANOTHER NEUTRAL BASE\n")
         accept(d, edited(d.plan, "baseArtifactSha256", digest("ANOTHER NEUTRAL BASE\n"), d.root.resolve("other-plan.txt")))
-        bothRefuse(unplanned("baseArtifactSha256", d.pair), d)
+        bothRefuse(unplanned("baseArtifactSha256", d.model), d)
     },
     "partition" to {
         val d = common(FIRST, partition = "vendor")
         accept(d, edited(d.plan, "partition", "vendor", d.root.resolve("other-plan.txt")))
-        bothRefuse(unplanned("partition", d.pair), d)
+        bothRefuse(unplanned("partition", d.model), d)
     },
 
     "plan-file" to {
@@ -198,7 +198,7 @@ internal val pairGates: Map<String, GatesLab.() -> Unit> = linkedMapOf(
         val other = deliver(SECOND)
         accept(own)
         bothRefuse(OTHER_PLAN, own, plan = other.plan)
-        bothRefuse(unplanned("layoutId", own.pair), own, plan = edited(other.plan, "pairId", own.pair, other.root.resolve("renamed.txt")))
+        bothRefuse(unplanned("layoutId", own.model), own, plan = edited(other.plan, "modelId", own.model, other.root.resolve("renamed.txt")))
         val text = Files.readString(own.plan)
         val id = value(own.plan, "layoutId")
         val faults = listOf(text.removeSuffix("\n"), text + "partition=system\n", text.replace("\n", "\r\n"), text.replace("partition=system\n", ""),
@@ -214,32 +214,32 @@ internal val pairGates: Map<String, GatesLab.() -> Unit> = linkedMapOf(
         bothRefuse(NO_PLAN, own, plan = own.documents)
     },
 
-    // The second finding of /102: everything else in the record of PackWire was compared, its pair was not.
-    "record-pair" to {
+    // The second finding of /102: everything else in the record of PackWire was compared, its model was not.
+    "record-model" to {
         val d = common(FIRST)
         accept(d)
         val sound = Files.readAllBytes(d.record)
-        for (pair in listOf("$MODEL-$SECOND", null)) {
-            edited(d.record, "pairId", pair)
-            refused(recorded("pairId")) { receipt(d) }
+        for (model in listOf(SECOND, null)) {
+            edited(d.record, "modelId", model)
+            refused(recorded("modelId")) { receipt(d) }
             Files.write(d.record, sound)
         }
         receipt(d)
     },
 
-    // The plan exists only for a pair with one reviewed row, and only if that row is about the layout of this very pair.
-    "pair-review" to {
+    // The plan exists only for a model with one reviewed row, and only if that row is about the layout of this very model.
+    "model-review" to {
         unreviewed(TreeBindIssue.NO_REVIEW, TreeBindPart.REVIEW, plans(row(SECOND)))
         unreviewed(TreeBindIssue.AMBIGUOUS_REVIEW, TreeBindPart.REVIEW, plans(row(FIRST), row(FIRST) { it.copy(baseArtifactSha256 = digest("another")) }))
         unreviewed(TreeBindIssue.LAYOUT, TreeBindPart.REVIEW, plans(row(FIRST) { it.copy(layoutId = layout(SECOND).identity) }))
         unreviewed(TreeBindIssue.PARTITION, TreeBindPart.REVIEW, plans(row(FIRST) { it.copy(partition = "vendor") }))
-        unreviewed(TreeBindIssue.SELECTION, TreeBindPart.REVIEW, plans(row(FIRST)), stock = "v6.15.59")
-        unreviewed(TreeBindIssue.SELECTION, TreeBindPart.REVIEW, plans(row(FIRST)), model = "held000", stock = "v1.0.1")
+        unreviewed(TreeBindIssue.SELECTION, TreeBindPart.REVIEW, plans(row(FIRST)), "g0000")
+        unreviewed(TreeBindIssue.SELECTION, TreeBindPart.REVIEW, plans(row(FIRST)), "held000")
         val both = plans(row(FIRST), row(SECOND))
         val target = fresh().resolve("plan.txt")
-        PackWirePlanExport.export(both, MODEL, SECOND, target)
+        PackWirePlanExport.export(both, SECOND, target)
         check(value(target, "layoutId") == layout(SECOND).identity)
-        check(runCatching { PackWirePlanExport.export(both, MODEL, FIRST, target) }.exceptionOrNull() is FileAlreadyExistsException)
+        check(runCatching { PackWirePlanExport.export(both, FIRST, target) }.exceptionOrNull() is FileAlreadyExistsException)
     },
 
     "tasks" to {
@@ -262,8 +262,8 @@ internal val pairGates: Map<String, GatesLab.() -> Unit> = linkedMapOf(
 
         val other = deliver(SECOND)
         accept(other)
-        rename(other, own.pair)
-        tasksRefuse(unplanned("layoutId", own.pair), wired(other, own.pair, own.plan).also { it.finish(it.plan) })
+        rename(other, own.model)
+        tasksRefuse(unplanned("layoutId", own.model), wired(other, own.model, own.plan).also { it.finish(it.plan) })
     },
     "handover" to {
         val own = deliver(FIRST)
@@ -276,12 +276,12 @@ internal val pairGates: Map<String, GatesLab.() -> Unit> = linkedMapOf(
         check(handover.open(stage).layoutId == layout(FIRST).identity)
         check(Files.readAllBytes(stage.resolve("pax/plan.txt")).contentEquals(Files.readAllBytes(own.plan)))
         // After the receipt check, before the copy: the consumer compares its own copies with the plan again.
-        rename(other, own.pair)
+        rename(other, own.model)
         for ((to, from) in places(own, other)) Files.write(to, Files.readAllBytes(from))
-        refused(unplanned("layoutId", own.pair)) { handover.open(fresh()) }
+        refused(unplanned("layoutId", own.model)) { handover.open(fresh()) }
     },
 
-    // One pair laid out for both roots of the system directory. Their plan is the same file, so everything before the
+    // One model laid out for both roots of the system directory. Their plan is the same file, so everything before the
     // audit accepts either of them, and only the audit of the order can tell which one was requested.
     "requested-root" to {
         val laid = TreeBindRoot.entries.associateWith { deliver(system = it) }
@@ -341,7 +341,7 @@ internal val pairGates: Map<String, GatesLab.() -> Unit> = linkedMapOf(
             audit(other, TreeBindRoot.entries.single { it != requested })
             val differs = runCatching { audit(own, requested, other.archives) }.exceptionOrNull()
             check(differs is IllegalStateException && differs.message!!.startsWith("PACKREAD DIFFERENT ")) { "$differs" }
-            val faults = listOf(Files.readString(own.report), Files.readString(other.report), sound.replace("pair=${own.pair} ", "pair=$MODEL-$SECOND "),
+            val faults = listOf(Files.readString(own.report), Files.readString(other.report), sound.replace("model=${own.model} ", "model=$SECOND "),
                 sound + sound, sound.removeSuffix("\n"), sound.replace("read=", "read=-"), "")
             for (fault in faults) {
                 check(fault != sound)
@@ -357,5 +357,5 @@ internal val pairGates: Map<String, GatesLab.() -> Unit> = linkedMapOf(
     },
 )
 
-private fun chainOf(lab: GatesLab, stock: String) = lab.deliver(stock)
-private fun commonOf(lab: GatesLab, stock: String) = lab.common(stock)
+private fun chainOf(lab: GatesLab, model: String) = lab.deliver(model)
+private fun commonOf(lab: GatesLab, model: String) = lab.common(model)

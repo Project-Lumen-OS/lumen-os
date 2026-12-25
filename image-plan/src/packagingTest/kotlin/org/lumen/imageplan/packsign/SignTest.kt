@@ -35,7 +35,6 @@ import org.lumen.tracks.paxreader.PaxReaderArray
 // From the certificates in a finished tree to the order for the signing computer, and from what comes back to the signed tree, with every way in which it can be wrong. The keys live as long as this
 // JVM, the packages and modules are made by SignLab, and the desk around them is the neutral one of PackInputsTest. No package, module or key of an image.
 private const val MODEL = "eye000"
-private const val PAIR = "eye000-v1.0.1"
 private const val MODULE = "neutral.module"
 private const val SYSTEM = "u:object_r:system_file:s0"
 private const val SEINFO = "system/etc/selinux/plat_mac_permissions.xml"
@@ -110,7 +109,7 @@ private class SignCases(val lab: InputsLab, val files: ByteArray) {
         desk.module.resolve("layer/signing.tsv").let { Files.writeString(it, table(false).replace("every module\tmodule\t-", "every module\tchanged\tkeys/public/apex/{module}.x509.pem")) }
     }
 
-    fun ordered(desk: Desk, pairs: String = PAIR): Path = lab.fresh().toRealPath().resolve("order").also { out -> check(signOrder(desk.module, desk.order, out, pairs, tools) {}) { "no order" } }
+    fun ordered(desk: Desk, models: String = MODEL): Path = lab.fresh().toRealPath().resolve("order").also { out -> check(signOrder(desk.module, desk.order, out, models, tools) {}) { "no order" } }
     fun rows(order: Path) = Files.readAllLines(order.resolve("$MODEL/order.tsv")).map { it.split('\t') }.let { all -> all.drop(all.indexOf(SignOrder.header) + 1) }
 
     /** What the signing computer does with one file: it knows the keys by their roles and looks at nothing but its row. */
@@ -153,7 +152,7 @@ private class SignCases(val lab: InputsLab, val files: ByteArray) {
         val said = java.io.ByteArrayOutputStream()
         val before = System.err
         System.setErr(java.io.PrintStream(said, true))
-        val made = try { signOrder(desk.module, desk.order, out, PAIR, tools) {} } finally { System.setErr(before) }
+        val made = try { signOrder(desk.module, desk.order, out, MODEL, tools) {} } finally { System.setErr(before) }
         check(!made && word in "$said" && Files.list(out).use { all -> all.map { "${it.fileName}" }.toList() } == listOf("objects") && Files.list(out.resolve("objects")).use { it.count() } == 0L) { "expected '$word', got $made $said" }
         refused++
     }
@@ -341,7 +340,7 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         val delta = digest(PackReviewDraft.of(lab.sources(desk, tools)).delta)
         check(lines.takeWhile { it != SignOrder.header.joinToString("\t") } == listOf("lumen-sign-order\t1", "model\t$MODEL", "version\t${desk.version}", "buildId\t${desk.buildId}", "commit\t-", "baseSha256\t${digest(Files.readAllBytes(desk.image))}", "reviewSha256\t$delta", "certificate\tplatform\t${Keys.own.sha256}")) { "$lines" }
         val base = base(false)
-        val apps = lab.apks(PAIR).associate { apk -> "system/${lab.layout(PAIR).entries.single { it.app == apk.app }.path}" to apk.pin }
+        val apps = lab.apks(MODEL).associate { apk -> "system/${lab.layout(MODEL).entries.single { it.app == apk.app }.path}" to apk.pin }
         val wanted = (apps + listOf(RES, "system/priv-app/Base/Base.apk", "system/product/priv-app/Own/Own.apk").associateWith { digest(base.getValue(it)!!) }).mapValues { (_, sha256) -> listOf("apk", "platform", sha256, "-") } + (APEX to listOf("apex", "module", digest(base.getValue(APEX)!!), "${SignLab.INNER}=platform"))
         val rows = rows(order)
         check(rows.associate { it[0] to listOf(it[1], it[2], it[3], it[5]) } == wanted && rows.map { it[0] } == wanted.keys.sorted()) { "$rows" }
@@ -404,8 +403,8 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
             check(receipt.dropLast(1).all { "${desk.signed!!.resolve("objects/${it[2]}")}" in inputs } && inputs.all { (file, sha256) -> digest(Files.readAllBytes(Path.of(file))) == sha256 })
             // The process that compares the archive works the signed tree out again. Without the signed files it refuses the very same delivery.
             val archives = archive(desk.destination)
-            fun verify() = lab.fresh().resolve("report.tsv").also { report -> PackAudit.run(listOf("verify", "${desk.module}", "${lab.fresh().resolve("order.tsv").also(desk.order::write)}", PAIR, "${desk.destination}", "$archives", "$report"), tools) }
-            check(Files.readString(verify()).startsWith("PACKREAD EXACT pair=$PAIR "))
+            fun verify() = lab.fresh().resolve("report.tsv").also { report -> PackAudit.run(listOf("verify", "${desk.module}", "${lab.fresh().resolve("order.tsv").also(desk.order::write)}", MODEL, "${desk.destination}", "$archives", "$report"), tools) }
+            check(Files.readString(verify()).startsWith("PACKREAD EXACT model=$MODEL "))
             desk.signed = null
             check(runCatching { verify() }.exceptionOrNull() is PrepackTreeAudit.Mismatch)
             refused++
