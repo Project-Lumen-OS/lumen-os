@@ -38,7 +38,7 @@ One word with its arguments on a line. `#` begins a note. Names are relative to 
 | `app NAME` | the name of the package, once |
 | `base DIR [LIST]` | every file of the folder, or only those that the file LIST names |
 | `module NAME` | a shared module of `apps/core` or `vendors/*/modules`, or one by its path |
-| `file SRC DEST` | one file. `wallcolor.conf` may be a table of the TOML file beside it |
+| `file SRC DEST` | one file. `{device}/wallcolor.conf` gives the words of the table `[wallcolor]` of the model with its families, one `key=value` a line |
 | `menu SRC DEST` | the merged menu of the model, from its layer `menu.json` and those below it |
 | `gen PROGRAM DATA DEST` | a generated source. There is one generator: `Target.java` of the updater, from its `target.spec` |
 | `feature NAME...` | take these optional parts. `<DIR>.features` beside a folder says which files belong to which part, and without its line a part stays out |
@@ -70,7 +70,7 @@ Each message names the file and the line. Everything that is wrong in one app is
 
 **Use a module in an app.** Add `module lumen-qr` to its recipe, or to the fragment that the recipe includes. If the module needs others (`depends` in its `module.conf`), the message names them. If its resources are used in Java, add its package to `R_EXTRA_PACKAGES` of the app.
 
-**Make a module.** A folder `apps/core/<name>` with `module.conf`:
+**Make a module.** A folder `apps/core/<name>` with `module.conf`. `permissions=INTERNET` names what Android refuses to an app that has not asked for it: an app that takes the module without asking is refused.
 
 ```
 name=lumen-qr

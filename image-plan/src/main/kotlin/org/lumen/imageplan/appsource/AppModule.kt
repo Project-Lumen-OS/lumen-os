@@ -6,12 +6,14 @@ package org.lumen.imageplan.appsource
  *
  * * `name` as the folder is called, `package` of its Java sources, `packages` with more of them,
  * * `depends`, the modules that every app has to take with it,
+ * * `permissions`, those of Android that the app has to ask for, because the module does nothing without them,
  * * `body=yes` for a module that is the whole app, so its resources may have any names,
  * * `consent=statistics` for one that sends something under the shared consent. The image asks for that, no app does.
  */
 internal class AppModule private constructor(private val checkout: Checkout, private val folder: String, private val said: Map<String, String>) {
     val name = said.getValue("name")
     val depends = words("depends")
+    val permissions = words("permissions")
     private val body = said["body"] == "yes"
     private val packages = (words("package") + words("packages")).map { "src/${it.replace('.', '/')}/" }
 
@@ -39,7 +41,7 @@ internal class AppModule private constructor(private val checkout: Checkout, pri
     companion object {
         private const val PREFIX = "lumen_"
         private val own = listOf("module.conf", "README*.md", "CONTRACT.md", "test/", "tools/", "image/", "share/").map(::Pattern)
-        private val keys = setOf("name", "package", "packages", "depends", "body", "consent")
+        private val keys = setOf("name", "package", "packages", "depends", "permissions", "body", "consent")
         private val java = Regex("[a-z][a-z0-9_]*([.][a-z][a-z0-9_]*)+")
         private val resource = Regex("<(?:string|string-array|plurals|color|dimen|integer|bool|style|array|integer-array|item|attr|declare-styleable|fraction|drawable|id)\\b[^>]*\\bname=\"([^\"]+)\"")
 

@@ -108,6 +108,11 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
             "$X/src/org/lumen/x/deep/D.java: not in a package of the module: src/org/lumen/x/", "$X/stray.txt: a module has its files in src/, res/ and assets/") {
             small("module lumen-x\n", "$X/res/values/strings.xml" to "<string name=\"ok\"/>", "$X/res/drawable/icon.xml" to "i", "$X/src/org/lumen/x/deep/D.java" to "d", "$X/stray.txt" to "s")
         }
+        // What Android refuses to an app that has not asked for it would be missing without a word.
+        val asking = "$X/module.conf" to "name=lumen-x\npackage=org.lumen.x\npermissions=INTERNET INJECT_EVENTS\n"
+        fun manifest(vararg names: String) = "apps/small/$MANIFEST" to "<manifest>\n<!-- INJECT_EVENTS -->\n" + names.joinToString("") { "<uses-permission\n    android:name=\"android.permission.$it\" />\n" } + "</manifest>"
+        refused("$AT: the module lumen-x does nothing without the permission INJECT_EVENTS, and $MANIFEST does not ask for it") { small("module lumen-x\n", asking, manifest("INTERNET")) }
+        check(small("module lumen-x\n", asking, manifest("INTERNET", "INJECT_EVENTS")).names.size == 6)
         val own = small("module lumen-x\n", "$X/module.conf" to "name=lumen-x\npackage=org.lumen.x\npackages=org.lumen.x.deep\nbody=yes\n", "$X/res/drawable/icon.xml" to "i", "$X/src/org/lumen/x/deep/D.java" to "d")
         check("res/drawable/icon.xml" in own.names && "src/org/lumen/x/deep/D.java" in own.names)
     },

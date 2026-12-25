@@ -30,6 +30,8 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
         val notes = mutableListOf<String>()
         private val given = sortedMapOf<String, Taken>()
         private val skips = recipe.skips.map(::Pattern)
+        /** Each module with the line that takes it. */
+        private val modules = mutableListOf<Pair<String, AppModule>>()
         /** The module of each file that one has given. */
         private val closed = mutableMapOf<String, String>()
         private val features = mutableSetOf<String>()
@@ -44,6 +46,8 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
             for (name in recipe.features - features) problems += "${recipe.path}: no table of its folders has the feature $name"
             val all = (given + top).toSortedMap().filterKeys { name -> tests || name in single || places.any(name::startsWith) }
             if (problems.isEmpty() && MANIFEST !in all) problems += "${recipe.path}: the app has no $MANIFEST"
+            val asked = all[MANIFEST]?.let { manifest -> permission.findAll(manifest.bytes.decodeToString()).map { it.groupValues[1] }.toSet() }.orEmpty()
+            if (problems.isEmpty()) for ((at, module) in modules) for (needed in module.permissions - asked) problems += "$at: the module ${module.name} does nothing without the permission $needed, and $MANIFEST does not ask for it"
             return all
         }
 
@@ -62,6 +66,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
                 is Part.Folder -> for ((name, from) in chosen(part.from, listed(part), part.list)) give(part.at, name, plain(from))
                 is Part.Module -> {
                     val module = AppModule.read(checkout, part.from)
+                    modules += part.at to module
                     for (needed in module.depends) if (recipe.parts.none { it is Part.Module && it.from.substringAfterLast('/') == needed }) problems += "${part.at}: the module ${module.name} needs $needed, which this recipe does not name"
                     val files = module.files(skips)
                     problems += module.faults(files)
@@ -174,6 +179,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
         /** The one generator: the class Target of the updater, out of the data of a model. */
         const val UPDATER_TARGET = "updater-target"
         const val MANIFEST = "AndroidManifest.xml"
+        val permission = Regex("<uses-permission\\s[^>]*android:name=\"android\\.permission\\.([A-Z0-9_]+)\"")
         /** What a package is made of. Any other file of a layer is for people or for tests. */
         val single = setOf(MANIFEST, "R_EXTRA_PACKAGES")
         val places = listOf("res/", "assets/", "src/", "lib/", "stub/")
