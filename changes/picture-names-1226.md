@@ -1,0 +1,5 @@
+- Every XGIMI projector: the signal card names the picture mode as the menu does: Game while game mode runs, the Dolby Vision mode while Dolby Vision plays (X50, TITAN, RS30, AURA), and a mode of your own by its name (Z9X HB and the MT9681 models). Before, it showed the mode from before the game, or no mode at all. Checked by tests, not yet on a projector.
+- Every XGIMI projector: a picture mode that is in no list of the menu is called Other, and another one can be chosen from it. Before, the tile showed a text like custom_26 and the row three dots. HDR Vivid has its name on the X50, TITAN, RS30, MIRA and AURA.
+- RS 20 and T10: the menu no longer calls a picture mode Standard. Their XGIMI system has no Standard, the mode behind that number is another one.
+- Z6X Pro Flagship (G0147): the picture mode Bright can be chosen (it always failed before), and the colour temperature Balanced sets Balanced and not Movie.
+- Play 6: while game mode runs, the picture mode row is there and says Game; it stays locked, with the same hint. The HDR row of the professional page is there in the picture mode AI too, as in the XGIMI system.
