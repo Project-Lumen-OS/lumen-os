@@ -19,19 +19,15 @@ public enum Judder {
 
     /** Clock slack on top of the read steps, in mHz: two reads of one locked clock still differ a little. */
     static final long SLACK_MILLI = 5;
-    /** 1/100 Hz in mHz. */
-    private static final long CENTI_MILLI = 10;
 
     /**
-     * The verdict for a source rate read in steps of {@code sourceStep} and a chip rate cut down to steps of
-     * {@code chipStep}, all in 1/100 Hz (0 or less = unknown). The source read may be rounded or cut, so it spans one
-     * step either side; the chip read spans one step upward.
+     * The verdict for a source rate and a chip rate cut down to its step (a rate or a step of 0 = unknown). The source
+     * read may be rounded or cut, so it spans one step either side; the chip read spans one step upward.
      */
-    public static Judder of(int sourceCenti, int sourceStep, int chipCenti, int chipStep) {
-        if (sourceCenti <= 0 || chipCenti <= 0 || sourceStep <= 0 || chipStep <= 0) return UNKNOWN;
-        long source = SignalFormat.milli(sourceCenti), chip = SignalFormat.milli(chipCenti);
-        long sLo = source - sourceStep * CENTI_MILLI, sHi = source + sourceStep * CENTI_MILLI;
-        long cLo = chip - SLACK_MILLI, cHi = chip + chipStep * CENTI_MILLI - 1 + SLACK_MILLI;
+    public static Judder of(Rate source, Rate chip) {
+        if (!source.known() || !chip.known() || source.stepMilli <= 0 || chip.stepMilli <= 0) return UNKNOWN;
+        long sLo = (long) source.milli - source.stepMilli, sHi = (long) source.milli + source.stepMilli;
+        long cLo = chip.milli - SLACK_MILLI, cHi = (long) chip.milli + chip.stepMilli - 1 + SLACK_MILLI;
         if (sLo <= 0) return UNKNOWN;
         for (long k = Math.max(1, cLo / sHi); k <= cHi / sLo; k++) {
             if (k * sLo <= cHi && k * sHi >= cLo) return SMOOTH;

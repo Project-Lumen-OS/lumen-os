@@ -22,10 +22,10 @@ public final class AppsCardTest {
 
     @Test
     void appsCardNamesTheAndroidScreenAndOffersNoBigRate() {
-        SignalValues v = SignalTest.full();
+        Shown v = SignalTest.full();
         v.port = 0;                                    // the apps are on screen: Android runs at 60 Hz
-        v.screenWidth = 1920; v.screenHeight = 1080; v.screenRateCenti = 6000;
-        SignalSheet s = SignalSheet.build(v, plainModel(), SignalTest.WORDS);
+        v.screenWidth = 1920; v.screenHeight = 1080; v.screenRate = Rate.centi(6000, 0);
+        SignalSheet s = v.sheet(plainModel(), SignalTest.WORDS);
         assertWithMessage("the apps card has no big mode line: that 60 Hz is the Android screen, not the content")
                 .that(s.big).isNull();
         assertWithMessage("the apps card names the Android screen as its own labelled line")

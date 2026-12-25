@@ -10,11 +10,11 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import org.lumen.signal.Rate;
 import org.lumen.signal.SignalFormat;
 import org.lumen.signal.SignalItem;
 import org.lumen.signal.SignalReader;
 import org.lumen.signal.SignalValues;
-import org.lumen.signal.SteadyRate;
 
 import java.util.Collections;
 import java.util.EnumSet;
@@ -23,7 +23,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * The signal panel's reader (apps/core/lumen-signal) for the X50 family (X50 Ultra, Ultra Max, RS30 Ultra Max, Titan)
+ * The signal's reader (apps/core/lumen-signal SignalState) for the X50 family (X50 Ultra, Ultra Max, RS30 Ultra Max, Titan)
  * over this app's one Gmpf on the lumen-hal thread, the same getters the game menu and the HDMI rows already call:
  * GmTvManager 122 getVideoInfo, 38 getHdmiInfo (HDMI or DVI), 78 getHdrType, 64 getHdmiRange, 39 getEdidVersion, 146 VRR, DisplayManager 179 output
  * rate (also with 122: it tells 23.976 from 24 Hz) and 148 game mode, and the panel's own reads: GmTvManager 131 ALLM,
@@ -47,7 +47,6 @@ public final class X50SignalReader implements SignalReader {
      * under an HDMI source, so HDMI or DVI comes from 38 getHdmiInfo (HdmiInfo).
      */
     private static final int OK = 0, WIDTH = 1, HEIGHT = 2, RATE = 3, FIELDS = 5;
-    private static final int CENTI = 100;
     /** whole Hz a panel timing can be (DisplayManager 57 verticalFreq): the 24p timings 119 and 120 up to a 240 Hz mode */
     private static final int PANEL_HZ_MIN = 24, PANEL_HZ_MAX = 240;
 
@@ -74,6 +73,9 @@ public final class X50SignalReader implements SignalReader {
             default: return null;
         }
     }
+
+    /** The timing is 122 with 179 and 38 beside it, motion smoothing 161 (FD boost) and 32. */
+    @Override public int calls(SignalItem i) { return i == SignalItem.HDMI_INFO ? 3 : i == SignalItem.MEMC ? 2 : 1; }
 
     @Override public int hdmiPort() { return Math.max(0, HdmiSource.shownHdmiSource()); }
 
@@ -102,9 +104,10 @@ public final class X50SignalReader implements SignalReader {
                             v.height = s[HEIGHT];
                             // MI_EXTIN timing in 0.1 Hz steps, rounded (libporting PlatformScaler getVideoInfo): 23.976
                             // and 29.97 Hz read 2400 and 3000; the chip read of the same moment tells them from 24 and 30
-                            v.rateStepCenti = SignalValues.STEP_TENTH_HZ;
-                            v.rateCenti = SteadyRate.narrowed(s[RATE], v.rateStepCenti, chipCenti(g), SignalValues.STEP_WHOLE_HZ);
-                            v.dvi = HdmiInfo.dvi(g.hdmiInfo());
+                            chip(g, v);
+                            v.rate = Rate.centi(s[RATE], Rate.TENTH_HZ).narrowed(v.chipRate);
+                            v.also(SignalItem.CHIP_RATE);
+                            v.dvi = dvi(g);
                         }
                         break;
                     }
@@ -115,21 +118,18 @@ public final class X50SignalReader implements SignalReader {
                         // is LocalVideo's decision (playback evidence, verified rates); a failed read stays 0.
                         if (port >= 1) break;
                         int[] s = g.videoInfo();
-                        if (s != null && s.length >= FIELDS && s[OK] == 1 && s[RATE] > 0) v.videoMilli = s[RATE];
+                        if (s != null && s.length >= FIELDS && s[OK] == 1 && s[RATE] > 0) v.videoRate = Rate.milli(s[RATE]);
                         break;
                     }
                     case PANEL: {
                         if (port >= 1) break;
                         int hz = g.panelTimingHz();
-                        if (hz >= PANEL_HZ_MIN && hz <= PANEL_HZ_MAX) v.panelHz = hz;
+                        if (hz >= PANEL_HZ_MIN && hz <= PANEL_HZ_MAX) v.panelRate = Rate.wholeHz(hz);
                         break;
                     }
-                    case CHIP_RATE: {
-                        v.chipRateCenti = chipCenti(g);
-                        // the chip's mHz / 1000, cut down (libxgimi DispDispatchV3 getDispOutputFps)
-                        if (v.chipRateCenti > 0) v.chipStepCenti = SignalValues.STEP_WHOLE_HZ;
+                    case CHIP_RATE:
+                        if (!v.chipRate.known()) chip(g, v);          // the timing of the same task has read it
                         break;
-                    }
                     case RANGE: v.range = SignalFormat.rangeToken(g.hdmiRange()); break;
                     case EDID: v.edid = SignalFormat.edidToken(g.edidVersion()); break;
                     case ASPECT: v.aspectSetting = SignalFormat.aspectSettingToken(g.aspect()); break;
@@ -175,24 +175,34 @@ public final class X50SignalReader implements SignalReader {
                     default: break;
                 }
             } catch (Throwable t) {
+                v.failed(i);
                 Log.d(TAG, i + ": " + t);
             }
         }
         return v;
     }
 
+    /** GmTvManager 38, null when it does not tell: the timing beside it stays. */
+    private static Boolean dvi(Gmpf g) {
+        try {
+            return HdmiInfo.dvi(g.hdmiInfo());
+        } catch (Throwable t) {
+            Log.d(TAG, "hdmiInfo: " + t);
+            return null;
+        }
+    }
+
     /**
-     * DisplayManager 179 getDispOutputFps in 1/100 Hz, 0 when unread: on this family the receiver's input rate in mHz
-     * cut to whole Hz (libxgimi DispDispatchV3 logs "VideoFrameRate: 24 Hz, InputSourceFreq: 23 Hz, FinalFps: 23 Hz"
-     * for a 23.976 Hz source, its VRR freq 23977).
+     * DisplayManager 179 getDispOutputFps, unknown when unread: on this family the receiver's input rate in mHz cut to
+     * whole Hz (libxgimi DispDispatchV3 logs "VideoFrameRate: 24 Hz, InputSourceFreq: 23 Hz, FinalFps: 23 Hz" for a 23.976
+     * Hz source, its VRR freq 23977).
      */
-    private static int chipCenti(Gmpf g) {
+    private static void chip(Gmpf g, SignalValues v) {
         try {
             int f = g.outputFps();
-            return f > 0 && f <= 240 ? f * CENTI : 0;
+            if (f > 0 && f <= 240) v.chipRate = Rate.wholeHz(f);
         } catch (Throwable t) {
             Log.d(TAG, "outputFps: " + t);
-            return 0;
         }
     }
 }

@@ -2,15 +2,25 @@
 package org.lumen.signal;
 
 /**
- * One read of the signal panel. Each HAL item costs exactly one vendor call (SignalBudget counts them), the Android
- * items cost none. Which HAL items a model has is data: devices/&lt;c&gt;/signal.tsv (assets/lumen_signal/items.tsv).
- * An HDMI item is read only while an HDMI input is on screen (on the apps it would show an old signal).
+ * One read of the signal. A HAL item costs vendor calls (one, or what {@link SignalReader#calls} says; SignalBudget counts
+ * them), the Android items cost none. Which HAL items a model has is data: devices/&lt;c&gt;/signal.tsv
+ * (assets/lumen_signal/items.tsv). An HDMI item is read only while an HDMI input is on screen: over the apps the same call
+ * shows an old signal, or speaks another unit. The order is the order of the first reads of a new signal.
  */
 public enum SignalItem {
-    /** input timing: width, height, interlace, HDMI or DVI, frame rate in 1/100 Hz (Z9X 662, HB / X50 TV 38) */
+    /** input timing: width, height, interlace, HDMI or DVI, frame rate (Z9X 662, HB TV 38, X50 TV 122 in 1/100 Hz) */
     HDMI_INFO("hdmi_info", true, ReadSpeed.CARD, true),
-    /** HDR kind of the content: SDR, HDR10, HDR10+, HLG, Dolby Vision, HDR Vivid (Z9X 620, HB / X50 TV 78) */
+    /**
+     * HDR kind of the content: SDR, HDR10, HDR10+, HLG, Dolby Vision, HDR Vivid (Z9X 620, HB / X50 TV 78). The one HDMI
+     * item that also means something over the apps, a local film's kind, for who asks for it ({@link Need#localHdr})
+     */
     HDR("hdr", true, ReadSpeed.CARD, true),
+    /** VRR on this input (Z9X IGmpf2 300, HB / X50 TV 146); for the small card too: moving reads under VRR are no rate */
+    VRR("vrr", true, ReadSpeed.CARD_SLOW, true),
+    /** ALLM flag the source sends now (Z9X IGmpf2 310, HB / X50 TV 131, Play 6 IGmpf2 212) */
+    ALLM("allm", true, ReadSpeed.DETAIL, true),
+    /** the projector's game mode runs now (Z9X IGmpf2 55, HB / X50 DM 148) */
+    GAME("game", true, ReadSpeed.DETAIL, false),
     /** picture on the chip: size and refresh rate (Z9X 157, HB DM 57) */
     CHIP("chip", true, ReadSpeed.CARD, false),
     /** refresh rate on the chip alone (X50 DM 179) */
@@ -22,10 +32,6 @@ public enum SignalItem {
     ASPECT("aspect", true, ReadSpeed.CARD_SLOW, true),
     /** the HDMI mode the input announces (EDID: Z9X 661, HB / X50 TV 39) */
     EDID("edid", true, ReadSpeed.ONCE, true),
-    /** ALLM flag the source sends now (Z9X IGmpf2 310, HB / X50 TV 131, Play 6 IGmpf2 212) */
-    ALLM("allm", true, ReadSpeed.DETAIL, true),
-    /** VRR on this input (Z9X IGmpf2 300, HB / X50 TV 146) */
-    VRR("vrr", true, ReadSpeed.DETAIL, true),
     /** AMD FreeSync state (Z9X IGmpf2 271, HB / X50 TV 173) */
     FREESYNC("freesync", true, ReadSpeed.DETAIL, true),
     /** IMAX Enhanced content (getExtDecInfo "format&amp;isimax": Z9X IGmpf2 279, HB / X50 TV 163) */
@@ -36,8 +42,6 @@ public enum SignalItem {
     PORT_HW("port_hw", true, ReadSpeed.ONCE, true),
     /** Dolby Vision picture mode: 0 bright, 1 dark (HB / X50 TV 75; the Z9X has no Dolby Vision) */
     DV_MODE("dv_mode", true, ReadSpeed.DETAIL, true),
-    /** the projector's game mode runs now (Z9X IGmpf2 55, HB / X50 DM 148) */
-    GAME("game", true, ReadSpeed.DETAIL, false),
     /** HGiG HDR game mode (HB / X50 TV 192) */
     HGIG("hgig", true, ReadSpeed.DETAIL, false),
     /** HDR dynamic tone mapping switch (Z9X IGmpf2 269, HB / X50 TV 175) */
@@ -63,7 +67,7 @@ public enum SignalItem {
     /**
      * colour format and chroma, bit depth, colorimetry and the range the signal asks for, from the HDMI receiver itself
      * (MStar /proc/utopia_mdb/HDMIRX through the image's root bridge lumen_hdmirx, HdmiRxBridge, HdmiRxInfo): no vendor
-     * HAL call, its own pace (FormatWatch). Only a model whose image ships the bridge lists it (Z9X).
+     * HAL call, its own pace (ReceiverReport). Only a model whose image ships the bridge lists it (Z9X).
      */
     HDMI_FORMAT("hdmi_format", false, ReadSpeed.CARD, true, true),
     /** Android display mode (Display.getMode): no vendor call */
@@ -85,7 +89,7 @@ public enum SignalItem {
     SOUND_FORMAT("sound_format", false, ReadSpeed.DETAIL, false);
 
     public final String token;
-    /** true = one vendor HAL call, counted by the budget */
+    /** true = vendor HAL calls, counted by the budget */
     public final boolean hal;
     public final ReadSpeed speed;
     /** true = read only while an HDMI input is on screen */
@@ -108,6 +112,18 @@ public enum SignalItem {
 
     /** true = read only while the projector's apps are on screen (never over an HDMI input, whose units differ) */
     public boolean appsOnly() { return this == VIDEO || this == PANEL; }
+
+    /** true = the source's signal tells it, so a new signal makes the old value wrong (the rest are the projector's own) */
+    boolean ofSignal() {
+        switch (this) {
+            case HDMI_INFO: case HDR: case VRR: case ALLM: case CHIP: case CHIP_RATE: case FREESYNC: case IMAX:
+            case FILMMAKER: case DV_MODE: case COLOR_SPACE: case HDMI_FORMAT: case VIDEO: case PANEL: return true;
+            default: return false;
+        }
+    }
+
+    /** true = the HDMI port tells it: another port has another value, a new signal on the same port reads it again */
+    boolean ofPort() { return this == EDID || this == PORT_HW; }
 
     public static SignalItem of(String token) {
         for (SignalItem i : values()) if (i.token.equals(token)) return i;

@@ -88,7 +88,7 @@ public final class PlaybackEvidenceTest {
     public void aFilmInFrontThatPlaysIsTheEvidence() {
         front(PLAY);
         session(PLAY, PlaybackState.STATE_PLAYING, FILM_ACTIONS);
-        assertWithMessage("the film app in front, its own session playing").that(PlaybackEvidence.playing(app)).isTrue();
+        assertWithMessage("the film app in front, its own session playing").that(playing()).isTrue();
     }
 
     @Test
@@ -98,7 +98,7 @@ public final class PlaybackEvidenceTest {
             shadowOf(app.getSystemService(android.media.session.MediaSessionManager.class)).clearControllers();
             front(film);
             session(film, PlaybackState.STATE_PLAYING, FILM_ACTIONS);
-            assertWithMessage(film + " in front, its own session playing").that(PlaybackEvidence.playing(app)).isTrue();
+            assertWithMessage(film + " in front, its own session playing").that(playing()).isTrue();
             assertThat(PlaybackEvidence.current(app)).startsWith(film + "/");
         }
     }
@@ -109,7 +109,7 @@ public final class PlaybackEvidenceTest {
         session(MUSIC, PlaybackState.STATE_PLAYING, MUSIC_ACTIONS);
         session(PLAY, PlaybackState.STATE_PLAYING, FILM_ACTIONS);
         startedPlayers(AudioAttributes.CONTENT_TYPE_MUSIC);
-        assertThat(PlaybackEvidence.playing(app)).isTrue();
+        assertThat(playing()).isTrue();
     }
 
     @Test
@@ -119,7 +119,7 @@ public final class PlaybackEvidenceTest {
         session(MUSIC, PlaybackState.STATE_PLAYING, MUSIC_ACTIONS);
         startedPlayers(AudioAttributes.CONTENT_TYPE_MUSIC);
         assertWithMessage("the film is paused: the music of another app is not its playback")
-                .that(PlaybackEvidence.playing(app)).isFalse();
+                .that(playing()).isFalse();
     }
 
     @Test
@@ -128,7 +128,7 @@ public final class PlaybackEvidenceTest {
         session(PLAY, PlaybackState.STATE_STOPPED, FILM_ACTIONS);
         session(MUSIC, PlaybackState.STATE_PLAYING, MUSIC_ACTIONS);
         startedPlayers(AudioAttributes.CONTENT_TYPE_MUSIC);
-        assertWithMessage("Home in front, only music plays").that(PlaybackEvidence.playing(app)).isFalse();
+        assertWithMessage("Home in front, only music plays").that(playing()).isFalse();
     }
 
     @Test
@@ -136,7 +136,7 @@ public final class PlaybackEvidenceTest {
         front(HOME);
         session(PLAY, PlaybackState.STATE_PLAYING, FILM_ACTIONS);
         assertWithMessage("not the app in front: the rate on screen is not this playback's")
-                .that(PlaybackEvidence.playing(app)).isFalse();
+                .that(playing()).isFalse();
     }
 
     @Test
@@ -144,21 +144,21 @@ public final class PlaybackEvidenceTest {
         front(MUSIC);
         session(MUSIC, PlaybackState.STATE_PLAYING, MUSIC_ACTIONS);
         startedPlayers(AudioAttributes.CONTENT_TYPE_MUSIC);
-        assertWithMessage("audio plays, no video evidence: unknown").that(PlaybackEvidence.playing(app)).isFalse();
+        assertWithMessage("audio plays, no video evidence: unknown").that(playing()).isFalse();
     }
 
     @Test
     public void startedAudioPlayersWithoutASessionAreNoEvidence() {
         front(PLAY);
         startedPlayers(AudioAttributes.CONTENT_TYPE_MOVIE);
-        assertWithMessage("no arbitrary audio fallback").that(PlaybackEvidence.playing(app)).isFalse();
+        assertWithMessage("no arbitrary audio fallback").that(playing()).isFalse();
     }
 
     @Test
     public void nothingReadableIsNoEvidence() {
-        assertWithMessage("no task, no session").that(PlaybackEvidence.playing(app)).isFalse();
+        assertWithMessage("no task, no session").that(playing()).isFalse();
         session(PLAY, PlaybackState.STATE_PLAYING, FILM_ACTIONS);
-        assertWithMessage("a playing session, the app in front unknown").that(PlaybackEvidence.playing(app)).isFalse();
+        assertWithMessage("a playing session, the app in front unknown").that(playing()).isFalse();
     }
 
     @Test
@@ -170,10 +170,10 @@ public final class PlaybackEvidenceTest {
         session(PLAY, PlaybackState.STATE_PLAYING, FILM_ACTIONS);
         LocalVideo v = new LocalVideo();
         long t = 1000;
-        v.playback(PlaybackEvidence.playing(app), t);
+        v.playback(PlaybackEvidence.current(app), t);
         v.read(24000, t, t + 10);
         t = 3000;
-        v.playback(PlaybackEvidence.playing(app), t);
+        v.playback(PlaybackEvidence.current(app), t);
         v.read(24000, t, t + 10);
         assertThat(v.value(t + 100)).isEqualTo(24000);
         // paused, the music goes on, the vendor still says 24000
@@ -181,15 +181,17 @@ public final class PlaybackEvidenceTest {
         session(MUSIC, PlaybackState.STATE_PLAYING, MUSIC_ACTIONS);
         session(PLAY, PlaybackState.STATE_PAUSED, FILM_ACTIONS);
         t = 3500;
-        v.playback(PlaybackEvidence.playing(app), t);
+        v.playback(PlaybackEvidence.current(app), t);
         assertWithMessage("paused: the old rate is gone at the very next tick").that(v.value(t)).isEqualTo(0);
         t = 5000;
-        v.playback(PlaybackEvidence.playing(app), t);
+        v.playback(PlaybackEvidence.current(app), t);
         v.read(24000, t, t + 10);
         v.read(24000, t + 2000, t + 2010);
         assertWithMessage("the stale valid answers of the paused film count for nothing")
                 .that(v.value(t + 2100)).isEqualTo(0);
     }
+
+    private boolean playing() { return PlaybackEvidence.current(app) != null; }
 
     /** The app is installed with the store category the manifest gave it. */
     private void install(String pkg, int category) {
@@ -205,7 +207,7 @@ public final class PlaybackEvidenceTest {
     public void whatMakesTheSessionInFrontAVideo() {
         front(MUSIC);
         session(MUSIC, PlaybackState.STATE_PLAYING, MUSIC_ACTIONS, AudioAttributes.CONTENT_TYPE_MOVIE);
-        assertWithMessage("content type MOVIE").that(PlaybackEvidence.playing(app)).isTrue();
+        assertWithMessage("content type MOVIE").that(playing()).isTrue();
     }
 
     @Test
@@ -213,14 +215,14 @@ public final class PlaybackEvidenceTest {
         install(MUSIC, ApplicationInfo.CATEGORY_VIDEO);
         front(MUSIC);
         session(MUSIC, PlaybackState.STATE_PLAYING, MUSIC_ACTIONS);
-        assertThat(PlaybackEvidence.playing(app)).isTrue();
+        assertThat(playing()).isTrue();
     }
 
     @Test
     public void fastForwardAloneNeverMakesMusicAVideo() {
         front(MUSIC);
         session(MUSIC, PlaybackState.STATE_PLAYING, FILM_ACTIONS, AudioAttributes.CONTENT_TYPE_MUSIC);
-        assertWithMessage("content type MUSIC beats the actions").that(PlaybackEvidence.playing(app)).isFalse();
+        assertWithMessage("content type MUSIC beats the actions").that(playing()).isFalse();
     }
 
     @Test
@@ -228,24 +230,24 @@ public final class PlaybackEvidenceTest {
         install(MUSIC, ApplicationInfo.CATEGORY_AUDIO);
         front(MUSIC);
         session(MUSIC, PlaybackState.STATE_PLAYING, FILM_ACTIONS);
-        assertWithMessage("category AUDIO beats the actions").that(PlaybackEvidence.playing(app)).isFalse();
+        assertWithMessage("category AUDIO beats the actions").that(playing()).isFalse();
     }
 
     @Test
     public void aSessionThatSaysNothingOfVideoIsUnknown() {
         front(PLAY);
         session(PLAY, PlaybackState.STATE_PLAYING, MUSIC_ACTIONS);
-        assertWithMessage("no movie type, no category, no seeking: not shown").that(PlaybackEvidence.playing(app)).isFalse();
+        assertWithMessage("no movie type, no category, no seeking: not shown").that(playing()).isFalse();
     }
 
     @Test
     public void bufferingAndStoppedAreNoEvidence() {
         front(PLAY);
         session(PLAY, PlaybackState.STATE_BUFFERING, FILM_ACTIONS);
-        assertThat(PlaybackEvidence.playing(app)).isFalse();
+        assertThat(playing()).isFalse();
         shadowOf(app.getSystemService(android.media.session.MediaSessionManager.class)).clearControllers();
         session(PLAY, PlaybackState.STATE_STOPPED, FILM_ACTIONS);
-        assertThat(PlaybackEvidence.playing(app)).isFalse();
+        assertThat(playing()).isFalse();
     }
 
     @Test

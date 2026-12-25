@@ -30,16 +30,13 @@ import java.util.List;
  * </ul>
  * Public APIs only (MediaSessionManager for the privileged callers, the task list, PackageManager); no vendor call.
  * A source that cannot be read (no permission, a service error) says "no playback", so a doubt never turns into a
- * rate. Main thread, called every tick of the panel (500 ms) while the apps are on screen.
+ * rate. Main thread, called every tick of SignalState (500 ms) while somebody wants the film's rate.
  */
 final class PlaybackEvidence {
     /** The panel's log tag (SignalPanel.TAG), a literal here so the class compiles alone for the Robolectric tests. */
     private static final String TAG = "LumenSignal";
 
     private PlaybackEvidence() {}
-
-    /** A video plays in the app in front now. */
-    static boolean playing(Context c) { return current(c) != null; }
 
     /** The playback ({@code package/session}) of the video that plays in the app in front now, null = none. */
     static String current(Context c) {

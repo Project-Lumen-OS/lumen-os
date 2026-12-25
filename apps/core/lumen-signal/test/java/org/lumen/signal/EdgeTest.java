@@ -43,10 +43,11 @@ class EdgeTest {
 
     @Test
     void budgetWindowFreesExactlyAfterOneSecond() {
-        SignalBudget b = new SignalBudget(EnumSet.allOf(SignalItem.class));
-        assertThat(b.due(0, PanelMode.DETAIL, true)).hasSize(SignalBudget.MAX_PER_SECOND);
-        assertThat(b.due(SignalBudget.WINDOW_MS - 1, PanelMode.DETAIL, true)).isEmpty();
-        assertThat(b.due(SignalBudget.WINDOW_MS, PanelMode.DETAIL, true)).isNotEmpty();
+        SignalBudget b = new SignalBudget();
+        java.util.Set<SignalItem> all = EnumSet.allOf(SignalItem.class);
+        assertThat(SignalTest.due(b, all, 0, PanelMode.DETAIL, true)).hasSize(SignalBudget.MAX_PER_SECOND);
+        assertThat(SignalTest.due(b, all, SignalBudget.WINDOW_MS - 1, PanelMode.DETAIL, true)).isEmpty();
+        assertThat(SignalTest.due(b, all, SignalBudget.WINDOW_MS, PanelMode.DETAIL, true)).isNotEmpty();
     }
 
     @Test
@@ -89,92 +90,93 @@ class EdgeTest {
         assertWithMessage("no header bytes in this layout").that(PacketLayout.FROM_PB1.header(b, 1)).isEqualTo(-1);
     }
 
+    /** A source read and a chip read in 1/100 Hz with their steps in 1/100 Hz. */
+    private static Judder judder(int source, int sourceStep, int chip, int chipStep) {
+        return Judder.of(Rate.centi(source, sourceStep * 10), Rate.centi(chip, chipStep * 10));
+    }
+
     @Test
     void judderUnknownWithoutARateOrItsStep() {
-        assertThat(Judder.of(6000, 10, 0, 100)).isEqualTo(Judder.UNKNOWN);
-        assertThat(Judder.of(6000, 0, 6000, 100)).isEqualTo(Judder.UNKNOWN);
-        assertThat(Judder.of(6000, 10, 6000, 0)).isEqualTo(Judder.UNKNOWN);
-        assertWithMessage("a source read no larger than its step").that(Judder.of(10, 10, 6000, 100))
-                .isEqualTo(Judder.UNKNOWN);
+        assertThat(judder(6000, 10, 0, 100)).isEqualTo(Judder.UNKNOWN);
+        assertThat(judder(6000, 0, 6000, 100)).isEqualTo(Judder.UNKNOWN);
+        assertThat(judder(6000, 10, 6000, 0)).isEqualTo(Judder.UNKNOWN);
+        assertWithMessage("a source read no larger than its step").that(judder(10, 10, 6000, 100)).isEqualTo(Judder.UNKNOWN);
     }
 
     @Test
     void judderRangesOfTheReads() {
-        assertWithMessage("23.9 read in 0.1 Hz on a chip reading 24").that(Judder.of(2390, 10, 2400, 100))
+        assertWithMessage("23.9 read in 0.1 Hz on a chip reading 24").that(judder(2390, 10, 2400, 100)).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("23.976 on a chip cut down to 23").that(judder(2390, 10, 2300, 100)).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("5 x 23.80 = 119.00 just inside a chip read of 118").that(judder(2390, 10, 11800, 100))
                 .isEqualTo(Judder.SMOOTH);
-        assertWithMessage("23.976 on a chip cut down to 23").that(Judder.of(2390, 10, 2300, 100))
-                .isEqualTo(Judder.SMOOTH);
-        assertWithMessage("5 x 23.80 = 119.00 just inside a chip read of 118").that(Judder.of(2390, 10, 11800, 100))
-                .isEqualTo(Judder.SMOOTH);
-        assertWithMessage("23.99 at the top of the chip's 23.976 read").that(Judder.of(2400, 1, 2397, 1))
-                .isEqualTo(Judder.SMOOTH);
-        assertWithMessage("24.97 at the bottom of the chip's 24.975 read").that(Judder.of(2487, 10, 2497, 1))
-                .isEqualTo(Judder.SMOOTH);
+        assertWithMessage("23.99 at the top of the chip's 23.976 read").that(judder(2400, 1, 2397, 1)).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("24.97 at the bottom of the chip's 24.975 read").that(judder(2487, 10, 2497, 1)).isEqualTo(Judder.SMOOTH);
     }
 
     @Test
-    void valuesInputAndChange() {
-        SignalValues v = new SignalValues();
+    void anInputIsASizeWithARate() {
+        Shown v = new Shown();
         v.width = 1920;
         v.height = 1080;
-        assertWithMessage("no rate").that(v.hasInput()).isFalse();
-        v.measuredCenti = 6000;
-        assertWithMessage("a measured rate only").that(v.hasInput()).isTrue();
-        v.measuredCenti = 0;
-        v.rateCenti = 6000;
-        assertThat(v.hasInput()).isTrue();
+        assertWithMessage("no rate").that(v.signal().hasInput()).isFalse();
+        v.rate = SignalTest.in(6000);
+        assertThat(v.signal().hasInput()).isTrue();
+        assertWithMessage("a measured rate that may not show yet").that(new Signal(1, v, Rate.NONE, false, Rate.NONE, Rate.NONE,
+                null, java.util.Map.of()).hasInput()).isTrue();
         v.width = 0;
-        assertThat(v.hasInput()).isFalse();
+        assertThat(v.signal().hasInput()).isFalse();
         v.width = 1920;
         v.height = 0;
-        assertThat(v.hasInput()).isFalse();
-
-        assertThat(SignalValues.changed(null, null)).isFalse();
-        assertThat(SignalValues.changed(null, new SignalValues())).isTrue();
-        SignalValues a = new SignalValues(), b = new SignalValues();
-        assertWithMessage("both without HDR").that(SignalValues.changed(a, b)).isFalse();
-        b.hdrType = 1;
-        assertThat(SignalValues.changed(a, b)).isTrue();
-        a.hdrType = 1;
-        b.hdrType = 1;
-        assertWithMessage("the same HDR kind").that(SignalValues.changed(a, b)).isFalse();
-        b.hdrType = 2;
-        assertThat(SignalValues.changed(a, b)).isTrue();
+        assertThat(v.signal().hasInput()).isFalse();
     }
 
     @Test
-    void valuesChipRateKeptWhileTheChipHasAPicture() {
+    void oneItemOfAReadIsTakenTheRestStays() {
+        Shown v = SignalTest.full();
+        SignalValues fresh = new SignalValues();
+        fresh.width = 1920; fresh.height = 1080; fresh.rate = SignalTest.in(6000);
+        fresh.pictureMode = "sport"; fresh.colorSpace = "p3";
+        v.memc = "high";
+        v.take(SignalItem.HDR, fresh);
+        assertWithMessage("only the item named").that(v.width).isEqualTo(3840);
+        v.take(SignalItem.HDMI_INFO, fresh);
+        assertThat(List.of(v.width, v.height, v.rate.centi())).containsExactly(1920, 1080, 6000).inOrder();
+        v.take(SignalItem.PICTURE_MODE, fresh);
+        v.take(SignalItem.COLOR_SPACE, fresh);
+        assertThat(List.of(v.pictureMode, v.memc, v.colorSpace)).containsExactly("sport", "high", "p3").inOrder();
+    }
+
+    @Test
+    void theChipRateIsKeptWhileTheChipHasAPicture() {
         SignalValues v = new SignalValues(), fresh = new SignalValues();
         fresh.chipWidth = 3840;
-        fresh.chipRateCenti = 6000;
-        v.merge(fresh, EnumSet.of(SignalItem.CHIP), 0);
-        fresh.chipRateCenti = 0;
-        v.merge(fresh, EnumSet.of(SignalItem.CHIP), 1);
-        assertWithMessage("a picture without its rate keeps the last rate").that(v.chipRateCenti).isEqualTo(6000);
+        fresh.chipRate = Rate.wholeHz(60);
+        v.take(SignalItem.CHIP, fresh);
+        fresh.chipRate = Rate.NONE;
+        v.take(SignalItem.CHIP, fresh);
+        assertWithMessage("a picture without its rate keeps the last rate").that(v.chipRate).isEqualTo(Rate.wholeHz(60));
         fresh.chipWidth = 0;
-        v.merge(fresh, EnumSet.of(SignalItem.CHIP), 2);
-        assertWithMessage("no picture: no rate").that(v.chipRateCenti).isEqualTo(0);
+        v.take(SignalItem.CHIP, fresh);
+        assertWithMessage("no picture: no rate").that(v.chipRate).isEqualTo(Rate.NONE);
     }
 
     @Test
     void steadyRateEdges() {
-        assertWithMessage("0.5 % off a table rate still counts as it").that(SteadyRate.nominal(2412)).isEqualTo(2400);
-        assertWithMessage("halfway between two table rates: the lower").that(SteadyRate.nominal(5997)).isEqualTo(5994);
-        SteadyRate r = new SteadyRate();
-        r.next(1920, 1080, 4000, false);
-        r.next(1920, 1080, 3980, false);
-        assertWithMessage("40 Hz and 39.8 Hz (0.5 % apart) agree").that(r.next(1920, 1080, 3980, false)).isEqualTo(4000);
+        SignalTest.Reads r = new SignalTest.Reads();
+        r.read(1920, 1080, 4000, false);
+        r.read(1920, 1080, 3980, false);
+        assertWithMessage("40 Hz and 39.8 Hz (0.5 % apart) agree").that(r.read(1920, 1080, 3980, false)).isEqualTo(4000);
     }
 
     @Test
     void steadyRateNoSignalResets() {
         for (int[] gone : new int[][] {{1920, 1080, 0}, {0, 1080, 6000}, {1920, 0, 6000}}) {
-            SteadyRate r = new SteadyRate();
-            assertThat(r.next(1920, 1080, 6000, false)).isEqualTo(6000);
+            SignalTest.Reads r = new SignalTest.Reads();
+            assertThat(r.read(1920, 1080, 6000, false)).isEqualTo(6000);
             assertWithMessage("no signal %s", List.of(gone[0], gone[1], gone[2]))
-                    .that(r.next(gone[0], gone[1], gone[2], false)).isEqualTo(0);
-            assertWithMessage("after it two agreeing reads again").that(r.next(1920, 1080, 6000, false)).isEqualTo(0);
-            assertThat(r.next(1920, 1080, 6000, false)).isEqualTo(6000);
+                    .that(r.read(gone[0], gone[1], gone[2], false)).isEqualTo(0);
+            assertWithMessage("after it two agreeing reads again").that(r.read(1920, 1080, 6000, false)).isEqualTo(0);
+            assertThat(r.read(1920, 1080, 6000, false)).isEqualTo(6000);
         }
     }
 
@@ -184,43 +186,6 @@ class EdgeTest {
         assertThat(h.busy()).isFalse();
         h.key(true, true, 0, OkHold.Shown.CARD, 0);
         assertThat(h.busy()).isTrue();
-    }
-
-    @Test
-    void formatWatchCalls() {
-        FormatWatch w = new FormatWatch();
-        assertThat(w.refresh()).isEqualTo(SignalRefresh.NORMAL);
-        w.refresh(SignalRefresh.FAST);
-        assertThat(w.refresh()).isEqualTo(SignalRefresh.FAST);
-        w.refresh(null);
-        assertThat(w.refresh()).isEqualTo(SignalRefresh.NORMAL);
-
-        w.signal(null, 0);
-        assertWithMessage("no signal: nothing to ask").that(w.due(true, 0)).isEqualTo(0);
-        w.signal("1:3840x2160p@6000/0", 0);
-        long id = w.due(true, 0);
-        assertWithMessage("ids are positive").that(id).isGreaterThan(0L);
-        assertWithMessage("an empty answer to an empty card: no change")
-                .that(w.answer(id, null, 1, 3840, 2160)).isFalse();
-        w.signal(null, 10);
-        assertWithMessage("the signal gone").that(w.due(true, 20_000)).isEqualTo(0);
-    }
-
-    @Test
-    void formatWatchAsksAgainAfterItsPeriodAndReportsChangesOnly() {
-        HdmiRxInfo info = HdmiRxInfo.parse("Mstar HDMI IP0 Info\nHDE: 3840\nVDE: 2160\nColor depth 10 bit\n");
-        FormatWatch w = new FormatWatch();
-        w.signal("0:3840x2160p@6000/0", 0);
-        long id = w.due(true, 100);
-        assertWithMessage("the first answer shows").that(w.answer(id, info, 0, 3840, 2160)).isTrue();
-        long period = SignalRefresh.NORMAL.periodMs;
-        assertThat(w.due(true, 100 + period - 1)).isEqualTo(0);
-        id = w.due(true, 100 + period);
-        assertThat(id).isGreaterThan(0L);
-        assertWithMessage("the same answer again").that(w.answer(id, info, 0, 3840, 2160)).isFalse();
-        id = w.due(true, 100 + 2 * period);
-        assertWithMessage("no answer now").that(w.answer(id, null, 0, 3840, 2160)).isTrue();
-        assertThat(w.shown()).isNull();
     }
 
     @Test
@@ -407,15 +372,15 @@ class EdgeTest {
                 .isEqualTo(HdmiRxInfo.FULL);
         assertWithMessage("RGB, Q reserved").that(rx(avi(0, 0, 3 << 2, 0, 0)).quant).isNull();
     }
-    private static SignalSheet.Row row(SignalValues v, String key) {
-        for (SignalSheet.Row r : SignalSheet.build(v, SignalTest.allItems(), SignalTest.WORDS).rows) {
+    private static SignalSheet.Row row(Shown v, String key) {
+        for (SignalSheet.Row r : v.sheet(SignalTest.allItems(), SignalTest.WORDS).rows) {
             if (key.equals(r.key)) return r;
         }
         return null;
     }
 
-    private static SignalValues withRx(HdmiRxInfo rx) {
-        SignalValues v = SignalTest.full();
+    private static Shown withRx(HdmiRxInfo rx) {
+        Shown v = SignalTest.full();
         rx.port = v.port;
         rx.width = v.width;
         rx.height = v.height;
@@ -480,13 +445,13 @@ class EdgeTest {
         String[] text = {SignalText.PORT_PLAIN, SignalText.PORT_CEC + ", " + SignalText.PORT_ARC, SignalText.PORT_CEC,
                 SignalText.PORT_ARC};
         for (int k = 0; k < port.length; k++) {
-            SignalValues v = SignalTest.full();
+            Shown v = SignalTest.full();
             v.cec = port[k][0];
             v.arc = port[k][1];
             assertWithMessage("cec %s arc %s", port[k][0], port[k][1]).that(row(v, SignalText.R_PORT).value)
                     .isEqualTo(text[k]);
         }
-        SignalValues v = SignalTest.full();
+        Shown v = SignalTest.full();
         v.cec = null;
         assertThat(row(v, SignalText.R_PORT)).isNull();
         String[][] aspect = {{SignalFormat.ASPECT_AUTO, SignalText.ASPECT_AUTO},
@@ -516,14 +481,14 @@ class EdgeTest {
 
     @Test
     void sheetScreenAndChipEdges() {
-        SignalValues v = SignalTest.full();
+        Shown v = SignalTest.full();
         v.port = 0;
-        v.screenRateCenti = 0;
+        v.screenRate = Rate.NONE;
         assertWithMessage("the screen without a rate: the size alone on its own row, no big line").that(
-                SignalSheet.build(v, SignalTest.allItems(), SignalTest.WORDS).cardRows.toString())
+                v.sheet(SignalTest.allItems(), SignalTest.WORDS).cardRows.toString())
                 .contains("r_screen = 1920\u00d71080,");
         v.screenWidth = 0;
-        assertWithMessage("no screen size: no screen row").that(SignalSheet.build(v, SignalTest.allItems(),
+        assertWithMessage("no screen size: no screen row").that(v.sheet(SignalTest.allItems(),
                 SignalTest.WORDS).cardRows.toString()).doesNotContain("r_screen");
         v = SignalTest.full();
         v.chipHeight = 0;
@@ -653,8 +618,7 @@ class EdgeTest {
         assertWithMessage("a name in the product only").that(spd("", "PS5", 1).sourceVendor).isNull();
     }
 
-    // ---- the second PIT round: the receiver dump's ports, the InfoFrame byte checks, the edges of the rate rules
-    // (the mutants no test can kill are listed with their reason in test/pit-equivalents.tsv)
+    // ---- the receiver dump's ports, the InfoFrame byte checks
 
     private static HdmiRxInfo dump(String... lines) {
         return HdmiRxInfo.parse(String.join("\n", lines) + "\n");
@@ -787,19 +751,7 @@ class EdgeTest {
 
     @Test
     void judderTopOfTheChipRead() {
-        assertWithMessage("25.00 read in 0.01 Hz, 1 mHz above the chip's 24.97 (24.975) read").that(Judder.of(2500, 1, 2497, 1))
+        assertWithMessage("25.00 read in 0.01 Hz, 1 mHz above the chip's 24.97 (24.975) read").that(judder(2500, 1, 2497, 1))
                 .isEqualTo(Judder.JUDDER);
-    }
-
-    @Test
-    void zeroVideoRateHasNoFormattedRate() {
-        assertThat(SignalFormat.rateMilli(0, ',')).isEmpty();
-    }
-
-    @Test
-    void milliNtscRangeEdges() {
-        assertWithMessage("20 / 1.001 Hz read as 19.99").that(SignalFormat.milli(1999)).isEqualTo(19980L);
-        assertWithMessage("300 / 1.001 Hz read as 299.71").that(SignalFormat.milli(29971)).isEqualTo(299700L);
-        assertWithMessage("301 / 1.001 Hz is past the range: as read").that(SignalFormat.milli(30070)).isEqualTo(300700L);
     }
 }

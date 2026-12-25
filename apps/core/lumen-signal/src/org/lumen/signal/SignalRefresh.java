@@ -2,7 +2,7 @@
 package org.lumen.signal;
 
 /**
- * How often the visible panel reads the HDMI receiver (FormatWatch): the user's choice in All settings, General, For
+ * How often the visible panel reads the HDMI receiver (ReceiverReport): the user's choice in All settings, General, For
  * developers. Normal (the default): on a signal change and every 5 s. Fast: every second, for people who film the
  * screen to show modes switching (each read may cost a frame now and then).
  */

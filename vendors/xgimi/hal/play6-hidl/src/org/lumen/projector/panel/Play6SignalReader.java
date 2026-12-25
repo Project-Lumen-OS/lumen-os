@@ -7,6 +7,7 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.source.HdmiSource;
+import org.lumen.signal.Rate;
 import org.lumen.signal.SignalFormat;
 import org.lumen.signal.SignalItem;
 import org.lumen.signal.SignalReader;
@@ -19,7 +20,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * The signal panel's reader (apps/core/lumen-signal) for the Play 6 over its own gmpf clients, the getters its menu
+ * The signal's reader (apps/core/lumen-signal SignalState) for the Play 6 over its own gmpf clients, the getters its menu
  * already calls: IGmpf 662 getHdmiInfo, 620 getHdrType, 634 getHdmiRange, 661 getEdidVersion, 438 temperature,
  * IGmpf2 212 ALLM, 666 picture mode, 668 MEMC. The
  * Play 6 has one HDMI input. Its picture on the chip (output timing) has no checked getter, so no judder line here.
@@ -54,7 +55,7 @@ public final class Play6SignalReader implements SignalReader {
                         if (s != null && s.length >= FIELDS && SignalFormat.plausible(s[WIDTH], s[HEIGHT], s[RATE])) {
                             v.width = s[WIDTH];
                             v.height = s[HEIGHT];
-                            v.rateCenti = s[RATE];
+                            v.rate = Rate.centi(s[RATE], 0);      // its step is not known
                             v.interlaced = s[INTERLACE] == 1;
                             v.dvi = s[HDMI] == 0;
                         }
@@ -79,6 +80,7 @@ public final class Play6SignalReader implements SignalReader {
                     default: break;
                 }
             } catch (Throwable t) {
+                v.failed(i);
                 Log.d(TAG, i + ": " + t);
             }
         }

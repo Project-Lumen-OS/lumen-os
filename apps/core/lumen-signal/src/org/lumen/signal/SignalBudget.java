@@ -5,67 +5,80 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.function.ToIntFunction;
+import java.util.function.ToLongFunction;
 
 /**
- * Which HAL items to read now. Every vendor call of every app goes through one vendor thread, so the panel spends at
- * most {@link #MAX_PER_SECOND} calls per second and none while it is hidden. The small card reads the card items
- * every {@link #FAST_MS}, the full panel adds the detail items every {@link #SLOW_MS} and the ONCE items once per
- * opening or input change. HDMI items wait while the apps are on screen. Pure, host tested.
+ * Which HAL items to read now. Every vendor call of every app goes through one vendor thread, with the light and the
+ * keystone, so the reads of the signal spend at most {@link #MAX_PER_SECOND} calls per second for all clients together, and
+ * none while nobody wants to know. A read somebody waits for goes at once ({@link #book} counts it) and the periodic ones
+ * wait until it is paid for. Pure, host tested.
  */
-public final class SignalBudget {
-    public static final int MAX_PER_SECOND = 2;
-    public static final long FAST_MS = 2_000L, SLOW_MS = 10_000L, WINDOW_MS = 1_000L;
+final class SignalBudget {
+    static final int MAX_PER_SECOND = 2;
+    static final long WINDOW_MS = 1_000L;
 
-    private final Set<SignalItem> items;
     private final Map<SignalItem, Long> last = new EnumMap<>(SignalItem.class);
-    /** times of the calls of the last WINDOW_MS */
+    /** when each call counts: now, or for the calls above the allowance in a later second */
     private final List<Long> spent = new ArrayList<>();
 
-    /** {@code items}: the HAL items of this model (the reader's intersected with items.tsv). */
-    public SignalBudget(Set<SignalItem> items) { this.items = items; }
-
-    /** {@code item} (a card item) is due again {@code ms} after {@code now}, sooner than its period (a rate to confirm). */
-    public void soon(SignalItem item, long now, long ms) {
-        Long t = last.get(item);
-        if (t != null && item.speed == ReadSpeed.CARD) last.put(item, Math.min(t, now + ms - FAST_MS));
+    /** A rate waits for its confirmation: {@code i} (wanted every {@code every} ms) is due {@code ms} after {@code now}. */
+    void soon(SignalItem i, long now, long ms, long every) {
+        Long t = last.get(i);
+        if (t != null) last.put(i, Math.min(t, now + ms - every));
     }
 
-    /** Forget every read time (the panel opened again or the input changed: read everything soon). */
-    public void reset() {
-        last.clear();
-    }
+    /** {@code i} was not read yet: due as soon as there is room. */
+    void forget(SignalItem i) { last.remove(i); }
+
+    /** A new signal: what earlier reads still owe is dropped, only the last second counts. */
+    void forgive(long now) { spent.removeIf(t -> t > now); }
 
     /**
-     * The items to read now, at most what the last second left, the longest overdue first (a slow item waiting since
-     * its period ended is never starved by the fast ones); they count as spent. {@code hdmi}: an HDMI input is on
-     * screen (else the HDMI items wait).
+     * The HAL items to read now, what the last second left room for, the longest overdue first (a slow item waiting since
+     * its period ended is never starved by the fast ones). {@code every}: how often an item is wanted now
+     * ({@link Need#NEVER}, a period or {@link Need#ONCE}); {@code calls}: what one read of it costs. An item that costs more
+     * than a second allows goes alone. The caller books what it reads.
      */
-    public List<SignalItem> due(long now, PanelMode mode, boolean hdmi) {
-        List<SignalItem> out = new ArrayList<>();
-        if (!mode.visible()) return out;
-        while (!spent.isEmpty() && now - spent.get(0) >= WINDOW_MS) spent.remove(0);
-        List<SignalItem> ready = new ArrayList<>();
+    List<SignalItem> due(long now, ToLongFunction<SignalItem> every, ToIntFunction<SignalItem> calls) {
+        List<SignalItem> out = new ArrayList<>(), ready = new ArrayList<>();
+        spent.removeIf(t -> now - t >= WINDOW_MS);
+        int used = spent.size();
+        if (used >= MAX_PER_SECOND) return out;
         for (SignalItem i : SignalItem.values()) {
-            if (!i.hal || !items.contains(i) || (i.hdmiOnly && !hdmi) || (i.appsOnly() && hdmi)) continue;
-            if (!i.card() && mode != PanelMode.DETAIL) continue;
-            if (overdue(i, now) >= 0) ready.add(i);
+            if (i.hal && every.applyAsLong(i) != Need.NEVER && overdue(i, now, every) >= 0) ready.add(i);
         }
-        ready.sort((x, y) -> Long.compare(overdue(y, now), overdue(x, now)));
+        ready.sort((x, y) -> Long.compare(overdue(y, now, every), overdue(x, now, every)));
         for (SignalItem i : ready) {
-            if (spent.size() >= MAX_PER_SECOND) break;
-            last.put(i, now);
-            spent.add(now);
+            int cost = calls.applyAsInt(i);
+            if (used > 0 && used + cost > MAX_PER_SECOND) break;
+            used += cost;
             out.add(i);
         }
         return out;
     }
 
+    /** {@code i} is read now with {@code calls} vendor calls. */
+    void book(SignalItem i, int calls, long now) {
+        last.put(i, now);
+        for (int k = 0; k < calls; k++) {
+            long at = now;
+            while (counted(at) >= MAX_PER_SECOND) at += WINDOW_MS;
+            spent.add(at);
+        }
+    }
+
+    private int counted(long at) {
+        int n = 0;
+        for (long t : spent) if (t > at - WINDOW_MS && t <= at) n++;
+        return n;
+    }
+
     /** How long past its period the item is (never read = the most), negative = not due yet (a ONCE item read). */
-    private long overdue(SignalItem i, long now) {
+    private long overdue(SignalItem i, long now, ToLongFunction<SignalItem> every) {
         Long t = last.get(i);
         if (t == null) return Long.MAX_VALUE / 2;
-        if (i.speed == ReadSpeed.ONCE) return -1;
-        return now - t - (i.speed == ReadSpeed.CARD ? FAST_MS : SLOW_MS);
+        long ms = every.applyAsLong(i);
+        return ms == Need.ONCE ? -1 : now - t - ms;
     }
 }

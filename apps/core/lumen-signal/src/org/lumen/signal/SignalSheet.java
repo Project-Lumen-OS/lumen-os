@@ -72,9 +72,10 @@ public final class SignalSheet {
 
     /**
      * The sheet for {@code v}: {@code items} = what this model reads (HAL items of its items.tsv and the reader,
-     * plus the Android items).
+     * plus the Android items); {@code autoSpace}: the colour space Auto colour space stands for now (Lumen Core's
+     * colorspace capability: a menu option token of "picture.gamut"), null = Auto does not steer it.
      */
-    public static SignalSheet build(SignalValues v, Set<SignalItem> items, SignalText.Words w) {
+    static SignalSheet build(Signal v, String autoSpace, Set<SignalItem> items, SignalText.Words w) {
         SignalSheet s = new SignalSheet();
         char dec = w.decimal();
         boolean hdmi = v.port > 0;
@@ -83,28 +84,28 @@ public final class SignalSheet {
         String inputMode = null;
         if (input) {
             String size = SignalFormat.size(v.width, v.height) + (Boolean.TRUE.equals(v.interlaced) ? "i" : "");
-            String rate = v.rateCenti > 0 ? w.get(SignalText.HZ, SignalFormat.rate(v.rateCenti, dec))
+            String rate = v.rate.known() ? w.get(SignalText.HZ, v.rate.text(dec))
                     : v.vrrMoving ? VRR : null;
             inputMode = SignalFormat.mode(size, rate);
             s.big = inputMode;
         } else if (hdmi && items.contains(SignalItem.HDMI_INFO)) {
-            s.big = w.get(SignalText.NO_SIGNAL);
+            // nothing there is an answer; a vendor that did not answer (yet) says nothing about the signal
+            s.big = v.answered(SignalItem.HDMI_INFO) ? w.get(SignalText.NO_SIGNAL) : w.get(SignalText.UNKNOWN);
         }
         // Over the apps the card has no big mode line: Android's display mode (60 Hz) is the screen's, not the film's, so
         // it is a row of its own beside the video rate and the panel timing (below), never the signal itself.
         String screen = !hdmi && items.contains(SignalItem.SCREEN) && v.screenWidth > 0
                 ? SignalFormat.mode(SignalFormat.size(v.screenWidth, v.screenHeight),
-                        v.screenRateCenti > 0 ? w.get(SignalText.HZ, SignalFormat.rate(v.screenRateCenti, dec)) : null)
+                        v.screenRate.known() ? w.get(SignalText.HZ, v.screenRate.text(dec)) : null)
                 : null;
-        // the receiver's own report: only for the signal on screen now (FormatWatch drops old or foreign answers,
-        // the size must match too), else its rows are not there
-        HdmiRxInfo rx = input && items.contains(SignalItem.HDMI_FORMAT) && v.rx != null && v.rx.sameSize(v.width, v.height)
-                ? v.rx : null;
+        // the receiver's own report: only of the signal on screen now (ReceiverReport drops old or foreign answers), else
+        // its rows are not there
+        HdmiRxInfo rx = input && items.contains(SignalItem.HDMI_FORMAT) ? v.receiver : null;
         // the HDR kind: the vendor's, or the HDR packet's where the vendor says SDR (SignalFormat.hdrType); the full
         // panel then names the vendor's word too, as the colour space row does
-        Integer hdrType = hdmi && items.contains(SignalItem.HDR) ? SignalFormat.hdrType(v.hdrType, rx) : null;
+        Integer hdrType = hdmi && items.contains(SignalItem.HDR) ? SignalFormat.hdrType(v.vendorHdr, rx) : null;
         String hdr = hdrType != null ? SignalFormat.hdrKey(hdrType) : null;
-        String vendorHdr = v.hdrType == null ? null : SignalFormat.hdrKey(v.hdrType);
+        String vendorHdr = v.vendorHdr == null ? null : SignalFormat.hdrKey(v.vendorHdr);
         String hdrNote = hdr != null && vendorHdr != null && !hdr.equals(vendorHdr)
                 ? w.get(SignalText.COLOR_PROJECTOR, w.get(vendorHdr)) : null;
         if (hdr != null) s.chips.add(new Chip(w.get(hdr), SignalFormat.isHdr(hdrType)));
@@ -122,13 +123,12 @@ public final class SignalSheet {
         if (Boolean.TRUE.equals(allm)) s.chips.add(new Chip(ALLM, false));
         if (Boolean.TRUE.equals(vrr)) s.chips.add(new Chip(VRR, false));
         if (Boolean.TRUE.equals(freesync)) s.chips.add(new Chip(FREESYNC, false));
-        boolean chip = (items.contains(SignalItem.CHIP) || items.contains(SignalItem.CHIP_RATE)) && v.hasChip();
+        boolean chip = (items.contains(SignalItem.CHIP) || items.contains(SignalItem.CHIP_RATE)) && v.chipRate.known();
         if (input && chip) {
-            s.judder = Judder.of(v.rateCenti, v.rateStepCenti, v.chipRateCenti, v.chipStepCenti);
+            s.judder = Judder.of(v.rate, v.chipRate);
             if (s.judder == Judder.SMOOTH) s.verdict = w.get(SignalText.VERDICT_SMOOTH);
             else if (s.judder == Judder.JUDDER) {
-                s.verdict = w.get(SignalText.VERDICT_JUDDER, SignalFormat.rate(v.chipRateCenti, dec),
-                        SignalFormat.rate(v.rateCenti, dec));
+                s.verdict = w.get(SignalText.VERDICT_JUDDER, v.chipRate.text(dec), v.rate.text(dec));
             }
         }
         String out = items.contains(SignalItem.AUDIO_OUT) ? SignalFormat.outKey(v.audioOut) : null;
@@ -151,14 +151,14 @@ public final class SignalSheet {
         }
         // Auto colour space (a Store module) stands for a colour space now: "BT.2020 (Auto)", like Auto range; what the
         // source says stays as a note when it is another one
-        String autoSpace = hdmi && v.autoColorSpace != null ? w.menuOption(MENU_GAMUT, v.autoColorSpace) : null;
-        if (autoSpace != null) {
-            if (space != null && !autoSpace.equals(space)
-                    && !(rx != null && SignalFormat.sameSpace(rx.colorimetry, v.autoColorSpace))) {
+        String auto = hdmi && autoSpace != null ? w.menuOption(MENU_GAMUT, autoSpace) : null;
+        if (auto != null) {
+            if (space != null && !auto.equals(space)
+                    && !(rx != null && SignalFormat.sameSpace(rx.colorimetry, autoSpace))) {
                 String src = w.get(SignalText.COLOR_SOURCE, space);
                 spaceNote = spaceNote == null ? src : src + ", " + spaceNote;
             }
-            space = w.get(SignalText.COLOR_AUTO, autoSpace);
+            space = w.get(SignalText.COLOR_AUTO, auto);
         }
         String depth = rx == null || rx.depth <= 0 ? null : w.get(SignalText.DEPTH_BITS, rx.depth);
         // the maintainer's order (2026-11-18): aspect, colour format and chroma, range, colorimetry, bit depth, HDR kind
@@ -179,13 +179,13 @@ public final class SignalSheet {
         // Over the apps, three different rates, each on its own labelled row (2026-12-18): the video (only where the
         // model reads it, and "unknown" until it is trustworthy: LocalVideo), Android's screen, the panel's own timing
         Row videoRow = hdmi || !items.contains(SignalItem.VIDEO) ? null
-                : row(w, SignalText.R_VIDEO, v.videoMilli > 0
-                        ? w.get(SignalText.FPS, SignalFormat.rateMilli(v.videoMilli, dec)) : w.get(SignalText.UNKNOWN),
+                : row(w, SignalText.R_VIDEO, v.videoRate.known()
+                        ? w.get(SignalText.FPS, v.videoRate.text(dec)) : w.get(SignalText.UNKNOWN),
                         null, RowTone.PLAIN);
         Row screenRow = screen == null ? null : row(w, SignalText.R_SCREEN, screen, null, RowTone.PLAIN);
         Row panelRow = hdmi || !items.contains(SignalItem.PANEL) ? null
-                : row(w, SignalText.R_PANEL, v.panelHz > 0
-                        ? w.get(SignalText.HZ, SignalFormat.rate(v.panelHz * 100, dec)) : w.get(SignalText.UNKNOWN),
+                : row(w, SignalText.R_PANEL, v.panelRate.known()
+                        ? w.get(SignalText.HZ, v.panelRate.text(dec)) : w.get(SignalText.UNKNOWN),
                         null, RowTone.PLAIN);
         if (videoRow != null) s.cardRows.add(videoRow);
         if (screenRow != null) s.cardRows.add(screenRow);
@@ -247,7 +247,7 @@ public final class SignalSheet {
         if (panelRow != null) {
             proj.add(panelRow);                       // the model's own panel timing replaces the chip read over the apps
         } else if (chip) {
-            String rate = w.get(SignalText.HZ, SignalFormat.rate(v.chipRateCenti, dec));
+            String rate = w.get(SignalText.HZ, v.chipRate.text(dec));
             String size = v.chipWidth > 0 && v.chipHeight > 0 ? SignalFormat.size(v.chipWidth, v.chipHeight) : null;
             proj.add(row(w, SignalText.R_CHIP, size == null ? rate : SignalFormat.mode(size, rate), null, RowTone.PLAIN));
         }
@@ -259,7 +259,7 @@ public final class SignalSheet {
         }
         onOff(proj, w, SignalText.R_HGIG, items.contains(SignalItem.HGIG) ? v.hgig : null);
         onOff(proj, w, SignalText.R_TONE_MAP, items.contains(SignalItem.TONE_MAP) ? v.toneMap : null);
-        String dv = hdmi && items.contains(SignalItem.DV_MODE) && SignalFormat.isDolby(v.hdrType)
+        String dv = hdmi && items.contains(SignalItem.DV_MODE) && SignalFormat.isDolby(v.vendorHdr)
                 ? SignalFormat.dvKey(v.dvMode) : null;
         if (dv != null) proj.add(row(w, SignalText.R_DV_MODE, w.get(dv), null, RowTone.PLAIN));
         temp(proj, w, SignalText.R_TEMP_LIGHT, items.contains(SignalItem.TEMP_LIGHT) ? v.tempLight : null);
@@ -285,7 +285,7 @@ public final class SignalSheet {
      * The signal's aspect from its size ("16:9"), the setting beside it when read ("setting Auto"); only the setting
      * when the size does not tell the aspect (standard definition).
      */
-    private static Row aspectRow(SignalValues v, Set<SignalItem> items, HdmiRxInfo rx, SignalText.Words w) {
+    private static Row aspectRow(Signal v, Set<SignalItem> items, HdmiRxInfo rx, SignalText.Words w) {
         String own = SignalFormat.aspectOf(v.width, v.height);
         if (own == null && rx != null) own = rx.aspect;          // standard definition: the AVI InfoFrame tells it
         String set = items.contains(SignalItem.ASPECT) ? aspectName(v.aspectSetting, w) : null;
@@ -340,7 +340,7 @@ public final class SignalSheet {
     }
 
     /** "CEC, ARC" / "CEC" / "ARC" / "without CEC and ARC"; null when not read. */
-    private static String portText(SignalValues v, SignalText.Words w) {
+    private static String portText(Signal v, SignalText.Words w) {
         if (v.cec == null || v.arc == null) return null;
         if (!v.cec && !v.arc) return w.get(SignalText.PORT_PLAIN);
         if (v.cec && v.arc) return w.get(SignalText.PORT_CEC) + ", " + w.get(SignalText.PORT_ARC);

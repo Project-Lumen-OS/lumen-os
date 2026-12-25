@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.signal;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.nio.charset.StandardCharsets;
@@ -14,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Host tests of the HDMI receiver report: the parser against the real Z9X and Z9X HB captures and synthetic dumps, the
- * refresh and stale rules (FormatWatch), the pinned card (PanelToggle), the rows of the sheet, the port map.
+ * pinned card (PanelToggle), the rows of the sheet, the port map (when it is asked: ReceiverReportTest).
  * System properties (test/build.gradle.kts): fixture = test/fixtures/z9x_hdmirx_ps5_4k60.txt, bridge.out = the bridge's
  * output on that capture (hdmirx_bridge_test.sh), hb.fixture = test/fixtures/hb_hdmirx_yuv420_4k60.txt, hb.bridge.out,
  * x50.fixtures = test/fixtures (the X50 generator captures x50_hdmirx_*.txt).
@@ -197,9 +198,9 @@ public final class HdmiRxTest {
         assertWithMessage("Z9X link 8 Gbit/s x 4").that(z.frlGbps + "x" + z.frlLanes).isEqualTo("8x4");
 
         Set<SignalItem> items = EnumSet.of(SignalItem.HDMI_INFO, SignalItem.HDR, SignalItem.HDMI_FORMAT);
-        SignalValues v = new SignalValues();
-        v.port = 2; v.width = 3840; v.height = 2160; v.rateCenti = 6000; v.dvi = false; v.hdrType = 1; v.rx = h;
-        String rows = SignalSheet.build(v, items, SignalTest.WORDS).valueRows().toString();
+        Shown v = new Shown();
+        v.port = 2; v.width = 3840; v.height = 2160; v.rate = Rate.centi(6000, Rate.TENTH_HZ); v.dvi = false; v.hdrType = 1; v.rx = h;
+        String rows = v.sheet(items, SignalTest.WORDS).valueRows().toString();
         assertWithMessage("HB panel: mastering 1000 nits BT.2020, black 0.005 (" + rows + ")")
                 .that(rows.contains("r_mastering = nits|1000, BT.2020 (master_min|0" + SignalTest.WORDS.decimal() + "005)"))
                 .isTrue();
@@ -208,13 +209,13 @@ public final class HdmiRxTest {
         assertWithMessage("HB panel: link on the connection row")
                 .that(rows.contains("r_link = link_hdmi (link_tmds20)")).isTrue();
         v.hdrType = 0;
-        String sdrHal = SignalSheet.build(v, items, SignalTest.WORDS).valueRows().toString();
+        String sdrHal = v.sheet(items, SignalTest.WORDS).valueRows().toString();
         assertWithMessage("HAL says SDR beside a PQ packet on screen: HDR10 with its mastering row (" + sdrHal + ")")
                 .that(sdrHal.contains("r_hdr = hdr_hdr10 (color_projector|hdr_sdr)") && sdrHal.contains("r_mastering"))
                 .isTrue();
-        SignalValues zv = new SignalValues();
-        zv.port = 1; zv.width = 3840; zv.height = 2160; zv.rateCenti = 6000; zv.dvi = false; zv.hdrType = 0; zv.rx = z;
-        String zr = SignalSheet.build(zv, items, SignalTest.WORDS).valueRows().toString();
+        Shown zv = new Shown();
+        zv.port = 1; zv.width = 3840; zv.height = 2160; zv.rate = Rate.centi(6000, Rate.TENTH_HZ); zv.dvi = false; zv.hdrType = 0; zv.rx = z;
+        String zr = zv.sheet(items, SignalTest.WORDS).valueRows().toString();
         assertWithMessage("Z9X panel: source device SCEI PS5, a game console (" + zr + ")")
                 .that(zr.contains("r_device = SCEI PS5 (kind_game)")).isTrue();
         assertWithMessage("Z9X panel: link FRL 8 x 4").that(zr.contains("r_link = link_hdmi (link_frl|8|4)")).isTrue();
@@ -222,13 +223,13 @@ public final class HdmiRxTest {
         zv.edid = "2.0";
         Set<SignalItem> withEdid = EnumSet.copyOf(items);
         withEdid.add(SignalItem.EDID);
-        SignalSheet zs = SignalSheet.build(zv, withEdid, SignalTest.WORDS);
+        SignalSheet zs = zv.sheet(withEdid, SignalTest.WORDS);
         assertWithMessage("Z9X capture, setting Enhanced: chip and row HDMI 2.1 (" + zs.chips + ")")
                 .that(zs.chips.toString().contains("edid_21")
                 && zs.valueRows().toString().contains("r_edid = edid_21")).isTrue();
         v.edid = "2.0";
         v.hdrType = 1;
-        SignalSheet hs = SignalSheet.build(v, withEdid, SignalTest.WORDS);
+        SignalSheet hs = v.sheet(withEdid, SignalTest.WORDS);
         assertWithMessage("HB capture on TMDS, setting Enhanced: HDMI 2.0 (" + hs.chips + ")")
                 .that(hs.chips.toString().contains("edid_20")
                 && hs.valueRows().toString().contains("r_edid = edid_20")).isTrue();
@@ -305,11 +306,11 @@ public final class HdmiRxTest {
         assertWithMessage("X50 SDR right after HDR10: no packet").that(sdr.eotf).isEqualTo(-1);
 
         Set<SignalItem> items = EnumSet.of(SignalItem.HDMI_INFO, SignalItem.HDR, SignalItem.HDMI_FORMAT);
-        SignalValues v = new SignalValues();
-        v.port = 3; v.width = 1920; v.height = 1080; v.rateCenti = 6000; v.dvi = false;
+        Shown v = new Shown();
+        v.port = 3; v.width = 1920; v.height = 1080; v.rate = Rate.centi(6000, Rate.TENTH_HZ); v.dvi = false;
         for (HdmiRxInfo rx : new HdmiRxInfo[] {y444, rgb}) {
             v.hdrType = 0; v.rx = rx;
-            SignalSheet s = SignalSheet.build(v, items, SignalTest.WORDS);
+            SignalSheet s = v.sheet(items, SignalTest.WORDS);
             String rows = s.valueRows().toString();
             assertWithMessage("X50 " + rx.format + " 10 bit HDR10, vendor SDR: the card chip (the reported bug)")
                     .that(chip(s)).isEqualTo("*hdr_hdr10");
@@ -322,38 +323,34 @@ public final class HdmiRxTest {
                     && rows.contains("r_light = light_both|1000|400")).isTrue();
         }
         v.hdrType = 1; v.rx = y422;
-        String agreed = SignalSheet.build(v, items, SignalTest.WORDS).valueRows().toString();
+        String agreed = v.sheet(items, SignalTest.WORDS).valueRows().toString();
         assertWithMessage("X50 4:2:2, vendor HDR10: HDR10 without a note (" + agreed + ")")
                 .that(agreed.contains("r_hdr = hdr_hdr10,")).isTrue();
         v.hdrType = 0; v.rx = sdr;
-        SignalSheet plain = SignalSheet.build(v, items, SignalTest.WORDS);
+        SignalSheet plain = v.sheet(items, SignalTest.WORDS);
         assertWithMessage("X50 SDR after HDR10: SDR").that(chip(plain)).isEqualTo("hdr_sdr");
         assertWithMessage("  no mastering row").that(!plain.valueRows().toString().contains("r_mastering")).isTrue();
         // the packet only names PQ and HLG: the vendor's more exact kinds stay (Dolby Vision, HDR10+, HDR Vivid)
         v.rx = y444;
         v.hdrType = 5;
         assertWithMessage("vendor HDR10+ beside the PQ packet: HDR10+")
-                .that(chip(SignalSheet.build(v, items, SignalTest.WORDS))).isEqualTo("*hdr_hdr10_plus");
+                .that(chip(v.sheet(items, SignalTest.WORDS))).isEqualTo("*hdr_hdr10_plus");
         v.hdrType = 2;
         assertWithMessage("vendor Dolby Vision: Dolby Vision")
-                .that(chip(SignalSheet.build(v, items, SignalTest.WORDS))).isEqualTo("*hdr_dolby");
+                .that(chip(v.sheet(items, SignalTest.WORDS))).isEqualTo("*hdr_dolby");
         v.hdrType = null;
         assertWithMessage("vendor HDR kind not read: the packet's")
-                .that(chip(SignalSheet.build(v, items, SignalTest.WORDS))).isEqualTo("*hdr_hdr10");
+                .that(chip(v.sheet(items, SignalTest.WORDS))).isEqualTo("*hdr_hdr10");
         v.hdrType = 0;
-        v.width = 3840; v.height = 2160;
-        assertWithMessage("a report of another size (stale): the vendor's SDR")
-                .that(chip(SignalSheet.build(v, items, SignalTest.WORDS))).isEqualTo("hdr_sdr");
-        v.width = 1920; v.height = 1080;
         Set<SignalItem> noBridge = EnumSet.of(SignalItem.HDMI_INFO, SignalItem.HDR);
         assertWithMessage("model without the bridge: the vendor's SDR")
-                .that(chip(SignalSheet.build(v, noBridge, SignalTest.WORDS))).isEqualTo("hdr_sdr");
+                .that(chip(v.sheet(noBridge, SignalTest.WORDS))).isEqualTo("hdr_sdr");
         Set<SignalItem> noHdr = EnumSet.of(SignalItem.HDMI_INFO, SignalItem.HDMI_FORMAT);
         assertWithMessage("model without the HDR item: no HDR row")
-                .that(!SignalSheet.build(v, noHdr, SignalTest.WORDS).valueRows().toString().contains("r_hdr")).isTrue();
+                .that(!v.sheet(noHdr, SignalTest.WORDS).valueRows().toString().contains("r_hdr")).isTrue();
         v.port = 0;
         assertWithMessage("over the projector's apps: no HDR row")
-                .that(!SignalSheet.build(v, items, SignalTest.WORDS).valueRows().toString().contains("r_hdr")).isTrue();
+                .that(!v.sheet(items, SignalTest.WORDS).valueRows().toString().contains("r_hdr")).isTrue();
         v.port = 3;
         // HLG and the other EOTFs of CTA-861.3 (0 SDR gamma, 1 HDR gamma): only PQ and HLG name a kind
         assertWithMessage("EOTF HLG: HLG").that(SignalFormat.hdrType(0, eotf(3))).isEqualTo((Integer) 4);
@@ -374,7 +371,7 @@ public final class HdmiRxTest {
         assertWithMessage("vendor not read, HLG packet: HLG")
                 .that(SignalFormat.hdrType(null, eotf(3))).isEqualTo((Integer) 4);
         v.hdrType = null; v.rx = sdr;
-        SignalSheet unread = SignalSheet.build(v, items, SignalTest.WORDS);
+        SignalSheet unread = v.sheet(items, SignalTest.WORDS);
         assertWithMessage("vendor not read, SDR report: the sheet builds, no HDR row")
                 .that(!unread.valueRows().toString().contains("r_hdr")).isTrue();
     }
@@ -444,12 +441,12 @@ public final class HdmiRxTest {
 
     /** The HB card: the maintainer's order with the HB receiver's values. */
     static void hbSheet(String capture) {
-        SignalValues v = new SignalValues();
-        v.port = 2; v.width = 3840; v.height = 2160; v.rateCenti = 6000; v.interlaced = false; v.dvi = false;
+        Shown v = new Shown();
+        v.port = 2; v.width = 3840; v.height = 2160; v.rate = Rate.centi(6000, Rate.TENTH_HZ); v.interlaced = false; v.dvi = false;
         v.hdrType = 1; v.range = "auto";
         v.rx = HdmiRxInfo.parse(capture);
         Set<SignalItem> items = EnumSet.of(SignalItem.HDMI_INFO, SignalItem.HDR, SignalItem.RANGE, SignalItem.HDMI_FORMAT);
-        String rows = SignalSheet.build(v, items, SignalTest.WORDS).cardRows.toString();
+        String rows = v.sheet(items, SignalTest.WORDS).cardRows.toString();
         assertWithMessage("HB card: 4:2:0, limited, BT.2020, 10 bit (" + rows + ")")
                 .that(rows.contains("r_color_format = YUV 4:2:0")
                 && rows.contains("r_range = range_auto_limited") && rows.contains("r_colorimetry = BT.2020")
@@ -618,183 +615,54 @@ public final class HdmiRxTest {
     void autoColorSpaceRow() {
         // the panel names what the Auto colour space module stands for, like Auto range: "BT.2020 (Auto)"
         Set<SignalItem> items = EnumSet.of(SignalItem.HDMI_INFO, SignalItem.HDR, SignalItem.HDMI_FORMAT);
-        SignalValues v = new SignalValues();
-        v.port = 2; v.width = 3840; v.height = 2160; v.rateCenti = 6000; v.dvi = false; v.hdrType = 1;
+        Shown v = new Shown();
+        v.port = 2; v.width = 3840; v.height = 2160; v.rate = Rate.centi(6000, Rate.TENTH_HZ); v.dvi = false; v.hdrType = 1;
         v.rx = HdmiRxInfo.parse(dump(2, "YUV422", "10bit", 0x20, 0xE8, 0x60, 0x61, 0x00));
         v.rx.width = 3840; v.rx.height = 2160;
         SignalText.Words w = SignalTest.MENU;
-        String plain = SignalSheet.build(v, items, w).cardRows.toString();
+        String plain = v.sheet(items, w).cardRows.toString();
         assertWithMessage("no Auto: the receiver's BT.2020 as before: " + plain).that(plain.contains("r_colorimetry = BT.2020")
                 && !plain.contains("color_auto")).isTrue();
-        v.autoColorSpace = "bt2020";
-        String same = SignalSheet.build(v, items, w).cardRows.toString();
+        v.auto = "bt2020";
+        String same = v.sheet(items, w).cardRows.toString();
         assertWithMessage("Auto stands for what the source says: \"BT.2020 (Auto)\", no source note: " + same)
                 .that(same.contains("r_colorimetry = color_auto|picture.gamut=bt2020") && !same.contains("color_source")).isTrue();
-        v.autoColorSpace = "bt709";
-        String other = SignalSheet.build(v, items, w).valueRows().toString();
+        v.auto = "bt709";
+        String other = v.sheet(items, w).valueRows().toString();
         assertWithMessage("Auto stands for another one than the source says: the source goes into the note: " + other)
                 .that(other.contains("r_colorimetry = color_auto|picture.gamut=bt709 (color_source|BT.2020)")).isTrue();
-        v.autoColorSpace = "adobe";
+        v.auto = "adobe";
         Set<SignalItem> plainItems = EnumSet.of(SignalItem.HDMI_INFO, SignalItem.HDR);
         v.rx = null;
-        String alone = SignalSheet.build(v, plainItems, w).valueRows().toString();
+        String alone = v.sheet(plainItems, w).valueRows().toString();
         assertWithMessage("no receiver and no vendor read: Auto names the row alone: " + alone)
                 .that(alone.contains("r_colorimetry = color_auto|picture.gamut=adobe") && !alone.contains("color_source")).isTrue();
-        v.autoColorSpace = null;
+        v.auto = null;
         assertWithMessage("Auto cleared: no mark")
-                .that(SignalSheet.build(v, plainItems, w).valueRows().toString().contains("color_auto")).isFalse();
-        v.autoColorSpace = "bt2020";
+                .that(v.sheet(plainItems, w).valueRows().toString().contains("color_auto")).isFalse();
+        v.auto = "bt2020";
         v.hdrType = 1;
         assertWithMessage("a model without the menu's colour space words shows nothing of Auto")
-                .that(SignalSheet.build(v, plainItems, SignalTest.WORDS).valueRows().toString().contains("color_auto")).isFalse();
+                .that(v.sheet(plainItems, SignalTest.WORDS).valueRows().toString().contains("color_auto")).isFalse();
 
         // the source's note goes by what the source says, not by how the row spells it: BT.2020 constant luminance is
         // the BT.2020 Auto stands for
         v.rx = HdmiRxInfo.parse(dump(2, "YUV422", "10bit", 0x20, 0xE8, 0x50, 0x61, 0x00));
         v.rx.width = 3840; v.rx.height = 2160;
-        String constLum = SignalSheet.build(v, items, w).valueRows().toString();
+        String constLum = v.sheet(items, w).valueRows().toString();
         assertWithMessage("the source says BT.2020 CL, Auto stands for BT.2020: no source note: " + constLum)
                 .that(constLum.contains("r_colorimetry = color_auto|picture.gamut=bt2020") && !constLum.contains("color_source")).isTrue();
         // a source that sent no colorimetry (the 709 shown is its default): the note keeps both words under Auto
         v.rx = HdmiRxInfo.parse(dump(2, "RGB444", "8bit", 0, 0x28, 0x08, 97, 0));
         v.rx.width = 3840; v.rx.height = 2160;
-        String noData = SignalSheet.build(v, items, w).valueRows().toString();
+        String noData = v.sheet(items, w).valueRows().toString();
         assertWithMessage("no data from the source: its default and Auto's own colour space both stay in the note: " + noData)
                 .that(noData.contains("color_auto|picture.gamut=bt2020 (color_source|BT.709, color_default)")).isTrue();
         // an app's picture (no HDMI input on screen): the panel never says Auto
         v.port = 0;
-        SignalSheet app = SignalSheet.build(v, items, w);
+        SignalSheet app = v.sheet(items, w);
         assertWithMessage("no HDMI input: Auto names nothing, neither in the panel nor on the card")
                 .that(app.valueRows().toString() + app.cardRows).doesNotContain("color_auto");
-    }
-
-    static HdmiRxInfo info(int port, String format, int depth) {
-        HdmiRxInfo i = new HdmiRxInfo();
-        i.port = port; i.width = 3840; i.height = 2160; i.format = format; i.depth = depth;
-        i.colorimetry = HdmiRxInfo.BT709; i.quant = HdmiRxInfo.FULL;
-        return i;
-    }
-
-    @Test
-    void watch() {
-        FormatWatch w = new FormatWatch();
-        String k = "2:3840x2160p@6000/0";
-        assertWithMessage("no signal yet: no request").that(w.due(true, 0)).isEqualTo(0L);
-        w.signal(k, 0);
-        long id = w.due(true, 0);
-        assertWithMessage("panel opened: asks at once").that(id != 0).isTrue();
-        assertWithMessage("one request at a time").that(w.due(true, 100)).isEqualTo(0L);
-        assertWithMessage("answer shows").that(w.answer(id, info(2, HdmiRxInfo.RGB, 12), 2, 3840, 2160)).isTrue();
-        assertWithMessage("shown RGB").that(w.shown().format).isEqualTo(HdmiRxInfo.RGB);
-        // the console switches RGB -> YUV 4:2:2 at the same timing: no event, no new key
-        assertWithMessage("Normal: not again before 5 s").that(w.due(true, 4_999)).isEqualTo(0L);
-        id = w.due(true, 5_000);
-        assertWithMessage("Normal: again at 5 s").that(id != 0).isTrue();
-        w.answer(id, info(2, HdmiRxInfo.YUV422, 12), 2, 3840, 2160);
-        assertWithMessage("format change without a timing change picked up within 5 s")
-                .that(w.shown().format).isEqualTo(HdmiRxInfo.YUV422);
-        // hidden: never
-        FormatWatch hid = new FormatWatch();
-        hid.signal(k, 0);
-        boolean any = false;
-        for (long t = 0; t <= 60_000; t += 100) any |= hid.due(false, t) != 0;
-        assertWithMessage("hidden: no request in a minute").that(!any).isTrue();
-        // Fast: every second, only while visible
-        FormatWatch f = new FormatWatch();
-        f.refresh(SignalRefresh.FAST);
-        f.signal(k, 0);
-        f.answer(f.due(true, 0), info(2, HdmiRxInfo.RGB, 8), 2, 3840, 2160);
-        assertWithMessage("Fast: not before 1 s").that(f.due(true, 999)).isEqualTo(0L);
-        assertWithMessage("Fast: at 1 s").that(f.due(true, 1_000) != 0).isTrue();
-        // stale: a change hides at once, an answer for the old signal is dropped
-        FormatWatch s = new FormatWatch();
-        s.signal(k, 0);
-        s.answer(s.due(true, 0), info(2, HdmiRxInfo.RGB, 12), 2, 3840, 2160);
-        long late = s.due(true, 5_000);
-        s.signal("2:3840x2160p@6000/1", 5_100);                  // HDR on
-        assertWithMessage("a signal change hides the old value at once").that(s.shown()).isEqualTo(null);
-        s.answer(late, info(2, HdmiRxInfo.RGB, 12), 2, 3840, 2160);
-        assertWithMessage("an answer asked for the old signal is not shown").that(s.shown()).isEqualTo(null);
-        assertWithMessage("debounce: not before 1 s of a stable new signal").that(s.due(true, 6_099)).isEqualTo(0L);
-        long fresh = s.due(true, 6_100);
-        assertWithMessage("debounce: 1 s after the change").that(fresh != 0).isTrue();
-        s.answer(fresh, null, 2, 3840, 2160);
-        assertWithMessage("a failed read shows nothing").that(s.shown()).isEqualTo(null);
-        long p = s.due(true, 11_100);
-        s.answer(p, info(0, HdmiRxInfo.RGB, 12), 2, 3840, 2160);
-        assertWithMessage("an answer for another port shows nothing").that(s.shown()).isEqualTo(null);
-        p = s.due(true, 16_100);
-        s.answer(p, info(2, HdmiRxInfo.RGB, 12), -1, 3840, 2160);
-        assertWithMessage("an HDMI input missing in the port map shows nothing").that(s.shown()).isEqualTo(null);
-        p = s.due(true, 21_100);
-        s.answer(p, info(2, HdmiRxInfo.RGB, 12), 2, 1920, 1080);
-        assertWithMessage("an answer of another size shows nothing").that(s.shown()).isEqualTo(null);
-        p = s.due(true, 26_100);
-        s.reset();
-        assertWithMessage("closed meanwhile: the late answer is ignored")
-                .that(!s.answer(p, info(2, HdmiRxInfo.RGB, 12), 2, 3840, 2160)
-                && s.shown() == null).isTrue();
-        assertWithMessage("unknown request id ignored")
-                .that(!s.answer(12345, info(2, HdmiRxInfo.RGB, 12), 2, 3840, 2160)).isTrue();
-        s.signal(null, 30_000);
-        assertWithMessage("no input: nothing asked").that(s.due(true, 40_000)).isEqualTo(0L);
-        assertWithMessage("Refresh tokens").that(SignalRefresh.of("fast")).isEqualTo(SignalRefresh.FAST);
-        assertWithMessage("Refresh default Normal").that(SignalRefresh.of(null)).isEqualTo(SignalRefresh.NORMAL);
-        SignalValues v = new SignalValues();
-        v.port = 1; v.width = 3840; v.height = 2160; v.rateCenti = 5994; v.hdrType = 1;
-        assertWithMessage("key").that(FormatWatch.key(v)).isEqualTo("1:3840x2160p@5994/1");
-        v.port = 0;
-        assertWithMessage("key: apps on screen").that(FormatWatch.key(v)).isEqualTo(null);
-    }
-
-    /**
-     * The panel's 500 ms tick as a timeline: the pinned card over HDMI, the console flips its colour format at the same
-     * timing, the user switches the input, the panel is hidden. Reads happen only while visible, at the chosen pace.
-     */
-    @Test
-    void timeline() {
-        for (SignalRefresh r : SignalRefresh.values()) {
-            PanelToggle tg = new PanelToggle();
-            FormatWatch w = new FormatWatch();
-            w.refresh(r);
-            tg.pin(true, true);
-            String[] receiver = {HdmiRxInfo.RGB};
-            int port = 1, reads = 0, hiddenReads = 0;
-            long lastRead = -1, flipSeen = -1, maxGap = 0;
-            for (long t = 0; t <= 40_000; t += 500) {
-                if (t == 7_000) receiver[0] = HdmiRxInfo.YUV422;          // format change, same timing
-                if (t == 15_000) port = 0;                                  // input switch passes through none
-                if (t == 16_500) port = 2;
-                if (t == 30_000) tg.press();                               // card -> full panel
-                if (t == 30_500) tg.press();                               // -> hidden by the user
-                PanelMode m = tg.pinTick(port > 0, t);
-                if (!m.visible()) w.reset();
-                w.signal(port > 0 ? port + ":3840x2160p@6000/0" : null, t);
-                long id = w.due(m.visible(), t);
-                if (id != 0) {
-                    reads++;
-                    if (!m.visible()) hiddenReads++;
-                    if (lastRead >= 0 && t - lastRead > maxGap && t < 15_000) maxGap = t - lastRead;
-                    lastRead = t;
-                    w.answer(id, info(port == 1 ? 2 : 0, receiver[0], 12), port == 1 ? 2 : port == 2 ? 0 : -1, 3840, 2160);
-                }
-                if (flipSeen < 0 && w.shown() != null && HdmiRxInfo.YUV422.equals(w.shown().format)) flipSeen = t;
-                if (t == 16_000) assertWithMessage(r + ": pinned card survives the input switch")
-                        .that(tg.mode() == PanelMode.COMPACT).isTrue();
-                if (t == 16_000) assertWithMessage(r + ": no value while no input").that(w.shown()).isEqualTo(null);
-                if (t == 29_500) assertWithMessage(r + ": card still there after the switch")
-                        .that(tg.mode() == PanelMode.COMPACT).isTrue();
-                if (t == 29_500) assertWithMessage(r + ": HDMI 2 value shown").that(w.shown() != null).isTrue();
-                if (t == 35_000) assertWithMessage(r + ": user closed it, it stays closed")
-                        .that(tg.mode()).isEqualTo(PanelMode.HIDDEN);
-            }
-            assertWithMessage(r + ": no read while hidden").that(hiddenReads == 0).isTrue();
-            assertWithMessage(r + ": format flip shown within one period (" + (flipSeen - 7_000) + " ms)")
-                    .that(flipSeen >= 7_000 && flipSeen - 7_000 <= r.periodMs).isTrue();
-            assertWithMessage(r + ": pace " + maxGap + " ms").that(maxGap == r.periodMs).isTrue();
-            assertWithMessage(r + ": reads stop after the user closed it").that(lastRead <= 30_500).isTrue();
-            assertWithMessage(r + ": some reads").that(reads > 3).isTrue();
-        }
     }
 
     @Test
@@ -843,12 +711,12 @@ public final class HdmiRxTest {
     }
 
     static void sheet(String capture) {
-        SignalValues v = new SignalValues();
-        v.port = 1; v.width = 3840; v.height = 2160; v.rateCenti = 6000; v.interlaced = false; v.dvi = false;
+        Shown v = new Shown();
+        v.port = 1; v.width = 3840; v.height = 2160; v.rate = Rate.centi(6000, Rate.TENTH_HZ); v.interlaced = false; v.dvi = false;
         v.hdrType = 0; v.range = "auto";
         v.rx = HdmiRxInfo.parse(capture);
         Set<SignalItem> items = EnumSet.of(SignalItem.HDMI_INFO, SignalItem.HDR, SignalItem.RANGE, SignalItem.HDMI_FORMAT);
-        SignalSheet s = SignalSheet.build(v, items, SignalTest.WORDS);
+        SignalSheet s = v.sheet(items, SignalTest.WORDS);
         assertWithMessage("card: the maintainer's order with the receiver's values")
                 .that(s.cardRows.toString()).isEqualTo("[r_aspect = 16:9, r_color_format = RGB 4:4:4, "
                 + "r_range = range_auto_full, r_colorimetry = BT.709, r_depth = depth_bits|12, r_hdr = hdr_sdr]");
@@ -857,26 +725,22 @@ public final class HdmiRxTest {
                 .that(full.contains("r_colorimetry = BT.709 (color_default)")).isTrue();
         Set<SignalItem> none = EnumSet.of(SignalItem.HDMI_INFO, SignalItem.HDR, SignalItem.RANGE);
         assertWithMessage("model without the bridge: plain rows only")
-                .that(SignalSheet.build(v, none, SignalTest.WORDS).cardRows.toString())
+                .that(v.sheet(none, SignalTest.WORDS).cardRows.toString())
                 .isEqualTo("[r_aspect = 16:9, r_range = range_auto, r_hdr = hdr_sdr]");
         v.range = "full";
         assertWithMessage("range set by hand: the setting")
-                .that(SignalSheet.build(v, items, SignalTest.WORDS).cardRows.toString()
+                .that(v.sheet(items, SignalTest.WORDS).cardRows.toString()
                 .contains("r_range = range_full")).isTrue();
         v.range = "auto";
-        v.width = 1920; v.height = 1080;
-        assertWithMessage("receiver size differs from the HAL's: its rows hidden")
-                .that(SignalSheet.build(v, items, SignalTest.WORDS).cardRows.toString())
-                .isEqualTo("[r_aspect = 16:9, r_range = range_auto, r_hdr = hdr_sdr]");
-        v.width = 3840; v.height = 2160; v.rx = null;
+        v.rx = null;
         assertWithMessage("no answer: rows hidden")
-                .that(SignalSheet.build(v, items, SignalTest.WORDS).cardRows.toString())
+                .that(v.sheet(items, SignalTest.WORDS).cardRows.toString())
                 .isEqualTo("[r_aspect = 16:9, r_range = range_auto, r_hdr = hdr_sdr]");
-        v.width = 720; v.height = 576; v.rateCenti = 5000;
+        v.width = 720; v.height = 576; v.rate = Rate.centi(5000, Rate.TENTH_HZ);
         v.rx = HdmiRxInfo.parse(dump(2, "YUV444", "8bit", 0x40, 0x18, 0, 17, 0).replace("HDE: 3840", "HDE: 720")
                 .replace("VDE: 2160", "VDE: 576"));
         assertWithMessage("SD: the AVI picture aspect fills the aspect row")
-                .that(SignalSheet.build(v, items, SignalTest.WORDS).cardRows.toString()
+                .that(v.sheet(items, SignalTest.WORDS).cardRows.toString()
                 .startsWith("[r_aspect = 4:3, r_color_format = YUV 4:4:4")).isTrue();
     }
 
@@ -898,7 +762,12 @@ public final class HdmiRxTest {
         assertWithMessage("not shown where the model lacks it")
                 .that(!SignalItems.shown(EnumSet.of(SignalItem.HDMI_INFO),
                 EnumSet.allOf(SignalItem.class)).contains(SignalItem.HDMI_FORMAT)).isTrue();
-        assertWithMessage("never counted by the HAL budget").that(new SignalBudget(EnumSet.of(SignalItem.HDMI_FORMAT))
-                .due(0, PanelMode.DETAIL, true).isEmpty()).isTrue();
+        assertWithMessage("never counted by the HAL budget").that(SignalTest.due(new SignalBudget(),
+                EnumSet.of(SignalItem.HDMI_FORMAT), 0, PanelMode.DETAIL, true)).isEmpty();
+        assertWithMessage("an ordinary receiver").that(SignalItems.costly(tsv)).isFalse();
+        assertWithMessage("a receiver whose report stalls the picture").that(SignalItems.costly(
+                "hdmi_format\tMDB HDMIRX bridge costly ports=1:0,2:1\tnote")).isTrue();
+        assertWithMessage("the word in the note is no fact").that(SignalItems.costly("hdmi_format\tbridge ports=1:0\tcostly")).isFalse();
+        assertThat(SignalItems.costly(null)).isFalse();
     }
 }

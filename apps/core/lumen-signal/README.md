@@ -1,7 +1,38 @@
 # lumen-signal
 
-The signal panel of every Lumen projector (Z9X, Z9X HB, Play 6, X50 Ultra, Ultra Max, RS30 Ultra Max, Titan), built
-once. Design: the design notes variant A, approved on 2026-11-18.
+What is known of the signal on screen, kept in one place for the whole projector (`SignalState`), and the signal panel of
+every Lumen projector (Z9X, RS 20, T10, Z9X HB, Play 6, X50 Ultra, Ultra Max, RS30, MIRA, AURA, TITAN), built once.
+Design of the panel: the design notes variant A, approved on 2026-11-18.
+
+## The one signal state
+
+`SignalState` is the only owner of the signal's values and the only caller of the family's `SignalReader` and of the HDMI
+receiver bridge. The panel, Lumen Core's capabilities `signal`, `colorspace`, `stereo` and the transfer of `frames.feed`,
+and through them every Store module and the network API, look at its `Signal`. Nobody keeps a copy.
+
+- **Who wants what.** A client names the items it wants and how old each may be (`Need`): the panel while it is open, a
+  module for 5 s after each question. The state reads the union, each item once. With no client nothing is read and
+  nothing is known. An item that nobody wants any more is forgotten.
+- **Two calls a second for everybody.** `SignalBudget` counts the real vendor calls (`SignalReader.calls`: the X50 family's
+  timing is three). A client that has to wait for its first answer gets everything it lacks in one task at once, and the
+  periodic reads wait until that is paid for.
+- **One signal, one generation.** Another input, the vendor's event 0 (`status:3` stable, `status:1` gone), another size
+  or scan and the screen going off begin a new signal: what the old one told is gone at that moment, its size, rate and
+  HDR kind are read first and at once, and an answer to an older question is dropped. After the event the old picture stays
+  published until the new one is read, 1 s at the most, so the card does not blink. The vendor's event 13 reads the HDR
+  kind again.
+- **Units.** Over HDMI the vendors tell the timing in 1/100 Hz, over the apps the same call tells a film's rate in mHz. An
+  HDMI item is never read over the apps and a film's rate never over HDMI (`Need.every`), whoever asks. A `Rate` is one
+  value in mHz with the step of its read. The input's, the film's, the panel's, the chip's and Android's rate are five
+  fields, and none stands in for another.
+- **Unknown is a value.** A call that failed, a vendor that does not answer (5 s) and a HAL that is gone make their items
+  unknown. "No signal" is only what the vendor said.
+- **The receiver** (`ReceiverReport`): one question at a time, one report for the panel and for Core. The bridge's "busy" is
+  no report: what is known stays and the question goes out again. A model whose receiver stalls the picture during a
+  report says `costly` in the call column of its `hdmi_format` row (Z9X HB): there only the open panel reads it on a timer,
+  Core once per signal. Elsewhere Core checks an open report again every minute.
+
+Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` and `readReceiver` are for the others.
 
 ## Behaviour
 
@@ -34,7 +65,7 @@ once. Design: the design notes variant A, approved on 2026-11-18.
   runs before the filter saw the press (`OkHold.timerAt`): a busy main loop cannot turn a short press into a held one.
 - The small card always shows one quiet hint line with the remote's keys as icons: "Hold: (OK) details (Back) hide"
   (no counter, 2026-11-21); the full panel shows its own close or fold hint. A pinned card shows a pin mark in
-  its top line, so switching the pin is never silent. Host tests `test/OkHoldTest.java`, wiring `test/check_signal.py`.
+  its top line, so switching the pin is never silent. Host tests `OkHoldTest`.
 - A developer feature (2026-11-18): opened by the remote action "signal" of "Remote buttons"
   (`vendors/xgimi/remotes/key_actions.tsv`, any key the user gives it) and by its one row on the For developers page,
   the last page of All settings (lumen-menu `FeatureId.SIGNAL_PANEL`, a module screen). No round button on the quick menu.
@@ -45,7 +76,9 @@ once. Design: the design notes variant A, approved on 2026-11-18.
   input for 3 s takes it away, the next one brings it back); the panel's key or the option closes it (`PanelToggle.pin`).
 - Values change in place: the card window stays, only the changed line is redrawn.
 - Sizes and rates read `3840×2160 @ 23.976 Hz` everywhere (card, input row, chip row), one text, never two glued views.
-- Rates in 1/100 Hz print the 1000/1001 rates in full (2397 reads `23.976`, 5994 `59.94`), whole rates stay whole.
+- The 1000/1001 rates print in full (`23.976`, `59.94`), whole rates stay whole.
+- The small card reads VRR too (every 10 s and at every new signal): under VRR the reads move, and only who knows that can
+  say "VRR" instead of the first rate it saw.
 - Over the projector's apps the card has three different rates, each on its own labelled row (2026-12-18, Flagship Live beta7): **Video** (the film's frame rate, `23.976 fps` / `24 fps`), **Android screen** (the display
   mode, 60 Hz) and **Panel timing** (the panel's own timing, 119 or 120 Hz). The card has no big mode line there: the
   Android 60 is the screen, never the content. Video and Panel timing exist only where the model's `signal.tsv` lists
@@ -59,15 +92,13 @@ once. Design: the design notes variant A, approved on 2026-11-18.
   film), the answer ok and one of the measured rates (24000, 23976; the idle answer 60000 never counts), two reads in a
   row agreeing, nothing older than 5 s, no answer to a question asked before the evidence began or before a newer
   answer was taken. A pause, Home, an invalid or failed read, a new file (unknown until confirmed), a source switch
-  and a closed panel drop the rate at once. A late answer of another source or opening is dropped by the panel
-  (`SignalPanel` session and port), and a source switch clears everything the old source told
-  (`SignalValues.switchSource`). The panel timing reads DisplayManager 57 `verticalFreq` in whole Hz as the vendor
+  and a closed panel drop the rate at once. The panel timing reads DisplayManager 57 `verticalFreq` in whole Hz as the vendor
   tells it.
-- The judder line compares ranges, not printed numbers: each reader sets the read step of its input rate and chip rate
-  (`SignalValues.rateStepCenti`, `chipStepCenti`). Every family today reads the input in 0.1 Hz steps (MI_EXTIN timing,
+- The judder line compares ranges, not printed numbers: each reader gives its input rate and chip rate with the
+  step of the read (`Rate`). Every family today reads the input in 0.1 Hz steps (MI_EXTIN timing,
   59.94 Hz reads 5990 live on the Z9X and the Z9X HB) and the chip in whole Hz cut down (getDispOutputFps = chip mHz /
   1000 in libxgimi), so 23.976 against 24 can never be told apart there and never warns, while 24 on 60 or 50 on 60 do.
-- The input rate where the input read is rounded (`SteadyRate.narrowed`): the X50 family's getVideoInfo rounds to
+- The input rate where the input read is rounded (`Rate.narrowed`): the X50 family's getVideoInfo rounds to
   0.1 Hz, so a 23.976 or 29.97 Hz source reads 24.0 or 30.0 like a true 24 or 30 Hz one (both the 122 and the 38 read,
   a tester's X50 Ultra with a PGenerator+, 2026-12-01). Its 179 getDispOutputFps is the receiver's mHz cut to whole Hz
   (vendor log for 23.976: "get VRR freq:23977", "FinalFps: 23 Hz"), so the X50 reader reads it with the input and the
@@ -91,7 +122,7 @@ once. Design: the design notes variant A, approved on 2026-11-18.
 | colour range setting, input mode (EDID) | 634, 661 | TV 64, 39 | TV 64, 39 | 634, 661 |
 | port: CEC, ARC, physical address | no getter | TV 153 | TV 153 | no |
 | ALLM, VRR, FreeSync | IGmpf2 310, 300, 271 | TV 131, 146, 173 | TV 131, 146, 173 | IGmpf2 212 |
-| picture on the chip size @ rate, judder line | 157 | DM 57 | DM 179 (rate) | no |
+| picture on the chip size @ rate, judder line | 157 | no (its client refuses DM 57) | DM 179 (rate) | no |
 | game mode, HGiG, HDR tone mapping | IGmpf2 55, no, 269 | DM 148, TV 192, 175 | DM 148, TV 192, 175 | no |
 | Dolby Vision mode (with Dolby Vision only) | no (no Dolby Vision) | no (no Dolby Vision) | TV 75 | no |
 | picture mode (on the small card too, last line), motion smoothing (MEMC), the menu's own reads and words | 666, 668 | TV 34, 32 | TV 34, 32 (MEMC with FD boost 161 for Original, where the menu has MEMC) | 666, 668 (MEMC only in Movie, TV, Custom) |
@@ -108,7 +139,7 @@ once. Design: the design notes variant A, approved on 2026-11-18.
   G0155, H0062, H0063: the X50 family runs the Z9X's MT5877 platform and its vendor `utpa2k.ko` prints the same dump, the design notes)
   asks it on request
   (`sys.lumen.hdmirx.req` = token): first the stock XGIMI log collector's plain read, only if no dump follows the exact
-  bytes `help` (proven live), never any other command (`test/check_hdmirx.py`). It keeps only the info lines
+  bytes `help` (proven live), never any other command (`test/hdmirx_bridge_test.sh`). It keeps only the info lines
   (`/dev/lumen_hdmirx/info.txt`, no EDID, no HDCP) and answers in `sys.lumen.hdmirx.done`. Floor 0.9 s between dumps.
 - `HdmiRxInfo` decodes the active receiver block: "Color space", "Color depth", AVI InfoFrame bytes (dump Byte k = PB(k+1))
   per CTA-861: Y, C / EC (BT.601, BT.709, BT.2020, DCI-P3 only when PB14 is printed), Q / YQ with the format's default,
@@ -117,14 +148,14 @@ once. Design: the design notes variant A, approved on 2026-11-18.
   1919 x 9 for a 3840x2160 4:2:0 signal). Depth: the GC packet's deep colour field when it names one ("Color depth
   12bit"), else the receiver's `u8Colordepth` (the HB GC said "not indicated or default as 8bit", `u8Colordepth` 10 bit,
   and its TMDS clock 92 MHz x 4 / 297 MHz pixel = 1.25 proves 10). Both captures are host fixtures.
-- `FormatWatch` (only while the panel is on screen): at once when it opens, 1 s after the HAL's signal (size, rate, HDR
-  kind, port) changed and stayed, and every 5 s (Normal) or 1 s (Fast, a developer choice), because a colour format,
-  depth or range change at the same timing raises no event and the dump has no change flag. A change, a failed read, an
-  answer for another port (`signal.tsv` `ports=1:2,2:0`: HDMI 1 is MStar port 2 by its EDID address 1.0.0.0) or of
-  another size hides the rows at once. A dump holds the receiver's lock 7-11 ms on the Z9X (may cost a frame now and
-  then) and 359 + 393 ms on the HB (the picture can stall about 0.4 s per read). Same refresh on both models
-  (2026-11-18), the HB map is `ports=1:0,2:1` (HDMI 1 = MStar port 0, EDID 1.0.0.0, eARC port). No cheaper read exists:
-  the node's help lists only write commands and every read prints all ports and receivers.
+- `ReceiverReport` for the open panel: at once when it opens, 1 s after the signal changed and stayed, and every 5 s
+  (Normal) or 1 s (Fast, a developer choice), because a colour format, depth or range change at the same timing raises no
+  event and the dump has no change flag. A new signal, a failed read, an answer for another port (`signal.tsv`
+  `ports=1:2,2:0`: HDMI 1 is MStar port 2 by its EDID address 1.0.0.0) or of another size hides the rows at once. A dump
+  holds the receiver's lock 7-11 ms on the Z9X (may cost a frame now and then) and 359 + 393 ms on the HB (the picture can
+  stall about 0.4 s per read). The panel's refresh is the same on both models (2026-11-18), the HB map is `ports=1:0,2:1`
+  (HDMI 1 = MStar port 0, EDID 1.0.0.0, eARC port). No cheaper read exists: the node's help lists only write commands and
+  every read prints all ports and receivers.
 
 - More of the same dump (`InfoFrames`, `PacketLayout`): the HDR packet (CTA-861.3 static metadata: EOTF, mastering
   primaries, peak and black, MaxCLL, MaxFALL), the SPD packet (the source's vendor and product name and its kind) and the
@@ -161,16 +192,21 @@ once. Design: the design notes variant A, approved on 2026-11-18.
 
 | file | role |
 |---|---|
-| `SignalItem` | the reads: HAL items (one vendor call each) and Android items (display mode, media output) |
-| `SignalReader` | the only per-model part: the projector app's adapter over its own HAL client |
-| `SignalBudget` | at most 2 vendor calls per second, none while hidden, card items every 2 s, the rest every 10 s or once (`ReadSpeed`) |
+| `SignalState`, `Signal` | the one owner of the values and what everybody sees of them, see above |
+| `Need` | what a client wants and how fresh; the panel's: card items every 2 s, the rest every 10 s or once per signal (`ReadSpeed`) |
+| `ReceiverReport`, `HdmiRxBridge` | when the HDMI receiver is asked and which answer counts; the one caller of the image's bridge |
+| `SignalBudget` | at most 2 vendor calls per second for all clients together |
+| `Rate` | one rate in mHz with the step of its read, whatever unit the vendor speaks: the nominal rate, its text |
+| `SignalItem` | the reads: HAL items and Android items (display mode, media output), which source each belongs to |
+| `SignalReader`, `SignalValues` | the only per-model part: the projector app's adapter over its own HAL client, and what one read told |
+| `SignalHost` | the Android side of the state: main thread, clock, display mode, sound output |
 | `SignalPlace` | where the card and the full panel sit (title safe, below the header) |
 | `Judder` | the judder line: chip rate a whole multiple of the source rate or not |
-| `SteadyRate` | the input rate on the card: the nominal timing table rate once two reads agree (three outside the table), "VRR" while VRR reads move, the size alone while a new mode settles (a tester saw 133 Hz once in game mode on the HB) |
+| `SteadyRate` | the input rate that may be shown: the nominal timing table rate once two reads agree (three outside the table), "VRR" while VRR reads move, the size alone while a new mode settles (a tester saw 133 Hz once in game mode on the HB) |
 | `LocalVideo`, `PlaybackEvidence` | the frame rate of the film an app plays (apps only, mHz): what may show and the evidence it needs: the app in front's own PLAYING media session, and a video (content type MOVIE, video category or fast forward/rewind; music never), named by app and session so another playback starts a new run; other apps' sessions and started players (background music) are no evidence, an unreadable source is "unknown" |
 | `SignalSheet`, `SignalFormat`, `SignalText` | what to draw, numbers and texts, a row this model cannot read is not there |
 | `SignalItems` | the model's rows as data: `devices/<c>/signal.tsv`, in the app as `assets/lumen_signal/items.tsv` |
-| `SignalPanel`, `SignalWindow`, `SignalReceiver` | the Android side: controller, overlay window, the intent `SIGNAL_PANEL` |
+| `SignalPanel`, `SignalWindow`, `SignalReceiver` | the panel: controller (a client of the state), overlay window, the intent `SIGNAL_PANEL` |
 | `OkHold`, `CardHold`, `PanelMotion` | holding OK on a card (pure rules, the key filter hook, the grow and fold motion), shared with lumen-sensors |
 
 Readers (no new HAL client, the apps' own getters): `apps/LumenProjector/core/.../panel/GmpfSignalReader` (Z9X and, through
@@ -178,11 +214,11 @@ the base layer, the HB), `vendors/xgimi/hal/mt9681-aidl/.../X50SignalReader` (X5
 LumenSensors and LumenInfo keep their own readers for now: they are separate APKs (LumenInfo only on the HB image)
 with their own transports, the projector apps' clients are the shared ones (lumen-gmpf).
 
-`./gradlew :lumen-signal:check` also runs the bridge on a fake root with the real Z9X and HB captures
-(`test/hdmirx_bridge_test.sh`), the parser and refresh rules (`test/HdmiRxTest.java`) and `test/check_hdmirx.py`.
-
-Never read: IGmpf 194, IGmpf 275, IGmpf2 252 on the Z9X (`test/check_signal.py` refuses them in data and readers).
+Never read: IGmpf 194, IGmpf 275, IGmpf2 252 on the Z9X (`test/check_signal.py` refuses them in the models' rows).
 
 ## Tests
 
-`./gradlew :lumen-signal:check` (host only, run it on a builder).
+`./gradlew :lumen-signal:check` (on a builder): `SignalStateTest` runs the state against a simulated projector (`Sim`: the
+vendor, the bridge and the clock), `ReceiverReportTest`, `RateTest`, `HdmiRxTest` with the real captures of three receivers,
+the panel's sheet and keys, the bridge script on a fake root (`hdmirx_bridge_test.sh`) and the texts and rows of the models
+(`check_signal.py`). What modules hear is `SignalInfoTest` of lumen-core.

@@ -13,7 +13,7 @@ import java.util.Set;
 import org.lumen.ui.theme.Theme;
 import org.junit.jupiter.api.Test;
 
-/** Host tests of the pure signal panel logic: formatting, judder, the button, the HAL budget, row hiding, items. */
+/** Host tests of the pure signal panel logic: formatting, judder, the button, the HAL budget, row hiding, items, place. */
 public final class SignalTest {
     /** Words that print the key and its arguments, so a test sees which text was chosen. */
     static final SignalText.Words WORDS = new SignalText.Words() {
@@ -28,24 +28,6 @@ public final class SignalTest {
 
     @Test
     void format() {
-        assertWithMessage("rate 23.976 in the vendor's notation")
-                .that(SignalFormat.rate(2397, '.')).isEqualTo("23.976");
-        assertWithMessage("rate 23.976 rounded (Android display mode)")
-                .that(SignalFormat.rate(2398, ',')).isEqualTo("23,976");
-        assertWithMessage("rate 47.952").that(SignalFormat.rate(4795, '.')).isEqualTo("47.952");
-        assertWithMessage("rate 29.97").that(SignalFormat.rate(2997, ',')).isEqualTo("29,97");
-        assertWithMessage("rate 119.88").that(SignalFormat.rate(11988, '.')).isEqualTo("119.88");
-        assertWithMessage("rate 24 stays whole").that(SignalFormat.rate(2400, ',')).isEqualTo("24");
-        assertWithMessage("rate 120 stays whole").that(SignalFormat.rate(12000, '.')).isEqualTo("120");
-        assertWithMessage("milli 23.976").that(SignalFormat.milli(2397)).isEqualTo(23976L);
-        assertWithMessage("milli 59.94").that(SignalFormat.milli(5994)).isEqualTo(59940L);
-        assertWithMessage("milli 60").that(SignalFormat.milli(6000)).isEqualTo(60000L);
-        assertWithMessage("milli plain").that(SignalFormat.milli(5990)).isEqualTo(59900L);
-        assertWithMessage("rate 60").that(SignalFormat.rate(6000, ',')).isEqualTo("60");
-        assertWithMessage("rate 59,94").that(SignalFormat.rate(5994, ',')).isEqualTo("59,94");
-        assertWithMessage("rate trailing zero").that(SignalFormat.rate(2390, '.')).isEqualTo("23.9");
-        assertWithMessage("rate leading zero").that(SignalFormat.rate(2305, '.')).isEqualTo("23.05");
-        assertWithMessage("rate none").that(SignalFormat.rate(0, '.')).isEqualTo("");
         assertWithMessage("size").that(SignalFormat.size(3840, 2160)).isEqualTo("3840\u00d72160");
         assertWithMessage("mode: the maintainer's format, never glued")
                 .that(SignalFormat.mode(SignalFormat.size(1920, 1080), "60 Hz")).isEqualTo("1920\u00d71080 @ 60 Hz");
@@ -108,50 +90,54 @@ public final class SignalTest {
         assertWithMessage("out unknown").that(SignalFormat.outKey("x")).isEqualTo(SignalText.OUT_OTHER);
     }
 
-    /** The read steps of our vendors: input 0.1 Hz (59.94 Hz reads 5990), chip whole Hz cut down. */
-    static final int IN = SignalValues.STEP_TENTH_HZ, CHIP = SignalValues.STEP_WHOLE_HZ, EXACT = 1;
+    /** An input read in 0.1 Hz steps, a chip read cut to whole Hz, an exact read; all as 1/100 Hz. */
+    static Rate in(int centi) { return Rate.centi(centi, Rate.TENTH_HZ); }
+
+    static Rate chip(int centi) { return Rate.wholeHz(centi / 100); }
+
+    static Rate exact(int centi) { return Rate.centi(centi, 10); }
 
     @Test
     void judder() {
         // the tester's card (2026-11-25, 4K Dolby Vision, no frame rate matching on the box): signal 24, chip 23
         assertWithMessage("signal 24 read, chip 23 read: 23.976 cut down, no warning")
-                .that(Judder.of(2400, IN, 2300, CHIP)).isEqualTo(Judder.SMOOTH);
-        assertWithMessage("signal 23.976, chip 23").that(Judder.of(2397, IN, 2300, CHIP)).isEqualTo(Judder.SMOOTH);
-        assertWithMessage("signal 23.976, chip 24").that(Judder.of(2397, IN, 2400, CHIP)).isEqualTo(Judder.SMOOTH);
-        assertWithMessage("24 on 24").that(Judder.of(2400, IN, 2400, CHIP)).isEqualTo(Judder.SMOOTH);
-        assertWithMessage("59.94 on a chip read 59").that(Judder.of(5994, IN, 5900, CHIP)).isEqualTo(Judder.SMOOTH);
-        assertWithMessage("59.94 on a chip read 60").that(Judder.of(5994, IN, 6000, CHIP)).isEqualTo(Judder.SMOOTH);
-        assertWithMessage("59.9 read on 60").that(Judder.of(5990, IN, 6000, CHIP)).isEqualTo(Judder.SMOOTH);
-        assertWithMessage("24p on 120 Hz").that(Judder.of(2397, IN, 12000, CHIP)).isEqualTo(Judder.SMOOTH);
-        assertWithMessage("24p on 119 read (119.88)").that(Judder.of(2397, IN, 11900, CHIP)).isEqualTo(Judder.SMOOTH);
-        assertWithMessage("29.97 on 60").that(Judder.of(2997, IN, 6000, CHIP)).isEqualTo(Judder.SMOOTH);
-        assertWithMessage("25 on 50").that(Judder.of(2500, IN, 5000, CHIP)).isEqualTo(Judder.SMOOTH);
-        assertWithMessage("50 on 50").that(Judder.of(5000, IN, 5000, CHIP)).isEqualTo(Judder.SMOOTH);
-        assertWithMessage("24p on 60 Hz").that(Judder.of(2397, IN, 6000, CHIP)).isEqualTo(Judder.JUDDER);
-        assertWithMessage("24 on 59 read").that(Judder.of(2400, IN, 5900, CHIP)).isEqualTo(Judder.JUDDER);
-        assertWithMessage("50 on 60").that(Judder.of(5000, IN, 6000, CHIP)).isEqualTo(Judder.JUDDER);
-        assertWithMessage("60 on 50").that(Judder.of(6000, IN, 5000, CHIP)).isEqualTo(Judder.JUDDER);
-        assertWithMessage("25 on 60").that(Judder.of(2500, IN, 6000, CHIP)).isEqualTo(Judder.JUDDER);
-        assertWithMessage("30 on 24").that(Judder.of(3000, IN, 2400, CHIP)).isEqualTo(Judder.JUDDER);
-        assertWithMessage("120 on 60").that(Judder.of(12000, IN, 6000, CHIP)).isEqualTo(Judder.JUDDER);
+                .that(Judder.of(in(2400), chip(2300))).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("signal 23.976, chip 23").that(Judder.of(in(2397), chip(2300))).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("signal 23.976, chip 24").that(Judder.of(in(2397), chip(2400))).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("24 on 24").that(Judder.of(in(2400), chip(2400))).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("59.94 on a chip read 59").that(Judder.of(in(5994), chip(5900))).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("59.94 on a chip read 60").that(Judder.of(in(5994), chip(6000))).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("59.9 read on 60").that(Judder.of(in(5990), chip(6000))).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("24p on 120 Hz").that(Judder.of(in(2397), chip(12000))).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("24p on 119 read (119.88)").that(Judder.of(in(2397), chip(11900))).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("29.97 on 60").that(Judder.of(in(2997), chip(6000))).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("25 on 50").that(Judder.of(in(2500), chip(5000))).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("50 on 50").that(Judder.of(in(5000), chip(5000))).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("24p on 60 Hz").that(Judder.of(in(2397), chip(6000))).isEqualTo(Judder.JUDDER);
+        assertWithMessage("24 on 59 read").that(Judder.of(in(2400), chip(5900))).isEqualTo(Judder.JUDDER);
+        assertWithMessage("50 on 60").that(Judder.of(in(5000), chip(6000))).isEqualTo(Judder.JUDDER);
+        assertWithMessage("60 on 50").that(Judder.of(in(6000), chip(5000))).isEqualTo(Judder.JUDDER);
+        assertWithMessage("25 on 60").that(Judder.of(in(2500), chip(6000))).isEqualTo(Judder.JUDDER);
+        assertWithMessage("30 on 24").that(Judder.of(in(3000), chip(2400))).isEqualTo(Judder.JUDDER);
+        assertWithMessage("120 on 60").that(Judder.of(in(12000), chip(6000))).isEqualTo(Judder.JUDDER);
         // exact reads tell 23.976 from 24 (0.1 %: one frame twice every 42 s)
         assertWithMessage("exact 23.976 on exact 24")
-                .that(Judder.of(2397, EXACT, 2400, EXACT)).isEqualTo(Judder.JUDDER);
-        assertWithMessage("exact 59.94 on exact 60").that(Judder.of(5994, EXACT, 6000, EXACT)).isEqualTo(Judder.JUDDER);
+                .that(Judder.of(exact(2397), exact(2400))).isEqualTo(Judder.JUDDER);
+        assertWithMessage("exact 59.94 on exact 60").that(Judder.of(exact(5994), exact(6000))).isEqualTo(Judder.JUDDER);
         assertWithMessage("exact 23.976 on exact 23.976")
-                .that(Judder.of(2397, EXACT, 2397, EXACT)).isEqualTo(Judder.SMOOTH);
-        assertWithMessage("exact 24 on exact 24").that(Judder.of(2400, EXACT, 2400, EXACT)).isEqualTo(Judder.SMOOTH);
+                .that(Judder.of(exact(2397), exact(2397))).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("exact 24 on exact 24").that(Judder.of(exact(2400), exact(2400))).isEqualTo(Judder.SMOOTH);
         assertWithMessage("exact 23.976 on a chip read 23")
-                .that(Judder.of(2397, EXACT, 2300, CHIP)).isEqualTo(Judder.SMOOTH);
+                .that(Judder.of(exact(2397), chip(2300))).isEqualTo(Judder.SMOOTH);
         assertWithMessage("exact 24 on a chip read 23: 24 can read 23 on a cut chip only with slack")
-                .that(Judder.of(2400, EXACT, 2300, CHIP)).isEqualTo(Judder.SMOOTH);
+                .that(Judder.of(exact(2400), chip(2300))).isEqualTo(Judder.SMOOTH);
         // too coarse to tell: never a warning
         assertWithMessage("input in whole Hz: 59 against 60")
-                .that(Judder.of(5900, CHIP, 6000, CHIP)).isEqualTo(Judder.SMOOTH);
-        assertWithMessage("no source").that(Judder.of(0, IN, 6000, CHIP)).isEqualTo(Judder.UNKNOWN);
-        assertWithMessage("no chip").that(Judder.of(2397, IN, 0, CHIP)).isEqualTo(Judder.UNKNOWN);
-        assertWithMessage("source precision unknown").that(Judder.of(2400, 0, 2300, CHIP)).isEqualTo(Judder.UNKNOWN);
-        assertWithMessage("chip precision unknown").that(Judder.of(2400, IN, 2300, 0)).isEqualTo(Judder.UNKNOWN);
+                .that(Judder.of(chip(5900), chip(6000))).isEqualTo(Judder.SMOOTH);
+        assertWithMessage("no source").that(Judder.of(in(0), chip(6000))).isEqualTo(Judder.UNKNOWN);
+        assertWithMessage("no chip").that(Judder.of(in(2397), chip(0))).isEqualTo(Judder.UNKNOWN);
+        assertWithMessage("source precision unknown").that(Judder.of(Rate.centi(2400, 0), chip(2300))).isEqualTo(Judder.UNKNOWN);
+        assertWithMessage("chip precision unknown").that(Judder.of(in(2400), Rate.centi(2300, 0))).isEqualTo(Judder.UNKNOWN);
     }
 
     /** The card for the tester's signal: every model's reader sets its steps, the sheet warns only on a real mismatch. */
@@ -159,39 +145,30 @@ public final class SignalTest {
     void judderSheet() {
         int[][] cases = {{2400, 2300}, {2397, 2300}, {5994, 5900}, {5994, 6000}, {2400, 2400}};
         for (int[] c : cases) {
-            SignalValues v = full();
-            v.rateCenti = c[0]; v.chipRateCenti = c[1];
-            SignalSheet s = SignalSheet.build(v, allItems(), WORDS);
+            Shown v = full();
+            v.rate = in(c[0]); v.chipRate = chip(c[1]);
+            SignalSheet s = v.sheet(allItems(), WORDS);
             assertWithMessage("no warning for signal " + c[0] + " on chip " + c[1])
                     .that(s.judder).isEqualTo(Judder.SMOOTH);
             assertWithMessage("smooth words for signal " + c[0] + " on chip " + c[1])
                     .that(s.verdict).isEqualTo("verdict_smooth");
         }
-        SignalValues v = full();
-        v.rateCenti = 2400; v.chipRateCenti = 2300; v.rateStepCenti = 0;
+        Shown v = full();
+        v.rate = Rate.centi(2400, 0); v.chipRate = chip(2300);
         assertWithMessage("a reader without its input step: no line")
-                .that(SignalSheet.build(v, allItems(), WORDS).judder).isEqualTo(Judder.UNKNOWN);
+                .that(v.sheet(allItems(), WORDS).judder).isEqualTo(Judder.UNKNOWN);
         v = full();
-        v.chipStepCenti = 0;
+        v.chipRate = Rate.centi(2400, 0);
         assertWithMessage("a reader without its chip step: no line")
-                .that(SignalSheet.build(v, allItems(), WORDS).judder).isEqualTo(Judder.UNKNOWN);
+                .that(v.sheet(allItems(), WORDS).judder).isEqualTo(Judder.UNKNOWN);
         v = full();
-        v.rateCenti = 5000; v.chipRateCenti = 6000;
+        v.rate = in(5000); v.chipRate = chip(6000);
         assertWithMessage("50 on 60 warns with both rates")
-                .that(SignalSheet.build(v, allItems(), WORDS).verdict).isEqualTo("verdict_judder|60|50");
+                .that(v.sheet(allItems(), WORDS).verdict).isEqualTo("verdict_judder|60|50");
         v = full();
-        v.rateCenti = 2397; v.chipRateCenti = 6000;
+        v.rate = in(2397); v.chipRate = chip(6000);
         assertWithMessage("24p on 60 warns with the film rate in full")
-                .that(SignalSheet.build(v, allItems(), WORDS).verdict).isEqualTo("verdict_judder|60|23,976");
-        SignalValues m = new SignalValues(), f = new SignalValues();
-        f.width = 3840; f.height = 2160; f.rateCenti = 2400; f.rateStepCenti = IN;
-        f.chipRateCenti = 2300; f.chipStepCenti = CHIP;
-        m.merge(f, EnumSet.of(SignalItem.HDMI_INFO, SignalItem.CHIP_RATE), 0);
-        assertWithMessage("merge keeps the input step").that(m.rateStepCenti).isEqualTo(IN);
-        assertWithMessage("merge keeps the chip step").that(m.chipStepCenti).isEqualTo(CHIP);
-        m = new SignalValues();
-        m.merge(f, EnumSet.of(SignalItem.CHIP), 0);
-        assertWithMessage("merge keeps the chip step of CHIP").that(m.chipStepCenti).isEqualTo(CHIP);
+                .that(v.sheet(allItems(), WORDS).verdict).isEqualTo("verdict_judder|60|23,976");
     }
 
     @Test
@@ -224,16 +201,24 @@ public final class SignalTest {
                 .that(PanelMode.POPUP.card() && PanelMode.COMPACT.card() && !PanelMode.DETAIL.card()).isTrue();
     }
 
+    /** The panel alone on a model with {@code items}, one call per read: what it reads now, booked. */
+    static List<SignalItem> due(SignalBudget b, Set<SignalItem> items, long t, PanelMode m, boolean hdmi) {
+        Need n = Need.panel(items, m, SignalRefresh.NORMAL);
+        List<SignalItem> due = b.due(t, i -> n.every(i, hdmi), i -> 1);
+        for (SignalItem i : due) b.book(i, 1, t);
+        return due;
+    }
+
     @Test
     void budget() {
         Set<SignalItem> all = EnumSet.noneOf(SignalItem.class);
         for (SignalItem i : SignalItem.values()) if (i.hal) all.add(i);
         for (PanelMode m : PanelMode.values()) {
-            SignalBudget b = new SignalBudget(all);
+            SignalBudget b = new SignalBudget();
             List<long[]> calls = new ArrayList<>();
             Map<SignalItem, Integer> count = new HashMap<>();
             for (long t = 0; t <= 60_000; t += 500) {
-                for (SignalItem i : b.due(t, m, true)) {
+                for (SignalItem i : due(b, all, t, m, true)) {
                     calls.add(new long[] {t});
                     count.merge(i, 1, Integer::sum);
                     assertWithMessage(m + ": only HAL items").that(i.hal).isTrue();
@@ -259,42 +244,87 @@ public final class SignalTest {
                 assertWithMessage(m + ": " + i + " read").that(count.getOrDefault(i, 0) > 0).isTrue();
             }
         }
-        SignalBudget b = new SignalBudget(EnumSet.of(SignalItem.HDMI_INFO));
-        assertWithMessage("first tick reads it").that(b.due(0, PanelMode.COMPACT, true).size()).isEqualTo(1);
-        assertWithMessage("not again within 2 s").that(b.due(1500, PanelMode.COMPACT, true).size()).isEqualTo(0);
-        assertWithMessage("again after 2 s").that(b.due(2000, PanelMode.COMPACT, true).size()).isEqualTo(1);
-        b.reset();
-        assertWithMessage("reset reads at once").that(b.due(2100, PanelMode.COMPACT, true).size()).isEqualTo(1);
+        Set<SignalItem> input = EnumSet.of(SignalItem.HDMI_INFO);
+        SignalBudget b = new SignalBudget();
+        assertWithMessage("first tick reads it").that(due(b, input, 0, PanelMode.COMPACT, true).size()).isEqualTo(1);
+        assertWithMessage("not again within 2 s").that(due(b, input, 1500, PanelMode.COMPACT, true).size()).isEqualTo(0);
+        assertWithMessage("again after 2 s").that(due(b, input, 2000, PanelMode.COMPACT, true).size()).isEqualTo(1);
+        b.forget(SignalItem.HDMI_INFO);
+        assertWithMessage("a new signal reads at once").that(due(b, input, 2100, PanelMode.COMPACT, true).size()).isEqualTo(1);
         assertWithMessage("apps on screen: HDMI items wait")
-                .that(b.due(9000, PanelMode.COMPACT, false).size()).isEqualTo(0);
-        SignalBudget t2 = new SignalBudget(EnumSet.of(SignalItem.TEMP_SYSTEM, SignalItem.PORT_HW));
+                .that(due(b, input, 9000, PanelMode.COMPACT, false).size()).isEqualTo(0);
+        Set<SignalItem> two = EnumSet.of(SignalItem.TEMP_SYSTEM, SignalItem.PORT_HW);
+        SignalBudget t2 = new SignalBudget();
         assertWithMessage("apps on screen: a projector item is read")
-                .that(t2.due(0, PanelMode.DETAIL, false)).isEqualTo(List.of(SignalItem.TEMP_SYSTEM));
+                .that(due(t2, two, 0, PanelMode.DETAIL, false)).isEqualTo(List.of(SignalItem.TEMP_SYSTEM));
         assertWithMessage("HDMI: the port once")
-                .that(t2.due(5000, PanelMode.DETAIL, true)).isEqualTo(List.of(SignalItem.PORT_HW));
-        assertWithMessage("the port not again")
-                .that((int) t2.due(60_000, PanelMode.DETAIL, true).stream().filter(i -> i == SignalItem.PORT_HW).count())
-                .isEqualTo(0);
-        t2.reset();
-        assertWithMessage("the port again after a reset (new input)")
-                .that((int) t2.due(61_000, PanelMode.DETAIL, true).stream()
-                .filter(i -> i == SignalItem.PORT_HW).count()).isEqualTo(1);
-        assertWithMessage("not a model item: never")
-                .that(new SignalBudget(EnumSet.of(SignalItem.HDR)).due(0, PanelMode.DETAIL, true).stream()
-                .filter(i -> i != SignalItem.HDR).count() > 0 ? 1 : 0).isEqualTo(0);
+                .that(due(t2, two, 5000, PanelMode.DETAIL, true)).isEqualTo(List.of(SignalItem.PORT_HW));
+        assertWithMessage("the port not again").that(due(t2, two, 60_000, PanelMode.DETAIL, true)).doesNotContain(SignalItem.PORT_HW);
+        t2.forget(SignalItem.PORT_HW);
+        assertWithMessage("the port again on a new input")
+                .that(due(t2, two, 61_000, PanelMode.DETAIL, true)).contains(SignalItem.PORT_HW);
     }
 
-    static SignalValues full() {
-        SignalValues v = new SignalValues();
+    /** A read that costs more than a second allows goes alone, and everybody waits until it is paid for. */
+    @Test
+    void costs() {
+        SignalBudget b = new SignalBudget();
+        Need n = Need.of(2_000, SignalItem.HDMI_INFO, SignalItem.HDR);
+        java.util.function.ToIntFunction<SignalItem> cost = i -> i == SignalItem.HDMI_INFO ? 3 : 1;
+        int calls = 0;
+        for (long t = 0; t < 60_000; t += 500) {
+            for (SignalItem i : b.due(t, i -> n.every(i, true), cost)) {
+                b.book(i, cost.applyAsInt(i), t);
+                calls += cost.applyAsInt(i);
+            }
+        }
+        assertWithMessage("a minute of a timing that costs three calls and an HDR kind that costs one: " + calls)
+                .that(calls).isAtMost(60 * SignalBudget.MAX_PER_SECOND + 2);
+        assertWithMessage("and nearly all of it is used: " + calls).that(calls).isAtLeast(100);
+        // somebody waited for ten values: read at once, then five seconds of nothing
+        SignalBudget d = new SignalBudget();
+        for (int k = 0; k < 10; k++) d.book(SignalItem.values()[k], 1, 0);
+        Need all = Need.of(1, SignalItem.HDMI_INFO);
+        assertWithMessage("not before the ten are paid for").that(d.due(4_999, i -> all.every(i, true), i -> 1)).isEmpty();
+        assertWithMessage("then again").that(d.due(5_000, i -> all.every(i, true), i -> 1)).containsExactly(SignalItem.HDMI_INFO);
+        // a new signal does not wait for the old one's debt
+        SignalBudget f = new SignalBudget();
+        for (int k = 0; k < 10; k++) f.book(SignalItem.values()[k], 1, 0);
+        f.forgive(500);
+        assertWithMessage("forgiven: only the last second counts").that(f.due(1_000, i -> all.every(i, true), i -> 1)).hasSize(1);
+    }
+
+    /** No client can get an item in the unit of the other source. */
+    @Test
+    void needs() {
+        Need every = Need.of(1_000, SignalItem.values());
+        for (SignalItem i : SignalItem.values()) {
+            assertWithMessage(i + " over HDMI").that(every.every(i, true) != Need.NEVER).isEqualTo(!i.appsOnly());
+            assertWithMessage(i + " over the apps").that(every.every(i, false) != Need.NEVER).isEqualTo(!i.hdmiOnly);
+        }
+        assertWithMessage("a film's HDR kind for who asks for it").that(every.localHdr().every(SignalItem.HDR, false)).isEqualTo(1_000);
+        assertWithMessage("never its timing").that(every.localHdr().every(SignalItem.HDMI_INFO, false)).isEqualTo(Need.NEVER);
+        Need n = Need.of(2_000, SignalItem.HDR).localHdr().once();
+        assertWithMessage("as old as the signal").that(n.every(SignalItem.HDR, true)).isEqualTo(Need.ONCE);
+        assertWithMessage("a film's too").that(n.every(SignalItem.HDR, false)).isEqualTo(Need.ONCE);
+        assertWithMessage("nothing more").that(n.every(SignalItem.EDID, true)).isEqualTo(Need.NEVER);
+        Need card = Need.panel(allItems(), PanelMode.COMPACT, SignalRefresh.FAST);
+        assertWithMessage("the receiver at the user's pace").that(card.every(SignalItem.HDMI_FORMAT, true)).isEqualTo(1_000);
+        assertWithMessage("the small card knows VRR").that(card.every(SignalItem.VRR, true)).isEqualTo(Need.SLOW_MS);
+        assertWithMessage("a hidden panel wants nothing")
+                .that(Need.panel(allItems(), PanelMode.HIDDEN, SignalRefresh.NORMAL).every(SignalItem.HDMI_INFO, true)).isEqualTo(Need.NEVER);
+    }
+
+    static Shown full() {
+        Shown v = new Shown();
         v.port = 1;
-        v.width = 3840; v.height = 2160; v.rateCenti = 2397; v.interlaced = false; v.dvi = false;
-        v.hdrType = 2; v.chipWidth = 3840; v.chipHeight = 2160; v.chipRateCenti = 2400;
-        v.rateStepCenti = IN; v.chipStepCenti = CHIP;
+        v.width = 3840; v.height = 2160; v.rate = Rate.centi(2397, Rate.TENTH_HZ); v.interlaced = false; v.dvi = false;
+        v.hdrType = 2; v.chipWidth = 3840; v.chipHeight = 2160; v.chipRate = chip(2400);
         v.range = "auto"; v.edid = "2.1"; v.allm = false; v.vrr = false; v.game = false;
         v.freesync = false; v.imax = false; v.filmmaker = false; v.cec = true; v.arc = true; v.physicalAddress = 0x1000;
         v.dvMode = 1; v.hgig = false; v.toneMap = true; v.tempLight = 52; v.tempSystem = 41;
         v.soundFormat = SignalFormat.FMT_PASS; v.aspectSetting = SignalFormat.ASPECT_AUTO;
-        v.screenWidth = 1920; v.screenHeight = 1080; v.screenRateCenti = 6000; v.audioOut = SignalFormat.OUT_EARC;
+        v.screenWidth = 1920; v.screenHeight = 1080; v.screenRate = Rate.centi(6000, 0); v.audioOut = SignalFormat.OUT_EARC;
         return v;
     }
 
@@ -308,7 +338,7 @@ public final class SignalTest {
 
     @Test
     void sheet() {
-        SignalSheet s = SignalSheet.build(full(), allItems(), WORDS);
+        SignalSheet s = full().sheet(allItems(), WORDS);
         assertWithMessage("port").that(s.port).isEqualTo("port_hdmi|1");
         assertWithMessage("big: size @ rate on one line").that(s.big).isEqualTo("3840\u00d72160 @ hz|23,976");
         assertWithMessage("chips").that(s.chips.toString()).isEqualTo("[*hdr_dolby, edid_21]");
@@ -337,51 +367,51 @@ public final class SignalTest {
         int sections = 0;
         for (SignalSheet.Row r : s.rows) if (r.section) sections++;
         assertWithMessage("three sections").that(sections).isEqualTo(3);
-        SignalValues v = full();
-        v.chipRateCenti = 6000;
-        SignalSheet j = SignalSheet.build(v, allItems(), WORDS);
+        Shown v = full();
+        v.chipRate = chip(6000);
+        SignalSheet j = v.sheet(allItems(), WORDS);
         assertWithMessage("judder verdict").that(j.verdict).isEqualTo("verdict_judder|60|23,976");
         RowTone motion = null;
         for (SignalSheet.Row r : j.rows) if (SignalText.R_CADENCE.equals(r.key)) motion = r.tone;
         assertWithMessage("judder row warns").that(motion).isEqualTo(RowTone.WARN);
         v = full();
         v.allm = true; v.vrr = true;
-        s = SignalSheet.build(v, allItems(), WORDS);
+        s = v.sheet(allItems(), WORDS);
         assertWithMessage("game chips").that(s.chips.toString()).isEqualTo("[*hdr_dolby, edid_21, ALLM, VRR]");
         v.freesync = true; v.imax = true; v.filmmaker = true;
         assertWithMessage("every badge")
-                .that(SignalSheet.build(v, allItems(), WORDS).chips.toString())
+                .that(v.sheet(allItems(), WORDS).chips.toString())
                 .isEqualTo("[*hdr_dolby, edid_21, IMAX Enhanced, Filmmaker Mode, ALLM, VRR, FreeSync]");
         v = full();
         v.hdrType = 1;
         assertWithMessage("Dolby Vision mode only with Dolby Vision")
-                .that(!keys(SignalSheet.build(v, allItems(), WORDS)).contains("r_dv_mode")).isTrue();
+                .that(!keys(v.sheet(allItems(), WORDS)).contains("r_dv_mode")).isTrue();
         v = full();
-        v.interlaced = true; v.width = 1920; v.height = 1080; v.rateCenti = 5000;
+        v.interlaced = true; v.width = 1920; v.height = 1080; v.rate = Rate.centi(5000, Rate.TENTH_HZ);
         assertWithMessage("interlaced big")
-                .that(SignalSheet.build(v, allItems(), WORDS).big).isEqualTo("1920\u00d71080i @ hz|50");
+                .that(v.sheet(allItems(), WORDS).big).isEqualTo("1920\u00d71080i @ hz|50");
         v = full();
-        v.width = 720; v.height = 576; v.rateCenti = 5000; v.aspectSetting = "4:3";
+        v.width = 720; v.height = 576; v.rate = Rate.centi(5000, Rate.TENTH_HZ); v.aspectSetting = "4:3";
         assertWithMessage("SD: the setting alone")
-                .that(SignalSheet.build(v, allItems(), WORDS).cardRows.toString())
+                .that(v.sheet(allItems(), WORDS).cardRows.toString())
                 .isEqualTo("[r_aspect = 4:3, r_range = range_auto, r_hdr = hdr_dolby]");
         v.aspectSetting = null;
         assertWithMessage("SD without the setting: no aspect line")
-                .that(SignalSheet.build(v, allItems(), WORDS).cardRows.toString())
+                .that(v.sheet(allItems(), WORDS).cardRows.toString())
                 .isEqualTo("[r_range = range_auto, r_hdr = hdr_dolby]");
         v = full();
         v.edid = "auto"; v.hdrType = 0;
         assertWithMessage("SDR chip plain, auto mode no chip")
-                .that(SignalSheet.build(v, allItems(), WORDS).chips.toString()).isEqualTo("[hdr_sdr]");
-        v = new SignalValues();
+                .that(v.sheet(allItems(), WORDS).chips.toString()).isEqualTo("[hdr_sdr]");
+        v = new Shown();
         v.port = 2;
-        s = SignalSheet.build(v, allItems(), WORDS);
+        s = v.sheet(allItems(), WORDS);
         assertWithMessage("no signal").that(s.big).isEqualTo("no_signal");
         assertWithMessage("no signal row only").that(keys(s).toString()).isEqualTo("[r_input]");
         assertWithMessage("no verdict without a signal").that(s.verdict).isEqualTo(null);
         v = full();
         v.port = 0;
-        s = SignalSheet.build(v, allItems(), WORDS);
+        s = v.sheet(allItems(), WORDS);
         assertWithMessage("apps port").that(s.port).isEqualTo("port_apps");
         assertWithMessage("apps: no big mode line, Android's screen is a labelled row (the live bug '1920x108060' cannot come back)")
                 .that(s.big).isNull();
@@ -427,39 +457,29 @@ public final class SignalTest {
         own.put(SignalItem.PICTURE_MODE, List.of());  // WORDS has no menu words: those rows are in menuRows()
         own.put(SignalItem.MEMC, List.of());
         own.put(SignalItem.COLOR_SPACE, List.of());   // a menu words row too (menuRows())
-        List<String> base = keys(SignalSheet.build(full(), allItems(), WORDS));
+        List<String> base = keys(full().sheet(allItems(), WORDS));
         for (SignalItem i : SignalItem.values()) {
             Set<SignalItem> items = allItems();
             items.remove(i);
             List<String> want = new ArrayList<>(base);
             want.removeAll(own.get(i));
             assertWithMessage("without " + i)
-                    .that(keys(SignalSheet.build(full(), items, WORDS)).toString()).isEqualTo(want.toString());
+                    .that(keys(full().sheet(items, WORDS)).toString()).isEqualTo(want.toString());
         }
         Set<SignalItem> noChip = allItems();
         noChip.remove(SignalItem.CHIP);
         noChip.remove(SignalItem.CHIP_RATE);
-        SignalSheet s = SignalSheet.build(full(), noChip, WORDS);
+        SignalSheet s = full().sheet(noChip, WORDS);
         assertWithMessage("no chip read: no chip, no motion, no verdict")
                 .that(!keys(s).contains("r_chip") && !keys(s).contains("r_cadence")
                 && s.verdict == null).isTrue();
-        SignalValues v = full();
+        Shown v = full();
         v.hdrType = null; v.range = null; v.edid = null; v.allm = null; v.vrr = null; v.game = null; v.audioOut = null;
         v.dvi = null; v.freesync = null; v.imax = null; v.filmmaker = null; v.cec = null; v.dvMode = null; v.hgig = null;
         v.toneMap = null; v.tempLight = null; v.tempSystem = null; v.soundFormat = null; v.aspectSetting = null;
         assertWithMessage("values not read: rows hidden")
-                .that(keys(SignalSheet.build(v, allItems(), WORDS)).toString())
+                .that(keys(v.sheet(allItems(), WORDS)).toString())
                 .isEqualTo("[r_input, r_aspect, r_chip, r_cadence]");
-        v = full();
-        v.width = 0;
-        SignalValues fresh = new SignalValues();
-        fresh.width = 1920; fresh.height = 1080; fresh.rateCenti = 6000;
-        v.merge(fresh, List.of(SignalItem.HDR), 1);
-        assertWithMessage("merge takes only the items read").that(v.width).isEqualTo(0);
-        v.merge(fresh, List.of(SignalItem.HDMI_INFO), 2);
-        assertWithMessage("merge input").that(v.width).isEqualTo(1920);
-        assertWithMessage("changed: new size").that(SignalValues.changed(full(), v)).isTrue();
-        assertWithMessage("changed: same").that(!SignalValues.changed(full(), full())).isTrue();
     }
 
     /** WORDS plus the menu's words: row "M:feature", option "feature=token" ("x" has no word in the menu). */
@@ -507,9 +527,9 @@ public final class SignalTest {
         assertWithMessage("no report, nothing read").that(SignalFormat.hdmiMode(null, null)).isEqualTo(null);
 
         Set<SignalItem> items = allItems();
-        SignalValues v = full();
-        v.rateCenti = 6000; v.edid = "2.0"; v.rx = link(HdmiRxInfo.LINK_FRL, 10, 4);
-        SignalSheet s = SignalSheet.build(v, items, WORDS);
+        Shown v = full();
+        v.rate = Rate.centi(6000, Rate.TENTH_HZ); v.edid = "2.0"; v.rx = link(HdmiRxInfo.LINK_FRL, 10, 4);
+        SignalSheet s = v.sheet(items, WORDS);
         assertWithMessage("FRL 10 x 4 with Enhanced: chip HDMI 2.1 (" + s.chips + ")")
                 .that(s.chips.toString().contains("edid_21")
                 && !s.chips.toString().contains("edid_20")).isTrue();
@@ -518,50 +538,45 @@ public final class SignalTest {
                 .that(rows.contains("r_edid = edid_21")
                 && rows.contains("r_link = link_hdmi (link_frl|10|4)")).isTrue();
         v.rx = link(HdmiRxInfo.LINK_TMDS20, 0, 0);
-        s = SignalSheet.build(v, items, WORDS);
+        s = v.sheet(items, WORDS);
         assertWithMessage("TMDS above 3.4 Gbit/s with Enhanced: HDMI 2.0 (" + s.chips + ")")
                 .that(s.chips.toString().contains("edid_20")
                 && s.valueRows().toString().contains("r_edid = edid_20")).isTrue();
         v.edid = "1.4"; v.rx = link(HdmiRxInfo.LINK_TMDS, 0, 0);
-        s = SignalSheet.build(v, items, WORDS);
+        s = v.sheet(items, WORDS);
         assertWithMessage("TMDS with Compatible: HDMI 1.4").that(s.chips.toString().contains("edid_14")
                 && s.valueRows().toString().contains("r_edid = edid_14")).isTrue();
         v.edid = "auto"; v.rx = link(HdmiRxInfo.LINK_FRL, 12, 4);
-        s = SignalSheet.build(v, items, WORDS);
+        s = v.sheet(items, WORDS);
         assertWithMessage("FRL while the game mode picks the EDID: chip and row HDMI 2.1 (" + s.chips + ")")
                 .that(s.chips.toString().contains("edid_21") && s.valueRows().toString().contains("r_edid = edid_21"))
                 .isTrue();
-        v.edid = "2.0"; v.rx = link(HdmiRxInfo.LINK_FRL, 10, 4);
-        v.rx.width = 1920; v.rx.height = 1080;
-        s = SignalSheet.build(v, items, WORDS);
-        assertWithMessage("a report of another size is stale: the setting (" + s.chips + ")")
-                .that(s.chips.toString().contains("edid_20")
-                && !s.chips.toString().contains("edid_21")).isTrue();
+        v.edid = "2.0";
         Set<SignalItem> noEdid = EnumSet.copyOf(items);
         noEdid.remove(SignalItem.EDID);
         v.rx = link(HdmiRxInfo.LINK_FRL, 10, 4);
-        s = SignalSheet.build(v, noEdid, WORDS);
+        s = v.sheet(noEdid, WORDS);
         assertWithMessage("FRL on a model that reads no setting: still HDMI 2.1")
                 .that(s.chips.toString().contains("edid_21")
                 && s.valueRows().toString().contains("r_edid = edid_21")).isTrue();
         v.rx = link(HdmiRxInfo.LINK_TMDS20, 0, 0);
-        s = SignalSheet.build(v, noEdid, WORDS);
+        s = v.sheet(noEdid, WORDS);
         assertWithMessage("TMDS on a model that reads no setting: no HDMI mode")
                 .that(!s.chips.toString().contains("edid_")
                 && !s.valueRows().toString().contains("r_edid")).isTrue();
         v.port = 0;
         v.rx = link(HdmiRxInfo.LINK_FRL, 10, 4);
         assertWithMessage("over apps: no HDMI mode")
-                .that(!SignalSheet.build(v, items, WORDS).chips.toString().contains("edid_")).isTrue();
+                .that(!v.sheet(items, WORDS).chips.toString().contains("edid_")).isTrue();
     }
 
     /** Picture mode and motion smoothing (2026-11-19): the menu's reads and words, the card's last line. */
     @Test
     void menuRows() {
-        SignalValues v = full();
+        Shown v = full();
         v.pictureMode = "standard";
         v.memc = "low";
-        SignalSheet s = SignalSheet.build(v, allItems(), MENU);
+        SignalSheet s = v.sheet(allItems(), MENU);
         assertWithMessage("card: picture mode last, after HDR (the stock RS30 card's order)")
                 .that(s.cardRows.toString()).isEqualTo("[r_aspect = 16:9 (aspect_setting|aspect_auto), "
                 + "r_range = range_auto, r_hdr = hdr_dolby, M:picture.mode = picture.mode=standard]");
@@ -574,19 +589,19 @@ public final class SignalTest {
         assertWithMessage("no picture mode among the input rows")
                 .that(k.indexOf("picture_mode") > k.indexOf("r_freesync")).isTrue();
         assertWithMessage("without menu words: no rows (never a raw token)")
-                .that(keys(SignalSheet.build(v, allItems(), WORDS)).contains("picture_mode")).isEqualTo(false);
+                .that(keys(v.sheet(allItems(), WORDS)).contains("picture_mode")).isEqualTo(false);
         v.game = true;
-        s = SignalSheet.build(v, allItems(), MENU);
+        s = v.sheet(allItems(), MENU);
         assertWithMessage("game mode on: the picture mode row says the game mode runs beside the kept picture mode")
                 .that(s.cardRows.toString().contains("M:picture.mode = picture.mode=standard") && s.cardRows.toString().contains("r_game_mode"))
                 .isTrue();
         v.game = false;
         assertWithMessage("game mode off: no game note on the picture mode row")
-                .that(!SignalSheet.build(v, allItems(), MENU).cardRows.toString().contains("r_game_mode")).isTrue();
+                .that(!v.sheet(allItems(), MENU).cardRows.toString().contains("r_game_mode")).isTrue();
         v.game = null;
         v.pictureMode = "x";
         v.memc = null;
-        s = SignalSheet.build(v, allItems(), MENU);
+        s = v.sheet(allItems(), MENU);
         assertWithMessage("a token the menu cannot name or a value not read: no row")
                 .that(!keys(s).contains("picture_mode") && !keys(s).contains("memc")).isTrue();
         v = full();
@@ -594,11 +609,11 @@ public final class SignalTest {
         v.memc = "high";
         Set<SignalItem> items = allItems();
         items.remove(SignalItem.MEMC);
-        s = SignalSheet.build(v, items, MENU);
+        s = v.sheet(items, MENU);
         assertWithMessage("a model without the MEMC item: picture mode only")
                 .that(keys(s).contains("picture_mode") && !keys(s).contains("memc")).isTrue();
         v.port = 0;
-        s = SignalSheet.build(v, allItems(), MENU);
+        s = v.sheet(allItems(), MENU);
         assertWithMessage("over apps too: the card line and both rows")
                 .that(s.cardRows.toString()).isEqualTo("[r_video = unknown, r_screen = 1920\u00d71080 @ hz|60, r_panel = unknown, "
                 + "M:picture.mode = picture.mode=ai]");
@@ -607,18 +622,9 @@ public final class SignalTest {
         assertWithMessage("picture mode on the card, MEMC only in the full panel")
                 .that(SignalItem.PICTURE_MODE.card() && !SignalItem.MEMC.card()
                 && !SignalItem.PICTURE_MODE.hdmiOnly && SignalItem.PICTURE_MODE.hal && SignalItem.MEMC.hal).isTrue();
-        SignalValues fresh = new SignalValues();
-        fresh.pictureMode = "sport";
-        v.merge(fresh, List.of(SignalItem.PICTURE_MODE), 1);
-        assertWithMessage("merge picture mode").that(v.pictureMode).isEqualTo("sport");
-        assertWithMessage("merge leaves MEMC").that(v.memc).isEqualTo("high");
         assertWithMessage("colour space: a slow card read of the HAL, HDMI only")
                 .that(SignalItem.COLOR_SPACE.card() && SignalItem.COLOR_SPACE.hal
                 && SignalItem.COLOR_SPACE.hdmiOnly).isTrue();
-        fresh = new SignalValues();
-        fresh.colorSpace = "p3";
-        v.merge(fresh, List.of(SignalItem.COLOR_SPACE), 1);
-        assertWithMessage("merge colour space").that(v.colorSpace).isEqualTo("p3");
     }
 
     /** The menu's words where its colour space row name is the panel's own Color space (as both are in every language). */
@@ -635,8 +641,8 @@ public final class SignalTest {
     };
 
     /** An HDR10 film from the receiver: 4K YUV 4:2:0 10 bit with the colorimetry {@code space}. */
-    static SignalValues hdr10(String space, boolean byDefault) {
-        SignalValues v = full();
+    static Shown hdr10(String space, boolean byDefault) {
+        Shown v = full();
         v.hdrType = 1;
         v.pictureMode = null;
         HdmiRxInfo rx = new HdmiRxInfo();
@@ -668,9 +674,9 @@ public final class SignalTest {
     void colorSpace() {
         String cs = SignalText.R_COLORIMETRY;
         // both reads name BT.2020: one row, the receiver's, nothing beside it
-        SignalValues v = hdr10(HdmiRxInfo.BT2020, false);
+        Shown v = hdr10(HdmiRxInfo.BT2020, false);
         v.colorSpace = "bt2020";
-        SignalSheet s = SignalSheet.build(v, allItems(), SAME);
+        SignalSheet s = v.sheet(allItems(), SAME);
         assertWithMessage("both BT.2020: one Color space row in the full panel")
                 .that(count(labels(s.rows), cs)).isEqualTo(1);
         assertWithMessage("both BT.2020: one on the card").that(count(labels(s.cardRows), cs)).isEqualTo(1);
@@ -686,7 +692,7 @@ public final class SignalTest {
         v.rx.masterMax = 1000;
         v.rx.masterMin = 50;
         v.rx.masterPrimaries = HdmiRxInfo.BT2020;
-        s = SignalSheet.build(v, allItems(), SAME);
+        s = v.sheet(allItems(), SAME);
         assertWithMessage("the mastering primaries stay in their own row")
                 .that(s.valueRows().get(keys(s).indexOf(SignalText.R_MASTERING)).toString())
                 .isEqualTo(SignalText.R_MASTERING + " = nits|1000, BT.2020 (master_min|0,005)");
@@ -705,7 +711,7 @@ public final class SignalTest {
             for (String[] p : pairs) {
                 v = hdr10(p[0], false);
                 v.colorSpace = p[1];
-                s = SignalSheet.build(v, set, SAME);
+                s = v.sheet(set, SAME);
                 List<String> l = labels(s.rows), c = labels(s.cardRows);
                 boolean any = set.contains(SignalItem.HDMI_FORMAT) && p[0] != null || set.contains(SignalItem.COLOR_SPACE) && p[1] != null;
                 String what = set.size() + " items, " + p[0] + " / " + p[1];
@@ -719,7 +725,7 @@ public final class SignalTest {
         // the receiver's value, the projector's word in its note beside the default note
         v = hdr10(HdmiRxInfo.BT709, true);
         v.colorSpace = "native";
-        s = SignalSheet.build(v, allItems(), SAME);
+        s = v.sheet(allItems(), SAME);
         assertWithMessage("they disagree: one row, the receiver's value, both notes")
                 .that(s.valueRows().get(keys(s).indexOf(cs)).toString())
                 .isEqualTo(cs + " = BT.709 (color_default, color_projector|picture.gamut=native)");
@@ -728,35 +734,34 @@ public final class SignalTest {
                 || s.cardRows.toString().contains(cs + " = BT.709]")).isTrue();
         v = hdr10(HdmiRxInfo.BT601, false);
         v.colorSpace = "bt709";
-        s = SignalSheet.build(v, allItems(), SAME);
+        s = v.sheet(allItems(), SAME);
         assertWithMessage("BT.601 against the vendor's BT.709: the note names it")
                 .that(s.valueRows().get(keys(s).indexOf(cs)).toString())
                 .isEqualTo(cs + " = BT.601 (color_projector|picture.gamut=bt709)");
         // only the vendor's read (no receiver item, or a receiver report of another size): its menu word
         v = hdr10(HdmiRxInfo.BT2020, false);
         v.colorSpace = "bt2020";
-        s = SignalSheet.build(v, vendorOnly, SAME);
+        s = v.sheet(vendorOnly, SAME);
         assertWithMessage("vendor only: the row with the menu's word")
                 .that(s.valueRows().get(keys(s).indexOf(cs)).toString()).isEqualTo(cs + " = picture.gamut=bt2020");
-        v.rx.width = 1280;                                             // the receiver still reports the last signal
-        v.rx.height = 720;
-        s = SignalSheet.build(v, allItems(), SAME);
-        assertWithMessage("a receiver report of another signal: the vendor's word")
+        v.rx = null;
+        s = v.sheet(allItems(), SAME);
+        assertWithMessage("no report of this signal: the vendor's word")
                 .that(s.valueRows().get(keys(s).indexOf(cs)).toString()).isEqualTo(cs + " = picture.gamut=bt2020");
         // a vendor token the menu has no word for: the receiver's row as it is, no empty note
         v = hdr10(HdmiRxInfo.BT2020, false);
         v.colorSpace = "x";
-        s = SignalSheet.build(v, allItems(), SAME);
+        s = v.sheet(allItems(), SAME);
         assertWithMessage("a vendor word the menu lacks: the receiver's row alone")
                 .that(s.valueRows().get(keys(s).indexOf(cs)).toString()).isEqualTo(cs + " = BT.2020");
         v.rx = null;
         assertWithMessage("a vendor word the menu lacks and no receiver: no row")
-                .that(!keys(SignalSheet.build(v, allItems(), SAME)).contains(cs)).isTrue();
+                .that(!keys(v.sheet(allItems(), SAME)).contains(cs)).isTrue();
         // over the projector's apps: no HDMI colour space at all
         v = hdr10(HdmiRxInfo.BT2020, false);
         v.colorSpace = "bt2020";
         v.port = 0;
-        s = SignalSheet.build(v, allItems(), SAME);
+        s = v.sheet(allItems(), SAME);
         assertWithMessage("over apps: no colour space row")
                 .that(!keys(s).contains(cs) && !labels(s.cardRows).contains(cs)).isTrue();
         // the same standard in the two vocabularies, Native never
@@ -770,140 +775,117 @@ public final class SignalTest {
                 && !SignalFormat.sameSpace(null, "bt709") && !SignalFormat.sameSpace(HdmiRxInfo.BT709, null)).isTrue();
     }
 
-    /** One read of the input: w x h at centi (VRR on or off), the shown rate back. */
-    static int read(SignalValues v, int w, int h, int centi, Boolean vrr, long at) {
-        SignalValues f = new SignalValues();
-        f.width = w; f.height = h; f.rateCenti = centi; f.vrr = vrr;
-        v.merge(f, List.of(SignalItem.VRR, SignalItem.HDMI_INFO), at);
-        return v.rateCenti;
-    }
+    /** One signal's reads of the input: w x h at centi (VRR on or off), the shown rate back in 1/100 Hz, and the card. */
+    static final class Reads {
+        final SteadyRate steady = new SteadyRate();
+        final Shown v = new Shown();
 
-    static String big(SignalValues v) {
-        v.port = 1;
-        return SignalSheet.build(v, EnumSet.of(SignalItem.HDMI_INFO), WORDS).big;
+        int read(int w, int h, Rate r, boolean vrr) {
+            v.port = 1; v.width = w; v.height = h;
+            v.rate = steady.next(w, h, r, vrr);
+            v.vrrMoving = steady.vrrMoving();
+            return v.rate.centi();
+        }
+
+        int read(int w, int h, int centi, boolean vrr) { return read(w, h, in(centi), vrr); }
+
+        /** The big line; the raw read beside the shown one is what keeps a signal without a rate a signal. */
+        String big() {
+            Shown raw = new Shown();
+            raw.port = 1; raw.width = v.width; raw.height = v.height; raw.rate = in(6000);
+            Signal s = new Signal(1, raw, v.rate, v.vrrMoving, Rate.NONE, Rate.NONE, null, Map.of(SignalItem.HDMI_INFO, 0L));
+            return SignalSheet.build(s, null, EnumSet.of(SignalItem.HDMI_INFO), WORDS).big;
+        }
     }
 
     /**
      * The X50 family's two rate reads (a tester's X50 Ultra beta24 with a PGenerator+ on HDMI 3, 2026-12-01
      * fps_b24 and log_2398): getVideoInfo rounds to 0.1 Hz, getDispOutputFps is the receiver's mHz cut to whole Hz.
-     * {source, input read, chip read, the rate the card shows}.
+     * {source, input read, chip read}: the card shows the source's rate.
      */
-    static final int[][] X50_RATES = {
-            {2397, 2400, 23, 2397}, {2400, 2400, 24, 2400}, {2500, 2500, 25, 2500}, {2997, 3000, 29, 2997},
-            {3000, 3000, 30, 3000}, {5000, 5000, 50, 5000}, {5994, 5990, 59, 5994}, {6000, 6000, 60, 6000}};
+    static final int[][] X50_RATES = {{2397, 2400, 23}, {2400, 2400, 24}, {2500, 2500, 25}, {2997, 3000, 29},
+            {3000, 3000, 30}, {5000, 5000, 50}, {5994, 5990, 59}, {6000, 6000, 60}};
 
     @Test
     void narrowed() {
         for (int[] c : X50_RATES) {
-            String src = SignalFormat.rate(c[0], '.');
-            int got = SteadyRate.narrowed(c[1], IN, c[2] * 100, CHIP);
-            assertWithMessage("X50 " + src + " Hz source: input read " + c[1] + ", chip " + c[2])
-                    .that(SteadyRate.nominal(got)).isEqualTo(c[3]);
-            SignalValues v = new SignalValues();
-            read(v, 1920, 1080, got, false, 1);
-            assertWithMessage("X50 " + src + " Hz source: the card")
-                    .that(big(v)).isEqualTo("1920\u00d71080 @ hz|" + SignalFormat.rate(c[3], ','));
+            Rate source = Rate.centi(c[0], 0);
+            Reads r = new Reads();
+            assertWithMessage("X50 " + source + " source: input read " + c[1] + ", chip " + c[2])
+                    .that(r.read(1920, 1080, in(c[1]).narrowed(Rate.wholeHz(c[2])), false)).isEqualTo(c[0]);
+            assertWithMessage("X50 " + source + " source: the card")
+                    .that(r.big()).isEqualTo("1920\u00d71080 @ hz|" + source.text(','));
         }
-        assertWithMessage("23.976 read 24.0, chip 23: the card says 23.976")
-                .that(SteadyRate.narrowed(2400, IN, 2300, CHIP)).isEqualTo(2397);
-        assertWithMessage("true 24: chip 24 keeps 24").that(SteadyRate.narrowed(2400, IN, 2400, CHIP)).isEqualTo(2400);
-        assertWithMessage("29.97 read 30.0, chip 29").that(SteadyRate.narrowed(3000, IN, 2900, CHIP)).isEqualTo(2997);
-        assertWithMessage("true 30: chip 30 keeps 30").that(SteadyRate.narrowed(3000, IN, 3000, CHIP)).isEqualTo(3000);
-        assertWithMessage("47.952 read 48.0, chip 47").that(SteadyRate.narrowed(4800, IN, 4700, CHIP)).isEqualTo(4795);
-        assertWithMessage("a read of 60.0 leaves 60 alone, even with a chip read 59")
-                .that(SteadyRate.narrowed(6000, IN, 5900, CHIP)).isEqualTo(6000);
-        assertWithMessage("59.9 read: no second table rate, as read")
-                .that(SteadyRate.narrowed(5990, IN, 5900, CHIP)).isEqualTo(5990);
-        assertWithMessage("a cut read 23.9: as read (nominal gives 23.976)")
-                .that(SteadyRate.narrowed(2390, IN, 2300, CHIP)).isEqualTo(2390);
-        assertWithMessage("chip twice the source: 47 for 23.976")
-                .that(SteadyRate.narrowed(2400, IN, 4700, CHIP)).isEqualTo(2397);
-        assertWithMessage("chip twice the source: 48 for 24")
-                .that(SteadyRate.narrowed(2400, IN, 4800, CHIP)).isEqualTo(2400);
-        assertWithMessage("chip five times: 119 for 23.976")
-                .that(SteadyRate.narrowed(2400, IN, 11900, CHIP)).isEqualTo(2397);
-        assertWithMessage("chip five times: 120 for 24")
-                .that(SteadyRate.narrowed(2400, IN, 12000, CHIP)).isEqualTo(2400);
-        assertWithMessage("chip at 60 for 24 (pulldown): fits neither, as read")
-                .that(SteadyRate.narrowed(2400, IN, 6000, CHIP)).isEqualTo(2400);
-        assertWithMessage("chip at 59 for 24: fits neither, as read")
-                .that(SteadyRate.narrowed(2400, IN, 5900, CHIP)).isEqualTo(2400);
-        assertWithMessage("no chip read: as read").that(SteadyRate.narrowed(2400, IN, 0, CHIP)).isEqualTo(2400);
+        int[][] cases = {
+            {2400, 23, 2397}, {2400, 24, 2400}, {3000, 29, 2997}, {3000, 30, 3000}, {4800, 47, 4795},
+            {6000, 59, 6000},                                  // a read of 60.0 leaves 60 alone
+            {5990, 59, 5990}, {2390, 23, 2390},                // no second table rate, as read
+            {2400, 47, 2397}, {2400, 48, 2400},                // the chip at twice the source
+            {2400, 119, 2397}, {2400, 120, 2400},              // at five times
+            {2400, 60, 2400}, {2400, 59, 2400},                // pulldown fits neither, as read
+            {2400, 0, 2400}, {0, 23, 0}};                      // no chip read, no signal
+        for (int[] c : cases) assertWithMessage("input read " + c[0] + ", chip " + c[1])
+                .that(in(c[0]).narrowed(Rate.wholeHz(c[1])).centi()).isEqualTo(c[2]);
         assertWithMessage("chip precision unknown: as read")
-                .that(SteadyRate.narrowed(2400, IN, 2300, 0)).isEqualTo(2400);
+                .that(in(2400).narrowed(Rate.centi(2300, 0)).centi()).isEqualTo(2400);
         assertWithMessage("input precision unknown: as read")
-                .that(SteadyRate.narrowed(2400, 0, 2300, CHIP)).isEqualTo(2400);
-        assertWithMessage("no signal").that(SteadyRate.narrowed(0, IN, 2300, CHIP)).isEqualTo(0);
-        assertWithMessage("an exact read is never narrowed")
-                .that(SteadyRate.narrowed(2400, EXACT, 2300, CHIP)).isEqualTo(2400);
+                .that(Rate.centi(2400, 0).narrowed(chip(2300)).centi()).isEqualTo(2400);
+        assertWithMessage("an exact read is never narrowed").that(exact(2400).narrowed(chip(2300)).centi()).isEqualTo(2400);
     }
 
     /** SteadyRate: the tester's 133 Hz in game mode (Z9X HB, 2026-11-19) and the rules around it. */
     @Test
     void steady() {
-        assertWithMessage("nominal 60").that(SteadyRate.nominal(6000)).isEqualTo(6000);
-        assertWithMessage("nominal 59.94 measured 5995").that(SteadyRate.nominal(5995)).isEqualTo(5994);
-        assertWithMessage("nominal 23.976").that(SteadyRate.nominal(2398)).isEqualTo(2397);
-        assertWithMessage("nominal 120 measured 12030").that(SteadyRate.nominal(12030)).isEqualTo(12000);
-        assertWithMessage("133 Hz is no table rate").that(SteadyRate.nominal(13300)).isEqualTo(0);
-        assertWithMessage("133.4 Hz is no table rate").that(SteadyRate.nominal(13342)).isEqualTo(0);
-        assertWithMessage("300 Hz is no table rate").that(SteadyRate.nominal(30000)).isEqualTo(0);
-        assertWithMessage("20 Hz is no table rate").that(SteadyRate.nominal(2000)).isEqualTo(0);
         // the bad sample: 60 Hz steady, one read of 133 Hz, 60 Hz again: 60 all along
-        SignalValues v = new SignalValues();
-        assertWithMessage("first read 60: shown at once").that(read(v, 3840, 2160, 6000, false, 1)).isEqualTo(6000);
-        assertWithMessage("133 Hz once: 60 stays").that(read(v, 3840, 2160, 13300, false, 2)).isEqualTo(6000);
-        assertWithMessage("133 Hz once: a confirming read is asked").that(v.ratePending()).isTrue();
-        assertWithMessage("card line keeps 60").that(big(v)).isEqualTo("3840×2160 @ hz|60");
-        assertWithMessage("60 again").that(read(v, 3840, 2160, 6000, false, 3)).isEqualTo(6000);
-        assertWithMessage("60 again: nothing pending").that(!v.ratePending()).isTrue();
+        Reads v = new Reads();
+        assertWithMessage("first read 60: shown at once").that(v.read(3840, 2160, 6000, false)).isEqualTo(6000);
+        assertWithMessage("133 Hz once: 60 stays").that(v.read(3840, 2160, 13300, false)).isEqualTo(6000);
+        assertWithMessage("133 Hz once: a confirming read is asked").that(v.steady.pending()).isTrue();
+        assertWithMessage("card line keeps 60").that(v.big()).isEqualTo("3840\u00d72160 @ hz|60");
+        assertWithMessage("60 again").that(v.read(3840, 2160, 6000, false)).isEqualTo(6000);
+        assertWithMessage("60 again: nothing pending").that(v.steady.pending()).isFalse();
         // the same during the mode switch to 1080p 120 (size changed): size alone until two reads agree
-        assertWithMessage("switch: 133 Hz with the new size: no rate")
-                .that(read(v, 1920, 1080, 13342, false, 4)).isEqualTo(0);
-        assertWithMessage("switch: size alone").that(big(v)).isEqualTo("1920×1080");
-        assertWithMessage("switch: 120 once: not yet").that(read(v, 1920, 1080, 12000, false, 5)).isEqualTo(0);
-        assertWithMessage("switch: 120 twice: 120").that(read(v, 1920, 1080, 12000, false, 6)).isEqualTo(12000);
-        assertWithMessage("switch: card line").that(big(v)).isEqualTo("1920×1080 @ hz|120");
+        assertWithMessage("switch: 133 Hz with the new size: no rate").that(v.read(1920, 1080, 13342, false)).isEqualTo(0);
+        assertWithMessage("switch: size alone").that(v.big()).isEqualTo("1920\u00d71080");
+        assertWithMessage("switch: 120 once: not yet").that(v.read(1920, 1080, 12000, false)).isEqualTo(0);
+        assertWithMessage("switch: 120 twice: 120").that(v.read(1920, 1080, 12000, false)).isEqualTo(12000);
+        assertWithMessage("switch: card line").that(v.big()).isEqualTo("1920\u00d71080 @ hz|120");
         // a new table rate at the same size: the old one stays until confirmed
-        assertWithMessage("50 once at the same size: 120 stays")
-                .that(read(v, 1920, 1080, 5000, false, 7)).isEqualTo(12000);
-        assertWithMessage("50 twice: 50").that(read(v, 1920, 1080, 5000, false, 8)).isEqualTo(5000);
+        assertWithMessage("50 once at the same size: 120 stays").that(v.read(1920, 1080, 5000, false)).isEqualTo(12000);
+        assertWithMessage("50 twice: 50").that(v.read(1920, 1080, 5000, false)).isEqualTo(5000);
         // 133 Hz three times in a row (no VRR): a PC timing the table lacks shows after three reads
-        SignalValues pc = new SignalValues();
-        assertWithMessage("pc first 133: nothing").that(read(pc, 1920, 1080, 13300, false, 1)).isEqualTo(0);
-        assertWithMessage("pc second 133: nothing").that(read(pc, 1920, 1080, 13300, false, 2)).isEqualTo(0);
-        assertWithMessage("pc third 133: shown").that(read(pc, 1920, 1080, 13300, false, 3)).isEqualTo(13300);
+        Reads pc = new Reads();
+        assertWithMessage("pc first 133: nothing").that(pc.read(1920, 1080, 13300, false)).isEqualTo(0);
+        assertWithMessage("pc second 133: nothing").that(pc.read(1920, 1080, 13300, false)).isEqualTo(0);
+        assertWithMessage("pc third 133: shown").that(pc.read(1920, 1080, 13300, false)).isEqualTo(13300);
         // VRR: moving reads say VRR, a rate that holds for two reads shows
-        SignalValues g = new SignalValues();
-        assertWithMessage("vrr first read: no number").that(read(g, 1920, 1080, 11988, true, 1)).isEqualTo(0);
-        assertWithMessage("vrr first read: VRR").that(g.vrrMoving).isTrue();
-        assertWithMessage("vrr card line").that(big(g)).isEqualTo("1920×1080 @ VRR");
-        assertWithMessage("vrr 119.88 twice: shown").that(read(g, 1920, 1080, 11988, true, 2)).isEqualTo(11988);
-        assertWithMessage("vrr held: no VRR text").that(!g.vrrMoving).isTrue();
-        assertWithMessage("vrr 133 once: VRR").that(read(g, 1920, 1080, 13300, true, 3)).isEqualTo(0);
-        assertWithMessage("vrr 133 once: moving").that(g.vrrMoving).isTrue();
-        assertWithMessage("vrr 97 once: still VRR").that(read(g, 1920, 1080, 9700, true, 4)).isEqualTo(0);
-        assertWithMessage("vrr 133 twice (no table rate): still VRR")
-                .that(read(g, 1920, 1080, 13300, true, 5)).isEqualTo(0);
-        assertWithMessage("vrr 120 twice: 120")
-                .that(read(g, 1920, 1080, 12000, true, 7) == 0 ? read(g, 1920, 1080, 12000, true, 8) : -1)
-                .isEqualTo(12000);
+        Reads g = new Reads();
+        assertWithMessage("vrr first read: no number").that(g.read(1920, 1080, 11988, true)).isEqualTo(0);
+        assertWithMessage("vrr first read: VRR").that(g.v.vrrMoving).isTrue();
+        assertWithMessage("vrr card line").that(g.big()).isEqualTo("1920\u00d71080 @ VRR");
+        assertWithMessage("vrr 119.88 twice: shown").that(g.read(1920, 1080, 11988, true)).isEqualTo(11988);
+        assertWithMessage("vrr held: no VRR text").that(g.v.vrrMoving).isFalse();
+        assertWithMessage("vrr 133 once: VRR").that(g.read(1920, 1080, 13300, true)).isEqualTo(0);
+        assertWithMessage("vrr 133 once: moving").that(g.v.vrrMoving).isTrue();
+        assertWithMessage("vrr 97 once: still VRR").that(g.read(1920, 1080, 9700, true)).isEqualTo(0);
+        assertWithMessage("vrr 133 again (no table rate): still VRR").that(g.read(1920, 1080, 13300, true)).isEqualTo(0);
+        assertWithMessage("vrr 120 once").that(g.read(1920, 1080, 12000, true)).isEqualTo(0);
+        assertWithMessage("vrr 120 twice: 120").that(g.read(1920, 1080, 12000, true)).isEqualTo(12000);
         // no signal resets; after it a new signal waits for two reads (mid-session switch)
-        assertWithMessage("no signal").that(read(v, 0, 0, 0, false, 9)).isEqualTo(0);
-        assertWithMessage("no signal: no input").that(!v.hasInput()).isTrue();
-        assertWithMessage("back at 60 once: not yet").that(read(v, 3840, 2160, 6000, false, 10)).isEqualTo(0);
-        assertWithMessage("back at 60 once: input shown (size alone)")
-                .that(v.hasInput() && "3840×2160".equals(big(v))).isTrue();
-        assertWithMessage("back at 60 twice: 60").that(read(v, 3840, 2160, 6000, false, 11)).isEqualTo(6000);
+        assertWithMessage("no signal").that(v.read(0, 0, 0, false)).isEqualTo(0);
+        assertWithMessage("back at 60 once: not yet").that(v.read(3840, 2160, 6000, false)).isEqualTo(0);
+        assertWithMessage("back at 60 once: the size alone").that(v.big()).isEqualTo("3840\u00d72160");
+        assertWithMessage("back at 60 twice: 60").that(v.read(3840, 2160, 6000, false)).isEqualTo(6000);
         // the budget asks the confirming read sooner than the card period
-        SignalBudget b = new SignalBudget(EnumSet.of(SignalItem.HDMI_INFO));
+        Set<SignalItem> input = EnumSet.of(SignalItem.HDMI_INFO);
+        SignalBudget b = new SignalBudget();
         assertWithMessage("budget: first read")
-                .that(b.due(0, PanelMode.COMPACT, true)).isEqualTo(List.of(SignalItem.HDMI_INFO));
-        b.soon(SignalItem.HDMI_INFO, 100, SteadyRate.CONFIRM_MS);
+                .that(due(b, input, 0, PanelMode.COMPACT, true)).isEqualTo(List.of(SignalItem.HDMI_INFO));
+        b.soon(SignalItem.HDMI_INFO, 400, SteadyRate.CONFIRM_MS, Need.FAST_MS);
         assertWithMessage("budget: not due before the confirm time")
-                .that(b.due(100 + SteadyRate.CONFIRM_MS - 1, PanelMode.COMPACT, true).isEmpty()).isTrue();
+                .that(due(b, input, 400 + SteadyRate.CONFIRM_MS - 1, PanelMode.COMPACT, true)).isEmpty();
         assertWithMessage("budget: due at the confirm time")
-                .that(b.due(100 + SteadyRate.CONFIRM_MS, PanelMode.COMPACT, true))
+                .that(due(b, input, 400 + SteadyRate.CONFIRM_MS, PanelMode.COMPACT, true))
                 .isEqualTo(List.of(SignalItem.HDMI_INFO));
     }
 

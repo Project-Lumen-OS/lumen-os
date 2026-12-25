@@ -11,6 +11,7 @@ import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.HdmiSignal;
 import org.lumen.projector.hal.OutputTimingInfo;
+import org.lumen.signal.Rate;
 import org.lumen.signal.SignalFormat;
 import org.lumen.signal.SignalItem;
 import org.lumen.signal.SignalReader;
@@ -23,7 +24,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * The signal panel's reader (apps/core/lumen-signal) over this app's own gmpf clients: Z9X HIDL IGmpf 662 / 620 / 157 /
+ * The signal's reader (apps/core/lumen-signal SignalState) over this app's own gmpf clients: Z9X HIDL IGmpf 662 / 620 / 157 /
  * 634 / 661 / 438 / 439 (LED sensor), IGmpf2 310 / 300 / 271 / 279 / 55 / 269, and on the HB the same client methods
  * over its AIDL codes (TV 38 / 78, DM 57, TV 64 / 39 / 131 / 146 / 173 / 163 / 153 / 192 / 175, DM 148, TEMPERATURE 6),
  * and the menu's own picture mode and MEMC reads (Z9X IGmpf 666 / 668, HB TV 34 / 32) named by {@link SignalMenuTokens}.
@@ -37,7 +38,6 @@ public final class GmpfSignalReader implements SignalReader {
             SignalItem.FREESYNC, SignalItem.IMAX, SignalItem.FILMMAKER, SignalItem.PORT_HW, SignalItem.DV_MODE,
             SignalItem.GAME, SignalItem.HGIG, SignalItem.TONE_MAP, SignalItem.TEMP_LIGHT, SignalItem.TEMP_SYSTEM,
             SignalItem.PICTURE_MODE, SignalItem.MEMC));
-    private static final int CENTI = 100;
     /** Z9X 439 sensor 5: the LED board (LumenSensors Z9xHalSource folds 4 and 8 into it). */
     private static final int LED_SENSOR = 5;
     /** getHdmiHwConfig fields: hwPortId, cecEnable, arcEnable, physicalAddr. */
@@ -66,9 +66,8 @@ public final class GmpfSignalReader implements SignalReader {
                         if (s != null && s.plausible()) {
                             v.width = s.width;
                             v.height = s.height;
-                            v.rateCenti = s.frameRateCenti;
                             // MI_EXTIN timing in 0.1 Hz steps (libporting getHdmiInfo; a PS5 at 59.94 Hz reads 5990)
-                            v.rateStepCenti = SignalValues.STEP_TENTH_HZ;
+                            v.rate = Rate.centi(s.frameRateCenti, Rate.TENTH_HZ);
                             v.interlaced = s.interlace;
                             v.dvi = !s.hdmiMode;
                         }
@@ -80,9 +79,7 @@ public final class GmpfSignalReader implements SignalReader {
                         if (o != null && o.vfreq > 0) {
                             v.chipWidth = o.currWidth;
                             v.chipHeight = o.currHeight;
-                            v.chipRateCenti = o.vfreq * CENTI;
-                            // whole Hz: a 24p film on the chip reads 23 (tester, 2026-11-25)
-                            v.chipStepCenti = SignalValues.STEP_WHOLE_HZ;
+                            v.chipRate = Rate.wholeHz(o.vfreq);   // a 24p film on the chip reads 23 (tester, 2026-11-25)
                         }
                         break;
                     }
@@ -119,6 +116,7 @@ public final class GmpfSignalReader implements SignalReader {
                     default: break;
                 }
             } catch (Throwable t) {
+                v.failed(i);
                 Log.d(TAG, i + ": " + t);
             }
         }
