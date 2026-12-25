@@ -12,8 +12,7 @@ import org.lumen.tracks.pool.Demand
 import org.lumen.tracks.pool.Health
 import org.lumen.tracks.pool.Runner
 import org.lumen.tracks.pool.TrustPool
-import org.lumen.tracks.releasepick.ModelStock
-import org.lumen.tracks.releasepick.PublicationState
+import org.lumen.tracks.releasepick.codeOf
 
 /** Stands for a value that the recipe of an image gives, or that is known only when the image is made. */
 internal const val LATER = "-"
@@ -84,23 +83,19 @@ internal abstract class ImageInputs(private val env: Map<String, String>) {
     }
 
     /**
-     * All known releases. A row that the numbering could not count is refused: the name of another model of the same image, or a pair
-     * that [registry] does not declare. Otherwise a new release could get a code below the one of an installed system.
+     * All known releases, as known.py has asked GitHub about them. A row that could not be counted is refused, because otherwise a new release could get a code below the
+     * one of an installed system: a model that [registry] does not declare, or a version without a code.
      */
     fun releases(registry: Registry, kind: Kind = Kind.CHECK): List<KnownRelease> {
-        val file = releasesFile ?: return emptyList<KnownRelease>().also { need(kind == Kind.CHECK, "nobody gave the list of the known releases, and without it a release could be older than an installed one") }
-        val rows = listed(file, "tag", "model", "stock", "kind", "version", "code", "state").map { row ->
-            fun cell(name: String) = row.getValue(name)
-            val own = mapOf("beta" to Kind.BETA, "stable" to Kind.STABLE)[cell("kind")]
-            val state = PublicationState.entries.singleOrNull { it.name == cell("state") }
-            val code = cell("code").toIntOrNull()?.takeIf { it > 0 }
-            need(own != null && state != null && "${cell("model")}-${cell("stock")}".matches(PAIR) && (code != null || cell("code") == "-") && cell("tag").matches(NeutralInputs.TAG), "releases.tsv has a damaged row")
-            val profile = registry.profiles[cell("model")]
-            if (profile == null) registry.profiles.values.singleOrNull { cell("model") in it.members }?.let { refuse("releases.tsv names ${cell("model")} for ${cell("tag")}, which runs the image of ${it.id}: write ${it.id}") }
-            need(profile != null && cell("stock") in profile.versions, "releases.tsv has a pair for ${cell("tag")} that is not declared")
-            KnownRelease(cell("tag"), ModelStock(cell("model"), cell("stock")), own!!, cell("version"), code, state!!).also { need(it.beta != null || it.stable != null, "releases.tsv has a damaged row") }
+        val file = releasesFile ?: return emptyList<KnownRelease>().also { need(kind == Kind.CHECK, "nobody has asked GitHub what is out, and without that a release could be older than an installed one") }
+        val rows = listed(file, "tag", "model", "version", "state").map { row ->
+            val out = mapOf("out" to true, "gone" to false)[row.getValue("state")]
+            need(out != null && row.getValue("tag").matches(NeutralInputs.TAG), "the list of the known releases has a damaged row")
+            val profile = registry.profiles[row.getValue("model")] ?: refuse("${row["tag"]} is out for ${row["model"]}, which registry.toml does not declare")
+            need(profile.codeOf(row.getValue("version")) != null, "${row["tag"]} is out with a version that has no code")
+            KnownRelease(row.getValue("tag"), profile.id, row.getValue("version"), out!!)
         }
-        rows.groupBy { it.tag }.forEach { (tag, same) -> need(same.distinctBy { listOf(it.pair.model, it.kind, it.version, it.code) }.size == 1, "releases.tsv has two different releases $tag") }
+        need(rows.distinctBy { it.model to it.version }.size == rows.size, "the list of the known releases has a version twice")
         return rows
     }
 
@@ -119,7 +114,7 @@ internal abstract class ImageInputs(private val env: Map<String, String>) {
 
 /**
  * The checkout is the input. Records, reviews and the layer are in the repository, `fetchInputs` brings what Git cannot hold and `apps` makes the
- * packages, so the revision of the plan says all of it. Only the known releases lie elsewhere, in LUMEN_IMAGE_RELEASES.
+ * packages, so the revision of the plan says all of it. Only the known releases come from elsewhere: known.sh asks GitHub and names the file in LUMEN_KNOWN_RELEASES.
  */
 internal class CheckoutInputs(private val env: Map<String, String>, private val registry: Registry, private val recipes: Map<String, Recipe>, private val kind: Kind = Kind.CHECK) : ImageInputs(env) {
     override val rehearsal = given("LUMEN_IMAGE_REHEARSAL") != null
@@ -128,7 +123,7 @@ internal class CheckoutInputs(private val env: Map<String, String>, private val 
     override val pairs: Map<String, PairFacts> by lazy {
         registry.matrix().filter { it.profile.id in recipes }.associate { row -> recipes.getValue(row.profile.id).let { row.key.name to PairFacts(it.base, LATER, LATER, it.uuid ?: LATER, LATER) } }
     }
-    override val releasesFile: Path? get() = given("LUMEN_IMAGE_RELEASES")?.let(Path::of)?.takeIf { Files.exists(it, NOFOLLOW_LINKS) }
+    override val releasesFile: Path? get() = given("LUMEN_KNOWN_RELEASES")?.let(Path::of)?.takeIf { Files.exists(it, NOFOLLOW_LINKS) }
     override fun of(kind: Kind) = CheckoutInputs(env, registry, recipes, kind)
 
     /** A check has the version of no release. A release has the newest one that the owner has allowed for this stock in registry.toml. */

@@ -18,17 +18,17 @@ import org.lumen.tracks.releasepick.LiveStarts
 import org.lumen.tracks.releasepick.ModelStock
 import org.lumen.tracks.releasepick.StableVersion
 
-private const val SIGNED = "imagesigned-v1"
-private const val RELEASED = "imagereleased-v1"
 private const val RESULTS = "imageresults-v1"
 private const val NOTHING = ":image-plan:imageNothing"
 /** What makes the parts that all images share, and what makes one image. Full names: Gradle searches `:apps` in the root alone. The case calls compares them with the tasks that there are. */
 internal val SHARED_CALL = listOf(":fetchInputs", ":image-plan:apps", ":image-plan:gmsProps")
 internal const val IMAGE_CALL = ":image-plan:image"
+/** Writes down which files of an image the computer with the keys has to sign. */
+internal const val ORDER_CALL = ":image-plan:signOrder"
+/** Where that task leaves its order, below image-plan. */
+internal const val ORDER = "build/sign-order"
 /** Where the task `apps` leaves the packages of all models, below image-plan. */
 internal const val APPS = "build/apps/packages"
-/** The end of every stage that nobody has connected. It is a refusal and no success, so nothing behind it runs. */
-internal const val LATER_STAGE = "not connected yet, it needs its own acceptance"
 
 /**
  * The jobs of .github/workflows/image.yml and stage.yml. A command has the name of its Gradle task. [module] is image-plan of this checkout, [work] the place for what the job
@@ -81,7 +81,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         "imageResult" -> result()
         "imageRoomBack" -> {
             // The checkout stays on the runner until its next job. Its trees and archives must not, they are most of the space.
-            for (large in listOf("images", "tmp")) LocalRunner.wipe(module.resolve("build").resolve(large))
+            for (large in listOf("images", "tmp", ORDER.removePrefix("build/"))) LocalRunner.wipe(module.resolve("build").resolve(large))
             HostRoom(PoolPlanner(rules.planner), state, runner).giveBack(holder)
             say("IMAGE ROOM given back")
         }
@@ -91,7 +91,10 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         }
         "imageCheck" -> check()
         "imageStage" -> told(env["LUMEN_STAGE"].orEmpty().takeIf { it in Approval.STAGES } ?: "stage") { stage() }
-        "imageQueueClose" -> queueClose()
+        "imageStageBack" -> {
+            Approval(env).back(stageName(), state)
+            say("IMAGE APPROVAL of ${stageName()} given back")
+        }
         else -> refuse("no such job")
     }
 
@@ -154,34 +157,23 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     }
 
     /**
-     * The place of these images in the queue of each model, and with it the numbers of the release. Images may be older than their release, so the
-     * rules and the known releases of today are asked once more. With [keep] = false nothing is taken, and only a refusal comes out.
+     * Images may be older than their release, so the rules and the releases of today are asked once more. A stage after the first one finds the release that it goes on
+     * with among them, and that one does not speak against itself.
      */
-    private fun places(keep: Boolean) {
+    private fun today() {
         val plan = planned.plan
         val registry = rules.planner.registry
-        val releases = inputs.releases(registry, plan.kind)
-        val version = if (plan.version == "auto") null else StableVersion.parse(plan.version)
+        val versions = plan.images.groupBy { it.pair.model }.mapValues { (model, images) -> images.map { it.made.getValue("version") }.distinct().singleOrNull() ?: refuse("registry.toml allows different versions for the stocks of $model") }
+        val releases = inputs.releases(registry, plan.kind).filterNot { versions[it.model] == it.version }
+        val asked = if (plan.version == "auto") null else StableVersion.parse(plan.version)
         val today = inputs.of(plan.kind)
         for (image in plan.images) {
             need(registry.matrix().any { it.key == image.pair }, "${image.pair.name} is not declared any more")
-            val form = ImageForm(Choice.Model(image.pair.model), image.pair.stock, plan.kind, null, version)
-            val against = rules.answer(registry.plan(image.pair.model, image.pair.stock), form, today, releases).against(plan.kind)
+            val row = registry.plan(image.pair.model, image.pair.stock)
+            val against = rules.answer(row, ImageForm(Choice.Model(image.pair.model), image.pair.stock, plan.kind, null, asked), today, releases).against(plan.kind)
             need(against.isEmpty(), "${image.pair.name} may not go out by the rules of today: ${against.distinct().joinToString(", ")}")
-            val closed = image.ways - waysOf(rules.planner, rules.starts, registry.plan(image.pair.model, image.pair.stock))
+            val closed = image.ways - waysOf(rules.planner, rules.starts, row)
             need(closed.isEmpty(), "${image.pair.name} may not go out by the rules of today: ${closed.joinToString(" ") { it.name.lowercase() }} is closed")
-        }
-        for (model in plan.models) {
-            val images = plan.images.filter { it.pair.model == model }
-            // One release has one place. Which of its stocks Live may show is asked for each of them when the catalogue is made.
-            val ways = images.flatMap { it.ways }.toSet()
-            val name = if (inputs.rehearsal) null else images.map { it.made.getValue("version") }.distinct().singleOrNull() ?: refuse("registry.toml allows different versions for the stocks of $model")
-            val inside = ImageVersion(registry.profiles.getValue(model), name)
-            fun next(old: OtaQueue) = old.enqueue(run.number, planned.sha256, plan.kind, version, ways, images.map { it.pair.stock }, releases, inside).also { new ->
-                if (Way.LIVE in ways) LiveSync(rules).run(LiveSync.read(state.root.resolve("catalog")), new.foreseen()) { it }
-            }
-            val queue = if (keep) OtaQueue.change(state, model, ::next) else next(OtaQueue.change(state, model) { it })
-            say("IMAGE ${if (keep) "TICKET" else "FORESEEN"} ${queue.shown(run.number)}")
         }
     }
 
@@ -218,6 +210,10 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val call = directory?.let { standInImage(planned, image, it, common) } ?: (checkoutImage(planned, image, common) + if (inputs.rehearsal) listOf("-PbuildId=200001010000") else emptyList())
         Files.writeString(work.resolve("began"), "${Instant.now().epochSecond}")
         Files.write(work.resolve("image.args"), call)
+        orderCall(image, directory != null)?.let {
+            Files.write(work.resolve("order.args"), it)
+            Files.writeString(work.resolve("order.version"), image.made.getValue("version"))
+        }
         say("IMAGE INPUTS ${image.pair.name} equal to the common part, room on ${runner.id}, ${call[0]}")
     }
 
@@ -238,6 +234,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     /** Only for a rehearsal: the files that the task image would leave, about neutral bytes that are the same for all stocks of a model. */
     private fun standIn() {
         need(inputs.rehearsal, "a stand-in only in a rehearsal")
+        if (options["imageOrder"] != null) return standInOrder()
         val place = Files.createDirectories(module.resolve(IMAGES).resolve(image.pair.name))
         val file = place.resolve(IMAGE_FILE)
         Files.writeString(file, "neutral bytes for ${image.pair.model}\n")
@@ -245,173 +242,89 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         Files.writeString(place.resolve("differences.tsv"), "$STAND_IN\n")
     }
 
+    /** The same of the task signOrder: one neutral file for each model. */
+    private fun standInOrder() {
+        val (order, file) = module.resolve(ORDER) to "neutral file of ${image.pair.model}\n"
+        LocalRunner.wipe(order)
+        val draft = Files.writeString(Files.createDirectories(order.resolve("objects")).resolve("draft"), file)
+        Files.move(draft, draft.resolveSibling(look(draft).sha256))
+        Files.writeString(Files.createDirectory(order.resolve(image.pair.model)).resolve("order.tsv"), "neutral order of ${image.pair.model} ${image.made["version"]}\n")
+    }
+
     private fun check() {
-        val checked = checkResults(planned, handover.resolve("common"), handover.resolve("results"))
+        val checked = checkResults(planned, handover.resolve("common"), handover.resolve("results"), handover.resolve("waits"))
         Files.createDirectories(work)
         Table(RESULTS, planned.head + checked.outcomes.models.map { (name, seen) -> listOf("result", name, "${seen.outcome.status}", checked.made[name]?.runner ?: LATER) }).write(work.resolve("results/results.tsv"))
         page(report(planned.plan, checked), report(planned.plan, checked, open = true))
         for ((name, seen) in checked.outcomes.models) say("IMAGE CHECK $name ${seen.outcome.status} ${seen.outcome.reasons.joinToString(", ")}")
+        need(checked.waits.size + checked.images.size < planned.plan.images.size || checked.waits.isEmpty(), "${checked.waits.size} of ${planned.plan.images.size} images wait for their signature. The others are done, and nothing goes on before all are")
         need(checked.outcomes.outcome.status == Status.PASS, "not every image of the plan is there and right: ${checked.images.size} of ${planned.plan.images.size}. Nothing goes on from here")
         requireOneLiveImage(planned.plan, checked.images)
         val file = checked.table.write(work.resolve("accepted/accepted.tsv"))
+        for ((name, answer) in checked.answers) Files.copy(answer, file.resolveSibling("$name.tsv"))
         if (planned.plan.kind != Kind.CHECK) for (page in listOf("summary.md", "public.md"))
             Files.writeString(work.resolve(page), "\nTo release these images, start `release` in the public repository with the word `${Approval.word(run.id, file)}`.\n", java.nio.file.StandardOpenOption.APPEND)
         say("IMAGE CHECK PASS images=${checked.images.size} published=nothing")
     }
 
+    private fun stageName() = env["LUMEN_STAGE"]?.takeIf { it in Approval.STAGES } ?: refuse("a stage is ${Approval.STAGES.joinToString(", ")}")
+
     /**
-     * One stage of a release. First it asks who has let it go, see [Approval], and marks that as used. Then it does its own step for all images
-     * of the plan. Outside of a rehearsal every step ends with [LATER_STAGE]: nobody has connected one.
+     * The gate of one stage of a release. It asks who has let the stage go, see [Approval], whether these images could go out today, and whether this computer has what the
+     * stage needs. Then it marks the approval as used, and the programs of the release go on from here, see release.sh. A refusal has used nothing.
      */
     private fun stage(): List<String> {
-        val stage = env["LUMEN_STAGE"]?.takeIf { it in Approval.STAGES } ?: refuse("a stage is ${Approval.STAGES.joinToString(", ")}")
+        val stage = stageName()
         need(planned.plan.kind != Kind.CHECK, "a check build is never released")
-        need(run.attempt == 1, "a stage is not repeated: it needs a new approval, start release again")
+        need(run.attempt == 1, "a stage is not repeated: start release again")
         val approval = Approval(env)
         val who = approval.by(stage, planned.plan.run.id, accepted)
-        readAccepted(planned, accepted)
+        val images = readAccepted(planned, accepted)
+        today()
+        need(stage == Approval.TAKE || env["LUMEN_PUBLISH_TOKEN_FILE"]?.takeIf { it.isNotBlank() }?.let { Files.isRegularFile(Path.of(it)) } == true,
+            "publication is not connected: this computer has no LUMEN_PUBLISH_TOKEN_FILE, and nothing goes out")
+        val place = Path.of(env["LUMEN_RELEASES"]?.takeIf { it.isNotBlank() } ?: refuse("LUMEN_RELEASES of this runner is not set")).also { need(it.isAbsolute && Files.isDirectory(it, NOFOLLOW_LINKS), "the folder of the releases is missing or linked") }
+            .resolve(Approval.word(planned.plan.run.id, accepted))
+        if (stage == Approval.TAKE) lay(images, place) else need(Files.isRegularFile(place.resolve(MODELS), NOFOLLOW_LINKS), "the stage ${Approval.TAKE} has left nothing about these images on this computer")
         approval.use(stage, state)
         say("IMAGE APPROVED $stage by $who")
-        return listOf("approved by $who") + when (stage) {
-            "sign" -> sign()
-            "release" -> release()
-            "ota" -> ota()
-            else -> planned.plan.models.map(::catalog)
+        return listOf("approved by $who", "${images.size} images")
+    }
+
+    /** The accepted images as wave.py takes them: images/<pair>/system.img with the summary.tsv of each, one for a model, since one release is for all of its stocks. */
+    private fun lay(images: Map<String, Accepted>, place: Path) {
+        val models = planned.plan.images.groupBy { it.pair.model }
+        for ((model, own) in models) {
+            val first = images.getValue(own.first().pair.name)
+            need(own.all { images.getValue(it.pair.name).image == first.image }, "the stocks of $model have different images, and one release has one")
+            val name = own.first().pair.name
+            val to = Files.createDirectories(place.resolve("images").resolve(name))
+            // A stage that has waited for a signature finds its images here. They are compared again like new ones.
+            val file = to.resolve(IMAGE_FILE)
+            if (!Files.exists(file, NOFOLLOW_LINKS) || look(file) != first.image) copyOwn(name, first.image, file)
+            val answer = accepted.resolveSibling("$name.tsv")
+            need(look(answer).sha256 == first.answer, "the summary of $name is not the accepted one")
+            Files.copy(answer, to.resolve("summary.tsv"), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
         }
+        Files.writeString(place.resolve(MODELS), models.entries.joinToString("") { (model, own) -> "$model\t${own.first().made.getValue("version")}\n" })
+        say("IMAGE STAGE ${models.size} images are the accepted ones")
     }
 
-    /**
-     * The gate to a signature. It compares the bytes of every image with the accepted ones, asks whether they could go out today, and stops there: there is
-     * no key, no program that signs and no way to give it one. In a rehearsal it leaves a record of that name, so the stages behind it can be tried.
-     */
-    private fun sign(): List<String> {
-        val images = readAccepted(planned, accepted)
-        for ((name, seen) in images) ownCopy(name, seen) { } // whoever connects the signature signs in here, and only this file
-        say("IMAGE SIGN ${images.size} images are the accepted ones")
-        places(keep = false)
-        need(planned.plan.rehearsal, "signing is $LATER_STAGE: no key is connected, nothing is signed and nothing is published")
-        Table(SIGNED, planned.head + listOf(listOf("origin", NeutralInputs.MARK)) + images.map { (name, seen) -> listOf("signed", name, seen.sha256) }).write(work.resolve("signed/signed.tsv"))
-        return listOf("${images.size} images signed, rehearsal only")
-    }
-
-    /**
-     * Copies the image of [name] out of the store into a folder of this job, compares the copy, and gives only that to [use]. In the store other accounts write, so a file
-     * there could be another one a moment after it was compared. One image at a time: each takes a gigabyte.
-     */
-    private fun <T> ownCopy(name: String, seen: Seen, use: (Path) -> T): T {
+    /** Copies the image of [name] out of the store and compares the copy. In the store other accounts write, so a file there could be another one a moment after it was compared. */
+    private fun copyOwn(name: String, seen: Seen, to: Path) {
         val store = ImageStore.of(env) ?: refuse("LUMEN_IMAGE_STORE of this runner is not set")
         need(Files.exists(store.file(seen.sha256), NOFOLLOW_LINKS), "the image of $name is not in the store any more, make it again")
-        val own = handover.resolve("own-image").resolve("$name.img")
-        LocalRunner.wipe(own.parent)
-        Files.createDirectories(own.parent)
+        val draft = to.resolveSibling(".draft")
         try {
-            Files.copy(store.file(seen.sha256), own, NOFOLLOW_LINKS)
-            need(look(own) == seen, "the image of $name has another SHA-256 than the accepted one")
-            return use(own)
-        } finally { LocalRunner.wipe(own.parent) }
+            Files.copy(store.file(seen.sha256), draft, NOFOLLOW_LINKS, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            need(look(draft) == seen, "the image of $name has another SHA-256 than the accepted one")
+            Files.move(draft, to, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        } finally { Files.deleteIfExists(draft) }
     }
 
-    private fun signed(): Map<String, String> {
-        val table = Table.read(SIGNED, handover.resolve("signed/signed.tsv")).also(planned::owns)
-        need(table.one("origin") == NeutralInputs.MARK && planned.plan.rehearsal, "publication is $LATER_STAGE: nothing is connected that could publish")
-        return table.all("signed", 2).associate { it[0] to it[1] }.also { need(it == readAccepted(planned, accepted).mapValues { (_, seen) -> seen.sha256 }, "the signed images are not the accepted ones") }
-    }
-
-    /** The files for people. The queue is on this computer, so what could not be offered later is not published first. In a rehearsal it leaves only the record that they would be out. */
-    private fun release(): List<String> {
-        val images = signed()
-        places(keep = false)
-        Table(RELEASED, planned.head + listOf(listOf("origin", NeutralInputs.MARK)) + images.map { (name, sha) -> listOf("released", name, sha) }).write(work.resolve("released/released.tsv"))
-        return listOf("${images.size} files released, rehearsal only")
-    }
-
-    private fun released() = signed().also { made ->
-        need(Table.read(RELEASED, handover.resolve("released/released.tsv")).also(planned::owns).all("released", 2).associate { it[0] to it[1] } == made, "the released files are not the signed ones")
-    }
-
-    /**
-     * Takes a place in the queue of each model, hands the images in and publishes what is first. If that is still an earlier release, the job ends at once: the
-     * runner that it would hold is the one on which the earlier one has to go on. When something is refused, a place that led to no publication is given up.
-     */
-    private fun ota(): List<String> {
-        val made = released()
-        places(keep = false) // for every model first, because a place that is given up again is gone for these images
-        try {
-            places(keep = true)
-            for (model in planned.plan.models) {
-                OtaQueue.change(state, model) { it.ready(run.number, planned.plan.images.filter { image -> image.pair.model == model }.associate { image -> image.pair.stock to made.getValue(image.pair.name) }) }
-                serve(model)
-            }
-        } catch (refused: ImageRefused) { close(); throw refused }
-        return planned.plan.models.map { model ->
-            val queue = OtaQueue.change(state, model) { it }
-            val now = queue.turn(run.number)
-            val first = queue.first()?.number
-            need(now != Turn.STARTED, "start ${run.number} was published with an unknown result: a person has to look before anything is repeated")
-            "${queue.shown(run.number)}${if (now == Turn.READY) ", it goes out after start $first without another button" else ""}".also { if (now == Turn.READY) say("IMAGE OTA $it") }
-        }
-    }
-
-    /**
-     * Publishes the first form of the queue of [model] if it is ready, then the next one, until one is first that is not. Every job
-     * that ends a form calls this, so a form that was ready too early is not forgotten. Says whether something went out. Whoever connects
-     * a real publication has to keep the signed files of a form that is ready on this host too: here only their SHA-256 are kept.
-     */
-    private fun serve(model: String): Boolean {
-        var some = false
-        while (true) {
-            var next: Ticket? = null
-            val queue = OtaQueue.change(state, model) { old ->
-                next = old.first()?.takeIf { old.turn(it.number) == Turn.READY }
-                need(next == null || inputs.rehearsal, "publication is $LATER_STAGE: nothing is connected that could publish")
-                next?.let { old.start(it.number) } ?: old
-            }
-            val now = next ?: return some
-            // The confirmation is read back from the place of publication. Here that place is a directory of the rehearsal.
-            val made = queue.made(now.number)
-            val receipt = Table("publication-v1", listOf(listOf("origin", NeutralInputs.MARK), listOf("tag", queue.tag(now))) + made.map { (stock, image) -> listOf("image", stock, image) })
-            val file = receipt.write(state.root.resolve("publications/${queue.tag(now)}.tsv"))
-            say("IMAGE OTA ${OtaQueue.change(state, model) { it.confirm(now.number, look(file).sha256, made) }.shown(now.number)} rehearsal only")
-            some = true
-        }
-    }
-
-    private fun catalog(model: String): String {
-        released()
-        need(planned.plan.rehearsal, "the catalogue of Lumen Live is $LATER_STAGE: no real catalogue is connected")
-        val now = OtaQueue.change(state, model) { it }.turn(run.number)
-        if (now == Turn.READY) return "the catalogue of $model stays as it is, start ${run.number} is not published yet".also { say("IMAGE CATALOG $it") }
-        need(now == Turn.CONFIRMED, "no confirmed publication of $model in this run, the catalogue stays as it is")
-        return bring(model)
-    }
-
-    private fun bring(model: String): String {
-        val queue = OtaQueue.change(state, model) { it }
-        return state.locked("catalog") { place ->
-            val result = LiveSync(rules).run(LiveSync.read(place), queue) { LiveSync.write(place, it) }
-            "$model ${result.steps.map { it.javaClass.simpleName }} open=${result.open} rehearsal only".also { say("IMAGE CATALOG $it") }
-        }
-    }
-
-    /** A place that led to no publication is given up, and the release behind it goes on here. */
-    private fun close() {
-        val open = planned.plan.models.mapNotNull { model ->
-            fun OtaQueue.has() = tickets.any { it.number == run.number } // a form that was refused has no place everywhere
-            runCatching {
-                OtaQueue.change(state, model) { if (it.has()) it.close(run.number) else it }.let { if (it.has()) say("IMAGE CLOSE ${it.shown(run.number)}") }
-                if (serve(model)) bring(model)
-            }.exceptionOrNull()?.let { "$model ${it.message}" }
-        }
-        need(open.isEmpty(), open.joinToString("; ") { it.replace("BLOCKED: ", "") })
-    }
-
-    /** For a person who has looked: start NUMBER of this model has published nothing. What waits behind it goes on here. */
-    private fun queueClose() {
-        val number = option("imageTicket").toLongOrNull() ?: refuse("-PimageTicket is the number of a start")
-        need(options["imageLooked"] == "nothing-published", "-PimageLooked=nothing-published says that a person has looked")
-        val model = option("imageModel")
-        say("IMAGE CLOSE ${OtaQueue.change(state, model) { it.close(number, looked = true) }.shown(number)}")
-        if (serve(model)) bring(model)
+    private companion object {
+        /** Which models these images are of and their versions, for stage.py. */
+        const val MODELS = "models.tsv"
     }
 }
 

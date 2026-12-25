@@ -20,6 +20,7 @@ fun main(args: Array<String>) {
         when (name) {
             "matrixCheck" -> println("MATRIX CHECK stands in the build and is no job of this one")
             "fetchInputs+apps+gmsProps" -> apps(module)
+            "signOrder" -> job("imageStandIn", mapOf("imagePair" to "${options["model"]}-${options["stock"]}", "imageOrder" to "yes"))
             "image" -> { apps(module); job("imageStandIn", mapOf("imagePair" to "${options["model"]}-${options["stock"]}")) }
             else -> job(name, options)
         }

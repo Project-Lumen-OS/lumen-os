@@ -1,5 +1,6 @@
 name: image
-# Builds images from one commit: the plan, the parts that all images share, every image on its own runner, one report. There are two ways to start it.
+# Builds images from one commit: the plan, the parts that all images share, every image on its own runner, one report. The image of a beta or a stable is packed with signed files,
+# which the computer with the keys gives. That one is no runner, and no job waits for it, see signed.sh of image-plan. There are two ways to start this workflow.
 # By hand, only in the repository of the project: on its computers. The owner approves it in the environment lumen-build, and then the job lumen starts the form
 # of the private repository that has these computers, waits and shows its report.
 # By a call from a repository with runners of its own: ci/forms/image.yml of image-plan is the form that does it. Never add a runner of your own to a
@@ -185,6 +186,12 @@ jobs:
           github-token: ${{ github.token }}
           pattern: results
           path: ${{ runner.temp }}/handover/former/results
+      - name: Ask GitHub what is out
+        if: fromJSON(env.LUMEN_IMAGE_FORM).kind != 'check'
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: ./image-plan/ci/known.sh
       - name: Ask the tables of every model
         shell: bash
         run: ./image-plan/ci/step.sh :image-plan:matrixCheck
@@ -307,6 +314,18 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: if test -f image-plan/ci/bases.sh; then ./image-plan/ci/bases.sh "$PAIR"; else echo "this commit is older than the script, its base has to be in the store"; fi
+      # An older commit of main has no such script, and can still be built as a check.
+      - name: Take the signed files of a beta or a stable, or ask for them
+        shell: bash
+        run: if test -f image-plan/ci/signed.sh; then ./image-plan/ci/signed.sh "$PAIR"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: failure()
+        with:
+          name: waits-${{ matrix.pair }}
+          path: image-plan/build/image-run/waits
+          if-no-files-found: ignore
+          retention-days: 14
+          overwrite: true
       - name: Make the image
         shell: bash
         run: ./image-plan/ci/step.sh @image-plan/build/image-run/image.args
@@ -354,6 +373,10 @@ jobs:
         with:
           pattern: image-*
           path: ${{ runner.temp }}/handover/results
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: waits-*
+          path: ${{ runner.temp }}/handover/waits
       - name: Compare every result with the plan
         shell: bash
         run: ./image-plan/ci/step.sh :image-plan:imageCheck

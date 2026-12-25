@@ -4,15 +4,12 @@ package org.lumen.ci
 import java.nio.file.Files
 import java.nio.file.Path
 import org.lumen.imageplan.*
-import org.lumen.tracks.live.channelDeliveryCases
 import org.lumen.tracks.outcomes.main as outcomesTest
 import org.lumen.tracks.pool.main as poolTest
-import org.lumen.tracks.releasepick.LiveStarts
-import org.lumen.tracks.releasepick.releasePickCases
 
 val registryFile: Path = Path.of("registry.toml")
 
-private val groups = listOf("pool", "outcomes", "release-pick", "live-channels", "beta-candidates", "form", "sources", "scratch", "private-words")
+private val groups = listOf("pool", "outcomes", "beta-candidates", "form", "sources", "scratch", "private-words")
 
 fun main() {
     val done = mutableListOf<String>()
@@ -22,12 +19,6 @@ fun main() {
     done += "pool"
     listOf("scope", "selection", "required").forEach { outcomesTest(arrayOf(it)) }
     done += "outcomes"
-    // Which release Live gets, and from Beta to Stable in its catalog, both on normalized observations.
-    val starts = LiveStarts.load(registryFile, reg)
-    for ((group, cases) in listOf("release-pick" to releasePickCases(reg, starts), "live-channels" to channelDeliveryCases(reg, starts))) {
-        for ((name, case) in cases) runCatching(case).onFailure { throw IllegalStateException("$group $name", it) }
-        done += group
-    }
     // Never published, on hold, outside of the wave and excluded. ImageForm and the plan of the images refuse them by the same answer. The teaching tables
     // have a model for the decisions that no real one has today.
     val teaching = Planner.unreviewed(registryFile.resolveSibling("src/test/fixtures/registry/registry.toml")).registry

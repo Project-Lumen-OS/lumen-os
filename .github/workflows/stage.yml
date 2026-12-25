@@ -2,7 +2,8 @@ name: stage
 # One stage of a release on the computers of the project. Only a call starts it: ci/forms/stage.yml of image-plan is the form in the private repository.
 # That form names one full commit of this file, which the owner has looked at, and everything here is taken from that commit: a change of main alone changes no
 # rule of a release. It believes nothing that it is told. It asks GitHub which run made the images, and it asks this public repository whether the run
-# `approval` is release.yml of main for exactly these images, and whether the owner has let this stage go. One approval is good for one stage, once and for a day.
+# `approval` is release.yml of main for exactly these images, and whether the owner has let this stage go. One approval is good for one stage, once and for a day. A stage that
+# only waits for a signature gives it back. The computer with the keys is no runner and is never one: it takes the questions out of a folder and brings the answers.
 "on":
   workflow_call:
     inputs:
@@ -11,7 +12,7 @@ name: stage
         required: true
         type: string
       stage:
-        description: sign, release, ota or live-catalogue
+        description: take, release, ota or live-catalogue
         required: true
         type: string
       approval:
@@ -19,11 +20,7 @@ name: stage
         required: true
         type: string
       publish_runner:
-        description: The label of the one runner with the queues and the catalogue
-        required: true
-        type: string
-      signing_runner:
-        description: The label of the separate runner that signs
+        description: The label of the one runner that publishes. It keeps the work of the stages before
         required: true
         type: string
 permissions:
@@ -31,8 +28,8 @@ permissions:
   actions: read
 jobs:
   stage:
-    runs-on: ${{ fromJSON(format('["self-hosted","{0}"]', inputs.stage == 'sign' && inputs.signing_runner || inputs.publish_runner)) }}
-    timeout-minutes: 60
+    runs-on: ${{ fromJSON(format('["self-hosted","{0}"]', inputs.publish_runner)) }}
+    timeout-minutes: 340
     env:
       IMAGES: ${{ inputs.images }}
       LUMEN_STAGE: ${{ inputs.stage }}
@@ -99,34 +96,38 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: ./image-plan/ci/approval.sh
-      - name: Find what the stages before have left
-        id: before
+      - name: Ask whether the stages before were done
         shell: bash
         env:
           TOKEN: ${{ github.token }}
           COMMIT: ${{ job.workflow_sha }}
         run: ./image-plan/ci/before.sh
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        if: steps.before.outputs.signed
-        with:
-          run-id: ${{ steps.before.outputs.signed }}
-          github-token: ${{ github.token }}
-          name: signed
-          path: ${{ runner.temp }}/handover/signed
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        if: steps.before.outputs.released
-        with:
-          run-id: ${{ steps.before.outputs.released }}
-          github-token: ${{ github.token }}
-          name: released
-          path: ${{ runner.temp }}/handover/released
-      - name: Do the stage behind its approval
+      - name: Ask GitHub what is out
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: ./image-plan/ci/known.sh
+      - name: Let the stage in behind its approval
         shell: bash
         env:
           LUMEN_IMAGE_PLAN: ${{ steps.take.outputs.plan }}
           LUMEN_IMAGE_RUN: ${{ steps.take.outputs.run }}
           LUMEN_REVISION: ${{ steps.take.outputs.revision }}
         run: ./image-plan/ci/step.sh :image-plan:imageStage
+      - name: Do the stage
+        id: do
+        shell: bash
+        env:
+          LUMEN_REVISION: ${{ steps.take.outputs.revision }}
+        run: ./image-plan/ci/release.sh
+      - name: Give the approval back, because only a signature is missing
+        if: always() && steps.do.outputs.waits
+        shell: bash
+        env:
+          LUMEN_IMAGE_PLAN: ${{ steps.take.outputs.plan }}
+          LUMEN_IMAGE_RUN: ${{ steps.take.outputs.run }}
+          LUMEN_REVISION: ${{ steps.take.outputs.revision }}
+        run: ./image-plan/ci/step.sh :image-plan:imageStageBack
       - name: Show its answer
         if: always()
         shell: bash
@@ -140,17 +141,3 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
           overwrite: true
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: inputs.stage == 'sign'
-        with:
-          name: signed
-          path: image-plan/build/image-run/signed
-          if-no-files-found: error
-          retention-days: 14
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: inputs.stage == 'release'
-        with:
-          name: released
-          path: image-plan/build/image-run/released
-          if-no-files-found: error
-          retention-days: 14

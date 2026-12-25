@@ -8,8 +8,6 @@ import java.util.zip.ZipFile
 import org.lumen.imageplan.Target
 import org.lumen.tracks.imageanswers.IMAGE_DISK_MIB
 import org.lumen.tracks.pool.Demand
-import org.lumen.tracks.releasepick.ModelStock
-import org.lumen.tracks.releasepick.PublicationState
 
 /** What one image needs beside the sources: the disk that its first step asks for, and the heap of the packer. */
 internal val IMAGE_DEMAND = Demand(memoryMib = 3072, diskMib = IMAGE_DISK_MIB)
@@ -22,9 +20,6 @@ internal val SHARED_DEMAND = Demand(memoryMib = 3072, diskMib = 6144)
  * is [LATER] here, and the image says it.
  */
 internal data class PairFacts(val base: String, val baseSha256: String, val epoch: String, val uuid: String, val build: String)
-
-/** One known release. [version] is the full name of a beta, its number alone in an older list, or the three numbers of a Stable. [code] is what an installed Updater compares. */
-internal data class KnownRelease(val tag: String, val pair: ModelStock, val kind: Kind, val version: String, val code: Int?, val state: PublicationState)
 
 /**
  * The inputs of a rehearsal: neutral files in the place of everything that a checkout makes, so the whole workflow runs in seconds and without an image. pairs.tsv,

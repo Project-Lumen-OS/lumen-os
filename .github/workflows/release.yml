@@ -1,7 +1,7 @@
 name: release
-# The button for the images of a beta or a stable: sign, release, ota, live-catalogue. The owner approves each stage in its environment, and he sees in the title
-# of the run which images they are. Then the job starts that one stage on the computers of the project, which ask GitHub themselves about this approval, see
-# stage.yml. No stage is connected to a key, a place of publication or a real catalogue yet: each one ends with that refusal.
+# The button for the images of a beta or a stable, which are signed already: take, release, ota, live-catalogue. The owner approves each stage in its environment, and he sees in the title
+# of the run which images they are. Then the job starts that one stage on the computer of the project that publishes, which asks GitHub itself about this approval, see
+# stage.yml. A stage that needs a signature asks for it and ends. It is started again when the computer with the keys has answered.
 run-name: release ${{ inputs.images }}
 "on":
   workflow_dispatch:
@@ -14,8 +14,8 @@ run-name: release ${{ inputs.images }}
         description: The first stage. The stages before it have to be done
         required: true
         type: choice
-        options: [sign, release, ota, live-catalogue]
-        default: sign
+        options: [take, release, ota, live-catalogue]
+        default: take
 permissions:
   contents: read
 jobs:
@@ -32,10 +32,10 @@ jobs:
           test "$GITHUB_REF" = refs/heads/main || { echo "::error::a release starts only from main"; exit 1; }
           [[ $IMAGES =~ ^[0-9]{1,19}\.[0-9a-f]{40}$ ]] || { echo "::error::images is the number of a run, a dot and 40 signs of its digest, as its report has it"; exit 1; }
 
-  sign:
+  take:
     needs: [ask]
-    if: inputs.from == 'sign'
-    environment: lumen-sign
+    if: inputs.from == 'take'
+    environment: lumen-take
     runs-on: ubuntu-26.04
     timeout-minutes: 350
     steps:
@@ -47,11 +47,11 @@ jobs:
         env:
           LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
           IMAGES: ${{ inputs.images }}
-        run: ./image-plan/ci/lumen.sh stage.yml lumen-sign "images=$IMAGES" stage=sign "approval=$GITHUB_RUN_ID"
+        run: ./image-plan/ci/lumen.sh stage.yml lumen-take "images=$IMAGES" stage=take "approval=$GITHUB_RUN_ID"
 
   release:
-    needs: [ask, sign]
-    if: ${{ !cancelled() && needs.ask.result == 'success' && (needs.sign.result == 'success' || inputs.from == 'release') }}
+    needs: [ask, take]
+    if: ${{ !cancelled() && needs.ask.result == 'success' && (needs.take.result == 'success' || inputs.from == 'release') }}
     environment: lumen-release
     runs-on: ubuntu-26.04
     timeout-minutes: 350

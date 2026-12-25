@@ -76,8 +76,16 @@ private fun requireMade(image: PlannedImage, seen: Map<String, String?>, who: St
 /** The call that makes [image] from the checkout. Its packages come out of the build cache of the common job or are made again, and are compared behind it. */
 internal fun checkoutImage(planned: Planned, image: PlannedImage, common: Path): List<String> {
     readCommon(planned, image.abi, common)
-    val version = image.made.getValue("version")
-    return listOf(IMAGE_CALL, "-Pmodel=${image.pair.model}", "-Pstock=${image.pair.stock}") + if (Row.localVersion(version)) emptyList() else listOf("-PimageVersion=$version")
+    return listOf(IMAGE_CALL) + words(image)
+}
+
+private fun words(image: PlannedImage) = image.made.getValue("version").let { version -> listOf("-Pmodel=${image.pair.model}", "-Pstock=${image.pair.stock}") + if (Row.localVersion(version)) emptyList() else listOf("-PimageVersion=$version") }
+
+/** The call before that one for a beta or a stable: which of its files need a signature. Null for a check, whose image is an unsigned one. signed.sh starts it. */
+internal fun orderCall(image: PlannedImage, neutral: Boolean): List<String>? = when {
+    Row.localVersion(image.made.getValue("version")) -> null
+    neutral -> listOf(":image-plan:imageStandIn", "-PimagePair=${image.pair.name}", "-PimageOrder=yes")
+    else -> listOf(ORDER_CALL) + words(image)
 }
 
 /** Compares the neutral [inputs] of a rehearsal for [image] with the common part, as every computer does with its packages, and gives the call of the stand-in. */
@@ -121,6 +129,7 @@ private fun requireAnswer(image: PlannedImage, said: ImageAnswer, revision: Stri
     // Of a checkout the plan knows the name of the base alone. All images of one base are compared with each other later.
     fun later(fact: String, value: String?) = if (value != null && image.made[fact] == LATER) LATER else value
     requireMade(image, mapOf("base" to later("base", said.one(Row.BASE)?.singleOrNull()), "build" to later("build", said.one(Row.BUILD)?.singleOrNull()), "epoch" to epoch, "uuid" to uuid, "layer" to layer, "version" to version), "the answer names")
+    need((layer == "no" || Row.localVersion("$version")) == (said.one(Row.SIGNED) == null), "the answer is about an image ${if (said.one(Row.SIGNED) == null) "without signed files that has the version of a release" else "with signed files that is only a check"}")
     need((layer == "no" || Row.localVersion("$version")) == (said.one(Row.RELEASE_CANDIDATE) == null), "the answer names a version of a release without its decision, or a decision without such a version")
     need(said.one(Row.LAYER_SOURCE_COMMIT)?.singleOrNull() == if (layer == "no" || Row.localVersion("$version")) null else revision, "the answer names another source commit than the one of these sources, or none for a release")
 }
@@ -133,7 +142,7 @@ internal fun standInAnswer(image: PlannedImage, seen: Seen, revision: String, so
     fun made(row: Row) = row.row(image.made.getValue(row.word).let { if (it == LATER) some[row] ?: it else it })
     return ImageAnswer(listOf(Row.IMAGE_SUMMARY.row(1), Row.NOTE.row(STAND_IN), Row.PAIR.row(image.pair.name), Row.CONTAINER.row(image.container), Row.IMAGE.row(seen.sha256, seen.size),
         if (image.made["layer"] == "yes") Row.LAYER.row("neutral", "0".repeat(64)) else Row.LAYER.row(Row.NONE), Row.LAYER_VERSION.row(image.made.getValue("version"), "202601010000"),
-        made(Row.BASE), made(Row.EPOCH), made(Row.UUID), made(Row.BUILD)) + (if (Row.UUID in some) listOf(Row.UUID_SOURCE.row("neutral")) else emptyList()) + (if (image.made["layer"] != "yes" || Row.localVersion(image.made.getValue("version"))) emptyList() else listOf(Row.LAYER_SOURCE_COMMIT.row(revision), Row.RELEASE_CANDIDATE.row("neutral"))) +
+        made(Row.BASE), made(Row.EPOCH), made(Row.UUID), made(Row.BUILD)) + (if (Row.UUID in some) listOf(Row.UUID_SOURCE.row("neutral")) else emptyList()) + (if (image.made["layer"] != "yes" || Row.localVersion(image.made.getValue("version"))) emptyList() else listOf(Row.LAYER_SOURCE_COMMIT.row(revision), Row.SIGNED.row("0".repeat(64), "0".repeat(64)), Row.RELEASE_CANDIDATE.row("neutral"))) +
         listOf(Row.AUTHORIZATION.row(Row.NOT_GRANTED))).text()
 }
 
@@ -174,6 +183,9 @@ internal fun takeResult(planned: Planned, image: PlannedImage, rehearsal: Boolea
         listOf("made-by", if (standIn) "STAND-IN" else "image"), listOf("made-on", made.runner, "${made.attempt}", "${made.seconds}", "${made.tasks.made}", "${made.tasks.cached}", "${made.tasks.current}", made.kept)) + rows).also { it.write(place.resolve("result.tsv")) }
 }
 
+/** Why an image of a beta or a stable is not there yet, although nothing is wrong with it. */
+internal const val WAITS = "waits for its signature"
+
 private class ReadResult(val image: List<String>, val base: String, val made: MadeOn)
 
 private fun readResult(planned: Planned, image: PlannedImage, commonSha256: String, place: Path): ReadResult {
@@ -193,8 +205,8 @@ private fun readResult(planned: Planned, image: PlannedImage, commonSha256: Stri
     return ReadResult(listOf(image.pair.name, sha, size), said.one(Row.BASE)!!.single(), made)
 }
 
-/** Every image of the plan with what is known about it. The plan says what has to be there, not the files that happened to arrive. */
-internal class Checked(val outcomes: RunOutcomes, val images: List<List<String>>, val made: Map<String, MadeOn>, val table: Table)
+/** Every image of the plan with what is known about it. The plan says what has to be there, not the files that happened to arrive. [answers] has the summary of each image. */
+internal class Checked(val outcomes: RunOutcomes, val images: List<List<String>>, val made: Map<String, MadeOn>, val table: Table, val answers: Map<String, Path>, val waits: Set<String>)
 
 /** Where the result of each image lies. GitHub unpacks several artifacts into folders with their names, but a single one into [results] itself. */
 private fun placesOf(results: Path): Map<String, Path> = when {
@@ -203,8 +215,10 @@ private fun placesOf(results: Path): Map<String, Path> = when {
     else -> Files.list(results).use { it.toList() }.associateBy { "${it.fileName}" }
 }
 
-internal fun checkResults(planned: Planned, commons: Path, results: Path): Checked {
+/** [waiting] has a file for each image whose job has ended without the signed files, see signed.sh. One that was made since has a result, and that counts. */
+internal fun checkResults(planned: Planned, commons: Path, results: Path, waiting: Path? = null): Checked {
     val plan = planned.plan
+    val waits = waiting?.takeIf { Files.isDirectory(it, NOFOLLOW_LINKS) }?.let { filesOf(it).keys.map { name -> name.substringAfterLast('/') }.toSet() }.orEmpty()
     val expected = plan.images.associateBy { "image-${it.pair.name}" }
     val present = placesOf(results)
     need((present.keys - expected.keys).isEmpty(), "a result that the plan does not have")
@@ -213,16 +227,19 @@ internal fun checkResults(planned: Planned, commons: Path, results: Path): Check
     }
     val images = mutableListOf<List<String>>()
     val made = mutableMapOf<String, MadeOn>()
+    val answers = mutableMapOf<String, Path>()
     val bases = mutableMapOf<String, String>()
     val facts = expected.map { (place, image) ->
         val common = shared.getValue(image.abi).getOrNull()
         image.pair.name to mapOf("result" to when {
-            place !in present -> Outcome(Status.BLOCKED, listOf("no result from the image job"))
+            place !in present -> Outcome(Status.BLOCKED, listOf(if (image.pair.name in waits) WAITS else "no result from the image job"))
             common == null -> Outcome(Status.BLOCKED, listOf("no common part to compare with"))
             else -> try {
                 val read = readResult(planned, image, common, present.getValue(place))
                 need(bases.getOrPut(image.base) { read.base } == read.base, "made on another base ${image.base} than the images before it")
-                images += read.image
+                val answer = present.getValue(place).resolve(SUMMARY)
+                images += read.image + look(answer).sha256
+                answers[image.pair.name] = answer
                 made[image.pair.name] = read.made
                 Outcome(Status.PASS)
             }
@@ -231,7 +248,7 @@ internal fun checkResults(planned: Planned, commons: Path, results: Path): Check
     }.toMap()
     val outcomes = summarizeOutcomes(plan.images.associate { it.pair.name to mapOf("image" to Stage(setOf("result"), setOf("common-${it.abi}"))) }, facts,
         shared.map { (abi, seen) -> "common-$abi" to (if (seen.isSuccess) Outcome(Status.PASS) else Outcome(Status.FAIL, listOf("${seen.exceptionOrNull()?.message}"))) }.toMap())
-    return Checked(outcomes, images, made, Table(ACCEPTED, planned.head + images.map { listOf("image") + it }))
+    return Checked(outcomes, images, made, Table(ACCEPTED, planned.head + images.map { listOf("image") + it }), answers, expected.values.filter { "image-${it.pair.name}" !in present && it.pair.name in waits }.map { it.pair.name }.toSet())
 }
 
 /** Lumen Live has one image for all stocks of a model. Stocks with different ones are named here, before anybody is asked to sign. */
@@ -241,10 +258,13 @@ internal fun requireOneLiveImage(plan: ImagePlan, images: List<List<String>>) {
         need(own.map { shas[it.pair.name] }.distinct().size == 1, "Lumen Live shows one image for all stocks of $model, and ${own.joinToString(" ") { it.pair.stock }} have different ones")
 }
 
-internal fun readAccepted(planned: Planned, file: Path): Map<String, Seen> {
+/** One image that the report has accepted, and the SHA-256 of its summary.tsv, which says what is in it and by whom it is signed. */
+internal data class Accepted(val image: Seen, val answer: String)
+
+internal fun readAccepted(planned: Planned, file: Path): Map<String, Accepted> {
     val table = Table.read(ACCEPTED, file)
     planned.owns(table)
-    return table.all("image", 3).associate { (pair, sha, size) -> pair to Seen(sha, size.toLong()) }
+    return table.all("image", 4).associate { (pair, sha, size, answer) -> pair to Accepted(Seen(sha, size.toLong()), answer) }
         .also { need(it.keys == planned.plan.images.map { image -> image.pair.name }.toSet(), "not every image of the plan was accepted") }
 }
 
@@ -277,7 +297,8 @@ internal fun report(plan: ImagePlan, checked: Checked?, open: Boolean = false): 
         }.orEmpty()
         line(listOf(name) + built + if (may) listOf(image.beta, image.stable, image.ways.joinToString(" ") { it.name.lowercase() }.ifEmpty { "-" }) else emptyList())
     }
-    if (!plan.rehearsal) appendLine("\nEvery image is local and unsigned. Nothing here signs or publishes one, whatever version it has inside.")
+    if (!plan.rehearsal) appendLine(if (plan.kind == Kind.CHECK) "\nEvery image is local and unsigned. Nothing here signs or publishes one." else "\nEvery image is packed with files that the computer with the keys has signed. Nothing here publishes one.")
+    checked?.waits?.takeIf { it.isNotEmpty() }?.let { appendLine("\n${it.size} of them wait for their signature: ${it.sorted().joinToString(" ")}. Start `sign_job.py` on the computer with the keys, and then `Re-run failed jobs` here.") }
     for (image in plan.images) image.made["version"]?.takeIf { it != "-" && !Row.localVersion(it) }?.let { appendLine("* ${image.pair.name} has the version $it inside, as a candidate") }
     if (plan.left.isNotEmpty()) appendLine("\nLeft out:")
     for ((pair, reason) in plan.left) appendLine("* ${pair.name}: $reason")

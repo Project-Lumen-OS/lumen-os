@@ -12,7 +12,8 @@ internal val NEUTRAL_PAIRS = mapOf("g0111-v1.3.38" to "arm64", "g0082-v6.15.58" 
 
 /**
  * CHECKOUT PLACE GRADLE FORM REAL RELEASE REVISION: one start of image.yml on this machine, with a Gradle process for every step. With RELEASE = yes every
- * stage of a release of its images follows. With REAL = yes the tasks of the checkout make everything, else the inputs are neutral.
+ * stage of a release of its images follows, but for its programs. With REAL = yes the tasks of the checkout make everything, else the inputs are neutral. A real beta ends
+ * where it needs its signature.
  */
 fun main(args: Array<String>) {
     val (source, place, gradle, form) = args
@@ -20,6 +21,7 @@ fun main(args: Array<String>) {
     val root = Path.of(place)
     try {
         need("GITHUB_ACTIONS" !in System.getenv(), "a rehearsal is for a machine of ours, not for GitHub Actions")
+        need(release != "yes" || real != "yes", "the stages of a release are rehearsed with neutral files alone: with real images their programs would publish")
         need(root.isAbsolute && Files.notExists(root) && Files.isDirectory(root.parent) && root.parent.toRealPath() == root.parent, "the rehearsal needs a new place")
         Files.createDirectory(root)
         val inputs = if (real == "yes") null else LocalRunner.neutralInputs(Files.createDirectory(root.resolve("inputs")), NEUTRAL_PAIRS)

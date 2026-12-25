@@ -110,7 +110,7 @@ internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val
         val inside = if (inputs.rehearsal || facts == null || unbuildable.isNotEmpty()) null else inputs.version(row.key.name)
         fun other(fits: (String) -> Boolean, wanted: String) = if (inside == null || fits(inside)) emptyList() else listOf("registry.toml gives its image the version $inside, not $wanted")
         fun asked(kind: Kind) = form.version.takeIf { form.kind == kind }
-        fun channel(kind: Kind) = channelReasons(releases, row.key, kind, asked(kind), ImageVersion(row.profile, null))
+        fun channel(kind: Kind) = channelReasons(releases, row.profile, kind, asked(kind), inside.takeIf { form.kind == kind && it != LOCAL })
         val beta = if (id in betas || never.isNotEmpty()) emptyList() else listOf("outside of the betas")
         val stable = if (row.key in admitted) emptyList() else listOf("no confirmed Stable policy")
         return Answer(row, unbuildable, mapOf(

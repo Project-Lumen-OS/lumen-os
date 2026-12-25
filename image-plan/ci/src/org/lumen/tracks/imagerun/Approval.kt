@@ -51,17 +51,24 @@ internal class Approval(private val env: Map<String, String>, private val people
         return people.firstOrNull { one -> users.any { it.text("id") == "${one.id}" && it.text("login").equals(one.login, ignoreCase = true) } }?.login ?: refuse("${environment(stage)} was approved by nobody who may do that")
     }
 
-    /** Marks this approval of [stage] as used, for good and before anything is done with it. */
+    private fun mark(place: Path, stage: String) = place.resolve("${given("LUMEN_APPROVAL").also { need(it.matches(Regex("[0-9]{1,19}")), "LUMEN_APPROVAL is the number of a run") }}.$stage.tsv")
+
+    /** Marks this approval of [stage] as used, before anything is done with it. */
     fun use(stage: String, state: HostState) = state.locked("approvals") { place ->
-        val mark = place.resolve("${given("LUMEN_APPROVAL").also { need(it.matches(Regex("[0-9]{1,19}")), "LUMEN_APPROVAL is the number of a run") }}.$stage.tsv")
+        val mark = mark(place, stage)
         need(Files.notExists(mark), "this approval of ${environment(stage)} was used already: start release again")
         Table("approval-v1", listOf(listOf("stage", stage), listOf("used", "${now()}"))).write(mark)
     }
 
+    /** The stage waits for a signature and goes on later with the same approval, for the rest of its day. Its programs know what they have done and do nothing twice. */
+    fun back(stage: String, state: HostState) = state.locked("approvals") { place -> need(Files.deleteIfExists(mark(place, stage)), "this approval of ${environment(stage)} was not in use") }
+
     companion object {
         /** Who may let a release go. Whoever changes this changes a file of main, and the form of the private repository goes on with the commit that it names. */
         val APPROVERS = listOf(Approver("kmuradoff", 33734321))
-        val STAGES = listOf("sign", "release", "ota", "live-catalogue")
+        val STAGES = listOf("take", "release", "ota", "live-catalogue")
+        /** The one stage that leaves everything on its computer. */
+        const val TAKE = "take"
         val VALID: Duration = Duration.ofHours(24)
         /** The clock of this computer may be a little behind that of GitHub. */
         private val SKEW: Duration = Duration.ofMinutes(10)
@@ -69,8 +76,8 @@ internal class Approval(private val env: Map<String, String>, private val people
         private const val SIGNS = 40
 
         fun environment(stage: String) = "lumen-$stage"
-        /** The stages that have to be done before [stage] and leave it a record. */
-        fun before(stage: String): List<String> = when (stage) { "sign" -> emptyList(); "release" -> listOf("sign"); else -> listOf("sign", "release") }
+        /** The stages that have to be done before [stage]. */
+        fun before(stage: String): List<String> = when (stage) { TAKE -> emptyList(); "release" -> listOf(TAKE); else -> listOf(TAKE, "release") }
 
         /** How a person names the images of one run: its number and the digest of the plan and of every accepted image with its SHA-256. */
         fun word(images: String, accepted: Path): String = "$images.${look(accepted).sha256.take(SIGNS)}"

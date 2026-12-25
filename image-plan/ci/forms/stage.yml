@@ -1,7 +1,7 @@
 name: Lumen stage
-# One stage of a release: sign, release, ota or live-catalogue. The button is release in the public repository, which starts this after the approval of its owner.
+# One stage of a release: take, release, ota or live-catalogue. The button is release in the public repository, which starts this after the approval of its owner.
 # By hand it does the same, for as long as that button has no token: the approval is the number in the address of the run of release, and no other word opens a
-# stage. Nothing is connected yet, each stage ends with that refusal.
+# stage. A stage that waits for a signature is started again with the same approval, which is good for a day.
 run-name: ${{ inputs.stage }} ${{ inputs.images }}
 "on":
   workflow_dispatch:
@@ -14,7 +14,7 @@ run-name: ${{ inputs.stage }} ${{ inputs.images }}
         description: The stage that was approved
         required: true
         type: choice
-        options: [sign, release, ota, live-catalogue]
+        options: [take, release, ota, live-catalogue]
       approval:
         description: The number in the address of the run of release in the public repository
         required: true
@@ -31,4 +31,3 @@ jobs:
       stage: ${{ inputs.stage }}
       approval: ${{ inputs.approval }}
       publish_runner: lumen-infra-publish
-      signing_runner: lumen-infra-signing

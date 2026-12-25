@@ -46,10 +46,11 @@ internal data class LocalStage(val images: Long, val stage: String, val approval
  * project, that one runs here at once.
  *
  * [gradle] is a Gradle distribution or, for the quick test, a stand-in for one. [spoil] may damage what was handed over, after each job. Without [inputs] the
- * checkout is the input.
+ * checkout is the input. With neutral ones the computer with the keys is [neutralSigner], which answers as soon as somebody asks unless [signs] says that nobody has started it,
+ * and in the place of stage.py stands a program that only says what it was started with.
  */
 internal class LocalRunner(private val source: Path, private val place: Path, private val gradle: Path, private val inputs: Path?, private val parallel: Int,
-    private val extra: Map<String, String> = emptyMap(), private val say: (String) -> Unit = {}, private val spoil: (String, Path) -> Unit = { _, _ -> }) {
+    private val extra: Map<String, String> = emptyMap(), private val say: (String) -> Unit = {}, private val signs: () -> Boolean = { true }, private val spoil: (String, Path) -> Unit = { _, _ -> }) {
     class Ran(val results: Map<String, String>, val log: List<String>, val artifacts: Path, val hosts: Map<String, String>)
 
     private val planner = Planner.load(source.resolve("image-plan/registry.toml"))
@@ -57,6 +58,9 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
     // The runs here are none of GitHub Actions, wherever this program itself runs: its own test runs there too.
     private val pool = inputs?.let { NeutralInputs(it, emptyMap()).pool.map { host -> host.copy(slots = 1) } } ?: emptyList()
     private val store = Files.createDirectories(place.resolve("store"))
+    private val questions = Files.createDirectories(place.resolve("handover"))
+    private val releases = Files.createDirectories(place.resolve("releases"))
+    private val token = Files.writeString(place.resolve("neutral-token"), "neutral\n")
     private val log = java.util.Collections.synchronizedList(mutableListOf<String>())
     private fun note(line: String) { log += line; say(line) }
 
@@ -82,12 +86,12 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         val caller = ImageCaller(Files.readString(source.resolve(STAGE_FORM)))
         val form = Workflow.pressed(caller.fields, mapOf("images" to (asked.word ?: word(asked.images)), "stage" to asked.stage, "approval" to "${asked.approval}"))
         val ran = Begun(Workflow(Files.readString(source.resolve(STAGE))), caller.given(form), mapOf("run_id" to "${STAGES + number}"), number, asked.attempt, artifacts("stage-$number"), revision, stage = asked).upTo(null)
-        if (ran.results.values.all { it == "success" }) stages += "${asked.stage} ${form["images"]}" to STAGES + number
+        if (ran.results.values.all { it == "success" }) stages += "${asked.stage} ${form["images"]}"
         return ran
     }
 
     /** The runs of the stages that ended well, by the title that GitHub would give them. */
-    private val stages = mutableListOf<Pair<String, Long>>()
+    private val stages = mutableListOf<String>()
     private fun word(images: Long) = artifacts("$images").resolve("accepted/accepted.tsv").let { if (Files.exists(it)) Approval.word("${RUN + images}", it) else "${RUN + images}.${"0".repeat(40)}" }
     private fun artifacts(name: String): Path = Files.createDirectories(place.resolve("artifacts-$name"))
     /** The next number of its kind here, also when another runner has begun in the same place. */
@@ -190,12 +194,10 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                     val uses = step["uses"] as? String
                     when {
                         // These ask git or GitHub, and here is neither.
-                        name in listOf("Only the main form", "Only a commit of main", "Only main of the project", "Only main of the project and one whole word", "Only images of a commit of main", "Ask GitHub which run made the images", "Get the base of the project") -> Unit
+                        name in listOf("Only the main form", "Only a commit of main", "Only main of the project", "Only main of the project and one whole word", "Only images of a commit of main", "Ask GitHub which run made the images", "Get the base of the project", "Ask GitHub what is out") -> Unit
                         name == "Name the commit" -> steps[step["id"] as String] = mapOf("revision" to revision)
                         name == "Ask the public repository about the approval" -> later["LUMEN_APPROVAL_PLACE"] = "${answers(Files.createDirectories(temp.resolve("approval")), stage!!, revision, given.getValue("images"))}"
-                        name == "Find what the stages before have left" -> steps[step["id"] as String] = Approval.before(stage!!.stage).associate { before ->
-                            (if (before == "sign") "signed" else "released") to "${stages.lastOrNull { it.first == "$before ${given["images"]}" }?.second ?: refuse("the stage $before was not done for these images")}"
-                        }
+                        name == "Ask whether the stages before were done" -> for (before in Approval.before(stage!!.stage)) need("$before ${given["images"]}" in stages, "the stage $before was not done for these images")
                         name == "Start it on the computers of the project and show its report" -> startImages(FlatJson(Expression.fill((step["env"] as Map<*, *>)["LUMEN_START"] as String, seen(true))).parse().mapValues { "${it.value}" })
                         name == "Start the stage on the computers of the project" -> Regex("lumen\\.sh stage\\.yml (\\S+) .*stage=(\\S+)").find("${step["run"]}")!!.destructured.let { (environment, stage) ->
                             need(environment == job.environment && environment == Approval.environment(stage), "the job ${job.name} starts another stage than the one that was approved")
@@ -208,11 +210,20 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                         step["run"] != null -> {
                             val said = temp.resolve("said-${steps.size}-${step["id"] ?: "step"}")
                             val own = (step["env"] as? Map<*, *>).orEmpty().entries.associate { "${it.key}" to Expression.fill("${it.value}", seen(true)) }
-                            bash(Expression.fill(step["run"] as String, seen(true)), checkout, common + own + listOfNotNull(inputs?.let { "LUMEN_IMAGE_INPUTS" to "$it" } ?: ("LUMEN_IMAGE_REHEARSAL" to "yes"), if (button) null else "LUMEN_IMAGE_STORE" to "$store") +
+                            val whole = common + own + listOfNotNull(inputs?.let { "LUMEN_IMAGE_INPUTS" to "$it" } ?: ("LUMEN_IMAGE_REHEARSAL" to "yes"), if (button) null else "LUMEN_IMAGE_STORE" to "$store", "LUMEN_HANDOVER" to "$questions", "GITHUB_ENV" to "${temp.resolve("github-env")}") +
+                                // Only the neutral stage.py gets a place and a token: nobody publishes from a rehearsal.
+                                (if (inputs == null) emptyMap() else mapOf("LUMEN_RELEASES" to "$releases", "LUMEN_PUBLISH_TOKEN_FILE" to "$token")) +
                                 mapOf("GITHUB_RUN_ID" to github.get("run_id").asString, "GITHUB_RUN_NUMBER" to "$number", "GITHUB_RUN_ATTEMPT" to "$attempt", "LUMEN_REVISION" to revision, "GITHUB_REF" to "refs/heads/main",
                                     "GITHUB_OUTPUT" to "$said", "GITHUB_STEP_SUMMARY" to "${home.resolve("summary-$number.md")}", "RUNNER_TEMP" to "$temp", "LUMEN_IMAGE_STATE" to "$state",
-                                    "LUMEN_IMAGE_RUNNER" to if (host.matches(NeutralInputs.RUNNER)) host else pool.firstOrNull()?.id ?: "r_1", "LUMEN_GRADLE_HOME" to "$gradle") + later + extra, job.minutes)
-                            (step["id"] as? String)?.let { id -> steps[id] = if (Files.exists(said)) Files.readAllLines(said).associate { it.substringBefore('=') to it.substringAfter('=') } else emptyMap() }
+                                    "LUMEN_IMAGE_RUNNER" to if (host.matches(NeutralInputs.RUNNER)) host else pool.firstOrNull()?.id ?: "r_1", "LUMEN_GRADLE_HOME" to "$gradle") + later + extra
+                            fun run() = bash(Expression.fill(step["run"] as String, seen(true)), checkout, whole, job.minutes)
+                            try {
+                                // Between two starts of a job somebody goes to the computer with the keys. Here that is at once.
+                                if (inputs != null && "signed.sh" in "${step["run"]}" && signs()) runCatching(::run).onFailure { neutralSigner(questions); run() } else run()
+                            } finally {
+                                // As on GitHub, a step that fails keeps the outputs that it has written before.
+                                (step["id"] as? String)?.let { id -> steps[id] = if (Files.exists(said)) Files.readAllLines(said).associate { it.substringBefore('=') to it.substringAfter('=') } else emptyMap() }
+                            }
                         }
                         else -> refuse("the rehearsal has nothing for the step $name")
                     }
@@ -238,11 +249,13 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
             Files.createDirectories(copy.parent)
             Files.write(copy, bytes)
         }
+        if (inputs != null) Files.writeString(checkout.resolve("tools/release/stage.py"), NEUTRAL_STAGE)
         Files.list(checkout.resolve("image-plan/ci")).use { it.toList() }.filter { "$it".endsWith(".sh") }.forEach { it.toFile().setExecutable(true) }
     }
 
     private fun upload(checkout: Path, with: Map<String, String>, artifacts: Path) {
         val from = checkout.resolve(with.getValue("path")) // an absolute path stays what it is
+        if (Files.notExists(from, NOFOLLOW_LINKS) && with["if-no-files-found"] == "ignore") return
         need(Files.exists(from, NOFOLLOW_LINKS), "there is nothing to hand over as ${with["name"]}")
         val to = artifacts.resolve(with.getValue("name"))
         need(Files.notExists(to) || with["overwrite"] == "true", "an artifact with the name ${with["name"]} is there already")
@@ -300,7 +313,41 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         private const val COMMON = "lumen-infra-common"
         private const val RUN = 9000L
         private const val STAGES = 9_500_000L
-        private val SHOWN = listOf("IMAGE ", "MATRIX STAGE ")
+        private val SHOWN = listOf("IMAGE ", "MATRIX STAGE ", "STAGE ", "SIGNATURE_")
+
+        /** stage.py without a release: it says with what it was started. The first start of a stage that the file `waits` of the releases names waits for a signature. */
+        private val NEUTRAL_STAGE = """
+            import os, sys
+            stage, releases, word, handover, commit, report = sys.argv[1:]
+            with open(os.path.join(releases, word, "models.tsv")) as f:
+                models = " ".join(line.strip().replace("\t", " ") for line in f)
+            images = sorted(os.listdir(os.path.join(releases, word, "images")))
+            waits = os.path.join(releases, "waits-" + stage)
+            token = "with a token" if os.environ.get("GH_TOKEN") else "without a token"
+            print("STAGE %s %s %s: %s, images %s" % (stage, "waits" if os.path.exists(waits) else "done", token, models, " ".join(images)))
+            with open(report, "w") as f:
+                f.write("* %s\n" % ("waits for the signature" if os.path.exists(waits) else "done"))
+            if os.path.exists(waits):
+                os.remove(waits)
+                sys.exit(3)
+        """.trimIndent() + "\n"
+
+        /** Answers every question in [place] with neutral bytes, in the form of tools/sign/handover.py. The computer with the keys would sign them. */
+        fun neutralSigner(place: Path) {
+            for (folder in Files.list(place).use { it.toList() }.filter { !"${it.fileName}".startsWith(".") && Files.notExists(it.resolve("answer.tsv")) }) {
+                val order = filesOf(folder.resolve("ask")).keys.single { it.endsWith("/order.tsv") }
+                val signed = filesOf(folder.resolve("ask")).filterKeys { it != order }.map { (name, file) ->
+                    val to = Files.createDirectories(folder.resolve("answer/objects")).resolve(file.fileName)
+                    Files.writeString(to, Files.readString(file) + "signed\n")
+                    listOf("system/$name", "${file.fileName}", look(to).sha256, "${Files.size(to)}")
+                }
+                val table = listOf(listOf("lumen-signed", "1"), listOf("order", look(folder.resolve("ask").resolve(order)).sha256), listOf("path", "unsigned", "signed", "size")) + signed
+                Files.writeString(Files.createDirectories(folder.resolve("answer").resolve(order).parent).resolve("order.tsv"), table.joinToString("") { it.joinToString("\t", postfix = "\n") })
+                val files = filesOf(folder.resolve("answer")).map { (name, file) -> look(file).let { listOf("file", name, it.sha256, "${it.size}") } }
+                val answer = listOf(listOf("lumen-sign-answer", "1"), listOf("job", look(folder.resolve("job.tsv")).sha256)) + files + listOf(listOf("END", "${files.size}"))
+                Files.writeString(folder.resolve("answer.tsv"), answer.joinToString("") { it.joinToString("\t", postfix = "\n") })
+            }
+        }
 
         fun copy(from: Path, to: Path) = Files.walk(from).use { all -> all.forEach { file -> to.resolve("${from.relativize(file)}").let { if (Files.isDirectory(file)) Files.createDirectories(it) else Files.copy(file, it) } } }
 
@@ -334,7 +381,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                 listOf(pair, base, look(root.resolve("bases/$base/system.img")).sha256, "1230768000", "00000000-0000-0000-0000-000000000001", "neutral", "1.0.10-beta1")
             }).joinToString("") { it.joinToString("\t", postfix = "\n") })
             put("pool.tsv", "runner\tslots\tmemory-mib\tdisk-mib\n" + (1..3).joinToString("") { "r_$it\t1\t16000\t$disk\n" })
-            put("releases.tsv", (listOf("tag\tmodel\tstock\tkind\tversion\tcode\tstate") + releases).joinToString("") { "$it\n" })
+            put("releases.tsv", (listOf("tag\tmodel\tversion\tstate") + releases).joinToString("") { "$it\n" })
             return root
         }
     }

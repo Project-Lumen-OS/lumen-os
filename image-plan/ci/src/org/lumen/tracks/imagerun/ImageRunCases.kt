@@ -14,8 +14,6 @@ import org.lumen.imageplan.Mark
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.ReleaseVersion
 import org.lumen.imageplan.Verdict
-import org.lumen.tracks.live.ClientView
-import org.lumen.tracks.live.LiveStep
 import org.lumen.tracks.outcomes.Status
 import org.lumen.tracks.pool.Demand
 import org.lumen.tracks.pool.PoolPlanner
@@ -23,10 +21,8 @@ import org.lumen.tracks.pool.Reason
 import org.lumen.tracks.pool.ModelStock as PoolPair
 import org.lumen.tracks.releasepick.LiveStarts
 import org.lumen.tracks.releasepick.ModelStock
-import org.lumen.tracks.releasepick.PublicationState
 import org.lumen.tracks.releasepick.StableVersion
 import org.lumen.tracks.releasepick.StartSource
-import org.lumen.tracks.releasepick.codeOf
 import org.lumen.tracks.releasepick.hasTrial
 
 private lateinit var source: Path
@@ -63,7 +59,6 @@ private fun allowing(model: String, vararg entries: String): Planner {
         .joinToString("\n") { if (it == "[model_$model]" && entries.isNotEmpty()) "$it\ncandidates = [${entries.joinToString { entry -> "'$entry'" }}]" else it }
     return Planner.parse(text, Files.readString(module.resolve("revisions.tsv")), Files.readString(module.resolve("app-operations.tsv"))).also { check(it.registry.profiles.getValue(model).candidates.size == entries.size) }
 }
-private fun inside(model: String, name: String?) = ImageVersion(registry.profiles.getValue(model), name)
 
 /** Neutral inputs for every pair that is not held, so that only the rules decide. */
 private val everything by lazy {
@@ -82,16 +77,16 @@ private fun checkoutEnv(root: Path, known: List<String>): Map<String, String> {
     val pool = Files.createDirectories(root.resolve("pool"))
     Files.writeString(pool.resolve("r_1.tsv"), "runner\tseen\tslots\tmemory-mib\tdisk-mib\tfree-disk-mib\tbases\nr_1\t${Instant.now().epochSecond}\t1\t16000\t100000\t100000\t-\n")
     val releases = root.resolve("releases.tsv")
-    if (Files.notExists(releases)) Files.writeString(releases, (listOf("tag\tmodel\tstock\tkind\tversion\tcode\tstate") + known).joinToString("") { "$it\n" })
-    return mapOf("LUMEN_IMAGE_POOL" to "$pool", "LUMEN_IMAGE_RELEASES" to "$releases")
+    if (Files.notExists(releases)) Files.writeString(releases, (listOf("tag\tmodel\tversion\tstate") + known).joinToString("") { "$it\n" })
+    return mapOf("LUMEN_IMAGE_POOL" to "$pool", "LUMEN_KNOWN_RELEASES" to "$releases")
 }
 private fun rules(admitted: Set<ModelStock> = emptySet()) = Rules(planner, emptyMap(), admitted, starts)
 /** The stocks that the registry has for a model today. A case says what holds for the ones that it is about, and one more changes nothing. */
 private fun stocks(model: String) = registry.profiles.getValue(model).versions
 /** The same ones by their row in live-starts.tsv: with one, and without. */
 private fun live(model: String) = stocks(model).partition { Way.LIVE in waysOf(planner, starts, registry.plan(model, it)) }
-private fun release(tag: String, pair: String, kind: String, version: String, code: String = "-", state: String = "PUBLISHED") =
-    listOf(tag, pair.substringBefore('-'), pair.substringAfter('-'), kind, version, code, state).joinToString("\t")
+/** One version as known.py has it. */
+private fun release(tag: String, model: String, state: String = "out") = listOf(tag, model, Regex("[0-9]+\\.[0-9]+\\.[0-9]+.*").find(tag)!!.value, state).joinToString("\t")
 private fun plan(raw: String, given: NeutralInputs, admitted: Set<ModelStock> = emptySet()) = planImages(rules(admitted), read(raw), given, run)
 private fun ImagePlan.names() = images.map { it.pair.name }.toSet()
 
@@ -176,7 +171,7 @@ private fun answers() {
     // Buildable is not publishable. A check says both and publishes nothing.
     same(row("g0058-v1.7.116").beta, "no: outside of the betas")
     for (pair in listOf("g0153-v6.9.26", "kd11cn-1.1.52.6")) same(row(pair).run { beta to stable.startsWith("no: ") }, "yes" to true)
-    same(row("g0111-v1.3.38").run { beta to stable }, "yes" to "no: no confirmed Stable policy, no published beta of this pair that a Stable could follow")
+    same(row("g0111-v1.3.38").run { beta to stable }, "yes" to "no: no confirmed Stable policy, no published beta that a Stable could follow")
     check(all.images.all { it.ways.isEmpty() && it.stable.startsWith("no: ") })
     // A beta of all is every pair but those outside of the betas, those that are never published and those without a way of delivery.
     val betas = registry.planned().filter { it.profile.decision != Decision.OUTSIDE_WAVE && it.profile.decision != Decision.NEVER_PUBLISHED && waysOf(planner, starts, it).isNotEmpty() }
@@ -210,8 +205,8 @@ private fun answers() {
 
     // Real images are made from the checkout. A model needs its recipe there, and a rehearsal its neutral files.
     val recipes = mapOf("g0111" to Recipe("arm64"), "g0100" to Recipe("g0155"))
-    fun real(raw: String, by: Planner = allowing("g0111"), known: Map<String, Recipe> = recipes, admitted: Set<ModelStock> = emptySet()) =
-        planImages(Rules(by, known, admitted, starts), read(raw), checkout(by, known), run)
+    fun real(raw: String, by: Planner = allowing("g0111"), known: Map<String, Recipe> = recipes, admitted: Set<ModelStock> = emptySet(), out: List<String> = emptyList()) =
+        planImages(Rules(by, known, admitted, starts), read(raw), checkout(by, known, out), run)
     same(real(form("g0111", "v1.3.38")).images.single().run { listOf(pair.name, base, made["base"], made["version"]) }, listOf("g0111-v1.3.38", "arm64", LATER, LOCAL))
     refused("g0082-v6.15.58: no recipe of its system layer in the sources") { real(form("g0082", "v6.15.58")) }
     same(real(form("all")).run { images.map { it.pair.model }.toSet() to (images.size + left.size) }, recipes.keys to registry.matrix().size)
@@ -220,13 +215,15 @@ private fun answers() {
     same(real(form("all"), planner, recipesOf(module.resolve("layer"))).images.size, registry.planned().size)
     // A checking build is always 0.0.0. A release has the version that registry.toml allows for this stock, and nothing else can give it one.
     val admitted = setOf(ModelStock("g0111", "v1.3.38"))
-    fun says(kind: String, vararg entries: String, number: String = "auto") = real(form("g0111", "v1.3.38", kind, version = number), allowing("g0111", *entries), admitted = admitted)
+    fun says(kind: String, vararg entries: String, number: String = "auto") =
+        real(form("g0111", "v1.3.38", kind, version = number), allowing("g0111", *entries), admitted = admitted, out = (1..3).map { release("x50-1.0.10-beta$it", "g0111") })
     same(says("check", "v1.3.38 1.0.10-beta4 neutral").images.single().made["version"], LOCAL)
     for (entries in listOf(emptyArray(), arrayOf("v1.2.64 1.0.10-beta4 neutral"))) refused("registry.toml gives its image the version 0.0.0, not a beta") { says("beta", *entries) }
     same(says("beta", "v1.3.38 1.0.10-beta4 neutral").images.single().run { made["version"] to beta }, "1.0.10-beta4" to "yes")
     for (version in listOf("1.0.10", "1.0.10-rc1")) refused("registry.toml gives its image the version $version, not a beta") { says("beta", "v1.3.38 $version neutral") }
     refused("registry.toml gives its image the version 1.0.9, not 1.0.10") { says("stable", "v1.3.38 1.0.9 neutral", number = "1.0.10") }
-    check("g0111-v1.3.38 has the version 1.0.10-beta4 inside, as a candidate" in report(says("beta", "v1.3.38 1.0.10-beta4 neutral"), null) && "as a candidate" !in report(says("check"), null) && "local and unsigned" in report(says("check"), null))
+    check("g0111-v1.3.38 has the version 1.0.10-beta4 inside, as a candidate" in report(says("beta", "v1.3.38 1.0.10-beta4 neutral"), null) && "as a candidate" !in report(says("check"), null) && "local and unsigned" in report(says("check"), null) && "the computer with the keys has signed" in report(says("beta", "v1.3.38 1.0.10-beta4 neutral"), null))
+    refused("registry.toml allows 1.0.10-beta5 for g0111, and its next beta is 1.0.10-beta4") { says("beta", "v1.3.38 1.0.10-beta5 neutral") }
     val real2 = recipesOf(module.resolve("layer"))
     check(real2["g0111"]?.run { base == "arm64" && uuid == null } == true && real2["g0058"]?.uuid != null && registry.profiles.keys.containsAll(real2.keys)) { "recipes of models that are not declared: ${real2.keys}" }
     val models = place("models").resolve("models.tsv")
@@ -333,62 +330,37 @@ private fun liveStarts() {
     }
 }
 
+private fun known(vararg tags: String, model: String = "h0063") = tags.map { KnownRelease(it, model, Regex("[0-9]+\\.[0-9]+\\.[0-9]+.*").find(it)!!.value, true) }
+/** What [model] gets next. [asked] is the version of the form, [made] the one that the image has inside, null for a neutral one. */
+private fun next(model: String, out: List<KnownRelease>, asked: String? = null, made: String? = null, kind: Kind = Kind.BETA) =
+    nextVersion(out, registry.profiles.getValue(model), kind, asked?.let { StableVersion.parse(it) }, made)
+private const val RAISE = "Name a higher number in the field version of the form, such as"
+
 private fun channels() {
     val pair = ModelStock("h0063", "v1.3.38")
-    val beta = release("h0063-beta25", pair.name, "beta", "25", "125")
-    val stable = release("h0063-1.0.10", pair.name, "stable", "1.0.10", "126")
+    val beta = release("titan-1.0.10-beta25", pair.model)
+    val stable = release("titan-1.0.10", pair.model)
     val word = form("h0063", "v1.3.38", "stable", version = "1.0.10")
     refused("no confirmed Stable policy") { plan(word, inputs("stable-closed", releases = listOf(beta))) }
-    refused("no published beta of this pair") { plan(word, inputs("stable-first"), setOf(pair)) }
-    refused("no published beta of this pair") { plan(word, inputs("stable-draft", releases = listOf(beta.replace("PUBLISHED", "DRAFT"))), setOf(pair)) }
+    refused("no published beta that a Stable could follow") { plan(word, inputs("stable-first"), setOf(pair)) }
+    refused("no published beta that a Stable could follow") { plan(word, inputs("stable-withdrawn", releases = listOf(beta.replace("out", "gone"))), setOf(pair)) }
+    refused("no published beta that a Stable could follow") { plan(word, inputs("stable-other", releases = listOf(release("x50-1.0.10-beta4", "g0111"))), setOf(pair)) }
     same(plan(word, inputs("stable-good", releases = listOf(beta)), setOf(pair)).run { version to images.single().stable }, "1.0.10" to "yes")
     refused("Stable 1.0.10 is known") { plan(word, inputs("stable-again", releases = listOf(beta, stable)), setOf(pair)) }
     refused("Stable 1.0.10 is known") { plan(word.replace("1.0.10", "1.0.9"), inputs("stable-older", releases = listOf(beta, stable)), setOf(pair)) }
+    // One release is for all stocks of its model, so what is out closes the number for each of them. Another model has numbers of its own.
     val after = inputs("beta-after-stable", releases = listOf(beta, stable))
-    refused("Stable 1.0.10 of this pair is published, a beta after it would take its place") { plan(form("h0063", "v1.3.38", "beta"), after) }
-    same(plan(form("h0063", "v1.3.44", "beta"), after).images.size, 1) // another stock has its own line
-    refused("releases.tsv has a damaged row") { plan(form("h0063", "v1.3.38", "beta"), inputs("bad-releases", releases = listOf(beta.replace("\t25\t", "\t025\t")))) }
+    for (stock in listOf("v1.3.38", "v1.3.44")) refused("Stable 1.0.10 is known, and a beta after it needs a higher number. $RAISE 1.0.11") { plan(form("h0063", stock, "beta"), after) }
+    same(plan(form("h0062", "v1.3.38", "beta"), after).images.size, 1)
+    same(plan(form("h0063", "v1.3.38", "beta", version = "1.0.11"), after).images.size, 1)
 
-    // The code of a release is above every known one, so an installed beta sees the Stable, with its beta channel on or off.
-    val known = inputs("codes", releases = listOf(beta, release("h0063-beta26", pair.name, "beta", "26", "127"), release("h0063-beta27", pair.name, "beta", "27", "140", "REVOKED"))).releases(registry)
-    val next = nextNumbers(known, "h0063", Kind.STABLE, StableVersion.parse("1.0.10"))
-    same(next, NextNumbers("1.0.10", 141))
-    same(nextNumbers(known, "h0063", Kind.BETA, null), NextNumbers("28", 141)) // the number of the withdrawn one stays taken
-    refused("no recorded code of h0063-beta25") { nextNumbers(known.map { it.copy(code = null) }.take(1), "h0063", Kind.BETA, null) }
-    check(known.all { next.code > it.code!! }) // the withdrawn one too: somebody may still run it
-
-    // Every row counts for the numbers or is refused. None is read and then passed over.
-    fun next(name: String, vararg rows: String) = nextNumbers(inputs("rows-$name", releases = rows.toList()).releases(registry), "g0130", Kind.BETA, null)
-    fun hb(owner: String, code: String = "10020", state: String = "PUBLISHED", tag: String = "hb-1.0.8") = release(tag, owner, "stable", "1.0.8", code, state)
-    same(next("own", hb("g0130-v6.16.24")), NextNumbers("1", 10021))
-    refused("releases.tsv names g0118 for hb-1.0.8, which runs the image of g0130: write g0130") { next("member", hb("g0118-v6.16.24")) }
-    refused("a pair for hb-1.0.8 that is not declared") { next("model", hb("g9999-v6.16.24")) }
-    refused("a pair for hb-1.0.8 that is not declared") { next("stock", hb("g0130-v9.9.9")) }
-    refused("two different releases hb-1.0.8") { next("two-codes", hb("g0130-v6.16.24"), hb("g0130-v6.17.12", "10019")) }
-    refused("releases.tsv has a damaged row") { next("tag", hb("g0130-v6.16.24", tag = "hb 1.0.8")) }
-    for (state in listOf("PUBLISHED", "REVOKED", "HOLD")) {
-        refused("no recorded code of hb-1.0.8") { next("no-code-$state", hb("g0130-v6.16.24", "-", state)) }
-        // The form says it before anything is built, and only for this model.
-        val given = inputs("no-code-plan-$state", releases = listOf(hb("g0130-v6.16.24", "-", state)))
-        refused("g0130-v6.17.12: no recorded code of hb-1.0.8") { plan(form("g0130", "v6.17.12", "beta"), given) }
-        same(plan(form("g0111", "v1.3.38", "beta"), given).images.size to plan(form("g0130", "v6.17.12"), given).images.size, 1 to 1)
-    }
-    same(next("draft", hb("g0130-v6.16.24", "-", "DRAFT")), NextNumbers("1", 1)) // nobody ever had it
-
-    // The codes that the images of the old recipes have. Only the model is named here, its rule is a fact of the registry.
-    fun releaseCode(model: String, name: String) = inside(model, name).code
-    for ((name, code) in mapOf("1.0.10" to 1001099, "1.0.10-beta1" to 1001001, "1.0.10-beta49" to 1001049, "1.0.10-rc1" to 1001051, "1.0.10-rc48" to 1001098, "2.13.4" to 2130499)) same(releaseCode("g0111", name), code)
-    for ((name, code) in mapOf("1.0.11-beta2" to 1001102, "1.0.11" to 1001199)) same(releaseCode("g0082", name), code)
-    same(listOf("1.0.10-beta5", "1.0.10").map { releaseCode("g0058", it) }, listOf(10010, 10010))
-    refused("a beta goes to 49") { releaseCode("g0111", "1.0.10-beta50") }
-    for (name in listOf("0.0.0-test", "1.0", "1.0.10-beta0", "beta4")) refused("$name is no version of a release") { releaseCode("g0111", name) }
-    // The image has its code inside. A release with another one, or below a known one, does not begin.
-    val out = listOf(KnownRelease("x50-beta3", ModelStock("g0111", "v1.3.38"), Kind.BETA, "3", 1001003, PublicationState.PUBLISHED))
-    fun inside(kind: Kind, name: String, more: List<KnownRelease> = emptyList()) = nextNumbers(out + more, "g0111", kind, StableVersion.parse(name), inside("g0111", name))
-    same(inside(Kind.BETA, "1.0.10-beta4") to inside(Kind.STABLE, "1.0.10"), NextNumbers("1.0.10-beta4", 1001004) to NextNumbers("1.0.10", 1001099))
-    refused("registry.toml allows 1.0.10-beta3 for g0111, and its next beta has the number 4") { inside(Kind.BETA, "1.0.10-beta3") }
-    refused("a version of g0058 for a release of g0111") { nextNumbers(out, "g0111", Kind.BETA, null, inside("g0058", "1.0.10-beta4")) }
-    refused("1.0.9 has the code 1000999, and 1001003 is known: an installed system would not see it") { inside(Kind.STABLE, "1.0.9") }
+    // Every row counts or is refused. None is read and then passed over.
+    fun list(name: String, vararg rows: String) = inputs("rows-$name", releases = rows.toList()).releases(registry)
+    same(list("good", release("z9x-hb-1.0.9", "g0130"), release("z9x-hb-1.0.10-beta41", "g0130", "gone")), listOf(KnownRelease("z9x-hb-1.0.9", "g0130", "1.0.9", true), KnownRelease("z9x-hb-1.0.10-beta41", "g0130", "1.0.10-beta41", false)))
+    refused("hb-1.0.8 is out for g0118, which registry.toml does not declare") { list("member", release("hb-1.0.8", "g0118")) }
+    refused("hb-1.0.10-beta50 is out with a version that has no code") { list("version", release("hb-1.0.10-beta50", "g0130")) }
+    refused("the list of the known releases has a version twice") { list("twice", release("hb-1.0.8", "g0130"), release("z9x-hb-1.0.8", "g0130")) }
+    refused("the list of the known releases has a damaged row") { list("state", release("hb-1.0.8", "g0130", "perhaps")) }
 
     // Only the word of the owner opens the Stable.
     val list = place("admitted").resolve("stable-admitted.tsv")
@@ -398,226 +370,61 @@ private fun channels() {
     for (row in listOf("g9999\tv1.3.38", "h0063\tv9.9.9", "g0118\tv6.16.24")) refused("stable-admitted.tsv has a pair that is not declared") { admitted("$row\tadmitted\n") }
 }
 
-private val LIVE = setOf(Way.OTA, Way.LIVE)
-
-/** A release of the first stock of [model] as a list has it now: the full name, and the code that it went out with. */
-private fun known(model: String, name: String, code: Int = checkNotNull(registry.profiles.getValue(model).codeOf(name)), state: PublicationState = PublicationState.PUBLISHED) =
-    KnownRelease("$model-$name", ModelStock(model, stocks(model).first()), if ("-beta" in name) Kind.BETA else Kind.STABLE, name, code, state)
-/** What [model] gets next. [version] is the one of the form, [made] the version that the image has inside, null for a neutral one. */
-private fun next(model: String, out: List<KnownRelease>, version: String? = null, made: String? = null, kind: Kind = Kind.BETA) =
-    nextNumbers(out, model, kind, version?.let { StableVersion.parse(it) }, inside(model, made))
-private const val RAISE = "Name a higher number in the field version of the form, such as"
-
 /** Betas are counted inside of one x.y.z, and a person raises it. Asked for each rule of the registry, with codes that are written out here. */
 private fun numbers() {
-    val full = (1..49).map { known("g0111", "1.1.0-beta$it") }
-    same(next("g0111", full.take(48)), NextNumbers("1.1.0-beta49", 1010049))
+    val full = known(*(1..49).map { "x50-1.1.0-beta$it" }.toTypedArray(), model = "g0111")
+    same(next("g0111", full.take(48)), "1.1.0-beta49")
     refused("1.1.0-beta50 has no code: a beta goes to 49 and a candidate to 48. $RAISE 1.1.1") { next("g0111", full) }
     refused("1.1.0-beta50 has no code") { next("g0111", full, "1.1.0") }
-    for (made in listOf(null, "1.1.1-beta1")) same(next("g0111", full, "1.1.1", made), NextNumbers("1.1.1-beta1", 1010101))
+    for (made in listOf(null, "1.1.1-beta1")) same(next("g0111", full, "1.1.1", made), "1.1.1-beta1")
     // It can be raised before the last one too, and never by registry.toml alone.
-    same(next("g0111", full.take(3), "1.2.0"), NextNumbers("1.2.0-beta1", 1020001))
-    refused("registry.toml allows 1.1.1-beta1 for g0111, and its next beta has the number 4: 1.1.0-beta4. $RAISE 1.1.1") { next("g0111", full.take(3), made = "1.1.1-beta1") }
-    refused("registry.toml allows 1.1.0-beta4 for g0111, and its next beta has the number 1: 1.1.1-beta1") { next("g0111", full.take(3), "1.1.1", "1.1.0-beta4") }
-    // The first release of a model takes the x.y.z that registry.toml allows.
-    same(next("g0111", emptyList(), made = "1.1.0-beta1"), NextNumbers("1.1.0-beta1", 1010001))
-    refused("registry.toml allows 1.1.0-beta2 for g0111, and its next beta has the number 1: 1.1.0-beta1") { next("g0111", emptyList(), made = "1.1.0-beta2") }
+    same(next("g0111", full.take(3), "1.2.0"), "1.2.0-beta1")
+    refused("registry.toml allows 1.1.1-beta1 for g0111, and its next beta is 1.1.0-beta4. $RAISE 1.1.1") { next("g0111", full.take(3), made = "1.1.1-beta1") }
+    refused("registry.toml allows 1.1.0-beta4 for g0111, and its next beta is 1.1.1-beta1") { next("g0111", full.take(3), "1.1.1", "1.1.0-beta4") }
+    refused("registry.toml allows 1.1.0-beta3 for g0111, and its next beta is 1.1.0-beta4") { next("g0111", full.take(3), made = "1.1.0-beta3") }
+    // The first release of a model takes the x.y.z that registry.toml allows. A neutral one has none.
+    same(next("g0111", emptyList(), made = "1.1.0-beta1") to next("g0111", full, "2.0.0"), "1.1.0-beta1" to "2.0.0-beta1")
+    same(next("g0111", emptyList()) to next("g0111", known("titan-1.0.10-beta5")), null to null) // the releases of another model say nothing
+    refused("registry.toml allows 1.1.0-beta2 for g0111, and its next beta is 1.1.0-beta1") { next("g0111", emptyList(), made = "1.1.0-beta2") }
 
     // The newest is the one with the highest code: 1 after 49, in any order of the list. A withdrawn one keeps its number.
-    val raised = full + known("g0111", "1.1.1-beta1", state = PublicationState.REVOKED)
-    for (out in listOf(raised, raised.reversed())) same(next("g0111", out), NextNumbers("1.1.1-beta2", 1010102))
+    val raised = full + known("x50-1.1.1-beta1", model = "g0111").map { it.copy(out = false) }
+    for (out in listOf(raised, raised.reversed())) same(next("g0111", out), "1.1.1-beta2")
     refused("1.0.9-beta1 has the code 1000901, and 1010101 is known: an installed system would not see it. $RAISE 1.1.2") { next("g0111", raised, "1.0.9") }
     refused("1.0.100-beta1 is no version of a release. $RAISE 1.1.2") { next("g0111", raised, "1.0.100") }
-    // The Stable after raised betas is the one of the raised number. It closes that number for every beta.
+    // A Stable closes its number for every beta.
     refused("1.1.0 has the code 1010099, and 1010101 is known: an installed system would not see it. $RAISE 1.1.2") { next("g0111", raised, "1.1.0", kind = Kind.STABLE) }
-    same(next("g0111", raised, "1.1.1", kind = Kind.STABLE), NextNumbers("1.1.1", 1010199))
-    val closed = raised + known("g0111", "1.1.1")
+    same(next("g0111", raised, "1.1.1", kind = Kind.STABLE), "1.1.1")
+    val closed = raised + known("x50-1.1.1", model = "g0111")
     refused("Stable 1.1.1 is known, and a beta after it needs a higher number. $RAISE 1.1.2") { next("g0111", closed) }
     refused("Stable 1.1.1 is known, and a beta after it needs a higher number. $RAISE 1.2.0") { next("g0111", closed, made = "1.2.0-beta1") }
-    refused("1.1.1-beta2 has the code 1010102, and 1010199 is known") { next("g0111", closed, "1.1.1") }
-    same(next("g0111", closed, "1.1.2"), NextNumbers("1.1.2-beta1", 1010201))
-    same(next("g0111", closed + known("g0111", "1.1.2-beta1")), NextNumbers("1.1.2-beta2", 1010202))
+    refused("Stable 1.1.1 is known, and a beta after it needs a higher number") { next("g0111", closed, "1.1.1") }
+    refused("Stable 1.1.1 is known, a new one has to be newer") { next("g0111", closed, "1.1.1", kind = Kind.STABLE) }
+    same(next("g0111", closed, "1.1.2"), "1.1.2-beta1")
+    same(next("g0111", closed + known("x50-1.1.2-beta1", model = "g0111")), "1.1.2-beta2")
 
     // The Z9X, whose first releases had small codes. A number that went out with one of them is not made again.
-    val early = listOf(known("g0082", "1.0.10"), known("g0082", "1.0.11-beta1"))
-    same(early.map { it.code }, listOf(10012, 10013))
-    same(next("g0082", early), NextNumbers("1.0.11-beta2", 1001102))
-    refused("1.0.11-beta50 has no code: a beta goes to 49 and a candidate to 48. $RAISE 1.0.12") { next("g0082", early + known("g0082", "1.0.11-beta49")) }
-    same(next("g0082", early + known("g0082", "1.0.11-beta49"), "1.0.12"), NextNumbers("1.0.12-beta1", 1001201))
+    val early = known("z9x-1.0.10", "z9x-1.0.11-beta1", model = "g0082")
+    same(next("g0082", early), "1.0.11-beta2")
+    same(next("g0082", early + known("z9x-1.0.11-beta49", model = "g0082"), "1.0.12"), "1.0.12-beta1")
+    refused("1.0.11-beta50 has no code: a beta goes to 49 and a candidate to 48. $RAISE 1.0.12") { next("g0082", early + known("z9x-1.0.11-beta49", model = "g0082")) }
     refused("g0082 had the code 10013 for 1.0.11-beta1, and an image that is made now has 1001101. $RAISE 1.0.12") { next("g0082", early.take(1), "1.0.11") }
 
     // On the Play 6 a beta has the code of its release, so nothing can follow it inside of its x.y.z, neither a beta nor the Stable.
-    val play = listOf(known("g0058", "1.0.10-beta1"))
+    val play = known("play6-1.0.10-beta1", model = "g0058")
     refused("1.0.10-beta2 has the code 10010, and 10010 is known: an installed system would not see it. $RAISE 1.0.11") { next("g0058", play) }
     refused("1.0.10 has the code 10010, and 10010 is known: an installed system would not see it. $RAISE 1.0.11") { next("g0058", play, "1.0.10", kind = Kind.STABLE) }
-    same(next("g0058", play, "1.0.11"), NextNumbers("1.0.11-beta1", 10011))
-    same(next("g0058", play, "1.0.11", kind = Kind.STABLE), NextNumbers("1.0.11", 10011))
-
-    // The lists and the tags that are out have the number of a beta alone, and the numbers go on as they did.
-    fun old(name: String, vararg rows: String) = inputs("numbers-$name", releases = rows.toList()).releases(registry)
-    val named = old("named", release("z9x-1.0.10", "g0082-v6.15.58", "stable", "1.0.10", "10012"), release("z9x-1.0.11-beta15", "g0082-v6.15.58", "beta", "15", "1001115"), release("z9x-1.1.0-beta19", "g0082-v6.15.58", "beta", "19", "1010019"))
-    same(next("g0082", named), NextNumbers("1.1.0-beta20", 1010020))
-    val alone = old("alone", *(1..3).map { release("x50-beta$it", "g0111-v1.3.38", "beta", "$it", "${1001000 + it}") }.toTypedArray())
-    same(next("g0111", alone, made = "1.0.10-beta4"), NextNumbers("1.0.10-beta4", 1001004))
-    same(next("g0111", alone + known("g0111", "1.0.10-beta4")), NextNumbers("1.0.10-beta5", 1001005))
-    for ((version, name) in listOf("1.0.10" to "1.0.10-beta4", "1.0.11" to "1.0.11-beta1")) same(next("g0111", alone, version).version, name)
-    refused("no version has a code for a beta50. ${RAISE.substringBefore(',')}") { next("g0111", listOf(known("g0111", "1.0.10-beta49").copy(tag = "x50-beta49", version = "49"))) }
-    for ((tag, version) in listOf("z9x-1.1.0-beta19" to "18", "z9x-1.1.0-beta19" to "1.1.0-beta18", "z9x-1.1.0-beta19" to "1.0.11-beta19", "x" to "1.1.0-rc1", "x" to "1.1.0", "x" to "01.1.0-beta1", "x" to "1.1.0-beta0", "x" to "1.1.0-beta", "x" to "-1"))
-        refused("releases.tsv has a damaged row") { old("bad-$tag-$version", release(tag, "g0082-v6.15.58", "beta", version, "1010019")) }
+    same(next("g0058", play, "1.0.11") to next("g0058", play, "1.0.11", kind = Kind.STABLE), "1.0.11-beta1" to "1.0.11")
 
     // Two models in one start: the one at its last beta is left out with its reason, the other one goes on. A raised number is for both.
     val (first, second) = "g0100-${stocks("g0100").first()}" to "g0111-v1.3.38"
-    val given = inputs("numbers-two", mapOf(first to "arm64", second to "arm64"), listOf(release("x50max-1.0.10-beta3", first, "beta", "1.0.10-beta3", "1001003"), release("x50-1.1.0-beta49", second, "beta", "1.1.0-beta49", "1010049")))
+    val given = inputs("numbers-two", mapOf(first to "arm64", second to "arm64"), listOf(release("x50max-1.0.10-beta3", "g0100"), release("x50-1.1.0-beta49", "g0111")))
     plan(form("family-x50-ultra", kind = "beta"), given).run {
         same(names(), setOf(first))
         same(left.mapKeys { it.key.name }[second], "1.1.0-beta50 has no code: a beta goes to 49 and a candidate to 48. $RAISE 1.1.1")
     }
     same(plan(form("family-x50-ultra", kind = "beta", version = "1.1.1"), given).run { names() to version }, setOf(first, second) to "1.1.1")
     refused("$second: 1.1.0-beta50 has no code") { plan(form("g0111", "v1.3.38", "beta"), given) }
-
-    // Two starts at the same time get two numbers of the raised x.y.z, and the next form needs to name it no more.
-    fun OtaQueue.beta(number: Long, version: String? = null) = enqueue(number, sha(number.toInt()), Kind.BETA, version?.let { StableVersion.parse(it) }, LIVE, listOf("v1.3.38"), full, inside("g0111", null))
-    val two = OtaQueue("g0111").beta(5, "1.1.1").beta(6, "1.1.1").beta(7)
-    same(two.tickets.map { two.tag(it) to it.code }, (1..3).map { "g0111-1.1.1-beta$it" to 1010100 + it })
-    same(OtaQueue("g0111", two.events).tickets, two.tickets)
-    check(two.beta(5, "1.1.1") === two) { "a repeated form took a second place" }
-    refused("start 5 has a place in the queue of g0111 for another form") { two.beta(5, "1.1.2") }
-    // Behind a Stable that is still waiting only a raised beta takes a place.
-    val line = two.out(5).out(6).out(7).enqueue(8, sha(8), Kind.STABLE, StableVersion(1, 1, 1), LIVE, listOf("v1.3.38"), full, inside("g0111", null))
-    same(line.ticket(8).run { version to code }, "1.1.1" to 1010199)
-    refused("Stable 1.1.1 of this pair is published, a beta after it would take its place. $RAISE 1.1.2") { line.beta(9) }
-    refused("a beta after it would take its place") { line.beta(9, "1.1.1") }
-    same(line.beta(9, "1.1.2").beta(10).run { tag(ticket(10)) to ticket(10).code }, "g0111-1.1.2-beta2" to 1010202)
-}
-
-private fun OtaQueue.beta(number: Long, stocks: List<String> = listOf("v1.3.38", "v1.3.44"), plan: String = sha(number.toInt()), releases: List<KnownRelease> = emptyList()) =
-    enqueue(number, plan, Kind.BETA, null, LIVE, stocks, releases)
-private fun OtaQueue.out(number: Long) = start(number).confirm(number, sha(900 + number.toInt()), ticket(number).stocks.associateWith { sha(number.toInt()) })
-
-private fun queue() {
-    val two = OtaQueue("h0063").beta(5).beta(7)
-    same(two.tickets.map { Triple(it.number, it.version, it.code) }, listOf(Triple(5L, "1", 1), Triple(7L, "2", 2)))
-    check(two.beta(7) === two) { "a repeated form took a second place" }
-    refused("has a place in the queue of h0063 for another form") { two.beta(7, plan = sha(1)) }
-    refused("a later form of h0063 came first, start 7") { two.beta(6) }
-    // The later form is ready sooner and still waits.
-    same((runCatching { two.start(7) }.exceptionOrNull() as? EarlierOpen)?.number, 5L)
-    refused("a confirmation for a form that is waiting") { two.confirm(5, sha(1), mapOf("v1.3.38" to sha(5), "v1.3.44" to sha(5))) }
-    val started = two.start(5)
-    // After a start with an unknown end nothing is repeated, passed by or closed by a machine.
-    refused("unknown result") { started.start(5) }
-    check(runCatching { started.start(7) }.exceptionOrNull() is EarlierOpen)
-    refused("a person has to look") { started.close(5) }
-    same(started.close(5, looked = true).start(7).turn(7), Turn.STARTED)
-    val first = two.out(5)
-    check(first.out(5) === first) { "a repeated confirmation changed the queue" }
-    refused("confirmed with another receipt") { first.confirm(5, sha(1), mapOf("v1.3.38" to sha(5), "v1.3.44" to sha(5))) }
-    refused("not a complete confirmation") { started.confirm(5, sha(1), mapOf("v1.3.38" to sha(5))) }
-    check(first.close(5) === first && first.start(5) === first)
-    val closed = two.close(5)
-    refused("is closed") { closed.start(5) }
-    refused("a form that is closed") { closed.confirm(5, sha(1), mapOf("v1.3.38" to sha(5), "v1.3.44" to sha(5))) }
-    same(closed.beta(8).ticket(8).version, "3") // the numbers of a form that came to nothing are not given again
-    // A repeat of the whole run is told so at its ticket, before an image is made again.
-    refused("the place of start 5 is closed: begin a new form") { closed.beta(5) }
-    refused("the images of start 5 are published already") { first.beta(5) }
-    refused("the images of start 5 are handed in already") { started.beta(5) }
-
-    // A form that is ready too early stays in the queue with its images. Nobody passes by and nobody has to wait for it.
-    fun images(number: Int) = mapOf("v1.3.38" to sha(number), "v1.3.44" to sha(number))
-    val early = two.ready(7, images(7))
-    same(early.turn(7) to early.first()?.number, Turn.READY to 5L)
-    check(early.ready(7, images(7)) === early && early.close(7) === early) { "a repeat or the end of its run changed a form that is handed in" }
-    refused("handed in with other images") { early.ready(7, images(8)) }
-    refused("not an image for every stock") { two.ready(7, mapOf("v1.3.38" to sha(7))) }
-    refused("the images of start 7 are handed in already") { early.beta(7) }
-    refused("is closed") { closed.ready(5, images(5)) }
-    check(runCatching { early.start(7) }.exceptionOrNull() is EarlierOpen)
-    val turn = early.close(5).start(7)
-    refused("other images than those that were handed in") { turn.confirm(7, sha(1), images(8)) }
-    same(turn.confirm(7, sha(1), images(7)).run { turn(7) to first() }, Turn.CONFIRMED to null)
-    same(early.close(7, looked = true).turn(7), Turn.CLOSED)
-    same(early.foreseen().turn(7), Turn.CONFIRMED)
-    refused("start 9 has no place") { two.start(9) }
-
-    // Beta after Stable, also while the Stable is only waiting. A Stable needs a beta that is out.
-    val ten = StableVersion.parse("1.0.10")
-    fun OtaQueue.stable(number: Long) = enqueue(number, sha(number.toInt()), Kind.STABLE, ten, LIVE, listOf("v1.3.38", "v1.3.44"), emptyList())
-    refused("no published beta") { two.stable(8) }
-    val line = first.out(7).stable(8)
-    same(line.ticket(8).run { version to code }, "1.0.10" to 3)
-    refused("a beta after it would take its place") { line.beta(9) }
-    refused("Stable 1.0.10 is known") { line.stable(9) }
-    same(line.close(8).beta(9).ticket(9).version, "3")
-    // The code of a ticket is the one inside of its image, for each way to count. No form lets the Play 6 into a beta, so only the queue is asked.
-    for ((model, name, code) in listOf(Triple("g0058", "1.0.10-beta1", 10010), Triple("g0111", "1.0.10-beta1", 1001001), Triple("g0082", "1.0.12-beta1", 1001201)))
-        same(OtaQueue(model).enqueue(1, sha(1), Kind.BETA, null, setOf(Way.INSTALL), listOf(registry.profiles.getValue(model).versions.first()), emptyList(), inside(model, name)).ticket(1).code, code)
-
-    // The file is read back by the same rules, and one model does not wait for the other.
-    val given = inputs("queue-inputs", mapOf("g0111-v1.3.38" to "arm64"))
-    val root = place("queue-state")
-    refused("not both for a rehearsal or both real") { HostState(root, given) }
-    Files.createFile(root.resolve(NeutralInputs.MARK))
-    val state = HostState(root, given)
-    OtaQueue.change(state, "h0063") { it.beta(5) }
-    OtaQueue.change(state, "h0063") { it.beta(6).start(5) }
-    same(OtaQueue.change(state, "h0062") { it.beta(6).start(6) }.turn(6), Turn.STARTED)
-    same(OtaQueue.change(state, "h0063") { it }.run { turn(5) to turn(6) }, Turn.STARTED to Turn.WAITING)
-    val file = root.resolve("queue/h0063.tsv")
-    val text = Files.readString(file)
-    for (bad in listOf(text.replace("END\t3", "ready\t6\tv1.3.38=${sha(1)}\nclose\t5\tx\nstart\t6\nconfirm\t6\t${sha(1)}\tv1.3.38=${sha(2)}\nEND\t7"), text.dropLast(3), text.replace("start\t5", "start\t6\nstart\t6").replace("END\t3", "END\t4"), text.replace("start\t5", "confirm\t5\tx\ty"))) {
-        Files.writeString(file, bad)
-        check(runCatching { OtaQueue.change(state, "h0063") { it } }.exceptionOrNull() is ImageRefused) { "a damaged queue was read" }
-    }
-}
-
-private fun catalog() {
-    val pairs = listOf("v1.3.38", "v1.3.44").map { ModelStock("h0063", it) }
-    val sync = LiveSync(rules(pairs.toSet()))
-    val none = ClientView(emptyMap(), emptyMap())
-    val writes = mutableListOf<ClientView>()
-    fun LiveSync.bring(view: ClientView, queue: OtaQueue) = run(view, queue) { writes += it; it }
-    fun kinds(result: LiveSync.Result) = result.steps.map { it.javaClass.simpleName }
-    val betas = OtaQueue("h0063").beta(5).beta(6)
-    same(sync.bring(none, betas).view, none) // nothing is confirmed yet
-    val first = betas.out(5)
-    val one = sync.bring(none, first)
-    same(kinds(one) to one.view.beta.values.map { it.version }, listOf("OfferBeta", "OfferBeta") to listOf(1L, 1L))
-    val both = first.out(6)
-    val two = sync.bring(one.view, both)
-    same(two.view.beta.values.map { it.version to it.image }.toSet(), setOf(2L to sha(6)))
-    // A repeated and a late event look at the same publications again and find nothing to write.
-    writes.clear()
-    same(kinds(sync.bring(two.view, both)), emptyList())
-    check(writes.isEmpty())
-    // Stable is offered first and read back, the beta goes after that: never a catalog without an offer.
-    val stable = both.enqueue(7, sha(7), Kind.STABLE, StableVersion.parse("1.0.10"), LIVE, listOf("v1.3.38", "v1.3.44"), emptyList()).out(7)
-    val last = sync.bring(two.view, stable)
-    same(kinds(last), listOf("OfferStable", "OfferStable", "RetireBeta", "RetireBeta"))
-    same(writes.map { it.beta.size to it.stable!!.size }, listOf(2 to 2, 0 to 2))
-    // A beta of a higher number goes out after the Stable. It is offered beside it, until the Stable of its own number ends it.
-    fun OtaQueue.named(number: Long, kind: Kind, version: String?) = enqueue(number, sha(number.toInt()), kind, version?.let { StableVersion.parse(it) }, LIVE, listOf("v1.3.38", "v1.3.44"), emptyList(), inside("h0063", null)).out(number)
-    val raised = stable.named(8, Kind.BETA, "1.0.11")
-    val beside = sync.bring(last.view, raised)
-    same(kinds(beside) to beside.view.beta.values.map { it.version }, listOf("OfferBeta", "OfferBeta") to listOf(1001101L, 1001101L))
-    same(beside.view.stable, last.view.stable)
-    val further = sync.bring(beside.view, raised.named(9, Kind.BETA, null))
-    same(further.view.beta.values.map { it.version to it.image }.toSet(), setOf(1001102L to sha(9)))
-    val ended = sync.bring(further.view, raised.named(9, Kind.BETA, null).named(10, Kind.STABLE, "1.0.11"))
-    same(kinds(ended) to ended.view.stable!!.values.map { "${it.version}" }.toSet(), listOf("OfferStable", "OfferStable", "RetireBeta", "RetireBeta") to setOf("1.0.11"))
-    // Without the decision about Stable the beta stays as it is. The other stocks of the model are in no release here and wait for one.
-    same(LiveSync(rules()).run(two.view, stable) { it }.run { view to open.mapValues { "${it.value}" } },
-        two.view to live("h0063").first.map { ModelStock("h0063", it) }.associateWith { if (it in pairs) "STABLE_NOT_ADMITTED" else "NO_COMPATIBLE_RELEASE" })
-    // One stock alone would give the model two betas at a time. That is seen before the image is made.
-    val alone = both.beta(8, listOf("v1.3.38"))
-    refused("choose stock all") { sync.run(two.view, alone.foreseen()) { it } }
-    // What goes out as an update only never comes into the catalog.
-    val ota = OtaQueue("h0063").enqueue(5, sha(5), Kind.BETA, null, setOf(Way.OTA), listOf("v1.3.38"), emptyList()).out(5)
-    same(sync.run(none, ota) { it }.view, none)
-    refused("reads back other") { sync.run(none, first) { none } }
-    val folder = place("catalog")
-    same(LiveSync.write(folder, two.view.copy(stable = last.view.stable)), two.view.copy(stable = last.view.stable))
-    check(last.steps.filterIsInstance<LiveStep.RetireBeta>().size == 2)
 }
 
 private fun room() {
@@ -739,6 +546,18 @@ private fun handover() {
     val stranger = Handed("handed-stranger")
     LocalRunner.copy(stranger.root.resolve(one), stranger.results.resolve("image-g0082-v6.15.58"))
     refused("a result that the plan does not have") { stranger.reasons() }
+    // One that waits for its signature is told from one that failed, and a result that came later counts.
+    Handed("handed-waits").run {
+        val waits = Files.createDirectories(root.resolve("waits"))
+        fun seen() = checkResults(planned, commons, results, waits)
+        Files.writeString(waits.resolve("g0111-v1.3.38"), "1.0.10-beta1\n")
+        same(seen().run { outcomes.outcome.status to waits.size }, Status.PASS to 1)
+        LocalRunner.wipe(root.resolve(one))
+        seen().let { left ->
+            same(left.outcomes.models.getValue("g0111-v1.3.38").outcome.reasons to left.waits, listOf(WAITS) to setOf("g0111-v1.3.38"))
+            check("1 of them wait for their signature: g0111-v1.3.38. Start `sign_job.py`" in report(planned.plan, left)) { report(planned.plan, left) }
+        }
+    }
     refused("the plan is not the one of the plan job") { ImagePlan.read(good.root.resolve("plan.tsv"), sha(1)) }
     refused("the plan is not the one of the plan job") { ImagePlan.read(good.root.resolve("plan.tsv"), null) }
 
@@ -779,6 +598,7 @@ private fun handover() {
     for ((row, name, now) in facts) answer(row, "the answer names another $name for g0111-v1.3.38 than the plan", now)
     answer("pair\t", "the answer is about another image", "pair\tg0155-v1.1.78")
     answer("authorization\t", "the answer speaks of an authorization", "authorization\tGRANTED")
+    answer("signed\t", "the answer is about an image without signed files that has the version of a release", null)
     for (now in listOf("layer-source-commit\t${REVISION.reversed()}", null)) answer("layer-source-commit\t", "the answer names another source commit than the one of these sources, or none for a release", now)
     answer("base\t", "the answer has a row twice", "note\tx")
     // An image of a restored base says for each kind of ground and for each lost document what became of it.
@@ -795,18 +615,20 @@ private fun handover() {
         }
     }
     // A real image is made by the task image of the checkout, with properties that its script knows, and lies where that script leaves it.
-    val planOf = { kind: String -> allowing("g0111", "v1.3.38 1.0.10-beta4 neutral").let { by -> planImages(Rules(by, mapOf("g0111" to Recipe("arm64")), emptySet(), starts), read(form("g0111", "v1.3.38", kind)), checkout(by), run) } }
+    val planOf = { kind: String -> allowing("g0111", "v1.3.38 1.0.10-beta1 neutral").let { by -> planImages(Rules(by, mapOf("g0111" to Recipe("arm64")), emptySet(), starts), read(form("g0111", "v1.3.38", kind)), checkout(by), run) } }
     val calls = listOf("check", "beta").map { kind ->
         val root = place("handed-checkout-$kind")
         val file = planOf(kind).table.write(root.resolve("plan.tsv"))
         val planned = Planned(ImagePlan.read(file, look(file).sha256), look(file).sha256)
         val packages = LocalRunner.neutralPackage(root.resolve("packages/neutral/Neutral.apk"), "neutral").parent.parent
         makeCommon(planned, "arm64", null, packages, root.resolve("common.tsv"))
-        checkoutImage(planned, planned.plan.images.single(), root.resolve("common.tsv"))
+        checkoutImage(planned, planned.plan.images.single(), root.resolve("common.tsv")) to orderCall(planned.plan.images.single(), neutral = false)
     }
-    same(calls, listOf(emptyList(), listOf("-PimageVersion=1.0.10-beta4")).map { listOf(IMAGE_CALL, "-Pmodel=g0111", "-Pstock=v1.3.38") + it })
+    // A check has no order. That of a beta is asked with the same words as its image, or the signed files would answer another order.
+    val words = listOf("-Pmodel=g0111", "-Pstock=v1.3.38")
+    same(calls, listOf(listOf(IMAGE_CALL) + words to null, (words + "-PimageVersion=1.0.10-beta1").let { listOf(IMAGE_CALL) + it to listOf(ORDER_CALL) + it }))
     val script = Files.readString(module.resolve("gradle/images.gradle.kts"))
-    for (name in calls.last().drop(1).map { it.substringBefore('=').removePrefix("-P") }) check("\"$name\"" in script) { "image does not know $name" }
+    for (name in (calls.last().first.drop(1) + "-PsignedFiles=x").map { it.substringBefore('=').removePrefix("-P") }) check("\"$name\"" in script) { "image does not know $name" }
     for (name in listOf(IMAGE_FILE, "summary.tsv", "differences.tsv", IMAGES.removePrefix("build/"))) check("\"$name\"" in script) { "image leaves no $name" }
     // The Play 6 has ext4, and its answer has to say so.
     Handed("handed-ext4", mapOf("g0058-v1.7.116" to "arm32")).run {
@@ -869,7 +691,7 @@ private fun realAnswers() {
         restored-without|system_image_info.txt|written over by the same later build
     """
     val head = "image-summary|1\nnote|local, unsigned, no permission to install, sign or release\npair|{pair}\nbase|{base}\nbase-file|{sha}\nstage|{sha}\n"
-    val tail = "package|LumenHome|Home|{sha}|110\npackage|LumenStore|Store|{sha}|2\nunsigned|neutral\nbuild|{build}\nrelease-candidate|neutral\nauthorization|NOT_GRANTED\n"
+    val tail = "package|LumenHome|Home|{sha}|110\npackage|LumenStore|Store|{sha}|2\nsigned|{sha}|{sha}\nsigned-by|platform|{sha}\nsigned-file|system/a.apk|{sha}|{sha}\nbuild|{build}\nrelease-candidate|neutral\nauthorization|NOT_GRANTED\n"
     fun erofs(origin: String) = "$head${origin}commit|{revision}\nreview|same|0|-\narchive|{sha}\ncontainer|erofs\nimage|{image}|{size}\nbudget|2500000000\nnodes|5929\nfiles|5359\ncompressed|1891\ncapabilities|2\nlinks-in-own-block|4\ncleared-paddings|0|0\n$layer" +
         "mkfs.erofs|1.9|{sha}\nfsck.erofs|1.9|{sha}\nepoch|1797500940\nuuid|00000000-0000-0000-0000-000000000009\nuuid-source|neutral:{version}:{base}\n$tail"
     val ext4 = "${head}origin|BUILD_STAGE|{sha}\ncommit|{revision}\nreview|same|0|-\narchive|{sha}\ncontainer|ext4\nimage|{image}|{size}\nbudget|2500000000\nnodes|5929\nfiles|5314\ncapabilities|2\n$layer" +
@@ -892,6 +714,7 @@ private fun realAnswers() {
     val (pair, base, answer) = answers.first()
     refused("the answer has a row twice: restored-by-decision") { taken("answer-twice", pair, base, answer + "restored-by-decision|10-OTHER\n") }
     refused("the answer names a version of a release without its decision") { taken("answer-undecided", pair, base, answer.replace("release-candidate|neutral\n", "")) }
+    refused("without signed files that has the version of a release") { taken("answer-unsigned", pair, base, answer.replace("signed|{sha}|{sha}\n", "unsigned|neutral\n")) }
     refused("the answer has a row that nobody knows") { taken("answer-unknown", pair, base, answer + "restored-note|neutral\n") }
 }
 
@@ -899,11 +722,12 @@ private fun realAnswers() {
 private fun calls() {
     val named = Regex("step\\.sh (:[\\w:-]+)").findAll(workflowText + stageText + releaseText).map { it.groupValues[1] }.toSet()
     check(named.size > 5)
-    val unknown = named + SHARED_CALL + IMAGE_CALL - tasks
+    val started = named + SHARED_CALL + IMAGE_CALL + ORDER_CALL
+    val unknown = started - tasks
     check(unknown.isEmpty()) { "no task of this build: $unknown" }
     // And step.sh lets them through.
     val open = Regex("=~ (\\S+) ]]").find(Files.readString(module.resolve("ci/step.sh")))!!.groupValues[1].toRegex()
-    check((named + SHARED_CALL + IMAGE_CALL).all(open::matches)) { "step.sh refuses a task of the workflows" }
+    check(started.all(open::matches)) { "step.sh refuses a task of the workflows" }
 }
 
 /** What the files have to be, and what a later change must not lose unseen. */
@@ -911,6 +735,9 @@ private fun workflowFile() {
     val (image, stage, release) = Triple(images, Workflow(stageText), Workflow(releaseText, setOf("workflow_dispatch")))
     same(image.jobs.map { it.name }, listOf("ask", "lumen", "plan", "common", "image", "report"))
     same(stage.jobs.map { it.name }, listOf("stage"))
+    // The computer with the keys is no runner and never becomes one. No label of a job names another kind of computer than these.
+    same(stage.inputs.keys, setOf("images", "stage", "approval", "publish_runner"))
+    check("signing" !in workflowText + stageText + releaseText + formText + Files.readString(source.resolve(STAGE_FORM))) { "a workflow names a computer that signs" }
     same(release.jobs.map { it.name }, listOf("ask") + Approval.STAGES)
     same(Files.readAllLines(module.resolve("ci/stable-admitted.tsv")), listOf("model\tstock\tdecision")) // no Stable is admitted
     val behind = listOf("lumen") + Approval.STAGES // an environment and its secret
@@ -958,9 +785,15 @@ private fun workflowFile() {
     // A stage asks for its approval before its one task, and an old commit brings no old rules with it.
     stage.jobs.single().steps.let { steps ->
         val names = steps.map { it["name"] }
-        val order = listOf("Only the main form, and only once", "Ask GitHub which run made the images", "Read which images they are", "Only images of a commit of main", "Ask the public repository about the approval", "Find what the stages before have left", "Do the stage behind its approval").map(names::indexOf)
+        val order = listOf("Only the main form, and only once", "Ask GitHub which run made the images", "Read which images they are", "Only images of a commit of main", "Ask the public repository about the approval", "Ask whether the stages before were done", "Let the stage in behind its approval", "Do the stage", "Give the approval back, because only a signature is missing").map(names::indexOf)
         check(-1 !in order && order == order.sorted()) { "$order" }
-        same(steps.mapNotNull { it["run"] as? String }.filter { "step.sh" in it }.map { it.trim() }, listOf("./image-plan/ci/step.sh :image-plan:imageStage"))
+        same(steps.mapNotNull { it["run"] as? String }.filter { "step.sh" in it || "release.sh" in it }.map { it.trim() }, listOf("./image-plan/ci/step.sh :image-plan:imageStage", "./image-plan/ci/release.sh", "./image-plan/ci/step.sh :image-plan:imageStageBack"))
+        // The programs run behind the gate alone: without a condition of its own a step is left out when one before it has failed.
+        same(steps.single { it["name"] == "Do the stage" }["if"], null)
+    }
+    // The order of a real release: an image is packed with its signed files, and they are asked for before it is made.
+    image.jobs.single { it.name == "image" }.steps.mapNotNull { it["run"] as? String }.let { runs ->
+        check(runs.indexOfFirst { "bases.sh" in it } < runs.indexOfFirst { "signed.sh" in it } && runs.indexOfFirst { "signed.sh" in it } in 0 until runs.indexOfFirst { "image.args" in it }) { "$runs" }
     }
     // The owner reads in the title what he approves, and in the name of the job from which commit.
     val title = workflowText.lines().single { it.startsWith("run-name: ") }
@@ -977,16 +810,15 @@ private fun workflowFile() {
     same(image.jobs.filter { it.runsOn == on("common_runner") }.map { it.name } to image.jobs.filter { job -> job.steps.any { "LUMEN_SHARED_CACHE_PUSH" in "$it" || "seed.sh keep" in "$it" } }.map { it.name }, listOf("common") to listOf("common"))
     same(image.jobs.filter { it.runsOn == "ubuntu-26.04" }.map { it.name } to release.jobs.map { it.runsOn }.toSet(), listOf("ask", "lumen") to setOf("ubuntu-26.04"))
     fun before(workflow: Workflow, name: String): Set<String> = workflow.jobs.single { it.name == name }.needs.let { needs -> needs.toSet() + needs.flatMap { before(workflow, it) } }
-    check("sign" in before(release, "release") && "release" in before(release, "ota") && "ota" in before(release, "live-catalogue") && Approval.STAGES.all { "ask" in before(release, it) } && "ask" in before(image, "lumen"))
+    check(Approval.TAKE in before(release, "release") && "release" in before(release, "ota") && "ota" in before(release, "live-catalogue") && Approval.STAGES.all { "ask" in before(release, it) } && "ask" in before(image, "lumen"))
     check("image" in before(image, "report") && "common" in before(image, "image"))
     same(Regex("-Pimage(\\w+)Minutes").findAll(workflowText).map { it.groupValues[1] }.toList(), listOf("Room", "Room")) // the common part and the images
     // Every task that a step names is registered, and every job of the script is used by a step or made for a person or a rehearsal.
     val named = Regex(":image-plan:(\\w+)").findAll(workflowText + stageText + releaseText).map { it.groupValues[1] }.toSet()
     val registered = Regex("^    \"(image\\w+)\" to ", RegexOption.MULTILINE).findAll(Files.readString(module.resolve("ci/image-run.gradle.kts"))).map { it.groupValues[1] }.toSet()
-    same(registered - named, setOf("imageStandIn", "imageNothing", "imageQueueClose"))
+    same(registered - named, setOf("imageStandIn", "imageNothing"))
     // The question about all tables stands in a script of its own, and the plan comes after it.
     same(named - registered, setOf("matrixCheck"))
-    check("tasks.register<SuiteRun>(\"matrixCheck\")" in Files.readString(module.resolve("gradle/matrix.gradle.kts")))
     check(image.jobs.single { it.name == "plan" }.steps.mapNotNull { it["run"] as? String }.let { runs -> runs.indexOfFirst { "matrixCheck" in it } in 0 until runs.indexOfFirst { "imagePlan" in it } })
 
     for (bad in listOf("a: 1\na: 2\n", "a:\n  b: 1\n    c: 2\n", "a: {b: 1}\n", "a: \"x\n", "a: b # c\n", "a: [b, {c}]\n", "a:\n", "- a: 1\n   b: 2\n", "a: &x 1\n")) refused("workflow") { Yaml.read(bad) }
@@ -1007,8 +839,8 @@ private val stub by lazy {
     home
 }
 /** Three hosts with room. If a job waits for some all the same, the log of the test says so at once and not only after the half hour of image.yml. */
-private fun hosts(root: Path, given: Path, from: Path = source, spoil: (String, Path) -> Unit = { _, _ -> }) =
-    LocalRunner(from, root, stub, given, 3, say = { if ("IMAGE ROOM waits" in it) println(it) }, spoil = spoil)
+private fun hosts(root: Path, given: Path, from: Path = source, signs: () -> Boolean = { true }, spoil: (String, Path) -> Unit = { _, _ -> }) =
+    LocalRunner(from, root, stub, given, 3, say = { if ("IMAGE ROOM waits" in it) println(it) }, signs = signs, spoil = spoil)
 private fun graph(name: String, start: LocalStart, given: Path = LocalRunner.neutralInputs(place("$name-inputs"), small), root: Path = place(name), spoil: (String, Path) -> Unit = { _, _ -> }) =
     hosts(root, given, spoil = spoil).start(start, REVISION)
 private fun LocalRunner.Ran.states(vararg states: Pair<String, String>) = results.filterValues { it != "skipped" }.let { seen -> check(seen == states.toMap()) { "seen $seen, expected ${states.toMap()}, ${log.takeLast(12)}" } }
@@ -1029,7 +861,7 @@ private fun graphCheck() {
     // GitHub gets the records alone. The images are in the store of these hosts, each one under its digest.
     val large = filesOf(ran.artifacts).filterValues { Files.size(it) > 100_000 || "${it.fileName}" == IMAGE_FILE }.keys
     check(large.isEmpty()) { "too large for an artifact: $large" }
-    val made = Table.read("imageaccepted-v1", ran.artifacts.resolve("accepted/accepted.tsv")).all("image", 3).map { it[1] }.toSet()
+    val made = Table.read("imageaccepted-v1", ran.artifacts.resolve("accepted/accepted.tsv")).all("image", 4).map { it[1] }.toSet()
     same(Files.list(work.resolve("graph-check/store")).use { all -> all.map { "${it.fileName}" }.toList() }.filter { it.endsWith(".img") }.map { it.removeSuffix(".img") }.toSet(), made)
 }
 
@@ -1112,99 +944,103 @@ private fun graphButton() {
     check("the earlier run has made every image of its plan" in Files.readString(root.resolve("artifacts-7/public/public.md")))
 }
 
-private val good = (listOf("ask") + Approval.STAGES).map { it to "success" }.toTypedArray()
-
 private fun graphRelease() {
     val root = place("graph-release")
     val host = hosts(root, LocalRunner.neutralInputs(place("graph-release-inputs"), small))
     val beta = mapOf("target" to "g0082", "kind" to "beta")
     fun images(number: Long, form: Map<String, String> = beta) = host.start(LocalStart(form, number), REVISION).also { it.states("plan" to "success", "common" to "success", "image" to "success", "report" to "success") }
     images(1)
-    // Nobody lets it go, or only the first stage. Nothing starts on the computers of the project, and no place in the queue is taken.
-    host.start(LocalRelease(1, emptyList()), REVISION).run { states("ask" to "success", "sign" to "failure"); said("waits for the approval of lumen-sign") }
-    host.start(LocalRelease(1, listOf("sign")), REVISION).run { states("ask" to "success", "sign" to "success", "release" to "failure"); said("waits for the approval of lumen-release") }
-    check(Files.notExists(root.resolve("lumen-infra-publish")))
+    // Nobody lets it go, or only the first stage. Nothing starts on the computers of the project, and nothing is laid down there.
+    host.start(LocalRelease(1, emptyList()), REVISION).run { states("ask" to "success", "take" to "failure"); said("waits for the approval of lumen-take") }
+    check(Files.notExists(root.resolve("lumen-infra-publish")) && Files.list(root.resolve("releases")).use { it.count() } == 0L)
+    host.start(LocalRelease(1, listOf("take")), REVISION).run { states("ask" to "success", "take" to "success", "release" to "failure"); said("waits for the approval of lumen-release") }
     // It goes on later where it stood still, and a stage before the first one has to be done for the same images.
     host.start(LocalRelease(1, from = "ota"), REVISION).run { states("ask" to "success", "ota" to "failure"); said("the stage release was not done for these images") }
     val out = host.start(LocalRelease(1, from = "release"), REVISION)
     out.states("ask" to "success", "release" to "success", "ota" to "success", "live-catalogue" to "success")
     out.said("IMAGE APPROVED ota by ${LocalRunner.OWNER.login}")
-    out.said("IMAGE FORESEEN g0082 beta g0082-beta1 code=1 WAITING")
-    out.said("IMAGE OTA g0082 beta g0082-beta1 code=1 CONFIRMED rehearsal only")
-    out.said("IMAGE CATALOG g0082 ${live("g0082").first.map { "OfferBeta" }}")
-    host.start(LocalRelease(1), REVISION).said("the images of start 1 are published already")
-    // The one task behind the approval asks again, whoever has started it and whatever he says.
+    // One release for all stocks of the model, with the image that the report has accepted. Only what publishes gets the token.
+    val first = "g0082-${stocks("g0082").first()}"
+    out.said("STAGE take done without a token: g0082 1.0.10-beta1, images $first")
+    for (stage in Approval.STAGES.drop(1)) out.said("STAGE $stage done with a token: g0082 1.0.10-beta1, images $first")
+    val laid = Files.list(root.resolve("releases")).use { it.toList() }.single().resolve("images/$first")
+    val accepted = root.resolve("artifacts-1/accepted")
+    same(filesOf(laid).mapValues { look(it.value).sha256 }, Table.read("imageaccepted-v1", accepted.resolve("accepted.tsv")).all("image", 4).first { it[0] == first }.let { mapOf("summary.tsv" to it[3], IMAGE_FILE to it[1]) })
+    // The one gate behind the approval asks again, whoever has started it and whatever he says.
     fun stage(asked: LocalStage) = host.start(asked, REVISION).also { it.states("stage" to "failure") }
     images(2)
-    stage(LocalStage(2, "sign", 1, approved = false)).said("nobody has approved lumen-sign")
-    host.start(LocalStage(2, "sign", 2), REVISION).states("stage" to "success")
-    stage(LocalStage(2, "sign", 2)).said("this approval of lumen-sign was used already")
-    stage(LocalStage(2, "sign", 3, attempt = 2)).said("a stage is not repeated: it needs a new approval")
-    stage(LocalStage(2, "sign", 4, word = "9002.${"0".repeat(40)}")).said("the approval is for other images")
-    // One stock alone is refused: Live would show two betas for the model.
-    images(3, beta + ("stock" to "v6.15.58"))
-    host.start(LocalRelease(3), REVISION).run { states("ask" to "success", "sign" to "success", "release" to "failure"); said("choose stock all") }
-    // Older images that come in after newer ones are late.
-    images(4)
-    host.start(LocalRelease(4), REVISION).run { states(*good); said("g0082-beta2 code=2 CONFIRMED") }
-    host.start(LocalRelease(2, from = "release"), REVISION).said("a later form of g0082 came first, start 4")
-    // The image of the one model with ext4 has another name, which the image job and the gate before the signature have to agree about. No release of it is
+    stage(LocalStage(2, "take", 1, approved = false)).said("nobody has approved lumen-take")
+    host.start(LocalStage(2, "take", 2), REVISION).states("stage" to "success")
+    stage(LocalStage(2, "take", 2)).said("this approval of lumen-take was used already")
+    stage(LocalStage(2, "take", 3, attempt = 2)).said("a stage is not repeated: start release again")
+    stage(LocalStage(2, "take", 4, word = "9002.${"0".repeat(40)}")).said("the approval is for other images")
+    // The image of the one model with ext4 has another name, which the image job and the gate have to agree about. No release of it is
     // open in the reviewed sources, so a copy of them admits its Stable.
     val admitting = place("graph-ext4-source")
     for (name in sourcesOf(source)) Files.copy(source.resolve(name), admitting.resolve(name).also { Files.createDirectories(it.parent) })
     Files.writeString(admitting.resolve("image-plan/ci/stable-admitted.tsv"), "model\tstock\tdecision\ng0058\tv1.8.127\tadmitted\n")
     val stable = LocalStart(mapOf("target" to "g0058", "stock" to "v1.8.127", "kind" to "stable", "version" to "1.0.10"), 1)
-    val ext4 = hosts(place("graph-ext4"), LocalRunner.neutralInputs(place("graph-ext4-inputs"), mapOf("g0058-v1.8.127" to "arm32"),
-        listOf(release("g0058-beta1", "g0058-v1.8.127", "beta", "1", "1"))), from = admitting)
+    val ext4 = hosts(place("graph-ext4"), LocalRunner.neutralInputs(place("graph-ext4-inputs"), mapOf("g0058-v1.8.127" to "arm32"), listOf(release("play6-1.0.9-beta1", "g0058"))), from = admitting)
     ext4.start(stable, REVISION).states("plan" to "success", "common" to "success", "image" to "success", "report" to "success")
-    ext4.start(LocalRelease(1), REVISION).states(*good)
+    ext4.start(LocalRelease(1), REVISION).states("ask" to "success", *Approval.STAGES.map { it to "success" }.toTypedArray())
 }
 
-/** A publication of one model whose result nobody knows, and a later release that is ready behind it. */
-private fun graphOverlap() {
-    val root = place("graph-overlap")
-    val given = LocalRunner.neutralInputs(place("graph-overlap-inputs"), small)
-    val host = hosts(root, given)
-    for (number in 1L..2L) host.start(LocalStart(mapOf("target" to "g0082", "kind" to "beta"), number), REVISION)
-    host.start(LocalRelease(1, listOf("sign", "release")), REVISION)
-    val state = root.resolve("lumen-infra-publish/state")
-    val open = HostState(state, NeutralInputs(given, emptyMap()))
-    val stocks = stocks("g0082").let { all -> live("g0082").first.let { shown -> all.filter { it in shown } } }
-    OtaQueue.change(open, "g0082") { it.enqueue(1, sha(1), Kind.BETA, null, LIVE, stocks, emptyList()).start(1) }
-    val two = host.start(LocalRelease(2), REVISION)
-    two.states(*good)
-    two.said("IMAGE OTA g0082 beta g0082-beta2 code=2 READY, it goes out after start 1")
-    two.said("IMAGE CATALOG the catalogue of g0082 stays as it is, start 2 is not published yet")
-    check(Files.notExists(state.resolve("publications")) && Files.notExists(state.resolve("catalog/catalog.tsv"))) { "the second release passed the first" }
-    check("it goes out after start 1" in Files.readString(root.resolve("artifacts-stage-5/public/public.md")))
-    // A person has looked, and what waits behind it goes on at once.
-    val said = mutableListOf<String>()
-    val env = mapOf("LUMEN_IMAGE_INPUTS" to "$given", "LUMEN_IMAGE_STATE" to "$state")
-    ImageJob(module, place("graph-overlap-work"), mapOf("imageModel" to "g0082", "imageTicket" to "1", "imageLooked" to "nothing-published"), env, { said += it }).run("imageQueueClose")
-    check("IMAGE OTA g0082 beta g0082-beta2 code=2 CONFIRMED rehearsal only" in said) { "$said" }
-    same(Files.readAllLines(state.resolve("catalog/catalog.tsv")).filter { it.startsWith("beta") }.map { it.split('\t')[3] }.toSet(), setOf("2"))
+/** Nobody has started the computer with the keys yet. The run ends instead of waiting on a runner, says who waits, and goes on where it stopped. */
+private fun graphWaits() {
+    val root = place("graph-waits")
+    val given = LocalRunner.neutralInputs(place("graph-waits-inputs"), small)
+    var signs = false
+    val host = hosts(root, given, signs = { signs })
+    val run = host.images(LocalStart(mapOf("models" to "g0082 g0155", "kind" to "beta"), 1), REVISION)
+    val first = run.upTo(null)
+    first.states("plan" to "success", "common" to "success", "image" to "failure", "report" to "failure")
+    val pairs = stocks("g0082").map { "g0082-$it" } + "g0155-v1.1.78"
+    for (pair in pairs) first.said("$pair waits for its signature")
+    first.said("${pairs.size} of ${pairs.size} images wait for their signature")
+    check("${pairs.size} of them wait for their signature: ${pairs.sorted().joinToString(" ")}. Start `sign_job.py`" in Files.readString(root.resolve("artifacts-1/public/public.md")))
+    // All stocks of a model ask one question, and no image was made without its answer.
+    val asked = { Files.list(root.resolve("handover")).use { all -> all.map { "${it.fileName}" }.sorted().toList() } }
+    same(asked().map { it.substringBeforeLast('-') }, listOf("files-g0082", "files-g0155"))
+    same(Files.list(root.resolve("store")).use { it.count() }, 0L)
+    // The person at that computer has answered, and the failed jobs start again. The question is the same one, so nobody is asked twice.
+    val before = asked()
+    LocalRunner.neutralSigner(root.resolve("handover"))
+    run.again().states("plan" to "success", "common" to "success", "image" to "success", "report" to "success")
+    same(asked(), before)
+
+    // A stage that waits gives its approval back, goes on with the same one, and has used it up when it is done.
+    signs = true
+    val waits = Files.createFile(root.resolve("releases/waits-take"))
+    val stopped = host.start(LocalStage(1, "take", 5), REVISION)
+    stopped.states("stage" to "failure")
+    stopped.said("STAGE take waits")
+    stopped.said("IMAGE APPROVAL of take given back")
+    check("* waits for the signature" in Files.readString(root.resolve("artifacts-stage-1/public/public.md")) && Files.notExists(waits))
+    host.start(LocalStage(1, "release", 5), REVISION).said("the stage take was not done for these images")
+    host.start(LocalStage(1, "take", 5), REVISION).states("stage" to "success")
+    host.start(LocalStage(1, "take", 5), REVISION).said("this approval of lumen-take was used already")
+    // An answer that somebody has changed is found by whoever takes it.
+    val spoiled = place("graph-waits-spoiled")
+    signs = false
+    val other = hosts(spoiled, given, signs = { signs }).images(LocalStart(mapOf("models" to "g0155", "kind" to "beta"), 1), REVISION)
+    other.upTo(null)
+    LocalRunner.neutralSigner(spoiled.resolve("handover"))
+    val object1 = Files.walk(spoiled.resolve("handover")).use { all -> all.filter { "/answer/objects/" in "$it" }.toList() }.single()
+    Files.writeString(object1, "something else\n")
+    other.again().run { states("plan" to "success", "common" to "success", "image" to "failure", "report" to "failure"); said("the signed files of g0155-v1.1.78 are refused") }
 }
 
-/** One model of a start is at its last beta and the other one is not. Then its number is raised by the form, twice. */
+/** One model of a start is at its last beta and the other one is not. Then its number is raised by the form. */
 private fun graphRaised() {
     val root = place("graph-raised")
-    val given = LocalRunner.neutralInputs(place("graph-raised-inputs"), small, listOf(release("z9x-1.1.0-beta49", "g0082-v6.15.58", "beta", "1.1.0-beta49", "1010049"), release("x50-1.0.10-beta3", "g0111-v1.3.38", "beta", "1.0.10-beta3", "1001003")))
+    val given = LocalRunner.neutralInputs(place("graph-raised-inputs"), small, listOf(release("z9x-1.1.0-beta49", "g0082"), release("x50-1.0.10-beta3", "g0111")))
     val host = hosts(root, given)
     fun start(number: Long, vararg form: Pair<String, String>) = host.start(LocalStart(mapOf("kind" to "beta", *form), number), REVISION)
-    val both = start(1, "target" to "brand-xgimi", "delivery" to "ota")
-    both.said("IMAGE LEFT OUT g0082-v6.15.58: 1.1.0-beta50 has no code: a beta goes to 49 and a candidate to 48. $RAISE 1.1.1")
-    host.start(LocalRelease(1, listOf("sign", "release", "ota")), REVISION).said("IMAGE OTA g0111 beta g0111-1.0.10-beta4 code=1001004 CONFIRMED rehearsal only")
+    start(1, "target" to "brand-xgimi", "delivery" to "ota").said("IMAGE LEFT OUT g0082-v6.15.58: 1.1.0-beta50 has no code: a beta goes to 49 and a candidate to 48. $RAISE 1.1.1")
     val stopped = start(2, "target" to "g0082")
     stopped.states("plan" to "failure")
     check("$RAISE 1.1.1" in Files.readString(root.resolve("r_1/summary-2.md")))
-    for ((number, name, code) in listOf(Triple(3L, "g0082-1.1.1-beta1", 1010101), Triple(4L, "g0082-1.1.1-beta2", 1010102))) {
-        start(number, "target" to "g0082", "version" to "1.1.1")
-        val out = host.start(LocalRelease(number), REVISION)
-        out.states(*good)
-        out.said("IMAGE OTA g0082 beta $name code=$code CONFIRMED rehearsal only")
-        out.said("IMAGE CATALOG g0082 ${live("g0082").first.map { "OfferBeta" }}")
-        same(Files.readAllLines(root.resolve("lumen-infra-publish/state/catalog/catalog.tsv")).filter { it.startsWith("beta\tg0082\t") }.map { it.split('\t')[3] }.toSet(), setOf("$code"))
-    }
+    start(3, "target" to "g0082", "version" to "1.1.1").states("plan" to "success", "common" to "success", "image" to "success", "report" to "success")
 }
 
 /** What GitHub has to say about the public run before a stage goes on, each way with its refusal. */
@@ -1213,20 +1049,20 @@ private fun approvals() {
     val word = Approval.word("9001", accepted)
     check(word.matches(Regex("9001\\.[0-9a-f]{40}")) && "release $word".length < 70) { "GitHub may cut the title: $word" }
     var number = 0
-    fun by(env: Map<String, String> = emptyMap(), stage: String = "sign", approved: Boolean = true, now: Instant = Instant.now(), damage: (Path) -> Unit = {}, change: (com.google.gson.JsonObject) -> Unit = {}): String {
-        val answers = LocalRunner.answers(place("approval-${number++}"), LocalStage(1, "sign", 7, approved), REVISION, word, change).also(damage)
+    fun by(env: Map<String, String> = emptyMap(), stage: String = "take", approved: Boolean = true, now: Instant = Instant.now(), damage: (Path) -> Unit = {}, change: (com.google.gson.JsonObject) -> Unit = {}): String {
+        val answers = LocalRunner.answers(place("approval-${number++}"), LocalStage(1, "take", 7, approved), REVISION, word, change).also(damage)
         return Approval(mapOf("LUMEN_APPROVAL" to "7", "LUMEN_APPROVAL_PLACE" to "$answers") + env, listOf(LocalRunner.OWNER, Approver("Second", 2))) { now }.by(stage, "9001", accepted)
     }
     fun set(name: String, value: Any) = { run: com.google.gson.JsonObject -> run.add(name, com.google.gson.Gson().toJsonTree(value)) }
     fun answer(name: String, text: String) = { place: Path -> Files.writeString(place.resolve(name), text); Unit }
-    fun review(login: String, state: String = "approved", place: String = "lumen-sign", id: Long = if (login == LocalRunner.OWNER.login) LocalRunner.OWNER.id else 2) = """{"state":"$state","environments":[{"name":"$place"}],"user":{"login":"$login","id":$id}}"""
+    fun review(login: String, state: String = "approved", place: String = "lumen-take", id: Long = if (login == LocalRunner.OWNER.login) LocalRunner.OWNER.id else 2) = """{"state":"$state","environments":[{"name":"$place"}],"user":{"login":"$login","id":$id}}"""
     same(by(), LocalRunner.OWNER.login)
     same(by(change = set("conclusion", "failure")), LocalRunner.OWNER.login) // the job that let it go may have no token, and then a person starts the stage
     same(by(damage = answer("reviews.json", "[${review("SECOND")}]")), "Second")
     refused("GitHub has answered about another run") { by(mapOf("LUMEN_APPROVAL" to "8")) }
     refused("nobody has asked GitHub") { by(mapOf("LUMEN_APPROVAL_PLACE" to "")) }
     refused("nobody has approved lumen-ota") { by(stage = "ota") }
-    refused("nobody has approved lumen-sign") { by(approved = false) }
+    refused("nobody has approved lumen-take") { by(approved = false) }
     val fork = mapOf("full_name" to "somebody/lumen-os")
     for ((name, value, reason) in listOf<Triple<String, Any, String>>(Triple("repository", fork, "from another repository"), Triple("head_repository", fork, "from another repository"),
         Triple("path", ".github/workflows/image.yml", "of another workflow"), Triple("event", "push", "no start of release by hand on main"), Triple("head_branch", "other", "no start of release by hand on main"),
@@ -1237,17 +1073,21 @@ private fun approvals() {
     refused("older than 24 hours") { by(now = Instant.now().minus(Duration.ofHours(1))) } // a clock that is far behind
     for (text in listOf("""{"status":"diverged","merge_base_commit":{"sha":"$REVISION"}}""", """{"status":"ahead","merge_base_commit":{"sha":"${REVISION.reversed()}"}}""", """{"message":"Not Found"}""", "[]"))
         refused("the commit of the approval is not on main") { by(damage = answer("main.json", text)) }
-    for (reviews in listOf("[]", "[${review(LocalRunner.OWNER.login, place = "lumen-build")}]", """{"message":"Not Found"}""")) refused("nobody has approved lumen-sign") { by(damage = answer("reviews.json", reviews)) }
-    refused("lumen-sign was refused") { by(damage = answer("reviews.json", "[${review(LocalRunner.OWNER.login)},${review(LocalRunner.OWNER.login, "rejected")}]")) }
+    for (reviews in listOf("[]", "[${review(LocalRunner.OWNER.login, place = "lumen-build")}]", """{"message":"Not Found"}""")) refused("nobody has approved lumen-take") { by(damage = answer("reviews.json", reviews)) }
+    refused("lumen-take was refused") { by(damage = answer("reviews.json", "[${review(LocalRunner.OWNER.login)},${review(LocalRunner.OWNER.login, "rejected")}]")) }
     for (other in listOf(review("somebody", id = 9), review(LocalRunner.OWNER.login, id = 9), review("somebody", id = LocalRunner.OWNER.id))) refused("approved by nobody who may do that") { by(damage = answer("reviews.json", "[$other]")) }
     refused("cannot be read: run.json") { by(damage = answer("run.json", "<html>")) }
     refused("cannot be read: reviews.json") { by(damage = { Files.delete(it.resolve("reviews.json")) }) }
     // Once for a stage. Another stage of the same run has an approval of its own.
     val state = HostState(place("approval-state").also { Files.createFile(it.resolve(NeutralInputs.MARK)) }, inputs("approval-inputs", mapOf("g0111-v1.3.38" to "arm64")))
-    fun use(stage: String, run: String = "7") = Approval(mapOf("LUMEN_APPROVAL" to run)).use(stage, state)
-    use("sign"); use("release"); use("sign", "8")
-    refused("this approval of lumen-sign was used already") { use("sign") }
-    refused("LUMEN_APPROVAL is the number of a run") { use("sign", "../7") }
+    fun of(run: String) = Approval(mapOf("LUMEN_APPROVAL" to run))
+    of("7").use("take", state); of("7").use("release", state); of("8").use("take", state)
+    refused("this approval of lumen-take was used already") { of("7").use("take", state) }
+    refused("LUMEN_APPROVAL is the number of a run") { of("../7").use("take", state) }
+    // Given back it is good once more, and nobody gives back what was not taken.
+    of("7").back("take", state)
+    of("7").use("take", state)
+    refused("this approval of lumen-ota was not in use") { of("7").back("ota", state) }
     // What may stand on a public page.
     same(publicText("made on r_12, for ur_1\n"), "made on a computer, for ur_1\n")
     for (secret in listOf("see /home" + "/me/x", "at 192.168" + ".8.1")) check(publicText("one\n$secret\n").let { secret !in it && "It is in the private run" in it })
@@ -1325,15 +1165,15 @@ private fun scripts() {
     val stage = made + mapOf("path" to ".github/workflows/stage.yml", "run_attempt" to 1, "referenced_workflows" to listOf(mapOf("path" to "${ImageCaller.PUBLIC}/$STAGE@$REVISION", "sha" to REVISION)))
     fun stages(vararg runs: Map<String, Any>) = mapOf("stages" to json(mapOf("workflow_runs" to runs.map { stage + it })))
     fun run(id: Int, title: String) = mapOf<String, Any>("id" to id, "display_title" to title)
-    val done = stages(run(5, "sign $word"), run(4, "release $word"), run(3, "sign $word"))
-    fun output(files: Map<String, String>, stage: String, commit: String = REVISION) = ask(files, mapOf("LUMEN_STAGE" to stage, "COMMIT" to commit), "before.sh").let { (exit, text, here) -> if (exit == 0) here.resolve("output").let { if (Files.exists(it)) Files.readString(it) else "" } else text }
-    same(listOf("sign", "release", "ota", "live-catalogue").map { output(done, it) }, listOf("", "signed=5\n", "signed=5\nreleased=4\n", "signed=5\nreleased=4\n"))
+    val done = stages(run(5, "take $word"), run(4, "release $word"), run(3, "take $word"))
+    fun output(files: Map<String, String>, stage: String, commit: String = REVISION) = ask(files, mapOf("LUMEN_STAGE" to stage, "COMMIT" to commit), "before.sh").second
+    same(Approval.STAGES.map { output(done, it) }, listOf("", "take was done in run 5\n", "take was done in run 5\nrelease was done in run 4\n", "take was done in run 5\nrelease was done in run 4\n"))
     // The title alone is no stage: whatever else GitHub says about that run has to be right too, and the same commit has judged there.
-    val sign = run(5, "sign $word")
-    for (other in listOf(null, run(5, "sign ${word}c"), run(5, "sign 9001.${"cd".repeat(20)}"), sign + ("conclusion" to "failure"), sign + ("status" to "in_progress"), sign + ("run_attempt" to 2), sign + ("event" to "push"), sign + ("head_branch" to "other"),
-        sign + ("path" to ".github/workflows/other.yml"), sign + ("repository" to mapOf("full_name" to "a/b")), sign + ("head_repository" to mapOf("full_name" to "a/b")), sign + ("referenced_workflows" to emptyList<Any>()),
-        sign + ("referenced_workflows" to listOf(mapOf("path" to "${ImageCaller.PUBLIC}/$STAGE@main", "sha" to REVISION))), sign + ("referenced_workflows" to listOf(mapOf("path" to "somebody/lumen-os/$STAGE@$REVISION", "sha" to REVISION)))))
-        check("the stage sign was not done for these images" in output(if (other == null) stages() else stages(other), "release")) { "$other" }
+    val take = run(5, "take $word")
+    for (other in listOf(null, run(5, "take ${word}c"), run(5, "take 9001.${"cd".repeat(20)}"), take + ("conclusion" to "failure"), take + ("status" to "in_progress"), take + ("run_attempt" to 2), take + ("event" to "push"), take + ("head_branch" to "other"),
+        take + ("path" to ".github/workflows/other.yml"), take + ("repository" to mapOf("full_name" to "a/b")), take + ("head_repository" to mapOf("full_name" to "a/b")), take + ("referenced_workflows" to emptyList<Any>()),
+        take + ("referenced_workflows" to listOf(mapOf("path" to "${ImageCaller.PUBLIC}/$STAGE@main", "sha" to REVISION))), take + ("referenced_workflows" to listOf(mapOf("path" to "somebody/lumen-os/$STAGE@$REVISION", "sha" to REVISION)))))
+        check("the stage take was not done for these images" in output(if (other == null) stages() else stages(other), "release")) { "$other" }
     check("by the rules of ${REVISION.reversed()}" in output(done, "release", REVISION.reversed()))
     check("no such stage" in output(done, "everything"))
     // A stage of a release takes nothing that another job has written, whatever the computer offers. Every other job does.
@@ -1344,6 +1184,7 @@ private fun scripts() {
         check(offers.keys.none { name -> said.any { it.startsWith("$name=") } } && said.any { it.startsWith("GRADLE_USER_HOME=") && "stage-gradle-" in it } && "--no-build-cache" in said.last { it.startsWith("CALL ") }) { "$said" }
     }
     step(":image-plan:imagePlan").let { said -> check(offers.all { (name, value) -> "$name=$value" in said } && "--build-cache" in said.last { it.startsWith("CALL ") }) { "$said" } }
+    step(":image-plan:imageStageBack").let { said -> check(said.any { it.startsWith("GRADLE_USER_HOME=") && "stage-gradle-" in it }) }
     // One home gives its downloads, another empty one gets them. What a job has left beside them, such as a script for every build, does not go along.
     val (giver, taker, seed) = listOf("giver", "taker", "seed").map { Files.createDirectory(root.resolve(it)) }
     for (name in listOf("caches/modules-2/files/a.jar", "caches/modules-2/modules-2.lock", "caches/build-cache-1/x", "wrapper/dists/gradle/ok", "init.d/evil.gradle", "gradle.properties")) giver.resolve(name).let { Files.createDirectories(it.parent); Files.writeString(it, "x") }
@@ -1377,12 +1218,12 @@ private fun token() {
     same(good.data.trim(), """{"ref":"main","inputs":{"models":"g0111"}}""")
     same(good.header.trim(), "Authorization: Bearer $neutral")
     check("workflows/image.yml/dispatches" in good.asked && good.asked.lines().count { "dispatches" in it } == 1 && "/lumen-infra/" in good.asked)
-    val stage = ask(yes.replace("lumen-build", "lumen-sign"), "failure", words = arrayOf("stage.yml", "lumen-sign", "images=9001.ab", "stage=sign", "approval=1"))
+    val stage = ask(yes.replace("lumen-build", "lumen-take"), "failure", words = arrayOf("stage.yml", "lumen-take", "images=9001.ab", "stage=take", "approval=1"))
     check(stage.exit == 1 && "run 42 ended with failure" in stage.text && "| neutral |" in stage.page) { stage.text }
-    same(stage.data.trim(), """{"ref":"main","inputs":{"images":"9001.ab","stage":"sign","approval":"1"}}""")
+    same(stage.data.trim(), """{"ref":"main","inputs":{"images":"9001.ab","stage":"take","approval":"1"}}""")
     // Without the secret, without a review, with a review of another environment and with a token that is over nothing starts, and one line says why.
     for ((said, reason) in listOf(ask(yes, token = "", words = arrayOf("image.yml", "lumen-build")) to "has no secret LUMEN_INFRA_TOKEN", ask("[]", words = arrayOf("image.yml", "lumen-build")) to "nobody has approved the environment lumen-build",
-        ask(yes, words = arrayOf("stage.yml", "lumen-sign", "stage=sign")) to "nobody has approved the environment lumen-sign", ask(yes, refuse = true, words = arrayOf("image.yml", "lumen-build")) to "Bad credentials")) {
+        ask(yes, words = arrayOf("stage.yml", "lumen-take", "stage=take")) to "nobody has approved the environment lumen-take", ask(yes, refuse = true, words = arrayOf("image.yml", "lumen-build")) to "Bad credentials")) {
         check(said.exit == 1 && said.text.trim().lines().size == 1 && reason in said.text && "runs/42" !in said.asked) { "$reason: ${said.text}" }
     }
     for (said in listOf(good, stage)) check(listOf(said.text, said.page, said.asked, said.data).none { neutral in it }) { "the token is in a command line or on a page" }
@@ -1434,7 +1275,7 @@ private fun hostsNow() {
     refused("no computer of the pool") { seen().hosts }
     // Alone, as in a fork, it is this computer.
     same(CheckoutInputs(mapOf("LUMEN_IMAGE_SLOTS" to "4"), registry, emptyMap()).hosts.map { it.runner.id to it.runner.slots }, listOf("r_1" to 4))
-    for (env in listOf(emptyMap(), mapOf("LUMEN_IMAGE_RELEASES" to "${pool.resolve("releases.tsv")}"))) refused("nobody gave the list of the known releases") { CheckoutInputs(env, registry, emptyMap()).releases(registry, Kind.BETA) }
+    for (env in listOf(emptyMap(), mapOf("LUMEN_KNOWN_RELEASES" to "${pool.resolve("releases.tsv")}"))) refused("nobody has asked GitHub what is out") { CheckoutInputs(env, registry, emptyMap()).releases(registry, Kind.BETA) }
     same(CheckoutInputs(emptyMap(), registry, emptyMap()).releases(registry), emptyList())
 }
 
@@ -1462,12 +1303,16 @@ private class OneHost(name: String, var real: Boolean, val target: String = "g01
     /** One more release that went out. */
     fun known(row: String) = given.resolve("releases.tsv").let { Files.writeString(it, Files.readString(it) + row + "\n") }
 
-    /** Takes an image of these bytes for each pair of the plan as accepted, and gives the first one. */
-    fun accept(): Pair<Path, Seen> {
-        val file = Files.writeString(root.resolve("accepted.img"), "x")
-        Table("imageaccepted-v1", planned.head + planned.plan.images.map { listOf("image", it.pair.name, look(file).sha256, "${look(file).size}") }).write(hand.resolve("accepted/accepted.tsv"))
-        return file to look(file)
+    /** Takes an image of these bytes for each pair of the plan as accepted, or with [others] another one for each, and gives the first one. */
+    fun accept(others: Boolean = false): Pair<Path, Seen> {
+        val files = planned.plan.images.map { Files.writeString(root.resolve("accepted-${it.pair.name}.img"), if (others) it.pair.name else "x") }
+        val answers = planned.plan.images.map { Files.writeString(Files.createDirectories(hand.resolve("accepted")).resolve("${it.pair.name}.tsv"), "neutral answer of ${it.pair.name}\n") }
+        Table("imageaccepted-v1", planned.head + planned.plan.images.mapIndexed { i, it -> listOf("image", it.pair.name, look(files[i]).sha256, "${look(files[i]).size}", look(answers[i]).sha256) }).write(hand.resolve("accepted/accepted.tsv"))
+        return files.first() to look(files.first())
     }
+    val releases: Path = Files.createDirectory(root.resolve("releases"))
+    /** Where somebody has put the token that may publish. Nobody has. */
+    var token: Path? = null
 
     fun job(command: String, vararg options: Pair<String, String>, form: String = "", number: Int = 1, more: Map<String, String> = emptyMap()) {
         val env = more + own + mapOf("LUMEN_IMAGE_STORE" to "$images", "LUMEN_IMAGE_STATE" to "$state", "LUMEN_IMAGE_RUNNER" to "r_1", "LUMEN_IMAGE_HANDOVER" to "$hand", "LUMEN_IMAGE_FORM" to form, "LUMEN_IMAGE_PLAN" to plan,
@@ -1479,7 +1324,7 @@ private class OneHost(name: String, var real: Boolean, val target: String = "g01
     fun stage(stage: String, approval: Int = this.approval + 1, approved: Boolean = true, word: String = Approval.word("77", hand.resolve("accepted/accepted.tsv"))) {
         this.approval = approval
         val answers = LocalRunner.answers(Files.createDirectories(root.resolve("approval")), LocalStage(1, stage, approval.toLong(), approved), REVISION, word)
-        job("imageStage", more = mapOf("LUMEN_STAGE" to stage, "LUMEN_APPROVAL" to "$approval", "LUMEN_APPROVAL_PLACE" to "$answers"))
+        job("imageStage", more = mapOf("LUMEN_STAGE" to stage, "LUMEN_APPROVAL" to "$approval", "LUMEN_APPROVAL_PLACE" to "$answers", "LUMEN_RELEASES" to "$releases", "LUMEN_PUBLISH_TOKEN_FILE" to "${token ?: ""}"))
     }
 
     /** From here on the registry of this host allows its [version]. Until then it allows none, whatever the reviewed one allows today. */
@@ -1499,8 +1344,6 @@ private class OneHost(name: String, var real: Boolean, val target: String = "g01
             plan = Files.readAllLines(root.resolve("work/outputs.txt")).single { it.startsWith("plan=") }.substringAfter('=')
         }
     }
-    fun queue(model: String = "g0111") = change(model) { it }
-    fun change(model: String, event: (OtaQueue) -> OtaQueue) = OtaQueue.change(HostState(state, if (real) CheckoutInputs(own, registry, emptyMap()) else NeutralInputs(given, emptyMap())), model, event)
 }
 
 private fun gates() {
@@ -1508,56 +1351,62 @@ private fun gates() {
     val host = OneHost("gates-real", real = true)
     refused("g0111-v1.3.38: registry.toml gives its image the version") { host.job("imagePlan", form = beta) } // as the reviewed registry is
     host.start(beta)
-    refused("missing or linked file accepted.tsv") { host.stage("sign", word = "9.${"0".repeat(40)}") }
+    refused("missing or linked file accepted.tsv") { host.stage("take", word = "9.${"0".repeat(40)}") }
     val (file, image) = host.accept()
-    // Without an approval nobody even learns whether the images are right, and it is used up by the first stage that has one.
+    // Without an approval nobody even learns whether the images are right.
     for (stage in Approval.STAGES) refused("nobody has approved lumen-$stage") { host.stage(stage, approved = false) }
-    refused("the image of g0111-v1.3.38 is not in the store any more") { host.stage("sign") }
-    check(ImageStore(host.images, 1).put(file, image, Kind.BETA, "g0111-v1.3.38"))
     // Images may be older than their release. What the registry allows today counts.
-    refused("g0111-v1.3.38 may not go out by the rules of today: registry.toml gives its image the version") { host.stage("sign") }
+    refused("g0111-v1.3.38 may not go out by the rules of today: registry.toml gives its image the version") { host.stage("take") }
     host.allow()
-    refused("signing is not connected yet, it needs its own acceptance: no key is connected, nothing is signed and nothing is published") { host.stage("sign") }
-    same(host.said.takeLast(3), listOf("IMAGE APPROVED sign by ${LocalRunner.OWNER.login}", "IMAGE SIGN 1 images are the accepted ones", "IMAGE FORESEEN g0111 beta g0111-1.0.10-beta1 code=1001001 WAITING")) // the code that 1.0.10-beta1 has inside
-    check("### Lumen images: sign refused\nBLOCKED: signing is not connected yet" in Files.readString(host.root.resolve("work/public.md")))
-    check(Files.notExists(host.root.resolve("work/signed")) && Files.notExists(host.state.resolve("queue/g0111.tsv"))) { "a refused stage has left something" }
-    refused("this approval of lumen-sign was used already") { host.stage("sign", approval = host.approval) }
+    refused("the image of g0111-v1.3.38 is not in the store any more") { host.stage("take") }
+    check(ImageStore(host.images, 1).put(file, image, Kind.BETA, "g0111-v1.3.38"))
+    val refused = host.approval
+    host.stage("take", approval = refused) // whatever was refused has not used the approval up
+    same(host.said.takeLast(2), listOf("IMAGE STAGE 1 images are the accepted ones", "IMAGE APPROVED take by ${LocalRunner.OWNER.login}"))
+    refused("this approval of lumen-take was used already") { host.stage("take", approval = refused) }
+    val laid = host.releases.resolve(Approval.word("77", host.hand.resolve("accepted/accepted.tsv")))
+    same(filesOf(laid).mapValues { Files.readString(it.value) }, mapOf("images/g0111-v1.3.38/summary.tsv" to "neutral answer of g0111-v1.3.38\n", "images/g0111-v1.3.38/$IMAGE_FILE" to "x", "models.tsv" to "g0111\t1.0.10-beta1\n"))
+    // Nothing goes out from a computer that nobody has connected, however good the approval is, and the approval stays unused.
+    for (stage in Approval.STAGES.drop(1)) refused("publication is not connected: this computer has no LUMEN_PUBLISH_TOKEN_FILE, and nothing goes out") { host.stage(stage) }
+    check("### Lumen images: live-catalogue refused\nBLOCKED: publication is not connected" in Files.readString(host.root.resolve("work/public.md")))
+    host.token = Files.writeString(host.root.resolve("token"), "neutral\n")
+    host.stage("release", approval = host.approval)
+    // The stage behind it finds its own release out by now. A newer one speaks against it, whoever has published that.
+    host.known(release("x50-1.0.10-beta1", "g0111"))
+    host.stage("ota")
+    host.known(release("x50-1.0.10-beta2", "g0111"))
+    refused("may not go out by the rules of today: registry.toml allows 1.0.10-beta1 for g0111, and its next beta is 1.0.10-beta3") { host.stage("live-catalogue") }
+    // What somebody has changed since is found: in the folder of the release it is put right, in the store and beside the record it is refused.
+    val again = OneHost("gates-again", real = true)
+    again.start(beta)
+    again.allow()
+    refused("the stage take has left nothing about these images on this computer") { again.accept(); again.token = host.token; again.stage("release") }
+    ImageStore(again.images, 1).put(file, image, Kind.BETA, "g0111-v1.3.38")
+    again.stage("take")
+    val there = Files.list(again.releases).use { it.toList() }.single().resolve("images/g0111-v1.3.38/$IMAGE_FILE")
+    Files.writeString(there, "y")
+    again.stage("take")
+    same(Files.readString(there), "x")
+    Files.writeString(again.hand.resolve("accepted/g0111-v1.3.38.tsv"), "another answer\n")
+    refused("the summary of g0111-v1.3.38 is not the accepted one") { again.stage("take") }
+    // One release has one image for all stocks of its model.
+    val two = OneHost("gates-two", real = false, "g0082", stocks("g0082"))
+    two.start(form("g0082", kind = "beta", delivery = "ota"))
+    two.accept(others = true).let { (file, seen) -> ImageStore(two.images, 1).put(file, seen, Kind.BETA, "g0082") }
+    if (two.planned.plan.images.size > 1) refused("the stocks of g0082 have different images, and one release has one") { two.stage("take") }
     // A model whose first releases had smaller codes: the beta after the last of them has the code of its image, by the rule of today.
     val late = OneHost("gates-late", real = true, "g0082", listOf("v6.15.58"))
     late.version = "1.0.11-beta2"
-    late.known(release("z9x-1.0.11-beta1", "g0082-v6.15.58", "beta", "1", "10013"))
+    late.known(release("z9x-1.0.11-beta1", "g0082"))
     late.start(form("g0082", "v6.15.58", "beta"))
-    late.allow()
-    late.accept().let { (file, seen) -> ImageStore(late.images, 1).put(file, seen, Kind.BETA, "g0082-v6.15.58") }
-    refused("signing is not connected yet") { late.stage("sign") }
-    same(late.said.last(), "IMAGE FORESEEN g0082 beta g0082-1.0.11-beta2 code=1001102 WAITING")
     // After the last beta of an x.y.z the form names the next one, and registry.toml has to allow it.
     val raised = OneHost("gates-raised", real = true)
     raised.version = "1.1.1-beta1"
-    raised.known(release("x50-1.1.0-beta49", "g0111-v1.3.38", "beta", "1.1.0-beta49", "1010049"))
+    raised.known(release("x50-1.1.0-beta49", "g0111"))
     refused("g0111-v1.3.38: 1.1.0-beta50 has no code: a beta goes to 49 and a candidate to 48. Name a higher number in the field version of the form, such as 1.1.1") { raised.start(beta) }
     refused("registry.toml gives its image the version 1.1.1-beta1, not a beta of 1.1.2") { raised.start(form("g0111", "v1.3.38", "beta", version = "1.1.2")) }
     raised.start(form("g0111", "v1.3.38", "beta", version = "1.1.1"))
-    raised.allow()
-    raised.accept().let { (file, seen) -> ImageStore(raised.images, 1).put(file, seen, Kind.BETA, "g0111-v1.3.38") }
-    refused("signing is not connected yet") { raised.stage("sign") }
-    same(raised.said.last(), "IMAGE FORESEEN g0111 beta g0111-1.1.1-beta1 code=1010101 WAITING")
-    // Records of the stages before, written by hand, open none of the later ones.
-    for (origin in listOf(NeutralInputs.MARK, "RUNNER")) {
-        for (kind in listOf("signed", "released")) Table("image$kind-v1", host.planned.head + listOf(listOf("origin", origin), listOf(kind, "g0111-v1.3.38", image.sha256))).write(host.hand.resolve("$kind/$kind.tsv"))
-        for (stage in Approval.STAGES.drop(1)) refused("publication is not connected yet, it needs its own acceptance: nothing is connected that could publish") { host.stage(stage) }
-    }
     refused("a stand-in only in a rehearsal") { host.job("imageStandIn", "imagePair" to "g0111-v1.3.38") }
-    // Not even a queue that was written by hand makes a job publish.
-    fun queue(event: (OtaQueue) -> OtaQueue) = host.change("g0111", event)
-    val inside = inside("g0111", "1.0.10-beta1")
-    queue { it.enqueue(1, sha(1), Kind.BETA, null, LIVE, listOf("v1.3.38"), emptyList(), inside) }
-    refused("-PimageLooked=nothing-published says") { host.job("imageQueueClose", "imageModel" to "g0111", "imageTicket" to "1") }
-    host.job("imageQueueClose", "imageModel" to "g0111", "imageTicket" to "1", "imageLooked" to "nothing-published")
-    queue { it.enqueue(2, sha(2), Kind.BETA, null, LIVE, listOf("v1.3.38"), emptyList(), inside("g0111", "1.0.10-beta2")).ready(2, mapOf("v1.3.38" to image.sha256)) }
-    refused("publication is not connected yet") { host.job("imageQueueClose", "imageModel" to "g0111", "imageTicket" to "1", "imageLooked" to "nothing-published") }
-    same(host.queue().turn(2), Turn.READY)
-    check(listOf("publications", "catalog").none { Files.exists(host.state.resolve(it)) }) { "something was written about a publication" }
 
     // A plan of a rehearsal on a real runner, and a real plan on one with neutral inputs.
     for (real in listOf(true, false)) {
@@ -1565,18 +1414,16 @@ private fun gates() {
         mixed.start(beta)
         mixed.state.resolve(NeutralInputs.MARK).let { if (real) Files.createFile(it) else Files.delete(it) }
         mixed.real = !real
-        for (job in listOf("imageStage", "imageCheck")) refused("the plan and this runner are not both for a rehearsal or both real") { mixed.job(job, more = mapOf("LUMEN_STAGE" to "sign")) }
+        for (job in listOf("imageStage", "imageCheck")) refused("the plan and this runner are not both for a rehearsal or both real") { mixed.job(job, more = mapOf("LUMEN_STAGE" to "take")) }
         refused("the plan and this runner are not both") { mixed.job("imageInputs", "imagePair" to "g0111-v1.3.38") }
     }
-    // The numbers are taken from the releases that are known today, not from those of the plan.
+    // What is known today counts, not what the plan knew.
     val list = OneHost("gates-releases", real = false)
     list.start(beta)
     list.accept().let { (file, seen) -> ImageStore(list.images, 1).put(file, seen, Kind.BETA, "g0111-v1.3.38") }
-    list.known(release("x50-beta1", "g0111-v1.3.38", "beta", "1", "5"))
-    list.stage("sign")
-    check("IMAGE FORESEEN g0111 beta g0111-beta2 code=6 WAITING" in list.said) { "${list.said}" }
-    list.known(release("x50-1.0.10", "g0111-v1.3.38", "stable", "1.0.10", "7"))
-    refused("may not go out by the rules of today: Stable 1.0.10 of this pair is published") { list.stage("sign") }
+    list.stage("take")
+    list.known(release("x50-1.0.10", "g0111"))
+    refused("may not go out by the rules of today: Stable 1.0.10 is known, and a beta after it needs a higher number") { list.stage("take") }
 
     // The job that checks all images asks for one image in Live, not only the function behind it.
     val live = OneHost("gates-live", real = false, "g0082", stocks("g0082"))
@@ -1613,20 +1460,20 @@ private fun graphSpoiled() {
     val plan = graph("spoil-plan", beta) { job, artifacts -> if (job == "plan") Files.writeString(artifacts.resolve("plan/plan.tsv"), Files.readString(artifacts.resolve("plan/plan.tsv")).replace("BETA", "CHECK")) }
     plan.states("plan" to "success", "common" to "failure")
     plan.said("the plan is not the one of the plan job")
-    // What somebody changes in the store between the report and the signature is found by the gate.
+    // What somebody changes in the store between the report and the release is found by the gate.
     val root = place("spoil-bytes")
     val given = LocalRunner.neutralInputs(place("spoil-bytes-inputs"), small)
     graph("", beta, given, root).states(*before, "image" to "success", "report" to "success")
     val image = Files.list(root.resolve("store")).use { all -> all.filter { "$it".endsWith(".img") }.toList() }.single()
     Files.writeString(image, "neutral bytes for g0112\n")
     val bytes = hosts(root, given).start(LocalRelease(1), REVISION)
-    bytes.states("ask" to "success", "sign" to "failure")
+    bytes.states("ask" to "success", "take" to "failure")
     bytes.said("another SHA-256 than the accepted one")
 }
 
 private val cases: Map<String, () -> Unit> = linkedMapOf("form" to ::formIsOne, "form-refusals" to ::formRefuses, "answers" to ::answers, "live-starts" to ::liveStarts, "channels" to ::channels,
-    "numbers" to ::numbers, "queue" to ::queue, "catalog" to ::catalog, "room" to ::room, "handover" to ::handover, "real-answers" to ::realAnswers, "gates" to ::gates, "approvals" to ::approvals, "scripts" to ::scripts, "token" to ::token, "store" to ::store, "hosts" to ::hostsNow, "workflow-file" to ::workflowFile, "calls" to ::calls, "graph-check" to ::graphCheck, "graph-checkout" to ::graphCheckout, "graph-repeat" to ::graphRepeat, "graph-button" to ::graphButton, "graph-refused" to ::graphRefused,
-    "graph-release" to ::graphRelease, "graph-overlap" to ::graphOverlap, "graph-raised" to ::graphRaised, "graph-spoiled" to ::graphSpoiled)
+    "numbers" to ::numbers, "room" to ::room, "handover" to ::handover, "real-answers" to ::realAnswers, "gates" to ::gates, "approvals" to ::approvals, "scripts" to ::scripts, "token" to ::token, "store" to ::store, "hosts" to ::hostsNow, "workflow-file" to ::workflowFile, "calls" to ::calls, "graph-check" to ::graphCheck, "graph-checkout" to ::graphCheckout, "graph-repeat" to ::graphRepeat, "graph-button" to ::graphButton, "graph-refused" to ::graphRefused,
+    "graph-release" to ::graphRelease, "graph-waits" to ::graphWaits, "graph-raised" to ::graphRaised, "graph-spoiled" to ::graphSpoiled)
 
 /** CHECKOUT WORK CLASSPATH, the cases to run or all, and the tasks of this build. */
 fun main(args: Array<String>) {
