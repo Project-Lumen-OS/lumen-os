@@ -192,6 +192,15 @@ public final class CoreUpdateTest {
         assertThat(Access.coreFor(out.get(2), out).module.id).isEqualTo("core-two");
         List<Access.Offer> lowFirst = Access.coreFirst(Arrays.asList(high, low, mod), Z9X, null);
         assertThat(Access.coreFor(lowFirst.get(2), lowFirst).module.id).isEqualTo("core-two");
+        // where both answer it, the higher one as well, whichever the catalog has first, and of two equal ones the first
+        Access.Offer seven = Access.decide(v3(moduleNeeding(7)).module("modes3d"), Z9X, Access.ABSENT, KEY);
+        for (List<Access.Offer> order : Arrays.asList(Arrays.asList(low, high, seven), Arrays.asList(high, low, seven))) {
+            List<Access.Offer> both = Access.coreFirst(order, Z9X, null);
+            assertThat(both.get(2).state).isEqualTo(Access.State.NEEDS_CORE);
+            assertThat(Access.coreFor(both.get(2), both)).isSameInstanceAs(high);
+            assertThat(Access.coreFor(both.get(2), Arrays.asList(new Access.Offer(high.module, high.state, high.build, false), high)))
+                    .isNotSameInstanceAs(high);
+        }
         // a Core update below the level the module needs is never the one installed first
         List<Access.Offer> onlyLow = Arrays.asList(low, out.get(2));
         assertThat(Access.coreFor(out.get(2), onlyLow)).isNull();
@@ -218,9 +227,21 @@ public final class CoreUpdateTest {
                 + " \"min_os\": \"1.0.10-beta50\", \"min_os_code\": 140, \"min_core\": 7}]}");
         Catalog.Module m = v3(two).module("modes3d");
         assertThat(Access.needsCore(m, Z9X).minCore).isEqualTo(7);
+        // of builds that need the same level the newest, whichever the catalog has first
+        Catalog.Build b7 = Access.needsCore(m, Z9X);
+        Catalog.Build newer = sameLevel(b7, 5, "a"), twin = sameLevel(b7, 5, "b");
+        for (List<Catalog.Build> order : Arrays.asList(Arrays.asList(b7, newer, twin), Arrays.asList(newer, b7, twin))) {
+            assertThat(Access.needsCore(new Catalog.Module(m.id, m.pkg, m.kind, m.level, false, "Lumen", m.name, m.summary, order), Z9X))
+                    .isSameInstanceAs(newer);
+        }
         // a build the unit's Lumen OS is too old for is not a Core matter
         Access.Unit old = new Access.Unit("g0082", 100, 6, "", NONE, true);
         assertThat(Access.needsCore(m, old)).isNull();
+    }
+
+    /** A build as {@code b} with another version. */
+    private static Catalog.Build sameLevel(Catalog.Build b, long vc, String name) {
+        return new Catalog.Build(vc, name, b.url, b.sha256, b.size, b.signer, b.models, b.minLumen, 0, b.minCore, set(), b.minOs);
     }
 
     @Test
@@ -308,7 +329,8 @@ public final class CoreUpdateTest {
         for (String badRow : Arrays.asList("perm\tnope\tandroid.permission.DUMP\n", "family\tcore\tg0082\n",
                 "family\tx\tg0082\n", "perm\tcore\tandroid.permission.DUMP\n", "perm\tcore\tnot one\n", "what\tcore\tg1\n",
                 "family\tY\tg0001\n", "family\tz\tG0001\n")) {
-            assertThrows(Catalog.Bad.class, () -> CoreUpdate.ImagePermissions.parse(TABLE + badRow), badRow);
+            Catalog.Bad e = assertThrows(Catalog.Bad.class, () -> CoreUpdate.ImagePermissions.parse(TABLE + badRow), badRow);
+            assertThat(e).hasMessageThat().contains("core_permissions.tsv:7");     // the line behind the table
         }
     }
 

@@ -53,7 +53,6 @@ tasks.test {
         "apps/airplay/store/art.png", "apps/airplay/store/art.svg")
 }
 
-lumen.mutantsLeft = 14
 pitest {
     targetClasses = setOf("org.lumen.store.*")
 }

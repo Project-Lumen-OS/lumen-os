@@ -35,6 +35,7 @@ public final class MinOsTest {
         assertThat(b.minOs).isEqualTo("1.0.10-beta40");
         assertThat(b.minLumen).isEqualTo(1001040L);
         assertThat(b.minCore).isEqualTo(4);
+        assertThat(Catalog.parse(catalog2(build(5, "1.0", 1)), KEY).module("dynamic-light").builds.get(0).minLumen).isEqualTo(1L);
     }
 
     @Test
@@ -73,6 +74,12 @@ public final class MinOsTest {
         Access.Offer now = Access.decide(m, BETA40, Access.ABSENT, KEY);
         assertThat(now.state).isEqualTo(Access.State.INSTALL);
         assertThat(now.build.versionCode).isEqualTo(5L);                   // the newest build this Lumen OS may take
+        // a build of just this Lumen OS waits for nothing, and of two that wait for the same one the first of the catalog is named
+        assertThat(Access.needsOs(m, BETA40).versionCode).isEqualTo(6L);
+        assertThat(Access.needsOs(m, new Access.Unit("g0111", 1001041, 4, ""))).isNull();
+        Catalog.Module same = Catalog.parse(catalog2(build(8, "1.0.10-beta40", 1001040) + ", " + build(9, "1.0.10-beta40", 1001040)), KEY)
+                .module("dynamic-light");
+        assertThat(Access.needsOs(same, BETA39).versionCode).isEqualTo(8L);
     }
 
     @Test

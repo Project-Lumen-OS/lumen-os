@@ -302,7 +302,7 @@ public final class Access {
      * staged version. Order kept.
      */
     public static List<Offer> coreFirst(List<Offer> offers, Unit u, Map<String, Long> staged) {
-        Offer core = null;
+        int answered = 0;                      // the highest Core API that a Core update on offer brings
         List<Offer> out = new ArrayList<>(offers.size());
         for (Offer o : offers) {
             if (o.module.kind == Catalog.Kind.CORE && (o.state == State.UPDATE || o.state == State.INSTALLED)) {
@@ -310,20 +310,17 @@ public final class Access {
                 if (waiting != null) {
                     boolean same = o.build != null && waiting == o.build.versionCode;
                     o = new Offer(o.module, State.RESTART, same ? o.build : null, false, Kept.BUILT_IN);
-                } else if (o.state == State.INSTALLED) {
-                    out.add(o);
-                    continue;
-                } else if (core == null || o.build.coreApi > core.build.coreApi) {
-                    core = o;
+                } else if (o.state == State.UPDATE) {
+                    answered = Math.max(answered, o.build.coreApi);
                 }
             }
             out.add(o);
         }
         for (int i = 0; i < out.size(); i++) {
             Offer o = out.get(i);
-            if (!o.module.installable() || o.state != State.HIDDEN || core == null) continue;
+            if (!o.module.installable() || o.state != State.HIDDEN) continue;
             Catalog.Build need = needsCore(o.module, u);
-            if (need != null && core.build.coreApi >= need.minCore) out.set(i, new Offer(o.module, State.NEEDS_CORE, need, false));
+            if (need != null && answered >= need.minCore) out.set(i, new Offer(o.module, State.NEEDS_CORE, need, false));
         }
         return out;
     }

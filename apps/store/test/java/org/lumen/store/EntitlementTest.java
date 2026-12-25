@@ -174,6 +174,11 @@ public final class EntitlementTest {
         assertThat(Entitlement.best(kept, ITEM, "", MODEL, NOW, CERTS)).isNull();
         assertThat(Entitlement.best(Collections.emptyList(), ITEM, UNIT, MODEL, NOW, CERTS)).isNull();
         assertThat(Entitlement.best(null, ITEM, UNIT, MODEL, NOW, CERTS)).isNull();
+        // two keys may sign, while one takes the place of the other: of two that run as long the first is kept
+        List<X509Certificate> two = Arrays.asList(CERTS.get(0), CatalogSigTest.certOf(OTHER.getPublic()));
+        String second = issue(OTHER, ITEM, UNIT, MODEL, UNTIL);
+        assertThat(Entitlement.best(Arrays.asList(shortOne, second), ITEM, UNIT, MODEL, NOW, two)).isEqualTo(shortOne);
+        assertThat(Entitlement.best(Arrays.asList(second, shortOne), ITEM, UNIT, MODEL, NOW, two)).isEqualTo(second);
     }
 
     // ------------------------------------------------------------------ the catalog and the offers

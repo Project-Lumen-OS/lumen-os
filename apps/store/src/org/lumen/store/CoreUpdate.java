@@ -41,8 +41,8 @@ public final class CoreUpdate {
 
     /** The permissions {@code update} requests that {@code image} (the factory Core's request list) does not. */
     public static Set<String> newPermissions(Collection<String> update, Collection<String> image) {
+        if (update == null) return Collections.emptySet();
         Set<String> out = new TreeSet<>();
-        if (update == null) return out;
         Set<String> have = image == null ? Collections.emptySet() : new LinkedHashSet<>(image);
         for (String p : update) if (p != null && !have.contains(p)) out.add(p);
         return out;
@@ -63,8 +63,8 @@ public final class CoreUpdate {
 
     /** The version codes of {@value #PROP_REFUSED}; anything that is not a positive number is skipped. */
     public static Set<Long> refused(String prop) {
+        if (prop == null) return Collections.emptySet();
         Set<Long> out = new TreeSet<>();
-        if (prop == null) return out;
         for (String t : prop.trim().split("[\\s,]+")) {
             if (!t.matches("[0-9]{1,15}")) continue;
             long v = Long.parseLong(t);
