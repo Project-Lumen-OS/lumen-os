@@ -9,7 +9,7 @@ image-plan/README-apps.md (recipe line `module    lumen-remote` in `devices/<dev
 | file | role |
 |---|---|
 | `vendors/xgimi/remotes/remotes.tsv` | every XGIMI remote and remote-like input device known from the stock dumps (data) |
-| `RemoteCatalog.java` | generated from the table by `tools/remotes/gen_catalog.py` (never edit by hand; `--check` is a test) |
+| `RemoteCatalog.java` | generated from the table by `tools/remotes/gen_catalog.py` (never edit by hand; `./gradlew guardGenerated` compares) |
 | `RemoteMatch` | which advertiser is a remote and may be bonded now (pure rules over the table) |
 | `RemotePairing` | LE scan windows, bond, re-pair of a reset remote, HID host connect, reconnect, battery, permissions |
 | `RemotePrompt` | the reminder of the remote (texts `lumen_remote_*` in `res/`, the picture of the remote is the module `lumen-remote-art`) |

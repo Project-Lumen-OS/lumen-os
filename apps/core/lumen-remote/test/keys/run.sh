@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # "Remote buttons" host tests (apps/core/lumen-remote keys, README.md), no device:
 #   sh apps/core/lumen-remote/test/keys/run.sh [PNG_DIR]        (JDK 17+, python3)
-#  1. gen_catalog --check: KeyTable.java is the tables (vendors/<vendor>/remotes/keys.tsv, fixed_keys.tsv)
-#  2. the key codes of gen_catalog against the platform headers. The tables against the key layouts and the global keys of every
+#  1. the key codes of gen_catalog against the platform headers. The tables against the key layouts and the global keys of every
 #     framework overlay: ./gradlew :image-plan:appRules
-#  3. KeysTest: the module's keys package on host stubs (which keys, saved choices, the handler, the keyboard filter,
+#  2. KeysTest: the module's keys package on host stubs (which keys, saved choices, the handler, the keyboard filter,
 #     the screen, the screens drawn by the real KeyBindView in Russian and English with pixel checks); PNG_DIR keeps
 #     the PNGs for review
 # Not called from ../run.sh: these checks read the apps too.
@@ -18,7 +17,6 @@ JAVA=${JAVA_HOME:+$JAVA_HOME/bin/}java
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/keys.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
 sh "$G/tools/apps/app" --root "$G" menu-view "$OUT/menu_view"; G=$OUT/menu_view   # the tree with the finished menu of each model
-python3 -B "$G/tools/remotes/gen_catalog.py" --check
 # key code values as the platform headers have them (constants are inlined: the probe runs without the jar)
 python3 -B - "$G" "$OUT/probe" <<'EOF'
 import os, sys

@@ -45,7 +45,7 @@ import org.lumen.gradle.inputs.InputStore
 data class Suite(val name: String, val kind: String, val needs: List<String>, val command: List<String>) {
     companion object {
         const val TABLE = "tools/suites.tsv"
-        val KINDS = listOf("test", "mutants", "simulation", "device", "part", "outdated")
+        val KINDS = listOf("test", "mutants", "simulation", "hand")
 
         fun read(root: File): List<Suite> {
             val rows = File(root, TABLE).readLines().withIndex().filter { (_, l) -> l.isNotBlank() && !l.startsWith("#") }.map { (i, l) ->
@@ -322,7 +322,31 @@ abstract class SuiteSummary : DefaultTask() {
     }
 }
 
-/** No test script of the tree is left out without a word: each one has a row, or a Gradle module runs it. */
+/**
+ * The test scripts that nothing starts: every script below a test folder, and every one whose name says that it is a test. One runs if it has a row, or if a build file of a module or
+ * another script that runs names it.
+ */
+internal fun lostScripts(root: File, rows: List<Suite>): List<String> {
+    val outside = setOf("build", ".gradle", ".git", "image-plan", "third_party", "node_modules")
+    val files = root.walkTopDown().onEnter { it.name !in outside }.filter { it.isFile }.map { it.relativeTo(root).invariantSeparatorsPath }.toList()
+    fun name(path: String) = path.substringAfterLast('/')
+    fun folder(path: String) = path.substringBeforeLast('/', "")
+    val scripts = files.filter { path -> name(path).substringAfterLast('.') in setOf("py", "sh", "ps1") &&
+        (folder(path).split('/').any { it == "test" || it == "tests" } || name(path).substringBeforeLast('.').let { it.startsWith("test_") || it.endsWith("_test") }) }.groupBy(::name)
+    val (word, module) = Regex("[\\w.-]+") to Regex("(?m)^\\s*(?:import|from)\\s+(\\w+)")
+    fun named(by: String): List<String> {
+        val text = File(root, by).readText()
+        val words = word.findAll(text).map { it.value }.toSet()
+        // Two scripts with one name are told apart by their folder.
+        return (words + module.findAll(text).map { it.groupValues[1] + ".py" }).flatMap { said -> scripts[said].orEmpty().let { all -> if (all.size == 1) all else all.filter { folder(it) == folder(by) || name(folder(it)) in words } } }
+    }
+    val runs = HashSet<String>()
+    val next = ArrayDeque(rows.map { it.command[0] } + files.filter { name(it) == "build.gradle.kts" })
+    while (next.isNotEmpty()) next.removeFirst().let { if (runs.add(it)) next += named(it) }
+    return (scripts.values.flatten() - runs).sorted()
+}
+
+/** Every row has its script, and no test script of the tree is left out without a word. */
 @UntrackedTask(because = "looks at the names of the whole tree")
 abstract class SuiteTableGuard : DefaultTask() {
     @get:Internal abstract val root: Property<File>
@@ -330,21 +354,12 @@ abstract class SuiteTableGuard : DefaultTask() {
     @TaskAction
     fun run() {
         val top = root.get()
-        val named = Suite.read(top).map { it.command[0] }.toSet()
-        val gone = named.filter { !File(top, it).isFile }
-        val left = setOf("build", ".gradle", ".git", "image-plan", "third_party", "node_modules")
-        val scripts = top.walkTopDown().onEnter { it.name !in left }.filter { it.isFile && isSuite(it.relativeTo(top).invariantSeparatorsPath) }
-            .map { it.relativeTo(top).invariantSeparatorsPath }.toList()
-        val modules = scripts.filter { s -> generateSequence(File(top, s).parentFile) { it.parentFile }.takeWhile { it != top }.any { it.name == "test" && File(it, "build.gradle.kts").isFile && s.contains("/lumen-signal/") } }
-        val without = scripts - named - modules.toSet()
-        if (gone.isNotEmpty() || without.isNotEmpty()) throw GradleException("${Suite.TABLE}: " +
-            (gone.map { "$it has a row and is not in the tree" } + without.sorted().map { "$it is a test without a row" }).joinToString("\n  ", "\n  "))
-        logger.lifecycle("$name: ${named.size} test scripts, each with its row")
+        val rows = Suite.read(top)
+        val gone = rows.map { it.command[0] }.filter { !File(top, it).isFile }.map { "$it has a row and is not in the tree" }
+        val problems = gone.ifEmpty { lostScripts(top, rows).map { "nothing starts $it: give it a row, or delete it" } }
+        if (problems.isNotEmpty()) throw GradleException("${Suite.TABLE}: " + problems.joinToString("\n  ", "\n  "))
+        logger.lifecycle("$name: ${rows.size} rows, and nobody has forgotten a test script")
     }
-
-    private fun isSuite(path: String): Boolean =
-        (Regex("(^|/)tests?/").containsMatchIn(path) || Regex("(_test|_mutate)\\.(py|sh)$").containsMatchIn(path)) &&
-            Regex("(^|/)(run|mutate\\w*|test_\\w+|\\w+_test|\\w+_mutate|mutants)\\.(py|sh)$").containsMatchIn(path)
 }
 
 /** The program behind tools/apps/app, for every test that is a script. image-plan compiles it, unless `-Plumen.apps=CLASSPATH` names one that is there already. */
@@ -383,7 +398,7 @@ object HostSuites {
         // Beside the tree and not below it: the key tools refuse a folder inside of the tree, and so should everything else.
         val scratch = File(pr.environmentVariable("TMPDIR").getOrElse("/tmp"), "lumen-suites-${Integer.toHexString(root.path.hashCode())}")
         val rows = Suite.read(root)
-        for (s in rows.filter { it.kind != "part" }) p.tasks.register("suite-${s.name}", HostSuite::class.java) {
+        for (s in rows) p.tasks.register("suite-${s.name}", HostSuite::class.java) {
             group = "suites"
             description = "${s.kind}: ${s.command.joinToString(" ")}"
             this.root.set(root)
@@ -411,7 +426,7 @@ object HostSuites {
         all("simulations", "simulation", "Whole installations and updates on made-up partitions. Takes long.")
         p.tasks.register("guardSuites", SuiteTableGuard::class.java) {
             group = "verification"
-            description = "Every test script of the tree has its row in ${Suite.TABLE}."
+            description = "Every test script of the tree has its row in ${Suite.TABLE}, or one that has a row starts it."
             this.root.set(root)
         }
     }

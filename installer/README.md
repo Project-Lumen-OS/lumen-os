@@ -152,5 +152,4 @@ Texts: the scripts call `m ID value...` (sh) and `M ID value...` (ps1); `lib/mes
 in every language, with `{1}`, `{2}`, ... for the values. `tools/devices/test/installer_msgs.py` checks the catalog
 against both scripts (ids, values, languages; `--mutants` proves it catches a missing id), `installer_ps1_parity.py`
 that the two scripts call the same ids, and `tools/devices/installer_msgs_lang.py export|import LANG` takes one
-language out for translation and back in. `tools/devices/test/installer_msgs_golden.sh` compares what the installer
-suites print before and after a change, word for word.
+language out for translation and back in.

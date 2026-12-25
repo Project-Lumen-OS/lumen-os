@@ -11,7 +11,6 @@ JAVAC=${JAVA_HOME:+$JAVA_HOME/bin/}javac
 JAVA=${JAVA_HOME:+$JAVA_HOME/bin/}java
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
-python3 "$G/tools/remotes/gen_catalog.py" --check
 # 1. the table rules
 mkdir -p "$OUT/match"
 "$JAVAC" -encoding UTF-8 -nowarn -d "$OUT/match" "$M/src/org/lumen/remote/RemoteCatalog.java" \

@@ -55,7 +55,7 @@ No XGIMI stock sends `<Standby>` to the HDMI devices when the projector sleeps, 
 Android 11 stock, does), and HDMI-CEC is on.
 
 - `tools/devices/cec_defaults.py write` puts the table into the framework RRO of every image
-  (`vendors/xgimi/overlays/framework/res/values/lumen_cec.xml`, one file for all recipes), and `check` holds the file, the stock dumps and the recipes against it (`tools/devices/test/cec_defaults_test.sh`). A unit that never stored a
+  (`vendors/xgimi/overlays/framework/res/values/lumen_cec.xml`, one file for all recipes), and `check` holds the file, the stock dumps and the recipes against it (`./gradlew guardGenerated`). A unit that never stored a
   value gets it from there, also after an update.
 - Every recipe with this module ships the table as the asset `lumen_cec/defaults.tsv`. `CecStockDefaults.applyOnce` runs before the
   first step of `CecVendorWake` on the gmpf and the MT9681 projectors: the `reset` lines of the device (only the HB has one, its old

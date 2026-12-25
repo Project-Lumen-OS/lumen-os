@@ -31,11 +31,19 @@ class PipelinePlugin : Plugin<Project> {
         guard(p, guards, "guardDeadPaths", "tools/arch/dead_paths.sh")
         // no script deletes below a temporary folder that it never checked
         guard(p, guards, "guardTmpGlobs", "tools/arch/tmp_glob_check.py")
+        // no committed file that a program makes of a table is behind its table
+        val files = generated.map { (name, command) -> task(p, "guardGenerated$name", "compare: ${command.joinToString(" ")}", listOf("python3", "-B") + command) }
+        p.tasks.register("guardGenerated") {
+            group = "verification"
+            description = "Every committed file that a program makes is what the program makes now: the theme, the icons, the remotes, the codes of the vendor HALs, the keyboard layouts and the HDMI-CEC settings."
+            dependsOn(files)
+        }
         val allGuards = p.tasks.register("guards") {
             group = "verification"
-            description = "What has to hold for the tree and needs no build: registry, tables of the models, dead paths, theme, the table of the suites, " +
+            description = "What has to hold for the tree and needs no build: registry, tables of the models, generated files, dead paths, theme, texts, the table of the suites, " +
                 "network addresses, camera and microphone permissions, windows over a video. Part of check."
             guards.forEach { dependsOn(it) }
+            dependsOn("guardGenerated")
             // every network address of Lumen code a row of the published list docs/privacy/endpoints.tsv (kt
             // net-endpoints check: purpose, payload, switch; Lumen's servers exactly what No contact cuts)
             if (p.findProject(":kt") != null) dependsOn(":kt:guardNetEndpoints")
@@ -44,6 +52,8 @@ class PipelinePlugin : Plugin<Project> {
             if (p.findProject(":kt") != null) dependsOn(":kt:guardSensorPermissions")
             // no window of Lumen may pull a video off its own plane (kt video-plane check)
             if (p.findProject(":kt") != null) dependsOn(":kt:guardVideoPlane")
+            // every text that people read is there in every language, once, and written like the others (kt texts check)
+            if (p.findProject(":kt") != null) dependsOn(":kt:guardTexts")
             // the tables about every model are those that the files model.toml give
             if (p.findProject(":image-plan") != null) dependsOn(":image-plan:modelTables")
         }
@@ -87,6 +97,17 @@ class PipelinePlugin : Plugin<Project> {
             "storeApps" to "Build the apps of the Store that no image has: LumenAirPlay, which needs the NDK and the submodules.",
             "image" to "Build the image of one model: -Pmodel=<code> [-Pstock=v1.3.38, without it the newest one]. It is not signed.",
             "images" to "Build the images of several models: -Pmodels=<code>,<code>, -Pfamily=, -Pbrand= or -Pall.",
+        )
+
+        /** The programs that make files which are committed, with the word that only compares. Each one says how it writes them. The tables about the models are a task of image-plan. */
+        private val generated = linkedMapOf(
+            "Theme" to listOf("tools/theme/gen_theme.py", "--check"),
+            "Icons" to listOf("tools/icons/gen_icons.py", "check", "--offline"),
+            "ReportIcons" to listOf("apps/core/lumen-report/tools/report_icons.py", "check"),
+            "Remotes" to listOf("tools/remotes/gen_catalog.py", "--check"),
+            "HalCodes" to listOf("vendors/xgimi/tools/hal/gen_codes.py", "--check"),
+            "Keyboard" to listOf("apps/keyboard/tools/gen_layouts.py", "check"),
+            "Cec" to listOf("tools/devices/cec_defaults.py", "check"),
         )
 
         fun task(p: Project, name: String, what: String, cmd: List<String>): TaskProvider<LumenTask> =

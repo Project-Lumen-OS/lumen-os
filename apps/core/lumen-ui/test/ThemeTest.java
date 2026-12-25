@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  * Host checks of the shared theme: the choice, the Авто rule, WCAG AA of every text pair,
  * 3:1 for the focus ring, the Sand light set (2026-11-19) and no light colour copies outside lumen-ui.
  * lumen_tokens.xml and Palette.java are both written from tools/theme/tokens.json
- * (tools/theme/gen_theme.py --check in run.sh).
+ * (./gradlew guardGenerated).
  */
 public final class ThemeTest {
     private static int fails, checks;

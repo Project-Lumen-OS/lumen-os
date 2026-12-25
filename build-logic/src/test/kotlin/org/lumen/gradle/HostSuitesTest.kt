@@ -91,4 +91,22 @@ class HostSuitesTest {
         assertEquals(3, SuiteRoom.need(listOf("sdk", "room:3")))
         assertEquals(SuiteRoom.USUAL, SuiteRoom.need(listOf("sdk")))
     }
+
+    @Test
+    fun `a test script that nothing starts is named`() {
+        dir.put("apps/a/test/run.sh", "sh \"$" + "HERE/walk.sh\"\npython3 -c 'import helper'\n")
+        dir.put("apps/a/test/walk.sh", "sh ../../tools/ui/build.sh\n")
+        dir.put("apps/a/test/helper.py", "import other\n")
+        dir.put("apps/a/test/ui/build.sh", "true\n")
+        dir.put("apps/b/test/ui/build.sh", "true\n")
+        dir.put("apps/b/test/build.gradle.kts", "commandLine(\"bash\", file(\"bridge.sh\"))\n")
+        dir.put("apps/b/test/bridge.sh", "true\n")
+        dir.put("apps/b/test/README.md", "sh forgotten.sh\n")
+        dir.put("apps/b/test/forgotten.sh", "sh run.sh\n")
+        dir.put("tools/server/test_page.py", "pass\n")
+        dir.put("tools/server/page.py", "pass\n")
+        val rows = listOf(Suite("a", "test", emptyList(), listOf("apps/a/test/run.sh")))
+        assertEquals(listOf("apps/b/test/forgotten.sh", "tools/server/test_page.py"), lostScripts(dir, rows))
+        assertEquals(listOf("apps/b/test/forgotten.sh"), lostScripts(dir, rows + Suite("page", "hand", emptyList(), listOf("tools/server/test_page.py"))))
+    }
 }

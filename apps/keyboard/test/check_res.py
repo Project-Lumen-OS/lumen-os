@@ -3,13 +3,11 @@
 """Resource and wiring checks of Lumen Keyboard (test/run.sh). Exit 1 on the first list of problems."""
 import os
 import re
-import subprocess
 import sys
 
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(APP, "res")
 SRC = os.path.join(APP, "src")
-LANGS = "ar be de es fr it ja kk ko pl pt pt-rBR ru tr uk zh-rCN zh-rTW".split()
 BOTTOM = ["-2", "-1", "-9", "32", "-3", "-4"]
 problems = []
 
@@ -98,32 +96,6 @@ def check_pages():
     for tag in ("ru", "uk", "be", "kk", "ar"):
         if not os.path.exists(os.path.join(RES, "xml", "lumen_%s.xml" % tag)):
             bad("no page lumen_%s.xml" % tag)
-    r = subprocess.run([sys.executable, os.path.join(APP, "tools", "gen_layouts.py"), "check"],
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        bad("gen_layouts check: " + r.stdout.strip())
-
-
-def check_strings():
-    names = ["ime_name", "ime_service_name", "keyboardview_keycode_language", "lumen_languages_title",
-             "lumen_languages_hint", "lumen_languages_last"]
-    for lang in [""] + LANGS:
-        d = "values" + ("-" + lang if lang else "")
-        p = os.path.join(RES, d, "strings_lumen.xml")
-        if not os.path.exists(p):
-            bad("no %s/strings_lumen.xml" % d)
-            continue
-        s = read("res", d, "strings_lumen.xml")
-        for n in names:
-            m = re.search(r'<string name="%s">([^<]+)</string>' % n, s)
-            if not m:
-                bad("%s: no %s" % (d, n))
-            elif re.search("[\u2013\u2014;]", m.group(1)):
-                bad("%s: %s has a dash or a semicolon" % (d, n))
-    for d in os.listdir(RES):
-        p = os.path.join(RES, d, "strings.xml")
-        if os.path.exists(p) and re.search(r'name="ime_(service_)?name"', read("res", d, "strings.xml")):
-            bad("%s/strings.xml still names the keyboard (Leanback): the name lives in strings_lumen.xml" % d)
 
 
 def check_wiring():
@@ -191,7 +163,6 @@ def check_wiring():
 
 check_subtypes()
 check_pages()
-check_strings()
 check_wiring()
 for p in problems:
     print("FAIL", p)

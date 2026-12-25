@@ -5,10 +5,8 @@
 #     automatic reports, the queue, the address, the zip, the answer parsing, the unexpected stop (every normal way
 #     out of a start against a freeze and a pulled plug);
 #  2. every module source compiles against Android 34 (android.jar + the framework headers, a stub R of the module
-#     resources), so the Android side is checked without a device;
-#  3. report_helper_test.sh: the image's root log helper (tokens, refusals, scrub, caps, file modes, cleanup);
-#     logkeep_test.sh: the persistent log of the last starts; logkeep_rss_test.sh: its writers' memory under the
-#     device awk (one-true-awk 20231124, built once from source: needs cc, curl and bison, or LUMEN_TEST_AWK).
+#     resources), so the Android side is checked without a device.
+# The scripts of the image have suites of their own: report_helper_test.sh, logkeep_test.sh, logkeep_rss_test.sh.
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../.." && pwd)
@@ -64,8 +62,4 @@ I=$G/apps/core/lumen-icons
   "$OUT/android/org/lumen/projector/R.java" "$OUT/android/org/lumen/icons/R.java" "$S"/*.java "$I"/src/org/lumen/icons/*.java \
   "$U"/*.java "$U"/page/*.java "$U"/theme/*.java "$G"/apps/core/lumen-privacy/src/org/lumen/privacy/*.java
 echo "ok   android: $(ls "$S"/*.java | wc -l | tr -d ' ') module sources compile against android-34"
-bash "$HERE/test/report_helper_test.sh"
-bash "$HERE/test/logkeep_test.sh"
-bash "$HERE/test/logkeep_rss_test.sh"
-python3 -B "$HERE/tools/report_icons.py" check
 

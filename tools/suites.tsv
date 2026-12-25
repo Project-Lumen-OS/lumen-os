@@ -3,15 +3,14 @@
 # kind: test        part of ./gradlew hostSuites
 #       mutants     breaks the code on purpose and asks whether the tests see it: ./gradlew mutantSuites
 #       simulation  whole installations and updates on made-up partitions: ./gradlew simulations
-#       device      a walk through the screens of an emulator, started by hand with its serial number
-#       outdated    fails on the tree of today, and nobody had started it for long: to repair or to remove
-#       part        started by another suite or by a Gradle module, listed so that nobody takes it for forgotten
+#       hand        somebody starts it, because it wants an emulator, the files of a projector or a server
+# A script that one of these or a Gradle module starts needs no row. ./gradlew guards names a test script that nothing starts.
 # needs: - or a list with commas: headers, sdk, kernel, fonts, network, program:NAME, python:MODULE, file:PATH, env:VARIABLE. What this computer lacks is
 # named, and the suite does not run (with -PsuitesComplete=true, as on GitHub, that is an error unless the need is file, env or kernel). copy: the suite writes into the tree and gets a copy of it. room:GB is the most that a suite writes at a time, 1 if the row does not say it: it waits until so much of the disk is free.
 # name	kind	needs	command from the root of the tree
 airplay	test	program:c++	apps/airplay/test/run.sh
 airplay-native	test	program:c++	apps/airplay/test/native/run.sh
-airplay-ui	device	-	apps/airplay/test/ui/run.sh
+airplay-ui	hand	-	apps/airplay/test/ui/run.sh
 anti-rbe-models	test	-	tools/devices/test/anti_rbe_models.py
 apps-eyeguard	test	-	vendors/xgimi/apps/eyeguard/test/run.sh
 apps-eyeguard-mutate	mutants	-	vendors/xgimi/apps/eyeguard/test/mutate.sh
@@ -27,7 +26,6 @@ devices-blobs-reader-mutate	mutants	-	tools/devices/test/blobs_reader_mutate.py
 devices-blobs-stock-real	simulation	-	tools/devices/test/blobs_stock_real_test.sh
 devices-blobs-trial	simulation	-	tools/devices/test/blobs_trial_test.sh
 devices-cast-models	test	-	tools/devices/test/cast_models_test.py
-devices-cec-defaults	test	-	tools/devices/test/cec_defaults_test.sh
 devices-check-forks	test	-	tools/devices/test/check_forks_test.sh
 devices-check-release-x50	test	-	tools/devices/test/check_release_x50_test.py
 devices-devices	test	-	tools/devices/test/devices_test.sh
@@ -43,6 +41,10 @@ devices-gen-device-keys	test	-	tools/devices/test/gen_device_keys_test.sh
 devices-gmpf-model-mutate	mutants	-	tools/devices/test/gmpf_model_mutate.sh
 devices-image-plan	test	-	tools/devices/test/image_plan_test.py
 devices-installer-catalog	test	-	tools/devices/test/installer_catalog_test.py
+devices-installer-hb	simulation	-	tools/devices/test/installer_hb.sh
+devices-installer-ps1-hb	simulation	program:pwsh	tools/devices/test/installer_ps1_hb.sh
+devices-installer-x50	simulation	-	tools/devices/test/installer_x50.sh
+devices-installer-x50-blobs	simulation	-	tools/devices/test/installer_x50_blobs.sh
 devices-keylayout-gear	test	-	tools/devices/test/keylayout_gear_test.py
 devices-lumen-ota	simulation	-	tools/devices/test/lumen_ota_test.sh
 devices-lumen-ota-finish	simulation	-	tools/devices/test/lumen_ota_finish_test.sh
@@ -76,8 +78,7 @@ home-net	test	-	apps/home/test/net/run.sh
 home-panel	test	-	apps/home/test/panel/run.sh
 home-play	test	headers	apps/home/test/play/run.sh
 home-sky	test	-	apps/home/test/sky/run.sh
-home-ui	device	-	apps/home/test/ui/run.sh
-home-ui-home-ui	part	-	apps/home/test/ui/home_ui_test.py
+home-ui	hand	-	apps/home/test/ui/run.sh
 home-watch	test	-	apps/home/test/watch/run.sh
 home-weather	test	-	apps/home/test/weather/run.sh
 image-edid-bridge	test	-	vendors/xgimi/image/test/edid_bridge_test.sh
@@ -91,12 +92,13 @@ installer-ps1-parity	test	-	tools/devices/test/installer_ps1_parity.py
 kernel-lumen-port	test	program:cc	vendors/xgimi/kernel/lumen_port/test/run.sh
 kernel-lumen-port-mutate	mutants	program:cc	vendors/xgimi/kernel/lumen_port/test/mutate.sh
 keyboard	test	-	apps/keyboard/test/run.sh
+keyboard-render	hand	-	apps/keyboard/test/render.sh
 lineage-patches-wifi	test	network,program:curl,program:patch	lineage/patches/wifi/test/run.sh
 live-installer	simulation	room:2	apps/live-installer/test/run.sh
 live-installer-lock-mutate	mutants	-	apps/live-installer/test/lock_mutate.py
 lumen-about	test	headers,sdk	apps/core/lumen-about/test/run.sh
 lumen-download	test	-	apps/core/lumen-download/test/run.sh
-lumen-download-bench	device	-	apps/core/lumen-download/test/bench/run.sh
+lumen-download-bench	hand	-	apps/core/lumen-download/test/bench/run.sh
 lumen-gamemenu	test	-	apps/core/lumen-gamemenu/test/run.sh
 lumen-gamemenu-gm3d	test	-	apps/core/lumen-gamemenu/test/gm3d/run.sh
 lumen-hdmi-report	test	-	apps/core/lumen-hdmi-report/test/run.sh
@@ -105,7 +107,9 @@ lumen-menu-keytools	test	-	apps/core/lumen-menu/test/keytools/run.sh
 lumen-menu-projection	test	fonts	apps/core/lumen-menu/test/projection/run.sh
 lumen-menu-qpd	test	-	apps/core/lumen-menu/test/qpd/run.sh
 lumen-menu-screens	test	fonts	apps/core/lumen-menu/test/screens/run.sh
-lumen-menu-ui	device	-	apps/core/lumen-menu/test/ui/run.sh
+lumen-menu-ui	hand	-	apps/core/lumen-menu/test/ui/run.sh
+lumen-menu-ui-build	hand	-	apps/core/lumen-menu/test/ui/run_build.sh
+lumen-menu-ui-quick	hand	-	apps/core/lumen-menu/test/ui/run_quick.sh
 lumen-menu-zoomstage	test	-	apps/core/lumen-menu/test/zoomstage/run.sh
 lumen-module-web	test	-	apps/core/lumen-module-web/test/run.sh
 lumen-parental	test	-	apps/core/lumen-parental/test/run.sh
@@ -113,32 +117,35 @@ lumen-port-gate	test	kernel,file:vendors/xgimi/modules/lumen-hdr-mt9681/assets/l
 lumen-qr	test	headers	apps/core/lumen-qr/test/run.sh
 lumen-remote	test	-	apps/core/lumen-remote/test/run.sh
 lumen-remote-keys	test	headers,fonts	apps/core/lumen-remote/test/keys/run.sh
-lumen-report	test	program:bison,network,program:cc,program:curl,program:gawk	apps/core/lumen-report/test/run.sh
+lumen-report	test	headers,sdk	apps/core/lumen-report/test/run.sh
+lumen-report-live-upload	hand	-	apps/core/lumen-report/test/live_upload.sh
 lumen-report-logkeep	test	program:gawk	apps/core/lumen-report/test/logkeep_test.sh
 lumen-report-logkeep-rss	test	program:bison,network,program:cc,program:curl	apps/core/lumen-report/test/logkeep_rss_test.sh
 lumen-report-report-helper	test	-	apps/core/lumen-report/test/report_helper_test.sh
-lumen-signal-hdmirx-bridge	part	-	apps/core/lumen-signal/test/hdmirx_bridge_test.sh
 lumen-source	test	-	apps/core/lumen-source/test/run.sh
 lumen-stats	test	headers	apps/core/lumen-stats/test/run.sh
 lumen-system	test	-	apps/core/lumen-system/test/run.sh
 lumen-ui	test	-	apps/core/lumen-ui/test/run.sh
-lumen-ui-emu	device	-	apps/core/lumen-ui/test/emu/run.sh
+lumen-ui-emu	hand	-	apps/core/lumen-ui/test/emu/run.sh
 lumen-updater	test	headers,sdk	apps/core/lumen-updater/test/run.sh
 lumen-wallcolor	test	-	apps/core/lumen-wallcolor/test/run.sh
 modules-lumen-aipq	test	-	vendors/xgimi/modules/lumen-aipq/test/run.sh
 modules-lumen-aipq-mutate	mutants	-	vendors/xgimi/modules/lumen-aipq/test/mutate.py
 modules-lumen-fwcopy	test	-	vendors/xgimi/modules/lumen-fwcopy/test/run.sh
+modules-lumen-fwcopy-fwsim	hand	-	vendors/xgimi/modules/lumen-fwcopy/test/fwsim.sh
+modules-lumen-fwcopy-fwsim-hb	hand	-	vendors/xgimi/modules/lumen-fwcopy/test/fwsim_hb.sh
 modules-lumen-fwcopy-mutate	mutants	-	vendors/xgimi/modules/lumen-fwcopy/test/mutate.py
 modules-lumen-gmpf-wire	test	-	vendors/xgimi/modules/lumen-gmpf/test/wire/run.sh
 modules-lumen-gmpf-wire-mutate	mutants	-	vendors/xgimi/modules/lumen-gmpf/test/wire/mutate.py
 modules-lumen-hal	test	-	vendors/xgimi/modules/lumen-hal/test/run.sh
 modules-lumen-hal-mutate	mutants	-	vendors/xgimi/modules/lumen-hal/test/mutate.sh
 modules-lumen-hdr-mt9681-guard	test	-	vendors/xgimi/modules/lumen-hdr-mt9681/test/guard_test.sh
+modules-lumen-hdr-mt9681-kernel-capab	hand	-	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/capab.py
 modules-lumen-hdr-mt9681-kernel-client	test	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_test.sh
 modules-lumen-hdr-mt9681-kernel-client-mutate	mutants	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_mutate.sh
 modules-lumen-hdr-mt9681-kernel-frames	test	program:cc,env:LH_CLIP,env:LH_INI,env:LH_PY	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/run_host.sh
 modules-lumen-hdr-mt9681-kernel-host	test	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/run_host.sh
-modules-lumen-hdr-mt9681-kernel-host-frames	part	-	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/host_test.py
+modules-lumen-hdr-mt9681-kernel-stockfit	hand	-	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/stockfit.py
 nogms-ota	test	-	release/ota/test/nogms_ota.py
 platform-image-core-watch	test	-	platform/image/test/core_watch_test.sh
 platform-image-core-watch-mutate	mutants	-	platform/image/test/core_watch_mutate.sh
@@ -168,11 +175,22 @@ projector-core-threed	test	-	apps/LumenProjector/core/test/threed/run.sh
 projector-core-video	test	-	apps/LumenProjector/core/test/video/run.sh
 projector-host-activity	test	-	apps/LumenProjector/host/activity/test/run.sh
 projector-host-activity-wbtable	test	-	apps/LumenProjector/host/activity/test/wbtable_test.sh
+release-blobs	test	-	release/ota/test/blobs.sh
 release-changes	test	-	tools/release/test/changes_test.py
 release-channel-guard	test	-	tools/release/test/channel_guard_test.py
 release-delta	test	-	tools/release/test/delta_test.py
 release-finished	test	-	release/ota/test/check_finished_test.py
+release-gapps	test	-	release/ota/test/gapps.sh
+release-gapps-erofs	test	-	release/ota/test/gapps_erofs.sh
 release-image-policy	test	-	release/ota/test/image_policy_test.py
+release-installer-blobs	simulation	-	release/ota/test/installer_blobs.sh
+release-installer-edition	simulation	-	release/ota/test/installer_edition.sh
+release-installer-gapps	simulation	-	release/ota/test/installer_gapps.sh
+release-installer-play6	simulation	-	release/ota/test/installer_play6.sh
+release-installer-play6-gapps	simulation	-	release/ota/test/installer_play6_gapps.sh
+release-installer-profiles	simulation	-	release/ota/test/installer_profiles.sh
+release-installer-ps1-gapps	simulation	program:pwsh	release/ota/test/installer_ps1_gapps.sh
+release-installer-ps1-play6	simulation	program:pwsh	release/ota/test/installer_ps1_play6.sh
 release-kit	test	-	tools/release/test/kit_test.py
 release-model	test	-	tools/release/test/model_test.py
 release-naming	test	-	tools/release/test/naming_test.py
@@ -183,14 +201,19 @@ release-ota-tools	test	-	release/ota/test/ota_tools_test.py
 release-pack-installer	test	program:zip,program:unzip	release/ota/test/pack_installer.sh
 release-prune	test	-	tools/release/test/prune_test.py
 release-store-gate	test	-	tools/release/test/store_gate_test.py
+release-trust-kit	test	-	release/ota/block/test_trust_kit.py
 release-wave	test	-	tools/release/test/wave_test.py
 release-withdraw	test	-	tools/release/test/withdraw_test.py
 setup	test	headers,sdk	apps/setup/test/run.sh
 sign-order	test	sdk,program:openssl	tools/sign/test/sign_order_test.py
 sign-order-module	test	sdk,program:openssl,env:LUMEN_APEX_TOOLS,env:LUMEN_MODULE_KEYS,env:LUMEN_MODULE	tools/sign/test/sign_order_module_test.py
 sign-order-mutate	mutants	sdk,program:openssl	tools/sign/test/sign_order_mutate.py
+stats-server	test	-	tools/stats/server/test_lumen_stats.py
+stats-server-hdmi	test	-	tools/stats/server/test_lumen_hdmi.py
+stats-server-report-check	test	-	tools/stats/server/test_report_check.py
+stats-server-reports	test	-	tools/stats/server/test_lumen_reports.py
+stock-facts-gmpf	test	-	tools/devices/test/stock_facts_gmpf.py
 theme-theme	test	-	tools/theme/test/theme_test.py
 tmp-globs	test	-	tools/arch/tmp_glob_check.py
-tools-hal-gen-codes	test	-	vendors/xgimi/tools/hal/gen_codes_test.sh
 tvinput	test	-	apps/tvinput/test/run.sh
-tvinput-emu	device	-	apps/tvinput/test/emu/run.sh
+tvinput-emu	hand	-	apps/tvinput/test/emu/run.sh

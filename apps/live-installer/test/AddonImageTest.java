@@ -16,7 +16,7 @@ import java.util.List;
  * with a NUL left, the rest of the 128-byte superblock zero. The rename to lumen_gapps_addon made the 17-byte name run
  * into feature_incompat (0x6e: bad:mount on every unit installed with Google services from then on); fsck.erofs
  * 1.9.4 accepts such an image (dump.erofs only says it needs Linux 6.4), which is why this test reads the bytes
- * itself. Quick (no zip, no erofs-utils): test/details_tests.sh runs it. It also
+ * itself. It needs no zip and no erofs-utils. It also
  * holds the two heads of release/ota/test/gapps_heads to this writer and to those kernels (heads()): the boot reader's
  * repair of the add-ons the writer of the rename built goes by them (release/ota/test/gapps.sh).
  *   java -cp CLASSES org.lumen.dsuinstall.AddonImageTest release/ota/test/gapps_heads

@@ -17,6 +17,6 @@ the catalog of Lumen OS Live is made of the same lines.
   languages, from right to left where the language does: `./gradlew :live-installer:check` reads its texts and draws its
   screens in each of them. The
   engine's technical lines stay in `/data/lumen_dsu/report.txt`, `log.txt` and the copy for help in
-  `/sdcard/Android/data/org.lumen.dsuinstall/files/` (adb pull). Quick suite `sh apps/live-installer/test/details_tests.sh`.
+  `/sdcard/Android/data/org.lumen.dsuinstall/files/` (adb pull).
 - Root side by hand (adb root): `CLASSPATH=<apk> app_process /system/bin org.lumen.dsuinstall.RootMain probe|check`.
 - Image integration: [image/INTEGRATION.md](image/INTEGRATION.md).
