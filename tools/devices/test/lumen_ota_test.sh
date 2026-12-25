@@ -1153,7 +1153,9 @@ case_live_next() {   # the request: the version asked for and the image's models
   awk '/^service lumen_ota_next /,/^$/' "$rc" > "$T/svc"
   grep -q '^service lumen_ota_next /system/bin/sh /system/etc/lumen/lumen_ota.sh next$' "$T/svc" && grep -q '^    seclabel u:r:su:s0$' "$T/svc" \
     && grep -q '^    oneshot$' "$T/svc" && grep -q '^    disabled$' "$T/svc" && grep -q '^    user root$' "$T/svc" || fail "lumen_ota.rc: service lumen_ota_next"
-  setp ro.gsid.image_running 1; setp ro.lumen.models G0130,G0148,G0118
+  # an image of three models, and what its build.prop says of them
+  models=$(sed -n 's/^ro.lumen.models=//p' "$G/devices/g0130/image/hb_prop.txt")
+  setp ro.gsid.image_running 1; setp ro.lumen.models "$models"
   rm -rf "$R/metadata/lumen_ota"
   boot; complete
   setp sys.lumen.ota.next_version 1.0.10-beta2
@@ -1183,7 +1185,7 @@ case_live_next_refused() {   # no version of ours, no models: refused with the r
     expect_nofile lumen_live_next
   done
   setp sys.lumen.ota.next_version 1.0.10
-  for m in '' 'G0130;reboot' g0130 'G0130 G0148'; do
+  for m in '' 'G0130;reboot' g0130 'G0130 g0148'; do
     setp ro.lumen.models "$m"; setp sys.lumen.ota.next ""
     gate next
     case "$(prop sys.lumen.ota.next)" in bad:models*) ;; *) fail "models '$m': '$(prop sys.lumen.ota.next)'" ;; esac

@@ -22,6 +22,7 @@ MUTANTS = [
     ("version_unchecked", "  printf '%s\\n' \"$v\" | grep -qxE '[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9a-z]+)*' || next_bad", "  true || next_bad"),
     ("version_long", "  [ ${#v} -le 40 ] || next_bad \"version too long\"\n", ""),
     ("models_unchecked", "  case \"$m\" in ''|*[!A-Z0-9,]*) next_bad \"models", "  case \"$m\" in x) next_bad \"models"),
+    ("models_with_spaces", "$(getprop ro.lumen.models | tr ' ' ',')", "$(getprop ro.lumen.models)"),
     ("models_lower_case", "*[!A-Z0-9,]*) next_bad \"models", "*[!A-Za-z0-9,]*) next_bad \"models"),
     ("no_models_line", "printf 'version=%s\\nmodels=%s\\n' \"$v\" \"$m\"", "printf 'version=%s\\n' \"$v\""),
     ("readable_by_all", "chmod 600 \"$t\"", "chmod 644 \"$t\""),

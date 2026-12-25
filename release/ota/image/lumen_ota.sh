@@ -640,7 +640,7 @@ live_next() {
   case "$v" in ''|*[!0-9a-z.-]*) next_bad "version '$(printf '%.40s' "$v")'" ;; esac
   printf '%s\n' "$v" | grep -qxE '[0-9]+\.[0-9]+\.[0-9]+(-[0-9a-z]+)*' || next_bad "version '$(printf '%.40s' "$v")'"
   [ ${#v} -le 40 ] || next_bad "version too long"
-  m=$(getprop ro.lumen.models)
+  m=$(getprop ro.lumen.models | tr ' ' ',')      # an image of several models has spaces there, the app splits at commas
   case "$m" in ''|*[!A-Z0-9,]*) next_bad "models '$(printf '%.40s' "$m")'" ;; esac
   [ -d "$R/metadata" ] || next_bad "no /metadata"
   t=$NEXT_FILE.$$.tmp
