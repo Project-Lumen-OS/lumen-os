@@ -8,6 +8,7 @@ import java.nio.file.StandardCopyOption
 import java.util.jar.JarOutputStream
 import java.util.zip.ZipFile
 import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
 import org.gradle.api.artifacts.transform.InputArtifact
 import org.gradle.api.artifacts.transform.TransformAction
 import org.gradle.api.artifacts.transform.TransformOutputs
@@ -95,12 +96,16 @@ abstract class WriteClasspath : DefaultTask() {
  * The old harnesses' report lines for the kits that read them (the runner of the suites takes a suite's last line, the
  * mutators the FAIL lines): `FAIL Class.method: message` per failed test, then one line per test task,
  * `ok   :module:test 52 tests` or `FAIL :module:test 1 of 52 tests failed`.
+ * A class that was started and ran no test at all is an error: JUnit calls it a good one, and nothing else would say it.
  */
 class FailLines(private val task: String) : TestListener, Serializable {
+    private val empty = mutableListOf<String>()
+
     override fun beforeSuite(suite: TestDescriptor) {}
 
     override fun afterSuite(suite: TestDescriptor, r: TestResult) {
         if (suite.parent != null) return
+        if (empty.isNotEmpty()) throw GradleException("FAIL $task no test ran in ${empty.joinToString(", ")}")
         val n = r.testCount
         val bad = r.failedTestCount
         println(if (bad == 0L) "ok   $task $n tests" else "FAIL $task $bad of $n tests failed")
@@ -109,6 +114,7 @@ class FailLines(private val task: String) : TestListener, Serializable {
     override fun beforeTest(test: TestDescriptor) {}
 
     override fun afterTest(test: TestDescriptor, r: TestResult) {
+        if (test.parent?.className == null) empty += test.name       // no test of a class: the class itself, as a leaf
         if (r.resultType != TestResult.ResultType.FAILURE) return
         val e = r.exception
         val why = if (e == null) "" else e.message.toString().split("\n", limit = 2)[0]
