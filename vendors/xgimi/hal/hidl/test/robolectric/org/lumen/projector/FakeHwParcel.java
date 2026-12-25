@@ -67,13 +67,24 @@ public class FakeHwParcel {
     /** A struct of the vendor, for {@link #readBuffer}. */
     void writeStruct(int[] fields) { values.add(fields); }
 
-    @Implementation protected void writeBuffer(HwBlob blob) { values.add("buffer"); }
+    /** The same for an array of bytes. */
+    void writeBytes(byte[] bytes) { values.add(bytes); }
+
+    /** What the last buffer brought to the vendor, in a test with {@link FakeHwBlob}. */
+    static volatile FakeHwBlob sent;
+
+    @Implementation protected void writeBuffer(HwBlob blob) {
+        values.add("buffer");
+        Object shadow = Shadow.extract(blob);
+        if (shadow instanceof FakeHwBlob) sent = (FakeHwBlob) shadow;
+    }
 
     /** With {@link FakeHwBlob}: the struct of the answer, else nothing but zeros. */
     @Implementation protected HwBlob readBuffer(long size) {
         HwBlob b = new HwBlob((int) size);
         Object v = values.poll();
         if (v instanceof int[]) Shadow.<FakeHwBlob>extract(b).fill((int[]) v);
+        if (v instanceof byte[]) Shadow.<FakeHwBlob>extract(b).putInt8Array(0, (byte[]) v);
         return b;
     }
 

@@ -18,6 +18,15 @@ public class FakeHwBlob {
         for (int i = 0; i < fields.length; i++) bytes.putInt(i * Integer.BYTES, fields[i]);
     }
 
+    /** The first {@code n} numbers of 32 bits. */
+    int[] fields(int n) {
+        int[] out = new int[n];
+        for (int i = 0; i < n; i++) out[i] = getInt32((long) i * Integer.BYTES);
+        return out;
+    }
+
+    byte[] bytes() { return bytes.array().clone(); }
+
     @Implementation protected static void __staticInitializer__() {}
 
     @Implementation protected void __constructor__(int size) { bytes = ByteBuffer.allocate(size).order(ByteOrder.LITTLE_ENDIAN); }

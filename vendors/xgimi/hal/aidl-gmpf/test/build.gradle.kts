@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the AIDL gmpf adapter (Z9X HB) on Gradle (docs/TESTING.md): ./gradlew :aidl-gmpf:check
 //   test             RuntimeStereoTest: 3D for Lumen Core, against a vendor that behaves as the live one
+//                    ColorSpaceRuleTest: when the colour space can be changed
 //   robolectricTest  AidlSessionTest: the HAL session of the app over made-up gmpf services, every call and its time
 //                    HbDeviceStateTest: what Lumen Home hears of the battery and of the tiles
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
@@ -27,7 +28,8 @@ lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("re
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 lumen.classes("main", listOf("vendors/xgimi/hal/aidl-gmpf/src", "apps/LumenProjector/core/src", "apps/core/lumen-core/src", "apps/core/lumen-menu/src",
-    "apps/core/lumen-module-api/src", "apps/core/lumen-netapi/src").map(lumen.gsi::resolve), "org/lumen/projector/display/RuntimeStereo.java")
+    "apps/core/lumen-module-api/src", "apps/core/lumen-netapi/src").map(lumen.gsi::resolve), "org/lumen/projector/display/RuntimeStereo.java",
+    "org/lumen/projector/panel/ColorSpaceRule.java")
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor").map { lumen.moduleDir.resolveSibling(it) })
 
 tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "vendors/xgimi/lines/hb/sensors.tsv", "devices/g0130/hal", "devices/g0147/hal", "vendors/xgimi/hal/aidl-gmpf/test/menu") }

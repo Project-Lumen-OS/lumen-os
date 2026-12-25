@@ -28,6 +28,8 @@ final class Vendor {
     static volatile int otherwise;
     /** Reads that answer a struct: its fields, 32 bits each. */
     static final Map<String, int[]> STRUCTS = Collections.synchronizedMap(new HashMap<>());
+    /** Reads that answer an array of bytes. */
+    static final Map<String, byte[]> BYTES = Collections.synchronizedMap(new HashMap<>());
     /** "195" to "196": what the call writes, that read answers from then on. */
     private static final Map<String, String> SHOWS = Collections.synchronizedMap(new HashMap<>());
     private static final Map<String, Fate> FATES = Collections.synchronizedMap(new HashMap<>());
@@ -45,6 +47,7 @@ final class Vendor {
         DEATHS.clear();
         ANSWERS.clear();
         STRUCTS.clear();
+        BYTES.clear();
         SHOWS.clear();
         FATES.clear();
         TIMES.clear();

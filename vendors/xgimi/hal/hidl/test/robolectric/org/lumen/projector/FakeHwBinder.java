@@ -76,6 +76,8 @@ public class FakeHwBinder {
             int[] fields = Vendor.STRUCTS.get(call);
             if (fields == null || !call.equals(GET_HDMI_INFO)) r.writeInt32(Vendor.answer(call));
             if (fields != null) r.writeStruct(fields);
+            byte[] bytes = Vendor.BYTES.get(call);
+            if (bytes != null) r.writeBytes(bytes);
         }
 
         @Override public IHwInterface queryLocalInterface(String descriptor) { return null; }

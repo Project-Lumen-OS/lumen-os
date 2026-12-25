@@ -63,6 +63,10 @@ public final class AidlMenuTest extends MenuTrace {
             case TEMPERATURE: return "Temperature 6";
             case NEW_USER_MODE: return "GmTv 195";
             case HDMI: return "GmTv 38";
+            case GAMUT: return "Display 103";
+            case GAMMA: return "GmTv 116";
+            case WB_POINT: return "GmTv 166";
+            case COLORS: return "GmTv 118";
             default: return null;                       // no 3D, no sound enhancement, no Ultra 120 Hz
         }
     }

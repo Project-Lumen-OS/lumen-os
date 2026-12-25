@@ -5,6 +5,9 @@ import static com.google.common.truth.Truth.assertThat;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.Callable;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -12,6 +15,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
+import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.GmpfFeatures;
 import org.lumen.projector.panel.HidlRows;
 import org.lumen.projector.picture.PictureModes;
@@ -21,8 +25,9 @@ import org.robolectric.shadows.ShadowProcess;
 /**
  * The picture mode and the colour temperature of the HIDL gmpf projectors: what the menu says for an answer of the vendor,
  * and what the vendor is sent for a choice. The Z9X and an RS 20, whose tree has no Standard and a third colour temperature.
+ * And the professional settings: what a step of a slider costs, and the colour space for Lumen Core.
  */
-@Config(shadows = {FakeHwBinder.class, FakeHwParcel.class})
+@Config(shadows = {FakeHwBinder.class, FakeHwParcel.class, FakeHwBlob.class})
 public final class HidlPictureTest extends GmpfSession {
     private static final String Z9X = "devices/g0082/hal", RS20 = "vendors/xgimi/lines/rs20/hal";
     private static final String MODE = "666", LUMENS_MODE = "175";
@@ -93,5 +98,75 @@ public final class HidlPictureTest extends GmpfSession {
             assertThat(set(FeatureId.PICTURE_MODE, token)).isEqualTo(ResultKind.FAILED);
             assertThat(order().stream().noneMatch(c -> c.startsWith("667("))).isTrue();
         }
+    }
+
+    // ------------------------------------------------------------------ the professional settings
+
+    /** The Z9X in Standard with SDR, everything read once. */
+    private void professional() {
+        on(Z9X);
+        Vendor.second = true;
+        Vendor.ANSWERS.put(MODE, 1);
+        Vendor.ANSWERS.put("620", 0);
+        Vendor.STRUCTS.put("g2 281", new int[] {5, 41, 42, 43});
+        Vendor.BYTES.put("g2 324", new byte[] {61, 62, 63, 64, 65, 66, 67});
+        Vendor.otherwise = 1;
+        shown(FeatureId.PICTURE_NOISE, "670", 1);
+        order();
+    }
+
+    /** What Lumen Core gets on its own thread. */
+    private static <T> T core(Callable<T> what) throws Exception {
+        FutureTask<T> t = new FutureTask<>(what);
+        new Thread(t, "core").start();
+        return t.get(10, TimeUnit.SECONDS);
+    }
+
+    @Test public void aStepOfASliderReadsNothingButItsOwnValue() {
+        professional();
+        assertThat(set(FeatureId.PICTURE_WB2_RED_GAIN, "55")).isEqualTo(ResultKind.DONE);
+        assertThat(order()).containsExactly("683(0, 55)", "682(0)").inOrder();
+        assertThat(set(FeatureId.PICTURE_CC_HUE, "55")).isEqualTo(ResultKind.DONE);
+        assertThat(order()).containsExactly("g2 324(0, 0)", "g2 325(0, 0, buffer)", "g2 324(0, 0)").inOrder();
+        run(6_000);
+        set(FeatureId.PICTURE_WB2_RED_GAIN, "56");
+        assertThat(order()).containsAtLeast("683(0, 56)", MODE + "(0)", "682(0)").inOrder();
+    }
+
+    @Test public void theOtherColoursOfASliderGoOutAsTheVendorHasThem() {
+        professional();
+        set(FeatureId.PICTURE_WB11_GREEN, "55");
+        assertThat(FakeHwParcel.sent.fields(4)).isEqualTo(new int[] {5, 41, 55, 43});
+        assertThat(set(FeatureId.PICTURE_CC_COLOR, "blue")).isEqualTo(ResultKind.DONE);
+        assertThat(order()).isEmpty();
+        set(FeatureId.PICTURE_CC_SATURATION, "55");
+        assertThat(FakeHwParcel.sent.bytes()).isEqualTo(new byte[] {61, 62, 55, 64, 65, 66, 67});
+    }
+
+    /** Where nobody can open the page, its thirty values are not asked for. */
+    @Test public void theClosedPageIsNotRead() {
+        professional();
+        assertThat(shown(FeatureId.PICTURE_NOISE, MODE, 10)).isNull();
+        assertThat(order()).doesNotContain("670(0)");
+        assertThat(shown(FeatureId.PICTURE_NOISE, MODE, 1)).isEqualTo("low");
+    }
+
+    @Test public void theColourSpaceOfLumenCoreHasTheRulesOfTheRow() throws Exception {
+        professional();
+        FamilyColorSpace core = new FamilyColorSpace();
+        assertThat(core.options()).containsExactly("native", "bt2020", "adobe", "p3", "bt709").inOrder();
+        Vendor.ANSWERS.put("111", 7);
+        assertThat(core(core::state)).isEqualTo(new String[] {"adobe", "pm1"});
+        Vendor.ANSWERS.put("g2 51", 0);
+        assertThat(core(() -> core.write("p3"))).isNull();
+        assertThat(order()).contains("112(2)");
+        assertThat(core(() -> core.write("srgb"))).isEqualTo("value");
+        Vendor.ANSWERS.put("g2 51", 1);
+        assertThat(core(() -> core.write("p3"))).isEqualTo("rules_boost");
+        assertThat(set(FeatureId.PICTURE_GAMUT, "p3")).isEqualTo(ResultKind.REFUSED);
+        Vendor.ANSWERS.put(MODE, 25);
+        assertThat(core(() -> core.write("p3"))).isEqualTo("rules_office");
+        assertThat(set(FeatureId.PICTURE_GAMUT, "p3")).isEqualTo(ResultKind.REFUSED);
+        assertThat(order().stream().noneMatch(c -> c.startsWith("112("))).isTrue();
     }
 }

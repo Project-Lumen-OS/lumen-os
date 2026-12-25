@@ -117,6 +117,8 @@ public class FakeServices extends ShadowServiceManager {
         private static void answer(String call, Parcel reply) {
             int[] fields = Vendor.STRUCTS.get(call);
             if (fields == null || !call.equals(GET_HDMI_INFO)) reply.writeInt(Vendor.answer(call));
+            byte[] bytes = Vendor.BYTES.get(call);
+            if (bytes != null) reply.writeByteArray(bytes);
             if (fields == null) return;
             reply.writeInt(1);
             reply.writeInt((fields.length + 1) * Integer.BYTES);

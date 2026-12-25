@@ -11,6 +11,7 @@ import org.lumen.menu.FeatureKind;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.hal.ColorSpace;
 import org.lumen.projector.picture.ModelTables;
 
 import java.util.ArrayList;
@@ -69,6 +70,15 @@ public final class GmpfTablesTest {
         assertThat(GmpfTables.SOUND_MODE.wires).containsExactly("ai", 3, "movie", 1, "music", 2, "sports", 12, "karaoke", 4);
         assertThat(GmpfTables.GAME_MODE.wires).containsExactly("off", 0, "on", 1, "auto", 2);
         assertThat(GmpfTables.ALLM.wires).containsExactly("signal", 1, "device", 0);
+        assertThat(GmpfTables.GAMUT.wires).containsExactly("native", 4, "bt2020", 1, "adobe", 7, "p3", 2, "bt709", 3).inOrder();
+        assertThat(GmpfTables.GAMMA.wires).containsExactly("bt1886", 10, "st2084", 11, "hlg", 12, "manual", 4);
+        assertThat(GmpfTables.GAMMA_INDEX.wires.values()).containsExactly(0, 1, 2, 3, 4, 5, 6, 7, 8).inOrder();
+        assertThat(GmpfTables.LOCAL_CONTRAST.wires).containsExactly("off", 0, "low", 1, "medium", 2, "high", 3);
+        assertThat(GmpfTables.NOISE.wires).containsExactly("off", 0, "low", 1, "medium", 2, "high", 3, "auto", 4);
+        assertThat(GmpfTables.COLORS.wires.values()).containsExactly(0, 1, 2, 3, 4, 5, 6).inOrder();
+        GmpfTables.LEVELS.wires.forEach((token, percent) -> assertThat(token).isEqualTo(String.valueOf(percent)));
+        for (ColorSpace c : ColorSpace.values()) assertThat(GmpfTables.colorSpace(GmpfTables.GAMUT.token(c.wire))).isEqualTo(c);
+        assertThat(GmpfTables.colorSpace("srgb")).isNull();
         assertThat(HidlStock.STOCK.speeds().wires).containsExactly("basic", 0, "basic_hfr", 1, "top_speed", 3, "top_speed_hfr", 2);
         assertThat(new AidlStock(f -> true).speeds().wires).containsExactly("basic_hfr", 1, "top_speed_hfr", 2);
         for (GmpfTables.Table t : GmpfTables.ALL) t.wires.forEach((token, wire) -> assertThat(t.token(wire)).isEqualTo(token));

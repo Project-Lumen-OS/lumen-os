@@ -8,6 +8,9 @@ import android.provider.Settings;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -19,6 +22,7 @@ import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.panel.AidlRows;
+import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.GmpfFeatures;
 import org.lumen.projector.panel.GmpfTables;
 import org.lumen.projector.picture.PictureModes;
@@ -29,7 +33,8 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 /**
  * The picture mode and the colour temperature of the AIDL gmpf projectors: what the menu says for an answer of the vendor,
- * and what the vendor is sent for a choice. Two models with two stock trees: the G0130 and the G0147.
+ * and what the vendor is sent for a choice. Two models with two stock trees: the G0130 and the G0147. And the professional
+ * settings: what a step of a slider costs, and when the colour space is refused.
  */
 @Config(shadows = FakeServices.class)
 public final class AidlPictureTest extends GmpfSession {
@@ -173,5 +178,60 @@ public final class AidlPictureTest extends GmpfSession {
         assertThat(Family.pictureNow(app, 4).token).isEqualTo("game");
         assertThat(GmpfTables.memcToken(2)).isEqualTo("medium");
         assertThat(GmpfTables.memcToken(9)).isNull();
+    }
+
+    // ------------------------------------------------------------------ the professional settings
+
+    /** The Z9X HB in Standard with SDR, everything read once. */
+    private void professional() throws Exception {
+        on("G0130");
+        Vendor.otherwise = 1;
+        for (String zero : new String[] {"GmTv 78", "Display 152", "Display 174"}) Vendor.ANSWERS.put(zero, 0);
+        Vendor.ANSWERS.put(MODE, 1);
+        read();
+    }
+
+    /** What Lumen Core gets on its own thread. */
+    private static <T> T core(Callable<T> what) throws Exception {
+        FutureTask<T> t = new FutureTask<>(what);
+        new Thread(t, "core").start();
+        return t.get(10, TimeUnit.SECONDS);
+    }
+
+    /** The picture flickered when a slider moved fast, because everything was read again after every step (2026-11-10). */
+    @Test public void aStepOfASliderReadsNothingButItsOwnValue() throws Exception {
+        professional();
+        for (int v = 50; v < 55; v++) {
+            assertThat(set(FeatureId.PICTURE_WB2_GREEN_GAIN, String.valueOf(v)).kind).isEqualTo(ResultKind.DONE);
+            assertThat(order()).containsExactly("GmTv 19(0, " + v + ")", "GmTv 20(0)").inOrder();
+        }
+        run(6_000);
+        set(FeatureId.PICTURE_WB2_GREEN_GAIN, "55");
+        assertThat(order()).containsAtLeast("GmTv 19(0, 55)", MODE + "(0)", "GmTv 20(0)").inOrder();
+    }
+
+    @Test public void theColourSpaceIsRefusedInBoostAndInAi() throws Exception {
+        professional();
+        FamilyColorSpace core = new FamilyColorSpace();
+        assertThat(core(() -> core.write("p3"))).isNull();
+        assertThat(sent("Display 102(2)")).isTrue();
+        Vendor.ANSWERS.put("Display 152", 1);
+        assertThat(core(() -> core.write("p3"))).isEqualTo("rules_not_boost");
+        assertThat(set(FeatureId.PICTURE_GAMUT, "p3").reason).isEqualTo("boost_blocks_change");
+        Vendor.ANSWERS.put(MODE, 16);
+        assertThat(core(() -> core.write("p3"))).isEqualTo("rules_ai_mode");
+        assertThat(read().hidden(FeatureId.PICTURE_GAMUT)).isTrue();
+        assertThat(set(FeatureId.PICTURE_GAMUT, "p3").kind).isEqualTo(ResultKind.REFUSED);
+        assertThat(order().stream().noneMatch(c -> c.startsWith("Display 102("))).isTrue();
+    }
+
+    @Test public void underHdrTheStockSaysThatTheColourSpaceStays() throws Exception {
+        professional();
+        assertThat(set(FeatureId.PICTURE_GAMUT, "native").note).isNull();
+        Vendor.ANSWERS.put("GmTv 78", 1);
+        Vendor.ANSWERS.put("Display 103", 1);
+        Result r = set(FeatureId.PICTURE_GAMUT, "native");
+        assertThat(r.kind).isEqualTo(ResultKind.DONE);
+        assertThat(r.note.res).isEqualTo("pro_cs_hdr_hb");
     }
 }

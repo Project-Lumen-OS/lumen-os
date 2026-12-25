@@ -1,5 +1,5 @@
 ==== an app, Standard
-a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181()
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value boost: 'off'
 value eye: 'on'
 value eye.elder_color: 'medium'
@@ -11,28 +11,54 @@ value keystone.obstacle: 'on'
 value keystone.on_move: 'on'
 value keystone.on_power: 'on'
 value lamp: '6'
+value picture.cc.color: 'red'
+value picture.cc.hue: '61'
+value picture.cc.lightness: '61'
+value picture.cc.saturation: '61'
+value picture.color_opt: 'on'
 value picture.color_temp: 'movie'
+value picture.dynamic_black: 'off'
+value picture.dynamic_contrast: 'on'
+value picture.gamma: 'bt1886'
+value picture.gamut: 'native'
+value picture.hdr_mapping: 'on'
+value picture.keep_contrast: 'off'
+value picture.local_contrast: 'low'
 value picture.memc: 'low'
 value picture.mode: 'standard'
+value picture.noise: 'low'
 value picture.pq.brightness: '50'
 value picture.pq.contrast: '51'
 value picture.pq.saturation: '52'
 value picture.pq.sharpness: '53'
+value picture.wb11.blue: '43'
+value picture.wb11.green: '42'
+value picture.wb11.level: '5'
+value picture.wb11.red: '41'
+value picture.wb2.blue_gain: '1'
+value picture.wb2.blue_offset: '1'
+value picture.wb2.green_gain: '1'
+value picture.wb2.green_offset: '1'
+value picture.wb2.red_gain: '1'
+value picture.wb2.red_offset: '1'
 value power.on_ac: 'on'
 value projection.mode: 'auto'
 value projection.rear: 'off'
 value settings.temperature: '41 °C'
 value sound.earc: 'on'
 value sound.mode: 'movie'
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.gamma_index, picture.hdr_mapping]
 format: SDR
 signal: SDR
 notes: game=panel_game_hdmi_only, sound.enhancement=null
+input of the white balance: pro_src_media_hb  lumen_m_fmt_sdr
+curves: [bt1886, manual]
 label of AI: null
 instead of a colour temperature: null
 equalizer disabled: false
-rows: [eye, keystone.ak_now, keystone.fit_now, keystone.manual, keystone.on_power, keystone.curtain, keystone.obstacle, keystone.restore, zoom, focus.af_now, focus.manual, focus.smart, lamp, boost, picture.mode, picture.pq, picture.color_temp, picture.memc, picture.pro, picture.reset, picture.reset_all, picture.custom_new, picture.custom_base, picture.custom_delete, picture.aspect, hdmi.range, hdmi.edid, sound.mode, sound.earc, sound.output, sound.format, input, bluetooth, network, mirroring, game.mode, game.speed, game.allm, projection.mode, projection.rear, settings.system, settings.cec, power.on_ac, keystone.on_move, settings.diagnostics, lamp.off, eye.elder_color, settings.temperature, picture.pq.brightness, picture.pq.contrast, picture.pq.saturation, picture.pq.sharpness]
+rows: [eye, keystone.ak_now, keystone.fit_now, keystone.manual, keystone.on_power, keystone.curtain, keystone.obstacle, keystone.restore, zoom, focus.af_now, focus.manual, focus.smart, lamp, boost, picture.mode, picture.pq, picture.color_temp, picture.memc, picture.pro, picture.pro.reset, picture.reset, picture.reset_all, picture.custom_new, picture.custom_base, picture.custom_delete, picture.aspect, hdmi.range, hdmi.edid, sound.mode, sound.earc, sound.output, sound.format, input, bluetooth, network, mirroring, game.mode, game.speed, game.allm, projection.mode, projection.rear, settings.system, settings.cec, picture.dynamic_contrast, picture.dynamic_black, power.on_ac, keystone.on_move, settings.diagnostics, lamp.off, picture.gamut, picture.gamma, picture.gamma_index, picture.noise, picture.local_contrast, picture.color_opt, picture.hdr_mapping, picture.keep_contrast, picture.wb, picture.wb2, picture.wb2.red_gain, picture.wb2.green_gain, picture.wb2.blue_gain, picture.wb2.red_offset, picture.wb2.green_offset, picture.wb2.blue_offset, picture.wb2.reset, picture.wb11, picture.wb11.level, picture.wb11.red, picture.wb11.green, picture.wb11.blue, picture.wb11.reset, picture.cc, picture.cc.color, picture.cc.hue, picture.cc.saturation, picture.cc.lightness, picture.cc.reset, eye.elder_color, settings.temperature, picture.pq.brightness, picture.pq.contrast, picture.pq.saturation, picture.pq.sharpness]
 rule page game: row: panel_game_hdmi_only
+rule picture.pro.reset:  asks lumen_m_pro_reset/lumen_m_pro_reset_msg/lumen_m_reset
 rule picture.reset:  asks lumen_m_panel_picture_reset/lumen_m_picture_reset_msg/lumen_m_reset
 rule picture.reset_all:  asks lumen_m_picture_reset_all/lumen_m_picture_reset_all_msg/lumen_m_reset
 set eye=on: DONE | Display 61(1) READ
@@ -59,7 +85,7 @@ set picture.mode=sport: DONE | GmTv 34(0) GmTv 33(0, 9) GmTv 78() GmTv 34(0) REA
 set picture.mode=color_accuracy: DONE | GmTv 34(0) Display 152() GmTv 33(0, 29) GmTv 78() GmTv 34(0) READ
 set picture.mode=office: FAILED | 
 set picture.mode=performance: DONE | GmTv 34(0) GmTv 33(0, 5) GmTv 78() GmTv 34(0) READ
-set picture.mode=custom_51: DONE | GmTv 34(0) GmTv 33(0, 51) GmTv 34(0) READ GmTv 198(51)
+set picture.mode=custom_51: DONE | GmTv 34(0) GmTv 33(0, 51) GmTv 34(0) READ GmTv 198(51) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 set picture.mode=game: FAILED | 
 set picture.color_temp=d65: FAILED | 
 set picture.color_temp=color_temp_1: FAILED | 
@@ -69,9 +95,10 @@ set picture.memc=off: DONE | GmTv 31(0, 0) Display 148() READ
 set picture.memc=low: DONE | GmTv 31(0, 1) Display 148() READ
 set picture.memc=medium: DONE | GmTv 31(0, 2) Display 148() READ
 set picture.memc=high: DONE | GmTv 31(0, 3) Display 148() READ
+set picture.pro.reset: DONE | GmTv 164(0, 0, 2) READ
 set picture.reset: DONE | GmTv 164(0, 0, 1) GmTv 164(0, 0, 2) READ
 set picture.reset_all: DONE | GmTv 164(0, -8, 0) READ
-set picture.custom_new: DONE | GmTv 195(-1) GmTv 33(0, 52) GmTv 34(0) READ GmTv 198(52)
+set picture.custom_new: DONE | GmTv 195(-1) GmTv 33(0, 52) GmTv 34(0) READ GmTv 198(52) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 set picture.custom_base=standard: FAILED | GmTv 34(0) READ
 set picture.custom_base=sport: FAILED | GmTv 34(0) READ
 set picture.custom_delete: FAILED | GmTv 34(0) READ
@@ -105,11 +132,55 @@ set projection.mode=table: DONE | Display 3() MotionDetection 9() MotionDetectio
 set projection.mode=ceiling: DONE | Display 3() MotionDetection 9() MotionDetection 8(0) Display 2(1) System 140(0) READ
 set projection.rear=on: DONE | Display 3() Display 2(2) READ
 set projection.rear=off: DONE | Display 3() READ
+set picture.dynamic_contrast=on: DONE | GmTv 113(0, 1) Display 148() READ
+set picture.dynamic_contrast=off: DONE | GmTv 113(0, 0) Display 148() READ
+set picture.dynamic_black=on: DONE | Display 172(1) Display 148() READ
+set picture.dynamic_black=off: DONE | Display 172(0) Display 148() READ
 set power.on_ac=on: DONE | GmFactory 36(1) GmFactory 37() READ
 set power.on_ac=off: DONE | GmFactory 36(0) GmFactory 37() READ
 set keystone.on_move=on: DONE | MotionDetection 6(1) READ
 set keystone.on_move=off: DONE | MotionDetection 6(0) READ
 set lamp.off: FAILED | Display 168(0, 1) Display 28()
+set picture.gamut=native: DONE | Display 152() Display 174() Display 102(4) GmTv 78() Display 148() READ
+set picture.gamut=bt2020: DONE | Display 152() Display 174() Display 102(1) GmTv 78() Display 148() READ
+set picture.gamut=adobe: DONE | Display 152() Display 174() Display 102(7) GmTv 78() Display 148() READ
+set picture.gamut=p3: DONE | Display 152() Display 174() Display 102(2) GmTv 78() Display 148() READ
+set picture.gamut=bt709: DONE | Display 152() Display 174() Display 102(3) GmTv 78() Display 148() READ
+set picture.gamma=bt1886: DONE | GmTv 115(0, 10) Display 148() READ
+set picture.gamma=st2084: FAILED | 
+set picture.gamma=hlg: FAILED | 
+set picture.gamma=manual: DONE | GmTv 115(0, 4) Display 148() READ
+set picture.gamma_index=g1_8: DONE | GmTv 115(0, 0) Display 148() READ
+set picture.gamma_index=g2_6: DONE | GmTv 115(0, 8) Display 148() READ
+set picture.noise=off: DONE | GmTv 29(0, 0) Display 148() READ
+set picture.noise=auto: DONE | GmTv 29(0, 4) Display 148() READ
+set picture.local_contrast=off: DONE | GmTv 45(0, 0) Display 148() READ
+set picture.local_contrast=high: DONE | GmTv 45(0, 3) Display 148() READ
+set picture.color_opt=on: DONE | GmTv 119(0, 1) Display 148() READ
+set picture.color_opt=off: DONE | GmTv 119(0, 0) Display 148() READ
+set picture.hdr_mapping=on: REFUSED | 
+set picture.hdr_mapping=off: REFUSED | 
+set picture.keep_contrast=on: DONE | GmTv 78() GmTv 34(0) Display 174() GmTv 78() GmTv 34(0) GmTv 49(0) GmTv 78() GmTv 34(0) GmTv 114(0)
+set picture.keep_contrast=off: DONE | 
+set picture.wb2.red_gain=55: DONE | GmTv 17(0, 55) Display 148() GmTv 18(0)
+set picture.wb2.green_gain=55: DONE | GmTv 19(0, 55) Display 148() GmTv 20(0)
+set picture.wb2.blue_gain=55: DONE | GmTv 21(0, 55) Display 148() GmTv 22(0)
+set picture.wb2.red_offset=55: DONE | GmTv 23(0, 55) Display 148() GmTv 24(0)
+set picture.wb2.green_offset=55: DONE | GmTv 25(0, 55) Display 148() GmTv 26(0)
+set picture.wb2.blue_offset=55: DONE | GmTv 27(0, 55) Display 148() GmTv 28(0)
+set picture.wb2.reset: DONE | GmTv 164(0, 0, 458752) READ
+set picture.wb11.level=5: DONE | GmTv 166(5)
+set picture.wb11.level=100: DONE | GmTv 166(100)
+set picture.wb11.red=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 55, 42, 43) Display 148() GmTv 166(5)
+set picture.wb11.green=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 55, 43) Display 148() GmTv 166(5)
+set picture.wb11.blue=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 55) Display 148() GmTv 166(5)
+set picture.wb11.reset: DONE | GmTv 164(0, 0, 393216) READ
+set picture.cc.color=red: DONE | 
+set picture.cc.color=skin: DONE | 
+set picture.cc.hue=55: FAILED | GmTv 118(0, 0, 7) GmTv 118(0, 0, 7)
+set picture.cc.saturation=55: FAILED | GmTv 118(0, 1, 7) GmTv 118(0, 1, 7)
+set picture.cc.lightness=55: FAILED | GmTv 118(0, 2, 7) GmTv 118(0, 2, 7)
+set picture.cc.reset: DONE | GmTv 164(0, 0, 851968) READ
 set eye.elder_color=off: DONE | GmTv 34(0) GmTv 179() GmTv 180(0) GmTv 179() READ
 set eye.elder_color=low: DONE | GmTv 34(0) GmTv 179() GmTv 182(0) GmTv 179() GmTv 181() READ
 set eye.elder_color=medium: DONE | GmTv 34(0) GmTv 179() GmTv 182(1) GmTv 179() GmTv 181() READ
@@ -120,8 +191,12 @@ set picture.pq.saturation=55: DONE | GmTv 9(0, 55) Display 148() READ
 set picture.pq.sharpness=55: DONE | GmTv 11(0, 55) Display 148() READ
 ==== an app in HDR10 with the user's Boost and dynamic black
 value boost: 'on'
+value picture.dynamic_black: 'on'
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.color_opt, picture.dynamic_contrast, picture.gamma_index, picture.local_contrast]
 format: HDR10
 signal: HDR10
+input of the white balance: pro_src_media_hb  lumen_m_fmt_hdr10
+curves: [bt1886, st2084, manual]
 set lamp=1: DONE | Display 152() GmTv 34(0) Display 152() Display 174() Display 151(0) Display 152() GmTv 34(0) Display 174() Display 174() Display 6(1) Display 174() READ
 set lamp=10: DONE | Display 152() GmTv 34(0) Display 152() Display 174() Display 151(0) Display 152() GmTv 34(0) Display 174() Display 174() Display 6(10) Display 174() READ
 set boost=on: DONE | GmTv 34(0) Display 152() Display 174() Display 151(1) Display 152() GmTv 34(0) Display 174() READ
@@ -129,14 +204,71 @@ set boost=off: DONE | GmTv 34(0) Display 152() Display 174() Display 151(0) Disp
 set picture.mode=color_accuracy: REFUSED boost_blocks_change | GmTv 34(0) Display 152() READ
 set picture.color_temp=standard: DONE | Display 174() Display 4(0) Display 174() Display 148() READ
 set picture.color_temp=movie: DONE | Display 174() Display 4(16) Display 174() Display 148() READ
+set picture.dynamic_contrast=on: REFUSED | 
+set picture.dynamic_contrast=off: REFUSED | 
+set picture.gamut=native: REFUSED boost_blocks_change note row: boost_blocks_change | Display 152() READ
+set picture.gamut=bt2020: REFUSED boost_blocks_change note row: boost_blocks_change | Display 152() READ
+set picture.gamut=adobe: REFUSED boost_blocks_change note row: boost_blocks_change | Display 152() READ
+set picture.gamut=p3: REFUSED boost_blocks_change note row: boost_blocks_change | Display 152() READ
+set picture.gamut=bt709: REFUSED boost_blocks_change note row: boost_blocks_change | Display 152() READ
+set picture.gamma=st2084: DONE | GmTv 115(0, 11) Display 148() READ
+set picture.local_contrast=off: REFUSED | 
+set picture.local_contrast=high: REFUSED | 
+set picture.color_opt=on: REFUSED | 
+set picture.color_opt=off: REFUSED | 
+set picture.hdr_mapping=on: DONE | GmTv 174(0, 1) Display 148() Display 148() READ
+set picture.hdr_mapping=off: DONE | GmTv 174(0, 0) Display 148() Display 148() READ
 ==== an app in Dolby Vision
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.color_opt, picture.dynamic_contrast, picture.gamma_index, picture.hdr_mapping, picture.local_contrast]
 format: DOLBY_VISION
 signal: DOLBY
+input of the white balance: pro_src_media_hb  lumen_m_fmt_dolby
+curves: [bt1886, st2084, manual]
 set picture.mode=ai: DONE | GmTv 34(0) GmTv 33(0, 10) GmTv 78() GmTv 34(0) READ
+set picture.dynamic_contrast=on: REFUSED | 
+set picture.dynamic_contrast=off: REFUSED | 
+set picture.gamut=native: DONE | Display 152() Display 174() Display 102(4) GmTv 78() GmTv 4() GmTv 34(0) Display 103(0, its mode) Display 148() READ
+set picture.gamut=bt2020: DONE note row: pro_cs_hdr_hb | Display 152() Display 174() Display 102(1) GmTv 78() GmTv 4() GmTv 34(0) Display 103(0, its mode) READ
+set picture.gamut=adobe: DONE note row: pro_cs_hdr_hb | Display 152() Display 174() Display 102(7) GmTv 78() GmTv 4() GmTv 34(0) Display 103(0, its mode) READ
+set picture.gamut=p3: DONE note row: pro_cs_hdr_hb | Display 152() Display 174() Display 102(2) GmTv 78() GmTv 4() GmTv 34(0) Display 103(0, its mode) READ
+set picture.gamut=bt709: DONE note row: pro_cs_hdr_hb | Display 152() Display 174() Display 102(3) GmTv 78() GmTv 4() GmTv 34(0) Display 103(0, its mode) READ
+set picture.gamma=st2084: DONE | GmTv 115(0, 11) Display 148() READ
+set picture.local_contrast=off: REFUSED | 
+set picture.local_contrast=high: REFUSED | 
+set picture.color_opt=on: REFUSED | 
+set picture.color_opt=off: REFUSED | 
+set picture.keep_contrast=on: DONE | GmTv 78() GmTv 78() GmTv 78()
+==== an app in HLG with a gamma of its own
+value picture.gamma: 'manual'
+value picture.gamma_index: 'g2_1'
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.color_opt, picture.dynamic_contrast, picture.hdr_mapping, picture.local_contrast]
+format: HLG
+signal: HDR
+input of the white balance: pro_src_media_hb  lumen_m_fmt_hlg
+curves: [hlg, st2084, manual]
+set picture.dynamic_contrast=on: REFUSED | 
+set picture.dynamic_contrast=off: REFUSED | 
+set picture.gamut=native: DONE | Display 152() Display 174() Display 102(4) GmTv 78() GmTv 4() GmTv 34(0) Display 103(0, its mode) Display 148() READ
+set picture.gamut=bt2020: DONE note row: pro_cs_hdr_hb | Display 152() Display 174() Display 102(1) GmTv 78() GmTv 4() GmTv 34(0) Display 103(0, its mode) READ
+set picture.gamut=adobe: DONE note row: pro_cs_hdr_hb | Display 152() Display 174() Display 102(7) GmTv 78() GmTv 4() GmTv 34(0) Display 103(0, its mode) READ
+set picture.gamut=p3: DONE note row: pro_cs_hdr_hb | Display 152() Display 174() Display 102(2) GmTv 78() GmTv 4() GmTv 34(0) Display 103(0, its mode) READ
+set picture.gamut=bt709: DONE note row: pro_cs_hdr_hb | Display 152() Display 174() Display 102(3) GmTv 78() GmTv 4() GmTv 34(0) Display 103(0, its mode) READ
+set picture.gamma=bt1886: FAILED | 
+set picture.gamma=st2084: DONE | GmTv 115(0, 11) Display 148() READ
+set picture.gamma=hlg: DONE | GmTv 115(0, 12) Display 148() READ
+set picture.local_contrast=off: REFUSED | 
+set picture.local_contrast=high: REFUSED | 
+set picture.color_opt=on: REFUSED | 
+set picture.color_opt=off: REFUSED | 
+set picture.keep_contrast=on: DONE | GmTv 78() GmTv 78() GmTv 78()
 ==== an app in 3D
 ==== an app with the original frame rate
 ==== the picture mode AI
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181()
 value picture.mode: 'ai'
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.cc, picture.color_opt, picture.dynamic_black, picture.dynamic_contrast, picture.gamma, picture.gamma_index, picture.gamut, picture.hdr_mapping, picture.keep_contrast, picture.local_contrast, picture.noise, picture.wb11, picture.wb2, picture.wb2.blue_gain, picture.wb2.blue_offset, picture.wb2.green_gain, picture.wb2.green_offset, picture.wb2.red_gain, picture.wb2.red_offset]
+input of the white balance: null
+curves: null
 rule picture.pq closed: lumen_m_ps_ai (toast)
 rule picture.pq: lumen_m_ps_ai (toast)
 rule picture.color_temp closed: lumen_m_ps_ai (toast)
@@ -153,6 +285,8 @@ rule picture.memc=medium: lumen_m_ps_ai (toast)
 rule picture.memc=high: lumen_m_ps_ai (toast)
 rule picture.pro closed: lumen_m_ps_ai (toast)
 rule picture.pro: lumen_m_ps_ai (toast)
+rule picture.pro.reset closed: lumen_m_ps_ai (toast)
+rule picture.pro.reset: lumen_m_ps_ai (toast) asks lumen_m_pro_reset/lumen_m_pro_reset_msg/lumen_m_reset
 rule picture.reset closed: lumen_m_ps_ai (toast)
 rule picture.reset: lumen_m_ps_ai (toast) asks lumen_m_panel_picture_reset/lumen_m_picture_reset_msg/lumen_m_reset
 rule picture.custom_base closed: lumen_m_ps_ai (toast)
@@ -161,6 +295,109 @@ rule picture.custom_base=standard: lumen_m_ps_ai (toast)
 rule picture.custom_base=sport: lumen_m_ps_ai (toast)
 rule picture.custom_delete closed: lumen_m_ps_ai (toast)
 rule picture.custom_delete: lumen_m_ps_ai (toast)
+rule picture.dynamic_contrast closed: lumen_m_ps_ai (toast)
+rule picture.dynamic_contrast: lumen_m_ps_ai (toast)
+rule picture.dynamic_contrast=on: lumen_m_ps_ai (toast)
+rule picture.dynamic_contrast=off: lumen_m_ps_ai (toast)
+rule picture.dynamic_black closed: lumen_m_ps_ai (toast)
+rule picture.dynamic_black: lumen_m_ps_ai (toast)
+rule picture.dynamic_black=on: lumen_m_ps_ai (toast)
+rule picture.dynamic_black=off: lumen_m_ps_ai (toast)
+rule picture.gamut closed: lumen_m_ps_ai (toast)
+rule picture.gamut: lumen_m_ps_ai (toast)
+rule picture.gamut=native: lumen_m_ps_ai (toast)
+rule picture.gamut=bt2020: lumen_m_ps_ai (toast)
+rule picture.gamut=adobe: lumen_m_ps_ai (toast)
+rule picture.gamut=p3: lumen_m_ps_ai (toast)
+rule picture.gamut=bt709: lumen_m_ps_ai (toast)
+rule picture.gamma closed: lumen_m_ps_ai (toast)
+rule picture.gamma: lumen_m_ps_ai (toast)
+rule picture.gamma=bt1886: lumen_m_ps_ai (toast)
+rule picture.gamma=st2084: lumen_m_ps_ai (toast)
+rule picture.gamma=hlg: lumen_m_ps_ai (toast)
+rule picture.gamma=manual: lumen_m_ps_ai (toast)
+rule picture.gamma_index closed: lumen_m_ps_ai (toast)
+rule picture.gamma_index: lumen_m_ps_ai (toast)
+rule picture.gamma_index=g1_8: lumen_m_ps_ai (toast)
+rule picture.gamma_index=g2_6: lumen_m_ps_ai (toast)
+rule picture.noise closed: lumen_m_ps_ai (toast)
+rule picture.noise: lumen_m_ps_ai (toast)
+rule picture.noise=off: lumen_m_ps_ai (toast)
+rule picture.noise=auto: lumen_m_ps_ai (toast)
+rule picture.local_contrast closed: lumen_m_ps_ai (toast)
+rule picture.local_contrast: lumen_m_ps_ai (toast)
+rule picture.local_contrast=off: lumen_m_ps_ai (toast)
+rule picture.local_contrast=high: lumen_m_ps_ai (toast)
+rule picture.color_opt closed: lumen_m_ps_ai (toast)
+rule picture.color_opt: lumen_m_ps_ai (toast)
+rule picture.color_opt=on: lumen_m_ps_ai (toast)
+rule picture.color_opt=off: lumen_m_ps_ai (toast)
+rule picture.hdr_mapping closed: lumen_m_ps_ai (toast)
+rule picture.hdr_mapping: lumen_m_ps_ai (toast)
+rule picture.hdr_mapping=on: lumen_m_ps_ai (toast)
+rule picture.hdr_mapping=off: lumen_m_ps_ai (toast)
+rule picture.keep_contrast closed: lumen_m_ps_ai (toast)
+rule picture.keep_contrast: lumen_m_ps_ai (toast)
+rule picture.keep_contrast=on: lumen_m_ps_ai (toast)
+rule picture.keep_contrast=off: lumen_m_ps_ai (toast)
+rule picture.wb closed: lumen_m_ps_ai (toast)
+rule picture.wb: lumen_m_ps_ai (toast)
+rule picture.wb2 closed: lumen_m_ps_ai (toast)
+rule picture.wb2: lumen_m_ps_ai (toast)
+rule picture.wb2.red_gain closed: lumen_m_ps_ai (toast)
+rule picture.wb2.red_gain: lumen_m_ps_ai (toast)
+rule picture.wb2.red_gain=55: lumen_m_ps_ai (toast)
+rule picture.wb2.green_gain closed: lumen_m_ps_ai (toast)
+rule picture.wb2.green_gain: lumen_m_ps_ai (toast)
+rule picture.wb2.green_gain=55: lumen_m_ps_ai (toast)
+rule picture.wb2.blue_gain closed: lumen_m_ps_ai (toast)
+rule picture.wb2.blue_gain: lumen_m_ps_ai (toast)
+rule picture.wb2.blue_gain=55: lumen_m_ps_ai (toast)
+rule picture.wb2.red_offset closed: lumen_m_ps_ai (toast)
+rule picture.wb2.red_offset: lumen_m_ps_ai (toast)
+rule picture.wb2.red_offset=55: lumen_m_ps_ai (toast)
+rule picture.wb2.green_offset closed: lumen_m_ps_ai (toast)
+rule picture.wb2.green_offset: lumen_m_ps_ai (toast)
+rule picture.wb2.green_offset=55: lumen_m_ps_ai (toast)
+rule picture.wb2.blue_offset closed: lumen_m_ps_ai (toast)
+rule picture.wb2.blue_offset: lumen_m_ps_ai (toast)
+rule picture.wb2.blue_offset=55: lumen_m_ps_ai (toast)
+rule picture.wb2.reset closed: lumen_m_ps_ai (toast)
+rule picture.wb2.reset: lumen_m_ps_ai (toast)
+rule picture.wb11 closed: lumen_m_ps_ai (toast)
+rule picture.wb11: lumen_m_ps_ai (toast)
+rule picture.wb11.level closed: lumen_m_ps_ai (toast)
+rule picture.wb11.level: lumen_m_ps_ai (toast)
+rule picture.wb11.level=5: lumen_m_ps_ai (toast)
+rule picture.wb11.level=100: lumen_m_ps_ai (toast)
+rule picture.wb11.red closed: lumen_m_ps_ai (toast)
+rule picture.wb11.red: lumen_m_ps_ai (toast)
+rule picture.wb11.red=55: lumen_m_ps_ai (toast)
+rule picture.wb11.green closed: lumen_m_ps_ai (toast)
+rule picture.wb11.green: lumen_m_ps_ai (toast)
+rule picture.wb11.green=55: lumen_m_ps_ai (toast)
+rule picture.wb11.blue closed: lumen_m_ps_ai (toast)
+rule picture.wb11.blue: lumen_m_ps_ai (toast)
+rule picture.wb11.blue=55: lumen_m_ps_ai (toast)
+rule picture.wb11.reset closed: lumen_m_ps_ai (toast)
+rule picture.wb11.reset: lumen_m_ps_ai (toast)
+rule picture.cc closed: lumen_m_ps_ai (toast)
+rule picture.cc: lumen_m_ps_ai (toast)
+rule picture.cc.color closed: lumen_m_ps_ai (toast)
+rule picture.cc.color: lumen_m_ps_ai (toast)
+rule picture.cc.color=red: lumen_m_ps_ai (toast)
+rule picture.cc.color=skin: lumen_m_ps_ai (toast)
+rule picture.cc.hue closed: lumen_m_ps_ai (toast)
+rule picture.cc.hue: lumen_m_ps_ai (toast)
+rule picture.cc.hue=55: lumen_m_ps_ai (toast)
+rule picture.cc.saturation closed: lumen_m_ps_ai (toast)
+rule picture.cc.saturation: lumen_m_ps_ai (toast)
+rule picture.cc.saturation=55: lumen_m_ps_ai (toast)
+rule picture.cc.lightness closed: lumen_m_ps_ai (toast)
+rule picture.cc.lightness: lumen_m_ps_ai (toast)
+rule picture.cc.lightness=55: lumen_m_ps_ai (toast)
+rule picture.cc.reset closed: lumen_m_ps_ai (toast)
+rule picture.cc.reset: lumen_m_ps_ai (toast)
 rule picture.pq.brightness closed: lumen_m_ps_ai (toast)
 rule picture.pq.brightness: lumen_m_ps_ai (toast)
 rule picture.pq.brightness=55: lumen_m_ps_ai (toast)
@@ -174,14 +411,68 @@ rule picture.pq.sharpness closed: lumen_m_ps_ai (toast)
 rule picture.pq.sharpness: lumen_m_ps_ai (toast)
 rule picture.pq.sharpness=55: lumen_m_ps_ai (toast)
 set picture.mode=ai: DONE | GmTv 34(0) READ
-set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
+set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+set picture.mode=sport: DONE | GmTv 34(0) GmTv 33(0, 9) GmTv 78() GmTv 34(0) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+set picture.mode=color_accuracy: DONE | GmTv 34(0) Display 152() GmTv 33(0, 29) GmTv 78() GmTv 34(0) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+set picture.gamut=native: REFUSED | 
+set picture.gamut=bt2020: REFUSED | 
+set picture.gamut=adobe: REFUSED | 
+set picture.gamut=p3: REFUSED | 
+set picture.gamut=bt709: REFUSED | 
+set picture.wb2.red_gain=55: DONE | GmTv 17(0, 55) Display 148() READ
+set picture.wb2.green_gain=55: DONE | GmTv 19(0, 55) Display 148() READ
+set picture.wb2.blue_gain=55: DONE | GmTv 21(0, 55) Display 148() READ
+set picture.wb2.red_offset=55: DONE | GmTv 23(0, 55) Display 148() READ
+set picture.wb2.green_offset=55: DONE | GmTv 25(0, 55) Display 148() READ
+set picture.wb2.blue_offset=55: DONE | GmTv 27(0, 55) Display 148() READ
+set picture.wb11.level=5: DONE | READ
+set picture.wb11.level=100: DONE | READ
+set picture.wb11.red=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 55, 42, 43) Display 148() READ
+set picture.wb11.green=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 55, 43) Display 148() READ
+set picture.wb11.blue=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 55) Display 148() READ
+set picture.cc.hue=55: FAILED | GmTv 118(0, 0, 7) READ
+set picture.cc.saturation=55: FAILED | GmTv 118(0, 1, 7) READ
+set picture.cc.lightness=55: FAILED | GmTv 118(0, 2, 7) READ
+value picture.cc.color: -
+value picture.cc.hue: -
+value picture.cc.lightness: -
+value picture.cc.saturation: -
+value picture.color_opt: -
+value picture.dynamic_black: -
+value picture.dynamic_contrast: -
+value picture.gamma: -
+value picture.gamut: -
+value picture.hdr_mapping: -
+value picture.keep_contrast: -
+value picture.local_contrast: -
+value picture.noise: -
+value picture.wb11.blue: -
+value picture.wb11.green: -
+value picture.wb11.level: -
+value picture.wb11.red: -
+value picture.wb2.blue_gain: -
+value picture.wb2.blue_offset: -
+value picture.wb2.green_gain: -
+value picture.wb2.green_offset: -
+value picture.wb2.red_gain: -
+value picture.wb2.red_offset: -
 ==== the scene Film of AI
 value picture.mode: 'ai'
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.gamma_index, picture.gamut, picture.hdr_mapping]
 set picture.mode=ai: DONE | GmTv 34(0) READ
 set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
+set picture.gamut=native: REFUSED | 
+set picture.gamut=bt2020: REFUSED | 
+set picture.gamut=adobe: REFUSED | 
+set picture.gamut=p3: REFUSED | 
+set picture.gamut=bt709: REFUSED | 
 ==== Performance
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181()
 value boost: 'on'
 value picture.mode: 'performance'
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.cc, picture.color_opt, picture.dynamic_black, picture.dynamic_contrast, picture.gamma, picture.gamma_index, picture.gamut, picture.hdr_mapping, picture.keep_contrast, picture.local_contrast, picture.noise, picture.wb11, picture.wb2, picture.wb2.blue_gain, picture.wb2.blue_offset, picture.wb2.green_gain, picture.wb2.green_offset, picture.wb2.red_gain, picture.wb2.red_offset]
+input of the white balance: null
+curves: null
 rule picture.pq closed: lumen_m_ps_performance (toast)
 rule picture.pq: lumen_m_ps_performance (toast)
 rule picture.color_temp closed: lumen_m_ps_performance (toast)
@@ -198,6 +489,8 @@ rule picture.memc=medium: lumen_m_ps_performance (toast)
 rule picture.memc=high: lumen_m_ps_performance (toast)
 rule picture.pro closed: lumen_m_ps_performance (toast)
 rule picture.pro: lumen_m_ps_performance (toast)
+rule picture.pro.reset closed: lumen_m_ps_performance (toast)
+rule picture.pro.reset: lumen_m_ps_performance (toast) asks lumen_m_pro_reset/lumen_m_pro_reset_msg/lumen_m_reset
 rule picture.reset closed: lumen_m_ps_performance (toast)
 rule picture.reset: lumen_m_ps_performance (toast) asks lumen_m_panel_picture_reset/lumen_m_picture_reset_msg/lumen_m_reset
 rule picture.custom_base closed: lumen_m_ps_performance (toast)
@@ -206,6 +499,109 @@ rule picture.custom_base=standard: lumen_m_ps_performance (toast)
 rule picture.custom_base=sport: lumen_m_ps_performance (toast)
 rule picture.custom_delete closed: lumen_m_ps_performance (toast)
 rule picture.custom_delete: lumen_m_ps_performance (toast)
+rule picture.dynamic_contrast closed: lumen_m_ps_performance (toast)
+rule picture.dynamic_contrast: lumen_m_ps_performance (toast)
+rule picture.dynamic_contrast=on: lumen_m_ps_performance (toast)
+rule picture.dynamic_contrast=off: lumen_m_ps_performance (toast)
+rule picture.dynamic_black closed: lumen_m_ps_performance (toast)
+rule picture.dynamic_black: lumen_m_ps_performance (toast)
+rule picture.dynamic_black=on: lumen_m_ps_performance (toast)
+rule picture.dynamic_black=off: lumen_m_ps_performance (toast)
+rule picture.gamut closed: lumen_m_ps_performance (toast)
+rule picture.gamut: lumen_m_ps_performance (toast)
+rule picture.gamut=native: lumen_m_ps_performance (toast)
+rule picture.gamut=bt2020: lumen_m_ps_performance (toast)
+rule picture.gamut=adobe: lumen_m_ps_performance (toast)
+rule picture.gamut=p3: lumen_m_ps_performance (toast)
+rule picture.gamut=bt709: lumen_m_ps_performance (toast)
+rule picture.gamma closed: lumen_m_ps_performance (toast)
+rule picture.gamma: lumen_m_ps_performance (toast)
+rule picture.gamma=bt1886: lumen_m_ps_performance (toast)
+rule picture.gamma=st2084: lumen_m_ps_performance (toast)
+rule picture.gamma=hlg: lumen_m_ps_performance (toast)
+rule picture.gamma=manual: lumen_m_ps_performance (toast)
+rule picture.gamma_index closed: lumen_m_ps_performance (toast)
+rule picture.gamma_index: lumen_m_ps_performance (toast)
+rule picture.gamma_index=g1_8: lumen_m_ps_performance (toast)
+rule picture.gamma_index=g2_6: lumen_m_ps_performance (toast)
+rule picture.noise closed: lumen_m_ps_performance (toast)
+rule picture.noise: lumen_m_ps_performance (toast)
+rule picture.noise=off: lumen_m_ps_performance (toast)
+rule picture.noise=auto: lumen_m_ps_performance (toast)
+rule picture.local_contrast closed: lumen_m_ps_performance (toast)
+rule picture.local_contrast: lumen_m_ps_performance (toast)
+rule picture.local_contrast=off: lumen_m_ps_performance (toast)
+rule picture.local_contrast=high: lumen_m_ps_performance (toast)
+rule picture.color_opt closed: lumen_m_ps_performance (toast)
+rule picture.color_opt: lumen_m_ps_performance (toast)
+rule picture.color_opt=on: lumen_m_ps_performance (toast)
+rule picture.color_opt=off: lumen_m_ps_performance (toast)
+rule picture.hdr_mapping closed: lumen_m_ps_performance (toast)
+rule picture.hdr_mapping: lumen_m_ps_performance (toast)
+rule picture.hdr_mapping=on: lumen_m_ps_performance (toast)
+rule picture.hdr_mapping=off: lumen_m_ps_performance (toast)
+rule picture.keep_contrast closed: lumen_m_ps_performance (toast)
+rule picture.keep_contrast: lumen_m_ps_performance (toast)
+rule picture.keep_contrast=on: lumen_m_ps_performance (toast)
+rule picture.keep_contrast=off: lumen_m_ps_performance (toast)
+rule picture.wb closed: lumen_m_ps_performance (toast)
+rule picture.wb: lumen_m_ps_performance (toast)
+rule picture.wb2 closed: lumen_m_ps_performance (toast)
+rule picture.wb2: lumen_m_ps_performance (toast)
+rule picture.wb2.red_gain closed: lumen_m_ps_performance (toast)
+rule picture.wb2.red_gain: lumen_m_ps_performance (toast)
+rule picture.wb2.red_gain=55: lumen_m_ps_performance (toast)
+rule picture.wb2.green_gain closed: lumen_m_ps_performance (toast)
+rule picture.wb2.green_gain: lumen_m_ps_performance (toast)
+rule picture.wb2.green_gain=55: lumen_m_ps_performance (toast)
+rule picture.wb2.blue_gain closed: lumen_m_ps_performance (toast)
+rule picture.wb2.blue_gain: lumen_m_ps_performance (toast)
+rule picture.wb2.blue_gain=55: lumen_m_ps_performance (toast)
+rule picture.wb2.red_offset closed: lumen_m_ps_performance (toast)
+rule picture.wb2.red_offset: lumen_m_ps_performance (toast)
+rule picture.wb2.red_offset=55: lumen_m_ps_performance (toast)
+rule picture.wb2.green_offset closed: lumen_m_ps_performance (toast)
+rule picture.wb2.green_offset: lumen_m_ps_performance (toast)
+rule picture.wb2.green_offset=55: lumen_m_ps_performance (toast)
+rule picture.wb2.blue_offset closed: lumen_m_ps_performance (toast)
+rule picture.wb2.blue_offset: lumen_m_ps_performance (toast)
+rule picture.wb2.blue_offset=55: lumen_m_ps_performance (toast)
+rule picture.wb2.reset closed: lumen_m_ps_performance (toast)
+rule picture.wb2.reset: lumen_m_ps_performance (toast)
+rule picture.wb11 closed: lumen_m_ps_performance (toast)
+rule picture.wb11: lumen_m_ps_performance (toast)
+rule picture.wb11.level closed: lumen_m_ps_performance (toast)
+rule picture.wb11.level: lumen_m_ps_performance (toast)
+rule picture.wb11.level=5: lumen_m_ps_performance (toast)
+rule picture.wb11.level=100: lumen_m_ps_performance (toast)
+rule picture.wb11.red closed: lumen_m_ps_performance (toast)
+rule picture.wb11.red: lumen_m_ps_performance (toast)
+rule picture.wb11.red=55: lumen_m_ps_performance (toast)
+rule picture.wb11.green closed: lumen_m_ps_performance (toast)
+rule picture.wb11.green: lumen_m_ps_performance (toast)
+rule picture.wb11.green=55: lumen_m_ps_performance (toast)
+rule picture.wb11.blue closed: lumen_m_ps_performance (toast)
+rule picture.wb11.blue: lumen_m_ps_performance (toast)
+rule picture.wb11.blue=55: lumen_m_ps_performance (toast)
+rule picture.wb11.reset closed: lumen_m_ps_performance (toast)
+rule picture.wb11.reset: lumen_m_ps_performance (toast)
+rule picture.cc closed: lumen_m_ps_performance (toast)
+rule picture.cc: lumen_m_ps_performance (toast)
+rule picture.cc.color closed: lumen_m_ps_performance (toast)
+rule picture.cc.color: lumen_m_ps_performance (toast)
+rule picture.cc.color=red: lumen_m_ps_performance (toast)
+rule picture.cc.color=skin: lumen_m_ps_performance (toast)
+rule picture.cc.hue closed: lumen_m_ps_performance (toast)
+rule picture.cc.hue: lumen_m_ps_performance (toast)
+rule picture.cc.hue=55: lumen_m_ps_performance (toast)
+rule picture.cc.saturation closed: lumen_m_ps_performance (toast)
+rule picture.cc.saturation: lumen_m_ps_performance (toast)
+rule picture.cc.saturation=55: lumen_m_ps_performance (toast)
+rule picture.cc.lightness closed: lumen_m_ps_performance (toast)
+rule picture.cc.lightness: lumen_m_ps_performance (toast)
+rule picture.cc.lightness=55: lumen_m_ps_performance (toast)
+rule picture.cc.reset closed: lumen_m_ps_performance (toast)
+rule picture.cc.reset: lumen_m_ps_performance (toast)
 rule picture.pq.brightness closed: lumen_m_ps_performance (toast)
 rule picture.pq.brightness: lumen_m_ps_performance (toast)
 rule picture.pq.brightness=55: lumen_m_ps_performance (toast)
@@ -221,13 +617,58 @@ rule picture.pq.sharpness=55: lumen_m_ps_performance (toast)
 set lamp=1: REFUSED note =panel_boost: 'hb_boost_locked' | Display 152() GmTv 34(0) Display 152() READ
 set lamp=10: REFUSED note =panel_boost: 'hb_boost_locked' | Display 152() GmTv 34(0) Display 152() READ
 set boost=off: REFUSED note =panel_boost: 'hb_boost_locked' | GmTv 34(0) Display 152() READ
-set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
+set picture.mode=ai: DONE | GmTv 34(0) GmTv 33(0, 10) GmTv 78() GmTv 34(0) GmTv 33(0, 16) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+set picture.mode=sport: DONE | GmTv 34(0) GmTv 33(0, 9) GmTv 78() GmTv 34(0) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+set picture.mode=color_accuracy: DONE | GmTv 34(0) Display 152() GmTv 33(0, 29) GmTv 78() GmTv 34(0) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 set picture.mode=performance: DONE | GmTv 34(0) READ
+set picture.gamut=native: REFUSED boost_blocks_change note row: boost_blocks_change | Display 152() READ
+set picture.gamut=bt2020: REFUSED boost_blocks_change note row: boost_blocks_change | Display 152() READ
+set picture.gamut=adobe: REFUSED boost_blocks_change note row: boost_blocks_change | Display 152() READ
+set picture.gamut=p3: REFUSED boost_blocks_change note row: boost_blocks_change | Display 152() READ
+set picture.gamut=bt709: REFUSED boost_blocks_change note row: boost_blocks_change | Display 152() READ
+set picture.wb2.red_gain=55: DONE | GmTv 17(0, 55) Display 148() READ
+set picture.wb2.green_gain=55: DONE | GmTv 19(0, 55) Display 148() READ
+set picture.wb2.blue_gain=55: DONE | GmTv 21(0, 55) Display 148() READ
+set picture.wb2.red_offset=55: DONE | GmTv 23(0, 55) Display 148() READ
+set picture.wb2.green_offset=55: DONE | GmTv 25(0, 55) Display 148() READ
+set picture.wb2.blue_offset=55: DONE | GmTv 27(0, 55) Display 148() READ
+set picture.wb11.level=5: DONE | READ
+set picture.wb11.level=100: DONE | READ
+set picture.wb11.red=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 55, 42, 43) Display 148() READ
+set picture.wb11.green=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 55, 43) Display 148() READ
+set picture.wb11.blue=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 55) Display 148() READ
+set picture.cc.hue=55: FAILED | GmTv 118(0, 0, 7) READ
+set picture.cc.saturation=55: FAILED | GmTv 118(0, 1, 7) READ
+set picture.cc.lightness=55: FAILED | GmTv 118(0, 2, 7) READ
 set eye.elder_color=off: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
 set eye.elder_color=low: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
 set eye.elder_color=medium: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
 set eye.elder_color=high: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
+value picture.cc.color: -
+value picture.cc.hue: -
+value picture.cc.lightness: -
+value picture.cc.saturation: -
+value picture.color_opt: -
 value picture.color_temp: -
+value picture.dynamic_black: -
+value picture.dynamic_contrast: -
+value picture.gamma: -
+value picture.gamut: -
+value picture.hdr_mapping: -
+value picture.keep_contrast: -
+value picture.local_contrast: -
+value picture.noise: -
+value picture.wb11.blue: -
+value picture.wb11.green: -
+value picture.wb11.level: -
+value picture.wb11.red: -
+value picture.wb2.blue_gain: -
+value picture.wb2.blue_offset: -
+value picture.wb2.green_gain: -
+value picture.wb2.green_offset: -
+value picture.wb2.red_gain: -
+value picture.wb2.red_offset: -
 ==== Office
 value boost: 'on'
 value picture.mode: 'other'
@@ -235,27 +676,39 @@ set lamp=1: REFUSED note =panel_boost: 'hb_boost_locked' | Display 152() GmTv 34
 set lamp=10: REFUSED note =panel_boost: 'hb_boost_locked' | Display 152() GmTv 34(0) Display 152() READ
 set boost=off: REFUSED note =panel_boost: 'hb_boost_locked' | GmTv 34(0) Display 152() READ
 set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
+set picture.gamut=native: REFUSED boost_blocks_change note row: boost_blocks_change | Display 152() READ
+set picture.gamut=bt2020: REFUSED boost_blocks_change note row: boost_blocks_change | Display 152() READ
+set picture.gamut=adobe: REFUSED boost_blocks_change note row: boost_blocks_change | Display 152() READ
+set picture.gamut=p3: REFUSED boost_blocks_change note row: boost_blocks_change | Display 152() READ
+set picture.gamut=bt709: REFUSED boost_blocks_change note row: boost_blocks_change | Display 152() READ
 set eye.elder_color=off: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
 set eye.elder_color=low: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
 set eye.elder_color=medium: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
 set eye.elder_color=high: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
 value picture.color_temp: -
 ==== a picture mode of the user
-a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() GmTv 198(51)
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() GmTv 198(51) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value picture.custom_base: 'standard'
 value picture.mode: 'custom_51'
-set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.gamma_index, picture.gamut, picture.hdr_mapping]
+set picture.mode=ai: DONE | GmTv 34(0) GmTv 33(0, 10) GmTv 78() GmTv 34(0) GmTv 33(0, 16) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+set picture.mode=sport: DONE | GmTv 34(0) GmTv 33(0, 9) GmTv 78() GmTv 34(0) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+set picture.mode=color_accuracy: DONE | GmTv 34(0) Display 152() GmTv 33(0, 29) GmTv 78() GmTv 34(0) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 set picture.mode=custom_51: DONE | GmTv 34(0) READ
 set picture.custom_base=standard: DONE | GmTv 34(0) GmTv 197(51, 1) GmTv 198(51) Display 148() READ
 set picture.custom_base=sport: DONE | GmTv 34(0) GmTv 197(51, 9) GmTv 198(51) Display 148() READ
 set picture.custom_delete: DONE | GmTv 34(0) GmTv 196(51) GmTv 34(0) READ
+value picture.gamut: -
 ==== HDMI, the game mode waits
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value game.mode: 'auto'
 value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
-hidden: []
+hidden: [picture.gamma_index, picture.hdr_mapping]
 notes: game=null, sound.enhancement=null
+input of the white balance: HDMI 1  lumen_m_fmt_sdr
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
 set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
 set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ
@@ -274,12 +727,14 @@ set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
 set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
 rule page game: -
 ==== HDMI, the game mode Auto runs over the user's picture mode
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value game.mode: 'auto'
 value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
-hidden: []
+hidden: [picture.gamma_index, picture.hdr_mapping]
 notes: game=null, sound.enhancement=null
+input of the white balance: HDMI 1  lumen_m_fmt_sdr
 rule picture.mode closed: lumen_m_ps_game (toast)
 rule picture.mode: lumen_m_ps_game (toast)
 rule picture.mode=ai: lumen_m_ps_game (toast)
@@ -296,6 +751,10 @@ rule picture.memc=off: lumen_m_ps_game (toast)
 rule picture.memc=low: lumen_m_ps_game (toast)
 rule picture.memc=medium: lumen_m_ps_game (toast)
 rule picture.memc=high: lumen_m_ps_game (toast)
+rule picture.noise closed: lumen_m_ps_game (toast)
+rule picture.noise: lumen_m_ps_game (toast)
+rule picture.noise=off: lumen_m_ps_game (toast)
+rule picture.noise=auto: lumen_m_ps_game (toast)
 set picture.mode=ai: REFUSED blocked_game | GmTv 34(0) GmTv 4() READ
 set picture.mode=sport: REFUSED blocked_game | GmTv 34(0) GmTv 4() READ
 set picture.mode=color_accuracy: REFUSED blocked_game | GmTv 34(0) GmTv 4() READ
@@ -323,20 +782,50 @@ set game.speed=basic_hfr: DONE | GmTv 4() Display 76(1) READ
 set game.speed=top_speed_hfr: DONE | GmTv 4() Display 76(2) READ Display 38(0) Display 84()
 set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
 set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
+set picture.dynamic_contrast=on: DONE | GmTv 113(0, 1) Display 148() GmTv 4() GmTv 78() READ
+set picture.dynamic_contrast=off: DONE | GmTv 113(0, 0) Display 148() GmTv 4() GmTv 78() READ
+set picture.dynamic_black=on: DONE | Display 172(1) Display 148() GmTv 4() GmTv 78() READ
+set picture.dynamic_black=off: DONE | Display 172(0) Display 148() GmTv 4() GmTv 78() READ
+set picture.gamut=native: DONE | Display 152() Display 174() Display 102(4) GmTv 78() Display 148() GmTv 4() GmTv 78() READ
+set picture.gamut=bt2020: DONE | Display 152() Display 174() Display 102(1) GmTv 78() Display 148() GmTv 4() GmTv 78() READ
+set picture.gamut=adobe: DONE | Display 152() Display 174() Display 102(7) GmTv 78() Display 148() GmTv 4() GmTv 78() READ
+set picture.gamut=p3: DONE | Display 152() Display 174() Display 102(2) GmTv 78() Display 148() GmTv 4() GmTv 78() READ
+set picture.gamut=bt709: DONE | Display 152() Display 174() Display 102(3) GmTv 78() Display 148() GmTv 4() GmTv 78() READ
+set picture.gamma=bt1886: DONE | GmTv 115(0, 10) Display 148() GmTv 4() GmTv 78() READ
+set picture.gamma=manual: DONE | GmTv 115(0, 4) Display 148() GmTv 4() GmTv 78() READ
+set picture.gamma_index=g1_8: DONE | GmTv 115(0, 0) Display 148() GmTv 4() GmTv 78() READ
+set picture.gamma_index=g2_6: DONE | GmTv 115(0, 8) Display 148() GmTv 4() GmTv 78() READ
+set picture.noise=off: DONE | GmTv 29(0, 0) Display 148() GmTv 4() GmTv 78() READ
+set picture.noise=auto: DONE | GmTv 29(0, 4) Display 148() GmTv 4() GmTv 78() READ
+set picture.local_contrast=off: DONE | GmTv 45(0, 0) Display 148() GmTv 4() GmTv 78() READ
+set picture.local_contrast=high: DONE | GmTv 45(0, 3) Display 148() GmTv 4() GmTv 78() READ
+set picture.color_opt=on: DONE | GmTv 119(0, 1) Display 148() GmTv 4() GmTv 78() READ
+set picture.color_opt=off: DONE | GmTv 119(0, 0) Display 148() GmTv 4() GmTv 78() READ
+set picture.wb2.red_gain=55: DONE | GmTv 17(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 18(0)
+set picture.wb2.green_gain=55: DONE | GmTv 19(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 20(0)
+set picture.wb2.blue_gain=55: DONE | GmTv 21(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 22(0)
+set picture.wb2.red_offset=55: DONE | GmTv 23(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 24(0)
+set picture.wb2.green_offset=55: DONE | GmTv 25(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 26(0)
+set picture.wb2.blue_offset=55: DONE | GmTv 27(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 28(0)
+set picture.wb11.red=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 55, 42, 43) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
+set picture.wb11.green=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 55, 43) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
+set picture.wb11.blue=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 55) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
 set picture.pq.brightness=55: DONE | GmTv 7(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.contrast=55: DONE | GmTv 5(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.saturation=55: DONE | GmTv 9(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.sharpness=55: DONE | GmTv 11(0, 55) Display 148() GmTv 4() GmTv 78() READ
 rule page game: -
 ==== HDMI, the game mode On runs at top speed with its own picture
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value game.mode: 'on'
 value game.speed: 'top_speed_hfr'
 value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
 value picture.mode: 'game'
-hidden: []
+hidden: [picture.gamma_index, picture.hdr_mapping]
 notes: game=null, sound.enhancement=null
+input of the white balance: HDMI 1  lumen_m_fmt_sdr
 rule picture.mode closed: lumen_m_ps_game (toast)
 rule picture.mode: lumen_m_ps_game (toast)
 rule picture.mode=ai: lumen_m_ps_game (toast)
@@ -353,6 +842,10 @@ rule picture.memc=off: lumen_m_ps_game (toast)
 rule picture.memc=low: lumen_m_ps_game (toast)
 rule picture.memc=medium: lumen_m_ps_game (toast)
 rule picture.memc=high: lumen_m_ps_game (toast)
+rule picture.noise closed: lumen_m_ps_game (toast)
+rule picture.noise: lumen_m_ps_game (toast)
+rule picture.noise=off: lumen_m_ps_game (toast)
+rule picture.noise=auto: lumen_m_ps_game (toast)
 set keystone.ak_now: REFUSED panel_kst_game_mode | Display 77() Display 148() READ
 set keystone.restore: REFUSED panel_kst_game_mode | Display 77() READ
 set picture.mode=ai: REFUSED blocked_game | GmTv 34(0) READ
@@ -383,18 +876,48 @@ set game.speed=basic_hfr: DONE | GmTv 4() Display 76(1) READ
 set game.speed=top_speed_hfr: DONE | GmTv 4() Display 76(2) READ Display 38(0) Display 84()
 set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
 set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
+set picture.dynamic_contrast=on: DONE | GmTv 113(0, 1) Display 148() GmTv 4() GmTv 78() READ
+set picture.dynamic_contrast=off: DONE | GmTv 113(0, 0) Display 148() GmTv 4() GmTv 78() READ
+set picture.dynamic_black=on: DONE | Display 172(1) Display 148() GmTv 4() GmTv 78() READ
+set picture.dynamic_black=off: DONE | Display 172(0) Display 148() GmTv 4() GmTv 78() READ
+set picture.gamut=native: DONE | Display 152() Display 174() Display 102(4) GmTv 78() Display 148() GmTv 4() GmTv 78() READ
+set picture.gamut=bt2020: DONE | Display 152() Display 174() Display 102(1) GmTv 78() Display 148() GmTv 4() GmTv 78() READ
+set picture.gamut=adobe: DONE | Display 152() Display 174() Display 102(7) GmTv 78() Display 148() GmTv 4() GmTv 78() READ
+set picture.gamut=p3: DONE | Display 152() Display 174() Display 102(2) GmTv 78() Display 148() GmTv 4() GmTv 78() READ
+set picture.gamut=bt709: DONE | Display 152() Display 174() Display 102(3) GmTv 78() Display 148() GmTv 4() GmTv 78() READ
+set picture.gamma=bt1886: DONE | GmTv 115(0, 10) Display 148() GmTv 4() GmTv 78() READ
+set picture.gamma=manual: DONE | GmTv 115(0, 4) Display 148() GmTv 4() GmTv 78() READ
+set picture.gamma_index=g1_8: DONE | GmTv 115(0, 0) Display 148() GmTv 4() GmTv 78() READ
+set picture.gamma_index=g2_6: DONE | GmTv 115(0, 8) Display 148() GmTv 4() GmTv 78() READ
+set picture.noise=off: DONE | GmTv 29(0, 0) Display 148() GmTv 4() GmTv 78() READ
+set picture.noise=auto: DONE | GmTv 29(0, 4) Display 148() GmTv 4() GmTv 78() READ
+set picture.local_contrast=off: DONE | GmTv 45(0, 0) Display 148() GmTv 4() GmTv 78() READ
+set picture.local_contrast=high: DONE | GmTv 45(0, 3) Display 148() GmTv 4() GmTv 78() READ
+set picture.color_opt=on: DONE | GmTv 119(0, 1) Display 148() GmTv 4() GmTv 78() READ
+set picture.color_opt=off: DONE | GmTv 119(0, 0) Display 148() GmTv 4() GmTv 78() READ
+set picture.wb2.red_gain=55: DONE | GmTv 17(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 18(0)
+set picture.wb2.green_gain=55: DONE | GmTv 19(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 20(0)
+set picture.wb2.blue_gain=55: DONE | GmTv 21(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 22(0)
+set picture.wb2.red_offset=55: DONE | GmTv 23(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 24(0)
+set picture.wb2.green_offset=55: DONE | GmTv 25(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 26(0)
+set picture.wb2.blue_offset=55: DONE | GmTv 27(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 28(0)
+set picture.wb11.red=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 55, 42, 43) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
+set picture.wb11.green=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 55, 43) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
+set picture.wb11.blue=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 55) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
 set picture.pq.brightness=55: DONE | GmTv 7(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.contrast=55: DONE | GmTv 5(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.saturation=55: DONE | GmTv 9(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.sharpness=55: DONE | GmTv 11(0, 55) Display 148() GmTv 4() GmTv 78() READ
 rule page game: -
 ==== HDMI at 120 Hz, the game mode Off, no HFR speed
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value game.mode: 'off'
 value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
-hidden: []
+hidden: [picture.gamma_index, picture.hdr_mapping]
 notes: game=null, sound.enhancement=null
+input of the white balance: HDMI 1  lumen_m_fmt_sdr
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
 set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
 set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ
@@ -413,14 +936,19 @@ set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
 set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
 rule page game: -
 ==== HDMI, answers that no list has
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value game.mode: 'off'
 value game.speed: 'top_speed_hfr'
 value hdmi.edid: 'compat'
+value picture.gamma: 'other'
+value picture.gamut: ''
 value picture.mode: 'other'
-hidden: [hdmi.range, picture.aspect, picture.memc]
+hidden: [hdmi.range, picture.aspect, picture.color_opt, picture.dynamic_contrast, picture.gamma_index, picture.hdr_mapping, picture.local_contrast, picture.memc]
 format: HDR
 signal: HDR
 notes: game=null, sound.enhancement=null
+input of the white balance: HDMI 1  lumen_m_fmt_other
+curves: [st2084, manual]
 set keystone.ak_now: DONE | Display 77() Display 148() READ System 37() System 33() ProjectorFocus 27()
 set keystone.restore: REFUSED panel_kst_game_mode | Display 77() READ
 set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
@@ -440,12 +968,26 @@ set game.speed=basic_hfr: DONE | GmTv 4() Display 76(1) READ
 set game.speed=top_speed_hfr: DONE | GmTv 4() Display 76(2) READ Display 38(0) Display 84()
 set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
 set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
+set picture.dynamic_contrast=on: REFUSED | 
+set picture.dynamic_contrast=off: REFUSED | 
+set picture.gamut=native: DONE note row: pro_cs_hdr_hb | Display 152() Display 174() Display 102(4) GmTv 78() GmTv 4() GmTv 34(0) Display 103(1, its mode) READ
+set picture.gamut=bt2020: DONE note row: pro_cs_hdr_hb | Display 152() Display 174() Display 102(1) GmTv 78() GmTv 4() GmTv 34(0) Display 103(1, its mode) READ
+set picture.gamut=adobe: DONE note row: pro_cs_hdr_hb | Display 152() Display 174() Display 102(7) GmTv 78() GmTv 4() GmTv 34(0) Display 103(1, its mode) READ
+set picture.gamut=p3: DONE note row: pro_cs_hdr_hb | Display 152() Display 174() Display 102(2) GmTv 78() GmTv 4() GmTv 34(0) Display 103(1, its mode) READ
+set picture.gamut=bt709: DONE note row: pro_cs_hdr_hb | Display 152() Display 174() Display 102(3) GmTv 78() GmTv 4() GmTv 34(0) Display 103(1, its mode) READ
+set picture.gamma=bt1886: FAILED | 
+set picture.gamma=st2084: DONE | GmTv 115(0, 11) Display 148() READ
+set picture.local_contrast=off: REFUSED | 
+set picture.local_contrast=high: REFUSED | 
+set picture.color_opt=on: REFUSED | 
+set picture.color_opt=off: REFUSED | 
+set picture.keep_contrast=on: DONE | GmTv 78() GmTv 78() GmTv 78()
 value picture.color_temp: -
 value picture.memc: -
 value sound.mode: -
 rule page game: -
 ==== HDMI, the vendor says no
-a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179()
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 166(5)
 value eye: 'off'
 value eye.elder_color: 'off'
 value focus.smart: 'off'
@@ -457,11 +999,23 @@ value keystone.obstacle: 'off'
 value keystone.on_move: 'off'
 value keystone.on_power: 'off'
 value picture.aspect: 'auto'
+value picture.color_opt: 'off'
+value picture.dynamic_contrast: 'off'
+value picture.hdr_mapping: 'off'
+value picture.local_contrast: 'off'
+value picture.noise: 'off'
+value picture.wb2.blue_gain: '0'
+value picture.wb2.blue_offset: '0'
+value picture.wb2.green_gain: '0'
+value picture.wb2.green_offset: '0'
+value picture.wb2.red_gain: '0'
+value picture.wb2.red_offset: '0'
 value power.on_ac: 'off'
 value projection.mode: 'table'
 value sound.earc: 'off'
-hidden: []
+hidden: [picture.cc, picture.gamma_index, picture.hdr_mapping, picture.wb11]
 notes: game=null, sound.enhancement=null
+input of the white balance: HDMI 1  lumen_m_fmt_sdr
 set eye=on: FAILED | Display 61(1) READ
 set eye=off: FAILED | Display 61(0) READ
 set keystone.fit_now: DONE | System 37() System 33() ProjectorFocus 36()
@@ -476,6 +1030,7 @@ set picture.memc=off: FAILED | GmTv 31(0, 0) READ
 set picture.memc=low: DONE | GmTv 31(0, 1) READ Display 148()
 set picture.memc=medium: FAILED | GmTv 31(0, 2) READ
 set picture.memc=high: FAILED | GmTv 31(0, 3) READ
+set picture.pro.reset: FAILED | GmTv 164(0, 0, 2) READ
 set picture.reset: FAILED | GmTv 164(0, 0, 1) READ
 set picture.reset_all: FAILED | GmTv 164(0, -8, 0) READ
 set picture.custom_new: FAILED | GmTv 195(-1) GmTv 33(0, 52) GmTv 34(0) READ
@@ -499,9 +1054,35 @@ set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
 set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
 set projection.mode=auto: DONE | Display 3() MotionDetection 9() MotionDetection 8(1) READ
 set projection.mode=table: DONE | Display 3() MotionDetection 9() READ
+set picture.dynamic_contrast=on: FAILED | GmTv 113(0, 1) READ
+set picture.dynamic_contrast=off: FAILED | GmTv 113(0, 0) READ
+set picture.dynamic_black=on: FAILED | Display 172(1) READ
+set picture.dynamic_black=off: FAILED | Display 172(0) READ
 set power.on_ac=on: FAILED | GmFactory 36(1) GmFactory 37() READ
 set keystone.on_move=on: FAILED | MotionDetection 6(1) READ
 set lamp.off: DONE | Display 168(0, 1) Display 27(0) Display 28()
+set picture.gamma=bt1886: FAILED | GmTv 115(0, 10) READ
+set picture.gamma=manual: FAILED | GmTv 115(0, 4) READ
+set picture.gamma_index=g1_8: FAILED | GmTv 115(0, 0) READ
+set picture.gamma_index=g2_6: FAILED | GmTv 115(0, 8) READ
+set picture.noise=off: FAILED | GmTv 29(0, 0) READ
+set picture.noise=auto: FAILED | GmTv 29(0, 4) READ
+set picture.local_contrast=off: FAILED | GmTv 45(0, 0) READ
+set picture.local_contrast=high: FAILED | GmTv 45(0, 3) READ
+set picture.color_opt=on: FAILED | GmTv 119(0, 1) READ
+set picture.color_opt=off: FAILED | GmTv 119(0, 0) READ
+set picture.wb2.red_gain=55: FAILED | GmTv 17(0, 55) GmTv 18(0)
+set picture.wb2.green_gain=55: FAILED | GmTv 19(0, 55) GmTv 20(0)
+set picture.wb2.blue_gain=55: FAILED | GmTv 21(0, 55) GmTv 22(0)
+set picture.wb2.red_offset=55: FAILED | GmTv 23(0, 55) GmTv 24(0)
+set picture.wb2.green_offset=55: FAILED | GmTv 25(0, 55) GmTv 26(0)
+set picture.wb2.blue_offset=55: FAILED | GmTv 27(0, 55) GmTv 28(0)
+set picture.wb2.reset: FAILED | GmTv 164(0, 0, 458752) READ
+set picture.wb11.red=55: FAILED | GmTv 166(5) GmTv 166(5)
+set picture.wb11.green=55: FAILED | GmTv 166(5) GmTv 166(5)
+set picture.wb11.blue=55: FAILED | GmTv 166(5) GmTv 166(5)
+set picture.wb11.reset: FAILED | GmTv 164(0, 0, 393216) READ
+set picture.cc.reset: FAILED | GmTv 164(0, 0, 851968) READ
 set eye.elder_color=off: DONE | GmTv 34(0) GmTv 179() GmTv 179() READ
 set eye.elder_color=low: FAILED | GmTv 34(0) GmTv 179() GmTv 180(1) GmTv 182(0) GmTv 179() READ
 set eye.elder_color=medium: FAILED | GmTv 34(0) GmTv 179() GmTv 180(1) GmTv 182(1) GmTv 179() READ
@@ -510,6 +1091,14 @@ set picture.pq.brightness=55: FAILED | GmTv 7(0, 55) READ
 set picture.pq.contrast=55: FAILED | GmTv 5(0, 55) READ
 set picture.pq.saturation=55: FAILED | GmTv 9(0, 55) READ
 set picture.pq.sharpness=55: FAILED | GmTv 11(0, 55) READ
+value picture.cc.color: -
+value picture.cc.hue: -
+value picture.cc.lightness: -
+value picture.cc.saturation: -
+value picture.wb11.blue: -
+value picture.wb11.green: -
+value picture.wb11.level: -
+value picture.wb11.red: -
 rule page game: -
 ==== the vendor is away
 a read: 
@@ -517,6 +1106,8 @@ hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect
 format: null
 signal: null
 notes: game=null, sound.enhancement=null
+input of the white balance: null
+curves: null
 value boost: -
 value eye: -
 value eye.elder_color: -
@@ -528,13 +1119,36 @@ value keystone.obstacle: -
 value keystone.on_move: -
 value keystone.on_power: -
 value lamp: -
+value picture.cc.color: -
+value picture.cc.hue: -
+value picture.cc.lightness: -
+value picture.cc.saturation: -
+value picture.color_opt: -
 value picture.color_temp: -
+value picture.dynamic_black: -
+value picture.dynamic_contrast: -
+value picture.gamma: -
+value picture.gamut: -
+value picture.hdr_mapping: -
+value picture.keep_contrast: -
+value picture.local_contrast: -
 value picture.memc: -
 value picture.mode: -
+value picture.noise: -
 value picture.pq.brightness: -
 value picture.pq.contrast: -
 value picture.pq.saturation: -
 value picture.pq.sharpness: -
+value picture.wb11.blue: -
+value picture.wb11.green: -
+value picture.wb11.level: -
+value picture.wb11.red: -
+value picture.wb2.blue_gain: -
+value picture.wb2.blue_offset: -
+value picture.wb2.green_gain: -
+value picture.wb2.green_offset: -
+value picture.wb2.red_gain: -
+value picture.wb2.red_offset: -
 value power.on_ac: -
 value projection.mode: -
 value projection.rear: -

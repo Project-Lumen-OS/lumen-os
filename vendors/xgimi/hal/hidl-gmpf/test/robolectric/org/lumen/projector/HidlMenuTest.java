@@ -61,6 +61,10 @@ public final class HidlMenuTest extends MenuTrace {
             case NEW_USER_MODE: return null;
             case HDMI: return "662";
             case TIMING: return "157";
+            case GAMUT: return "111";
+            case GAMMA: return "g2 326";
+            case WB_POINT: return "g2 281";
+            case COLORS: return "g2 324";
             default: throw new AssertionError(g);
         }
     }

@@ -49,7 +49,7 @@ public abstract class MenuTrace extends GmpfSession {
     /** What the vendor is asked, by the name of its family's call. */
     protected enum Get {
         SOURCE, HDR, PICTURE_MODE, LAMP, LUMENS_MODE, BOOST, DARK, OPTION, GAME, FORMAT_3D, TO_2D, ASPECT, RANGE, EDID, MEMC, BRIGHTNESS,
-        CONTRAST, SATURATION, SHARPNESS, SOUND, PROCESS, DTS, PUT_MODE, TEMPERATURE, NATIVE_FPS, NEW_USER_MODE, HDMI, TIMING
+        CONTRAST, SATURATION, SHARPNESS, SOUND, PROCESS, DTS, PUT_MODE, TEMPERATURE, NATIVE_FPS, NEW_USER_MODE, HDMI, TIMING, GAMUT, GAMMA, WB_POINT, COLORS
     }
 
     private static final int APPS = 0, HDMI_1 = 1, GAME_PICTURE = 4;
@@ -77,6 +77,13 @@ public abstract class MenuTrace extends GmpfSession {
         CHOICES.put(FeatureId.GAME_ALLM, new String[] {"signal", "device"});
         CHOICES.put(FeatureId.PROJECTION_MODE, new String[] {"auto", "table", "ceiling"});
         CHOICES.put(FeatureId.LAMP, new String[] {"1", "10"});
+        CHOICES.put(FeatureId.PICTURE_WB11_LEVEL, new String[] {"5", "100"});
+        CHOICES.put(FeatureId.PICTURE_CC_COLOR, new String[] {"red", "skin"});
+        CHOICES.put(FeatureId.PICTURE_GAMUT, new String[] {"native", "bt2020", "adobe", "p3", "bt709"});
+        CHOICES.put(FeatureId.PICTURE_GAMMA, new String[] {"bt1886", "st2084", "hlg", "manual"});
+        CHOICES.put(FeatureId.PICTURE_GAMMA_INDEX, new String[] {"g1_8", "g2_6"});
+        CHOICES.put(FeatureId.PICTURE_LOCAL_CONTRAST, new String[] {"off", "high"});
+        CHOICES.put(FeatureId.PICTURE_NOISE, new String[] {"off", "auto"});
     }
 
     private final Map<String, String> first = new LinkedHashMap<>();
@@ -109,6 +116,7 @@ public abstract class MenuTrace extends GmpfSession {
     private void apps() {
         Vendor.ANSWERS.clear();
         Vendor.STRUCTS.clear();
+        Vendor.BYTES.clear();
         Vendor.otherwise = 1;
         String[] pairs = pairs();
         for (int i = 0; i < pairs.length; i += 2) Vendor.keeps(pairs[i], pairs[i + 1]);
@@ -124,6 +132,10 @@ public abstract class MenuTrace extends GmpfSession {
         answer(Get.PROCESS, 2);
         answer(Get.TEMPERATURE, 41);
         answer(Get.NEW_USER_MODE, 52);
+        answer(Get.GAMUT, 4);
+        answer(Get.GAMMA, 10);
+        Vendor.STRUCTS.put(call(Get.WB_POINT), new int[] {5, 41, 42, 43});
+        Vendor.BYTES.put(call(Get.COLORS), new byte[] {61, 62, 63, 64, 65, 66, 67});
         game(false, true, 1);
         Vendor.STRUCTS.put(call(Get.HDMI), hdmi(6_000));
         if (call(Get.TIMING) != null) Vendor.STRUCTS.put(call(Get.TIMING), new int[10]);
@@ -166,6 +178,10 @@ public abstract class MenuTrace extends GmpfSession {
             answer(Get.DARK, 1);
         });
         situation("an app in Dolby Vision", () -> answer(Get.HDR, 2));
+        situation("an app in HLG with a gamma of its own", () -> {
+            answer(Get.HDR, 4);
+            answer(Get.GAMMA, 3);
+        });
         situation("an app in 3D", () -> answer(Get.FORMAT_3D, 2));
         situation("an app with the original frame rate", () -> answer(Get.NATIVE_FPS, 1));
         situation("the picture mode AI", () -> answer(Get.PICTURE_MODE, 10));
@@ -207,6 +223,8 @@ public abstract class MenuTrace extends GmpfSession {
             answer(Get.EDID, 3);
             answer(Get.SOUND, 20);
             answer(Get.PROCESS, 5);
+            answer(Get.GAMUT, 6);
+            answer(Get.GAMMA, 13);
             game(false, false, 3);
         });
         situation("HDMI, the vendor says no", () -> {
@@ -228,7 +246,7 @@ public abstract class MenuTrace extends GmpfSession {
         fresh();
         order();
         MenuState st = read();
-        wholeRead = order();
+        wholeRead = named(order());
         now.put("a read", String.join(" ", wholeRead));
         shown(st);
         rules(st);
@@ -269,6 +287,8 @@ public abstract class MenuTrace extends GmpfSession {
         now.put("format", String.valueOf(st.format()));
         now.put("signal", String.valueOf(st.signal()));
         now.put("notes", MenuSpec.GAME + "=" + st.note(MenuSpec.GAME) + ", " + FeatureId.SOUND_ENHANCEMENT + "=" + st.note(FeatureId.SOUND_ENHANCEMENT));
+        now.put("input of the white balance", String.valueOf(st.note(FeatureId.PICTURE_WB)));
+        now.put("curves", String.valueOf(st.options(FeatureId.PICTURE_GAMMA)));
         now.put("label of AI", String.valueOf(st.label(FeatureId.SOUND_MODE, "ai")));
         now.put("instead of a colour temperature", String.valueOf(st.placeholder(FeatureId.PICTURE_COLOR_TEMP)));
         now.put("equalizer disabled", String.valueOf(st.disabled(FeatureId.SOUND_EQ)));
@@ -281,8 +301,8 @@ public abstract class MenuTrace extends GmpfSession {
     }
 
     private static String[] values(FeatureId f) {
-        if (f.parent == FeatureId.PICTURE_PQ) return new String[] {"55"};
         if (CHOICES.containsKey(f)) return CHOICES.get(f);
+        if (f.kind == FeatureKind.SLIDER) return f == FeatureId.PICTURE_PQ ? new String[0] : new String[] {"55"};
         return f.kind == FeatureKind.TOGGLE ? new String[] {"on", "off"} : new String[0];
     }
 
@@ -330,8 +350,15 @@ public abstract class MenuTrace extends GmpfSession {
         Result r = out[0];
         String what = r == null ? "no answer" : r.kind + (r.reason == null ? "" : " " + r.reason) + (r.note == null ? "" : " note " + text(r.note))
                 + (r.confirm == null ? "" : " asks " + r.confirm);
-        now.put("set " + f + (v == null ? "" : "=" + v) + (confirmed ? " after yes" : ""), what + " | " + calls(order()));
+        now.put("set " + f + (v == null ? "" : "=" + v) + (confirmed ? " after yes" : ""), what + " | " + calls(named(order())));
         return r != null && r.kind == ResultKind.ASK;
+    }
+
+    /** The colour space is asked for the picture mode that is in use: the same call of a read after another one was chosen. */
+    private List<String> named(List<String> calls) {
+        List<String> out = new ArrayList<>();
+        for (String c : calls) out.add(c.startsWith(call(Get.GAMUT) + "(") ? c.replaceFirst(", \\d+\\)", ", its mode)") : c);
+        return out;
     }
 
     /** The calls with every whole read of the projector as one word. */
