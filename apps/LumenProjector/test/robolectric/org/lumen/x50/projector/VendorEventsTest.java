@@ -132,4 +132,17 @@ public final class VendorEventsTest {
         assertThat(CALLS).hasSize(4);
         assertThat(connected).containsExactly(true, true);
     }
+
+    /** The screen goes on between two looks for the vendor: the picture values are not asked for a second time, the screen on has them checked itself. */
+    @Test public void aScreenOnThatFindsTheNewVendorFirstTellsIt() {
+        run(0);
+        CALLS.clear();
+        die();
+        run(1);
+        vendor = new Process();
+        X50VendorEvents.onScreenOn();
+        run(200);
+        assertThat(CALLS).containsExactly("IGmAudioManager 1", "IGmTvManager 1").inOrder();
+        assertThat(connected).containsExactly(true, false).inOrder();
+    }
 }
