@@ -43,13 +43,11 @@ final class LensMemory {
      */
     enum Recall { DONE, WITH_AUTOFOCUS, BUSY, REFUSED }
 
-    /** The answer of the per-position option "restore without autofocus". */
-    enum Option { DONE, NOT_KEPT }
-
     /**
-     * Lumen's own values of each position beside the vendor's list: the position as Lumen read it at the
-     * save (LensSnapshot text, key {@link #SNAP} + id) and the option "restore without autofocus" (key {@link #NO_AF}
-     * + id, "1" = on; absent = off, the stock recall). The app keeps them in its preferences (LensMemoryActivity.store).
+     * Lumen's own values of each position beside the vendor's list: the position as Lumen read it at the save, or when the
+     * vendor had brought the lens there (LensSnapshot text, key {@link #SNAP} + id), and the option "restore without
+     * autofocus" (key {@link #NO_AF} + id, "1" = on; absent = off, the stock recall). The app keeps them in its preferences
+     * (LensMemoryActivity.store).
      */
     interface Store {
         String get(String key);
@@ -245,19 +243,23 @@ final class LensMemory {
         return s != null && s.whole() ? s : null;
     }
 
-    /** Lumen keeps its own whole copy of this position (saved on this page since an earlier change). */
+    /** Lumen keeps its own whole copy of this position. */
     boolean kept(int id) {
         return copy(id) != null;
     }
 
-    /** The user turned "restore without autofocus" on for this position (off by default: the stock recall). */
-    private boolean wanted(int id) {
-        return "1".equals(store.get(NO_AF + id));
+    /**
+     * The lens stands at this position by the vendor's own word: Lumen reads where that is, so that the next move there needs no
+     * autofocus. A read without the zoom or the lens shift changes nothing.
+     */
+    private void learn(int id) {
+        LensSnapshot s = lens == null ? null : LensSnapshot.read(lens);
+        if (s != null && s.whole()) store.put(SNAP + id, s.encode());
     }
 
-    /** The option of this position as it works: on, and Lumen has the copy that it needs. */
+    /** The option of this position (off by default: the stock recall). */
     boolean noAutofocus(int id) {
-        return wanted(id) && kept(id);
+        return "1".equals(store.get(NO_AF + id));
     }
 
     /** The values behind the option, for the log: what the copy knows ("-" = that value could not be read at the save). */
@@ -265,11 +267,18 @@ final class LensMemory {
         return store.get(SNAP + id);
     }
 
-    /** Turns the option on or off; on needs Lumen's own copy (NOT_KEPT: save the position here again first). */
-    Option noAutofocus(int id, boolean on) {
-        if (on && !kept(id)) return Option.NOT_KEPT;
+    /**
+     * Turns the option on or off. The vendor's list has no values, so a position that was saved in the system of XGIMI or before
+     * Lumen lost its data has no copy: it is read now when the lens stands there, else after the next move to it.
+     */
+    void noAutofocus(int id, boolean on) {
         store.put(NO_AF + id, on ? "1" : null);
-        return Option.DONE;
+        if (!on || kept(id)) return;
+        try {
+            if (current() == id) learn(id);
+        } catch (Exception e) {
+            // not read: the next move there
+        }
     }
 
     /**
@@ -278,13 +287,14 @@ final class LensMemory {
      * order without the autofocus). DONE when every part went through, REFUSED otherwise, BUSY (nothing sent) while
      * another move runs or a page has the lens: a 107 answers once the lens stopped and focused, seconds later, and it has
      * the motors until then. With the option on, a position without a whole copy and a restore whose zoom or shift did not
-     * arrive are brought by the 107 too (WITH_AUTOFOCUS), so the picture is never left half way.
+     * arrive are brought by the 107 too (WITH_AUTOFOCUS), so the picture is never left half way. Lumen reads then where the
+     * lens stands, and the next move there is its own.
      */
     Recall recall(int id) throws Exception {
         Object move = new Object();
         if (!GeometryOwner.take(GeometryOwner.Tool.MEMORY, move)) return Recall.BUSY;
         try {
-            boolean own = wanted(id);
+            boolean own = noAutofocus(id);
             LensSnapshot copy = own ? copy(id) : null;
             if (copy != null) {
                 LensSnapshot.Outcome o = copy.restore(lens, clock);
@@ -292,7 +302,9 @@ final class LensMemory {
                 if (o == LensSnapshot.Outcome.PICTURE_AWAY) return Recall.REFUSED;
             }
             if (!h.lensApply(id)) return Recall.REFUSED;
-            return own ? Recall.WITH_AUTOFOCUS : Recall.DONE;
+            if (!own) return Recall.DONE;
+            learn(id);
+            return Recall.WITH_AUTOFOCUS;
         } finally {
             GeometryOwner.closed(move);
         }

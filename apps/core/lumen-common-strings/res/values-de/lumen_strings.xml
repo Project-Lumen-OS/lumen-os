@@ -299,7 +299,6 @@
     <string name="lumen_test_chart">Testbild</string>
     <string name="lumen_restore_without_autofocus_off">Ohne Autofokus wiederherstellen: aus</string>
     <string name="lumen_restore_without_autofocus_on">Ohne Autofokus wiederherstellen: ein</string>
-    <string name="lumen_save_this_position_again_on">Speichern Sie diese Position zuerst auf dieser Seite erneut</string>
     <string name="lumen_gear_key_fine_steps">Zahnradtaste: feine Schritte</string>
     <string name="lumen_fine_steps_gear_key_normal">Feine Schritte · Zahnradtaste: normale Schritte</string>
     <string name="lumen_balanced">Ausgewogen</string>

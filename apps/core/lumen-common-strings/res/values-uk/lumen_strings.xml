@@ -299,7 +299,6 @@
     <string name="lumen_test_chart">Тестова таблиця</string>
     <string name="lumen_restore_without_autofocus_off">Відновлювати без автофокуса: вимк.</string>
     <string name="lumen_restore_without_autofocus_on">Відновлювати без автофокуса: увімк.</string>
-    <string name="lumen_save_this_position_again_on">Спершу збережіть це положення знову на цій сторінці</string>
     <string name="lumen_gear_key_fine_steps">Кнопка-шестірня: точні кроки</string>
     <string name="lumen_fine_steps_gear_key_normal">Точні кроки · Кнопка-шестірня: звичайні кроки</string>
     <string name="lumen_balanced">Збалансований</string>

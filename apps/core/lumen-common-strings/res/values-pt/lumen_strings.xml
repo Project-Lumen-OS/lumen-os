@@ -299,7 +299,6 @@
     <string name="lumen_test_chart">Padrão de teste</string>
     <string name="lumen_restore_without_autofocus_off">Restaurar sem foco automático: desligado</string>
     <string name="lumen_restore_without_autofocus_on">Restaurar sem foco automático: ligado</string>
-    <string name="lumen_save_this_position_again_on">Primeiro salve esta posição novamente nesta página</string>
     <string name="lumen_gear_key_fine_steps">Tecla de engrenagem: passos finos</string>
     <string name="lumen_fine_steps_gear_key_normal">Passos finos · Tecla de engrenagem: passos normais</string>
     <string name="lumen_balanced">Equilibrado</string>

@@ -214,11 +214,12 @@ public final class LensMemoryActivity extends android.app.Activity {
         d.show();
     }
 
-    /** The option of one position (the app's preferences only, no vendor call): on needs Lumen's copy of it. */
+    /** The option of one position: it counts from the next move on, or from the one after it when Lumen has yet to learn the position. */
     private void noAutofocus(LensMemory.Entry e, boolean on) {
-        LensMemory.Option o = mem.noAutofocus(e.id, on);
-        TvFocus.toast(this, o == LensMemory.Option.NOT_KEPT ? R.string.lm_noaf_not_kept
-                : on ? R.string.lm_noaf_on : R.string.lm_noaf_off, false);
+        run(e, () -> {
+            mem.noAutofocus(e.id, on);
+            return on ? R.string.lm_noaf_on : R.string.lm_noaf_off;
+        });
     }
 
     /** The move to a position (HAL thread) and what the page says after it; the log names what Lumen's copy knew. */

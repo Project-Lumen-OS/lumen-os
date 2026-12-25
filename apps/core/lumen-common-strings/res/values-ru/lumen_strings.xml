@@ -299,7 +299,6 @@
     <string name="lumen_test_chart">Тестовая таблица</string>
     <string name="lumen_restore_without_autofocus_off">Восстанавливать без автофокуса: выкл.</string>
     <string name="lumen_restore_without_autofocus_on">Восстанавливать без автофокуса: вкл.</string>
-    <string name="lumen_save_this_position_again_on">Сначала сохраните это положение заново на этой странице</string>
     <string name="lumen_gear_key_fine_steps">Кнопка-шестерёнка: точные шаги</string>
     <string name="lumen_fine_steps_gear_key_normal">Точные шаги · Кнопка-шестерёнка: обычные шаги</string>
     <string name="lumen_balanced">Сбалансированный</string>

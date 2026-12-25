@@ -165,12 +165,12 @@ public final class LensMemoryTest {
     private final LensMemory copies = new LensMemory(vendor.memory, vendor.lens, store);
 
     @Test
-    void theOptionNeedsACopyAndACopyComesWithASave() throws Exception {
+    void aCopyComesWithASaveAndGoesWithThePosition() throws Exception {
         vendor.list = list(entry(3, "Bed"));
-        assertThat(copies.noAutofocus(3, true)).isEqualTo(LensMemory.Option.NOT_KEPT);
         assertThat(copies.noAutofocus(3)).isFalse();
         assertThat(copies.create("Wall")).isEqualTo(LensMemory.Save.DONE);
-        assertThat(copies.noAutofocus(4, true)).isEqualTo(LensMemory.Option.DONE);
+        assertThat(copies.kept(4)).isTrue();
+        copies.noAutofocus(4, true);
         assertThat(copies.noAutofocus(4)).isTrue();
         copies.noAutofocus(4, false);
         assertThat(store.get(OPTION + 4)).isNull();

@@ -299,7 +299,6 @@
     <string name="lumen_test_chart">測試圖</string>
     <string name="lumen_restore_without_autofocus_off">還原時不自動對焦：關</string>
     <string name="lumen_restore_without_autofocus_on">還原時不自動對焦：開</string>
-    <string name="lumen_save_this_position_again_on">請先在此頁面重新儲存此位置</string>
     <string name="lumen_gear_key_fine_steps">齒輪鍵：精細步長</string>
     <string name="lumen_fine_steps_gear_key_normal">精細步長 · 齒輪鍵：一般步長</string>
     <string name="lumen_balanced">均衡</string>

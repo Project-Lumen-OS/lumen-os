@@ -299,7 +299,6 @@
     <string name="lumen_test_chart">テストチャート</string>
     <string name="lumen_restore_without_autofocus_off">オートフォーカスなしで復元：オフ</string>
     <string name="lumen_restore_without_autofocus_on">オートフォーカスなしで復元：オン</string>
-    <string name="lumen_save_this_position_again_on">先にこのページでこの位置をもう一度保存してください</string>
     <string name="lumen_gear_key_fine_steps">歯車キー：細かいステップ</string>
     <string name="lumen_fine_steps_gear_key_normal">細かいステップ · 歯車キー：通常のステップ</string>
     <string name="lumen_balanced">バランス</string>

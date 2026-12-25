@@ -17,5 +17,4 @@
     <string name="lm_full">No place for one more position. Delete one first.</string>
     <string name="lm_noaf_off">@string/lumen_restore_without_autofocus_off</string>
     <string name="lm_noaf_on">@string/lumen_restore_without_autofocus_on</string>
-    <string name="lm_noaf_not_kept">@string/lumen_save_this_position_again_on</string>
 </resources>

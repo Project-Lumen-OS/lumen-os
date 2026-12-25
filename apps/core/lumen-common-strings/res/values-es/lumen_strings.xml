@@ -299,7 +299,6 @@
     <string name="lumen_test_chart">Carta de ajuste</string>
     <string name="lumen_restore_without_autofocus_off">Restaurar sin autoenfoque: no</string>
     <string name="lumen_restore_without_autofocus_on">Restaurar sin autoenfoque: sí</string>
-    <string name="lumen_save_this_position_again_on">Primero vuelve a guardar esta posición en esta página</string>
     <string name="lumen_gear_key_fine_steps">Tecla del engranaje: pasos finos</string>
     <string name="lumen_fine_steps_gear_key_normal">Pasos finos · Tecla del engranaje: pasos normales</string>
     <string name="lumen_balanced">Equilibrado</string>

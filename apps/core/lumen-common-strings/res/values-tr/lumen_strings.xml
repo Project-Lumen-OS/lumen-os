@@ -299,7 +299,6 @@
     <string name="lumen_test_chart">Test deseni</string>
     <string name="lumen_restore_without_autofocus_off">Otomatik odak olmadan geri yükle: kapalı</string>
     <string name="lumen_restore_without_autofocus_on">Otomatik odak olmadan geri yükle: açık</string>
-    <string name="lumen_save_this_position_again_on">Önce bu konumu bu sayfada yeniden kaydedin</string>
     <string name="lumen_gear_key_fine_steps">Dişli tuşu: ince adımlar</string>
     <string name="lumen_fine_steps_gear_key_normal">İnce adımlar · Dişli tuşu: normal adımlar</string>
     <string name="lumen_balanced">Dengeli</string>

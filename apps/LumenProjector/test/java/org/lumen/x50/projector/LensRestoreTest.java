@@ -160,25 +160,76 @@ public final class LensRestoreTest {
         assertWithMessage("a refusal is not waited for").that(vendor.now).isEqualTo(0);
     }
 
-    // ------------------------------------------------------------------ what cannot be finished
+    // ------------------------------------------------------------------ a position that Lumen did not save
+    /** The vendor keeps it at 6, 1, -300, 1200, and Lumen has nothing of it: it is from the system of XGIMI, or from before Lumen's data went. */
+    private void ofTheVendorAlone() throws Exception {
+        saved(6, 1, -300, 1200);
+        memory.noAutofocus(ID, false);
+        store.put(LensMemory.SNAP + ID, null);
+        vendor.stands(2, 0, 0, 0);
+    }
+
+    /** "The autofocus of the lens memory does not change with its setting." */
+    @Test
+    void theOptionCountsForItFromTheSecondMoveOn() throws Exception {
+        ofTheVendorAlone();
+        memory.noAutofocus(ID, true);
+        assertWithMessage("the option is as the user set it").that(memory.noAutofocus(ID)).isTrue();
+        assertWithMessage("nobody knows where it is").that(memory.kept(ID)).isFalse();
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
+        assertThat(sent).containsExactly(VENDORS);
+        isAt("the vendor brought it", 6, 1, -300, 1200);
+        sent.clear();
+        vendor.stands(2, 0, 900, -40);
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
+        assertThat(sent).doesNotContain(VENDORS);
+        isAt("and Lumen without an autofocus", 6, 1, -300, 1200);
+        memory.noAutofocus(ID, false);
+        sent.clear();
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
+        assertWithMessage("off is off at once").that(sent).containsExactly(VENDORS);
+    }
+
+    @Test
+    void itCountsAtOnceWhenTheLensStandsThere() throws Exception {
+        ofTheVendorAlone();
+        vendor.stands(6, 1, -300, 1200);
+        for (String elsewhere : new String[] {"{\"curID\":2,\"isAtPosition\":true}", "{\"curID\":3,\"isAtPosition\":false}", null}) {
+            vendor.status = elsewhere;
+            memory.noAutofocus(ID, true);
+            assertWithMessage(elsewhere).that(memory.kept(ID)).isFalse();
+        }
+        vendor.status = "{\"curID\":3,\"isAtPosition\":true}";
+        memory.noAutofocus(ID, true);
+        assertWithMessage("only reads").that(sent).isEmpty();
+        vendor.stands(2, 0, 900, -40);
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
+        assertThat(sent).doesNotContain(VENDORS);
+        isAt("", 6, 1, -300, 1200);
+    }
+
+    /** Without the shift the picture would come back in part, so the vendor brings it until the shift can be read. */
     @Test
     void aCopyWithoutTheShiftIsNone() throws Exception {
         saved(6, 1, -300, 1200);
         vendor.noHalls = true;
         memory.update(new LensMemory.Entry(ID, "Bed"));
-        vendor.noHalls = false;
         assertThat(memory.kept(ID)).isFalse();
-        assertThat(memory.noAutofocus(ID)).isFalse();
-        assertThat(memory.noAutofocus(ID, true)).isEqualTo(LensMemory.Option.NOT_KEPT);
         assertThat(memory.copyText(ID)).startsWith("s1;6;1;0;-;-;");
-        vendor.stands(2, 0, 0, 0);
-        sent.clear();
+        for (String copy : new String[] {memory.copyText(ID), "s0;of another version"}) {
+            store.put(LensMemory.SNAP + ID, copy);
+            vendor.stands(2, 0, 0, 0);
+            sent.clear();
+            assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
+            assertThat(sent).containsExactly(VENDORS);
+            assertWithMessage("a read in part is none").that(memory.copyText(ID)).isEqualTo(copy);
+        }
+        vendor.noHalls = false;
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
-        assertThat(sent).containsExactly(VENDORS);
-        store.put(LensMemory.SNAP + ID, "s0;of another version");
-        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
+        assertThat(memory.kept(ID)).isTrue();
     }
 
+    // ------------------------------------------------------------------ what cannot be finished
     @Test
     void aLensThatDoesNotArriveIsBroughtByTheVendorOnce() throws Exception {
         saved(6, 1, -300, 1200);

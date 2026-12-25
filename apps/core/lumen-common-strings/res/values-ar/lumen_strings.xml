@@ -299,7 +299,6 @@
     <string name="lumen_test_chart">نمط الاختبار</string>
     <string name="lumen_restore_without_autofocus_off">الاستعادة دون تركيز تلقائي: إيقاف</string>
     <string name="lumen_restore_without_autofocus_on">الاستعادة دون تركيز تلقائي: تشغيل</string>
-    <string name="lumen_save_this_position_again_on">احفظ هذا الموضع مرة أخرى في هذه الصفحة أولًا</string>
     <string name="lumen_gear_key_fine_steps">زر الترس: خطوات دقيقة</string>
     <string name="lumen_fine_steps_gear_key_normal">خطوات دقيقة · زر الترس: خطوات عادية</string>
     <string name="lumen_balanced">متوازن</string>

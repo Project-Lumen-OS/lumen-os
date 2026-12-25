@@ -299,7 +299,6 @@
     <string name="lumen_test_chart">Сынақ кестесі</string>
     <string name="lumen_restore_without_autofocus_off">Автофокуссыз қалпына келтіру: өшірулі</string>
     <string name="lumen_restore_without_autofocus_on">Автофокуссыз қалпына келтіру: қосулы</string>
-    <string name="lumen_save_this_position_again_on">Алдымен бұл күйді осы бетте қайта сақтаңыз</string>
     <string name="lumen_gear_key_fine_steps">Тісті доңғалақ түймесі: дәл қадамдар</string>
     <string name="lumen_fine_steps_gear_key_normal">Дәл қадамдар · Тісті доңғалақ түймесі: қалыпты қадамдар</string>
     <string name="lumen_balanced">Теңгерімді</string>
