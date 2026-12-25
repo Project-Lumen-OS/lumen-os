@@ -86,7 +86,7 @@ These tables are still written by hand, because they are evidence or a decision 
 | `image-plan/policy/device_files.tsv` | a row, if the model has a list of codec files of its own |
 | `apps/store/core_permissions.tsv` | the model in the row `family` of the recipe that its Projector has |
 | `tools/release/wave.tsv` | a row, once it is a part of the betas |
-| `apps/core/lumen-menu/test/snapshots` | the menu as text: `sh apps/core/lumen-menu/test/run.sh --update`. Read what it has written |
+| `apps/core/lumen-menu/test/snapshots` | the menu as text: `./gradlew :lumen-menu:test` writes the new texts to `build/gradle/lumen-menu/recorded`. Read them and copy them over the old ones |
 
 ## 4. The first image
 

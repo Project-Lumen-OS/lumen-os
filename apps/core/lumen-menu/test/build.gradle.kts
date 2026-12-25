@@ -1,39 +1,53 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // lumen-menu host tests on Gradle (docs/TESTING.md): ./gradlew :lumen-menu:check
-//   test             JUnit 5 + Truth: the feature store, the picture mode now, what is copied between the inputs and what is not
-//                    (InputCopy*Test), MenuRequestTest (the places other apps and the keys ask for), PowerPressTest and
-//                    PowerCountdownTest (the remote's power key, the 15 seconds of Power off), GearHoldTest (its gear), OutputRowsTest (the sound output and
-//                    format rows of every projector), ThreeDModeTest (what the vendor's answers about 3D are called), LensSpotTest (where the lens shift stands)
-//                    FormerIdsTest: the menus of a user after a row in them got another id
-//                    RowFormTest: how the row of a feature is made on a model and what it says of the values read
-//                    SoundStateTest and RepaintGateTest: the Sound page, and a page that reads when it is drawn
-//   robolectricTest  the real MenuController with its rows and popups over a device whose answers the test gives: late reads,
-//                    refused writes, features the unit does not have, BACK and the page a request opens, the end of a menu; one
-//                    value on its row, its tile and under a key of the remote (MenuRowsTest); the
-//                    caller without a screen (MenuRemoteTest); ScreenReturnTest: BACK from another app's screen; PowerMenuTest: the
-//                    power menu and the sleep timer's page with the keys of the remote
-// The rules and the snapshots of every profile still run from test/run.sh and the folders beside it.
+//   test             JUnit 5 + Truth, plain Java:
+//                    every model     MenuOfModelsTest and QuickMenuOfModelsTest (its finished menu against the text recorded in snapshots/, and the
+//                                    rules that hold for each), StockPagesTest (its pages are those of its stock, stock/), FullPageTest
+//                    the profile     MenuSpecTest (from a profile to a menu), FormerIdsTest, HeaderTest, OffersTest, BesideTest (the rows of modules)
+//                    the values      FeatureStoreTest, RowFormTest, SignalRuleTest, PictureSettingsRuleTest, IrisRuleTest and the other rules, one
+//                                    class of the module each; InputCopy*Test: what is copied between the inputs
+//                    the keys        KeyEntryTest, KeyToolsTest, GearHoldTest, GearPressTest, PowerPressTest, SliderOffTest, ProKeyRuleTest, BootKeysTest
+//                    the card        QpdLayoutTest, QuickEditorTest, FullLayoutTest
+//   robolectricTest  the real menu over a device whose answers the test gives:
+//                    EveryMenuTest: the menu of every model built and opened; MenuLabelsTest: a text for each row and option of them
+//                    MenuReadsTest, MenuRowsTest, MenuBackTest, MenuLifeTest, MenuPlacesTest, LightRowTest, MirroredMenuTest, QuickEditModeTest
+//                    WindowHostsTest: which window has the keys, over windows of Android; MenuRemoteTest: the caller without a screen
+//                    PairingPageTest: headphones that ask to be paired while the menu is open
+//                    HintPictureTest, AdjustStripTest, ShiftRangeViewTest, IconBoundsTest: what is drawn, in real pixels
+//                    PageAccessTest: what the menu reads out of the rows of the projector app
+//                    ScreenReturnTest: BACK from another app's screen; PowerMenuTest: the power menu and the sleep timer
+// A menu that is recorded and has changed: the new text lies in build/gradle/lumen-menu/recorded, see support/org/lumen/menu/Recorded.java.
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")
 }
 
-lumen.classes("main", listOf(lumen.moduleDir, lumen.core("lumen-audio")).map { it.resolve("src") }, "org/lumen/menu/InputCopy.java", "org/lumen/menu/FeatureStore.java", "org/lumen/menu/PictureNow.java",
-    "org/lumen/menu/MenuRequest.java", "org/lumen/menu/GearPress.java", "org/lumen/menu/PowerPress.java", "org/lumen/menu/PowerCountdown.java", "org/lumen/menu/PowerItem.java",
-    "org/lumen/menu/sound/OutputRows.java", "org/lumen/menu/ThreeDMode.java", "org/lumen/menu/LensSpot.java",
-    "org/lumen/menu/quick/QuickLayoutJson.java", "org/lumen/menu/quick/FullLayout.java", "org/lumen/menu/RowLook.java")
-
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/projector/panel/SoundState.java", "org/lumen/projector/panel/RepaintGate.java")
+val src = lumen.moduleDir.resolve("src")
+val shared = listOf("lumen-audio", "lumen-ui").map { lumen.core(it).resolve("src") }
+lumen.classes("main", listOf(src) + shared, "org/lumen/menu/**/*.java", "org/lumen/projector/panel/QpdLayout.java", "org/lumen/projector/panel/SoundState.java",
+    "org/lumen/projector/panel/RepaintGate.java", "org/lumen/projector/ui/LayerSet.java", "org/lumen/ui/Palette.java",
+    "org/lumen/ui/theme/Theme.java")
 
 // the menu reaches into most of the shared modules, as in every projector app
 val modules = lumen.gsi.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
 val app = lumen.gsi.resolve("apps/LumenProjector/core")
 lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory } + app.resolve("src"), "org/lumen/projector/panel/MenuController.java",
     "org/lumen/projector/panel/AppStore.java", "org/lumen/projector/panel/KeyPlaces.java", "org/lumen/projector/panel/MenuRemote.java",
-    "org/lumen/projector/panel/PowerMenu.java", "org/lumen/projector/panel/SleepTimerNotice.java")
+    "org/lumen/projector/panel/PowerMenu.java", "org/lumen/projector/panel/SleepTimerNotice.java", "org/lumen/projector/ui/ToolWindow.java",
+    "org/lumen/projector/ui/ToolActivity.java", "org/lumen/projector/ui/PanelActivity.java", "org/lumen/projector/panel/ShiftRangeView.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 
-// LayerSetTest: no layer over a game stays above the black cover of the eye protection
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/projector/ui/LayerSet.java")
+// Model, Recorded and Strings, for both kinds of tests
+for (set in listOf("test", "robolectricTest")) sourceSets[set].java.srcDir("support")
+
+val models = lumen.models()
+val layers = fileTree(lumen.gsi) { include("vendors/**/*.menu.json", "vendors/**/res/xml/global_keys.xml") }.files.map { it.relativeTo(lumen.gsi).path }.sorted()
+for (name in listOf("test", "robolectricTest")) tasks.named<Test>(name) {
+    lumen.fileProperty(this, "lumen.models", models)
+    lumen.readsTree(this, "devices", "vendors/xgimi/remotes/focus_guide.tsv", "apps/overlays/framework/res/xml/global_keys.xml", "apps/core/lumen-menu/res", "apps/core/lumen-common-strings/res", "apps/core/lumen-parental/res",
+        *listOf("snapshots", "stock", "fixtures").map { "apps/core/lumen-menu/test/$it" }.toTypedArray(), *layers.toTypedArray())
+    // where Recorded puts a text that has changed, from the root of the tree
+    systemProperty("lumen.recorded", layout.buildDirectory.dir("recorded").get().asFile.relativeTo(rootDir).path)
+}

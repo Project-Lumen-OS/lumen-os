@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The picture mode of Lumen for each node of the stock list (stock/picture_modes.json), or - and why Lumen has none.
+# node	mode	why
+image_mode_ai	ai
+image_mode_sport	sport
+image_mode_soft_athena	soft
+image_mode_imax_enhanced	imax
+picture_filmmaker_mode	filmmaker
+image_mode_isf_light	isf_day
+image_mode_isf_night	isf_night
+image_mode_prof_color_accuracy	color_accuracy
+image_mode_office_platform_9270	office
+image_mode_office_athena3	office
+image_mode_performance	performance
+image_mode_picture_dolby_bright	dv_bright
+image_mode_picture_dolby_soft	dv_dark
+image_mode_movice_v3	movie
+image_mode_light_athena3	bright
+image_mode_standard_hw	standard
+image_mode_movie_oversea_xw	movie
+image_mode_cinema	cinema
+image_mode_cinema_bollywood	cinema
+image_mode_gorgeous	gorgeous
+image_mode_keep_eye	eye_care
+image_mode_movice_v3_db	movie
+image_mode_brights_db	bright
+image_mode_hdr_vivid	-	HDR Vivid mode, not ported (Sequences: a signal's own mode)
+picture_dolby_curtain	-	the Dolby Vision screen row, picture.dv_screen, not a mode
+image_mode_brights_xw	-	not in the v1.3.1 oscar build the AURA 3 Max runs
+image_mode_picture_dolby_gamming	-	not in the v1.3.1 oscar build the AURA 3 Max runs
+image_mode_master_of_image_quality	-	Dangbei's picture master (id 37, its own save and state pages): no Lumen row

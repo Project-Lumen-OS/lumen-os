@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What Lumen shows for each node of the stock picture page (stock/picture_image.json).
+# node	kind	what
+# kind row: the rows that Lumen shows for it. header: the title of the group that begins there, - for a group without one. line: a line between two
+#      groups. subpage: a page of the stock whose rows Lumen shows in place as a group with that title. page: a page of its own behind that row.
+#      elsewhere: nothing here, and why.
+projector_brightness_title	header	projector_brightness
+env_adapt_settings_kirin	elsewhere	no Lumen row (the ambient light adaptation stays out, decision)
+brightness_adjustment	row	lamp
+picture_iris_ring_adjustment_diana	row	picture.iris
+picture_iris_ring_adjustment_athena3ultramax	row	picture.iris
+picture_iris_ring_adjustment_athena3	row	picture.iris
+picture_iris_ring_adjustment	row	picture.iris
+image_title_v4	header	image
+image_subtitle	elsewhere	the section's own title
+setting_common_line	elsewhere	a divider line of the Dangbei tree: the groups follow the titles
+picture_iris_ring_adjustment_db	row	picture.iris
+image_mode_state_master_of_image_quality	elsewhere	no Lumen row: Dangbei's picture master state
+image_mode_save_master_of_image_quality	elsewhere	no Lumen row: Dangbei's picture master save
+picture_filming_color_correction_switch	elsewhere	no Lumen row: Dangbei's film colour correction switch (open)
+image_mode_custom_base_dapao	row	picture.custom_base
+image_mode_4_color_temp_db_optimusprime	row	picture.color_temp
+image_ai_contrast_db	row	picture.ai_contrast
+picture_super_resolution_switch_db	row	picture.super_res
+image_mode_4_state	row	picture.mode picture.custom_new
+image_mode_setting	page	picture.settings
+reset_image_mode_all_setting	row	picture.reset_all
+brightness_more_title	header	image_more
+image_3d_info_state	row	picture.3d
+game_enhance_mode_entrance	elsewhere	the Game section (its tile and page)
+picture_3d_lut_bt	row	picture.style_filter
+picture_anti_rbe	row	picture.anti_rbe
+picture_anti_rbe_entrance	row	picture.anti_rbe picture.anti_rbe_mode
+image_setting_title	elsewhere	the page title
+image_mode_two_title	elsewhere	the page title (the picture mode's name)
+image_mode_custom_base_diana	row	picture.custom_base
+image_mode_custom_base_dianahy	row	picture.custom_base
+image_mode_custom_base_athena3	row	picture.custom_base
+image_mode_custom_base_bollywood	row	picture.custom_base
+image_mode_custom_base_oscar	row	picture.custom_base
+small_title_basic	header	basic
+image_set_mode_auto_switch	row	picture.auto_switch
+image_mode_bright	row	picture.pq
+image_mode_constrast_ratio	row	picture.pq
+image_mode_saturation	row	picture.pq
+image_mode_sharpness	row	picture.pq
+image_mode_motion_compensation_v4	row	picture.memc
+image_mode_motion_compensation	row	picture.memc
+color_title_text_title	header	colour
+image_mode_4_color_temp_diana	row	picture.color_temp
+image_mode_4_color_temp_athena35	row	picture.color_temp
+image_mode_4_color_temp_athena3	row	picture.color_temp
+image_mode_4_color_temp_bollywood	row	picture.color_temp
+image_mode_4_color_temp_oscar	row	picture.color_temp
+image_mode_set_dynamic_state	elsewhere	no Lumen row: the AURA 3 four step dynamic black (open)
+image_mode_prof_setting_whiteBalance	row	picture.wb
+picture_gamut_diana	row	picture.gamut
+picture_gamut_athenaultra	row	picture.gamut
+image_mode_custom_color_optimization	row	picture.color_opt
+image_mode_custom_color_correction	row	picture.cc
+image_set_mode_constrast_ratio_text_title	header	contrast
+image_mode_gamma	row	picture.gamma
+image_mode_custom_gamma_athenaultra	row	picture.gamma_index
+picture_hdr_enhancement	row	picture.hdr
+image_mode_part_constrast_ratio	row	picture.local_contrast
+image_mode_custom_dynamic_contrast	row	picture.dynamic_contrast
+image_ai_contrast	row	picture.ai_contrast
+dynamic_black_setting	row	picture.db_page
+image_dynamic_black_bit_enhancement	row	picture.dynamic_black
+image_mode_vibrant_correct	row	picture.black_tuning
+image_clarity_text	header	clarity
+image_mode_noise_reduct	row	picture.noise
+picture_super_resolution_switch	row	picture.super_res
+small_title_more	header	image_more
+reset_image_mode_setting	row	picture.reset
+delete_image_mode_user_setting	row	picture.custom_delete

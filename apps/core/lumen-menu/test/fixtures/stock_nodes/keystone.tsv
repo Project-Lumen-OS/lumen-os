@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What Lumen shows for each node of the stock page of the image correction (stock/projection_screen.json).
+# node	kind	what
+# kind row: the rows that Lumen shows for it. header: the title of the group that begins there, - for a group without one. line: a line between two
+#      groups. subpage: a page of the stock whose rows Lumen shows in place as a group with that title. page: a page of its own behind that row.
+#      elsewhere: nothing here, and why.
+keystone_non_inductive_real_time	row	keystone.realtime
+auto_keystone	row	keystone.ak_now
+auto_keystone_ak3	row	keystone.ak_now
+auto_keystone_ak3_diana	row	keystone.ak_now
+auxiliary_curtain_alignment	elsewhere	no Lumen row: the MIRA line's auxiliary curtain alignment (open)
+camera_curtain_alignment	elsewhere	no Lumen row: the mengqinpro tree's curtain alignment by the camera (open)
+flat_wall_adapt	elsewhere	no Lumen row: the MIRA line's flat wall adaptation (open)
+boot_autoKeystone_v5	row	keystone.on_power
+displacement_autoKeystone_v5	row	keystone.on_move
+projection_area_self_adapt	row	keystone.obstacle
+projection_area_self_adapt_diana	row	keystone.obstacle
+curtain_projection_self_adapt	row	keystone.curtain
+curtain_projection_self_adapt_diana	row	keystone.curtain
+manual_keystone	row	keystone.manual
+zoom_and_move	row	zoom
+zoom_and_optical_shift	row	zoom
+zoom_and_displacement	row	zoom.digital
+optics_zoom_and_tilt_shift	row	zoom
+digital_zoom_and_displacement	row	zoom.digital
+auto_keystone_shift_curtain	elsewhere	no Lumen row: the T10 line's curtain alignment by lens shift (open)
+keystone_pattern_jy	elsewhere	no Lumen row: the T10 line's keystone test pattern (open)
+move_only	row	zoom.move
+picture_screen_rotation	row	keystone.rotation
+lens_memory	row	zoom.memory
+screen_memory	elsewhere	no Lumen row: the RS30 old line's screen memory button, no lens memory calls in its table
+reset_keystone	row	keystone.restore
+angle_monitor	row	keystone.angle_h keystone.angle_v
+small_title_keystone	header	-
+title_size_and_location	header	size_position
+title_smart	header	smart
+brightness_more_title	header	more
+setting_common_line	line	-
+correcting_setting_v5	subpage	auto_correction
+small_title_focus	elsewhere	the Focus section
+focus_tab	elsewhere	the Focus section
+projection_settings	row	projection.mode projection.rear
+wall_color_calibration	row	keystone.wall_color
+color_uniformity_adjustment	row	keystone.color_uniformity
+setting_common_back	elsewhere	the back key
+projection_screen_subtitle	header	-
+auto_focus	elsewhere	the Focus section (the Dangbei trees list it on the page itself)
+manual_focus	elsewhere	the Focus section (the Dangbei trees list it on the page itself)
+smart_auto_focus_db	elsewhere	the Focus section (action focus.focus.settings.smart.auto.focus)
+auto_keystone_ak3_db	row	keystone.ak_now
+manual_keystone_db	row	keystone.manual
+keystone_non_inductive_real_time_db	row	keystone.realtime
+projection_area_self_adapt_db	row	keystone.obstacle
+curtain_projection_self_adapt_db	row	keystone.curtain
+correcting_setting_v5_db	subpage	auto_correction
+projection_settings_db	elsewhere	no Lumen row yet: the Dangbei trees' projection settings start Dangbei's own screen (newsettings ProjectionViewModel ACTION_PROJECTION_LAUNCH_DB: com.dangbei.lerad.etna), whose vendor calls are not in a Lumen Installer report (open)
+optics_zoom_and_zoom	elsewhere	no Lumen row yet: SystemUI's optics and digital zoom window (newsettings openOpticsZoomAndMove), its vendor calls are not in a Lumen Installer report (open)
+optics_move	elsewhere	no Lumen row yet: SystemUI's lens shift window (openOpticsMove), not in a report (open)
+digital_move	elsewhere	no Lumen row yet: SystemUI's digital move window (openDigitalMove), not in a report (open)

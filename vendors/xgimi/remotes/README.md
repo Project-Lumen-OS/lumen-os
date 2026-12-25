@@ -27,7 +27,7 @@ B870C / B872C keys 2320 and 2321).
 `focus_guide.tsv` picks the remote picture and text of the focus page (menu.json hint `focus.guide`): stock newsettings
 `RemoteFocusCell` chooses them by `persist.xgimi.rc.version`, the remote's own firmware string that the stock Bluetooth
 service reads over GATT. Lumen never reads that string, so the table names the remote each model ships with (from its
-stock getprop) and `apps/core/lumen-menu/test/FocusGuideTest.java` holds every profile's token to the stock rule. Every
+stock getprop) and `apps/core/lumen-menu/test/java/org/lumen/menu/FocusGuideTest.java` holds every profile's token to the stock rule. Every
 remote of our models has the focus key on the front (B970C X50 family, B870C RS30): only the B990C remote has it on the
 side.
 
