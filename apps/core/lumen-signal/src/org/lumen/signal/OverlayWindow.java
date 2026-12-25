@@ -414,6 +414,7 @@ public final class OverlayWindow {
         t.setTextColor(color);
         t.setIncludeFontPadding(false);
         t.setFontFeatureSettings("tnum");
+        t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);         // "HDR" stands where the labels stand, in Arabic too
         return t;
     }
 
@@ -424,10 +425,13 @@ public final class OverlayWindow {
         return g;
     }
 
-    public LinearLayout.LayoutParams margins(int l, int t, int r, int b) {
+    /** Margins in design px, {@code start} and {@code end} in the reading direction. */
+    public LinearLayout.LayoutParams margins(int start, int t, int end, int b) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        p.setMargins(d(l), d(t), d(r), d(b));
+        p.setMargins(0, d(t), 0, d(b));
+        p.setMarginStart(d(start));
+        p.setMarginEnd(d(end));
         return p;
     }
 

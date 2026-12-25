@@ -5,8 +5,7 @@ import android.content.Context;
 
 /**
  * The menu's words for the rows the panel shares with the projector menu (picture mode, motion smoothing), given by
- * the app at install: lumen-menu MenuSignalText, the same strings and translations the menu shows. {@code c} is in
- * the panel's language.
+ * the app at install: lumen-menu MenuSignalText, the same strings and translations the menu shows.
  */
 public interface MenuWords {
     /** The row name of a menu feature id ("picture.mode"), null when the menu has none. */

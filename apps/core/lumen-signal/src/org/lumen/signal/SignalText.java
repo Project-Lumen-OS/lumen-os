@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.signal;
 
-/**
- * The text keys of the panel: each is the string resource lumen_signal_&lt;key&gt; in res/values (English) and
- * res/values-ru (Russian). The host test checks that every key here exists in both and nothing else does.
- */
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
+
+/** The text keys of the panel: each is the string resource lumen_signal_&lt;key&gt; (SignalTextsTest). */
 public final class SignalText {
     private SignalText() {}
 
@@ -42,19 +42,10 @@ public final class SignalText {
             MASTER_MIN = "master_min", R_LIGHT = "r_light", LIGHT_BOTH = "light_both", LIGHT_CLL = "light_cll",
             LIGHT_FALL = "light_fall";
 
-    /** Every key, for the resource check. */
-    public static final String[] ALL = {TITLE, PORT_HDMI, PORT_APPS, NO_SIGNAL, SEC_INPUT, SEC_PROJECTOR, SEC_SOUND,
-            R_INPUT, PROGRESSIVE, INTERLACED, HZ, R_LINK, LINK_HDMI, LINK_DVI, R_HDR, HDR_SDR, HDR_HDR10, HDR_DOLBY,
-            HDR_HLG, HDR_HDR10_PLUS, HDR_VIVID, HDR_OTHER, R_IMAX, R_FILMMAKER, R_ASPECT, ASPECT_SETTING, ASPECT_AUTO,
-            ASPECT_ORIGINAL, R_RANGE, RANGE_AUTO, RANGE_FULL,
-            RANGE_LIMITED, R_EDID, EDID_14, EDID_20, EDID_21, EDID_AUTO, R_PORT, PORT_ADDRESS, PORT_CEC, PORT_ARC, PORT_PLAIN, R_ALLM,
-            R_VRR, R_FREESYNC, YES, NO, R_SOURCE, SOURCE_APPS, R_SCREEN, R_CHIP, R_CADENCE, CADENCE_SMOOTH, CADENCE_JUDDER,
-            R_VIDEO, FPS, R_PANEL, UNKNOWN, VERDICT_SMOOTH, VERDICT_JUDDER, R_GAME_MODE, R_HGIG, R_TONE_MAP, R_DV_MODE, DV_BRIGHT, DV_DARK, R_TEMP_LIGHT,
-            R_TEMP_SYSTEM, DEGREES, ON, OFF, R_OUT, OUT_SPEAKER, OUT_ARC, OUT_EARC, OUT_BT, OUT_USB, OUT_WIRED, OUT_HDMI,
-            OUT_OTHER, R_SOUND_FORMAT, FMT_AUTO, FMT_PCM, FMT_PASS, FMT_MANUAL, SOUND_LINE, POPUP_ROW, HINT_HOLD,
-            HINT_FOLD, HINT_HIDE, HINT_CLOSE, HINT_MORE, HINT_GONE, R_COLOR_FORMAT, R_COLORIMETRY, COLOR_DEFAULT,
-            COLOR_PROJECTOR, COLOR_AUTO, COLOR_SOURCE, R_DEPTH, DEPTH_BITS, RANGE_AUTO_FULL, RANGE_AUTO_LIMITED, R_DEVICE, KIND_STB, KIND_DVD, KIND_GAME, KIND_PC, KIND_BLURAY, KIND_PLAYER, LINK_FRL,
-            LINK_TMDS, LINK_TMDS20, R_MASTERING, NITS, MASTER_MIN, R_LIGHT, LIGHT_BOTH, LIGHT_CLL, LIGHT_FALL};
+    /** The decimal separator that a language writes between the digits 0 to 9, which every value here has (Arabic has a second one for its own digits). */
+    public static char decimal(Locale l) {
+        return new DecimalFormatSymbols(new Locale.Builder().setLocale(l).setUnicodeLocaleKeyword("nu", "latn").build()).getDecimalSeparator();
+    }
 
     /** The texts of the current language. */
     public interface Words {

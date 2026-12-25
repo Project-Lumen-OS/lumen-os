@@ -13,7 +13,6 @@ import android.util.Log;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.util.Locale;
 
 /**
  * The signal panel of every Lumen projector (README.md): what {@link SignalState} knows, drawn as a small card or the full
@@ -261,14 +260,9 @@ public final class SignalPanel {
         sWindow.show(mode, s, popupOn(sApp), pinned, held);
     }
 
-    /**
-     * The texts of the current language (string resources lumen_signal_*). The menu's words come in the panel's own
-     * language: the system one when the panel is translated into it, else English (one language on the panel).
-     */
+    /** The texts of the current language: string resources lumen_signal_*, and the menu's own words for its rows. */
     static SignalText.Words words(Context c) {
         return new SignalText.Words() {
-            private Context menuCtx;
-
             @Override public String get(String key, Object... args) {
                 int id = c.getResources().getIdentifier("lumen_signal_" + key, "string", c.getPackageName());
                 if (id == 0) return key;
@@ -276,35 +270,15 @@ public final class SignalPanel {
             }
 
             @Override public String menuTitle(String feature) {
-                return sMenu == null ? null : sMenu.title(menuContext(), feature);
+                return sMenu == null ? null : sMenu.title(c, feature);
             }
 
             @Override public String menuOption(String feature, String token) {
-                return sMenu == null ? null : sMenu.option(menuContext(), feature, token);
+                return sMenu == null ? null : sMenu.option(c, feature, token);
             }
 
-            private Context menuContext() {
-                if (menuCtx == null) menuCtx = panelLanguage(c);
-                return menuCtx;
-            }
-
-            @Override public char decimal() {
-                Locale l = c.getResources().getConfiguration().getLocales().get(0);
-                return new java.text.DecimalFormatSymbols(l).getDecimalSeparator();
-            }
+            @Override public char decimal() { return SignalText.decimal(c.getResources().getConfiguration().getLocales().get(0)); }
         };
-    }
-
-    /** {@code c} when the panel's own texts are in its language, else {@code c} in English (the panel's fallback). */
-    private static Context panelLanguage(Context c) {
-        Locale l = c.getResources().getConfiguration().getLocales().get(0);
-        if (l == null || "en".equals(l.getLanguage())) return c;
-        android.content.res.Configuration en = new android.content.res.Configuration(c.getResources().getConfiguration());
-        en.setLocale(Locale.ENGLISH);
-        Context english = c.createConfigurationContext(en);
-        int id = c.getResources().getIdentifier("lumen_signal_" + SignalText.TITLE, "string", c.getPackageName());
-        if (id == 0) return english;
-        return c.getString(id).equals(english.getString(id)) ? english : c;
     }
 
     private static String asset(Context c, String name) {

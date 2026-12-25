@@ -3,8 +3,9 @@
 //   test             JUnit 5 + Truth (test/java): SignalStateTest, the one state against a simulated projector (Sim),
 //                    ReceiverReportTest, RateTest, ModelRowsTest (the rows of each model), the sheet, the cards' keys and
 //                    the receiver's dumps
-//   robolectricTest  PanelMotion, HomeScreen and PlaybackEvidence on Android 14 without a device (test/robolectric)
-//   scripts          check_signal.py (texts, the models' rows), the HDMI receiver bridge on a fake root
+//   robolectricTest  PanelMotion, HomeScreen and PlaybackEvidence on Android 14 without a device (test/robolectric), the texts
+//                    (SignalTextsTest), the card and the full panel in every language (SignalLanguagesTest)
+//   scripts          check_signal.py (the models' rows), the HDMI receiver bridge on a fake root
 //   pitest           ./gradlew :lumen-signal:pitest (mutation score of the plain classes)
 plugins {
     id("lumen.host-test")
@@ -29,13 +30,18 @@ sourceSets.main {
     }
 }
 
-// the Android classes of the Robolectric tests (android.jar + framework headers, as the Android compiles of run.sh)
-sourceSets.named("android") {
-    java {
-        srcDirs(src, ui)
-        include("org/lumen/signal/PanelMotion.java", "org/lumen/signal/HomeScreen.java", "org/lumen/signal/PlaybackEvidence.java",
-            "org/lumen/ui/theme/Curves.java")
-    }
+// the Android classes of the Robolectric tests, with what they need of the other modules
+lumen.androidClasses(listOf(src, ui) + listOf("lumen-remote", "lumen-icons", "lumen-common-strings").map { lumen.core(it).resolve("src") }.filter { it.isDirectory },
+    "org/lumen/signal/PanelMotion.java", "org/lumen/signal/HomeScreen.java", "org/lumen/signal/PlaybackEvidence.java", "org/lumen/signal/SignalWindow.java",
+    "org/lumen/signal/SignalPanel.java")
+val res = listOf("lumen-signal", "lumen-common-strings", "lumen-remote", "lumen-icons", "lumen-ui").map { lumen.core(it).resolve("res") }
+lumen.resourceNames("org.lumen.projector", *res.toTypedArray())
+lumen.resourceNames("org.lumen.icons")
+
+tasks.named<Test>("robolectricTest") {
+    lumen.fileProperty(this, "signal.res", lumen.moduleDir.resolve("res"))
+    lumen.fileProperty(this, "shared.res", lumen.core("lumen-common-strings").resolve("res"))
+    lumen.fileProperty(this, "inter", lumen.core("lumen-ui").resolve("assets/fonts/InterVariable.ttf"))
 }
 
 // the HDMI receiver bridge (image/lumen_hdmirx.sh) on a fake root with the real Z9X and HB captures; its output files
@@ -64,7 +70,7 @@ tasks.test {
             "mira/signal.model.tsv").map { "vendors/xgimi/lines/$it" }.toTypedArray())
 }
 
-// the check that reads files, not classes: the texts, the models' rows, their recipes and the bridge of their images
+// the check that reads files, not classes: the models' rows, their recipes and the bridge of their images
 lumen.script("checkSignal", "python3", "-B", file("check_signal.py"))
 
 pitest {

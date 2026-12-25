@@ -1,91 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- lumen-signal: the signal panel (SignalText keys, every key also in values-ru). Plain words, no jargon. -->
+<!-- lumen-signal: the signal panel (keys of SignalText). Plain words, no jargon, and short: a label shares one line of the card with
+     its value (SignalLanguagesTest draws the card in every language). -->
 <resources>
-    <string name="lumen_signal_title">Signal</string>
-    <string name="lumen_signal_port_hdmi">HDMI %1$s</string>
+    <string name="lumen_signal_title">@string/lumen_signal</string>
+    <string name="lumen_signal_port_hdmi" translatable="false">HDMI %1$s</string>
     <string name="lumen_signal_port_apps">Projector apps</string>
-    <string name="lumen_signal_no_signal">No signal</string>
+    <string name="lumen_signal_no_signal">@string/lumen_no_signal</string>
     <string name="lumen_signal_sec_input">Input</string>
-    <string name="lumen_signal_sec_projector">Projector</string>
-    <string name="lumen_signal_sec_sound">Sound</string>
+    <string name="lumen_signal_sec_projector">@string/lumen_projector</string>
+    <string name="lumen_signal_sec_sound">@string/lumen_sound</string>
     <string name="lumen_signal_r_input">Input signal</string>
     <string name="lumen_signal_progressive">progressive</string>
     <string name="lumen_signal_interlaced">interlaced</string>
     <string name="lumen_signal_hz">%1$s Hz</string>
-    <string name="lumen_signal_r_link">Connection</string>
-    <string name="lumen_signal_link_hdmi">HDMI</string>
+    <string name="lumen_signal_r_link">@string/lumen_connection</string>
+    <string name="lumen_signal_link_hdmi" translatable="false">HDMI</string>
     <string name="lumen_signal_link_dvi">DVI, no sound</string>
-    <string name="lumen_signal_r_hdr">HDR</string>
-    <string name="lumen_signal_hdr_sdr">SDR</string>
-    <string name="lumen_signal_hdr_hdr10">HDR10</string>
-    <string name="lumen_signal_hdr_dolby">Dolby Vision</string>
-    <string name="lumen_signal_hdr_hlg">HLG</string>
-    <string name="lumen_signal_hdr_hdr10_plus">HDR10+</string>
-    <string name="lumen_signal_hdr_vivid">HDR Vivid</string>
-    <string name="lumen_signal_hdr_other">HDR</string>
-    <string name="lumen_signal_r_imax">IMAX Enhanced</string>
-    <string name="lumen_signal_r_filmmaker">Filmmaker mode</string>
+    <string name="lumen_signal_r_hdr" translatable="false">HDR</string>
+    <string name="lumen_signal_hdr_sdr" translatable="false">SDR</string>
+    <string name="lumen_signal_hdr_hdr10" translatable="false">HDR10</string>
+    <string name="lumen_signal_hdr_dolby" translatable="false">Dolby Vision</string>
+    <string name="lumen_signal_hdr_hlg" translatable="false">HLG</string>
+    <string name="lumen_signal_hdr_hdr10_plus" translatable="false">HDR10+</string>
+    <string name="lumen_signal_hdr_vivid" translatable="false">HDR Vivid</string>
+    <string name="lumen_signal_hdr_other" translatable="false">HDR</string>
+    <string name="lumen_signal_r_imax" translatable="false">IMAX Enhanced</string>
+    <string name="lumen_signal_r_filmmaker" translatable="false">Filmmaker Mode</string>
     <string name="lumen_signal_r_aspect">Aspect</string>
     <string name="lumen_signal_aspect_setting">setting %1$s</string>
-    <string name="lumen_signal_aspect_auto">Auto</string>
-    <string name="lumen_signal_aspect_original">Original</string>
-    <string name="lumen_signal_r_range">Color range</string>
-    <string name="lumen_signal_range_auto">Auto</string>
-    <string name="lumen_signal_range_full">Full</string>
-    <string name="lumen_signal_range_limited">Limited</string>
-    <string name="lumen_signal_r_edid">HDMI mode</string>
-    <string name="lumen_signal_edid_14">HDMI 1.4</string>
-    <string name="lumen_signal_edid_20">HDMI 2.0</string>
-    <string name="lumen_signal_edid_21">HDMI 2.1</string>
+    <string name="lumen_signal_aspect_auto">@string/lumen_auto_short</string>
+    <string name="lumen_signal_aspect_original">@string/lumen_original</string>
+    <string name="lumen_signal_r_range">@string/lumen_color_range</string>
+    <string name="lumen_signal_range_auto">@string/lumen_auto_short</string>
+    <string name="lumen_signal_range_full">@string/lumen_full</string>
+    <string name="lumen_signal_range_limited">@string/lumen_limited</string>
+    <string name="lumen_signal_r_edid">@string/lumen_hdmi_mode</string>
+    <string name="lumen_signal_edid_14" translatable="false">HDMI 1.4</string>
+    <string name="lumen_signal_edid_20" translatable="false">HDMI 2.0</string>
+    <string name="lumen_signal_edid_21" translatable="false">HDMI 2.1</string>
     <string name="lumen_signal_edid_auto">Set by the game mode</string>
     <string name="lumen_signal_r_port">Port features</string>
     <string name="lumen_signal_port_address">address %1$s</string>
-    <string name="lumen_signal_port_cec">CEC</string>
-    <string name="lumen_signal_port_arc">ARC</string>
+    <string name="lumen_signal_port_cec" translatable="false">CEC</string>
+    <string name="lumen_signal_port_arc" translatable="false">ARC</string>
     <string name="lumen_signal_port_plain">no CEC or ARC</string>
     <string name="lumen_signal_r_allm">ALLM from the source</string>
-    <string name="lumen_signal_r_vrr">VRR</string>
-    <string name="lumen_signal_r_freesync">FreeSync</string>
+    <string name="lumen_signal_r_vrr" translatable="false">VRR</string>
+    <string name="lumen_signal_r_freesync" translatable="false">FreeSync</string>
     <string name="lumen_signal_yes">yes</string>
     <string name="lumen_signal_no">no</string>
     <string name="lumen_signal_r_source">Source</string>
     <string name="lumen_signal_source_apps">projector apps</string>
     <string name="lumen_signal_r_screen">Android screen</string>
-    <string name="lumen_signal_r_video">Video</string>
+    <string name="lumen_signal_r_video">@string/lumen_video</string>
     <string name="lumen_signal_fps">%1$s fps</string>
     <string name="lumen_signal_r_panel">Panel timing</string>
-    <string name="lumen_signal_unknown">unknown</string>
+    <string name="lumen_signal_unknown">@string/lumen_unknown</string>
     <string name="lumen_signal_r_chip">Picture on the chip</string>
     <string name="lumen_signal_r_cadence">Frame rate</string>
     <string name="lumen_signal_cadence_smooth">no judder</string>
     <string name="lumen_signal_cadence_judder">judder possible</string>
     <string name="lumen_signal_verdict_smooth">Same rate as the source, no judder</string>
     <string name="lumen_signal_verdict_judder">The projector shows %1$s Hz, the signal is %2$s Hz. Smooth scenes may judder. Turn on frame rate matching on the player.</string>
-    <string name="lumen_signal_r_game_mode">Game mode</string>
-    <string name="lumen_signal_r_hgig">HGiG</string>
-    <string name="lumen_signal_r_tone_map">HDR dynamic tone mapping</string>
+    <string name="lumen_signal_r_game_mode">@string/lumen_game_mode</string>
+    <string name="lumen_signal_r_hgig" translatable="false">HGiG</string>
+    <string name="lumen_signal_r_tone_map">@string/lumen_hdr_dynamic_tone_mapping</string>
     <string name="lumen_signal_r_dv_mode">Dolby Vision mode</string>
-    <string name="lumen_signal_dv_bright">Bright</string>
+    <string name="lumen_signal_dv_bright">@string/lumen_bright</string>
     <string name="lumen_signal_dv_dark">Dark</string>
     <string name="lumen_signal_r_temp_light">Light source temperature</string>
     <string name="lumen_signal_r_temp_system">Temperature inside</string>
-    <string name="lumen_signal_degrees">%1$s °C</string>
+    <string name="lumen_signal_degrees" translatable="false">%1$s °C</string>
     <string name="lumen_signal_on">on</string>
     <string name="lumen_signal_off">off</string>
     <string name="lumen_signal_r_out">Output</string>
     <string name="lumen_signal_out_speaker">projector speakers</string>
-    <string name="lumen_signal_out_arc">HDMI ARC</string>
-    <string name="lumen_signal_out_earc">HDMI eARC</string>
-    <string name="lumen_signal_out_bt">Bluetooth</string>
-    <string name="lumen_signal_out_usb">USB</string>
+    <string name="lumen_signal_out_arc">@string/lumen_hdmi_arc</string>
+    <string name="lumen_signal_out_earc">@string/lumen_hdmi_earc</string>
+    <string name="lumen_signal_out_bt">@string/lumen_bluetooth</string>
+    <string name="lumen_signal_out_usb" translatable="false">USB</string>
     <string name="lumen_signal_out_wired">headphones or line out</string>
-    <string name="lumen_signal_out_hdmi">HDMI</string>
+    <string name="lumen_signal_out_hdmi" translatable="false">HDMI</string>
     <string name="lumen_signal_out_other">another device</string>
-    <string name="lumen_signal_r_sound_format">Sound format</string>
-    <string name="lumen_signal_fmt_auto">Auto</string>
-    <string name="lumen_signal_fmt_pcm">PCM</string>
-    <string name="lumen_signal_fmt_pass">Passthrough</string>
-    <string name="lumen_signal_fmt_manual">Manual</string>
+    <string name="lumen_signal_r_sound_format">@string/lumen_audio_format</string>
+    <string name="lumen_signal_fmt_auto">@string/lumen_auto_short</string>
+    <string name="lumen_signal_fmt_pcm">@string/lumen_pcm</string>
+    <string name="lumen_signal_fmt_pass">@string/lumen_passthrough</string>
+    <string name="lumen_signal_fmt_manual">@string/lumen_manual</string>
     <string name="lumen_signal_sound_line">Sound: %1$s</string>
     <string name="lumen_signal_popup_row">Show when the signal changes</string>
     <string name="lumen_signal_hint_hold">Hold</string>
@@ -95,7 +96,7 @@
     <string name="lumen_signal_hint_hide">again: hide</string>
     <string name="lumen_signal_hint_close">close</string>
     <string name="lumen_signal_r_color_format">Color format</string>
-    <string name="lumen_signal_r_colorimetry">Color space</string>
+    <string name="lumen_signal_r_colorimetry">@string/lumen_color_space</string>
     <string name="lumen_signal_color_default">by default</string>
     <string name="lumen_signal_color_projector">projector: %1$s</string>
     <string name="lumen_signal_color_auto">%1$s (Auto)</string>
@@ -108,12 +109,12 @@
     <string name="lumen_signal_kind_stb">set-top box</string>
     <string name="lumen_signal_kind_dvd">DVD player</string>
     <string name="lumen_signal_kind_game">game console</string>
-    <string name="lumen_signal_kind_pc">computer</string>
+    <string name="lumen_signal_kind_pc">@string/lumen_computer</string>
     <string name="lumen_signal_kind_bluray">Blu-ray player</string>
     <string name="lumen_signal_kind_player">media player</string>
     <string name="lumen_signal_link_frl">FRL %1$s Gbit/s × %2$s</string>
-    <string name="lumen_signal_link_tmds">TMDS</string>
-    <string name="lumen_signal_link_tmds20">TMDS, HDMI 2.0</string>
+    <string name="lumen_signal_link_tmds" translatable="false">TMDS</string>
+    <string name="lumen_signal_link_tmds20" translatable="false">TMDS, HDMI 2.0</string>
     <string name="lumen_signal_r_mastering">Mastering display</string>
     <string name="lumen_signal_nits">%1$s nits</string>
     <string name="lumen_signal_master_min">black %1$s nits</string>

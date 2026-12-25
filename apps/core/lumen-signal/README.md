@@ -221,4 +221,5 @@ Never read: IGmpf 194, IGmpf 275, IGmpf2 252 on the Z9X (`test/check_signal.py` 
 `./gradlew :lumen-signal:check` (on a builder): `SignalStateTest` runs the state against a simulated projector (`Sim`: the
 vendor, the bridge and the clock), `ReceiverReportTest`, `RateTest`, `HdmiRxTest` with the real captures of three receivers,
 the panel's sheet and keys, the rows of every model (`ModelRowsTest`), the bridge script on a fake root (`hdmirx_bridge_test.sh`),
-the texts and what the recipes and the images ship (`check_signal.py`). What modules hear is `SignalInfoTest` of lumen-core.
+what the recipes and the images ship (`check_signal.py`), the texts (`SignalTextsTest`), and the card and the full panel in every
+language (`SignalLanguagesTest`: nothing cut, no word broken, from right to left in Arabic). What modules hear is `SignalInfoTest` of lumen-core.

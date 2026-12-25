@@ -150,7 +150,7 @@ final class SignalWindow {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.HORIZONTAL);
         l.setGravity(Gravity.CENTER_VERTICAL);
-        l.setPadding(w.d(Theme.Space.MENU_ROW_PAD_H_OVERLAY_POPUP_ROW_START), w.d(Theme.Space.MENU_ROW_PAD_V_OVERLAY), w.d(Theme.Space.MENU_ROW_PAD_H_OVERLAY_POPUP_ROW), w.d(Theme.Space.MENU_ROW_PAD_V_OVERLAY));
+        l.setPaddingRelative(w.d(Theme.Space.MENU_ROW_PAD_H_OVERLAY_POPUP_ROW_START), w.d(Theme.Space.MENU_ROW_PAD_V_OVERLAY), w.d(Theme.Space.MENU_ROW_PAD_H_OVERLAY_POPUP_ROW), w.d(Theme.Space.MENU_ROW_PAD_V_OVERLAY));
         l.setBackground(w.round(look.chip, 14));
         l.addView(w.text(t.get(SignalText.POPUP_ROW), OverlayWindow.LABEL, look.ink),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -190,7 +190,7 @@ final class SignalWindow {
         return l;
     }
 
-    /** Children left to right, a new line when the next one does not fit; {@code gap} between them and the lines. */
+    /** Children in the reading direction, a new line when the next one does not fit; {@code gap} between them and the lines. */
     private static final class Flow extends ViewGroup {
         private final int gap;
 
@@ -218,6 +218,7 @@ final class SignalWindow {
 
         @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
             int max = r - l, x = 0, y = 0, line = 0;
+            boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
             for (int i = 0; i < getChildCount(); i++) {
                 View ch = getChildAt(i);
                 int w = ch.getMeasuredWidth(), h = ch.getMeasuredHeight();
@@ -226,7 +227,8 @@ final class SignalWindow {
                     y += line + gap;
                     line = 0;
                 }
-                ch.layout(x, y, x + w, y + h);
+                int left = rtl ? max - x - w : x;
+                ch.layout(left, y, left + w, y + h);
                 x += w + gap;
                 line = Math.max(line, h);
             }

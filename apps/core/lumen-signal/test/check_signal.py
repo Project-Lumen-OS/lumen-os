@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """lumen-signal checks that need the files, not the JVM (./gradlew :lumen-signal:check runs it):
-1. texts: res/values and res/values-ru hold exactly the SignalText keys, with the same %N$s arguments; plain words
-   (no semicolon, no long dash, never DSU, vbmeta or slot); the frame rate row's label apart from the menu's MEMC one;
-2. data: every signal.tsv and signal.model.tsv names only known HAL items, once each, never the banned vendor calls
+1. data: every signal.tsv and signal.model.tsv names only known HAL items, once each, never the banned vendor calls
    (IGmpf 194 isPlayingHDRVideo, IGmpf 275 light sensor, IGmpf2 252 laser current); every app recipe with module
    lumen-signal ships the tables of its model as assets/lumen_signal/items.tsv and model.tsv; every profile with
    signal.panel has a signal.tsv. Which rows each model has: ModelRowsTest;
-3. the HDMI receiver: hdmi_format is a row only where the image ships the bridge, with its port map, and the script serves
+2. the HDMI receiver: hdmi_format is a row only where the image ships the bridge, with its port map, and the script serves
    exactly those models. What the script does to the receiver: hdmirx_bridge_test.sh.
 """
 import glob
@@ -35,37 +33,6 @@ def ok(what, cond):
 def read(p):
     return lumen_apps.read_text(p)
 
-
-src = read(os.path.join(MOD, "src/org/lumen/signal/SignalText.java"))
-all_block = src[src.index("ALL = {"):src.index("};", src.index("ALL = {"))]
-names = re.findall(r"\b([A-Z][A-Z0-9_]+)\b", all_block)
-consts = dict(re.findall(r"\b([A-Z][A-Z0-9_]+) = \"([a-z0-9_]+)\"", src))
-keys = {consts[n] for n in names if n in consts}
-ok("SignalText.ALL names every key constant (%d)" % len(consts), keys == set(consts.values()))
-
-texts = {}
-for loc in ("values", "values-ru"):
-    x = read(os.path.join(MOD, "res", loc, "lumen_signal_strings.xml"))
-    texts[loc] = dict(re.findall(r'<string name="lumen_signal_([a-z0-9_]+)">([^<]*)</string>', x))
-    ok("%s: exactly the SignalText keys" % loc, set(texts[loc]) == keys)
-    for k, v in texts[loc].items():
-        if ";" in v or "\u2014" in v or "\u2013" in v or re.search(r"\b(dsu|vbmeta|slot)\b", v, re.I):
-            bad.append("%s %s: not plain: %r" % (loc, k, v))
-for k in keys & set(texts["values"]) & set(texts["values-ru"]):
-    a = sorted(re.findall(r"%\d\$s", texts["values"][k]))
-    b = sorted(re.findall(r"%\d\$s", texts["values-ru"][k]))
-    if a != b:
-        bad.append("arguments differ for %s: %s / %s" % (k, a, b))
-ok("texts: plain words, same arguments in English and Russian", not [b for b in bad if "not plain" in b or "arguments" in b])
-
-# the frame rate row (source rate against the chip rate) stands next to the menu's motion smoothing (MEMC) row: two
-# labels starting with the same word (Плавность / Плавность движения) read as one setting
-for loc in ("values", "values-ru"):
-    m = re.search(r'<string name="lumen_m_panel_memc">([^<]*)</string>',
-                  read(os.path.join(G, "apps/core/lumen-menu/res", loc, "lumen_strings_menu.xml")))
-    cad = texts[loc].get("r_cadence", "")
-    ok("%s: frame rate row %r apart from the MEMC row %r" % (loc, cad, m.group(1) if m else None),
-       m is not None and cad != "" and cad.split()[0].lower() != m.group(1).split()[0].lower())
 
 items_src = read(os.path.join(MOD, "src/org/lumen/signal/SignalItem.java"))
 hal = {t for t, h, b in re.findall(r'\("([a-z_]+)", (true|false), ReadSpeed\.[A-Z_]+, (?:true|false)(?:, (true|false))?\)',
@@ -124,23 +91,5 @@ have_models = set(served.group(1).split()) | set(layered.added_codes(G)) if serv
 ok("bridge script: MODELS = the registry models with hdmi_format and an image (%s)" % " ".join(sorted(want_models ^ have_models)),
    have_models == want_models)
 
-for loc in ("values", "values-ru"):
-    x = read(os.path.join(MOD, "res", loc, "lumen_signal_strings.xml"))
-    hints = re.findall(r'name="lumen_signal_hint_(?:hold|more|gone)">([^<]*)<', x)
-    ok("%s: card hint words, no symbol glyphs (icons draw the keys)" % loc,
-       len(hints) == 3 and all(re.match(r"^[\w ]+$", h) for h in hints))
-# the apps card's three rates, each in its own unit and own words: the film's frames per second, Android's hertz and
-# the panel timing's hertz (a Russian card reads "кадр/с" for the film, "Гц" for the two screens, never one for the other)
-ru, en = texts["values-ru"], texts["values"]
-ok("values-ru: the Video row counts frames, the screen rows hertz",
-   ru["fps"] == "%1$s кадр/с" and ru["hz"] == "%1$s Гц" and "fps" in en["fps"] and "Hz" in en["hz"])
-ok("values-ru: Video, Android screen and Panel timing are three different words",
-   ru["r_video"] == "Видео" and ru["r_screen"] == "Экран Android" and ru["r_panel"] == "Тайминг панели"
-   and len({ru["r_video"], ru["r_screen"], ru["r_panel"]}) == 3)
-ok("values: Video, Android screen and Panel timing are three different words",
-   len({en["r_video"], en["r_screen"], en["r_panel"]}) == 3 and "Android" in en["r_screen"])
-for b in bad:
-    if "not plain" in b or "arguments" in b:
-        print("FAIL " + b)
 print(("ok   " if not bad else "FAIL ") + "check_signal: %d problem(s)" % len(bad))
 sys.exit(1 if bad else 0)
