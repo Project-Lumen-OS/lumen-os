@@ -36,6 +36,7 @@ module    lumen-remote
 # model's rows as data
 module    lumen-signal
 file      {device}/signal.tsv assets/lumen_signal/items.tsv
+file      {device}/signal.model.tsv assets/lumen_signal/model.tsv
 module    lumen-sensors
 file      {device}/sensors.tsv assets/lumen_sensors/items.tsv
 module    lumen-menu

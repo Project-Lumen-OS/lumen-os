@@ -31,8 +31,9 @@ import java.util.function.Supplier;
  * rate (also with 122: it tells 23.976 from 24 Hz) and 148 game mode, and the panel's own reads: GmTvManager 131 ALLM,
  * 173 FreeSync, 163 IMAX Enhanced and
  * Filmmaker Mode, 153 the port, 75 Dolby Vision mode, 192 HGiG, 175 tone mapping, TemperatureManager 7 (red laser)
- * and 6, and the menu's own picture mode (X50PictureNow: GmTvManager 34 with the game and the Dolby Vision mode) and MEMC reads (32, FD boost for Original, only on models
- * whose menu has MEMC). Which of these a model shows is its devices/&lt;c&gt;/signal.tsv.
+ * and 6, and the menu's own picture mode (X50PictureNow: GmTvManager 34 with the game and the Dolby Vision mode) and MEMC
+ * reads (32, FD boost for Original, only on models whose menu has MEMC). Which of these a model shows is its signal.tsv and
+ * signal.model.tsv.
  */
 public final class X50SignalReader implements SignalReader {
     private static final String TAG = "LumenSignal";

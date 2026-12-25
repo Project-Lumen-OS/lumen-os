@@ -166,8 +166,7 @@ for dc in sorted(layered.glob(os.path.join(G, "devices", "*", "device.conf"))):
         ok(pre + "VRR only at top speed iff support_vrr_only_at_top_speed on any stock version (%s)" % vrr,
            gm.get("vrr_top_speed") is any(vrr))
         ok(pre + "game menu high frame rate iff support_hfr", ("hfr" in gm.get("items", [])) == on("support_hfr"))
-        sigp = layered.find(dc, "signal.tsv")
-        sig = {r[0]: r for r in rows(os.path.relpath(sigp, G)) if r[0] != "item"} if sigp else {}
+        sig = layered.signal_rows(dc)
         for item, key in (("filmmaker", "support_filmmaker"), ("imax", "support_imax"), ("freesync", "support_amd_free_sync_premium"),
                           ("hgig", "hgig_mode"), ("dv_mode", "support_dolby_vision")):
             ok(pre + "signal row %s iff %s" % (item, key), (item in sig) == on(key))

@@ -28,11 +28,11 @@ import java.util.function.IntFunction;
 /**
  * The signal's reader (apps/core/lumen-signal SignalState) over this app's own gmpf clients: Z9X HIDL IGmpf 662 / 620 / 157 /
  * 634 / 661 / 438 / 439 (LED sensor), IGmpf2 310 / 300 / 271 / 279 / 55 / 269, and on the HB the same client methods
- * over its AIDL codes (TV 38 / 78, DM 57, TV 64 / 39 / 131 / 146 / 173 / 163 / 153 / 192 / 175, DM 148, TEMPERATURE 6),
+ * over its AIDL codes (TV 38 / 78 / 64 / 39 / 131 / 146 / 173 / 163 / 153 / 192 / 175, DM 148, TEMPERATURE 6),
  * and the menu's own picture mode and MEMC reads (Z9X IGmpf 666 / 668, HB TV 34 / 32), named by the family as its menu
  * names them.
  * A call a model's code table lacks throws before anything is sent, so its row stays hidden. Never IGmpf 194, 275 or
- * IGmpf2 252. Which of these a model shows is its devices/&lt;c&gt;/signal.tsv.
+ * IGmpf2 252. Which of these a model shows is its signal.tsv.
  */
 public final class GmpfSignalReader implements SignalReader {
     private static final String TAG = "LumenSignal";

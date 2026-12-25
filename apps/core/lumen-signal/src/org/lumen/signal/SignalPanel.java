@@ -87,7 +87,7 @@ public final class SignalPanel {
         CardHold.start(sApp);
         if (reader != null) {
             SignalHost host = new SignalHost(sApp);
-            sState = new SignalState(reader, asset(sApp, SignalItems.ASSET), new HdmiRxBridge(host.main()), host);
+            sState = new SignalState(reader, SignalItems.rows(asset(sApp, SignalItems.ASSET), asset(sApp, SignalItems.MODEL_ASSET)), new HdmiRxBridge(host.main()), host);
             sState.watch(() -> { if (TOGGLE.mode().visible() && sWindow != null) draw(false); });
         }
         SignalState.run(sState);

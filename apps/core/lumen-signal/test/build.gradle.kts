@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // lumen-signal host tests (docs/TESTING.md): ./gradlew :lumen-signal:check
 //   test             JUnit 5 + Truth (test/java): SignalStateTest, the one state against a simulated projector (Sim),
-//                    ReceiverReportTest, RateTest, the sheet, the cards' keys and the receiver's dumps
+//                    ReceiverReportTest, RateTest, ModelRowsTest (the rows of each model), the sheet, the cards' keys and
+//                    the receiver's dumps
 //   robolectricTest  PanelMotion, HomeScreen and PlaybackEvidence on Android 14 without a device (test/robolectric)
 //   scripts          check_signal.py (texts, the models' rows), the HDMI receiver bridge on a fake root
 //   pitest           ./gradlew :lumen-signal:pitest (mutation score of the plain classes)
@@ -58,6 +59,9 @@ tasks.test {
     lumen.fileProperty(this, "bridge.out", bridge.map { bridgeOut.get().file("bridge_info.txt") })
     lumen.fileProperty(this, "hb.bridge.out", bridge.map { bridgeOut.get().file("bridge_info_hb.txt") })
     lumen.fileProperty(this, "x50.fixtures", fixtures)
+    lumen.readsTree(this, "devices/g0058/signal.tsv", "devices/g0104/signal.model.tsv", "devices/g0171/signal.model.tsv",
+        "vendors/xgimi/platforms/mt9681/signal.tsv", *listOf("z9x/signal.tsv", "hb/signal.tsv", "x50/signal.model.tsv", "rs30/signal.model.tsv",
+            "mira/signal.model.tsv").map { "vendors/xgimi/lines/$it" }.toTypedArray())
 }
 
 // the check that reads files, not classes: the texts, the models' rows, their recipes and the bridge of their images

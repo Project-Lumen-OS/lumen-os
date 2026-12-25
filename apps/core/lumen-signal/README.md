@@ -81,9 +81,9 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
   say "VRR" instead of the first rate it saw.
 - Over the projector's apps the card has three different rates, each on its own labelled row (2026-12-18, Flagship Live beta7): **Video** (the film's frame rate, `23.976 fps` / `24 fps`), **Android screen** (the display
   mode, 60 Hz) and **Panel timing** (the panel's own timing, 119 or 120 Hz). The card has no big mode line there: the
-  Android 60 is the screen, never the content. Video and Panel timing exist only where the model's `signal.tsv` lists
-  `video` / `panel` (a unit whose local rates were measured: today `devices/g0171/signal.tsv`; the other Flagship
-  editions share the library but keep the line file until they are measured). Where a model lists them, a value that
+  Android 60 is the screen, never the content. Video and Panel timing exist only where the model's rows have
+  `video` / `panel` (a unit whose local rates were measured: today `devices/g0171/signal.model.tsv`; the other Flagship
+  editions share the library but keep the rows of the line until they are measured). Where a model lists them, a value that
   is not trustworthy reads "unknown", never zero, never the last value, never Android's rate. Over HDMI nothing
   changes: the input rate stays GmTvManager 122 in 1/100 Hz; over the apps the same call answers in mHz (24000,
   23976), so the unit is the source's, set by the read (`SignalItem.VIDEO` is read over the apps only, never with an
@@ -112,7 +112,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
   with up and down. Small, calm type (a 100 inch picture reads it well).
 - Colours: the shared Lumen 2.0 palette (lumen-ui `Palette`, the one theme switch `LumenTheme`), `SignalLook`.
 
-## What it shows (a row only where the model reads it, `devices/<c>/signal.tsv`)
+## What it shows (a row only where the model reads it, `signal.tsv`)
 
 | row | Z9X | HB | X50, Max, RS30, Titan | Play 6 |
 |---|---|---|---|---|
@@ -176,9 +176,9 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
   cannot tell those apart. The dump prints a packet only while the receiver gets it (`Packet receive status` bits, all
   three captures; on the X50 an SDR signal sent right after HDR10 has no HDR packet), so an old packet never names an
   SDR signal.
-- Port maps (`signal.tsv` `ports=`): the stock `tbl_Hdmi_Hardware_Mapping` of each model (xgimiconfig `tv/tvconfig.sql`,
-  HDMI index to MStar port): Z9X `1:2,2:0` (the same table gives the map proven live), X50 Ultra, Ultra Max, Titan
-  `1:2,2:1,3:0`, RS30 `1:2,2:0,3:1`.
+- Port maps (`ports=` in the row `hdmi_format`): the stock `tbl_Hdmi_Hardware_Mapping` of each model (xgimiconfig `tv/tvconfig.sql`,
+  HDMI index to MStar port): Z9X `1:2,2:0` (the same table gives the map proven live), HB `1:0,2:1`, X50 Ultra, Ultra
+  Max, Titan `1:2,2:1,3:0`, RS30 `1:2,2:0,3:1`, MIRA and AURA `1:0,2:1,3:2`.
 - HDMI mode (the card's chip and the row of the same name, `SignalFormat.hdmiMode`): the port's stock setting as the
   stock menu names it (Compatible = HDMI 1.4, Enhanced = HDMI 2.0, getEdidVersion), except that an FRL link reads
   HDMI 2.1 (FRL exists only in HDMI 2.1). In game mode the vendor puts its own 2.1 EDID on the port and a console
@@ -205,7 +205,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 | `SteadyRate` | the input rate that may be shown: the nominal timing table rate once two reads agree (three outside the table), "VRR" while VRR reads move, the size alone while a new mode settles (a tester saw 133 Hz once in game mode on the HB) |
 | `LocalVideo`, `PlaybackEvidence` | the frame rate of the film an app plays (apps only, mHz): what may show and the evidence it needs: the app in front's own PLAYING media session, and a video (content type MOVIE, video category or fast forward/rewind; music never), named by app and session so another playback starts a new run; other apps' sessions and started players (background music) are no evidence, an unreadable source is "unknown" |
 | `SignalSheet`, `SignalFormat`, `SignalText` | what to draw, numbers and texts, a row this model cannot read is not there |
-| `SignalItems` | the model's rows as data: `devices/<c>/signal.tsv`, in the app as `assets/lumen_signal/items.tsv` |
+| `SignalItems` | the model's rows as data: `signal.tsv` of the model or its family, in the app as `assets/lumen_signal/items.tsv`. The MT9681 projectors share one (`vendors/xgimi/platforms/mt9681`), and `signal.model.tsv` of the line or the model says what it has otherwise (`model.tsv` in the app): `-item` takes a row away, a row of the same item takes its place, another one comes on top |
 | `SignalPanel`, `SignalWindow`, `SignalReceiver` | the panel: controller (a client of the state), overlay window, the intent `SIGNAL_PANEL` |
 | `OkHold`, `CardHold`, `PanelMotion` | holding OK on a card (pure rules, the key filter hook, the grow and fold motion), shared with lumen-sensors |
 
@@ -220,5 +220,5 @@ Never read: IGmpf 194, IGmpf 275, IGmpf2 252 on the Z9X (`test/check_signal.py` 
 
 `./gradlew :lumen-signal:check` (on a builder): `SignalStateTest` runs the state against a simulated projector (`Sim`: the
 vendor, the bridge and the clock), `ReceiverReportTest`, `RateTest`, `HdmiRxTest` with the real captures of three receivers,
-the panel's sheet and keys, the bridge script on a fake root (`hdmirx_bridge_test.sh`) and the texts and rows of the models
-(`check_signal.py`). What modules hear is `SignalInfoTest` of lumen-core.
+the panel's sheet and keys, the rows of every model (`ModelRowsTest`), the bridge script on a fake root (`hdmirx_bridge_test.sh`),
+the texts and what the recipes and the images ship (`check_signal.py`). What modules hear is `SignalInfoTest` of lumen-core.

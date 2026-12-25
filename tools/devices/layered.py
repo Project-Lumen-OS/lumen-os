@@ -367,6 +367,21 @@ def find(path, name):
     return None
 
 
+def signal_rows(path):
+    """{item: [item, call, note]} of the signal panel for the model of the descriptor PATH: signal.tsv with the model's
+    signal.model.tsv over it, as the app reads them (lumen-signal SignalItems.rows). {} when no folder has a table."""
+    out = {}
+    for p in filter(None, (find(path, "signal.tsv"), find(path, "signal.model.tsv"))):
+        for line in open(p, encoding="utf-8"):
+            row = line.rstrip("\n").split("\t")
+            if line.strip() and row[0] != "item" and not line.startswith("#"):
+                if row[0].startswith("-"):
+                    out.pop(row[0][1:], None)
+                else:
+                    out[row[0]] = row
+    return out
+
+
 def put(out, origin, key, value, src, n, errs):
     """Store KEY=VALUE read at SRC:N into OUT ({key: value}, file order kept); ORIGIN maps each key to the file that
     gave it. A key twice in one file is an error, a later file replaces an earlier file's value in place, unless the

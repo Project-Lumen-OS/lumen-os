@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.lumen.signal.HdmiRxInfo;
 import org.lumen.signal.Rate;
 import org.lumen.signal.SignalItem;
+import org.lumen.signal.SignalItems;
 import org.lumen.signal.Sim;
 
 /**
@@ -23,8 +24,7 @@ final class SignalInfoTest {
 
     /** The model line {@code name} with 2160p60 YUV 4:2:2 10 bit HDR10 on HDMI 1, whose MStar port is {@code mstar}. */
     private static Sim model(String name, int mstar) throws Exception {
-        Sim s = new Sim(new String(Files.readAllBytes(Paths.get(System.getProperty("signal." + name))),
-                java.nio.charset.StandardCharsets.UTF_8));
+        Sim s = new Sim("x50".equals(name) ? SignalItems.rows(table("mt9681"), table(name)) : table(name));
         s.input(3840, 2160, 5990);
         s.unit.hdrType = 1;
         s.unit.vrr = false;
@@ -38,6 +38,8 @@ final class SignalInfoTest {
         s.waits = 500;
         return s;
     }
+
+    private static String table(String name) throws Exception { return Files.readString(Paths.get(System.getProperty("signal." + name))); }
 
     private static Map<String, Object> info(Sim s) throws Exception { return SignalInfo.of(s.state, MODULE, 1_500); }
 

@@ -63,7 +63,8 @@ tasks.test {
     // SignalInfoTest: the rows of the models as they are shipped
     lumen.fileProperty(this, "signal.z9x", lumen.gsi.resolve("vendors/xgimi/lines/z9x/signal.tsv"))
     lumen.fileProperty(this, "signal.hb", lumen.gsi.resolve("vendors/xgimi/lines/hb/signal.tsv"))
-    lumen.fileProperty(this, "signal.x50", lumen.gsi.resolve("vendors/xgimi/lines/x50/signal.tsv"))
+    lumen.fileProperty(this, "signal.mt9681", lumen.gsi.resolve("vendors/xgimi/platforms/mt9681/signal.tsv"))
+    lumen.fileProperty(this, "signal.x50", lumen.gsi.resolve("vendors/xgimi/lines/x50/signal.model.tsv"))
     lumen.fileProperty(this, "signal.play6", lumen.gsi.resolve("devices/g0058/signal.tsv"))
 }
 tasks.named<Test>("robolectricTest") { lumen.readsTree(this, *treeReads) }

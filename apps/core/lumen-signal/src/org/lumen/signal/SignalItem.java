@@ -3,8 +3,7 @@ package org.lumen.signal;
 
 /**
  * One read of the signal. A HAL item costs vendor calls (one, or what {@link SignalReader#calls} says; SignalBudget counts
- * them), the Android items cost none. Which HAL items a model has is data: devices/&lt;c&gt;/signal.tsv
- * (assets/lumen_signal/items.tsv). An HDMI item is read only while an HDMI input is on screen: over the apps the same call
+ * them), the Android items cost none. Which HAL items a model has is data: signal.tsv ({@link SignalItems}). An HDMI item is read only while an HDMI input is on screen: over the apps the same call
  * shows an old signal, or speaks another unit. The order is the order of the first reads of a new signal.
  */
 public enum SignalItem {
@@ -21,7 +20,7 @@ public enum SignalItem {
     ALLM("allm", true, ReadSpeed.DETAIL, true),
     /** the projector's game mode runs now (Z9X IGmpf2 55, HB / X50 DM 148) */
     GAME("game", true, ReadSpeed.DETAIL, false),
-    /** picture on the chip: size and refresh rate (Z9X 157, HB DM 57) */
+    /** picture on the chip: size and refresh rate (Z9X 157; the HB client refuses DM 57) */
     CHIP("chip", true, ReadSpeed.CARD, false),
     /** refresh rate on the chip alone (X50 DM 179) */
     CHIP_RATE("chip_rate", true, ReadSpeed.CARD, false),

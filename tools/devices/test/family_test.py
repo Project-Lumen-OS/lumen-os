@@ -136,7 +136,7 @@ for fam, ms in sorted(members.items()):
 # ---- 2b. data files and app recipes: a model file byte-equal to the one its family folder gives is a copy, and a
 # file byte-equal in every model of a family folder belongs in that folder
 import hashlib  # noqa: E402
-SHARED = ("signal.tsv", "sensors.tsv", "source.tsv", "audio/chip_volume.tsv", "wallcolor.conf", "cast.conf", "menu.json")
+SHARED = ("signal.tsv", "signal.model.tsv", "sensors.tsv", "source.tsv", "audio/chip_volume.tsv", "wallcolor.conf", "cast.conf", "menu.json")
 
 
 def digest(p):

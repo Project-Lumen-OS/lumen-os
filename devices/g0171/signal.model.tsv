@@ -1,0 +1,12 @@
+# The signal rows of the RS30 Pro Flagship over those of the platform (vendors/xgimi/platforms/mt9681/signal.tsv, where the columns are).
+# The two rows of its line (vendors/xgimi/lines/rs30/signal.model.tsv) again, and the two that only a unit whose projector-app
+# rates were measured may have: video and panel. Measured on this unit 2026-12-18 (Lumen Play 2.0.3, Lumen OS Live 1.0.10-beta7, 24
+# and 23.976 fps files, Movie, SDR): GmTvManager 122 answers ok with 24000 and 23976 in mHz (not the 1/100 Hz it speaks
+# over HDMI), DisplayManager 57 verticalFreq 119 or 120, Android's display mode 60 Hz, DisplayManager 179 zero. The same
+# call 122 also answers 60000 with ok when nothing plays (stock screensaver), so LocalVideo shows a rate only under
+# playback evidence and only for the measured rates. The other Flagship editions (G0155, G0169) share the library but were
+# not measured: they have the rows of the line.
+-filmmaker	-	stock feature.xml support_filmmaker false
+hdmi_format	MDB HDMIRX bridge ports=1:2,2:0,3:1	the stock's tbl_Hdmi_Hardware_Mapping (xgimiconfig tv/tvconfig.db): HDMI 1 = MStar port 2 (eARC), HDMI 2 = port 0, HDMI 3 = port 1
+video	GmTvManager 122 getVideoInfo	over the projector's apps only: the frame rate of the film an app plays, in mHz (24000, 23976); shown only under fresh playback evidence and for the rates measured here (LocalVideo), else "unknown"
+panel	DisplayManager 57 getOutputTimingInfo	over the projector's apps only: verticalFreq, the Hz the panel runs at (119 or 120 with a 24 fps film), whole Hz as the vendor reads it

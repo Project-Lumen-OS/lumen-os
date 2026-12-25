@@ -2,17 +2,39 @@
 package org.lumen.signal;
 
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * The HAL items of one model: devices/&lt;c&gt;/signal.tsv, in the app as assets/lumen_signal/items.tsv. One row per
- * item (column 1 = SignalItem token, then the vendor call it uses and a note), '#' starts a comment. An unknown token
- * is skipped here and refused by the host test. Pure.
+ * The HAL items of one model as data: signal.tsv of the model or its family, in the app as {@link #ASSET}, and where a
+ * family shares one table, what the model has otherwise (signal.model.tsv, {@link #MODEL_ASSET}). One row per item (column 1 =
+ * SignalItem token, then the vendor call it uses and a note), '#' starts a comment. An unknown token is skipped here and
+ * refused by the host test. Pure.
  */
 public final class SignalItems {
-    public static final String ASSET = "lumen_signal/items.tsv";
+    public static final String ASSET = "lumen_signal/items.tsv", MODEL_ASSET = "lumen_signal/model.tsv";
 
     private SignalItems() {}
+
+    /**
+     * The rows of a model out of those of its family: "-item" in {@code model} takes a row away, a row of the same item
+     * takes its place, another one comes on top. Either may be null.
+     */
+    public static String rows(String family, String model) {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (String tsv : new String[] {family, model}) {
+            if (tsv == null) continue;
+            for (String line : tsv.split("\n")) {
+                String t = line.trim();
+                if (t.isEmpty() || t.startsWith("#") || t.startsWith("item\t")) continue;
+                String item = t.split("\t", 2)[0].trim();
+                if (item.startsWith("-")) out.remove(item.substring(1));
+                else out.put(item, t);
+            }
+        }
+        return String.join("\n", out.values());
+    }
 
     public static Set<SignalItem> parse(String tsv) {
         Set<SignalItem> out = EnumSet.noneOf(SignalItem.class);
