@@ -44,7 +44,7 @@ final class GameMenu {
 
     interface Io {
         void read(int port, Consumer<Snap> cb);
-        void apply(String key, int value, int port, Snap now, ApplyResult cb);
+        void apply(String key, int value, int port, ApplyResult cb);
         void fullFrame(Consumer<Boolean> cb);
         default void shift(int op, int port, int top, Consumer<int[]> cb) { cb.accept(null); }
     }

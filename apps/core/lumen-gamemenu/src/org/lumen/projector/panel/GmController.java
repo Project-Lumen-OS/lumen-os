@@ -478,7 +478,7 @@ final class GmController {
         state.set(item, itemValue);
         pending.add(item);
         invalidate();
-        io.apply(key, value, port, snap, (back, s) -> {
+        io.apply(key, value, port, (back, s) -> {
             pending.remove(item);
             boolean ok;
             boolean hidden = false;

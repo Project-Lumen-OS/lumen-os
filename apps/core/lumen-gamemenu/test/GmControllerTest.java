@@ -55,7 +55,7 @@ public final class GmControllerTest {
 
         @Override public void fullFrame(Consumer<Boolean> cb) { cb.accept(false); }   // Turbo asks first
 
-        @Override public void apply(String key, int value, int port, GameMenu.Snap now, GameMenu.ApplyResult cb) {
+        @Override public void apply(String key, int value, int port, GameMenu.ApplyResult cb) {
             int back;
             switch (key) {
                 case GmModel.SPEED: s.opt = value; back = value; break;

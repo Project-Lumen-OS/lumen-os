@@ -58,7 +58,7 @@ public final class GameMenuTest {
         boolean game = true;
 
         @Override public void read(int port, Consumer<GameMenu.Snap> cb) { cb.accept(new GameMenu.Snap()); }
-        @Override public void apply(String key, int value, int port, GameMenu.Snap now, GameMenu.ApplyResult cb) { throw new AssertionError("nothing is changed"); }
+        @Override public void apply(String key, int value, int port, GameMenu.ApplyResult cb) { throw new AssertionError("nothing is changed"); }
         @Override public void fullFrame(Consumer<Boolean> cb) { cb.accept(true); }
         @Override public int activePort() { return port; }
         @Override public boolean isConsolePort(int port) { return false; }

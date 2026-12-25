@@ -37,9 +37,8 @@ import java.util.function.Consumer;
  * session (Io.activePort). The watcher polls 55 every 3 s only while an HDMI session is on screen and the
  * screen is on; it also keeps our own crosshair and frame counter windows (GmOverlays) up only during a game.
  *
- * HAL: only through Hal.query on the lumen-hal thread (the device's Io, Z9X: Z9xGameIo); proven calls (647/648, 207, 321/322, 664/665, 662,
- * 620, 310, 55/57) as the quick panel sends them, the new game calls (IGmpf2 300/301, 298/299, 296/297, 1/2) with the
- * stock arguments, each item behind the capability check of GmModel.Caps and every write read back.
+ * The projector is behind {@link Io}: this module makes no vendor call and knows no family. An item that its getter has not
+ * answered is not shown (GmModel.Caps), and every write is read back.
  *
  * <p>Windows: through the PanelHost given to {@link #install}, the overlay host unless the
  * device gives its activity host; the crosshair and frame counter layers need a host with static layers (the X50
@@ -73,12 +72,12 @@ public final class GameMenu {
         Integer fs;                          // AMD FreeSync Premium 0 / 1, null = no answer
     }
 
-    /** The menu's access to the projector (real: HalIo; the render harness gives a fake). Callbacks on main. */
+    /** The menu's access to the projector (panel/GameMenuIo of the app; a test gives its own). Callbacks on main. */
     interface Io {
         void read(int port, Consumer<Snap> cb);
 
         /** Writes item {@code key} (or GmModel.SPEED) and returns the raw read-back (BAD = none) and a fresh read. */
-        void apply(String key, int value, int port, Snap now, ApplyResult cb);
+        void apply(String key, int value, int port, ApplyResult cb);
 
         /** Keystone is the full frame (186 within 4 px), null = unknown. */
         void fullFrame(Consumer<Boolean> cb);
