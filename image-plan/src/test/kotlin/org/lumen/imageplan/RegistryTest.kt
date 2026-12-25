@@ -51,9 +51,9 @@ private fun matrixCases(planner: Planner, teaching: Planner): Map<String, () -> 
             check(swapped.keys.containsAll(setOf("g0100", "g0111", "h0061", "h0062", "h0063")))
             check(swapped.values.map { it.origins["buildApps"] }.containsAll(setOf("layer_x50_ultra", "layer_titan")))
             check(registry.profiles.getValue("g0082").apps.build.size == 16)
-            check(registry.profiles.getValue("g0171").apps.build.size == 15)
+            check(registry.profiles.getValue("g0171").apps.build.size == 16)
             // A model that is only for Lumen Live and has no way of updates has neither the installer nor the updater.
-            check(registry.profiles.getValue("g0153").run { apps.build.size == 13 && apps.build == apps.device && routes.flow == "live" && routes.engine == "none" })
+            check(registry.profiles.getValue("g0153").run { apps.build.size == 14 && apps.build == apps.device && routes.flow == "live" && routes.engine == "none" })
             val hold = teaching.registry.profiles.getValue("held000")
             check(hold.apps.build.size == 15 && hold.apps.device.size == 13)
             check(hold.apps.build.filterNot { it == "LumenDsuInstall" || it == "LumenUpdater" } == hold.apps.device)
@@ -68,7 +68,7 @@ private fun matrixCases(planner: Planner, teaching: Planner): Map<String, () -> 
             check(registry.planned() == rows - rows.filter { it.boundary == Boundary.HOLD }.toSet())
             check(teaching.registry.run { matrix().any { it.profile.id == "held000" } && planned().none { it.profile.id == "held000" } })
             for (r in rows) {
-                if (r.profile.id in setOf("g0153", "g0171", "kd11cn")) check(r.boundary == Boundary.LIVE_ONLY)
+                if (r.profile.id in setOf("g0153", "kd11cn")) check(r.boundary == Boundary.LIVE_ONLY)
                 rejects("unknown stock") { planner.plan(r.profile.id, "v0.0.0") }
                 rejects("unknown stock") { planner.plan(r.profile.id, r.stock + " ") }
             }

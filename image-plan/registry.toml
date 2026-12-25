@@ -146,6 +146,7 @@ members = 'g0063'
 recipe = 'rs20'
 revision = 'g0063'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.6.52 1.0.10-beta17 owner-20261225']
 
 [model_g0067]
 parent = 'layer_rs20_1_6_52'
@@ -154,6 +155,7 @@ members = 'g0067'
 recipe = 'rs20'
 revision = 'g0067'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.6.52 1.0.10-beta17 owner-20261225']
 
 [model_g0070]
 parent = 'layer_gmpf_hidl_352'
@@ -163,6 +165,7 @@ members = 'g0070'
 recipe = 'rs20'
 revision = 'g0070'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.6.3 1.0.10-beta2 owner-20261225']
 
 [model_g0077]
 parent = 'layer_rs20_1_6_52'
@@ -171,6 +174,7 @@ members = 'g0077'
 recipe = 'rs20'
 revision = 'g0077'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.6.52 1.0.10-beta17 owner-20261225']
 
 [model_g0078]
 parent = 'layer_rs20_1_6_52'
@@ -179,6 +183,7 @@ members = 'g0078'
 recipe = 'rs20'
 revision = 'g0078'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.6.52 1.0.10-beta17 owner-20261225']
 
 [model_g0079]
 parent = 'layer_rs20_1_6_52'
@@ -187,6 +192,7 @@ members = 'g0079'
 recipe = 'rs20'
 revision = 'g0079'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.6.52 1.0.10-beta17 owner-20261225']
 
 [model_g0082]
 parent = 'layer_z9x'
@@ -202,6 +208,7 @@ revision = 'z9x'
 beta = 'REVIEW_ONLY'
 projector = 'g0082'
 versionCode = 'ORDERED_LATE'
+candidates = ['v6.15.58 1.1.0-beta20 owner-20261225', 'v6.15.62 1.1.0-beta20 owner-20261225', 'v6.15.19 1.1.0-beta20 owner-20261225']
 
 [model_g0086]
 parent = 'layer_rs20_1_6_50'
@@ -210,6 +217,7 @@ members = 'g0086'
 recipe = 'rs20'
 revision = 'g0086'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.6.50 1.0.10-beta17 owner-20261225']
 
 [model_g0087]
 parent = 'layer_gmpf_hidl_330'
@@ -219,6 +227,7 @@ members = 'g0087'
 recipe = 'rs20'
 revision = 'g0087'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.6.55 1.0.10-beta17 owner-20261225']
 
 [model_g0088]
 parent = 'layer_rs20_1_6_50'
@@ -227,6 +236,7 @@ members = 'g0088'
 recipe = 'rs20'
 revision = 'g0088'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.6.50 1.0.10-beta17 owner-20261225']
 
 [model_g0089]
 parent = 'layer_rs20_1_6_50'
@@ -235,6 +245,7 @@ members = 'g0089'
 recipe = 'rs20'
 revision = 'g0089'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.6.50 1.0.10-beta17 owner-20261225']
 
 [model_g0100]
 parent = 'layer_x50_ultra'
@@ -243,6 +254,7 @@ members = 'g0100'
 recipe = 'x50'
 revision = 'x50max'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.2.64 1.0.10-beta36 owner-20261225', 'v1.2.54 1.0.10-beta36 owner-20261225', 'v1.3.38 1.0.10-beta36 owner-20261225', 'v1.2.66 1.0.10-beta36 owner-20261225']
 
 [model_g0104]
 parent = 'layer_mira'
@@ -251,6 +263,7 @@ members = 'g0104'
 recipe = 'rs30'
 revision = 'refused'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.3.1 1.0.10-beta10 owner-20261225', 'v1.4.3 1.0.10-beta10 owner-20261225']
 
 [model_g0109]
 parent = 'layer_mira'
@@ -259,6 +272,7 @@ members = 'g0109'
 recipe = 'rs30'
 revision = 'refused'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.3.1 1.0.10-beta16 owner-20261225', 'v1.4.3 1.0.10-beta16 owner-20261225']
 
 [model_g0110]
 parent = 'layer_mira'
@@ -267,6 +281,7 @@ members = 'g0110'
 recipe = 'rs30'
 revision = 'refused'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.3.1 1.0.10-beta16 owner-20261225', 'v1.4.3 1.0.10-beta16 owner-20261225']
 
 [model_g0111]
 parent = 'layer_x50_ultra'
@@ -275,6 +290,7 @@ members = 'g0111'
 recipe = 'x50'
 revision = 'x50'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.2.64 1.0.10-beta36 owner-20261225', 'v1.2.54 1.0.10-beta36 owner-20261225', 'v1.3.38 1.0.10-beta36 owner-20261225', 'v1.2.66 1.0.10-beta36 owner-20261225']
 
 [model_g0114]
 parent = 'layer_rs30_v1'
@@ -283,6 +299,7 @@ members = 'g0114'
 recipe = 'rs30'
 revision = 'g0114'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.2.27 1.0.10-beta9 owner-20261225', 'v1.1.47 1.0.10-beta9 owner-20261225']
 
 [model_g0115]
 parent = 'layer_rs30_v1'
@@ -291,6 +308,7 @@ members = 'g0115'
 recipe = 'rs30'
 revision = 'g0115'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.2.27 1.0.10-beta9 owner-20261225', 'v1.1.47 1.0.10-beta9 owner-20261225']
 
 [model_g0124]
 parent = 'layer_rs30_v1'
@@ -299,6 +317,7 @@ members = 'g0124'
 recipe = 'rs30'
 revision = 'g0124'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.2.27 1.0.10-beta10 owner-20261225', 'v1.1.47 1.0.10-beta10 owner-20261225']
 
 [model_g0125]
 parent = 'layer_rs30_v1'
@@ -307,6 +326,7 @@ members = 'g0125'
 recipe = 'rs30'
 revision = 'g0125'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.2.27 1.0.10-beta10 owner-20261225', 'v1.1.47 1.0.10-beta10 owner-20261225']
 
 [model_g0130]
 parent = 'layer_hb'
@@ -315,6 +335,7 @@ members = 'g0130 g0148 g0118'
 recipe = 'hb'
 revision = 'hb'
 beta = 'REVIEW_ONLY'
+candidates = ['v6.16.24 1.0.10-beta41 owner-20261225', 'v6.17.12 1.0.10-beta41 owner-20261225']
 
 [model_g0147]
 parent = 'layer_hb'
@@ -341,6 +362,7 @@ recipe = 'rs30'
 revision = 'unmapped'
 beta = 'REVIEW_ONLY'
 boundary = 'LIVE_ONLY'
+candidates = ['v6.9.26 1.0.10-beta1 owner-20261225']
 
 [model_g0155]
 parent = 'layer_rs30_flagship'
@@ -351,6 +373,7 @@ members = 'g0155'
 recipe = 'rs30'
 revision = 'g0155'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.1.42 1.0.10-beta23 owner-20261225', 'v1.1.78 1.0.10-beta23 owner-20261225', 'v1.1.66 1.0.10-beta23 owner-20261225']
 
 [model_g0168]
 parent = 'layer_rs30'
@@ -361,6 +384,7 @@ members = 'g0168'
 recipe = 'rs30'
 revision = 'g0168'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.2.5 1.0.10-beta1 owner-20261225']
 
 [model_g0169]
 parent = 'layer_rs30_flagship'
@@ -371,6 +395,7 @@ members = 'g0169'
 recipe = 'rs30'
 revision = 'g0169'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.2.11 1.0.10-beta3 owner-20261225', 'v1.1.78 1.0.10-beta3 owner-20261225', 'v1.1.66 1.0.10-beta3 owner-20261225']
 
 [model_g0170]
 parent = 'layer_rs30'
@@ -381,6 +406,7 @@ members = 'g0170'
 recipe = 'rs30'
 revision = 'g0170'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.2.5 1.0.10-beta18 owner-20261225']
 
 [model_g0171]
 parent = 'layer_rs30_flagship'
@@ -391,7 +417,7 @@ members = 'g0171'
 recipe = 'rs30'
 revision = 'g0171'
 beta = 'REVIEW_ONLY'
-boundary = 'LIVE_ONLY'
+candidates = ['v1.2.11 1.0.10-beta8 owner-20261225', 'v1.1.78 1.0.10-beta8 owner-20261225', 'v1.1.66 1.0.10-beta8 owner-20261225']
 
 [model_h0061]
 parent = 'layer_titan'
@@ -400,6 +426,7 @@ members = 'h0061'
 recipe = 'x50'
 revision = 'titannoir'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.2.99 1.0.10-beta27 owner-20261225', 'v1.2.54 1.0.10-beta27 owner-20261225', 'v1.3.38 1.0.10-beta27 owner-20261225', 'v1.3.44 1.0.10-beta27 owner-20261225']
 
 [model_h0062]
 parent = 'layer_titan'
@@ -408,6 +435,7 @@ members = 'h0062'
 recipe = 'x50'
 revision = 'titanpro'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.2.99 1.0.10-beta27 owner-20261225', 'v1.2.54 1.0.10-beta27 owner-20261225', 'v1.3.38 1.0.10-beta27 owner-20261225', 'v1.3.44 1.0.10-beta27 owner-20261225']
 
 [model_h0063]
 parent = 'layer_titan'
@@ -416,6 +444,7 @@ members = 'h0063'
 recipe = 'x50'
 revision = 'titanmax'
 beta = 'REVIEW_ONLY'
+candidates = ['v1.2.99 1.0.10-beta27 owner-20261225', 'v1.2.54 1.0.10-beta27 owner-20261225', 'v1.3.38 1.0.10-beta27 owner-20261225', 'v1.3.44 1.0.10-beta27 owner-20261225']
 
 [model_kd11cn]
 vendor = 'jmgo'
@@ -437,6 +466,7 @@ revision = 'unmapped'
 beta = 'REVIEW_ONLY'
 boundary = 'LIVE_ONLY'
 projector = 'kd11cn'
+candidates = ['1.1.52.6 1.0.10-beta6 owner-20261225']
 
 [recipe_play6]
 versionCode = 'UNMARKED'

@@ -25,7 +25,7 @@ private val max = ModelStock("h0063", "v1.3.38")
 private val maxNext = ModelStock("h0063", "v1.3.44")
 private val pro = ModelStock("h0062", "v1.3.38")
 private val t10 = ModelStock("g0070", "v1.6.3")
-private val liveOnly = ModelStock("g0171", "v1.2.11")
+private val liveOnly = ModelStock("kd11cn", "1.1.52.6")
 
 private fun onBeta(number: Long) = LiveOffer(number, "image-beta-$number")
 private fun onStable(version: String) = LiveOffer(checkNotNull(StableVersion.parse(version)), "image-stable-$version")

@@ -462,7 +462,7 @@ public final class Mt9681FeaturesTest {
             }
         };
         int driven = 0;
-        final List<String> asked = new ArrayList<>();
+        final List<String> asked = new ArrayList<>(), acted = new ArrayList<>();
         try {
             r.clear();
             r.read();
@@ -474,11 +474,13 @@ public final class Mt9681FeaturesTest {
                 // reach the keystone reset (the HDMI rows' GAME_SPEED)
                 if (f == FeatureId.GAME_SPEED) r.hdmi.prop = new int[] {0, 0, r.hdmi.option};
                 if (f == FeatureId.LAMP_OFF || f == FeatureId.FOCUS_AF_NOW) continue;    // the host's own screens
+                Result ran = null;
                 try {
-                    r.run(f);
+                    ran = r.run(f);
                 } catch (RuntimeException e) {
                     // a refusal by exception sends nothing either: the log below decides
                 }
+                if (!own.features().contains(f) && (ran == null || ran.kind != ResultKind.REFUSED)) acted.add(f + "=" + (ran == null ? "" : ran.kind));
                 java.util.Set<String> values = new java.util.LinkedHashSet<>(own.options(f));
                 values.addAll(full.options(f));
                 for (String v : values) {
@@ -500,6 +502,7 @@ public final class Mt9681FeaturesTest {
             HalTrace.gate = null;
         }
         ok("G0153: no confirmation asked for a row it does not have " + asked, asked.isEmpty());
+        ok("G0153: a row it does not have is refused by the app itself, before the gate " + acted, acted.isEmpty());
         List<String> bad = new ArrayList<>();
         for (String c : r.all()) for (String h : HIDDEN_CALLS) if (c.startsWith(h)) bad.add(c);
         ok("G0153: " + rows(own, full) + " rows, " + driven + " values driven: zero zoom, tilt-shift, projection-mode, corner"

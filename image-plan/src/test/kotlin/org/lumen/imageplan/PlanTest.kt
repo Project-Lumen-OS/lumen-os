@@ -289,9 +289,9 @@ internal fun registryFactChecks(text: String, teaching: String) {
     refused("unsafe beta policy", "model_kd11cn", "boundary = 'LIVE_ONLY'", "boundary = 'NEVER_PUBLISHED'")
     refused("unsafe beta policy", "model_g0058", "boundary = 'OUTSIDE_WAVE'", "boundary = 'OPEN'")
     refused("unexpected device list", "model_g0058", "boundary = 'OUTSIDE_WAVE'", "boundary = 'OUTSIDE_WAVE'\ndeviceApps = 'LumenHome'")
-    refused("unknown boundary", "model_g0171", "boundary = 'LIVE_ONLY'", "boundary = 'LIVE'")
+    refused("unknown boundary", "model_g0153", "boundary = 'LIVE_ONLY'", "boundary = 'LIVE'")
     refused("inherited policy", "layer_rs30_flagship", "line = ", "boundary = 'HOLD'\nline = ")
-    check(decided("g0171", "boundary = 'LIVE_ONLY'\n") == Decision.OPEN) // beta does not know it: the digest of the registry does
+    check(decided("g0153", "boundary = 'LIVE_ONLY'\n") == Decision.OPEN) // beta does not know it: the digest of the registry does
     // A build of the Projector that nobody has, one for another vendor interface, or none.
     refused("unknown Projector build", "layer_gmpf_hidl_312", "projector = 'rs20-312'", "projector = 'rs20-399'")
     refused("Projector build for another vendor interface", "model_kd11cn", "projector = 'kd11cn'", "projector = 'mt9681'")

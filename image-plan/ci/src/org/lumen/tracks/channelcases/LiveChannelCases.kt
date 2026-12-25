@@ -292,7 +292,7 @@ private class Cases(val registry: Registry, val starts: LiveStarts) {
             check(pick(blocked, claimed) == LiveCandidates(null, null, true)) { "$blocked" }
             check(step(view, blocked, claimed) == Waiting(NO_COMPATIBLE_RELEASE))
         }
-        val liveOnly = ModelStock("g0171", "v1.2.11")
+        val liveOnly = ModelStock("kd11cn", "1.1.52.6")
         check(pick(liveOnly, source() and stable("1.0.10", liveOnly)).stable != null)
     }
 

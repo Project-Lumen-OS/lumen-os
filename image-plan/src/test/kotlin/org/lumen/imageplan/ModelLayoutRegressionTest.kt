@@ -14,7 +14,7 @@ internal fun Planner.layoutAbiRegression() {
     // Fixed 04V target tuples; the common platform isn't an ABI.
     val cases = listOf(
         LayoutAbi("g0082", XGIMI_64_STOCK, "arm64", "arm64-v8a", Boundary.DECLARATION_ONLY),
-        LayoutAbi("g0171", XGIMI_32_STOCK, "arm32", "armeabi-v7a", Boundary.LIVE_ONLY)
+        LayoutAbi("g0171", XGIMI_32_STOCK, "arm32", "armeabi-v7a", Boundary.DECLARATION_ONLY)
     )
     for (expected in cases) {
         val plan = plan(expected.model, expected.stock)

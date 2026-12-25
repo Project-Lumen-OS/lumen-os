@@ -113,7 +113,8 @@ internal fun lineCoverageCases(registry: Registry): Map<String, () -> Unit> {
                 same(assess(feed = feedAt(other)), refused(builds = everyone.associateWith { setOf(NO_PACKAGE_FOR_STOCK) }))
             }
             same(at(pair.copy(stock = "v6.15.62")), holds("b1", "b2", "rc"))
-            same(at(ModelStock("g0171", "v1.2.11")), refused(builds = everyone.associateWith { setOf(NO_OTA_ROUTE) }))
+            // A model for Lumen Live alone has neither the route nor the Updater.
+            same(at(ModelStock("kd11cn", "1.1.52.6")), refused(mapOf(UPDATER_UNCONFIRMED to everyone), builds = everyone.associateWith { setOf(NO_OTA_ROUTE) }))
             same(at(pair.copy(stock = "v6.15.59")), refused(builds = everyone.associateWith { setOf(UNKNOWN_LINE) }))
         },
         "updater-unconfirmed" to {

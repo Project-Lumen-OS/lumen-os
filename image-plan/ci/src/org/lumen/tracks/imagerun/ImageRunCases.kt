@@ -189,7 +189,8 @@ private fun answers() {
     same(ways("g0111-v1.3.38"), setOf(Way.INSTALL, Way.OTA, Way.LIVE))
     same(ways("g0111-v1.2.64"), setOf(Way.LIVE)) // DRY: a trial, and nothing for good
     for (model in listOf("g0104", "g0109", "g0110")) same(ways("$model-v1.3.1"), setOf(Way.LIVE))
-    for (pair in listOf("g0171-v1.2.11", "g0171-v1.1.78", "g0171-v1.1.66", "g0153-v6.9.26", "kd11cn-1.1.52.6")) same(ways(pair), setOf(Way.LIVE))
+    same(ways("g0171-v1.2.11"), setOf(Way.INSTALL, Way.OTA, Way.LIVE))
+    for (pair in listOf("g0171-v1.1.78", "g0171-v1.1.66", "g0153-v6.9.26", "kd11cn-1.1.52.6")) same(ways(pair), setOf(Way.LIVE))
     same(ways("g0058-v1.8.127"), setOf(Way.INSTALL, Way.OTA)) // one slot: no trial, and a computer installs it
 
     closedModels()
@@ -198,7 +199,7 @@ private fun answers() {
         refused("delivery ota is not open for this pair, only live") { plan(form(model, kind = "beta", delivery = "ota"), given) }
     }
     refused("g0058-v1.7.116: outside of the betas") { plan(form("g0058", kind = "beta"), given) }
-    refused("delivery ota is not open for this pair, only live") { plan(form("g0171", "v1.2.11", "beta", "ota"), given) }
+    refused("delivery ota is not open for this pair, only live") { plan(form("g0171", "v1.1.78", "beta", "ota"), given) }
     refused("delivery ota is not open for this pair, only live") { plan(form("g0104", "v1.3.1", "beta", "ota"), given) }
     live("g0171").let { (open, shut) -> same(plan(form("g0171", kind = "beta"), given).run { names() to left.keys.map { it.stock } }, open.map { "g0171-$it" }.toSet() to shut) }
     live("g0082").let { (open, shut) ->
@@ -206,7 +207,7 @@ private fun answers() {
         same(plan(form("g0082", kind = "beta", delivery = "live"), given).run { images.map { it.pair.stock } to left.keys.map { it.stock } }, open to shut)
         same(plan(form("g0082", kind = "beta", delivery = "ota"), given).left.mapKeys { it.key.stock }, mapOf("v6.15.19" to "delivery ota is not open for this pair, only live"))
     }
-    same(plan(form("g0171", "v1.2.11", "beta"), given).images.single().ways, setOf(Way.LIVE))
+    same(plan(form("g0171", "v1.1.78", "beta"), given).images.single().ways, setOf(Way.LIVE))
     same(plan(form("g0111", "v1.3.38", "beta", "live"), given).images.single().ways, setOf(Way.LIVE))
     refused("no confirmed Stable policy") { plan(form("all", kind = "stable", version = "1.0.10"), given) }
 
@@ -1479,7 +1480,7 @@ private class OneHost(name: String, var real: Boolean, val target: String = "g01
     fun job(command: String, vararg options: Pair<String, String>, form: String = "", number: Int = 1, more: Map<String, String> = emptyMap()) {
         val env = more + own + mapOf("LUMEN_IMAGE_STORE" to "$images", "LUMEN_IMAGE_STATE" to "$state", "LUMEN_IMAGE_RUNNER" to "r_1", "LUMEN_IMAGE_HANDOVER" to "$hand", "LUMEN_IMAGE_FORM" to form, "LUMEN_IMAGE_PLAN" to plan,
             "GITHUB_RUN_ID" to "77", "GITHUB_RUN_NUMBER" to "$number", "GITHUB_RUN_ATTEMPT" to "1", "LUMEN_REVISION" to REVISION)
-        ImageJob(module, root.resolve("work"), options.toMap(), env, { said += it }, { planner ?: Planner.load(module.resolve("registry.toml")) }, { free }).run(command)
+        ImageJob(module, root.resolve("work"), options.toMap(), env, { said += it }, { planner ?: allowing(target) }, { free }).run(command)
     }
 
     /** One stage with a new approval of the owner, the one of this [approval], or none. */
@@ -1489,7 +1490,7 @@ private class OneHost(name: String, var real: Boolean, val target: String = "g01
         job("imageStage", more = mapOf("LUMEN_STAGE" to stage, "LUMEN_APPROVAL" to "$approval", "LUMEN_APPROVAL_PLACE" to "$answers"))
     }
 
-    /** From here on the registry of this host allows its [version], which the reviewed one does not. */
+    /** From here on the registry of this host allows its [version]. Until then it allows none, whatever the reviewed one allows today. */
     fun allow() { planner = allowed }
     /**
      * The plan of a form, with which the later jobs go on. They get the digest that the job names in outputs.txt, as the workflow gives it to them. For

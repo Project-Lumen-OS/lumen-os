@@ -67,7 +67,7 @@ private fun cases(registry: Registry, starts: LiveStarts): Map<String, () -> Uni
                 titan.copy(stock = "v0.0.0"), titan.copy(stock = "1.3.38"), titan.copy(model = "H0063")
             )) check(pick(blocked, beta(26, blocked)) == null) { blocked.toString() }
             // An earlier stock that nothing may be installed on for good is open too.
-            val liveOnly = listOf(ModelStock("g0171", "v1.2.11"), ModelStock("g0171", "v1.1.78"), ModelStock("kd11cn", "1.1.52.6"), ModelStock("g0153", "v6.9.26"))
+            val liveOnly = listOf(ModelStock("g0171", "v1.1.78"), ModelStock("kd11cn", "1.1.52.6"), ModelStock("g0153", "v6.9.26"))
             for (one in liveOnly) check(pick(one, beta(26, one)) == SelectedBeta("fixture-beta26", 26, "image-26"))
             // Without its row every stock is closed, whatever revisions.tsv says about it.
             val none = LiveStarts.parse(LiveStarts.HEAD, registry)

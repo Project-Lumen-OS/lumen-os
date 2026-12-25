@@ -14,10 +14,10 @@ internal fun liveReadbackCases(registry: Registry): Map<String, () -> Unit> {
         entry, image, "erofs", StockCompatibility("h0063", declared.stock, true),
         VERIFIED, VERIFIED, OtaReadback.Present(VERIFIED),
     )
-    val liveOnly = registry.plan("g0171", "v1.2.11")
-    val liveEntry = entry.copy(model = "g0171")
+    val liveOnly = registry.plan("kd11cn", "1.1.52.6")
+    val liveEntry = entry.copy(model = "kd11cn")
     val liveFacts = facts.copy(
-        catalog = liveEntry, stock = StockCompatibility("g0171", liveOnly.stock, true), ota = OtaReadback.Absent,
+        catalog = liveEntry, stock = StockCompatibility("kd11cn", liveOnly.stock, true), ota = OtaReadback.Absent,
     )
     fun checkIssues(
         observed: ReadbackFacts,

@@ -102,14 +102,14 @@ private fun Path.exercise(commit: String): List<String> {
     check(api.liveCatalogSync(old).pass().single().selected == tit)
     val nonEligible = api.snap()
     for ((id,stock) in listOf("g0153" to "v6.9.26", "g0058" to "v1.7.116", "kd11cn" to "1.1.52.6",
-            "g0092" to "v1.0.0", "g0171" to "v1.2.11", "g0082" to "v6.15.19", "g0070" to "v1.6.4")) {
+            "g0092" to "v1.0.0", "g0171" to "v1.1.78", "g0082" to "v6.15.19", "g0070" to "v1.6.4")) {
         check(runCatching { api.publish(id,stock,1,commit) }.isFailure)
     }
     check(nonEligible == api.snap())
     println("CASE excluded draft staged hold revoked dry wrong-stock live-only-ota no-effects OK")
     done += "excluded-states"
-    api.publish("g0171","v1.2.11",1,commit,ota=false).pass()
-    check(!Files.exists(api.source.resolve("g0171-beta1/ota.json")))
+    api.publish("g0153","v6.9.26",1,commit,ota=false).pass()
+    check(!Files.exists(api.source.resolve("g0153-beta1/ota.json")))
     val group = api.publish("g0130","v6.17.12",1,commit).pass(3)
     check(group.map { it.sha256 }.distinct().size == 1 && group.map { it.model }.toSet()==setOf("g0130","g0148","g0118"))
     // Re-read the same index with the genuinely stale H0063 snapshot after unrelated writes.
@@ -122,7 +122,7 @@ private fun Path.exercise(commit: String): List<String> {
     for ((name,doc) in current.documents) {
         check(doc.slots.getValue(hslot).imageId == restored.sha256 && doc.slots.getValue(hslot).number == 26)
         check(doc.slots.getValue(BetaTarget("g0070","v1.6.3")).imageId == t10.sha256)
-        check(doc.slots.getValue(BetaTarget("g0171","v1.2.11")).number == 1)
+        check(doc.slots.getValue(BetaTarget("g0153","v6.9.26")).number == 1)
         check(group.all { doc.slots.getValue(BetaTarget(it.model,"v6.17.12")).imageId == it.sha256 })
         check(doc.slots.size == 6 && current.version.getValue(name).jsonSha256 != staleBase.getValue(name))
     }

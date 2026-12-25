@@ -14,7 +14,7 @@ private val start = Instant.parse("2026-01-01T00:00:00Z")
 private val x64 = ModelStock("g0082", "v6.15.58")
 private val x64b = ModelStock("g0082", "v6.15.62")
 private val x64c = ModelStock("g0082", "v6.15.19")
-private val x32 = ModelStock("g0171", "v1.2.11")
+private val x32 = ModelStock("g0153", "v6.9.26")
 private val jmgo = ModelStock("kd11cn", "1.1.52.6")
 
 private fun job(n: Int, pair: ModelStock = x64, mode: Mode = Mode.DECLARATION_REVIEW,
@@ -42,8 +42,8 @@ private fun matrix(planner: Planner, pool: PoolPlanner, teaching: Planner) {
     val layouts = layoutRows.map { AppLayout.resolve(planner, it.profile.id, it.stock) }
     check(layouts.map { it.identity }.toSet().size == layouts.size)
     val live = rows.filter { it.boundary == Boundary.LIVE_ONLY }
-    check(live.map { it.profile.id }.containsAll(listOf("g0171", "g0153", jmgo.model)))
-    val inherited = live.first { it.profile.id == "g0171" }.profile
+    check(live.map { it.profile.id }.containsAll(listOf("g0153", jmgo.model)) && live.none { it.profile.id == "g0171" })
+    val inherited = rows.first { it.profile.id == "g0171" }.profile
     check(inherited.capabilities.abi == Target.ARM32)
     val dangbei = live.single { it.profile.id == "g0153" }.profile
     check(inherited.origins.getValue("abi").startsWith("layer_") && inherited.origins["abi"] == dangbei.origins["abi"])
