@@ -28,7 +28,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
-/** What the picture of the range shows, in real pixels: where the lens or the picture is, and where it can still go. */
+/** What the picture of the range shows, in real pixels: where the lens or the picture is, and only what is known of it. */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, qualifiers = "w1920dp-h1080dp-mdpi", shadows = {NamedResources.class, NoVirtualDevices.class})
@@ -59,12 +59,8 @@ public final class ShiftRangeViewTest {
         assertThat(mid.accent(M - 145, M) && mid.accent(M + 145, M)).isTrue();
         assertThat(right.accent(M + 72 + 145, M)).isTrue();
         assertThat(right.accent(M - 145, M)).isFalse();
-        assertThat(right.light(M + 240, M)).isLessThan(right.light(M - 240, M));        // nothing left on that side
         assertThat(corner.accent(M - 72 - 145, M - 96) && corner.accent(M - 72, M - 96 - 83)).isTrue();
-        assertThat(corner.light(M, M - 240)).isLessThan(corner.light(M, M + 240));
-        assertThat(corner.light(M - 240, M)).isLessThan(corner.light(M + 240, M));
         assertThat(none.accent(M - 145, M) || none.bright(M - 145, M - 40)).isFalse();     // not known: no frame, not in the middle either
-        assertThat(none.light(M + 240, M)).isEqualTo(mid.light(M + 240, M));
         assertThat(moving.bright(M - 145, M - 40)).isTrue();
         assertThat(moving.accent(M - 145, M - 40)).isFalse();
     }
@@ -85,7 +81,6 @@ public final class ShiftRangeViewTest {
         Drawn a = Drawn.of(v, 2 * M, 2 * M, QpdStyle.PANEL);
         assertThat(a.accent(452, 260) && a.accent(260, 180)).isTrue();
         assertThat(a.accent(68, 180)).isFalse();
-        assertThat(a.light(M + 240, M)).isLessThan(a.light(M - 240, M));
         v.show(PictureSpot.of(leftHalf, 3840, 2160, PictureSpot.RIGHT));
         Drawn b = Drawn.of(v, 2 * M, 2 * M, QpdStyle.PANEL);
         assertThat(b.accent(452, 260)).isTrue();
@@ -103,8 +98,5 @@ public final class ShiftRangeViewTest {
         Drawn d = Drawn.of(v, 2 * M, 2 * M, QpdStyle.PANEL);
         assertThat(d.bright(68, 180)).isTrue();
         assertThat(d.accent(68, 180)).isFalse();
-        v.ownArrows(false);
-        Drawn e = Drawn.of(v, 2 * M, 2 * M, QpdStyle.PANEL);
-        assertThat(e.light(M - 240, M)).isEqualTo(e.light(M - 240, 200));
     }
 }

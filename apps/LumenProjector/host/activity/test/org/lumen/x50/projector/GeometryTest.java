@@ -876,7 +876,7 @@ public final class GeometryTest {
             clock.t = 0;
             ok("walk: a refused step is no wait", !back(f, clock, 12, 0, 0, 0, 0) && f.opt == 10 && clock.t == 0
                     && count(f.log, "setOpticalZoomStep(11)") == 2);
-            ok("walk: never more than MAX_STEPS calls", LensSnapshot.MAX_STEPS >= 2 * Zoom.MAX_OPTICAL);
+            ok("walk: never more than MAX_STEPS calls", LensSnapshot.MAX_STEPS >= 2 * 200);
         }
 
         // ------------------------------------------------------------------ the shift page's fine presses
@@ -941,8 +941,7 @@ public final class GeometryTest {
             h.hide();
             eq("fine: the page hides: 105 for the presses, then setKstPrepare(false, 1)",
                     Arrays.asList("setTiltShiftCompensation()", "setKstPrepare(false,1)"), f.log);
-            ok("fine: the gap and the settle (one press per 150 ms, 105 after 300 ms quiet)", LensHold.FINE_GAP_MS == 150
-                    && LensHold.FINE_SETTLE_MS == 300);
+            ok("fine: the settle, 105 after 300 ms without a press", LensHold.FINE_SETTLE_MS == 300);
         }
     }
 }

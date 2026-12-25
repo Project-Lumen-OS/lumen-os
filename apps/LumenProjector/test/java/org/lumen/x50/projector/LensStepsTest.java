@@ -3,42 +3,106 @@ package org.lumen.x50.projector;
 
 import static com.google.common.truth.Truth.assertThat;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
+import org.lumen.menu.LensPulse;
 import org.lumen.menu.ProjectorFeatures.LensSteps;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
+import org.lumen.projector.geometry.CardVendor;
+import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.geometry.ZoomIo;
+import org.lumen.projector.geometry.ZoomSteps;
 
-/** A lens shift step of the network API says what became of it: done, at the end, or not done. */
+/** The steps of the network API on an MT9681 projector: the calls of the screen, and what became of them: done, at the end, or not done. */
 public final class LensStepsTest {
-    private static final String LEFT = "shiftMove[" + Hal.SHIFT_LEFT + "]";
+    private static final String LEFT = "shiftMove[" + Hal.SHIFT_LEFT + "]", STOP = "shiftMove[" + Hal.SHIFT_STOP + "]", SETTLE = "shiftCompensation[]",
+            LAST = "pushPullScreenState[0]";
 
     private final MovingVendor vendor = new MovingVendor();
-    private final Zoom zoom = new Zoom(vendor.hal);
-    private final DirectLens steps = new DirectLens(vendor.hal, zoom, new LensOpen(vendor.hal, zoom), new LensHold(vendor.hal), ms -> { });
+    private final List<Long> waits = new ArrayList<>();
+    private final X50Zoom zoom = new X50Zoom(vendor.hal, line -> { });
+    private final CardVendor<ZoomIo> thread = new CardVendor<ZoomIo>() {
+        @Override public boolean ready() { return true; }
+
+        @Override public boolean run(Job<ZoomIo> job) {
+            try {
+                job.run(zoom);
+            } catch (Exception e) {
+                throw new AssertionError(e);
+            }
+            return true;
+        }
+    };
+
+    private Result run(String motor, String dir, int steps) {
+        vendor.sent.clear();
+        waits.clear();
+        return new ZoomSteps(thread, waits::add, line -> { }).run(motor, dir, steps);
+    }
+
+    private String last() { return vendor.sent.get(vendor.sent.size() - 1); }
 
     @Test
-    public void aStepThatRanToItsStopIsDone() {
-        assertThat(steps.shift(LensSteps.LEFT, 2).kind).isEqualTo(ResultKind.DONE);
-        assertThat(vendor.sent.stream().filter(LEFT::equals).count()).isEqualTo(2);
-        assertThat(vendor.sent.get(vendor.sent.size() - 1)).isEqualTo("pushPullScreenState[0]");
+    public void twoStepsOfTheLensShiftAreTwoShortPresses() {
+        assertThat(run(LensSteps.SHIFT, LensSteps.LEFT, 2).kind).isEqualTo(ResultKind.DONE);
+        assertThat(vendor.sent).containsExactly("pushPullScreenState[1]", "shiftKstAlgInfo[]", "shiftPage[false]", "zoomStart[]", "shiftPage[true]",
+                "kstPrepare[true, 1]", LEFT, STOP, SETTLE, LEFT, STOP, SETTLE, "zoomFinish[]", "kstPrepare[false, 1]", LAST).inOrder();
+        assertThat(waits).containsExactly(LensPulse.SHIFT_MS, LensPulse.GAP_MS, LensPulse.SHIFT_MS).inOrder();
     }
 
     @Test
-    public void atTheEndNothingMovesAndThePageCloses() {
+    public void theWordsAreThoseOfThePictureAlsoUnderACeiling() {
+        vendor.put = Placement.FRONT_CEILING;
+        run(LensSteps.SHIFT, LensSteps.LEFT, 1);
+        assertThat(vendor.sent).contains("shiftMove[" + Hal.SHIFT_RIGHT + "]");
+        assertThat(vendor.sent).doesNotContain(LEFT);
+    }
+
+    @Test
+    public void atTheEndNothingMovesAndEverythingCloses() {
         vendor.horizontal = "1,0";
-        Result r = steps.shift(LensSteps.LEFT, 2);
+        Result r = run(LensSteps.SHIFT, LensSteps.LEFT, 2);
         assertThat(r.kind).isEqualTo(ResultKind.REFUSED);
         assertThat(r.reason).isEqualTo(LensSteps.AT_END);
         assertThat(vendor.sent).doesNotContain(LEFT);
-        assertThat(vendor.sent.get(vendor.sent.size() - 1)).isEqualTo("pushPullScreenState[0]");
-        assertThat(steps.shift(LensSteps.RIGHT, 1).kind).isEqualTo(ResultKind.DONE);
+        assertThat(last()).isEqualTo(LAST);
+        assertThat(run(LensSteps.SHIFT, LensSteps.RIGHT, 1).kind).isEqualTo(ResultKind.DONE);
     }
 
     @Test
     public void aVendorThatSaysNoAndDoesNotMoveIsAFailure() {
         vendor.refused.add(LEFT);
-        assertThat(steps.shift(LensSteps.LEFT, 1).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(run(LensSteps.SHIFT, LensSteps.LEFT, 1).kind).isEqualTo(ResultKind.FAILED);
         vendor.movesH = true;                                           // it said no, but the lens moves
-        assertThat(steps.shift(LensSteps.LEFT, 1).kind).isEqualTo(ResultKind.DONE);
+        assertThat(run(LensSteps.SHIFT, LensSteps.LEFT, 1).kind).isEqualTo(ResultKind.DONE);
+    }
+
+    @Test
+    public void aStartThatGotLostIsStoppedAndEndsTheRun() {
+        vendor.lost.add(LEFT);
+        assertThat(run(LensSteps.SHIFT, LensSteps.LEFT, 3).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(vendor.sent.stream().filter(LEFT::equals).count()).isEqualTo(1);
+        assertThat(vendor.sent).contains(STOP);
+        assertThat(last()).isEqualTo(LAST);
+    }
+
+    @Test
+    public void aStepOfTheZoomFocusesAtTheEnd() {
+        assertThat(run(LensSteps.ZOOM, LensSteps.SMALLER, 2).kind).isEqualTo(ResultKind.DONE);
+        assertThat(vendor.sent).containsExactly("pushPullScreenState[1]", "shiftKstAlgInfo[]", "shiftPage[false]", "zoomStart[]", "kstPrepare[true, 2]",
+                "zoomOptical[4]", "zoomOptical[5]", "shiftProMode[]", "zoomAutoFocus[]", "zoomFinish[]", "kstPrepare[false, 2]", LAST).inOrder();
+    }
+
+    @Test
+    public void aDialThatCannotBeReadFailsAndCloses() {
+        vendor.digital = 9;
+        assertThat(run(LensSteps.ZOOM, LensSteps.BIGGER, 1).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(last()).isEqualTo(LAST);
+        assertThat(run(LensSteps.SHIFT, LensSteps.UP, 1).kind).isEqualTo(ResultKind.DONE);        // the lens can be moved all the same
+        assertThat(run(LensSteps.SHIFT, "north", 1).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(vendor.sent).isEmpty();
     }
 }

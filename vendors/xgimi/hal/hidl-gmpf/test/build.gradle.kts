@@ -13,7 +13,7 @@
 //                    HidlStereoTest: the stock's 3D over the same IGmpf
 //                    MotorControllerTest: the focus motor, also as the Play 6 drives it
 //                    HidlEqualizerTest, audio/PeqProfileTest, panel/PeqPageTest: the equalizer: its writes, its curves, its page
-//                    HidlSensorsTest: the sensors; HidlCornersTest: the calls of the four corners
+//                    HidlSensorsTest: the sensors; HidlCornersTest, HidlZoomTest: the calls of the four corners and of the zoom
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")

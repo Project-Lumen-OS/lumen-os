@@ -22,28 +22,29 @@ public final class GeometryOwedTest {
         return GeometryOwed.settle(vendor.hal, vendor.parts());
     }
 
+    private X50Zoom zoom() throws Exception {
+        X50Zoom z = new X50Zoom(vendor.hal, line -> { });
+        z.open("test");
+        z.size(null);
+        return z;
+    }
+
     @Test
     public void aLensPageLeavesNothingWhenItCloses() throws Exception {
-        Zoom zoom = new Zoom(vendor.hal);
-        LensOpen page = new LensOpen(vendor.hal, zoom);
-        LensHold lens = new LensHold(vendor.hal);
-        page.open();
-        zoom.firstKey();
-        lens.press(Way.UP);
-        lens.stop();
-        zoom.close();
-        lens.hide();
-        page.leave();
+        X50Zoom z = zoom();
+        z.key(false);
+        z.press(Way.UP, false);
+        z.release(Way.UP);
+        z.close("test", false);
         assertThat(restart()).isEqualTo(0);
         assertThat(vendor.sent).isEmpty();
     }
 
     @Test
     public void aLensPageThatDiedIsClosedWithTheMotorFirst() throws Exception {
-        Zoom zoom = new Zoom(vendor.hal);
-        new LensOpen(vendor.hal, zoom).open();
-        zoom.firstKey();
-        new LensHold(vendor.hal).press(Way.UP);
+        X50Zoom z = zoom();
+        z.key(false);
+        z.press(Way.UP, false);
         restart();
         assertThat(vendor.sent).containsExactly("shiftMove[" + Hal.SHIFT_STOP + "]", "shiftCompensation[]", "zoomFinish[]",
                 "kstPrepare[false, 1]", "kstPrepare[false, 2]", SCREEN_OFF).inOrder();
@@ -56,7 +57,7 @@ public final class GeometryOwedTest {
     public void aDisplacementPageThatDiedStopsTheHeadAndResumesTheKeystone() throws Exception {
         PanTiltMove page = new PanTiltMove(vendor.head, true);
         page.open();
-        page.down(PanTiltMove.KEY_LEFT);
+        page.down(Way.LEFT);
         restart();
         assertThat(vendor.sent).containsExactly("headMove[" + PanTiltHal.HEAD_STOP_PAN + "]", "headMove[" + PanTiltHal.HEAD_STOP_TILT + "]",
                 "kstPrepare[false, 1]", RESUME).inOrder();
@@ -64,7 +65,7 @@ public final class GeometryOwedTest {
 
     @Test
     public void aCloseThatTheVendorDidNotTakeIsSentOnceMore() throws Exception {
-        new LensOpen(vendor.hal, new Zoom(vendor.hal)).open();
+        zoom();
         vendor.lost.add(SCREEN_OFF);
         assertThat(restart()).isEqualTo(1);
         assertThat(vendor.sent).containsExactly("zoomFinish[]", SCREEN_OFF).inOrder();
@@ -106,11 +107,9 @@ public final class GeometryOwedTest {
 
     @Test
     public void aPageThatOpenedInThisProcessClosesItself() throws Exception {
-        new LensOpen(vendor.hal, new Zoom(vendor.hal)).open();
+        zoom();
         vendor.process();
-        vendor.sent.clear();
-        LensOpen page = new LensOpen(vendor.hal, new Zoom(vendor.hal));
-        page.open();
+        zoom();
         vendor.sent.clear();
         GeometryOwed.settle(vendor.hal, vendor.parts());
         assertThat(vendor.sent).isEmpty();
@@ -119,9 +118,9 @@ public final class GeometryOwedTest {
     @Test
     public void aHeadWhoseStopGotLostIsStoppedByTheNextProcess() throws Exception {
         PanTiltMove page = new PanTiltMove(vendor.head, true);
-        page.down(PanTiltMove.KEY_UP);
+        page.down(Way.UP);
         vendor.lost.add("headMove[" + PanTiltHal.HEAD_STOP_TILT + "]");
-        assertThrows(IOException.class, () -> page.up(PanTiltMove.KEY_UP));
+        assertThrows(IOException.class, () -> page.up(Way.UP));
         assertThat(page.headMoving()).isTrue();
         vendor.lost.clear();
         restart();

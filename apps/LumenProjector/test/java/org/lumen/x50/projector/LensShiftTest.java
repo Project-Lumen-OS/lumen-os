@@ -14,7 +14,7 @@ import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.geometry.Way;
 
 /**
- * The lens shift page (LensHold): a held arrow moves the motor once and every way out of it is a stop, also after a
+ * The lens shift (LensHold): a held arrow moves the motor once and every way out of it is a stop, also after a
  * call the vendor did not take; at the ends of the travel no counted step goes out (the motor has no end check of its
  * own), on a desk and under a ceiling.
  */

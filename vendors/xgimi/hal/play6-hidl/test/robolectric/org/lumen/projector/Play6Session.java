@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector;
 
+import static com.google.common.truth.Truth.assertThat;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
@@ -74,6 +75,22 @@ public abstract class Play6Session {
             ShadowSystemClock.advanceBy(Duration.ofMillis(STEP_MS));
             settle();
         }
+    }
+
+    /**
+     * The first connection takes a moment, and then IGmpf2 is there too. The vendor's build is known from a list of hashes, which the
+     * parcel of a test does not have.
+     */
+    protected final void connect() throws ReflectiveOperationException {
+        run(1_000);
+        Object guard = ReflectionHelpers.getField(ReflectionHelpers.getStaticField(Hal.class, "GMPF2"), "guard");
+        for (String[] f : new String[][] {{"vendor", "org.lumen.projector.hal.Gmpf2Vendor", "V1_7_116"}, {"identity", "org.lumen.projector.hal.Gmpf2Identity", "OPEN"}}) {
+            Object value = null;
+            for (Object o : Class.forName(f[1]).getEnumConstants()) if (((Enum<?>) o).name().equals(f[2])) value = o;
+            ReflectionHelpers.setField(guard, f[0], value);
+        }
+        assertThat(Hal.hasGmpf2()).isTrue();
+        order();
     }
 
     /** The calls since the last look, without their times. */

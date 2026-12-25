@@ -2312,7 +2312,7 @@ public final class Mt9681FeaturesTest {
      */
     /**
      * the lens steps of the network API reach the app's screens' engines through the Host (Focuser,
-     * DirectLens), only for a motor the Host names for this model; the screens' check refuses them like a recall.
+     * X50Zoom), only for a motor the Host names for this model; the screens' check refuses them like a recall.
      */
     static void lensSteps() throws Exception {
         Rig r = new Rig("G0111");

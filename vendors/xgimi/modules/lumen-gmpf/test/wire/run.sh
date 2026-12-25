@@ -36,7 +36,7 @@ for D in "$@"; do
   # the shared gmpf call layer, and the lumen-hal transport where the recipe takes it (the HB: AidlWire)
   [ -d "$T/tree/src/org/lumen/hal" ] && find "$T/tree/src/org/lumen/hal" -name '*.java' >> "$T/srcs"
   # a core value type that a hal type of each family extends (KstPoint, Play6KstPoint)
-  echo "$T/tree/src/org/lumen/projector/geometry/Corners.java" >> "$T/srcs"
+  printf '%s\n' "$T/tree/src/org/lumen/projector/geometry/Corners.java" "$T/tree/src/org/lumen/menu/PictureSpot.java" >> "$T/srcs"
   if [ -f "$H/AidlFeatures.java" ]; then
     # the real feature names, every one ON (allOn) or OFF; require() refuses as the real one does
     NAMES=$(awk '/public enum F \{/{f=1;next} f&&/^    \}/{exit} f' "$H/AidlFeatures.java" \

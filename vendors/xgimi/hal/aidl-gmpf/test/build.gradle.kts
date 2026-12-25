@@ -11,7 +11,7 @@
 //                    GamePrefsTest (there too): the settings for consoles as an older version left them
 //                    AidlGameTest (gmpf/test/robolectric GameDoorsTrace): a speed of the game mode from the projector menu and the game menu
 //                    AidlPictureTest: the names and the values of the picture modes and colour temperatures
-//                    AidlSensorsTest: the sensors
+//                    AidlSensorsTest: the sensors; AidlZoomTest: the calls of the zoom
 // The script in features/ is a suite of tools/suites.tsv.
 plugins {
     id("lumen.host-test")

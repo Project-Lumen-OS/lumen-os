@@ -52,19 +52,6 @@ public final class Play6CornersTest extends Play6Session {
         connect();
     }
 
-    /** The first connection takes a moment. The vendor's build is known from a list of hashes, which the parcel of this test does not have. */
-    private void connect() throws Exception {
-        run(1_000);
-        Object guard = ReflectionHelpers.getField(ReflectionHelpers.getStaticField(Hal.class, "GMPF2"), "guard");
-        for (String[] f : new String[][] {{"vendor", "org.lumen.projector.hal.Gmpf2Vendor", "V1_7_116"}, {"identity", "org.lumen.projector.hal.Gmpf2Identity", "OPEN"}}) {
-            Object value = null;
-            for (Object o : Class.forName(f[1]).getEnumConstants()) if (((Enum<?>) o).name().equals(f[2])) value = o;
-            ReflectionHelpers.setField(guard, f[0], value);
-        }
-        assertThat(Hal.hasGmpf2()).isTrue();
-        order();
-    }
-
     @After public void close() {
         OverlayHost.get(app).dismissAll(false);
         settle();

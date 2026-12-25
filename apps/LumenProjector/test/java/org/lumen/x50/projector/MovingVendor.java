@@ -14,8 +14,8 @@ import org.lumen.projector.geometry.OwedCalls;
 import org.lumen.projector.geometry.Placement;
 
 /**
- * The vendor of an MT9681 projector as far as it moves things: it writes down every call but the reads of the lens and the
- * picture, answers yes, and loses or refuses the calls that a test names. {@link #disk} is what a dead process left.
+ * The vendor of an MT9681 projector as far as it moves things: it writes down every call but the reads of the dial, the lens and
+ * the picture, answers yes, and loses or refuses the calls that a test names. {@link #disk} is what a dead process left.
  */
 final class MovingVendor implements InvocationHandler {
     final List<String> sent = new ArrayList<>();
@@ -30,6 +30,10 @@ final class MovingVendor implements InvocationHandler {
     int[] corners = {0, 0, 3840, 0, 3840, 2160, 0, 2160};
     /** The ways that translate finds free (PanTiltHal.UP and the others). */
     final Set<Integer> free = new HashSet<>();
+    /** The dial: its steps, where it stands, how many limit positions there are, and the ratio at the first step. */
+    int opticalMax = 10, digitalMin = 0, digitalMax = 6, limits = 3, optical = 3, digital = 0, limit = 0, ratio = 130;
+    /** The reads of the dial are written down too. */
+    boolean tellsReads;
 
     final ZoomHal hal = (ZoomHal) Proxy.newProxyInstance(Hal.class.getClassLoader(), new Class<?>[] {ZoomHal.class}, this);
     final PanTiltHal head = (PanTiltHal) Proxy.newProxyInstance(Hal.class.getClassLoader(), new Class<?>[] {PanTiltHal.class}, this);
@@ -38,7 +42,7 @@ final class MovingVendor implements InvocationHandler {
 
     /** What the pages of the lens and the head can owe. */
     java.util.List<OwedCalls.Close> parts() {
-        List<OwedCalls.Close> all = new ArrayList<>(LensOpen.owed(hal));
+        List<OwedCalls.Close> all = new ArrayList<>(X50Zoom.owed(hal));
         all.addAll(PanTiltMove.owed(head));
         return all;
     }
@@ -53,14 +57,45 @@ final class MovingVendor implements InvocationHandler {
             case "shiftMoving": return answer((int) args[0] == 0 ? movesH : movesV);
             case "keystoneGet": return grid(answer(corners));
             case "moveAk": return true;
+            case "zoomRange": return read(m, args, new int[] {0, 0, opticalMax, digitalMin, digitalMax});
+            case "zoomStep": return read(m, args, new int[] {0, optical, digital});
+            case "zoomLimitStep": return read(m, args, new int[] {0, limit, 0});
+            case "zoomQuery": return read(m, args, (int) args[0] == Hal.ZOOM_Q_LIMIT_STEPS ? limits : (int) args[0] == Hal.ZOOM_Q_LIMIT_END ? ratio + 2 : ratio);
             default:
         }
         if (m.getName().equals("translate") && (boolean) args[1]) return free.contains(args[0]) ? PanTiltHal.CAN_MOVE : PanTiltHal.AT_EDGE;
-        String call = m.getName() + (args == null ? "[]" : Arrays.toString(args));
+        String call = text(m, args);
         sent.add(call);
         if (lost.contains(call)) throw new IOException("lost");
-        if (m.getReturnType() == int.class) return 0;
+        if (m.getReturnType() == int.class) return refused.contains(call) ? -1 : step(m.getName(), args);
         return m.getReturnType() == boolean.class ? !refused.contains(call) : null;
+    }
+
+    private static String text(java.lang.reflect.Method m, Object[] args) { return m.getName() + (args == null ? "[]" : Arrays.toString(args)); }
+
+    private Object read(java.lang.reflect.Method m, Object[] args, Object value) throws IOException {
+        if (tellsReads) sent.add(text(m, args));
+        if (lost.contains(text(m, args))) throw new IOException("lost");
+        return value;
+    }
+
+    /** One step of the dial, as far as the vendor's own range lets it go. */
+    private int step(String call, Object[] args) {
+        switch (call) {
+            case "zoomOptical":
+                if ((int) args[0] > opticalMax || limit != 0) return -1;
+                optical = (int) args[0];
+                return 0;
+            case "zoomDigital":
+                digital = (int) args[0];
+                return 0;
+            case "zoomLimit":
+                if (optical != 0 || (int) args[0] < -limits) return -1;
+                limit = (int) args[0];
+                return 0;
+            default:
+                return 0;
+        }
     }
 
     private static <T> T answer(T value) throws IOException {

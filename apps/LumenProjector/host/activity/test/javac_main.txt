@@ -19,13 +19,8 @@ G/apps/LumenProjector/core/src/org/lumen/projector/geometry/HeldMotor.java
 G/apps/LumenProjector/core/src/org/lumen/projector/geometry/OwedCalls.java
 G/apps/LumenProjector/core/src/org/lumen/projector/geometry/Placement.java
 G/apps/LumenProjector/core/src/org/lumen/projector/geometry/Way.java
-G/apps/LumenProjector/core/src/org/lumen/projector/geometry/ZoomScale.java
-S/Zoom.java
-S/ZoomResult.java
-S/LensOpen.java
-S/LensFollow.java
+G/apps/LumenProjector/core/src/org/lumen/projector/geometry/ShiftIo.java
 S/LensHold.java
-S/DirectLens.java
 G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HalLog.java
 G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule.java
 G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java
@@ -105,7 +100,6 @@ S/SoundSequences.java
 S/PanTiltHal.java
 S/PanTiltMove.java
 S/PanTiltStep.java
-S/RepeatGate.java
 S/X50*Rows*.java
 S/X50GamePicture.java
 S/X50PictureNow.java

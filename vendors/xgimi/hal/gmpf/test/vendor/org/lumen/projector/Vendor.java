@@ -32,6 +32,7 @@ final class Vendor {
     static final Map<String, byte[]> BYTES = Collections.synchronizedMap(new HashMap<>());
     /** "195" to "196": what the call writes, that read answers from then on. */
     private static final Map<String, String> SHOWS = Collections.synchronizedMap(new HashMap<>());
+    private static final Map<String, Object[]> FIELDS = Collections.synchronizedMap(new HashMap<>());
     private static final Map<String, Fate> FATES = Collections.synchronizedMap(new HashMap<>());
     private static final Map<String, Integer> TIMES = Collections.synchronizedMap(new HashMap<>());
     private static volatile long began;
@@ -49,6 +50,7 @@ final class Vendor {
         STRUCTS.clear();
         BYTES.clear();
         SHOWS.clear();
+        FIELDS.clear();
         FATES.clear();
         TIMES.clear();
         began();
@@ -78,10 +80,18 @@ final class Vendor {
 
     static void keepsNothing() { SHOWS.clear(); }
 
+    /** As {@link #keeps}, in one field of the struct that {@code read} answers. */
+    static void keepsField(String write, String read, int field) { FIELDS.put(write, new Object[] {read, field, 0}); }
+
+    /** From now on the vendor goes {@code by} further than {@code write} asks. */
+    static void jumps(String write, int by) { FIELDS.get(write)[2] = by; }
+
     /** A write arrived with {@code value}. */
     static void written(String call, int value) {
         String read = SHOWS.get(call);
         if (read != null) ANSWERS.put(read, value);
+        Object[] field = FIELDS.get(call);
+        if (field != null) STRUCTS.get((String) field[0])[(int) field[1]] = value + (int) field[2];
     }
 
     /** One call arrives: it is written down, and the test's word on it. */

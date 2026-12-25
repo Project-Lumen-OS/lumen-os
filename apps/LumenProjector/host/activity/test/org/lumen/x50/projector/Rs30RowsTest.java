@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
+import org.lumen.projector.geometry.Way;
 import org.lumen.testkit.Check;
 import org.lumen.testkit.HalTrace;
 
@@ -9,7 +10,7 @@ import java.util.List;
 
 /**
  * Host checks of the RS30 Ultra Max's own rows: the stock picture sequences (PictureSequences over PictureHal) and the
- * screen displacement page with its pan-tilt head (PanTiltMove over PanTiltHal), with recording fakes held to the
+ * screen shift with its pan-tilt head (PanTiltMove over PanTiltHal), with recording fakes held to the
  * argument ranges of Gmpf (the allow list rows of devices/g0111/research/allowed_lumenprojector.tsv).
  *   java org.lumen.x50.projector.Rs30RowsTest
  */
@@ -170,7 +171,6 @@ public final class Rs30RowsTest {
         head();
         headMixedArrows();
         headFailedStop();
-        repeatGate();
         CHECK.done();
     }
 
@@ -295,10 +295,8 @@ public final class Rs30RowsTest {
     }
 
     static void head() throws Exception {
-        ok("keys: up 1, down 2, left 3 (and numpad 4), right 4 (and numpad 6), others 0", PanTiltMove.direction(19) == 1
-                && PanTiltMove.direction(20) == 2 && PanTiltMove.direction(21) == 3 && PanTiltMove.direction(149) == 3
-                && PanTiltMove.direction(22) == 4 && PanTiltMove.direction(153) == 4 && PanTiltMove.direction(23) == 0
-                && PanTiltMove.direction(4) == 0);
+        ok("ways: up 1, down 2, left 3, right 4", PanTiltMove.direction(Way.UP) == 1 && PanTiltMove.direction(Way.DOWN) == 2
+                && PanTiltMove.direction(Way.LEFT) == 3 && PanTiltMove.direction(Way.RIGHT) == 4);
         PanTiltMove both = new PanTiltMove(new FakeHead(), true);
         ok("head commands: up 6, down 7, left 3, right 4", both.headCommand(1) == 6 && both.headCommand(2) == 7
                 && both.headCommand(3) == 3 && both.headCommand(4) == 4 && both.headCommand(0) == 0);
@@ -313,25 +311,24 @@ public final class Rs30RowsTest {
         ok("open with the move keystone on: read 7, pause it 15(2,false)", h.log.equals(List.of("getAccTriggerAK()", "temporarySwitchTrigger(2,false)")));
         h.log.clear();
         ok("first UP press: setKstPrepare(true, 1) first (stock OnlyDisplacementView), then the picture shifts one step",
-                m.down(19) == PanTiltStep.SHIFTED && !m.headMoving()
+                m.down(Way.UP) == PanTiltStep.SHIFTED && !m.headMoving()
                 && h.log.equals(List.of("setKstPrepare(true,1)", "translationKst(1,true)", "translationKst(1,false)",
                         "temporarySwitchTrigger(2,false)")));
         h.log.clear();
-        ok("UP at the edge: the head turns up (6), the keystone resumes first", m.down(19) == PanTiltStep.HEAD && m.headMoving()
+        ok("UP at the edge: the head turns up (6), the keystone resumes first", m.down(Way.UP) == PanTiltStep.HEAD && m.headMoving()
                 && h.log.equals(List.of("translationKst(1,true)", "translationKst(1,true)", "temporarySwitchTrigger(2,true)",
                 "pantiltElectricMove(6,0.0)")));
         h.log.clear();
-        ok("a repeat while the head turns: no second head command", m.down(19) == PanTiltStep.EDGE
+        ok("a repeat while the head turns: no second head command", m.down(Way.UP) == PanTiltStep.EDGE
                 && h.log.equals(List.of("translationKst(1,true)")));
         h.log.clear();
-        ok("the UP key released: stop 8", m.up(19) && !m.headMoving() && h.log.equals(List.of("pantiltElectricMove(8,0.0)")));
+        ok("the UP key released: stop 8", up(m, Way.UP) && !m.headMoving() && h.log.equals(List.of("pantiltElectricMove(8,0.0)")));
         h.log.clear();
-        ok("every DPAD key UP stops, also without a head move (stock)", m.up(21) && h.log.equals(List.of("pantiltElectricMove(5,0.0)")));
+        ok("every DPAD key UP stops, also without a head move (stock)", up(m, Way.LEFT) && h.log.equals(List.of("pantiltElectricMove(5,0.0)")));
         h.log.clear();
-        ok("another key: nothing sent", m.down(23) == PanTiltStep.NONE && !m.up(23) && h.log.isEmpty());
         h.pos[3] = 1;
         h.log.clear();
-        ok("LEFT at the edge: the head turns left (3)", m.down(21) == PanTiltStep.HEAD && h.log.contains("pantiltElectricMove(3,0.0)"));
+        ok("LEFT at the edge: the head turns left (3)", m.down(Way.LEFT) == PanTiltStep.HEAD && h.log.contains("pantiltElectricMove(3,0.0)"));
         h.log.clear();
         m.stopHead();
         ok("the watchdog stop: both stops, pan 5 then tilt 8", h.log.equals(List.of("pantiltElectricMove(5,0.0)",
@@ -341,7 +338,7 @@ public final class Rs30RowsTest {
         ok("a stop while idle still sends both (stock sends stops on every UP)", h.log.equals(List.of("pantiltElectricMove(5,0.0)",
                 "pantiltElectricMove(8,0.0)")));
         h.pos[4] = 1;
-        m.down(22);
+        m.down(Way.RIGHT);
         h.log.clear();
         m.close();
         ok("close while the head turns: stops 5 and 8, the keystone resumes, then setKstPrepare(false, 1)",
@@ -357,9 +354,9 @@ public final class Rs30RowsTest {
         n.open();
         off.pos[1] = 1;
         off.pos[3] = 1;
-        n.down(19);
-        n.up(19);
-        n.down(21);
+        n.down(Way.UP);
+        n.up(Way.UP);
+        n.down(Way.LEFT);
         n.close();
         ok("without the move keystone: never paused or resumed", off.log.stream().noneMatch(x -> x.startsWith("temporarySwitchTrigger")));
         ok("setKstPrepare(true, 1) once at the first key, (false, 1) once at the close",
@@ -369,7 +366,6 @@ public final class Rs30RowsTest {
         FakeHead idle = new FakeHead();
         PanTiltMove o = new PanTiltMove(idle, true);
         o.open();
-        o.down(23);
         o.close();
         ok("a page closed without an arrow: no setKstPrepare at all", idle.log.stream().noneMatch(x -> x.startsWith("setKstPrepare")));
         ok("a head without pan never turns left", off.log.stream().noneMatch(x -> x.equals("pantiltElectricMove(3,0.0)")));
@@ -384,24 +380,24 @@ public final class Rs30RowsTest {
         m.open();
         h.pos[4] = 1;
         h.pos[1] = 1;
-        ok("RIGHT held at the edge: the head pans (4)", m.down(22) == PanTiltStep.HEAD && m.headMoving());
+        ok("RIGHT held at the edge: the head pans (4)", m.down(Way.RIGHT) == PanTiltStep.HEAD && m.headMoving());
         h.log.clear();
-        ok("UP tapped while it pans: no tilt command", m.down(19) == PanTiltStep.EDGE && !h.log.contains("pantiltElectricMove(6,0.0)"));
+        ok("UP tapped while it pans: no tilt command", m.down(Way.UP) == PanTiltStep.EDGE && !h.log.contains("pantiltElectricMove(6,0.0)"));
         h.log.clear();
-        ok("UP released: its stop 8 (stock), then the pan stop 5, the flag drops after them", m.up(19) && !m.headMoving()
+        ok("UP released: its stop 8 (stock), then the pan stop 5, the flag drops after them", up(m, Way.UP) && !m.headMoving()
                 && h.log.equals(List.of("pantiltElectricMove(8,0.0)", "pantiltElectricMove(5,0.0)")));
         h.log.clear();
-        ok("RIGHT released after: its stop 5 once", m.up(22) && h.log.equals(List.of("pantiltElectricMove(5,0.0)")));
-        m.down(22);
+        ok("RIGHT released after: its stop 5 once", up(m, Way.RIGHT) && h.log.equals(List.of("pantiltElectricMove(5,0.0)")));
+        m.down(Way.RIGHT);
         h.log.clear();
-        ok("RIGHT released while it pans: one stop 5, no second equal stop", m.up(22) && h.log.equals(List.of("pantiltElectricMove(5,0.0)")));
-        m.down(19);
+        ok("RIGHT released while it pans: one stop 5, no second equal stop", up(m, Way.RIGHT) && h.log.equals(List.of("pantiltElectricMove(5,0.0)")));
+        m.down(Way.UP);
         h.log.clear();
-        ok("UP held turns the tilt (6), LEFT released on top: its stop 5, then the tilt stop 8", m.headMoving() && m.up(21)
+        ok("UP held turns the tilt (6), LEFT released on top: its stop 5, then the tilt stop 8", m.headMoving() && up(m, Way.LEFT)
                 && h.log.equals(List.of("pantiltElectricMove(5,0.0)", "pantiltElectricMove(8,0.0)")) && !m.headMoving());
-        m.down(22);
-        m.down(19);
-        m.up(19);
+        m.down(Way.RIGHT);
+        m.down(Way.UP);
+        m.up(Way.UP);
         h.log.clear();
         m.close();
         ok("RIGHT held, UP tapped, close: the pan stop 5 goes out again with 8, the keystone resumes, setKstPrepare(false, 1)",
@@ -416,21 +412,21 @@ public final class Rs30RowsTest {
         m.open();
         h.pos[4] = 1;
         h.pos[1] = 1;
-        m.down(22);
+        m.down(Way.RIGHT);
         h.failStops = 1;
         h.log.clear();
-        ok("the stop of the released key fails: the call throws", throwsOn(() -> m.up(22)));
+        ok("the stop of the released key fails: the call throws", throwsOn(() -> m.up(Way.RIGHT)));
         ok("a failed stop keeps the flag up and is tried again", m.headMoving() && h.log.equals(List.of("fail(5)"))
                 && m.head().timer() == org.lumen.projector.geometry.HeldMotor.RETRY_MS);
         h.log.clear();
         m.head().timeUp();
         ok("the next try: both stops go out, the flag drops, no more tries", !m.headMoving()
                 && h.log.equals(List.of("pantiltElectricMove(5,0.0)", "pantiltElectricMove(8,0.0)")) && m.head().timer() < 0);
-        m.down(22);
-        m.down(19);
+        m.down(Way.RIGHT);
+        m.down(Way.UP);
         h.failStops = 1;
         h.log.clear();
-        ok("UP released over a turning pan, its stop 8 fails: the pan stop 5 still goes out", throwsOn(() -> m.up(19))
+        ok("UP released over a turning pan, its stop 8 fails: the pan stop 5 still goes out", throwsOn(() -> m.up(Way.UP))
                 && h.log.equals(List.of("fail(8)", "pantiltElectricMove(5,0.0)")) && m.headMoving());
         h.failStops = 1;
         h.log.clear();
@@ -443,6 +439,12 @@ public final class Rs30RowsTest {
                         "setKstPrepare(false,1)")));
     }
 
+    /** The arrow is up; true, for the middle of a check. */
+    static boolean up(PanTiltMove m, Way way) throws Exception {
+        m.up(way);
+        return true;
+    }
+
     interface Step { void run() throws Exception; }
 
     static boolean throwsOn(Step s) {
@@ -452,23 +454,5 @@ public final class Rs30RowsTest {
         } catch (Exception e) {
             return true;
         }
-    }
-
-    /** review P3-3: at most one repeat waits for the HAL thread, so the UP's stop never queues behind a backlog. */
-    static void repeatGate() {
-        RepeatGate g = new RepeatGate();
-        ok("a first DOWN is posted", g.offer(0) && g.waiting() == 1);
-        ok("a repeat while a press waits is dropped", !g.offer(1) && !g.offer(2) && g.waiting() == 1);
-        g.taken();
-        ok("the press started: the next repeat is posted, one at a time", g.offer(3) && !g.offer(4) && g.waiting() == 1);
-        ok("a first DOWN of another key is always posted, also while a repeat waits", g.offer(0) && g.waiting() == 2);
-        g.taken();
-        ok("a repeat while any press waits is dropped", !g.offer(5) && g.waiting() == 1);
-        g.taken();
-        ok("all presses ran: nothing waits, a repeat is posted again", g.waiting() == 0 && g.offer(6));
-        g.taken();
-        int posted = 0;
-        for (int r = 1; r <= 40; r++) if (g.offer(r)) posted++;
-        ok("40 repeats while the HAL is stuck: one posted", posted == 1 && g.waiting() == 1);
     }
 }

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the projector app on Gradle (docs/TESTING.md): ./gradlew :LumenProjector:check
 //   test             JUnit 5 + Truth: the moving parts of the MT9681 family against a vendor that loses or refuses calls:
-//                    LensShiftTest (held arrows, counted steps, the ends), LensFollowTest (what the picture of the lens shows),
-//                    LensStepsTest (the network API), PanTiltMoveTest (the head), GeometryOwedTest (a page whose process died)
+//                    X50ZoomTest (the zoom screen), LensShiftTest (held arrows, counted steps, the ends), LensFollowTest (what the picture
+//                    of the lens shows), LensStepsTest (the network API), PanTiltMoveTest (the head), GeometryOwedTest (a page whose
+//                    process died)
 //                    geometry (core/geometry): the rules of keystone, zoom and motors, all plain Java; CornerSessionTest: the four corners against
-//                    a projector that refuses, loses or changes them
+//                    a projector that refuses, loses or changes them; ZoomSessionTest, ZoomStepsTest: the same for the zoom, with and without
+//                    its screen
 //                    StereoRunTest: 3D from the pick to the end of its video
 //                    AkPatternSpecTest: the unit of the corners that the vendor reports for the auto keystone pattern
 //                    TileActionTest: when a tile of Lumen Home is not run; ManifestTest: what each app declares for the menu and for
@@ -35,9 +37,10 @@
 //                    ModuleMenuRowsTest: the rows of a Store module in a menu that is built again
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
-//                    GeometryActivityTest: when a page of the MT9681 family may open, and how long it has the motors; X50CardsTest: the calls of
-//                    its corners and its rotation; FocusPanelTest: its manual focus
-//                    CornerPanelTest, RotatePanelTest, FocusCardTest: the keys of these three cards, the same on every projector
+//                    X50CardsTest: the calls of the corners and the rotation of the MT9681 family, when its pages may open, and how its lens
+//                    stops; FocusPanelTest: its manual focus
+//                    CornerPanelTest, RotatePanelTest, FocusCardTest, ZoomPanelTest: the keys of these cards on every projector
+//                    CornerViewTest, ZoomStageTest: their pictures and words in every language
 //                    X50VoiceTest: the mic key of the MT9681 family; RecentsActivityTest: the long press of Home; HomeRowsTest: the home
 //                    screen and the recent apps in the menu; CastOffTest: Google's Cast receiver
 // The other suites run from core/test and host/activity/test (their run.sh).
@@ -53,9 +56,9 @@ val plain = modules.map { it.resolve("src") }.filter { it.isDirectory }
 // the sequences of the MT9681 family name its picture and HDMI tables, which are in the shared modules
 lumen.classes("main", listOf("apps/LumenProjector/host/activity/src", "apps/LumenProjector/core/src",
     "vendors/xgimi/hal/mt9681-aidl/src").map(lumen.gsi::resolve) + plain, "org/lumen/menu/LensPulse.java",
-    *listOf("DirectLens", "GeometryOwed", "LensFollow", "LensHold", "LensOpen", "PanTiltMove", "Sequences", "Zoom")
+    *listOf("GeometryOwed", "LensFollow", "LensHold", "PanTiltMove", "Sequences", "X50Move", "X50Zoom")
         .map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),
-    *listOf("CornerSession", "GeometryOwner", "HeldMotor", "OwedCalls", "Placement", "Way", "ZoomScale").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
+    *listOf("CornerSession", "GeometryOwner", "HeldMotor", "OwedCalls", "Placement", "Way", "ZoomScale", "ZoomSession", "ZoomSteps").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
     "org/lumen/projector/home/TileAction.java", "org/lumen/projector/display/StereoRun.java",
     "org/lumen/projector/ak/AkPatternSpec.java")
 
@@ -102,7 +105,7 @@ lumen.androidClasses(plain + core.resolve("src")
     "org/lumen/projector/panel/PlacementRows.java", "org/lumen/projector/geometry/OwedStore.java", "org/lumen/projector/App.java", "org/lumen/projector/BootReceiver.java", "org/lumen/projector/home/PanelRequestReceiver.java",
     "org/lumen/x50/projector/SourceReceiver.java", "org/lumen/x50/projector/X50Serial.java",
     "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/X50KeySleep.java",
-    "org/lumen/x50/projector/GeometryActivity.java", "org/lumen/x50/projector/X50Corners.java", "org/lumen/x50/projector/X50Rotation.java", "org/lumen/projector/panel/CornerPanel.java", "org/lumen/x50/projector/Gmpf.java", "org/lumen/x50/projector/KeyReceiver.java",
+    "org/lumen/projector/panel/ZoomPanel.java", "org/lumen/x50/projector/X50Card.java", "org/lumen/x50/projector/X50Corners.java", "org/lumen/x50/projector/X50Rotation.java", "org/lumen/projector/panel/CornerPanel.java", "org/lumen/x50/projector/Gmpf.java", "org/lumen/x50/projector/KeyReceiver.java",
     "org/lumen/x50/projector/X50VendorEvents.java", "org/lumen/projector/power/OtaStateReceiver.java", "org/lumen/projector/home/HomeScreens.java", "org/lumen/projector/sys/AndroidBoot.java",
     "org/lumen/projector/panel/GameMenuIo.java", "org/lumen/x50/projector/X50GameMenu.java",
     *listOf("AltitudeGmpf", "BoostGmpf", "ZoomGmpf").map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),

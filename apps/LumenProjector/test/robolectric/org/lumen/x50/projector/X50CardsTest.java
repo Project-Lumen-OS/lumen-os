@@ -3,11 +3,16 @@ package org.lumen.x50.projector;
 
 import static com.google.common.truth.Truth.assertThat;
 import static org.junit.Assert.assertThrows;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Application;
+import android.os.Handler;
 
 import java.io.IOException;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -21,14 +26,19 @@ import org.lumen.projector.geometry.CardVendor;
 import org.lumen.projector.geometry.CornerSession;
 import org.lumen.projector.geometry.Corners;
 import org.lumen.projector.geometry.CornersIo;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.OwedCalls;
 import org.lumen.projector.geometry.Way;
+import org.lumen.projector.geometry.ZoomIo;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.util.ReflectionHelpers;
 
-/** What the cards of the corners and of the rotation send to an MT9681 vendor: the stock's calls in the stock's order. */
+/** What the cards of the corners and of the rotation send to an MT9681 vendor, the stock's calls in the stock's order, and how the motors behind the cards stop. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class})
 public final class X50CardsTest implements InvocationHandler {
@@ -201,5 +211,44 @@ public final class X50CardsTest implements InvocationHandler {
         assertThat(r.close("rotation", false)).isFalse();
         assertThat(GeometryOwed.owed(GeometryOwed.SCREEN)).isTrue();
         assertThat(GeometryOwed.owed(GeometryOwed.MOVE_AK)).isFalse();
+    }
+
+    // ------------------------------------------------------------------ the motors behind the cards
+
+    /** The vendor has no end of its own for a held arrow: a key up that never came is replaced by the timer. */
+    @Test public void aLensWhoseKeyUpNeverCameIsStoppedByItsTimer() {
+        X50Zoom zoom = new X50Zoom(vendor(ZoomHal.class), line -> { });
+        zoom.timer(X50Card.motor(zoom.motor(), "lens shift", zoom::timeUp)::arm);
+        X50Card<ZoomIo> card = new X50Card<>(zoom);
+        ShadowLooper thread = shadowOf(((Handler) ReflectionHelpers.getStaticField(X50Card.class, "HAL")).getLooper());
+        card.run(io -> io.shift().press(Way.UP, false));
+        thread.idle();
+        sent();
+        for (int i = 0; i < 5; i++) {
+            thread.idleFor(Duration.ofMillis(500));
+            card.run(io -> io.shift().press(Way.UP, true));
+            thread.idle();
+        }
+        assertThat(sent()).isEmpty();
+        lost.add("shiftMove[5]");
+        thread.idleFor(Duration.ofMillis(750));
+        assertThat(sent()).containsExactly("shiftMove[5]");
+        lost.clear();
+        thread.idleFor(Duration.ofMillis(250));
+        assertThat(sent()).containsExactly("shiftMove[5]", "shiftCompensation").inOrder();
+        thread.idleFor(Duration.ofMillis(60_000));
+        assertThat(sent()).isEmpty();
+    }
+
+    @Test public void noPageOpensUnderAnAutoKeystoneOrAMovingLens() {
+        Application app = RuntimeEnvironment.getApplication();
+        assertThat(X50Card.refused(app)).isFalse();
+        GeometryOwner.keystone(() -> true);
+        assertThat(X50Card.refused(app)).isTrue();
+        GeometryOwner.keystone(() -> false);
+        GeometryOwner.take(GeometryOwner.Tool.MEMORY, this);
+        assertThat(X50Card.refused(app)).isTrue();
+        GeometryOwner.closed(this);
+        assertThat(X50Card.refused(app)).isFalse();
     }
 }

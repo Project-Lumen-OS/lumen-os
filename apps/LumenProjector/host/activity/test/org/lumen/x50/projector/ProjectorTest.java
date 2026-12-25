@@ -313,7 +313,7 @@ public final class ProjectorTest {
         }
         /** ai-mode-stock: the app's own write handed to the stock AI picture quality (X50AiPq on the device). */
         @Override public void pictureModeWritten(int id) { log.add("aiPq(" + id + ")"); }
-        // t20 zoom and lens shift (Zoom, LensHold): a vendor with optical 0..10, digital 0..6, a limit zone of 3
+        // t20 zoom and lens shift (LensSnapshot, LensHold): a vendor with optical 0..10, digital 0..6, a limit zone of 3
         int optMax = 10, digMin = 0, digMax = 6, opt = 3, dig = 0, limCount = 3, lim = 0, proMode = 0;
         /**
          * the vendor moves ONE step toward the asked one per call (libxgimi v1.3.44
@@ -334,7 +334,7 @@ public final class ProjectorTest {
         @Override public int[] zoomStep() { log.add("getCurrentZoomStep2()"); return new int[] {0, opt, dig}; }
         @Override public int[] zoomLimitStep() { log.add("GetCurrentZoomLimitStep()"); return new int[] {0, lim, 0}; }
         @Override public int zoomOptical(int s) {
-            if (s < 0 || s > Zoom.MAX_OPTICAL) throw new IllegalArgumentException("setOpticalZoomStep " + s);
+            if (s < 0 || s > 200) throw new IllegalArgumentException("setOpticalZoomStep " + s);
             log.add("setOpticalZoomStep(" + s + ")");
             if (s > optMax || lim != 0) return -1;
             if (s < opt && s < shiftLimitStep && (hallH != 0 || hallV != 0)) return -1;   // isZoomOutShiftLimit
@@ -343,14 +343,14 @@ public final class ProjectorTest {
             return 0;
         }
         @Override public int zoomDigital(int s) {
-            if (s < -Zoom.MAX_DIGITAL || s > Zoom.MAX_DIGITAL) throw new IllegalArgumentException("setDigitalZoomStep " + s);
+            if (s < -200 || s > 200) throw new IllegalArgumentException("setDigitalZoomStep " + s);
             log.add("setDigitalZoomStep(" + s + ")");
             if (s < digMin || s > digMax) return -1;
             if (!zoomStuck) dig += Integer.signum(s - dig);
             return 0;
         }
         @Override public int zoomLimit(int s) {
-            if (s < -Zoom.MAX_LIMIT || s > 0) throw new IllegalArgumentException("SetOpticalZoomLimitStep " + s);
+            if (s < -16 || s > 0) throw new IllegalArgumentException("SetOpticalZoomLimitStep " + s);
             log.add("SetOpticalZoomLimitStep(" + s + ")");
             if (opt != 0 || s < -limCount) return -1;
             if (!zoomStuck) lim += Integer.signum(s - lim);
@@ -425,13 +425,9 @@ public final class ProjectorTest {
         }
         @Override public boolean shiftKstAlgInfo() {
             log.add("setTiltShiftKstAlgInfo()");
-            if (failScreenOpen) throw new IllegalStateException("vendor refused");
             return true;
         }
-        @Override public void shiftPage(boolean on) {
-            log.add("getUitiltShiftSwithStatus(" + on + ")");
-            if (failScreenOpen) throw new IllegalStateException("vendor refused");
-        }
+        @Override public void shiftPage(boolean on) { log.add("getUitiltShiftSwithStatus(" + on + ")"); }
         String[] shiftAt = {"0,0", "0,0"};
         @Override public String shiftPosition(int o) {
             log.add("getTiltShiftMovePositionPercentage(" + o + ")");
@@ -444,11 +440,8 @@ public final class ProjectorTest {
         @Override public boolean pushPullScreenState(int s) {
             if (s != 0 && s != 1) throw new IllegalArgumentException("setPushPullScreenState " + s);
             log.add("setPushPullScreenState(" + s + ")");
-            if (failScreenOpen) throw new IllegalStateException("vendor refused");
             return true;
         }
-        /** LensOpen: the three lens shift calls of the screen opening (147, 104, 112) throw. */
-        boolean failScreenOpen;
     }
 
     public static void main(String[] a) throws Exception {
@@ -460,11 +453,7 @@ public final class ProjectorTest {
         stockT14();
         pictureT14();
         angleWatchT14();
-        zoomT20();
-        zoomX50Ultra();
-        directLens();
         focusPulse();
-        lensOpen();
         lensT20();
         argSpecT20();
         irisRange(app);
@@ -1241,295 +1230,7 @@ public final class ProjectorTest {
         }
         return out;
     }
-    // ------------------------------------------------------------------ t20 zoom (stock ZoomStateView)
-    static final List<String> OPEN_READS = List.of("getZoomStepRange()", "getCurrentZoomStep2()", "zoomControl(12,10)",
-            "GetCurrentZoomLimitStep()", "zoomControl(11,10)", "zoomControl(18,1)");
-
-    static List<String> openLog() {
-        List<String> l = new ArrayList<>();
-        l.add("zoomStart(0)");
-        l.addAll(OPEN_READS);
-        return l;
-    }
-
-    static void zoomT20() throws Exception {
-        Fake f = new Fake();
-        Zoom z = new Zoom(f);
-        z.open();
-        ok("zoom open: zoomStart(0) then the stock reads (97, 98, 63(12,10), 190, 63(11,10), 63(18,1))", f.log.equals(openLog()));
-        ok("zoom ready, dial 0..19 (limit 3 + optical 10 + digital 6), optical 3 at position 6",
-                z.ready() && z.max() == 19 && z.position() == 6);
-        ok("stock ratios: 125 -> 1.25, 100 -> 1.0", z.endRatio() == 1.25f && z.startRatio() == 1.0f);
-        ok("ratio rules: end <= 100 -> 1.25, > 400 -> 4.0, start <= 0 -> 1.0",
-                Zoom.ratio(90, true) == 1.25f && Zoom.ratio(500, true) == 4.0f && Zoom.ratio(0, false) == 1.0f
-                        && Zoom.ratio(150, false) == 1.5f);
-        f.log.clear();
-        z.open();
-        List<String> again = new ArrayList<>();
-        again.add("zoomFinish(0)");
-        again.addAll(openLog());
-        ok("zoom reopen: zoomFinish(0) first (stock initZoom(true))", f.log.equals(again));
-        f.log.clear();
-        ok("LEFT in the optical part: setKstPrepare(true, 2) first, reads, setOpticalZoomStep(opt + 1), reads",
-                z.step(1) == ZoomResult.MOVED && f.opt == 4 && f.log.get(0).equals("setKstPrepare(true,2)")
-                        && f.log.contains("setOpticalZoomStep(4)") && f.log.indexOf("setOpticalZoomStep(4)") > f.log.indexOf("getCurrentZoomStep2()"));
-        f.log.clear();
-        ok("second key: no second setKstPrepare", z.step(-1) == ZoomResult.MOVED && f.opt == 3
-                && !f.log.contains("setKstPrepare(true,2)") && f.log.contains("setOpticalZoomStep(3)"));
-        for (int k = 0; k < 3; k++) z.step(-1);
-        ok("RIGHT down to optical 0", f.opt == 0 && f.lim == 0 && z.position() == 3);
-        f.log.clear();
-        ok("RIGHT at optical 0 enters the limit zone: SetOpticalZoomLimitStep(-1), no 95", z.step(-1) == ZoomResult.MOVED
-                && f.lim == -1 && f.log.contains("SetOpticalZoomLimitStep(-1)") && !f.log.toString().contains("setOpticalZoomStep"));
-        z.step(-1);
-        z.step(-1);
-        ok("limit zone to -3 = position 0", f.lim == -3 && z.position() == 0);
-        f.log.clear();
-        ok("RIGHT at position 0: the biggest picture, nothing sent", z.step(-1) == ZoomResult.AT_MAX
-                && !f.log.toString().contains("setOpticalZoomStep") && !f.log.toString().contains("SetOpticalZoomLimitStep")
-                && !f.log.toString().contains("setDigitalZoomStep"));
-        f.log.clear();
-        ok("LEFT in the limit zone: SetOpticalZoomLimitStep(limit + 1)", z.step(1) == ZoomResult.MOVED && f.lim == -2
-                && f.log.contains("SetOpticalZoomLimitStep(-2)"));
-        z.step(1);
-        z.step(1);
-        f.log.clear();
-        ok("LEFT at limit 0: the optical step again", z.step(1) == ZoomResult.MOVED && f.opt == 1
-                && f.log.contains("setOpticalZoomStep(1)"));
-        while (f.opt < 10) z.step(1);
-        f.log.clear();
-        ok("LEFT at optical max: setDigitalZoomStep(dig + 1), no 95 beyond the range", z.step(1) == ZoomResult.MOVED
-                && f.dig == 1 && f.log.contains("setDigitalZoomStep(1)") && !f.log.contains("setOpticalZoomStep(11)"));
-        while (f.dig < 6) z.step(1);
-        ok("digital end = the last position", z.position() == z.max());
-        f.log.clear();
-        ok("LEFT at the end: the smallest picture, nothing sent", z.step(1) == ZoomResult.AT_MIN
-                && !f.log.toString().contains("setDigitalZoomStep") && !f.log.toString().contains("setOpticalZoomStep"));
-        f.log.clear();
-        ok("RIGHT in the digital part: setDigitalZoomStep(dig - 1)", z.step(-1) == ZoomResult.MOVED && f.dig == 5
-                && f.log.contains("setDigitalZoomStep(5)"));
-        ok("zoom: after a key setKstPrepare(false, 2) is owed (GeometryOwed)", GeometryOwed.owed(GeometryOwed.prepare(2)));
-        f.log.clear();
-        z.hide();
-        ok("page hide after a key: setKstPrepare(false, 2) only", f.log.equals(List.of("setKstPrepare(false,2)")));
-        ok("zoom: nothing owed after the hide", !GeometryOwed.owed(GeometryOwed.prepare(2)));
-        f.log.clear();
-        z.hide();
-        ok("page hide again: nothing", f.log.isEmpty());
-        f.log.clear();
-        z.close();
-        ok("close after an optical change: 98 read, getShiftProfessionalMode, autoFocus(47), zoomFinish(0)",
-                f.log.equals(List.of("getCurrentZoomStep2()", "getShiftProfessionalMode()", "autoFocus(47)", "zoomFinish(0)")));
-        f.log.clear();
-        z.close();
-        ok("close twice: nothing", f.log.isEmpty());
-        // the next screen of the same Zoom (LensActivity keeps one for the process): its own entry position, so a screen
-        // left at once after an earlier screen moved the lens starts no autofocus (stock: a new ZoomStateView per
-        // window, isOpticalCurStep taken when it is attached; a tester's X50 beta32: autofocus after every zoom screen)
-        z.open();
-        f.log.clear();
-        z.close();
-        ok("the next screen, left without a key: 98 read, no auto focus, zoomFinish(0)",
-                f.log.equals(List.of("getCurrentZoomStep2()", "zoomFinish(0)")));
-        z.open();
-        while (f.dig > 0) z.step(-1);
-        int before = f.opt;
-        z.step(-1);
-        ok("the next screen: one optical step back", f.opt == before - 1);
-        f.log.clear();
-        z.close();
-        ok("the next screen with an optical step: auto focus again", f.log.contains("autoFocus(47)"));
-
-        Fake g = new Fake();
-        Zoom y = new Zoom(g);
-        y.open();
-        y.step(1);
-        y.step(-1);
-        g.log.clear();
-        y.close();
-        ok("close with the optical position as at open: no auto focus; prepare off after zoomFinish (stock release)",
-                g.log.equals(List.of("getCurrentZoomStep2()", "zoomFinish(0)", "setKstPrepare(false,2)")));
-        Fake p = new Fake();
-        Zoom x = new Zoom(p);
-        x.open();
-        x.step(1);
-        p.proMode = 1;
-        p.log.clear();
-        x.close();
-        ok("professional shift mode 1: no auto focus", !p.log.contains("autoFocus(47)") && p.log.contains("zoomFinish(0)"));
-
-        Fake b = new Fake();
-        b.optMax = Zoom.MAX_OPTICAL + 1;
-        Zoom w = new Zoom(b);
-        w.open();
-        b.log.clear();
-        ok("an optical range past the bound: not ready, a key sends no step", !w.ready() && w.step(1) == ZoomResult.UNKNOWN
-                && !b.log.toString().contains("setOpticalZoomStep") && !b.log.toString().contains("setDigitalZoomStep"));
-        Fake b2 = new Fake();
-        b2.optMax = Zoom.MAX_OPTICAL;
-        Zoom w2 = new Zoom(b2);
-        w2.open();
-        ok("an optical range at the bound: ready", w2.ready() && w2.max() == 3 + Zoom.MAX_OPTICAL + 6);
-        Fake c = new Fake();
-        c.lim = -5;
-        Zoom v = new Zoom(c);
-        v.open();
-        ok("a limit read past the 63(12,10) count: not ready", !v.ready());
-        Fake d = new Fake();
-        Zoom u = new Zoom(d);
-        ok("a key without a session: nothing sent", u.step(1) == ZoomResult.UNKNOWN && d.log.isEmpty());
-        boolean threw = false;
-        try {
-            u.step(2);
-        } catch (IllegalArgumentException e) {
-            threw = true;
-        }
-        ok("zoom direction other than +-1 refused", threw);
-        Fake e2 = new Fake();
-        e2.limCount = 0;
-        e2.opt = 0;
-        Zoom t = new Zoom(e2);
-        t.open();
-        e2.log.clear();
-        ok("no limit count: 190 never read, RIGHT at optical 0 = the biggest picture", !e2.log.contains("GetCurrentZoomLimitStep()")
-                && t.position() == 0 && t.step(-1) == ZoomResult.AT_MAX && !e2.log.toString().contains("LimitStep("));
-        ok("stock debounce 220 ms", Zoom.DEBOUNCE_MS == 220);
-    }
-
-    /**
-     * The zoom page with the reads of the X50 Ultra on Lumen x50-1.0.10-beta4 (2026-11-14, read only over adb service
-     * call): 97 getZoomStepRange = optical 0..94, digital 0..40, 98 getCurrentZoomStep2 = optical 37, digital 0,
-     * 63(12, 10) = 1, 190 GetCurrentZoomLimitStep = 0, 63(11, 10) = 207, 63(18, 1) = 0. The optical bound 64 of beta3
-     * and beta4 left this page not ready ("not available now"), so no key sent anything.
-     */
-    static void zoomX50Ultra() throws Exception {
-        Fake f = new Fake();
-        f.optMax = 94;
-        f.digMax = 40;
-        f.opt = 37;
-        f.limCount = 1;
-        f.endRead = 207;
-        f.startRead = 0;
-        Zoom z = new Zoom(f);
-        z.open();
-        ok("X50 Ultra: zoomStart(0) then the stock reads", f.log.equals(openLog()));
-        ok("X50 Ultra: ready, dial 0..135 (limit 1 + optical 94 + digital 40), optical 37 at position 38",
-                z.ready() && z.problem() == null && z.max() == 135 && z.position() == 38);
-        ok("X50 Ultra ratios 1.00x .. 2.07x", z.startRatio() == 1.0f && z.endRatio() == 2.07f);
-        f.log.clear();
-        ok("X50 Ultra LEFT: setKstPrepare(true, 2), then 95 setOpticalZoomStep(38)", z.step(1) == ZoomResult.MOVED
-                && f.log.get(0).equals("setKstPrepare(true,2)") && f.log.contains("setOpticalZoomStep(38)") && f.opt == 38);
-        f.log.clear();
-        ok("X50 Ultra RIGHT: 95 setOpticalZoomStep(37)", z.step(-1) == ZoomResult.MOVED
-                && f.log.contains("setOpticalZoomStep(37)") && f.opt == 37);
-        for (int k = 0; k < 100 && f.opt < 64; k++) z.step(1);
-        f.log.clear();
-        ok("X50 Ultra LEFT past 64: 95 setOpticalZoomStep(65)", z.step(1) == ZoomResult.MOVED
-                && f.log.contains("setOpticalZoomStep(65)") && f.opt == 65);
-        for (int k = 0; k < 100 && f.opt < 94; k++) z.step(1);
-        f.log.clear();
-        ok("X50 Ultra LEFT at optical 94: 96 setDigitalZoomStep(1), no 95", z.step(1) == ZoomResult.MOVED
-                && f.dig == 1 && f.log.contains("setDigitalZoomStep(1)") && !f.log.toString().contains("setOpticalZoomStep"));
-        for (int k = 0; k < 100 && f.dig < 40; k++) z.step(1);
-        f.log.clear();
-        ok("X50 Ultra LEFT at digital 40: the smallest picture, nothing sent", z.position() == z.max()
-                && z.step(1) == ZoomResult.AT_MIN && !f.log.toString().contains("ZoomStep("));
-        for (int k = 0; k < 200 && z.position() > 1; k++) z.step(-1);
-        f.log.clear();
-        ok("X50 Ultra RIGHT at optical 0: 189 SetOpticalZoomLimitStep(-1), the biggest picture next",
-                z.step(-1) == ZoomResult.MOVED && f.lim == -1 && f.log.contains("SetOpticalZoomLimitStep(-1)")
-                        && z.position() == 0 && z.step(-1) == ZoomResult.AT_MAX);
-    }
-
-    // ------------------------------------------------------------------ the network API's lens steps
-
-    /** The zoom and lens shift steps (DirectLens): the zoom and lens shift screen's own session for N presses and BACK. */
-    static void directLens() throws Exception {
-        List<Long> slept = new ArrayList<>();
-        org.lumen.menu.LensPulse.Sleeper rec = slept::add;
-        List<String> open = new ArrayList<>(List.of("setPushPullScreenState(1)", "setTiltShiftKstAlgInfo()",
-                "getUitiltShiftSwithStatus(false)"));
-        open.addAll(openLog());
-        // zoom: two presses of LEFT (smaller), then the close with its autofocus after the optical change
-        Fake f = new Fake();
-        Zoom z = new Zoom(f);
-        DirectLens d = new DirectLens(f, z, new LensOpen(f, z), new LensHold(f), rec);
-        org.lumen.menu.ProjectorFeatures.Result r = d.zoom("smaller", 2);
-        List<String> tail = List.of("getCurrentZoomStep2()", "getShiftProfessionalMode()", "autoFocus(47)", "zoomFinish(0)",
-                "setKstPrepare(false,2)", "setPushPullScreenState(0)");
-        ok("API zoom smaller x2: the screen's open, two optical steps, the close with 47, zoomFinish, 185(false, 2), 147(0)",
-                r.kind == org.lumen.menu.ResultKind.DONE && f.opt == 5 && f.log.subList(0, open.size()).equals(open)
-                        && f.log.indexOf("setOpticalZoomStep(4)") > f.log.indexOf("setKstPrepare(true,2)")
-                        && f.log.indexOf("setOpticalZoomStep(5)") > f.log.indexOf("setOpticalZoomStep(4)")
-                        && java.util.Collections.frequency(f.log, "setKstPrepare(true,2)") == 1
-                        && f.log.subList(f.log.size() - tail.size(), f.log.size()).equals(tail) && d.problems().isEmpty());
-        ok("API zoom: one press per 220 ms as the screen's debounce", slept.equals(List.of(Zoom.DEBOUNCE_MS)));
-        f.log.clear();
-        slept.clear();
-        ok("API zoom bigger x1: 95 setOpticalZoomStep(4)", d.zoom("bigger", 1).kind == org.lumen.menu.ResultKind.DONE
-                && f.opt == 4 && f.log.contains("setOpticalZoomStep(4)") && slept.isEmpty());
-        // at the end of the dial: nothing moves, AT_END, the session still closes
-        Fake e = new Fake();
-        e.opt = e.optMax;
-        e.dig = e.digMax;
-        Zoom ze = new Zoom(e);
-        r = new DirectLens(e, ze, new LensOpen(e, ze), new LensHold(e), rec).zoom("smaller", 3);
-        ok("API zoom at the smallest picture: at_end, no zoom call, the close and 147(0) still go",
-                r.kind == org.lumen.menu.ResultKind.REFUSED && "at_end".equals(r.reason) && !e.log.toString().contains("ZoomStep(")
-                        && e.log.contains("zoomFinish(0)") && e.log.get(e.log.size() - 1).equals("setPushPullScreenState(0)"));
-        // a dial that cannot be read: nothing moves, failed, the session closes
-        Fake u = new Fake();
-        u.dig = 9;
-        Zoom zu = new Zoom(u);
-        DirectLens du = new DirectLens(u, zu, new LensOpen(u, zu), new LensHold(u), rec);
-        r = du.zoom("bigger", 1);
-        ok("API zoom with an unreadable dial: failed, no step, closed", r.kind == org.lumen.menu.ResultKind.FAILED
-                && !u.log.toString().contains("ZoomStep(") && u.log.contains("zoomFinish(0)") && !du.problems().isEmpty());
-        Fake n = new Fake();
-        Zoom zn = new Zoom(n);
-        ok("API zoom: an unknown direction sends nothing", new DirectLens(n, zn, new LensOpen(n, zn), new LensHold(n), rec)
-                .zoom("in", 1).kind == org.lumen.menu.ResultKind.FAILED && n.log.isEmpty());
-        ok("API zoom: words", DirectLens.zoomDir("bigger") == -1 && DirectLens.zoomDir("smaller") == 1 && DirectLens.zoomDir(null) == 0);
-
-        // lens shift: the shift page, two short presses of UP (400 ms each, 150 ms apart), then the close
-        Fake s = new Fake();
-        Zoom zs = new Zoom(s);
-        slept.clear();
-        r = new DirectLens(s, zs, new LensOpen(s, zs), new LensHold(s), rec).shift("up", 2);
-        List<String> want = new ArrayList<>(open);
-        want.addAll(List.of("getUitiltShiftSwithStatus(true)", "getProjectorPutMode()", "getTiltShiftMovePositionPercentage(0)",
-                "getTiltShiftMovePositionPercentage(1)", "getTiltShiftMoveStatus(0)", "getTiltShiftMoveStatus(1)",
-                "setKstPrepare(true,1)", "getProjectorPutMode()",
-                "setTiltShiftMove(1,0.0)", "setTiltShiftMove(5,0.0)", "setTiltShiftCompensation()", "getProjectorPutMode()",
-                "setTiltShiftMove(1,0.0)", "setTiltShiftMove(5,0.0)", "setTiltShiftCompensation()", "getCurrentZoomStep2()",
-                "zoomFinish(0)", "setKstPrepare(false,1)", "setPushPullScreenState(0)"));
-        ok("API shift up x2: the screen's open, the shift page, where the lens stands, two presses with their stops, the close", r.kind
-                == org.lumen.menu.ResultKind.DONE && s.log.equals(want));
-        ok("API shift: each press held 400 ms, 150 ms apart", slept.equals(List.of(org.lumen.menu.LensPulse.SHIFT_MS,
-                org.lumen.menu.LensPulse.GAP_MS, org.lumen.menu.LensPulse.SHIFT_MS)));
-        Fake c = new Fake();
-        c.put = 1;
-        Zoom zc = new Zoom(c);
-        new DirectLens(c, zc, new LensOpen(c, zc), new LensHold(c), rec).shift("left", 1);
-        ok("API shift on a ceiling mount: the picture's left is the stock RIGHT move (4)", c.log.contains("setTiltShiftMove(4,0.0)")
-                && !c.log.contains("setTiltShiftMove(3,0.0)"));
-        Fake b = new Fake();
-        b.shiftFailMove = true;
-        Zoom zb = new Zoom(b);
-        DirectLens db = new DirectLens(b, zb, new LensOpen(b, zb), new LensHold(b), rec);
-        r = db.shift("down", 3);
-        ok("API shift refused by the vendor: failed after one press, its stop sent, the close still goes",
-                r.kind == org.lumen.menu.ResultKind.FAILED && java.util.Collections.frequency(b.log, "setTiltShiftMove(2,0.0)") == 1
-                        && b.log.contains("setTiltShiftMove(5,0.0)") && b.log.get(b.log.size() - 1).equals("setPushPullScreenState(0)")
-                        && !db.problems().isEmpty());
-        Fake k = new Fake();
-        Zoom zk = new Zoom(k);
-        ok("API shift: an unknown direction sends nothing", new DirectLens(k, zk, new LensOpen(k, zk), new LensHold(k), rec)
-                .shift("north", 1).kind == org.lumen.menu.ResultKind.FAILED && k.log.isEmpty());
-        ok("API shift: words", DirectLens.shiftKey("up") == Way.UP && DirectLens.shiftKey("down") == Way.DOWN
-                && DirectLens.shiftKey("left") == Way.LEFT && DirectLens.shiftKey("right") == Way.RIGHT
-                && DirectLens.shiftKey(null) == null);
-    }
+    // ------------------------------------------------------------------ the network API's focus steps
 
     /** The focus steps (Focuser.pulse over HeldMotor): the stock settings' pulse, 1 or 0, 400 ms, 2, no 17. */
     static void focusPulse() throws Exception {
@@ -1599,57 +1300,6 @@ public final class ProjectorTest {
     }
 
     // ------------------------------------------------------------------ t20 lens shift (stock TiltShiftLensViewModel)
-    /** LensOpen: the screen opening, every stock call on its own (stock gmpf wrappers return a default on failure). */
-    static void lensOpen() throws Exception {
-        Fake f = new Fake();
-        Zoom z = new Zoom(f);
-        LensOpen s = new LensOpen(f, z);
-        ok("lens screen before any open: nothing to leave", s.leave() == null && f.log.isEmpty() && !s.onVendor());
-        List<String> failed = s.open();
-        List<String> first = new ArrayList<>(List.of("setPushPullScreenState(1)", "setTiltShiftKstAlgInfo()",
-                "getUitiltShiftSwithStatus(false)"));
-        first.addAll(openLog());
-        ok("lens screen open: 147(1), 104, 112(false), then the zoom page", failed.isEmpty() && f.log.equals(first)
-                && z.ready() && z.problem() == null && s.onVendor());
-        f.log.clear();
-        s.open();
-        List<String> again = new ArrayList<>(List.of("getUitiltShiftSwithStatus(false)", "zoomFinish(0)"));
-        again.addAll(openLog());
-        ok("lens screen back in front: no second 147(1) / 104, the zoom page again", f.log.equals(again));
-        f.log.clear();
-        ok("lens screen leaves: 147(0) once", s.leave() == null && f.log.equals(List.of("setPushPullScreenState(0)"))
-                && !s.onVendor());
-        f.log.clear();
-        ok("lens screen leaves twice: nothing", s.leave() == null && f.log.isEmpty());
-
-        Fake g = new Fake();
-        g.failScreenOpen = true;
-        Zoom y = new Zoom(g);
-        LensOpen t = new LensOpen(g, y);
-        List<String> bad = t.open();
-        ok("lens shift calls refused: the zoom page still opens and is ready", y.ready() && y.session()
-                && g.log.containsAll(openLog()) && g.log.indexOf("zoomStart(0)") > g.log.indexOf("getUitiltShiftSwithStatus(false)"));
-        ok("lens shift calls refused: each failure is named for the log", bad.size() == 3
-                && bad.get(0).startsWith("setPushPullScreenState(1): ") && bad.get(1).startsWith("setTiltShiftKstAlgInfo: ")
-                && bad.get(2).startsWith("getUitiltShiftSwithStatus(false): "));
-        g.log.clear();
-        String left = t.leave();
-        ok("147(0) refused at close: named, sent once", left != null && left.startsWith("setPushPullScreenState(0): ")
-                && g.log.equals(List.of("setPushPullScreenState(0)")) && t.leave() == null);
-
-        Fake h = new Fake();
-        h.dig = 9;                                                   // outside the digital range 0..6
-        Zoom x = new Zoom(h);
-        new LensOpen(h, x).open();
-        ok("zoom reads out of range: not ready, the log names the read", !x.ready() && x.problem() != null
-                && x.problem().startsWith("98 step [0, 3, 9] outside 97 range"));
-        Fake k = new Fake();
-        k.lim = 1;
-        Zoom w = new Zoom(k);
-        w.open();
-        ok("limit position out of range: not ready, the log names 190", !w.ready() && "190 limit 1 of 3".equals(w.problem()));
-    }
-
     static void lensT20() throws Exception {
         ok("front (put 0 / 2): UP 1, DOWN 2, LEFT 3, RIGHT 4",
                 LensHold.direction(Way.UP, 0) == 1 && LensHold.direction(Way.DOWN, 0) == 2
@@ -1707,16 +1357,6 @@ public final class ProjectorTest {
         f.log.clear();
         ok("a move that fails half way still counts as moving and gets its stop", threw2 && h.moving() && h.stop()
                 && f.log.equals(List.of("setTiltShiftMove(5,0.0)", "setTiltShiftCompensation()")));
-        Fake r = new Fake();
-        r.digMin = 6;
-        r.digMax = 0;
-        r.dig = 6;
-        r.opt = 10;
-        Zoom q = new Zoom(r);
-        q.open();
-        r.log.clear();
-        ok("a reversed digital range has no digital steps: LEFT at the lens end sends nothing", q.step(1) == ZoomResult.AT_MIN
-                && !r.log.toString().contains("setDigitalZoomStep"));
     }
 
     // ------------------------------------------------------------------ t20 argument ranges (lumen-hal ArgSpec)
