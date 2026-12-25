@@ -15,6 +15,8 @@ import android.view.Display;
 
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 /** The Android side of {@link SignalState}: the main thread, the clock and the items no vendor has to be asked for. */
 final class SignalHost implements SignalState.Host {
@@ -35,6 +37,10 @@ final class SignalHost implements SignalState.Host {
     @Override public void later(Runnable r, long ms) {
         main.removeCallbacks(r);
         main.postDelayed(r, ms);
+    }
+
+    @Override public boolean await(CountDownLatch done, long ms) throws InterruptedException {
+        return done.await(ms, TimeUnit.MILLISECONDS);
     }
 
     @Override public String playback() { return PlaybackEvidence.current(app); }

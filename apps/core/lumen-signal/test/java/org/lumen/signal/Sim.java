@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
 import java.util.function.Consumer;
 
 /**
@@ -147,6 +148,9 @@ public final class Sim implements SignalState.Host, SignalReader, ReceiverReport
         queue.removeIf(t -> t.r == r);
         at(now + ms, r);
     }
+
+    /** The time of the wait has passed in {@link #post} already: no test sits out a real second for an answer that does not come. */
+    @Override public boolean await(CountDownLatch done, long ms) { return done.getCount() == 0; }
 
     @Override public String playback() { return film; }
 

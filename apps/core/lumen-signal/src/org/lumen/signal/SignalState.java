@@ -12,7 +12,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
@@ -46,6 +45,9 @@ public final class SignalState {
 
         /** Runs {@code r} on the state's thread in {@code ms}; an earlier call for the same one is dropped. */
         void later(Runnable r, long ms);
+
+        /** Another thread waits until {@code done}, {@code ms} at the longest; false = it is not. */
+        boolean await(CountDownLatch done, long ms) throws InterruptedException;
 
         /** The film that plays in the app in front now ({@code PlaybackEvidence}), null = none. */
         String playback();
@@ -258,7 +260,7 @@ public final class SignalState {
             out.set(v);
             done.countDown();
         }));
-        return done.await(waitMs, TimeUnit.MILLISECONDS) ? out.get() : late.get();
+        return host.await(done, waitMs) ? out.get() : late.get();
     }
 
     // ------------------------------------------------------------------ one step
