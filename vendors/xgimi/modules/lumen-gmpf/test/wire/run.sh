@@ -72,7 +72,7 @@ EOF
       z9x) for c in PanelRules RefusalReason KstGameLock Lamp3d; do echo "$S/projector/panel/$c.java"; done \
              >> "$T/srcs"; echo "$S/menu/ThreeDMode.java" >> "$T/srcs" ;;
       hb) echo "$S/menu/ThreeDMode.java" >> "$T/srcs" ;;
-      p6) { echo "$S/projector/panel/Play6MenuGates.java"; echo "$S/projector/game/GameState.java"; find "$S/menu" -maxdepth 1 -name '*.java'; } >> "$T/srcs" ;;
+      p6) { echo "$S/projector/panel/Play6MenuGates.java"; echo "$S/projector/game/GameState.java"; echo "$S/projector/geometry/Placement.java"; find "$S/menu" -maxdepth 1 -name '*.java'; } >> "$T/srcs" ;;
     esac
   fi
   [ "$MAIN" = P6WireTrace ] && echo "$HERE/P6Api.java" >> "$T/srcs"
