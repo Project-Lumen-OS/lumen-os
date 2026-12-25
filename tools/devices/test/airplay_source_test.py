@@ -40,7 +40,7 @@ def main():
                      "image-plan/gradle/apps.gradle.kts", "image-plan/src/main/kotlin/org/lumen/imageplan/appsource/Assembler.kt",
                      "image-plan/packaging-tasks/src/main/kotlin/org/lumen/gradle/apps/NativeLibraries.kt", "build-logic/build.gradle.kts", "gradlew",
                      "gradle/verification-metadata.xml",
-                     "apps/airplay/test/run.sh"):
+                     "apps/airplay/test/native/run.sh"):
             ok("source zip has " + need, need in names)
         # the sources of others are named by the commits that the repository really has
         links = subprocess.run(["git", "-C", G, "ls-tree", "HEAD", "apps/third_party/"], capture_output=True, text=True).stdout.split()

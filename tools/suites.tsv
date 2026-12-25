@@ -8,7 +8,6 @@
 # needs: - or a list with commas: headers, sdk, kernel, fonts, network, program:NAME, python:MODULE, file:PATH, env:VARIABLE. What this computer lacks is
 # named, and the suite does not run (with -PsuitesComplete=true, as on GitHub, that is an error unless the need is file, env or kernel). copy: the suite writes into the tree and gets a copy of it. room:GB is the most that a suite writes at a time, 1 if the row does not say it: it waits until so much of the disk is free.
 # name	kind	needs	command from the root of the tree
-airplay	test	program:c++	apps/airplay/test/run.sh
 airplay-native	test	program:c++	apps/airplay/test/native/run.sh
 airplay-ui	hand	-	apps/airplay/test/ui/run.sh
 apps-eyeguard	test	-	vendors/xgimi/apps/eyeguard/test/run.sh

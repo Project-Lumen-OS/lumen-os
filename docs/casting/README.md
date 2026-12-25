@@ -77,7 +77,8 @@ The receiver is GPL-3.0 (UxPlay). Every image that ships it must offer the Corre
 
 ## Tests
 
-- `sh apps/airplay/test/run.sh` (rules, model table, manifest wiring)
+- `./gradlew :airplay:check` (what the cards say, the model table), `sh apps/airplay/test/native/run.sh` (the sound and picture timing of the
+  receiver)
 - `./gradlew :miracast:check` (the protocol of the sink, its page, its question over a picture, its control provider)
 - `python3 tools/devices/test/airplay_source_test.py` (the source zip)
 - lumen-menu, HB menu, LumenProjector, RS30 image tests (snapshots carry the new tile and row)
