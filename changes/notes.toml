@@ -229,6 +229,31 @@ ru = "Меню сразу показывает то, что проектор и�
 short = ["The menu follows the projector at once.", "Меню сразу следует за проектором."]
 
 [[note]]
+id = "tiles-input-game"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei hb"
+from = "menu-rows-1226.md"
+en = "In the quick menu the Input tile shows what is on screen and its format, and the Game mode tile shows the mode."
+ru = "В быстром меню плитка входа показывает, что сейчас на экране и в каком формате, а плитка игрового режима показывает сам режим."
+
+[[note]]
+id = "screensaver-rows"
+day = "2026-12-26"
+for = "z9x hb rs20 t10"
+from = "menu-rows-1226.md"
+en = "The screensaver settings can be moved, hidden and put into the quick menu, like all others."
+ru = "Настройки заставки можно переставлять, скрывать и добавлять в быстрое меню, как все остальные."
+
+[[note]]
+id = "picture-strip"
+day = "2026-12-26"
+for = "z9x hb rs20 t10"
+from = "menu-rows-1226.md"
+en = "OK on a slider of the professional picture settings hides the menu and leaves a small strip, so you see the picture while you change it."
+ru = "Кнопка OK на ползунке профессиональных настроек изображения убирает меню и оставляет узкую полоску: картинку видно, пока вы её меняете."
+short = ["Picture settings on a small strip.", "Настройка картинки на узкой полоске."]
+
+[[note]]
 id = "voice-search"
 day = "2026-12-26"
 for = "all -jmgo"
