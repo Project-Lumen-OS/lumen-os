@@ -175,9 +175,9 @@ If the first input is a text with words, `hands` says which kind and which terms
 Only the function of such an editor gets words, as its second argument: `given.names` goes to whoever reads the text, and `given.flags` are the flags of the model. It cannot ask for a word. What it needs for itself is `wanted` of the hands, a text
 like `{prefix}-{v}`, which it gets filled as `given.wanted`, and `LayerContract` asks every row for the words in it. `layerPlanTest` calls each of these editors with a neutral row and the flags of every public image. A new one has to bring its row (`calls` in `LayerContractCases.kt`). `files` has the files of the tree that the function reads beside the one of the row,
 `base = true` for one that has to be as the base has it. Both are asked without a tree.
-A new operation of a check is a value of `LayerQuestion`, and the compiler names the place in `LayerEditImage` that has to answer it. `blob-scan` and `own-apks` look at the whole
+A new operation of a check is a value of `LayerQuestion`, and the compiler names the place in `LayerEditImage` that has to answer it. `own-apks` looks at the whole
 partition, also where the row `scan` of the check names the system directory alone. The other ones look below the system directory.
-What no image of any recipe may be is no row of a check but one of the [policy](../policy/README.md): adb, keys, the version code, foreign apps. The build asks it behind the last row, and what the policy writes stands in the property files before the first check looks at them.
+What no image of any recipe may be is no row of a check but one of the [policy](../policy/README.md): adb, keys, the version code, foreign apps, files of the manufacturer. The build asks it behind the last row, and what the policy writes stands in the property files before the first check looks at them.
 
 An editor can also place a file that a pinned program made before, as `compiled` does with the code of a package. Then the file has a path below `made/`,
 and the editor asks whether it belongs there. The directory of a package comes with the package, so a row can place something in it.

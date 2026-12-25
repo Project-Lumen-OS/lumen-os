@@ -151,14 +151,8 @@ ota	check	add-on	.	{GAPPS_ALLOW}	-	-	-	-	-
 *	line	final	product/etc/build.prop	-	ro.lumen.model={MODEL}	-	-	-	-
 *	line	final	product/etc/build.prop	-	ro.lumen.models={MODEL}	-	-	-	-
 *	line	final	product/etc/build.prop	-	ro.dalvik.vm.enable_uffd_gc=true	-	-	-	-
-*	line	final	product/etc/build.prop	-	persist.sys.usb.config=mtp	-	-	-	-
 *	line	final	product/etc/build.prop	-	ro.build.characteristics=tv	-	-	-	-
 *	line	final	product/etc/build.prop	-	ro.xgimi.product.name={PRODUCT}	-	-	-	-
-pub	no-name	final	.	-	*netadb*	-	-	-	-
-pub	line	final	product/etc/build.prop	-	ro.adb.secure=1	-	-	-	-
-pub	no-line	final	product/etc/build.prop	-	^ro\.adb\.secure=(?!1$)	-	-	-	-
-pub	no-line	final	product/etc/build.prop	-	^(service|persist)\.adb\.tcp\.port=	-	-	-	-
-pub	no-line	final	product/etc/build.prop	-	^persist\.sys\.usb\.config=.*adb	-	-	-	-
 ota	same	final	etc/init/lumen_ota.rc	release/ota/image/lumen_ota.rc	-	-	-	-	-
 ota	same	final	etc/init/update_verifier.rc	release/ota/image/lumen_update_verifier.rc	-	-	-	-	-
 ota	same	final	etc/lumen/lumen_ota.sh	release/ota/image/lumen_ota.sh	-	-	-	-	-

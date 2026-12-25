@@ -14,7 +14,7 @@
 # Then: the DSU install rc, the test log buffers (logcat -G at boot completed, Android 14 logd), the props of the image
 # (a release version: its O1 version code), of an image with updates (the manifest on the tag x50), ART properties
 # and the boot image GC,
-# otacerts.zip, no blob of the two allow-lists, the platform set on the model's keys and no APK or APEX on the Z9X
+# otacerts.zip, the platform set on the model's keys and no APK or APEX on the Z9X
 # platform key, the two HAL apps (hal_apps.json: their exact calls, x50_apk_check.py) and no other gmpf name, no
 # native-UI fifo reader. A release-shaped variant (1.0.10-beta1) is the public image: no network adb, no adb keys.
 *	need	base	new	in	v	bid	codename	propf	mpropf	model	prefix	pcert	flags
@@ -252,11 +252,6 @@ ota	file-is	system/etc/security/otacerts.zip	otacerts.zip	otacerts.zip is not th
 ota	zip-names	system/etc/security/otacerts.zip	ota.x509.pem,ota_next.x509.pem	otacerts.zip holds @got@, not ota.x509.pem and ota_next.x509.pem
 ota	zip-pems	system/etc/security/otacerts.zip	platform.x509.pem
 !ota	zip-names	system/etc/security/otacerts.zip	-	otacerts.zip holds @got@
-# the blob sets never in the image: the Z9X one (release/ota/image/blobs_allow.txt, the 1.0.9 image's list) and the X50
-# one (the eye-protection drawer and its library)
-xgimi	blob-list	13	blobs_allow.txt	x50_blobs_allow.txt
-xgimi	blob-rule	x50_blobs_allow.txt	set=x50-	 need=eye	2
-xgimi	blob-scan
 # the re-signed APEXes (the four with a platform APK) keep the base build's own module keys, as on the RS 20, RS30, HB
 # and Play 6 images (tools/devices/sign_device.py; the 1.0.9 image's containers were on the model's APEX certificates,
 # devices/<C>/certs/apex/FINGERPRINTS.txt, by the retired sign_x50_base.py): vendors/xgimi/lines/x50/base-parity.md

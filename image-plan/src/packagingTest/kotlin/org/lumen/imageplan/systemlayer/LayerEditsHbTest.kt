@@ -275,7 +275,7 @@ rel;forbid;^ro\.drop=;a dropped line
         check(ask(tag = "hb-usb") == listOf("a loud image"))
 
         for ((row, reason) in listOf("flag-all;a;b" to "no flag b", "flag-all;a;!b" to "no flag !b", "let-re;a;b;(.*)" to "no word b", "let-re;a;tag;.*" to "no group in .*", "let-re;a;tag;(" to "no pattern (",
-            "blob-scan;all" to "another number of arguments", "blob-scan" to "no list before", "prop-re;system/a;any;b;c;d" to "no way any to read a property", "own-apks;a;kept.tsv;signed_stage" to "unknown packages signed_stage",
+            "prop-re;system/a;any;b;c;d" to "no way any to read a property", "own-apks;a;kept.tsv;signed_stage" to "unknown packages signed_stage",
             "gone-area" to "unknown operation gone-area with 0 arguments", "mode-free;a;b" to "unknown operation mode-free with 2 arguments", "swap-apex" to "unknown operation swap-apex", "append;a;b" to "another number of arguments"))
             refuse("image check line 1: $reason") { ask(text = "*;$row\n") }
         refuse("image check line 2: no flag b") { ask(text = "*;flag;a;tag;x\na,b;die;x\n") }

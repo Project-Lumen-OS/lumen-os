@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The KD11CN's own rows of the shared verify recipe (devices/g0111/image/verify.tsv, '!xgimi include model_verify.tsv'):
 # every file model_steps.tsv places (the layouts and settings of JMGO's remotes: no image but those of XGIMI has the ones of
-# XGIMI's remotes), the identity props of a JMGO image, no stock blob in the image.
+# XGIMI's remotes), the identity props of a JMGO image.
 *	add	system/etc/lumen/kd11cn_blobs_allow.txt	0:0	644	u:object_r:system_file:s0	kd11cn_blobs_allow.txt
 *	add	system/etc/init/vendor_display_size.rc	0:0	644	u:object_r:system_file:s0	vendor_display_size.rc
 *	add	system/product/usr/keylayout/Vendor_000d_Product_3838.kl	0:0	644	u:object_r:system_file:s0	jmgo_Vendor_000d_Product_3838.kl
@@ -30,8 +30,6 @@
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.family	kd11cn	product build.prop: ro.lumen.family=@got@, not 'kd11cn'
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.image_family	kd11cn	product build.prop: ro.lumen.image_family=@got@, not 'kd11cn'
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.vendor	jmgo	product build.prop: ro.lumen.vendor=@got@, not 'jmgo'
-*	blob-list	9	kd11cn_blobs_allow.txt
-*	blob-scan
 *	add	system/product/overlay/LumenFrameworkOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/LumenFrameworkOverlay.apk
 *	zip-nocode	system/product/overlay/LumenFrameworkOverlay.apk	LumenFrameworkOverlay.apk carries code
 # the projector app (model_steps.tsv)

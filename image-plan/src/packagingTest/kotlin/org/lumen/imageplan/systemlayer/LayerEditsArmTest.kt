@@ -430,9 +430,6 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
             *;zip-nocode;system/product/overlay/Power.apk;the overlay has code
             *;zip-names;system/etc/otacerts.zip;a.pem,b.pem;it holds @got@
             *;zip-pems;system/etc/otacerts.zip;platform.pem
-            *;blob-list;4;list.txt;own.txt
-            *;blob-rule;own.txt;set=x50-; need=eye;1
-            *;blob-scan
             *;apk;system/app/Home/Home.apk;stage/Home.apk;a script
             *;apk-signer;pcert
             *;apk-package;a.home;@0@ is @got@
@@ -448,8 +445,7 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         """.trimIndent().replace("\\\\", "\\").replace(';', '\t') + "\n"
         val permissions = "<permissions><exception package=\"a.home\"><permission name=\"p.b\"/><permission name=\"p.a\"/></exception></permissions>"
         val service = "on property:a=x && property:b=1\n    start one\nservice one /system/bin/a one\n    disabled\n    oneshot\nservice two /system/bin/a two\n    disabled\n"
-        val (blob, more) = listOf("vendor file", "another one").map { digest(it.bytes()) }
-        val lists = mapOf("prop.txt" to "# rows\n+ro.gate=1\n+ro.device=one\n+ro.code=1020399\nro.name=x\n", "first.rc" to "first\n", "list.txt" to "$blob lib/a.so from=${"1".repeat(64)} alt=v1.2:${"2".repeat(64)}\n", "own.txt" to "set=x50-a\n$more bin/ui need=eye\n",
+        val lists = mapOf("prop.txt" to "# rows\n+ro.gate=1\n+ro.device=one\n+ro.code=1020399\nro.name=x\n", "first.rc" to "first\n",
             "apps.json" to "{\n \"HAL_APP\": {\"path\": \"system/app/Eye/Eye.apk\"},\n \"MENU_APP\": {\n \"staged\": \"stage/Menu.apk\", \"path\": \"system/priv-app/Menu/Menu.apk\"}\n}\n")
         val base = mapOf("build.prop" to "dalvik.vm.heap=1\n".bytes(), "product/etc/build.prop" to "ro.x=1\n".bytes(), "etc/permissions/base.xml" to "<a><privapp-permissions package=\"a.gone\"/></a>".bytes(), "lib/base.so" to "\u007fELF vendor.gmpf.IPower".bytes(), "framework/boot.oat" to compiled("false"))
         val tree = base + mapOf("build.prop" to "dalvik.vm.heap=1\n# dalvik.vm.size=2\n".bytes(), "product/etc/build.prop" to "ro.x=2\ndalvik.vm.threads=4\nro.url=u2\nro.id=lumen-1.2.3-7\nro.dalvik.vm.enable_uffd_gc=true\n".bytes(), "etc/policy.cil" to "(allow c d)\n(allow a b)\n".bytes(),
@@ -499,9 +495,6 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         for (code in listOf("classes.dex", "lib/arm/a.so")) check(ask(packages = mapOf("product/overlay/Power.apk" to packed("a.power", code to "x"))) == listOf("the overlay has code"))
         check(ask(mapOf("etc/otacerts.zip" to layerArchive("a.pem" to first))) == listOf("it holds [a.pem]"))
         for (bad in listOf(platform, "x", "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n")) check(ask(mapOf("etc/otacerts.zip" to layerArchive("a.pem" to first, "b.pem" to bad))) == listOf("system/etc/otacerts.zip: b.pem is no certificate for updates"))
-        one("system/lib/x is a file of the device", "lib/x" to "vendor file"); one("system/lib/x is a file of the device", "lib/x" to "another one")
-        check(ask(beside = mapOf("vendor/lib/x.so" to "vendor file")) == listOf("vendor/lib/x.so is a file of the device"))
-        list("own.txt has another set", "own.txt", "set=x50-a", "set=y"); list("own.txt has not 1 rows with need=eye", "own.txt", " need=eye", ""); list("only 3 files of the device in [list.txt, own.txt]", "list.txt", "alt=v", "alt=")
         fun home(name: String, place: Path?) = ask(packages = mapOf("app/Home/Home.apk" to place)).let { check(it.firstOrNull() == name) { "$name in $it" } }
         home("system/app/Home/Home.apk is a.other", packed("a.other", home, "classes2.dex" to "colors")); home("system/app/Home/Home.apk is no package of this build", null)
         for (dex in listOf("no st ep", "step and picker")) home("system/app/Home/Home.apk is another Home", packed("a.home", "classes.dex" to dex, "classes2.dex" to "colors"))
@@ -514,8 +507,8 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
 
         fun line(row: String) = "${row.replace(';', '\t')}\n"
         for ((row, reason) in listOf("*;text-scan;system/etc/;fifo;64;x" to "text-scan needs the files of the tree", "*;art;x;system/build.prop" to "art needs the files of the tree")) refuse("line 1: $reason") { LayerEditImage.problems(line(row).bytes(), emptyMap(), emptyMap(), LayerFinished(emptyMap()) { error("no file") }, emptySet()) { null } }
-        for ((row, reason) in listOf("*;blob-scan" to "no list before", "*;rc-on;system/a;some;x;y" to "no way some to ask the triggers", "*;findall;system/build.prop;x;any;y;z" to "no order any", "*;check;other;x" to "unknown program other",
-            "*;hal-app;NEW_APP;apps.json;x" to "apps.json has no NEW_APP", "*;text-scan;system/etc/;x;many;y" to "no limit many", "*;blob-list;x;own.txt" to "no number x", "*;o1;a;b" to "no word b", "*;rc-only;a" to "rc-only is for a test image")) refuse("line 1: $reason") { ask(text = line(row)) }
+        for ((row, reason) in listOf("*;rc-on;system/a;some;x;y" to "no way some to ask the triggers", "*;findall;system/build.prop;x;any;y;z" to "no order any", "*;check;other;x" to "unknown program other",
+            "*;hal-app;NEW_APP;apps.json;x" to "apps.json has no NEW_APP", "*;text-scan;system/etc/;x;many;y" to "no limit many", "*;o1;a;b" to "no word b", "*;rc-only;a" to "rc-only is for a test image")) refuse("line 1: $reason") { ask(text = line(row)) }
         refuse("line 2: no code some.dex") { ask(text = line("*;apk;system/app/Home/Home.apk;stage/Home.apk;x") + line("*;apk-dex;some.dex;x;y")) }
         refuse("nothing is asked") { ask(text = line("*;note;x") + line("*;cert;a;pcert;b")) }
     },

@@ -27,8 +27,6 @@ internal object LayerImageQuestions {
     private val appPlace = Regex("(?:(?:product|system_ext)/)?(?:app|priv-app|framework)/.+\\.apk")
     private val archives = listOf(".apk", ".jar", ".apex", ".capex")
     private val native = listOf(".dex", ".odex", ".vdex", ".oat", ".art", ".so")
-    private val blobRow = Regex("([0-9a-f]{64}) .*")
-    private val blobWords = listOf(Regex("from=([0-9a-f]{64})"), Regex("alt=v[0-9.]+:([0-9a-f]{64})"))
 
     private fun <T> zip(file: Path, read: (ZipFile) -> T): T = try { ZipFile(file.toFile()).use(read) } catch (_: IOException) { layerRefuse("${file.fileName}: not a readable package") }
 
@@ -40,11 +38,6 @@ internal object LayerImageQuestions {
     /** The SHA-256 of a certificate in its text form, or null. */
     fun certificate(text: ByteArray): String? = if (!text.decodeToString().startsWith("-----BEGIN CERTIFICATE-----")) null else
         try { digest(CertificateFactory.getInstance("X.509").generateCertificate(ByteArrayInputStream(text)).encoded) } catch (_: CertificateException) { null }
-
-    /** The file that a row of an allow list is about. */
-    fun blob(row: String): String? = blobRow.matchEntire(row)?.groupValues?.get(1)
-    /** That one and the other ones that the row knows. */
-    fun blobs(list: ByteArray): List<String> = layerRows("list of the device", list).flatMap { (_, row) -> listOfNotNull(blob(row)) + blobWords.flatMap { word -> word.findAll(row).map { it.groupValues[1] } } }
 
     /** The place of an app in a document with an object for each. No other member is read. */
     fun place(document: ByteArray, name: String): String? =

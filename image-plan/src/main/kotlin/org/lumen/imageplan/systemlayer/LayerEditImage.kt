@@ -29,7 +29,6 @@ internal object LayerEditImage {
         val flags = mutableMapOf<String, Boolean>()
         val words = given.toMutableMap()
         val problems = mutableListOf<String>()
-        val blobs = mutableSetOf<String>()
         val users = mutableSetOf<String>()
         var one = ""
         var asked = 0
@@ -142,12 +141,6 @@ internal object LayerEditImage {
                     LayerQuestion.ZIP_NAMES -> (if (has(a[0])) layerZip(a[0], tree.bytes(place(a[0]))).map { it.name } else null).let { ask(it == if (a[1] == "-") emptyList() else a[1].split(','), a[2].replace("@got@", "$it")) }
                     // The second argument is the certificate of the platform, which the row that starts the check knows by its digest.
                     LayerQuestion.ZIP_PEMS -> for (entry in layerZip(a[0], tree.bytes(place(a[0])))) ask(LayerImageQuestions.certificate(entry.bytes()).let { it != null && it != word("pcert") }, "${a[0]}: ${entry.name} is no certificate for updates")
-                    LayerQuestion.BLOB_LIST -> a.drop(1).flatMap { LayerImageQuestions.blobs(list(it)) }.toSet().let { found -> blobs += found; ask(found.size >= (a[0].toIntOrNull() ?: refuse("no number ${a[0]}")), "only ${found.size} files of the device in ${a.drop(1)}") }
-                    LayerQuestion.BLOB_RULE -> layerRows(a[0], list(a[0])).map { it.second }.let { all ->
-                        ask(all.none { it.startsWith("set=") && !it.startsWith(a[1]) }, "${a[0]} has another set")
-                        ask("${all.count { LayerImageQuestions.blob(it) != null && a[2] in it }}" == a[3], "${a[0]} has not ${a[3]} rows with ${a[2].trim()}")
-                    }
-                    LayerQuestion.BLOB_SCAN -> { if (blobs.isEmpty()) refuse("no list before"); every((whole().files.mapKeys { "$ROOT${it.key}" } + beside()).filter { it.value.length > 0 && it.value.sha256 in blobs }.keys.sorted()) { "$it is a file of the device" } }
                     // A path that begins with / lies beside the system directory, as in a row of a recipe. No package of the plan lies there.
                     LayerQuestion.OWN_APKS -> {
                         val kept = layerRows(a[1], list(a[1])).map { it.second.split('\t') }.onEach { if (it.size != 3 || it[2].isBlank()) refuse("${a[1]} has a row without its reason") }
