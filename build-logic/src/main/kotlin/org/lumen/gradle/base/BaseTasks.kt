@@ -20,35 +20,39 @@ class BaseHost(val sources: String, val out: String, val image: String, val scri
 
 /** The orders for docker, as lists of words. */
 object BaseContainer {
-    fun name(recipe: BaseRecipe) = "lumen-base-${recipe.name}-${recipe.part.name.lowercase()}"
+    /** How often the Android build starts again: a step that lacked memory or time goes through the next time. */
+    private const val ATTEMPTS = "10"
+    private const val JOBS = "12"
 
-    /** The build of [recipe] with the [mounts] of [PatchedSources]. */
+    /** The name of a build, for its container and its directory. */
+    fun name(recipe: BaseRecipe) = if (recipe.modules == null) recipe.name else "${recipe.name}-modules"
+    private fun jobs(host: BaseHost) = host.jobs ?: JOBS
+
+    /** The build of [recipe] with the [mounts] of [PatchedSources]. The sources are only read, and the result goes to /out. */
     fun build(recipe: BaseRecipe, host: BaseHost, mounts: List<String>): List<String> = buildList {
-        addAll(listOf("run", "--name", name(recipe)))
+        addAll(listOf("run", "--name", "lumen-base-${name(recipe)}"))
         host.memory?.let { addAll(listOf("--memory=$it", "--memory-swap=$it")) }
-        addAll(listOf("-e", "JOBS=${host.jobs ?: recipe.jobs}"))
+        addAll(listOf("-e", "JOBS=${jobs(host)}"))
         host.ccache?.let {
             val program = host.ccacheProgram ?: throw GradleException("baseCcache needs baseCcacheProgram, the path of a static ccache, because the container has none")
             addAll(listOf("-v", "$it:/ccache", "-v", "$program:/usr/local/bin/ccache:ro", "-e", "USE_CCACHE=1", "-e", "CCACHE_EXEC=/usr/local/bin/ccache",
                 "-e", "CCACHE_DIR=/ccache", "-e", "CCACHE_MAXSIZE=${host.ccacheSize}"))
         }
-        if (recipe.out == "separate") {
-            addAll(listOf("-v", "${host.sources}:/src:ro", "-v", "${host.out}:/out", "-v", "${host.out}/repo_TRACE_FILE:/src/.repo/TRACE_FILE"))
-            for (path in mounts) addAll(listOf("-v", "${host.out}/overrides/$path:/src/$path:ro"))
-        } else addAll(listOf("-v", "${host.sources}:/src"))
+        addAll(listOf("-v", "${host.sources}:/src:ro", "-v", "${host.out}:/out", "-v", "${host.out}/repo_TRACE_FILE:/src/.repo/TRACE_FILE"))
+        for (path in mounts) addAll(listOf("-v", "${host.out}/overrides/$path:/src/$path:ro"))
         addAll(listOf("-v", "${host.script}:/container.sh:ro", host.image))
         host.nice?.let { addAll(listOf("nice", "-n", it)) }
-        addAll(listOf("bash", "/container.sh", "build", recipe.product, recipe.out, recipe.dexpreopt, recipe.uffdGc, recipe.attempts) + recipe.targets)
+        addAll(listOf("bash", "/container.sh", "build", recipe.product, recipe.uffdGc, ATTEMPTS) + recipe.targets)
     }
 
     /** What a build of [recipe] would do, for a person and for a comparison. It needs neither the sources nor docker. */
     fun plan(recipe: BaseRecipe, host: BaseHost): String = buildString {
         val files = recipe.patches.flatMap { (_, file) -> SourcePatch.parse(file.readBytes()).files.map { it.path } }.toSortedSet()
-        appendLine("base ${recipe.name} ${recipe.part.name.lowercase()}")
+        appendLine("base ${recipe.name}")
         appendLine("product ${recipe.product}")
-        appendLine("env ${(recipe.early + recipe.late).entries.joinToString(" ") { "${it.key}=${it.value}" }}")
-        appendLine("make m -j${host.jobs ?: recipe.jobs} ${recipe.targets.joinToString(" ")}")
-        appendLine("attempts ${recipe.attempts}")
+        appendLine("env ${recipe.variables.entries.joinToString(" ") { "${it.key}=${it.value}" }}")
+        appendLine("make m -j${jobs(host)} ${recipe.targets.joinToString(" ")}")
+        appendLine("attempts $ATTEMPTS")
         for ((name, _) in recipe.patches) appendLine("patch $name")
         for (file in files) appendLine("file $file")
         appendLine("docker ${build(recipe, host, files.toList()).joinToString(" ")}")
@@ -66,18 +70,10 @@ abstract class BaseTask : DefaultTask() {
     @get:Optional
     abstract val base: Property<String>
 
-    /** -PbasePart=lib, single modules instead of the system image. */
-    @get:Input
-    abstract val part: Property<String>
-
-    /** -PbaseTargets, modules to build instead of what the recipe names. They are no system image, so this goes with the part lib. */
+    /** -PbaseTargets, modules of Android to build instead of the system image. */
     @get:Input
     @get:Optional
     abstract val targets: Property<String>
-
-    /** -PbaseRecipe=next, with the patches of lineage/bases/next.toml. */
-    @get:Input
-    abstract val recipe: Property<String>
 
     /** -PbaseSources, the synced sources. */
     @get:Internal
@@ -110,29 +106,27 @@ abstract class BaseTask : DefaultTask() {
     abstract val floorMb: Property<Long>
 
     protected fun loaded(): BaseRecipe {
-        val name = base.orNull ?: throw GradleException("which base? Give -Pbase=${RecordedBase.read(File(root.get(), BaseRecipe.RECORDED)).joinToString("|") { it.name }}")
-        val which = if (targets.isPresent) BasePart.LIB else BasePart.entries.firstOrNull { it.name.lowercase() == part.get() } ?: throw GradleException("basePart is system or lib")
-        if (recipe.get() !in setOf("recorded", "next")) throw GradleException("baseRecipe is recorded or next")
-        return BaseRecipe.load(root.get(), name, which, recipe.get() == "next", targets.orNull)
+        val name = base.orNull ?: throw GradleException("which base? Give -Pbase=${BaseRecipe.names(root.get()).joinToString("|")}")
+        return BaseRecipe.load(root.get(), name, targets.orNull?.split(' ', ',')?.filter { it.isNotEmpty() })
     }
 
-    protected fun place(recipe: BaseRecipe): File = out.orNull ?: File(cache.get(), "base/${recipe.name}-${recipe.part.name.lowercase()}")
+    protected fun place(recipe: BaseRecipe): File = out.orNull ?: File(cache.get(), "base/${BaseContainer.name(recipe)}")
 
-    protected fun host(recipe: BaseRecipe) = BaseHost(sources.get().path, place(recipe).path, containerImage(recipe.container), File(root.get(), "lineage/container.sh").path,
+    protected fun host(recipe: BaseRecipe) = BaseHost(sources.get().path, place(recipe).path, containerImage(), File(root.get(), "lineage/container.sh").path,
         jobs.orNull, memory.orNull, nice.orNull, ccache.orNull, ccacheProgram.orNull)
 
     /** The container for the Android build is named after its definition, so another definition never takes the old container. */
-    protected fun containerImage(definition: String) = "lumen-android-build:${InputStore.sha256(File(root.get(), definition)).take(12)}"
+    protected fun containerImage() = "lumen-android-build:${InputStore.sha256(File(root.get(), BaseRecipe.DOCKERFILE)).take(12)}"
 
     protected fun syncedSources(): File = sources.get().also {
         if (!File(it, "build/envsetup.sh").isFile) throw GradleException("$it has no Android sources. ./gradlew baseSources gets them, or name another directory with -PbaseSources")
     }
 
-    protected fun ensureContainer(definition: String) {
-        val image = containerImage(definition)
+    protected fun ensureContainer() {
+        val image = containerImage()
         if (docker(listOf("image", "inspect", image), quiet = true) == 0) return
-        logger.lifecycle("building the container $image from $definition")
-        val code = docker(listOf("build", "-t", image, "-f", File(root.get(), definition).path, temporaryDir.path))
+        logger.lifecycle("building the container $image from ${BaseRecipe.DOCKERFILE}")
+        val code = docker(listOf("build", "-t", image, "-f", File(root.get(), BaseRecipe.DOCKERFILE).path, temporaryDir.path))
         if (code != 0) throw GradleException("docker build ended with $code")
     }
 
@@ -191,21 +185,16 @@ abstract class BasePlanTask : BaseTask() {
 abstract class BaseSourcesTask : BaseTask() {
     @TaskAction
     fun sync() {
-        ensureContainer(CONTAINER)
+        ensureContainer()
         val manifest = File(temporaryDir, "manifest.xml").apply { writeText(SourceManifest.pinned(root.get())) }
         val tree = sources.get().apply { mkdirs() }
         contained("lumen-base-sources", buildList {
             addAll(listOf("run", "--name", "lumen-base-sources"))
             memory.orNull?.let { add("--memory=$it") }
             addAll(listOf("-v", "$tree:/src", "-v", "$manifest:/manifest.xml:ro", "-v", "${File(root.get(), "lineage/container.sh")}:/container.sh:ro",
-                containerImage(CONTAINER), "bash", "/container.sh", "sources"))
+                containerImage(), "bash", "/container.sh", "sources"))
         })
         logger.lifecycle("The Android sources of ${BaseRecipe.MANIFEST} are in $tree")
-    }
-
-    private companion object {
-        /** Which container gets the sources does not change them, so it is the one without a loose end. */
-        const val CONTAINER = "lineage/Dockerfile.next"
     }
 }
 
@@ -229,16 +218,15 @@ abstract class BuildBaseTask : BaseTask() {
         val text = recipe.sources() // what the build is made of, before it starts
         val out = place(recipe).apply { mkdirs() }
         for (old in listOf("BASE_INFO.txt", SOURCES)) File(out, old).delete()
-        val mounts = if (recipe.out == "separate") PatchedSources(sources.get(), out).make(recipe.patches) else emptyList()
+        val mounts = PatchedSources(sources.get(), out).make(recipe.patches)
         File(out, "repo_TRACE_FILE").writeText("") // the build writes to this file of the sources, which are only read
-        ensureContainer(recipe.container)
-        contained(BaseContainer.name(recipe), BaseContainer.build(recipe, host(recipe), mounts))
-        if (recipe.part != BasePart.SYSTEM) return logger.lifecycle("The modules are in $out/target/product")
-        val made = if (recipe.out == "separate") out else File(sources.get(), "out")
-        val image = File(made, "target/product").listFiles().orEmpty().map { File(it, "system.img") }.singleOrNull { it.isFile }
-            ?: throw GradleException("the build has not left one system.img below $made/target/product")
+        ensureContainer()
+        contained("lumen-base-${BaseContainer.name(recipe)}", BaseContainer.build(recipe, host(recipe), mounts))
+        if (recipe.modules != null) return logger.lifecycle("The modules are in $out/target/product")
+        val image = File(out, "target/product").listFiles().orEmpty().map { File(it, "system.img") }.singleOrNull { it.isFile }
+            ?: throw GradleException("the build has not left one system.img below $out/target/product")
         File(out, SOURCES).writeText(text)
-        File(out, "BASE_INFO.txt").writeText("${InputStore.sha256(image)}  system.img\nsource ${recipe.table} ${InputStore.sha256(text)}\n")
+        File(out, "BASE_INFO.txt").writeText("${InputStore.sha256(image)}  system.img\nsource ${recipe.file} ${InputStore.sha256(text)}\n")
         logger.lifecycle("$image\n" + File(out, "BASE_INFO.txt").readText() + "docs/BASE.md says how an image is built on it.")
     }
 

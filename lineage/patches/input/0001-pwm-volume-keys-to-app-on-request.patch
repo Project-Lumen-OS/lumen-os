@@ -5,7 +5,8 @@ reach the focused window. Stock XGIMI firmware has a key intercept service (IGim
 that its zoom and shift window uses to take VOLUME UP / DOWN for the picture size. Lumen has no such service.
 While sys.lumen.volkeys_until holds an uptime in the future (the projector app sets it when the card opens and
 refreshes it on every key, at most about a minute ahead), the volume keys go to the focused window; otherwise
-nothing changes. A crashed app gives the keys back when the time runs out. Device-neutral, Play 6 base only.
+nothing changes. A crashed app gives the keys back when the time runs out. In the set play6 of
+lineage/bases/sets.toml, because no other projector has such a card.
 
 diff -ruN a/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java b/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java
 --- a/frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java	2026-10-24 11:45:02

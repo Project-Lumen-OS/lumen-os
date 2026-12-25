@@ -1,0 +1,29 @@
+# Which patches a base has (docs/BASE.md). A set names directories of lineage/patches, and a recipe names its sets.
+#
+# every: what all projectors need, or what decides on the projector itself whether it has something to do
+#   tvinput           a deadlock in the TV input service
+#   codec2            the Codec2 store takes the plugin of a MediaTek vendor for the id 20 when the codecs are HIDL services
+#   hdmi              eARC, standby and the volume of a soundbar over HDMI-CEC as in the stock system
+#   wifi              Wi-Fi Direct with a supplicant that has the calls of version 2 and says 3 (docs/casting/WIFI_P2P_HAL.md).
+#                     Nothing changes for a supplicant of version 1 and for a HIDL one
+#   bt                a hardware error of the controller restarts Bluetooth, and a device without a name can be paired
+#   settings          TvSettings: the row Ads only where a page for it exists, Add account without a picker
+#   settings-fixes    TvSettings: a speaker that is connected already counts as paired, the rows of the projector in About,
+#                     the remote on a disabled first row, the pages for accessibility and battery, switches that show their state
+#   intentresolver    the remote reaches the apps in "Open with" and "Share"
+#   packageinstaller  the install dialog opens for an app whose icon has no size
+#   adb               system_ext asks for the key of a computer, as the stock system does
+#   inputreader       the keys that a serial command types into the keypad of the projector
+#
+# play6: for the XGIMI Play 6 alone, whose vendor is of Android 11 and whose kernel is 4.19
+#   kernel-compat     IPv4 over an IPv6 network on a kernel below 5.10
+#   sf                the keystone, which its vendor leaves to SurfaceFlinger
+#   input             the volume keys go to the card for zoom and shift while it is open
+#   bt-sbc48k         headphones get SBC alone, fed at 48 kHz, because its audio service never resamples. On any other
+#                     projector this makes headphones crackle and takes AAC, aptX and LDAC away
+#
+# dsu is in no set: nothing needs it as long as Lumen OS Live starts from the stock system (lineage/patches/dsu/README.md).
+
+[sets]
+every = 'tvinput codec2 hdmi wifi bt settings settings-fixes intentresolver packageinstaller adb inputreader'
+play6 = 'kernel-compat sf input bt-sbc48k'

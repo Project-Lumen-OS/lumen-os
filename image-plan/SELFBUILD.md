@@ -17,6 +17,7 @@ The image goes through the same steps, tables and questions, and every answer ab
    cp -r image-plan/build/base-records /big/my-arm64
    ```
 
+   `-PbaseName` is the recorded base in whose place yours stands: `arm64` for the recipe `arm64`, `g0155` for `arm32`, `arm32` for `arm32-legacy`.
    The directory has `system.img`, the list of files of the Android build, `base.tsv`, which says what your base is, and the records about every node. It is all that an image needs. The task refuses a build whose lists, log, image and staged tree do not
    belong together.
 
@@ -30,6 +31,8 @@ The image goes through the same steps, tables and questions, and every answer ab
 
 ## What does not work
 
+* **The recipes in `lineage/bases` are ahead of the recorded bases.** They have fixes built in that the step for an image still makes by itself, and it stops at a package that has them already. This ends with the
+  next recorded bases. Until then build the base and the image from the revision `3efd3b41` of this repository, whose recipes are those of the recorded bases.
 * The base has to be of the kind that the model needs: the same product and ABI. `layer/models.tsv` names the base of each model, `layer/bases.tsv` the product.
 * If the layer asks for something that your base does not have, the build names the row of the recipe. Without our patches (`lineage/bases`) an image can be made and still not work on a projector. Nobody asks for them.
 * The Play 6 (`g0058`) cannot stand on another base. Its layer has code that is compiled for the boot classes of the recorded one.

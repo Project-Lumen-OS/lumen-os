@@ -1,0 +1,7 @@
+# The base for a vendor with 64 bit programs and a kernel with userfaultfd: Z9X, RS 20, X50, TITAN, JMGO N5S Ultra Max.
+# docs/BASE.md explains the keys.
+
+[base]
+product = 'gsi_tv_arm64'
+sets = 'every'
+uffd_gc = 'true'

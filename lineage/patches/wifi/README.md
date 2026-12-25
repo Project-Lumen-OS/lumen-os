@@ -1,4 +1,4 @@
-# Wi-Fi module patches (both LineageOS 21 builds)
+# Wi-Fi module patches (every LineageOS 21 base)
 
 `0001-p2p-supplicant-v3-snapshot.patch`: packages/modules/Wifi (pinned revision 6f6ab02c in
 `lineage/manifests/lumen-lineage-21.xml`). The MediaTek TV vendors (Z9X, X50 family, TITAN, RS30 Ultra Max) ship a
@@ -10,9 +10,8 @@ back to its V2 call without dropping the interface. Evidence and delivery: `docs
 
 The Play 6 vendor has a HIDL supplicant and the Z9X HB one reports V1: neither reaches the changed code.
 
-Delivery: the change is inside the com.android.wifi APEX (service-wifi.jar). The jar is rebuilt from the pinned tree
-with this patch and swapped into the base's own APEX, which is re-signed like every other APEX of the image
-(`tools/sign/apex_sign.py run ... --swap`).
+Delivery: in the list of patches of every base (`lineage/bases/sets.toml`), so the Android build makes the com.android.wifi APEX
+(service-wifi.jar) and its compiled code with it. Of the recorded bases only `arm64` has it so far.
 
 Checks:
 - `sh lineage/patches/wifi/check.sh`: the patch applies to the pinned source (fetched read-only from GitHub).

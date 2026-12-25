@@ -16,7 +16,7 @@ Six files in each of them have zeros in the place of their content: the packages
   | ntfs-3g | GPL-2.0-or-later, its part libfuse-lite LGPL-2.0-or-later: [ntfs-3g.txt](licences/ntfs-3g.txt), [ntfs-3g-library.txt](licences/ntfs-3g-library.txt) |
   | vim | Vim licence: [vim.txt](licences/vim.txt) |
 * **Web view.** `product/app/webview` is the finished package of LineageOS, built from [Chromium](https://chromium.googlesource.com/chromium/src/+/refs/tags/154.0.8037.57) 154.0.8037.57. Neither the package nor the list above has its licences: they are in `LICENSE` and `third_party` of these sources.
-* **Sources.** `lineage/manifests/lumen-lineage-21.xml` names every project with its address and commit. `./gradlew baseSources` downloads them, `./gradlew basePlan -Pbase=<name>` lists the patches of a base. How it is built is in [docs/BASE.md](../docs/BASE.md).
+* **Sources.** `lineage/manifests/lumen-lineage-21.xml` names every project with its address and commit. `./gradlew baseSources` downloads them, `image-plan/bases/<name>/sources.tsv` lists the patches that a recorded base was built with, and `./gradlew basePlan -Pbase=<name>` those of the next one. How it is built is in [docs/BASE.md](../docs/BASE.md).
 * **Trademarks.** Lumen OS is not made or approved by LineageOS or Google. LineageOS and Android are names of their owners.
 
 `base-*.installed-files.json` is the list of files that the Android build writes about its image.

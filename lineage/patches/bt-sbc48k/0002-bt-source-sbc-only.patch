@@ -1,6 +1,6 @@
 Lumen OS: A2DP source codecs other than SBC disabled (Play 6 base only).
 
-The Play 6 audio HAL feeds A2DP at 48 kHz and never resamples; patch 0005 resamples in the SBC encoder only. AAC
+The Play 6 audio HAL feeds A2DP at 48 kHz and never resamples; patch 0001 resamples in the SBC encoder only. AAC
 (AirPods and most brand headphones), aptX and LDAC would play slow and skip on 44.1 kHz devices, so the source
 offers SBC alone (priority -1 = disabled, the Bluetooth app's own switch).
 

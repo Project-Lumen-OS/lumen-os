@@ -1,8 +1,11 @@
-# The recorded Android bases, whose images are in inputs.lock (docs/BASE.md). recorded-key is the source key in the records of
-# a base (image-plan/layer/bases.tsv), key the one of its recipe in this repository. The two differ because remarks above the
-# changes in some patches were written again after the build. The changes themselves are the same. A recipe whose key is
-# another one than here no longer describes the recorded base: ./gradlew check names it.
+# The recorded Android bases, whose images are in inputs.lock (docs/BASE.md), and the recipe that the next build of each has. recorded-key
+# is the source key in the records of a base (image-plan/layer/bases.tsv), key the one of the recipe as it stands here. Where the two
+# differ, the recorded base lacks what was changed since, and so do the images: image-plan/bases/<base>/sources.tsv names the patches
+# that it was built with. Whoever changes a recipe, a patch or the sources puts the new key here, ./gradlew check names it.
+#
+# All three were built before the common list of patches. The bases g0155 and arm32 have the patches of the Play 6 both, and neither has
+# wifi, adb, settings-fixes, intentresolver and packageinstaller. The recipes of the images make up for some of that until the next bases.
 base	recipe	recorded-key	key
-arm64	lineage/bases/arm64	fc576e611345ba524c9f3a7034825c93cd14339a739e68d2771dbac0ffbfa53f	31497484d093c858d8c5380151aa66c0070124fd0a9c04199bb28e72e6278625
-arm32	devices/g0058	a95fda3e55023f74e602f5c45c5a93955b3f23d04cbf2df441e8ffb2a0e0636d	806464589fcafd79d654f519fa2f204ba752fced88036557f5bdaafe93daf59f
-g0155	devices/g0155	f2de43e764373a81baa8c072031446fed529d2c2434ea4f56d1aff75f2c517c7	b853be4f16fa011be0218c8f949f0a95e0840dfef4a4ca1e4d0b5e72f714e61e
+arm64	arm64	fc576e611345ba524c9f3a7034825c93cd14339a739e68d2771dbac0ffbfa53f	ab9d44c1b37be08b8743dff84e8e40548aaeb568b382a3efd7e7090e9fa89142
+g0155	arm32	f2de43e764373a81baa8c072031446fed529d2c2434ea4f56d1aff75f2c517c7	933ccc8e832f393ef98869713c53d428dca1906c24085b2ae63ec076c28f3e98
+arm32	arm32-legacy	a95fda3e55023f74e602f5c45c5a93955b3f23d04cbf2df441e8ffb2a0e0636d	e4ec571234f69b8849a260c495a02a40d8e88a0d08fa4815a4b8124cf2d72787

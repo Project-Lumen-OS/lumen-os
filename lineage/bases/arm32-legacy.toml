@@ -1,0 +1,7 @@
+# The base for a vendor with 32 bit programs and a kernel without userfaultfd: Play 6 (kernel 4.19).
+# With boot classes for the collector with userfaultfd it would compile all of them again at every start.
+
+[base]
+product = 'gsi_tv_arm'
+sets = 'every play6'
+uffd_gc = 'false'

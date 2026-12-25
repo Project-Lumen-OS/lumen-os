@@ -93,19 +93,3 @@ ambient_light = 'false'
 camera = 'CameraType 8, icSpring 32e6:9005 UVC 640x480 (camera.ini GX-VGA-A291), node usb1/1-3/1-3:1.0/video4linux; Android sees it as camera 104 under Lumen'
 # the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
 hal = 'IGmpf2 53 setAEOnOff, IGmpf 106 startAutoColor, IGmpf 99 setAutoColorCalibration, IGmpf 100 setAutoColorDefault; events IGmpf 306 focus listener, type 11001'
-
-[base]
-# The LineageOS 21 base of this model: docs/BASE.md. The sources are those of lineage/manifests/lumen-lineage-21.xml, and
-# patches names folders of lineage/patches in the order in which they are laid over them.
-product = 'gsi_tv_arm64'
-targets = 'systemimage'
-patches = ''
-dexpreopt = 'boot-and-system-server'
-uffd_gc = ''
-out = 'tree'
-attempts = '10'
-jobs = '12'
-lib_targets = 'libandroid_servers'
-lib_patches = 'tvinput'
-lib_dexpreopt = 'none'
-lib_out = 'separate'

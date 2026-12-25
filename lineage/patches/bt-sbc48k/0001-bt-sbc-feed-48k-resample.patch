@@ -6,6 +6,8 @@ Station closes a 48 kHz SBC stream right after it starts). The music played abou
 few seconds (2026-10-24). Now SBC at 44.1 kHz reports a 48 kHz PCM stream to the audio HAL, the SBC encoder
 is fed at 48 kHz and a2dp_sbc_read_feeding resamples it with a new down-sampler (linear interpolation; the AOSP
 up-sampler emits at least one sample per input and cannot lower the rate).
+In the set play6 of lineage/bases/sets.toml. An audio HAL that resamples by itself then gets too little: headphones on the
+Z9X HB crackled as long as its base had this patch.
 
 diff -ruN a/packages/modules/Bluetooth/system/audio_hal_interface/hidl/a2dp_encoding_hidl.cc b/packages/modules/Bluetooth/system/audio_hal_interface/hidl/a2dp_encoding_hidl.cc
 --- a/packages/modules/Bluetooth/system/audio_hal_interface/hidl/a2dp_encoding_hidl.cc	2026-10-24 14:55:18.151410791 +0300

@@ -16,59 +16,85 @@ import org.lumen.gradle.repository
 class BaseRecipeTest {
     @TempDir
     lateinit var dir: File
-    private val good = mapOf("product" to "gsi_tv_arm", "targets" to "systemimage", "patches" to "one", "dexpreopt" to "none", "uffd_gc" to "", "out" to "separate", "attempts" to "2", "jobs" to "3")
-    private val host = BaseHost("/s", "/o", "image", "/container.sh")
+    private val good = mapOf("product" to "gsi_tv_arm", "sets" to "every", "uffd_gc" to "true")
+    private val host = BaseHost("/s", "/o", "image", "/container.sh", "3")
 
-    private fun recipe(values: Map<String, String> = good, part: BasePart = BasePart.SYSTEM, next: Boolean = false, targets: String? = null): BaseRecipe {
-        dir.put(BaseRecipe.RECORDED, "base\trecipe\trecorded-key\tkey\nmine\tlineage/bases/some\t1\t2\n")
-        dir.put(BaseRecipe.NEXT, "[next]\npatches = 'two'\ncontainer = 'lineage/other'\n")
-        dir.put("lineage/bases/some/some.toml", "[base]\n" + values.entries.joinToString("\n") { "${it.key} = '${it.value}'" })
-        for (set in listOf("one", "two")) dir.put("${BaseRecipe.PATCHES}/$set/1.patch", "--- a/$set\n+++ b/$set\n@@ -1 +1 @@\n-a\n+b\n")
-        return BaseRecipe.load(dir, "mine", part, next, targets)
+    private fun recipe(values: Map<String, String> = good, modules: List<String>? = null): BaseRecipe {
+        dir.put(BaseRecipe.SETS, "[sets]\nevery = 'one two'\nold = 'three'\nagain = 'one'\nlost = 'four'\n")
+        dir.put("${BaseRecipe.BASES}/mine.toml", "[base]\n" + values.entries.joinToString("\n") { "${it.key} = '${it.value}'" })
+        for (directory in listOf("one", "two", "three")) dir.put("${BaseRecipe.PATCHES}/$directory/1.patch", "--- a/$directory\n+++ b/$directory\n@@ -1 +1 @@\n-a\n+b\n")
+        return BaseRecipe.load(dir, "mine", modules)
     }
 
-    /** Whoever changes a patch, the manifest or a value of a recorded base comes to this test: such a change belongs to the next base. */
+    /**
+     * Whoever changes a patch, the sources or a recipe comes to this test: no image has the change before a base is built and recorded with it. Until then
+     * recorded.tsv gets the new key of the recipe, which the message has.
+     */
     @Test
-    fun `the recipes still describe the recorded bases`() {
+    fun `the keys of the recipes are the ones beside the recorded bases`() {
         val bases = RecordedBase.read(File(repository, BaseRecipe.RECORDED))
-        assertEquals(bases.associate { it.name to it.key }, bases.associate { it.name to InputStore.sha256(BaseRecipe.load(repository, it.name).sources()) })
-        val pins = File(repository, "image-plan/layer/bases.tsv").readLines().drop(2).map { it.split('\t') }.associate { it[0] to it[2] }
-        assertEquals(pins, bases.associate { it.name to it.recorded })
-        for (base in bases) assertEquals(BaseRecipe.load(repository, base.name).patches, BaseRecipe.load(repository, base.name, next = true).patches.take(BaseRecipe.load(repository, base.name).patches.size))
+        assertEquals(bases.associate { it.recipe to it.key }, BaseRecipe.names(repository).associateWith { InputStore.sha256(BaseRecipe.load(repository, it).sources()) })
+        val rows = File(repository, "image-plan/layer/bases.tsv").readLines().drop(1).map { it.split('\t') }
+        val pins = rows.drop(1).map { rows.first().zip(it).toMap() }
+        assertEquals(pins.associate { it["base"] to it["source"] }, bases.associate { it.name to it.recorded })
+        // What the table says about a recorded base is what its recipe asks of the next one.
+        for (base in bases) BaseRecipe.load(repository, base.recipe).let { recipe ->
+            val pin = pins.single { it["base"] == base.name }
+            assertEquals(pin["uffd"] == "yes", recipe.uffdGc.toBoolean(), base.name)
+            assertEquals(pin["abi"] == "arm64", recipe.product.endsWith("arm64"), base.name)
+        }
+    }
+
+    /** One list for all bases. A fix that somebody gives to one of them alone reaches some projectors and not the others, as Wi-Fi Direct did. */
+    @Test
+    fun `every base has the common patches, and the Play 6 alone its own ones`() {
+        val patches = BaseRecipe.names(repository).associateWith { name -> BaseRecipe.load(repository, name).patches.map { it.first } }
+        val common = patches.getValue("arm64")
+        assertEquals(common, patches.getValue("arm32"))
+        assertEquals(common, patches.getValue("arm32-legacy").take(common.size))
+        val old = patches.getValue("arm32-legacy").drop(common.size)
+        assertEquals(setOf("kernel-compat", "sf", "input", "bt-sbc48k"), old.map { it.substringBefore('/') }.toSet())
+        // They change other files than the common ones, so the order of the two sets decides nothing.
+        fun files(names: List<String>) = names.flatMap { SourcePatch.parse(File(repository, "${BaseRecipe.PATCHES}/$it").readBytes()).files }.map { it.path }.toSet()
+        assertEquals(emptySet<String>(), files(common) intersect files(old))
     }
 
     @Test
     fun `a recipe has every key in its form`() {
-        assertEquals("3", recipe().jobs)
-        for ((values, cause) in listOf(good + ("color" to "red") to "unknown key color", good - "product" to "no product", good + ("attempts" to "0") to "attempts='0'",
-            good + ("uffd_gc" to "yes") to "uffd_gc='yes'", good + ("out" to "tree") to "without patches", good + ("patches" to "three") to "no patch in lineage/patches/three")) {
+        assertEquals(listOf("one/1.patch", "two/1.patch", "three/1.patch"), recipe(good + ("sets" to "every old")).patches.map { it.first })
+        for ((values, cause) in listOf(good + ("color" to "red") to "unknown key color", good - "product" to "no product", good + ("uffd_gc" to "") to "uffd_gc='' is not valid",
+            good + ("sets" to "") to "sets='' is not valid", good + ("sets" to "every new") to "names the set new", good + ("sets" to "every again") to "has the patches of one twice", good + ("sets" to "lost") to "no patch in lineage/patches/four")) {
             val text = refusal<GradleException> { recipe(values) }
             assertTrue(cause in text, text)
         }
         assertTrue("no base 'other'. -Pbase is one of mine" in refusal<GradleException> { BaseRecipe.load(dir, "other") })
-        assertTrue("has no lib_targets" in refusal<GradleException> { recipe(part = BasePart.LIB) })
+        assertTrue("no base 'sets'" in refusal<GradleException> { BaseRecipe.load(dir, "sets") })
     }
 
     @Test
-    fun `single modules and the next patches`() {
-        recipe(good + mapOf("lib_targets" to "libone", "lib_out" to "tree", "lib_patches" to ""), BasePart.LIB).run {
-            assertEquals(listOf(listOf("libone"), "tree", "1", "3"), listOf(targets, out, attempts, jobs))
-            assertTrue(early.isEmpty())
+    fun `single modules take the place of the image`() {
+        assertEquals(listOf("systemimage"), recipe().targets)
+        recipe(modules = listOf("bootctl", "gsid")).let {
+            assertEquals(listOf("bootctl", "gsid"), it.targets)
+            assertEquals("mine-modules", BaseContainer.name(it))
         }
-        assertEquals(listOf("two"), recipe(part = BasePart.LIB, targets = "two").targets)
-        assertEquals(listOf("one/1.patch", "two/1.patch"), recipe(next = true).patches.map { it.first })
+        assertTrue("names no module" in refusal<GradleException> { recipe(modules = emptyList()) })
     }
 
     @Test
-    fun `what steers a build is not in its source key`() {
-        for (name in listOf(BaseRecipe.MANIFEST, BaseRecipe.DOCKERFILE, "lineage/other")) dir.put(name, name)
+    fun `whatever changes a base is in its source key`() {
+        for (name in listOf(BaseRecipe.MANIFEST, BaseRecipe.DOCKERFILE)) dir.put(name, name)
         dir.put(SourceManifest.TAGS, "project\ttag\tcommit\n")
         val key = recipe().sources()
-        assertEquals(key, recipe(good + mapOf("jobs" to "9", "attempts" to "9")).sources())
-        assertFalse(key == recipe(good + ("uffd_gc" to "true")).sources())
-        assertFalse(key == recipe(next = true).sources())
-        dir.put(BaseRecipe.MANIFEST, "another one")
-        assertFalse(key == recipe().sources())
+        assertTrue(key.lines().filter { it.isNotEmpty() }.all { Regex("(manifest|dockerfile|patch [a-z]+/1\\.patch) [0-9a-f]{64}|base [A-Za-z_]+=.*").matches(it) }, key)
+        for (other in listOf(good + ("uffd_gc" to "false"), good + ("sets" to "every old"), good + ("product" to "gsi_tv_arm64"))) assertFalse(key == recipe(other).sources())
+        assertFalse(key == recipe(modules = listOf("bootctl")).sources())
+        assertEquals(key, recipe().sources())
+        for (name in listOf(BaseRecipe.MANIFEST, BaseRecipe.DOCKERFILE)) {
+            dir.put(name, "another one")
+            assertFalse(key == recipe().sources(), name)
+            dir.put(name, name)
+        }
     }
 
     @Test
@@ -87,20 +113,19 @@ class BaseRecipeTest {
         }
     }
 
-    /** What the containers get from outside has a digest or a commit, except in the definition that the recorded bases pin. */
     @Test
     fun `nothing is downloaded by a name alone`() {
-        val definitions = listOf("lineage/Dockerfile.next", "tools/container/Dockerfile", "platform/kernel/tools/Dockerfile.clang11").associateWith { File(repository, it).readText() }
-        for ((name, text) in definitions) assertTrue(Regex("(?m)^FROM ").findAll(text).count() == Regex("(?m)^FROM .*@sha256:[0-9a-f]{64}$").findAll(text).count(), name)
-        assertEquals("lineage/Dockerfile.next", BaseRecipe.load(repository, "arm64", next = true).container)
-        assertEquals("lineage/Dockerfile", BaseRecipe.load(repository, "arm64").container)
+        for (name in listOf(BaseRecipe.DOCKERFILE, "tools/container/Dockerfile", "platform/kernel/tools/Dockerfile.clang11")) {
+            val text = File(repository, name).readText()
+            assertEquals(Regex("(?m)^FROM ").findAll(text).count(), Regex("(?m)^FROM .*@sha256:[0-9a-f]{64}$").findAll(text).count(), name)
+        }
     }
 
     @Test
     fun `the settings of the computer reach docker`() {
         val words = BaseContainer.build(recipe(), BaseHost("/s", "/o", "image", "/c.sh", "7", "40g", "19", "/cc", "/bin/ccache"), listOf("a/f")).joinToString(" ")
-        for (part in listOf("--name lumen-base-some-system --memory=40g --memory-swap=40g -e JOBS=7", "-v /cc:/ccache -v /bin/ccache:/usr/local/bin/ccache:ro",
-            "-v /s:/src:ro -v /o:/out", "-v /o/overrides/a/f:/src/a/f:ro", "image nice -n 19 bash /container.sh build gsi_tv_arm separate none  2 systemimage")) assertTrue(part in words, "$part: $words")
+        for (part in listOf("--name lumen-base-mine --memory=40g --memory-swap=40g -e JOBS=7", "-v /cc:/ccache -v /bin/ccache:/usr/local/bin/ccache:ro",
+            "-v /s:/src:ro -v /o:/out", "-v /o/overrides/a/f:/src/a/f:ro", "image nice -n 19 bash /container.sh build gsi_tv_arm true 10 systemimage")) assertTrue(part in words, "$part: $words")
         assertTrue("baseCcacheProgram" in refusal<GradleException> { BaseContainer.build(recipe(), BaseHost("/s", "/o", "image", "/c.sh", ccache = "/cc"), emptyList()) })
     }
 
@@ -112,19 +137,19 @@ class BaseRecipeTest {
         val words = BaseContainer.build(recipe, host, emptyList()).let { it.drop(it.indexOf("build")) }
         val process = ProcessBuilder(listOf("bash", "$repository/lineage/container.sh") + words).redirectErrorStream(true).redirectOutput(File(root, "log"))
         process.environment().clear()
-        process.environment().putAll(mapOf("ROOT" to root.path, "JOBS" to recipe.jobs, "PATH" to "/usr/bin:/bin"))
+        process.environment().putAll(mapOf("ROOT" to root.path, "JOBS" to "3", "PATH" to "/usr/bin:/bin"))
         return process.start().waitFor() to File(root, "log").readText()
     }
 
     @Test
     fun `the container sets what the plan says`() {
-        for (values in listOf(good, good + mapOf("dexpreopt" to "boot-and-system-server", "uffd_gc" to "false"), good + mapOf("out" to "tree", "patches" to ""))) {
+        for (values in listOf(good, good + ("uffd_gc" to "false"))) {
             val recipe = recipe(values)
             val (code, log) = container(recipe, "true")
             assertEquals(0, code, log)
-            val names = setOf("OUT_DIR", "PYTHONDONTWRITEBYTECODE", "WITH_DEXPREOPT", "WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY", "SKIP_ABI_CHECKS", "ALLOW_MISSING_DEPENDENCIES", "OVERRIDE_ENABLE_UFFD_GC")
+            val names = recipe.variables.keys + setOf("OUT_DIR", "PYTHONDONTWRITEBYTECODE")
             val set = File(dir, "container/env").readLines().map { it.substringBefore('=') to it.substringAfter('=').removePrefix("$dir/container") }.filter { it.first in names }.toMap()
-            assertEquals(recipe.early + recipe.late, set)
+            assertEquals(recipe.variables + mapOf("OUT_DIR" to "/out", "PYTHONDONTWRITEBYTECODE" to "1"), set)
             assertEquals("-j3 systemimage", File(dir, "container/orders").readText().trim())
         }
     }
@@ -143,8 +168,8 @@ class BaseRecipeTest {
     @Test
     fun `a build that cannot go on stops`() {
         fun orders() = File(dir, "container/orders").takeIf { it.isFile }?.readLines()?.size ?: 0
-        assertEquals(1 to 2, container(recipe(good + ("attempts" to "9")), "echo 'FAILED: same'; false").first to orders())
-        assertEquals(3 to 4, container(recipe(good + ("attempts" to "4")), "echo \"FAILED: \$RANDOM\$RANDOM\"; false").first to orders())
+        assertEquals(1 to 2, container(recipe(), "echo 'FAILED: same'; false").first to orders())
+        assertEquals(3 to 10, container(recipe(), "echo \"FAILED: \$RANDOM\$RANDOM\"; false").first to orders())
         assertEquals(2 to 0, container(recipe(good + ("product" to "broken")), "true").first to orders())
     }
 }

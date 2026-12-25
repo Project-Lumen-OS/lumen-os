@@ -20,8 +20,6 @@ through lines() and put(), and every other reader uses them or this command line
     python3 layered.py --sources FILE  the files that hold them (a descriptor file, else its folder's TOML: what a build
                                        stages)
     python3 layered.py --text FILE     FILE's own key=value text (the file, else its table of the folder's TOML)
-    python3 layered.py --typed FILE    the keys of a typed kind (TYPES: devices/<code>/base.conf = [base]) with their
-                                       defaults, checked (exit 1 on an unknown, missing or bad key)
     python3 layered.py --exists FILE   exit 0 when FILE or its table exists
     python3 layered.py --unfold FILE   write FILE's own text to FILE when only its table holds it (a test's scratch copy)
     python3 layered.py --find FILE NAME   the data file NAME of FILE's model: its own, else its nearest family's
@@ -85,46 +83,16 @@ def _raw(path):
 
 # ------------------------------------------------------------------ the descriptors of a folder in one TOML file
 # A model folder (devices/<code>/) keeps its descriptors in model.toml, a family folder (vendors/<v>/<axis>/<f>/) in
-# <f>.toml: one table per descriptor kind ([device], [build], [catalog], [installer], [ota], [cast], [wallcolor],
-# [base]), each key the descriptor key, each value its text (a fact both kinds give is one [facts] key, written
+# <f>.toml: one table per descriptor kind ([device], [build], [catalog], [installer], [ota], [cast],
+# [wallcolor]), each key the descriptor key, each value its text (a fact both kinds give is one [facts] key, written
 # {fact = "k"} where it is used); extends = the folder whose layer it builds on (its chain gives each kind's include=,
 # the nearest folder that has the kind); a kind that builds on another family keeps its own include key.
 # Every reader still names the old file (devices/<code>/build.conf, <family>.build.conf, a family's cast.conf): when
 # that file does not exist, read_text() gives the same key=value text from the TOML (the include= line from the
 # extends chain: the nearest folder that has the kind), so the effective view of every model stays what it was.
 TOML_MODEL = "model.toml"
-KINDS = ("device", "build", "catalog", "installer", "ota", "cast", "wallcolor", "base")
+KINDS = ("device", "build", "catalog", "installer", "ota", "cast", "wallcolor")
 INCLUDED = ("device", "build")   # the kinds whose files build on a family file (include=)
-
-# ------------------------------------------------------------------ typed kinds
-# The keys of a typed kind and their types: typed(PATH) gives the effective keys of such a descriptor checked here (an
-# unknown key, a missing required key or a value not of its type is a LayerError) with the defaults filled in.
-# Each key: (the regex its whole value must match, its default: None = required, "@key" = the value of that key).
-_WORD = r"[A-Za-z0-9_.-]+"
-_WORDS = r"%s(?: %s)*" % (_WORD, _WORD)
-_COUNT = r"[1-9][0-9]*"
-TYPES = {
-    # [base]: the LineageOS base build of a model (build-logic/base/base.sh). The system build makes the base
-    # system image; the optional lib build rebuilds single modules the image swaps in (lib_targets).
-    "base": {
-        "product": (_WORD, None),                              # breakfast target (gsi_tv_arm64, gsi_tv_arm)
-        "targets": (_WORDS, None),                             # m targets of the system build
-        "patches": ("(?:%s)?" % _WORDS, None),                 # lineage/patches/<set> folders laid over the tree
-        "dexpreopt": ("boot-and-system-server|none", None),    # WITH_DEXPREOPT + ..._BOOT_IMG_AND_SYSTEM_SERVER_ONLY
-        "uffd_gc": ("(?:true|false)?", None),                  # OVERRIDE_ENABLE_UFFD_GC, empty = the GSI default
-        "out": ("tree|separate", None),                        # tree: <tree>/out, separate: a read-only tree, /out
-        "attempts": (_COUNT, None),                            # build attempts (a step failing twice stops)
-        "jobs": (_COUNT, None),                                # m -j default (JOBS overrides it)
-        "lib_targets": ("(?:%s)?" % _WORDS, ""),               # modules of the lib build (empty: none)
-        "lib_patches": ("(?:%s)?" % _WORDS, "@patches"),
-        "lib_dexpreopt": ("boot-and-system-server|none", "@dexpreopt"),
-        "lib_uffd_gc": ("(?:true|false)?", "@uffd_gc"),
-        "lib_out": ("tree|separate", "@out"),
-        "lib_attempts": (_COUNT, "1"),
-        "lib_jobs": (_COUNT, "@jobs"),
-    },
-}
-
 
 def _toml_load(p, _cache={}):
     import tomllib
@@ -437,31 +405,6 @@ def text(path):
     return "".join("%s=%s\n" % kv for kv in effective(path).items())
 
 
-def typed(path):
-    """{key: value} of a descriptor of a typed kind (TYPES), every key of the kind in TYPES order with its default
-    filled in. LayerError on a kind without types, an unknown key, a missing required key or a bad value."""
-    import re
-    kind = os.path.basename(path)[:-len(".conf")].rpartition(".")[2] if path.endswith(".conf") else ""
-    if kind not in TYPES:
-        raise LayerError("%s: not a typed kind (%s)" % (path, ", ".join(sorted(TYPES))))
-    spec, got = TYPES[kind], effective(path)
-    errs = ["%s: unknown key %s" % (path, k) for k in got if k not in spec]
-    out = {}
-    for k, (pat, default) in spec.items():
-        if k in got:
-            out[k] = got[k]
-        elif default is None:
-            errs.append("%s: no %s" % (path, k))
-            continue
-        else:
-            out[k] = out.get(default[1:], "") if default.startswith("@") else default
-        if not re.fullmatch(pat, out[k]):
-            errs.append("%s: %s=%s is not %s" % (path, k, out[k], pat))
-    if errs:
-        raise LayerError("; ".join(errs))
-    return out
-
-
 def families(root):
     """{family name: its folder relative to ROOT} of every family folder of the vendor layer
     (vendors/<vendor>/<axis>/<family>, AXES). LayerError when two folders share a name."""
@@ -581,9 +524,6 @@ def main(argv):
             return 0
         if len(argv) == 2 and argv[0] == "--text":
             sys.stdout.write(read_text(argv[1]))
-            return 0
-        if len(argv) == 2 and argv[0] == "--typed":
-            sys.stdout.write("".join("%s=%s\n" % kv for kv in typed(argv[1]).items()))
             return 0
         if len(argv) == 2 and argv[0] == "--exists":
             return 0 if exists(argv[1]) else 1

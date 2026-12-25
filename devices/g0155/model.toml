@@ -93,24 +93,6 @@ camera = 'CameraType 6, 1280x720, node usb1/1-3/1-3:1.0/video4linux'
 # the stock vendor calls (codes in this model's hal/codes.tsv) and the event the flow follows
 hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'
 
-[base]
-# The LineageOS 21 base of this model: docs/BASE.md. The sources are those of lineage/manifests/lumen-lineage-21.xml, and
-# patches names folders of lineage/patches in the order in which they are laid over them.
-# The RS30 base (devices/g0155/image/base.sha256; G0170 and G0171 build on it too): the Play 6 patch set plus the
-# Codec2 store patch, WITH uffd GC (the RS30 kernel is arm64 with CONFIG_USERFAULTFD=y; ART 14 then always runs CMC,
-# so a concurrent copying boot image would make odrefresh compile before zygote).
-product = 'gsi_tv_arm'
-targets = 'systemimage apksigner'
-# hdmi: the HDMI framework patches (lineage/patches/hdmi) built into the base, in place of the services.jar swap the
-# images made over the old base (tools/base_patch framework=), as lineage/bases/arm64 does.
-# inputreader: a keypad's keys in the BTN_MOUSE scan code range its key layout maps (lineage/patches/inputreader)
-patches = 'kernel-compat sf tvinput input bt-sbc48k bt settings codec2 hdmi inputreader'
-dexpreopt = 'boot-and-system-server'
-uffd_gc = 'true'
-out = 'separate'
-attempts = '6'
-jobs = '18'
-
 [installer]
 # Lumen OS Live: install for good from the trial (2026-12-16), the beta channel only; the in-trial table's
 # profile is the codename (apps/live-installer Profile, Revisions)

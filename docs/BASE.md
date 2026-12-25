@@ -1,16 +1,33 @@
 # The Android base
 
-Every image stands on a system image of LineageOS 21 (Android 14) with a few patches of ours. There are three of them:
+Every image stands on a system image of LineageOS 21 (Android 14) with a few patches of ours. A base is made for a kind of projector and not for a model. Two things decide, and both are given by the stock system, which keeps its kernel and its vendor partition:
 
-| base | models | recipe |
-|---|---|---|
-| `arm64` | Z9X, RS 20, X50, TITAN and the other models with a 64 bit system | `lineage/bases/arm64/arm64.toml` |
-| `arm32` | Play 6 (G0058), Z9X HB (G0130), G0147 | `[base]` in `devices/g0058/model.toml` |
-| `g0155` | RS 30 and MIRA | `[base]` in `devices/g0155/model.toml` |
+* **The programs of the vendor**, 64 or 32 bit. A 32 bit vendor with a 64 bit kernel needs a 32 bit base.
+* **`CONFIG_USERFAULTFD` of the kernel.** With it Android 14 always uses the garbage collector that needs it, whatever a property says. A base whose boot classes are compiled for the other collector works, but the projector compiles all of them again before anything else starts: on each empty /data, so after each installation and at each new Lumen OS Live, and after each update.
 
-The project does not give these three images out. Whoever wants to build an image of Lumen OS builds a base first, from the public sources and the patches here. For the packages alone no base is needed.
+| recipe | for | models | the recorded base |
+|---|---|---|---|
+| `arm64` | 64 bit, userfaultfd | Z9X, RS 20, X50, TITAN, JMGO N5S Ultra Max | `arm64` |
+| `arm32` | 32 bit, userfaultfd | RS 30, MIRA, AURA, Dangbei S9 Ultra Max, Z9X HB, Z6X Pro | `g0155` |
+| `arm32-legacy` | 32 bit, a kernel without userfaultfd | Play 6 | `arm32` |
+
+`layer/models.tsv` of `image-plan` says for each model which recorded base it has and what its kernel is, and `matrixCheck` refuses a base that does not fit. `python3 platform/kernel/tools/kabi.py config BOOT_IMAGE` prints the configuration in a stock boot image: look for `CONFIG_USERFAULTFD=y`. What `ro.dalvik.vm.enable_uffd_gc` says on the stock system is no answer, it belongs to the boot classes of that system.
+
+The project does not give the recorded images out. Whoever wants to build an image of Lumen OS builds a base first, from the public sources and the patches here. For the packages alone no base is needed.
 
 A build of Android never gives the same bytes twice. A base of your own is therefore another base than the recorded one, even from the same sources.
+
+## A recipe
+
+`lineage/bases/<recipe>.toml` has three keys:
+
+| key | what |
+|---|---|
+| `product` | the product of LineageOS: `gsi_tv_arm64` or `gsi_tv_arm` |
+| `sets` | which patches, names of `lineage/bases/sets.toml` |
+| `uffd_gc` | `true` if the boot classes are compiled for the collector with userfaultfd |
+
+`sets.toml` has two lists of directories of `lineage/patches`: `every`, which every base has, and `play6` for the Play 6 alone. A fix belongs into `every`, also if only some projectors need it: then it has to find out on the projector whether it has something to do. A patch that would harm another projector goes into a list that only its base names.
 
 ## Building one
 
@@ -25,16 +42,15 @@ You need Docker, 400 GB of free disk, 32 GB of memory and some hours.
 
 * The sources are those of `lineage/manifests/lumen-lineage-21.xml`, every project at one commit. Where the manifest names a tag, `tags.tsv` beside it has the commit. If the download stops, start it again.
 * The sources are only read. A patched file is a copy in `overrides` of the build and is mounted over the original, so one tree of sources serves all bases. A patch has to fit exactly, line by line.
-* The Android build runs in the container of `lineage/Dockerfile`, the next base in that of `lineage/Dockerfile.next`, where every version is fixed.
+* The Android build runs in the container of `lineage/Dockerfile`, where every version is fixed.
 * Keep the directory of the build. The next build of the same base then makes only what has changed.
 
 At the end `/big/arm64` has the image in `target/product/generic_arm64/system.img`, its SHA-256 in `BASE_INFO.txt` and in `base-sources.txt` everything it was made from. How an image is built on it is in [SELFBUILD.md](../image-plan/SELFBUILD.md).
 
 | property | what for |
 |---|---|
-| `-PbaseRecipe=next` | also the patches and the container for the next base, see below |
 | `-PbaseTargets=bootctl` | only these modules of Android instead of the image |
-| `-PbaseJobs=8` `-PbaseMemory=40g` `-PbaseNice=19` | how much of the computer the build may take |
+| `-PbaseJobs=8` `-PbaseMemory=40g` `-PbaseNice=19` | how much of the computer the build may take. Without the first one it is 12 jobs |
 | `-PbaseFloorMb=6144` | the build is stopped if less memory is free. 0 is never |
 | `-PbaseCcache=<directory>` `-PbaseCcacheProgram=<static ccache>` | a cache for the C compiler |
 
@@ -48,8 +64,8 @@ The packages are compiled against `framework-headers.jar`: the names and signatu
 
 It lands in `build/gradle/framework-headers`. You need your own only if you change the API of the system.
 
-## Patches
+## A changed recipe and the recorded bases
 
-A set is a directory of `lineage/patches`, and `patches` in a recipe names the sets of a base in their order. The recipes describe the recorded bases. `lineage/bases/recorded.tsv` has their keys, and `./gradlew check` stops if a recipe or one of its patches is changed.
+A changed patch or recipe is in no image before a new base is built with it and recorded. `lineage/bases/recorded.tsv` has the source key of each recorded base beside the one that its recipe gives now, and `./gradlew check` stops if the second one is not up to date. So whoever changes a patch writes the new key there, and the two different keys say that the images do not have the change yet.
 
-A new patch therefore goes into a set of its own, which `lineage/bases/next.toml` names. `-PbaseRecipe=next` builds with it. The sets that are there now came after the recorded bases were built.
+What a recorded base was built with is in `image-plan/bases/<base>/sources.tsv`. The three of today are older than the common list: `g0155` and `arm32` have both the patches of the Play 6, and lack `wifi`, `adb`, `settings-fixes`, `intentresolver` and `packageinstaller`. `arm64` lacks the last three. Until the next bases the recipes of the images make up for a part of that.

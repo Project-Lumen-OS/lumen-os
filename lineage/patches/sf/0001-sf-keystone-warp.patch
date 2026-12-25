@@ -10,8 +10,7 @@ sampled every layer with GL_LINEAR and drew into a 4x MSAA target; here every bu
 linear while the keystone is on, rectangular layers get edge anti-aliasing, and the client target is
 rendered with 4x MSAA like stock (AutoBackendTexture, GL_EXT_multisampled_render_to_texture on the
 Mali-G52, falls back to no MSAA if the driver refuses).
-Research: the design notes. Applied by the base builds whose [base] patches name sf (docs/BASE.md):
-the Play 6 and the RS30 base.
+In the set play6 of lineage/bases/sets.toml: every other projector bends the picture in its own hardware.
 
 diff -ruN a/frameworks/native/libs/renderengine/include/renderengine/DisplaySettings.h b/frameworks/native/libs/renderengine/include/renderengine/DisplaySettings.h
 --- a/frameworks/native/libs/renderengine/include/renderengine/DisplaySettings.h	2026-10-29 02:16:12

@@ -1,0 +1,8 @@
+# The base for a vendor with 32 bit programs and a kernel with userfaultfd: RS 30, MIRA, AURA, Dangbei S9 Ultra Max, Z9X HB, Z6X Pro.
+# On such a kernel Android 14 always uses the garbage collector with userfaultfd. Boot classes that are compiled for the
+# other one are thrown away and compiled again before anything else starts.
+
+[base]
+product = 'gsi_tv_arm'
+sets = 'every'
+uffd_gc = 'true'

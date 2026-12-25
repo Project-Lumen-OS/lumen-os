@@ -1,12 +1,12 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# What runs in the containers of lineage/Dockerfile and Dockerfile.next (docs/BASE.md). The Gradle tasks baseSources and buildBase start it and
+# What runs in the container of lineage/Dockerfile (docs/BASE.md). The Gradle tasks baseSources and buildBase start it and
 # mount the Android sources as /src, the manifest as /manifest.xml and the directory of the build as /out.
 #
 #   container.sh sources
 #       repo init and sync of the pinned manifest into /src. Started again it goes on where it stopped.
-#   container.sh build PRODUCT OUT DEXPREOPT UFFD_GC ATTEMPTS TARGET...
-#       the Android build. OUT is separate (/src is only read, the result goes to /out) or tree. It ends with
+#   container.sh build PRODUCT UFFD_GC ATTEMPTS TARGET...
+#       the Android build. /src is only read, the result goes to /out. It ends with
 #       0 done, 1 one step failed twice in the same way, 2 no such product, 3 out of attempts or a patch is not mounted.
 #
 # ROOT stands before /src, /out and /manifest.xml. Only a check of this script sets it.
@@ -49,26 +49,21 @@ sources() {
 }
 
 build() {
-  [ $# -ge 6 ] || { sed -n '6,11p' "$0" >&2; exit 2; }
-  local product=$1 out=$2 dexpreopt=$3 uffd=$4 attempts=$5 src=${ROOT:-}/src log
-  shift 5
-  cd "$src"
-  log=$src/attempt.log
-  if [ "$out" = separate ]; then
-    export OUT_DIR=${ROOT:-}/out PYTHONDONTWRITEBYTECODE=1
-    log=$OUT_DIR/attempt.log
-    [ -f "$OUT_DIR/overrides.sha256" ] || { say "END 3, no $OUT_DIR/overrides.sha256"; exit 3; }
-    if [ -s "$OUT_DIR/overrides.sha256" ] && ! sha256sum --quiet -c "$OUT_DIR/overrides.sha256"; then
-      say "END 3, a patched file is not mounted"; exit 3
-    fi
+  [ $# -ge 4 ] || { sed -n '6,11p' "$0" >&2; exit 2; }
+  local product=$1 uffd=$2 attempts=$3 log
+  shift 3
+  cd "${ROOT:-}/src"
+  export OUT_DIR=${ROOT:-}/out PYTHONDONTWRITEBYTECODE=1
+  log=$OUT_DIR/attempt.log
+  [ -f "$OUT_DIR/overrides.sha256" ] || { say "END 3, no $OUT_DIR/overrides.sha256"; exit 3; }
+  if [ -s "$OUT_DIR/overrides.sha256" ] && ! sha256sum --quiet -c "$OUT_DIR/overrides.sha256"; then
+    say "END 3, a patched file is not mounted"; exit 3
   fi
   set +euo pipefail   # build/envsetup.sh reads variables that nobody has set
   source build/envsetup.sh
-  if [ "$dexpreopt" = boot-and-system-server ]; then
-    export WITH_DEXPREOPT=true WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY=true
-  fi
-  export SKIP_ABI_CHECKS=true ALLOW_MISSING_DEPENDENCIES=true
-  if [ -n "$uffd" ]; then export OVERRIDE_ENABLE_UFFD_GC=$uffd; fi
+  # the same ones as in BaseRecipe.kt, whose text is the source key of the base
+  export WITH_DEXPREOPT=true WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY=true
+  export SKIP_ABI_CHECKS=true ALLOW_MISSING_DEPENDENCIES=true OVERRIDE_ENABLE_UFFD_GC=$uffd
   breakfast "$product" || { say "END 2, breakfast $product"; exit 2; }
   local last="" failed attempt
   for attempt in $(seq 1 "$attempts"); do

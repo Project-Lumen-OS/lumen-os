@@ -15,8 +15,7 @@ import java.util.Map;
  * the keypad node "MTK TV KEYPAD" (3697:0002); the key layout of that node turns the scan code into the key. Checks:
  * every parameter of the stock table lands on the stock key in our Vendor_3697_Product_0002.kl; the codes of the
  * BTN_MOUSE range (0x110..0x11f, parameters 0C..15) reach the layout only through the base patch set inputreader
- * (AOSP's KeyboardInputMapper drops them first), so the family's base lists that set and the patch keeps its shape.
- * The guard over every base and every shipped layout is kt base-origin check (tools/kt ButtonRange).
+ * (AOSP's KeyboardInputMapper drops them first), so every base has that set and the patch keeps its shape.
  */
 public final class SerialKeysTest {
     private static final Check CHECK = new Check("SerialKeysTest");
@@ -66,38 +65,21 @@ public final class SerialKeysTest {
         CHECK.done();
     }
 
-    /** Every line that pins a base: its base pin names its table; that table's patches= lists the inputreader set. */
+    /** The recipe of every base names a set of patches that has the inputreader one (lineage/bases). */
     static void base(File gsi) throws Exception {
-        int lines = 0;
-        File[] vs = new File(gsi, "vendors").listFiles(File::isDirectory);
-        if (vs != null) for (File v : vs) {
-            File[] ls = new File(v, "lines").listFiles(File::isDirectory);
-            if (ls != null) for (File l : ls) {
-                File t = new File(l, l.getName() + ".toml");
-                String pin = t.isFile() ? value(read(t), "base_pin") : null;
-                if (pin == null) continue;
-                lines++;
-                base(gsi, l.getName(), pin);
-            }
+        File bases = new File(gsi, "lineage/bases");
+        String sets = section(read(new File(bases, "sets.toml")), "sets");
+        File[] all = bases.listFiles((d, n) -> n.endsWith(".toml") && !n.equals("sets.toml"));
+        ok("there are bases", all != null && all.length > 0);
+        if (all != null) for (File f : all) {
+            boolean has = false;
+            for (String set : words(value(section(read(f), "base"), "sets"))) has |= words(value(sets, set)).contains(SET);
+            ok(f.getName() + " builds the inputreader set", has);
         }
-        ok("at least one line pins a base", lines > 0);
     }
 
-    static void base(File gsi, String line, String pin) throws Exception {
-        ok(line + ": the base pin is a file", new File(gsi, pin).isFile());
-        String table = null;
-        for (String l : read(new File(gsi, pin)).split("\n")) {
-            String[] w = l.trim().split("\\s+");
-            if (w.length == 3 && w[0].equals("source")) table = w[1];
-        }
-        ok(line + ": the base pin names the table it was built from", table != null);
-        if (table == null) return;
-        File toml = new File(gsi, table);
-        toml = toml.isDirectory() ? (new File(toml, "model.toml").isFile() ? new File(toml, "model.toml")
-                : new File(toml, toml.getName() + ".toml")) : toml;
-        String patches = value(section(read(toml), "base"), "patches");
-        ok(line + ": the base " + table + " builds the inputreader set", patches != null
-                && java.util.Arrays.asList(patches.trim().split("\\s+")).contains(SET));
+    private static java.util.List<String> words(String text) {
+        return text == null ? java.util.Collections.<String>emptyList() : java.util.Arrays.asList(text.trim().split("\\s+"));
     }
 
     /** The patch opens only the BTN_MOUSE range, only on a device without a pointer, only for a code the layout maps. */

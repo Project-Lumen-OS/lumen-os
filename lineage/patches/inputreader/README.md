@@ -12,9 +12,7 @@ of the CURSOR, TOUCH, TOUCH_MT, TOUCHPAD classes) and its key layout maps it to 
 touchpads keep the AOSP filter; a device whose layout maps no code of the range sees no change; codes outside the
 range are untouched.
 
-Wired into every base: `lineage/bases/arm64` (Z9X, X50, TITAN, RS 20, KD11CN), `devices/g0155` (RS30 lines, MIRA,
-AURA), `devices/g0058` (Play 6, HB). The guard `tools/kt/kt base-origin check` (ButtonRange) is red when a key layout
-an image can carry maps a code of the range and a base a model builds on lacks this set.
+In the list of patches of every base (`lineage/bases/sets.toml`).
 
 Checks:
 - `sh lineage/patches/inputreader/check.sh`: the patch applies to the pinned source exactly (no fuzz), fetched
@@ -27,5 +25,5 @@ Checks:
   The pinned tree's `InputDispatcher_test.cpp` does not compile (an override of a policy call frameworks/native no
   longer has): leave that one source out of the module for the run.
 - `SerialKeysTest` of the LumenProjector host suite (`apps/LumenProjector/host/activity/test/run.sh`): every key
-  parameter of the stock RS-232 command set lands on its key in the keypad layout, the family's base builds this set,
+  parameter of the stock RS-232 command set lands on its key in the keypad layout, every base builds this set,
   and the patch keeps its shape.

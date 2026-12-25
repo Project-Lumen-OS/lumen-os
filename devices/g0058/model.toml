@@ -48,7 +48,6 @@ host = 'build-host'
 remote_dir = 'play6-work'
 runner = 'docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v {home}/lineage:/src:ro -v {home}/lumen-builder-backup/play6-out:/out:ro -v {home}/play6-work:/work lineage-builder'
 tag = '{v}'
-framework = 'p6'
 
 [catalog]
 # Lumen Installer catalog (tools/devices/installer_catalog.py): where the Lumen OS builds of this projector are
@@ -81,23 +80,3 @@ airplay = '1'
 miracast = '1'
 # offer the 4K (HEVC) mirroring quality: the projector shows 4K and its decoder takes it
 mirror_4k = '0'
-
-[base]
-# The LineageOS 21 base of this model: docs/BASE.md. The sources are those of lineage/manifests/lumen-lineage-21.xml, and
-# patches names folders of lineage/patches in the order in which they are laid over them.
-# The Play 6 base (the HB builds on it too). Its kernel 4.19 has no userfaultfd, so concurrent copying GC: with the
-# GSI default (uffd GC) the dexpreopted boot image is unusable there and odrefresh recompiled it at every boot. The
-# lib build gives the keystone SurfaceFlinger swapped into an existing image (SF_SHA of [build]).
-product = 'gsi_tv_arm'
-targets = 'systemimage'
-# hdmi: the HDMI framework patches (lineage/patches/hdmi) built into the base, in place of the services.jar swap the
-# images made over the old base (tools/base_patch framework=), as lineage/bases/arm64 does.
-# inputreader: a keypad's keys in the BTN_MOUSE scan code range its key layout maps (lineage/patches/inputreader)
-patches = 'kernel-compat sf tvinput input bt-sbc48k bt settings hdmi inputreader'
-dexpreopt = 'boot-and-system-server'
-uffd_gc = 'false'
-out = 'separate'
-attempts = '10'
-jobs = '12'
-lib_targets = 'surfaceflinger'
-lib_jobs = '4'
