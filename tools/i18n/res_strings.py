@@ -3,7 +3,7 @@
 """res_strings.py: a strings file of an app or a core module as the APK resolves it (tests read texts through it).
 
 A text that two places show is defined once in apps/core/lumen-common-strings and the other places keep their key as
-an alias in res/values only (tools/i18n/share.py). A test that reads a strings file to check its texts must see what
+an alias in res/values only. A test that reads a strings file to check its texts must see what
 the app shows: text(PATH) is the file with every alias of its res/values twin resolved, in the file's own locale, to
 the shared text (res/values: the English replaces the alias; res/values-<locale>: the shared translation is added).
 A locale file that only had aliases is gone from the tree; text() still returns its resolved texts.

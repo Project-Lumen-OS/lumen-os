@@ -105,7 +105,7 @@
     <string name="lic_thirdparty">UxPlay (GPL 3.0), libplist (LGPL 2.1), Apple ALAC (Apache 2.0), BoringSSL, шрыфт Roboto (Apache 2.0).</string>
     <string name="lic_icons">Значкі: Material Symbols ад Google (Apache 2.0).</string>
     <string name="lic_full">Поўныя тэксты ліцэнзій і зыходны код: на старонцы праекта.</string>
-    <string name="lic_disclaimer">Lumen OS — незалежны праект, не звязаны з XGIMI, Google або LineageOS.</string>
+    <string name="lic_disclaimer">Праект Lumen OS незалежны і не звязаны з XGIMI, Google або LineageOS.</string>
     <string name="ch_updates">Абнаўленні сістэмы</string>
     <string name="n_available_body">Адкрыйце, каб спампаваць і ўсталяваць.</string>
     <string name="n_ready_title">Перазапусціце, каб завяршыць абнаўленне</string>

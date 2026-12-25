@@ -19,7 +19,7 @@ final class Changelog {
         if (text == null) return out;
         for (String l : text.split("\r?\n")) {
             String t = l.trim();
-            while (!t.isEmpty() && (t.charAt(0) == '-' || t.charAt(0) == '*' || t.charAt(0) == '\u2022')) {   // lumen-icons: not an icon (an author's list mark)
+            while (!t.isEmpty() && (t.charAt(0) == '-' || t.charAt(0) == '*' || t.charAt(0) == '\u2022')) {   // the list mark of the author
                 t = t.substring(1).trim();
             }
             if (!t.isEmpty()) out.add(t);

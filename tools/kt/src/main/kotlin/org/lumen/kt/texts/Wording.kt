@@ -4,7 +4,7 @@ package org.lumen.kt.texts
 /**
  * How a text is written.
  *
- * 1. In every language: no word of the machinery behind an installation, and no character that stands in for an icon (apps/core/lumen-icons has the icons).
+ * 1. In every language: no word of the machinery behind an installation, no long dash, and no character that stands in for an icon (apps/core/lumen-icons has the icons).
  * 2. In English: American spelling, and a word in capitals is a known abbreviation.
  * 3. An English label, at most [LABEL] words without a mark at the end, has one capital at its beginning. Every other one belongs to a name.
  */
@@ -14,7 +14,7 @@ class Wording(private val rules: TextRules) {
     }
 
     private fun plain(text: String): List<String> = rules.jargon.filter { it.first.containsMatchIn(text) }.map { (_, what) -> "$what, a word that nobody shall have to know: ${text.trim()}" } +
-        icon.findAll(text).map { "the character ${it.value} in the place of an icon" }
+        icon.findAll(text).map { "the character ${it.value} in the place of an icon" } + (if ('—' in text) listOf("a long dash: ${text.trim()}") else emptyList())
 
     internal fun english(text: String): List<String> {
         val shown = rules.phrases.fold(noWords.fold(text) { left, rest -> rest.replace(left, " ") }) { left, name -> left.replace(name, name.substringBefore(' ') + " x".repeat(name.count { it == ' ' })) }

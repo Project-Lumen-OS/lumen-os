@@ -146,6 +146,12 @@ class AppTextsTest {
         assertThat(found()).isEmpty()
     }
 
+    @Test
+    fun noTextHasALongDash() {
+        rows.getValue("uk")[0] = string("head", "%1\$s — uk")
+        one("head: a long dash")
+    }
+
     private val wording by lazy { Wording(TextRules.read(g)) }
 
     @Test

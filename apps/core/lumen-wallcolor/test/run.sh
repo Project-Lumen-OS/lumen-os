@@ -41,14 +41,7 @@ for n in names:
 used = set(re.findall(r"R\.string\.(lumen_wallcolor_[a-z0-9_]+)", win))
 base = set(re.findall(r'name="(lumen_wallcolor_[a-z0-9_]+)"', open(os.path.join(here, "res/values/lumen_strings_wallcolor.xml")).read()))
 for u in sorted(used - base): print("FAIL string %s missing" % u); ok = False
-dirs = sorted(d for d in os.listdir(os.path.join(here, "res")) if d.startswith("values-"))
-if len(dirs) != 17: print("FAIL %d locales, want 17" % len(dirs)); ok = False
-for d in dirs:
-    p = os.path.join(here, "res", d, "lumen_strings_wallcolor.xml")
-    have = set(re.findall(r'name="(lumen_wallcolor_[a-z0-9_]+)"', open(p).read())) if os.path.exists(p) else set()
-    if have != base: print("FAIL %s: %s" % (d, sorted(base ^ have))); ok = False
-    if re.search(r"[;\u2013\u2014]", open(p).read()): print("FAIL %s: semicolon or dash" % d); ok = False
-print(("ok  " if ok else "FAIL") + " texts: %d messages, %d strings, %d locales" % (len(names), len(base), len(dirs)))
+print(("ok  " if ok else "FAIL") + " texts: %d messages, %d strings" % (len(names), len(base)))
 sys.exit(0 if ok else 1)
 PY
 [ $bad = 0 ] && echo "PASS lumen-wallcolor" || echo "FAIL lumen-wallcolor"

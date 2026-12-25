@@ -7,8 +7,7 @@ by `tools/icons/gen_icons.py` (table `tools/icons/icons.tsv`). Apache License 2.
 
 A text glyph is never an icon: a tick, an arrow or a bullet character drawn by the font looks cheap next to the stock
 Android TV rows and changes with every font.
-`tools/icons/check_glyphs.py` refuses one in any string, layout or code literal of `apps/` (test
-`tools/icons/test/check_glyphs_test.py`, a row of `tools/suites.tsv`).
+`./gradlew :kt:guardTexts` refuses one in a text of any app.
 
 ## Use
 
@@ -20,7 +19,7 @@ An app names the module in its recipe (`module lumen-icons`; stand-alone apps in
 | a mark at a list row's end, stock Android TV pattern | `Icons.radio(view, on)` single choice, `Icons.toggle(view, on)` on/off setting, `Icons.check(view, on)` several chosen, `Icons.chevron(c)` opens a page |
 | any icon in a row | `Icons.view(c, R.drawable.lumen_ic_x, dp)`: never focusable, draws in the row's state |
 | how something goes, an icon on its own | `new StateIcon(context, R.drawable.lumen_ic_progress, color)`, then `show(icon, color)` (the arc of a running step turns while it is seen) |
-| a remote key in a hint | the string keeps the arrow (`IconText.LEFT`, `RIGHT`, `UP`, `DOWN`; \u2190 \u2192 too) and `IconText.keys(c, text)` draws it, or the layout uses `org.lumen.icons.KeyHintView`; list the string in `tools/icons/key_hints.tsv` |
+| a remote key in a hint | the string keeps the arrow (`IconText.LEFT`, `RIGHT`, `UP`, `DOWN`; \u2190 \u2192 too) and `IconText.keys(c, text)` draws it, or the layout uses `org.lumen.icons.KeyHintView` |
 | a key cap | `IconText.key(c, R.drawable.lumen_ic_key_left)` |
 | a list item, a check line | `IconText.bullet(text, color, radius, gap)`, `IconText.mark(c, status, color, text)` |
 | a canvas row | `IconText.draw` / `IconText.measure` (Row.drawTextAt does it) |

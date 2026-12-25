@@ -71,7 +71,7 @@ public final class ThreeDTest {
         }
         check(dirs >= 10, "3D texts in " + dirs + " languages");
         // the stock words of XGIMI settings (newsettings, en-US and ru), stock order, the English in the one sentence case
-        // of every Lumen text (tools/i18n/text_style.py)
+        // of every Lumen text (kt texts)
         String enX = read(g.resolve("apps/core/lumen-menu/res/values/lumen_strings_3d.xml"));
         String ruX = read(g.resolve("apps/core/lumen-menu/res/values-ru/lumen_strings_3d.xml"));
         String[][] stock = {{"lumen_m_3d_title", "3D settings", "Настройки 3D"}, {"lumen_m_3d_off", "Disable 3D", "Выключить 3D"},

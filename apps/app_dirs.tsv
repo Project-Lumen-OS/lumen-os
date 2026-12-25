@@ -2,8 +2,7 @@
 # shared apps of every model lost their misleading Z9x prefix). The APK name stays everywhere it is a file name: the
 # install path on every projector (/system/priv-app/LumenHome/LumenHome.apk, kept so updates replace the same file),
 # the pins in overlay/apps_v1, stage/ and signed_stage/, the recipes' app lines and device.conf apps lists.
-# Read by tools/devices/devices.py and tools/i18n/share.py,
-# which takes the folders below as the Z9X apps' inputs. Since arch-cleanup 4e every app folder is named by its
+# Read by tools/devices/devices.py. Since arch-cleanup 4e every app folder is named by its
 # function; one whose own recipe app.layers names its APK needs no row here (apps/keyboard: LumenKeyboard,
 # apps/files: LumenFiles; devices.py reads that), and the recipe a model builds an app with
 # names its layers (the mt9681 platform's app/LumenEyeGuard.layers: apps/eyeguard on vendors/<vendor>/apps/eyeguard).

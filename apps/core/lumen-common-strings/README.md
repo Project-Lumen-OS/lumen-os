@@ -10,14 +10,12 @@ Every other place keeps its own key, so its code and layouts do not change, as a
 `<string name="section_focus">@string/lumen_focus</string>`. Its recipe names `module lumen-common-strings`, a core
 module that holds an alias names it in `depends=`.
 
-- `python3 tools/i18n/texts.py` (a row of tools/suites.tsv): every text of every app and module is there in all 17
-  locales with the same placeholders and the right plural forms, and every alias names a text. The few folders with
-  fewer languages stand in its list, with the reason.
-- `python3 tools/i18n/share.py check` (a row of tools/suites.tsv): fails when one English text is
-  defined in two places, unless `known_dups.tsv` names exactly those places with the reason (translations that
-  differ, an app built without a recipe). The list only shrinks.
-- `python3 tools/i18n/share.py apply`: folds every set of places with the same English and the same translation in
-  all 17 locales into this module, writes the aliases, the recipes and `depends=`; then
-  `python3 tools/i18n/share.py known`.
+`./gradlew :kt:guardTexts`, a part of `./gradlew guards`, asks about every text of every app and module:
+
+- it is there in all 17 languages, with the same placeholders and the plural forms of the language, and every alias names a text;
+- it is written like the others: American spelling, one capital in a label, no long dash, no word of the machinery behind an installation
+  (`tools/i18n/names.txt` and `tools/i18n/rules.tsv` have the words);
+- it does not stand twice with the same translations. The same English with another translation is another text. `tools/kt/kt texts list` shows
+  those, for somebody who wants to agree on one.
 
 A new text: if it exists here (same English AND the same meaning), alias it; never add a second copy to an app.

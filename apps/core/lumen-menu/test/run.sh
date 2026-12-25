@@ -185,36 +185,6 @@ for b in bad: print("FAIL lamp slider hint " + b)
 sys.exit(1 if bad else 0)
 PY
 then echo "ok   lamp slider: the light-off and Boost hints in every language"; else red; fi
-# every label of the menu in every language: each translatable name of res/values in all 17 locales
-if python3 - "$HERE/res" <<'PY'
-import os
-import sys
-import xml.etree.ElementTree as ET
-res = sys.argv[1]
-for d in (os.path.abspath(res), os.getcwd()):         # the tree of res, else the tree the test runs in
-    while d != os.path.dirname(d) and not os.path.isfile(os.path.join(d, "tools/i18n/res_strings.py")):
-        d = os.path.dirname(d)
-    if os.path.isfile(os.path.join(d, "tools/i18n/res_strings.py")):
-        break
-sys.path.insert(0, os.path.join(d, "tools/i18n"))
-import res_strings  # strings files as the APK resolves them (aliases of lumen-common-strings)
-def names(d, all_=False):
-    out = set()
-    for f in os.listdir(os.path.join(res, "values")):
-        if f.endswith(".xml"):
-            for e in ET.fromstring(res_strings.text(os.path.join(res, d, f))):
-                if e.tag in ("string", "plurals", "string-array") and (all_ or e.get("translatable") != "false"):
-                    out.add(e.get("name"))
-    return out
-want = names("values")
-dirs = sorted(d for d in os.listdir(res) if d.startswith("values-") and os.path.isdir(os.path.join(res, d)))
-bad = ["%s: %s" % (d, " ".join(sorted(want - names(d, True)))) for d in dirs if want - names(d, True)]
-if len(dirs) != 17:
-    bad.append("%d locales, want 17" % len(dirs))
-for b in bad: print("FAIL menu labels missing in " + b)
-sys.exit(1 if bad else 0)
-PY
-then echo "ok   menu labels: every label in all 17 locales"; else red; fi
 # the sound output page (variant C): rows per model, the card, Auto, offline Bluetooth, Speaker keeps ARC, the HB jack
 A="$G/apps/core/lumen-audio/src/org/lumen/audio"
 mkdir -p "$OUT/outputs"

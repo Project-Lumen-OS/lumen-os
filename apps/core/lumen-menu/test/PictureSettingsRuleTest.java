@@ -176,7 +176,7 @@ public final class PictureSettingsRuleTest {
         }
 
         // the texts: the stock English (values-en of the HB newsettings, what a stock HB shows in English) in the one
-        // capitalisation rule of every English text (tools/i18n/text_style.py, 2026-11-24: game mode in sentence case),
+        // capitalisation rule of every English text (kt texts, 2026-11-24: game mode in sentence case),
         // every language folder of the module has all five
         if (a.length > 0) {
             File res = new File(a[0], "apps/core/lumen-menu/res");

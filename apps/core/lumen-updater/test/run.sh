@@ -3,7 +3,7 @@
 # Host checks of the shared updater (apps/core/lumen-updater): sh apps/core/lumen-updater/test/run.sh
 #   1. the model-free parts on the module sources: Outcome (the result after a restart), the one-time statistics
 #      notice, UpdateService's worker (JobRunner: a second "Install now" is dropped, only the newest job ends the
-#      service), the gate block strings in every locale (strings_parity.py), the firmware refusal (firmware_text.py);
+#      service);
 #   2. per updater recipe (Z9X, HB, Play 6), assembled: the statistics adapter (StatsTest), the facts of the two
 #      install ways (KindTest), the model table of README.md (TargetFactsTest), the service wiring (one UpdateService, the install drop of each InstallWay);
 #   3. PackageDownload over the shared download (test/download.sh; the download itself: apps/core/lumen-download/test/run.sh);
@@ -48,11 +48,6 @@ TS=$HERE/test/org/lumen/updater
 # the notes of a release as a list
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/look" "$S/Changelog.java" "$TS/ChangelogTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/look" org.lumen.updater.ChangelogTest
-python3 -B "$HERE/test/strings_parity.py" "$HERE" "$HERE/res"
-# the firmware refusal of a newer release: plain words, the supported and the own firmware, in every language
-python3 -B "$HERE/test/firmware_text.py" "$HERE/res"
-# the texts people see: no DSU, vbmeta or slot in any language of any app (the updater's consent and block texts)
-python3 -B "$G/tools/i18n/test/ui_words_test.py" "$G"
 # a javac argument file, one quoted path per line: the checkout path may hold blanks
 find "$HERE/test/json" -name '*.java' | sed 's/.*/"&"/' > "$OUT/json.files"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/json" @"$OUT/json.files"

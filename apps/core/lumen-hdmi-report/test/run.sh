@@ -22,23 +22,10 @@ S=$HERE/src/org/lumen/hdmireport
   "$S/HdmiReport.java" "$S/Texts.java" "$S/Upload.java" "$S/ReportApi.java" "$HERE/test/ReportTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/c" org.lumen.hdmireport.ReportTest
 fail() { echo "FAIL $*"; exit 1; }
-# the texts: every key of Texts in English and in each of the 17 other language folders, the same placeholders
-R=$HERE/res
+# every key of Texts has an English text (the other languages: ./gradlew :kt:guardTexts)
 for k in $(grep -o '"lumen_hdmi_report_[a-z_]*"' "$S/Texts.java" | tr -d '"' | sort -u); do
-  base=$(grep "name=\"$k\"" "$R/values/lumen_hdmi_report_strings.xml") || fail "English text $k"
-  want=$(printf '%s' "$base" | grep -o '%[0-9]\$[sd]' | sort | tr '\n' ' ')
-  for d in ru uk be kk de fr es it pt pt-rBR pl tr zh-rCN zh-rTW ja ko ar; do
-    f=$R/values-$d/lumen_hdmi_report_strings.xml
-    [ -f "$f" ] || fail "no texts in values-$d"
-    line=$(grep "name=\"$k\"" "$f") || fail "values-$d lacks $k"
-    got=$(printf '%s' "$line" | grep -o '%[0-9]\$[sd]' | sort | tr '\n' ' ')
-    [ "$got" = "$want" ] || fail "values-$d $k: placeholders '$got', English '$want'"
-    text=$(printf '%s' "$line" | sed 's/name="[^"]*"//' | sed "s/\\\\'//g")
-    case "$text" in *\'*|*\"*) fail "values-$d $k: a bare quote (aapt2 eats it)" ;; esac
-  done
+  grep -q "name=\"$k\"" "$HERE/res/values/lumen_hdmi_report_strings.xml" || fail "English text $k"
 done
-[ "$(ls -d "$R"/values-* | wc -l | tr -d ' ')" = 17 ] || fail "17 language folders besides English"
-echo "texts: every key in 18 languages, same placeholders"
 # the page's script: only the module's own report paths, Send only by the user's click, nothing to another host
 J=$HERE/share/lumen-report.js
 grep -q "fetch('api/hdmi-report/text')" "$J" || fail "the page asks the texts"

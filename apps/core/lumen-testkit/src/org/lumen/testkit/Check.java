@@ -69,7 +69,7 @@ public final class Check {
     }
 
     /** A strings file as the APK resolves it (tools/i18n/res_strings.py): every alias of its res/values twin
-     *  (a text of apps/core/lumen-common-strings, tools/i18n/share.py) resolved in the file's own locale; a locale
+     *  (a text of apps/core/lumen-common-strings) resolved in the file's own locale; a locale
      *  file that only had aliases is gone from the tree and still gives its texts. */
     public static String strings(File file) throws Exception {
         String folder = file.getParentFile().getName();
