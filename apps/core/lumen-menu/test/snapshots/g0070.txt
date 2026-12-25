@@ -4,7 +4,7 @@ card
   row 1: wide keystone.ak_now | small keystone | small zoom
   row 2: wide picture | small sound | small focus
   row 3: wide input | small bluetooth | small picture.3d|network
-  row 4: wide game | small projection (yields) | small mirroring | small eye
+  row 4: wide game | small projection (yields) | small mirroring
   slider: lamp 1..10
 section keystone  (stock order: settings_tree_product_xwgnjy projection_screen (G0070 V1.6.3, official FULL OTA), test/stock/projection_screen.json)
   action keystone.ak_now
@@ -58,8 +58,6 @@ section game
   choice game.mode [off, on, auto] ordered
   choice game.speed [basic, basic_hfr, top_speed, top_speed_hfr] ordered
   choice game.allm [signal, device]
-section eye
-  choice eye [off, on] ordered
 section network
   screen network.wifi
   -- line
@@ -83,7 +81,6 @@ section general
   choice settings.power_key [power_menu, sleep]
   screen settings.sleep_timer
   -- display_menu
-  choice eye [off, on] ordered
   choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]
   choice settings.anim_speed [normal, fast, off]
