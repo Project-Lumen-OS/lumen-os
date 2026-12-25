@@ -276,7 +276,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     private fun stage(): List<String> {
         val stage = stageName()
         need(planned.plan.kind != Kind.CHECK, "a check build is never released")
-        need(run.attempt == 1, "a stage is not repeated: start release again")
+        need(run.attempt == 1, "a stage is not repeated: it needs a new approval, start release again")
         val approval = Approval(env)
         val who = approval.by(stage, planned.plan.run.id, accepted)
         val images = readAccepted(planned, accepted)

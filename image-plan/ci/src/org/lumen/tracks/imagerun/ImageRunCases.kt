@@ -972,7 +972,7 @@ private fun graphRelease() {
     stage(LocalStage(2, "take", 1, approved = false)).said("nobody has approved lumen-take")
     host.start(LocalStage(2, "take", 2), REVISION).states("stage" to "success")
     stage(LocalStage(2, "take", 2)).said("this approval of lumen-take was used already")
-    stage(LocalStage(2, "take", 3, attempt = 2)).said("a stage is not repeated: start release again")
+    stage(LocalStage(2, "take", 3, attempt = 2)).said("a stage is not repeated: it needs a new approval, start release again")
     stage(LocalStage(2, "take", 4, word = "9002.${"0".repeat(40)}")).said("the approval is for other images")
     // The image of the one model with ext4 has another name, which the image job and the gate have to agree about. No release of it is
     // open in the reviewed sources, so a copy of them admits its Stable.
