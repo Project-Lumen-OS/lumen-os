@@ -26,7 +26,9 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
+import org.robolectric.shadows.ShadowLog;
 import org.robolectric.shadows.ShadowServiceManager;
+import org.robolectric.shadows.ShadowSystemProperties;
 import org.robolectric.util.ReflectionHelpers;
 
 /** What of the one way from an app to the AIDL services of a vendor reaches them, and what is refused before anything is sent. */
@@ -38,6 +40,8 @@ public final class AidlTransportTest {
 
     /** The hash that every service answers; everything that was asked; the services that run. */
     private static String hash;
+    /** Every call but those of the guard ends with an error; none of them is known. */
+    private static boolean broken, absent;
     private static final List<String> ASKED = Collections.synchronizedList(new ArrayList<>());
     private static final Map<String, Service> RUNNING = new HashMap<>();
 
@@ -62,6 +66,12 @@ public final class AidlTransportTest {
         @Override protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) {
             data.enforceInterface(descriptor);
             ASKED.add(code == AidlTransport.META_VERSION ? "version" : code == AidlTransport.META_HASH ? "hash" : descriptor + " " + code);
+            boolean guard = code == AidlTransport.META_VERSION || code == AidlTransport.META_HASH;
+            if (absent && !guard) return false;
+            if (broken && !guard) {
+                reply.writeException(new IllegalStateException("vendor"));
+                return true;
+            }
             reply.writeNoException();
             if (code == AidlTransport.META_HASH) reply.writeString(hash);
             else reply.writeInt(1);
@@ -116,7 +126,7 @@ public final class AidlTransportTest {
         private final Call absent;
 
         Hal(Call absent) {
-            super("HalTest", 1, new HashRule(GmpfHash.X50), Call.VERSION, Call.HASH);
+            super("HalTest", 1, GmpfHash.X50_RULE, Call.VERSION, Call.HASH);
             this.absent = absent;
         }
 
@@ -141,6 +151,8 @@ public final class AidlTransportTest {
         RUNNING.clear();
         ASKED.clear();
         hash = GmpfHash.X50;
+        broken = absent = false;
+        for (String said : new String[] {"last", "at", "skipped"}) ReflectionHelpers.<Map<?, ?>>getField(ReflectionHelpers.getStaticField(AidlTransport.class, "LOG"), said).clear();
     }
 
     private static <T> T worker(Callable<T> what) throws Exception {
@@ -213,6 +225,34 @@ public final class AidlTransportTest {
         assertThat(asked()).containsAtLeast("test.ITv 9", "test.ITv 9");
         for (int v : new int[] {-1, 4}) assertThrows(IllegalArgumentException.class, () -> worker(() -> hal.set(v)));
         assertThat(asked()).isEmpty();
+    }
+
+    /** XGIMI changes an interface without changing its version, so an older hash counts on its own firmware only. */
+    @Test public void theFirmwareThatRunsDecidesWhichHashCounts() throws Exception {
+        hash = GmpfHash.X50_V1254;
+        ShadowSystemProperties.override(HashRule.FIRMWARE_PROP, "v1.2.64");
+        assertThrows(RemoteException.class, () -> worker(() -> hal.get(Call.GET)));
+        aProjector();
+        hash = GmpfHash.X50_V1254;
+        ShadowSystemProperties.override(HashRule.FIRMWARE_PROP, GmpfHash.X50_V1254_FIRMWARE);
+        worker(() -> hal.get(Call.GET));
+        assertThat(asked()).contains("test.ITv 7");
+    }
+
+    /** A problem report shows what the projector was asked and what it said, also when it said nothing. */
+    @Test public void everyCallIsInTheLogWithItsAnswer() throws Exception {
+        worker(() -> hal.set(3));
+        worker(hal::register);
+        broken = true;
+        assertThrows(RemoteException.class, () -> worker(() -> hal.set(2)));
+        broken = false;
+        absent = true;
+        assertThrows(RemoteException.class, () -> worker(() -> hal.set(1)));
+        assertThrows(IllegalArgumentException.class, () -> worker(() -> hal.set(4)));
+        List<String> lines = new ArrayList<>();
+        for (ShadowLog.LogItem l : ShadowLog.getLogsForTag("HalTest")) if (l.msg.contains(" setValue(") || l.msg.contains(" setCallback(")) lines.add(l.msg);
+        assertThat(lines).containsExactly("hal setValue(3) -> 1", "hal setCallback((binder)) -> done", "hal setValue(2) -> error java.lang.IllegalStateException: vendor",
+                "hal setValue(1) -> unimplemented", "hal setValue(4) -> refused: outside 0..3").inOrder();
     }
 
     /** The frame capture of MediaTek has a version and a hash of its own, and those of the projector's own services do not count there. */

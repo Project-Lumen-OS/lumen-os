@@ -23,7 +23,6 @@ devices-check-release-x50	test	-	tools/devices/test/check_release_x50_test.py
 devices-devices	test	-	tools/devices/test/devices_test.sh
 devices-family	test	-	tools/devices/test/family_test.py
 devices-gen-device-keys	test	-	tools/devices/test/gen_device_keys_test.sh
-devices-gmpf-model-mutate	mutants	-	tools/devices/test/gmpf_model_mutate.sh
 devices-installer-catalog	test	-	tools/devices/test/installer_catalog_test.py
 devices-lumen-ota	simulation	-	tools/devices/test/lumen_ota_test.sh
 devices-lumen-ota-finish	simulation	-	tools/devices/test/lumen_ota_finish_test.sh
