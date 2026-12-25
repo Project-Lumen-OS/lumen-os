@@ -77,6 +77,10 @@ FAULTS = [
     ("gate", "no /system/etc/lumen/lumen_ota.sh", lambda f: drop(f, "system/etc/lumen/lumen_ota.sh")),
     ("gate", "does not go back from a bad one", lambda f: text(f, "system/etc/lumen/lumen_ota.sh", b"reboot,lumen-ota-rollback", b"reboot")),
     ("gate", "ota_gate.conf", lambda f: drop(f, "system/etc/lumen/ota_gate.conf")),
+    ("gate", "does not say what ends a start", lambda f: text(f, "system/etc/lumen/ota_gate.conf", b"last=restart", b"last=recovery")),
+    ("gate", "nobody watches a start that never completes", lambda f: drop(f, "system/etc/init/lumen_escape.rc")),
+    ("gate", "nobody watches a start that never completes", lambda f: drop(f, "system/etc/lumen/lumen_escape.sh")),
+    ("gate", "nobody watches a start that never completes", lambda f: text(f, "system/etc/init/lumen_escape.rc", b"on post-fs-data", b"on property:sys.lumen.never=1")),
     ("privileged", "has no word about " + fx.PRIVILEGED, lambda f: put(f, "system/etc/permissions/privapp-lumen.xml", f.words("org.lumen.home", "android.permission.INTERNET"))),
     # Android reads the list of another partition for nobody
     ("privileged", "com.android.tv.settings", lambda f: (drop(f, "system/system_ext/etc/permissions/privapp-ext.xml"),
@@ -165,7 +169,8 @@ class Finished(unittest.TestCase):
             return change
 
         def bare(f):   # built without updates: no gate, no certificates of the model
-            for n in ("system/etc/init/lumen_ota.rc", "system/etc/lumen/lumen_ota.sh", "system/etc/lumen/ota_gate.conf", "system/etc/security/otacerts.zip"):
+            for n in ("system/etc/init/lumen_ota.rc", "system/etc/lumen/lumen_ota.sh", "system/etc/lumen/ota_gate.conf", "system/etc/init/lumen_escape.rc",
+                      "system/etc/lumen/lumen_escape.sh", "system/etc/security/otacerts.zip"):
                 drop(f, n)
             f.props.pop("ro.lumen.ota.gate")
         for change, want in ((lambda f: None, 0), (bare, 0), (installer("0"), 0), (installer("1"), 1), (installer(None), 1)):

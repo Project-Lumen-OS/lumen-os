@@ -7,7 +7,8 @@ a plan forgets, so nothing in the image can show it:
 
 1. An init file that the plan places may name a file below /system/etc only if the plan makes it. An image without
    /system/etc/empty_dir once started and went back to the other slot after 45 seconds, because a bind mount failed.
-2. An image that can be installed for good from Lumen OS Live has the four files that add the Google services.
+2. An image that can be installed for good from Lumen OS Live has the four files that add the Google services, and the net under
+   its first start: the watch over a start that never completes, and the gate with its data that takes the projector back.
 3. Every image has the files that every image needs (EVERY below), each with the content that is meant.
 4. A model that is only started from Lumen OS Live has nothing of the updates and nothing of the installation.
 5. No row takes compiled files of the framework away: Android would compile them at the first start, before the watchdog
@@ -30,6 +31,7 @@ NAMED = re.compile(r"/system/(etc/[^\s;]+)")
 INSTALL = "etc/lumen/lumen_dsu_install.sh"
 GOOGLE = ("etc/init/lumen_gapps_addon.rc", "etc/lumen/lumen_gapps_addon.sh", "etc/lumen/gapps_allow.txt",
           "etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml")
+NET = ("etc/init/lumen_escape.rc", "etc/lumen/lumen_escape.sh", "etc/init/lumen_ota.rc", "etc/lumen/lumen_ota.sh", "etc/lumen/ota_gate.conf")
 EVERY = {
     # the report of a user, and what an update from an image with the old names needs
     "etc/init/lumen_report.rc": "apps/core/lumen-report/image/lumen_report.rc",
@@ -74,7 +76,7 @@ def problems(p):
                 if name not in made and not any(m.startswith(name + "/") for m in made):
                     out.append("%s names /system/%s, which no row makes" % (source, name))
     if INSTALL in files:
-        out += ["the installation has no %s" % f for f in GOOGLE if f not in made]
+        out += ["the installation has no %s" % f for f in GOOGLE + NET if f not in made]
     out += ["%s is not %s but %s" % (path, want, files.get(path)) for path, want in EVERY.items() if files.get(path) != want]
     placed = [r["path"] for r in p.rows if r["operation"] in ("file", "empty", "link")]
     if "liveonly" in p.flags:
@@ -126,7 +128,7 @@ def main():
         return change
 
     refused("no empty_dir", "names /system/etc/empty_dir", without("etc/empty_dir"), lambda p: any(r["path"] == "etc/empty_dir" for r in p.rows))
-    for path in GOOGLE:
+    for path in GOOGLE + NET:
         refused("no " + path, "the installation has no " + path, without(path), lambda p: INSTALL in p.files())
     for path in EVERY:
         refused("no " + path, path + " is not", without(path))

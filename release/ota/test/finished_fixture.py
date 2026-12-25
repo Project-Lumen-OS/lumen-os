@@ -172,7 +172,9 @@ class Fixture:
                 "system/etc/security/otacerts.zip": b.getvalue(),
                 "system/etc/init/lumen_ota.rc": tree("release/ota/image/lumen_ota.rc"),
                 "system/etc/lumen/lumen_ota.sh": tree("release/ota/image/lumen_ota.sh"),
-                "system/etc/lumen/ota_gate.conf": tree("devices/g0111/image/ota_gate.conf")})
+                "system/etc/lumen/ota_gate.conf": tree("devices/g0111/image/ota_gate.conf"),
+                "system/etc/init/lumen_escape.rc": tree("release/ota/image/lumen_escape.rc"),
+                "system/etc/lumen/lumen_escape.sh": tree("release/ota/image/lumen_escape.sh")})
         self.props = props
         self.signed = [n for n in self.files if n.endswith(".apk") and "Viewer" not in n]
         self.extra = []

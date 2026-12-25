@@ -22,7 +22,8 @@ The points that hurt somebody before, each of them on the bytes of this image:
   version      ro.lumen.version, the commit and the models are the ones of the receipt
   film key     assets/tmdb_key is in Lumen Home and in no other package (without it Home has no posters)
   empty_dir    /system/etc/empty_dir is there when an init file binds it (without it the image goes back to the old slot)
-  gate         a model with updates: the init file of the boot gate, its script, its data and its services
+  gate         a model with updates: the init file of the boot gate, its script, its data and its services, and the watch over a
+               start that never completes
   live         a version that tools/release/wave.tsv gives out as Lumen OS Live alone does not offer the install for good: that installer
                copies the running system into the projector and needs no channel file for it. Such an image may lack the gate and the
                update certificates
@@ -229,6 +230,10 @@ def ask_live(apks, props, dev, errs):
                             "or ro.lumen.dsu_install=0" % (name, props.get("ro.lumen.version")))
 
 
+GATE_RC, GATE, GATE_CONF = "system/etc/init/lumen_ota.rc", "system/etc/lumen/lumen_ota.sh", "system/etc/lumen/ota_gate.conf"
+ESCAPE_RC, ESCAPE = "system/etc/init/lumen_escape.rc", "system/etc/lumen/lumen_escape.sh"
+
+
 def ask_gate(image, inits, props, dev, errs):
     """The boot gate of an image that takes updates. Which init service is asked for its health is said by the data of the gate. A service
     of the vendor cannot be seen here, so it is only named."""
@@ -236,33 +241,32 @@ def ask_gate(image, inits, props, dev, errs):
         return []
     if props.get("ro.lumen.ota.gate") != "1":
         errs.append("gate: ro.lumen.ota.gate=%s, not 1" % props.get("ro.lumen.ota.gate"))
-    rcs = [n for n in inits if re.fullmatch(r"system/etc/init/lumen_ota(_v\d+)?\.rc", n)]
-    if len(rcs) != 1:
-        errs.append("gate: %s" % ("two init files: /" + ", /".join(rcs) if rcs else "no /system/etc/init/lumen_ota.rc"))
+    rc = inits.get(GATE_RC)
+    if rc is None:
+        errs.append("gate: no /%s" % GATE_RC)
         return []
-    rc, vendor = inits[rcs[0]], []
     for service in ("lumen_ota_watch", "lumen_ota_health", "lumen_ota_mark"):
         if not re.search(r"^service %s\s" % service, rc, re.M):
-            errs.append("gate: /%s has no service %s" % (rcs[0], service))
+            errs.append("gate: /%s has no service %s" % (GATE_RC, service))
     if not re.search(r"^on post-fs-data", rc, re.M) or not re.search(r"^on property:sys\.boot_completed=1 && property:sys\.lumen\.ota=pending", rc, re.M):
-        errs.append("gate: /%s does not count the starts or does not wait for the end of the start" % rcs[0])
-    scripts = sorted(set(re.findall(r"/(system/etc/lumen/lumen_ota\w*\.sh)", rc)))
-    for name in scripts or ["system/etc/lumen/lumen_ota.sh"]:
-        script = image.text(name)
-        if script is None:
-            errs.append("gate: no /%s" % name)
-            continue
-        if not re.search(r"mark-boot-successful|mark_ok", script) or "reboot,lumen-ota-rollback" not in script:
-            errs.append("gate: /%s does not keep a good start or does not go back from a bad one" % name)
-        if "ota_gate.conf" in script:
-            conf = image.text("system/etc/lumen/ota_gate.conf")
-            health = re.search(r"^health=(.+)$", conf or "", re.M)
-            if not health:
-                errs.append("gate: no /system/etc/lumen/ota_gate.conf with its health= services")
-            else:
-                known = "\n".join(inits.values())
-                vendor = [s for s in re.split(r"[ ,]+", health.group(1).strip()) if not re.search(r"^\s*service %s\s" % re.escape(s), known, re.M)]
-    return vendor
+        errs.append("gate: /%s does not count the starts or does not wait for the end of the start" % GATE_RC)
+    script = image.text(GATE)
+    if script is None:
+        errs.append("gate: no /%s" % GATE)
+    elif not re.search(r"mark-boot-successful|mark_ok", script) or "reboot,lumen-ota-rollback" not in script:
+        errs.append("gate: /%s does not keep a good start or does not go back from a bad one" % GATE)
+    # the first start after an install for good has no other way back (lumen_escape.sh, lumen_ota.sh escape)
+    if not re.search(r"^on post-fs-data\n(?:[ \t]+.*\n)*?[ \t]+start lumen_escape$", inits.get(ESCAPE_RC, ""), re.M) or image.text(ESCAPE) is None:
+        errs.append("gate: nobody watches a start that never completes: no /%s that starts /%s" % (ESCAPE_RC, ESCAPE))
+    conf = image.text(GATE_CONF) or ""
+    if len(re.findall(r"^last=(?:fastbootd|restart)$", conf, re.M)) != 1:
+        errs.append("gate: /%s does not say what ends a start that never completes (last=)" % GATE_CONF)
+    health = re.search(r"^health=(.+)$", conf, re.M)
+    if not health:
+        errs.append("gate: no /%s with its health= services" % GATE_CONF)
+        return []
+    known = "\n".join(inits.values())
+    return [s for s in re.split(r"[ ,]+", health.group(1).strip()) if not re.search(r"^\s*service %s\s" % re.escape(s), known, re.M)]
 
 
 def allowed(image):
