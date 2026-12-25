@@ -2317,16 +2317,12 @@ public final class Theme {
         @ThemeDimen public static final int MENU_ITEM_GAP_OVERLAY_ICON_LINE = 10;
         /** Variant of MENU_ITEM_GAP: PinRow:28. */
         @ThemeDimen public static final int MENU_ITEM_GAP_PIN = 20;
-        /** Variant of MENU_ITEM_GAP: TileGrid:30. */
-        @ThemeDimen public static final int MENU_ITEM_GAP_QUICK = 14;
         /** Variant of MENU_LIST_PAD: QuickEditSheet:61. */
         @ThemeDimen public static final int MENU_LIST_PAD_EDIT = 6;
         /** Variant of MENU_LIST_PAD: GmView:316,317. */
         @ThemeDimen public static final int MENU_LIST_PAD_GAME = 22;
         /** Variant of MENU_LIST_PAD: OutputSheet:112. */
         @ThemeDimen public static final int MENU_LIST_PAD_OUT = 4;
-        /** Variant of MENU_LIST_PAD: TileGrid:30. */
-        @ThemeDimen public static final int MENU_LIST_PAD_QUICK = 10;
         /** Variant of MENU_ROW_PAD_H: OutputSheet:242. */
         @ThemeDimen public static final int MENU_ROW_PAD_H_OUT_ROW = 12;
         /** Variant of MENU_ROW_PAD_H: OutputSheet:242. */
