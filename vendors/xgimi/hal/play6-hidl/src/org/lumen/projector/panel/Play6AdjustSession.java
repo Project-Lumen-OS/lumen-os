@@ -2,14 +2,18 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
 import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.geometry.OwedCalls;
+import org.lumen.projector.geometry.OwedCalls.Close;
+import org.lumen.projector.geometry.OwedStore;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.ReplyException;
+
+import java.util.List;
 
 /**
  * The vendor session shared by the two Play 6 picture adjustment cards (design notes
@@ -21,20 +25,19 @@ import org.lumen.projector.hal.ReplyException;
  *          121 zoomStart(0).
  *   close: the zoom card 120 zoomFinish(0); 573(2,true) only when this session paused it; IGmpf2 125(0).
  *          Never 158 generateLogoByTrapezoid and nothing of MBOOT, env or calibration.
- * Every call that a session still owes the vendor is covered by a device-protected marker written BEFORE the call
- * (prefs "p6_adjust"), so a process death mid-session is settled by {@link #install} 5 s after the next IGmpf
- * (re)connect, with a bounded retry. The manual keystone card keeps its own markers (prefs "p6_kst"); the three
- * cards never run together (each open checks the others). HAL thread only, except install. Log tag P6Adjust.
+ * What a session still owes the vendor is written down before each opening call ({@link OwedCalls}), so a process death
+ * mid-session is settled by {@link #install} 5 s after the next IGmpf (re)connect, with a bounded retry. The manual
+ * keystone card keeps its own markers (prefs "p6_kst"); the three cards never run together (each open checks the
+ * others). HAL thread only, except install.
  */
 public final class Play6AdjustSession {
     static final String TAG = "LumenAdjust";
-    private static final String PREFS = "p6_adjust";
     /** Real-time keystone was on and this session sent 573(2,false): 573(2,true) owed. */
-    private static final String KEY_PAUSED = "rt_paused";
+    private static final String KEYSTONE = "adjust_ak_paused";
     /** IGmpf2 125(1) was sent: 125(0) owed. */
-    private static final String KEY_PUSH_PULL = "push_pull";
+    private static final String SCREEN = "adjust_screen";
     /** IGmpf 121 zoomStart(0) was sent: 120 zoomFinish(0) owed. */
-    private static final String KEY_ZOOM = "zoom_session";
+    private static final String ZOOM = "adjust_zoom";
     private static final long RECOVER_DELAY_MS = 5_000;
     private static final int RETRY_MAX = 3;
     private static final long RETRY_GAP_MS = 5_000;
@@ -47,33 +50,17 @@ public final class Play6AdjustSession {
      */
     public static void install(Context ctx) {
         final Context app = ctx.getApplicationContext();
+        // the file of versions before 2026-12-26
+        OwedStore.takeOver(app, "p6_adjust", "rt_paused", KEYSTONE);
+        OwedStore.takeOver(app, "p6_adjust", "push_pull", SCREEN);
+        OwedStore.takeOver(app, "p6_adjust", "zoom_session", ZOOM);
         Hal.addConnectedListener(() -> {
-            if (!owed(app)) return;                                    // nothing owed: no task
+            OwedCalls owed = OwedStore.calls(app);
+            if (!owed.owed(ZOOM) && !owed.owed(KEYSTONE) && !owed.owed(SCREEN)) return;      // nothing owed: no task
             Hal.runDelayed((g, g2) -> {
                 if (!recover(app, g, g2, "connect")) scheduleRetry(app, 1);
             }, RECOVER_DELAY_MS);
         });
-    }
-
-    private static boolean owed(Context app) {
-        return flag(app, KEY_PAUSED) || flag(app, KEY_PUSH_PULL) || flag(app, KEY_ZOOM);
-    }
-
-    private static SharedPreferences prefs(Context app) {
-        try {
-            return app.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        } catch (Throwable t) {
-            return app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        }
-    }
-
-    private static boolean flag(Context app, String key) {
-        try { return prefs(app).getBoolean(key, false); } catch (Throwable t) { Log.w(TAG, "marker read: " + t); return false; }
-    }
-
-    /** Synchronous: a marker is on disk before the call it covers. */
-    private static void mark(Context app, String key, boolean on) {
-        try { prefs(app).edit().putBoolean(key, on).commit(); } catch (Throwable t) { Log.w(TAG, "marker " + key + ": " + t); }
     }
 
     // ------------------------------------------------------------------ open
@@ -82,7 +69,7 @@ public final class Play6AdjustSession {
      * before any IGmpf write. A delivered call with a bad reply counts as sent (125(0) stays owed).
      */
     static boolean pushPullOn(Context app, Play6Gmpf2 g2, String who) {
-        mark(app, KEY_PUSH_PULL, true);
+        OwedStore.calls(app).owe(SCREEN);
         try {
             Log.i(TAG, who + ": IGmpf2 125(1) -> " + g2.setAdjustScreenOpen(true));
             return true;
@@ -90,7 +77,7 @@ public final class Play6AdjustSession {
             Log.w(TAG, who + ": IGmpf2 125(1) delivered, bad reply (continuing): " + e.getMessage());
             return true;
         } catch (Throwable t) {
-            mark(app, KEY_PUSH_PULL, false);
+            OwedStore.calls(app).paid(SCREEN);
             Log.w(TAG, who + ": IGmpf2 125(1) not delivered: " + t);
             return false;
         }
@@ -102,7 +89,7 @@ public final class Play6AdjustSession {
      */
     static boolean pauseRealtime(Context app, Play6Gmpf g, String who) {
         boolean on;
-        if (flag(app, KEY_PAUSED)) {
+        if (OwedStore.calls(app).owed(KEYSTONE)) {
             on = true;
             Log.i(TAG, who + ": paused marker present: real-time keystone counted as on");
         } else {
@@ -115,7 +102,7 @@ public final class Play6AdjustSession {
             }
         }
         if (!on) return false;
-        mark(app, KEY_PAUSED, true);
+        OwedStore.calls(app).owe(KEYSTONE);
         try {
             Log.i(TAG, who + ": 573(2,false) -> " + g.setRealtimeAkTemporarily(false));
         } catch (Throwable t) {
@@ -126,13 +113,13 @@ public final class Play6AdjustSession {
 
     /** HAL thread. 121 zoomStart(0) with its marker; throws when not delivered (nothing owed then). */
     static void zoomStart(Context app, Play6Gmpf g, String who) throws Exception {
-        mark(app, KEY_ZOOM, true);
+        OwedStore.calls(app).owe(ZOOM);
         try {
             Log.i(TAG, who + ": 121 zoomStart(0) -> " + g.zoomSessionStart());
         } catch (ReplyException e) {
             Log.w(TAG, who + ": 121 delivered, bad reply (continuing): " + e.getMessage());
         } catch (Exception e) {
-            mark(app, KEY_ZOOM, false);
+            OwedStore.calls(app).paid(ZOOM);
             throw e;
         }
     }
@@ -144,72 +131,45 @@ public final class Play6AdjustSession {
      * session answers the true range.
      */
     static void zoomRestart(Context app, Play6Gmpf g, String who) throws Exception {
-        if (flag(app, KEY_ZOOM) && !zoomFinish(app, g, who)) throw new IllegalStateException("120 not delivered");
+        if (OwedStore.calls(app).pay(List.of(new Close(ZOOM, () -> zoomFinish(g, who)))) > 0) {
+            throw new IllegalStateException("120 not delivered");
+        }
         zoomStart(app, g, who);
     }
 
     // ------------------------------------------------------------------ close
-    /** HAL thread. Settles everything the markers say is owed, in stock order. True = nothing left. */
+    /** HAL thread. Sends everything that is owed, in stock order. True = nothing left. */
     static boolean close(Context app, Play6Gmpf g, Play6Gmpf2 g2, String who) {
-        boolean ok = true;
-        if (flag(app, KEY_ZOOM)) ok &= zoomFinish(app, g, who);
-        if (flag(app, KEY_PAUSED)) ok &= resume(app, g, who);
-        if (flag(app, KEY_PUSH_PULL)) ok &= pushPullOff(app, g2, who);
-        return ok;
+        return OwedStore.calls(app).pay(List.of(
+                new Close(ZOOM, () -> zoomFinish(g, who)),
+                new Close(KEYSTONE, () -> {
+                    if (!g.setRealtimeAkTemporarily(true)) throw new IllegalStateException("573(2,true) returned false");
+                    Log.i(TAG, who + ": 573(2,true)");
+                }),
+                new Close(SCREEN, () -> screenOff(g2, who)))) == 0;
     }
 
-    private static boolean zoomFinish(Context app, Play6Gmpf g, String who) {
+    private static void zoomFinish(Play6Gmpf g, String who) throws Exception {
         try {
-            int r = g.zoomSessionFinish();                             // 120(0)
-            mark(app, KEY_ZOOM, false);
-            Log.i(TAG, who + ": 120 zoomFinish(0) -> " + r);
-            return true;
+            Log.i(TAG, who + ": 120 zoomFinish(0) -> " + g.zoomSessionFinish());
         } catch (ReplyException e) {
-            mark(app, KEY_ZOOM, false);
             Log.w(TAG, who + ": 120 delivered, bad reply: " + e.getMessage());
-            return true;
-        } catch (Throwable t) {
-            Log.w(TAG, who + ": 120: " + t + " (marker kept)");
-            return false;
         }
     }
 
-    private static boolean resume(Context app, Play6Gmpf g, String who) {
+    private static void screenOff(Play6Gmpf2 g2, String who) throws Exception {
         try {
-            boolean r = g.setRealtimeAkTemporarily(true);                  // 573(2,true)
-            Log.i(TAG, who + ": 573(2,true) -> " + r);
-            if (r) {
-                mark(app, KEY_PAUSED, false);
-                return true;
-            }
-            Log.w(TAG, who + ": 573(2,true) returned false (marker kept)");
-        } catch (Throwable t) {
-            Log.w(TAG, who + ": 573(2,true): " + t + " (marker kept)");
-        }
-        return false;
-    }
-
-    private static boolean pushPullOff(Context app, Play6Gmpf2 g2, String who) {
-        try {
-            boolean r = g2.setAdjustScreenOpen(false);                   // IGmpf2 125(0)
-            mark(app, KEY_PUSH_PULL, false);
-            Log.i(TAG, who + ": IGmpf2 125(0) -> " + r);
-            return true;
+            Log.i(TAG, who + ": IGmpf2 125(0) -> " + g2.setAdjustScreenOpen(false));
         } catch (ReplyException e) {
-            mark(app, KEY_PUSH_PULL, false);
             Log.w(TAG, who + ": IGmpf2 125(0) delivered, bad reply: " + e.getMessage());
-            return true;
-        } catch (Throwable t) {
-            Log.w(TAG, who + ": IGmpf2 125(0): " + t + " (marker kept)");
-            return false;
         }
     }
 
     // ------------------------------------------------------------------ recovery
     private static boolean recover(Context app, Play6Gmpf g, Play6Gmpf2 g2, String who) {
-        if (GeometryOwner.busy() && !GeometryOwner.isOpen(GeometryOwner.Tool.CORNERS)) return true;   // the open card settles them
-        Log.i(TAG, who + ": markers found (zoom " + flag(app, KEY_ZOOM) + ", paused " + flag(app, KEY_PAUSED)
-                + ", push-pull " + flag(app, KEY_PUSH_PULL) + ")");
+        // the open card settles them
+        if (GeometryOwner.isOpen(GeometryOwner.Tool.ZOOM) || GeometryOwner.isOpen(GeometryOwner.Tool.ROTATION)) return true;
+        Log.i(TAG, who + ": closing a card that was left open");
         return close(app, g, g2, who);
     }
 

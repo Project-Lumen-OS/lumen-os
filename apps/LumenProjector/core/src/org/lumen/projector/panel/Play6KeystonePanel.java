@@ -22,7 +22,6 @@ import org.lumen.menu.OkPress;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
-import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.ui.Notify;
@@ -206,7 +205,7 @@ public final class Play6KeystonePanel extends Panel {
 
     /** Any thread: an auto keystone (ours queued/running, or the vendor's AK overlay) is active. */
     private static boolean akBusy() {
-        return Hal.isKeystoneRunning() || AkOverlay.isActive();
+        return GeometryOwner.keystoneRuns();
     }
 
     // ------------------------------------------------------------------ persisted markers

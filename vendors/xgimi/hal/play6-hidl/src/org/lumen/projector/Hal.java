@@ -8,6 +8,7 @@ import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6MusicPlayerCallback;
@@ -158,6 +159,7 @@ public final class Hal {
     /** Play6App.onProcessStart: the application context. No thread, no HAL. */
     static void init(Context app) {
         sApp = app.getApplicationContext();
+        GeometryOwner.keystone(() -> isKeystoneRunning() || AkOverlay.isActive());
     }
 
     /** The p6-hal thread (also runs Play6App's start gate). */
@@ -166,7 +168,7 @@ public final class Hal {
         return sHal;
     }
 
-    /** The p6-motor thread of MotorController, created on first use. */
+    /** The p6-motor thread of the focus motor (Play6Motor), created on first use. */
     static synchronized SafeHandler motorWorker() {
         if (sMotor == null) sMotor = SafeHandler.newThread("p6-motor");
         return sMotor;
@@ -224,7 +226,7 @@ public final class Hal {
         registerMusicListener();
         Context app = sApp;
         if (app != null) {
-            try { MotorController.onConnected(app); } catch (Throwable t) { Log.w(TAG, "motor: " + t); }
+            try { Play6Motor.onConnected(app); } catch (Throwable t) { Log.w(TAG, "motor: " + t); }
         }
         return true;
     }
@@ -390,7 +392,7 @@ public final class Hal {
         sPowerState = "IGmpf died, waiting for the reconnect";
         GMPF.dropConnection();
         GMPF2.dropConnection();                                // same vendor process (gmpfHw)
-        MotorController.onHalDied();                           // the persisted flag stays for the reconnect
+        Play6Motor.onHalDied();                                // the stop stays owed for the reconnect
         sReconnectDelay = RECONNECT_MIN_MS;
         worker().postDelayed(Hal::reconnectTick, RECONNECT_MIN_MS);
     }
@@ -431,7 +433,7 @@ public final class Hal {
         return KST_IN_FLIGHT.get();
     }
 
-    /** The IGmpf client of this facade, for MotorController only (it runs on its own thread p6-motor). */
+    /** The IGmpf client of this facade, for Play6Motor only (it runs on its own thread p6-motor). */
     static Play6Gmpf client() {
         return GMPF;
     }
@@ -613,7 +615,7 @@ public final class Hal {
         if (now < sAfBusyUntil) { Log.i(TAG, "autofocus key ignored: AF running"); return REQ_BUSY; }
         if (AkOverlay.isActive()) { Log.i(TAG, "autofocus key ignored: auto keystone overlay active"); return REQ_BUSY; }
         if (!sConnected) { Ui.toast(app, R.string.toast_not_ready); return REQ_NOT_READY; }
-        if (LONG_IN_FLIGHT.get() || MotorController.isMovingNow()) {
+        if (LONG_IN_FLIGHT.get() || Play6Motor.isMoving()) {
             Log.i(TAG, "autofocus ignored: a long call (keystone) runs or the focus motor moves");
             return REQ_BUSY;
         }
@@ -622,7 +624,7 @@ public final class Hal {
         ManualFocusWindow.closeForAutofocus();
         Ui.toast(app, R.string.toast_af);
         worker().post(() -> {
-            if (!sConnected || LONG_IN_FLIGHT.get() || MotorController.isMovingNow() || AkOverlay.isActive()) {
+            if (!sConnected || LONG_IN_FLIGHT.get() || Play6Motor.isMoving() || AkOverlay.isActive()) {
                 Log.i(TAG, "autofocus skipped: not connected, keystone, motor or AK busy");
                 return;
             }
@@ -714,7 +716,7 @@ public final class Hal {
             }
             // Through the motor thread: queues behind a start that is already posted (it then sees the
             // stop), sends manualFocus(2) only if something may be moving; then a confirmed idle motor.
-            MotorController m = MotorController.peek();
+            MotorController m = Play6Motor.peek();
             if (m != null && (!m.stopAndWait(2_000) || !m.isIdleConfirmed())) {
                 Log.w(TAG, "keystone refused: motor stop not confirmed (" + m.describe() + ")");
                 Ui.toast(app, R.string.toast_failed);
@@ -731,7 +733,7 @@ public final class Hal {
 
     /** Stops a manual focus move (screen off, power key): posts to p6-motor, sends 2 only if moving. Any thread. */
     public static void stopMotor() {
-        MotorController.stopIfAny();
+        Play6Motor.stop();
     }
 
     /** Opens the manual focus overlay (MotorController sends 300 with 17 / 1 / 0 / 2 only). Main thread. */
@@ -836,7 +838,7 @@ public final class Hal {
                 if (app != null) Ui.toast(app, R.string.toast_af_failed);
                 break;
             case 0: case 1:
-                MotorController.stopIfAny();                       // motor limit reached
+                Play6Motor.stop();                       // motor limit reached
                 break;
             default:
                 break;

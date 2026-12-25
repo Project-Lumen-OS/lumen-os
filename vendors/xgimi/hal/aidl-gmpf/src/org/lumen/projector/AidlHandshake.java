@@ -12,7 +12,7 @@ import org.lumen.projector.hal.ReplyException;
  * The boot handshake of the Z9X HB (stock analysis, proven on its firmware), once per process, from the start of the
  * persistent direct boot aware process (before unlock):
  *   connect SYSTEM, POWER, FOCUS (checkService every 500 ms, after 120 s less often), version guard of each
- *   -> if manual_moving flag: manualFocus(2)
+ *   -> if a dead process owes the stop of the focus motor: manualFocus(2)
  *   R  FOCUS 1 setFocusCallback(cb)                     [Z9X 298 + 306]
  *   A  SYSTEM 32 setBootAnimState(1)  only while init.svc.bootanim is "running" and SYSTEM 33 is not 2
  *   B  SYSTEM 36 setSystemUIState(1)                    [Z9X 391]

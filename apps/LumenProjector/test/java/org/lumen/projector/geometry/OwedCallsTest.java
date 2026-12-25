@@ -23,19 +23,26 @@ public final class OwedCallsTest {
         });
     }
 
+    private final List<String> lost = new ArrayList<>();
+
+    /** A process: what is on the disk is all it knows of the ones before. */
+    private OwedCalls process() { return new OwedCalls(disk, (key, e) -> lost.add(key)); }
+
+    private List<OwedCalls.Close> closes() { return Arrays.asList(close("warp"), close("keystone"), close("screen")); }
+
     private int settle(OwedCalls calls) {
         sent.clear();
-        return calls.settle(calls.opened(), Arrays.asList(close("warp"), close("keystone"), close("screen")));
+        return calls.settle(closes());
     }
 
     @Test
     public void theNextProcessSendsWhatIsOwedInTheGivenOrder() {
-        OwedCalls dead = new OwedCalls(disk);
+        OwedCalls dead = process();
         assertThat(dead.owe("screen")).isTrue();
         dead.owe("warp");
         dead.owe("keystone");
         dead.paid("keystone");
-        OwedCalls next = new OwedCalls(disk);
+        OwedCalls next = process();
         assertThat(settle(next)).isEqualTo(0);
         assertThat(sent).containsExactly("warp", "screen").inOrder();
         settle(next);
@@ -44,26 +51,39 @@ public final class OwedCallsTest {
 
     @Test
     public void aCloseThatGotLostStaysOwedAndTheOthersGo() {
-        new OwedCalls(disk).owe("warp");
-        new OwedCalls(disk).owe("screen");
-        OwedCalls next = new OwedCalls(disk);
+        process().owe("warp");
+        process().owe("screen");
+        OwedCalls next = process();
         broken = "warp";
         assertThat(settle(next)).isEqualTo(1);
         assertThat(sent).containsExactly("warp", "screen").inOrder();
+        assertThat(lost).containsExactly("warp");
         broken = "";
         assertThat(settle(next)).isEqualTo(0);
         assertThat(sent).containsExactly("warp");
     }
 
-    /** A screen that opened meanwhile closes itself; closing it from here would take the picture from under it. */
+    /** Closing a screen that opened in this process would take the picture from under it: it closes itself. */
     @Test
-    public void nothingIsSentUnderAScreenThatOpenedMeanwhile() {
-        new OwedCalls(disk).owe("warp");
-        OwedCalls next = new OwedCalls(disk);
-        int queued = next.opened();
+    public void onlyWhatADeadProcessLeftIsSettled() {
+        process().owe("warp");
+        process().owe("screen");
+        OwedCalls next = process();
         next.owe("screen");
-        assertThat(next.settle(queued, Arrays.asList(close("warp"), close("screen")))).isEqualTo(0);
-        assertThat(sent).isEmpty();
-        assertThat(next.owed("warp")).isTrue();
+        assertThat(settle(next)).isEqualTo(0);
+        assertThat(sent).containsExactly("warp");
+        assertThat(next.owed("screen")).isTrue();
+        sent.clear();
+        assertThat(next.pay(closes())).isEqualTo(0);                    // the screen itself
+        assertThat(sent).containsExactly("screen");
+        assertThat(next.owed("screen")).isFalse();
+    }
+
+    @Test
+    public void aScreenThatOpensDuringTheCloseOfADeadOneStaysOwed() {
+        process().owe("screen");
+        OwedCalls next = process();
+        assertThat(next.settle(Arrays.asList(new OwedCalls.Close("screen", () -> next.owe("screen"))))).isEqualTo(0);
+        assertThat(next.owed("screen")).isTrue();
     }
 }

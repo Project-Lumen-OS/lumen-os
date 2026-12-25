@@ -8,9 +8,12 @@ import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.geometry.HeldMotor;
 import org.lumen.projector.hal.AutoKstMode;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.hal.ManualFocus;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -119,7 +122,16 @@ final class HalController {
         this.state = store.getSharedPreferences("hal_state", Context.MODE_PRIVATE);
         // binder thread: only post
         this.client = new GmpfClient((type, value) -> Ui.main().post(() -> dispatchEvent(type, value)));
-        this.motor = new MotorController(app, client, state, kstInFlight);
+        MotorController.takeOver(app, state);
+        this.motor = new MotorController(app, SafeHandler.newThread("lumen-motor"), HeldMotor.Written.BEFORE_THE_START, true,
+                new MotorController.Vendor() {
+                    @Override public boolean ready() { return client.isConnected(); }
+
+                    @Override public boolean keystoneRuns() { return kstInFlight.get(); }
+
+                    @Override public void send(ManualFocus value) throws Exception { client.manualFocus(value); }
+                });
+        GeometryOwner.keystone(() -> kstInFlight.get() || AkOverlay.isActive());
         this.handshake = Family.handshake(this);
         AfCardOverlay.install(new ControllerAfCardHost(this));   // the one autofocus card answers through this controller
     }
@@ -190,7 +202,7 @@ final class HalController {
         if (!client.connect(() -> hal.post(() -> onHalDied(mine)))) return false;
         connected = true;
         reconnectDelay = RECONNECT_MIN_MS;
-        motor.stopIfFlaggedAndWait(3_000);
+        motor.stopAndWait(3_000);                             // a move that an older process or connection left running
         handshake.register();
         return true;
     }
@@ -529,7 +541,7 @@ final class HalController {
             // Always go through the motor thread: this queues behind a startNow that is already
             // posted (it then sees the stop), sends manualFocus(2) only if something may be moving,
             // and every later startNow sees kstInFlight and refuses. Then require a confirmed idle
-            // motor: not moving and the persisted manual_moving flag clear (a failed stop keeps both).
+            // motor: not moving and no stop owed (a failed stop keeps both).
             if (!motor.stopAndWait(2_000) || !motor.isIdleConfirmed()) {
                 Log.w(TAG, "keystone refused: motor stop not confirmed (" + motor.describe() + ")");
                 Ui.toast(app, R.string.toast_failed);

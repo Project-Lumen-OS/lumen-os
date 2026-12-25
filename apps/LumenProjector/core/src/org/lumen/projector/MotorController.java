@@ -6,177 +6,140 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import org.lumen.projector.ak.AkOverlay;
-import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.geometry.HeldMotor;
+import org.lumen.projector.geometry.MotorThread;
+import org.lumen.projector.geometry.OwedStore;
 import org.lumen.projector.hal.ManualFocus;
 import org.lumen.projector.hal.ReplyException;
 
+import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Focus motor, on its own thread "lumen-motor". The vendor moves the motor continuously after
- * manualFocus(0/1) with no timeout of its own, so:
- *  - a move starts only from a key DOWN with repeatCount 0 (start), and only after the
- *    persisted flag manual_moving=true was committed (a failed commit refuses the move);
- *  - key repeats feed a 700 ms watchdog; no feed -> stop;
- *  - ANY key UP (also canceled) -> stop = manualFocus(2), then the flag is cleared;
- *  - a failed stop is retried every 200 ms while the flag is set and the HAL is connected;
- *    after a process restart or HAL reconnect the flag makes HalController send the stop.
- * Allowed manualFocus values: 17 (overlay open), 0 (stock RIGHT), 1 (stock LEFT), 2 (stop).
- * A stop is sent only when something may be moving (or the overlay entered 17): any
- * manualFocus call interrupts a running autofocus in the vendor.
+ * The focus motor of the gmpf families and the Play 6, a {@link HeldMotor} on a thread of its own. What this class adds:
+ *  - no move while an auto keystone runs: the vendor moves the same motor then;
+ *  - a move the other way, or on top of a stop that did not go through, sends the stop first and starts only after it;
+ *  - a start that fails is stopped at once;
+ *  - when the vendor is gone the mark on disk stays, and {@link #stopAndWait} of the next connection sends the stop.
+ * Allowed manualFocus values: 17 (the window opened), 0 (stock RIGHT), 1 (stock LEFT), 2 (stop).
+ * A stop is sent only when something may be moving (or the window entered 17): any manualFocus call interrupts a running
+ * autofocus of the vendor.
  */
 final class MotorController {
     private static final String TAG = "LumenMotor";
-    static final String KEY_MOVING = "manual_moving";
-    private static final long WATCHDOG_MS = 700;
-    private static final long STOP_RETRY_MS = 200;
-    private static final long STOP_RETRY_SLOW_MS = 2_000;
+    /** Its stop is owed (geometry.OwedCalls). */
+    private static final String OWED = "focus_moving";
+    /** The same in the preferences of the family's HAL session, as versions before 2026-12-26 kept it. */
+    private static final String OLD_KEY = "manual_moving";
+
+    /** The family's side. */
+    interface Vendor {
+        /** A call can reach the vendor now. */
+        boolean ready();
+
+        /** An auto keystone of ours is queued or runs. */
+        boolean keystoneRuns();
+
+        void send(ManualFocus value) throws Exception;
+    }
 
     private final Context app;
-    private final GmpfClient client;
-    private final SharedPreferences state;
-    private final AtomicBoolean kstInFlight;
-    private final SafeHandler h = SafeHandler.newThread("lumen-motor");
+    private final SafeHandler h;
+    private final Vendor vendor;
+    private final HeldMotor motor;
+    private final MotorThread thread;
+    private final boolean leaves;
+    /** 17 went out for the window on screen, and no stop since (motor thread). */
+    private boolean entered;
 
-    // motor-thread state
-    private volatile boolean moving;
-    private int dir = -1;
-    private boolean entered;          // manualFocus(17) sent by the overlay, not yet followed by 2
-    private int stopRetries;
-
-    private final Runnable watchdog = () -> {
-        if (moving) {
-            Log.w(TAG, "watchdog: no key repeat for " + WATCHDOG_MS + " ms, stopping");
-            stopNow();
-        }
-    };
-    private final Runnable stopRetry = this::stopNow;
-
-    MotorController(Context app, GmpfClient client, SharedPreferences state, AtomicBoolean kstInFlight) {
+    /**
+     * {@code leaves}: this vendor has a manual mode, so a window that closes without a move sends the stop too.
+     * The Play 6 vendor has none ("invalid m_MF_StateMachine:17"), and there a stop could cut into an autofocus.
+     */
+    MotorController(Context app, SafeHandler h, HeldMotor.Written written, boolean leaves, Vendor vendor) {
         this.app = app;
-        this.client = client;
-        this.state = state;
-        this.kstInFlight = kstInFlight;
+        this.h = h;
+        this.leaves = leaves;
+        this.vendor = vendor;
+        this.motor = new HeldMotor(new HeldMotor.Drive() {
+            @Override public void start(int way) throws Exception { send(way == 1 ? ManualFocus.STOCK_LEFT : ManualFocus.STOCK_RIGHT); }
+
+            @Override public void stop() throws Exception { send(ManualFocus.STOP); }
+        }, OwedStore.calls(app).mark(OWED), written);
+        this.thread = new MotorThread(h, motor, TAG, "manual focus", () -> stopping(motor::timeUp));
     }
 
-    boolean isMoving() { return moving; }
+    /** What a version before 2026-12-26 wrote down is owed here too. */
+    static void takeOver(Context app, SharedPreferences old) { OwedStore.takeOver(app, old, OLD_KEY, OWED); }
 
-    /** Not moving AND the persisted manual_moving flag is clear (a failed stop leaves both set). */
-    boolean isIdleConfirmed() { return !moving && !flagged(); }
+    /** A dead process left the motor running, or its stop did not go through. */
+    static boolean stopOwed(Context app) { return OwedStore.calls(app).owed(OWED); }
 
-    private boolean flagged() { return state.getBoolean(KEY_MOVING, false); }
-
-    /** Returns true when the flag is on disk with this value. */
-    private boolean setFlag(boolean on) {
-        if (flagged() == on) return true;
-        if (state.edit().putBoolean(KEY_MOVING, on).commit()) return true;
-        Log.e(TAG, "could not persist " + KEY_MOVING + "=" + on);
-        return false;
+    private void send(ManualFocus value) throws Exception {
+        vendor.send(value);
+        Log.i(TAG, "manualFocus " + value);
     }
 
-    // ------------------------------------------------------------------ public (any thread)
-    /** Overlay opened: manualFocus(17). */
+    // ------------------------------------------------------------------ any thread
+    boolean isMoving() { return motor.moving(); }
+
+    /** Nothing moves and no stop is owed (a failed stop leaves both). */
+    boolean isIdleConfirmed() { return !motor.running(); }
+
+    /** The window opened: manualFocus(17). */
     void enter() {
-        h.post(() -> {
-            if (!client.isConnected() || kstInFlight.get() || moving) return;
+        thread.post("enter", () -> {
+            if (!vendor.ready() || vendor.keystoneRuns() || motor.moving()) return;
             if (AkOverlay.isActive()) { Log.i(TAG, "manualFocus(17) refused: auto keystone overlay active"); return; }
             try {
-                client.manualFocus(ManualFocus.ENTER);
+                send(ManualFocus.ENTER);
                 entered = true;
-                Log.i(TAG, "manualFocus(17)");
             } catch (ReplyException e) {
-                entered = true;
+                entered = true;                                    // delivered
                 Log.w(TAG, "manualFocus(17) reply: " + e);
-            } catch (Throwable t) {
-                Log.w(TAG, "manualFocus(17): " + t);
             }
         });
     }
 
-    /** Key DOWN with repeatCount 0. dir 1 = stock LEFT, 0 = stock RIGHT. */
-    void start(final int d) {
-        h.post(() -> startNow(d));
-    }
+    /** Key DOWN with repeatCount 0. way 1 = stock LEFT, 0 = stock RIGHT. */
+    void start(int way) { thread.post("start " + way, () -> startNow(way)); }
 
-    /** Key repeat: re-arm the watchdog (no HAL call). */
-    void feed() {
-        h.post(() -> {
-            if (moving) {
-                h.removeCallbacks(watchdog);
-                h.postDelayed(watchdog, WATCHDOG_MS);
-            }
-        });
-    }
+    /** Key repeat (no HAL call). */
+    void feed() { thread.feed(); }
 
-    /** Key UP / focus loss / screen off: stop if anything may be moving. */
-    void stop() {
-        h.post(this::stopNow);
-    }
+    /** Key UP, focus loss, screen off, a motor limit: stop if anything may be moving. */
+    void stop() { thread.post("stop", this::stopNow); }
 
-    /** Overlay closed: stop if moving, or if 17 was sent (leave the manual mode). */
+    /** The window closed: stop if anything may be moving, or to leave the manual mode. */
     void exit() {
-        h.post(() -> {
-            h.removeCallbacks(watchdog);
-            if (moving || flagged() || entered) sendStop();
+        thread.post("exit", () -> {
+            if (leaves && entered && !motor.running()) send(ManualFocus.STOP);
+            else stopNow();
             entered = false;
         });
     }
 
     /**
-     * Overlay closed because an autofocus starts (1.0.8, parity focus item 10): stop only if something may be
-     * moving; a window that only entered 17 leaves without manualFocus(2), because any manualFocus call
-     * interrupts the vendor's running autofocus (the AF itself ends the 17 mode).
+     * The window closed because an autofocus starts: a window that only entered 17 leaves without a stop, which would
+     * interrupt the vendor's running autofocus (the autofocus itself ends the manual mode).
      */
     void exitForAutofocus() {
-        h.post(() -> {
-            h.removeCallbacks(watchdog);
-            if (moving || flagged()) sendStop();
-            else if (entered) Log.i(TAG, "manual focus closed for an autofocus: no manualFocus(2)");
+        thread.post("exit", () -> {
+            stopNow();
             entered = false;
         });
     }
 
-    /** From other worker threads (keystone, handshake): stop and wait until done. */
+    /** From other worker threads (a keystone, a new connection): stop if anything may be moving, and wait until done. */
     boolean stopAndWait(long timeoutMs) {
-        return runAndWait(this::stopNow, timeoutMs);
-    }
-
-    /** At (re)connect: send a stop only if a previous move may still be running. */
-    boolean stopIfFlaggedAndWait(long timeoutMs) {
-        return runAndWait(() -> {
-            if (flagged() || moving) {
-                Log.w(TAG, "stale manual focus move (flag set): sending stop");
-                sendStop();
-            }
-        }, timeoutMs);
-    }
-
-    /** HAL died: nothing is reachable; the persisted flag stays so the reconnect sends the stop. */
-    void onHalDied() {
-        h.post(() -> {
-            h.removeCallbacks(watchdog);
-            h.removeCallbacks(stopRetry);
-            moving = false;
-            dir = -1;
-            entered = false;
-        });
-    }
-
-    String describe() {
-        return moving ? ("moving, direction " + dir) : (flagged() ? "stop not confirmed" : "idle");
-    }
-
-    // ------------------------------------------------------------------ motor thread
-    private boolean runAndWait(Runnable r, long timeoutMs) {
         if (h.isCurrentThread()) {
-            r.run();
+            thread.run("stop", this::stopNow);
             return true;
         }
         final CountDownLatch done = new CountDownLatch(1);
         h.post(() -> {
-            try { r.run(); } finally { done.countDown(); }
+            try { thread.run("stop", this::stopNow); } finally { done.countDown(); }
         });
         try {
             return done.await(timeoutMs, TimeUnit.MILLISECONDS);
@@ -186,77 +149,56 @@ final class MotorController {
         }
     }
 
-    private void startNow(int d) {
-        if (d != 0 && d != 1) return;
-        if (!client.isConnected()) return;
-        if (kstInFlight.get()) {
+    /** The vendor died: nothing is reachable. */
+    void onHalDied() {
+        thread.post("vendor gone", () -> {
+            motor.gone();
+            entered = false;
+        });
+    }
+
+    String describe() {
+        return motor.moving() ? "moving, direction " + motor.way() : motor.running() ? "stop not confirmed" : "idle";
+    }
+
+    // ------------------------------------------------------------------ motor thread
+    private void startNow(int way) throws Exception {
+        if (way != 0 && way != 1 || !vendor.ready()) return;
+        if (vendor.keystoneRuns()) {
             Log.i(TAG, "move refused: auto keystone in flight");
             Ui.toast(app, R.string.toast_kst_busy);
             return;
         }
-        if (AkOverlay.isActive()) {          // vendor AK runs its own TOF AF / zoom motor
+        if (AkOverlay.isActive()) {          // the vendor's auto keystone runs its own autofocus and zoom motor
             Log.i(TAG, "move refused: auto keystone overlay active");
             return;
         }
-        if (moving && dir == d) {            // a second DOWN of the same key: just feed
-            h.removeCallbacks(watchdog);
-            h.postDelayed(watchdog, WATCHDOG_MS);
-            return;
+        if (motor.running() && motor.way() != way) {
+            stopNow();
+            if (motor.running()) return;     // never start on top of a stop that did not go through
         }
-        if (moving || flagged()) {           // other direction or unconfirmed stop: stop first
-            sendStop();
-            if (moving || flagged()) return; // stop failed: never start on top of it
-        }
-        if (!setFlag(true)) {                // must be on disk BEFORE the motor starts
-            // SharedPreferences already holds true in memory although the disk write failed:
-            // drop it again (best effort) and do not start a move that a restarted process
-            // could not stop.
-            state.edit().putBoolean(KEY_MOVING, false).commit();
-            Log.e(TAG, "move refused: " + KEY_MOVING + " could not be saved");
+        try {
+            motor.press(way);
+        } catch (HeldMotor.NotWritten e) {
+            Log.e(TAG, "no move: " + e.getMessage());
             Ui.toast(app, R.string.toast_failed);
-            return;
-        }
-        moving = true;
-        dir = d;
-        h.removeCallbacks(watchdog);
-        h.postDelayed(watchdog, WATCHDOG_MS);
-        try {
-            client.manualFocus(d == 1 ? ManualFocus.STOCK_LEFT : ManualFocus.STOCK_RIGHT);
-            Log.i(TAG, "manualFocus(" + d + ")");
-        } catch (Throwable t) {
-            Log.w(TAG, "manualFocus(" + d + ") failed, stopping: " + t);
-            sendStop();                      // fail-safe: it may have started
+        } catch (Exception e) {
+            Log.w(TAG, "start " + way + " failed, stopping: " + e);
+            stopNow();                       // it may have started
         }
     }
 
-    private void stopNow() {
-        h.removeCallbacks(watchdog);
-        if (moving || flagged()) sendStop();
-    }
+    private void stopNow() throws Exception { stopping(motor::stop); }
 
-    private void sendStop() {
-        h.removeCallbacks(stopRetry);
-        h.removeCallbacks(watchdog);
+    /** A stop that fails because the vendor is gone waits for the next connection, any other one for the motor's timer. */
+    private void stopping(Callable<Boolean> stop) throws Exception {
         try {
-            client.manualFocus(ManualFocus.STOP);
-            Log.i(TAG, "manualFocus(2)");
-            moving = false;
-            dir = -1;
+            if (stop.call()) entered = false;
+        } catch (Exception e) {
+            if (vendor.ready()) throw e;
+            Log.w(TAG, "stop failed, the vendor is gone: the next connection sends it: " + e);
+            motor.gone();
             entered = false;
-            stopRetries = 0;
-            setFlag(false);
-        } catch (Throwable t) {
-            if (client.isConnected()) {
-                stopRetries++;
-                if (stopRetries <= 3 || stopRetries % 25 == 0) Log.w(TAG, "manualFocus(2) failed (#" + stopRetries + "), retrying: " + t);
-                h.postDelayed(stopRetry, stopRetries <= 50 ? STOP_RETRY_MS : STOP_RETRY_SLOW_MS);
-            } else {
-                // HAL gone: the flag stays set and the reconnect path sends the stop.
-                Log.w(TAG, "manualFocus(2) failed, HAL disconnected; stop deferred to reconnect: " + t);
-                moving = false;
-                dir = -1;
-                entered = false;
-            }
         }
     }
 }

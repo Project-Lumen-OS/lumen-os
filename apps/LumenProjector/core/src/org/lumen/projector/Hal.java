@@ -193,8 +193,8 @@ public final class Hal {
 
     /**
      * Stops a manual focus move and waits for it (from a worker thread, never the main thread):
-     * true when the stop ran within {@code timeoutMs} AND the motor is idle with the persisted
-     * manual_moving flag clear. True when there is no controller (nothing of ours can move).
+     * true when the stop ran within {@code timeoutMs} AND the motor is idle and owes no stop.
+     * True when there is no controller (nothing of ours can move).
      */
     public static boolean stopMotorAndWait(long timeoutMs) {
         HalController c = controller();

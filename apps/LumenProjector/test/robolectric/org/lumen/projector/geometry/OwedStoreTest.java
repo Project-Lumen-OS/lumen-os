@@ -6,10 +6,12 @@ import static com.google.common.truth.Truth.assertThat;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.util.ReflectionHelpers;
 
 /**
  * An update of the projector app from the Store replaces it without a reboot, so the vendor may still be as a screen of
@@ -18,6 +20,9 @@ import org.robolectric.RuntimeEnvironment;
 @RunWith(RobolectricTestRunner.class)
 public final class OwedStoreTest {
     private final Context app = RuntimeEnvironment.getApplication();
+
+    @Before
+    public void aNewProcess() { ReflectionHelpers.setStaticField(OwedStore.class, "sCalls", null); }
 
     private SharedPreferences old() {
         return app.createDeviceProtectedStorageContext().getSharedPreferences("lumen_rotate", Context.MODE_PRIVATE);

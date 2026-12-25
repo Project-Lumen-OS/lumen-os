@@ -15,7 +15,6 @@ import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
-import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.OwedStore;
 import org.lumen.projector.geometry.ZoomScale;
@@ -145,7 +144,7 @@ public final class OpticalZoomPanel extends Panel {
     static void open(Context ctx, Runnable onBackExit) {
         final Context app = ctx.getApplicationContext();
         if (!Hal.isReady()) { Notify.show(app, R.string.zoom_unavailable); return; }
-        if (Hal.isKeystoneRunning() || AkOverlay.isActive()) { Notify.show(app, R.string.kst_reason_ak_busy); return; }
+        if (GeometryOwner.keystoneRuns()) { Notify.show(app, R.string.kst_reason_ak_busy); return; }
         if (GeometryOwner.isOpen(GeometryOwner.Tool.ZOOM)) return;
         // the family's refusal rules first (Z9X 2026-11-04, stock pictureZoom, common.json:355, node zoom_and_move:
         // refused in a top-speed game, then in 3D, before the screen replaces the quick panel)
@@ -154,7 +153,7 @@ public final class OpticalZoomPanel extends Panel {
 
     private static void openNow(Context app, Runnable onBackExit) {
         if (!Hal.isReady()) { Notify.show(app, R.string.zoom_unavailable); return; }
-        if (Hal.isKeystoneRunning() || AkOverlay.isActive()) { Notify.show(app, R.string.kst_reason_ak_busy); return; }
+        if (GeometryOwner.keystoneRuns()) { Notify.show(app, R.string.kst_reason_ak_busy); return; }
         if (GeometryOwner.isOpen(GeometryOwner.Tool.ZOOM)) return;
         OpticalZoomPanel p = new OpticalZoomPanel(app, onBackExit);
         if (!OverlayHost.get(app).show(p)) { Notify.show(app, R.string.zoom_unavailable); return; }

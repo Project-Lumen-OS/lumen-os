@@ -3,7 +3,6 @@ package org.lumen.projector;
 
 import android.content.Context;
 
-import org.lumen.menu.KeyTools;
 import org.lumen.menu.LensPulse;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.geometry.GeometryOwner;
@@ -25,10 +24,8 @@ public final class MotorSteps {
     /** The motors these families step: the focus. */
     public static final Set<String> MOTORS = Collections.singleton(ProjectorFeatures.LensSteps.FOCUS);
 
-    /** A screen of the app owns the remote and the motors: manual focus and the like, or a geometry card. */
-    public static String busy() {
-        return KeyTools.front() != null || GeometryOwner.busy() ? ProjectorFeatures.LensPositions.SCREEN_OPEN : null;
-    }
+    /** A screen of the app or an auto keystone has the motors. */
+    public static String busy() { return GeometryOwner.taken() ? ProjectorFeatures.LensPositions.SCREEN_OPEN : null; }
 
     /** The stock direction of a focus step (stock LEFT 1 = nearer, RIGHT 0 = farther), -1 for any other word. */
     static int focusDir(String dir) {
@@ -41,6 +38,10 @@ public final class MotorSteps {
         if (!ProjectorFeatures.LensSteps.FOCUS.equals(motor) || d < 0) return ProjectorFeatures.Result.failed(null);
         final Context app = ctx.getApplicationContext();
         if (Family.focusStepRefused(app, false)) return ProjectorFeatures.Result.notReady();   // no notice off the main thread
+        final Object run = new Object();
+        if (!GeometryOwner.take(GeometryOwner.Tool.STEPS, run)) {
+            return ProjectorFeatures.Result.refused(ProjectorFeatures.LensPositions.SCREEN_OPEN, null);
+        }
         try {
             int n = LensPulse.run(new LensPulse.Motor() {
                 @Override public void start() { Family.focusStep(app, d, true); }
@@ -50,6 +51,8 @@ public final class MotorSteps {
             return n == steps ? ProjectorFeatures.Result.done(null) : ProjectorFeatures.Result.failed(null);
         } catch (Exception e) {
             return ProjectorFeatures.Result.failed(null);
+        } finally {
+            GeometryOwner.closed(run);
         }
     }
 }

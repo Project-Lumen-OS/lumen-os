@@ -95,7 +95,7 @@ public final class Play6SettingsDevice implements SettingsRows.Device {
         line(sb, "Start gate", Hal.isGateOpen() ? "open" : "closed");
         line(sb, "IGmpf", Hal.isReady() ? "connected" : "not connected");
         line(sb, "IGmpf2 guard", Hal.hasGmpf2() ? "open" : "closed");
-        MotorController m = MotorController.peek();
+        MotorController m = Play6Motor.peek();
         line(sb, "Focus motor", m == null ? "not used" : m.describe());
         line(sb, "Auto keystone", Hal.isKeystoneRunning() ? "running" : "idle");
         line(sb, "Battery", Battery.describe());

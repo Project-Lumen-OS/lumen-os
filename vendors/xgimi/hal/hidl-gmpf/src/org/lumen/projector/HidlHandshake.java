@@ -13,7 +13,7 @@ import org.lumen.projector.hal.ReplyException;
  *   a process that starts again within a boot that already passed this wait (crash or update of the persistent process)
  *   skips the lamp, so a flagged move is stopped at once
  *   -> getService + linkToDeath (retry with backoff)
- *   -> if manual_moving flag: manualFocus(2)
+ *   -> if a dead process owes the stop of the focus motor: manualFocus(2)
  *   -> 298 connectProjectorFocusManager(pid, cb) -> 306 setProjectorFocusListener(pid, same cb)
  *   -> 391 setSystemUIState(1) -> 237 goToBootCompleted(0) once per boot_id
  *   -> wait init.svc.bootanim != running (100 ms poll, max 180 s)

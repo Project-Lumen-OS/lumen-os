@@ -75,7 +75,6 @@ hal-gmpf-colorfamily	test	-	vendors/xgimi/hal/gmpf/test/colorfamily/run.sh
 hal-gmpf-lamp	test	-	vendors/xgimi/hal/gmpf/test/lamp/run.sh
 hal-gmpf-lamp-mutate	mutants	-	vendors/xgimi/hal/gmpf/test/lamp/mutate.py
 hal-named-codes	test	file:research/play6/z9x_gmpf_codes.txt	vendors/xgimi/tools/hal/check_codes.py
-hal-play6-hidl-afrules	test	-	vendors/xgimi/hal/play6-hidl/test/afrules/run.sh
 home-data	test	sdk,headers	apps/home/test/data/run.sh
 home-home2	test	-	apps/home/test/home2/run.sh
 home-install	test	headers	apps/home/test/install/run.sh

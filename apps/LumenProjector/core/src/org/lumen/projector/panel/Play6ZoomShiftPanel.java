@@ -22,7 +22,6 @@ import org.lumen.menu.EdgeFrame;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
-import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.Way;
 import org.lumen.projector.ui.Notify;
@@ -131,7 +130,7 @@ public final class Play6ZoomShiftPanel extends Panel {
     static void open(Context ctx, Runnable onBackExit) {
         final Context app = ctx.getApplicationContext();
         if (!Hal.isReady() || !Hal.hasGmpf2()) { refuse(app, "HAL not ready or IGmpf2 guard closed", R.string.zs_unavailable); return; }
-        if (Hal.isKeystoneRunning() || AkOverlay.isActive()) { refuse(app, "auto keystone running", R.string.kst_reason_ak_busy); return; }
+        if (GeometryOwner.keystoneRuns()) { refuse(app, "auto keystone running", R.string.kst_reason_ak_busy); return; }
         if (GeometryOwner.busy()) { Log.i(TAG, "another adjustment card is open"); return; }
         final Play6ZoomShiftPanel p = new Play6ZoomShiftPanel(app, onBackExit);
         if (!OverlayHost.get(app).show(p)) { refuse(app, "overlay window could not be added", R.string.zs_unavailable); return; }

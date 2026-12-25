@@ -15,6 +15,7 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.projector.geometry.OwedStore;
 import org.lumen.projector.setup.SetupEvents;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
@@ -131,6 +132,7 @@ public abstract class GmpfSession {
     /** The app's process starts, also a second time within a boot (nothing is left of the process before). */
     protected final void startProcess() {
         ReflectionHelpers.setStaticField(HalController.class, "sInstance", null);
+        ReflectionHelpers.setStaticField(OwedStore.class, "sCalls", null);
         Vendor.DEATHS.clear();
         Vendor.CALLS.clear();
         Vendor.began();

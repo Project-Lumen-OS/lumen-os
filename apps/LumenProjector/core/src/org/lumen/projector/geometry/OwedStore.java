@@ -18,20 +18,26 @@ public final class OwedStore implements OwedCalls.Store {
 
     /** The one list of this process. */
     public static synchronized OwedCalls calls(Context c) {
-        if (sCalls == null) sCalls = new OwedCalls(new OwedStore(c.getApplicationContext()));
+        if (sCalls == null) {
+            sCalls = new OwedCalls(new OwedStore(c.getApplicationContext()), (key, e) -> Log.w(TAG, key + " stays owed: " + e));
+        }
         return sCalls;
     }
 
     /** A key that an older version kept in a file of its own: owed here from now on, gone there. */
     public static void takeOver(Context c, String oldFile, String oldKey, String... keys) {
         try {
-            SharedPreferences old = file(c, oldFile);
-            if (!old.contains(oldKey)) return;
-            if (old.getBoolean(oldKey, false)) for (String k : keys) if (!calls(c).owe(k)) return;
-            old.edit().remove(oldKey).commit();
+            takeOver(c, file(c, oldFile), oldKey, keys);
         } catch (Throwable t) {
             Log.w(TAG, oldFile + " " + oldKey + ": " + t);
         }
+    }
+
+    /** As {@link #takeOver(Context, String, String, String...)}, from a file that is open already. */
+    public static void takeOver(Context c, SharedPreferences old, String oldKey, String... keys) {
+        if (!old.contains(oldKey)) return;
+        if (old.getBoolean(oldKey, false)) for (String k : keys) if (!calls(c).inherit(k)) return;
+        old.edit().remove(oldKey).commit();
     }
 
     private static SharedPreferences file(Context c, String name) {

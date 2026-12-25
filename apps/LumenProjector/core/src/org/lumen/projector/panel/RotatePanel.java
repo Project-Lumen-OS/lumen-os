@@ -19,7 +19,6 @@ import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
-import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
@@ -93,7 +92,7 @@ public final class RotatePanel extends Panel {
     public static void open(Context ctx, Runnable onBackExit) {
         Context app = ctx.getApplicationContext();
         if (!Family.adjustHalReady()) { refuse(app, "HAL not ready", R.string.rot_unavailable); return; }
-        if (Hal.isKeystoneRunning() || AkOverlay.isActive()) { refuse(app, "auto keystone running", R.string.kst_reason_ak_busy); return; }
+        if (GeometryOwner.keystoneRuns()) { refuse(app, "auto keystone running", R.string.kst_reason_ak_busy); return; }
         if (GeometryOwner.busy()) { Log.i(TAG, "another adjustment card is open"); return; }
         final RotatePanel p = new RotatePanel(app, onBackExit);
         if (!OverlayHost.get(app).show(p)) { refuse(app, "overlay window could not be added", R.string.rot_unavailable); return; }

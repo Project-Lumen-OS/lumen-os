@@ -4,6 +4,7 @@
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
 //                    HidlPictureTest: the names and the values of the picture modes and colour temperatures
 //                    HidlStereoTest: the stock's 3D over the same IGmpf
+//                    MotorControllerTest: the focus motor, also as the Play 6 drives it
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")

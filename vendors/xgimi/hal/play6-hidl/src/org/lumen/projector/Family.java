@@ -46,7 +46,7 @@ public final class Family {
 
     /** ManualFocusWindow: the focus motor (thread p6-motor). */
     static MotorController focusMotor(Context ctx) {
-        return MotorController.get(ctx);
+        return Play6Motor.get(ctx);
     }
 
     // ---- power.StandbyStateProvider (apps/LumenProjector/core): the lamp-only standby state and the CEC wake request
@@ -78,13 +78,13 @@ public final class Family {
 
     /** KeyReceiver: stop a manual focus move (no-op unless something moves). */
     static void motorStop(Context ctx) {
-        MotorController.stopIfAny();
+        Play6Motor.stop();
     }
 
     /** KeyReceiver: a focus step key down (dir: stock LEFT 1, RIGHT 0) on the focus motor (p6-motor; nothing moves
      *  before the start gate): the first press starts it, a repeat feeds its 700 ms watchdog. */
     static void focusStep(Context ctx, int dir, boolean firstDown) {
-        MotorController motor = MotorController.get(ctx);
+        MotorController motor = Play6Motor.get(ctx);
         if (firstDown) motor.start(dir);
         else motor.feed();
     }
