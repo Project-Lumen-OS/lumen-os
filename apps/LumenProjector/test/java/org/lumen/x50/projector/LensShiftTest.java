@@ -13,7 +13,9 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lumen.menu.LensPulse;
+import org.lumen.projector.geometry.OwedCalls;
 import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.geometry.Way;
 
 /**
  * The lens shift page (LensHold): a held arrow moves the motor once and every way out of it is a stop, also after a
@@ -47,15 +49,15 @@ public final class LensShiftTest {
 
     @BeforeEach
     public void nothingOwed() {
-        GeometryOwed.install(new GeometryOwed.Memory());
+        GeometryOwed.install(new OwedCalls(new OwedCalls.Memory()));
     }
 
     @Test
     public void aHeldArrowMovesOnceAndAnotherOneStopsFirst() throws Exception {
-        lens.press(LensKey.RIGHT);
-        lens.press(LensKey.RIGHT);                                     // the key repeats
+        lens.press(Way.RIGHT);
+        lens.press(Way.RIGHT);                                     // the key repeats
         assertThat(lens.moving()).isTrue();
-        lens.press(LensKey.LEFT);
+        lens.press(Way.LEFT);
         assertThat(lens.stop()).isTrue();
         assertThat(lens.stop()).isFalse();
         lens.hide();
@@ -69,7 +71,7 @@ public final class LensShiftTest {
         lost = Hal.SHIFT_LEFT;
         List<Long> waits = new ArrayList<>();
         assertThrows(IOException.class, () -> LensPulse.run(new LensPulse.Motor() {
-            @Override public void start() throws Exception { lens.press(LensKey.LEFT); }
+            @Override public void start() throws Exception { lens.press(Way.LEFT); }
 
             @Override public void stop() throws Exception { lens.stop(); }
         }, 2, LensPulse.SHIFT_MS, waits::add));
@@ -81,10 +83,10 @@ public final class LensShiftTest {
     @Test
     public void theEndIsReachedAtNinetyNinePercent() throws Exception {
         horizontal = "0,0.99";
-        assertThat(lens.nudge(LensKey.RIGHT)).isFalse();
+        assertThat(lens.nudge(Way.RIGHT)).isFalse();
         assertThat(sent).containsExactly(PREPARE);                     // the page may prepare, the motor stays still
         horizontal = "0,0.989";
-        assertThat(lens.nudge(LensKey.RIGHT)).isTrue();
+        assertThat(lens.nudge(Way.RIGHT)).isTrue();
         assertThat(sent).containsExactly(PREPARE, step(Hal.SHIFT_RIGHT)).inOrder();
     }
 
@@ -93,20 +95,20 @@ public final class LensShiftTest {
     public void theEndsChangeSidesUnderACeiling() throws Exception {
         horizontal = "1,0";
         vertical = "0,1";
-        assertThat(lens.nudge(LensKey.LEFT)).isFalse();                // on a desk these are the left end and the bottom
-        assertThat(lens.nudge(LensKey.DOWN)).isFalse();
+        assertThat(lens.nudge(Way.LEFT)).isFalse();                // on a desk these are the left end and the bottom
+        assertThat(lens.nudge(Way.DOWN)).isFalse();
         put = Placement.FRONT_CEILING;
-        assertThat(lens.nudge(LensKey.RIGHT)).isFalse();
-        assertThat(lens.nudge(LensKey.UP)).isFalse();
+        assertThat(lens.nudge(Way.RIGHT)).isFalse();
+        assertThat(lens.nudge(Way.UP)).isFalse();
         assertThat(sent).containsExactly(PREPARE);
-        assertThat(lens.nudge(LensKey.LEFT)).isTrue();
+        assertThat(lens.nudge(Way.LEFT)).isTrue();
         assertThat(sent).containsExactly(PREPARE, step(Hal.SHIFT_RIGHT)).inOrder();
     }
 
     /** The compensation moves the picture: it waits for the stop that went through. */
     @Test
     public void aLostStopIsSentAgainBeforeAnythingElse() throws Exception {
-        lens.press(LensKey.RIGHT);
+        lens.press(Way.RIGHT);
         lost = Hal.SHIFT_STOP;
         assertThrows(IOException.class, lens::stop);
         assertThat(lens.moving()).isTrue();

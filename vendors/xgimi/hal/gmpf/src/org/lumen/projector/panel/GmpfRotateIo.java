@@ -2,10 +2,12 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
+import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.geometry.OwedCalls;
+import org.lumen.projector.geometry.OwedStore;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 
@@ -18,29 +20,27 @@ import org.lumen.projector.hal.GmpfClient;
  */
 public final class GmpfRotateIo implements RotateIo {
     private static final String TAG = RotatePanel.TAG;
-    private static final String PREFS = "lumen_rotate";
-    private static final String K_OPEN = "session_open";
+    /** What the card owes: its screen closed (194), real-time keystone resumed (573). */
+    private static final String SCREEN = "rotate_screen", KEYSTONE = "rotate_ak_paused";
     private static final long RECOVER_DELAY_MS = 6_000;
 
-    /** The open card paused real-time keystone (one card at a time). */
-    private static volatile boolean sAkPaused;
-
-    private final Context app;
+    private final OwedCalls owed;
     private final GmpfClient g;
     private final Gmpf2Client g2;
 
     public GmpfRotateIo(Context app, GmpfClient g, Gmpf2Client g2) {
-        this.app = app;
+        this.owed = OwedStore.calls(app);
         this.g = g;
         this.g2 = g2;
     }
 
-    /** App start: closes a rotation screen a dead process left open (marker), after every HAL (re)connect. */
+    /** App start: closes a rotation screen a dead process left open, after every HAL (re)connect. */
     public static void install(Context app) {
+        OwedStore.takeOver(app, "lumen_rotate", "session_open", SCREEN, KEYSTONE);
         Hal.addConnectedListener(() -> Hal.runDelayed((g, g2) -> {
-            if (!RotatePanel.isOpen() && marker(app)) {
+            OwedCalls owed = OwedStore.calls(app);
+            if (!GeometryOwner.isOpen(GeometryOwner.Tool.ROTATION) && (owed.owed(SCREEN) || owed.owed(KEYSTONE))) {
                 Log.i(TAG, "connect: closing a rotation screen left open");
-                sAkPaused = true;
                 new GmpfRotateIo(app, g, g2).close("connect", false);
             }
         }, RECOVER_DELAY_MS));
@@ -48,11 +48,10 @@ public final class GmpfRotateIo implements RotateIo {
 
     @Override
     public boolean open(String who) throws Exception {
-        setMarker(app, true);
-        sAkPaused = false;
+        owed.owe(SCREEN);
         Log.i(TAG, "enter: 194(1) -> " + g2.setAdjustScreenOpen(true));
         if (g.getMoveAk()) {
-            sAkPaused = true;
+            owed.owe(KEYSTONE);
             Log.i(TAG, "573(2,false) -> " + g.setRealtimeAkTemporarily(false));
         }
         return true;
@@ -63,12 +62,9 @@ public final class GmpfRotateIo implements RotateIo {
         if (moved) {
             try { Log.i(TAG, "158(0) -> " + g.regenerateBootLogo()); } catch (Throwable t) { Log.w(TAG, "158: " + t); }
         }
-        boolean ok = true;
-        try { Log.i(TAG, "194(0) -> " + g2.setAdjustScreenOpen(false)); } catch (Throwable t) { ok = false; Log.w(TAG, "194: " + t); }
-        if (sAkPaused) {
-            try { Log.i(TAG, "573(2,true) -> " + g.setRealtimeAkTemporarily(true)); } catch (Throwable t) { Log.w(TAG, "573: " + t); }
-        }
-        if (ok) setMarker(app, false);
+        boolean ok = pay(SCREEN, "194(0)", () -> g2.setAdjustScreenOpen(false));
+        // only what this card paused: the switch of the user may be off
+        if (owed.owed(KEYSTONE)) pay(KEYSTONE, "573(2,true)", () -> g.setRealtimeAkTemporarily(true));
         return ok;
     }
 
@@ -84,15 +80,16 @@ public final class GmpfRotateIo implements RotateIo {
     @Override
     public boolean refused(Throwable t) { return false; }
 
-    private static SharedPreferences prefs(Context app) {
-        return app.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-    }
+    private interface Reply { boolean get() throws Exception; }
 
-    private static boolean marker(Context app) {
-        try { return prefs(app).getBoolean(K_OPEN, false); } catch (Throwable t) { return false; }
-    }
-
-    private static void setMarker(Context app, boolean on) {
-        try { prefs(app).edit().putBoolean(K_OPEN, on).commit(); } catch (Throwable t) { Log.w(TAG, "marker: " + t); }
+    private boolean pay(String key, String what, Reply call) {
+        try {
+            Log.i(TAG, what + " -> " + call.get());
+            owed.paid(key);
+            return true;
+        } catch (Throwable t) {
+            Log.w(TAG, what + ": " + t);
+            return false;
+        }
     }
 }

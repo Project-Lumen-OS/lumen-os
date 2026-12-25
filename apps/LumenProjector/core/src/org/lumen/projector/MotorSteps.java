@@ -6,6 +6,7 @@ import android.content.Context;
 import org.lumen.menu.KeyTools;
 import org.lumen.menu.LensPulse;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.projector.geometry.GeometryOwner;
 
 import java.util.Collections;
 import java.util.Set;
@@ -24,9 +25,9 @@ public final class MotorSteps {
     /** The motors these families step: the focus. */
     public static final Set<String> MOTORS = Collections.singleton(ProjectorFeatures.LensSteps.FOCUS);
 
-    /** Main thread: a tool screen of the app (manual focus, zoom, corners) owns the remote and the motors. */
+    /** A screen of the app owns the remote and the motors: manual focus and the like, or a geometry card. */
     public static String busy() {
-        return KeyTools.front() != null ? ProjectorFeatures.LensPositions.SCREEN_OPEN : null;
+        return KeyTools.front() != null || GeometryOwner.busy() ? ProjectorFeatures.LensPositions.SCREEN_OPEN : null;
     }
 
     /** The stock direction of a focus step (stock LEFT 1 = nearer, RIGHT 0 = farther), -1 for any other word. */

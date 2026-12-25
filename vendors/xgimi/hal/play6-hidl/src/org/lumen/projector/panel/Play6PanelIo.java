@@ -3,6 +3,7 @@ package org.lumen.projector.panel;
 
 import android.content.Context;
 
+import org.lumen.projector.geometry.Way;
 import org.lumen.projector.hal.AbsentException;
 import org.lumen.projector.hal.ColorTemp;
 import org.lumen.projector.hal.Play6Gmpf;
@@ -95,7 +96,7 @@ public final class Play6PanelIo {
 
             @Override public int setDigitalZoomStep(int step) throws Exception { return g.setDigitalZoomStep(step); }
 
-            @Override public int shift(ShiftMove dir, boolean check) throws Exception { return g.shiftPicture(dir(dir), check); }
+            @Override public int shift(Way dir, boolean check) throws Exception { return g.shiftPicture(dir(dir), check); }
 
             @Override public int resetKeystone() throws Exception { return g.resetKeystone(); }
 
@@ -131,7 +132,7 @@ public final class Play6PanelIo {
         };
     }
 
-    private static ShiftDir dir(ShiftMove m) {
+    private static ShiftDir dir(Way m) {
         switch (m) {
             case UP: return ShiftDir.UP;
             case DOWN: return ShiftDir.DOWN;

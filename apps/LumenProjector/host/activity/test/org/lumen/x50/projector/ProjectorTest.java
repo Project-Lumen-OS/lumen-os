@@ -6,7 +6,9 @@ import org.lumen.testkit.HalTrace;
 
 import org.lumen.hal.HalLog;
 import org.lumen.menu.KeystoneStep;
+import org.lumen.projector.geometry.HeldMotor;
 import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.geometry.Way;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -692,12 +694,20 @@ public final class ProjectorTest {
                 "SMART_AF", "MOVE_AK", "POWER_ON_AK", "OBSTACLE", "SCREEN_ALIGN", "POWER_ON_AC")));
     }
 
+    /** The focus motor as Focuser drives it. */
+    static HeldMotor focusMotor(Fake f) {
+        return new HeldMotor(new HeldMotor.Drive() {
+            @Override public void start(int way) throws Exception { f.manualFocus(way); }
+
+            @Override public void stop() throws Exception { f.manualFocus(Hal.FOCUS_STOP); }
+        });
+    }
+
     /** The stock remote overlay's lens moves (SystemUI FocusAdjust): 17 at open, 1 / 0 at DOWN, 2 at UP. */
     static void focusHold() throws Exception {
         Fake f = new Fake();
-        FocusHold h = new FocusHold(f);
-        h.enter();
-        ok("overlay open = manualFocus(17) (stock showFocusAdjust)", f.log.equals(List.of("manualFocus(17)")) && !h.moving());
+        HeldMotor h = focusMotor(f);
+        f.manualFocus(Hal.FOCUS_ENTER);
         f.log.clear();
         h.press(Hal.FOCUS_NEAR);
         ok("LEFT held = manualFocus(1), moving", f.log.equals(List.of("manualFocus(1)")) && h.moving());
@@ -712,16 +722,6 @@ public final class ProjectorTest {
         h.stop();
         ok("RIGHT = 0; the other direction while moving is sent at once (stock), then 2",
                 f.log.equals(List.of("manualFocus(0)", "manualFocus(1)", "manualFocus(2)")));
-        for (int bad : new int[] {2, 3, 7, 14, 17, -1}) {
-            f.log.clear();
-            boolean r = false;
-            try {
-                h.press(bad);
-            } catch (IllegalArgumentException e) {
-                r = true;
-            }
-            ok("focus direction " + bad + " refused, nothing sent", r && f.log.isEmpty() && !h.moving());
-        }
         // a stop that fails stays pending; the next stop sends 2 again
         f.log.clear();
         h.press(Hal.FOCUS_FAR);
@@ -748,9 +748,6 @@ public final class ProjectorTest {
         f.failing.clear();
         ok("a failed move call is still stopped", threw && h.moving() && h.stop()
                 && f.log.equals(List.of("manualFocus(1)", "manualFocus(2)")));
-        ok("Lumen overlay times: watchdog 700 ms, retry 200 ms x 10 (no idle close: 2026-11-28)",
-                FocusHold.WATCHDOG_MS == 700 && FocusHold.STOP_RETRY_MS == 200
-                        && FocusHold.STOP_RETRIES == 10);
     }
 
     /** The t12 stock sequences: eye switch / mode, projection, four corners, picture, sound. */
@@ -919,25 +916,25 @@ public final class ProjectorTest {
         f.grid.y[0] = 100;
         f.grid.x[10] = 1000;
         KeystoneStep st = KeystoneStep.stock();
-        ok("corner move = probe (16, 64) then 16, 15, 64", Sequences.cornerMove(f, 0, KeystoneDir.RIGHT, st.x(), st.y()) == CornerResult.MOVED
+        ok("corner move = probe (16, 64) then 16, 15, 64", Sequences.cornerMove(f, 0, Way.RIGHT, st.x(), st.y()) == CornerResult.MOVED
                 && f.log.equals(List.of("getCorrectKeystoneFullPiont(0)", "checkTrapezoidCoordinate",
                 "getCorrectKeystoneFullPiont(0)", "setCorrectKeystoneFullPiont(0)", "checkTrapezoidCoordinate")));
         ok("right = +6 on x of [0][0], nothing else", f.grid.x[0] == 106 && f.grid.y[0] == 100 && f.grid.x[10] == 1000);
-        Sequences.cornerMove(f, 0, KeystoneDir.UP, st.x(), st.y());
+        Sequences.cornerMove(f, 0, Way.UP, st.x(), st.y());
         ok("up = -3.375 rounded on y", f.grid.y[0] == 97);
-        Sequences.cornerMove(f, 0, KeystoneDir.DOWN, st.x(), st.y());
+        Sequences.cornerMove(f, 0, Way.DOWN, st.x(), st.y());
         ok("down = +3.375 rounded on y", f.grid.y[0] == 100);
-        Sequences.cornerMove(f, 2, KeystoneDir.LEFT, st.x(), st.y());
+        Sequences.cornerMove(f, 2, Way.LEFT, st.x(), st.y());
         ok("corner 2 = grid [1][1] (index 10)", f.grid.x[10] == 994);
         ok("corner order 0, 1, 10, 9 (stock focus points)", java.util.Arrays.equals(Keystone.CORNER, new int[] {0, 1, 10, 9}));
         f.log.clear();
         f.checkOk = false;
-        ok("limit: no apply", Sequences.cornerMove(f, 1, KeystoneDir.LEFT, st.x(), st.y()) == CornerResult.LIMIT
+        ok("limit: no apply", Sequences.cornerMove(f, 1, Way.LEFT, st.x(), st.y()) == CornerResult.LIMIT
                 && !f.log.contains("setCorrectKeystoneFullPiont(0)"));
         f.checkOk = true;
         refused = false;
         try {
-            Keystone.move(new Keystone.Grid(1), 0, KeystoneDir.UP, st.x(), st.y());
+            Keystone.move(new Keystone.Grid(1), 0, Way.UP, st.x(), st.y());
         } catch (IllegalArgumentException e) {
             refused = true;
         }
@@ -1356,25 +1353,25 @@ public final class ProjectorTest {
         f.grid.y[10] = 2100;
         KeystoneStep s = KeystoneStep.stock();
         s.toggle();
-        ok("pixel: corner 1 right = +1 on x, the same stock calls", Sequences.cornerMove(f, 1, KeystoneDir.RIGHT, s.x(), s.y())
+        ok("pixel: corner 1 right = +1 on x, the same stock calls", Sequences.cornerMove(f, 1, Way.RIGHT, s.x(), s.y())
                 == CornerResult.MOVED && f.grid.x[1] == 3701 && f.grid.y[1] == 50 && f.log.equals(List.of(
                 "getCorrectKeystoneFullPiont(0)", "checkTrapezoidCoordinate", "getCorrectKeystoneFullPiont(0)",
                 "setCorrectKeystoneFullPiont(0)", "checkTrapezoidCoordinate")));
-        Sequences.cornerMove(f, 1, KeystoneDir.UP, s.x(), s.y());
+        Sequences.cornerMove(f, 1, Way.UP, s.x(), s.y());
         ok("pixel: up = -1 on y (stock: 3 or 4)", f.grid.y[1] == 49 && f.grid.x[1] == 3701);
-        Sequences.cornerMove(f, 2, KeystoneDir.LEFT, s.x(), s.y());
-        Sequences.cornerMove(f, 2, KeystoneDir.DOWN, s.x(), s.y());
+        Sequences.cornerMove(f, 2, Way.LEFT, s.x(), s.y());
+        Sequences.cornerMove(f, 2, Way.DOWN, s.x(), s.y());
         ok("pixel: corner 2 left / down = -1 x, +1 y of grid [1][1], nothing else",
                 f.grid.x[10] == 3599 && f.grid.y[10] == 2101 && f.grid.x[1] == 3701 && f.grid.y[1] == 49);
         // a vendor that accepts a 1 px move but not 6 px (the corner a stock step from its limit)
         f.checkLimitX = 3703;
         f.log.clear();
-        ok("pixel probe asks for the pixel move: 1 px still moves", Sequences.cornerCanMove(f, 1, KeystoneDir.RIGHT, s.x(), s.y()));
+        ok("pixel probe asks for the pixel move: 1 px still moves", Sequences.cornerCanMove(f, 1, Way.RIGHT, s.x(), s.y()));
         s.toggle();
-        ok("standard probe at the same place: the limit", !Sequences.cornerCanMove(f, 1, KeystoneDir.RIGHT, s.x(), s.y())
-                && Sequences.cornerMove(f, 1, KeystoneDir.RIGHT, s.x(), s.y()) == CornerResult.LIMIT && f.grid.x[1] == 3701);
+        ok("standard probe at the same place: the limit", !Sequences.cornerCanMove(f, 1, Way.RIGHT, s.x(), s.y())
+                && Sequences.cornerMove(f, 1, Way.RIGHT, s.x(), s.y()) == CornerResult.LIMIT && f.grid.x[1] == 3701);
         f.checkLimitX = Integer.MAX_VALUE;
-        Sequences.cornerMove(f, 1, KeystoneDir.RIGHT, s.x(), s.y());
+        Sequences.cornerMove(f, 1, Way.RIGHT, s.x(), s.y());
         ok("toggled back: standard +6 again", f.grid.x[1] == 3707);
         ok("pixel steps never change another point", f.grid.x[0] == 0 && f.grid.y[0] == 0 && f.grid.x[9] == 0);
         f.checkLimitX = Integer.MAX_VALUE;
@@ -1521,8 +1518,8 @@ public final class ProjectorTest {
         ok("corner page: drawn by the shared stock-like CornerView with every probed direction (no text overlay)",
                 corner.contains("        view = new CornerView(this);\n") && corner.contains("        root.addView(view, ")
                 && corner.contains("        setContentView(root);")
-                && corner.contains("        view.show(corner, Boolean.TRUE.equals(can.get(KeystoneDir.UP)), Boolean.TRUE.equals(can.get(KeystoneDir.DOWN)),\n"
-                        + "                Boolean.TRUE.equals(can.get(KeystoneDir.LEFT)), Boolean.TRUE.equals(can.get(KeystoneDir.RIGHT)));")
+                && corner.contains("        view.show(corner, Boolean.TRUE.equals(can.get(Way.UP)), Boolean.TRUE.equals(can.get(Way.DOWN)),\n"
+                        + "                Boolean.TRUE.equals(can.get(Way.LEFT)), Boolean.TRUE.equals(can.get(Way.RIGHT)));")
                 && !corner.contains("TextView") && !corner.contains("IconText"));
         ok("corner page: the stock window session", corner.contains("new GeometrySession(gmpf, GeometrySession.Kind.KEYSTONE)")
                 && countCode(corner, "session.open();") == 1 && countCode(corner, "session.close();") == 1
@@ -2107,13 +2104,6 @@ public final class ProjectorTest {
         ok("overlay: an unmapped scancode (KEYCODE_UNKNOWN, stock never delivers keyCode 0) closes nothing", unk > 0
                 && fa.indexOf("return true;", unk) < fa.indexOf("            default:", unk));
         ok("overlay: no idle close, no timer closes it (2026-11-28)", !fa.contains("postDelayed") && !fa.contains("IDLE_CLOSE"));
-        String fz = read(new File(src, "Focuser.java"));
-        ok("watchdog armed on every move", fz.contains("if (sMoving) H.postDelayed(WATCHDOG, FocusHold.WATCHDOG_MS);")
-                && fz.contains("H.removeCallbacks(WATCHDOG);\n            H.postDelayed(WATCHDOG, FocusHold.WATCHDOG_MS);"));
-        ok("failed stop retried", fz.contains(
-                "if (HOLD.moving() && sRetries++ < FocusHold.STOP_RETRIES) H.postDelayed(RETRY, FocusHold.STOP_RETRY_MS);"));
-        ok("17 only from FocusHold.enter", countCode(r, "Hal.FOCUS_ENTER") == 1
-                && read(new File(src, "FocusHold.java")).contains("h.manualFocus(Hal.FOCUS_ENTER);"));
         ok("manual focus row opens the overlay from the menu", menuAct.contains("if (repeat == 0) FocusActivity.open(this, true);"));
         ok("auto keystone row: text from Menu.akResultKey, never the raw byte", menuAct.contains("show(r, str(Menu.akResultKey(v)));")
                 && !menuAct.contains("vendor_result") && !menuAct.contains("R.string.done) : "));
@@ -2971,16 +2961,16 @@ public final class ProjectorTest {
         Zoom zk = new Zoom(k);
         ok("API shift: an unknown direction sends nothing", new DirectLens(k, zk, new LensOpen(k, zk), new LensHold(k), rec)
                 .shift("north", 1).kind == org.lumen.menu.ResultKind.FAILED && k.log.isEmpty());
-        ok("API shift: words", DirectLens.shiftKey("up") == LensKey.UP && DirectLens.shiftKey("down") == LensKey.DOWN
-                && DirectLens.shiftKey("left") == LensKey.LEFT && DirectLens.shiftKey("right") == LensKey.RIGHT
+        ok("API shift: words", DirectLens.shiftKey("up") == Way.UP && DirectLens.shiftKey("down") == Way.DOWN
+                && DirectLens.shiftKey("left") == Way.LEFT && DirectLens.shiftKey("right") == Way.RIGHT
                 && DirectLens.shiftKey(null) == null);
     }
 
-    /** The focus steps (Focuser.pulse over FocusHold): the stock settings' pulse, 1 or 0, 400 ms, 2, no 17. */
+    /** The focus steps (Focuser.pulse over HeldMotor): the stock settings' pulse, 1 or 0, 400 ms, 2, no 17. */
     static void focusPulse() throws Exception {
         List<Long> slept = new ArrayList<>();
         Fake f = new Fake();
-        FocusHold h = new FocusHold(f);
+        HeldMotor h = focusMotor(f);
         org.lumen.menu.LensPulse.Motor near = new org.lumen.menu.LensPulse.Motor() {
             @Override public void start() throws Exception { h.press(Hal.FOCUS_NEAR); }
 
@@ -3025,7 +3015,7 @@ public final class ProjectorTest {
         h.stop();
         // a start the vendor refuses: its stop still goes, the run ends with the failure
         Fake g = new Fake();
-        FocusHold gh = new FocusHold(g);
+        HeldMotor gh = focusMotor(g);
         g.failing.add(1);
         threw = false;
         try {
@@ -3097,28 +3087,28 @@ public final class ProjectorTest {
 
     static void lensT20() throws Exception {
         ok("front (put 0 / 2): UP 1, DOWN 2, LEFT 3, RIGHT 4",
-                LensHold.direction(LensKey.UP, 0) == 1 && LensHold.direction(LensKey.DOWN, 0) == 2
-                        && LensHold.direction(LensKey.LEFT, 2) == 3 && LensHold.direction(LensKey.RIGHT, 2) == 4);
+                LensHold.direction(Way.UP, 0) == 1 && LensHold.direction(Way.DOWN, 0) == 2
+                        && LensHold.direction(Way.LEFT, 2) == 3 && LensHold.direction(Way.RIGHT, 2) == 4);
         ok("ceiling (put 1 / 3): UP 2, DOWN 1, LEFT 4, RIGHT 3",
-                LensHold.direction(LensKey.UP, 1) == 2 && LensHold.direction(LensKey.DOWN, 3) == 1
-                        && LensHold.direction(LensKey.LEFT, 1) == 4 && LensHold.direction(LensKey.RIGHT, 3) == 3);
+                LensHold.direction(Way.UP, 1) == 2 && LensHold.direction(Way.DOWN, 3) == 1
+                        && LensHold.direction(Way.LEFT, 1) == 4 && LensHold.direction(Way.RIGHT, 3) == 3);
         Fake f = new Fake();
         LensHold h = new LensHold(f);
-        h.press(LensKey.UP);
+        h.press(Way.UP);
         ok("first press: setKstPrepare(true, 1), the put mode read, setTiltShiftMove(1, 0)",
                 f.log.equals(List.of("setKstPrepare(true,1)", "getProjectorPutMode()", "setTiltShiftMove(1,0.0)")) && h.moving());
         ok("shift: after the first press setKstPrepare(false, 1) is owed (GeometryOwed)", GeometryOwed.owed(GeometryOwed.prepare(1)));
         f.log.clear();
-        h.press(LensKey.UP);
+        h.press(Way.UP);
         ok("the same direction while moving: no second move", f.log.equals(List.of("getProjectorPutMode()")));
         f.log.clear();
         ok("stop: setTiltShiftMove(5, 0) then setTiltShiftCompensation()", h.stop()
                 && f.log.equals(List.of("setTiltShiftMove(5,0.0)", "setTiltShiftCompensation()")) && !h.moving());
         f.log.clear();
         ok("stop when nothing moves: nothing sent", !h.stop() && f.log.isEmpty());
-        h.press(LensKey.LEFT);
+        h.press(Way.LEFT);
         f.log.clear();
-        h.press(LensKey.RIGHT);
+        h.press(Way.RIGHT);
         ok("another direction while moving: the stop first, then the move",
                 f.log.equals(List.of("getProjectorPutMode()", "setTiltShiftMove(5,0.0)", "setTiltShiftCompensation()",
                         "setTiltShiftMove(4,0.0)")));
@@ -3138,13 +3128,13 @@ public final class ProjectorTest {
         ok("shift: nothing owed after the hide", !GeometryOwed.owed(GeometryOwed.prepare(1)));
         f.put = 1;
         f.log.clear();
-        h.press(LensKey.UP);
+        h.press(Way.UP);
         ok("ceiling: UP sends 2", f.log.contains("setTiltShiftMove(2,0.0)"));
         h.stop();
         f.shiftFailMove = true;
         boolean threw2 = false;
         try {
-            h.press(LensKey.DOWN);
+            h.press(Way.DOWN);
         } catch (IllegalStateException e) {
             threw2 = true;
         }
@@ -3160,7 +3150,7 @@ public final class ProjectorTest {
         Zoom q = new Zoom(r);
         q.open();
         r.log.clear();
-        ok("a reversed digital range: LEFT past it sends nothing (UNKNOWN)", q.step(1) == ZoomResult.UNKNOWN
+        ok("a reversed digital range has no digital steps: LEFT at the lens end sends nothing", q.step(1) == ZoomResult.AT_MIN
                 && !r.log.toString().contains("setDigitalZoomStep"));
         ok("watchdog as the focus hold (700 ms), stop retry 200 ms x 10", LensHold.WATCHDOG_MS == 700
                 && LensHold.STOP_RETRY_MS == 200 && LensHold.STOP_RETRIES == 10);

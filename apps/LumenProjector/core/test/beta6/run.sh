@@ -1,7 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# HB beta6 host checks: BoostRules (vendor-held Boost in Performance / Office), ZoomScale (stock dial, G0130 table,
-# refused ends), StrNoticeRules. sh test/beta6/run.sh
+# HB beta6 host checks: BoostRules (vendor-held Boost in Performance / Office), StrNoticeRules. sh test/beta6/run.sh
 set -eu
 # in the repository this suite runs inside the HB app as its recipe assembles it (apps/LumenProjector/core.features)
 if [ -f "$(dirname "$0")/../../../core.features" ]; then
@@ -16,10 +15,9 @@ export JAVA_HOME
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
-  "$HERE/src/org/lumen/projector/panel/BoostRules.java" "$HERE/src/org/lumen/projector/panel/BoostLeave.java" "$HERE/src/org/lumen/projector/panel/BoostOutcome.java" "$HERE/src/org/lumen/projector/panel/ZoomScale.java" \
-  "$T/BoostRulesTest.java" "$T/ZoomScaleTest.java"
+  "$HERE/src/org/lumen/projector/panel/BoostRules.java" "$HERE/src/org/lumen/projector/panel/BoostLeave.java" "$HERE/src/org/lumen/projector/panel/BoostOutcome.java" \
+  "$T/BoostRulesTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.panel.BoostRulesTest
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.panel.ZoomScaleTest
 # StrNoticeRules with the real StrGate (Z9X file the recipe takes) and the power test stubs
 GSI=${LUMEN_GSI:-$(cd "$HERE/../.." && pwd)}
 # the notice is a core class since the one projector app (the assembled tree of build.sh has it in src/)

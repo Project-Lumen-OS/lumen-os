@@ -54,7 +54,6 @@ src/org/lumen/projector/panel/RotateIo.java
 src/org/lumen/projector/panel/EdgeGrid.java
 src/org/lumen/projector/panel/Play6ZoomShiftPanel.java
 src/org/lumen/projector/panel/ZoomIo.java
-src/org/lumen/projector/panel/ShiftMove.java
 # the device pages of its menu (core feature menu-play6), with the row of the option Same contrast and DBLE everywhere
 # they share with ProPicture (the Z9X and HB Professional page)
 src/org/lumen/projector/panel/Play6MenuPages.java

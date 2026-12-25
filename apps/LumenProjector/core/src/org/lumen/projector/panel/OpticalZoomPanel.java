@@ -2,7 +2,6 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -17,6 +16,9 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.geometry.OwedStore;
+import org.lumen.projector.geometry.ZoomScale;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.ShiftDir;
@@ -85,8 +87,10 @@ import org.lumen.projector.ui.Panel;
 public final class OpticalZoomPanel extends Panel {
     static final String TAG = "LumenZoom";
 
-    private static final String PREFS = "lumen_zoom";
-    private static final String K_OPEN = "session_open";
+    /** The session of this screen in the list of owed closes. */
+    private static final String OWED = "zoom_session";
+    /** The positions that are plausible on these lenses. */
+    private static final ZoomScale.Bounds DIAL = new ZoomScale.Bounds(64, 4, 200);
 
     private static final long MIN_STEP_GAP_MS = 220;     // one move per 220 ms (stock fastClickTime)
     private static final int MAX_PENDING = 2;            // presses waiting behind the running move
@@ -96,8 +100,6 @@ public final class OpticalZoomPanel extends Panel {
     private static final int WAIT = 0, READY = 1, FAILED = 2;
     /** BACK exit with a close AF: the quick panel comes back at the latest this long after the AF request (no card). */
     private static final long AF_START_WAIT_MS = 5_000;
-
-    private static OpticalZoomPanel sOpen;
 
     private final Context app;
     private final Runnable onBackExit;
@@ -144,7 +146,7 @@ public final class OpticalZoomPanel extends Panel {
         final Context app = ctx.getApplicationContext();
         if (!Hal.isReady()) { Notify.show(app, R.string.zoom_unavailable); return; }
         if (Hal.isKeystoneRunning() || AkOverlay.isActive()) { Notify.show(app, R.string.kst_reason_ak_busy); return; }
-        if (sOpen != null) return;
+        if (GeometryOwner.isOpen(GeometryOwner.Tool.ZOOM)) return;
         // the family's refusal rules first (Z9X 2026-11-04, stock pictureZoom, common.json:355, node zoom_and_move:
         // refused in a top-speed game, then in 3D, before the screen replaces the quick panel)
         Family.zoomOpen(app, TAG, () -> openNow(app, onBackExit));
@@ -153,20 +155,21 @@ public final class OpticalZoomPanel extends Panel {
     private static void openNow(Context app, Runnable onBackExit) {
         if (!Hal.isReady()) { Notify.show(app, R.string.zoom_unavailable); return; }
         if (Hal.isKeystoneRunning() || AkOverlay.isActive()) { Notify.show(app, R.string.kst_reason_ak_busy); return; }
-        if (sOpen != null) return;
+        if (GeometryOwner.isOpen(GeometryOwner.Tool.ZOOM)) return;
         OpticalZoomPanel p = new OpticalZoomPanel(app, onBackExit);
         if (!OverlayHost.get(app).show(p)) { Notify.show(app, R.string.zoom_unavailable); return; }
-        sOpen = p;
+        GeometryOwner.opened(GeometryOwner.Tool.ZOOM, p);
         if (!Hal.run(p::enter)) {
             p.fail("not queued");
         }
     }
 
-    /** App start: closes a session a dead process left open (marker), after every HAL (re)connect. */
+    /** App start: closes a session a dead process left open (it is still owed), after every HAL (re)connect. */
     public static void install(Context ctx) {
         final Context app = ctx.getApplicationContext();
+        OwedStore.takeOver(app, "lumen_zoom", "session_open", OWED);
         Hal.addConnectedListener(() -> Hal.runDelayed((g, g2) -> {
-            if (sOpen == null && marker(app)) {
+            if (!GeometryOwner.isOpen(GeometryOwner.Tool.ZOOM) && OwedStore.calls(app).owed(OWED)) {
                 Log.i(TAG, "connect: closing a zoom session left open");
                 close(app, g, g2);
             }
@@ -203,7 +206,7 @@ public final class OpticalZoomPanel extends Panel {
 
     private void enter(GmpfClient g, Gmpf2Client g2) throws Exception {
         if (closed) return;
-        setMarker(app, true);
+        OwedStore.calls(app).owe(OWED);
         try {
             session.set(true);
             Log.i(TAG, "enter: " + Family.zoomEnter(g, g2));
@@ -211,11 +214,11 @@ public final class OpticalZoomPanel extends Panel {
             int lim = g.getZoomLimitTotal();
             Log.i(TAG, "range -> ret " + range[0] + " optical " + range[1] + ".." + range[2] + " digital " + range[3]
                     + ".." + range[4] + "; limit positions " + lim);
-            if (range[1] != 0 || range[2] < 1 || range[2] > ZoomScale.MAX_POSITIONS) {
+            if (range[1] != 0 || range[2] < 1 || range[2] > DIAL.optical) {
                 throw new IllegalStateException("unexpected zoom range");
             }
-            if (lim < 0 || lim > ZoomScale.MAX_LIMIT) Log.w(TAG, "limit positions " + lim + " not plausible: none used");
-            scale = new ZoomScale(range[2], Family.zoomHasLimit(g2) ? lim : 0, digitalSteps(range));
+            if (lim < 0 || lim > DIAL.limit) Log.w(TAG, "limit positions " + lim + " not plausible: none used");
+            scale = new ZoomScale(DIAL, range[2], Family.zoomHasLimit(g2) ? lim : 0, 0, digitalSteps(range));
             max = scale.max();
             limitTotal = scale.limit();
             try {   // the ratios the stock dial writes on its lens part (getParams; zoom.ini 130 / 132 on the Z9X and HB)
@@ -244,7 +247,7 @@ public final class OpticalZoomPanel extends Panel {
             if (closed && session.compareAndSet(true, false)) close(app, g, g2);   // dismissed while entering
         } catch (Throwable t) {
             Log.w(TAG, "enter failed: " + t);
-            if (session.compareAndSet(true, false)) close(app, g, g2); else setMarker(app, false);
+            if (session.compareAndSet(true, false)) close(app, g, g2); else OwedStore.calls(app).paid(OWED);
             ui(() -> fail("enter"));
         }
     }
@@ -268,7 +271,7 @@ public final class OpticalZoomPanel extends Panel {
      */
     private static int digitalSteps(int[] range) {
         if (!Family.ZOOM_DIGITAL) return 0;
-        if (range.length < 5 || range[3] != 0 || range[4] < 1 || range[4] > ZoomScale.MAX_DIGITAL) {
+        if (range.length < 5 || range[3] != 0 || range[4] < 1 || range[4] > DIAL.digital) {
             Log.w(TAG, "digital range not plausible: no digital tail");
             return 0;
         }
@@ -309,7 +312,7 @@ public final class OpticalZoomPanel extends Panel {
     private void step(GmpfClient g, Gmpf2Client g2, int dir) {
         try {
             int now = readProgress(g, g2);          // fresh 116 + 13 for the guards
-            int[] mv = scale.move(now, dir);
+            ZoomScale.Step mv = scale.move(now, dir);
             if (mv == null) {
                 pending.set(0);
                 progress = now;
@@ -317,11 +320,11 @@ public final class OpticalZoomPanel extends Panel {
                 return;
             }
             long t0 = SystemClock.uptimeMillis();
-            boolean limitMove = mv[0] == ZoomScale.LIMIT, digitalMove = mv[0] == ZoomScale.DIGITAL;
-            int r = limitMove ? Family.zoomLimitMove(g, g2, mv[1])
-                    : digitalMove ? g.setDigitalZoomStep(mv[1]) : g.setOpticalZoomStep(mv[1]);
+            boolean limitMove = mv.part == ZoomScale.Part.LIMIT, digitalMove = mv.part == ZoomScale.Part.DIGITAL;
+            int r = limitMove ? Family.zoomLimitMove(g, g2, mv.value)
+                    : digitalMove ? g.setDigitalZoomStep(mv.value) : g.setOpticalZoomStep(mv.value);
             String what = (limitMove ? Family.ZOOM_LIMIT_CALL : digitalMove ? Family.ZOOM_DIGITAL_CALL
-                    : Family.ZOOM_OPTICAL_CALL) + "(" + mv[1] + ")";
+                    : Family.ZOOM_OPTICAL_CALL) + "(" + mv.value + ")";
             int after = readProgress(g, g2);
             Log.i(TAG, what + " -> " + r + " in " + (SystemClock.uptimeMillis() - t0) + " ms, position " + now + " -> " + after
                     + " (size " + scale.sizeNumber(after) + " of " + scale.positions() + ")");
@@ -385,9 +388,9 @@ public final class OpticalZoomPanel extends Panel {
         }
     }
 
-    /** The family's session end (Family.zoomClose), marker cleared on success. HAL thread. */
+    /** The family's session end (Family.zoomClose), owed until it succeeded. HAL thread. */
     private static void close(Context app, GmpfClient g, Gmpf2Client g2) {
-        if (Family.zoomClose(g, g2, TAG)) setMarker(app, false);
+        if (Family.zoomClose(g, g2, TAG)) OwedStore.calls(app).paid(OWED);
     }
 
     // =================================================================== keys and window (main thread)
@@ -518,7 +521,7 @@ public final class OpticalZoomPanel extends Panel {
     protected void onDismissed() {
         closed = true;
         pending.set(0);
-        if (sOpen == this) sOpen = null;
+        GeometryOwner.closed(this);
         final boolean back = backExit && onBackExit != null;
         // a session still entering is closed by the end of enter(); an open one here (queued behind the moves)
         boolean ready = state == READY || state == FAILED;
@@ -612,19 +615,4 @@ public final class OpticalZoomPanel extends Panel {
     }
 
     private static void ui(Runnable r) { Ui.main().post(r); }
-
-    // =================================================================== persisted state
-
-    private static SharedPreferences prefs(Context app) {
-        return app.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-    }
-
-    private static boolean marker(Context app) {
-        try { return prefs(app).getBoolean(K_OPEN, false); } catch (Throwable t) { return false; }
-    }
-
-    /** Synchronous: the marker is on disk before 121 is sent. */
-    private static void setMarker(Context app, boolean on) {
-        try { prefs(app).edit().putBoolean(K_OPEN, on).commit(); } catch (Throwable t) { Log.w(TAG, "marker: " + t); }
-    }
 }

@@ -2,6 +2,7 @@
 package org.lumen.x50.projector;
 
 import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.geometry.Way;
 
 /**
  * The stock X50 call sequences the menu runs (plain Java, host-tested). One sequence at a time on the menu's worker
@@ -243,7 +244,7 @@ final class Sequences {
      * ({@code stepX} / {@code stepY}: the screen's org.lumen.menu.KeystoneStep, stock or pixel), 64 check; nothing
      * applied. With pixel steps the probe asks for the pixel move, so a corner a stock step from the limit still moves.
      */
-    static boolean cornerCanMove(Hal h, int corner, KeystoneDir d, float stepX, float stepY) throws Exception {
+    static boolean cornerCanMove(Hal h, int corner, Way d, float stepX, float stepY) throws Exception {
         Keystone.Grid g = h.keystoneGet();
         return h.keystoneCheck(Keystone.move(g, corner, d, stepX, stepY));
     }
@@ -253,7 +254,7 @@ final class Sequences {
      * KeyStoneWind.setCorrectKeystone(key, false): 16 read, the corner moved, 15 apply, 64 check (the stock "limit").
      * The same calls in pixel steps, only the coordinates move by 1 (DisplayManager 15 takes whole pixels).
      */
-    static CornerResult cornerMove(Hal h, int corner, KeystoneDir d, float stepX, float stepY) throws Exception {
+    static CornerResult cornerMove(Hal h, int corner, Way d, float stepX, float stepY) throws Exception {
         if (!cornerCanMove(h, corner, d, stepX, stepY)) return CornerResult.LIMIT;
         Keystone.Grid m = Keystone.move(h.keystoneGet(), corner, d, stepX, stepY);
         h.keystoneApply(m);

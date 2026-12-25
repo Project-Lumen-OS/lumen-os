@@ -1,3 +1,5 @@
 - MIRA 4K, MIRA 4K Pro, AURA 3 Max and T10: the Keystone page has the stock switch Auto keystone after moving. Checked by tests, not yet on a projector.
 - Z9X and Play 6: the focus settings show the picture of the remote with its focus key, as the stock does.
 - Z9X, D7X Pro, RS 20, T10 and Play 6: Projection asks the projector how it stands right before the change. With Auto on the row could start from an old position. Checked by tests, not yet on a projector.
+- Z9X, D7X Pro, RS 20, T10, Z9X HB, Z6X Pro Flagship and Play 6: a focus step of the network API is refused while the zoom, corner or rotation screen is open, as it already was during manual focus. Checked by tests, not yet on a projector.
+- Z9X, D7X Pro and RS 20: when the projector app stops in the middle of a picture rotation, its next start resumes real-time keystone only when the rotation had paused it. Checked by tests, not yet on a projector.

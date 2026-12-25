@@ -25,6 +25,7 @@ import org.lumen.projector.Family;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -204,7 +205,6 @@ public final class ManualKeystonePanel extends Panel {
     private static final int RETRY_MAX = 3;
     private static final long RETRY_GAP_MS = 5_000;
     /** The open session (main thread writes); the connect hook / retries leave a live session alone. */
-    private static volatile ManualKeystonePanel sOpen;
 
     private final Context app;
     private final Runnable onBackExit;
@@ -272,7 +272,7 @@ public final class ManualKeystonePanel extends Panel {
             refuse(app, "overlay window could not be added", R.string.kst_reason_window);
             return;
         }
-        sOpen = p;
+        GeometryOwner.opened(GeometryOwner.Tool.CORNERS, p);
         if (!Hal.run((g, g2) -> p.enter(g, g2))) {
             refuse(app, "HAL task not queued", R.string.kst_reason_not_ready);
             p.dismiss();
@@ -281,15 +281,12 @@ public final class ManualKeystonePanel extends Panel {
         // Hal.run skips a queued task silently when the HAL drops before it runs: never leave the
         // card on "wait" without a reason.
         Ui.main().postDelayed(() -> {
-            if (sOpen == p && p.state == STATE_WAIT && p.isShowing()) {
+            if (GeometryOwner.holds(p) && p.state == STATE_WAIT && p.isShowing()) {
                 Log.w(TAG, "enter did not run within " + ENTER_WATCHDOG_MS + " ms (HAL dropped or busy)");
                 p.fail(R.string.kst_reason_not_ready);
             }
         }, ENTER_WATCHDOG_MS);
     }
-
-    /** True while an open manual keystone card exists (main thread writes). */
-    public static boolean isOpen() { return sOpen != null; }
 
     /** Any thread: the Notify card "Manual keystone unavailable" + the exact reason. */
     private static void refuse(Context app, String log, int reasonRes) {
@@ -406,7 +403,7 @@ public final class ManualKeystonePanel extends Panel {
 
     /** HAL thread: settles both markers unless a session is open. True = nothing left to do. */
     private static boolean recover(Context app, GmpfClient g, Gmpf2Client g2, String who) {
-        if (sOpen != null) return true;                     // the open session reads/settles the markers
+        if (GeometryOwner.isOpen(GeometryOwner.Tool.CORNERS)) return true;                     // the open session reads/settles the markers
         boolean ok = true;
         if (flag(app, KEY_PREPARED)) {
             Log.i(TAG, who + ": prepare marker found");
@@ -426,7 +423,7 @@ public final class ManualKeystonePanel extends Panel {
             return;
         }
         boolean q = Hal.runDelayed((g, g2) -> {
-            if (sOpen != null) { Log.i(TAG, "marker retry " + attempt + " skipped: a session is open"); return; }
+            if (GeometryOwner.isOpen(GeometryOwner.Tool.CORNERS)) { Log.i(TAG, "marker retry " + attempt + " skipped: a session is open"); return; }
             if (!recover(app, g, g2, "retry " + attempt)) scheduleRetry(app, attempt + 1);
         }, RETRY_GAP_MS);
         if (!q) Log.w(TAG, "marker retry not queued: left to the next HAL connect");
@@ -1186,7 +1183,7 @@ public final class ManualKeystonePanel extends Panel {
         boolean wasOpen = state == STATE_READY || state == STATE_NEED_RESET;
         state = STATE_FAILED;
         closed = true;
-        if (sOpen == this) sOpen = null;
+        GeometryOwner.closed(this);
         // Not queued / skipped (HAL away): the persisted markers make the connect hook settle them.
         if (!Hal.run((g, g2) -> exit(g, g2))) Log.w(TAG, "exit not queued: 18/573 left to the connect hook");
         if (((backExit && wasOpen) || refusedReturn) && onBackExit != null) {

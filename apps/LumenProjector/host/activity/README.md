@@ -30,8 +30,7 @@ here on the X50 (`PanelReceiver`, `SourceReceiver`, `StandbyStateProvider`). t20
 screen, the light source level and the whole keystone reset (decision 2026-11-10). Still not ported: Dolby / DTS UI, the performance / IMAX / HDR Vivid / Dolby picture modes. `KeyReceiver` takes every projector key (voice, focus, manual
 focus, focus left / right, keystone, lens, Ambient, app keys, sound mode, remote low battery). t14: the manual focus
 key opens the stock-like manual focus overlay `FocusActivity` (never the menu); all focus motor calls go through
-`Focuser` (one thread, `FocusHold` = the stock key sequence, plus a 700 ms watchdog and a stop retry).
-`FocusHold.java` is plain Java and host-tested.
+`Focuser` (one thread; the core's `HeldMotor` sends the stock key sequence, with a 700 ms watchdog and a stop retry).
 
 **t14 (host-tested, not yet seen working live):** two stock pieces of the keystone page.
 - Corner reset key: stock newsettings `KeyStoneWind.onKey` resets the four corners on `KEYCODE_MENU` released

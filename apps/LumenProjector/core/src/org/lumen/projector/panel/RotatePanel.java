@@ -20,6 +20,7 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
@@ -52,7 +53,6 @@ public final class RotatePanel extends Panel {
 
     private static final int WAIT = 0, READY = 1, FAILED = 2;
 
-    private static volatile RotatePanel sOpen;
     /** A rotation read was refused in this process: the row stays hidden. */
     private static volatile boolean sUnsupported;
 
@@ -76,7 +76,6 @@ public final class RotatePanel extends Panel {
         this.onBackExit = onBackExit;
     }
 
-    public static boolean isOpen() { return sOpen != null; }
 
     public static boolean isUnsupported() { return sUnsupported; }
 
@@ -95,16 +94,16 @@ public final class RotatePanel extends Panel {
         Context app = ctx.getApplicationContext();
         if (!Family.adjustHalReady()) { refuse(app, "HAL not ready", R.string.rot_unavailable); return; }
         if (Hal.isKeystoneRunning() || AkOverlay.isActive()) { refuse(app, "auto keystone running", R.string.kst_reason_ak_busy); return; }
-        if (Family.adjustOpen()) { Log.i(TAG, "another adjustment card is open"); return; }
+        if (GeometryOwner.busy()) { Log.i(TAG, "another adjustment card is open"); return; }
         final RotatePanel p = new RotatePanel(app, onBackExit);
         if (!OverlayHost.get(app).show(p)) { refuse(app, "overlay window could not be added", R.string.rot_unavailable); return; }
-        sOpen = p;
+        GeometryOwner.opened(GeometryOwner.Tool.ROTATION, p);
         if (!Hal.run((g, g2) -> p.enter(Family.rotateIo(app, g, g2)))) {
             p.fail("not queued");
             return;
         }
         if (Family.ADJUST_WATCHDOG_MS > 0) Ui.main().postDelayed(() -> {
-            if (sOpen == p && p.state == WAIT && p.isShowing()) p.fail("enter did not run within " + Family.ADJUST_WATCHDOG_MS + " ms");
+            if (GeometryOwner.holds(p) && p.state == WAIT && p.isShowing()) p.fail("enter did not run within " + Family.ADJUST_WATCHDOG_MS + " ms");
         }, Family.ADJUST_WATCHDOG_MS);
     }
 
@@ -298,7 +297,7 @@ public final class RotatePanel extends Panel {
     @Override
     protected void onDismissed() {
         closed = true;
-        if (sOpen == this) sOpen = null;
+        GeometryOwner.closed(this);
         if (!Hal.run((g, g2) -> exitNow(Family.rotateIo(app, g, g2), "rotate close"))) {
             Log.w(TAG, "close not queued: left to the connect hook");
         }

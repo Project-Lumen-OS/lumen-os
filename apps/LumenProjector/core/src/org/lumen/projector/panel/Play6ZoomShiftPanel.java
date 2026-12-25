@@ -23,6 +23,8 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.geometry.Way;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
@@ -71,7 +73,6 @@ public final class Play6ZoomShiftPanel extends Panel {
     private static final long ENTER_WATCHDOG_MS = 6_000;
     private static final int WAIT = 0, READY = 1, FAILED = 2;
 
-    private static volatile Play6ZoomShiftPanel sOpen;
     /** The 117 / 116 replies did not parse in this process: the row stays hidden (rule, no disabled rows). */
     private static volatile boolean sUnsupported;
 
@@ -117,8 +118,6 @@ public final class Play6ZoomShiftPanel extends Panel {
         this.onBackExit = onBackExit;
     }
 
-    static boolean isOpen() { return sOpen != null; }
-
 
     /** The zoom replies were found unusable in this process (row hidden). */
     static boolean isUnsupported() { return sUnsupported; }
@@ -133,17 +132,17 @@ public final class Play6ZoomShiftPanel extends Panel {
         final Context app = ctx.getApplicationContext();
         if (!Hal.isReady() || !Hal.hasGmpf2()) { refuse(app, "HAL not ready or IGmpf2 guard closed", R.string.zs_unavailable); return; }
         if (Hal.isKeystoneRunning() || AkOverlay.isActive()) { refuse(app, "auto keystone running", R.string.kst_reason_ak_busy); return; }
-        if (Play6AdjustSession.anyOpen()) { Log.i(TAG, "another adjustment card is open"); return; }
+        if (GeometryOwner.busy()) { Log.i(TAG, "another adjustment card is open"); return; }
         final Play6ZoomShiftPanel p = new Play6ZoomShiftPanel(app, onBackExit);
         if (!OverlayHost.get(app).show(p)) { refuse(app, "overlay window could not be added", R.string.zs_unavailable); return; }
-        sOpen = p;
+        GeometryOwner.opened(GeometryOwner.Tool.ZOOM, p);
         p.renewVolumeKeys.run();                                     // stock registerInterceptKey(24 / 25)
         if (!Hal.run((g, g2) -> p.enter(Play6PanelIo.zoom(app, g, g2)))) {
             p.fail("not queued");
             return;
         }
         Ui.main().postDelayed(() -> {
-            if (sOpen == p && p.state == WAIT && p.isShowing()) p.fail("enter did not run within " + ENTER_WATCHDOG_MS + " ms");
+            if (GeometryOwner.holds(p) && p.state == WAIT && p.isShowing()) p.fail("enter did not run within " + ENTER_WATCHDOG_MS + " ms");
         }, ENTER_WATCHDOG_MS);
     }
 
@@ -228,7 +227,7 @@ public final class Play6ZoomShiftPanel extends Panel {
         }
     }
 
-    private void shiftStep(ZoomIo io, ShiftMove dir) {
+    private void shiftStep(ZoomIo io, Way dir) {
         try {
             if (state != READY || closed) return;
             int check = io.shift(dir, true);                         // 141(dir, true)
@@ -379,8 +378,8 @@ public final class Play6ZoomShiftPanel extends Panel {
         boolean arrowsMove = stockKeys || shiftMode;                 // stock: the arrows always move
         boolean bigger = code == KeyEvent.KEYCODE_VOLUME_UP || code == 150 || !arrowsMove && (up || right);
         boolean smaller = code == KeyEvent.KEYCODE_VOLUME_DOWN || code == 148 || !arrowsMove && (down || left);
-        ShiftMove dir = !arrowsMove ? null : up ? ShiftMove.UP : down ? ShiftMove.DOWN
-                : left ? ShiftMove.LEFT : right ? ShiftMove.RIGHT : null;
+        Way dir = !arrowsMove ? null : up ? Way.UP : down ? Way.DOWN
+                : left ? Way.LEFT : right ? Way.RIGHT : null;
         if (ev.getAction() == KeyEvent.ACTION_DOWN) leaseVolumeKeys(true);
         if (!bigger && !smaller && dir == null) return up || down || left || right;
         if (ev.getAction() != KeyEvent.ACTION_DOWN || state != READY || inFlight
@@ -392,7 +391,7 @@ public final class Play6ZoomShiftPanel extends Panel {
             inFlight = true;
             queued = Hal.run((g, g2) -> sizeStep(Play6PanelIo.zoom(app, g, g2), sm));
         } else {
-            final ShiftMove d = dir;
+            final Way d = dir;
             inFlight = true;
             queued = Hal.run((g, g2) -> shiftStep(Play6PanelIo.zoom(app, g, g2), d));
         }
@@ -418,7 +417,7 @@ public final class Play6ZoomShiftPanel extends Panel {
         closed = true;
         Ui.main().removeCallbacks(renewVolumeKeys);
         leaseVolumeKeys(false);                                      // stock unregisterInterceptKey(25 / 24)
-        if (sOpen == this) sOpen = null;
+        GeometryOwner.closed(this);
         if (!Hal.run((g, g2) -> exitNow(Play6PanelIo.zoom(app, g, g2), "zoom close"))) Log.w(TAG, "close not queued: left to the connect hook");
         if (backExit && onBackExit != null) Ui.main().post(onBackExit);
     }

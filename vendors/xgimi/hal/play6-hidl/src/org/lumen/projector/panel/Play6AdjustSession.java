@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.ReplyException;
@@ -39,11 +40,6 @@ public final class Play6AdjustSession {
     private static final long RETRY_GAP_MS = 5_000;
 
     private Play6AdjustSession() {}
-
-    /** True while one of the adjustment cards (or the manual keystone card) is open. Main thread writes. */
-    public static boolean anyOpen() {
-        return Play6ZoomShiftPanel.isOpen() || RotatePanel.isOpen() || Play6KeystonePanel.isOpen();
-    }
 
     /**
      * Play6App at the start gate: after every IGmpf (re)connect, whatever an adjustment session still owes the
@@ -211,7 +207,7 @@ public final class Play6AdjustSession {
 
     // ------------------------------------------------------------------ recovery
     private static boolean recover(Context app, Play6Gmpf g, Play6Gmpf2 g2, String who) {
-        if (Play6ZoomShiftPanel.isOpen() || RotatePanel.isOpen()) return true;   // the open card settles them
+        if (GeometryOwner.busy() && !GeometryOwner.isOpen(GeometryOwner.Tool.CORNERS)) return true;   // the open card settles them
         Log.i(TAG, who + ": markers found (zoom " + flag(app, KEY_ZOOM) + ", paused " + flag(app, KEY_PAUSED)
                 + ", push-pull " + flag(app, KEY_PUSH_PULL) + ")");
         return close(app, g, g2, who);

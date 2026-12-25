@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.lumen.menu.LensPulse;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.projector.geometry.Way;
 
 /**
  * The network API's zoom and lens shift steps of the MT9681 family (ProjectorFeatures.LensSteps, apps/core/lumen-menu
@@ -43,12 +44,12 @@ final class DirectLens {
     }
 
     /** The arrow of a shift word (the picture's direction; LensHold turns it for the put mode), null for any other. */
-    static LensKey shiftKey(String dir) {
+    static Way shiftKey(String dir) {
         switch (dir == null ? "" : dir) {
-            case ProjectorFeatures.LensSteps.UP: return LensKey.UP;
-            case ProjectorFeatures.LensSteps.DOWN: return LensKey.DOWN;
-            case ProjectorFeatures.LensSteps.LEFT: return LensKey.LEFT;
-            case ProjectorFeatures.LensSteps.RIGHT: return LensKey.RIGHT;
+            case ProjectorFeatures.LensSteps.UP: return Way.UP;
+            case ProjectorFeatures.LensSteps.DOWN: return Way.DOWN;
+            case ProjectorFeatures.LensSteps.LEFT: return Way.LEFT;
+            case ProjectorFeatures.LensSteps.RIGHT: return Way.RIGHT;
             default: return null;
         }
     }
@@ -90,7 +91,7 @@ final class DirectLens {
 
     /** {@code steps} short presses of one arrow on the shift page: DONE when every press ran to its stop. */
     ProjectorFeatures.Result shift(String dir, int steps) {
-        LensKey k = shiftKey(dir);
+        Way k = shiftKey(dir);
         if (k == null) return ProjectorFeatures.Result.failed(null);
         problems.clear();
         problems.addAll(screen.open());

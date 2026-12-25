@@ -157,8 +157,10 @@ src/org/lumen/projector/power/StandbyStateProvider.java
 src/org/lumen/projector/power/SleepRule.java
 # the network API's focus steps (the remote's focus step keys: Family.focusStepRefused / focusStep / motorStop)
 src/org/lumen/projector/MotorSteps.java
-# the rules of the geometry (plain Java): how the projector stands
+# the rules of the geometry: which card is open, how the projector stands, the way of an arrow key
+src/org/lumen/projector/geometry/GeometryOwner.java
 src/org/lumen/projector/geometry/Placement.java
+src/org/lumen/projector/geometry/Way.java
 # Lumen OS 1.0.5: voice assistant
 res/values/strings_voice.xml
 res/values-ar/strings_voice.xml

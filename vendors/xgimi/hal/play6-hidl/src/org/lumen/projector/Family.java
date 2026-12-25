@@ -341,7 +341,6 @@ public final class Family {
 
     public static boolean adjustHalReady() { return Hal.isReady() && Hal.hasGmpf2(); }
 
-    public static boolean adjustOpen() { return org.lumen.projector.panel.Play6AdjustSession.anyOpen(); }
 
     public static org.lumen.projector.panel.RotateIo rotateIo(Context app, org.lumen.projector.hal.Play6Gmpf g,
             org.lumen.projector.hal.Play6Gmpf2 g2) {

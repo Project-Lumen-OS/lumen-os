@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
+import org.lumen.projector.geometry.Way;
+
 /**
  * The manual four-corner keystone of the stock X50 (plain Java, host-tested), copied from newsettings
  * keystone/KeyStoneManager (coordinatesValue, handleOrientation, handleVertical, setCorrectKeystoneExs) and
@@ -48,7 +50,7 @@ final class Keystone {
      * The corner moved one step of {@code step} (KeystoneStep.x() / y(): stock or pixel); the other 80 points
      * unchanged.
      */
-    static Grid move(Grid g, int corner, KeystoneDir d, float stepX, float stepY) {
+    static Grid move(Grid g, int corner, Way d, float stepX, float stepY) {
         requireFourPoint(g);
         if (corner < 0 || corner > 3) throw new IllegalArgumentException("corner " + corner);
         Grid n = g.copy();

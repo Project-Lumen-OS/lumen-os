@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.projector.geometry.Way;
+
 /**
  * The HAL steps of the digital zoom and picture shift card (Play6ZoomShiftPanel), one implementation per HAL family
  * that has the card (play6-hidl panel/Play6PanelIo.zoom), called on that family's HAL thread. The card brackets its
@@ -27,7 +29,7 @@ interface ZoomIo {
 
     int setDigitalZoomStep(int step) throws Exception;
 
-    int shift(ShiftMove dir, boolean check) throws Exception;
+    int shift(Way dir, boolean check) throws Exception;
 
     /** The keystone reset to the full frame (207(0), 130); returns what 130 reads. */
     int resetKeystone() throws Exception;

@@ -3,6 +3,8 @@ package org.lumen.x50.projector;
 
 import java.util.Arrays;
 
+import org.lumen.projector.geometry.ZoomScale;
+
 /**
  * The zoom page of the stock X50 zoom and lens shift screen (plain Java, host-tested, one thread: the screen's
  * worker). Stock: settings tree projection_screen > zoom_and_optical_shift -> CoreFactory.openZoomAndDisplacementWind
@@ -10,16 +12,10 @@ import java.util.Arrays;
  * ZoomMoveWind.showZoomAndOpticalShift -> ZoomMoveView.configZoomAndOpticalShift, whose zoom page is
  * newsettings com/xgimi/keystone/view/zoommove/zoom/ZoomStateView (non-professional, not digital only, zoom code 0).
  *
- * The stock dial (ZoomStateView.initZoom, getParams, setZoom): limit steps L = zoomControl(12, 10), optical steps
- * O = getZoomStepRange().zoomOutOpticalMaxNum, digital steps D = |zoomInDigtalMinNum - zoomOutDigtalMaxNum|; positions
- * 0..L+O+D. In the optical part the position is opt + L, except at optical 0 inside the limit zone (190 reads -1..-L),
- * where it is L - |limit|; in the digital part (|digMin - dig| + opt > O) it is |digMin - dig| + L + O. LEFT (the
- * position + 1, stock "smaller") and RIGHT (- 1, "bigger"), each key DOWN at most every 220 ms (stock fastClickTime):
- *   LEFT:  position < L -> SetOpticalZoomLimitStep(limit + 1) (189, ZoomUtils.setOpticalZoomLimitStep(21));
- *          optical below O -> setOpticalZoomStep(opt + 1) (95, KeyStoneManager.zoomControl(0, 10), after a 98 read);
- *          from O on -> setDigitalZoomStep(dig + 1) (96, setScreenResolutions(4)).
- *   RIGHT: position > L + O -> setDigitalZoomStep(dig - 1) (setScreenResolutions(0)); L != 0 and position <= L ->
- *          SetOpticalZoomLimitStep(limit - 1); else setOpticalZoomStep(opt - 1) (zoomControl(1, 10)).
+ * The dial is {@link ZoomScale}: limit steps = zoomControl(12, 10), optical steps = getZoomStepRange().zoomOutOpticalMaxNum,
+ * digital steps from zoomInDigtalMinNum to zoomOutDigtalMaxNum. LEFT (stock "smaller") and RIGHT ("bigger"), each key DOWN
+ * at most every 220 ms (stock fastClickTime), send the one call of the part they move in: SetOpticalZoomLimitStep (189),
+ * setOpticalZoomStep (95) or setDigitalZoomStep (96).
  * Session: zoomStart(0) when the page opens (93; when one is open already, zoomFinish(0) first, stock initZoom(true)),
  * setKstPrepare(true, 2) at the first key (185, MiddleWareApi.notifyKeystone), setKstPrepare(false, 2) when the page
  * hides or closes after a key; at close, when the optical position changed and getShiftProfessionalMode() is not 1,
@@ -42,13 +38,15 @@ final class Zoom {
      * kept the zoom page shut on that unit. 200 = the digital bound.
      */
     static final int MAX_OPTICAL = 200, MAX_DIGITAL = 200, MAX_LIMIT = 16;
+    private static final ZoomScale.Bounds DIAL = new ZoomScale.Bounds(MAX_OPTICAL, MAX_LIMIT, 2 * MAX_DIGITAL);
 
     private final Hal h;
     private boolean session, prepared;
-    /** The reads: limit steps L, optical max O, digital min / max, positions; valid only when ready. */
+    /** The dial and the steps of the last reads; valid only when ready. */
     private boolean ready;
     private String problem = "not read";
-    private int limitSteps, optMax, digMin, digMax, opt, dig, limit;
+    private ZoomScale scale;
+    private int opt, dig, limit;
     /**
      * The optical step when this screen opened (stock ZoomStateView.isOpticalCurStep, taken once per window in
      * onAttachedToWindow); -1 = not read yet. A reopen within the screen (MENU reset, the page switch) keeps it, the
@@ -109,10 +107,7 @@ final class Zoom {
             return;
         }
         problem = null;
-        limitSteps = l;
-        optMax = oMax;
-        digMin = dMin;
-        digMax = dMax;
+        scale = new ZoomScale(DIAL, oMax, l, dMin, dMax);
         opt = s[1];
         dig = s[2];
         limit = lim;
@@ -149,18 +144,12 @@ final class Zoom {
 
     /** The number of dial positions minus one (stock CompositeDialView max). */
     int max() {
-        return limitSteps + optMax + Math.abs(digMin - digMax);
+        return scale == null ? 0 : scale.last();
     }
 
     /** The dial position of the last reads (stock currentIndex), -1 when not ready. */
     int position() {
-        if (!ready) return -1;
-        int dIdx = Math.abs(digMin - dig);
-        if (dIdx + opt <= optMax) {
-            boolean inLimit = opt == 0 && limit != 0 && limitSteps >= Math.abs(limit);
-            return inLimit ? limitSteps - Math.abs(limit) : opt + limitSteps;
-        }
-        return dIdx + limitSteps + optMax;
+        return ready ? scale.stockProgress(opt, limit, dig) : -1;
     }
 
     /**
@@ -173,35 +162,13 @@ final class Zoom {
         firstKey();
         read();
         if (!ready) return ZoomResult.UNKNOWN;
-        int p = position(), max = max();
+        ZoomScale.Step next = scale.move(position(), dir);
+        if (next == null) return dir > 0 ? ZoomResult.AT_MIN : ZoomResult.AT_MAX;
         int r;
-        if (dir > 0) {
-            if (p >= max) return ZoomResult.AT_MIN;
-            if (limitSteps != 0 && p < limitSteps) {
-                int next = limit + 1;
-                if (next > 0) return ZoomResult.UNKNOWN;
-                r = h.zoomLimit(next);
-            } else if (p < limitSteps + optMax) {
-                r = h.zoomOptical(opt + 1);
-            } else {
-                int next = dig + 1;
-                if (next > Math.max(digMin, digMax)) return ZoomResult.UNKNOWN;   // a digital range the dial cannot place
-                r = h.zoomDigital(next);
-            }
-        } else {
-            if (p <= 0) return ZoomResult.AT_MAX;
-            if (p > limitSteps + optMax) {
-                int next = dig - 1;
-                if (next < Math.min(digMin, digMax)) return ZoomResult.UNKNOWN;
-                r = h.zoomDigital(next);
-            } else if (limitSteps != 0 && p <= limitSteps) {
-                int next = limit - 1;
-                if (next < -limitSteps) return ZoomResult.AT_MAX;
-                r = h.zoomLimit(next);
-            } else {
-                if (opt <= 0) return ZoomResult.UNKNOWN;
-                r = h.zoomOptical(opt - 1);
-            }
+        switch (next.part) {
+            case LIMIT: r = h.zoomLimit(next.value); break;
+            case OPTICAL: r = h.zoomOptical(next.value); break;
+            default: r = h.zoomDigital(next.value); break;
         }
         read();
         return r < 0 ? ZoomResult.REFUSED : ZoomResult.MOVED;

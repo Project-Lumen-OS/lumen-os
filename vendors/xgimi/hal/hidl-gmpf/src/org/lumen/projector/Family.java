@@ -804,8 +804,6 @@ public final class Family {
 
     public static boolean adjustHalReady() { return Hal.isReady(); }
 
-    public static boolean adjustOpen() { return org.lumen.projector.panel.RotatePanel.isOpen(); }
-
     public static org.lumen.projector.panel.RotateIo rotateIo(Context app, GmpfClient g, Gmpf2Client g2) {
         return new org.lumen.projector.panel.GmpfRotateIo(app, g, g2);
     }

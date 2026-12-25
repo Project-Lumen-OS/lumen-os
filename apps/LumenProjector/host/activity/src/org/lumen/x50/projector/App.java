@@ -16,6 +16,7 @@ import org.lumen.projector.cec.EarcLink;
 import org.lumen.projector.dble.DbleLease;
 import org.lumen.projector.dble.DbleStrength;
 import org.lumen.projector.frames.FrameHub;
+import org.lumen.projector.geometry.OwedStore;
 import org.lumen.remote.RemotePairing;
 import org.lumen.projector.power.SleepAlarm;
 
@@ -85,7 +86,7 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         boolean scan = checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED;
         boolean conn = checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED;
         Log.i(TAG, "permissions: BLUETOOTH_SCAN " + scan + ", BLUETOOTH_CONNECT " + conn + ", uid " + android.os.Process.myUid());
-        GeometryOwed.install(new GeometryStore(this));   // before any page: closes a dead process owed (GeometryOwed)
+        GeometryOwed.install(OwedStore.calls(this));   // before any page: closes a dead process owed (GeometryOwed)
         PictureHoldStore picture = new PictureHoldStore(this);
         PictureHolds.use(picture);                      // the user's option Same contrast and DBLE everywhere
         IrisLight.use(picture);                         // the user's option Allow lowering brightness at F5.5 and F7
@@ -368,32 +369,6 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         if (failed > 0 && tries > 1) {
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
                     () -> X50Menu.halThread().execute(() -> settleGeometry(owes, tries - 1)), 5_000);
-        }
-    }
-
-    /** GeometryOwed's markers: device-protected prefs (readable before unlock), commit so a marker is on disk first. */
-    private static final class GeometryStore implements GeometryOwed.Store {
-        private final android.content.SharedPreferences prefs;
-
-        GeometryStore(Context c) {
-            prefs = c.createDeviceProtectedStorageContext().getSharedPreferences("lumen_geometry", Context.MODE_PRIVATE);
-        }
-
-        @Override public boolean get(String key) {
-            try {
-                return prefs.getBoolean(key, false);
-            } catch (Throwable t) {
-                Log.w(TAG, "geometry marker " + key + ": " + t);
-                return false;
-            }
-        }
-
-        @Override public void put(String key, boolean on) {
-            try {
-                prefs.edit().putBoolean(key, on).commit();
-            } catch (Throwable t) {
-                Log.w(TAG, "geometry marker " + key + ": " + t);
-            }
         }
     }
 }

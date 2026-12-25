@@ -2,6 +2,8 @@
 package org.lumen.x50.projector;
 
 import org.lumen.hal.ArgSpec;
+import org.lumen.projector.geometry.OwedCalls;
+import org.lumen.projector.geometry.Way;
 import org.lumen.projector.lens.LensSnapshot;
 import org.lumen.testkit.Check;
 import org.lumen.testkit.HalTrace;
@@ -190,7 +192,7 @@ public final class GeometryTest {
     // ------------------------------------------------------------------ closes a dead process owed (GeometryOwed)
 
     static void owed() throws Exception {
-        GeometryOwed.install(new GeometryOwed.Memory());
+        GeometryOwed.install(new OwedCalls(new OwedCalls.Memory()));
         PlainGeo g = new PlainGeo();
         ok("owed: nothing owed on a fresh store", !GeometryOwed.any());
         eq("owed: a settle with nothing owed sends nothing", 0, GeometryOwed.settle(g, GeometryOwed.owes()));
@@ -1075,15 +1077,15 @@ public final class GeometryTest {
                     && Hal.SHIFT_STEPS_UP == 18 && Hal.SHIFT_STEPS_RIGHT == 21 && Hal.SHIFT_FINE_STEPS == 20);
             ProjectorTest.Fake f = new ProjectorTest.Fake();
             LensHold h = new LensHold(f);
-            ok("fine: the first press sends the move", h.nudge(LensKey.UP));
+            ok("fine: the first press sends the move", h.nudge(Way.UP));
             eq("fine: setKstPrepare(true, 1), the put mode, both position reads, then 18 with 20 steps",
                     Arrays.asList("setKstPrepare(true,1)", "getProjectorPutMode()", "getTiltShiftMovePositionPercentage(0)",
                             "getTiltShiftMovePositionPercentage(1)", "setTiltShiftMove(18,20.0)"), f.log);
             ok("fine: nothing held (no stop owed)", !h.moving());
             f.log.clear();
-            h.nudge(LensKey.RIGHT);
-            h.nudge(LensKey.DOWN);
-            h.nudge(LensKey.LEFT);
+            h.nudge(Way.RIGHT);
+            h.nudge(Way.DOWN);
+            h.nudge(Way.LEFT);
             ok("fine: right 21, down 19, left 20", f.log.contains("setTiltShiftMove(21,20.0)") && f.log.contains("setTiltShiftMove(19,20.0)")
                     && f.log.contains("setTiltShiftMove(20,20.0)") && !f.log.contains("setTiltShiftCompensation()"));
             f.log.clear();
@@ -1092,23 +1094,23 @@ public final class GeometryTest {
             ok("fine: a second settle sends nothing", !h.settle() && f.log.isEmpty());
             f.put = 1;
             f.log.clear();
-            h.nudge(LensKey.UP);
+            h.nudge(Way.UP);
             ok("fine: ceiling, UP is the counted DOWN (19)", f.log.contains("setTiltShiftMove(19,20.0)"));
             // the ends the range read shows spent (desk: \"a,b\" h[1] right, v[0] up)
             f.put = 0;
             f.shiftAt = new String[] {"0,1", "1,0"};
             f.log.clear();
-            ok("fine: at the right end RIGHT sends nothing", !h.nudge(LensKey.RIGHT) && !f.log.toString().contains("setTiltShiftMove("));
-            ok("fine: at the top UP sends nothing", !h.nudge(LensKey.UP) && !f.log.toString().contains("setTiltShiftMove("));
-            ok("fine: away from the ends it moves", h.nudge(LensKey.LEFT) && h.nudge(LensKey.DOWN));
+            ok("fine: at the right end RIGHT sends nothing", !h.nudge(Way.RIGHT) && !f.log.toString().contains("setTiltShiftMove("));
+            ok("fine: at the top UP sends nothing", !h.nudge(Way.UP) && !f.log.toString().contains("setTiltShiftMove("));
+            ok("fine: away from the ends it moves", h.nudge(Way.LEFT) && h.nudge(Way.DOWN));
             f.shiftAt = new String[] {"1,0", "0,1"};
-            ok("fine: at the left end and the bottom nothing", !h.nudge(LensKey.LEFT) && !h.nudge(LensKey.DOWN));
+            ok("fine: at the left end and the bottom nothing", !h.nudge(Way.LEFT) && !h.nudge(Way.DOWN));
             f.shiftAt = new String[] {"0,0", "0,0"};
             // a held move still running stops first
             h.settle();
-            h.press(LensKey.UP);
+            h.press(Way.UP);
             f.log.clear();
-            h.nudge(LensKey.UP);
+            h.nudge(Way.UP);
             eq("fine: a held move stops first (5, 105), then the counted move", Arrays.asList("getProjectorPutMode()",
                     "getTiltShiftMovePositionPercentage(0)", "getTiltShiftMovePositionPercentage(1)", "setTiltShiftMove(5,0.0)",
                     "setTiltShiftCompensation()", "setTiltShiftMove(18,20.0)"), f.log);
@@ -1117,7 +1119,7 @@ public final class GeometryTest {
             f.shiftFailMove = true;
             boolean threw = false;
             try {
-                h.nudge(LensKey.DOWN);
+                h.nudge(Way.DOWN);
             } catch (IllegalStateException e) {
                 threw = true;
             }
@@ -1125,7 +1127,7 @@ public final class GeometryTest {
             f.log.clear();
             ok("fine: a press that fails half way still gets its 105", threw && h.settle()
                     && f.log.equals(List.of("setTiltShiftCompensation()")));
-            h.nudge(LensKey.UP);
+            h.nudge(Way.UP);
             f.log.clear();
             h.hide();
             eq("fine: the page hides: 105 for the presses, then setKstPrepare(false, 1)",

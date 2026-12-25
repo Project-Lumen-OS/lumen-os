@@ -5,6 +5,7 @@ import android.util.Log;
 
 import org.lumen.projector.Device;
 import org.lumen.projector.battery.Battery;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.hal.AbsentException;
 import org.lumen.projector.hal.ColorTemp;
 import org.lumen.projector.hal.PictureMode;
@@ -191,7 +192,7 @@ final class Play6Snapshot {
      */
     private static Boolean probeZoom(Play6Gmpf g) {
         if (Play6ZoomShiftPanel.isUnsupported()) return false;
-        if (Play6AdjustSession.anyOpen()) return null;
+        if (GeometryOwner.busy()) return null;
         try {
             int[] range = g.getZoomStepRange();
             int[] step = g.getZoomStep();
@@ -219,7 +220,7 @@ final class Play6Snapshot {
     private static Boolean probeRotation(Play6Gmpf2 g2) {
         if (RotatePanel.isUnsupported()) return false;
         if (sRotationProbed) return true;
-        if (Play6AdjustSession.anyOpen()) return null;
+        if (GeometryOwner.busy()) return null;
         try {
             float[] r = g2.getScreenRotation();
             Log.i(TAG, "probe 130 -> " + java.util.Arrays.toString(r));

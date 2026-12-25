@@ -22,6 +22,7 @@ import org.lumen.menu.EdgeFrame;
 import org.lumen.menu.FocusChart;
 import org.lumen.menu.KeystoneStep;
 import org.lumen.menu.OkPress;
+import org.lumen.projector.geometry.Way;
 import org.lumen.projector.panel.CornerView;
 import org.lumen.projector.panel.FocusChartView;
 import org.lumen.projector.panel.MenuController;
@@ -59,7 +60,7 @@ public final class CornerActivity extends ToolActivity {
     private final Gmpf gmpf = new Gmpf();
     private final Hal hal = gmpf;
     private final GeometrySession session = new GeometrySession(gmpf, GeometrySession.Kind.KEYSTONE);
-    private final Map<KeystoneDir, Boolean> can = new EnumMap<>(KeystoneDir.class);
+    private final Map<Way, Boolean> can = new EnumMap<>(Way.class);
     private final OkPress okPress = new OkPress();
     /** Main thread: the step of the arrows (stock until the unit's feature.xml is read, then its stock or pixel). */
     private KeystoneStep step = KeystoneStep.stock();
@@ -202,7 +203,7 @@ public final class CornerActivity extends ToolActivity {
         final int c = corner;
         final float sx = step.x(), sy = step.y();
         worker.execute(() -> {
-            for (KeystoneDir d : KeystoneDir.values()) {
+            for (Way d : Way.values()) {
                 boolean ok;
                 try {
                     ok = Sequences.cornerCanMove(hal, c, d, sx, sy);
@@ -218,16 +219,16 @@ public final class CornerActivity extends ToolActivity {
 
     private void render() {
         view.setPixelSteps(step.pixel());
-        view.show(corner, Boolean.TRUE.equals(can.get(KeystoneDir.UP)), Boolean.TRUE.equals(can.get(KeystoneDir.DOWN)),
-                Boolean.TRUE.equals(can.get(KeystoneDir.LEFT)), Boolean.TRUE.equals(can.get(KeystoneDir.RIGHT)));
+        view.show(corner, Boolean.TRUE.equals(can.get(Way.UP)), Boolean.TRUE.equals(can.get(Way.DOWN)),
+                Boolean.TRUE.equals(can.get(Way.LEFT)), Boolean.TRUE.equals(can.get(Way.RIGHT)));
     }
 
     @Override public boolean onKeyDown(int code, KeyEvent e) {
         if (code != KeyEvent.KEYCODE_BACK && !worker.isShutdown()) worker.execute(this::sessionKey);
-        KeystoneDir d = code == KeyEvent.KEYCODE_DPAD_UP ? KeystoneDir.UP
-                : code == KeyEvent.KEYCODE_DPAD_DOWN ? KeystoneDir.DOWN
-                : code == KeyEvent.KEYCODE_DPAD_LEFT ? KeystoneDir.LEFT
-                : code == KeyEvent.KEYCODE_DPAD_RIGHT ? KeystoneDir.RIGHT : null;
+        Way d = code == KeyEvent.KEYCODE_DPAD_UP ? Way.UP
+                : code == KeyEvent.KEYCODE_DPAD_DOWN ? Way.DOWN
+                : code == KeyEvent.KEYCODE_DPAD_LEFT ? Way.LEFT
+                : code == KeyEvent.KEYCODE_DPAD_RIGHT ? Way.RIGHT : null;
         if (d != null) {
             if (!busy.compareAndSet(false, true)) return true;
             final int c = corner;

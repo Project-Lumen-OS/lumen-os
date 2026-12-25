@@ -3,6 +3,7 @@ package org.lumen.x50.projector;
 
 import org.lumen.menu.ShiftRange;
 import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.geometry.Way;
 
 /**
  * The lens shift page of the stock X50 zoom and lens shift screen (plain Java, host-tested, one thread: the screen's
@@ -53,7 +54,7 @@ final class LensHold {
     }
 
     /** The stock direction of a key for a put mode (DisplayManager 3). */
-    static int direction(LensKey k, int putMode) {
+    static int direction(Way k, int putMode) {
         boolean front = Placement.isDesk(putMode);
         switch (k) {
             case UP: return front ? Hal.SHIFT_UP : Hal.SHIFT_DOWN;
@@ -76,7 +77,7 @@ final class LensHold {
      * An arrow key DOWN (repeat 0): the put mode read, then the move. The same direction while moving sends nothing; a
      * different one stops first. Marked moving before the call, so a call that fails half way still gets its stop.
      */
-    void press(LensKey k) throws Exception {
+    void press(Way k) throws Exception {
         firstKey();
         int d = direction(k, h.putMode());
         if (moving == d) return;
@@ -105,7 +106,7 @@ final class LensHold {
      * toward an end the range read shows spent (ShiftRange, the stock arrows' rule); a held move still running stops
      * first. False when nothing was sent.
      */
-    boolean nudge(LensKey k) throws Exception {
+    boolean nudge(Way k) throws Exception {
         firstKey();
         int put = h.putMode();
         if (spent(k, ShiftRange.of(h.shiftPosition(0), h.shiftPosition(1), put))) return false;
@@ -116,7 +117,7 @@ final class LensHold {
     }
 
     /** The end the picture would leave toward on a press of {@code k} is reached (ShiftRange is put-mode oriented). */
-    static boolean spent(LensKey k, ShiftRange at) {
+    static boolean spent(Way k, ShiftRange at) {
         switch (k) {
             case UP: return at.atTop();
             case DOWN: return at.atBottom();

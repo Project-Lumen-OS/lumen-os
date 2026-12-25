@@ -24,6 +24,7 @@ import org.lumen.menu.OkPress;
 import org.lumen.menu.EdgeFrame;
 import org.lumen.projector.panel.EdgeFrameView;
 import org.lumen.menu.ShiftRange;
+import org.lumen.projector.geometry.Way;
 import org.lumen.projector.panel.ShiftRangeView;
 import org.lumen.projector.ui.ToolActivity;
 import org.lumen.ui.Inter;
@@ -206,15 +207,15 @@ public final class LensActivity extends ToolActivity {
                 return true;
             default:
         }
-        LensKey k = arrow(code);
+        Way k = arrow(code);
         if (k == null) return true;
         if (!shiftPage) {
             if (down) firstKey();
-            if (down && (k == LensKey.LEFT || k == LensKey.RIGHT)) {
+            if (down && (k == Way.LEFT || k == Way.RIGHT)) {
                 long now = SystemClock.elapsedRealtime();
                 if (now - lastZoomKey < Zoom.DEBOUNCE_MS) return true;   // stock fastClickTime, repeats included
                 lastZoomKey = now;
-                final int dir = k == LensKey.LEFT ? 1 : -1;
+                final int dir = k == Way.LEFT ? 1 : -1;
                 H.post(() -> {
                     ZoomResult r;
                     try {
@@ -349,7 +350,7 @@ public final class LensActivity extends ToolActivity {
 
     // ------------------------------------------------------------------ lens shift motor (as Focuser)
 
-    private static void press(LensKey k) {
+    private static void press(Way k) {
         H.post(() -> {
             H.removeCallbacks(RETRY);
             try {
@@ -380,7 +381,7 @@ public final class LensActivity extends ToolActivity {
     };
 
     /** One fine press (LensHold.nudge), then the settle and the range read once the presses stop. */
-    private void nudge(LensKey k) {
+    private void nudge(Way k) {
         H.post(() -> {
             H.removeCallbacks(RETRY);
             H.removeCallbacks(WATCHDOG);
@@ -488,12 +489,12 @@ public final class LensActivity extends ToolActivity {
         });
     }
 
-    private static LensKey arrow(int code) {
+    private static Way arrow(int code) {
         switch (code) {
-            case KeyEvent.KEYCODE_DPAD_UP: return LensKey.UP;
-            case KeyEvent.KEYCODE_DPAD_DOWN: return LensKey.DOWN;
-            case KeyEvent.KEYCODE_DPAD_LEFT: return LensKey.LEFT;
-            case KeyEvent.KEYCODE_DPAD_RIGHT: return LensKey.RIGHT;
+            case KeyEvent.KEYCODE_DPAD_UP: return Way.UP;
+            case KeyEvent.KEYCODE_DPAD_DOWN: return Way.DOWN;
+            case KeyEvent.KEYCODE_DPAD_LEFT: return Way.LEFT;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: return Way.RIGHT;
             default: return null;
         }
     }

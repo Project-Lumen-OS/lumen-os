@@ -5,10 +5,19 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.util.Log;
 
+import org.lumen.menu.LensPulse;
+import org.lumen.projector.geometry.HeldMotor;
+
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+
 /**
- * The app's one focus motor: FocusHold on its own thread "lumen-focus" (Gmpf refuses the main thread), with the
- * watchdog and the stop retry. Every focus call of the app (the overlay keys, the remote's focus keys, auto focus) goes
- * through here, so they reach the vendor in key order.
+ * The app's one focus motor ({@link HeldMotor}) on its own thread "lumen-focus" (Gmpf refuses the main thread). Every
+ * focus call of the app (the overlay keys, the remote's focus keys, auto focus) goes through here, so they reach the
+ * vendor in key order. The calls are those of the stock remote overlay (SystemUI FocusAdjust): manualFocus(17) once when
+ * the overlay opens (showFocusAdjust); then (newVontrolAf) a LEFT key DOWN sends 1 (nearer), a RIGHT key DOWN 0
+ * (farther) and the key UP 2 (stop), so a short press is a short step.
  */
 final class Focuser {
     private Focuser() {}
@@ -16,9 +25,13 @@ final class Focuser {
     interface Job { void run() throws Exception; }
 
     private static final Handler H;
-    private static final FocusHold HOLD = new FocusHold(new Gmpf());
+    private static final Hal HAL = new Gmpf();
+    private static final HeldMotor MOTOR = new HeldMotor(new HeldMotor.Drive() {
+        @Override public void start(int way) throws Exception { HAL.manualFocus(way); }
+
+        @Override public void stop() throws Exception { HAL.manualFocus(Hal.FOCUS_STOP); }
+    });
     private static volatile boolean sMoving;
-    private static int sRetries;
 
     static {
         HandlerThread t = new HandlerThread("lumen-focus");
@@ -26,55 +39,35 @@ final class Focuser {
         H = new Handler(t.getLooper());
     }
 
-    private static final Runnable WATCHDOG = () -> {
-        if (HOLD.moving()) {
-            Log.w(App.TAG, "focus: no key repeat for " + FocusHold.WATCHDOG_MS + " ms, stopping");
-            sRetries = 0;
-            stopNow();
-        }
+    /** No key repeat for too long, or a stop that did not go through. */
+    private static final Runnable TIMER = () -> {
+        Log.w(App.TAG, "focus: stopping without a key up");
+        act("stop", MOTOR::timeUp);
     };
-    private static final Runnable RETRY = Focuser::stopNow;
 
     /** The lens may be moving (a key is held or a stop is pending). Any thread. */
     static boolean isMoving() {
         return sMoving;
     }
 
-    /** The overlay opens: manualFocus(17) (stock showFocusAdjust). */
+    /** The overlay opens: manualFocus(17). */
     static void enter() {
-        run("enter", HOLD::enter);
+        run("enter", () -> HAL.manualFocus(Hal.FOCUS_ENTER));
     }
 
     /** A focus key DOWN, repeat 0: Hal.FOCUS_NEAR (LEFT) or Hal.FOCUS_FAR (RIGHT). */
     static void press(int dir) {
-        H.post(() -> {
-            H.removeCallbacks(RETRY);
-            try {
-                HOLD.press(dir);
-            } catch (Exception e) {
-                Log.w(App.TAG, "focus press " + dir + ": " + e);
-            }
-            sMoving = HOLD.moving();
-            H.removeCallbacks(WATCHDOG);
-            if (sMoving) H.postDelayed(WATCHDOG, FocusHold.WATCHDOG_MS);
-        });
+        H.post(() -> act("press " + dir, () -> start(dir)));
     }
 
-    /** A key repeat of the held focus key: re-arm the watchdog, no HAL call. */
+    /** A key repeat of the held focus key: no HAL call. */
     static void feed() {
-        H.post(() -> {
-            if (!HOLD.moving()) return;
-            H.removeCallbacks(WATCHDOG);
-            H.postDelayed(WATCHDOG, FocusHold.WATCHDOG_MS);
-        });
+        H.post(() -> { if (MOTOR.feed()) arm(); });
     }
 
     /** The key UP, focus loss, the overlay closing: stop if the lens may be moving. */
     static void stop() {
-        H.post(() -> {
-            sRetries = 0;
-            stopNow();
-        });
+        H.post(() -> act("stop", MOTOR::stop));
     }
 
     /**
@@ -84,32 +77,28 @@ final class Focuser {
      * did not answer in time.
      */
     static int pulse(int dir, int steps) {
-        java.util.concurrent.atomic.AtomicInteger got = new java.util.concurrent.atomic.AtomicInteger(-1);
-        java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        AtomicInteger got = new AtomicInteger(-1);
+        CountDownLatch done = new CountDownLatch(1);
         H.post(() -> {
-            H.removeCallbacks(RETRY);
-            H.removeCallbacks(WATCHDOG);
-            try {
-                got.set(org.lumen.menu.LensPulse.run(new org.lumen.menu.LensPulse.Motor() {
-                    @Override public void start() throws Exception {
-                        sMoving = true;
-                        HOLD.press(dir);
-                    }
+            act("pulse " + dir, () -> {
+                int ran = 0;
+                try {
+                    ran = LensPulse.run(new LensPulse.Motor() {
+                        @Override public void start() throws Exception {
+                            sMoving = true;
+                            Focuser.start(dir);
+                        }
 
-                    @Override public void stop() throws Exception { HOLD.stop(); }
-                }, steps, org.lumen.menu.LensPulse.FOCUS_MS, org.lumen.menu.LensPulse.THREAD));
-            } catch (Exception e) {
-                Log.w(App.TAG, "focus pulse " + dir + ": " + e);
-                got.set(0);
-                sRetries = 0;
-                if (HOLD.moving()) H.postDelayed(RETRY, FocusHold.STOP_RETRY_MS);
-            }
-            sMoving = HOLD.moving();
+                        @Override public void stop() throws Exception { MOTOR.stop(); }
+                    }, steps, LensPulse.FOCUS_MS, LensPulse.THREAD);
+                } finally {
+                    got.set(ran);
+                }
+            });
             done.countDown();
         });
         try {
-            done.await(steps * (org.lumen.menu.LensPulse.FOCUS_MS + org.lumen.menu.LensPulse.GAP_MS) + 5_000,
-                    java.util.concurrent.TimeUnit.MILLISECONDS);
+            done.await(steps * (LensPulse.FOCUS_MS + LensPulse.GAP_MS) + 5_000, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -127,15 +116,24 @@ final class Focuser {
         });
     }
 
-    private static void stopNow() {
-        H.removeCallbacks(WATCHDOG);
-        H.removeCallbacks(RETRY);
+    /** One call of the motor on this thread, then its timer as it stands now. */
+    private static void act(String what, Job j) {
         try {
-            HOLD.stop();
+            j.run();
         } catch (Exception e) {
-            Log.w(App.TAG, "focus stop: " + e);
-            if (HOLD.moving() && sRetries++ < FocusHold.STOP_RETRIES) H.postDelayed(RETRY, FocusHold.STOP_RETRY_MS);
+            Log.w(App.TAG, "focus " + what + ": " + e);
         }
-        sMoving = HOLD.moving();
+        sMoving = MOTOR.moving();
+        arm();
+    }
+
+    private static void arm() {
+        H.removeCallbacks(TIMER);
+        if (MOTOR.timer() >= 0) H.postDelayed(TIMER, MOTOR.timer());
+    }
+
+    private static void start(int dir) throws Exception {
+        if (dir != Hal.FOCUS_NEAR && dir != Hal.FOCUS_FAR) throw new IllegalArgumentException("focus direction " + dir);
+        MOTOR.press(dir);
     }
 }
