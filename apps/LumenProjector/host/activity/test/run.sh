@@ -111,7 +111,6 @@ mkdir -p "$OUT/earc"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/earc" @"$OUT/earc_files.txt" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcLink.java" "$G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcRules.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcStep.java" "$HERE/src/org/lumen/projector/Family.java" \
-  "$G/apps/LumenProjector/core/src/org/lumen/projector/power/SleepRule.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/earc" org.lumen.x50.projector.EarcFormatTest
 # the shared transport this app sends through: no vendor call from the main thread

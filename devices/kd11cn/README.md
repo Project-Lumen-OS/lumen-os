@@ -77,7 +77,9 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
   (`jmgo.option.dashboard`, `jmgo.option.projection`, `jmgo.option.projectionS`, `jmgo.range.keystone`,
   `vendor.jmgo.motor_ptz=1`, `vendor.jmgo.optical_zoom=true`).
 - Sleep and wake: the DLP light goes off BEFORE Android sleeps (light 205 = 0 checked, actuator 470 = 0) and comes back
-  1000 ms after the wake (470 = 1, 205 = 1); nothing is written at boot (`jmgo-shark` `DlpPower`).
+  1000 ms after the wake (470 = 1, 205 = 1); nothing is written at boot (`jmgo-shark` `DlpPower`). No sleep of this stock
+  becomes a power off: its `PowerManagerService` has neither the setup check nor the count of sleeps of XGIMI's (the
+  projector core's `SleepRule`, which this app does not take).
 - Remote: JMGO's remotes send labels of JMGO's framework, which Android refuses. `vendors/jmgo/keylayout_map.tsv` puts
   the keys whose stock action Lumen has under a label Lumen knows (`dump_reader.py keylayouts --map`): the power keys
   `JMGO_STATUS` and `JMGO_POWER` are POWER (the image's power key, as from any other remote: it wakes and sleeps the

@@ -23,7 +23,6 @@ src/org/lumen/projector/mem/MemoryGuard.java
 src/org/lumen/projector/mem/ProtectedSet.java
 src/org/lumen/projector/panel/ProjectorMenu.java
 src/org/lumen/projector/panel/QuickPanel.java
-src/org/lumen/projector/power/SleepRule.java
 src/org/lumen/projector/power/StandbyState.java
 src/org/lumen/projector/power/StandbyStateProvider.java
 src/org/lumen/projector/source/SourceRequestReceiver.java

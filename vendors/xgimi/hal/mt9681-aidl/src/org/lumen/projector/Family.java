@@ -46,20 +46,6 @@ public final class Family {
         return null;
     }
 
-    /**
-     * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (the
-     * stock services.jar): X50 G0111 and TITAN H0063 v1.3.38 (sha256 8729729b)
-     * strMaxCount = SystemProperties.getInt("persist.xgimi.max_str_cnt", 15) :684, strSuspendCnt = 1 :685, ++ in
-     * xgimiPrepareSleep :5193, getShutdownMode :5206 (user_setup_complete, strSuspendCnt >= strMaxCount), asked by
-     * goToSleep(100) :4995; the same getShutdownMode in TITAN H0062 v1.2.99, RS30 G0155 v1.1.42, G0169 v1.1.66, G0170
-     * v1.2.5, G0171 v1.2.11, MIRA v1.3.1 and the RS30 v1 line v1.2.27. Every sleep that is no light standby reaches
-     * goToSleep(100): XgimiWindowManagerDomestic.xgimiGotoSleep, after needGotoSleep (X50Sleep asks the rule there).
-     * No model sets the property (vendor/etc/xgimimodelname: only the factory boards AA222 / AA233 set 0).
-     */
-    public static org.lumen.projector.power.SleepRule.Stock sleepRule() {
-        return new org.lumen.projector.power.SleepRule.Stock("persist.xgimi.max_str_cnt", 15);
-    }
-
     /** panel.ProjectorMenu: the X50 adapter (Mt9681Features over Gmpf on the menu's HAL thread) with the host's Android side. */
     public static org.lumen.menu.ProjectorFeatures menuFeatures(Context app) {
         return org.lumen.x50.projector.X50Menu.newFeatures(app);

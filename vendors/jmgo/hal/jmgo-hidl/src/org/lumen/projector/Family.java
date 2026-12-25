@@ -39,17 +39,6 @@ public final class Family {
         JmgoModules.screenOn(c);
     }
 
-    /**
-     * power.SleepRule: JMGO's stock has no such rule. PowerManagerService of the stock services.jar (KD11CN 1.1.52.6,
-     * sha256 044a00e334804db67b7c994d84cc4bdec7c6ff5fca2249760c22a8d4d4484712) has no getShutdownMode, no strSuspendCnt and no max_str_cnt property (none in
-     * the whole com.android.server tree): goToSleepInternal :5030 hands every sleep to JmgoPowerManager.sleep :5039,
-     * which writes /sys/power/power_wakeup_flag 0 :50 and calls hippo set(673, 1) :51 before Android sleeps. No sleep
-     * becomes a power off, so none.
-     */
-    public static org.lumen.projector.power.SleepRule.Stock sleepRule() {
-        return null;
-    }
-
     /** mem.MemoryGuard: this boot's id. */
     public static String bootId() {
         return HalController.bootId();
