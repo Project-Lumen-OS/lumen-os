@@ -10,6 +10,7 @@ import org.lumen.audio.BootSound;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.ValueSource;
 import org.lumen.projector.R;
 import org.lumen.projector.voice.Assistant;
 import org.lumen.projector.voice.Speaker;
@@ -30,7 +31,7 @@ import java.util.function.Consumer;
  * module row, lumen-audio BootSound): here the unit's stock switch gives its first value and follows every change the
  * user makes, so the stock system obeys the same choice.
  */
-public final class SettingsRows {
+public final class SettingsRows implements ValueSource {
     public static final Set<FeatureId> FEATURES = Collections.unmodifiableSet(EnumSet.of(FeatureId.VOICE_LANGUAGE, FeatureId.VOICE_SPEAK, FeatureId.VOICE_KEY,
             FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.SETTINGS_DIAGNOSTICS));
     private static final String TAG = "SettingsRows", ON = "on";
@@ -78,7 +79,9 @@ public final class SettingsRows {
 
     public static boolean mine(FeatureId f) { return FEATURES.contains(f); }
 
-    public boolean available(FeatureId f) {
+    @Override public Set<FeatureId> features() { return FEATURES; }
+
+    @Override public boolean available(FeatureId f) {
         switch (f) {
             case VOICE_LANGUAGE: case VOICE_SPEAK: case VOICE_KEY: return Assistant.available(app);
             case SETTINGS_UI_RESOLUTION: return dev.uiResolution();
@@ -92,11 +95,24 @@ public final class SettingsRows {
         MAIN.post(() -> cb.accept(merge(base)));
     }
 
-    private MenuState merge(MenuState base) {
-        MenuState.Builder b = MenuState.builder();
+    @Override public void read(MenuState now, MenuState.Builder b) {
         b.put(FeatureId.VOICE_LANGUAGE, VoiceSettings.languageToken(app));
         b.on(FeatureId.VOICE_SPEAK, Speaker.speakReplies(app));
         b.put(FeatureId.VOICE_KEY, VoiceSettings.keyValue(app));
+    }
+
+    @Override public void set(FeatureId f, String v, Consumer<ProjectorFeatures.Result> cb) {
+        if (f == FeatureId.VOICE_LANGUAGE) Assistant.setLanguage(app, VoiceSettings.tagOf(v));
+        else if (f == FeatureId.VOICE_SPEAK) Speaker.setSpeakReplies(app, ON.equals(v));
+        else { cb.accept(ProjectorFeatures.Result.failed(null)); return; }
+        cb.accept(ProjectorFeatures.Result.done(null));
+    }
+
+    @Override public boolean open(FeatureId f, Runnable back) { return open(f); }
+
+    private MenuState merge(MenuState base) {
+        MenuState.Builder b = MenuState.builder();
+        read(base, b);
         MenuState part = b.build();
         last = part;
         return base == null ? part : base.with(part);

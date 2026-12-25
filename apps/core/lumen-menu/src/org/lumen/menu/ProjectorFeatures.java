@@ -30,6 +30,9 @@ public interface ProjectorFeatures {
      */
     Set<FeatureId> implemented();
 
+    /** Features of this device's app that no HAL keeps (the voice, the interface resolution): the store reads and writes them there. */
+    default List<ValueSource> sources() { return java.util.Collections.emptyList(); }
+
     /**
      * The gate every adapter puts before a write, an action or a screen: {@code f} belongs to a row it implements, a
      * picture slider by its {@link FeatureId#PICTURE_PQ} row ({@link FeatureId#row()}). {@link #implemented()} names
@@ -192,11 +195,19 @@ public interface ProjectorFeatures {
     /** A stock question: title, message, the yes button (string resource names; the no button is Cancel). */
     final class Confirm {
         public final String title, message, ok;
+        /** The stock dialog starts on its yes button; else on Cancel. */
+        public final boolean okFirst;
+        /** Format arguments of {@link #message}. */
+        public final Object[] args;
 
-        public Confirm(String title, String message, String ok) {
+        public Confirm(String title, String message, String ok) { this(title, message, ok, false); }
+
+        public Confirm(String title, String message, String ok, boolean okFirst, Object... args) {
             this.title = title;
             this.message = message;
             this.ok = ok;
+            this.okFirst = okFirst;
+            this.args = args;
         }
 
         @Override public String toString() { return title + "/" + message + "/" + ok; }

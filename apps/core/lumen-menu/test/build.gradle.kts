@@ -9,7 +9,7 @@ plugins {
     id("lumen.robolectric")
 }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/menu/InputCopy.java")
+lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/menu/InputCopy.java", "org/lumen/menu/FeatureStore.java", "org/lumen/menu/PictureNow.java")
 
 // the menu reaches into most of the shared modules, as in every projector app
 val modules = lumen.gsi.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()

@@ -62,7 +62,7 @@ internal class MenuGuard(private val checkout: Checkout, private val folders: Mo
     /** The rows of the shared sections and of the modules, by the sources of the menu. */
     private fun sharedRows(): Set<String> {
         val menu = checkout.text(SPEC)
-        val ids = Regex("(?m)^\\s+([A-Z][A-Z0-9_]*)\\(\"([a-z0-9_.]+)\", FeatureKind\\.[A-Z]+\\)").findAll(checkout.text(IDS)).associate { it.groupValues[1] to it.groupValues[2] }
+        val ids = Regex("(?m)^\\s+([A-Z][A-Z0-9_]*)\\(\"([a-z0-9_.]+)\", FeatureKind\\.[A-Z]+[,)]").findAll(checkout.text(IDS)).associate { it.groupValues[1] to it.groupValues[2] }
         val rows = sections.flatMap { constants(menu, "{$it, new Object[][]{", "}}}") } + moduleRows(menu)
         return rows.map { ids[it] ?: refuse("$IDS: no row $it, which $SPEC has") }.toSet()
     }

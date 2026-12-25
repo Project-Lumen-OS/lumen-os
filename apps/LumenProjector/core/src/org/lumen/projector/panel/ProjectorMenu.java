@@ -4,6 +4,7 @@ package org.lumen.projector.panel;
 import android.content.Context;
 import android.util.Log;
 
+import org.lumen.menu.FeatureStore;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.Family;
@@ -28,10 +29,20 @@ import java.util.Locale;
  */
 public final class ProjectorMenu {
     private static final String TAG = "ProjectorMenu";
+    private static FeatureStore sStore;
     private static MenuController sMenu;
     private static Locale sLocale;
 
     private ProjectorMenu() {}
+
+    /**
+     * The values of the projector and the one way to change them, for the life of the process and without any view: for
+     * keys, the serial port, the game menu, Lumen Core.
+     */
+    public static FeatureStore store(Context c) {
+        if (sStore == null) sStore = AppStore.of(c, Family.menuFeatures(c.getApplicationContext()));
+        return sStore;
+    }
 
     /** The menu, built on first use (texts follow the locale it was built in). */
     public static MenuController get(Context c) {
@@ -43,7 +54,7 @@ public final class ProjectorMenu {
         }
         if (sMenu == null) {
             PanelHost host = Family.menuHost(app);
-            ProjectorFeatures f = Family.menuFeatures(app);
+            ProjectorFeatures f = store(app).device();
             sMenu = host == null ? new MenuController(app, f, Family.menuPages(app, f))
                     : new MenuController(app, f, Family.menuPages(app, f), host);
             if (Family.MENU_LOCALE_REBUILD) sLocale = app.getResources().getConfiguration().getLocales().get(0);

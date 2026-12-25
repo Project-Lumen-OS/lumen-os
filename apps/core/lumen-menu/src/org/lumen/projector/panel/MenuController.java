@@ -2710,7 +2710,12 @@ public final class MenuController {
     }
 
     private void ask(ProjectorFeatures.Confirm c, Runnable yes) {
-        confirm(named(c.title), named(c.message), named(c.ok), yes);
+        if (panel == null || !panel.isShowing()) return;
+        String text = named(c.message);
+        Page p = DialogPanel.confirmPage(app, panel, named(c.title), c.args.length == 0 ? text : String.format(locale(), text, c.args),
+                named(c.ok), s(R.string.lumen_m_cancel), () -> safe("confirm", yes));
+        if (c.okFirst) p.setInitialFocus(1);                                // the message, then its two buttons
+        panel.push(p);
     }
 
     private String lastSectionOf(FeatureId f) {

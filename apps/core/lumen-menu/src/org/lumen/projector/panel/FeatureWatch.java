@@ -18,11 +18,13 @@ public final class FeatureWatch {
     public static void listen(BiConsumer<String, String> l) { sListener = l; }
 
     /** A write of {@code f} to {@code value} was done. */
-    static void changed(FeatureId f, String value) {
+    static void changed(FeatureId f, String value) { if (f != null) changed(f.id, value); }
+
+    static void changed(String id, String value) {
         BiConsumer<String, String> l = sListener;
-        if (l == null || f == null || value == null) return;
+        if (l == null || id == null || value == null) return;
         try {
-            l.accept(f.id, value);
+            l.accept(id, value);
         } catch (RuntimeException ignored) {
             // an event is never worth a failed write
         }

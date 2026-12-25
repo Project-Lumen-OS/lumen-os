@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Every feature id the shared menu knows, the one declared id set: a device profile may only
@@ -15,9 +18,9 @@ public enum FeatureId {
     /** eye protection; options off/on (Z9X) or off/follow/rest (HB, X50) */
     EYE("eye", FeatureKind.CHOICE),
     /** Auto keystone now (wide Autocorrect tile + keystone row) */
-    KEYSTONE_AK_NOW("keystone.ak_now", FeatureKind.ACTION),
+    KEYSTONE_AK_NOW("keystone.ak_now", FeatureKind.ACTION, Trait.CLOSE_FIRST),
     /** fit to the screen now */
-    KEYSTONE_FIT_NOW("keystone.fit_now", FeatureKind.ACTION),
+    KEYSTONE_FIT_NOW("keystone.fit_now", FeatureKind.ACTION, Trait.CLOSE_FIRST),
     /** manual keystone corners */
     KEYSTONE_MANUAL("keystone.manual", FeatureKind.SCREEN),
     /** picture rotation */
@@ -27,7 +30,7 @@ public enum FeatureId {
      * every model whose stock has it. A module screen ({@link MenuSpec#MODULE_SCREENS}): the menu opens it itself, the
      * device's part is its WallColorHal and devices/&lt;c&gt;/wallcolor.conf
      */
-    KEYSTONE_WALL_COLOR("keystone.wall_color", FeatureKind.SCREEN),
+    KEYSTONE_WALL_COLOR("keystone.wall_color", FeatureKind.SCREEN, Trait.OWN_SCREEN),
     /**
      * the stock colour uniformity adjustment (color_uniformity_adjustment, keystone page, org.lumen.hal.GmpfFirmware):
      * a white grid of cells whose red, green and blue gains the user evens out by eye
@@ -46,9 +49,9 @@ public enum FeatureId {
     /** zoom screen (small Zoom tile + keystone row with its summary) */
     ZOOM("zoom", FeatureKind.SCREEN),
     /** Autofocus now */
-    FOCUS_AF_NOW("focus.af_now", FeatureKind.ACTION),
+    FOCUS_AF_NOW("focus.af_now", FeatureKind.ACTION, Trait.CLOSE_FIRST),
     /** manual focus */
-    FOCUS_MANUAL("focus.manual", FeatureKind.SCREEN),
+    FOCUS_MANUAL("focus.manual", FeatureKind.SCREEN, Trait.CLOSE_FIRST),
     /** smart autofocus */
     FOCUS_SMART("focus.smart", FeatureKind.TOGGLE),
     /** brightness of the light (bottom slider); min, max */
@@ -56,7 +59,7 @@ public enum FeatureId {
     /** Boost above the top light level (yellow); level = the slider step that means Boost */
     BOOST("boost", FeatureKind.TOGGLE),
     /** picture mode; options */
-    PICTURE_MODE("picture.mode", FeatureKind.CHOICE),
+    PICTURE_MODE("picture.mode", FeatureKind.CHOICE, Trait.SKIP_SAME),
     /** brightness, contrast, saturation, sharpness sliders; items, min, max */
     PICTURE_PQ("picture.pq", FeatureKind.SLIDER),
     /** colour temperature; options */
@@ -70,13 +73,13 @@ public enum FeatureId {
     /** 120 Hz output */
     PICTURE_ULTRA120("picture.ultra120", FeatureKind.TOGGLE),
     /** expert picture page */
-    PICTURE_PRO("picture.pro", FeatureKind.SCREEN),
+    PICTURE_PRO("picture.pro", FeatureKind.SCREEN, Trait.PRO_PAGE),
     /** reset this picture mode */
     PICTURE_RESET("picture.reset", FeatureKind.ACTION),
     /** reset every picture setting */
     PICTURE_RESET_ALL("picture.reset_all", FeatureKind.ACTION),
     /** User picture modes (stock image_mode_custom_base_*, CustomizeDataManager): the mode list's "Custom" entry. */
-    PICTURE_CUSTOM_NEW("picture.custom_new", FeatureKind.ACTION),
+    PICTURE_CUSTOM_NEW("picture.custom_new", FeatureKind.ACTION, Trait.WINDOW),
     /** The stock mode a user mode is based on (Switch / GetCustomImageModeMapping), shown in a user mode only. */
     PICTURE_CUSTOM_BASE("picture.custom_base", FeatureKind.CHOICE),
     /** Delete the user mode in use (stock delete_image_mode_user_setting), shown in a user mode only. */
@@ -85,7 +88,7 @@ public enum FeatureId {
      * 3D: the stock 3D modes of the model ({@link ThreeDMode} tokens, in its stock order); the small 3D tile in the
      * network slot of the card (network becomes a round button on top), its popup and the last Picture row
      */
-    PICTURE_3D("picture.3d", FeatureKind.CHOICE),
+    PICTURE_3D("picture.3d", FeatureKind.CHOICE, Trait.SKIP_SAME),
     /**
      * the user's option "Turn off DBLE in 3D" (org.lumen.aipq.ThreeDBlack), right under the 3D row, where the model has
      * 3D and DBLE: on, DBLE goes off while 3D for glasses is on (DLP-Link glasses lose their sync light when DBLE dims
@@ -125,38 +128,38 @@ public enum FeatureId {
     /** digital sound format (shared DTS rules); options */
     SOUND_FORMAT("sound.format", FeatureKind.CHOICE),
     /** inputs (wide tile, popup of the sources) */
-    INPUT("input", FeatureKind.TILE),
+    INPUT("input", FeatureKind.TILE, Trait.SETUP_GATED),
     /** Bluetooth settings: the tile opens the menu's Bluetooth page (stock Bluetooth and accessories) */
-    BLUETOOTH("bluetooth", FeatureKind.TILE),
+    BLUETOOTH("bluetooth", FeatureKind.TILE, Trait.SETUP_GATED),
     /**
      * Stock Bluetooth and accessories > Add more devices (scan_device_title): the menu's own search page, found devices
      * pair on OK. The paired devices stand under it on the page (BtPage), as stock My devices. A module row.
      */
-    BLUETOOTH_ADD("bluetooth.add", FeatureKind.SCREEN),
+    BLUETOOTH_ADD("bluetooth.add", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.WINDOW),
     /** Bluetooth absolute volume: persist.bluetooth.disableabsvol (stock more_bluetooth_switch, lumen-system BtAbsVolume) */
-    BLUETOOTH_ABS_VOLUME("bluetooth.abs_volume", FeatureKind.TOGGLE),
+    BLUETOOTH_ABS_VOLUME("bluetooth.abs_volume", FeatureKind.TOGGLE, Trait.OWN),
     /**
      * Stock Input source > the source list (signal_list): the input picker the Input tile opens (MenuController
      * SourcePage, the same on every model). A module row of every model with the Input tile.
      */
-    SOURCE_LIST("source.list", FeatureKind.SCREEN),
+    SOURCE_LIST("source.list", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.WINDOW),
     /** network settings */
-    NETWORK("network", FeatureKind.TILE),
+    NETWORK("network", FeatureKind.TILE, Trait.SETUP_GATED),
     /**
      * The Network tile's popup (variant A, 2026-11-19), stock Settings > Network order: the Connection row (the
      * network the projector is on, Ethernet first, then Wi-Fi; opens Android's network page), a line, the stock Wireless
      * Hotspot rows. Module rows
      * (lumen-system Hotspot), every model whose stock tree has the hotspot names all five.
      */
-    NETWORK_WIFI("network.wifi", FeatureKind.SCREEN),
+    NETWORK_WIFI("network.wifi", FeatureKind.SCREEN, Trait.OWN_SCREEN),
     /** the stock hotspot switch (network_ap): start or stop Android's hotspot */
-    NETWORK_HOTSPOT("network.hotspot", FeatureKind.TOGGLE),
+    NETWORK_HOTSPOT("network.hotspot", FeatureKind.TOGGLE, Trait.OWN, Trait.LOCAL_ONLY),
     /** the stock hotspot name (network_ap_ssid): the text edit screen, greyed while the hotspot is off */
-    NETWORK_HOTSPOT_NAME("network.hotspot_name", FeatureKind.SCREEN),
+    NETWORK_HOTSPOT_NAME("network.hotspot_name", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.LOCAL_ONLY),
     /** the stock hotspot password (network_ap_password): the text edit screen, greyed while the hotspot is off */
-    NETWORK_HOTSPOT_PASSWORD("network.hotspot_password", FeatureKind.SCREEN),
+    NETWORK_HOTSPOT_PASSWORD("network.hotspot_password", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.LOCAL_ONLY),
     /** the stock restore default (network_ap_reset): the first name and password again, hidden while the hotspot is off */
-    NETWORK_HOTSPOT_RESET("network.hotspot_reset", FeatureKind.ACTION),
+    NETWORK_HOTSPOT_RESET("network.hotspot_reset", FeatureKind.ACTION, Trait.OWN, Trait.LOCAL_ONLY),
     /** screen mirroring receiver (shown only when the receiver app is installed) */
     MIRRORING("mirroring", FeatureKind.TILE),
     /** game mode; options */
@@ -172,17 +175,17 @@ public enum FeatureId {
      */
     GAME_NATIVE_FPS("game.native_fps", FeatureKind.TOGGLE),
     /** projection: options auto, table, ceiling */
-    PROJECTION_MODE("projection.mode", FeatureKind.CHOICE),
+    PROJECTION_MODE("projection.mode", FeatureKind.CHOICE, Trait.SKIP_SAME, Trait.INLINE_RADIO),
     /** rear projection */
     PROJECTION_REAR("projection.rear", FeatureKind.TOGGLE),
     /** Android settings */
-    SETTINGS_SYSTEM("settings.system", FeatureKind.SCREEN),
+    SETTINGS_SYSTEM("settings.system", FeatureKind.SCREEN, Trait.LOCAL_ONLY, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** HDMI-CEC page */
-    SETTINGS_CEC("settings.cec", FeatureKind.SCREEN),
+    SETTINGS_CEC("settings.cec", FeatureKind.SCREEN, Trait.SETUP_GATED),
     /** recent apps */
-    SETTINGS_RECENTS("settings.recents", FeatureKind.SCREEN),
+    SETTINGS_RECENTS("settings.recents", FeatureKind.SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** home screen choice; options lumen, classic */
-    SETTINGS_LAUNCHER("settings.launcher", FeatureKind.CHOICE),
+    SETTINGS_LAUNCHER("settings.launcher", FeatureKind.CHOICE, Trait.CLOSE_FIRST, Trait.SETUP_GATED, Trait.SKIP_SAME),
     /** horizontal tilt of the projector, as text */
     KEYSTONE_ANGLE_H("keystone.angle_h", FeatureKind.INFO),
     /** vertical tilt of the projector, as text */
@@ -221,7 +224,7 @@ public enum FeatureId {
      */
     PICTURE_IRIS_LIGHT("picture.iris_light", FeatureKind.TOGGLE),
     /** sleep timer */
-    SETTINGS_SLEEP_TIMER("settings.sleep_timer", FeatureKind.SCREEN),
+    SETTINGS_SLEEP_TIMER("settings.sleep_timer", FeatureKind.SCREEN, Trait.CLOSE_FIRST),
     /**
      * Power On Auto Boot (stock 通电自动开机, General, Advanced, Power on/off): the projector starts by itself when the
      * mains comes on. The vendor stores it for its own boot loader; the adapter reads it with the menu and writes it
@@ -229,7 +232,7 @@ public enum FeatureId {
      */
     POWER_ON_AC("power.on_ac", FeatureKind.TOGGLE),
     /** pair the remote */
-    SETTINGS_REMOTE("settings.remote", FeatureKind.SCREEN),
+    SETTINGS_REMOTE("settings.remote", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.CLOSE_FIRST),
     /** auto keystone after the projector was moved (a row of its own where the stock lists it apart from focus) */
     KEYSTONE_ON_MOVE("keystone.on_move", FeatureKind.TOGGLE),
     /** digital zoom and shift (Play 6 zoom_and_displacement): the tile slot and keystone row of zoom, no optical claim */
@@ -243,74 +246,74 @@ public enum FeatureId {
      * General, for a device app with no Projector settings screen of its own (the X50); the Z9X, HB and Play 6 show
      * the same screen from their Projector settings, Help
      */
-    SETTINGS_LICENCES("settings.licences", FeatureKind.SCREEN),
+    SETTINGS_LICENCES("settings.licences", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.WINDOW),
     /**
      * "Send a problem report": the shared report screen of apps/core/lumen-report, the same on every projector. A
      * module screen ({@link MenuSpec#MODULE_SCREENS}): the menu opens it itself, the device adapter has no part in it
      */
-    SETTINGS_REPORT("settings.report", FeatureKind.SCREEN),
+    SETTINGS_REPORT("settings.report", FeatureKind.SCREEN, Trait.OWN_SCREEN),
     /**
      * the signal panel of apps/core/lumen-signal (2026-11-18, variant A): a round button on the card's top row
      * and a General row; each press goes card, full panel, hidden. A module screen ({@link MenuSpec#MODULE_SCREENS}):
      * the menu opens it itself, the device's part is its SignalReader and devices/&lt;c&gt;/signal.tsv
      */
-    SIGNAL_PANEL("signal.panel", FeatureKind.SCREEN),
+    SIGNAL_PANEL("signal.panel", FeatureKind.SCREEN, Trait.OWN_SCREEN),
     /**
      * "Keep the signal card on screen" (2026-11-18, for people who film the screen): the small card stays over
      * every HDMI input until the option goes off or the panel's key closes it. Off by default. A module setting
      * ({@link MenuSpec#MODULE_SETTINGS}): lumen-signal stores it, no device adapter
      */
-    SIGNAL_PIN("signal.pin", FeatureKind.TOGGLE),
+    SIGNAL_PIN("signal.pin", FeatureKind.TOGGLE, Trait.OWN),
     /**
      * How often the visible panel reads the HDMI receiver: normal (a change and every 5 s, the default) or fast (every
      * second, rare frame stutter possible). Only where the model reads the receiver (lumen-signal HDMI_FORMAT, Z9X). A
      * module setting ({@link MenuSpec#MODULE_SETTINGS})
      */
-    SIGNAL_REFRESH("signal.refresh", FeatureKind.CHOICE),
+    SIGNAL_REFRESH("signal.refresh", FeatureKind.CHOICE, Trait.OWN),
     /**
      * The sensor card of apps/core/lumen-sensors (2026-11-19: the old LumenSensors app as an overlay): a row of
      * the For developers page of All settings; each press goes card, full sheet, hidden. A module screen ({@link MenuSpec#MODULE_SCREENS})
      */
-    SENSORS_PANEL("sensors.panel", FeatureKind.SCREEN),
+    SENSORS_PANEL("sensors.panel", FeatureKind.SCREEN, Trait.OWN_SCREEN),
     /**
      * "Miracast diagnostics" on the For developers page: the receiver's state and stage report (org.lumen.miracast
      * StateProvider "state" and "diag"; it was the sink's own hidden status page) as readable rows of the menu, where
      * the image has the sink. A module screen (MirrorDiagPage).
      */
-    MIRROR_DIAG("dev.mirror_diag", FeatureKind.SCREEN),
+    MIRROR_DIAG("dev.mirror_diag", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.WINDOW),
     /** "Remote buttons": give a remote key an app or an action (apps/core/lumen-remote keys, KeyBindActivity) */
-    SETTINGS_REMOTE_KEYS("settings.remote_keys", FeatureKind.SCREEN),
+    SETTINGS_REMOTE_KEYS("settings.remote_keys", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /**
      * "Don't ask to reconnect the remote" (2026-12-15, a projector powered by a smart plug): on = the remote-lost
      * prompt never comes by itself, as stock (the default); off = lumen-remote asks when no remote came back after a
      * wake or its bond went (RemotePairing.askToReconnect). A module setting, every model with the remote module.
      */
-    SETTINGS_REMOTE_QUIET("settings.remote_quiet", FeatureKind.TOGGLE),
+    SETTINGS_REMOTE_QUIET("settings.remote_quiet", FeatureKind.TOGGLE, Trait.OWN),
     /** the stock power-on melody (IGmpf 420 / 419 on Z9X, HB and Play 6), from the old Projector settings page */
-    POWER_ON_MUSIC("power.on_music", FeatureKind.TOGGLE),
+    POWER_ON_MUSIC("power.on_music", FeatureKind.TOGGLE, Trait.OWN),
     /** the voice assistant's speech language (mic key), only where a speech recogniser exists; options system, ru, en ... */
     VOICE_LANGUAGE("voice.language", FeatureKind.CHOICE),
     /** the voice assistant speaks its answers */
     VOICE_SPEAK("voice.speak", FeatureKind.TOGGLE),
     /** the optional voice key of the assistant: a text field on its own small screen */
-    VOICE_KEY("voice.key", FeatureKind.SCREEN),
+    VOICE_KEY("voice.key", FeatureKind.SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** the interface resolution chooser (4K / 1080p, display.UiResolution), only where the image allows it */
-    SETTINGS_UI_RESOLUTION("settings.ui_resolution", FeatureKind.SCREEN),
+    SETTINGS_UI_RESOLUTION("settings.ui_resolution", FeatureKind.SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** the anonymous statistics switch (rules 2.19: the only one), hidden where nobody owns it on this unit */
-    SETTINGS_STATS("settings.stats", FeatureKind.TOGGLE),
+    SETTINGS_STATS("settings.stats", FeatureKind.TOGGLE, Trait.OWN, Trait.LOCAL_ONLY),
     /** the app's diagnostic lines (HAL state, versions) in the developer sheet of apps/core/lumen-sensors */
-    SETTINGS_DIAGNOSTICS("settings.diagnostics", FeatureKind.SCREEN),
+    SETTINGS_DIAGNOSTICS("settings.diagnostics", FeatureKind.SCREEN, Trait.CLOSE_FIRST),
     /**
      * The sound volume (the music stream, the level the remote's volume keys move): an item the quick menu editor
      * offers on every model (2026-11-18), never in the default menu. A module setting of every model
      * ({@link MenuSpec#EVERY_MODEL}): no profile names it, no device adapter
      */
-    SOUND_VOLUME("sound.volume", FeatureKind.SLIDER),
+    SOUND_VOLUME("sound.volume", FeatureKind.SLIDER, Trait.OWN, Trait.EVERY_MODEL),
     /**
      * the stock power menu's "Turn off screen" (关屏): the light goes off, sound and apps go on, the power key gives
      * it back ({@link LampOff})
      */
-    LAMP_OFF("lamp.off", FeatureKind.ACTION),
+    LAMP_OFF("lamp.off", FeatureKind.ACTION, Trait.QUICK_ONLY, Trait.CLOSE_FIRST),
     /** colour gamut (native, BT.2020, DCI-P3, BT.709, Adobe RGB: the RS30 stock picture_gamut) */
     PICTURE_GAMUT("picture.gamut", FeatureKind.CHOICE),
     /** rainbow reduction (the DLP colour wheel's rainbow effect, the RS30 stock picture_anti_rbe) */
@@ -320,7 +323,7 @@ public enum FeatureId {
      * picture_anti_rbe_mode_standard / _enhanced cells, shown while rainbow reduction is on, enhanced greyed in the
      * Boost brightness); options
      */
-    PICTURE_ANTI_RBE_MODE("picture.anti_rbe_mode", FeatureKind.CHOICE),
+    PICTURE_ANTI_RBE_MODE("picture.anti_rbe_mode", FeatureKind.CHOICE, Trait.SKIP_SAME, Trait.INLINE_RADIO),
     /** gamma curve (X50 family stock image_mode_gamma: BT.1886, ST 2084, HLG by content, or manual); options */
     PICTURE_GAMMA("picture.gamma", FeatureKind.CHOICE),
     /** manual gamma value 1.8 .. 2.6 (stock image_mode_custom_gamma, only with the manual gamma); options */
@@ -409,37 +412,37 @@ public enum FeatureId {
      */
     ZOOM_MOVE("zoom.move", FeatureKind.SCREEN),
     /** key sounds: Android's sound_effects_enabled (the stock sound page's voice_key_tone switch) */
-    SOUND_KEY_TONE("sound.key_tone", FeatureKind.TOGGLE),
+    SOUND_KEY_TONE("sound.key_tone", FeatureKind.TOGGLE, Trait.OWN),
     /**
      * the HDMI page (lumen-menu HdmiPage: switch to a newly connected device, back home when it goes, the startup
      * source, the ports), the stock signal page's signal_source_setting_auto and signal_boot_source_info: a row of All
      * settings, Input source on every model whose image has the HDMI app (org.lumen.tvinput), the HDMI-CEC page links
      * the same page. A module screen
      */
-    SETTINGS_HDMI("settings.hdmi", FeatureKind.SCREEN),
+    SETTINGS_HDMI("settings.hdmi", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.SETUP_GATED, Trait.WINDOW),
     /**
      * Android's colour correction (lumen-system ColourVision), the stock General page's colour vision row; options off and
      * the stock filters gray, red_green, green_red, blue_yellow
      */
-    SETTINGS_COLOUR_VISION("settings.colour_vision", FeatureKind.CHOICE),
+    SETTINGS_COLOUR_VISION("settings.colour_vision", FeatureKind.CHOICE, Trait.OWN),
     /** the system temperature the vendor reports, as text (the stock About page's sys_tempe row) */
     SETTINGS_TEMPERATURE("settings.temperature", FeatureKind.INFO),
     /**
      * the stock screensaver page's start now row (screen_saver_simple enter_screen_saver_text): Android's screensaver
      * (lumen-system ScreensaverStart), a module screen
      */
-    SETTINGS_SCREENSAVER_NOW("settings.screensaver_now", FeatureKind.SCREEN),
+    SETTINGS_SCREENSAVER_NOW("settings.screensaver_now", FeatureKind.SCREEN, Trait.OWN_SCREEN),
     /**
      * the stock screensaver page's start after row (screen_waiting_time_close: never, m1, m5, m10, m30, m60): Android's
      * idle time (lumen-system ScreensaverDelay), a module setting
      */
-    SETTINGS_SCREENSAVER_DELAY("settings.screensaver_delay", FeatureKind.CHOICE),
+    SETTINGS_SCREENSAVER_DELAY("settings.screensaver_delay", FeatureKind.CHOICE, Trait.OWN),
     /**
      * which screensaver shows (Lumen OS 1.1: the living sky, Gallery, Photos, the clock, each while installed as a
      * dream; Android's active dream, lumen-system ScreensaverShow / ScreensaverDreams), a module setting; the Z9X HB
      * screensaver section has the same choice (core dream/DreamPanelRows)
      */
-    SETTINGS_SCREENSAVER_SHOW("settings.screensaver_show", FeatureKind.CHOICE),
+    SETTINGS_SCREENSAVER_SHOW("settings.screensaver_show", FeatureKind.CHOICE, Trait.OWN),
     /**
      * high altitude mode: the fans run faster for thin air (the stock General advanced page high_altitude_mode switch,
      * MoreRepository.setHighAltitudeMode: SystemManager setHighAltitudeMode / getHighAltitudeMode)
@@ -466,102 +469,104 @@ public enum FeatureId {
      * the stock General row parental settings (parental_settings, data.backup.parental_settings: XGIMI Home's parent
      * page): the shared parental controls of apps/core/lumen-parental, hosted by Lumen Home. A module screen
      */
-    SETTINGS_PARENTAL("settings.parental", FeatureKind.SCREEN),
+    SETTINGS_PARENTAL("settings.parental", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.LOCAL_ONLY, Trait.WINDOW),
     /**
      * screen casting (2026-11-21: one shared feature on every model): the casting screen of the AirPlay receiver
      * app (org.lumen.airplay, action org.lumen.cast.SCREEN) with AirPlay, Miracast and DLNA. A module screen
      */
-    SETTINGS_CASTING("settings.casting", FeatureKind.SCREEN),
+    SETTINGS_CASTING("settings.casting", FeatureKind.SCREEN, Trait.OWN_SCREEN),
     /**
      * lens memory: stored zoom and lens shift positions to go back to, save, rename and delete (the X50 stock
      * lens_memory list)
      */
     ZOOM_MEMORY("zoom.memory", FeatureKind.SCREEN),
     /** how the remote focuses (the stock remote_focus_img_guide row: a picture and one sentence, nothing to set) */
-    FOCUS_GUIDE("focus.guide", FeatureKind.INFO),
+    FOCUS_GUIDE("focus.guide", FeatureKind.INFO, Trait.OWN),
     /**
      * the focus rows of the Image correction page (TITAN testers 2026-11-19, mirroring the keystone rows): auto focus
      * now and manual focus on the page itself, smart auto focus and the remote picture on this sub page of the profile
      */
-    FOCUS_SETTINGS("focus.settings", FeatureKind.PAGE),
+    FOCUS_SETTINGS("focus.settings", FeatureKind.PAGE, Trait.OWN),
     /**
      * the stock picture settings page (newsettings image_mode_setting, Professional settings): a page whose rows and
      * groups the profile gives (sections.picture, a {"page": ..., "groups": ...} row), on the models whose stock has it
      */
-    PICTURE_SETTINGS("picture.settings", FeatureKind.PAGE),
+    PICTURE_SETTINGS("picture.settings", FeatureKind.PAGE, Trait.PRO_PAGE),
     /**
      * the stock General page Advanced settings (newsettings more_setting, every XGIMI tree): the power on and off page
      * and the model's own system switches (high altitude), a page of the menu's own rows on every model
      */
-    SETTINGS_ADVANCED("settings.advanced", FeatureKind.PAGE),
+    SETTINGS_ADVANCED("settings.advanced", FeatureKind.PAGE, Trait.OWN),
     /**
      * the stock Advanced settings page Power on and off (boot_and_power_off_settings): what opens at power-on, the
      * power-on melody and power on with mains, in the stock order; a page of the menu's own rows on every model
      */
-    SETTINGS_POWER_ON_OFF("settings.power_on_off", FeatureKind.PAGE),
+    SETTINGS_POWER_ON_OFF("settings.power_on_off", FeatureKind.PAGE, Trait.OWN),
     /**
      * dynamic black level tuning (stock image_mode_vibrant_correct, right under the dynamic black switch and shown only
      * while it is on): a two-way slider, min and max in the profile (stock -40..40, 0 in the middle)
      */
     PICTURE_BLACK_TUNING("picture.black_tuning", FeatureKind.SLIDER),
     /** which side of the screen the menu sits on (General, MenuLook: left / right), a module setting of every model */
-    SETTINGS_MENU_SIDE("settings.menu_side", FeatureKind.CHOICE),
+    SETTINGS_MENU_SIDE("settings.menu_side", FeatureKind.CHOICE, Trait.OWN),
     /** the menu's size (General, MenuLook: normal / compact, more rows on a page), a module setting of every model */
-    SETTINGS_MENU_DENSITY("settings.menu_density", FeatureKind.CHOICE),
+    SETTINGS_MENU_DENSITY("settings.menu_density", FeatureKind.CHOICE, Trait.OWN),
     /**
      * "Animation speed" (General, approved 2026-12-15, TITAN Noir Max user): Android's three animation scales as one
      * choice, normal / fast / off (lumen-system AnimationSpeed); a module setting of every model.
      */
-    SETTINGS_ANIM_SPEED("settings.anim_speed", FeatureKind.CHOICE),
+    SETTINGS_ANIM_SPEED("settings.anim_speed", FeatureKind.CHOICE, Trait.OWN),
     /**
      * "No contact with Lumen servers" (General, Help; 2026-12-15, promised on AVS): one switch that stops every
      * call to Lumen's servers (statistics, problem reports, the Store, update checks, the catalogs), off by default;
      * lumen-privacy NoContact, Settings.Global lumen_no_contact. A module setting of every model.
      */
-    SETTINGS_NO_CONTACT("settings.no_contact", FeatureKind.TOGGLE),
+    SETTINGS_NO_CONTACT("settings.no_contact", FeatureKind.TOGGLE, Trait.OWN),
     /**
      * what a short press of the remote power key does (General, PowerKeyChoice: power_menu / sleep, the hold does the
      * other one; the profile's keys.power_short is the default), a module setting of every model whose app has the key
      */
-    SETTINGS_POWER_KEY("settings.power_key", FeatureKind.CHOICE),
+    SETTINGS_POWER_KEY("settings.power_key", FeatureKind.CHOICE, Trait.OWN),
     /**
      * what a short press of the remote's settings button opens (General, GearKeyChoice: quick_menu / picture, the hold
      * keeps its own action; the profile's keys.gear_short is the default), a module setting of every model
      */
-    SETTINGS_GEAR_KEY("settings.gear_key", FeatureKind.CHOICE),
+    SETTINGS_GEAR_KEY("settings.gear_key", FeatureKind.CHOICE, Trait.OWN),
     /** Android's language page (General, Language and time; the value is the system language), every model */
-    SETTINGS_LANGUAGE("settings.language", FeatureKind.SCREEN),
+    SETTINGS_LANGUAGE("settings.language", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** Android's date and time page (General, Language and time; the value says automatic or manual), every model */
-    SETTINGS_DATE_TIME("settings.date_time", FeatureKind.SCREEN),
+    SETTINGS_DATE_TIME("settings.date_time", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** Android's storage page (General, Storage and updates; the value is the free space), every model */
-    SETTINGS_STORAGE("settings.storage", FeatureKind.SCREEN),
+    SETTINGS_STORAGE("settings.storage", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** the system update screen (Lumen updater, Storage and updates; the value is the Lumen OS version) */
-    SETTINGS_UPDATE("settings.update", FeatureKind.SCREEN),
+    SETTINGS_UPDATE("settings.update", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.LOCAL_ONLY, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** Android's about page (General, Storage and updates; the value is the model name), every model */
-    SETTINGS_ABOUT("settings.about", FeatureKind.SCREEN),
+    SETTINGS_ABOUT("settings.about", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** the system details app (LumenInfo, For developers, System) */
-    DEV_SYSTEM_INFO("dev.system_info", FeatureKind.SCREEN),
+    DEV_SYSTEM_INFO("dev.system_info", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** ADB over network (For developers, System): the switch of Android's developer options, port 5555 */
-    DEV_NETWORK_ADB("dev.network_adb", FeatureKind.TOGGLE),
+    DEV_NETWORK_ADB("dev.network_adb", FeatureKind.TOGGLE, Trait.OWN, Trait.LOCAL_ONLY),
     /** Android's developer options page (For developers, System), every model */
-    DEV_ANDROID("dev.android", FeatureKind.SCREEN),
+    DEV_ANDROID("dev.android", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.LOCAL_ONLY, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /**
      * The picture settings of every input (TITAN user wish 2026-11-30, an option, off = stock): stock keeps every
      * picture value per input, picture mode and signal type ({@link InputCopy}). A page of the menu's own rows.
      */
-    PICTURE_INPUTS("picture.inputs", FeatureKind.PAGE),
+    PICTURE_INPUTS("picture.inputs", FeatureKind.PAGE, Trait.OWN),
     /** Same settings on all inputs: a change of a picture value goes to every input (off = stock, {@link InputCopy}). */
-    PICTURE_INPUTS_SAME("picture.inputs.same", FeatureKind.TOGGLE),
+    PICTURE_INPUTS_SAME("picture.inputs.same", FeatureKind.TOGGLE, Trait.OWN),
     /** Copy the values of this picture mode and signal type to every other input, with a question and an undo. */
-    PICTURE_INPUTS_COPY("picture.inputs.copy", FeatureKind.ACTION),
+    PICTURE_INPUTS_COPY("picture.inputs.copy", FeatureKind.ACTION, Trait.OWN),
     /** Undo the last copy: every input gets back the values it had before it (shown only while there is one). */
-    PICTURE_INPUTS_UNDO("picture.inputs.undo", FeatureKind.ACTION),
+    PICTURE_INPUTS_UNDO("picture.inputs.undo", FeatureKind.ACTION, Trait.OWN),
     /**
      * Copy into Game: the values of this picture mode and signal type go into the vendor's game picture of every input
      * (the rows that add delay and the dynamic black left out), with a question and the same undo; where the adapter
      * names the game picture while the game mode runs ({@link InputCopy#GAME}, the platform's menu layer).
      */
-    PICTURE_INPUTS_GAME("picture.inputs.game", FeatureKind.ACTION),
+    PICTURE_INPUTS_GAME("picture.inputs.game", FeatureKind.ACTION, Trait.OWN),
+    /** the original frame rate, a switch of the professional settings: the picture without added frames */
+    PICTURE_NATIVE_FPS("picture.native_fps", FeatureKind.TOGGLE),
     /** the brightness slider of {@link #PICTURE_PQ} */
     PQ_BRIGHTNESS(PICTURE_PQ, "brightness"),
     /** the contrast slider of {@link #PICTURE_PQ} */
@@ -579,11 +584,14 @@ public enum FeatureId {
     /** The slider item of a picture slider ("contrast"), else null. */
     public final String item;
 
-    FeatureId(String id, FeatureKind kind) {
+    private final Set<Trait> traits = EnumSet.noneOf(Trait.class);
+
+    FeatureId(String id, FeatureKind kind, Trait... traits) {
         this.id = id;
         this.kind = kind;
         this.parent = null;
         this.item = null;
+        Collections.addAll(this.traits, traits);
     }
 
     FeatureId(FeatureId parent, String item) {
@@ -594,9 +602,43 @@ public enum FeatureId {
     }
 
     private static final Map<String, FeatureId> BY_ID = new HashMap<>();
+    /** Names of professional settings rows that remote keys were saved with before the rows had ids. */
+    private static final Map<String, FeatureId> OLD_KEYS = new HashMap<>();
 
     static {
         for (FeatureId f : values()) BY_ID.put(f.id, f);
+        OLD_KEYS.put("white_balance", PICTURE_WB);
+        OLD_KEYS.put("color_space", PICTURE_GAMUT);
+        OLD_KEYS.put("color_opt", PICTURE_COLOR_OPT);
+        OLD_KEYS.put("color_correction", PICTURE_CC);
+        OLD_KEYS.put("gamma", PICTURE_GAMMA);
+        OLD_KEYS.put("gamma_value", PICTURE_GAMMA_INDEX);
+        OLD_KEYS.put("hdr_mapping", PICTURE_HDR_MAPPING);
+        OLD_KEYS.put("local_contrast", PICTURE_LOCAL_CONTRAST);
+        OLD_KEYS.put("dynamic_contrast", PICTURE_DYNAMIC_CONTRAST);
+        OLD_KEYS.put("dynamic_black", PICTURE_DYNAMIC_BLACK);
+        OLD_KEYS.put("native_fps", PICTURE_NATIVE_FPS);
+        OLD_KEYS.put("noise", PICTURE_NOISE);
+        // the names of the Play 6 page
+        OLD_KEYS.put("hdr", PICTURE_HDR_MAPPING);
+        OLD_KEYS.put("style", PICTURE_STYLE_FILTER);
+        OLD_KEYS.put("red_gain", PICTURE_WB2_RED_GAIN);
+        OLD_KEYS.put("green_gain", PICTURE_WB2_GREEN_GAIN);
+        OLD_KEYS.put("blue_gain", PICTURE_WB2_BLUE_GAIN);
+        OLD_KEYS.put("red_offset", PICTURE_WB2_RED_OFFSET);
+        OLD_KEYS.put("green_offset", PICTURE_WB2_GREEN_OFFSET);
+        OLD_KEYS.put("blue_offset", PICTURE_WB2_BLUE_OFFSET);
+    }
+
+    public boolean is(Trait t) { return traits.contains(t); }
+
+    /** The app or the menu handles it itself, the device adapter has no part in it. */
+    public boolean own() { return is(Trait.OWN) || is(Trait.OWN_SCREEN); }
+
+    /** The feature a remote key was given: its id, or the old name of its row; null for neither. */
+    public static FeatureId ofKey(String key) {
+        FeatureId f = of(key);
+        return f != null || key == null ? f : OLD_KEYS.get(key);
     }
 
     /** The id with this text (a catalogue id or a picture slider), or null. */

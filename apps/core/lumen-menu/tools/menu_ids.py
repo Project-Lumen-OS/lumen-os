@@ -8,7 +8,7 @@ import json
 import re
 import sys
 
-ENTRY = re.compile(r'^\s+[A-Z][A-Z0-9_]*\("([a-z0-9_.]+)", FeatureKind\.[A-Z]+\)[,;]', re.M)
+ENTRY = re.compile(r'^\s+[A-Z][A-Z0-9_]*\("([a-z0-9_.]+)", FeatureKind\.[A-Z]+[,)]', re.M)
 
 
 def ids(java):

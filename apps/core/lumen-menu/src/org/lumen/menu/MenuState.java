@@ -34,6 +34,7 @@ public final class MenuState {
     private final Map<String, Integer> tops;
     private final Signal signal;
     private final HdrFormat format;
+    private final Object source;
 
     private MenuState(Builder b) {
         values = Collections.unmodifiableMap(new TreeMap<>(b.v));
@@ -49,6 +50,7 @@ public final class MenuState {
         tops = Collections.unmodifiableMap(new TreeMap<>(b.tops));
         signal = b.signal;
         format = b.format;
+        source = b.source;
     }
 
     public static Builder builder() { return new Builder(); }
@@ -122,6 +124,12 @@ public final class MenuState {
     /** The signal format the picture page names (SDR, HDR10, HDR10+, HLG, Dolby Vision, HDR Vivid), or null when not read. */
     public HdrFormat format() { return format; }
 
+    /**
+     * What the adapter read these values from, or null: its rules ({@link ProjectorFeatures#blocked}) answer from this
+     * object of the state they are given, never from a field that may be older.
+     */
+    public Object source() { return source; }
+
     /** The values by id text. */
     public Map<String, String> asMap() { return values; }
 
@@ -133,6 +141,7 @@ public final class MenuState {
                 + (tops.isEmpty() ? "" : " tops " + tops)
                 + (signal == null ? "" : " signal " + signal.token) + (format == null ? "" : " format " + format);
     }
+
     /**
      * This state with {@code part} on top (a live update, ProjectorFeatures.Live: only the values and runtime parts
      * {@code part} names change; its hidden and disabled rows are added).
@@ -163,9 +172,9 @@ public final class MenuState {
         b.tops.putAll(part.tops);
         b.signal = part.signal != null ? part.signal : signal;
         b.format = part.format != null ? part.format : format;
+        b.source = part.source != null ? part.source : source;
         return b.build();
     }
-
 
     public static final class Builder {
         private final TreeMap<String, String> v = new TreeMap<>();
@@ -181,6 +190,7 @@ public final class MenuState {
         private final TreeMap<String, Integer> tops = new TreeMap<>();
         private Signal signal;
         private HdrFormat format;
+        private Object source;
 
         public Builder put(FeatureId feature, String value) {
             if (feature != null && value != null) v.put(feature.id, value);
@@ -278,6 +288,12 @@ public final class MenuState {
         /** One getHdrType read and the IMAX Enhanced content flag: the format the page names, the kind of Signal.of. */
         public Builder hdr(HdrFormat f, boolean imax) {
             return format(f).signal(Signal.of(f, imax));
+        }
+
+        /** The adapter's own snapshot behind these values ({@link MenuState#source}). */
+        public Builder source(Object snapshot) {
+            source = snapshot;
+            return this;
         }
 
         public MenuState build() { return new MenuState(this); }

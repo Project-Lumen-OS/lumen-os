@@ -5,6 +5,7 @@ import android.content.Context;
 import android.util.Log;
 import android.view.View;
 
+import org.lumen.menu.FeatureStore;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
@@ -31,6 +32,9 @@ import java.util.Locale;
  */
 public final class Play6Menu {
     private static final String TAG = "LumenMenu";
+    private static FeatureStore sStore;
+    /** The store the menu below was built on. */
+    private static FeatureStore sShown;
     private static MenuController sMenu;
     private static Locale sLocale;
     private static boolean sEye;
@@ -39,21 +43,32 @@ public final class Play6Menu {
 
     private Play6Menu() {}
 
+    /** The values of the projector and the one way to change them, without any view (ProjectorMenu.store on the other models). */
+    public static FeatureStore store(Context c) {
+        boolean eye = Device.hasEyeProtection();
+        if (sStore == null || eye != sEye) {
+            Context app = c.getApplicationContext();
+            sStore = AppStore.of(app, new Play6Features(app, eye));
+            sEye = eye;
+        }
+        return sStore;
+    }
+
     /** The menu, built on first use (texts follow the locale it was built in). */
     public static MenuController get(Context c) {
         Context app = c.getApplicationContext();
         Locale now = app.getResources().getConfiguration().getLocales().get(0);
-        boolean eye = Device.hasEyeProtection();
-        if (sMenu != null && (!now.equals(sLocale) || eye != sEye)) {
-            Log.i(TAG, "menu built again: " + (eye != sEye ? "eye protection " + (eye ? "available" : "gone") : "language " + now));
+        FeatureStore store = store(app);
+        if (sMenu != null && (!now.equals(sLocale) || store != sShown)) {
+            Log.i(TAG, "menu built again: " + (store != sShown ? "eye protection " + (sEye ? "available" : "gone") : "language " + now));
             sMenu.close();
             sMenu = null;
         }
         if (sMenu == null) {
-            sMenu = new MenuController(app, new Play6Features(app, eye), new Play6MenuPages(app));
+            sMenu = new MenuController(app, store.device(), new Play6MenuPages(app));
             sMenu.setScreenHold(back -> holdFor(app, back));         // an Android page opened from the menu, BACK
             sLocale = now;
-            sEye = eye;
+            sShown = store;
         }
         return sMenu;
     }
