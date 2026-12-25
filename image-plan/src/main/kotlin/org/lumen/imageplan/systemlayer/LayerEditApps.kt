@@ -152,6 +152,7 @@ internal object LayerManifest {
     private const val BOOLEAN = 0x12
     private const val VERSION_CODE = 0x0101021b
     private const val VERSION_NAME = 0x0101021c
+    private const val LEAST = 0x0101020c
 
     /** What the package says about itself. Null for an archive without a manifest, as the neutral packages of the checks are. No pinned package is one. */
     fun identity(apk: Path): PackageIdentity? {
@@ -162,6 +163,13 @@ internal object LayerManifest {
             if (tag.depth == 0 && tag.name == "manifest") found = PackageIdentity(tag.text(0, "package") ?: layerRefuse("no package name"), tag.number(VERSION_CODE, "versionCode"), tag.text(VERSION_NAME, "versionName"))
         }
         return found ?: layerRefuse("${apk.fileName}: no package name")
+    }
+
+    /** The oldest Android that a package is for, out of its [manifest]. Null if it does not say so, which means the first one. */
+    fun least(manifest: ByteArray): Int? {
+        var found: Int? = null
+        try { parse(manifest) { tag -> if (tag.name == "uses-sdk") found = tag.number(LEAST, "minSdkVersion") } } catch (_: IndexOutOfBoundsException) { layerRefuse("damaged manifest") }
+        return found
     }
 
     fun read(apk: Path, visit: (Tag) -> Unit) = try {
