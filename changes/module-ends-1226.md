@@ -1,0 +1,3 @@
+- Modules of the Store: a module whose process Android starts again within a moment keeps its new session. Before, Core could drop that one together with the old one, and of the two signs that a module has ended, on which Core takes back what it held, only one was left.
+- Modules of the Store: when another module switches 3D off, the module that had switched it on no longer counts as the one that holds it. Before, 3D that you then chose yourself could go off when the first module ended.
+- Checked by tests, not yet on a projector.

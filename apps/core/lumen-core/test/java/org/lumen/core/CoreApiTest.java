@@ -48,10 +48,12 @@ public final class CoreApiTest {
 
     static final class Store implements ModuleSettings.Store {
         final Map<String, Map<String, String>> m = new HashMap<>();
+        boolean full;
 
         @Override public Map<String, String> all(String pkg) { return new HashMap<>(m.getOrDefault(pkg, new HashMap<>())); }
 
         @Override public boolean put(String pkg, String key, String value) {
+            if (full) return false;
             m.computeIfAbsent(pkg, k -> new HashMap<>()).put(key, value);
             return true;
         }
@@ -270,5 +272,112 @@ public final class CoreApiTest {
         java.nio.file.Files.writeString(fresh, want);
         String have = java.nio.file.Files.exists(ref) ? java.nio.file.Files.readString(ref) : "";
         assertWithMessage("stale reference: cp " + fresh + " docs/architecture/LUMEN_CORE_API_REF.md").that(have).isEqualTo(want);
+    }
+
+    @Test void everySessionHasANumberOfItsOwn() {
+        Map<String, Object> token = new HashMap<>();
+        token.put(CoreProtocol.KEY_TOKEN, "t1");
+        assertThat(core.call(A, "session.open", token).get("session")).isEqualTo(1);
+        assertThat(core.call(B, "session.open", token).get("session")).isEqualTo(2);
+        assertThat(core.call(A, "session.nope", token).get(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_UNKNOWN_OP);
+    }
+
+    /** The process may end between its light and its session: the open is refused, and the light is the user's again. */
+    @Test void aModuleDeadBeforeItsSessionLosesWhatItHolds() {
+        link(A).call("light.dim", CoreProtocol.KEY_PERMILLE, 300);
+        assertThat(link(A).open("dead")).isFalse();
+        assertThat(hal.calls).containsExactly("user", "dim 300", "back").inOrder();
+    }
+
+    /**
+     * A module's process ends, and Android starts it again before the light's thread came to the undo. That is about the old process: the
+     * new session stays, or nobody would notice when this process ends too.
+     */
+    @Test void aModuleThatComesBackSoonerThanTheUndoKeepsItsNewSession() {
+        List<Runnable> light = new ArrayList<>();
+        core.goneThread(light::add);
+        link(A).open("t1");
+        deaths.kill("t1");
+        core.clientGone(CoreCalls.Caller.of(A.uid, A.pkg));            // the end of its run service says the same
+        assertThat(link(A).open("t2")).isTrue();
+        for (Runnable undo : light) undo.run();
+        light.clear();
+        assertThat(deaths.watched.keySet()).containsExactly("t2");
+        link(A).call("light.dim", CoreProtocol.KEY_PERMILLE, 300);
+        deaths.kill("t2");
+        assertThat(light).hasSize(1);
+        light.get(0).run();
+        assertThat(hal.calls).containsExactly("user", "dim 300", "back").inOrder();
+    }
+
+    /** The same for a module that lets go and begins anew at once. */
+    @Test void aModuleThatClosesAndOpensAgain() {
+        List<Runnable> light = new ArrayList<>();
+        core.goneThread(light::add);
+        link(A).open("t1");
+        link(A).close();
+        link(A).open("t2");
+        for (Runnable undo : light) undo.run();
+        assertThat(deaths.watched.keySet()).containsExactly("t2");
+    }
+
+    @Test void theSettingsOfACallerWithoutAPackage() {
+        for (String pkg : new String[] {null, ""}) {
+            CoreCalls.Caller who = new CoreCalls.Caller(true, false, "uid:10079", 10079, pkg);
+            for (String verb : new String[] {"get", "put", "remove", "all"}) {
+                assertThat(link(who).call("settings." + verb, CoreProtocol.KEY_KEY, "mode").get(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_LIMIT);
+            }
+            assertThat(link(who).call("settings.nope").get(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_UNKNOWN_OP);
+        }
+        assertThat(link(A).call("settings.nope").get(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_UNKNOWN_OP);
+        assertThat(store.m).isEmpty();
+    }
+
+    private Map<String, Object> put(String key, String value) {
+        Map<String, Object> a = new HashMap<>();
+        a.put(CoreProtocol.KEY_KEY, key);
+        a.put(CoreProtocol.KEY_VALUE, value);
+        return core.call(A, "settings.put", a);
+    }
+
+    @Test void aSettingFillsItsLimitsAndNoMore() {
+        String longest = "k".repeat(ModuleSettings.MAX_KEY), biggest = "x".repeat(ModuleSettings.MAX_VALUE);
+        assertThat(put(longest, biggest).get(CoreProtocol.KEY_OK)).isEqualTo(true);
+        assertThat(link(A).call("settings.get", CoreProtocol.KEY_KEY, longest).get(CoreProtocol.KEY_VALUE)).isEqualTo(biggest);
+        for (String bad : new String[] {null, "", longest + "k", "Big"}) {
+            assertThat(put(bad, "1").get(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_BAD_ARGS);
+            assertThat(link(A).call("settings.get", CoreProtocol.KEY_KEY, bad).get(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_BAD_ARGS);
+            assertThat(link(A).call("settings.remove", CoreProtocol.KEY_KEY, bad).get(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_BAD_ARGS);
+        }
+        assertThat(put("mode", null).get(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_BAD_ARGS);
+        assertThat(store.m.get(A.pkg).keySet()).containsExactly(longest);
+    }
+
+    /** The storage of the projector is full: the module hears it, for its settings and for its row, and no change is told. */
+    @Test void aStoreThatDoesNotTakeTheValue() {
+        store.full = true;
+        assertThat(put("mode", "cut").get(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_FAILED);
+        assertThat(rows.set(A.pkg, ROWS.row("dynamic_light"), "deep")).isFalse();
+        assertThat(events.seq()).isEqualTo(0);
+        assertThat(link(A).call("rows.nope").get(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_UNKNOWN_OP);
+    }
+
+    /** What a poll answers a module that saw everything up to {@code since}: the numbers, then whether it missed something. */
+    private String polled(Object since) {
+        Map<String, Object> r = link(A).call("events.poll", CoreProtocol.KEY_SINCE, since);
+        return r.get(CoreProtocol.KEY_SEQS) + " lost=" + r.get("lost");
+    }
+
+    @Test void aModuleHearsWhatCameAfterTheNumberItSaw() {
+        assertThat(polled(0L)).isEqualTo(" lost=false");
+        for (int k = 1; k <= 3; k++) events.post(CoreProtocol.EV_SIGNAL, "s" + k);
+        assertThat(polled(0L)).isEqualTo("1,2,3 lost=false");
+        assertThat(polled(1)).isEqualTo("2,3 lost=false");
+        assertThat(polled(3L)).isEqualTo(" lost=false");
+        assertThat(polled("1")).isEqualTo("1,2,3 lost=false");         // no number: from the beginning
+        for (int k = 4; k <= CoreEvents.KEEP + 10; k++) events.post(CoreProtocol.EV_SIGNAL, "s" + k);
+        assertThat(polled(10L)).endsWith(" lost=false");                // the oldest kept one is the next
+        assertThat(polled(9L)).endsWith(" lost=true");
+        assertThat(link(A).call("events.nope").get(CoreProtocol.KEY_ERROR)).isEqualTo(CoreProtocol.ERR_UNKNOWN_OP);
     }
 }
