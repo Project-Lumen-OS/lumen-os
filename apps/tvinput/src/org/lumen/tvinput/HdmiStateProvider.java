@@ -6,6 +6,7 @@ package org.lumen.tvinput;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
@@ -19,7 +20,8 @@ import android.util.Log;
  * (game mode, aspect ratio) and the Ultra 120 Hz refusal use both signals.
  *
  * Only {@link #call}: method "hdmi_state" -> Bundle {active: boolean, ports: int[] of open ports,
- * streams: int[] of ports whose session streams a picture (Lumen OS 1.0)}, plus per HDMI port (PortState):
+ * streams: int[] of ports whose session streams a picture (Lumen OS 1.0), announces_sessions: true, a change of "ports"
+ * is announced on {@link #SHOWN_URI} at once}, plus per HDMI port (PortState):
  * port_ids: int[] of our port inputs' ports, and for each such port n a Bundle "port_n" with, always:
  * device_state ("on" | "asleep" | "no_signal" | "disconnected" | "unknown"), input_id (the port input), label
  * (the port's label), input_state (int, TIF state of the port input), picture (boolean, a session shows a
@@ -47,6 +49,8 @@ public final class HdmiStateProvider extends ContentProvider {
     private static final String METHOD_SET_CEC = "set_cec_pref";
     private static final String METHOD_GET_HDMI = "get_hdmi_prefs";
     private static final String METHOD_SET_HDMI = "set_hdmi_pref";
+    /** Notified (ContentResolver.notifyChange) when "ports" changed (lumen-hdmiports HdmiPorts.watchShown). */
+    private static final Uri SHOWN_URI = Uri.parse(PortState.URI + "/shown");
     private static final String[] HDMI_KEYS = {Prefs.AUTO_SWITCH, Prefs.RETURN_HOME, Prefs.BACK_LEAVES};
     private static final String[] CEC_KEYS = {Prefs.CEC_ONE_TOUCH_PLAY, Prefs.CEC_CONTROL, Prefs.CEC_INTERNAL_ON_EXIT};
 
@@ -88,11 +92,24 @@ public final class HdmiStateProvider extends ContentProvider {
     }
 
     /** HdmiSession worker thread: a session got (true) or lost (false) its hardware. */
-    static void onSessionHardware(int port, boolean holds) {
+    static void onSessionHardware(Context c, int port, boolean holds) {
         synchronized (sCount) {
             if (port < 0 || port >= sCount.length) return;
             sCount[port] = Math.max(0, sCount[port] + (holds ? 1 : -1));
             Log.i(TAG, "HDMI " + port + " sessions " + sCount[port]);
+        }
+        announceShown(c);
+    }
+
+    /**
+     * The open ports changed, also when this process starts: the sessions of the one before it are gone. The projector's
+     * input switch waits for this, so it does not wait with the port states of PortState.
+     */
+    static void announceShown(Context c) {
+        try {
+            c.getContentResolver().notifyChange(SHOWN_URI, null);
+        } catch (Throwable t) {
+            Log.w(TAG, "announce: " + t);
         }
     }
 
@@ -150,6 +167,7 @@ public final class HdmiStateProvider extends ContentProvider {
         b.putBoolean("active", n > 0);
         b.putIntArray("ports", ports);
         b.putIntArray("streams", streams);
+        b.putBoolean("announces_sessions", true);
         putPortStates(b);
         return b;
     }

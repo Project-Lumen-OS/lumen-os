@@ -5,8 +5,6 @@ import android.content.Context;
 import android.hardware.hdmi.HdmiDeviceInfo;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
-import android.net.Uri;
-import android.os.Bundle;
 import android.util.Log;
 
 import org.lumen.projector.R;
@@ -31,7 +29,6 @@ import java.util.regex.Pattern;
 final class SourceInputs {
     static final String TVINPUT_PKG = "org.lumen.tvinput";
     private static final Pattern HW = Pattern.compile("/HW(\\d+)$");
-    private static final Uri STATE = Uri.parse("content://org.lumen.tvinput.hdmistate");
 
     /** Port -> input id, ascending. */
     final TreeMap<Integer, String> ids = new TreeMap<>();
@@ -95,20 +92,10 @@ final class SourceInputs {
 
     String device(int port) { return devices.get(port); }
 
-    /**
-     * The port shown right now: the first port whose org.lumen.tvinput session holds the HDMI hardware (its
-     * hdmi_state provider, "ports"), else {@link SourceCycle#HOME}. Worker thread (one binder call).
-     */
+    /** The port on screen now, else {@link SourceCycle#HOME}, also when it is not known. Worker thread. */
     static int onScreen(Context c) {
-        try {
-            if (c.getPackageManager().resolveContentProvider(STATE.getAuthority(), 0) == null) return SourceCycle.HOME;
-            Bundle b = c.getContentResolver().call(STATE, "hdmi_state", null, null);
-            int[] open = b == null ? null : b.getIntArray("ports");
-            if (open != null) for (int p : open) if (p > 0) return p;
-        } catch (Throwable t) {
-            Log.w(SourceKey.TAG, "hdmi_state: " + t);
-        }
-        return SourceCycle.HOME;
+        int[] shown = HdmiPorts.shown(c);
+        return shown == null || shown.length == 0 ? SourceCycle.HOME : shown[0];
     }
 
     /**

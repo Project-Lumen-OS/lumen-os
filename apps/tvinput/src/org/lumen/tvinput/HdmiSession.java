@@ -181,7 +181,7 @@ final class HdmiSession extends TvInputService.Session {
         boolean want = mHardware != null && !mReleased;
         if (want == mCounted) return;
         mCounted = want;
-        HdmiStateProvider.onSessionHardware(mPortId, want);
+        HdmiStateProvider.onSessionHardware(mContext, mPortId, want);
         ProjectorEvents.send(mContext, mPortId, want, "session");   // v6.2 game module (org.lumen.projector)
     }
 

@@ -78,7 +78,7 @@ final class SourcePage {
     void reload() {
         BG.execute(() -> {
             List<HdmiPort> ports = HdmiPorts.read(app);
-            int[] open = HdmiPorts.open(app);
+            int[] open = HdmiPorts.shown(app);
             MAIN.post(() -> apply(ports == null ? new ArrayList<>() : ports, open));
         });
     }

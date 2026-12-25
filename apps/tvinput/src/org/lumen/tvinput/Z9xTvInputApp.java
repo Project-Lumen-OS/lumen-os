@@ -22,6 +22,7 @@ public class Z9xTvInputApp extends Application {
         // first: the preferences files of images before the round 2 rename move to their names (LegacyPrefs)
         org.lumen.system.LegacyPrefs.migrate(this);
         Safe.run(TAG, "CrashGuard.install", () -> CrashGuard.install(this));
+        HdmiStateProvider.announceShown(this);
         boolean safeMode = false;
         try {
             safeMode = CrashGuard.checkSafeMode(this);

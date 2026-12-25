@@ -55,7 +55,7 @@ public final class InputSource {
         // the one HDMI port state (lumen-hdmiports, org.lumen.tvinput PortState): never decided here
         List<HdmiPort> ports = HdmiPorts.read(c);
         if (ports != null) {
-            int[] showing = HdmiPorts.open(c);
+            int[] showing = HdmiPorts.shown(c);
             for (HdmiPort p : ports) {
                 if (p.inputId == null || isHidden(c, tim, p.inputId)) continue;
                 Card k = new Card(Card.INPUT, p.inputId, "");
@@ -195,7 +195,7 @@ public final class InputSource {
     }
 
     private static boolean contains(int[] a, int v) {
-        for (int x : a) if (x == v) return true;
+        if (a != null) for (int x : a) if (x == v) return true;
         return false;
     }
 

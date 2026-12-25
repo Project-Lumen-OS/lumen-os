@@ -403,16 +403,4 @@ public final class CecSettings {
             return false;
         }
     }
-
-    /** HDMI ports with an open, streaming tvinput session (a picture), null = unknown. */
-    static int[] tvinputStreams(Context c) {
-        try {
-            if (c.getPackageManager().resolveContentProvider(TVINPUT_URI.getAuthority(), 0) == null) return null;
-            Bundle b = c.getContentResolver().call(TVINPUT_URI, "hdmi_state", null, null);
-            return b == null ? null : b.getIntArray("streams");
-        } catch (Throwable t) {
-            Log.w(TAG, "tvinput hdmi_state: " + t);
-            return null;
-        }
-    }
 }
