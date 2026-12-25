@@ -2,12 +2,12 @@
 
 | workflow | who starts it | where | what it does |
 |---|---|---|---|
-| [check](../.github/workflows/check.yml) | every pull request, every commit of `main` | runners of GitHub | the wrapper and the guards of the tree, every check of `image-plan` that needs no input, the host tests with their mutants |
+| [check](../.github/workflows/check.yml) | every pull request, every commit of `main` | runners of GitHub | the wrapper and the guards of the tree, every check of `image-plan` that needs no input, the host tests with their mutants, every package of every app, the tests that are scripts, and the simulations of installations and updates |
 | [image](../.github/workflows/image.yml) | a person with write access here, or a private repository by a call | the computers of the project, or your own | builds images: plan, common part, one job for each image, report |
 | [release](../.github/workflows/release.yml) | a person with write access here | runners of GitHub, which start each stage on the computers of the project | sign, release, ota, live-catalogue, each behind an approval of the owner. **Nothing is connected yet**, every stage ends with that refusal |
 | [stage](../.github/workflows/stage.yml) | only a call from the private repository of the project | the computers of the project | one stage of a release, after it has asked GitHub about the approval itself |
 
-Whoever only visits or forks this repository sees the buttons nowhere: GitHub shows them to people with write access. A pull request runs only `check`, without a cache that `main` would read. Every action is pinned by its commit, and no workflow here may write. This repository has no runner of its own and must never get one: a pull request could run its code there.
+Whoever only visits or forks this repository sees the buttons nowhere: GitHub shows them to people with write access. A pull request runs only `check`, without a cache that `main` would read. A merge waits for the jobs `tree`, `images` and `host-tests`. The last one answers for `modules`, `apps`, `suites` and `simulations`, so a new job of that kind needs a word in its `needs` and no change in the settings of GitHub. Every action is pinned by its commit, and no workflow here may write. This repository has no runner of its own and must never get one: a pull request could run its code there.
 
 ## On the computers of the project
 

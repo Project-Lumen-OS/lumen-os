@@ -55,18 +55,36 @@ fun main() {
 /**
  * check.yml asks what a pull request is asked and nothing else. It takes no word from whoever starts it, has no secret, may write nothing and runs on machines of
  * GitHub alone. A cache is only read by a pull request: whatever its code leaves there would come back into a build of main.
+ * A merge waits for the jobs [WANTED] by their names, and the last of them answers for every job that is not one of them.
  */
 private fun checkWorkflow(text: String) {
     val code = text.lines().filterNot { it.trim().startsWith("#") }.joinToString("\n")
     check("\"on\":\n  pull_request:\n  push:\n    branches: [main]\n" in code && "\npermissions:\n  contents: read\njobs:\n" in code) { "check.yml has another trigger or another permission" }
-    check(listOf("secrets", "inputs.", ": write", "pull_request_target", "self-hosted", "workflow_run").none(code::contains)) { "check.yml takes a value from outside or asks for more than it needs" }
+    // A word of the form is inputs.<name>. The file 'inputs.lock' is none.
+    check(listOf("secrets", ": write", "pull_request_target", "self-hosted", "workflow_run").none(code::contains) && !Regex("(?<!')\\binputs\\.").containsMatchIn(code)) { "check.yml takes a value from outside or asks for more than it needs" }
     val runners = Regex("runs-on: +(\\S+)").findAll(code).map { it.groupValues[1] }.toSet()
     check(runners.isNotEmpty() && runners.all { it.matches(Regex("ubuntu-\\d\\d\\.04")) }) { "check.yml runs on $runners" }
     val steps = code.split(Regex("\n      - "))
     for (step in steps.filter { "actions/cache/save@" in it }) check("github.ref == 'refs/heads/main'" in step && "github.event_name != 'pull_request'" in step) { "a pull request could write a cache" }
     check("actions/cache@" !in code) { "actions/cache writes at the end of a job whoever started it" }
-    check(":image-plan:ciPublicClone" in code && "hostTests" in code) { "check.yml does not ask for all checks" }
+    val jobs = code.substringAfter("\njobs:\n").split(Regex("(?m)^  (?=[a-z-]+:$)")).filter { it.isNotBlank() }.associateBy { it.substringBefore(':') }
+    fun asks(job: String, vararg tasks: String) = check(tasks.all { Regex("(?m)[ :]$it$").containsMatchIn(jobs[job].orEmpty()) }) { "the job $job of check.yml does not ask for ${tasks.asList()}" }
+    asks("tree", "guards")
+    asks("images", "ciPublicClone :image-plan:imageRunTest")
+    asks("modules", "hostTests")
+    asks("apps", "fetchInputs -Pinputs=framework-headers apps")
+    asks("suites", "fetchInputs -Pinputs=framework-headers hostSuites")
+    asks("simulations", "simulations")
+    for (job in listOf("suites", "simulations")) check("-PsuitesComplete=true" in jobs.getValue(job)) { "the job $job of check.yml could lose a suite unseen" }
+    check(jobs.keys.containsAll(WANTED)) { "a merge waits for $WANTED, and check.yml has ${jobs.keys}" }
+    val (gate, behind) = jobs.getValue(WANTED.last()) to jobs.keys - WANTED
+    // Without always() GitHub leaves it out when one of the others is red, and takes that for a good answer.
+    check("    needs: [${behind.joinToString(", ")}]\n    if: always()\n" in gate && "join(needs.*.result, ' ')" in gate && "test \"\$RESULTS\" = \"${behind.joinToString(" ") { "success" }}\" || " in gate) {
+        "the job ${WANTED.last()} of check.yml does not answer for $behind"
+    }
 }
+
+private val WANTED = listOf("tree", "images", "host-tests")
 
 /** Every action of every workflow by its full commit, because a tag can be moved. */
 private fun pinnedActions(place: Path) {

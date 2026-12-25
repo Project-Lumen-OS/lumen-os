@@ -8,8 +8,8 @@ Everything here runs on a computer, without a projector and, but for the suites 
 | `./gradlew hostSuites` | the tests that are scripts, but for the long ones |
 | `./gradlew checkAll` | all of it, with the mutation tests, the long suites and the checks of image-plan that need inputs |
 
-On 14 cores `check` takes two minutes the first time and one minute when nothing has changed, `hostSuites` five, `hostTests` four.
-The mutation tests of the scripts and the simulations take much longer.
+On 14 cores `check` takes two minutes the first time and one minute when nothing has changed, `hostSuites` five, `hostTests` four,
+`simulations` ten. The mutation tests of the scripts take hours.
 
 What this computer lacks for a test is named at the end with the way to get it, and that test is left out. The container has
 everything ([ENVIRONMENT.md](ENVIRONMENT.md)). Outputs go to `build/gradle`, never into a source folder.
@@ -100,5 +100,6 @@ Gradle. Every file is checked against `gradle/verification-metadata.xml`, and th
 ## On GitHub
 
 [check.yml](../.github/workflows/check.yml) asks every pull request and every commit of `main` for the guards of the tree, the
-checks of image-plan that need no input, and `hostTests`, on runners of GitHub ([CI.md](CI.md)). The reports of the tests are
-attached to the run.
+checks of image-plan that need no input, `hostTests`, `apps`, `hostSuites` and `simulations`, on runners of GitHub ([CI.md](CI.md)).
+There a suite that does not run is an error (`-PsuitesComplete=true`), unless it needs something that nobody gives out. The reports of
+the tests and the answers of the suites are attached to the run.

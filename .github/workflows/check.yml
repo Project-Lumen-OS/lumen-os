@@ -1,6 +1,7 @@
 name: check
 # What every pull request and every commit of main is asked, on fresh machines of GitHub: no secret, nothing written, no input that is not public.
 # main builds from nothing and leaves its downloads and the results of its tasks in the cache. A pull request reads them, so it is faster, and writes nothing.
+# A merge wants the jobs tree, images and host-tests by these names. The last one stands for all jobs that compile or test the modules, the apps and the tools.
 "on":
   pull_request:
   push:
@@ -65,7 +66,8 @@ jobs:
             "-PtreeRun=check-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" :image-plan:ciPublicClone :image-plan:imageRunTest
           git diff --exit-code
 
-  host-tests:
+  modules:
+    # The JUnit and Robolectric tests of the modules, and whether they see broken code.
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -112,3 +114,124 @@ jobs:
         with:
           path: ~/.gradle/caches/build-cache-1
           key: host-tests-${{ github.sha }}
+
+  apps:
+    # Every package of every app that goes into an image.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
+          restore-keys: downloads-
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: headers
+        with:
+          path: ~/.cache/lumen/inputs
+          key: headers-${{ hashFiles('inputs.lock') }}
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: github.event_name == 'pull_request'
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: apps-none
+          restore-keys: apps-
+      # The Android SDK is that of the runner, whose licence GitHub has accepted. The build compares its files with android-tools.lock.
+      - name: Every package of every app
+        shell: bash
+        run: |
+          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue --build-cache --max-workers=4 \
+            fetchInputs -Pinputs=framework-headers apps
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.headers.outputs.cache-hit != 'true'
+        with:
+          path: ~/.cache/lumen/inputs
+          key: ${{ steps.headers.outputs.cache-primary-key }}
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: apps-${{ github.sha }}
+
+  suites:
+    # The tests that are scripts: those of the updater, the installer, the tools of a release and more.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
+          restore-keys: downloads-
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/lumen/inputs
+          key: headers-${{ hashFiles('inputs.lock') }}
+      - name: The programs of the tests
+        shell: bash
+        run: bash tools/container/install.sh image sdk tests
+      # A suite that does not run here is an error, unless it wants something that nobody gives out.
+      - name: Tests that are scripts
+        shell: bash
+        run: |
+          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue --max-workers=4 -PsuitesComplete=true \
+            fetchInputs -Pinputs=framework-headers hostSuites
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: suite-logs
+          path: build/gradle/suites/log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  simulations:
+    # Whole installations and updates on made-up partitions: the boot gate, the installer of Lumen OS Live, the update packages.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
+          restore-keys: downloads-
+      - name: The programs of the tests
+        shell: bash
+        run: bash tools/container/install.sh image sdk tests
+      - name: Installations and updates
+        shell: bash
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue --max-workers=4 -PsuitesComplete=true simulations
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: simulation-logs
+          path: build/gradle/suites/log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  host-tests:
+    # GitHub takes a wanted job that was left out for a good one. So this one runs whatever becomes of the others, and is red unless all of them are green.
+    needs: [modules, apps, suites, simulations]
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: All of them are green
+        shell: bash
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "$RESULTS" = "success success success success" || { echo "::error::modules, apps, suites, simulations -> $RESULTS"; exit 1; }
