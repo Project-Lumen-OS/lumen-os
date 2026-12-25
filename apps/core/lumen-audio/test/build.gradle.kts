@@ -14,6 +14,7 @@ val src = listOf(lumen.moduleDir.resolve("src"))
 lumen.classes("main", src, *listOf("A2dpPick", "AutoPick", "BootSoundRules", "ChipKey", "ChipLevels", "ChipTable", "CodecNames", "Jack", "MediaPath",
     "OutputDevice", "OutputRules", "OutputState", "SinkOrder", "SoundbarMode", "VendorAudioEvents").map { "org/lumen/audio/$it.java" }.toTypedArray())
 lumen.androidClasses(src, "org/lumen/audio/SoundOutput.java", "org/lumen/audio/PathSwitch.java")
+sourceSets["robolectricTest"].java.srcDir(lumen.core("lumen-testkit").resolve("robolectric"))
 
 tasks.test {
     lumen.readsTree(this, "apps/core/lumen-audio/assets", "vendors/xgimi/image/always_on.rc", "devices/g0058/image/lumen_bt_roles.rc",
