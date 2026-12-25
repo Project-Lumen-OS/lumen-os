@@ -56,7 +56,7 @@ public final class PillButton extends TextView {
         setSingleLine(true);
         setEllipsize(TextUtils.TruncateAt.END);
         setGravity(Gravity.CENTER);
-        int pad = px(Theme.Space.BUTTON_PAD_H_ASK);
+        int pad = px(Theme.Space.BUTTON_PAD_H_PILL);
         setPadding(pad, 0, pad, 0);
         setMinHeight(px(Theme.Size.BUTTON_H));
         GradientDrawable quiet = pill(main ? Color.TRANSPARENT : p.pill);

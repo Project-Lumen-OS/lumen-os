@@ -102,7 +102,7 @@ final class BrandCard extends LinearLayout {
         mIcon.setLayoutParams(il);
         Ui.textSp(mTitle, mTitleStyle, Theme.Color.WHITE);
         mTitle.setMaxWidth(Ui.px(c, TEXT_MAX_W));
-        Ui.textSp(mLine, LINE, Theme.Color.WHITE_MUTED_INPUT);
+        Ui.textSp(mLine, LINE, Theme.Color.WHITE_MUTED);
         mLine.setMaxWidth(Ui.px(c, TEXT_MAX_W));
     }
 

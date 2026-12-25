@@ -171,7 +171,7 @@ public final class SubtitleMaskActivity extends ToolActivity {
 
         MaskView(Context c) {
             super(c);
-            fill.setColor(Theme.Color.BLACK_SCRIM_X50);
+            fill.setColor(Theme.Color.BLACK_SCRIM);
             line.setColor(Theme.Color.WHITE);
             line.setStyle(Paint.Style.STROKE);
             line.setStrokeWidth(Theme.Stroke.W2);

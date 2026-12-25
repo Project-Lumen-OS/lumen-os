@@ -400,7 +400,7 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
 
     /** The code / status box and the "now playing" screen over the picture (theme sizes, design px). */
     private void buildOverlays(FrameLayout root) {
-        final int white = Theme.Color.WHITE, dim = Theme.Color.WHITE_MUTED_AIRPLAY;
+        final int white = Theme.Color.WHITE, dim = Theme.Color.WHITE_MUTED;
 
         centerBox = new LinearLayout(this);
         centerBox.setOrientation(LinearLayout.VERTICAL);

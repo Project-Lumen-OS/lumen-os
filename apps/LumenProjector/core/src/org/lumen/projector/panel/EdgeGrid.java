@@ -55,7 +55,7 @@ final class EdgeGrid {
         t.setTextColor(color);
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Theme.pxf(c, size));
         t.setGravity(Gravity.CENTER);
-        t.setPadding(0, Theme.px(c, Space.LIST_PAD_PANEL), 0, Theme.px(c, Space.LIST_PAD_PANEL));
+        t.setPadding(0, Theme.px(c, Space.LIST_PAD), 0, Theme.px(c, Space.LIST_PAD));
         return t;
     }
 }

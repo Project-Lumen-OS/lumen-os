@@ -90,7 +90,7 @@ final class SignalWindow {
     private View sheet(SignalSheet s, SignalLook look, boolean popupOn, boolean held) {
         SignalText.Words t = SignalPanel.words(c);
         LinearLayout box = w.column(look);
-        box.setPadding(w.d(Theme.Space.MENU_CARD_PAD_H_OVERLAY_SHEET), w.d(Theme.Space.MENU_CARD_PAD_V_OVERLAY_BOX), w.d(Theme.Space.MENU_CARD_PAD_H_OVERLAY_SHEET), w.d(Theme.Space.MENU_CARD_PAD_V_OVERLAY_SHEET));
+        box.setPadding(w.d(Theme.Space.MENU_CARD_PAD_H_OVERLAY_SHEET), w.d(Theme.Space.MENU_CARD_PAD_V_OVERLAY_BOX), w.d(Theme.Space.MENU_CARD_PAD_H_OVERLAY_SHEET), w.d(Theme.Space.MENU_CARD_PAD_V));
         box.addView(w.text(t.get(SignalText.TITLE), TITLE, look.ink));
         box.addView(w.text(s.port, LABEL, look.mute), w.margins(0, 2, 0, 0));
         if (!s.chips.isEmpty()) box.addView(chips(s, look), w.fill(12, 0));

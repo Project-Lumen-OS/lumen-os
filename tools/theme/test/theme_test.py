@@ -58,16 +58,29 @@ class GeneratorTest(unittest.TestCase):
         c = gen_theme.gen_curves(tokens())
         self.assertIn("public static final Interpolator EMPHASIZED = new PathInterpolator(0.2f, 0f, 0f, 1f);", c)
 
-    def test_roles_name_their_step(self):
+    def test_roles_name_their_step_where_steps_are_constants(self):
         t = gen_theme.gen_theme(tokens())
         self.assertIn("@ThemeDimen public static final int CARD = 20;", t)
-        self.assertIn("(= R20)", t)
+        self.assertIn("(= MS160)", t)
+        self.assertNotIn("(= R20)", t)
 
-    def test_text_roles_are_text_styles_of_steps(self):
+    def test_a_number_has_no_second_name(self):
+        """Type, Space, Radius and Alpha have only roles, so a screen cannot write 24 as S24."""
         t = gen_theme.gen_theme(tokens())
-        self.assertIn("public static final TextStyle CAPTION = new TextStyle(Type.T", t)
-        self.assertNotIn("public static final int CAPTION", t.split("class Weight")[1].split("class Radius")[0])
-        self.assertRegex(t, r"public static final TextStyle MENU_LABEL_\w+ = new TextStyle\(Type\.T\d+, Weight\.\w+")
+        self.assertNotRegex(t, r"static final \w+ (?:T|S|R|L|TRACK)\d")
+        self.assertNotRegex(t, r"static final \w+ (?:WHITE_|BLACK_)?A\d\d ")
+        self.assertRegex(t, r"public static final TextStyle CAPTION = new TextStyle\(\d+, Weight\.\w+")
+
+    def test_every_role_and_variant_has_a_user(self):
+        """A value whose screen has gone goes too."""
+        tok, seen = tokens(), json.dumps(tokens()["xml"])
+        for rel in scan.files(ROOT):
+            seen += scan.strip_java_comments(scan.read(ROOT, rel)) if rel.endswith(".java") else ""
+        words = set(re.findall(r"[A-Z][A-Z0-9_]+", seen))
+        for key in ("text", "alpha", "radius", "stroke", "space", "size"):
+            for v in tok[key]["roles"] + tok[key].get("variants", []):
+                names = [v[0]] + ["%s_%s" % (b, v[0]) for b in (v[-1].get("ladder", []) if isinstance(v[-1], dict) else [])]
+                self.assertTrue(words & set(names), "nobody uses the %s %s: remove it from tokens.json" % (key, v[0]))
 
     def test_unify_gives_every_variant_its_role(self):
         tok = tokens()
@@ -122,7 +135,7 @@ class GeneratorTest(unittest.TestCase):
         for v in tok["text"]["variants"]:                    # unifying spacing leaves the text as it is
             self.assertNotEqual(st[v[0]].key(), st[v[1]].key(), v[0])
         r = next(r for r in tok["space"]["roles"] if not isinstance(r[1], dict) and float(r[1]) == int(r[1]))
-        tok["space"]["variants"].append([r[0] + "_HALF", r[0], r[1] + 0.5, "a half step"])
+        tok["space"]["variants"].append([r[0] + "_HALF", r[0], r[1] + 4.5, "a half step"])
         t = gen_theme.gen_theme(tok)                           # unified onto an int role, the float stays a float
         self.assertIn("public static final float %s_HALF = %s;" % (r[0], gen_theme.jnum(r[1], "float")), t)
 
@@ -132,9 +145,14 @@ class GeneratorTest(unittest.TestCase):
             t["space"]["variants"].append([r[0] + "_COPY", r[0], r[1], "a copy"])
         self._bad(same, "a variant equal to its role")
 
+        def near(t):
+            r = next(r for r in t["space"]["roles"] if not isinstance(r[1], dict))
+            t["space"]["variants"].append([r[0] + "_COPY", r[0], r[1] + 2, "nearly the same"])
+        self._bad(near, "a variant that nobody can tell from its role")
+
         def off(t):
             r = next(r for r in t["radius"]["roles"] if not isinstance(r[1], dict))
-            t["radius"]["variants"].append(["OTHER_NAME", r[0], r[1] + 1, "x"])
+            t["radius"]["variants"].append(["OTHER_NAME", r[0], r[1] + 5, "x"])
         self._bad(off, "a variant whose name is not its role's")
 
         def nobody(t):
@@ -272,7 +290,7 @@ class ScanTest(unittest.TestCase):
         src = UI + """class A {
     void f(View v, GradientDrawable g) {
         v.setAlpha(1f);
-        v.setPadding(0, px(Theme.Space.S24), 0, 0);
+        v.setPadding(0, px(Theme.Space.CARD_PAD_V), 0, 0);
         g.setCornerRadius(px(Theme.Radius.CARD) / 2f);
     }
 }"""
@@ -391,28 +409,20 @@ class CheckTest(unittest.TestCase):
         rc, out = self.run_check()
         self.assertEqual(rc, 0, out)
 
-    def test_a_step_outside_the_theme_is_red(self):
+    def test_a_weight_outside_the_theme_is_red(self):
         self.write("g.setColor(Theme.Color.WHITE);")
         self.run_check("--update")
-        for body in ("t.setTextSize(Theme.Type.T22);", "p.setTypeface(Inter.of(c, Theme.Weight.MEDIUM, 22));",
-                     "t.setLineSpacing(0, Type.L1_45);", "Weight.BOLD + 0;", "v.setPadding(Ui.px(c, Theme.Space.S24), 0, 0, 0);",
-                     "int g = Space.S1_5 + 0;", "g.setCornerRadius(Theme.Radius.R20);", "float r = Radius.R1_5;",
-                     "v.setAlpha(Theme.Alpha.A50);", "p.setColor(Theme.Color.WHITE_A20);", "int k = Color.BLACK_A00;",
-                     "int s = org.lumen.ui.theme.Theme.Space.S24;"):
+        for body in ("p.setTypeface(Inter.of(c, Theme.Weight.MEDIUM, 22));", "Weight.BOLD + 0;"):
+            self.write(body)
+            for mode in ([], ["--strict"]):
+                rc, out = self.run_check(*mode)
+                self.assertEqual(rc, 1, body)
+                self.assertIn("take a text role", out)
+        for body in ("Ui.text(t, Theme.Text.CAPTION, c); // Weight.BOLD in a comment",
+                     "t.setTypeface(Inter.face(Type.SYSTEM, Theme.Weight.MEDIUM)); // theme: the 1.x button face"):
             self.write(body)
             rc, out = self.run_check()
-            self.assertEqual(rc, 1, body)
-            self.assertIn("category step", out)
-            rc, out = self.run_check("--strict")
-            self.assertEqual(rc, 1, body)
-        self.write("Ui.text(t, Theme.Text.CAPTION, c); int s = Theme.Text.CAPTION.size; // Type.T22 in a comment\n"
-                   "v.setPadding(Ui.px(c, Theme.Space.ROW_PAD_H), 0, 0, 0); g.setCornerRadius(Theme.Radius.CARD);\n"
-                   "v.setAlpha(Theme.Alpha.MUTED); p.setColor(Theme.Color.WHITE_TRANSPARENT); // Space.S24")
-        rc, out = self.run_check()
-        self.assertEqual(rc, 0, out)
-        self.write("t.setTypeface(Inter.face(Type.SYSTEM, Theme.Weight.MEDIUM)); // theme: the 1.x button face")
-        rc, out = self.run_check()
-        self.assertEqual(rc, 0, out)
+            self.assertEqual(rc, 0, out)
 
     def test_strict_needs_zero(self):
         rc, out = self.run_check("--strict")
@@ -442,7 +452,7 @@ class CheckTest(unittest.TestCase):
     def test_file_mode_names_the_token(self):
         rc, out = self.run_check("--file", "apps/x/src/org/x/A.java")
         self.assertEqual(rc, 0)
-        self.assertIn("-> Theme.Type.T22", out)
+        self.assertIn("-> Theme.Text.", out)
         self.assertIn("2 raw values", out)
 
     def test_suggestions(self):
@@ -551,8 +561,8 @@ class PublicModuleTest(unittest.TestCase):
         r = float(qr.split("CARD_RADIUS_DP = ", 1)[1].split(";", 1)[0])
         self.assertIn(r * 2, tok["radius"]["scale"])                        # dp = design px / 2
         self.assertIn("R%g" % (r * 2), qr)
-        ic = open(os.path.join(ROOT, "apps/core/lumen-icons/src/org/lumen/icons/Icons.java"), encoding="utf-8").read()
-        ms = int(ic.split("a.setDuration(", 1)[1].split(")", 1)[0])
+        ic = open(os.path.join(ROOT, "apps/core/lumen-icons/src/org/lumen/icons/StateIcon.java"), encoding="utf-8").read()
+        ms = int(ic.split("turn.setDuration(", 1)[1].split(")", 1)[0])
         self.assertIn(ms, tok["motion"]["ms"])
         self.assertIn("Motion.MS%d" % ms, ic)
 

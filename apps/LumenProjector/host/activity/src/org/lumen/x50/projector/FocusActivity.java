@@ -157,7 +157,7 @@ public final class FocusActivity extends GeometryActivity {
         bar.addView(right);
         TextView hint = new TextView(this);
         hint.setText(R.string.lumen_focus_chart_hint);
-        hint.setTextColor(Theme.Color.WHITE_MUTED_X50_HINT);
+        hint.setTextColor(Theme.Color.WHITE_MUTED);
         hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, Ui.sp(this, Theme.Text.HINT.size));
         hint.setPadding(dp(Theme.Space.CARD_PAD_H / 2), 0, 0, 0);
         bar.addView(hint);

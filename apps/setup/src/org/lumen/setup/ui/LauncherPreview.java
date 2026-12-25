@@ -16,7 +16,7 @@ import org.lumen.ui.theme.Theme;
  * (res/drawable*-nodpi/setup_home_preview_*.jpg).
  */
 public class LauncherPreview extends View {
-    private static final float W = 820f, GAP = Theme.Space.ITEM_GAP_SETUP_GAP;
+    private static final float W = 820f, GAP = Theme.Space.ITEM_GAP;
     private static final int BG = 0xFF202124; // theme: the stock launcher sketched in its own greys, not the Lumen look
     private static final int[] TILES = {0xFF3C4043, 0xFF5F6368, 0xFF3C4043, 0xFF4A4E52, 0xFF3C4043, 0xFF5F6368}; // theme: the stock launcher sketched in its own greys, not the Lumen look
     private static final int[] WIDE = {0xFF2D3134, 0xFF3C4043, 0xFF2D3134, 0xFF3C4043}; // theme: the stock launcher sketched in its own greys, not the Lumen look

@@ -177,7 +177,7 @@ final class WallColorWindows implements WallColorView {
         card.addView(text(R.string.lumen_wallcolor_save_title, Theme.Text.TITLE, p.ptext1));
         TextView desc = text(R.string.lumen_wallcolor_save_desc, Theme.Text.BODY, p.ptext2);
         LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(px(640), ViewGroup.LayoutParams.WRAP_CONTENT);
-        dp.topMargin = px(Theme.Space.TITLE_GAP_WALL_SAVE_ASK);
+        dp.topMargin = px(Theme.Space.TITLE_GAP);
         card.addView(desc, dp);
         Button keep = button(R.string.lumen_wallcolor_matched, () -> flow.save(true));
         Button orig = button(R.string.lumen_wallcolor_original, () -> flow.save(false));

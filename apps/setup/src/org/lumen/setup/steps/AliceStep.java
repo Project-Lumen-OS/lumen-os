@@ -83,7 +83,7 @@ public class AliceStep extends Step {
             TextView c = Ui.text(ctx(), Theme.Text.DISPLAY, Ui.TEXT);
             c.setFontFeatureSettings("'tnum'");
             c.setText(code);
-            col.addView(c, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.SECTION_GAP_SETUP_TOP));
+            col.addView(c, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.SECTION_GAP));
         }
         LinearLayout btns = Ui.hbox(ctx());
         mContinue = Ui.button(ctx(), s(R.string.action_continue), false);

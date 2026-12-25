@@ -110,7 +110,7 @@ public class RemoteStep extends Step {
         st.addView(mStatus, sl);
         col.addView(st, Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         mBody = Ui.body(ctx(), "");
-        col.addView(mBody, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_C));
+        col.addView(mBody, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP));
 
         LinearLayout btns = Ui.hbox(ctx());
         mRetry = Ui.button(ctx(), s(R.string.action_search_again), false).icon(R.drawable.lumen_ic_refresh);

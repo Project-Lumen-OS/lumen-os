@@ -54,7 +54,7 @@ final class PlayCueView extends View {
     private static final String TAG = "LumenGame";
 
     // design px (1920-wide screen, Theme.px)
-    private static final float CAP_H = 120, CAP_MIN_W = 520, CAP_MAX_W = 1040, PAD_L = Space.MENU_CARD_PAD_H_CUE_PAD_L, PAD_R = Space.MENU_CARD_PAD_H_CUE_PAD_R;
+    private static final float CAP_H = 120, CAP_MIN_W = 520, CAP_MAX_W = 1040, PAD_L = Space.MENU_CARD_PAD_H, PAD_R = Space.MENU_CARD_PAD_H_CUE_PAD_R;
     private static final float ICON = 72, ICON_GAP = Space.MENU_ICON_GAP_CUE, RING_W = Stroke.W4, BOTTOM_GAP = Space.MENU_EDGE_CUE,
             MARGIN = Space.MENU_EDGE;
     private static final float TITLE_SIZE = Text.MENU_TITLE.size, CHIP_SIZE = Text.CHIP.size, CHIP_H = 34, CHIP_PAD = Space.MENU_CHIP_PAD_H_CUE,
@@ -80,7 +80,7 @@ final class PlayCueView extends View {
     private final Paint ringTrack;
     private final Paint ring;
     private final Paint tri = Theme.fill(org.lumen.ui.theme.Theme.Color.WHITE);
-    private final Paint chipFill = Theme.fill(Color.WHITE_TINT_CUE_CHIP_FILL);
+    private final Paint chipFill = Theme.fill(Color.WHITE_TINT);
     private final Paint sweep = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint titlePaint;
     private final TextPaint chipPaint;
@@ -135,11 +135,11 @@ final class PlayCueView extends View {
         this.title = title == null ? "" : title;
         chips = chipList == null ? new String[0] : chipList.toArray(new String[0]);
 
-        capStroke = Theme.stroke(c, Color.WHITE_HAIRLINE_CUE, Stroke.W2);
+        capStroke = Theme.stroke(c, Color.WHITE_HAIRLINE, Stroke.W2);
         ringTrack = Theme.stroke(c, Color.WHITE_TRACK_CUE, RING_W);
         ring = Theme.stroke(c, Color.WHITE_INK_CUE_PLAY_CUE, RING_W);
         ring.setStrokeCap(Paint.Cap.ROUND);
-        titlePaint = Theme.text(c, Text.MENU_TITLE, Color.WHITE_INK_CUE_TITLE_PAINT);
+        titlePaint = Theme.text(c, Text.MENU_TITLE, Color.WHITE_INK);
         chipPaint = Theme.text(c, Text.CHIP, Color.WHITE_MUTED_CUE);
 
         Paint.FontMetrics fm = titlePaint.getFontMetrics();

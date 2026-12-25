@@ -24,7 +24,7 @@ public final class PaneStyle {
             PAD_BOTTOM = Theme.Space.PAGE_PAD_V_PANE_PAD_BOTTOM;
     static final int PANE_PAD_START = Theme.Space.PAGE_PAD_H_PANE_PAD_START, PANE_PAD_END = Theme.Space.PAGE_PAD_H_PANE_GUIDE_PAD_START, GAP = Theme.Space.ITEM_GAP_PANE_GAP,
             GAP_DENSE = Theme.Space.ITEM_GAP_PANE_GAP_DENSE;
-    static final int FOOT_W = 620, FOOT_BOTTOM = Theme.Space.PAGE_PAD_V_PANE_FOOT_BOTTOM, FOOT_ICON = 26, FOOT_GAP = Theme.Space.SECTION_GAP_PANE_FOOT_GAP;
+    static final int FOOT_W = 620, FOOT_BOTTOM = Theme.Space.PAGE_PAD_V_PANE_FOOT_BOTTOM, FOOT_ICON = 26, FOOT_GAP = Theme.Space.SECTION_GAP;
     /** The field's glow: centre at 30 % / 10 % of the screen, radius in design px. */
     static final float GLOW_X = 0.3f, GLOW_Y = 0.1f;
     static final int GLOW_R = 1000; // theme: the glow's reach, page geometry
@@ -54,8 +54,8 @@ public final class PaneStyle {
     static final int SECTION_TOP = Theme.Space.SECTION_GAP_PANE_SECTION_TOP, SECTION_BOTTOM = Theme.Space.SECTION_GAP_PANE_SECTION_BOTTOM, SECTION_BREAK = Theme.Space.SECTION_GAP_PANE_SECTION_BREAK;
     static final int ITEM_ICON = 32, ITEM_GAP = Theme.Space.ITEM_GAP_PANE_ITEM_GAP, ITEM_PAD_V = Theme.Space.ROW_PAD_V_PANE;
     static final int PROG_PAD_TOP = Theme.Space.PAGE_PAD_V_PANE_PROG_PAD_TOP, PROG_PAD_BOTTOM = Theme.Space.PAGE_PAD_V_PANE_PROG_PAD_BOTTOM, BAR_H = 10,
-            BAR_GAP = Theme.Space.SECTION_GAP_PANE_BAR_GAP, PROG_SUB_GAP = Theme.Space.TEXT_GAP_PANE_PROG_SUB_GAP;
-    static final int CODE_GAP = Theme.Space.SECTION_GAP_PANE_CODE_GAP, CODE_PAD_V = Theme.Space.PAGE_PAD_V, CODE_PAD_H = Theme.Space.PAGE_PAD_H_PANE_CODE_PAD_H,
+            BAR_GAP = Theme.Space.SECTION_GAP_PANE_BAR_GAP, PROG_SUB_GAP = Theme.Space.TEXT_GAP;
+    static final int CODE_GAP = Theme.Space.SECTION_GAP, CODE_PAD_V = Theme.Space.PAGE_PAD_V, CODE_PAD_H = Theme.Space.PAGE_PAD_H_PANE_CODE_PAD_H,
             CODE_RADIUS = Theme.Radius.CARD_PANE, CODE_BOTTOM = Theme.Space.SECTION_GAP_PANE_CODE_BOTTOM;
     /** Inter's open digits and single-storey a, as the mock draws every text. */
     static final String FEATURES = "'cv11', 'ss01'";

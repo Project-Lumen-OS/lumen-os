@@ -614,7 +614,7 @@ public class NetworkStep extends Step {
         PaneRow other = Ui.row(ctx(), R.drawable.lumen_ic_arrow_back, s(R.string.net_choose_other), null);
         other.setOnClickListener(x -> showList());
         rows.addView(other, rowLp());
-        v.addView(rows, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP_SETUP_PASSWORD));
+        v.addView(rows, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.ROW_GAP));
         mPw.setOnEditorActionListener((tv, actionId, ev) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_GO
                     || (ev != null && ev.getKeyCode() == KeyEvent.KEYCODE_ENTER && ev.getAction() == KeyEvent.ACTION_UP)) {

@@ -45,7 +45,7 @@ final class KeyBindView extends View {
     static final int FOCUS = DARK.pfocus, ON_FOCUS = DARK.onPfocus;
     /** The tile behind an action's icon: on a plain row, on the focused row. */
     static final int TILE = Theme.Color.TILE_1X, TILE_FOCUSED = Palette.alpha(ON_FOCUS, Theme.Alpha.TINT);
-    static final float LEFT = 160, TOP = 250, ROW_H = 88, GAP = Theme.Space.ITEM_GAP_KEYS, ROW_W = 1100, RADIUS = Theme.Radius.ROW_KEYS;
+    static final float LEFT = 160, TOP = 250, ROW_H = 88, GAP = Theme.Space.ITEM_GAP_KEYS, ROW_W = 1100, RADIUS = Theme.Radius.ROW;
     /** Start icon: a tile of ICON or a MARK centred in the same slot, so every label starts at TEXT. */
     static final float ICON = 56, MARK = 40, END_MARK = 44, VALUE_ICON = 44, SLOT = LEFT + 28, TEXT = SLOT + ICON + 24,
             END = LEFT + ROW_W - 28;

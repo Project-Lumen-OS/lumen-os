@@ -112,7 +112,7 @@ public final class LensMemoryActivity extends android.app.Activity {
         bg.setCornerRadius(dp(Theme.Radius.CARD_X50 / 2));
         card.setBackground(bg);
         TextView title = Ui.label(this, getString(R.string.lumen_m_lens_memory), Theme.Text.TITLE_X50_MEMORY, Theme.Color.WHITE);
-        title.setPadding(dp(Theme.Space.INSET_X50_TITLE / 2), 0, dp(Theme.Space.INSET_X50_TITLE / 2), dp(Theme.Space.TITLE_GAP_X50_PLACEMENT_LIST / 2));
+        title.setPadding(dp(Theme.Space.INSET_X50_TITLE / 2), 0, dp(Theme.Space.INSET_X50_TITLE / 2), dp(Theme.Space.TITLE_GAP / 2));
         card.addView(title);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);

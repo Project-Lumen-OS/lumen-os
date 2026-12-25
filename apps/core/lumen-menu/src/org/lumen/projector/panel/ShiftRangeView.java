@@ -37,7 +37,7 @@ public final class ShiftRangeView extends View {
     static final float SIZE = 520, REACH_X = 72, REACH_Y = 96, PIC_W = 290, PIC_H = 166;
     static final int AXIS = Theme.Color.WHITE_ART_SHIFT_AXIS, TICK = Theme.Color.WHITE, TICK_DIM = Theme.Color.WHITE_ART_SHIFT_TICK_DIM, OUTLINE = Theme.Color.WHITE_ART_SHIFT_OUTLINE,
             MOVING_EDGE = Theme.Color.WHITE,
-            ARROW = Theme.Color.WHITE_ART_SHIFT_ARROW, ARROW_SPENT = Theme.Color.WHITE_ART_SHIFT_ARROW_SPENT, PIC_FILL = Palette.alpha(Theme.Color.LUMEN_BLUE, Theme.Alpha.ART_SHIFT_PIC_FILL);
+            ARROW = Theme.Color.WHITE_ART_SHIFT_ARROW, ARROW_SPENT = Theme.Color.WHITE_ART_SHIFT_ARROW_SPENT, PIC_FILL = Palette.alpha(Theme.Color.LUMEN_BLUE, Theme.Alpha.ART);
     /** PICTURE: the disc (r 230 = the stock 460 scene), its grid every 23 px, the 384 x 216 panel in it. */
     static final float DISC_R = 230, GRID = 23, PANEL_W = 384, PANEL_H = 216, CROSS = 22; // theme: stock scene geometry
     static final int DISC = Theme.Color.WHITE_ART_SHIFT_DISC, GRID_LINE = Theme.Color.WHITE_ART_SHIFT_DISC,

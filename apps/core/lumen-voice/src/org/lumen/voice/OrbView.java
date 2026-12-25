@@ -297,7 +297,7 @@ public final class OrbView extends View {
             float pw = liveLayout.getWidth() + 56 * s, ph = liveLayout.getHeight() + 30 * s;
             float px = w / 2f - pw / 2f, py = r.bottom + 22 * s;
             plate.setAlpha((int) (0xB8 * liveAlpha * alpha));
-            c.drawRoundRect(px, py, px + pw, py + ph, Radius.PANEL_VOICE * s, Radius.PANEL_VOICE * s, plate);
+            c.drawRoundRect(px, py, px + pw, py + ph, Radius.PANEL * s, Radius.PANEL * s, plate);
             livePaint.setAlpha((int) (255 * liveAlpha * alpha * (liveDim ? Alpha.DIM : 1f)));
             c.save();
             c.translate(w / 2f - liveLayout.getWidth() / 2f, py + 15 * s);

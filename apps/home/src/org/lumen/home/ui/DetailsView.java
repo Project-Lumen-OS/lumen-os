@@ -43,7 +43,7 @@ public class DetailsView extends FrameLayout {
         addView(mCol, lp);
         mTitle = add(c, 0);
         mMeta = add(c, Space.SECTION_GAP_HOME_META);
-        mFacts = add(c, Space.SECTION_GAP_HOME_DETAILS);
+        mFacts = add(c, Space.SECTION_GAP);
         mBody = add(c, Space.SECTION_GAP_HOME_BODY);
         LinearLayout btns = new LinearLayout(c);
         btns.setClipChildren(false);
@@ -138,7 +138,7 @@ public class DetailsView extends FrameLayout {
             boolean f = i == mFocus;
             GradientDrawable g = new GradientDrawable();
             g.setCornerRadius(Theme.pxf(Radius.BUTTON));
-            g.setColor(f ? Theme.WHITE : Color.WHITE_ART_HOME);
+            g.setColor(f ? Theme.WHITE : Color.WHITE_ART);
             mBtn[i].setBackground(g);
             Theme.text(mBtn[i], Text.BUTTON, f ? Color.FILM_BUTTON_INK : Theme.WHITE);
             float s = f ? Focus.BUTTON : 1f;

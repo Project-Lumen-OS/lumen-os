@@ -38,7 +38,7 @@ final class ColorUniformityView extends View {
         mark.setStrokeWidth(4f); // theme: the stock uniformity test pattern
         panel.setColor(Theme.Color.SHEET_1X);
         focus.setColor(Theme.Color.LUMEN_BLUE);
-        bar.setColor(Theme.Color.WHITE_TRACK_X50);
+        bar.setColor(Theme.Color.WHITE_TRACK);
         text.setColor(Theme.Color.WHITE);
         Ui.style(c, text, Theme.Text.BODY);
         dim.set(text);

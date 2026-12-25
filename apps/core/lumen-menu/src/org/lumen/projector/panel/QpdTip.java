@@ -217,7 +217,7 @@ final class QpdTip extends View {
             p.setStyle(Paint.Style.FILL);
             r.set(bx - bw / 2, by - bh / 2, bx + bw / 2, by + bh / 2);
             p.setColor(BODY);
-            c.drawRoundRect(r, px(Theme.Radius.ART_LIVE), px(Theme.Radius.ART_LIVE), p);
+            c.drawRoundRect(r, px(Theme.Radius.ART), px(Theme.Radius.ART), p);
             p.setColor(lit ? LENS : STAND);
             c.drawCircle(bx, by - bh * 0.05f, bh * 0.28f, p);
         }
@@ -277,7 +277,7 @@ final class QpdTip extends View {
             p.setStyle(Paint.Style.FILL);
             r.set(bx - bw / 2, by - bh / 2, bx + bw / 2, by + bh / 2);
             p.setColor(BODY);
-            c.drawRoundRect(r, px(Theme.Radius.ART_LIVE), px(Theme.Radius.ART_LIVE), p);
+            c.drawRoundRect(r, px(Theme.Radius.ART), px(Theme.Radius.ART), p);
             p.setColor(LENS);
             c.drawCircle(bx, by - bh * 0.05f, bh * 0.28f, p);
             // the light bar: the laser's level, full on the left, low on the right

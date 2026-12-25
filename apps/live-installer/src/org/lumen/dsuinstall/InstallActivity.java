@@ -318,7 +318,7 @@ public class InstallActivity extends Activity {
             c.addView(Look.text(this, getString("on".equals(g) ? R.string.ready_google_on : R.string.ready_google_off), Look.LINE_TITLE,
                     Look.TEXT));
             for (int r : new int[] {R.string.what_1, R.string.what_2, R.string.what_3, R.string.what_dark})
-                c.addView(Look.text(this, IconText.bullet(getString(r), Look.TEXT, dp(Radius.ART_LIVE), dp(Space.ITEM_GAP_LIVE_CHECKED)), Look.ITEM,
+                c.addView(Look.text(this, IconText.bullet(getString(r), Look.TEXT, dp(Radius.ART), dp(Space.ITEM_GAP_LIVE_CHECKED)), Look.ITEM,
                         Look.TEXT), margins(0, dp(Space.SECTION_GAP_LIVE_DOWNLOAD), 0, 0));
             col.addView(c, full(0, dp(Space.ROW_GAP_LIVE_GOOGLE_ROW), 0, dp(Space.ROW_GAP_LIVE_GOOGLE_ROW_A)));
             if (!live) body(gateText());

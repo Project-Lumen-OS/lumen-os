@@ -520,33 +520,21 @@ def theme_api(root):
     return theme_params(read(root, r) for r in api_files(root))
 
 
-# ---------------------------------------------------------------------------------------------------------- steps
-# A numbered scale step names a value, not a use: code outside the theme takes a role (Theme.Text.X, Theme.Space.ROW_GAP,
-# Theme.Radius.CARD, Theme.Alpha.SCRIM) or a variant of one, never a step. One pattern per migrated kind; a kind
-# joins once its call sites take roles (DESIGN.md rule 1). The white / black alpha ladder steps count as alpha.
-_Q = r"(?<![\w.])(?:org\.lumen\.ui\.theme\.)?(?:Theme\.)?"
-STEP_KINDS = (
-    ("text", re.compile(r"(?<![\w.])(?:Theme\.)?(?:Type\.(?:T|L|TRACK)\d[\d_]*|Weight\.[A-Z][A-Z0-9_]*)\b")),
-    ("space", re.compile(_Q + r"Space\.S\d[\d_]*\b")),
-    ("radius", re.compile(_Q + r"Radius\.R\d[\d_]*\b")),
-    ("alpha", re.compile(_Q + r"(?:Alpha\.A\d\d|Color\.(?:WHITE|BLACK)_A\d\d)\b")),
-)
+# -------------------------------------------------------------------------------------------------------- weights
+# A weight belongs to a text role (Theme.Text.X). The weights are constants for Inter.of and the theme's own code.
+WEIGHT = re.compile(r"(?<![\w.])(?:Theme\.)?Weight\.[A-Z][A-Z0-9_]*\b")
 
 
-def steps(root, only=None):
-    """[(kind, step, rel, line, text)]: every scale step of a migrated kind written in Java outside the theme
-    package; a `// theme: <reason>` waiver keeps its line out."""
+def weights(root, only=None):
+    """[(weight, rel, line)]: every weight named in Java outside the theme package; a `// theme: <reason>` waiver keeps its
+    line out."""
     out = []
     for rel in (only if only is not None else files(root)):
         if not rel.endswith(".java"):
             continue
-        src = read(root, rel)
-        for i, line in enumerate(strip_java_comments(src).split("\n"), 1):
-            if "// theme:" in line:
-                continue
-            for kind, rx in STEP_KINDS:
-                for m in rx.finditer(line):
-                    out.append((kind, m.group(0), rel, i, src.split("\n")[i - 1].strip()))
+        for i, line in enumerate(strip_java_comments(read(root, rel)).split("\n"), 1):
+            if "// theme:" not in line:
+                out += [(m.group(0), rel, i) for m in WEIGHT.finditer(line)]
     return out
 
 

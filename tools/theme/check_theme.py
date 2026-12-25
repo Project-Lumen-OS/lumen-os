@@ -9,9 +9,8 @@
                                                     paths are listed but not counted; the ratchet still holds them)
     python3 tools/theme/check_theme.py --file PATH  the raw values of one file with the token that replaces each
 
-Every mode but --update also refuses a numbered scale step of a migrated kind (category step: Type.T22, Weight.MEDIUM,
-Space.S24, Radius.R20, Alpha.A50, Color.WHITE_A20) in code outside the theme: a screen takes a role (Theme.Text.X,
-Theme.Space.ROW_GAP) or a variant of one; a step is how tokens.json builds the roles.
+Every mode but --update also refuses a weight alone (Weight.MEDIUM) in code outside the theme: a screen takes a text role
+(Theme.Text.X), which has its weight.
 
 A value that is data, not look (a stock vendor colour code, a test pattern) carries `// theme: <reason>` on its line.
 """
@@ -36,8 +35,6 @@ STRICT_EXEMPT = {
 }
 
 
-ROLE_HINT = {"text": "Theme.Text.X", "space": "Theme.Space.ROW_GAP", "radius": "Theme.Radius.CARD",
-             "alpha": "Theme.Alpha.SCRIM, Theme.Color.WHITE_<ALPHA ROLE>"}
 # the token kinds whose steps code may not name: --file suggests their roles and variants instead
 ROLE_ONLY = (("radius", "Radius", "radius"), ("space", "Space", "spacing"), ("alpha", "Alpha", "alpha"))
 
@@ -89,14 +86,14 @@ def token_index(root):
             idx["color"].setdefault(scan.norm_color("%08X" % (v & 0xFFFFFFFF)), "Palette.%s (%s)" % (n, theme))
     for name, v, _ in tok["color"]["values"]:
         idx["color"]["#" + v[1:].upper()] = "Theme.Color." + name
-    for base in ("WHITE", "BLACK"):
+    for base, name, a in gen_theme.ladder_names(tok):
         rgb = tok["color"]["ladders"][base][1:].upper()
-        for a in tok["alpha"]["scale"]:
-            idx["color"].setdefault("#%02X%s" % (gen_theme.java_round_alpha(a), rgb),
-                                    "Theme.Color.%s_%s" % (base, gen_theme.alpha_name(a)))
+        idx["color"].setdefault("#%02X%s" % (gen_theme.java_round_alpha(a), rgb), "Theme.Color.%s_%s" % (base, name))
+    for name, _, st, _ in gen_theme.text_styles(tok):
+        idx["text_size"].setdefault(scan.norm_num(str(st.size)), "Theme.Text.%s or another text role of this size" % name)
     for a in tok["alpha"]["scale"]:
         idx["alpha"][scan.norm_num(str(a))] = "Theme.Alpha." + gen_theme.alpha_name(a)
-    for key, cls, prefix, cat in (("type", "Type", "T", "text_size"), ("radius", "Radius", "R", "radius"),
+    for key, cls, prefix, cat in (("radius", "Radius", "R", "radius"),
                                   ("stroke", "Stroke", "W", "stroke"), ("space", "Space", "S", "spacing"),
                                   ("elevation", "Elevation", "E", "elevation")):
         for v in tok[key]["scale"]:
@@ -175,11 +172,11 @@ def main(argv=None):
         return 0
     c, hits = counts(root)
     total = sum(c.values())
-    st = [s for s in scan.steps(root) if not exempt(s[2])]
-    for kind, step, f, line, _ in st:
-        print("check_theme: %s:%d: %s step %s, take a role or a variant (%s)" % (f, line, kind, step, ROLE_HINT[kind]))
-    if st and not a.update:
-        print("check_theme: RED, %d numbered steps outside the theme (category step)" % len(st))
+    alone = [w for w in scan.weights(root) if not exempt(w[1])]
+    for weight, f, line in alone:
+        print("check_theme: %s:%d: %s alone, take a text role (Theme.Text.X)" % (f, line, weight))
+    if alone and not a.update:
+        print("check_theme: RED, %d weights outside the theme" % len(alone))
         return 1
     if a.update:
         write_baseline(root, c)

@@ -10,8 +10,8 @@ import org.lumen.ui.Palette;
 import org.lumen.ui.theme.Theme;
 
 /**
- * Picture step field: the theme's field with a 120 px grid (text1 at 7 % on the light field,
- * 10 % on the dark one) and 64 px corner marks 24 px from the edges of the projection, 4 px wide, text1 at 85 %.
+ * Picture step field: the theme's field with a 120 px grid (text1 at 10 %) and 64 px corner marks 24 px from the edges of the
+ * projection, 4 px wide, text1 at 85 %.
  */
 public class GridArt extends View {
     private final Paint mLine = new Paint();
@@ -19,7 +19,7 @@ public class GridArt extends View {
 
     public GridArt(Context c) {
         super(c);
-        mLine.setColor(Palette.alpha(Ui.TEXT, Ui.P.dark ? Theme.Alpha.HAIRLINE : Theme.Alpha.HAIRLINE_SETUP_GRID_ART));
+        mLine.setColor(Palette.alpha(Ui.TEXT, Theme.Alpha.HAIRLINE));
         mLine.setStrokeWidth(Math.max(1f, Ui.pxf(Theme.Stroke.W2)));
         mMark.setColor(Palette.alpha(Ui.TEXT, Theme.Alpha.ART_SETUP));
         mMark.setStrokeWidth(Math.max(Theme.Stroke.W2, Ui.pxf(Theme.Stroke.W4)));

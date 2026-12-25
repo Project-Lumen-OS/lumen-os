@@ -422,7 +422,7 @@ final class UiResPanel extends Panel {
         row.setClickable(true);
         row.setOnClickListener(l);
         row.setBackground(pillBg(c, Theme.pxf(c, Radius.ROW_UIRES)));
-        row.setPadding(px(c, Space.ROW_PAD_H_UIRES), px(c, Space.ROW_PAD_V_UIRES_OPTION), px(c, Space.ROW_PAD_H_UIRES), px(c, Space.ROW_PAD_V_UIRES_ROW));
+        row.setPadding(px(c, Space.ROW_PAD_H_UIRES), px(c, Space.ROW_PAD_V), px(c, Space.ROW_PAD_H_UIRES), px(c, Space.ROW_PAD_V_UIRES_ROW));
         LinearLayout head = new LinearLayout(c);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);

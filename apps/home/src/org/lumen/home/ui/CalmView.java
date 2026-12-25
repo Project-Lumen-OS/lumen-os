@@ -49,8 +49,8 @@ public class CalmView extends LinearLayout {
             }
         };
         LayoutParams dp = new LayoutParams(Theme.px(6), Theme.px(6));
-        dp.setMarginStart(Theme.px(Space.ICON_GAP_HOME_B));
-        dp.setMarginEnd(Theme.px(Space.ICON_GAP_HOME_B));
+        dp.setMarginStart(Theme.px(Space.ICON_GAP));
+        dp.setMarginEnd(Theme.px(Space.ICON_GAP));
         day.addView(mDot, dp);
         mWxIcon = new ImageView(c);
         day.addView(mWxIcon, new LayoutParams(Theme.px(32), Theme.px(32)));

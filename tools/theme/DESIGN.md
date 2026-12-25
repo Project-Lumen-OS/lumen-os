@@ -39,14 +39,13 @@ screen never keeps a scale or a dp helper of its own. Text sizes are design px t
 ## Rules
 
 1. Take a ROLE (`Theme.Radius.CARD`, `Theme.Space.ROW_GAP`, `Theme.Motion.PANEL`), never a number. A role names where
-   a value is used, a step names the value itself. Two screens that mean the same thing use the same role, so changing
-   the role changes both. Text, spacing, radius and opacity are roles only: a screen names `Theme.Text.X`,
-   `Theme.Space.X`, `Theme.Radius.X`, `Theme.Alpha.X` (white or black at a role's opacity: `Theme.Color.WHITE_<ROLE>`),
-   never `Type.T22`, `Weight.MEDIUM`, `Space.S24`, `Radius.R20`, `Alpha.A50` or `Color.WHITE_A20`; those steps only
-   build the roles in tokens.json and `check_theme.py` refuses them in code (category `step`). A place whose value
-   differs from its role today is a variant of it (`Space.ROW_GAP_SETUP`, `ROLE_PLACE`, its exact value; the stock
-   copies `XGIMI`, `EYE_MASK`, `FIT_GUIDE`, `NOTIFY`, `KEYBOARD` are kept exact): ROLES.md proposes the unified value.
-   The other kinds (stroke, elevation, motion) still take a step where no role fits.
+   a value is used. Two screens that mean the same thing use the same role, so changing the role changes both. Text,
+   spacing, radius and opacity have only roles (white or black at a role's opacity: `Theme.Color.WHITE_<ROLE>`); their
+   scales stand in tokens.json. A place whose value differs from its role by more than 2 px (0.03 for an opacity) is a
+   variant of it (`Space.ROW_GAP_SETUP_A`, `ROLE_PLACE`); the stock copies `XGIMI`, `EYE_MASK`, `FIT_GUIDE`, `NOTIFY` and
+   `KEYBOARD` are kept exact. A variant goes with its place (`theme_test.py`). Fewer variants come from fewer parts drawn by
+   hand: a button is a `PillButton`, a row a `PaneRow`, a question an `Ask` (lumen-ui).
+   Stroke, elevation and motion still take a step where no role fits.
 2. Colours that follow light / dark come from the palette (`LumenTheme.palette(c).panel`); colours that are the same in
    both themes from `Theme.Color`; white or black at an opacity by its alpha role (`Theme.Color.WHITE_MUTED`); a palette
    colour at an opacity with `Palette.alpha(color, Theme.Alpha.X)`. Never `Color.rgb`, `parseColor` or a hex literal.
@@ -60,13 +59,12 @@ screen never keeps a scale or a dp helper of its own. Text sizes are design px t
    the text size unless the role names one (`opsz`). `Inter.of` reports the weight, so a glyph Inter lacks (Arabic,
    Chinese) falls back at the role's weight. Every place takes its role's value (2026-11-29: one value
    per text role). A text variant (`ROLE_PLACE`, its place and reason in tokens.json) exists only for a stock copy
-   (text.exact) or a step the role cannot be: a shrink-to-fit floor or start size (`Text.MENU_LABEL_GAME_FIT_MIN`,
-   `MENU_LABEL_QUICK_TILE_MIN`), Home's small shelf hero, the Lumen Info overlay size setting; or a place whose
+   (text.exact) or a step the role cannot be: a shrink-to-fit floor or start size (`Text.MENU_LABEL_GAME_FIT_MIN`,), Home's small shelf hero; or a place whose
    role is 30 % or more from its size today and no role of its purpose is closer (it keeps today's size until the owner
    picks a value); a text that does not
    fit gets room from its layout (wrap, a growing row), never a smaller variant. **One font scale rule**: menus, cards and panels over the picture (fixed boxes) take
    `Ui.text` / `Ui.paint` in real px and never follow the user's text size; a full screen page of reading text
-   (Home, Setup, the parental and safe mode pages, the installers, Info, the X50 1.x screens, casting) takes
+   (Home, Setup, the parental and safe mode pages, the installers, the X50 1.x screens, casting) takes
    `Ui.textSp` / `Ui.label` / `Ui.sp` / `Ui.sizeSp`, which hand the role's size to Android in sp: the same px at font
    scale 1, scaled by Android above and below it (linear at the Android TV text sizes 0.85..1.3; Android 14 bends
    sp only above 1.3). No screen keeps a clamp or a scale of its own. `ThemeApiTest` lists the sp screens.
@@ -139,10 +137,10 @@ gets a new scale step (or role), never a raw number.
 
 ## Adding a token
 
-1. Prefer an existing role or step. Add a ROLE when a new kind of use appears (name the use: `OVERLAY_TITLE`, not
-   `SIZE_26`), a STEP when only a value is missing.
+1. Prefer an existing role. Add a ROLE when a new kind of use appears (name the use: `OVERLAY_TITLE`, not `SIZE_26`), a value
+   to a scale when only that is missing.
 2. Edit `tools/theme/tokens.json`: a role is `[NAME, value, "where it is used"]` (text roles `[NAME, size, weight,
-   doc, {line, track, opsz}]` in `text.roles`; a place that differs from its role today is a `text.variants` row
+   doc, {line, track, opsz}]` in `text.roles`; a place that differs from its role is a `text.variants` row
    `[ROLE_PLACE, ROLE, size, weight, where, {..}]`, in `space` / `radius` / `alpha` / `size` a `variants` row
    `[ROLE_PLACE, ROLE, value, where]`; an alpha role or variant with `{"ladder": ["WHITE", "BLACK"]}` also writes
    `Theme.Color.WHITE_<NAME>`), names in UPPER_SNAKE. The generator refuses a role whose value is off its scale (text sizes, durations), an
@@ -160,10 +158,8 @@ translations, `strings*.xml`, `AndroidManifest.xml`, assets, libraries or the th
 raw UI value with its category. Counted (themed): colour, alpha, text_size, typeface, radius, stroke, spacing,
 elevation, motion, curve, scale, window, dimen. Reported only: size (geometry through px()/dp() no style call claims),
 tracking (letter spacing, until `TextStyle` carries it), icon_color and icon_motion (a vector icon's own drawing).
-`0`, `1` and halving are not values; a `// theme:` waiver keeps a line out. Category `step` (every mode, no
-baseline): a numbered step of a migrated kind (text: `Type.T<n>`, `Type.L<n>`, `Type.TRACK<n>`, `Weight.<X>`; spacing
-`Space.S<n>`; radius `Radius.R<n>`; opacity `Alpha.A<nn>`, `Color.WHITE_A<nn>`, `Color.BLACK_A<nn>`) in Java outside the
-theme package is red; take the role or a variant. A constant named `*_MS` is a time, never
+`0`, `1` and halving are not values; a `// theme:` waiver keeps a line out. In every mode, without a baseline, a weight alone
+(`Weight.MEDIUM`) in Java outside the theme package is red: a text role has its weight. A constant named `*_MS` is a time, never
 spacing, and a key guard, debounce, focus grace or sound time (`*_GAP_MS`, `*_GUARD_MS`, `AUDIO_FADE_MS`) is not motion.
 
 - `python3 tools/theme/check_theme.py`: the ratchet. Every file must hold exactly its count of
@@ -232,7 +228,6 @@ from tokens.json (every role, every palette field), so it never drifts from the 
 | `NIGHT_BODY` | #FFC9C1B4 | Body text on the night page: the explanation line of Home's safe mode, the projector's night sky page (interface resolution). |
 | `NIGHT_DATE` | #FFEADFCF | The screensaver's date line. |
 | `NIGHT_FOCUS` | #FFF3E3C3 | The cream focus of the parental screens. |
-| `NIGHT_ON_FOCUS` | #FF1B1613 | Text on NIGHT_FOCUS. |
 | `TEXT_1X` | #FFE8EAED | 1.x: text on the dark field (Recents). |
 | `TEXT_DIM_1X` | #FF9AA0A6 | 1.x: quiet text on the dark field. |
 | `FOCUS_TEXT_1X` | #FF0E0E0F | 1.x: text on a focused (light) pill. |
@@ -288,9 +283,8 @@ from tokens.json (every role, every palette field), so it never drifts from the 
 | `ERROR_1X` | #FFF28B82 | 1.x: a failed check or an error line (the in-Live install, the updater). |
 | `CAUTION_1X` | #FFFDD663 | 1.x: a check that passed with a remark (the in-Live install's details). |
 | `UPDATE_WARN` | #FFF6AE2D | The updater's warning line (a firmware part the update cannot check). |
-| `INFO_FOCUS` | #FF2B3B5C | Lumen Info: the focused section or row (a dark blue on the dark page). |
 
-Ladders: `Theme.Color.WHITE_Axx` and `BLACK_Axx` = white / black at every `Theme.Alpha` step (`WHITE_A20` = white at .20): they only build the named ones, code takes `Theme.Color.WHITE_<ALPHA ROLE OR VARIANT>`: `WHITE_MUTED`, `WHITE_TRANSPARENT`, `BLACK_TRANSPARENT`, `WHITE_ART`, `WHITE_HAIRLINE`, `WHITE_INK`, `BLACK_SCRIM`, `BLACK_SHADOW`, `WHITE_TINT`, `WHITE_TRACK`, `BLACK_TRACK`, `WHITE_ART_CORNER_DOT`, `WHITE_ART_CORNER_LINE`, `WHITE_ART_EDIT_ICON`, `WHITE_ART_GAME_AIM_ROWS`, `WHITE_ART_GAME_AIM_ROWS_A`, `WHITE_ART_GAME_AIM_ROWS_B`, `WHITE_ART_GAME_AIM_ROWS_FILL`, `WHITE_ART_GAME_FILL`, `WHITE_ART_GAME_GM_OVERLAYS`, `WHITE_ART_GAME_OPTION_ROW`, `WHITE_ART_GAME_T_VALUE`, `WHITE_ART_HOME`, `WHITE_ART_LIST_QPD_STYLE`, `WHITE_ART_LIST_RIGHT`, `WHITE_ART_SHIFT_ARROW`, `WHITE_ART_SHIFT_ARROW_SPENT`, `WHITE_ART_SHIFT_AXIS`, `WHITE_ART_SHIFT_DIGITAL_FILL`, `WHITE_ART_SHIFT_DISC`, `WHITE_ART_SHIFT_DISC_EDGE`, `WHITE_ART_SHIFT_OUTLINE`, `WHITE_ART_SHIFT_PANEL_EDGE`, `WHITE_ART_SHIFT_PANEL_FILL`, `WHITE_ART_SHIFT_TICK_DIM`, `WHITE_ART_TIP_PICTURE_MODES`, `BLACK_ART_TIP_PICTURE_MODES`, `WHITE_ART_TIP_ROOM`, `WHITE_ART_ZOOM_TAB_OFF`, `BLACK_ART_ZOOM_TAB_ON`, `WHITE_GLOW_VOICE_A`, `WHITE_GLOW_VOICE_B`, `WHITE_HAIRLINE_CUE`, `BLACK_HAIRLINE_FIT_GUIDE`, `WHITE_HAIRLINE_GAME`, `WHITE_HAIRLINE_HOME`, `WHITE_HAIRLINE_POWER`, `WHITE_HAIRLINE_VOICE`, `WHITE_INK_CUE_PLAY_CUE`, `WHITE_INK_CUE_TITLE_PAINT`, `BLACK_INK_FIT_GUIDE`, `WHITE_INK_HOME`, `WHITE_MUTED_AIRPLAY`, `WHITE_MUTED_CUE`, `WHITE_MUTED_DREAM`, `BLACK_MUTED_FIT_GUIDE_CARD`, `BLACK_MUTED_FIT_GUIDE_DESC`, `WHITE_MUTED_GAME_TILE`, `WHITE_MUTED_GAME_T_SHIFT`, `WHITE_MUTED_HOME_A`, `WHITE_MUTED_HOME_B`, `WHITE_MUTED_HOME_C`, `WHITE_MUTED_HOME_EYEBROW_TEXT`, `WHITE_MUTED_HOME_THEME`, `WHITE_MUTED_HOME_THEME_A`, `WHITE_MUTED_INPUT`, `WHITE_MUTED_MIRACAST`, `WHITE_MUTED_PANEL_TEXT_FOCUSED_DIM`, `BLACK_MUTED_PANEL_TEXT_FOCUSED_DIM`, `WHITE_MUTED_PANEL_THEME`, `WHITE_MUTED_VOICE`, `WHITE_MUTED_X50_HINT`, `WHITE_MUTED_X50_MASK`, `BLACK_SCRIM_FIELD`, `BLACK_SCRIM_FILES_BAR`, `BLACK_SCRIM_GAME_CONFIRM`, `BLACK_SCRIM_GAME_SHADE`, `BLACK_SCRIM_GAME_SHADE_A`, `BLACK_SCRIM_GAME_SHIFT`, `BLACK_SCRIM_HOME_CONTEXT_PANEL`, `BLACK_SCRIM_HOME_D`, `BLACK_SCRIM_HOME_TOP_SCRIM`, `BLACK_SCRIM_POWER_A`, `BLACK_SCRIM_POWER_B`, `BLACK_SCRIM_RECENTS`, `BLACK_SCRIM_UPDATER`, `BLACK_SCRIM_X50`, `BLACK_SHADOW_FILES`, `BLACK_SHADOW_GAME`, `BLACK_SHADOW_HOME_CLOCK`, `BLACK_SHADOW_HOME_META`, `BLACK_SHADOW_HOME_STILL`, `BLACK_SHADOW_HOME_TITLE`, `BLACK_SHADOW_PANEL`, `BLACK_SHADOW_QPD`, `BLACK_SHADOW_SLIDER`, `WHITE_TINT_CUE_A`, `WHITE_TINT_CUE_CHIP_FILL`, `WHITE_TINT_GAME_CHIP`, `WHITE_TINT_HOME_BUTTON_FOCUS`, `WHITE_TINT_HOME_STILL`, `WHITE_TINT_KEYBOARD`, `WHITE_TINT_LANGUAGES`, `WHITE_TINT_OVERLAY_SIGNAL_LOOK`, `WHITE_TINT_X50`, `WHITE_TRACK_CUE`, `WHITE_TRACK_HOME_OFF`, `WHITE_TRACK_HOME_OFF_A`, `WHITE_TRACK_LANGUAGES_SWITCH_FOCUSED`, `WHITE_TRACK_LANGUAGES_SWITCH_OFF`, `WHITE_TRACK_PANEL_SIZE_BAR`, `BLACK_TRACK_PANEL_THEME`, `WHITE_TRACK_PANEL_TRACK`, `WHITE_TRACK_QPD_RAIL_CIRCLE_FOCUSED`, `WHITE_TRACK_QPD_SWITCH_ON_FOCUSED`, `WHITE_TRACK_X50`.
+White or black at the opacity of an alpha role or variant, `Theme.Color.WHITE_<ALPHA ROLE OR VARIANT>`: `WHITE_MUTED`, `WHITE_TRANSPARENT`, `BLACK_TRANSPARENT`, `WHITE_ART`, `WHITE_HAIRLINE`, `WHITE_INK`, `BLACK_SCRIM`, `BLACK_SHADOW`, `WHITE_TINT`, `WHITE_TRACK`, `BLACK_TRACK`, `WHITE_ART_CORNER_DOT`, `WHITE_ART_CORNER_LINE`, `WHITE_ART_EDIT_ICON`, `WHITE_ART_GAME_AIM_ROWS`, `WHITE_ART_GAME_AIM_ROWS_A`, `WHITE_ART_GAME_AIM_ROWS_B`, `WHITE_ART_GAME_AIM_ROWS_FILL`, `WHITE_ART_GAME_FILL`, `WHITE_ART_GAME_GM_OVERLAYS`, `WHITE_ART_GAME_OPTION_ROW`, `WHITE_ART_GAME_T_VALUE`, `WHITE_ART_LIST_QPD_STYLE`, `WHITE_ART_LIST_RIGHT`, `WHITE_ART_SHIFT_ARROW`, `WHITE_ART_SHIFT_ARROW_SPENT`, `WHITE_ART_SHIFT_AXIS`, `WHITE_ART_SHIFT_DIGITAL_FILL`, `WHITE_ART_SHIFT_DISC`, `WHITE_ART_SHIFT_DISC_EDGE`, `WHITE_ART_SHIFT_OUTLINE`, `WHITE_ART_SHIFT_PANEL_EDGE`, `WHITE_ART_SHIFT_PANEL_FILL`, `WHITE_ART_SHIFT_TICK_DIM`, `WHITE_ART_TIP_PICTURE_MODES`, `BLACK_ART_TIP_PICTURE_MODES`, `WHITE_ART_TIP_ROOM`, `WHITE_ART_ZOOM_TAB_OFF`, `BLACK_ART_ZOOM_TAB_ON`, `WHITE_GLOW_VOICE_A`, `WHITE_GLOW_VOICE_B`, `BLACK_HAIRLINE_FIT_GUIDE`, `WHITE_HAIRLINE_GAME`, `WHITE_HAIRLINE_POWER`, `WHITE_HAIRLINE_VOICE`, `WHITE_INK_CUE_PLAY_CUE`, `BLACK_INK_FIT_GUIDE`, `WHITE_MUTED_CUE`, `WHITE_MUTED_DREAM`, `BLACK_MUTED_FIT_GUIDE_CARD`, `BLACK_MUTED_FIT_GUIDE_DESC`, `WHITE_MUTED_GAME_TILE`, `WHITE_MUTED_HOME_A`, `WHITE_MUTED_HOME_B`, `WHITE_MUTED_HOME_C`, `WHITE_MUTED_HOME_EYEBROW_TEXT`, `WHITE_MUTED_HOME_THEME`, `WHITE_MUTED_HOME_THEME_A`, `WHITE_MUTED_MIRACAST`, `WHITE_MUTED_PANEL_TEXT_FOCUSED_DIM`, `BLACK_MUTED_PANEL_TEXT_FOCUSED_DIM`, `WHITE_MUTED_PANEL_THEME`, `WHITE_MUTED_VOICE`, `WHITE_MUTED_X50_MASK`, `BLACK_SCRIM_FIELD`, `BLACK_SCRIM_FILES_BAR`, `BLACK_SCRIM_GAME_CONFIRM`, `BLACK_SCRIM_GAME_SHADE`, `BLACK_SCRIM_GAME_SHADE_A`, `BLACK_SCRIM_GAME_SHIFT`, `BLACK_SCRIM_HOME_CONTEXT_PANEL`, `BLACK_SCRIM_HOME_D`, `BLACK_SCRIM_HOME_TOP_SCRIM`, `BLACK_SCRIM_POWER_A`, `BLACK_SCRIM_POWER_B`, `BLACK_SCRIM_RECENTS`, `BLACK_SCRIM_UPDATER`, `BLACK_SHADOW_FILES`, `BLACK_SHADOW_GAME`, `BLACK_SHADOW_HOME_CLOCK`, `BLACK_SHADOW_HOME_META`, `BLACK_SHADOW_HOME_STILL`, `BLACK_SHADOW_HOME_TITLE`, `BLACK_SHADOW_PANEL`, `BLACK_SHADOW_QPD`, `BLACK_SHADOW_SLIDER`, `WHITE_TINT_CUE_A`, `WHITE_TINT_GAME_CHIP`, `WHITE_TINT_HOME_BUTTON_FOCUS`, `WHITE_TINT_HOME_STILL`, `WHITE_TINT_KEYBOARD`, `WHITE_TINT_LANGUAGES`, `WHITE_TINT_X50`, `WHITE_TRACK_CUE`, `WHITE_TRACK_HOME_OFF_A`, `WHITE_TRACK_LANGUAGES_SWITCH_FOCUSED`, `WHITE_TRACK_LANGUAGES_SWITCH_OFF`, `BLACK_TRACK_PANEL_THEME`, `WHITE_TRACK_PANEL_TRACK`, `WHITE_TRACK_QPD_RAIL_CIRCLE_FOCUSED`, `WHITE_TRACK_QPD_SWITCH_ON_FOCUSED`.
 
 ### Palette (follows the light / dark theme: `LumenTheme.palette(context)`)
 
@@ -384,182 +378,160 @@ XML: the colours listed in the `apps/core/lumen-ui/res/values/lumen_tokens.xml` 
 | `SURFACE` |  | 0.98 | A see-through page, panel or card: a little of what is under it shows. |
 | `TINT` |  | 0.12 | A light fill of a colour behind an item: picked, selected, a chip, a status pill, an idle button. |
 | `TRACK` |  | 0.3 | The off part of a switch, slider, bar or ring. |
-| `ART_CORNER_DOT` | `ART` | 0.8 | CornerView:28 |
-| `ART_CORNER_LINE` | `ART` | 0.6 | CornerView:28 |
-| `ART_EDIT_ICON` | `ART` | 0.25 | QuickEditSheet:500 |
-| `ART_EDIT_PREVIEW` | `ART` | 0.42 | QuickEditSheet:406,423 |
-| `ART_GAME_AIM_ROWS` | `ART` | 0.06 | GmView:958 |
-| `ART_GAME_AIM_ROWS_A` | `ART` | 0.55 | GmView:960 |
-| `ART_GAME_AIM_ROWS_B` | `ART` | 0.95 | GmView:939 |
-| `ART_GAME_AIM_ROWS_FILL` | `ART` | 0.75 | GmView:977 |
-| `ART_GAME_FILL` | `ART` | 0.08 | GmView:986 |
-| `ART_GAME_GM_OVERLAYS` | `ART` | 0.5 | GmOverlays:57 |
-| `ART_GAME_OPTION_ROW` | `ART` | 0.45 | GmView:909 |
-| `ART_GAME_T_VALUE` | `ART` | 0.85 | GmView:997,1000 |
-| `ART_HOME` | `ART` | 0.18 | DetailsView:141 |
-| `ART_KEYSTONE` | `ART` | 0.35 | AkWarpView:239 |
-| `ART_LIST_QPD_STYLE` | `ART` | 0.5 | QpdRowFrame:626 |
-| `ART_LIST_RIGHT` | `ART` | 0.35 | QpdRowFrame:626 |
-| `ART_SETUP` | `ART` | 0.85 | GridArt:24 |
-| `ART_SHIFT_ARROW` | `ART` | 0.9 | ShiftRangeView:28 |
-| `ART_SHIFT_ARROW_SPENT` | `ART` | 0.25 | ShiftRangeView:28 |
-| `ART_SHIFT_AXIS` | `ART` | 0.35 | ShiftRangeView:27 |
-| `ART_SHIFT_DIGITAL_FILL` | `ART` | 0.16 | ShiftRangeView:42 |
-| `ART_SHIFT_DISC` | `ART` | 0.08 | ShiftRangeView:41 |
-| `ART_SHIFT_DISC_EDGE` | `ART` | 0.35 | ShiftRangeView:41 |
-| `ART_SHIFT_OUTLINE` | `ART` | 0.4 | ShiftRangeView:27 |
-| `ART_SHIFT_PANEL_EDGE` | `ART` | 0.6 | ShiftRangeView:42 |
-| `ART_SHIFT_PANEL_FILL` | `ART` | 0.08 | ShiftRangeView:42 |
-| `ART_SHIFT_PIC_FILL` | `ART` | 0.18 | ShiftRangeView:28 |
-| `ART_SHIFT_TICK_DIM` | `ART` | 0.3 | ShiftRangeView:27 |
-| `ART_SHIFT_UNKNOWN` | `ART` | 0.5 | ShiftRangeView:195 |
-| `ART_TIP_PICTURE_MODES` | `ART` | 0.4 | QpdTip:32,194 |
-| `ART_TIP_ROOM` | `ART` | 0.08 | QpdTip:31 |
-| `ART_VOICE_WAVES` | `ART` | 0.3 | OrbView:346 |
-| `ART_VOICE_WAVES_A` | `ART` | 0.5 | OrbView:346 |
-| `ART_VOICE_WAVES_B` | `ART` | 0.85 | OrbView:338 |
-| `ART_ZOOM_TAB_OFF` | `ART` | 0.5 | ZoomStage:50 |
-| `ART_ZOOM_TAB_ON` | `ART` | 0.9 | ZoomStage:49 |
-| `CARD_OVER_VIDEO_INFO` | `CARD_OVER_VIDEO` | 0.8 | OverlayView:38 |
-| `CARD_OVER_VIDEO_INPUT` | `CARD_OVER_VIDEO` | 0.9 | BrandCard:64, PlugTipWindow:173 |
-| `DIM_KEYBOARD` | `DIM` | 0.1 | RecognizerView:225 (kept exact) |
-| `DIM_REMOTE` | `DIM` | 0.25 | RemotePrompt:329 |
-| `DIM_SETUP_BUSY` | `DIM` | 0.45 | Pill:56, Row:149, Tile:65 |
-| `DIM_SETUP_LOST` | `DIM` | 0.55 | RemoteArt:68 |
-| `DIM_SKY` | `DIM` | 0.45 | SkyDreamService:47 |
-| `DIM_TILE` | `DIM` | 0.4 | QpdTile:142 |
-| `GLOW_HOME_SHOWCASE` | `GLOW` | 0.08 | TileView:285 |
-| `GLOW_HOME_SHOWCASE_A` | `GLOW` | 0.14 | TileView:285 |
-| `GLOW_HOME_SHOWCASE_B` | `GLOW` | 0.22 | TileView:286 |
-| `GLOW_HOME_SHOWCASE_C` | `GLOW` | 0.28 | TileView:285 |
-| `GLOW_HOME_SHOWCASE_D` | `GLOW` | 0.3 | TileView:286 |
-| `GLOW_HOME_SHOWCASE_E` | `GLOW` | 0.5 | TileView:286 |
-| `GLOW_HOME_SHOWCASE_F` | `GLOW` | 0.55 | TileView:286 |
-| `GLOW_VOICE_A` | `GLOW` | 0.15 | OrbView:70 |
-| `GLOW_VOICE_B` | `GLOW` | 0.8 | OrbView:74 |
-| `HAIRLINE_CUE` | `HAIRLINE` | 0.12 | PlayCueView:138 |
-| `HAIRLINE_FIT_GUIDE` | `HAIRLINE` | 0.4 | CurtainAlignOverlay:165,184 (kept exact) |
-| `HAIRLINE_GAME` | `HAIRLINE` | 0.5 | GmView:581 |
-| `HAIRLINE_HOME` | `HAIRLINE` | 0.07 | TileView:483 |
-| `HAIRLINE_POWER` | `HAIRLINE` | 0.14 | RoundTile:63 |
-| `HAIRLINE_SETUP_FIELD_LINE` | `HAIRLINE` | 0.8 | Ui:78 |
-| `HAIRLINE_SETUP_GRID_ART` | `HAIRLINE` | 0.07 | GridArt:22 |
-| `HAIRLINE_SETUP_LINE` | `HAIRLINE` | 0.14 | Ui:75 |
-| `HAIRLINE_SETUP_THEME_PREVIEW` | `HAIRLINE` | 0.35 | ThemePreview:42 |
-| `HAIRLINE_VOICE` | `HAIRLINE` | 0.2 | OrbView:100 |
-| `INK_CUE_PLAY_CUE` | `INK` | 0.85 | PlayCueView:140 |
-| `INK_CUE_TITLE_PAINT` | `INK` | 0.95 | PlayCueView:142 |
-| `INK_FIT_GUIDE` | `INK` | 0.9 | CurtainAlignOverlay:126 (kept exact) |
-| `INK_HOME` | `INK` | 0.9 | TileView:383,450 |
-| `MUTED_AIRPLAY` | `MUTED` | 0.7 | MirrorActivity:403 |
-| `MUTED_CUE` | `MUTED` | 0.8 | PlayCueView:143 |
-| `MUTED_DREAM` | `MUTED` | 0.55 | ClockView:83,84 |
-| `MUTED_FIT_GUIDE_CARD` | `MUTED` | 0.4 | CurtainAlignOverlay:132 (kept exact) |
-| `MUTED_FIT_GUIDE_DESC` | `MUTED` | 0.5 | CurtainAlignOverlay:130 (kept exact) |
-| `MUTED_GAME_CHIP` | `MUTED` | 0.86 | GmView:83,99,525 |
-| `MUTED_GAME_TILE` | `MUTED` | 0.85 | GmView:675 |
-| `MUTED_GAME_T_POP_DESC` | `MUTED` | 0.74 | GmView:92,96 |
-| `MUTED_GAME_T_SHIFT` | `MUTED` | 0.65 | GmView:100 |
-| `MUTED_HOME_A` | `MUTED` | 0.82 | ShelfView:182 |
-| `MUTED_HOME_B` | `MUTED` | 0.88 | ShelfView:181 |
-| `MUTED_HOME_C` | `MUTED` | 0.9 | StatusView:62 |
-| `MUTED_HOME_EYEBROW_TEXT` | `MUTED` | 0.45 | ShelfView:212 |
-| `MUTED_HOME_THEME` | `MUTED` | 0.6 | DetailsView:100 |
-| `MUTED_HOME_THEME_A` | `MUTED` | 0.84 | DetailsView:92,93 |
-| `MUTED_INPUT` | `MUTED` | 0.7 | BrandCard:105 |
-| `MUTED_LANGUAGES` | `MUTED` | 0.7 | LanguagesActivity:42 |
-| `MUTED_MIRACAST` | `MUTED` | 0.8 | MirrorActivity:42 |
-| `MUTED_PANE` | `MUTED` | 0.72 | PaneStyle:46 |
-| `MUTED_PANEL_TEXT_FOCUSED_DIM` | `MUTED` | 0.6 | Theme:58,67 |
-| `MUTED_PANEL_THEME` | `MUTED` | 0.5 | Theme:54 |
-| `MUTED_SETUP` | `MUTED` | 0.75 | Ui:130 |
-| `MUTED_SKY` | `MUTED` | 0.78 | SkyDreamService:44 |
-| `MUTED_VOICE` | `MUTED` | 0.6 | OrbView:111,272 |
-| `MUTED_X50_HINT` | `MUTED` | 0.7 | FocusActivity:162 |
-| `MUTED_X50_HINT_A` | `MUTED` | 0.75 | LensActivity:124,132, LensMemoryActivity:84, MoveActivity:97,100 +1 |
-| `MUTED_X50_MASK` | `MUTED` | 0.78 | SubtitleMaskActivity:185 |
-| `SCRIM_FIELD` | `SCRIM` | 0.45 | TextEditActivity:41 |
-| `SCRIM_FILES_A` | `SCRIM` | 0.45 | Sheet:69 |
-| `SCRIM_FILES_BAR` | `SCRIM` | 0.6 | PlayerActivity:91 |
-| `SCRIM_GAME_CONFIRM` | `SCRIM` | 0.4 | GmView:1007 |
-| `SCRIM_GAME_SHADE` | `SCRIM` | 0.35 | GmView:409 |
-| `SCRIM_GAME_SHADE_A` | `SCRIM` | 0.72 | GmView:409 |
-| `SCRIM_GAME_SHIFT` | `SCRIM` | 0.5 | GmView:1056 |
-| `SCRIM_HOME_A` | `SCRIM` | 0.12 | BackdropView:53 |
-| `SCRIM_HOME_B` | `SCRIM` | 0.2 | BackdropView:55 |
-| `SCRIM_HOME_C` | `SCRIM` | 0.35 | BackdropView:55 |
-| `SCRIM_HOME_CONTEXT_PANEL` | `SCRIM` | 0.4 | ContextPanel:50 |
-| `SCRIM_HOME_D` | `SCRIM` | 0.5 | TileView:409 |
-| `SCRIM_HOME_E` | `SCRIM` | 0.62 | BackdropView:55 |
-| `SCRIM_HOME_F` | `SCRIM` | 0.8 | BackdropView:53 |
-| `SCRIM_HOME_FADE_MID_DARK` | `SCRIM` | 0.78 | BackdropView:58 |
-| `SCRIM_HOME_FADE_MID_LIGHT` | `SCRIM` | 0.66 | BackdropView:58 |
-| `SCRIM_HOME_TOP_SCRIM` | `SCRIM` | 0.42 | BackdropView:57 |
-| `SCRIM_HOME_VEIL_PAINT` | `SCRIM` | 0.92 | BackdropView:181, DetailsView:88 |
-| `SCRIM_POWER_A` | `SCRIM` | 0.7 | RoundTilePanel:205 |
-| `SCRIM_POWER_B` | `SCRIM` | 0.85 | RoundTilePanel:205 |
-| `SCRIM_RECENTS` | `SCRIM` | 0.88 | RecentsView:68 |
-| `SCRIM_SETUP` | `SCRIM` | 0.6 | Sheet:30 |
-| `SCRIM_SKY_SCRIM` | `SCRIM` | 0.22 | SkyView:308 |
-| `SCRIM_SKY_SCRIM_A` | `SCRIM` | 0.8 | SkyView:308 |
-| `SCRIM_SKY_SCRIM_B` | `SCRIM` | 0.94 | SkyView:308 |
-| `SCRIM_UPDATER` | `SCRIM` | 0.6 | NoticeActivity:30 |
-| `SCRIM_WALL_INTRO` | `SCRIM` | 0.72 | WallColorWindows:70 |
-| `SCRIM_WALL_SAVE_ASK` | `SCRIM` | 0.5 | WallColorWindows:174 |
-| `SCRIM_X50` | `SCRIM` | 0.56 | SubtitleMaskActivity:173 |
-| `SHADOW_FILES` | `SHADOW` | 0.8 | PhotoActivity:79 |
-| `SHADOW_GAME` | `SHADOW` | 0.8 | GmOverlays:156 |
-| `SHADOW_HOME_CLOCK` | `SHADOW` | 0.35 | StatusView:71,72 |
-| `SHADOW_HOME_META` | `SHADOW` | 0.2 | ShelfView:195 |
-| `SHADOW_HOME_STILL` | `SHADOW` | 0.45 | BackdropView:293 |
-| `SHADOW_HOME_TITLE` | `SHADOW` | 0.25 | ShelfView:194 |
-| `SHADOW_PANEL` | `SHADOW` | 0.8 | LensMode:392 |
-| `SHADOW_QPD` | `SHADOW` | 0.3 | QpdStyle:34 |
-| `SHADOW_SLIDER` | `SHADOW` | 0.35 | QpdSliderRow:67 |
-| `SURFACE_SETUP` | `SURFACE` | 0.92 | SetupActivity:545 |
-| `TINT_CUE_A` | `TINT` | 0.18 | PlayCueView:202 |
-| `TINT_CUE_CHIP_FILL` | `TINT` | 0.14 | PlayCueView:83 |
-| `TINT_FILES` | `TINT` | 0.16 | FilesActivity:767 |
-| `TINT_GAME_CHIP` | `TINT` | 0.08 | GmView:524,1026 |
-| `TINT_GAME_CHIP_A` | `TINT` | 0.22 | GmView:524 |
-| `TINT_GAME_FILL` | `TINT` | 0.16 | GmView:524,919 |
-| `TINT_HOME_A` | `TINT` | 0.08 | SearchActivity:836 |
-| `TINT_HOME_B` | `TINT` | 0.25 | SearchActivity:833 |
-| `TINT_HOME_BUTTON_FOCUS` | `TINT` | 0.16 | ShelfView:278 |
-| `TINT_HOME_FACE` | `TINT` | 0.22 | TileView:475 |
-| `TINT_HOME_STILL` | `TINT` | 0.28 | BackdropView:306, TileView:462 |
-| `TINT_KEYBOARD` | `TINT` | 0.4 | BitmapSoundLevelView:96 (kept exact) |
-| `TINT_KEYS` | `TINT` | 0.2 | KeyBindView:155 |
-| `TINT_LANGUAGES` | `TINT` | 0.08 | LanguagesActivity:165 |
-| `TINT_OVERLAY_SIGNAL_LOOK` | `TINT` | 0.1 | SignalLook:22 |
-| `TINT_OVERLAY_WARN_BG` | `TINT` | 0.14 | SignalLook:29 |
-| `TINT_SETUP_FIELD` | `TINT` | 0.4 | Field:39 |
-| `TINT_SETUP_LIST` | `TINT` | 0.06 | NetworkStep:356 |
-| `TINT_X50` | `TINT` | 0.2 | LensMemoryActivity:251 |
-| `TRACK_CUE` | `TRACK` | 0.15 | PlayCueView:139 |
-| `TRACK_HOME_A` | `TRACK` | 0.14 | ShelfView:396 |
-| `TRACK_HOME_OFF` | `TRACK` | 0.28 | ShelfView:369,396 |
-| `TRACK_HOME_OFF_A` | `TRACK` | 0.45 | ShelfView:369 |
-| `TRACK_HOME_SWITCH` | `TRACK` | 0.16 | ListPanel:620 |
-| `TRACK_HOME_SWITCH_A` | `TRACK` | 0.6 | ListPanel:626 |
-| `TRACK_HOME_SWITCH_B` | `TRACK` | 0.85 | ListPanel:627 |
-| `TRACK_HOME_TRACK` | `TRACK` | 0.2 | ListPanel:620 |
-| `TRACK_LANGUAGES_SWITCH_FOCUSED` | `TRACK` | 0.95 | LanguagesActivity:44 |
-| `TRACK_LANGUAGES_SWITCH_OFF` | `TRACK` | 0.55 | LanguagesActivity:45 |
-| `TRACK_PANEL_SIZE_BAR` | `TRACK` | 0.25 | OpticalZoomPanel:624 |
-| `TRACK_PANEL_THEME` | `TRACK` | 0.15 | Theme:63 |
-| `TRACK_PANEL_TRACK` | `TRACK` | 0.2 | Theme:62 |
-| `TRACK_PANE_KNOB` | `TRACK` | 0.6 | PaneRow:178 |
-| `TRACK_PANE_TRACK` | `TRACK` | 0.25 | PaneRow:177 |
-| `TRACK_QPD_RAIL_CIRCLE_FOCUSED` | `TRACK` | 0.2 | QpdStyle:35 |
-| `TRACK_QPD_SWITCH_ON_FOCUSED` | `TRACK` | 0.95 | QpdStyle:33 |
-| `TRACK_X50` | `TRACK` | 0.28 | ColorUniformityView:40 |
+| `ART_CORNER_DOT` | `ART` | 0.8 | CornerView |
+| `ART_CORNER_LINE` | `ART` | 0.6 | CornerView |
+| `ART_EDIT_ICON` | `ART` | 0.25 | QuickEditSheet |
+| `ART_EDIT_PREVIEW` | `ART` | 0.42 | QuickEditSheet |
+| `ART_GAME_AIM_ROWS` | `ART` | 0.06 | GmView |
+| `ART_GAME_AIM_ROWS_A` | `ART` | 0.55 | GmView |
+| `ART_GAME_AIM_ROWS_B` | `ART` | 0.95 | GmView |
+| `ART_GAME_AIM_ROWS_FILL` | `ART` | 0.75 | GmView |
+| `ART_GAME_FILL` | `ART` | 0.08 | GmView |
+| `ART_GAME_GM_OVERLAYS` | `ART` | 0.5 | GmOverlays |
+| `ART_GAME_OPTION_ROW` | `ART` | 0.45 | GmView |
+| `ART_GAME_T_VALUE` | `ART` | 0.85 | GmView |
+| `ART_KEYSTONE` | `ART` | 0.35 | AkWarpView |
+| `ART_LIST_QPD_STYLE` | `ART` | 0.5 | QpdRowFrame |
+| `ART_LIST_RIGHT` | `ART` | 0.35 | QpdRowFrame |
+| `ART_SETUP` | `ART` | 0.85 | GridArt |
+| `ART_SHIFT_ARROW` | `ART` | 0.9 | ShiftRangeView |
+| `ART_SHIFT_ARROW_SPENT` | `ART` | 0.25 | ShiftRangeView |
+| `ART_SHIFT_AXIS` | `ART` | 0.35 | ShiftRangeView |
+| `ART_SHIFT_DIGITAL_FILL` | `ART` | 0.16 | ShiftRangeView |
+| `ART_SHIFT_DISC` | `ART` | 0.08 | ShiftRangeView |
+| `ART_SHIFT_DISC_EDGE` | `ART` | 0.35 | ShiftRangeView |
+| `ART_SHIFT_OUTLINE` | `ART` | 0.4 | ShiftRangeView |
+| `ART_SHIFT_PANEL_EDGE` | `ART` | 0.6 | ShiftRangeView |
+| `ART_SHIFT_PANEL_FILL` | `ART` | 0.08 | ShiftRangeView |
+| `ART_SHIFT_TICK_DIM` | `ART` | 0.3 | ShiftRangeView |
+| `ART_SHIFT_UNKNOWN` | `ART` | 0.5 | ShiftRangeView |
+| `ART_TIP_PICTURE_MODES` | `ART` | 0.4 | QpdTip |
+| `ART_TIP_ROOM` | `ART` | 0.08 | QpdTip |
+| `ART_VOICE_WAVES` | `ART` | 0.3 | OrbView |
+| `ART_VOICE_WAVES_A` | `ART` | 0.5 | OrbView |
+| `ART_VOICE_WAVES_B` | `ART` | 0.85 | OrbView |
+| `ART_ZOOM_TAB_OFF` | `ART` | 0.5 | ZoomStage |
+| `ART_ZOOM_TAB_ON` | `ART` | 0.9 | ZoomStage |
+| `CARD_OVER_VIDEO_INPUT` | `CARD_OVER_VIDEO` | 0.9 | BrandCard, PlugTipWindow |
+| `DIM_KEYBOARD` | `DIM` | 0.1 | RecognizerView (kept exact) |
+| `DIM_REMOTE` | `DIM` | 0.25 | RemotePrompt |
+| `DIM_SETUP_BUSY` | `DIM` | 0.45 | Pill, Row, Tile |
+| `DIM_SETUP_LOST` | `DIM` | 0.55 | RemoteArt |
+| `DIM_SKY` | `DIM` | 0.45 | SkyDreamService |
+| `DIM_TILE` | `DIM` | 0.4 | QpdTile |
+| `GLOW_HOME_SHOWCASE` | `GLOW` | 0.08 | TileView |
+| `GLOW_HOME_SHOWCASE_A` | `GLOW` | 0.14 | TileView |
+| `GLOW_HOME_SHOWCASE_B` | `GLOW` | 0.22 | TileView |
+| `GLOW_HOME_SHOWCASE_C` | `GLOW` | 0.28 | TileView |
+| `GLOW_HOME_SHOWCASE_D` | `GLOW` | 0.3 | TileView |
+| `GLOW_HOME_SHOWCASE_E` | `GLOW` | 0.5 | TileView |
+| `GLOW_HOME_SHOWCASE_F` | `GLOW` | 0.55 | TileView |
+| `GLOW_VOICE_A` | `GLOW` | 0.15 | OrbView |
+| `GLOW_VOICE_B` | `GLOW` | 0.8 | OrbView |
+| `HAIRLINE_FIT_GUIDE` | `HAIRLINE` | 0.4 | CurtainAlignOverlay (kept exact) |
+| `HAIRLINE_GAME` | `HAIRLINE` | 0.5 | GmView |
+| `HAIRLINE_POWER` | `HAIRLINE` | 0.14 | RoundTile |
+| `HAIRLINE_SETUP_FIELD_LINE` | `HAIRLINE` | 0.8 | Ui |
+| `HAIRLINE_SETUP_LINE` | `HAIRLINE` | 0.14 | Ui |
+| `HAIRLINE_SETUP_THEME_PREVIEW` | `HAIRLINE` | 0.35 | ThemePreview |
+| `HAIRLINE_VOICE` | `HAIRLINE` | 0.2 | OrbView |
+| `INK_CUE_PLAY_CUE` | `INK` | 0.85 | PlayCueView |
+| `INK_FIT_GUIDE` | `INK` | 0.9 | CurtainAlignOverlay (kept exact) |
+| `MUTED_CUE` | `MUTED` | 0.8 | PlayCueView |
+| `MUTED_DREAM` | `MUTED` | 0.55 | ClockView |
+| `MUTED_FIT_GUIDE_CARD` | `MUTED` | 0.4 | CurtainAlignOverlay (kept exact) |
+| `MUTED_FIT_GUIDE_DESC` | `MUTED` | 0.5 | CurtainAlignOverlay (kept exact) |
+| `MUTED_GAME_CHIP` | `MUTED` | 0.86 | GmView |
+| `MUTED_GAME_TILE` | `MUTED` | 0.85 | GmView |
+| `MUTED_GAME_T_POP_DESC` | `MUTED` | 0.74 | GmView |
+| `MUTED_HOME_A` | `MUTED` | 0.82 | ShelfView |
+| `MUTED_HOME_B` | `MUTED` | 0.88 | ShelfView |
+| `MUTED_HOME_C` | `MUTED` | 0.9 | StatusView |
+| `MUTED_HOME_EYEBROW_TEXT` | `MUTED` | 0.45 | ShelfView |
+| `MUTED_HOME_THEME` | `MUTED` | 0.6 | DetailsView |
+| `MUTED_HOME_THEME_A` | `MUTED` | 0.84 | DetailsView |
+| `MUTED_MIRACAST` | `MUTED` | 0.8 | MirrorActivity |
+| `MUTED_PANE` | `MUTED` | 0.72 | PaneStyle |
+| `MUTED_PANEL_TEXT_FOCUSED_DIM` | `MUTED` | 0.6 | Theme |
+| `MUTED_PANEL_THEME` | `MUTED` | 0.5 | Theme |
+| `MUTED_SKY` | `MUTED` | 0.78 | SkyDreamService |
+| `MUTED_VOICE` | `MUTED` | 0.6 | OrbView |
+| `MUTED_X50_HINT_A` | `MUTED` | 0.75 | LensActivity, LensMemoryActivity, MoveActivity +1 |
+| `MUTED_X50_MASK` | `MUTED` | 0.78 | SubtitleMaskActivity |
+| `SCRIM_FIELD` | `SCRIM` | 0.45 | TextEditActivity |
+| `SCRIM_FILES_A` | `SCRIM` | 0.45 | Sheet |
+| `SCRIM_FILES_BAR` | `SCRIM` | 0.6 | PlayerActivity |
+| `SCRIM_GAME_CONFIRM` | `SCRIM` | 0.4 | GmView |
+| `SCRIM_GAME_SHADE` | `SCRIM` | 0.35 | GmView |
+| `SCRIM_GAME_SHADE_A` | `SCRIM` | 0.72 | GmView |
+| `SCRIM_GAME_SHIFT` | `SCRIM` | 0.5 | GmView |
+| `SCRIM_HOME_A` | `SCRIM` | 0.12 | BackdropView |
+| `SCRIM_HOME_B` | `SCRIM` | 0.2 | BackdropView |
+| `SCRIM_HOME_C` | `SCRIM` | 0.35 | BackdropView |
+| `SCRIM_HOME_CONTEXT_PANEL` | `SCRIM` | 0.4 | ContextPanel |
+| `SCRIM_HOME_D` | `SCRIM` | 0.5 | TileView |
+| `SCRIM_HOME_E` | `SCRIM` | 0.62 | BackdropView |
+| `SCRIM_HOME_F` | `SCRIM` | 0.8 | BackdropView |
+| `SCRIM_HOME_FADE_MID_DARK` | `SCRIM` | 0.78 | BackdropView |
+| `SCRIM_HOME_FADE_MID_LIGHT` | `SCRIM` | 0.66 | BackdropView |
+| `SCRIM_HOME_TOP_SCRIM` | `SCRIM` | 0.42 | BackdropView |
+| `SCRIM_HOME_VEIL_PAINT` | `SCRIM` | 0.92 | BackdropView, DetailsView |
+| `SCRIM_POWER_A` | `SCRIM` | 0.7 | RoundTilePanel |
+| `SCRIM_POWER_B` | `SCRIM` | 0.85 | RoundTilePanel |
+| `SCRIM_RECENTS` | `SCRIM` | 0.88 | RecentsView |
+| `SCRIM_SKY_SCRIM` | `SCRIM` | 0.22 | SkyView |
+| `SCRIM_SKY_SCRIM_A` | `SCRIM` | 0.8 | SkyView |
+| `SCRIM_SKY_SCRIM_B` | `SCRIM` | 0.94 | SkyView |
+| `SCRIM_UPDATER` | `SCRIM` | 0.6 | NoticeActivity |
+| `SCRIM_WALL_INTRO` | `SCRIM` | 0.72 | WallColorWindows |
+| `SCRIM_WALL_SAVE_ASK` | `SCRIM` | 0.5 | WallColorWindows |
+| `SHADOW_FILES` | `SHADOW` | 0.8 | PhotoActivity |
+| `SHADOW_GAME` | `SHADOW` | 0.8 | GmOverlays |
+| `SHADOW_HOME_CLOCK` | `SHADOW` | 0.35 | StatusView |
+| `SHADOW_HOME_META` | `SHADOW` | 0.2 | ShelfView |
+| `SHADOW_HOME_STILL` | `SHADOW` | 0.45 | BackdropView |
+| `SHADOW_HOME_TITLE` | `SHADOW` | 0.25 | ShelfView |
+| `SHADOW_PANEL` | `SHADOW` | 0.8 | LensMode |
+| `SHADOW_QPD` | `SHADOW` | 0.3 | QpdStyle |
+| `SHADOW_SLIDER` | `SHADOW` | 0.35 | QpdSliderRow |
+| `SURFACE_SETUP` | `SURFACE` | 0.92 | SetupActivity |
+| `TINT_CUE_A` | `TINT` | 0.18 | PlayCueView |
+| `TINT_FILES` | `TINT` | 0.16 | FilesActivity |
+| `TINT_GAME_CHIP` | `TINT` | 0.08 | GmView |
+| `TINT_GAME_CHIP_A` | `TINT` | 0.22 | GmView |
+| `TINT_GAME_FILL` | `TINT` | 0.16 | GmView |
+| `TINT_HOME_A` | `TINT` | 0.08 | SearchActivity |
+| `TINT_HOME_B` | `TINT` | 0.25 | SearchActivity |
+| `TINT_HOME_BUTTON_FOCUS` | `TINT` | 0.16 | ShelfView |
+| `TINT_HOME_FACE` | `TINT` | 0.22 | TileView |
+| `TINT_HOME_STILL` | `TINT` | 0.28 | BackdropView, TileView |
+| `TINT_KEYBOARD` | `TINT` | 0.4 | BitmapSoundLevelView (kept exact) |
+| `TINT_KEYS` | `TINT` | 0.2 | KeyBindView |
+| `TINT_LANGUAGES` | `TINT` | 0.08 | LanguagesActivity |
+| `TINT_SETUP_FIELD` | `TINT` | 0.4 | Field |
+| `TINT_SETUP_LIST` | `TINT` | 0.06 | NetworkStep |
+| `TINT_X50` | `TINT` | 0.2 | LensMemoryActivity |
+| `TRACK_CUE` | `TRACK` | 0.15 | PlayCueView |
+| `TRACK_HOME_A` | `TRACK` | 0.14 | ShelfView |
+| `TRACK_HOME_OFF_A` | `TRACK` | 0.45 | ShelfView |
+| `TRACK_HOME_SWITCH` | `TRACK` | 0.16 | ListPanel |
+| `TRACK_HOME_SWITCH_A` | `TRACK` | 0.6 | ListPanel |
+| `TRACK_HOME_SWITCH_B` | `TRACK` | 0.85 | ListPanel |
+| `TRACK_HOME_TRACK` | `TRACK` | 0.2 | ListPanel |
+| `TRACK_LANGUAGES_SWITCH_FOCUSED` | `TRACK` | 0.95 | LanguagesActivity |
+| `TRACK_LANGUAGES_SWITCH_OFF` | `TRACK` | 0.55 | LanguagesActivity |
+| `TRACK_PANEL_THEME` | `TRACK` | 0.15 | Theme |
+| `TRACK_PANEL_TRACK` | `TRACK` | 0.2 | Theme |
+| `TRACK_PANE_KNOB` | `TRACK` | 0.6 | PaneRow |
+| `TRACK_PANE_TRACK` | `TRACK` | 0.25 | PaneRow |
+| `TRACK_QPD_RAIL_CIRCLE_FOCUSED` | `TRACK` | 0.2 | QpdStyle |
+| `TRACK_QPD_SWITCH_ON_FOCUSED` | `TRACK` | 0.95 | QpdStyle |
 
-Steps `A03` .. `A98`: 0, 0.05, 0.06, 0.07, 0.08, 0.1, 0.12, 0.14, 0.15, 0.16, 0.18, 0.2, 0.22, 0.25, 0.28, 0.3, 0.35, 0.4, 0.42, 0.45, 0.5, 0.55, 0.56, 0.6, 0.62, 0.65, 0.66, 0.68, 0.7, 0.72, 0.74, 0.75, 0.78, 0.8, 0.82, 0.84, 0.85, 0.86, 0.88, 0.9, 0.92, 0.94, 0.95, 0.96, 0.98. Code takes a role or a variant, never a step (check_theme, category step); a named white / black is `Theme.Color.WHITE_<NAME>` (an alpha role or variant with a `ladder`).
+The scale: 0, 0.05, 0.06, 0.07, 0.08, 0.1, 0.12, 0.14, 0.15, 0.16, 0.18, 0.2, 0.22, 0.25, 0.28, 0.3, 0.35, 0.4, 0.42, 0.45, 0.5, 0.55, 0.56, 0.6, 0.62, 0.65, 0.66, 0.68, 0.7, 0.72, 0.74, 0.75, 0.78, 0.8, 0.82, 0.84, 0.85, 0.86, 0.88, 0.9, 0.92, 0.94, 0.95, 0.96, 0.98. Only roles and variants are constants; a named white / black is `Theme.Color.WHITE_<NAME>` (an alpha role or variant with a `ladder`).
 
-### Theme.Text (text roles), Theme.Type and Theme.Weight (their steps)
+### Theme.Text (text roles), Theme.Type (faces) and Theme.Weight
 
-Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `TextStyle` (`Text.X`): size, Inter weight, line height and letter spacing. Code takes a role; the steps below only build the roles. A variant (`ROLE_PLACE`) is a stock copy (text.exact) or a step the role cannot be: a shrink-to-fit floor or start size, a size a user setting picks, or a place whose role is 30 % or more from its size today and no role of its purpose is near it (kept at that size until the maintainer picks a value); every other place takes its role (2026-11-29).
+Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `TextStyle` (`Text.X`): size, Inter weight, line height and letter spacing. Only the roles are constants. A variant (`ROLE_PLACE`) is a stock copy (text.exact) or a step the role cannot be: a shrink-to-fit floor or start size, a size a user setting picks, or a place whose role is 30 % or more from its size today and no role of its purpose is near it (kept at that size until the maintainer picks a value); every other place takes its role (2026-11-29).
 
 | text | variant of | size | weight | line | tracking | use |
 |---|---|---|---|---|---|---|
@@ -602,7 +574,6 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `XGIMI_ROW_TITLE` |  | 30 | 400 |  |  | The stock XGIMI panel row title. |
 | `XGIMI_ROW_VALUE` |  | 26 | 400 |  |  | The stock XGIMI panel row value. |
 | `STORE_BODY` |  | 26 | 400 | 1.45 |  | Lumen Store: what a module does (passport and page). |
-| `STORE_BUTTON` |  | 26 | 620 |  |  | Lumen Store: a button of a module's page. |
 | `STORE_HERO` |  | 64 | 700 | 1.05 | -1.4 px | Lumen Store: the module's name on its page. |
 | `STORE_LIST` |  | 24 | 400 | 1.45 |  | Lumen Store: a line of what is new or of what comes next. |
 | `STORE_META` |  | 24 | 520 |  |  | Lumen Store: the author line, the pin places, a fact's name, the menu preview's rows and the notes. |
@@ -614,51 +585,40 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `STORE_TITLE` |  | 36 | 680 |  | -0.5 px | Lumen Store: the app's name in the header, the module's name on the passport. |
 | `BODY_AIRPLAY_ALBUM` | `BODY` | 40 | 400 |  |  | MirrorActivity ALBUM (kept at today's size: the now playing screen is read across the room; the role's 24 would be 40 % smaller) |
 | `BODY_AIRPLAY_STATUS` | `BODY` | 44 | 400 |  |  | MirrorActivity STATUS (kept at today's size: the receiver screen's only line; the role's 24 would be 45 % smaller) |
-| `BODY_INFO_OVERLAY` | `BODY` | 28 | 400 |  |  | OverlayView (medium; monospace values) |
-| `BODY_INFO_OVERLAY_LARGE` | `BODY` | 34 | 400 |  |  | OverlayView (large) |
-| `BODY_INFO_OVERLAY_SMALL` | `BODY` | 22 | 400 |  |  | OverlayView (small) |
 | `BODY_LIVE` | `BODY` | 38 | 400 | 1.18 |  | Look BODY (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `BODY_LIVE_LINE` | `BODY` | 36 | 400 | 1.18 |  | Look LINE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `BODY_MIRACAST_STATUS` | `BODY` | 40 | 400 |  |  | MirrorActivity:42 (kept at today's size: the mirroring screen's only line; the role's 24 would be 40 % smaller) |
+| `BODY_MIRACAST_STATUS` | `BODY` | 40 | 400 |  |  | MirrorActivity (kept at today's size: the mirroring screen's only line; the role's 24 would be 40 % smaller) |
 | `BODY_STRONG_LIVE_LINE` | `BODY_STRONG` | 36 | 500 | 1.18 |  | Look LINE_TITLE (Lumen OS Live (system face)); kept at today's size with the line it heads (BODY_LIVE_LINE 36): on BODY_STRONG 26 the bold title read smaller than its text |
-| `BODY_STRONG_VOICE` | `BODY_STRONG` | 40 | 500 |  |  | OrbView:104 (the reply); kept at today's size: its role is 30 % or more away (open question) |
+| `BODY_STRONG_VOICE` | `BODY_STRONG` | 40 | 500 |  |  | OrbView (the reply); kept at today's size: its role is 30 % or more away (open question) |
 | `BODY_UIRES` | `BODY` | 38 | 400 |  |  | UiResPanel; kept at today's size: its role is 30 % or more away (open question) |
 | `BODY_UIRES_SMALL` | `BODY` | 36 | 400 |  |  | UiResPanel; kept at today's size: its role is 30 % or more away (open question) |
 | `BODY_UPDATER` | `BODY` | 36 | 400 | 1.18 |  | Ui BODY (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `BUTTON_HOME_SAFE` | `BUTTON` | 34 | 400 |  |  | SafeModeView (the system face) (kept at today's size: the safe mode list rows (840 x 88); the role's 22 would be 35 % smaller) |
-| `BUTTON_LIVE` | `BUTTON` | 38 | 500 |  |  | Look BUTTON_TEXT (TvFocus: system medium); kept at today's size: its role is 30 % or more away (open question) |
 | `BUTTON_LIVE_INFO` | `BUTTON` | 40 | 700 | 1.18 |  | Look INFO (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `BUTTON_LIVE_PILL` | `BUTTON` | 34 | 500 | 1.18 |  | Look PILL (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `BUTTON_UIRES` | `BUTTON` | 38 | 500 |  |  | UiResPanel:394; kept at today's size: its role is 30 % or more away (open question) |
-| `BUTTON_UPDATER` | `BUTTON` | 34 | 500 | 1.18 |  | Ui BUTTON (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
+| `BUTTON_UIRES` | `BUTTON` | 38 | 500 |  |  | UiResPanel; kept at today's size: its role is 30 % or more away (open question) |
 | `CAPTION_AIRPLAY_TIME` | `CAPTION` | 32 | 400 |  |  | MirrorActivity TIME (kept at today's size: the now playing time, read across the room; the role's 20 would be 38 % smaller) |
-| `CAPTION_DREAM_AMPM` | `CAPTION` | 44 | 300 |  |  | ClockView:47; kept at today's size: its role is 30 % or more away (open question) |
-| `CAPTION_DREAM_DATE` | `CAPTION` | 34 | 400 |  |  | ClockView:48 (letter spacing set on the paint); kept at today's size: its role is 30 % or more away (open question) |
+| `CAPTION_DREAM_AMPM` | `CAPTION` | 44 | 300 |  |  | ClockView; kept at today's size: its role is 30 % or more away (open question) |
+| `CAPTION_DREAM_DATE` | `CAPTION` | 34 | 400 |  |  | ClockView (letter spacing set on the paint); kept at today's size: its role is 30 % or more away (open question) |
 | `CAPTION_LIVE` | `CAPTION` | 32 | 400 | 1.18 |  | Look SUB (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `DISPLAY_AIRPLAY_PIN` | `DISPLAY` | 220 | 700 |  |  | MirrorActivity PIN_CODE (kept at today's size: the pairing code typed on the phone from the couch; the role's 44 would be 80 % smaller) |
 | `DISPLAY_PANE_CODE` | `DISPLAY` | 92 | 600 |  | 0.01 em | PaneStyle, Ask: a code that is read off the wall and typed elsewhere |
-| `DISPLAY_SKY_CLOCK` | `DISPLAY` | 132 | 200 |  | -0.015 em | SkyDreamService:81 (kept at today's size: the screensaver's clock; the role's 44/650 would be 67 % smaller and bold) |
-| `HERO_SMALL` | `HERO` | 52 | 700 |  | -1.4 px | ShelfView:186 |
-| `LABEL_INFO_ACTION` | `LABEL` | 32 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (open question) |
-| `LABEL_INFO_OVERLAY` | `LABEL` | 34 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (open question) |
-| `LABEL_INFO_ROW` | `LABEL` | 32 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (open question) |
-| `LABEL_INFO_SECTION` | `LABEL` | 36 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (open question) |
+| `DISPLAY_SKY_CLOCK` | `DISPLAY` | 132 | 200 |  | -0.015 em | SkyDreamService (kept at today's size: the screensaver's clock; the role's 44/650 would be 67 % smaller and bold) |
+| `HERO_SMALL` | `HERO` | 52 | 700 |  | -1.4 px | ShelfView |
 | `LABEL_LIVE_ITEM` | `LABEL` | 34 | 400 | 1.18 |  | Look ITEM (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `LABEL_PANE` | `LABEL` | 32 | 500 |  |  | PaneStyle:45; kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_PANE` | `LABEL` | 32 | 500 |  |  | PaneStyle; kept at today's size: its role is 30 % or more away (open question) |
 | `LABEL_UPDATER_ROW` | `LABEL` | 34 | 400 | 1.18 |  | Ui ROW (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `LABEL_X50_ROW` | `LABEL` | 40 | 400 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
 | `LABEL_X50_ROW_CURRENT` | `LABEL` | 40 | 700 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
-| `LABEL_X50_TAB` | `LABEL` | 40 | 700 |  |  | LensActivity, FocusActivity:154 (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_X50_TAB` | `LABEL` | 40 | 700 |  |  | LensActivity, FocusActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_EYE_NOTICE` | `TITLE` | 40 | 500 |  |  | NoticeActivity (the system face (sans-serif-medium)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_LIVE_CARD` | `TITLE` | 42 | 500 | 1.18 |  | Look CARD_TITLE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_LIVE_STEP` | `TITLE` | 44 | 500 | 1.18 |  | Look STEP (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_PANEL` | `TITLE` | 40 | 400 |  |  | RotatePanel, Play6ZoomShiftPanel +2 (the system face (EdgeGrid / panel text)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_UPDATER_NOTICE` | `TITLE` | 52 | 400 | 1.18 |  | Ui NOTICE_TITLE (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `TITLE_WALL` | `TITLE` | 40 | 500 |  |  | WallColorWindows:72; kept at today's size: its role is 30 % or more away (open question) |
+| `TITLE_WALL` | `TITLE` | 40 | 500 |  |  | WallColorWindows; kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_X50` | `TITLE` | 44 | 700 |  |  | MoveActivity, LensActivity, RotateActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_X50_MEMORY` | `TITLE` | 48 | 700 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
-| `VALUE_INFO` | `VALUE` | 32 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (open question) |
-| `VALUE_INFO_OVERLAY` | `VALUE` | 34 | 400 |  |  | MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or more away (open question) |
 | `VALUE_UIRES` | `VALUE` | 40 | 500 |  |  | UiResPanel; kept at today's size: its role is 30 % or more away (open question) |
 | `VALUE_UPDATER` | `VALUE` | 32 | 400 | 1.18 |  | Ui ROW_VALUE (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `DISPLAY_UPDATER_PROGRESS` | `DISPLAY` | 80 | 300 | 1.05 |  | UpdaterActivity progress figure: the share done of a download or an install, read across the room beside the bytes and the time left |
@@ -669,23 +629,21 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `KEYBOARD_LANGUAGE` | `KEYBOARD` | 32 | 500 |  |  | xml the language key's code |
 | `KEYBOARD_SUGGESTION` | `KEYBOARD` | 36 | 400 |  |  | xml a suggestion |
 | `LABEL_KEYBOARD_LANGUAGE` | `LABEL` | 36 | 400 |  |  | LanguagesActivity NAME (kept at today's size: a language row next to its 88 px switch; the role's 22 would be 39 % smaller) |
-| `LABEL_KEYS` | `LABEL` | 34 | 400 |  |  | KeyBindView:133 (a row name of the remote buttons page, sized for its 88 px rows and 56 px icons: no role names a row at this size) |
-| `MENU_LABEL_GAME` | `MENU_LABEL` | 17 | 600 | 1.12 |  | GmView:86, GmView:697 (the start of a two-line tile title: the fit shrinks it from here) |
-| `MENU_LABEL_GAME_3_LINES` | `MENU_LABEL` | 15 | 600 | 1.12 |  | GmView:695 (three lines of a long tile title) |
-| `MENU_LABEL_GAME_FIT_MIN` | `MENU_LABEL` | 12 | 600 | 1.12 |  | GmView:695 (the least a tile title shrinks to) |
-| `MENU_LABEL_QUICK_TILE_MIN` | `MENU_LABEL` | 18 | 400 |  |  | Tile:49 (the least the label shrinks to) |
-| `MENU_VALUE_QUICK_TILE_MIN` | `MENU_VALUE` | 16 | 400 |  |  | Tile:50 (the least the value shrinks to) |
+| `LABEL_KEYS` | `LABEL` | 34 | 400 |  |  | KeyBindView (a row name of the remote buttons page, sized for its 88 px rows and 56 px icons: no role names a row at this size) |
+| `MENU_LABEL_GAME` | `MENU_LABEL` | 17 | 600 | 1.12 |  | GmView, GmView (the start of a two-line tile title: the fit shrinks it from here) |
+| `MENU_LABEL_GAME_3_LINES` | `MENU_LABEL` | 15 | 600 | 1.12 |  | GmView (three lines of a long tile title) |
+| `MENU_LABEL_GAME_FIT_MIN` | `MENU_LABEL` | 12 | 600 | 1.12 |  | GmView (the least a tile title shrinks to) |
 | `TITLE_AIRPLAY_ARTIST` | `TITLE` | 48 | 400 |  |  | MirrorActivity ARTIST (kept at today's size: the now playing artist under a 56 px track title; the role's 28 would be 42 % smaller) |
-| `VALUE_HOME_CLOCK` | `VALUE` | 34 | 600 |  | -0.6 px | StatusView:64 (kept at today's size: Home's clock; the role's 22 would be 35 % smaller) |
+| `VALUE_HOME_CLOCK` | `VALUE` | 34 | 600 |  | -0.6 px | StatusView (kept at today's size: Home's clock; the role's 22 would be 35 % smaller) |
 | `EYE_MASK_HINT` | `EYE_MASK` | 28 | 400 |  |  | EyeMaskView (the system face) |
 | `EYE_MASK_TEXT` | `EYE_MASK` | 30 | 400 |  |  | EyeMaskView (the system face) |
-| `FIT_GUIDE_HINT` | `FIT_GUIDE` | 26 | 400 |  |  | CurtainAlignOverlay:132 |
-| `FIT_GUIDE_KEY` | `FIT_GUIDE` | 14 | 400 |  |  | CurtainAlignOverlay:187 |
-| `FIT_GUIDE_TEXT` | `FIT_GUIDE` | 30 | 400 |  |  | CurtainAlignOverlay:130 (the paint's face) |
+| `FIT_GUIDE_HINT` | `FIT_GUIDE` | 26 | 400 |  |  | CurtainAlignOverlay |
+| `FIT_GUIDE_KEY` | `FIT_GUIDE` | 14 | 400 |  |  | CurtainAlignOverlay |
+| `FIT_GUIDE_TEXT` | `FIT_GUIDE` | 30 | 400 |  |  | CurtainAlignOverlay (the paint's face) |
 | `VIDEO_TIP_ACTION` | `VIDEO_TIP` | 26 | 600 |  |  | VideoCards (the tip's OK line) |
 | `VIDEO_TIP_TEXT` | `VIDEO_TIP` | 26 | 400 |  |  | VideoCards (the tip's text) |
-| `XGIMI_NOTIFY_TEXT_BOLD` | `XGIMI_NOTIFY_TEXT` | 24 | 700 |  |  | EqBandsRow:78 |
-| `XGIMI_PANEL_TITLE_REGULAR` | `XGIMI_PANEL_TITLE` | 40 | 400 |  |  | BatteryNotices:461 (a TextRow: regular) |
+| `XGIMI_NOTIFY_TEXT_BOLD` | `XGIMI_NOTIFY_TEXT` | 24 | 700 |  |  | EqBandsRow |
+| `XGIMI_PANEL_TITLE_REGULAR` | `XGIMI_PANEL_TITLE` | 40 | 400 |  |  | BatteryNotices (a TextRow: regular) |
 | `XGIMI_ROW_TITLE_BOLD` | `XGIMI_ROW_TITLE` | 30 | 700 |  |  | Play6KeystonePanel (keystone panel title), ManualKeystonePanel (keystone panel title) |
 | `XGIMI_ROW_VALUE_BOLD` | `XGIMI_ROW_VALUE` | 26 | 700 |  |  | Play6KeystonePanel (keystone panel value), ManualKeystonePanel (keystone panel value) |
 | `BODY_ZOOM_LINE` | `BODY` | 28 | 400 |  |  | ZoomStage LINE (the stock ZoomMoveAutoTextView quiet line, 28 px) |
@@ -694,9 +652,9 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `LABEL_ZOOM_TAB` | `LABEL` | 30 | 400 |  |  | ZoomStage TAB (the stock Size / Position tabs, 30 px) |
 | `TITLE_ZOOM` | `TITLE` | 40 | 500 |  |  | ZoomStage TITLE (the stock ZoomMoveAutoTextView title, 40 px) |
 
-Size steps `T<size>`: 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 32, 34, 36, 38, 40, 42, 44, 48, 52, 56, 60, 64, 68, 80, 84, 92, 132, 168, 200, 220.
-Line height steps `L<value>` (`L1_45` = 1.45 times the font's own line): 1.05, 1.12, 1.15, 1.18, 1.25, 1.3, 1.35, 1.45, 1.5.
-Letter spacing steps `TRACK<value>` (`TRACK0_08` = 0.08 em): 0.08, 0.42.
+Sizes (in an XML output `Type.T<size>`): 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 32, 34, 36, 38, 40, 42, 44, 48, 52, 56, 60, 64, 68, 80, 84, 92, 132, 168, 200, 220.
+Line heights (`Type.L1_45` = 1.45 times the font's own line): 1.05, 1.12, 1.15, 1.18, 1.25, 1.3, 1.35, 1.45, 1.5.
+Letter spacings (`Type.TRACK0_08` = 0.08 em): 0.08, 0.42.
 Weights: `THIN` 200, `LIGHT` 300, `REGULAR` 400, `W420` 420, `W450` 450, `W480` 480, `MEDIUM` 500, `W520` 520, `W540` 540, `W550` 550, `W560` 560, `SEMIBOLD` 600, `W620` 620, `W650` 650, `W660` 660, `W680` 680, `BOLD` 700.
 
 System faces (`Theme.Type.X`, `org.lumen.ui.Inter.face`): `SYSTEM` sans-serif: The system sans: what stands in for Inter, and the framework's own screens (power off); `MONO` monospace: The fixed-width face of raw data and logs (EDID bytes, the flasher and dump logs).
@@ -728,82 +686,73 @@ System faces (`Theme.Type.X`, `org.lumen.ui.Inter.face`): `SYSTEM` sans-serif: T
 | `MENU_PANEL` |  | 32 | In a menu over the picture (the quick menu, the game menu, their sheets and cards): a panel, dialog, notice or sheet. |
 | `MENU_ROW` |  | 22 | In a menu over the picture (the quick menu, the game menu, their sheets and cards): a list row and its focus fill. |
 | `MENU_TILE` |  | 20 | In a menu over the picture (the quick menu, the game menu, their sheets and cards): a tile or a picture (Home tiles, previews, cells). |
-| `ART_EDIT_ICON` | `ART` | 13 | QuickEditSheet:502 |
-| `ART_EDIT_PREVIEW` | `ART` | 3 | QuickEditSheet:407,410,422,425 |
-| `ART_EDIT_PREVIEW_A` | `ART` | 12 | QuickEditSheet:402,517 |
-| `ART_EDIT_PREVIEW_B` | `ART` | 14 | QuickEditSheet:417,431,536 |
-| `ART_KEYS` | `ART` | 60 | KeyBindView:167 |
-| `ART_LIVE` | `ART` | 6 | InstallActivity:281 |
-| `ART_SKY` | `ART` | 1.5 | SkyView:1140 |
-| `ART_TIP` | `ART` | 4 | QpdTip:227 |
-| `ART_WALL` | `ART` | 16 | WallColorWindows:76 |
-| `BAR_HOME` | `BAR` | 8 | ShelfView:79 |
-| `BUTTON_HOME_SAFE` | `BUTTON` | 44 | SafeModeView:85 |
-| `BUTTON_LIVE_INFO_BUTTON` | `BUTTON` | 44 | Look:117,119 |
-| `BUTTON_LIVE_PILL` | `BUTTON` | 32 | Look:106 |
-| `BUTTON_PARENTAL` | `BUTTON` | 44 | Look:54 |
-| `BUTTON_RECENTS` | `BUTTON` | 32 | RecentsView:263 |
-| `BUTTON_SETUP` | `BUTTON` | 32 | Setup buttons |
-| `BUTTON_TV` | `BUTTON` | 48 | TvFocus:36 |
-| `BUTTON_UIRES` | `BUTTON` | 44 | UiResPanel:406 |
-| `BUTTON_UPDATER` | `BUTTON` | 48 | Ui:95 |
-| `BUTTON_WALL` | `BUTTON` | 38 | WallColorWindows:272 |
-| `CARD_HOME` | `CARD` | 24 | ListPanel:570 |
-| `CARD_INPUT` | `CARD` | 36 | BrandCard:91, PlugTipWindow:174 |
-| `CARD_LANGUAGES` | `CARD` | 24 | LanguagesActivity:172 |
-| `CARD_LIVE_DETAILS` | `CARD` | 28 | InstallActivity:527 |
-| `CARD_LIVE_FOCUS_ROW` | `CARD` | 36 | InstallActivity:196, Look:83,94,95 |
-| `CARD_PANE` | `CARD` | 24 | PaneStyle:59 |
-| `CARD_PANEL` | `CARD` | 24 | OpticalZoomPanel:548 |
-| `CARD_SETUP_A` | `CARD` | 24 | GoogleStep:219 |
-| `CARD_SETUP_B` | `CARD` | 28 | AliceStep:67 |
+| `ART_EDIT_ICON` | `ART` | 13 | QuickEditSheet |
+| `ART_EDIT_PREVIEW` | `ART` | 3 | QuickEditSheet |
+| `ART_EDIT_PREVIEW_A` | `ART` | 12 | QuickEditSheet |
+| `ART_EDIT_PREVIEW_B` | `ART` | 14 | QuickEditSheet |
+| `ART_KEYS` | `ART` | 60 | KeyBindView |
+| `ART_SKY` | `ART` | 1.5 | SkyView |
+| `ART_TIP` | `ART` | 4 | QpdTip |
+| `ART_WALL` | `ART` | 16 | WallColorWindows |
+| `BAR_HOME` | `BAR` | 8 | ShelfView |
+| `BUTTON_HOME_SAFE` | `BUTTON` | 44 | SafeModeView |
+| `BUTTON_LIVE_INFO_BUTTON` | `BUTTON` | 44 | Look |
+| `BUTTON_LIVE_PILL` | `BUTTON` | 32 | Look |
+| `BUTTON_RECENTS` | `BUTTON` | 32 | RecentsView |
+| `BUTTON_TV` | `BUTTON` | 48 | TvFocus |
+| `BUTTON_UIRES` | `BUTTON` | 44 | UiResPanel |
+| `BUTTON_WALL` | `BUTTON` | 38 | WallColorWindows |
+| `CARD_HOME` | `CARD` | 24 | ListPanel |
+| `CARD_INPUT` | `CARD` | 36 | BrandCard, PlugTipWindow |
+| `CARD_LANGUAGES` | `CARD` | 24 | LanguagesActivity |
+| `CARD_LIVE_DETAILS` | `CARD` | 28 | InstallActivity |
+| `CARD_LIVE_FOCUS_ROW` | `CARD` | 36 | InstallActivity, Look |
+| `CARD_PANE` | `CARD` | 24 | PaneStyle |
+| `CARD_SETUP_A` | `CARD` | 24 | GoogleStep |
+| `CARD_SETUP_B` | `CARD` | 28 | AliceStep |
 | `CARD_STORE` | `CARD` | 28 | StoreStyle |
 | `CARD_STORE_MENU` | `CARD` | 24 | StoreStyle |
-| `CARD_UPDATER_CARD` | `CARD` | 36 | Ui:174 |
-| `CARD_UPDATER_CARD_A` | `CARD` | 40 | NoticeActivity:35 |
-| `CARD_X50` | `CARD` | 56 | LensActivity:108, LensMemoryActivity:73, MoveActivity:88 +1 |
-| `CHIP_FOCUS` | `CHIP` | 32 | ManualFocusActivity:109 |
-| `CHIP_X50_A` | `CHIP` | 64 | FocusActivity:148 |
-| `CHIP_X50_INTRO` | `CHIP` | 28 | SubtitleMaskActivity:254 |
-| `CHIP_X50_TABS` | `CHIP` | 20 | SubtitleMaskActivity:226 |
-| `FIELD_HOME` | `FIELD` | 44 | SearchActivity:782 |
-| `MENU_BAR_GAME` | `MENU_BAR` | 30 | GmView:437 |
-| `MENU_CARD_QUICK` | `MENU_CARD` | 24 | Tile:47 |
-| `MENU_CHIP_GAME_A` | `MENU_CHIP` | 26 | GmOverlays:209 |
-| `MENU_CHIP_GAME_CHIP` | `MENU_CHIP` | 17 | GmView:528 |
-| `MENU_CHIP_OUT` | `MENU_CHIP` | 20 | OutputSheet:298 |
-| `MENU_PANEL_GAME_HINT` | `MENU_PANEL` | 22 | GmView:1090 |
-| `MENU_PANEL_GAME_POPUP` | `MENU_PANEL` | 34 | GmView:866 |
-| `MENU_PANEL_GAME_STATUS` | `MENU_PANEL` | 40 | GmView:428,617,1013 |
-| `MENU_PANEL_GAME_TOAST` | `MENU_PANEL` | 24 | GmView:1040 |
-| `MENU_ROW_STRIP` | `MENU_ROW` | 34 | AdjustStrip:56 |
-| `MENU_TILE_GAME` | `MENU_TILE` | 26 | GmView:653 |
+| `CARD_UPDATER_CARD` | `CARD` | 36 | Ui |
+| `CARD_UPDATER_CARD_A` | `CARD` | 40 | NoticeActivity |
+| `CARD_X50` | `CARD` | 56 | LensActivity, LensMemoryActivity, MoveActivity +1 |
+| `CHIP_FOCUS` | `CHIP` | 32 | ManualFocusActivity |
+| `CHIP_X50_A` | `CHIP` | 64 | FocusActivity |
+| `CHIP_X50_INTRO` | `CHIP` | 28 | SubtitleMaskActivity |
+| `CHIP_X50_TABS` | `CHIP` | 20 | SubtitleMaskActivity |
+| `FIELD_HOME` | `FIELD` | 44 | SearchActivity |
+| `MENU_BAR_GAME` | `MENU_BAR` | 30 | GmView |
+| `MENU_CHIP_GAME_A` | `MENU_CHIP` | 26 | GmOverlays |
+| `MENU_CHIP_GAME_CHIP` | `MENU_CHIP` | 17 | GmView |
+| `MENU_CHIP_OUT` | `MENU_CHIP` | 20 | OutputSheet |
+| `MENU_PANEL_GAME_HINT` | `MENU_PANEL` | 22 | GmView |
+| `MENU_PANEL_GAME_STATUS` | `MENU_PANEL` | 40 | GmView |
+| `MENU_PANEL_GAME_TOAST` | `MENU_PANEL` | 24 | GmView |
+| `MENU_ROW_STRIP` | `MENU_ROW` | 34 | AdjustStrip |
+| `MENU_TILE_GAME` | `MENU_TILE` | 26 | GmView |
 | `PANEL_EYE` | `PANEL` | 32 | NoticeActivity |
-| `PANEL_HOME` | `PANEL` | 32 | ContextPanel:56 |
-| `PANEL_KEYS_CAPTURE` | `PANEL` | 40 | KeyBindView:156 |
-| `PANEL_KEYS_SAVED` | `PANEL` | 32 | KeyBindView:191 |
-| `PANEL_PANEL` | `PANEL` | 24 | EdgeGrid:47, SpeakerMode:526 |
+| `PANEL_HOME` | `PANEL` | 32 | ContextPanel |
+| `PANEL_KEYS_CAPTURE` | `PANEL` | 40 | KeyBindView |
+| `PANEL_KEYS_SAVED` | `PANEL` | 32 | KeyBindView |
+| `PANEL_PANEL` | `PANEL` | 24 | EdgeGrid, SpeakerMode |
 | `PANEL_STORE_PASSPORT` | `PANEL` | 36 | StoreStyle |
-| `PANEL_TV_DIALOG` | `PANEL` | 32 | TvFocus:104 |
-| `PANEL_TV_NOTICE` | `PANEL` | 48 | TvFocus:176 |
-| `PANEL_TV_PANEL` | `PANEL` | 20 | TvFocus:186 |
-| `PANEL_VOICE` | `PANEL` | 26 | OrbView:298 |
-| `PANEL_WALL` | `PANEL` | 86 | WallColorWindows:150 |
-| `PANEL_X50` | `PANEL` | 20 | ColorUniformityView:83 |
-| `ROW_FIT_GUIDE` | `ROW` | 8 | CurtainAlignOverlay:168 (kept exact) |
-| `ROW_KEYS` | `ROW` | 18 | KeyBindView:45 |
-| `ROW_UIRES` | `ROW` | 28 | UiResPanel:423 |
-| `ROW_UPDATER` | `ROW` | 28 | Ui:142 |
-| `ROW_X50_PANEL` | `ROW` | 12 | ColorUniformityView:90 |
-| `ROW_X50_ROW` | `ROW` | 32 | LensMemoryActivity:252 |
-| `TILE_HOME` | `TILE` | 8 | FolderFace:25 |
-| `TILE_INPUT` | `TILE` | 26 | BrandCard:95 |
-| `TILE_RECENTS` | `TILE` | 16 | RecentsView:71 |
-| `TILE_SETUP` | `TILE` | 24 | Setup tiles; LauncherStep:108, ThemePreview:27 |
+| `PANEL_TV_DIALOG` | `PANEL` | 32 | TvFocus |
+| `PANEL_TV_NOTICE` | `PANEL` | 48 | TvFocus |
+| `PANEL_TV_PANEL` | `PANEL` | 20 | TvFocus |
+| `PANEL_WALL` | `PANEL` | 86 | WallColorWindows |
+| `PANEL_X50` | `PANEL` | 20 | ColorUniformityView |
+| `ROW_FIT_GUIDE` | `ROW` | 8 | CurtainAlignOverlay (kept exact) |
+| `ROW_UIRES` | `ROW` | 28 | UiResPanel |
+| `ROW_UPDATER` | `ROW` | 28 | Ui |
+| `ROW_X50_PANEL` | `ROW` | 12 | ColorUniformityView |
+| `ROW_X50_ROW` | `ROW` | 32 | LensMemoryActivity |
+| `TILE_HOME` | `TILE` | 8 | FolderFace |
+| `TILE_INPUT` | `TILE` | 26 | BrandCard |
+| `TILE_RECENTS` | `TILE` | 16 | RecentsView |
+| `TILE_SETUP` | `TILE` | 24 | Setup tiles; LauncherStep, ThemePreview |
 | `TILE_STORE_CARD` | `TILE` | 16 | StoreStyle |
 | `TILE_STORE_HERO` | `TILE` | 38 | StoreStyle |
 
-Steps `R<value>` (`R1_5` = 1.5): 1.5, 3, 4, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 44, 48, 56, 60, 64, 86. Code takes a role or a variant, never a step (check_theme, category step).
+The scale (in an XML output `Radius.R<value>`): 1.5, 3, 4, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 44, 48, 56, 60, 64, 86.
 
 ### Theme.Stroke (line widths)
 
@@ -874,481 +823,410 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `MENU_SECTION_GAP` |  | 10 | In a menu over the picture (the quick menu, the game menu, their sheets and cards): between two blocks of a page or card: above a title, a list, a button block. |
 | `MENU_TEXT_GAP` |  | 4 | In a menu over the picture (the quick menu, the game menu, their sheets and cards): between two lines of one item: a name and its meta, a label and its value. |
 | `MENU_TITLE_GAP` |  | 10 | In a menu over the picture (the quick menu, the game menu, their sheets and cards): under a title: to its subtitle or its content. |
-| `BUTTON_PAD_H_ASK` | `BUTTON_PAD_H` | 32 | PillButton |
-| `BUTTON_PAD_H_FILES_BAR_PILL` | `BUTTON_PAD_H` | 20 | FilesActivity:844 |
-| `BUTTON_PAD_H_FILES_BAR_PILL_END` | `BUTTON_PAD_H` | 24 | FilesActivity:844 |
-| `BUTTON_PAD_H_FILES_PILL` | `BUTTON_PAD_H` | 22 | FilesActivity:349 |
-| `BUTTON_PAD_H_FILES_PILL_END` | `BUTTON_PAD_H` | 26 | FilesActivity:349 |
-| `BUTTON_PAD_H_HOME_DETAILS` | `BUTTON_PAD_H` | 30 | DetailsView:59 |
-| `BUTTON_PAD_H_HOME_END` | `BUTTON_PAD_H` | 34 | ShelfView:134 |
-| `BUTTON_PAD_H_HOME_START` | `BUTTON_PAD_H` | 26 | ShelfView:134 |
-| `BUTTON_PAD_H_LANGUAGES` | `BUTTON_PAD_H` | 8 | LanguagesActivity:83 |
-| `BUTTON_PAD_H_LIVE_CARD` | `BUTTON_PAD_H` | 60 | AboutActivity:64, InstallActivity:554 |
-| `BUTTON_PAD_H_LIVE_PILL` | `BUTTON_PAD_H` | 36 | Look:107 |
-| `BUTTON_PAD_H_PARENTAL` | `BUTTON_PAD_H` | 56 | Look:52 |
-| `BUTTON_PAD_H_RECENTS` | `BUTTON_PAD_H` | 32 | RecentsView:258 |
-| `BUTTON_PAD_H_SETUP_PILL` | `BUTTON_PAD_H` | 34 | Pill:33 |
-| `BUTTON_PAD_H_SETUP_START` | `BUTTON_PAD_H` | 28 | DoneStep:166 |
-| `BUTTON_PAD_H_STORE` | `BUTTON_PAD_H` | 34 | StoreStyle |
+| `BUTTON_PAD_H_PILL` | `BUTTON_PAD_H` | 32 | PillButton |
+| `BUTTON_PAD_H_FILES_BAR_PILL` | `BUTTON_PAD_H` | 20 | FilesActivity |
+| `BUTTON_PAD_H_FILES_BAR_PILL_END` | `BUTTON_PAD_H` | 24 | FilesActivity |
+| `BUTTON_PAD_H_FILES_PILL` | `BUTTON_PAD_H` | 22 | FilesActivity |
+| `BUTTON_PAD_H_FILES_PILL_END` | `BUTTON_PAD_H` | 26 | FilesActivity |
+| `BUTTON_PAD_H_HOME_DETAILS` | `BUTTON_PAD_H` | 30 | DetailsView |
+| `BUTTON_PAD_H_HOME_END` | `BUTTON_PAD_H` | 34 | ShelfView |
+| `BUTTON_PAD_H_HOME_START` | `BUTTON_PAD_H` | 26 | ShelfView |
+| `BUTTON_PAD_H_LANGUAGES` | `BUTTON_PAD_H` | 8 | LanguagesActivity |
+| `BUTTON_PAD_H_LIVE_PILL` | `BUTTON_PAD_H` | 36 | Look |
+| `BUTTON_PAD_H_RECENTS` | `BUTTON_PAD_H` | 32 | RecentsView |
+| `BUTTON_PAD_H_SETUP_START` | `BUTTON_PAD_H` | 28 | DoneStep |
 | `BUTTON_PAD_H_STORE_TAB` | `BUTTON_PAD_H` | 26 | StoreStyle |
-| `BUTTON_PAD_H_TV` | `BUTTON_PAD_H` | 48 | TvFocus:62 |
-| `BUTTON_PAD_H_UIRES` | `BUTTON_PAD_H` | 52 | UiResPanel:405 |
-| `BUTTON_PAD_H_UPDATER_BUTTON` | `BUTTON_PAD_H` | 52 | Ui:91 |
-| `BUTTON_PAD_H_UPDATER_BUTTONS` | `BUTTON_PAD_H` | 16 | UpdaterActivity:326 |
-| `BUTTON_PAD_H_ZOOM_TAB` | `BUTTON_PAD_H` | 26 | ZoomStage:149 |
-| `BUTTON_PAD_V_AIRPLAY` | `BUTTON_PAD_V` | 32 | MirrorActivity:412 |
-| `BUTTON_PAD_V_PANEL` | `BUTTON_PAD_V` | 20 | PagedPanel:112 |
-| `BUTTON_PAD_V_PARENTAL` | `BUTTON_PAD_V` | 20 | Look:52 |
-| `BUTTON_PAD_V_UPDATER` | `BUTTON_PAD_V` | 24 | Ui:91 |
-| `CARD_PAD_H_AIRPLAY_AUDIO_BOX` | `CARD_PAD_H` | 120 | MirrorActivity:430 |
-| `CARD_PAD_H_AIRPLAY_OVERLAYS` | `CARD_PAD_H` | 64 | MirrorActivity:408 |
-| `CARD_PAD_H_CAST_CARD` | `CARD_PAD_H` | 36 | CastActivity:376 |
-| `CARD_PAD_H_FILES_A` | `CARD_PAD_H` | 20 | Sheet:93 |
-| `CARD_PAD_H_FILES_CARD` | `CARD_PAD_H` | 22 | FilesActivity:441 |
-| `CARD_PAD_H_FILES_SHEET` | `CARD_PAD_H` | 40 | Sheet:48 |
-| `CARD_PAD_H_HOME` | `CARD_PAD_H` | 14 | FolderFace:25 |
-| `CARD_PAD_H_INFO_DETAILS` | `CARD_PAD_H` | 40 | MainActivity:288 |
-| `CARD_PAD_H_INFO_SETTING` | `CARD_PAD_H` | 24 | MainActivity:349 |
-| `CARD_PAD_H_INPUT_A` | `CARD_PAD_H` | 28 | BrandCard:92 |
-| `CARD_PAD_H_INPUT_END` | `CARD_PAD_H` | 32 | BrandCard:93 |
-| `CARD_PAD_H_LIVE_CARD` | `CARD_PAD_H` | 44 | Look:84 |
-| `CARD_PAD_H_LIVE_DETAILS` | `CARD_PAD_H` | 32 | InstallActivity:526 |
-| `CARD_PAD_H_NOTIFY` | `CARD_PAD_H` | 32 | Notify:70 (kept exact) |
-| `CARD_PAD_H_SETUP_DONE` | `CARD_PAD_H` | 28 | GoogleStep:168, NetworkStep:302 |
-| `CARD_PAD_H_SETUP_QR_CARD` | `CARD_PAD_H` | 20 | GoogleStep:220 |
+| `BUTTON_PAD_H_UIRES` | `BUTTON_PAD_H` | 52 | UiResPanel |
+| `BUTTON_PAD_H_UPDATER_BUTTONS` | `BUTTON_PAD_H` | 16 | UpdaterActivity |
+| `BUTTON_PAD_H_ZOOM_TAB` | `BUTTON_PAD_H` | 26 | ZoomStage |
+| `BUTTON_PAD_V_AIRPLAY` | `BUTTON_PAD_V` | 32 | MirrorActivity |
+| `BUTTON_PAD_V_PANEL` | `BUTTON_PAD_V` | 20 | PagedPanel |
+| `CARD_PAD_H_AIRPLAY_AUDIO_BOX` | `CARD_PAD_H` | 120 | MirrorActivity |
+| `CARD_PAD_H_AIRPLAY_OVERLAYS` | `CARD_PAD_H` | 64 | MirrorActivity |
+| `CARD_PAD_H_CAST_CARD` | `CARD_PAD_H` | 36 | CastActivity |
+| `CARD_PAD_H_FILES_A` | `CARD_PAD_H` | 20 | Sheet |
+| `CARD_PAD_H_FILES_CARD` | `CARD_PAD_H` | 22 | FilesActivity |
+| `CARD_PAD_H_FILES_SHEET` | `CARD_PAD_H` | 40 | Sheet |
+| `CARD_PAD_H_HOME` | `CARD_PAD_H` | 14 | FolderFace |
+| `CARD_PAD_H_INPUT_A` | `CARD_PAD_H` | 28 | BrandCard |
+| `CARD_PAD_H_INPUT_END` | `CARD_PAD_H` | 32 | BrandCard |
+| `CARD_PAD_H_LIVE_CARD` | `CARD_PAD_H` | 44 | Look |
+| `CARD_PAD_H_LIVE_DETAILS` | `CARD_PAD_H` | 32 | InstallActivity |
+| `CARD_PAD_H_NOTIFY` | `CARD_PAD_H` | 32 | Notify (kept exact) |
+| `CARD_PAD_H_SETUP_DONE` | `CARD_PAD_H` | 28 | GoogleStep, NetworkStep |
+| `CARD_PAD_H_SETUP_QR_CARD` | `CARD_PAD_H` | 20 | GoogleStep |
 | `CARD_PAD_H_STORE` | `CARD_PAD_H` | 26 | StoreStyle |
 | `CARD_PAD_H_STORE_PASSPORT` | `CARD_PAD_H` | 36 | StoreStyle |
-| `CARD_PAD_H_UPDATER_A` | `CARD_PAD_H` | 64 | NoticeActivity:33 |
-| `CARD_PAD_H_UPDATER_CARD` | `CARD_PAD_H` | 16 | Ui:172 |
-| `CARD_PAD_H_WALL_INTRO` | `CARD_PAD_H` | 56 | WallColorWindows:72,176 |
-| `CARD_PAD_H_WALL_RESULT` | `CARD_PAD_H` | 18 | WallColorWindows:147 |
-| `CARD_PAD_H_X50` | `CARD_PAD_H` | 64 | LensActivity:104, MoveActivity:84, RotateActivity:81 |
-| `CARD_PAD_V_AIRPLAY_ARTIST` | `CARD_PAD_V` | 16 | MirrorActivity:447,461 |
-| `CARD_PAD_V_AIRPLAY_AUDIO_BOX` | `CARD_PAD_V` | 96 | MirrorActivity:430 |
-| `CARD_PAD_V_AIRPLAY_CENTER_BOX` | `CARD_PAD_V` | 48 | MirrorActivity:408 |
-| `CARD_PAD_V_AIRPLAY_OVERLAYS` | `CARD_PAD_V` | 8 | MirrorActivity:453 |
+| `CARD_PAD_H_UPDATER_A` | `CARD_PAD_H` | 64 | NoticeActivity |
+| `CARD_PAD_H_UPDATER_CARD` | `CARD_PAD_H` | 16 | Ui |
+| `CARD_PAD_H_WALL_INTRO` | `CARD_PAD_H` | 56 | WallColorWindows |
+| `CARD_PAD_H_WALL_RESULT` | `CARD_PAD_H` | 18 | WallColorWindows |
+| `CARD_PAD_H_X50` | `CARD_PAD_H` | 64 | LensActivity, MoveActivity, RotateActivity |
+| `CARD_PAD_V_AIRPLAY_ARTIST` | `CARD_PAD_V` | 16 | MirrorActivity |
+| `CARD_PAD_V_AIRPLAY_AUDIO_BOX` | `CARD_PAD_V` | 96 | MirrorActivity |
+| `CARD_PAD_V_AIRPLAY_CENTER_BOX` | `CARD_PAD_V` | 48 | MirrorActivity |
+| `CARD_PAD_V_AIRPLAY_OVERLAYS` | `CARD_PAD_V` | 8 | MirrorActivity |
 | `CARD_PAD_V_ASK` | `CARD_PAD_V` | 40 | Ask |
-| `CARD_PAD_V_CAST` | `CARD_PAD_V` | 28 | CastActivity:376 |
-| `CARD_PAD_V_FILES_CARD` | `CARD_PAD_V` | 12 | FilesActivity:441 |
-| `CARD_PAD_V_FILES_CARD_TOP` | `CARD_PAD_V` | 14 | FilesActivity:441 |
-| `CARD_PAD_V_INFO_HINT` | `CARD_PAD_V` | 32 | MainActivity:349 |
-| `CARD_PAD_V_INFO_SETTING` | `CARD_PAD_V` | 16 | MainActivity:349 |
-| `CARD_PAD_V_LANGUAGES_HINT` | `CARD_PAD_V` | 12 | LanguagesActivity:71 |
-| `CARD_PAD_V_LANGUAGES_HINT_BOTTOM` | `CARD_PAD_V` | 32 | LanguagesActivity:71 |
-| `CARD_PAD_V_LIVE` | `CARD_PAD_V` | 36 | Look:85 |
-| `CARD_PAD_V_NOTIFY` | `CARD_PAD_V` | 28 | Notify:71 (kept exact) |
-| `CARD_PAD_V_PANEL` | `CARD_PAD_V` | 12 | LensMode:356 |
-| `CARD_PAD_V_SETUP_CARD` | `CARD_PAD_V` | 44 | Sheet:34 |
-| `CARD_PAD_V_SETUP_QR_CARD` | `CARD_PAD_V` | 20 | GoogleStep:220 |
-| `CARD_PAD_V_SETUP_SHEET` | `CARD_PAD_V` | 40 | Sheet:34 |
+| `CARD_PAD_V_CAST` | `CARD_PAD_V` | 28 | CastActivity |
+| `CARD_PAD_V_FILES_CARD` | `CARD_PAD_V` | 12 | FilesActivity |
+| `CARD_PAD_V_FILES_CARD_TOP` | `CARD_PAD_V` | 14 | FilesActivity |
+| `CARD_PAD_V_LANGUAGES_HINT` | `CARD_PAD_V` | 12 | LanguagesActivity |
+| `CARD_PAD_V_LANGUAGES_HINT_BOTTOM` | `CARD_PAD_V` | 32 | LanguagesActivity |
+| `CARD_PAD_V_LIVE` | `CARD_PAD_V` | 36 | Look |
+| `CARD_PAD_V_NOTIFY` | `CARD_PAD_V` | 28 | Notify (kept exact) |
+| `CARD_PAD_V_PANEL` | `CARD_PAD_V` | 12 | LensMode |
+| `CARD_PAD_V_SETUP_QR_CARD` | `CARD_PAD_V` | 20 | GoogleStep |
 | `CARD_PAD_V_STORE_MENU` | `CARD_PAD_V` | 18 | StoreStyle |
 | `CARD_PAD_V_STORE_PASSPORT` | `CARD_PAD_V` | 34 | StoreStyle |
-| `CARD_PAD_V_UIRES` | `CARD_PAD_V` | 48 | UiResPanel:148 |
-| `CARD_PAD_V_UPDATER` | `CARD_PAD_V` | 56 | NoticeActivity:34 |
+| `CARD_PAD_V_UIRES` | `CARD_PAD_V` | 48 | UiResPanel |
+| `CARD_PAD_V_UPDATER` | `CARD_PAD_V` | 56 | NoticeActivity |
 | `CARD_PAD_V_VIDEO_TIP` | `CARD_PAD_V` | 36 | VideoCards (the video format screen tip) (kept exact) |
-| `CARD_PAD_V_WALL_INTRO` | `CARD_PAD_V` | 56 | WallColorWindows:72 |
-| `CARD_PAD_V_WALL_RESULT` | `CARD_PAD_V` | 18 | WallColorWindows:147 |
-| `CARD_PAD_V_WALL_SAVE_ASK` | `CARD_PAD_V` | 48 | WallColorWindows:72,176 |
-| `CARD_PAD_V_X50_ASK_NAME` | `CARD_PAD_V` | 16 | LensMemoryActivity:201 |
-| `CARD_PAD_V_X50_CARD` | `CARD_PAD_V` | 36 | LensActivity:104,105, MoveActivity:84,85, RotateActivity:81,82 |
-| `CARD_PAD_V_X50_CARD_A` | `CARD_PAD_V` | 40 | LensMemoryActivity:69,70 |
-| `CARD_PAD_V_X50_HINT` | `CARD_PAD_V` | 20 | RotateActivity:95 |
-| `CHIP_PAD_H_CAST` | `CHIP_PAD_H` | 18 | CastActivity:406 |
-| `CHIP_PAD_H_FOCUS` | `CHIP_PAD_H` | 64 | ManualFocusActivity:112 |
+| `CARD_PAD_V_WALL_INTRO` | `CARD_PAD_V` | 56 | WallColorWindows |
+| `CARD_PAD_V_WALL_RESULT` | `CARD_PAD_V` | 18 | WallColorWindows |
+| `CARD_PAD_V_WALL_SAVE_ASK` | `CARD_PAD_V` | 48 | WallColorWindows |
+| `CARD_PAD_V_X50_ASK_NAME` | `CARD_PAD_V` | 16 | LensMemoryActivity |
+| `CARD_PAD_V_X50_CARD` | `CARD_PAD_V` | 36 | LensActivity, MoveActivity, RotateActivity |
+| `CARD_PAD_V_X50_CARD_A` | `CARD_PAD_V` | 40 | LensMemoryActivity |
+| `CARD_PAD_V_X50_HINT` | `CARD_PAD_V` | 20 | RotateActivity |
+| `CHIP_PAD_H_CAST` | `CHIP_PAD_H` | 18 | CastActivity |
+| `CHIP_PAD_H_FOCUS` | `CHIP_PAD_H` | 64 | ManualFocusActivity |
 | `CHIP_PAD_H_HOME_UPDATE` | `CHIP_PAD_H` | 20 | UpdateChip: the update chip in Home's corner, before its icon and after its dot |
-| `CHIP_PAD_H_SETUP` | `CHIP_PAD_H` | 12 | LauncherStep:126 |
+| `CHIP_PAD_H_SETUP` | `CHIP_PAD_H` | 12 | LauncherStep |
 | `CHIP_PAD_H_STORE_BADGE` | `CHIP_PAD_H` | 9 | StoreStyle |
 | `CHIP_PAD_H_STORE_TAG` | `CHIP_PAD_H` | 12 | StoreStyle |
-| `CHIP_PAD_V_FOCUS` | `CHIP_PAD_V` | 32 | ManualFocusActivity:112,113 |
-| `CHIP_PAD_V_X50` | `CHIP_PAD_V` | 16 | LensActivity:116,117,118,119 |
-| `EDGE_HOME_LIST_PANEL` | `EDGE` | 10 | ListPanel:116 |
-| `EDGE_HOME_SOURCE_MENU` | `EDGE` | 124 | SourceMenu:67 |
-| `EDGE_INPUT_SIZE_OVERLAYS` | `EDGE` | 48 | PassthroughActivity:295 |
-| `EDGE_INPUT_SIZE_OVERLAYS_START` | `EDGE` | 64 | PassthroughActivity:296 |
-| `EDGE_PANEL` | `EDGE` | 64 | LensMode:372 |
-| `EDGE_SKY_CAPL` | `EDGE` | 104 | SkyDreamService:101 |
-| `EDGE_SKY_CAPL_A` | `EDGE` | 110 | SkyDreamService:92,100 |
-| `EDGE_X50_A` | `EDGE` | 300 | RotateActivity:102 |
-| `EDGE_X50_BOTTOM` | `EDGE` | 112 | FocusActivity:168 |
-| `EDGE_ZOOM_ARROWS` | `EDGE` | 16 | EdgeArrowsView:22 |
-| `ICON_GAP_FILES_BAR_PILL` | `ICON_GAP` | 10 | FilesActivity:849 |
-| `ICON_GAP_FILES_BASE_ROW` | `ICON_GAP` | 24 | FilesActivity:744,758 |
-| `ICON_GAP_FILES_CRUMBS` | `ICON_GAP` | 8 | FilesActivity:793,794 |
-| `ICON_GAP_FILES_INFO` | `ICON_GAP` | 20 | FilesActivity:729, Sheet:98 |
-| `ICON_GAP_FILES_PILL` | `ICON_GAP` | 12 | FilesActivity:354 |
-| `ICON_GAP_HOME_A` | `ICON_GAP` | 12 | ShelfView:84,129 |
-| `ICON_GAP_HOME_B` | `ICON_GAP` | 14 | CalmView:52,53 |
-| `ICON_GAP_HOME_C` | `ICON_GAP` | 32 | ShelfView:146 |
-| `ICON_GAP_HOME_START` | `ICON_GAP` | 8 | SearchActivity:252 |
-| `ICON_GAP_HOME_STATUS` | `ICON_GAP` | 10 | CalmView:59, StatusView:47 |
-| `ICON_GAP_INPUT` | `ICON_GAP` | 32 | BrandCard:101 |
-| `ICON_GAP_KEY_GUIDE` | `ICON_GAP` | 8 | KeyGuide:23 |
-| `ICON_GAP_NOTIFY` | `ICON_GAP` | 24 | Notify:72 (kept exact) |
-| `ICON_GAP_PANE` | `ICON_GAP` | 28 | PaneStyle:43 |
-| `ICON_GAP_SETUP_A` | `ICON_GAP` | 60 | RemoteStep:94 |
-| `ICON_GAP_SETUP_ACTION` | `ICON_GAP` | 28 | PictureStep:149 |
-| `ICON_GAP_SETUP_CONNECTED` | `ICON_GAP` | 24 | NetworkStep:311 |
-| `ICON_GAP_SETUP_PASSWORD` | `ICON_GAP` | 12 | NetworkStep:599, PictureStep:90, Pill:43 +1 |
-| `ICON_GAP_SETUP_START` | `ICON_GAP` | 14 | LauncherStep:128 |
-| `ICON_GAP_SETUP_WAIT` | `ICON_GAP` | 20 | GoogleStep:157,188 |
-| `ICON_GAP_STORE_BULLET` | `ICON_GAP` | 17 | StoreStyle |
-| `ICON_GAP_STORE_BUTTON` | `ICON_GAP` | 14 | StoreStyle |
-| `ICON_GAP_STORE_HEADER` | `ICON_GAP` | 18 | StoreStyle |
+| `CHIP_PAD_V_FOCUS` | `CHIP_PAD_V` | 32 | ManualFocusActivity |
+| `CHIP_PAD_V_X50` | `CHIP_PAD_V` | 16 | LensActivity |
+| `EDGE_HOME_LIST_PANEL` | `EDGE` | 10 | ListPanel |
+| `EDGE_HOME_SOURCE_MENU` | `EDGE` | 124 | SourceMenu |
+| `EDGE_INPUT_SIZE_OVERLAYS` | `EDGE` | 48 | PassthroughActivity |
+| `EDGE_INPUT_SIZE_OVERLAYS_START` | `EDGE` | 64 | PassthroughActivity |
+| `EDGE_PANEL` | `EDGE` | 64 | LensMode |
+| `EDGE_SKY_CAPL` | `EDGE` | 104 | SkyDreamService |
+| `EDGE_SKY_CAPL_A` | `EDGE` | 110 | SkyDreamService |
+| `EDGE_X50_A` | `EDGE` | 300 | RotateActivity |
+| `EDGE_X50_BOTTOM` | `EDGE` | 112 | FocusActivity |
+| `EDGE_ZOOM_ARROWS` | `EDGE` | 16 | EdgeArrowsView |
+| `ICON_GAP_FILES_BAR_PILL` | `ICON_GAP` | 10 | FilesActivity |
+| `ICON_GAP_FILES_BASE_ROW` | `ICON_GAP` | 24 | FilesActivity |
+| `ICON_GAP_FILES_CRUMBS` | `ICON_GAP` | 8 | FilesActivity |
+| `ICON_GAP_FILES_INFO` | `ICON_GAP` | 20 | FilesActivity, Sheet |
+| `ICON_GAP_FILES_PILL` | `ICON_GAP` | 12 | FilesActivity |
+| `ICON_GAP_HOME_A` | `ICON_GAP` | 12 | ShelfView |
+| `ICON_GAP_HOME_C` | `ICON_GAP` | 32 | ShelfView |
+| `ICON_GAP_HOME_START` | `ICON_GAP` | 8 | SearchActivity |
+| `ICON_GAP_HOME_STATUS` | `ICON_GAP` | 10 | CalmView, StatusView |
+| `ICON_GAP_INPUT` | `ICON_GAP` | 32 | BrandCard |
+| `ICON_GAP_KEY_GUIDE` | `ICON_GAP` | 8 | KeyGuide |
+| `ICON_GAP_NOTIFY` | `ICON_GAP` | 24 | Notify (kept exact) |
+| `ICON_GAP_PANE` | `ICON_GAP` | 28 | PaneStyle |
+| `ICON_GAP_SETUP_A` | `ICON_GAP` | 60 | RemoteStep |
+| `ICON_GAP_SETUP_ACTION` | `ICON_GAP` | 28 | PictureStep |
+| `ICON_GAP_SETUP_CONNECTED` | `ICON_GAP` | 24 | NetworkStep |
+| `ICON_GAP_SETUP_PASSWORD` | `ICON_GAP` | 12 | NetworkStep, PictureStep, Pill +1 |
+| `ICON_GAP_SETUP_WAIT` | `ICON_GAP` | 20 | GoogleStep |
 | `ICON_GAP_STORE_HERO` | `ICON_GAP` | 36 | StoreStyle |
 | `ICON_GAP_STORE_PASSPORT` | `ICON_GAP` | 24 | StoreStyle |
 | `ICON_GAP_STORE_STATE` | `ICON_GAP` | 10 | StoreStyle |
 | `ICON_GAP_STORE_STATE_STEPS` | `ICON_GAP` | 20 | StoreStyle |
-| `ICON_GAP_UPDATER_ROW` | `ICON_GAP` | 32 | Ui:137 |
-| `ICON_GAP_UPDATER_SIDE` | `ICON_GAP` | 40 | UpdaterActivity:608 |
-| `INSET_CAST_CARD` | `INSET` | 12 | CastActivity:388 |
-| `INSET_CAST_CARD_START` | `INSET` | 20 | CastActivity:388 |
-| `INSET_HOME_A` | `INSET` | 18 | SourceMenu:132,140 |
-| `INSET_HOME_BAR_INSET` | `INSET` | 20 | BackdropView:60 |
-| `INSET_INFO` | `INSET` | 16 | MainActivity:293,299 |
-| `INSET_PANE` | `INSET` | 5 | PaneStyle:48 |
-| `INSET_PANEL` | `INSET` | 36 | LensMode:363 |
-| `INSET_SETUP_HEAD` | `INSET` | 6 | LauncherStep:114,140 |
-| `INSET_SETUP_HEADER` | `INSET` | 28 | NetworkStep:586, Ui:209 |
-| `INSET_X50_TITLE` | `INSET` | 32 | LensMemoryActivity:76,85 |
-| `INSET_X50_TITLE_A` | `INSET` | 48 | FocusActivity:156 |
-| `ITEM_GAP_CAST_START` | `ITEM_GAP` | 64 | CastActivity:325 |
+| `ICON_GAP_UPDATER_ROW` | `ICON_GAP` | 32 | Ui |
+| `ICON_GAP_UPDATER_SIDE` | `ICON_GAP` | 40 | UpdaterActivity |
+| `INSET_CAST_CARD` | `INSET` | 12 | CastActivity |
+| `INSET_CAST_CARD_START` | `INSET` | 20 | CastActivity |
+| `INSET_HOME_A` | `INSET` | 18 | SourceMenu |
+| `INSET_HOME_BAR_INSET` | `INSET` | 20 | BackdropView |
+| `INSET_PANE` | `INSET` | 5 | PaneStyle |
+| `INSET_PANEL` | `INSET` | 36 | LensMode |
+| `INSET_SETUP_HEAD` | `INSET` | 6 | LauncherStep |
+| `INSET_SETUP_HEADER` | `INSET` | 28 | NetworkStep, Ui |
+| `INSET_X50_TITLE` | `INSET` | 32 | LensMemoryActivity |
+| `INSET_X50_TITLE_A` | `INSET` | 48 | FocusActivity |
+| `ITEM_GAP_CAST_START` | `ITEM_GAP` | 64 | CastActivity |
 | `ITEM_GAP_EYE_MASK_MASK` | `ITEM_GAP` | 24 | EyeMaskView (kept exact) |
 | `ITEM_GAP_EYE_MASK_MASK_A` | `ITEM_GAP` | 60 | EyeMaskView (kept exact) |
-| `ITEM_GAP_FILES` | `ITEM_GAP` | 14 | FilesActivity:854 |
-| `ITEM_GAP_HOME_DESIGN_HEIGHT` | `ITEM_GAP` | 12 | SearchActivity:204, TvKeyboard:183 |
-| `ITEM_GAP_HOME_GAP` | `ITEM_GAP` | 8 | FolderFace:25 |
-| `ITEM_GAP_HOME_START` | `ITEM_GAP` | 18 | SourceMenu:165 |
-| `ITEM_GAP_HOME_STATUS` | `ITEM_GAP` | 4 | StatusView:38 |
-| `ITEM_GAP_HOME_STATUS_GAP` | `ITEM_GAP` | 24 | StatusView:48, Theme:54 |
-| `ITEM_GAP_HOME_TITLE` | `ITEM_GAP` | 9 | ShelfView:91 |
-| `ITEM_GAP_INFO` | `ITEM_GAP` | 48 | MainActivity:128 |
-| `ITEM_GAP_INPUT` | `ITEM_GAP` | 20 | BrandCard:96 |
-| `ITEM_GAP_KEYS` | `ITEM_GAP` | 12 | KeyBindView:45 |
-| `ITEM_GAP_KEY_GUIDE` | `ITEM_GAP` | 48 | KeyGuide:23 |
-| `ITEM_GAP_LIVE_BUTTONS` | `ITEM_GAP` | 36 | InstallActivity:570,571 |
-| `ITEM_GAP_LIVE_CHECKED` | `ITEM_GAP` | 24 | InstallActivity:281 |
-| `ITEM_GAP_PANEL` | `ITEM_GAP` | 96 | Play6ZoomShiftPanel:469 |
-| `ITEM_GAP_PANE_GAP` | `ITEM_GAP` | 12 | PaneStyle:25 |
-| `ITEM_GAP_PANE_GAP_DENSE` | `ITEM_GAP` | 4 | PaneStyle:26 |
-| `ITEM_GAP_PANE_ITEM_GAP` | `ITEM_GAP` | 22 | PaneStyle:55 |
-| `ITEM_GAP_RECENTS` | `ITEM_GAP` | 32 | RecentsView:71 |
-| `ITEM_GAP_REMOTE` | `ITEM_GAP` | 140 | RemotePrompt:67 |
-| `ITEM_GAP_SETUP_A` | `ITEM_GAP` | 56 | AliceStep:99 |
-| `ITEM_GAP_SETUP_B` | `ITEM_GAP` | 84 | RemoteStep:133 |
-| `ITEM_GAP_SETUP_C` | `ITEM_GAP` | 88 | LauncherStep:73 |
-| `ITEM_GAP_SETUP_DOTS` | `ITEM_GAP` | 18 | Dots:35 |
-| `ITEM_GAP_SETUP_GAP` | `ITEM_GAP` | 14 | LauncherPreview:19 |
-| `ITEM_GAP_SETUP_MANUAL` | `ITEM_GAP` | 20 | NetworkStep:688, Row:98,114, Sheet:55 |
-| `ITEM_GAP_SETUP_SEPARATOR` | `ITEM_GAP` | 28 | Ui:235 |
-| `ITEM_GAP_SETUP_START` | `ITEM_GAP` | 36 | GoogleStep:238 |
-| `ITEM_GAP_SETUP_START_ICON` | `ITEM_GAP` | 22 | Row:86,140 |
-| `ITEM_GAP_STORE_BUTTONS` | `ITEM_GAP` | 18 | StoreStyle |
+| `ITEM_GAP_HOME_DESIGN_HEIGHT` | `ITEM_GAP` | 12 | SearchActivity, TvKeyboard |
+| `ITEM_GAP_HOME_GAP` | `ITEM_GAP` | 8 | FolderFace |
+| `ITEM_GAP_HOME_STATUS` | `ITEM_GAP` | 4 | StatusView |
+| `ITEM_GAP_HOME_STATUS_GAP` | `ITEM_GAP` | 24 | StatusView, Theme |
+| `ITEM_GAP_HOME_TITLE` | `ITEM_GAP` | 9 | ShelfView |
+| `ITEM_GAP_INPUT` | `ITEM_GAP` | 20 | BrandCard |
+| `ITEM_GAP_KEYS` | `ITEM_GAP` | 12 | KeyBindView |
+| `ITEM_GAP_KEY_GUIDE` | `ITEM_GAP` | 48 | KeyGuide |
+| `ITEM_GAP_LIVE_BUTTONS` | `ITEM_GAP` | 36 | InstallActivity |
+| `ITEM_GAP_LIVE_CHECKED` | `ITEM_GAP` | 24 | InstallActivity |
+| `ITEM_GAP_PANEL` | `ITEM_GAP` | 96 | Play6ZoomShiftPanel |
+| `ITEM_GAP_PANE_GAP` | `ITEM_GAP` | 12 | PaneStyle |
+| `ITEM_GAP_PANE_GAP_DENSE` | `ITEM_GAP` | 4 | PaneStyle |
+| `ITEM_GAP_PANE_ITEM_GAP` | `ITEM_GAP` | 22 | PaneStyle |
+| `ITEM_GAP_RECENTS` | `ITEM_GAP` | 32 | RecentsView |
+| `ITEM_GAP_REMOTE` | `ITEM_GAP` | 140 | RemotePrompt |
+| `ITEM_GAP_SETUP_A` | `ITEM_GAP` | 56 | AliceStep |
+| `ITEM_GAP_SETUP_B` | `ITEM_GAP` | 84 | RemoteStep |
+| `ITEM_GAP_SETUP_C` | `ITEM_GAP` | 88 | LauncherStep |
+| `ITEM_GAP_SETUP_MANUAL` | `ITEM_GAP` | 20 | NetworkStep, Row, Sheet |
+| `ITEM_GAP_SETUP_SEPARATOR` | `ITEM_GAP` | 28 | Ui |
+| `ITEM_GAP_SETUP_START` | `ITEM_GAP` | 36 | GoogleStep |
 | `ITEM_GAP_STORE_COLUMNS` | `ITEM_GAP` | 48 | StoreStyle |
 | `ITEM_GAP_STORE_GRID` | `ITEM_GAP` | 24 | StoreStyle |
 | `ITEM_GAP_STORE_PINS` | `ITEM_GAP` | 26 | StoreStyle |
 | `ITEM_GAP_STORE_STEPS` | `ITEM_GAP` | 34 | StoreStyle |
 | `ITEM_GAP_STORE_TAB` | `ITEM_GAP` | 10 | StoreStyle |
-| `ITEM_GAP_UIRES_OPTION` | `ITEM_GAP` | 24 | UiResPanel:442 |
-| `ITEM_GAP_UIRES_START_GAP` | `ITEM_GAP` | 28 | UiResPanel:379 |
-| `ITEM_GAP_UPDATER_BUTTON` | `ITEM_GAP` | 28 | NoticeActivity:56, UpdaterActivity:334 |
-| `ITEM_GAP_UPDATER_PROBLEM` | `ITEM_GAP` | 48 | UpdaterActivity:477,494 |
-| `ITEM_GAP_WALL_INTRO` | `ITEM_GAP` | 48 | WallColorWindows:97 |
-| `ITEM_GAP_WALL_RESULT` | `ITEM_GAP` | 12 | WallColorWindows:157 |
-| `ITEM_GAP_X50` | `ITEM_GAP` | 96 | LensMemoryActivity:89 |
-| `ITEM_GAP_ZOOM_TAB` | `ITEM_GAP` | 10 | ZoomStage:154 |
-| `LIST_PAD_FILES` | `LIST_PAD` | 12 | FilesActivity:283 |
-| `LIST_PAD_HOME` | `LIST_PAD` | 40 | ListPanel:115 |
-| `LIST_PAD_INFO_SCROLL` | `LIST_PAD` | 28 | MainActivity:123 |
-| `LIST_PAD_INFO_SCROLL_A` | `LIST_PAD` | 36 | MainActivity:123 |
-| `LIST_PAD_PANEL` | `LIST_PAD` | 6 | EdgeGrid:58 |
-| `LIST_PAD_SETUP_EMPTY` | `LIST_PAD` | 28 | NetworkStep:354, ThemeStep:86 |
-| `LIST_PAD_SETUP_LIST` | `LIST_PAD` | 4 | Sheet:73 |
-| `LIST_PAD_SETUP_LIST_EMPTY` | `LIST_PAD` | 40 | NetworkStep:354 |
-| `MENU_CARD_PAD_H_CUE_PAD_L` | `MENU_CARD_PAD_H` | 24 | PlayCueView:57 |
-| `MENU_CARD_PAD_H_CUE_PAD_R` | `MENU_CARD_PAD_H` | 44 | PlayCueView:57 |
-| `MENU_CARD_PAD_H_FIELD` | `MENU_CARD_PAD_H` | 40 | TextEditActivity:93 |
-| `MENU_CARD_PAD_H_OUT_CARD` | `MENU_CARD_PAD_H` | 24 | OutputSheet:183 |
-| `MENU_CARD_PAD_H_OUT_OUTPUT_SHEET` | `MENU_CARD_PAD_H` | 16 | OutputSheet:91 |
-| `MENU_CARD_PAD_H_OVERLAY_CHIPS` | `MENU_CARD_PAD_H` | 12 | SignalWindow:176,188 |
-| `MENU_CARD_PAD_H_OVERLAY_SHEET` | `MENU_CARD_PAD_H` | 28 | SensorWindow:127, SignalWindow:93 |
-| `MENU_CARD_PAD_H_QUICK_PAD_H` | `MENU_CARD_PAD_H` | 14 | Tile:48 |
-| `MENU_CARD_PAD_H_QUICK_WIDE_PAD_H` | `MENU_CARD_PAD_H` | 32 | Tile:49 |
-| `MENU_CARD_PAD_H_SOURCE_PAD_END` | `MENU_CARD_PAD_H` | 28 | SourceOsd:43 |
-| `MENU_CARD_PAD_H_SOURCE_PAD_START` | `MENU_CARD_PAD_H` | 12 | SourceOsd:42 |
-| `MENU_CARD_PAD_V_FIELD_CARD` | `MENU_CARD_PAD_V` | 30 | TextEditActivity:93 |
-| `MENU_CARD_PAD_V_FIELD_CARD_TOP` | `MENU_CARD_PAD_V` | 34 | TextEditActivity:93 |
-| `MENU_CARD_PAD_V_OUT_CARD` | `MENU_CARD_PAD_V` | 22 | OutputSheet:183 |
-| `MENU_CARD_PAD_V_OUT_OUTPUT_SHEET` | `MENU_CARD_PAD_V` | 30 | OutputSheet:91 |
-| `MENU_CARD_PAD_V_OVERLAY_BOX` | `MENU_CARD_PAD_V` | 24 | SensorWindow:127, SignalWindow:93 |
-| `MENU_CARD_PAD_V_OVERLAY_SHEET` | `MENU_CARD_PAD_V` | 20 | SensorWindow:127, SignalWindow:93 |
-| `MENU_CARD_PAD_V_OVERLAY_STATUS` | `MENU_CARD_PAD_V` | 9 | SignalWindow:188 |
-| `MENU_CARD_PAD_V_OVERLAY_TEXT` | `MENU_CARD_PAD_V` | 3 | SensorWindow:89 |
-| `MENU_CHIP_PAD_H_CUE` | `MENU_CHIP_PAD_H` | 14 | PlayCueView:60 |
-| `MENU_CHIP_PAD_H_OUT` | `MENU_CHIP_PAD_H` | 18 | OutputSheet:291 |
-| `MENU_EDGE_CUE` | `MENU_EDGE` | 120 | PlayCueView:58 |
-| `MENU_EDGE_FIELD` | `MENU_EDGE` | 150 | TextEditActivity:146 |
-| `MENU_EDGE_OUT` | `MENU_EDGE` | 40 | OutputSheet:74 |
-| `MENU_ICON_GAP_CUE` | `MENU_ICON_GAP` | 24 | PlayCueView:58 |
-| `MENU_ICON_GAP_OUT_ROW` | `MENU_ICON_GAP` | 8 | OutputSheet:265 |
-| `MENU_ICON_GAP_OUT_ROW_END` | `MENU_ICON_GAP` | 18 | OutputSheet:254 |
-| `MENU_ICON_GAP_OUT_SEPARATOR` | `MENU_ICON_GAP` | 22 | OutputSheet:219 |
-| `MENU_ICON_GAP_OVERLAY` | `MENU_ICON_GAP` | 10 | SignalWindow:164 |
-| `MENU_INSET_OUT` | `MENU_INSET` | 10 | OutputSheet:102 |
-| `MENU_ITEM_GAP_CUE` | `MENU_ITEM_GAP` | 10 | PlayCueView:61 |
-| `MENU_ITEM_GAP_GAME` | `MENU_ITEM_GAP` | 12 | GmView:316 |
-| `MENU_ITEM_GAP_OVERLAY_CHIPS` | `MENU_ITEM_GAP` | 6 | SignalWindow:171 |
-| `MENU_ITEM_GAP_OVERLAY_ICON_LINE` | `MENU_ITEM_GAP` | 10 | OverlayWindow:362 |
-| `MENU_ITEM_GAP_PIN` | `MENU_ITEM_GAP` | 20 | PinRow:28 |
-| `MENU_LIST_PAD_EDIT` | `MENU_LIST_PAD` | 6 | QuickEditSheet:61 |
-| `MENU_LIST_PAD_GAME` | `MENU_LIST_PAD` | 22 | GmView:316,317 |
-| `MENU_LIST_PAD_OUT` | `MENU_LIST_PAD` | 4 | OutputSheet:112 |
-| `MENU_ROW_PAD_H_OUT_ROW` | `MENU_ROW_PAD_H` | 12 | OutputSheet:242 |
-| `MENU_ROW_PAD_H_OUT_ROW_START` | `MENU_ROW_PAD_H` | 20 | OutputSheet:242 |
-| `MENU_ROW_PAD_H_OVERLAY_POPUP_ROW` | `MENU_ROW_PAD_H` | 10 | SignalWindow:153 |
-| `MENU_ROW_PAD_H_OVERLAY_POPUP_ROW_START` | `MENU_ROW_PAD_H` | 14 | SignalWindow:153 |
-| `MENU_ROW_PAD_H_STRIP` | `MENU_ROW_PAD_H` | 18 | AdjustStrip:56 |
-| `MENU_ROW_PAD_V_OUT` | `MENU_ROW_PAD_V` | 4 | OutputSheet:247 |
-| `MENU_ROW_PAD_V_OVERLAY` | `MENU_ROW_PAD_V` | 8 | SignalWindow:153 |
-| `MENU_SECTION_GAP_EDIT` | `MENU_SECTION_GAP` | 12 | QuickEditSheet:78 |
-| `MENU_SECTION_GAP_GAME` | `MENU_SECTION_GAP` | 26 | GmView:316 |
-| `MENU_SECTION_GAP_LIST` | `MENU_SECTION_GAP` | 6 | QpdAll:72 |
-| `MENU_SECTION_GAP_OUT_CARD` | `MENU_SECTION_GAP` | 2 | OutputSheet:201 |
-| `MENU_SECTION_GAP_OUT_CARD_BOTTOM` | `MENU_SECTION_GAP` | 16 | OutputSheet:210 |
-| `MENU_SECTION_GAP_OUT_OUTPUT_SHEET` | `MENU_SECTION_GAP` | 8 | OutputSheet:106 |
-| `MENU_TEXT_GAP_EDIT` | `MENU_TEXT_GAP` | 12 | QuickEditSheet:189 |
-| `MENU_TEXT_GAP_FIELD_A` | `MENU_TEXT_GAP` | 22 | TextEditActivity:136 |
-| `MENU_TEXT_GAP_FIELD_TOP` | `MENU_TEXT_GAP` | 14 | TextEditActivity:141 |
-| `MENU_TEXT_GAP_QUICK_LABEL_GAP` | `MENU_TEXT_GAP` | 16 | Tile:48 |
-| `MENU_TEXT_GAP_QUICK_VALUE_GAP` | `MENU_TEXT_GAP` | 6 | Tile:48 |
-| `MENU_TITLE_GAP_OUT` | `MENU_TITLE_GAP` | 20 | OutputSheet:106 |
-| `MENU_TITLE_GAP_OVERLAY` | `MENU_TITLE_GAP` | 24 | SignalPlace:18 |
-| `OFFSET_HOME` | `OFFSET` | 6 | TileView:48 |
-| `OFFSET_ZOOM_GUIDE` | `OFFSET` | 72 | ZoomStage:54 |
-| `OFFSET_ZOOM_TABS` | `OFFSET` | 72 | ZoomStage:139 |
-| `PAGE_PAD_H_FILES` | `PAGE_PAD_H` | 24 | FilesActivity:722 |
-| `PAGE_PAD_H_HOME_DETAILS` | `PAGE_PAD_H` | 48 | DetailsView:42 |
-| `PAGE_PAD_H_HOME_START` | `PAGE_PAD_H` | 100 | SearchActivity:243 |
-| `PAGE_PAD_H_INPUT` | `PAGE_PAD_H` | 40 | PlugTipWindow:176 |
-| `PAGE_PAD_H_LANGUAGES` | `PAGE_PAD_H` | 192 | LanguagesActivity:68 |
-| `PAGE_PAD_H_LIVE` | `PAGE_PAD_H` | 128 | AboutActivity:35, InstallActivity:82 |
-| `PAGE_PAD_H_PANE_CODE_PAD_H` | `PAGE_PAD_H` | 44 | PaneStyle:58 |
-| `PAGE_PAD_H_PANE_GUIDE_PAD_END` | `PAGE_PAD_H` | 72 | PaneStyle:23 |
-| `PAGE_PAD_H_PANE_GUIDE_PAD_START` | `PAGE_PAD_H` | 120 | PaneStyle:23,25 |
-| `PAGE_PAD_H_PANE_PAD_START` | `PAGE_PAD_H` | 64 | PaneStyle:25 |
-| `PAGE_PAD_H_PARENTAL` | `PAGE_PAD_H` | 28 | PinActivity:81 |
-| `PAGE_PAD_H_SETUP_FIELD` | `PAGE_PAD_H` | 28 | NetworkStep:343, Field:37 |
-| `PAGE_PAD_H_SETUP_NOTE` | `PAGE_PAD_H` | 24 | DoneStep:185 |
-| `PAGE_PAD_H_SETUP_TILE` | `PAGE_PAD_H` | 26 | Tile:33 |
-| `PAGE_PAD_H_UPDATER_A` | `PAGE_PAD_H` | 16 | UpdaterActivity:57 |
-| `PAGE_PAD_H_UPDATER_CHANGELOG` | `PAGE_PAD_H` | 24 | UpdaterActivity:513 |
-| `PAGE_PAD_H_UPDATER_SIDE` | `PAGE_PAD_H` | 40 | UpdaterActivity:595 |
-| `PAGE_PAD_H_X50_BAR` | `PAGE_PAD_H` | 56 | FocusActivity:144 |
-| `PAGE_PAD_V_CAST_COLS` | `PAGE_PAD_V` | 64 | CastActivity:294 |
-| `PAGE_PAD_V_CAST_COLS_TOP` | `PAGE_PAD_V` | 80 | CastActivity:294 |
-| `PAGE_PAD_V_CAST_HEADLINE` | `PAGE_PAD_V` | 8 | CastActivity:310 |
-| `PAGE_PAD_V_CAST_HEADLINE_BOTTOM` | `PAGE_PAD_V` | 28 | CastActivity:310 |
-| `PAGE_PAD_V_FILES_BAR` | `PAGE_PAD_V` | 24 | PlayerActivity:90 |
-| `PAGE_PAD_V_FILES_COL` | `PAGE_PAD_V` | 28 | FilesActivity:263 |
-| `PAGE_PAD_V_FILES_COL_TOP` | `PAGE_PAD_V` | 44 | FilesActivity:263 |
-| `PAGE_PAD_V_HOME_SAFE` | `PAGE_PAD_V` | 64 | SafeModeView:46 |
-| `PAGE_PAD_V_INPUT` | `PAGE_PAD_V` | 24 | PlugTipWindow:176 |
-| `PAGE_PAD_V_LANGUAGES_COL` | `PAGE_PAD_V` | 48 | LanguagesActivity:68 |
-| `PAGE_PAD_V_LANGUAGES_COL_TOP` | `PAGE_PAD_V` | 64 | LanguagesActivity:68 |
-| `PAGE_PAD_V_LIVE_COL` | `PAGE_PAD_V` | 72 | InstallActivity:82 |
-| `PAGE_PAD_V_LIVE_COL_A` | `PAGE_PAD_V` | 80 | AboutActivity:35, InstallActivity:82 |
-| `PAGE_PAD_V_PANEL_CAPTION` | `PAGE_PAD_V` | 80 | LensMode:350 |
-| `PAGE_PAD_V_PANEL_TEXT` | `PAGE_PAD_V` | 6 | SpeakerMode:545 |
-| `PAGE_PAD_V_PANE_FOOT_BOTTOM` | `PAGE_PAD_V` | 72 | PaneStyle:27 |
-| `PAGE_PAD_V_PANE_PAD_BOTTOM` | `PAGE_PAD_V` | 120 | PaneStyle:24 |
-| `PAGE_PAD_V_PANE_PROG_PAD_BOTTOM` | `PAGE_PAD_V` | 28 | PaneStyle:56 |
-| `PAGE_PAD_V_PANE_PROG_PAD_TOP` | `PAGE_PAD_V` | 8 | PaneStyle:56 |
-| `PAGE_PAD_V_RECENTS_A` | `PAGE_PAD_V` | 96 | RecentsView:94 |
-| `PAGE_PAD_V_RECENTS_TOP` | `PAGE_PAD_V` | 92 | RecentsView:101 |
-| `PAGE_PAD_V_SETUP_LEFT` | `PAGE_PAD_V` | 300 | SetupActivity:483 |
-| `PAGE_PAD_V_SETUP_LEFT_HEAD` | `PAGE_PAD_V` | 72 | WelcomeStep:59 |
-| `PAGE_PAD_V_SETUP_LIST` | `PAGE_PAD_V` | 12 | NetworkStep:343 |
-| `PAGE_PAD_V_SETUP_NOTE` | `PAGE_PAD_V` | 8 | DoneStep:185 |
-| `PAGE_PAD_V_SETUP_NOTE_TOP` | `PAGE_PAD_V` | 14 | DoneStep:185 |
-| `PAGE_PAD_V_SETUP_TILE` | `PAGE_PAD_V` | 22 | Tile:33 |
-| `PAGE_PAD_V_SETUP_TILE_TOP` | `PAGE_PAD_V` | 26 | Tile:33 |
-| `PAGE_PAD_V_SETUP_TITLES` | `PAGE_PAD_V` | 110 | SetupActivity:483,697 |
-| `PAGE_PAD_V_SETUP_TOP` | `PAGE_PAD_V` | 18 | LauncherStep:78 |
-| `PAGE_PAD_V_UPDATER` | `PAGE_PAD_V` | 64 | UpdaterActivity:50 |
-| `PAGE_PAD_V_X50_BAR` | `PAGE_PAD_V` | 28 | FocusActivity:144,145 |
-| `ROW_GAP_CAST` | `ROW_GAP` | 24 | CastActivity:399 |
+| `ITEM_GAP_UIRES_OPTION` | `ITEM_GAP` | 24 | UiResPanel |
+| `ITEM_GAP_UIRES_START_GAP` | `ITEM_GAP` | 28 | UiResPanel |
+| `ITEM_GAP_UPDATER_BUTTON` | `ITEM_GAP` | 28 | NoticeActivity, UpdaterActivity |
+| `ITEM_GAP_UPDATER_PROBLEM` | `ITEM_GAP` | 48 | UpdaterActivity |
+| `ITEM_GAP_WALL_INTRO` | `ITEM_GAP` | 48 | WallColorWindows |
+| `ITEM_GAP_WALL_RESULT` | `ITEM_GAP` | 12 | WallColorWindows |
+| `ITEM_GAP_X50` | `ITEM_GAP` | 96 | LensMemoryActivity |
+| `ITEM_GAP_ZOOM_TAB` | `ITEM_GAP` | 10 | ZoomStage |
+| `LIST_PAD_FILES` | `LIST_PAD` | 12 | FilesActivity |
+| `LIST_PAD_HOME` | `LIST_PAD` | 40 | ListPanel |
+| `LIST_PAD_SETUP_EMPTY` | `LIST_PAD` | 28 | NetworkStep, ThemeStep |
+| `LIST_PAD_SETUP_LIST_EMPTY` | `LIST_PAD` | 40 | NetworkStep |
+| `MENU_CARD_PAD_H_CUE_PAD_R` | `MENU_CARD_PAD_H` | 44 | PlayCueView |
+| `MENU_CARD_PAD_H_FIELD` | `MENU_CARD_PAD_H` | 40 | TextEditActivity |
+| `MENU_CARD_PAD_H_OUT_OUTPUT_SHEET` | `MENU_CARD_PAD_H` | 16 | OutputSheet |
+| `MENU_CARD_PAD_H_OVERLAY_CHIPS` | `MENU_CARD_PAD_H` | 12 | SignalWindow |
+| `MENU_CARD_PAD_H_OVERLAY_SHEET` | `MENU_CARD_PAD_H` | 28 | SensorWindow, SignalWindow |
+| `MENU_CARD_PAD_H_SOURCE_PAD_END` | `MENU_CARD_PAD_H` | 28 | SourceOsd |
+| `MENU_CARD_PAD_H_SOURCE_PAD_START` | `MENU_CARD_PAD_H` | 12 | SourceOsd |
+| `MENU_CARD_PAD_V_FIELD_CARD` | `MENU_CARD_PAD_V` | 30 | TextEditActivity |
+| `MENU_CARD_PAD_V_FIELD_CARD_TOP` | `MENU_CARD_PAD_V` | 34 | TextEditActivity |
+| `MENU_CARD_PAD_V_OUT_CARD` | `MENU_CARD_PAD_V` | 22 | OutputSheet |
+| `MENU_CARD_PAD_V_OUT_OUTPUT_SHEET` | `MENU_CARD_PAD_V` | 30 | OutputSheet |
+| `MENU_CARD_PAD_V_OVERLAY_BOX` | `MENU_CARD_PAD_V` | 24 | SensorWindow, SignalWindow |
+| `MENU_CARD_PAD_V_OVERLAY_STATUS` | `MENU_CARD_PAD_V` | 9 | SignalWindow |
+| `MENU_CARD_PAD_V_OVERLAY_TEXT` | `MENU_CARD_PAD_V` | 3 | SensorWindow |
+| `MENU_CHIP_PAD_H_CUE` | `MENU_CHIP_PAD_H` | 14 | PlayCueView |
+| `MENU_CHIP_PAD_H_OUT` | `MENU_CHIP_PAD_H` | 18 | OutputSheet |
+| `MENU_EDGE_CUE` | `MENU_EDGE` | 120 | PlayCueView |
+| `MENU_EDGE_FIELD` | `MENU_EDGE` | 150 | TextEditActivity |
+| `MENU_EDGE_OUT` | `MENU_EDGE` | 40 | OutputSheet |
+| `MENU_ICON_GAP_CUE` | `MENU_ICON_GAP` | 24 | PlayCueView |
+| `MENU_ICON_GAP_OUT_ROW_END` | `MENU_ICON_GAP` | 18 | OutputSheet |
+| `MENU_ICON_GAP_OUT_SEPARATOR` | `MENU_ICON_GAP` | 22 | OutputSheet |
+| `MENU_ICON_GAP_OVERLAY` | `MENU_ICON_GAP` | 10 | SignalWindow |
+| `MENU_INSET_OUT` | `MENU_INSET` | 10 | OutputSheet |
+| `MENU_ITEM_GAP_CUE` | `MENU_ITEM_GAP` | 10 | PlayCueView |
+| `MENU_ITEM_GAP_GAME` | `MENU_ITEM_GAP` | 12 | GmView |
+| `MENU_ITEM_GAP_OVERLAY_CHIPS` | `MENU_ITEM_GAP` | 6 | SignalWindow |
+| `MENU_ITEM_GAP_OVERLAY_ICON_LINE` | `MENU_ITEM_GAP` | 10 | OverlayWindow |
+| `MENU_ITEM_GAP_PIN` | `MENU_ITEM_GAP` | 20 | PinRow |
+| `MENU_LIST_PAD_EDIT` | `MENU_LIST_PAD` | 6 | QuickEditSheet |
+| `MENU_LIST_PAD_GAME` | `MENU_LIST_PAD` | 22 | GmView |
+| `MENU_LIST_PAD_OUT` | `MENU_LIST_PAD` | 4 | OutputSheet |
+| `MENU_ROW_PAD_H_OUT_ROW` | `MENU_ROW_PAD_H` | 12 | OutputSheet |
+| `MENU_ROW_PAD_H_OVERLAY_POPUP_ROW` | `MENU_ROW_PAD_H` | 10 | SignalWindow |
+| `MENU_ROW_PAD_H_OVERLAY_POPUP_ROW_START` | `MENU_ROW_PAD_H` | 14 | SignalWindow |
+| `MENU_ROW_PAD_H_STRIP` | `MENU_ROW_PAD_H` | 18 | AdjustStrip |
+| `MENU_ROW_PAD_V_OVERLAY` | `MENU_ROW_PAD_V` | 8 | SignalWindow |
+| `MENU_SECTION_GAP_GAME` | `MENU_SECTION_GAP` | 26 | GmView |
+| `MENU_SECTION_GAP_LIST` | `MENU_SECTION_GAP` | 6 | QpdAll |
+| `MENU_SECTION_GAP_OUT_CARD` | `MENU_SECTION_GAP` | 2 | OutputSheet |
+| `MENU_SECTION_GAP_OUT_CARD_BOTTOM` | `MENU_SECTION_GAP` | 16 | OutputSheet |
+| `MENU_TEXT_GAP_EDIT` | `MENU_TEXT_GAP` | 12 | QuickEditSheet |
+| `MENU_TEXT_GAP_FIELD_A` | `MENU_TEXT_GAP` | 22 | TextEditActivity |
+| `MENU_TEXT_GAP_FIELD_TOP` | `MENU_TEXT_GAP` | 14 | TextEditActivity |
+| `MENU_TITLE_GAP_OUT` | `MENU_TITLE_GAP` | 20 | OutputSheet |
+| `MENU_TITLE_GAP_OVERLAY` | `MENU_TITLE_GAP` | 24 | SignalPlace |
+| `OFFSET_HOME` | `OFFSET` | 6 | TileView |
+| `OFFSET_ZOOM_GUIDE` | `OFFSET` | 72 | ZoomStage |
+| `OFFSET_ZOOM_TABS` | `OFFSET` | 72 | ZoomStage |
+| `PAGE_PAD_H_FILES` | `PAGE_PAD_H` | 24 | FilesActivity |
+| `PAGE_PAD_H_HOME_DETAILS` | `PAGE_PAD_H` | 48 | DetailsView |
+| `PAGE_PAD_H_HOME_START` | `PAGE_PAD_H` | 100 | SearchActivity |
+| `PAGE_PAD_H_INPUT` | `PAGE_PAD_H` | 40 | PlugTipWindow |
+| `PAGE_PAD_H_LANGUAGES` | `PAGE_PAD_H` | 192 | LanguagesActivity |
+| `PAGE_PAD_H_LIVE` | `PAGE_PAD_H` | 128 | AboutActivity, InstallActivity |
+| `PAGE_PAD_H_PANE_CODE_PAD_H` | `PAGE_PAD_H` | 44 | PaneStyle |
+| `PAGE_PAD_H_PANE_GUIDE_PAD_END` | `PAGE_PAD_H` | 72 | PaneStyle |
+| `PAGE_PAD_H_PANE_GUIDE_PAD_START` | `PAGE_PAD_H` | 120 | PaneStyle |
+| `PAGE_PAD_H_PANE_PAD_START` | `PAGE_PAD_H` | 64 | PaneStyle |
+| `PAGE_PAD_H_PARENTAL` | `PAGE_PAD_H` | 28 | PinActivity |
+| `PAGE_PAD_H_SETUP_FIELD` | `PAGE_PAD_H` | 28 | NetworkStep, Field |
+| `PAGE_PAD_H_SETUP_NOTE` | `PAGE_PAD_H` | 24 | DoneStep |
+| `PAGE_PAD_H_SETUP_TILE` | `PAGE_PAD_H` | 26 | Tile |
+| `PAGE_PAD_H_UPDATER_A` | `PAGE_PAD_H` | 16 | UpdaterActivity |
+| `PAGE_PAD_H_UPDATER_CHANGELOG` | `PAGE_PAD_H` | 24 | UpdaterActivity |
+| `PAGE_PAD_H_UPDATER_SIDE` | `PAGE_PAD_H` | 40 | UpdaterActivity |
+| `PAGE_PAD_H_X50_BAR` | `PAGE_PAD_H` | 56 | FocusActivity |
+| `PAGE_PAD_V_CAST_COLS` | `PAGE_PAD_V` | 64 | CastActivity |
+| `PAGE_PAD_V_CAST_COLS_TOP` | `PAGE_PAD_V` | 80 | CastActivity |
+| `PAGE_PAD_V_CAST_HEADLINE` | `PAGE_PAD_V` | 8 | CastActivity |
+| `PAGE_PAD_V_CAST_HEADLINE_BOTTOM` | `PAGE_PAD_V` | 28 | CastActivity |
+| `PAGE_PAD_V_FILES_BAR` | `PAGE_PAD_V` | 24 | PlayerActivity |
+| `PAGE_PAD_V_FILES_COL` | `PAGE_PAD_V` | 28 | FilesActivity |
+| `PAGE_PAD_V_FILES_COL_TOP` | `PAGE_PAD_V` | 44 | FilesActivity |
+| `PAGE_PAD_V_HOME_SAFE` | `PAGE_PAD_V` | 64 | SafeModeView |
+| `PAGE_PAD_V_INPUT` | `PAGE_PAD_V` | 24 | PlugTipWindow |
+| `PAGE_PAD_V_LANGUAGES_COL` | `PAGE_PAD_V` | 48 | LanguagesActivity |
+| `PAGE_PAD_V_LANGUAGES_COL_TOP` | `PAGE_PAD_V` | 64 | LanguagesActivity |
+| `PAGE_PAD_V_LIVE_COL` | `PAGE_PAD_V` | 72 | InstallActivity |
+| `PAGE_PAD_V_LIVE_COL_A` | `PAGE_PAD_V` | 80 | AboutActivity, InstallActivity |
+| `PAGE_PAD_V_PANEL_CAPTION` | `PAGE_PAD_V` | 80 | LensMode |
+| `PAGE_PAD_V_PANEL_TEXT` | `PAGE_PAD_V` | 6 | SpeakerMode |
+| `PAGE_PAD_V_PANE_FOOT_BOTTOM` | `PAGE_PAD_V` | 72 | PaneStyle |
+| `PAGE_PAD_V_PANE_PAD_BOTTOM` | `PAGE_PAD_V` | 120 | PaneStyle |
+| `PAGE_PAD_V_PANE_PROG_PAD_BOTTOM` | `PAGE_PAD_V` | 28 | PaneStyle |
+| `PAGE_PAD_V_PANE_PROG_PAD_TOP` | `PAGE_PAD_V` | 8 | PaneStyle |
+| `PAGE_PAD_V_RECENTS_A` | `PAGE_PAD_V` | 96 | RecentsView |
+| `PAGE_PAD_V_RECENTS_TOP` | `PAGE_PAD_V` | 92 | RecentsView |
+| `PAGE_PAD_V_SETUP_LEFT` | `PAGE_PAD_V` | 300 | SetupActivity |
+| `PAGE_PAD_V_SETUP_LEFT_HEAD` | `PAGE_PAD_V` | 72 | WelcomeStep |
+| `PAGE_PAD_V_SETUP_LIST` | `PAGE_PAD_V` | 12 | NetworkStep |
+| `PAGE_PAD_V_SETUP_NOTE` | `PAGE_PAD_V` | 8 | DoneStep |
+| `PAGE_PAD_V_SETUP_NOTE_TOP` | `PAGE_PAD_V` | 14 | DoneStep |
+| `PAGE_PAD_V_SETUP_TILE` | `PAGE_PAD_V` | 22 | Tile |
+| `PAGE_PAD_V_SETUP_TILE_TOP` | `PAGE_PAD_V` | 26 | Tile |
+| `PAGE_PAD_V_SETUP_TITLES` | `PAGE_PAD_V` | 110 | SetupActivity |
+| `PAGE_PAD_V_SETUP_TOP` | `PAGE_PAD_V` | 18 | LauncherStep |
+| `PAGE_PAD_V_UPDATER` | `PAGE_PAD_V` | 64 | UpdaterActivity |
+| `PAGE_PAD_V_X50_BAR` | `PAGE_PAD_V` | 28 | FocusActivity |
+| `ROW_GAP_CAST` | `ROW_GAP` | 24 | CastActivity |
 | `ROW_GAP_EYE_MASK` | `ROW_GAP` | 60 | EyeMaskView (kept exact) |
-| `ROW_GAP_FILES` | `ROW_GAP` | 16 | FilesActivity:302 |
-| `ROW_GAP_HOME_A` | `ROW_GAP` | 12 | CalmView:62 |
-| `ROW_GAP_HOME_ROW_GAP` | `ROW_GAP` | 76 | SearchActivity:90 |
-| `ROW_GAP_HOME_TOP` | `ROW_GAP` | 8 | ShelfView:104 |
-| `ROW_GAP_LANGUAGES` | `ROW_GAP` | 12 | LanguagesActivity:100 |
-| `ROW_GAP_LIVE_CARD` | `ROW_GAP` | 16 | AboutActivity:78 |
-| `ROW_GAP_LIVE_CARD_A` | `ROW_GAP` | 28 | AboutActivity:70,79 |
-| `ROW_GAP_LIVE_GOOGLE_ROW` | `ROW_GAP` | 8 | InstallActivity:197,283 |
-| `ROW_GAP_LIVE_GOOGLE_ROW_A` | `ROW_GAP` | 20 | InstallActivity:197,283 |
-| `ROW_GAP_LIVE_TITLE` | `ROW_GAP` | 40 | InstallActivity:513 |
-| `ROW_GAP_PANE_BOTTOM` | `ROW_GAP` | 16 | PaneRow:81 |
-| `ROW_GAP_PANE_ROW_SUB_GAP` | `ROW_GAP` | 6 | PaneStyle:45 |
-| `ROW_GAP_PARENTAL_A` | `ROW_GAP` | 56 | PinActivity:64 |
-| `ROW_GAP_PARENTAL_B` | `ROW_GAP` | 60 | RestActivity:41 |
-| `ROW_GAP_PARENTAL_BOTTOM` | `ROW_GAP` | 44 | PinActivity:65 |
-| `ROW_GAP_PARENTAL_TOP` | `ROW_GAP` | 24 | RestActivity:40 |
-| `ROW_GAP_SETUP_A` | `ROW_GAP` | 26 | LauncherStep:135 |
-| `ROW_GAP_SETUP_B` | `ROW_GAP` | 30 | DoneStep:168 |
-| `ROW_GAP_SETUP_BOTTOM` | `ROW_GAP` | 6 | ThemeStep:81 |
-| `ROW_GAP_SETUP_C` | `ROW_GAP` | 48 | AliceStep:97 |
-| `ROW_GAP_SETUP_D` | `ROW_GAP` | 56 | SetupActivity:515 |
-| `ROW_GAP_SETUP_FAILED` | `ROW_GAP` | 28 | GoogleStep:201,236, NetworkStep:690, Sheet:46 |
-| `ROW_GAP_SETUP_FAILED_TOP` | `ROW_GAP` | 32 | GoogleStep:195, NetworkStep:939 |
-| `ROW_GAP_SETUP_MANUAL` | `ROW_GAP` | 12 | NetworkStep:676 |
-| `ROW_GAP_SETUP_PASSWORD` | `ROW_GAP` | 34 | NetworkStep:624 |
-| `ROW_GAP_SETUP_SHEET` | `ROW_GAP` | 24 | Sheet:43 |
-| `ROW_GAP_SETUP_TOP` | `ROW_GAP` | 20 | PictureStep:92 |
-| `ROW_GAP_UIRES` | `ROW_GAP` | 64 | UiResPanel:388 |
-| `ROW_GAP_UPDATER_CHANGELOG` | `ROW_GAP` | 28 | UpdaterActivity:520 |
-| `ROW_GAP_UPDATER_PROBLEM` | `ROW_GAP` | 20 | UpdaterActivity:479 |
-| `ROW_GAP_UPDATER_PROGRESS` | `ROW_GAP` | 24 | UpdaterActivity:341 |
-| `ROW_GAP_WALL` | `ROW_GAP` | 48 | WallColorWindows:97 |
+| `ROW_GAP_FILES` | `ROW_GAP` | 16 | FilesActivity |
+| `ROW_GAP_HOME_A` | `ROW_GAP` | 12 | CalmView |
+| `ROW_GAP_HOME_ROW_GAP` | `ROW_GAP` | 76 | SearchActivity |
+| `ROW_GAP_HOME_TOP` | `ROW_GAP` | 8 | ShelfView |
+| `ROW_GAP_LANGUAGES` | `ROW_GAP` | 12 | LanguagesActivity |
+| `ROW_GAP_LIVE_CARD` | `ROW_GAP` | 16 | AboutActivity |
+| `ROW_GAP_LIVE_CARD_A` | `ROW_GAP` | 28 | AboutActivity |
+| `ROW_GAP_LIVE_GOOGLE_ROW` | `ROW_GAP` | 8 | InstallActivity |
+| `ROW_GAP_LIVE_GOOGLE_ROW_A` | `ROW_GAP` | 20 | InstallActivity |
+| `ROW_GAP_LIVE_TITLE` | `ROW_GAP` | 40 | InstallActivity |
+| `ROW_GAP_PANE_BOTTOM` | `ROW_GAP` | 16 | PaneRow |
+| `ROW_GAP_PANE_ROW_SUB_GAP` | `ROW_GAP` | 6 | PaneStyle |
+| `ROW_GAP_PARENTAL_A` | `ROW_GAP` | 56 | PinActivity |
+| `ROW_GAP_PARENTAL_B` | `ROW_GAP` | 60 | RestActivity |
+| `ROW_GAP_PARENTAL_BOTTOM` | `ROW_GAP` | 44 | PinActivity |
+| `ROW_GAP_PARENTAL_TOP` | `ROW_GAP` | 24 | RestActivity |
+| `ROW_GAP_SETUP_A` | `ROW_GAP` | 26 | LauncherStep |
+| `ROW_GAP_SETUP_B` | `ROW_GAP` | 30 | DoneStep |
+| `ROW_GAP_SETUP_BOTTOM` | `ROW_GAP` | 6 | ThemeStep |
+| `ROW_GAP_SETUP_C` | `ROW_GAP` | 48 | AliceStep |
+| `ROW_GAP_SETUP_D` | `ROW_GAP` | 56 | SetupActivity |
+| `ROW_GAP_SETUP_FAILED` | `ROW_GAP` | 28 | GoogleStep, NetworkStep, Sheet |
+| `ROW_GAP_SETUP_FAILED_TOP` | `ROW_GAP` | 32 | GoogleStep, NetworkStep |
+| `ROW_GAP_SETUP_MANUAL` | `ROW_GAP` | 12 | NetworkStep |
+| `ROW_GAP_SETUP_TOP` | `ROW_GAP` | 20 | PictureStep |
+| `ROW_GAP_UIRES` | `ROW_GAP` | 64 | UiResPanel |
+| `ROW_GAP_UPDATER_CHANGELOG` | `ROW_GAP` | 28 | UpdaterActivity |
+| `ROW_GAP_UPDATER_PROBLEM` | `ROW_GAP` | 20 | UpdaterActivity |
+| `ROW_GAP_UPDATER_PROGRESS` | `ROW_GAP` | 24 | UpdaterActivity |
+| `ROW_GAP_WALL` | `ROW_GAP` | 48 | WallColorWindows |
 | `ROW_PAD_H_ASK_FIELD` | `ROW_PAD_H` | 20 | Ask, a typed field |
-| `ROW_PAD_H_CAST` | `ROW_PAD_H` | 20 | CastActivity:531 |
-| `ROW_PAD_H_FILES_BASE_ROW` | `ROW_PAD_H` | 28 | FilesActivity:739 |
-| `ROW_PAD_H_HOME` | `ROW_PAD_H` | 20 | SourceMenu:146 |
-| `ROW_PAD_H_INFO` | `ROW_PAD_H` | 28 | MainActivity:158 |
-| `ROW_PAD_H_LANGUAGES` | `ROW_PAD_H` | 40 | LanguagesActivity:96 |
-| `ROW_PAD_H_LIVE_GOOGLE_ROW` | `ROW_PAD_H` | 36 | InstallActivity:176 |
-| `ROW_PAD_H_LIVE_ROW` | `ROW_PAD_H` | 44 | InstallActivity:176 |
-| `ROW_PAD_H_PANE` | `ROW_PAD_H` | 32 | PaneStyle:42 |
-| `ROW_PAD_H_SETUP` | `ROW_PAD_H` | 28 | Row:34,59 |
-| `ROW_PAD_H_UIRES` | `ROW_PAD_H` | 40 | UiResPanel:424 |
-| `ROW_PAD_H_UPDATER` | `ROW_PAD_H` | 40 | Ui:122 |
-| `ROW_PAD_H_X50` | `ROW_PAD_H` | 32 | LensMemoryActivity:244 |
+| `ROW_PAD_H_CAST` | `ROW_PAD_H` | 20 | CastActivity |
+| `ROW_PAD_H_FILES_BASE_ROW` | `ROW_PAD_H` | 28 | FilesActivity |
+| `ROW_PAD_H_HOME` | `ROW_PAD_H` | 20 | SourceMenu |
+| `ROW_PAD_H_LANGUAGES` | `ROW_PAD_H` | 40 | LanguagesActivity |
+| `ROW_PAD_H_LIVE_GOOGLE_ROW` | `ROW_PAD_H` | 36 | InstallActivity |
+| `ROW_PAD_H_LIVE_ROW` | `ROW_PAD_H` | 44 | InstallActivity |
+| `ROW_PAD_H_PANE` | `ROW_PAD_H` | 32 | PaneStyle |
+| `ROW_PAD_H_UIRES` | `ROW_PAD_H` | 40 | UiResPanel |
+| `ROW_PAD_H_UPDATER` | `ROW_PAD_H` | 40 | Ui |
+| `ROW_PAD_H_X50` | `ROW_PAD_H` | 32 | LensMemoryActivity |
 | `ROW_PAD_V_ASK_FIELD` | `ROW_PAD_V` | 14 | Ask, a typed field |
-| `ROW_PAD_V_INFO` | `ROW_PAD_V` | 16 | MainActivity:204 |
-| `ROW_PAD_V_LANGUAGES` | `ROW_PAD_V` | 12 | LanguagesActivity:96 |
-| `ROW_PAD_V_LIVE` | `ROW_PAD_V` | 32 | InstallActivity:176 |
-| `ROW_PAD_V_PANE` | `ROW_PAD_V` | 7 | PaneStyle:55 |
-| `ROW_PAD_V_PANEL` | `ROW_PAD_V` | 6 | OpticalZoomPanel:577 |
-| `ROW_PAD_V_SETUP_COMPACT` | `ROW_PAD_V` | 6 | Row:59 |
-| `ROW_PAD_V_SETUP_ROW` | `ROW_PAD_V` | 12 | Row:34 |
-| `ROW_PAD_V_UIRES_OPTION` | `ROW_PAD_V` | 22 | UiResPanel:424 |
-| `ROW_PAD_V_UIRES_ROW` | `ROW_PAD_V` | 24 | UiResPanel:424 |
-| `ROW_PAD_V_UPDATER_QR_ROW` | `ROW_PAD_V` | 12 | UpdaterActivity:618 |
-| `ROW_PAD_V_UPDATER_ROW` | `ROW_PAD_V` | 26 | Ui:122 |
-| `ROW_PAD_V_UPDATER_SIDE` | `ROW_PAD_V` | 8 | UpdaterActivity:602 |
-| `ROW_PAD_V_X50` | `ROW_PAD_V` | 24 | LensMemoryActivity:244,245 |
-| `SECTION_GAP_AIRPLAY` | `SECTION_GAP` | 64 | MirrorActivity:457 |
+| `ROW_PAD_V_LANGUAGES` | `ROW_PAD_V` | 12 | LanguagesActivity |
+| `ROW_PAD_V_LIVE` | `ROW_PAD_V` | 32 | InstallActivity |
+| `ROW_PAD_V_PANE` | `ROW_PAD_V` | 7 | PaneStyle |
+| `ROW_PAD_V_UIRES_ROW` | `ROW_PAD_V` | 24 | UiResPanel |
+| `ROW_PAD_V_UPDATER_QR_ROW` | `ROW_PAD_V` | 12 | UpdaterActivity |
+| `ROW_PAD_V_UPDATER_ROW` | `ROW_PAD_V` | 26 | Ui |
+| `ROW_PAD_V_UPDATER_SIDE` | `ROW_PAD_V` | 8 | UpdaterActivity |
+| `ROW_PAD_V_X50` | `ROW_PAD_V` | 24 | LensMemoryActivity |
+| `SECTION_GAP_AIRPLAY` | `SECTION_GAP` | 64 | MirrorActivity |
 | `SECTION_GAP_ASK_BAR` | `SECTION_GAP` | 24 | Ask, the bar of a job |
 | `SECTION_GAP_ASK_BUTTONS` | `SECTION_GAP` | 36 | Ask, over the buttons |
-| `SECTION_GAP_ASK_INFO` | `SECTION_GAP` | 14 | Ask, the facts |
-| `SECTION_GAP_EYE` | `SECTION_GAP` | 40 | NoticeActivity:76 |
-| `SECTION_GAP_FILES_A` | `SECTION_GAP` | 20 | FilesActivity:289 |
-| `SECTION_GAP_FILES_TOP` | `SECTION_GAP` | 16 | PlayerActivity:99 |
-| `SECTION_GAP_HOME_A` | `SECTION_GAP` | 8 | SourceMenu:140 |
-| `SECTION_GAP_HOME_B` | `SECTION_GAP` | 28 | ShelfView:111 |
-| `SECTION_GAP_HOME_BODY` | `SECTION_GAP` | 24 | DetailsView:47 |
-| `SECTION_GAP_HOME_C` | `SECTION_GAP` | 72 | SearchActivity:200,244 |
-| `SECTION_GAP_HOME_D` | `SECTION_GAP` | 84 | SearchActivity:205 |
-| `SECTION_GAP_HOME_DETAILS` | `SECTION_GAP` | 10 | DetailsView:46 |
-| `SECTION_GAP_HOME_E` | `SECTION_GAP` | 180 | SearchActivity:253 |
-| `SECTION_GAP_HOME_META` | `SECTION_GAP` | 18 | DetailsView:45 |
-| `SECTION_GAP_HOME_TOP` | `SECTION_GAP` | 14 | SourceMenu:132 |
-| `SECTION_GAP_LIVE_DOWNLOAD` | `SECTION_GAP` | 20 | InstallActivity:211,257,282 |
-| `SECTION_GAP_LIVE_DOWNLOAD_TOP` | `SECTION_GAP` | 28 | InstallActivity:211,405 |
-| `SECTION_GAP_LIVE_PROGRESS` | `SECTION_GAP` | 24 | InstallActivity:405 |
-| `SECTION_GAP_PANEL` | `SECTION_GAP` | 8 | OpticalZoomPanel:554,555 |
-| `SECTION_GAP_PANE_BAR_GAP` | `SECTION_GAP` | 28 | PaneStyle:57 |
-| `SECTION_GAP_PANE_CODE_BOTTOM` | `SECTION_GAP` | 18 | PaneStyle:59 |
-| `SECTION_GAP_PANE_CODE_GAP` | `SECTION_GAP` | 10 | PaneStyle:58 |
-| `SECTION_GAP_PANE_FOOT_GAP` | `SECTION_GAP` | 14 | PaneStyle:27 |
-| `SECTION_GAP_PANE_SECTION_BOTTOM` | `SECTION_GAP` | 4 | PaneStyle:54 |
-| `SECTION_GAP_PANE_SECTION_BREAK` | `SECTION_GAP` | 26 | PaneStyle:54 |
-| `SECTION_GAP_PANE_SECTION_TOP` | `SECTION_GAP` | 6 | PaneStyle:54 |
-| `SECTION_GAP_RECENTS` | `SECTION_GAP` | 40 | RecentsView:119 |
-| `SECTION_GAP_REMOTE` | `SECTION_GAP` | 48 | RemotePrompt:195 |
-| `SECTION_GAP_SETUP_A` | `SECTION_GAP` | 44 | ThemeStep:85 |
-| `SECTION_GAP_SETUP_B` | `SECTION_GAP` | 64 | LauncherStep:75 |
-| `SECTION_GAP_SETUP_BOTTOM` | `SECTION_GAP` | 6 | GoogleStep:324, NetworkStep:415, WelcomeStep:135 |
-| `SECTION_GAP_SETUP_LIST` | `SECTION_GAP` | 28 | SetupActivity:491, NetworkStep:362,664 |
-| `SECTION_GAP_SETUP_PASSWORD` | `SECTION_GAP` | 18 | NetworkStep:605 |
-| `SECTION_GAP_SETUP_TOP` | `SECTION_GAP` | 10 | AliceStep:86 |
-| `SECTION_GAP_STORE_PINS` | `SECTION_GAP` | 14 | StoreStyle |
-| `SECTION_GAP_UPDATER_BOTTOM` | `SECTION_GAP` | 44 | NoticeActivity:45 |
-| `SECTION_GAP_UPDATER_MAIN` | `SECTION_GAP` | 24 | NoticeActivity:41, UpdaterActivity:414 |
-| `SECTION_GAP_UPDATER_PROBLEM` | `SECTION_GAP` | 20 | NoticeActivity:43, UpdaterActivity:467,471 |
-| `SECTION_GAP_UPDATER_SIDE` | `SECTION_GAP` | 32 | UpdaterActivity:623 |
+| `SECTION_GAP_EYE` | `SECTION_GAP` | 40 | NoticeActivity |
+| `SECTION_GAP_FILES_A` | `SECTION_GAP` | 20 | FilesActivity |
+| `SECTION_GAP_FILES_TOP` | `SECTION_GAP` | 16 | PlayerActivity |
+| `SECTION_GAP_HOME_A` | `SECTION_GAP` | 8 | SourceMenu |
+| `SECTION_GAP_HOME_B` | `SECTION_GAP` | 28 | ShelfView |
+| `SECTION_GAP_HOME_BODY` | `SECTION_GAP` | 24 | DetailsView |
+| `SECTION_GAP_HOME_C` | `SECTION_GAP` | 72 | SearchActivity |
+| `SECTION_GAP_HOME_D` | `SECTION_GAP` | 84 | SearchActivity |
+| `SECTION_GAP_HOME_E` | `SECTION_GAP` | 180 | SearchActivity |
+| `SECTION_GAP_HOME_META` | `SECTION_GAP` | 18 | DetailsView |
+| `SECTION_GAP_LIVE_DOWNLOAD` | `SECTION_GAP` | 20 | InstallActivity |
+| `SECTION_GAP_LIVE_DOWNLOAD_TOP` | `SECTION_GAP` | 28 | InstallActivity |
+| `SECTION_GAP_LIVE_PROGRESS` | `SECTION_GAP` | 24 | InstallActivity |
+| `SECTION_GAP_PANE_BAR_GAP` | `SECTION_GAP` | 28 | PaneStyle |
+| `SECTION_GAP_PANE_CODE_BOTTOM` | `SECTION_GAP` | 18 | PaneStyle |
+| `SECTION_GAP_PANE_SECTION_BOTTOM` | `SECTION_GAP` | 4 | PaneStyle |
+| `SECTION_GAP_PANE_SECTION_BREAK` | `SECTION_GAP` | 26 | PaneStyle |
+| `SECTION_GAP_PANE_SECTION_TOP` | `SECTION_GAP` | 6 | PaneStyle |
+| `SECTION_GAP_RECENTS` | `SECTION_GAP` | 40 | RecentsView |
+| `SECTION_GAP_REMOTE` | `SECTION_GAP` | 48 | RemotePrompt |
+| `SECTION_GAP_SETUP_A` | `SECTION_GAP` | 44 | ThemeStep |
+| `SECTION_GAP_SETUP_B` | `SECTION_GAP` | 64 | LauncherStep |
+| `SECTION_GAP_SETUP_BOTTOM` | `SECTION_GAP` | 6 | GoogleStep, NetworkStep, WelcomeStep |
+| `SECTION_GAP_SETUP_LIST` | `SECTION_GAP` | 28 | SetupActivity, NetworkStep |
+| `SECTION_GAP_SETUP_PASSWORD` | `SECTION_GAP` | 18 | NetworkStep |
+| `SECTION_GAP_UPDATER_BOTTOM` | `SECTION_GAP` | 44 | NoticeActivity |
+| `SECTION_GAP_UPDATER_MAIN` | `SECTION_GAP` | 24 | NoticeActivity, UpdaterActivity |
+| `SECTION_GAP_UPDATER_PROBLEM` | `SECTION_GAP` | 20 | NoticeActivity, UpdaterActivity |
+| `SECTION_GAP_UPDATER_SIDE` | `SECTION_GAP` | 32 | UpdaterActivity |
 | `SECTION_GAP_VIDEO_TIP` | `SECTION_GAP` | 20 | VideoCards (the screen tip: above its OK line) (kept exact) |
-| `SECTION_GAP_WALL_INTRO` | `SECTION_GAP` | 16 | WallColorWindows:93,188 |
-| `SECTION_GAP_WALL_INTRO_TOP` | `SECTION_GAP` | 32 | WallColorWindows:80 |
-| `SECTION_GAP_WALL_SAVE_ASK` | `SECTION_GAP` | 36 | WallColorWindows:185 |
-| `SECTION_GAP_WALL_TOP` | `SECTION_GAP` | 40 | WallColorWindows:90 |
+| `SECTION_GAP_WALL_INTRO` | `SECTION_GAP` | 16 | WallColorWindows |
+| `SECTION_GAP_WALL_INTRO_TOP` | `SECTION_GAP` | 32 | WallColorWindows |
+| `SECTION_GAP_WALL_SAVE_ASK` | `SECTION_GAP` | 36 | WallColorWindows |
+| `SECTION_GAP_WALL_TOP` | `SECTION_GAP` | 40 | WallColorWindows |
 | `TEXT_GAP_ASK_FIELD` | `TEXT_GAP` | 8 | Ask, a field under its label, the lines of a list |
-| `TEXT_GAP_CAST_CAP` | `TEXT_GAP` | 40 | CastActivity:305 |
-| `TEXT_GAP_CAST_HEADER` | `TEXT_GAP` | 10 | CastActivity:520 |
-| `TEXT_GAP_CAST_HEADER_TOP` | `TEXT_GAP` | 28 | CastActivity:520 |
-| `TEXT_GAP_CAST_SUB` | `TEXT_GAP` | 12 | CastActivity:302 |
-| `TEXT_GAP_DREAM_AMPM_GAP` | `TEXT_GAP` | 18 | ClockView:51 |
-| `TEXT_GAP_DREAM_DATE_GAP` | `TEXT_GAP` | 44 | ClockView:52 |
+| `TEXT_GAP_CAST_CAP` | `TEXT_GAP` | 40 | CastActivity |
+| `TEXT_GAP_CAST_HEADER` | `TEXT_GAP` | 10 | CastActivity |
+| `TEXT_GAP_CAST_HEADER_TOP` | `TEXT_GAP` | 28 | CastActivity |
+| `TEXT_GAP_CAST_SUB` | `TEXT_GAP` | 12 | CastActivity |
+| `TEXT_GAP_DREAM_DATE_GAP` | `TEXT_GAP` | 44 | ClockView |
 | `TEXT_GAP_EYE` | `TEXT_GAP` | 24 | NoticeActivity |
 | `TEXT_GAP_EYE_MASK` | `TEXT_GAP` | 56 | EyeMaskView (kept exact) |
-| `TEXT_GAP_FILES_CARD` | `TEXT_GAP` | 6 | FilesActivity:453,715 |
-| `TEXT_GAP_FILES_CARD_TOP` | `TEXT_GAP` | 10 | FilesActivity:447 |
-| `TEXT_GAP_FILES_SHEET` | `TEXT_GAP` | 28 | Sheet:54 |
-| `TEXT_GAP_HOME_CALM` | `TEXT_GAP` | 6 | CalmView:35 |
-| `TEXT_GAP_HOME_SAFE_BUTTON` | `TEXT_GAP` | 12 | SafeModeView:91 |
-| `TEXT_GAP_HOME_SAFE_SAFE_MODE` | `TEXT_GAP` | 32 | SafeModeView:57 |
-| `TEXT_GAP_HOME_TOP` | `TEXT_GAP` | 3 | SourceMenu:161 |
-| `TEXT_GAP_INFO_DETAILS` | `TEXT_GAP` | 8 | MainActivity:104,293,299 |
-| `TEXT_GAP_INFO_HDMI_PAGE` | `TEXT_GAP` | 32 | MainActivity:255,260 |
-| `TEXT_GAP_INFO_SUB` | `TEXT_GAP` | 40 | MainActivity:104 |
-| `TEXT_GAP_INPUT` | `TEXT_GAP` | 56 | PlugTipWindow:180 |
-| `TEXT_GAP_LIVE_BODY` | `TEXT_GAP` | 24 | InstallActivity:518 |
-| `TEXT_GAP_LIVE_BOTTOM` | `TEXT_GAP` | 36 | AboutActivity:40 |
-| `TEXT_GAP_LIVE_GOOGLE_ROW` | `TEXT_GAP` | 8 | InstallActivity:183 |
-| `TEXT_GAP_LIVE_PROGRESS` | `TEXT_GAP` | 12 | InstallActivity:407 |
-| `TEXT_GAP_NOTIFY` | `TEXT_GAP` | 6 | Notify:73 (kept exact) |
-| `TEXT_GAP_PANEL` | `TEXT_GAP` | 18 | LensMode:363,364 |
-| `TEXT_GAP_PANE_META_GAP` | `TEXT_GAP` | 56 | PaneStyle:36 |
-| `TEXT_GAP_PANE_META_VALUE_GAP` | `TEXT_GAP` | 8 | PaneStyle:37 |
-| `TEXT_GAP_PANE_PROG_SUB_GAP` | `TEXT_GAP` | 18 | PaneStyle:57 |
-| `TEXT_GAP_RECENTS_COLUMN` | `TEXT_GAP` | 4 | RecentsView:297 |
-| `TEXT_GAP_RECENTS_COLUMN_TOP` | `TEXT_GAP` | 20 | RecentsView:303 |
-| `TEXT_GAP_RECENTS_TOP` | `TEXT_GAP` | 22 | RecentsView:293 |
-| `TEXT_GAP_REMOTE_A` | `TEXT_GAP` | 20 | RemotePrompt:199 |
-| `TEXT_GAP_REMOTE_B` | `TEXT_GAP` | 28 | RemotePrompt:169 |
-| `TEXT_GAP_REMOTE_TOP` | `TEXT_GAP` | 56 | RemotePrompt:220 |
-| `TEXT_GAP_SETUP_A` | `TEXT_GAP` | 6 | PictureStep:171 |
-| `TEXT_GAP_SETUP_B` | `TEXT_GAP` | 14 | GoogleStep:228 |
-| `TEXT_GAP_SETUP_BOTTOM` | `TEXT_GAP` | 2 | DoneStep:196 |
-| `TEXT_GAP_SETUP_C` | `TEXT_GAP` | 18 | RemoteStep:113 |
-| `TEXT_GAP_SETUP_D` | `TEXT_GAP` | 24 | GoogleStep:232 |
-| `TEXT_GAP_SETUP_E` | `TEXT_GAP` | 56 | SetupActivity:521 |
-| `TEXT_GAP_SETUP_LIST` | `TEXT_GAP` | 12 | NetworkStep:365,680 |
-| `TEXT_GAP_SETUP_PASSWORD` | `TEXT_GAP` | 10 | NetworkStep:586 |
-| `TEXT_GAP_SETUP_SHEET` | `TEXT_GAP` | 20 | AliceStep:82, Sheet:40 |
-| `TEXT_GAP_SETUP_TOP` | `TEXT_GAP` | 8 | GoogleStep:233, LauncherStep:141 |
-| `TEXT_GAP_SETUP_WORKING` | `TEXT_GAP` | 28 | SetupActivity:551 |
+| `TEXT_GAP_FILES_CARD` | `TEXT_GAP` | 6 | FilesActivity |
+| `TEXT_GAP_FILES_CARD_TOP` | `TEXT_GAP` | 10 | FilesActivity |
+| `TEXT_GAP_FILES_SHEET` | `TEXT_GAP` | 28 | Sheet |
+| `TEXT_GAP_HOME_CALM` | `TEXT_GAP` | 6 | CalmView |
+| `TEXT_GAP_HOME_SAFE_BUTTON` | `TEXT_GAP` | 12 | SafeModeView |
+| `TEXT_GAP_HOME_SAFE_SAFE_MODE` | `TEXT_GAP` | 32 | SafeModeView |
+| `TEXT_GAP_HOME_TOP` | `TEXT_GAP` | 3 | SourceMenu |
+| `TEXT_GAP_INPUT` | `TEXT_GAP` | 56 | PlugTipWindow |
+| `TEXT_GAP_LIVE_BODY` | `TEXT_GAP` | 24 | InstallActivity |
+| `TEXT_GAP_LIVE_BOTTOM` | `TEXT_GAP` | 36 | AboutActivity |
+| `TEXT_GAP_LIVE_GOOGLE_ROW` | `TEXT_GAP` | 8 | InstallActivity |
+| `TEXT_GAP_LIVE_PROGRESS` | `TEXT_GAP` | 12 | InstallActivity |
+| `TEXT_GAP_NOTIFY` | `TEXT_GAP` | 6 | Notify (kept exact) |
+| `TEXT_GAP_PANE_META_GAP` | `TEXT_GAP` | 56 | PaneStyle |
+| `TEXT_GAP_PANE_META_VALUE_GAP` | `TEXT_GAP` | 8 | PaneStyle |
+| `TEXT_GAP_RECENTS_COLUMN` | `TEXT_GAP` | 4 | RecentsView |
+| `TEXT_GAP_RECENTS_COLUMN_TOP` | `TEXT_GAP` | 20 | RecentsView |
+| `TEXT_GAP_RECENTS_TOP` | `TEXT_GAP` | 22 | RecentsView |
+| `TEXT_GAP_REMOTE_A` | `TEXT_GAP` | 20 | RemotePrompt |
+| `TEXT_GAP_REMOTE_B` | `TEXT_GAP` | 28 | RemotePrompt |
+| `TEXT_GAP_REMOTE_TOP` | `TEXT_GAP` | 56 | RemotePrompt |
+| `TEXT_GAP_SETUP_A` | `TEXT_GAP` | 6 | PictureStep |
+| `TEXT_GAP_SETUP_BOTTOM` | `TEXT_GAP` | 2 | DoneStep |
+| `TEXT_GAP_SETUP_D` | `TEXT_GAP` | 24 | GoogleStep |
+| `TEXT_GAP_SETUP_E` | `TEXT_GAP` | 56 | SetupActivity |
+| `TEXT_GAP_SETUP_LIST` | `TEXT_GAP` | 12 | NetworkStep |
+| `TEXT_GAP_SETUP_PASSWORD` | `TEXT_GAP` | 10 | NetworkStep |
+| `TEXT_GAP_SETUP_SHEET` | `TEXT_GAP` | 20 | AliceStep, Sheet |
+| `TEXT_GAP_SETUP_TOP` | `TEXT_GAP` | 8 | GoogleStep, LauncherStep |
+| `TEXT_GAP_SETUP_WORKING` | `TEXT_GAP` | 28 | SetupActivity |
 | `TEXT_GAP_STORE_BY` | `TEXT_GAP` | 8 | StoreStyle |
-| `TEXT_GAP_STORE_HERO_BY` | `TEXT_GAP` | 14 | StoreStyle |
-| `TEXT_GAP_UIRES_OPTION` | `TEXT_GAP` | 6 | UiResPanel:452 |
-| `TEXT_GAP_UIRES_TEXT` | `TEXT_GAP` | 8 | UiResPanel:364 |
-| `TEXT_GAP_UPDATER_BODY` | `TEXT_GAP` | 20 | NoticeActivity:39, UpdaterActivity:316 |
-| `TEXT_GAP_UPDATER_BRAND` | `TEXT_GAP` | 28 | UpdaterActivity:304 |
+| `TEXT_GAP_UIRES_OPTION` | `TEXT_GAP` | 6 | UiResPanel |
+| `TEXT_GAP_UIRES_TEXT` | `TEXT_GAP` | 8 | UiResPanel |
+| `TEXT_GAP_UPDATER_BODY` | `TEXT_GAP` | 20 | NoticeActivity, UpdaterActivity |
+| `TEXT_GAP_UPDATER_BRAND` | `TEXT_GAP` | 28 | UpdaterActivity |
 | `TEXT_GAP_UPDATER_NOTES` | `TEXT_GAP` | 10 | UpdaterActivity changelog: the air between two lines of the notes list |
-| `TEXT_GAP_UPDATER_SIDE` | `TEXT_GAP` | 44 | UpdaterActivity:608 |
-| `TEXT_GAP_UPDATER_TITLE` | `TEXT_GAP` | 24 | UpdaterActivity:310 |
-| `TEXT_GAP_X50` | `TEXT_GAP` | 20 | LensMemoryActivity:85 |
-| `TEXT_GAP_ZOOM` | `TEXT_GAP` | 24 | ZoomStage:54 |
-| `TITLE_GAP_FILES` | `TITLE_GAP` | 8 | Sheet:53 |
-| `TITLE_GAP_HOME` | `TITLE_GAP` | 10 | SourceMenu:132 |
-| `TITLE_GAP_PANE` | `TITLE_GAP` | 28 | PaneStyle:36 |
-| `TITLE_GAP_SETUP_HEADER` | `TITLE_GAP` | 12 | Ui:209 |
-| `TITLE_GAP_SETUP_ROW` | `TITLE_GAP` | 4 | Row:52, Tile:47 |
+| `TEXT_GAP_UPDATER_SIDE` | `TEXT_GAP` | 44 | UpdaterActivity |
+| `TEXT_GAP_UPDATER_TITLE` | `TEXT_GAP` | 24 | UpdaterActivity |
+| `TEXT_GAP_X50` | `TEXT_GAP` | 20 | LensMemoryActivity |
+| `TEXT_GAP_ZOOM` | `TEXT_GAP` | 24 | ZoomStage |
+| `TITLE_GAP_FILES` | `TITLE_GAP` | 8 | Sheet |
+| `TITLE_GAP_HOME` | `TITLE_GAP` | 10 | SourceMenu |
+| `TITLE_GAP_PANE` | `TITLE_GAP` | 28 | PaneStyle |
+| `TITLE_GAP_SETUP_HEADER` | `TITLE_GAP` | 12 | Ui |
+| `TITLE_GAP_SETUP_ROW` | `TITLE_GAP` | 4 | Row, Tile |
 | `TITLE_GAP_VIDEO_TIP` | `TITLE_GAP` | 12 | VideoCards (the screen tip: its text under the title) (kept exact) |
-| `TITLE_GAP_WALL_INTRO` | `TITLE_GAP` | 28 | WallColorWindows:85 |
-| `TITLE_GAP_WALL_SAVE_ASK` | `TITLE_GAP` | 20 | WallColorWindows:180 |
-| `TITLE_GAP_X50_PLACEMENT_LIST` | `TITLE_GAP` | 24 | LensMemoryActivity:76 |
+| `TITLE_GAP_WALL_INTRO` | `TITLE_GAP` | 28 | WallColorWindows |
 
-Steps `S<value>` (`S1_5` = 1.5): 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 40, 44, 46, 48, 52, 56, 60, 64, 72, 76, 80, 84, 88, 92, 96, 100, 104, 110, 112, 120, 124, 128, 140, 144, 150, 180, 192, 220, 240, 300. Code takes a role or a variant, never a step (check_theme, category step).
+The scale (in an XML output `Space.S<value>`): 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 40, 44, 46, 48, 52, 56, 60, 64, 72, 76, 80, 84, 88, 92, 96, 100, 104, 110, 112, 120, 124, 128, 140, 144, 150, 180, 192, 220, 240, 300.
 
 ### Theme.Elevation (shadows: blur and offset)
 
@@ -1374,7 +1252,6 @@ Steps `E<value>` (`E1_5` = 1.5): 2, 4, 5, 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 
 | `INPUT_W` |  | `Grid.INPUT_W` | Input tile (Grid). |
 | `INPUT_H` |  | `Grid.INPUT_H` | Input tile (Grid). |
 | `BUTTON_H` |  | 56 | A button. |
-| `BUTTON_H_SETUP` |  | 64 | A Setup button. |
 | `BUTTON_MIN_W` |  | 220 | The least width of a 2.0 button. |
 | `PANEL_W` |  | 540 | A 2.0 side panel. |
 | `PANEL_ROW_H` |  | 80 | A 2.0 side panel row. |
@@ -1399,8 +1276,6 @@ Steps `E<value>` (`E1_5` = 1.5): 2, 4, 5, 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 
 | `KEYBOARD_SUGGESTION_H` |  | 56 | Lumen Keyboard: a suggestion's height. |
 | `KEYBOARD_VOICE` |  | 192 | Lumen Keyboard: the voice input view. |
 | `KEYBOARD_VOICE_BUTTON` |  | 128 | Lumen Keyboard: the microphone button. |
-| `INFO_NAV_W` |  | 520 | Lumen Info: the section column on the left. |
-| `INFO_LABEL_W` |  | 600 | Lumen Info: the label column of a value row. |
 | `UPDATE_NOTICE_W` |  | 1240 | The updater's statistics notice card (never wider than the screen). |
 | `DREAM_CAPTION_W` |  | 1000 | The widest caption line of a photo screensaver (the Gallery's place and credit); longer ends in an ellipsis. |
 | `DREAM_TEXT_W` |  | 1200 | The widest line of a screensaver's own text (the Photos screensaver without photos); longer wraps. |
@@ -1409,12 +1284,8 @@ Steps `E<value>` (`E1_5` = 1.5): 2, 4, 5, 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 
 | `FIELD_H` |  | 84 | A text field's least height (Setup). |
 | `PAGE_ICON` |  | 88 | The icon next to a page's title (the in-Live install). |
 | `QR` |  | 300 | A QR code's side on a full screen page (the updater). |
-| `BUTTON_MIN_W_LIVE_PILL` | `BUTTON_MIN_W` | 144 | Look:108 |
-| `PAGE_BUTTON_H_COVER` | `PAGE_BUTTON_H` | 96 | TvFocus:63,64 |
-| `PAGE_BUTTON_H_LIVE` | `PAGE_BUTTON_H` | 112 | AboutActivity:63, InstallActivity:557,558 |
-| `PAGE_BUTTON_MIN_W_LIVE` | `PAGE_BUTTON_MIN_W` | 300 | AboutActivity:62, InstallActivity:555,556 |
-| `PAGE_BUTTON_MIN_W_UPDATER` | `PAGE_BUTTON_MIN_W` | 300 | Ui:93 |
-| `QR_SIDE` | `QR` | 192 | UpdaterActivity:619 |
+| `BUTTON_MIN_W_LIVE_PILL` | `BUTTON_MIN_W` | 144 | Look |
+| `QR_SIDE` | `QR` | 192 | UpdaterActivity |
 
 ### Theme.Motion (durations, ms)
 
@@ -1441,7 +1312,6 @@ Steps `E<value>` (`E1_5` = 1.5): 2, 4, 5, 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 
 | `XGIMI_PANEL_FADE` | 250 | The stock XGIMI panel's alpha. |
 | `XGIMI_PANEL_EXIT` | 260 | The stock XGIMI panel going out. |
 | `XGIMI_ROW_STAGGER` | 16 | The stock XGIMI row delay step. |
-| `TILE_STAGGER` | 14 | The delay step between the tiles of a projector tile grid coming in. |
 | `XGIMI_NOTIFY_SLIDE` | 500 | The stock XGIMI notifier sliding in. |
 | `XGIMI_NOTIFY_HOLD` | 5500 | The stock XGIMI notifier's time on screen. |
 | `XGIMI_PAGE_SWITCH` | 140 | A stock XGIMI page switch. |
@@ -1484,6 +1354,5 @@ Steps `MS<value>`: 14, 16, 40, 60, 90, 110, 120, 140, 150, 160, 180, 200, 220, 2
 | `PRESS` | 0.94 | A pressed tile. |
 | `MENU_NATIVE` | 0.8 | A shared row drawn inside a quick menu popup. |
 | `COMPACT` | 0.85 | The compact quick menu density. |
-| `PANEL_FROM` | 1.04 | Where a full screen card's scale starts as it settles in (the power menu, the sleep timer card). |
 | `RECENT_CARD` | 1.08 | Focus scale of a recent app card (Recents). |
 | `RECENT_CLOSE` | 0.9 | Where a recent app card shrinks to as it closes (Recents). |

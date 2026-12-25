@@ -366,7 +366,7 @@ public class ShelfView extends LinearLayout {
             float h = getHeight(), r = h / 2, x = 0;
             for (int i = 0; i < mPages; i++) {
                 float w = Theme.pxf(i == mPage ? 34 : 10);
-                int on = mOnArt ? Theme.WHITE : Theme.TEXT1, off = mOnArt ? Color.WHITE_TRACK_HOME_OFF_A : Theme.alpha(Theme.TEXT1, Alpha.TRACK_HOME_OFF);
+                int on = mOnArt ? Theme.WHITE : Theme.TEXT1, off = mOnArt ? Color.WHITE_TRACK_HOME_OFF_A : Theme.alpha(Theme.TEXT1, Alpha.TRACK);
                 mP.setColor(i == mPage ? on : off);
                 mR.set(x, 0, x + w, h);
                 c.drawRoundRect(mR, r, r, mP);
@@ -393,7 +393,7 @@ public class ShelfView extends LinearLayout {
         @Override
         protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight(), r = h / 2f;
-            mP.setColor(mOnArt ? Color.WHITE_TRACK_HOME_OFF : Theme.alpha(Theme.TEXT1, Alpha.TRACK_HOME_A));
+            mP.setColor(mOnArt ? Color.WHITE_TRACK : Theme.alpha(Theme.TEXT1, Alpha.TRACK_HOME_A));
             mR.set(0, 0, w, h);
             c.drawRoundRect(mR, r, r, mP);
             if (mPermille < 0) return;

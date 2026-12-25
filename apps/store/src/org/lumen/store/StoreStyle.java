@@ -28,7 +28,7 @@ final class StoreStyle {
     /** The field's glow: centre at 30 % / 10 % of the screen, radius in design px (the shared pages' field). */
     static final float GLOW_X = 0.3f, GLOW_Y = 0.1f; // theme: the glow's place, screen geometry
     static final int GLOW_R = 1000; // theme: the glow's reach, screen geometry
-    static final int HEADER_H = 64, MARK = 60, HEADER_GAP = Theme.Space.ICON_GAP_STORE_HEADER;
+    static final int HEADER_H = 64, MARK = 60, HEADER_GAP = Theme.Space.ICON_GAP;
     static final TextStyle APP = Theme.Text.STORE_TITLE, DEVICE = Theme.Text.STORE_META;
 
     // ------------------------------------------------------------------ tabs
@@ -65,7 +65,7 @@ final class StoreStyle {
     /** A choice before the module is installed: one dot per option; a slider: its track. */
     static final int OPTION_DOT = 14, OPTION_GAP = Theme.Space.ICON_GAP_STORE_STATE, TRACK_W = 120, TRACK_H = 8;
     static final TextStyle MENU_HEAD = Theme.Text.STORE_STRONG, MENU_ROW = Theme.Text.STORE_META;
-    static final int PINS_GAP = Theme.Space.ITEM_GAP_STORE_PINS, PINS_TOP = Theme.Space.SECTION_GAP_STORE_PINS;
+    static final int PINS_GAP = Theme.Space.ITEM_GAP_STORE_PINS, PINS_TOP = Theme.Space.SECTION_GAP;
 
     // ------------------------------------------------------------------ a module's art (catalog format 3)
     /**
@@ -82,20 +82,20 @@ final class StoreStyle {
      * other in a box of HERO_H (the text column is taller than the tile at the fonts' real line heights).
      */
     static final int HERO_Y = 108, HERO_H = 182, HERO_ICON = 156, HERO_RADIUS = Theme.Radius.TILE_STORE_HERO,
-            HERO_GAP = Theme.Space.ICON_GAP_STORE_HERO, HERO_BY_GAP = Theme.Space.TEXT_GAP_STORE_HERO_BY,
+            HERO_GAP = Theme.Space.ICON_GAP_STORE_HERO, HERO_BY_GAP = Theme.Space.TEXT_GAP,
             CHIPS_GAP = Theme.Space.TITLE_GAP;
     static final TextStyle HERO = Theme.Text.STORE_HERO, HERO_BY = Theme.Text.STORE_META;
-    static final int BUTTONS_Y = 320, BUTTON_H = 76, BUTTON_GAP = Theme.Space.ITEM_GAP_STORE_BUTTONS;
+    static final int BUTTONS_Y = 320, BUTTON_H = 76, BUTTON_GAP = Theme.Space.ITEM_GAP;
     static final float BUTTON_ZOOM = 1.2f; // theme: the page's buttons against those of a card
     static final int RULE_Y = 428, RULE_H = 2, COLS_Y = 452, COLS_Y_STEPS = 480, COL_W = 560,
             COL_GAP = Theme.Space.ITEM_GAP_STORE_COLUMNS, SECTION_GAP = Theme.Space.TEXT_GAP, BOTTOM = Theme.Space.SAFE;
     static final TextStyle SECTION = Theme.Text.BODY_STRONG, LIST = Theme.Text.STORE_LIST, FACT = Theme.Text.STORE_STATE;
-    static final int BULLET = 9, BULLET_TOP = 13, BULLET_PAD = Theme.Space.ICON_GAP_STORE_BULLET, BULLET_GAP = Theme.Space.SECTION_GAP,
+    static final int BULLET = 9, BULLET_TOP = 13, BULLET_PAD = Theme.Space.ICON_GAP, BULLET_GAP = Theme.Space.SECTION_GAP,
             FACT_GAP = Theme.Space.TITLE_GAP, FACT_ROW_GAP = Theme.Space.SECTION_GAP, FACT_LABEL_W = 120;
 
     // ------------------------------------------------------------------ install steps
     /** The install block: the progress column (title, bar, steps) and Back, centred on each other in STEPS_H. */
-    static final int STEPS_Y = 304, STEPS_H = 120, BAR_H = 14, BAR_GAP = Theme.Space.ICON_GAP_STORE_HEADER,
+    static final int STEPS_Y = 304, STEPS_H = 120, BAR_H = 14, BAR_GAP = Theme.Space.ICON_GAP,
             STEPS_GAP = Theme.Space.ITEM_GAP_STORE_STEPS, STEPS_TOP = Theme.Space.ICON_GAP_STORE_STATE_STEPS,
             STEPS_BUTTON_GAP = Theme.Space.ITEM_GAP_STORE_COLUMNS;
     static final TextStyle PROGRESS = Theme.Text.STORE_PROGRESS, STEP = Theme.Text.STORE_STATE;

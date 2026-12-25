@@ -866,7 +866,7 @@ public class FilesActivity extends Activity {
         b.look(p.surface, p.focus, p.text1, p.onFocus);
         b.setOnClickListener(v -> r.run());
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-2, Ui.px(52));
-        l.setMarginStart(Ui.px(Theme.Space.ITEM_GAP_FILES));
+        l.setMarginStart(Ui.px(Theme.Space.ITEM_GAP));
         mBar.addView(b, l);
     }
 

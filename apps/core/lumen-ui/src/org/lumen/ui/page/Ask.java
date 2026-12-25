@@ -459,7 +459,7 @@ public final class Ask extends FrameLayout {
             v.setText(r[1]);
             l.addView(k, new LinearLayout.LayoutParams(px(LABEL_W), LinearLayout.LayoutParams.WRAP_CONTENT));
             l.addView(v, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-            body.addView(l, below(Theme.Space.SECTION_GAP_ASK_INFO));
+            body.addView(l, below(Theme.Space.SECTION_GAP));
         }
         start(button(close, Role.PRIMARY, this::hide));
     }

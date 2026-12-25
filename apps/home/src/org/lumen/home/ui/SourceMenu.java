@@ -129,7 +129,7 @@ public class SourceMenu extends FrameLayout {
         TextView h = new TextView(c);
         Theme.text(h, Text.SECTION, Theme.PTEXT3);
         h.setText(R.string.source_title);
-        h.setPadding(Theme.px(Space.INSET_HOME_A), Theme.px(Space.SECTION_GAP_HOME_TOP), Theme.px(Space.INSET_HOME_A), Theme.px(Space.TITLE_GAP_HOME));
+        h.setPadding(Theme.px(Space.INSET_HOME_A), Theme.px(Space.SECTION_GAP), Theme.px(Space.INSET_HOME_A), Theme.px(Space.TITLE_GAP_HOME));
         mPanel.addView(h);
         for (int i = 0; i < mEntries.size(); i++) {
             Entry e = mEntries.get(i);
@@ -162,7 +162,7 @@ public class SourceMenu extends FrameLayout {
                 tx.addView(s, slp);
             }
             LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
-            tp.setMarginStart(Theme.px(Space.ITEM_GAP_HOME_START));
+            tp.setMarginStart(Theme.px(Space.ITEM_GAP));
             row.addView(tx, tp);
             if (e.current || e.chevron) {
                 ImageView r = new ImageView(c);

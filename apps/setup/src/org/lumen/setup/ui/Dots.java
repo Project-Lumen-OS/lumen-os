@@ -32,7 +32,7 @@ public class Dots extends LinearLayout {
         addView(mLabel);
         mSegs = new Segs(c);
         LayoutParams lp = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        lp.setMarginStart(Ui.px(Theme.Space.ITEM_GAP_SETUP_DOTS));
+        lp.setMarginStart(Ui.px(Theme.Space.ITEM_GAP));
         addView(mSegs, lp);
     }
 

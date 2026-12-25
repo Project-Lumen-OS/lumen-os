@@ -380,7 +380,7 @@ public class TileView extends FrameLayout {
                 mM.postTranslate((w - bw * s) / 2f, (h - bh * s) / 2f);
                 c.drawBitmap(mBitmap, mM, mPaint);
             } else if (kind == BANNER || kind == REC || kind == CARD) {
-                TextPaint t = Ink.paint(getContext(), Text.LABEL, kind == BANNER ? Theme.TEXT1 : Color.WHITE_INK_HOME);
+                TextPaint t = Ink.paint(getContext(), Text.LABEL, kind == BANNER ? Theme.TEXT1 : Color.WHITE_INK);
                 float tw = Math.min(t.measureText(mTitle.toString()), w - Theme.pxf(32));
                 Ink.line(c, mTitle, (w - tw) / 2f, h / 2f + Theme.pxf(8), w - Theme.pxf(32), t);
             }
@@ -447,7 +447,7 @@ public class TileView extends FrameLayout {
                 mM.postTranslate((w - bw * s) / 2f, (h - bh * s) / 2f);
                 c.drawBitmap(mBitmap, mM, mPaint);
             } else {
-                TextPaint t = Ink.paint(getContext(), Text.LABEL, kind == DOCK ? Theme.TEXT1 : Color.WHITE_INK_HOME);
+                TextPaint t = Ink.paint(getContext(), Text.LABEL, kind == DOCK ? Theme.TEXT1 : Color.WHITE_INK);
                 float tw = Math.min(t.measureText(mTitle.toString()), w - Theme.pxf(32));
                 Ink.line(c, mTitle, (w - tw) / 2f, h / 2f + Theme.pxf(9), w - Theme.pxf(32), t);
             }
@@ -480,7 +480,7 @@ public class TileView extends FrameLayout {
             Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
             line.setStyle(Paint.Style.STROKE);
             line.setStrokeWidth(Math.max(1f, Theme.pxf(1)));
-            line.setColor(Theme.dark() || mBitmap == null ? Theme.BANNER_LINE : Color.WHITE_HAIRLINE_HOME);
+            line.setColor(Theme.dark() || mBitmap == null ? Theme.BANNER_LINE : Color.WHITE_HAIRLINE);
             float r = Theme.pxf(mRadius), i = line.getStrokeWidth() / 2;
             mRr.set(i, i, w - i, h - i);
             c.drawRoundRect(mRr, r, r, line);

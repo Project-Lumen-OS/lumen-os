@@ -78,7 +78,7 @@ final class QuickEditSheet extends FrameLayout {
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
         sl.leftMargin = -Ui.px(c, Theme.Space.MENU_ITEM_GAP);
         sl.rightMargin = -Ui.px(c, Theme.Space.MENU_ITEM_GAP);
-        sl.bottomMargin = Ui.px(c, Theme.Space.MENU_SECTION_GAP_EDIT);
+        sl.bottomMargin = Ui.px(c, Theme.Space.MENU_SECTION_GAP);
         FrameLayout clip = new FrameLayout(c);              // clips the scrolled rows to the list's own box
         clip.addView(scroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         body.addView(clip, sl);

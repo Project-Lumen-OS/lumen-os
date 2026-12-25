@@ -216,7 +216,7 @@ public class GoogleStep extends Step {
         col.addView(txt);
         TextView url = Ui.text(ctx(), Theme.Text.BODY, Ui.ACCENT);
         url.setText("google.com/android/uncertified");
-        col.addView(url, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_B));
+        col.addView(url, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP));
         TextView dec = Ui.text(ctx(), Theme.Text.BODY_STRONG, Ui.TEXT);
         TextView hex = Ui.text(ctx(), Theme.Text.BODY, Ui.TEXT_DIM);
         dec.setTextIsSelectable(false);

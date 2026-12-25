@@ -11,7 +11,7 @@ import java.lang.reflect.Modifier;
 /**
  * Host checks of the theme API (org.lumen.ui.theme.Theme, generated from tools/theme/tokens.json): plain Java (this
  * suite compiles it without the Android classes), every token a constant of its kind and range, every text role the
- * size and weight of its name, the white and black ladders the alpha scale over white and black, and text that follows
+ * size and weight of its name, white and black at a named opacity, and text that follows
  * the user's text size (Ui.textSp). Argument: the gsi tree (for the wiring of Ui.textSp and its screens).
  */
 public final class ThemeApiTest {
@@ -69,21 +69,18 @@ public final class ThemeApiTest {
             c.ok("Focus." + f.getName() + " is a scale near 1", s >= 0.5f && s <= 1.5f);
         }
         c.ok("Type.FAMILY is the Inter asset", Theme.Type.FAMILY.equals("fonts/InterVariable.ttf"));
-        c.ok("one role, one step: Radius.CARD on the radius scale", has(Theme.Radius.class, "R" + Theme.Radius.CARD));
         c.ok("the overlay card is a little see-through", Theme.Alpha.CARD_OVER_VIDEO == 0.95f);
     }
 
-    /** Every Text role is made of steps: a Type size, a named Weight, a Type.L line height (or none), an opsz step. */
+    /** Every text role has a named weight and a size that can be read. */
     static void textRoles() throws Exception {
         Field[] roles = Theme.Text.class.getFields();
         c.ok("text roles (" + roles.length + ")", roles.length >= 12);
         for (Field f : roles) {
             TextStyle s = (TextStyle) f.get(null);
             String n = "Text." + f.getName();
-            c.ok(n + " size " + s.size + " is a Type step", has(Theme.Type.class, "T" + s.size));
+            c.ok(n + " size " + s.size, s.size >= 12 && s.size <= 300);
             c.ok(n + " weight " + s.weight + " is a Weight", stepOf(Theme.Weight.class, s.weight));
-            c.ok(n + " line " + s.line + " is 0 or a Type.L step", s.line == 0f || stepOf(Theme.Type.class, s.line));
-            c.ok(n + " opsz " + s.opsz + " is 0 or a Type step", s.opsz == 0 || has(Theme.Type.class, "T" + s.opsz));
             c.ok(n + " line spacing is its line, or the font's own (1) when it names none",
                     s.lineSpacing() == (s.line == 0f ? 1f : s.line));
         }
@@ -99,19 +96,18 @@ public final class ThemeApiTest {
         return false;
     }
 
-    /** WHITE_Ann / BLACK_Ann are Palette.alpha(white or black, Alpha.Ann) for every alpha step. */
+    /** White and black at a named opacity are Palette.alpha of that opacity. */
     static void ladders() throws Exception {
         int n = 0;
         for (Field f : Theme.Alpha.class.getFields()) {
-            if (!f.getName().matches("A\\d\\d")) continue;
-            float a = f.getFloat(null);
-            c.eq("WHITE_" + f.getName(), Palette.alpha(0xFFFFFFFF, a),
-                    Theme.Color.class.getField("WHITE_" + f.getName()).getInt(null));
-            c.eq("BLACK_" + f.getName(), Palette.alpha(0xFF000000, a),
-                    Theme.Color.class.getField("BLACK_" + f.getName()).getInt(null));
-            n++;
+            for (String base : new String[] {"WHITE", "BLACK"}) {
+                if (!has(Theme.Color.class, base + "_" + f.getName())) continue;
+                c.eq(base + "_" + f.getName(), Palette.alpha(base.equals("WHITE") ? 0xFFFFFFFF : 0xFF000000, f.getFloat(null)),
+                        Theme.Color.class.getField(base + "_" + f.getName()).getInt(null));
+                n++;
+            }
         }
-        c.ok("ladders cover the alpha scale (" + n + " steps)", n >= 20);
+        c.ok("white and black at the opacities of roles (" + n + ")", n >= 20);
     }
 
     /**
@@ -129,8 +125,8 @@ public final class ThemeApiTest {
             }
         }
         c.ok("every text role in sp is its real px at font scale 1 (" + n + " role x screen pairs)", bad == 0 && n > 0);
-        c.eq("T26 = 13 sp on the 1080p UI (1 dp = 2 design px)", 13f, TextStyle.sp(Theme.Type.T26, 1f, 2f));
-        c.eq("T26 = 13 sp at the 4K default", 13f, TextStyle.sp(Theme.Type.T26, 2f, 4f));
+        c.eq("26 px = 13 sp on the 1080p UI (1 dp = 2 design px)", 13f, TextStyle.sp(26, 1f, 2f));
+        c.eq("26 px = 13 sp at the 4K default", 13f, TextStyle.sp(26, 2f, 4f));
     }
 
     private static boolean has(Class<?> g, String name) {

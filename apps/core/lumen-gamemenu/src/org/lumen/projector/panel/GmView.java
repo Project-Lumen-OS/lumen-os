@@ -97,7 +97,7 @@ final class GmView extends View implements Gm3dView.Listener {
         tButton = paint(c, Theme.Text.MENU_BUTTON, INK);
         tToast = paint(c, Theme.Text.MENU_BODY, INK);
         tHint = paint(c, Theme.Text.MENU_HINT, Palette.alpha(INK, Theme.Alpha.MUTED_GAME_CHIP));
-        tShift = paint(c, Theme.Text.HINT, Theme.Color.WHITE_MUTED_GAME_T_SHIFT);          // stock ScreenOffsetDialog: 32 px, white_65
+        tShift = paint(c, Theme.Text.HINT, Theme.Color.WHITE_MUTED);          // stock ScreenOffsetDialog: 32 px, white_65
         tSmallLabel = paint(c, Theme.Text.MENU_CAPTION, MUTE);
         setWillNotDraw(false);
         focusAt.put(ctl.focusId(), SystemClock.uptimeMillis());
@@ -896,7 +896,7 @@ final class GmView extends View implements Gm3dView.Listener {
         c.save();
         c.translate(0, 14 * (1 - t));
         RectF pr = new RectF(x, bottom - h, x + w, bottom);
-        card(c, pr, Theme.Radius.MENU_PANEL_GAME_POPUP);
+        card(c, pr, Theme.Radius.MENU_PANEL);
         float y = pr.top + pad + 8 + 18;
         c.drawText(head, x + pad + 18, y, tPopHead);
         y += 4 + 2 + 8;

@@ -124,7 +124,7 @@ final class SensorWindow {
     /** The full sheet: {@code okHint} next to the OK action's icon (null = no such hint), {@code backHint} BACK's. */
     private View sheet(String title, View content, SignalLook look, String okHint, String backHint) {
         LinearLayout box = w.column(look);
-        box.setPadding(w.d(Theme.Space.MENU_CARD_PAD_H_OVERLAY_SHEET), w.d(Theme.Space.MENU_CARD_PAD_V_OVERLAY_BOX), w.d(Theme.Space.MENU_CARD_PAD_H_OVERLAY_SHEET), w.d(Theme.Space.MENU_CARD_PAD_V_OVERLAY_SHEET));
+        box.setPadding(w.d(Theme.Space.MENU_CARD_PAD_H_OVERLAY_SHEET), w.d(Theme.Space.MENU_CARD_PAD_V_OVERLAY_BOX), w.d(Theme.Space.MENU_CARD_PAD_H_OVERLAY_SHEET), w.d(Theme.Space.MENU_CARD_PAD_V));
         box.addView(w.text(title, TITLE, look.ink));
         box.addView(w.scroll(content), OverlayWindow.rest());
         box.addView(okHint == null ? w.hints(look, new int[] {R.drawable.lumen_ic_arrow_back}, new String[] {backHint})

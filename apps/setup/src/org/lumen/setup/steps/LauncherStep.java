@@ -125,7 +125,7 @@ public class LauncherStep extends Step {
             badge.setBackground(Ui.roundRect(Ui.TEXT, Theme.Radius.CHIP));
             badge.setPadding(Ui.px(Theme.Space.CHIP_PAD_H_SETUP), Ui.px(Theme.Space.CHIP_PAD_V), Ui.px(Theme.Space.CHIP_PAD_H_SETUP), Ui.px(Theme.Space.CHIP_PAD_V));
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            bl.setMarginStart(Ui.px(Theme.Space.ICON_GAP_SETUP_START));
+            bl.setMarginStart(Ui.px(Theme.Space.ICON_GAP));
             head.addView(badge, bl);
         }
         // the choice mark sits at the end of the caption: on the picture it covered the header of the home screen

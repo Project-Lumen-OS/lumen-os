@@ -68,7 +68,7 @@ class EdgeTest {
     void lookChipPerTheme() {
         Palette light = Palette.of(false);
         assertThat(SignalLook.of(light).chip).isEqualTo(light.pill);
-        assertThat(SignalLook.of(Palette.of(true)).chip).isEqualTo(Theme.Color.WHITE_TINT_OVERLAY_SIGNAL_LOOK);
+        assertThat(SignalLook.of(Palette.of(true)).chip).isEqualTo(Theme.Color.WHITE_TINT);
     }
 
     @Test

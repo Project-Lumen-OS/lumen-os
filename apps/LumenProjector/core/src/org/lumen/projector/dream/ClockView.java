@@ -48,7 +48,7 @@ final class ClockView extends View {
     private static final float TIME_SIZE = Text.CLOCK.size;
     private static final float AMPM_SIZE = Text.CAPTION_DREAM_AMPM.size;
     private static final float DATE_SIZE = Text.CAPTION_DREAM_DATE.size;
-    private static final float AMPM_GAP = Space.TEXT_GAP_DREAM_AMPM_GAP;
+    private static final float AMPM_GAP = Space.TEXT_GAP;
     private static final float DATE_GAP = Space.TEXT_GAP_DREAM_DATE_GAP;          // time baseline -> date cap top
     private static final float DRIFT_X = 96f, DRIFT_Y = 64f;
     private static final float STEP_X = 40f, STEP_Y = 28f, STEP_MIN = 16f;

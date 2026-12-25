@@ -319,8 +319,8 @@ public final class LensMode extends Panel {
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START));
 
         level = text(c, Text.BODY_STRONG.size, Theme.TEXT);
-        level.setPadding(Theme.px(c, Space.INSET_PANEL), Theme.px(c, Space.TEXT_GAP_PANEL), Theme.px(c, Space.INSET_PANEL),
-                Theme.px(c, Space.TEXT_GAP_PANEL));
+        level.setPadding(Theme.px(c, Space.INSET_PANEL), Theme.px(c, Space.TEXT_GAP), Theme.px(c, Space.INSET_PANEL),
+                Theme.px(c, Space.TEXT_GAP));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(Theme.NOTIFY_BG);
         bg.setCornerRadius(Theme.pxf(c, Theme.NOTIFY_RADIUS));
