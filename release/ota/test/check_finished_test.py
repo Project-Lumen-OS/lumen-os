@@ -55,15 +55,16 @@ FAULTS = [
     ("signers", "not signed with the platform key", lambda f: put(f, "system/app/LumenFiles/LumenFiles.apk", fx.apk("org.lumen.files", f.foreign))),
     ("signers", "does not name the platform certificate", lambda f: put(f, "system/etc/selinux/plat_mac_permissions.xml", b"<policy/>")),
     ("signers", "names the platform certificate of the AOSP tests", lambda f: put(f, "system/etc/selinux/plat_mac_permissions.xml", (f.platform.hex() + AOSP.hex().upper()).encode())),
-    ("adb", "says ro.adb.secure=0", lambda f: text(f, "system/system_ext/etc/build.prop", b"ro.adb.secure=1", b"ro.adb.secure=0")),
-    ("adb", "has no ro.adb.secure=1", lambda f: f.props.pop("ro.adb.secure")),
-    ("adb", "USB debugging is on", lambda f: f.props.update({"persist.sys.usb.config": "mtp,adb"})),
-    ("adb", "USB debugging is on", lambda f: f.props.pop("persist.sys.usb.config")),
-    ("adb", "lets a computer in", lambda f: put(f, "system/product/etc/security/adb_keys", b"key")),
-    ("adb", "opens adb to the network", lambda f: f.props.update({"service.adb.tcp.port": "5555"})),
-    ("adb", "opens adb to the network by itself", lambda f: put(f, "system/etc/init/lumen_netadb.rc", b"on boot\n    setprop service.adb.tcp.port 5555\n")),
-    ("version", "has the code 1001036", lambda f: f.props.update({"ro.lumen.version_code": "0"})),
-    ("version", "the receipt 1.0.10-beta36", lambda f: f.props.update({"ro.lumen.version": "1.0.10-beta35", "ro.lumen.version_code": "1001035"})),
+    # one of each kind of rule. image_policy_test.py has the others
+    ("POLICY adb-key", '/system/system_ext/etc/build.prop:1 "ro.adb.secure=0", wanted 1', lambda f: text(f, "system/system_ext/etc/build.prop", b"ro.adb.secure=1", b"ro.adb.secure=0")),
+    ("POLICY adb-port", "service.adb.tcp.port=5555", lambda f: f.props.update({"service.adb.tcp.port": "5555"})),
+    ("POLICY adb-set", 'under "on boot"', lambda f: put(f, "system/etc/init/lumen_test.rc", b"on boot\n    setprop service.adb.tcp.port 5555\n")),
+    ("POLICY adb-keys", "/system/product/etc/security/adb_keys", lambda f: put(f, "system/product/etc/security/adb_keys", b"key")),
+    ("POLICY version-code", "wanted 1001036", lambda f: f.props.update({"ro.lumen.version_code": "0"})),
+    ("POLICY device-file", "the place of the Codec2 store", lambda f: put(f, "system/system_ext/lib/libcodec2store.so", b"")),
+    ("POLICY device-file", "has a content", lambda f: put(f, "system/lib/libcodec2_soft_common.so", b"code")),
+    ("POLICY store-app", "is " + STORE_APP, lambda f: put(f, "system/app/Play/Play.apk", fx.apk(STORE_APP, f.foreign))),
+    ("version", "the receipt 1.0.10-beta36", lambda f: f.props.update({"ro.lumen.version": "1.0.10-beta35", "ro.lumen.version_code": "1001035", "ro.lineage.display.version": "1.0.10-beta35 (kmuradoff)"})),
     ("version", "ro.lumen.source_commit=None", lambda f: f.props.pop("ro.lumen.source_commit")),
     ("version", "ro.lumen.models=G0100", lambda f: f.props.update({"ro.lumen.models": "G0100"})),
     ("film key", "shows no posters", lambda f: put(f, MANIFEST, fx.apk("org.lumen.home", f.platform))),
@@ -82,27 +83,19 @@ FAULTS = [
                                                           put(f, "system/etc/permissions/other.xml", f.words("com.android.tv.settings", fx.PRIVILEGED)))),
     ("certificates", "no /system/etc/security/otacerts.zip", lambda f: drop(f, "system/etc/security/otacerts.zip")),
     ("certificates", "not exactly the two", lambda f: put(f, "system/etc/security/otacerts.zip", fx.Fixture(f.dir, "g0100", f.version).files["system/etc/security/otacerts.zip"])),
-    ("vendor", "is a file of the manufacturer", lambda f: put(f, "system/system_ext/lib/libcodec2store.so", b"")),
-    ("vendor", "has a content", lambda f: put(f, "system/lib/libcodec2_soft_common.so", b"code")),
-    ("bare", "comes from Lumen Store", lambda f: put(f, "system/app/Play/Play.apk", fx.apk(STORE_APP, f.foreign))),
 ]
 
 
-class Folder(check_finished.Image):
+class Folder(check_finished.image_tree.Image):
     """the folder itself in the place of dump.erofs, whose hundred starts for each image would take minutes here"""
 
     def __init__(self, path, dump):
-        self.path, self.dump, self.root = path, dump, os.path.join(os.path.dirname(path), "root")
-        self.nids = {os.path.relpath(os.path.join(d, n), self.root): 1 for d, _, fs in os.walk(self.root) for n in fs}
+        self.root = os.path.join(os.path.dirname(path), "root")
+        super().__init__(path, [(os.path.relpath(os.path.join(d, n), self.root), kind, 1) for d, ds, fs in os.walk(self.root) for kind, names in (("dir", ds), ("file", fs)) for n in names])
 
-    def read(self, name):
+    def _content(self, name):
         with open(os.path.join(self.root, name), "rb") as f:
             return f.read()
-
-
-def kind(img, path, dump=None):
-    p = os.path.join(os.path.dirname(img), "root", path.lstrip("/"))
-    return "dir" if os.path.isdir(p) else "file" if os.path.isfile(p) else None
 
 
 class Finished(unittest.TestCase):
@@ -117,8 +110,8 @@ class Finished(unittest.TestCase):
                 r = subprocess.run([sys.executable, "-B", TOOL, "--model", codename, f.image], capture_output=True, text=True, env=dict(os.environ, **env))
                 return r.returncode, r.stdout + r.stderr
             said = io.StringIO()
-            with mock.patch.object(check_finished, "Image", Folder), mock.patch.object(check_finished.ota_conf, "kind", kind), contextlib.redirect_stdout(said):
-                rc = check_finished.main(["--model", codename, f.image, "--dump", "none"])
+            with mock.patch.object(check_finished.image_tree, "open_image", Folder), contextlib.redirect_stdout(said):
+                rc = check_finished.main(["--model", codename, f.image])
             return rc, said.getvalue()
 
     def test_a_sound_image_of_each_kind(self):
@@ -135,7 +128,7 @@ class Finished(unittest.TestCase):
                 rc, said = self.ask("g0111", "1.0.10-beta36", fault)
                 red = [x for x in said.splitlines() if x.startswith("RED ")]
                 self.assertEqual(rc, 1, said)
-                self.assertTrue(red and all(re.match(r"RED   %s: " % re.escape(point), x) for x in red), said)
+                self.assertTrue(red and all(re.match(r"RED   %s[: ]" % re.escape(point), x) for x in red), said)
                 self.assertTrue(any(word in x for x in red), said)
 
     def test_the_other_words_for_the_signature(self):
@@ -156,12 +149,6 @@ class Finished(unittest.TestCase):
         rc, said = self.ask("g0111", "1.0.10-beta36", after=other)
         self.assertEqual(rc, 1)
         self.assertIn("the image is not the one that it was written for", said)
-
-    def test_the_line_whose_stock_system_opens_the_port(self):
-        rc, said = self.ask("g0130", "1.0.10-beta41", lambda f: f.props.update({"service.adb.tcp.port": "5555"}))
-        self.assertEqual(rc, 0, said)
-        rc, said = self.ask("g0130", "1.0.10-beta41", lambda f: f.props.update({"service.adb.tcp.port": "5555", "ro.adb.secure": "0"}))
-        self.assertEqual(rc, 1, said)
 
     def test_lumen_os_live_alone(self):
         """a model with updates in the registry whose version goes out as Lumen OS Live alone (wave.tsv)"""

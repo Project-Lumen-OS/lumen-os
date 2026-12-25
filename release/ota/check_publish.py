@@ -17,7 +17,7 @@
 
 Fails (exit 1) on any of:
   - an ELF binary, an Android image (sparse/erofs/ext4 magic), an APK/APEX/zip/tar/img by name
-  - a file whose sha256 is a known MediaTek/XGIMI binary (MTK_SHA)
+  - a file whose sha256 is a file of a manufacturer (image-plan/policy/device_files.tsv)
   - a private key: '-----BEGIN ... PRIVATE KEY', any *.pk8/*.p12/*.jks/*.keystore, and a DER private
     key under ANY name (every blob < 16 KB that starts with a DER SEQUENCE is given to 'openssl pkey
     -inform DER'), and every blob whose sha256 (or whose private key's public key) is in the local,
@@ -43,24 +43,11 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import image_policy  # noqa: E402
 import licences  # noqa: E402
 
-MTK_SHA = {
-    "4d848dec4b480ed37690095d67702466bb1d17e924c6af42fa7e2c50e784b0ea",
-    "0df8ceb47a2f5acf7ea1ca823102addb5302f8746e2f6ba50e7ef8d7ee450197",
-    "e8eb86b04fa79f33739df5a417381be8125938b7692ba29270b20c1790fbeaaa",
-    "4f6d375fb4d7c0aae92ccd901ca01e9a0a8c368c145c1c45a666a8a1c0f66d5c",
-    "333d89323c3bdf8ae0b5fc4429e5ee0754696274e137cfcaa9f3008ade9e1774",
-    "f1e325c8955b1af57dafadc77bdd09efc9f8b3cd0119b1846d606abc34385c65",
-    "66e9a1676bcaa8a7dddb724eab3e5d9f4b474ea857bf09eca1ea2e2372953b83",
-    "21dffeba0d3fae032d53b607d838141d58aea2e826a0a44e803d9ae73e260645",
-    # MediaTek VNDK libstagefright_foundation (lib, lib64) and XGIMI's audio policy (stock, Lumen copy):
-    # lumen_blobs files of public images (release/ota/image/blobs_allow.txt), never in git
-    "d6cd92ce457c6594866bca064cce52ae69d16f89e1e7379f2d1f7db229601727",
-    "8e36f8eafb74db1f6b4db15bec3adad99a9811f14e9ce3bcd9f0e357c8d5a65c",
-    "19b9d27d55ddef1408094b2ea7d09d0b73462aac992ed42ce89512797f312cbe",
-    "c8ee620addf084b5a777b5fbfdb534efbceacefeec881a5c13b7d99548a261ed",
-}
+# the files of the manufacturers, which an image takes from its own projector and nobody gives out
+DEVICE_SHA = image_policy.device_files(image_policy.Policy())[0]
 # Personal identifiers are matched by the SHA-256 of a token. The hashes live only in the local, never
 # published LOCAL_PATTERNS_FILE (below): short identifiers such as a serial can be brute-forced from an
 # unsalted hash, so not even the hashes are published.
@@ -254,7 +241,7 @@ def check(root, rels, reader=None, lic=False):
             why.append("ELF binary")
         if head in (b"\x3a\xff\x26\xed",) or data[1024:1028] == b"\xe2\xe1\xf5\xe0" or data[1080:1082] == b"\x53\xef":
             why.append("filesystem / sparse image")
-        if hashlib.sha256(data).hexdigest() in MTK_SHA:
+        if hashlib.sha256(data).hexdigest() in DEVICE_SHA:
             why.append("MediaTek/XGIMI proprietary binary (by sha256)")
         if PRIVKEY.search(data) and not testkey:
             why.append("PRIVATE KEY block (not a published AOSP test key)")

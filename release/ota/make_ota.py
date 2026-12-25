@@ -39,8 +39,8 @@ Dynamic partition info: virtual_ab=true, virtual_ab_compression=true, method lz4
 v2, what the Android 14 snapuserd in XGIMI's ramdisk reads); --super-group NAME=SIZE without slot suffix, size = the
 group's maximum size from lpdump. The signature size is 512 (RSA-4096 'ota' key); --xor adds VABC XOR ops to a delta.
 Proprietary-blob gate (review 2026-10-07, fails closed): every --new / --old image is extracted (fsck.erofs
---extract, read only) and scanned exactly like tools/sign/check_image.py (MTK_SHA over EVERY regular file, BLOB_PATHS
-must be 0-byte placeholders, NEVER_PUBLIC paths absent). An image that carries a MediaTek / XGIMI file is the maintainer's
+--extract, read only) and scanned by the list of image-plan/policy (device_files.tsv: its digests over EVERY regular file, the empty places
+must be 0-byte placeholders, the never-public paths absent). An image that carries a MediaTek / XGIMI file is the maintainer's
 PRIVATE image: refused unless --private is given; then every output is named lumen-os-<ver>-PRIVATE-... and ota.json
 carries "variant": "private", which make_manifest.py, verify_manifest.py, sign_payload.py (without --private) and
 check_release_assets.py refuse. Since 1.0.1 the release builds the clean image.
@@ -234,13 +234,13 @@ def edition_of(props):
 
 
 def blob_scan(img):
-    """([(path, what)] of MediaTek / XGIMI files in an erofs image (check_image.py's rules), the image's
+    """([(path, what)] of MediaTek / XGIMI files in an erofs image (image-plan/policy/device_files.tsv), the image's
     product build.prop as a dict)."""
-    sys.path.insert(0, os.path.join(G, "tools", "sign"))
     try:
-        import check_image as ci
+        import image_policy
+        digests, places, empty = image_policy.device_files(image_policy.Policy(G))
     except Exception as e:  # noqa: BLE001  fail closed
-        die(f"cannot load tools/sign/check_image.py for the blob scan: {e}")
+        die(f"cannot load image-plan/policy for the blob scan: {e}")
     fsck = tool("fsck.erofs")
     tmp = tempfile.mkdtemp(prefix="lumen-blobscan-")
     try:
@@ -258,12 +258,11 @@ def blob_scan(img):
                 rel = os.path.relpath(p, root)        # the image root holds system/ (system-as-root)
                 if os.path.getsize(p) > 0:
                     h = sha256(p)
-                    if h in ci.MTK_SHA:
-                        found.append((rel, ci.MTK_SHA[h]))
-                for rx in ci.NEVER_PUBLIC:
-                    if re.match(rx, rel):
-                        found.append((rel, "never-public path"))
-        for n in ci.BLOB_PATHS:
+                    if h in digests:
+                        found.append((rel, digests[h]))
+                if rel in places:
+                    found.append((rel, "never-public path"))
+        for n in empty:
             p = os.path.join(root, n)
             if os.path.isfile(p) and os.path.getsize(p) > 0 and not any(x[0] == n for x in found):
                 found.append((n, "blob path with content (a public image has a 0-byte placeholder)"))

@@ -268,7 +268,8 @@ def tool(name):
     p = os.environ.get(name.upper().replace(".", "_")) or shutil.which(name)
     if p:
         return p
-    for d in ("~/lumen-builder-backup/otatools/bin", "~/otatools/bin", "~/lineage/out/host/linux-x86/bin"):
+    # e2fsprogs lies where only root looks, and Homebrew keeps it apart
+    for d in ("~/lumen-builder-backup/otatools/bin", "~/otatools/bin", "~/lineage/out/host/linux-x86/bin", "/usr/sbin", "/sbin", "/opt/homebrew/opt/e2fsprogs/sbin", "/usr/local/opt/e2fsprogs/sbin"):
         d = os.path.expanduser(d)
         if os.access(os.path.join(d, name), os.X_OK):
             return os.path.join(d, name)

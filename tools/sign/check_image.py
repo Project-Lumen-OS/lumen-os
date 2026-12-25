@@ -68,38 +68,14 @@ sys.path.insert(0, HERE)
 import sign_tar  # noqa: E402
 
 GSI = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(GSI, "release", "ota"))
+import image_policy  # noqa: E402
+
 OTA_IMAGE = os.path.join(GSI, "release", "ota", "image")
 
 AB_OTA = "boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig"
-# MediaTek / XGIMI binaries that must never be in a public image (public sha256 values only)
-MTK_SHA = {
-    # MediaTek VNDK libstagefright_foundation (stock VNDK APEX; the vendor audio HAL needs it) and XGIMI's
-    # audio policy: stock original and the Lumen copy without XGIMI's enums (public images: lumen_blobs)
-    "d6cd92ce457c6594866bca064cce52ae69d16f89e1e7379f2d1f7db229601727": "apex/com.android.vndk.v34/lib/libstagefright_foundation.so (MediaTek)",
-    "8e36f8eafb74db1f6b4db15bec3adad99a9811f14e9ce3bcd9f0e357c8d5a65c": "apex/com.android.vndk.v34/lib64/libstagefright_foundation.so (MediaTek)",
-    "19b9d27d55ddef1408094b2ea7d09d0b73462aac992ed42ce89512797f312cbe": "vendor/etc/audio_policy_configuration.xml (XGIMI)",
-    "c8ee620addf084b5a777b5fbfdb534efbceacefeec881a5c13b7d99548a261ed": "audio_policy_configuration.xml (XGIMI, Lumen copy)",
-    "4d848dec4b480ed37690095d67702466bb1d17e924c6af42fa7e2c50e784b0ea": "system_ext/lib/libc2plugin_store.so",
-    "4f6d375fb4d7c0aae92ccd901ca01e9a0a8c368c145c1c45a666a8a1c0f66d5c": "system_ext/lib64/libc2plugin_store.so",
-    "0df8ceb47a2f5acf7ea1ca823102addb5302f8746e2f6ba50e7ef8d7ee450197": "system_ext/lib/libcodec2store.so",
-    "333d89323c3bdf8ae0b5fc4429e5ee0754696274e137cfcaa9f3008ade9e1774": "system_ext/lib64/libcodec2store.so",
-    "e8eb86b04fa79f33739df5a417381be8125938b7692ba29270b20c1790fbeaaa": "system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so",
-    "f1e325c8955b1af57dafadc77bdd09efc9f8b3cd0119b1846d606abc34385c65": "system_ext/lib64/vendor.mediatek.hardware.c2.info@1.0.so",
-    "66e9a1676bcaa8a7dddb724eab3e5d9f4b474ea857bf09eca1ea2e2372953b83": "system/lib/libcodec2_soft_common.so",
-    "21dffeba0d3fae032d53b607d838141d58aea2e826a0a44e803d9ae73e260645": "system/lib64/libcodec2_soft_common.so",
-}
-# image paths of the blob set (0-byte placeholders in a public image; bind-mounted by lumen_blobs.sh)
-BLOB_PATHS = [
-    "system/system_ext/lib/libc2plugin_store.so", "system/system_ext/lib64/libc2plugin_store.so",
-    "system/system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so",
-    "system/system_ext/lib64/vendor.mediatek.hardware.c2.info@1.0.so",
-    "system/lib/libcodec2_soft_common.so", "system/lib64/libcodec2_soft_common.so",
-]
-NEVER_PUBLIC = [
-    r"^system/system_ext/lib(64)?/libcodec2store\.so$",
-    r"^system/etc/xgimi/libstagefright_foundation(64)?\.so$",
-    r"^system/etc/xgimi/audio_policy_configuration\.xml$",
-]
+# the files of the manufacturers: {sha256: what it is}, the places that no image has, and those that are empty in a public one
+MTK_SHA, NEVER_PUBLIC, BLOB_PATHS = image_policy.device_files(image_policy.Policy(GSI))
 # public images (release/ota/image/README.md section 2): release/ota/image/<file> -> image path, byte-identical
 PUBLIC_FILES = {
     "lumen_blobs.sh": "system/etc/lumen/lumen_blobs.sh",
@@ -348,10 +324,8 @@ def check_public_blobs(sha, size, data, meta):
     for n, h in sorted(sha.items()):
         if h in MTK_SHA:
             errs.append(f"blobs: MediaTek / XGIMI file {MTK_SHA[h]} in a public image at {n}")
-    for n in sha:
-        for rx in NEVER_PUBLIC:
-            if re.match(rx, n):
-                errs.append(f"blobs: {n} must not be in a public image")
+        if n in NEVER_PUBLIC:
+            errs.append(f"blobs: {n} must not be in a public image")
     for n in BLOB_PATHS:
         if n not in size:
             errs.append(f"blobs: placeholder {n} missing")
@@ -574,7 +548,7 @@ def main():
         for n, what in sorted(found.items()):
             notes.append(f"private image carries MTK {what} at {n} (our own image only; never publish)")
         for n in sha:
-            if re.match(NEVER_PUBLIC[0], n):
+            if n.endswith("/libcodec2store.so"):
                 notes.append(f"{n}: never loaded (PLAN X6); drop it from the image")
     with open(os.path.join(rd, "blobs.txt"), "w") as o:
         o.write(f"variant={a.variant}\n")

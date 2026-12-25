@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """finished_fixture.py: a small signed image of a model for the tests of check_finished.py and of the programs behind it.
 
-The image is a folder, and a script in the place of dump.erofs reads it. Its packages are made here: a manifest, and a signing block that
+The image is a folder, and a script in the place of dump.erofs, or of debugfs for a model with ext4, reads it. Its packages are made here: a manifest, and a signing block that
 holds a public certificate of the tree and no signature, for nothing asks for one but the packing build. No key is used."""
 import hashlib
 import io
@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path[:0] = [os.path.join(G, "release", "ota"), os.path.join(G, "tools", "lumen"), os.path.join(G, "tools", "devices")]
 import apkinfo  # noqa: E402
+import image_plan  # noqa: E402
 import ota_conf  # noqa: E402
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
@@ -46,6 +47,24 @@ else:
     print("Inode size: 32   Xattr size: 16")
     print("Uid: 0   Gid: 0  Access: 0644/rw-r--r--")
     print("Timestamp: 2026-12-18 23:38:00.000000000")
+'''
+DEBUGFS = '''#!/usr/bin/env python3
+import os, re, sys
+root = os.environ["FIXTURE_ROOT"]
+paths = [""] + sorted(os.path.relpath(os.path.join(d, n), root) for d, ds, fs in os.walk(root) for n in ds + fs)
+print("debugfs 1.47.2 (1-Jan-2025)", file=sys.stderr)
+if sys.argv[1:3] == ["-f", "-"]:
+    for command in sys.stdin.read().splitlines():
+        print("debugfs: " + command)
+        here = os.path.join(root, paths[int(re.fullmatch("ls -p <([0-9]+)>", command).group(1)) - 2])
+        for name in [".", ".."] + sorted(os.listdir(here)):
+            f = os.path.join(here, name)
+            s = os.lstat(f)
+            number = 2 if name in (".", "..") else 2 + paths.index(os.path.relpath(f, root))
+            print("/%d/%06o/0/0/%s/%s/" % (number, s.st_mode, name, "" if os.path.isdir(f) else s.st_size))
+else:
+    with open(os.path.join(root, paths[int(re.fullmatch("cat <([0-9]+)>", sys.argv[2]).group(1)) - 2]), "rb") as f:
+        sys.stdout.buffer.write(f.read())
 '''
 
 
@@ -122,12 +141,16 @@ class Fixture:
         self.platform = der(certs + "/platform.x509.pem")
         self.foreign = der("tools/sign/testcerts/testkey.x509.pem") if certs != "keys/public" else der("keys/public/releasekey.x509.pem")
         self.signed = {}
+        recipe = image_plan.plan(codename, G).words["recipe"]
         props = {"ro.lumen.version": version, "ro.lumen.version_code": str(ota_conf.version_code(version)), "ro.lumen.build_id": "lumen-test-%s-202612250000" % version,
                  "ro.lumen.models": " ".join(self.dev["models"]), "ro.lumen.source_commit": COMMIT, "ro.lumen.base_build_id": "lineage-21-test",
-                 "ro.adb.secure": "1", "persist.sys.usb.config": "none"}
+                 "ro.lineage.display.version": version + " (kmuradoff)", "ro.adb.secure": "1",
+                 "persist.sys.usb.config": "mtp" if recipe == "rs30" else "none"}
+        if recipe == "play6":   # its numbers do not know the mark behind a version
+            props["ro.lumen.version_code"] = "%d%02d%02d" % tuple(int(x) for x in version.split("-")[0].split("."))
         self.files = {
             "system/build.prop": b"ro.adb.secure=1\nro.build.date.utc=1793000000\n",
-            "system/system_ext/etc/build.prop": b"ro.adb.secure=1\npersist.sys.usb.config=adb\n",
+            "system/system_ext/etc/build.prop": b"ro.adb.secure=1\n",
             "system/framework/framework-res.apk": apk("android", self.platform, declares={PRIVILEGED: 0x12, "android.permission.INTERNET": 0}),
             "system/priv-app/LumenHome/LumenHome.apk": apk("org.lumen.home", self.platform, [PRIVILEGED, "android.permission.INTERNET"], files=["assets/tmdb_key"]),
             "system/system_ext/priv-app/Settings/Settings.apk": apk("com.android.tv.settings", self.platform, [PRIVILEGED]),
@@ -173,6 +196,10 @@ class Fixture:
             with open(os.path.join(self.root, n), "wb") as f:
                 f.write(data)
         body = hashlib.sha256(repr(sorted(files.items())).encode()).digest() * (size // 32)
+        # the magic number of the file system, by which the programs know who can read it
+        ext4 = self.dev["image_fs"] == "ext4"
+        at, magic = (1080, b"\x53\xef") if ext4 else (1024, b"\xe2\xe1\xf5\xe0")
+        body = body[:at] + magic + body[at + len(magic):]
         with open(self.image, "wb") as f:
             f.write(body)
         sha = hashlib.sha256
@@ -184,8 +211,8 @@ class Fixture:
         rows += [["release-candidate", "a decision"], ["authorization", "NOT_GRANTED"]]
         with open(os.path.join(self.dir, "summary.tsv"), "w") as f:
             f.write("".join("\t".join(r) + "\n" for r in rows + self.extra if r[0] not in self.without))
-        dump = os.path.join(self.dir, "dump.erofs")
-        with open(dump, "w") as f:
-            f.write(DUMP)
-        os.chmod(dump, 0o755)
-        return {"FIXTURE_ROOT": self.root, "DUMP_EROFS": dump}
+        reader = os.path.join(self.dir, "debugfs" if ext4 else "dump.erofs")
+        with open(reader, "w") as f:
+            f.write(DEBUGFS if ext4 else DUMP)
+        os.chmod(reader, 0o755)
+        return {"FIXTURE_ROOT": self.root, "DEBUGFS" if ext4 else "DUMP_EROFS": reader}

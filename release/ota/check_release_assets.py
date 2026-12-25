@@ -11,8 +11,8 @@ create" only after this prints OK). Fails closed (exit 1) on:
     metadata) in META-INF/com/android/metadata (make_ota.py --private);
   * a system image (*.img) that carries a MediaTek / XGIMI file: EVERY regular file of the image is
     read with dump.erofs (read only; works on a case-insensitive file system) and hashed against
-    tools/sign/check_image.py MTK_SHA, plus its NEVER_PUBLIC paths and BLOB_PATHS (must be 0-byte
-    placeholders) -- the same rules as check_image.py --variant public;
+    image-plan/policy/device_files.tsv, plus the places there that no image has and those that must be 0-byte
+    placeholders -- the same list as image_policy.py;
   * anything of the Google edition (decision 2026-10-09: only "Lumen OS без Google" is ever
     published): an image must be the no-Google edition by its name (-nogms-) AND its
     product build.prop (ro.lumen.gms=0, ro.lumen.ota.manifest_url = the channel tag z9x's update-public-nogms.json,
@@ -30,7 +30,7 @@ create" only after this prints OK). Fails closed (exit 1) on:
     writes NEW from OLD without carrying a single MediaTek / XGIMI byte;
   * every zip that carries payload.bin or META-INF/com/android/metadata is an OTA package, whatever its
     name (lumen-os-1.0.1-full.zip included): variant and payload binding as above;
-  * any other zip (e.g. an installer bundle) with a member whose sha256 is in MTK_SHA or whose name
+  * any other zip (e.g. an installer bundle) with a member whose sha256 is in that list or whose name
     is a blob / never-public path, and (fail closed) ANY member that is itself an archive or an image:
     by name (.zip .tar .tgz .gz .xz .bz2 .zst .lz4 .7z .img .bin .apk ...) or by its first bytes (zip,
     gzip, xz, bzip2, zstd, lz4, 7z, tar, Android sparse, CrAU payload, erofs, ext4). Such a member
@@ -60,11 +60,14 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "tools",
 sys.path.insert(0, HERE)
 try:
     import check_image as ci  # noqa: E402
+    import image_policy  # noqa: E402
     import payload_wire as spl  # noqa: E402  (protobuf wire reader)
     from erofs_ls import erofs_files  # noqa: E402,F401  (the erofs file walk)
     import check_publish as cp  # noqa: E402  (personal tokens)
+    # the files of the manufacturers, the places that no image has and those that are empty
+    DIGESTS, PLACES, EMPTY = image_policy.device_files(image_policy.Policy())
 except Exception as e:  # noqa: BLE001
-    print(f"check_release_assets: ERROR: cannot load check_image.py / payload_wire.py / check_publish.py: {e}",
+    print(f"check_release_assets: ERROR: cannot load check_image.py / image_policy.py / payload_wire.py / check_publish.py: {e}",
           file=sys.stderr)
     sys.exit(1)
 
@@ -173,8 +176,7 @@ def scan_zip_members(zpath, n, errs, skip=()):
             data = z.read(zi)
             h = hashlib.sha256(data).hexdigest()
             path = zi.filename.lstrip("/")
-            if h in ci.MTK_SHA or any(path.endswith(b.split("/", 1)[1]) for b in ci.BLOB_PATHS) \
-                    or any(re.match(rx, "system/" + path) for rx in ci.NEVER_PUBLIC) \
+            if h in DIGESTS or any(path.endswith(b.split("/", 1)[1]) for b in EMPTY) or "system/" + path in PLACES \
                     or path.lower().endswith(NEVER):
                 errs.append(f"{n}: member {zi.filename} must not be published")
                 continue
@@ -301,14 +303,13 @@ def scan_image(img, errs, edition=False):
                 if pkg is not None and (pkg.startswith("<") or ci.GOOGLE_PKG.match(pkg)):
                     errs.append(f"{img}: /{rel}: package {pkg} (no Google app is ever published)")
                     bad += 1
-                if h in ci.MTK_SHA:
+                if h in DIGESTS:
                     errs.append(f"{img}: MediaTek / XGIMI binary at /{rel}")
                     bad += 1
-                for rx in ci.NEVER_PUBLIC:
-                    if re.match(rx, rel):
-                        errs.append(f"{img}: never-public path /{rel}")
-                        bad += 1
-                if rel in ci.BLOB_PATHS and h != hashlib.sha256(b"").hexdigest():
+                if rel in PLACES:
+                    errs.append(f"{img}: never-public path /{rel}")
+                    bad += 1
+                if rel in EMPTY and h != hashlib.sha256(b"").hexdigest():
                     errs.append(f"{img}: /{rel} has content (a public image carries a 0-byte placeholder)")
                     bad += 1
         print(f"  {len(files)} files hashed, {bad} problems")

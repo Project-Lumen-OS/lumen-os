@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""kit_test.py: BUILD_INFO.txt (build_info.py) and the kit of a release of Lumen OS Live alone (ota.sh kit), with the real programs
+"""kit_test.py: BUILD_INFO.txt (build_info.py) and the kit of a release of Lumen OS Live alone or for the computer (ota.sh kit), with the real programs
 on a small image that is made here (release/ota/test/finished_fixture.py): python3 tools/release/test/kit_test.py"""
 import hashlib
 import os
@@ -113,6 +113,39 @@ class Kit(unittest.TestCase):
         self.assertEqual(rc, 1, said)
         self.assertIn("KIT_RED: check_finished", said)
         self.assertFalse(os.path.exists(os.path.join(self.t, "kit", "system_dsu.img")))
+
+    def test_the_kit_for_the_computer(self):
+        """the Play 6: the image itself, its SHA256SUMS and the notes. The steps of an update refuse it, and the installer waits for the signature"""
+        v, name = "1.0.10-beta5", "lumen-os-play6-1.0.10-beta5-nogms-system.img"
+        ota = os.path.join(R, "ota.sh")
+        notes, out, kit = (os.path.join(self.t, x) for x in ("notes.md", "out", "kit"))
+        with open(notes, "w") as n:
+            n.write("Lumen OS 1.0.10-beta5 for the Play 6\n")
+        f = fx.Fixture(self.t, "g0058", v, "system_play6.img")
+        env = f.write()
+        os.remove(os.path.join(self.t, "summary.tsv"))   # nobody signs its image by the order of the build yet
+        rc, said = sh(env, "bash", ota, "kit", "g0058", v, f.image, out, kit, notes)
+        self.assertEqual(rc, 0, said)
+        self.assertIn("POLICY_OK g0058", said)
+        self.assertIn("KIT_OK g0058 play6-" + v, said)
+        self.assertEqual(sorted(os.listdir(kit)), ["SHA256SUMS", name, "notes.md"])
+        with open(os.path.join(kit, "SHA256SUMS")) as s:
+            self.assertEqual(s.read().split()[1], name)
+        self.assertEqual(os.stat(os.path.join(kit, name)).st_ino, os.stat(f.image).st_ino)
+        for step in ("unsigned", "finish"):
+            rc, said = sh(env, "bash", ota, step, "g0058", v, f.image, out)
+            self.assertNotEqual(rc, 0, step)
+            self.assertIn("no update_engine updates", said, step)
+        rc, said = sh(env, "bash", ota, "installer", "g0058", v, f.image, out, kit)
+        self.assertNotEqual(rc, 0)
+        self.assertIn("kit first, then sign.sh", said)
+        # an image with an open door goes into no kit
+        f.files["system/system_ext/etc/build.prop"] = b"ro.adb.secure=0\n"
+        rc, said = sh(f.write(), "bash", ota, "kit", "g0058", v, f.image, out, kit, notes)
+        self.assertNotEqual(rc, 0)
+        self.assertIn('RED   POLICY adb-key g0058 1.0.10-beta5 /system/system_ext/etc/build.prop:1 "ro.adb.secure=0"', said)
+        self.assertIn("KIT_RED: image_policy", said)
+        self.assertEqual(os.listdir(kit), [])
 
 
 if __name__ == "__main__":

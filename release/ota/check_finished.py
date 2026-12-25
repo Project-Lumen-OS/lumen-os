@@ -16,11 +16,10 @@ its receipt is looked at: the receipt is what ties the finished file to the revi
                certificate of the AOSP tests, that of another model, or (a model that signs everything itself) any of the
                test certificates. plat_mac_permissions.xml says the same. What lies inside of an APEX is proved by the build
 The points that hurt somebody before, each of them on the bytes of this image:
-  adb          no property file turns off the question for the key, the last one that counts turns it on, USB debugging is
-               off after the first start, no key of a computer is in the image, and no property or init file of the image
-               opens adb to the network. The Z9X HB alone may name the port, because its stock system does
-  version      ro.lumen.version is that of the receipt, and its code is the one of the version, never 0 (the Store hides every
-               entry from 0). The commit and the models are the ones of the receipt
+  POLICY       what no image of Lumen OS may be (image-plan/policy, asked by image_policy.py): adb without a question for the key,
+               debugging that is on or open to the network by itself, a key of a computer or a private one, a version code that
+               is not the one of the version, a file of a manufacturer, a package of Google, of the Store or of the past
+  version      ro.lumen.version, the commit and the models are the ones of the receipt
   film key     assets/tmdb_key is in Lumen Home and in no other package (without it Home has no posters)
   empty_dir    /system/etc/empty_dir is there when an init file binds it (without it the image goes back to the old slot)
   gate         a model with updates: the init file of the boot gate, its script, its data and its services
@@ -30,8 +29,6 @@ The points that hurt somebody before, each of them on the bytes of this image:
   privileged   every privileged package has a word about each privileged permission that it asks for, in the list of its own
                partition (a vendor that enforces the lists restarts for ever without)
   certificates otacerts.zip of a model with updates has its two certificates and no other
-  vendor       no file of the manufacturer or of its chip maker, by its sha256 and by its path (tools/sign/check_image.py)
-  bare         none of the apps that Lumen Store delivers (devices/_image/bare_apps.tsv)
 """
 import argparse
 import concurrent.futures as cf
@@ -39,56 +36,27 @@ import hashlib
 import io
 import os
 import re
-import subprocess
 import sys
 import zipfile
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(os.path.dirname(HERE))
-for _d in (HERE, os.path.join(G, "tools", "lumen"), os.path.join(G, "tools", "sign"), os.path.join(G, "tools", "devices"),
-           os.path.join(G, "tools", "release")):
+for _d in (HERE, os.path.join(G, "tools", "lumen"), os.path.join(G, "tools", "devices"), os.path.join(G, "tools", "release")):
     sys.path.insert(0, _d)
 import apkinfo  # noqa: E402
-import check_image as ci  # noqa: E402
+import image_policy  # noqa: E402
+import image_tree  # noqa: E402
 import naming  # noqa: E402
 import ota_conf  # noqa: E402
-from erofs_ls import erofs_files  # noqa: E402
 
 devices = ota_conf.devices
 HEX = re.compile(r"[0-9a-f]{64}")
 LUMEN = ("org.lumen.", "org.z9x.")
 INSTALLER = "org.lumen.dsuinstall"   # apps/live-installer, offered by apps/setup unless ro.lumen.dsu_install=0
-PORT = re.compile(r"^\s*(?:persist|service)\.adb\.tcp\.port\s*=")
-SET_PORT = re.compile(r"^\s*setprop\s+(?:persist|service)\.adb\.tcp\.port\s+(?!-1\b)\S")
-# the one line whose stock system opens the port by itself (its registry family)
-STOCK_PORT = ("goat_elegant",)
 PRIVILEGED = 0x10   # android.R.attr.protectionLevel, the flag privileged
 # the rows of the receipt about the signature, each by either of two names
 TABLE, SIGNED_BY = ("signed", "signed-order"), ("signed-by", "certificate")
-EMPTY = hashlib.sha256(b"").hexdigest()
-
-
-class Image:
-    """The files of an erofs image, read with dump.erofs. Paths have no leading slash."""
-
-    def __init__(self, path, dump):
-        self.path, self.dump = path, dump
-        self.nids = dict(erofs_files(path, dump))
-
-    def read(self, name):
-        r = subprocess.run([self.dump, "--cat", "--nid=%d" % self.nids[name], self.path], capture_output=True)
-        if r.returncode:
-            raise RuntimeError("dump.erofs cannot read /%s" % name)
-        return r.stdout
-
-    def text(self, name):
-        return self.read(name).decode("utf-8", "replace") if name in self.nids else None
-
-    def under(self, *parts):
-        """the files below any folder of these names in /system and the partitions that lie in it"""
-        roots = tuple("system/%s%s/" % (p, part) for p in ("", "product/", "system_ext/") for part in parts)
-        return sorted(n for n in self.nids if n.startswith(roots))
 
 
 class Receipt:
@@ -213,54 +181,12 @@ def ask_signers(apks, files, image, keys, errs):
         errs.append("signers: /%s names the platform certificate of the AOSP tests" % mac)
 
 
-def ask_adb(image, dev, errs):
-    last = {}
-    for name in (p.lstrip("/") for p in ota_conf.PROP_FILES):
-        props = ota_conf.props_text(image.read(name)) if name in image.nids else {}
-        last.update(props)
-        if props.get("ro.adb.secure", "1") != "1":
-            errs.append("adb: /%s says ro.adb.secure=%s" % (name, props["ro.adb.secure"]))
-    product = ota_conf.props_text(image.read("system/product/etc/build.prop")) if "system/product/etc/build.prop" in image.nids else {}
-    if product.get("ro.adb.secure") != "1":
-        errs.append("adb: the product build.prop, which is read last, has no ro.adb.secure=1")
-    if "adb" in last.get("persist.sys.usb.config", "adb").split(","):
-        errs.append("adb: persist.sys.usb.config=%s, so USB debugging is on after the first start" % last.get("persist.sys.usb.config", ""))
-    for name in sorted(image.nids):
-        base = name.rsplit("/", 1)[-1]
-        if base == "adb_keys":
-            errs.append("adb: /%s lets a computer in without a question" % name)
-        elif dev.get("family") in STOCK_PORT:
-            continue
-        elif name.endswith(".prop") and any(PORT.match(x) for x in image.text(name).splitlines()):
-            errs.append("adb: /%s opens adb to the network" % name)
-        elif name.endswith(".rc") and "/etc/init/" in name and opens_port(image.text(name)):
-            errs.append("adb: /%s opens adb to the network by itself" % name)
-
-
-def opens_port(rc):
-    """An init file sets the port by itself. One under a trigger of a property of Lumen OS restores what the user has switched on."""
-    trigger = ""
-    for line in rc.splitlines():
-        if re.match(r"\s*(on|service)\s", line):
-            trigger = line
-        elif SET_PORT.match(line) and "property:sys.lumen.adb_net_boot=1" not in trigger:
-            return True
-    return False
-
-
 def ask_version(image, rec, dev, errs):
     p = {}
     for name in (x.lstrip("/") for x in ota_conf.PROP_FILES):
-        if name in image.nids:
+        if name in image.files:
             p.update(ota_conf.props_text(image.read(name)))
     v = p.get("ro.lumen.version", "")
-    try:
-        code = str(ota_conf.version_code(v))
-    except ota_conf.OtaError as e:
-        errs.append("version: %s" % e)
-        code = None
-    if code is not None and p.get("ro.lumen.version_code") != code:
-        errs.append("version: ro.lumen.version_code=%s, %s has the code %s" % (p.get("ro.lumen.version_code"), v, code))
     if v != rec.one("layer-version"):
         errs.append("version: the image says %s, the receipt %s" % (v, rec.one("layer-version")))
     commit = rec.one("layer-source-commit")
@@ -282,7 +208,7 @@ def ask_film_key(apks, errs):
 
 def ask_empty_dir(image, inits, errs):
     users = [n for n, t in inits.items() if re.search(r"^[^#\n]*/system/etc/empty_dir\b", t, re.M)]
-    if users and ota_conf.kind(image.path, "/system/etc/empty_dir", image.dump) != "dir":
+    if users and image.kinds.get("system/etc/empty_dir") != "dir":
         errs.append("empty_dir: /%s binds /system/etc/empty_dir, and the image has no such folder" % users[0])
 
 
@@ -344,7 +270,7 @@ def allowed(image):
     partition, and a permission that is denied there is an answer too."""
     out = {}
     for part, folder in (("system", "system/etc/"), ("product", "system/product/etc/"), ("system_ext", "system/system_ext/etc/")):
-        for name in image.nids:
+        for name in image.files:
             if name.startswith((folder + "permissions/", folder + "sysconfig/")) and name.endswith(".xml"):
                 for package, body in re.findall(r"<privapp-permissions\s[^>]*?package=\"([^\"]+)\"[^>]*>(.*?)</privapp-permissions>",
                                                 re.sub(r"<!--.*?-->", "", image.text(name), flags=re.S), re.S):
@@ -377,29 +303,13 @@ def ask_otacerts(image, keys, props, dev, errs):
     if not updates(dev, props):
         return
     name = "system/etc/security/otacerts.zip"
-    if name not in image.nids:
+    if name not in image.files:
         errs.append("certificates: no /%s" % name)
         return
     with zipfile.ZipFile(io.BytesIO(image.read(name))) as z:
         got = [hashlib.sha256(apkinfo.pem_to_der(z.read(n).decode())).hexdigest() for n in z.namelist()]
     if set(got) != keys.ota or len(got) != 2:
         errs.append("certificates: /%s has not exactly the two update certificates of the model" % name)
-
-
-def ask_vendor(files, errs):
-    for name, sha in sorted(files.items()):
-        if sha in ci.MTK_SHA or any(re.match(rx, name) for rx in ci.NEVER_PUBLIC):
-            errs.append("vendor: /%s is a file of the manufacturer" % name)
-        elif name in ci.BLOB_PATHS and sha != EMPTY:
-            errs.append("vendor: /%s has a content, a public image has an empty file there" % name)
-
-
-def ask_bare(root, apks, errs):
-    with open(os.path.join(root, "devices", "_image", "bare_apps.tsv"), encoding="utf-8") as f:
-        gone = {r[1] for r in (x.rstrip("\n").split("\t") for x in f if x.strip() and not x.startswith("#"))}
-    for name, a in sorted(apks.items()):
-        if a["package"] in gone:
-            errs.append("bare: /%s (%s) comes from Lumen Store and is in no image" % (name, a["package"]))
 
 
 # ------------------------------------------------------------------ one image
@@ -418,7 +328,7 @@ def look(image):
                 signer = None
             facts = {"package": m["package"], "permissions": [p for p in m["permissions"] if p], "film": film, "signer": signer}
         return hashlib.sha256(data).hexdigest(), facts
-    names = sorted(image.nids)
+    names = sorted(image.files)
     with cf.ThreadPoolExecutor(8) as ex:
         found = dict(zip(names, ex.map(one, names)))
     return {n: f[0] for n, f in found.items()}, {n: f[1] for n, f in found.items() if f[1]}
@@ -438,12 +348,12 @@ def check(root, codename, img, dump):
     if errs:   # another image than the receipt says: every further answer would be about something else
         return errs, []
     keys = Keys(root, dev, reg)
-    image = Image(img, dump)
+    image = image_tree.open_image(img, dump)
     files, apks = look(image)
     inits = {n: image.text(n) for n in image.under("etc/init") if n.endswith(".rc")}
+    errs += image_policy.problems(root, codename, image_policy.Tree(image, files, {n: a["package"] for n, a in apks.items()}))
     ask_signed(rec, files, keys, errs)
     ask_signers(apks, files, image, keys, errs)
-    ask_adb(image, dev, errs)
     props = ask_version(image, rec, dev, errs)
     ask_film_key(apks, errs)
     ask_empty_dir(image, inits, errs)
@@ -451,8 +361,6 @@ def check(root, codename, img, dump):
     ask_privileged(image, apks, errs)
     ask_otacerts(image, keys, props, dev, errs)
     ask_live(apks, props, dev, errs)
-    ask_vendor(files, errs)
-    ask_bare(root, apks, errs)
     notes = ["%d files, %d packages" % (len(files), len(apks))]
     if vendor:
         notes.append("health services of the vendor, which no image shows: " + " ".join(vendor))
@@ -467,8 +375,8 @@ def main(argv):
     ap.add_argument("--root", default=G, help="the tree whose registry and certificates are read (tests: a scratch copy)")
     a = ap.parse_args(argv)
     try:
-        errs, notes = check(os.path.abspath(a.root), a.model, a.image, a.dump or ota_conf.tool("dump.erofs"))
-    except (OSError, RuntimeError, ValueError, KeyError, zipfile.BadZipFile, ota_conf.OtaError, devices.RegistryError) as e:
+        errs, notes = check(os.path.abspath(a.root), a.model, a.image, a.dump)
+    except (OSError, RuntimeError, ValueError, KeyError, zipfile.BadZipFile, image_policy.PolicyError, ota_conf.OtaError, devices.RegistryError) as e:
         errs, notes = ["cannot be read: %s: %s" % (type(e).__name__, e)], []
     for n in notes:
         print("note  " + n)

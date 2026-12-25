@@ -54,6 +54,10 @@ finished() {  # the check of a finished image, for the ways on which no tool of 
   python3 -B release/ota/check_finished.py --model "$C" "$IMG" > "$OUT/finished.log" 2>&1 || { tail -20 "$OUT/finished.log"; die "check_finished"; }
   tail -1 "$OUT/finished.log"
 }
+policy() {  # what no image may be, for the way whose image has no signed receipt and cannot pass the whole check
+  python3 -B release/ota/image_policy.py --model "$C" "$IMG" > "$OUT/policy.log" 2>&1 || { tail -20 "$OUT/policy.log"; die "image_policy"; }
+  tail -1 "$OUT/policy.log"
+}
 build_info() {  # KIT: its BUILD_INFO.txt. A kit without one goes nowhere: source_gate.sh refuses it
   [ -f "$(dirname "$IMG")/summary.tsv" ] || { echo "note no receipt (summary.tsv) beside the image, so $1 has no BUILD_INFO.txt"; return; }
   python3 -B tools/release/build_info.py "$C" "$V" "$IMG" > "$1/BUILD_INFO.txt" 2> "$OUT/build_info.log" \
@@ -243,6 +247,7 @@ kit)
     [ -n "$K" ] && [ -f "$NOTES" ] || die "usage: kit CODENAME VERSION IMAGE OUT KIT NOTES"
     [ "$(basename "$IMG")" = "$IMAGE" ] || [ ! -e "$K/$IMAGE" ] || die "$K/$IMAGE exists and is not $IMG"
     rm -rf "$K"; mkdir -p "$K" "$OUT" || die "mkdir $K"
+    policy
     ln -f "$IMG" "$K/$IMAGE" || die "link into $K (one file system)"
     echo "$(sha "$IMG")  $IMAGE" > "$OUT/SHA256SUMS"; cp "$OUT/SHA256SUMS" "$K/SHA256SUMS"; cp "$NOTES" "$K/notes.md"
     build_info "$K"

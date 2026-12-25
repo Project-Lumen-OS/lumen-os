@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""erofs_ls.py: the regular files of an erofs image by dump.erofs --ls (read only), for check_release_assets.py and
+"""erofs_ls.py: what lies in an erofs image by dump.erofs --ls (read only), for image_tree.py, check_release_assets.py and
 delta_proof.py."""
 import re
 import subprocess
 
+KINDS = {1: "file", 2: "dir", 7: "link"}   # the file types of a directory entry of erofs, any other one is "other"
 
-def erofs_files(img, dump):
-    """Yield (path, nid) of every regular file of an erofs image (dump.erofs --ls, read only; works on a
+
+def erofs_nodes(img, dump):
+    """Yield (path, kind, nid) of everything in an erofs image but its root (dump.erofs --ls, read only; works on a
     case-insensitive file system of macOS, unlike fsck.erofs --extract)."""
     todo = [("", None)]                                # root: --path=/
     while todo:
@@ -23,9 +25,12 @@ def erofs_files(img, dump):
             m = re.match(r"^\s*(\d+)\s+(\d+)\s+(.*)$", line)
             if not m or m.group(3) in (".", ".."):
                 continue
-            n, t, name = int(m.group(1)), int(m.group(2)), m.group(3)
-            child = path + "/" + name
-            if t == 2:
-                todo.append((child, n))
-            elif t == 1:
-                yield child.lstrip("/"), n
+            child, kind = path + "/" + m.group(3), KINDS.get(int(m.group(2)), "other")
+            if kind == "dir":
+                todo.append((child, int(m.group(1))))
+            yield child.lstrip("/"), kind, int(m.group(1))
+
+
+def erofs_files(img, dump):
+    """Yield (path, nid) of every regular file of an erofs image."""
+    return ((path, nid) for path, kind, nid in erofs_nodes(img, dump) if kind == "file")

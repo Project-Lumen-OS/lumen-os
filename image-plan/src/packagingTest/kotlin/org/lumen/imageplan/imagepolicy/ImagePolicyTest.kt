@@ -66,7 +66,7 @@ private class PolicyLab(val checkout: Path, val scratch: Path) {
     /** Why each rule is there, and its line. */
     val reasons = table(ImagePolicy.RULES).removeSuffix("\n").split('\n').withIndex().drop(2).associate { (index, line) -> line.split('\t').let { it.first() to "${it.last()} (${ImagePolicy.DIRECTORY}/${ImagePolicy.RULES} line ${index + 1})" } }
 
-    private fun unescaped(text: String): String = Regex("\\\\(.)").replace(if (text == "-") "" else text) { when (it.groupValues[1]) { "n" -> "\n"; "r" -> "\r"; "t" -> "\t"; "_" -> " "; "0" -> "\u0000"; "e" -> ""; else -> error("no sign $it") } }
+    private fun unescaped(text: String): String = Regex("\\\\(.)").replace(if (text == "-") "" else text) { when (it.groupValues[1]) { "n" -> "\n"; "r" -> "\r"; "t" -> "\t"; "_" -> " "; "0" -> "\u0000"; "e" -> ""; "\\" -> "\\"; else -> error("no sign ${it.value}") } }
 
     /** Each property file in turn for a case that speaks about each of them, otherwise the tree of the case as it is. */
     fun trees(case: String, scope: PolicyScope): List<Tree> {

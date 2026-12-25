@@ -220,36 +220,6 @@ class Facts(unittest.TestCase):
         self.assertEqual(model.facts("g0058", "1.0.10")["ASSETS"].split(), [
             "SHA256SUMS", "SHA256SUMS.sig", "lumen-os-play6-1.0.10-installer.zip", "lumen-os-play6-1.0.10-nogms-system.img"])
 
-    def test_ota_sh_computer(self):
-        """ota.sh kit of a computer release: the image link, SHA256SUMS of the image, notes; the OTA steps refuse it,
-        the installer step waits for the signature."""
-        import subprocess
-        import tempfile
-        ota = os.path.join(R, "ota.sh")
-        with tempfile.TemporaryDirectory() as t:
-            img = os.path.join(t, "system_play6_1.0.10-beta5.img")   # the compose output (build table var.img)
-            name = "lumen-os-play6-1.0.10-beta5-nogms-system.img"
-            open(img, "wb").write(b"x" * 4096)
-            notes = os.path.join(t, "notes.md")
-            open(notes, "w").write("Lumen OS 1.0.10-beta5 for the Play 6\n")
-            r = subprocess.run(["bash", ota, "kit", "g0058", "1.0.10-beta5", img, t + "/out", t + "/kit", notes],
-                               capture_output=True, text=True)
-            self.assertIn("KIT_OK g0058 play6-1.0.10-beta5", r.stdout, r.stdout + r.stderr)
-            self.assertEqual(sorted(os.listdir(t + "/kit")), ["SHA256SUMS", name, "notes.md"])
-            self.assertEqual(open(t + "/kit/SHA256SUMS").read().split()[1], name)
-            self.assertEqual(os.stat(t + "/kit/" + name).st_ino, os.stat(img).st_ino)
-            for cmd in ("unsigned", "finish"):
-                r = subprocess.run(["bash", ota, cmd, "g0058", "1.0.10-beta5", img, t + "/out"], capture_output=True, text=True)
-                self.assertNotEqual(r.returncode, 0, cmd)
-                self.assertIn("no update_engine updates", r.stdout, cmd)
-            r = subprocess.run(["bash", ota, "installer", "g0058", "1.0.10-beta5", img, t + "/out", t + "/kit"],
-                               capture_output=True, text=True)
-            self.assertNotEqual(r.returncode, 0)
-            self.assertIn("kit first, then sign.sh", r.stdout)
-            r = subprocess.run(["bash", ota, "kit", "g0111", "1.0.10-beta5", img, t + "/out", t + "/kit2", notes],
-                               capture_output=True, text=True)
-            self.assertNotIn("KIT_OK", r.stdout)
-
     def test_verify_sh_computer(self):
         """verify.sh: a computer release's SHA256SUMS lists the image only, and its installer zip must pair."""
         v = text("verify.sh")

@@ -11,8 +11,8 @@ a delta only installs on a projector whose system is byte-identical to --old (up
 source hashes), i.e. our own projector. This script decides that from the bytes, not from
 names (fails closed, exit 1):
 
-  1. protected files of each image: every regular file whose sha256 is in check_image.MTK_SHA, every
-     check_image.NEVER_PUBLIC path, every non-empty check_image.BLOB_PATHS file (dump.erofs, read only),
+  1. protected files of each image: every regular file whose sha256 is in image-plan/policy/device_files.tsv, every
+     path that no image may have there, every place there that is not empty (dump.erofs, read only),
      mapped to their physical byte ranges with dump.erofs -e. Lumen images are built with
      -E noinline_data (tools/lumen_v1.sh), so file data never shares a block with metadata; an inline
      tail (layout 2) is refused rather than guessed;
@@ -41,9 +41,8 @@ import sys
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "tools", "sign"))
 sys.path.insert(0, HERE)
-import check_image as ci  # noqa: E402
+import image_policy  # noqa: E402  (the list of the protected files)
 import payload_wire as spl  # noqa: E402  (protobuf wire reader)
 import erofs_ls  # noqa: E402  (erofs file walk)
 
@@ -77,12 +76,12 @@ def protected(img):
             raise RuntimeError(f"dump.erofs --cat nid {nid} failed")
         return h.hexdigest()
 
+    digests, places, empty = image_policy.device_files(image_policy.Policy())
     files = list(erofs_ls.erofs_files(img, dump))
     hits = []
     with cf.ThreadPoolExecutor(8) as ex:
         for (rel, nid), h in zip(files, ex.map(lambda f: digest(f[1]), files)):
-            if h in ci.MTK_SHA or any(re.match(rx, rel) for rx in ci.NEVER_PUBLIC) \
-                    or (rel in ci.BLOB_PATHS and h != hashlib.sha256(b"").hexdigest()):
+            if h in digests or rel in places or (rel in empty and h != hashlib.sha256(b"").hexdigest()):
                 hits.append((rel, nid))
     out = []
     for rel, nid in hits:

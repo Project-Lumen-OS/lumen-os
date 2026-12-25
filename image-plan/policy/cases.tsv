@@ -66,7 +66,7 @@ init of system_ext	*	is	system/system_ext/etc/init/test.rc	on boot\n    setprop 
 init file without an ending	*	is	system/etc/init/hw/test	on boot\n    setprop service.adb.root 1\n	adb-set	-
 rc outside of init	*	is	system/etc/test.rc	on boot\n    setprop service.adb.listen_addrs tcp:5555\n	adb-set	-
 init closes the port	*	is	system/etc/init/test.rc	on boot\n    setprop service.adb.tcp.port -1\n	adb-set	-
-init in two lines	*	is	system/etc/init/test.rc	on boot\n    setprop \\n      persist.lumen.adb_net 1\n	adb-set	/system/etc/init/test.rc:2 "setprop persist.lumen.adb_net 1" under "on boot"
+init in two lines	*	is	system/etc/init/test.rc	on boot\n    setprop \\\n      persist.lumen.adb_net 1\n	adb-set	/system/etc/init/test.rc:2 "setprop persist.lumen.adb_net 1" under "on boot"
 init starts a program	*	is	system/etc/init/test.rc	service test /system/bin/setprop service.adb.tcp.port 5555\n    oneshot\n	adb-set	/system/etc/init/test.rc:1 "service test /system/bin/setprop service.adb.tcp.port 5555"
 init runs a program	*	is	system/etc/init/test.rc	on boot\n    exec - root -- /system/bin/setprop service.adb.tcp.port 5555\n	adb-set	-
 init sets another property	*	is	system/etc/init/test.rc	on property:service.adb.tcp.port=5555\n    setprop sys.test.adb 1\n    # setprop service.adb.tcp.port 5555\n	-	-
