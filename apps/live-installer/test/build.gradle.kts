@@ -4,9 +4,11 @@
 //                    and the readers of the formats of a stock system. It needs python3 and mke2fs. RealStockTest wants files of real projectors
 //   robolectricTest  on Android 14 without a device (test/robolectric): its texts (InstallerTextsTest), its screens in every
 //                    language (InstallerScreensTest), the keys and the lock of a running install (InstallKeysTest)
+//   pitCheck         whether the tests see a guard that is gone (pit-equivalents.tsv has the proofs of what no test can see)
 // What the programs of the image and erofs-utils say about what it writes is asked by test/readers.sh, the suite live-installer.
 plugins {
     id("lumen.host-test")
+    id("lumen.pitest")
     id("lumen.robolectric")
 }
 
@@ -40,4 +42,13 @@ tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "shared.res", lumen.core("lumen-common-strings").resolve("res"))
     lumen.fileProperty(this, "report.res", lumen.core("lumen-report").resolve("res"))
     lumen.fileProperty(this, "inter", lumen.core("lumen-ui").resolve("assets/fonts/InterVariable.ttf"))
+}
+
+// PIT watches what stands between a plan and a write: the guard and the writer, the boot record, the tables of super, the versions, the
+// answer about the copy and the lock. Only the tests that ask them directly, for a whole install takes a second
+pitest {
+    val guards = listOf("Engine\$WriteGuard", "Engine\$Writer", "Misc*", "Lp*", "Revisions*", "FwConsent", "InstallLock*")
+    val tests = listOf("WriteGuard", "Writer", "FirstStage", "Misc", "Lp", "Planner", "Retry", "Revisions", "Consent", "InstallLock")
+    targetClasses = guards.map { "org.lumen.dsuinstall.$it" }.toSet()
+    targetTests = tests.map { "org.lumen.dsuinstall.${it}Test" }.toSet()
 }

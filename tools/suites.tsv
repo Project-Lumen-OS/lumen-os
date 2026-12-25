@@ -26,12 +26,6 @@ devices-airplay-source	test	-	tools/devices/test/airplay_source_test.py
 devices-check-forks	test	-	tools/devices/test/check_forks_test.sh
 devices-check-release-x50	test	-	tools/devices/test/check_release_x50_test.py
 devices-devices	test	-	tools/devices/test/devices_test.sh
-devices-dsu-apex-mutate	mutants	-	tools/devices/test/dsu_apex_mutate.py
-devices-dsu-google-mutate	mutants	-	tools/devices/test/dsu_google_mutate.py
-devices-dsu-ota-mutate	mutants	env:LF_COW_HEADS	tools/devices/test/dsu_ota_mutate.py
-devices-dsu-slotset-mutate	mutants	-	tools/devices/test/dsu_slotset_mutate.py
-devices-dsu-x50-mutate	mutants	-	tools/devices/test/dsu_x50_mutate.py
-devices-dsu-z9x-mutate	mutants	-	tools/devices/test/dsu_z9x_mutate.py
 devices-family	test	-	tools/devices/test/family_test.py
 devices-gen-device-keys	test	-	tools/devices/test/gen_device_keys_test.sh
 devices-gmpf-model-mutate	mutants	-	tools/devices/test/gmpf_model_mutate.sh
@@ -64,7 +58,6 @@ kernel-lumen-port-mutate	mutants	program:cc	vendors/xgimi/kernel/lumen_port/test
 keyboard-render	hand	-	apps/keyboard/test/render.sh
 lineage-patches-wifi	test	network,program:curl,program:patch	lineage/patches/wifi/test/run.sh
 live-installer	simulation	program:fsck.erofs	apps/live-installer/test/readers.sh
-live-installer-lock-mutate	mutants	-	apps/live-installer/test/lock_mutate.py
 live-installer-wrapper	test	-	apps/live-installer/test/wrapper_tests.sh
 lumen-download-bench	hand	-	apps/core/lumen-download/test/bench/run.sh
 lumen-port-gate	test	kernel,file:vendors/xgimi/modules/lumen-hdr-mt9681/assets/lumen_kmod/lumen_hdr_k192.ko	platform/kernel/lumen_port/test/gate.sh
