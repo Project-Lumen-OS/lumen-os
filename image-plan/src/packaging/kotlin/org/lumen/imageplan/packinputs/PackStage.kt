@@ -55,20 +55,20 @@ internal object PackStage {
         val staging = Files.createTempDirectory(destination.parent, ".${destination.fileName}.packstage-") // for its owner only
         try {
             val result = createPrivateDirectory(staging.resolve("result"))
-            val asked = checkNotNull(sources.ask(first = true) { inputs, change ->
+            val asked = checkNotNull(sources.ask(first = true) { packed ->
                 val tree = result.resolve(TREE_NAME)
                 Files.setPosixFilePermissions(createPrivateDirectory(tree), DIRECTORY_MODE)
-                sources.packages.tree().prepare(tree.resolve(records.root.prefix))
-                copy(places.tree.resolve(BaseTree.TREE_NAME), records.nodes, tree, inputs.apps.keys, change)
-                val (route, request) = inputs.route(places.image)
-                route.admit(request, tree, sources.packages)
+                packed.packages.tree().prepare(tree.resolve(records.root.prefix))
+                copy(places.tree.resolve(BaseTree.TREE_NAME), records.nodes, tree, packed.inputs.apps.keys, packed.change)
+                val (route, request) = packed.inputs.route(places.image)
+                route.admit(request, tree, packed.packages)
             })
             val admitted = asked.delivered
             val exported = PackHandoff.export(admitted, result.resolve(DOCUMENTS_NAME), PackContainer.entries.single { it.fs == sources.layout.declaration.profile.capabilities.fs })
             check(exported.leftover == null) { "documents of a new directory left something behind" }
             fun put(name: String, text: String) = createPrivateFile(result.resolve(name)).use { it.write(text.encodeToByteArray()) }
-            put(DIFFERENCE_NAME, asked.inputs.difference.rows.joinToString("") { "$it\n" })
-            put(FILES_NAME, sources.files().joinToString("") { (file, sha256) -> "$file\t$sha256\n" })
+            put(DIFFERENCE_NAME, asked.difference.rows.joinToString("") { "$it\n" })
+            put(FILES_NAME, (sources.files() + asked.signed?.files.orEmpty()).joinToString("") { (file, sha256) -> "$file\t$sha256\n" })
             put(SUMMARY_NAME, summary(sources, asked, exported.sha256ByName))
             // Everything that can still fail comes before the result is in its place.
             demand(Files.notExists(destination, NOFOLLOW_LINKS), DESTINATION, "occupied meanwhile")
@@ -193,7 +193,7 @@ internal object PackStage {
         val (inputs, ground) = asked.inputs to asked.ground
         val covered = checkNotNull(asked.covered)
         val restored = records.base.restored
-        val difference = inputs.difference
+        val difference = asked.difference
         val rows = listOf(Row.PACK_STAGE.row(1), Row.PAIR.row(input.subject.model, input.subject.stock), Row.IMAGE.row(input.subject.imageSha256),
             Row.SOURCE.row(input.subject.sourceId), Row.SOURCES.row(input.revisionId), Row.ORIGIN.row(input.origin.name), Row.COMMIT.row(sources.order.commit ?: Row.NONE),
             Row.REVIEW.row(if (difference.same) Row.SAME else if (difference.review == null) Row.NONE else Row.OTHER, difference.paths.size, difference.columns.joinToString(",").ifEmpty { Row.NONE }, difference.review?.state ?: Row.NONE),
@@ -202,7 +202,7 @@ internal object PackStage {
             (if (restored == null) Row.BUILD_LIST else Row.RESTORED_LIST).row(covered.sha256), Row.LISTED_FILES.row(covered.files), Row.LISTED_LINKS.row(covered.links),
             Row.FILES_WITH_OWN_EVIDENCE.row(covered.named), Row.AS_RECORDED.row(if (restored == null) RECORDED else RESTORED), Row.RULES_LIKE_ALL_BESIDE.row(ground.same),
             Row.RULES_LIKE_ONE_KIND_BESIDE.row(ground.mixed.size), Row.RULES_WITH_NOTHING_BESIDE.row(ground.none)) + asked.layer + sources.rows() +
-            sources.layer.plan.left.filter { it.state == LayerState.KEY }.map { Row.UNSIGNED.row(it.what) } +
+            (asked.signed?.let(::signed) ?: sources.layer.plan.left.filter { it.state == LayerState.KEY }.map { Row.UNSIGNED.row(it.what) }) +
             restored?.run { listOf(Row.RESTORED_BY_DECISION.row(decision), Row.RESTORED_NAMES_OF_THE_RUN.row(names.size)) + counts.map { Row.RESTORED_GROUND.row(it.key.word, it.value) } +
                 missing.toSortedMap().map { Row.RESTORED_WITHOUT.row(it.key, it.value) } }.orEmpty() +
             ground.mixed.toSortedMap().map { (path, it) -> Row.RULE_LIKE_ONE_KIND_BESIDE.row(path, it.mode, "${it.uid}", "${it.gid}", it.label!!) } +
@@ -210,6 +210,9 @@ internal object PackStage {
             documents.toSortedMap().map { Row.DOCUMENT.row(it.key, it.value) }
         return ImageAnswer(rows).text()
     }
+
+    /** The receipt of the signature: which order was answered, whose certificates came out, and every path with its file before and after. */
+    private fun signed(signed: PackSigned) = listOf(Row.SIGNED.row(signed.table, signed.order.sha256)) + signed.order.certificates.map { Row.SIGNED_BY.row(it.key, it.value.sha256) } + signed.paths.map { (path, before, after) -> Row.SIGNED_FILE.row(path, before, after) }
 
     internal fun discard(root: Path) = Files.walk(root).use { paths -> paths.toList().asReversed().forEach(Files::delete) }
 
@@ -225,6 +228,7 @@ fun main(args: Array<String>) {
     val start = System.nanoTime()
     val (module, pair) = Path.of(args[0]) to args[2]
     val sources = PackSources(module, PackOrder.read(module, Path.of(args[1])), pair)
+    demand(sources.release == null || sources.order.signed != null, RELEASE, "an image with the version ${sources.order.version} is only finished with its signed files. ./gradlew signOrder makes the order for them, and -PsignedFiles=<directory> names what came back")
     val admitted = PackStage.stage(sources, Path.of(args[3]))
     val nodes = checkNotNull(admitted.checked.tree.checked.tree).entries.map { it.node.payload }
     println("IMAGE STAGE $pair nodes=${nodes.size} files=${nodes.count { it is Payload.Regular }} links=${nodes.count { it is Payload.Symlink }} " +

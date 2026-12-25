@@ -10,13 +10,13 @@ import org.lumen.gradle.apps.ImagePackages
 import org.lumen.gradle.apps.PackageTable
 import org.lumen.gradle.apps.packagesOf
 import org.lumen.gradle.erofs.compiled.PackageCompile
-import org.lumen.gradle.erofs.localimage.IMAGE_NOTE
 import org.lumen.gradle.erofs.localimage.ImagePair
 import org.lumen.gradle.erofs.localimage.ImageSelection
 import org.lumen.gradle.erofs.localimage.LocalImage
 import org.lumen.gradle.erofs.localimage.imageDigest
 import org.lumen.gradle.erofs.localimage.imageHost
 import org.lumen.gradle.erofs.localimage.imageNoRoom
+import org.lumen.gradle.erofs.localimage.imageNote
 import org.lumen.gradle.erofs.localimage.report
 import org.lumen.gradle.erofs.localimage.summary
 import org.lumen.gradle.erofs.packwire.registerPackWire
@@ -71,6 +71,8 @@ class ImageRequest {
     /** The minute that an image shows as its build. It follows from the commit and never from the clock, so the same commit gives the same image, that of a release too. */
     val build: String = imageWord("buildId") ?: head?.last() ?: throw GradleException("BLOCKED: -PbuildId=yyyyMMddHHmm required, because Git says no commit of this checkout")
     val own: File? = imagePlace("base")
+    /** What came back from the signing computer for the order of signOrder. Without it the image is an unsigned one. */
+    val signed: File? = imagePlace("signedFiles")
 
     val pairs: List<ImagePair> = imageWord("model")?.let { listOf(selection.one(it, imageWord("stock"))) }
         ?: selection.many(imageWord("models"), imageWord("family"), imageWord("brand"), imageFlag("all"), imageFlag("allStocks"))
@@ -80,9 +82,10 @@ class ImageRequest {
     private fun sha256(base: String): String = if (own == null) column(imageTable("layer/bases.tsv"), base, "image") ?: throw GradleException("BLOCKED: layer/bases.tsv has no $base")
         else own.resolve("base.tsv").takeIf { it.isFile }?.readText()?.let { column(it, base, "image") } ?: throw GradleException("BLOCKED: $own is no base in the place of $base, baseRecords makes its base.tsv")
     private fun published(base: String): String = column(imageTable("layer/bases.tsv"), base, "published").takeIf { own == null && it != "-" } ?: sha256(base)
-    val images: List<LocalImage> = pairs.map { LocalImage.of(imageTable("layer/models.tsv"), it, selection.container(it.model), version, build, sha256(base(it.model)), published(base(it.model))) }
+    val images: List<LocalImage> = pairs.map { LocalImage.of(imageTable("layer/models.tsv"), it, selection.container(it.model), version, build, sha256(base(it.model)), published(base(it.model)), signed != null) }
 }
 val imageNamed = listOf("model", "models", "family", "brand", "all").any { providers.gradleProperty(it).isPresent }
+extra["imageNamed"] = imageNamed
 val imageAsked: Result<ImageRequest>? = if (imageNamed) runCatching { ImageRequest() } else null
 val imageWrong: String? get() = if (imageAsked == null) "BLOCKED: say which image: -Pmodel=g0111, or for images -Pmodels=g0111,g0063, -Pfamily=x50, -Pbrand=xgimi or -Pall" else imageAsked.exceptionOrNull()?.message
 
@@ -147,7 +150,8 @@ val imageOrder = tasks.register("imageOrder") {
         val request = imageAsked?.getOrThrow()
         check(imageApps.resolve(AppIndex.INDEX).isFile) { "BLOCKED: there is no ${AppIndex.INDEX} in $imageApps. ./gradlew apps makes it with the packages in build/apps/packages" }
         val rows = listOf("version" to (request?.version ?: AnswerRow.LOCAL), "build-id" to (request?.build ?: imageWord("buildId") ?: "200001010000"), "commit" to (request?.commit ?: "-"), "packages" to "$imageApps",
-            "trees" to "${imageRoot.dir("bases")}", "own" to "${request?.own ?: "-"}", "made" to "$imageCertificates", "made" to "${imageRoot.dir("made")}") + imageFetched.get().toSortedMap().map { "input.${it.key}" to it.value }
+            "trees" to "${imageRoot.dir("bases")}", "own" to "${request?.own ?: "-"}",
+            "signed" to "${request?.signed ?: "-"}", "made" to "$imageCertificates", "made" to "${imageRoot.dir("made")}") + imageFetched.get().toSortedMap().map { "input.${it.key}" to it.value }
         imageOrderFile.writeText(rows.joinToString("") { (key, value) -> "$key\t$value\n" })
     }
 }
@@ -181,14 +185,16 @@ val imageCode = tasks.register<PackageCompile>("imageCode") {
 fun Task.ended() = state.executed && state.failure == null && !state.skipped
 
 /** Everything that decides an image beside the files that its stage names: the tables, the programs and the order. */
-fun imageGround(image: LocalImage, commit: String?, own: File?): String {
+fun imageGround(image: LocalImage, commit: String?, own: File?, signed: File?): String {
     val tables = files("registry.toml", "revisions.tsv", "app-operations.tsv", "app-labels.tsv", "restored-bases.tsv", "published/codes.tsv", fileTree("layer") { include("**/*.tsv") }, fileTree("bases"), "gradle/images.gradle.kts", "gradle/pax-stream.gradle.kts")
     val programs = files(imageRuntime, buildscript.configurations.getByName("classpath"))
     val rows = tables.files.filter { it.isFile }.sortedBy { it.path }.map { it.relativeTo(projectDir).path to it } + programs.files.sortedBy { it.name }.map { it.name to it }
     // Which packages the model gets. Their bytes are compared one by one.
     val packages = imageApps.resolve(AppIndex.INDEX).readLines().map { it.split('\t') }.filter { image.pair.model in it[5].split(',') }.map { it.take(6).joinToString(" ") }
     val review = imageTable("reviews.tsv").lines().filter { it.startsWith("${image.pair.model}\t${image.pair.stock}\t") }
-    return imageDigest((rows.map { (name, file) -> "$name ${imageDigest(file.readBytes())}" } + packages + review + listOf("${image.version} ${image.build} $commit ${own?.resolve("base.tsv")?.readText()}")).joinToString("\n").encodeToByteArray())
+    // The files themselves are in inputs.tsv. The table says which ones they are, and without it a signed image would pass for the unsigned one of the same inputs.
+    val table = signed?.resolve("${image.pair.model}/signed.tsv")?.let { if (it.isFile) imageDigest(it) else "none" }
+    return imageDigest((rows.map { (name, file) -> "$name ${imageDigest(file.readBytes())}" } + packages + review + listOf("${image.version} ${image.build} $commit ${own?.resolve("base.tsv")?.readText()} $table")).joinToString("\n").encodeToByteArray())
 }
 
 /** One of the processes of an image. */
@@ -263,9 +269,9 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         before?.let { mustRunAfter(it) }
         doLast {
             imageOutcomes[pair] = "not finished"
-            val now = imageGround(image, request.commit, request.own)
+            val now = imageGround(image, request.commit, request.own, request.signed)
             val rows = if (inputs.isFile && summary.isFile && finished.isFile) inputs.readLines().map { it.split('\t') } else emptyList()
-            val other = if (rows.isEmpty()) "it is not there" else if (rows.first() != listOf("ground", now)) "a table, a program, the version, the build id or the commit is another one"
+            val other = if (rows.isEmpty()) "it is not there" else if (rows.first() != listOf("ground", now)) "a table, a program, the signed files, the version, the build id or the commit is another one"
                 else rows.drop(1).firstOrNull { (file, sha256) -> File(file).let { !it.isFile || imageDigest(it) != sha256 } }?.let { "${it.first()} is another one" }
             current = other == null
             if (current) return@doLast
@@ -393,7 +399,8 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
             imageOutcomes[pair] = "$sha256 $finished"
             logger.lifecycle("IMAGE $pair ${if (current) "is unchanged" else "is made"}\n  $finished\n  SHA-256 $sha256, $size bytes, version ${image.version}, build ${image.build}, base ${said.one(AnswerRow.ORIGIN)?.first()} ${image.base}\n" +
                 "  ${when (review) { AnswerRow.SAME -> "every path is as it was reviewed, ${if (checkNotNull(said.one(AnswerRow.REVIEW)).last() == "tried") "and somebody has tried this image on a projector" else "for a checking image that nobody has tried on a projector"}"; AnswerRow.NONE -> "nobody has reviewed this pair"; else -> "$paths paths are otherwise than reviewed" }}, see ${place.file("differences.tsv").asFile}\n" +
-                "  unsigned: every package and the image itself. It cannot be installed as it is.\n" + said.all(AnswerRow.UNSIGNED).joinToString("") { "    ${it.single()}\n" } + "  $IMAGE_NOTE")
+                (if (image.signed) "  signed: ${said.all(AnswerRow.SIGNED_FILE).size} files, see the rows ${AnswerRow.SIGNED_FILE.word} in $summary. The image itself has no signature\n"
+                    else "  unsigned: every package and the image itself. It cannot be installed as it is.\n" + said.all(AnswerRow.UNSIGNED).joinToString("") { "    ${it.single()}\n" }) + "  ${imageNote(image.signed)}")
             if (review == AnswerRow.OTHER) place.file("differences.tsv").asFile.readLines().drop(1).let { all -> logger.lifecycle("  otherwise than reviewed:\n" + all.take(20).joinToString("\n") { "    ${it.substringBefore('\t')}" } + if (all.size > 20) "\n    and ${all.size - 20} more" else "") }
         }
     }
@@ -436,7 +443,8 @@ val imageRefused = tasks.register("imageRefused") {
 }
 tasks.register("image") {
     group = "lumen"
-    description = "Make the unsigned system image of -Pmodel=g0111, for its newest stock or -Pstock=v1.3.38, in build/images/<model>-<stock>. The packages and inputs that it needs are made and fetched first."
+    description = "Make the system image of -Pmodel=g0111, for its newest stock or -Pstock=v1.3.38, in build/images/<model>-<stock>. The packages and inputs that it needs are made and fetched first. " +
+        "It is unsigned, unless -PsignedFiles=<directory> names what came back for the order of signOrder."
     dependsOn(if (imageWrong != null || imageWord("model") == null) listOf(imageRefused) else imageMade)
 }
 tasks.register("images") {

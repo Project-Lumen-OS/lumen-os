@@ -84,8 +84,8 @@ internal class MatrixStage(private val module: Path, private val order: PackOrde
         if (wrong.isNotEmpty()) return null.also { skipped += "${row.pair}: its documents, its layer and its review" }
         val answers = sources.ask(first = true, refused = { failure ->
             if (failure is LayerRefused) others(row, sources, failure) else report.add(failure, row.profile.id, row.stock)
-        }, skipped = { skipped += "${row.pair}: $it" }) { _, _ -> }
-        return answers?.let { tree(row.pair, base.name, it.inputs, (System.nanoTime() - start) / 1_000_000) }
+        }, skipped = { skipped += "${row.pair}: $it" }) { }
+        return answers?.let { tree(row.pair, base.name, it.inputs, it.difference, (System.nanoTime() - start) / 1_000_000) }
     }
 
     /**
@@ -114,11 +114,11 @@ internal class MatrixStage(private val module: Path, private val order: PackOrde
         else for ((input, why) in lacks) plan.rows.first { input in it.inputs }.place.let { (table, line) -> report.add(MatrixProblem(LayerIssue.OBJECT_MISSING, pair.profile.id, pair.stock, table, line, why)) }
     }
 
-    private fun tree(pair: String, base: String, inputs: PackInputs, ms: Long): MatrixTree {
+    private fun tree(pair: String, base: String, inputs: PackInputs, difference: PackDifference, ms: Long): MatrixTree {
         val (inventory, declarations) = PaxExport.documents(inputs.evidence, ImageMetadataWriter.Declarations(inputs.evidence.binding, inputs.final.map { ImageMetadataWriter.Declaration(it.key, it.value.attributes) }),
             inputs.final.mapNotNull { (path, node) -> (node.payload as? Payload.Regular)?.let { path to it.sha256 } }.toMap(),
             inputs.final.mapNotNull { (path, node) -> (node.payload as? Payload.Symlink)?.let { path to it.target } }.toMap())
-        return MatrixTree(pair, base, inputs.final.size, digest(PaxStreamDocuments.encode(inventory)), digest(PaxStreamDocuments.encode(declarations)), inputs.difference, ms)
+        return MatrixTree(pair, base, inputs.final.size, digest(PaxStreamDocuments.encode(inventory)), digest(PaxStreamDocuments.encode(declarations)), difference, ms)
     }
 }
 

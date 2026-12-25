@@ -766,6 +766,16 @@ selfBuildTest	kind
 selfBuildTest	stamp
 selfBuildTest	missing
 selfBuildTest	release
+signTest	zip
+signTest	scheme
+signTest	package
+signTest	module
+signTest	packed
+signTest	table
+signTest	order
+signTest	signed
+signTest	returned
+signTest	whole
 rootArchiveTest	packroute
 rootArchiveTest	directory
 rootArchiveTest	directory-lower

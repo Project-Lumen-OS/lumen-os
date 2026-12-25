@@ -101,6 +101,9 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
         Files.write(file(other, "system.img"), byteArrayOf(1))
         both().run { requireOk(); check(ran("imageStage-$other") && !ran("imageStage-${PAIRS[0]}")) { output } }
         check(PAIRS.map(::requireImage) == first)
+        // Whoever brings signed files never gets the unsigned image that is there. The neutral recipe has no row in signing.tsv, so the stage says that nobody can sign it.
+        build("image", "-Pmodel=g0111", change = mapOf("signedFiles" to "${checkout.root}")).run { requireFailure("imageStage-${PAIRS[0]}", "SIGNING g0111: layer/signing.tsv has no row for "); check("IMAGE ${PAIRS[0]} is made, because a table, a program, the signed files, the version, the build id or the commit is another one" in output) { output } }
+        requireNone(PAIRS[0])
         "images=${first.map { it.take(12) }}"
     },
     // Whatever stops an image behind the packing, neither it nor the one before it is left. With --continue the other one is made, and the last lines name both.
@@ -154,6 +157,7 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
         refused("imageRefused", "BLOCKED: g0111 has no stock v9.9.9", "image", "-Pmodel=g0111", "-Pstock=v9.9.9")
         refused("imageRefused", "BLOCKED: g0153 is on hold", "images", "-Pmodels=g0111,g0153")
         refused("imageRefused", "BLOCKED: -PbuildId=yyyyMMddHHmm required, because Git says no commit of this checkout", "image", "-Pmodel=g0111", change = mapOf("buildId" to null))
+        refused("imageRefused", "/none is no directory", "image", "-Pmodel=g0111", change = mapOf("signedFiles" to "${checkout.root}/none"))
         refused("imageOrder", "BLOCKED: there is no apps.tsv in", "image", "-Pmodel=g0111", change = mapOf("lumenApps" to "${checkout.root}"))
         build("image", "-Pmodel=g0111", change = mapOf("neutralLacks" to "base-neutral-files")).requireFailure("imageStage-${PAIRS[0]}", "MISSING the input base-neutral-files of inputs.lock, see ./gradlew fetchInputs")
         refused("imageNeed-${PAIRS[0]}", "BLOCKED: this computer cannot pack the image. It has 100 MiB of free disk", "image", "-Pmodel=g0111", change = mapOf("neutralFreeMib" to "100"))

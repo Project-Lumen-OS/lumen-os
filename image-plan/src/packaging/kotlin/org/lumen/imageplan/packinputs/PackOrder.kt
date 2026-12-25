@@ -26,10 +26,11 @@ internal class PackPlaces(val records: Path, val image: Path, val list: Path, va
  *     packages   the directory of the finished packages, see [PackPackages]
  *     trees      the directory with the tree of every base
  *     own        the directory of a base of one's own, "-" for the recorded ones
+ *     signed     the directory with the files that came back from the signing computer, "-" for an unsigned image, see [PackSigning]
  *     made       a directory with files that the build has made for the layers, any number of rows
  *     input.<name>     the file of inputs.lock with this name, any number of rows
  */
-internal class PackOrder(val module: Path, val version: String, val buildId: String, val commit: String?, val packages: Path, private val trees: Path, val own: Path?, private val made: List<Path>, private val inputs: Map<String, Path>) {
+internal class PackOrder(val module: Path, val version: String, val buildId: String, val commit: String?, val packages: Path, private val trees: Path, val own: Path?, private val made: List<Path>, private val inputs: Map<String, Path>, val signed: Path? = null) {
     init {
         demand(AnswerRow.localVersion(version) || versions.matches(version), VALUE, "version $version")
         try { layerMinute(buildId) } catch (_: DateTimeException) { throw PackInputsRefused(VALUE, "the build id $buildId is no minute like 202612170949") }
@@ -52,17 +53,18 @@ internal class PackOrder(val module: Path, val version: String, val buildId: Str
     }
 
     fun write(file: Path) {
-        val rows = listOf("version" to version, "build-id" to buildId, "commit" to (commit ?: NONE), "packages" to "$packages", "trees" to "$trees", OWN to "${own ?: NONE}") +
+        val rows = listOf("version" to version, "build-id" to buildId, "commit" to (commit ?: NONE), "packages" to "$packages", "trees" to "$trees", OWN to "${own ?: NONE}", SIGNED to "${signed ?: NONE}") +
             made.map { MADE to "$it" } + inputs.toSortedMap().map { INPUT + it.key to "${it.value}" }
         Files.writeString(file, rows.joinToString("") { (key, value) -> "$key\t$value\n" }, CREATE_NEW)
     }
 
     companion object {
         const val OWN = "own"
+        private const val SIGNED = "signed"
         private const val MADE = "made"
         private const val INPUT = "input."
         private const val NONE = "-"
-        private val single = listOf("version", "build-id", "commit", "packages", "trees", OWN)
+        private val single = listOf("version", "build-id", "commit", "packages", "trees", OWN, SIGNED)
         private val versions = Regex("[0-9]+(\\.[0-9]+){2}(-(beta|rc)[0-9]+)?")
         private val commits = Regex("[0-9a-f]{40}")
 
@@ -74,7 +76,7 @@ internal class PackOrder(val module: Path, val version: String, val buildId: Str
             fun one(key: String) = rows.filter { it.first == key }.map { it.second }.singleOrNull() ?: throw PackInputsRefused(ROWS, "the order of the images needs one row $key")
             fun place(value: String): Path = Path.of(value).also { demand(it.isAbsolute && it.normalize() == it, VALUE, "$value is no full path") }
             return PackOrder(module, one("version"), one("build-id"), one("commit").takeIf { it != NONE }, place(one("packages")), place(one("trees")), one(OWN).takeIf { it != NONE }?.let(::place),
-                rows.filter { it.first == MADE }.map { place(it.second) }, rows.filter { it.first.startsWith(INPUT) }.associate { it.first.removePrefix(INPUT) to place(it.second) })
+                rows.filter { it.first == MADE }.map { place(it.second) }, rows.filter { it.first.startsWith(INPUT) }.associate { it.first.removePrefix(INPUT) to place(it.second) }, one(SIGNED).takeIf { it != NONE }?.let(::place))
         }
     }
 }

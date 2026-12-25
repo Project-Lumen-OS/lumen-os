@@ -54,6 +54,7 @@ internal class PackSources(private val module: Path, val order: PackOrder, priva
     /** What the version of a release is asked more, null for a checking build. */
     val release: PackRelease? = PackRelease.of(order, profile, layout.declaration.stock)
     private val model: LayerModel = shared.model(profile.id)
+    val tables: LayerTables get() = shared.tables
     val places: PackPlaces = order.places(model.base)
     private val base: PackBase = shared.base(model, layout)
     val packages: PairPackages = shared.packages(pair)
@@ -68,7 +69,10 @@ internal class PackSources(private val module: Path, val order: PackOrder, priva
     val layer: PackLayer by lazy { PackLayer(if (base.own == null) shared.tables.plan(profile.id) else shared.tables.plan(profile.id, base.own::into), order.files, records, tools) }
 
     /** Without a [change] as the base and the apps alone make it. That is enough for the documents and never for the review of a layer. */
-    fun inputs(change: LayerChange? = null, reviewed: LayerChange? = change) = PackInputs(planner, registry.labels, layout, records, packages.contents(), change, reviewed, shared.accepted(base))
+    fun inputs(change: LayerChange? = null, reviewed: LayerChange? = change, packages: PairPackages = this.packages) = PackInputs(planner, registry.labels, layout, records, packages.contents(), change, reviewed, shared.accepted(base))
+
+    /** What is packed, after every question about the unsigned tree: that tree as it is, or with the signed files in it that the order of this build names. */
+    fun delivery(inputs: PackInputs, change: LayerChange): PackDelivery = order.signed?.let { PackSigning(this, inputs, change).signed(it) } ?: PackDelivery(inputs, change, packages)
 
     /** The package files by their place in the partition. */
     val placed: Map<String, Path> get() = packages.apks.associate { it.app to it.file }.let { files -> layout.entries.zip(records.root.place(layout)).associate { (entry, placed) -> placed.path to files.getValue(entry.app) } }
@@ -129,10 +133,10 @@ internal class PackShared(private val module: Path, private val order: PackOrder
  * one tree and no permission to install, sign or release.
  */
 internal object PackAudit {
-    /** A system layer is worked out again from the files of the base and never taken from the delivery. */
-    private fun admitted(sources: PackSources, delivery: Path): PackAdmitted = checkNotNull(sources.ask(first = false) { inputs, _ ->
-        val (route, request) = inputs.route(sources.places.image)
-        route.admit(request, delivery.resolve(PackStage.TREE_NAME), sources.packages)
+    /** A system layer is worked out again from the files of the base and never taken from the delivery, and a signed file is proven again. */
+    private fun admitted(sources: PackSources, delivery: Path): PackAdmitted = checkNotNull(sources.ask(first = false) { packed ->
+        val (route, request) = packed.inputs.route(sources.places.image)
+        route.admit(request, delivery.resolve(PackStage.TREE_NAME), packed.packages)
     }).delivered
 
     /** Compares every node of the archive in [archives] with the audited tree. */
@@ -198,7 +202,7 @@ internal object PackAudit {
             header(Row.ext4Header, listOf(Row.IMAGE.row(args[6]), Row.UUID.row(facts.uuid), Row.HASH_SEED.row(head("hash-seed").single()), Row.EPOCH.row(head("epoch").single()), Row.FOREIGN_TIMES.row(head("foreign-times").single()),
                 Row.FILES.row(facts.files), Row.CAPABILITIES.row(facts.capabilities), Row.BLOCKS.row(head("blocks")[0]), Row.FREE_BLOCKS.row(head("blocks")[1])))
         }
-        println("IMAGE CHECK ${args[0]} ${args[3]} ${sources.origin?.let { "origin=$it " }.orEmpty()}local, unsigned")
+        println("IMAGE CHECK ${args[0]} ${args[3]} ${sources.origin?.let { "origin=$it " }.orEmpty()}local, ${if (sources.order.signed == null) "unsigned" else "with signed files"}")
     }
 }
 

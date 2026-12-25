@@ -22,6 +22,9 @@ enum class AnswerRow(word: String? = null, /** It may stand more than once. */ v
     RULES_LIKE_ALL_BESIDE, RULES_LIKE_ONE_KIND_BESIDE, RULES_WITH_NOTHING_BESIDE, RULE_LIKE_ONE_KIND_BESIDE(many = true), RECORD(many = true), DOCUMENT(many = true),
     /** One finished package: its app, the build that made it, its SHA-256 and its version code. */ PACKAGE(many = true),
     /** What has to be signed before the image can be installed, in one sentence each. */ UNSIGNED(many = true),
+    /** In the place of those, for an image with signed files: the SHA-256 of signed.tsv and of the order that it answers. */ SIGNED,
+    /** The role of a key and the SHA-256 of its certificate. */ SIGNED_BY(many = true),
+    /** Every path that the signature has changed, with the SHA-256 of its file before and after. */ SIGNED_FILE(many = true),
 
     // The system layer, in this order. Without one there is only the first row with the word none. Only a release names the commit of its sources.
     LAYER, LAYER_VERSION, LAYER_SOURCE_COMMIT, LAYER_ADDED_FILES, LAYER_REMOVED_FILES, LAYER_EDITED_FILES, LAYER_ADDED_DIRECTORIES, LAYER_REMOVED_DIRECTORIES,

@@ -56,6 +56,7 @@ tasks.register<JavaExec>("layerReport") {
 
 // The pairs that somebody means with the words of the images, or every one. It always runs: its answer is about files that lie outside of the checkout.
 val imageTrees = extra["imageTrees"] as List<*>
+val matrixNamed = extra["imageNamed"] as Boolean
 val matrixPairs: String get() = (extra["imagePairs"] as Provider<*>).get().toString()
 
 tasks.register<WorkerExec>("matrixStage") {
@@ -91,6 +92,27 @@ tasks.register<WorkerExec>("reviewDraft") {
     mainClass.set("org.lumen.imageplan.matrix.ReviewDraftKt")
     maxHeapSize = "2g"
     doFirst {
+        delete(result)
+        mkdir(result.get().asFile.parentFile)
+        args(projectDir, layout.buildDirectory.file("images/order.tsv").get().asFile, result.get().asFile, matrixPairs)
+    }
+}
+
+// For the signing computer, which has the keys and nothing else of a build. What comes back goes into the images with -PsignedFiles.
+tasks.register<WorkerExec>("signOrder") {
+    group = "lumen"
+    description = "Write down which files of the images of -Pmodel, -Pmodels, -Pfamily, -Pbrand or -Pall get another signature, and lay them beside it: build/sign-order/<model>/order.tsv and " +
+        "build/sign-order/objects. With -PimageVersion the finished trees are asked all that a release is asked. Signs nothing, and makes no image."
+    dependsOn("imageOrder", "imageCode")
+    mustRunAfter("matrixStage", "reviewDraft", imageTrees)
+    val result = layout.buildDirectory.dir("sign-order")
+    outputs.upToDateWhen { false }
+    outputs.doNotCacheIf("an answer belongs to its build") { true }
+    classpath = matrixRuntime
+    mainClass.set("org.lumen.imageplan.matrix.SignOrdersKt")
+    maxHeapSize = "2g"
+    doFirst {
+        if (!matrixNamed) throw GradleException("BLOCKED: say for which images: -Pmodel=g0111, -Pmodels=g0111,g0063, -Pfamily=x50, -Pbrand=xgimi or -Pall")
         delete(result)
         mkdir(result.get().asFile.parentFile)
         args(projectDir, layout.buildDirectory.file("images/order.tsv").get().asFile, result.get().asFile, matrixPairs)

@@ -139,6 +139,16 @@ adapterCheck("packInputsTest", "packInputsCase", "org.lumen.imageplan.packinputs
     inputs.files("restored-bases.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(packedFixtures).withPathSensitivity(PathSensitivity.RELATIVE)
 }
+// The same desk with real signatures of keys that live as long as the suite.
+adapterCheck("signTest", "signCase", "org.lumen.imageplan.packsign.SignTestKt",
+    "Order the signatures of a neutral tree, sign it with throwaway keys and refuse everything else that could come back. No package, module or key of an image.") { scratch, case ->
+    listOf(teachingDirectory, file("restored-bases.tsv"), file("src/packagingTest/ext4"), scratch, case)
+}.configure {
+    classpath += files(layout.buildDirectory.file("classes/check.jar"))
+    maxHeapSize = "512m"
+    inputs.files("restored-bases.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir("src/packagingTest/ext4").withPathSensitivity(PathSensitivity.RELATIVE)
+}
 // A neutral recipe with neutral inputs. The tables in layer/ are asked by matrixCheck.
 adapterCheck("layerPlanTest", "layerPlanCase", "org.lumen.imageplan.systemlayer.LayerPlanTestKt",
     "Hold neutral tables of a system layer to their form, to their reviewed plan and to the questions of their recipe, and refuse a change that does not fit its base.") { scratch, case ->

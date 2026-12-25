@@ -18,6 +18,7 @@ private const val CHECKER = "8bc2596495e8d832cd94008aed4b301b1ec3fe512e430b39e60
 private const val OWN = "2c1d0e9f-8a7b-4c6d-9e5f-4a3b2c1d0e9f"
 private const val SEED = "7a6b5c4d-3e2f-4d1c-8b9a-0f1e2d3c4b5a"
 private const val NOTE = "local, unsigned, no permission to install, sign or release"
+private const val SIGNED = "local, with signed packages, no permission to install or release"
 private val BASE = "a".repeat(64)
 private val ARCHIVE = "b".repeat(64)
 private val OTHER = "d".repeat(64)
@@ -312,10 +313,21 @@ internal fun imageAnswersCase(scratch: Path) {
     // The version of a release has its decision beside it, in the stage and in the summary. No other version has one.
     val released = stage.replace("layer-version\t0.0.0", "layer-version\t1.0.10-beta4")
     val source = "layer-version\t1.0.10-beta4\t$BUILD\n".let { it to it + "layer-source-commit\t${"0123456789".repeat(4)}\n" }
-    val allowed = released.replace(source.first, source.second) + "release-candidate\tNEUTRAL-1\n"
-    val beta = LocalImage.of(MODELS, PAIR, "erofs", "1.0.10-beta4", BUILD, BASE, OTHER)
+    // It is only finished with its signed files, and then the receipt stands where the missing signatures stood.
+    val receipt = rows(listOf("signed\t$LIST\t$OTHER", "signed-by\tplatform\t$ARCHIVE", "signed-file\tsystem/a.apk\t$OTHER\t$LIST", "signed-file\tsystem/b.apk\t$LIST\t$OTHER"))
+    fun signed(text: String) = text.replace("unsigned\tThe packages.\nunsigned\tThe modules.\n", receipt).also { check(it != text) }
+    val candidate = released.replace(source.first, source.second) + "release-candidate\tNEUTRAL-1\n"
+    val allowed = signed(candidate)
+    fun beta(signed: Boolean) = LocalImage.of(MODELS, PAIR, "erofs", "1.0.10-beta4", BUILD, BASE, OTHER, signed)
+    val beta = beta(true)
     val seen = beta.report(published(), nodes, header.replace(uuid, beta.identity.uuid))
-    answer(allowed, seen, order = beta).let { said -> check("release-candidate\tNEUTRAL-1\nauthorization\tNOT_GRANTED\n" in said && source.second in said && "build\tlocal-1.0.10-beta4-$BUILD\n" in said) { said } }
+    answer(allowed, seen, order = beta).let { said -> check("release-candidate\tNEUTRAL-1\nauthorization\tNOT_GRANTED\n" in said && source.second in said && "${receipt}build\tlocal-1.0.10-beta4-$BUILD\n" in said && "unsigned" !in said && "note\t$SIGNED\n" in said && seen.lines().first().endsWith(SIGNED)) { said } }
+    beta(false).let { order -> refused("BLOCKED: an image with the version 1.0.10-beta4 is only finished with its signed files") { answer(candidate, order.report(published(), nodes, header.replace(uuid, order.identity.uuid)), order = order) } }
+    refused("BLOCKED: stage.tsv is about an unsigned delivery, and the image was ordered with signed files") { answer(candidate, seen, order = beta) }
+    refused("BLOCKED: stage.tsv is about signed files, and the image was ordered without any") { answer(signed(stage), report) }
+    for (row in receipt.lines().filter { it.isNotEmpty() && "a.apk" !in it && "b.apk" !in it }) refused("BLOCKED: stage.tsv is about an unsigned delivery") { answer(allowed.replace("$row\n", ""), seen, order = beta) }
+    // A checking image can be signed too, for the first trial on a projector.
+    LocalImage.of(MODELS, PAIR, "erofs", "0.0.0", BUILD, BASE, OTHER, signed = true).let { order -> check(receipt in answer(signed(stage), order.report(published(), nodes, header), order = order)) }
     refused("BLOCKED: stage.tsv names no source commit for a release") { answer(released + "release-candidate\tNEUTRAL-1\n", seen, order = beta) }
     refused("BLOCKED: stage.tsv names no decision for the version 1.0.10-beta4") { answer(released, seen, order = beta) }
     refused("BLOCKED: stage.tsv names a decision for the version 0.0.0") { answer(stage + "release-candidate\tNEUTRAL-1\n", report) }

@@ -20,6 +20,7 @@ internal enum class PackInputsIssue {
     DESTINATION, PAIR, CENSUS, CENSUS_IMAGE, CENSUS_NODE, TREE_EXTRA, TREE_MISSING, TREE_KIND, TREE_HARD_LINK, TREE_TARGET, TREE_CONTENT,
     IMAGE_NOT_COMPRESSED, IMAGE_TIMES, IMAGE_MODEL, PACKAGE_VERSION, LAYER_RULE,
     RELEASE, REVIEW, BASE_FIXES, BLANKED,
+    /** Nobody can say how a file is signed. */ SIGNING, /** What came back is not the file that was sent with another signature. */ SIGNED,
 }
 
 /**

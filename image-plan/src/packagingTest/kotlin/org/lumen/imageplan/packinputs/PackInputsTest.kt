@@ -120,6 +120,8 @@ internal class Desk(val root: Path, val pair: String, val module: Path, val bund
     var commit: String? = null
     /** Only for an image on a base of one's own: its directory. */
     var own: Path? = null
+    /** What came back from the signing computer, see SignTest. */
+    var signed: Path? = null
     val inputs = mutableMapOf("base-$BASE" to image, "base-$BASE-files" to buildList)
     /** What the base has, and what the layer makes of it. */
     var base = emptyMap<String, Pair<Node, String?>>()
@@ -127,7 +129,7 @@ internal class Desk(val root: Path, val pair: String, val module: Path, val bund
     /** The same with the version, the build id and the commit that a review has in their places. */
     var reviewable = emptyMap<String, Pair<Node, String?>?>()
 
-    val order get() = PackOrder(module, version, buildId, commit, apps, trees, own, emptyList(), inputs)
+    val order get() = PackOrder(module, version, buildId, commit, apps, trees, own, emptyList(), inputs, signed)
     fun document(name: String): Path = if (name == PackReviews.TABLE) module.resolve(name) else records.resolve(name)
     fun lines(name: String) = Files.readAllLines(document(name))
     fun edit(name: String, change: (MutableList<String>) -> Unit) {
@@ -246,7 +248,8 @@ internal class InputsLab(val module: Path, private val scratch: Path, private va
         Files.createDirectories(desk.tree)
         for ((path, entry) in base) when (val payload = entry.first.payload) {
             Payload.Directory -> if (path.isNotEmpty()) Files.createDirectory(desk.tree.resolve(path))
-            is Payload.Regular -> Files.writeString(desk.tree.resolve(path), entry.second!!)
+            // Each letter is one byte, so a base can have a file that is no text.
+            is Payload.Regular -> Files.write(desk.tree.resolve(path), entry.second!!.toByteArray(Charsets.ISO_8859_1))
             is Payload.Symlink -> Files.createSymbolicLink(desk.tree.resolve(path), Path.of(payload.target))
         }
         // The neutral host modes that BaseTree gives, whatever the umask of this JVM is.
@@ -498,15 +501,15 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         val sound = desk { it["system/etc/neutral.conf"] = file("kept\n") to "kept\n" }
         fun text(change: (List<String>) -> List<String> = { it }) = fresh().resolve("order.tsv").also { file -> sound.order.write(file); Files.write(file, change(Files.readAllLines(file))) }
         val read = PackOrder.read(sound.module, text())
-        check(read.run { version == LayerDesk.values.version && buildId == LayerDesk.values.buildId && commit == null && packages == bundle && own == null && local && places(ground(sound)).run { image == sound.image && list == sound.buildList && records == sound.records && tree == sound.baseTree } })
+        check(read.run { version == LayerDesk.values.version && buildId == LayerDesk.values.buildId && commit == null && packages == bundle && own == null && signed == null && local && places(ground(sound)).run { image == sound.image && list == sound.buildList && records == sound.records && tree == sound.baseTree } })
         PackOrder.read(sound.module, text { all -> all + "made\t${fresh()}" + "input.neutral-1\t${sound.image}" })
         fun bad(issue: PackInputsIssue, word: String, change: (List<String>) -> List<String>) = runCatching { PackOrder.read(sound.module, text(change)) }.exceptionOrNull().let { check(it is PackInputsRefused && it.issue == issue && word in it.where) { "$issue $word: $it" }; refused++ }
         fun value(key: String, vararg values: String) { for (value in values) bad(VALUE, value) { all -> all.map { if (it.startsWith("$key\t")) "$key\t$value" else it } } }
         value("version", "1.0", "01.0.10-beta", "1.0.10-r2", "0.0.0 beta", "v0.0.0", "-")
         value("build-id", "20261222", "202612220000-1", "202613220000", "202602300000", "202612222400", "202612220060", "-")
         value("commit", "main", COMMIT.take(12), COMMIT.uppercase())
-        for (key in listOf("packages", "trees", "own")) value(key, "packages", "/tmp/../tmp")
-        for (key in listOf("version", "build-id", "commit", "packages", "trees", "own")) bad(ROWS, "row $key") { all -> all.filterNot { it.startsWith("$key\t") } }
+        for (key in listOf("packages", "trees", "own", "signed")) value(key, "packages", "/tmp/../tmp")
+        for (key in listOf("version", "build-id", "commit", "packages", "trees", "own", "signed")) bad(ROWS, "row $key") { all -> all.filterNot { it.startsWith("$key\t") } }
         bad(ROWS, "row version") { it + it.first() }
         bad(VALUE, "the row word") { it + "word\tneutral" }
         bad(CELLS, "word") { it + "word" }
@@ -1203,11 +1206,11 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
     "all-at-once" to {
         val wrong = desk().also { Files.delete(it.baseTree.resolve("census.tsv")); Files.writeString(it.buildList, "[]"); }
         val (failures, skipped) = mutableListOf<Exception>() to mutableListOf<String>()
-        val asked = sources(wrong).ask(first = true, refused = failures::add, skipped = skipped::add) { _, _ -> }
+        val asked = sources(wrong).ask(first = true, refused = failures::add, skipped = skipped::add) { }
         check(asked == null && skipped.isEmpty() && failures.map { (it as? PackInputsRefused)?.issue } == listOf(LIST_DIGEST, CENSUS)) { "$failures $skipped" }
         failures.clear()
         val layer = desk().also { it.tree.resolve("system/build.prop").let { file -> Files.writeString(file, "S=1\n") }; it.edit(PackReviews.TABLE) { all -> all.removeLast() } }
-        check(sources(layer).ask(first = true, refused = failures::add, skipped = skipped::add) { _, _ -> } == null && failures.single() is LayerRefused && skipped == listOf("its review and the attributes of its new directories")) { "$failures $skipped" }
+        check(sources(layer).ask(first = true, refused = failures::add, skipped = skipped::add) { } == null && failures.single() is LayerRefused && skipped == listOf("its review and the attributes of its new directories")) { "$failures $skipped" }
         "refusals=3"
     },
     // The later processes of the chain. Each one reads the records again and audits the delivery as it is then.

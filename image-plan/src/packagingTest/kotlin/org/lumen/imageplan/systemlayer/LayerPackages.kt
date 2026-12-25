@@ -24,7 +24,7 @@ internal fun layerActivity(vararg filters: LayerTag) = layerPart("activity", emp
 internal fun layerApp(name: String, vararg parts: LayerTag, attributes: List<LayerWord> = emptyList()) =
     LayerTag("manifest", listOf(LayerWord("package", 0, 3, name)), LayerTag("application", attributes, *parts))
 
-private fun manifest(root: LayerTag): ByteArray {
+internal fun manifest(root: LayerTag): ByteArray {
     fun all(tag: LayerTag): List<LayerTag> = listOf(tag) + tag.inside.flatMap(::all)
     val ids = all(root).flatMap { it.attributes }.filter { it.id != 0 }.map { it.id to it.name }.distinct()
     val strings = ids.map { it.second }.toMutableList()
