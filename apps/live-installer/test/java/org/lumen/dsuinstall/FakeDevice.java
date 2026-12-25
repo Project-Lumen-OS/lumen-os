@@ -19,7 +19,7 @@ import java.util.Map;
  */
 final class FakeDevice implements Device {
     final File root;
-    final Map<String, String> props = new HashMap<>();
+    final Map<String, String> props = new java.util.concurrent.ConcurrentHashMap<>();   // the heartbeat has a thread of its own
     final Map<String, List<long[]>> dm = new LinkedHashMap<>();
     final Map<String, Boolean> dmRo = new HashMap<>();
     final Map<String, String> mountDirs = new HashMap<>();      // device name -> prepared dir
@@ -126,7 +126,7 @@ final class FakeDevice implements Device {
         if (n != null && dm.containsKey(n)) {
             if (write && dmRo.getOrDefault(n, true)) throw new IOException("dm device " + n + " is read-only");
             if (write) events.add("write-open dm " + n);
-            return new DmBlk(new Blk.Raf(f(byName("super")).getPath(), write, 0), dm.get(n));
+            return new DmBlk(new Raf(byName("super"), write), dm.get(n));
         }
         if (!f(path).exists()) throw new IOException("no " + path);
         String node = new File(realPath(path)).getName();
@@ -137,7 +137,40 @@ final class FakeDevice implements Device {
                 throw new IOException(path + ": Operation not permitted (" + node + " force_ro is not 0)");
         }
         if (write) events.add("write-open " + path);
-        return new Blk.Raf(f(path).getPath(), write, 0);
+        return new Raf(path, write);
+    }
+
+    /** what a bad storage does to a write: other bytes, an error, or the bytes as they are. The path is that of the partition */
+    interface Storage { byte[] written(String path, long off, byte[] data) throws IOException; }
+
+    Storage storage = (path, off, data) -> data;
+
+    /**
+     * A block device that knows what was written and not brought to the disk: closed like that, it says so in the events. It does not
+     * wait for the disk itself, for a test loses no power.
+     */
+    private final class Raf implements Blk {
+        final Blk.Raf file;
+        final String path;
+        boolean dirty;
+
+        Raf(String path, boolean write) throws IOException { file = new Blk.Raf(f(path).getPath(), write, 0); this.path = path; }
+
+        @Override public long size() throws IOException { return file.size(); }
+
+        @Override public void readFully(long off, byte[] b, int o, int n) throws IOException { file.readFully(off, b, o, n); }
+
+        @Override public void write(long off, byte[] b, int o, int n) throws IOException {
+            dirty = true;
+            file.write(off, storage.written(path, off, java.util.Arrays.copyOfRange(b, o, o + n)), 0, n);
+        }
+
+        @Override public void sync() { dirty = false; }
+
+        @Override public void close() throws IOException {
+            if (dirty) events.add("not brought to the disk: " + path);
+            file.close();
+        }
     }
 
     /** first-stage init: a read-only dm device for every partition of the running table with extents */

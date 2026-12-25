@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the installer of Lumen OS Live (docs/TESTING.md): ./gradlew :live-installer:check
-//   test             the rules that decide whether it may write at all, JUnit 5 + Truth (test/java): which stock version is
-//                    open, and which image belongs to which projector
+//   test             JUnit 5 + Truth (test/java): the check, the dry run and the whole install on made-up projectors (Scenario), each write guard,
+//                    and the readers of the formats of a stock system. It needs python3 and mke2fs. RealStockTest wants files of real projectors
 //   robolectricTest  on Android 14 without a device (test/robolectric): its texts (InstallerTextsTest), its screens in every
-//                    language (InstallerScreensTest)
-// What the engine does with the answer is played through on made-up partitions by test/run.sh, the suite live-installer.
+//                    language (InstallerScreensTest), the keys and the lock of a running install (InstallKeysTest)
+// What the programs of the image and erofs-utils say about what it writes is asked by test/readers.sh, the suite live-installer.
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")
 }
 
 val src = lumen.moduleDir.resolve("src")
-lumen.classes("main", listOf(src), "org/lumen/dsuinstall/Revisions.java", "org/lumen/dsuinstall/Profile.java")
+val plain = listOf("lumen-snapshot", "lumen-fwcopy", "lumen-download", "lumen-icons", "lumen-privacy").map { lumen.core(it).resolve("src") }
+lumen.classes("main", listOf(src) + plain, "org/lumen/dsuinstall/RootMain.java", "org/lumen/dsuinstall/InstallLock.java", "org/lumen/dsuinstall/CheckText.java",
+    "org/lumen/dsuinstall/Fetch.java")
+// the server that redirects, of the tests of lumen-download
+sourceSets.test { java { srcDir(lumen.core("lumen-download").resolve("test/support")); include("org/lumen/dsuinstall/**", "org/lumen/download/RedirectMock.java") } }
 
 val modules = listOf("lumen-snapshot", "lumen-fwcopy", "lumen-icons", "lumen-ui", "lumen-download", "lumen-common-strings", "lumen-privacy", "lumen-stats").map(lumen::core)
 lumen.androidClasses(listOf(src) + modules.map { it.resolve("src") }.filter { it.isDirectory },
@@ -20,8 +24,19 @@ val res = (modules + lumen.moduleDir).map { it.resolve("res") }.filter { it.isDi
 lumen.resourceNames("org.lumen.dsuinstall", *res.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 
+tasks.test {
+    maxHeapSize = "1g"
+    lumen.fileProperty(this, "installer.res", lumen.moduleDir.resolve("res"))
+    lumen.fileProperty(this, "avbtool", lumen.gsi.resolve("tools/sign/third_party/avbtool.py"))
+    lumen.readsTree(this, "apps/live-installer/test/plan_reference.py", "release/ota/image/blobs_allow.txt", "release/ota/image/gapps_allow.txt",
+        "release/ota/test/gapps_heads", "devices/g0111/image/x50_blobs_allow.txt", "devices/g0130/image/blobs_allow.txt", "devices/g0130/image/gapps_allow.txt")
+    for (stock in listOf("LF_SUPER_HEADS", "LF_SLOT_PARTS", "LF_KERNELS", "LF_STOCK_VNDK_APEX"))
+        inputs.property(stock, providers.environmentVariable(stock).orElse(""))
+}
+
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "installer.res", lumen.moduleDir.resolve("res"))
+    lumen.fileProperty(this, "installer.manifest", lumen.moduleDir.resolve("AndroidManifest.xml"))
     lumen.fileProperty(this, "shared.res", lumen.core("lumen-common-strings").resolve("res"))
     lumen.fileProperty(this, "report.res", lumen.core("lumen-report").resolve("res"))
     lumen.fileProperty(this, "inter", lumen.core("lumen-ui").resolve("assets/fonts/InterVariable.ttf"))

@@ -40,7 +40,7 @@ final class Mkfs {
 
     /** an ext4 image of src made by mke2fs -d with these options, size bytes */
     static byte[] image(File src, long size, String... opts) throws IOException {
-        File img = File.createTempFile("ext4_", ".img", DsuTests.tmp);
+        File img = File.createTempFile("ext4_", ".img");
         try {
             List<String> cmd = new ArrayList<>();
             cmd.add(tool());
@@ -64,7 +64,7 @@ final class Mkfs {
 
     static final Map<String, byte[]> CACHE = new HashMap<>();
 
-    /** an APEX-like payload of a folder (4 KiB blocks, no journal, 256-byte inodes), cached by the folder's content */
+    /** an APEX-like payload of a folder (4 KiB blocks, no journal, 256-byte inodes), cached by the folder's content (no code of the installer in it) */
     static synchronized byte[] apexPayload(File dir) throws IOException {
         String k = treeHash(dir);
         byte[] b = CACHE.get(k);
@@ -74,6 +74,14 @@ final class Mkfs {
             CACHE.put(k, b);
         }
         return b;
+    }
+
+    private static MessageDigest sha256() {
+        try {
+            return MessageDigest.getInstance("SHA-256");
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     static long treeBytes(File f) throws IOException {
@@ -86,9 +94,9 @@ final class Mkfs {
     }
 
     static String treeHash(File dir) throws IOException {
-        MessageDigest md = Bin.sha256();
+        MessageDigest md = sha256();
         walk(dir, "", md);
-        return Bin.hex(md.digest());
+        return Arrays.toString(md.digest());
     }
 
     static void walk(File f, String rel, MessageDigest md) throws IOException {
@@ -103,7 +111,7 @@ final class Mkfs {
             for (String x : k) walk(new File(f, x), rel + "/" + x, md);
         } else {
             md.update((byte) 'F');
-            md.update(Bin.sha256(Files.readAllBytes(f.toPath())));
+            md.update(Files.readAllBytes(f.toPath()));
         }
     }
 }

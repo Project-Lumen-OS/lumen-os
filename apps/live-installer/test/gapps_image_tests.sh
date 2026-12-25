@@ -5,7 +5,7 @@
 #   bash apps/live-installer/test/gapps_image_tests.sh CLASSES_DIR
 # For the fake zip of release/ota/test/gapps_fixture.py (always) and the real MindTheGapps arm ATV zip of the HB at
 # lineage/gapps/ (a local input only, never copied; skipped when absent, also LF_GAPPS_ZIP=PATH):
-#   1. Cli gappsimg builds the image (every file checked against the allow-list);
+#   1. Cli gapps builds the image (every file checked against the allow-list);
 #   2. fsck.erofs checks it and unpacks it; every unpacked file equals the zip member, nothing else is in it;
 #   3. dump.erofs: root, every directory, every file, MANIFEST: uid 0, gid 0, mode 0755 / 0644, an xattr (the label);
 #      tools/erofs_kcheck.py (the Z9X kernel's inline rule) finds nothing;
@@ -24,7 +24,7 @@ trap 'chmod -R u+w "$W" 2>/dev/null; rm -rf "$W"' EXIT
 PASS=0; FAIL=0; CFAIL=0; CASE=
 EU=${LF_EROFS_UTILS:-}
 if [ -z "$EU" ] && command -v fsck.erofs >/dev/null 2>&1; then EU=$(dirname "$(command -v fsck.erofs)"); fi
-[ -n "$EU" ] && [ -x "$EU/fsck.erofs" ] && [ -x "$EU/dump.erofs" ] || { echo "skip (no erofs-utils: set LF_EROFS_UTILS)"; exit 0; }
+[ -n "$EU" ] && [ -x "$EU/fsck.erofs" ] && [ -x "$EU/dump.erofs" ] || { echo "FAIL no erofs-utils (sudo apt install erofs-utils, or LF_EROFS_UTILS=DIR)"; exit 1; }
 mkdir -p "$W/stubs"
 for f in getprop setprop log timeout mount umount blockdev; do cp "$GSI/release/ota/test/stubs/$f" "$W/stubs/$f"; done
 chmod 755 "$W/stubs/"*
@@ -55,8 +55,8 @@ gprop() { Z9X_T=$T "$W/stubs/getprop" "$1"; }
 image() {
   local zip=$1 allow=$2 img=$W/$3.img n p info mode want lines
   begin "$3"
-  "$JH/bin/java" -cp "$CLS" org.lumen.dsuinstall.Cli gappsimg "$allow" "$zip" "$img" > "$W/cli.out" 2>&1 \
-    || { fail "Cli gappsimg: $(tail -n 3 "$W/cli.out")"; end; return; }
+  "$JH/bin/java" -cp "$CLS" org.lumen.dsuinstall.Cli gapps "$allow" "$zip" "$img" > "$W/cli.out" 2>&1 \
+    || { fail "Cli gapps: $(tail -n 3 "$W/cli.out")"; end; return; }
   [ "$(sha "$img")" = "$(cut -d' ' -f1 "$W/cli.out")" ] || fail "image sha256 differs from the one the engine reported"
   "$EU/fsck.erofs" "$img" > "$W/fsck.out" 2>&1 || fail "fsck.erofs: $(tail -n 3 "$W/fsck.out")"
   # fsck.erofs accepts feature bits the stock kernels refuse (the 17-byte volume name over feature_incompat passed
@@ -125,7 +125,7 @@ else echo "skip real_z9x_zip (no $Z64)"; fi
 
 # a zip the allow-list does not know: refused, no image
 begin refused_other_zip
-"$JH/bin/java" -cp "$CLS" org.lumen.dsuinstall.Cli gappsimg "$W/fx/allow.txt" "$(ls "$W/fx/other/"*.zip)" "$W/other.img" > "$W/cli.out" 2>&1 \
+"$JH/bin/java" -cp "$CLS" org.lumen.dsuinstall.Cli gapps "$W/fx/allow.txt" "$(ls "$W/fx/other/"*.zip)" "$W/other.img" > "$W/cli.out" 2>&1 \
   && fail "a zip the allow-list does not know was accepted"
 [ ! -e "$W/other.img" ] || fail "an image was left behind"
 end

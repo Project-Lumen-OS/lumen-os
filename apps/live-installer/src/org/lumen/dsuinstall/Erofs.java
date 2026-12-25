@@ -32,7 +32,7 @@ import java.util.TreeMap;
  * the allow-list, and returns the sha256 of the whole image. Same input, same bytes (no time, no random).
  *
  * Not byte-equal to mkfs.erofs (another writer); checked on the host with fsck.erofs / dump.erofs and the image's
- * own lumen_gapps_addon.sh (test/run.sh).
+ * own lumen_gapps_addon.sh (test/readers.sh).
  */
 public final class Erofs {
     public static final int BLK = 4096;

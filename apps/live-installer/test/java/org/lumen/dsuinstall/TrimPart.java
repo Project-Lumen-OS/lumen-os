@@ -11,9 +11,9 @@ import java.util.List;
  * Cuts a real ext4 partition image (tvconfig, tvservice, bootdata of a unit or an OTA) down to the bytes the slot
  * mark reader touches: superblock, group descriptors, the inodes and directory blocks on the way, the mark file's
  * data, plus the first 4 KiB and the AVB footer. Everything else is a hole, so the fixture keeps the real layout at a
- * fraction of the size. Such fixtures stay out of git (XGIMI files); SlotSetTests.realParts reads them with the real
+ * fraction of the size. Such fixtures stay out of git (XGIMI files); RealStockTest reads them with the real
  * whole-partition sha256 as the hash reference.
- *   java -cp classes org.lumen.dsuinstall.TrimPart IN OUT PART        prints the manifest line of SlotSetTests.realParts
+ *   java -cp classes org.lumen.dsuinstall.TrimPart IN OUT PART        prints its line of parts.txt for RealStockTest
  */
 public final class TrimPart {
     private TrimPart() {}

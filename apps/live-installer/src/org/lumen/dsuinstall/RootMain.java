@@ -33,14 +33,23 @@ public final class RootMain {
     public static final String WORK = "/data/lumen_dsu";
 
     public static void main(String[] args) {
+        System.exit(alive(new AndroidDevice(WORK), args, System.out));
+    }
+
+    /**
+     * The run of a command line. An install or a dry run beats as long as it lives (sys.lumen.dsu.beat, InstallLock): the locked
+     * install screen gives the keys back when it stops, so a root side that died never leaves the user on a progress screen without keys.
+     */
+    static int alive(Device d, String[] args, java.io.PrintStream out) {
         String cmd = args.length > 0 ? args[0] : "check";
         String id = args.length > 1 ? args[1] : null;
         String fw = args.length > 2 ? args[2] : "";
-        Device d = new AndroidDevice(WORK);
-        // the heartbeat of a running install (sys.lumen.dsu.beat, InstallLock): the locked install screen gives the
-        // keys back when it stops, so a root side that died never leaves the user on a progress screen without keys
-        if ("install".equals(cmd) || "dry".equals(cmd)) InstallLock.beat(v -> d.setProp(InstallLock.BEAT_PROP, v), InstallLock.BEAT_MS);
-        System.exit(run(d, cmd, id, fw, System.out));
+        Thread beat = "install".equals(cmd) || "dry".equals(cmd) ? InstallLock.beat(v -> d.setProp(InstallLock.BEAT_PROP, v), InstallLock.BEAT_MS) : null;
+        try {
+            return run(d, cmd, id, fw, out);
+        } finally {
+            if (beat != null) beat.interrupt();
+        }
     }
 
     /** For the host tests: the consent to the copy as the root wrapper reads it with the request (Engine.FW_CONSENT). */

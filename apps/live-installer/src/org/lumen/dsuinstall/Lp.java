@@ -11,8 +11,8 @@ import java.util.TreeMap;
 
 /**
  * LP metadata (liblp metadata_format.h v10.x) of super: geometry + per-slot tables in its first MiB. The same
- * reader/writer as apps/live-installer/test/flasherlib.py, which reproduces all six metadata copies of the HB and
- * X50 stock super byte for byte; LpTest checks this Java port against the same bytes and against flasherlib.
+ * reader/writer as apps/live-installer/test/plan_reference.py, which reproduces all six metadata copies of the HB and
+ * X50 stock super byte for byte; LpTest asks both for the same table, RealStockTest for the same bytes.
  *
  * The installer only ever writes the INACTIVE slot's table ({@link #planInactive}); the running slot's table is
  * read, hashed and never changed.

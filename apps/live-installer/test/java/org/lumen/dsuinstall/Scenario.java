@@ -23,12 +23,18 @@ import java.util.zip.ZipOutputStream;
  * system_ext _a filled, _b empty, VAB flag), the HB misc A/B block bytes, static per-slot partitions where optee,
  * armfw, xgimiconfig, vbmeta and vbmeta_system differ between the slots (as in the HB dump), a stock VNDK APEX and
  * a vendor audio policy for the codec/audio files, and the DSU system image (with an AVB hashtree footer when the
- * repo's avbtool runs). Sizes are small (super 256 MiB, sparse) so every test writes for real in a second.
+ * repo's avbtool runs). Sizes are small, so that every test writes for real in a fraction of a second.
  */
 final class Scenario {
     static final byte[] HB_BCAB = Bin.unhex("61000000" + "42434142" + "01" + "0200" + "00" + "af00" + "3e00" + "0000" + "0000" + "0000000000000000" + "18ae382f");
     static final long MIB = 1 << 20;
-    static final String AVBTOOL = System.getProperty("avbtool", "");
+    /** a static partition, and the image of the running trial before its hash tree */
+    static final int PART = 256 << 10, IMAGE = 2 << 20;
+    /** the partitions of the stock table in sectors, one after the other from {@link #FIRST} */
+    static final long FIRST = 2048, SYSTEM = 16384, VENDOR = 8192, PRODUCT = 4096, SYSTEM_EXT = 2048, STOCK_END = FIRST + SYSTEM + VENDOR + PRODUCT + SYSTEM_EXT;
+    /** what the stock partitions hold. No code of the installer makes it, so all tests may share it */
+    private static final byte[] STOCK_BYTES = new byte[(int) (16 * MIB)];
+    static { new Random(5).nextBytes(STOCK_BYTES); }
 
     final File root;
     final FakeDevice d;
@@ -45,7 +51,7 @@ final class Scenario {
     void stockPolicy61712() throws IOException {
         Files.write(new File(vendorDir, "etc/audio_policy_configuration.xml").toPath(), policyStock61712);
     }
-    long superSize = 256 * MIB;
+    static final long SUPER = 64 * MIB;
 
     /** lumen=true: the source slot runs a public Lumen OS image (lumen_blobs_a + lumen_gapps_addon_a, 0-byte placeholders) */
     final boolean lumen;
@@ -108,20 +114,23 @@ final class Scenario {
         return p;
     }
 
-    /** HB-shaped table: 64 MiB system_a, 32 MiB vendor_a, 8 MiB product_a, 4 MiB system_ext_a, _b empty. */
-    Lp.Metadata hbTable(boolean cow) {
+    /** the head of super of the made-up HB, without the projector around it */
+    static byte[] hbHead() throws Exception { return buildHead(table("hb", false, false), 3, 65536, 4096); }
+
+    /** the partitions of the stock in slot a with their bytes, those of slot b empty */
+    static Lp.Metadata table(String model, boolean lumen, boolean cow) {
         Lp.Metadata m = new Lp.Metadata();
         m.major = 10; m.minor = 2; m.headerSize = 256; m.flags = Lp.HEADER_FLAG_VIRTUAL_AB;
         m.rawHeader = new byte[256];
-        long s = 2048;
+        long s = FIRST;
         boolean nob = "z9xnob".equals(model);
-        m.parts.add(part("system_a", "group_oem_a", s, 131072)); s += 131072;
+        m.parts.add(part("system_a", "group_oem_a", s, SYSTEM)); s += SYSTEM;
         if (!nob) m.parts.add(part("system_b", "group_oem_b", 0, 0));
-        m.parts.add(part("vendor_a", "group_oem_a", s, 65536)); s += 65536;
+        m.parts.add(part("vendor_a", "group_oem_a", s, VENDOR)); s += VENDOR;
         if (!nob) m.parts.add(part("vendor_b", "group_oem_b", 0, 0));
-        m.parts.add(part("product_a", "group_oem_a", s, 16384)); s += 16384;
+        m.parts.add(part("product_a", "group_oem_a", s, PRODUCT)); s += PRODUCT;
         if (!nob) m.parts.add(part("product_b", "group_oem_b", 0, 0));
-        m.parts.add(part("system_ext_a", "group_oem_a", s, 8192)); s += 8192;
+        m.parts.add(part("system_ext_a", "group_oem_a", s, SYSTEM_EXT)); s += SYSTEM_EXT;
         if (!nob) m.parts.add(part("system_ext_b", "group_oem_b", 0, 0));
         if (cow) m.parts.add(part("system_b-cow", "cow", s + 4096, 2048));
         if (lumen) {
@@ -132,12 +141,12 @@ final class Scenario {
         for (String[] x : g) { Lp.Group gr = new Lp.Group(); gr.name = x[0]; gr.maxSize = Long.parseLong(x[1]); m.groups.add(gr); }
         if (cow) { Lp.Group gr = new Lp.Group(); gr.name = "cow"; m.groups.add(gr); }
         Lp.BlockDevice b = new Lp.BlockDevice();
-        b.firstLogicalSector = 2048; b.alignment = 1048576; b.size = superSize; b.name = "super";
+        b.firstLogicalSector = 2048; b.alignment = 1048576; b.size = SUPER; b.name = "super";
         m.bdevs.add(b);
         return m;
     }
 
-    /** geometry twice + every metadata copy = md (flasherlib.lp_build_head) */
+    /** geometry twice + every metadata copy = md */
     static byte[] buildHead(Lp.Metadata md, int slots, int max, int block) throws Exception {
         byte[] g = new byte[Lp.GEOM_SIZE];
         Bin.put32le(g, 0, Lp.GEOMETRY_MAGIC); Bin.put32le(g, 4, Lp.GEOM_SIZE);
@@ -181,6 +190,7 @@ final class Scenario {
         d.firstStage(Lp.readSlot(head, 0, false));
     }
 
+    static final String STEP = "a stand-in, not the stock post-install step";
     static final String FIRST_STAGE_FILE = "/vendor/bin/rom_emmc_boot.bin";
     /** the running vendor's first stage (FIRST_STAGE_FILE) */
     byte[] firstStage;
@@ -207,19 +217,25 @@ final class Scenario {
         sys("/sys/kernel/debug/mmc0/mmc0:0001/ext_csd", (Bin.hex(e) + "\n").getBytes(StandardCharsets.US_ASCII));
     }
 
-    /**
-     * The real stock post-install step of the model family (hb, mt5877) from LF_POSTINST (-Dpostinst=hb:PATH,mt5877:PATH;
-     * XGIMI's own binary, never committed): false when it was not given (the test is skipped then).
-     */
-    boolean realWriter(String family) throws IOException {
-        for (String kv : System.getProperty("postinst", "").split(",")) {
-            int c = kv.indexOf(':');
-            if (c > 0 && kv.substring(0, c).equals(family) && new File(kv.substring(c + 1)).isFile()) {
-                sys("/vendor/bin/postinst_mtk", Files.readAllBytes(new File(kv.substring(c + 1)).toPath()));
-                return true;
-            }
+    private static byte[] trial;
+
+    /** the image of the running trial with the footer of avbtool, the other reader and writer of that format: made once, for avbtool takes the longest */
+    private static synchronized byte[] trial() throws Exception {
+        if (trial != null) return trial;
+        byte[] img = new byte[IMAGE];
+        new Random(8).nextBytes(img);
+        File f = File.createTempFile("trial", ".img");
+        try {
+            Files.write(f.toPath(), img);
+            Process pr = new ProcessBuilder("python3", System.getProperty("avbtool"), "add_hashtree_footer", "--image", f.getPath(),
+                    "--partition_name", "system", "--do_not_generate_fec", "--hash_algorithm", "sha256", "--algorithm", "NONE",
+                    "--salt", "5eed").redirectErrorStream(true).start();
+            String out = new String(pr.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            if (pr.waitFor() != 0) throw new IOException("avbtool: " + out);
+            return trial = Files.readAllBytes(f.toPath());
+        } finally {
+            Files.delete(f.toPath());
         }
-        return false;
     }
 
     byte[] random(int n) {
@@ -238,7 +254,7 @@ final class Scenario {
     }
 
     void build() throws Exception {
-        Lp.Metadata md = hbTable(false);
+        Lp.Metadata md = table(model, lumen, false);
         head = buildHead(md, 3, 65536, 4096);
         table = md;
         // what init.rc makes on every boot of Android 11 and later (mkdir /metadata/ota, /metadata/ota/snapshots)
@@ -246,13 +262,14 @@ final class Scenario {
         File sup = d.f(d.byName("super"));
         sup.getParentFile().mkdirs();
         try (RandomAccessFile r = new RandomAccessFile(sup, "rw")) {
-            r.setLength(superSize);
+            r.setLength(SUPER);
             r.seek(0);
             r.write(head);
-            for (Lp.Partition p : md.parts)      // stock content: random bytes in every stock extent
+            int k = 0;
+            for (Lp.Partition p : md.parts)      // stock content: random bytes in every stock extent, others in each
                 for (Lp.Extent e : p.extents) {
                     r.seek(e.targetData * 512);
-                    r.write(random((int) (e.numSectors * 512)));
+                    r.write(STOCK_BYTES, 4096 * ++k, (int) (e.numSectors * 512));
                 }
         }
         d.firstStage(Lp.readSlot(head, 0, false));
@@ -260,21 +277,21 @@ final class Scenario {
         System.arraycopy(x50() ? X50_BCAB : HB_BCAB, 0, misc, Misc.BCAB_OFFSET, 32);
         System.arraycopy(STOCK_VAB, 0, misc, 32 * 1024, STOCK_VAB.length);   // literal: the fixture must not move with Misc
         put(d.byName("misc"), misc);
-        byte[] same = random((int) MIB);
+        byte[] same = random(PART);
         for (String n : sameParts()) {
             put(d.byName(n + "_a"), same);
             put(d.byName(n + "_b"), same);
         }
         for (String n : diffParts()) {
             if (x50()) {   // the X50 dump: the same image in both slots, different bytes past its end
-                byte[] a = random((int) MIB), b = a.clone();
-                byte[] tail = random((int) MIB / 2);
-                System.arraycopy(tail, 0, b, (int) MIB / 2, tail.length);
+                byte[] a = random(PART), b = a.clone();
+                byte[] tail = random(PART / 2);
+                System.arraycopy(tail, 0, b, PART / 2, tail.length);
                 put(d.byName(n + "_a"), a);
                 put(d.byName(n + "_b"), b);
             } else {
-                put(d.byName(n + "_a"), random((int) MIB));
-                put(d.byName(n + "_b"), random((int) MIB));
+                put(d.byName(n + "_a"), random(PART));
+                put(d.byName(n + "_b"), random(PART));
             }
         }
         if (z9x()) {       // the Z9X: stock XGIMI vbmeta_a (flags 0); vbmeta_b may still hold the Google vbmeta with
@@ -298,31 +315,22 @@ final class Scenario {
         // the first boot stage (rom_emmc_boot, vendors/xgimi/modules/lumen-fwcopy PostWrite): the running vendor's rom_emmc_boot.bin in
         // both eMMC boot areas as stock leaves them (one build in both halves), force_ro 1, EXT_CSD[179] = 0x08 (boot area
         // 1 starts slot a, in the kernel's debugfs text as read on the HB trial) and a stand-in post-install step: a first
-        // stage that differs is refused unless a test puts the real step in place (realWriter, LF_POSTINST)
+        // stage that differs is refused unless a test says that the code of this step was read (Installs.knowTheStep)
         // the mt5877 file's length (the HB's is 451840): every model's ranges fit in it. Its own random source, so every
         // other fixture byte stays what it was before the first stage came in (fixtures built from rnd later on)
         firstStage = new byte[638208];
         new Random(11).nextBytes(firstStage);
         firstStage[0] = 1;
         sys(FIRST_STAGE_FILE, firstStage);
-        sys("/vendor/bin/postinst_mtk", "a stand-in, not the stock post-install step".getBytes(StandardCharsets.US_ASCII));
+        sys("/vendor/bin/postinst_mtk", STEP.getBytes(StandardCharsets.US_ASCII));
         for (String h : new String[] {"_a", "_b"}) put(d.byName("rom_emmc_boot" + h), area(firstStage));
         for (String node : new String[] {"mmcblk0boot0", "mmcblk0boot1"}) sys("/sys/block/" + node + "/force_ro", "1\n".getBytes(StandardCharsets.US_ASCII));
         extCsd(0x08);
 
         // the DSU system image, in the DSU's backing file (not in super)
-        byte[] img = random((int) (8 * MIB));
         system = d.f(d.mapper("system_gsi"));
         system.getParentFile().mkdirs();
-        Files.write(system.toPath(), img);
-        if (!AVBTOOL.isEmpty()) {
-            Process pr = new ProcessBuilder("python3", AVBTOOL, "add_hashtree_footer", "--image", system.getPath(),
-                    "--partition_name", "system", "--do_not_generate_fec", "--hash_algorithm", "sha256", "--algorithm", "NONE",
-                    "--salt", "5eed")
-                    .redirectErrorStream(true).start();
-            String out = new String(pr.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-            if (pr.waitFor() != 0) throw new IOException("avbtool: " + out);
-        }
+        Files.write(system.toPath(), trial());
         d.stack = new ArrayList<>(Arrays.asList("system-verity", "system_gsi"));
 
         // stock trees the fake mounts: system with a VNDK APEX, vendor with the audio policy
@@ -579,6 +587,12 @@ final class Scenario {
         m.put("system_gsi", Bin.hex(Bin.sha256(Files.readAllBytes(system.toPath()))));
         return m;
     }
+
+    /** what a partition holds */
+    byte[] read(String part) throws IOException { return Files.readAllBytes(d.f(d.byName(part)).toPath()); }
+
+    /** the A/B block of the boot loader */
+    Misc.Bcab slots() throws IOException { return Misc.decode(Arrays.copyOfRange(read("misc"), Misc.BCAB_OFFSET, Misc.BCAB_OFFSET + Misc.BCAB_SIZE)); }
 
     byte[] superBytes() throws IOException { return Files.readAllBytes(d.f(d.byName("super")).toPath()); }
 

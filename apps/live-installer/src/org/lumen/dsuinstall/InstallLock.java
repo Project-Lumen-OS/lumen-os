@@ -6,7 +6,7 @@ import java.util.function.Consumer;
 /**
  * The lock of the final install (2026-11-11): from the press on the last "Install" until the install ends (the
  * success screen, then the restart) or stops (the error screen gives the keys back), the remote cannot leave or close
- * the installer by accident. Plain Java, so the host tests run it (test/LockTests.java); the Android side is
+ * the installer by accident. Plain Java, so InstallLockTest runs it as it is; the Android side is
  * WriteActivity (lock task mode), InstallActivity (keys, heartbeat watch) and, in other apps, Lumen Home and the Z9X
  * projector app (their global keys), which read the same two properties.
  *

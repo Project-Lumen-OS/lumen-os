@@ -87,4 +87,17 @@ final class RevisionsTest {
         for (String model : none) assertWithMessage(model).that(Profile.of(model)).isNull();
         assertThat(Profile.of(null)).isNull();
     }
+
+    /** a stock that is open for trials says so in the report, and an open one needs no reason */
+    @Test
+    void theReasonOfARow() {
+        for (Revisions.Row r : Revisions.TABLE) {
+            if (r.verdict == RevisionVerdict.LIVE) assertWithMessage(r.toString()).that(r.note).isNull();
+            else assertWithMessage(r.toString()).that(r.note).isNotEmpty();
+            assertThat(r.toString()).isEqualTo(r.profile + " " + r.model + " " + r.version + " " + r.verdict);
+        }
+        assertThat(new Revisions.Row("p", "m", "l", "1", RevisionVerdict.DRY, null, null, null).note).isEqualTo("trial and dry run only on this stock version");
+        assertThat(new Revisions.Row("p", "m", "l", "1", RevisionVerdict.DRY, null, null, "why").note).isEqualTo("why");
+        assertThat(new Revisions.Row("p", "m", "l", "1", RevisionVerdict.REFUSE, null, null, null).note).isNull();
+    }
 }

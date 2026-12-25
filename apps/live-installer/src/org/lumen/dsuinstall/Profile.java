@@ -151,7 +151,7 @@ public final class Profile {
      * 2026-12-16: slot _a, v1.1.66, the mt5877 by-name pairs), the X50 blobs settings (devices/g0111/image/blobs.conf,
      * the model's allow-list at the X50 path: 16 MiB with the eye drawer), the eye guard of the X50 family, no
      * ro.lumen.image_family. Their second slot after a stock update aliases the running system: the normal Virtual A/B
-     * state the plan already clears (stale *-cow, CowClearTests with a real G0155 head), as on the X50 family.
+     * state the plan already clears (stale *-cow, CowClearTest), as on the X50 family.
      */
     static Profile rs30(String id, String model, String name) {
         return ownImage(id, model, name, false, 16 << 20, ALLOW_WITH_EYE, true, "");

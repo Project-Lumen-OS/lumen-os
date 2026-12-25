@@ -1,162 +1,18 @@
+#!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""flasherlib: the Python reference of the in-trial installer's formats, from the removed LumenFlasher prototype
-(stdlib only, no device access; test/run.sh compares the Java LP plan with lp_plan_inactive).
+"""The planner of the partition table once more, from the first prototype and without a line of the Java one: LpTest asks both for
+the same table.
 
-Three formats the flasher must get exactly right, each checked against real stock bytes in the tests:
+LP metadata (liblp, metadata_format.h, v10.x): geometry + per-slot metadata in the first 1 MiB of super. The plan is a new table for
+the INACTIVE metadata slot only; the running slot's table is never changed.
 
-* bootloader_control (BCAB): the A/B slot block in misc at 0x800, as written by AOSP libboot_control and read by
-  the MBOOT U-Boot android_ab code (hardware/interfaces/boot/1.1/default/boot_control/include/private/
-  boot_control_definition.h). 32 bytes, CRC32 (zlib) over the first 28.
-* AVB footer: the 64-byte "AVBf" footer at the end of a partition image (avbtool add_hashtree_footer) and the
-  "AVB0" vbmeta header it points at. Only read here; adding a footer is avbtool's job.
-* LP metadata (liblp, metadata_format.h, v10.x): geometry + per-slot metadata in the first 1 MiB of super. The
-  flasher plans a new table for the INACTIVE metadata slot only; the running slot's table is never changed.
+    plan_reference.py HEAD IMAGE_BYTES      sha256 of the new table, first sector of the new system
+    plan_reference.py tables FILE           for each table in hex: its sha256, whether it is written back the same, every field
 """
 
 import hashlib
 import struct
-import zlib
-
-# --------------------------------------------------------------------------------------------- BCAB (misc 0x800)
-
-BCAB_OFFSET = 2048
-BCAB_MAGIC = 0x42414342  # "BCAB" little endian
-BCAB_SIZE = 32
-
-
-class BcabError(ValueError):
-    pass
-
-
-def bcab_decode(raw):
-    """Decode the 32-byte bootloader_control. Returns a dict; raises BcabError on bad magic/CRC/size."""
-    if len(raw) < BCAB_SIZE:
-        raise BcabError("short bootloader_control: %d bytes" % len(raw))
-    raw = bytes(raw[:BCAB_SIZE])
-    suffix = raw[0:4].split(b"\0")[0].decode("ascii", "replace")
-    magic, = struct.unpack_from("<I", raw, 4)
-    if magic != BCAB_MAGIC:
-        raise BcabError("bad magic 0x%08x" % magic)
-    crc_stored, = struct.unpack_from("<I", raw, 28)
-    crc_calc = zlib.crc32(raw[:28]) & 0xFFFFFFFF
-    if crc_stored != crc_calc:
-        raise BcabError("bad crc: stored 0x%08x, computed 0x%08x" % (crc_stored, crc_calc))
-    version = raw[8]
-    bits = raw[9] | (raw[10] << 8)  # nb_slot:3, recovery_tries_remaining:3, merge_status:3 (packed)
-    nb_slot = bits & 0x7
-    recovery_tries = (bits >> 3) & 0x7
-    merge_status = (bits >> 6) & 0x7
-    slots = []
-    for i in range(4):
-        b0, b1 = raw[12 + 2 * i], raw[13 + 2 * i]
-        slots.append({
-            "priority": b0 & 0xF,
-            "tries_remaining": (b0 >> 4) & 0x7,
-            "successful_boot": (b0 >> 7) & 0x1,
-            "verity_corrupted": b1 & 0x1,
-        })
-    return {
-        "slot_suffix": suffix, "version": version, "nb_slot": nb_slot,
-        "recovery_tries_remaining": recovery_tries, "merge_status": merge_status,
-        "slots": slots[:max(nb_slot, 0)], "crc": crc_stored,
-    }
-
-
-def bcab_encode(state, template):
-    """Re-encode a decoded state over the original 32 bytes (reserved bytes kept), with a fresh CRC."""
-    out = bytearray(template[:BCAB_SIZE])
-    if len(out) != BCAB_SIZE:
-        raise BcabError("template must be 32 bytes")
-    for i, s in enumerate(state["slots"]):
-        if not (0 <= s["priority"] <= 15 and 0 <= s["tries_remaining"] <= 7):
-            raise BcabError("slot %d out of range" % i)
-        out[12 + 2 * i] = (s["priority"] & 0xF) | ((s["tries_remaining"] & 0x7) << 4) | ((s["successful_boot"] & 1) << 7)
-        out[13 + 2 * i] = (out[13 + 2 * i] & 0xFE) | (s["verity_corrupted"] & 1)
-    struct.pack_into("<I", out, 28, zlib.crc32(bytes(out[:28])) & 0xFFFFFFFF)
-    return bytes(out)
-
-
-def bcab_after_set_active(state, slot, current_slot):
-    """What AOSP BootControl::SetActiveBootSlot (libboot_control.cpp) leaves behind: the target slot gets priority
-    15 and 6 tries; every other slot at 15 drops to 14; successful bits are not touched; verity_corrupted is cleared
-    only when the target is not the current slot. Used to PREDICT the HAL's result for the dry run and to check the
-    read-back after a real call; the flasher never writes misc itself."""
-    import copy
-    s = copy.deepcopy(state)
-    if not 0 <= slot < s["nb_slot"]:
-        raise BcabError("invalid slot %d" % slot)
-    for i, info in enumerate(s["slots"]):
-        if i != slot and info["priority"] >= 15:
-            info["priority"] = 14
-    s["slots"][slot]["priority"] = 15
-    s["slots"][slot]["tries_remaining"] = 6
-    if slot != current_slot:
-        s["slots"][slot]["verity_corrupted"] = 0
-    return s
-
-
-def bcab_describe(state):
-    names = "abcd"
-    parts = []
-    for i, s in enumerate(state["slots"]):
-        parts.append("%s: priority %d, tries %d, successful %d%s" % (
-            names[i], s["priority"], s["tries_remaining"], s["successful_boot"],
-            ", verity_corrupted" if s["verity_corrupted"] else ""))
-    return "; ".join(parts)
-
-# --------------------------------------------------------------------------------------------- AVB footer
-
-AVB_FOOTER_SIZE = 64
-
-
-def _avb_footer_from(size, tail, reader):
-    if size < AVB_FOOTER_SIZE or len(tail) < AVB_FOOTER_SIZE or tail[0:4] != b"AVBf":
-        return None
-    # AvbFooter (big endian): magic, version major/minor, original_image_size, vbmeta_offset, vbmeta_size
-    major, minor, orig, vb_off, vb_size = struct.unpack(">4xIIQQQ", tail[:36])
-    hdr = reader(vb_off, 256)
-    info = {"version": "%d.%d" % (major, minor), "image_size": size, "original_image_size": orig,
-            "vbmeta_offset": vb_off, "vbmeta_size": vb_size, "vbmeta_magic_ok": hdr[0:4] == b"AVB0",
-            "descriptors": []}
-    if not info["vbmeta_magic_ok"]:
-        return info
-    # AvbVBMetaImageHeader: auth block size @12, aux block size @20, algorithm @28, descriptors @96/104, flags @120
-    auth_size, aux_size, algorithm = struct.unpack(">QQI", hdr[12:32])
-    desc_off, desc_size = struct.unpack(">QQ", hdr[96:112])
-    flags, = struct.unpack(">I", hdr[120:124])
-    info.update({"auth_block_size": auth_size, "aux_block_size": aux_size, "algorithm": algorithm, "flags": flags})
-    aux = reader(vb_off + 256 + auth_size, aux_size)
-    pos = desc_off
-    while pos + 16 <= desc_off + desc_size and pos + 16 <= len(aux):
-        tag, nbf = struct.unpack(">QQ", aux[pos:pos + 16])
-        body = aux[pos + 16:pos + 16 + nbf]
-        if tag == 1 and len(body) >= 164:    # AvbHashtreeDescriptor: partition_name_len @88, name @164
-            name_len, = struct.unpack(">I", body[88:92])
-            info["descriptors"].append(("hashtree", body[164:164 + name_len].decode("ascii", "replace")))
-        elif tag == 2 and len(body) >= 116:  # AvbHashDescriptor: partition_name_len @40, name @116
-            name_len, = struct.unpack(">I", body[40:44])
-            info["descriptors"].append(("hash", body[116:116 + name_len].decode("ascii", "replace")))
-        pos += 16 + nbf
-    return info
-
-
-def avb_footer(path_or_bytes):
-    """Parse the AVB footer at the end of an image (bytes or a path). Returns None when there is no footer."""
-    if isinstance(path_or_bytes, (bytes, bytearray)):
-        data = bytes(path_or_bytes)
-        return _avb_footer_from(len(data), data[-AVB_FOOTER_SIZE:], lambda off, n: data[off:off + n])
-    with open(path_or_bytes, "rb") as f:
-        f.seek(0, 2)
-        size = f.tell()
-        if size < AVB_FOOTER_SIZE:
-            return None
-        f.seek(size - AVB_FOOTER_SIZE)
-        tail = f.read(AVB_FOOTER_SIZE)
-
-        def reader(off, n):
-            f.seek(off)
-            return f.read(n)
-        return _avb_footer_from(size, tail, reader)
+import sys
 
 # --------------------------------------------------------------------------------------------- LP metadata
 
@@ -281,21 +137,6 @@ def lp_serialize(md):
     return bytes(header) + tables
 
 
-def lp_build_head(md, slot_count=3, max_size=65536, block_size=4096, total=1 << 20):
-    """A synthetic super head (geometry + every metadata copy = md) for tests; real heads come from the unit."""
-    g = bytearray(_GEOM.pack(LP_GEOMETRY_MAGIC, _GEOM.size, b"\0" * 32, max_size, slot_count, block_size))
-    struct.pack_into("<32s", g, 8, hashlib.sha256(bytes(g)).digest())
-    head = bytearray(total)
-    head[LP_RESERVED:LP_RESERVED + len(g)] = g
-    head[LP_RESERVED + LP_GEOMETRY_SIZE:LP_RESERVED + LP_GEOMETRY_SIZE + len(g)] = g
-    blob = lp_serialize(md)
-    geom = {"metadata_max_size": max_size, "metadata_slot_count": slot_count, "logical_block_size": block_size}
-    for s in range(slot_count):
-        for off in lp_slot_offsets(geom, s):
-            head[off:off + len(blob)] = blob
-    return bytes(head)
-
-
 def _extent_ranges(md):
     out = []
     for p in md["partitions"]:
@@ -409,3 +250,27 @@ def lp_plan_inactive(head, image_size, target_suffix="_b", source_suffix="_a", f
                        for p in parts],
     }
     return plan, blob
+
+
+def described(md):
+    """every field of a table, as LpTest writes it down"""
+    out = ["%d.%d %d %d" % (md["major"], md["minor"], md["header_size"], md["flags"])]
+    for p in md["partitions"]:
+        ext = " ".join("%d:%d:%d:%d" % (e["num_sectors"], e["target_type"], e["target_data"], e["target_source"]) for e in p["extents"])
+        out.append("partition %s %s %d [%s]" % (p["name"], p["group_name"], p["attributes"], ext))
+    out += ["group %s %d %d" % (g["name"], g["flags"], g["maximum_size"]) for g in md["groups"]]
+    out += ["device %s %d %d %d %d %d" % (b["partition_name"], b["first_logical_sector"], b["alignment"], b["alignment_offset"], b["size"], b["flags"])
+            for b in md["block_devices"]]
+    return "; ".join(out)
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "tables":
+        for line in open(sys.argv[2], encoding="ascii"):
+            blob = bytes.fromhex(line.strip())
+            table = lp_parse(blob)
+            print("%s %s %s" % (table["blob_sha256"], lp_serialize(table) == blob, described(table)))
+    else:
+        with open(sys.argv[1], "rb") as f:
+            made, _ = lp_plan_inactive(f.read(), int(sys.argv[2]))
+        print(made["new_table_sha256"], made["image_start_sector"])
