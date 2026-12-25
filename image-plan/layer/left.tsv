@@ -24,4 +24,3 @@ hb	*	in-part	The table lumen_model_props.tsv is compared with its init file and 
 hb	*	in-part	The library libstagefright_foundation.so of the base is the known one, and nobody asks whether the stock one has every name that the system needs of it.
 play6	*	key	The files of the base with the platform certificate, also those inside of four APEX modules, are not signed with the key of the model. signOrder names them.
 play6	*	key	The packages of base-fixes.tsv have their fixes and with them no signature any more, and each of them needs that of the key of the model.
-play6	*	input-missing	The base is not compared with base_id.txt, which the signing of the base wrote. The records of a pair name the base.
