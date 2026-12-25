@@ -46,9 +46,9 @@ public final class SignalSheet {
         @Override public String toString() { return accent ? "*" + text : text; }
     }
 
-    /** The menu feature ids of the rows the panel shares with the menu (named with the menu's own words). */
     /** The menu's token of the vendor's own game picture (lumen-menu PictureNow.GAME): its name says it all. */
     private static final String MENU_GAME_PICTURE = "game";
+    /** The menu feature ids of the rows the panel shares with the menu (named with the menu's own words). */
     static final String MENU_PICTURE_MODE = "picture.mode", MENU_MEMC = "picture.memc", MENU_GAMUT = "picture.gamut";
 
     /** Fixed badge names (brands, not translated). */
