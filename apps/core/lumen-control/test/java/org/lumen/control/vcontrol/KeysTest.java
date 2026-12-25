@@ -24,11 +24,7 @@ final class KeysTest {
     /** Every remote key of a keypad scancode is mapped by each Lumen key layout of that keypad. */
     @Test void everyKeyIsInTheKeyLayout() throws IOException {
         for (String kl : new String[] {"vendors/xgimi/image/keylayout/Vendor_3697_Product_0002.kl"}) {
-            Map<Integer, String> keys = new HashMap<>();
-            for (String line : Files.readAllLines(Paths.get(System.getProperty("lumen.gsi"), kl), StandardCharsets.UTF_8)) {
-                String[] w = line.replaceAll("#.*", "").trim().split("\\s+");
-                if (w.length >= 3 && w[0].equals("key")) keys.put(Integer.parseInt(w[1]), w[2]);
-            }
+            Map<Integer, String> keys = layout(kl);
             for (RemoteKey k : RemoteKey.values()) {
                 if (k.scancode == RemoteKey.NONE) continue;
                 yes(kl + " maps " + k + " (" + k.scancode + ")", keys.containsKey(k.scancode));
@@ -40,6 +36,23 @@ final class KeysTest {
         }
         yes("autofocus has no keypad scancode (279 is past the keypad's 255)", RemoteKey.AUTOFOCUS.scancode == RemoteKey.NONE);
         eq("autofocus is the FOCUS key", 80, RemoteKey.AUTOFOCUS.keyCode);
+    }
+
+    private static Map<Integer, String> layout(String kl) throws IOException {
+        Map<Integer, String> keys = new HashMap<>();
+        for (String line : Files.readAllLines(Paths.get(System.getProperty("lumen.gsi"), kl), StandardCharsets.UTF_8)) {
+            String[] w = line.replaceAll("#.*", "").trim().split("\\s+");
+            if (w.length >= 3 && w[0].equals("key")) keys.put(Integer.parseInt(w[1]), w[2]);
+        }
+        return keys;
+    }
+
+    /** The command 07 of the serial port presses a key: the vendor types its number + 0x104 into the keypad. Another line in the layout would be another key for a home control system. */
+    @Test void theSerialPortPressesTheKeyOfTheStock() throws IOException {
+        String[] keys = {"00 STB_POWER", "08 TV_INPUT", "09 DPAD_UP", "0A DPAD_DOWN", "0B DPAD_RIGHT", "0C DPAD_LEFT", "0D DPAD_CENTER", "0E BACK", "0F SETTINGS", "10 HOME", "11 VOLUME_UP", "12 VOLUME_DOWN",
+                "13 FOCUS", "14 TV_CONTENTS_MENU", "15 VOLUME_MUTE"};
+        Map<Integer, String> keypad = layout("vendors/xgimi/image/keylayout/Vendor_3697_Product_0002.kl");
+        for (String key : keys) eq("07:" + key, key.substring(3), keypad.get(0x104 + Integer.parseInt(key.substring(0, 2), 16)));
     }
 
     @Test void theVendorsKeyService() throws IOException {
