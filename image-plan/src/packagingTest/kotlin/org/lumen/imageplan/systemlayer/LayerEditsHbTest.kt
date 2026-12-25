@@ -231,16 +231,17 @@ usb;line;never
         refuse("a.sha256 says 12ab, and the model 12ac") { word("12ab  a\n", "12ac") }
     },
     "roles" to {
-        val rows = "priv-app/Home/Home.apk:a.home:home priv-app/Plain/Plain.apk:a.plain:plain app/Maybe/Maybe.apk:a.maybe:plain?"
+        val rows = "priv-app/Home/Home.apk:a.home:home priv-app/Plain/Plain.apk:a.plain:plain app/Other/Other.apk:a.other:plain"
         fun ask(rows: String) = run("roles", ".", rows)
         apps["priv-app/Home/Home.apk"] = apk(layerApp("a.home", layerActivity(layerFilter(3, HOME))))
         refuse("no package at priv-app/Plain/Plain.apk") { ask(rows) }
         apps["priv-app/Plain/Plain.apk"] = apk(layerApp("a.plain"))
-        // Only the app with the question mark may be missing, and if it is there it is asked too.
+        refuse("no package at app/Other/Other.apk") { ask(rows) }
+        apps["app/Other/Other.apk"] = apk(layerApp("a.third"))
+        refuse("1 problems, first app/Other/Other.apk") { ask(rows) }
+        apps["app/Other/Other.apk"] = apk(layerApp("a.other"))
         ask(rows)
-        refuse("no package at app/Maybe/Maybe.apk") { ask(rows.removeSuffix("?")) }
-        apps["app/Maybe/Maybe.apk"] = apk(layerApp("a.other"))
-        refuse("1 problems, first app/Maybe/Maybe.apk") { ask(rows) }
+        refuse("roles: app/Other/Other.apk:a.other:plain?") { ask("$rows?") }
     },
 )
 

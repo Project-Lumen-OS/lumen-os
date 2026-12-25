@@ -105,7 +105,7 @@ file	-	etc/init/lumen_model_props.rc	devices/g0130/image/lumen_model_props.rc	-	
 file	-	etc/lumen/blobs.conf	devices/g0130/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/blobs_allow.txt	devices/g0130/image/blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 check	add-on	.	devices/g0130/image/gapps_allow.txt	-	-	-	-	-
-check	roles	.	-	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup priv-app/LumenHome/LumenHome.apk:org.lumen.home:home priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome priv-app/LumenStore/LumenStore.apk:org.lumen.store:nohome priv-app/LumenProjector/LumenProjector.apk:org.lumen.projector:persistent priv-app/LumenInfo/LumenInfo.apk:org.lumen.info:plain?	-	-	-	-
+check	roles	.	-	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup priv-app/LumenHome/LumenHome.apk:org.lumen.home:home priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome priv-app/LumenStore/LumenStore.apk:org.lumen.store:nohome priv-app/LumenProjector/LumenProjector.apk:org.lumen.projector:persistent	-	-	-	-
 check	roles	.	-	priv-app/LumenDsuInstall/LumenDsuInstall.apk:org.lumen.dsuinstall:plain	-	-	-	-
 directory	-	lib/hb_bt	-	-	0755	0	0	u:object_r:system_lib_file:s0
 edit	bluetooth	lib/hb_bt/libbluetooth_jni.so	-	-	0644	0	0	u:object_r:system_lib_file:s0

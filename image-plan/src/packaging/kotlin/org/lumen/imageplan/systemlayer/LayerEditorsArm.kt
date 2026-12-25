@@ -41,12 +41,10 @@ internal object LayerEditorsArm {
 
     /** The text of the row has one place:package:role for every own app. */
     fun roles(call: LayerCall): Map<String, LayerMade> {
-        val named = call.value!!.split(' ').map { text ->
-            val words = text.removeSuffix("?").split(':')
-            LayerRoleRow(words[0], words.getOrElse(1) { "" }, LayerRole.entries.singleOrNull { words.size == 3 && it.word == words[2] } ?: layerRefuse("roles: $text")) to text.endsWith("?")
+        val rows = call.value!!.split(' ').map { text ->
+            val words = text.split(':')
+            LayerRoleRow(words[0], words.getOrElse(1) { "" }, LayerRole.entries.singleOrNull { words.size == 3 && it.word == words[2] } ?: layerRefuse("roles: $text"))
         }
-        // An app with a question mark is not in every image of the recipe.
-        val rows = named.filter { (row, maybe) -> !maybe || row.place in call.apps || row.place in call.paths }.map { it.first }
         val apps = call.paths.filter { LayerPlaces.privileged.matches(it) && it !in call.apps }.associateWith { call.archive(it) } + call.apps
         return answered(LayerEditRoles.problems(rows, apps))
     }
