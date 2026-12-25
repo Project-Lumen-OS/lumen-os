@@ -7,7 +7,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 /**
  * Host test of HdmiLink: the signal status values, the no-picture clock, the
- * game profile gate, the relink decision and the EDID flip, with the 2026-11-14 PS5 incident replayed.
+ * gate of the automatic game mode, the relink decision and the EDID flip, with the 2026-11-14 PS5 incident replayed.
  */
 public final class HdmiLinkTest {
     /** GmpfBase.EDID_* (the wire values of setEdidVersion). */
@@ -84,15 +84,15 @@ public final class HdmiLinkTest {
 
     @Test
     void gameProfileGate() {
-        // game profile gate
+        // the gate of the automatic game mode
         // (signalKnown, hdmiMode): a plausible vendor timing and its HDMI flag; 1280x720p60 DVI is the vendor default
         // of a failed 662 read, an implausible (0x0) reading counts as not known
         check(HdmiLink.gameReady(3, false, false), "stable, signal not read yet");
         check(HdmiLink.gameReady(3, true, true), "stable HDMI 4K60");
-        check(!HdmiLink.gameReady(3, true, false), "stable status but DVI: no game profile");
+        check(!HdmiLink.gameReady(3, true, false), "stable status but DVI: no game mode");
         check(HdmiLink.gameReady(3, false, true), "an implausible reading is ignored");
-        check(!HdmiLink.gameReady(1, true, true), "no picture: no game profile");
-        check(!HdmiLink.gameReady(2, false, false), "unstable: no game profile");
+        check(!HdmiLink.gameReady(1, true, true), "no picture: no game mode");
+        check(!HdmiLink.gameReady(2, false, false), "unstable: no game mode");
         check(HdmiLink.gameReady(HdmiLink.UNKNOWN, false, false), "unread status alone does not block");
         check(HdmiLink.gameReady(HdmiLink.UNKNOWN, true, true), "unread status, HDMI signal");
         check(!HdmiLink.gameReady(HdmiLink.UNKNOWN, true, false), "unread status, DVI: blocked");

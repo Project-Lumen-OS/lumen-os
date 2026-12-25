@@ -70,7 +70,7 @@ public final class HdmiLink {
     }
 
     /**
-     * Game profile: only on a stable HDMI picture. A plausible DVI reading is no console picture (a console in DVI
+     * The automatic game mode: only on a stable HDMI picture. A plausible DVI reading is no console picture (a console in DVI
      * read no EDID, and a failed vendor read gives 1280x720p60 DVI). An unread status alone does not block (the
      * projector may not have the call). {@code signalKnown}: the vendor's timing was read and is plausible;
      * {@code hdmiMode}: that timing is HDMI, not DVI.

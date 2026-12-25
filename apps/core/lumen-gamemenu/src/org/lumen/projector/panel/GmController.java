@@ -25,7 +25,7 @@ final class GmController {
     final boolean first;
     /** What the CEC list says about the device behind the port; replaced while the menu is open (onSource). */
     GmModel.Source source;
-    /** The user marked this input as a console (GameProfile, Projector settings). */
+    /** The user marked this input as a console (GamePrefs, Projector settings). */
     final boolean consolePort;
     /**
      * Name on the card (GmModel.shownName, null = the port), the device's own picture (autoTheme, from source and the

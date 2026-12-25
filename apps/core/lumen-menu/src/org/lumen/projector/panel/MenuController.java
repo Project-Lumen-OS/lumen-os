@@ -256,7 +256,7 @@ public final class MenuController {
         store.refresh();
     }
 
-    /** Re-reads the values only while the menu is on screen (game profile, voice). */
+    /** Re-reads the values only while the menu is on screen (the automatic game mode, voice). */
     public void refreshIfShowing() { if (window.ours()) refresh(); }
 
     /** A row of a Store module has another value now: its tile says so. */

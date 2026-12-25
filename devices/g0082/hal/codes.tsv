@@ -106,7 +106,7 @@ IGmpf	GMPF_SET_ACC_TRIGGER_AK	585	setAccTriggerAK	W=writeBool R=readBool	set	Pro
 IGmpf	GMPF_GET_ACC_TRIGGER_AK	586	getAccTriggerAK	W= R=readBool	get	ProjectorBase	stock vendors/xgimi/hal-tables/gmpf-hidl/z9x-v6.15.62.tsv BpHwGmpf; client GmpfClient
 IGmpf	GMPF_SET_ANG_TRIGGER_AF	587	setAngTriggerAF	W=writeBool R=readBool	set	ProjectorBase	stock vendors/xgimi/hal-tables/gmpf-hidl/z9x-v6.15.62.tsv BpHwGmpf; client GmpfClient
 IGmpf	GMPF_GET_ANG_TRIGGER_AF	588	getAngTriggerAF	W= R=readBool	get	ProjectorBase	stock vendors/xgimi/hal-tables/gmpf-hidl/z9x-v6.15.62.tsv BpHwGmpf; client GmpfClient
-IGmpf	GMPF_GET_SIGNAL_STATUS	592	getSignalStatus	W= R=readInt32	get	ProjectorBase	stock vendors/xgimi/hal-tables/gmpf-hidl/z9x-v6.15.62.tsv BpHwGmpf; client GmpfClient (HdmiRelink, GameProfile: 3 = stable as the stock HDMI player)
+IGmpf	GMPF_GET_SIGNAL_STATUS	592	getSignalStatus	W= R=readInt32	get	ProjectorBase	stock vendors/xgimi/hal-tables/gmpf-hidl/z9x-v6.15.62.tsv BpHwGmpf; client GmpfClient (HdmiRelink, GmpfGameHal: 3 = stable as the stock HDMI player)
 IGmpf	GMPF_GET_EARC_STATUS	619	getEARCStatus	W= R=readInt32	get	ProjectorBase	stock vendors/xgimi/hal-tables/gmpf-hidl/z9x-v6.15.62.tsv BpHwGmpf; client GmpfClient
 IGmpf	GMPF_GET_HDR_TYPE	620	getHdrType	W= R=readInt32	get	ProjectorBase	stock vendors/xgimi/hal-tables/gmpf-hidl/z9x-v6.15.62.tsv BpHwGmpf; client GmpfClient, Z9xGmpfReader
 IGmpf	GMPF_GET_EARC_ENABLE_STATE	632	getEARCEnableState	W= R=readBool	get	ProjectorBase	stock vendors/xgimi/hal-tables/gmpf-hidl/z9x-v6.15.62.tsv BpHwGmpf; client GmpfClient

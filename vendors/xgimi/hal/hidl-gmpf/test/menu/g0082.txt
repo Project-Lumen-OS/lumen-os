@@ -121,8 +121,8 @@ set picture.ai_contrast=on: DONE | g2 288(0, 1) READ
 set picture.ai_contrast=off: DONE | g2 288(0, 0) READ
 set picture.super_res=on: DONE | g2 322(1) READ
 set picture.super_res=off: DONE | g2 322(0) READ
-set picture.ultra120=on: DONE | 192() 193() 696() 161(4) 157() READ
-set picture.ultra120=off: DONE | 161(6) 157() READ
+set picture.ultra120=on: DONE | 192() 193() 696() 161(4) READ
+set picture.ultra120=off: DONE | 161(6) READ
 set picture.pro.reset: DONE | g2 278(0, 0, 2) READ
 set picture.reset: DONE | g2 278(0, 0, 1) READ
 set picture.reset_all: DONE | g2 278(0, -8, 0) READ
@@ -775,7 +775,7 @@ value picture.aspect: 'auto'
 hidden: [game.speed, picture.gamma_index, picture.hdr_mapping]
 notes: game=null, sound.enhancement=null
 set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193() 326()
-set picture.ultra120=on: DONE | 192() 193() 696() 662() 161(4) 157() READ
+set picture.ultra120=on: DONE | 192() 193() 696() 662() 161(4) READ
 set picture.3d=sbs: DONE | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() 662() 190(2) READ
 set picture.aspect=auto: DONE | 696() 665(2) READ
 set picture.aspect=r4_3: DONE | 696() 665(0) READ
@@ -846,7 +846,7 @@ rule picture.noise: lumen_m_ps_game (toast)
 rule picture.noise=off: lumen_m_ps_game (toast)
 rule picture.noise=auto: lumen_m_ps_game (toast)
 set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193() 326()
-set picture.ultra120=on: DONE | 192() 193() 696() 662() 161(4) 157() READ
+set picture.ultra120=on: DONE | 192() 193() 696() 662() 161(4) READ
 set picture.3d=sbs: REFUSED blocked_game note @panel_3d: blocked_game | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() 662() READ
 set picture.aspect=auto: DONE | 696() 665(2) READ
 set picture.aspect=r4_3: DONE | 696() 665(0) READ
@@ -920,7 +920,7 @@ rule picture.noise: lumen_m_ps_game (toast)
 rule picture.noise=off: lumen_m_ps_game (toast)
 rule picture.noise=auto: lumen_m_ps_game (toast)
 set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193()
-set picture.ultra120=on: DONE | 192() 193() 696() 662() 161(4) 157() READ
+set picture.ultra120=on: DONE | 192() 193() 696() 662() 161(4) READ
 set picture.3d=sbs: REFUSED blocked_game note @panel_3d: blocked_game | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() 662() READ
 set picture.aspect=auto: DONE | 696() 665(2) READ
 set picture.aspect=r4_3: DONE | 696() 665(0) READ
@@ -1003,7 +1003,7 @@ signal: HDR
 notes: game=null, sound.enhancement=sound_output_not_ready
 curves: [st2084, manual]
 set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193() 326()
-set picture.ultra120=on: DONE | 192() 193() 696() 662() 161(4) 157() READ
+set picture.ultra120=on: DONE | 192() 193() 696() 662() 161(4) READ
 set picture.3d=sbs: REFUSED rules_not_hdr note @panel_3d: rules_not_hdr | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() 662() READ
 set picture.aspect=auto: DONE | 696() 665(2) READ
 set picture.aspect=r4_3: DONE | 696() 665(0) READ
@@ -1167,6 +1167,7 @@ value picture.cc.color: -
 value picture.cc.hue: -
 value picture.cc.lightness: -
 value picture.cc.saturation: -
+value picture.ultra120: -
 value picture.wb11.blue: -
 value picture.wb11.green: -
 value picture.wb11.level: -

@@ -84,7 +84,7 @@
     "mirroring": {},
     "game.mode": {"options": ["off", "on", "auto"], "ordered": true},
     "game.allm": {"options": ["signal", "device"]},
-    "game.auto_console": {"note": "Lumen: the console rows of the app's own console recognition (core game/GameProfile), where the app has it"},
+    "game.auto_console": {"note": "Lumen: the console rows of the app's own console recognition (core game/GameHold), where the app has it"},
     "game.hfr_consoles": {},
     "game.input_console": {},
     "projection.mode": {"options": ["auto", "table", "ceiling"]},

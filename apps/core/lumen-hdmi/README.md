@@ -27,7 +27,7 @@ from the others.
 
 ## The HDMI link
 
-- `HdmiLink` (plain Java): getSignalStatus 3 = a stable picture, the no-picture clock, the game profile gate, the
+- `HdmiLink` (plain Java): getSignalStatus 3 = a stable picture, the no-picture clock, the gate of the automatic game mode, the
   relink decision and the EDID flip to another stock version and back.
 - `HdmiRelink` (Android): the cable replug made by the projector. While an HDMI port is shown, the vendor signal
   status is read every 2 s; after 10 s without a picture while a CEC source behind the port has reported power on
@@ -51,7 +51,7 @@ from the others.
   XRMService of the Z9X, HB, X50, RS30 and Titan sends the same keys.
 
 The Play 6 installs neither the relink nor the audio keys: nobody has checked its signal status call. The Z9X / HB
-GameProfile asks `HdmiLink.gameReady`.
+GmpfGameHal.link asks `HdmiLink.gameReady` before the game mode starts by itself.
 
 Tests: `./gradlew :lumen-hdmi:check` (docs/TESTING.md), the recorded sessions and CEC traces are in `test/fixtures`.
 

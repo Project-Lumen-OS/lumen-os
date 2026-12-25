@@ -40,6 +40,14 @@ public final class HidlGameTest extends GameDoorsTrace {
         Vendor.STRUCTS.put("157", new int[10]);
     }
 
+    @Override protected void prop(int[] prop) {
+        Vendor.STRUCTS.put("g2 55", prop);
+        Vendor.ANSWERS.put("592", 3);
+        Vendor.ANSWERS.put("192", 1);
+    }
+
+    @Override protected String game(boolean on) { return on ? "g2 57(0)" : "g2 57(1)"; }
+
     @Override protected List<String> sent(List<String> all) {
         List<String> out = new ArrayList<>(all);
         out.removeIf(c -> !SETTERS.matcher(c).matches());

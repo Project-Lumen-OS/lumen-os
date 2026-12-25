@@ -125,7 +125,7 @@ GmTvManager	66	getEARCEnableState	getEarc [Z9X IGmpf 632]
 GmTvManager	75	getDolbyVisionPicMode	getDolbyVisionPicMode [Z9X IGmpf 623, parked there: no Dolby Vision]; read only, signal panel (lumen-signal), shown only while getHdrType says Dolby Vision
 GmTvManager	78	getHdrType	getHdrType [Z9X IGmpf 620]
 GmTvManager	79	getEARCStatus	getEarcStatus (cec/EarcLink): read, stock XRMService SignalChangeReceiver.register (== 3 = eARC linked)
-GmTvManager	106	getSignalStatus	getSignalStatus (source/HdmiRelink, game/GameProfile): read, stock xhplayer InputActivity (== 3 = SignalStable) [Z9X IGmpf 592]
+GmTvManager	106	getSignalStatus	getSignalStatus (source/HdmiRelink, game/GmpfGameHal): read, stock xhplayer InputActivity (== 3 = SignalStable) [Z9X IGmpf 592]
 GmTvManager	112	getHsyPictureModeEnable	getColorOptimization [Z9X IGmpf2 330]
 GmTvManager	113	setTvDynamicContrastEnable	setDynamicContrast [Z9X IGmpf2 329]
 GmTvManager	114	getTvDynamicContrastEnable	getDynamicContrast [Z9X IGmpf2 328]

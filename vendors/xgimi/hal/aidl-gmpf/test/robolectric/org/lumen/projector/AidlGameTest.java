@@ -50,6 +50,13 @@ public final class AidlGameTest extends GameDoorsTrace {
         Vendor.STRUCTS.put("GmTv 38", new int[] {1920, 1080, 0, 1, 6_000});
     }
 
+    @Override protected void prop(int[] prop) {
+        Vendor.STRUCTS.put("Display 148", prop);
+        Vendor.ANSWERS.put("GmTv 106", 3);
+    }
+
+    @Override protected String game(boolean on) { return on ? "Display 146(0)" : "Display 146(1)"; }
+
     @Override protected List<String> sent(List<String> all) {
         List<String> out = new ArrayList<>(all);
         out.removeIf(c -> !SETTERS.matcher(c).matches());

@@ -3,8 +3,11 @@ package org.lumen.projector;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
+import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.provider.Settings;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,25 +15,30 @@ import java.util.List;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.lumen.hdmi.InputWindow;
+import org.lumen.hdmi.TvEvents;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
+import org.lumen.projector.game.GameHold;
 import org.lumen.projector.game.GmpfGame;
 import org.lumen.projector.hal.GmpfBase;
+import org.lumen.projector.panel.AppStore;
 import org.lumen.projector.panel.GameDoors;
 import org.lumen.projector.panel.GameMenuIo;
 import org.lumen.projector.ui.Notify;
 import org.robolectric.util.ReflectionHelpers;
 
 /**
- * A speed of the game mode chosen in the projector menu and in the game menu of a gmpf projector: the vendor is sent the same, the
- * game profile hears that the keystone is the full frame, and the user is told once.
+ * The game mode of a gmpf projector on its real clients. A speed chosen in the projector menu and in the game menu: the vendor is
+ * sent the same, the automatic game mode hears that the keystone is the full frame, and the user is told once. An input with a
+ * console: the vendor is sent the game mode, and its end (GameHoldTest has the evenings).
  */
 public abstract class GameDoorsTrace extends GmpfSession {
     /** Speeds of the vendor. */
     protected static final int BASIC_HFR = 1, TOP_HFR = 2;
-    private static final int GAME_RUNS = 0, MANUAL = 0;
+    private static final int GAME_RUNS = 0, GAME_WAITS = 1, MANUAL = 0, AUTO = 1;
     private ProjectorFeatures menu;
     private GameMenuIo gameMenu;
 
@@ -47,6 +55,12 @@ public abstract class GameDoorsTrace extends GmpfSession {
 
     protected final int[] running(int option) { return new int[] {GAME_RUNS, MANUAL, option}; }
 
+    /** The vendor answers {@code prop} for the game mode of HDMI 1, whose picture is stable. */
+    protected abstract void prop(int[] prop);
+
+    /** The one call that switches the game mode on, or off. */
+    protected abstract String game(boolean on);
+
     @Before public final void doors() {
         ReflectionHelpers.setStaticField(GmpfGame.class, "sWrites", null);
         ReflectionHelpers.setStaticField(GmpfBase.class, "sWrittenOpt", null);
@@ -61,6 +75,10 @@ public abstract class GameDoorsTrace extends GmpfSession {
         ReflectionHelpers.setStaticField(GmpfBase.class, "sWrittenOpt", null);
         Notify.setHeld(false);
         TestWindow.close();
+        ReflectionHelpers.setStaticField(GmpfGame.class, "sHold", null);
+        ReflectionHelpers.<List<?>>getField(InputWindow.get(), "listeners").clear();
+        ReflectionHelpers.<List<?>>getStaticField(TvEvents.class, "SINKS").clear();
+        ReflectionHelpers.<List<?>>getStaticField(AppStore.class, "MODULES").clear();
     }
 
     private void start(int option) {
@@ -97,7 +115,7 @@ public abstract class GameDoorsTrace extends GmpfSession {
     @Test public final void topSpeedIsTheSameFromBothMenus() {
         start(BASIC_HFR);
         assertThat(row("top_speed_hfr")).containsExactlyElementsIn(toTopSpeed()).inOrder();
-        assertWithMessage("the game profile knows of the full frame").that(fullFrame()).isTrue();
+        assertWithMessage("the automatic game mode knows of the full frame").that(fullFrame()).isTrue();
         start(BASIC_HFR);
         assertThat(inTheGameMenu(TOP_HFR)).containsExactlyElementsIn(toTopSpeed()).inOrder();
         assertThat(fullFrame()).isTrue();
@@ -122,6 +140,37 @@ public abstract class GameDoorsTrace extends GmpfSession {
         row("top_speed_hfr");
         assertThat(String.valueOf((CharSequence) ReflectionHelpers.getStaticField(Notify.class, "sHeldTitle"))).isEqualTo("panel_speed_top_note");
         ReflectionHelpers.setStaticField(Notify.class, "sHeldTitle", null);
+    }
+
+    /** The setters in {@code ms}, with the thread of the automatic game mode. */
+    private List<String> evening(GameHold hold, long ms) {
+        SafeHandler own = ReflectionHelpers.getField(ReflectionHelpers.getField(hold, "timer"), "h");
+        for (long t = 0; t < ms; t += 100) {
+            run(100);
+            shadowOf(own.getLooper()).idle();
+            settle();
+        }
+        return sent(order());
+    }
+
+    @Test public final void anInputWithAConsoleGetsTheGameModeAndGivesItBack() {
+        start(BASIC_HFR);
+        prop(new int[] {GAME_WAITS, AUTO, BASIC_HFR});
+        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
+        Settings.Global.putInt(app.getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
+        SharedPreferences file = app.getSharedPreferences("lumen_game", Context.MODE_PRIVATE);
+        file.edit().putBoolean("console_port_1", true).commit();
+        GmpfGame.install(app);
+        GameHold hold = ReflectionHelpers.getStaticField(GmpfGame.class, "sHold");
+        hold.shown(1);
+        assertThat(evening(hold, 5_000)).containsExactly(game(true));
+        assertWithMessage("what the user had").that(file.getInt("prev_state_1", -1)).isEqualTo(2);
+        prop(new int[] {GAME_RUNS, AUTO, BASIC_HFR});
+        assertThat(evening(hold, 10_000)).isEmpty();
+        file.edit().putBoolean("console_port_1", false).putBoolean("auto_console", false).commit();
+        hold.settings();
+        assertThat(evening(hold, 5_000)).containsExactly(game(false));
+        assertThat(file.contains("applied_1")).isFalse();
     }
 
     @Test public final void withoutTheHalTheGameMenuIsAnswered() {

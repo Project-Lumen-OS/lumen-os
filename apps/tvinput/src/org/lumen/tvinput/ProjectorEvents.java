@@ -13,8 +13,8 @@ import org.lumen.system.ProjectorApp;
 /**
  * v6.2: tells the projector app (its game.HdmiEventReceiver, signature permission
  * org.lumen.projector.permission.HDMI_EVENT) when an HDMI port starts or stops being shown through
- * this TIS, and when HDMI-CEC devices come and go, so it can recognise a game console and apply or
- * restore its game profile. One explicit broadcast per change; nothing is sent when the projector app
+ * this TIS, and when HDMI-CEC devices come and go, so it can switch its source and look for a
+ * game console. One explicit broadcast per change; nothing is sent when the projector app
  * does not take it. The projector re-syncs from HdmiStateProvider anyway, so a lost
  * broadcast is harmless. Any thread; never throws.
  *

@@ -182,7 +182,7 @@ public enum FeatureId {
      * other motion levels stay off (org.lumen.aipq.GameOriginalFrame); where the model's motion row has the Original frame
      */
     GAME_NATIVE_FPS("game.native_fps", FeatureKind.TOGGLE),
-    /** the game mode starts by itself when a console is found on the HDMI input (core game/GameProfile); on as it comes */
+    /** the game mode starts by itself when a console is found on the HDMI input (core game/GameHold); on as it comes */
     GAME_AUTO_CONSOLE("game.auto_console", FeatureKind.TOGGLE, Trait.MODULE),
     /** the found console is offered 120 Hz: the game speed goes from Standard to Standard + HFR with the game mode */
     GAME_HFR_CONSOLES("game.hfr_consoles", FeatureKind.TOGGLE, Trait.MODULE),
