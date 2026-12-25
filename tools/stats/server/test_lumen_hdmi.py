@@ -278,7 +278,9 @@ class T(unittest.TestCase):
         st = ls.Store(os.path.join(self.tmp, "stats.db"), b"salt")
         srv = ThreadingHTTPServer(("127.0.0.1", 0), ls.make_handler(st, ls.RateLimit(), ls.Geo(""), None, self.h))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
-        sock = os.path.join(self.tmp, "hdmi.sock")
+        place = tempfile.mkdtemp(prefix="hdmi.", dir="/tmp")      # the path of a socket has at most 107 bytes
+        self.addCleanup(shutil.rmtree, place)
+        sock = os.path.join(place, "s")
         us = lh.serve_status(sock, self.h.store)
         try:
             url = "http://127.0.0.1:%d/lumen/v1/hdmi" % srv.server_address[1]

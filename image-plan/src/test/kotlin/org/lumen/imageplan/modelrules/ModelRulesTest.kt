@@ -1,0 +1,259 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.imageplan.modelrules
+
+import org.lumen.imageplan.profile.ModelTree
+
+// Two projectors of a made-up vendor. The first one can be installed for good and its stock has been read, the second one is only started live. Every case plants one fault into sound
+// files and wants it named, and nothing else.
+
+private const val ONE = "devices/one001"
+private const val TWO = "devices/two001"
+private const val KEYS = "vendors/v/keylayout"
+private const val TABLE = "image-plan/policy/services.tsv"
+private const val PLAN = "image-plan/layer/plans/one001.tsv"
+private const val LIVE = "image-plan/layer/plans/two001.tsv"
+private const val FACTS = "$ONE/research/stock_v101.tsv"
+private const val HASH = "1111111111111111111111111111111111111111"
+
+private val installed = listOf("etc/init/lumen_gapps_addon.rc", "etc/lumen/lumen_gapps_addon.sh", "etc/lumen/gapps_allow.txt", "etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml", "etc/init/lumen_escape.rc", "etc/lumen/lumen_escape.sh",
+    "etc/init/lumen_ota.rc", "etc/lumen/lumen_ota.sh", "etc/lumen/ota_gate.conf", "etc/lumen/lumen_dsu_install.sh")
+private val everywhere = listOf("file\t-\tetc/init/log.rc\tapps/log/log.rc\t-", "file\t-\tetc/lumen/log.sh\tapps/log/log.sh\t-")
+private val remotes = listOf("Vendor_000d_Product_3841.kl", "Vendor_3697_Product_0001.kl").map { "file\t-\tproduct/usr/keylayout/$it\t$KEYS/$it\t-" }
+private fun plan(model: String, vararg flags: String, rows: List<String>) = ("layer-plan\t2\nmodel\t$model\n" + flags.joinToString("") { "flag\t$it\n" } + "operation\tby\tpath\tsource\tvalue\tmode\tuid\tgid\tlabel\n" + (everywhere + remotes + rows).joinToString("") { "$it\t-\t0\t0\t-\n" })
+
+private val profile = """
+    [facts]
+    code = 'ONE001'
+    [device]
+    models = 'ONE001'
+    vendor = 'v'
+    vendor_firmware = 'v1.0.1 v1.0.2'
+    install_flow = 'over-usb'
+    apps = 'LumenHome LumenMiracast LumenWifiP2pOverlay'
+    product = 'Product_one'
+    phone_remote = '205 v2.5'
+    gmpf_hash = 'one'
+    [cast]
+    airplay = '1'
+    miracast = '1'
+    [catalog]
+    restore_file = 'ONE.bin'
+    restore_files = 'v1.0.1:5:https://x/a/ONE.bin v1.0.2:5:https://x/b/ONE.bin'
+    restore_stock = 'ONE001:v1.0.1>v1.0.1,v1.0.2>v1.0.2'
+    [installer]
+    profile = 'one001'
+    [wallcolor]
+    type = '3'
+    ambient_light = 'false'
+    camera = 'CameraType 5, 1280x720'
+    [release]
+    decision = 'OPEN'
+    install = ['ONE001 v1.0.1 live', 'ONE001 v1.0.2 refuse nobody has it']
+""".trimIndent() + "\n"
+
+private val menu = """{"features": {"mirroring": {}, "settings.casting": {}, "picture.mode": {"options": ["ai", "movie", "dv_bright", "dv_dark"]}, "picture.memc": {"options": ["off", "original"]}, "picture.anti_rbe": {}, "picture.keep_contrast": {},
+    "picture.dynamic_contrast": {}, "picture.dv_screen.size": {}, "zoom": {}, "eye": {"options": ["off", "on"]}, "hdmi.edid": {"options": ["hdmi_1_4", "hdmi_2_0"]}}, "game_menu": {"enabled": true, "items": ["hfr"], "vrr_top_speed": true}}"""
+
+private val facts = """
+    # what somebody has read
+    fact	fingerprint	V/Product_one/one:14/X/v1.0.1:user/keys	getprop
+    fact	gmpf_hash	$HASH	the library
+    fact	vcontrol	v2.5 205	the package
+    fact	product	Product_one	system.ini
+    fact	restore_bin	ONE.bin	system.ini
+    fact	vendor_remotes	000d:3841	remote.txt
+    fact	vrr_top_speed	true	feature.xml
+    tree	picture_modes	node	ai movie	the list
+    tree	memc	node	off original	the list
+    tree	absent	picture.iris	the tree
+    feature	real_cinema_mode	1	feature.xml
+    feature	support_dolby_vision	true	feature.xml
+    feature	support_optical_zoom	true	feature.xml
+    feature	support_hfr	true	feature.xml
+    feature	support_imax	true	feature.xml
+    feature	support_human_detect_type	1	feature.xml
+    feature	support_human_detect_source_type	4	feature.xml
+    feature	edid_2_version_val	1	feature.xml
+    feature	support_wall_color_adjust_type	3	feature.xml
+    hw	hdmi_map	1:2,2:0	tvconfig.db
+    hw	camera_type	5	camera.ini
+""".trimIndent().replace(Regex("(?m)^ +"), "") + "\n"
+
+private val sound: Map<String, String> = mapOf(
+    "$ONE/model.toml" to profile, "$ONE/menu.json" to menu, FACTS to facts,
+    "$ONE/research/stock_v102.tsv" to "fact\tfingerprint\tV/Product_one/one:14/X/v1.0.2:user/keys\tgetprop\n",
+    "$ONE/signal.tsv" to "item\tcall\nhdmi_format\tbridge ports=1:2,2:0\nimax\tx\ndv_mode\tx\nhgig\tx\n", "$ONE/signal.model.tsv" to "-hgig\tx\n",
+    "$TWO/model.toml" to "[device]\nmodels = 'TWO001'\nvendor = 'v'\nvendor_firmware = 'v2.0.1'\ninstall_flow = 'live'\napps = 'LumenMiracast LumenWifiP2pOverlay'\n[cast]\nairplay = '1'\nmiracast = '1'\n[release]\ndecision = 'LIVE'\n",
+    "$TWO/menu.json" to "{\"features\": {\"mirroring\": {}, \"settings.casting\": {}}}",
+    "devices/_menu/stock_anti_rbe.tsv" to "# model code tree node key state evidence modes\none001\tONE001\ta\tyes\ttrue\topen\tx\tno\ntwo001\tTWO001\tb\tyes\t-\topen\tx\tno\n",
+    "devices/_menu/stock_pq_hold.tsv" to "ONE001\tv1.0.1\tyes\tno\tno\tx\n", "devices/_menu/stock_nodes.tsv" to "picture.mode:ai\timage_ai\tx\nzoom\tzoom_and_move zoom_and_shift\tx\n",
+    "vendors/v/remotes/remotes.tsv" to "id\tkind\tvid_pid\tstock\tlumen_kl\nrc\tble_remote\t000d:3841\tONE001,TWO001\t1\nir\tir\t3697:0001\tONE001\t1\nold\tble_remote\t-\tONE001\t0\n",
+    "$KEYS/Vendor_000d_Product_3841.kl" to "# notes\nkey 113\tSTB_POWER WAKE  # XGIMI: KPPOWER (BT)\nkey 127 TV_MEDIA_CONTEXT_MENU  # XGIMI: MENU = the gear held\nkey 66 SETTINGS  # XGIMI: MOVE_HOME; the gear\nkey 103 DPAD_UP\n",
+    "$KEYS/Vendor_3697_Product_0001.kl" to "key 116\tWAKEUP  # XGIMI: POWER, sent by the vendor\nkey 75 STB_POWER WAKE  # XGIMI: DORMANCY\n",
+    "image-plan/layer/parts/every_image.tsv" to "layer-recipe\t2\nwhen\toperation\tby\tpath\n" + everywhere.joinToString("") { "*\t$it\n" }, "image-plan/layer/parts/every_image_end.tsv" to "layer-recipe\t2\n",
+    PLAN to plan("one001", "ota", rows = installed.map { "file\t-\t$it\tmade/x\t-" } + listOf("directory\t-\tetc/empty_dir\t-\t-", "remove\t-\t.\timage/away.txt\t-", "check\tmodel-props\t.\t$ONE/image/a_model_props.tsv,$ONE/image/a_model_prop_one.txt,$ONE/image/a_model_props.rc\t-", "file\t-\tetc/init/props.rc\t$ONE/image/a_model_props.rc\t-")),
+    LIVE to plan("two001", "liveonly", rows = listOf("directory\t-\tetc/empty_dir\t-\t-")),
+    "image/away.txt" to "app/Calendar\npriv-app/framework\n", "apps/log/log.sh" to "", "$ONE/image/a_model_prop_one.txt" to "a.b=1\n",
+    "$ONE/image/a_model_props.tsv" to "ONE001\tv1.0.1\ta_model_prop_one.txt\t${"0".repeat(64)}\tD1\trule\n",
+    "apps/log/log.rc" to """
+        # exec -- /nothing
+        on post-fs-data
+            exec u:r:su:s0 root root -- /system/bin/sh \
+                /system/etc/lumen/log.sh count
+            mount none /system/etc/empty_dir /vendor/x bind
+        on property:a.b=1
+            start gone /system/etc/of/another/image
+        service log /system/bin/sh /system/etc/lumen/log.sh
+            oom_score_adjust 800
+        service drawer /system/bin/drawer
+            oneshot
+        service once /system/bin/sh /system/etc/lumen/log.sh once
+            oneshot
+        service verifier /system/bin/verifier
+        on zygote-start
+            exec_start verifier
+    """.trimIndent() + "\n",
+    TABLE to "init-services\t1\nkind\tname\tplace\twhy\nlasting\tlog\t800\tthe log\nstock\tdrawer\t-\tof the vendor\nshort\tonce\t-\tends\nshort\tverifier\t-\tends\ncommand\t/system/bin/sh /system/etc/lumen/log.sh count\t-\tends\n",
+).let { all ->
+    // The init file is made by the program that the rule asks.
+    val made = org.lumen.imageplan.systemlayer.LayerModelProps.rc("a_model_props.tsv", all.getValue("$ONE/image/a_model_props.tsv").encodeToByteArray(), mapOf("a_model_prop_one.txt" to all.getValue("$ONE/image/a_model_prop_one.txt").encodeToByteArray()))
+    all + ("$ONE/image/a_model_props.rc" to made.decodeToString())
+}
+
+private class Fake(private val hash: String? = HASH, private val rainbow: Boolean = true) : AppFirmware {
+    override fun hash(code: String, stock: String) = hash
+    override fun offered(row: String, code: String, stock: String) = rainbow
+}
+
+private fun faults(change: Map<String, String?>, firmware: AppFirmware): List<String> {
+    val files = (sound + change).filterValues { it != null }.mapValues { it.value!! }
+    val list = { folder: String -> files.keys.filter { it.startsWith("$folder/") }.map { it.removePrefix("$folder/").substringBefore('/') }.distinct() }
+    return ModelRules(ModelTree(files::get).models(listOf("one001", "two001")), files::get, list, firmware).faults()
+}
+
+/** With this [change] every one of the [problems] is named, and nothing else. */
+private fun named(vararg problems: String, change: Map<String, String?> = emptyMap(), firmware: AppFirmware = Fake()) = faults(change, firmware).let { found ->
+    check(problems.all { problem -> found.any { problem in it } } && found.all { line -> problems.any { it in line } }) { "expected ${problems.asList()}\ngot ${found.joinToString("\n")}" }
+}
+private fun with(name: String, old: String, new: String) = sound.getValue(name).let { text -> check(old in text) { "no $old in $name" }; mapOf(name to text.replaceFirst(old, new)) }
+
+private val cases = linkedMapOf<String, () -> Unit>(
+    "sound" to { named() },
+    "files of an image" to {
+        named("one001: apps/log/log.rc names /system/etc/empty_dir, and no row", change = with(PLAN, "directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/other\t-\t-"))
+        for (name in installed.dropLast(1)) named("one001: it can be installed for good and has no $name", change = with(PLAN, "\t$name\t", "\tetc/x\t"))
+        named("two001: the image has no etc/lumen/log.sh from apps/log/log.sh", "log.rc names /system/etc/lumen/log.sh", change = with(LIVE, everywhere[1], "line\t-\tx\t-\t-"))
+        named("one001: the image has no etc/init/log.rc from apps/log/log.rc", change = with(PLAN, "apps/log/log.rc", "made/log.rc"))
+        for (name in listOf("etc/lumen/ota_gate.conf", "etc/security/otacerts.zip", "bin/bootctl", "etc/init/lumen_ota.rc", "app/LumenUpdater/LumenUpdater.apk"))
+            named("two001: it is only started from Lumen OS Live and has $name", change = with(LIVE, "directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/empty_dir\t-\t-\t-\t0\t0\t-\nfile\t-\t$name\tmade/x\t-"))
+        named("one001: it takes compiled files of the framework away: framework/oat/arm/services.odex", change = mapOf("image/away.txt" to "framework/oat/arm/services.odex\n"))
+        named("one001: it takes compiled files of the framework away: framework/oat", change = with(PLAN, "remove\t-\t.", "remove\t-\tframework/oat"))
+        named("$PLAN: no plan", change = mapOf(PLAN to "layer-plan\t2\n"))
+    },
+    "properties of the stock model" to {
+        named("a_model_props.rc: not the one that a_model_props.tsv makes", change = with("$ONE/image/a_model_prop_one.txt", "a.b=1", "a.b=2"))
+        named("$ONE/image/a_model_props.tsv has no row for ONE001 on v1.0.2", change = with("$ONE/model.toml", "refuse nobody has it", "live"))
+        named("one001: the image does not have $ONE/image/a_model_props.rc", change = with(PLAN, "file\t-\tetc/init/props.rc\t$ONE", "file\t-\tetc/init/props.rc\tmade"))
+    },
+    "services" to {
+        val rc = "apps/log/log.rc"
+        val adjust = "    oom_score_adjust 800\n"
+        named("the service log runs as long as the projector: $TABLE says 800, and the file nothing", change = with(rc, adjust, ""))
+        named("the service log runs as long as the projector: $TABLE says 800, and the file -1000", change = with(rc, adjust, "    oom_score_adjust -1000\n"))
+        named("init has no option oom_score_adj", "the file nothing", change = with(rc, adjust, "    oom_score_adj 800\n"))
+        named("says oom_score_adjust 2 times", change = with(rc, adjust, adjust + adjust))
+        for (value in listOf("1001", "high", "800 900")) named("oom_score_adjust is one number between -1000 and 1000", "runs as long", change = with(rc, "adjust 800", "adjust $value").takeIf { value != "800 900" } ?: with(TABLE, "log\t800", "log\t900") + with(rc, "adjust 800", "adjust 800 900"))
+        named("the service drawer is the one of the stock", change = with(rc, "service drawer /system/bin/drawer\n", "service drawer /system/bin/drawer\n    oom_score_adjust 0\n"))
+        named("the service once ends by itself", change = with(rc, "log.sh once\n    oneshot", "log.sh once\n    user root"))
+        named("the service verifier ends by itself", change = with(rc, "exec_start verifier", "start log"))
+        named("the service more has no row in $TABLE", change = with(rc, "service drawer", "service more /system/bin/more\nservice drawer"))
+        named("runs \"/system/bin/sh /system/etc/lumen/log.sh watch\", which has no row", "no image has /system/bin/sh /system/etc/lumen/log.sh count any more", change = with(rc, "log.sh count", "log.sh watch"))
+        named("$TABLE: no image has gone any more", change = with(TABLE, "short\tonce", "short\tgone\t-\tends\nshort\tonce"))
+        named("$TABLE: once is there twice", change = with(TABLE, "short\tonce", "short\tonce\t-\tends\nshort\tonce"))
+        named("$TABLE: not a table of the format 1", change = with(TABLE, "lasting\tlog\t800", "lasting\tlog\t-"))
+    },
+    "buttons" to {
+        val (rc, ir) = "Vendor_000d_Product_3841.kl" to "Vendor_3697_Product_0001.kl"
+        fun both(what: String, change: Map<String, String?>) = named("one001: $what", "two001: $what", change = change)
+        both("$rc: button 127 (MENU) is the gear held and makes ALL_APPS", with("$KEYS/$rc", "TV_MEDIA_CONTEXT_MENU", "ALL_APPS"))
+        both("$rc: button 66 (MOVE_HOME) is the gear and makes HOME", with("$KEYS/$rc", "SETTINGS", "HOME"))
+        both("$rc: button 113 (KPPOWER) is a power button and makes SLEEP", with("$KEYS/$rc", "STB_POWER WAKE", "SLEEP"))
+        both("$rc: button 113 (KPPOWER) does not wake", with("$KEYS/$rc", "STB_POWER WAKE", "STB_POWER"))
+        both("$ir: button 75 (DORMANCY) is the power key of the system, and a short press of that does nothing", with("$KEYS/$ir", "STB_POWER WAKE", "POWER WAKE"))
+        named("two001: $ir: button 75 (DORMANCY) is the power key of the system", change = with("$KEYS/$ir", "STB_POWER WAKE", "POWER WAKE") + ("$ONE/overlays/framework/res/values/config.xml" to "<integer name=\"config_shortPressOnPowerBehavior\">1</integer>"))
+        both("$ir: key 116 is STB_POWER. The vendor presses it after every sleep", with("$KEYS/$ir", "WAKEUP", "STB_POWER WAKE"))
+        named("two001: no key layout $rc", change = with(LIVE, remotes[0], "line\t-\tx\t-\t-"))
+        // The edit of the Play 6 gives the key back to the user.
+        named(change = with(PLAN, "directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/empty_dir\t-\t-\t-\t0\t0\t-\nedit\tresume-key\tproduct/usr/keylayout\t-\tplay6"))
+    },
+    "screen of a phone" to {
+        named("two001: [device] apps has no LumenWifiP2pOverlay", change = with("$TWO/model.toml", " LumenWifiP2pOverlay", ""))
+        named("two001: [cast] miracast is not '1'", change = with("$TWO/model.toml", "miracast = '1'", "miracast = '0'"))
+        named("two001: the menu has no row settings.casting", change = with("$TWO/menu.json", "settings.casting", "settings.other"))
+    },
+    "tables of the stock" to {
+        val table = "devices/_menu/stock_anti_rbe.tsv"
+        named("one001: the row picture.anti_rbe is there, and its stock has no such thing", "GmpfFirmware offers picture.anti_rbe on ONE001 v1.0.1", "GmpfFirmware offers picture.anti_rbe on ONE001 v1.0.2", change = with(table, "yes\ttrue", "no\t-"))
+        named("GmpfFirmware does not offer picture.anti_rbe on ONE001 v1.0.1", "GmpfFirmware does not offer picture.anti_rbe on ONE001 v1.0.2", firmware = Fake(rainbow = false))
+        named("one001: the row picture.anti_rbe_mode is missing, and its stock has it", change = with(table, "x\tno", "x\tyes"))
+        named("one001: $table has no row for ONE001", "GmpfFirmware", "picture.anti_rbe is there", change = with(table, "ONE001", "ONE009"), firmware = Fake(rainbow = false).let { Fake() })
+        named("hal/model_features.tsv hides ANTI_RBE on ONE001", change = mapOf("$ONE/hal/model_features.tsv" to "# code\toff\nONE001\tBOOST ANTI_RBE\n"))
+        named("$table: there is no model gone", change = with(table, "two001\t", "gone\tGONE\ta\tno\t-\topen\tx\tno\ntwo001\t"))
+        val hold = "devices/_menu/stock_pq_hold.tsv"
+        named("the row picture.keep_contrast is there, and its stock has no such thing (stock_pq_hold.tsv)", change = with(hold, "\tyes\t", "\tunread\t"))
+        named("two001: the row picture.keep_contrast is there, and its stock has no such thing (it is of", change = with("$TWO/menu.json", "\"mirroring\": {}", "\"mirroring\": {}, \"picture.keep_contrast\": {}"))
+        named("stock_pq_hold.tsv has no row for ONE001", "stock_pq_hold.tsv: no model has the code ONE009", change = with(hold, "ONE001", "ONE009"))
+    },
+    "profile against the stock" to {
+        named("[device] vendor_firmware is [v1.0.1, v1.0.2], and the stock says [v1.0.1]", change = mapOf("$ONE/research/stock_v102.tsv" to null))
+        named("[device] product is Product_one, and the stock says Product_two", change = with(FACTS, "product\tProduct_one", "product\tProduct_two"))
+        named("[device] phone_remote is [205, v2.5], and the stock says [206, v2.5]", change = with(FACTS, "v2.5 205", "v2.5 206"))
+        named("the hash that the app expects on ONE001 v1.0.1 is null", firmware = Fake(hash = null))
+        named("remotes.tsv does not say that the stock of ONE001 has the remote 000d:3842", change = with(FACTS, "000d:3841", "000d:3842"))
+        named("[catalog] restore_file is ONE.bin, and the stock says TWO.bin", "restore_files: v1.0.1:5:https://x/a/ONE.bin is not TWO.bin", "restore_files: v1.0.2:5:https://x/b/ONE.bin is not TWO.bin", change = with(FACTS, "restore_bin\tONE.bin", "restore_bin\tTWO.bin"))
+        named("restore_files: v1.0.3:5:https://x/b/ONE.bin is not ONE.bin of a stock", "goes back to v1.0.2, which has no file", change = with("$ONE/model.toml", "v1.0.2:5", "v1.0.3:5"))
+        named("[catalog] restore_stock of ONE001 is [v1.0.1], and the stock says [v1.0.1, v1.0.2]", change = with("$ONE/model.toml", ",v1.0.2>v1.0.2", ""))
+        named("$FACTS: \"facts a b c\" is no kind, key, value and evidence", change = with(FACTS, "# what", "facts\ta\tb\tc\n# what"))
+    },
+    "menu against the stock" to {
+        named("the choice of picture.mode is [ai, movie], and the stock says [ai, sport]", change = with(FACTS, "ai movie", "ai sport"))
+        named("the row picture.iris is there, and the settings of its stock have no such node", change = with("$ONE/menu.json", "\"zoom\": {}", "\"zoom\": {}, \"picture.iris\": {}"))
+        named("the row zoom is there, and its stock has no such thing (support_optical_zoom)", change = with(FACTS, "support_optical_zoom\ttrue", "support_optical_zoom\tfalse"))
+        named("the row eye.elder_color is missing, and its stock has it", change = with(FACTS, "feature\tsupport_hfr", "feature\tsupport_elder_color\ttrue\tx\nfeature\tsupport_hfr"))
+        named("dv_bright of picture.mode is there", "dv_dark of picture.mode is there", "the row picture.dv_screen.size is there", "dv_mode of the signal panel is there", change = with(FACTS, "support_dolby_vision\ttrue", "support_dolby_vision\tfalse"))
+        named("hfr of the game menu is missing", change = with("$ONE/menu.json", "[\"hfr\"]", "[]"))
+        named("vrr_top_speed of the game menu is true, and the stock says false", change = with(FACTS, "vrr_top_speed\ttrue", "vrr_top_speed\tfalse"))
+        named("hgig of the signal panel is there", change = mapOf("$ONE/signal.model.tsv" to null))
+        named("the ports of the signal panel is 1:2,2:0, and the stock says 1:1,2:0", change = with(FACTS, "1:2,2:0", "1:1,2:0"))
+        named("the row eye is there, and its stock has no such thing", change = with(FACTS, "source_type\t4", "source_type\t0"))
+        named("a [device] person_detector is missing", change = with(FACTS, "source_type\t4", "source_type\t2"))
+        named("the choice of hdmi.edid is [hdmi_1_4]", change = with("$ONE/menu.json", ", \"hdmi_2_0\"", ""))
+        named("Boost is there, and its stock has no such thing", change = with("$ONE/menu.json", "\"zoom\": {}", "\"zoom\": {}, \"boost\": {}"))
+        named("[wallcolor] type is 3, and the stock says 5", change = with(FACTS, "adjust_type\t3", "adjust_type\t5"))
+        named("[wallcolor] camera is not of the CameraType 6", change = with(FACTS, "camera_type\t5", "camera_type\t6"))
+    },
+    "settings of the stock against those of the first model" to {
+        val more = "diff\tzoom_and_shift\tstock only\tx\ndiff\timage_ai\tZ9X only\tx\n"
+        fun tree(rows: String) = with(FACTS, "tree\tabsent", rows + "tree\tabsent")
+        named("picture.mode:ai is there, and the settings of its stock have no image_ai", change = tree(more))
+        named(change = tree("diff\tzoom_and_shift\tstock only\tx\ndiff\tzoom_and_move\tZ9X only\tx\n"))
+        named("nothing is said about the node smart_wall", change = tree("diff\tsmart_wall\tstock only\tx\n"))
+        named(change = tree("diff\tsmart_wall\tstock only\tx\ngap\tsmart_wall\tnot shown\tx\n"))
+    },
+    "tables of a HIDL interface" to {
+        val stock = "vendors/v/tables/one.tsv"
+        fun said(table: String, hash: String) = with(FACTS, "tree\tabsent", "fact\thal_table\t$table\tx\nfact\tgmpf_lib64\tabc\tx\ntree\tabsent") + mapOf("$ONE/hal/codes.from" to "calls\tx\nstock\tIGmpf\t$stock\tBp\n", stock to "# sha256 $hash\n")
+        named(change = said(stock, "abc"))
+        named("$stock was not read from the library of its stock", change = said(stock, "abd"))
+        named("the tables of hal/codes.from is [$stock], and the stock says [other.tsv]", change = said("other.tsv", "abc"))
+    },
+)
+
+/** Arguments: the names of the cases, or all. */
+fun main(args: Array<String>) {
+    require(args.size == 1)
+    val asked = if (args[0] == "all") cases.keys else args[0].split(',').toSet().also { require(cases.keys.containsAll(it)) { "unknown case ${it - cases.keys}" } }
+    val wrong = cases.filterKeys { it in asked }.mapNotNull { (name, case) -> try { case(); null } catch (wrong: Exception) { "$name: ${wrong.message}" } }
+    check(wrong.isEmpty()) { wrong.joinToString("\n") }
+    println("MODEL RULES cases=${asked.size} neutral files and no real model")
+}

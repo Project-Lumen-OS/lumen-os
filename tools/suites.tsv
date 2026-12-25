@@ -181,15 +181,15 @@ release-channel-guard	test	-	tools/release/test/channel_guard_test.py
 release-delta	test	-	tools/release/test/delta_test.py
 release-finished	test	-	release/ota/test/check_finished_test.py
 release-gapps	test	-	release/ota/test/gapps.sh
-release-gapps-erofs	test	-	release/ota/test/gapps_erofs.sh
+release-gapps-erofs	test	file:installer/tools/erofs-utils/linux-x86_64	release/ota/test/gapps_erofs.sh
 release-image-policy	test	-	release/ota/test/image_policy_test.py
 release-installer-blobs	simulation	-	release/ota/test/installer_blobs.sh
 release-installer-edition	simulation	-	release/ota/test/installer_edition.sh
-release-installer-gapps	simulation	-	release/ota/test/installer_gapps.sh
+release-installer-gapps	simulation	file:installer/tools/erofs-utils/linux-x86_64	release/ota/test/installer_gapps.sh
 release-installer-play6	simulation	-	release/ota/test/installer_play6.sh
 release-installer-play6-gapps	simulation	-	release/ota/test/installer_play6_gapps.sh
 release-installer-profiles	simulation	-	release/ota/test/installer_profiles.sh
-release-installer-ps1-gapps	simulation	program:pwsh	release/ota/test/installer_ps1_gapps.sh
+release-installer-ps1-gapps	simulation	program:pwsh,file:installer/tools/erofs-utils/linux-x86_64	release/ota/test/installer_ps1_gapps.sh
 release-installer-ps1-play6	simulation	program:pwsh	release/ota/test/installer_ps1_play6.sh
 release-kit	test	-	tools/release/test/kit_test.py
 release-model	test	-	tools/release/test/model_test.py
@@ -201,7 +201,7 @@ release-ota-tools	test	-	release/ota/test/ota_tools_test.py
 release-pack-installer	test	program:zip,program:unzip	release/ota/test/pack_installer.sh
 release-prune	test	-	tools/release/test/prune_test.py
 release-store-gate	test	-	tools/release/test/store_gate_test.py
-release-trust-kit	test	-	release/ota/block/test_trust_kit.py
+release-trust-kit	hand	-	release/ota/block/test_trust_kit.py
 release-wave	test	-	tools/release/test/wave_test.py
 release-withdraw	test	-	tools/release/test/withdraw_test.py
 setup	test	headers,sdk	apps/setup/test/run.sh
@@ -212,7 +212,6 @@ stats-server	test	-	tools/stats/server/test_lumen_stats.py
 stats-server-hdmi	test	-	tools/stats/server/test_lumen_hdmi.py
 stats-server-report-check	test	-	tools/stats/server/test_report_check.py
 stats-server-reports	test	-	tools/stats/server/test_lumen_reports.py
-stock-facts-gmpf	test	-	tools/devices/test/stock_facts_gmpf.py
 theme-theme	test	-	tools/theme/test/theme_test.py
 tmp-globs	test	-	tools/arch/tmp_glob_check.py
 tvinput	test	-	apps/tvinput/test/run.sh

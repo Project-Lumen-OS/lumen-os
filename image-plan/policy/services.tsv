@@ -1,0 +1,48 @@
+init-services	1
+kind	name	place	why
+lasting	lumen_logkeep	800	the persistent log keeper (logcat, dmesg, awk children): the first thing to go under memory pressure, before Home (600), a visible app or a persistent process (-700 / -800); init restarts it and it resumes from its last kept line
+lasting	lumen_nui_fifo	-1000	the NUI fifo reader: without it the vendor's gmpf_main blocks in open() (eye protection, native UI steps); a tiny shell
+lasting	lumen_nui_hold	-1000	the second fifo holder while lumen_nui_fifo restarts (gmpf_main does not ignore SIGPIPE)
+lasting	lumen_gmsprops_checkin	-1000	the check-in of the Google sign-in helper: asleep for most of the uptime, every buffer has a fixed size and it asks for no memory; init does not start it again, so a kill would leave a sign-in that Google has refused as it is until the next boot
+stock	nativeui	-	the X50 eye-protection drawer, the stock nativeui.rc service as it is (no line, init's default); oneshot, so a kill would lose the eye-follow mask for the whole boot
+short	lumen_report	-	a problem report on request: collect, answer, remove the files after the ack (60 s at most)
+short	lumen_hdmirx	-	one HDMI receiver readout per request, a bounded wait
+short	lumen_edid	-	one EDID bridge step per request (stock copy, bind or unbind of a few small files)
+short	lumen_kmod	-	one kernel module request of Lumen Core (a few insmod / rmmod, a 1 s settle), then it exits
+short	lumen_nodes	-	one node request of Lumen Core (a few node writes or properties), then it exits
+short	lumen_core_watch	-	the Lumen Core watchdog after each boot: ends within its 10 minute window (a rollback or a confirmation)
+short	lumen_dsu_check	-	Lumen OS Live install step on request
+short	lumen_dsu_install	-	Lumen OS Live install step on request
+short	lumen_dsu_reboot	-	Lumen OS Live install step on request
+short	x50-logsize-main	-	one logcat -G call
+short	x50-logsize-system	-	one logcat -G call
+short	x50-logsize-crash	-	one logcat -G call
+short	lumen_ota_info	-	OTA gate step, one call
+short	lumen_ota_decide	-	OTA gate step, one call
+short	lumen_ota_health	-	OTA gate step, one call
+short	lumen_ota_mark	-	OTA gate step, one call
+short	lumen_ota_watch	-	only while an update is pending: ends at boot_completed or its deadline (840 s at most)
+short	lumen_ota_finish	-	the updater's last install step on request: copies the last-copy partitions into the other half (two tries each, every read or write bounded by a timeout), answers, exits
+short	lumen_ota_next	-	Lumen OS Live's reinstall request on request: writes one small file in /metadata, answers, exits
+short	update_verifier	-	exec_start at zygote-start: the boot waits for it
+short	lumen_rescue_ok	-	marks the boot good once
+short	lumen_bootinfo	-	copies three boot values once
+short	lumen_diag	-	the base boot logger: ends 15 min after the start once healthy, 60 min at most
+short	lumen_earlylog	-	diag images: 400 rounds (about an hour), then it exits
+short	lumen_escape	-	ends at boot_completed or after 15 min awake (back to stock, or the last step of the model)
+short	lumen_gapps	-	Play 6 one-time step
+short	lumen_recovery	-	Play 6 one-time step
+command	/system/bin/sh /system/etc/xgimi/lumen_poweroff.sh	-	exec at a real power-off: init waits for it
+command	/vendor/bin/modprobe -d /vendor/lib/modules pwm-mt5896.ko	-	exec: loads one kernel module, init waits
+command	/system/bin/sh /system/etc/lumen/lumen_ota.sh count	-	exec at post-fs-data: counts the boot try, init waits
+command	/system/bin/sh /system/etc/lumen/lumen_carry.sh load	-	exec at post-fs-data: puts the carried XGIMI picture store in place once (well under 1 MiB) before the vendor opens it, init waits
+command	/system/bin/sh /system/etc/lumen/lumen_carry.sh choice	-	exec at post-fs-data: reads the statistics choice once (one 64-byte block of misc, zeroed after a hit, and one small /metadata file), sets one persist prop; no wait or loop, init waits
+command	/system/bin/sh /system/etc/lumen/lumen_carry.sh apply	-	exec_background at boot completed: writes the carried Android settings once (settings put), then ends
+command	/system/bin/sh /system/etc/lumen/lumen_migrate.sh	-	exec at post-fs-data: moves the state saved under the old names once per build (lumen_legacy_names.tsv), init waits
+command	/system/bin/sh /system/etc/lumen/lumen_wbtable.sh	-	exec at post-fs-data: copies the unit's laser tables once, init waits
+command	/system/bin/sh /system/etc/lumen/lumen_rescue.sh count	-	exec at post-fs-data: counts the boot try, init waits
+command	/system/bin/sh /system/etc/lumen/lumen_blobs.sh	-	exec at post-fs-data: binds the unit's own files, init waits
+command	/system/bin/sh /system/etc/lumen/lumen_gapps_addon.sh	-	exec at post-fs-data: binds the Google apps, init waits
+command	/system/bin/lumen_gmsprops apply	-	exec_background when Google services are found or not: sets the wrap property of the listed Google processes and stops the ones that run without it, one pass over /proc, then ends
+command	/system/bin/lumen_gmsprops restart	-	exec_background when its switch changes: the same pass, then ends
+command	/system/bin/device_config put hdmi_control enable_numeric_soundbar_volume_ui_on_tv false default	-	exec_background at boot completed: stores one DeviceConfig default (lumen_device_config.rc), then ends

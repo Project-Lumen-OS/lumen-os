@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.imageplan.modelrules
+
+import org.lumen.imageplan.Json
+import org.lumen.imageplan.ProjectorMenu
+import org.lumen.imageplan.PyText
+import org.lumen.imageplan.profile.AppTables
+import org.lumen.imageplan.profile.ModelMenus
+import org.lumen.imageplan.profile.TreeModel
+
+/** The finished menu of a model. */
+internal class Menu(text: String) {
+    private val of = (Json.parse(text.encodeToByteArray()) as Json.Table).of
+    private val features = (of["features"] as? Json.Table)?.of.orEmpty()
+    private val game = (of["game_menu"] as? Json.Table)?.of.orEmpty()
+    operator fun contains(row: String) = row in features
+    /** The choices of a row, none if the menu does not have it. */
+    fun options(row: String): List<String> = words((features[row] as? Json.Table)?.of?.get("options"))
+    val gameItems: List<String> get() = words(game["items"])
+    val topSpeedOnly: Boolean get() = game["vrr_top_speed"] == Json.Word("true")
+    private fun words(value: Json?): List<String> = (value as? Json.Row)?.of.orEmpty().filterIsInstance<Json.Text>().map { it.of }
+}
+
+/**
+ * What somebody has read in the official firmware of a model, `stock.tsv` and `research/stock_v*.tsv` in its folder and in those of its families: kind, key, value, evidence.
+ * A `fact` is about the model or about one firmware, a `tree` or `node` about the settings app of the stock, a `diff` about a node that the Z9X has not, a `gap` is a node that
+ * Lumen does not offer and says so, `feature` is a line of its feature.xml and `hw` one of its hardware files.
+ */
+internal class StockFacts(files: RuleFiles, model: TreeModel) {
+    private class Fact(val kind: String, val key: String, val values: List<String>)
+
+    /** One file about one firmware, or what is not said about a certain one. The nearest folder comes first. */
+    private val documents: List<List<Fact>> = files.folders(model).flatMap { folder -> listOf("$folder/stock.tsv").filter { files.text(it) != null } + files.all(folder, "research").filter { it.substringAfterLast('/').run { startsWith("stock_v") && endsWith(".tsv") } } }
+        .map { name -> files.rows(name).map { row -> if (row.size < 3 || row[0] !in kinds) throw RuleBroken("$name: \"${row.joinToString(" ")}\" is no kind, key, value and evidence") else Fact(row[0], row[1], row.drop(2)) } }
+    private val all = documents.flatten()
+
+    val none: Boolean get() = all.isEmpty()
+    fun first(kind: String, key: String): String? = all.firstOrNull { it.kind == kind && it.key == key }?.values?.first()
+    fun fact(key: String): String? = first("fact", key)
+    /** The second value of a node of the settings app, which has its choices. */
+    fun choices(tree: String): List<String>? = all.firstOrNull { it.kind == "tree" && it.key == tree }?.values?.getOrNull(1)?.let(PyText::words)
+    fun values(kind: String, key: String): List<String> = all.filter { it.kind == kind && it.key == key }.map { it.values.first() }
+    fun keys(kind: String, value: String? = null): Set<String> = all.filter { it.kind == kind && (value == null || it.values.first() == value) }.map { it.key }.toSet()
+
+    /** The facts about each firmware by its version. */
+    val firmware: Map<String, Map<String, String>> = documents.mapNotNull { rows ->
+        val facts = rows.filter { it.kind == "fact" }.associate { it.key to it.values.first() }
+        facts["fingerprint"]?.let { it.split('/')[4].substringBefore(':') to facts }
+    }.toMap() + values("fact", "firmware").associateWith { emptyMap() }
+
+    private companion object { val kinds = setOf("fact", "tree", "node", "diff", "gap", "feature", "hw") }
+}
+
+/**
+ * A menu shows what the stock of the model has, and says of everything else why it is off. Every rule ties a piece of the profile to a fact, so a row that the stock does not have and
+ * one that got lost are both found. A model without facts of its own is asked by the tables in devices/_menu alone.
+ */
+internal class StockRules(private val files: RuleFiles, private val menus: ModelMenus, private val firmware: AppFirmware) {
+    private class Line(val row: List<String>) { operator fun get(at: Int) = row.getOrElse(at) { "" } }
+
+    /** The rainbow reduction by model and code, whether the stock keeps its contrast for each input and picture mode by code, and the nodes of the settings app behind a row. */
+    private val rainbow by lazy { files.rows("$TABLES/stock_anti_rbe.tsv").map(::Line).groupBy { it[0] } }
+    private val contrast by lazy { files.rows("$TABLES/stock_pq_hold.tsv").associate { it[0] to it[2] } }
+    private val nodes by lazy { files.rows("$TABLES/stock_nodes.tsv").map { it[0] to PyText.words(it[1]) } }
+
+    fun faults(model: TreeModel): List<String> {
+        // Without a menu nobody has read the stock of the model yet.
+        val shown = menus.of(model)?.on ?: return emptyList()
+        val menu = Menu(ProjectorMenu.text("devices/${model.id}/menu.json") { files.need(it).encodeToByteArray() })
+        val facts = StockFacts(files, model)
+        return (casting(model, shown) + rainbow(model, menu) + contrast(model, menu) + if (facts.none) emptyList() else profile(model, facts) + restore(model, facts) + choices(facts, menu) + tree(facts, menu) + features(model, facts, menu)).map { "${model.id}: $it" }
+    }
+
+    /** To be asked behind all models. */
+    fun unused(models: List<TreeModel>): List<String> = (rainbow.keys - models.map { it.id }.toSet()).map { "$TABLES/stock_anti_rbe.tsv: there is no model $it" } + (contrast.keys - models.flatMap { it.codes }.toSet()).map { "$TABLES/stock_pq_hold.tsv: no model has the code $it" }
+
+    private fun same(what: String, profile: Any?, stock: Any?): List<String> = if (profile == stock) emptyList() else listOf("$what is $profile, and the stock says $stock")
+    private fun shown(what: String, has: Boolean, stock: Boolean, why: String): List<String> = if (has == stock) emptyList() else listOf("$what is ${if (has) "there, and its stock has no such thing" else "missing, and its stock has it"} ($why)")
+
+    /** Every model has both receivers for the screen of a phone. That of Android is part of the image, the one of Apple comes from the Store. */
+    private fun casting(model: TreeModel, rows: Set<String>): List<String> = listOf("LumenMiracast", "LumenWifiP2pOverlay").filter { it !in PyText.words(model.need(TreeModel.DEVICE, "apps")) }.map { "[device] apps has no $it, so no phone can show its screen" } +
+        listOf("airplay", "miracast").filter { model["cast", it] != "1" }.map { "[cast] $it is not '1'" } + listOf("mirroring", "settings.casting").filter { it !in rows }.map { "the menu has no row $it" }
+
+    private fun rainbow(model: TreeModel, menu: Menu): List<String> {
+        val rows = rainbow[model.id].orEmpty()
+        val lost = model.codes.filter { code -> rows.none { it[1] == code } }.map { "$TABLES/stock_anti_rbe.tsv has no row for $it" }
+        // Stock shows the switch only with both: the node in the tree of its settings and the line in its feature.xml.
+        val has = rows.associate { it[1] to (it[3] == "yes" && it[4] == "true") }
+        val modes = rows.any { it[7] == "yes" }
+        val own = files.text("devices/${model.id}/hal/model_features.tsv")?.let { files.rows("devices/${model.id}/hal/model_features.tsv") }?.associate { it[0] to PyText.words(it.getOrElse(1) { "" }) }
+        val hidden = own?.let { table -> has.filter { (code, stock) -> (ANTI in table[code].orEmpty()) == stock }.map { (code, stock) -> "hal/model_features.tsv ${if (stock) "hides" else "does not hide"} $ANTI on $code" } }.orEmpty()
+        val calls = if (model[TreeModel.DEVICE, AppTables.GMPF_HASH] == null) emptyList() else has.filterKeys { it in model.codes }.flatMap { (code, stock) -> stocks(model).filter { firmware.offered(RAINBOW, code, it) != stock }.map { "GmpfFirmware ${if (stock) "does not offer" else "offers"} $RAINBOW on $code $it" } }
+        return lost + shown("the row $RAINBOW", RAINBOW in menu, has.values.any { it }, "stock_anti_rbe.tsv") + shown("the row ${RAINBOW}_mode", "${RAINBOW}_mode" in menu, modes, "stock_anti_rbe.tsv") + hidden + calls
+    }
+
+    /** Lumen offers one value for all only where the stock keeps a value for each input and picture mode. */
+    private fun contrast(model: TreeModel, menu: Menu): List<String> {
+        if (model[TreeModel.DEVICE, AppTables.GMPF_HASH] == null) return shown("the row $CONTRAST", CONTRAST in menu, false, "it is of the MT9681 projectors")
+        return model.codes.flatMap { code ->
+            val stock = contrast[code] ?: return@flatMap listOf("$TABLES/stock_pq_hold.tsv has no row for $code")
+            shown("the row $CONTRAST", CONTRAST in menu, stock == "yes" && held.any { it in menu }, "stock_pq_hold.tsv")
+        }
+    }
+
+    private fun stocks(model: TreeModel): List<String> = PyText.words(model.need(TreeModel.DEVICE, "vendor_firmware"))
+
+    private fun profile(model: TreeModel, facts: StockFacts): List<String> {
+        val stocks = stocks(model)
+        val remotes = files.rows("vendors/${model.need(TreeModel.DEVICE, "vendor")}/remotes/remotes.tsv")
+        val head = remotes.first()
+        val voice = facts.fact("vendor_remotes")?.let(PyText::words).orEmpty().filter { id -> remotes.none { it[head.indexOf("vid_pid")] == id && it[head.indexOf("stock")].split(',').containsAll(model.codes) } }
+        // The version name comes first in the package of the stock.
+        val phone = facts.firmware[stocks.first()]?.get("vcontrol")?.let { PyText.words(it).take(2).reversed() }
+        val table = files.nearest(model, "hal/codes.from")?.let(files::rows)?.filter { it[0] == "stock" }?.map { it[2] }?.toSet()
+        return same("[device] vendor_firmware", stocks.sorted(), facts.firmware.keys.sorted()) + (facts.fact("code")?.let { if (it in model.codes) emptyList() else listOf("[device] models has no $it, whose stock was read") }.orEmpty()) +
+            (facts.fact("product")?.let { same("[device] product", model[TreeModel.DEVICE, "product"], it) }.orEmpty()) + voice.map { "remotes.tsv does not say that the stock of ${model.codes.joinToString(" ")} has the remote $it" } +
+            (phone?.let { same("[device] phone_remote", PyText.words(model[TreeModel.DEVICE, "phone_remote"].orEmpty()).take(2), it) }.orEmpty()) +
+            facts.firmware.flatMap { (stock, said) -> said["gmpf_hash"]?.let { hash -> model.codes.flatMap { same("the hash that the app expects on $it $stock", firmware.hash(it, stock), hash) } }.orEmpty() } +
+            (if (table == null) emptyList() else same("the tables of hal/codes.from", table, facts.fact("hal_table")?.let { PyText.words(it).toSet() }) +
+                table.filter { name -> facts.fact("gmpf_lib64").let { it == null || "sha256 $it" !in files.need(name).take(2000) } }.map { "$it was not read from the library of its stock" })
+    }
+
+    /** The way back to the stock: one file of the vendor for each version, with the name that this projector takes. */
+    private fun restore(model: TreeModel, facts: StockFacts): List<String> {
+        val name = facts.fact("update_bin") ?: facts.fact("restore_bin") ?: return emptyList()
+        if (model["catalog", "restore_file"] == null) return emptyList()
+        val stocks = stocks(model)
+        val offered = PyText.words(model["catalog", "restore_files"].orEmpty()).map { it.split(':', limit = 3) }
+        val wrong = offered.filter { it.size != 3 || it[0] !in stocks || !it[2].endsWith("/$name") || facts.fact("folder")?.let { folder -> folder in it[2] } == false }
+        val ways = PyText.words(model["catalog", "restore_stock"].orEmpty()).associate { way -> way.substringBefore(':') to way.substringAfter(':').split(',').associate { it.substringBefore('>') to it.substringAfter('>') } }
+        return same("[catalog] restore_file", model["catalog", "restore_file"], name) + wrong.map { "[catalog] restore_files: ${it.joinToString(":")} is not $name of a stock of this model" } +
+            model.codes.flatMap { code -> same("[catalog] restore_stock of $code", ways[code]?.keys?.sorted(), stocks.sorted()) + ways[code].orEmpty().values.filter { to -> offered.none { it[0] == to } }.map { "[catalog] restore_stock of $code goes back to $it, which has no file" } }
+    }
+
+    private fun choices(facts: StockFacts, menu: Menu): List<String> = listOf("iris" to "picture.iris", "memc" to "picture.memc", "color_temp" to "picture.color_temp", "picture_modes" to "picture.mode").flatMap { (tree, row) ->
+        // The Dolby Vision pair is in the list only while Dolby Vision plays, and has nodes of its own.
+        facts.choices(tree)?.let { stock -> same("the choice of $row", menu.options(row).filter { it != "dv_bright" && it != "dv_dark" }, stock) }.orEmpty()
+    } + facts.values("tree", "absent").filter { it in menu }.map { "the row $it is there, and the settings of its stock have no such node" }
+
+    /** Against the settings of the Z9X, whose nodes are in stock_nodes.tsv. */
+    private fun tree(facts: StockFacts, menu: Menu): List<String> {
+        val (more, less) = facts.keys("diff", "stock only") to facts.keys("diff", "Z9X only")
+        if (more.isEmpty() && less.isEmpty()) return emptyList()
+        val shown = nodes.filter { (what, _) -> what.substringBefore(':') in menu && (':' !in what || what.substringAfter(':') in menu.options(what.substringBefore(':'))) }
+        return shown.filter { (_, any) -> any.none { it in more || it !in less } }.map { (what, any) -> "$what is there, and the settings of its stock have no ${any.joinToString(" or ")}" } +
+            (more - nodes.flatMap { it.second }.toSet() - facts.keys("gap")).map { "nothing is said about the node $it of its stock: offer it, or write it down as a gap" }
+    }
+
+    private fun features(model: TreeModel, facts: StockFacts, menu: Menu): List<String> {
+        if (facts.keys("feature").isEmpty() || facts.keys("tree").isEmpty()) return emptyList()
+        fun said(key: String) = facts.first("feature", key) ?: "-"
+        fun on(key: String) = said(key) in setOf("true", "1")
+        val signal = signal(model)
+        val rows = listOf("support_elder_color" to "eye.elder_color", "support_dolby_vision" to "picture.dv_screen.size", "support_optical_zoom" to "zoom", "support_pantilt_type" to "zoom.move").flatMap { (key, row) -> shown("the row $row", row in menu, on(key), key) }
+        val options = listOf(Triple("support_dolby_vision", "picture.mode", "dv_bright"), Triple("support_dolby_vision", "picture.mode", "dv_dark"), Triple("support_dts_vx_effect", "sound.enhancement", "dts_vx"), Triple("support_spdif", "sound.output", "spdif"))
+            .flatMap { (key, row, option) -> shown("$option of $row", option in menu.options(row), on(key), key) }
+        val lines = listOf("support_filmmaker" to "filmmaker", "support_imax" to "imax", "support_amd_free_sync_premium" to "freesync", "hgig_mode" to "hgig", "support_dolby_vision" to "dv_mode").flatMap { (key, item) -> shown("$item of the signal panel", item in signal, on(key), key) }
+        // Each version of the stock can say it in another way, and the menu keeps the strictest for a unit whose own file cannot be read.
+        val speed = on(SPEED) || facts.firmware.values.any { it["vrr_top_speed"] in setOf("true", "1") }
+        val detector = said("support_human_detect_source_type")
+        val eye = if (detector == "0") shown("the row eye", "eye" in menu, false, "support_human_detect_source_type") else if (said("support_human_detect_type") == "1") same("the choice of eye", menu.options("eye"), listOf("off", "on")) else emptyList()
+        return rows + options + lines + eye + shown("the original frame of picture.memc", "original" in menu.options("picture.memc"), said("real_cinema_mode") !in setOf("-", "0", "false"), "real_cinema_mode") +
+            shown("hfr of the game menu", "hfr" in menu.gameItems, on("support_hfr"), "support_hfr") + same("vrr_top_speed of the game menu", menu.topSpeedOnly, speed) +
+            (if (said("support_brightness_boost") in setOf("0", "-")) shown("Boost", "boost" in menu || "boost" in menu.options("picture.mode"), false, "support_brightness_boost") else emptyList()) +
+            (if (said("edid_2_version_val") == "1") same("the choice of hdmi.edid", menu.options("hdmi.edid"), listOf("hdmi_1_4", "hdmi_2_0")) else emptyList()) +
+            shown("a [device] person_detector", model[TreeModel.DEVICE, "person_detector"] != null, detector !in setOf("0", "4"), "support_human_detect_source_type") +
+            (facts.first("hw", "hdmi_map")?.let { same("the ports of the signal panel", ports.find(signal["hdmi_format"].orEmpty())?.groupValues?.get(1), it) }.orEmpty()) + wall(model, facts, ::said)
+    }
+
+    private fun wall(model: TreeModel, facts: StockFacts, said: (String) -> String): List<String> = same("[wallcolor] type", model["wallcolor", "type"], said("support_wall_color_adjust_type")) +
+        same("[wallcolor] ambient_light", model["wallcolor", "ambient_light"], said("support_ambient_light").replace("-", "false")) +
+        (facts.first("hw", "camera_type")?.let { type -> if (model["wallcolor", "camera"].orEmpty().startsWith("CameraType $type,")) emptyList() else listOf("[wallcolor] camera is not of the CameraType $type of its stock") }.orEmpty())
+
+    /** The lines of the signal panel with their second cell. The own table of a model takes one away with a minus. */
+    private fun signal(model: TreeModel): Map<String, String> = listOfNotNull(files.nearest(model, "signal.tsv"), files.nearest(model, "signal.model.tsv")).flatMap(files::rows).filter { it[0] != "item" }
+        .fold(emptyMap()) { rows, row -> if (row[0].startsWith("-")) rows - row[0].drop(1) else rows + (row[0] to row.getOrElse(1) { "" }) }
+
+    private companion object {
+        const val TABLES = "devices/_menu"
+        const val RAINBOW = "picture.anti_rbe"
+        const val ANTI = "ANTI_RBE"
+        const val CONTRAST = "picture.keep_contrast"
+        const val SPEED = "support_vrr_only_at_top_speed"
+        val held = listOf("picture.ai_contrast", "picture.dynamic_black", "picture.db_page", "picture.local_contrast", "picture.dynamic_contrast")
+        val ports = Regex("ports=([0-9:,]+)")
+    }
+}

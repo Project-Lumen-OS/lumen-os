@@ -1,3 +1,9 @@
+import org.lumen.gradle.suite.SuiteKind.PACKAGING
+import org.lumen.gradle.suite.SuiteRun
+import org.lumen.gradle.suite.suites
+
+buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
+
 // What a model is stands in devices/<model>/model.toml and in the files of its families, see devices/README.md. The tables of this module about every model are made of them.
 val profileClasses = files(layout.buildDirectory.file("classes/plan.jar"), requireNotNull(gradle.gradleHomeDir).resolve("lib/kotlin-stdlib-2.4.10.jar"))
 
@@ -27,7 +33,7 @@ tasks.register<JavaExec>("modelFiles") {
 // With the word above the tables are written before anything reads them.
 tasks.named { it in setOf("validateRegistryInputs", "reviewedReport", "layerReport", "matrixCheck", "assembleApps") }.configureEach { mustRunAfter("modelTables") }
 
-// Which menu rows only some firmwares have is known to the app alone, so the matrix asks its classes. They are plain Java.
+// Which menu rows only some firmwares have, and which hash they answer, is known to the app alone, so the matrix and the rules ask its classes. They are plain Java.
 val firmwareRows = tasks.register<JavaCompile>("firmwareRows") {
     val classes = listOf("GmpfFirmware", "GmpfHash", "GmpfModel", "GmpfModels", "HashRule")
     source = fileTree(projectDir.resolveSibling("vendors/xgimi/modules/lumen-hal/src")) { include(classes.map { "org/lumen/hal/$it.java" }) }
@@ -43,4 +49,26 @@ tasks.register<JavaExec>("featureMatrix") {
     mainClass.set("org.lumen.imageplan.profile.FeatureMatrixKt")
     maxHeapSize = "256m"
     args(projectDir.parentFile, layout.buildDirectory.dir("reports/matrix").get().asFile)
+}
+// What has to hold for every model, whichever recipe and menu it has. See ModelRules.kt.
+tasks.register<JavaExec>("modelRules") {
+    group = "verification"
+    description = "Ask the plan, the init services, the key layouts and the menu of every model what no table and no finished image can show: a file that a plan forgets, a service without its place " +
+        "in the memory order, a power button that sleeps again, a row of the menu that the stock of the model does not have."
+    dependsOn("compileImagePlan")
+    classpath = files(profileClasses, firmwareRows)
+    mainClass.set("org.lumen.imageplan.modelrules.ModelRulesKt")
+    maxHeapSize = "256m"
+    args(projectDir.parentFile)
+}
+suites.add("modelRulesTest", PACKAGING, "org.lumen.imageplan.modelrules.ModelRulesTestKt")
+tasks.register<SuiteRun>("modelRulesTest") {
+    group = "verification"
+    description = "Plant one fault after another into the files of made-up models, and require that the rules name it (-PmodelRulesCase=id,id)."
+    dependsOn("compilePlanTests")
+    val selection = providers.gradleProperty("modelRulesCase").orElse("all")
+    classpath = files(layout.buildDirectory.file("classes/plan.jar"), layout.buildDirectory.file("classes/check.jar"), requireNotNull(gradle.gradleHomeDir).resolve("lib/kotlin-stdlib-2.4.10.jar"))
+    mainClass.set("org.lumen.imageplan.modelrules.ModelRulesTestKt")
+    maxHeapSize = "128m"
+    takes(listOf(selection.get()))
 }
