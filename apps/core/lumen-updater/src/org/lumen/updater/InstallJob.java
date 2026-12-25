@@ -166,8 +166,8 @@ final class InstallJob {
                 break;
             case FULL:
                 // the delta did not fit this system: the full package of the same build is the offer now
+                st.clearPending();                     // first: the waiting worker ends the service once the state moves
                 if (Newest.deltaFailed(st, "update_engine code " + code, UpdateState.AVAILABLE)) {
-                    st.clearPending();
                     Ota.setBusy(c, false, "idle");
                     break;
                 }
