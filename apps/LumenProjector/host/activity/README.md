@@ -24,7 +24,7 @@ A menu that shows the row of a part that the app does not have, or the other way
 The text below predates the move: a class it
 names is in one of the two folders.
 
-The gear-key menu of Lumen OS on the XGIMI X50 Ultra (G0111), with the stock focus and keystone functions, plus the
+The projector app of Lumen OS on the XGIMI X50 Ultra (G0111), with the stock focus and keystone functions, plus the
 remote pairing of t10 (package `org.lumen.x50.remote`, merged from the former X50Remote app; `RemoteBridge` is its
 API). X50 image only (`ro.lumen.device=g0111`, model G0111). Design as apps/LumenProjector and apps/eyeguard: one HAL
 transport (`Gmpf`), an allow list by interface + method name with the X50 codes, host tests that refuse anything not
@@ -70,26 +70,16 @@ auto keystone or a lens move without a page has them.
   `setMotionACalEnable(false)` and `temporarySwitchTrigger(2, true)` if it was paused (vendor false = "Not available").
 
 **t15 (fixes from the t14 live test, the design notes; host-tested, not yet seen live).**
-- Row layout: the title takes the room the value leaves (two lines at most), the value is one line of at most 160 dp
-  ending in an ellipsis; the HDMI-only rows say "HDMI only" (LumenProjector `panel_tile_hdmi_only` texts) and the remote
-  row "Looking for the remote…" (LumenProjector `remote_pair_searching`). t14: a long value squeezed the HDMI titles into
-  a one-letter column and made the remote row half the screen tall. The pages no longer clip the focused row's scale.
-- Manual focus from the menu: the menu stays open under the overlay (stock consumer X50: newsettings closes its menu
-  only on commercial units, `FocusViewModel` MANUAL_FOCUS + `isCommercial`), and the pill sits centred in the picture
-  left of the 400 dp panel (stock SystemUI `FocusAdjust.showFocusAdjust` from newsettings moves its arrows 600 px in).
 - Corner keystone from the menu: BACK (its UP, stock `KeyStoneWind.onKey` -> `hideKstWind`) reopens the menu on the
-  corner row; stock's KeyStoneWind is a window over the still open menu. From elsewhere BACK returns to what was below.
+  keystone page; stock's KeyStoneWind is a window over the still open menu. From elsewhere BACK returns to what was below.
 - `TvFocus.button` lets the focused 1.04 scale draw past the parent's padding (parent and grandparent: no clip to
-  padding / children, scroll containers keep theirs); same code in LumenEyeGuard and LumenDsuInstall (t14 live: the eye
-  cover button's left edge was cut).
+  padding / children, scroll containers keep theirs); same code in LumenDsuInstall.
 
 **t14 picture page (host-tested, not yet seen working live; the design notes).** Rows in the X50 stock
 order (settings tree `res raw/settings_tree_product_dianapro`: `image_mode_4_state`, then `image_mode_setting`):
 - Picture mode: the modes the X50 stock lists for SDR / HDR / HDR10 pictures (Home, apps, HDMI), with the tree's own
   ids: AI 10 (the factory default), sport 9, soft 24, Filmmaker 27, ISF day 38, ISF night 39, colour accuracy 29,
-  office 25. t15: OK (or RIGHT) on the row opens the list as the stock sub-page (the list in the panel, the current mode
-  marked and focused; a current mode outside the list, e.g. performance, is listed last; BACK returns without a change);
-  t14's blind LEFT / RIGHT walk is gone. A pick = stock `PictureRepository.setImageMode`: 34(0) read, nothing sent if
+  office 25. A pick = stock `PictureRepository.setImageMode`: 34(0) read, nothing sent if
   equal, `GmTvManager.setPictureMode(0, id)` (33), then 34 read back until it reports the new mode (up to 8 reads 150 ms
   apart: t14 live showed the old mode once right after a change, "29 twice"). Performance (stock overheating warning +
   brightness boost), IMAX, HDR Vivid and the Dolby modes are not offered.
@@ -120,23 +110,29 @@ Plain-Java rules `HdmiRules`, `HdmiSequences`, `HdmiHal`; tests `test/org/lumen/
 steps, keystone, lens, Ambient, app keys, sound mode, remote low battery).
 
 Gear key: the remote's gear (BT scan code 66, IR 192) is `KEYCODE_SETTINGS` in the Lumen key layouts
-(the design notes 2). the X50 family's framework RRO (`LumenPowerOverlay`) routes it as a global key to `KeyReceiver`, which opens
-`MenuActivity`; over the eye-protection cover of LumenEyeGuard (`org.lumen.x50.eyeguard`) it opens on the eye-protection
-row (short or long press), so a switched-off protection can always be switched on again (t13 live: the gear was
-refused there and the unit was stuck). The menu is a translucent plain activity, never an overlay window: the black
-cover stays visible under it and comes on top of it whenever detection is not armed. When the activity in front cannot
-be read the menu does not open (fail closed).
+(the design notes 2). the X50 family's framework RRO (`LumenPowerOverlay`) routes it as a global key to `KeyReceiver`, which
+opens the shared quick menu (apps/core/lumen-menu) in a translucent activity, never an overlay window: the black cover of
+LumenEyeGuard comes on top of it whenever detection is not armed.
 
-Eye switch (t14): the stock confirm dialog first, the call after the answer (`Menu.eyeAfter`). Stock newsettings
-`MoreRepository.setHumanDetectOnOff(false)` sends off (61 + `persist.sys.humandetect.enable`) before its dialog, "close"
-sends off again after 300 ms, "cancel" / Back / any other dismiss turn it back on. Same end states here, but nothing is
-sent before the answer (one call instead of off then on again, no gap while the dialog is up). Off is stock: the
-dialog warns that the picture no longer dims when someone is in front of the lens, and after "Turn off" the picture
-stays on (LumenEyeGuard covers nothing while 62 reads off; the old "Off. The picture stays dark" card and its "Turn on
-eye protection" button are gone, 2026-11-15). At boot `App.followEyeSwitch` reads 62
-and makes this system's `persist.sys.humandetect.enable` follow it (it lives in each system's /data and goes stale).
-Dialogs, buttons and short notices use `TvFocus` colours (dark card, accent + white outline focus); the system text
-toast and the DeviceDefault dialog buttons of this image drew white text on a light fill (t13 live).
+## Over the eye protection
+
+`EyeCover` is the one rule about LumenEyeGuard's windows (`org.lumen.x50.eyeguard`, the cover and the window for somebody near
+the lens). While one of them is in front, the gear key (short or held) opens the eye card and no other key, tile, request, page
+or layer of this app opens anything: Source, voice, the app keys and the screensaver would hide the cover, and light would come
+out until LumenEyeGuard puts it back. When the app in front cannot be read, nothing opens at all, the card included (fail
+closed). The windows of this app are looked through, so the card itself or a page that is just starting never counts as the app
+in front. The power key goes on as always.
+
+`EyeCard` (in `EyeCardActivity`, translucent: the cover stays started under it) is the way out of a cover: the switch, and on the
+X50 and TITAN models the modes. It reads 62 (and 127), asks the question of the menu row (`Mt9681Features.question`) and sends
+the calls of that row (`X50EyeRows`) after the answer. Stock newsettings `MoreRepository.setHumanDetectOnOff(false)` sends off
+(61 + `persist.sys.humandetect.enable`) before its dialog, "close" sends off again after 300 ms, "cancel" / Back / any other
+dismiss turn it back on. Same end states here, but nothing is sent before the answer (one call instead of off then on again, no
+gap while the dialog is up). After "Turn off" the picture stays on, as stock (LumenEyeGuard covers nothing while 62 reads off).
+The card also opens on MIRA and AURA, whose menu has no row of the eye protection.
+
+At boot `App.followEyeSwitch` reads 62 and makes this system's `persist.sys.humandetect.enable` follow it (it lives in each
+system's /data and goes stale).
 
 ## Stock vs LumenProjector
 
@@ -200,7 +196,8 @@ The texts are the shared ones (strings_speed.xml). No new call (allow list 68).
 
 ## Tests
 
-`sh test/run.sh` (ProjectorTest: sequences with a fake HAL, menu, eye priority; HdmiAudioTest: the HDMI / sound port). The allow list
+`sh test/run.sh` (ProjectorTest: sequences with a fake HAL; HdmiAudioTest: the HDMI / sound port), `./gradlew :LumenProjector:check`
+(EyeCoverTest, KeyReceiverTest and EyeCardTest: what opens over the eye protection and what the card sends). The allow list
 against the code table of every firmware: `./gradlew :image-plan:appRules`, and `dexRules` on the classes,
 `sh devices/g0111/test/x50_menu_apk_check_test.sh` (MENU_APP of hal_apps.json against the built APK).
 

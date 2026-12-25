@@ -1,0 +1,3 @@
+- X50, TITAN, RS30, MIRA, AURA and Dangbei S9 Ultra Max: the gear key over the eye protection window opens a small card with one question, turn eye protection off or leave it, and on the X50 and TITAN the modes too. The old settings menu that came up there is gone.
+- The same projectors: while the eye protection covers the picture, no other key of the remote opens anything. The Source, voice, app and screensaver keys opened their page over it, and light came out for about two seconds. The power key works as before.
+- Checked by tests, not yet on a projector.

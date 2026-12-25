@@ -73,7 +73,8 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   no restart of the projector (a user report). The restart card comes only for 3 stops within 10 min, or when the
   program is not running steadily 42 s (30 s start + 12 s steady) after its last stop; a calm card already shown is
   told again with the new reason (`Detector.Track.notSteady`, `Guard`).
-  The cover has no button. The gear key over it opens LumenProjector's menu on its eye-protection row.
+  The cover has no button. The gear key over it opens the eye card of LumenProjector (`EyeCardActivity`:
+  the switch with the stock question, on the X50 and TITAN the modes too); its rule `EyeCover` keeps everything else shut.
 - The blank ends when detection is ARMED with the drawer OK, or protection is switched off, on 2 consecutive checks
   (1 s polls): the cover goes, a blank notice still on screen is closed. A later NOT_ARMED blanks again and tells again.
 - Watches `sys.lumen.nui`, `init.svc.nativeui` and `sys.boot_completed` every second (`Watch`). The drawer is usable
@@ -93,7 +94,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   same row). An image of the family on another model keeps the cover up (`ForeignBlank`); on any other image the app is idle.
 
 The switch and mode are written only by the user's own explicit choice in LumenProjector's menu rows (stock confirm
-dialogs), never as a side effect of a safety action.
+dialogs) and the eye card over the cover, never as a side effect of a safety action.
 
 ## Build and test
 
