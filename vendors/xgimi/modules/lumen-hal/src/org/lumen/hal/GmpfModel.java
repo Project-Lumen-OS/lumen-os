@@ -90,31 +90,6 @@ public enum GmpfModel {
         return HashRule.NONE;
     }
 
-    /**
-     * The Flagship editions of the RS30 3.5 line (vendors/xgimi/lines/rs30-flagship), then MORE: one XGIMI build with one
-     * settings tree and one pq database (the G0169 xgimiconfig links its feature.xml and xgimipq.db to the G0155 files,
-     * the G0171 files are the G0155 ones). A new array on every call.
-     */
-    public static GmpfModel[] rs30Flagship(GmpfModel... more) {
-        GmpfModel[] line = {RS30_ULTRA_MAX, RS30_PRO_FLAGSHIP, RS30_ULTRA_FLAGSHIP};
-        GmpfModel[] all = java.util.Arrays.copyOf(line, line.length + more.length);
-        System.arraycopy(more, 0, all, line.length, more.length);
-        return all;
-    }
-
-    /**
-     * The rows of these models (ro.boot.xgimi.modelname codes), in the order given: a per-model table of an app names
-     * its models by code, as the registry does. A code no row has throws. A new array on every call.
-     */
-    public static GmpfModel[] byModel(String... models) {
-        GmpfModel[] out = new GmpfModel[models.length];
-        for (int i = 0; i < models.length; i++) {
-            for (GmpfModel g : values()) if (g.model.equals(models[i])) out[i] = g;
-            if (out[i] == null) throw new IllegalArgumentException("no family row for the model " + models[i]);
-        }
-        return out;
-    }
-
     private static String trim(String s) {
         return s == null ? "" : s.trim();
     }
