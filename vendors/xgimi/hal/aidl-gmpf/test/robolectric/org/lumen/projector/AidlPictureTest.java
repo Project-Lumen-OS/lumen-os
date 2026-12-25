@@ -8,8 +8,10 @@ import android.provider.Settings;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
@@ -23,6 +25,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
+import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.panel.AidlRows;
 import org.lumen.projector.panel.FamilyColorSpace;
@@ -318,5 +321,46 @@ public final class AidlPictureTest extends GmpfSession {
         assertThat(r.kind).isEqualTo(ResultKind.FAILED);
     }
 
-    @After public void theOptionIsOff() { ContrastHold.install(null); }
+    // ------------------------------------------------------------------ the user's own values in the game picture
+
+    /** A game runs on HDMI 1, and nothing in its picture is the user's yet. */
+    private void game(int hdr) throws Exception {
+        professional();
+        Vendor.STRUCTS.put("Display 148", new int[] {0, 0, 1});
+        Vendor.ANSWERS.put("GmTv 4", 1);
+        Vendor.ANSWERS.put("GmTv 78", hdr);
+        Map<String, Integer> kept = new HashMap<>();
+        GamePicture.installOwn(new GamePicture.Store() {
+            @Override public int get(String key) { return kept.getOrDefault(key, GamePicture.NONE); }
+
+            @Override public void put(String key, int value) { kept.put(key, value); }
+
+            @Override public Set<String> keys() { return kept.keySet(); }
+        });
+    }
+
+    /** Else the style of the game picture would go out over the colour temperature that the user has just chosen. */
+    @Test public void aColourTemperatureIsTheUsersInAGameAlsoWhenItTakesTheDynamicBlackAlong() throws Exception {
+        for (boolean falls : new boolean[] {false, true}) {
+            game(0);
+            Vendor.ANSWERS.put(BLACK, 1);
+            Vendor.during("Display 4(16)", () -> Vendor.ANSWERS.put(BLACK, falls ? 0 : 1));
+            Result r = set(FeatureId.PICTURE_COLOR_TEMP, "movie");
+            assertThat(r.kind).isEqualTo(ResultKind.DONE);
+            assertWithMessage("a note").that(r.note != null).isEqualTo(falls);
+            assertWithMessage("the style may go out, dynamic black falls: " + falls).that(GamePicture.styleMay(1, () -> 0)).isFalse();
+        }
+    }
+
+    @Test public void aColourSpaceThatHdrKeepsAwayIsNotTheUsersInAGame() throws Exception {
+        game(1);
+        Vendor.ANSWERS.put("Display 103", 1);
+        assertThat(set(FeatureId.PICTURE_GAMUT, "native").note.res).isEqualTo("pro_cs_hdr_hb");
+        assertThat(GamePicture.styleMay(1, () -> 1)).isTrue();
+    }
+
+    @After public void nothingIsHeld() {
+        ContrastHold.install(null);
+        GamePicture.installOwn(null);
+    }
 }

@@ -261,7 +261,7 @@ public final class AidlRows extends GmpfOwnRows {
         Boolean black = black(g2);
         g.setColorSpace(cs);
         Result said = blackAfter("lumen_m_gamut", black, g, g2);
-        return keptByHdr(cs, g) ? Result.done(null, Note.titled("pro_cs_hdr_hb")) : said;
+        return keptByHdr(cs, g) ? GmpfFeatures.KEPT_BY_HDR : said;
     }
 
     private static boolean keptByHdr(ColorSpace cs, GmpfClient g) {

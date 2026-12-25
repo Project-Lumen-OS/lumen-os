@@ -14,6 +14,7 @@ import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.ResultKind;
 import org.lumen.menu.ValueSource;
 import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.Family;
@@ -179,6 +180,9 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
      */
     static final Result SEE = Result.failed(null);
 
+    /** The vendor kept its old colour space under HDR, which the stock says and calls done. */
+    static final Result KEPT_BY_HDR = Result.done(null, Note.titled("pro_cs_hdr_hb"));
+
     /** The calls of one change on the HAL thread: null when done, {@link #SEE}, or a result of its own. */
     interface Write { Result run(GmpfClient g, Gmpf2Client g2) throws Exception; }
 
@@ -235,7 +239,7 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
     Result send(FeatureId f, String what, Write w, GmpfClient g, Gmpf2Client g2) {
         try {
             Result r = w.run(g, g2);
-            if (r == null) keepInGame(f, g, g2);
+            if (r == null || r.kind == ResultKind.DONE && r != KEPT_BY_HDR) keepInGame(f, g, g2);
             return r;
         } catch (Throwable t) {
             Log.w(TAG, what + ": " + t);
