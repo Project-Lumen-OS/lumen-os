@@ -37,13 +37,13 @@ internal class AppTables(private val models: List<TreeModel>, private val menus:
     fun statistics(): String = javaSource("""
         package org.lumen.stats;
 
-        /** The model of a projector: ro.boot.xgimi.modelname -> the name in the statistics. */
+        /** The model code of a projector -> its name in the statistics. */
         final class Models {
             private Models() {}
 
-            /** The name of an XGIMI model, "" for one that Lumen does not know. */
-            static String codename(String xgimiModel) {
-                switch (xgimiModel == null ? "" : xgimiModel.trim()) {
+            /** "" for a code that Lumen does not know. */
+            static String codename(String code) {
+                switch (code == null ? "" : code.trim()) {
         #
                     default: return "";
                 }

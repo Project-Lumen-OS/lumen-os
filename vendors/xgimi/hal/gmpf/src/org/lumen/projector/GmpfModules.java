@@ -69,6 +69,7 @@ import org.lumen.projector.voice.AssistantHost;
 import org.lumen.remote.RemotePairing;
 import org.lumen.sensors.SensorPanel;
 import org.lumen.signal.SignalPanel;
+import org.lumen.system.UnitModel;
 import org.lumen.voice.Assistant;
 import org.lumen.xgimi.phone.PhoneRemote;
 
@@ -92,7 +93,7 @@ final class GmpfModules implements ProjectorModules {
 
     /** The session with the vendor begins, also before the unlock: it waits for the end of the boot and for the light by itself. */
     @Override public void processStart(App app) {
-        ModuleStep.run("family tables", () -> Family.init(app, UnitModel.read(app)));
+        ModuleStep.run("family tables", () -> Family.init(app, UnitModel.code()));
         HalController.get(app).start();
     }
 

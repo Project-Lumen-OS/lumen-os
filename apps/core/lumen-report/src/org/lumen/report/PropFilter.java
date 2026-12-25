@@ -15,7 +15,7 @@ public final class PropFilter {
             "ro.product.brand", "ro.product.device", "ro.product.name", "ro.product.manufacturer", "ro.product.cpu.",
             "ro.product.locale", "ro.hardware", "ro.board.platform", "ro.boot.slot_suffix", "ro.boot.bootreason",
             "ro.boot.verifiedbootstate", "ro.boot.vbmeta.device_state", "ro.boot.flash.locked", "ro.boot.hardware",
-            "ro.boot.mode", "ro.boot.xgimi.modelname", "ro.gsid.image_running", "sys.boot.reason",
+            "ro.boot.mode", "ro.boot.xgimi.modelname", "ro.boot.jmgo.device", "ro.gsid.image_running", "sys.boot.reason",
             "persist.sys.boot.reason", "sys.boot_completed", "dev.bootcomplete", "ro.boottime.", "init.svc.",
             "ro.lineage.", "ro.lumen.", "persist.lumen.", "sys.lumen.",
             "vendor.xgimi.ledOn", "ro.vendor.xgimi.watchdog", "ro.sf.", "ro.surface_flinger.", "debug.sf.",

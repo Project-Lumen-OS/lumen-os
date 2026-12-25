@@ -5,20 +5,17 @@ import android.content.Context;
 import android.os.SystemProperties;
 import android.util.Log;
 
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import org.lumen.system.UnitModel;
 
 /**
- * Device identity and capabilities of the Play 6 build of org.lumen.projector
- *.
+ * Device identity and capabilities of the Play 6 build of org.lumen.projector.
  *
  * {@link #isPlay6()} guards every Lumen module of this app that talks to the vendor HAL: all three
  * properties must say Play 6 (the vendor's model property G0058 from the bootloader, ro.board.platform
  * mt5889 from the vendor, ro.lumen.device play6 from our own image). If this APK ever ran on another
  * projector (rule S1 broken, plan 2.1), Play6Modules starts nothing and the Hal facade stays closed. The
  * stock boot handshake (org.lumen.play6.BootHandshake) is not covered by this guard and may not
- * change (check K). Any thread; the properties are read once. The name of the model property is the vendor's data
- * (assets lumen_vendor/vendor.conf model_prop, read as core UnitModel reads it).
+ * change (check K). Any thread; the properties are read once.
  */
 public final class Device {
     private static final String TAG = "LumenHal";
@@ -27,7 +24,6 @@ public final class Device {
     static final String LUMEN_DEVICE = "play6";
 
     private static volatile Boolean sPlay6;
-    private static volatile Context sApp;
 
     private Device() {}
 
@@ -35,7 +31,7 @@ public final class Device {
     public static boolean isPlay6() {
         Boolean v = sPlay6;
         if (v == null) {
-            String model = prop(modelProp());
+            String model = UnitModel.code();
             String platform = prop("ro.board.platform");
             String lumen = prop("ro.lumen.device");
             v = MODEL.equals(model) && PLATFORM.equals(platform) && LUMEN_DEVICE.equals(lumen);
@@ -43,23 +39,6 @@ public final class Device {
             sPlay6 = v;
         }
         return v;
-    }
-
-    /** Play6Modules, before isPlay6: the assets of this app (the vendor's model property). */
-    public static void init(Context app) {
-        sApp = app;
-    }
-
-    /** The vendor's model property (vendor.conf model_prop of this app's assets), "" when none ships. */
-    static String modelProp() {
-        Context c = sApp;
-        try (InputStream in = c != null ? c.getAssets().open(UnitModel.VENDOR_CONF)
-                : Device.class.getClassLoader().getResourceAsStream("assets/" + UnitModel.VENDOR_CONF)) {
-            return in == null ? "" : UnitModel.prop(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-        } catch (Throwable t) {
-            Log.w(TAG, "no " + UnitModel.VENDOR_CONF + ": " + t);
-            return "";
-        }
     }
 
     /**

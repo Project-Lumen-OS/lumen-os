@@ -109,7 +109,6 @@ public final class Play6Modules implements ProjectorModules {
     @Override public void vendorStart(Context app) { VendorStart.run(app); }
 
     @Override public boolean ours(Context app) {
-        Device.init(app.getApplicationContext());
         return Device.isPlay6();
     }
 

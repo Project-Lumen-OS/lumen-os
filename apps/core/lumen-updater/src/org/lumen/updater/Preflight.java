@@ -18,6 +18,7 @@ import java.util.List;
 
 import org.lumen.fwcopy.FwModel;
 import org.lumen.fwcopy.FwSet;
+import org.lumen.system.UnitModel;
 
 /**
  * Checks before an update is offered or installed. Every check reads a property, a file of the
@@ -276,7 +277,7 @@ public final class Preflight {
         if (on != Ota.T.compressedSnapshots()) return new Block("blk_vab", on ? "compression on" : "compression off");
         Block b = partitions(Ota.prop("ro.vendor.build.ab_ota_partitions"), Ota.prop("ro.product.ab_ota_partitions"),
                 buildList(new File(BUILD_PROP)));
-        return b != null ? b : lastCopy(Ota.prop(Finish.LIST), Ota.prop("ro.boot.xgimi.modelname").trim());
+        return b != null ? b : lastCopy(Ota.prop(Finish.LIST), UnitModel.code());
     }
 
     /**
@@ -290,7 +291,7 @@ public final class Preflight {
     }
 
     static Block partitions(String vendor, String product, String own) {
-        return partitions(vendor, product, own, Ota.prop("ro.boot.xgimi.modelname").trim());
+        return partitions(vendor, product, own, UnitModel.code());
     }
 
     /**

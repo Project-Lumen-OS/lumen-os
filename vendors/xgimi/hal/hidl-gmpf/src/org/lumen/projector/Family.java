@@ -153,7 +153,7 @@ public final class Family {
 
     /** GmpfModules: the process is not direct boot aware (it starts after the unlock): the modules start in onCreate. */
     public static final boolean DIRECT_BOOT = false;
-    /** The unit's model code (core UnitModel, through this recipe's vendor.conf asset), "" when unknown. */
+    /** The model code of the unit (UnitModel), "" when unknown. */
     private static volatile String sModel = "";
 
     public static String model() { return sModel; }

@@ -7,6 +7,7 @@ import android.util.Log;
 
 import org.lumen.privacy.NoContact;
 import org.lumen.privacy.StatisticsConsent;
+import org.lumen.system.UnitModel;
 
 import java.nio.charset.StandardCharsets;
 
@@ -38,7 +39,7 @@ public final class StatsClient {
             Thread t = new Thread(() -> {
                 Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
                 // the unit costs one scrypt run (about a second), so the body is made here, off the caller's thread
-                byte[] body = Ping.body(id, Device.unit(), Device.model(), Device.xgimiModel(), rel.version, vc,
+                byte[] body = Ping.body(id, Device.unit(), Device.model(), UnitModel.code(), rel.version, vc,
                         rel.build, false, u[0], Integer.parseInt(u[1]), u[2], "").getBytes(StandardCharsets.UTF_8);
                 if (send(c, body, () -> StatisticsConsent.on(c))) st.setSent(today, vc, rel.version, boot);
             }, "lumen-stats");
@@ -57,7 +58,7 @@ public final class StatsClient {
     public static boolean sendEvent(Context c, String event, Release rel, boolean on) {
         try {
             if (!Ping.eventAllowed(Ping.configured(), on, NoContact.on(c), event)) return false;
-            byte[] body = Ping.body(Ping.newId(), Device.unit(), Device.model(), Device.xgimiModel(), rel.version,
+            byte[] body = Ping.body(Ping.newId(), Device.unit(), Device.model(), UnitModel.code(), rel.version,
                     rel.versionCode, rel.build, Device.trial(), "", 0, "", event).getBytes(StandardCharsets.UTF_8);
             return send(c, body, () -> on);
         } catch (Throwable t) {

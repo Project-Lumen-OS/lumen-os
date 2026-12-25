@@ -3,7 +3,7 @@ package org.lumen.xgimi.phone;
 
 import android.content.Context;
 import android.util.Log;
-import org.lumen.stats.Device;
+import org.lumen.system.UnitModel;
 
 /**
  * The XGIMI phone app's remote on Lumen: the stock com.xgimi.vcontrol answers (discovery, connect, heartbeat, the
@@ -19,7 +19,7 @@ public final class PhoneRemote {
     public static synchronized void start(Context c) {
         if (server != null) return;
         try {
-            String model = Device.xgimiModel();
+            String model = UnitModel.code();
             VcontrolModels m = VcontrolModels.of(model);
             if (m == null) {
                 Log.i(TAG, "no stock phone remote on " + model);

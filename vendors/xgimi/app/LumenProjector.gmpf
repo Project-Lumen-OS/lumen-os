@@ -8,5 +8,3 @@ base      vendors/xgimi/hal/gmpf-base
 feature   overlay-host
 # the eye protection window, the same as in LumenEyeGuard
 module    lumen-eye
-# where the vendor says which model this is
-file      vendors/xgimi/vendor.conf assets/lumen_vendor/vendor.conf

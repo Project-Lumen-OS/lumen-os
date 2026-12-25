@@ -109,11 +109,11 @@ public final class Ping {
      * The JSON body, written by hand (no org.json: the host test runs it on a plain JVM). unit: UnitId.of(serial),
      * never the serial (a value of another shape is sent as ""); event: "" for the daily ping, else EVENT_*.
      */
-    public static String body(String id, String unit, String model, String xgimiModel, String version,
+    public static String body(String id, String unit, String model, String code, String version,
             int versionCode, String build, boolean trial, String prevVersion, int prevVersionCode, String method,
             String event) {
         return "{\"v\":" + VERSION + ",\"id\":" + str(id) + ",\"unit\":" + str(org.lumen.privacy.UnitId.valid(unit) ? unit : "")
-                + ",\"model\":" + str(model) + ",\"xgimi_model\":" + str(xgimiModel) + ",\"version\":" + str(version)
+                + ",\"model\":" + str(model) + ",\"xgimi_model\":" + str(code) + ",\"version\":" + str(version)
                 + ",\"version_code\":" + versionCode + ",\"build\":" + str(build) + ",\"channel\":"
                 + str(channel(version)) + ",\"trial\":" + trial + ",\"prev_version\":" + str(prevVersion)
                 + ",\"prev_version_code\":" + prevVersionCode + ",\"method\":" + str(method) + ",\"event\":"

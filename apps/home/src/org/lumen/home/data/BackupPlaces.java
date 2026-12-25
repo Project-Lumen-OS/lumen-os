@@ -4,7 +4,6 @@ package org.lumen.home.data;
 import android.content.Context;
 import android.os.Build;
 import android.os.Environment;
-import android.os.SystemProperties;
 import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
 import android.provider.Settings;
@@ -14,6 +13,7 @@ import android.util.Log;
 import org.lumen.home.App;
 import org.lumen.home.R;
 import org.lumen.home.model.BackupFile;
+import org.lumen.system.UnitModel;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -98,8 +98,8 @@ public final class BackupPlaces {
     public static boolean save(Context c, Place p) {
         Map<String, String> values = new HashMap<>();
         for (String k : BackupFile.KEYS) values.put(k, secure(c, k));
-        String text = BackupFile.write(values, SystemProperties.get("ro.boot.xgimi.modelname", Build.MODEL),
-                System.currentTimeMillis());
+        String model = UnitModel.code();
+        String text = BackupFile.write(values, model.isEmpty() ? Build.MODEL : model, System.currentTimeMillis());
         AtomicFile af = new AtomicFile(p.file());
         FileOutputStream o = null;
         try {

@@ -6,6 +6,8 @@ import android.os.Build;
 import android.os.SystemProperties;
 import android.provider.Settings;
 
+import org.lumen.system.UnitModel;
+
 /** What a ping reads from the running system. */
 public final class Device {
     private Device() {}
@@ -19,17 +21,14 @@ public final class Device {
         }
     }
 
-    /** ro.boot.xgimi.modelname (G0082, G0111...). */
-    public static String xgimiModel() { return prop("ro.boot.xgimi.modelname"); }
-
     /**
-     * The Lumen codename of this projector: the device registry entry of its XGIMI model (Models), else the image's
+     * The Lumen codename of this projector: the entry of its model code in the device registry (Models), else the image's
      * ro.lumen.device, else the vendor device name (the server maps the known aliases).
      */
-    public static String model() { return model(xgimiModel(), prop("ro.lumen.device"), prop("ro.product.vendor.device")); }
+    public static String model() { return model(UnitModel.code(), prop("ro.lumen.device"), prop("ro.product.vendor.device")); }
 
-    static String model(String xgimiModel, String lumenDevice, String vendorDevice) {
-        String c = Models.codename(xgimiModel);
+    static String model(String code, String lumenDevice, String vendorDevice) {
+        String c = Models.codename(code);
         if (!c.isEmpty()) return c;
         return lumenDevice.isEmpty() ? vendorDevice : lumenDevice;
     }

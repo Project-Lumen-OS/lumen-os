@@ -30,6 +30,8 @@ import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Display;
 
+import org.lumen.system.UnitModel;
+
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -871,7 +873,7 @@ final class ReportCollector {
             line(sb, "incident", i.kind.wire + " " + i.process + " (" + i.tag + ", " + utc.format(new Date(i.time)) + ")");
         }
         line(sb, "install id", ReportPrefs.installId(c));
-        line(sb, "model", prop("ro.boot.xgimi.modelname") + " (device " + prop("ro.product.device") + ", lumen device "
+        line(sb, "model", UnitModel.code() + " (device " + prop("ro.product.device") + ", lumen device "
                 + prop("ro.lumen.device") + ")");
         line(sb, "lumen", prop("ro.lumen.version") + " (version code " + prop("ro.lumen.version_code") + ")");
         line(sb, "build", Build.DISPLAY + " / " + Build.ID + " / " + Build.VERSION.INCREMENTAL + " / " + Build.TYPE

@@ -2,13 +2,13 @@
 // Made of the files model.toml by ./gradlew :image-plan:modelTables -PmodelTablesWrite=true. Do not edit it.
 package org.lumen.stats;
 
-/** The model of a projector: ro.boot.xgimi.modelname -> the name in the statistics. */
+/** The model code of a projector -> its name in the statistics. */
 final class Models {
     private Models() {}
 
-    /** The name of an XGIMI model, "" for one that Lumen does not know. */
-    static String codename(String xgimiModel) {
-        switch (xgimiModel == null ? "" : xgimiModel.trim()) {
+    /** "" for a code that Lumen does not know. */
+    static String codename(String code) {
+        switch (code == null ? "" : code.trim()) {
             case "G0058": return "dragon_healthy";
             case "G0063": return "g0063";
             case "G0067": return "g0067";

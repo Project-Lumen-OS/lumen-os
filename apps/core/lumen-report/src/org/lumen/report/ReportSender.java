@@ -6,6 +6,7 @@ import android.util.Log;
 
 import org.lumen.privacy.NoContact;
 import org.lumen.privacy.StatisticsConsent;
+import org.lumen.system.UnitModel;
 
 import java.io.File;
 import java.io.IOException;
@@ -86,9 +87,9 @@ final class ReportSender {
         return q.nextDueIn(System.currentTimeMillis());
     }
 
-    /** The model as the server keys it: the XGIMI model code in lower case (g0082, g0111), else the device. */
+    /** The model as the server keys it: the model code of the maker in lower case (g0082, g0111), else the device. */
     static String model() {
-        String m = ReportConfig.prop("ro.boot.xgimi.modelname").trim().toLowerCase(java.util.Locale.ROOT);
+        String m = UnitModel.code().toLowerCase(java.util.Locale.ROOT);
         if (m.isEmpty()) m = ReportConfig.prop("ro.product.device").trim().toLowerCase(java.util.Locale.ROOT);
         return ReportUploader.headerModel(m);
     }
