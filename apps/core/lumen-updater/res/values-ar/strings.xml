@@ -63,8 +63,8 @@
     <string name="done_rollback_title">تعذّر بدء التحديث</string>
     <string name="done_rollback_body">تمت استعادة Lumen OS %1$s. لم يُفقد أي شيء.</string>
     <string name="done_unhealthy_title">يعمل Lumen OS %1$s</string>
-    <string name="done_unhealthy_body">عثر فحص بعد التحديث على مشكلة: %1$s. إذا لم يعمل شيء ما، فاستخدم وضع الإنقاذ (rescue) في برنامج التثبيت على الكمبيوتر. تبقى بياناتك محفوظة.</string>
-    <string name="done_rescue_scan">امسح الرمز لفتح دليل وضع الإنقاذ.</string>
+    <string name="done_unhealthy_body">عثر فحص بعد التحديث على مشكلة: %1$s. إذا لم يعمل شيء ما، فسيوضح دليل جهاز العرض ما يجب فعله.</string>
+    <string name="done_rescue_scan">امسح الرمز لفتح الدليل.</string>
     <string name="done_details">التفاصيل التقنية: %1$s</string>
     <string name="why_restarted">أُعيد تشغيل النظام بشكل غير متوقع</string>
     <string name="why_service">لم تبدأ إحدى خدمات النظام</string>
@@ -73,7 +73,7 @@
     <string name="why_no_rollback">لم تكن العودة إلى الإصدار السابق ممكنة</string>
     <string name="why_unknown">لم تُسجَّل أي تفاصيل</string>
     <string name="blk_vbmeta_title">يلزم إجراء خطوة لمرة واحدة قبل التحديثات</string>
-    <string name="blk_vbmeta_body">قبل التحديث الأول، يجب تجهيز جهاز العرض مرة واحدة باستخدام كمبيوتر كما يشرح دليل التثبيت. امسح الرمز لفتح الدليل.</string>
+    <string name="blk_vbmeta_body">جهاز العرض هذا غير مجهز للتحديثات بعد. ثبّت Lumen OS من جديد كما يشرح الدليل. امسح الرمز لفتح الدليل.</string>
     <string name="blk_vbmeta_unknown">تعذّر على جهاز العرض التحقق مما إذا كان جاهزًا للتحديثات. أعِد تشغيل جهاز العرض ثم حاول مرة أخرى.</string>
     <string name="blk_merge">جارٍ إنهاء التحديث السابق…</string>
     <string name="blk_merge_body">يستغرق ذلك بضع دقائق في الخلفية. يمكنك متابعة المشاهدة.</string>

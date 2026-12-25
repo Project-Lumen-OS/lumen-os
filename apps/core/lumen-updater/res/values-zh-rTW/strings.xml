@@ -58,8 +58,8 @@
     <string name="done_rollback_title">更新無法啟動</string>
     <string name="done_rollback_body">已還原 Lumen OS %1$s，沒有遺失任何內容。</string>
     <string name="done_unhealthy_title">Lumen OS %1$s 正在執行</string>
-    <string name="done_unhealthy_body">更新後的檢查發現了一個問題：%1$s。如果有功能無法正常使用，請使用電腦安裝程式的救援模式（rescue）。您的資料會保留。</string>
-    <string name="done_rescue_scan">掃描條碼即可開啟救援模式指南。</string>
+    <string name="done_unhealthy_body">更新後的檢查發現了一個問題：%1$s。如果有功能無法正常使用，適用於你的投影機的指南會說明該怎麼做。</string>
+    <string name="done_rescue_scan">掃描條碼即可開啟指南。</string>
     <string name="done_details">技術詳細資料：%1$s</string>
     <string name="why_restarted">系統意外重新啟動</string>
     <string name="why_service">有一項系統服務未能啟動</string>
@@ -68,7 +68,7 @@
     <string name="why_no_rollback">無法回到上一個版本</string>
     <string name="why_unknown">沒有記錄詳細資料</string>
     <string name="blk_vbmeta_title">更新前需要完成一次性步驟</string>
-    <string name="blk_vbmeta_body">首次更新前，需要依照安裝指南用電腦為投影機進行一次準備。掃描條碼即可開啟指南。</string>
+    <string name="blk_vbmeta_body">此投影機尚未準備好進行更新。請依照指南重新安裝 Lumen OS。掃描條碼即可開啟指南。</string>
     <string name="blk_vbmeta_unknown">投影機無法確認是否已準備好更新。請重新啟動投影機後再試一次。</string>
     <string name="blk_merge">正在完成上一次更新…</string>
     <string name="blk_merge_body">這會在背景進行幾分鐘。你可以繼續觀看。</string>

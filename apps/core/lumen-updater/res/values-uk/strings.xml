@@ -61,8 +61,8 @@
     <string name="done_rollback_title">Оновлення не запустилося</string>
     <string name="done_rollback_body">Відновлено Lumen OS %1$s. Нічого не втрачено.</string>
     <string name="done_unhealthy_title">Lumen OS %1$s працює</string>
-    <string name="done_unhealthy_body">Перевірка після оновлення виявила проблему: %1$s. Якщо щось не працює, скористайтеся режимом відновлення (rescue) в інсталяторі для комп’ютера. Дані зберігаються.</string>
-    <string name="done_rescue_scan">Відскануйте код, щоб відкрити інструкцію з відновлення.</string>
+    <string name="done_unhealthy_body">Перевірка після оновлення виявила проблему: %1$s. Якщо щось не працює, інструкція для вашого проєктора підкаже, що робити.</string>
+    <string name="done_rescue_scan">Відскануйте код, щоб відкрити інструкцію.</string>
     <string name="done_details">Технічні подробиці: %1$s</string>
     <string name="why_restarted">система несподівано перезапустилася</string>
     <string name="why_service">не запустилася системна служба</string>
@@ -71,7 +71,7 @@
     <string name="why_no_rollback">повернутися до попередньої версії було неможливо</string>
     <string name="why_unknown">подробиці не записано</string>
     <string name="blk_vbmeta_title">Потрібен одноразовий крок для оновлень</string>
-    <string name="blk_vbmeta_body">Перед першим оновленням проєктор треба один раз підготувати з комп’ютера, як описано в інструкції з установлення. Відскануйте код, щоб відкрити інструкцію.</string>
+    <string name="blk_vbmeta_body">Цей проєктор ще не підготовлений до оновлень. Установіть Lumen OS заново, як описано в інструкції. Відскануйте код, щоб відкрити інструкцію.</string>
     <string name="blk_vbmeta_unknown">Проєктор не зміг перевірити, чи готовий він до оновлень. Перезапустіть проєктор і спробуйте ще раз.</string>
     <string name="blk_merge">Завершується попереднє оновлення…</string>
     <string name="blk_merge_body">Це триватиме кілька хвилин у фоні. Можна дивитися далі.</string>

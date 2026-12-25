@@ -58,8 +58,8 @@
     <string name="done_rollback_title">アップデートを開始できませんでした</string>
     <string name="done_rollback_body">Lumen OS %1$s を復元しました。失われたものはありません。</string>
     <string name="done_unhealthy_title">Lumen OS %1$s は動作しています</string>
-    <string name="done_unhealthy_body">アップデート後のチェックで問題が見つかりました：%1$s。うまく動かない場合は、パソコン用インストーラーのレスキュー（rescue）をご利用ください。データはそのまま残ります。</string>
-    <string name="done_rescue_scan">コードをスキャンするとレスキューのガイドが開きます。</string>
+    <string name="done_unhealthy_body">アップデート後のチェックで問題が見つかりました：%1$s。うまく動かない場合の対処方法は、お使いのプロジェクターのガイドに書かれています。</string>
+    <string name="done_rescue_scan">コードをスキャンするとガイドが開きます。</string>
     <string name="done_details">技術的な詳細：%1$s</string>
     <string name="why_restarted">システムが予期せず再起動しました</string>
     <string name="why_service">システムサービスが起動しませんでした</string>
@@ -68,7 +68,7 @@
     <string name="why_no_rollback">以前のバージョンに戻すことはできませんでした</string>
     <string name="why_unknown">詳細は記録されていません</string>
     <string name="blk_vbmeta_title">アップデートには 1 回だけの手順が必要です</string>
-    <string name="blk_vbmeta_body">初回のアップデートの前に、インストールガイドの説明に従い、プロジェクターをパソコンで 1 回準備する必要があります。コードをスキャンするとガイドが開きます。</string>
+    <string name="blk_vbmeta_body">このプロジェクターはまだアップデートの準備ができていません。ガイドの説明に従って Lumen OS をもう一度インストールしてください。コードをスキャンするとガイドが開きます。</string>
     <string name="blk_vbmeta_unknown">プロジェクターがアップデートの準備ができているか確認できませんでした。プロジェクターを再起動してもう一度お試しください。</string>
     <string name="blk_merge">前回のアップデートを完了しています…</string>
     <string name="blk_merge_body">バックグラウンドで数分かかります。視聴を続けられます。</string>

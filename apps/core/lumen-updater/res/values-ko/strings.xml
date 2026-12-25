@@ -58,8 +58,8 @@
     <string name="done_rollback_title">업데이트를 시작하지 못했습니다</string>
     <string name="done_rollback_body">Lumen OS %1$s이(가) 복원되었습니다. 손실된 것은 없습니다.</string>
     <string name="done_unhealthy_title">Lumen OS %1$s 실행 중</string>
-    <string name="done_unhealthy_body">업데이트 후 확인에서 문제가 발견되었습니다: %1$s. 제대로 작동하지 않는 기능이 있으면 컴퓨터용 설치 프로그램의 복구 모드(rescue)를 사용하세요. 데이터는 그대로 유지됩니다.</string>
-    <string name="done_rescue_scan">코드를 스캔하면 복구 모드 가이드가 열립니다.</string>
+    <string name="done_unhealthy_body">업데이트 후 확인에서 문제가 발견되었습니다: %1$s. 제대로 작동하지 않는 기능이 있으면 이 프로젝터용 가이드에서 해결 방법을 확인하세요.</string>
+    <string name="done_rescue_scan">코드를 스캔하면 가이드가 열립니다.</string>
     <string name="done_details">기술 세부정보: %1$s</string>
     <string name="why_restarted">시스템이 예기치 않게 다시 시작됨</string>
     <string name="why_service">시스템 서비스가 시작되지 않음</string>
@@ -68,7 +68,7 @@
     <string name="why_no_rollback">이전 버전으로 되돌릴 수 없었음</string>
     <string name="why_unknown">기록된 세부정보 없음</string>
     <string name="blk_vbmeta_title">업데이트를 위해 한 번만 필요한 단계가 있습니다</string>
-    <string name="blk_vbmeta_body">첫 업데이트 전에 설치 가이드에 설명된 대로 컴퓨터를 사용해 프로젝터를 한 번 준비해야 합니다. 코드를 스캔하면 가이드가 열립니다.</string>
+    <string name="blk_vbmeta_body">이 프로젝터는 아직 업데이트할 준비가 되지 않았습니다. 가이드에 설명된 대로 Lumen OS를 다시 설치하세요. 코드를 스캔하면 가이드가 열립니다.</string>
     <string name="blk_vbmeta_unknown">프로젝터가 업데이트할 준비가 되었는지 확인하지 못했습니다. 프로젝터를 다시 시작한 후 다시 시도하세요.</string>
     <string name="blk_merge">이전 업데이트를 마무리하는 중…</string>
     <string name="blk_merge_body">백그라운드에서 몇 분 정도 걸립니다. 계속 시청할 수 있습니다.</string>

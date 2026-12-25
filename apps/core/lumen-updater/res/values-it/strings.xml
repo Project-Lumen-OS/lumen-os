@@ -60,8 +60,8 @@
     <string name="done_rollback_title">Impossibile avviare l’aggiornamento</string>
     <string name="done_rollback_body">Lumen OS %1$s è stato ripristinato. Non è andato perso nulla.</string>
     <string name="done_unhealthy_title">Lumen OS %1$s è in funzione</string>
-    <string name="done_unhealthy_body">Un controllo dopo l’aggiornamento ha trovato un problema: %1$s. Se qualcosa non funziona, usa la modalità di ripristino (rescue) del programma di installazione. I tuoi dati vengono conservati.</string>
-    <string name="done_rescue_scan">Scansiona il codice per aprire la guida alla modalità di ripristino.</string>
+    <string name="done_unhealthy_body">Un controllo dopo l’aggiornamento ha trovato un problema: %1$s. Se qualcosa non funziona, la guida per il tuo proiettore spiega cosa fare.</string>
+    <string name="done_rescue_scan">Scansiona il codice per aprire la guida.</string>
     <string name="done_details">Dettagli tecnici: %1$s</string>
     <string name="why_restarted">il sistema si è riavviato in modo imprevisto</string>
     <string name="why_service">un servizio di sistema non si è avviato</string>
@@ -70,7 +70,7 @@
     <string name="why_no_rollback">non è stato possibile tornare alla versione precedente</string>
     <string name="why_unknown">non è stato registrato alcun dettaglio</string>
     <string name="blk_vbmeta_title">Serve un passaggio unico per gli aggiornamenti</string>
-    <string name="blk_vbmeta_body">Prima del primo aggiornamento, il proiettore deve essere preparato una volta con un computer, come descritto nella guida all’installazione. Scansiona il codice per aprire la guida.</string>
+    <string name="blk_vbmeta_body">Questo proiettore non è ancora pronto per gli aggiornamenti. Installa di nuovo Lumen OS come descritto nella guida. Scansiona il codice per aprire la guida.</string>
     <string name="blk_vbmeta_unknown">Il proiettore non è riuscito a verificare se è pronto per gli aggiornamenti. Riavvia il proiettore e riprova.</string>
     <string name="blk_merge">Completamento dell’aggiornamento precedente…</string>
     <string name="blk_merge_body">Richiede qualche minuto in background. Puoi continuare a guardare.</string>

@@ -59,8 +59,8 @@
     <string name="done_rollback_title">Жаңарту іске қосылмады</string>
     <string name="done_rollback_body">Lumen OS %1$s қалпына келтірілді. Ештеңе жоғалған жоқ.</string>
     <string name="done_unhealthy_title">Lumen OS %1$s жұмыс істеп тұр</string>
-    <string name="done_unhealthy_body">Жаңартудан кейінгі тексеру мәселе тапты: %1$s. Бірдеңе жұмыс істемесе, компьютерге арналған орнатқыштың қалпына келтіру режимін (rescue) пайдаланыңыз. Деректер сақталады.</string>
-    <string name="done_rescue_scan">Қалпына келтіру нұсқаулығын ашу үшін кодты сканерлеңіз.</string>
+    <string name="done_unhealthy_body">Жаңартудан кейінгі тексеру мәселе тапты: %1$s. Бірдеңе жұмыс істемесе, не істеу керегі проекторыңызға арналған нұсқаулықта жазылған.</string>
+    <string name="done_rescue_scan">Нұсқаулықты ашу үшін кодты сканерлеңіз.</string>
     <string name="done_details">Техникалық мәліметтер: %1$s</string>
     <string name="why_restarted">жүйе күтпеген жерден қайта іске қосылды</string>
     <string name="why_service">жүйелік қызмет іске қосылмады</string>
@@ -69,7 +69,7 @@
     <string name="why_no_rollback">алдыңғы нұсқаға қайту мүмкін болмады</string>
     <string name="why_unknown">мәліметтер жазылмаған</string>
     <string name="blk_vbmeta_title">Жаңартулар үшін бір реттік қадам қажет</string>
-    <string name="blk_vbmeta_body">Алғашқы жаңартудың алдында проекторды орнату нұсқаулығында сипатталғандай компьютерден бір рет дайындау керек. Нұсқаулықты ашу үшін кодты сканерлеңіз.</string>
+    <string name="blk_vbmeta_body">Бұл проектор жаңартуларға әлі дайындалмаған. Lumen OS жүйесін нұсқаулықта сипатталғандай қайта орнатыңыз. Нұсқаулықты ашу үшін кодты сканерлеңіз.</string>
     <string name="blk_vbmeta_unknown">Проектор жаңартуларға дайын екенін тексере алмады. Проекторды қайта іске қосып, әрекетті қайталаңыз.</string>
     <string name="blk_merge">Алдыңғы жаңарту аяқталуда…</string>
     <string name="blk_merge_body">Бұл фондық режимде бірнеше минутқа созылады. Көруді жалғастыра беруге болады.</string>

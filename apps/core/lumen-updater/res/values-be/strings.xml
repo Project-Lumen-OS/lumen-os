@@ -61,8 +61,8 @@
     <string name="done_rollback_title">Абнаўленне не запусцілася</string>
     <string name="done_rollback_body">Адноўлена Lumen OS %1$s. Нічога не страчана.</string>
     <string name="done_unhealthy_title">Lumen OS %1$s працуе</string>
-    <string name="done_unhealthy_body">Праверка пасля абнаўлення выявіла праблему: %1$s. Калі нешта не працуе, скарыстайцеся рэжымам аднаўлення (rescue) ва ўсталёўшчыку для камп’ютара. Даныя захоўваюцца.</string>
-    <string name="done_rescue_scan">Адскануйце код, каб адкрыць інструкцыю па аднаўленні.</string>
+    <string name="done_unhealthy_body">Праверка пасля абнаўлення выявіла праблему: %1$s. Калі нешта не працуе, інструкцыя для вашага праектара падкажа, што рабіць.</string>
+    <string name="done_rescue_scan">Адскануйце код, каб адкрыць інструкцыю.</string>
     <string name="done_details">Тэхнічныя падрабязнасці: %1$s</string>
     <string name="why_restarted">сістэма нечакана перазапусцілася</string>
     <string name="why_service">не запусцілася сістэмная служба</string>
@@ -71,7 +71,7 @@
     <string name="why_no_rollback">вярнуцца да папярэдняй версіі было немагчыма</string>
     <string name="why_unknown">падрабязнасці не запісаны</string>
     <string name="blk_vbmeta_title">Патрэбны аднаразовы крок для абнаўленняў</string>
-    <string name="blk_vbmeta_body">Перад першым абнаўленнем праектар трэба адзін раз падрыхтаваць з камп’ютара, як апісана ў інструкцыі па ўсталёўцы. Адскануйце код, каб адкрыць інструкцыю.</string>
+    <string name="blk_vbmeta_body">Гэты праектар яшчэ не падрыхтаваны да абнаўленняў. Усталюйце Lumen OS нанава, як апісана ў інструкцыі. Адскануйце код, каб адкрыць інструкцыю.</string>
     <string name="blk_vbmeta_unknown">Праектар не змог праверыць, ці гатовы ён да абнаўленняў. Перазапусціце праектар і паспрабуйце зноў.</string>
     <string name="blk_merge">Завяршаецца папярэдняе абнаўленне…</string>
     <string name="blk_merge_body">Гэта зойме некалькі хвілін у фоне. Можна працягваць глядзець.</string>

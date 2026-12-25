@@ -60,8 +60,8 @@
     <string name="done_rollback_title">La mise à jour n’a pas pu démarrer</string>
     <string name="done_rollback_body">Lumen OS %1$s a été restauré. Rien n’a été perdu.</string>
     <string name="done_unhealthy_title">Lumen OS %1$s fonctionne</string>
-    <string name="done_unhealthy_body">Une vérification après la mise à jour a trouvé un problème : %1$s. Si quelque chose ne fonctionne pas, utilisez le mode de secours (rescue) de l’installateur. Vos données sont conservées.</string>
-    <string name="done_rescue_scan">Scannez le code pour ouvrir le guide du mode de secours.</string>
+    <string name="done_unhealthy_body">Une vérification après la mise à jour a trouvé un problème : %1$s. Si quelque chose ne fonctionne pas, le guide de votre projecteur explique quoi faire.</string>
+    <string name="done_rescue_scan">Scannez le code pour ouvrir le guide.</string>
     <string name="done_details">Détails techniques : %1$s</string>
     <string name="why_restarted">le système a redémarré de façon inattendue</string>
     <string name="why_service">un service système n’a pas démarré</string>
@@ -70,7 +70,7 @@
     <string name="why_no_rollback">le retour à la version précédente n’était pas possible</string>
     <string name="why_unknown">aucun détail n’a été enregistré</string>
     <string name="blk_vbmeta_title">Étape unique nécessaire pour les mises à jour</string>
-    <string name="blk_vbmeta_body">Avant la première mise à jour, le projecteur doit être préparé une fois avec un ordinateur, comme l’explique le guide d’installation. Scannez le code pour ouvrir le guide.</string>
+    <string name="blk_vbmeta_body">Ce projecteur n’est pas encore préparé pour les mises à jour. Réinstallez Lumen OS comme l’explique le guide. Scannez le code pour ouvrir le guide.</string>
     <string name="blk_vbmeta_unknown">Le projecteur n’a pas pu vérifier s’il est prêt pour les mises à jour. Redémarrez le projecteur et réessayez.</string>
     <string name="blk_merge">Finalisation de la mise à jour précédente…</string>
     <string name="blk_merge_body">Cela prend quelques minutes en arrière-plan. Vous pouvez continuer à regarder.</string>

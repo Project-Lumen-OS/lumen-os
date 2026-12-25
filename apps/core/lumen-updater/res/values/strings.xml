@@ -91,8 +91,8 @@
     <!-- the update runs, but the boot gate's check after it found a problem (lumen_ota.sh: sys.lumen.ota=unhealthy,
          no way back any more); %1$s of done_unhealthy_body = one of the why_* phrases below -->
     <string name="done_unhealthy_title">Lumen OS %1$s is running</string>
-    <string name="done_unhealthy_body">A check after the update found a problem: %1$s. If something does not work, use the installer’s rescue. Your data stays.</string>
-    <string name="done_rescue_scan">Scan the code to open the rescue guide.</string>
+    <string name="done_unhealthy_body">A check after the update found a problem: %1$s. If something does not work, the guide for your projector says what to do.</string>
+    <string name="done_rescue_scan">Scan the code to open the guide.</string>
     <string name="done_details">Technical details: %1$s</string>
     <!-- the problem in plain words (sys.lumen.ota.why), lower case: they continue the sentence above -->
     <string name="why_restarted">the system restarted unexpectedly</string>
@@ -104,7 +104,7 @@
 
     <!-- blocked by a preflight check -->
     <string name="blk_vbmeta_title">One-time step needed for updates</string>
-    <string name="blk_vbmeta_body">Before the first update, the projector must be prepared once with a computer, as the installation guide describes. Scan the code to open the guide.</string>
+    <string name="blk_vbmeta_body">This projector is not prepared for updates yet. Install Lumen OS again, as the guide describes. Scan the code to open the guide.</string>
     <string name="blk_vbmeta_unknown">The projector could not check whether it is ready for updates. Restart the projector and try again.</string>
     <string name="blk_merge">Finishing the previous update…</string>
     <string name="blk_merge_body">This takes a few minutes in the background. You can keep watching.</string>

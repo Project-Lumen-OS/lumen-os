@@ -60,8 +60,8 @@
     <string name="done_rollback_title">Não foi possível iniciar a atualização</string>
     <string name="done_rollback_body">O Lumen OS %1$s foi restaurado. Nada foi perdido.</string>
     <string name="done_unhealthy_title">O Lumen OS %1$s está em execução</string>
-    <string name="done_unhealthy_body">Uma verificação após a atualização encontrou um problema: %1$s. Se algo não funcionar, use o modo de resgate (rescue) do instalador. Seus dados são mantidos.</string>
-    <string name="done_rescue_scan">Leia o código para abrir o guia do modo de resgate.</string>
+    <string name="done_unhealthy_body">Uma verificação após a atualização encontrou um problema: %1$s. Se algo não funcionar, o guia do seu projetor explica o que fazer.</string>
+    <string name="done_rescue_scan">Leia o código para abrir o guia.</string>
     <string name="done_details">Detalhes técnicos: %1$s</string>
     <string name="why_restarted">o sistema reiniciou inesperadamente</string>
     <string name="why_service">um serviço do sistema não foi iniciado</string>
@@ -70,7 +70,7 @@
     <string name="why_no_rollback">não foi possível voltar à versão anterior</string>
     <string name="why_unknown">nenhum detalhe foi registrado</string>
     <string name="blk_vbmeta_title">É necessária uma etapa única para as atualizações</string>
-    <string name="blk_vbmeta_body">Antes da primeira atualização, o projetor precisa ser preparado uma vez com um computador, como descrito no guia de instalação. Leia o código para abrir o guia.</string>
+    <string name="blk_vbmeta_body">Este projetor ainda não está preparado para as atualizações. Instale o Lumen OS novamente como descrito no guia. Leia o código para abrir o guia.</string>
     <string name="blk_vbmeta_unknown">O projetor não conseguiu verificar se está pronto para atualizações. Reinicie o projetor e tente de novo.</string>
     <string name="blk_merge">Concluindo a atualização anterior…</string>
     <string name="blk_merge_body">Isso leva alguns minutos em segundo plano. Você pode continuar assistindo.</string>

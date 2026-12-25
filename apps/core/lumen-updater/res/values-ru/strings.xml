@@ -61,8 +61,8 @@
     <string name="done_rollback_title">Обновление не запустилось</string>
     <string name="done_rollback_body">Восстановлена Lumen OS %1$s. Ничего не потеряно.</string>
     <string name="done_unhealthy_title">Lumen OS %1$s работает</string>
-    <string name="done_unhealthy_body">Проверка после обновления нашла проблему: %1$s. Если что-то не работает, воспользуйтесь ремонтом (rescue) в установщике для компьютера. Данные сохраняются.</string>
-    <string name="done_rescue_scan">Отсканируйте код, чтобы открыть инструкцию по ремонту.</string>
+    <string name="done_unhealthy_body">Проверка после обновления нашла проблему: %1$s. Если что-то не работает, инструкция для вашего проектора подскажет, что делать.</string>
+    <string name="done_rescue_scan">Отсканируйте код, чтобы открыть инструкцию.</string>
     <string name="done_details">Технические подробности: %1$s</string>
     <string name="why_restarted">система неожиданно перезапустилась</string>
     <string name="why_service">не запустилась системная служба</string>
@@ -71,7 +71,7 @@
     <string name="why_no_rollback">вернуться к предыдущей версии было невозможно</string>
     <string name="why_unknown">подробности не записаны</string>
     <string name="blk_vbmeta_title">Нужен разовый шаг для обновлений</string>
-    <string name="blk_vbmeta_body">Перед первым обновлением проектор нужно один раз подготовить с компьютера, как описано в инструкции по установке. Отсканируйте код, чтобы открыть инструкцию.</string>
+    <string name="blk_vbmeta_body">Этот проектор ещё не подготовлен к обновлениям. Установите Lumen OS заново, как описано в инструкции. Отсканируйте код, чтобы открыть инструкцию.</string>
     <string name="blk_vbmeta_unknown">Проектор не смог проверить, готов ли он к обновлениям. Перезапустите проектор и попробуйте снова.</string>
     <string name="blk_merge">Завершается предыдущее обновление…</string>
     <string name="blk_merge_body">Это займёт несколько минут в фоне. Можно продолжать смотреть.</string>

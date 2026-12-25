@@ -59,8 +59,8 @@
     <string name="done_rollback_title">Das Update konnte nicht starten</string>
     <string name="done_rollback_body">Lumen OS %1$s wurde wiederhergestellt. Es ging nichts verloren.</string>
     <string name="done_unhealthy_title">Lumen OS %1$s läuft</string>
-    <string name="done_unhealthy_body">Eine Prüfung nach dem Update hat ein Problem gefunden: %1$s. Wenn etwas nicht funktioniert, nutze den Rettungsmodus (rescue) des Installationsprogramms. Deine Daten bleiben erhalten.</string>
-    <string name="done_rescue_scan">Scanne den Code, um die Anleitung zum Rettungsmodus zu öffnen.</string>
+    <string name="done_unhealthy_body">Eine Prüfung nach dem Update hat ein Problem gefunden: %1$s. Wenn etwas nicht funktioniert, steht in der Anleitung für deinen Projektor, was zu tun ist.</string>
+    <string name="done_rescue_scan">Scanne den Code, um die Anleitung zu öffnen.</string>
     <string name="done_details">Technische Details: %1$s</string>
     <string name="why_restarted">das System wurde unerwartet neu gestartet</string>
     <string name="why_service">ein Systemdienst wurde nicht gestartet</string>
@@ -69,7 +69,7 @@
     <string name="why_no_rollback">die Rückkehr zur vorherigen Version war nicht möglich</string>
     <string name="why_unknown">es wurden keine Details aufgezeichnet</string>
     <string name="blk_vbmeta_title">Einmaliger Schritt für Updates nötig</string>
-    <string name="blk_vbmeta_body">Vor dem ersten Update muss der Projektor einmal mit einem Computer vorbereitet werden, wie in der Installationsanleitung beschrieben. Scanne den Code, um die Anleitung zu öffnen.</string>
+    <string name="blk_vbmeta_body">Dieser Projektor ist noch nicht für Updates vorbereitet. Installiere Lumen OS neu, wie in der Anleitung beschrieben. Scanne den Code, um die Anleitung zu öffnen.</string>
     <string name="blk_vbmeta_unknown">Der Projektor konnte nicht prüfen, ob er für Updates bereit ist. Starte den Projektor neu und versuche es noch einmal.</string>
     <string name="blk_merge">Vorheriges Update wird abgeschlossen…</string>
     <string name="blk_merge_body">Das dauert im Hintergrund einige Minuten. Du kannst weiterschauen.</string>

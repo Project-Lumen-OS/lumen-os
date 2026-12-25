@@ -60,8 +60,8 @@
     <string name="done_rollback_title">No se pudo iniciar la actualización</string>
     <string name="done_rollback_body">Se restauró Lumen OS %1$s. No se perdió nada.</string>
     <string name="done_unhealthy_title">Lumen OS %1$s está en funcionamiento</string>
-    <string name="done_unhealthy_body">Una comprobación tras la actualización encontró un problema: %1$s. Si algo no funciona, usa el modo de rescate (rescue) del instalador. Tus datos se conservan.</string>
-    <string name="done_rescue_scan">Escanea el código para abrir la guía del modo de rescate.</string>
+    <string name="done_unhealthy_body">Una comprobación tras la actualización encontró un problema: %1$s. Si algo no funciona, la guía de tu proyector explica qué hacer.</string>
+    <string name="done_rescue_scan">Escanea el código para abrir la guía.</string>
     <string name="done_details">Detalles técnicos: %1$s</string>
     <string name="why_restarted">el sistema se reinició de forma inesperada</string>
     <string name="why_service">un servicio del sistema no se inició</string>
@@ -70,7 +70,7 @@
     <string name="why_no_rollback">no fue posible volver a la versión anterior</string>
     <string name="why_unknown">no se registraron detalles</string>
     <string name="blk_vbmeta_title">Se necesita un paso único para las actualizaciones</string>
-    <string name="blk_vbmeta_body">Antes de la primera actualización, el proyector debe prepararse una vez con un ordenador, como explica la guía de instalación. Escanea el código para abrir la guía.</string>
+    <string name="blk_vbmeta_body">Este proyector aún no está preparado para las actualizaciones. Vuelve a instalar Lumen OS como explica la guía. Escanea el código para abrir la guía.</string>
     <string name="blk_vbmeta_unknown">El proyector no pudo comprobar si está listo para las actualizaciones. Reinicia el proyector y vuelve a intentarlo.</string>
     <string name="blk_merge">Terminando la actualización anterior…</string>
     <string name="blk_merge_body">Tarda unos minutos en segundo plano. Puedes seguir viendo.</string>
