@@ -7,6 +7,8 @@ import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.annotation.RealObject;
 import org.robolectric.shadows.ShadowParcel;
+import org.robolectric.util.ReflectionHelpers;
+import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 /**
  * A parcel that is made of 32-bit words, as the one of a device: a float, a double, a text and an array of bytes can be read back as the
@@ -16,6 +18,11 @@ import org.robolectric.shadows.ShadowParcel;
 @Implements(Parcel.class)
 public class WordParcel extends ShadowParcel {
     @RealObject private Parcel parcel;
+
+    /** Android keeps used parcels for the next caller, which may be a test with Robolectric's own: these come new and go for good. */
+    @Implementation protected static Parcel obtain() { return ReflectionHelpers.callConstructor(Parcel.class, ClassParameter.from(long.class, 0L)); }
+
+    @Implementation protected void recycle() { ReflectionHelpers.callInstanceMethod(parcel, "freeBuffer"); }
 
     @Implementation protected static int nativeWriteFloat(long p, float v) { return nativeWriteInt(p, Float.floatToRawIntBits(v)); }
 
