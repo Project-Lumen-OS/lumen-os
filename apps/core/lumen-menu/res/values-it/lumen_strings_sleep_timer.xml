@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d h %2$d min</string>
+    <string name="lumen_m_timer_custom">Personalizzato</string>
+    <string name="lumen_m_timer_left">Mancano %1$s</string>
+    <string name="lumen_m_timer_hint_fade">Allo scadere del tempo, audio e luce si abbassano gradualmente e il proiettore si spegne.</string>
+    <string name="lumen_m_timer_ends">Si spegne alle %1$s</string>
+    <string name="lumen_m_timer_started">Timer: %1$s</string>
+    <string name="lumen_m_timer_warn">Spegnimento tra 1 minuto</string>
+    <string name="lumen_m_timer_warn_hold">Tieni premuto il tasto di accensione per modificare il timer</string>
+    <string name="lumen_m_timer_warn_5">Spegnimento tra 5 minuti</string>
+    <string name="lumen_m_timer_warn_seconds">Spegnimento tra %1$d s</string>
+</resources>

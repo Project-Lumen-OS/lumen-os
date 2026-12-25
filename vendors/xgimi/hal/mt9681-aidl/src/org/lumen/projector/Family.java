@@ -60,9 +60,6 @@ public final class Family {
         return null;
     }
 
-    /** power.SleepAlarm: the log tag of the timer's lines (the app's own). */
-    public static final String SLEEP_TAG = "LumenProj";
-
     /**
      * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (the
      * stock services.jar): X50 G0111 and TITAN H0063 v1.3.38 (sha256 8729729b)
@@ -77,17 +74,12 @@ public final class Family {
         return new org.lumen.projector.power.SleepRule.Stock("persist.xgimi.max_str_cnt", 15);
     }
 
-    /** power.SleepAlarm: the stock offsets of its warnings, their notices and the power key at the end (the host's). */
-    public static org.lumen.projector.power.SleepHost sleepHost() {
-        return new org.lumen.x50.projector.TimerHost();
-    }
-
     /** panel.ProjectorMenu: the X50 adapter (Mt9681Features over Gmpf on the menu's HAL thread) with the host's Android side. */
     public static org.lumen.menu.ProjectorFeatures menuFeatures(Context app) {
         return org.lumen.x50.projector.X50Menu.newFeatures(app);
     }
 
-    /** panel.ProjectorMenu: the X50 pages inside the menu (sleep timer, HDMI-CEC). */
+    /** panel.ProjectorMenu: the X50 page inside the menu (HDMI-CEC). */
     public static org.lumen.x50.projector.X50MenuPages menuPages(Context app, org.lumen.menu.ProjectorFeatures f) {
         return new org.lumen.x50.projector.X50MenuPages(app);
     }

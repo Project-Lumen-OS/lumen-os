@@ -131,7 +131,7 @@ public final class MenuController {
     /** These close the menu first and act when it is gone (they show their own overlay or leave the menu). */
     static final Set<FeatureId> CLOSE_FIRST = set(FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_FIT_NOW, FeatureId.FOCUS_AF_NOW,
             FeatureId.FOCUS_MANUAL, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_UI_RESOLUTION,
-            FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_LAUNCHER, FeatureId.SETTINGS_SLEEP_TIMER, FeatureId.SETTINGS_REMOTE,
+            FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_LAUNCHER, FeatureId.SETTINGS_REMOTE,
             FeatureId.VOICE_KEY, FeatureId.SETTINGS_DIAGNOSTICS, FeatureId.SETTINGS_REMOTE_KEYS,
             FeatureId.SETTINGS_LANGUAGE, FeatureId.SETTINGS_DATE_TIME, FeatureId.SETTINGS_STORAGE, FeatureId.SETTINGS_UPDATE,
             FeatureId.SETTINGS_ABOUT, FeatureId.DEV_SYSTEM_INFO, FeatureId.DEV_ANDROID,
@@ -2291,12 +2291,7 @@ public final class MenuController {
 
     /** Closes the menu and runs {@code r} when its exit animation ended. */
     public void closeThen(Runnable r) {
-        closeThen(panel, r);
-    }
-
-    /** Closes {@code p} (the menu, or the power menu in the same host) and runs {@code r} when its exit animation ended. */
-    void closeThen(Panel p, Runnable r) {
-        if (p != null) host.dismiss(p);
+        if (panel != null) host.dismiss(panel);
         Ui.main().postDelayed(() -> safe("after close", r), AFTER_CLOSE_MS);
     }
 
@@ -2309,22 +2304,22 @@ public final class MenuController {
     /** The host the menu's windows live in. */
     public PanelHost host() { return host; }
 
-    // the power menu's ways into this menu (PowerMenu): what it offers, a row's own action or screen, a device page
-    boolean offers(FeatureId f) { return has(f); }
-
-    void act(FeatureId f) {
-        if (f.kind == FeatureKind.ACTION) action(f);
-        else screen(f);
-    }
-
     /**
      * A family's own page of {@code f} (MenuController.Pages), null for none. The first time the menu sees it, rows
      * other modules placed on it (place) hear when it shows, as on the pages of the profile.
      */
     Page devicePage(FeatureId f) {
-        Page p = devicePages == null ? null : devicePages.page(f, this);
+        Page p = f == FeatureId.SETTINGS_SLEEP_TIMER ? sleepTimer() : devicePages == null ? null : devicePages.page(f, this);
         if (p != null && hooked.add(p)) p.alsoOnShown(() -> extensionsShown(p, f.id));
         return p;
+    }
+
+    private Page sleepTimer;
+
+    /** The sleep timer of every projector (SleepTimerPage), null in an app without a timer. */
+    private Page sleepTimer() {
+        if (sleepTimer == null && SleepTimerPage.timer() != null) sleepTimer = new SleepTimerPage(app, SleepTimerPage.timer(), null);
+        return sleepTimer;
     }
 
     /** False (and the "finish the setup first" note) while the first-run setup runs. */

@@ -5,8 +5,7 @@ package org.lumen.menu;
  * What a short press of the remote power key does (All settings, General, "Short press of the power key"); holding the
  * key does the other one. Stock on every XGIMI family (vendor/etc/xgimi_action_config.xml keycode 2100 KPPOWER,
  * pressBehaver 0 -> com.xgimi.systemui power menu, held to repeat 20 = sleep in kPPowerPress) is {@link #POWER_MENU}:
- * the default of a profile without keys.power_short ({@link MenuProfile#powerShort}). One rule for every power key path
- * ({@link PowerPress}, the gmpf PowerKey and the Play 6 PowerKey).
+ * the default of a profile without keys.power_short ({@link MenuProfile#powerShort}). {@link PowerPress} asks it.
  */
 public enum PowerKeyChoice {
     /** Short press: the power menu, held: sleep (stock). */

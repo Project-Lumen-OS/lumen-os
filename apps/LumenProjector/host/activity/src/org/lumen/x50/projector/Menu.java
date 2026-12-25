@@ -242,43 +242,6 @@ final class Menu {
         return allm ? "allm_signal" : "allm_device";
     }
 
-    /** Sleep timer choices in minutes (0 = off). */
-    static final int[] SLEEP_MINUTES = {0, 15, 30, 60, 90, 120};
-
-    static int sleepStep(int current, int dir) {
-        int i = 0;
-        for (int k = 0; k < SLEEP_MINUTES.length; k++) if (SLEEP_MINUTES[k] == current) i = k;
-        int n = (i + (dir < 0 ? SLEEP_MINUTES.length - 1 : 1)) % SLEEP_MINUTES.length;
-        return SLEEP_MINUTES[n];
-    }
-
-    /**
-     * Whether the sleep timer's alarm may press the power key: only for a timer still pending (at > 0: a power press,
-     * the Home Sleep tile or "Off" in the menu clear it) and only while the projector is on (interactive). Pressed in
-     * standby, the injected power key would turn the projector back on.
-     */
-    static boolean sleepMayPress(long at, boolean interactive) {
-        return at > 0 && interactive;
-    }
-
-    /** Stock shutdown PowerDialog.onTick: the notice when 300 s are left (msg 103, "Auto shutdown in 5 minutes"). */
-    static final long SLEEP_WARN_BEFORE_MS = 300_000;
-    /** Stock PowerDialog.onTick: the seconds countdown from 10 s left (msg 104, "Auto shutdown in %d seconds"). */
-    static final long SLEEP_COUNTDOWN_MS = 10_000;
-    /** Stock NoticeDialogProxy.showDialog: the 5 minute notice stays 10 s (WorkRequest.MIN_BACKOFF_MILLIS). */
-    static final long SLEEP_NOTICE_MS = 10_000;
-
-    /** When the notice of a timer ending at {@code at} is due ({@code before} ahead of it), -1 when that time has passed. */
-    static long sleepNoticeAt(long at, long before, long now) {
-        long t = at - before;
-        return at > 0 && t > now ? t : -1;
-    }
-
-    /** Whole seconds left until {@code at}, rounded up as the stock countdown shows them, never below 0. */
-    static long sleepSecondsLeft(long at, long now) {
-        return at <= now ? 0 : (at - now + 999) / 1000;
-    }
-
     /** A level angle as the stock dialog shows it: one decimal and a degree sign (AngleMonitorDialog "%.1f" + "°"). */
     static String angleText(float deg) {
         return String.format(java.util.Locale.ROOT, "%.1f°", deg);

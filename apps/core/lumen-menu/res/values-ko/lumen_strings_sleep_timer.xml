@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d시간 %2$d분</string>
+    <string name="lumen_m_timer_custom">사용자 지정</string>
+    <string name="lumen_m_timer_left">%1$s 남음</string>
+    <string name="lumen_m_timer_hint_fade">시간이 되면 소리와 밝기가 서서히 줄어들고 프로젝터가 꺼집니다.</string>
+    <string name="lumen_m_timer_ends">%1$s에 꺼짐</string>
+    <string name="lumen_m_timer_started">취침 타이머: %1$s</string>
+    <string name="lumen_m_timer_warn">1분 후 꺼짐</string>
+    <string name="lumen_m_timer_warn_hold">타이머를 변경하려면 전원 버튼을 길게 누르세요</string>
+    <string name="lumen_m_timer_warn_5">5분 후 꺼집니다</string>
+    <string name="lumen_m_timer_warn_seconds">%1$d초 후 꺼집니다</string>
+</resources>

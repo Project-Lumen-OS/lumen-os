@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d h %2$d min</string>
+    <string name="lumen_m_timer_custom">Personalizado</string>
+    <string name="lumen_m_timer_left">Faltam %1$s</string>
+    <string name="lumen_m_timer_hint_fade">Quando o tempo acabar, o som e a luz diminuem aos poucos e o projetor desliga.</string>
+    <string name="lumen_m_timer_ends">Desliga às %1$s</string>
+    <string name="lumen_m_timer_started">Timer: %1$s</string>
+    <string name="lumen_m_timer_warn">Desligando em 1 minuto</string>
+    <string name="lumen_m_timer_warn_hold">Mantenha pressionado o botão liga/desliga para alterar o timer</string>
+    <string name="lumen_m_timer_warn_5">Desliga dentro de 5 minutos</string>
+    <string name="lumen_m_timer_warn_seconds">Desliga dentro de %1$d s</string>
+</resources>

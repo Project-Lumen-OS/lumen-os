@@ -36,7 +36,8 @@ public final class BootMark implements LampOff.Marker {
 
     private String saved() { return prefs.getString(KEY, ""); }
 
-    private static String bootId() {
+    /** The kernel's id of this boot, "" when it cannot be read. */
+    public static String bootId() {
         try (FileInputStream in = new FileInputStream(BOOT_ID)) {
             byte[] b = new byte[64];
             int n = in.read(b);

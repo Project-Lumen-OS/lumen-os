@@ -403,7 +403,7 @@ public final class StandbyController {
             try { Notify.hide(); } catch (Throwable t) { Log.w(TAG, "notify: " + t); }
             // curtain black and the black activity first; the dream window goes only after they
             // had time to draw (the dream's lamp dim is restored before 195(false))
-            try { PowerUi.onStandbyEnter(sApp); } catch (Throwable t) { Log.w(TAG, "PowerUi.onStandbyEnter: " + t); }
+            try { PowerUi.onStandbyEnter(); } catch (Throwable t) { Log.w(TAG, "PowerUi.onStandbyEnter: " + t); }
             org.lumen.hdmi.SleepSource.standbyBegins();      // the black screen covers an HDMI picture next
             StandbyActivity.show(sApp);
             Ui.main().removeCallbacks(sStopDreamRun);
@@ -803,7 +803,7 @@ public final class StandbyController {
         unregisterHomeWatch();
         unregisterVolumeWatch();
         unregisterThermal();
-        try { PowerUi.onStandbyExit(sApp); } catch (Throwable t) { Log.w(TAG, "PowerUi.onStandbyExit: " + t); }
+        try { PowerUi.onStandbyExit(); } catch (Throwable t) { Log.w(TAG, "PowerUi.onStandbyExit: " + t); }
         LampControl.lampOn("standby exit", () -> true, 0, () -> sState == IDLE);
         StandbyActivity.finishIfShown();
         abandonFocus();
@@ -952,7 +952,7 @@ public final class StandbyController {
         Ui.main().removeCallbacks(sLampGiveUpRun);
         Ui.main().removeCallbacks(sSleepGiveUpRun);
         Ui.main().removeCallbacks(sBootDarkRetryRun);
-        try { SleepTimer.cancel(sApp, false); } catch (Throwable t) { Log.w(TAG, "timer: " + t); }
+        try { SleepTimer.stop(); } catch (Throwable t) { Log.w(TAG, "timer: " + t); }
         sWorker.post(() -> {
             commitPowerOff(why);                            // before the shutdown request
             final long at = SystemClock.uptimeMillis();
@@ -1593,7 +1593,7 @@ public final class StandbyController {
     }
 
     /**
-     * PowerKey.PowerActions (power menu "Restart", its worker thread, right before PowerManager.reboot);
+     * StandbySleep.beforeHalt (power menu "Restart", the worker thread of PowerActions, right before PowerManager.reboot);
      * Lumen OS 1.0.1 also display.UiResolution (the interface resolution restart, reason lumen-uires).
      */
     public static void noteOrderlyReboot(String why) {
@@ -1689,7 +1689,7 @@ public final class StandbyController {
     }
 
     /**
-     * PowerKey.PowerActions (power menu "Power off", its worker thread, right before
+     * StandbySleep.beforeHalt (power menu "Power off", the worker thread of PowerActions, right before
      * PowerManager.shutdown): the same 'off' marker as our own power-off, so the next boot judges both
      * power-off paths alike.
      */

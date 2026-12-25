@@ -24,7 +24,6 @@
     <string name="sound_news">Навіны</string>
     <string name="sound_game">Гульні</string>
     <string name="sound_vocal">Голас</string>
-    <string name="sleep_left">Засталося %1$d хв</string>
     <string name="perms_ok">Выдадзены</string>
     <string name="perms_missing">Няма дазволу Bluetooth</string>
     <string name="working">Выконваецца</string>

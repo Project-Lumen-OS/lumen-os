@@ -178,7 +178,7 @@ public final class Family {
         return org.lumen.projector.panel.AidlMenuFeatures.gameItems().isEmpty() ? null : new org.lumen.projector.panel.HbGameIo(c);
     }
 
-    /** KeyReceiver (HB beta6): the power menu opening while deep sleep is blocked says why (power.StrNotice). */
+    /** The power menu opening while deep sleep is blocked says why (power.StrNotice). */
     public static final boolean STR_NOTICE = true;
 
     /** App: direct boot aware, the modules start once the user is unlocked. */
@@ -564,18 +564,6 @@ public final class Family {
         org.lumen.projector.eye.EyeWatchdog.arm(on);
     }
 
-    /** power.SleepTimer: the lamp steps down with the timer fade (power/TimerLamp, IGmpf 176). */
-    public static final boolean TIMER_LAMP = true;
-
-    public static void timerLampDown(Context app, int level, long ms) {
-        org.lumen.projector.power.TimerLamp.fadeDown(app, level, ms);
-    }
-
-    /** power.SleepTimer at the end or abort of the fade: the user's lamp level back (IGmpf 177). */
-    public static void timerLampRestore() {
-        org.lumen.projector.power.TimerLamp.restore();
-    }
-
     /** KeyReceiver: stop a manual focus move (posts; sends 2 only if the motor moves). */
     static void motorStop(Context ctx) {
         HalController.get(ctx).motor().stop();
@@ -640,12 +628,7 @@ public final class Family {
         return org.lumen.projector.sys.InstallGuard.active();
     }
 
-    /** KeyReceiver: the power menu opening while deep sleep is blocked says why (StrNotice, STR_NOTICE families). */
-    static void strNoticeKey(Context ctx, android.view.KeyEvent ev) {
-        if (STR_NOTICE) org.lumen.projector.power.StrNotice.onGlobalKey(ctx, ev);
-    }
-
-    /** KeyReceiver: the remote power key (power/PowerUi: lamp-only standby, fade + sleep, power menu). */
+    /** KeyReceiver: the remote power key, and what any key means to the standby, the timer and the curtain (power.PowerUi). */
     static boolean powerKey(Context ctx, android.content.Intent intent, android.view.KeyEvent ev) {
         return org.lumen.projector.power.PowerUi.onGlobalKey(ctx, intent, ev);
     }
@@ -748,24 +731,6 @@ public final class Family {
     public static long msSinceStandbyWake() {
         return org.lumen.projector.power.StandbyActivity.msSinceWake();
     }
-
-    /** The sleep timer card alone, not the power menu around it (HB testers read the power menu there as a fault). */
-    public static void openSleepTimer(Context app) {
-        org.lumen.projector.power.HbSleepTimerPanel.show(app);
-    }
-
-    // ---- the power actions of the shared power menu, sleep timer and Home tile (PowerKey.PowerActions)
-    public static final long POWER_FADE_SHORT_MS = org.lumen.projector.power.PowerKey.PowerActions.FADE_SHORT_MS;
-
-    public static boolean powerBusy() { return org.lumen.projector.power.PowerKey.PowerActions.isBusy(); }
-
-    public static void powerSleepNow(Context c, String why) { org.lumen.projector.power.PowerKey.PowerActions.sleepNow(c, why); }
-
-    public static void powerSleepWithFade(Context c, String why) { org.lumen.projector.power.PowerKey.PowerActions.sleepWithFade(c, why); }
-
-    public static void powerOff(Context c) { org.lumen.projector.power.PowerKey.PowerActions.powerOff(c); }
-
-    public static void powerRestart(Context c) { org.lumen.projector.power.PowerKey.PowerActions.restart(c); }
 
     // ---- panel.RotatePanel (and the other adjustment cards): the family's HAL steps and how keys become steps
     /** Keys are queued and sent as few steps as possible (false: one step at a time between two fresh reads). */

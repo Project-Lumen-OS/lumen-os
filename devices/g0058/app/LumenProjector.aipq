@@ -9,12 +9,19 @@ src/org/lumen/projector/audio/AudioOutputKind.java
 src/org/lumen/projector/voice/AssistantHost.java
 src/org/lumen/projector/ManualFocusWindow.java
 # the core classes folded for the Play 6 (step 3b part 4): what differs is the play6-hidl Family (the eye mask without
-# the vendor UI watchdog, the timer fade without the lamp step, the keys' power, focus, shortcut and screensaver
+# the vendor UI watchdog, the keys' power, focus, shortcut and screensaver
 # rules, the sound output without the digital format)
 src/org/lumen/projector/eye/EyeGuard.java
+# the power key, the power menu, the power actions and the sleep timer of every projector, with the wake curtain's part
+# (play6-hidl power/Play6Sleep: how the Play 6 sleeps)
+src/org/lumen/projector/power/CurtainSleep.java
+src/org/lumen/projector/power/PowerActions.java
+src/org/lumen/projector/power/PowerKey.java
+src/org/lumen/projector/power/PowerUi.java
+src/org/lumen/projector/power/SleepPath.java
 src/org/lumen/projector/power/SleepTimer.java
-# the power key's short press and hold over the user's setting (the same class as the gmpf PowerKey)
-src/org/lumen/projector/power/PowerKeyPress.java
+src/org/lumen/projector/power/TimerFade.java
+src/org/lumen/projector/power/TimerStyle.java
 src/org/lumen/projector/KeyReceiver.java
 src/org/lumen/projector/audio/AudioOutputChoice.java
 src/org/lumen/projector/audio/DigitalOutputFormat.java
@@ -64,8 +71,6 @@ src/org/lumen/projector/panel/KeystoneIo.java
 src/org/lumen/projector/panel/Corners.java
 # the one quick settings API (step 3b part 7): its menu behind it is the Play 6 Family's (Play6Menu)
 src/org/lumen/projector/panel/QuickPanel.java
-# its power key and power actions, Android sleep only (core feature play6-start; a fork of core power/PowerKey)
-src/org/lumen/projector/power/Play6PowerKey.java
 # the R classes of the modules with their own resources (as every projector app)
 R_EXTRA_PACKAGES
 # the Play 6 texts (core feature texts-play6)

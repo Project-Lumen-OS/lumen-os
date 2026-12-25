@@ -112,8 +112,8 @@ public final class PowerPolicy {
         sWorker.post(() -> Log.i(TAG, "installed: STR " + (StrGate.allowStr() ? "on" : "off (allow_str=0, standby window "
                 + sQuickWakeMin + " min)") + ", suspend success=" + readSuspendSuccess()));
         sWorker.postDelayed(() -> logDiagnostics(0), DIAG_POLL_MS);
-        // v6.2 power UI (own power key, power menu, sleep timer, wake curtain): PowerUi.
-        try { PowerUi.install(sApp); } catch (Throwable t) { Log.e(TAG, "PowerUi.install", t); }
+        // the power key, the power menu, the sleep timer and the wake curtain
+        try { StandbySleep.install(sApp); } catch (Throwable t) { Log.e(TAG, "StandbySleep.install", t); }
         // v6.5 lamp-only standby + power-off deadline (also restores them after a process restart)
         try { StandbyController.install(sApp); } catch (Throwable t) { Log.e(TAG, "StandbyController.install", t); }
         // the stock "Turn off screen": an off light of this boot stays ours, a mark from an earlier boot relights
@@ -123,7 +123,7 @@ public final class PowerPolicy {
     public static void onScreenOff(Context ctx) {
         if (sApp == null) install(ctx);
         try { LampOffHal.get(sApp).onSleep(); } catch (Throwable t) { Log.w(TAG, "LampOffHal.onSleep: " + t); }
-        try { PowerUi.onScreenOff(sApp); } catch (Throwable t) { Log.w(TAG, "PowerUi.onScreenOff: " + t); }
+        try { PowerUi.onScreenOff(); } catch (Throwable t) { Log.w(TAG, "PowerUi.onScreenOff: " + t); }
         boolean lampOff = false;
         try {
             lampOff = StandbyController.onScreenOff();
@@ -206,7 +206,7 @@ public final class PowerPolicy {
     public static void onScreenOn(Context ctx) {
         if (sApp == null) install(ctx);
         VendorSleep.onWake();
-        try { PowerUi.onScreenOn(sApp); } catch (Throwable t) { Log.w(TAG, "PowerUi.onScreenOn: " + t); }
+        try { PowerUi.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "PowerUi.onScreenOn: " + t); }
         try { StandbyController.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "standby screen on: " + t); }
         if (StandbyController.shutdownInFlight()) {
             // review 6.5: a wake while our power-off runs would light the lamp for the shutdown

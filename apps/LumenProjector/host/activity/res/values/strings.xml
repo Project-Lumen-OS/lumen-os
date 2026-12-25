@@ -31,7 +31,6 @@
     <string name="row_sound_mode">@string/lumen_sound_mode</string>
     <string name="row_eye">@string/lumen_eye_protection</string>
     <string name="row_eye_mode">Eye protection mode</string>
-    <string name="row_sleep_timer">@string/lumen_sleep_timer</string>
     <string name="row_remote">Pair the remote</string>
     <string name="row_permissions">Permissions</string>
     <string name="row_android_settings">@string/lumen_system_settings</string>
@@ -68,7 +67,6 @@
     <string name="sound_vocal">Vocal</string>
     <string name="sound_ai">@string/lumen_ai_sound</string>
     <string name="sound_karaoke">@string/lumen_karaoke</string>
-    <string name="sleep_left">%1$d min left</string>
     <string name="perms_ok">Granted</string>
     <string name="perms_missing">Bluetooth permission missing</string>
     <string name="on">@string/lumen_on</string>

@@ -4,13 +4,4 @@
     <string name="power_standby_now">すぐに</string>
     <string name="power_standby_never">しない</string>
     <string name="power_sleep_summary">電源ボタン、スリープタイマー、無操作時間で光源が消え、プロジェクターはスリープします。電源ボタンを押すと数秒で、止めたところから再開します。</string>
-    <string name="power_timer_hours_min">%1$d 時間 %2$d 分</string>
-    <string name="power_timer_custom">カスタム</string>
-    <string name="power_timer_left">残り%1$s</string>
-    <string name="power_timer_hint">時間になると、音と明るさがゆっくり下がり、プロジェクターがオフになります。</string>
-    <string name="power_timer_running">%1$sにオフになります</string>
-    <string name="power_timer_started">オフタイマー：%1$s</string>
-    <string name="power_timer_warn">1分後にオフになります</string>
-    <string name="power_timer_warn_desc">タイマーを変更するには電源ボタンを長押しします</string>
-    <string name="power_action_failed">失敗しました。もう一度お試しください。</string>
 </resources>

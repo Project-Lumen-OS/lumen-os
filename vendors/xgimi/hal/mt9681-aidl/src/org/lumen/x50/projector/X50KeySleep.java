@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.x50.projector;
+
+import android.app.Instrumentation;
+import android.content.Context;
+import android.util.Log;
+import android.view.KeyEvent;
+
+import org.lumen.hdmi.SleepSource;
+import org.lumen.menu.LampOff;
+import org.lumen.projector.power.SleepPath;
+import org.lumen.projector.power.TimerStyle;
+import org.lumen.projector.ui.PanelHost;
+
+import java.util.function.Consumer;
+
+/**
+ * How the MT9681 family sleeps, as stock (com.xgimi.shutdown PowerUtils.shutDownsendKeyCode): the system power key, injected
+ * (INJECT_EVENTS; the app runs as android.uid.system); the framework's short press then puts the projector to sleep
+ * (LumenPowerOverlay). Before the key the stock order of a sleep (SleepSource.beforeSleep): {@code <Active Source>} 0.0.0.0,
+ * then X50Sleep.beforeSleep, which also asks the stock choice between this sleep and a power off; a power off sends no key.
+ *
+ * <p>No curtain here (an app of this family adds no overlay window): the wake is over when the light reads on. The sleep
+ * timer ends as stock too, with its two notices and the same sleep.
+ */
+final class X50KeySleep implements SleepPath {
+    private static final TimerStyle TIMER = new TimerStyle(0, null, TimerStyle.Notice.FIVE_MINUTES, TimerStyle.Notice.COUNTDOWN);
+
+    /** On a thread of its own: the vendor's step waits for its answer. SCREEN_OFF ends the action. */
+    @Override public void sleep(Context app, String why) {
+        new Thread(() -> {
+            try {
+                SleepSource.beforeSleep(app);
+                if (X50Sleep.poweringOff()) Log.i(App.TAG, why + ": the stock power off instead of the sleep, no key");
+                else new Instrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_POWER);
+            } catch (Throwable t) {
+                Log.e(App.TAG, why + ", power key: " + t);
+            }
+        }, "lumen-standby").start();
+    }
+
+    @Override public LampOff lampOff(Context app) { return X50LampOff.get(app); }
+
+    /** The app's one activity host: never over LumenEyeGuard's cover. */
+    @Override public PanelHost host(Context app) { return X50Menu.host(app); }
+
+    @Override public TimerStyle timer() { return TIMER; }
+
+    @Override public void readLight(Context app, Consumer<Boolean> answer) { X50LampOff.readLight(app, answer); }
+}

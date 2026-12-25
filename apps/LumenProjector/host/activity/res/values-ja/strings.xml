@@ -24,7 +24,6 @@
     <string name="sound_news">ニュース</string>
     <string name="sound_game">ゲーム</string>
     <string name="sound_vocal">ボーカル</string>
-    <string name="sleep_left">残り %1$d 分</string>
     <string name="perms_ok">許可済み</string>
     <string name="perms_missing">Bluetooth の権限がありません</string>
     <string name="working">実行中</string>

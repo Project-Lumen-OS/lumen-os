@@ -143,17 +143,15 @@ src/org/lumen/projector/recents/RecentsView.java
 src/org/lumen/projector/source/TifHdmiState.java
 
 # Java with seams: these classes also call classes that every projector app provides itself (Hal,
-# KeyReceiver, power/StandbyController, power/PowerKey, power/SleepTimer, panel/QuickPanel,
+# KeyReceiver, power/StandbyController, panel/QuickPanel,
 # eye/EyeGuard, cec/CecPolicy, ak/AkOverlay), with the members
 # and meaning these files expect
 src/org/lumen/projector/mem/MemoryGuard.java
 src/org/lumen/projector/recents/RecentsActivity.java
-src/org/lumen/projector/power/PowerMenu.java
-src/org/lumen/projector/power/SleepTimerCard.java
 src/org/lumen/projector/home/PanelRequestReceiver.java
 src/org/lumen/projector/source/SourceRequestReceiver.java
 src/org/lumen/projector/power/StandbyStateProvider.java
-# the one stock sleep or power off rule (its facts from the family adapter's Family.sleepRule): Play6PowerKey asks it
+# the one stock sleep or power off rule (its facts from the family adapter's Family.sleepRule): Play6Sleep asks it
 src/org/lumen/projector/power/SleepRule.java
 # the network API's focus steps (the remote's focus step keys: Family.focusStepRefused / focusStep / motorStop)
 src/org/lumen/projector/MotorSteps.java

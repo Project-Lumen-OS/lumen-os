@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d h %2$d min</string>
+    <string name="lumen_m_timer_custom">Personalizado</string>
+    <string name="lumen_m_timer_left">Quedan %1$s</string>
+    <string name="lumen_m_timer_hint_fade">Cuando se acabe el tiempo, el sonido y la luz se atenuarán y el proyector se apagará.</string>
+    <string name="lumen_m_timer_ends">Se apaga a las %1$s</string>
+    <string name="lumen_m_timer_started">Temporizador: %1$s</string>
+    <string name="lumen_m_timer_warn">Se apagará en 1 minuto</string>
+    <string name="lumen_m_timer_warn_hold">Mantén pulsado el botón de encendido para cambiarlo</string>
+    <string name="lumen_m_timer_warn_5">Se apagará en 5 minutos</string>
+    <string name="lumen_m_timer_warn_seconds">Se apagará en %1$d s</string>
+</resources>

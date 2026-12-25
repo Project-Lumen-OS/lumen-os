@@ -24,7 +24,6 @@
     <string name="sound_news">新聞</string>
     <string name="sound_game">遊戲</string>
     <string name="sound_vocal">人聲</string>
-    <string name="sleep_left">剩餘 %1$d 分鐘</string>
     <string name="perms_ok">已授予</string>
     <string name="perms_missing">缺少藍牙權限</string>
     <string name="working">執行中</string>

@@ -9,8 +9,7 @@ import org.lumen.menu.PowerKeyChoice;
 /**
  * Where the app keeps "Short press of the power key" (General, FeatureId.SETTINGS_POWER_KEY): its own preferences,
  * nothing stored until the first change, so the profile's keys.power_short (the stock power menu) holds until then.
- * The power key of every family reads {@link #choice} at each press (lumen-menu PowerPress, the gmpf and Play 6
- * PowerKey).
+ * The power key reads {@link #choice} at each press (PowerPress).
  */
 public final class PowerKeyPrefs {
     private PowerKeyPrefs() {}

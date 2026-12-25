@@ -4,151 +4,180 @@ package org.lumen.projector.panel;
 import android.content.Context;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 
-import java.util.List;
-
-import org.lumen.menu.FeatureId;
+import org.lumen.menu.MenuProfile;
 import org.lumen.menu.PowerItem;
-import org.lumen.projector.ui.Page;
+import org.lumen.projector.R;
+import org.lumen.projector.Ui;
 import org.lumen.projector.ui.PagedPanel;
+import org.lumen.projector.ui.Panel;
+import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.RoundTile;
 import org.lumen.projector.ui.RoundTilePanel;
 import org.lumen.projector.ui.Theme;
 
 /**
- * The stock power menu (com.xgimi.shutdown) of a projector whose app receives the remote power key (a short press,
- * {@link org.lumen.menu.PowerPress}), built once for every such projector: the {@link PowerItem}s its menu offers, in
- * the stock order, as the round power menu of every Lumen projector ({@link RoundTilePanel}: round tiles centred over
- * the dimmed picture, the Z9X / HB look) in the menu's own window host (so a device's gate, e.g. the X50
- * eye-protection cover, holds for it too). Turn off screen and the sleep timer go the way of the menu's own rows
- * (lamp.off, the device's sleep timer page, shown as a centred card; Back returns to the tiles); Sleep, Power off and
- * Restart are the device's {@link Power}. As stock, the focus starts on Power off (on the timer while one runs) and Power
- * off counts 15 s down and powers off unless the focus leaves it (ui.RoundTilePanel, lumen-menu PowerCountdown); the power
- * key again while the menu is open is its Sleep at once ({@link #sleepNow}, stock: the power key's standby). Main thread.
+ * The power menu of every projector (stock com.xgimi.shutdown), opened by the remote's power key
+ * ({@link org.lumen.menu.PowerPress}): the {@link PowerItem}s this model has, in the stock order, as round tiles over the
+ * dimmed picture ({@link RoundTilePanel}), in the window host of this projector (so a device's gate, e.g. the
+ * eye protection cover of the X50 family, holds for it too). As stock, the focus starts on Power off (on the timer while
+ * one runs) and Power off counts 15 s down and powers off unless the focus leaves it; the power key again while the menu
+ * is open is its Sleep at once ({@link #sleepNow}: stock sends the power key, the standby; Lumen's Power off would also
+ * hold the HDMI-CEC wake off). The timer tile opens {@link SleepTimerPage} as a card, Back returns to the tiles;
+ * {@link #showTimer} opens that card alone. A choice closes the card and says when the projector turns off.
+ *
+ * <p>A menu must never act unseen: while {@link Power#blocked} names a reason (a curtain over the picture) nothing is
+ * shown and nothing acts. Main thread.
  */
 public final class PowerMenu {
-    /** The device side of the two items no menu feature has. */
+    /** What the tiles do on this projector. */
     public interface Power {
-        /** Sleep: the device's sleep (what stock 关机 does: the power key, standby). */
+        /** Why the menu may not show or act now, null when it may. */
+        String blocked();
+
+        /** Sleep, Power off and Restart cover the menu themselves (a curtain): it is not closed first. */
+        boolean covers();
+
+        /** The stock Turn off screen: the light off, everything goes on. */
+        void screenOff();
+
+        /** What the stock power key does: the standby. */
         void sleep();
 
-        /** Power off (stock 关机): Android's real power off ({@link Halt#powerOff}), never the power key's sleep. */
+        /** Android's real power off ({@link Halt#powerOff}), never the power key's sleep. */
         void powerOff();
 
-        /** Stock 重启: a restart ({@link Halt#restart}). */
         void restart();
-
-        /** A sleep timer is set (stock: the focus starts on the timer, no 15 s power off). */
-        boolean timerRunning();
     }
 
     private static final String TAG = "PowerMenu";
+    private static final long CARD_STAYS_MS = 30_000;
 
     private final Context app;
-    private final MenuController menu;
+    private final PanelHost host;
     private final Power power;
-    private Tiles panel;
+    /** The tiles or their timer card on screen, null after neither. */
+    private Panel open;
 
-    public PowerMenu(Context c, MenuController menu, Power power) {
+    public PowerMenu(Context c, PanelHost host, Power power) {
         this.app = c.getApplicationContext();
-        this.menu = menu;
+        this.host = host;
         this.power = power;
     }
 
-    /** Opens it in place of the quick menu; false when the host refused it. Nothing new while it is on screen. */
+    /** Opens it in place of the menu on screen; false when it may not show now. Nothing new while it is on screen. */
     public boolean show() {
-        if (isShowing()) return true;
-        panel = new Tiles(PowerItem.offered(menu::offers), false);
-        // the host replaces the quick menu when it is open
-        return menu.host().show(panel);
+        return isShowing() || tiles(false);
+    }
+
+    /** The sleep timer alone (Lumen Home's tile): Back closes it. */
+    public boolean showTimer() {
+        return SleepTimerPage.timer() != null && mayShow() && host.show(new TimerCard(false));
     }
 
     /**
-     * The power key again while the menu is open (stock PowerUI.dispatchAction: the power key, the standby): the Sleep
-     * item now, never Power off (lumen-menu PowerKeyChoice.shortPress(boolean)); false when not open.
+     * The power key again while the menu is open: the Sleep item now, never Power off (PowerKeyChoice.shortPress(boolean));
+     * false when it is not open.
      */
     public boolean sleepNow(String why) {
         if (!isShowing()) return false;
         Log.i(TAG, why + ": sleep");
-        panel.stopCountdown(why);
-        closeThen(power::sleep);
+        if (open instanceof RoundTilePanel) ((RoundTilePanel) open).stopCountdown(why);
+        act(power::sleep);
         return true;
     }
 
     public boolean isShowing() {
-        return panel != null && panel.isShowing() && menu.host().current() == panel;
+        return open != null && open.isShowing() && host.current() == open;
+    }
+
+    private boolean mayShow() {
+        String no = power.blocked();
+        if (no != null) Log.i(TAG, "not shown: " + no);
+        return no == null;
+    }
+
+    private boolean tiles(boolean fromTimer) {
+        if (!mayShow()) return false;
+        open = new Tiles(fromTimer);
+        return host.show(open);
     }
 
     private void pick(PowerItem item) {
         switch (item) {
-            case SCREEN_OFF:
-                closeThen(() -> menu.act(FeatureId.LAMP_OFF));
-                return;
-            case SLEEP:
-                closeThen(power::sleep);
-                return;
-            case POWER_OFF:
-                closeThen(power::powerOff);
-                return;
-            case RESTART:
-                closeThen(power::restart);
-                return;
+            case SCREEN_OFF: closeThen(power::screenOff); return;
+            case SLEEP: act(power::sleep); return;
+            case POWER_OFF: act(power::powerOff); return;
+            case RESTART: act(power::restart); return;
             default:
-                Page timer = menu.devicePage(FeatureId.SETTINGS_SLEEP_TIMER);
-                if (timer == null) {
-                    closeThen(() -> menu.act(FeatureId.SETTINGS_SLEEP_TIMER));
-                    return;
-                }
-                timer.setInitialFocus(-1);
-                menu.host().show(new TimerCard(timer));
+                open = new TimerCard(true);
+                host.show(open);
         }
     }
 
-    /** Closes the power menu and runs {@code r} once its exit animation ended (MenuController.closeThen). */
-    private void closeThen(Runnable r) {
-        menu.closeThen(panel, r);
+    private void act(Runnable r) {
+        if (power.covers()) r.run();
+        else closeThen(r);
     }
 
-    /** The round tiles of the offered items, in the stock order. */
+    /** Closes what is open and runs {@code r} once its exit animation ended. */
+    private void closeThen(Runnable r) {
+        host.dismiss(host.current());
+        Ui.main().postDelayed(r, MenuController.AFTER_CLOSE_MS);
+    }
+
+    /** The round tiles of this model's items, in the stock order. */
     private final class Tiles extends RoundTilePanel {
-        private final List<PowerItem> items;
-        /** Back from the timer card: the focus returns to the timer tile, no 15 s power off. */
+        /** Back from the timer card: the focus returns to its tile, no 15 s power off. */
         private final boolean fromTimer;
         private RoundTile powerOff, timer;
 
-        Tiles(List<PowerItem> items, boolean fromTimer) {
-            this.items = items;
+        Tiles(boolean fromTimer) {
             this.fromTimer = fromTimer;
         }
 
         @Override protected String tag() { return TAG; }
 
         @Override protected void onAddTiles(Context ctx) {
-            for (PowerItem item : items) {
-                RoundTile t = addTile(ctx, PowerTiles.icon(item), ctx.getString(PowerTiles.label(item)),
-                        guarded(() -> pick(item)));
+            MenuProfile profile = MenuController.profile(ctx);
+            for (PowerItem item : PowerItem.offered(profile::has)) {
+                RoundTile t = addTile(ctx, PowerTiles.icon(item), ctx.getString(PowerTiles.label(item)), guarded(() -> pick(item)));
                 if (item == PowerItem.POWER_OFF) powerOff = t;
                 if (item == PowerItem.SLEEP_TIMER) timer = t;
             }
+            if (timer != null && timerRunning()) {
+                timer.value = ctx.getString(R.string.lumen_m_timer_left,
+                        SleepTimerPage.duration(ctx, SleepTimerPage.minutesLeft(SleepTimerPage.timer())));
+            }
         }
 
-        @Override protected android.view.View initialTile() {
-            return (fromTimer || timerRunning()) && timer != null ? timer : powerOff;
+        @Override protected View initialTile() {
+            return timer != null && (fromTimer || timerRunning()) ? timer : powerOff;
         }
 
         @Override protected RoundTile countdownTile() { return powerOff; }
 
-        @Override protected boolean timerRunning() { return power.timerRunning(); }
+        @Override protected boolean timerRunning() {
+            SleepTimerPage.Timer t = SleepTimerPage.timer();
+            return t != null && t.leftMs() > 0;
+        }
 
-        @Override protected void onCountdownEnd() { closeThen(power::powerOff); }
+        @Override protected String blockedReason() { return power.blocked(); }
+
+        @Override protected void onCountdownEnd() { act(power::powerOff); }
     }
 
-    /** The device's sleep timer page as a centred card over the picture; Back goes back to the tiles. */
+    /** The sleep timer as a card over the picture. */
     private final class TimerCard extends PagedPanel {
-        TimerCard(Page timer) {
-            super(timer);
+        private final boolean fromTiles;
+
+        TimerCard(boolean fromTiles) {
+            super(new SleepTimerPage(app, SleepTimerPage.timer(), PowerMenu.this::timerPicked));
+            this.fromTiles = fromTiles;
         }
 
         @Override protected WindowManager.LayoutParams onCreateLayoutParams(Context ctx) {
@@ -159,10 +188,18 @@ public final class PowerMenu {
             return lp;
         }
 
-        @Override protected boolean onBack() {
-            if (super.onBack()) return true;
-            menu.host().show(panel = new Tiles(panel.items, true));
-            return true;
-        }
+        @Override protected long autoHideMs() { return CARD_STAYS_MS; }
+
+        @Override protected boolean onKeyEvent(KeyEvent ev) { return power.blocked() != null; }
+
+        @Override protected boolean onBack() { return fromTiles && tiles(true); }
+    }
+
+    private void timerPicked() {
+        SleepTimerPage.Timer t = SleepTimerPage.timer();
+        host.dismiss(host.current());
+        if (t.chosen() == 0) host.note(app.getString(R.string.lumen_sleep_timer_off));
+        else host.note(app.getString(R.string.lumen_m_timer_started, SleepTimerPage.duration(app, t.chosen())),
+                SleepTimerPage.endsAt(app, t));
     }
 }

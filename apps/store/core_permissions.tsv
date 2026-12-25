@@ -90,7 +90,6 @@ perm	host	android.permission.READ_LOGS
 perm	host	android.permission.READ_PRIVILEGED_PHONE_STATE
 perm	host	android.permission.REAL_GET_TASKS
 perm	host	android.permission.RECEIVE_BOOT_COMPLETED
-perm	host	android.permission.SCHEDULE_EXACT_ALARM
 perm	host	android.permission.START_ACTIVITIES_FROM_BACKGROUND
 perm	host	android.permission.TETHER_PRIVILEGED
 perm	host	android.permission.WRITE_SECURE_SETTINGS

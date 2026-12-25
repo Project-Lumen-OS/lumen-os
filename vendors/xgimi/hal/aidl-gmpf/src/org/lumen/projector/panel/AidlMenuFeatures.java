@@ -30,7 +30,6 @@ import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.hal.PictureMode;
 import org.lumen.projector.source.TifHdmiState;
-import org.lumen.projector.power.HbSleepTimerPanel;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.ScreenReturnActivity;
 
@@ -379,9 +378,6 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
             case SETTINGS_RECENTS:
                 if (!setupDone("recent apps")) return false;
                 org.lumen.projector.recents.RecentsActivity.open(app);
-                return true;
-            case SETTINGS_SLEEP_TIMER:
-                HbSleepTimerPanel.show(app);                                    // the timer card, as Home's tile on the HB
                 return true;
             case BLUETOOTH:
             case NETWORK:

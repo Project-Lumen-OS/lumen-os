@@ -7,9 +7,13 @@ src/org/lumen/projector/cec/EarcRules.java
 src/org/lumen/projector/cec/EarcStep.java
 src/org/lumen/projector/cec/HdmiCoreCaps.java
 src/org/lumen/projector/setup/SetupBridge.java
-src/org/lumen/projector/power/SleepAlarm.java
-src/org/lumen/projector/power/SleepHost.java
+# the power key, the power menu, the power actions and the sleep timer of every projector (X50KeySleep: how this family sleeps)
+src/org/lumen/projector/power/PowerActions.java
+src/org/lumen/projector/power/PowerKey.java
+src/org/lumen/projector/power/SleepPath.java
 src/org/lumen/projector/power/SleepRule.java
+src/org/lumen/projector/power/SleepTimer.java
+src/org/lumen/projector/power/TimerStyle.java
 src/org/lumen/projector/power/StrPrepare.java
 src/org/lumen/projector/panel/ProjectorMenu.java
 # the rules of the geometry: how the projector stands, the zoom dial, held motors, closes owed to the vendor

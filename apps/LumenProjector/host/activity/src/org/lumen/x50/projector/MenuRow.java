@@ -52,7 +52,6 @@ enum MenuRow {
     HDMI_INPUTS(MenuSection.HDMI, RowKind.LINK, null),
     EYE(MenuSection.EYE, RowKind.SWITCH, null),
     EYE_MODE(MenuSection.EYE, RowKind.CHOICE, null),
-    SLEEP_TIMER(MenuSection.SYSTEM, RowKind.CHOICE, null),
     REMOTE(MenuSection.SYSTEM, RowKind.ACTION, null),
     PERMISSIONS(MenuSection.SYSTEM, RowKind.INFO, null),
     ANDROID_SETTINGS(MenuSection.SYSTEM, RowKind.LINK, null);

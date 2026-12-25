@@ -22,7 +22,6 @@ import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Values;
 import org.lumen.projector.hal.PqItem;
-import org.lumen.projector.power.PowerMenu;
 import org.lumen.projector.ui.ScreenReturnActivity;
 
 import java.util.Set;
@@ -332,9 +331,6 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
             case SETTINGS_RECENTS:
                 if (!setupDone("recent apps")) return false;
                 org.lumen.projector.recents.RecentsActivity.open(app);
-                return true;
-            case SETTINGS_SLEEP_TIMER:
-                PowerMenu.show(app, true);                                          // as Home's Sleep timer tile
                 return true;
             case BLUETOOTH:
             case NETWORK:

@@ -1,461 +1,181 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.power;
 
-import android.app.DreamManager;
-import android.content.BroadcastReceiver;
 import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.media.AudioManager;
-import android.os.PowerManager;
 import android.os.SystemClock;
 import android.os.SystemProperties;
-import android.text.format.DateFormat;
 import android.util.Log;
-import android.view.Gravity;
-import android.view.KeyEvent;
-import android.view.View;
-import android.view.WindowManager;
 
 import org.lumen.projector.R;
-import org.lumen.projector.Family;
-import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
-import org.lumen.projector.ui.Notify;
-import org.lumen.projector.ui.OverlayHost;
-
-import java.util.Date;
+import org.lumen.projector.panel.SleepTimerNotice;
+import org.lumen.projector.panel.SleepTimerPage;
+import org.lumen.projector.ui.BootMark;
+import org.lumen.projector.ui.PanelHost;
 
 /**
- * MODULE "power" (v6.2): the sleep timer of the power menu (15 / 30 min / custom).
+ * The sleep timer of every projector: the one owner of its end. The end, its minutes and the boot they belong to stand in
+ * device protected prefs, so a restart of the app (a crash, an update of Lumen Core) goes on with the same end; one that
+ * passed meanwhile ends now. The projector is awake while a timer runs, so the main thread's clock is enough: no alarm.
+ * Whatever puts the projector to sleep drops it ({@link #onScreenOff}: SCREEN_OFF, the lamp-only standby).
  *
- * The projector is awake while the timer runs, so a main-thread uptime Handler is enough (no
- * alarm, no wakelock). Any SCREEN_OFF drops the timer (the user turned the projector off).
- *  - T - 60 s: one Notify card ("Turning off in 1 minute", hold power to change).
- *  - T: {@link #FADE_MS} fade-out: the curtain fades the picture to black, STREAM_MUSIC steps down
- *    to index 1 (never 0: Z9xAudioFixer notes that a zero index latches a stream mute), the lamp
- *    steps down to level 1 (the family's timer lamp, Family.timerLampDown: TimerLamp, IGmpf 176, on the
- *    gmpf families, none on the Play 6; skipped while a screensaver runs, because the dream module dims
- *    the lamp itself). Any key during the fade keeps watching: a small focusable
- *    key catcher window takes the D-pad / OK / BACK keys, global keys come through PowerUi.
- *    Volume keys and HOME never reach a window on this TV build (PhoneWindowManager routes volume
- *    directly to audio, HOME is handled before dispatch), so while fading a receiver watches
- *    VOLUME_CHANGED_ACTION (a STREAM_MUSIC change that is not one of our own steps) and
- *    ACTION_CLOSE_SYSTEM_DIALOGS reason "homekey"; both abort the fade too.
- *  - end of the fade: MEDIA_PAUSE to the active session, then the normal sleep (PowerKey).
- *  - The volume saved before the fade is restored at the next SCREEN_ON, or after a cold boot
- *    (pref "timer_vol"); the lamp level is restored by PowerPolicy's lamp-off task before the
- *    lamp goes off (TimerLamp.restoreOnHalThread), so the next wake has the user's brightness.
- * Main thread only, except {@link #restoreVolumeIfNeeded} (any thread).
+ * <p>What it says before the end and how the projector goes down is the family's {@link TimerStyle}. The choice is made on
+ * lumen-menu's SleepTimerPage. Main thread.
  */
 public final class SleepTimer {
-    private static final String TAG = Family.TAG_PREFIX + "SleepTimer";
-    private static final String PREFS = "lumen_power";
-    private static final String KEY_VOL = "timer_vol";
-    private static final String KEY_CUSTOM = "timer_custom_min";
-    private static final long WARN_BEFORE_MS = 60_000;
-    /** Task: sound and light fade over ~20 s. */
-    static final long FADE_MS = 20_000;
-    private static final int VOL_STEPS = 20;
-    public static final int CUSTOM_MIN = 5;
-    public static final int CUSTOM_MAX = 240;
-    /**
-     * First value of the Custom row. v6.2b: not 60, so the menu never shows a "1 h" choice next
-     * to the presets; the user's choices are exactly 15 min, 30 min and Custom (5..240 min).
-     */
-    public static final int CUSTOM_DEFAULT = 45;
+    private static final String TAG = "LumenSleepTimer";
+    /** The file and the keys of the MT9681 app before the timer was shared: an update takes over the timer that runs. */
+    private static final String PREFS = "sleep_timer", AT = "at", MINUTES = "min", BOOT = "boot";
+    /** The time of one's own, where the gmpf app always kept it. */
+    private static final String CUSTOM_PREFS = "lumen_power", CUSTOM = "timer_custom_min";
+    private static final int CUSTOM_DEFAULT = 45;
+    private static final Object TOKEN = new Object();
 
-    private static long sEndAt = -1;                     // uptimeMillis, -1 = off
-    private static boolean sFading;
-    /** The final goToSleep was sent (end of the fade): a late key no longer aborts. */
-    private static boolean sSleepSent;
-    private static final Runnable sWarn = SleepTimer::warn;
-    private static final Runnable sExpire = SleepTimer::expire;
     private static Context sApp;
-    private static SafeHandler sWorker;
-    private static View sCatcher;
-    /** Fade steps (volume, end) posted on the main thread; removed together on abort. */
-    private static final Object FADE_TOKEN = new Object();
-    /** Hidden AudioManager constants (stable strings since API 1x). */
-    private static final String ACTION_VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION";
-    private static final String EXTRA_VOL_STREAM = "android.media.EXTRA_VOLUME_STREAM_TYPE";
-    private static final String EXTRA_VOL_VALUE = "android.media.EXTRA_VOLUME_STREAM_VALUE";
-    private static final String EXTRA_VOL_PREV = "android.media.EXTRA_PREV_VOLUME_STREAM_VALUE";
-    /** The last few (from, to) volume changes the fade itself made: their broadcasts are ours. */
-    private static final int[][] sOwnVol = new int[4][];
-    private static int sOwnVolNext;
-    private static BroadcastReceiver sWatch;
+    private static TimerStyle sStyle;
+    /** The end (elapsedRealtime), 0 when no timer runs. */
+    private static long sAt;
+    private static int sMinutes;
 
-    private SleepTimer() {}
+    private SleepTimer() { }
 
-    static void install(Context ctx, SafeHandler worker) {
-        if (sApp != null) return;
-        sApp = ctx.getApplicationContext();
-        sWorker = worker;
-        // A volume saved by a fade that ended in a cold boot (STR resume cold-boots today):
-        // give it back once the boot is complete (BOOT_COMPLETED is not re-sent to a restarted
-        // process, so poll the property; a process restart later in the day restores at once).
-        waitBootThenRestore(0);
-    }
-
-    /**
-     * The start gate of the Play 6 app (Play6App: boot completed and the user unlocked by then): a volume saved by a
-     * fade that ended in a power-off or a cold boot is given back at once, without a worker. Any thread.
-     */
-    public static void install(Context ctx) {
-        Context app = ctx.getApplicationContext();
-        if (sApp == null) sApp = app;
-        PowerManager pm = app.getSystemService(PowerManager.class);
-        if (pm != null && pm.isInteractive()) restoreVolumeIfNeeded(app);
-    }
-
-    private static void waitBootThenRestore(int tries) {
-        sWorker.postDelayed(() -> {
-            boolean booted = "1".equals(SystemProperties.get("sys.boot_completed", ""));
-            if (!booted && tries < 60) {
-                waitBootThenRestore(tries + 1);
-                return;
-            }
-            PowerManager pm = sApp.getSystemService(PowerManager.class);
-            if (pm != null && pm.isInteractive()) restoreVolumeIfNeeded(sApp);
-        }, tries == 0 ? 3_000 : 5_000);
-    }
-
-    // ================================================================== API (main thread)
-
-    /** Minutes left (rounded up), 0 when no timer runs. */
-    public static int minutesLeft() {
-        if (sEndAt < 0) return 0;
-        long ms = sEndAt - SystemClock.uptimeMillis();
-        return ms <= 0 ? 0 : (int) ((ms + 59_999) / 60_000);
-    }
-
-    public static boolean isRunning() { return sEndAt >= 0 || sFading; }
-
-    static boolean isFading() { return sFading; }
-
-    /** Wall-clock time at which the timer ends, formatted per the user's 12/24 h setting. */
-    static String endClock(Context c) {
-        if (sEndAt < 0) return "";
-        long wall = System.currentTimeMillis() + (sEndAt - SystemClock.uptimeMillis());
-        return DateFormat.getTimeFormat(c).format(new Date(wall));
-    }
-
-    public static void start(Context ctx, int minutes) {
-        sApp = ctx.getApplicationContext();
-        minutes = Math.max(1, Math.min(CUSTOM_MAX, minutes));
-        if (sFading) abortFade(sApp, null);
-        cancelCallbacks();
-        long dur = minutes * 60_000L;
-        sEndAt = SystemClock.uptimeMillis() + dur;
-        if (dur > WARN_BEFORE_MS) Ui.main().postDelayed(sWarn, dur - WARN_BEFORE_MS);
-        Ui.main().postDelayed(sExpire, dur);
-        Notify.show(sApp, sApp.getString(R.string.power_timer_started, SleepTimerCard.duration(sApp, minutes)),
-                sApp.getString(R.string.power_timer_running, endClock(sApp)));
-        Log.i(TAG, "started: " + minutes + " min");
-    }
-
-    /** Turns the timer off (menu "Turn off timer", power off / restart). */
-    public static void cancel(Context ctx, boolean notify) {
-        if (sFading) {
-            abortFade(ctx, notify ? "canceled" : null);
+    /** Process start (PowerActions.install): goes on with a timer of this boot. */
+    static void install(Context c, TimerStyle style) {
+        sApp = c.getApplicationContext();
+        sStyle = style;
+        SleepTimerPage.install(PAGE);
+        sAt = 0;
+        SharedPreferences p = prefs();
+        long at = p.getLong(AT, 0), left = at - SystemClock.elapsedRealtime();
+        int minutes = p.getInt(MINUTES, 0);
+        if (at <= 0) return;
+        String boot = p.getString(BOOT, null);
+        // an app before this one wrote no boot: its timer counts only when this process started long after the boot
+        boolean ours = boot != null ? !boot.isEmpty() && boot.equals(BootMark.bootId())
+                : left > 0 && "1".equals(SystemProperties.get("sys.boot_completed", ""));
+        if (!ours || left > minutes * 60_000L || !PowerActions.interactive(sApp)) {
+            forget();
             return;
         }
-        if (sEndAt < 0) return;
-        cancelCallbacks();
-        sEndAt = -1;
-        Log.i(TAG, "canceled");
-        if (notify) Notify.show(ctx, ctx.getString(R.string.power_timer_canceled));
+        Log.i(TAG, "goes on after a restart of the app: " + left / 1000 + " s left of " + minutes + " min");
+        sMinutes = minutes;
+        until(at);
     }
 
-    /** Last custom value (minutes) for the menu's custom row. */
-    static int customMinutes(Context c) {
-        try {
-            int v = prefs(c).getInt(KEY_CUSTOM, CUSTOM_DEFAULT);
-            return v >= CUSTOM_MIN && v <= CUSTOM_MAX ? v : CUSTOM_DEFAULT;
-        } catch (Throwable t) {
-            return CUSTOM_DEFAULT;
+    /** The way down runs (a fade that a key stops). */
+    static boolean isEnding() { return sStyle != null && sStyle.end != null && sStyle.end.running(); }
+
+    /** The power key while it runs: the sleep now. False when it does not run. */
+    static boolean finishNow(String why) {
+        if (!isEnding()) return false;
+        sStyle.end.finish(why);
+        return true;
+    }
+
+    /** Somebody is watching: the way down ends here and the timer is off. */
+    static void keepWatching(String why) {
+        if (isEnding() && sStyle.end.stop(why)) forget();
+    }
+
+    /** Turns the timer off without a word. */
+    static void stop() {
+        if (isEnding()) keepWatching(null);
+        else if (sAt > 0) {
+            Log.i(TAG, "off");
+            forget();
         }
     }
 
-    static void saveCustomMinutes(Context c, int v) {
-        try { prefs(c).edit().putInt(KEY_CUSTOM, v).apply(); } catch (Throwable t) { Log.w(TAG, "save custom: " + t); }
+    /** The display went off or the lamp-only standby began: a timer has nothing left to do. */
+    static void onScreenOff() {
+        if (sStyle == null) return;
+        if (sStyle.end != null) sStyle.end.asleep();
+        if (sAt > 0) forget();
     }
 
-    // ================================================================== screen hooks (PowerUi)
+    private static void start(int minutes) {
+        stop();
+        sMinutes = Math.max(1, Math.min(SleepTimerPage.CUSTOM_MAX, minutes));
+        until(SystemClock.elapsedRealtime() + sMinutes * 60_000L);
+        Log.i(TAG, "on: " + sMinutes + " min");
+    }
 
-    static void onScreenOff(Context ctx) {
-        if (sFading) {
-            // our own sleep (or IR POWER during the fade): the fade is over; volume and lamp are
-            // given back at SCREEN_ON / before the lamp goes off
-            Ui.main().removeCallbacksAndMessages(FADE_TOKEN);
-            removeCatcher();
-            removeWatch();
-            sFading = false;
-        } else if (sEndAt >= 0) {
-            Log.i(TAG, "screen off: timer dropped");
+    /** The end is at {@code at}: stored, its notices and itself on the main thread's clock. */
+    private static void until(long at) {
+        sAt = at;
+        prefs().edit().putLong(AT, at).putInt(MINUTES, sMinutes).putString(BOOT, BootMark.bootId()).apply();
+        Ui.main().removeCallbacksAndMessages(TOKEN);
+        long left = at - SystemClock.elapsedRealtime();
+        for (TimerStyle.Notice n : sStyle.notices) {
+            if (left > n.beforeMs) Ui.main().postDelayed(() -> notice(n), TOKEN, left - n.beforeMs);
         }
-        cancelCallbacks();
-        sEndAt = -1;
-        sSleepSent = false;
+        Ui.main().postDelayed(SleepTimer::end, TOKEN, Math.max(0, left));
     }
 
-    static void onScreenOn(Context ctx) {
-        restoreVolumeIfNeeded(ctx);
+    private static void forget() {
+        sAt = 0;
+        sMinutes = 0;
+        Ui.main().removeCallbacksAndMessages(TOKEN);
+        prefs().edit().putLong(AT, 0).putInt(MINUTES, 0).remove(BOOT).apply();
     }
 
-    // ================================================================== internals
-
-    private static void cancelCallbacks() {
-        Ui.main().removeCallbacks(sWarn);
-        Ui.main().removeCallbacks(sExpire);
+    private static void notice(TimerStyle.Notice n) {
+        if (!PowerActions.interactive(sApp)) return;
+        PanelHost host = PowerActions.path().host(sApp);
+        switch (n) {
+            case ONE_MINUTE: SleepTimerNotice.oneMinute(sApp, host); return;
+            case FIVE_MINUTES: SleepTimerNotice.fiveMinutes(sApp, host, SleepTimer::stopFromNotice); return;
+            default: SleepTimerNotice.countdown(sApp, host, sAt, SleepTimer::stopFromNotice);
+        }
     }
 
-    private static void warn() {
-        if (sApp == null) return;
-        Notify.show(sApp, sApp.getString(R.string.power_timer_warn), sApp.getString(R.string.power_timer_warn_desc));
+    /** OK on a notice (stock setTimePowerOff(0) and its toast). */
+    private static void stopFromNotice() {
+        if (sAt <= 0) return;
+        stop();
+        PowerActions.path().host(sApp).note(sApp.getString(R.string.lumen_sleep_timer_off));
     }
 
-    private static void expire() {
-        sEndAt = -1;
-        final Context app = sApp;
-        if (app == null) return;
-        PowerManager pm = app.getSystemService(PowerManager.class);
-        if (pm != null && !pm.isInteractive()) return;
-        if (org.lumen.projector.ak.AkOverlay.isActive()) {
-            // never darken or dim the lamp under an auto keystone run: try again a little later
-            Log.i(TAG, "expired during AK: retry in 30 s");
-            sEndAt = SystemClock.uptimeMillis() + 30_000;
-            Ui.main().postDelayed(sExpire, 30_000);
+    /**
+     * The time is up. The stored end stays while the way down runs, so a restart of the app in the middle begins it again;
+     * the sleep, or a key, clears it.
+     */
+    private static void end() {
+        if (!PowerActions.interactive(sApp)) {
+            forget();
             return;
         }
-        if (Family.powerBusy() || WakeCurtain.isFadingToBlack()) {
-            // a power action (short press fade, power off, restart) owns the curtain: its end
-            // action must not be replaced by our fade; try again shortly
-            Log.i(TAG, "expired during a power action: retry in 5 s");
-            sEndAt = SystemClock.uptimeMillis() + 5_000;
-            Ui.main().postDelayed(sExpire, 5_000);
+        if (sStyle.end == null) {
+            forget();
+            PowerActions.sleep("sleep timer");
             return;
         }
-        Log.i(TAG, "expired: fading out over " + FADE_MS + " ms");
-        sFading = true;
-        sSleepSent = false;
-        OverlayHost.get(app).dismissAll(false);
-        Notify.hide();
-        final AudioManager am = app.getSystemService(AudioManager.class);
-        int v0 = -1;
-        try { v0 = am == null ? -1 : am.getStreamVolume(AudioManager.STREAM_MUSIC); } catch (Throwable t) { Log.w(TAG, "vol: " + t); }
-        final int vol0 = v0;
-        if (vol0 > 1) {
-            try { prefs(app).edit().putInt(KEY_VOL, vol0).apply(); } catch (Throwable t) { Log.w(TAG, "save vol: " + t); }
-            for (int i = 1; i <= VOL_STEPS; i++) {
-                final int idx = Math.max(1, Math.round(vol0 - (vol0 - 1) * (i / (float) VOL_STEPS)));
-                Ui.main().postAtTime(() -> {
-                    try {
-                        int from = am.getStreamVolume(AudioManager.STREAM_MUSIC);
-                        if (from == idx) return;
-                        sOwnVol[sOwnVolNext] = new int[]{from, idx};
-                        sOwnVolNext = (sOwnVolNext + 1) % sOwnVol.length;
-                        am.setStreamVolume(AudioManager.STREAM_MUSIC, idx, 0);
-                    } catch (Throwable t) { Log.w(TAG, "vol step: " + t); }
-                }, FADE_TOKEN, SystemClock.uptimeMillis() + FADE_MS * i / VOL_STEPS);
-            }
+        long wait = sStyle.end.begin(sApp);
+        if (wait > 0) until(SystemClock.elapsedRealtime() + wait);
+    }
+
+    private static SharedPreferences prefs() {
+        return sApp.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private static final SleepTimerPage.Timer PAGE = new SleepTimerPage.Timer() {
+        @Override public long leftMs() { return sAt <= 0 ? 0 : Math.max(0, sAt - SystemClock.elapsedRealtime()); }
+
+        @Override public int chosen() { return leftMs() > 0 ? sMinutes : 0; }
+
+        @Override public void start(int minutes) { SleepTimer.start(minutes); }
+
+        @Override public void stop() { SleepTimer.stop(); }
+
+        @Override public int custom() {
+            return sApp.getSharedPreferences(CUSTOM_PREFS, Context.MODE_PRIVATE).getInt(CUSTOM, CUSTOM_DEFAULT);
         }
-        WakeCurtain.fadeToBlack(app, FADE_MS, false, true, null);
-        if (Family.TIMER_LAMP) {
-            boolean dreaming = false;
-            try {
-                DreamManager dm = app.getSystemService(DreamManager.class);
-                dreaming = dm != null && dm.isDreaming();
-            } catch (Throwable t) {
-                Log.w(TAG, "isDreaming: " + t);
-            }
-            if (dreaming) Log.i(TAG, "screensaver running: its own lamp dim stays, no timer lamp fade");
-            else Family.timerLampDown(app, 1, FADE_MS - 2_000);
+
+        @Override public void saveCustom(int minutes) {
+            sApp.getSharedPreferences(CUSTOM_PREFS, Context.MODE_PRIVATE).edit().putInt(CUSTOM, minutes).apply();
         }
-        addCatcher(app);
-        addWatch(app);
-        Ui.main().postAtTime(() -> end(app), FADE_TOKEN, SystemClock.uptimeMillis() + FADE_MS + 100);
-    }
 
-    /** End of the fade: pause the player, then the normal sleep. */
-    private static void end(Context app) {
-        removeCatcher();
-        removeWatch();
-        pauseMedia(app);
-        sendSleep(app, "sleep timer");
-    }
-
-    /**
-     * The final sleep. From here a late key no longer aborts (sSleepSent); if the screen is still on
-     * 3 s later (goToSleep refused), everything is given back.
-     */
-    private static void sendSleep(Context app, String why) {
-        sSleepSent = true;
-        Family.powerSleepNow(app, why);
-        Ui.main().postDelayed(() -> {
-            PowerManager pm = app.getSystemService(PowerManager.class);
-            if (sFading && pm != null && pm.isInteractive()) {
-                sSleepSent = false;
-                abortFade(app, "sleep did not happen");
-            }
-        }, 3_000);
-    }
-
-    /** Power key short press during the fade: go now (PowerKey). */
-    static void finishNow(Context ctx, String why) {
-        if (!sFading) return;
-        Log.i(TAG, "finish now: " + why);
-        Ui.main().removeCallbacksAndMessages(FADE_TOKEN);
-        removeCatcher();
-        removeWatch();
-        pauseMedia(ctx.getApplicationContext());
-        // the curtain is part-way: let it reach black quickly, then sleep
-        final Context app = ctx.getApplicationContext();
-        sSleepSent = true;                                           // no abort from here on
-        Runnable go = () -> sendSleep(app, "sleep timer (finished early)");
-        if (!WakeCurtain.fadeToBlack(ctx, Family.POWER_FADE_SHORT_MS, false, false, go)) go.run();
-    }
-
-    /**
-     * Any key / AK event during the fade: keep watching. Picture, sound and light come back, the
-     * timer is off. why == null: silent (a new timer replaces it). Main thread.
-     */
-    static void abortFade(Context ctx, String why) {
-        if (!sFading) return;
-        if (sSleepSent) {
-            Log.i(TAG, "abort ignored (" + why + "): sleep already sent");
-            return;
-        }
-        Log.i(TAG, "fade aborted" + (why == null ? "" : ": " + why));
-        sFading = false;
-        sEndAt = -1;
-        Ui.main().removeCallbacksAndMessages(FADE_TOKEN);
-        removeCatcher();
-        removeWatch();
-        WakeCurtain.fastReveal();
-        Family.timerLampRestore();
-        restoreVolumeIfNeeded(ctx);
-        if (why != null) Notify.show(ctx, ctx.getString(R.string.power_timer_canceled));
-    }
-
-    private static void pauseMedia(Context app) {
-        try {
-            AudioManager am = app.getSystemService(AudioManager.class);
-            if (am == null) return;
-            long t = SystemClock.uptimeMillis();
-            am.dispatchMediaKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE, 0));
-            am.dispatchMediaKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PAUSE, 0));
-        } catch (Throwable t) {
-            Log.w(TAG, "pause: " + t);
-        }
-    }
-
-    /** SCREEN_ON, an aborted fade and boot: give back the volume the timer faded. Any thread. */
-    public static void restoreVolumeIfNeeded(Context ctx) {
-        try {
-            SharedPreferences p = prefs(ctx);
-            int v = p.getInt(KEY_VOL, -1);
-            if (v < 0) return;
-            p.edit().remove(KEY_VOL).apply();
-            AudioManager am = ctx.getSystemService(AudioManager.class);
-            if (am != null) am.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0);
-            Log.i(TAG, "volume restored to " + v);
-        } catch (Throwable t) {
-            Log.w(TAG, "restore volume: " + t);
-        }
-    }
-
-    // ------------------------------------------------------------------ key catcher
-    /**
-     * A 1x1 transparent focusable overlay during the fade: D-pad, OK, BACK and media keys go to the
-     * focused window, which is ours now, so "press any key to keep watching" works for every key,
-     * not only the global ones. Removed at the end of the fade or on abort.
-     */
-    private static void addCatcher(Context app) {
-        if (sCatcher != null) return;
-        try {
-            View v = new View(app) {
-                @Override public boolean dispatchKeyEvent(KeyEvent ev) {
-                    if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0 && sFading) {
-                        Ui.main().post(() -> abortFade(getContext(), "key " + ev.getKeyCode()));
-                    }
-                    return true;                                     // the key never reaches the app
-                }
-            };
-            v.setFocusable(true);
-            v.setFocusableInTouchMode(true);
-            WindowManager.LayoutParams lp = OverlayHost.params(1, 1, Gravity.TOP | Gravity.START);
-            lp.setTitle(Family.TAG_PREFIX + "TimerKeys");
-            if (OverlayHost.get(app).addStatic(v, lp)) {
-                sCatcher = v;
-                v.post(v::requestFocus);
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "key catcher: " + t);
-        }
-    }
-
-    private static void removeCatcher() {
-        View v = sCatcher;
-        sCatcher = null;
-        if (v != null) {
-            try { OverlayHost.get(v.getContext()).removeStatic(v); } catch (Throwable t) { Log.w(TAG, "catcher remove: " + t); }
-        }
-    }
-
-    // ------------------------------------------------------------------ volume / HOME watch
-    /**
-     * Volume keys and HOME are consumed before any window sees them, so the catcher cannot take
-     * them. While fading, a STREAM_MUSIC volume change that is not one of our own steps (matched by
-     * its (previous, new) pair; the fade only ever steps down) or HOME aborts the fade. Main thread.
-     */
-    private static void addWatch(Context app) {
-        if (sWatch != null) return;
-        for (int i = 0; i < sOwnVol.length; i++) sOwnVol[i] = null;
-        BroadcastReceiver r = new BroadcastReceiver() {
-            @Override public void onReceive(Context c, Intent in) {
-                try {
-                    if (!sFading || sWatch != this) return;
-                    String a = in.getAction();
-                    if (Intent.ACTION_CLOSE_SYSTEM_DIALOGS.equals(a)) {
-                        if ("homekey".equals(in.getStringExtra("reason"))) abortFade(c, "home key");
-                        return;
-                    }
-                    if (!ACTION_VOLUME_CHANGED.equals(a)) return;
-                    if (in.getIntExtra(EXTRA_VOL_STREAM, -1) != AudioManager.STREAM_MUSIC) return;
-                    int now = in.getIntExtra(EXTRA_VOL_VALUE, -1);
-                    int prev = in.getIntExtra(EXTRA_VOL_PREV, -1);
-                    if (now < 0 || now == prev) return;
-                    for (int[] own : sOwnVol) {
-                        if (own != null && own[1] == now && (prev < 0 || own[0] == prev)) return;
-                    }
-                    abortFade(c, "volume " + prev + " -> " + now);
-                } catch (Throwable t) {
-                    Log.w(TAG, "watch: " + t);
-                }
-            }
-        };
-        try {
-            IntentFilter f = new IntentFilter(ACTION_VOLUME_CHANGED);
-            f.addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
-            app.registerReceiver(r, f, Context.RECEIVER_EXPORTED);    // main-thread delivery
-            sWatch = r;
-        } catch (Throwable t) {
-            Log.w(TAG, "volume watch: " + t);
-        }
-    }
-
-    private static void removeWatch() {
-        BroadcastReceiver r = sWatch;
-        sWatch = null;
-        if (r != null && sApp != null) {
-            try { sApp.unregisterReceiver(r); } catch (Throwable t) { Log.w(TAG, "watch remove: " + t); }
-        }
-    }
-
-    private static SharedPreferences prefs(Context c) {
-        return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-    }
+        @Override public int hint() { return sStyle.hint; }
+    };
 }

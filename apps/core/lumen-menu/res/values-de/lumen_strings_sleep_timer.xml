@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d Std. %2$d Min.</string>
+    <string name="lumen_m_timer_custom">Eigene Zeit</string>
+    <string name="lumen_m_timer_left">Noch %1$s</string>
+    <string name="lumen_m_timer_hint_fade">Wenn die Zeit abgelaufen ist, werden Ton und Licht sanft ausgeblendet und der Projektor schaltet sich aus.</string>
+    <string name="lumen_m_timer_ends">Schaltet sich um %1$s aus</string>
+    <string name="lumen_m_timer_started">Sleep-Timer: %1$s</string>
+    <string name="lumen_m_timer_warn">Ausschalten in 1 Minute</string>
+    <string name="lumen_m_timer_warn_hold">Ein/Aus-Taste gedrückt halten, um den Timer zu ändern</string>
+    <string name="lumen_m_timer_warn_5">Ausschalten in 5 Minuten</string>
+    <string name="lumen_m_timer_warn_seconds">Ausschalten in %1$d s</string>
+</resources>

@@ -106,10 +106,6 @@ public final class Family {
         }
     };
 
-    /** KeyReceiver: no deep sleep notice on this family. */
-    static void strNoticeKey(Context ctx, android.view.KeyEvent ev) {
-    }
-
     /** KeyReceiver: the remote power key is Android's own (KEYCODE_POWER), the light follows the sleep (JmgoModules). */
     static boolean powerKey(Context ctx, android.content.Intent intent, android.view.KeyEvent ev) {
         return false;

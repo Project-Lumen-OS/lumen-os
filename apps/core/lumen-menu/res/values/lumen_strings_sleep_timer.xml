@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sleep timer of every projector: its page, what it says before the end (SleepTimerPage, SleepTimerNotice, PowerMenu). -->
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d h %2$d min</string>
+    <string name="lumen_m_timer_custom">Custom</string>
+    <string name="lumen_m_timer_left">%1$s left</string>
+    <string name="lumen_m_timer_hint_fade">When the time is up, sound and light fade out and the projector goes to standby.</string>
+    <string name="lumen_m_timer_ends">Turns off at %1$s</string>
+    <string name="lumen_m_timer_started">Sleep timer: %1$s</string>
+    <string name="lumen_m_timer_warn">Turning off in 1 minute</string>
+    <string name="lumen_m_timer_warn_hold">Hold the power key to change the timer</string>
+    <string name="lumen_m_timer_warn_5">Turning off in 5 minutes</string>
+    <string name="lumen_m_timer_warn_seconds">Turning off in %1$d s</string>
+</resources>

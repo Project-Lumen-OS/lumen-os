@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d год %2$d хв</string>
+    <string name="lumen_m_timer_custom">Свій час</string>
+    <string name="lumen_m_timer_left">Ще %1$s</string>
+    <string name="lumen_m_timer_hint_fade">Коли час мине, звук і світло плавно згаснуть, і проєктор вимкнеться.</string>
+    <string name="lumen_m_timer_ends">Вимкнеться о %1$s</string>
+    <string name="lumen_m_timer_started">Таймер сну: %1$s</string>
+    <string name="lumen_m_timer_warn">Вимкнення за 1 хвилину</string>
+    <string name="lumen_m_timer_warn_hold">Утримуйте кнопку живлення, щоб змінити таймер</string>
+    <string name="lumen_m_timer_warn_5">Вимкнення через 5 хвилин</string>
+    <string name="lumen_m_timer_warn_seconds">Вимкнення через %1$d с</string>
+</resources>

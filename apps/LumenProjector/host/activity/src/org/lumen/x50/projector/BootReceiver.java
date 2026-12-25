@@ -5,12 +5,10 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
-import org.lumen.projector.power.SleepAlarm;
 
 
 /**
- * BOOT_COMPLETED: schedule the anonymous statistics (every model of this app); clear
- * a sleep timer of the previous boot; the eye-switch sync of App (62 read, persist.sys.humandetect.enable follows it,
+ * BOOT_COMPLETED: schedule the anonymous statistics (every model of this app); the eye-switch sync of App (62 read, persist.sys.humandetect.enable follows it,
  * sys.lumen.eye for the installer) if the process start did not get through; x50-hdmi: report the sound path to
  * the vendor and apply the sound output, SPDIF off and the audio format.
  */
@@ -20,7 +18,6 @@ public final class BootReceiver extends BroadcastReceiver {
         if (!Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) return;
         org.lumen.stats.StatsJob.schedule(c);   // anonymous statistics (apps/core/lumen-stats): no updater in this image
         if (!App.isX50()) return;
-        SleepAlarm.clear(c);
         AudioOutput.onBootCompleted(c);
         AudioPath.onBootCompleted(c);
         // a plain thread, no goAsync: the sync may wait for the vendor service (up to App.EYE_SYNC_MAX_MS), longer

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d гадз %2$d хв</string>
+    <string name="lumen_m_timer_custom">Свой час</string>
+    <string name="lumen_m_timer_left">Яшчэ %1$s</string>
+    <string name="lumen_m_timer_hint_fade">Калі час скончыцца, гук і святло плаўна згаснуць, і праектар выключыцца.</string>
+    <string name="lumen_m_timer_ends">Выключыцца ў %1$s</string>
+    <string name="lumen_m_timer_started">Таймер сну: %1$s</string>
+    <string name="lumen_m_timer_warn">Выключэнне праз 1 хвіліну</string>
+    <string name="lumen_m_timer_warn_hold">Утрымлівайце кнопку сілкавання, каб змяніць таймер</string>
+    <string name="lumen_m_timer_warn_5">Выключэнне праз 5 хвілін</string>
+    <string name="lumen_m_timer_warn_seconds">Выключэнне праз %1$d с</string>
+</resources>

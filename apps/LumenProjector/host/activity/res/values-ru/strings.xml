@@ -24,7 +24,6 @@
     <string name="sound_news">Новости</string>
     <string name="sound_game">Игры</string>
     <string name="sound_vocal">Голос</string>
-    <string name="sleep_left">Осталось %1$d мин</string>
     <string name="perms_ok">Выданы</string>
     <string name="perms_missing">Нет разрешения Bluetooth</string>
     <string name="working">Выполняется</string>

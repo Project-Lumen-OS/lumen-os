@@ -12,7 +12,7 @@ import android.widget.LinearLayout;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
-import org.lumen.projector.power.Play6PowerKey;
+import org.lumen.projector.power.PowerActions;
 import org.lumen.projector.ui.DialogPanel;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
@@ -325,7 +325,7 @@ public final class BatteryNotices {
         if (ok) {
             sForceNotice = false;
             Log.i(TAG, "notice: Turn off (user)");
-            Play6PowerKey.PowerActions.powerOff(app);                 // the power menu's Power off
+            PowerActions.powerOff("low battery");
         } else if (interactive(app)) {
             sForceNotice = false;
             Battery.State s = Battery.stable();

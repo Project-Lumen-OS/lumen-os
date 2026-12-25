@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d ч %2$d мин</string>
+    <string name="lumen_m_timer_custom">Своё время</string>
+    <string name="lumen_m_timer_left">Осталось %1$s</string>
+    <string name="lumen_m_timer_hint_fade">Когда время выйдет, звук и свет плавно погаснут, и проектор перейдёт в режим ожидания.</string>
+    <string name="lumen_m_timer_ends">Выключится в %1$s</string>
+    <string name="lumen_m_timer_started">Таймер сна: %1$s</string>
+    <string name="lumen_m_timer_warn">Выключение через минуту</string>
+    <string name="lumen_m_timer_warn_hold">Удерживайте кнопку питания, чтобы изменить таймер</string>
+    <string name="lumen_m_timer_warn_5">Выключение через 5 минут</string>
+    <string name="lumen_m_timer_warn_seconds">Выключение через %1$d с</string>
+</resources>

@@ -18,14 +18,15 @@ import org.lumen.projector.dble.DbleStrength;
 import org.lumen.projector.frames.FrameHub;
 import org.lumen.projector.geometry.OwedStore;
 import org.lumen.remote.RemotePairing;
-import org.lumen.projector.power.SleepAlarm;
+import org.lumen.projector.power.PowerActions;
+import org.lumen.projector.power.PowerKey;
 
 /**
  * Process start (persistent: during boot). On the Lumen X50 image only: the remote pairing (merged X50Remote), the
  * one-line permission self-check, the boot sync of persist.sys.humandetect.enable to the vendor's switch 62
  * ({@link #followEyeSwitch}) and the eye-protection state for the installer (LumenDsuInstall refuses to install Lumen
  * while the stock switch reads off: sys.lumen.eye). Standby (ACTION_SCREEN_OFF, only for receivers registered
- * at run time, hence here in the persistent process) cancels a pending sleep timer (SleepAlarm.cancelOnScreenOff).
+ * at run time, hence here in the persistent process) drops a sleep timer that runs (PowerKey.onScreenOff).
  * x50-hdmi: the sound output and format (AudioOutput), the vendor sound path and the chip levels (AudioPath: lumen-audio),
  * the HDMI video window (HdmiSource) and the eARC link (EarcLink); SCREEN_ON re-checks the path and the CEC System Audio.
  * The shared game menu (X50Menu.installGameMenu: lumen-menu GameMenu with X50GameIo in the activity host). The stock
@@ -172,7 +173,7 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         // the stock "Turn off screen": an off light of this boot stays ours, a mark from an earlier boot relights
         try {
             X50LampOff.get(this);
-            Standby.install(this);
+            PowerActions.install(this, new X50KeySleep());   // the power key, the power menu and the sleep timer
         } catch (Throwable t) {
             Log.e(TAG, "turn off screen restore", t);
         }
@@ -181,9 +182,8 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         registerReceiver(new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
                 if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) {
-                    SleepAlarm.cancelOnScreenOff(c);
                     X50LampOff.onScreenOff(c);
-                    X50Power.onScreenOff(c);
+                    PowerKey.onScreenOff(c);
                     X50Sleep.onScreenOff(c);
                 }
                 if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) {
@@ -194,7 +194,7 @@ public final class App extends Application implements org.lumen.about.AboutHost 
                     X50FocusEvents.onScreenOn();
                     X50Serial.onScreenOn();
                     X50Sleep.onScreenOn(c);
-                    X50Power.onScreenOn(c);
+                    PowerKey.onScreenOn(c);
                 }
             }
         }, screen, Context.RECEIVER_NOT_EXPORTED);

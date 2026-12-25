@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d h %2$d min</string>
+    <string name="lumen_m_timer_custom">Personnalisé</string>
+    <string name="lumen_m_timer_left">Reste : %1$s</string>
+    <string name="lumen_m_timer_hint_fade">Une fois le délai écoulé, le son et la lumière baissent doucement, puis le projecteur s\'éteint.</string>
+    <string name="lumen_m_timer_ends">S\'éteint à %1$s</string>
+    <string name="lumen_m_timer_started">Minuterie : %1$s</string>
+    <string name="lumen_m_timer_warn">Extinction dans 1 minute</string>
+    <string name="lumen_m_timer_warn_hold">Maintenez le bouton marche pour modifier la minuterie</string>
+    <string name="lumen_m_timer_warn_5">Arrêt dans 5 minutes</string>
+    <string name="lumen_m_timer_warn_seconds">Arrêt dans %1$d s</string>
+</resources>

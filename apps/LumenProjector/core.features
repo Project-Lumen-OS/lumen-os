@@ -18,9 +18,8 @@ audio-ports     res/values*/strings_trial.xml
 # the install key guard host test (it reads the repository, not the assembled tree)
 install-test    test/install/
 # the stock parts of the AIDL gmpf line (Z9X HB): its fit to screen hint window, its sound output page, the Boost rules
-# of its picture modes, its colour space row, the host checks of its coalesced picture sliders, its zoom tile icon, the
-# sleep timer card
-# of the Home tile, its menu pages, its stock labels
+# of its picture modes, its colour space row, the host checks of its coalesced picture sliders, its zoom tile icon,
+# its menu pages, its stock labels
 curtain-align       src/org/lumen/projector/CurtainAlignOverlay.java res/values*/strings_hb_curtain.xml
 output-options      src/org/lumen/projector/audio/HbOutputOptions.java src/org/lumen/projector/audio/HbOutputRows.java test/audio/
 # The stock Boost-step rule is shared by both gmpf adapters.
@@ -28,7 +27,6 @@ boost-rules         src/org/lumen/projector/panel/BoostRules.java src/org/lumen/
 boost-rules         src/org/lumen/projector/panel/BoostOutcome.java test/beta6/
 color-space-rule    src/org/lumen/projector/panel/ColorSpaceRule.java test/colorspace/
 slide-coalescing    test/slider/
-sleep-timer-card    src/org/lumen/projector/power/HbSleepTimerPanel.java
 menu-pages-aidl     src/org/lumen/projector/panel/HbMenuPages.java test/menu/
 stock-labels-aidl   res/values*/strings_hb.xml
 # the Play 6 stock parts: the Bluetooth speaker mode and its Bluetooth role, the battery cards and their test hook
@@ -50,14 +48,11 @@ lens-mode           src/org/lumen/projector/lens/LensMode.java
 lamp-level          src/org/lumen/projector/power/LampLevel.java
 # the Play 6 start of its persistent process (the start gate and the modules of its stock), the owner of its shared
 # menu and the plain-Java rules of its menu adapter
-play6-start         src/org/lumen/projector/Play6App.java src/org/lumen/projector/Device.java src/org/lumen/projector/power/Play6PowerKey.java
+play6-start         src/org/lumen/projector/Play6App.java src/org/lumen/projector/Device.java
 menu-play6          src/org/lumen/projector/panel/Play6Menu.java src/org/lumen/projector/panel/Play6MenuGates.java src/org/lumen/projector/panel/Play6ZoomShiftPanel.java src/org/lumen/projector/panel/ZoomIo.java src/org/lumen/projector/panel/Play6MenuPages.java src/org/lumen/projector/panel/Play6KeystonePanel.java src/org/lumen/projector/panel/KeystoneIo.java src/org/lumen/projector/panel/Corners.java
 # the Play 6 lamp-only standby (the stock power menu's Screen off: the lamp off, Android awake, any key wakes)
 lamp-standby        src/org/lumen/projector/power/LampStandby.java
 # the Play 6 texts
 texts-play6         res/values*/strings_p6.xml
-# the sleep timer of a stock that ends it with the power key (an alarm, the stock notices through the family's
-# SleepHost; the MT9681 family): the other families run the in-process fade power/SleepTimer
-sleep-alarm         src/org/lumen/projector/power/SleepAlarm.java src/org/lumen/projector/power/SleepHost.java
 # a family with no menu page of its own (JMGO HIDL: Family.menuPages)
 no-family-pages     src/org/lumen/projector/panel/NoFamilyPages.java

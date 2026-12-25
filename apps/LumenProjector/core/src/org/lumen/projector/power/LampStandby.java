@@ -27,7 +27,7 @@ import org.lumen.projector.ui.Panel;
  * t12 short press (Android sleep, the vendor's STR) come back only as a cold boot; until the STR test
  * passes, Android stays awake and only the lamp goes off (IGmpf 195 through power/Lamp), so any remote key
  * brings the picture back in well under a second. A fork of the Z9X StandbyController's v6.5 part, much
- * smaller: no STR gate inside (Play6PowerKey.PowerActions decides STR first), no motion-trigger marks, no lamp
+ * smaller: no STR gate inside (Play6Sleep decides STR first), no motion-trigger marks, no lamp
  * watchdog, no CEC, no persisted state.
  *
  * {@link #enter} (main thread; the wake curtain is already black after the short-press fade): every overlay
@@ -42,7 +42,7 @@ import org.lumen.projector.ui.Panel;
  * Deadline: after {@value #ADAPTER_MAX_MIN} min on the adapter (persist.lumen.p6.standby_max_min) and
  * {@value #BATTERY_MAX_MIN} min on battery (or the adapter value when that is smaller), measured from
  * enter and re-armed when the battery state changes, the projector really powers off through the power
- * menu's own Power off (Play6PowerKey.PowerActions.powerOff, PowerManager.shutdown). The lamp is not relit.
+ * menu's own Power off (PowerActions.powerOff). The lamp is not relit.
  * A SCREEN_OFF or ACTION_SHUTDOWN while active ends the state without touching the lamp.
  *
  * The HDMI source is never switched by the standby (t14): the TIF session stays while Android is awake, and
@@ -80,13 +80,13 @@ public final class LampStandby {
     private static KeyCatcher sCatcher;
     /** exit / deadline / screen off is closing the catcher itself: its dismissal is not a user exit. */
     private static boolean sClosing;
-    /** The key whose first DOWN ended the standby: its repeats and UP are swallowed too (PowerKey). */
+    /** The key whose first DOWN ended the standby: its repeats and UP are swallowed too. */
     private static long sSwallowDownTime = -1;
     private static final Runnable sDeadline = LampStandby::onDeadline;
 
     private LampStandby() {}
 
-    /** Play6PowerKey.install (main thread, once): re-arm the deadline when the battery state changes. */
+    /** Play6Sleep.install (main thread, once): re-arm the deadline when the battery state changes. */
     static void install(Context app) {
         if (sApp != null) return;
         sApp = app.getApplicationContext();
@@ -109,12 +109,12 @@ public final class LampStandby {
         return at >= 0 && SystemClock.uptimeMillis() - at < SHUTDOWN_STUCK_MS;
     }
 
-    /** Play6PowerKey.PowerActions, right before PowerManager.shutdown / reboot. */
+    /** PowerActions, right before PowerManager.shutdown / reboot. */
     static void noteShutdown() {
         sShutdownAt = SystemClock.uptimeMillis();
     }
 
-    /** Play6PowerKey.PowerActions: the shutdown / reboot call failed. */
+    /** PowerActions: the shutdown / reboot call failed. */
     static void clearShutdown() {
         sShutdownAt = -1;
     }
@@ -122,7 +122,7 @@ public final class LampStandby {
     /** One line for Projector settings > Diagnostics. Main thread. */
     public static String describe() {
         if (!sActive) {
-            String b = Play6PowerKey.PowerActions.strBlocker(sApp);
+            String b = Play6Sleep.strBlocker(sApp);
             return "off; a short press now gives " + (b == null ? "lamp off + STR" : "the lamp-only standby (STR: " + b + ")");
         }
         long min = (SystemClock.elapsedRealtime() - sEnteredAt) / 60_000;
@@ -130,7 +130,7 @@ public final class LampStandby {
     }
 
     // ================================================================== enter / exit
-    /** Play6PowerKey.PowerActions.sleep: the lamp-only standby. The curtain is black already. Main thread. */
+    /** Play6Sleep.sleep: the lamp-only standby. The curtain is black already. Main thread. */
     static void enter(Context ctx, String why) {
         try { org.lumen.projector.cec.CecFrameworkWake.onUserKey(); } catch (Throwable t) { Log.w(TAG, "cec: " + t); }
         final Context app = ctx.getApplicationContext();
@@ -144,7 +144,7 @@ public final class LampStandby {
         sEnterWhy = why;
         Log.i(TAG, "enter (" + why + ")");
         try { OverlayHost.get(app).dismissAll(false); } catch (Throwable t) { Log.w(TAG, "overlays: " + t); }
-        try { SleepTimer.onScreenOff(app); } catch (Throwable t) { Log.w(TAG, "timer: " + t); }  // a timer fade ends here
+        try { SleepTimer.onScreenOff(); } catch (Throwable t) { Log.w(TAG, "timer: " + t); }  // a timer fade ends here
         try { Hal.stopMotor(); } catch (Throwable t) { Log.w(TAG, "motor: " + t); }
         try {
             DreamManager dm = app.getSystemService(DreamManager.class);
@@ -182,7 +182,7 @@ public final class LampStandby {
             WakeCurtain.onLampOn();                                  // reveal also if 196 stayed unknown
             if (!Boolean.TRUE.equals(on)) Log.w(TAG, "lamp on not confirmed (196 " + on + ")");
         });
-        try { SleepTimer.restoreVolumeIfNeeded(app); } catch (Throwable t) { Log.w(TAG, "volume: " + t); }
+        try { TimerFade.restoreVolume(app); } catch (Throwable t) { Log.w(TAG, "volume: " + t); }
         try { org.lumen.projector.source.HdmiSource.onStandbyEnd(); } catch (Throwable t) { Log.w(TAG, "hdmi: " + t); }
         // stock parity 2026-10-21: "Open at power-on" (the HDMI input, if chosen)
         broadcast(app, false);
@@ -241,7 +241,7 @@ public final class LampStandby {
         Log.i(TAG, "deadline: " + limitMin() + " min in standby, powering off");
         end(app);
         broadcast(app, false);
-        Play6PowerKey.PowerActions.powerOff(app);
+        PowerActions.powerOff("standby deadline");
     }
 
     // ================================================================== screen, sound
@@ -314,7 +314,7 @@ public final class LampStandby {
 
     // ================================================================== keys
     /**
-     * Play6PowerKey.onGlobalKey, every global key (the power key too): while active, the first DOWN of any key
+     * Play6Sleep.standbyKey, every global key (the power key too): while active, the first DOWN of any key
      * ends the standby and is consumed, and so are the repeats and the UP of that same press. True when
      * consumed. Main thread.
      */

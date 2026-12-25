@@ -24,7 +24,6 @@
     <string name="sound_news">أخبار</string>
     <string name="sound_game">ألعاب</string>
     <string name="sound_vocal">صوت بشري</string>
-    <string name="sleep_left">متبقٍ %1$d دقيقة</string>
     <string name="perms_ok">ممنوحة</string>
     <string name="perms_missing">إذن Bluetooth مفقود</string>
     <string name="working">جارٍ التنفيذ</string>

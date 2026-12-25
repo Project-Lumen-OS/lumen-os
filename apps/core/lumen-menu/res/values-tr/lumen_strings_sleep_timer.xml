@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d sa %2$d dk</string>
+    <string name="lumen_m_timer_custom">Özel</string>
+    <string name="lumen_m_timer_left">%1$s kaldı</string>
+    <string name="lumen_m_timer_hint_fade">Süre dolduğunda ses ve ışık yavaşça azalır ve projektör kapanır.</string>
+    <string name="lumen_m_timer_ends">Kapanma saati: %1$s</string>
+    <string name="lumen_m_timer_started">Zamanlayıcı: %1$s</string>
+    <string name="lumen_m_timer_warn">1 dakika sonra kapanacak</string>
+    <string name="lumen_m_timer_warn_hold">Zamanlayıcıyı değiştirmek için güç düğmesini basılı tutun</string>
+    <string name="lumen_m_timer_warn_5">5 dakika içinde kapanacak</string>
+    <string name="lumen_m_timer_warn_seconds">%1$d sn içinde kapanacak</string>
+</resources>

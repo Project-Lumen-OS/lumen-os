@@ -4,13 +4,4 @@
     <string name="power_standby_now">فورًا</string>
     <string name="power_standby_never">أبدًا</string>
     <string name="power_sleep_summary">زر التشغيل ومؤقت النوم وفترة الخمول تطفئ الضوء وتضع جهاز العرض في وضع السكون. اضغط زر التشغيل ليستيقظ خلال ثوانٍ من حيث توقفت.</string>
-    <string name="power_timer_hours_min">%1$d س %2$d د</string>
-    <string name="power_timer_custom">مخصص</string>
-    <string name="power_timer_left">المتبقي %1$s</string>
-    <string name="power_timer_hint">عند انتهاء الوقت، يخفت الصوت والضوء تدريجيًا ثم يتوقف جهاز العرض.</string>
-    <string name="power_timer_running">يتوقف في %1$s</string>
-    <string name="power_timer_started">مؤقت السكون: %1$s</string>
-    <string name="power_timer_warn">سيتوقف خلال دقيقة واحدة</string>
-    <string name="power_timer_warn_desc">اضغط مطولًا على زر التشغيل لتغيير المؤقت</string>
-    <string name="power_action_failed">تعذّر ذلك. حاول مرة أخرى.</string>
 </resources>

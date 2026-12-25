@@ -18,7 +18,7 @@ public final class LampOffHal implements LampOff.Light {
 
     private LampOffHal() {}
 
-    /** The app's LampOff. The first call restores the state of this boot (Play6PowerKey.install). */
+    /** The app's LampOff. The first call restores the state of this boot (Play6Sleep.install). */
     public static LampOff get(Context c) { return LampOffHost.get(c, LIGHT); }
 
     @Override public void off(Consumer<Boolean> done) {

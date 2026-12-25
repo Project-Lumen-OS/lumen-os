@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d сағ %2$d мин</string>
+    <string name="lumen_m_timer_custom">Өз уақытыңыз</string>
+    <string name="lumen_m_timer_left">%1$s қалды</string>
+    <string name="lumen_m_timer_hint_fade">Уақыт біткенде дыбыс пен жарық біртіндеп сөніп, проектор өшеді.</string>
+    <string name="lumen_m_timer_ends">%1$s кезінде өшеді</string>
+    <string name="lumen_m_timer_started">Ұйқы таймері: %1$s</string>
+    <string name="lumen_m_timer_warn">1 минуттан кейін өшеді</string>
+    <string name="lumen_m_timer_warn_hold">Таймерді өзгерту үшін қуат түймесін басып тұрыңыз</string>
+    <string name="lumen_m_timer_warn_5">5 минуттан кейін өшеді</string>
+    <string name="lumen_m_timer_warn_seconds">%1$d с кейін өшеді</string>
+</resources>

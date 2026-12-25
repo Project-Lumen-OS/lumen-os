@@ -17,6 +17,7 @@ import org.lumen.menu.LampOffKey;
 import org.lumen.menu.MenuRequest;
 import org.lumen.menu.KeyTools;
 import org.lumen.projector.AfTipsOverlay;
+import org.lumen.projector.power.PowerKey;
 import org.lumen.ui.TvFocus;
 
 /**
@@ -56,9 +57,8 @@ import org.lumen.ui.TvFocus;
  *  - TV_DATA_SERVICE (stock RC_LOW_BATTERY 88, IR_LOW_BATTERY 81; the 3843 remote's unmapped 88): the remote's low
  *    battery report, not a key: dropped before every other rule (lumen-remote LowBattery, as the stock window
  *    manager consumes it), a "remote battery low" notice at most once per 30 min.
- *  - STB_POWER (rs30-power: the XGIMI BT remotes' own power keys, stock KPPOWER 113 / SECONDARY_POWER 185): X50Power,
- *    the shared lumen-menu PowerPress (the Z9X HB rule): short = sleep, held = the power menu, with the light off
- *    ("Turn off screen") = the light back and nothing else.
+ *  - STB_POWER (rs30-power: the XGIMI BT remotes' own power keys, stock KPPOWER 113 / SECONDARY_POWER 185): the
+ *    core's PowerKey, also for a press that began asleep.
  *  - The RS30 remote's picture keys (B870C 000d:3840, LayerEditMenuKeys.kt of image-plan; keycodes no other layout
  *    of the image sends): TV_ZOOM_MODE (stock PICTURE_MODE 172, Settings image/mode) = the picture mode popup,
  *    TV_TIMER_PROGRAMMING (stock PRO_SETTING 217, image/mode_setting) = the professional settings page above the
@@ -95,7 +95,7 @@ public final class KeyReceiver extends BroadcastReceiver {
         }
         boolean beganAsleep = i.getBooleanExtra(EXTRA_BEGAN_FROM_NON_INTERACTIVE, false);
         if (e.getKeyCode() == KeyEvent.KEYCODE_STB_POWER) {
-            X50Power.key(c, e, beganAsleep);
+            PowerKey.on(c, e, beganAsleep);
             return;
         }
         if (beganAsleep) return;

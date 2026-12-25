@@ -79,15 +79,6 @@ public final class Family {
     public static void eyeWatchdog(boolean on) {
     }
 
-    /** power.SleepTimer: no lamp step during the timer fade on the Play 6 (the Z9X TimerLamp is plan P2). */
-    public static final boolean TIMER_LAMP = false;
-
-    public static void timerLampDown(Context app, int level, long ms) {
-    }
-
-    public static void timerLampRestore() {
-    }
-
     /** KeyReceiver: stop a manual focus move (no-op unless something moves). */
     static void motorStop(Context ctx) {
         MotorController.stopIfAny();
@@ -138,13 +129,9 @@ public final class Family {
         return false;
     }
 
-    /** KeyReceiver: no deep sleep notice on the Play 6. */
-    static void strNoticeKey(Context ctx, android.view.KeyEvent ev) {
-    }
-
-    /** KeyReceiver: the remote power key (power/PowerKey: Android sleep only, no lamp-only standby). */
+    /** KeyReceiver: the remote power key, and what any key means to the standby, the timer and the curtain (power.PowerUi). */
     static boolean powerKey(Context ctx, android.content.Intent intent, android.view.KeyEvent ev) {
-        return org.lumen.projector.power.Play6PowerKey.onGlobalKey(ctx, intent, ev);
+        return org.lumen.projector.power.PowerUi.onGlobalKey(ctx, intent, ev);
     }
 
     /**
@@ -302,24 +289,6 @@ public final class Family {
     public static long msSinceStandbyWake() {
         return org.lumen.projector.power.LampStandby.msSinceWake();
     }
-
-    /** The power menu with its sleep timer tile focused. */
-    public static void openSleepTimer(Context app) {
-        org.lumen.projector.power.PowerMenu.show(app, true);
-    }
-
-    // ---- the power actions of the shared power menu, sleep timer and Home tile (Play6PowerKey.PowerActions)
-    public static final long POWER_FADE_SHORT_MS = org.lumen.projector.power.Play6PowerKey.PowerActions.FADE_SHORT_MS;
-
-    public static boolean powerBusy() { return org.lumen.projector.power.Play6PowerKey.PowerActions.isBusy(); }
-
-    public static void powerSleepNow(Context c, String why) { org.lumen.projector.power.Play6PowerKey.PowerActions.sleepNow(c, why); }
-
-    public static void powerSleepWithFade(Context c, String why) { org.lumen.projector.power.Play6PowerKey.PowerActions.sleepWithFade(c, why); }
-
-    public static void powerOff(Context c) { org.lumen.projector.power.Play6PowerKey.PowerActions.powerOff(c); }
-
-    public static void powerRestart(Context c) { org.lumen.projector.power.Play6PowerKey.PowerActions.restart(c); }
 
     /**
      * power.SleepRule: the stock sleep or power off of this family's framework. PowerManagerService (the

@@ -24,7 +24,6 @@
     <string name="sound_news">Notizie</string>
     <string name="sound_game">Giochi</string>
     <string name="sound_vocal">Voce</string>
-    <string name="sleep_left">Mancano %1$d min</string>
     <string name="perms_ok">Concesse</string>
     <string name="perms_missing">Autorizzazione Bluetooth mancante</string>
     <string name="working">In corso</string>

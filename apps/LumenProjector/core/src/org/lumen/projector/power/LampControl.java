@@ -37,7 +37,7 @@ import java.util.function.BooleanSupplier;
  * (only with the NUI fifo reader up), then 195(true); after an STR resume -> poll 196 1 s x7 like
  * stock XgimiWindowManager.checkWakeUpStatus, then force 195(true). Skips / errors re-arm 1 s apart
  * up to 10 times, then a HAL reconnect runs the STR-path sequence again. Every confirmed lamp-on
- * calls PowerUi.onLampOn (wake curtain reveal, lamp level / eye restore hooks).
+ * calls {@link #lit} (wake curtain reveal, lamp level / eye restore hooks).
  *
  * <b>Re-check</b> ({@link #recheckOff}): while the lamp should stay off, 196 true -> 195(false); used
  * by StandbyController's lamp watchdog and on every HAL reconnect (a gmpf_main restart may light it).
@@ -211,7 +211,7 @@ final class LampControl {
                 if (!stillWanted(gen, WANT_OFF)) return;
                 // give back a lamp level dimmed by the sleep timer / the screensaver while the lamp is
                 // still on, so the next wake has the user's brightness (176 is never sent after 195(false))
-                PowerUi.restoreLampOnHalThread(g);
+                TimerLamp.restoreOnHalThread(g);
                 try {
                     org.lumen.projector.dream.DreamLamp.restoreOnHalThread(g);
                 } catch (Throwable t) {
@@ -359,7 +359,16 @@ final class LampControl {
     private static void onConfirmed(int gen) {
         sLampOffByUs = false;
         if (gen == sGen) sOnPending = false;
-        PowerUi.onLampOn();                                      // wake curtain reveal etc.
+        lit();
+    }
+
+    /** The lamp is confirmed on: the curtain opens, what dimmed or blanked the light is given back. */
+    private static void lit() {
+        try { WakeCurtain.onLampOn(); } catch (Throwable t) { Log.w(TAG, "WakeCurtain.onLampOn: " + t); }
+        try { TimerLamp.onLampOn(); } catch (Throwable t) { Log.w(TAG, "TimerLamp.onLampOn: " + t); }
+        try { org.lumen.projector.dream.DreamLamp.onLampOn(); } catch (Throwable t) { Log.w(TAG, "DreamLamp.onLampOn: " + t); }
+        // masked at the screen-off: one gated 148(true) (EyeGuard decides; posts, never blocks)
+        try { org.lumen.projector.eye.EyeGuard.onLampOn(); } catch (Throwable t) { Log.w(TAG, "EyeGuard.onLampOn: " + t); }
     }
 
     // ================================================================== HAL (re)connect

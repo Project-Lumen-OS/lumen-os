@@ -46,7 +46,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.lumen.ui.Inter;
 import org.lumen.ui.TvFocus;
-import org.lumen.projector.power.SleepAlarm;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
@@ -361,10 +360,6 @@ public final class MenuActivity extends Activity {
                                 }));
                     });
                         return;
-                    case SLEEP_TIMER:
-                        SleepAlarm.set(this, Menu.sleepStep(SleepAlarm.chosenMinutes(this), d));
-                        showSleep();
-                        return;
                     default: return;
                 }
             case DEC:
@@ -666,7 +661,6 @@ public final class MenuActivity extends Activity {
 
     private void refreshAll() {
         showRemote();
-        showSleep();
         showPermissions();
         worker.execute(() -> {
             readToggles();
@@ -1046,11 +1040,6 @@ public final class MenuActivity extends Activity {
         autoTurn = auto;
         show(MenuRow.PLACEMENT, str(Menu.placementKey(auto, p)));
         show(MenuRow.REAR, getString(Placement.isRear(p) ? R.string.on : R.string.off));
-    }
-
-    private void showSleep() {
-        long left = SleepAlarm.minutesLeft(this);
-        show(MenuRow.SLEEP_TIMER, left <= 0 ? getString(R.string.off) : getString(R.string.sleep_left, left));
     }
 
     private void showPermissions() {

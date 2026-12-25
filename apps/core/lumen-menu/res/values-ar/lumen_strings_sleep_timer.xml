@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d س %2$d د</string>
+    <string name="lumen_m_timer_custom">مخصص</string>
+    <string name="lumen_m_timer_left">المتبقي %1$s</string>
+    <string name="lumen_m_timer_hint_fade">عند انتهاء الوقت، يخفت الصوت والضوء تدريجيًا ثم يتوقف جهاز العرض.</string>
+    <string name="lumen_m_timer_ends">يتوقف في %1$s</string>
+    <string name="lumen_m_timer_started">مؤقت السكون: %1$s</string>
+    <string name="lumen_m_timer_warn">سيتوقف خلال دقيقة واحدة</string>
+    <string name="lumen_m_timer_warn_hold">اضغط مطولًا على زر التشغيل لتغيير المؤقت</string>
+    <string name="lumen_m_timer_warn_5">سيتم الإيقاف بعد 5 دقائق</string>
+    <string name="lumen_m_timer_warn_seconds">سيتم الإيقاف بعد %1$d ث</string>
+</resources>

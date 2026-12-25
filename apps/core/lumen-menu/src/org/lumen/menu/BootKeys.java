@@ -2,8 +2,7 @@
 package org.lumen.menu;
 
 /**
- * The remote power key while the projector is still starting, one rule for every press machine (core power PowerKey and
- * Play6PowerKey, the X50 family's PowerPress through X50Power). Stock (G0148 services.jar PhoneWindowManager
+ * The remote power key while the projector is still starting (what refuses a {@link PowerPress} first). Stock (G0148 services.jar PhoneWindowManager
  * interceptKeyBeforeQueueing): no key acts before the system is booted, and every key is dropped while the boot
  * animation runs ("bootanim is running, ignore key"), so a start never ends in the power menu, a sleep or a power off.
  * Lumen holds the key until Android has finished the start: {@link #BOOT_COMPLETED} 1 AND the user unlocked. Android sets

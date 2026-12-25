@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d godz. %2$d min</string>
+    <string name="lumen_m_timer_custom">Własny czas</string>
+    <string name="lumen_m_timer_left">Zostało %1$s</string>
+    <string name="lumen_m_timer_hint_fade">Po upływie czasu dźwięk i światło płynnie przygasną, a projektor się wyłączy.</string>
+    <string name="lumen_m_timer_ends">Wyłączy się o %1$s</string>
+    <string name="lumen_m_timer_started">Timer: %1$s</string>
+    <string name="lumen_m_timer_warn">Wyłączenie za 1 minutę</string>
+    <string name="lumen_m_timer_warn_hold">Przytrzymaj przycisk zasilania, aby zmienić czas</string>
+    <string name="lumen_m_timer_warn_5">Wyłączenie za 5 minut</string>
+    <string name="lumen_m_timer_warn_seconds">Wyłączenie za %1$d s</string>
+</resources>

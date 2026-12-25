@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d 小时 %2$d 分钟</string>
+    <string name="lumen_m_timer_custom">自定义</string>
+    <string name="lumen_m_timer_left">剩余 %1$s</string>
+    <string name="lumen_m_timer_hint_fade">时间到后，声音和亮度会逐渐降低，然后投影仪关闭。</string>
+    <string name="lumen_m_timer_ends">将于 %1$s 关闭</string>
+    <string name="lumen_m_timer_started">睡眠定时：%1$s</string>
+    <string name="lumen_m_timer_warn">1 分钟后关闭</string>
+    <string name="lumen_m_timer_warn_hold">长按电源键可更改定时</string>
+    <string name="lumen_m_timer_warn_5">5 分钟后关闭</string>
+    <string name="lumen_m_timer_warn_seconds">%1$d 秒后关闭</string>
+</resources>

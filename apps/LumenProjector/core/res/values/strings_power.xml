@@ -18,22 +18,6 @@
     <!-- Lumen OS 1.0 (real STR): replaces power_standby_summary in the quick panel's All settings page
          (the standby window row is gone; power_standby_* stay only for the allow_str=0 kill switch). -->
     <string name="power_sleep_summary">The power key, the sleep timer and the idle time turn the light off and put the projector to sleep. Press power to wake it within seconds, right where you left off.</string>
-    <!-- v6.2 power UI (own power key, power menu, sleep timer, wake curtain; PowerMenu / SleepTimer / PowerKey) -->
     <!-- Thin wordmark on the wake / power-off curtain (WakeCurtain). Our own mark, not translated. -->
     <string name="power_wordmark" translatable="false">Lumen</string>
-    <!-- Power menu: the tile labels are lumen-menu's (panel/PowerTiles). Timer card: presets, custom (LEFT/RIGHT), turn off. -->
-    <string name="power_timer_min">@string/lumen_1_d_min</string>
-    <string name="power_timer_hours">@string/lumen_1_d_h</string>
-    <string name="power_timer_hours_min">%1$d h %2$d min</string>
-    <string name="power_timer_custom">Custom</string>
-    <string name="power_timer_cancel">@string/lumen_turn_off_timer</string>
-    <string name="power_timer_left">%1$s left</string>
-    <string name="power_timer_hint">When the time is up, sound and light fade out and the projector goes to standby.</string>
-    <string name="power_timer_running">Turns off at %1$s</string>
-    <string name="power_timer_started">Sleep timer: %1$s</string>
-    <string name="power_timer_canceled">@string/lumen_sleep_timer_off</string>
-    <string name="power_timer_warn">Turning off in 1 minute</string>
-    <string name="power_timer_warn_desc">Hold the power key to change the timer</string>
-    <string name="power_action_failed">That did not work. Please try again.</string>
-    <!-- end v6.2 power UI -->
 </resources>

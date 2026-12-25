@@ -22,7 +22,6 @@ import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
 import org.lumen.projector.picture.ContrastHold;
-import org.lumen.projector.power.PowerMenu;
 import org.lumen.projector.source.TifHdmiState;
 import org.lumen.projector.ui.ScreenReturnActivity;
 
@@ -365,7 +364,6 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
                 case KEYSTONE_ROTATION: RotatePanel.open(app, back); return true;
                 case FOCUS_MANUAL: Hal.openManualFocus(app); return true;
                 case SETTINGS_RECENTS: org.lumen.projector.recents.RecentsActivity.open(app); return true;
-                case SETTINGS_SLEEP_TIMER: PowerMenu.show(app, true); return true;   // as Home's Sleep timer tile
                 case SETTINGS_SYSTEM:
                     Ui.wakeFromDream(app);
                     return ScreenReturnActivity.androidSettings(app, back);

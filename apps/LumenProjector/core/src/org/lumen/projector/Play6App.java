@@ -24,8 +24,7 @@ import org.lumen.projector.diag.Probe;
 import org.lumen.projector.home.LauncherSwitcher;
 import org.lumen.projector.mem.MemoryGuard;
 import org.lumen.projector.panel.Play6KeystonePanel;
-import org.lumen.projector.power.Play6PowerKey;
-import org.lumen.projector.power.SleepTimer;
+import org.lumen.projector.power.Play6Sleep;
 import org.lumen.projector.power.UiReady17;
 import org.lumen.remote.RemotePairing;
 import org.lumen.projector.setup.SetupBridgeProvider;
@@ -113,8 +112,8 @@ public final class Play6App {
             try { org.lumen.projector.panel.Play6Menu.installKeys(app); } catch (Throwable t) { Log.e(TAG, "ProKeys", t); }
             // wiped data: the setup flags are Lumen Setup's; only without a setup app are they set here
             Hal.worker().post(() -> step("provisioning", () -> provisionIfNoSetup(app)));
-            // the power key, the wake curtain and the screen hooks: receivers only, no HAL, no prefs
-            Ui.main().post(() -> Play6PowerKey.install(app));
+            // the power key, the sleep timer, the wake curtain and the screen hooks: no HAL call
+            Ui.main().post(() -> Play6Sleep.install(app));
             Hal.worker().post(() -> gateTick(app));
             // the stock phone app's remote (apps/core/lumen-control: discovery, connect, commands on the LAN):
             // its own thread, no HAL, here and not in App.java, which keeps the one Play6App line (check K)
@@ -223,7 +222,7 @@ public final class Play6App {
         step("device name", () -> fixDeviceNameOnce(app));
         step("stock names", () -> fixStockNamesOnce(app));
         step("speaker volume", () -> fixSpeakerVolumeOnce(app));
-        step("SleepTimer.install", () -> SleepTimer.install(app));
+        step("Play6Sleep.onGateOpen", () -> Play6Sleep.onGateOpen(app));
         // the Setup's recorded launcher choice (z9x_launcher) when its set_launcher failed; no-op until setup ends
         step("LauncherSwitcher.ensure", () -> LauncherSwitcher.ensure(app));
     }

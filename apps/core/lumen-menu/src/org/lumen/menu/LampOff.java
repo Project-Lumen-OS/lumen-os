@@ -91,7 +91,7 @@ public final class LampOff {
 
     /**
      * Android goes to sleep or the device's own standby starts: their path owns the light from here, and its wake
-     * lights it (Z9X / HB PowerPolicy SCREEN_ON, Play 6 PowerKey SCREEN_ON), so the power key is the device's again.
+     * lights it, so the power key is the device's again.
      */
     public synchronized void onSleep() {
         if (!off) return;

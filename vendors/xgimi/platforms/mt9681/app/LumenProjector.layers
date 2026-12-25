@@ -61,8 +61,6 @@ base      apps/LumenProjector/core vendors/xgimi/platforms/mt9681/app/LumenProje
 menu      {device}/menu.json assets/lumen_menu/menu.json
 file      {device}/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv
 base      apps/LumenProjector/core vendors/xgimi/platforms/mt9681/app/LumenProjector.core
-# the power key sleep timer of the core (an alarm, the stock 5 min notice and 10 s countdown)
-feature   sleep-alarm
 # Lumen Core's hdmi_audio over the image's EDID bridge (lumen_edid of the vendor layer, shipped by the MT9681 recipes)
 feature   earc-pcm
 feature   hdmi-core-caps

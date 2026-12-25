@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumen_m_timer_hours_min">%1$d 時間 %2$d 分</string>
+    <string name="lumen_m_timer_custom">カスタム</string>
+    <string name="lumen_m_timer_left">残り%1$s</string>
+    <string name="lumen_m_timer_hint_fade">時間になると、音と明るさがゆっくり下がり、プロジェクターがオフになります。</string>
+    <string name="lumen_m_timer_ends">%1$sにオフになります</string>
+    <string name="lumen_m_timer_started">オフタイマー：%1$s</string>
+    <string name="lumen_m_timer_warn">1分後にオフになります</string>
+    <string name="lumen_m_timer_warn_hold">タイマーを変更するには電源ボタンを長押しします</string>
+    <string name="lumen_m_timer_warn_5">5分後にオフになります</string>
+    <string name="lumen_m_timer_warn_seconds">%1$d秒後にオフになります</string>
+</resources>

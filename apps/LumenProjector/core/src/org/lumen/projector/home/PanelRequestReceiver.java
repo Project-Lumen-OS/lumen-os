@@ -12,6 +12,8 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.Ui;
 import org.lumen.projector.panel.QuickPanel;
+import org.lumen.projector.power.PowerActions;
+import org.lumen.projector.power.PowerKey;
 
 /**
  * The menu requests of other apps on every projector: Lumen Home's Projector tiles, the old settings screens of
@@ -56,10 +58,10 @@ public final class PanelRequestReceiver extends BroadcastReceiver {
                     Hal.requestAutofocus(app);                       // as the focus key: its debounce and gates
                     return;
                 case TileAction.SLEEP:
-                    Family.powerSleepWithFade(app, "Lumen Home tile");
+                    PowerActions.sleep("Lumen Home tile");
                     return;
                 case TileAction.SLEEP_TIMER:
-                    Family.openSleepTimer(app);
+                    PowerKey.showTimer(app);
                     return;
                 case TileAction.RECENTS:
                     if (KeyReceiver.isSetupComplete(app)) org.lumen.projector.recents.RecentsActivity.open(app);
