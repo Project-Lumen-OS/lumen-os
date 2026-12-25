@@ -2,6 +2,7 @@
 // Host tests of the HIDL gmpf adapter (Z9X, RS 20 line) on Gradle (docs/TESTING.md): ./gradlew :hidl-gmpf:check
 //   robolectricTest  HidlSessionTest: the HAL session of the app over a made-up IGmpf, every call and its time
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
+//                    StandbyTraceTest: the standby, every call to the light and to Android with its time
 //                    HidlPictureTest: the names and the values of the picture modes and colour temperatures
 //                    HidlStereoTest: the stock's 3D over the same IGmpf
 //                    MotorControllerTest: the focus motor, also as the Play 6 drives it

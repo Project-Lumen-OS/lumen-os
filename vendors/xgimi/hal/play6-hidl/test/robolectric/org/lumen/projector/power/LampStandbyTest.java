@@ -1,0 +1,160 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.power;
+
+import static com.google.common.truth.Truth.assertThat;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.Context;
+import android.content.Intent;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
+import android.os.SystemClock;
+import android.view.KeyEvent;
+
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.List;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.lumen.projector.R;
+import org.lumen.projector.Ui;
+import org.lumen.projector.battery.Battery;
+import org.lumen.projector.eye.EyeGuard;
+import org.lumen.projector.ui.LampOffHost;
+import org.lumen.projector.ui.Notify;
+import org.lumen.projector.ui.OverlayHost;
+import org.lumen.projector.ui.OverlayPanelHost;
+import org.lumen.testkit.AndroidCalls;
+import org.lumen.testkit.AppProcess;
+import org.lumen.testkit.NamedResources;
+import org.lumen.testkit.NoVirtualDevices;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
+import org.robolectric.shadows.AudioDeviceInfoBuilder;
+import org.robolectric.shadows.ShadowAudioManager;
+import org.robolectric.shadows.ShadowChoreographer;
+import org.robolectric.shadows.ShadowPowerManager;
+import org.robolectric.util.ReflectionHelpers;
+import org.robolectric.util.ReflectionHelpers.ClassParameter;
+
+/** The lamp-only standby of the Play 6, recorded: what Android and the light are asked, from the power key to the wake or the power off. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class, LampStandbyTest.Light.class,
+        AndroidCalls.Power.class, AndroidCalls.Lock.class, AndroidCalls.Sound.class})
+public final class LampStandbyTest {
+    private static final long FRAME_MS = 20;
+    private static final AppProcess PROCESS = new AppProcess(Ui.class, LampStandby.class, Play6Sleep.class, PowerUi.class, PowerActions.class,
+            PowerKey.class, SleepTimer.class, TimerFade.class, WakeCurtain.class, OverlayHost.class, OverlayPanelHost.class, LampOffHost.class,
+            Notify.class, EyeGuard.class, Battery.class);
+
+    /** The lamp of the projector: it does what it is asked at once. */
+    @Implements(Lamp.class)
+    public static class Light {
+        @Implementation public static void off(String why, Lamp.Done done) { AndroidCalls.add("light off: " + why); if (done != null) done.done(false); }
+
+        @Implementation public static void on(String why, Lamp.Done done) { AndroidCalls.add("light on: " + why); if (done != null) done.done(true); }
+
+        @Implementation protected static void awaitOn(String why, Lamp.Done done) { on(why, done); }
+    }
+
+    private Context app;
+
+    @Before public void projector() {
+        PROCESS.end();
+        ShadowChoreographer.setPaused(true);
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(FRAME_MS));
+        NamedResources.use(R.class);
+        AndroidCalls.reset();
+        app = new AndroidCalls.App(RuntimeEnvironment.getApplication());
+        ((ShadowPowerManager) shadowOf(app.getSystemService(android.os.PowerManager.class))).turnScreenOn(true);
+        shadowOf(app.getSystemService(AudioManager.class)).setIsMusicActive(true);
+        start();
+    }
+
+    private void start() {
+        PROCESS.end();
+        Play6Sleep.install(app);
+        AppProcess.settle();
+    }
+
+    private static void run(long ms) { AppProcess.run(ms, ms <= 1_000 ? FRAME_MS : ms <= 60_000 ? 100 : 1_000); }
+
+    /** The projector stands by, and the times count from its begin. */
+    private void standby() {
+        AndroidCalls.calls();
+        AndroidCalls.began();
+        LampStandby.enter(app, "power key");
+        run(5 * FRAME_MS);
+    }
+
+    private static void adapter(boolean plugged) {
+        ReflectionHelpers.setStaticField(Battery.class, "sStable", ReflectionHelpers.callConstructor(Battery.State.class,
+                ClassParameter.from(Integer.class, 64), ClassParameter.from(int.class, 64), ClassParameter.from(Boolean.class, plugged),
+                ClassParameter.from(Boolean.class, false), ClassParameter.from(Integer.class, null), ClassParameter.from(Integer.class, null),
+                ClassParameter.from(Boolean.class, false)));
+    }
+
+    private boolean key(int code, int action) {
+        long now = SystemClock.uptimeMillis();
+        return PowerUi.onGlobalKey(app, new Intent(), new KeyEvent(5, now, action, code, 0));
+    }
+
+    @Test public void theLightGoesOffAndAndroidStaysAwake() {
+        standby();
+        assertThat(AndroidCalls.calls()).containsExactly("0 hold p6:standby for 7800000", "0 focus", "0 mute", "0 light off: standby",
+                "0 broadcast STANDBY_CHANGED standby=true").inOrder();
+    }
+
+    @Test public void anyKeyBringsThePictureBackAndDoesNoMore() {
+        standby();
+        AndroidCalls.calls();
+        AndroidCalls.began();
+        assertThat(key(KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.ACTION_DOWN)).isTrue();
+        run(5 * FRAME_MS);
+        assertThat(AndroidCalls.calls()).containsExactly("0 unmute", "0 focus back", "0 let go p6:standby", "0 light on: standby exit",
+                "0 broadcast STANDBY_CHANGED standby=false").inOrder();
+        assertThat(key(KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.ACTION_UP)).isTrue();
+    }
+
+    @Test public void onTheBatteryItPowersOffAfterAQuarterOfAnHour() {
+        adapter(false);
+        standby();
+        run(14 * 60_000);
+        AndroidCalls.calls();
+        run(2 * 60_000);
+        assertThat(AndroidCalls.calls()).containsExactly("900100 unmute", "900100 focus back", "900100 let go p6:standby",
+                "900100 broadcast STANDBY_CHANGED standby=false", "902100 shutdown userrequested").inOrder();
+    }
+
+    @Test public void onTheAdapterItPowersOffAfterTwoHours() {
+        adapter(true);
+        standby();
+        run(119 * 60_000);
+        AndroidCalls.calls();
+        run(2 * 60_000);
+        assertThat(AndroidCalls.calls()).containsExactly("7200100 unmute", "7200100 focus back", "7200100 let go p6:standby",
+                "7200100 broadcast STANDBY_CHANGED standby=false", "7202100 shutdown userrequested").inOrder();
+    }
+
+    @Test public void aMuteOfTheUserStays() {
+        app.getSystemService(AudioManager.class).adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
+        standby();
+        key(PowerKey.KEYCODE, KeyEvent.ACTION_DOWN);
+        run(5 * FRAME_MS);
+        assertThat(app.getSystemService(AudioManager.class).isStreamMute(AudioManager.STREAM_MUSIC)).isTrue();
+    }
+
+    @Test public void aSleepOfAndroidEndsTheStandbyWithoutTheLight() {
+        standby();
+        AndroidCalls.calls();
+        LampStandby.onScreenOff(app);
+        List<String> calls = AndroidCalls.calls();
+        assertThat(calls).containsExactly("100 unmute", "100 focus back", "100 let go p6:standby",
+                "100 broadcast STANDBY_CHANGED standby=false").inOrder();
+    }
+}

@@ -1,0 +1,401 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector;
+
+import static com.google.common.truth.Truth.assertThat;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
+import android.os.PowerManager;
+import android.provider.Settings;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.lumen.projector.power.PowerPolicy;
+import org.lumen.projector.power.StandbyActivity;
+import org.lumen.projector.power.StandbyController;
+import org.lumen.projector.ui.OverlayHost;
+import org.lumen.projector.ui.OverlayPanelHost;
+import org.lumen.testkit.AndroidCalls;
+import org.lumen.testkit.AppProcess;
+import org.lumen.testkit.NamedResources;
+import org.lumen.testkit.NoVirtualDevices;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.AudioDeviceInfoBuilder;
+import org.robolectric.shadows.ShadowAudioManager;
+import org.robolectric.shadows.ShadowChoreographer;
+import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowPowerManager;
+import org.robolectric.shadows.ShadowProcess;
+import org.robolectric.shadows.ShadowSystemProperties;
+import org.robolectric.util.ReflectionHelpers;
+
+/**
+ * The standby of the gmpf projectors, recorded: what Android and the vendor are asked, in which order and when, from the
+ * light going off to the wake, the sleep or the power off. The order is proven on projectors: a line that changes here
+ * changes when the light goes off and on.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class, FakeHwBinder.class, FakeHwParcel.class,
+        AndroidCalls.Power.class, AndroidCalls.Lock.class, AndroidCalls.Sound.class}, instrumentedPackages = AppProcess.OWN_CLASSES)
+public final class StandbyTraceTest {
+    private static final String USB = "android.hardware.usb.action.USB_STATE";
+    /** Light, eye light, motion triggers, the vendor's own sleep step. */
+    private static final List<String> LIGHT = Arrays.asList("195", "196", "147", "148", "585", "586", "587", "588", "241");
+    private static final long FRAME_MS = 20;
+    private static final AppProcess PROCESS = new AppProcess(classes());
+
+    private Context app;
+
+    private static Class<?>[] classes() {
+        List<Class<?>> out = new ArrayList<>();
+        for (String c : new String[] {"HalController", "Hal", "Ui", "power.StandbyController", "power.PowerPolicy", "power.LampControl", "power.VendorSleep",
+                "power.StrGate", "power.StandbyActivity", "power.WakeCurtain", "power.PowerActions", "power.PowerKey", "power.PowerUi", "power.TimerLamp",
+                "power.SleepTimer", "power.TimerFade", "ui.LampOffHost", "cec.CecPolicy", "eye.EyeGuard", "ui.Notify"}) {
+            try {
+                out.add(Class.forName("org.lumen.projector." + c));
+            } catch (ClassNotFoundException e) {
+                throw new AssertionError(e);
+            }
+        }
+        return out.toArray(new Class<?>[0]);
+    }
+
+    @Before public void projector() {
+        PROCESS.end();
+        ShadowChoreographer.setPaused(true);
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(FRAME_MS));
+        ShadowProcess.setPid(4321);
+        NamedResources.use(R.class);
+        AndroidCalls.reset();
+        app = new AndroidCalls.App(RuntimeEnvironment.getApplication());
+        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
+        ShadowSystemProperties.override("sys.boot_completed", "1");
+        ShadowSystemProperties.override("vendor.xgimi.ledOn", "true");
+        ShadowSystemProperties.override("init.svc.bootanim", "stopped");
+        Vendor.reset();
+        Vendor.keeps(195, 196);
+        Vendor.keeps(585, 586);
+        Vendor.keeps(587, 588);
+        for (String on : new String[] {"196", "586", "588", "147"}) Vendor.ANSWERS.put(on, 1);
+        usb(false);
+        display(true);
+        shadowOf(app.getSystemService(AudioManager.class)).setIsMusicActive(true);
+        start();
+    }
+
+    /** The app's process starts, also again within a boot. */
+    private void start() {
+        PROCESS.end();
+        Hal.CONNECT_LISTENERS.clear();
+        Hal.LISTENERS.clear();
+        ReflectionHelpers.setStaticField(OverlayHost.class, "sInstance", null);
+        ReflectionHelpers.setStaticField(OverlayPanelHost.class, "sInstance", null);
+        Vendor.DEATHS.clear();
+        HalController.get(app).start();
+        AppProcess.settle();
+        began();
+        PowerPolicy.install(app);
+        AppProcess.settle();
+    }
+
+    /** The times of both records count from now. */
+    private static void began() {
+        Vendor.calls();
+        Vendor.began();
+        AndroidCalls.calls();
+        AndroidCalls.began();
+    }
+
+    private static void usb(boolean host) {
+        RuntimeEnvironment.getApplication().sendStickyBroadcast(new Intent(USB).putExtra("connected", host).putExtra("configured", host));
+    }
+
+    private void display(boolean on) { ((ShadowPowerManager) shadowOf(app.getSystemService(PowerManager.class))).turnScreenOn(on); }
+
+    /** The main thread is done with {@code what} before the vendor answers the first call of it. */
+    private void quick(Runnable what) {
+        ShadowLooper hal = shadowOf(HalController.get(app).halHandler().getLooper());
+        hal.pause();
+        what.run();
+        hal.unPause();
+    }
+
+    private void enter(String why) { quick(() -> assertThat(StandbyController.enter(app, why)).isTrue()); }
+
+    private void exit() { quick(() -> StandbyController.exit("power key")); }
+
+    /** The display goes off or on, as Android tells the app. */
+    private void screen(boolean on) {
+        display(on);
+        quick(on ? () -> PowerPolicy.onScreenOn(app) : () -> PowerPolicy.onScreenOff(app));
+    }
+
+    private static void run(long ms) { AppProcess.run(ms, ms <= 1_000 ? FRAME_MS : ms <= 60_000 ? 100 : 1_000); }
+
+    /** The windows are drawn and the answers of the vendor are there. */
+    private static void soon() { run(5 * FRAME_MS); }
+
+    /** What the vendor was asked about the light since the last look. */
+    private static List<String> light() {
+        List<String> out = new ArrayList<>();
+        for (String c : Vendor.calls()) if (LIGHT.contains(c.replaceAll("^\\d+ |\\(.*", ""))) out.add(c);
+        return out;
+    }
+
+    private SharedPreferences marks() { return app.getSharedPreferences("lumen_power", Context.MODE_PRIVATE); }
+
+    private void blackScreenInFront() { ReflectionHelpers.setStaticField(StandbyActivity.class, "sResumed", true); }
+
+    /** The standby with a computer on the USB cable: the light is off, Android stays awake. */
+    private void standbyWithUsbHost() {
+        usb(true);
+        soon();
+        began();
+        enter("power key");
+        blackScreenInFront();
+        soon();
+    }
+
+    @Test public void aUsbHostKeepsTheLampOnlyStandby() {
+        standbyWithUsbHost();
+        assertThat(StandbyController.isActive()).isTrue();
+        assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
+                "0 media key 127", "0 mute", "0 focus", "0 broadcast STANDBY_CHANGED standby=true").inOrder();
+        assertThat(light()).containsExactly("0 586()", "0 585(0)", "0 588()", "0 587(0)", "0 196()", "0 195(0)").inOrder();
+    }
+
+    @Test public void theWatchdogOfTheLampOnlyStandby() {
+        standbyWithUsbHost();
+        began();
+        run(16_000);
+        assertThat(light()).containsExactly("4800 196()", "15000 196()").inOrder();
+        assertThat(AndroidCalls.calls()).containsExactly("4900 media key 127");
+    }
+
+    @Test public void aKeyEndsTheLampOnlyStandby() {
+        standbyWithUsbHost();
+        run(1_000);
+        began();
+        exit();
+        assertThat(StandbyController.isActive()).isFalse();
+        run(3_000);
+        assertThat(AndroidCalls.calls()).containsExactly("0 focus back", "0 unmute", "0 let go z9x:quickwake", "0 user activity",
+                "0 let go z9x:standby", "0 broadcast STANDBY_CHANGED standby=false").inOrder();
+        assertThat(light()).containsExactly("0 196()", "0 147()", "0 195(1)", "1500 585(1)", "1500 587(1)").inOrder();
+        assertThat(marks().getString("pw_state", "")).isEqualTo("active");
+        assertThat(marks().getInt("pw_move_off", -1)).isEqualTo(0);
+        assertThat(marks().getBoolean("pw_music_muted", true)).isFalse();
+    }
+
+    @Test public void withoutABlockerAndroidSleepsOnceTheLightIsOff() {
+        began();
+        enter("sleep timer");
+        soon();
+        assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
+                "0 media key 127", "0 mute", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "20 hold lumen:strprepare for 10000",
+                "20 let go lumen:strprepare", "20 sleep 4 0").inOrder();
+        assertThat(light()).containsExactly("0 586()", "0 585(0)", "0 588()", "0 587(0)", "0 196()", "0 195(0)", "20 241(0, 0)",
+                "20 196()").inOrder();
+        assertThat(marks().getString("pw_state", "")).isEqualTo("sleep");
+        screen(false);
+        soon();
+        assertThat(StandbyController.isActive()).isFalse();
+        assertThat(AndroidCalls.calls()).containsExactly("100 focus back", "100 let go z9x:standby", "100 broadcast STANDBY_CHANGED standby=false",
+                "100 let go z9x:quickwake").inOrder();
+        assertThat(light()).isEmpty();
+        run(1_000);
+        began();
+        screen(true);
+        run(3_000);
+        assertThat(AndroidCalls.calls()).containsExactly("0 unmute");
+        assertThat(light()).containsExactly("400 196()", "400 147()", "400 195(1)", "1500 585(1)", "1500 587(1)").inOrder();
+    }
+
+    @Test public void theFourthTimeTheLightComesBackWithinAnHourIsAPowerOff() {
+        standbyWithUsbHost();
+        began();
+        for (int i = 0; i < 4; i++) {
+            Vendor.ANSWERS.put("196", 1);
+            run(15_000);
+        }
+        run(1_000);
+        assertThat(light()).containsExactly("4800 196()", "15000 196()", "15000 195(0)", "30000 196()", "30000 195(0)", "45000 196()", "45000 195(0)",
+                "60000 196()", "60000 195(0)").inOrder();
+        assertThat(AndroidCalls.calls()).containsExactly("4900 media key 127", "60000 shutdown userrequested").inOrder();
+        assertThat(StandbyController.shutdownInFlight()).isTrue();
+        exit();
+        assertThat(StandbyController.isActive()).isTrue();
+        assertThat(marks().getString("pw_state", "")).isEqualTo("off");
+    }
+
+    @Test public void aHotProjectorPowersOff() {
+        standbyWithUsbHost();
+        began();
+        AndroidCalls.thermal(PowerManager.THERMAL_STATUS_MODERATE);
+        soon();
+        assertThat(AndroidCalls.calls()).isEmpty();
+        began();
+        AndroidCalls.thermal(PowerManager.THERMAL_STATUS_SEVERE);
+        soon();
+        assertThat(AndroidCalls.calls()).containsExactly("0 shutdown userrequested");
+    }
+
+    @Test public void aPowerOffThatDoesNotComeIsAskedForAgain() {
+        standbyWithUsbHost();
+        AndroidCalls.shutdownFails = true;
+        began();
+        AndroidCalls.thermal(PowerManager.THERMAL_STATUS_SEVERE);
+        soon();
+        run(15 * 60_000);
+        List<String> asked = new ArrayList<>();
+        for (String c : AndroidCalls.calls()) if (c.contains("shutdown")) asked.add(c);
+        assertThat(asked).containsExactly("0 shutdown userrequested refused", "30100 shutdown userrequested refused",
+                "60100 shutdown userrequested refused", "90100 shutdown userrequested refused").inOrder();
+    }
+
+    @Test public void aLightThatDoesNotGoOffIsAPowerOffAfterAMinute() {
+        Vendor.keeps(195, 0);
+        Vendor.lose("196()", 1_000);
+        standbyWithUsbHost();
+        run(70_000);
+        assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
+                "0 media key 127", "0 mute", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "5100 media key 127",
+                "62100 shutdown userrequested").inOrder();
+    }
+
+    @Test public void aSoundbarIsMutedWithoutATouchOfItsOwnMute() {
+        ((ShadowAudioManager) shadowOf(app.getSystemService(AudioManager.class))).setOutputDevices(
+                Arrays.asList(AudioDeviceInfoBuilder.newBuilder().setType(AudioDeviceInfo.TYPE_HDMI_EARC).build()));
+        standbyWithUsbHost();
+        assertThat(sound(AndroidCalls.calls())).containsExactly("0 media key 127", "0 master mute on", "0 focus").inOrder();
+        assertThat(marks().getBoolean("pw_master_muted", false)).isTrue();
+        began();
+        exit();
+        soon();
+        assertThat(sound(AndroidCalls.calls())).containsExactly("0 focus back", "0 master mute off").inOrder();
+        assertThat(marks().getBoolean("pw_master_muted", true)).isFalse();
+    }
+
+    /** The calls about the sound. */
+    private static List<String> sound(List<String> calls) {
+        List<String> out = new ArrayList<>();
+        for (String c : calls) if (c.matches(".*(mute|focus|media key).*")) out.add(c);
+        return out;
+    }
+
+    @Test public void aMuteOfTheUserStays() {
+        app.getSystemService(AudioManager.class).adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
+        standbyWithUsbHost();
+        exit();
+        soon();
+        assertThat(sound(AndroidCalls.calls())).containsExactly("0 media key 127", "0 focus", "100 focus back").inOrder();
+    }
+
+    @Test public void aPlayerThatTakesTheSoundIsPausedAndLosesItAgain() {
+        standbyWithUsbHost();
+        run(6_000);
+        began();
+        ShadowAudioManager audio = shadowOf(app.getSystemService(AudioManager.class));
+        audio.getLastAudioFocusRequest().listener.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS);
+        app.getSystemService(AudioManager.class).adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+        RuntimeEnvironment.getApplication().sendBroadcast(new Intent("android.media.STREAM_MUTE_CHANGED_ACTION")
+                .putExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", AudioManager.STREAM_MUSIC));
+        run(2_000);
+        assertThat(sound(AndroidCalls.calls())).containsExactly("0 media key 127", "0 unmute", "0 mute", "1000 focus").inOrder();
+    }
+
+    @Test public void anAppThatStartsAgainInTheStandbyGoesBackToIt() {
+        standbyWithUsbHost();
+        run(1_000);
+        start();
+        assertThat(StandbyController.isActive()).isTrue();
+        assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
+                "0 media key 127", "0 mute", "0 focus", "0 broadcast STANDBY_CHANGED standby=true").inOrder();
+        assertThat(light()).containsExactly("0 586()", "0 588()", "0 196()").inOrder();
+        began();
+        exit();
+        run(3_000);
+        assertThat(sound(AndroidCalls.calls())).containsExactly("0 focus back", "0 unmute").inOrder();
+        assertThat(light()).containsExactly("0 196()", "0 147()", "0 195(1)", "1500 585(1)", "1500 587(1)").inOrder();
+    }
+
+    @Test public void aSleepThatLumenDidNotStart() {
+        began();
+        screen(false);
+        run(1_000);
+        assertThat(AndroidCalls.calls()).containsExactly("0 hold z9x:sleepprep for 10000", "20 hold lumen:strprepare for 10000",
+                "20 let go z9x:sleepprep", "20 let go lumen:strprepare").inOrder();
+        assertThat(light()).containsExactly("0 196()", "0 195(0)", "20 241(0, 0)", "20 196()").inOrder();
+        screen(true);
+        soon();
+        usb(true);
+        run(1_000);
+        began();
+        screen(false);
+        run(1_000);
+        assertThat(AndroidCalls.calls()).containsExactly("0 hold z9x:quickwake");
+        usb(false);
+        run(16_000);
+        assertThat(AndroidCalls.calls()).containsExactly("1000 hold lumen:strprepare for 10000", "1000 let go z9x:quickwake",
+                "1000 let go lumen:strprepare").inOrder();
+        assertThat(light()).containsExactly("0 196()", "0 195(0)", "1000 241(0, 0)", "1000 196()", "2900 196()").inOrder();
+    }
+
+    /** The boot before ended in the standby, by a reset that nobody asked for. */
+    private void resetInTheStandby() {
+        marks().edit().putString("pw_state", "standby").putString("pw_boot", "the boot before").putBoolean("pw_music_muted", true)
+                .putInt("pw_move_off", 3).commit();
+        ShadowSystemProperties.override("sys.lumen.boot_reason", "0xF1");
+        ShadowSystemProperties.override("sys.lumen.wake_name", "(null)");
+        ShadowSystemProperties.override("sys.lumen.wdt_reset_chk", "pm51-wdt-reset");
+        ShadowSystemProperties.override("sys.boot.reason.last", "");
+        start();
+    }
+
+    @Test public void aResetInTheStandbyIsAPowerOffAgain() {
+        resetInTheStandby();
+        began();
+        StandbyController.onBootCompleted(app);
+        soon();
+        assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
+                "0 media key 127", "0 mute", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "0 shutdown userrequested").inOrder();
+        assertThat(light()).containsExactly("0 586()", "0 585(0)", "0 588()", "0 587(0)", "0 196()", "0 195(0)").inOrder();
+        assertThat(marks().getInt("bootdark_count", 0)).isEqualTo(1);
+    }
+
+    @Test public void theThirdResetInARowStaysOn() {
+        marks().edit().putInt("bootdark_count", 2).commit();
+        resetInTheStandby();
+        StandbyController.onBootCompleted(app);
+        run(2_000);
+        assertThat(AndroidCalls.calls()).containsExactly("0 unmute");
+        assertThat(light()).containsExactly("1500 585(1)", "1500 587(1)").inOrder();
+    }
+
+    @Test public void theUpdateRestartsInPlaceOfTheSleepAndTheNextBootIsDark() {
+        marks().edit().putBoolean("ota_reboot_when_off", true).putString("ota_reboot_when_off_boot", Hal.bootId()).commit();
+        began();
+        enter("power key");
+        soon();
+        assertThat(AndroidCalls.calls()).contains("20 reboot lumen-ota");
+        assertThat(marks().getBoolean("pw_dark_next_boot", false)).isTrue();
+        assertThat(marks().getString("pw_orderly_boot", "")).isEqualTo(Hal.bootId());
+        start();
+        StandbyController.onBootCompleted(app);
+        soon();
+        assertThat(marks().getBoolean("pw_dark_next_boot", true)).isFalse();
+        assertThat(AndroidCalls.calls()).contains("20 sleep 4 0");
+    }
+}

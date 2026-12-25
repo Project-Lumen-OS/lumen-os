@@ -27,6 +27,9 @@ public class FakeHwParcel {
         return String.join(", ", out);
     }
 
+    /** The first value when it is a number, else null. */
+    Integer first() { return values.peek() instanceof Number ? ((Number) values.peek()).intValue() : null; }
+
     private int number() { return ((Number) values.remove()).intValue(); }
 
     @Implementation protected static void __staticInitializer__() {}

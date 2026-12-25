@@ -8,7 +8,8 @@ text helpers the static checks use.
 
 `robolectric/` holds the shadows that Robolectric tests share (docs/TESTING.md): `NamedResources` answers for the ids of the
 generated `R` classes with their names, `AppTexts` reads the real texts of a `res` folder for it, `NoVirtualDevices` lets a
-window open on Android 14. A module gets them with
+window open on Android 14, `AndroidCalls` writes down what an app asks of Android's power and sound, `AppProcess` lets an app that
+keeps its state in static fields end and start again in virtual time. A module gets them with
 `lumen.resourceNames(...)` in its `test/build.gradle.kts`.
 
 Test code only: no recipe may name it (`module lumen-testkit` would put test code into an APK). A suite's `test/run.sh`

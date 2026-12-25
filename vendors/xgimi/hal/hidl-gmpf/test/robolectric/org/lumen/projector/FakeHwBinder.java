@@ -49,6 +49,7 @@ public class FakeHwBinder {
             Vendor.Fate f = Vendor.asked(code + "(" + q.arguments() + ")");
             if (f == Vendor.Fate.LOST) throw new RemoteException("lost");
             r.refused = f == Vendor.Fate.REFUSED;
+            if (q.first() != null && !r.refused) Vendor.written(code, q.first());
             switch (code) {
                 case SET_SYSTEM_UI_STATE: Vendor.systemUi = q.readInt32(); break;
                 case SET_BOOT_ANIM_STATE: Vendor.bootAnim = q.readInt32(); break;

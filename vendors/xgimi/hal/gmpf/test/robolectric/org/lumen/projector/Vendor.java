@@ -25,6 +25,8 @@ final class Vendor {
     static final List<Runnable> DEATHS = Collections.synchronizedList(new ArrayList<>());
     /** Reads that do not answer 0. */
     static final Map<String, Integer> ANSWERS = Collections.synchronizedMap(new HashMap<>());
+    /** "195" to "196": what the call writes, that read answers from then on. */
+    private static final Map<String, String> SHOWS = Collections.synchronizedMap(new HashMap<>());
     private static final Map<String, Fate> FATES = Collections.synchronizedMap(new HashMap<>());
     private static final Map<String, Integer> TIMES = Collections.synchronizedMap(new HashMap<>());
     private static volatile long began;
@@ -37,6 +39,7 @@ final class Vendor {
         CALLS.clear();
         DEATHS.clear();
         ANSWERS.clear();
+        SHOWS.clear();
         FATES.clear();
         TIMES.clear();
         began();
@@ -55,6 +58,15 @@ final class Vendor {
     static void refuse(String call) {
         FATES.put(call, Fate.REFUSED);
         TIMES.put(call, 1);
+    }
+
+    /** The vendor keeps what {@code write} brings, and {@code read} answers it. */
+    static void keeps(int write, int read) { SHOWS.put(String.valueOf(write), String.valueOf(read)); }
+
+    /** A write arrived with {@code value}. */
+    static void written(int code, int value) {
+        String read = SHOWS.get(String.valueOf(code));
+        if (read != null) ANSWERS.put(read, value);
     }
 
     /** One call arrives: it is written down, and the test's word on it. */
