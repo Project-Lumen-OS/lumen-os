@@ -1,0 +1,3 @@
+# The optional parts of the projector app on the X50 Ultra, the Ultra Max and the TITANs (apps/LumenProjector/host/activity.features)
+feature zoom lens-memory corners rotation colour-uniformity boost iris-light dark-scene high-altitude rs232
+base    vendors/xgimi/lines/x50/app/parts

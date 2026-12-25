@@ -40,7 +40,7 @@ final class Zoom {
     static final int MAX_OPTICAL = 200, MAX_DIGITAL = 200, MAX_LIMIT = 16;
     private static final ZoomScale.Bounds DIAL = new ZoomScale.Bounds(MAX_OPTICAL, MAX_LIMIT, 2 * MAX_DIGITAL);
 
-    private final Hal h;
+    private final ZoomHal h;
     private boolean session, prepared;
     /** The dial and the steps of the last reads; valid only when ready. */
     private boolean ready;
@@ -56,7 +56,7 @@ final class Zoom {
     private int entryOpt = -1;
     private float startRatio = 1f, endRatio = 1.25f;
 
-    Zoom(Hal h) {
+    Zoom(ZoomHal h) {
         this.h = h;
     }
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the part dark-scene (activity.features) adds to the manifest of the app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name=".SubtitleMaskActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="org.lumen.x50.projector.subtitlemask"
+            android:theme="@style/MenuTheme" />
+    </application>
+</manifest>

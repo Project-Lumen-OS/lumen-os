@@ -9,6 +9,7 @@ extends = 'vendors/xgimi/lines/rs30'
 hal_codes = 'devices/g0155/research/aidl_codes.tsv'
 
 [image]
+projector = 'mt9681-rs30-flagship'
 budget = '3035316224'
 
 [wallcolor]

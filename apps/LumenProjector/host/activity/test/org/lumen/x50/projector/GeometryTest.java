@@ -30,7 +30,7 @@ public final class GeometryTest {
     }
 
     /** A vendor with the geometry calls; every argument held to GmpfCall's range. */
-    static final class FakeGeo implements GeometryHal {
+    static final class FakeGeo implements RotationHal {
         final List<String> log = HalTrace.list();
         boolean moveAk = true, takes = true;
         int option = 1, picture = 1;

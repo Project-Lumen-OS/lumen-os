@@ -78,7 +78,7 @@ final class LensMemory {
 
     private final LensMemoryHal h;
     /**
-     * The lens Lumen's own reads and restore use (Gmpf in the app, through {@link #lens}), null: none kept, every recall
+     * The lens Lumen's own reads and restore use (LensMemoryGmpf in the app, through {@link #lens}), null: none kept, every recall
      * is the stock 107.
      */
     private final LensSnapshot.Lens lens;
@@ -89,19 +89,19 @@ final class LensMemory {
         this(h, null, new MemoryStore());
     }
 
-    LensMemory(LensMemoryHal h, Hal hal, Store store) {
+    LensMemory(LensMemoryHal h, ZoomHal hal, Store store) {
         this.h = h;
         this.lens = hal == null ? null : lens(hal);
         this.store = store;
     }
 
     /** The page's list with Lumen's own copies: one client that is both the list's calls and the lens reads and moves. */
-    static <T extends LensMemoryHal & Hal> LensMemory withCopies(T h, Store store) {
+    static <T extends LensMemoryHal & ZoomHal> LensMemory withCopies(T h, Store store) {
         return new LensMemory(h, h, store);
     }
 
     /** The family's calls as the lens snapshot asks for them: the stock pages' reads and moves over {@link Hal}. */
-    static LensSnapshot.Lens lens(Hal h) {
+    static LensSnapshot.Lens lens(ZoomHal h) {
         return new LensSnapshot.Lens() {
             @Override public void zoomStart() throws Exception {
                 GeometryOwed.owe(GeometryOwed.ZOOM);

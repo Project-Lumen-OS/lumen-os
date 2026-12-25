@@ -36,12 +36,6 @@ interface GeometryHal {
     /** MotionDetectionManager 15 temporarySwitchTrigger(2, on): pauses / resumes that auto keystone. */
     boolean moveAkTriggerSet(boolean on) throws Exception;
 
-    /** SystemManager 142 getScreenRotationInfo: {minAng, maxAng, curAng, startAng}, null when the vendor answers false. */
-    float[] rotationInfo() throws Exception;
-
-    /** SystemManager 134 setScreenRotation(direction 5 | 6, angle in degrees, a multiple of ROTATE_STEP). */
-    boolean rotate(int direction, float angle) throws Exception;
-
     /** DisplayManager 77 getGameModeOption(): 2 / 3 = top speed. */
     int gameOption() throws Exception;
 

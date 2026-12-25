@@ -19,6 +19,22 @@ final class PictureChecks {
 
     static void checks(PictureHold.Later later) { sLater = later; }
 
+    /** The light level at the narrow stops, null in an app without that part. */
+    private static volatile NarrowLight sNarrow;
+
+    static void use(NarrowLight narrow) { sNarrow = narrow; }
+
+    private static boolean narrowHolds() {
+        NarrowLight n = sNarrow;
+        return n != null && n.holding();
+    }
+
+    /** One check of that light level (PictureHold: WRITTEN, FAILED or nothing to do). HAL thread. */
+    static int narrow(Hal h, boolean boost) throws Exception {
+        NarrowLight n = sNarrow;
+        return n == null ? PictureHold.SKIPPED : n.check(h, boost);
+    }
+
     /**
      * Whether an option holds a value now: Same contrast on, Turn off DBLE in 3D or Turn off rainbow reduction in 3D with
      * work (on, or the setting owed back), the original frame owed back by Turn off Original frame rate in 3D, or a light
@@ -26,7 +42,7 @@ final class PictureChecks {
      */
     static boolean holding() {
         return PictureHolds.on() || PictureHolds.threeD().active() || PictureHolds.rbe3d().active()
-                || PictureHolds.frame3d().owes() || IrisLight.holding();
+                || PictureHolds.frame3d().owes() || narrowHolds();
     }
 
     /** A GmTvManager event: the checks of a trigger while an option holds a value. */
@@ -42,7 +58,7 @@ final class PictureChecks {
     /** The iris row took {@code iris}: f/5.5 or f/7 with a light level held gets the checks after the vendor chain. */
     static void irisSet(int iris) {
         PictureHold.Later l = sLater;
-        if (l != null && IrisLight.holding() && IrisLight.narrow(iris)) schedule(l);
+        if (l != null && narrowHolds() && sNarrow.narrow(iris)) schedule(l);
     }
 
     private static void schedule(PictureHold.Later later) {

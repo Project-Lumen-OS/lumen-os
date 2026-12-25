@@ -64,19 +64,14 @@ final class GeometryOwed {
         paid(key);
     }
 
-    /** Process start, HAL thread: sends every close a dead process still owed. Returns how many threw. */
-    static int settle(Hal h, PanTiltHal head) {
+    /**
+     * Process start, HAL thread: sends every close a dead process still owed, the focus first, then those of the {@code parts} (the motors of
+     * the lens and the head, the zoom session), then the ones that every page can owe. Returns how many threw.
+     */
+    static int settle(Hal h, List<OwedCalls.Close> parts) {
         List<OwedCalls.Close> closes = new ArrayList<>();
         closes.add(new OwedCalls.Close(FOCUS, () -> h.manualFocus(Hal.FOCUS_STOP)));
-        closes.add(new OwedCalls.Close(SHIFT, () -> {
-            h.shiftMove(Hal.SHIFT_STOP);
-            h.shiftCompensation();
-        }));
-        closes.add(new OwedCalls.Close(HEAD, () -> {
-            head.headMove(PanTiltHal.HEAD_STOP_PAN);
-            head.headMove(PanTiltHal.HEAD_STOP_TILT);
-        }));
-        closes.add(new OwedCalls.Close(ZOOM, h::zoomFinish));
+        closes.addAll(parts);
         for (int t : TYPES) closes.add(new OwedCalls.Close(prepare(t), () -> h.kstPrepare(false, t)));
         closes.add(new OwedCalls.Close(ANGLES_AK, () -> { if (!owed(MOVE_AK)) h.moveAkTriggerSet(true); }));
         closes.add(new OwedCalls.Close(MOVE_AK, () -> h.moveAkTriggerSet(true)));

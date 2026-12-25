@@ -59,7 +59,7 @@ public final class LensActivity extends GeometryActivity {
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Handler H;
-    private static final Gmpf HAL = new Gmpf();
+    private static final ZoomGmpf HAL = new ZoomGmpf();
     private static final Zoom ZOOM = new Zoom(HAL);
     private static final LensOpen SCREEN = new LensOpen(HAL, ZOOM);
     private static final LensHold LENS = new LensHold(HAL);

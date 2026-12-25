@@ -11,6 +11,7 @@ hal_codes = 'devices/g0111/research/aidl_codes.tsv'
 phone_remote = '20500408 v2.5.4.8'
 
 [image]
+projector = 'mt9681-x50'
 recipe = 'x50'
 base = 'arm64'
 uffd = 'yes'

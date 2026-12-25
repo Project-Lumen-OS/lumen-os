@@ -55,7 +55,7 @@ public final class RotateActivity extends GeometryActivity {
         H = new Handler(t.getLooper());
     }
 
-    private static final Gmpf HAL = new Gmpf();
+    private static final RotationGmpf HAL = new RotationGmpf();
     private static final GeometrySession SESSION = new GeometrySession(HAL, GeometrySession.Kind.ROTATION);
     private static final ScreenRotation ROT = new ScreenRotation(HAL);
 

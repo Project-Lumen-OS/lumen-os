@@ -30,7 +30,7 @@ public final class ProjectorTest {
     }
 
     /** Records "method(args)"; values outside the stock ones throw like Gmpf. */
-    static final class Fake implements Hal {
+    static final class Fake implements ZoomHal, BoostHal, SerialHal, AltitudeHal, SubtitleMaskHal {
         final List<String> log = HalTrace.list();
         int mode = 0;
         int put = 0;
@@ -612,15 +612,15 @@ public final class ProjectorTest {
         f.log.clear();
         f.light = 10;
         Sequences.Pause logged = ms -> f.log.add("pause " + ms);
-        ok("Boost on = 151(1), 200 ms, 6(11), 152 read back", Sequences.boostSet(f, true, logged)
+        ok("Boost on = 151(1), 200 ms, 6(11), 152 read back", X50BoostRows.send(f, true, logged)
                 && f.log.equals(List.of("setLensDispMode(1)", "pause 200", "setDlpLumensLevel(11)", "getLensDispMode()")));
         f.log.clear();
-        ok("Boost off = 151(0), 200 ms, 6(10), 152 read back", !Sequences.boostSet(f, false, logged)
+        ok("Boost off = 151(0), 200 ms, 6(10), 152 read back", !X50BoostRows.send(f, false, logged)
                 && f.log.equals(List.of("setLensDispMode(0)", "pause 200", "setDlpLumensLevel(10)", "getLensDispMode()"))
                 && f.light == 10 && f.lensDisp == 0);
         f.log.clear();
         f.lensDispTakes = false;
-        ok("Boost on, the vendor keeps the mode: the read back says off", !Sequences.boostSet(f, true, logged)
+        ok("Boost on, the vendor keeps the mode: the read back says off", !X50BoostRows.send(f, true, logged)
                 && f.log.equals(List.of("setLensDispMode(1)", "pause 200", "setDlpLumensLevel(11)", "getLensDispMode()")));
         f.lensDispTakes = true;
         f.lensDisp = 0;

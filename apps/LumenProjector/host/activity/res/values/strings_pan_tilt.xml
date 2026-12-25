@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the screen displacement (MoveActivity), the part pan-tilt -->
+<resources>
+    <string name="move_head">The projector is turning</string>
+</resources>

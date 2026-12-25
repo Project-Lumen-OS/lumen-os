@@ -50,7 +50,6 @@ hal_more = 'apps/LumenProjector/host/activity:devices/g0111/research/allowed_lum
 hal_unbanned = 'apps/LumenProjector/host/activity:devices/{codename}/research/unbanned_lumenprojector.tsv'
 
 [image]
-projector = 'mt9681'
 mark = '# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt'
 
 [capabilities]

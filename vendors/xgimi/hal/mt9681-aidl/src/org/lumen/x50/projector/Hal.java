@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
-import org.lumen.projector.lens.LensSnapshot;
 
 /**
  * What the projector menu may ask the X50 vendor HAL (implemented by {@link Gmpf}, faked by the host tests). Plain Java:
@@ -108,18 +107,12 @@ interface Hal {
 
     /**
      * DisplayManager 6 setDlpLumensLevel((byte) level), level LIGHT_MIN..LIGHT_MAX, or LIGHT_BOOST as the Boost step
-     * (Sequences.boostSet) on a model with the Boost; anything else throws.
+     * (X50BoostRows) on a model with the Boost; anything else throws.
      */
     void lightLevelSet(int level) throws Exception;
 
     /** DisplayManager 152 getLensDispMode(). */
     int lensDispMode() throws Exception;
-
-    /** DisplayManager 151 setLensDispMode(mode): LENS_DISP_BOOST or LENS_DISP_NORMAL only (anything else throws). */
-    boolean lensDispModeSet(int mode) throws Exception;
-
-    /** GmTvManager 127 isImaxVideoPlaying(): stock refuses the Boost while it is true. */
-    boolean imaxVideoPlaying() throws Exception;
 
     /** DisplayManager 192 getVibrantHDRXCoeff(): the dynamic black level tuning as the vendor keeps it. */
     double blackTuning() throws Exception;
@@ -144,33 +137,6 @@ interface Hal {
      * GmDeviceManager.getSystemTemperature). Read only.
      */
     int systemTemperature() throws Exception;
-
-    /** SystemManager 227 getHighAltitudeMode: the stock General page high altitude switch (faster fans). */
-    boolean highAltitude() throws Exception;
-
-    /** SystemManager 226 setHighAltitudeMode (stock MoreRepository.setHighAltitudeMode, nothing else sent). */
-    boolean highAltitudeSet(boolean on) throws Exception;
-
-    /** SystemManager 221 getConsoleEnable: the stock serial port control switch (SerialPortControlRepository). */
-    boolean serialOn() throws Exception;
-
-    /** SystemManager 220 setConsoleEnable (stock MiddleWareApi.setConsoleEnable, nothing else sent). */
-    boolean serialOnSet(boolean on) throws Exception;
-
-    /** SystemManager 209 getConsoleID: "group,number" as the vendor keeps it (stock V3SystemManager.getConsoleID). */
-    String serialId() throws Exception;
-
-    /** SystemManager 208 setConsoleID(group A..Z, number 0..20) (stock SerialPortControlRepository.setConsoleID). */
-    boolean serialIdSet(String group, int number) throws Exception;
-
-    /** SystemManager 211 / 213 / 219: the group reply, all reply and master mode switches of the page. */
-    boolean serialFlag(SerialFlag flag) throws Exception;
-
-    /** SystemManager 210 / 212 / 218, the stock page's writes. */
-    boolean serialFlagSet(SerialFlag flag, boolean on) throws Exception;
-
-    /** SystemManager 230 setConsoleCmd(cmd, value): stock MiddlewareManager's report of a menu change to the port. */
-    boolean serialSync(int cmd, int value) throws Exception;
 
     /** DisplayManager 3 getProjectorPutMode. */
     int putMode() throws Exception;
@@ -236,9 +202,6 @@ interface Hal {
 
     /** DisplayManager 173 setDynamicBlackLevel(1 | 3) (v1.3.38): stock PictureViewModel.postArrowAbout. */
     boolean dynamicBlackLevelSet(int level) throws Exception;
-
-    /** DisplayManager 235 resetDynamicBlackSubtitleRegion (v1.3.38): 0 = done (stock dynamic_black_reset). */
-    int subtitleMaskReset() throws Exception;
 
     /** DisplayManager 174 getDynamicBlackType: stock shows the switch on only when it reads 1. */
     int dynamicBlack() throws Exception;
@@ -330,75 +293,11 @@ interface Hal {
      */
     int SHIFT_AIM_H = 9;
     int SHIFT_AIM_V = 10;
-    int HALL_MIN = LensSnapshot.HALL_MIN;
-    int HALL_MAX = LensSnapshot.HALL_MAX;
-
-    int zoomStart() throws Exception;
-
-    int zoomFinish() throws Exception;
-
-    /** DisplayManager 97 getZoomStepRange: {ret, opticalMin, opticalMax, digitalMin, digitalMax}. */
-    int[] zoomRange() throws Exception;
-
-    /** DisplayManager 98 getCurrentZoomStep2: {ret, optical, digital}. */
-    int[] zoomStep() throws Exception;
-
-    /** DisplayManager 190 GetCurrentZoomLimitStep: {ret, limit, digital}. */
-    int[] zoomLimitStep() throws Exception;
-
-    /** DisplayManager 95 setOpticalZoomStep(step), only from Zoom.step. */
-    int zoomOptical(int step) throws Exception;
-
-    /** DisplayManager 96 setDigitalZoomStep(step), only from Zoom.step. */
-    int zoomDigital(int step) throws Exception;
-
-    /** DisplayManager 189 SetOpticalZoomLimitStep(step), only from Zoom.step. */
-    int zoomLimit(int step) throws Exception;
-
-    /** DisplayManager 63 zoomControl(q, 10) for q 11 / 12 / 13, (18, 1) for q 18: the stock reads. */
-    int zoomQuery(int q) throws Exception;
+    int HALL_MIN = -5000;
+    int HALL_MAX = 5000;
 
     /** DisplayManager 185 setKstPrepare(enter, type 1 | 2). */
     boolean kstPrepare(boolean enter, int type) throws Exception;
-
-    /** ProjectorFocusManager 3 autoFocus(47): only from Zoom.close (owner unban, unbanned_lumenprojector.tsv). */
-    void zoomAutoFocus() throws Exception;
-
-    /** ProjectorFocusManager 94 getShiftProfessionalMode. */
-    int shiftProMode() throws Exception;
-
-    /** ProjectorFocusManager 88 setTiltShiftMove(type 1..5, 0f), only from LensHold. */
-    boolean shiftMove(int type) throws Exception;
-
-    /** ProjectorFocusManager 88 setTiltShiftMove(18..21, SHIFT_FINE_STEPS): one fine press (LensHold.nudge). */
-    boolean shiftSteps(int type, int steps) throws Exception;
-
-    /** ProjectorFocusManager 88 setTiltShiftMove(9 | 10, hall): one axis to a stored hall value (LensSnapshot). */
-    boolean shiftAim(int type, int hall) throws Exception;
-
-    /**
-     * ProjectorFocusManager 96 getTiltShiftCurPositionInfo: "Hor hall H, step S; ver hall H, step S" (libxgimi
-     * DeviceTiltShiftMotorHall::getTiltShiftCurPositionInfo), read by LensSnapshot.halls.
-     */
-    String shiftHalls() throws Exception;
-
-    /** ProjectorFocusManager 105 setTiltShiftCompensation: stock MiddleWareApi.setTiltShiftMove after the stop (5). */
-    boolean shiftCompensation() throws Exception;
-
-    /** ProjectorFocusManager 104 setTiltShiftKstAlgInfo: stock ZoomMoveView.configZoomAndOpticalShift at open. */
-    boolean shiftKstAlgInfo() throws Exception;
-
-    /** ProjectorFocusManager 112 getUitiltShiftSwithStatus(on): stock ZoomMoveView page change, on = the shift page. */
-    void shiftPage(boolean on) throws Exception;
-
-    /**
-     * ProjectorFocusManager 98 getTiltShiftMovePositionPercentage(0 horizontal | 1 vertical): where the lens shift
-     * stands, "a,b" (stock DisplacementUtils.getPercentOffsetList, read by org.lumen.menu.LensSpot).
-     */
-    String shiftPosition(int orientation) throws Exception;
-
-    /** ProjectorFocusManager 97 getTiltShiftMoveStatus: the lens shift moves along this axis (as 98) now, whoever started it. */
-    boolean shiftMoving(int orientation) throws Exception;
 
     /** SystemManager 147 setPushPullScreenState(1 | 0): stock ZoomMoveWind.showZoomAndOpticalShift / hideKstWind. */
     boolean pushPullScreenState(int state) throws Exception;

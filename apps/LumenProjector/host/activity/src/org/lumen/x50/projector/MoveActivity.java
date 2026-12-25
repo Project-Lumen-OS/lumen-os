@@ -43,7 +43,7 @@ import org.lumen.ui.theme.Ui;
 public final class MoveActivity extends GeometryActivity {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Handler H;
-    private static final Gmpf HAL = new Gmpf();
+    private static final PanTiltGmpf HAL = new PanTiltGmpf();
     /** support_pantilt_type 1 on the RS30: the head pans and tilts (stock hides left / right only for type 3). */
     private static final PanTiltMove MOVE = new PanTiltMove(HAL, true);
     private static final RepeatGate REPEATS = new RepeatGate();

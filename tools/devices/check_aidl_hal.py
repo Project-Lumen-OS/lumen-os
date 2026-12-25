@@ -10,8 +10,9 @@ transport. Run through tools/devices/check_hal.py for devices with hal_check=aid
 the app's recipe assembles it): its src/ is checked together with APP/src. Then the transport file (rule 1) holds the
 one transact site, whose code is '<c>.code()' of a parameter typed with the type variable C, and the allow list (rules
 2 to 6) is the one app file that declares 'enum Iface implements AidlTransport.Service' and 'enum Call implements
-AidlTransport.Method' and extends AidlTransport<...Call>; that file may name Parcel (the argument lambdas), never
-IBinder or ServiceManager, and no other file implements AidlTransport.Method.
+AidlTransport.Method' and extends AidlTransport<...Call>; that file and the classes beside it that extend it (the clients
+of the app's optional parts) may name Parcel (the argument lambdas), never IBinder or ServiceManager, and no other file
+implements AidlTransport.Method.
 
 Fail-closed: every option but --dex is required, and a call that no rule names is refused. Source-level check
 over APP/src (javac does not shrink and d8 runs without R8, so every compiled call is in the dex). Comments and
@@ -333,12 +334,21 @@ def check(app, codes, banned, allowed, module=None, unbanned=None, codes_iface=N
         for f, (r, m) in files.items():
             if f not in (af, cfile, tf) and re.search(r"\bimplements\b[^{]*\bMethod\b", m):
                 errs.append("rule 2: %s implements AidlTransport.Method outside the allow list %s" % (f, cfile))
+    # the clients of an app's optional parts extend its class of the allow list (SerialGmpf extends Gmpf): each writes the
+    # arguments of its own calls, and rule 5 asks every one of them for a Call constant
+    clients = {af}
+    while module:
+        more = {f for f, (r, m) in files.items() if f not in clients and os.path.dirname(f) == os.path.dirname(af)
+                and any(re.search(r"\bclass\s+\w+\s+extends\s+%s\b" % re.escape(os.path.splitext(os.path.basename(c))[0]), m) for c in clients)}
+        if not more:
+            break
+        clients |= more
     for f, (r, m) in files.items():
         if f != tf and (re.search(r"\bServiceManager\b", m) or "android.os.ServiceManager" in r):
             errs.append("rule 1: %s: ServiceManager outside the transport file %s" % (f, tf))
         if f != tf:
             for rx, what in BYPASS:
-                if f == af and what == "Parcel":
+                if f in clients and what == "Parcel":
                     continue   # the allow list writes the arguments and reads the reply (no Binder without IBinder)
                 if what == "IBinder" and f in CORE_TOKEN_FILES:
                     continue   # a module session's death token and bound-service plumbing, never a HAL call
@@ -514,13 +524,13 @@ def check(app, codes, banned, allowed, module=None, unbanned=None, codes_iface=N
         re.search(r"\bprivate\s+final\s+C\s+(\w+)\s*,\s*(\w+)\s*;", mk) else set()
     tclass = os.path.splitext(os.path.basename(tf))[0] if tf else None
     for f, (r, m) in files.items():
-        if module and f not in (tf, af):
+        if module and f != tf and f not in clients:
             continue
         fm = methods(m)
         # a class outside the transport's hierarchy that declares its own method of a transport name (the shared
         # menu's QpdMirror: call(method, arg) on a content provider) calls its own method there, never the transport
         # (private or protected); a subclass of the transport is always checked, its own overload included
-        sub = tclass is not None and re.search(r"\bextends\s+%s\b" % re.escape(tclass), m)
+        sub = f in clients or tclass is not None and re.search(r"\bextends\s+%s\b" % re.escape(tclass), m)
         local = set() if f == tf or sub else {x[2] for x in fm}
         for name in transport:
             if name in local:

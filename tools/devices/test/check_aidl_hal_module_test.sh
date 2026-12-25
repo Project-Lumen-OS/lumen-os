@@ -8,7 +8,8 @@
 # The clean layer with --module and the assembled tree (module layout found by itself) must pass with the 8 calls of
 # devices/g0111/research/allowed_x50eyeguard.tsv; each broken copy must fail: a second enum implementing
 # AidlTransport.Method outside the allow list, IBinder or ServiceManager named in the allow-list file, the allow list
-# not extending AidlTransport<...Call>, a transport call without a Call constant, a second transact site in the module,
+# not extending AidlTransport<...Call>, a transport call without a Call constant (there and in a client of a part, which extends it),
+# a Parcel in a class that is no client, an IBinder in a client, a second transact site in the module,
 # the vendor eye switch 61 added to the Call list, and the module missing (the layer alone has no transport).
 # The tree is only read.
 set -u
@@ -76,6 +77,18 @@ copy; edit "app/$GM" 'final class Gmpf extends AidlTransport<GmpfCall> {' 'final
 broken not_extending_the_call_list "does not extend AidlTransport"
 copy; edit "app/$GM" 'call(GmpfCall.GET_BOOT_ANIM_STATE, null, Parcel::readInt)' 'call(null, null, Parcel::readInt)'
 broken call_without_a_constant "passes no Call constant or Call parameter"
+client() { # superclass, call: a client of an optional part beside the allow list, which it extends
+  copy; edit "app/$GM" 'final class Gmpf extends' 'class Gmpf extends'
+  printf 'package org.lumen.x50.eyeguard;\n\nfinal class PartGmpf extends %s {\n    int state() throws android.os.RemoteException { return %s; }\n}\n' "$1" "$2" > "$W/app/src/org/lumen/x50/eyeguard/PartGmpf.java"
+}
+client Gmpf 'call(GmpfCall.GET_BOOT_ANIM_STATE, null, android.os.Parcel::readInt)'
+run "$W/app" --module "$W/mod"; result client_of_a_part 0 $? "OK: 8 calls on 3 interfaces"
+client Gmpf 'call(null, null, android.os.Parcel::readInt)'
+broken client_without_a_constant "PartGmpf.java:.*passes no Call constant or Call parameter"
+client Object 'android.os.Parcel.obtain().readInt()'
+broken parcel_beside_the_clients "PartGmpf.java:.*Parcel outside the transport file"
+client Gmpf '((android.os.IBinder) null) == null ? 0 : 1'
+broken ibinder_in_a_client "PartGmpf.java:.*IBinder outside the transport file"
 copy; edit "mod/$MT" '    private static void drop(Service i, IBinder b) {' '    static boolean raw(IBinder b) throws RemoteException { return b.transact(61, Parcel.obtain(), null, 0); }
 
     private static void drop(Service i, IBinder b) {'

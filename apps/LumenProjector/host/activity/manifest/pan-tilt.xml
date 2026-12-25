@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the part pan-tilt (activity.features) adds to the manifest of the app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- the RS30 screen displacement page with its pan-tilt head (newsettings move_only), from the menu's zoom.move row -->
+        <activity
+            android:name=".MoveActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="org.lumen.x50.projector.move"
+            android:theme="@style/MenuTheme" />
+    </application>
+</manifest>

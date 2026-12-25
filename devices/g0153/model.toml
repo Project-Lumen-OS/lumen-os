@@ -41,6 +41,7 @@ ota_conf = ''
 phone_remote = ''
 
 [image]
+projector = 'mt9681-s9'
 flags = 'pub'
 budget = '3036237824'
 # no updates, so none of these words of the RS30

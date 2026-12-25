@@ -85,4 +85,5 @@
     <string name="remote_bonded">Paired, not connected</string>
     <string name="remote_none">No remote paired</string>
     <string name="remote_battery_low">Remote battery low</string>
+    <string name="row_zoom_shift">@string/lumen_zoom_and_shift</string>
 </resources>

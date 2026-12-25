@@ -409,17 +409,15 @@ public final class MenuActivity extends Activity {
                         show(r, getString(R.string.unavailable));
                     }
                 } else if (r == MenuRow.ZOOM_SHIFT) {
-                    // stock ZoomMoveWind sits over the settings and BACK returns to them: LensActivity reopens the
-                    // menu on this row when it closes (EXTRA_FROM_MENU)
+                    // stock ZoomMoveWind sits over the settings and BACK returns to them: the page reopens the
+                    // menu on this row when it closes
                     if (repeat > 0) return;
-                    startActivity(new Intent(this, LensActivity.class).putExtra(LensActivity.EXTRA_FROM_MENU, true)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    ModelParts.open(this, FeatureId.ZOOM, () -> { });
                     finish();
                 } else if (r == MenuRow.MANUAL_KEYSTONE) {
                     // stock KeyStoneWind sits over the open menu and BACK returns to it: the corner screen reopens the
-                    // menu on this row when it closes (EXTRA_FROM_MENU)
-                    startActivity(new Intent(this, CornerActivity.class).putExtra(CornerActivity.EXTRA_FROM_MENU, true)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    // menu on this row when it closes
+                    ModelParts.open(this, FeatureId.KEYSTONE_MANUAL, () -> { });
                     finish();
                 }
                 return;

@@ -3,6 +3,10 @@ package org.lumen.x50.projector;
 
 import org.lumen.menu.PictureSpot;
 import org.lumen.projector.geometry.HeldMotor;
+import org.lumen.projector.geometry.OwedCalls;
+
+import java.util.Collections;
+import java.util.List;
 
 /**
  * The stock screen displacement page with its pan-tilt head, plain Java over {@link PanTiltHal} (host-tested): newsettings
@@ -39,6 +43,14 @@ final class PanTiltMove {
     private boolean turns;
     /** Stock !isFirst: setKstPrepare(true, 1) went out at the first key of this page. */
     private boolean prepared;
+
+    /** What a dead process can still owe of this page: the stops of the head. */
+    static List<OwedCalls.Close> owed(PanTiltHal head) {
+        return Collections.singletonList(new OwedCalls.Close(GeometryOwed.HEAD, () -> {
+            head.headMove(PanTiltHal.HEAD_STOP_PAN);
+            head.headMove(PanTiltHal.HEAD_STOP_TILT);
+        }));
+    }
 
     PanTiltMove(PanTiltHal h, boolean pan) {
         this.h = h;

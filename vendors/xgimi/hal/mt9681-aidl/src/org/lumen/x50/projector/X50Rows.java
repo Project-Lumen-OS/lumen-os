@@ -27,6 +27,12 @@ abstract class X50Rows {
         this.features = env.features;
     }
 
+    /** Puts its rows into a state that is being read. HAL thread. */
+    void readRows(MenuState.Builder b) {}
+
+    /** After a write of any section, with its answer. HAL thread. */
+    void reported(FeatureId feature, String value, Result r) {}
+
     /** Writes {@code feature} and reads back, or null when the feature is not in this section. */
     abstract Result set(FeatureId feature, String value) throws Exception;
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the page of the stored lens positions (LensMemoryActivity), the part lens-memory -->
+<resources>
+    <string name="lm_save">現在の位置を保存</string>
+    <string name="lm_default_name">位置 %1$d</string>
+    <string name="lm_name_title">位置の名前</string>
+    <string name="lm_empty">保存した位置はまだありません</string>
+    <string name="lm_go">レンズをこの位置へ</string>
+    <string name="lm_rename">名前を変更</string>
+    <string name="lm_update">現在の位置をここに保存</string>
+    <string name="lm_delete">削除</string>
+    <string name="lm_saved">保存しました</string>
+    <string name="lm_name_empty">名前を入力してください</string>
+    <string name="lm_name_taken">この名前はすでに使われています</string>
+    <string name="lm_failed">プロジェクターが実行しませんでした</string>
+    <string name="lm_with_autofocus">プロジェクターが自動で移動を完了しました（オートフォーカスあり）</string>
+    <string name="lm_full">これ以上保存できません。先に1つ削除してください。</string>
+</resources>

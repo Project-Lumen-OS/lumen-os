@@ -1,0 +1,3 @@
+# The optional parts of the projector app on the Dangbei S9 Ultra Max (apps/LumenProjector/host/activity.features)
+feature rotation
+base    devices/g0153/app/parts

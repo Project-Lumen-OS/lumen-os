@@ -13,14 +13,14 @@ final class ScreenRotation {
     /** The answer of one key. */
     enum Step { DONE, LIMIT, REFUSED }
 
-    private final GeometryHal h;
+    private final RotationHal h;
     private float min, max;
     /** Dial steps: the whole range and where the picture is now. */
     private int total, at;
     /** The angle this session turned (clockwise positive), what the reset sends back. */
     private float session;
 
-    ScreenRotation(GeometryHal h) {
+    ScreenRotation(RotationHal h) {
         this.h = h;
     }
 

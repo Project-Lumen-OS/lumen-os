@@ -1,0 +1,15 @@
+# The optional parts of the MT9681 projector app (image-plan/README-apps.md): what only some models have. The recipe of a family names its parts
+# (<family>/app/LumenProjector.parts), and the class Parts beside that file names the same ones for the code (ModelPart). `row:` is the row of the menu
+# that a part is there for: a menu with the row and an app without the part, or the other way round, is refused.
+# The vendor calls and rows of the parts are in vendors/xgimi/hal/mt9681-aidl.features.
+colour-uniformity  row:keystone.color_uniformity src/org/lumen/x50/projector/UniformityPart.java src/org/lumen/x50/projector/ColorUniformity*.java manifest/colour-uniformity.xml res/values*/strings_cu.xml
+rs232              row:settings.serial src/org/lumen/x50/projector/SerialPart.java src/org/lumen/x50/projector/SerialAction.java src/org/lumen/x50/projector/SerialCommand.java src/org/lumen/x50/projector/SerialFlag.java src/org/lumen/x50/projector/SerialId.java
+dark-scene         row:picture.db_page src/org/lumen/x50/projector/DarkScenePart.java src/org/lumen/x50/projector/SubtitleMask*.java manifest/dark-scene.xml res/values*/strings_dblack.xml
+iris-light         row:picture.iris_light src/org/lumen/x50/projector/IrisLightPart.java
+boost              row:boost src/org/lumen/x50/projector/BoostPart.java res/values*/strings_boost.xml
+high-altitude      row:settings.high_altitude src/org/lumen/x50/projector/AltitudePart.java
+lens-memory        row:zoom.memory src/org/lumen/x50/projector/LensMemoryPart.java src/org/lumen/x50/projector/LensMemoryActivity.java manifest/lens-memory.xml res/values*/strings_lens_memory.xml
+pan-tilt           row:zoom.move src/org/lumen/x50/projector/PanTilt*.java src/org/lumen/x50/projector/MoveActivity.java manifest/pan-tilt.xml res/values*/strings_pan_tilt.xml
+zoom               row:zoom src/org/lumen/x50/projector/Zoom*.java src/org/lumen/x50/projector/LensActivity.java src/org/lumen/x50/projector/DirectLens.java src/org/lumen/x50/projector/LensFollow.java src/org/lumen/x50/projector/LensHold.java src/org/lumen/x50/projector/LensOpen.java manifest/zoom.xml res/values*/strings_zoom.xml
+rotation           row:keystone.rotation src/org/lumen/x50/projector/RotationPart.java src/org/lumen/x50/projector/RotateActivity.java src/org/lumen/x50/projector/ScreenRotation.java manifest/rotation.xml res/values*/strings_rotation.xml
+corners            row:keystone.manual src/org/lumen/x50/projector/CornerPart.java src/org/lumen/x50/projector/CornerActivity.java manifest/corners.xml

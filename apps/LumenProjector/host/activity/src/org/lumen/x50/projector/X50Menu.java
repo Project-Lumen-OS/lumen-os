@@ -4,9 +4,7 @@ package org.lumen.x50.projector;
 import org.lumen.hal.HashRule;
 import org.lumen.projector.cec.EarcLink;
 import org.lumen.projector.geometry.GeometryOwner;
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -27,6 +25,7 @@ import org.lumen.projector.ui.CoverLayers;
 import org.lumen.projector.ui.ScreenReturnActivity;
 import org.lumen.ui.TvFocus;
 
+import java.util.EnumSet;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.concurrent.Executor;
@@ -152,42 +151,26 @@ public final class X50Menu {
             this.app = app;
         }
 
-        /** The lens memory's own copies and options in the app's preferences, shared with the list page. */
-        @Override public LensMemory.Store lensStore() {
-            return LensMemoryActivity.store(app);
+        @Override public X50Rows[] sections(X50RowsEnv env) { return ModelParts.rows(env); }
+
+        @Override public Set<FeatureId> screens() {
+            Set<FeatureId> all = ModelParts.screens();
+            all.addAll(EnumSet.of(FeatureId.FOCUS_MANUAL, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_CEC));   // every model's
+            return all;
         }
+
+        @Override public org.lumen.menu.ProjectorFeatures.LensPositions lens() { return ModelParts.lens(app); }
+
+        @Override public NarrowLight narrowLight() { return ModelParts.narrowLight(); }
 
         @Override public boolean open(FeatureId screen, Runnable back) {
             switch (screen) {
-                case KEYSTONE_MANUAL:
-                    return start(new Intent(app, CornerActivity.class).putExtra(CornerActivity.EXTRA_FROM_MENU, true));
-                case ZOOM:
-                    return start(new Intent(app, LensActivity.class).putExtra(LensActivity.EXTRA_FROM_MENU, true));
-                case ZOOM_MOVE:
-                    MoveActivity.sBack = back;
-                    return start(new Intent(app, MoveActivity.class));
-                case KEYSTONE_ROTATION:
-                    RotateActivity.sBack = back;
-                    return start(new Intent(app, RotateActivity.class));
-                case ZOOM_MEMORY:
-                    LensMemoryActivity.sBack = back;
-                    return start(new Intent(app, LensMemoryActivity.class));
-                case PICTURE_DB_SUBTITLE_TOP:
-                case PICTURE_DB_SUBTITLE_BOTTOM:
-                    SubtitleMaskActivity.sBack = back;
-                    return start(new Intent(app, SubtitleMaskActivity.class).putExtra(SubtitleMaskActivity.EXTRA_REGION,
-                            screen == FeatureId.PICTURE_DB_SUBTITLE_TOP ? SubtitleMask.TOP : SubtitleMask.BOTTOM));
-                case KEYSTONE_COLOR_UNIFORMITY:
-                    ColorUniformityActivity.sBack = back;
-                    return start(new Intent(app, ColorUniformityActivity.class));
                 case FOCUS_MANUAL:
                     return FocusActivity.openFromMenu(app);
                 case SETTINGS_SYSTEM:
                     return ScreenReturnActivity.androidSettings(app, back);
-                case MIRRORING:
-                    return false;                                // the menu's own popup over the receiver, not a screen
                 default:
-                    return false;                                // sleep timer, remote, HDMI-CEC: pages in the menu
+                    return ModelParts.open(app, screen, back);   // HDMI-CEC, the sleep timer and mirroring are pages in the menu, no screens
             }
         }
 
@@ -227,7 +210,7 @@ public final class X50Menu {
 
         @Override public java.util.Set<String> lensMotors() { return ModelMenu.of(App.bootModel()).lensMotors(); }
 
-        /** The focus steps on Focuser's thread (the stock settings' pulse), zoom and shift on LensActivity's (DirectLens). */
+        /** The focus steps on Focuser's thread (the stock settings' pulse), zoom and shift on the thread of their part (ModelParts). */
         @Override public Result lensStep(String motor, String dir, int steps) {
             Object run = new Object();
             if (!GeometryOwner.take(GeometryOwner.Tool.STEPS, run)) {
@@ -247,21 +230,11 @@ public final class X50Menu {
                 if (d < 0) return Result.failed(null);
                 return Focuser.pulse(d, steps) == steps ? Result.done(null) : Result.failed(null);
             }
-            return LensActivity.direct(motor, dir, steps);
+            return ModelParts.lensStep(motor, dir, steps);
         }
 
         private MenuController menu() {
             return menu != null ? menu : ProjectorMenu.built();
-        }
-
-        private boolean start(Intent i) {
-            try {
-                app.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                return true;
-            } catch (RuntimeException e) {
-                Log.w(App.TAG, "menu: start " + i + ": " + e);
-                return false;
-            }
         }
     }
 }

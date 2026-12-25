@@ -19,7 +19,7 @@ public final class GeometryOwedTest {
     private int restart() {
         vendor.sent.clear();
         vendor.process();
-        return GeometryOwed.settle(vendor.hal, vendor.head);
+        return GeometryOwed.settle(vendor.hal, vendor.parts());
     }
 
     @Test
@@ -70,7 +70,7 @@ public final class GeometryOwedTest {
         assertThat(vendor.sent).containsExactly("zoomFinish[]", SCREEN_OFF).inOrder();
         vendor.lost.clear();
         vendor.sent.clear();
-        assertThat(GeometryOwed.settle(vendor.hal, vendor.head)).isEqualTo(0);
+        assertThat(GeometryOwed.settle(vendor.hal, vendor.parts())).isEqualTo(0);
         assertThat(vendor.sent).containsExactly(SCREEN_OFF);
     }
 
@@ -112,7 +112,7 @@ public final class GeometryOwedTest {
         LensOpen page = new LensOpen(vendor.hal, new Zoom(vendor.hal));
         page.open();
         vendor.sent.clear();
-        GeometryOwed.settle(vendor.hal, vendor.head);
+        GeometryOwed.settle(vendor.hal, vendor.parts());
         assertThat(vendor.sent).isEmpty();
     }
 

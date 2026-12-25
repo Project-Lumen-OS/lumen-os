@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the page of the stored lens positions (LensMemoryActivity), the part lens-memory -->
+<resources>
+    <string name="lm_save">Захаваць бягучае становішча</string>
+    <string name="lm_default_name">Становішча %1$d</string>
+    <string name="lm_name_title">Назва становішча</string>
+    <string name="lm_empty">Захаваных становішчаў пакуль няма</string>
+    <string name="lm_go">Перамясціць аб\'ектыў сюды</string>
+    <string name="lm_rename">Перайменаваць</string>
+    <string name="lm_update">Захаваць сюды бягучае становішча</string>
+    <string name="lm_delete">Выдаліць</string>
+    <string name="lm_saved">Захавана</string>
+    <string name="lm_name_empty">Увядзіце назву</string>
+    <string name="lm_name_taken">Такая назва ўжо ёсць</string>
+    <string name="lm_failed">Праектар гэтага не зрабіў</string>
+    <string name="lm_with_autofocus">Праектар сам завяршыў перамяшчэнне, з аўтафокусам</string>
+    <string name="lm_full">Няма месца для яшчэ аднаго становішча. Спачатку выдаліце адно.</string>
+</resources>

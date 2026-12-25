@@ -36,6 +36,8 @@ final class X50RowsEnv {
     final StockLight light;
     /** The stock menu keeps the AI contrast switch while HDR content plays (X50FirmwareRows.aiContrastInHdr). */
     final boolean aiContrastInHdr;
+    /** The user's light level at the narrow stops of the iris, null in an app without that part. */
+    final NarrowLight narrow;
     /** The adapter's readNow (HAL thread): the read-back of every write. */
     final Supplier<MenuState> now;
 
@@ -69,6 +71,7 @@ final class X50RowsEnv {
         this.light = StockLight.of(bootModel);
         this.aiContrastInHdr = X50FirmwareRows.aiContrastInHdr(bootModel, firmware);
         this.eyeModes = X50MenuTokens.eyeModes(eyeOptions);
+        this.narrow = host == null ? null : host.narrowLight();
         this.now = now;
     }
 }

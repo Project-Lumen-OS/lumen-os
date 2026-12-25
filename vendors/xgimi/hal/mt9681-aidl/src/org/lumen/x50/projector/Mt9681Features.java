@@ -17,7 +17,7 @@ import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.Placement;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
@@ -51,7 +51,7 @@ import static org.lumen.x50.projector.X50MenuTokens.*;
  *   refused (IrisRule), the iris is refused in the office and performance picture modes and where the vendor takes only
  *   f/2.0 (Sequences.irisRefusal). The Boost step where the model's stock has it (StockLight: support_brightness_boost
  *   2): two RIGHT presses at 10 send the stock setLensDispMode(1) and the level 11, two LEFT presses on Boost
- *   setLensDispMode(0) and 10 (Sequences.boostSet), refused in 3D and, switching on, during an IMAX video; a model
+ *   setLensDispMode(0) and 10 (X50BoostRows), refused in 3D and, switching on, during an IMAX video; a model
  *   without the Boost never reads or sends 151 / 152. The dynamic black level tuning (192 / 193) only under the dynamic
  *   black of the models whose stock tree has it, gone while the dynamic black is off. The dynamic black
  *   sends nothing in a picture mode where the vendor refuses it (PC, office, HDR Vivid): refused with the old row's
@@ -84,13 +84,17 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
     /** The Android side: screens, Android pages, the audio output path. Main thread unless noted. */
     interface Host {
-        /**
-         * Where the lens memory keeps its own copies of the positions and their option "restore without autofocus"
-         * (LensMemory.Store; the app: its preferences, LensMemoryActivity.store). One store for the page and the network API.
-         */
-        default LensMemory.Store lensStore() {
-            return new LensMemory.MemoryStore();
-        }
+        /** The sections of the menu that only some models have (the app: ModelParts). */
+        default X50Rows[] sections(X50RowsEnv env) { return new X50Rows[0]; }
+
+        /** The screens that this app has, of {@link #OPENED}: a row that would open another one is not offered. */
+        default Set<FeatureId> screens() { return EnumSet.copyOf(Arrays.asList(OPENED)); }
+
+        /** The stored lens positions, null in an app without the lens memory. */
+        default LensPositions lens() { return null; }
+
+        /** The user's light level at the narrow stops of the iris, null in an app without that option. */
+        default NarrowLight narrowLight() { return null; }
 
         /** Opens a SCREEN or TILE feature in place of the menu; {@code back} brings the menu back. */
         boolean open(FeatureId screen, Runnable back);
@@ -281,11 +285,18 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
      * {@code rows} as this unit offers them: the option row stays only where this unit's own laser tables were read and
      * leave a top level at both stops (IrisLight.offer, UnitLaserTables), else it goes and the stock lock stays.
      */
-    private static Set<FeatureId> unitIrisLight(Set<FeatureId> rows, String bootModel) {
+    private static Set<FeatureId> unitIrisLight(Set<FeatureId> rows, String bootModel, NarrowLight narrow) {
         boolean has = rows.contains(FeatureId.PICTURE_IRIS_LIGHT);
-        if (IrisLight.offer(has ? bootModel : null) || !has) return rows;
+        if (narrow != null && narrow.offer(has ? bootModel : null) || !has) return rows;
         Set<FeatureId> s = new LinkedHashSet<>(rows);
         s.remove(FeatureId.PICTURE_IRIS_LIGHT);
+        return Collections.unmodifiableSet(s);
+    }
+
+    /** {@code rows} without the screens that this app does not have. */
+    private static Set<FeatureId> withScreens(Set<FeatureId> rows, Set<FeatureId> screens) {
+        Set<FeatureId> s = new LinkedHashSet<>(rows);
+        for (FeatureId f : OPENED) if (!screens.contains(f)) s.remove(f);
         return Collections.unmodifiableSet(s);
     }
 
@@ -357,13 +368,12 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
     private final X50HdmiRows hdmiRows;
     private final X50PowerRows power;
     private final X50CustomRows custom;
-    private final X50SystemRows system;
-    private final X50SerialRows serial;
-    private final X50DynamicBlackRows dynamicBlack;
+    /** The sections that only some models have. */
+    private final X50Rows[] parts;
     /** The sections a write goes to; each answers null for a feature that is not its own. */
     private final X50Rows[] writers;
     /** The stored lens positions where this unit offers the lens memory row (zoom.memory), else null. */
-    private final LensMemory lens;
+    private final LensPositions lens;
 
     Mt9681Features(Hal hal, HdmiHal hdmi, Sequences.Props props, String bootModel, Executor halThread, Executor main, Host host) {
         this(hal, hdmi, null, null, null, null, null, props, bootModel, halThread, main, host);
@@ -399,7 +409,8 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         this.halThread = halThread;
         this.main = main;
         this.host = host;
-        this.features = unitIrisLight(featuresOf(bootModel, firmware), bootModel);
+        Set<FeatureId> rows = featuresOf(bootModel, firmware);
+        this.features = unitIrisLight(host == null ? rows : withScreens(rows, host.screens()), bootModel, host == null ? null : host.narrowLight());
         PictureHolds.offer(this.features);                  // the settings Same contrast and DBLE everywhere holds
         this.imaxMode = ModelMenu.of(bootModel).pictureTokens().contains(X50MenuTokens.PM_IMAX);
         X50RowsEnv env = new X50RowsEnv(hal, hdmi, pictureHal, pro, color, threeD, soundHal, props, bootModel, firmware,
@@ -414,15 +425,11 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         this.hdmiRows = new X50HdmiRows(env);
         this.power = new X50PowerRows(env);
         this.custom = new X50CustomRows(env);
-        this.system = new X50SystemRows(env);
-        this.serial = new X50SerialRows(env);
-        this.dynamicBlack = new X50DynamicBlackRows(env);
-        this.writers = new X50Rows[]{keystone, picture, proRows, colorRows, eye, sound, hdmiRows, projection, power,
-                system, serial, dynamicBlack, custom};
-        // the list page's own calls (LensMemoryHal: Gmpf in the app), only where the unit offers the row; the app's store
-        // of its own copies of the positions (the option "restore without autofocus")
-        this.lens = features.contains(FeatureId.ZOOM_MEMORY) && hal instanceof LensMemoryHal
-                ? new LensMemory((LensMemoryHal) hal, hal, host == null ? new LensMemory.MemoryStore() : host.lensStore()) : null;
+        this.parts = host == null ? new X50Rows[0] : host.sections(env);
+        X50Rows[] own = {keystone, picture, proRows, colorRows, eye, sound, hdmiRows, projection, power, custom};
+        this.writers = Arrays.copyOf(own, own.length + parts.length);
+        System.arraycopy(parts, 0, writers, own.length, parts.length);
+        this.lens = host != null && features.contains(FeatureId.ZOOM_MEMORY) ? host.lens() : null;
     }
 
     @Override public Set<FeatureId> implemented() { return features; }
@@ -435,7 +442,6 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         eye.readRows(b);
         keystone.readSwitches(b);
         picture.readLightAndModes(b);
-        dynamicBlack.readRows(b);
         keystone.readAngles(b);
         picture.readPq(b);
         picture.readExtras(b);
@@ -453,8 +459,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         readTemperature(b);
         HdrFormat format = formatNow();
         b.hdr(format, imaxNow(format));                              // the format named and the kind SignalRule greys by
-        system.readRows(b);
-        serial.readRows(b);
+        for (X50Rows p : parts) p.readRows(b);
         gameFast = gameFastNow();
         pageReads = proRows.readPage();
         return b.build();
@@ -593,7 +598,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
             Result[] game = {null};
             proRows.keepHdrMapping(() -> game[0] = hdmiRows.set(feature, value));
             if (game[0] != null) {
-                serial.reported(feature, value, game[0]);
+                reported(feature, value, game[0]);
                 return game[0];
             }
         }
@@ -604,11 +609,15 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
                     afterWrite(feature);
                     gameValue(feature);
                 }
-                serial.reported(feature, value, r);
+                reported(feature, value, r);
                 return r;
             }
         }
         return Result.refused(R_UNAVAILABLE, readNow());
+    }
+
+    private void reported(FeatureId feature, String value, Result r) {
+        for (X50Rows p : parts) p.reported(feature, value, r);
     }
 
     /**
@@ -760,21 +769,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
     // ------------------------------------------------------------------ the stored lens positions (LensPositions)
 
-    /** The two reads of the list page when it opens (LensMemoryActivity.refresh: 111, then 121); null: none or unread. */
-    @Override public LensList lensList() {
-        if (lens == null) return null;
-        try {
-            List<Integer> ids = new ArrayList<>();
-            List<String> names = new ArrayList<>();
-            for (LensMemory.Entry e : lens.list()) {
-                ids.add(e.id);
-                names.add(e.name);
-            }
-            return new LensList(ids, names, lens.current(), LensMemory.moving());
-        } catch (Exception e) {
-            return null;
-        }
-    }
+    @Override public LensList lensList() { return lens == null ? null : lens.lensList(); }
 
     /**
      * The app's lens, keystone and focus screens (Host.lensBusy), for a recall and for a lens step alike: a model without
@@ -796,22 +791,5 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         return lensMotors().contains(motor) ? host.lensStep(motor, dir, steps) : Result.failed(null);
     }
 
-    /**
-     * OK on that position's row of the list page: its one 107 (LensMemory.recall), or Lumen's own restore where the
-     * position's option "restore without autofocus" is on; one move at a time. Done also when the vendor's recall had to
-     * bring the lens there with its autofocus.
-     */
-    @Override public Result lensRecall(int id) {
-        if (lens == null) return Result.failed(null);
-        try {
-            switch (lens.recall(id)) {
-                case DONE:
-                case WITH_AUTOFOCUS: return Result.done(null);
-                case BUSY: return Result.refused(LensPositions.MOVING, null);
-                default: return Result.failed(null);
-            }
-        } catch (Exception e) {
-            return Result.failed(null);
-        }
-    }
+    @Override public Result lensRecall(int id) { return lens == null ? Result.failed(null) : lens.lensRecall(id); }
 }

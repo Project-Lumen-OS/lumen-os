@@ -38,8 +38,8 @@ public final class ModelGuardTest {
     private static final Map<FeatureId, Map<String, Call>> LIGHT = new LinkedHashMap<>();
     static {
         LIGHT.put(FeatureId.LAMP, Map.of("read", Gmpf::lightLevel, "set", g -> { g.lightLevelSet(5); return 0; }));
-        LIGHT.put(FeatureId.BOOST, Map.of("read", Gmpf::lensDispMode, "set", g -> g.lensDispModeSet(Hal.LENS_DISP_BOOST),
-                "level", g -> { g.lightLevelSet(Hal.LIGHT_BOOST); return 0; }, "imax", Gmpf::imaxVideoPlaying));
+        LIGHT.put(FeatureId.BOOST, Map.of("read", Gmpf::lensDispMode, "set", g -> new BoostGmpf().lensDispModeSet(Hal.LENS_DISP_BOOST),
+                "level", g -> { g.lightLevelSet(Hal.LIGHT_BOOST); return 0; }, "imax", g -> new BoostGmpf().imaxVideoPlaying()));
         LIGHT.put(FeatureId.PICTURE_IRIS, Map.of("read", Gmpf::irisLevel, "set", g -> { g.irisLevelSet(20); return 0; }));
         LIGHT.put(FeatureId.PICTURE_DYNAMIC_BLACK, Map.of("read", Gmpf::dynamicBlack, "set", g -> g.dynamicBlackSet(true)));
         LIGHT.put(FeatureId.PICTURE_BLACK_TUNING, Map.of("read", Gmpf::blackTuning, "set", g -> g.blackTuningSet(0)));
@@ -82,7 +82,7 @@ public final class ModelGuardTest {
     @Test public void theRowsOfOneModelAreClosedOnAnother() {
         assertThat(refused(BOTH, g -> g.dvModeSet(1))).isFalse();
         assertThat(refused(LAMP_ONLY, g -> g.dvModeSet(1))).isTrue();
-        assertThat(refused(BOTH, Gmpf::highAltitude)).isTrue();
+        assertThat(refused(BOTH, g -> new AltitudeGmpf().highAltitude())).isTrue();
         ModelMenu.use(Map.of());
         assertThat(refused(BOTH, Gmpf::lightMode)).isTrue();
         assertThat(refused(BOTH, Gmpf::memcLevel)).isTrue();
@@ -106,7 +106,7 @@ public final class ModelGuardTest {
         Gmpf g = new Gmpf();
         ExecutorService hal = Executors.newSingleThreadExecutor();
         try {
-            Exception lens = hal.submit(() -> assertThrows(Exception.class, g::zoomRange)).get(20, TimeUnit.SECONDS);
+            Exception lens = hal.submit(() -> assertThrows(Exception.class, new ZoomGmpf()::zoomRange)).get(20, TimeUnit.SECONDS);
             assertThat(lens).isInstanceOf(AidlTransport.NotOffered.class);
             Exception picture = hal.submit(() -> assertThrows(Exception.class, g::pictureMode)).get(20, TimeUnit.SECONDS);
             assertThat(picture).isInstanceOf(RemoteException.class);

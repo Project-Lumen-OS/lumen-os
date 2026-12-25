@@ -6,7 +6,8 @@ package org.lumen.imageplan
  * task of each package holds it to that. A model can take only a build that speaks its vendor interface [hal].
  */
 enum class ProjectorCase(val id: String, val hal: String) {
-    MT("mt9681", "mt9681-aidl"), PLAY("g0058", "play6-hidl"), Z9("g0082", "hidl-gmpf"), HB("hb", "aidl-gmpf"), JMGO("kd11cn", "jmgo-hidl"),
+    MT_X50("mt9681-x50", "mt9681-aidl"), MT_RS30("mt9681-rs30", "mt9681-aidl"), MT_FLAGSHIP("mt9681-rs30-flagship", "mt9681-aidl"), MT_MIRA("mt9681-mira", "mt9681-aidl"), MT_S9("mt9681-s9", "mt9681-aidl"),
+    PLAY("g0058", "play6-hidl"), Z9("g0082", "hidl-gmpf"), HB("hb", "aidl-gmpf"), JMGO("kd11cn", "jmgo-hidl"),
     R312("rs20-312", "hidl-gmpf"), R330("rs20-330", "hidl-gmpf"), R352("rs20-352", "hidl-gmpf");
 
     companion object {

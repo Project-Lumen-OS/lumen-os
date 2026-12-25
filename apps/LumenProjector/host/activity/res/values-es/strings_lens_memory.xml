@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the page of the stored lens positions (LensMemoryActivity), the part lens-memory -->
+<resources>
+    <string name="lm_save">Guardar la posición actual</string>
+    <string name="lm_default_name">Posición %1$d</string>
+    <string name="lm_name_title">Nombre de la posición</string>
+    <string name="lm_empty">Aún no hay posiciones guardadas</string>
+    <string name="lm_go">Llevar la lente aquí</string>
+    <string name="lm_rename">Cambiar el nombre</string>
+    <string name="lm_update">Guardar aquí la posición actual</string>
+    <string name="lm_delete">Eliminar</string>
+    <string name="lm_saved">Guardado</string>
+    <string name="lm_name_empty">Escriba un nombre</string>
+    <string name="lm_name_taken">Este nombre ya existe</string>
+    <string name="lm_failed">El proyector no lo hizo</string>
+    <string name="lm_with_autofocus">El proyector terminó el movimiento por sí mismo, con autoenfoque</string>
+    <string name="lm_full">No hay sitio para otra posición. Elimine una primero.</string>
+</resources>

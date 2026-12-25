@@ -31,22 +31,24 @@ final class X50Serial {
     /** A command meets the values of now, not those of a menu that was open an hour ago. */
     private static final long FRESH_MS = 2_000L;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    /** The port's own client, on the thread of the HDMI and sound modules (HalThread). */
+    private static final SerialGmpf PORT = new SerialGmpf();
     private static Context sApp;
 
     private X50Serial() {}
 
-    /** App.onCreate, once: only on a model whose stock page has the port. */
+    /** Process start, once: only on a model whose stock page has the port. */
     static synchronized void install(Context ctx) {
         if (sApp != null || !ModelMenu.of(App.bootModel()).has(FeatureId.SERIAL_SWITCH)) return;
         sApp = ctx.getApplicationContext();
-        X50SerialRows.onEnabled = () -> HalThread.post("serial listen", X50Serial::listen);
+        X50SerialRows.onEnabled = () -> HalThread.post("serial listen", g -> listen());
         start(0);
     }
 
     private static void start(long waited) {
         HalThread.postDelayed("serial start", g -> {
             try {
-                if (g.serialOn()) listen(g);
+                if (PORT.serialOn()) listen();
             } catch (Exception e) {
                 if (waited < START_MAX_MS) start(waited + START_POLL_MS);
                 else Log.w(TAG, "serial port control: no vendor for " + START_MAX_MS / 1000 + " s: " + e);
@@ -54,14 +56,14 @@ final class X50Serial {
         }, waited == 0 ? 0 : START_POLL_MS);
     }
 
-    private static void listen(Gmpf g) throws Exception {
-        if (g.systemCallbackSet(X50Serial::onEvent)) Log.i(TAG, "serial console events registered");
+    private static void listen() throws Exception {
+        if (PORT.systemCallbackSet(X50Serial::onEvent)) Log.i(TAG, "serial console events registered");
     }
 
     /** SCREEN_ON: again after a vendor restart (a new binder), while the switch is on. */
     static void onScreenOn() {
         if (sApp == null) return;
-        HalThread.post("serial screen on", g -> { if (g.serialOn()) listen(g); });
+        HalThread.post("serial screen on", g -> { if (PORT.serialOn()) listen(); });
     }
 
     private static void onEvent(int type, String msg) {

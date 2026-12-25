@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the part zoom (activity.features) adds to the manifest of the app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- t20: the stock zoom and lens shift screen (newsettings ZoomMoveWind), from the menu's zoom row -->
+        <activity
+            android:name=".LensActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="org.lumen.x50.projector.lens"
+            android:theme="@style/MenuTheme" />
+    </application>
+</manifest>

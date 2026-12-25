@@ -2,7 +2,6 @@
 package org.lumen.x50.projector;
 
 import android.content.Context;
-import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 
@@ -75,8 +74,7 @@ public final class X50SetupBridge extends SetupBridge {
                     return err("unsupported");                          // no four-corner row on this model (G0153)
                 }
                 if (GeometryOwner.refusal() != null) return err("busy");
-                app.startActivity(new Intent(app, CornerActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                return ok();
+                return ModelParts.open(app, org.lumen.menu.FeatureId.KEYSTONE_MANUAL, null) ? ok() : err("unsupported");
             case "focus_manual":
                 // the stock manual focus overlay (as the remote's manual focus key), not the menu
                 return GeometryOwner.refusal() == null && FocusActivity.open(app) ? ok() : err("busy");

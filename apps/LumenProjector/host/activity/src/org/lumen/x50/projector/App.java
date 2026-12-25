@@ -96,7 +96,6 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         GeometryOwed.install(OwedStore.calls(this));   // before any page: closes a dead process owed (GeometryOwed)
         PictureHoldStore picture = new PictureHoldStore(this);
         PictureHolds.use(picture);                      // the user's option Same contrast and DBLE everywhere
-        IrisLight.use(picture);                         // the user's option Allow lowering brightness at F5.5 and F7
         installLight();                                 // Full frame to black, Dynamic laser: Store modules on Lumen Core
         X50Menu.halThread().execute(() -> settleGeometry(3));
         RemotePairing.install(this, new X50RemoteHost());
@@ -133,7 +132,7 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         X50InputWindow.install(this);
         org.lumen.hdmi.SourceFollow.install(this);   // the watched HDMI device turns off: the projector follows it
         org.lumen.audio.VendorAudioRelay.install(this);   // the vendor's audio events to the audio HAL (as the stock system service)
-        X50Serial.install(this);   // the stock serial port control's events (USB to RS-232 adapter)
+        ModelParts.start(this);   // what only some models have, such as the serial port control
         org.lumen.control.android.PhoneRemote.start(this);   // the stock XGIMI phone app's remote (apps/core/lumen-control: discovery, connect, commands on the LAN)
         // Lumen Core, the door of Lumen Store modules (apps/core/lumen-core): the same menu engine
         org.lumen.core.android.LumenCore.start(this, () -> org.lumen.projector.panel.ProjectorMenu.remote(this),
@@ -208,7 +207,7 @@ public final class App extends Application implements org.lumen.about.AboutHost 
                     X50VendorEvents.onScreenOn();
                     X50AiPq.onScreenOn();
                     X50FocusEvents.onScreenOn();
-                    X50Serial.onScreenOn();
+                    ModelParts.screenOn();
                     X50Sleep.onScreenOn(c);
                     PowerKey.onScreenOn(c);
                 }
@@ -403,7 +402,7 @@ public final class App extends Application implements org.lumen.about.AboutHost 
     /** What the geometry pages and motors of a dead process still owe (GeometryOwed), HAL thread; two more tries 5 s apart. */
     private static void settleGeometry(int tries) {
         Gmpf g = hal();
-        if (GeometryOwed.settle(g, g) > 0 && tries > 1) {
+        if (GeometryOwed.settle(g, ModelParts.owed()) > 0 && tries > 1) {
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
                     () -> X50Menu.halThread().execute(() -> settleGeometry(tries - 1)), 5_000);
         }

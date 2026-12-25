@@ -7,7 +7,7 @@ Ultra v1.2.5 table ends ProjectorFocusManager at 107, which is getUitiltShiftSwi
 writer executeNimbleOpticalPos everywhere else. A call is sent only on the interface hash the transport accepted
 (org.lumen.hal.GmpfHash, each model's HashRule in GmpfModel), and Gmpf.java holds back the calls of only some
 firmwares behind GmpfFirmware (firmwareGuard, uniformityGuard, or an `if (GmpfFirmware.X.on(guardedHash(..)))` branch
-that ends in `return;`). This reads every method of Gmpf.java, finds the firmware guard in force at each
+that ends in `return;`). This reads every method of Gmpf.java and of the clients of the optional parts, finds the firmware guard in force at each
 `GmpfCall.X` it sends, and checks against the HAL table of every hash that guard lets through (every hash any model
 accepts when there is none) that the code is a row with the same method. Each hash's table is proven by the interface
 hash written in its header, and each model's HashRule accepts exactly the hashes of its device.conf HAL tables. Exit 1 on any call that would reach a firmware where its code means something else or
@@ -104,8 +104,9 @@ for name, iface, code, method in re.findall(r"\n    (\w+)\(GmpfIface\.(\w+),\s*H
         continue   # no gmpf interface (MTK_VSS, MediaTek's frame capture on its own guard and table: check_aidl_hal --codes-iface)
     calls[name] = (ifaces[iface], halcodes[code], method)
 
-src = read(os.path.join(X50, "Gmpf.java"))
-# the methods of Gmpf: from a declaration at class level (4 spaces) to the closing brace at the same indent
+# Gmpf and the clients of the optional parts (SerialGmpf, ZoomGmpf, ...), which extend it; X50 has them all
+src = "".join(read(os.path.join(X50, f)) for f in sorted(os.listdir(X50)) if f.endswith("Gmpf.java"))
+# their methods: from a declaration at class level (4 spaces) to the closing brace at the same indent
 heads = list(re.finditer(r"\n    (?:@Override )?(?:public |private |protected |static |final |synchronized )*[\w<>\[\], .]+ (\w+)\([^;{]*\)(?: throws [\w, ]+)? \{\n", src))
 EVENT = re.compile(r"firmwareGuard\([^,]+, GmpfFirmware\.(?P<fg>\w+)|(?P<ug>uniformityGuard)\(|"
                    r"if \(GmpfFirmware\.(?P<br>\w+)\.on\(guardedHash\([^)]*\)\)\) \{|(?P<ret>return;)|GmpfCall\.(?P<call>\w+)")

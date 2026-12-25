@@ -1,0 +1,3 @@
+# The optional parts of the projector app on the RS30 Ultra, the RS30 Pro and the older RS30 line (apps/LumenProjector/host/activity.features)
+feature zoom pan-tilt corners rotation
+base    vendors/xgimi/lines/rs30/app/parts

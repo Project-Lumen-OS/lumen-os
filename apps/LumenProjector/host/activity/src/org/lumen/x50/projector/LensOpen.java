@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
+import org.lumen.projector.geometry.OwedCalls;
+
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -15,11 +18,19 @@ import java.util.List;
  * closed. The failures are returned for the log.
  */
 final class LensOpen {
-    private final Hal h;
+    private final ZoomHal h;
     private final Zoom zoom;
     private boolean onVendor;
 
-    LensOpen(Hal h, Zoom zoom) {
+    /** What a dead process can still owe of this page: the stop of the lens shift with its compensation, the end of the zoom session. */
+    static List<OwedCalls.Close> owed(ZoomHal h) {
+        return Arrays.asList(new OwedCalls.Close(GeometryOwed.SHIFT, () -> {
+            h.shiftMove(Hal.SHIFT_STOP);
+            h.shiftCompensation();
+        }), new OwedCalls.Close(GeometryOwed.ZOOM, h::zoomFinish));
+    }
+
+    LensOpen(ZoomHal h, Zoom zoom) {
         this.h = h;
         this.zoom = zoom;
     }

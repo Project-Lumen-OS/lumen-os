@@ -20,9 +20,14 @@ final class X50SerialRows extends X50Rows {
     /** Called on the HAL thread after the switch went on: the event listener registers (X50Serial). */
     static volatile Runnable onEnabled;
 
-    X50SerialRows(X50RowsEnv env) { super(env); }
+    private final SerialHal hal;
 
-    void readRows(MenuState.Builder b) {
+    X50SerialRows(X50RowsEnv env, SerialHal hal) {
+        super(env);
+        this.hal = hal;
+    }
+
+    @Override void readRows(MenuState.Builder b) {
         if (!features.contains(FeatureId.SETTINGS_SERIAL)) return;
         read(b, x -> x.on(FeatureId.SERIAL_SWITCH, hal.serialOn()));
         read(b, x -> {
@@ -71,7 +76,7 @@ final class X50SerialRows extends X50Rows {
     }
 
     /** The stock report of a menu change to the port (MiddlewareManager sync*), after a write that took. */
-    void reported(FeatureId feature, String value, Result r) {
+    @Override void reported(FeatureId feature, String value, Result r) {
         if (r == null || r.kind != ResultKind.DONE || !features.contains(FeatureId.SETTINGS_SERIAL)) return;
         int cmd = -1, v = -1;
         if (FeatureId.PICTURE_MODE == feature) {

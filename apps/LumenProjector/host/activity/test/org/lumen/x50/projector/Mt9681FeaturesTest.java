@@ -95,9 +95,19 @@ public final class Mt9681FeaturesTest {
         /** lensBusy(): a lens screen of the app in front, null for none. */
         String busy;
         @Override public String lensBusy() { log.add("lensBusy"); return busy; }
-        /** lensStore(): Lumen's own copies of the positions, one store as the app's preferences. */
+        /** Lumen's own copies of the positions, one store as the app's preferences. */
         final LensMemory.Store store = new LensMemory.MemoryStore();
-        @Override public LensMemory.Store lensStore() { return store; }
+        /** The vendor behind the optional parts, and the one with the lens memory. A rig has all parts that its model shows. */
+        ProjectorTest.Fake parts;
+        LensMemoryHal lensHal;
+        @Override public X50Rows[] sections(X50RowsEnv env) {
+            return parts == null ? new X50Rows[0] : new X50Rows[] {new X50BoostRows(env, parts), new X50DynamicBlackRows(env, parts),
+                    new X50AltitudeRows(env, parts), new X50SerialRows(env, parts)};
+        }
+        @Override public org.lumen.menu.ProjectorFeatures.LensPositions lens() {
+            return lensHal == null ? null : new LensRecall(new LensMemory(lensHal, parts, store));
+        }
+        @Override public NarrowLight narrowLight() { return IrisLight.LIGHT; }
         /** lensMotors(), lensStep(): the motors the app's screens move here, a step recorded. */
         java.util.Set<String> motors = java.util.Collections.emptySet();
         @Override public java.util.Set<String> lensMotors() { return motors; }
@@ -233,9 +243,13 @@ public final class Mt9681FeaturesTest {
             this.pic = pic;
             hal.menu = ModelMenu.of(model);
             IrisLight.unitDir(unitDir);
+            PictureChecks.use(IrisLight.LIGHT);
+            host.parts = hal;
+            Hal wrapped = wrap.apply(hal);
+            if (wrapped instanceof LensMemoryHal) host.lensHal = (LensMemoryHal) wrapped;
             RealCinema.reader(m -> stockFeatureXml(m, firmware));
             if (pic != null) pic.timingStep = RealCinema.timingStep(model);   // as Gmpf.originalTimingStep for the boot model
-            f = new Mt9681Features(wrap.apply(hal), hdmi, pic, pro, color, td, sound, props::put, model, firmware, DIRECT, DIRECT, host,
+            f = new Mt9681Features(wrapped, hdmi, pic, pro, color, td, sound, props::put, model, firmware, DIRECT, DIRECT, host,
                     eyeOptions(model));
         }
 

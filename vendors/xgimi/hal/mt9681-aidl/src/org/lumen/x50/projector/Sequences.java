@@ -510,7 +510,7 @@ final class Sequences {
     /**
      * One LEFT / RIGHT on the shown level, stock BrightnessRepository.setLedLight: RIGHT +1 below itemListMax, LEFT -1
      * above itemListMin, the bounds stay. The boost (11) and an unknown level stay as they are: the Boost step is its
-     * own two-press step (the shared menu's Boost edge, {@link #boostSet}).
+     * own two-press step (the shared menu's Boost edge, X50BoostRows).
      */
     static int lightNext(int shown, int dir) {
         if (shown < Hal.LIGHT_MIN || shown > Hal.LIGHT_MAX) return shown;
@@ -533,20 +533,6 @@ final class Sequences {
         if (boost && h.lensDispMode() == Hal.LENS_DISP_BOOST) return Hal.LIGHT_BOOST;
         h.lightLevelSet(level);
         return lightRead(h, boost);
-    }
-
-    /**
-     * The stock Boost switch of a support_brightness_boost 2 model (newsettings BrightnessCell.startBoostMode /
-     * exitBoostMode, X50 1.2.64, TITAN 1.2.99): GmDisplayManager.setLensDispMode(1 on / 0 off), then setLedLevel(11 / 10)
-     * = 200 ms later (jobDelay, {@link #LIGHT_SEND_DELAY_MS}) BrightnessManager.setLedLight = DisplayManager 6. Read back
-     * by 152; true = the Boost is on now. The refusals before it (3D on, an IMAX video when switching on) are the
-     * caller's (X50PictureRows). Not sent, as for the level: MiddlewareManager.syncBrightness (the RS232 mirror).
-     */
-    static boolean boostSet(Hal h, boolean on, Pause pause) throws Exception {
-        h.lensDispModeSet(on ? Hal.LENS_DISP_BOOST : Hal.LENS_DISP_NORMAL);
-        pause.ms(LIGHT_SEND_DELAY_MS);
-        h.lightLevelSet(on ? Hal.LIGHT_BOOST : Hal.LIGHT_MAX);
-        return h.lensDispMode() == Hal.LENS_DISP_BOOST;
     }
 
     /**
@@ -578,7 +564,7 @@ final class Sequences {
      */
     static final int[] IRIS_LEVELS = {0, 20, 30, 40, 55, 70, 35, 50};
     /** f/2.0, the iris every picture mode takes. */
-    static final int IRIS_F2 = 20;
+    static final int IRIS_F2 = 20, IRIS_F5_5 = 55, IRIS_F7 = 70;
 
     static boolean isIrisLevel(int v) {
         for (int l : IRIS_LEVELS) if (l == v) return true;

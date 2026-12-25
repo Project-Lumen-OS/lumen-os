@@ -31,10 +31,17 @@ final class MovingVendor implements InvocationHandler {
     /** The ways that translate finds free (PanTiltHal.UP and the others). */
     final Set<Integer> free = new HashSet<>();
 
-    final Hal hal = (Hal) Proxy.newProxyInstance(Hal.class.getClassLoader(), new Class<?>[] {Hal.class}, this);
+    final ZoomHal hal = (ZoomHal) Proxy.newProxyInstance(Hal.class.getClassLoader(), new Class<?>[] {ZoomHal.class}, this);
     final PanTiltHal head = (PanTiltHal) Proxy.newProxyInstance(Hal.class.getClassLoader(), new Class<?>[] {PanTiltHal.class}, this);
 
     MovingVendor() { process(); }
+
+    /** What the pages of the lens and the head can owe. */
+    java.util.List<OwedCalls.Close> parts() {
+        List<OwedCalls.Close> all = new ArrayList<>(LensOpen.owed(hal));
+        all.addAll(PanTiltMove.owed(head));
+        return all;
+    }
 
     /** A new process: it knows of the ones before only what is on the disk. */
     void process() { GeometryOwed.install(new OwedCalls(disk, (key, e) -> { })); }

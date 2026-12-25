@@ -26,7 +26,12 @@ final class X50DynamicBlackRows extends X50Rows {
     private static final FeatureId[] OFF_GREYED = {FeatureId.PICTURE_DB_SUBTITLE_TOP, FeatureId.PICTURE_DB_SUBTITLE_BOTTOM,
             FeatureId.PICTURE_DB_RESET};
 
-    X50DynamicBlackRows(X50RowsEnv env) { super(env); }
+    private final SubtitleMaskHal masks;
+
+    X50DynamicBlackRows(X50RowsEnv env, SubtitleMaskHal masks) {
+        super(env);
+        this.masks = masks;
+    }
 
     static String levelToken(int v) { return v == Hal.DYNAMIC_BLACK_HIGH ? HIGH : LOW; }
 
@@ -36,7 +41,7 @@ final class X50DynamicBlackRows extends X50Rows {
         return -1;
     }
 
-    void readRows(MenuState.Builder b) {
+    @Override void readRows(MenuState.Builder b) {
         if (!features.contains(FeatureId.PICTURE_DB_SWITCH)) return;
         read(b, x -> {
             boolean on = Sequences.dynamicBlackOn(hal.dynamicBlack());
@@ -70,7 +75,7 @@ final class X50DynamicBlackRows extends X50Rows {
             }
             case PICTURE_DB_RESET: {
                 if (!Sequences.dynamicBlackOn(hal.dynamicBlack())) return Result.refused(R_DB_OFF, readNow());
-                return check(hal.subtitleMaskReset() == 0);
+                return check(masks.subtitleMaskReset() == 0);
             }
             default:
                 return null;                                             // the masks: SubtitleMaskActivity

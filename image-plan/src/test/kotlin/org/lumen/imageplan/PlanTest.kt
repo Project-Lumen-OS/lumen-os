@@ -76,7 +76,7 @@ internal fun Planner.componentChecks() {
     val common = profiles.getValue("g0171").capabilities.component
     val dangbei = profiles.getValue("g0153")
     check(dangbei.hardware.brand == "dangbei" && dangbei.hardware.vendor == "xgimi")
-    check(dangbei.parts.projector == ProjectorCase.MT)
+    check(dangbei.parts.projector == ProjectorCase.MT_S9)
     check(common == dangbei.capabilities.component && profiles.getValue("kd11cn").capabilities.component != common)
     val prior = registry.matrix().map { plan(it.profile.id, it.stock, StoreState(3, 1, setOf("prior"))) }
     val next = replanComponent(prior, common, 2)
@@ -265,7 +265,7 @@ internal fun registryFactChecks(text: String, teaching: String) {
     refused("hold contract", "model_g0171", "decision = 'LIVE_ONLY'", "decision = 'HOLD'", teaching)
     // A build of the Projector that nobody has, one for another vendor interface, or none.
     refused("unknown Projector build", "model_g0063", "projector = 'rs20-312'", "projector = 'rs20-399'")
-    refused("Projector build for another vendor interface", "model_kd11cn", "projector = 'kd11cn'", "projector = 'mt9681'")
+    refused("Projector build for another vendor interface", "model_kd11cn", "projector = 'kd11cn'", "projector = 'mt9681-x50'")
     refused("no Projector build named, or one without its app", "model_g0082", "projector = 'g0082'\n", "")
     // Whether the rule is the one of the texts of the recipe is asked by the contract of the layer.
     refused("unknown version rule", "model_g0058", "versionCode = 'UNMARKED'", "versionCode = 'NONE'")

@@ -1,0 +1,12 @@
+# The vendor calls and the menu rows of the optional parts of the MT9681 projector app, see apps/LumenProjector/host/activity.features. A client
+# *Gmpf of a part is a subclass of Gmpf, and the allow list GmpfCall stays one for all.
+colour-uniformity  src/org/lumen/x50/projector/UniformityGmpf.java src/org/lumen/x50/projector/UniformityHal.java
+rs232              src/org/lumen/x50/projector/SerialGmpf.java src/org/lumen/x50/projector/SerialHal.java src/org/lumen/x50/projector/X50Serial.java src/org/lumen/x50/projector/X50SerialRows.java
+dark-scene         src/org/lumen/x50/projector/DarkSceneGmpf.java src/org/lumen/x50/projector/SubtitleMaskHal.java src/org/lumen/x50/projector/X50DynamicBlackRows.java
+iris-light         src/org/lumen/x50/projector/IrisLight.java src/org/lumen/x50/projector/UnitLaserTables.java
+boost              src/org/lumen/x50/projector/BoostGmpf.java src/org/lumen/x50/projector/BoostHal.java src/org/lumen/x50/projector/X50BoostRows.java
+high-altitude      src/org/lumen/x50/projector/AltitudeGmpf.java src/org/lumen/x50/projector/AltitudeHal.java src/org/lumen/x50/projector/X50AltitudeRows.java
+lens-memory        src/org/lumen/x50/projector/LensMemory*.java src/org/lumen/x50/projector/LensRecall.java src/org/lumen/projector/lens/LensSnapshot.java
+pan-tilt           src/org/lumen/x50/projector/PanTilt*.java
+zoom               src/org/lumen/x50/projector/ZoomGmpf.java src/org/lumen/x50/projector/ZoomHal.java
+rotation           src/org/lumen/x50/projector/RotationGmpf.java src/org/lumen/x50/projector/RotationHal.java

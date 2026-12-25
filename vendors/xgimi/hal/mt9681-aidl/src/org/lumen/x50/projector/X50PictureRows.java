@@ -75,7 +75,7 @@ final class X50PictureRows extends X50Rows {
      * The option "Allow lowering brightness at F5.5 and F7" (IrisLight): with the light level and the iris of this
      * model's stock, where Mt9681Features offers it (an iris with f/5.5 and f/7 and a laser table read at both).
      */
-    boolean irisLight() { return features.contains(FeatureId.PICTURE_IRIS_LIGHT) && lamp() && iris(); }
+    boolean irisLight() { return env.narrow != null && features.contains(FeatureId.PICTURE_IRIS_LIGHT) && lamp() && iris(); }
 
     /** A light row of the profile that this model's stock has too (StockLight). */
     private boolean stock(FeatureId row) { return features.contains(row) && env.light != null && env.light.has(row); }
@@ -166,12 +166,12 @@ final class X50PictureRows extends X50Rows {
             x.put(FeatureId.PICTURE_IRIS, irisToken(v));
             // the option on at f/5.5 or f/7: the user's narrow level (the stored level read above is not what the light
             // does) and the top level there, never above the stock light (IrisLight.top)
-            if (irisLight() && IrisLight.on() && IrisLight.free(hal, v)) {
-                x.number(FeatureId.LAMP, IrisLight.shown(v));
-                x.top(FeatureId.LAMP, IrisLight.top(v));
+            if (irisLight() && env.narrow.on() && env.narrow.free(hal, v)) {
+                x.number(FeatureId.LAMP, env.narrow.shown(v));
+                x.top(FeatureId.LAMP, env.narrow.top(v));
             }
         });
-        if (irisLight()) b.on(FeatureId.PICTURE_IRIS_LIGHT, IrisLight.on());
+        if (irisLight()) b.on(FeatureId.PICTURE_IRIS_LIGHT, env.narrow.on());
         irisLock = null;
         mode = null;
         dolby = null;
@@ -191,22 +191,6 @@ final class X50PictureRows extends X50Rows {
                     else x.number(FeatureId.PICTURE_BLACK_TUNING, Sequences.blackTuningRead(hal));
                 }
             });
-        }
-    }
-
-    /**
-     * Stock BrightnessCell.startBoostMode / exitBoostMode refusals, in its order: 3D on (PictureManager.get3dMode() != 1,
-     * three_d_not_image_mode), then, switching on only, an IMAX video (isImaxVideoPlaying, imax_enhanced_dont_support).
-     * A failed read skips its rule, as the 3D refusal list does.
-     */
-    private String boostRefusal(boolean on) {
-        ThreeDMode m = env.threeD == null ? null : X50ThreeD.read(env.threeD);
-        if (m != null && m.on()) return R_BOOST_3D;
-        if (!on) return null;
-        try {
-            return hal.imaxVideoPlaying() ? R_BOOST_IMAX : null;
-        } catch (Exception e) {
-            return null;
         }
     }
 
@@ -423,20 +407,13 @@ final class X50PictureRows extends X50Rows {
                 int v = Integer.parseInt(value.trim());
                 if (v < Hal.LIGHT_MIN || v > Hal.LIGHT_MAX) throw new IllegalArgumentException("lamp " + v);
                 int irisNow = iris() ? hal.irisLevel() : -1;
-                boolean free = irisLight() && IrisLight.on() && IrisLight.free(hal, irisNow);   // the user's option
+                boolean free = irisLight() && env.narrow.on() && env.narrow.free(hal, irisNow);   // the user's option
                 String held = iris() && !free ? IrisRule.heldNote(irisToken(irisNow)) : null;
                 if (held != null) return Result.refused(held, readNow());
-                if (free) v = Math.min(v, IrisLight.top(irisNow));              // never above the stock light there
-                int back = free ? IrisLight.lightSend(hal, v, boost()) : Sequences.lightSend(hal, v, boost());
+                if (free) v = Math.min(v, env.narrow.top(irisNow));              // never above the stock light there
+                int back = free ? env.narrow.lightSend(hal, v, boost()) : Sequences.lightSend(hal, v, boost());
                 if (back == Hal.LIGHT_BOOST) return Result.refused(R_BOOST, readNow());
                 return check(back == v);
-            }
-            case BOOST: {                                                 // stock BrightnessCell, version 2
-                if (!boostRow()) return Result.refused(R_UNAVAILABLE, readNow());
-                boolean want = onOff(value);
-                String refusal = boostRefusal(want);
-                if (refusal != null) return Result.refused(refusal, readNow());
-                return check(Sequences.boostSet(hal, want, host::pause) == want);
             }
             case PICTURE_BLACK_TUNING: {                                  // stock VibrantCorrectDialog
                 if (!blackTuning()) return Result.refused(R_UNAVAILABLE, readNow());
@@ -455,11 +432,11 @@ final class X50PictureRows extends X50Rows {
                 }
                 String no = Sequences.irisRefusal(hal.pictureMode(), v, env.light);
                 if (no != null) return Result.refused(no, readNow());
-                return check((irisLight() ? IrisLight.irisSend(hal, v, boost()) : Sequences.irisSend(hal, v)) == v);
+                return check((irisLight() ? env.narrow.irisSend(hal, v, boost()) : Sequences.irisSend(hal, v)) == v);
             }
             case PICTURE_IRIS_LIGHT: {
                 if (!irisLight()) return Result.refused(R_UNAVAILABLE, readNow());
-                return check(IrisLight.optionSet(hal, onOff(value), boost()));
+                return check(env.narrow.optionSet(hal, onOff(value), boost()));
             }
             case PICTURE_MODE: {
                 if (CustomModes.value(value) != null) return null;         // a user mode: X50CustomRows

@@ -86,7 +86,7 @@ final class StockLight {
     List<String> irisTokens() { return iris; }
 
     /** The iris has f/5.5 and f/7, the stops at which the vendor forces the light level 10. */
-    private boolean narrowIris() { return iris.contains(X50MenuTokens.irisToken(IrisLight.F5_5)) && iris.contains(X50MenuTokens.irisToken(IrisLight.F7)); }
+    private boolean narrowIris() { return iris.contains(X50MenuTokens.irisToken(Sequences.IRIS_F5_5)) && iris.contains(X50MenuTokens.irisToken(Sequences.IRIS_F7)); }
 
     /** Whether the light level at f/5.5 and f/7 can be given back to the user, on a unit whose laser tables can be read. */
     boolean narrowLight() { return !lumensModes.isEmpty(); }

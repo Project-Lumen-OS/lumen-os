@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the page of the stored lens positions (LensMemoryActivity), the part lens-memory -->
+<resources>
+    <string name="lm_save">Ағымдағы күйді сақтау</string>
+    <string name="lm_default_name">Күй %1$d</string>
+    <string name="lm_name_title">Күйдің атауы</string>
+    <string name="lm_empty">Сақталған күйлер әлі жоқ</string>
+    <string name="lm_go">Объективті осында жылжыту</string>
+    <string name="lm_rename">Атауын өзгерту</string>
+    <string name="lm_update">Ағымдағы күйді осында сақтау</string>
+    <string name="lm_delete">Жою</string>
+    <string name="lm_saved">Сақталды</string>
+    <string name="lm_name_empty">Атауын жазыңыз</string>
+    <string name="lm_name_taken">Бұл атау бар</string>
+    <string name="lm_failed">Проектор мұны орындамады</string>
+    <string name="lm_with_autofocus">Проектор жылжытуды автофокуспен өзі аяқтады</string>
+    <string name="lm_full">Тағы бір күйге орын жоқ. Алдымен біреуін жойыңыз.</string>
+</resources>

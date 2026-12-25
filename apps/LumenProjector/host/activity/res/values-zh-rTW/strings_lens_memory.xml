@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the page of the stored lens positions (LensMemoryActivity), the part lens-memory -->
+<resources>
+    <string name="lm_save">儲存目前位置</string>
+    <string name="lm_default_name">位置 %1$d</string>
+    <string name="lm_name_title">位置名稱</string>
+    <string name="lm_empty">尚無已儲存的位置</string>
+    <string name="lm_go">移動鏡頭到此位置</string>
+    <string name="lm_rename">重新命名</string>
+    <string name="lm_update">將目前位置儲存到此</string>
+    <string name="lm_delete">刪除</string>
+    <string name="lm_saved">已儲存</string>
+    <string name="lm_name_empty">請輸入名稱</string>
+    <string name="lm_name_taken">名稱已存在</string>
+    <string name="lm_failed">投影機未執行</string>
+    <string name="lm_with_autofocus">投影機已自行完成移動，並進行了自動對焦</string>
+    <string name="lm_full">沒有空間儲存更多位置，請先刪除一個</string>
+</resources>

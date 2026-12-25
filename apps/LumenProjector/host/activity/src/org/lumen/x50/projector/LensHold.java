@@ -30,7 +30,7 @@ final class LensHold {
     static final long FINE_GAP_MS = 150;
     static final long FINE_SETTLE_MS = 300;
 
-    private final Hal h;
+    private final ZoomHal h;
     /** Its ways are the setTiltShiftMove types. */
     private final HeldMotor motor;
     private boolean prepared;
@@ -40,7 +40,7 @@ final class LensHold {
     /** A fine press went out since the last setTiltShiftCompensation. */
     private boolean nudged;
 
-    LensHold(Hal h) {
+    LensHold(ZoomHal h) {
         this.h = h;
         this.motor = new HeldMotor(new HeldMotor.Drive() {
             @Override public void start(int type) throws Exception { refused = !h.shiftMove(type); }

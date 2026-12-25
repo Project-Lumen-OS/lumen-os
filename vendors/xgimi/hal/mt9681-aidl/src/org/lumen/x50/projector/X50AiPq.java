@@ -128,7 +128,7 @@ final class X50AiPq {
             if (PictureHolds.rbe3d().active()) logHold("rainbow reduction in 3d", () -> PictureHoldTable.lookRbe(X50ThreeD.read(g), g, g, g, g));
             if (PictureHolds.frame3d().owes()) logHold("original frame in 3d", () -> PictureHoldTable.lookFrame(X50ThreeD.read(g), g));
             logHold("contrast hold", () -> PictureHolds.hold().checkAll(PictureHoldTable.table(g, g, g, g)));
-            logHold("iris light hold", () -> IrisLight.check(g, StockLight.boost(App.bootModel())));
+            logHold("iris light hold", () -> PictureChecks.narrow(g, StockLight.boost(App.bootModel())));
         }, ms);
     }
 

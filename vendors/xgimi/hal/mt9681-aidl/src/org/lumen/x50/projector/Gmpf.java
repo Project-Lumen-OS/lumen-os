@@ -68,6 +68,10 @@ import org.lumen.projector.geometry.Placement;
  * setGmTvCallback with the process's one IGmTvCallback object ({@link #tvCallbackSet}) and the AI scenes 10..17 through
  * 33 ({@link #aiSceneSet}); its reads are the menu's 34, 78, DisplayManager 5, 10 and 24.
  *
+ * The calls of an optional part (ModelPart) are in a client of that part, a subclass of this one that is in an app only with the part: SerialGmpf,
+ * UniformityGmpf, DarkSceneGmpf, AltitudeGmpf, BoostGmpf, ZoomGmpf, LensMemoryGmpf, PanTiltGmpf, RotationGmpf. They send members of {@link GmpfCall}
+ * like this class, with the same guards, and the allow list stays one for all.
+ *
  * Guard: before the first call on an interface getInterfaceVersion must be 1 and getInterfaceHash a hash the model's
  * rule accepts (org.lumen.hal.GmpfHash: the X50 v1.2.64 hash on any firmware, the v1.2.54 hash only on v1.2.54, whose
  * table devices/g0111/research/aidl_codes_v1254.tsv is v1.2.64's without DisplayManager 217..223, every call of this
@@ -77,9 +81,8 @@ import org.lumen.projector.geometry.Placement;
  * is the shared org.lumen.hal.AidlTransport (apps/core/lumen-hal, the same code this class held); this class keeps the
  * allow list (Call), the fixed values and the parcel layouts.
  */
-final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, LightHal, SleepHal, PictureHal, ProPictureHal,
-        ColorHal, PanTiltHal, ThreeDHal, SoundHal, CecHal, GeometryHal, LensMemoryHal,
-        CustomPictureHal, UniformityHal, CaptureHal, DimHal {
+class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, LightHal, SleepHal, PictureHal, ProPictureHal,
+        ColorHal, ThreeDHal, SoundHal, CecHal, GeometryHal, CustomPictureHal, CaptureHal, DimHal {
     private static final String TAG = "LumenProj";
 
     Gmpf() {
@@ -157,7 +160,7 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         if (!StockLight.has(m, row)) throw new IllegalStateException(what + " refused on model " + m + " (StockLight)");
     }
 
-    private static void boostGuard(String what) {
+    static void boostGuard(String what) {
         String m = App.bootModel();
         if (!StockLight.boost(m)) throw new IllegalStateException(what + " refused on model " + m + " (no Boost)");
     }
@@ -176,19 +179,6 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         } finally {
             X50CoreLight.userChanged();                     // also after a bad answer: the vendor may have taken it
         }
-    }
-
-    /** The stock Boost switch (151): 1 on, 0 off, where the model's stock has the Boost (StockLight). */
-    @Override public boolean lensDispModeSet(int mode) throws RemoteException {
-        boostGuard("lensDispModeSet");
-        if (mode != Hal.LENS_DISP_BOOST && mode != Hal.LENS_DISP_NORMAL) throw new IllegalArgumentException("lens disp " + mode);
-        return call(GmpfCall.SET_LENS_DISP_MODE, p -> p.writeInt(mode), Parcel::readBoolean);
-    }
-
-    /** The IMAX rule of the stock Boost (127), read only where the model has the Boost. */
-    @Override public boolean imaxVideoPlaying() throws RemoteException {
-        boostGuard("imaxVideoPlaying");
-        return call(GmpfCall.IS_IMAX_VIDEO_PLAYING, null, Parcel::readBoolean);
     }
 
     /**
@@ -289,33 +279,6 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         };
     }
 
-    // ---------------------------------------------------------------- t20 zoom and lens shift (Zoom, LensHold)
-    @Override public int zoomStart() throws RemoteException {
-        return call(GmpfCall.ZOOM_START, p -> p.writeInt(Hal.ZOOM_CODE), Parcel::readInt);
-    }
-
-    @Override public int zoomFinish() throws RemoteException {
-        return call(GmpfCall.ZOOM_FINISH, p -> p.writeInt(Hal.ZOOM_CODE), Parcel::readInt);
-    }
-
-    /**
-     * 97 getZoomStepRange(out st_ZoomStepRange): reply = int, then the out parcelable (int non-null, int size,
-     * zoomInOpticalMinNum, zoomOutOpticalMaxNum, zoomInDigtalMinNum, zoomOutDigtalMaxNum), as the stock gmpf Java proxy.
-     */
-    @Override public int[] zoomRange() throws RemoteException {
-        return call(GmpfCall.GET_ZOOM_STEP_RANGE, null, p -> readInts(p, "st_ZoomStepRange", 4));
-    }
-
-    /** 98 getCurrentZoomStep2(out st_ZoomStep): int, then (zoomOpticalstep, zoomDigtalstep). */
-    @Override public int[] zoomStep() throws RemoteException {
-        return call(GmpfCall.GET_CURRENT_ZOOM_STEP2, null, p -> readInts(p, "st_ZoomStep", 2));
-    }
-
-    /** 190 GetCurrentZoomLimitStep(out st_ZoomStep): int, then (zoomOpticalstep = the limit position, zoomDigtalstep). */
-    @Override public int[] zoomLimitStep() throws RemoteException {
-        return call(GmpfCall.GET_CURRENT_ZOOM_LIMIT_STEP, null, p -> readInts(p, "st_ZoomStep", 2));
-    }
-
     /** {ret, field...}: the int return, then an out parcelable of n int fields (a longer, newer one is skipped by size). */
     static int[] readInts(Parcel p, String what, int n) {
         int[] v = new int[n + 1];
@@ -329,90 +292,11 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         return v;
     }
 
-    @Override public int zoomOptical(int step) throws RemoteException {
-        return call(GmpfCall.SET_OPTICAL_ZOOM_STEP, p -> p.writeInt(step), Parcel::readInt);
-    }
-
-    @Override public int zoomDigital(int step) throws RemoteException {
-        return call(GmpfCall.SET_DIGITAL_ZOOM_STEP, p -> p.writeInt(step), Parcel::readInt);
-    }
-
-    @Override public int zoomLimit(int step) throws RemoteException {
-        return call(GmpfCall.SET_OPTICAL_ZOOM_LIMIT_STEP, p -> p.writeInt(step), Parcel::readInt);
-    }
-
-    @Override public int zoomQuery(int q) throws RemoteException {
-        if (q != Hal.ZOOM_Q_END && q != Hal.ZOOM_Q_LIMIT_STEPS && q != Hal.ZOOM_Q_LIMIT_END && q != Hal.ZOOM_Q_START) {
-            throw new IllegalArgumentException("zoomControl read " + q + " is not a stock read (11, 12, 13, 18)");
-        }
-        final int steps = q == Hal.ZOOM_Q_START ? 1 : 10;
-        return call(GmpfCall.ZOOM_CONTROL, p -> { p.writeInt(q); p.writeInt(steps); }, Parcel::readInt);
-    }
-
     @Override public boolean kstPrepare(boolean enter, int type) throws RemoteException {
         if (type != Hal.PREPARE_ZOOM && type != Hal.PREPARE_SHIFT && type != GeometryHal.PREPARE_KEYSTONE) {
             throw new IllegalArgumentException("setKstPrepare type " + type);
         }
         return call(GmpfCall.SET_KST_PREPARE, p -> { p.writeBoolean(enter); p.writeInt(type); }, Parcel::readBoolean);
-    }
-
-    @Override public void zoomAutoFocus() throws RemoteException {
-        call(GmpfCall.AUTO_FOCUS, p -> p.writeByte((byte) Hal.AF_AFTER_ZOOM), p -> null);
-    }
-
-    @Override public int shiftProMode() throws RemoteException {
-        return call(GmpfCall.GET_SHIFT_PROFESSIONAL_MODE, null, Parcel::readInt);
-    }
-
-    @Override public boolean shiftMove(int type) throws RemoteException {
-        if (type < Hal.SHIFT_UP || type > Hal.SHIFT_STOP) throw new IllegalArgumentException("setTiltShiftMove type " + type);
-        return call(GmpfCall.SET_TILT_SHIFT_MOVE, p -> { p.writeInt(type); p.writeFloat(0f); }, Parcel::readBoolean);
-    }
-
-    @Override public boolean shiftSteps(int type, int steps) throws RemoteException {
-        if (type < Hal.SHIFT_STEPS_UP || type > Hal.SHIFT_STEPS_RIGHT || steps != Hal.SHIFT_FINE_STEPS) {
-            throw new IllegalArgumentException("setTiltShiftMove steps " + type + ", " + steps);
-        }
-        return call(GmpfCall.SET_TILT_SHIFT_MOVE, p -> { p.writeInt(type); p.writeFloat(steps); }, Parcel::readBoolean);
-    }
-
-    @Override public boolean shiftAim(int type, int hall) throws RemoteException {
-        if ((type != Hal.SHIFT_AIM_H && type != Hal.SHIFT_AIM_V) || hall < Hal.HALL_MIN || hall > Hal.HALL_MAX) {
-            throw new IllegalArgumentException("setTiltShiftMove aim " + type + ", " + hall);
-        }
-        return call(GmpfCall.SET_TILT_SHIFT_MOVE, p -> { p.writeInt(type); p.writeFloat(hall); }, Parcel::readBoolean);
-    }
-
-    @Override public String shiftHalls() throws RemoteException {
-        return call(GmpfCall.GET_TILT_SHIFT_CUR_POSITION_INFO, null, Parcel::readString);
-    }
-
-    @Override public boolean shiftCompensation() throws RemoteException {
-        return call(GmpfCall.SET_TILT_SHIFT_COMPENSATION, null, Parcel::readBoolean);
-    }
-
-    @Override public boolean shiftKstAlgInfo() throws RemoteException {
-        return call(GmpfCall.SET_TILT_SHIFT_KST_ALG_INFO, null, Parcel::readBoolean);
-    }
-
-    /** The flag sits at ProjectorFocusManager 112, or 107 on the firmware whose table has no lens memory before it. */
-    @Override public void shiftPage(boolean on) throws RemoteException {
-        if (GmpfFirmware.SHIFT_PAGE_107.on(guardedHash(GmpfIface.FOCUS))) {
-            call(GmpfCall.GET_UITILT_SHIFT_SWITH_STATUS_V125, p -> p.writeBoolean(on), p -> null);
-            return;
-        }
-        firmwareGuard(null, GmpfFirmware.SHIFT_PAGE, GmpfIface.FOCUS, "shiftPage");
-        call(GmpfCall.GET_UITILT_SHIFT_SWITH_STATUS, p -> p.writeBoolean(on), p -> null);
-    }
-
-    @Override public String shiftPosition(int orientation) throws RemoteException {
-        if (orientation != 0 && orientation != 1) throw new IllegalArgumentException("getTiltShiftMovePositionPercentage " + orientation);
-        return call(GmpfCall.GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE, p -> p.writeInt(orientation), Parcel::readString);
-    }
-
-    @Override public boolean shiftMoving(int orientation) throws RemoteException {
-        if (orientation != 0 && orientation != 1) throw new IllegalArgumentException("getTiltShiftMoveStatus " + orientation);
-        return call(GmpfCall.GET_TILT_SHIFT_MOVE_STATUS, p -> p.writeInt(orientation), Parcel::readBoolean);
     }
 
     @Override public boolean pushPullScreenState(int state) throws RemoteException {
@@ -529,7 +413,7 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
      * this model's stock has the row (ModelMenu, no row = a signal panel read) and the hash the guard accepted for the
      * interface is one of the row's firmwares, so a v1.3.38 call never reaches a v1.2.64 vendor.
      */
-    private void firmwareGuard(FeatureId row, GmpfFirmware f, GmpfIface i, String what) throws RemoteException {
+    final void firmwareGuard(FeatureId row, GmpfFirmware f, GmpfIface i, String what) throws RemoteException {
         if (row != null) extraGuard(row, what);
         String h = guardedHash(i);
         if (!f.on(h)) throw new IllegalStateException(what + " refused: gmpf hash " + h + " has no " + f);
@@ -544,103 +428,6 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         firmwareGuard(FeatureId.PICTURE_DB_LEVEL, GmpfFirmware.DYNAMIC_BLACK_LEVEL, GmpfIface.DISPLAY, "dynamicBlackLevelSet");
         if (level != Hal.DYNAMIC_BLACK_LOW && level != Hal.DYNAMIC_BLACK_HIGH) throw new IllegalArgumentException("level " + level);
         return call(GmpfCall.SET_DYNAMIC_BLACK_LEVEL, p -> p.writeInt(level), Parcel::readBoolean);
-    }
-
-    @Override public int subtitleMaskReset() throws RemoteException {
-        firmwareGuard(FeatureId.PICTURE_DB_RESET, GmpfFirmware.SUBTITLE_MASK, GmpfIface.DISPLAY, "subtitleMaskReset");
-        return call(GmpfCall.RESET_DYNAMIC_BLACK_SUBTITLE_REGION, null, Parcel::readInt);
-    }
-
-    /** DisplayManager 233: save one subtitle mask (SubtitleMask.TOP / BOTTOM, a normalized rectangle), true = 0. */
-    boolean subtitleMaskSet(int region, int[] rect) throws RemoteException {
-        firmwareGuard(SubtitleMask.row(region), GmpfFirmware.SUBTITLE_MASK, GmpfIface.DISPLAY, "subtitleMaskSet");
-        int[] w = SubtitleMask.setWords(region, rect);
-        return call(GmpfCall.SET_DYNAMIC_BLACK_SUBTITLE_REGION, p -> { for (int x : w) p.writeInt(x); },
-                p -> p.readInt() == 0);
-    }
-
-    /**
-     * DisplayManager 234: the saved mask of a region as {x1, y1, x2, y2}, null when none is saved (1) or the read
-     * failed (stock DynamicBlackSubtitleRegionBridge.getRegion: SUCCESS 0 only).
-     */
-    int[] subtitleMask(int region) throws RemoteException {
-        firmwareGuard(SubtitleMask.row(region), GmpfFirmware.SUBTITLE_MASK, GmpfIface.DISPLAY, "subtitleMask");
-        return call(GmpfCall.GET_DYNAMIC_BLACK_SUBTITLE_REGION, p -> { p.writeInt(region); p.writeInt(SubtitleMask.POINTS); },
-                p -> {
-                    int r = p.readInt();
-                    int n = p.readInt();
-                    int[] out = new int[2 * SubtitleMask.POINTS];
-                    for (int k = 0; k < n && k < SubtitleMask.POINTS; k++) {
-                        if (p.readInt() == 0) return null;                 // a null element
-                        int start = p.dataPosition(), size = p.readInt();
-                        out[2 * k] = p.readInt();
-                        out[2 * k + 1] = p.readInt();
-                        p.setDataPosition(start + size);
-                    }
-                    return r == 0 && n == SubtitleMask.POINTS ? SubtitleMask.normalized(out) : null;
-                });
-    }
-
-    // ---------------------------------------------------------------- x50-1338-menu2: the colour uniformity adjustment
-    // DisplayManager 217..223 (ColorUniformity: the parcels as DisplayManagerWrapper sends them), each behind
-    // firmwareGuard: the X50 v1.2.64 and v1.3.38 and the TITAN v1.2.99 hashes have them, the X50 v1.2.54 has not
-
-    private void uniformityGuard(String what) throws RemoteException {
-        firmwareGuard(FeatureId.KEYSTONE_COLOR_UNIFORMITY, GmpfFirmware.COLOR_UNIFORMITY, GmpfIface.DISPLAY, what);
-    }
-
-    private static ColorUniformity.Reader reader(Parcel p) { return new ColorUniformity.Reader(p::readInt); }
-
-    private static void words(Parcel p, int[] w) { for (int x : w) p.writeInt(x); }
-
-    @Override public int[] uniformityInfo() throws RemoteException {
-        uniformityGuard("uniformityInfo");
-        return call(GmpfCall.GET_USER_COLOR_UNIFORMITY_INFO, null, p -> ColorUniformity.info(reader(p)));
-    }
-
-    @Override public int[] uniformityCell(int mode, int row, int col) throws RemoteException {
-        uniformityGuard("uniformityCell");
-        return call(GmpfCall.GET_USER_COLOR_UNIFORMITY_CELL, p -> { p.writeInt(mode); p.writeInt(row); p.writeInt(col); },
-                p -> ColorUniformity.cell(reader(p)));
-    }
-
-    @Override public boolean uniformityCellSet(int mode, int row, int col, int[] rgb) throws RemoteException {
-        uniformityGuard("uniformityCellSet");
-        int[] w = ColorUniformity.cellWords(mode, row, col, rgb);
-        return call(GmpfCall.SET_USER_COLOR_UNIFORMITY_CELL, p -> words(p, w), p -> p.readInt() == 0);
-    }
-
-    @Override public ColorUniformity.Grid uniformityGrid(int mode) throws RemoteException {
-        uniformityGuard("uniformityGrid");
-        return call(GmpfCall.GET_USER_COLOR_UNIFORMITY_GRID, p -> p.writeInt(mode), p -> ColorUniformity.grid(reader(p)));
-    }
-
-    @Override public boolean uniformityGridSet(int mode, int[][] values) throws RemoteException {
-        uniformityGuard("uniformityGridSet");
-        int[] w = ColorUniformity.gridWords(mode, values);
-        return call(GmpfCall.SET_USER_COLOR_UNIFORMITY_GRID, p -> words(p, w), p -> p.readInt() == 0);
-    }
-
-    @Override public int uniformityMode(int mode) throws RemoteException {
-        uniformityGuard("uniformityMode");
-        return call(GmpfCall.SWITCH_USER_COLOR_UNIFORMITY_MODE, p -> p.writeInt(mode), Parcel::readInt);
-    }
-
-    @Override public int uniformityReset(int mode, int scope) throws RemoteException {
-        uniformityGuard("uniformityReset");
-        return call(GmpfCall.RESET_USER_COLOR_UNIFORMITY, p -> { p.writeInt(mode); p.writeInt(scope); }, Parcel::readInt);
-    }
-
-    /** DisplayManager 207 (stock GmTrapzoidUtils.isTrapzoid, the colour uniformity entry): a read, every X50 firmware. */
-    @Override public boolean[] keystoneAdjusted(int kstMode) throws RemoteException {
-        firmwareGuard(null, GmpfFirmware.KEYSTONE_ADJUSTED, GmpfIface.DISPLAY, "keystoneAdjusted");
-        return call(GmpfCall.IS_KEYSTONE_ADJUSTED, p -> p.writeInt(kstMode), p -> ColorUniformity.adjusted(reader(p)));
-    }
-
-    /** DisplayManager 57: disp_width and disp_height of the OutputTimingInfo (the fields after user_timing_idx). */
-    @Override public int[] outputSize() throws RemoteException {
-        int[] v = outputTiming();
-        return new int[]{v[2], v[3]};
     }
 
     /**
@@ -867,26 +654,6 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         return call(GmpfCall.GET_SYSTEM_TEMPERATURE, null, Parcel::readByte);
     }
 
-    @Override public boolean highAltitude() throws RemoteException {
-        extraGuard(FeatureId.SETTINGS_HIGH_ALTITUDE, "highAltitude");
-        return call(GmpfCall.GET_HIGH_ALTITUDE_MODE, null, Parcel::readBoolean);
-    }
-
-    @Override public boolean highAltitudeSet(boolean on) throws RemoteException {
-        extraGuard(FeatureId.SETTINGS_HIGH_ALTITUDE, "highAltitudeSet");
-        return call(GmpfCall.SET_HIGH_ALTITUDE_MODE, p -> p.writeBoolean(on), Parcel::readBoolean);
-    }
-
-    @Override public boolean serialOn() throws RemoteException {
-        extraGuard(FeatureId.SERIAL_SWITCH, "serialOn");
-        return call(GmpfCall.GET_CONSOLE_ENABLE, null, Parcel::readBoolean);
-    }
-
-    @Override public boolean serialOnSet(boolean on) throws RemoteException {
-        extraGuard(FeatureId.SERIAL_SWITCH, "serialOnSet");
-        return call(GmpfCall.SET_CONSOLE_ENABLE, p -> p.writeBoolean(on), Parcel::readBoolean);
-    }
-
     /**
      * SystemManager 206 getMachineUsageTime(1): the projector's minutes of use, read only (Settings > About, App), as
      * stock newsettings SysInfoRepository.getDeviceUsedTime.
@@ -907,51 +674,6 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
     String dlpImageVersion() throws RemoteException {
         return call(GmpfCall.GET_DLP_IMAGE_VERSION, null, Parcel::readString);
     }
-
-    @Override public String serialId() throws RemoteException {
-        extraGuard(FeatureId.SERIAL_SWITCH, "serialId");
-        return call(GmpfCall.GET_CONSOLE_ID, null, Parcel::readString);
-    }
-
-    @Override public boolean serialIdSet(String group, int number) throws RemoteException {
-        extraGuard(FeatureId.SERIAL_SWITCH, "serialIdSet");
-        if (!SerialId.valid(group, number)) throw new IllegalArgumentException("console id " + group + "," + number);
-        return call(GmpfCall.SET_CONSOLE_ID, p -> { p.writeString(group); p.writeInt(number); }, Parcel::readBoolean);
-    }
-
-    @Override public boolean serialFlag(SerialFlag flag) throws RemoteException {
-        extraGuard(FeatureId.SERIAL_SWITCH, "serialFlag");
-        switch (flag) {
-            case ACK_GROUP: return call(GmpfCall.GET_CONSOLE_GROUP_ACK_ENABLE, null, Parcel::readBoolean);
-            case ACK_ALL: return call(GmpfCall.GET_CONSOLE_ALL_ACK_ENABLE, null, Parcel::readBoolean);
-            default: return call(GmpfCall.GET_CONSOLE_SERIES_HOST, null, Parcel::readBoolean);
-        }
-    }
-
-    @Override public boolean serialFlagSet(SerialFlag flag, boolean on) throws RemoteException {
-        extraGuard(FeatureId.SERIAL_SWITCH, "serialFlagSet");
-        switch (flag) {
-            case ACK_GROUP: return call(GmpfCall.SET_CONSOLE_GROUP_ACK_ENABLE, p -> p.writeBoolean(on), Parcel::readBoolean);
-            case ACK_ALL: return call(GmpfCall.SET_CONSOLE_ALL_ACK_ENABLE, p -> p.writeBoolean(on), Parcel::readBoolean);
-            default: return call(GmpfCall.SET_CONSOLE_SERIES_HOST, p -> p.writeBoolean(on), Parcel::readBoolean);
-        }
-    }
-
-    @Override public boolean serialSync(int cmd, int value) throws RemoteException {
-        extraGuard(FeatureId.SERIAL_SWITCH, "serialSync");
-        return call(GmpfCall.SET_CONSOLE_CMD, p -> { p.writeInt(cmd); p.writeInt(value); }, Parcel::readBoolean);
-    }
-
-    /**
-     * SystemManager 1 setSystemCallback(cb), the stock SystemManagerService registration of newsettings: event 29 is the
-     * serial console's command (SerialPortControlRepository.observeRS232Listener). Once per vendor binder.
-     */
-    boolean systemCallbackSet(EventSink sink) throws RemoteException {
-        extraGuard(FeatureId.SERIAL_SWITCH, "systemCallbackSet");
-        return registerCallback(GmpfCall.SET_SYSTEM_CALLBACK, SYSTEM_CALLBACK, sink);
-    }
-
-    static final String SYSTEM_CALLBACK = "xgimi.hardware.gmpf.ISystemCallback";
 
     // ---------------------------------------------------------------- cec-core (CecHal): the stock HDMI-CEC page
     @Override public boolean cecWakeUp() throws RemoteException {
@@ -1147,7 +869,6 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         return t[3];
     }
 
-
     // ---------------------------------------------------------------- core-menu-x50game (GameHal), values fixed
     // Layouts as the stock proxies of com.xgimi.middle.jar (xgimi/hardware/gmpf/IGmTvManager, IGmAudioManager,
     // IDisplayManager Stub$Proxy); each method checks its arguments against the stock values before anything is sent.
@@ -1205,12 +926,12 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         return call(GmpfCall.SET_AISR_TYPE, p -> p.writeInt(on ? GameHal.AISR_ON : GameHal.AISR_OFF), Parcel::readBoolean);
     }
 
-    // ---------------------------------------------------------------- the family rows (PictureHal), RS30 head (PanTiltHal)
+    // ---------------------------------------------------------------- the family rows (PictureHal)
     /**
      * The family picture rows, the HDMI aspect ratio, the RS30's screen displacement and head only where ModelMenu names
      * the feature (ModelMenu.extras): on any other model these calls are refused here, before any transact, whoever asks.
      */
-    private static void extraGuard(FeatureId f, String what) {
+    static void extraGuard(FeatureId f, String what) {
         String m = App.bootModel();
         if (!ModelMenu.of(m).has(f)) throw new IllegalStateException(what + " refused on model " + m + " (" + f.id + ")");
     }
@@ -1670,18 +1391,6 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         return call(GmpfCall.SET_CUSTOMIZED_3D_LUT, p -> write(p, w), Parcel::readBoolean);
     }
 
-    @Override public int translate(int direction, boolean onlyCheck) throws RemoteException {
-        extraGuard(FeatureId.ZOOM_MOVE, "translate");
-        if (direction < PanTiltHal.UP || direction > PanTiltHal.RIGHT) throw new IllegalArgumentException("direction " + direction);
-        return call(GmpfCall.TRANSLATION_KST, p -> { p.writeInt(direction); p.writeBoolean(onlyCheck); }, Parcel::readInt);
-    }
-
-    @Override public boolean headMove(int cmd) throws RemoteException {
-        extraGuard(FeatureId.ZOOM_MOVE, "headMove");
-        if (cmd < PanTiltHal.HEAD_LEFT || cmd > PanTiltHal.HEAD_STOP_TILT) throw new IllegalArgumentException("head " + cmd);
-        return call(GmpfCall.PANTILT_ELECTRIC_MOVE, p -> { p.writeInt(cmd); p.writeFloat(0f); }, Parcel::readBoolean);
-    }
-
     @Override public boolean moveAk() throws RemoteException {
         return get(HalToggle.MOVE_AK);
     }
@@ -1773,7 +1482,7 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
     }
 
     /** the 57 read of {@link #userTiming} and {@link #dispSize}: {boolean, user_timing_idx, disp_width, disp_height} */
-    private int[] outputTiming() throws RemoteException {
+    final int[] outputTiming() throws RemoteException {
         return outputTiming(3);
     }
 
@@ -1950,83 +1659,6 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
 
     @Override public void eyeScreenBack() throws RemoteException {
         call(GmpfCall.SET_HUMAN_DETECT_SCREEN_ON_OFF, p -> p.writeBoolean(true), Parcel::readBoolean);
-    }
-
-    // ---------------------------------------------------------------- the manual geometry pages (GeometryHal; moveAk above)
-    /**
-     * 142 getScreenRotationInfo(out ScreenRotationInfo_st): reply = boolean, then the out parcelable (int non-null, int
-     * size, float minAng, maxAng, curAng, startAng; a longer one is skipped by its size). Null when the vendor says false.
-     */
-    @Override public float[] rotationInfo() throws RemoteException {
-        return call(GmpfCall.GET_SCREEN_ROTATION_INFO, null, p -> {
-            boolean ok = p.readBoolean();
-            if (p.readInt() == 0) return null;
-            int start = p.dataPosition();
-            int size = p.readInt();
-            if (size < 20) throw new IllegalStateException("ScreenRotationInfo_st of " + size + " bytes");
-            float[] v = {p.readFloat(), p.readFloat(), p.readFloat(), p.readFloat()};
-            p.setDataPosition(start + size);
-            return ok ? v : null;
-        });
-    }
-
-    /** 134 setScreenRotation(5 clockwise | 6 counter-clockwise, a multiple of 0.5 degree up to ROTATE_MAX). */
-    @Override public boolean rotate(int direction, float angle) throws RemoteException {
-        if (direction != GeometryHal.ROTATE_CLOCKWISE && direction != GeometryHal.ROTATE_COUNTER) {
-            throw new IllegalArgumentException("setScreenRotation direction " + direction);
-        }
-        float steps = angle / GeometryHal.ROTATE_STEP;
-        if (!(angle >= GeometryHal.ROTATE_STEP && angle <= GeometryHal.ROTATE_MAX) || steps != Math.round(steps)) {
-            throw new IllegalArgumentException("setScreenRotation angle " + angle);
-        }
-        return call(GmpfCall.SET_SCREEN_ROTATION, p -> { p.writeInt(direction); p.writeFloat(angle); }, Parcel::readBoolean);
-    }
-
-    // ---------------------------------------------------------------- the lens memory (LensMemoryHal)
-    // only on a gmpf hash whose firmware has the calls (GmpfFirmware.LENS_MEMORY: the X50, TITAN and RS30 Flagship
-    // tables, not the RS30 Ultra v1.2.5, the RS30 old line or the MIRA ones); where the row shows is the menu layer's
-    private static void lensId(String what, int id) {
-        if (id < LensMemoryHal.ID_MIN || id > LensMemoryHal.ID_MAX) throw new IllegalArgumentException(what + " id " + id);
-    }
-
-    private static void lensJson(String what, String json) {
-        if (json == null || json.length() > LensMemoryHal.JSON_MAX) throw new IllegalArgumentException(what + " text");
-    }
-
-    @Override public String lensList() throws RemoteException {
-        firmwareGuard(null, GmpfFirmware.LENS_MEMORY, GmpfIface.FOCUS, "lensList");
-        return call(GmpfCall.GET_NIMBLE_OPTICAL_POS_LIST, null, Parcel::readString);
-    }
-
-    @Override public String lensStatus() throws RemoteException {
-        firmwareGuard(null, GmpfFirmware.LENS_MEMORY, GmpfIface.FOCUS, "lensStatus");
-        return call(GmpfCall.GET_CUR_NIMBLE_OPTICAL_STATUS, null, Parcel::readString);
-    }
-
-    @Override public boolean lensCreate(int id, String json) throws RemoteException {
-        lensId("lensCreate", id);
-        firmwareGuard(null, GmpfFirmware.LENS_MEMORY, GmpfIface.FOCUS, "lensCreate");
-        lensJson("lensCreate", json);
-        return call(GmpfCall.CREATE_NIMBLE_OPTICAL_POS, p -> { p.writeInt(id); p.writeString(json); }, Parcel::readBoolean);
-    }
-
-    @Override public boolean lensUpdate(int id, String json) throws RemoteException {
-        lensId("lensUpdate", id);
-        firmwareGuard(null, GmpfFirmware.LENS_MEMORY, GmpfIface.FOCUS, "lensUpdate");
-        lensJson("lensUpdate", json);
-        return call(GmpfCall.UPDATE_NIMBLE_OPTICAL_POS, p -> { p.writeInt(id); p.writeString(json); }, Parcel::readBoolean);
-    }
-
-    @Override public boolean lensDelete(int id) throws RemoteException {
-        lensId("lensDelete", id);
-        firmwareGuard(null, GmpfFirmware.LENS_MEMORY, GmpfIface.FOCUS, "lensDelete");
-        return call(GmpfCall.DELETE_NIMBLE_OPTICAL_POS, p -> p.writeInt(id), Parcel::readBoolean);
-    }
-
-    @Override public boolean lensApply(int id) throws RemoteException {
-        lensId("lensApply", id);
-        firmwareGuard(null, GmpfFirmware.LENS_MEMORY, GmpfIface.FOCUS, "lensApply");
-        return call(GmpfCall.EXECUTE_NIMBLE_OPTICAL_POS, p -> p.writeInt(id), Parcel::readBoolean);
     }
 
     /** The call log shows a keystone grid as "corners" (81 points); the rest as the shared transport does. */

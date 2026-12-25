@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the page of the stored lens positions (LensMemoryActivity), the part lens-memory -->
+<resources>
+    <string name="lm_save">Save the current position</string>
+    <string name="lm_default_name">Position %1$d</string>
+    <string name="lm_name_title">Name of the position</string>
+    <string name="lm_empty">No saved positions yet</string>
+    <string name="lm_go">Move the lens here</string>
+    <string name="lm_rename">Rename</string>
+    <string name="lm_update">Save the current position here</string>
+    <string name="lm_delete">Delete</string>
+    <string name="lm_saved">Saved</string>
+    <string name="lm_name_empty">Type a name</string>
+    <string name="lm_name_taken">This name is already used</string>
+    <string name="lm_failed">The projector did not do it</string>
+    <string name="lm_with_autofocus">The projector finished the move itself, with autofocus</string>
+    <string name="lm_full">No place for one more position. Delete one first.</string>
+    <string name="lm_noaf_off">@string/lumen_restore_without_autofocus_off</string>
+    <string name="lm_noaf_on">@string/lumen_restore_without_autofocus_on</string>
+    <string name="lm_noaf_not_kept">@string/lumen_save_this_position_again_on</string>
+</resources>

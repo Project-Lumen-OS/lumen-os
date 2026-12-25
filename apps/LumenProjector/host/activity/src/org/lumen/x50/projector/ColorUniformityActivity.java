@@ -42,7 +42,7 @@ public final class ColorUniformityActivity extends ToolActivity {
         H = new Handler(t.getLooper());
     }
 
-    private static final Gmpf HAL = new Gmpf();
+    private static final UniformityGmpf HAL = new UniformityGmpf();
 
     private final ColorUniformityEditor editor = new ColorUniformityEditor(HAL);
     private boolean closed;

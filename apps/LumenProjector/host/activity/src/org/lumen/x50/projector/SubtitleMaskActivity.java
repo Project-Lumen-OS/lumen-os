@@ -31,7 +31,7 @@ import org.lumen.ui.theme.Ui;
  * ({@link SubtitleMask}), OK switches between resize and move, every change is saved (233) after 100 ms of quiet,
  * BACK (and the gear) closes it from every state, the last change saved. As stock, the menu is not seen while the
  * editor is up (hidesMenu) and is back on the same page and row after it. The key rules and the arithmetic are
- * SubtitleMask's, the calls go through Gmpf behind its firmware guard.
+ * SubtitleMask's, the calls go through DarkSceneGmpf behind the firmware guard.
  */
 public final class SubtitleMaskActivity extends ToolActivity {
     static final String EXTRA_REGION = "region";
@@ -49,7 +49,7 @@ public final class SubtitleMaskActivity extends ToolActivity {
         H = new Handler(t.getLooper());
     }
 
-    private static final Gmpf HAL = new Gmpf();
+    private static final DarkSceneGmpf HAL = new DarkSceneGmpf();
 
     private int region;
     private int[] rect;

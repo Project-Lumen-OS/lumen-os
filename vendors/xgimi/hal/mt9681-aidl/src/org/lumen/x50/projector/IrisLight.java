@@ -48,7 +48,7 @@ final class IrisLight {
     /** The option, the user's level for f/5.5 and f/7, the user's open iris level a narrow one replaced (0 = none). */
     static final String OPTION = "iris_light", NARROW = "iris_light_narrow", OPEN = "iris_light_open";
     /** f/5.5 and f/7 (GmTvManager 199 / 200 values), the narrow iris the option frees. */
-    static final int F5_5 = 55, F7 = 70;
+    static final int F5_5 = Sequences.IRIS_F5_5, F7 = Sequences.IRIS_F7;
     /** The fixed iris values that leave the light level free in stock: f/2.0, f/3.0, f/3.5 (single iris), f/4.0. */
     private static final int[] OPEN_IRIS = {20, 30, 35, 40};
     /** The stock default the vendor forces at a narrow stop: level 10, the last row of a table. */
@@ -290,4 +290,19 @@ final class IrisLight {
         if (Sequences.lightSend(h, open, boost) == open) put(OPEN, 0);
         return true;
     }
+
+    /** The same for the rows of the light (the part iris-light). */
+    static final NarrowLight LIGHT = new NarrowLight() {
+        @Override public boolean offer(String bootModel) { return IrisLight.offer(bootModel); }
+        @Override public boolean on() { return IrisLight.on(); }
+        @Override public boolean free(Hal h, int iris) throws Exception { return IrisLight.free(h, iris); }
+        @Override public int shown(int iris) { return IrisLight.shown(iris); }
+        @Override public int top(int iris) { return IrisLight.top(iris); }
+        @Override public int lightSend(Hal h, int level, boolean boost) throws Exception { return IrisLight.lightSend(h, level, boost); }
+        @Override public int irisSend(Hal h, int iris, boolean boost) throws Exception { return IrisLight.irisSend(h, iris, boost); }
+        @Override public boolean optionSet(Hal h, boolean want, boolean boost) throws Exception { return IrisLight.optionSet(h, want, boost); }
+        @Override public boolean holding() { return IrisLight.holding(); }
+        @Override public boolean narrow(int iris) { return IrisLight.narrow(iris); }
+        @Override public int check(Hal h, boolean boost) throws Exception { return IrisLight.check(h, boost); }
+    };
 }

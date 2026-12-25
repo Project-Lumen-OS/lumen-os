@@ -7,7 +7,8 @@
 //                    StereoRunTest: 3D from the pick to the end of its video
 //                    TileActionTest: when a tile of Lumen Home is not run; ManifestTest: what each app declares for the menu
 //                    ModelMenuTest: what the MT9681 projectors take from the tables of their model; StockTablesTest: the tables of each
-//                    of them against its finished menu
+//                    of them against its finished menu; PartsTest: the optional parts that the recipe of a family takes are the
+//                    ones that its class Parts names
 //                    game (core/game): the rules of the game mode against vendors that record their calls
 //                    picture: the picture modes of every model against its finished menu; panel: the menu rules of the three
 //                    gmpf families (HidlMenuRules, HbMenuGates, Play6MenuGates); audio: the rules of the sound settings
@@ -74,7 +75,7 @@ models {
 tasks.named<Test>("test") {
     dependsOn(models)
     lumen.fileProperty(this, "projector.models", ofModels)
-    lumen.readsTree(this, "devices", "vendors/xgimi/lines")
+    lumen.readsTree(this, "devices", "vendors/xgimi/lines", "apps/LumenProjector/host/activity.features")
 }
 
 // the tables of the MT9681 models
@@ -86,13 +87,15 @@ lumen.classes("main", listOf("apps/LumenProjector/host/activity/src", "apps/Lume
 val core = lumen.gsi.resolve("apps/LumenProjector/core")
 val host = lumen.gsi.resolve("apps/LumenProjector/host/activity")
 lumen.androidClasses(plain + core.resolve("src")
-    + host.resolve("src") + listOf("mt9681-aidl", "gmpf", "hidl-gmpf").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") },
+    + host.resolve("src") + listOf("mt9681-aidl", "gmpf", "hidl-gmpf").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") }
+    + lumen.gsi.resolve("vendors/xgimi/lines/x50/app/parts/src"),
     "org/lumen/projector/video/VideoCards.java", "org/lumen/projector/video/VideoFormat.java",
     "org/lumen/projector/eye/EyeKeys.java", "org/lumen/projector/power/LevelLoan.java",
     "org/lumen/projector/panel/PlacementRows.java", "org/lumen/projector/geometry/OwedStore.java", "org/lumen/x50/projector/PanelReceiver.java", "org/lumen/x50/projector/X50Serial.java",
     "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/X50KeySleep.java",
     "org/lumen/x50/projector/GeometryActivity.java", "org/lumen/x50/projector/Gmpf.java",
     "org/lumen/x50/projector/X50VoiceHost.java", "org/lumen/projector/home/HomeScreens.java", "org/lumen/projector/sys/AndroidBoot.java",
+    *listOf("AltitudeGmpf", "BoostGmpf", "ZoomGmpf").map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),
     "org/lumen/core/android/ModuleMenu.java")
 // the sensors of the MT9681 family, and the stock's choice between a sleep and a power off
 lumen.androidClasses(listOf(lumen.gsi.resolve("vendors/xgimi/hal/mt9681-aidl/src"), core.resolve("src")), "org/lumen/x50/projector/X50SensorReader.java",

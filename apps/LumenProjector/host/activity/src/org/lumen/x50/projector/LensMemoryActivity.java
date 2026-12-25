@@ -36,7 +36,7 @@ import org.lumen.ui.theme.Ui;
  * zoom.memory row: the first row saves where the lens is now under a typed name, every stored position is one row. OK
  * on a position asks what to do (move the lens there, rename, save the current position there, delete), as the stock
  * item menu (2026-12-04: the RS30 Flagships too, whose stock AgileWall app sends the same calls). Every vendor
- * call runs on the page's HAL thread through {@link LensMemory}; Gmpf refuses them on a gmpf hash whose firmware has not
+ * call runs on the page's HAL thread through {@link LensMemory}; LensMemoryGmpf refuses them on a gmpf hash whose firmware has not
  * the calls, and the page finishes at once on a model whose menu layer has no zoom.memory row or whose firmware has not.
  */
 public final class LensMemoryActivity extends android.app.Activity {
@@ -56,7 +56,7 @@ public final class LensMemoryActivity extends android.app.Activity {
 
     /** The page's list over the app's HAL client with the app's store of Lumen's own copies, one per process. */
     private static synchronized LensMemory mem(android.content.Context c) {
-        if (sMem == null) sMem = LensMemory.withCopies(new Gmpf(), store(c));
+        if (sMem == null) sMem = LensMemory.withCopies(new LensMemoryGmpf(), store(c));
         return sMem;
     }
 

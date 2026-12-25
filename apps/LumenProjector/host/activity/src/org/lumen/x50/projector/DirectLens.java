@@ -23,7 +23,7 @@ import org.lumen.projector.geometry.Way;
  * vendor's own end stops and the dial's bounds; every close step runs even when an earlier one failed.
  */
 final class DirectLens {
-    private final Hal h;
+    private final ZoomHal h;
     private final Zoom zoom;
     private final LensOpen screen;
     private final LensHold shift;
@@ -31,7 +31,7 @@ final class DirectLens {
     /** What the last run could not send (for the log), empty when everything went. */
     final java.util.ArrayList<String> problems = new java.util.ArrayList<>();
 
-    DirectLens(Hal h, Zoom zoom, LensOpen screen, LensHold shift, LensPulse.Sleeper sleep) {
+    DirectLens(ZoomHal h, Zoom zoom, LensOpen screen, LensHold shift, LensPulse.Sleeper sleep) {
         this.h = h;
         this.zoom = zoom;
         this.screen = screen;

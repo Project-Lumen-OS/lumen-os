@@ -24,12 +24,12 @@ final class LensFollow {
 
     interface Read<T> { T get() throws Exception; }
 
-    private final Hal h;
+    private final ZoomHal h;
     private LensSpot last = LensSpot.UNKNOWN;
     private boolean first = true, moved;
     private int left, still;
 
-    LensFollow(Hal h) { this.h = h; }
+    LensFollow(ZoomHal h) { this.h = h; }
 
     /** The page comes up: where the lens stood before is of no interest. */
     void open() {

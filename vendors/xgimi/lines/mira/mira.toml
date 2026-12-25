@@ -21,6 +21,7 @@ hal_codes = 'vendors/xgimi/lines/mira/research/aidl_codes_v131.tsv'
 phone_remote = '20500408 v2.5.4.8'
 
 [image]
+projector = 'mt9681-mira'
 flags = 'pub'
 budget = '3063230464'
 'word.ALLOWF' = 'vendors/xgimi/lines/mira/image/mira_blobs_allow.txt'

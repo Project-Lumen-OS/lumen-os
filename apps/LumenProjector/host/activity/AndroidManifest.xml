@@ -147,60 +147,6 @@
             android:taskAffinity="org.lumen.x50.projector.focus"
             android:theme="@style/MenuTheme" />
         <activity
-            android:name=".CornerActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTask"
-            android:taskAffinity="org.lumen.x50.projector.corner"
-            android:theme="@style/MenuTheme" />
-        <!-- t20: the stock zoom and lens shift screen (newsettings ZoomMoveWind), from the menu's zoom row -->
-        <activity
-            android:name=".LensActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTask"
-            android:taskAffinity="org.lumen.x50.projector.lens"
-            android:theme="@style/MenuTheme" />
-        <!-- rs30-menu: the RS30 screen displacement page with its pan-tilt head (newsettings move_only), from the menu's
-             zoom.move row; it finishes at once on any model whose ModelMenu does not name zoom.move -->
-        <activity
-            android:name=".MoveActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTask"
-            android:taskAffinity="org.lumen.x50.projector.move"
-            android:theme="@style/MenuTheme" />
-        <!-- rs30-parity-projection: the stock picture rotation page (RotateWind) and, on the X50 Ultra and Ultra Max,
-             the stock lens memory list (lens_memory), from the menu's keystone.rotation and zoom.memory rows -->
-        <activity
-            android:name=".RotateActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTask"
-            android:taskAffinity="org.lumen.x50.projector.rotate"
-            android:theme="@style/MenuTheme" />
-        <activity
-            android:name=".SubtitleMaskActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTask"
-            android:taskAffinity="org.lumen.x50.projector.subtitlemask"
-            android:theme="@style/MenuTheme" />
-        <activity
-            android:name=".ColorUniformityActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTask"
-            android:taskAffinity="org.lumen.x50.projector.coloruniformity"
-            android:theme="@style/MenuTheme" />
-        <activity
-            android:name=".LensMemoryActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTask"
-            android:taskAffinity="org.lumen.x50.projector.lensmemory"
-            android:theme="@style/MenuTheme" />
-        <activity
             android:name=".LauncherActivity"
             android:exported="true"
             android:excludeFromRecents="true"

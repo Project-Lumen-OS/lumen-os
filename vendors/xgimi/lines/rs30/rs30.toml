@@ -16,6 +16,7 @@ phone_remote = '20500502 v2.5.5.2'
 apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
 
 [image]
+projector = 'mt9681-rs30'
 recipe = 'rs30'
 base = 'g0155'
 uffd = 'yes'

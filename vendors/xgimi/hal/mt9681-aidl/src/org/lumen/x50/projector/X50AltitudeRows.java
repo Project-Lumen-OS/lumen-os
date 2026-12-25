@@ -9,13 +9,18 @@ import static org.lumen.menu.utils.MenuValues.onOff;
 import static org.lumen.menu.utils.MenuValues.read;
 
 /**
- * The General page's vendor switches: high altitude mode on the models whose stock tree has it (stock
+ * The high altitude mode of the General page on the models whose stock tree has it (stock
  * MoreRepository.setHighAltitudeMode: SystemManager 226, nothing else, then the read 227).
  */
-final class X50SystemRows extends X50Rows {
-    X50SystemRows(X50RowsEnv env) { super(env); }
+final class X50AltitudeRows extends X50Rows {
+    private final AltitudeHal hal;
 
-    void readRows(MenuState.Builder b) {
+    X50AltitudeRows(X50RowsEnv env, AltitudeHal hal) {
+        super(env);
+        this.hal = hal;
+    }
+
+    @Override void readRows(MenuState.Builder b) {
         if (features.contains(FeatureId.SETTINGS_HIGH_ALTITUDE)) {
             read(b, x -> x.on(FeatureId.SETTINGS_HIGH_ALTITUDE, hal.highAltitude()));
         }

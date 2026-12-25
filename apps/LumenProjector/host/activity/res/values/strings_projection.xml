@@ -1,36 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- rs30-parity-projection: the stock game refusal of the geometry pages (assets/platform/common.json gameModeFast
-     toasts, the top speed word of strings_speed.xml), the lens memory page, and the picture rotation texts of
-     apps/LumenProjector/core strings_stock.xml rot_*, copied as is (ProjectorTest holds every locale equal to them). -->
+<!-- What the geometry pages have in common: the stock game refusal (assets/platform/common.json gameModeFast toasts, the top speed word
+     of strings_speed.xml), a motor that moves already, a motor that did not move. The texts of a page are with its part. -->
 <resources>
     <string name="game_fast_ak">Auto keystone is not available in game mode at Top speed</string>
     <string name="game_fast_keystone">Manual keystone is not available in game mode at Top speed</string>
     <string name="game_fast_zoom">Zoom and shift are not available in game mode at Top speed</string>
     <string name="game_fast_rotation">Picture rotation is not available in game mode at Top speed</string>
-    <string name="lm_save">Save the current position</string>
-    <string name="lm_default_name">Position %1$d</string>
-    <string name="lm_name_title">Name of the position</string>
-    <string name="lm_empty">No saved positions yet</string>
-    <string name="lm_go">Move the lens here</string>
-    <string name="lm_rename">Rename</string>
-    <string name="lm_update">Save the current position here</string>
-    <string name="lm_delete">Delete</string>
-    <string name="lm_saved">Saved</string>
-    <string name="lm_name_empty">Type a name</string>
-    <string name="lm_name_taken">This name is already used</string>
-    <string name="lm_failed">The projector did not do it</string>
     <string name="lm_moving">The lens is moving</string>
-    <string name="lens_unknown">Lens position unknown</string>
-    <string name="move_head">The projector is turning</string>
-    <string name="lm_with_autofocus">The projector finished the move itself, with autofocus</string>
-    <string name="lm_full">No place for one more position. Delete one first.</string>
-    <!-- an earlier change: the per-position option of Lumen's own restore without the vendor's autofocus -->
-    <string name="lm_noaf_off">@string/lumen_restore_without_autofocus_off</string>
-    <string name="lm_noaf_on">@string/lumen_restore_without_autofocus_on</string>
-    <string name="lm_noaf_not_kept">@string/lumen_save_this_position_again_on</string>
-    <string name="rot_title">@string/lumen_picture_rotation</string>
-    <string name="rot_unavailable">@string/lumen_picture_rotation_is_not_available</string>
-    <string name="rot_hint">@string/lumen_right_left_rotate_ok_back</string>
-    <string name="rot_limit">@string/lumen_this_is_the_largest_angle</string>
-    <string name="rot_refused">@string/lumen_the_projector_did_not_rotate</string>
+    <string name="zs_refused">@string/lumen_the_projector_did_not_move</string>
 </resources>
