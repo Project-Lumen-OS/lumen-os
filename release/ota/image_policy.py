@@ -157,10 +157,22 @@ class Policy:
         return [glob(x) for x in rows]
 
     # -------------------------------------------------------------- the questions
+    def holding(self, recipe, flags):
+        """the exceptions of an image of this recipe"""
+        return [e for e in self.exceptions if e.scope in ("*", "recipe:" + recipe) or e.scope.startswith("flag:") and e.scope[5:] in flags]
+
+    @staticmethod
+    def want(rule, holds):
+        """what a rule wants, with the exceptions that hold"""
+        own = [e.want for e in holds if e.rule == rule.rule]
+        if len(own) > 1:
+            raise PolicyError("exceptions.tsv: two answers about %s, for %s" % (rule.rule, " and ".join(e.scope for e in holds if e.rule == rule.rule)))
+        return (own or [rule.want])[0]
+
     def ask(self, tree, recipe, flags):
         """-> [(rule, what is wrong)], in the order of the rules"""
         out = []
-        holds = [e for e in self.exceptions if e.scope in ("*", "recipe:" + recipe) or e.scope.startswith("flag:") and e.scope[5:] in flags]
+        holds = self.holding(recipe, flags)
         files = sorted(tree.files)
         props = {n: property_lines(tree.read(n)) for n in files if n.endswith(".prop") or n.rsplit("/", 1)[-1] == "prop.default"}
         force = {}
@@ -173,12 +185,7 @@ class Policy:
         for rule in self.rules:
             def say(what):
                 out.append((rule.rule, "%s: %s (%s/rules.tsv line %d)" % (what, rule.why, FOLDER, rule.line)))
-            want = rule.want
-            if KINDS[rule.kind][0]:
-                own = [e.want for e in holds if e.rule == rule.rule]
-                if len(own) > 1:
-                    raise PolicyError("exceptions.tsv: two answers about %s for the recipe %s" % (rule.rule, recipe))
-                want = (own or [want])[0]
+            want = self.want(rule, holds) if KINDS[rule.kind][0] else rule.want
 
             if rule.kind in ("state", "value", "no-key", "no-line", "no-import"):
                 shape = re.compile(rule.subject) if rule.kind in ("no-key", "no-line") else None
@@ -251,6 +258,13 @@ def filled(form, version):
     except ota_conf.OtaError:
         return None
     return form.replace("{version}", version)
+
+
+def version_code(codename, version, root=G):
+    """the version code that the policy wants in an image of this model and version, None if the version has no such number"""
+    plan, policy = image_plan.plan(codename, root), Policy(root)
+    rule, = [r for r in policy.rules if r.kind == "version" and r.subject == "ro.lumen.version_code"]
+    return filled(policy.want(rule, policy.holding(plan.words["recipe"], plan.flags)), version)
 
 
 def device_files(policy, path=FOLDER + "/device_files.tsv"):

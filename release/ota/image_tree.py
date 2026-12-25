@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """image_tree.py: the names and the files of a finished system image, erofs by dump.erofs or ext4 by debugfs (both read only, no
-mount), for image_policy.py and check_finished.py."""
+mount), for image_policy.py, check_finished.py and tools/release/build_info.py."""
 import os
 import re
 import stat
@@ -36,6 +36,14 @@ class Image:
 
     def text(self, name):
         return self.read(name).decode("utf-8", "replace") if name in self.files else None
+
+    def props(self):
+        """the properties that are in force: of system, system_ext and product, and a later file wins"""
+        out = {}
+        for name in (x.lstrip("/") for x in ota_conf.PROP_FILES):
+            if name in self.files:
+                out.update(ota_conf.props_text(self.read(name)))
+        return out
 
     def under(self, *parts):
         """the files below any folder of these names in /system and the partitions that lie in it"""

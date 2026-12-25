@@ -119,9 +119,13 @@ class Finished(unittest.TestCase):
             return rc, said.getvalue()
 
     def test_a_sound_image_of_each_kind(self):
-        for codename, version in (("g0111", "1.0.10-beta36"), ("g0109", "1.0.10-beta16"), ("g0082", "1.1.0-beta20"), ("g0130", "1.0.10-beta41")):
-            rc, said = self.ask(codename, version, program=codename == "g0111")
+        for codename, version in (("g0111", "1.0.10-beta36"), ("g0109", "1.0.10-beta16"), ("g0082", "1.1.0-beta20"), ("g0130", "1.0.10-beta41"), ("g0058", "1.0.10-beta5")):
+            rc, said = self.ask(codename, version, program=codename in ("g0111", "g0058"))
             self.assertEqual((rc, said.strip().splitlines()[-1]), (0, "FINISHED_OK %s system.img" % codename), said)
+        # the Play 6 has a certificate of its own, and neither a gate nor a file with update certificates is asked for
+        rc, said = self.ask("g0058", "1.0.10-beta5", lambda f: put(f, MANIFEST, fx.apk("org.lumen.home", fx.der("keys/public/platform.x509.pem"), files=["assets/tmdb_key"])))
+        self.assertEqual(rc, 1, said)
+        self.assertIn("LumenHome.apk has the certificate platform of keys/public", said)
         self.assertNotIn("health services", self.ask("g0109", "1.0.10-beta16")[1])
         health = re.search(rb"^health=(.*)$", fx.tree("devices/g0111/image/ota_gate.conf"), re.M).group(1).decode()
         self.assertIn("health services of the vendor, which no image shows: " + health, self.ask("g0111", "1.0.10-beta36")[1])

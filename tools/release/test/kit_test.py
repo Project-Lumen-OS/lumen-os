@@ -123,14 +123,15 @@ class Kit(unittest.TestCase):
             n.write("Lumen OS 1.0.10-beta5 for the Play 6\n")
         f = fx.Fixture(self.t, "g0058", v, "system_play6.img")
         env = f.write()
-        os.remove(os.path.join(self.t, "summary.tsv"))   # nobody signs its image by the order of the build yet
         rc, said = sh(env, "bash", ota, "kit", "g0058", v, f.image, out, kit, notes)
         self.assertEqual(rc, 0, said)
-        self.assertIn("POLICY_OK g0058", said)
+        self.assertIn("FINISHED_OK g0058", said)
         self.assertIn("KIT_OK g0058 play6-" + v, said)
-        self.assertEqual(sorted(os.listdir(kit)), ["SHA256SUMS", name, "notes.md"])
+        self.assertEqual(sorted(os.listdir(kit)), ["BUILD_INFO.txt", "SHA256SUMS", name, "notes.md"])
         with open(os.path.join(kit, "SHA256SUMS")) as s:
             self.assertEqual(s.read().split()[1], name)
+        with open(os.path.join(kit, "BUILD_INFO.txt")) as b:   # its numbers do not know the mark behind a version
+            self.assertLessEqual({"tag": "play6-" + v, "version_code": "10010", "codename": "g0058", "image": name}.items(), info(b.read()).items())
         self.assertEqual(os.stat(os.path.join(kit, name)).st_ino, os.stat(f.image).st_ino)
         for step in ("unsigned", "finish"):
             rc, said = sh(env, "bash", ota, step, "g0058", v, f.image, out)
@@ -145,8 +146,13 @@ class Kit(unittest.TestCase):
         rc, said = sh(f.write(), "bash", ota, "kit", "g0058", v, f.image, out, other, notes)
         self.assertNotEqual(rc, 0)
         self.assertIn('RED   POLICY adb-key g0058 1.0.10-beta5 /system/system_ext/etc/build.prop:1 "ro.adb.secure=0"', said)
-        self.assertIn("KIT_RED: image_policy", said)
+        self.assertIn("KIT_RED: check_finished", said)
         self.assertEqual(os.listdir(other), [])
+        # and neither does one that nobody has signed by the order of the build
+        os.remove(os.path.join(self.t, "summary.tsv"))
+        rc, said = sh(env, "bash", ota, "kit", "g0058", v, f.image, out, other, notes)
+        self.assertNotEqual(rc, 0)
+        self.assertIn("receipt: no summary.tsv beside the image", said)
 
 
 if __name__ == "__main__":

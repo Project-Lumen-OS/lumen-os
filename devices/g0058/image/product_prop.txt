@@ -2,6 +2,7 @@
 # which init reads last, so these lines win over the base and the vendor (a later line of the same file
 # wins too). tools/play6/compose.sh adds ro.lumen.version=play6-<VARIANT> after them.
 ro.lumen.device=play6
+ro.lumen.models=G0058
 # First-boot diagnostics: the Play 6 has no USB device mode under Android, so adb listens on Wi-Fi
 # (port 5555) without the key prompt. A release build must not have these two lines (props.tsv drops them; there
 # the user turns on Network debugging next to debugging).

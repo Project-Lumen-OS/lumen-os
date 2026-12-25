@@ -183,10 +183,7 @@ def ask_signers(apks, files, image, keys, errs):
 
 
 def ask_version(image, rec, dev, errs):
-    p = {}
-    for name in (x.lstrip("/") for x in ota_conf.PROP_FILES):
-        if name in image.files:
-            p.update(ota_conf.props_text(image.read(name)))
+    p = image.props()
     v = p.get("ro.lumen.version", "")
     if v != rec.one("layer-version"):
         errs.append("version: the image says %s, the receipt %s" % (v, rec.one("layer-version")))

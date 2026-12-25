@@ -135,7 +135,7 @@ class Fixture:
         self.dir, self.codename, self.version = folder, codename, version
         self.root, self.image = os.path.join(folder, "root"), os.path.join(folder, name)
         self.dev = ota_conf.devices.get(G, codename)
-        certs = "devices/%s/certs" % codename
+        certs = self.dev.get("certs") or "devices/%s/certs" % codename
         if not os.path.isdir(os.path.join(G, certs)):
             certs = "keys/public"
         self.platform = der(certs + "/platform.x509.pem")

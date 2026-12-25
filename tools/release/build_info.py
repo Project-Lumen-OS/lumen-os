@@ -24,6 +24,8 @@ H = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(os.path.dirname(H))
 sys.path[:0] = [H, os.path.join(G, "release", "ota")]
 import check_finished  # noqa: E402
+import image_policy  # noqa: E402
+import image_tree  # noqa: E402
 import model  # noqa: E402
 import ota_conf  # noqa: E402
 
@@ -42,7 +44,7 @@ def info(codename, version, img, rec, props):
         ("bid", rec.one("layer-version", 1)),
         ("build_id", props.get("ro.lumen.build_id")),
         ("version", same("the version", rec.one("layer-version"), version)),
-        ("version_code", same("the version code", props.get("ro.lumen.version_code"), str(ota_conf.version_code(version)))),
+        ("version_code", same("the version code", props.get("ro.lumen.version_code"), image_policy.version_code(f["CODENAME"], version))),
         ("ota_channel", channel.group(1) if channel and f["KIND"] == "ota" else ""),
         ("codename", same("the model", (rec.one("pair") or "").rsplit("-", 1)[0], f["CODENAME"])),
         ("model", f["MODEL"]),
@@ -76,8 +78,8 @@ def main(argv):
         rec = check_finished.Receipt(a.summary) if a.summary else check_finished.receipt_of(a.image)
         if rec is None:
             raise ValueError("no summary.tsv beside %s" % a.image)
-        rows = info(a.codename, a.version, a.image, rec, ota_conf.image_props(a.image, a.dump or ota_conf.tool("dump.erofs")))
-    except (OSError, ValueError, ota_conf.OtaError) as e:
+        rows = info(a.codename, a.version, a.image, rec, image_tree.open_image(a.image, a.dump).props())
+    except (OSError, RuntimeError, ValueError, ota_conf.OtaError, image_policy.PolicyError) as e:
         print("build_info: %s" % e, file=sys.stderr)
         return 1
     print("\n".join("%s=%s" % r for r in rows))

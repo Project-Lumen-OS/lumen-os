@@ -27,7 +27,8 @@
 #       seed file or URL instead of the live file). Next: the signing computer signs KIT's small files (sign.sh), then verify.sh and publish.sh here.
 # A model whose release is the computer installer (model.py KIND=computer, no updates) takes two steps only:
 #   ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES
-#       KIT = the image as a hard link, SHA256SUMS (the image line, also in OUT) and notes.md. Next: sign.sh.
+#       release/ota/check_finished.py on IMAGE, then KIT = the image as a hard link, SHA256SUMS (the image line, also in OUT) and
+#       notes.md. Next: sign.sh.
 #   ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES      (a release of Lumen OS Live alone, KIND=trial)
 #       release/ota/check_finished.py on IMAGE, then KIT = system_dsu.img, a copy of IMAGE with an AVB hashtree footer behind
 #       it (gsid of the stock system wants one; signed with a key that is made here and thrown away, nobody asks for it),
@@ -50,13 +51,9 @@ case $CMD:$KIND in
 esac
 sha() { if command -v sha256sum > /dev/null; then sha256sum < "$1" | cut -c1-64; else shasum -a 256 < "$1" | cut -c1-64; fi; }
 cd "$G" || die "no tree $G"
-finished() {  # the check of a finished image, for the ways on which no tool of release/ota asks it by itself (no ota table, Lumen OS Live)
+finished() {  # the check of a finished image, for the ways on which no tool of release/ota asks it by itself (no ota table, Lumen OS Live, the computer)
   python3 -B release/ota/check_finished.py --model "$C" "$IMG" > "$OUT/finished.log" 2>&1 || { tail -20 "$OUT/finished.log"; die "check_finished"; }
   tail -1 "$OUT/finished.log"
-}
-policy() {  # what no image may be, for the way whose image has no signed receipt and cannot pass the whole check
-  python3 -B release/ota/image_policy.py --model "$C" "$IMG" > "$OUT/policy.log" 2>&1 || { tail -20 "$OUT/policy.log"; die "image_policy"; }
-  tail -1 "$OUT/policy.log"
 }
 build_info() {  # KIT: its BUILD_INFO.txt. A kit without one goes nowhere: source_gate.sh refuses it
   [ -f "$(dirname "$IMG")/summary.tsv" ] || { echo "note no receipt (summary.tsv) beside the image, so $1 has no BUILD_INFO.txt"; return; }
@@ -247,7 +244,7 @@ kit)
     [ -n "$K" ] && [ -f "$NOTES" ] || die "usage: kit CODENAME VERSION IMAGE OUT KIT NOTES"
     [ "$(basename "$IMG")" = "$IMAGE" ] || [ ! -e "$K/$IMAGE" ] || die "$K/$IMAGE exists and is not $IMG"
     rm -rf "$K"; mkdir -p "$K" "$OUT" || die "mkdir $K"
-    policy
+    finished
     ln -f "$IMG" "$K/$IMAGE" || die "link into $K (one file system)"
     echo "$(sha "$IMG")  $IMAGE" > "$OUT/SHA256SUMS"; cp "$OUT/SHA256SUMS" "$K/SHA256SUMS"; cp "$NOTES" "$K/notes.md"
     build_info "$K"
