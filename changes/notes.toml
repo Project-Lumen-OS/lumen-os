@@ -186,6 +186,14 @@ en = "Original frame rate is no longer offered on this projector: Lumen OS alway
 ru = "«Исходная частота кадров» на этом проекторе больше не предлагается: Lumen OS на неё всегда отвечала, что она недоступна."
 
 [[note]]
+id = "dangbei-hdmi-offer"
+day = "2026-12-26"
+for = "dangbei"
+from = "dangbei-hdmi-offer-1226.md"
+en = "Add-ons of Lumen Store that change what an HDMI input offers to the player, such as multichannel sound, can work on this projector now. Before, the system refused them."
+ru = "Дополнения Lumen Store, которые меняют то, что вход HDMI предлагает плееру, например многоканальный звук, теперь могут работать на этом проекторе. Раньше система им отказывала."
+
+[[note]]
 id = "sleep-timer-page"
 day = "2026-12-26"
 for = "all -jmgo"
