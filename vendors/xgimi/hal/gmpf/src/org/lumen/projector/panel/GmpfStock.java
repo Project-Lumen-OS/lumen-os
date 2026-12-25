@@ -41,6 +41,18 @@ interface GmpfStock {
     /** The row of the sound mode says which table AI uses now, and a sound mode or an output just chosen is told in a note. */
     default boolean tellsSound() { return false; }
 
+    /** An HDR signal has no colour optimisation, no local and no dynamic contrast. */
+    default boolean hdrHides() { return false; }
+
+    /** An HLG signal is offered the curve ST 2084 beside its own. */
+    default boolean hlgTakesPq() { return false; }
+
+    /** The vendor changes the colour space in this picture mode, null for one that was not read. */
+    default boolean colorSpaceIn(Integer pictureMode) { return true; }
+
+    /** The page of the white balance says which input and signal its values belong to. */
+    default boolean namesInput() { return false; }
+
     /** Reset picture settings takes the professional ones along. */
     default boolean resetsProfessional() { return false; }
 

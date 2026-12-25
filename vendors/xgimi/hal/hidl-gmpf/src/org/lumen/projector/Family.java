@@ -216,11 +216,6 @@ public final class Family {
         org.lumen.hdmi.TvEvents.add(org.lumen.projector.game.GmpfGameKeep::onTvEvent);
     }
 
-    /** Core ProPicture, HAL thread: the tone mapping row was written; in game mode with HDR10 it is the HDR pick. */
-    public static void gameHdrPicked(GmpfClient g, Gmpf2Client g2) throws Exception {
-        org.lumen.projector.game.GmpfGameHdr.picked(g, g2);
-    }
-
     /**
      * GmpfModules, HAL thread: the video window goes from a non HDMI source to a port. Nothing on this
      * family: the Z9X player has no display area check at its start (xhplayer V6.15.62: no checkAndResetDisplayArea).
@@ -231,107 +226,18 @@ public final class Family {
     /** panel.GmpfSignalReader, HAL thread: the picture mode of a 666 answer, as the menu names it. */
     public static PictureNow pictureNow(Context app, Integer raw) { return GmpfRules.pictureNow(raw, java.util.Collections.emptySet()); }
 
-    // ---- panel.ProPicture: the professional settings pages of the 1.0.8 stock (one white balance page)
-    /** White balance is one page, its 2-point and 11-point parts under their headers (no own pages, no reset rows). */
-    public static final boolean PRO_WB_PAGES = false;
-    /** No reset rows on the white balance and colour correction pages. */
-    public static final org.lumen.projector.hal.PictureReset[] PRO_PAGE_RESETS = null;
-    /** Colour optimisation, local contrast and dynamic contrast stay under an HDR signal. */
-    public static final boolean PRO_HDR_HIDES = false;
-    /** An HLG signal offers the HLG curve only. */
-    public static final boolean PRO_HLG_PQ = false;
-    /** One write and one page read per slider commit. */
-    public static final boolean SLIDE_COALESCE = false;
-    /** The labels: the white balance parts, the 11-point level, the contrast title, gamma value, dynamic black, clarity,
-     *  noise reduction, the reset (no title above it). */
-    public static final int PRO_WB_2 = R.string.pro_wb_2, PRO_WB_11 = R.string.pro_wb_11, PRO_WB_POINT = R.string.pro_wb_point,
-            PRO_CONTRAST = R.string.panel_pq_contrast, PRO_GAMMA_VALUE = R.string.pro_gamma_value,
-            PRO_DYN_BLACK = R.string.pro_dynamic_black, PRO_CLARITY = R.string.pro_clarity, PRO_NOISE = R.string.pro_noise,
-            PRO_RESET = R.string.pro_reset, PRO_MORE = 0;
-    /** Off, low, medium, high, auto. */
-    public static final int[] PRO_LEVELS = {R.string.panel_off, R.string.panel_low, R.string.panel_medium,
-            R.string.panel_high, R.string.panel_auto};
-
-    /** panel.ProPicture: the original frame rate row is on the page. */
-    public static boolean proNativeFps() {
-        return true;
-    }
-
-    /** panel.ProPicture: the colour space row whenever 111 answered. */
-    public static boolean proColorSpaceShown(Integer pictureMode, Integer colorSpace) {
-        return colorSpace != null;
-    }
-
-    /** panel.ProPicture: no source title on the white balance page (PRO_WB_PAGES false). */
-    public static String proSourceTitle(Context app, Integer source, Integer hdr) {
-        return "";
-    }
-
-    /**
-     * panel.ProPicture, HAL thread, a colour space choice: 1.0.8 (parity brightness item 10) stock
-     * colorAdjustmentMutexBoost, the 5-segment Boost mode keeps its colour space (G0082 has no support_boost_color_space;
-     * dispcomm.ini LensDispSupportColorSpace {1, 0}); 2026-11-04 (stock picture_gamut_athenaultra): the Office mode
-     * (666 == 25) first, then Boost. Then 112.
-     */
-    public static void proColorSpace(Context app, CharSequence title, GmpfClient g, Gmpf2Client g2,
-                                     org.lumen.projector.hal.ColorSpace cs, String tag) throws Exception {
-        RefusalReason w = colorSpaceRefusal(opt("666", g::getPictureModeRaw, tag),
-                () -> opt("g2 51", () -> FamilyColorSpace.boostRefused(g2), tag));
-        if (w != RefusalReason.NONE) {
-            Log.i(tag, "112 refused: " + w);
-            RuleNotes.show(app, title, w, true);
-            return;
-        }
-        g.setColorSpace(cs);
-        // the vendor's DB_OFF:switchCS (stock reads 174 again, PictureViewModel refreshBlackEnhance): the dynamic black
-        // on screen is the one the user's option Same contrast and DBLE everywhere holds now
-        org.lumen.projector.picture.ContrastHold.mutex(g, g2);
-    }
-
     /**
      * Lumen Core's colour space control (panel.FamilyColorSpace), HAL thread, no toast: null when 112 may be sent, else the
      * stock refusal's reason: the Office mode, then the shared Boost mutex.
      */
     public static String proColorSpaceRefusal(GmpfClient g, Gmpf2Client g2, int pictureMode) throws Exception {
-        RefusalReason w = colorSpaceRefusal(pictureMode, () -> FamilyColorSpace.boostRefused(g2));
+        RefusalReason w = PanelRules.colorSpace(pictureMode, () -> FamilyColorSpace.boostRefused(g2));
         return w == RefusalReason.NONE ? null : "rules_" + w.name().toLowerCase(java.util.Locale.ROOT);
-    }
-
-    private static RefusalReason colorSpaceRefusal(Integer pictureMode, Read<Boolean> boost) throws Exception {
-        if (pictureMode != null && pictureMode == PanelRules.PIC_OFFICE) return RefusalReason.OFFICE;
-        return Boolean.TRUE.equals(boost.get()) ? RefusalReason.BOOST : RefusalReason.NONE;
     }
 
     /** The light slider and the colour space mutex share the stock Boost-step capability. */
     public static boolean boostStep() {
         return GmpfFeatureList.boostStepForModel(sModel);
-    }
-
-    /** panel.FamilyColorSpace after 112: the vendor's DB_OFF:switchCS, the dynamic black the user's option holds. */
-    public static void afterColorSpace(GmpfClient g, Gmpf2Client g2) throws Exception {
-        org.lumen.projector.picture.ContrastHold.mutex(g, g2);
-    }
-
-    /** panel.ProPicture, HAL thread: 2026-11-04 (stock image_dynamic_black_bit_enhancement): refused in Office (666 6 or 25). */
-    public static boolean proDynamicBlackRefused(Context app, CharSequence title, GmpfClient g, String tag) {
-        PanelRules.In in = new PanelRules.In();
-        in.pic666 = opt("666", g::getPictureModeRaw, tag);
-        return RuleNotes.show(app, title, PanelRules.dynamicBlack(in), true);
-    }
-
-    /**
-     * panel.ProPicture, HAL thread, original frame rate on: 2026-11-04 (stock image_original_needle_display): refused
-     * while Ultra 120 is on (157), then in 3D; the 161(6) after it is kept for what the rule lets through.
-     */
-    public static boolean proNativeFpsRefused(Context app, CharSequence title, GmpfClient g, String tag) {
-        PanelRules.In in = new PanelRules.In();
-        in.ultra120 = opt("157", () -> {
-            org.lumen.projector.hal.OutputTimingInfo t = g.getOutputTimingInfo();
-            return t == null ? null : t.isUltra120();
-        }, tag);
-        in.fmt192 = opt("192", g::getCurrent3DFormat, tag);
-        in.to2d193 = opt("193", g::is3DTo2DEnabled, tag);
-        return RuleNotes.show(app, title, PanelRules.nativeFpsOn(in), false);
     }
 
     // ---- panel.OpticalZoomPanel: the Z9X lens (stock V6.15.62 ZoomStateView)
@@ -416,18 +322,6 @@ public final class Family {
         try { Log.i(tag, "18(false,2) -> " + g2.setKstPrepareForZoom(false)); } catch (Throwable t) { ok = false; Log.w(tag, "18(false,2): " + t); }
         try { Log.i(tag, "194(0) -> " + g2.setAdjustScreenOpen(false)); } catch (Throwable t) { Log.w(tag, "194: " + t); }
         return ok;
-    }
-
-    private interface Read<T> { T get() throws Exception; }
-
-    /** A read whose failure only leaves a value unknown (null), as the page's own reads. */
-    private static <T> T opt(String what, Read<T> r, String tag) {
-        try {
-            return r.get();
-        } catch (Throwable t) {
-            Log.d(tag, "read " + what + ": " + t);
-            return null;
-        }
     }
 
     /** cec.EarcLink: the log tag and the thread of the eARC link watch. */

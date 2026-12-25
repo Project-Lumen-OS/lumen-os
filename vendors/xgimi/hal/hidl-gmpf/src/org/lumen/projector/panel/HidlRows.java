@@ -17,6 +17,7 @@ import org.lumen.projector.audio.PeqEngine;
 import org.lumen.projector.display.HidlStereo;
 import org.lumen.projector.display.StereoRun;
 import org.lumen.projector.game.GameProfile;
+import org.lumen.projector.hal.ColorSpace;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.HdmiSignal;
@@ -28,9 +29,9 @@ import org.lumen.projector.picture.ContrastHold;
 import java.util.function.Consumer;
 
 /**
- * What only the HIDL gmpf projectors (Z9X, RS 20, T10) have in the menu: 3D with the two options for it, Ultra 120 Hz, AI
- * contrast, super resolution, the sound enhancement and the volume leveling; and their stock's own calls around Boost and the
- * restore of the picture.
+ * What only the HIDL gmpf projectors (Z9X, RS 20, T10) have in the menu: 3D with the two options for it, Ultra 120 Hz, the
+ * original frame rate, AI contrast, super resolution, the sound enhancement and the volume leveling; and their stock's own calls
+ * around Boost, the colour space, the dynamic black and the restore of the picture.
  */
 public final class HidlRows extends GmpfOwnRows {
     private final StereoRun stereo;
@@ -82,6 +83,9 @@ public final class HidlRows extends GmpfOwnRows {
                 return true;
             case PICTURE_ULTRA120:
                 menu.write(f, "ultra 120 hz " + v, (g, g2) -> ultra120(on, g), cb);
+                return true;
+            case PICTURE_NATIVE_FPS:
+                menu.write(f, "original frame rate " + v, (g, g2) -> nativeFps(on, g, g2), cb);
                 return true;
             case SOUND_LEVELING:
                 prefs.edit().putBoolean(SoundProfiles.KEY_VOLUME_LEVELING, on).apply();
@@ -140,6 +144,21 @@ public final class HidlRows extends GmpfOwnRows {
         return null;
     }
 
+    /** Not beside Ultra 120 Hz and not in 3D; the stock switches Ultra 120 Hz off with it all the same. */
+    private Result nativeFps(boolean on, GmpfClient g, Gmpf2Client g2) throws Exception {
+        if (on) {
+            PanelRules.In in = new PanelRules.In().u120(read(() -> {
+                OutputTimingInfo t = g.getOutputTimingInfo();
+                return t == null ? null : t.isUltra120();
+            })).fmt(read(g::getCurrent3DFormat)).to2d(read(g::is3DTo2DEnabled));
+            Result no = refused(PanelRules.nativeFpsOn(in), false);
+            if (no != null) return no;
+        }
+        took(g2.setNativeFrameRate(on));
+        if (on && g.setOutputTiming(OutputTiming.ULTRA_120_OFF)) prefs.edit().putBoolean(QuickPanel.KEY_ULTRA_120, false).apply();
+        return null;
+    }
+
     private Result fastInput(GmpfClient g) throws Exception {
         int source = g.getCurrentInputSource();
         Boolean shown = HdmiPorts.showing(app);
@@ -151,6 +170,33 @@ public final class HidlRows extends GmpfOwnRows {
     }
 
     private static Result refused(String why) { return Result.refusedWith(Note.of(why), null); }
+
+    /** The refusal of the stock's rule under the title of the row, null when it allows the change. */
+    private static Result refused(RefusalReason why, boolean turnOff3d) {
+        Note n = HidlStock.note(why, turnOff3d);
+        return n == null ? null : Result.refusedWith(n, null);
+    }
+
+    private interface Get<T> { T get() throws Exception; }
+
+    /** A value that cannot be read refuses nothing. */
+    private static <T> T read(Get<T> g) {
+        try {
+            return g.get();
+        } catch (Exception e) {
+            Log.d(TAG, "a value of a rule: " + e);
+            return null;
+        }
+    }
+
+    @Override Result colorSpace(ColorSpace cs, GmpfClient g, Gmpf2Client g2) throws Exception {
+        Result no = refused(PanelRules.colorSpace(read(g::getPictureModeRaw), () -> read(() -> FamilyColorSpace.boostRefused(g2))), true);
+        return no != null ? no : change(null, g, g2, () -> g.setColorSpace(cs));
+    }
+
+    @Override Result beforeDynamicBlack(GmpfClient g) {
+        return refused(PanelRules.dynamicBlack(new PanelRules.In().pic(read(g::getPictureModeRaw))), true);
+    }
 
     /** SoundProfiles.apply, and the note of what became of it. */
     private boolean enhancement(FeatureId f, String v, Consumer<Result> cb) {
@@ -172,10 +218,7 @@ public final class HidlRows extends GmpfOwnRows {
     /** No Boost in 3D. */
     @Override Result boost(boolean on, GmpfClient g, Gmpf2Client g2) throws Exception {
         if (on && threeD(g)) return refused("panel_boost_3d");
-        change(0, g, g2, () -> {
-            if (!g2.setBoost(on)) throw new IllegalStateException("the vendor said no");
-        });
-        return null;
+        return change(null, g, g2, () -> took(g2.setBoost(on)));
     }
 
     /** The stock's reset with the lens at home; a picture that is not whole after it gets its four corners back. */

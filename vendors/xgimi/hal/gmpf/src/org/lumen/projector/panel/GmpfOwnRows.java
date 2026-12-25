@@ -2,6 +2,7 @@
 package org.lumen.projector.panel;
 
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.hal.ColorSpace;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.picture.ContrastHold;
@@ -39,12 +40,20 @@ abstract class GmpfOwnRows extends GmpfRows {
 
     /**
      * Light level, colour temperature and Boost: the dynamic black on the screen after it is the one that the option Same
-     * contrast holds from now on. {@code cause}: the title of the row, a string resource.
+     * contrast holds from now on. {@code cause}: the title of the row, the name of a string resource, null where the stock says
+     * nothing. Null when done, or done with what the stock says about it.
      */
-    void change(int cause, GmpfClient g, Gmpf2Client g2, Change c) throws Exception {
+    Result change(String cause, GmpfClient g, Gmpf2Client g2, Change c) throws Exception {
         c.send();
         ContrastHold.mutex(g, g2);
+        return null;
     }
+
+    /** The colour space of the picture: null when done, or a refusal, or done with what the stock says about it. */
+    abstract Result colorSpace(ColorSpace cs, GmpfClient g, Gmpf2Client g2) throws Exception;
+
+    /** Before the switch of the dynamic black: a refusal, or null when it goes out. */
+    Result beforeDynamicBlack(GmpfClient g) { return null; }
 
     /** Boost on or off: null when done. */
     abstract Result boost(boolean on, GmpfClient g, Gmpf2Client g2) throws Exception;

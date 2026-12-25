@@ -5,7 +5,6 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.utils.MenuValues;
 import org.lumen.projector.AiScenePolicy;
-import org.lumen.projector.R;
 import org.lumen.projector.hal.MemcLevel;
 import org.lumen.projector.hal.PictureReset;
 import org.lumen.projector.hal.PqItem;
@@ -36,10 +35,7 @@ final class GmpfPictureRows extends GmpfRows {
             case PICTURE_COLOR_TEMP: {
                 final Integer w = PictureModes.model().wire(f, v);
                 if (w == null) return false;
-                menu.write(f, "colour temperature " + v + " " + w, (g, g2) -> {
-                    own.change(R.string.panel_color_temp, g, g2, () -> g.setColorTemp(w));
-                    return null;
-                }, cb);
+                menu.write(f, "colour temperature " + v + " " + w, (g, g2) -> own.change("panel_color_temp", g, g2, () -> g.setColorTemp(w)), cb);
                 return true;
             }
             case PICTURE_MEMC: {
@@ -66,9 +62,7 @@ final class GmpfPictureRows extends GmpfRows {
         if (n == null) return false;
         menu.write(f, "light " + n, (g, g2) -> {
             Result no = own.beforeLight(g, g2);
-            if (no != null) return no;
-            own.change(R.string.panel_lamp, g, g2, () -> g.setLampLevel(n));
-            return null;
+            return no != null ? no : own.change("panel_lamp", g, g2, () -> g.setLampLevel(n));
         }, cb);
         return true;
     }
@@ -92,6 +86,9 @@ final class GmpfPictureRows extends GmpfRows {
             case PICTURE_RESET:
                 if (stock.resetsProfessional()) reset(cb, PictureReset.BASIC, PictureReset.PROFESSIONAL);
                 else reset(cb, PictureReset.BASIC);
+                return true;
+            case PICTURE_PRO_RESET:
+                reset(cb, PictureReset.PROFESSIONAL);
                 return true;
             case PICTURE_RESET_ALL:
                 reset(cb, PictureReset.ALL);

@@ -43,6 +43,38 @@ final class AidlStock implements GmpfStock {
             {FeatureId.PICTURE_COLOR_TEMP, "COLOR_TEMP"},
             {FeatureId.PICTURE_MEMC, "PICTURE"},
             {FeatureId.PICTURE_PRO, "PICTURE"},
+            {FeatureId.PICTURE_WB, "PICTURE"},
+            {FeatureId.PICTURE_WB2, "PICTURE"},
+            {FeatureId.PICTURE_WB2_RED_GAIN, "PICTURE"},
+            {FeatureId.PICTURE_WB2_GREEN_GAIN, "PICTURE"},
+            {FeatureId.PICTURE_WB2_BLUE_GAIN, "PICTURE"},
+            {FeatureId.PICTURE_WB2_RED_OFFSET, "PICTURE"},
+            {FeatureId.PICTURE_WB2_GREEN_OFFSET, "PICTURE"},
+            {FeatureId.PICTURE_WB2_BLUE_OFFSET, "PICTURE"},
+            {FeatureId.PICTURE_WB2_RESET, "PICTURE"},
+            {FeatureId.PICTURE_WB11, "PICTURE"},
+            {FeatureId.PICTURE_WB11_LEVEL, "PICTURE"},
+            {FeatureId.PICTURE_WB11_RED, "PICTURE"},
+            {FeatureId.PICTURE_WB11_GREEN, "PICTURE"},
+            {FeatureId.PICTURE_WB11_BLUE, "PICTURE"},
+            {FeatureId.PICTURE_WB11_RESET, "PICTURE"},
+            {FeatureId.PICTURE_GAMUT, "PICTURE"},
+            {FeatureId.PICTURE_COLOR_OPT, "PICTURE"},
+            {FeatureId.PICTURE_CC, "PICTURE"},
+            {FeatureId.PICTURE_CC_COLOR, "PICTURE"},
+            {FeatureId.PICTURE_CC_HUE, "PICTURE"},
+            {FeatureId.PICTURE_CC_SATURATION, "PICTURE"},
+            {FeatureId.PICTURE_CC_LIGHTNESS, "PICTURE"},
+            {FeatureId.PICTURE_CC_RESET, "PICTURE"},
+            {FeatureId.PICTURE_GAMMA, "PICTURE"},
+            {FeatureId.PICTURE_GAMMA_INDEX, "PICTURE"},
+            {FeatureId.PICTURE_HDR_MAPPING, "PICTURE"},
+            {FeatureId.PICTURE_LOCAL_CONTRAST, "PICTURE"},
+            {FeatureId.PICTURE_DYNAMIC_CONTRAST, "PICTURE"},
+            {FeatureId.PICTURE_DYNAMIC_BLACK, "PICTURE"},
+            {FeatureId.PICTURE_KEEP_CONTRAST, "PICTURE"},
+            {FeatureId.PICTURE_NOISE, "PICTURE"},
+            {FeatureId.PICTURE_PRO_RESET, "PICTURE"},
             {FeatureId.PICTURE_RESET, "PICTURE"},
             {FeatureId.PICTURE_CUSTOM_NEW, "CUSTOM_PICTURE_MODE"},
             {FeatureId.PICTURE_CUSTOM_BASE, "CUSTOM_PICTURE_MODE"},
@@ -121,6 +153,15 @@ final class AidlStock implements GmpfStock {
     @Override public PictureSettingsRule.Layout picturePages() { return PictureSettingsRule.ONE_PAGE; }
 
     @Override public String unlisted() { return null; }
+
+    @Override public boolean hdrHides() { return true; }
+
+    @Override public boolean hlgTakesPq() { return true; }
+
+    /** The vendor refuses it in the AI picture modes. */
+    @Override public boolean colorSpaceIn(Integer pictureMode) { return !ColorSpaceRule.aiMode(pictureMode); }
+
+    @Override public boolean namesInput() { return true; }
 
     @Override public boolean resetsProfessional() { return true; }
 

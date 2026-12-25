@@ -10,14 +10,13 @@ import org.lumen.projector.cec.CecSwitches;
 import org.lumen.projector.ui.Page;
 
 /**
- * The pages of a gmpf projector that are shown inside the shared menu: the professional picture settings (ProPicture), HDMI-CEC
- * (CecPage) and the equalizer of the sound mode in use (PeqPage). Built once for each menu, on first use.
+ * The pages of a gmpf projector that are shown inside the shared menu: HDMI-CEC (CecPage) and the equalizer of the sound mode in
+ * use (PeqPage). Built once for each menu, on first use.
  */
 public final class GmpfMenuPages implements MenuController.Pages {
     private final Context app;
     private final GmpfFeatures dev;
     private MenuController menu;
-    private ProPicture picture;
     private Page cec;
     private PeqPage equalizer;
 
@@ -30,22 +29,10 @@ public final class GmpfMenuPages implements MenuController.Pages {
     @Override public Page page(FeatureId id, MenuController menu) {
         this.menu = menu;
         switch (id) {
-            case PICTURE_PRO: return picture();
             case SETTINGS_CEC: return cec();
             case SOUND_EQ: return equalizer();
             default: return null;
         }
-    }
-
-    private Page picture() {
-        if (picture == null) {
-            picture = new ProPicture(app, dev.prefs, new ProPicture.Host() {
-                @Override public void push(Page p) { menu.push(p); }
-
-                @Override public void confirm(int title, CharSequence text, int ok, Runnable then) { menu.confirm(title, text, ok, then); }
-            });
-        }
-        return picture.page;
     }
 
     private Page cec() {

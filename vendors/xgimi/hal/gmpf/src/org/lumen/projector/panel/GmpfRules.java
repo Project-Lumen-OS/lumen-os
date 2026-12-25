@@ -11,9 +11,13 @@ import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.TemperatureText;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.hal.HsyType;
+import org.lumen.projector.hal.WbItem;
 import org.lumen.projector.picture.PictureModes;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -86,6 +90,7 @@ public final class GmpfRules {
         r.on(FeatureId.POWER_ON_AC, in.powerOnAc).put(FeatureId.SETTINGS_TEMPERATURE, TemperatureText.of(in.temperature));
         geometry(r, in);
         picture(r, stock, in, t);
+        professional(r, stock, in, t);
         hdmi(r, in);
         game(r, stock, in, t);
         sound(r, stock, in, t);
@@ -124,6 +129,98 @@ public final class GmpfRules {
         ThreeDMode m = ThreeDMode.read(in.format3d, in.to2d);
         r.put(FeatureId.PICTURE_3D, m == null ? null : m.token);
         r.put(FeatureId.PICTURE_CUSTOM_BASE, modes.token(FeatureId.PICTURE_CUSTOM_BASE, in.customBase));
+    }
+
+    // ------------------------------------------------------------------ the professional picture settings
+
+    /** The gamma that is a number, not a curve. */
+    private static final String MANUAL = "manual";
+    /** The first of the vendor's numbers for a curve. */
+    private static final int CURVES = 10;
+
+    /** Without a read of them, while the stock keeps their page closed, none is there. */
+    private static void professional(Rows r, GmpfStock stock, Snapshot in, Text t) {
+        ProValues p = in.pro != null ? in.pro : new ProValues();
+        boolean ok = !in.failed;
+        if (stock.namesInput() && in.pro != null) r.b.note(FeatureId.PICTURE_WB, inputOf(in, t));
+        for (WbItem i : WbItem.values()) {
+            FeatureId f = GmpfTables.GAINS.get(i.ordinal());
+            shown(r.number(f, p.wb(i)), f, p.wb(i) != null, ok);
+        }
+        shown(r, FeatureId.PICTURE_WB2, p.anyWb(), ok);
+        r.put(FeatureId.PICTURE_WB11_LEVEL, p.point == null ? null : GmpfTables.LEVELS.token(p.level));
+        for (int i = 0; i < GmpfTables.POINT.size(); i++) r.number(GmpfTables.POINT.get(i), p.point == null ? null : p.point[i]);
+        shown(r, FeatureId.PICTURE_WB11, p.point != null, ok);
+        boolean colors = p.allColors();
+        r.put(FeatureId.PICTURE_CC_COLOR, colors ? GmpfTables.COLORS.token(in.color) : null);
+        for (HsyType h : HsyType.values()) r.number(GmpfTables.CORRECTION.get(h.ordinal()), colors ? p.colors(h)[in.color] : null);
+        shown(r, FeatureId.PICTURE_CC, colors, ok);
+        String space = GmpfTables.GAMUT.token(p.colorSpace);
+        r.put(FeatureId.PICTURE_GAMUT, p.colorSpace == null ? null : space != null ? space : "");
+        r.on(FeatureId.PICTURE_COLOR_OPT, p.colorOpt).on(FeatureId.PICTURE_HDR_MAPPING, p.hdrMapping).on(FeatureId.PICTURE_NATIVE_FPS, in.nativeFps)
+                .on(FeatureId.PICTURE_DYNAMIC_CONTRAST, p.dynamicContrast).on(FeatureId.PICTURE_DYNAMIC_BLACK, p.dynamicBlack)
+                .on(FeatureId.PICTURE_KEEP_CONTRAST, p.holds ? in.holdsContrast : null);
+        r.put(FeatureId.PICTURE_LOCAL_CONTRAST, GmpfTables.LOCAL_CONTRAST.token(p.localContrast)).put(FeatureId.PICTURE_NOISE, GmpfTables.NOISE.token(p.noise));
+        String curve = curve(p.gamma);
+        r.put(FeatureId.PICTURE_GAMMA, curve).put(FeatureId.PICTURE_GAMMA_INDEX, MANUAL.equals(curve) ? GmpfTables.GAMMA_INDEX.token(p.gamma) : null);
+        if (curve != null && r.has(FeatureId.PICTURE_GAMMA)) r.b.options(FeatureId.PICTURE_GAMMA, curves(stock, in));
+        MenuState read = r.b.build();
+        for (FeatureId f : ROWS) shown(r, f, read.has(f) && fits(stock, f, in), ok);
+    }
+
+    /** The rows that come and go with their own value. */
+    private static final FeatureId[] ROWS = {FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_COLOR_OPT, FeatureId.PICTURE_GAMMA, FeatureId.PICTURE_GAMMA_INDEX,
+            FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_DYNAMIC_BLACK,
+            FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_NATIVE_FPS, FeatureId.PICTURE_NOISE};
+
+    private static void shown(Rows r, FeatureId f, boolean yes, boolean ok) { r.hideIf(f, ok && !yes); }
+
+    /**
+     * Whether a professional row means something for the picture on screen; true for every other row. With the option Same
+     * contrast on, its two rows stay under HDR10, so that the one value can be set there too.
+     */
+    static boolean fits(GmpfStock stock, FeatureId f, Snapshot in) {
+        HdrFormat now = HdrFormat.ofHdrType(in.hdr);
+        boolean sdr = !stock.hdrHides() || now == null || now == HdrFormat.SDR, hdr10 = now == HdrFormat.HDR10;
+        switch (f) {
+            case PICTURE_COLOR_OPT: return sdr;
+            case PICTURE_LOCAL_CONTRAST:
+            case PICTURE_DYNAMIC_CONTRAST: return sdr || hdr10 && in.holdsContrast;
+            case PICTURE_HDR_MAPPING: return hdr10;
+            case PICTURE_GAMUT: return stock.colorSpaceIn(in.pictureMode);
+            default: return true;
+        }
+    }
+
+    /** The curve of a gamma answer, {@link #MANUAL} for one of the numbers, "other" for a curve without a name. */
+    private static String curve(Integer gamma) {
+        if (gamma == null) return null;
+        if (GmpfTables.GAMMA_INDEX.token(gamma) != null) return MANUAL;
+        String named = GmpfTables.GAMMA.token(gamma);
+        return named != null ? named : gamma >= CURVES ? PictureNow.OTHER : null;
+    }
+
+    /** The curves of the signal, as the stock offers them, then Manual; a curve that is set and is none of them comes first. */
+    static List<String> curves(GmpfStock stock, Snapshot in) {
+        HdrFormat now = HdrFormat.ofHdrType(in.hdr);
+        List<String> out = new ArrayList<>();
+        if (now == null || now == HdrFormat.SDR) out.add("bt1886");
+        else {
+            if (now == HdrFormat.HLG) out.add("hlg");
+            if (now != HdrFormat.HLG || stock.hlgTakesPq()) out.add("st2084");
+        }
+        out.add(MANUAL);
+        String set = in.pro == null ? null : curve(in.pro.gamma);
+        if (set != null && !out.contains(set) && !PictureNow.OTHER.equals(set)) out.add(0, set);
+        return out;
+    }
+
+    /** "HDMI 1  HDR10": the input and the signal whose values are on the page. */
+    private static String inputOf(Snapshot in, Text t) {
+        if (in.source == null) return null;
+        String from = in.source == Snapshot.HDMI1 ? "HDMI 1" : in.source == Snapshot.HDMI2 ? "HDMI 2" : t.get("pro_src_media_hb");
+        HdrFormat f = HdrFormat.ofHdrType(in.hdr);
+        return f == null ? from : from + "  " + t.get(f.label);
     }
 
     /** A switch that is hidden while its getter fails. */

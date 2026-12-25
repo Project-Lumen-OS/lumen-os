@@ -8,7 +8,7 @@ import org.lumen.menu.PictureNow;
  * family has no such call) and what the app keeps beside it. The state of the menu carries it (MenuState.source), so the rules
  * ({@link GmpfRules}) answer from the values that the user sees. Plain Java.
  */
-final class Snapshot {
+final class Snapshot implements Cloneable {
     /** The vendor's input sources. */
     static final int MEDIA = 0, HDMI1 = 1, HDMI2 = 2;
     /** From this input rate (1/100 Hz) on the stock refuses the 120 Hz output (PictureViewModel getHDMIFrameRate). */
@@ -37,6 +37,8 @@ final class Snapshot {
     int path = -1;
     /** What the {@link #pictureMode} answer is on this model. */
     PictureNow picture = GmpfRules.UNREAD;
+    /** The professional picture settings; null while the stock keeps their page closed, where nobody can see them. */
+    ProValues pro;
 
     // ---- rows of one family (its own rows read them)
     /** The base of the user's picture mode in use, the strength of the colours for older eyes, the rainbow reduction. */
@@ -56,8 +58,25 @@ final class Snapshot {
     int aiSound = 1;
     /** The name of the preset of the current sound mode, a string resource; null while the equalizer cannot work. */
     String equalizer;
+    /** The option Same contrast and DBLE everywhere is on. */
+    boolean holdsContrast;
+    /** The colour that the sliders of the colour correction change, in the order of GmpfTables.COLORS. */
+    int color;
     /** Nothing was read, only what the app keeps is known. */
     boolean failed;
+
+    /** The same read with other professional values. */
+    Snapshot with(ProValues read) {
+        try {
+            Snapshot s = (Snapshot) clone();
+            s.pro = read;
+            s.pendingGame = NONE;
+            s.pendingSpeed = null;
+            return s;
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError(e);
+        }
+    }
 
     /** HDMI by the vendor's source or by the HDMI app. */
     boolean onHdmi() { return source != null && (source == HDMI1 || source == HDMI2) || Boolean.TRUE.equals(hdmiShown); }

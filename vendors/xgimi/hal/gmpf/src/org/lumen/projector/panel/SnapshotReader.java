@@ -8,10 +8,13 @@ import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.HdmiSignal;
+import org.lumen.projector.hal.HsyType;
 import org.lumen.projector.hal.OutputTimingInfo;
 import org.lumen.projector.hal.PqItem;
 import org.lumen.projector.hal.PutMode;
 import org.lumen.projector.hal.SoundEffect;
+import org.lumen.projector.hal.WbItem;
+import org.lumen.projector.picture.ContrastHold;
 
 /**
  * Reads everything that the menu of a gmpf projector shows, on the HAL thread, when a page opens and after every change. The
@@ -100,5 +103,40 @@ final class SnapshotReader {
         if (game == null) return;
         s.gameMode = game.mode();
         s.gameRuns = game.running;
+    }
+
+    /**
+     * The professional picture settings of the input, the picture mode and the signal of {@code s}. {@code level}: the grey level
+     * whose 11-point white balance is shown.
+     */
+    static ProValues professional(Snapshot s, int level, GmpfClient g, Gmpf2Client g2) {
+        ProValues p = new ProValues();
+        if (s.source != null && s.pictureMode != null && s.pictureMode >= 0 && s.pictureMode <= FamilyColorSpace.MODES) {
+            p.colorSpace = opt("colour space", () -> g.getColorSpaceRaw(FamilyColorSpace.source(s.source), s.pictureMode));
+        }
+        p.localContrast = opt("local contrast", g::getLocalContrast);
+        p.noise = opt("noise reduction", g::getNoiseReduction);
+        for (WbItem i : WbItem.values()) p.wb(i, gain(i, g));
+        p.gamma = opt("gamma", g2::getGamma);
+        p.colorOpt = opt("colour optimisation", g2::getColorOptimization);
+        p.hdrMapping = opt("tone mapping", g2::getHdrDynamicToneMapping);
+        p.dynamicContrast = opt("dynamic contrast", g2::getDynamicContrast);
+        p.dynamicBlack = opt("dynamic black", g2::getDynamicBlack);
+        p.holds = ContrastHold.offered(g, g2);
+        for (HsyType t : HsyType.values()) {
+            p.colors(t, colors(t, g2));
+            if (p.colors(t) == null) break;                    // the page needs all three
+        }
+        point(p, level, g2);
+        return p;
+    }
+
+    static Integer gain(WbItem i, GmpfClient g) { return opt("white balance " + i, () -> g.getWb(i)); }
+
+    static int[] colors(HsyType t, Gmpf2Client g2) { return opt("colour correction " + t, () -> g2.getHsyColorModel(t)); }
+
+    static void point(ProValues p, int level, Gmpf2Client g2) {
+        p.level = level;
+        p.point = opt("white balance at " + level, () -> g2.getMultiPointWb(level));
     }
 }

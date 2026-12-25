@@ -24,7 +24,15 @@ final class HidlStock implements GmpfStock {
             FeatureId.KEYSTONE_ON_POWER, FeatureId.KEYSTONE_CURTAIN, FeatureId.KEYSTONE_OBSTACLE, FeatureId.KEYSTONE_RESTORE,
             FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_SMART, FeatureId.LAMP, FeatureId.BOOST, FeatureId.PICTURE_MODE,
             FeatureId.PICTURE_PQ, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_AI_CONTRAST,
-            FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_PRO, FeatureId.PICTURE_RESET,
+            FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_PRO, FeatureId.PICTURE_WB, FeatureId.PICTURE_WB2,
+            FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_WB2_GREEN_GAIN, FeatureId.PICTURE_WB2_BLUE_GAIN, FeatureId.PICTURE_WB2_RED_OFFSET,
+            FeatureId.PICTURE_WB2_GREEN_OFFSET, FeatureId.PICTURE_WB2_BLUE_OFFSET, FeatureId.PICTURE_WB11, FeatureId.PICTURE_WB11_LEVEL,
+            FeatureId.PICTURE_WB11_RED, FeatureId.PICTURE_WB11_GREEN, FeatureId.PICTURE_WB11_BLUE, FeatureId.PICTURE_GAMUT,
+            FeatureId.PICTURE_COLOR_OPT, FeatureId.PICTURE_CC, FeatureId.PICTURE_CC_COLOR, FeatureId.PICTURE_CC_HUE,
+            FeatureId.PICTURE_CC_SATURATION, FeatureId.PICTURE_CC_LIGHTNESS, FeatureId.PICTURE_GAMMA, FeatureId.PICTURE_GAMMA_INDEX,
+            FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_DYNAMIC_CONTRAST,
+            FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_NATIVE_FPS, FeatureId.PICTURE_NOISE,
+            FeatureId.PICTURE_PRO_RESET, FeatureId.PICTURE_RESET,
             FeatureId.PICTURE_RESET_ALL, FeatureId.PICTURE_3D, FeatureId.PICTURE_DBLE_OFF_3D,
             FeatureId.PICTURE_NATIVE_FPS_OFF_3D, FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT,
             FeatureId.SOUND_ENHANCEMENT, FeatureId.SOUND_MODE, FeatureId.SOUND_EQ, FeatureId.SOUND_LEVELING,
@@ -142,7 +150,7 @@ final class HidlStock implements GmpfStock {
     }
 
     /** The note under the title of the row, null when the rule allows it. */
-    private static Note note(RefusalReason why, boolean turnOff3d) {
+    static Note note(RefusalReason why, boolean turnOff3d) {
         String text = text(why, turnOff3d);
         return text == null ? null : Note.titled(text);
     }
@@ -178,6 +186,8 @@ final class HidlStock implements GmpfStock {
                 return "on".equals(value) ? new Confirm("panel_ultra120", "panel_ultra120_msg", "panel_switch") : null;
             case PICTURE_RESET:
                 return new Confirm("panel_picture_reset", "panel_picture_reset_msg", "panel_reset");
+            case PICTURE_PRO_RESET:
+                return PictureSettingsRule.resetQuestion(f);
             case PICTURE_RESET_ALL:
                 return new Confirm("picture_reset_all", "picture_reset_all_msg", "panel_reset");
             default:

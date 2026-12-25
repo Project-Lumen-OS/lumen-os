@@ -3,6 +3,7 @@ package org.lumen.projector.panel;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.audio.SoundOutput;
@@ -29,6 +30,7 @@ import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
+import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.ScreenReturnActivity;
 import org.lumen.system.FirstSetup;
@@ -53,10 +55,14 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
     final GmpfStock stock;
     final GamePending pending = new GamePending();
     private final GmpfOwnRows own;
+    private final GmpfProRows professional;
     private final GmpfRows[] sections;
     private final SettingsRows settings;
     /** For a caller that is not given a state: a screen, a page, the game rows. The rules answer from the state itself. */
     private volatile Snapshot last;
+    /** HAL thread: what the vendor answered last, and when it was asked for everything. */
+    private Snapshot newest;
+    private long wholeAt;
     private Consumer<Snapshot> page;
 
     GmpfFeatures(Context c, GmpfStock stock, Function<GmpfFeatures, GmpfOwnRows> family) {
@@ -64,7 +70,8 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         prefs = app.getSharedPreferences(QuickPanel.PREFS, Context.MODE_PRIVATE);
         this.stock = stock;
         own = family.apply(this);
-        sections = new GmpfRows[] {own, new GmpfGeneralRows(this), new GmpfGeometryRows(this, own), new GmpfPictureRows(this, own),
+        professional = new GmpfProRows(this, own);
+        sections = new GmpfRows[] {own, new GmpfGeneralRows(this), new GmpfGeometryRows(this, own), new GmpfPictureRows(this, own), professional,
                 new GmpfHdmiRows(this), new GmpfSoundRows(this), own.game()};
         settings = new SettingsRows(app, new SettingsDevice(app));
     }
@@ -109,7 +116,9 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         own.read(in, g, g2);
         in.pathReported = AudioPathReporter.isActive(g);
         in.path = AudioPathReporter.confirmedPath();
-        return in;
+        if (GmpfRules.page(stock, FeatureId.PICTURE_PRO, in) == null) in.pro = SnapshotReader.professional(in, professional.level(), g, g2);
+        wholeAt = SystemClock.uptimeMillis();
+        return newest = in;
     }
 
     /** Main thread: what the app keeps goes on top of a read (null: the vendor did not answer), and the menu gets its state. */
@@ -126,6 +135,8 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         SoundEffect ai = AiSoundEngine.shownSubMode();
         if (ai != null) in.aiSound = ai.wire;
         in.equalizer = GmpfMenuPages.preset(in);
+        in.holdsContrast = ContrastHold.on();
+        in.color = professional.color();
         AiSoundEngine.noteMode(in.soundEffect, "menu read-back");
         last = read;
         if (page != null) {
@@ -178,10 +189,36 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
      * Runs {@code w}, then reads everything again; the result comes to the main thread with those values. {@code f}: the row
      * that was changed, null for an action. {@code taken}: the values read show the change (asked after {@link #SEE}).
      */
-    void write(FeatureId f, String what, Write w, Predicate<Snapshot> taken, Consumer<Result> cb) {
+    void write(FeatureId f, String what, Write w, Predicate<Snapshot> taken, Consumer<Result> cb) { write(f, what, w, this::readNow, taken, cb); }
+
+    /** What of the professional settings is read again after the step of a slider. */
+    interface Again { void read(ProValues p, GmpfClient g, Gmpf2Client g2); }
+
+    /** {@link #step(FeatureId, String, Write, Again, Predicate, Consumer)} for calls that tell their outcome themselves. */
+    void step(FeatureId f, String what, Write w, Again again, Consumer<Result> cb) { step(f, what, w, again, null, cb); }
+
+    /**
+     * {@link #write} for the step of a professional slider: only its own value is read again, as the stock does it. Everything
+     * after every step is so much that the vendor falls behind a held key, and the picture flickers. What the other rows show is
+     * from the last whole read then, {@value #WHOLE_MS} ms old at most.
+     */
+    void step(FeatureId f, String what, Write w, Again again, Predicate<Snapshot> taken, Consumer<Result> cb) {
+        write(f, what, w, (g, g2) -> {
+            if (newest == null || newest.pro == null || SystemClock.uptimeMillis() - wholeAt > WHOLE_MS) return readNow(g, g2);
+            ProValues p = newest.pro.copy();
+            again.read(p, g, g2);
+            return newest = newest.with(p);
+        }, taken, cb);
+    }
+
+    static final long WHOLE_MS = 5_000;
+
+    private interface Reads { Snapshot read(GmpfClient g, Gmpf2Client g2); }
+
+    private void write(FeatureId f, String what, Write w, Reads after, Predicate<Snapshot> taken, Consumer<Result> cb) {
         Hal.query((g, g2) -> {
             Result r = send(f, what, w, g, g2);
-            Snapshot in = readNow(g, g2);
+            Snapshot in = after.read(g, g2);
             if (r == SEE && taken != null && taken.test(in)) {
                 r = null;
                 keepInGame(f, g, g2);

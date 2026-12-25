@@ -44,6 +44,15 @@ abstract class GmpfRows {
     /** HAL thread, right before {@code write}. */
     static boolean onHdmi(GmpfClient g, String write) { return InputWindow.get().onHdmi(g::getCurrentInputSource, write); }
 
+    /** The answer of a setter as the outcome of a write: done, or failed. */
+    static Result took(boolean yes) {
+        if (!yes) throw new IllegalStateException("the vendor said no");
+        return null;
+    }
+
+    /** The value of a switch, null for any other text. */
+    static Boolean onOff(String v) { return "on".equals(v) ? Boolean.TRUE : "off".equals(v) ? Boolean.FALSE : null; }
+
     /** A whole number from {@code min} to {@code max}, else null. */
     static Integer number(String v, int min, int max) {
         try {

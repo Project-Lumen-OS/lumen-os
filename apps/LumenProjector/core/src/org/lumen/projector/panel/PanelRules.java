@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import java.util.concurrent.Callable;
+
 /**
  * Lumen OS 1.0.8 Z9X sweep (2026-11-04): the stock refusal rules of the Z9X settings (SettingMutexManager.mutex per
  * node, plus common.json rule lists; Z9X G0082 feature.xml:
@@ -11,7 +13,7 @@ package org.lumen.projector.panel;
  * callers read the values (Snapshot on the main thread, or fresh reads on the HAL thread), this class only decides.
  * sh test/rules/run.sh
  * <p>
- * Only on the HIDL gmpf projectors: HidlStock, ProPicture, the keystone screens and
+ * Only on the HIDL gmpf projectors: HidlStock, HidlRows, the keystone screens and
  * display.HidlStereo.
  */
 public final class PanelRules {
@@ -116,6 +118,16 @@ public final class PanelRules {
         if (gameOn) return RefusalReason.GAME;
         if (is3d(in)) return RefusalReason.THREE_D;
         return RefusalReason.NONE;
+    }
+
+    /**
+     * Colour space (picture_gamut_athenaultra): Office, then colorAdjustmentMutexBoost, the 5-segment Boost mode keeps its
+     * colour space (G0082 has no support_boost_color_space; dispcomm.ini LensDispSupportColorSpace {1, 0}). {@code boost} is
+     * asked only outside Office.
+     */
+    public static RefusalReason colorSpace(Integer pictureMode, Callable<Boolean> boost) throws Exception {
+        if (is(pictureMode, PIC_OFFICE)) return RefusalReason.OFFICE;
+        return Boolean.TRUE.equals(boost.call()) ? RefusalReason.BOOST : RefusalReason.NONE;
     }
 
     /** Dynamic black (image_dynamic_black_bit_enhancement): stock isOfficeImageMode, 666 6 or 25. */

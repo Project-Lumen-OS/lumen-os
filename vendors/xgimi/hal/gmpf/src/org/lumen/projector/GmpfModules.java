@@ -126,8 +126,8 @@ final class GmpfModules {
             org.lumen.hdmi.HdmiRelink.install(app, new org.lumen.projector.source.GmpfRelinkHost());
             TvEvents.add(org.lumen.hdmi.HdmiRelink::onTvEvent);   // signal reads only without a stable picture
         } catch (Throwable t) { Log.e(TAG, "HdmiRelink.install", t); }
-        // Core API 12 (apps/LumenProjector/core panel.FamilyColorSpace): the professional picture page's colour space for
-        // Lumen Core's capability colorspace (the Auto colour space module), before LumenCore.start
+        // Core API 12 (panel.FamilyColorSpace): the colour space control for Lumen Core's capability colorspace (the Auto
+        // colour space module), before LumenCore.start
         try { org.lumen.projector.panel.FamilyColorSpace.install(); } catch (Throwable t) { Log.e(TAG, "FamilyColorSpace.install", t); }
         // Core API 8 (apps/LumenProjector/core HdmiCoreCaps): the CEC history of capability cec, the inputs' EDID read only
         try { org.lumen.projector.cec.HdmiCoreCaps.install(); } catch (Throwable t) { Log.e(TAG, "HdmiCoreCaps.install", t); }

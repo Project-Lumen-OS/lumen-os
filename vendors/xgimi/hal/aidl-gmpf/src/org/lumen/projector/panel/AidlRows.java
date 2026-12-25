@@ -12,14 +12,14 @@ import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.Family;
 import org.lumen.projector.R;
-import org.lumen.projector.Ui;
 import org.lumen.projector.game.GameProfile;
 import org.lumen.projector.hal.AidlFeatures;
+import org.lumen.projector.hal.ColorSpace;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.hal.PictureReset;
 import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.picture.PictureModes;
-import org.lumen.projector.ui.Notify;
 
 import java.util.Collections;
 import java.util.Set;
@@ -27,8 +27,8 @@ import java.util.function.Consumer;
 
 /**
  * What only the AIDL gmpf projectors (Z9X HB, Z6X Pro Flagship) have in the menu: the user's own picture modes, the colours for
- * older eyes and the rainbow reduction; and their stock's own calls around the light, Boost, a picture mode and the restore of
- * the picture. Boost counts by what the vendor reads afterwards ({@link BoostRules}), never by its answer.
+ * older eyes, the rainbow reduction and the resets of the white balance and the colour correction; and their stock's own calls
+ * around the light, Boost, a picture mode, the colour space and the restore of the picture. Boost counts by what the vendor reads afterwards ({@link BoostRules}), never by its answer.
  */
 public final class AidlRows extends GmpfOwnRows {
     /** getRainbowReductionStatus and DeleteCustomImageMode: yes. */
@@ -142,9 +142,18 @@ public final class AidlRows extends GmpfOwnRows {
                     return null;
                 }, cb);
                 return true;
+            case PICTURE_WB2_RESET: return reset(PictureReset.WB_2_POINT, cb);
+            case PICTURE_WB11_RESET: return reset(PictureReset.WB_11_POINT, cb);
+            case PICTURE_CC_RESET: return reset(PictureReset.COLOR_CORRECTION, cb);
             default:
                 return false;
         }
+    }
+
+    /** The reset at the end of a page of sliders, which this stock does not ask about. */
+    private boolean reset(PictureReset part, Consumer<Result> cb) {
+        menu.write(null, "reset of " + part, (g, g2) -> took(g2.resetPicture(part)), cb);
+        return true;
     }
 
     private static void selectUserMode(int id, GmpfClient g) throws Exception {
@@ -209,8 +218,7 @@ public final class AidlRows extends GmpfOwnRows {
         Log.i(TAG, "boost " + on + " -> " + said + ", reads " + read + ", picture mode " + mode + ": " + o);
         if (o == BoostOutcome.LOCKED_BY_PICTURE_MODE) return heldBy(mode);
         if (o == BoostOutcome.FAILED) return Result.failed(null);
-        blackAfter(R.string.panel_boost, black, g, g2);
-        return null;
+        return blackAfter("panel_boost", black, g, g2);
     }
 
     private static Boolean boost(Gmpf2Client g2) {
@@ -233,17 +241,36 @@ public final class AidlRows extends GmpfOwnRows {
         return Result.refusedWith(Note.text(app.getString(R.string.panel_boost), text), null);
     }
 
-    @Override void change(int cause, GmpfClient g, Gmpf2Client g2, Change c) throws Exception {
+    @Override Result change(String cause, GmpfClient g, Gmpf2Client g2, Change c) throws Exception {
         Boolean black = black(g2);
         c.send();
-        blackAfter(cause, black, g, g2);
+        return blackAfter(cause, black, g, g2);
     }
 
-    /** The stock says so when the vendor turned dynamic black off after a change of the light. */
-    private void blackAfter(int cause, Boolean before, GmpfClient g, Gmpf2Client g2) {
+    /** The stock says so when the vendor turned dynamic black off after a change of the light or the colours. */
+    private static Result blackAfter(String cause, Boolean before, GmpfClient g, Gmpf2Client g2) {
         ContrastHold.mutex(g, g2);
-        if (!Boolean.TRUE.equals(before) || !Boolean.FALSE.equals(black(g2))) return;
-        Ui.main().post(() -> Notify.show(app, app.getString(R.string.pro_dynamic_black_off_hb, app.getString(cause))));
+        if (!Boolean.TRUE.equals(before) || !Boolean.FALSE.equals(black(g2))) return null;
+        return Result.done(null, Note.of("pro_dynamic_black_off_hb", "@" + cause));
+    }
+
+    /** The user's Boost keeps its colour space; under HDR the vendor may not take the new one, and the stock says so. */
+    @Override Result colorSpace(ColorSpace cs, GmpfClient g, Gmpf2Client g2) throws Exception {
+        if (FamilyColorSpace.boostRefused(g2)) return Result.refusedWith(Note.titled("boost_blocks_change"), null);
+        Boolean black = black(g2);
+        g.setColorSpace(cs);
+        Result said = blackAfter("lumen_m_gamut", black, g, g2);
+        return keptByHdr(cs, g) ? Result.done(null, Note.titled("pro_cs_hdr_hb")) : said;
+    }
+
+    private static boolean keptByHdr(ColorSpace cs, GmpfClient g) {
+        try {
+            if (g.getHdrType() == GmpfClient.HDR_SDR) return false;
+            return ColorSpaceRule.hdrRefused(true, cs.wire, g.getColorSpaceRaw(FamilyColorSpace.source(g.getCurrentInputSource()), g.getPictureModeRaw()));
+        } catch (Exception e) {
+            Log.d(TAG, "colour space under HDR: " + e);
+            return false;
+        }
     }
 
     /** The stock's reset, and the lens at home where it has the optical zoom. */

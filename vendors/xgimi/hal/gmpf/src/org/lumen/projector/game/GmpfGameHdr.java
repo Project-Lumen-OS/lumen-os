@@ -6,7 +6,7 @@ import org.lumen.projector.hal.GmpfClient;
 
 /**
  * The gmpf driver of core {@link GameHdr} (Z9X, RS 20, Z9X HB; the core reaches it through the family adapter,
- * Family.installGameKeeps and Family.gameHdrPicked): the picture settings' HDR tone mapping row is the
+ * Family.installGameKeeps, the row through panel.GmpfProRows): the picture settings' HDR tone mapping row is the
  * only HDR setting of these menus (no HGiG row), written in game mode it is the game mode's pick; at the re-send
  * moments of {@link AllmGame#reasserts} (the vendor's game mode event, a stable signal, an HDR type change) the pick
  * goes back 200 ms later where the vendor moved it, after the user's picture mode ({@link GmpfGameKeep}; the HB 6.17

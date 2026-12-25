@@ -2,6 +2,7 @@
 package org.lumen.projector.panel;
 
 import org.lumen.menu.FeatureId;
+import org.lumen.projector.hal.ColorSpace;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -56,15 +57,46 @@ public final class GmpfTables {
     /** 1: the game mode follows the signal of the source, 0: the device. */
     static final Table ALLM = new Table(FeatureId.GAME_ALLM, "signal", 1, "device", 0);
 
-    static final List<Table> ALL = Collections.unmodifiableList(Arrays.asList(MEMC, ASPECT, HDMI_RANGE, EDID, SOUND_MODE, GAME_MODE, ALLM));
+    /** switchDispColorSpace, in the stock order. */
+    static final Table GAMUT = new Table(FeatureId.PICTURE_GAMUT, "native", 4, "bt2020", 1, "adobe", 7, "p3", 2, "bt709", 3);
+    /** The curves of the gamma, and what the stock sends for Manual: 2.2 ({@link #GAMMA_INDEX}). */
+    static final Table GAMMA = new Table(FeatureId.PICTURE_GAMMA, "bt1886", 10, "st2084", 11, "hlg", 12, "manual", 4);
+    /** A gamma of 1.8 to 2.6 in place of a curve. */
+    static final Table GAMMA_INDEX = new Table(FeatureId.PICTURE_GAMMA_INDEX, "g1_8", 0, "g1_9", 1, "g2_0", 2, "g2_1", 3, "g2_2", 4, "g2_3", 5,
+            "g2_4", 6, "g2_5", 7, "g2_6", 8);
+    static final Table LOCAL_CONTRAST = new Table(FeatureId.PICTURE_LOCAL_CONTRAST, "off", 0, "low", 1, "medium", 2, "high", 3);
+    static final Table NOISE = new Table(FeatureId.PICTURE_NOISE, "off", 0, "low", 1, "medium", 2, "high", 3, "auto", 4);
+    /** The colours of the colour correction by their place in the vendor's array. */
+    static final Table COLORS = new Table(FeatureId.PICTURE_CC_COLOR, "red", 0, "green", 1, "blue", 2, "cyan", 3, "magenta", 4, "yellow", 5, "skin", 6);
+    /** The grey levels of the 11-point white balance, in percent. */
+    static final Table LEVELS = new Table(FeatureId.PICTURE_WB11_LEVEL, "5", 5, "10", 10, "20", 20, "30", 30, "40", 40, "50", 50, "60", 60, "70", 70,
+            "80", 80, "90", 90, "100", 100);
+
+    static final List<Table> ALL = Collections.unmodifiableList(Arrays.asList(MEMC, ASPECT, HDMI_RANGE, EDID, SOUND_MODE, GAME_MODE, ALLM, GAMUT, GAMMA,
+            GAMMA_INDEX, LOCAL_CONTRAST, NOISE, COLORS, LEVELS));
+
+    /** The sliders of the professional settings in the order of the vendor's values: WbItem, red green blue, HsyType. */
+    static final List<FeatureId> GAINS = Collections.unmodifiableList(Arrays.asList(FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_WB2_GREEN_GAIN,
+            FeatureId.PICTURE_WB2_BLUE_GAIN, FeatureId.PICTURE_WB2_RED_OFFSET, FeatureId.PICTURE_WB2_GREEN_OFFSET, FeatureId.PICTURE_WB2_BLUE_OFFSET));
+    static final List<FeatureId> POINT = Collections.unmodifiableList(Arrays.asList(FeatureId.PICTURE_WB11_RED, FeatureId.PICTURE_WB11_GREEN,
+            FeatureId.PICTURE_WB11_BLUE));
+    static final List<FeatureId> CORRECTION = Collections.unmodifiableList(Arrays.asList(FeatureId.PICTURE_CC_HUE, FeatureId.PICTURE_CC_SATURATION,
+            FeatureId.PICTURE_CC_LIGHTNESS));
 
     /** The options of the sound enhancement in the order of SoundProfiles.ORDER. */
     static final List<String> ENHANCEMENTS = Collections.unmodifiableList(Arrays.asList("harman", "dts_vx"));
 
     /** The light levels that the vendor takes; the step above them in the menu is Boost and never sent as a level. */
     static final int LIGHT_MIN = 1, LIGHT_MAX = 10;
-    /** The picture sliders. */
+    /** The picture sliders, also the professional ones. */
     static final int PQ_MIN = 0, PQ_MAX = 100;
+
+    /** The vendor's colour space of an option, null for a token that is none. */
+    static ColorSpace colorSpace(String token) {
+        Integer wire = GAMUT.wire(token);
+        if (wire != null) for (ColorSpace c : ColorSpace.values()) if (c.wire == wire) return c;
+        return null;
+    }
 
     /** The motion compensation of a vendor's level, as the menu names it; null for a level that it does not list. */
     public static String memcToken(int level) { return MEMC.token(level); }

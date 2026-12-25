@@ -209,101 +209,8 @@ public final class Family {
         org.lumen.hdmi.TvEvents.add(org.lumen.projector.game.GmpfGameKeep::onTvEvent);
     }
 
-    /** Core ProPicture, HAL thread: the tone mapping row was written; in game mode with HDR10 it is the HDR pick. */
-    public static void gameHdrPicked(GmpfClient g, Gmpf2Client g2) throws Exception {
-        org.lumen.projector.game.GmpfGameHdr.picked(g, g2);
-    }
-
     /** panel.GmpfSignalReader, HAL thread: the picture mode of a TV 34 answer, as the menu names it. */
     public static PictureNow pictureNow(Context app, Integer raw) { return GmpfRules.pictureNow(raw, AidlRows.userModes(app)); }
-
-    // ---- panel.ProPicture: the stock HB professional settings (hb-t8b, newsettings settings_tree_product_dapengse.json
-    // :208-354, picture.json; seen on the stock HB by a tester 2026-10-30)
-    /** White balance opens the 2-point and 11-point pages under the source title, each page with its reset row. */
-    public static final boolean PRO_WB_PAGES = true;
-    /** The IGmpf2 278 parts of the reset rows of the 2-point, 11-point and colour correction pages (stock
-     *  PictureViewModel.postAction :3282-3284, :3557-3559, :3543-3545). */
-    public static final org.lumen.projector.hal.PictureReset[] PRO_PAGE_RESETS = {org.lumen.projector.hal.PictureReset.WB_2_POINT,
-            org.lumen.projector.hal.PictureReset.WB_11_POINT, org.lumen.projector.hal.PictureReset.COLOR_CORRECTION};
-    /** Colour optimisation, local contrast and dynamic contrast hide while an HDR signal plays. */
-    public static final boolean PRO_HDR_HIDES = true;
-    /** An HLG signal offers HLG and ST.2084 (PictureViewModel.freshGammaValue :4914). */
-    public static final boolean PRO_HLG_PQ = true;
-    /** The picture sliders coalesce (4PDA report 2026-11-10: the picture flickered on fast slides). */
-    public static final boolean SLIDE_COALESCE = true;
-    /** The stock labels: 2-point / 11-point pages, Сегментация, Контраст, Гамма-индекс, Динамическое улучшение уровня
-     *  черного, Четкость, Снижение шума, Сбросить до значений по умолчанию under the title Больше. */
-    public static final int PRO_WB_2 = R.string.pro_wb_2pt_hb, PRO_WB_11 = R.string.pro_wb_11pt_hb,
-            PRO_WB_POINT = R.string.pro_segmentation_hb, PRO_CONTRAST = R.string.pro_contrast_hb,
-            PRO_GAMMA_VALUE = R.string.pro_gamma_index_hb, PRO_DYN_BLACK = R.string.pro_dyn_black_hb,
-            PRO_CLARITY = R.string.pro_clarity_hb, PRO_NOISE = R.string.pro_noise_hb,
-            PRO_RESET = R.string.pro_reset_default_hb, PRO_MORE = R.string.more_hb;
-    /** Выкл, Слабый, Средний, Сильный, Авто. */
-    public static final int[] PRO_LEVELS = {R.string.pro_off_hb, R.string.pro_weak_hb, R.string.pro_medium_hb,
-            R.string.pro_strong_hb, R.string.pro_auto_hb};
-
-    /** panel.ProPicture: original frame rate is not in the HB tree (AidlFeatures). */
-    public static boolean proNativeFps() {
-        return AidlFeatures.on(AidlFeatures.F.NATIVE_FRAME_RATE);
-    }
-
-    /** panel.ProPicture: hb-t6, hidden in the AI picture modes the vendor refuses 112 in (ColorSpaceRule). */
-    public static boolean proColorSpaceShown(Integer pictureMode, Integer colorSpace) {
-        return org.lumen.projector.panel.ColorSpaceRule.shown(pictureMode, colorSpace);
-    }
-
-    /**
-     * panel.ProPicture: the white balance page title, stock image_mode_two_title (hb-t8b): the source (Android =
-     * online_local_video, else HDMI 1 / HDMI 2) and the signal (SDR, HDR10, HLG, HDR10+, Dolby Vision, HDR Vivid).
-     * Empty when unknown.
-     */
-    public static String proSourceTitle(Context app, Integer source, Integer hdr) {
-        if (source == null) return "";
-        String src = source == GmpfClient.SOURCE_HDMI1 ? "HDMI 1" : source == GmpfClient.SOURCE_HDMI2 ? "HDMI 2"
-                : app.getString(R.string.pro_src_media_hb);
-        if (hdr == null) return src;
-        String sig = hdr == GmpfClient.HDR_SDR ? "SDR" : hdr == GmpfClient.HDR_HDR10 ? "HDR10"
-                : hdr == GmpfClient.HDR_HLG ? "HLG" : hdr == GmpfClient.HDR_HDR10_PLUS ? "HDR10+"
-                : hdr == GmpfClient.HDR_DOLBY_VISION ? "Dolby Vision" : hdr == GmpfClient.HDR_VIVID ? "HDR Vivid" : null;
-        return sig == null ? src : src + "  " + sig;
-    }
-
-    /**
-     * panel.ProPicture, HAL thread, a colour space choice. hb-t7 (Z9X 1.0.8 parity brightness item 10): stock
-     * DisplayHelper.mutexColorAdjustmentBoost (newsettings Mutex_release_838): Boost keeps its colour space unless
-     * feature support_boost_color_space says otherwise; the G0130 feature.xml has no such key (default "0" = mutex)
-     * and dispcomm.ini LensDispSupportColorSpace = {1, 0}. Only the Boost step is a Boost: a model without it
-     * (support_brightness_boost 0, support_colorspace_boost true) holds lens mode 1 as its normal state, nothing refused. After 112 the HDR note when the read-back disagrees
-     * (ColorSpaceRule), and stock re-reads dynamic black (PictureViewModel :4623 refreshBlackEnhance): SystemUI shows
-     * "Colour space disables dynamic black enhancement" for the vendor's DB_OFF:switchCS (DynamicBlackToastHelper).
-     */
-    public static void proColorSpace(Context app, CharSequence title, GmpfClient g, Gmpf2Client g2,
-                                     org.lumen.projector.hal.ColorSpace cs, String tag) throws Exception {
-        if (FamilyColorSpace.boostRefused(g2)) {
-            Log.i(tag, "112 refused: Boost is on");
-            org.lumen.projector.ui.Notify.show(app, title, app.getString(R.string.boost_blocks_change));
-            return;
-        }
-        Boolean db = opt("g2 29", g2::getDynamicBlack, tag);
-        g.setColorSpace(cs);
-        // the vendor's DB_OFF:switchCS: the dynamic black on screen is the one the user's option Same contrast and DBLE
-        // everywhere holds now (the user's last change wins, the stock notice below as before)
-        org.lumen.projector.picture.ContrastHold.mutex(g, g2);
-        Integer hdr = opt("620", g::getHdrType, tag);
-        Integer src = opt("696", g::getCurrentInputSource, tag);
-        Integer pm = opt("666", g::getPictureModeRaw, tag);
-        // the per-input picture tables: HDMI 1 / 2 as is, every other input 0 (stock PictureManager, as ProPicture.read)
-        Integer back = src == null || pm == null ? null : opt("111", () -> g.getColorSpaceRaw(
-                src == GmpfClient.SOURCE_HDMI1 || src == GmpfClient.SOURCE_HDMI2 ? src : 0, pm), tag);
-        if (org.lumen.projector.panel.ColorSpaceRule.hdrRefused(hdr != null && hdr != GmpfClient.HDR_SDR, cs.wire, back)) {
-            Log.i(tag, "112 not kept under HDR " + hdr + ": reads " + back);
-            org.lumen.projector.ui.Notify.show(app, title, app.getString(R.string.pro_cs_hdr_hb));
-        }
-        if (Boolean.TRUE.equals(db) && Boolean.FALSE.equals(opt("g2 29", g2::getDynamicBlack, tag))) {
-            org.lumen.projector.ui.Notify.show(app, app.getString(R.string.pro_dynamic_black_off_hb,
-                    app.getString(R.string.pro_color_space)));
-        }
-    }
 
     /**
      * Lumen Core's colour space control (panel.FamilyColorSpace), HAL thread, no toast: null when 112 may be sent, else the
@@ -312,33 +219,18 @@ public final class Family {
      * the vendor refuses 112 in (ColorSpaceRule).
      */
     public static String proColorSpaceRefusal(GmpfClient g, Gmpf2Client g2, int pictureMode) throws Exception {
-        if (!org.lumen.projector.panel.ColorSpaceRule.shown(pictureMode, 0)) return "rules_ai_mode";
+        if (org.lumen.projector.panel.ColorSpaceRule.aiMode(pictureMode)) return "rules_ai_mode";
         if (FamilyColorSpace.boostRefused(g2)) return "rules_not_boost";
         return null;
     }
 
-    /** panel.FamilyColorSpace after 112: the vendor's DB_OFF:switchCS, the dynamic black the user's option holds. */
-    public static void afterColorSpace(GmpfClient g, Gmpf2Client g2) throws Exception {
-        org.lumen.projector.picture.ContrastHold.mutex(g, g2);
-    }
-
     /**
-     * The picture rows and panel.ProPicture: this model's stock has the Boost step of the light slider (feature.xml
+     * The picture rows: this model's stock has the Boost step of the light slider (feature.xml
      * support_brightness_boost 1 / 2, one list per model code). Without it the vendor holds lens mode 1 as the normal
      * state of most picture modes: no Boost refusal and no 151(0) on a light step, as stock.
      */
     public static boolean boostStep() {
         return GmpfFeatureList.boostStepForModel(sModel);
-    }
-
-    /** panel.ProPicture: the HB stock refuses no dynamic black change (nothing read). */
-    public static boolean proDynamicBlackRefused(Context app, CharSequence title, GmpfClient g, String tag) {
-        return false;
-    }
-
-    /** panel.ProPicture: no original frame rate row on the HB (proNativeFps), nothing refused. */
-    public static boolean proNativeFpsRefused(Context app, CharSequence title, GmpfClient g, String tag) {
-        return false;
     }
 
     // ---- panel.OpticalZoomPanel: the HB lens (hb-t5 / hb-t6, stock G0130 newsettings ZoomStateView)
@@ -389,18 +281,6 @@ public final class Family {
         try { Log.i(tag, "94(0) -> " + g.zoomSessionFinish()); } catch (Throwable t) { ok = false; Log.w(tag, "94: " + t); }
         try { Log.i(tag, "185(false,2) -> " + g2.setKstPrepareForZoom(false)); } catch (Throwable t) { ok = false; Log.w(tag, "185(false,2): " + t); }
         return ok;
-    }
-
-    private interface Read<T> { T get() throws Exception; }
-
-    /** A read whose failure only leaves a value unknown (null), as the page's own reads. */
-    private static <T> T opt(String what, Read<T> r, String tag) {
-        try {
-            return r.get();
-        } catch (Throwable t) {
-            Log.d(tag, "read " + what + ": " + t);
-            return null;
-        }
     }
 
     /** cec.EarcLink: the log tag and the thread of the eARC link watch. */
