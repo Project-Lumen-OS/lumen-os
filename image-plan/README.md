@@ -199,7 +199,12 @@ second time with the tools of that build, because Android keeps no list of owner
 | `live-starts.tsv has no record that this stock was ever started on a projector ...` in the plan of a beta | the stock has no row there, `starts` in `[release]` of the model |
 | `live-starts.tsv line N: ...` | this row is about a stock that is not declared, about a model that the owner holds or never publishes, or about a projector with a single slot, or it is there twice, or its source has neither of the two forms, a day that is none or a version that is none |
 | `CODE` in `matrixCheck` | a package would go out with a lower version code or another name than in the release that `published/codes.tsv` names. Raise its version. See `PublishedCodes.kt` |
-| `no word about the version that LumenX went out with` | a new app needs a row in `published/codes.tsv`, with `-` from the code on. A new model or line needs none |
+| `no word about the version that LumenX went out with` | a new app needs a row in `published/codes.tsv`, with `-` from the code on. A new model or line needs one only if its package has another package name |
+| `unknown Projector build` | the word `projector` in `[image]` is new. It needs its line in `ProjectorCase.kt`, with the vendor interface that this build speaks |
+| `Projector build for another vendor interface` | `projector` in `[image]` and `hal_family` in `[device]` do not belong together |
+| `INPUT_UNKNOWN` in `matrixCheck` | a row of a recipe or a part names a file that is not there, for the model in the line |
+| `LumenX of devices/NEW has no recipe`, `no menu.json in devices/NEW ...` in `assembleApps` | an app in the list `apps` of the model has no recipe for it, or the recipe takes a table that neither the model nor a family of it has |
+| `... say the same about features.X. Move it into a layer below both` in `assembleApps` | two menus repeat each other. The row belongs into the menu of their family |
 | `NO_TABLES NEW` in `matrixCheck` | the model has no rows in `layer/models.tsv`. Run `modelTables` |
 | `ABI` or `KERNEL` in `matrixCheck` | the model stands on a base that does not fit its vendor or its kernel. Give it another `base` in the table `[image]` of its `model.toml` or its family, see [layer/FORMAT.md](layer/FORMAT.md#modelstsv) |
 | `FILE signing.tsv line N: devices/NEW/certs/platform.x509.pem` in `matrixCheck` | the public certificate of the model is not there, or its recipe has no key of its own. `tools/devices/gen_device_keys.sh` makes the key once, on the computer that has the others. A new recipe needs its rows in `layer/signing.tsv` |

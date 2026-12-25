@@ -37,7 +37,7 @@ private fun matrixCases(planner: Planner, teaching: Planner): Map<String, () -> 
             fun stocks(model: String) = registry.model(model).versions
             check(stocks("g0082").containsAll(listOf("v6.15.58", "v6.15.62", "v6.15.19")) && stocks("g0058").containsAll(listOf("v1.7.116", "v1.8.127")))
             check("1.1.52.6" in stocks("kd11cn"))
-            check(listOf("g0058", "kd11cn").all { registry.profiles.getValue(it).hardware.line == null })
+            check(registry.profiles.getValue("g0058").hardware.line == null)
         },
         "order" to {
             // The order of a model is the one of its file, and its packages are placed in it.

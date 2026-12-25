@@ -21,6 +21,5 @@ class. No DLP firmware, calibration or factory call is in the allow list.
 
 Host tests: `./gradlew :jmgo-shark:check`, mutants `./gradlew :jmgo-shark:pitest`.
 
-Where it runs: the KD11CN image has no projector app of Lumen yet (`devices/kd11cn/model.toml` `apps`); the host that
-calls `DlpPower` before Android sleeps and after it wakes comes with the JMGO family adapter of the one projector app
-(`docs/ADD_A_MODEL.md`).
+Where it runs: in the projector app of the KD11CN. Its adapter `vendors/jmgo/hal/jmgo-hidl` starts `DlpLight` with the process and
+tells it when the screen goes off and on (`JmgoModules`).

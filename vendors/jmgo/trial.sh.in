@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen OS Live for the JMGO N5S Ultra Max (KD11CN), build @VERSION@ (@BUILD_ID@), from a computer.
+# Lumen OS Live for the @LABEL@, build @VERSION@ (@BUILD_ID@), from a computer.
 # The Lumen OS Live app on the projector does the same without a computer; this is the way with adb.
 #
 # Put this file and system_dsu.img in one folder, connect the projector (USB cable, or network debugging:
@@ -11,7 +11,7 @@
 set -u
 SIZE=@SIZE@
 SUM=@SHA256@
-MODEL=KD11CN
+MODEL=@MODEL@
 UD_GB=${UD_GB:-8}
 HERE=$(cd "$(dirname "$0")" && pwd)
 IMG=$HERE/system_dsu.img

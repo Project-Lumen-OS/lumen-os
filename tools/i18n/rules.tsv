@@ -81,3 +81,5 @@ example	devices/g0990	the projector that docs/ADD_A_MODEL.md adds
 example	image-plan/layer/plans/g0990.tsv	its plan
 example	apps/clock	the app that image-plan/README-apps.md adds
 example	platform/image/new.conf	the file that image-plan/layer/FORMAT.md adds
+example	vendors/jmgo/lines/n5s	the family that docs/ADD_A_MODEL.md makes of the first JMGO
+example	devices/kd21cn	the second JMGO there

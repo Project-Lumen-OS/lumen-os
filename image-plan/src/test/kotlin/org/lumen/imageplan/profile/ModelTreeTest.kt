@@ -262,6 +262,8 @@ private val cases = linkedMapOf<String, () -> Unit>(
         // Only the packages of the Projector follow from the models.
         same(made.packages(tree.getValue(PACKAGES)), "key\tapp\tmodel\nHome\tLumenHome\tone001\n" + listOf("live001", "one001", "two001").joinToString("") { "Projector-$it\tLumenProjector\t$it\n" } + "AirPlay\tLumenAirPlay\t-\n")
         same(made.packages(made.all().getValue(PACKAGES)), made.all().getValue(PACKAGES))
+        // Without a menu there is nothing of the model in it, so two models with one build have one package.
+        same(tables(edit(LIVE, "projector = 'kd11cn'", "projector = 'rs20-312'")).packages(tree.getValue(PACKAGES)).lines().filter { "LumenProjector" in it }.map { it.substringAfterLast('\t') }, listOf("live001", "one001"))
         // Nobody makes an image of a model on hold, so the registry alone has it.
         val held = tables(edit(LIVE, "LIVE_ONLY", "HOLD"))
         same(Registry.parse(held.registry()).run { profiles.getValue("live001").decision to planned().map { it.id } }, Decision.HOLD to listOf("one001", "two001"))

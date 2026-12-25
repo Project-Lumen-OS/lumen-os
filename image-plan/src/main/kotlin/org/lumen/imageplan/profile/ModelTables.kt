@@ -103,12 +103,15 @@ internal class ModelTables(private val tree: ModelTree, folders: List<String>, p
         }.map { (key, value) -> listOf(model.id, key, value) }
     })
 
-    /** apps/packages.tsv as it is [now], with one Projector for each model. Which other packages there are is said by its other rows. */
+    /**
+     * apps/packages.tsv as it is [now], with one Projector for each model that has a menu. Those without one share the package of the first with the same build, because nothing of the model is in
+     * it. Which other packages there are is said by its other rows.
+     */
     fun packages(now: String): String {
         val rows = now.removeSuffix("\n").split('\n')
         val old = rows.indices.filter { rows[it].split('\t').getOrNull(1) == PROJECTOR }
         val at = old.firstOrNull() ?: rows.size
-        val made = built.filter { PROJECTOR in PyText.words(it.need(TreeModel.DEVICE, "apps")) }.map { "Projector-${it.id}\t$PROJECTOR\t${it.id}" }
+        val made = built.filter { PROJECTOR in PyText.words(it.need(TreeModel.DEVICE, "apps")) }.distinctBy { if (menus.of(it) == null) "build " + it.image(RegistryWord.PROJECTOR.key) else it.id }.map { "Projector-${it.id}\t$PROJECTOR\t${it.id}" }
         return (rows.take(at) + made + rows.drop(at).filterIndexed { index, _ -> at + index !in old }).joinToString("\n", postfix = "\n")
     }
 
