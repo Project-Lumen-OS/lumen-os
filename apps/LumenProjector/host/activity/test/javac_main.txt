@@ -103,6 +103,7 @@ S/PanTiltStep.java
 S/RepeatGate.java
 S/X50*Rows*.java
 S/X50GamePicture.java
+S/X50PictureNow.java
 S/X50GameFrame.java
 G/apps/LumenProjector/core/src/org/lumen/projector/game/GameHdr.java
 G/apps/LumenProjector/core/src/org/lumen/projector/game/GamePicture.java
