@@ -3,6 +3,7 @@ package org.lumen.testkit;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -13,6 +14,8 @@ import org.w3c.dom.NodeList;
 
 /** The texts of an app as they stand in its res folder, for {@link NamedResources#texts}: a test that measures what people read. */
 public final class AppTexts {
+    private static final String ALIAS = "@string/";
+
     private AppTexts() {}
 
     /** The languages that have {@code file}: "" is values/, "pt-rBR" values-pt-rBR/. */
@@ -29,11 +32,34 @@ public final class AppTexts {
     public static Map<String, String> of(File res, String file, String language) throws Exception {
         Map<String, String> out = new TreeMap<>();
         NodeList all = DocumentBuilderFactory.newInstance().newDocumentBuilder()
-                .parse(new File(res, (language.isEmpty() ? "values/" : "values-" + language + "/") + file)).getElementsByTagName("string");
+                .parse(new File(folder(res, language), file)).getElementsByTagName("string");
         for (int i = 0; i < all.getLength(); i++) {
             out.put(all.item(i).getAttributes().getNamedItem("name").getNodeValue(),
                     all.item(i).getTextContent().replace("\\'", "'").replace("\\\"", "\""));
         }
         return out;
     }
+
+    /** Every text of an app made of these res folders as Android shows it in {@code language}: aliases followed, English for what is missing. */
+    public static Map<String, String> shown(String language, File... res) throws Exception {
+        Map<String, String> all = new TreeMap<>();
+        for (String l : language.isEmpty() ? List.of("") : List.of("", language)) {
+            for (File r : res) {
+                File[] files = folder(r, l).listFiles((d, name) -> name.endsWith(".xml"));
+                if (files == null) continue;
+                Arrays.sort(files);
+                for (File f : files) all.putAll(of(r, f.getName(), l));
+            }
+        }
+        for (Map.Entry<String, String> e : all.entrySet()) {
+            for (int n = 0; n < 5 && e.getValue().startsWith(ALIAS); n++) {
+                String text = all.get(e.getValue().substring(ALIAS.length()));
+                if (text == null) throw new IllegalArgumentException(e.getKey() + " is " + e.getValue() + ", which none of the folders has");
+                e.setValue(text);
+            }
+        }
+        return all;
+    }
+
+    private static File folder(File res, String language) { return new File(res, language.isEmpty() ? "values" : "values-" + language); }
 }
