@@ -686,7 +686,7 @@
          "input": "hdmi1",
          "width": 3840,
          "height": 2160,
-         "refresh": 23.98,
+         "refresh": 23.976,
          "hdr": "hdr10",
          "vrr": false,
          "allm": false,

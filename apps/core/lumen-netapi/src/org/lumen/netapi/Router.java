@@ -494,7 +494,7 @@ public final class Router implements HttpServer.Handler {
 
     /**
      * GET signal: the signal on screen as the projector's signal panel reads it: {@code active} (an HDMI input shows a
-     * picture), the input, the resolution, the refresh rate in Hz and the HDR kind; 501 where the unit has no signal
+     * picture), the input, the resolution, its nominal refresh rate in Hz (23.976, 59.94) and the HDR kind; 501 where the unit has no signal
      * reader.
      */
     private Json.Obj signal() throws Http.Bad {
@@ -503,8 +503,9 @@ public final class Router implements HttpServer.Handler {
         int port = num(s.get("port")), width = num(s.get("width")), height = num(s.get("height"));
         Json.Obj o = new Json.Obj().put("active", port > 0 && width > 0 && height > 0).put("input", projector.input());
         if (width > 0 && height > 0) o.put("width", width).put("height", height);
-        int rate = num(s.get("rate_centi"));
-        if (rate > 0) o.put("refresh", rate / 100.0);
+        int milli = num(s.get("rate_milli")), centi = num(s.get("rate_centi"));     // a Core below 14 has 1/100 Hz only
+        if (milli > 0) o.put("refresh", milli / 1000.0);
+        else if (centi > 0) o.put("refresh", centi / 100.0);
         Object hdr = s.get("hdr");
         if (hdr instanceof String && ((String) hdr).startsWith(HDR_PREFIX)) o.put("hdr", ((String) hdr).substring(HDR_PREFIX.length()));
         for (String k : new String[] {"interlaced", "vrr", "allm"}) if (s.get(k) instanceof Boolean) o.put(k, s.get(k));

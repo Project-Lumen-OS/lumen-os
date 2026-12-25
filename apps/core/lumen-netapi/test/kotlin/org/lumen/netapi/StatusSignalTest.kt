@@ -117,6 +117,16 @@ class StatusSignalTest {
         assertThat(p.reads).isEqualTo(0)
     }
 
+    @Test fun theRefreshRateIsTheNominalOneInFull() {
+        p.sig = mapOf("port" to 1, "width" to 3840, "height" to 2160, "rate_centi" to 2397, "rate_milli" to 23976)
+        assertThat(get("/v1/signal").body).contains("\"refresh\":23.976")
+        p.sig = mapOf("port" to 1, "width" to 3840, "height" to 2160, "rate_centi" to 5994, "rate_milli" to 59940)
+        assertThat(get("/v1/signal").body).contains("\"refresh\":59.94")
+        // a film of an app is no input's rate: the API names none
+        p.sig = mapOf("port" to 0, "width" to 0, "height" to 0, "rate_centi" to 0, "video_milli" to 24000)
+        assertThat(get("/v1/signal").body).doesNotContain("refresh")
+    }
+
     @Test fun everyHdrKindLosesOnlyItsPrefix() {
         for ((token, kind) in listOf("hdr_sdr" to "sdr", "hdr_dolby" to "dolby", "hdr_hlg" to "hlg",
                 "hdr_hdr10_plus" to "hdr10_plus", "hdr_vivid" to "vivid", "hdr_other" to "other")) {

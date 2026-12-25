@@ -137,9 +137,9 @@ public interface Projector {
     // ------------------------------------------------------------------ the signal on screen
 
     /**
-     * The input signal as the projector's signal panel reads it (Lumen Core's capability signal, lumen-core
-     * ReadingCaps: the same HAL reads, at most one a second): {@code port} (the HDMI port on screen, 0 = none),
-     * {@code width}, {@code height}, {@code rate_centi} (1/100 Hz) and, where the unit reads them, {@code hdr}
+     * The input signal as the projector's signal panel shows it (Lumen Core's capability signal, lumen-core
+     * SignalInfo): {@code port} (the HDMI port on screen, 0 = none), {@code width}, {@code height}, {@code rate_centi}
+     * (1/100 Hz) and, where the unit reads them, {@code rate_milli} (the same in mHz, Core API 14), {@code hdr}
      * (lumen-signal's token: hdr_sdr, hdr_hdr10, hdr_dolby, hdr_hlg, hdr_hdr10_plus, hdr_vivid, hdr_other),
      * {@code interlaced}, {@code vrr}, {@code allm}, {@code range}. Null where this unit has no signal reader.
      */
