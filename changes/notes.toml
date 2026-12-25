@@ -204,6 +204,14 @@ ru = "Картинка входа HDMI появляется быстрее по�
 short = ["HDMI picture comes up sooner.", "Картинка HDMI появляется быстрее."]
 
 [[note]]
+id = "hdmi-wake-no-remote"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei"
+from = "hdmi-cec-1226.md"
+en = "When a console or another HDMI device turns the projector on, it no longer asks you to reconnect the remote."
+ru = "Если проектор включила приставка или другое устройство по HDMI, он больше не просит переподключить пульт."
+
+[[note]]
 id = "menu-fresh"
 day = "2026-12-26"
 for = "all -jmgo"
