@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * The place under a screen of another app the menu opens (an Android settings page: System language, Date and time,
- * Wi-Fi, Android settings; Lumen Info): BACK there comes back to the menu page and row it was opened from, as on stock,
+ * Wi-Fi, Android settings): BACK there comes back to the menu page and row it was opened from, as on stock,
  * where the newsettings activity sits under the Android page. This activity shows nothing: it starts the screen in its
  * own task and, when it is on top again (the screen finished), it leaves and the menu's way back runs. HOME or another
  * app over the screen leave it waiting unseen in the background; the next open clears that task. The device app

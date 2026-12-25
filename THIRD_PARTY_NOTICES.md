@@ -11,15 +11,15 @@ finds these files and checks that none of them carries the Lumen licence.
 - Copyright: Copyright The Android Open Source Project; Copyright The LineageOS Project
 - Source: https://android.googlesource.com, https://github.com/LineageOS
 - What: upstream files and our changed copies of them: the keyboard (LeanbackIME, apps/keyboard/LICENSE), the resource overlays of framework and system apps, key layouts, TvSettings sources and compile stubs of their APIs, org.json, avbtool, the published AOSP test keys, our patches to LineageOS
-- Files (515):
+- Files (507):
   - `apps/core/lumen-updater/` (6)
   - `apps/keyboard/` (2)
-  - `apps/keyboard/res/` (263)
+  - `apps/keyboard/res/` (262)
   - `apps/keyboard/src/` (10)
   - `apps/overlays/framework/` (4)
   - `apps/sdk/testkeys/` (2)
   - `devices/g0058/image/` (1)
-  - `devices/g0058/overlays/` (4)
+  - `devices/g0058/overlays/` (3)
   - `devices/kd11cn/image/` (21)
   - `devices/kd11cn/overlays/` (1)
   - `lineage/patches/adb/` (1)
@@ -49,8 +49,8 @@ finds these files and checks that none of them carries the Lumen licence.
   - `tools/sign/testcerts/` (9)
   - `tools/sign/third_party/` (2)
   - `vendors/xgimi/image/` (26)
-  - `vendors/xgimi/lines/` (7)
-  - `vendors/xgimi/platforms/` (4)
+  - `vendors/xgimi/lines/` (4)
+  - `vendors/xgimi/platforms/` (3)
 
 ## Material Symbols (google/material-design-icons)
 
@@ -90,7 +90,7 @@ finds these files and checks that none of them carries the Lumen licence.
 - Source: https://github.com/rsms/inter
 - What: the font of the shared look
 - Files (2):
-  - `apps/core/lumen-menu/` (2)
+  - `apps/core/lumen-ui/` (2)
 
 ## 3D controller models
 
@@ -117,14 +117,14 @@ finds these files and checks that none of them carries the Lumen licence.
 - Copyright: android-airplay-server by jqssun; UxPlay; and the authors listed in apps/airplay/NOTICE
 - Source: https://github.com/jqssun/android-airplay-server, https://github.com/FDH2/UxPlay
 - What: the whole app adapts GPL code, so all of it stays under the GPL
-- Files (106):
+- Files (104):
   - `apps/airplay/` (6)
   - `apps/airplay/assets/` (12)
   - `apps/airplay/jni/` (32)
   - `apps/airplay/res/` (22)
   - `apps/airplay/src/` (20)
   - `apps/airplay/store/` (3)
-  - `apps/airplay/test/` (11)
+  - `apps/airplay/test/` (9)
 
 ## Lumen HDR kernel module
 
@@ -154,7 +154,7 @@ finds these files and checks that none of them carries the Lumen licence.
 - Copyright: XGIMI
 - Source: stock firmware of the projectors
 - What: facts the code must match to work with the hardware (feature tables, EDID, model files) kept as test data. The Lumen licence does not cover them
-- Files (94):
+- Files (89):
   - `apps/core/lumen-about/` (36)
   - `apps/core/lumen-menu/` (3)
   - `devices/g0092/research/` (1)
@@ -167,12 +167,12 @@ finds these files and checks that none of them carries the Lumen licence.
   - `devices/g0115/research/` (1)
   - `devices/g0124/research/` (1)
   - `devices/g0125/research/` (1)
-  - `devices/g0130/research/` (8)
+  - `devices/g0130/research/` (5)
   - `devices/g0147/research/` (1)
-  - `devices/g0155/research/` (5)
+  - `devices/g0155/research/` (6)
   - `devices/g0168/research/` (1)
   - `devices/g0170/research/` (2)
-  - `devices/g0171/research/` (3)
+  - `devices/g0171/research/` (4)
   - `devices/h0061/research/` (1)
   - `devices/h0062/research/` (2)
   - `devices/h0063/research/` (1)

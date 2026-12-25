@@ -17,7 +17,7 @@ internal class HalCalls(private val trees: List<AppTree>, private val model: (St
         val facts = trees.flatMap { it.models }.distinct().associateWith { HalFacts.of(model(it)) }
         for (tree in trees) {
             val kind = transports[transport(tree) ?: continue]
-            // The app of JMGO and Lumen Info have their lists beside them, and a test of their own compares those with the tables of the stock.
+            // The app of JMGO has its list beside it, and a test of its own compares that with the tables of the stock.
             if (kind == Kind.OWN_TEST) continue
             val asked = tree.models.groupBy { facts.getValue(it) }
             for ((fact, models) in asked) {
@@ -44,7 +44,7 @@ internal class HalCalls(private val trees: List<AppTree>, private val model: (St
 
     companion object {
         /** The classes of ours that send something to a HAL. */
-        val transports = mapOf("org/lumen/hal/AidlTransport" to Kind.AIDL, "org/lumen/info/hal/HbGmpf" to Kind.OWN_TEST, "org/lumen/projector/hal/HidlCaller" to Kind.HIDL, "org/lumen/jmgo/shark/SharkHidl" to Kind.OWN_TEST)
+        val transports = mapOf("org/lumen/hal/AidlTransport" to Kind.AIDL, "org/lumen/projector/hal/HidlCaller" to Kind.HIDL, "org/lumen/jmgo/shark/SharkHidl" to Kind.OWN_TEST)
     }
 }
 

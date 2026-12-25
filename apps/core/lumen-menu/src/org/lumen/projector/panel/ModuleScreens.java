@@ -162,7 +162,7 @@ final class ModuleScreens implements ValueSource {
     }
 
     /**
-     * Opens the module screen of {@code f}. A screen of another app (an Android settings page, Lumen Info, the casting
+     * Opens the module screen of {@code f}. A screen of another app (an Android settings page, the casting
      * page) goes through ScreenReturnActivity: BACK there runs {@code back} (the menu page it came from, as stock),
      * null = nothing.
      */
