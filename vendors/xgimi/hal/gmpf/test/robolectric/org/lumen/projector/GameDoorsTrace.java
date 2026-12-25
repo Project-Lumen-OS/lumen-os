@@ -22,6 +22,7 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.game.GameHold;
+import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.game.GmpfGame;
 import org.lumen.projector.hal.GmpfBase;
 import org.lumen.projector.panel.AppStore;
@@ -77,6 +78,7 @@ public abstract class GameDoorsTrace extends GmpfSession {
         Notify.setHeld(false);
         TestWindow.close();
         ReflectionHelpers.setStaticField(GmpfGame.class, "sHold", null);
+        GamePicture.installOwn(null);
         ReflectionHelpers.<List<?>>getField(InputWindow.get(), "listeners").clear();
         ReflectionHelpers.<List<?>>getStaticField(TvEvents.class, "SINKS").clear();
         ReflectionHelpers.<List<?>>getStaticField(AppStore.class, "MODULES").clear();
