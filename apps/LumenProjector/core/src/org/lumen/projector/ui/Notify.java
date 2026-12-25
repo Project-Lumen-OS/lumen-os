@@ -20,9 +20,9 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.Toast;
 
 import org.lumen.icons.IconText;
+import org.lumen.ui.TvFocus;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme.Space;
 
@@ -55,7 +55,7 @@ import java.util.Locale;
  *    the panel and is re-added on top of it (same window type, so the later window wins);
  *  - window not focusable and not touchable: keys keep going to the app / panel below.
  * One layout per message (no animation of its own besides the slide, no blur). Callable from any
- * thread (posts to the main thread). If the overlay window cannot be added, a plain Toast is shown
+ * thread (posts to the main thread). If the overlay window cannot be added, the notice of TvFocus is shown
  * instead.
  */
 public final class Notify {
@@ -114,7 +114,7 @@ public final class Notify {
             } catch (Throwable t) {
                 Log.w(TAG, "card failed, toast instead: " + t);
                 try {
-                    Toast.makeText(app, title, Toast.LENGTH_SHORT).show();
+                    TvFocus.toast(app, title, false);
                 } catch (Throwable ignored) {
                 }
             }

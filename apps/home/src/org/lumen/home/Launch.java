@@ -7,13 +7,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.util.Log;
-import android.widget.Toast;
 
 import org.lumen.home.data.AppSource;
 import org.lumen.home.data.Card;
 import org.lumen.home.data.InputSource;
 import org.lumen.home.data.IntentGuard;
 import org.lumen.home.proj.ProjectorBridge;
+import org.lumen.ui.TvFocus;
 
 /** Opens what a card stands for. Untrusted program intents always go through IntentGuard. */
 public final class Launch {
@@ -68,7 +68,7 @@ public final class Launch {
             }
         } catch (Throwable t) {
             Log.w(App.TAG, "open " + k.id + ": " + t);
-            Toast.makeText(c, R.string.cannot_open, Toast.LENGTH_SHORT).show();
+            TvFocus.toast(c, R.string.cannot_open, false);
             return true;
         }
     }
@@ -89,7 +89,7 @@ public final class Launch {
             Log.i(App.TAG, "launch " + what);
         } catch (Throwable t) {
             Log.w(App.TAG, "launch " + what + " failed: " + t);
-            Toast.makeText(c, R.string.cannot_open, Toast.LENGTH_SHORT).show();
+            TvFocus.toast(c, R.string.cannot_open, false);
         }
     }
 }

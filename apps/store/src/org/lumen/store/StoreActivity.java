@@ -5,7 +5,6 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
-import android.widget.Toast;
 
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
@@ -112,7 +111,7 @@ public final class StoreActivity extends Activity implements Engine.Listener {
         }
     }
 
-    private void say(int text) { Toast.makeText(getApplicationContext(), text, Toast.LENGTH_LONG).show(); }
+    private void say(int text) { TvFocus.toast(this, text, true); }
 
     /** A button of a page (DetailView): INSTALL and UPDATE install the build that page shows, nothing else installs. */
     private void act(Actions.Action a, Shelf.Card card) {

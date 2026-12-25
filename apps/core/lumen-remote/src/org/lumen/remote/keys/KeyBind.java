@@ -5,9 +5,9 @@ import android.content.Context;
 import android.util.Log;
 import android.util.SparseArray;
 import android.view.KeyEvent;
-import android.widget.Toast;
 
 import org.lumen.projector.R;
+import org.lumen.ui.TvFocus;
 
 /**
  * The one handler of the keys a user gave an app or a projector action (KeyTargets), for every projector app and model. Remote keys come from the
@@ -124,7 +124,7 @@ public final class KeyBind {
         binds.set(code, null);
         KeyFilter.sync(c);
         try {
-            Toast.makeText(c.getApplicationContext(), R.string.lumen_remote_keys_gone, Toast.LENGTH_LONG).show();
+            TvFocus.toast(c, R.string.lumen_remote_keys_gone, true);
         } catch (Throwable t) {
             Log.w(KeyBinds.TAG, "notice: " + t);
         }

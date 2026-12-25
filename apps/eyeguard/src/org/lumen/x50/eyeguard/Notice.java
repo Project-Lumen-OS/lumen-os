@@ -5,7 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.util.Log;
-import android.widget.Toast;
+
+import org.lumen.ui.TvFocus;
 
 /**
  * Tells the user (main thread). A blank notice (BLANKED, BLANKED_MASK) goes on the cover itself, once: the eye window of
@@ -41,7 +42,7 @@ final class Notice {
                 Log.w(TAG, "notice activity: " + t);
             }
         }
-        Toast.makeText(app, app.getString(R.string.eye_title) + ": " + text(app, n, k, c), Toast.LENGTH_LONG).show();
+        TvFocus.toast(app, app.getString(R.string.eye_title) + ": " + text(app, n, k, c), true);
     }
 
     /** Main thread: the blank is over, close a FAILED dialog that is still on screen (a toast just runs out). */

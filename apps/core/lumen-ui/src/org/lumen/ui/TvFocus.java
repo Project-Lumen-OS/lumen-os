@@ -1,13 +1,26 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.ui;
 
+import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.Process;
+import android.provider.Settings;
+import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.Locale;
 
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.ThemeDimen;
@@ -102,10 +115,10 @@ public final class TvFocus {
         android.view.Window w = d.getWindow();
         View any = d.getButton(AlertDialog.BUTTON_POSITIVE);
         if (w != null && any != null) w.setBackgroundDrawable(card(PANEL, px(any, Theme.Radius.PANEL_TV_DIALOG), 0, 0));
-        android.widget.TextView msg = d.findViewById(android.R.id.message);
+        TextView msg = d.findViewById(android.R.id.message);
         if (msg != null) msg.setTextColor(BODY);
         int titleId = d.getContext().getResources().getIdentifier("alertTitle", "id", "android");
-        android.widget.TextView title = titleId == 0 ? null : d.findViewById(titleId);
+        TextView title = titleId == 0 ? null : d.findViewById(titleId);
         if (title != null) title.setTextColor(TITLE);
         for (int which : new int[] { AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL, AlertDialog.BUTTON_POSITIVE }) {
             Button b = d.getButton(which);
@@ -126,50 +139,54 @@ public final class TvFocus {
 
     static final String TAG = "LumenToast";
     /** The notice on screen: a newer one replaces it, as the stock tips do (the system would queue it behind). */
-    private static android.widget.Toast shown;
+    private static Toast shown;
 
     /**
-     * A short notice at the bottom, drawn by this app (a dark pill with white text) instead of the system text toast.
-     * Any thread (it is shown from the main thread). The system shows an app's own toast view only while the app has a
-     * resumed activity, or for the system uid (NotificationManagerService blockToast): an app that may draw overlays
-     * and is not the system uid (the gmpf projector app, posting from its overlay panels) shows the same card in an
-     * overlay window instead, same place, same time ({@link ToastRule}, {@link ToastCard}).
+     * A short notice at the bottom, a dark pill with white text drawn by this app, the one notice of every Lumen app. Any
+     * thread. Give it the screen it belongs to ({@code c}): an app that may not draw overlays shows its own pill only from a
+     * screen that is in front, from anywhere else the system shows the words in its own look ({@link ToastRule}).
      */
-    public static void toast(android.content.Context c, CharSequence text, boolean longer) {
-        android.content.Context app = c.getApplicationContext();
-        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
-            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> toast(app, text, longer));
+    public static void toast(Context c, CharSequence text, boolean longer) {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            new Handler(Looper.getMainLooper()).post(() -> toast(c, text, longer));
             return;
         }
+        Context app = c.getApplicationContext();
         if (shown != null) shown.cancel();
         shown = null;
         ToastCard.hide();
-        ToastRule.Way way = ToastRule.way(android.os.Process.myUid(), android.provider.Settings.canDrawOverlays(app));
+        boolean front = c instanceof Activity && ((Activity) c).hasWindowFocus();
+        ToastRule.Way way = ToastRule.way(Process.myUid(), Settings.canDrawOverlays(app), front);
         if (way == ToastRule.Way.CARD) {
-            android.widget.TextView t = notice(app, text);
-            if (ToastCard.show(app, t, px(t, Theme.Space.EDGE), ToastRule.ms(longer))) {
-                t.announceForAccessibility(text);                    // the system does this for a toast
-                android.util.Log.i(TAG, "card " + (longer ? "long" : "short"));
+            TextView card = notice(app, text);
+            if (ToastCard.show(app, card, px(card, Theme.Space.EDGE), ToastRule.ms(longer))) {
+                card.announceForAccessibility(text);                    // the system does this for a toast
+                Log.i(TAG, "card " + (longer ? "long" : "short"));
                 return;
             }
+            way = ToastRule.way(Process.myUid(), false, front);
         }
-        android.widget.TextView t = notice(app, text);
-        android.widget.Toast n = new android.widget.Toast(app);
-        n.setView(t);
-        n.setDuration(longer ? android.widget.Toast.LENGTH_LONG : android.widget.Toast.LENGTH_SHORT);
-        n.setGravity(android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL, 0, px(t, Theme.Space.EDGE));
-        shown = n;
-        n.show();
-        android.util.Log.i(TAG, "toast " + (longer ? "long" : "short") + (way == ToastRule.Way.CARD ? " (no card window)" : ""));
+        int time = longer ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT;
+        if (way == ToastRule.Way.TEXT) {
+            shown = Toast.makeText(app, text, time);
+        } else {
+            TextView t = notice(app, text);
+            shown = new Toast(app);
+            shown.setView(t);
+            shown.setDuration(time);
+            shown.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, px(t, Theme.Space.EDGE));
+        }
+        shown.show();
+        Log.i(TAG, way.name().toLowerCase(Locale.ROOT) + (longer ? " long" : " short"));
     }
 
     /** The notice's card: a dark pill with white text, the same in the toast and in the overlay window. */
-    private static android.widget.TextView notice(android.content.Context app, CharSequence text) {
-        android.widget.TextView t = new android.widget.TextView(app);
+    private static TextView notice(Context app, CharSequence text) {
+        TextView t = new TextView(app);
         t.setText(text);
         t.setTextColor(Theme.Color.WHITE);
         // in sp (Ui.sp): the notice follows the user's text size, as it did before the theme
-        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, Ui.sp(app, Theme.Text.BODY_STRONG.size));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, Ui.sp(app, Theme.Text.BODY_STRONG.size));
         t.setTypeface(Ui.font(app, Theme.Text.BODY_STRONG));
         int h = px(t, Theme.Space.CARD_PAD_H), v = px(t, Theme.Space.CARD_PAD_V);
         t.setPadding(h, v, h, v);
@@ -177,7 +194,7 @@ public final class TvFocus {
         return t;
     }
 
-    public static void toast(android.content.Context c, int text, boolean longer) {
+    public static void toast(Context c, int text, boolean longer) {
         toast(c, c.getString(text), longer);
     }
 

@@ -30,9 +30,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
-import android.widget.Toast;
 
 import org.lumen.system.ProjectorApp;
+import org.lumen.ui.TvFocus;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
@@ -609,7 +609,7 @@ public class PassthroughActivity extends Activity {
                         if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0 && !mBackHintShown
                                 && SystemProperties.getBoolean(PROP_BACK_HINT, false)) {
                             mBackHintShown = true;
-                            Toast.makeText(this, R.string.back_key_guide, Toast.LENGTH_LONG).show();
+                            TvFocus.toast(this, R.string.back_key_guide, true);
                         }
                         break;  // to TvView -> HdmiSession; not taken there -> onUnhandledInput (BackKey)
                     }

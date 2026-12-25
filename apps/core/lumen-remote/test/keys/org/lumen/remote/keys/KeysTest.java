@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.graphics.Canvas;
 import android.util.Log;
 import android.view.KeyEvent;
-import android.widget.Toast;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -15,6 +14,8 @@ import java.util.List;
 import java.util.Locale;
 
 import javax.imageio.ImageIO;
+
+import org.lumen.ui.TvFocus;
 
 /**
  * Host tests of "Remote buttons" (apps/core/lumen-remote keys): which keys may change (from the generated table), the
@@ -201,10 +202,10 @@ public final class KeysTest {
 
         c.started.clear();
         c.pm.apps.remove(PLAY);
-        Toast.SHOWN.clear();
+        TvFocus.SHOWN.clear();
         ok("gone app: DOWN goes on to the receiver (as before)", !KeyBind.onGlobalKey(c, down(TV_SATELLITE_BS), true));
         ok("gone app: the key loses it", KeyBinds.of(c).app(TV_SATELLITE_BS) == null);
-        ok("gone app: the user is told", Toast.SHOWN.size() == 1 && Toast.SHOWN.get(0).contains("removed"));
+        ok("gone app: the user is told", TvFocus.SHOWN.size() == 1 && TvFocus.SHOWN.get(0).contains("removed"));
         ok("gone app: UP goes on to the receiver", !KeyBind.onGlobalKey(c, up(TV_SATELLITE_BS), true) && c.started.isEmpty());
 
         FakeContext r = apps(ctx(""));
@@ -357,11 +358,11 @@ public final class KeysTest {
                 && (d.getFlags() & KeyEvent.FLAG_FROM_SYSTEM) != 0 && d.getSource() == 0x101 && d.getDeviceId() == -1);
         ok("the pressed key goes on to its own route (not taken here)", !KeyBind.onGlobalKey(k, d, true) && !KeyBind.onGlobalKey(k, u, true));
         k.input.fail = true;
-        Toast.SHOWN.clear();
+        TvFocus.SHOWN.clear();
         KeyBind.onGlobalKey(k, down(MACRO_2), true);
         ok("a press that cannot be sent: UP still taken", KeyBind.onGlobalKey(k, up(MACRO_2), true));
         ok("a press that cannot be sent: the key keeps its action, no gone notice", "do:keystone".equals(KeyBinds.of(k).app(MACRO_2))
-                && Toast.SHOWN.isEmpty());
+                && TvFocus.SHOWN.isEmpty());
         KeyBinds.of(k).set(MACRO_3, "do:no_such_action");
         ok("an unknown saved action is dropped, the key works as before (it asks which app)",
                 KeyBind.onGlobalKey(k, down(MACRO_3), true) && KeyBinds.of(k).app(MACRO_3) == null);

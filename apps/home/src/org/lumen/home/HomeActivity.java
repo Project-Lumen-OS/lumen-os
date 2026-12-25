@@ -36,7 +36,6 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import org.lumen.home.data.BackupPlaces;
 import org.lumen.home.data.Card;
@@ -90,6 +89,7 @@ import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeMode;
 import org.lumen.ui.ThemeFade;
+import org.lumen.ui.TvFocus;
 import org.lumen.ui.theme.Theme.Focus;
 import org.lumen.ui.theme.Theme.Motion;
 import org.lumen.ui.theme.Theme.Space;
@@ -2031,7 +2031,7 @@ public class HomeActivity extends Activity {
             mMain.post(() -> {
                 String msg = r.closed == 0 ? getString(R.string.free_memory_none)
                         : getString(R.string.free_memory_done, Long.toString(r.freedMb), Integer.toString(r.closed));
-                Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                TvFocus.toast(this, msg, true);
             });
         });
     }
@@ -2089,8 +2089,7 @@ public class HomeActivity extends Activity {
         mApp.io().post(() -> {
             boolean ok = BackupPlaces.save(c, pl);
             mMain.post(() -> {
-                Toast.makeText(this, ok ? getString(R.string.bk_saved, pl.label) : getString(R.string.bk_failed),
-                        Toast.LENGTH_LONG).show();
+                TvFocus.toast(this, ok ? getString(R.string.bk_saved, pl.label) : getString(R.string.bk_failed), true);
                 backupPage(true);
             });
         });
@@ -2101,7 +2100,7 @@ public class HomeActivity extends Activity {
         mApp.io().post(() -> {
             BackupPlaces.restore(c, f.backup);
             mMain.post(() -> {
-                Toast.makeText(this, R.string.bk_restored, Toast.LENGTH_LONG).show();
+                TvFocus.toast(this, R.string.bk_restored, true);
                 relayout();
             });
         });
@@ -2112,7 +2111,7 @@ public class HomeActivity extends Activity {
         mApp.io().post(() -> {
             BackupPlaces.reset(c);
             mMain.post(() -> {
-                Toast.makeText(this, R.string.bk_reset_done, Toast.LENGTH_LONG).show();
+                TvFocus.toast(this, R.string.bk_reset_done, true);
                 relayout();
             });
         });
@@ -2124,7 +2123,7 @@ public class HomeActivity extends Activity {
         mMoving = index;
         TileView t = grid ? (index < mGrid.size() ? mGrid.get(index) : null) : dockTile(index);
         if (t != null) t.setMoving(true);
-        Toast.makeText(this, R.string.move_hint, Toast.LENGTH_SHORT).show();
+        TvFocus.toast(this, R.string.move_hint, false);
     }
 
     /** The dock row that holds top level item {@code i} (rows of apps can be several). */

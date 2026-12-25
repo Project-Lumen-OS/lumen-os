@@ -1,16 +1,18 @@
 # lumen-ui
 
-The TV look of every Lumen app that is not frozen: `org.lumen.ui.TvFocus` (D-pad focus of buttons, dark dialogs,
-own toast view, focusable panels, unclip of a scaled button) and `org.lumen.ui.Tokens` (the colours; accent #3B78E7,
+The TV look of every Lumen app that is not frozen: `org.lumen.ui.TvFocus` (D-pad focus of buttons, the one notice,
+focusable panels, unclip of a scaled button) and `org.lumen.ui.Tokens` (the colours; accent #3B78E7,
 decision D3).
 
-Notices (`TvFocus.toast`): the system shows an app's own toast view only while the app has a resumed activity, or for
-the system uid. The X50 family's app is the system uid and keeps the toast. The gmpf projector app (org.lumen.projector
-on Z9X, HB, Play 6) is not, and posts most notices from its overlay panels, so it shows the same card in an overlay
-window of its own (`ToastRule`, `ToastCard`: bottom centre, the toast's fade, 2 s or 3.5 s, a new notice replaces the
-last, never focusable, a trusted overlay with INTERNAL_SYSTEM_WINDOW so it keeps full colour). Tests `test/run.sh`
-(ToastRuleTest), on a running emulator `test/emu/run.sh SERIAL OUT` (a notice posted from an
-overlay panel with no activity: the old custom toast is dropped, the card shows for its time, in ru and ar).
+Notices (`TvFocus.toast`): the one short notice of every app. The system shows an app's own toast view only while the app
+has a screen in front, or for the system uid. The X50 family's app is the system uid and keeps the toast. The gmpf
+projector app (org.lumen.projector on Z9X, HB, Play 6) is not, and posts most notices from its overlay panels, so it shows
+the same card in an overlay window of its own (`ToastRule`, `ToastCard`: bottom centre, the toast's fade, 2 s or 3.5 s, a
+new notice replaces the last, never focusable, a trusted overlay with INTERNAL_SYSTEM_WINDOW so it keeps full colour). An
+app without that right gives the notice its activity; from anywhere else the system shows the words in its own look, so
+none is lost. Tests `./gradlew :lumen-ui:check` (NoticeTest) and `test/run.sh` (ToastRuleTest), on a running emulator
+`test/emu/run.sh SERIAL OUT` (a notice posted from an overlay panel with no activity: the old custom toast is dropped, the
+card shows for its time, in ru and ar).
 
 A source module (tools/arch/README.md): an app names it in its recipe with `module lumen-ui` and
 A recipe takes `src/` (and `res/`, if any) into the app ([README-apps.md](../../../image-plan/README-apps.md)).
@@ -55,5 +57,14 @@ guide on the left (path, title, explanation, one fact, a privacy line) and the p
 (icon, title, second line, a switch or a chevron; focused = the palette's filled pill, 1.03, lifted), list pages
 (`section`, `item`), a `PaneProgress` (title, a gliding bar that keeps a slow pulse, step line) and a `code` box.
 Sizes are design px of the approved mock in `PaneStyle`, colours only from `Palette`, the font from `Inter`.
-A theme change builds the page again in the new palette (ThemeFade). User: lumen-report ReportActivity; a new page of this shape uses these classes, never a copy.
+A theme change builds the page again in the new palette (ThemeFade). Users: lumen-report ReportActivity, the page of screen mirroring (apps/miracast SettingsActivity); a new page of this shape uses these classes, never a copy.
 
+## Question card (org.lumen.ui.page.Ask)
+
+`Ask` is the one card that asks: a question (`confirm`, `confirmLoss`, `question`), typed fields (`form`), a list
+(`choose`), a long text (`read`), facts (`info`), the progress of a job (`progress`), a code to type elsewhere (`code`).
+BACK is the safe answer, a loss starts with the focus on it, an error keeps the card and what was typed. Three places:
+an activity that draws its own page adds the view over it (Files), `AskDialog.show` puts it into a window over any activity
+(Lumen AirPlay, the installer, the voice key, the page of screen mirroring), `AskWindow.show` into the corner over any app,
+dark and larger, for a service (the screen mirroring receiver). Its buttons are `PillButton`. No app builds an AlertDialog
+of its own; the three that are left in the X50 projector app (`TvFocus.dialog`) go with the screens they belong to.

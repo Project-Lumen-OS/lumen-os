@@ -7,11 +7,12 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.KeyEvent;
-import android.widget.Toast;
 
 import java.io.FileDescriptor;
 import java.io.PrintWriter;
 import java.util.List;
+
+import org.lumen.ui.TvFocus;
 
 /**
  * "Remote buttons": the one screen of every model (settings, remote section). "Assign a button" waits for a key,
@@ -203,7 +204,7 @@ public final class KeyBindActivity extends Activity implements KeyScreen.Env {
     @Override
     public void close() {
         if (screen.note() == KeyNote.SAVED) {
-            Toast.makeText(getApplicationContext(), KeyNames.text(this, KeyText.SAVED), Toast.LENGTH_SHORT).show();
+            TvFocus.toast(this, KeyNames.text(this, KeyText.SAVED), false);
         }
         finish();
     }

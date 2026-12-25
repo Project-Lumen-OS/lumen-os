@@ -11,8 +11,8 @@
 #  ThemeFadeTest: the live theme cross fade (ThemeFollow rules with a recording screen) and the wiring of every screen
 #  that follows the theme through ThemeFade.
 #  ToastRuleTest: where a notice is drawn (the system's toast or the overlay card of an app that is not the system
-#  uid), its time and window, the wiring of TvFocus.toast and ToastCard, and the system window of the power curtain
-#  (Overlays.system).
+#  uid) and its time.
+#  The question card and the notices themselves: ./gradlew :lumen-ui:check.
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 GSI=$(cd "$HERE/../../.." && pwd)
@@ -31,7 +31,7 @@ tail -1 "$OUT/theme_test.log"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.ui.ThemeFadeTest "$GSI"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" -cp "$OUT" "$S/ToastRule.java" "$S/theme/OverlayRule.java" \
   "$HERE/test/ToastRuleTest.java"
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.ui.ToastRuleTest "$GSI"
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.ui.ToastRuleTest
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" -cp "$OUT" "$S/Grid.java" "$S/theme/"Theme*.java \
   "$S/theme/TextStyle.java" "$HERE/test/ThemeApiTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.ui.theme.ThemeApiTest "$GSI"
