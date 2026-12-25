@@ -242,7 +242,7 @@ public final class WireTrace {
         block(title + " " + name + show(args), 0, () -> {
             for (Object x : script) Wire.SCRIPT.add(x);
             return call(name, args);
-        }, name);
+        });
     }
 
     private static boolean z9x() { return dev.equals("z9x"); }
