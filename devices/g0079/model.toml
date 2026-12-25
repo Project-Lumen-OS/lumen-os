@@ -9,7 +9,6 @@ slug = 'rs20plushighbrightness'
 
 [device]
 product = 'Product_athenasupreme'
-app_prefix = 'Rs20PlusHb'
 
 [catalog]
 restore_file = 'XGIMI_HORSEPOPULAR_XR03A3.bin'

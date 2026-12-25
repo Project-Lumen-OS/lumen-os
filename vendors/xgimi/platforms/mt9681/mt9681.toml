@@ -46,9 +46,6 @@ mark = '# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.
 [capabilities]
 edid_bridge = 'yes'
 
-[build]
-remote_dir = '{id}-out'
-
 [ota]
 # lpdump: group_oem_a and group_oem_b, 4613734400 bytes each at most. The vendor compresses the snapshots of an update with lz4
 # (ro.virtual_ab.compression.enabled)

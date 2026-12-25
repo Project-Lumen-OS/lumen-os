@@ -1,6 +1,6 @@
 # The widest folder of every XGIMI build. Here are the words that follow from who a model is: its table [facts] has code
 # (ro.boot.xgimi.modelname), name (what users see), id (in downloads and updates, never changed once shipped) and slug
-# (in tags and names of files). A model or a family says only what is different for it, see docs/ADD_A_MODEL.md.
+# (in tags and names of files). A model or a family says only what is different for it, see devices/README.md.
 
 [device]
 vendor = 'xgimi'
@@ -13,11 +13,6 @@ ota_wire_id = '{id}'
 [capabilities]
 # what a program has to know about the model and cannot see, see Capability.kt in image-plan. Every model has a word for each
 hdmi_receiver = 'yes'
-
-[build]
-# what the tools that sign an image read (tools/devices/devices.py)
-codename = '{codename}'
-host = 'build-host'
 
 [catalog]
 # where the builds of the model are published (tools/devices/installer_catalog.py). A person writes the stable manifest, once a

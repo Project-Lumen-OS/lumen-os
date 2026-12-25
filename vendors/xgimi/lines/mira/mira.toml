@@ -17,6 +17,7 @@ channel = 'none'
 # app, framework-res, model files, picture database, blobs sources, fstab, kernel build line (banner of v1.3.1)
 vendor_firmware = 'v1.3.1 v1.4.3'
 hal_codes = 'vendors/xgimi/lines/mira/research/aidl_codes_v131.tsv'
+gmpf_hash = 'mira'
 # the stock phone remote: official package v1.3.1
 phone_remote = '20500408 v2.5.4.8'
 

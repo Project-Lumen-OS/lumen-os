@@ -1,7 +1,7 @@
 extends = 'vendors/xgimi'
 
 [device]
-# The XGIMI Z9X HB line (devices/README.md): the MT9660 projectors XGIMI sells as G0130, G0148 and G0118 on one
+# The XGIMI Z9X HB line: the MT9660 projectors XGIMI sells as G0130, G0148 and G0118 on one
 # product image, stock ro.product.device goat_elegant, the gmpf AIDL HAL on an Android 13 vendor with 32-bit userspace.
 # The stock facts the three model codes share: devices/g0130 is the one image of the line, devices/g0148/model.conf and
 # devices/g0118/model.conf name it.
@@ -10,7 +10,6 @@ family = 'goat_elegant'
 platform = 'mt5873'
 hardware = 'mt9660'
 abi = 'arm32'
-base_product = 'lineage_gsi_tv_arm uffd'
 vendor_sdk = '33'
 vendor_firmware = 'v6.16.24 v6.17.12'
 hal_transport = 'aidl'
@@ -67,9 +66,6 @@ labels = 'contexts'
 [capabilities]
 eye_card = 'lumen'
 edid_bridge = 'no'
-
-[build]
-base_pin = 'devices/g0155/image/base.sha256'
 
 [cast]
 # only differences of the hardware (tools/devices/cast_models.py): every model has every receiver. From the stock vendor

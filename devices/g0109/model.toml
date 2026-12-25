@@ -9,7 +9,6 @@ slug = 'mira4k'
 
 [device]
 product = 'Product_bollywood'
-app_prefix = 'G0109'
 
 [catalog]
 # The way back: the official XGIMI file of the unit's own stock version, the model's UpdateBinName (xgimiconfig G0109

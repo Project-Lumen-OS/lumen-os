@@ -15,7 +15,6 @@ vendor_firmware = '1.1.52.6'
 # app LumenProjector (devices/kd11cn/app/LumenProjector.layers) carries the JMGO layer (vendors/jmgo/hal/jmgo-hidl and the
 # shark HAL bridge jmgo-shark: the stock light sequence at screen off and on)
 apps = 'LumenHome LumenSetup LumenTvInput LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenFrameworkOverlay LumenProjector'
-app_prefix = 'Jmgo'
 installer_id = '{id}'
 # the vendor and the MT9681 platform (one model: the vendor's and the family's keys stay in this file,
 # tools/devices/test/family_test.py). Facts: the stock dump of a KD11CN on 1.1.52.6 (README.md): ro.board.platform
@@ -26,7 +25,6 @@ vendor = 'jmgo'
 platform = 'mt5877'
 hardware = 'mt9952'
 abi = 'arm64'
-base_product = 'lineage_gsi_tv_arm64'
 vendor_sdk = '34'
 hal_transport = 'hidl'
 # the HAL family of vendors/jmgo/vendor.conf, its adapter vendors/jmgo/hal/jmgo-hidl (the projector app LumenProjector)
@@ -75,11 +73,6 @@ eye_card = 'none'
 edid_bridge = 'no'
 
 [build]
-base_pin = 'lineage/bases/arm64/base.sha256'
-stage_dir = 'build/kd11cn/stage'
-host = 'build-host'
-codename = '{codename}'
-remote_dir = 'kd11cn-out'
 tag = 'kd11cn-{v}-pub'
 
 [catalog]

@@ -123,15 +123,6 @@ class Registry(unittest.TestCase):
                 self.assertNotIn(s, seen, (c, s, "a slug once published is never another model's"))
                 seen[s] = c
 
-    def test_the_image_has_the_name_and_the_slug_of_the_registry(self):
-        for c in self.models():
-            d = naming.devices.get(G, c)
-            bconf = naming.devices.layered.effective(os.path.join(G, "devices", c, "build.conf"))
-            if "var.NAME" in bconf:
-                self.assertEqual(bconf["var.NAME"], d["name"], (c, "the image's name is the registry's"))
-            if "var.TAGP" in bconf:
-                self.assertEqual(bconf["var.TAGP"], naming.slug_of(c), (c, "the image's tag prefix is the slug"))
-
     def test_consumers_show_the_name_with_the_code(self):
         sys.path.insert(0, os.path.join(G, "tools", "stats"))
         import github_downloads

@@ -9,7 +9,6 @@ slug = 'rs30promax'
 
 [device]
 product = 'Product_athena3promax'
-app_prefix = 'G0124'
 
 [catalog]
 # The way back: the official XGIMI file of the unit's own stock version, the model's UpdateBinName (xgimiconfig G0124

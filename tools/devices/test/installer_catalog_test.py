@@ -833,7 +833,7 @@ def guard_cases(c, t):
           "snapshot: models.json holds every trial build, each naming its models, no computer build and no left-out "
           "stable: %s" % sorted({" ".join(v) for v in md.values()}))
     hb = {x["sha256"] for e in c["models"] if e["model"] == "G0130" for x in e["builds"]}
-    check(ic.registry.by_model(str(G), "G0118") is not None and builds(c, "G0118")[0] is None and hb
+    check("G0118" in ic.registry.get(str(G), "g0130")["models"] and builds(c, "G0118")[0] is None and hb
           and all("G0118" not in md[h] for h in hb),
           "the registry's G0118 gets no row: the HB beta16 image is not for it (%s)" % sorted({" ".join(md[h]) for h in hb}))
 
@@ -862,7 +862,7 @@ def guard_cases(c, t):
           and builds(o, "G0118")[0]["beta"]["sha256"] == sha["G0148"],
           "an HB image that names G0118: its row, under its own stock edition name: %s" % nm)
     # the same names for a model with no installer.conf row (the certificates in catalog.conf)
-    hb = ic.registry.by_model(str(G), "G0118")
+    hb = ic.registry.get(str(G), "g0130")
     ents = ic.entries_of(hb, {"certs": "devices/g0130/certs/ota.x509.pem"}, {}, {})
     check([(x["model"], x["name"]) for x in ents] == [("G0130", "XGIMI Z9X HB"), ("G0148", "XGIMI Z9X HB (G0148)"),
                                                       ("G0118", "XGIMI Z9X Flagship (G0118)")],

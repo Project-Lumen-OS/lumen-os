@@ -16,8 +16,6 @@ slug = 'titanmax'
 
 [device]
 product = 'Product_dianahymax'
-# the X50 family's apps live under the X50 Ultra's prefix (apps/X50*), none is TITAN only
-app_prefix = 'X50TitanMax'
 
 [catalog]
 # the way back (Settings > About > Back to the XGIMI system, lumen-os.net/restore): the official overseas v1.2.99 file

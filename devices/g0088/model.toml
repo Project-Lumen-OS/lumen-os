@@ -9,7 +9,6 @@ slug = 'rs20pro'
 
 [device]
 product = 'Product_athenamasterhl'
-app_prefix = 'Rs20Pro'
 
 [catalog]
 restore_file = 'XGIMI_HORSEPOPULAR_XR04A.bin'

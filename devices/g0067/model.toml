@@ -9,7 +9,6 @@ slug = 'rs20ultra'
 
 [device]
 product = 'Product_athenaultra'
-app_prefix = 'Rs20Ultra'
 
 [catalog]
 restore_file = 'XGIMI_HORSEPOPULAR_XR08A.bin'

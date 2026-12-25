@@ -1,7 +1,7 @@
 extends = 'vendors/xgimi/lines/z9x'
 
 [device]
-# The RS 20 line (devices/README.md, the design notes LINEUP 2026-11-24): nine model codes of one MT9681 firmware line
+# The RS 20 line: nine model codes of one MT9681 firmware line
 # (project athenaultra, job DOHKO, branch MTK9681_YDN_SWK_TEMP_20260212), the Z9X chip, kernel, fstab and HIDL HAL with
 # IGmpf2 numbered its own way (hal/codes.from). Install for good and updates on every model
 # since 2026-12-16. Each model has its own keys (tools/devices/gen_device_keys.sh), never the Z9X release set
@@ -35,12 +35,7 @@ mark = '# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.
 'word.GAPPS_ALLOW' = 'release/ota/image/gapps_allow.txt'
 
 [build]
-base_pin = 'lineage/bases/arm64/base.sha256'
-stage_dir = 'build/{codename}/stage'
-remote_dir = '{codename}-out'
-tag = '{TAGP}-{v}'
-'var.NAME' = '{name}'
-'var.TAGP' = '{slug}'
+tag = '{slug}-{v}'
 
 [catalog]
 # the releases before the updater (Lumen OS Live only) carry the trial image under this name
@@ -77,4 +72,4 @@ model = 'RS20'
 type = '3'
 ambient_light = 'true'
 camera = 'not read yet (no RS 20 camera.ini in hand)'
-hal = 'IGmpf2 setAEOnOff, IGmpf startAutoColor, setAutoColorCalibration, setAutoColorDefault (codes: devices/_family/rs20-*/hal/codes.tsv)'
+hal = 'IGmpf2 setAEOnOff, IGmpf startAutoColor, setAutoColorCalibration, setAutoColorDefault (codes: vendors/xgimi/hal-tables/gmpf-hidl-*/hal/codes.tsv)'

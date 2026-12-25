@@ -20,13 +20,9 @@ slug = 'rs30prohighlight'
 [device]
 product = 'Product_athena35pro'
 vendor_firmware = 'v1.2.5'
-# the X50 family's apps under its own app prefix, the same apps as the G0155 and the G0170
-app_prefix = 'G0168'
 # the gmpf code table of its build: the G0170 v1.2.5 one (one vendor partition, one interface hash)
 hal_codes = 'devices/g0170/research/aidl_codes_v125.tsv'
-
-[build]
-remote_dir = '{slug}-out'
+gmpf_hash = 'rs30-ultra'
 
 [catalog]
 # The way back (Settings > About > Back to the XGIMI system): the official XGIMI file of its own stock v1.2.5, the

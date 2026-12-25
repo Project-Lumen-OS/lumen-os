@@ -9,7 +9,6 @@ slug = 'rs30ultramax'
 
 [device]
 product = 'Product_athena3ultramax'
-app_prefix = 'G0115'
 
 [catalog]
 # The way back: the official XGIMI file of the unit's own stock version, the model's UpdateBinName (xgimiconfig G0115

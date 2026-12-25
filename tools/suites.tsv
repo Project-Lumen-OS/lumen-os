@@ -50,12 +50,12 @@ devices-lumen-ota-finish	simulation	-	tools/devices/test/lumen_ota_finish_test.s
 devices-lumen-ota-finish-mutate	mutants	-	tools/devices/test/lumen_ota_finish_mutate.py
 devices-lumen-ota-next-mutate	mutants	-	tools/devices/test/lumen_ota_next_mutate.py
 devices-model-props	test	-	tools/devices/test/model_props_test.py
-devices-nui-stub	test	-	tools/devices/test/nui_stub_test.py
 devices-ota-tools	simulation	-	tools/devices/test/ota_tools_test.sh
 devices-picture-state	test	-	tools/devices/test/picture_state_test.sh
 devices-resume-key	test	-	tools/devices/test/resume_key_test.py
 devices-service-oom	test	-	tools/devices/test/service_oom_test.py
 devices-stock-facts	test	-	tools/devices/test/stock_facts_test.sh
+devices-stock-facts-gmpf	test	-	tools/devices/test/stock_facts_gmpf.py
 devices-titan	test	-	tools/devices/test/titan_test.py
 devices-trial-check	test	-	tools/devices/test/trial_check_test.sh
 files	test	sdk	apps/files/test/run.sh
@@ -91,6 +91,7 @@ image-edid-bridge	test	-	vendors/xgimi/image/test/edid_bridge_test.sh
 image-edid-bridge-mutate	mutants	-	vendors/xgimi/image/test/edid_bridge_mutate.sh
 image-lumen-carry	test	-	vendors/xgimi/image/test/lumen_carry_test.sh
 image-lumen-carry-mutate	mutants	-	vendors/xgimi/image/test/lumen_carry_mutate.sh
+image-nui-fifo	test	-	vendors/xgimi/image/test/nui_fifo_test.sh
 image-test-play6-early-mik	test	-	vendors/xgimi/image/test/test_play6_early_mik.sh
 image-vendor-fast-connect	test	-	vendors/xgimi/image/test/vendor_fast_connect_test.sh
 installer-ps1-parity	test	-	tools/devices/test/installer_ps1_parity.py

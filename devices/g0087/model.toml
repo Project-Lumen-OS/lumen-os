@@ -9,7 +9,6 @@ slug = 'rs20'
 
 [device]
 product = 'Product_athenayouth'
-app_prefix = 'Rs20'
 vendor_firmware = 'v1.6.55'
 
 [catalog]

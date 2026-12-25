@@ -10,10 +10,8 @@
 # without its allowlist, an installer file that disagrees, a wire id the tools do not carry) must fail. Exit 0 only
 # when every case gives what it should.
 #
-# Identity cases: two entries on one family (ro.product.device) are allowed only with different model codes;
-# identify FAMILY MODEL finds the entry; a stock analysis entry (status=stock analysis) carries only who the projector is, is
-# left out of list and load(), and get and image refuse it. On the real tree (horse_popular, G0082) is the Z9X
-# and (horse_popular, G0111) the X50 stock analysis entry.
+# Identity cases: two entries on one family (ro.product.device) are allowed only with different model codes; a research entry
+# (status=research) carries only who the projector is, is left out of list and load(), and get refuses it.
 #
 # OTA cases: ota_wire_id must equal installer_id; ota_conf takes only yes,
 # and only with ota_engine=update_engine; for ota_conf=yes check-wire reads the table [ota] of the model (missing,
@@ -26,7 +24,7 @@ W=$(mktemp -d "${TMPDIR:-/tmp}/devices_test.XXXXXX")
 trap 'rm -rf "$W"' EXIT
 PASS=0 FAIL=0
 
-conf() { # dir codename installer_id app_prefix: a valid device.conf of a made-up projector
+conf() { # dir codename installer_id app: a valid device.conf of a made-up projector
   mkdir -p "$1/devices/$2"
   cat > "$1/devices/$2/device.conf" <<EOF
 # test device
@@ -36,7 +34,6 @@ models=T$3
 platform=tp1
 hardware=th$3
 abi=arm32
-base_product=lineage_gsi_tv_arm
 vendor_sdk=33
 vendor_firmware=v1.0.1 v1.0.0
 hal_transport=aidl
@@ -47,7 +44,6 @@ ota_engine=none
 ota_wire_id=none
 prop_namespace=ro.lumen
 keys_dir=~/.lumen-keys/$2
-app_prefix=$4
 channel=none
 installer_id=$3
 fastboot_product=$2
@@ -134,15 +130,9 @@ mkdir -p "$R/release/ota"; echo 'md = "pre-device=zz\n"' > "$R/release/ota/make_
 expect wire_mismatch 1 py --root "$R" check-wire
 echo 'md = "pre-device=ta\n"' > "$R/release/ota/make_ota.py"
 expect wire_match 0 py --root "$R" check-wire
-# build.conf: the registry reads its host keys, other tools the rest
-good "$R"; printf '%s\n' host=h remote_dir=r 'tag=t-{v}' > "$R/devices/alpha_one/build.conf"
-expect image_host_keys 0 py --root "$R" validate
-expect image_remote_dir 0 test "$(py --root "$R" image alpha_one remote_dir)" = r
-sed -i.bak '/^remote_dir=/d' "$R/devices/alpha_one/build.conf"
-expect image_no_remote_dir 1 py --root "$R" validate
 
-# ---- identity: (family, model) = (ro.product.device, ro.boot.xgimi.modelname); stock analysis entries
-research() { # dir codename family model: a stock analysis entry (only who the projector is)
+# ---- identity: (family, model) = (ro.product.device, ro.boot.xgimi.modelname); research entries
+research() { # dir codename family model: a research entry (only who the projector is)
   mkdir -p "$1/devices/$2"
   printf '%s\n' "# test research entry" "codename=$2" "family=$3" status=research "name=Test $2" "models=$4" \
     platform=tp1 hardware=thx > "$1/devices/$2/device.conf"
@@ -151,19 +141,12 @@ good "$R"; research "$R" gamma_x alpha_one Tzz
 expect family_other_model_ok 0 py --root "$R" validate
 expect family_check_installer_unchanged 0 py --root "$R" check-installer
 expect family_check_wire_unchanged 0 py --root "$R" check-wire
-expect identify_supported 0 test "$(py --root "$R" identify alpha_one Tta)" = "$(printf 'alpha_one\tsupported')"
-expect identify_research 0 test "$(py --root "$R" identify alpha_one Tzz)" = "$(printf 'gamma_x\tresearch')"
-expect identify_other_family 1 py --root "$R" identify beta_two Tzz
-expect identify_unknown_model 1 py --root "$R" identify alpha_one Tqq
 expect research_not_listed 0 test "$(py --root "$R" list | cut -f1 | tr '\n' ' ')" = "alpha_one beta_two "
 expect research_get_refused 1 py --root "$R" get gamma_x name
-expect research_image_refused 1 py --root "$R" image gamma_x host
 expect research_get_family_of_supported 0 test "$(py --root "$R" get alpha_one family)" = alpha_one
 expect research_not_loaded 0 python3 -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import devices
 r = devices.load(sys.argv[2]); a = devices.load_all(sys.argv[2])
-assert sorted(r) == ["alpha_one", "beta_two"] and sorted(a) == ["alpha_one", "beta_two", "gamma_x"]
-assert devices.by_model(sys.argv[2], "Tzz") is None
-assert devices.identify(sys.argv[2], "alpha_one", "Tzz")["codename"] == "gamma_x"' "$D" "$R"
+assert sorted(r) == ["alpha_one", "beta_two"] and sorted(a) == ["alpha_one", "beta_two", "gamma_x"]' "$D" "$R"
 good "$R"; research "$R" gamma_x alpha_one Tta
 expect family_same_model 1 py --root "$R" validate
 good "$R"; research "$R" gamma_x alpha_one Tzz; sed -i.bak 's/^models=.*/models=Tzz Tta/' "$R/devices/gamma_x/device.conf"
@@ -193,7 +176,6 @@ echo "family=alpha_one" >> "$R/devices/delta_four/device.conf"
 expect family_supported_same_model 1 py --root "$R" validate
 sed -i.bak 's/^models=.*/models=Ttd/' "$R/devices/delta_four/device.conf"
 expect family_supported_other_model_ok 0 py --root "$R" validate
-expect identify_supported_family 0 test "$(py --root "$R" identify alpha_one Ttd)" = "$(printf 'delta_four\tsupported')"
 # FAMILY: a projector on another one's product image takes that one's fastbootd product (it names none itself)
 fam() { # dir: delta_four on alpha_one's product image, with installer lines that say FAMILY=ta
   good "$1"; conf "$1" delta_four td Td; echo "family=alpha_one" >> "$1/devices/delta_four/device.conf"
@@ -238,7 +220,7 @@ sed -i.bak 's/^install_flow=.*/install_flow=play6-wifi/' "$R/devices/beta_two/de
 expect installer_other_flow_ok 0 py --root "$R" check-installer
 echo "tb.KEEP=TODO" >> "$R/installer/lib/devices.conf"
 expect installer_todo_other_flow 1 py --root "$R" check-installer
-good "$R"; sed -i.bak 's/^base_product=.*/base_product=TODO/' "$R/devices/beta_two/device.conf"
+good "$R"; sed -i.bak 's/^vendor_sdk=.*/vendor_sdk=TODO/' "$R/devices/beta_two/device.conf"
 expect registry_todo_profile_finished 1 py --root "$R" check-installer
 echo "tb.RESTORE_BIN=TODO" >> "$R/installer/lib/devices.conf"
 expect registry_todo_profile_unfinished 0 py --root "$R" check-installer
@@ -247,26 +229,15 @@ expect installer_abi_is_the_registrys 0 py --root "$R" check-installer
 sed -i.bak 's/^tb\.ABI=.*/tb.ABI=arm64/' "$R/installer/lib/devices.conf"
 expect installer_abi_not_the_registrys 1 py --root "$R" check-installer
 
-# ---- the real tree: the Z9X and the X50 share ro.product.device, the model code tells them apart
-expect real_identify_z9x 0 test "$(cd "$G" && py identify horse_popular G0082)" = "$(printf 'g0082\tsupported')"
-# the HB line: three model folders (g0130 the entry of the one image, g0148 and g0118 model.conf), one entry
-expect real_identify_hb_g0148 0 test "$(cd "$G" && py identify goat_elegant G0148)" = "$(printf 'g0130\tsupported')"
-expect real_identify_hb_g0118 0 test "$(cd "$G" && py identify goat_elegant G0118)" = "$(printf 'g0130\tsupported')"
-expect real_identify_x50 0 test "$(cd "$G" && py identify horse_popular G0111)" = "$(printf 'g0111\tsupported')"
+# ---- the real tree
 # since 2026-11-07 the X50 is a supported device of its own (test images only): never the Z9X's entry
 expect real_x50_family 0 test "$(py get g0111 family)" = horse_popular
 # since 2026-11-14 (maintainer order) with updates: wire id = installer id, the updater's pair plus the installer's file
 expect real_x50_own_ids 0 sh -c 'test "$(python3 -B "$1/devices.py" get g0111 installer_id)" = x50 &&
   test "$(python3 -B "$1/devices.py" get g0111 ota_wire_id)" = x50 &&
-  test "$(python3 -B "$1/devices.py" get g0111 channel)" = "x50-nogms x50-test x50-beta" &&
-  test "$(python3 -B "$1/devices.py" image g0111 remote_dir)" = x50-out' sh "$D"
+  test "$(python3 -B "$1/devices.py" get g0111 channel)" = "x50-nogms x50-test x50-beta"' sh "$D"
 expect real_x50_listed 0 sh -c 'python3 -B "$1/devices.py" list | cut -f1 | grep -qx g0111' sh "$D"
-expect real_x50_by_model 0 python3 -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import devices
-assert devices.by_model(devices.ROOT, "G0111")["codename"] == "g0111"
-assert devices.by_model(devices.ROOT, "G0082")["codename"] == "g0082"
-assert devices.identify(devices.ROOT, "horse_popular", "G0082")["codename"] == "g0082"' "$D"
 # the RS30 Ultra Max (G0155): a third entry of the family; its installer profile is data that is not finished (TODO)
-expect real_identify_rs30 0 test "$(cd "$G" && py identify horse_popular G0155)" = "$(printf 'g0155\tsupported')"
 expect real_rs30_profile_unfinished 0 sh -c 'cd "$2" && python3 -B "$1/devices.py" check-installer | grep -q "installer id rs30: NOT FINISHED, TODO for "' sh "$D" "$G"
 
 # ---- OTA: one id per device, ota_conf=yes, the wire id in ota.conf
@@ -357,7 +328,6 @@ line() { # dir: alpha_one sold as Tta and Ttm on one image, of the line vendors/
 line "$R"
 expect model_folder_valid 0 py --root "$R" validate
 expect model_folder_no_entry 0 test "$(py --root "$R" list | grep -c '^ttm')" = 0
-expect model_folder_identify 0 test "$(py --root "$R" identify alpha_one Ttm)" = "$(printf 'alpha_one\tsupported')"
 line "$R"; sed -i.bak 's/^image=.*/image=beta_two/' "$R/devices/ttm/model.conf"
 expect model_folder_not_a_model_of_its_image 1 py --root "$R" validate
 line "$R"; sed -i.bak 's/^image=.*/image=gone_one/' "$R/devices/ttm/model.conf"

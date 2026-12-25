@@ -9,7 +9,6 @@ slug = 'rs20ultramaster'
 
 [device]
 product = 'Product_athenaultramax'
-app_prefix = 'Rs20UltraMaster'
 
 [catalog]
 restore_file = 'XGIMI_HORSEPOPULAR_XR09A.bin'

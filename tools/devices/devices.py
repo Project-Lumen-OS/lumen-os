@@ -6,8 +6,6 @@
   devices.py [--root DIR] list [--images]           codename, installer id and name of each supported device,
                                                     one per line (--images: only those with an image recipe, not
                                                     image=none)
-  devices.py [--root DIR] identify FAMILY MODEL     the entry of (ro.product.device, ro.boot.xgimi.modelname):
-                                                    codename and status, tab-separated; exit 1 when none
   devices.py [--root DIR] get CODENAME KEY          one value (scripts use this instead of sourcing a file)
   devices.py [--root DIR] names                     model code and the name users see, tab-separated, one line per
                                                     model code of every supported device
@@ -16,11 +14,8 @@
   devices.py [--root DIR] check-wire                the OTA device ids written in the tools (or in the device's
                                                     ota.conf) agree with the registry
 
-  devices.py [--root DIR] image CODENAME KEY        one host value of devices/<codename>/build.conf
-
 DIR defaults to the tree this script lives in. As a library: load(root), get(root, codename),
-by_installer_id(root, id), by_model(root, model), identify(root, family, model), load_all(root); a device is a
-dict of its keys, list keys split.
+load_all(root); a device is a dict of its keys, list keys split.
 
 Identity: a projector is (family, model) = (ro.product.device, ro.boot.xgimi.modelname). XGIMI builds several
 models from one product image, so one family can hold several entries; each (family, model) pair belongs to one
@@ -28,20 +23,20 @@ entry only. The folder name (codename) is the Lumen name of the entry; family de
 
 Model folders: devices/<code>/model.conf names a model code that XGIMI sells on the product image of another entry
 (model=CODE, line=the folder of the line of that entry, image=that entry's codename; the HB: devices/g0148 and
-devices/g0118 of the image devices/g0130, line vendors/xgimi/lines/hb). It is no entry: load(), list,
-get and identify never return it (identify gives the image's entry); validate checks it (model_folders()).
+devices/g0118 of the image devices/g0130, line vendors/xgimi/lines/hb). It is no entry: load(), list
+and get never return it; validate checks it (model_folders()).
 
-Status: supported entries are the devices the tools work with. A stock analysis entry (status=stock analysis) only names a
-projector that is not supported (no image, no install, no OTA): load(), list, get, image and every tool on top of
-them never return it, get and image refuse it by name, identify and load_all show it.
+Status: supported entries are the devices the tools work with. An entry with status=research only names a projector that is
+not supported (no image, no install, no OTA): load(), list and every tool on top of them never return it, get refuses it
+by name, load_all shows it.
 
 Format: data only, never sourced. A key is [a-z][a-z0-9_]*; a value holds only letters, digits, spaces and
 . _ : / - ~ , (the installer's set plus ~ and ,). Unknown keys are an error. The folder name must equal codename.
-Keys (all required unless marked optional; a stock analysis entry needs only codename, family, status, name, models,
+Keys (all required unless marked optional; a research entry needs only codename, family, status, name, models,
 platform and hardware):
   codename          the Lumen name of the entry, equal to its folder; ro.product.device when family is absent
   family            optional: ro.product.device when it differs from codename (default: codename)
-  status            optional: supported (the default) or stock analysis (a projector Lumen does not support)
+  status            optional: supported (the default) or research (a projector Lumen does not support)
   name              shown to users
   models            ro.boot.xgimi.modelname, the first one is the main one (list)
   model_names       optional: CODE:NAME[,CODE:NAME...], the own name of a model code whose stock edition differs from
@@ -50,8 +45,7 @@ platform and hardware):
   platform          ro.board.platform
   hardware          ro.boot.hardware
   abi               userspace ABI of the system image: arm64, arm32
-  base_product      what the system is built from
-  vendor_sdk        ro.vndk.version of the stock vendor
+  vendor_sdk        ro.vndk.version of the stock vendor. No tool reads it: a fact for whoever ports a call or a library
   vendor_firmware   supported ro.vendor.build.version.incremental, the first is the recommended one (list)
   hal_transport     the vendor gmpf HAL: hidl, aidl
   image_fs          system image file system: erofs, ext4
@@ -65,7 +59,6 @@ platform and hardware):
   keys_dir          private keys: {keys} or a folder in it, the directory of your keys (LUMEN_KEYS), never inside the tree
   certs             optional: the folder of the public certificates of those keys (platform, ota, apex/), when it
                     is not devices/<codename>/certs (tools/devices/gen_device_keys.sh)
-  app_prefix        folder prefix under apps/ for apps of this device only
   channel           update channels, or the release tag prefix (list; none)
   installer_id      the id in installer/lib/devices.conf ([a-z0-9]+, fixed by shipped downloads)
   fastboot_product  fastbootd 'getvar product'
@@ -85,7 +78,7 @@ platform and hardware):
   product           optional: ro.vendor.xgimi.product.name of its stock firmware. A model that can be installed for good needs it:
                     the installer takes a projector that says another name for one with the firmware of a sister
   model_products    optional: CODE:PRODUCT[,CODE:PRODUCT...], the product name of a further model code
-  image             optional: none = a model with its data but no image yet (no build.conf; the release kit skips it), e.g. a line read from the official packages before its image
+  image             optional: none = a model with its data but no image yet (no table [build]; the release kit skips it), e.g. a line read from the official packages before its image
   vendor            optional: the projector vendor, vendors/<vendor>/vendor.conf; with it hal_family names one of that file's families=
   hal_family        optional: the HAL family adapter of the one projector app (vendors/<vendor>/hal/<f>)
   ota_conf          optional, update_engine only: yes = the device's OTA data (wire id, super group, VABC, tags) is
@@ -98,13 +91,11 @@ platform and hardware):
   phone_remote      optional: VERSIONCODE VERSIONNAME of the stock phone remote (com.xgimi.vcontrol in /vendor/priv-app),
                     which Lumen hides and answers for (apps/core/lumen-control); further CODE:VERSIONCODE:VERSIONNAME for
                     a model code with another one. Without the key nobody has read one, and Lumen stays silent
-
-devices/<codename>/build.conf: the table [build], what the tools that sign and release an image have to know
-beside the registry (tools/release/README.md). What an image has in it is said by image-plan alone:
-  host        the computer that has the finished images (ssh name), builder.env (BUILDER of ~/.config/lumen/builder.env)
-              or local (the signing computer)
-  remote_dir  the folder under its home
-  stage_dir   optional: a folder (relative to the source tree) of signed build outputs, never a key
+  gmpf_hash         optional: the rule for the hashes that the stable AIDL interface of the vendor may answer with on the
+                    firmwares of this model, rs30-old = GmpfHash.RS30_OLD_RULE of vendors/xgimi/modules/lumen-hal. The
+                    apps for that interface run on a model with the key alone (GmpfModels.java)
+  person_detector   optional, with gmpf_hash: the vendor's service that looks for a person in front of the projector.
+                    Without the key the detection has no service of its own
 """
 import os
 import re
@@ -117,10 +108,10 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 
-REQUIRED = ("codename name models platform hardware abi base_product vendor_sdk vendor_firmware hal_transport "
-            "image_fs slots install_flow ota_engine ota_wire_id prop_namespace keys_dir app_prefix channel "
+REQUIRED = ("codename name models platform hardware abi vendor_sdk vendor_firmware hal_transport "
+            "image_fs slots install_flow ota_engine ota_wire_id prop_namespace keys_dir channel "
             "installer_id fastboot_product forks hal_calls").split()
-OPTIONAL = ("certs", "vendor", "hal_family", "apps", "ota_conf", "family", "status", "hal_banned", "hal_codes", "hal_codes_also", "hal_codes_iface", "hal_unbanned", "image", "dlp_controller", "phone_remote", "model_names", "model_products", "brand", "product")
+OPTIONAL = ("certs", "vendor", "hal_family", "apps", "ota_conf", "family", "status", "hal_banned", "hal_codes", "hal_codes_also", "hal_codes_iface", "hal_unbanned", "image", "dlp_controller", "phone_remote", "model_names", "model_products", "brand", "product", "gmpf_hash", "person_detector")
 # a stock analysis entry: only who the projector is, nothing to build or install
 RESEARCH_REQUIRED = "codename family status name models platform hardware".split()
 LISTS = ("models", "vendor_firmware", "channel", "apps", "hal_calls", "hal_unbanned", "hal_codes_also", "hal_codes_iface")
@@ -135,8 +126,6 @@ ENUMS = {
 }
 PATHS = ("certs", "forks", "hal_codes", "hal_banned")
 PATH_LISTS = ("hal_codes_also", "hal_codes_iface", "hal_calls", "hal_unbanned")   # the last two as APP:PATH
-IMAGE_KEYS = ("host", "remote_dir")
-IMAGE_OPTIONAL = ("stage_dir",)
 BUILT_IN_FLOWS = ("z9x-usb", "play6-wifi")
 # the installer profile keys that may say TODO (installer/lib/devices.conf header, the installers' TODO_KEYS)
 INSTALLER_TODO_KEYS = ("VENDOR_OK", "LOGICAL", "KEEP", "SYSTEM_MAX", "BLOBS_ALLOW", "BLOBS_SIZE", "RESTORE_BIN")
@@ -170,20 +159,18 @@ class RegistryError(Exception):
     pass
 
 
-def parse(path, keys=None, others=False):
-    """The table [device] of a model with its families (tools/devices/layered.py), or the host keys of its table [build]:
-    keys=IMAGE_KEYS, others=True skips the other keys -> (dict of raw string values, list of errors)."""
+def parse(path):
+    """The table [device] of a model with its families (tools/devices/layered.py) -> (dict of raw string values, list of
+    errors)."""
     vals, errs = {}, []
     try:
         said, origin = layered.resolved(path)
     except layered.LayerError as e:
         return vals, [str(e)]
     for k, v in said.items():
-        if others and k not in keys:
-            continue
         if not KEY_RE.match(k):
             errs.append("%s: bad key %r" % (origin[k], k))
-        elif (k not in keys) if keys else (k not in REQUIRED and k not in OPTIONAL):
+        elif k not in REQUIRED and k not in OPTIONAL:
             errs.append("%s: unknown key %r" % (origin[k], k))
         elif not VALUE_RE.match(v):
             errs.append("%s: %s: character outside the allowed set in %r" % (origin[k], k, v))
@@ -210,7 +197,7 @@ def status(d):
 
 
 def load_all(root=ROOT):
-    """{codename: entry} of every entry, stock analysis ones included; raises RegistryError when a file does not
+    """{codename: entry} of every entry, research ones included; raises RegistryError when a file does not
     parse (validate gives every reason)."""
     out = {}
     for p in _paths(root):
@@ -226,7 +213,7 @@ def load_all(root=ROOT):
 
 
 def load(root=ROOT):
-    """{codename: device} of the supported devices (stock analysis entries left out)."""
+    """{codename: device} of the supported devices (research entries left out)."""
     return {c: d for c, d in load_all(root).items() if status(d) == "supported"}
 
 
@@ -243,19 +230,6 @@ def get(root, codename):
     if status(d) != "supported":
         _refuse_research(d)
     return d
-
-
-def identify(root, fam, model):
-    """The entry (stock analysis ones included) whose family is fam and whose models hold model, or None."""
-    return next((d for d in load_all(root).values() if family(d) == fam and model in d["models"]), None)
-
-
-def by_installer_id(root, iid):
-    return next((d for d in load(root).values() if d["installer_id"] == iid), None)
-
-
-def by_model(root, model):
-    return next((d for d in load(root).values() if model in d["models"]), None)
 
 
 def _by_code(d, key):
@@ -290,42 +264,6 @@ def ota_conf(d):
     """True when the device's OTA data is devices/<codename>/ota.conf (ota_conf=yes): the OTA tools take it with
     --device; False for the Z9X, whose wire id the tools write themselves."""
     return d.get("ota_conf") == "yes"
-
-
-def image(root, codename):
-    """The host keys of devices/<codename>/build.conf -> dict (list keys split); RegistryError when absent or broken."""
-    codename = layered.resolve(root, codename)
-    d = load_all(root).get(codename)
-    if d is not None and status(d) != "supported":
-        _refuse_research(d)
-    p = os.path.join(root, "devices", codename, "build.conf")
-    if not layered.exists(p):
-        raise RegistryError("%s has no build.conf" % codename)
-    vals, errs = parse(p, IMAGE_KEYS + IMAGE_OPTIONAL, others=True)
-    if errs:
-        raise RegistryError(errs[0])
-    missing = [k for k in IMAGE_KEYS if k not in vals]
-    if missing:
-        raise RegistryError("%s: missing %s" % (p, " ".join(missing)))
-    out = dict(vals)
-    for k in IMAGE_OPTIONAL:
-        out.setdefault(k, "")
-    return out
-
-
-def validate_image(root, codename, errs):
-    rel = "devices/%s/build.conf" % codename
-    p = os.path.join(root, rel)
-    if not layered.exists(p):
-        return
-    vals, e = parse(p, IMAGE_KEYS + IMAGE_OPTIONAL, others=True)
-    errs += e
-    for k in IMAGE_KEYS:
-        if k not in vals:
-            errs.append("%s: missing %s" % (rel, k))
-    sd = vals.get("stage_dir", "")
-    if sd and (sd.startswith("/") or ".." in sd.split("/") or not re.match(r"^[A-Za-z0-9._/-]+$", sd)):
-        errs.append("%s: stage_dir %r must be a plain relative path" % (rel, sd))
 
 
 def vendor_conf(path):
@@ -407,7 +345,7 @@ def validate(root):
                 if k in vals:
                     errs.append("%s: %s given for a research entry (it has no image, install or OTA)" % (rel, k))
             if layered.exists(os.path.join(os.path.dirname(p), "build.conf")):
-                errs.append("%s: a research entry has no build.conf" % rel)
+                errs.append("%s: a research entry has no table [build]" % rel)
         fam = vals.get("family") or vals.get("codename")
         if not research and "vendor" in vals:
             vc = os.path.join(root, "vendors", vals["vendor"], "vendor.conf")
@@ -435,7 +373,7 @@ def validate(root):
                 errs.append("%s: %s=%s, not one of %s" % (rel, k, vals[k], " ".join(allowed)))
         if "installer_id" in vals and not re.match(r"^[a-z0-9]+$", vals["installer_id"]):
             errs.append("%s: installer_id %r is not [a-z0-9]+" % (rel, vals["installer_id"]))
-        for k in ("codename", "installer_id", "app_prefix"):
+        for k in ("codename", "installer_id"):
             if k in vals:
                 other = seen.setdefault((k, vals[k]), rel)
                 if other != rel:
@@ -468,8 +406,6 @@ def validate(root):
                 errs.append("%s: keys_dir %s resolves inside the tree" % (rel, kd))
             elif ".." in kd.split("/"):
                 errs.append("%s: keys_dir %s has a .. part" % (rel, kd))
-        if "codename" in vals:
-            validate_image(root, folder, errs)
         for k in PATHS + PATH_LISTS:
             for v in (vals.get(k) or "").split() if k in PATH_LISTS else [vals.get(k)]:
                 v = v and v.split(":")[-1]
@@ -721,14 +657,6 @@ def main(argv):
                 for m in d["models"]:
                     print("%s\t%s" % (m, model_name(d, m)))
             return 0
-        if cmd == "identify" and len(argv) == 3:
-            d = identify(root, argv[1], argv[2])
-            if d is None:
-                print("devices identify: no entry for ro.product.device %s with model %s" % (argv[1], argv[2]),
-                      file=sys.stderr)
-                return 1
-            print("%s\t%s" % (d["codename"], status(d)))
-            return 0
         if cmd == "get" and len(argv) == 3:
             d = get(root, argv[1])
             if argv[2] not in REQUIRED + list(OPTIONAL):
@@ -739,12 +667,6 @@ def main(argv):
                 v = status(d)
             else:
                 v = d.get(argv[2], "")
-            print(" ".join(v) if isinstance(v, list) else v)
-            return 0
-        if cmd == "image" and len(argv) == 3:
-            if argv[2] not in IMAGE_KEYS + IMAGE_OPTIONAL:
-                raise RegistryError("unknown build.conf host key %r" % argv[2])
-            v = image(root, argv[1])[argv[2]]
             print(" ".join(v) if isinstance(v, list) else v)
             return 0
         if cmd == "validate" and len(argv) == 1:

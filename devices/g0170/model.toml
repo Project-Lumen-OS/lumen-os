@@ -19,9 +19,8 @@ slug = 'rs30ultrahighlight'
 [device]
 product = 'Product_athena35ultrahl'
 vendor_firmware = 'v1.2.5'
-# the X50 family's apps under its own recipes (devices/g0170/app), the same apps as the G0155
-app_prefix = 'Rs30Ultra'
 hal_codes = 'devices/g0170/research/aidl_codes_v125.tsv'
+gmpf_hash = 'rs30-ultra'
 
 [catalog]
 # the tag of the builds published before the slug became the model name's (2026-12-08): those releases keep it

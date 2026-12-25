@@ -9,7 +9,6 @@ slug = 'rs20promaxhighbrightness'
 
 [device]
 product = 'Product_athenapromasterhl'
-app_prefix = 'Rs20ProMaxHb'
 
 [catalog]
 restore_file = 'XGIMI_HORSEPOPULAR_XR07A2.bin'

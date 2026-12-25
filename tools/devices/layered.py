@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """layered.py: what a model is, for the scripts. The same rules as ModelTree.kt in image-plan, and the task modelTables
-holds the two against each other for every model (docs/ADD_A_MODEL.md has the words).
+holds the two against each other for every model (devices/README.md has the words).
 
 A model has the file devices/<code>/model.toml, a family vendors/<vendor>/<axis>/<family>/<family>.toml, a vendor
 vendors/<vendor>/<vendor>.toml. `extends` names the next wider folder. Each file has a table for each kind of facts, and
@@ -12,10 +12,10 @@ vendors/<vendor>/<vendor>.toml. `extends` names the next wider folder. Each file
     name of its folder and {keys} for the directory of your keys (LUMEN_KEYS). Any other word in braces stays.
 
 The scripts name a table like a file of its own: devices/<code>/ota.conf is the table [ota] of that model, and
-vendors/xgimi/lines/x50/x50.device.conf what the family x50 and the wider ones say in [device]. The tables [image]
-and [capabilities] are read by image-plan alone, and of [release] the scripts read the lines `install` (installs()). A
-file key=value of such a name stands for all of the table, whatever the folders say: tests change one table of a copy
-of the tree in this way (unfold).
+vendors/xgimi/lines/x50/x50.device.conf what the family x50 and the wider ones say in [device]. The table [image] is
+read by image-plan alone, and of [release] the scripts read the lines `install` (installs()). A file key=value of such a
+name stands for all of the table, whatever the folders say: tests change one table of a copy of the tree in this way
+(unfold).
 
   layered.py FILE                  the lines key=value of a table (exit 1 on an error)
   layered.py --exists FILE         exit 0 when the model or the family has the table
@@ -39,7 +39,7 @@ ALIASES = os.path.join("devices", "ALIASES.tsv")
 # the vendor layer: vendors/<vendor>/<axis>/<family>/ (a family is named by its folder name, unique over the axes)
 VENDORS = "vendors"
 AXES = ("platforms", "lines", "hal-tables", "firmware")
-KINDS = ("device", "build", "catalog", "installer", "ota", "cast", "wallcolor")
+KINDS = ("device", "capabilities", "build", "catalog", "installer", "ota", "cast", "wallcolor")
 # what a table may say of every model without a check whether the model has it
 FACTS = ("code", "name", "id", "slug")
 WORD = re.compile(r"\{([a-z_]+)\}")
@@ -289,14 +289,6 @@ def members(root, family):
     from here, not from a hand list."""
     want = os.path.join(os.path.abspath(root), family_dir(root, family))
     return [c for c in models(root) if want in dirs(os.path.join(root, "devices", c, "device.conf"))[1:]]
-
-
-def added_codes(root):
-    """{model code: codename} of the models whose image gets the model's own code on the model lists of the shared image
-    scripts (the rows `edit model-code` of its plan), so the script files themselves and every other image stay as they
-    are. Tests of those lists read the codes from here."""
-    import image_plan
-    return {r["value"]: c for c in image_plan.models(root) for r in image_plan.plan(c, root).has("edit", "model-code")}
 
 
 def aliases(root):

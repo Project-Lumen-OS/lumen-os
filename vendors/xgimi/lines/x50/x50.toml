@@ -3,9 +3,13 @@ extends = 'vendors/xgimi/platforms/mt9681'
 [device]
 # The five models on the X50 recipe (image-plan/layer/recipes/x50.tsv): X50 Ultra, Ultra Max and the three TITANs
 abi = 'arm64'
-# the arm64 LineageOS 21 TV base this tree builds (lineage/bases/arm64, pinned with its source key)
-base_product = 'lineage_gsi_tv_arm64'
 hal_codes = 'devices/g0111/research/aidl_codes.tsv'
+# the rule for the hashes that the gmpf interface answers with (org.lumen.hal.GmpfHash X50_RULE)
+gmpf_hash = 'x50'
+# the vendor's service that looks for a person: xgimiconfig G0111/xlab/HumanDetect.ini has SOURCE_MODE 5 and every
+# *DETECT_START 0, and the stock v1.2.64 runs hd_server2 while the switch is on. G0100, H0062 and H0063 have the same file but for
+# the folder name in one path (H0062 and H0063: the overseas OTAs v1.2.99 and v1.2.54), and H0061 has that of H0062
+person_detector = 'hd_server2'
 # the stock phone remote (com.xgimi.vcontrol, vendor/priv-app/vcontrol_release838): dump of a G0111 v1.2.64 (apk sha256
 # 500503a8). The TITAN package v1.2.54 has the same apk, the Ultra Max is the same firmware (not dumped)
 phone_remote = '20500408 v2.5.4.8'
@@ -30,8 +34,6 @@ budget = '2500000000'
 eye_card = 'vendor'
 
 [build]
-base_pin = 'lineage/bases/arm64/base.sha256'
-stage_dir = 'build/{codename}/stage'
 tag = '{slug}-{v}-pub'
 
 [installer]

@@ -16,7 +16,7 @@ trap 'rm -rf "$W"' EXIT
 PASS=0 FAIL=0
 sha() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 
-conf() { # dir codename installer_id app_prefix forks: a valid device.conf of a made-up projector
+conf() { # dir codename installer_id app forks: a valid device.conf of a made-up projector
   mkdir -p "$1/devices/$2" "$1/apps/${4}Boot"
   cat > "$1/devices/$2/device.conf" <<EOF
 # test device
@@ -26,7 +26,6 @@ models=T$3
 platform=tp1
 hardware=th$3
 abi=arm32
-base_product=lineage_gsi_tv_arm
 vendor_sdk=33
 vendor_firmware=v1.0.1
 hal_transport=aidl
@@ -37,7 +36,6 @@ ota_engine=none
 ota_wire_id=none
 prop_namespace=ro.lumen
 keys_dir=~/.lumen-keys/$2
-app_prefix=$4
 channel=none
 installer_id=$3
 fastboot_product=$2

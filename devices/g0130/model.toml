@@ -21,7 +21,6 @@ model_names = 'G0118:XGIMI Z9X Flagship'
 product = 'Product_dapengse'
 model_products = 'G0148:Product_dapengfhm,G0118:Product_dapenghm'
 keys_dir = '{keys}/goat_elegant'
-app_prefix = 'Hb'
 # the stock phone remote of each code: dumps of a G0130 (apk sha256 57084190) and a G0148 (350d0640), and a report of a
 # G0118 on the 6.17.12 vendor of the G0148
 phone_remote = '20500406 v2.5.4.6 G0148:20500502:v2.5.5.2 G0118:20500502:v2.5.5.2'
@@ -40,8 +39,6 @@ uuid = 'lumen-hb:{tag}:{base_sha256}'
 'word.tag' = 'hb-{v}-release'
 
 [build]
-remote_dir = 'hb-out'
-stage_dir = 'build/goat_elegant/signed_stage'
 tag = 'hb-{v}'
 
 [catalog]

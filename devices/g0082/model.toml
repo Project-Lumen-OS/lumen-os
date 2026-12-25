@@ -14,7 +14,6 @@ vendor_firmware = 'v6.15.58 v6.15.62 v6.15.19'
 product = 'Product_dapeng'
 ota_engine = 'update_engine'
 channel = 'stable public public-nogms'
-app_prefix = 'Z9x'
 # the stock phone remote: dump of v6.15.62 (vendor/priv-app/vcontrol_release838, apk sha256 c7749be6)
 phone_remote = '20500320 v2.5.3.20'
 apps = 'LumenProjector LumenHome LumenSetup LumenTvInput LumenUpdater LumenFrameworkOverlay LumenMiracast LumenDsuInstall LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay'
@@ -45,15 +44,8 @@ mark = '# ---- XGIMI Z9X (G0082): devices/g0082/image/z9x_prop.txt (the stock mo
 eye_card = 'lumen'
 
 [build]
-'var.NAME' = '{name}'
-'var.TAGP' = '{slug}'
-remote_dir = '{codename}-out'
 tag = 'z9x-{v}'
-'var.MANIFEST_BASE' = '{updates}'
-'var.AB_OTA' = 'boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig'
 'var.SUPER_GROUP' = 'group_oem=4613734400'
-base_pin = 'lineage/bases/arm64/base.sha256'
-stage_dir = 'build/{codename}/stage'
 
 [catalog]
 image = 'lumen-os-{version}-nogms-system.img'

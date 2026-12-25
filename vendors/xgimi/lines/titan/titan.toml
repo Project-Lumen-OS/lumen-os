@@ -15,6 +15,7 @@ extends = 'vendors/xgimi/lines/x50'
 # v1.3.38 is open for the install since 2026-11-29 without a dump of a unit: its official update has the partitions, the boot HAL, the fstab, the
 # first stage writer, the codec files and the config folders of the X50 v1.3.38
 vendor_firmware = 'v1.2.99 v1.2.54 v1.3.38 v1.3.44'
+gmpf_hash = 'titan'
 hal_codes_also = 'devices/g0111/research/aidl_codes_v1254.tsv devices/h0062/research/aidl_codes_v1299.tsv devices/g0111/research/aidl_codes_v1338.tsv vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv'
 apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenSetup LumenTvInput LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay'
 # DLP controller (2026-11-30, apps/core/lumen-about DlpParts): TI DLPC8455. XGIMI's spec of all three TITAN Noir models

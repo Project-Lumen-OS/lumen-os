@@ -22,7 +22,6 @@ slug = 'dangbeid7xpro'
 [device]
 brand = 'dangbei'
 vendor_firmware = 'v6.9.25'
-app_prefix = 'G0092'
 apps = 'LumenProjector LumenHome LumenSetup LumenTvInput LumenAirPlay LumenFrameworkOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay'
 install_flow = 'live'
 ota_engine = 'none'

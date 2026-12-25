@@ -9,7 +9,6 @@ slug = 'rs20plus'
 
 [device]
 product = 'Product_athena'
-app_prefix = 'Rs20Plus'
 
 [catalog]
 restore_file = 'XGIMI_HORSEPOPULAR_XR03A.bin'

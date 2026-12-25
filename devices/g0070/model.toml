@@ -9,7 +9,6 @@ slug = 't10'
 
 [device]
 product = 'Product_xwgnjy'
-app_prefix = 'T10'
 # the stock phone remote: official package v1.6.3 (apk sha256 350d0640)
 phone_remote = '20500502 v2.5.5.2'
 # the stock it runs: the official v1.6.3 package (devices/g0070/stock.tsv fact rows), whose HAL table and menu layer

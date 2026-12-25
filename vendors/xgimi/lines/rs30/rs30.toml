@@ -4,10 +4,11 @@ extends = 'vendors/xgimi/platforms/mt9681'
 # The RS30 recipe (image-plan/layer/recipes/rs30.tsv): the RS30 lines, MIRA, AURA and the Dangbei S9 Ultra Max
 # one exception list for every model of the family (the same LumenProjector calls on every RS30 stock)
 hal_unbanned = 'LumenProjector:vendors/xgimi/lines/rs30/research/unbanned_lumenprojector.tsv'
+# no person_detector: HumanDetect.ini has SOURCE_MODE 4 and MULTTOFDETECT_START 1, the multi-point ToF detection runs as
+# threads of xgimi_middle (libxgimi HumDet_Multtof_Cutout, hd_read-multtof, hd_cut-multtof), and the stock v1.1.42 of a G0155 has the
+# switch on (Env HumanDetect_OnOff=1) with nativeui running and no hd_server2 at all
 # 32-bit userspace (zygote32, armeabi-v7a only): its image can never be the arm64 Z9X 1.0.9 image the X50 uses
 abi = 'arm32'
-# the base of every 32-bit vendor whose kernel has userfaultfd (lineage/bases/arm32.toml), the Z9X HB too
-base_product = 'lineage_gsi_tv_arm uffd'
 # the stock phone remote: official package v1.2.11 and dump of a G0155 v1.1.42 (apk sha256 350d0640), Lumen Installer
 # reports of a G0168 and G0170 on v1.2.5 and of a G0169 on v1.1.66
 phone_remote = '20500502 v2.5.5.2'
@@ -41,11 +42,7 @@ budget = '3037900800'
 eye_card = 'lumen'
 
 [build]
-tag = '{TAGP}-{v}'
-base_pin = 'devices/g0155/image/base.sha256'
-stage_dir = 'build/{codename}/signed_stage'
-'var.NAME' = '{name}'
-'var.TAGP' = '{slug}'
+tag = '{slug}-{v}'
 
 [catalog]
 # the releases before the updater (Lumen OS Live only) carry the trial image under this name
