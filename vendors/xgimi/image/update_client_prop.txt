@@ -9,7 +9,7 @@
 # install for good from Lumen OS Live (apps/live-installer); 0 is the kill switch. The switch for a real write,
 # ro.lumen.dsu_install.stock_write, is never set by an image
 +ro.lumen.dsu_install=1
-# the neutral boot gate (release/ota/image/lumen_ota.sh with the family's ota_gate.conf), the wire id (the manifest's
+# the boot gate (release/ota/image/lumen_ota.sh with the family's ota_gate.conf), the wire id (the manifest's
 # device and the payload's pre-device) and the channel
 +ro.lumen.ota.gate=1
 +ro.lumen.ota.device=@OTADEV@

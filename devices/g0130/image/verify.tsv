@@ -40,7 +40,7 @@ in	vendor-props	product build.prop: vendor log rows not in force: @0@	system/pro
 # source mode (the scripts are started as "/system/bin/sh FILE")
 *	add	system/etc/init/lumen_compat.rc	0:0	644	u:object_r:system_file:s0	*
 *	add	system/etc/init/lumen_escape.rc	0:0	644	u:object_r:system_file:s0	*
-*	add	system/etc/xgimi/lumen_escape.sh	0:0	644	u:object_r:system_file:s0	*
+*	add	system/etc/lumen/lumen_escape.sh	0:0	644	u:object_r:system_file:s0	*
 *	add	system/etc/xgimi	0:0	755	u:object_r:system_file:s0	/
 *	add	system/etc/empty_dir	0:0	755	u:object_r:system_file:s0	/
 diag	add	system/etc/init/lumen_earlylog.rc	0:0	644	u:object_r:system_file:s0	*
@@ -166,11 +166,11 @@ in,!noinfo	add	system/priv-app/LumenInfo	0:0	755	u:object_r:system_file:s0	/
 in,public,ota	add	system/app/LumenUpdater	0:0	755	u:object_r:system_file:s0	/
 # /system/bin/bootctl of the OTA client: root:shell 0755, the sha256 of IN/bootctl.sha256
 in,public,ota	add	system/bin/bootctl	0:2000	755	u:object_r:system_file:s0	=@bootctl.sha256
-# the public image replaces base files with the gate's update_verifier.rc and otacerts.zip, and the escape script
-# with the fork lumen_ota_escape.sh
+# the public image replaces base files with the gate's update_verifier.rc and otacerts.zip; the watch over a start that
+# never completes is the one of every projector with two system halves
 in,public,ota	replace	system/etc/init/update_verifier.rc	lumen_update_verifier.rc
 in,public,ota	replace	system/etc/security/otacerts.zip	otacerts.zip
-in,public,ota	add	system/etc/xgimi/lumen_escape.sh	0:0	644	u:object_r:system_file:s0	lumen_ota_escape.sh
+in,public	add	system/etc/lumen/lumen_escape.sh	0:0	644	u:object_r:system_file:s0	lumen_escape.sh
 # Bluetooth (lumen_bt.rc): the base's libbluetooth_jni.so with SBC fed at 44.1 kHz (hb_bt_sbc.py OUT_SHA); t10 (test
 # images): MediaTek's VNDK libstagefright_foundation.so, the pinned stock copy
 in	add	system/lib/hb_bt	0:0	755	u:object_r:system_lib_file:s0	/
@@ -208,7 +208,7 @@ public,!in	fail	public release: verified without IN
 public	prop-none	system/product/etc/build.prop	last	public release: product build.prop has the gate @0@ of a file it does not ship	ro.lumen.hb.c2foundation	ro.lumen.hb.audiopolicy
 public	let-re	ver	tag	[a-z0-9]+-(.*)-release
 public	prop-is	system/product/etc/build.prop	last	ro.lumen.version	{ver}	public release: ro.lumen.version=@got@, must be {ver}
-public	absent	public release: @0@ is in the image	system/lib/hb_vndk33	system/etc/init/lumen_media.rc	system/etc/xgimi/hb_audio_policy_configuration.xml	system/etc/init/lumen_ota_v1.rc	system/etc/lumen/lumen_ota_v1.sh
+public	absent	public release: @0@ is in the image	system/lib/hb_vndk33	system/etc/init/lumen_media.rc	system/etc/xgimi/hb_audio_policy_configuration.xml
 public	note	public: ro.lumen.version={ver}, no gate props, no hb_vndk33 / lumen_media.rc / audio policy, blobs reader and allow-list in
 # the OTA client: the props of hb_ota_props.txt (devices/g0130/ota.conf), the manifest on the tag z9x-hb,
 # the O1 version code of the version, otacerts.zip = the two HB certificates

@@ -21,7 +21,7 @@ extends = 'vendors/xgimi/lines/x50'
 vendor_firmware = 'v1.2.64 v1.2.54 v1.3.38 v1.2.66'
 # X50 updates are open since 2026-11-14. The public image carries the shared updater
 # (vendors/xgimi/lines/x50/app/LumenUpdater.layers, /system/app/LumenUpdater), the g0111 OTA certificates in otacerts.zip and the
-# neutral boot gate (release/ota/image); update_engine writes the other slot, which on an installed X50 is the
+# boot gate (release/ota/image); update_engine writes the other slot, which on an installed X50 is the
 # stock slot a (LumenDsuInstall opens the stock vbmeta after the switch). Data of the OTA tools: devices/g0111/ota.conf
 ota_engine = 'update_engine'
 ota_conf = 'yes'

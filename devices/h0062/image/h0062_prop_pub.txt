@@ -39,8 +39,7 @@ ro.product.product.model=XGIMI TITAN Noir Pro
 +ro.lumen.ota.last_copy=xgimiconfig
 +ro.lumen.image_family=x50
 +ro.lumen.build_id=lumen-titanpro-@V@-@BID@
-# the base's Z9X boot gate is not in this image (remove_ota.txt): the neutral gate below (lumen_ota.rc)
-# no rescue reboot to fastbootd (lumen_rescue.rc is removed too)
+# no boot rescue, which ends in fastbootd: a start that never completes is the matter of lumen_escape.rc
 +ro.lumen.rescue=0
 # public image: adb stays as the base (Lumen OS 1.0.9) has it; no network adb, no adb without confirmation
 # identity of the image (registry devices/h0062: family horse_popular, model H0062); ro.lumen.image_family=x50 above is the X50
@@ -54,7 +53,7 @@ ro.product.product.model=XGIMI TITAN Noir Pro
 # ro.lumen.dsu_install.stock_write, is never set by the image (verify_tree_x50.py refuses it)
 +ro.lumen.dsu_install=1
 # updates (titan-open-1129, rules.md 2.34): the shared updater org.lumen.updater (apps/core/lumen-updater) reads these.
-# The O1 version code of this release, the neutral boot gate on, the wire id (the manifest's device and the payload's
+# The O1 version code of this release, the boot gate on, the wire id (the manifest's device and the payload's
 # pre-device), the beta channel of the updater's pair on the tag x50 (update-titanpro-test.json; never the installer's
 # update-titanpro-beta.json, never releases/latest)
 +ro.lumen.version_code=@VC@

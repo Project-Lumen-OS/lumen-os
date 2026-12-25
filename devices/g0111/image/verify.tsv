@@ -29,7 +29,7 @@ xgimi	die-unless	model	[A-Z][0-9]{4}	bad identity {codename} {model} {prefix} {p
 *	flag	public	v	[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(-(beta|rc)[0-9]{1,2})?
 !public	die-unless	v	t[0-9]{1,2}	variant {v} is neither tN nor a release version
 # a model with updates (since 2026-11-14, rules.md 2.34; build.conf derive=ota:pub): its public prop file turns the
-# neutral boot gate on; PREFIX is its wire id, the release name the bare version its O1 code is made from
+# boot gate on; PREFIX is its wire id, the release name the bare version its O1 code is made from
 *	flag-line	ota	{propf}	+ro.lumen.ota.gate=1
 ota,!public	die	{propf}: a test image ({v}) never carries the updater
 public	let	kind	public
@@ -46,7 +46,7 @@ xgimi	die-noprefix	{mpropf}	ro.xgimi.product.name=Product_	{mpropf} is no stock 
 *	labels	raw
 *	scan	.
 *	gone-list	arm64_debloat.txt	top
-# the XGIMI arm64 layer (never arm64_layer_z9x.tsv here: the Z9X fifo reader, gate and allow-list stay out, absent rows
+# the XGIMI arm64 layer (never arm64_layer_z9x.tsv here: the Z9X fifo reader and allow-list stay out, absent rows
 # below); the layer files the X50 edits are declared again with their own check (x50_power_keys)
 *	include	arm64_layer_verify.tsv
 # changed: the build.prop edits, otacerts.zip; added: the power key layouts of the layer with the X50 edit (x50_power_keys.py
@@ -70,7 +70,7 @@ xgimi	add	system/product/usr/keylayout/Vendor_000d_Product_3843.kl	0:0	644	u:obj
 # t12: the platform set on the model's keys (every row of base_signed.tsv: the base file at the same path, or a .capex
 # replaced by its signed .apex with the owner, mode and label of the .capex)
 *	signed	stage/base_signed/base_signed.tsv	strict
-# the update client: the default permission file of org.lumen.updater with the shared updater, the neutral gate's
+# the update client: the default permission file of org.lumen.updater with the shared updater, the gate's
 # update_verifier.rc over LineageOS's
 ota	add	system/product/etc/default-permissions/lumen-updater.xml	0:0	644	u:object_r:system_file:s0	lumen-updater-default-permissions.xml
 ota	change	system/etc/init/update_verifier.rc
@@ -154,10 +154,13 @@ xgimi	add	system/product/etc/default-permissions/x50-projector.xml	0:0	644	u:obj
 *	add	system/product/etc/default-permissions/lumen-miracast.xml	0:0	644	u:object_r:system_file:s0	lumen-miracast-default-permissions.xml
 *	add	system/product/overlay/LumenWifiP2pOverlay.apk	0:0	644	u:object_r:system_file:s0	stage/LumenWifiP2pOverlay.apk
 *	add	system/etc/sysconfig/lumen-cast.xml	0:0	644	u:object_r:system_file:s0	lumen-cast-sysconfig.xml
-# the update client of a model with updates: the neutral gate (release/ota/image), its X50 data, the shared updater
+# the update client of a model with updates: the boot gate (release/ota/image), its X50 data, the watch over a start that
+# never completes, the shared updater
 ota	add	system/etc/init/lumen_ota.rc	0:0	644	u:object_r:system_file:s0	lumen_ota.rc
 ota	add	system/etc/lumen/lumen_ota.sh	0:0	755	u:object_r:system_file:s0	lumen_ota.sh
 ota	add	system/etc/lumen/ota_gate.conf	0:0	644	u:object_r:system_file:s0	ota_gate.conf
+ota	add	system/etc/init/lumen_escape.rc	0:0	644	u:object_r:system_file:s0	lumen_escape.rc
+ota	add	system/etc/lumen/lumen_escape.sh	0:0	755	u:object_r:system_file:s0	lumen_escape.sh
 ota	add	system/app/LumenUpdater	0:0	755	u:object_r:system_file:s0	/
 ota	add	system/app/LumenUpdater/LumenUpdater.apk	0:0	644	u:object_r:system_file:s0	stage/LumenUpdater.apk
 # the frame capture's SELinux rules appended to the base's product policy (vendors/xgimi/hal/mt9681-aidl/image/lumen_vss_capture.cil):
@@ -224,9 +227,9 @@ ota	prop-is	system/product/etc/build.prop	first	ro.lumen.ota.last_copy	xgimiconf
 ota	prop-is	system/product/etc/build.prop	first	ro.lumen.ota.gate	1	product build.prop: ro.lumen.ota.gate=@got@, not '1' (an image with updates)
 ota	prop-is	system/product/etc/build.prop	first	ro.lumen.ota.device	{prefix}	product build.prop: ro.lumen.ota.device=@got@, not '{prefix}' (an image with updates)
 ota	prop-in	system/product/etc/build.prop	first	ro.lumen.ota.manifest_url	https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{prefix}-test.json|https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{prefix}-nogms.json	ro.lumen.ota.manifest_url @got@ is not update-{prefix}-test.json or -nogms.json on the tag x50
-ota	file-is	system/etc/init/update_verifier.rc	lumen_update_verifier.rc	system/etc/init/update_verifier.rc is not the neutral gate's lumen_update_verifier.rc
-ota	text-all	system/etc/lumen/ota_gate.conf	ota_gate.conf: not the X50 data (hal=aidl, xgimi_middle among the health services)	^hal=aidl$	^health=\S*(\s+\S+)*?\s+xgimi_middle(\s|$)
-ota	absent-any	the Z9X boot gate or a bootctl is in an image with the neutral gate	system/etc/init/lumen_ota_v1.rc	system/etc/lumen/lumen_ota_v1.sh	system/bin/bootctl
+ota	file-is	system/etc/init/update_verifier.rc	lumen_update_verifier.rc	system/etc/init/update_verifier.rc is not the gate's lumen_update_verifier.rc
+ota	text-all	system/etc/lumen/ota_gate.conf	ota_gate.conf: not the X50 data (hal=aidl, xgimi_middle among the health services, never fastbootd)	^hal=aidl$	^health=\S*(\s+\S+)*?\s+xgimi_middle(\s|$)	^last=restart$
+ota	absent-any	a bootctl is in an image whose gate asks the AIDL boot HAL	system/bin/bootctl
 ota	note	updates on: wire id {prefix}, version code {vc}
 !ota	prop-prefix-none	system/product/etc/build.prop	first	ro.lumen.ota.	an image without updates has @0@
 !ota	absent	an image without updates has @0@	system/app/LumenUpdater/LumenUpdater.apk
@@ -297,6 +300,6 @@ xgimi	hal-scan	gmpf	xgimi\.hardware\.gmpf\.I[A-Z]	Lxgimi/hardware/gmpf/I[A-Z]	xg
 # the human-shape mask is drawn by the stock nativeui: no reader may answer the vendor's native-UI fifo without drawing
 # (the X50 hardware safety rules), so only the blobs reader and lumen_nui.rc (checked byte for byte) name it
 *	absent	the Z9X ACK-only fifo reader @0@ is in the image	system/etc/init/lumen_nui_fifo.rc	system/etc/xgimi/lumen_nui_fifo.sh
-# nor the Z9X files of arm64_layer_z9x.tsv (the Z9X boot gate, the Z9X allow-list, the Z9X projector app's permissions)
-*	absent	the Z9X file @0@ of arm64_layer_z9x.tsv is in the image	system/etc/init/lumen_ota_v1.rc	system/etc/lumen/lumen_ota_v1.sh	system/etc/lumen/blobs_allow.txt	system/product/etc/default-permissions/z9x-projector.xml
+# nor the Z9X files of arm64_layer_z9x.tsv (the Z9X allow-list, the Z9X projector app's permissions)
+*	absent	the Z9X file @0@ of arm64_layer_z9x.tsv is in the image	system/etc/lumen/blobs_allow.txt	system/product/etc/default-permissions/z9x-projector.xml
 *	text-scan	system/etc/	nuififo	1048576	@0@ names the native-UI fifo	system/etc/lumen/lumen_blobs.sh	system/etc/init/lumen_nui.rc

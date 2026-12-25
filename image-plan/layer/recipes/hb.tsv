@@ -21,9 +21,6 @@ lumen	remove	-	.	devices/_image/debloat_launcher.txt	-	-	-	-	-
 *	directory	-	etc/xgimi	-	-	0755	0	0	u:object_r:system_file:s0
 *	directory	-	etc/empty_dir	-	-	0755	0	0	u:object_r:system_file:s0
 *	file	-	etc/init/lumen_compat.rc	release/ota/image/lumen_compat.rc	-	0644	0	0	u:object_r:system_file:s0
-*	file	-	etc/init/lumen_escape.rc	vendors/xgimi/image/diag/lumen_escape.rc	-	0644	0	0	u:object_r:system_file:s0
-ota	file	-	etc/xgimi/lumen_escape.sh	release/ota/image/lumen_ota_escape.sh	-	0644	0	0	u:object_r:system_file:s0
-!ota	file	-	etc/xgimi/lumen_escape.sh	vendors/xgimi/image/diag/lumen_escape.sh	-	0644	0	0	u:object_r:system_file:s0
 lumen	directory	-	product/usr/keylayout	-	-	0755	0	0	u:object_r:system_file:s0
 lumen	directory	-	product/usr/idc	-	-	0755	0	0	u:object_r:system_file:s0
 lumen	directory	-	etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
@@ -93,8 +90,6 @@ ota	absent	-	bin/bootctl	-	-	-	-	-	-
 ota	absent	-	etc/lumen/lumen_ota.sh	-	-	-	-	-	-
 ota	absent	-	etc/lumen/ota_gate.conf	-	-	-	-	-	-
 ota	absent	-	etc/init/lumen_ota.rc	-	-	-	-	-	-
-ota	absent	-	etc/init/lumen_ota_v1.rc	-	-	-	-	-	-
-ota	absent	-	etc/lumen/lumen_ota_v1.sh	-	-	-	-	-	-
 ota	absent	-	app/LumenUpdater	-	-	-	-	-	-
 liveonly	remove	-	etc/security/otacerts.zip	-	-	-	-	-	-
 pub,install	only	-	etc/lumen	-	blobs.conf blobs_allow.txt gapps gapps_allow.txt gms_props.conf lumen_blobs.sh lumen_dsu_install.sh lumen_gapps_addon.sh	-	-	-	-
@@ -109,6 +104,8 @@ ota	file	-	bin/bootctl	inputs/bootctl-arm	-	0755	0	2000	u:object_r:system_file:s
 ota	file	-	etc/security/otacerts.zip	made/devices/g0130/image/otacerts.zip	-	0644	0	0	u:object_r:system_file:s0
 ota	file	-	etc/default-permissions/lumen-updater-default-permissions.xml	release/ota/image/lumen-updater-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 ota	check	roles	.	-	app/LumenUpdater/LumenUpdater.apk:org.lumen.updater:plain	-	-	-	-
+lumen	file	-	etc/init/lumen_escape.rc	release/ota/image/lumen_escape.rc	-	0644	0	0	u:object_r:system_file:s0
+lumen	file	-	etc/lumen/lumen_escape.sh	release/ota/image/lumen_escape.sh	-	0644	0	0	u:object_r:system_file:s0
 lumen	file	-	etc/init/lumen_hdmirx.rc	apps/core/lumen-signal/image/lumen_hdmirx.rc	-	0644	0	0	u:object_r:system_file:s0
 lumen	file	-	etc/lumen/lumen_hdmirx.sh	apps/core/lumen-signal/image/lumen_hdmirx.sh	-	0644	0	0	u:object_r:system_file:s0
 lumen,addcodes	edit	model-code	etc/lumen/lumen_hdmirx.sh	-	{ADD_CODE}	-	-	-	-

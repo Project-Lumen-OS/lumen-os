@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# Lumen OS: the watch over a start that never completes (/system/etc/lumen/lumen_escape.sh, which has the rules). It runs
+# from post-fs-data until sys.boot_completed. Domain u:r:su:s0 exists only on userdebug (this image).
+on post-fs-data
+    start lumen_escape
+
+service lumen_escape /system/bin/sh /system/etc/lumen/lumen_escape.sh
+    user root
+    group root
+    seclabel u:r:su:s0
+    oneshot
+    disabled

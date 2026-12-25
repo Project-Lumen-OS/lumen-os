@@ -9,7 +9,7 @@
 # base_signed.tsv replaces. Signatures (rule S1): no file of base_signed.tsv keeps its base bytes (the Z9X platform
 # certificate). Every image has the update client and the install for good (their files come from the inputs like any
 # other: release/ota/image/update_client.tsv, apps/live-installer/image/live_install.tsv), their props name this
-# model's wire id and channel; never the gate of the Z9X; the identity props name this model. Owner, mode and label of a changed file at its base path stay the base's.
+# model's wire id and channel; the identity props name this model. Owner, mode and label of a changed file at its base path stay the base's.
 *	need	base	new	in	v	bid	codename	model	name	tagp	flags
 # flag ota (the recipe's, derive of the descriptor): an image with updates and the install for good; the update props
 # and the update client files are its alone
@@ -25,7 +25,6 @@ ota	need	otadev	otach
 # the allow-list of this tree's own priv-apps the recipe makes from their manifests (tools/build/check_privapp.py gen;
 # the recipe's check_privapp.py runs prove its rows)
 *	free	system/etc/permissions/privapp-permissions-lumen.xml
-*	banned	lumen_ota_v1
 ota	add	system/app/LumenUpdater/LumenUpdater.apk	0:0	644	u:object_r:system_file:s0	stage/LumenUpdater.apk
 ota	file-is	system/app/LumenUpdater/LumenUpdater.apk	stage/LumenUpdater.apk	system/app/LumenUpdater/LumenUpdater.apk is not the staged stage/LumenUpdater.apk
 *	diff	addressed	signed-old	mode-free-suffix=.sh	summary={codename} {model}: base %(base)d entries, new %(new)d, removed %(removed)d, changed %(changed)d, added %(added)d, re-signed rows %(signed)d

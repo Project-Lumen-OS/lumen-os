@@ -1,9 +1,9 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen OS OTA boot gate for the projectors with the neutral update client (image path
-# /system/etc/lumen/lumen_ota.sh, 0755 root:root; run only by /system/etc/init/lumen_ota.rc and the replaced
-# /system/etc/init/update_verifier.rc (lumen_update_verifier.rc) as root, u:r:su:s0). Fork of the Z9X gate
-# tools/ota/image/lumen_ota_v1.sh (docs/architecture/OTA_CLIENT.md section 3); the Z9X keeps its own file.
+# Lumen OS boot gate of every projector with two system halves (image path /system/etc/lumen/lumen_ota.sh, 0755
+# root:root; run only by /system/etc/init/lumen_ota.rc, the replaced /system/etc/init/update_verifier.rc
+# (lumen_update_verifier.rc) and lumen_escape.sh, as root, u:r:su:s0). It takes an update back that does not start, and
+# it is the way out of a start that never completes. What differs between the models is data: ota_gate.conf below.
 #
 #   lumen_ota.sh count     exec at post-fs-data: file reads and writes only, zero boot HAL calls, no conf. Counts
 #                          the boot attempts of an update slot and publishes only 'pending' there, never a rollback
@@ -22,22 +22,22 @@
 #   lumen_ota.sh finish    background on request (sys.lumen.ota.request=finish, the updater's last install step):
 #                          copies the image's last copy (ro.lumen.ota.last_copy, the vendor's read-write
 #                          xgimiconfig) from the running half into the other one and checks it (see "finish" below)
-#   lumen_ota.sh tostock auto   from lumen_escape.sh only: the first start of a Lumen OS installed from a DSU try
-#                          never completes -> the stock system in the other slot on wiped data (see "first start"
-#                          below). No user way back: that is the XGIMI recovery USB stick
+#   lumen_ota.sh escape    from lumen_escape.sh only: this start never completes. The first start of a Lumen OS that
+#                          was installed from a DSU try goes back to the stock system in the other slot on wiped data
+#                          (see "first start" below). Without a proven way back: the last step of the model, last= of
+#                          ota_gate.conf. No user way back: that is the XGIMI recovery USB stick
 #   lumen_ota.sh next      background on request (sys.lumen.ota.request=next), in Lumen OS Live (a DSU try) only: the
 #                          updater's "Restart and reinstall with VERSION" leaves its request for the stock system in
 #                          /metadata/lumen_live_next (see "A DSU try" below)
 #
-# Why it differs from lumen_ota_v1.sh: on the HB the boot HAL is the HIDL boot@1.2 one, reached through the pinned
-# 32-bit AOSP bootctl (hal=bootctl), and 'count' blocks init at post-fs-data while the vendor's PWM watchdog
-# reboots the projector when early boot is late. So 'count' never calls the HAL (its paths and property names
-# are fixed here: a broken conf cannot stop it) and every HAL read moves to 'decide' in the background. hal=aidl
-# keeps the Z9X 'service call' route (AIDL IBootControl, bootctl fallback) unchanged; tools/devices/test/
-# lumen_ota_parity.sh runs the Z9X gate scenarios against it.
+# 'count' blocks init at post-fs-data while the vendor's PWM watchdog reboots the projector when early boot is late. So
+# it never calls the boot HAL (its paths and property names are fixed here: a broken conf cannot stop it) and every HAL
+# read is done by 'decide' in the background. Two routes to the boot HAL: hal=bootctl is the HIDL boot@1.2 one of the HB,
+# reached through the pinned 32-bit AOSP bootctl. hal=aidl is IBootControl through 'service call', with bootctl as the
+# fallback.
 #
 # What counts as "an update slot": libsnapshot's boot indicator /metadata/ota/snapshot-boot exists and names the
-# OTHER slot (the slot that started the update), as on the Z9X. On every other boot this script changes nothing:
+# OTHER slot (the slot that started the update). On every other boot this script changes nothing:
 # 'verifier' runs the real /system/bin/update_verifier exactly like the stock rc, 'decide' is not started (a
 # normal boot makes zero boot HAL calls) and the other modes only publish properties.
 #
@@ -45,12 +45,15 @@
 # mode except count and verifier: key=value lines, '#' comments, each key once, nothing else:
 #   hal=bootctl|aidl  health=<1 to 8 init service names that must run>  lamp=<one of them: the lamp/fans service>
 #   ns=ro.lumen  max_attempts=1..9  deadline=60..840  health_delay=0..600  start_count_max=2..20
+#   last=fastbootd|restart  the last step of a start that never completes and has no proven way back to stock:
+#     fastbootd  reboot into fastbootd, on every slot. Only for a model whose fastbootd a computer can reach
+#     restart    restart, at most RESTARTS_MAX times in a row, so that the bootloader takes its tries of this slot and
+#                then starts the other one. Only on a slot that never completed a start (not marked successful)
 # (lamp is optional; ns must be ro.lumen, the namespace count and verifier use without the conf.)
 #
 # Properties read: ro.boot.slot_suffix, ro.lumen.ota.gate (kill switch), ro.lumen.build_id,
 # ro.lumen.ota.test_fail (rollback drill), sys.boot_completed, sys.system_server.start_count, init.svc.<health>.
-# Properties published (read by org.lumen.updater and org.lumen.projector; the Z9X names, so BootReceiver and
-# Outcome work unchanged):
+# Properties published (read by org.lumen.updater and org.lumen.projector):
 #   sys.lumen.slot                    current slot suffix (_a/_b)
 #   sys.lumen.ota                     none | pending | marked | merging | unhealthy | rollback | rolledback
 #   sys.lumen.ota.attempt             boot attempt of the pending slot
@@ -63,13 +66,14 @@
 #   sys.lumen.vbmeta_cur.flags        the same for the running slot
 # State files (root only) in /metadata/lumen_ota: attempts ("<n> <slot>"), rolledback ("<date> <slot> <reason>",
 # slot = the update slot we left), no_rollback ("<slot> <reason>": this update slot can no longer be rolled back;
-# lumen_escape.sh then stops waiting for the gate), log.txt (moves to log.old at 64 KiB). Each state file is
+# lumen_escape.sh then stops waiting for the gate), restarts ("<n> <slot>": restarts of last=restart in a row,
+# lumen_escape.sh removes it when a start completes), log.txt (moves to log.old at 64 KiB). Each state file is
 # written whole: a temp file in the same folder, then one rename (put), so a power cut leaves the old or the new one.
 # Kill switch: ro.lumen.ota.gate=0 -> behave exactly like stock (update_verifier runs on every boot).
 # NEVER writes any partition: only slot metadata through the boot HAL and its own files under
-# /metadata/lumen_ota (plus the package parse cache below, in /data/system). Two exceptions. 'tostock auto' writes
-# the recovery wipe request into misc bytes 0..2047 (the BCB, the block Android's factory reset writes; decided
-# 2026-11-10) and reads it back; kill switch of 'tostock auto' alone: ro.lumen.tostock=0. 'finish' writes the OTHER
+# /metadata/lumen_ota (plus the package parse cache below, in /data/system). Two exceptions. The way back to stock of
+# 'escape' writes the recovery wipe request into misc bytes 0..2047 (the BCB, the block Android's factory reset writes;
+# decided 2026-11-10) and reads it back; its kill switch: ro.lumen.tostock=0. 'finish' writes the OTHER
 # half's copy of the partitions ro.lumen.ota.last_copy names, with the running half's own bytes (2026-12-02).
 
 R=${LUMEN_OTA_ROOT:-}  # empty on the projector; tools/devices/test/lumen_ota_test.sh points it at a temp dir
@@ -78,6 +82,7 @@ CONF=$R/system/etc/lumen/ota_gate.conf
 HAL=android.hardware.boot.IBootControl/default
 HAL_TIMEOUT=2          # s per boot HAL / bootctl call
 BOOTCTL=$R/system/bin/bootctl
+RESTARTS_MAX=3         # restarts in a row of last=restart
 LOG_MAX=65536
 TAG=lumen_ota
 NL='
@@ -112,6 +117,21 @@ put() {  # file text -> 0 when written: a temp file in the same folder (one per 
   rm -f "$put_t" 2>/dev/null; return 1
 }
 
+# lumen-compat(3.0): the state folder of the first gate of the Z9X, lumen_ota_v1 (z9x_ota in images before the rename).
+# After a failed update the older image in the other slot reads attempts and rolledback there and tells its updater that
+# the update was taken back. So on an update slot 'count' begins with what that image left, each change goes into its
+# folder too, and the first start that is no update slot removes the folder: no older image is left then.
+OLD=
+for f in z9x_ota lumen_ota_v1; do   # lumen-compat(3.0)
+  [ -z "$OLD" ] && [ -d "$R/metadata/$f" ] && OLD=$R/metadata/$f
+done
+same_state() {  # from to: the three state files of one folder, or their absence, in the other one
+  for f in attempts rolledback no_rollback; do
+    if [ -f "$1/$f" ]; then cp -p "$1/$f" "$2/$f" 2>/dev/null; else rm -f "$2/$f" 2>/dev/null; fi
+  done
+}
+mirror() { [ -z "$OLD" ] || same_state "$D" "$OLD"; }
+
 # ---- ota_gate.conf, strict: any doubt is 'invalid' (CONF_WHY says why), never a guess
 num_in() {  # value min max -> 0 when a plain decimal (no sign, no leading zero, at most 4 digits) in range
   case "$1" in ''|*[!0-9]*|0?*|?????*) return 1 ;; esac
@@ -119,7 +139,7 @@ num_in() {  # value min max -> 0 when a plain decimal (no sign, no leading zero,
 }
 name_ok() { case "$1" in ''|*[!a-z0-9_.-]*) return 1 ;; esac; [ ${#1} -le 40 ]; }
 load_conf() {  # -> HK HEALTH LAMP MAX_ATTEMPTS DEADLINE HEALTH_DELAY START_MAX; 1 = missing or invalid
-  HK=; HEALTH=; LAMP=; NSV=; MAX_ATTEMPTS=; DEADLINE=; HEALTH_DELAY=; START_MAX=; CONF_WHY=; seen=' '; ln=0
+  HK=; HEALTH=; LAMP=; NSV=; MAX_ATTEMPTS=; DEADLINE=; HEALTH_DELAY=; START_MAX=; LAST=; CONF_WHY=; seen=' '; ln=0
   [ -f "$CONF" ] || { CONF_WHY="missing"; return 1; }
   while IFS= read -r line || [ -n "$line" ]; do
     ln=$((ln + 1))
@@ -137,18 +157,19 @@ load_conf() {  # -> HK HEALTH LAMP MAX_ATTEMPTS DEADLINE HEALTH_DELAY START_MAX;
       lamp) name_ok "$v" && LAMP=$v ;;
       ns) [ "$v" = ro.lumen ] && NSV=$v ;;
       max_attempts) num_in "$v" 1 9 && MAX_ATTEMPTS=$v ;;
-      deadline) num_in "$v" 60 840 && DEADLINE=$v ;;  # below the 900 s limit of lumen_ota_escape.sh
+      deadline) num_in "$v" 60 840 && DEADLINE=$v ;;  # below the 900 s limit of lumen_escape.sh
       health_delay) num_in "$v" 0 600 && HEALTH_DELAY=$v ;;
       start_count_max) num_in "$v" 2 20 && START_MAX=$v ;;
+      last) case "$v" in fastbootd|restart) LAST=$v ;; esac ;;
       *) CONF_WHY="line $ln: unknown key"; return 1 ;;
     esac
     case "$k" in
       hal) v2=$HK ;; health) v2=$HEALTH ;; lamp) v2=$LAMP ;; ns) v2=$NSV ;; max_attempts) v2=$MAX_ATTEMPTS ;;
-      deadline) v2=$DEADLINE ;; health_delay) v2=$HEALTH_DELAY ;; *) v2=$START_MAX ;;
+      deadline) v2=$DEADLINE ;; health_delay) v2=$HEALTH_DELAY ;; last) v2=$LAST ;; *) v2=$START_MAX ;;
     esac
     [ -n "$v2" ] || { CONF_WHY="line $ln: $k: bad value"; return 1; }
   done < "$CONF"
-  for k in hal health ns max_attempts deadline health_delay start_count_max; do
+  for k in hal health ns max_attempts deadline health_delay start_count_max last; do
     case "$seen" in *" $k "*) ;; *) CONF_WHY="$k missing"; return 1 ;; esac
   done
   if [ -n "$LAMP" ]; then
@@ -157,7 +178,7 @@ load_conf() {  # -> HK HEALTH LAMP MAX_ATTEMPTS DEADLINE HEALTH_DELAY START_MAX;
   return 0
 }
 
-# ---- boot HAL, hal=aidl: the Z9X route, unchanged (AIDL android.hardware.boot.IBootControl/default through
+# ---- boot HAL, hal=aidl (AIDL android.hardware.boot.IBootControl/default through
 # 'service call', transaction = method order in the AIDL: 1 getActiveBootSlot, 2 getCurrentSlot,
 # 4 getSnapshotMergeStatus, 6 isSlotBootable(i32), 7 isSlotMarkedSuccessful(i32), 8 markBootSuccessful,
 # 9 setActiveBootSlot(i32)). A good reply is exactly one line (measured on a Z9X):
@@ -193,9 +214,7 @@ slot_flag() {  # code bootctl-verb slot -> 0 yes, 1 no, 2 unknown
     say "boot HAL call $1 $3: '$HV' is not a boolean"; return 2
   fi
   [ -x "$BOOTCTL" ] || return 2
-  # the strict bootctl reply shapes below (the Z9X gate reads a silent exit 70 as "no": the real bootctl prints
-  # "0" there and nothing only on an error)
-  bc_flag "$2" "$3"
+  bc_flag "$2" "$3"   # the strict bootctl reply shapes below
 }
 
 set_active_aidl() {  # slot -> 0 when accepted and the active slot does not read back as something else
@@ -351,6 +370,7 @@ probe() {  # read every slot fact once -> M_CUR (0 yes, 1 no, 2 unknown) + the s
 confirmed() {  # who: the update slot is marked successful, no rollback any more
   rm -f "$D/attempts"
   put "$D/no_rollback" "$cur marked successful"
+  mirror
   merge_state
   case "$MS" in snapshotted|merging) st=merging ;; *) st=marked ;; esac
   setprop sys.lumen.ota "$st"
@@ -392,17 +412,17 @@ rollback() {  # reason -> 0: the other slot is active and the reboot is requeste
         2) [ "$HK" = bootctl ] && nr="cannot read whether slot $other is bootable (boot HAL)" ;;
       esac
     fi
-    if [ -z "$nr" ] && ! set_active "$othern"; then
-      if [ "$HK" = bootctl ]; then nr="set-active-boot-slot $othern failed"; else nr="setActiveBootSlot($othern) failed"; fi
-    fi
+    [ -n "$nr" ] || set_active "$othern" || nr="setActiveBootSlot($othern) failed"
   fi
   if [ -n "$nr" ]; then
     put "$D/no_rollback" "$cur $nr"
+    mirror
     setwhy "no rollback: $nr"
     say "rollback NOT possible: $nr (lumen_escape and the bootloader's tries take over)"
     return 1
   fi
   put "$D/rolledback" "$(date +%Y%m%d-%H%M%S) $cur $1"
+  mirror
   setprop sys.lumen.ota rollback
   setprop sys.powerctl "reboot,lumen-ota-rollback"
   return 0
@@ -439,10 +459,9 @@ health_ok() {  # prints the failed check, returns 1 on failure (services from ot
 
 # ---- first start (the DSU install safety review, F4)
 # An installed Lumen OS that was written from a DSU try keeps the stock system in the other slot until the first
-# update. When the first start of this slot (not marked successful) never completes, lumen_escape.sh runs
-# 'tostock auto': 0 = the restart into the stock system is requested, 1 = no way back from here (the escape keeps
-# fastbootd). HB fastbootd has no idle timeout and the BCB keeps it there (review F4). Users have no way back from
-# inside Lumen OS (2026-11-13): the XGIMI recovery USB stick brings the stock system back.
+# update. When the first start of this slot (not marked successful) never completes, lumen_escape.sh runs 'escape',
+# which goes back there. Users have no way back from inside Lumen OS (2026-11-13): the XGIMI recovery USB stick brings
+# the stock system back.
 # A stock fallback: vbmeta<other> has AVB flags 0 (verification on: no Lumen OS system starts from that slot, so it
 # is the stock system the in-DSU installer kept; the computer installer disables verification in both slots), no
 # update pending (/metadata/ota/snapshot-boot) and merge status none, the boot HAL reads the current slot as this
@@ -462,7 +481,7 @@ MISC=$R/dev/block/by-name/misc
 # bytes>. The running slot's own LP table names only its own partitions (system<other> is not mapped here), so both
 # are read from super. The record holds only while that slot's table and the start of its system are unchanged: an
 # update to slot <other> rewrites its table first (the record, carried over in lumen_blobs, then also names the running
-# slot). A computer install leaves no record: fastbootd there, as before.
+# slot). A computer install leaves no record: the last step of the model there.
 stock_record() {  # -> 0 when the record names slot $other and its table and system still match; SR_WHY says why not
   SR_WHY=
   bl=$R/dev/block/mapper/lumen_blobs$cur
@@ -518,16 +537,16 @@ stock_fallback() {  # -> 0 when slot $other is a stock fallback; TS_WHY says why
   return 0
 }
 bcb_wipe() {  # reason -> 0 when misc bytes 0..2047 read back as the wipe request; the old bytes in $D/bcb.old
-  [ -e "$MISC" ] || { say "tostock: no $MISC"; return 1; }
+  [ -e "$MISC" ] || { say "escape: no $MISC"; return 1; }
   ba="recovery${NL}--wipe_data${NL}--reason=$1${NL}"
   { printf 'boot-recovery'; head -c 51 /dev/zero; printf '%s' "$ba"; head -c $((1984 - ${#ba})) /dev/zero; } 2>/dev/null > "$D/bcb.new"
-  [ $(( $(wc -c < "$D/bcb.new" 2>/dev/null) + 0 )) -eq 2048 ] || { say "tostock: wipe request not built"; rm -f "$D/bcb.new"; return 1; }
+  [ $(( $(wc -c < "$D/bcb.new" 2>/dev/null) + 0 )) -eq 2048 ] || { say "escape: wipe request not built"; rm -f "$D/bcb.new"; return 1; }
   dd if="$MISC" of="$D/bcb.old" bs=2048 count=1 2>/dev/null
-  [ $(( $(wc -c < "$D/bcb.old" 2>/dev/null) + 0 )) -eq 2048 ] || { say "tostock: misc not readable"; rm -f "$D/bcb.new" "$D/bcb.old"; return 1; }
+  [ $(( $(wc -c < "$D/bcb.old" 2>/dev/null) + 0 )) -eq 2048 ] || { say "escape: misc not readable"; rm -f "$D/bcb.new" "$D/bcb.old"; return 1; }
   dd if="$D/bcb.new" of="$MISC" bs=2048 count=1 conv=notrunc 2>/dev/null
   sync
   if dd if="$MISC" bs=2048 count=1 2>/dev/null | cmp -s - "$D/bcb.new"; then rm -f "$D/bcb.new"; return 0; fi
-  say "tostock: the wipe request does not read back"
+  say "escape: the wipe request does not read back"
   bcb_restore
   rm -f "$D/bcb.new"
   return 1
@@ -537,35 +556,71 @@ bcb_restore() {  # the bytes bcb_wipe found -> 0 when they read back
   dd if="$D/bcb.old" of="$MISC" bs=2048 count=1 conv=notrunc 2>/dev/null
   sync
   dd if="$MISC" bs=2048 count=1 2>/dev/null | cmp -s - "$D/bcb.old" && { rm -f "$D/bcb.old"; return 0; }
-  say "tostock: the old BCB does not read back"
+  say "escape: the old BCB does not read back"
   return 1
 }
-tostock_auto() {
-  if [ "$(getprop ro.lumen.tostock)" = 0 ]; then say "tostock auto: turned off (ro.lumen.tostock=0)"; return 1; fi
-  if ! stock_fallback; then say "tostock auto: no way back to stock: $TS_WHY"; return 1; fi
+completed() {  # 0 = the start completed while this script asked its questions: asked last before anything is written
+  [ "$(getprop sys.boot_completed)" = 1 ] || return 1
+  say "escape: slot $cur completed its start after all"
+}
+tostock() {  # -> 0 when the restart into the stock system is requested (or not needed), 1 when the way back is not proven
+  if [ "$(getprop ro.lumen.tostock)" = 0 ]; then say "escape: the way back to stock is turned off (ro.lumen.tostock=0)"; return 1; fi
+  if ! stock_fallback; then say "escape: no way back to stock: $TS_WHY"; return 1; fi
   is_marked "$curn"
   case $? in
     1) ;;
-    0) say "tostock auto: slot $cur is marked successful: not a first start"; return 1 ;;
-    *) say "tostock auto: cannot read whether slot $cur is marked (boot HAL)"; return 1 ;;
+    0) say "escape: slot $cur is marked successful: not a first start"; return 1 ;;
+    *) say "escape: cannot read whether slot $cur is marked (boot HAL)"; return 1 ;;
   esac
-  if ! bcb_wipe lumen-firstboot; then say "tostock auto: the wipe request could not be written"; return 1; fi
+  completed && return 0
+  if ! bcb_wipe lumen-firstboot; then say "escape: the wipe request could not be written"; return 1; fi
   rm -f "$D/bcb.old"
   if set_active "$othern"; then
-    say "tostock auto: first start of $cur never completed: slot $other active, wipe request set"
+    say "escape: first start of $cur never completed: slot $other active, wipe request set"
   else
-    say "tostock auto: set-active-boot-slot $othern failed: the wipe request stays; the bootloader's tries end on slot $other"
+    say "escape: setActiveBootSlot($othern) failed: the wipe request stays; the bootloader's tries end on slot $other"
   fi
   setprop sys.powerctl reboot,recovery
   return 0
 }
-if [ "$1" = tostock ]; then
+last_step() {  # last= of ota_gate.conf, read alone: another line that is broken does not take the way out away
+  completed && return
+  case "$(sed -n 's/^last=//p' "$CONF" 2>/dev/null)" in
+    fastbootd)
+      say "escape: this start of $cur never completed: rebooting into fastbootd"
+      setprop sys.powerctl reboot,fastboot
+      return ;;
+    restart) ;;
+    *) say "escape: $CONF names no last step: slot $cur stays as it is"; return ;;
+  esac
+  if ! load_conf; then say "escape: gate conf: $CONF_WHY: slot $cur stays as it is"; return; fi
+  is_marked "$curn"
+  case $? in
+    1) ;;
+    0) say "escape: slot $cur completed a start before (marked successful): it stays as it is"; return ;;
+    *) say "escape: cannot read whether slot $cur is marked (boot HAL): it stays as it is"; return ;;
+  esac
+  n=; s=
+  read -r n s 2>/dev/null < "$D/restarts"
+  case "$n" in [1-9]) ;; *) n=0 ;; esac
+  [ "$s" = "$cur" ] || n=0
+  if [ "$n" -ge $RESTARTS_MAX ]; then
+    say "escape: slot $cur restarted $n times and never completed a start: no more restarts, the bootloader's tries decide"
+    return
+  fi
+  completed && return
+  n=$((n + 1))
+  if ! put "$D/restarts" "$n $cur"; then say "escape: $D/restarts cannot be written: no restart"; return; fi
+  sync
+  say "escape: this start of $cur never completed: restart $n of $RESTARTS_MAX (reboot,lumen-ota-stuck)"
+  setprop sys.powerctl reboot,lumen-ota-stuck
+}
+if [ "$1" = escape ]; then
   # a DSU try runs on top of the stock slots: its next boot is stock anyway
-  [ "$(getprop ro.gsid.image_running)" = 1 ] && exit 1
+  [ "$(getprop ro.gsid.image_running)" = 1 ] && exit 0
   mkdir -p "$D" 2>/dev/null
-  [ "${2-}" = auto ] && { tostock_auto; exit $?; }
-  echo "usage: lumen_ota.sh tostock auto" >&2
-  exit 2
+  tostock || last_step
+  exit 0
 fi
 
 # A DSU try (Lumen OS started by gsid on top of the stock system, ro.gsid.image_running=1): the A/B slots, misc and
@@ -734,6 +789,7 @@ count)
   fi
   if gate_off; then setprop sys.lumen.ota none; exit 0; fi
   if ota_slot; then
+    [ -z "$OLD" ] || same_state "$OLD" "$D"
     n=; s=
     read -r n s 2>/dev/null < "$D/attempts"
     case "$n" in 0|[1-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]) ;; *) n=0 ;; esac
@@ -741,6 +797,7 @@ count)
     n=$((n + 1))
     if put "$D/attempts" "$n $cur"; then say "update slot $cur boot attempt $n"
     else say "update slot $cur boot attempt $n, but $D/attempts cannot be written"; fi
+    mirror
     setprop sys.lumen.ota.attempt "$n"
     # pending is the conservative value (StrGate keeps the projector awake, Preflight blocks installs);
     # the rc trigger on it starts lumen_ota_decide and lumen_ota_watch once this exec has returned
@@ -761,6 +818,7 @@ count)
       setprop sys.lumen.ota none
     fi
     rm -f "$D/rolledback" "$D/attempts" "$D/no_rollback"
+    [ -z "$OLD" ] || rm -rf "$R/metadata/z9x_ota" "$R/metadata/lumen_ota_v1" 2>/dev/null   # lumen-compat(3.0)
   fi
   exit 0
   ;;
@@ -775,6 +833,7 @@ decide)
     say "$CONF: $CONF_WHY"
     if [ -n "$first" ] && [ "$(getprop sys.lumen.ota)" = pending ] && ota_slot; then
       put "$D/no_rollback" "$cur gate conf missing or invalid"
+      mirror
       setwhy "no rollback: gate conf missing or invalid"
       say "rollback NOT possible on $cur: gate conf missing or invalid (lumen_escape and the bootloader's tries take over)"
     fi
@@ -797,6 +856,7 @@ decide)
     # rollback away
     say "no_rollback of an earlier update of $cur removed ($(cut -d' ' -f2- "$D/no_rollback"))"
     rm -f "$D/no_rollback"
+    mirror
   fi
   if [ $M_CUR = 2 ]; then say "update slot $cur boot attempt $n/$MAX_ATTEMPTS (marked state unknown)"
   else say "update slot $cur boot attempt $n/$MAX_ATTEMPTS"; fi
@@ -808,6 +868,7 @@ decide)
       put "$D/no_rollback" "$cur rollback to $other did not take effect"
     fi
     rm -f "$D/rolledback"
+    mirror
   fi
   rb=
   if [ "$(getprop ro.lumen.ota.test_fail)" = 1 ]; then rb="test_fail (rollback drill)"
@@ -875,6 +936,7 @@ health|mark)
     if [ $mk = 0 ]; then
       rm -f "$D/attempts"
       put "$D/no_rollback" "$cur marked successful"
+      mirror
       setprop sys.lumen.ota marked
       setprop sys.lumen.ota.why ""
       say "slot $cur marked successful by the health gate; update_engine merges in the background"
@@ -903,7 +965,7 @@ info)
   fi
   ;;
 *)
-  echo "usage: lumen_ota.sh verifier|count|decide|watch|health|mark|info|finish|next|tostock auto" >&2
+  echo "usage: lumen_ota.sh verifier|count|decide|watch|health|mark|info|finish|next|escape" >&2
   exit 2
   ;;
 esac

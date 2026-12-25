@@ -157,6 +157,8 @@ ota	same	final	etc/init/lumen_ota.rc	release/ota/image/lumen_ota.rc	-	-	-	-	-
 ota	same	final	etc/init/update_verifier.rc	release/ota/image/lumen_update_verifier.rc	-	-	-	-	-
 ota	same	final	etc/lumen/lumen_ota.sh	release/ota/image/lumen_ota.sh	-	-	-	-	-
 ota	same	final	etc/lumen/ota_gate.conf	devices/g0111/image/ota_gate.conf	-	-	-	-	-
+ota	same	final	etc/init/lumen_escape.rc	release/ota/image/lumen_escape.rc	-	-	-	-	-
+ota	same	final	etc/lumen/lumen_escape.sh	release/ota/image/lumen_escape.sh	-	-	-	-	-
 ota	same	final	etc/security/otacerts.zip	made/devices/{codename}/image/otacerts.zip	-	-	-	-	-
 ota	same	final	product/etc/default-permissions/lumen-updater.xml	release/ota/image/lumen-updater-default-permissions.xml	-	-	-	-	-
 ota	same	final	etc/init/lumen_dsu_install.rc	apps/live-installer/image/lumen_dsu_install.rc	-	-	-	-	-

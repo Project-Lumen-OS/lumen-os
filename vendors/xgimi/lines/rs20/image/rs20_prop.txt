@@ -56,7 +56,7 @@ bluetooth.device.class_of_device=44,4,60
 +ro.lumen.version=@V@
 +ro.lumen.build_id=lumen-@TAGP@-@V@-@BID@
 +ro.lumen.version_code=@VC@
-# no rescue reboot to fastbootd (lumen_rescue.rc is not in the image)
+# no boot rescue, which ends in fastbootd: a start that never completes is the matter of lumen_escape.rc
 +ro.lumen.rescue=0
 +ro.lumen.device=@CODENAME@
 +ro.lumen.model=@MODEL@
