@@ -296,6 +296,9 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         check(role(LayerRole.NOHOME, layerApp("a", layerActivity(layerFilter(3, "x")))) && !role(LayerRole.NOHOME, layerApp("a", layerActivity(layerFilter(null, HOME)))) && !role(LayerRole.NOHOME, layerApp("b")))
         for ((value, runs) in listOf(true to true, false to false, null to true)) check(role(LayerRole.PERSISTENT, layerApp("a", attributes = persistent(value))) == runs &&
             role(LayerRole.PLAIN, layerApp("a", attributes = persistent(value))) == !runs)
+        // An app that only asks Android who answers the home key does not ask for it.
+        val asks = LayerTag("queries", emptyList(), LayerTag("intent", emptyList(), LayerTag("category", listOf(layerName(HOME)))))
+        check(role(LayerRole.NOHOME, layerApp("a", layerActivity(layerFilter(1, "x")), asks)) && role(LayerRole.NOHOME, layerApp("a", asks)))
         check(role(LayerRole.PLAIN, layerApp("a")) && !role(LayerRole.PERSISTENT, layerApp("a")) && !role(LayerRole.PLAIN, layerApp("a", layerActivity(layerFilter(1, HOME)))))
         // What the row of an app says also counts a filter that is switched off, as before.
         check(!role(LayerRole.NOHOME, layerApp("a", layerPart("activity", listOf(false), layerFilter(1, HOME)))) && !role(LayerRole.NOHOME, layerApp("a", layerPart("receiver", emptyList(), layerFilter(1, HOME)))))

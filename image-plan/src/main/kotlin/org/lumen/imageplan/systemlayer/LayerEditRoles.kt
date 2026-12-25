@@ -63,14 +63,16 @@ internal object LayerEditRoles {
         var activity: Int? = null
         var enabled = true
         val filters = mutableListOf<Filter>()
+        var inside: Int? = null                                     // the depth of the filter that is open: <queries> have categories too
         LayerManifest.read(file) { tag ->
             if (activity?.let { tag.depth <= it } == true) activity = null
+            if (inside?.let { tag.depth <= it } == true) inside = null
             when (tag.name) {
                 "manifest" -> name = tag.text(0, "package")
                 "application" -> { persistent = tag.flag(PERSISTENT, "persistent") == true; running = tag.flag(ENABLED, "enabled") != false }
                 "activity", "activity-alias" -> { activity = tag.depth; enabled = tag.flag(ENABLED, "enabled") != false }
-                "intent-filter" -> filters += Filter(tag.number(PRIORITY, "priority") ?: 0, activity != null && running && enabled)
-                "category" -> tag.text(NAME, "name")?.let { filters.lastOrNull()?.categories?.add(it) }
+                "intent-filter" -> { inside = tag.depth; filters += Filter(tag.number(PRIORITY, "priority") ?: 0, activity != null && running && enabled) }
+                "category" -> if (inside != null) tag.text(NAME, "name")?.let { filters.last().categories += it }
             }
         }
         return App(name, persistent, filters)
