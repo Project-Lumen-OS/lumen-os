@@ -171,7 +171,7 @@ Cloudflare. One upload is cut after 30 seconds plus 16 KB a second
 (`ReportUploader.deadlineMs`; the sockets are closed hard, a polite close waits behind the stuck writer): a frozen
 connection fails fast and the next address gets its turn. The next address is also tried after a server failure or
 an answer that is not our server's (3xx, 404, 405); 400, 411, 413, 415 and 429 end it (they judge the report or the
-sender, the same everywhere). Live check from a host: `sh apps/core/lumen-report/test/live/live_upload.sh KB URL [URL...]`.
+sender, the same everywhere).
 Large zips (Lumen Installer's stock system info, about 100 MB) go with `PartUpload`: four parts on their way at once,
 each on its own connection, 512 KiB each until one gets no answer, then 12 KiB for good (`choked()`, kept by the caller
 with the upload id), every part sent again up to six times. The server keeps the byte ranges it has in any order and

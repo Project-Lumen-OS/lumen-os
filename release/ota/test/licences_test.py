@@ -59,7 +59,7 @@ ok("the snippet may not change its licence", L.problems("installer/lumen-install
                                                        snip.replace(b"Apache-2.0", L.OWN.encode())))
 ok("an Apache id outside the snippet is a problem", L.problems("installer/lumen-install.sh",
                                                                snip.replace(L.OWN.encode(), b"Apache-2.0", 1)))
-ok("own research script is own", L.component("devices/g0130/research/gen/regen.sh", b"") == "own")
+ok("own research script is own", L.component("devices/g0130/research/gen/own.sh", b"") == "own")
 ok("licences.py itself is own", L.component("release/ota/licences.py", open(L.__file__, "rb").read()) == "own")
 # generated files: one header rule for every generator (generated, current, unheaded)
 hd = "// SPDX-License-Identifier: " + L.OWN + "\n"

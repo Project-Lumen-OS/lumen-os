@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""merge_codes.py NDK_TSV JAVA_TSV OUT_TSV
+"""aidl_merge.py NDK_TSV JAVA_TSV OUT_TSV
 
 Joins the two independent decodings of the xgimi.hardware.gmpf V1 interface:
-  NDK_TSV  from ndk_codes.py  (Bp<Name>  code  method  C++ proxy args), disassembly
-  JAVA_TSV from java_codes.py (I<Name>   code  method  Java signature), dex constants
+  NDK_TSV  from aidl_ndk.py   (Bp<Name>  code  method  C++ proxy args), disassembly
+  JAVA_TSV from aidl_java.py  (I<Name>   code  method  Java signature), dex constants
 and writes aidl_codes.tsv. Exits non-zero if the two sources disagree on any code.
 Meta methods (getInterfaceVersion/getInterfaceHash) have no immediate in the NDK
 proxy (it goes through a cached helper), so their code comes from Java only.
