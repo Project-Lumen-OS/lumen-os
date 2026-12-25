@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Z9X HB only labels, hb-t8b keys only, Lumen's own wording (clean-room rewrite 2026-10-31) of values-pl; the other HB keys fall back to English -->
+<!-- Polish translation of res/values/strings_hb.xml. -->
 <resources>
-    <!-- hb-t8b (2026-10-30): HB keystone and picture labels at the places of the stock rows; texts
-         written by Lumen (clean-room rewrite 2026-10-31): stock strings only told us the meaning -->
+    <string name="hb_curtain_guide_title">Wyrównanie do ekranu</string>
+    <string name="hb_curtain_guide_desc">Przesuń projektor tak, aby obraz lekko wychodził poza wszystkie cztery krawędzie ekranu, a potem uruchom korekcję.</string>
+    <string name="hb_curtain_guide_btn">Uruchom korekcję trapezu</string>
+    <string name="pro_dynamic_black_off_hb">%1$s wyłącza dynamiczne wzmocnienie czerni</string>
     <string name="kst_settings_hb">Opcje trapezu</string>
     <string name="kst_enhancement_hb">Dodatkowa korekcja</string>
     <string name="kst_size_position_hb">Rozmiar i położenie obrazu</string>
@@ -19,8 +21,6 @@
     <string name="pro_src_media_hb">Wideo z aplikacji i plików</string>
     <string name="pro_off_hb">Wyłączone</string>
     <string name="pro_auto_hb">Automatycznie</string>
-    <!-- HB beta6: Boost line = the stock HB meaning (newsettings boost_title / boost_close_title) -->
     <string name="hb_boost_locked">W trybie obrazu „%1$s” Boost jest częścią trybu i nie można go tu wyłączyć. Wybierz inny tryb obrazu.</string>
-    <!-- HB beta6: why deep sleep (STR) is blocked (power/StrNotice) -->
     <string name="pro_cs_hdr_hb">Przestrzeń kolorów nie jest obsługiwana w przypadku treści HDR</string>
 </resources>

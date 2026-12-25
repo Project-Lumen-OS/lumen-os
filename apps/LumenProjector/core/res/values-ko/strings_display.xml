@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Korean translation of res/values/strings_display.xml (English base), Lumen OS 1.0.1.
-     Hand-written (not in i18n/langs); checked by i18n/gen.py. Keep names/placeholders. -->
+<!-- Korean translation of res/values/strings_display.xml. -->
 <resources>
     <string name="uires_default_fmt">%1$s(기본값)</string>
     <string name="uires_summary">4K는 글자가 가장 선명하고, 1080p는 XGIMI와 같아 그래픽 부담이 가장 적습니다. 변경하면 프로젝터가 다시 시작됩니다.</string>

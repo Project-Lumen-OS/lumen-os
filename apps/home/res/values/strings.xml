@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lumen Home (org.lumen.home), English base. Translations: apps/i18n/pending/<set>/<locale>.txt
-     (gen.py source format, section @home/strings.xml); they are merged into apps/i18n/langs.
-     No ASCII double quotes in text (gen.py rule): use typographic quotes. -->
+<!-- Lumen Home (org.lumen.home). -->
 <resources>
     <string name="app_name" translatable="false">Lumen Home</string>
 

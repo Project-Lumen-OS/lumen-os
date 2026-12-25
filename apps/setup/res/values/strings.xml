@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- English base of org.lumen.setup. Source: apps/i18n/pending/setup/en.txt (gen.py format);
-     translations: pending/setup/<locale>.txt, merged into langs/. -->
+<!-- The texts of org.lumen.setup. -->
 <resources>
     <string name="app_name">Setup</string>
     <string name="footer_version">Lumen OS %1$s · by kmuradoff</string>

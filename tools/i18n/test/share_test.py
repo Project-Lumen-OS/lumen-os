@@ -36,10 +36,7 @@ def app(root, name, key, en, tr, recipe=True, locs=LOCS):
 
 def tree():
     root = tempfile.mkdtemp(prefix="share_test.")
-    os.makedirs(os.path.join(root, "apps/i18n/langs"))
-    shutil.copy(os.path.join(GSI, "apps/i18n/gen.py"), os.path.join(root, "apps/i18n/gen.py"))
-    for loc in ["ar", "be", "de", "es", "fr", "it", "ja", "kk", "ko", "pl", "pt", "ru", "tr", "uk", "zh-rCN", "zh-rTW"]:
-        open(os.path.join(root, "apps/i18n/langs", loc + ".txt"), "w").write("@strings/lumen_strings.xml\n")
+    os.makedirs(os.path.join(root, "apps"))
     open(os.path.join(root, "apps/app_dirs.tsv"), "w").write("")
     m = os.path.join(root, "apps/core/lumen-common-strings")
     for d in ["values"] + ["values-" + l for l in LOCS]:
@@ -83,7 +80,6 @@ mod = open(os.path.join(root, "apps/core/lumen-common-strings/res/values-ru/lume
 ok("the module has the text in Russian", '<string name="lumen_off">Off-ru</string>' in mod, mod)
 ok("the alias keeps no translation", not os.path.exists(os.path.join(root, "apps/B/res/values-ru/strings.xml")))
 ok("the recipe names the module", "lumen-common-strings" in open(os.path.join(root, "apps/B/app.layers")).read())
-ok("the langs source has the text", "lumen_off=Off-ru" in open(os.path.join(root, "apps/i18n/langs/ru.txt")).read())
 for name, word in (("another translation", "C"), ("English and Russian only", "D"), ("no recipe", "E")):
     t = open(os.path.join(root, "apps/%s/res/values/strings.xml" % word)).read()
     ok("%s stays a copy" % name, "@string/" not in t, t)

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Simplified Chinese translation of res/values/strings_display.xml (English base), Lumen OS 1.0.1.
-     Hand-written (not in i18n/langs); checked by i18n/gen.py. Keep names/placeholders. -->
+<!-- Simplified Chinese translation of res/values/strings_display.xml. -->
 <resources>
     <string name="uires_default_fmt">%1$s（默认）</string>
     <string name="uires_summary">4K 文字最清晰；1080p 与 XGIMI 原厂相同，图形负担最轻。更改后投影仪会重启。</string>

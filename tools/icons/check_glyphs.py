@@ -5,8 +5,7 @@
   check_glyphs.py [--root GSI] [--quiet]      exit 0 green, 1 red (one line per finding: file:line, glyph, rule)
 
 What is read: every app and module under apps/ (not apps/sdk, apps/third_party, test/ folders, the icon module itself):
-  strings  res/values*/*.xml <string>, <item> texts and apps/i18n/langs/*.txt values (the sources of the generated
-           translations)
+  strings  res/values*/*.xml <string>, <item> texts
   layouts  res/layout*/*.xml android:text, android:hint, android:contentDescription
   code     the string and char literals of *.java and *.kt (comments are not read); a line that logs (Log.x()) or
            holds the marker comment "lumen-icons: not an icon (why)" is skipped, in a strings file the line that ends
@@ -39,7 +38,7 @@ DECOR_CODE = "\u2022\u203A\u2039"
 DECOR_STRING = DECOR_CODE + "\u00D7\u00B7"
 MARKER = "lumen-icons: not an icon"
 SPOKEN = re.compile(r"^keyboardview_keycode_")
-SKIP_DIRS = {".git", "build", "out", "test", "tests", "sdk", "third_party", "pending", "lumen-icons", "node_modules"}
+SKIP_DIRS = {".git", "build", "out", "test", "tests", "sdk", "third_party", "lumen-icons", "node_modules"}
 TEXT_ATTRS = re.compile(r'android:(?:text|hint|contentDescription)="([^"]*)"')
 STRING = re.compile(r'<(string|item)\b([^>]*)>(.*?)</\1>', re.S)
 NAME = re.compile(r'\bname="([^"]+)"')
@@ -172,14 +171,6 @@ def scan(root):
                         continue
                     ln = src.count("\n", 0, m.start()) + 1
                     found += text_findings(unescape(m.group(1)), "%s:%d" % (rel, ln), False, DECOR_STRING)
-            elif fn.endswith(".txt") and rel.startswith("apps/i18n/langs/"):
-                for ln, line in enumerate(open(p, encoding="utf-8"), 1):
-                    if "=" not in line or line.startswith(("#", "@")):
-                        continue
-                    name, text = line.rstrip("\n").split("=", 1)
-                    name = name.split("#", 1)[0]
-                    keyed = name in hints and any(k in text for k in KEYS)
-                    found += text_findings(text, "%s:%d (%s)" % (rel, ln, name), keyed, DECOR_STRING)
     for name, (f, anchor) in sorted(hints.items()):
         fp = os.path.join(root, f)
         if not os.path.isfile(fp) or anchor not in open(fp, encoding="utf-8").read():

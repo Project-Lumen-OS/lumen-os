@@ -14,7 +14,7 @@ Values:
       "LineageOS" replaced by "Lumen OS", for EVERY configuration the target defines. RRO lookup is
       per configuration: an overlay with only values/ would leave e.g. "Версия LineageOS" in a Russian
       UI. The target's translations stay, only the brand changes ("Версия Lumen OS"), so no new
-      translatable text is introduced (nothing for i18n/gen.py). Pseudo-locales (en-rXA, ar-rXB) skipped.
+      translatable text is introduced. Pseudo-locales (en-rXA, ar-rXB) skipped.
 About > "Lumen OS version" then shows ro.lineage.display.version = "1.0 (kmuradoff)" (devices/_image/checks/about_version.py).
 The target declares no <overlayable>, so a preinstalled product overlay is accepted (same as the
 TvSettings HDR RRO).

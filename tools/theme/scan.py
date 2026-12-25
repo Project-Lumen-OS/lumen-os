@@ -14,7 +14,7 @@ import re
 # ---------------------------------------------------------------------------------------------------------- scope
 ROOTS = ("apps", "vendors", "support/apps", "tools/base_patch")
 # never UI: translations, generated string tables, build output, test code, the SDK stubs
-SKIP_DIRS = {"test", "tests", "build", "out", "i18n", "sdk", "stubs", ".git", "lib", "jni", "assets"}
+SKIP_DIRS = {"test", "tests", "build", "out", "sdk", "stubs", ".git", "lib", "jni", "assets"}
 SKIP_FILES = {"AndroidManifest.xml"}
 # the theme itself: the token source and every file the generator writes
 THEME_FILES = {

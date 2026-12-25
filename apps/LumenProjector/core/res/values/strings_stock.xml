@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lumen OS 1.0.4: stock Z9X settings brought over (stock analysis): the HDMI settings of the input
-     on screen (quick panel Picture page), volume leveling (Sound page), power-on music and "Open at power-on"
-     (Projector settings, source.BootSource). English base; translations: apps/i18n/langs/<locale>.txt
-     @projector/strings_stock.xml. -->
+<!-- Stock Z9X settings: the HDMI settings of the input on screen (Picture page of the quick panel), volume leveling
+     (Sound page), power-on music and "Open at power-on" (Projector settings, source.BootSource). -->
 <resources>
     <string name="hdmi_range">@string/lumen_color_range</string>
     <string name="hdmi_range_full">@string/lumen_full</string>

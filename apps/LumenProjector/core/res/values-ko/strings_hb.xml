@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Z9X HB only labels, hb-t8b keys only, Lumen's own wording (clean-room rewrite 2026-10-31) of values-ko; the other HB keys fall back to English -->
+<!-- Korean translation of res/values/strings_hb.xml. -->
 <resources>
-    <!-- hb-t8b (2026-10-30): HB keystone and picture labels at the places of the stock rows; texts
-         written by Lumen (clean-room rewrite 2026-10-31): stock strings only told us the meaning -->
+    <string name="hb_curtain_guide_title">스크린 맞춤</string>
+    <string name="hb_curtain_guide_desc">화면이 스크린의 네 가장자리를 조금씩 넘도록 프로젝터를 옮긴 다음 보정을 시작하세요.</string>
+    <string name="hb_curtain_guide_btn">자동 키스톤 보정 시작</string>
+    <string name="pro_dynamic_black_off_hb">%1$s 기능은 다이내믹 블랙 강화를 끕니다</string>
     <string name="kst_settings_hb">키스톤 옵션</string>
     <string name="kst_enhancement_hb">추가 보정</string>
     <string name="kst_size_position_hb">화면 크기와 위치</string>
@@ -19,8 +21,6 @@
     <string name="pro_src_media_hb">앱과 파일 동영상</string>
     <string name="pro_off_hb">꺼짐</string>
     <string name="pro_auto_hb">자동</string>
-    <!-- HB beta6: Boost line = the stock HB meaning (newsettings boost_title / boost_close_title) -->
     <string name="hb_boost_locked">‘%1$s’ 화면 모드에서는 Boost가 모드의 일부라 여기서 끌 수 없습니다. 다른 화면 모드를 선택하세요.</string>
-    <!-- HB beta6: why deep sleep (STR) is blocked (power/StrNotice) -->
     <string name="pro_cs_hdr_hb">HDR 콘텐츠에서는 색 공간이 지원되지 않습니다.</string>
 </resources>

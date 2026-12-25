@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live sky and screensaver (org.lumen.home.sky), English base. The values-<locale>/strings_sky.xml
-     files are hand-maintained in gen.py's format and pass its checks (validate_dir_file). -->
+<!-- Live sky and screensaver (org.lumen.home.sky). -->
 <resources>
     <string name="sky_dream_label">@string/lumen_live_landscape</string>
     <string name="sky_scene_auto">New every day</string>

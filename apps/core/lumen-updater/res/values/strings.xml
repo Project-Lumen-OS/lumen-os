@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-     org.lumen.updater English base. Translations: apps/i18n/pending/<set>/<locale>.txt (@updater/strings.xml),
-     merged by gen.py. "Lumen OS" is a name: never translated. -->
+     The texts of org.lumen.updater. "Lumen OS" is a name: never translated. -->
 <resources>
     <string name="app_name">@string/lumen_lumen_os_update</string>
     <string name="settings_title">@string/lumen_lumen_os_update</string>

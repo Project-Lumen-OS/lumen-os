@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Screen mirroring (Miracast receiver). Translations: apps/i18n/langs/<locale>.txt, section @miracast. -->
+<!-- Screen mirroring (Miracast receiver). -->
 <resources>
     <string name="app_name">Screen mirroring</string>
     <string name="status_off">Off. Phones and computers do not see this projector.</string>

@@ -67,7 +67,7 @@ src/org/lumen/projector/panel/QuickPanel.java
 src/org/lumen/projector/power/Play6PowerKey.java
 # the R classes of the modules with their own resources (as every projector app)
 R_EXTRA_PACKAGES
-# the Play 6 texts and tile icons (core feature texts-play6; translations from apps/i18n/langs @projector/strings_p6.xml)
+# the Play 6 texts and tile icons (core feature texts-play6)
 res/values-ar/strings_p6.xml
 res/values-be/strings_p6.xml
 res/values-de/strings_p6.xml

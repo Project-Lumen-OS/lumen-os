@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The texts of the scope cards (lumen-scopes: Waveform, Vectorscope, Brightness meter), every language from
-     apps/i18n/langs (target scopes). Numbers, units and signal names are filled in by the code. -->
+<!-- The texts of the scope cards (lumen-scopes: Waveform, Vectorscope, Brightness meter). Numbers, units and signal
+     names are filled in by the code. -->
 <resources>
     <string name="lumen_scopes_lines_ire">Lines: 0, 50 and 100 IRE</string>
     <string name="lumen_scopes_lines_nits">Lines: %1$s nits</string>

@@ -58,7 +58,7 @@ play6-start         src/org/lumen/projector/Play6App.java src/org/lumen/projecto
 menu-play6          src/org/lumen/projector/panel/Play6Menu.java src/org/lumen/projector/panel/Play6MenuGates.java src/org/lumen/projector/panel/Play6ZoomShiftPanel.java src/org/lumen/projector/panel/ZoomIo.java src/org/lumen/projector/panel/ShiftMove.java src/org/lumen/projector/panel/Play6MenuPages.java src/org/lumen/projector/panel/Play6KeystonePanel.java src/org/lumen/projector/panel/KeystoneIo.java src/org/lumen/projector/panel/Corners.java
 # the Play 6 lamp-only standby (the stock power menu's Screen off: the lamp off, Android awake, any key wakes)
 lamp-standby        src/org/lumen/projector/power/LampStandby.java
-# the Play 6 texts (translations: apps/i18n/langs @projector/strings_p6.xml) and its night and speaker tile icons
+# the Play 6 texts (strings_p6.xml) and its night and speaker tile icons
 texts-play6         res/values*/strings_p6.xml res/drawable/ic_tile_night.xml res/drawable/ic_tile_speaker.xml
 # the sleep timer of a stock that ends it with the power key (an alarm, the stock notices through the family's
 # SleepHost; the MT9681 family): the other families run the in-process fade power/SleepTimer

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Z9X HB only labels, hb-t8b keys only, Lumen's own wording (clean-room rewrite 2026-10-31) of values-de; the other HB keys fall back to English -->
+<!-- German translation of res/values/strings_hb.xml. -->
 <resources>
-    <!-- hb-t8b (2026-10-30): HB keystone and picture labels at the places of the stock rows; texts
-         written by Lumen (clean-room rewrite 2026-10-31): stock strings only told us the meaning -->
+    <string name="hb_curtain_guide_title">Bild auf die Leinwand ausrichten</string>
+    <string name="hb_curtain_guide_desc">Stellen Sie den Projektor so auf, dass das Bild an allen vier Kanten etwas über die Leinwand hinausgeht, und starten Sie dann die Korrektur.</string>
+    <string name="hb_curtain_guide_btn">Trapezkorrektur starten</string>
+    <string name="pro_dynamic_black_off_hb">%1$s schaltet die dynamische Schwarzverstärkung aus</string>
     <string name="kst_settings_hb">Trapez-Optionen</string>
     <string name="kst_enhancement_hb">Zusätzliche Korrektur</string>
     <string name="kst_size_position_hb">Bildgröße und Lage</string>
@@ -19,8 +21,6 @@
     <string name="pro_src_media_hb">Video aus Apps und Dateien</string>
     <string name="pro_off_hb">Aus</string>
     <string name="pro_auto_hb">Auto</string>
-    <!-- HB beta6: Boost line = the stock HB meaning (newsettings boost_title / boost_close_title) -->
     <string name="hb_boost_locked">Im Bildmodus „%1$s“ gehört Boost zum Modus und lässt sich hier nicht ausschalten. Wählen Sie einen anderen Bildmodus.</string>
-    <!-- HB beta6: why deep sleep (STR) is blocked (power/StrNotice) -->
     <string name="pro_cs_hdr_hb">Der Farbraum wird bei HDR-Inhalten nicht unterstützt</string>
 </resources>

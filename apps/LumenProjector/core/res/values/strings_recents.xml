@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lumen OS 1.0: Recent apps (long-press HOME; recents.RecentsActivity / RecentsView). English base;
-     translations: apps/i18n/langs/<locale>.txt (merged into langs/ and gen.py).
-     The card age ("5 min. ago") comes from DateUtils, so it is already localized. -->
+<!-- Recent apps (long press on HOME: recents.RecentsActivity, RecentsView). The age on a card ("5 min. ago") comes
+     from DateUtils and is translated there. -->
 <resources>
     <string name="recents_title">@string/lumen_recent_apps</string>
     <string name="recents_close">@string/lumen_close</string>

@@ -17,7 +17,6 @@ apps/core/lumen-updater/test/parity/json/org/json/JSONTokener.java	an address of
 apps/home/test/java/org/lumen/home/photos/EdgesTest.java	an address of a host	://t	a made-up address
 apps/home/test/net/org/lumen/home/img/ArtDownloadGateTest.java	an address of a host	://x	a made-up address
 apps/home/test/watch/WatchTest.java	an address of a host	://x	a made-up address
-apps/i18n/gen.py	a home directory	/home/r	a made-up path that the test or the text takes as an example
 apps/live-installer/test/GoogleTests.java	an address of a host	://x	a made-up address
 apps/miracast/test/org/lumen/miracast/core/CoreTest.java	an address of a host	://1.2.3.4	a made-up address
 apps/miracast/test/org/lumen/miracast/core/CoreTest.java	an address of a host	://x	a made-up address

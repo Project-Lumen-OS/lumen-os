@@ -195,8 +195,6 @@ for d in dirs:
         e = re.search(r'<string name="%s">([^<]+)</string>' % k, en)
         ok("%s: %s translated" % (d, k), m is not None and e is not None and (m.group(1) != e.group(1) or d.startswith("values-zh")))
     ok("%s: no fewer pixels line" % d, "lumen_zoom_fewer_pixels" not in x)
-for f in sorted(os.listdir(os.path.join(G, "apps/i18n/langs"))):
-    ok("langs %s: no fewer pixels line" % f, "lumen_zoom_fewer_pixels" not in read("apps/i18n/langs/" + f))
 ok("en: Digital shift", '<string name="lumen_digital_shift">Digital shift</string>' in en)
 ok("ru: Цифровой сдвиг", '<string name="lumen_digital_shift">Цифровой сдвиг</string>' in read(
     "apps/core/lumen-common-strings/res/values-ru/lumen_strings.xml"))

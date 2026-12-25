@@ -2550,7 +2550,7 @@ public final class ProjectorTest {
         }
         String[] locales = {"", "-ar", "-be", "-de", "-es", "-fr", "-it", "-ja", "-kk", "-ko", "-pl", "-pt", "-pt-rBR", "-ru",
                 "-tr", "-uk", "-zh-rCN", "-zh-rTW"};
-        // lumen-common-strings (tools/i18n/catalog.py adopt): a text shared with other apps is an alias in res/values
+        // lumen-common-strings (tools/i18n/share.py): a text shared with other apps is an alias in res/values
         // (<string name="k">@string/lumen_x</string>) and its translation lives once in the module; a key is present
         // in a locale when the app's file has it or the default file aliases it to a vocabulary text of that locale
         ok("vocabulary: every alias of this app names a text of lumen-common-strings, in every locale",

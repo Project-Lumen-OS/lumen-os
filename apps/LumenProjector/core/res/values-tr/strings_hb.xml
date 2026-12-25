@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Z9X HB only labels, hb-t8b keys only, own translation (the stock HB has no such strings in this language); the other HB keys fall back to English -->
+<!-- Turkish translation of res/values/strings_hb.xml. -->
 <resources>
-    <!-- hb-t8b (2026-10-30): HB keystone and picture labels at the places of the stock rows; texts
-         written by Lumen (clean-room rewrite 2026-10-31): stock strings only told us the meaning -->
+    <string name="hb_curtain_guide_title">Perdeye hizalama</string>
+    <string name="hb_curtain_guide_desc">Projektörü, görüntü perdenin dört kenarından da biraz taşacak şekilde yerleştirin, sonra düzeltmeyi başlatın.</string>
+    <string name="hb_curtain_guide_btn">Otomatik yamuk düzeltmeyi başlat</string>
+    <string name="pro_dynamic_black_off_hb">%1$s dinamik siyah iyileştirmeyi kapatır</string>
     <string name="kst_settings_hb">Trapez seçenekleri</string>
     <string name="kst_enhancement_hb">Ek düzeltme</string>
     <string name="kst_size_position_hb">Görüntü boyutu ve yeri</string>
@@ -19,8 +21,6 @@
     <string name="pro_src_media_hb">Uygulama ve dosya videosu</string>
     <string name="pro_off_hb">Kapalı</string>
     <string name="pro_auto_hb">Otomatik</string>
-    <!-- HB beta6: Boost line = the stock HB meaning (newsettings boost_title / boost_close_title) -->
     <string name="hb_boost_locked">“%1$s” görüntü modunda Boost modun bir parçasıdır ve burada kapatılamaz. Başka bir görüntü modu seçin.</string>
-    <!-- HB beta6: why deep sleep (STR) is blocked (power/StrNotice) -->
     <string name="pro_cs_hdr_hb">Renk alanı HDR içerikte desteklenmiyor</string>
 </resources>

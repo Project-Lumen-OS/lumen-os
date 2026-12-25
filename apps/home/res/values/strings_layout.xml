@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Customize Home (4PDA 2026-11-22): the looks, the layout switches, folders, free up memory, the settings backup.
-     Translations: apps/i18n/langs/<locale>.txt, section @home/strings_layout.xml (apps/i18n/gen.py write). -->
+<!-- Customize Home: the looks, the layout switches, folders, free up memory, the settings backup. -->
 <resources>
     <string name="home_look_classic">Classic</string>
     <string name="home_look_minimal">Minimal</string>

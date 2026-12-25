@@ -100,8 +100,7 @@ MUTANTS = [
     ("ru: test chart in English", RU, '<string name="lumen_test_chart">Тестовая таблица</string>', '<string name="lumen_test_chart">Test chart</string>'),
     ("ru: lossless in English", RU, "Без потери чёткости", "No loss of sharpness"),
 ]
-NEED = ["apps/LumenProjector", "apps/core", "vendors", "apps/i18n",
-        "tools", "devices"]
+NEED = ["apps/LumenProjector", "apps/core", "vendors", "tools", "devices"]
 
 
 def run(root):

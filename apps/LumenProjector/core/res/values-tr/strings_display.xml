@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Turkish translation of res/values/strings_display.xml (English base), Lumen OS 1.0.1.
-     Hand-written (not in i18n/langs); checked by i18n/gen.py. Keep names/placeholders. -->
+<!-- Turkish translation of res/values/strings_display.xml. -->
 <resources>
     <string name="uires_default_fmt">%1$s (varsayılan)</string>
     <string name="uires_summary">4K en net metni verir; 1080p, XGIMI’deki gibi, grafik için en hafifidir. Değiştirmek için projektör yeniden başlar.</string>

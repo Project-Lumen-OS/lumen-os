@@ -122,10 +122,9 @@ home-weather	test	-	apps/home/test/weather/run.sh
 home-weather-mutate	mutants	-	apps/home/test/weather/mutate.py
 i18n-one-source	test	-	tools/i18n/share.py check
 i18n-share	test	-	tools/i18n/test/share_test.py
-i18n-tables	test	-	apps/i18n/gen.py --check-only
 i18n-text-style	test	-	tools/i18n/test/text_style_test.py
+i18n-texts	test	-	tools/i18n/test/texts_test.py
 i18n-ui-words	test	-	tools/i18n/test/ui_words_test.py
-i18n-vocabulary	test	-	tools/i18n/catalog.py validate
 icons-check-glyphs	test	-	tools/icons/test/check_glyphs_test.py
 image-edid-bridge	test	-	vendors/xgimi/image/test/edid_bridge_test.sh
 image-edid-bridge-mutate	mutants	-	vendors/xgimi/image/test/edid_bridge_mutate.sh

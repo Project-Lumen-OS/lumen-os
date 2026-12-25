@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- v6.3 manual keystone (module panel: ManualKeystonePanel + its quick-panel tile). English base;
-     translations: apps/i18n/langs/<locale>.txt @projector/strings_kst.xml. Reasons are the
-     description line of the Notify card (max 2 lines of about 30 characters). -->
+<!-- Manual keystone (ManualKeystonePanel and its tile of the quick panel). The reasons are the description line of
+     the Notify card: at most 2 lines of about 30 characters. -->
 <resources>
     <string name="kst_hint_move">@string/lumen_arrows_move_the_corner_ok</string>
     <string name="kst_hint_more">Hold OK: reset · Back: save and exit</string>

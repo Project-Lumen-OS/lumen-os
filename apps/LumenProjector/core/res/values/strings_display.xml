@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lumen OS 1.0.1: interface resolution (display.UiResolution / UiResPanel): Projector settings >
-     Display, the quick panel's Picture page, and the "Keep this resolution?" screen after a change.
-     4K (3840 x 2160, 1 UI px = 1 panel px) is the default, 1080p is the XGIMI stock UI (a quarter of the
-     pixels, enlarged 2x by the projector); 2K is offered only with persist.lumen.ui_res.dev=1.
-     English base; translations in values-<lang>/strings_display.xml (hand-written, checked by
-     i18n/gen.py). "1080p", "2K", "4K" and the pixel sizes are not translated (code). -->
+<!-- Interface resolution (display.UiResolution, UiResPanel): Projector settings > Display, the Picture page of the
+     quick panel and the "Keep this resolution?" screen after a change. 4K (3840 x 2160) is the default, 1080p is the
+     stock interface of XGIMI, enlarged 2x by the projector; 2K only with persist.lumen.ui_res.dev=1.
+     "1080p", "2K", "4K" and the pixel sizes stand in the code and are not translated. -->
 <resources>
     <!-- Row title (settings, quick panel) and title of the chooser -->
     <string name="uires_row">@string/lumen_interface_resolution</string>

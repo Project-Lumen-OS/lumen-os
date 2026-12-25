@@ -90,9 +90,9 @@ ok([r[2] for r in rules(stale)] == ["key hint names no string with a key arrow"]
 ok(rules(dict(hint, **{"apps/A/res/values/strings.xml": '<resources>\n<string name="eq">\u2713 band</string>\n'
                                                           '</resources>\n'}))[0][2] == "icon",
    "a listed key hint still may not carry a tick")
-# translation sources and layouts
-ok(rules({"apps/i18n/langs/ru.txt": "@updater/strings.xml\nok=\u2713 \u0413\u043e\u0442\u043e\u0432\u043e\n"})[0][2] == "icon",
-   "a tick in a translation source is red")
+# translations and layouts
+ok(rules({"apps/A/res/values-ru/strings.xml": strings('<string name="ok">\u2713 \u0413\u043e\u0442\u043e\u0432\u043e</string>')
+          ["apps/A/res/values/strings.xml"]})[0][2] == "icon", "a tick in a translation is red")
 ok(rules({"apps/A/res/layout/a.xml": '<TextView android:text="\u25b6" />'})[0][1:] == ("\u25b6", "key"),
    "a key arrow written into a layout is red")
 ok(rules({"apps/A/res/layout/a.xml": '<TextView android:text="@string/x" android:contentDescription="Play" />'}) == [],

@@ -1,13 +1,11 @@
 # The core files every projector app takes, also the apps that take the core by lists (until 2026-12 the folder
 # apps/LumenProjector/core). The recipes that take the whole core get them with it; the Play 6 recipe takes the core by
 # this list (base apps/LumenProjector/core apps/LumenProjector/core.shared) and its own aipq list, the MT9681 family a
-# subset (vendors/<vendor>/platforms/mt9681/app/LumenProjector.projector). Their strings files are the target common of
-# apps/i18n/gen.py (translations: the @common/<file> sections of apps/i18n/langs; the target projector skips them).
+# subset (vendors/<vendor>/platforms/mt9681/app/LumenProjector.projector).
 # One path per line, relative to apps/LumenProjector/core, no spaces; # starts a comment.
 # Never a path under src/org/lumen/projector/hal/: the device HAL clients are per device.
 
-# strings files and their locale copies (languages: apps/i18n/gen.py target common; values-ru/strings.xml,
-# strings_power.xml and strings_source.xml are hand-written; the remote texts moved to apps/core/lumen-remote)
+# strings files and their translations (the texts of the remote are in apps/core/lumen-remote)
 res/values-ar/strings.xml
 res/values-ar/strings_home.xml
 res/values-ar/strings_panel.xml

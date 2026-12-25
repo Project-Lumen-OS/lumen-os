@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lumen Keyboard texts (apps/keyboard/README.md): the languages of apps/i18n/langs, the rest falls back to English -->
+<!-- Lumen Keyboard texts (apps/keyboard/README.md): the 17 languages of Lumen, the rest falls back to English -->
 <resources>
     <string name="ime_name">لوحة مفاتيح Lumen</string>
     <string name="ime_service_name">لوحة مفاتيح Lumen</string>
