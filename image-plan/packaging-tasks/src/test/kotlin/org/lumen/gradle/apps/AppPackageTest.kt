@@ -4,7 +4,6 @@ package org.lumen.gradle.apps
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
-import org.lumen.tracks.gateproof.GateReceipt
 
 // The table of the packages, the sources of one and the questions to a finished one. Small neutral files, no Android SDK and no build.
 
@@ -244,5 +243,4 @@ fun main(args: Array<String>) {
         cases.getValue(name)()
     }
     println("APP PACKAGES ${names.size}/${cases.size}")
-    GateReceipt.asked()?.write(cases.keys, names)
 }

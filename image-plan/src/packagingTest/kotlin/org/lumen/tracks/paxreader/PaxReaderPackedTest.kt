@@ -23,7 +23,6 @@ import org.lumen.imageplan.packread.PackReadCompare.Capability
 import org.lumen.imageplan.packread.PackReadCompare.Difference
 import org.lumen.imageplan.packread.PackReadCompare.Field
 import org.lumen.imageplan.packread.PackReadCompare.Verdict
-import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.largeio.LargeFile
 import org.lumen.tracks.paxreader.PaxReaderProfile.LZ4_NOINLINE
 import org.lumen.tracks.paxreader.PaxReaderProfile.LZ4_NOINLINE_4K
@@ -706,12 +705,9 @@ fun main(args: Array<String>) {
     val names = if (args[2] == "all") cases.keys else args[2].split(',').toSet()
     require(names.isNotEmpty() && names.all { it in cases }) { "unknown selection" }
     val lab = PackedLab(Path.of(args[0]).toRealPath(), Path.of(args[1]).toRealPath())
-    val passed = mutableListOf<String>()
     for (name in names) {
         println("RUN $name")
         println("  ${measureTimeMillis { cases.getValue(name)(lab) }} ms")
-        passed += name
     }
     println("PAXREADER PACKED ${names.size}/${cases.size} synthetic images only")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

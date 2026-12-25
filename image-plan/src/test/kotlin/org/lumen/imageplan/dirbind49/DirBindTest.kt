@@ -41,7 +41,6 @@ import org.lumen.imageplan.treebind.TreeBindDigest
 import org.lumen.imageplan.treebind.TreeBindKey
 import org.lumen.imageplan.treebind.TreeBindReceipt
 import org.lumen.imageplan.treebind.TreeBindRoot
-import org.lumen.tracks.gateproof.GateReceipt
 
 // Layouts of the teaching tables with the real dirPolicy, bind and audit over neutral text files. No image or app is read.
 // Bases, owners, labels, rules and exceptions are invented here. None of them is evidence or a decision.
@@ -320,6 +319,5 @@ fun main(args: Array<String>) {
     require(args.size == 3) { "expected registry, scratch parent and selection" }
     val lab = BindLab(Path.of(args[0]), Path.of(args[1]))
     val cases = together(PolicyCases(lab).all, BindCases(lab).all)
-    val passed = lab.run(cases, args[2])
-    GateReceipt.asked()?.write(cases.keys, passed)
+    lab.run(cases, args[2])
 }

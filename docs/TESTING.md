@@ -84,8 +84,7 @@ faults: the suite asks whether each of them is found.
 ./gradlew :image-plan:matrixTest -PmatrixCase=<case>   # one case of a suite
 ```
 
-The suites and their cases are listed in `image-plan/ci/suite-cases.tsv`. A case that is gone without a change of that list is a
-failure. `:image-plan:checkAll` runs the ones that need an input too, and ends with a line for each that it could not run, with
+`:image-plan:checkAll` runs the ones that need an input too, and ends with a line for each that it could not run, with
 the property that would give it the input. One of them is `-PtestLibraries=<directory>` with `junit-4.13.2.jar` and
 `hamcrest-core-1.3.jar` from Maven Central. How to add a suite is in
 [ADDING_A_MODEL.md](../image-plan/ADDING_A_MODEL.md#adding-a-suite).

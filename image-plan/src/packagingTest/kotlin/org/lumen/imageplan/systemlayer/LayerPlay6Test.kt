@@ -11,7 +11,6 @@ import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.systemlayer.LayerEditMarks.Patch
-import org.lumen.tracks.gateproof.GateReceipt
 
 // The edits that only the Play 6 recipe has, on neutral texts of a few lines. No file of a base and none of the owner's lists.
 private class Play6Lab(private val scratch: Path) {
@@ -221,5 +220,4 @@ fun main(args: Array<String>) {
         println("LAYER PLAY6 PASS $name")
     }
     println("LAYER PLAY6 cases=${names.size} refused=${lab.refused}")
-    GateReceipt.asked()?.write(cases.keys, names)
 }

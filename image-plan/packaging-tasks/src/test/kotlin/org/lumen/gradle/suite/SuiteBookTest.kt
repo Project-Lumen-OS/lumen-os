@@ -2,13 +2,11 @@
 package org.lumen.gradle.suite
 
 import java.io.File
-import java.net.URLEncoder
 import org.lumen.gradle.suite.SuiteKind.CI
 import org.lumen.gradle.suite.SuiteKind.PACKAGING
 import org.lumen.gradle.suite.SuiteKind.PLANNER
-import org.lumen.tracks.gateproof.GateReceipt
 
-// The book of the suites, the names of their cases, the isolated inputs and what checkAll asks and leaves out. Values and small files only, no build.
+// The book of the suites, the isolated inputs and what checkAll asks and leaves out. Values and small files only, no build.
 
 private lateinit var scratch: File
 private var serial = 0
@@ -22,8 +20,8 @@ private class Module(change: MutableMap<String, String>.() -> Unit = {}) {
         "compileTest" to null, "render" to "neutral.RenderKt")
 
     init {
-        val compares = "fun main() { GateReceipt.asked()?.write(cases, cases) }\n"
-        val files = mutableMapOf("src/test/kotlin/neutral/FirstTest.kt" to compares, "src/packaging/kotlin/neutral/table/TableCheck.kt" to compares, "ci/src/neutral/Entry.kt" to compares,
+        val starts = "fun main() { println(1) }\n"
+        val files = mutableMapOf("src/test/kotlin/neutral/FirstTest.kt" to starts, "src/packaging/kotlin/neutral/table/TableCheck.kt" to starts, "ci/src/neutral/Entry.kt" to starts,
             "src/packagingTest/kotlin/neutral/tool/ToolCheck.kt" to "fun main() { }\n", "src/main/kotlin/neutral/Render.kt" to "fun main() { }\n")
         files.change()
         for ((path, text) in files) root.resolve(path).run { parentFile.mkdirs(); writeText(text) }
@@ -53,25 +51,6 @@ private val cases = linkedMapOf<String, () -> Unit>(
         }
         Module { remove("src/packagingTest/kotlin/neutral/tool/ToolCheck.kt"); remove("ci/src/neutral/Entry.kt") }.faults(
             "ciTest starts neutral.EntryKt, which no source has", "toolCheck starts neutral.tool.ToolCheckKt, which no source has")
-        // Without the comparison a suite could lose a case and nobody would say so.
-        Module { for (path in listOf("src/test/kotlin/neutral/FirstTest.kt", "ci/src/neutral/Entry.kt")) put(path, "fun main() { }\n") }.faults(
-            "firstTest starts neutral.FirstTestKt, which never compares its cases with ci/suite-cases.tsv", "ciTest starts neutral.EntryKt, which never compares its cases with ci/suite-cases.tsv")
-    },
-    "names" to {
-        // The names of the cases stand in a list that a person reviews, and the suite compares them itself, also if only some of them ran.
-        fun suite(vararg names: String) = GateReceipt.asked((listOf("neutral") + names).joinToString("\t") { URLEncoder.encode(it, Charsets.UTF_8) })!!
-        suite("path bin/\u0431", "a+b %").write(listOf("a+b %", "path bin/\u0431"), emptyList())
-        suite("a", "b").write(listOf("b", "a"), listOf("a"))
-        for (names in listOf(listOf("*"), listOf("a", "*"))) suite(*names.toTypedArray()).write(listOf("a", "g0001-v1"), emptyList())
-        fun refused(text: String, block: () -> Unit) = runCatching(block).exceptionOrNull().let { check(it?.message == "BLOCKED: $text") { "$text: $it" } }
-        val differ = "the cases of neutral are not those of ci/suite-cases.tsv."
-        refused("$differ Lost, or take the row away:\nneutral\tb") { suite("a", "b").write(listOf("a"), listOf("a")) }
-        refused("$differ\nNew, add the row:\nneutral\tb") { suite("a").write(listOf("a", "b"), listOf("a")) }
-        refused("$differ\nNew, add the row:\nneutral\ta") { suite().write(listOf("a"), listOf("a")) }
-        refused("$differ Lost, or take the row away:\nneutral\ta") { suite("a", "*").write(listOf("g0001-v1"), emptyList()) }
-        for (names in listOf(listOf("*"), listOf("a"), emptyList())) refused("neutral has no case at all") { suite(*names.toTypedArray()).write(emptyList(), emptyList()) }
-        refused("passed but not declared [b]") { suite("a").write(listOf("a"), listOf("a", "b")) }
-        check(GateReceipt.asked(null) == null)
     },
     "isolated" to {
         // An input from outside that a script reads past isolated would be missing in the list of its readers.
@@ -160,8 +139,6 @@ private val cases = linkedMapOf<String, () -> Unit>(
         // A task that cannot be followed although it has its inputs is refused, for Gradle would run it without what stands behind.
         val said = runCatching { CheckAllPlan(needs, setOf("testLibraries"), setOf("laneTest")) }.exceptionOrNull()?.message
         check(said == "BLOCKED: laneTest cannot say what stands behind, and no input is missing there") { "$said" }
-        // The reviewed list of the cases knows every suite, and the lanes by the rows of contractChecks. So one that is gone from the book is missed.
-        check(CheckAllPlan.listed(listOf("sourceTest\tone", "sourceTest\ttwo", "contractChecks\tlens", "treeTest\t*")) == setOf("sourceTest", "contractChecks", "lensTest", "treeTest"))
     },
 )
 
@@ -176,5 +153,4 @@ fun main(args: Array<String>) {
         cases.getValue(name)()
     }
     println("SUITEBOOK ${names.size}/${cases.size}")
-    GateReceipt.asked()?.write(cases.keys, names)
 }

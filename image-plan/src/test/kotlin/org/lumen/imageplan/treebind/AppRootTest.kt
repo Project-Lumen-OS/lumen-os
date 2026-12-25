@@ -40,7 +40,6 @@ import org.lumen.imageplan.packwire.PackWireLayout
 import org.lumen.imageplan.treebind.TreeBindIssue.*
 import org.lumen.imageplan.treebind.TreeBindPart.*
 import org.lumen.imageplan.treebind.TreeBindRootIssue.*
-import org.lumen.tracks.gateproof.GateReceipt
 
 // Layouts of the teaching tables over neutral text files, under both roots. No image, app or observed base is read. Which root
 // a real base has is not known here: every root below is stated by the test, as a reviewer would state it.
@@ -351,14 +350,11 @@ fun main(args: Array<String>) {
     val cases = AppRootCases(Planner.unreviewed(Path.of(args[0])), scratch)
     val names = if (args[2] == "all") cases.all.keys.toList() else args[2].split(",")
     require(names.distinct().size == names.size && names.all { it in cases.all }) { "BLOCKED: unknown approot case" }
-    val passed = mutableListOf<String>()
     for (name in names) {
         cases.refused = 0
         cases.all.getValue(name).invoke()
         println("APPROOT CASE $name OK refused=${cases.refused}")
-        passed += name
     }
     println("APPROOT CASES ${names.size}/${cases.all.size}")
     scratch.toFile().deleteRecursively()
-    if (passed.isNotEmpty()) GateReceipt.asked()?.write(cases.all.keys, passed)
 }

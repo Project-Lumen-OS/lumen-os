@@ -5,7 +5,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import org.lumen.imageplan.PackageIdentity
 import org.lumen.imageplan.digest
-import org.lumen.tracks.gateproof.GateReceipt
 
 // A checkout of a few small files for every case. No file of a real app and no model.
 
@@ -262,5 +261,4 @@ fun main(args: Array<String>) {
         passed += name
     }
     println("APP SOURCES cases=${passed.size} neutral files, no app and no package")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

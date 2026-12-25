@@ -9,7 +9,6 @@ import java.nio.file.Path
 import java.nio.file.StandardOpenOption.WRITE
 import kotlin.random.Random
 import kotlin.system.measureTimeMillis
-import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.largeio.LargeFile
 import org.lumen.tracks.largeio.LargeFileReason
 import org.lumen.tracks.largeio.LargeFileRefusal
@@ -234,12 +233,9 @@ fun main(args: Array<String>) {
     val names = if (args[1] == "all") cases.keys else args[1].split(',').toSet()
     require(names.isNotEmpty() && names.all { it in cases }) { "unknown selection" }
     val lab = FileLab(Path.of(args[0]).toRealPath())
-    val passed = mutableListOf<String>()
     for (name in names) {
         println("RUN $name")
         println("  ${measureTimeMillis { cases.getValue(name)(lab) }} ms")
-        passed += name
     }
     println("PAXREADER FILE ${names.size}/${cases.size}")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

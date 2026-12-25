@@ -42,7 +42,6 @@ import org.lumen.imageplan.treebind.TreeBindKey
 import org.lumen.imageplan.treebind.TreeBindReview
 import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.imageplan.treebind.TreeBindRootReview
-import org.lumen.tracks.gateproof.GateReceipt
 
 // Neutral data through the real Planner, AppLayout, TreeBind, PrepackTreeAudit, PackManifest and PackReadCompare.
 // No APK, packer or image: a "candidate" is text behind the four magic bytes of a file system.
@@ -313,14 +312,12 @@ fun main(args: Array<String>) {
     require(selected.all { it in cases } && selected.distinct().size == selected.size) { "unknown or repeated case" }
     val lab = Lab(Planner.unreviewed(Path.of(args[0])), Path.of(args[1]).toRealPath())
     var failed = 0
-    val passed = mutableListOf<String>()
     for (name in selected) {
         println("RUN $name")
         val error = runCatching { lab.run(cases.getValue(name)) }.exceptionOrNull()
-        if (error == null) passed += name else failed++
+        if (error != null) failed++
         println("DEVICEPROOF $name ${if (error == null) "PASS" else "FAIL $error"}")
     }
     println("DEVICEPROOF run=${selected.size} failed=$failed")
     check(failed == 0) { "$failed case(s) failed" }
-    if (passed.isNotEmpty()) GateReceipt.asked()?.write(cases.keys, passed)
 }

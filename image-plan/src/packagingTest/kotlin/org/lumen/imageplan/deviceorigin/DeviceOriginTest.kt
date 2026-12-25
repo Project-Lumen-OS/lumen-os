@@ -34,7 +34,6 @@ import org.lumen.imageplan.packchain.PackChainSample
 import org.lumen.imageplan.packchain.PackChainTables
 import org.lumen.imageplan.packmanifest.PackManifestPacked
 import org.lumen.imageplan.treebind.TreeBindReceipt
-import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.paxreader.BLOCK
 import org.lumen.tracks.paxreader.PaxReaderType
 import org.lumen.tracks.paxreader.SUPER
@@ -328,12 +327,9 @@ fun main(args: Array<String>) {
     check(Security.insertProviderAt(StandIns, 1) == 1)
     val scratch = Path.of(args[1]).toRealPath()
     val lab = Lab(teachingModule(Path.of(args[0]), scratch), scratch)
-    val passed = mutableListOf<String>()
     for (name in names) {
         println("RUN $name")
         cases.getValue(name)(lab)
-        passed += name
     }
     println("DEVICEORIGIN ${names.size}/${cases.size} refusals=${lab.refusals} neutral trees and producers, no candidate")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

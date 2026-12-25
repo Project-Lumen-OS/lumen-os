@@ -5,7 +5,6 @@ import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.CREATE_NEW
-import org.lumen.tracks.gateproof.GateReceipt
 
 internal const val CONTROL_TIME = 946684800L
 
@@ -63,14 +62,12 @@ private fun verify(trees: Path, layouts: Map<String, AppLayout>, report: Path): 
 }
 
 /**
- * The last act of an action that checks. Both lists are made before anybody asks for a receipt, so an ordinary run checks
- * just as much. A case left out, repeated or out of order is an error of the check, not a shorter receipt.
+ * The last act of an action that checks. A case left out, repeated or out of order is an error of the check.
  */
 private fun confirm(action: String, declared: Collection<String>, passed: List<String>) {
     check(passed == declared.toList()) {
         "BLOCKED: tree $action completed ${passed.size} of ${declared.size} cases, left out ${declared - passed.toSet()}"
     }
-    GateReceipt.asked()?.write(declared.map { "$action/$it" }, passed.map { "$action/$it" })
 }
 
 fun main(args: Array<String>) {

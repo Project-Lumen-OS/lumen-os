@@ -29,7 +29,6 @@ import org.lumen.imageplan.inputreceipt.RevisionRecord
 import org.lumen.imageplan.inputreceipt.SourceInput
 import org.lumen.imageplan.inputreceipt.UseRecord
 import org.lumen.imageplan.packread.PackReadCompare.Capability
-import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.largeio.LargeFile
 import org.lumen.tracks.largeio.LargeFileReason
 import org.lumen.tracks.largeio.LargeFileRefusal
@@ -700,12 +699,9 @@ fun main(args: Array<String>) {
     val names = if (args[3] == "all") cases.keys else args[3].split(',').toSet()
     require(names.isNotEmpty() && names.all { it in cases }) { "unknown selection" }
     val lab = Ext4Lab(Path.of(args[0]), Path.of(args[1]).toRealPath(), Path.of(args[2]))
-    val passed = mutableListOf<String>()
     for (name in names) {
         println("RUN $name")
         println("  ${measureTimeMillis { cases.getValue(name)(lab) }} ms")
-        passed += name
     }
     println("EXT4 READ ${names.size}/${cases.size}")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

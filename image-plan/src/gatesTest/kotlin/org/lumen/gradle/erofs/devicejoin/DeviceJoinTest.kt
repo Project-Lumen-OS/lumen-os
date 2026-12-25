@@ -47,7 +47,6 @@ import org.lumen.imageplan.packmanifest.PackManifestPacked
 import org.lumen.imageplan.packread.PackReadCompare.Readback
 import org.lumen.imageplan.packread.PackReadCompare.Seen
 import org.lumen.imageplan.treebind.TreeBindRoot
-import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.largeio.LargeFile
 import org.lumen.tracks.largeio.LargeFileReason
 import org.lumen.tracks.paxreader.BLOCK
@@ -554,12 +553,9 @@ fun main(args: Array<String>) {
     val names = if (args[2] == "all") cases.keys.toList() else args[2].split(',')
     require(names.all { it in cases } && names.distinct().size == names.size) { "unknown or repeated case" }
     val lab = Lab(PackChainTables(Path.of(args[0])), Path.of(args[1]).toRealPath())
-    val passed = mutableListOf<String>()
     for (name in names) {
         println("RUN $name")
         cases.getValue(name)(lab)
-        passed += name
     }
     println("DEVICEJOIN ${names.size}/${cases.size} refusals=${lab.refusals} neutral images written by the test, no candidate")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

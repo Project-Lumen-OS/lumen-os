@@ -40,7 +40,6 @@ import org.lumen.imageplan.treebind.TreeBindKey
 import org.lumen.imageplan.treebind.TreeBindReceipt
 import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.imageplan.treebind.TreeBindRootReview
-import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.largeio.LargeFileReason
 import org.lumen.tracks.largeio.LargeFileRefusal
 import org.lumen.tracks.paxreader.NeutralBytes
@@ -471,12 +470,9 @@ fun main(args: Array<String>) {
     val names = if (args[2] == "all") cases.keys.toList() else args[2].split(',')
     require(names.isNotEmpty() && names.toSet().size == names.size && names.all { it in cases }) { "unknown or repeated selection" }
     val lab = Lab(PackChainTables(Path.of(args[0])), Path.of(args[1]).toRealPath())
-    val passed = mutableListOf<String>()
     for (name in names) {
         cases.getValue(name)(lab)
         println("packread $name ok")
-        passed += name
     }
     println("PACKREAD CHECKS ${names.size}/${cases.size} neutral trees and images, inodes=${ImageInodes.NOT_TESTED}")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

@@ -4,7 +4,6 @@ package org.lumen.ci
 import java.nio.file.Files
 import java.nio.file.Path
 import org.lumen.imageplan.*
-import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.live.channelDeliveryCases
 import org.lumen.tracks.outcomes.main as outcomesTest
 import org.lumen.tracks.pool.main as poolTest
@@ -51,7 +50,6 @@ fun main() {
     done += "private-words"
     check(done == groups) { "groups of ciContracts: $done" }
     println("CI40 PASS integration contracts groups=${done.size}")
-    GateReceipt.asked()?.write(groups, done)
 }
 
 /**

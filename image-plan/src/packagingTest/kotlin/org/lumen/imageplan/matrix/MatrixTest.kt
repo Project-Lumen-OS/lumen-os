@@ -33,7 +33,6 @@ import org.lumen.imageplan.systemlayer.LayerIssue
 import org.lumen.imageplan.systemlayer.LayerTables
 import org.lumen.imageplan.systemlayer.LayerTools
 import org.lumen.imageplan.systemlayer.sister
-import org.lumen.tracks.gateproof.GateReceipt
 
 // Faults of every kind in the neutral tables of LayerDesk, more than one at a time, and all of them have to be named with their lines
 // in one run. Then the neutral base of PackInputsTest for the trees. No real table, base, package or record is read here.
@@ -618,12 +617,11 @@ fun main(args: Array<String>) {
     check(Security.insertProviderAt(StandIns, 1) == 1)
     val lab = MatrixLab(Path.of(args[0]).toRealPath(), Path.of(args[1]).toRealPath())
     // One failed case must not hide what the others found.
-    val (failed, passed) = names.partition { name ->
+    val failed = names.filter { name ->
         val result = quietly { cases.getValue(name)(lab) }
         println("MATRIX ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "Matrix" in it.className }.take(4).map { "${it.fileName}:${it.lineNumber}" }}" }}")
         result.isFailure
     }
     check(failed.isEmpty()) { "MATRIX failed=$failed" }
     println("MATRIX cases=${names.size} named=${lab.named} neutral tables and records, no base, APK or image, NOT_GRANTED")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

@@ -9,7 +9,6 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
 import java.security.Security
-import org.lumen.tracks.gateproof.GateReceipt
 
 // Host modes of the projection staging under the umask this JVM inherited. Neutral bytes only, no application.
 // Nodes are inspected when they appear, before their first byte, because a later chmod would hide a wide start.
@@ -217,11 +216,8 @@ fun main(args: Array<String>) {
     val scratch = Files.createTempDirectory(Path.of(args[1]).toRealPath(), "staging-mode-")
     mode(scratch, PRIVATE_DIR)
     val bench = Bench(teachingModule(Path.of(args[0]), scratch), scratch)
-    val passed = mutableListOf<String>()
     for (name in names) {
         println("STAGING MODE $name ${stagingCases.getValue(name)(bench, scratch)}")
-        passed += name
     }
     println("STAGING MODE REVIEW_ONLY umask=$umask cases=${names.size} neutral files, no APK, NOT_GRANTED")
-    if (passed.isNotEmpty()) GateReceipt.asked()?.write(stagingCases.keys, passed)
 }

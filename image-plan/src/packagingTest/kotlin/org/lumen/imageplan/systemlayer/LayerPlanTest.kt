@@ -9,7 +9,6 @@ import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.imagepolicy.ImagePolicy
 import org.lumen.imageplan.systemlayer.LayerIssue.*
-import org.lumen.tracks.gateproof.GateReceipt
 
 // A neutral recipe with neutral inputs, a neutral base in files and every refusal on the way. No row is executed, and no file of a real base or layer is read. The real tables
 // are asked by matrixCheck.
@@ -565,12 +564,11 @@ fun main(args: Array<String>) {
     require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching layer cases" }
     val lab = LayerLab(Path.of(args[0]).toRealPath(), Path.of(args[1]).toRealPath())
     // One failed case must not hide what the others found.
-    val (failed, passed) = names.partition { name ->
+    val failed = names.filter { name ->
         val result = runCatching { cases.getValue(name)(lab) }
         println("LAYER PLAN ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "LayerPlanTest" in it.className }.take(3).map { it.lineNumber }}" }}")
         result.isFailure
     }
     check(failed.isEmpty()) { "LAYER PLAN failed=$failed" }
     println("LAYER PLAN cases=${names.size} refused=${lab.refused} neutral inputs, no file of a base or a layer, NOT_GRANTED")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

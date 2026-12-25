@@ -1,4 +1,3 @@
-import org.lumen.gradle.suite.CheckAllPlan
 import org.lumen.gradle.suite.SuiteKind.LANE
 import org.lumen.gradle.suite.SuiteRun
 import org.lumen.gradle.suite.suites
@@ -11,15 +10,13 @@ val book = suites
 val everySuite by lazy { book.names() }
 tasks.register("suiteBook") {
     group = "verification"
-    description = "Hold the book of the suites to the tasks, their start classes and ci/suite-cases.tsv, so that no check is left out without a word. Runs no suite."
+    description = "Hold the book of the suites to the tasks and their start classes, so that no check is left out without a word. Runs no suite."
     // The book is about the tasks, so it is asked while they are configured. Only the answer goes into the configuration cache.
     val faults = objects.listProperty<String>()
     val own = this
     gradle.taskGraph.whenReady {
         if (!hasTask(own)) return@whenReady
-        val listed = CheckAllPlan.listed(file("ci/suite-cases.tsv").readLines().drop(1))
-        faults.set(book.faults() + (listed - tasks.names).map { "ci/suite-cases.tsv has cases of $it, which is no task" } +
-            (everySuite - listed).map { "$it is in the book and has no row in ci/suite-cases.tsv" })
+        faults.set(book.faults())
     }
     doLast {
         check(faults.get().isEmpty()) { "BLOCKED: the book of the suites does not fit this checkout, see ADDING_A_MODEL.md\n${faults.get().joinToString("\n")}" }

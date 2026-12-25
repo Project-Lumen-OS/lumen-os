@@ -21,7 +21,6 @@ import org.lumen.gradle.erofs.paxprofile.PaxErofsFate.UNPROVEN
 import org.lumen.gradle.erofs.localimage.imageAnswersCase
 import org.lumen.gradle.erofs.localimage.imageFactsCase
 import org.lumen.gradle.erofs.localimage.imageSelectionCase
-import org.lumen.tracks.gateproof.GateReceipt
 import java.nio.file.Files
 
 // Values only: no archive, image, reader or packer. The documents and the readback are written out separately, so
@@ -441,5 +440,4 @@ fun main(args: Array<String>) {
         cases.getValue(name)()
     }
     println("PAXPROFILE ${names.size}/${cases.size} values only, no image")
-    GateReceipt.asked()?.write(cases.keys, names)
 }

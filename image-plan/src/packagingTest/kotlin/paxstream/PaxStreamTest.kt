@@ -2,7 +2,6 @@
 package paxstream
 
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
-import org.lumen.tracks.gateproof.GateReceipt
 import paxstream.PaxStreamExample.Companion.EPOCH
 import paxstream.PaxStreamExample.Companion.with
 import java.nio.file.Files
@@ -468,12 +467,9 @@ fun main(args: Array<String>) {
         "publishRollback" to ::publishRollback, "documents" to ::documents, "everyByte" to ::everyByte)
     val selected = if (args[1] == "all") cases else cases.filterKeys { it == args[1] }
     require(selected.isNotEmpty()) { "no test is called ${args[1]}" }
-    val passed = mutableListOf<String>()
     for ((name, test) in selected) {
         test()
         println("PASS $name")
-        passed += name
     }
     println("PAXSTREAM TESTS ${selected.size} of ${cases.size}")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

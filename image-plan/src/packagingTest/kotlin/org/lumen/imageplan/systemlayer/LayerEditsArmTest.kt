@@ -15,7 +15,6 @@ import java.util.zip.ZipOutputStream
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.digest
-import org.lumen.tracks.gateproof.GateReceipt
 
 // The edits and conditions that the 32-bit recipes need beyond the ones of the first layer, through the rows that a build runs. Neutral texts and packages made here,
 // no file of a base and no package of a build. Every expected text is written by hand.
@@ -633,5 +632,5 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
 /** Arguments: private scratch directory, "all" or a comma-separated list of cases. */
 fun main(args: Array<String>) {
     require(args.size == 2)
-    layerRows("LAYEREDITS ARM", cases, Path.of(args[0]), args[1], ::LayerRowDesk).let { GateReceipt.asked()?.write(cases.keys, it) }
+    layerRows("LAYEREDITS ARM", cases, Path.of(args[0]), args[1], ::LayerRowDesk)
 }

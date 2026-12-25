@@ -19,7 +19,6 @@ import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.PrepackTreeAudit.Tree
 import org.lumen.imageplan.packread.PackReadCompare
-import org.lumen.tracks.gateproof.GateReceipt
 
 private const val LINK = "bin/alias"
 private const val TARGET = "bin/tool"
@@ -273,9 +272,9 @@ fun main() {
         val refused = refused(checked, standIn, passed)
         check(refused == 53) { "cases: $refused" }
         evidence(checked, scratch, passed)
+        check(passed == linkCases.toSet()) { "cases: ${linkCases - passed} left out, ${passed - linkCases.toSet()} unknown" }
         println("LINKMETA PASSED accepted=6 refused=$refused audit=3; links on disk and image inodes NOT_TESTED")
     } finally {
         scratch.toFile().deleteRecursively()
     }
-    GateReceipt.asked()?.write(linkCases, passed)
 }

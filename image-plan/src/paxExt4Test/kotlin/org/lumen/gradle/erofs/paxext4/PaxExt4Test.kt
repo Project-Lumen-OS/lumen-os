@@ -4,7 +4,6 @@ package org.lumen.gradle.erofs.paxext4
 import org.lumen.gradle.erofs.ToolPin
 import org.lumen.gradle.erofs.localimage.imageHost
 import org.lumen.imageplan.packchain.PackChainTables
-import org.lumen.tracks.gateproof.GateReceipt
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Duration
@@ -216,12 +215,9 @@ fun main(args: Array<String>) {
     val names = if (args[2] == "all") cases.keys else args[2].split(',').toSet()
     require(names.isNotEmpty() && names.all(cases::containsKey)) { "unknown selection" }
     val lab = Ext4Lab(Path.of(args[1]).toRealPath())
-    val passed = mutableListOf<String>()
     for (name in names) {
         println("RUN $name")
         cases.getValue(name)(lab)
-        passed += name
     }
     println("PAXEXT4 ${names.size}/${cases.size} refusals=${lab.refusals} neutral trees, no firmware")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

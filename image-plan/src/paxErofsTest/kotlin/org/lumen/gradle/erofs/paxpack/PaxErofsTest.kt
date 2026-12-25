@@ -28,7 +28,6 @@ import org.lumen.imageplan.packchain.PackChainSample
 import org.lumen.imageplan.packchain.PackChainTables
 import org.lumen.imageplan.packchain.archive
 import org.lumen.imageplan.packchain.PackHandoff
-import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.largeio.LargeFile
 import org.lumen.tracks.paxreader.NeutralBytes
 import org.lumen.tracks.paxreader.NeutralImage
@@ -875,12 +874,9 @@ fun main(args: Array<String>) {
     val names = if (args[2] == "all") cases.keys else args[2].split(',').toSet()
     require(names.isNotEmpty() && names.all(cases::containsKey)) { "unknown selection" }
     val lab = PaxErofsLab(PackChainTables(Path.of(args[0])), Path.of(args[1]).toRealPath())
-    val passed = mutableListOf<String>()
     for (name in names) {
         println("RUN $name")
         cases.getValue(name)(lab)
-        passed += name
     }
     println("PAXEROFS ${names.size}/${cases.size} refusals=${lab.refusals} neutral trees, no firmware")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

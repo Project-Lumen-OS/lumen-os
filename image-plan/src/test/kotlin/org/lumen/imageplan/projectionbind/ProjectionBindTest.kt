@@ -39,7 +39,6 @@ import org.lumen.imageplan.treebind.TreeBindKey
 import org.lumen.imageplan.treebind.TreeBindReview
 import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.imageplan.treebind.TreeBindRootReview
-import org.lumen.tracks.gateproof.GateReceipt
 
 // The real AppProjection on the neutral packages of ProducerBindTest. A changed byte has its own digest. No APK, image, real base or policy.
 private const val SOURCE = "neutral-source"
@@ -270,11 +269,8 @@ fun main(args: Array<String>) {
     check(Security.insertProviderAt(StandIns, 1) == 1)
     val scratch = Path.of(args[1]).toRealPath()
     val lab = Lab(teachingModule(Path.of(args[0]), scratch), scratch)
-    val passed = mutableListOf<String>()
     for (name in names) {
         println("PROJECTIONBIND PASS $name ${cases.getValue(name)(lab)}")
-        passed += name
     }
     println("PROJECTIONBIND cases=${names.size} refused=${lab.refused} neutral files, no APK, NOT_GRANTED")
-    if (passed.isNotEmpty()) GateReceipt.asked()?.write(cases.keys, passed)
 }

@@ -11,7 +11,6 @@ import org.lumen.imageplan.Verdict
 import org.lumen.imageplan.VersionCode
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFacts
-import org.lumen.tracks.gateproof.GateReceipt
 
 // A small tree in memory: two models of one line, one that is only started live, and one without an image. No model, code or certificate of it is real.
 
@@ -262,5 +261,4 @@ fun main(args: Array<String>) {
         passed += name
     }
     println("MODEL TREE cases=${passed.size}, a neutral tree and no real model")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

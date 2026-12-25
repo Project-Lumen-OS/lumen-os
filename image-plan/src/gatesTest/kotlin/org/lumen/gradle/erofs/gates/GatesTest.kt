@@ -2,7 +2,6 @@
 package org.lumen.gradle.erofs.gates
 
 import org.lumen.imageplan.packchain.PackChainTables
-import org.lumen.tracks.gateproof.GateReceipt
 import java.nio.file.Path
 
 // The gates between an audited tree and its packaging: the plan of the pair, the record of PackWire, the archive with its receipt and
@@ -16,12 +15,9 @@ fun main(args: Array<String>) {
     val names = if (args[2] == "all") cases.keys else args[2].split(',').toSet()
     require(names.isNotEmpty() && names.all(cases::containsKey)) { "unknown selection" }
     val lab = GatesLab(PackChainTables(Path.of(args[0])), Path.of(args[1]).toRealPath())
-    val passed = mutableListOf<String>()
     for (name in names) {
         println("RUN $name")
         cases.getValue(name)(lab)
-        passed += name
     }
     println("GATES ${names.size}/${cases.size} refusals=${lab.refusals} neutral trees, no image")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

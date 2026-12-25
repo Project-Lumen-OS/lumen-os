@@ -11,7 +11,6 @@ import java.security.Security
 import java.util.HexFormat
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
-import org.lumen.tracks.gateproof.GateReceipt
 
 /** The digests of the teaching tables are answered with the reviewed ones, see teachingModule. All others are real. */
 internal object StandIns : Provider("LumenStandIns", "1", "teaching tables, test JVM only") {
@@ -289,11 +288,8 @@ fun main(args: Array<String>) {
     check(Security.insertProviderAt(StandIns, 1) == 1)
     val scratch = Path.of(args[1]).toRealPath()
     val bench = Bench(teachingModule(Path.of(args[0]), scratch), scratch)
-    val passed = mutableListOf<String>()
     for (name in names) {
         println("PRODUCER BIND $name ${cases.getValue(name)(bench)}")
-        passed += name
     }
     println("PRODUCER BIND REVIEW_ONLY cases=${names.size} neutral files, no APK, NOT_GRANTED")
-    if (passed.isNotEmpty()) GateReceipt.asked()?.write(cases.keys, passed)
 }

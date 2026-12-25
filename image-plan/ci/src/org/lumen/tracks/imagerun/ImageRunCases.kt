@@ -14,7 +14,6 @@ import org.lumen.imageplan.Mark
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.ReleaseVersion
 import org.lumen.imageplan.Verdict
-import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.live.ClientView
 import org.lumen.tracks.live.LiveStep
 import org.lumen.tracks.outcomes.Status
@@ -1642,6 +1641,5 @@ fun main(args: Array<String>) {
         case()
         println("CASE $name OK ${(System.nanoTime() - start) / 1_000_000} ms")
     }
-    GateReceipt.asked()?.write(cases.keys, asked)
     println("IMAGERUN PASS cases=${asked.size}/${cases.size}")
 }

@@ -5,7 +5,6 @@ import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import kotlin.system.measureTimeMillis
-import org.lumen.tracks.gateproof.GateReceipt
 
 // When the type SuiteRun of the packaging tasks may keep the answer of a suite and when it has to run it again. The suite here is
 // NeutralSuite below, in small projects of their own. The same for the JAR of a KotlinJar. Every question is a Gradle process.
@@ -316,12 +315,9 @@ fun main(args: Array<String>) {
     val names = if (args[3] == "all") cases.keys else args[3].split(',').toSet()
     require(names.isNotEmpty() && names.all { it in cases }) { "unknown selection" }
     val lab = SuiteLab(Path.of(args[0]), Path.of(args[1]), Path.of(args[2]).toRealPath())
-    val passed = mutableListOf<String>()
     for (name in names) {
         println("RUN $name")
         println("  ${measureTimeMillis { cases.getValue(name)(lab) }} ms")
-        passed += name
     }
     println("SUITERUN ${names.size}/${cases.size}")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

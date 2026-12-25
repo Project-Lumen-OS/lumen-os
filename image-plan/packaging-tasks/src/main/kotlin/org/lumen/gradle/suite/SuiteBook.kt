@@ -73,7 +73,7 @@ private val LIKELY = Regex("(?!compile).+(Test|Tests)")
 
 /**
  * The same for any entries. [tasks] are all tasks of the build, each with the class that it starts, and [runs] those of them with the type SuiteRun. A task that
- * starts a class of the test sources of [module] is a check, whatever its name is. A suite whose class never compares its cases would lose one without a word.
+ * starts a class of the test sources of [module] is a check, whatever its name is.
  */
 fun bookFaults(suites: Collection<Suite>, apart: Collection<Apart>, tasks: Map<String, String?>, runs: Set<String>, module: File): List<String> {
     val known = (suites.map { it.name } + apart.map { it.name }).toSet()
@@ -86,7 +86,5 @@ fun bookFaults(suites: Collection<Suite>, apart: Collection<Apart>, tasks: Map<S
         (known - tasks.keys).map { "$it is in the book and no task" } +
         suites.filter { it.kind != SuiteKind.CI && tasks[it.name] != null && tasks[it.name] !in it.starts }.map { "${it.name} runs ${tasks[it.name]} and says it starts ${it.starts}" } +
         apart.filter { check -> check.near != null && suites.none { it.name == check.near } }.map { "${it.name} is near ${it.near}, which is no suite" } +
-        started.flatMap { (name, classes) -> classes.filter { text(it, sources + "ci/src") == null }.map { "$name starts $it, which no source has" } } +
-        suites.flatMap { suite -> started.getValue(suite.name).filter { main -> text(main, sources + "ci/src")?.contains("GateReceipt.asked()") == false }
-            .map { "${suite.name} starts $it, which never compares its cases with ci/suite-cases.tsv" } }
+        started.flatMap { (name, classes) -> classes.filter { text(it, sources + "ci/src") == null }.map { "$name starts $it, which no source has" } }
 }

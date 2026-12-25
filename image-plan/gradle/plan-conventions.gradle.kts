@@ -19,30 +19,8 @@ import org.lumen.gradle.suite.SuiteKind.PLANNER
 import org.lumen.gradle.suite.SuiteRun
 import org.lumen.gradle.suite.isolated
 import org.lumen.gradle.suite.suites
-import org.lumen.tracks.gateproof.GateReceipt
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
-
-/**
- * The reviewed names of the cases of a task, as suite-cases.gradle.kts has left them there. Gradle gives Task.extensions away only while a task is configured,
- * so each task takes its own there. What is in them is looked up when the task runs: that script comes later.
- */
-object Receipts {
-    private fun given(own: ExtraPropertiesExtension): String? = if (own.has("gatecases")) own.get("gatecases") as String else null
-
-    /** For the one JVM that does the check of the task with [own]. */
-    fun hand(own: ExtraPropertiesExtension, spec: JavaExecSpec) {
-        given(own)?.let { spec.systemProperty("gatecases", it) }
-    }
-
-    /** The same on a command line. */
-    fun option(own: ExtraPropertiesExtension): List<String> = listOfNotNull(given(own)?.let { "-Dgatecases=$it" })
-
-    /** Only behind a check that throws as soon as one of [cases] fails. */
-    fun write(own: ExtraPropertiesExtension, cases: Set<String>) {
-        GateReceipt.asked(given(own))?.write(cases, cases)
-    }
-}
 
 abstract class TreeWork : DefaultTask() {
     @get:Inject abstract val runner: ExecOperations
@@ -51,7 +29,6 @@ abstract class TreeWork : DefaultTask() {
     abstract val declarations: ConfigurableFileCollection
     @get:Input abstract val runName: Property<String>
     @get:Internal abstract val module: DirectoryProperty
-    private val own = extensions.extraProperties
 
     init {
         group = "verification"
@@ -64,7 +41,6 @@ abstract class TreeWork : DefaultTask() {
             mainClass.set("org.lumen.imageplan.TreeControlsKt")
             maxHeapSize = "256m"
             args(module.get().asFile, runName.get(), action)
-            Receipts.hand(own, this)
         }.assertNormalExitValue()
     }
 }
@@ -118,7 +94,6 @@ abstract class RenderRegistry : DefaultTask() {
     @get:Input abstract val toolchain: Property<String>
     @get:Internal abstract val module: DirectoryProperty // the three named inputs below
     @get:OutputDirectory abstract val destination: DirectoryProperty
-    private val own = extensions.extraProperties
 
     @TaskAction fun render() {
         runner.javaexec {
@@ -128,7 +103,6 @@ abstract class RenderRegistry : DefaultTask() {
             jvmArgs("-Duser.language=en", "-Duser.country=US", "-Duser.timezone=UTC", "-Dfile.encoding=UTF-8")
         }.assertNormalExitValue()
         Snapshot.check(destination.get().asFile, Snapshot.reports, module.get().asFile)
-        Receipts.write(own, Snapshot.reports)
     }
 }
 

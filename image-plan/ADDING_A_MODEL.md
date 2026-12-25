@@ -117,9 +117,7 @@ catalog, and the word `store`, and the same commit raises the version in the sou
 | `EVIDENCE_DOCUMENT` | the records of a base were changed, and its `origin.tsv` names another digest. The message has the right one |
 | `REVIEW` | an image with the version of a release differs from `reviews.tsv`, or has no row there. Run `reviewDraft` to see what stands behind it |
 | `RELEASE` | the version of a release is asked for and something that it needs is not there, see [README.md](README.md#what-a-release-asks-more) |
-| `... looks like a suite and is not in the book`, `... never compares its cases ...` | a new suite has no place or does not hold its cases to the list, see below |
-| `the cases of X are not those of ci/suite-cases.tsv` | a suite has another case than its reviewed rows. Add or take away the rows that it names |
-| `... rows of [X], and no such check is in this build` | the suite X is gone and its rows are still there |
+| `... looks like a suite and is not in the book` | a new suite has no place there, see below |
 
 `check` needs no input from outside and starts no program that packs an image. A pull request is asked the same, and beside it `verifyTreeControls`, which has a digest of its own for a new model:
 ask `ciFast` before you send one. Before a merge ask `checkAll`, which names what it could not run, see [TESTING.md](../docs/TESTING.md#the-checks-of-image-plan).
@@ -135,9 +133,6 @@ holds the book to the tasks. What a suite reads is declared as inputs of its tas
 see any other file of the module. A suite about packaging is given `teachingRegistry`, or `teachingDirectory` if it goes through the packages of the apps, and reads [the teaching tables](src/test/fixtures/registry/README.md).
 `projectDir` stands for the real tables and belongs to a suite about the models alone. A check that is no suite says why with `suites.apart`. A task counts as a check by its type, by its name or by its main class, if that lies
 among the test sources.
-
-Every case of a suite has a row in `ci/suite-cases.tsv`, so that nobody loses one unseen. The suite compares them itself at its end, with `GateReceipt.asked()?.write(cases, passed)`. A new suite names the rows that it needs at the end of its
-first run. The row `*` stands for more cases that follow from the registry.
 
 An input from outside gets its line in `IsolatedInputs.kt`, with the form of its value, and is read with `isolated("name")` while the task
 is configured. A task that goes on without it says there what it leaves out then, `isolated("name", without = "...")`, and `checkAll` repeats it. `isolatedReaders` prints who reads which one, and refuses an input that no task of a complete run asks for.

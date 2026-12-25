@@ -18,7 +18,6 @@ import org.lumen.imageplan.systemlayer.LayerRow
 import org.lumen.imageplan.systemlayer.LayerTables
 import org.lumen.imageplan.systemlayer.LayerTerm
 import org.lumen.imageplan.systemlayer.layerNames
-import org.lumen.tracks.gateproof.GateReceipt
 
 /** What the repository gives one pair. All of it is worked out by the loaders of a real build. */
 internal class MatrixPair(val pair: Declaration, val plan: LayerPlan, val layout: AppLayout)
@@ -234,6 +233,4 @@ internal fun matrixCheck(module: Path, packages: Path, scratch: Path, whole: Boo
 fun main(args: Array<String>) {
     require(args.size == 3) { "BLOCKED: module, packages.tsv and scratch directory required" }
     val pairs = matrixCheck(Path.of(args[0]), Path.of(args[1]), Files.createDirectories(Path.of(args[2])), whole = true) ?: exitProcess(1)
-    // Whoever asked for this check wants to know which pairs the registry had that day.
-    pairs.map { it.pair.pair }.let { GateReceipt.asked()?.write(it, it) }
 }

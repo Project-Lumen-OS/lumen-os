@@ -14,7 +14,6 @@ import org.lumen.imageplan.ImageMetadataWriter.VerifiedNode
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.packwire.PackWireLayout
-import org.lumen.tracks.gateproof.GateReceipt
 import paxstream.PaxStreamDocuments
 import java.io.IOException
 import java.nio.file.Files
@@ -445,15 +444,11 @@ fun main(args: Array<String>) {
     require(limited || args[3] != "full") { "group full needs a small file system" }
     val selected = if (args[3] == "all") groups.filterKeys { limited || it != "full" } else
         mapOf(args[3] to requireNotNull(groups[args[3]] ?: single[args[3]]) { "unknown selection" })
-    val passed = mutableListOf<String>()
     for ((name, group) in selected) {
         println("RUN $name")
         group()
         println("OK $name")
-        passed += name
     }
     checks.summary()
     println("PAXEXPORT GROUPS ${selected.size}" + if (args[3] == "all" && !limited) " NOT_TESTED full: no small file system" else "")
-    // All groups, "full" included when it had no volume. The steps in [single] need three processes and are never part of "all".
-    GateReceipt.asked()?.write(groups.keys, passed)
 }

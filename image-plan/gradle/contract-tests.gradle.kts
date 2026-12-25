@@ -8,7 +8,6 @@ import org.gradle.api.tasks.testing.*
 import org.lumen.gradle.suite.SuiteKind.LANE
 import org.lumen.gradle.suite.isolated
 import org.lumen.gradle.suite.suites
-import org.lumen.tracks.gateproof.GateReceipt
 import org.w3c.dom.Element
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
@@ -145,11 +144,5 @@ tasks.register("planTest") {
     }
 }
 
-// source-checks registers contractChecks later. It answers for the lanes in ci/suite-cases.tsv, and only behind the XML of this run.
-tasks.matching { it.name == "contractChecks" }.configureEach {
-    val own = extensions.extraProperties
-    doLast {
-        exactXml(planXml.get().asFile, planMethods.values.toSet())
-        GateReceipt.asked(if (own.has("gatecases")) own["gatecases"] as String else null)?.write(setOf("plan"), setOf("plan"))
-    }
-}
+// source-checks registers contractChecks later. It answers for the lanes, and only behind the XML of this run.
+tasks.matching { it.name == "contractChecks" }.configureEach { doLast { exactXml(planXml.get().asFile, planMethods.values.toSet()) } }

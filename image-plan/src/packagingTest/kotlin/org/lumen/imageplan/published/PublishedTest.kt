@@ -13,7 +13,6 @@ import org.lumen.imageplan.systemlayer.LayerPackages
 import org.lumen.imageplan.systemlayer.LayerTag
 import org.lumen.imageplan.systemlayer.LayerWord
 import org.lumen.imageplan.teachingModule
-import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.imageanswers.ImageAnswer
 import org.lumen.tracks.largeio.LargeFile
 import org.lumen.tracks.paxreader.PackedLab
@@ -283,12 +282,11 @@ fun main(args: Array<String>) {
     val module = teachingModule(Path.of(args[0]), scratch)
     module.resolve(PublishedRule.TABLE).let { Files.createDirectories(it.parent); Files.copy(Path.of(args[1]), it) }
     val lab = PublishedLab(module, Path.of(args[2]).toRealPath(), scratch)
-    val (failed, passed) = names.partition { name ->
+    val failed = names.filter { name ->
         val result = runCatching { cases.getValue(name)(lab) }
         println("PUBLISHED ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "Published" in it.className }.take(4).map { "${it.fileName}:${it.lineNumber}" }}" }}")
         result.isFailure
     }
     check(failed.isEmpty()) { "PUBLISHED failed=$failed" }
     println("PUBLISHED cases=${names.size} named=${lab.named} neutral lists, packages and images, NOT_GRANTED")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

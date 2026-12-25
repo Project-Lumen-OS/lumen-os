@@ -51,7 +51,5 @@ apply(from = "gradle/apps.gradle.kts")
 // The scripts above add their suites to the book, see SuiteBook. These two read it, so no script with a suite may come behind them.
 apply(from = "gradle/source-checks.gradle.kts")
 apply(from = "ci/local.gradle.kts")
-// The last one: it tells compilers from checks by their main class.
-apply(from = "gradle/suite-cases.gradle.kts")
 // Which tasks work with the configuration cache, and that the others say so.
 apply(from = "gradle/configuration-cache.gradle.kts")

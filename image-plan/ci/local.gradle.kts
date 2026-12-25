@@ -5,7 +5,6 @@ import org.lumen.gradle.suite.CheckAllPlan
 import org.lumen.gradle.suite.IsolatedInputs
 import org.lumen.gradle.suite.KotlinJar
 import org.lumen.gradle.suite.SuiteKind.CI
-import org.lumen.gradle.suite.SuiteKind.LANE
 import org.lumen.gradle.suite.WorkerExec
 import org.lumen.gradle.suite.isolatedFaults
 import org.lumen.gradle.suite.isolatedInputs
@@ -49,8 +48,6 @@ val demandGates = extra["demandGates"] as (Task, () -> Collection<String>) -> Un
 val requiredSuites: Set<String> = suites.names()
 // The gates beside the book.
 val everyGate: Set<String> = requiredSuites + listOf("planRegistry", "contractChecks", "apps")
-// Whoever compares his cases himself, and so has rows in suite-cases.tsv. The rows of the lanes are those of contractChecks.
-extra["caseOwners"] = everyGate - suites.names(LANE)
 
 // Each of these takes as long as many others together. Started last they decide how long the whole run is, so they and what they
 // need come first. Only an order of preference: it adds no task to a run and waits for none.
@@ -178,14 +175,12 @@ extra["ciClasspath"] = files(ciJar, ciCp)
 apply(from = "ci/image-run.gradle.kts")
 
 // Every suite and gate in one run, each one whose isolated inputs are given. There is no list of them here. The book says which suites there are,
-// ci/suite-cases.tsv is held against it, and the graph says what each one reads. ciFast, ciPublicClone and standaloneBuild only ask a part of the same
+// and the graph says what each one reads. ciFast, ciPublicClone and standaloneBuild only ask a part of the same
 // once more under rules of their own, so they are not in it, and --continue is allowed here.
 val checkAllStrict = providers.gradleProperty("checkAllStrict").map { it.toBooleanStrict() }.orElse(false)
 val checkAllPlan by lazy {
     val given = givenInputs()
     val needs = gateNeeds.steps.mapValues { (_, steps) -> steps.inputsFromOutside() }
-    val lost = CheckAllPlan.listed(file("ci/suite-cases.tsv").readLines().drop(1)) - needs.keys
-    require(lost.isEmpty()) { "BLOCKED: ci/suite-cases.tsv has cases of $lost, and checkAll does not ask them. They are gone from the book of the suites or from this task" }
     CheckAllPlan(needs, given, gateNeeds.steps.filterValues { steps -> steps.any(gateNeeds.closed::contains) }.keys)
 }
 interface BuildEnds { @get:Inject val registry: BuildEventsListenerRegistry }

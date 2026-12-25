@@ -9,7 +9,6 @@ import java.nio.file.Path
 import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
-import org.lumen.tracks.gateproof.GateReceipt
 
 // Neutral texts and packages made here, no file of a base and no APK of a build. Every expected text is written by hand.
 private const val SYSTEM = "# neutral\n\nro.a=1\n ro.b = 2 \nro.c=3\nro.lineage.display.version=old\n# end\n"
@@ -497,13 +496,10 @@ fun main(args: Array<String>) {
     val lab = Lab(Files.createTempDirectory(Path.of(args[0]).toRealPath(), "layeredits"), Path.of(args[2]), Path.of(args[3]))
     val names = if (args[1] == "all") cases.keys.toList() else args[1].split(",")
     require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: unknown layer edits case" }
-    val passed = mutableListOf<String>()
     for (name in names) {
         lab.refused = 0
         cases.getValue(name)(lab)
         println("LAYEREDITS CASE $name OK refused=${lab.refused}")
-        passed += name
     }
     println("LAYEREDITS CASES ${names.size}/${cases.size}")
-    if (passed.isNotEmpty()) GateReceipt.asked()?.write(cases.keys, passed)
 }

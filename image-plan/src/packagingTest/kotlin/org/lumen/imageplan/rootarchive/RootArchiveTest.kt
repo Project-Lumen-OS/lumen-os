@@ -23,7 +23,6 @@ import org.lumen.imageplan.packchain.PackChainTables
 import org.lumen.imageplan.packchain.PackRoute
 import org.lumen.imageplan.packchain.archive
 import org.lumen.imageplan.treebind.TreeBindRoot
-import org.lumen.tracks.gateproof.GateReceipt
 import paxstream.PaxStreamArchive
 import paxstream.PaxStreamDocuments
 import paxstream.PaxStreamInventory
@@ -322,12 +321,9 @@ fun main(args: Array<String>) {
     check(Security.insertProviderAt(StandIns, 1) == 1)
     val scratch = Path.of(args[1]).toRealPath()
     val lab = RootLab(teachingModule(Path.of(args[0]), scratch), scratch)
-    val passed = mutableListOf<String>()
     for (name in names) {
         println("ROOTARCHIVE PASS $name ${cases.getValue(name)(lab)}")
-        passed += name
     }
     Files.write(scratch.resolve("paths.tsv"), listOf("pair\tsource\tarchive_name\tfs_config_name\tlabel") + lab.rows)
     println("ROOTARCHIVE cases=${names.size} neutral producers and base, no APK or image, NOT_GRANTED")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

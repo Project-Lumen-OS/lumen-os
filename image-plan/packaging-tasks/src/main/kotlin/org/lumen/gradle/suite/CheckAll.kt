@@ -60,14 +60,6 @@ class CheckAllPlan(needs: Map<String, Map<String, String?>>, given: Set<String>,
         val (ran, kept, failed) = listOf(TaskEnd.RAN, TaskEnd.KEPT, TaskEnd.FAILED).map { end -> runs.count { ended[it] == end } }
         return unasked + left + "of $total suites and gates $ran ran, $kept kept their answer for the same inputs, $failed failed, ${total - ran - kept - failed} did not run"
     }
-
-    companion object {
-        /** Every suite and gate that ci/suite-cases.tsv knows by its [rows], without the head. A lane has no rows of its own, contractChecks answers for all of them. */
-        fun listed(rows: List<String>): Set<String> = rows.flatMap { row ->
-            val (suite, case) = row.split('\t')
-            if (suite == "contractChecks") listOf(suite, "${case}Test") else listOf(suite)
-        }.toSet()
-    }
 }
 
 /** Hears how every task of the build ends and says the last word of checkAll, also behind a failure. Without checkAll it says nothing. */

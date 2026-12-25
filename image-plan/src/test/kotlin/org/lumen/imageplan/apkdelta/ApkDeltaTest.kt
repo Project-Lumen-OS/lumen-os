@@ -32,7 +32,6 @@ import org.lumen.imageplan.treebind.TreeBindKey
 import org.lumen.imageplan.treebind.TreeBindReview
 import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.imageplan.treebind.TreeBindRootReview
-import org.lumen.tracks.gateproof.GateReceipt
 
 // Neutral text only: no APK, image, real inventory or policy. The base file is never a file system.
 private const val OTHER = "etc/sysconfig/neutral.xml"
@@ -254,12 +253,9 @@ fun main(args: Array<String>) {
     val names = if (args[2] == "all") cases.keys.toList() else args[2].split(',')
     require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching apkdelta cases" }
     val lab = Lab(Planner.unreviewed(Path.of(args[0])), Path.of(args[1]).toRealPath())
-    val passed = mutableListOf<String>()
     for (name in names) {
         cases.getValue(name)(lab)
         println("APKDELTA PASS $name")
-        passed += name
     }
     println("APKDELTA cases=${names.size} refused=${lab.refused}")
-    if (passed.isNotEmpty()) GateReceipt.asked()?.write(cases.keys, passed)
 }

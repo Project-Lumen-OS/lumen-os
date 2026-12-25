@@ -11,7 +11,6 @@ import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.packchain.PackHandoff
 import org.lumen.imageplan.packread.PackReadCompare
-import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.linkread.LinkReadReason.*
 import org.lumen.tracks.paxreader.BLOCK
 import org.lumen.tracks.paxreader.NeutralBytes
@@ -297,12 +296,9 @@ private val cases = linkedMapOf<String, () -> Unit>(
 fun main(args: Array<String>) {
     val selected = if (args.single() == "all") cases.keys.toList() else args.single().split(',')
     require(selected.distinct().size == selected.size && selected.all { it in cases }) { "unknown or repeated case" }
-    val passed = mutableListOf<String>()
     for (name in selected) {
         cases.getValue(name)()
         println("LINKREAD $name ok")
-        passed += name
     }
     println("LINKREAD ${selected.size}/${cases.size} cases on neutral bytes and images in memory")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

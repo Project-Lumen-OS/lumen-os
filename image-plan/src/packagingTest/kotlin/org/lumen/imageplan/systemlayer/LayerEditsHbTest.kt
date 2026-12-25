@@ -12,7 +12,6 @@ import java.util.zip.ZipOutputStream
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.digest
 import org.lumen.tracks.ext4reader.Ext4Lab
-import org.lumen.tracks.gateproof.GateReceipt
 
 // What the recipe of the HB family changes or asks beyond the others, through the rows that a build runs wherever one leads to it. Neutral texts, certificates without a key,
 // packages and modules made here. Every expected text is written by hand.
@@ -351,5 +350,5 @@ rel;forbid;^ro\.drop=;a dropped line
 /** Arguments: the directory of the neutral file systems, private scratch directory, "all" or a comma-separated list of cases. */
 fun main(args: Array<String>) {
     require(args.size == 3)
-    layerRows("LAYEREDITS HB", cases, Path.of(args[1]), args[2]) { HbDesk(Path.of(args[0]).toRealPath(), it) }.let { GateReceipt.asked()?.write(cases.keys, it) }
+    layerRows("LAYEREDITS HB", cases, Path.of(args[1]), args[2]) { HbDesk(Path.of(args[0]).toRealPath(), it) }
 }

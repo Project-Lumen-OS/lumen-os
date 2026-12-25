@@ -6,7 +6,6 @@ import java.nio.file.Path
 import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.TaskOutcome
 import org.gradle.testkit.runner.UnexpectedBuildResultException
-import org.lumen.tracks.gateproof.GateReceipt
 
 // The tasks of images.gradle.kts as that script connects them, in whole nested builds of a NeutralCheckout with the pinned programs. packInputsTest and paxProfileTest hold the classes
 // behind them and cannot notice a fault in the script: what runs again and what does not, what a refused image leaves, and whether a step can be left out.
@@ -174,12 +173,11 @@ fun main(args: Array<String>) {
     require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching cases of the image tasks" }
     val lab = Lab(Path.of(args[0]).toRealPath(), Path.of(args[1]).toRealPath(), Path.of(args[2]), args[3], args[4], Path.of(args[5]))
     // One failed case must not hide what the others found.
-    val (failed, passed) = names.partition { name ->
+    val failed = names.filter { name ->
         val result = runCatching { cases.getValue(name)(lab) }
         println("IMAGE TASKS ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "ImageTasksTest" in it.className }.take(3).map { it.lineNumber }}" }}")
         result.isFailure
     }
     check(failed.isEmpty()) { "IMAGE TASKS failed=$failed" }
     println("IMAGE TASKS cases=${names.size} neutral base, packages and layer, no real image, NOT_GRANTED")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

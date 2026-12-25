@@ -30,7 +30,6 @@ import org.lumen.imageplan.systemlayer.manifest
 import org.lumen.imageplan.systemlayer.sister
 import org.lumen.imageplan.teachingModule
 import org.lumen.tracks.ext4reader.Ext4Lab
-import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.paxreader.PaxReaderArray
 
 // From the certificates in a finished tree to the order for the signing computer, and from what comes back to the signed tree, with every way in which it can be wrong. The keys live as long as this
@@ -471,12 +470,11 @@ fun main(args: Array<String>) {
     Files.copy(Path.of(args[1]), module.resolve("restored-bases.tsv"))
     val files = Ext4Lab(Path.of(args[2]).toRealPath(), Files.createDirectory(scratch.resolve("ext4")), scratch).image("plain").raw.clone()
     val lab = SignCases(InputsLab(module, scratch), files)
-    val (failed, passed) = names.partition { name ->
+    val failed = names.filter { name ->
         val result = runCatching { cases.getValue(name)(lab) }
         println("SIGN ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "SignTest" in it.className }.take(4).map { it.lineNumber }}" }}")
         result.isFailure
     }
     check(failed.isEmpty()) { "SIGN failed=$failed" }
     println("SIGN cases=${names.size} refused=${lab.refused} neutral packages and throwaway keys, NOT_GRANTED")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

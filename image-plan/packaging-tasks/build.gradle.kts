@@ -19,9 +19,9 @@ val compiler = listOf("kotlin-compiler-embeddable-2.4.10", "kotlin-stdlib-2.4.10
 // The API is spread over many JARs of the distribution, and a missing supertype is a compile error. Take all of them.
 val api = files(compiler[1], compiler[5], lib.resolve("slf4j-api-2.0.17.jar")) + fileTree(lib) { include("gradle-*-9.8.0.jar") } +
     files(lib.resolve("javax.inject-1.jar"), listOf("language-java", "workers", "daemon-server-worker").map { lib.resolve("plugins/gradle-$it-9.8.0.jar") }) // for suite/
-// Shared with the planner: GateReceipt, with which the checks below and the scripts compare the names of their cases, the rows of the answers about an image and the
+// Shared with the planner: the rows of the answers about an image and the
 // disk that one needs, which ci has from there too, the reader of layer/models.tsv with the words and the rules about an image, and the one of registry.toml. They need nothing beside the Kotlin library and the JDK.
-val sources = fileTree("src/main/kotlin") { include("**/*.kt") } + files("../src/main/kotlin/org/lumen/tracks/gateproof/GateReceipt.kt", "../src/main/kotlin/org/lumen/tracks/imageanswers/ImageAnswers.kt",
+val sources = fileTree("src/main/kotlin") { include("**/*.kt") } + files("../src/main/kotlin/org/lumen/tracks/imageanswers/ImageAnswers.kt",
     "../src/main/kotlin/org/lumen/tracks/imageanswers/ImageNeed.kt") +
     listOf("systemlayer/LayerIssue", "systemlayer/LayerModels", "systemlayer/LayerTerm", "Toml", "PyText").map { "../src/main/kotlin/org/lumen/imageplan/$it.kt" }.let { files(it) }
 val archive = layout.buildDirectory.file("classes/packaging-tasks.jar")
@@ -200,8 +200,6 @@ tasks.register<JavaExec>("appPackageTest") {
         args(selection.get().split(','))
     }
 }
-// Last, as in image-plan: it tells compilers from checks by their main class.
-apply(from = "../gradle/suite-cases.gradle.kts")
 
 // These ask their script while they run. With a word about it a build keeps no configuration and goes on, without one it fails.
 tasks.withType<JavaExec>().configureEach { if (name != "compilePackagingTasks") notCompatibleWithConfigurationCache("asks its script while it runs") }

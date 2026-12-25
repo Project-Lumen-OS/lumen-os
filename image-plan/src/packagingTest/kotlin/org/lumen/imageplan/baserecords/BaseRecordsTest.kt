@@ -23,7 +23,6 @@ import org.lumen.imageplan.systemlayer.LayerRefused
 import org.lumen.imageplan.systemlayer.LayerTables
 import org.lumen.tracks.ext4reader.Ext4Edit
 import org.lumen.tracks.ext4reader.Ext4Reader
-import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.paxreader.PaxReaderArray
 
 // SYNTHETIC: the directory of an Android build that never was. Its image is the small one of src/packagingTest/buildout, its lists,
@@ -467,12 +466,11 @@ fun main(args: Array<String>) {
     require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching cases of the base records" }
     val lab = BaseLab(Path.of(args[0]).toRealPath(), Path.of(args[1]).toRealPath())
     // One failed case must not hide what the others found.
-    val (failed, passed) = names.partition { name ->
+    val failed = names.filter { name ->
         val result = runCatching { cases.getValue(name)(lab) }
         println("BASE RECORDS ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.exceptionOrNull()?.let { e -> "$e at ${e.stackTrace.filter { "BaseRecordsTest" in it.className }.take(4).map { it.lineNumber }}" }.orEmpty()}")
         result.isFailure
     }
     check(failed.isEmpty()) { "BASE RECORDS failed=$failed" }
     println("BASE RECORDS cases=${names.size} refused=${lab.refused} SYNTHETIC build, no file of a real one, NOT_GRANTED")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

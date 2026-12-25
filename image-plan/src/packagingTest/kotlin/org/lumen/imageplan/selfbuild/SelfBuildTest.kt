@@ -17,7 +17,6 @@ import org.lumen.imageplan.selfbuild.SelfIssue.*
 import org.lumen.imageplan.systemlayer.LayerDesk
 import org.lumen.imageplan.systemlayer.LayerTables
 import org.lumen.imageplan.publishedPackages
-import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.imageanswers.BaseOrigin
 
 // A base of somebody's own in the place of a recorded one, through the classes that the chain starts. The desk is the one of PackInputsTest with its neutral layer: a text instead of an
@@ -136,12 +135,11 @@ fun main(args: Array<String>) {
     check(Security.insertProviderAt(StandIns, 1) == 1)
     val lab = SelfLab(Path.of(args[0]).toRealPath(), Path.of(args[1]).toRealPath())
     // One failed case must not hide what the others found.
-    val (failed, passed) = names.partition { name ->
+    val failed = names.filter { name ->
         val result = quietly { cases.getValue(name)(lab) }
         println("SELF BUILD ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "SelfBuildTest" in it.className }.take(3).map { it.lineNumber }}" }}")
         result.isFailure
     }
     check(failed.isEmpty()) { "SELF BUILD failed=$failed" }
     println("SELF BUILD cases=${names.size} refused=${lab.refused} neutral base, no APK, image or build, NOT_GRANTED")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

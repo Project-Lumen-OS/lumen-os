@@ -29,7 +29,6 @@ import org.lumen.imageplan.treebind.TreeBindRejected
 import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.imageplan.treebind.TreeBindRootIssue
 import org.lumen.imageplan.treebind.TreeBindRootRejected
-import org.lumen.tracks.gateproof.GateReceipt
 
 // The complete route from published producers to a compared archive, in one JVM. One pair of each recipe: most declare every
 // attribute of their apps, the others stop before the documents. The trees of all pairs are worked out by matrixStage from the real
@@ -199,11 +198,8 @@ fun main(args: Array<String>) {
     check(Security.insertProviderAt(StandIns, 1) == 1)
     val scratch = Path.of(args[1]).toRealPath()
     val lab = RouteLab(teachingModule(Path.of(args[0]), scratch), scratch)
-    val passed = mutableListOf<String>()
     for (name in names) {
         println("PACKROUTE PASS $name ${cases.getValue(name)(lab)}")
-        passed += name
     }
     println("PACKROUTE cases=${names.size} refused=${lab.refused} neutral producers, no APK or image, NOT_GRANTED")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

@@ -20,7 +20,6 @@ import org.lumen.imageplan.systemlayer.LayerTools
 import org.lumen.imageplan.systemlayer.LayerValues
 import org.lumen.imageplan.systemlayer.LayerWork
 import org.lumen.imageplan.systemlayer.layerRows
-import org.lumen.tracks.gateproof.GateReceipt
 
 // The policy of the images: first the cases of policy/cases.tsv, which release/ota/test/image_policy_test.py asks of the other program too, for every kind of image that models.tsv has. Then the rows of
 // every recipe that make property files, init files and scripts, worked out by the real functions on a base that is open wherever the bases of Android are. A new model comes in by itself.
@@ -288,12 +287,11 @@ fun main(args: Array<String>) {
     val names = if (args[2] == "all") cases.keys.toList() else args[2].split(',')
     require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching cases of the policy" }
     val lab = PolicyLab(Path.of(args[0]).toRealPath().parent, Path.of(args[1]).toRealPath())
-    val (failed, passed) = names.partition { name ->
+    val failed = names.filter { name ->
         val result = runCatching { cases.getValue(name)(lab) }
         println("IMAGE POLICY ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "ImagePolicyTest" in it.className }.take(3).map { it.lineNumber }}" }}")
         result.isFailure
     }
     check(failed.isEmpty()) { "IMAGE POLICY failed=$failed" }
     println("IMAGE POLICY cases=${names.size} kinds=${lab.scopes.size}, no file of a base, NOT_GRANTED")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }

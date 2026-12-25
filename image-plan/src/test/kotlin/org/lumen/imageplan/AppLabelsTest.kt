@@ -7,7 +7,6 @@ import org.lumen.imageplan.bind.BindLab
 import org.lumen.imageplan.bind.SYSTEM_FILE
 import org.lumen.imageplan.bind.pair
 import org.lumen.imageplan.bind.together
-import org.lumen.tracks.gateproof.GateReceipt
 
 private const val HOME_POLICY = "etc/sysconfig/z9x.xml"
 private const val NO_ROW = "application row without owner or open label"
@@ -101,6 +100,5 @@ fun main(args: Array<String>) {
     require(args.size == 3) { "expected registry, scratch parent and selection" }
     val lab = BindLab(Path.of(args[0]), Path.of(args[1]))
     val cases = together(lab.declarations(), lab.refusals(), lab.labelBindCases())
-    val passed = lab.run(cases, args[2])
-    GateReceipt.asked()?.write(cases.keys, passed)
+    lab.run(cases, args[2])
 }

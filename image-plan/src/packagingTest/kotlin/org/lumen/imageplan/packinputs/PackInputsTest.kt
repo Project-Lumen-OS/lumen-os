@@ -64,7 +64,6 @@ import org.lumen.imageplan.treebind.TreeBindKey
 import org.lumen.imageplan.treebind.TreeBindReceipt
 import org.lumen.tracks.ext4reader.Ext4Census
 import org.lumen.tracks.ext4reader.Ext4Node
-import org.lumen.tracks.gateproof.GateReceipt
 import org.lumen.tracks.imageanswers.AnswerRow
 import org.lumen.tracks.paxreader.NeutralBytes
 import org.lumen.tracks.paxreader.NeutralImage
@@ -1547,12 +1546,11 @@ fun main(args: Array<String>) {
     Files.copy(Path.of(args[1]), module.resolve("restored-bases.tsv"))
     val lab = InputsLab(module, scratch, Path.of(args[2]))
     // One failed case must not hide what the others found.
-    val (failed, passed) = names.partition { name ->
+    val failed = names.filter { name ->
         val result = runCatching { cases.getValue(name)(lab) }
         println("PACK INPUTS ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "PackInputsTest" in it.className }.take(3).map { it.lineNumber }}" }}")
         result.isFailure
     }
     check(failed.isEmpty()) { "PACK INPUTS failed=$failed" }
     println("PACK INPUTS cases=${names.size} refused=${lab.refused} neutral records, no APK, base or image, NOT_GRANTED")
-    GateReceipt.asked()?.write(cases.keys, passed)
 }
