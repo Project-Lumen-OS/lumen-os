@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """check_release_assets.py: the last gate before ANY GitHub release upload (signing computer, read only).
 
-    check_release_assets.py [--clean-delta NEW.img OLD.img] ASSET_OR_DIR [...]
+    check_release_assets.py ASSET_OR_DIR [...]
 
 Run it on exactly the files that would be attached to the release (tools/release/README.md: "gh release
 create" only after this prints OK). Fails closed (exit 1) on:
 
   * a PRIVATE asset: "PRIVATE" in a file name, or an OTA zip with lumen-variant=private (or no
-    metadata) in META-INF/com/android/metadata (make_ota.py --private);
+    metadata) in META-INF/com/android/metadata;
   * a system image (*.img) that carries a MediaTek / XGIMI file: EVERY regular file of the image is
     read with dump.erofs (read only; works on a case-insensitive file system) and hashed against
     image-plan/policy/device_files.tsv, plus the places there that no image has and those that must be 0-byte
@@ -24,10 +24,7 @@ create" only after this prints OK). Fails closed (exit 1) on:
   * an OTA zip whose payload is not bound to such a checked image: the payload manifest's
     new_partition_info SHA-256 (what update_engine verifies after writing) must equal the sha256 of a
     clean *.img given in the same run. A payload's compressed operations cannot be scanned file by
-    file, so it is accepted only as "produces exactly this clean image". Exception: a clean delta
-    (lumen-variant=clean-delta, make_ota.py --clean-delta) between two PRIVATE images, given with
-    --clean-delta NEW OLD (local files, NOT assets): delta_proof.py must prove here that its payload
-    writes NEW from OLD without carrying a single MediaTek / XGIMI byte;
+    file, so it is accepted only as "produces exactly this clean image";
   * every zip that carries payload.bin or META-INF/com/android/metadata is an OTA package, whatever its
     name (lumen-os-1.0.1-full.zip included): variant and payload binding as above;
   * any other zip (e.g. an installer bundle) with a member whose sha256 is in that list or whose name
@@ -507,14 +504,8 @@ def main():
         return 1
     if sys.argv[1] == "--self-test":
         return self_test()
-    files, pairs, args = [], [], sys.argv[1:]
-    while args and args[0] == "--clean-delta":
-        if len(args) < 3:
-            print("--clean-delta needs NEW.img OLD.img")
-            return 1
-        pairs.append((args[1], args[2]))
-        args = args[3:]
-    for a in args:
+    files = []
+    for a in sys.argv[1:]:
         if os.path.isdir(a):
             files += [os.path.join(a, f) for f in sorted(os.listdir(a)) if not f.startswith(".")]
         else:
@@ -581,20 +572,6 @@ def main():
             errs.append(f"{os.path.basename(z)}: OTA package unreadable: {e}")
             continue
         if h is None:
-            continue
-        with zipfile.ZipFile(z) as zz:
-            md = zz.read("META-INF/com/android/metadata").decode("utf-8", "replace").splitlines()
-        if "lumen-variant=clean-delta" in md:
-            import delta_proof
-            pair = [(nw, od) for nw, od in pairs if sha256_file(nw) == h]
-            if not pair:
-                errs.append(f"{os.path.basename(z)}: clean delta without its images (--clean-delta NEW.img OLD.img)")
-                continue
-            e2 = []
-            if delta_proof.prove(z, pair[0][0], pair[0][1], e2):
-                print(f"{os.path.basename(z)}: delta proof OK, no MediaTek / XGIMI byte")
-            else:
-                errs += [f"{os.path.basename(z)}: delta proof: {e}" for e in e2]
             continue
         if h not in clean_imgs:
             errs.append(f"{os.path.basename(z)}: its payload installs system sha256 {h[:16]}..., which is not a clean "

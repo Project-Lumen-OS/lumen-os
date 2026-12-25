@@ -8,7 +8,7 @@ checks, the defaults and the key come from the model.
         --build-utc 1792490000 --image system.img --full DIR/lumen-os-1.1.0-full-ota.zip \\
         [--delta DIR/lumen-os-1.1.0-from-1.0.12-ota.zip=lumen-1.0.12-20261208 ...] \\
         --changelog changelog.json [--vendor v6.15.58 ...] [--blobs-set z9x-v61558-b ...] \\
-        [--min-version-code 10000] [--channel public-nogms|public-beta|public|stable] [--repo Project-Lumen-OS/lumen-os] --out DIR
+        [--min-version-code 10000] --channel public-nogms|public-beta [--repo Project-Lumen-OS/lumen-os] --out DIR
                                                                                        the Z9X (no ota.conf)
     make_manifest.py --device CODENAME [--root DIR] --image system.img --channel hb-nogms \\
         --full DIR/lumen-os-<id>-<ver>-nogms-full-ota.zip [--delta DIR/...-nogms-from-<old>-ota.zip=FROM_BUILD_ID ...] \\
@@ -25,18 +25,13 @@ UpdateEngine.applyPayload needs), payload_properties.txt lines, and the URL of t
 ota/update-stable.example.json (schema 1). Nothing is uploaded: publishing is a separate, explicit step.
 
 The Z9X: key {keys}/ota.pk8 ($KEYS_DIR, --keys). Package URLs point at the release z9x-<version>
-(tools/release/README.md); 1.0.7 and older used v<version>. Refuses PRIVATE packages (make_ota.py --private:
-"-PRIVATE-" in the name or lumen-variant=private in META-INF/com/android/metadata). The variant is re-derived on the
-signing computer: --image (the system image every listed payload installs) is scanned file by file
+(tools/release/README.md); 1.0.7 and older used v<version>. Refuses PRIVATE packages
+("-PRIVATE-" in the name or lumen-variant=private in META-INF/com/android/metadata).
+--image (the system image every listed payload installs) is scanned file by file
 (check_release_assets.scan_image) and must be clean, and every package's payload new_partition_info SHA-256 must equal
-sha256(--image). Exception, clean deltas only (make_ota.py --clean-delta, lumen-variant=clean-delta): --image may be a
-private image when there is no --full and every package is a clean delta that delta_proof.py proves here, against
---image and --old-image, to carry no MediaTek / XGIMI byte. Channels (release/ota/image/README.md): packages that install a
-clean (public) image go only into a channel whose name starts with "public"; clean deltas between private images only
-into another one (update-stable.json). Editions: the --channel must be exactly the one
+sha256(--image). Editions: the --channel must be exactly the one
 the image reads, basename(ro.lumen.ota.manifest_url of --image, and of --old-image) == update-<channel>.json
-(public-nogms: Lumen OS without Google, the only edition that is published; public: the Google edition's public image,
-never published; stable: the maintainer's private image), and every package's lumen-edition (make_ota.py) must be the
+(public-nogms: Lumen OS without Google, the only edition there is), and every package's lumen-edition (make_ota.py) must be the
 image's edition. Beta channel (the updater's "Beta updates" switch): public-beta is the no-Google edition's beta,
 update-public-beta.json beside update-public-nogms.json on the channel tag z9x (never releases/latest). Its packages
 come from a no-Google image (one that reads update-public-nogms.json) and their URLs point at the version's own
@@ -45,9 +40,8 @@ ota_conf.version_code, so a unit on a beta is offered the next beta and the fina
 
 A --device model: the registry must say ota_engine=update_engine and list the channel; key <keys_dir>/ota/ota.pk8 of
 the registry, verified with devices/<codename>/certs/ota.x509.pem, then the whole file checked again by
-verify_manifest.check (round trip). The manifest goes on the fixed pre-release tag of ota.conf (manifest_tag) with
-`gh release upload <tag> update-<channel>.json update-<channel>.json.sig --clobber`, never on releases/latest; then
-check_release.py. --image passes the device's public-image check here (ota_conf.check_image) and gives the
+verify_manifest.check (round trip). The manifest goes on the fixed pre-release tag of ota.conf (manifest_tag;
+publish.sh and stable.py put it there), never on releases/latest. --image passes the device's public-image check here (ota_conf.check_image) and gives the
 defaults: --version (ro.lumen.version), --version-code (ro.lumen.version_code, which must be the O1 code of the
 version), --build-id (ro.lumen.build_id), --build-utc (ro.build.date.utc); given values must equal the image's. Every
 package's payload installs exactly --image (new_partition_info SHA-256), updates exactly system with the dynamic
@@ -188,7 +182,7 @@ def changelog(path):
 
 
 # ------------------------------------------------------------------ the Z9X (no ota.conf)
-CHANNELS = ("stable", "public", "public-nogms", "public-beta")
+CHANNELS = ("public-nogms", "public-beta")
 # a beta channel -> the channel of the images its packages come from (the updater reads both with the switch on)
 IMAGE_CHANNEL = {"public-beta": "public-nogms"}
 # a beta channel -> the pre-release tag its packages go on ({version} = the manifest's version, x.y.z or
@@ -253,16 +247,8 @@ def check_edition(image, old_image, zips, channel):
     return edition
 
 
-def variant_marker(zpath):
-    md = vm.zip_lines(zpath)
-    if md is None:
-        return "unknown"
-    v = [x.split("=", 1)[1] for x in md if x.startswith("lumen-variant=")]
-    return v[0] if v else "public"
-
-
 def is_private(zpath):
-    """True for a make_ota.py --private package (name or metadata marker)."""
+    """True for a package with files of the manufacturer (name or metadata marker)."""
     if "PRIVATE" in os.path.basename(zpath).upper():
         return True
     md = vm.zip_lines(zpath)
@@ -282,24 +268,15 @@ def z9x_package(zpath, kind, base_url, from_id=None):
     return package(zpath, kind, base_url, from_id)
 
 
-def bind_to_clean_image(image, zips, old_image=None, has_full=True):
-    """The variant comes from the bound image, never from a name or the build computer's metadata alone."""
+def bind_to_clean_image(image, zips):
+    """Every package installs exactly this image, and the image holds nothing of the manufacturer."""
     import check_release_assets as cra
     if not os.path.isfile(image):
         die(f"no {image}")
     errs = []
     print(f"scanning {image} (must be clean: no MediaTek / XGIMI content) ...", flush=True)
     if not cra.scan_image(image, errs):
-        if has_full or not old_image or not all(variant_marker(z) == "clean-delta" for z in zips):
-            die("--image is not a clean public image: " + "; ".join(errs[:8]) + " (a private --image is allowed "
-                "only for clean deltas: no --full, every package lumen-variant=clean-delta, --old-image)")
-        import delta_proof
-        for z in zips:
-            e2 = []
-            if not delta_proof.prove(z, image, old_image, e2):
-                die(f"{os.path.basename(z)}: delta proof failed: " + "; ".join(e2[:8]))
-            print(f"{os.path.basename(z)}: delta proof OK, no MediaTek / XGIMI byte")
-        return "clean-delta"
+        die("--image is not a clean public image: " + "; ".join(errs[:8]))
     want = sha256(image)
     for z in zips:
         e2 = []
@@ -309,7 +286,6 @@ def bind_to_clean_image(image, zips, old_image=None, has_full=True):
         if got != want:
             die(f"{os.path.basename(z)}: its payload installs system sha256 {got[:16]}..., --image is {want[:16]}...")
     print(f"bound: {len(zips)} package(s) install exactly --image ({want[:16]}...), which scans clean")
-    return "public"
 
 
 def check_version(version, channel):
@@ -331,15 +307,15 @@ def z9x_main(argv):
     ap.add_argument("--build-id", required=True)
     ap.add_argument("--build-utc", type=int, required=True)
     ap.add_argument("--image", required=True, help="the clean system.img every listed payload installs (scanned here)")
-    ap.add_argument("--full", help="the full package (required unless every package is a clean delta)")
-    ap.add_argument("--old-image", help="clean deltas: the exact source image, for delta_proof.py")
+    ap.add_argument("--full", required=True, help="the full package")
+    ap.add_argument("--old-image", help="the image that a delta starts from: it must be of the same edition")
     ap.add_argument("--delta", action="append", default=[], help="ZIP=FROM_BUILD_ID")
     ap.add_argument("--changelog", required=True, help='JSON {"en": "...", "ru": "...", ...}')
     ap.add_argument("--vendor", action="append", default=[],
                     help="allowed ro.vendor.build.version.incremental (default: vendor_firmware of the Z9X in its model.toml)")
     ap.add_argument("--blobs-set", action="append", default=[])
     ap.add_argument("--min-version-code", type=int, default=10000)
-    ap.add_argument("--channel", default="stable", choices=CHANNELS)
+    ap.add_argument("--channel", required=True, choices=CHANNELS)
     ap.add_argument("--repo", default="Project-Lumen-OS/lumen-os")
     ap.add_argument("--out", required=True)
     ap.add_argument("--keys", default=os.environ.get("KEYS_DIR") or os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"))
@@ -356,21 +332,12 @@ def z9x_main(argv):
     if vc != a.version_code:
         die(f"version_code {a.version_code} != {vc}")
     ch = changelog(a.changelog)
-    if not a.full and not a.delta:
-        die("no package (--full and/or --delta)")
-    variant = bind_to_clean_image(a.image, ([a.full] if a.full else []) + [d.split("=", 1)[0] for d in a.delta],
-                                  a.old_image, bool(a.full))
-    # release/ota/image/README.md: public images read update-public.json (ro.lumen.ota.manifest_url), the maintainer's private images update-stable.json: a manifest never offers one
-    # variant's packages to the other (a public full package would leave a private projector without its
-    # lumen_blobs partition: no sound, no secure video)
-    if (variant == "public") != a.channel.startswith("public"):
-        die(f"--channel {a.channel}: packages for {'PUBLIC' if variant == 'public' else 'PRIVATE (clean delta)'} images "
-            f"belong in {'a public channel (update-public-nogms.json)' if variant == 'public' else 'a non-public channel (update-stable.json)'}")
-    check_edition(a.image, a.old_image, ([a.full] if a.full else []) + [d.split("=", 1)[0] for d in a.delta], a.channel)
+    zips = [a.full] + [d.split("=", 1)[0] for d in a.delta]
+    bind_to_clean_image(a.image, zips)
+    check_edition(a.image, a.old_image, zips, a.channel)
     base = package_base(a.repo, a.channel, a.version)
     pk = [z9x_package(d.split("=", 1)[0], "delta", base, d.split("=", 1)[1]) for d in a.delta]
-    if a.full:
-        pk.append(z9x_package(a.full, "full", base))
+    pk.append(z9x_package(a.full, "full", base))
     m = {
         "schema": 1, "device": "z9x", "channel": a.channel, "published_utc": int(time.time()),
         "version": a.version, "version_code": a.version_code, "build_utc": a.build_utc,
@@ -621,8 +588,6 @@ def device_main(argv):
               + summary(pk))
         return
     print(f"OK {out} ({len(data)} bytes) + .sig; packages: " + summary(pk))
-    print(f"Publish (owner): gh release upload {c['manifest_tag']} {out} {out}.sig --clobber, then "
-          f"python3 -B {os.path.relpath(os.path.join(HERE, 'check_release.py'), G)} --device {a.device}")
 
 
 def main(argv):

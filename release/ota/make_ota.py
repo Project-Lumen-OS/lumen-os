@@ -8,7 +8,7 @@ go through update_engine. One program: one payload builder, one finisher, one ST
 
 Which model, which rules (tools/release/README.md):
 - no --device: the Z9X (g0082, no ota.conf). Props ro.lumen.*, --super-group and
-  --timestamp on the command line, the certificate by --cert, the private / clean-delta variants and the editions
+  --timestamp on the command line, the certificate by --cert and the editions
   (section Z9X);
 - --device CODENAME: a model with the table [ota] (HB, X50 family, TITAN): wire id, super group, VABC, signature size, scanner,
   tags and channels come from the registry and ota.conf (section --device).
@@ -39,19 +39,11 @@ v2, what the Android 14 snapuserd in XGIMI's ramdisk reads); --super-group NAME=
 group's maximum size from lpdump. The signature size is 512 (RSA-4096 'ota' key); --xor adds VABC XOR ops to a delta.
 Proprietary-blob gate (review 2026-10-07, fails closed): every --new / --old image is extracted (fsck.erofs
 --extract, read only) and scanned by the list of image-plan/policy (device_files.tsv: its digests over EVERY regular file, the empty places
-must be 0-byte placeholders, the never-public paths absent). An image that carries a MediaTek / XGIMI file is the maintainer's
-PRIVATE image: refused unless --private is given; then every output is named lumen-os-<ver>-PRIVATE-... and ota.json
-carries "variant": "private", which make_manifest.py, verify_manifest.py, sign_payload.py (without --private) and
-check_release_assets.py refuse. Since 1.0.1 the release builds the clean image.
+must be 0-byte placeholders, the never-public paths absent). An image that carries a MediaTek / XGIMI file is refused.
 Editions: a delta between images that differ in ro.lumen.variant, ro.lumen.gms or the file
 name of ro.lumen.ota.manifest_url is refused. ota.json records "edition" (gms | nogms: ro.lumen.gms=0) and
 "manifest_file"; 'finish' writes lumen-edition=gms|nogms into META-INF/com/android/metadata, and a package name
 contains -nogms- if and only if the edition is nogms (default name lumen-os-<ver>-nogms-<type>-ota.zip).
---clean-delta (a delta between two private images, e.g. 1.0 -> 1.0.0 for review's projector): "variant":
-"clean-delta", metadata lumen-variant=clean-delta, no PRIVATE in the name; signed and published only after
-delta_proof.py proved ON THE MAC that the payload carries no MediaTek / XGIMI byte (sign_payload.py --clean-delta,
-make_manifest.py --old-image, check_release_assets.py --clean-delta); it installs only on a system byte-identical to
---old.
 
 --device
   1) make_ota.py --device CODENAME unsigned --new system.img [--old prev_system.img [--old-published SHA256SUMS]]
@@ -279,7 +271,6 @@ def cmd_unsigned(a):
             die(f"no {p}")
         if os.path.getsize(p) % 4096:
             die(f"{p}: size is not a multiple of 4096")
-    private = False
     editions = []
     for p in [a.new] + ([a.old] if a.old else []):
         found, props = blob_scan(p)
@@ -288,19 +279,10 @@ def cmd_unsigned(a):
         for n, what in found:
             print(f"  PROPRIETARY {n}: {what}")
         if found:
-            private = True
-            if not a.private and not a.clean_delta:
-                die(f"{p} carries {len(found)} MediaTek / XGIMI file(s): the maintainer's PRIVATE image. A release "
-                    "payload needs a public image; for review's own device "
-                    "only, pass --private (outputs are then named ...-PRIVATE-...)")
-    if a.clean_delta and (a.private or not a.old):
-        die("--clean-delta needs --old and excludes --private")
+            die(f"{p} carries {len(found)} MediaTek / XGIMI file(s): no package is made of such an image")
     if a.old and editions[0] != editions[1]:
         die(f"a delta never crosses variants or editions: --new is {editions[0]}, --old is {editions[1]} "
             "(variant, edition, manifest file); switching edition is a reinstall with a data wipe")
-    if a.private and not private:
-        print("note: --private given, but no proprietary file found: the package is still marked private")
-    private = (private or a.private) and not a.clean_delta
     m = re.fullmatch(r"([A-Za-z0-9_]+)=(\d+)", a.super_group or "")
     if not m or re.search(r"_[ab]$", m.group(1)):
         die("--super-group NAME=SIZE: the super group of system without slot suffix and its maximum size in bytes "
@@ -313,27 +295,22 @@ def cmd_unsigned(a):
         "payload_hash": ph, "metadata_hash": mh,
         "signature_size": Z9X_SIG_SIZE, "minor_version": MINOR,
         "super_group": {"name": m.group(1), "size": int(m.group(2))},
-        "variant": "clean-delta" if a.clean_delta else ("private" if private else "public"),
+        "variant": "public",
         "edition": editions[0][1], "manifest_file": editions[0][2],
     }
     json.dump(info, open(os.path.join(a.out, "ota.json"), "w"), indent=1)
-    print(f"unsigned payload ready in {a.out} ({info['variant']}). Next: copy the WHOLE dir (payload.unsigned.bin "
-          f"included) to the signing computer and run sign_payload.py <dir> --image <the verified system.img>"
-          + (" --private" if private else "") + (" --old-image <old> --clean-delta" if a.clean_delta else ""))
+    print(f"unsigned payload ready in {a.out}. Next: sign_payload.py <dir> --image <the verified system.img>")
 
 
 def package_name(info, name=None):
-    """The package file name for ota.json info (default, or a given --name checked against the variant and
-    the edition: -PRIVATE- for a private package, -nogms- if and only if the edition is nogms)."""
-    private, nogms = info["variant"] == "private", info.get("edition") == "nogms"
-    name = name or ("lumen-os-%s-%s%s%s-ota.zip" % (info["version"], "PRIVATE-" if private else "",
-                                                    "nogms-" if nogms else "", info["type"]))
+    """The package file name for ota.json info (default, or a given --name checked against the edition: -nogms- if and
+    only if the edition is nogms)."""
+    nogms = info.get("edition") == "nogms"
+    name = name or ("lumen-os-%s-%s%s-ota.zip" % (info["version"], "nogms-" if nogms else "", info["type"]))
     if nogms != ("-nogms-" in name):
         die(f"{name}: a package name contains -nogms- if and only if it installs the no-Google edition "
             f"(this one: {info.get('edition')})")
-    if private and "-PRIVATE-" not in name:
-        die(f"{name}: a private package name must contain -PRIVATE-")
-    if not private and "PRIVATE" in name:
+    if "PRIVATE" in name:
         die(f"{name}: PRIVATE in the name of a public package")
     return name
 
@@ -350,20 +327,13 @@ def cmd_finish(a):
     open(pub, "wb").write(r.stdout)
     payload, props, meta_file, ms = signed_payload(d, Z9X_SIG_SIZE, pub)
     info = json.load(open(os.path.join(d, "ota.json")))
-    if info.get("variant") not in ("private", "public", "clean-delta"):
+    if info.get("variant") != "public":
         die("ota.json has no variant (made by an older make_ota.py): rebuild the unsigned payload")
     if info.get("edition") not in ("gms", "nogms"):
         die("ota.json has no edition (made by an older make_ota.py): rebuild the unsigned payload")
-    private = info["variant"] == "private"
     md = Z9X_METADATA % (info["timestamp"], info["version"])
     name = package_name(info, a.name)
     md += "lumen-edition=%s\n" % info["edition"]
-    if private:
-        md += "lumen-variant=private\n"
-    elif info["variant"] == "clean-delta":
-        if info["type"] != "delta":
-            die("ota.json: clean-delta on a full payload")
-        md += "lumen-variant=clean-delta\n"
     zpath = write_package(d, name, payload, props, meta_file, ms, md)
     print(f"Next: make_manifest.py --zip {zpath} ...")
 
@@ -381,10 +351,6 @@ def z9x_parser():
     u.add_argument("--out", required=True)
     u.add_argument("--threads", type=int, default=2, help="delta_generator threads (keep the build computer cool)")
     u.add_argument("--xor", action="store_true", help="VABC XOR ops for a delta (device supports it)")
-    u.add_argument("--private", action="store_true",
-                   help="allow an image with MediaTek / XGIMI files (our own device only; outputs named PRIVATE)")
-    u.add_argument("--clean-delta", action="store_true",
-                   help="delta between two private images, publishable after delta_proof.py")
     f = sp.add_parser("finish")
     f.add_argument("--out", required=True)
     f.add_argument("--cert", required=True, help="ota.x509.pem (public certificate)")

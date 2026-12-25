@@ -16,7 +16,6 @@ devices-blobs-reader-mutate	mutants	-	tools/devices/test/blobs_reader_mutate.py
 devices-blobs-stock-real	hand	-	tools/devices/test/blobs_stock_real_test.sh
 devices-blobs-trial	simulation	-	tools/devices/test/blobs_trial_test.sh
 devices-airplay-source	test	-	tools/devices/test/airplay_source_test.py
-devices-check-release-x50	test	-	tools/devices/test/check_release_x50_test.py
 devices-devices	test	-	tools/devices/test/devices_test.sh
 devices-family	test	-	tools/devices/test/family_test.py
 devices-gen-device-keys	test	-	tools/devices/test/gen_device_keys_test.sh

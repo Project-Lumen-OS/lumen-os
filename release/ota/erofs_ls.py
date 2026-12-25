@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""erofs_ls.py: what lies in an erofs image by dump.erofs --ls (read only), for image_tree.py, check_release_assets.py and
-delta_proof.py."""
+"""erofs_ls.py: what lies in an erofs image by dump.erofs --ls (read only), for image_tree.py and check_release_assets.py."""
 import re
 import subprocess
 

@@ -75,7 +75,7 @@ LISTS = ("ab_ota_partitions", "last_copy")
 # copied like XGIMI's own update; the HB keeps it out by decision O3), checked by device() through fwset.py
 NEVER_STATIC = ("vbmeta", "system", "vendor", "product", "system_ext", "odm", "vendor_dlkm", "odm_dlkm",
                 "system_dlkm", "super", "userdata", "metadata", "misc")
-# the Z9X channels and its manifest files (release/ota/make_manifest.py CHANNELS): never a channel of another device
+# the channels of the Z9X, today's (release/ota/make_manifest.py CHANNELS) and former ones: never a channel of another device
 Z9X_CHANNELS = ("stable", "public", "public-nogms", "public-beta")
 VERSION_RE = re.compile(r"(\d+)\.(\d{1,2})\.(\d{1,2})(?:-(beta|rc)(\d{1,2}))?")
 DPI_OFF = ("virtual_ab=true\nvirtual_ab_compression=false\n"

@@ -3,7 +3,7 @@
 """sign_payload.py: sign a model's OTA payload with that model's OTA key, after checking it HERE. One
 program for every update_engine model (tools/release/README.md): the checks and the key come from the model.
 
-    sign_payload.py DIR --image NEW_SYSTEM.img [--old-image OLD_SYSTEM.img] [--private | --clean-delta]
+    sign_payload.py DIR --image NEW_SYSTEM.img [--old-image OLD_SYSTEM.img]
                     [--keys DIR]                                                    the Z9X (no ota.conf)
     sign_payload.py --device CODENAME [--root DIR] DIR --image NEW_SYSTEM.img [--old-image OLD_SYSTEM.img]
                     [--keys FOLDER]                                     a model with the table [ota]
@@ -13,11 +13,8 @@ whole unsigned payload, copied to the signing computer), payload.hash, metadata.
 trusted (review 2026-10-07, no signing oracle). This script
 
   1. checks the image: the Z9X's --image is scanned file by file (check_release_assets.scan_image:
-     dump.erofs, the list image-plan/policy/device_files.tsv); --private is required if and only if that scan finds
-     MediaTek / XGIMI content, and ota.json's variant must agree with the scan (a stale make_ota.py, a manual edit or
-     a compromised build computer cannot turn the maintainer's PRIVATE image into a payload valid for every Lumen device);
-     --clean-delta needs a private --image, --old-image and delta_proof.py's proof that the payload carries no
-     MediaTek / XGIMI byte. A --device model's --image (and --old-image) pass its public-image check here
+     dump.erofs, the list image-plan/policy/device_files.tsv) and refused when it holds MediaTek / XGIMI content,
+     whatever ota.json says. A --device model's --image (and --old-image) pass its public-image check here
      (ota_conf.check_image: the scanner of devices/<codename>/ota.conf, then the OTA props), and an ota.json of
      another device is refused;
   2. parses payload.unsigned.bin itself (CrAU major 2, DeltaArchiveManifest protobuf wire format) and checks:
@@ -57,7 +54,7 @@ import ota_conf  # noqa: E402
 Z9X_SIG_SIZE = 512
 
 # the protobuf wire reader and the image digest are payload_wire.py (re-exported here: make_manifest.py,
-# tools/release/delta.py and twin/ read them through this module)
+# tools/release/delta.py read them through this module)
 from payload_wire import (MAGIC, varint, enc_varint, fields, partition_info, sha256_file,  # noqa: E402,F401
                           signature_blob_size, read_manifest, top_fields, dynamic_metadata, ota_new_hash)
 
@@ -210,20 +207,14 @@ def sign_digests(d, ph, mh, pk8, pub, sig_size, cert_name, tmp):
 
 
 # ------------------------------------------------------------------ the Z9X (no ota.conf)
-def image_variant(image):
-    """'private' when the image carries MediaTek / XGIMI content, 'public' when clean; dies when the scan
-    itself fails (no dump.erofs, unreadable image): fail closed, never a guess."""
+def need_clean(image):
+    """Dies when the image carries MediaTek / XGIMI content, and when the scan itself fails (no dump.erofs, an unreadable
+    image): fail closed, never a guess."""
     import check_release_assets as cra                 # lazy: it imports this module too
     errs = []
-    print(f"scanning {image} (MediaTek / XGIMI content decides the variant) ...", flush=True)
-    clean = cra.scan_image(image, errs)
-    broken = [e for e in errs if "scan failed" in e or "not found" in e]
-    if broken:
-        die("; ".join(broken))
-    if not clean:
-        for e in errs[:12]:
-            print("  " + e)
-    return "public" if clean else "private"
+    print(f"scanning {image} (must hold no MediaTek / XGIMI content) ...", flush=True)
+    if not cra.scan_image(image, errs):
+        die("--image is not a clean public image, not signing: " + "; ".join(errs[:12]))
 
 
 def z9x_main(argv):
@@ -231,34 +222,15 @@ def z9x_main(argv):
     ap.add_argument("dir")
     ap.add_argument("--image", required=True, help="the new system image as verified (check_finished.py)")
     ap.add_argument("--old-image", help="delta: the exact image on the devices")
-    ap.add_argument("--private", action="store_true", help="sign a PRIVATE package (the maintainer's device only)")
-    ap.add_argument("--clean-delta", action="store_true",
-                    help="private --image and --old-image, payload proven free of MediaTek / XGIMI bytes (delta_proof.py)")
     ap.add_argument("--keys", default=os.environ.get("KEYS_DIR") or os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"))
     ap.add_argument("--check-only", action="store_true",
                     help="every check, no key (the build host, before the signing computer signs): prints the recomputed digests "
                          "PAYLOAD_DIGEST / METADATA_DIGEST and ends PAYLOAD_CHECK_OK z9x")
     a = ap.parse_args(argv)
     info = json.load(open(os.path.join(a.dir, "ota.json")))
-    if info.get("variant") not in ("public", "private", "clean-delta"):
+    if info.get("variant") != "public":
         die("ota.json has no variant: rebuild with the current make_ota.py")
-    scanned = image_variant(a.image)
-    if a.clean_delta:
-        if a.private or scanned != "private" or info["variant"] != "clean-delta" or info["type"] != "delta" \
-                or not a.old_image:
-            die("--clean-delta: private --image, --old-image, a delta and ota.json variant clean-delta, without --private")
-        import delta_proof
-        errs = []
-        if not delta_proof.prove(os.path.join(a.dir, "payload.unsigned.bin"), a.image, a.old_image, errs):
-            die("delta proof failed: " + "; ".join(errs[:8]))
-        print("delta proof OK: no MediaTek / XGIMI byte in the payload")
-        scanned = "clean-delta"
-    if info["variant"] != scanned:
-        die(f"ota.json says variant {info['variant']}, but --image scans as {scanned}: not signing")
-    if scanned == "private" and not a.private:
-        die("PRIVATE image (MediaTek / XGIMI files found in --image): sign it only with --private, never for a release")
-    if scanned == "public" and a.private:
-        die("--private given, but --image is clean (public): sign it without --private")
+    need_clean(a.image)
     payload = os.path.join(a.dir, "payload.unsigned.bin")
     if not os.path.isfile(payload):
         die(f"copy {payload} from the build computer first: the hashes are recomputed here, never taken on trust")

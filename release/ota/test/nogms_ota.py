@@ -92,7 +92,7 @@ def main():
 
         def unsigned(new, old):
             a = type("A", (), dict(new=new, old=old, version="1.0.1", timestamp=1, super_group="main=1",
-                                   out=os.path.join(td, "out"), threads=1, xor=False, private=False, clean_delta=False))
+                                   out=os.path.join(td, "out"), threads=1, xor=False))
             mo.cmd_unsigned(a)
         expect("make_ota: delta nogms <- gms", dies(unsigned, ng, gm), True, "never crosses variants or editions")
         expect("make_ota: delta gms <- nogms", dies(unsigned, gm, ng), True, "never crosses variants or editions")

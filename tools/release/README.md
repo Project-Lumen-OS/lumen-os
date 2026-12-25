@@ -127,8 +127,8 @@ Every model has its own stable channel beside its beta, and moving a build from 
 
 The Latest flag is no model's and nothing new reads it: Lumen OS images read their model's channel tag, the
 Installer reads its catalog, the site the catalog and the release list (`releases/latest` of the lumen-installer
-repository is the Lumen OS Live app's own, a different repository). `check_release.py` notes a Latest without the
-legacy Z9X file and checks the copy when it is there.
+repository is the Lumen OS Live app's own, a different repository). What is out is held to its signatures again by
+`publish.sh CODENAME VERSION KIT --dry-run`, which changes nothing.
 
 ## Deltas (incremental updates)
 

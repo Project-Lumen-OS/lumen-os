@@ -3,7 +3,7 @@
 """verify_manifest.py: check an update manifest exactly like the updater does (public certificate only). One program
 for every update_engine model (tools/release/README.md).
 
-    verify_manifest.py update-<channel>.json [--sig FILE] [--cert PEM|otacerts.zip] [--zips DIR] [--delta-only]
+    verify_manifest.py update-<channel>.json [--sig FILE] [--cert PEM|otacerts.zip] [--zips DIR]
                                                                                          the Z9X (no ota.conf)
     verify_manifest.py --device CODENAME [--root DIR] update-<channel>.json [--sig FILE] [--cert PEM|otacerts.zip]
                        [--zips DIR]                                      a model with the table [ota]
@@ -13,9 +13,8 @@ whose FIRST entry is used, as the updater's Trust does), the schema fields the u
 update-<channel>.json, a full package, a delta with from_build_id, and with --zips every package of the manifest
 present in DIR (no silent skip): its sha256 and the payload at payload_offset.
 The Z9X: certificate keys/public/ota.x509.pem ($LUMEN_RELEASE_CERTS), device z9x. Fails on any PRIVATE
-package (make_ota.py --private): by URL name, and with --zips by the lumen-variant=private marker in the zip's
-META-INF/com/android/metadata. --delta-only accepts a manifest without a full package (a release of clean deltas,
-make_ota.py --clean-delta). With --zips every package's lumen-edition (make_ota.py) must be the channel's edition
+package: by URL name, and with --zips by the lumen-variant=private marker in the zip's
+META-INF/com/android/metadata. With --zips every package's lumen-edition (make_ota.py) must be the channel's edition
 (nogms for a channel ending in -nogms, and for the no-Google edition's beta channel public-beta, whose package URLs
 must be on the pre-release z9x-<version>, version x.y.z or x.y.z-betaN; a -betaN version only in public-beta).
 A --device model: certificate devices/<codename>/certs/ota.x509.pem; device = the ota.conf wire_id, channel = a
@@ -94,7 +93,7 @@ def payload_at(z, p, errs):
 
 
 # ------------------------------------------------------------------ the Z9X (no ota.conf)
-def z9x_check(manifest, sig, cert, zips=None, delta_only=False):
+def z9x_check(manifest, sig, cert, zips=None):
     """-> (errors, manifest dict)."""
     errs = []
     if not signature_ok(manifest, sig, cert):
@@ -120,8 +119,8 @@ def z9x_check(manifest, sig, cert, zips=None, delta_only=False):
                     errs.append(f"package {p.get(k)}: a beta package is on the pre-release z9x-{m.get('version')}")
     if not m.get("packages"):
         errs.append("no package")
-    elif not any(p.get("type") == "full" for p in m.get("packages", [])) and not delta_only:
-        errs.append("no full package (--delta-only for a release of clean deltas)")
+    elif not any(p.get("type") == "full" for p in m.get("packages", [])):
+        errs.append("no full package")
     for p in m.get("packages", []):
         for k in PKG:
             if k not in p:
@@ -239,8 +238,6 @@ def main(argv):
                     help="default devices/<codename>/certs/ota.x509.pem (--device) or keys/public/"
                     "ota.x509.pem; or an otacerts.zip")
     ap.add_argument("--zips")
-    if not dev_mode:
-        ap.add_argument("--delta-only", action="store_true", help="no full package expected (clean deltas only)")
     a = ap.parse_args(argv)
     if dev_mode:
         try:
@@ -251,7 +248,7 @@ def main(argv):
             return 1
         errs, m = check(dev, a.manifest, a.sig or a.manifest + ".sig", a.cert or ota_conf.tree_cert(dev), a.zips)
     else:
-        errs, m = z9x_check(a.manifest, a.sig or a.manifest + ".sig", a.cert, a.zips, a.delta_only)
+        errs, m = z9x_check(a.manifest, a.sig or a.manifest + ".sig", a.cert, a.zips)
     for e in errs:
         print("ERROR " + e)
     print("FAILED" if errs else f"OK {m.get('version')} ({m.get('build_id')}), {len(m.get('packages', []))} packages")

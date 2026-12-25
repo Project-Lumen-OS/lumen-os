@@ -1,21 +1,21 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # ota_tools_test.sh: host test of release/ota (make_ota, sign_payload, make_manifest, verify_manifest,
-# make_otacerts, check_release, ota_conf) and of the separation from the Z9X tools (the design notes,
+# make_otacerts, ota_conf) and of the separation from the Z9X tools (the design notes,
 # step S6):
 #
 #   bash tools/devices/test/ota_tools_test.sh                 every case, a stub delta_generator
 #   DELTA_GENERATOR=$(python3 -B release/ota/ota_conf.py tool delta_generator) bash tools/devices/test/ota_tools_test.sh
 #                                                             the payload cases with the real delta_generator
 #
-# The groups run in order and build on each other (payload_ makes the packages that manifest_, cross_ and release_
-# use), so there is no case filter.
+# The groups run in order and build on each other (payload_ makes the packages that manifest_ and cross_ use), so there
+# is no case filter.
 # Needs mkfs.erofs and dump.erofs (Homebrew erofs-utils, or the build host's), openssl and python3. Tiny erofs
 # images stand in for the system images (a scanner of the test, which knows an HB image by its device, stands in for the check of a public image). Everything happens
 # in a temp dir: a scratch tree (its tools/ link to this tree's, its own registry copies and certificates), a scratch
 # HOME whose ~/.lumen-keys holds THROWAWAY keys made here (a fake Z9X set and a fake device set; the real keys are
-# never read), a stub delta_generator unless DELTA_GENERATOR is given, and a mocked gh. Nothing outside the temp
-# dir is written, nothing is uploaded, no projector is contacted. Exit 0 only when every case passes.
+# never read), a stub delta_generator unless DELTA_GENERATOR is given. Nothing outside the temp
+# dir is written, no projector is contacted. Exit 0 only when every case passes.
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
 . "$G/tools/devices/descriptor.sh"   # a table of a model as a file
@@ -707,209 +707,6 @@ import json; json.dump({'schema': 1, 'device': 'z9x', 'channel': 'public-nogms',
     env DELTA_GENERATOR="$WORK/bin/delta_generator" PATH="$WORK/bin:$PATH" python3 -B "$G/release/ota/make_ota.py" finish \
     --out "$D" --cert "$HBK/ota.x509.pem"
   ls "$D"/*-ota.zip > /dev/null 2>&1 && bad "release/ota/make_ota.py finish made a package" || ok "release/ota/make_ota.py finish made no package"
-fi
-
-if want release_; then
-  # a mocked GitHub: releases of a fixture folder, served the way gh api / gh release download answer
-  GF=$WORK/gh; mkdir -p "$GF/v1.0.7" "$GF/z9x-hb" "$GF/z9x-hb-1.0.8-beta1"
-  cp "$WORK/zm/update-public-nogms.json" "$WORK/zm/update-public-nogms.json.sig" "$GF/v1.0.7/"
-  cp "$M/update-hb-nogms.json" "$M/update-hb-nogms.json.sig" "$M/update-hb-test.json" "$M/update-hb-test.json.sig" "$GF/z9x-hb/"
-  cp "$WORK/zips"/* "$GF/z9x-hb-1.0.8-beta1/"
-  cat > "$WORK/bin/gh" << 'EOF'
-#!/usr/bin/env python3
-# mocked gh: GH_FIXTURE/<tag>/<asset files>, GH_FIXTURE/meta.json {tag: {prerelease, draft}, "latest": tag}
-import json, os, shutil, sys
-F = os.environ["GH_FIXTURE"]
-open(os.path.join(F, "calls.log"), "a").write(" ".join(sys.argv[1:]) + "\n")
-meta = json.load(open(os.path.join(F, "meta.json")))
-def rel(t):
-    d = os.path.join(F, t)
-    return {"tag_name": t, "prerelease": meta[t]["prerelease"], "draft": meta[t].get("draft", False),
-            "assets": [{"name": n, "size": os.path.getsize(os.path.join(d, n))} for n in sorted(os.listdir(d))]}
-a = sys.argv[1:]
-if a[:1] == ["api"]:
-    path = [x for x in a[1:] if x.startswith("repos/")][0]
-    if not path.startswith("repos/Project-Lumen-OS/lumen-os/"): sys.exit("gh: unknown repo")
-    if path.endswith("/releases/latest"):
-        print(json.dumps(rel(meta["latest"])))
-    elif "/releases?" in path and "--paginate" in a:
-        for t in sorted(k for k in meta if k != "latest"):
-            print(json.dumps(rel(t)))
-    else: sys.exit("gh: unknown api call")
-elif a[:2] == ["release", "download"]:
-    tag, d = a[2], a[a.index("--dir") + 1]
-    if a[a.index("--repo") + 1] != "Project-Lumen-OS/lumen-os": sys.exit("gh: unknown repo")
-    pats = [a[i + 1] for i, x in enumerate(a) if x == "--pattern"]
-    for p in pats:
-        if not os.path.isfile(os.path.join(F, tag, p)): sys.exit("gh: no asset %s on %s" % (p, tag))
-        shutil.copy(os.path.join(F, tag, p), d)
-else:
-    sys.exit("gh: the audit never calls gh " + " ".join(a[:2]))
-EOF
-  chmod 755 "$WORK/bin/gh"
-  export GH_FIXTURE=$GF
-  meta() { py -c "import json,sys; json.dump(json.loads(sys.argv[1]), open('$GF/meta.json', 'w'))" "$1"; }
-  GOOD='{"latest": "v1.0.7", "v1.0.7": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": true}}'
-  cr() { env GH="$WORK/bin/gh" python3 -B "$OTA/check_release.py" --device $DEV --root "$FX"; }
-  meta "$GOOD"
-  expect 0 "check_release: the good state passes" cr
-  has "$OUT" "releases/latest = v1.0.7" "check_release: latest is v1.0.7"
-  has "$OUT" "releases/latest/update-public-nogms.json verifies with keys/public/ota.x509.pem" \
-    "check_release: the legacy file on Latest (Z9X images up to 1.0.7) checked"
-  has "$OUT" "z9x-hb/update-hb-nogms.json: hb-nogms 1.0.8-beta1 (1000801)" "check_release: the hb manifest checked"
-  grep -qE "release (upload|create|delete|edit)" "$GF/calls.log" && bad "check_release called a writing gh command" \
-    || ok "check_release made only read calls (api, release download)"
-  meta '{"latest": "z9x-hb-1.0.8-beta1", "v1.0.7": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": false}}'
-  expect 0 "check_release: another model's stable release as Latest is fine (no model is pinned as Latest)" cr
-  has "$OUT" "releases/latest z9x-hb-1.0.8-beta1 carries no update-public-nogms.json" \
-    "check_release: a Latest without the legacy file is a note for the Z9X images up to 1.0.7"
-  meta '{"latest": "z9x-hb-1.0.8-beta1", "v1.0.7": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": true}}'
-  refuse "check_release: a pre-release as Latest is red" "Latest is always a published normal release" cr
-  meta '{"latest": "v1.0.7", "v1.0.7": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": false}}'
-  expect 0 "check_release: a version release that is a normal release (not Latest) is fine" cr
-  meta '{"latest": "v1.0.7", "v1.0.7": {"prerelease": false}, "z9x-hb": {"prerelease": false}, "z9x-hb-1.0.8-beta1": {"prerelease": true}}'
-  refuse "check_release: the manifest tag z9x-hb not a pre-release is red" "always a published pre-release" cr
-  meta '{"latest": "v1.0.7", "v1.0.7": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": true, "draft": true}}'
-  refuse "check_release: a draft version release is red" "is never a draft" cr
-  meta "$GOOD"
-  cp "$GF/v1.0.7/update-public-nogms.json" "$GF/z9x-hb/update-public-nogms.json"
-  refuse "check_release: a Z9X manifest name on the z9x-hb tag is red" "Z9X manifest name" cr
-  rm "$GF/z9x-hb/update-public-nogms.json"
-  mv "$GF/z9x-hb-1.0.8-beta1/lumen-os-hb-1.0.8-beta1-nogms-full-ota.zip" "$WORK/held.zip"
-  refuse "check_release: a package missing from its version tag is red" "is not an asset of z9x-hb-1.0.8-beta1" cr
-  mv "$WORK/held.zip" "$GF/z9x-hb-1.0.8-beta1/lumen-os-hb-1.0.8-beta1-nogms-full-ota.zip"
-  cp "$GF/z9x-hb/update-hb-nogms.json" "$WORK/held.json"; sed 's/"test build"/"test buiLd"/' "$WORK/held.json" > "$GF/z9x-hb/update-hb-nogms.json"
-  refuse "check_release: a changed hb manifest is red" "signature does not verify" cr
-  mv "$WORK/held.json" "$GF/z9x-hb/update-hb-nogms.json"
-  mv "$GF/z9x-hb/update-hb-test.json.sig" "$WORK/held.sig"
-  refuse "check_release: a manifest without .sig is red" "has no .sig" cr
-  mv "$WORK/held.sig" "$GF/z9x-hb/update-hb-test.json.sig"
-  cp "$GF/v1.0.7/update-public-nogms.json.sig" "$WORK/held.sig"
-  openssl dgst -sha256 -keyform DER -sign "$HBK/ota.pk8" -out "$GF/v1.0.7/update-public-nogms.json.sig" "$GF/v1.0.7/update-public-nogms.json"
-  refuse "check_release: the Latest Z9X manifest signed with the HB key is red" "does not verify with keys/public/ota.x509.pem" cr
-  mv "$WORK/held.sig" "$GF/v1.0.7/update-public-nogms.json.sig"
-  echo x > "$GF/z9x-hb/notes.txt"
-  refuse "check_release: another asset on the z9x-hb tag is red" "asset notes.txt" cr
-  rm "$GF/z9x-hb/notes.txt"
-  expect 0 "check_release: green again after every change was undone" cr
-  # the Z9X update channel (images from 1.0.8 on): Latest z9x-1.0.8 and the fixed pre-release z9x carry the same
-  # signed manifest, whose packages are assets of z9x-1.0.8
-  mkdir -p "$GF/z9x-1.0.8" "$GF/z9x"
-  printf '0123456789' > "$GF/z9x-1.0.8/lumen-os-1.0.8-nogms-full-ota.zip"
-  printf 'meta' > "$GF/z9x-1.0.8/lumen-os-1.0.8-nogms-full-payload_metadata.bin"
-  py -c "
-import json; b = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-1.0.8/'
-json.dump({'schema': 1, 'device': 'z9x', 'channel': 'public-nogms', 'version': '1.0.8', 'version_code': 10010,
-  'build_id': 'lumen-1.0.8-20261105anp', 'build_utc': 1, 'requires': {}, 'changelog': {'en': 'x'}, 'packages': [{'type': 'full',
-  'url': b + 'lumen-os-1.0.8-nogms-full-ota.zip', 'size': 10, 'sha256': '0' * 64, 'payload_offset': 1, 'payload_size': 1,
-  'metadata_url': b + 'lumen-os-1.0.8-nogms-full-payload_metadata.bin', 'metadata_size': 4, 'payload_properties': []}]},
-  open('$GF/z9x/update-public-nogms.json', 'w'), indent=2)"
-  openssl dgst -sha256 -keyform DER -sign "$Z9K/ota.pk8" -out "$GF/z9x/update-public-nogms.json.sig" "$GF/z9x/update-public-nogms.json"
-  cp "$GF/z9x/update-public-nogms.json" "$GF/z9x/update-public-nogms.json.sig" "$GF/z9x-1.0.8/"
-  ZGOOD='{"latest": "z9x-1.0.8", "v1.0.7": {"prerelease": false}, "z9x-1.0.8": {"prerelease": false}, "z9x": {"prerelease": true}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": true}}'
-  meta "$ZGOOD"
-  expect 0 "check_release: Latest z9x-1.0.8 with the channel z9x passes" cr
-  has "$OUT" "releases/latest = z9x-1.0.8" "check_release: z9x-1.0.8 is accepted as Latest"
-  has "$OUT" "Z9X channel: z9x/update-public-nogms.json verifies" "check_release: the z9x channel manifest checked"
-  has "$OUT" "releases/latest z9x-1.0.8 carries the same update-public-nogms.json" "check_release: Latest carries the channel manifest"
-  meta '{"latest": "z9x-1.0.8", "v1.0.7": {"prerelease": false}, "z9x-1.0.8": {"prerelease": false}, "z9x": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": true}}'
-  refuse "check_release: the channel z9x not a pre-release is red" "the Z9X channel is always a published pre-release" cr
-  meta '{"latest": "z9x-1.0.8", "v1.0.7": {"prerelease": false}, "z9x-1.0.8": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": true}}'
-  refuse "check_release: Latest z9x-1.0.8 without the channel z9x is red" "no z9x release, but Latest is z9x-1.0.8" cr
-  meta '{"latest": "z9x", "v1.0.7": {"prerelease": false}, "z9x-1.0.8": {"prerelease": false}, "z9x": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": true}}'
-  refuse "check_release: the channel z9x as Latest is red" "the Z9X channel is always a published pre-release" cr
-  meta "$ZGOOD"
-  echo x > "$GF/z9x/lumen-os-1.0.8-nogms-full-ota.zip"
-  refuse "check_release: a package on the channel z9x is red" "asset lumen-os-1.0.8-nogms-full-ota.zip is not update-public-nogms.json" cr
-  rm "$GF/z9x/lumen-os-1.0.8-nogms-full-ota.zip"
-  cp "$WORK/zm/update-public-nogms.json" "$WORK/zm/update-public-nogms.json.sig" "$GF/z9x-1.0.8/"
-  refuse "check_release: Latest's manifest differing from the channel's is red" "differs from z9x/update-public-nogms.json" cr
-  cp "$GF/z9x/update-public-nogms.json" "$GF/z9x/update-public-nogms.json.sig" "$GF/z9x-1.0.8/"
-  mv "$GF/z9x-1.0.8/lumen-os-1.0.8-nogms-full-payload_metadata.bin" "$WORK/held.bin"
-  refuse "check_release: a side-car missing from z9x-1.0.8 is red" "is not an asset of z9x-1.0.8" cr
-  mv "$WORK/held.bin" "$GF/z9x-1.0.8/lumen-os-1.0.8-nogms-full-payload_metadata.bin"
-  cp "$GF/z9x/update-public-nogms.json.sig" "$WORK/held.sig"
-  openssl dgst -sha256 -keyform DER -sign "$HBK/ota.pk8" -out "$GF/z9x/update-public-nogms.json.sig" "$GF/z9x/update-public-nogms.json"
-  refuse "check_release: the channel manifest signed with the HB key is red" "z9x/update-public-nogms.json does not verify" cr
-  mv "$WORK/held.sig" "$GF/z9x/update-public-nogms.json.sig"
-  expect 0 "check_release: the z9x channel green again" cr
-  mkdir -p "$GF/z9x-1.0.8-beta1"; cp "$GF/v1.0.7"/update-public-nogms.json* "$GF/z9x-1.0.8-beta1/"
-  meta '{"latest": "z9x-1.0.8-beta1", "v1.0.7": {"prerelease": false}, "z9x-1.0.8-beta1": {"prerelease": false}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": true}}'
-  expect 0 "check_release: a Z9X beta promoted to stable as Latest, with the legacy file, is fine" cr
-  has "$OUT" "releases/latest/update-public-nogms.json verifies" "check_release: its legacy file checked"
-  rm "$GF/z9x-1.0.8-beta1/update-public-nogms.json.sig"
-  refuse "check_release: a legacy file on Latest without its .sig is red" "has update-public-nogms.json without its pair" cr
-  rm -r "$GF/z9x-1.0.8-beta1"
-  meta "$GOOD"
-  R=$WORK/rel_closed; mktree "$R"; printf '# no runs yet\n' > "$R/devices/$DEV/install/OTA_RESULTS.tsv"
-  crc() { env GH="$WORK/bin/gh" python3 -B "$OTA/check_release.py" --device $DEV --root "$R"; }
-  refuse "check_release: hb-nogms on the z9x-hb tag before T7 passed is red" "update-hb-nogms.json (or its .sig) is on the tag" crc
-  mv "$GF/z9x-hb/update-hb-nogms.json" "$WORK/held.json"
-  refuse "check_release: a lone hb-nogms .sig before T7 passed is red" "update-hb-nogms.json (or its .sig) is on the tag" crc
-  mv "$GF/z9x-hb/update-hb-nogms.json.sig" "$WORK/held.sig"
-  expect 0 "check_release: only hb-test on the z9x-hb tag before T7 is green" crc
-  mv "$WORK/held.json" "$GF/z9x-hb/update-hb-nogms.json"; mv "$WORK/held.sig" "$GF/z9x-hb/update-hb-nogms.json.sig"
-  expect 0 "check_release: green again in the tree with T7 passed" cr
-  # the Z9X beta channel (Beta updates switch): update-public-beta.json beside the stable manifest on the tag z9x,
-  # packages on the pre-release z9x-<version>, a beta version x.y.z-betaN (the updater reads both, offers the higher)
-  meta "$ZGOOD"
-  expect 0 "check_release: the z9x channel without a beta passes" cr
-  has "$OUT" "Z9X beta channel: not published" "check_release: no Z9X beta manifest is fine"
-  BV=1.0.10-beta1
-  mkdir -p "$GF/z9x-$BV"
-  printf 'zip-bytes\n' > "$GF/z9x-$BV/lumen-os-$BV-nogms-full-ota.zip"
-  printf 'meta\n' > "$GF/z9x-$BV/lumen-os-$BV-nogms-full-payload_metadata.bin"
-  zbeta() {   # $1 channel, $2 the key that signs, $3 the version (default $BV)
-    py -c "
-import json; v = '${3:-$BV}'; b = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-' + v + '/'
-json.dump({'schema': 1, 'device': 'z9x', 'channel': '$1', 'version': v, 'version_code': 10012,
-  'build_id': 'lumen-1.0.10-x', 'build_utc': 1, 'requires': {}, 'changelog': {'en': 'x'}, 'packages': [{'type': 'full',
-  'url': b + 'lumen-os-$BV-nogms-full-ota.zip', 'size': 10, 'sha256': '0' * 64, 'payload_offset': 1,
-  'payload_size': 1, 'metadata_url': b + 'lumen-os-$BV-nogms-full-payload_metadata.bin', 'metadata_size': 5,
-  'payload_properties': []}]}, open('$GF/z9x/update-public-beta.json', 'w'), indent=2)"
-    openssl dgst -sha256 -keyform DER -sign "$2/ota.pk8" -out "$GF/z9x/update-public-beta.json.sig" "$GF/z9x/update-public-beta.json"
-  }
-  zbeta public-beta "$Z9K"
-  ZB='"latest": "z9x-1.0.8", "v1.0.7": {"prerelease": false}, "z9x-1.0.8": {"prerelease": false}, "z9x": {"prerelease": true}, "z9x-hb": {"prerelease": true}, "z9x-hb-1.0.8-beta1": {"prerelease": true}'
-  BETA="{$ZB, \"z9x-$BV\": {\"prerelease\": true}}"
-  meta "$BETA"
-  expect 0 "check_release: a good Z9X beta channel passes" cr
-  has "$OUT" "Z9X beta channel: z9x/update-public-beta.json verifies" "check_release: the Z9X beta manifest checked"
-  has "$OUT" "Z9X channel: z9x/update-public-nogms.json verifies" "check_release: the stable manifest beside it checked"
-  meta "{$ZB, \"z9x-$BV\": {\"prerelease\": false}}"
-  expect 0 "check_release: z9x-$BV promoted to a normal release is fine" cr
-  has "$OUT" "z9x-$BV: a normal release (a beta promoted to stable)" "check_release: a promoted Z9X beta is noted"
-  meta "{$ZB, \"z9x-$BV\": {\"prerelease\": true, \"draft\": true}}"
-  refuse "check_release: z9x-$BV as a draft is red" "z9x-$BV: a draft" cr
-  meta "{$(printf '%s' "$ZB" | sed 's/"latest": "z9x-1.0.8"/"latest": "z9x-'$BV'"/'), \"z9x-$BV\": {\"prerelease\": false}}"
-  expect 0 "check_release: z9x-$BV as Latest is fine (no model is pinned as Latest)" cr
-  has "$OUT" "releases/latest z9x-$BV carries no update-public-nogms.json" "check_release: z9x-$BV as Latest noted"
-  meta "$ZGOOD"
-  refuse "check_release: a Z9X beta without its package release is red" "has no release z9x-$BV" cr
-  meta "$BETA"
-  mv "$GF/z9x/update-public-beta.json.sig" "$WORK/held.sig"
-  refuse "check_release: a Z9X beta manifest without .sig is red" "update-public-beta.json without update-public-beta.json.sig" cr
-  mv "$WORK/held.sig" "$GF/z9x/update-public-beta.json.sig"
-  zbeta public-beta "$HBK"
-  refuse "check_release: a Z9X beta manifest signed with the HB key is red" "z9x/update-public-beta.json does not verify" cr
-  zbeta public-nogms "$Z9K"
-  refuse "check_release: a stable channel in the beta file is red" "not the Z9X beta's" cr
-  zbeta public-beta "$Z9K" 1.0.10-rc1
-  refuse "check_release: a beta version outside the scheme is red" "is not x.y.z or x.y.z-betaN" cr
-  zbeta public-beta "$Z9K"
-  printf 'longer zip\n' > "$GF/z9x-$BV/lumen-os-$BV-nogms-full-ota.zip"
-  refuse "check_release: a beta package of another size is red" "the manifest says 10" cr
-  printf 'zip-bytes\n' > "$GF/z9x-$BV/lumen-os-$BV-nogms-full-ota.zip"
-  expect 0 "check_release: green again with the Z9X beta channel" cr
-  echo x > "$GF/z9x/notes.txt"
-  refuse "check_release: another asset on the tag z9x is red" "asset notes.txt is not update-public-nogms.json" cr
-  rm "$GF/z9x/notes.txt"
-  cp "$GF/z9x/update-public-beta.json" "$GF/z9x-hb/"
-  refuse "check_release: the Z9X beta manifest on the z9x-hb tag is red" "Z9X manifest name" cr
-  rm "$GF/z9x-hb/update-public-beta.json"
-  expect 0 "check_release: green at the end of the Z9X beta cases" cr
-  rm -r "$GF/z9x-$BV" "$GF/z9x/update-public-beta.json" "$GF/z9x/update-public-beta.json.sig"
-  meta "$GOOD"
 fi
 
 echo "ota_tools_test: $PASS passed, $FAIL failed (delta_generator $DGKIND)"
