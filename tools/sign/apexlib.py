@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""apexlib.py: shared, key-free helpers for the Lumen OS APEX re-signing (both computers).
+"""apexlib.py: what an APEX module is made of, for sign_order.py. Nothing here opens a private key by itself.
 
-Used by apex_sign.py (signing computer, holds the keys), apex_laptop.py (build computer, never sees a key) and
-sign_tar.py --verify / check_image.py (both machines). Nothing here reads a private key.
-
-  avbtool          tools/sign/third_party/avbtool.py (sha256-pinned copy of AOSP avbtool 1.3.0)
-  ApexManifest     minimal protobuf reader for apex_manifest.pb (system/apex/proto/apex_manifest.proto)
-  read_apex        container facts: kind (apex / capex), entries, the uncompressed APEX bytes
-  avb_info         `avbtool info_image` of a payload, parsed
-  zip_data_offsets local-header data offset of every zip entry (4 KiB alignment checks)
-  verify_signed_apex  every container / payload check that needs only PUBLIC Lumen keys
+  avbtool             tools/sign/third_party/avbtool.py (sha256-pinned copy of AOSP avbtool 1.3.0)
+  manifest_facts      a minimal protobuf reader for apex_manifest.pb (system/apex/proto/apex_manifest.proto)
+  read_apex           container facts: kind (apex / capex), entries, the uncompressed APEX bytes
+  avb_info            `avbtool info_image` of a payload, parsed
+  rdump               every file of a payload, by debugfs
+  rebuild_zip         a container with other bytes for some of its entries
+  sign_container      its signature, as AOSP makes the one of a module
+  verify_signed_apex  every check of a signed module that needs only public keys
 """
-import binascii
 import hashlib
 import io
 import os
@@ -20,7 +18,6 @@ import re
 import struct
 import subprocess
 import sys
-import tempfile
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,30 +39,19 @@ def sha256_bytes(b):
     return hashlib.sha256(b).hexdigest()
 
 
-def sha256_file(p, limit=None):
+def sha256_file(p):
     h = hashlib.sha256()
-    left = limit
     with open(p, "rb") as f:
-        while True:
-            n = 1 << 20 if left is None else min(1 << 20, left)
-            if n == 0:
-                break
-            b = f.read(n)
-            if not b:
-                break
+        for b in iter(lambda: f.read(1 << 20), b""):
             h.update(b)
-            if left is not None:
-                left -= len(b)
     return h.hexdigest()
 
 
-def module_of(member):
-    """system/apex/com.android.art.capex -> com.android.art"""
-    b = os.path.basename(member)
-    for ext in (".capex", ".apex"):
-        if b.endswith(ext):
-            return b[: -len(ext)]
-    raise ApexError(f"{member}: not an APEX file name")
+def run(cmd, env=None):
+    r = subprocess.run(cmd, capture_output=True, text=True, env=env)
+    if r.returncode != 0:
+        raise ApexError(" ".join(cmd) + "\n" + r.stdout[-3000:] + r.stderr[-3000:])
+    return r.stdout
 
 
 # ------------------------------------------------------------------ avbtool
@@ -123,12 +109,23 @@ def avb_verify(img, pubkey_pem):
     return r.returncode == 0, (r.stdout + r.stderr).strip()
 
 
-def avb_root_digest(img):
-    r = run_avb(["print_partition_digests", "--image", img])
-    m = re.search(r":\s*([0-9a-f]+)\s*$", r.stdout.strip())
-    if not m:
-        raise ApexError(f"{img}: no partition digest: {r.stdout}")
-    return m.group(1)
+# ------------------------------------------------------------------ the file system of a payload
+def rdump(debugfs, img, dest):
+    """Every file and folder of the payload img in the new folder dest. -> {"/path": sha256, or "link:" + target}"""
+    os.makedirs(dest)
+    run([debugfs, "-R", f'rdump / "{dest}"', img])
+    if not os.path.isfile(os.path.join(dest, MANIFEST)):
+        raise ApexError(f"debugfs rdump of {img} failed (no {MANIFEST})")
+    out = {}
+    for d, dirs, files in os.walk(dest):
+        for n in files + [x for x in dirs if os.path.islink(os.path.join(d, x))]:
+            p = os.path.join(d, n)
+            rel = "/" + os.path.relpath(p, dest)
+            if os.path.islink(p):
+                out[rel] = "link:" + os.readlink(p)
+            elif os.path.isfile(p):
+                out[rel] = sha256_file(p)
+    return out
 
 
 # ------------------------------------------------------------------ protobuf (apex_manifest.pb)
@@ -229,9 +226,38 @@ def entries_except(z, skip):
             for i in z.infolist() if i.filename not in skip and not i.filename.startswith("META-INF/")]
 
 
-def pem_to_der(b):
-    m = re.search(rb"-----BEGIN CERTIFICATE-----(.*?)-----END CERTIFICATE-----", b, re.S)
-    return binascii.a2b_base64(b"".join(m.group(1).split())) if m else b""
+def same_entries(a, b, skip):
+    return entries_except(a, skip) == entries_except(b, skip)
+
+
+def rebuild_zip(src_zip, out_path, replace):
+    """Copy every entry of src_zip in its order (same name, compression, date, attributes) except
+    META-INF/*; entries named in replace get the new bytes."""
+    with zipfile.ZipFile(out_path, "w", allowZip64=True) as dst:
+        for i in src_zip.infolist():
+            if i.filename.startswith("META-INF/"):
+                continue
+            zi = zipfile.ZipInfo(i.filename, i.date_time)
+            zi.compress_type = i.compress_type
+            zi.external_attr = i.external_attr
+            zi.create_system = i.create_system
+            data = replace[i.filename] if i.filename in replace else src_zip.read(i.filename)
+            dst.writestr(zi, data)
+    missing = set(replace) - set(src_zip.namelist())
+    if missing:
+        raise ApexError(f"entries to replace not in the container: {sorted(missing)}")
+
+
+def sign_container(unsigned, out, pk8, pem, zipalign, apksigner, env):
+    """zipalign 4096 (stored entries, the payload above all, on 4 KiB) + apksigner v1/v2/v3 with the
+    file size padded to 4 KiB, as AOSP's signapk -a 4096 --align-file-size for APEX containers."""
+    aligned = out + ".aligned"
+    run([zipalign, "-f", "4096", unsigned, aligned])
+    run([apksigner, "sign", "--key", pk8, "--cert", pem,
+         "--alignment-preserved", "true", "--align-file-size",
+         "--v1-signing-enabled", "true", "--v2-signing-enabled", "true", "--v3-signing-enabled", "true",
+         "--v4-signing-enabled", "false", "--out", out, aligned], env)
+    os.unlink(aligned)
 
 
 def debugfs_cat(debugfs, img, path):
@@ -241,104 +267,63 @@ def debugfs_cat(debugfs, img, path):
     return r.stdout
 
 
-def public_apex_key(pubdir, module):
-    """Public Lumen keys of one APEX module: container cert + payload public key (no private key)."""
-    c = os.path.join(pubdir, module + ".x509.pem")
-    a = os.path.join(pubdir, module + ".avbpubkey")
-    p = os.path.join(pubdir, module + ".pubkey.pem")
-    for f in (c, a, p):
-        if not os.path.isfile(f):
-            raise ApexError(f"missing public APEX key file {f} (tools/sign/gen_keys.sh)")
-    der = pem_to_der(open(c, "rb").read())
-    if not der:
-        raise ApexError(f"{c}: no certificate")
-    return {"module": module, "cert_pem": c, "cert_sha256": sha256_bytes(der), "avbpubkey": open(a, "rb").read(),
-            "pubkey_pem": p}
-
-
-def verify_signed_apex(path, member, pub, apksigner_certs, debugfs, work, expect_algorithm="SHA256_RSA4096"):
-    """Every check of a re-signed APEX that needs only public keys. apksigner_certs(path) ->
-    [(sha256, dn)] of the APK-style container signature (None if it does not verify).
-    Returns (errors, facts); a damaged file is an error, never an exception."""
-    errs, facts = [], {"member": member, "module": pub["module"]}
+def verify_signed_apex(path, member, pub, apksigner_certs, debugfs, work, expect_algorithm):
+    """Every check of a signed module that needs only public keys: pub has module, cert_sha256, avbpubkey and pubkey_pem, and
+    apksigner_certs(path) -> [(sha256, dn)] of the APK-style signature of a container, None if it does not verify.
+    -> the errors. A damaged file is one, never an exception."""
+    errs = []
     try:
-        return _verify_signed_apex(path, member, pub, apksigner_certs, debugfs, work, expect_algorithm, errs, facts)
+        _verify_signed_apex(path, member, pub, apksigner_certs, debugfs, work, expect_algorithm, errs)
     except (ApexError, zipfile.BadZipFile, KeyError, ValueError, OSError) as e:
         errs.append(f"{member}: unreadable or damaged APEX ({type(e).__name__}: {e})")
-        return errs, facts
+    return errs
 
 
-def _verify_signed_apex(path, member, pub, apksigner_certs, debugfs, work, expect_algorithm, errs, facts):
+def _verify_signed_apex(path, member, pub, apksigner_certs, debugfs, work, expect_algorithm, errs):
     data = open(path, "rb").read()
-    try:
-        a = read_apex(data)
-    except ApexError as e:
-        return [f"{member}: {e}"], facts
-    facts["kind"] = a["kind"]
+    a = read_apex(data)
     if len(data) % BLOCK:
         errs.append(f"{member}: file size {len(data)} is not a multiple of 4096")
     # container signature(s)
     s = apksigner_certs(path)
     if s is None or [d for d, _ in s] != [pub["cert_sha256"]]:
-        errs.append(f"{member}: container not signed (only) by the Lumen APEX cert {pub['module']}: {s}")
-    facts["container_cert"] = s[0][0] if s else "-"
-    facts["container_dn"] = s[0][1] if s else "-"
-    inner_path = path
+        errs.append(f"{member}: container not signed (only) by the certificate of {pub['module']}: {s}")
     if a["kind"] == "capex":
         inner_path = os.path.join(work, os.path.basename(path) + ".original.apex")
         open(inner_path, "wb").write(a["apex"])
         s2 = apksigner_certs(inner_path)
         if s2 is None or [d for d, _ in s2] != [pub["cert_sha256"]]:
-            errs.append(f"{member}: original_apex not signed (only) by the Lumen APEX cert: {s2}")
+            errs.append(f"{member}: original_apex not signed (only) by the certificate of {pub['module']}: {s2}")
+        os.unlink(inner_path)
         if a["outer"].read(PUBKEY) != pub["avbpubkey"]:
-            errs.append(f"{member}: capex apex_pubkey is not the Lumen payload key")
+            errs.append(f"{member}: capex apex_pubkey is not the payload key of {pub['module']}")
     z = a["inner"]
     if z.read(PUBKEY) != pub["avbpubkey"]:
-        errs.append(f"{member}: apex_pubkey is not the Lumen payload key of {pub['module']}")
+        errs.append(f"{member}: apex_pubkey is not the payload key of {pub['module']}")
     inner_man = manifest_facts(z.read(MANIFEST))
-    facts.update(name=inner_man["name"], version=inner_man["version"])
     if inner_man["name"] != pub["module"]:
         errs.append(f"{member}: manifest name {inner_man['name']!r} != module {pub['module']!r}")
-    pi = z.getinfo(PAYLOAD)
-    if pi.compress_type != zipfile.ZIP_STORED:
+    if z.getinfo(PAYLOAD).compress_type != zipfile.ZIP_STORED:
         errs.append(f"{member}: apex_payload.img is compressed")
     off = zip_data_offsets(a["apex"])[PAYLOAD]
     if off % BLOCK:
         errs.append(f"{member}: apex_payload.img data offset {off} is not 4 KiB aligned")
     img = os.path.join(work, os.path.basename(path) + ".payload.img")
     open(img, "wb").write(z.read(PAYLOAD))
-    try:
-        info = avb_info(img)
-    except ApexError as e:
-        errs.append(f"{member}: {e}")
-        return errs, facts
-    facts.update(algorithm=info["algorithm"], root_digest=info["root_digest"], salt=info["salt"],
-                 apex_key_prop=info["props"].get("apex.key", ""), payload_size=os.path.getsize(img),
-                 payload_key_sha256=sha256_bytes(pub["avbpubkey"]))
+    info = avb_info(img)
     if info["algorithm"] != expect_algorithm:
         errs.append(f"{member}: payload algorithm {info['algorithm']}, expected {expect_algorithm}")
     if hashlib.sha1(pub["avbpubkey"]).hexdigest() != info["pubkey_sha1"]:
-        errs.append(f"{member}: vbmeta public key sha1 {info['pubkey_sha1']} is not the Lumen payload key")
+        errs.append(f"{member}: vbmeta public key sha1 {info['pubkey_sha1']} is not the payload key of {pub['module']}")
     ok, out = avb_verify(img, pub["pubkey_pem"])
     if not ok:
         errs.append(f"{member}: avbtool verify_image --key {pub['module']}.pubkey.pem failed: {out[-300:]}")
     if a["kind"] == "capex":
         cm = manifest_facts(a["outer"].read(MANIFEST))
-        if cm["body"] != inner_man["body"] or cm["name"] != inner_man["name"] or cm["version"] != inner_man["version"]:
+        if any(cm[f] != inner_man[f] for f in ("body", "name", "version")):
             errs.append(f"{member}: capex manifest differs from its original_apex manifest")
         if cm["capex_digest"] != info["root_digest"]:
             errs.append(f"{member}: capexMetadata.originalApexDigest {cm['capex_digest']} != payload root digest {info['root_digest']}")
-    if debugfs:
-        try:
-            if debugfs_cat(debugfs, img, "/" + MANIFEST) != z.read(MANIFEST):
-                errs.append(f"{member}: apex_manifest.pb inside the payload differs from the container's")
-        except ApexError as e:
-            errs.append(f"{member}: {e}")
+    if debugfs_cat(debugfs, img, "/" + MANIFEST) != z.read(MANIFEST):
+        errs.append(f"{member}: apex_manifest.pb inside the payload differs from the container's")
     os.unlink(img)
-    if inner_path != path:
-        os.unlink(inner_path)
-    return errs, facts
-
-
-def tmpdir(prefix):
-    return tempfile.mkdtemp(prefix=prefix)

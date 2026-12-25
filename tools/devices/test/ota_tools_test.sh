@@ -663,7 +663,7 @@ assert z.read('ota_next.x509.pem') == open('$G/devices/$DEV/certs/ota_next.x509.
 fi
 
 if want cross_; then
-  # Z9X otacerts of the throwaway Z9X set, in the Z9X layout (tools/sign/sign_tar.py make_otacerts)
+  # Z9X otacerts of the throwaway Z9X set, in the Z9X layout
   py -c "
 import zipfile; z = zipfile.ZipFile('$WORK/z9x_oc.zip', 'w')
 for n in ('ota', 'ota_next'): z.writestr(zipfile.ZipInfo(n + '.x509.pem', (2009, 1, 1, 0, 0, 0)), open('$Z9K/' + n + '.x509.pem', 'rb').read())"

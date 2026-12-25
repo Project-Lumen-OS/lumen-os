@@ -102,7 +102,7 @@ dialogs), never as a side effect of a safety action.
     ./gradlew :eyeguard:check              # the windows, the notices and the whole app on Android 14 (Robolectric)
     ./gradlew app -Papp=LumenEyeGuard      # the package of the recipe (both halves and the modules), not signed
 
-It is not signed. A release signs it with the key of the model by `tools/sign/sign_apps.py` with the X50's own platform key (`{keys}/g0111`) and installed as
+It is not signed. A release signs it with the platform key of the model (`tools/sign/README.md`) and installs it as
 `/system/app/LumenEyeGuard/LumenEyeGuard.apk` (persistent needs the system partition), allowed in
 `devices/g0111/image/hal_apps.json` (HAL_APP: that path, the staged bytes, the g0111 signer, exactly the eight
 calls). In the X50 test image since t3; the cover since t9.

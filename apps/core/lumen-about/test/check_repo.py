@@ -11,8 +11,7 @@
   5. read only and data only: no command, no property or partition write, no reboot or recovery call, files written
      only into the app's own folder (the kept catalog), no model code, firmware version or official address written
      into the code (they come from the projector and the signed catalog);
-  6. the TvSettings fix is in the signers of every image (sign_device for HB, RS30, Titan, the X50 base signer, the
-     Play 6 signer, the Z9X recipe).
+  6. every chain of fixes for the base's TvSettings has the one of the About page.
     python3 apps/core/lumen-about/test/check_repo.py GSI_ROOT"""
 import glob
 import os
@@ -228,7 +227,7 @@ for meth, ret in (("insert", "null"), ("delete", "0"), ("update", "0"), ("query"
     if not m or m.group(1) != ret:
         fail("AboutProvider.%s must do nothing (return %s)" % (meth, ret))
 
-# 6. the TvSettings fix reaches every image
+# 6. the About fix is in every chain of the base's TvSettings (image-plan puts the chain into every image)
 pt = read(os.path.join(G, "tools/base_patch/patches.tsv"))
 tv = [r.split("\t") for r in pt.splitlines() if r and not r.startswith("#") and "/TvSettingsTwoPanel.apk\t" in r]
 outs = {r[4] for r in tv if len(r) > 4}
@@ -236,13 +235,6 @@ chains = [r for r in tv if len(r) > 4 and r[3] not in outs]   # one chain per ba
 about = [r for r in tv if r[1] == "tvsettings_about" and r[2] == "Lcom/android/tv/settings/about/AboutFragment;"]
 if not about or len(about) < len(chains):
     fail("patches.tsv: %d TvSettings chain(s) but %d tvsettings_about row(s)" % (len(chains), len(about)))
-for rel, needle in (("tools/devices/sign_device.py", "base_patch.patched_apk("),
-                    ("tools/sign/sign_play6.py", "base_patch.patched_apk("),
-                    # the Z9X on the arm64 source base: sign_tar.py --base-signed applies the fixes to the base file
-                    ("tools/sign/sign_tar.py", '"base_patch.py"), "apply"')):
-    p = os.path.join(G, rel)
-    if not os.path.isfile(p) or needle not in read(p):
-        fail("%s: the TvSettings fixes are not signed in (%s)" % (rel, needle))
 
 print("check_repo: %d layers, %d apps, %d failed" % (len(layers), len(apps), len(bad)))
 sys.exit(1 if bad else 0)

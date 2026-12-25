@@ -21,7 +21,6 @@ arch-video-plane	test	-	tools/arch/test/video_plane_test.py
 base-patch	test	-	tools/base_patch/test/run.sh
 base-patch-base-patch	test	-	tools/base_patch/test/base_patch_test.py
 base-patch-manifest	test	-	tools/base_patch/test/manifest_test.py
-base-patch-signer-hook	test	-	tools/base_patch/test/signer_hook_test.py
 brand-bootanim-check	test	-	tools/brand/test/bootanim_check_test.py
 brand-brand	test	python:PIL,python:numpy	tools/brand/test/brand_test.py
 cow-rules-parity	test	-	tools/devices/test/cow_rules_parity.py
@@ -156,7 +155,6 @@ modules-lumen-hdr-mt9681-guard	test	-	vendors/xgimi/modules/lumen-hdr-mt9681/tes
 modules-lumen-hdr-mt9681-kernel-client	test	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_test.sh
 modules-lumen-hdr-mt9681-kernel-client-mutate	mutants	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_mutate.sh
 modules-lumen-hdr-mt9681-kernel-host	test	python:imageio_ffmpeg	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/host_test.py
-nogms-check	test	-	release/ota/test/nogms_check.py
 nogms-ota	test	-	release/ota/test/nogms_ota.py
 overlays-framework-power-menu	test	-	apps/overlays/framework/test/power_menu_test.py
 overlays-packageinstaller	test	apps,sdk	apps/overlays/packageinstaller/test/run.sh
@@ -209,7 +207,6 @@ release-store-gate	test	-	tools/release/test/store_gate_test.py
 release-wave	test	-	tools/release/test/wave_test.py
 release-withdraw	test	-	tools/release/test/withdraw_test.py
 setup	test	headers,sdk	apps/setup/test/run.sh
-sign-apps	test	-	tools/sign/test/sign_apps_test.py
 sign-order	test	sdk,program:openssl	tools/sign/test/sign_order_test.py
 sign-order-module	test	sdk,program:openssl,env:LUMEN_APEX_TOOLS,env:LUMEN_MODULE_KEYS,env:LUMEN_MODULE	tools/sign/test/sign_order_module_test.py
 sign-order-mutate	mutants	sdk,program:openssl	tools/sign/test/sign_order_mutate.py

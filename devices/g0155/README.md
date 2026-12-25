@@ -16,7 +16,7 @@ Z9X and the X50), board mt5877 / mt9681, stock v1.1.42 (built 2026-10-07), VNDK 
 ## Image
 - Base: `image/BASE.md` (own arm32 LineageOS 21 build with uffd GC).
 - Recipe: `image-plan/layer/recipes/rs30.tsv`. What the image of this model gets, row by row: `image-plan/layer/plans/g0155.tsv`.
-- Signing: `tools/devices/sign_device.py g0155 all` (`image/sign.conf`).
+- Signing: the rows of `rs30` in `image-plan/layer/signing.tsv` (`tools/sign/README.md`).
 
 ## Apps
 LumenEyeGuard, LumenPowerOverlay (gear, its hold, projector keys and power), LumenProjector and LumenTvInput (org.lumen.tvinput,

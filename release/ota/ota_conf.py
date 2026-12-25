@@ -579,18 +579,25 @@ def pem_der(pem):
     return r.stdout
 
 
+def ota_key(folder):
+    """The key pair ota of a folder, as tools/sign/key_files.py asks it: outside of the tree, closed to others, the key that of its
+    certificate. OtaError if not."""
+    sys.path.insert(0, os.path.join(ROOT, "tools", "sign"))
+    import key_files  # noqa: E402
+    try:
+        key_files.check_folder(expand(folder))
+        return key_files.Key(expand(folder), "ota")
+    except key_files.Refused as e:
+        raise OtaError(str(e))
+
+
 def signing_key(dev, keys=None):
-    """{pem, pk8, sha256} of the device's OTA key: the registry's <keys_dir>/ota (or KEYS after the same refusals),
-    outside the tree, mode 700, pk8 mode 600 matching its certificate, which must be the tree's
-    devices/<codename>/certs/ota.x509.pem. Nothing is printed of the key."""
+    """The device's OTA key: the registry's <keys_dir>/ota (or KEYS after the same refusals), whose certificate must be the tree's
+    devices/<codename>/certs/ota.x509.pem."""
     kd = keys or dev["keys_ota"]
     refuse_keys(devices.load(dev["root"]), dev["codename"], kd)
-    sys.path.insert(0, os.path.join(ROOT, "tools", "sign"))
-    import sign_tar  # noqa: E402  (keys-dir checks, read only)
-    real = expand(kd)
-    sign_tar.check_keys_dir(real)
-    k = sign_tar.release_cert(real, "ota", "openssl", need_key=True)
-    if k["der"] != pem_der(tree_cert(dev)):
+    k = ota_key(kd)
+    if k.der != pem_der(tree_cert(dev)):
         raise OtaError("%s/ota.x509.pem is not devices/%s/certs/ota.x509.pem: not this device's OTA key"
                        % (kd, dev["codename"]))
     return k

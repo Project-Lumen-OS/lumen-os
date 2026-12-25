@@ -9,8 +9,7 @@ image built with it takes only this device's updates, and no other projector tru
     make_otacerts.py --device CODENAME [--root DIR] --check otacerts.zip
 
 Input: devices/<codename>/certs/ota.x509.pem and ota_next.x509.pem. The zip holds exactly ota.x509.pem then
-ota_next.x509.pem, byte copies, STORED, mode 0644, a fixed time (2009-01-01, as tools/sign/sign_tar.py
-make_otacerts), so the same certificates always give the same bytes. Refused: a missing or unreadable
+ota_next.x509.pem, byte copies, STORED, mode 0644, a fixed time (2009-01-01), so the same certificates always give the same bytes. Refused: a missing or unreadable
 certificate, a key that is not RSA-4096, ota equal to ota_next, either equal to the device's platform certificate,
 or to any certificate of another key set in the tree (keys/public: the Z9X; tools/sign/testcerts:
 AOSP test; tools/play6/certs; installer/certs outside installer/certs/<installer_id> and installer/certs/<slug> (the

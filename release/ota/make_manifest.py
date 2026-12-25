@@ -67,7 +67,6 @@ import shutil
 import struct
 import subprocess
 import sys
-import tempfile
 import time
 import zipfile
 
@@ -75,10 +74,8 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
-sys.path.insert(1, os.path.join(G, "tools", "sign"))
 import ota_conf  # noqa: E402
 import sign_payload as spl  # noqa: E402
-import sign_tar  # noqa: E402
 import verify_manifest as vm  # noqa: E402
 
 
@@ -176,7 +173,7 @@ def throwaway_key(tmp):
                     "-out", tmp + "/k.pk8"], **q)
     subprocess.run(["openssl", "req", "-new", "-x509", "-key", tmp + "/k.pem", "-subj", "/CN=throwaway", "-days",
                     "1", "-out", tmp + "/c.pem"], **q)
-    return {"pk8": tmp + "/k.pk8", "pem": tmp + "/c.pem"}
+    return tmp + "/k.pk8", tmp + "/c.pem"
 
 
 def summary(pk):
@@ -387,19 +384,16 @@ def z9x_main(argv):
         "changelog": ch, "packages": pk,
     }
     if a.unsigned:
-        key = throwaway_key(tempfile.mkdtemp(prefix="lumen-mm-"))
+        pk8, cert = throwaway_key(ota_conf.temp_dir())
     else:
-        sign_tar.check_keys_dir(a.keys)
-        key = sign_tar.release_cert(a.keys, "ota", "openssl", need_key=True)
-
-    def pub():
-        p = os.path.join(tempfile.mkdtemp(), "pub.pem")
-        subprocess.run(f'openssl x509 -in "{key["pem"]}" -pubkey -noout > "{p}"', shell=True, check=True)
-        return p
-    out, data = write_signed(a.out, a.channel, m, key["pk8"], pub)
+        try:
+            key = ota_conf.ota_key(a.keys)
+        except ota_conf.OtaError as e:
+            die(str(e))
+        pk8, cert = key.pk8, key.pem
+    out, data = write_signed(a.out, a.channel, m, pk8, lambda: ota_conf.pubkey(cert, ota_conf.temp_dir()))
     if a.unsigned:
         os.remove(out + ".sig")
-        shutil.rmtree(os.path.dirname(key["pk8"]), ignore_errors=True)
         print(f"OK {out} ({len(data)} bytes), unsigned (the throwaway signature round trip passed); packages: "
               + summary(pk))
         return
@@ -610,21 +604,14 @@ def device_main(argv):
         "changelog": ch, "packages": pk,
     }
     if a.unsigned:
-        tmp = ota_conf.temp_dir()
-        q = dict(check=True, capture_output=True)
-        subprocess.run(["openssl", "genrsa", "-out", tmp + "/k.pem", "4096"], **q)
-        subprocess.run(["openssl", "pkcs8", "-topk8", "-nocrypt", "-in", tmp + "/k.pem", "-outform", "DER",
-                        "-out", tmp + "/k.pk8"], **q)
-        subprocess.run(["openssl", "req", "-new", "-x509", "-key", tmp + "/k.pem", "-subj", "/CN=throwaway", "-days",
-                        "1", "-out", tmp + "/c.pem"], **q)
-        key, cert = {"pk8": tmp + "/k.pk8"}, tmp + "/c.pem"
+        pk8, cert = throwaway_key(ota_conf.temp_dir())
     else:
         try:
-            key = ota_conf.signing_key(dev, a.keys)
+            pk8 = ota_conf.signing_key(dev, a.keys).pk8
         except ota_conf.OtaError as e:
             die(str(e))
         cert = ota_conf.tree_cert(dev)
-    out, data = write_signed(a.out, a.channel, m, key["pk8"], lambda: ota_conf.pubkey(cert, ota_conf.temp_dir()))
+    out, data = write_signed(a.out, a.channel, m, pk8, lambda: ota_conf.pubkey(cert, ota_conf.temp_dir()))
     zips = os.path.dirname(os.path.abspath(a.full))
     errs, _ = vm.check(dev, out, out + ".sig", cert,
                        zips if all(os.path.dirname(os.path.abspath(d.split("=", 1)[0])) == zips for d in a.delta) else None)

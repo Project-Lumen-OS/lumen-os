@@ -5,8 +5,6 @@
 # what applies to the HB copy, then write the origin's new sha256 here (this file only).
 hb_path	origin	origin_sha256	note
 release/ota/image/lumen_compat.rc	devices/g0058/image/lumen_compat_lens.rc	7507d43958d140a98ae99a13c744d48d2483bfb8774efdbcbdd72497fe5e122c	part 1 only: the vendor app folders hidden before the package scan (HB folders and counts)
-tools/devices/sign_device.py	tools/sign/sign_play6.py	91752225a67bf349f322f68f70dc36173eb66919af16434d92f2dd7e252bd8b0	the pinned, apex-prepare, apex-sign and base stages with the device key and the APEX modules' own base keys (sign_play6.py imported read only for its helpers)
-tools/devices/check_device_signers.py	tools/play6/check_signers.py	51a5b36a5b5f24b14fed193009ba48e2201ed9c5dc32a7829a4715c4ca53a296	rule S1 for any device: the Play 6 and the other devices' certificates added to the Z9X sets (check_signers.py imported read only) (2026-11-19 drop-bridge 1.1.0: the Play 6 check no longer counts org.z9x.* packages as Lumen ones, its 1.0.8 bridges are gone, reviewed, not ported: the X50 family images still carry four org.z9x bridges of the Z9X 1.0.9 base, devices/g0111/image/remove.txt takes out two)
 # apps/LumenProjector is gone (2026-11-25, one projector step 2e): the HB app is the one projector app built from its
 # recipe vendors/xgimi/lines/hb/app/LumenProjector.layers, its manifest the core one plus the patch
 # vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff (image-plan/README-apps.md: a core change under a

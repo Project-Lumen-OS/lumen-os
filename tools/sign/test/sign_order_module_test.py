@@ -10,6 +10,7 @@ content. The reader of this test does that from the bytes, so neither debugfs no
 import contextlib
 import hashlib
 import io
+import json
 import os
 import shutil
 import struct
@@ -21,8 +22,10 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import apexlib  # noqa: E402
+import key_files  # noqa: E402
 import sign_order  # noqa: E402
 
+os.environ.setdefault("BUILD_TOOLS", os.path.join(os.environ["ANDROID_HOME"], "build-tools/36.0.0"))
 APEX_TOOLS, MODULE_KEYS, FILE = [os.path.abspath(os.path.expanduser(os.environ[v])) for v in ("LUMEN_APEX_TOOLS", "LUMEN_MODULE_KEYS", "LUMEN_MODULE")]
 bad = 0
 
@@ -125,7 +128,7 @@ def key(folder, name, bits, payload=False):
         subprocess.run(["openssl", "genrsa", "-out", base + ".pem", "4096"], check=True, capture_output=True)
         os.chmod(base + ".pem", 0o600)
         apexlib.run_avb(["extract_public_key", "--key", base + ".pem", "--output", base + ".avbpubkey"])
-    return sha(apexlib.pem_to_der(sign_order.read(base + ".x509.pem")))
+    return key_files.Key(folder, name).sha
 
 
 def order(top, model, certificates, row, data):
@@ -144,7 +147,7 @@ with tempfile.TemporaryDirectory() as t:
     box = apexlib.read_apex(whole)
     plain, name = box["apex"], os.path.basename(FILE).rsplit(".", 1)[0]
     before = payload(plain)
-    _, aosp = sign_order.sign_tar.load_keymap()
+    aosp = json.loads(key_files.read(sign_order.KEYMAP))["test_certs"]
 
     def role(content):
         found = [v[0] for v in sign_order.certificates(content).values()]
@@ -223,6 +226,19 @@ with tempfile.TemporaryDirectory() as t:
             f.write(b["inner"].read(apexlib.PAYLOAD))
         digests = [apexlib.manifest_facts(m)["capex_digest"].encode() for m in (old, now)]
         check("the compressed one names the payload in it, and nothing else changes there", digests[1].decode() == apexlib.avb_info(t + "/payload.img")["root_digest"] and old.replace(*digests) == now, digests)
+
+    # ---- the module gets keys of its own name, and only the package with the platform key changes in it
+    play6 = key(keys + "/play6", "platform", 2048)
+    theirs = key(keys + "/play6/apex", name, 4096, True)
+    signed, text = sign((path, "apex", "release", platform[0] + "=platform"), "g0058", [("platform", play6)], modules=t + "/nowhere")
+    check("a module with keys of its own", signed, text)
+    if not signed:
+        sys.exit(1)
+    after = payload(signed)
+    compare("own keys", before, after, platform)
+    check("the package has the certificate of the model alone", set(sum(sign_order.certificates(after["/" + platform[0]][1]).values(), [])) == {play6})
+    check("the container has the certificate of the module", {c for v in sign_order.certificates(signed).values() for c in v} == {theirs})
+    check("and the payload its key", apexlib.read_apex(signed)["inner"].read(apexlib.PUBKEY) == sign_order.read(keys + "/play6/apex/%s.avbpubkey" % name))
 
     # ---- what it refuses
     def refuse(what, want, *args, **more):

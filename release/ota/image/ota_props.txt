@@ -7,7 +7,7 @@
 # running slot to the other one (ota/SPEC.md F5). vbmeta is deliberately NOT in the list: it is
 # the user's manual one-time step and is never written by an update.
 ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig
-# release-key build (sign_tar.py); ro.build.tags stays test-keys (fingerprint unchanged)
+# release-key build; ro.build.tags stays test-keys (fingerprint unchanged)
 ro.lumen.keys=release
 ro.lumen.image_family=z9x
 # updater identity: build_id must match the update manifest's from_build_id for a delta;

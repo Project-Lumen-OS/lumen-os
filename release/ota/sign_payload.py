@@ -48,15 +48,11 @@ import os
 import struct
 import subprocess
 import sys
-import tempfile
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
-G = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
-sys.path.insert(1, os.path.join(G, "tools", "sign"))
 import ota_conf  # noqa: E402
-import sign_tar  # noqa: E402  (keys-dir checks)
 
 Z9X_SIG_SIZE = 512
 
@@ -233,7 +229,7 @@ def image_variant(image):
 def z9x_main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("dir")
-    ap.add_argument("--image", required=True, help="the new system image as verified (check_image.py)")
+    ap.add_argument("--image", required=True, help="the new system image as verified (check_finished.py)")
     ap.add_argument("--old-image", help="delta: the exact image on the devices")
     ap.add_argument("--private", action="store_true", help="sign a PRIVATE package (the maintainer's device only)")
     ap.add_argument("--clean-delta", action="store_true",
@@ -275,13 +271,14 @@ def z9x_main(argv):
         print("METADATA_DIGEST " + mh.hex())
         print("PAYLOAD_CHECK_OK z9x")
         return
-    sign_tar.check_keys_dir(a.keys)
-    key = sign_tar.release_cert(a.keys, "ota", "openssl", need_key=True)
-    pub = os.path.join(tempfile.mkdtemp(prefix="lumen-ota-"), "pub.pem")
-    subprocess.run(f'openssl x509 -in "{key["pem"]}" -pubkey -noout > "{pub}"', shell=True, check=True)
-    sign_digests(a.dir, ph, mh, key["pk8"], pub, Z9X_SIG_SIZE, "ota.x509.pem", tempfile.mkdtemp(prefix="lumen-ota-"))
+    try:
+        key = ota_conf.ota_key(a.keys)
+    except ota_conf.OtaError as e:
+        die(str(e))
+    tmp = ota_conf.temp_dir()
+    sign_digests(a.dir, ph, mh, key.pk8, ota_conf.pubkey(key.pem, tmp), Z9X_SIG_SIZE, "ota.x509.pem", tmp)
     print(f"OK. Copy {a.dir}/payload.sig and metadata.sig back and run: make_ota.py finish --out <dir> "
-          f"--cert ota.x509.pem (cert sha256 {key['sha256'][:16]}...)")
+          f"--cert ota.x509.pem (cert sha256 {key.sha[:16]}...)")
 
 
 # ------------------------------------------------------------------ a model with devices/<codename>/ota.conf
@@ -345,9 +342,9 @@ def device_main(argv):
         die(str(e))
     tmp = ota_conf.temp_dir()
     pub = ota_conf.pubkey(ota_conf.tree_cert(dev), tmp)
-    sign_digests(a.dir, ph, mh, key["pk8"], pub, c["sig_size"], f"devices/{a.device}/certs/ota.x509.pem", tmp)
+    sign_digests(a.dir, ph, mh, key.pk8, pub, c["sig_size"], f"devices/{a.device}/certs/ota.x509.pem", tmp)
     print(f"OK. Copy {a.dir}/payload.sig and metadata.sig back and run: make_ota.py --device {a.device} finish "
-          f"--out <dir> (cert sha256 {key['sha256'][:16]}...)")
+          f"--out <dir> (cert sha256 {key.sha[:16]}...)")
 
 
 def main(argv):

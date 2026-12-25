@@ -30,8 +30,7 @@ What ends a start that never completes (8 starts of system_server, or 15 minutes
 `sh tools/devices/test/lumen_ota_test.sh`. The device shell is mksh, a ksh, so the test runs the scripts under ksh too
 where there is one.
 
-`ro.lumen.keys=release` is true only after `tools/sign/sign_tar.py` ran; the tar with the test keys
-is the *input* of signing, the flashed image is always the signed one (`tools/sign/sign_release.sh`).
+`ro.lumen.keys=release` is true only in an image that was packed with its signed files (`tools/sign/README.md`). An unsigned one goes nowhere.
 
 ## 2. Files for PUBLIC images only (not the private v1)
 
@@ -72,7 +71,7 @@ enforced by `sign_payload.py`); a non-partial payload would delete it (release/o
 and **no** `libcodec2store.so`. Props: `ro.lumen.variant=public`, `ro.lumen.ota.manifest_url=.../update-public.json`
 (release/ota/image/README.md), build id suffix ending in `p`. Gates: `lumen_v1.sh` preflight / prep
 (`public_preflight`, `public_base_check`: the allow-list's bind= hashes are the base's own files, the
-public rc is the base rc minus those binds), `check_image.py --variant public`, and on the signing computer
+public rc is the base rc minus those binds), `release/ota/check_finished.py` on the finished image and
 `release/ota/check_release_assets.py` on the release files. Host tests: `sh release/ota/test/blobs.sh`,
 `bash release/ota/test/installer_blobs.sh`, `bash release/ota/test/public_members.sh`.
 
@@ -148,7 +147,7 @@ Gates: `lumen_v1.sh` preflight (`gapps_preflight`: the rc is the one exec, the s
 and writes, its one repair write bounded to those 20 bytes, no unpacking, no read-write mount; the allow-list = the
 installer's copy and passes
 `release/ota/gapps_allow.py check`; the sysconfig layer = z9x-sysconfig.xml minus z9x-sysconfig-nogms.xml),
-`check_image.py --variant public` (`check_gapps_addon`: byte-identical, modes, labels, allow-list rules).
+and the plan of each model (`image-plan/layer/parts/gapps_addon.tsv`: the files byte for byte with their modes and labels).
 Host tests: `sh release/ota/test/gapps.sh` (suite gapps_addon, mutants `gapps_mutate.py`),
 `bash release/ota/test/gapps_preflight.sh` (suite gapps_preflight), `bash release/ota/test/installer_gapps.sh`,
 `bash release/ota/test/public_members.sh`.

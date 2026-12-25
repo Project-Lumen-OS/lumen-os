@@ -255,8 +255,8 @@ ota	file-is	system/etc/security/otacerts.zip	otacerts.zip	otacerts.zip is not th
 ota	zip-names	system/etc/security/otacerts.zip	ota.x509.pem,ota_next.x509.pem	otacerts.zip holds @got@, not ota.x509.pem and ota_next.x509.pem
 ota	zip-pems	system/etc/security/otacerts.zip	platform.x509.pem
 !ota	zip-names	system/etc/security/otacerts.zip	-	otacerts.zip holds @got@
-# the re-signed APEXes (the four with a platform APK) keep the base build's own module keys, as on the RS 20, RS30, HB
-# and Play 6 images (tools/devices/sign_device.py; the 1.0.9 image's containers were on the model's APEX certificates,
+# the re-signed APEXes (the four with a platform APK) keep the base build's own module keys, as on the RS 20, RS30 and
+# HB images (image-plan/layer/signing.tsv; the 1.0.9 image's containers were on the model's APEX certificates,
 # devices/<C>/certs/apex/FINGERPRINTS.txt, by the retired sign_x50_base.py): vendors/xgimi/lines/x50/base-parity.md
 *	apk	system/priv-app/LumenHome/LumenHome.apk	stage/LumenHome.apk	devices/g0111/image/build_home_x50.sh
 *	apk-signer	pcert

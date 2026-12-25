@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Mutants of sign_order.py: each one must turn sign_order_test.py red. Those of the modules are asked by sign_order_module_test.py, if its three
+"""Mutants of sign_order.py and key_files.py: each one must turn sign_order_test.py red. Those of the modules are asked by sign_order_module_test.py, if its three
 variables are set (LUMEN_APEX_TOOLS, LUMEN_MODULE_KEYS, LUMEN_MODULE), and are left out without them.
   python3 tools/sign/test/sign_order_mutate.py"""
 import concurrent.futures
@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-FILE = "tools/sign/sign_order.py"
+FILE, KEYS = "tools/sign/sign_order.py", "tools/sign/key_files.py"
 COPY = ("tools/sign", "apps/sdk/testkeys")
 MUTANTS = {
     # the order
@@ -27,11 +27,11 @@ MUTANTS = {
     "path_from_root": ('PATH = re.compile(r"', 'PATH = re.compile(r"/?'),
     "inner_in_package": ('need(self.kind != "apk" and PATH', "need(PATH"),
     "inner_twice": ("need(path not in self.inner, ", "need(True, "),
-    "empty_module": ("need(self.role != MODULE or self.inner, ", "need(True, "),
+    "empty_module": ('need(r.kind == "apk" or self.full or r.inner, ', "need(True, "),
     "certificate_may_lack": ("need(self.roles <= set(self.certificates), ", "need(True, "),
     "certificate_too_many": ("need(set(self.certificates) <= self.roles | modules, ", "need(True, "),
     "any_role_for_any_model": ("need(self.full or self.roles <= {PLATFORM}, ", "need(True, "),
-    "release_module_for_any_model": ('need(r.kind == "apk" or r.role == (RELEASE if self.full else MODULE), ', "need(True, "),
+    "release_module_for_any_model": ('need(r.kind == "apk" or r.role == (RELEASE if model in OWN_MODULES else MODULE), ', "need(True, "),
     "file_beside_order": (' and os.listdir(os.path.join(folder, model)) == ["order.tsv"], ', ", "),
     "stray_object": ('    need(not strays, "%s: no order names', '    need(True, "%s: no order names'),
     "unknown_model": ('need(not unknown, "no order for', 'need(True, "no order for'),
@@ -40,17 +40,17 @@ MUTANTS = {
     # the keys
     "certificate_of_order_ignored": ("need(self.of[role].sha == order.certificates[role], ", "need(True, "),
     "public_key_taken": ("need(self.of[role].sha not in tools.aosp, ", "need(True, "),
-    "open_key_taken": ("need(not secret or not os.stat(pk8).st_mode & 0o077, ", "need(True, "),
-    "pair_not_asked": ("need(der and of_key and of_key == of_certificate, ", "need(der, "),
-    "open_folder_taken": ("        sign_tar.check_keys_dir(folder)\n        if order.full", "        if order.full"),
-    "hb_has_no_folder": ('{"g0130": "goat_elegant", "g0082": "."}', '{"g0082": "."}'),
+    "open_folder_taken": ("        check_folder(folder)\n        if any", "        if any"),
+    "folder_of_modules_not_asked": ('            check_folder(os.path.join(folder, "apex"))\n', "            pass\n"),
+    "hb_has_no_folder": ('"g0130": "goat_elegant", ', ""),
+    "play6_has_no_folder": ('"g0058": "play6", ', ""),
     # a package
     "foreign_package_signed": ("need(self.role_after(digest, name, inside) == role, ", "need(True, "),
     "broken_package_signed": ('        need(said, what + " has a signature that does not hold")\n        need(len(', '        if not said:\n            return None\n        need(len('),
     "v1_lost": ('schemes.get("v1", False), ', "False, "),
     "v3_for_all": ('schemes.get("v3", False) or schemes.get("v3.1", False))', "True)"),
     "own_package_without_v3": ("(False, True) if schemes is None", "(False, False) if schemes is None"),
-    "not_aligned": ('if subprocess.run([self.t.old["zipalign"], "-c", "4", file], capture_output=True).returncode:', "if False:"),
+    "not_aligned": ('if subprocess.run([self.t.zipalign, "-c", "4", file], capture_output=True).returncode:', "if False:"),
     "aligned_anew": ('"--alignment-preserved", "true"', '"--alignment-preserved", "false", "--lib-page-alignment", "4096"'),
     # the finished files
     "key_not_in_finished": ('["apk", sha, key.sha, self.t.sha]', '["apk", sha, self.t.sha]'),
@@ -74,9 +74,15 @@ MUTANTS = {
     "compare_no_sizes": ('            if path in signed:\n                a, b = [[re.sub(r"Size: \\d+$", "", line) for line in v] for v in (a, b)]\n',
                          '            a, b = [[re.sub(r"Size: \\d+$", "", line) for line in v] for v in (a, b)]\n            if path in signed:\n'),
 }
+OF_KEYS = {
+    "open_key_taken": ("need(not secret or not os.stat(self.pk8).st_mode & 0o077, ", "need(True, "),
+    "pair_not_asked": ("need(self.der and of_key and of_key == of_certificate, ", "need(self.der, "),
+    "open_folder_taken": ("need(not mode & 0o077, ", "need(True, "),
+}
 OF_MODULES = {
     "tools_not_proven": ("need(read(again) == system, ", "need(True, "),
-    "left_behind_not_seen": ("need(not roles & ({PLATFORM} if row.role == MODULE else set(ROLES)), ", "need(True, "),
+    "left_behind_not_seen": ("need(not roles & (set(ROLES) if keys.full else {PLATFORM}), ", "need(True, "),
+    "all_has_to_go": ("need(not roles & (set(ROLES) if keys.full else {PLATFORM}), ", "need(not roles & set(ROLES), "),
     "missing_package": ('need(not gone, "%s has no', 'need(True, "%s has no'),
     "module_keys_not_asked": ("need([d for d, _ in said[1]] == [k.sha] and z.read(apexlib.PUBKEY) == k.public, ", "need(True, "),
     "name_not_asked": ("need(name == row.name, ", "need(True, "),
@@ -89,11 +95,11 @@ OF_MODULES = {
 }
 
 
-def killed(name, change, test):
+def killed(name, change, test, file=FILE):
     with tempfile.TemporaryDirectory() as t:
         for d in COPY:
             shutil.copytree(os.path.join(ROOT, d), os.path.join(t, d), ignore=shutil.ignore_patterns("__pycache__"))
-        path = os.path.join(t, FILE)
+        path = os.path.join(t, file)
         with open(path, encoding="utf-8") as f:
             text = f.read()
         old, new = change
@@ -105,7 +111,7 @@ def killed(name, change, test):
         return name, "killed" if r.returncode else "SURVIVED"
 
 
-jobs = [(n, c, "sign_order_test.py") for n, c in MUTANTS.items()]
+jobs = [(n, c, "sign_order_test.py") for n, c in MUTANTS.items()] + [(n, c, "sign_order_test.py", KEYS) for n, c in OF_KEYS.items()]
 if all(v in os.environ for v in ("LUMEN_APEX_TOOLS", "LUMEN_MODULE_KEYS", "LUMEN_MODULE")):
     jobs += [(n, c, "sign_order_module_test.py") for n, c in OF_MODULES.items()]
 else:

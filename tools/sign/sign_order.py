@@ -24,8 +24,9 @@ the Android build-tools, openssl and Python 3 (JAVA_HOME and BUILD_TOOLS, withou
 
 kind is apk, apex or capex (sign the module inside, then pack it again). The role of a package is the name of its key. A module with the role
 `module` keeps the public AOSP keys that it has in the base (--module-keys) and only gets the packages that inner names, PATH IN THE PAYLOAD=ROLE.
-One with the role `release` gets the keys of its own name, <keys>/apex. The Z9X is signed in full with release keys, and its keys lie in --keys
-itself. Every other model has one key, <keys>/<model>/platform, and changes only what has the AOSP platform certificate or no signature yet.
+One with the role `release` gets the keys of its own name, <keys of the model>/apex. The Z9X is signed in full with release keys, and its keys lie in
+--keys itself. Every other model has one key, <keys>/<model>/platform, and changes only what has the AOSP platform certificate or no signature yet. The
+Play 6 has keys of its own for the modules that change with it.
 
 The keys of all orders are held to the certificates of the orders before the first signature. A payload is rebuilt with the AOSP tools of
 --apex-tools, first as it is: the result must be the file system of the base byte for byte, so the tools are proven on each module. Then with
@@ -41,6 +42,7 @@ import argparse
 import concurrent.futures
 import hashlib
 import io
+import json
 import os
 import re
 import shutil
@@ -55,9 +57,8 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
-import apex_sign  # noqa: E402
 import apexlib  # noqa: E402
-import sign_tar  # noqa: E402
+from key_files import Key, Refused, check_folder, need, read  # noqa: E402
 
 WAY = "1"    # raise it when the same file and the same key shall give other bytes than before, then no finished file is taken
 FACTS = ("model", "version", "buildId", "commit", "baseSha256", "reviewSha256")
@@ -66,7 +67,8 @@ PLATFORM = "platform"
 ROLES = (PLATFORM, "shared", "media", "networkstack", "releasekey", "sdk_sandbox", "bluetooth", "nfc")
 MODULE, RELEASE = "module", "release"
 IN_FULL = ("g0082",)                                    # the models whose files all get release keys
-KEYS_OF = {"g0130": "goat_elegant", "g0082": "."}       # where the keys of a model lie, if not in the folder of its name
+OWN_MODULES = IN_FULL + ("g0058",)                      # the models whose modules get keys of their own name, the others keep the AOSP ones
+KEYS_OF = {"g0058": "play6", "g0130": "goat_elegant", "g0082": "."}     # where the keys of a model lie, if not in the folder of its name
 SHA = re.compile(r"[0-9a-f]{64}")
 PATH = re.compile(r"[A-Za-z0-9_@+.-]+(/[A-Za-z0-9_@+.-]+)*")
 MIN_SDK = ["--min-sdk-version", "34"]
@@ -75,24 +77,16 @@ V2, V3 = 0x7109871A, 0xF05368C0
 V1_FILE = re.compile(r"META-INF/([^/]+\.(SF|RSA|DSA|EC)|MANIFEST\.MF)")
 AOSP_TOOLS = ("apexer", "mke2fs", "e2fsdroid", "resize2fs", "sefcontext_compile", "debugfs_static")
 RESERVED_INODES = 10
-
-
-class Refused(Exception):
-    pass
-
-
-def need(good, why):
-    if not good:
-        raise Refused(why)
+KEYMAP = os.path.join(HERE, "keymap.json")
+# what apksigner verify -v --print-certs says
+SCHEME_RX = re.compile(r"^Verified using (v[0-9.]+) scheme.*?: (true|false)$", re.M)
+SIGNER_RX = re.compile(r"^Signer #(\d+) certificate SHA-256 digest: ([0-9a-f]{64})$", re.M)
+DN_RX = re.compile(r"^Signer #(\d+) certificate DN: (.*)$", re.M)
+OF_AOSP = re.compile(r"(?:^|,\s*)O=Android\s*(?:,|$)")
 
 
 def log(what):
     print(time.strftime("%H:%M:%S ") + what, flush=True)
-
-
-def read(path):
-    with open(path, "rb") as f:
-        return f.read()
 
 
 def sha256(data):
@@ -124,7 +118,6 @@ class Row:
             need(self.kind != "apk" and PATH.fullmatch(path) and path.endswith(".apk") and role in ROLES, "%s: inner %s" % (where, part))
             need(path not in self.inner, "%s: %s twice" % (where, path))
             self.inner[path] = role
-        need(self.role != MODULE or self.inner, where + " keeps its keys and changes no package: it does not belong into an order")
         self.name = None if self.kind == "apk" else os.path.basename(self.path).rsplit(".", 1)[0]
 
 
@@ -161,7 +154,8 @@ class Order:
         self.roles = {r.role for r in self.rows if r.kind == "apk"} | {role for r in self.rows for role in r.inner.values()}
         need(self.full or self.roles <= {PLATFORM}, "%s: %s signs with the platform key alone, not with %s" % (file, model, ", ".join(sorted(self.roles - {PLATFORM}))))
         for r in self.rows:
-            need(r.kind == "apk" or r.role == (RELEASE if self.full else MODULE), "%s: %s: role %s is not for this model" % (file, r.path, r.role))
+            need(r.kind == "apk" or r.role == (RELEASE if model in OWN_MODULES else MODULE), "%s: %s: role %s is not for this model" % (file, r.path, r.role))
+            need(r.kind == "apk" or self.full or r.inner, "%s: %s: no package in it changes: it does not belong into an order" % (file, r.path))
         modules = {r.name for r in self.rows if r.name}
         need(self.roles <= set(self.certificates), "%s names no certificate for %s" % (file, ", ".join(sorted(self.roles - set(self.certificates)))))
         need(set(self.certificates) <= self.roles | modules, "%s names a certificate that nothing gets: %s" % (file, ", ".join(sorted(set(self.certificates) - self.roles - modules))))
@@ -225,26 +219,11 @@ def entries(data):
         return [(i.filename, i.compress_type, i.CRC, i.file_size, i.compress_size, i.date_time, i.external_attr) for i in z.infolist() if not V1_FILE.fullmatch(i.filename)]
 
 
-class Key:
-    """The key pair <folder>/<name>.{pk8,x509.pem}. The two are held to each other, a private key must be closed to others."""
-
-    def __init__(self, tools, folder, name, secret=True):
-        pk8, pem = [os.path.join(folder, name + end) for end in (".pk8", ".x509.pem")]
-        for f in (pk8, pem):
-            need(os.path.isfile(f), "no key file %s" % f)
-        need(not secret or not os.stat(pk8).st_mode & 0o077, "%s must have the mode 600" % pk8)
-        der = apexlib.pem_to_der(read(pem))
-        of_key = subprocess.run([tools.openssl, "pkey", "-inform", "DER", "-in", pk8, "-pubout"], capture_output=True).stdout
-        of_certificate = subprocess.run([tools.openssl, "x509", "-in", pem, "-noout", "-pubkey"], capture_output=True).stdout
-        need(der and of_key and of_key == of_certificate, "%s does not belong to %s" % (pk8, pem))
-        self.name, self.pk8, self.pem, self.sha = name, pk8, pem, sha256(der)
-
-
 class ModuleKey(Key):
     """The two keys of a module: the container has the certificate, the payload the key <name>.pem with its public half <name>.avbpubkey."""
 
-    def __init__(self, tools, folder, name, secret, work):
-        super().__init__(tools, folder, name, secret)
+    def __init__(self, folder, name, openssl, secret, work):
+        super().__init__(folder, name, openssl, secret)
         self.payload, public = [os.path.join(folder, name + end) for end in (".pem", ".avbpubkey")]
         for f in (self.payload, public):
             need(os.path.isfile(f), "no key file %s" % f)
@@ -254,9 +233,8 @@ class ModuleKey(Key):
         self.public = read(public)
         need(read(made) == self.public and struct.unpack(">I", self.public[:4]) == (4096,), "%s is not the public half of %s, or no RSA key of 4096 bits" % (public, self.payload))
         self.public_pem = os.path.join(work, name + ".pubkey.pem")
-        run([tools.openssl, "pkey", "-in", self.payload, "-pubout", "-out", self.public_pem])
-        # as apex_sign.sign_container and apexlib.verify_signed_apex want them
-        self.box = {"pk8": self.pk8, "x509.pem": self.pem}
+        run([openssl, "pkey", "-in", self.payload, "-pubout", "-out", self.public_pem])
+        # as apexlib.verify_signed_apex wants them
         self.open = {"module": name, "cert_sha256": self.sha, "avbpubkey": self.public, "pubkey_pem": self.public_pem}
 
 
@@ -265,20 +243,21 @@ class Keys:
 
     def __init__(self, tools, order, a, work):
         folder = os.path.normpath(os.path.join(a.keys, KEYS_OF.get(order.model, order.model)))
-        sign_tar.check_keys_dir(folder)
-        if order.full:
-            sign_tar.check_keys_dir(os.path.join(folder, "apex"))
-        self.of, self.modules = {}, {}
+        check_folder(folder)
+        if any(r.role == RELEASE for r in order.rows):
+            check_folder(os.path.join(folder, "apex"))
+        self.full, self.of, self.modules = order.full, {}, {}
         for role in sorted(order.roles):
-            self.of[role] = Key(tools, folder, role)
+            self.of[role] = Key(folder, role, tools.openssl)
             need(self.of[role].sha == order.certificates[role], "%s: the order wants %s for %s, and %s has %s" % (order.model, order.certificates[role], role, self.of[role].pem, self.of[role].sha))
             need(self.of[role].sha not in tools.aosp, "%s: %s is a public AOSP key" % (order.model, self.of[role].pem))
         work = os.path.join(work, order.model)
         os.makedirs(work)
         for r in order.rows:
             if r.name:
-                need(order.full or a.module_keys, "%s: %s needs --module-keys" % (order.model, r.path))
-                k = ModuleKey(tools, os.path.join(folder, "apex") if order.full else a.module_keys, r.name, order.full, work)
+                own = r.role == RELEASE
+                need(own or a.module_keys, "%s: %s needs --module-keys" % (order.model, r.path))
+                k = ModuleKey(os.path.join(folder, "apex") if own else a.module_keys, r.name, tools.openssl, own, work)
                 need(order.certificates.get(r.name, k.sha) == k.sha, "%s: the order wants %s for %s, and %s has %s" % (order.model, order.certificates.get(r.name), r.name, k.pem, k.sha))
                 self.modules[r.name] = k
 
@@ -287,24 +266,30 @@ class Tools:
     """The programs, with their digest: another version of one of them makes its files anew."""
 
     def __init__(self, a, orders):
-        home = os.path.expanduser("~/tools")
-        for name, folder in (("BUILD_TOOLS", "build-tools-36.0.0"), ("JAVA_HOME", "jdk-21")):
-            if name not in os.environ and os.path.isdir(os.path.join(home, folder)):
-                os.environ[name] = os.path.join(home, folder)
+        java, build = self.place("JAVA_HOME", "jdk-21", "bin/java"), self.place("BUILD_TOOLS", "build-tools-36.0.0", "apksigner")
+        self.apksigner, self.zipalign, self.openssl = os.path.join(build, "apksigner"), os.path.join(build, "zipalign"), shutil.which("openssl")
+        need(self.openssl, "there is no openssl")
+        self.env = dict(os.environ, JAVA_HOME=java, PATH=os.path.join(java, "bin") + os.pathsep + os.environ.get("PATH", ""),
+                        JDK_JAVA_OPTIONS="-XX:TieredStopAtLevel=1 -XX:+UseSerialGC")        # each run is short
         self.bin = os.path.join(os.path.abspath(a.apex_tools), "bin") if a.apex_tools else None
         kinds = {r.kind for o in orders for r in o.rows}
         wanted = AOSP_TOOLS if kinds & {"apex", "capex"} else ()
         lacks = [t for t in wanted if not self.bin or not os.access(os.path.join(self.bin, t), os.X_OK)]
         need(not lacks, "--apex-tools has no %s, tools/sign/pack_signer.sh packs them" % ", ".join(lacks))
-        if wanted:
-            os.environ["DEBUGFS"], os.environ["ANDROID_HOST_BIN"] = os.path.join(self.bin, "debugfs_static"), self.bin
-        self.old, self.env, self.openssl = sign_tar.find_tools()
-        self.env["JDK_JAVA_OPTIONS"] = "-XX:TieredStopAtLevel=1 -XX:+UseSerialGC"        # each run is short
-        self.keymap, self.aosp = sign_tar.load_keymap()
+        self.debugfs = os.path.join(self.bin, "debugfs_static") if wanted else None
+        keymap = json.loads(read(KEYMAP))
+        self.aosp = {sha: of["release"] for sha, of in keymap["test_certs"].items()}     # {an AOSP certificate: the role that replaces it}
+        self.aosp_inside = keymap["apex"]["inner_apk_default"]                           # the role for the other ones, which only packages in modules have
         self.known = {}
-        jar = os.path.join(os.path.dirname(self.old["apksigner"]), "lib", "apksigner.jar")
-        self.sha = sha256("".join(apexlib.sha256_file(f) for f in (jar, self.old["zipalign"])).encode())
+        self.sha = sha256("".join(apexlib.sha256_file(f) for f in (os.path.join(build, "lib", "apksigner.jar"), self.zipalign)).encode())
         self.sha_apex = sha256("".join([self.sha, apexlib.AVBTOOL_SHA256] + [apexlib.sha256_file(os.path.join(self.bin, t)) for t in wanted]).encode())
+
+    @staticmethod
+    def place(variable, folder, program):
+        """Where a tool lies: $variable, or the folder in ~/tools"""
+        at = os.environ.get(variable) or os.path.expanduser("~/tools/" + folder)
+        need(os.access(os.path.join(at, program), os.X_OK), "there is no %s in %s, %s names the place" % (program, at, variable))
+        return at
 
     def signers_of_base(self, file, sha):
         """The same for an unsigned file of the order: one answer serves all models"""
@@ -314,10 +299,10 @@ class Tools:
 
     def signers(self, file, more=()):
         """({scheme: holds}, [(sha256, name) of each certificate]) as apksigner says it, None if the signature does not hold"""
-        r = subprocess.run([self.old["apksigner"], "verify", "-v", "--print-certs", *more, file], capture_output=True, text=True, env=self.env)
+        r = subprocess.run([self.apksigner, "verify", "-v", "--print-certs", *more, file], capture_output=True, text=True, env=self.env)
         need(r.returncode == 0 or "DOES NOT VERIFY" in r.stdout + r.stderr, "apksigner verify ended with %d for %s:\n%s" % (r.returncode, file, (r.stdout + r.stderr)[-3000:]))
-        names = dict(sign_tar.DN_RX.findall(r.stdout))
-        return None if r.returncode else ({s: v == "true" for s, v in sign_tar.SCHEME_RX.findall(r.stdout)}, [(d, names.get(n, "")) for n, d in sign_tar.SIGNER_RX.findall(r.stdout)])
+        names = dict(DN_RX.findall(r.stdout))
+        return None if r.returncode else ({s: v == "true" for s, v in SCHEME_RX.findall(r.stdout)}, [(d, names.get(n, "")) for n, d in SIGNER_RX.findall(r.stdout)])
 
 
 # ------------------------------------------------------------------ signing
@@ -383,9 +368,7 @@ class Signer:
 
     def role_after(self, digest, name, inside):
         """The role that replaces an AOSP certificate, None for the certificate of somebody else"""
-        if digest in self.t.aosp:
-            return self.t.aosp[digest]["release"]
-        return self.t.keymap["apex"]["inner_apk_default"] if inside and sign_tar.dn_org(name) == "Android" else None
+        return self.t.aosp.get(digest) or (self.t.aosp_inside if inside and OF_AOSP.search(name) else None)
 
     def package(self, file, sha, what, key, role, inside=False):
         return self.once(["apk", sha, key.sha, self.t.sha], lambda w: self.sign_package(file, sha, what, key, role, inside, os.path.join(w, "a.apk")))
@@ -395,12 +378,12 @@ class Signer:
         file in it does not lie on four bytes: Android would refuse that one."""
         schemes = self.right_before(file, sha, what, role, inside)
         v1, v3 = (False, True) if schemes is None else (schemes.get("v1", False), schemes.get("v3", False) or schemes.get("v3.1", False))
-        if subprocess.run([self.t.old["zipalign"], "-c", "4", file], capture_output=True).returncode:
+        if subprocess.run([self.t.zipalign, "-c", "4", file], capture_output=True).returncode:
             file, unaligned = to + ".aligned", file
-            run([self.t.old["zipalign"], "-P", "16", "-f", "4", unaligned, file])
-        run([self.t.old["apksigner"], "sign", "--key", key.pk8, "--cert", key.pem, "--alignment-preserved", "true", "--v1-signing-enabled", str(v1).lower(),
+            run([self.t.zipalign, "-P", "16", "-f", "4", unaligned, file])
+        run([self.t.apksigner, "sign", "--key", key.pk8, "--cert", key.pem, "--alignment-preserved", "true", "--v1-signing-enabled", str(v1).lower(),
              "--v2-signing-enabled", "true", "--v3-signing-enabled", str(v3).lower(), "--v4-signing-enabled", "false"] + (MIN_SDK if schemes is None else []) + ["--out", to, file], self.t.env)
-        run([self.t.old["zipalign"], "-c", "4", to])
+        run([self.t.zipalign, "-c", "4", to])
         said = self.t.signers(to, MIN_SDK if schemes is None else ())
         need(said and [d for d, _ in said[1]] == [key.sha], "%s: the signature does not hold, or it is not the one of %s" % (what, key.pem))
         need(schemes is None or said[0] == dict(schemes), "%s had the signatures %s and has %s" % (what, schemes, said[0]))
@@ -435,15 +418,14 @@ class Signer:
         self.container(row, z, {apexlib.PAYLOAD: read(self.footer(row, system, was, k, w)), apexlib.PUBKEY: k.public}, k, signed)
         if row.kind == "capex":
             signed = self.compress(row, box["outer"], was["root_digest"], signed, k, w)
-        errors, _ = apexlib.verify_signed_apex(signed, row.path, k.open, lambda p: (self.t.signers(p) or (None, None))[1], self.t.old["debugfs"], w, ALGORITHM)
+        errors = apexlib.verify_signed_apex(signed, row.path, k.open, lambda p: (self.t.signers(p) or (None, None))[1], self.t.debugfs, w, ALGORITHM)
         need(not errors, "\n".join(errors))
         return signed
 
     def payload(self, row, before, system, z, keys, w):
         """The file system of the module with the signed packages. Everything else in it stays as it is."""
-        import apex_laptop      # it looks for the AOSP tools when it is loaded
         tree = os.path.join(w, "tree")
-        files = apex_laptop.rdump(before, tree)
+        files = apexlib.rdump(self.t.debugfs, before, tree)
         gone = [p for p in row.inner if "/" + p not in files]
         need(not gone, "%s has no %s" % (row.path, ", ".join(gone)))
         nodes_before, signed = self.nodes(before, tree, w), {}
@@ -456,7 +438,7 @@ class Signer:
                 said = self.t.signers_of_base(here, files["/" + path])
                 need(said, what + " has a signature that does not hold")
                 roles = {self.role_after(d, n, True) for d, n in said[1]}
-                need(not roles & ({PLATFORM} if row.role == MODULE else set(ROLES)), "%s has an AOSP certificate that has to go, and the order does not name it" % what)
+                need(not roles & (set(ROLES) if keys.full else {PLATFORM}), "%s has an AOSP certificate that has to go, and the order does not name it" % what)
         for part in (apexlib.MANIFEST, "apex_build_info.pb"):
             need(part in z.namelist(), "%s has no %s" % (row.path, part))
             with open(os.path.join(w, part), "wb") as f:
@@ -473,17 +455,16 @@ class Signer:
         for path, file in signed.items():
             shutil.copyfile(file, os.path.join(tree, path))
         after = self.rebuild(tree, os.path.join(w, "after.img"), w)
-        files_after = apex_laptop.rdump(after, os.path.join(w, "after"))
+        files_after = apexlib.rdump(self.t.debugfs, after, os.path.join(w, "after"))
         self.compare(row, nodes_before, self.nodes(after, os.path.join(w, "after"), w), files, files_after, {"/" + p: apexlib.sha256_file(f) for p, f in signed.items()})
         need(self.frame(system) == self.frame(read(after)), row.path + ": the file system has another head")
         return read(after)
 
     def rebuild(self, tree, to, w):
-        import apex_laptop
         own = os.path.join(w, "apex_manifest.json")
-        apex_laptop.run([os.path.join(self.t.bin, "apexer"), "--force", "--unsigned_payload_only", "--do_not_check_keyname", "--apexer_tool_path", self.t.bin,
-                         "--manifest", os.path.join(w, apexlib.MANIFEST), "--build_info", os.path.join(w, "apex_build_info.pb")]
-                        + (["--manifest_json", own] if os.path.exists(own) else []) + [tree, to], {"TMPDIR": w})
+        run([os.path.join(self.t.bin, "apexer"), "--force", "--unsigned_payload_only", "--do_not_check_keyname", "--apexer_tool_path", self.t.bin,
+             "--manifest", os.path.join(w, apexlib.MANIFEST), "--build_info", os.path.join(w, "apex_build_info.pb")]
+            + (["--manifest_json", own] if os.path.exists(own) else []) + [tree, to], dict(os.environ, TMPDIR=w, PATH=self.t.bin + os.pathsep + os.environ.get("PATH", "")))
         return to
 
     def nodes(self, img, tree, w):
@@ -497,7 +478,7 @@ class Signer:
         with open(ask, "w") as f:
             f.writelines('stat "%s"\n' % p for p in paths)
         out, node = {}, None
-        for line in run([self.t.old["debugfs"], "-f", ask, img]).split("\n"):
+        for line in run([self.t.debugfs, "-f", ask, img]).split("\n"):
             m = re.fullmatch(r'debugfs: stat "(.*)"', line)
             if m:
                 node = out[m.group(1)] = []
@@ -546,10 +527,10 @@ class Signer:
 
     def container(self, row, was, new, k, to):
         """The container was with the new entries. The other ones, their order and their dates stay."""
-        apex_sign.rebuild_zip(was, to + ".unsigned", new)
-        apex_sign.sign_container(to + ".unsigned", to, k.box, self.t.old, self.t.env)
+        apexlib.rebuild_zip(was, to + ".unsigned", new)
+        apexlib.sign_container(to + ".unsigned", to, k.pk8, k.pem, self.t.zipalign, self.t.apksigner, self.t.env)
         with zipfile.ZipFile(to) as now:
-            need(apex_sign.same_entries(was, now, set(new)), row.path + ": the container has other files than before")
+            need(apexlib.same_entries(was, now, set(new)), row.path + ": the container has other files than before")
 
     def compress(self, row, was, old, signed, k, w):
         """The signed module as a compressed one, as in the base. Its manifest names the root digest of the payload in it, once."""
@@ -682,10 +663,10 @@ def main(argv):
     os.makedirs(a.finished, exist_ok=True)
     work = tempfile.mkdtemp(prefix=".work-", dir=a.finished)
     try:
-        sign_tar.check_keys_dir(a.keys)
+        check_folder(a.keys)
         with concurrent.futures.ThreadPoolExecutor(a.jobs) as pool:
             sign_all(a, *orders(a.order, [m for m in a.models.split(",") if m]), pool, work)
-    except (Refused, apexlib.ApexError, zipfile.BadZipFile, struct.error, OSError, RuntimeError) as e:
+    except (Refused, apexlib.ApexError, zipfile.BadZipFile, struct.error, OSError) as e:
         print("sign_order: %s" % (e if isinstance(e, (Refused, apexlib.ApexError)) else "%s: %s" % (type(e).__name__, e)), file=sys.stderr)
         return 1
     finally:

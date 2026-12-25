@@ -8,14 +8,14 @@ every repository in one directory, `{keys}` in the texts and descriptors. `LUMEN
 
 | what | where |
 |---|---|
-| signing of packages, of the base and of the APEX modules, and the check of a signed image | `tools/sign/`, `tools/devices/sign_device.py`, `check_device_signers.py`, `gen_device_keys.sh`, `tools/play6/`, `lineage/bases/arm64/image/`, `devices/*/image/sign*` |
+| the keys of a model and the signing of the files that the build orders | `tools/sign/`, `tools/devices/gen_device_keys.sh`, the public certificates in `keys/public`, `devices/*/certs` and `tools/play6/certs` |
 | update packages, their payload, manifests and checks | `release/ota/` without `image/`, `licences.py` and `check_publish.py` |
 | the kit, the names, the channels, the publication, what stays online | `tools/release/` |
 | the catalog of the installer | `tools/devices/installer_catalog.py`, `installer_msgs_lang.py`, `trial_check.py`. They need a table of the separate Lumen Installer that is not here |
 | what these need beside it | `tools/lumen/apkinfo.py`, `nogms_remove.txt`, `tools/erofs_kcheck.py`, `tools/devices/image_plan.py` |
 
-The new build orders the signatures and puts the signed files into an image: `./gradlew signOrder` and `./gradlew image -PsignedFiles=<directory>`, see
-[image-plan](../../image-plan/README.md#signed-files). It reads which files need which key out of the finished tree, so the lists of the scripts below are not asked any more.
+The build orders the signatures and puts the signed files into an image: `./gradlew signOrder` and `./gradlew image -PsignedFiles=<directory>`, see
+[image-plan](../../image-plan/README.md#signed-files). It reads which files need which key out of the finished tree.
 
 One step has no program today, **a beta that becomes a stable**: the section [Stable](#stable) says what has to happen.
 
@@ -34,10 +34,10 @@ name, `build-host` in the descriptors, and `IMAGE_HOST` gives another one for on
 | facts | any | `python3 tools/release/model.py CODENAME VERSION` (shell: `eval "$(...)"`) |
 | name | any | `python3 tools/release/naming.py CODENAME VERSION`: TITLE and TAG of the release (model.py passes them on) |
 | tables | signing computer | `python3 tools/release/models_table.py` after every release or catalog change: the supported projectors tables of the README sources, the install overview and the Installer README, from the live catalog and release list (`--check` only reports) |
-| apps + platform set | signing computer | `./gradlew apps -PtmdbKeyFile=<file>`, then `python3 tools/sign/sign_apps.py CODE build/CODE/stage` (+ the base's signing: `tools/devices/sign_device.py CODE base-import <base export>` then `all` for the models whose non-platform APKs keep the base build's keys; the Z9X, every APK on its release keys: `tools/sign/apex_sign.py run <base export tar> <apex dir>`, `tools/sign/sign_tar.py <tar> <signed tar> --apex-dir <apex dir>`, then `sign_tar.py --base-signed build/g0082/stage --base-dir <base export> <signed tar>`) |
-| order | build host | `./gradlew signOrder -Pmodel=CODE -PimageVersion=V`: the files that need a signature, for the signing computer ([image-plan](../../image-plan/README.md#signed-files)) |
+| order | build host | `./gradlew signOrder -Pmodel=CODE -PimageVersion=V -PtmdbKeyFile=<file>`: the packages, and the files that need a signature, for the signing computer ([image-plan](../../image-plan/README.md#signed-files)) |
+| signed files | signing computer | `sign_order.py ORDER SIGNED --keys DIR` out of the archive of `pack_signer.sh` ([tools/sign](../sign/README.md)). It is the one way for every model |
 | image | build host | `./gradlew image -Pmodel=CODE -PimageVersion=V -PsignedFiles=DIR` with what came back. Without it the image is unsigned, and none has the version of a release. What follows takes the signed image with its receipt `summary.tsv` beside it |
-| finished image | build host | `python3 -B release/ota/check_finished.py --model CODE IMAGE`: the receipt, the signers, the [policy of the images](../../image-plan/policy/README.md) (adb, keys, the version code, foreign apps, files of the manufacturer), the film database key, the boot gate, the lists of the privileged packages, the update certificates. The tools of `release/ota` ask it by themselves (`scanner` in the `[ota]` tables), `ota.sh` asks it for the others. The kit of a computer release (Play 6, ext4), whose image has no signed receipt yet, asks the policy alone: `release/ota/image_policy.py --model CODE IMAGE` |
+| finished image | build host | `python3 -B release/ota/check_finished.py --model CODE IMAGE`: the receipt, the signers, the [policy of the images](../../image-plan/policy/README.md) (adb, keys, the version code, foreign apps, files of the manufacturer), the film database key, the boot gate, the lists of the privileged packages, the update certificates. The tools of `release/ota` ask it by themselves (`scanner` in the `[ota]` tables), `ota.sh` asks it for the others, the computer release of the Play 6 (ext4) among them |
 | digests | build host | `bash tools/release/ota.sh unsigned CODENAME VERSION IMAGE OUT` (models with updates): make_ota.py unsigned (`--device` with an ota table, else the model's `SUPER_GROUP`), then `sign_payload.py --check-only` recomputes `payload.hash` / `metadata.hash` without a key; the signing computer signs them with `sign.sh CODENAME VERSION DIR --digests`. |
 | finish | build host | `bash tools/release/ota.sh finish CODENAME VERSION IMAGE OUT CHANGELOG.json`: the package, its signature (own certificate yes, sibling no), ota_extractor byte for byte (without an ota table also `check_release_assets.py`), the file of every updater channel unsigned (`make_manifest.py --unsigned`) |
 | kit | build host | `bash tools/release/ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES CHANGELOG.json`: hard links, SHA256SUMS, notes, one file per channel of `CHANNEL_LIST` (an installer file in the shape of the live one; the first one of a model, 404 on the live URL, is made from the registry and the image, whose blobs set is in `blobs_allow.txt` or in the allow list the repo's recipe installs, when the image carries the recipe's `blobs.conf`, list and reader byte for byte, `LIVE_BETA` = a file or URL to copy from instead) |

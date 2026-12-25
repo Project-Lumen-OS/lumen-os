@@ -5,6 +5,7 @@ sign_order_module_test.py, here only the comparison of two file systems is asked
 import contextlib
 import hashlib
 import io
+import json
 import os
 import re
 import shutil
@@ -17,10 +18,11 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.dirname(HERE))
+import key_files  # noqa: E402
 import sign_order  # noqa: E402
 
 SDK = os.environ["ANDROID_HOME"]
-TOOL = os.path.join(SDK, "build-tools/36.0.0")
+TOOL = os.environ.setdefault("BUILD_TOOLS", os.path.join(SDK, "build-tools/36.0.0"))
 MANIFEST = '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="%s"><uses-sdk android:minSdkVersion="%d" android:targetSdkVersion="34"/><application/></manifest>'
 AOSP = os.path.join(ROOT, "apps/sdk/testkeys/platform")        # the public AOSP platform key, as every package of a base has it
 bad = 0
@@ -59,7 +61,7 @@ def key(folder, name, bits=2048):
 
 
 def certificate(base):
-    return sha(sign_order.apexlib.pem_to_der(read(base + ".x509.pem")))
+    return sha(key_files.pem_to_der(read(base + ".x509.pem")))
 
 
 def package(top, name, min_sdk=34, aligned=True):
@@ -162,9 +164,13 @@ with tempfile.TemporaryDirectory() as t:
     check("a stored library stays on its page of 16 KB", lies_on(["-P", "16"], base) and all(lies_on(["-P", "16"], f) for f in there["g0063"]))
     check("a package that is not aligned is so afterwards", not lies_on([], crooked) and lies_on([], there["g0063"][4]))
     direct = signed(shutil.copy(own, t + "/direct.apk"), one, "--min-sdk-version", "34", "--v1-signing-enabled", "false", "--v2-signing-enabled", "true", "--v3-signing-enabled", "true", "--alignment-preserved", "true")
-    check("the bytes are those of apksigner with the flags of sign_apps.py", read(direct) == read(there["g0063"][1]))
+    check("the bytes are those of apksigner alone", read(direct) == read(there["g0063"][1]))
     secrets = [read(b + ".pk8") for b in (one, two, hb)]
     check("no private key is in what it writes", not any(s in read(os.path.join(d, f)) for d in (fin, o + "-signed") for f in files(d) for s in secrets))
+
+    play6 = key(keys + "/play6", "platform")
+    code, text = run(order(t + "/o4", "g0058", [("platform", certificate(play6))], rows(own, base)))
+    check("the keys of the Play 6 lie in the folder of its own name", code == 0 and all("certificate SHA-256 digest: " + certificate(play6) in said(os.path.join(t, "o4-signed/objects", f)) for f in os.listdir(t + "/o4-signed/objects")), text)
 
     # ---- what it does not do again
     before = {f: os.stat(os.path.join(fin, f)).st_mtime_ns for f in files(fin)}
@@ -197,7 +203,9 @@ with tempfile.TemporaryDirectory() as t:
     check("until it is signed anew, and its files are gone then", code == 0 and len(files(t + "/part2/objects")) == 2, text)
 
     # ---- what it refuses
-    number = 0
+    number, tools = 0, t + "/tools"      # programs that nothing gets as far as to start
+    for name in sign_order.AOSP_TOOLS:
+        os.chmod(write(tools + "/bin/" + name, b"#!/bin/false\n"), 0o755)
 
     def refuse(name, want, files=(base, own), certificates=None, facts=(), change=lambda text: text, spoil=lambda top: None, more=(), keys=keys, model="g0063", table=None):
         global number
@@ -241,6 +249,10 @@ with tempfile.TemporaryDirectory() as t:
     module = [("system/apex/m.apex", "apex", "module", own, "app/a.apk=platform")]
     refuse("a module with release keys for this model", "role release is not for this model", table=[("system/apex/m.apex", "apex", "release", own, "app/a.apk=platform")])
     refuse("a module that nothing happens to", "does not belong into an order", table=[("system/apex/m.apex", "apex", "module", own, "-")], certificates=[])
+    for_play6 = {"model": "g0058", "certificates": [("platform", certificate(play6))]}
+    refuse("a module that keeps the AOSP keys on the Play 6", "role module is not for this model", table=module, **for_play6)
+    refuse("a module of the Play 6 that nothing happens to", "does not belong into an order", table=[("system/a.apk", "apk", "platform", own, "-"), ("system/apex/m.apex", "apex", "release", own, "-")], **for_play6)
+    refuse("a module of the Play 6 without the folder for its keys", "no folder of keys %s/play6/apex" % os.path.realpath(keys), table=[("system/apex/m.apex", "apex", "release", own, "app/a.apk=platform")], more=("--apex-tools", tools), **for_play6)
     refuse("a module without the AOSP tools", "--apex-tools has no apexer", table=module)
     refuse("an inner package twice", "app/a.apk twice", table=[("system/apex/m.apex", "apex", "module", own, "app/a.apk=platform,app/a.apk=platform")])
     refuse("an object that no order names", "no order names", spoil=lambda top: write(top + "/objects/" + "d" * 64, b"stray"))
@@ -276,6 +288,11 @@ with tempfile.TemporaryDirectory() as t:
     had = files(fin)
     code, text = run(good)
     check("a wrong certificate of one model stops all before the first signature", code == 1 and "g0111: the order wants" in text and files(fin) == had and not os.path.exists(good + "-signed"), text)
+
+    # ---- the certificates of AOSP
+    named = json.loads(read(sign_order.KEYMAP))["test_certs"]
+    here = os.path.join(ROOT, "tools/sign/testcerts/")
+    check("keymap.json names the certificates of testcerts", all(digest == certificate(here + of["aosp"]) and of["release"] in sign_order.ROLES for digest, of in named.items()) and len(named) == 8, named)
 
     # ---- the last check, asked alone
     row = types.SimpleNamespace(path="p", kind="apk", sha=sha(read(own)))

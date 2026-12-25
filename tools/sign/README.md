@@ -21,6 +21,7 @@ python3 lumen-signer/tools/sign/sign_order.py ORDER SIGNED --keys DIR
 |---|---|
 | a package of Lumen OS, a package of the base with the AOSP platform certificate | `DIR/<model>/platform`, for the one image of the HB line `DIR/goat_elegant/platform` |
 | a module with such a package in it | the package as above. The module keeps the public AOSP keys that it has in the base |
+| the same on the Play 6 | the package as above with `DIR/play6/platform`. The module gets keys of its own, `DIR/play6/apex/<module>` |
 | every package and module of the Z9X | `DIR/<role>` and `DIR/apex/<module>` |
 
 A key is `<name>.pk8` with `<name>.x509.pem`, the one of the payload of a module is `<module>.pem` with `<module>.avbpubkey`. The folders have the mode 700,
@@ -38,7 +39,8 @@ four minutes on 20 threads, the same one again some seconds. It wants up to 7 GB
 | `./gradlew suite-sign-order-module` | a real module of a base with throwaway keys, compared with the original node by node by a reader of its own. The head of the test names the three variables that it needs |
 | `./gradlew suite-sign-order-mutate` | whether these two notice code that is broken on purpose. The faults in the part for the modules are only asked when it is started by hand with the three variables |
 
-## The other programs here
+## The other files here
 
-`sign_apps.py`, `apex_sign.py`, `sign_tar.py`, `sign_play6.py` and `../devices/sign_device.py` belong to the former way, in which the signing computer had the
-whole base ([tools/release/README.md](../release/README.md)). `sign_order.py` uses parts of them. `check_image.py` looks into a finished image.
+`apexlib.py` knows what a module is made of. `key_files.py` asks a key pair whether it lies where it should and belongs together, also for the keys of the
+updates in `release/ota`. `keymap.json` says which role takes the place of which public certificate of AOSP, `testcerts` has these certificates.
+`gen_keys.sh` makes the keys of the Z9X, [gen_device_keys.sh](../devices/gen_device_keys.sh) those of every other model.

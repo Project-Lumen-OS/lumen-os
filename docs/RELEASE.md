@@ -8,7 +8,7 @@ The packages are signed before the image is packed, not behind it: `signOrder` s
 |---|---|---|
 | image | the packages, the system layer and the base become one image, and the checks ask it ([BUILD.md](BUILD.md)) | works. Our bases are not public, everybody else needs one of his own |
 | review | a person looks at every path that the image changes. A release differs in nothing from what was reviewed | works |
-| sign | packages and APEX modules get the keys of their model. The build orders the files and proves what comes back ([README of image-plan](../image-plan/README.md#signed-files)) | the order and the proof work. The computer with the keys has a program of its own |
+| sign | packages and APEX modules get the keys of their model. The build orders the files and proves what comes back ([README of image-plan](../image-plan/README.md#signed-files)) | works, in one way for every model. The computer with the keys runs [tools/sign](../tools/sign/README.md) |
 | release | the files, the sums and the notes on GitHub | not in Gradle yet, `tools/release` |
 | ota | the update package, its signature and the file that installed systems ask for an update | not in Gradle yet, `release/ota` |
 | live-catalogue | Lumen OS Live offers the version for the stocks that it may start | not in Gradle yet, the new workflow only rehearses it |
