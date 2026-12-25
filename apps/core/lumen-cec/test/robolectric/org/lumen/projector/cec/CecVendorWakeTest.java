@@ -67,8 +67,11 @@ public final class CecVendorWakeTest extends CecSession {
         start(SWITCHES);
         vendor.writes.clear();
         CecSettings.setWake(app, false);
+        AppProcess.settle();                                // two quick changes may be one write: the runner asks what holds now
         CecSettings.setMaster(app, false);
+        AppProcess.settle();
         CecSettings.setWake(app, true);
+        AppProcess.settle();
         CecSettings.setMaster(app, true);
         AppProcess.settle();
         assertWithMessage("one write for each").that(vendor.writes).containsExactly(false, false, false, true).inOrder();

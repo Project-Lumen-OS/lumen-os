@@ -111,8 +111,10 @@ public final class ShownPortsTest {
 
     /** What waits on the main thread and on the thread of the watch. */
     private void settle() {
-        shadowOf(Looper.getMainLooper()).idle();
-        shadowOf(thread.getLooper()).idle();
+        for (int i = 0; i < 4; i++) {                       // what one thread does can be work for the other
+            shadowOf(Looper.getMainLooper()).idle();
+            shadowOf(thread.getLooper()).idle();
+        }
     }
 
     private void pass(int seconds) {
