@@ -64,6 +64,7 @@ file      {device}/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv
 base      apps/LumenProjector/core vendors/xgimi/platforms/mt9681/app/LumenProjector.core
 # Lumen Core's hdmi_audio over the image's EDID bridge (lumen_edid of the vendor layer, shipped by the MT9681 recipes)
 feature   earc-pcm
+feature   quick-3d
 feature   hdmi-core-caps
 base      vendors/xgimi/hal/mt9681-aidl
 top       apps/LumenProjector/host/activity
