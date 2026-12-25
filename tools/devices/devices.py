@@ -51,9 +51,10 @@ platform and hardware):
   hal_transport     the vendor gmpf HAL: hidl, aidl
   image_fs          system image file system: erofs, ext4
   slots             single, ab, ab-virtual
-  install_flow      play6-wifi: the installer for a computer (installer/). live: Lumen OS Live only, a test image started
-                    from /data, no install path, no installer profile. z9x-usb, ab-fastbootd: installed for good out of
-                    a trial of Lumen OS Live. The two words are older than that way and mean the same now
+  install_flow      the way Lumen gets onto the projector. live: Lumen OS Live only, a test image started from /data, never
+                    installed for good, no installer profile. live-install: Lumen OS Live, and out of a trial it is
+                    installed for good into the other half (slots ab or ab-virtual). play6-wifi: the installer for a
+                    computer (installer/), no Lumen OS Live
   ota_engine        update_engine, recovery-block, none
   ota_wire_id       device id in OTA metadata and manifests, never changed once shipped (none without OTA);
                     with OTA it equals installer_id
@@ -122,7 +123,7 @@ ENUMS = {
     "hal_transport": ("hidl", "aidl"),
     "image_fs": ("erofs", "ext4"),
     "slots": ("single", "ab", "ab-virtual"),
-    "install_flow": ("z9x-usb", "play6-wifi", "ab-fastbootd", "live"),
+    "install_flow": ("live", "live-install", "play6-wifi"),
     "ota_engine": ("update_engine", "recovery-block", "none"),
     "status": ("supported", "research"),
 }
@@ -369,8 +370,8 @@ def validate(root):
                 other = seen.setdefault((k, vals[k]), rel)
                 if other != rel:
                     errs.append("%s: %s=%s is also in %s" % (rel, k, vals[k], other))
-        if vals.get("install_flow") == "ab-fastbootd" and vals.get("slots") not in ("ab", "ab-virtual"):
-            errs.append("%s: install_flow ab-fastbootd needs slots ab or ab-virtual, not %s" % (rel, vals.get("slots")))
+        if vals.get("install_flow") == "live-install" and vals.get("slots") not in ("ab", "ab-virtual"):
+            errs.append("%s: install_flow live-install needs slots ab or ab-virtual, not %s" % (rel, vals.get("slots")))
         for k in ("hal_calls", "hal_unbanned"):
             for ent in vals.get(k, "").split():
                 if ent != "none" and ent.count(":") != 1:

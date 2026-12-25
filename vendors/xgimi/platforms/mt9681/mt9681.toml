@@ -12,9 +12,9 @@ hal_transport = 'aidl'
 hal_family = 'mt9681-aidl'
 image_fs = 'erofs'
 slots = 'ab-virtual'
-# the Z9X-like fastbootd flow (installer profile x50); fastbootd over USB is unverified on the X50 (its recovery
-# loads mtu3 with mtu3_dev_en=0): nothing is installed before approved
-install_flow = 'ab-fastbootd'
+# installed for good out of a trial of Lumen OS Live. Fastbootd over USB is unverified on the X50 (its recovery loads
+# mtu3 with mtu3_dev_en=0), and nothing uses it
+install_flow = 'live-install'
 # install for good and updates (2026-12-16). A line that is only started live says none here
 ota_engine = 'update_engine'
 ota_conf = 'yes'

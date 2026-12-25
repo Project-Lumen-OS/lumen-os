@@ -21,7 +21,7 @@ fastboot_product = 'mt5873'
 # the apps of the image): every model of the line builds with them; a model file gives only its own
 # identity (codename, model codes, names, keys, OTA wire id and channels, installer profile).
 hal_family = 'aidl-gmpf'
-install_flow = 'ab-fastbootd'
+install_flow = 'live-install'
 ota_engine = 'update_engine'
 prop_namespace = 'ro.lumen'
 forks = 'devices/g0130/forks.tsv'

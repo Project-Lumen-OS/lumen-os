@@ -38,7 +38,7 @@ vendor_firmware=v1.0.1 v1.0.0
 hal_transport=aidl
 image_fs=erofs
 slots=ab-virtual
-install_flow=ab-fastbootd
+install_flow=live-install
 ota_engine=none
 ota_wire_id=none
 prop_namespace=ro.lumen
@@ -89,7 +89,7 @@ expect same_installer_id 1 py --root "$R" validate
 good "$R"; sed -i.bak '/^slots=/d' "$R/devices/alpha_one/device.conf"
 expect missing_key 1 py --root "$R" validate
 good "$R"; sed -i.bak 's/^slots=.*/slots=single/' "$R/devices/alpha_one/device.conf"
-expect fastbootd_needs_ab 1 py --root "$R" validate
+expect live_install_needs_ab 1 py --root "$R" validate
 good "$R"; sed -i.bak 's#^keys_dir=.*#keys_dir=~/keys#' "$R/devices/alpha_one/device.conf"
 expect keys_dir_outside 1 py --root "$R" validate
 good "$R"; sed -i.bak 's#^forks=none#forks=devices/alpha_one/forks.tsv#' "$R/devices/alpha_one/device.conf"
@@ -128,7 +128,7 @@ good "$R"; research "$R" gamma_x beta_two Tta
 expect other_family_same_model_ok 0 py --root "$R" validate
 good "$R"; research "$R" gamma_x alpha_one Tzz; echo "installer_id=tg" >> "$R/devices/gamma_x/device.conf"
 expect research_with_installer_id 1 py --root "$R" validate
-good "$R"; research "$R" gamma_x alpha_one Tzz; echo "install_flow=ab-fastbootd" >> "$R/devices/gamma_x/device.conf"
+good "$R"; research "$R" gamma_x alpha_one Tzz; echo "install_flow=live-install" >> "$R/devices/gamma_x/device.conf"
 expect research_with_install_flow 1 py --root "$R" validate
 good "$R"; research "$R" gamma_x alpha_one Tzz; : > "$R/devices/gamma_x/build.conf"
 expect research_with_build_conf 1 py --root "$R" validate
