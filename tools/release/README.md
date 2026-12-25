@@ -10,7 +10,7 @@ every repository, in one directory, `{keys}` in the descriptors. No program here
 | the keys of a model and the signing of the files that the build orders | `tools/sign/`, `tools/devices/gen_device_keys.sh`, the public certificates in `keys/public`, `devices/*/certs` and `tools/play6/certs` |
 | update packages, their payload, manifests and checks | `release/ota/` without `image/`, `licences.py` and `check_publish.py` |
 | the kit, the names, the channels, the publication, what stays online | `tools/release/` |
-| the catalog of the installer | `tools/devices/installer_catalog.py`, `installer_msgs_lang.py`, `trial_check.py`. They need a table of the separate Lumen Installer that is not here |
+| the catalog of the installer | `tools/devices/installer_catalog.py`, `installer_msgs_lang.py`. They need a table of the separate Lumen Installer that is not here |
 | what these need beside it | `tools/lumen/apkinfo.py`, `nogms_remove.txt`, `tools/erofs_kcheck.py`, `tools/devices/image_plan.py` |
 
 The build orders the signatures and puts the signed files into an image: `./gradlew signOrder` and `./gradlew image -PsignedFiles=<directory>`, see
