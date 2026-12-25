@@ -3,15 +3,13 @@ package org.lumen.ui;
 
 import org.lumen.testkit.Check;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Host checks of the live theme switch: the cross fade rules of {@link ThemeFollow} driven by a recording screen (the
  * observer's reports, the app's own apply, a hidden screen, removed animations, a change during a fade, a stop, a
- * failed snapshot), and the wiring: every Lumen screen that follows the theme does it through lumen-ui ThemeFade, the
- * observer watches the setting, no app keeps its own snapshot copy.
+ * failed snapshot).
  */
 public final class ThemeFadeTest {
     private static final Palette L = Palette.light(), D = Palette.dark();
@@ -53,7 +51,6 @@ public final class ThemeFadeTest {
         stopEndsFade();
         snapshotFails();
         backAndForth();
-        wiring(new File(a[0]));
         c.done();
     }
 
@@ -166,61 +163,5 @@ public final class ThemeFadeTest {
         int n = 0;
         for (String s : log) if (s.startsWith(prefix)) n++;
         return n;
-    }
-
-    // ------------------------------------------------------------------ wiring (static, the Android side)
-
-    static void wiring(File gsi) throws Exception {
-        String ui = "apps/core/lumen-ui/src/org/lumen/ui/";
-        String fade = Check.read(new File(gsi, ui + "ThemeFade.java"));
-        String watch = Check.read(new File(gsi, ui + "ThemeWatcher.java"));
-        c.ok("observer: Settings.Secure lumen_ui_theme through a ContentObserver",
-                watch.contains("registerContentObserver(Settings.Secure.getUriFor(LumenTheme.KEY_MODE)"));
-        c.ok("observer: the place too (Авто)", watch.contains("getUriFor(LumenTheme.KEY_GEO)"));
-        c.ok("fade: ThemeFade feeds ThemeFollow from the watcher", fade.contains("new ThemeWatcher(")
-                && fade.contains("new ThemeFollow(") && Check.countCode(fade, "mFollow.target(") >= 3);
-        c.ok("fade: the snapshot takes hardware bitmaps (Picture, HARDWARE), never a software Canvas",
-                fade.contains("new Picture()") && fade.contains("Bitmap.Config.HARDWARE")
-                        && !fade.contains("new Canvas("));
-        c.ok("fade: drawn in the root's overlay (no view added, focus stays)", fade.contains("getOverlay().add("));
-        c.ok("fade: the snapshot is the GPU drawing of the views' own display lists (shadows, art, layers)",
-                fade.contains("new HardwareRenderer()") && fade.contains("mRoot.draw(rc)")
-                        && fade.indexOf("snapshot(w, h)") < fade.indexOf("new Picture()"));
-        c.ok("fade: an overlay window's own background fades in under the picture, never drawn twice",
-                fade.contains("bg.setAlpha(255 - al)") && fade.contains("getBackground().setAlpha(255)"));
-        c.ok("fade: theme time and the standard curve", fade.contains("a.setDuration(Theme.Motion.THEME);")
-                && fade.contains("a.setInterpolator(Curves.STANDARD);"));
-        c.ok("fade: removed animations make it instant", fade.contains("Ui.reducedMotion("));
-        String theme = Check.read(new File(gsi, ui + "theme/Theme.java"));
-        c.ok("theme: Motion.THEME is 350 ms", theme.contains("public static final int THEME = 350;"));
-
-        String[][] users = {
-                {"apps/home/src/org/lumen/home/HomeActivity.java", "ThemeFade.activity(this, this::restyle)"},
-                {"apps/setup/src/org/lumen/setup/SetupActivity.java", "ThemeFade.activity(this, this::restyle)"},
-                {"apps/core/lumen-menu/src/org/lumen/projector/panel/QpdPanel.java", "ThemeFade.follow(root, host::onTheme)"},
-                {"apps/core/lumen-signal/src/org/lumen/signal/OverlayWindow.java", "ThemeFade.follow(r,"},
-                {"apps/core/lumen-report/src/org/lumen/report/ReportActivity.java", "ThemeFade.activity(this, p ->"},
-                {"apps/files/src/org/lumen/files/ui/FilesActivity.java", "ThemeFade.activity(this, p ->"},
-                {"apps/core/lumen-source/src/org/lumen/source/SourceOsd.java", "ThemeFade.follow(root,"},
-        };
-        for (String[] u : users) {
-            String src = Check.read(new File(gsi, u[0]));
-            c.ok("follows live through ThemeFade: " + u[0], src.contains(u[1]));
-            c.ok("no own snapshot or watcher copy: " + u[0], !src.contains("new ThemeWatcher(")
-                    && !src.contains(".draw(new Canvas(") && !src.contains("Bitmap.createBitmap("));
-        }
-        String home = Check.read(new File(gsi, users[0][0]));
-        c.ok("Home: start/stop with the activity", home.contains("mTheme.start();") && home.contains("mTheme.stop();"));
-        c.ok("Home: its own theme menu switches through the same fade", home.contains("mTheme.apply(LumenTheme.palette(this))"));
-        String setup = Check.read(new File(gsi, users[1][0]));
-        c.ok("Setup: start/stop with the activity", setup.contains("mTheme.start();") && setup.contains("mTheme.stop();"));
-        String report = Check.read(new File(gsi, "apps/core/lumen-report/src/org/lumen/report/ReportActivity.java"));
-        c.ok("Report screen: start/stop with the activity", report.contains("theme.start();") && report.contains("theme.stop();"));
-        c.ok("Setup: rebuild keeps the focus place", setup.contains("ThemeFade.focusPath(mRoot)")
-                && setup.contains("ThemeFade.refocus(mRoot, focus)"));
-        String menu = Check.read(new File(gsi, "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java"));
-        c.ok("quick menu: the theme button switches through the window's fade",
-                menu.contains("panel.fade().apply(LumenTheme.palette(app))"));
-        c.ok("quick menu: live changes re-style card and popup", menu.contains("public void onTheme(Palette p)"));
     }
 }

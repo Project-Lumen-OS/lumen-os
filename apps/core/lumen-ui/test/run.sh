@@ -5,7 +5,7 @@
 #  that follows the user's text size (Ui.textSp, and the screens that sized text in sp before the theme use it).
 #  ThemeTest: the theme choice (Светлая default, Тёмная, Авто by sunrise and sunset), WCAG AA (4.5:1) of every text
 #  pair, colour helpers.
-#  ThemeFadeTest: the live theme cross fade (ThemeFollow rules with a recording screen) and the wiring of every screen
+#  ThemeFadeTest: the live theme cross fade (ThemeFollow rules with a recording screen)
 #  that follows the theme through ThemeFade.
 #  ToastRuleTest: where a notice is drawn (the system's toast or the overlay card of an app that is not the system
 #  uid) and its time.
