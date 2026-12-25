@@ -217,6 +217,9 @@ open class LumenExtension(private val project: Project) {
         own.java { srcDirs(sources); include(*files) }
         project.tasks.named(own.compileJavaTaskName, JavaCompile::class.java).configure {
             options.sourcepath = (options.sourcepath ?: project.files()).plus(project.files(sources))
+            // When a source changes, Gradle deletes the classes that depend on it and has only the named ones compiled again. Those that javac
+            // took by itself would be missing, also for everybody who gets this output from the build cache.
+            options.isIncremental = false
         }
     }
 
