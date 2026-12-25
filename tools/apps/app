@@ -4,7 +4,6 @@
 #   app [--root DIR] WORD ...
 #     tree MODEL APP OUT   the source tree of the package that MODEL gets of APP. MODEL is - for an app that is the same for all models,
 #                          and APP may be the file of a recipe
-#     tree-with-tests MODEL APP OUT   the same with everything else that its layers have, as the tests beside their sources
 #     image-apps           MODEL and APP, for every app that the image of a model has (image-plan/registry.toml)
 #     files MODEL APP      the files of that tree, one line each: its name there and the file of the checkout that it is
 #     recipe MODEL APP     the lines of the recipe as they read for MODEL

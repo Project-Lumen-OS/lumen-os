@@ -10,8 +10,7 @@ base      vendors/xgimi/hal/play6-hidl
 base      apps/LumenProjector/core apps/LumenProjector/core.shared
 base      apps/LumenProjector/core devices/g0058/app/LumenProjector.aipq
 # what its stock has of the optional parts (apps/LumenProjector/core.features)
-feature   speaker-mode battery-notices ambient-light lens-mode lamp-level play6-start
-feature   menu-play6 lamp-standby texts-play6 device-state
+feature   device-state
 feature   corners rotation zoom
 # its components: the stock boot handshake, the providers and pages of the Play 6
 file      devices/g0058/app/LumenProjector.manifest.xml AndroidManifest.xml

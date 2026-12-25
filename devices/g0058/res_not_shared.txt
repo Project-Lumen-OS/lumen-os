@@ -2,20 +2,7 @@
 # 2.4). Every file of apps/LumenProjector/core/res is either listed in apps/LumenProjector/core.shared (shared) or matches
 # a pattern here; tools/devices/check_forks.py (check F) fails otherwise, and on a pattern that matches nothing.
 # Format: pattern (relative to apps/LumenProjector/core, shell glob, values* covers the 17 locale copies) <TAB> reason
-res/values*/strings_kst.xml	the top speed refusal of the keystone on the Z9X; the Play 6 has its own text in strings_p6.xml
-res/values*/strings_sound.xml	Z9X sound chain texts; Play 6 sound rows have their own text in strings_p6.xml
-res/values*/strings_game.xml	Z9X game speed and console texts; Play 6 game rows have their own text in strings_p6.xml
 res/values*/strings_ak.xml	decided when the AK overlay is ported (P2)
-res/values*/strings_dream.xml	decided when the dreams are ported (P2)
 res/drawable/brand_icon_projector.xml	single source apps/core/lumen-ui/share/brand (tools/brand/gen_drawables.py), not in FILES
 res/drawable/brand_banner_projector.xml	single source apps/core/lumen-ui/share/brand (tools/brand/gen_drawables.py), not in FILES
-res/xml/dream_clock.xml	dreams (P2)
-res/values*/strings_stock.xml	Z9X 1.0.4 stock features (HDMI, power on, guide); Play 6 rows have their own text in strings_p6.xml
-res/values*/strings_parity.xml	Z9X 1.0.8 stock parity texts (docs/z9x/parity); the Play 6 picks what applies into strings_p6.xml when it ports them
-res/values*/strings_kst_restore.xml	Z9X 1.0.8 keystone page section "More" / "Restore default picture"; the Play 6 keeps the shared panel_reset_keystone
-res/values*/strings_rules.xml	Z9X 1.0.9 stock refusal notes of the quick panel (PanelRules, G0082 SettingMutexManager rules) and two AF card texts; the Play 6 keeps its own rules
-res/values*/strings_trial.xml	Z9X DSU trial notice of the audio port rules (AudioPorts, Z9X only); the Play 6 has no DSU trial
-res/values*/strings_str.xml	Z9X HB deep sleep blocked notices (power.StrNotice behind Family.STR_NOTICE); the Play 6 has no such notice
-res/values*/strings_hb.xml	the stock labels of the AIDL gmpf line (core feature stock-labels-aidl, the Z9X HB); the Play 6 keeps its own labels
-res/values*/strings_hb_curtain.xml	the fit to screen hint window of the Z9X HB (core feature curtain-align); the Play 6 has no such hint
 res/values*/strings_video.xml	the stock video format cards (core video/VideoCards: the screen tip, the Dolby logos); the Play 6 does not run them

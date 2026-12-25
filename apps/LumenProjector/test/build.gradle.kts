@@ -69,15 +69,15 @@ tasks.named<Test>("test") {
 }
 
 // the rules of the game mode
-lumen.classes("main", listOf("apps/LumenProjector/core/src", "apps/core/lumen-menu/src").map(lumen.gsi::resolve),
+lumen.classes("main", listOf("apps/LumenProjector/core/src", "vendors/xgimi/hal/gmpf/src", "apps/core/lumen-menu/src").map(lumen.gsi::resolve),
     *listOf("GameState", "GameHold", "GameKeep", "GameSession", "GameTypeAuto", "GameSwitch").map { "org/lumen/projector/game/$it.java" }.toTypedArray())
 
 // when a sound setting is written again, and how often an absent audio policy is asked
-lumen.classes("main", listOf("apps/LumenProjector/core/src", "vendors/xgimi/hal/gmpf/src").map(lumen.gsi::resolve),
+lumen.classes("main", listOf("vendors/xgimi/hal/hidl-gmpf/src", "vendors/xgimi/hal/gmpf/src").map(lumen.gsi::resolve),
     *listOf("AudioPortRules", "EqWrite", "WakeReapply").map { "org/lumen/projector/audio/$it.java" }.toTypedArray())
 
 // the picture modes and the menu rules of the gmpf families
-lumen.classes("main", listOf("gmpf", "hidl-gmpf", "aidl-gmpf").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") }, "org/lumen/projector/picture/PictureModes.java",
+lumen.classes("main", listOf("gmpf", "hidl-gmpf", "aidl-gmpf", "play6-hidl").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") }, "org/lumen/projector/picture/PictureModes.java",
     "org/lumen/projector/panel/HidlStock.java", "org/lumen/projector/panel/AidlStock.java", "org/lumen/projector/panel/Play6MenuGates.java",
     "org/lumen/menu/ElderColorRule.java")
 
@@ -95,9 +95,9 @@ lumen.classes("main", listOf("apps/LumenProjector/core/src", "apps/core/lumen-me
 
 // the cards and the power key reach the menu, and the menu reaches into most of the shared modules
 val core = lumen.gsi.resolve("apps/LumenProjector/core")
-val mt9681 = lumen.gsi.resolve("vendors/xgimi/hal/mt9681-aidl")
+val adapters = listOf("mt9681-aidl", "gmpf", "hidl-gmpf", "play6-hidl").map { lumen.gsi.resolve("vendors/xgimi/hal/$it") }
 lumen.androidClasses(plain + core.resolve("src")
-    + listOf("mt9681-aidl", "gmpf", "hidl-gmpf").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") }
+    + adapters.map { it.resolve("src") }
     + lumen.gsi.resolve("vendors/xgimi/lines/x50/app/parts/src"),
     "org/lumen/projector/video/VideoCards.java", "org/lumen/projector/video/VideoFormat.java",
     "org/lumen/projector/eye/EyeKeys.java", "org/lumen/projector/power/LevelLoan.java",
@@ -112,7 +112,7 @@ lumen.androidClasses(plain + core.resolve("src")
 // the sensors of the MT9681 family, and the stock's choice between a sleep and a power off
 lumen.androidClasses(listOf(lumen.gsi.resolve("vendors/xgimi/hal/mt9681-aidl/src"), core.resolve("src")), "org/lumen/x50/projector/X50SensorReader.java",
     "org/lumen/projector/power/SleepRule.java")
-val res = (modules + core + mt9681).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
+val res = (modules + core + adapters).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
 lumen.resourceNames("org.lumen.projector", *res)
 lumen.resourceNames("org.lumen.x50.projector", *res)
 lumen.resourceNames("org.lumen.icons")

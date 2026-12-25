@@ -2,7 +2,6 @@
 # are, taken by the LumenProjector recipes of every MT9681 model in place of a copy of its own (docs/architecture/
 # the design notes). One path per line, relative to apps/LumenProjector/core.
 src/org/lumen/projector/cec/EarcLink.java
-src/org/lumen/projector/cec/EarcPcm.java
 src/org/lumen/projector/cec/EarcRules.java
 src/org/lumen/projector/cec/EarcStep.java
 src/org/lumen/projector/cec/HdmiCoreCaps.java

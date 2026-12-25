@@ -1,52 +1,14 @@
-# apps/LumenProjector/core.features: the optional parts of the Lumen core (image-plan/README-apps.md,
-# the design notes). Every core file not named here is part of every projector app; a
-# file named here is part of an app only when its recipe says 'feature NAME' (the model has that stock part).
-# FEATURE PATTERN... (an exact path, a folder ending in '/', or an fnmatch pattern, relative to the core folder)
+# The optional parts of the projector app that several families have (image-plan/README-apps.md): a file named here is in an app only when its recipe
+# says 'feature NAME'. A part that one family alone has lies with this family, below vendors/<maker>/hal.
+# FEATURE PATTERN... (a path, a folder that ends in '/', or a pattern with * and ?, relative to the core folder)
 # the one run of 3D (a projector that shows 3D), and the checks of its menu
-quick-3d        src/org/lumen/projector/display/StereoRun.java test/threed/
-# the 1.0.8 stock refusal rules of the quick panel and the keystone page (colour temperature, the 3D lamp, the
-# keystone lock in game mode), their notes and texts
-panel-rules     src/org/lumen/projector/panel/PanelRules.java src/org/lumen/projector/panel/RefusalReason.java
-panel-rules     src/org/lumen/projector/panel/RuleNotes.java
-panel-rules     src/org/lumen/projector/panel/Lamp3d.java src/org/lumen/projector/panel/KstGameLock.java
-panel-rules     res/values*/strings_rules.xml test/rules/ test/kstgame/ test/lamp3d/
-# the restore section at the end of the keystone page
-kst-restore     res/values*/strings_kst_restore.xml
-# the audio device callbacks behind the audio policy check, with the no sound notice of Lumen OS Live
-audio-ports     src/org/lumen/projector/audio/AudioPorts.java src/org/lumen/projector/audio/AudioPortRules.java
-audio-ports     res/values*/strings_trial.xml
-# the stock parts of the AIDL gmpf line (Z9X HB): its fit to screen hint window, the Boost rules
-# of its picture modes, its stock labels
-curtain-align       src/org/lumen/projector/CurtainAlignOverlay.java res/values*/strings_hb_curtain.xml
-# The stock Boost-step rule is shared by both gmpf adapters.
-boost-rules         src/org/lumen/projector/panel/BoostRules.java src/org/lumen/projector/panel/BoostLeave.java
-boost-rules         src/org/lumen/projector/panel/BoostOutcome.java test/beta6/
-stock-labels-aidl   res/values*/strings_hb.xml
-# the Play 6 stock parts: the Bluetooth speaker mode and its Bluetooth role, the battery cards and their test hook
-speaker-mode        src/org/lumen/projector/speaker/
-battery-notices     src/org/lumen/projector/battery/
-# Lumen Core's hdmi_audio over the image's EDID bridge (lumen_edid.rc / lumen_edid.sh of the vendor layer): only the families
-# whose image ships the bridge (the MT9681 recipes name the file in their core list)
-earc-pcm            src/org/lumen/projector/cec/EarcPcm.java
-# Lumen Core's HDMI reads (Core API 8): the CEC history of capability cec and capability edid (read only) over lumen-hdmi;
-# the families whose projector app has lumen-hdmi (the MT9681 families, the Z9X, the Z9X HB, the RS 20)
+quick-3d            src/org/lumen/projector/display/StereoRun.java test/threed/
+# Lumen Core's HDMI reads (Core API 8): the CEC history of capability cec and capability edid (read only) over lumen-hdmi
 hdmi-core-caps      src/org/lumen/projector/cec/HdmiCoreCaps.java
-# what Lumen Home asks about the projector (the battery, the tiles to hide): the models whose Home needs it, the Play 6 and the HB
+# what Lumen Home asks about the projector (the battery, the tiles to hide): the models whose Home needs it
 device-state        src/org/lumen/projector/device/
-# the Play 6 ambient light and magnetic lens mode pages, and the light level they borrow (the family's Hal.lampLevel)
-ambient-light       src/org/lumen/projector/ambient/
-lens-mode           src/org/lumen/projector/lens/LensMode.java
-lamp-level          src/org/lumen/projector/power/LampLevel.java src/org/lumen/projector/power/LevelLoan.java
-# the Play 6 start of its persistent process (the start gate and the modules of its stock), the owner of its shared
-# menu and the plain-Java rules of its menu adapter
-play6-start         src/org/lumen/projector/Device.java
-menu-play6          src/org/lumen/projector/panel/Play6MenuGates.java src/org/lumen/projector/panel/Play6MenuPages.java
-# the Play 6 lamp-only standby (the stock power menu's Screen off: the lamp off, Android awake, any key wakes)
-lamp-standby        src/org/lumen/projector/power/LampStandby.java
-# the Play 6 texts
-texts-play6         res/values*/strings_p6.xml
 # the cards of the four corners and of the picture rotation, and the screen of the zoom and shift. An MT9681 family takes each for its row of the
-# menu (vendors/xgimi/hal/mt9681-aidl.features), the families with the gmpf menu and the Play 6 have all of them
+# menu (vendors/xgimi/hal/mt9681-aidl.features)
 corners             src/org/lumen/projector/geometry/AcceptedLine.java src/org/lumen/projector/geometry/CornerSession.java src/org/lumen/projector/geometry/Corners.java src/org/lumen/projector/geometry/CornersIo.java
 corners             src/org/lumen/projector/panel/CornerPanel.java src/org/lumen/projector/panel/CornerView.java res/values*/strings_corners.xml
 rotation            src/org/lumen/projector/panel/RotateIo.java src/org/lumen/projector/panel/RotatePanel.java res/values*/strings_rotation.xml

@@ -27,7 +27,7 @@ lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter 
     "org/lumen/projector/power/PowerPolicy.java",
     "org/lumen/projector/device/DeviceStateProvider.java", "org/lumen/projector/panel/GmpfSensorReader.java",
     "org/lumen/projector/dream/ScreensaverRows.java", "org/lumen/projector/game/ConsoleRows.java")
-lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
+lumen.resourceNames("org.lumen.projector", *(modules + app + adapter).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 lumen.classes("main", listOf("vendors/xgimi/hal/aidl-gmpf/src", "apps/LumenProjector/core/src", "apps/core/lumen-core/src", "apps/core/lumen-menu/src",

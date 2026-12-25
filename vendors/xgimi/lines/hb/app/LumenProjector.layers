@@ -13,12 +13,8 @@ file      {device}/hal/model_features.tsv assets/lumen_hal/model_features.tsv
 base      vendors/xgimi/hal/gmpf
 base      vendors/xgimi/hal/aidl-gmpf
 base      apps/LumenProjector/core
-# what the stock of this line has of the optional parts (apps/LumenProjector/core.features): its own refusal rules, no audio port callbacks and no
-# keystone restore. 3D is not in its menu, only in Lumen Core
-feature   curtain-align boost-rules
-feature   stock-labels-aidl
-feature   hdmi-core-caps device-state
-feature   quick-3d
+# what the stock of this line has of the optional parts (apps/LumenProjector/core.features). 3D is not in its menu, only in Lumen Core
+feature   quick-3d hdmi-core-caps device-state
 feature   corners rotation zoom zoom-steps
 # sharedUserId system, direct boot, the receivers and the provider of this line
 patch     vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff

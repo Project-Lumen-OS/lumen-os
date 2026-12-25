@@ -1,15 +1,14 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# The screensaver light (core dream/DreamLamp) and the sleep-timer fade (core power/TimerLamp) of the gmpf families
-# (Z9X and every RS 20: hidl-gmpf, the three HB: aidl-gmpf) and their way back (core power/LampRules): scenarios over a
-# fake gmpf client in virtual time (shim/: the rules of the core Hal), one JVM per scenario so the static state is
-# fresh. In the repository it reads the core classes, in an assembled app the app's own.
+# The screensaver light (dream/DreamLamp) and the sleep-timer fade (power/TimerLamp) of the gmpf families
+# (Z9X and every RS 20: hidl-gmpf, the three HB: aidl-gmpf) and their way back (power/LampRules): scenarios over a
+# fake gmpf client in virtual time (shim/: the rules of the real Hal), one JVM per scenario so the static state is
+# fresh.
 #   sh vendors/xgimi/hal/gmpf/test/lamp/run.sh [-k substring]
 # LAMP_FAIL_FAST=1 stops at the first red scenario (the mutants of mutate.py). Exit 3: it does not compile.
 set -eu
 T=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$T/../.." && pwd)/src/org/lumen/projector
-[ -f "$P/dream/DreamLamp.java" ] || P=${LUMEN_GSI:-$(cd "$T/../../../../../.." && pwd)}/apps/LumenProjector/core/src/org/lumen/projector
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 KEY=""
 if [ "${1:-}" = "-k" ]; then KEY=$2; fi
@@ -17,8 +16,7 @@ OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumenlamp.XXXXXX")
 : "${OUT:?}"
 trap 'rm -rf "$OUT"' EXIT
 # quoted: the checkout path may hold spaces
-GF="$P/GmpfFeatureList.java"; [ -f "$GF" ] || GF="$T/../../src/org/lumen/projector/GmpfFeatureList.java"
-{ for f in "$GF" "$T/BoostStepTest.java" "$P/dream/DreamLamp.java" "$P/power/TimerLamp.java" "$P/power/LampRules.java" "$T/LampTest.java" "$T/DreamDrive.java"; do
+{ for f in "$P/GmpfFeatureList.java" "$T/BoostStepTest.java" "$P/dream/DreamLamp.java" "$P/power/TimerLamp.java" "$P/power/LampRules.java" "$T/LampTest.java" "$T/DreamDrive.java"; do
     echo "\"$f\""
   done
   find "$T/shim" "$T/stubs" -name '*.java' | sed 's/.*/"&"/'

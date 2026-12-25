@@ -45,10 +45,6 @@ src/org/lumen/projector/setup/SetupBridge.java
 src/org/lumen/projector/setup/SetupBridgeProvider.java
 src/org/lumen/projector/setup/SetupEvents.java
 src/org/lumen/projector/setup/SetupState.java
-src/org/lumen/projector/speaker/BtRole.java
-src/org/lumen/projector/speaker/SpeakerMode.java
-src/org/lumen/projector/battery/BatteryNotices.java
-src/org/lumen/projector/battery/BatteryTestReceiver.java
 # the game mode that goes on and off by itself (play6-hidl Play6Game), its switch and the vendor's calls behind it
 src/org/lumen/projector/game/AutoRule.java
 src/org/lumen/projector/game/GameHal.java
@@ -65,23 +61,16 @@ src/org/lumen/projector/game/GameTypeAuto.java
 src/org/lumen/projector/game/GameTypePrefs.java
 src/org/lumen/projector/game/HdmiEventReceiver.java
 src/org/lumen/projector/cec/CecPolicy.java
-src/org/lumen/projector/ambient/AmbientLight.java
-src/org/lumen/projector/lens/LensMode.java
-src/org/lumen/projector/power/LampLevel.java
-src/org/lumen/projector/power/LevelLoan.java
 # the process, its boot and the owner of its menu, as every projector app; its parts are play6-hidl Play6Modules, Play6Keys and Play6MenuParts
 src/org/lumen/projector/App.java
 src/org/lumen/projector/BootReceiver.java
 src/org/lumen/projector/panel/ProjectorMenu.java
 # the rules of its menu (core feature menu-play6)
-src/org/lumen/projector/panel/Play6MenuGates.java
 # the Play 6 lamp-only standby (core feature lamp-standby), with the silence of every standby and its marks
-src/org/lumen/projector/power/LampStandby.java
 src/org/lumen/projector/power/PowerMarks.java
 src/org/lumen/projector/power/QuietSession.java
 # the Play 6 identity and capabilities (core feature play6-start; the vendor's model property from vendor.conf, read as
 # UnitModel reads it)
-src/org/lumen/projector/Device.java
 src/org/lumen/projector/UnitModel.java
 # the battery and the unsupported tiles for Lumen Home (core feature device-state)
 src/org/lumen/projector/device/BatteryFacts.java
@@ -115,7 +104,6 @@ res/values-uk/strings_zoom.xml
 res/values-zh-rCN/strings_zoom.xml
 res/values-zh-rTW/strings_zoom.xml
 # the device pages of its menu (core feature menu-play6)
-src/org/lumen/projector/panel/Play6MenuPages.java
 # the card of the four corners (its corners extended by play6-hidl hal/Play6KstPoint), and what every card of the geometry asks
 src/org/lumen/projector/geometry/AcceptedLine.java
 src/org/lumen/projector/geometry/CardIo.java
@@ -166,21 +154,3 @@ src/org/lumen/projector/panel/QuickPanel.java
 # the R classes of the modules with their own resources (as every projector app)
 R_EXTRA_PACKAGES
 # the Play 6 texts (core feature texts-play6)
-res/values-ar/strings_p6.xml
-res/values-be/strings_p6.xml
-res/values-de/strings_p6.xml
-res/values-es/strings_p6.xml
-res/values-fr/strings_p6.xml
-res/values-it/strings_p6.xml
-res/values-ja/strings_p6.xml
-res/values-kk/strings_p6.xml
-res/values-ko/strings_p6.xml
-res/values-pl/strings_p6.xml
-res/values-pt-rBR/strings_p6.xml
-res/values-pt/strings_p6.xml
-res/values-ru/strings_p6.xml
-res/values-tr/strings_p6.xml
-res/values-uk/strings_p6.xml
-res/values-zh-rCN/strings_p6.xml
-res/values-zh-rTW/strings_p6.xml
-res/values/strings_p6.xml

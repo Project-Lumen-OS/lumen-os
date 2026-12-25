@@ -49,5 +49,5 @@ file      apps/core/lumen-netapi/src/org/lumen/netapi/Projector.java src/org/lum
 # module API it shares with the Store and the modules
 module    lumen-module-api
 module    lumen-core
-# never part of an app: build output, packages, notes
-skip      build/ *.apk CHANGES*.md README*.md .DS_Store
+# never part of an app: build output, tests, packages, notes
+skip      build/ test/ tools/ *.apk CHANGES*.md README*.md .DS_Store

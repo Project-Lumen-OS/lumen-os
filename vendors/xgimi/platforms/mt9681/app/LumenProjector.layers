@@ -13,9 +13,6 @@ base      vendors/xgimi/hal/mt9681-aidl
 base      vendors/xgimi/hal/gmpf vendors/xgimi/platforms/mt9681/app/LumenProjector.gmpf
 base      apps/LumenProjector/core vendors/xgimi/platforms/mt9681/app/LumenProjector.projector
 base      apps/LumenProjector/core vendors/xgimi/platforms/mt9681/app/LumenProjector.core
-# Lumen Core's hdmi_audio over the EDID bridge of the image (lumen_edid)
-feature   earc-pcm
-feature   quick-3d
-feature   hdmi-core-caps
+feature   quick-3d hdmi-core-caps
 # what only some models have, such as the RS-232 port, the lens memory or the pan-tilt head: named by the family
 include   {device}/app/LumenProjector.parts

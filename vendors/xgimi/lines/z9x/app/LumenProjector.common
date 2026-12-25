@@ -10,7 +10,5 @@ base      vendors/xgimi/hal/hidl
 base      vendors/xgimi/hal/hidl-gmpf
 base      apps/LumenProjector/core
 # what the stock of these models has of the optional parts (apps/LumenProjector/core.features)
-feature   quick-3d panel-rules kst-restore audio-ports curtain-align
-feature   hdmi-core-caps boost-rules
+feature   quick-3d hdmi-core-caps
 feature   corners rotation zoom zoom-steps
-skip      test/ tools/

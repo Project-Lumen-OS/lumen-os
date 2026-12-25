@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Targeted mutants of the lamp dim and its way back (core power/LampRules, dream/DreamLamp, power/TimerLamp): each
+"""Targeted mutants of the lamp dim and its way back (power/LampRules, dream/DreamLamp, power/TimerLamp): each
 one change must turn run.sh (next to this file) red.
   python3 -B vendors/xgimi/hal/gmpf/test/lamp/mutate.py [-k substring] [-j N]
 Every mutant runs on a scratch copy of the files run.sh reads (the repository itself is never written)."""
@@ -14,7 +14,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.normpath(os.path.join(HERE, '..', '..', '..', '..', '..', '..'))
 TEST = os.path.relpath(HERE, G)
-P = 'apps/LumenProjector/core/src/org/lumen/projector/'
+P = 'vendors/xgimi/hal/gmpf/src/org/lumen/projector/'
 R = P + 'power/LampRules.java'
 D = P + 'dream/DreamLamp.java'
 T = P + 'power/TimerLamp.java'
@@ -97,7 +97,7 @@ def one(m):
             return 'BAD  ', '%s: the text is in %s %d times' % (name, f, text.count(old))
         with open(target, 'w', encoding='utf-8') as fh:
             fh.write(text.replace(old, new))
-        env = dict(os.environ, LAMP_FAIL_FAST='1', TMPDIR=t, LUMEN_GSI=t)
+        env = dict(os.environ, LAMP_FAIL_FAST='1', TMPDIR=t)
         r = subprocess.run(['sh', os.path.join(t, TEST, 'run.sh')], capture_output=True, text=True, env=env)
         if r.returncode == 3:
             return 'BROKEN', name + ' (does not compile)'

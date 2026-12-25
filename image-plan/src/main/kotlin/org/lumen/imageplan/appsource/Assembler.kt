@@ -16,16 +16,16 @@ internal class SourceTree(val files: Map<String, Taken>, val notes: List<String>
  * files of `top` win. What nobody has said on purpose is refused, and all that is wrong is named at once.
  */
 internal class Assembler(private val checkout: Checkout, private val folders: ModelFolders) {
-    /** With [strict] a note is a refusal, as for a release. With [tests] the tree has also what a package never gets, as the tests that lie beside the sources of a layer. */
-    fun assemble(recipe: Recipe, model: String?, strict: Boolean = false, tests: Boolean = false): SourceTree {
-        val work = Work(recipe, model, tests)
+    /** With [strict] a note is a refusal, as for a release. */
+    fun assemble(recipe: Recipe, model: String?, strict: Boolean = false): SourceTree {
+        val work = Work(recipe, model)
         val files = work.files()
         val problems = work.problems + if (strict) work.notes else emptyList()
         if (problems.isNotEmpty()) throw SourcesRefused(problems)
         return SourceTree(files, work.notes)
     }
 
-    private inner class Work(private val recipe: Recipe, private val model: String?, private val tests: Boolean) {
+    private inner class Work(private val recipe: Recipe, private val model: String?) {
         val problems = mutableListOf<String>()
         val notes = mutableListOf<String>()
         private val given = sortedMapOf<String, Taken>()
@@ -48,7 +48,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
             val top = recipe.top?.let { line -> tried(line.at) { top(line, patched) } }.orEmpty()
             for (name in recipe.features - features) problems += "${recipe.path}: no table of its folders has the feature $name"
             shown()
-            val all = joined((given + top).toSortedMap()).filterKeys { name -> tests || isProduct(name) }
+            val all = joined((given + top).toSortedMap()).filterKeys(::isProduct)
             if (problems.isEmpty() && MANIFEST !in all) problems += "${recipe.path}: the app has no $MANIFEST"
             val asked = all[MANIFEST]?.let { manifest -> permission.findAll(manifest.bytes.decodeToString()).map { it.groupValues[1] }.toSet() }.orEmpty()
             if (problems.isEmpty()) for ((at, module) in modules) for (needed in module.permissions - asked) problems += "$at: the module ${module.name} does nothing without the permission $needed, and $MANIFEST does not ask for it"

@@ -7,7 +7,7 @@ import org.lumen.projector.hal.GmpfClient;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Host shim of the app's Hal with the rules of the real one (apps/LumenProjector/core Hal.java): a task runs on the lumen-hal
+ * Host shim of the app's Hal with the rules of the real one (vendors/xgimi/hal/gmpf Hal.java): a task runs on the lumen-hal
  * queue, it is dropped when the HAL is not connected at that moment (ifSkipped then runs there), a throwing task is
  * logged, a query answers null when the HAL is down or the read throws, connect listeners run on lumen-hal after every
  * (re)connect.

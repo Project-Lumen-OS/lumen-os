@@ -32,8 +32,7 @@ internal class Scripts(private val root: Path, private val say: (String) -> Unit
             "folder" -> say(folder(word(1)))
             "modules" -> for (part in recipe(word(1), word(2)).parts.filterIsInstance<Part.Module>()) say(part.from)
             "files" -> for ((name, file) in assembled(word(1), word(2)).files) say("$name\t${file.origin}")
-            "tree" -> tree(word(1), word(2), Path.of(word(3)), tests = false)
-            "tree-with-tests" -> tree(word(1), word(2), Path.of(word(3)), tests = true)
+            "tree" -> tree(word(1), word(2), Path.of(word(3)))
             "image-apps" -> for (profile in Planner.load(root.resolve("image-plan/registry.toml")).registry.planned()) for (app in profile.apps.build) say("${profile.id}\t$app")
             "menu" -> say(menu(word(1)).removeSuffix("\n"))
             "menu-layers" -> for (name in layers(word(1))) say(name)
@@ -56,7 +55,7 @@ internal class Scripts(private val root: Path, private val say: (String) -> Unit
     private fun path(model: String, app: String): String = if ('/' in app) Path.of(app).let { if (it.isAbsolute) "${root.toAbsolutePath().normalize().relativize(it.normalize())}" else app } else (if (model == NONE) null else recipesOf(model)[app]) ?: own[app] ?: refuse("$app of $model has no recipe")
 
     private fun recipe(model: String, app: String) = recipes.read(path(model, app), model.takeIf { it != NONE })
-    private fun assembled(model: String, app: String, tests: Boolean = false) = Assembler(checkout, folders).assemble(recipe(model, app), model.takeIf { it != NONE }, tests = tests)
+    private fun assembled(model: String, app: String) = Assembler(checkout, folders).assemble(recipe(model, app), model.takeIf { it != NONE })
 
     /** The folder with the sources of [app]: the one of its own recipe, else the last layer of the recipe of a model. */
     private fun folder(app: String): String = own[app]?.substringBeforeLast('/')
@@ -76,9 +75,9 @@ internal class Scripts(private val root: Path, private val say: (String) -> Unit
         } + drops.map { line("drop", it.text) } + patches.map { line("patch", it.text) } + listOfNotNull(top?.let { line("top", it.text) }, version?.let { line("version", it.code, it.name) })
     }
 
-    private fun tree(model: String, app: String, out: Path, tests: Boolean) {
+    private fun tree(model: String, app: String, out: Path) {
         if (Files.exists(out, NOFOLLOW_LINKS) && Files.list(out).use { it.findAny().isPresent }) refuse("$out: there is something already")
-        val made = assembled(model, app, tests)
+        val made = assembled(model, app)
         for ((name, file) in made.files) write(out.resolve(name), file.bytes)
         val version = recipe(model, app).version ?: own[app]?.let { "${it.substringBeforeLast('/')}/BUILD_VERSION" }?.takeIf(checkout::isFile)?.let { file -> checkout.lines(file).single().words.let { (code, name) -> BuildVersion(code, name) } }
         if (version != null) write(out.resolve("BUILD_VERSION"), "${version.code} ${version.name}\n")
