@@ -3,7 +3,8 @@
 //   test             the core in plain Java (test/java): RTSP framing, WFD parameters and formats, the session, RTP reorder, MPEG-TS,
 //                    audio payloads, the media pipeline, a whole run against a scripted sender over localhost sockets (CoreTest),
 //                    the sequences of real senders (SenderTest), the diagnostics (DiagTest), the state of the link and of the unit
-//                    (HealthTest, CapabilityTest), the control calls (ControlTest), what the page shows (MirrorPageTest)
+//                    (HealthTest, CapabilityTest), the control calls (ControlTest), what the page shows (MirrorPageTest), the lease of the AirPlay
+//                    app on the quiet of the search (DiscoveryHoldTest)
 //   robolectricTest  on Android 14 without a device (test/robolectric): the page with the remote (SettingsPageTest), the question over
 //                    a picture and its time limit in every language (PromptTest), the provider for other apps (StateProviderTest),
 //                    the receiver and Android's Wi-Fi Direct (WifiDirectTest)

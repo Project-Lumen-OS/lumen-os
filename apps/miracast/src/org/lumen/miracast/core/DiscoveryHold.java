@@ -9,10 +9,13 @@ package org.lumen.miracast.core;
  * MiracastManager stops the screen mirroring service while its AirPlay screen is in front.
  *
  * A hold is a lease: it ends by itself {@link #MAX_MS} at most after the last renewal, so a holder that died leaves
- * the receiver visible again. Plain Java, no Android.
+ * the receiver visible again. Both sides are here: this class is the receiver's, {@link Holder} is the AirPlay app's,
+ * whose recipe takes this file. Plain Java, no Android.
  */
 public final class DiscoveryHold {
-    /** The longest lease a call may ask for (the AirPlay app renews every 30 s with 90 s). */
+    /** The holder asks for {@code LEASE_MS} every {@code RENEW_MS}: a lost call changes nothing. */
+    public static final long LEASE_MS = 90_000, RENEW_MS = 30_000;
+    /** The longest lease a call may ask for. */
     public static final long MAX_MS = 120_000;
 
     private long until;  // elapsed ms when the hold ends, 0 = none
@@ -41,5 +44,41 @@ public final class DiscoveryHold {
     /** ms until the hold ends by itself (0 = not held). */
     public long remaining(long now) {
         return held(now) ? until - now : 0;
+    }
+
+    /** The side that holds: asks at once, again every {@link #RENEW_MS} while it plays, and lets go when it stops. One thread. */
+    public static final class Holder {
+        /** Hands {@code arg} of call("hold_discovery", arg) to the receiver. */
+        public interface Call { void hold(String arg); }
+
+        /** The clock of the holder's thread. */
+        public interface Timer {
+            void start(Runnable r, long ms);
+            void stop(Runnable r);
+        }
+
+        private final Call call;
+        private final Timer timer;
+        private final Runnable renew = this::ask;
+        private boolean holding;
+
+        public Holder(Call call, Timer timer) {
+            this.call = call;
+            this.timer = timer;
+        }
+
+        /** The session began or ended; the same word twice changes nothing. */
+        public void hold(boolean on) {
+            if (on == holding) return;
+            holding = on;
+            timer.stop(renew);
+            if (on) ask();
+            else call.hold("0");
+        }
+
+        private void ask() {
+            call.hold(Long.toString(LEASE_MS));
+            timer.start(renew, RENEW_MS);
+        }
     }
 }

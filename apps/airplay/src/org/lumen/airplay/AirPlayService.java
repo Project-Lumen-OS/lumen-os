@@ -69,6 +69,7 @@ import android.system.OsConstants;
 import android.util.Log;
 import android.view.Surface;
 
+import org.lumen.miracast.core.DiscoveryHold;
 import org.lumen.ui.theme.Ui;
 
 import java.io.File;
@@ -264,8 +265,7 @@ public final class AirPlayService extends Service {
     @Override
     public void onDestroy() {
         main.removeCallbacks(nameChanged);
-        main.removeCallbacks(discoveryHold);
-        if (sessionLocks) holdMiracastDiscovery(0);   // before the control thread quits
+        discoveryHold.hold(false);   // before the control thread quits
         if (nameObserver != null) {
             try { getContentResolver().unregisterContentObserver(nameObserver); } catch (Throwable ignored) { }
             nameObserver = null;
@@ -836,16 +836,14 @@ public final class AirPlayService extends Service {
         boolean active = sessionActive();
         if (active != sessionLocks) {
             sessionLocks = active;
-            main.removeCallbacks(discoveryHold);
             if (active) {
                 acquireSessionLocks();
                 requestFocus();
-                discoveryHold.run();
             } else {
                 releaseSessionLocks();
                 abandonFocus();
-                holdMiracastDiscovery(0);
             }
+            discoveryHold.hold(active);
         }
         updateMediaSession();
         updateNotification();
@@ -1020,25 +1018,21 @@ public final class AirPlayService extends Service {
      * whose scans take the one Wi-Fi radio off the access point's channel every second or so: AirPlay packets then
      * come in bursts with gaps of several hundred ms (a test RS30 Pro Flagship, 2026-12-07: 66 scans in 81 s of
      * AirPlay audio). So discovery is held off while a session plays, as the stock firmware stops its mirroring service
-     * while its AirPlay screen is in front. The hold is a lease (renewed every 30 s): a crash of this app leaves
-     * the receiver visible again within 90 s. Without the receiver (no Wi-Fi Direct, other image) the call fails
+     * while its AirPlay screen is in front. The hold is a lease (DiscoveryHold, the class of the receiver): a crash of
+     * this app leaves the receiver visible again. Without the receiver (no Wi-Fi Direct, other image) the call fails
      * quietly.
      */
     static final String MIRACAST_AUTHORITY = "org.lumen.miracast";
     static final String HOLD_DISCOVERY = "hold_discovery";
-    static final long DISCOVERY_HOLD_MS = 90_000;
-    static final long DISCOVERY_RENEW_MS = 30_000;
 
-    private final Runnable discoveryHold = new Runnable() {
-        @Override public void run() {
-            holdMiracastDiscovery(DISCOVERY_HOLD_MS);
-            main.postDelayed(this, DISCOVERY_RENEW_MS);
-        }
-    };
+    private final DiscoveryHold.Holder discoveryHold = new DiscoveryHold.Holder(this::holdMiracastDiscovery, new DiscoveryHold.Holder.Timer() {
+        @Override public void start(Runnable r, long ms) { main.postDelayed(r, ms); }
 
-    /** Off the main thread (a provider call is IPC); 0 ends the hold. */
-    private void holdMiracastDiscovery(long ms) {
-        final String arg = Long.toString(ms);
+        @Override public void stop(Runnable r) { main.removeCallbacks(r); }
+    });
+
+    /** Off the main thread (a provider call is IPC). */
+    private void holdMiracastDiscovery(String arg) {
         ctl.post(() -> {
             try {
                 getContentResolver().call(MIRACAST_AUTHORITY, HOLD_DISCOVERY, arg, null);
