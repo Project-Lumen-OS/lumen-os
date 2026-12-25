@@ -58,7 +58,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *
  * cec-core: the wake by HDMI devices of the stock HDMI-CEC page ({@link CecHal}, newsettings signal/SignalRepository
  * setCEC / setDeviceAutoStart / isDeviceAutoStart): GmTvManager 52 setCecWakeUp, 53 getCecWakeUpState, sent only
- * through CecSequences from the page's two power rows (X50Cec).
+ * through CecSequences from the page's two power rows (X50Cec) and around a power off; 58 getWakeUpSource after an STR sleep.
  *
  * rs30-parity-picture2: the family's colour and screen pages ({@link ColorHal}): 2-point white balance GmTvManager 17..28,
  * 11-point 165 / 166 (stOneOfMultiPointWB), colour correction 117 / 118 (byte[7]), their resets 164 with the three page
@@ -684,6 +684,10 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
 
     @Override public boolean cecWakeUpSet(boolean on) throws RemoteException {
         return call(GmpfCall.SET_CEC_WAKE_UP, p -> p.writeBoolean(on), Parcel::readBoolean);
+    }
+
+    @Override public int wakeUpSource() throws RemoteException {
+        return call(GmpfCall.GET_WAKE_UP_SOURCE, null, Parcel::readInt);
     }
 
     // ---------------------------------------------------------------- x50-hdmi (HdmiHal), values fixed

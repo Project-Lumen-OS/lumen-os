@@ -304,6 +304,7 @@ TemperatureManager	7	getTemperatureFromSensor	byte(byte)	args:2|5	read of sensor
 # half (hdmi_control_enabled, tv_send_standby_on_sleep, tv_wake_on_one_touch_play) is HdmiControlManager, not gmpf
 GmTvManager	53	getCecWakeUpState	boolean()	args:-	read: stock SignalRepository.isDeviceAutoStart and setCEC's read-back (node signal_auto_startup), after every set
 GmTvManager	52	setCecWakeUp	boolean(boolean)	args:0..1	turn on with an HDMI device (node signal_auto_startup): setDeviceAutoStart(z) -> setCecWakeUp(z); CEC control off (node signal_control_cec): setCEC(false) -> setCecWakeUp(false)
+GmTvManager	58	getWakeUpSource	int()	args:-	read: what ended the last STR sleep (stock XRMService reads the same 4 for HDMI-CEC), once at SCREEN_ON after a sleep with STR: no question for the remote after a wake by an HDMI device
 # rs30-parity-projection (2026-11-14): the stock picture rotation page on all three models and the stock lens memory of the
 # X50 Ultra and Ultra Max (8 rows, 126 in all); 185 now also type 0 (the corner and rotation windows, KeyStoneWind /
 # RotateWind notifyKeystone(x, 0)).

@@ -66,12 +66,13 @@ final class CecSequences {
 
     /**
      * The same flag for lumen-cec's power-off hold (CecVendorWake.Writer.PAGE; stock has no such step): read =
-     * TV 53, write = TV 52, nothing else. A failed call throws (the hold's start step retries).
+     * TV 53, write = TV 52, nothing else, and TV 58 for who woke the projector. A failed call throws (the start step retries).
      */
     static CecWakeFlag.Vendor vendor(CecHal h) {
         return new CecWakeFlag.Vendor() {
             @Override public boolean read() throws Exception { return h.cecWakeUp(); }
             @Override public void write(boolean on) throws Exception { h.cecWakeUpSet(on); }
+            @Override public Integer wakeSource() throws Exception { return h.wakeUpSource(); }
         };
     }
 

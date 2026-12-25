@@ -15,6 +15,7 @@ import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.KeyTools;
 import org.lumen.projector.AfTipsOverlay;
+import org.lumen.projector.cec.HdmiWake;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.power.PowerKey;
 import org.lumen.projector.recents.RecentsActivity;
@@ -93,6 +94,7 @@ public final class KeyReceiver extends BroadcastReceiver {
             return;
         }
         boolean beganAsleep = i.getBooleanExtra(EXTRA_BEGAN_FROM_NON_INTERACTIVE, false);
+        if (!beganAsleep) HdmiWake.onUserKey();
         if (e.getKeyCode() == KeyEvent.KEYCODE_STB_POWER) {
             PowerKey.on(c, e, beganAsleep);
             return;

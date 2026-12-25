@@ -50,6 +50,12 @@ public final class CecRowsTest {
             return !halSaysFalse;
         }
 
+        @Override public int wakeUpSource() throws Exception {
+            log.add("58");
+            if (halThrows) throw new Exception("58");
+            return 4;
+        }
+
         @Override public boolean cecSet(boolean on) {
             log.add("cec(" + on + ")");
             if (fwFails.equals("cec")) return false;
@@ -115,6 +121,14 @@ public final class CecRowsTest {
         }
         ok("the power-off hold's flag: read = 53, write = 52, nothing else", read && !f.wake
                 && f.log.equals(List.of("53", "52(false)")));
+        f.log.clear();
+        Integer source;
+        try {
+            source = v.wakeSource();
+        } catch (Exception e) {
+            source = null;
+        }
+        ok("what ended the sleep: 58", source != null && source == 4 && f.log.equals(List.of("58")));
     }
 
     static void failures() {

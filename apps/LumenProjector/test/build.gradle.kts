@@ -19,7 +19,8 @@
 //                    EyeCoverTest, KeyReceiverTest: what opens on the MT9681 family, and with which key, while the eye protection, the
 //                    installer, another or an unknown app is in front; EyeCardTest: the switch over the cover, and what it sends
 //                    PanelReceiverTest: where a menu request leads on the MT9681 family; SerialPortTest: what a command of its
-//                    serial port writes; X50KeySleepTest: how it sleeps; X50MenuPagesTest: its own page
+//                    serial port writes; X50KeySleepTest: how it sleeps; X50MenuPagesTest: its own page;
+//                    X50RemoteHostTest: when nobody asks for the remote
 //                    VendorEventsTest: the callbacks of the vendor that starts, and of one that starts again
 //                    X50SensorsTest: its sensors; ModelGuardTest: what its vendor client refuses on a model without the row
 //                    ModuleMenuRowsTest: the rows of a Store module in a menu that is built again
@@ -97,7 +98,7 @@ lumen.androidClasses(plain + core.resolve("src")
     "org/lumen/projector/panel/PlacementRows.java", "org/lumen/projector/geometry/OwedStore.java", "org/lumen/x50/projector/PanelReceiver.java", "org/lumen/x50/projector/X50Serial.java",
     "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/X50KeySleep.java",
     "org/lumen/x50/projector/GeometryActivity.java", "org/lumen/x50/projector/Gmpf.java", "org/lumen/x50/projector/KeyReceiver.java",
-    "org/lumen/x50/projector/X50VendorEvents.java",
+    "org/lumen/x50/projector/X50VendorEvents.java", "org/lumen/x50/projector/X50RemoteHost.java",
     "org/lumen/x50/projector/X50VoiceHost.java", "org/lumen/projector/home/HomeScreens.java", "org/lumen/projector/sys/AndroidBoot.java",
     *listOf("AltitudeGmpf", "BoostGmpf", "ZoomGmpf").map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),
     "org/lumen/core/android/ModuleMenu.java")

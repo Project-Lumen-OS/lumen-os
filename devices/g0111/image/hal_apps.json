@@ -219,6 +219,7 @@
       ["TemperatureManager", 6, "getSystemTemperature", "-"],
       ["GmTvManager", 53, "getCecWakeUpState", "-"],
       ["GmTvManager", 52, "setCecWakeUp", "0..1"],
+      ["GmTvManager", 58, "getWakeUpSource", "-"],
       ["SystemManager", 142, "getScreenRotationInfo", "-"],
       ["SystemManager", 134, "setScreenRotation", "5..6,f:0.5..90"],
       ["ProjectorFocusManager", 111, "getNimbleOpticalPosList", "-"],

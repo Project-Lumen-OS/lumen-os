@@ -305,6 +305,7 @@ enum GmpfCall implements AidlTransport.Method {
     // cec-core: the stock HDMI-CEC page's wake by HDMI devices (CecHal, CecSequences)
     GET_CEC_WAKE_UP_STATE(GmpfIface.TV, HalCodes.TV_GET_CEC_WAKE_UP_STATE, "getCecWakeUpState", "-"),
     SET_CEC_WAKE_UP(GmpfIface.TV, HalCodes.TV_SET_CEC_WAKE_UP, "setCecWakeUp", "0..1"),
+    GET_WAKE_UP_SOURCE(GmpfIface.TV, HalCodes.TV_GET_WAKE_UP_SOURCE, "getWakeUpSource", "-"),
     // rs30-parity-projection: the stock picture rotation page (RotateWind: 142 read, 134 clockwise 5 / counter 6 by
     // 0.5 degree, the reset by the session's angle) on all three models, and the stock lens memory of the X50 Ultra and
     // Ultra Max (DataRepository: 111 / 121 reads, 109 save, 108 rename / save again, 110 delete, 107 go there), refused

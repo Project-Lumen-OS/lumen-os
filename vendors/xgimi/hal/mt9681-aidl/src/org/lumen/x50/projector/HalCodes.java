@@ -165,6 +165,7 @@ final class HalCodes {
     static final int TV_GET_UCD_LEVEL = 49;                           // getUcdLevel  int(int)
     static final int TV_SET_CEC_WAKE_UP = 52;                         // setCecWakeUp  boolean(boolean)
     static final int TV_GET_CEC_WAKE_UP_STATE = 53;                   // getCecWakeUpState  boolean()
+    static final int TV_GET_WAKE_UP_SOURCE = 58;                      // getWakeUpSource  int()
     static final int TV_SET_HDMI_RANGE = 63;                          // setHdmiRange  boolean(byte)
     static final int TV_GET_HDMI_RANGE = 64;                          // getHdmiRange  byte()
     static final int TV_SET_EARC_ENABLE = 65;                         // setEARCEnable  boolean(boolean)
