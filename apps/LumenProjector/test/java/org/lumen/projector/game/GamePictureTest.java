@@ -92,7 +92,7 @@ public final class GamePictureTest {
     }
 
     @Test
-    void theGamePictureHasAName() {
+    void everyHeldLevelHasItsOwnKey() {
         assertWithMessage("hold keys differ per mode, HDR type and setting")
                 .that(!GamePicture.heldKey(CINEMA, SDR, "memc").equals(GamePicture.heldKey(CINEMA, HDR10, "memc"))
                 && !GamePicture.heldKey(CINEMA, SDR, "memc").equals(GamePicture.heldKey(FMM, SDR, "memc"))
