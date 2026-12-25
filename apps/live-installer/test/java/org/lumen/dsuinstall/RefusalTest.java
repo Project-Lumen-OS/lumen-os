@@ -212,6 +212,9 @@ final class RefusalTest {
     void whichPartitions() throws Exception {
         refuses("slots", "optee exists in one slot only", s -> Files.delete(s.d.f(s.d.byName("optee_b")).toPath()));
         refuses("slots", "optee_a and optee_b differ in size", s -> s.put(s.d.byName("optee_b"), s.random(4096)));
+        // a file of the running slot that an earlier copy has left unfinished, and one that is no partition at all
+        refuses("slots", "optee_a of the running half starts with 4 KiB of zeros", bytes("optee_a", 0, new int[4096]));
+        refuses("slots", "optee: 4608 bytes is no whole number of 4 KiB blocks", s -> { for (String n : new String[] {"optee_a", "optee_b"}) s.put(s.d.byName(n), s.random(4608)); });
         refuses("vbmeta", "vbmeta_a / vbmeta_b missing or of different size", s -> s.put(s.d.byName("vbmeta_b"), s.random(4096)));
         refuses("vbmeta", "vbmeta_a / vbmeta_b missing or of different size", s -> Files.delete(s.d.f(s.d.byName("vbmeta_b")).toPath()));
         refuses("vbmeta", "vbmeta_a has no AVB header", bytes("vbmeta_a", 0, 'X'));
@@ -248,6 +251,10 @@ final class RefusalTest {
         for (Engine.Check c : plan(s).checks) ids.add(c.level + " " + c.id);
         assertThat(ids).containsExactly("0 model", "0 revision", "0 product", "0 config", "0 dsu", "0 image", "0 orange", "0 ab", "0 misc", "0 ota", "0 super", "0 leftover",
                 "0 source", "0 slots", "0 vbmeta", "0 blobs", "0 hal", "0 gsi", "0 google", "3 power", "3 stick", "3 erase");
+        assertThat(line(plan(s), "google").text).isEqualTo("Google services: no");
+        assertThat(line(plan(s), "dsu").text).startsWith("Lumen OS runs as a DSU try");
+        s.d.props.put("ro.lumen.gms", "1");
+        assertThat(line(plan(s), "google").text).isEqualTo("Google services: inside this image");
         // no hash tree in the image: said, and the copy is still compared
         Scenario plain = hb();
         byte[] img = Files.readAllBytes(plain.system.toPath());

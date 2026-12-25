@@ -167,6 +167,8 @@ final class InstallTest {
         GoogleKit.yes(s);
         Engine.Plan p = install(s);
         assertWithMessage("google on").that(p.google.on && p.gappsFile != null).isTrue();
+        assertThat(Installs.line(p, "google").text).startsWith("Google services: yes, " + GoogleKit.FILES.size() + " files of MindTheGapps-test-arm-ATV.zip checked, add-on ");
+        assertThat(Installs.line(new Engine(s.d, null).check(true), "google").text).startsWith("Google services: yes (the add-on is built at check time");
         assertWithMessage("published choice").that(s.d.prop(Google.PLAN_PROP)).isEqualTo("on");
     }
 

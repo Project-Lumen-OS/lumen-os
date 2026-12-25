@@ -263,4 +263,16 @@ final class FailureTest {
         p.ti = p.si;
         assertWithMessage("the stock slot itself").that(e.backToStock(p, s.d.byName("misc"))).isFalse();
     }
+
+    /** the trial cannot be removed: Lumen OS is installed all the same, for the wipe of the next start removes the trial too */
+    @Test
+    void aTrialThatStaysIsNoFailure() throws Exception {
+        Scenario s = hb();
+        String id = checkOk(s);
+        s.d.refuseGsiWipe = true;
+        assertThat(run(s, "install", id)).isEqualTo(0);
+        assertThat(s.d.gsiCalls).containsAtLeast("wipe", "disable").inOrder();
+        assertThat(Installs.report(s)).contains("gsi_tool wipe failed (1), disable: 0 (the data wipe removes the DSU anyway)");
+        assertThat(Misc.isWipeRequest(s.read("misc"))).isTrue();
+    }
 }

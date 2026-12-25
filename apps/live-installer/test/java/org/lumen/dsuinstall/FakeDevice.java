@@ -37,10 +37,10 @@ final class FakeDevice implements Device {
      * also marks the target successful (a bad switch). lieSetActive: the first setActive switches but answers "no".
      * noWayBack: after the first setActive every HAL call fails without a change (no way back to stock).
      * noopWayBack: after the first setActive every HAL call answers "yes" and changes nothing (a lying way back).
-     * throwOnGsiWipe: gsi_tool wipe throws (an error after the verified slot switch). lieUnbootable: setUnbootable
+     * throwOnGsiWipe: gsi_tool wipe throws (an error after the verified slot switch). refuseGsiWipe: it ends with 1. lieUnbootable: setUnbootable
      * answers "yes" and changes nothing.
      */
-    boolean zeroPriorityOnly, badActivate, lieSetActive, noWayBack, noopWayBack, throwOnGsiWipe, lieUnbootable;
+    boolean zeroPriorityOnly, badActivate, lieSetActive, noWayBack, noopWayBack, throwOnGsiWipe, refuseGsiWipe, lieUnbootable;
     int setActiveCalls;
     String halKind = "bootctl";
     int mounted;
@@ -290,6 +290,7 @@ final class FakeDevice implements Device {
     @Override public Result gsiTool(String... args) {
         gsiCalls.add(String.join(" ", args));
         if (throwOnGsiWipe && args.length > 0 && "wipe".equals(args[0])) throw new IllegalStateException("gsi_tool wipe crashed");
+        if (refuseGsiWipe && args.length > 0 && "wipe".equals(args[0])) return new Result(1, "gsid does not answer");
         return new Result(0, "running");
     }
 
