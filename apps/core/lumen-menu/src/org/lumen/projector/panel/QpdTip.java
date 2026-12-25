@@ -161,6 +161,12 @@ final class QpdTip extends View {
         c.restore();
     }
 
+    /** The next shapes are filled with {@code s}, which is as faint as the colour before it if nobody says otherwise. */
+    private void blend(Shader s) {
+        p.setAlpha(255);
+        p.setShader(s);
+    }
+
     /**
      * Full frame to black: the projector lights a film frame (left); the frame is all black and the light is off, the
      * lens dark, no beam (right).
@@ -191,7 +197,7 @@ final class QpdTip extends View {
             }
             r.set(sx0, sy0, sx1, sy1);
             if (lit) {
-                p.setShader(new LinearGradient(0, sy0, 0, sy1, sky0, sky1, Shader.TileMode.CLAMP));
+                blend(new LinearGradient(0, sy0, 0, sy1, sky0, sky1, Shader.TileMode.CLAMP));
                 c.drawRect(r, p);
                 p.setShader(null);
                 p.setColor(sun);
@@ -313,9 +319,9 @@ final class QpdTip extends View {
         for (int i = 0; i < 3; i++) {
             int[] g = grades[i];
             float x0 = i * pw, x1 = x0 + pw;
-            p.setShader(new LinearGradient(0, 0, 0, h, g[0], g[1], Shader.TileMode.CLAMP));
+            blend(new LinearGradient(0, 0, 0, h, g[0], g[1], Shader.TileMode.CLAMP));
             c.drawRect(x0, 0, x1, h, p);
-            p.setShader(new RadialGradient(x0 + pw * 0.62f, h * 0.36f, h * 0.16f, g[2], g[2] & 0x00FFFFFF, Shader.TileMode.CLAMP));
+            blend(new RadialGradient(x0 + pw * 0.62f, h * 0.36f, h * 0.16f, g[2], g[2] & 0x00FFFFFF, Shader.TileMode.CLAMP));
             c.drawCircle(x0 + pw * 0.62f, h * 0.36f, h * 0.16f, p);
             p.setShader(null);
             p.setColor(g[3]);
@@ -347,7 +353,7 @@ final class QpdTip extends View {
      * both places faint with a turn arrow and no beam (stock shows no orientation under Auto).
      */
     private void drawProjection(Canvas c, int w, int h) {
-        p.setShader(new LinearGradient(0, 0, w, h, Theme.Color.HINT_PICTURE_A, Theme.Color.HINT_PICTURE_B, Shader.TileMode.CLAMP));
+        blend(new LinearGradient(0, 0, w, h, Theme.Color.HINT_PICTURE_A, Theme.Color.HINT_PICTURE_B, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
         p.setShader(null);
         ProjectionSetup s = setup;
@@ -384,7 +390,7 @@ final class QpdTip extends View {
 
     private void drawBeam(Canvas c, int w, int h, boolean rear, boolean ceiling) {
         float d = dir(rear), lx = nearEnd(w, rear), ly = bodyY(h, ceiling), face = w * 0.55f + d * px(5);
-        p.setShader(new LinearGradient(lx, 0, face, 0, 0x553B78E7, 0xCC9CC3FF, Shader.TileMode.CLAMP)); // theme: hint illustration art (the beam)
+        blend(new LinearGradient(lx, 0, face, 0, 0x553B78E7, 0xCC9CC3FF, Shader.TileMode.CLAMP)); // theme: hint illustration art (the beam)
         path.reset();
         path.moveTo(lx, ly - h * 0.03f);
         path.lineTo(face, h * 0.22f);
@@ -457,7 +463,7 @@ final class QpdTip extends View {
 
     /** The model's remote with its focus key (res/drawable/lumen_focus_guide_remote_front / _side.xml), centred. */
     private void drawRemoteFocus(Canvas c, int w, int h, int picture) {
-        p.setShader(new LinearGradient(0, 0, w, h, Theme.Color.HINT_PICTURE_A, Theme.Color.HINT_PICTURE_B, Shader.TileMode.CLAMP));
+        blend(new LinearGradient(0, 0, w, h, Theme.Color.HINT_PICTURE_A, Theme.Color.HINT_PICTURE_B, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
         p.setShader(null);
         android.graphics.drawable.Drawable d = getContext().getDrawable(picture);
