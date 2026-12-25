@@ -20,8 +20,7 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
-import org.lumen.projector.hal.Play6Values;
-import org.lumen.projector.hal.PqItem;
+import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.ui.ScreenReturnActivity;
 import org.lumen.system.FirstSetup;
 
@@ -168,6 +167,13 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
         r.colorTemp = sn.colorTemp;
         r.dynContrast = sn.dynContrast;
         System.arraycopy(sn.pq, 0, r.pq, 0, r.pq.length);
+        r.noise = sn.nr;
+        r.gamma = sn.gamma;
+        r.localContrast = sn.localContrast;
+        r.style = sn.style;
+        r.hdrAuto = sn.hdrAuto;
+        r.rgb = sn.rgb;
+        System.arraycopy(sn.wb, 0, r.wb, 0, r.wb.length);
         r.aspect = sn.aspect;
         r.hdmiInfo = sn.hdmiInfo;
         r.hdmiRange = sn.hdmiRange;
@@ -180,6 +186,7 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
     }
 
     MenuState state() {
+        if (last != null) last.holdsContrast = ContrastHold.on();
         MenuState s = Play6MenuGates.state(last, this::text);
         if (last == null) return s;
         MenuState.Builder b = MenuState.builder();
@@ -210,6 +217,7 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
             case SOUND_OUTPUT: sound.setOutput(value, cb); return;
             case LAMP_ECO: general.setEco(on, cb); return;
             case PICTURE_MODE: picture.setPictureMode(value, r, cb); return;
+            case PICTURE_KEEP_CONTRAST: cb.accept(ContrastHold.option(on) ? Result.done(state()) : Result.failed(state())); return;
             case PROJECTION_MODE:
             case PROJECTION_REAR: projection.set(feature, value, confirmed, cb); return;
             case HDMI_EDID: hdmi.setEdid(value, r, cb); return;
@@ -312,7 +320,6 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
                 // the menu's own tiles: it opens their Android pages and its input picker itself, never this adapter
                 Log.i(TAG, "open " + screen + ": a tile the menu opens itself, not a screen");
                 return false;
-            case PICTURE_PRO:
             case SOUND_EQ:
             case SETTINGS_AMBIENT_SPEAKER:
             case SETTINGS_CEC:

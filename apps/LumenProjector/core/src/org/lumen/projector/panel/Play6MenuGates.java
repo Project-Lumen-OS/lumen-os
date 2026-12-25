@@ -13,8 +13,10 @@ import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.picture.PictureModes;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -49,6 +51,10 @@ public final class Play6MenuGates {
     /** IGmpf 172 / 173 put mode. */
     /** IGmpf 684 / 685: cool 0, standard 1, warm 2, custom 3. */
     static final int CT_CUSTOM = 3;
+    /** IGmpf 174 / 175: the picture style whose light is set per colour. */
+    private static final int STYLE_CUSTOM = 6;
+    /** IGmpf 178 / 179: the light levels of the three colours. */
+    static final int COLOR_MIN = 1, COLOR_MAX = 10;
 
     // ------------------------------------------------------------------ token tables
 
@@ -90,6 +96,21 @@ public final class Play6MenuGates {
     /** IGmpf 61 sound modes (stock sound_effect order). */
     static final Table SOUND_MODE = new Table(new String[]{"ai", "music", "movie", "karaoke", "sports", "standard"},
             new int[]{3, 2, 1, 4, 12, 20});
+    /** IGmpf 671 noise reduction and 655 local contrast. */
+    static final Table NOISE = new Table(new String[]{"off", "low", "medium", "high", "auto"}, new int[]{0, 1, 2, 3, 4});
+    static final Table LOCAL_CONTRAST = new Table(new String[]{"off", "low", "medium", "high"}, new int[]{0, 1, 2, 3});
+    /** IGmpf2 229: a gamma of 1.8 to 2.6. */
+    static final Table GAMMA = new Table(new String[]{"g1_8", "g1_9", "g2_0", "g2_1", "g2_2", "g2_3", "g2_4", "g2_5", "g2_6"},
+            new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8});
+    /** IGmpf 174 picture style (stock color_style_*): Standard, Movie D65, Office, Custom. */
+    static final Table STYLE = new Table(new String[]{"standard", "movie", "office", "custom"}, new int[]{0, 16, 12, STYLE_CUSTOM});
+    /** The white balance of the colour temperature Custom, red, green and blue: IGmpf 683 681 679, then the offsets 677 675 673. */
+    static final List<FeatureId> GAINS = Collections.unmodifiableList(Arrays.asList(FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_WB2_GREEN_GAIN,
+            FeatureId.PICTURE_WB2_BLUE_GAIN, FeatureId.PICTURE_WB2_RED_OFFSET, FeatureId.PICTURE_WB2_GREEN_OFFSET, FeatureId.PICTURE_WB2_BLUE_OFFSET));
+    /** The light of red, green and blue. */
+    static final List<FeatureId> LIGHTS = Collections.unmodifiableList(Arrays.asList(FeatureId.PICTURE_LIGHT_RED, FeatureId.PICTURE_LIGHT_GREEN,
+            FeatureId.PICTURE_LIGHT_BLUE));
+
     static final Table GAME_MODE = new Table(new String[]{"off", "on", "auto"},
             new int[]{GameState.OFF, GameState.ON, GameState.AUTO});
     // ------------------------------------------------------------------ the stock mode rules
@@ -118,6 +139,16 @@ public final class Play6MenuGates {
         if (raw == null) return false;
         int pm = PictureNow.plain(raw);
         return pm == PictureNow.AI_ID || pm == PM_MOVIE || pm == PM_SPORT || pm == PM_TV || pm == PM_CUSTOM || pm == PM_OFFICE;
+    }
+
+    /** The style Custom, whose light levels answered: 1 to 10 for each colour. */
+    static boolean customLight(Read r) { return custom(r.pictureMode) && r.style != null && r.style == STYLE_CUSTOM && lights(r.rgb); }
+
+    /** An answer of 179 that the rows can show (stock brightness.json: 1 to 10). */
+    static boolean lights(int[] rgb) {
+        if (rgb == null || rgb.length < 3) return false;
+        for (int i = 0; i < 3; i++) if (rgb[i] < COLOR_MIN || rgb[i] > COLOR_MAX) return false;
+        return true;
     }
 
     /** "Original" changes the picture only for a signal smaller than the 1920 x 1080 panel (vendor needs >= 600 x 448). */
@@ -149,7 +180,11 @@ public final class Play6MenuGates {
             FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_SMART,
             FeatureId.LAMP, FeatureId.LAMP_ECO, FeatureId.LAMP_OFF,
             FeatureId.PICTURE_MODE, FeatureId.PICTURE_PQ, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_MEMC,
-            FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_PRO, FeatureId.PICTURE_RESET,
+            FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_PRO, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_WB, FeatureId.PICTURE_WB2,
+            FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_WB2_GREEN_GAIN, FeatureId.PICTURE_WB2_BLUE_GAIN, FeatureId.PICTURE_WB2_RED_OFFSET,
+            FeatureId.PICTURE_WB2_GREEN_OFFSET, FeatureId.PICTURE_WB2_BLUE_OFFSET, FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_LOCAL_CONTRAST,
+            FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_HDR_AUTO, FeatureId.PICTURE_STYLE, FeatureId.PICTURE_LIGHT_RED,
+            FeatureId.PICTURE_LIGHT_GREEN, FeatureId.PICTURE_LIGHT_BLUE, FeatureId.PICTURE_LIGHT_RESET, FeatureId.PICTURE_RESET,
             FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT,
             FeatureId.SOUND_MODE, FeatureId.SOUND_EQ, FeatureId.SOUND_EARC, FeatureId.SOUND_OUTPUT,
             FeatureId.INPUT, FeatureId.BLUETOOTH, FeatureId.NETWORK, FeatureId.MIRRORING,
@@ -193,6 +228,13 @@ public final class Play6MenuGates {
         Integer temperature;
         Boolean eye, eco, powerOnAk, moveAk, autoReverse, smartAf, dynContrast, earc;
         final Integer[] pq = new Integer[4];
+        /** The professional rows: 670, IGmpf2 228, 651, 175, 649, the gains and offsets in the order of {@link #GAINS}, 179. */
+        Integer noise, gamma, localContrast, style;
+        Boolean hdrAuto;
+        final Integer[] wb = new Integer[6];
+        int[] rgb;
+        /** The option Same contrast and DBLE everywhere, kept by the app. */
+        boolean holdsContrast;
         int[] hdmiInfo;
         /** IGmpf2 identity guard open at the read. */
         boolean gmpf2;
@@ -211,7 +253,9 @@ public final class Play6MenuGates {
     /** Rows that carry a value: shown only with one (a row whose getter failed is hidden, never empty). */
     static final FeatureId[] VALUE_ROWS = {FeatureId.EYE, FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_POWER,
             FeatureId.FOCUS_SMART, FeatureId.LAMP, FeatureId.LAMP_ECO, FeatureId.PICTURE_MODE, FeatureId.PICTURE_COLOR_TEMP,
-            FeatureId.PICTURE_MEMC, FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID,
+            FeatureId.PICTURE_MEMC, FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_GAMMA_INDEX,
+            FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_HDR_AUTO, FeatureId.PICTURE_STYLE,
+            FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID,
             FeatureId.PICTURE_ASPECT, FeatureId.SOUND_MODE, FeatureId.SOUND_EARC, FeatureId.GAME_MODE,
             FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_TEMPERATURE};
 
@@ -246,6 +290,7 @@ public final class Play6MenuGates {
             b.hide(FeatureId.PICTURE_RESET);
         }
         if (memcMode(r.pictureMode)) b.put(FeatureId.PICTURE_MEMC, MEMC.token(r.memc));
+        professional(b, r, custom);
         // HDMI rows: only while the HDMI input is the current source
         if (hdmi(r)) {
             b.put(FeatureId.HDMI_RANGE, HDMI_RANGE.token(r.hdmiRange));
@@ -268,6 +313,29 @@ public final class Play6MenuGates {
         return b.build();
     }
 
+    /** The rows behind picture.pro: each has its picture modes in the stock tree, and Game has none of them. */
+    private static void professional(MenuState.Builder b, Read r, boolean custom) {
+        if (custom) {
+            b.put(FeatureId.PICTURE_NOISE, NOISE.token(r.noise));
+            if (r.gmpf2) b.put(FeatureId.PICTURE_GAMMA_INDEX, GAMMA.token(r.gamma));
+            // a style that the stock has no name for leaves the list open, with nothing marked
+            if (r.style != null) b.put(FeatureId.PICTURE_STYLE, STYLE.token(r.style) != null ? STYLE.token(r.style) : "");
+        }
+        boolean gains = false, own = custom && r.colorTemp != null && r.colorTemp == CT_CUSTOM;
+        for (int i = 0; i < GAINS.size(); i++) {
+            Integer v = own ? r.wb[i] : null;
+            b.number(GAINS.get(i), v).hideIf(GAINS.get(i), v == null);
+            gains |= v != null;
+        }
+        b.hideIf(FeatureId.PICTURE_WB, !gains);
+        if (memcMode(r.pictureMode)) b.put(FeatureId.PICTURE_LOCAL_CONTRAST, LOCAL_CONTRAST.token(r.localContrast));
+        if (r.pictureMode != null && !gamePicture(r.pictureMode)) b.on(FeatureId.PICTURE_KEEP_CONTRAST, r.holdsContrast);
+        if (hdrMode(r.pictureMode)) b.on(FeatureId.PICTURE_HDR_AUTO, r.hdrAuto);
+        boolean light = customLight(r);
+        for (int i = 0; i < LIGHTS.size(); i++) b.number(LIGHTS.get(i), light ? r.rgb[i] : null).hideIf(LIGHTS.get(i), !light);
+        b.hideIf(FeatureId.PICTURE_LIGHT_RESET, !light);
+    }
+
     /** The stock refusal of the game page: the game mode lives on the HDMI input only. Null = allowed. */
     static Note gamePage(Read r) {
         return r == null || hdmi(r) ? null : Note.of("panel_game_hdmi_only");
@@ -278,12 +346,13 @@ public final class Play6MenuGates {
 
     /**
      * The stock refusal of a press before anything moves (the module's blocked hook), from the last read: the game
-     * page off HDMI (stock game mode lives on the HDMI input only), the picture mode in Game (locked, the stock hint),
-     * a write the read already refuses with a note. Null = allowed (the write still checks on p6-hal).
+     * page off HDMI (stock game mode lives on the HDMI input only), the picture mode and the professional settings in Game
+     * (locked, the stock hint), a write the read already refuses with a note. Null = allowed (the write still checks on p6-hal).
      */
     static Note blocked(FeatureId feature, String value, Read r) {
         if (r == null) return null;                            // not read yet: the menu's not ready path
-        if (value == null && feature != FeatureId.PICTURE_MODE) return null;   // the list of modes stays closed in Game
+        // the list of modes and the page of the professional settings stay closed in Game
+        if (value == null && feature != FeatureId.PICTURE_MODE && feature != FeatureId.PICTURE_PRO) return null;
         String no = refusal(feature, r);
         return no == null || no.isEmpty() ? null : Note.of(no);
     }
@@ -333,10 +402,27 @@ public final class Play6MenuGates {
                 || FeatureId.PICTURE_RESET == feature) {
             return custom(r.pictureMode) ? null : "";
         }
+        if (GAINS.contains(feature)) return custom(r.pictureMode) && r.colorTemp != null && r.colorTemp == CT_CUSTOM ? null : "";
+        if (LIGHTS.contains(feature)) return customLight(r) ? null : "";
         switch (feature) {
             case PICTURE_MODE:
                 if (gamePicture(r.pictureMode)) return "p6_pic_game_hint";
                 return r.pictureMode == null ? "" : null;      // not read: not shown, so not changed either
+            case PICTURE_PRO:
+                return gamePicture(r.pictureMode) ? "p6_pic_game_hint" : null;
+            case PICTURE_NOISE:
+            case PICTURE_STYLE:
+                return custom(r.pictureMode) ? null : "";
+            case PICTURE_GAMMA_INDEX:
+                return custom(r.pictureMode) && r.gmpf2 ? null : "";
+            case PICTURE_LOCAL_CONTRAST:
+                return memcMode(r.pictureMode) ? null : "";
+            case PICTURE_KEEP_CONTRAST:
+                return r.pictureMode == null || gamePicture(r.pictureMode) ? "" : null;
+            case PICTURE_HDR_AUTO:
+                return hdrMode(r.pictureMode) ? null : "";
+            case PICTURE_LIGHT_RESET:
+                return customLight(r) ? null : "";
             case PICTURE_DYNAMIC_CONTRAST:
                 return custom(r.pictureMode) && r.gmpf2 ? null : "";
             case PICTURE_MEMC:

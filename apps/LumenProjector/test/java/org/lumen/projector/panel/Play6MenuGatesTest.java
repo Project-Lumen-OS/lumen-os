@@ -42,7 +42,8 @@ public final class Play6MenuGatesTest {
     /** Features whose value depends on the mode / input (refusal must follow the state). */
     private static final FeatureId[] GATED = {FeatureId.PICTURE_MODE, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_MEMC,
             FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT,
-            FeatureId.GAME_MODE, FeatureId.FOCUS_SMART};
+            FeatureId.GAME_MODE, FeatureId.FOCUS_SMART, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_LOCAL_CONTRAST,
+            FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_HDR_AUTO, FeatureId.PICTURE_STYLE};
 
     /** The values of the vendor calls (IGmpf 635, 660, 665, 61; IGmpf2 33 through GameMode). */
     @Test
@@ -50,7 +51,11 @@ public final class Play6MenuGatesTest {
         Object[][] want = {{Play6MenuGates.EDID, "compat", 1, "enhanced", 2}, {Play6MenuGates.ASPECT, "auto", 2, "r4_3", 0, "r16_9", 1, "original", 4},
                 {Play6MenuGates.HDMI_RANGE, "auto", 0, "full", 1, "limited", 2},
                 {Play6MenuGates.SOUND_MODE, "ai", 3, "music", 2, "movie", 1, "karaoke", 4, "sports", 12, "standard", 20},
-                {Play6MenuGates.GAME_MODE, "off", 0, "on", 1, "auto", 2}};
+                {Play6MenuGates.GAME_MODE, "off", 0, "on", 1, "auto", 2},
+                {Play6MenuGates.NOISE, "off", 0, "low", 1, "medium", 2, "high", 3, "auto", 4},
+                {Play6MenuGates.LOCAL_CONTRAST, "off", 0, "low", 1, "medium", 2, "high", 3},
+                {Play6MenuGates.GAMMA, "g1_8", 0, "g1_9", 1, "g2_0", 2, "g2_1", 3, "g2_2", 4, "g2_3", 5, "g2_4", 6, "g2_5", 7, "g2_6", 8},
+                {Play6MenuGates.STYLE, "standard", 0, "movie", 16, "office", 12, "custom", 6}};
         for (Object[] w : want) {
             Play6MenuGates.Table t = (Play6MenuGates.Table) w[0];
             check(t.tokens.length == (w.length - 1) / 2, "options " + Arrays.toString(t.tokens));
@@ -70,6 +75,10 @@ public final class Play6MenuGatesTest {
             case PICTURE_ASPECT: return Play6MenuGates.ASPECT;
             case SOUND_MODE: return Play6MenuGates.SOUND_MODE;
             case GAME_MODE: return Play6MenuGates.GAME_MODE;
+            case PICTURE_NOISE: return Play6MenuGates.NOISE;
+            case PICTURE_LOCAL_CONTRAST: return Play6MenuGates.LOCAL_CONTRAST;
+            case PICTURE_GAMMA_INDEX: return Play6MenuGates.GAMMA;
+            case PICTURE_STYLE: return Play6MenuGates.STYLE;
             default: return null;
         }
     }
@@ -103,7 +112,8 @@ public final class Play6MenuGatesTest {
             check(pf != null && writable(pf, pend.substring(c + 1)), "pending " + pend + ": no wire");
         }
         for (Play6MenuGates.Table t : new Play6MenuGates.Table[] {Play6MenuGates.MEMC, Play6MenuGates.HDMI_RANGE, Play6MenuGates.EDID, Play6MenuGates.ASPECT,
-                Play6MenuGates.SOUND_MODE, Play6MenuGates.GAME_MODE}) {
+                Play6MenuGates.SOUND_MODE, Play6MenuGates.GAME_MODE, Play6MenuGates.NOISE, Play6MenuGates.LOCAL_CONTRAST, Play6MenuGates.GAMMA,
+                Play6MenuGates.STYLE}) {
             check(new LinkedHashSet<>(Arrays.asList(t.tokens)).size() == t.tokens.length, "table tokens unique " + Arrays.toString(t.tokens));
             Set<Integer> w = new LinkedHashSet<>();
             for (int x : t.wires) w.add(x);
@@ -180,6 +190,13 @@ public final class Play6MenuGatesTest {
         r.hdmiRange = 0;
         r.edid = 2;
         r.earc = false;
+        r.noise = 2;
+        r.gamma = 4;
+        r.localContrast = 1;
+        r.style = 6;
+        r.hdrAuto = true;
+        r.rgb = new int[] {5, 6, 7, 0};
+        Arrays.fill(r.wb, 50);
         return r;
     }
 
@@ -213,6 +230,16 @@ public final class Play6MenuGatesTest {
                 check(shown(s, FeatureId.PICTURE_RESET) == custom, "picture reset only in Custom" + at);
                 check(shown(s, FeatureId.PICTURE_MEMC) == memc, "motion compensation: Movie, TV, Custom" + at);
                 check(shown(s, FeatureId.PICTURE_MODE) == (pm != null), "picture mode: there as soon as it was read" + at);
+                for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_NOISE, FeatureId.PICTURE_STYLE, FeatureId.PICTURE_LIGHT_RED, FeatureId.PICTURE_LIGHT_RESET}) {
+                    check(shown(s, f) == custom, f + " only in Custom" + at);
+                }
+                check(shown(s, FeatureId.PICTURE_GAMMA_INDEX) == (custom && g2), "gamma: Custom and IGmpf2" + at);
+                check(shown(s, FeatureId.PICTURE_LOCAL_CONTRAST) == memc, "local contrast: Movie, TV, Custom" + at);
+                check(shown(s, FeatureId.PICTURE_HDR_AUTO) == Play6MenuGates.hdrMode(pm), "HDR: the modes of the stock" + at);
+                check(shown(s, FeatureId.PICTURE_KEEP_CONTRAST) == (pm != null && !inGame), "Same contrast: every mode but Game" + at);
+                check(s.hidden(FeatureId.PICTURE_WB), "white balance waits for the colour temperature Custom" + at);
+                ProjectorFeatures.Note pro = Play6MenuGates.blocked(FeatureId.PICTURE_PRO, null, r);
+                check(inGame ? pro != null && "p6_pic_game_hint".equals(pro.res) : pro == null, "the professional page is closed only in Game" + at);
                 check("game".equals(s.get(FeatureId.PICTURE_MODE)) == inGame, "the game picture is named Game" + at);
                 check("other".equals(s.get(FeatureId.PICTURE_MODE)) == (pm != null && !knownMode && !inGame), "a mode nobody lists is Other" + at);
                 check(("p6_pic_game_hint".equals(s.note(MenuSpec.PICTURE))) == inGame, "Game: the stock hint on the picture page" + at);
@@ -271,6 +298,38 @@ public final class Play6MenuGatesTest {
         MenuState e = state(empty);
         for (FeatureId f : Play6MenuGates.VALUE_ROWS) check(!e.has(f) && e.hidden(f), f + ": shown without a value");
         check(Play6MenuGates.refusal(FeatureId.PICTURE_MODE, empty) != null, "picture mode write without a read");
+    }
+
+    @Test
+    void theWhiteBalanceBelongsToTheColourTemperatureCustom() {
+        for (int temperature = 0; temperature <= 3; temperature++) for (int mode : new int[] {1, 3}) {
+            Play6MenuGates.Read r = read(mode, 1, true, 0);
+            r.colorTemp = temperature;
+            r.wb[1] = null;
+            MenuState s = state(r);
+            boolean there = mode == 3 && temperature == 3;
+            check(s.hidden(FeatureId.PICTURE_WB) == !there, "the page, colour temperature " + temperature + " mode " + mode);
+            check(s.hidden(FeatureId.PICTURE_WB2_RED_GAIN) == !there, "red gain, colour temperature " + temperature + " mode " + mode);
+            check((Play6MenuGates.refusal(FeatureId.PICTURE_WB2_RED_GAIN, r) == null) == there, "write, colour temperature " + temperature + " mode " + mode);
+            check(s.hidden(FeatureId.PICTURE_WB2_GREEN_GAIN), "a gain that was not read");
+        }
+    }
+
+    @Test
+    void theLightOfAColourBelongsToTheStyleCustom() {
+        for (int[] rgb : new int[][] {{5, 6, 7, 0}, {0, 6, 7, 0}, {5, 11, 7, 0}, {5, 6}, null}) for (int style : new int[] {0, 6, 16}) {
+            Play6MenuGates.Read r = read(3, 1, true, 0);
+            r.style = style;
+            r.rgb = rgb;
+            boolean there = style == 6 && rgb != null && rgb.length == 4 && rgb[0] == 5 && rgb[1] == 6;
+            MenuState s = state(r);
+            for (FeatureId f : Play6MenuGates.LIGHTS) check(s.has(f) == there && s.hidden(f) == !there, f + " style " + style + " " + Arrays.toString(rgb));
+            check(s.hidden(FeatureId.PICTURE_LIGHT_RESET) == !there, "the reset, style " + style);
+            check((Play6MenuGates.refusal(FeatureId.PICTURE_LIGHT_GREEN, r) == null) == there, "write, style " + style);
+        }
+        Play6MenuGates.Read r = read(3, 1, true, 0);
+        r.style = 7;
+        check("".equals(state(r).get(FeatureId.PICTURE_STYLE)), "a style without a name leaves the list open");
     }
 
     // ------------------------------------------------------------------ ranges

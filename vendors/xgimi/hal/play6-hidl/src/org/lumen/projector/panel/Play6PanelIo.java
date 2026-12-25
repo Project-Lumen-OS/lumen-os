@@ -10,46 +10,13 @@ import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6KstPoint;
 import org.lumen.projector.hal.ReplyException;
 import org.lumen.projector.hal.ShiftDir;
-import org.lumen.projector.hal.WbItem;
-import org.lumen.projector.hal.Play6Values;
 
 /**
- * The Play 6 HAL steps of the core cards and pages of its menu (RotateIo, ZoomIo, KeystoneIo, Play6MenuPages), over the IGmpf / IGmpf2 clients one Hal.run hands
+ * The Play 6 HAL steps of the core cards of its menu (RotateIo, ZoomIo, KeystoneIo), over the IGmpf / IGmpf2 clients one Hal.run hands
  * out, with the adjustment bracket of Play6AdjustSession. HAL thread only, like the clients.
  */
 public final class Play6PanelIo {
-    /** The picture styles in the row order of the professional page. */
-    static final int[] STYLE_ORDER = {Play6Gmpf.STYLE_STANDARD, Play6Gmpf.STYLE_MOVIE_D65, Play6Gmpf.STYLE_OFFICE, Play6Gmpf.STYLE_CUSTOM};
-    static final int STYLE_CUSTOM = Play6Gmpf.STYLE_CUSTOM;
-
     private Play6PanelIo() {}
-
-    /** 671: the noise reduction row index (0 off .. 4 auto) as the stock value. */
-    static void noiseReduction(Play6Gmpf g, int i) throws Exception {
-        g.setNoiseReduction(Play6Values.noiseReduction(i));
-    }
-
-    /** 174: a picture style of STYLE_ORDER. */
-    static void pictureStyle(Play6Gmpf g, int style) throws Exception {
-        g.setColorTemp(style);
-    }
-
-    /** Stock PictureViewModel: the HDMI input in HDMI 1.4 mode (EDID 1) takes no HDR change (the input, then its EDID). */
-    static boolean hdmi14(Play6Gmpf g) throws Exception {
-        return g.getCurrentInputSource() == Play6Gmpf.SOURCE_HDMI1 && g.getEdidVersion() == Play6Gmpf.EDID_V14;
-    }
-
-    /** RGB gain / offset by row (0 red gain 683, 1 green 681, 2 blue 679, 3 red offset 677, 4 green 675, 5 blue 673). */
-    static boolean setWb(Play6Gmpf g, int item, int value) throws Exception {
-        switch (item) {
-            case 0: return g.setWb(WbItem.RED_GAIN, value);
-            case 1: return g.setWb(WbItem.GREEN_GAIN, value);
-            case 2: return g.setWb(WbItem.BLUE_GAIN, value);
-            case 3: return g.setWb(WbItem.RED_OFFSET, value);
-            case 4: return g.setWb(WbItem.GREEN_OFFSET, value);
-            default: return g.setWb(WbItem.BLUE_OFFSET, value);
-        }
-    }
 
     public static RotateIo rotate(Context app, Play6Gmpf g, Play6Gmpf2 g2) {
         return new RotateIo() {

@@ -8,19 +8,30 @@ import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Values;
 import org.lumen.projector.hal.PqItem;
+import org.lumen.projector.hal.WbItem;
+import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.picture.PictureModes;
 
+import java.util.Arrays;
 import java.util.function.Consumer;
 
-/** Light level, picture mode, the Custom picture items, colour temperature, MEMC, dynamic contrast, picture reset. */
+/**
+ * Light level, picture mode, the Custom picture items, colour temperature, MEMC, dynamic contrast, picture reset, and the
+ * professional settings: noise reduction, white balance, gamma, local contrast, HDR, the picture style with its light per colour.
+ */
 final class Play6PictureRows extends Play6Rows {
     /** Custom picture item range (stock 0..100). */
     private static final int PQ_MIN = 0, PQ_MAX = 100;
+    /** What the stock's light_reset sends. */
+    private static final int LIGHT_DEFAULT = 10;
 
     Play6PictureRows(Play6Features menu) { super(menu); }
 
     @Override
     String writeHal(FeatureId feature, String value, boolean on, Play6Gmpf g, Play6Gmpf2 g2) throws Exception {
+        int gain = Play6MenuGates.GAINS.indexOf(feature), light = Play6MenuGates.LIGHTS.indexOf(feature);
+        if (gain >= 0) return gain(WbItem.values()[gain], value, g);
+        if (light >= 0) return light(light, value, g);
         switch (feature) {
             case LAMP: {
                 int v = Integer.parseInt(value.trim());
@@ -46,16 +57,81 @@ final class Play6PictureRows extends Play6Rows {
                 if (!g2.isIdentityOpen() || !Play6MenuGates.custom(g.getPictureModeRaw())) return "";
                 g2.setDynamicContrast(on);                                           // IGmpf2 231
                 // the held value of the user's option Same contrast and DBLE everywhere
-                org.lumen.projector.picture.ContrastHold.chose(org.lumen.projector.picture.ContrastHold.DYNAMIC, g, g2);
+                ContrastHold.chose(ContrastHold.DYNAMIC, g, g2);
                 return null;
+            case PICTURE_NOISE: {
+                int w = wire(Play6MenuGates.NOISE, feature, value);
+                if (!Play6MenuGates.custom(g.getPictureModeRaw())) return "";
+                g.setNoiseReduction(Play6Values.noiseReduction(w));                  // 671
+                return null;
+            }
+            case PICTURE_GAMMA_INDEX: {
+                int w = wire(Play6MenuGates.GAMMA, feature, value);
+                if (!g2.isIdentityOpen() || !Play6MenuGates.custom(g.getPictureModeRaw())) return "";
+                g2.setGamma(w);                                                      // IGmpf2 229
+                return null;
+            }
+            case PICTURE_LOCAL_CONTRAST: {
+                int w = wire(Play6MenuGates.LOCAL_CONTRAST, feature, value);
+                if (!Play6MenuGates.memcMode(g.getPictureModeRaw())) return "";
+                g.setLocalContrast(w);                                               // 655
+                ContrastHold.chose(ContrastHold.LOCAL, g, g2);
+                return null;
+            }
+            case PICTURE_HDR_AUTO:
+                // stock PictureViewModel: no change on the HDMI input in HDMI 1.4 mode (EDID 1), a notice instead
+                if (g.getCurrentInputSource() == Play6Gmpf.SOURCE_HDMI1 && g.getEdidVersion() == Play6Gmpf.EDID_V14) return "p6_hdr_hdmi_compat";
+                g.setHdrAuto(on);                                                    // 650
+                return null;
+            case PICTURE_STYLE: {
+                int w = wire(Play6MenuGates.STYLE, feature, value);
+                if (!Play6MenuGates.custom(g.getPictureModeRaw())) return "";
+                g.setColorTemp(w);                                                   // 174
+                return null;
+            }
             default:
                 return OTHER;
         }
     }
 
+    private static int wire(Play6MenuGates.Table t, FeatureId f, String value) {
+        Integer w = t.wire(value);
+        if (w == null) throw new IllegalArgumentException(f + " " + value);
+        return w;
+    }
+
+    /** p6-hal: a gain or an offset of the white balance (683 681 679, 677 675 673). */
+    private static String gain(WbItem i, String value, Play6Gmpf g) throws Exception {
+        int v = Integer.parseInt(value.trim());
+        if (v < PQ_MIN || v > PQ_MAX) throw new IllegalArgumentException(i + " " + v);
+        if (!Play6MenuGates.custom(g.getPictureModeRaw())) return "";
+        if (!g.setWb(i, v)) throw new IllegalStateException(i + " returned false");
+        return null;
+    }
+
+    /** p6-hal: the light of one colour, the other two as 179 has them, then 178 with all three (stock). */
+    private static String light(int color, String value, Play6Gmpf g) throws Exception {
+        int v = Integer.parseInt(value.trim());
+        if (v < Play6MenuGates.COLOR_MIN || v > Play6MenuGates.COLOR_MAX) throw new IllegalArgumentException("light " + v);
+        int[] rgb = g.getRgbLevels();
+        if (!Play6MenuGates.lights(rgb)) throw new IllegalStateException("179 reply " + Arrays.toString(rgb));
+        rgb[color] = v;
+        g.setRgbLevels(rgb[0], rgb[1], rgb[2]);
+        return null;
+    }
+
     @Override
     boolean run(FeatureId action, Consumer<Result> cb) {
         switch (action) {
+            case PICTURE_LIGHT_RESET: {
+                Play6MenuGates.Read r = menu.last();
+                if (r == null || !Play6MenuGates.customLight(r)) { refuse(cb, null); return true; }
+                write("176 light level 10, the stock's reset of the light", cb, (g, g2) -> {
+                    g.setLampLevel(LIGHT_DEFAULT);
+                    return null;
+                });
+                return true;
+            }
             case PICTURE_RESET: {                                            // asked by the menu
                 Play6MenuGates.Read r = menu.last();
                 if (r == null || !Play6MenuGates.custom(r.pictureMode)) { refuse(cb, null); return true; }

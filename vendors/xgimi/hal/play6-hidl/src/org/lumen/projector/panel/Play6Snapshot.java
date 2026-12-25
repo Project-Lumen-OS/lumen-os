@@ -14,14 +14,10 @@ import org.lumen.projector.hal.ReplyException;
 import org.lumen.projector.hal.WbItem;
 
 /**
- * The values the Play 6 menu shows, read on the p6-hal thread (Hal.query) in parts (since 2026-11-11 the shared
- * menu: panel/Play6Features reads the parts of every row at once and maps them with Play6MenuGates; the device pages
- * of Play6MenuPages read their own part when shown). Originally the old Play 6 panel read only what it showed: on open the first page ({@link
- * #ROOT}: one task with 696, 620, 666, 177, 62, 553, 586, 173, 579 and IGmpf2 63; 151 only while the eye
- * protection tile exists, Device.hasEyeProtection; IGmpf2 33 only while HDMI is the current source), every other
- * page its own part when it is shown, and the part of a row again after every change (read-back). The
- * controller merges each read into one snapshot ({@link #merge}). Every field is null when its getter
- * failed or was not read; the row then shows no value and is disabled.
+ * The values the Play 6 menu shows, read on the p6-hal thread (Hal.query) in parts: panel/Play6Features reads the parts
+ * of every row at once and maps them with Play6MenuGates, the device pages of Play6MenuPages read their own part when
+ * shown. 151 is read only while the eye protection tile exists (Device.hasEyeProtection), IGmpf2 33 only while HDMI is the
+ * current source. Every field is null when its getter failed or was not read; the row then shows no value.
  *
  * Rules kept here: the Custom items 688 / 690 / 692 / 694 are read only while 666 reads 3 (Custom), the
  * motion smoothing level 668 only while 666 reads 1, 7 or 3; IGmpf2 values only while the identity guard
@@ -39,8 +35,6 @@ final class Play6Snapshot {
     static final int ROOT = 1, FOCUS = 1 << 1, KEYSTONE = 1 << 2, LAMP = 1 << 3, PICTURE = 1 << 4, SOUND = 1 << 5,
             PROJECTION = 1 << 6, GAME = 1 << 7, EYE = 1 << 8, AMBIENT = 1 << 9;
 
-    /** The parts this snapshot holds values for. */
-    int parts;
     // ROOT (the first page); some of these are also part of a section page
     Integer source, hdr, pictureMode, lamp, soundEffect, putMode;
     Boolean eye, powerOnAk, moveAk, autoReverse, smartAf;
@@ -51,7 +45,7 @@ final class Play6Snapshot {
     Integer temperature;
     // PICTURE
     Integer memc;
-    /** IGmpf 179 {R, G, B, C} light levels, read only with the Custom picture style; see rgbOk. */
+    /** IGmpf 179 {R, G, B, C} light levels, read only with the Custom picture style. */
     int[] rgb;
     /** Custom items in row order: brightness 692, contrast 694, saturation 690, sharpness 688. */
     final Integer[] pq = new Integer[4];
@@ -106,7 +100,6 @@ final class Play6Snapshot {
     /** p6-hal only. Never throws. */
     static Play6Snapshot read(Play6Gmpf g, Play6Gmpf2 g2, int parts) {
         Play6Snapshot s = new Play6Snapshot();
-        s.parts = parts;
         s.gmpf2 = g2.isIdentityOpen();
         if (any(parts, ROOT | GAME)) s.source = opt("696", g::getCurrentInputSource);
         if (any(parts, ROOT)) s.hdr = opt("620", g::getHdrType);
@@ -138,7 +131,7 @@ final class Play6Snapshot {
                 s.nr = opt("670", g::getNoiseReduction);
                 s.colorTemp = opt("684", g::getColorTemperature);
                 s.style = opt("175", g::getLumensModeRaw);
-                if (s.style != null && s.style == Play6PanelIo.STYLE_CUSTOM) s.rgb = opt("179", g::getRgbLevels);
+                if (s.style != null && s.style == Play6Gmpf.STYLE_CUSTOM) s.rgb = opt("179", g::getRgbLevels);
                 if (s.colorTemp != null && s.colorTemp == 3) {
                     s.wb[0] = opt("682", () -> g.getWb(WbItem.RED_GAIN));
                     s.wb[1] = opt("680", () -> g.getWb(WbItem.GREEN_GAIN));
@@ -230,67 +223,5 @@ final class Play6Snapshot {
 
     private static boolean any(int parts, int mask) {
         return (parts & mask) != 0;
-    }
-
-    /**
-     * Takes the values of the parts {@code n} read into this snapshot (main thread, controller). The fields
-     * of a part that was read replace the old ones, also with null (failed now = unknown now).
-     */
-    void merge(Play6Snapshot n) {
-        int p = n.parts;
-        parts |= p;
-        gmpf2 = n.gmpf2;
-        if (any(p, ROOT | GAME)) source = n.source;
-        if (any(p, ROOT)) hdr = n.hdr;
-        if (any(p, ROOT | PICTURE | GAME)) pictureMode = n.pictureMode;
-        if (any(p, ROOT | LAMP)) lamp = n.lamp;
-        if (any(p, LAMP)) eco = n.eco;
-        if (any(p, ROOT | SOUND)) soundEffect = n.soundEffect;
-        if (any(p, SOUND)) { eqOk = n.eqOk; earc = n.earc; }
-        if (any(p, ROOT | EYE)) eye = n.eye;
-        if (any(p, ROOT | KEYSTONE)) { powerOnAk = n.powerOnAk; moveAk = n.moveAk; }
-        if (any(p, KEYSTONE)) { zoomOk = n.zoomOk; rotationOk = n.rotationOk; }
-        if (any(p, ROOT | PROJECTION)) { putMode = n.putMode; autoReverse = n.autoReverse; }
-        if (any(p, PICTURE)) {
-            nr = n.nr; colorTemp = n.colorTemp; style = n.style; gamma = n.gamma; dynContrast = n.dynContrast;
-            localContrast = n.localContrast; hdrAuto = n.hdrAuto; rgb = n.rgb;
-            System.arraycopy(n.wb, 0, wb, 0, wb.length);
-            memc = n.memc;
-            System.arraycopy(n.pq, 0, pq, 0, pq.length);
-        }
-        if (any(p, GAME)) { aspect = n.aspect; hdmiInfo = n.hdmiInfo; hdmiRange = n.hdmiRange; edid = n.edid; }
-        if (any(p, AMBIENT)) slideFunc = n.slideFunc;
-        if (any(p, ROOT | GAME)) gameProp = n.gameProp;
-        if (any(p, ROOT | FOCUS)) smartAf = n.smartAf;
-        if (any(p, ROOT | AMBIENT)) ambientOk = n.ambientOk;
-    }
-
-    /**
-     * HDMI is the current source (696 == 1, set by our IGmpf 698 since t14): the vendor keeps game mode and
-     * the aspect ratio per source, so the Game page rows exist only then (t15).
-     */
-    boolean hdmiSource() {
-        return source != null && source == Play6Gmpf.SOURCE_HDMI1;
-    }
-
-    /**
-     * "Original" changes the picture only for a signal smaller than the 1920 x 1080 panel in both directions,
-     * with valid video info (the vendor needs width >= 600 and height >= 448, else "ERROR VIDEO INFOR";
-     * stock analysis 4.1). Unknown (662 not read or failed): false.
-     */
-    boolean originalFits() {
-        if (hdmiInfo == null || hdmiInfo.length < 2) return false;
-        int w = hdmiInfo[0], h = hdmiInfo[1];
-        return w >= 600 && h >= 448 && w < 1920 && h < 1080;
-    }
-
-    /** 666 reads 4: the MStar Game picture mode that game mode sets (plan 1.4). */
-    boolean gamePicture() {
-        return pictureMode != null && pictureMode == Play6Gmpf.PICTURE_GAME;
-    }
-
-    /** A 179 reply the rows can show: R, G and B each 1..10 (stock brightness.json range). */
-    static boolean rgbOk(int[] v) {
-        return v != null && v.length >= 3 && v[0] >= 1 && v[0] <= 10 && v[1] >= 1 && v[1] <= 10 && v[2] >= 1 && v[2] <= 10;
     }
 }
