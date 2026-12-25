@@ -166,6 +166,12 @@ final class Stage {
         }
     }
 
+    /** The projector is left alone for so long: the clock goes on, and what looks every second looks once. */
+    void later(long ms) {
+        ShadowSystemClock.advanceBy(Duration.ofMillis(ms));
+        run(3_000);
+    }
+
     /** Runs until {@code true}, at most {@code ms}. */
     boolean until(java.util.function.BooleanSupplier done, long ms) {
         for (long t = 0; t < ms && !done.getAsBoolean(); t += 50) run(50);

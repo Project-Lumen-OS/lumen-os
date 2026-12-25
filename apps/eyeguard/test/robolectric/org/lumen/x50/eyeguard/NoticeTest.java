@@ -35,7 +35,7 @@ import org.robolectric.annotation.GraphicsMode;
 @Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class, Stage.Clock.class})
 public final class NoticeTest {
     private static final File RES = new File(System.getProperty("eyeguard.res"));
-    private static final NuiState DOWN = NuiState.of("down", "stopped", true);
+    private static final NuiState DOWN = NuiState.of("down", "stopped", "", true);
 
     private Application app;
 

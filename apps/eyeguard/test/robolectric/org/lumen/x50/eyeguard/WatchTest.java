@@ -7,16 +7,10 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import android.app.Application;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
-import android.os.Binder;
-import android.os.IBinder;
-import android.os.Parcel;
-import android.os.ServiceManager;
 
 import java.io.File;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.junit.After;
 import org.junit.Before;
@@ -29,9 +23,6 @@ import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-import org.robolectric.annotation.Implementation;
-import org.robolectric.annotation.Implements;
-import org.robolectric.shadows.ShadowServiceManager;
 import org.robolectric.shadows.ShadowSystemProperties;
 
 /**
@@ -39,53 +30,13 @@ import org.robolectric.shadows.ShadowSystemProperties;
  * vendor, init and the fifo script change them.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class, Stage.Clock.class, WatchTest.Services.class})
+@Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class, Stage.Clock.class, Vendor.Services.class})
 public final class WatchTest {
-    /** The vendor's three services in one: it answers what a healthy projector answers and keeps what it was sent. */
-    private static final class Vendor extends Binder {
-        final String name;
-        volatile boolean eyeSwitch = true;
-        volatile int bootAnim;
-        final Set<String> sent = ConcurrentHashMap.newKeySet();
-
-        Vendor(String name) { this.name = name; }
-
-        @Override protected boolean onTransact(int code, Parcel in, Parcel out, int flags) {
-            if (code < 0x00FFFF00) sent.add(name + " " + code);
-            in.enforceInterface(name);
-            out.writeNoException();
-            switch (code) {
-                case 0x00FFFFFF: out.writeInt(1); break;
-                case 0x00FFFFFE: out.writeString(GmpfHash.RS30); break;
-                case 62: out.writeBoolean(eyeSwitch); break;
-                case 127: out.writeInt(0); break;
-                case 32: bootAnim = in.readInt(); break;
-                case 33: out.writeInt(bootAnim); break;
-                case 2: out.writeBoolean(true); break;
-                default: break;
-            }
-            return true;
-        }
-    }
-
-    /** servicemanager with the vendor's names in it. */
-    @Implements(value = ServiceManager.class, isInAndroidSdk = false)
-    public static class Services extends ShadowServiceManager {
-        static final Map<String, Vendor> VENDOR = new HashMap<>();
-
-        @Implementation
-        protected static IBinder checkService(String name) {
-            Vendor v = VENDOR.get(name.replace("/default", ""));
-            return v != null ? v : ShadowServiceManager.checkService(name);
-        }
-    }
-
-    private static final String DISPLAY = "xgimi.hardware.gmpf.IDisplayManager", SYSTEM = "xgimi.hardware.gmpf.ISystemManager",
-            POWER = "xgimi.hardware.gmpf.IPowerManager";
     private static final String PERSON = "sys.lumen.eyecard", VENDOR_PID = "init.svc_debug_pid.xgimi_middle";
 
     private Application app;
     private Stage stage;
+    private Vendor vendor;
     private Map<String, String> texts;
 
     @Before
@@ -96,12 +47,7 @@ public final class WatchTest {
         NamedResources.texts(texts);
         app = RuntimeEnvironment.getApplication();
         app.getApplicationInfo().flags |= ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_PERSISTENT;
-        for (String s : new String[] {DISPLAY, SYSTEM, POWER}) {
-            // the transport keeps the binder of a service for the life of the process
-            Vendor v = Services.VENDOR.computeIfAbsent(s, Vendor::new);
-            v.eyeSwitch = true;
-            v.sent.clear();
-        }
+        vendor = Vendor.start(GmpfHash.RS30);
         set("ro.lumen.device", "g0171");
         set("ro.boot.xgimi.modelname", "G0171");
         set("ro.boottime.xgimi_middle", "50000000");
@@ -113,12 +59,9 @@ public final class WatchTest {
         stage = new Stage(app);
     }
 
-    /** Only the eight calls of devices/g0111/research/allowed_x50eyeguard.tsv, never a setter of eye protection (61, 66, 101, 126). */
     @After
     public void nothingElseWasSentToTheVendor() {
-        for (Vendor v : Services.VENDOR.values()) {
-            assertThat(Set.of(DISPLAY + " 62", DISPLAY + " 127", SYSTEM + " 32", SYSTEM + " 33", SYSTEM + " 36", POWER + " 2")).containsAtLeastElementsIn(v.sent);
-        }
+        assertThat(Vendor.ALLOWED).containsAtLeastElementsIn(Set.copyOf(vendor.sent()));
         stage.over();
     }
 
@@ -129,7 +72,7 @@ public final class WatchTest {
         App.start(app, App.fit());
         new BootReceiver().onReceive(app, new Intent(Intent.ACTION_BOOT_COMPLETED));
         stage.run(20_000);
-        assertThat(Services.VENDOR.get(SYSTEM).bootAnim).isEqualTo(Handshake.BOOT_ANIM_STOPPED);
+        assertThat(vendor.bootAnim).isEqualTo(Handshake.BOOT_ANIM_STOPPED);
         assertThat(stage.front()).isInstanceOf(Stage.TheApp.class);
         assertThat(stage.starts).isEqualTo(0);
     }
@@ -196,7 +139,7 @@ public final class WatchTest {
         boot();
         set(PERSON, "1");
         shows(PersonActivity.class, 400);
-        Services.VENDOR.get(DISPLAY).eyeSwitch = false;
+        vendor.eyeSwitch = false;
         set(StockSwitch.PROP, "false");                                        // the menu writes it after the vendor's switch
         shows(Stage.TheApp.class, 3000);
         set(VENDOR_PID, "999");
@@ -213,7 +156,7 @@ public final class WatchTest {
         assertThat(stage.words()).isEqualTo(texts.get("eye_foreign"));
         stage.open(Stage.Home.class);
         shows(CoverActivity.class, 4000);
-        for (Vendor v : Services.VENDOR.values()) assertThat(v.sent).isEmpty();
+        assertThat(vendor.sent()).isEmpty();
     }
 
     /** Any other image leaves the app idle. */
