@@ -103,7 +103,7 @@ internal class AppParts(private val checkout: Checkout, images: List<ModelImage>
 
 /**
  * The files of an app that only some of the models with the same vendor interface have, or have from another shared folder. Each of them has a reason: it is of an optional part, or
- * it lies in the folder of the model or of a family of it. Any other one got into the app of one projector by accident, or was forgotten in that of its sisters.
+ * it lies in the folder of the model or of a family of it, or it is a text or a picture of a shared module, which an app gets if it names it. Any other one got into the app of one projector by accident, or was forgotten in that of its sisters.
  */
 internal class Sisters(private val parts: AppParts, images: List<ModelImage>) : Side {
     private fun key(image: ModelImage, tree: AppTree) = image.model[TreeModel.DEVICE, "hal_family"] to tree.app
@@ -119,7 +119,7 @@ internal class Sisters(private val parts: AppParts, images: List<ModelImage>) : 
 
     override fun needs(image: ModelImage): Map<Item, String> = emptyMap()
     override fun has(image: ModelImage): Map<Item, Found> = image.packages.flatMap { tree ->
-        shared(image, tree).entries.filter { (name, from) -> from != null && name !in common.getValue(key(image, tree)) && !parts.optional(from) }
+        shared(image, tree).entries.filter { (name, from) -> from != null && name !in common.getValue(key(image, tree)) && !parts.optional(from) && !AppModule.isResource(from) }
             .map { (name, from) -> Item(if (name.startsWith("src/")) Kind.CLASS else Kind.RESOURCE, "no part of ${tree.app}", name) to Found("$from, which not every model with this vendor interface has", tree.files.getValue(name).size) }
     }.toMap()
 }

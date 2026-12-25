@@ -24,6 +24,8 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
         private val skips = recipe.skips.map(::Pattern)
         /** The module of each file that one has given. */
         private val closed = mutableMapOf<String, String>()
+        /** The files of the modules that are shared. A module that is the whole app keeps what it has. */
+        private val shared = mutableSetOf<String>()
         private val features = mutableSetOf<String>()
         /** The files of the optional parts. */
         private val optional = mutableSetOf<String>()
@@ -40,7 +42,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
             shown()
             val all = joined((given + top).toSortedMap()).filterKeys(::isProduct)
             if (problems.isEmpty() && MANIFEST !in all) problems += "${recipe.path}: the app has no $MANIFEST"
-            return all
+            return if (problems.isEmpty()) ModuleResources.named(all, shared) else all
         }
 
         /** Null if [action] was refused. That is a problem of the recipe, and the others are looked for all the same. */
@@ -71,6 +73,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
                     for ((name, from) in files) {
                         give(part.at, name, plain(from))
                         closed[name] = part.from
+                        if (!module.body) shared += name
                     }
                 }
                 is Part.Single -> give(part.at, part.to, if (checkout.isFile(part.from)) plain(part.from) else {

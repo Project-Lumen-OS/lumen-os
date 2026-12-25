@@ -19,7 +19,7 @@ private val named = "apps/small/$MANIFEST" to "<manifest package=\"org.lumen.sma
 private val places = listOf("apps", "devices", "vendors")
 private val plain = mapOf(
     RECIPE to HEAD, "apps/small/$MANIFEST" to "<manifest/>\none\ntwo\n", "apps/small/README.md" to "notes", "apps/small/src/a/A.java" to "a", "apps/small/src/a/B.java" to "b",
-    "apps/core/lumen-x/module.conf" to "# shared\nname=lumen-x\npackage=org.lumen.x\n", "apps/core/lumen-x/src/org/lumen/x/X.java" to CLASS,
+    "apps/core/lumen-x/module.conf" to "# shared\nname=lumen-x\npackage=org.lumen.x\n", "apps/core/lumen-x/src/org/lumen/x/X.java" to "$CLASS // R.string.lumen_ok",
     "apps/core/lumen-x/res/values/strings.xml" to "<resources><string name=\"lumen_ok\">OK</string></resources>", "apps/core/lumen-x/assets/x/parts.tsv" to "1", "apps/core/lumen-x/known.tsv" to "2",
     "apps/core/lumen-x/test/T.java" to "t",
     "devices/n1/model.toml" to "extends = 'vendors/v/lines/near'\n[facts]\nk = 'one'\n[device]\ncodename = 'n1'\n[ota]\nwire_id = '{k}-x'\n[wallcolor]\nblue = '4'\n",
@@ -80,7 +80,7 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         refused("$AT: ../x is no plain name in an app") { small("file apps/small/README.md ../x\n") }
     },
     "include" to {
-        check(small("include apps/part\n", "apps/part" to "module lumen-x\nskip X.java\n").names == listOf(MANIFEST, "assets/x/parts.tsv", "res/values/strings.xml", A, B))
+        check(small("include apps/part\n", "apps/part" to "module lumen-x\nskip X.java\n").names == listOf(MANIFEST, "assets/x/parts.tsv", A, B))
         refused("apps/part:2: a fragment says nothing about version") { small("include apps/part\n", "apps/part" to "\nversion 1 1.0\n") }
         refused("apps/part:1: a circle through $RECIPE") { small("include apps/part\n", "apps/part" to "include $RECIPE\n") }
         refused("$AT: no file apps/none") { small("include apps/none\n") }
@@ -119,6 +119,27 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         refused("$X/manifest/other.xml: a module has its files in src/, res/ and assets/, and manifest/lumen-x.xml") { small("module lumen-x\n", app(), part("other")) }
         val own = small("module lumen-x\n", "$X/module.conf" to "name=lumen-x\npackage=org.lumen.x\npackages=org.lumen.x.deep\nbody=yes\n", "$X/res/drawable/icon.xml" to "i", "$X/src/org/lumen/x/deep/D.java" to "d")
         check("res/drawable/icon.xml" in own.names && "src/org/lumen/x/deep/D.java" in own.names)
+    },
+    "texts of a module" to {
+        fun strings(vararg names: String) = names.joinToString("", "<resources>\n", "</resources>\n") { "    <string name=\"$it\">$it</string>\n" }
+        val texts = arrayOf("$X/res/values/more.xml" to "<!-- all -->\n" + strings("lumen_a", "lumen_b", "lumen_key_one", "lumen_key_two"), "$X/res/values-ru/more.xml" to strings("lumen_a", "lumen_b"), "$X/res/values-ru/late.xml" to strings("lumen_b"),
+            "$X/res/values/look.xml" to "<resources>\n    <color name=\"lumen_red\">#f00</color>\n    <string name=\"lumen_b\">b</string>\n</resources>\n",
+            "$X/res/drawable/lumen_ic_on.xml" to "<vector/>", "$X/res/drawable/lumen_ic_off.xml" to "<vector/>", "$X/res/drawable/lumen_ic_both.xml" to "<layer><item android:drawable=\"@drawable/lumen_ic_on\"/></layer>")
+        fun app(source: String, vararg more: Pair<String, String>) = small("module lumen-x\n", *texts, "apps/small/$A" to source, *more)
+        // One text is named, in every language, and the table and the picture without a name are gone. A colour stays.
+        val one = app("R.string.lumen_a")
+        check(one.names.filter { it.startsWith("res/") } == listOf("res/values-ru/more.xml", "res/values/look.xml", "res/values/more.xml", "res/values/strings.xml")) { one.names }
+        check(one.text("res/values/more.xml") == "<!-- all -->\n" + strings("lumen_a") && one.text("res/values-ru/more.xml") == strings("lumen_a") && one.text("res/values/look.xml") == "<resources>\n    <color name=\"lumen_red\">#f00</color>\n</resources>\n")
+        check(one.files.getValue("res/values/more.xml").origin == "$X/res/values/more.xml with what the app names" && one.files.getValue("res/values/strings.xml").origin == "$X/res/values/strings.xml")
+        // An own text that stands for one of the module, a table of the assets, and a picture that has another one in it.
+        check("lumen_b" in app("", "apps/small/res/values/own.xml" to "<resources><string name=\"b\">@string/lumen_b</string></resources>").text("res/values-ru/late.xml"))
+        check("lumen_b" in app("", "apps/small/assets/rows.tsv" to "row\tlumen_b\n").text("res/values/more.xml"))
+        check(app("R.drawable.lumen_ic_both").names.count { "lumen_ic" in it } == 2 && app("R.drawable.lumen_ic_on").names.count { "lumen_ic" in it } == 1)
+        // The beginning of a name is all that begin so, and the same letters inside of another word are nothing.
+        for (source in listOf("text(\"lumen_key_\" + key)", "text(\"lumen_key\" + key)", "s.append(\"lumen_key_\")")) check(app(source).text("res/values/more.xml") == "<!-- all -->\n" + strings("lumen_key_one", "lumen_key_two")) { source }
+        check("res/values/more.xml" !in app("R.string.my_lumen_a, \"lumen_key\", R.string.lumen_ab").names)
+        // A module that is the whole app keeps all it has.
+        check(small("module lumen-x\n", *texts, "$X/module.conf" to "name=lumen-x\npackage=org.lumen.x\nbody=yes\n").names.count { it.startsWith("res/") } == 8)
     },
     "feature" to {
         val table = "apps/small.features" to "b-part $B\n"

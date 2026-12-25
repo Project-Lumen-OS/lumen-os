@@ -9,12 +9,14 @@ package org.lumen.imageplan.appsource
  * * `body=yes` for a module that is the whole app, so its resources may have any names,
  * * `consent=statistics` for one that sends something under the shared consent. The image asks for that, no app does.
  *
+ * An app gets its classes and assets as a whole, and of its texts and pictures the ones that it names, see [ModuleResources].
+ *
  * Its components, permissions and queries are in `manifest/<name>.xml`, and every app that takes the module gets them, see [ManifestParts].
  */
 internal class AppModule private constructor(private val checkout: Checkout, private val folder: String, private val said: Map<String, String>) {
     val name = said.getValue("name")
     val depends = words("depends")
-    private val body = said["body"] == "yes"
+    val body = said["body"] == "yes"
     private val packages = (words("package") + words("packages")).map { "src/${it.replace('.', '/')}/" }
 
     private fun words(key: String) = said[key].orEmpty().split(' ').filter { it.isNotEmpty() }
@@ -40,6 +42,9 @@ internal class AppModule private constructor(private val checkout: Checkout, pri
 
     companion object {
         private const val PREFIX = "lumen_"
+        private val resources = Regex("(apps/core|vendors/[^/]+/modules)/[^/]+/res/.*")
+        /** Whether the file [origin] of the checkout is a resource of a module, which an app has if it names it. */
+        fun isResource(origin: String): Boolean = resources.matches(origin)
         private val own = listOf("module.conf", "README*.md", "CONTRACT.md", "test/", "tools/", "image/", "share/").map(::Pattern)
         private val keys = setOf("name", "package", "packages", "depends", "body", "consent")
         private val java = Regex("[a-z][a-z0-9_]*([.][a-z][a-z0-9_]*)+")
