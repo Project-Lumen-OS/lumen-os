@@ -34,7 +34,7 @@ import org.lumen.tracks.imageanswers.ImageAnswer
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
 // From the checkout to system images: `image -Pmodel=g0111` makes one, `images -Pmodels=... | -Pfamily=... | -Pbrand=... | -Pall` many of them in one build. README.md has the
-// properties and what each table is for. The work that images have in common is done once: the inputs of inputs.lock, the packages, the certificates, the code for the ARM32 base and the
+// properties and what each table is for. The work that images have in common is done once: the inputs of inputs.lock, the packages, the certificates, the code for the base of the Play 6 and the
 // tree of each base. Then every image has its own steps, one image after the other, because each of them needs a lot of room:
 //
 //     need -> stage -> archive -> verify -> pack -> check -> image
@@ -140,7 +140,7 @@ if (imageWord("lumenApps") == null) {
     }
 }
 
-/** The packages that the rows made/base-fixes/ repair. The recorded bases have the same ones, so that of any asked model will do. baseFixes in apps.gradle.kts makes their classes. */
+/** The packages that the rows made/base-fixes/ repair, out of the base of the asked models that have such rows. baseFixes in apps.gradle.kts makes their classes. */
 val imageBasePackages = tasks.register<JavaExec>("basePackages") {
     description = "Read the packages of layer/base-fixes.tsv out of the image of a base, without a mount."
     dependsOn(rootProject.tasks.named("fetchImageInputs"))
@@ -201,8 +201,8 @@ val imageCode = tasks.register<PackageCompile>("imageCode") {
     description = "Compile these packages twice with the compiler that belongs to their base."
     onlyIf("no image of the G0058 is asked for") { "g0058" in imageModels }
     jobs.fileProvider(imageCodeJobs.map { it.outputs.files.singleFile })
-    kit.fileProvider(imageCodeJobs.map { File(checkNotNull(imageFetched.get()["compiler-arm32"]) { "BLOCKED: the input compiler-arm32 of inputs.lock" }) })
-    destination.set(imageRoot.dir("made/arm32"))
+    kit.fileProvider(imageCodeJobs.map { File(checkNotNull(imageFetched.get()["compiler-arm32-legacy"]) { "BLOCKED: the input compiler-arm32-legacy of inputs.lock" }) })
+    destination.set(imageRoot.dir("made/arm32-legacy"))
 }
 
 /** Whether this task ran in this build and came to a good end. An excluded one did not. */
@@ -287,7 +287,7 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
     val need = tasks.register("imageNeed-$pair") {
         description = "See whether the image of $pair is there already, and whether this computer can make it."
         dependsOn(imageOrder, imageRuntime)
-        if (Regex("\\tmade/arm32/").containsMatchIn(imageTable("layer/plans/${image.pair.model}.tsv"))) dependsOn(imageCode)
+        if (Regex("\\tmade/arm32-legacy/").containsMatchIn(imageTable("layer/plans/${image.pair.model}.tsv"))) dependsOn(imageCode)
         before?.let { mustRunAfter(it) }
         doLast {
             imageOutcomes[pair] = "not finished"

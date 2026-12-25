@@ -14,7 +14,7 @@ Z9X and the X50), board mt5877 / mt9681, stock v1.1.42 (built 2026-10-07), VNDK 
 `ro.lumen.device=g0155`, `ro.lumen.model=G0155`.
 
 ## Image
-- Base: `image/BASE.md` (own arm32 LineageOS 21 build with uffd GC).
+- Base: `arm32` (`docs/BASE.md`), the one for a 32-bit vendor and a kernel with userfaultfd.
 - Recipe: `image-plan/layer/recipes/rs30.tsv`. What the image of this model gets, row by row: `image-plan/layer/plans/g0155.tsv`.
 - Signing: the rows of `rs30` in `image-plan/layer/signing.tsv` (`tools/sign/README.md`).
 

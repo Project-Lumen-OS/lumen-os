@@ -1,0 +1,11 @@
+name	sha256	proves
+BUILD_STAGE	-	-
+build-list	304ef681d701ff588b460ae73711147ddae15afa203e7dbeafa2dbd4d06a9ead	installed-files.json: size and SHA-256 of every file and the target of every link below the system directory, written by the build before it packed the image
+build/installed-files-root.json	b7850fcc4c49653b920d41e0d76e1e031477bf6930c23e4ad5fc6785439a71f5	the same for the files and links beside the system directory
+build/ninja-rows.tsv	c84958e7c7ea44af6a2dc03710739bf503ca171fcccbcffc05709dc0355cd6d2	rows of .ninja_log: the list and the image come from one run, the list first
+build/second-packing	9507849abf27b403a1d29cdaaf1fc64f5a5f21e086521dce99ea1d4011518c67	modes, owners, labels and capabilities of all nodes: the staged tree packed again with the tools of the same build, different only in times
+build/system_image_info.txt	995c8646c1db15115bfc93fb7204bdb8b960659bca5bf06a4006acf26e0ee8ff	what the packer was told
+derived/provenance.tsv	df1cd2f305dab2172b6aea429592c1aa6bf2e0cedf2a9b4cb68dd393a6dcf4b0	which record stands behind which column
+file/init.environ.rc	79278514acf84322062369aad0272b4e64063b29bd8a9c2367354eb9cedff1e3	a file beside the system directory, as installed-files-root.json has it
+inventory	5e5b721d5d0c757c7ffa71ea143cc1292ac9b8ed3f48762125128d57ac584b17	inventory.tsv, whose columns were compared with the records below
+sources	38ef945666506264dfd69a976e0843c053b7bb881d3b4c99629927b487bcf648	the 26 source parts of the build

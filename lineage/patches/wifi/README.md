@@ -11,7 +11,7 @@ back to its V2 call without dropping the interface. Evidence and delivery: `docs
 The Play 6 vendor has a HIDL supplicant and the Z9X HB one reports V1: neither reaches the changed code.
 
 Delivery: in the list of patches of every base (`lineage/bases/sets.toml`), so the Android build makes the com.android.wifi APEX
-(service-wifi.jar) and its compiled code with it. Of the recorded bases only `arm64` has it so far.
+(service-wifi.jar) and its compiled code with it. All recorded bases have it.
 
 Checks:
 - `sh lineage/patches/wifi/check.sh`: the patch applies to the pinned source (fetched read-only from GitHub).

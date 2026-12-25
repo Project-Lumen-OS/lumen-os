@@ -141,7 +141,6 @@ internal object LayerEditors {
         LayerEditor(PRIV_APPS, placed = true, files = { framework }) { call -> privileged(call).also { answers(call, mapOf(call.path to it)) }.let(call::only) },
         LayerEditor("props-play6", 2..4, value = true, hands = LayerEditorsPlay6.blockHands, run = LayerEditorsHb::block),
         LayerEditor("props-block", 2..5, value = true, hands = LayerEditorsHb.blockHands, run = LayerEditorsHb::block),
-        LayerEditor("bluetooth", placed = true, files = { listOf(LayerFile(LayerEditorsHb.BLUETOOTH, base = true)) }, run = LayerEditorsHb::bluetooth),
         LayerEditor("module-file", value = true, asks = true, files = { listOf(LayerFile(it.path, base = true)) }, run = LayerEditorsHb::module),
         LayerEditor("update-props", 1..1, value = true, asks = true, wrong = { LayerEditUpdate.unknown(it.value!!) }) { call -> LayerEditUpdate.channel(call.source, call.value!!); emptyMap() },
         LayerEditor("certificates", 1..1, asks = true) { call -> LayerEditUpdate.certificates(call.source); emptyMap() },

@@ -584,6 +584,22 @@ ru = "Первый запуск после установки и после об
 short = ["A much shorter first start.", "Первый запуск намного короче."]
 
 [[note]]
+id = "mirroring-32"
+day = "2026-12-26"
+for = "rs30 mira aura dangbei"
+from = "new-bases-1226.md"
+en = "Screen mirroring: a phone can connect over Wi-Fi Direct. Before, the connection broke off."
+ru = "Повтор экрана: телефон может подключиться по Wi-Fi Direct. Раньше соединение обрывалось."
+
+[[note]]
+id = "bluetooth-codecs"
+day = "2026-12-26"
+for = "rs30 mira aura dangbei hb"
+from = "new-bases-1226.md"
+en = "Bluetooth headphones can play with AAC, aptX and LDAC. Before, it was always SBC."
+ru = "Bluetooth-наушники могут играть в AAC, aptX и LDAC. Раньше звук всегда шёл в SBC."
+
+[[note]]
 id = "sound-output-marks"
 day = "2026-12-26"
 for = "x50 titan rs30 mira aura dangbei hb"

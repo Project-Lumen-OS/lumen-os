@@ -23,7 +23,7 @@ recipe takes the stock kernel (Linux
 
 ## What it shares with the G0155
 The G0155's data with its own identity, through the Flagship line file `vendors/xgimi/lines/rs30-flagship` (on the RS30
-family): the same arm32 LineageOS base (`devices/g0155/image/BASE.md`), the same recipe (`image-plan/layer/recipes/rs30.tsv`,
+family): the same base `arm32` (`docs/BASE.md`), the same recipe (`image-plan/layer/recipes/rs30.tsv`,
 this model's files and identity as `build.conf` vars), the same X50 family apps. Read from v1.2.11:
 - settings tree `settings_tree_product_athena35profs` = `athena35ultramax` node for node (383 nodes, same order);
 - gmpf interface hash 3a8aa5e6 = GmpfHash.RS30, the code table row for row the G0155 v1.1.42 one

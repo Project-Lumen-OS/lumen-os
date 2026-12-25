@@ -38,8 +38,8 @@ lineage/patches/wifi/check.sh` (applies to the pinned source).
 ## Build and delivery
 
 The patch is in the list of every base (`lineage/bases/sets.toml`), so the Android build of a base makes the Wi-Fi module and its compiled
-code with it, see [BASE.md](../BASE.md). Of the recorded bases `arm64` was built with it: Z9X, RS 20, X50, TITAN and KD11CN have the fix.
-The two recorded 32-bit bases are older and lack it. For RS30, MIRA, AURA and the Dangbei S9 it comes with their next base, HB and Play 6 do not need it.
+code with it, see [BASE.md](../BASE.md). All three recorded bases were built with it: Z9X, RS 20, X50, TITAN and KD11CN have had the fix before, RS30, MIRA, AURA
+and the Dangbei S9 since the 32-bit bases of 2026-12-25. HB and Play 6 do not need it. Nobody has tried it on an RS30, MIRA, AURA or S9 yet.
 
 ## Live check (X50 Ultra)
 

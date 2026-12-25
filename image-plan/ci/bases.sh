@@ -10,7 +10,7 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 model=${1%%-*}
 [[ $model =~ ^[a-z0-9]+$ ]]
 base=$(awk -F '\t' -v model="$model" '$1 == model && $2 == "base" { print $3 }' image-plan/layer/models.tsv)
-[[ $base =~ ^[a-z0-9]+$ ]] || { echo "::error::image-plan/layer/models.tsv has no base of $model"; exit 1; }
+[[ $base =~ ^[a-z0-9-]+$ ]] || { echo "::error::image-plan/layer/models.tsv has no base of $model"; exit 1; }
 wanted=" base-$base base-$base-files "
 # An image with code that is compiled for the boot classes of its base takes the compiler too, see imageInputs in image-plan/gradle/images.gradle.kts.
 if grep -qE "[[:space:],]made/$base/" "image-plan/layer/plans/$model.tsv"; then wanted+="compiler-$base "; fi

@@ -88,4 +88,4 @@ An NDK that you have already is taken from the directory `ndk/29.0.14206865` of 
 
 ## The Android base
 
-An image is an Android base with our packages and settings on top. We do not give our three bases out. Everything that they were made from is public, so you can build one: Docker, 400 GB of disk and some hours, see [BASE.md](BASE.md). [SELFBUILD.md](../image-plan/SELFBUILD.md) says how an image gets on it, and which one cannot.
+An image is an Android base with our packages and settings on top. We do not give our three bases out. Everything that they were made from is public, so you can build one: Docker, 250 GB of disk and some hours, see [BASE.md](BASE.md). [SELFBUILD.md](../image-plan/SELFBUILD.md) says how an image gets on it, and which one cannot.

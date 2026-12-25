@@ -12,10 +12,8 @@ rs20	*	key	The files of the base with the platform certificate, also those insid
 rs20	*	key	The packages of base-fixes.tsv have their fixes and with them no signature any more, and each of them needs that of the key of the model.
 rs20	*	stock-data	The properties of the model are not compared with those of the device.
 rs30	*	key	The files of the base with the platform certificate, also those inside of four APEX modules, are not signed with the key of the model. signOrder names them.
-rs30	*	key	The packages of base-fixes.tsv have their fixes and with them no signature any more, and each of them needs that of the key of the model.
 rs30	*	stock-data	The kernel of the device is not asked for CONFIG_COMPAT, which the system needs.
 hb	*	key	The files of the base with the platform certificate, also those inside of four APEX modules, are not signed with the key of the model. signOrder names them.
-hb	*	key	The packages of base-fixes.tsv have their fixes and with them no signature any more, and each of them needs that of the key of the model.
 hb	*	stock-data	The audio policy hb_audio_policy_configuration.xml is not compared with the one of the device.
 hb	*	stock-data	The list blobs_allow.txt is not compared with the files of the two devices that it is about.
 hb	*	stock-data	The stock library libstagefright_foundation.so, which lies over the one of the base on the device, is not held to its known build.
@@ -23,4 +21,3 @@ hb	*	input-missing	The boot files in framework/arm are not compared with those o
 hb	*	in-part	The table lumen_model_props.tsv is compared with its init file and not with the properties of the devices.
 hb	*	in-part	The library libstagefright_foundation.so of the base is the known one, and nobody asks whether the stock one has every name that the system needs of it.
 play6	*	key	The files of the base with the platform certificate, also those inside of four APEX modules, are not signed with the key of the model. signOrder names them.
-play6	*	key	The packages of base-fixes.tsv have their fixes and with them no signature any more, and each of them needs that of the key of the model.

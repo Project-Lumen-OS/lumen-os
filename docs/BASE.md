@@ -5,13 +5,13 @@ Every image stands on a system image of LineageOS 21 (Android 14) with a few pat
 * **The programs of the vendor**, 64 or 32 bit. A 32 bit vendor with a 64 bit kernel needs a 32 bit base.
 * **`CONFIG_USERFAULTFD` of the kernel.** With it Android 14 always uses the garbage collector that needs it, whatever a property says. A base whose boot classes are compiled for the other collector works, but the projector compiles all of them again before anything else starts: on each empty /data, so after each installation and at each new Lumen OS Live, and after each update.
 
-| recipe | for | models | the recorded base |
-|---|---|---|---|
-| `arm64` | 64 bit, userfaultfd | Z9X, RS 20, X50, TITAN, JMGO N5S Ultra Max | `arm64` |
-| `arm32` | 32 bit, userfaultfd | RS 30, MIRA, AURA, Dangbei S9 Ultra Max, Z9X HB, Z6X Pro | `g0155` |
-| `arm32-legacy` | 32 bit, a kernel without userfaultfd | Play 6 | `arm32` |
+| recipe | for | models |
+|---|---|---|
+| `arm64` | 64 bit, userfaultfd | Z9X, RS 20, X50, TITAN, JMGO N5S Ultra Max |
+| `arm32` | 32 bit, userfaultfd | RS 30, MIRA, AURA, Dangbei S9 Ultra Max, Z9X HB, Z6X Pro |
+| `arm32-legacy` | 32 bit, a kernel without userfaultfd | Play 6 |
 
-`layer/models.tsv` of `image-plan` says for each model which recorded base it has and what its kernel is, and `matrixCheck` refuses a base that does not fit. `python3 platform/kernel/tools/kabi.py config BOOT_IMAGE` prints the configuration in a stock boot image: look for `CONFIG_USERFAULTFD=y`. What `ro.dalvik.vm.enable_uffd_gc` says on the stock system is no answer, it belongs to the boot classes of that system.
+A recorded base has the name of its recipe. `layer/models.tsv` of `image-plan` says for each model which one it has and what its kernel is, and `matrixCheck` refuses a base that does not fit. `python3 platform/kernel/tools/kabi.py config BOOT_IMAGE` prints the configuration in a stock boot image: look for `CONFIG_USERFAULTFD=y`. What `ro.dalvik.vm.enable_uffd_gc` says on the stock system is no answer, it belongs to the boot classes of that system.
 
 The project does not give the recorded images out. Whoever wants to build an image of Lumen OS builds a base first, from the public sources and the patches here. For the packages alone no base is needed.
 
@@ -71,4 +71,4 @@ It lands in `build/gradle/framework-headers`. You need your own only if you chan
 
 A changed patch or recipe is in no image before a new base is built with it and recorded. `lineage/bases/recorded.tsv` has the source key of each recorded base beside the one that its recipe gives now, and `./gradlew check` stops if the second one is not up to date. So whoever changes a patch writes the new key there, and the two different keys say that the images do not have the change yet.
 
-What a recorded base was built with is in `image-plan/bases/<base>/sources.tsv`. The three of today are older than the common list: `g0155` and `arm32` have both the patches of the Play 6, and lack `wifi`, `adb`, `settings-fixes`, `intentresolver` and `packageinstaller`. `arm64` lacks the last three. Until the next bases the recipes of the images make up for a part of that.
+What a recorded base was built with is in `image-plan/bases/<base>/sources.tsv`. `arm32` and `arm32-legacy` are those of today's recipes. `arm64` is older than the common list and lacks `settings-fixes`, `intentresolver` and `packageinstaller`. Until its next build the images put these fixes into its three packages themselves ([tools/base_patch](../tools/base_patch/README.md)).

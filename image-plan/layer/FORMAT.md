@@ -3,7 +3,7 @@
 A layer is what an image has beside its base and its packages: files, removals, edits. The logic is in
 `src/packaging/kotlin/org/lumen/imageplan/systemlayer` and exists once. What differs between recipes and models is data and stands here.
 A table names a file by its path in the checkout: `platform/image/lumen_kmod.rc`. Two first directories are none of the checkout. `made/` is what the build makes before
-the image: `made/devices/<model>/image/otacerts.zip` and `capabilities_prop.txt` there, which `modelFiles` makes of the `model.toml` of the model, `made/arm32/<App>.odex` and `.vdex`,
+the image: `made/devices/<model>/image/otacerts.zip` and `capabilities_prop.txt` there, which `modelFiles` makes of the `model.toml` of the model, `made/arm32-legacy/<App>.odex` and `.vdex`,
 `made/gmsprops/` with the files of the sign-in helper ([lineage/gmsprops](../../lineage/gmsprops/README.md)),
 and `made/base-fixes/<App>.dex` and `.xml`, the classes and the manifest of a package of the base with its fixes ([tools/base_patch](../../tools/base_patch/README.md)). `inputs/<name>` is a file that Git cannot hold, by its name in `inputs.lock`.
 No table has the digest of a file, so a changed file needs no second change here. The image names the digest of the plan with all of them, in the row `layer`.
@@ -12,7 +12,7 @@ No table has the digest of a file, so a changed file needs no second change here
 | --- | --- |
 | `models.tsv` | `model key value`, one fact in a row. Made of the tables `[image]` in the files `model.toml` and those of the families by `modelTables`, never written by hand |
 | `bases.tsv` | `base image source product published abi uffd`: the SHA-256 of each recorded base, its source key and the product of its Android build. The time and the UUID of an image follow from these. `published` is the SHA-256 of the file that is read, if it is another one than the recorded image because some of its files are blanked, see `bases/<base>/blanked.tsv`. `abi` are its programs, `arm64` or `arm32`. `uffd` is `yes` if its boot classes are compiled for a kernel with userfaultfd |
-| `base-fixes.tsv` | `path sha256 fixes`: a package of the bases as it is without these fixes. The task `baseFixes` takes it out of the base and makes what the part `base_fixes` puts into it. No image with the version of a release may still have it, so a recipe that loses the part makes no release |
+| `base-fixes.tsv` | `path sha256 fixes`: a package of the base `arm64` as it is without these fixes, which the two others have built in. The task `baseFixes` takes it out of the base and makes what the part `base_fixes` puts into it. No image with the version of a release may still have it, so a recipe that loses the part makes no release |
 | `recipes/<recipe>.tsv` | the rows of a recipe, each of which changes or asks something |
 | `parts/<part>.tsv` | the same for rows that an `include` row names. What several recipes have in common stands here once |
 | `questions.tsv` | `question recipe when times`, which questions a recipe has to ask |
@@ -143,7 +143,7 @@ with no change between them are a mistake. So is a row that asks for a file as a
 The property files: `props-edits` for the system file and for the product file, `props-model` (left out if the model has
 no file for it), `props-vendor`, `props-more` for each further file, `props-word` with value `NAME={NAME}` for each other word. `STATSAPPS` are the packages of the Projector and the Updater, if the image has them.
 
-The packages of the base that need a fix: `edit base-fixes` puts other classes into the one of its row, and another manifest if a fix changes it. Everything else in the package stays byte for byte, only its
+The packages of the base `arm64` that need a fix: `edit base-fixes` puts other classes into the one of its row, and another manifest if a fix changes it. Everything else in the package stays byte for byte, only its
 signature goes. The first input is `patches.tsv`, which says what comes out for the classes that this base has, so nothing else gets in. A row whose fixes change the manifest names the `manifest.json` with its digests too.
 
 The modules: `edit unpack` makes the plain `.apex` out of every `.capex` in the directory, or only of those that its value names. The part `platform_modules` names the four with a package that has the platform certificate:

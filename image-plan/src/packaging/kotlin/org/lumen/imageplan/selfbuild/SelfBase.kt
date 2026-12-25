@@ -6,6 +6,7 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import org.lumen.imageplan.packinputs.PackTable
 import org.lumen.imageplan.selfbuild.SelfIssue.*
+import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerGround
 import org.lumen.imageplan.systemlayer.LayerModel
 import org.lumen.imageplan.systemlayer.LayerTables
@@ -74,7 +75,7 @@ internal class SelfBase private constructor(val ground: LayerGround, val abi: St
         private val value = Regex("[A-Za-z0-9][A-Za-z0-9._-]*")
 
         fun load(directory: Path): SelfBase = table.read(directory).first.single().run {
-            SelfBase(LayerGround(text("base", name), text("image", sha256), text("source", sha256), text("product", name)), text("abi", value), text("stamp", value))
+            SelfBase(LayerGround(text("base", LayerFact.BASE.shape), text("image", sha256), text("source", sha256), text("product", name)), text("abi", value), text("stamp", value))
         }
 
         /** From the staged [system] directory of its build. [image] and [source] are what the build says about its result. */

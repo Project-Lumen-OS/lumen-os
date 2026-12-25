@@ -111,8 +111,8 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         fun source(name: String) = desk().also { swap(it.at(4).first, at, "old/scale.rc", name) }.review()
         bad(INPUT_UNKNOWN, "${scale.fileName} line $at source old/scale.rc", { it.place("scale.rc") }, Files::delete)
         bad(INPUT_UNKNOWN, "${scale.fileName} line $at source old/scale.rc", { it.place("scale.rc") }) { Files.delete(it); Files.createDirectory(it) }
-        for (name in listOf("old/none.rc", "made/scale.rc", "made/devices/eye000/image/other.zip", "made/arm32/Neutral.apk")) refuse(INPUT_UNKNOWN, "${scale.fileName} line $at source $name") { plan(source(name)) }
-        for (name in listOf("made/arm32/Neutral.odex", "made/devices/eye000/image/otacerts.zip", "made/devices/eye000/image/capabilities_prop.txt", "inputs/neutral-1")) plan(source(name))
+        for (name in listOf("old/none.rc", "made/scale.rc", "made/devices/eye000/image/other.zip", "made/arm32-legacy/Neutral.apk")) refuse(INPUT_UNKNOWN, "${scale.fileName} line $at source $name") { plan(source(name)) }
+        for (name in listOf("made/arm32-legacy/Neutral.odex", "made/devices/eye000/image/otacerts.zip", "made/devices/eye000/image/capabilities_prop.txt", "inputs/neutral-1")) plan(source(name))
         fun locked(names: String) = source("inputs/neutral-1").also { Files.writeString(it.checkout.resolve("inputs.lock"), "# neutral\nname\tfile\n$names\tneutral.bin\n") }
         plan(locked("neutral-1"))
         refuse(INPUT_UNKNOWN, "${scale.fileName} line $at source inputs/neutral-1") { plan(locked("neutral-2")) }
@@ -353,18 +353,18 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         bad(OBJECT_KIND, "old/scale.rc: ${LayerFiles.MAX + 1} bytes") { Files.write(it, ByteArray(LayerFiles.MAX + 1)) }
         bad(OBJECT_KIND, "old/scale.rc: a link leads there") { Files.move(it.parent, it.parent.resolveSibling("elsewhere")); Files.createSymbolicLink(it.parent, it.parent.resolveSibling("elsewhere")) }
         // What the build makes has the first of its directories, and what was fetched the file that belongs to its name.
-        val (one, two) = listOf("one", "two").map { name -> desk.root.resolve(name).also { Files.createDirectories(it.resolve("arm32")) } }
-        Files.writeString(two.resolve("arm32/Neutral.odex"), "second\n")
+        val (one, two) = listOf("one", "two").map { name -> desk.root.resolve(name).also { Files.createDirectories(it.resolve("arm32-legacy")) } }
+        Files.writeString(two.resolve("arm32-legacy/Neutral.odex"), "second\n")
         val fetched = Files.writeString(desk.root.resolve("0123"), "fetched\n")
-        check(read(files(desk, listOf(one, two)), "made/arm32/Neutral.odex") == "second\n" && read(files(desk, fetched = mapOf("neutral-1" to fetched)), "inputs/neutral-1") == "fetched\n")
-        Files.writeString(one.resolve("arm32/Neutral.odex"), "first\n")
+        check(read(files(desk, listOf(one, two)), "made/arm32-legacy/Neutral.odex") == "second\n" && read(files(desk, fetched = mapOf("neutral-1" to fetched)), "inputs/neutral-1") == "fetched\n")
+        Files.writeString(one.resolve("arm32-legacy/Neutral.odex"), "first\n")
         files(desk, listOf(one, two)).let { all ->
-            check(read(all, "made/arm32/Neutral.odex") == "first\n")
+            check(read(all, "made/arm32-legacy/Neutral.odex") == "first\n")
             // One reading for whoever asks a text and whoever places it.
-            Files.writeString(one.resolve("arm32/Neutral.odex"), "later\n")
-            check(read(all, "made/arm32/Neutral.odex") == "first\n")
+            Files.writeString(one.resolve("arm32-legacy/Neutral.odex"), "later\n")
+            check(read(all, "made/arm32-legacy/Neutral.odex") == "first\n")
         }
-        refuse(OBJECT_MISSING, "made/arm32/Other.odex: no task has made it") { read(files(desk, listOf(one)), "made/arm32/Other.odex") }
+        refuse(OBJECT_MISSING, "made/arm32-legacy/Other.odex: no task has made it") { read(files(desk, listOf(one)), "made/arm32-legacy/Other.odex") }
         refuse(OBJECT_MISSING, "inputs/neutral-2: not fetched, see inputs.lock") { read(files(desk, fetched = mapOf("neutral-1" to fetched)), "inputs/neutral-2") }
         "files=${inputs.size}"
     },

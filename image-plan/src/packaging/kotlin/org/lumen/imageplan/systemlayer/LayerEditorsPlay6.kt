@@ -26,7 +26,7 @@ internal object LayerEditorsPlay6 {
 
     /**
      * The boot image of the base is the one that the compiler of the kept build tree works against. The row has the digest of the names and contents of all of its files,
-     * which are the 45 of dex_bootjars and dex_mainlinejars of the ARM32 base.
+     * which are the 45 of dex_bootjars and dex_mainlinejars of that base.
      */
     fun bootFiles(call: LayerCall): Map<String, LayerMade> {
         val files = call.files(call.path).filter { boot.matches(it.substringAfterLast('/')) } + call.files(call.path.substringBeforeLast('/')).filter { code.matches(it.substringAfterLast('/')) }

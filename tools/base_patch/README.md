@@ -1,5 +1,9 @@
 # base_patch: fixes in the code of a base APK
 
+The recorded base `arm64` was built before the patches `settings-fixes`, `intentresolver` and `packageinstaller` of
+`lineage/patches`, which have the same fixes. The two 32-bit bases have them built in. Until the next build of `arm64` its
+images get them from here: with that build this directory goes.
+
 A few bugs of the LineageOS 21 base sit in an app the images take from the base build unchanged, and an overlay
 cannot change code. base_patch carries such a fix as the source of the one class it replaces, puts it into the
 base APK's dex and refuses anything it was not written for. No key is needed for that. The image build does it
@@ -14,9 +18,9 @@ base APK's dex and refuses anything it was not written for. No key is needed for
 | `tools.tsv` | dexlib2 (Google Maven) and guava (Maven Central), fetched to `~/.cache/lumen/base_patch`, sha256 pinned. The image build brings both from `inputs.lock` and fetches nothing here |
 | `test/` | `run.sh` (host tests) |
 
-`image-plan/layer/base-fixes.tsv` names the packages of the recorded bases that lack a fix. The task `baseFixes` takes them
+`image-plan/layer/base-fixes.tsv` names the packages of the recorded base `arm64` that lack a fix. The task `baseFixes` takes them
 out of a base and leaves `<App>.dex` and `<App>.xml` in `image-plan/build/images/made/base-fixes`. The part
-`image-plan/layer/parts/base_fixes.tsv` puts them into the package of the base of every image, compares the classes with
+`image-plan/layer/parts/base_fixes.tsv` puts them into the package of the base of every 64-bit image, compares the classes with
 the last pin of their chain once more, keeps every other entry byte for byte and drops the signature, which is about the
 old classes. No image with the version of a release may still have a package of that table. A new fix with a
 `manifest.json` needs this file in the row of its package there too.
@@ -199,5 +203,5 @@ square of the launcher icon size (its bounds put back after), keeps 1 pixel for 
 every sized icon the LineageOS 21 way. The Parcel constructor is package-private in the fix, so CREATOR needs no
 synthetic accessor; the base's `PackageUtil$AppSnippet-IA` stays in the dex unused. `test/lineage21_icon/` holds the
 shipped class, `test/IconSnippetTest.java` runs both over icons of every size (`expected_icon_*.txt`). The base
-`PackageInstaller_tv.apk` is byte for byte the same in the arm64, arm32 (Play 6, HB) and g0155 (RS30, MIRA) bases
+`PackageInstaller_tv.apk` was byte for byte the same in all bases before the 32-bit ones got the fix built in
 (classes.dex `a6df5ce1...`), so one row covers every image.

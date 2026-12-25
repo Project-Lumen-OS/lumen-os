@@ -72,17 +72,17 @@ class BaseRecipe private constructor(private val root: File, val name: String, p
 }
 
 /**
- * A row of `lineage/bases/recorded.tsv`: the recorded base [name] was built from the source key [recorded], and [recipe] is the one that its next build
- * has. [key] is what this recipe gives in this repository.
+ * A row of `lineage/bases/recorded.tsv`: the recorded base of the recipe [name] was built from the source key [recorded]. [key] is what the recipe
+ * gives in this repository, for its next build.
  */
-class RecordedBase(val name: String, val recipe: String, val recorded: String, val key: String) {
+class RecordedBase(val name: String, val recorded: String, val key: String) {
     companion object {
-        private val COLUMNS = listOf("base", "recipe", "recorded-key", "key")
+        private val COLUMNS = listOf("base", "recorded-key", "key")
 
         fun read(file: File): List<RecordedBase> {
             val rows = file.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
             if (rows.firstOrNull() != COLUMNS || rows.any { it.size != COLUMNS.size }) throw GradleException("${file.name} is not a table of ${COLUMNS.joinToString(" ")}")
-            return rows.drop(1).map { (name, recipe, recorded, key) -> RecordedBase(name, recipe, recorded, key) }
+            return rows.drop(1).map { (name, recorded, key) -> RecordedBase(name, recorded, key) }
         }
     }
 }

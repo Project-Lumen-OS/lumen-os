@@ -156,7 +156,7 @@ internal class ImagePlan(val run: Run, val kind: Kind, val version: String, val 
             return ImagePlan(run, Kind.valueOf(table.one("kind")), table.one("version"), table.one("origin") == NeutralInputs.MARK, table.one("slots").toInt(), table.one("releases"),
                 table.all("image", 8).map { v ->
                     // These words go on into names of files and into the matrix of the workflow.
-                    need("${v[0]}-${v[1]}".matches(PAIR) && v[2].matches(WORD) && v[3].matches(WORD) && v[4] in setOf("erofs", "ext4"), "the plan has a damaged image")
+                    need("${v[0]}-${v[1]}".matches(PAIR) && v[2].matches(WORD) && v[3].matches(NeutralInputs.BASE) && v[4] in setOf("erofs", "ext4"), "the plan has a damaged image")
                     PlannedImage(ModelStock(v[0], v[1]), v[2], v[3], v[4], if (v[5] == "-") emptySet() else v[5].split(',').map(Way::valueOf).toSet(), v[6], v[7],
                         made["${v[0]}-${v[1]}"]?.toMap() ?: refuse("the plan does not say what ${v[0]}-${v[1]} is made of"))
                 }, table.all("left", 3).associate { ModelStock(it[0], it[1]) to it[2] })

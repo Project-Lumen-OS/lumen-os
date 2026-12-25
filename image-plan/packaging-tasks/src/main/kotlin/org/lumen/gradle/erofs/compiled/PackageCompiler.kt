@@ -12,11 +12,11 @@ import java.time.Duration
 
 /**
  * What the kept build tree of one base has for its compiler: dex2oatd64, the list with the SHA-256 of every file of its boot classes, and
- * the script by which that build compiled its own web view, which has the names and places of the boot classes. The defaults are the ARM32 base.
+ * the script by which that build compiled its own web view, which has the names and places of the boot classes. The defaults are the base of the Play 6.
  */
 internal class CompilerPins(
-    val base: String = "arm32", val compiler: String = "6abc10fdfb9ba805dbddeb3046cd3a3117744128451cce116e9723ce319eee1f",
-    val bootList: String = "d0262a8c56e9d83adc1610dde84edd04952981d7091a5c1a0071a2b597007cf7", val script: String = "54ee7c6b080d93fbc919cc2db7550ba8fdae2a30794af85dbfa208c29badbf49",
+    val base: String = "arm32-legacy", val compiler: String = "6abc10fdfb9ba805dbddeb3046cd3a3117744128451cce116e9723ce319eee1f",
+    val bootList: String = "9818733686a6657f797a7d1593a0b6553904a761fc8d9b06df196627528f6c55", val script: String = "54ee7c6b080d93fbc919cc2db7550ba8fdae2a30794af85dbfa208c29badbf49",
     val limit: Duration = Duration.ofMinutes(5),
 )
 

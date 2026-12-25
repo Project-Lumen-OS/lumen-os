@@ -18,8 +18,7 @@ import org.lumen.tracks.ext4reader.Ext4Lab
 private fun tabs(text: String) = text.replace(';', '\t').bytes()
 
 private const val PRODUCT = LayerPlaces.PRODUCT_PROPS
-private const val MODULE = "apex/com.android.btservices.apex"
-private const val LIBRARY = "lib/libbluetooth_jni.so"
+private const val LIBRARY = "lib/libneutral.so"
 private const val HOME = "android.intent.category.HOME"
 private const val BLOCK = 4096
 private val files = mapOf("rows.txt" to "# note\nro.k=1\n\nro.drop=2\n x\n".bytes(), "more_x.txt" to "log.a=I\n".bytes(), "same.txt" to "ro.k=1\n".bytes())
@@ -65,7 +64,7 @@ internal fun layerArchive(vararg entries: Pair<String, String>, stored: Boolean 
 private class HbDesk(fixtures: Path, scratch: Path) : LayerRowDesk(scratch) {
     private val images = Ext4Lab(fixtures, scratch, scratch)
 
-    /** A module with [content] as its Bluetooth library. The fixture has no such name, so its file of one block gets this one. */
+    /** A module with [content] as its library. The fixture has no such name, so its file of one block gets this one. */
     fun module(content: ByteArray): ByteArray {
         val image = images.image("plain").raw.clone()
         fun entry(name: String): Int = name.bytes().let { text -> (0 until image.size - 8 - text.size step 4).single { at -> image[at + 6].toInt() == text.size && image[at + 7] in 1..2 && image.copyOfRange(at + 8, at + 8 + text.size).contentEquals(text) } }
@@ -152,21 +151,6 @@ usb;line;never
         refuse("other entries") { ask("nothing".bytes()) }
         refuse("too long") { ask(layerArchive(first to "n".repeat((1 shl 16) + 1), next to b)) }
     },
-    "library" to {
-        // movw r1, #44100 and movweq r0, #48000, as an assembler writes them.
-        check(LayerEditBluetooth.move(1, 44100).toList() == listOf(0x4a, 0xf6, 0x44, 0x41).map { it.toByte() })
-        check(LayerEditBluetooth.move(0, 48000).toList() == listOf(0x4b, 0xf6, 0x80, 0x30).map { it.toByte() })
-        val code = LayerEditBluetooth.move(1, 44100) + byteArrayOf(-120, 66, 4, -65) + LayerEditBluetooth.move(0, 48000)
-        val library = ByteArray(5) { 7 } + code + ByteArray(3) { 9 }
-        val after = ByteArray(5) { 7 } + code.copyOf(8) + LayerEditBluetooth.move(0, 44100) + ByteArray(3) { 9 }
-        fun build(before: ByteArray = library, at: Int = 13, result: ByteArray = after) = LayerEditBluetooth.Build(digest(before), at, digest(result))
-        check(LayerEditBluetooth.feeding(library, build()).contentEquals(after) && library[14] == 0xf6.toByte())
-        refuse("another build") { LayerEditBluetooth.feeding(library) }
-        refuse("another build") { LayerEditBluetooth.feeding(library, build(after)) }
-        for (at in listOf(0, 12, 14, 16, 17, 40)) refuse("other code in this place") { LayerEditBluetooth.feeding(library, build(at = at)) }
-        refuse("other code in this place") { LayerEditBluetooth.feeding(after, build(after)) } // done already
-        refuse("another result") { LayerEditBluetooth.feeding(library, build(result = library)) }
-    },
     "contexts" to {
         fun label(type: String) = "u:object_r:$type:s0"
         val first = "# rules\n/(.*)? ${label("any")}\n\n/system(/.*)?\t${label("sys")}\n/system/bin/a\\.b  --  ${label("exact")}\n/system/lib(64)?(/.*)? ${label("lib")}\n/x -d ${label("x_dir")}\n/x -l <<none>>\n"
@@ -205,17 +189,6 @@ usb;line;never
         for ((from, to) in listOf("-arm-" to "-arm64-", "ATV" to "TV", "size=1" to "size=x", "https" to "http", "MindTheGapps/a" to "Other/a"))
             refuse("no archive for this system") { ask(zip.replaceFirst(from, to).also { check(it != zip) } + "$sha 3 product/a\n") }
         for (text in listOf(zip, "# nothing\n")) refuse("no archive with files") { ask(text) }
-    },
-    "bluetooth" to {
-        // The code of the library, with the instruction that changes at its end.
-        val library = ByteArray(BLOCK) { 7 }
-        (LayerEditBluetooth.move(1, 44100) + byteArrayOf(-120, 66, 4, -65) + LayerEditBluetooth.move(0, 48000)).copyInto(library, 100)
-        val after = library.clone().also { LayerEditBluetooth.move(0, 44100).copyInto(it, 108) }
-        put("system/$MODULE", module(library))
-        val made = LayerEditorsHb.bluetooth(call("lib/hb_bt/x.so", null), LayerEditBluetooth.Build(digest(library), 108, digest(after)))
-        check(made.keys == setOf("lib/hb_bt/x.so") && (made.values.single() as LayerMade.File).content.bytes().contentEquals(after) && !after.contentEquals(library))
-        // The line itself knows one build only. Without the change it would place this library as it is.
-        refuse("Bluetooth library: another build") { run("bluetooth", "lib/hb_bt/x.so") }
     },
     "module" to {
         val library = ByteArray(BLOCK) { 7 }

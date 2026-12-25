@@ -1,8 +1,9 @@
 # HB line on the g0058 arm base of this tree: parity proof (stage 10)
 
 Since 2026-12-25 the line stands on the base of the RS30, the one for kernels with userfaultfd (`lineage/bases/arm32.toml`). It differs from
-the one below in the collector that the boot classes are compiled for and in `libcodec2_vndk.so` (`lineage/patches/codec2`). What follows
-is the proof of 2026-12-08.
+the one below in the collector that the boot classes are compiled for, in `libcodec2_vndk.so` (`lineage/patches/codec2`), and it has none of the
+patches for the Play 6. So its Bluetooth library feeds SBC at 44.1 kHz by itself, and the image has no copy of it (`lib/hb_bt`) and no
+bind over it any more. What follows is the proof of 2026-12-08.
 
 The HB recipe (`image-plan/layer/recipes/hb.tsv`) builds the one image of the Z9X HB line: G0130, G0148 and G0118
 (`vendors/xgimi/lines/hb/hb.toml`). Against the current published HB beta: `hb-1.0.10-beta37` (public image with
@@ -40,7 +41,7 @@ allow-list in).
   0003 Hardware Error restart, 0004 bond without a name), which the 2026-10-24 base lacked.
 - `com.android.btservices.apex`: the base's own. The HB copy of `libbluetooth_jni.so` (SBC fed at 44.1 kHz, bound over
   the APEX copy by `hb_bt.rc`) is `hb_bt_sbc.py` over this base's file: in 507c25a6 (feeding code at 0x5284ee, moved by
-  the bt 0003/0004 code) -> out 019c7b24; the editor `bluetooth` of the build pins the output (`LayerEditScripts.kt`).
+  the bt 0003/0004 code) -> out 019c7b24.
 - VNDK v33 `libstagefright_foundation.so` of the base: the pinned GSI copy (`SF_GSI_SHA` 1c11aeff unchanged, c2_vndk.sh
   check green), so the codec2 path is unchanged.
 - `TvSettingsTwoPanel` (APK + oat): the base builds `lineage/patches/settings`, so its dex is the one the second chain

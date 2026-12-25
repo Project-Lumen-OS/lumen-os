@@ -2,7 +2,6 @@ layer-recipe	2
 when	operation	by	path	source	value	mode	uid	gid	label
 *	remove	-	.	platform/image/debloat.tsv	-	-	-	-	-
 *	remove	-	product/app/LeanbackIME/oat	-	-	-	-	-	-
-*	include	-	-	base_fixes	-	-	-	-	-
 *	directory	-	etc/lumen	-	-	0755	0	0	u:object_r:system_file:s0
 *	directory	-	etc/empty_dir	-	-	0755	0	0	u:object_r:system_file:s0
 *	directory	-	product/usr/idc	-	-	0755	0	0	u:object_r:system_file:s0

@@ -19,7 +19,7 @@ apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenTvIn
 [image]
 projector = 'mt9681-rs30'
 recipe = 'rs30'
-base = 'g0155'
+base = 'arm32'
 uffd = 'yes'
 flags = 'ota pub'
 tag = '{TAGP}-{v}-pub'

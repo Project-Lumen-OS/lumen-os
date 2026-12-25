@@ -1,7 +1,7 @@
 layer-models	2
 model	key	value
 g0058	recipe	play6
-g0058	base	arm32
+g0058	base	arm32-legacy
 g0058	uffd	no
 g0058	flag	pub
 g0058	word.build_id	lumen-play6-{v}-{bid}
@@ -241,7 +241,7 @@ g0100	tag	x50max-{v}-pub
 g0100	epoch	1230768000
 g0100	budget	2500000000
 g0104	recipe	rs30
-g0104	base	g0155
+g0104	base	arm32
 g0104	uffd	yes
 g0104	flag	pub
 g0104	word.ALLOWF	vendors/xgimi/lines/mira/image/mira_blobs_allow.txt
@@ -257,7 +257,7 @@ g0104	tag	{TAGP}-{v}-pub
 g0104	epoch	{bidepoch}
 g0104	budget	3063230464
 g0109	recipe	rs30
-g0109	base	g0155
+g0109	base	arm32
 g0109	uffd	yes
 g0109	flag	pub
 g0109	word.ALLOWF	vendors/xgimi/lines/mira/image/mira_blobs_allow.txt
@@ -273,7 +273,7 @@ g0109	tag	{TAGP}-{v}-pub
 g0109	epoch	{bidepoch}
 g0109	budget	3063230464
 g0110	recipe	rs30
-g0110	base	g0155
+g0110	base	arm32
 g0110	uffd	yes
 g0110	flag	pub
 g0110	word.ALLOWF	vendors/xgimi/lines/mira/image/mira_blobs_allow.txt
@@ -310,7 +310,7 @@ g0111	tag	x50-{v}-pub
 g0111	epoch	1230768000
 g0111	budget	2500000000
 g0114	recipe	rs30
-g0114	base	g0155
+g0114	base	arm32
 g0114	uffd	yes
 g0114	flag	ota
 g0114	flag	pub
@@ -331,7 +331,7 @@ g0114	tag	{TAGP}-{v}-pub
 g0114	epoch	{bidepoch}
 g0114	budget	3072716800
 g0115	recipe	rs30
-g0115	base	g0155
+g0115	base	arm32
 g0115	uffd	yes
 g0115	flag	ota
 g0115	flag	pub
@@ -352,7 +352,7 @@ g0115	tag	{TAGP}-{v}-pub
 g0115	epoch	{bidepoch}
 g0115	budget	3072716800
 g0124	recipe	rs30
-g0124	base	g0155
+g0124	base	arm32
 g0124	uffd	yes
 g0124	flag	ota
 g0124	flag	pub
@@ -373,7 +373,7 @@ g0124	tag	{TAGP}-{v}-pub
 g0124	epoch	{bidepoch}
 g0124	budget	3072716800
 g0125	recipe	rs30
-g0125	base	g0155
+g0125	base	arm32
 g0125	uffd	yes
 g0125	flag	ota
 g0125	flag	pub
@@ -394,7 +394,7 @@ g0125	tag	{TAGP}-{v}-pub
 g0125	epoch	{bidepoch}
 g0125	budget	3072716800
 g0130	recipe	hb
-g0130	base	g0155
+g0130	base	arm32
 g0130	uffd	yes
 g0130	flag	install
 g0130	flag	lumen
@@ -415,7 +415,7 @@ g0130	epoch	{bidepoch}
 g0130	budget	2021269504
 g0130	labels	contexts
 g0147	recipe	hb
-g0147	base	g0155
+g0147	base	arm32
 g0147	uffd	yes
 g0147	flag	liveonly
 g0147	flag	lumen
@@ -435,7 +435,7 @@ g0147	epoch	{bidepoch}
 g0147	budget	2021269504
 g0147	labels	contexts
 g0153	recipe	rs30
-g0153	base	g0155
+g0153	base	arm32
 g0153	uffd	yes
 g0153	flag	pub
 g0153	word.ALLOWF	devices/g0153/image/g0153_blobs_allow.txt
@@ -451,7 +451,7 @@ g0153	tag	{TAGP}-{v}-pub
 g0153	epoch	{bidepoch}
 g0153	budget	3036237824
 g0155	recipe	rs30
-g0155	base	g0155
+g0155	base	arm32
 g0155	uffd	yes
 g0155	flag	ota
 g0155	flag	pub
@@ -472,7 +472,7 @@ g0155	tag	{TAGP}-{v}-pub
 g0155	epoch	{bidepoch}
 g0155	budget	3035316224
 g0168	recipe	rs30
-g0168	base	g0155
+g0168	base	arm32
 g0168	uffd	yes
 g0168	flag	ota
 g0168	flag	pub
@@ -493,7 +493,7 @@ g0168	tag	{TAGP}-{v}-pub
 g0168	epoch	{bidepoch}
 g0168	budget	3037900800
 g0169	recipe	rs30
-g0169	base	g0155
+g0169	base	arm32
 g0169	uffd	yes
 g0169	flag	ota
 g0169	flag	pub
@@ -514,7 +514,7 @@ g0169	tag	{TAGP}-{v}-pub
 g0169	epoch	{bidepoch}
 g0169	budget	3035316224
 g0170	recipe	rs30
-g0170	base	g0155
+g0170	base	arm32
 g0170	uffd	yes
 g0170	flag	ota
 g0170	flag	pub
@@ -535,7 +535,7 @@ g0170	tag	{TAGP}-{v}-pub
 g0170	epoch	{bidepoch}
 g0170	budget	3037900800
 g0171	recipe	rs30
-g0171	base	g0155
+g0171	base	arm32
 g0171	uffd	yes
 g0171	flag	ota
 g0171	flag	pub

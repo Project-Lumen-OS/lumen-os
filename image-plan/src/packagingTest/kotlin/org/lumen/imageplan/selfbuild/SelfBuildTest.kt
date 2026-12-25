@@ -93,10 +93,10 @@ private val cases = linkedMapOf<String, SelfLab.() -> String>(
         refuse(PackInputsIssue.CENSUS_IMAGE, "another image than the records") { row("image", digest("a third image")) }
         // The real tables: the same sources as those of the recorded one are what a builder should have, and those of another recorded base are not. Compiled code fits its recorded base alone.
         val tables = LayerTables.load(module.resolve("layer"))
-        val (model, other) = tables.models.getValue("g0082") to tables.bases.getValue("g0155")
+        val (model, other) = tables.models.getValue("g0082") to tables.bases.getValue("arm32")
         fun base(source: String) = own().run { row("base", model.base.name); row("product", model.base.product); row("source", source); SelfBase.load(records) }
         base(model.base.source).requireFor(model, "arm64-v8a", tables)
-        for ((id, source, word) in listOf(Triple("g0082", other.source, "g0155"), Triple("g0058", model.base.source, "needs the base"))) runCatching { base(source).requireFor(tables.models.getValue(id), "arm64-v8a", tables) }.exceptionOrNull().let { check(it is SelfRefused && it.issue == MODEL && word in it.where) { "$id: $it" }; refused++ }
+        for ((id, source, word) in listOf(Triple("g0082", other.source, "arm32"), Triple("g0058", model.base.source, "needs the base"))) runCatching { base(source).requireFor(tables.models.getValue(id), "arm64-v8a", tables) }.exceptionOrNull().let { check(it is SelfRefused && it.issue == MODEL && word in it.where) { "$id: $it" }; refused++ }
         val compiled = tables.models.getValue("g0058")
         runCatching { own().run { row("base", compiled.base.name); SelfBase.load(records) }.requireFor(compiled, "armeabi-v7a", tables) }.exceptionOrNull().let { check(it is SelfRefused && it.issue == MODEL && "compiled for the recorded base" in it.where) { "$it" }; refused++ }
         "asked"

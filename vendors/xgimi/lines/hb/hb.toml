@@ -49,7 +49,7 @@ apps = 'LumenProjector LumenFrameworkOverlay LumenUpdater LumenTvInput LumenSetu
 
 [image]
 recipe = 'hb'
-base = 'g0155'
+base = 'arm32'
 uffd = 'yes'
 projector = 'hb'
 epoch = '{bidepoch}'

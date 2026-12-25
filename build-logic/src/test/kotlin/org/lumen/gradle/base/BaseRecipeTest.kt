@@ -33,12 +33,12 @@ class BaseRecipeTest {
     @Test
     fun `the keys of the recipes are the ones beside the recorded bases`() {
         val bases = RecordedBase.read(File(repository, BaseRecipe.RECORDED))
-        assertEquals(bases.associate { it.recipe to it.key }, BaseRecipe.names(repository).associateWith { InputStore.sha256(BaseRecipe.load(repository, it).sources()) })
+        assertEquals(bases.associate { it.name to it.key }, BaseRecipe.names(repository).associateWith { InputStore.sha256(BaseRecipe.load(repository, it).sources()) })
         val rows = File(repository, "image-plan/layer/bases.tsv").readLines().drop(1).map { it.split('\t') }
         val pins = rows.drop(1).map { rows.first().zip(it).toMap() }
         assertEquals(pins.associate { it["base"] to it["source"] }, bases.associate { it.name to it.recorded })
         // What the table says about a recorded base is what its recipe asks of the next one.
-        for (base in bases) BaseRecipe.load(repository, base.recipe).let { recipe ->
+        for (base in bases) BaseRecipe.load(repository, base.name).let { recipe ->
             val pin = pins.single { it["base"] == base.name }
             assertEquals(pin["uffd"] == "yes", recipe.uffdGc.toBoolean(), base.name)
             assertEquals(pin["abi"] == "arm64", recipe.product.endsWith("arm64"), base.name)

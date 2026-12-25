@@ -109,7 +109,7 @@ internal fun layerContractFaults(desk: (LayerDesk.() -> Unit) -> LayerDesk): Str
     for (reserve in listOf("sixty", "-4096", "67108865", "1073745920")) finds(ext4(uuid, seed, "word.reserve" to reserve), "$reserve is no number of bytes that the packer can keep free")
 
     // A file that a later row reads as the base has it, and one that it needs in the tree.
-    finds(desk { rows.add(20, "logger|remove|-|apex|-|-|-|-|-"); rows.add(21, "logger|edit|bluetooth|lib/hb_bt/x.so|-|0644|0|0|$label") }, "needs apex/com.android.btservices.apex as the base has it, and an earlier row changes it")
+    finds(desk { rows.add(20, "logger|remove|-|apex|-|-|-|-|-"); rows.add(21, "logger|check|module-file|apex/neutral.apex|-|-|-|-|-|lib/x.so ${"0".repeat(64)}") }, "needs apex/neutral.apex as the base has it, and an earlier row changes it")
     finds(desk { rows += "verify|check|contexts|.|-|-|-|-|-|etc/stale/a" }, "needs etc/stale/a, which an earlier row takes away")
 
     // Every word and operation is read out of the file itself, under the condition of its row.

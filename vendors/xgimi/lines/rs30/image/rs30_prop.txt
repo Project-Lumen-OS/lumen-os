@@ -2,16 +2,16 @@
 # vendors/xgimi/lines/x50/image/x50_prop.txt. One file for every model:
 # @NAME@, @TAGP@, @CODENAME@ and @MODEL@ are words of the model (image-plan/layer/models.tsv).
 # What adb may do is no row here: the policy of every image writes it (image-plan/policy). The stock vendor/build.prop of
-# the family and the base say ro.adb.secure=0, and only product/etc/build.prop is read after them. Network debugging is
+# the family says ro.adb.secure=0, and only product/etc/build.prop is read after it. Network debugging is
 # the user's switch (All settings > For developers, NetworkAdb).
 [system]
 ro.product.system.model=@NAME@
 ro.build.display.id=Lumen OS @TAGP@-@V@ (AP2A.240905.003, @BID@)
-ro.build.version.incremental=eng.root.20261217.144017.@TAGP@.@V@.@BID@
+ro.build.version.incremental=eng.root.20261225.093517.@TAGP@.@V@.@BID@
 ro.build.date=@DATE@
 ro.build.date.utc=@UTC@
-ro.system.build.version.incremental=eng.root.20261217.144017.@TAGP@.@V@.@BID@
-ro.system.build.fingerprint=Android/lineage_gsi_tv_arm/generic:14/AP2A.240905.003/eng.root.20261217.144017.@TAGP@.@V@.@BID@:userdebug/test-keys
+ro.system.build.version.incremental=eng.root.20261225.093517.@TAGP@.@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm/generic:14/AP2A.240905.003/eng.root.20261225.093517.@TAGP@.@V@.@BID@:userdebug/test-keys
 ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
 [product]
@@ -32,4 +32,4 @@ ro.build.characteristics=tv
 # the O1 version code of the release, which Lumen Core hands to the Store (a module build needs min_os_code at most
 # this; without the row Core works it out of ro.lumen.version)
 +ro.lumen.version_code=@VC@
-+ro.lumen.base_build_id=lineage-21-gsi_tv_arm-uffd-f2de43e76437
++ro.lumen.base_build_id=lineage-21-gsi_tv_arm-933ccc8e832f

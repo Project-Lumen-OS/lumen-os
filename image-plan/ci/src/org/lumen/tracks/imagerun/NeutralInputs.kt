@@ -40,7 +40,7 @@ internal class NeutralInputs(val root: Path, env: Map<String, String>) : ImageIn
         val rows = listed(root.resolve("pairs.tsv"), "pair", "base", "base-sha256", "epoch", "uuid", "build", "version")
         rows.associate { row ->
             val facts = PairFacts(row.getValue("base"), row.getValue("base-sha256"), row.getValue("epoch"), row.getValue("uuid"), row.getValue("build"))
-            need(row.getValue("pair").matches(PAIR) && facts.base.matches(NAME) && facts.baseSha256.matches(SHA) && facts.epoch.matches(EPOCH) && (facts.uuid == "-" || facts.uuid.matches(UUID)) &&
+            need(row.getValue("pair").matches(PAIR) && facts.base.matches(BASE) && facts.baseSha256.matches(SHA) && facts.epoch.matches(EPOCH) && (facts.uuid == "-" || facts.uuid.matches(UUID)) &&
                 facts.build.matches(TAG) && row.getValue("version").matches(TAG), "pairs.tsv has a damaged row")
             versions[row.getValue("pair")] = row.getValue("version")
             row.getValue("pair") to facts
@@ -60,7 +60,8 @@ internal class NeutralInputs(val root: Path, env: Map<String, String>) : ImageIn
     companion object {
         const val MARK = "REHEARSAL"
         val RUNNER = Regex("r_[0-9]{1,12}")
-        private val NAME = Regex("[a-z0-9]{1,20}")
+        /** The name of a base in layer/bases.tsv. */
+        val BASE = Regex("[a-z0-9-]{1,20}")
         val TAG = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,60}")
         private val EPOCH = Regex("-|[1-9][0-9]{0,10}")
         val UUID = Regex("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")

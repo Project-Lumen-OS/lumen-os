@@ -6,16 +6,12 @@ import org.lumen.imageplan.digest
 
 /** The rows of the HB family: each function joins one edit or one question with the tree, the inputs and the words of a plan. */
 internal object LayerEditorsHb {
-    const val BLUETOOTH = "apex/com.android.btservices.apex"
-    private const val LIBRARY = "lib/libbluetooth_jni.so"
     /** The value of the row names the other words of the recipe. */
     val blockHands = LayerHands(LayerText.BLOCK, setOf(LayerTerm.PROPF, LayerTerm.LPROPF, LayerTerm.VERSION_CODE, LayerTerm.STATS_APPS), own = LayerHands.pairs(LayerText.BLOCK, ' '))
 
     /** The first input of the row is the recipe, and it names the other ones. */
     fun block(call: LayerCall, given: LayerGiven): Map<String, LayerMade> =
         call.only(LayerEditBlock.apply(call.sources.first(), call.names.zip(call.sources).drop(1).toMap(), given, call.path, call.bytes()))
-
-    fun bluetooth(call: LayerCall, build: LayerEditBluetooth.Build = LayerEditBluetooth.known) = call.only(LayerEditBluetooth.feeding(LayerPayload.file(call.file(BLUETOOTH), LIBRARY), build))
 
     /** The stock library of the media codecs covers this one, so it has to be the known build. The stock one itself is no part of the image. */
     fun module(call: LayerCall): Map<String, LayerMade> {

@@ -37,7 +37,7 @@ phone_remote = '20500319 v2.5.3.19'
 
 [image]
 recipe = 'play6'
-base = 'arm32'
+base = 'arm32-legacy'
 uffd = 'no'
 projector = 'g0058'
 version_code = 'UNMARKED'

@@ -76,7 +76,6 @@ private val cases = linkedMapOf<String, (PayloadLab) -> Unit>(
         check(library("dc8ffdbf2736dbdf39508017ac594e0d069f3eee9b0f29ece256aa7d831f9ef6").isEmpty())
         lab.refuse("bin/first is another build") { library("0".repeat(64)) }
         lab.refuse("not a name and a digest") { library("a b") }
-        lab.refuse("no lib/libbluetooth_jni.so in it") { LayerEditorsHb.bluetooth(call("lib/x.so", null, module = module)) }
     },
     // The packages that need a fix, out of the image of a base, each by its path in the image.
     "packages" to { lab ->
