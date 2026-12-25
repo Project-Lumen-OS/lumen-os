@@ -140,6 +140,9 @@ class NetEndpointsTest {
         assertThat(e[0]).contains("no Lumen code names gone.example.com any more")
         // a listener is no URL: its row stays without a file naming it
         assertThat(check(listOf("apps/a/src/A.java"), *lumen, row("-", "-", "listen", "lumen", "network_control"))).isEmpty()
+        // what Lumen Installer calls from its own repository stays in the published list
+        assertThat(check(listOf("apps/a/src/A.java"), *lumen,
+            row("gone.example.com").replace("\twhere", "\tLumen Installer, a repository of its own (A)"))).isEmpty()
     }
 
     @Test

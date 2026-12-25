@@ -148,7 +148,7 @@ class Check(unittest.TestCase):
         self.assertEqual(report_check.serial_hash(" AB12 "), hashlib.sha256(b"LUMEN-SERIAL-V1|AB12").hexdigest())
 
     def test_spark_hash(self):
-        """The Sparks key of a dump: of the Installer's random report install id (lumen-contrib ContribBody.idHash),
+        """The Sparks key of a dump: of the Installer's random report install id,
         the old serial form only for an Installer that still sent its serial; nothing without either."""
         self.assertEqual(report_check.spark_hash(INSTALL), hashlib.sha256(b"LUMEN-SPARK-V1|" + INSTALL.encode()).hexdigest())
         self.assertEqual(report_check.spark_hash(INSTALL, "AB12"), report_check.serial_hash("AB12"))

@@ -42,7 +42,7 @@ KNOWN_RE = re.compile(r"^settings app: [a-z][a-z0-9_]*(\.[a-z0-9_]+)+ \(([0-9]{1
 
 
 def spark_hash(install, serial=""):
-    """The projector's key on the Sparks board as its Lumen Installer sends it (lumen-contrib ContribBody.idHash):
+    """The projector's key on the Sparks board as its Lumen Installer sends it:
     SHA-256 of "LUMEN-SPARK-V1|" + the random report install id of the Installer, never a value of the serial. An
     Installer before that sent its serial (X-Lumen-Serial) and the old form of the hash: its dump keeps the old form,
     so its own Sparks still match; the serial itself is only hashed here, never kept."""

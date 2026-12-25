@@ -23,7 +23,8 @@ import org.lumen.privacy.LumenServers
  * host of an http(s) URL in a file (a name with a dot and a top-level label of letters, or an IPv4 address). The guard
  * is red when
  *  - a host of Lumen code has no row (a new call nobody listed);
- *  - a row's host is named by no file any more (the list only holds what the code names);
+ *  - a row's host is named by no file any more (the list only holds what the code names, and what Lumen Installer calls
+ *    from its own repository, which the row says);
  *  - a row of a Lumen server (maintainer lumen, kind out) is not cut by the switch "No contact with Lumen servers"
  *    (lumen-privacy LumenServers.isLumen of its host and path) or its switch column names neither no_contact nor
  *    stock_side (only Lumen Installer calls it, on the stock system, where no Lumen setting exists);
@@ -77,6 +78,8 @@ object NetEndpoints {
     private const val NO_CONTACT = "no_contact"
     /** a switch word of a Lumen server only Lumen Installer calls, on the stock system (no Lumen setting exists there) */
     private const val STOCK_SIDE = "stock_side"
+    /** the start of the column where of an address that only the code of Lumen Installer names */
+    private const val INSTALLER = "Lumen Installer, a repository of its own"
     /** a file with a NUL byte in its first SNIFF bytes is binary (git's own test, 8000 bytes, fits in it) */
     private const val SNIFF = 8192
     private val URL = Regex("""https?://([A-Za-z0-9.-]+)""")
@@ -222,7 +225,7 @@ object NetEndpoints {
         }
         for (r in rows) {
             if (r.kind == "listen") continue
-            if (r.host !in found) errors.add("$TABLE:${r.line}: no Lumen code names ${r.host} any more: remove the row")
+            if (r.host !in found && !r.where.startsWith(INSTALLER)) errors.add("$TABLE:${r.line}: no Lumen code names ${r.host} any more: remove the row")
             val url = "https://" + r.host + (if (r.path == "-") "/" else r.path)
             val cut = LumenServers.isLumen(url)
             if (r.owner == "lumen" && r.kind == "out") {
