@@ -1,0 +1,78 @@
+# What the check of the texts knows beside the names (kt texts): kind <TAB> what <TAB> meaning. Kinds:
+#   spelling   a British word and its American form
+#   jargon     a word of the machinery behind an installation that nobody shall read on a screen, a regular expression, and what it is
+#   foreign    a file of another project with languages and words of its own, and which one
+#   alone      an app that takes no module with shared texts, and why, so it may repeat them
+spelling	ageing	aging
+spelling	amongst	among
+spelling	analyse	analyze
+spelling	artefact	artifact
+spelling	authorise	authorize
+spelling	authorised	authorized
+spelling	behaviour	behavior
+spelling	behaviours	behaviors
+spelling	calibre	caliber
+spelling	cancelled	canceled
+spelling	cancelling	canceling
+spelling	catalogue	catalog
+spelling	centre	center
+spelling	centred	centered
+spelling	centres	centers
+spelling	colour	color
+spelling	coloured	colored
+spelling	colourful	colorful
+spelling	colours	colors
+spelling	customise	customize
+spelling	customised	customized
+spelling	defence	defense
+spelling	dialogue	dialog
+spelling	favourite	favorite
+spelling	favourites	favorites
+spelling	grey	gray
+spelling	greyed	grayed
+spelling	honour	honor
+spelling	humour	humor
+spelling	initialise	initialize
+spelling	initialised	initialized
+spelling	judgement	judgment
+spelling	labelled	labeled
+spelling	licence	license
+spelling	licences	licenses
+spelling	maximise	maximize
+spelling	metre	meter
+spelling	metres	meters
+spelling	minimise	minimize
+spelling	modelled	modeled
+spelling	neighbour	neighbor
+spelling	normalise	normalize
+spelling	optimisation	optimization
+spelling	optimise	optimize
+spelling	optimised	optimized
+spelling	organise	organize
+spelling	organised	organized
+spelling	personalise	personalize
+spelling	prioritise	prioritize
+spelling	programme	program
+spelling	recognise	recognize
+spelling	recognised	recognized
+spelling	summarise	summarize
+spelling	synchronise	synchronize
+spelling	travelled	traveled
+spelling	visualise	visualize
+spelling	whilst	while
+jargon	\bDSU\b	DSU
+jargon	vbmeta	vbmeta
+jargon	\bslots?\b|systemslot	slot
+jargon	\branuras?\b	slot in Spanish
+jargon	\bemplacements?\b	slot in French
+jargon	\bsistem yuva	slot in Turkish
+jargon	خانة النظام|خانة الأخرى|فتحة النظام	slot in Arabic
+jargon	слот	slot in Russian, Ukrainian, Belarusian and Kazakh
+jargon	スロット	slot in Japanese
+jargon	슬롯	slot in Korean
+jargon	槽位|插槽	slot in Chinese
+foreign	apps/keyboard/res/values/strings.xml	the keyboard of AOSP with its own translations
+foreign	apps/overlays/lineage-platform/res/values/strings.xml	the texts of LineageOS in its own languages, made by gen_lineage_rro.py
+foreign	apps/overlays/tvsettings/stub/res/values/stub.xml	names for the linker, never in an image
+alone	apps/keyboard	its recipe has no shared module
+alone	apps/tvinput	it shows a handful of texts, and the module has hundreds

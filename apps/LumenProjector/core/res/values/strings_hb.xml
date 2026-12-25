@@ -17,7 +17,7 @@
     <string name="pro_reset_default_hb">@string/lumen_reset_to_defaults</string>
     <string name="pro_wb_2pt_hb">White balance, 2 points</string>
     <string name="pro_wb_11pt_hb">White balance, 11 points</string>
-    <string name="pro_segmentation_hb">Gray level</string>
+    <string name="pro_segmentation_hb">@string/lumen_m_gray_level</string>
     <string name="pro_src_media_hb">Video from apps and files</string>
     <string name="pro_off_hb">Off</string>
     <string name="pro_weak_hb">@string/lumen_low_2</string>

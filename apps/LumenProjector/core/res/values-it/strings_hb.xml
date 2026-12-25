@@ -12,7 +12,6 @@
     <string name="pro_noise_hb">Filtro rumore</string>
     <string name="pro_wb_2pt_hb">Bilanciamento del bianco a 2 punti</string>
     <string name="pro_wb_11pt_hb">Bilanciamento del bianco a 11 punti</string>
-    <string name="pro_segmentation_hb">Livello di grigio</string>
     <string name="pro_src_media_hb">Video da app e file</string>
     <string name="pro_off_hb">Disattivato</string>
     <string name="pro_auto_hb">Automatico</string>

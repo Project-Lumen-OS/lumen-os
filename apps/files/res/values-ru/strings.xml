@@ -31,7 +31,6 @@
     <string name="files_sort_size">По размеру</string>
     <string name="files_new_folder">Новая папка</string>
     <string name="files_create">Создать</string>
-    <string name="files_menu_open">Открыть</string>
     <string name="files_open_with">Открыть в приложении</string>
     <string name="files_select">Выбрать</string>
     <string name="files_select_all">Выбрать все</string>
@@ -116,5 +115,4 @@
     <string name="net_err_unreachable">Сервер недоступен. Проверьте адрес и порт.</string>
     <string name="net_err_encrypt">Сервер требует шифрование, оно не поддерживается</string>
     <string name="net_err_other">Не удалось подключиться: %1$s</string>
-    <string name="save">Сохранить</string>
 </resources>

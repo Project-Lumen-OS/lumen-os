@@ -12,7 +12,6 @@
     <string name="pro_noise_hb">Filtro de ruído</string>
     <string name="pro_wb_2pt_hb">Balanço de branco em 2 pontos</string>
     <string name="pro_wb_11pt_hb">Balanço de branco em 11 pontos</string>
-    <string name="pro_segmentation_hb">Nível de cinzento</string>
     <string name="pro_src_media_hb">Vídeo de apps e arquivos</string>
     <string name="pro_off_hb">Desligado</string>
     <string name="pro_auto_hb">Automático</string>

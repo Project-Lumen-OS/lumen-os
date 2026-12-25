@@ -12,7 +12,6 @@
     <string name="pro_noise_hb">Rauschfilter</string>
     <string name="pro_wb_2pt_hb">Weißabgleich mit 2 Punkten</string>
     <string name="pro_wb_11pt_hb">Weißabgleich mit 11 Punkten</string>
-    <string name="pro_segmentation_hb">Graustufe</string>
     <string name="pro_src_media_hb">Video aus Apps und Dateien</string>
     <string name="pro_off_hb">Aus</string>
     <string name="pro_auto_hb">Auto</string>

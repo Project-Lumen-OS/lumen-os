@@ -10,5 +10,5 @@
     <string name="lumen_m_serial_ack_group">Reply to group commands</string>
     <string name="lumen_m_serial_ack_all">Reply to all commands</string>
     <string name="lumen_m_serial_master">Master mode</string>
-    <string name="lumen_m_parental">Parental controls</string>
+    <string name="lumen_m_parental">@string/lumen_lp_title</string>
 </resources>

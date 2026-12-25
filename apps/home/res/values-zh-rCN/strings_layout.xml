@@ -22,7 +22,6 @@
     <string name="folder_tools">工具</string>
     <string name="folder_other">其他</string>
     <string name="folder_own_name">输入名称</string>
-    <string name="folder_save">保存</string>
     <string name="bk_note">快捷菜单、全部设置和主屏幕布局保存在一个文件中。请将其保存到 U 盘，以便重装后全部恢复。</string>
     <string name="bk_save">保存到 %1$s</string>
     <string name="bk_downloads">下载</string>

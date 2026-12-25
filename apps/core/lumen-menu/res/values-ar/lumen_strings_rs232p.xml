@@ -10,5 +10,4 @@
     <string name="lumen_m_serial_ack_group">الرد على أوامر المجموعة</string>
     <string name="lumen_m_serial_ack_all">الرد على الأوامر الموجهة للجميع</string>
     <string name="lumen_m_serial_master">وضع الجهاز الرئيسي</string>
-    <string name="lumen_m_parental">الرقابة الأبوية</string>
 </resources>

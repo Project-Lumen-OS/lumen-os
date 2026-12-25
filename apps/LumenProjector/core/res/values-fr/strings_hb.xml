@@ -12,7 +12,6 @@
     <string name="pro_noise_hb">Filtre anti-bruit</string>
     <string name="pro_wb_2pt_hb">Balance des blancs, 2 points</string>
     <string name="pro_wb_11pt_hb">Balance des blancs, 11 points</string>
-    <string name="pro_segmentation_hb">Niveau de gris</string>
     <string name="pro_src_media_hb">Vidéo des applis et fichiers</string>
     <string name="pro_off_hb">Désactivé</string>
     <string name="pro_auto_hb">Automatique</string>

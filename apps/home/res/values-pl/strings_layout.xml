@@ -22,7 +22,6 @@
     <string name="folder_tools">Narzędzia</string>
     <string name="folder_other">Inne</string>
     <string name="folder_own_name">Wpisz nazwę</string>
-    <string name="folder_save">Zapisz</string>
     <string name="bk_note">Szybkie menu, wszystkie ustawienia i układ ekranu głównego w jednym pliku. Zapisz go na pendrivie, aby odzyskać wszystko po ponownej instalacji.</string>
     <string name="bk_save">Zapisz: %1$s</string>
     <string name="bk_downloads">Pobrane</string>

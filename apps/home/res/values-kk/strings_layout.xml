@@ -22,7 +22,6 @@
     <string name="folder_tools">Құралдар</string>
     <string name="folder_other">Басқа</string>
     <string name="folder_own_name">Атауын енгізу</string>
-    <string name="folder_save">Сақтау</string>
     <string name="bk_note">Жылдам мәзір, барлық параметрлер және басты экран көрінісі бір файлда. Қайта орнатқаннан кейін бәрін қайтару үшін оны USB-ге сақтаңыз.</string>
     <string name="bk_save">Сақтау: %1$s</string>
     <string name="bk_downloads">Жүктеулер</string>

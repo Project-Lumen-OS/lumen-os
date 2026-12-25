@@ -22,7 +22,6 @@
     <string name="folder_tools">Araçlar</string>
     <string name="folder_other">Diğer</string>
     <string name="folder_own_name">Ad yazın</string>
-    <string name="folder_save">Kaydet</string>
     <string name="bk_note">Hızlı menü, tüm ayarlar ve ana ekran düzeni tek bir dosyada. Yeniden kurulumdan sonra hepsini geri getirmek için USB belleğe kaydedin.</string>
     <string name="bk_save">Kaydet: %1$s</string>
     <string name="bk_downloads">İndirilenler</string>

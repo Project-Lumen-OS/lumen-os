@@ -22,7 +22,6 @@
     <string name="folder_tools">Outils</string>
     <string name="folder_other">Autres</string>
     <string name="folder_own_name">Saisir un nom</string>
-    <string name="folder_save">Enregistrer</string>
     <string name="bk_note">Le menu rapide, tous les réglages et la disposition de l\'accueil dans un seul fichier. Gardez le sur une clé USB pour tout retrouver après une réinstallation.</string>
     <string name="bk_save">Enregistrer : %1$s</string>
     <string name="bk_downloads">Téléchargements</string>

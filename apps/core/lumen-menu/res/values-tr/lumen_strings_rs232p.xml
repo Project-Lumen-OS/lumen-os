@@ -10,5 +10,4 @@
     <string name="lumen_m_serial_ack_group">Grup komutlarına yanıt ver</string>
     <string name="lumen_m_serial_ack_all">Herkese giden komutlara yanıt ver</string>
     <string name="lumen_m_serial_master">Ana cihaz modu</string>
-    <string name="lumen_m_parental">Ebeveyn denetimi</string>
 </resources>

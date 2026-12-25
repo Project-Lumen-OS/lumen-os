@@ -10,5 +10,4 @@
     <string name="lumen_m_serial_ack_group">グループ宛てのコマンドに応答</string>
     <string name="lumen_m_serial_ack_all">全体宛てのコマンドに応答</string>
     <string name="lumen_m_serial_master">マスターモード</string>
-    <string name="lumen_m_parental">ペアレンタルコントロール</string>
 </resources>

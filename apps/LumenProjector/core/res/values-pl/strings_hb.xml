@@ -12,7 +12,6 @@
     <string name="pro_noise_hb">Filtr szumów</string>
     <string name="pro_wb_2pt_hb">Balans bieli, 2 punkty</string>
     <string name="pro_wb_11pt_hb">Balans bieli, 11 punktów</string>
-    <string name="pro_segmentation_hb">Poziom szarości</string>
     <string name="pro_src_media_hb">Wideo z aplikacji i plików</string>
     <string name="pro_off_hb">Wyłączone</string>
     <string name="pro_auto_hb">Automatycznie</string>

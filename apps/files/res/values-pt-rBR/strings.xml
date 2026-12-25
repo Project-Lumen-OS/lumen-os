@@ -31,7 +31,6 @@
     <string name="files_sort_size">Por tamanho</string>
     <string name="files_new_folder">Nova pasta</string>
     <string name="files_create">Criar</string>
-    <string name="files_menu_open">Abrir</string>
     <string name="files_open_with">Abrir com</string>
     <string name="files_select">Selecionar</string>
     <string name="files_select_all">Selecionar tudo</string>
@@ -116,5 +115,4 @@
     <string name="net_err_unreachable">Servidor inacessível. Verifique o endereço e a porta.</string>
     <string name="net_err_encrypt">Este servidor exige criptografia, que não é compatível</string>
     <string name="net_err_other">Não foi possível conectar: %1$s</string>
-    <string name="save">Salvar</string>
 </resources>

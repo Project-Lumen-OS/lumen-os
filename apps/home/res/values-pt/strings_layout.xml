@@ -22,7 +22,6 @@
     <string name="folder_tools">Ferramentas</string>
     <string name="folder_other">Outros</string>
     <string name="folder_own_name">Digitar um nome</string>
-    <string name="folder_save">Salvar</string>
     <string name="bk_note">O menu rápido, todas as configurações e o layout da tela inicial num só arquivo. Guarde-o num pen drive para recuperar tudo depois de reinstalar.</string>
     <string name="bk_save">Salvar em %1$s</string>
     <string name="bk_downloads">Downloads</string>

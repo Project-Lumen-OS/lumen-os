@@ -10,5 +10,4 @@
     <string name="lumen_m_serial_ack_group">回應群組指令</string>
     <string name="lumen_m_serial_ack_all">回應全部指令</string>
     <string name="lumen_m_serial_master">主控模式</string>
-    <string name="lumen_m_parental">家長設定</string>
 </resources>

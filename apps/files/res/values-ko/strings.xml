@@ -31,7 +31,6 @@
     <string name="files_sort_size">크기순</string>
     <string name="files_new_folder">새 폴더</string>
     <string name="files_create">만들기</string>
-    <string name="files_menu_open">열기</string>
     <string name="files_open_with">다른 앱으로 열기</string>
     <string name="files_select">선택</string>
     <string name="files_select_all">모두 선택</string>
@@ -116,5 +115,4 @@
     <string name="net_err_unreachable">서버에 연결할 수 없습니다. 주소와 포트를 확인하세요.</string>
     <string name="net_err_encrypt">이 서버는 지원되지 않는 암호화를 요구합니다</string>
     <string name="net_err_other">연결하지 못했습니다: %1$s</string>
-    <string name="save">저장</string>
 </resources>

@@ -42,7 +42,7 @@
     <string name="tile_miracast">@string/lumen_screen_mirroring</string>
 
     <!-- context menu -->
-    <string name="menu_open">Open</string>
+    <string name="menu_open">@string/lumen_open</string>
     <string name="menu_move">@string/lumen_move</string>
     <string name="menu_hide_app">Hide app</string>
     <string name="menu_app_info">App info</string>

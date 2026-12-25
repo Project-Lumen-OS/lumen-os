@@ -22,7 +22,6 @@
     <string name="folder_tools">工具</string>
     <string name="folder_other">其他</string>
     <string name="folder_own_name">輸入名稱</string>
-    <string name="folder_save">儲存</string>
     <string name="bk_note">快速選單、所有設定和主畫面版面配置存於一個檔案。請儲存到 USB 隨身碟，以便重新安裝後全部還原。</string>
     <string name="bk_save">儲存到 %1$s</string>
     <string name="bk_downloads">下載</string>

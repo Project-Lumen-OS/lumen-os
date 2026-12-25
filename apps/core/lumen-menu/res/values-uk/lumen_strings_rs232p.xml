@@ -10,5 +10,4 @@
     <string name="lumen_m_serial_ack_group">Відповідь на команди групи</string>
     <string name="lumen_m_serial_ack_all">Відповідь на команди для всіх</string>
     <string name="lumen_m_serial_master">Провідний проєктор</string>
-    <string name="lumen_m_parental">Батьківський контроль</string>
 </resources>

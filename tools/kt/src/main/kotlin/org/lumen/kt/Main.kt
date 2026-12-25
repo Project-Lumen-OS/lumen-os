@@ -11,6 +11,7 @@ import org.lumen.kt.kmod.Kmod
 import org.lumen.kt.netapi.NetApiClient
 import org.lumen.kt.privacy.NetEndpoints
 import org.lumen.kt.privacy.SensorPermissions
+import org.lumen.kt.texts.AppTexts
 import org.lumen.kt.video.VideoPlane
 
 /**
@@ -22,6 +23,7 @@ import org.lumen.kt.video.VideoPlane
  *   kt sensor-perms [--root DIR] (check | list)   no Lumen app asks for a camera or a microphone unless a reviewed
  *                                                   row of tools/privacy/sensor_permissions.tsv names it
  *   kt video-plane [--root DIR] check   no window of Lumen takes a video off its hardware plane
+ *   kt texts [--root DIR] (check | list)   every text that people read is there in every language, once, and written like the others
  *   kt kmod (accept | record | record-client | symvers | gate) ...   Lumen kernel modules against every stock kernel
  *                                                   that they load into (platform/kernel/lumen_port/README.md)
  *   kt lumen-hdr (tables | symvers | verify-ko | meta-test) ...   the build and the checks of the Lumen HDR kernel module
@@ -48,7 +50,7 @@ class UsageError(val usage: String, message: String) : Exception(message)
 class ToolError(message: String) : Exception(message)
 
 object Kt {
-    const val USAGE = "usage: kt (netapi | net-endpoints | sensor-perms | video-plane | kmod | lumen-hdr) [ARGS]"
+    const val USAGE = "usage: kt (netapi | net-endpoints | sensor-perms | video-plane | texts | kmod | lumen-hdr) [ARGS]"
 
     /** The tree a command works on when no --root is given. */
     fun defaultRoot(): File = File(System.getProperty("lumen.root") ?: ".")
@@ -60,6 +62,7 @@ object Kt {
             "kmod" -> Kmod.main(args.drop(1), io)
             "sensor-perms" -> SensorPermissions.main(args.drop(1), io)
             "video-plane" -> VideoPlane.main(args.drop(1), io)
+            "texts" -> AppTexts.main(args.drop(1), io)
             "net-endpoints" -> NetEndpoints.main(args.drop(1), io)
             else -> throw UsageError(USAGE, "unknown command ${args.firstOrNull() ?: "(none)"}")
         }

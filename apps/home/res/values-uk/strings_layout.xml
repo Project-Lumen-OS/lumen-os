@@ -22,7 +22,6 @@
     <string name="folder_tools">Інструменти</string>
     <string name="folder_other">Інше</string>
     <string name="folder_own_name">Ввести назву</string>
-    <string name="folder_save">Зберегти</string>
     <string name="bk_note">Швидке меню, усі налаштування та вигляд головного екрана в одному файлі. Збережіть його на USB, щоб повернути все після перевстановлення.</string>
     <string name="bk_save">Зберегти: %1$s</string>
     <string name="bk_downloads">Завантаження</string>

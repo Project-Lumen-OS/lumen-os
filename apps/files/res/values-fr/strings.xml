@@ -31,7 +31,6 @@
     <string name="files_sort_size">Par taille</string>
     <string name="files_new_folder">Nouveau dossier</string>
     <string name="files_create">Créer</string>
-    <string name="files_menu_open">Ouvrir</string>
     <string name="files_open_with">Ouvrir avec</string>
     <string name="files_select">Sélectionner</string>
     <string name="files_select_all">Tout sélectionner</string>
@@ -116,5 +115,4 @@
     <string name="net_err_unreachable">Serveur injoignable. Vérifiez l’adresse et le port.</string>
     <string name="net_err_encrypt">Ce serveur exige un chiffrement qui n’est pas pris en charge</string>
     <string name="net_err_other">Connexion impossible : %1$s</string>
-    <string name="save">Enregistrer</string>
 </resources>

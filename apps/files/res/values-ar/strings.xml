@@ -31,7 +31,6 @@
     <string name="files_sort_size">حسب الحجم</string>
     <string name="files_new_folder">مجلد جديد</string>
     <string name="files_create">إنشاء</string>
-    <string name="files_menu_open">فتح</string>
     <string name="files_open_with">فتح باستخدام</string>
     <string name="files_select">تحديد</string>
     <string name="files_select_all">تحديد الكل</string>
@@ -116,5 +115,4 @@
     <string name="net_err_unreachable">يتعذّر الوصول إلى الخادم. تحقق من العنوان والمنفذ.</string>
     <string name="net_err_encrypt">يتطلب هذا الخادم تشفيرًا غير مدعوم</string>
     <string name="net_err_other">تعذّر الاتصال: %1$s</string>
-    <string name="save">حفظ</string>
 </resources>

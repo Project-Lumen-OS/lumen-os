@@ -31,7 +31,6 @@
     <string name="files_sort_size">サイズ順</string>
     <string name="files_new_folder">新しいフォルダ</string>
     <string name="files_create">作成</string>
-    <string name="files_menu_open">開く</string>
     <string name="files_open_with">アプリで開く</string>
     <string name="files_select">選択</string>
     <string name="files_select_all">すべて選択</string>
@@ -116,5 +115,4 @@
     <string name="net_err_unreachable">サーバーに接続できません。アドレスとポートを確認してください。</string>
     <string name="net_err_encrypt">このサーバーは暗号化を必要としますが、対応していません</string>
     <string name="net_err_other">接続できませんでした: %1$s</string>
-    <string name="save">保存</string>
 </resources>

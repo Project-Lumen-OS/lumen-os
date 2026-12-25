@@ -10,5 +10,4 @@
     <string name="lumen_m_serial_ack_group">Rispondi ai comandi di gruppo</string>
     <string name="lumen_m_serial_ack_all">Rispondi ai comandi per tutti</string>
     <string name="lumen_m_serial_master">Modalità master</string>
-    <string name="lumen_m_parental">Controllo genitori</string>
 </resources>

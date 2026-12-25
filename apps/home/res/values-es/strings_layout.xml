@@ -22,7 +22,6 @@
     <string name="folder_tools">Herramientas</string>
     <string name="folder_other">Otros</string>
     <string name="folder_own_name">Escribir un nombre</string>
-    <string name="folder_save">Guardar</string>
     <string name="bk_note">El menú rápido, todos los ajustes y el diseño del inicio en un solo archivo. Guárdalo en un USB para recuperarlo todo tras reinstalar.</string>
     <string name="bk_save">Guardar en %1$s</string>
     <string name="bk_downloads">Descargas</string>

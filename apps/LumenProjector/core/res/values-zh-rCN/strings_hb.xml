@@ -12,7 +12,6 @@
     <string name="pro_noise_hb">降噪滤波</string>
     <string name="pro_wb_2pt_hb">两点白平衡</string>
     <string name="pro_wb_11pt_hb">十一点白平衡</string>
-    <string name="pro_segmentation_hb">灰阶</string>
     <string name="pro_src_media_hb">应用与文件视频</string>
     <string name="pro_off_hb">关闭</string>
     <string name="pro_auto_hb">自动</string>

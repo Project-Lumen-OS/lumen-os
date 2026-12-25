@@ -10,5 +10,4 @@
     <string name="lumen_m_serial_ack_group">그룹 명령에 응답</string>
     <string name="lumen_m_serial_ack_all">전체 명령에 응답</string>
     <string name="lumen_m_serial_master">마스터 모드</string>
-    <string name="lumen_m_parental">자녀 보호</string>
 </resources>

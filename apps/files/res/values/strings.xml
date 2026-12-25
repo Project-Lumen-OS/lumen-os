@@ -37,7 +37,7 @@
     <string name="files_sort_size">By size</string>
     <string name="files_new_folder">New folder</string>
     <string name="files_create">Create</string>
-    <string name="files_menu_open">Open</string>
+    <string name="files_menu_open">@string/lumen_open</string>
     <string name="files_open_with">Open with</string>
     <string name="files_install">@string/lumen_install</string>
     <string name="files_select">Select</string>
@@ -128,5 +128,5 @@
     <string name="net_err_unreachable">Server not reachable. Check the address and port.</string>
     <string name="net_err_encrypt">This server requires encryption, which is not supported</string>
     <string name="net_err_other">Could not connect: %1$s</string>
-    <string name="save">Save</string>
+    <string name="save">@string/lumen_save</string>
 </resources>

@@ -10,5 +10,4 @@
     <string name="lumen_m_serial_ack_group">Antwort auf Gruppenbefehle</string>
     <string name="lumen_m_serial_ack_all">Antwort auf Befehle an alle</string>
     <string name="lumen_m_serial_master">Master-Modus</string>
-    <string name="lumen_m_parental">Jugendschutz</string>
 </resources>

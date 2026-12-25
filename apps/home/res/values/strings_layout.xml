@@ -26,7 +26,7 @@
     <string name="folder_tools">Tools</string>
     <string name="folder_other">Other</string>
     <string name="folder_own_name">Type a name</string>
-    <string name="folder_save">Save</string>
+    <string name="folder_save">@string/lumen_save</string>
     <string name="bk_note">The quick menu, All settings and the Home layout in one file. Keep it on a USB drive to bring them back after a reinstall.</string>
     <string name="bk_save">Save to %1$s</string>
     <string name="bk_downloads">Downloads</string>

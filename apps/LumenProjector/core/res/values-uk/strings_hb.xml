@@ -12,7 +12,6 @@
     <string name="pro_noise_hb">Придушення шуму</string>
     <string name="pro_wb_2pt_hb">Баланс білого за 2 точками</string>
     <string name="pro_wb_11pt_hb">Баланс білого за 11 точками</string>
-    <string name="pro_segmentation_hb">Рівень сірого</string>
     <string name="pro_src_media_hb">Відео із застосунків і файлів</string>
     <string name="pro_off_hb">Вимкнено</string>
     <string name="pro_auto_hb">Автоматично</string>

@@ -22,7 +22,6 @@
     <string name="folder_tools">Werkzeuge</string>
     <string name="folder_other">Sonstiges</string>
     <string name="folder_own_name">Namen eingeben</string>
-    <string name="folder_save">Speichern</string>
     <string name="bk_note">Schnellmenü, alle Einstellungen und das Layout des Startbildschirms in einer Datei. Speichern Sie sie auf einem USB-Stick, um alles nach einer Neuinstallation zurückzuholen.</string>
     <string name="bk_save">Speichern: %1$s</string>
     <string name="bk_downloads">Downloads</string>

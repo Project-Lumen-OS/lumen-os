@@ -61,7 +61,9 @@
     <string name="lumen_gallery">Galerie</string>
     <string name="lumen_install">Installer</string>
     <string name="lumen_not_now">Pas maintenant</string>
+    <string name="lumen_open">Ouvrir</string>
     <string name="lumen_project_page">Page du projet</string>
+    <string name="lumen_save">Enregistrer</string>
     <string name="lumen_show">Afficher</string>
     <string name="lumen_live_landscape">Paysage vivant</string>
     <string name="lumen_photos">Photos</string>

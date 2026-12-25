@@ -31,7 +31,6 @@
     <string name="files_sort_size">Па памеры</string>
     <string name="files_new_folder">Новая папка</string>
     <string name="files_create">Стварыць</string>
-    <string name="files_menu_open">Адкрыць</string>
     <string name="files_open_with">Адкрыць у праграме</string>
     <string name="files_select">Выбраць</string>
     <string name="files_select_all">Выбраць усё</string>
@@ -116,5 +115,4 @@
     <string name="net_err_unreachable">Сервер недаступны. Праверце адрас і порт.</string>
     <string name="net_err_encrypt">Сервер патрабуе шыфравання, яно не падтрымліваецца</string>
     <string name="net_err_other">Не ўдалося падключыцца: %1$s</string>
-    <string name="save">Захаваць</string>
 </resources>

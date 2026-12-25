@@ -31,7 +31,6 @@
     <string name="files_sort_size">依大小</string>
     <string name="files_new_folder">新增資料夾</string>
     <string name="files_create">建立</string>
-    <string name="files_menu_open">開啟</string>
     <string name="files_open_with">開啟方式</string>
     <string name="files_select">選取</string>
     <string name="files_select_all">全選</string>
@@ -116,5 +115,4 @@
     <string name="net_err_unreachable">無法連上伺服器。請檢查位址和連接埠。</string>
     <string name="net_err_encrypt">這部伺服器要求加密，但不支援</string>
     <string name="net_err_other">無法連線：%1$s</string>
-    <string name="save">儲存</string>
 </resources>

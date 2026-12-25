@@ -22,7 +22,6 @@
     <string name="folder_tools">Инструменты</string>
     <string name="folder_other">Другое</string>
     <string name="folder_own_name">Ввести название</string>
-    <string name="folder_save">Сохранить</string>
     <string name="bk_note">Быстрое меню, все настройки и вид главного экрана в одном файле. Сохраните его на USB, чтобы вернуть всё после переустановки.</string>
     <string name="bk_save">Сохранить: %1$s</string>
     <string name="bk_downloads">Загрузки</string>

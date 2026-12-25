@@ -31,7 +31,6 @@
     <string name="files_sort_size">Per dimensione</string>
     <string name="files_new_folder">Nuova cartella</string>
     <string name="files_create">Crea</string>
-    <string name="files_menu_open">Apri</string>
     <string name="files_open_with">Apri con</string>
     <string name="files_select">Seleziona</string>
     <string name="files_select_all">Seleziona tutto</string>
@@ -116,5 +115,4 @@
     <string name="net_err_unreachable">Server non raggiungibile. Controlla l’indirizzo e la porta.</string>
     <string name="net_err_encrypt">Questo server richiede una crittografia non supportata</string>
     <string name="net_err_other">Impossibile connettersi: %1$s</string>
-    <string name="save">Salva</string>
 </resources>

@@ -10,5 +10,4 @@
     <string name="lumen_m_serial_ack_group">Odpowiedź na polecenia grupy</string>
     <string name="lumen_m_serial_ack_all">Odpowiedź na polecenia do wszystkich</string>
     <string name="lumen_m_serial_master">Tryb główny</string>
-    <string name="lumen_m_parental">Kontrola rodzicielska</string>
 </resources>

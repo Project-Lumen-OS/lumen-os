@@ -31,7 +31,6 @@
     <string name="files_sort_size">Według rozmiaru</string>
     <string name="files_new_folder">Nowy folder</string>
     <string name="files_create">Utwórz</string>
-    <string name="files_menu_open">Otwórz</string>
     <string name="files_open_with">Otwórz w</string>
     <string name="files_select">Zaznacz</string>
     <string name="files_select_all">Zaznacz wszystko</string>
@@ -116,5 +115,4 @@
     <string name="net_err_unreachable">Serwer jest nieosiągalny. Sprawdź adres i port.</string>
     <string name="net_err_encrypt">Ten serwer wymaga szyfrowania, które nie jest obsługiwane</string>
     <string name="net_err_other">Nie udało się połączyć: %1$s</string>
-    <string name="save">Zapisz</string>
 </resources>

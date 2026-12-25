@@ -31,7 +31,6 @@
     <string name="files_sort_size">Nach Größe</string>
     <string name="files_new_folder">Neuer Ordner</string>
     <string name="files_create">Erstellen</string>
-    <string name="files_menu_open">Öffnen</string>
     <string name="files_open_with">Öffnen mit</string>
     <string name="files_select">Auswählen</string>
     <string name="files_select_all">Alle auswählen</string>
@@ -116,5 +115,4 @@
     <string name="net_err_unreachable">Server nicht erreichbar. Prüfe Adresse und Port.</string>
     <string name="net_err_encrypt">Dieser Server verlangt eine Verschlüsselung, die nicht unterstützt wird</string>
     <string name="net_err_other">Verbindung fehlgeschlagen: %1$s</string>
-    <string name="save">Speichern</string>
 </resources>

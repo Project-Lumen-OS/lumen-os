@@ -22,7 +22,6 @@
     <string name="folder_tools">ツール</string>
     <string name="folder_other">その他</string>
     <string name="folder_own_name">名前を入力</string>
-    <string name="folder_save">保存</string>
     <string name="bk_note">クイックメニュー、すべての設定、ホームのレイアウトを1つのファイルに。再インストール後に戻せるよう USB メモリに保存してください。</string>
     <string name="bk_save">保存先: %1$s</string>
     <string name="bk_downloads">ダウンロード</string>
