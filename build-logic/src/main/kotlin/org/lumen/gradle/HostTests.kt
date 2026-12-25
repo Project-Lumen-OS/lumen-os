@@ -99,6 +99,8 @@ class HostTestPlugin : Plugin<Project> {
         fun junit(t: Test) {
             t.useJUnitPlatform()
             t.jvmArgumentProviders.add(t.project.objects.newInstance(TmpDirArg::class.java))
+            // a test that hangs ends. The longest takes some seconds; Robolectric's have a limit of their own (Hangs in lumen-testkit)
+            t.systemProperty("junit.jupiter.execution.timeout.default", "5 m")
             t.testLogging.setEvents(setOf(TestLogEvent.FAILED))
             t.testLogging.exceptionFormat = TestExceptionFormat.SHORT
             t.testLogging.showStackTraces = false
@@ -393,9 +395,9 @@ class RobolectricPlugin : Plugin<Project> {
             // without tests of its own a module must not have those classes alone: Gradle asks for a test in them
             java.setSrcDirs(if (p.file("robolectric").isDirectory) listOf(p.file("robolectric"), testkit) else emptyList<Any>())
             // for every test: its Android (Robolectric leaves out a class whose Android it does not have, and a class that names none asks for
-            // the newest) and the threads of the app, which wait for the test
+            // the newest) and the threads of the app, which wait for the test; and the end of a test that hangs
             resources.setSrcDirs(listOf(testkit))
-            resources.include("robolectric.properties")
+            resources.include("robolectric.properties", "META-INF/services/*")
         }
         p.tasks.register("resourceNames", ResourceNames::class.java) {
             description = "the R classes of the module's Android classes, names only (LumenExtension.resourceNames)"
@@ -426,8 +428,8 @@ class RobolectricPlugin : Plugin<Project> {
         d.add(rt.implementationConfigurationName, HostTestPlugin.coords(libs, "junit4"))
         d.add(rt.implementationConfigurationName, HostTestPlugin.coords(libs, "robolectric"))
         d.add(rt.implementationConfigurationName, HostTestPlugin.coords(libs, "truth"))
+        d.add(rt.implementationConfigurationName, "org.junit.platform:junit-platform-launcher")
         d.add(rt.runtimeOnlyConfigurationName, "org.junit.vintage:junit-vintage-engine")
-        d.add(rt.runtimeOnlyConfigurationName, "org.junit.platform:junit-platform-launcher")
 
         // androidx.test comes as .aar: its classes.jar on the classpaths
         val type = Attribute.of("artifactType", String::class.java)

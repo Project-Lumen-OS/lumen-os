@@ -75,6 +75,7 @@ fun tmpDirArgs(): List<String> = System.getenv("TMPDIR")?.takeIf { it.isNotEmpty
  * mutators the FAIL lines): `FAIL Class.method: message` per failed test, then one line per test task,
  * `ok   :module:test 52 tests` or `FAIL :module:test 1 of 52 tests failed`.
  * A class that was started and ran no test at all is an error: JUnit calls it a good one, and nothing else would say it.
+ * So is a JVM that has ended before its tests (`Hangs` of lumen-testkit): Gradle calls the test that it was in a skipped one.
  */
 class FailLines(private val task: String) : TestListener, Serializable {
     private val empty = mutableListOf<String>()
@@ -86,7 +87,11 @@ class FailLines(private val task: String) : TestListener, Serializable {
         if (empty.isNotEmpty()) throw GradleException("FAIL $task no test ran in ${empty.joinToString(", ")}")
         val n = r.testCount
         val bad = r.failedTestCount
-        println(if (bad == 0L) "ok   $task $n tests" else "FAIL $task $bad of $n tests failed")
+        println(when {
+            bad != 0L -> "FAIL $task $bad of $n tests failed"
+            r.resultType == TestResult.ResultType.FAILURE -> "FAIL $task ended in the middle, after $n tests"
+            else -> "ok   $task $n tests"
+        })
     }
 
     override fun beforeTest(test: TestDescriptor) {}

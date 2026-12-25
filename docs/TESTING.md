@@ -67,6 +67,8 @@ A test must give the same answer on a computer that is slow or busy.
   behind its last one, never for some milliseconds.
 - Real time is only a limit that ends a hang: a minute, not a second. Ask whether something has happened, not how fast. A budget
   counts the work of the thread (`ThreadMXBean.getCurrentThreadCpuTime`), not the time on the clock.
+- A test that hangs ends after five minutes. JUnit 5 ends it alone. For Robolectric `Hangs` of the testkit ends the JVM, and its
+  `FAIL a test hangs` names the test and the place where each thread waits. The task fails, with `--continue` the others go on.
 
 A test stands in only for what is outside of the app: the device, a server, Android's answer to an install. It never holds
 a copy of the app's code.

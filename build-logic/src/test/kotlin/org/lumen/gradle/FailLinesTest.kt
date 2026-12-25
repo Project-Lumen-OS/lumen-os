@@ -5,9 +5,12 @@ import org.gradle.api.GradleException
 import org.gradle.api.tasks.testing.TestDescriptor
 import org.gradle.api.tasks.testing.TestFailure
 import org.gradle.api.tasks.testing.TestResult
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.io.ByteArrayOutputStream
+import java.io.PrintStream
 
 /** Which leaf of a run is a test, and which is a class that had none. */
 class FailLinesTest {
@@ -19,8 +22,8 @@ class FailLinesTest {
         override fun getParent() = up
     }
 
-    private object Passed : TestResult {
-        override fun getResultType() = TestResult.ResultType.SUCCESS
+    private open class Result(private val type: TestResult.ResultType) : TestResult {
+        override fun getResultType() = type
         override fun getException(): Throwable? = null
         override fun getExceptions(): List<Throwable> = emptyList()
         override fun getFailures(): List<TestFailure> = emptyList()
@@ -32,6 +35,8 @@ class FailLinesTest {
         override fun getFailedTestCount() = 0L
         override fun getSkippedTestCount() = 0L
     }
+
+    private object Passed : Result(TestResult.ResultType.SUCCESS)
 
     private val run = Node("run", null, null)
     private val worker = Node("worker", null, run)
@@ -46,6 +51,19 @@ class FailLinesTest {
     @Test
     fun `a test of a class counts, also with a group of parameters between them`() {
         ends(Node("opens", "org.lumen.MenuTest", menu), Node("opens[g0058]", "org.lumen.MenuTest", Node("[g0058]", null, menu)))
+    }
+
+    @Test
+    fun `a run whose JVM is gone is not good, though no test has failed`() {
+        val out = ByteArrayOutputStream()
+        val before = System.out
+        System.setOut(PrintStream(out, true))
+        try {
+            FailLines(":menu:test").afterSuite(run, Result(TestResult.ResultType.FAILURE))
+        } finally {
+            System.setOut(before)
+        }
+        assertEquals("FAIL :menu:test ended in the middle, after 1 tests", out.toString().trim())
     }
 
     @Test
