@@ -82,6 +82,7 @@ mut param_follows_link '    [ -f "$p" ] && [ ! -L "$p" ] || return 1' '    :'
 mut result_created '  [ -n "$CDIR" ] && [ -f "$CDIR/result" ] && [ ! -L "$CDIR/result" ] || return 0' '  [ -n "$CDIR" ] || return 0'
 mut trim_drops_mark '    [ -n "$m" ] && echo "$m"' '    :'
 mut one_request_only 'while valid_req "$req" && [ "$k" -lt 4 ]; do' 'while valid_req "$req" && [ "$k" -lt 1 ]; do'
+mut answered_served_again 'case "$(getprop sys.lumen.kmod.done)" in "$req "*) exit 0 ;; esac' ':'
 
 echo "kmod_loader_mutate: $PASS killed, $FAIL survived or broken"
 [ "$FAIL" -eq 0 ]

@@ -21,6 +21,14 @@ on boot
     mkdir /dev/lumen_kmod 0770 root system
 
 on property:sys.lumen.kmod.req=* && property:sys.boot_completed=1
+    setprop sys.lumen.kmod.more 1
+    start lumen_kmod
+
+# Init ignores the start of a oneshot that still runs, so a request that came while the loader was ending was lost. Each request
+# leaves a mark now, and when the loader has ended it looks once more (a request that has its answer is not served again). The
+# mark goes before that start: a request that comes later leaves a new one, and a loader that cannot run is not started for ever.
+on property:init.svc.lumen_kmod=stopped && property:sys.lumen.kmod.more=1
+    setprop sys.lumen.kmod.more 0
     start lumen_kmod
 
 service lumen_kmod /system/bin/sh /system/etc/lumen/lumen_kmod.sh

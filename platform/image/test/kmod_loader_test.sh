@@ -8,7 +8,8 @@
 # install order, parameters), the rollback in reverse order on a refused insmod, an Oops, BUG, Unknown symbol,
 # disagrees about version or CFI line and on a late Oops, the loop guard (a pending from an earlier boot, a crash trace
 # in pstore, crashes in two boots = everything off until a newer Core), unload, parameters, updates, the result file,
-# a request that came while one ran, the journal trim and the rc.   sh platform/image/test/kmod_loader_test.sh
+# a request that came while one ran or that has its answer, the journal trim and the rc. What init does with a request that comes
+# while the loader ends is asked by kmod_init_test.py beside this file.   sh platform/image/test/kmod_loader_test.sh
 # As on the unit: KMOD_SH=<host mksh> runs the loader with Android's shell, KMOD_TOOLS=<dir of toybox applets> puts
 # those first in the loader's PATH (the shims stay in front).
 set -eu
@@ -300,6 +301,9 @@ mkko "$W/chain.ko" lumen_chain "also=printf %s unload-zz > $W/props/sys.lumen.km
 CS=$(sha "$W/chain.ko"); cp "$W/chain.ko" "$D/$CS.ko"
 check "a request that came while one ran is served too" '[ "$(CORE_V=101 ask load "ko lumen_chain $CS")" = "unload-zz ok" ] \
   && [ "$(cat "$W/props/sys.lumen.kmod.done")" = "unload-zz ok" ] && ! grep -q "^lumen_chain " "$R/proc/modules"'
+echo keep > "$D/result"; cp "$J" "$W/journal.keep"
+check "a request that has its answer is not served again" 'LUMEN_KMOD_ROOT=$R PATH=$LPATH "$LSH" "$SCRIPT" \
+  && [ "$(cat "$W/props/sys.lumen.kmod.done")" = "unload-zz ok" ] && [ "$(cat "$D/result")" = keep ] && cmp -s "$J" "$W/journal.keep"'
 rm -f "$D/result"
 check "no result file is ever created (Core makes it)" '[ "$(CORE_V=101 ask state)" = "ok" ] && [ ! -e "$D/result" ]'
 : > "$D/result"

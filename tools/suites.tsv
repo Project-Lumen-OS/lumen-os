@@ -69,6 +69,7 @@ modules-lumen-hdr-mt9681-kernel-stockfit	hand	-	vendors/xgimi/modules/lumen-hdr-
 nogms-ota	test	-	release/ota/test/nogms_ota.py
 platform-image-core-watch	test	-	platform/image/test/core_watch_test.sh
 platform-image-core-watch-mutate	mutants	-	platform/image/test/core_watch_mutate.sh
+platform-image-kmod-init	test	-	platform/image/test/kmod_init_test.py
 platform-image-kmod-loader	test	-	platform/image/test/kmod_loader_test.sh
 platform-image-kmod-loader-mutate	mutants	-	platform/image/test/kmod_loader_mutate.sh
 platform-image-migrate	test	-	platform/image/test/migrate_test.sh

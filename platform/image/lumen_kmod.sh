@@ -422,11 +422,14 @@ serve() {
   trim
 }
 
+req=$(getprop sys.lumen.kmod.req)
+# This request has its answer. Init started the loader only to look for a newer one, because it does not start a running oneshot
+# and a request that came while this one ended would be lost (lumen_kmod.rc), or Core set the request again while it was served.
+case "$(getprop sys.lumen.kmod.done)" in "$req "*) exit 0 ;; esac
 BOOT=$(cat "$R/proc/sys/kernel/random/boot_id" 2>/dev/null)
 case "$BOOT" in ''|*[!0-9a-f-]*) BOOT=unknown ;; esac
 mkdir -p "$STAGE" "$JDIR" 2>/dev/null
-req=$(getprop sys.lumen.kmod.req)
-# a request that came while this one ran is served too (init does not start a running oneshot twice)
+# a request that came while this one ran is served at once
 k=0
 while valid_req "$req" && [ "$k" -lt 4 ]; do
   serve
