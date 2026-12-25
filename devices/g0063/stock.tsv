@@ -7,6 +7,7 @@ fact	show_name	RS 20 Plus	system.ini DeviceShowName
 fact	update_bin	XGIMI_HORSEPOPULAR_XR03A.bin	system.ini UpdateBinName (the USB restore file of this code)
 fact	feature_sha256	748465513535ebec21d8ecdb4d8ae87ef037633679dc9f96b0c8f8a5f61ac3b8	xgimiconfig/G0063/feature/feature.xml
 fact	tree	settings_tree_product_athena 921166a71cc2e8b2ee6a5e9278eaea317e87992fb7e6b5ed91a76bbef073f759	newsettings release_838 5dd6e461620e8d43 raw resource (the same APK in v1.6.52 and v1.6.55)
+fact	eye_detector	source mode 6, mask mode 0 (follow), switch 1, detector process hd_server3; asks nativeui for protectEyesGraphics (HDNativeUI_Cutout.bmp, no points while nobody is there)	the vendor's own log of a unit on v1.6.52 in Lumen OS Live, 2026-12-15 (HumDetectDebug_Multtof_Cutout, Z9xNui): nobody was in front of the lens, so no focus event of a person was seen
 node	picture.mode	ai teleplay movice_v3 gorgeous sport imax_enhanced hdr_vivid prof_color_accuracy office_platform_9270 performance picture_dolby_bright picture_dolby_soft	the image_mode_3_state page of the tree (image_mode_ dropped)
 node	zoom	zoom_and_optical_shift	the zoom page of the tree (Z9X: zoom_and_move)
 feature	edid_2_version_val	1	feature.xml of G0063 (the Z9X G0082 of the same package: 3)

@@ -11,6 +11,7 @@
     }
   },
   "off": {
+    "eye": "Lumen cannot switch or draw the eye protection of this line yet: its detector only asks the stock nativeui for a black silhouette (the unit log in devices/g0063/stock.tsv, eye_detector), the image has no nativeui and refuses the request (vendors/xgimi/image/nui_fifo.sh), so 152 is never sent; which events its vendor sends for a person is open (needs a unit); the detector of the T10, which takes this layer, is not read yet",
     "focus.guide": "the stock focus page has the picture of the remote (remote_focus_img_guide), but which remote these models ship with is not known yet (vendors/xgimi/remotes/focus_guide.tsv)",
     "keystone.wall_color": "the camera of an RS 20 is not read yet (devices/_family/rs20/wallcolor.conf)"
   }

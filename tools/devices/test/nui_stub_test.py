@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""The native-UI fifo stub (vendors/xgimi/image/nui_fifo.sh) answers "ok" only on the models whose mask is the Projector
-app's own window (Z9X, Z9X HB, Play 6) and refuses on every other model, above all the X50 family, whose vendor
-expects the stock nativeui to draw the mask. Each rule must also fail on a broken copy of the script.
+"""The native-UI fifo stub (vendors/xgimi/image/nui_fifo.sh) answers "ok" only on the models whose mask Lumen draws, and refuses
+on every other model, above all the X50 family, whose vendor expects the stock nativeui to draw the mask.
+
+The models are not listed here: they are those whose image has the stub and whose menu has the row of eye protection. So a
+row of a model that the stub refuses (the switch would be refused for ever) is red, and so is an answer "ok" on a model
+without the row. Each rule must also fail on a broken copy of the script.
 
   python3 tools/devices/test/nui_stub_test.py
 """
@@ -13,10 +16,10 @@ import sys
 G = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import layered  # noqa: E402  the descriptors: a file, else its table in the folder's TOML
+sys.path.insert(0, os.path.join(G, "tools", "apps"))
+import lumen_apps  # noqa: E402  the finished menu of a model
 NUI = os.path.join(G, "vendors/xgimi/image/nui_fifo.sh")
-# the registry devices that ship the stub (their model codes, the HB's G0118 among them)
-# g0147: the line of the g0130, its image puts its code on the list at compose (derive addcodes, var.ADD_CODE)
-STUB_DEVICES = ("g0082", "g0130", "g0147", "g0058", "g0155", "g0170", "g0168", "g0171", "g0169", "g0153", "g0114", "g0115", "g0124", "g0125")   # RS30: the Lumen card (2026-12-07); g0153: the G0171 vendor build
+PLANS = os.path.join(G, "image-plan/layer/plans")
 
 
 def registry_models(codename):
@@ -26,20 +29,34 @@ def registry_models(codename):
     return set()
 
 
+def drawn_models():
+    """The codes of the models whose image has the stub and whose menu has eye protection."""
+    out = set()
+    for name in sorted(os.listdir(PLANS)):
+        with open(os.path.join(PLANS, name), encoding="utf-8") as f:
+            if "\tetc/xgimi/lumen_nui_fifo.sh\t" not in f.read():
+                continue
+        codename = name[:-len(".tsv")]
+        if "eye" in lumen_apps.menu(os.path.join(G, "devices", codename, "menu.json"))["features"]:
+            out |= registry_models(codename)
+    return out
+
+
 def family_models():
     src = open(os.path.join(G, "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModel.java"), encoding="utf-8").read()
     return set(re.findall(r'\("g0\d+", "(G\d+)"', src))
 
 
-def problems(text):
+def problems(text, want):
     bad = []
     m = re.search(r"case \$\(getprop ro\.boot\.xgimi\.modelname\) in\n\s*([A-Z0-9|]+)\) OWN=1 ;;\n\s*\*\) OWN=0 ;;", text)
     if not m:
         return ["no model switch: OWN=1 for a list of models, OWN=0 for every other"]
     acked = set(m.group(1).split("|")) | set(layered.added_codes(G))   # the codes an image adds at compose
-    want = set().union(*(registry_models(c) for c in STUB_DEVICES))
-    if acked != want:
-        bad.append("acked models %s, the stub devices are %s" % (sorted(acked), sorted(want)))
+    if acked - want:
+        bad.append("ok for %s, whose menu has no eye protection" % sorted(acked - want))
+    if want - acked:
+        bad.append("the menu offers eye protection on %s, where every request is refused" % sorted(want - acked))
     foreign = acked & (family_models() - want)                # the family models that draw with the stock nativeui
     if foreign:
         bad.append("an X50 family model gets the ack: %s" % sorted(foreign))
@@ -65,13 +82,14 @@ def problems(text):
 
 def main():
     text = open(NUI, encoding="utf-8").read()
+    want = drawn_models()
     fails = 0
-    got = problems(text)
+    got = problems(text, want)
     for b in got:
         print("FAIL " + b)
     fails += bool(got)
     if not got:
-        print("ok   lumen_nui_fifo.sh acks only the stub models " + ", ".join(sorted(set().union(*(registry_models(c) for c in STUB_DEVICES)))))
+        print("ok   lumen_nui_fifo.sh acks only the stub models " + ", ".join(sorted(want)))
     mutants = {
         "ack everywhere": ("  *) OWN=0 ;;", "  *) OWN=1 ;;"),
         "x50 acked": ("G0082|G0130", "G0082|G0111|G0130"),
@@ -86,7 +104,7 @@ def main():
             print("FAIL mutant %s: edit not applied" % name)
             fails += 1
             continue
-        if problems(text.replace(old, new)):
+        if problems(text.replace(old, new), want):
             print("ok   red on %s" % name)
         else:
             print("FAIL mutant %s survived" % name)
