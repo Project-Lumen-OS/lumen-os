@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Tests of the theme tools: the generator (tokens.json -> Theme.java, Curves.java, Palette.java, tokens.xml), the
+"""Tests of the theme tools: the generator (tokens.json -> Theme.java, Curves.java, Palette.java, lumen_tokens.xml), the
 scanner that finds raw UI values, and the ratchet check (check_theme.py). Run: python3 -B tools/theme/test/theme_test.py
 THEME_DIR=<dir> runs the same
 tests against a copy of the tools."""

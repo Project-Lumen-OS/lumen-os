@@ -148,7 +148,7 @@ gets a new scale step (or role), never a raw number.
    `Theme.Color.WHITE_<NAME>`), names in UPPER_SNAKE. The generator refuses a role whose value is off its scale (text sizes, durations), an
    unnamed weight, an alpha with three decimals, a falling scale, a curve without four points and an `expr` role that
    names anything but a `Grid` constant.
-3. `python3 tools/theme/gen_theme.py --write`: it rewrites Theme.java, Curves.java, Palette.java, tokens.xml and the
+3. `python3 tools/theme/gen_theme.py --write`: it rewrites Theme.java, Curves.java, Palette.java, lumen_tokens.xml and the
    token table at the end of this file. Two branches that both add tokens resolve only tokens.json and run `--write`.
 4. Use it, then `python3 tools/theme/check_theme.py --update` to lock in the lower count.
 5. Run `sh apps/core/lumen-ui/test/run.sh`, `python3 tools/theme/test/theme_test.py`, the suites of the changed modules, and record the gates when APKs change.

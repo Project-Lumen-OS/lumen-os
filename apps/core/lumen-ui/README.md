@@ -44,7 +44,7 @@ Apps take colours only from here: the light quick menu (lumen-menu QpdStyle.ligh
 signal and source cards read it, and the one static copy (the package installer overlay, an RRO without code) is
 checked equal by ThemeTest. The focus ring is `Palette.focusRing` (#2F62D0 light for 3:1 on the field, #3B78E7 dark).
 
-Host tests: `sh apps/core/lumen-ui/test/run.sh` (rule, tokens.xml equal to Palette, WCAG AA of every text pair, the
+Host tests: `sh apps/core/lumen-ui/test/run.sh` (rule, lumen_tokens.xml equal to Palette, WCAG AA of every text pair, the
 ring at 3:1, the Sand values, no light copies in apps,
 ThemeFadeTest: the cross fade rules and the wiring of every follower).
 
