@@ -233,7 +233,7 @@ progress so he sees the end. Layers (`InstallLock.java` holds the rules):
 - Proof: `test/lock_tests.sh` (LockTests: writing rule, key rule over every key code, heartbeat watch,
   heartbeat; the wiring of manifest, InstallActivity, WriteActivity, RootMain), `test/wrapper_tests.sh` (wake lock,
   end states), mutants `test/lock_mutate.py`; the projector app `apps/LumenProjector/core/test/install` and Lumen Home
-  `apps/home/test/install` (rule, wiring, cross-check with InstallLock, mutants). Not proven on a projector: the
+  `apps/home/test/install` (the rule). Not proven on a projector: the
   lock task mode on the Lumen TV framework (log line "lock task mode 1" of WriteActivity), Home refused while locked,
   the wake lock on the Z9X kernel. Live check without a write: `RootMain dry <plan>` from adb root sets the writing
   state, so the projector app's and Home's key rules can be tried during a dry run. Left as it is: a sleep timer set
