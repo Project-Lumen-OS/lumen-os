@@ -121,7 +121,6 @@ absent	-	lib/xgimi.hardware.gmpf-V1-ndk.so	-	-	-	-	-	-
 empty	-	lib/xgimi.hardware.gmpf-V1-ndk.so	-	-	0644	0	0	u:object_r:system_lib_file:s0
 file	-	product/usr/keylayout/Generic.kl	vendors/xgimi/image/keylayout/Generic.kl	-	0644	0	0	u:object_r:system_file:s0
 edit	power-keys	product/usr/keylayout	-	-	-	-	-	-
-edit	menu-keys	product/usr/keylayout	-	-	-	-	-	-
 file	-	product/etc/default-permissions/z9x-home.xml	platform/image/etc/home-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_dsu_install.rc	apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -152,8 +151,5 @@ no-name	final	.	-	*.capex	-	-	-	-
 link	final	product/media/bootanimation-dark.zip	-	bootanimation.zip	-	-	-	-
 no-line	final	product/usr/keylayout/*.kl	-	^key\s+(?!(113|185)\s)[0-9]+\s+STB_POWER	-	-	-	-
 no-line	final	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	^key\s+(113|185)\s+(?=\S)(?!STB_POWER\s+WAKE\b)	-	-	-	-
-line	final	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	key 172 TV_ZOOM_MODE  # XGIMI PICTURE_MODE, the picture mode popup -> org.lumen.x50.projector (devices/g0155/image/rs30_menu_keys.py)	-	-	-	-
-line	final	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	key 217 TV_TIMER_PROGRAMMING  # XGIMI PRO_SETTING, the whole picture page -> org.lumen.x50.projector (devices/g0155/image/rs30_menu_keys.py)	-	-	-	-
-line	final	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	key 234 TV_NUMBER_ENTRY  # XGIMI BRIGHTNESS, the light level bar -> org.lumen.x50.projector (devices/g0155/image/rs30_menu_keys.py)	-	-	-	-
 no-line	final	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	^key\s+(135|136)\s+(?=\S)(?!MACRO_[12]\b)	-	-	-	-
 check	image-asked	.	vendors/xgimi/lines/rs30/image/verify.tsv,vendors/xgimi/image/vendor_log_prop.txt,devices/_image/kept_apks.tsv	model=G0115|product=Product_athena3ultramax|otadev=g0115|otach=g0115-test	-	-	-	-
