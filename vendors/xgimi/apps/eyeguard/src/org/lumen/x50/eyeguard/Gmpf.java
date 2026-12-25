@@ -44,6 +44,17 @@ final class Gmpf extends AidlTransport<GmpfCall> {
                 GmpfCall.GET_INTERFACE_HASH);
     }
 
+    /** The vendor has received the call and answered with an error, or its interface did not pass the guard. */
+    static final class BadReply extends RemoteException {
+        BadReply(String msg) {
+            super(msg);
+        }
+    }
+
+    @Override protected RemoteException replyError(String msg) {
+        return new BadReply(msg);
+    }
+
     /** DISPLAY 127 getHumanDetectMode: 0 eye follow, 1 full screen (the user's choice, read only). */
     int mode() throws RemoteException {
         return call(GmpfCall.GET_HUMAN_DETECT_MODE, null, Parcel::readInt);
@@ -96,6 +107,11 @@ final class Gmpf extends AidlTransport<GmpfCall> {
         } catch (Throwable t) {
             return false;
         }
+    }
+
+    /** Both are through the guard and still there (no vendor call). */
+    boolean connected() {
+        return connected(GmpfIface.SYSTEM) && connected(GmpfIface.POWER);
     }
 
     /** The guard has closed one of the two: this projector has another interface, and no wait changes that. */

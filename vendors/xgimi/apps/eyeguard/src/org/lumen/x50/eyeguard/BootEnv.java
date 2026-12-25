@@ -3,6 +3,7 @@ package org.lumen.x50.eyeguard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.RemoteException;
 import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.os.UserManager;
@@ -63,13 +64,25 @@ final class BootEnv implements Handshake.Env {
 
     @Override public int bootAnimState() throws Exception { return gmpf.bootAnimState(); }
 
-    @Override public void bootAnimRunning() throws Exception { gmpf.bootAnimRunning(); }
+    @Override public void bootAnimRunning() throws Exception { once(() -> { gmpf.bootAnimRunning(); return true; }); }
 
-    @Override public void systemUiReady() throws Exception { gmpf.systemUiReady(); }
+    @Override public void systemUiReady() throws Exception { once(() -> { gmpf.systemUiReady(); return true; }); }
 
-    @Override public boolean bootCompletedEarly() throws Exception { return gmpf.bootCompletedEarly(); }
+    @Override public boolean bootCompletedEarly() throws Exception { return once(gmpf::bootCompletedEarly); }
 
-    @Override public void bootAnimStopped() throws Exception { gmpf.bootAnimStopped(); }
+    @Override public void bootAnimStopped() throws Exception { once(() -> { gmpf.bootAnimStopped(); return true; }); }
 
-    @Override public boolean bootCompletedLate() throws Exception { return gmpf.bootCompletedLate(); }
+    @Override public boolean bootCompletedLate() throws Exception { return once(gmpf::bootCompletedLate); }
+
+    private interface Call { boolean send() throws RemoteException; }
+
+    /** What the vendor has received is not sent again, whatever it answered. One that did not pass the guard has received nothing. */
+    private boolean once(Call call) throws Exception {
+        try {
+            return call.send();
+        } catch (Gmpf.BadReply e) {
+            if (!gmpf.connected()) throw e;
+            throw new Handshake.Refused(e.getMessage());
+        }
+    }
 }
