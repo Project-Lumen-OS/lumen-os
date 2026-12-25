@@ -20,6 +20,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.os.SystemProperties;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Gravity;
@@ -46,7 +47,7 @@ import java.util.List;
  *
  * <p>Keys: BACK goes to the source while a CEC source on the port gives the picture (stock xhplayer
  * InputActivity.dispatchKeyEvent: hasSignal and isCEC, the same on the Z9X and the HB; the hint "HOME leaves" once per
- * visit where stock shows it, res bool tvinput_back_hint: stock gates it with ro.vendor.xgimi.system.isatv), else BACK
+ * visit where stock shows it, {@link #PROP_BACK_HINT}: stock gates it with ro.vendor.xgimi.system.isatv), else BACK
  * leaves at the UP of a press the viewer saw, also when the source did not take it, unless the HDMI option "Back leaves
  * the input" is off (BackKey, Prefs.BACK_LEAVES: then only HOME leaves); MENU opens the source list; INFO (or OK
  * when no CEC device consumes it) shows the banner; OK on an asleep CEC source wakes it (deviceSelect, CEC control
@@ -90,6 +91,8 @@ public class PassthroughActivity extends Activity {
     /** "Turning on…" after OK woke a device, until a picture or this long. */
     private static final long WAKE_MS = 15000;
     private static final int MAX_RETRIES = 3;
+    /** The image says whether BACK, which goes to a CEC source, first shows its one-time hint (README.md). */
+    private static final String PROP_BACK_HINT = "ro.lumen.tvinput.back_hint";
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     /** Uptime until which the automatic banner keeps quiet (a Source key switch), 0 = never. Main thread. */
@@ -603,7 +606,7 @@ public class PassthroughActivity extends Activity {
                             mBack.down(event.getDownTime(), event.getRepeatCount());
                         }
                         if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0 && !mBackHintShown
-                                && getResources().getBoolean(R.bool.tvinput_back_hint)) {
+                                && SystemProperties.getBoolean(PROP_BACK_HINT, false)) {
                             mBackHintShown = true;
                             Toast.makeText(this, R.string.back_key_guide, Toast.LENGTH_LONG).show();
                         }

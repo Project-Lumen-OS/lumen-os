@@ -1562,13 +1562,6 @@ public final class ProjectorTest {
         return f.getParentFile().getName().startsWith("values") && f.getName().endsWith(".xml") ? Check.strings(f) : Check.read(f);
     }
 
-    /** The module lines of an app recipe (*.layers), in order. */
-    static java.util.List<String> moduleLines(String recipe) {
-        java.util.List<String> m = new java.util.ArrayList<>();
-        for (String l : recipe.split("\n")) if (l.startsWith("module ")) m.add(l.trim());
-        return m;
-    }
-
     /**
      * The autofocus card on the MT9681 app (2026-12-09): the vendor's focus callback from the app's start, one sink for
      * the wall colour messages and the card, the core card through X50AfCard, the recipe carrying the core files.
@@ -1980,7 +1973,7 @@ public final class ProjectorTest {
                 "apps/LumenFlasher/src/org/lumen/flasher/TvFocus.java", "apps/LumenTvInput/src/org/lumen/tvinput/TvFocus.java"}) {
             ok(other + ": gone, the app uses lumen-ui", !new File(gsi, other).exists());
         }
-        // the X50 TV input is the one HDMI input app (vendors/xgimi/platforms/mt9681/app/LumenTvInput.layers): no X50 copy and no
+        // the X50 TV input is the one HDMI input app (apps/tvinput): no X50 copy and no
         // source picker, the inputs come from the Source key card (lumen-source) that the viewer and the SOURCE fallback open
         File zp = new File(gsi, "apps/tvinput/src/org/lumen/tvinput/InputPickerActivity.java");
         ok("no source picker: no X50 copy of the app, none in the base", !new File(gsi, "apps/LumenTvInput").exists() && !zp.exists());
@@ -1992,16 +1985,6 @@ public final class ProjectorTest {
         ok("SOURCE without the Google TV panel: the Source card", ops.endsWith("        openSourceOverlay(c);"));
         String pt = read(new File(gsi, "apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java"));
         ok("MENU in the viewer: the Source card", countCode(pt, "HdmiInputs.openSourceOverlay(this);") == 1);
-        File rcp = new File(gsi, "vendors/xgimi/platforms/mt9681/app/LumenTvInput.layers");
-        if (rcp.isFile()) {
-            String rc = read(rcp);
-            // the shared modules come from apps/tvinput/app.modules, the fragment the base recipe takes too
-            String inc = "\ninclude   apps/tvinput/app.modules\n";
-            String base = read(new File(gsi, "apps/tvinput/app.layers"));
-            ok("LumenTvInput recipe: the base app with the base recipe's modules only (apps/tvinput/app.modules)",
-                    rc.contains("\nbase      apps/tvinput\n") && rc.contains(inc) && base.contains(inc)
-                    && moduleLines(rc).isEmpty() && moduleLines(base).isEmpty());
-        }
         String mf = read(new File(app, "AndroidManifest.xml"));
         ok("manifest package", mf.contains("package=\"org.lumen.x50.projector\""));
         ok("not org.lumen.projector", !mf.contains("package=\"org.lumen.projector\""));

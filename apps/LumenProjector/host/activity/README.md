@@ -167,7 +167,7 @@ t17 (the design notes): sound modes = the X50 tree list in its order (3 labelled
 translation), no power-on AF / AF-when-moved rows (allow list 67), the speaker-mode key 64 only says "not available",
 the focus key over the manual focus overlay only closes it (stock FocusAdjust), the Home picture tile opens on the
 picture mode row. The source picker of org.lumen.tvinput got the TvFocus look through an X50 layer of its own (gone
-since: the X50 build is apps/tvinput as it is, vendors/xgimi/platforms/mt9681/app/LumenTvInput.layers; ProjectorTest holds it).
+since: every model has the one build of apps/tvinput).
 
 t18 (the design notes B5, approved): the placement row is a list page of the stock projection radios in
 the tree order Auto, desk, ceiling. Auto sends MotionDetection 8 setAutoReverse(true) (the only sender of true,

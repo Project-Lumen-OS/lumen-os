@@ -9,8 +9,6 @@ Miracast	LumenMiracast	g0111
 Setup	LumenSetup	g0111
 Store	LumenStore	g0111
 TvInput	LumenTvInput	g0082
-TvInputHb	LumenTvInput	g0130
-TvInputMt	LumenTvInput	g0111
 Updater	LumenUpdater	g0111
 UpdaterLegacy	LumenUpdater	g0082
 UpdaterPlay	LumenUpdater	g0058

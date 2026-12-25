@@ -1,11 +1,17 @@
-# Recipe of the HDMI input app (org.lumen.tvinput, APK name LumenTvInput) for every model without its own one
-# : the shared modules (app.modules), then the app. The
-# HB and X50 builds (the HB line's app/LumenTvInput.layers, vendors/<vendor>/platforms/mt9681/app/LumenTvInput.layers) are this app
-# with their model data on top (apps/tvinput/README.md).
+# Recipe of the HDMI input app (org.lumen.tvinput, APK name LumenTvInput), one APK for every model: the shared modules,
+# then the app. What differs between images is a property of the image (README.md).
 app       LumenTvInput
-include   apps/tvinput/app.modules
+# the theme of every Lumen screen
+module    lumen-ui
+# the Lumen icon set: the Back key of the automatic switch tip (PlugTipWindow)
+module    lumen-icons
+# the projector app that shows the Source card and the messages (ProjectorApp); LegacyPrefs: the input settings file of
+# images before the round 2 rename moves to its new name at the first start
+module    lumen-system
+# the one rule which HDMI-CEC device is a game console, and which one (the glyph and the label of an input)
+file      apps/core/lumen-hdmiports/src/org/lumen/hdmiports/GameDevice.java src/org/lumen/hdmiports/GameDevice.java
 top       apps/tvinput
 # Above every number that this package went out with (image-plan/published/codes.tsv): Android refuses a lower one.
-version   112 1.0.9
-# never part of an app tree: build output, APKs, notes, the recipes
-skip      build/ test/ *.apk CHANGES*.md README*.md .DS_Store BUILD_VERSION app.layers app.modules
+version   113 1.0.13
+# never part of an app tree: build output, APKs, notes, the recipe
+skip      build/ test/ *.apk CHANGES*.md README*.md .DS_Store app.layers

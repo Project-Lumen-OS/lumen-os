@@ -57,3 +57,6 @@ ro.lumen.hb.c2foundation=1
 # its init triggers also need ro.gsid.image_running=1, so a normal boot never starts it; 0 here turns it off
 # (the Setup row and the Updater hand-over read it too)
 ro.lumen.dsu_install=1
+# the HDMI input app's one-time "BACK controls the device, HOME leaves" hint stays on: tested on the HB 2026-11-03; stock
+# gates it with ro.vendor.xgimi.system.isatv (the HB value is not read yet)
+ro.lumen.tvinput.back_hint=true

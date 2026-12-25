@@ -54,3 +54,6 @@ ro.lumen.gms=0
 # t10: MediaTek's VNDK libstagefright_foundation.so over the GSI copy in /apex/com.android.vndk.v33/lib (lumen_media.rc),
 # so the vendor codec2 plugin libcodec2.MTK.so loads: c2.mtk.* decoders and IInterTunnel (HDMI sideband)
 ro.lumen.hb.c2foundation=1
+# the HDMI input app's one-time "BACK controls the device, HOME leaves" hint stays on: tested on the HB 2026-11-03; stock
+# gates it with ro.vendor.xgimi.system.isatv (the HB value is not read yet)
+ro.lumen.tvinput.back_hint=true

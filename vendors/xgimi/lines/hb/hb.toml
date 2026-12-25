@@ -45,12 +45,11 @@ hal_unbanned = 'vendors/xgimi/hal/aidl-gmpf:devices/g0130/research/unbanned_lume
 #      plus research/allowed_lumeninfo.tsv, some more read-only getters)
 # 2026-11-04 OTA: LumenUpdater (org.lumen.updater, the shared recipe vendors/xgimi/lines/hb/app/LumenUpdater.layers),
 #   /system/app/LumenUpdater, the HB platform key
-# 2026-11-04 1.0.8-beta3: LumenTvInput (org.lumen.tvinput, the recipe vendors/xgimi/lines/hb/app/LumenTvInput.layers on
-#   apps/tvinput: boot source choice on power-on and every wake, BACK to the CEC source), the HB platform key; the
+# 2026-11-04 1.0.8-beta3: LumenTvInput (org.lumen.tvinput, apps/tvinput: boot source choice on power-on and every wake, BACK to the CEC source), the HB platform key; the
 #   image puts it where the pinned LumenTvInput was (/system/app/LumenTvInput, same package, data kept)
 # 2026-11-04 1.0.8-beta5: LumenSetup built from apps/setup with the HB platform key (the statistics switch on its last
 #   page) in place of the pinned devices/g0082/pins copy; same package org.lumen.setup and versionCode 108
-# 1.0.10-beta1: LumenSetup (org.lumen.setup, the recipe vendors/xgimi/lines/hb/app/LumenSetup.layers on apps/setup: the
+# 1.0.10-beta1: LumenSetup (org.lumen.setup, apps/setup: the
 #   DSU-try offer "Install Lumen OS on this projector") in place of the LumenSetup build, same image path and package
 #   (2026-11-18: the offer is shared by every model, LumenSetup is the plain shared app under its HB APK name);
 #   LumenDsuInstall (org.lumen.dsuinstall, apps/live-installer: the install from a DSU try into the inactive slot),

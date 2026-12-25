@@ -11,10 +11,6 @@ tools/devices/check_device_signers.py	tools/play6/check_signers.py	51a5b36a5b5f2
 # recipe vendors/xgimi/lines/hb/app/LumenProjector.layers, its manifest the core one plus the patch
 # vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff (image-plan/README-apps.md: a core change under a
 # patched line is red until reviewed). No app fork rows are left.
-# LumenTvInput (2026-11-04): the HDMI input app of the HB is built from apps/tvinput through vendors/xgimi/lines/hb/app/LumenTvInput.layers
-# 2026-11-04 (Z9X 1.0.8): the boot source choice and BACK to the CEC source moved into the shared app itself; the HB keeps only its switch file
-# (2026-12-02: vendors/xgimi/lines/hb/apps/tvinput/res/values/bools.xml -> vendors/xgimi/lines/hb/apps/tvinput, the model data layer of apps/tvinput)
-vendors/xgimi/lines/hb/apps/tvinput/res/values/bools.xml	apps/tvinput/res/values/bools.xml	74df754d0d28bfa7d81c28364231d6ab53f2718ce5d128a68e71bad576376600	fork: tvinput_back_hint true (the HB keeps the tested one-time BACK hint; the Z9X has it off as its stock)
 # the updater: no fork rows since 2026-11-13, it is the one updater app apps/updater (the shared module apps/core/lumen-updater,
 # the neutral target apps/updater/target.spec; vendors/xgimi/lines/hb/app/LumenUpdater.layers, a byte copy, design decision).
 # 1.0.10-beta1 (LumenDsuInstall): the updater does no update work during a DSU try and hands over to the install screen

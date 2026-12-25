@@ -9,10 +9,7 @@
 # names its layers (the mt9681 platform's app/LumenEyeGuard.layers: apps/eyeguard on vendors/<vendor>/apps/eyeguard).
 LumenHome	apps/home
 LumenSetup	apps/setup
-# the HB build of the same app keeps its own APK name (vendors/xgimi/lines/hb/app/LumenSetup.layers, no HB layer since 2026-11-18)
-# the HDMI input app of every model (2026-12-02: one folder by function; the HB and X50 builds keep their APK
-# names, their model data and versions are in their recipes vendors/xgimi/lines/hb/app/LumenTvInput.layers and
-# vendors/xgimi/platforms/mt9681/app/LumenTvInput.layers)
+# the HDMI input app of every model
 LumenTvInput	apps/tvinput
 LumenAirPlay	apps/airplay
 LumenProjector	apps/LumenProjector/core
