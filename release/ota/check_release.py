@@ -9,7 +9,7 @@ Uses the GitHub CLI ($GH, else gh on PATH; logged in) on the repo of devices/<co
 of these:
   - the release marked Latest is a pre-release or a draft. Which model's release it is does not matter
     (2026-12-10: every model has its own stable channel, none is special, and nothing new reads the flag; no tool
-    moves it: publish.sh and kt promote send make_latest=false). Its one reader left is the Z9X images up to 1.0.7,
+    moves it: publish.sh and stable.py send make_latest=false). Its one reader left is the Z9X images up to 1.0.7,
     which read releases/latest/download/update-public-nogms.json: when the Latest release carries that file (and
     its .sig), they must verify with installer/certs/ota.x509.pem and be the Z9X's (device z9x, channel
     public-nogms); a Latest release without it is a note (those old images are then offered nothing);
@@ -20,12 +20,12 @@ of these:
     than x.y.z or x.y.z-betaN (a beta the owner promoted to stable keeps its version), or lists a package or
     side-car that is not an asset of z9x-<version> with the manifest's size; the update-public-nogms.json on Latest
     (when it carries one) not byte-identical to the stable one on z9x (images up to 1.0.7 and from 1.0.8 must be
-    offered the same: kt promote refreshes that copy); a z9x-<x.y.z> release that is a draft;
+    offered the same: stable.py refreshes that copy); a z9x-<x.y.z> release that is a draft;
   - the Z9X beta channel (the updater's Beta updates switch reads both manifests on z9x and offers the higher
     version): a z9x-<x.y.z>-betaN release that is a draft (a normal release is a beta promoted to stable);
   - a release of the device (the manifest tag, or <package_tag> of any version) that is a draft, the manifest tag
     when it is not a pre-release (a version release is a normal release once it is the device's stable: HB 1.0.8,
-    2026-11-05, and every beta kt promote turned into a stable), or one that carries an asset named update-stable*,
+    2026-11-05, and every beta stable.py turned into a stable), or one that carries an asset named update-stable*,
     update-public* (the Z9X manifests);
   - on the manifest tag: an asset other than update-<channel>.json and .sig of a registry channel, a manifest
     without its .sig, one that fails verify_manifest.check with devices/<codename>/certs/ota.x509.pem (device and
@@ -142,7 +142,7 @@ def audit(dev, gh, errs, notes):
         mine = {t: r for t, r in rels.items() if t == c["manifest_tag"] or ptag.fullmatch(t)}
         for t, r in sorted(mine.items()):
             # the manifest tag is always a published pre-release; a version release (package_tag) is a normal
-            # release once it is the device's stable (HB 1.0.8, 2026-11-05; kt promote), never a draft
+            # release once it is the device's stable (HB 1.0.8, 2026-11-05; stable.py), never a draft
             if r.get("draft") or (t == c["manifest_tag"] and not r.get("prerelease")):
                 errs.append("%s: prerelease %s, draft %s (%s)" % (t, r.get("prerelease"), r.get("draft"),
                             "the manifest tag of %s is always a published pre-release" % dev["name"]
@@ -301,7 +301,7 @@ def installer_manifest(dev, mine, mf, errs, notes):
 def z9x_channel(dev, gh, rels, latest, tmp, errs, notes):
     """The Z9X update channel z9x: a published pre-release with update-public-nogms.json and its .sig, and the beta
     channel's update-public-beta.json and its .sig when a beta is published; each manifest's packages are assets of
-    z9x-<version> (a beta's version may carry -betaN: a pre-release, or a normal release once kt promote made it
+    z9x-<version> (a beta's version may carry -betaN: a pre-release, or a normal release once stable.py made it
     the Z9X's stable); a Latest release that carries update-public-nogms.json carries the stable manifest bytes."""
     for t, r in sorted(rels.items()):
         if (Z9X_PKG_TAG.fullmatch(t) or Z9X_BETA_PKG_TAG.fullmatch(t)) and r.get("draft"):

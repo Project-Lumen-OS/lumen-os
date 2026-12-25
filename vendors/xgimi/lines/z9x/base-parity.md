@@ -71,7 +71,7 @@ removed 212, changed 98, added 124, re-signed rows 154; own APKs 15, prebuilt 1,
   the APK): the recipe drops both folders as the 1.1.0 images do (`tools/base_patch/README.md`). The first trial image
   had them (+8 rows); this one has not.
 
-## Open before a Z9X beta from this recipe (a beta to stable is the maintainer's call, kt promote)
+## Open before a Z9X beta from this recipe (a beta to stable is the maintainer's call, stable.py)
 
 1. system_ext's adb rows: write `ro.adb.secure=1` and `persist.sys.usb.config=none` there too (z9x_prop.txt), so no
    partition carries an open default even though product's rows are in force (the same for RS 20, X50, KD11CN).
