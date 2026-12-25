@@ -37,8 +37,6 @@ earc-pcm            src/org/lumen/projector/cec/EarcPcm.java
 hdmi-core-caps      src/org/lumen/projector/cec/HdmiCoreCaps.java
 # what Lumen Home asks about the projector (the battery, the tiles to hide): the models whose Home needs it, the Play 6 and the HB
 device-state        src/org/lumen/projector/device/
-# the Play 6 CEC wake: the framework's Turn on with an HDMI device ends the lamp-only standby (no STR, no PM51)
-cec-framework-wake  src/org/lumen/projector/cec/CecFrameworkWake.java
 # the Play 6 ambient light and magnetic lens mode pages, and the light level they borrow (the family's Hal.lampLevel)
 ambient-light       src/org/lumen/projector/ambient/
 lens-mode           src/org/lumen/projector/lens/LensMode.java

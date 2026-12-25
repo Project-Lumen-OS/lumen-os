@@ -9,6 +9,8 @@ import android.media.tv.TvInputManager;
 import android.text.TextUtils;
 import android.util.Log;
 
+import org.lumen.cec.WakeRules;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -40,8 +42,7 @@ final class CecDevices {
         }
 
         boolean isSource() {
-            return type == HdmiDeviceInfo.DEVICE_PLAYBACK || type == HdmiDeviceInfo.DEVICE_TUNER
-                    || type == HdmiDeviceInfo.DEVICE_RECORDER;
+            return WakeRules.isSource(type);
         }
 
         boolean isAudioSystem() {

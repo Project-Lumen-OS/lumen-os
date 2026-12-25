@@ -6,7 +6,7 @@ import android.content.Context;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.audio.PeqEngine;
 import org.lumen.projector.cec.CecPage;
-import org.lumen.projector.cec.CecPolicyDriver;
+import org.lumen.projector.cec.CecSwitches;
 import org.lumen.projector.ui.Page;
 
 /**
@@ -49,17 +49,7 @@ public final class GmpfMenuPages implements MenuController.Pages {
     }
 
     private Page cec() {
-        if (cec == null) {
-            cec = CecPage.build(app, new CecPage.Host() {
-                @Override public void refreshPage(Page p) { menu.refreshPage(p); }
-
-                @Override public void closeThen(Runnable r) { menu.closeThen(r); }
-
-                @Override public void openHdmiOptions() { menu.showHdmiPage(); }
-
-                @Override public boolean setupDone(String what) { return menu.setupDone(what); }
-            }, new CecPolicyDriver());
-        }
+        if (cec == null) cec = CecPage.of(app, menu, new CecSwitches());
         return cec;
     }
 

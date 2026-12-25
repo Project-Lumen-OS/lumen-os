@@ -19,9 +19,6 @@ public interface CecDriver {
     /** The thread of every read and write (binder, provider and vendor HAL calls), one task at a time, in order. */
     Executor worker();
 
-    /** Once, when the page is built. */
-    void install(Context app);
-
     /** HDMI-CEC on; null = unknown (no CEC service). */
     Boolean masterOn(Context c);
 

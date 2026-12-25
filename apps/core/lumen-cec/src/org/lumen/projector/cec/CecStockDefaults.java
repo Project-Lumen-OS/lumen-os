@@ -40,6 +40,22 @@ public final class CecStockDefaults {
         try {
             table = CecDefaults.parse(asset(c, CecDefaults.ASSET));
             device = device(c);
+        } catch (Throwable t) {
+            Log.w(TAG, "stock defaults: " + t);
+        }
+        applyOnce(c, table, device);
+    }
+
+    /** {@code table} null = it could not be read, {@code device} null = the menu profile could not. */
+    static void applyOnce(Context c, CecDefaults table, String device) {
+        if (table != null && device != null) resetOnce(c, table, device);
+        allOnOnce(c, table);
+        if (table != null) stockAgainOnce(c, table, device);
+    }
+
+    /** The reset lines of the device, once per version of the table. */
+    private static void resetOnce(Context c, CecDefaults table, String device) {
+        try {
             SharedPreferences p = CecSettings.prefs(c);
             if (p.getInt(K_DONE, 0) < CecDefaults.VERSION) {
                 List<String> log = new ArrayList<>();
@@ -50,12 +66,10 @@ public final class CecStockDefaults {
         } catch (Throwable t) {
             Log.w(TAG, "stock defaults: " + t);
         }
-        allOnOnce(c, table);
-        stockAgainOnce(c, table, device);
     }
 
     /** The maintainer's all-ON step (CecDefaults.allOnOnce), once per unit, flag {@value #K_ALL_ON}. Never throws. */
-    static void allOnOnce(Context c, CecDefaults table) {
+    private static void allOnOnce(Context c, CecDefaults table) {
         try {
             List<String> log = new ArrayList<>();
             CecDefaults.allOnOnce(new FrameworkRows(c), table == null ? CecDefaults.ALL_ON : table.allOn(), log);
@@ -66,8 +80,7 @@ public final class CecStockDefaults {
     }
 
     /** An owner value taken back to stock (CecDefaults.stockAgainOnce), once per unit, flag {@value #K_STOCK_AGAIN}. */
-    static void stockAgainOnce(Context c, CecDefaults table, String device) {
-        if (table == null) return;
+    private static void stockAgainOnce(Context c, CecDefaults table, String device) {
         try {
             SharedPreferences p = CecSettings.prefs(c);
             if (p.getBoolean(K_STOCK_AGAIN, false)) return;
@@ -152,7 +165,7 @@ public final class CecStockDefaults {
         }
     }
 
-    /** The two switches through CecSettings (HdmiControlManager), the power policy's held wake through its pref. */
+    /** The two switches through CecSettings (HdmiControlManager); a power off holds the wake off through CecVendorWake. */
     private static final class FrameworkUnit implements CecDefaults.Unit {
         private final Context c;
 
@@ -167,11 +180,11 @@ public final class CecStockDefaults {
         }
 
         @Override public boolean heldOff(CecSetting s) {
-            return s == CecSetting.TV_WAKE_ON_ONE_TOUCH_PLAY && CecSettings.restoreOtpPending(c);
+            return s == CecSetting.TV_WAKE_ON_ONE_TOUCH_PLAY && CecVendorWake.switchHeld(c);
         }
 
         @Override public void dropHold(CecSetting s) {
-            if (s == CecSetting.TV_WAKE_ON_ONE_TOUCH_PLAY) CecSettings.setRestoreOtpPending(c, false);
+            if (s == CecSetting.TV_WAKE_ON_ONE_TOUCH_PLAY) CecVendorWake.holdSwitch(c, false);
         }
 
         @Override public boolean userChose(CecRow row) { return CecSettings.userChose(c, row); }

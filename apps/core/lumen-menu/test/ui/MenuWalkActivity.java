@@ -312,10 +312,9 @@ public class MenuWalkActivity extends Activity {
     private MenuController.Pages realPages(ProjectorFeatures dev) {
         try {
             Class<?> pageK = Class.forName("org.lumen.projector.cec.CecPage");
-            Class<?> hostK = Class.forName("org.lumen.projector.cec.CecPage$Host");
             Class<?> driverK = null, rowK = null;
             for (java.lang.reflect.Method m : pageK.getDeclaredMethods()) {
-                if (m.getName().equals("build")) driverK = m.getParameterTypes()[2];
+                if (m.getName().equals("of")) driverK = m.getParameterTypes()[2];
             }
             rowK = Class.forName("org.lumen.cec.CecRow");
             final Object all = EnumSet.allOf((Class) rowK);
@@ -327,25 +326,12 @@ public class MenuWalkActivity extends Activity {
                 if (r == long.class) return 0L;
                 return null;
             });
-            Object host = Proxy.newProxyInstance(getClassLoader(), new Class<?>[]{hostK}, (p, m, a) -> {
-                switch (m.getName()) {
-                    case "openHdmiOptions": menu.showHdmiPage(); return null;
-                    case "setupDone": return true;
-                    case "closeThen": ((Runnable) a[0]).run(); return null;
-                    case "refreshPage":
-                        java.lang.reflect.Method rp = MenuController.class.getDeclaredMethod("refreshPage", Page.class);
-                        rp.setAccessible(true);
-                        rp.invoke(menu, a[0]);
-                        return null;
-                    default: return null;
-                }
-            });
-            java.lang.reflect.Method build = pageK.getMethod("build", android.content.Context.class, hostK, driverK);
+            java.lang.reflect.Method build = pageK.getMethod("of", android.content.Context.class, MenuController.class, driverK);
             Page[] cec = new Page[1];
             return (id, m) -> {
                 if (id != FeatureId.SETTINGS_CEC) return null;
                 try {
-                    if (cec[0] == null) cec[0] = (Page) build.invoke(null, getApplicationContext(), host, driver);
+                    if (cec[0] == null) cec[0] = (Page) build.invoke(null, getApplicationContext(), m, driver);
                 } catch (Throwable t) {
                     android.util.Log.w("MenuWalk", "cec page: " + t);
                 }

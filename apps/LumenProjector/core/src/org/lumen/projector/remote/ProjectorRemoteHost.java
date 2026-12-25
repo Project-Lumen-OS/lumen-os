@@ -4,7 +4,7 @@ package org.lumen.projector.remote;
 import android.content.Context;
 
 import org.lumen.projector.ak.AkOverlay;
-import org.lumen.projector.Family;
+import org.lumen.projector.cec.HdmiWake;
 import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.power.WakeCurtain;
@@ -32,7 +32,7 @@ public final class ProjectorRemoteHost implements RemoteHost {
 
     @Override public int promptGate(Context app, boolean bondedCase) {
         if (inStandby()) return SKIP;
-        if (bondedCase && Family.cecWakeActive()) return SKIP;    // woken by an HDMI device: the user may only watch
+        if (bondedCase && HdmiWake.active()) return SKIP;    // woken by an HDMI device: the user may only watch
         if (AkOverlay.isActive() || WakeCurtain.isShowing() || EyeGuard.isActive()) return LATER;
         return FREE;
     }

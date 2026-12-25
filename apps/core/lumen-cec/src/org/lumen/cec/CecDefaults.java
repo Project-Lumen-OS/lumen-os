@@ -183,7 +183,7 @@ public final class CecDefaults {
         /** False when the framework refused it. */
         boolean set(CecSetting s, boolean on);
 
-        /** The power policy switched it off for a while and will turn it on again (CecPolicy's guarded sleeps). */
+        /** A power off switched it off for a while and the next start turns it on again (CecVendorWake). */
         boolean heldOff(CecSetting s);
 
         /** That later switch-on is not wanted any more. */

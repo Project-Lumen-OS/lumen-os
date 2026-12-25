@@ -5,94 +5,216 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.hardware.hdmi.HdmiControlManager;
-import android.os.Handler;
-import android.os.HandlerThread;
 import android.util.Log;
 
 import org.lumen.cec.CecWakeFlag;
+import org.lumen.projector.SafeHandler;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * The vendor's own wake flag (org.lumen.cec.CecWakeFlag through {@link CecSettings}) in a projector app without
- * CecPolicy (Play 6, the X50 line), on its own thread. CecPolicy (Z9X, RS 20, HB) runs the same CecSettings steps
- * (startVendorWake, holdVendorWakeOff) on its worker.
+ * The owner of the vendor's own "turn on with an HDMI device" flag ({@link CecWakeFlag}) on every projector: its start, its retry
+ * and its power off, all on the thread "lumen-cec", which the HDMI-CEC page and {@link StandbyToDevices} share.
  * <ul>
- *   <li>A real power off (ACTION_SHUTDOWN; ShutdownThread waits for the receiver, which runs here) holds the flag off:
- *       no HDMI-CEC cold start (decision PLAN Q13).</li>
- *   <li>The start puts it back after a power off, retried every {@link #RETRY_MS} while the vendor service is not up
- *       (at most {@link #RETRIES} times) and again at every {@link #again} (a HAL reconnect).</li>
- *   <li>{@link Writer#FRAMEWORK}: no Lumen HDMI-CEC page, so the flag follows the framework's two switches (Android
- *       TV settings) at every start and at every change of the HDMI-CEC switch (the framework's listener). The
- *       framework has no listener for "turn on with an HDMI device" (tv_wake_on_one_touch_play), so a change of that
- *       one reaches the flag at the next start.</li>
+ *   <li><b>Start</b>: what a power off switched off comes back, and the flag gets its value, as the stock TV service writes its
+ *       stored one. Tried again every {@value #RETRY_MS} ms while the vendor or HdmiControlService is not up, at most
+ *       {@value #RETRIES} times, and at every {@link #again}.</li>
+ *   <li><b>While the projector runs</b> the flag follows the two switches of Android ({@link Writer#SWITCHES}), or the page of the
+ *       family writes it itself ({@link Writer#PAGE}).</li>
+ *   <li><b>A real power off</b> (ACTION_SHUTDOWN, ShutdownThread waits for the receiver): no HDMI-CEC cold start. Android's switch
+ *       "turn on with an HDMI device" goes off, because the vendor's HDMI-CEC HAL arms a wake of its own from it, then the flag.
+ *       A mark on disk names each of the two until the next start has given it back.</li>
  * </ul>
  */
 public final class CecVendorWake {
-    private static final String TAG = "CecWake";
+    private static final String TAG = "LumenCec";
     static final long RETRY_MS = 2_000;
     static final int RETRIES = 60;
 
+    /** A power off switched Android's "turn on with an HDMI device" off. */
+    static final String K_SWITCH_HELD = "cec_restore_otp_after_poweroff";
+    /** A power off wrote the vendor's flag off. */
+    static final String K_FLAG_HELD = "cec_vendor_wake_held";
+    /** The flag before that power off, 1 / 0 ({@link Writer#PAGE}); -1 or absent = unknown. */
+    static final String K_FLAG_KEPT = "cec_vendor_wake_kept";
+
     /** Who writes the flag while the projector runs. */
     public enum Writer {
-        /** The family's HDMI-CEC page driver itself (the X50 line's stock sequences): only the power-off hold here. */
+        /** The HDMI-CEC page of the family, with the stock sequences (MT9681): only the power off and the start after it are here. */
         PAGE,
-        /** Nobody in Lumen (Play 6: no Lumen HDMI-CEC page): it follows the framework's switches. */
-        FRAMEWORK
+        /** The two switches of Android, whoever changes them: the page of Lumen, the settings of Android TV. */
+        SWITCHES
     }
 
-    private static Context sApp;
-    private static Handler sWorker;
-    private static volatile boolean sShutdown;
-    /** Worker thread only: the start step went through; its tries so far. */
-    private static boolean sStarted;
+    private static SafeHandler sWorker;
+    private static volatile Context sApp;
+    private static volatile CecWakeFlag.Vendor sVendor;
+    private static volatile Writer sWriter;
+    private static volatile boolean sPowerOff;
+    // lumen-cec
+    private static boolean sSettled;
     private static int sTries;
 
     private CecVendorWake() {}
 
-    /** Once at the projector app's start; nothing when the family has no flag. */
-    public static synchronized void install(Context ctx, CecWakeFlag.Vendor v, Writer w, String thread) {
-        if (sWorker != null || v == null) return;
+    /** The thread of everything that talks to HdmiControlService and to the vendor's flag. */
+    static synchronized SafeHandler worker() {
+        if (sWorker == null) sWorker = SafeHandler.newThread("lumen-cec");
+        return sWorker;
+    }
+
+    /**
+     * Once at the start of the projector app: the start runs in {@code delayMs}, {@code first} before it (null = nothing) on the same
+     * thread.
+     */
+    public static synchronized void install(Context ctx, CecWakeFlag.Vendor v, Writer w, long delayMs, Runnable first) {
+        if (sApp != null) return;
+        sVendor = v;
+        sWriter = w;
         sApp = ctx.getApplicationContext();
-        if (w == Writer.PAGE) CecSettings.usePageVendorWake(v);
-        else CecSettings.useVendorWake(v);
-        HandlerThread th = new HandlerThread(thread);
-        th.start();
-        sWorker = new Handler(th.getLooper());
         try {
-            BroadcastReceiver r = new BroadcastReceiver() {
+            sApp.registerReceiver(new BroadcastReceiver() {
                 @Override public void onReceive(Context c, Intent i) {
-                    if (i == null || !Intent.ACTION_SHUTDOWN.equals(i.getAction())) return;
-                    sShutdown = true;
-                    CecSettings.holdVendorWakeOff(sApp);
+                    if (i != null && Intent.ACTION_SHUTDOWN.equals(i.getAction())) powerOff();
                 }
-            };
-            sApp.registerReceiver(r, new IntentFilter(Intent.ACTION_SHUTDOWN), null, sWorker, Context.RECEIVER_EXPORTED);
+            }, new IntentFilter(Intent.ACTION_SHUTDOWN), null, worker(), Context.RECEIVER_EXPORTED);
         } catch (Throwable t) {
             Log.w(TAG, "shutdown receiver: " + t);
         }
-        if (w == Writer.FRAMEWORK) {
-            try {
-                HdmiControlManager m = sApp.getSystemService(HdmiControlManager.class);
-                if (m != null) m.addHdmiCecEnabledChangeListener(sWorker::post, name -> {
-                    if (!sShutdown) CecSettings.followVendor(sApp, "HDMI-CEC switch changed");
-                });
-            } catch (Throwable t) {
-                Log.w(TAG, "HDMI-CEC switch listener: " + t);
-            }
-        }
-        sWorker.post(CecVendorWake::start);
+        worker().postDelayed(() -> start(first), delayMs);
     }
 
-    /** A HAL reconnect: the start step again (it writes nothing more once it went through). */
+    /** The vendor is back, or the screen went off or on: a start that has not gone through is tried again. Any thread. */
     public static void again() {
-        Handler h = sWorker;
-        if (h != null) h.post(CecVendorWake::start);
+        worker().post(CecVendorWake::settle);
     }
 
-    private static void start() {
-        if (sShutdown || sStarted) return;
-        boolean done = CecSettings.startVendorWake(sApp, "start, the framework's HDMI-CEC switches");
-        if (done) sStarted = true;
-        else if (sTries++ < RETRIES) sWorker.postDelayed(CecVendorWake::start, RETRY_MS);
+    // =================================================================== lumen-cec
+
+    private static void start(Runnable first) {
+        try {
+            if (first != null) first.run();
+        } catch (Throwable t) {
+            Log.w(TAG, "before the start: " + t);
+        }
+        CecSettings.forgetRemoved(sApp);
+        if (sWriter == Writer.SWITCHES) listen();
+        tryStart();
+        Log.i(TAG, "start: HDMI-CEC " + CecSettings.masterOn(sApp) + ", turn on with a device " + CecSettings.wakeOn(sApp)
+                + ", send standby " + CecSettings.sendStandbyOn(sApp));
+    }
+
+    private static void tryStart() {
+        if (!settle() && sTries++ < RETRIES) worker().postDelayed(CecVendorWake::tryStart, RETRY_MS);
+    }
+
+    /** What a power off held is back and the flag has its value; nothing is written once that went through. False = not yet. */
+    private static boolean settle() {
+        if (sSettled || sPowerOff || sApp == null) return true;
+        try {
+            boolean back = !switchHeld(sApp) || CecSettings.setWake(sApp, true);
+            sSettled = flagAtStart() && back;
+        } catch (Throwable t) {
+            Log.w(TAG, "start: " + t);
+        }
+        return sSettled;
+    }
+
+    private static boolean flagAtStart() {
+        CecWakeFlag.Vendor v = sVendor;
+        CecWakeFlag.Marks m = marks(sApp);
+        if (sWriter == Writer.PAGE && !m.held()) return true;
+        Boolean master = CecSettings.masterOn(sApp), wake = CecSettings.wakeOn(sApp);
+        List<String> log = new ArrayList<>();
+        boolean done = sWriter == Writer.PAGE ? CecWakeFlag.releaseKept(v, m, master, wake, log)
+                : CecWakeFlag.atStart(v, m, master, wake, "start of the projector app", log);
+        log(log);
+        return done;
+    }
+
+    /** The switch HDMI-CEC has a listener in Android 14, "turn on with an HDMI device" has none: that one waits for the next start. */
+    private static void listen() {
+        try {
+            HdmiControlManager m = CecSettings.hm(sApp);
+            if (m != null) m.addHdmiCecEnabledChangeListener(worker()::post, name -> {
+                if (sPowerOff) return;
+                List<String> log = new ArrayList<>();
+                CecWakeFlag.catchUp(sVendor, CecSettings.masterOn(sApp), CecSettings.wakeOn(sApp), "HDMI-CEC switched elsewhere", log);
+                log(log);
+            });
+        } catch (Throwable t) {
+            Log.w(TAG, "HDMI-CEC listener: " + t);
+        }
+    }
+
+    private static void powerOff() {
+        sPowerOff = true;
+        try {
+            if (Boolean.TRUE.equals(CecSettings.wakeOn(sApp))) {
+                holdSwitch(sApp, true);                            // before the write: a power cut between the two loses nothing
+                if (!CecSettings.writeWake(sApp, false)) holdSwitch(sApp, false);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "power off, the switch: " + t);
+        }
+        List<String> log = new ArrayList<>();
+        if (sWriter == Writer.PAGE) CecWakeFlag.holdOffKeeping(sVendor, marks(sApp), log);
+        else CecWakeFlag.holdOff(sVendor, marks(sApp), log);
+        log(log);
+    }
+
+    /** After a write of either switch by this app: the flag follows them (stock setCEC, setDeviceAutoStart). */
+    static void follow(Context c, String why) {
+        if (sVendor == null || sWriter != Writer.SWITCHES) return;
+        List<String> log = new ArrayList<>();
+        CecWakeFlag.follow(sVendor, CecSettings.masterOn(c), CecSettings.wakeOn(c), why, log);
+        log(log);
+    }
+
+    /** The source of the last resume in the words of the vendor, null = unknown. */
+    static Integer wakeSource() {
+        CecWakeFlag.Vendor v = sVendor;
+        try {
+            return v == null ? null : v.wakeSource();
+        } catch (Throwable t) {
+            Log.w(TAG, "vendor wake source: " + t);
+            return null;
+        }
+    }
+
+    // =================================================================== the marks
+
+    /** A power off switched "turn on with an HDMI device" off, and no start has given it back yet. */
+    static boolean switchHeld(Context c) { return CecSettings.prefs(c).getBoolean(K_SWITCH_HELD, false); }
+
+    static void holdSwitch(Context c, boolean held) {
+        try {
+            if (switchHeld(c) != held) CecSettings.prefs(c).edit().putBoolean(K_SWITCH_HELD, held).commit();
+        } catch (Throwable t) {
+            Log.w(TAG, "mark of the switch: " + t);
+        }
+    }
+
+    private static CecWakeFlag.Marks marks(Context c) {
+        final SharedPreferences p = CecSettings.prefs(c);
+        return new CecWakeFlag.Marks() {
+            @Override public boolean held() { return p.getBoolean(K_FLAG_HELD, false); }
+
+            @Override public void setHeld(boolean held) { p.edit().putBoolean(K_FLAG_HELD, held).commit(); }
+
+            @Override public Boolean kept() {
+                int k = p.getInt(K_FLAG_KEPT, -1);
+                return k < 0 ? null : k == 1;
+            }
+
+            @Override public void setKept(Boolean on) { p.edit().putInt(K_FLAG_KEPT, on == null ? -1 : on ? 1 : 0).commit(); }
+        };
+    }
+
+    private static void log(List<String> lines) {
+        for (String l : lines) Log.i(TAG, l);
     }
 }

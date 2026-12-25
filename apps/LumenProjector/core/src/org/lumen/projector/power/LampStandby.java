@@ -14,6 +14,7 @@ import android.view.WindowManager;
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
 import org.lumen.projector.battery.Battery;
+import org.lumen.projector.cec.CecPolicy;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 
@@ -22,9 +23,9 @@ import org.lumen.projector.ui.Panel;
  * short press of the remote power key (stock analysis 1, 4 and 9). The user saw the
  * t12 short press (Android sleep, the vendor's STR) come back only as a cold boot; until the STR test
  * passes, Android stays awake and only the lamp goes off (IGmpf 195 through power/Lamp), so any remote key
- * brings the picture back in well under a second. It has no STR gate (Play6Sleep decides STR first), no lamp watchdog, no
- * CEC and does not enter again after a start of the app; {@link StandbyState} and {@link QuietSession} are those of every
- * standby.
+ * brings the picture back in well under a second. It has no STR gate (Play6Sleep decides STR first), no lamp watchdog and
+ * does not enter again after a start of the app; {@link StandbyState}, {@link QuietSession} and what the HDMI devices hear
+ * ({@link CecPolicy}) are those of every standby.
  *
  * {@link #enter} (main thread; the wake curtain is already black after the short-press fade): every overlay
  * closed, a running sleep-timer fade ended, a running dream stopped, the screen wake lock "p6:standby"
@@ -91,7 +92,6 @@ public final class LampStandby {
     // ================================================================== enter / exit
     /** Play6Sleep.sleep: the lamp-only standby. The curtain is black already. Main thread. */
     static void enter(Context ctx, String why) {
-        try { org.lumen.projector.cec.CecFrameworkWake.onUserKey(); } catch (Throwable t) { Log.w(TAG, "cec: " + t); }
         final Context app = ctx.getApplicationContext();
         if (sApp == null) sApp = app;
         if (StandbyState.isActive()) return;
@@ -120,11 +120,12 @@ public final class LampStandby {
             if (!StandbyState.isActive()) return;
             if (!Boolean.FALSE.equals(on)) Log.w(TAG, "lamp off not confirmed (196 " + on + "): staying in standby");
         });
+        CecPolicy.onLampOnlyStandby(app, why);                       // Android stays awake and tells the HDMI devices nothing
         armDeadline();
         StandbyState.tell(app);
     }
 
-    /** An HDMI device turned the projector on over CEC (cec.CecFrameworkWake, stock parity 2026-10-21). Main thread. */
+    /** An HDMI device turned the projector on over CEC (cec.CecPolicy, stock parity 2026-10-21). Main thread. */
     public static void exitForCec(Context ctx, String why) {
         exit(ctx, why);
     }
@@ -143,6 +144,7 @@ public final class LampStandby {
             if (!Boolean.TRUE.equals(on)) Log.w(TAG, "lamp on not confirmed (196 " + on + ")");
         });
         try { TimerFade.restoreVolume(app); } catch (Throwable t) { Log.w(TAG, "volume: " + t); }
+        CecPolicy.onStandbyExit(app, why);                              // the soundbar
         org.lumen.hdmi.InputWindow.get().onStandbyEnd();                // a switch to HDMI that waited
         // stock parity 2026-10-21: "Open at power-on" (the HDMI input, if chosen)
         StandbyState.tell(app);
@@ -233,7 +235,7 @@ public final class LampStandby {
      * consumed. Main thread.
      */
     static boolean onGlobalKey(Context ctx, KeyEvent ev) {
-        try { org.lumen.projector.cec.CecFrameworkWake.onUserKey(); } catch (Throwable t) { Log.w(TAG, "cec: " + t); }
+        CecPolicy.onUserKey();
         if (sSwallowDownTime >= 0 && ev.getDownTime() == sSwallowDownTime) {
             if (ev.getAction() == KeyEvent.ACTION_UP) sSwallowDownTime = -1;
             return true;

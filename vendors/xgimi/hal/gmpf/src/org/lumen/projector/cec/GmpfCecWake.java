@@ -10,8 +10,8 @@ import org.lumen.projector.Hal;
  * GmDeviceManager.getCecWakeUpState / setCecWakeUp. The vendor HDMI-CEC HAL drops a received {@code <Standby>} while it
  * is off (HB xgimi_hdmi_cec.mt5873.so gmTvEvent, Z9X cec-service.xgimi "CEC_MESSAGE_STANDBY, wake up state false,
  * return"), and libporting PlatformSys::setCecWakeUp sets the CEC bit of the PM wakeup config (MI_PM_SetAttr) at once.
- * Called by lumen-cec CecSettings on the caller's thread (never the main thread), not queued behind the HAL thread's
- * tasks; throws when the HAL is not connected (CecWakeFlag retries or logs).
+ * Called by lumen-cec CecVendorWake on its own thread, not queued behind the HAL thread's tasks; throws when the HAL is not
+ * connected (then the start is tried again).
  */
 public final class GmpfCecWake implements CecWakeFlag.Vendor {
     public static final GmpfCecWake INSTANCE = new GmpfCecWake();

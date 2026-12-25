@@ -101,9 +101,6 @@ lineage-patches-wifi	test	network,program:curl,program:patch	lineage/patches/wif
 live-installer	simulation	room:2	apps/live-installer/test/run.sh
 live-installer-lock-mutate	mutants	-	apps/live-installer/test/lock_mutate.py
 lumen-about	test	headers,sdk	apps/core/lumen-about/test/run.sh
-lumen-cec-defaults	test	headers	apps/core/lumen-cec/test/defaults/run.sh
-lumen-cec-parity	test	-	apps/core/lumen-cec/test/parity/run.sh
-lumen-cec-wakeflag	test	-	apps/core/lumen-cec/test/wakeflag/run.sh
 lumen-contrib	test	-	apps/core/lumen-contrib/test/run.sh
 lumen-control	test	headers,sdk	apps/core/lumen-control/test/run.sh
 lumen-download	test	-	apps/core/lumen-download/test/run.sh
@@ -165,7 +162,6 @@ projector-core-afcard	test	-	apps/LumenProjector/core/test/afcard/run.sh
 projector-core-aftips	test	-	apps/LumenProjector/core/test/aftips/run.sh
 projector-core-ak	test	-	apps/LumenProjector/core/test/ak/run.sh
 projector-core-beta6	test	-	apps/LumenProjector/core/test/beta6/run.sh
-projector-core-cecwake	test	-	apps/LumenProjector/core/test/cecwake/run.sh
 projector-core-colorspace	test	-	apps/LumenProjector/core/test/colorspace/run.sh
 projector-core-dream	test	-	apps/LumenProjector/core/test/dream/run.sh
 projector-core-earc	test	-	apps/LumenProjector/core/test/earc/run.sh

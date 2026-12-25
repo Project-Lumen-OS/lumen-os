@@ -9,10 +9,6 @@ import android.os.Bundle;
 import android.util.Log;
 
 import org.lumen.cec.CecRow;
-import org.lumen.cec.CecWakeFlag;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * MODULE "cec" (Lumen OS 1.0, cec spec 3.2 CecSettings, adapted to real STR): every HDMI-CEC setting
@@ -29,16 +25,10 @@ import java.util.List;
  *   <li><b>Ours</b> (prefs {@value #PREFS}): soundbar on with the projector. The
  *       projector following the watched device when it turns off is tv_send_standby_on_sleep too (the stock
  *       switch couples them), read by lumen-hdmi SourceFollow.</li>
- *   <li><b>The vendor's own wake flag</b> (org.lumen.cec.CecWakeFlag, the family's HAL through
- *       {@link #useVendorWake}): follows the two power switches after every write of either here, as the stock
- *       settings rows write it, and at every start of the projector app ({@link #startVendorWake}); a power off
- *       holds it off until the next start. It alone arms the PM CEC wake source (cec0), as on stock; the vendor also
- *       names the source of the last wake ({@link #vendorWakeSource}). A projector whose page driver writes the flag
- *       itself (the X50 family's stock sequences) registers it with {@link #usePageVendorWake}: only the power-off
- *       hold, which keeps its value for the next start.</li>
+ *   <li><b>The vendor's own wake flag</b> is {@link CecVendorWake}'s: it hears of every write of the two power switches here.</li>
  * </ul>
  * Getters return null when the value cannot be read (CEC service missing, binder error). Every method
- * that does binder or provider work must run off the main thread (CecPolicy's worker). Never throws.
+ * that does binder or provider work must run off the main thread ({@link CecVendorWake#worker}). Never throws.
  */
 public final class CecSettings {
     private static final String TAG = "LumenCec";
@@ -47,19 +37,8 @@ public final class CecSettings {
     static final String K_AVR_ON = "cec_avr_on";
     /** Marks of removed features a unit may still have stored: dropped at the start ({@link #forgetRemoved}). */
     static final String[] K_REMOVED = {"cec_night_choice", "cec_vendor_wake_synced_v1"};
-    /** The framework OTP wake was switched off for a real power-off and is restored at the next start. */
-    static final String K_RESTORE_OTP = "cec_restore_otp_after_poweroff";
     /** + a CecRow name: the user switched that row of the page (CecStockDefaults keeps the value then). */
     static final String K_USER_ROW = "cec_user_";
-    /** A power off wrote the vendor wake flag off; the next start puts it back (CecWakeFlag.holdOff / release). */
-    static final String K_VENDOR_HELD = "cec_vendor_wake_held";
-    /** The vendor wake flag before that power off, 1 / 0 (CecWakeFlag.holdOffKeeping); -1 or absent = unknown. */
-    static final String K_VENDOR_KEPT = "cec_vendor_wake_kept";
-
-    /** The family's vendor wake flag (null = none). */
-    private static volatile CecWakeFlag.Vendor sVendor;
-    /** The family's HDMI-CEC page driver writes the flag itself (usePageVendorWake): only the power-off hold here. */
-    private static volatile boolean sVendorByPage;
 
     /** org.lumen.tvinput's HdmiStateProvider. */
     static final Uri TVINPUT_URI = Uri.parse("content://org.lumen.tvinput.hdmistate");
@@ -98,7 +77,7 @@ public final class CecSettings {
             m.setHdmiCecEnabled(on ? HdmiControlManager.HDMI_CEC_CONTROL_ENABLED
                     : HdmiControlManager.HDMI_CEC_CONTROL_DISABLED);
             Log.i(TAG, "setting: HDMI-CEC " + (on ? "on" : "off"));
-            followVendor(c, "HDMI-CEC " + (on ? "on" : "off"));
+            CecVendorWake.follow(c, "HDMI-CEC " + (on ? "on" : "off"));
             return true;
         } catch (Throwable t) {
             Log.w(TAG, "setHdmiCecEnabled: " + t);
@@ -119,13 +98,20 @@ public final class CecSettings {
     }
 
     public static boolean setWake(Context c, boolean on) {
+        if (!writeWake(c, on)) return false;
+        CecVendorWake.holdSwitch(c, false);                        // whoever sets it has the last word, a power off gives nothing back
+        return true;
+    }
+
+    /** The write alone: a power off that switches it off for a while keeps its mark. */
+    static boolean writeWake(Context c, boolean on) {
         HdmiControlManager m = hm(c);
         if (m == null) return false;
         try {
             m.setTvWakeOnOneTouchPlay(on ? HdmiControlManager.TV_WAKE_ON_ONE_TOUCH_PLAY_ENABLED
                     : HdmiControlManager.TV_WAKE_ON_ONE_TOUCH_PLAY_DISABLED);
             Log.i(TAG, "setting: turn on with an HDMI device " + (on ? "on" : "off"));
-            followVendor(c, "turn on with an HDMI device " + (on ? "on" : "off"));
+            CecVendorWake.follow(c, "turn on with an HDMI device " + (on ? "on" : "off"));
             return true;
         } catch (Throwable t) {
             // IllegalArgumentException "prohibited" = an image without the Lumen OS 1.0 RRO value
@@ -192,133 +178,6 @@ public final class CecSettings {
         }
     }
 
-    // =================================================================== the vendor wake flag (CecWakeFlag)
-
-    /** The family's vendor wake flag, once at the start of the projector app (null = none): it follows the switches. */
-    public static void useVendorWake(CecWakeFlag.Vendor v) {
-        sVendorByPage = false;
-        sVendor = v;
-    }
-
-    /**
-     * The flag of a family whose HDMI-CEC page driver reads and writes it itself (the X50 line: stock
-     * isDeviceAutoStart / setDeviceAutoStart): the switches here never write it, a power off keeps its value and holds
-     * it off, the next start writes that value back.
-     */
-    public static void usePageVendorWake(CecWakeFlag.Vendor v) {
-        sVendorByPage = true;
-        sVendor = v;
-    }
-
-    /**
-     * After a write of either power switch: the vendor flag follows them (stock setCEC / setDeviceAutoStart). True when
-     * written.
-     */
-    static boolean followVendor(Context c, String why) {
-        CecWakeFlag.Vendor v = sVendor;
-        if (v == null || sVendorByPage) return false;
-        List<String> log = new ArrayList<>();
-        boolean done = CecWakeFlag.follow(v, masterOn(c), wakeOn(c), why, log);
-        log(log);
-        return done;
-    }
-
-    /**
-     * Every start of the projector app (CecWakeFlag.atStart): the flag follows the switches, or gets its value back
-     * after a power off (the kept value where the page owns it). True when it went through (or there is nothing to
-     * write); false = the vendor service was not reachable, the caller tries again. Off the main thread.
-     */
-    public static boolean startVendorWake(Context c, String why) {
-        CecWakeFlag.Vendor v = sVendor;
-        if (v == null) return true;
-        if (sVendorByPage) return !vendorWakeHeld(c) || releaseVendorWake(c);
-        List<String> log = new ArrayList<>();
-        boolean done = false;
-        try {
-            done = CecWakeFlag.atStart(v, marks(c), masterOn(c), wakeOn(c), why, log);
-        } catch (Throwable t) {
-            Log.w(TAG, "vendor wake start: " + t);
-        }
-        log(log);
-        return done;
-    }
-
-    /**
-     * The vendor's PM wake source of the last resume (CecWakeFlag.Vendor.wakeSource), null = unknown. Off the main
-     * thread.
-     */
-    public static Integer vendorWakeSource() {
-        CecWakeFlag.Vendor v = sVendor;
-        if (v == null) return null;
-        try {
-            return v.wakeSource();
-        } catch (Throwable t) {
-            Log.w(TAG, "vendor wake source: " + t);
-            return null;
-        }
-    }
-
-    /** A real power off (ACTION_SHUTDOWN): the vendor flag off until the next start (CecWakeFlag.holdOff). */
-    public static void holdVendorWakeOff(Context c) {
-        CecWakeFlag.Vendor v = sVendor;
-        if (v == null) return;
-        List<String> log = new ArrayList<>();
-        try {
-            if (sVendorByPage) CecWakeFlag.holdOffKeeping(v, marks(c), log);
-            else CecWakeFlag.holdOff(v, marks(c), log);
-        } catch (Throwable t) {
-            Log.w(TAG, "vendor wake hold: " + t);
-        }
-        log(log);
-    }
-
-    /**
-     * The start after a power off: the vendor flag follows the switches again (CecWakeFlag.release), or gets its kept
-     * value back where the page owns it (CecWakeFlag.releaseKept). True when written.
-     */
-    public static boolean releaseVendorWake(Context c) {
-        CecWakeFlag.Vendor v = sVendor;
-        if (v == null) return false;
-        List<String> log = new ArrayList<>();
-        boolean done = false;
-        try {
-            done = sVendorByPage ? CecWakeFlag.releaseKept(v, marks(c), masterOn(c), wakeOn(c), log)
-                    : CecWakeFlag.release(v, marks(c), masterOn(c), wakeOn(c), log);
-        } catch (Throwable t) {
-            Log.w(TAG, "vendor wake release: " + t);
-        }
-        log(log);
-        return done;
-    }
-
-    /** A power off holds the vendor flag off and the release did not go through yet. */
-    public static boolean vendorWakeHeld(Context c) {
-        try {
-            return sVendor != null && marks(c).held();
-        } catch (Throwable t) {
-            return false;
-        }
-    }
-
-    private static void log(List<String> lines) {
-        for (String l : lines) Log.i(TAG, l);
-    }
-
-    private static CecWakeFlag.Marks marks(Context c) {
-        final SharedPreferences p = prefs(c);
-        return new CecWakeFlag.Marks() {
-            @Override public boolean held() { return p.getBoolean(K_VENDOR_HELD, false); }
-            @Override public void setHeld(boolean held) { p.edit().putBoolean(K_VENDOR_HELD, held).commit(); }
-            @Override public Boolean kept() {
-                int k = p.getInt(K_VENDOR_KEPT, -1);
-                return k < 0 ? null : k == 1;
-            }
-            @Override public void setKept(Boolean on) {
-                p.edit().putInt(K_VENDOR_KEPT, on == null ? -1 : on ? 1 : 0).commit();
-            }
-        };
-    }
-
     // =================================================================== our values
 
     static SharedPreferences prefs(Context c) {
@@ -367,14 +226,6 @@ public final class CecSettings {
         } catch (Throwable t) {
             Log.w(TAG, "prefs: " + t);
         }
-    }
-
-    static boolean restoreOtpPending(Context c) {
-        try { return prefs(c).getBoolean(K_RESTORE_OTP, false); } catch (Throwable t) { return false; }
-    }
-
-    static void setRestoreOtpPending(Context c, boolean v) {
-        try { prefs(c).edit().putBoolean(K_RESTORE_OTP, v).commit(); } catch (Throwable t) { Log.w(TAG, "prefs: " + t); }
     }
 
     // =================================================================== org.lumen.tvinput prefs

@@ -14,6 +14,7 @@ import org.lumen.cec.CecDriver;
 import org.lumen.cec.CecRow;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
+import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.ui.HeaderRow;
 import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
@@ -30,8 +31,7 @@ import java.util.Set;
  * every CEC behaviour, each row backed by its single owner. The projector's {@link CecDriver} names its rows (the ones
  * its stock has) and owns the two power switches (HDMI-CEC on, turn on with an HDMI device); the framework settings
  * are CecSettings, the HDMI app's switches its provider. Values are read on the driver's worker each time the page is
- * shown and after every change (read-back); rows show "pending" until then. Built by the device's menu pages (main
- * thread), which supply the {@link Host}.
+ * shown and after every change (read-back); rows show "pending" until then. Built by the device's menu pages (main thread).
  */
 public final class CecPage {
     private static final String TAG = "LumenCec";
@@ -40,8 +40,8 @@ public final class CecPage {
     /** org.lumen.tvinput's port inputs: ".../HW&lt;deviceId&gt;", deviceId == HDMI port id. */
     private static final String PORT_INPUT_PREFIX = "org.lumen.tvinput/.HdmiInputService/HW";
 
-    /** What the page needs from the menu. Main thread. */
-    public interface Host {
+    /** What the page needs from the menu ({@link #of}). Main thread. */
+    interface Host {
         /** Re-render the page if it is the one shown (rows were added / removed). */
         void refreshPage(Page page);
         /** Close the panel, then run r (opening another window). */
@@ -77,7 +77,20 @@ public final class CecPage {
     /** A switch's write on the worker: false = failed (toast). */
     private interface Write { boolean set(boolean on); }
 
-    public static Page build(Context app, Host host, CecDriver driver) {
+    /** The page of {@code menu}. */
+    public static Page of(Context app, MenuController menu, CecDriver driver) {
+        return build(app, new Host() {
+            @Override public void refreshPage(Page page) { menu.refreshPage(page); }
+
+            @Override public void closeThen(Runnable r) { menu.closeThen(r); }
+
+            @Override public void openHdmiOptions() { menu.showHdmiPage(); }
+
+            @Override public boolean setupDone(String what) { return menu.setupDone(what); }
+        }, driver);
+    }
+
+    static Page build(Context app, Host host, CecDriver driver) {
         return new CecPage(app.getApplicationContext(), host, driver).page;
     }
 
@@ -86,7 +99,6 @@ public final class CecPage {
         this.host = host;
         this.driver = driver;
         shown = driver.rows();
-        driver.install(app);
         page = new Page(s(R.string.lumen_cec_title));
         unavailable = page.add(new TextRow(app, s(R.string.lumen_cec_unavailable)));
         unavailable.setVisibility(View.GONE);

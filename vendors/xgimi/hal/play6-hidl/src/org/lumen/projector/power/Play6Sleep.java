@@ -16,6 +16,7 @@ import org.lumen.projector.AiScenePolicy;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
+import org.lumen.projector.cec.CecPolicy;
 import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.ui.OverlayHost;
 
@@ -75,11 +76,13 @@ public final class Play6Sleep extends CurtainSleep {
         part("motor", Hal::stopMotor);
         part("overlays", () -> OverlayHost.get(app).onScreenOff());
         PowerUi.onScreenOff();
+        part("cec", CecPolicy::onScreenOff);
         part("stock rule", () -> stockPowerOff(app));
     }
 
     private static void onScreenOn() {
         SleepRule.woke();
+        part("cec", CecPolicy::onScreenOn);
         part("ai picture", () -> AiScenePolicy.reassert("screen on"));
         PowerUi.onScreenOn();
         part("lamp", () -> Lamp.awaitOn("screen on", on -> {

@@ -853,7 +853,7 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
     /**
      * The vendor's own "turn on with an HDMI device" flag (stock newsettings SignalRepository.setDeviceAutoStart /
      * setCEC through GmDeviceManager.setCecWakeUp): the vendor HDMI-CEC HAL drops a received {@code <Standby>} while it
-     * is off, and it arms the PM CEC wake source. Only lumen-cec CecSettings writes it (the HDMI-CEC page's rule).
+     * is off, and it arms the PM CEC wake source. Only lumen-cec CecVendorWake writes it.
      */
     public boolean getCecWakeUp() throws RemoteException { return wire.retBool(key(GET_CEC_WAKE_UP_STATE)); }
     public void setCecWakeUp(boolean on) throws RemoteException { wire.boolRetBool(key(SET_CEC_WAKE_UP), on); }

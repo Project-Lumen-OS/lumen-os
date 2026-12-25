@@ -20,9 +20,11 @@ import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.projector.battery.Battery;
+import org.lumen.projector.cec.CecVendorWake;
 import org.lumen.projector.diag.Probe;
 import org.lumen.projector.panel.Play6KeystonePanel;
 import org.lumen.projector.picture.PictureModes;
+import org.lumen.projector.power.LampStandby;
 import org.lumen.projector.power.Play6Sleep;
 import org.lumen.projector.power.UiReady17;
 import org.lumen.remote.RemotePairing;
@@ -211,8 +213,13 @@ public final class Play6App {
         step("SensorPanel.install", () -> org.lumen.sensors.SensorPanel.install(app, new org.lumen.projector.panel.GmpfSensorReader()));
         // connected hook + focus listener (no HAL call here): the SetupBridge's "hal" / "af" events for Lumen Setup
         step("SetupEvents.install", () -> SetupEvents.install(app));
-        // the vendor's own HDMI-CEC wake flag (lumen-cec CecSettings): one-time sync, power-off hold, its own thread
-        step("CecFrameworkWake.install", () -> org.lumen.projector.cec.CecFrameworkWake.install(app));
+        // HDMI-CEC power, on its own thread: the vendor's wake flag, tried again at every connection until it went through, the
+        // standby and the devices. No stock defaults here: before the page came only the user could store a switch
+        step("CecVendorWake.install", () -> {
+            CecVendorWake.install(app, org.lumen.projector.cec.Play6CecWake.INSTANCE, CecVendorWake.Writer.SWITCHES, 0, null);
+            Hal.addConnectedListener(CecVendorWake::again);
+        });
+        step("CecPolicy.install", () -> org.lumen.projector.cec.CecPolicy.install(app, why -> LampStandby.exitForCec(app, why)));
         // no Picture on all inputs here: the page is off on the Play 6 (devices/dragon_healthy/menu.json)
         // connected hook (no HAL call here): the stock AI picture quality, scene 16 over AI (XRMService AIPQ)
         step("GmpfTvEvents.install", org.lumen.projector.source.GmpfTvEvents::install);

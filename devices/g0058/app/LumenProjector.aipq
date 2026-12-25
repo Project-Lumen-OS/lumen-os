@@ -33,7 +33,7 @@ src/org/lumen/projector/game/GameState.java
 src/org/lumen/projector/game/GameTypeAuto.java
 src/org/lumen/projector/game/GameTypePrefs.java
 src/org/lumen/projector/game/HdmiEventReceiver.java
-src/org/lumen/projector/cec/CecFrameworkWake.java
+src/org/lumen/projector/cec/CecPolicy.java
 src/org/lumen/projector/ambient/AmbientLight.java
 src/org/lumen/projector/lens/LensMode.java
 src/org/lumen/projector/power/LampLevel.java

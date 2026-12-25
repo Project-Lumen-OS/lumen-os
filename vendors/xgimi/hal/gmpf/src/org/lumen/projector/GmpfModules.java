@@ -9,6 +9,8 @@ import org.lumen.hdmi.TvEvents;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.audio.AudioPathReporter;
 import org.lumen.projector.audio.Z9xAudioFixer;
+import org.lumen.projector.cec.CecPolicy;
+import org.lumen.projector.cec.CecVendorWake;
 import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.hal.GmpfBase;
 import org.lumen.projector.hal.GmpfClient;
@@ -26,6 +28,8 @@ import org.lumen.projector.ui.OverlayHost;
  */
 final class GmpfModules {
     private static final String TAG = "LumenProjector";
+    /** The switches of HDMI-CEC and the vendor's wake flag are looked at this long after the start of the process. */
+    private static final long CEC_START_MS = 15_000;
 
     private GmpfModules() {}
 
@@ -58,8 +62,12 @@ final class GmpfModules {
         try { PowerPolicy.install(app); } catch (Throwable t) { Log.e(TAG, "PowerPolicy.install", t); }
         // Z9X HB beta6: a computer on USB keeps the projector out of deep sleep: say so once per connection (StrNotice)
         if (Family.STR_NOTICE) try { org.lumen.projector.power.StrNotice.install(app); } catch (Throwable t) { Log.e(TAG, "StrNotice.install", t); }
-        // ===== Lumen OS 1.0 module "cec": HDMI-CEC power (wake guards, PM51 cec0 arm, standby to devices) =====
-        try { org.lumen.projector.cec.CecPolicy.install(app); } catch (Throwable t) { Log.e(TAG, "CecPolicy.install", t); }
+        // HDMI-CEC power: the vendor's wake flag (once after an update the stock defaults), the standby and the devices
+        try {
+            CecVendorWake.install(app, org.lumen.projector.cec.GmpfCecWake.INSTANCE, CecVendorWake.Writer.SWITCHES, CEC_START_MS,
+                    () -> org.lumen.projector.cec.CecStockDefaults.applyOnce(app));
+            CecPolicy.install(app, org.lumen.projector.power.StandbyController::exit);
+        } catch (Throwable t) { Log.e(TAG, "HDMI-CEC", t); }
         // 2026-11-04: eARC the stock way (the HDMI ARC output while the vendor reports the eARC link, ARC back after);
         // EarcLink registers an audio device callback: when the family's audio policy answers (Z9X: AudioPorts)
         try {
@@ -197,7 +205,7 @@ final class GmpfModules {
         try { if (hal != null) hal.motor().stop(); } catch (Throwable t) { Log.w(TAG, "screen off motor: " + t); }
         try { OverlayHost.get(c).onScreenOff(); } catch (Throwable t) { Log.w(TAG, "screen off overlays: " + t); }
         try { PowerPolicy.onScreenOff(c.getApplicationContext()); } catch (Throwable t) { Log.w(TAG, "PowerPolicy.onScreenOff: " + t); }
-        try { org.lumen.projector.cec.CecPolicy.onScreenOff(c.getApplicationContext()); } catch (Throwable t) { Log.w(TAG, "CecPolicy.onScreenOff: " + t); }
+        try { CecPolicy.onScreenOff(); } catch (Throwable t) { Log.w(TAG, "CecPolicy.onScreenOff: " + t); }
         try { org.lumen.projector.audio.AiSoundEngine.onScreenOff(); } catch (Throwable t) { Log.w(TAG, "AiSoundEngine.onScreenOff: " + t); }
         try { org.lumen.projector.audio.VendorSoundWatch.onScreenOff(); } catch (Throwable t) { Log.w(TAG, "VendorSoundWatch.onScreenOff: " + t); }
     }
@@ -218,7 +226,7 @@ final class GmpfModules {
     /** SCREEN_ON: PowerPolicy.onScreenOn and the modules that follow it. Main thread. */
     static void screenOn(Context c) {
         try { PowerPolicy.onScreenOn(c.getApplicationContext()); } catch (Throwable t) { Log.w(TAG, "PowerPolicy.onScreenOn: " + t); }
-        try { org.lumen.projector.cec.CecPolicy.onScreenOn(c.getApplicationContext()); } catch (Throwable t) { Log.w(TAG, "CecPolicy.onScreenOn: " + t); }
+        try { CecPolicy.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "CecPolicy.onScreenOn: " + t); }
         try { AudioPathReporter.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "AudioPathReporter.onScreenOn: " + t); }
         try { org.lumen.projector.audio.AiSoundEngine.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "AiSoundEngine.onScreenOn: " + t); }
         try { org.lumen.projector.audio.VendorSoundWatch.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "VendorSoundWatch.onScreenOn: " + t); }

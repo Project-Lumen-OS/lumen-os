@@ -494,7 +494,7 @@ public final class Family {
 
     /** power.StandbyStateProvider "cec_wake": the CEC wake request of org.lumen.tvinput, answered by the cec module. */
     public static android.os.Bundle cecWake(Context ctx, android.os.Bundle extras) {
-        return org.lumen.projector.cec.CecPolicy.onWakeRequest(ctx, extras);
+        return org.lumen.projector.cec.CecPolicy.onWakeRequest(extras);
     }
 
     /** The NUI fifo reader of the gmpf vendor service: 148 / 152 / 114 only with it up (eye/EyeGuard). */
@@ -632,19 +632,6 @@ public final class Family {
     /** game/HdmiEventReceiver: the standby, the HDMI source, the relink and the game profile (game/HdmiEvents). */
     public static void hdmiEvent(Context ctx, android.content.Intent intent) {
         org.lumen.projector.game.HdmiEvents.onEvent(ctx, intent);
-    }
-
-    /**
-     * cec/CecPolicy (lumen-cec CecSettings): the vendor's own "turn on with an HDMI device" flag, GmTvManager 53 / 52 (devices/goat_elegant/hal/codes.tsv),
-     * the stock calls of newsettings SignalRepository.
-     */
-    public static org.lumen.cec.CecWakeFlag.Vendor cecVendorWake() {
-        return org.lumen.projector.cec.GmpfCecWake.INSTANCE;
-    }
-
-    /** remote/ProjectorRemoteHost: this wake came from an HDMI device over CEC (cec/CecPolicy). */
-    public static boolean cecWakeActive() {
-        return org.lumen.projector.cec.CecPolicy.cecWakeActive();
     }
 
     // ---- panel.QuickPanel and home.PanelRequestReceiver: this family's menu and what Lumen Home's tiles do

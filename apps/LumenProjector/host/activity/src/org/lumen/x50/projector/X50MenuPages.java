@@ -28,14 +28,7 @@ public final class X50MenuPages implements MenuController.Pages {
 
     /** The shared HDMI-CEC page (apps/core/lumen-cec) with the stock X50 rows of its driver X50Cec. */
     private Page cec(MenuController menu) {
-        if (cec == null) {
-            cec = CecPage.build(app, new CecPage.Host() {
-                @Override public void refreshPage(Page page) { menu.refreshPage(page); }
-                @Override public void closeThen(Runnable r) { menu.closeThen(r); }
-                @Override public void openHdmiOptions() { menu.showHdmiPage(); }
-                @Override public boolean setupDone(String what) { return menu.setupDone(what); }
-            }, new X50Cec(X50Menu.halThread()));
-        }
+        if (cec == null) cec = CecPage.of(app, menu, new X50Cec(X50Menu.halThread()));
         return cec;
     }
 }

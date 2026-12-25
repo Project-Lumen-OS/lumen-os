@@ -26,7 +26,7 @@ import java.util.concurrent.Executor;
  * No row greys out while HDMI-CEC is off (stock does not either); the stock setters couple the two power switches.
  * Runs on the menu's HAL thread (X50Menu.halThread). The same TV 52 / 53 is the vendor flag of lumen-cec's power-off
  * hold ({@link #vendorWake}, CecVendorWake.Writer.PAGE): a power off keeps its value and writes it off (no HDMI-CEC
- * cold start; stock has no such step), the next start writes the kept value back.
+ * cold start; stock has no such step), the next start writes the kept value back. TV 58 names what woke the projector.
  */
 public final class X50Cec implements CecDriver {
     private static final Set<CecRow> ROWS = EnumSet.of(CecRow.MASTER, CecRow.MASTER_NOTE, CecRow.WAKE, CecRow.WAKE_NOTE,
@@ -42,8 +42,6 @@ public final class X50Cec implements CecDriver {
     @Override public Set<CecRow> rows() { return ROWS; }
 
     @Override public Executor worker() { return worker; }
-
-    @Override public void install(Context app) { }
 
     @Override public Boolean masterOn(Context c) { return CecSettings.masterOn(c); }
 

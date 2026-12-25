@@ -13,7 +13,9 @@ import android.util.Log;
 
 import org.lumen.hal.GmpfModel;
 import org.lumen.hdmi.TvEvents;
+import org.lumen.projector.cec.CecVendorWake;
 import org.lumen.projector.cec.EarcLink;
+import org.lumen.projector.cec.HdmiWake;
 import org.lumen.projector.dble.DbleLease;
 import org.lumen.projector.dble.DbleStrength;
 import org.lumen.projector.frames.FrameHub;
@@ -104,12 +106,10 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         new Thread(() -> followEyeSwitch("process start"), "lumen-eye-sync").start();
         // the idle time starts the screensaver (2026-12-07: the Gallery by itself), once (lumen-system ScreensaverIdle)
         new Thread(this::screensaverAtIdleOnce, "lumen-screensaver-idle").start();
-        // the stock HDMI-CEC defaults (apps/core/lumen-cec): a reset line of this device once after the update
-        new Thread(() -> org.lumen.projector.cec.CecStockDefaults.applyOnce(this), "lumen-cec-defaults").start();
-        // the vendor's own HDMI-CEC wake flag (TV 52 / 53, written by the HDMI-CEC page as stock): a power off holds it
-        // off, the next start puts it back (lumen-cec CecVendorWake)
-        org.lumen.projector.cec.CecVendorWake.install(this, X50Cec.vendorWake(), org.lumen.projector.cec.CecVendorWake.Writer.PAGE,
-                "lumen-cec-wake");
+        // the vendor's own HDMI-CEC wake flag (TV 52 / 53, written by the HDMI-CEC page as stock): a power off holds it off, the next
+        // start puts it back (lumen-cec); before it, once after an update, the stock defaults of the switches
+        CecVendorWake.install(this, X50Cec.vendorWake(), CecVendorWake.Writer.PAGE, 0,
+                () -> org.lumen.projector.cec.CecStockDefaults.applyOnce(this));
         AudioPath.install(this);
         org.lumen.audio.SoundOutput.install(this, new org.lumen.projector.panel.ProfileSound(this) {   // after the path switch
             @Override public boolean earcLinked() { return EarcLink.linked(); }
@@ -196,11 +196,13 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         registerReceiver(new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
                 if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) {
+                    HdmiWake.onScreenOff();
                     X50LampOff.onScreenOff(c);
                     PowerKey.onScreenOff(c);
                     X50Sleep.onScreenOff(c);
                 }
                 if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) {
+                    HdmiWake.onScreenOn();
                     org.lumen.hdmi.InputWindow.get().onScreenOn();
                     AudioPath.onScreenOn();
                     X50LampOff.onScreenOn(c);

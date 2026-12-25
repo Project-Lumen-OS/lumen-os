@@ -56,7 +56,7 @@ public final class Family {
 
     /** power.StandbyStateProvider "cec_wake": the CEC wake request of org.lumen.tvinput, answered by the cec module. */
     public static android.os.Bundle cecWake(Context ctx, android.os.Bundle extras) {
-        return org.lumen.projector.cec.CecFrameworkWake.onWakeRequest(ctx, extras);
+        return org.lumen.projector.cec.CecPolicy.onWakeRequest(extras);
     }
 
     /** The NUI fifo reader of the Play 6 vendor service: 148 / 152 only with it up (eye/EyeGuard). */
@@ -214,19 +214,6 @@ public final class Family {
      */
     public static void hdmiEvent(Context ctx, android.content.Intent intent) {
         org.lumen.projector.source.Play6Hdmi.onEvent(intent);
-    }
-
-    /**
-     * cec/CecFrameworkWake (lumen-cec CecSettings): the vendor's own "turn on with an HDMI device" flag, IGmpf 645 / 646
-     * (devices/dragon_healthy/hal/codes.tsv), the stock calls of newsettings SignalRepository.
-     */
-    public static org.lumen.cec.CecWakeFlag.Vendor cecVendorWake() {
-        return org.lumen.projector.cec.Play6CecWake.INSTANCE;
-    }
-
-    /** remote/ProjectorRemoteHost: this wake came from an HDMI device over CEC (cec/CecFrameworkWake). */
-    public static boolean cecWakeActive() {
-        return org.lumen.projector.cec.CecFrameworkWake.cecWakeActive();
     }
 
     /**

@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
  * codes.tsv), the stock calls of its newsettings SignalRepository (isDeviceAutoStart, setDeviceAutoStart, setCEC). The
  * vendor hdmi_cec.mt5889.so drops a received {@code <Standby>} while it is off (GmTvManagerListenerForCEC::gmTvEvent:
  * opcode 0x36 and getCecWakeUpState() == 0 = return). Each call runs on p6-hal and is waited for here, at most
- * {@link #WAIT_MS}: never call it on p6-hal or the main thread (CecFrameworkWake's own thread does).
+ * {@link #WAIT_MS}: never call it on p6-hal or the main thread (lumen-cec CecVendorWake has its own).
  */
 public final class Play6CecWake implements CecWakeFlag.Vendor {
     public static final Play6CecWake INSTANCE = new Play6CecWake();

@@ -6,8 +6,10 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
 import android.content.Intent;
+import android.hardware.hdmi.HdmiDeviceInfo;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
+import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.KeyEvent;
 
@@ -21,6 +23,9 @@ import org.junit.runner.RunWith;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.battery.Battery;
+import org.lumen.projector.cec.CecPolicy;
+import org.lumen.projector.cec.CecVendorWake;
+import org.lumen.projector.cec.HdmiWake;
 import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.ui.LampOffHost;
 import org.lumen.projector.ui.Notify;
@@ -28,6 +33,7 @@ import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.testkit.AndroidCalls;
 import org.lumen.testkit.AppProcess;
+import org.lumen.testkit.FakeCec;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
@@ -51,7 +57,7 @@ public final class LampStandbyTest {
     private static final AppProcess PROCESS = new AppProcess(Ui.class, LampStandby.class, StandbyState.class, PowerMarks.class,
             QuietSession.class, Play6Sleep.class, PowerUi.class, PowerActions.class,
             PowerKey.class, SleepTimer.class, TimerFade.class, WakeCurtain.class, OverlayHost.class, OverlayPanelHost.class, LampOffHost.class,
-            Notify.class, EyeGuard.class, Battery.class);
+            Notify.class, EyeGuard.class, Battery.class, CecPolicy.class, CecVendorWake.class, HdmiWake.class);
 
     /** The lamp of the projector: it does what it is asked at once. */
     @Implements(Lamp.class)
@@ -168,6 +174,96 @@ public final class LampStandbyTest {
         Play6Sleep.onGateOpen(app);
         AppProcess.settle();
         assertThat(app.getSystemService(AudioManager.class).isStreamMute(AudioManager.STREAM_MUSIC)).isFalse();
+    }
+
+    // ------------------------------------------------------------------ HDMI-CEC: a console and a soundbar
+
+    private FakeCec devices() {
+        FakeCec cec = new FakeCec(RuntimeEnvironment.getApplication());
+        cec.sources.add(FakeCec.device(4, 1, HdmiDeviceInfo.DEVICE_PLAYBACK, "PS5"));
+        CecPolicy.install(app, why -> LampStandby.exitForCec(app, why));
+        return cec;
+    }
+
+    /** org.lumen.tvinput has seen the device with this type become the active source. */
+    private boolean asks(int type) {
+        Bundle ex = new Bundle();
+        ex.putInt("la", 4);
+        ex.putInt("type", type);
+        ex.putInt("port", 1);
+        ex.putString("osd", "PS5");
+        boolean accepted = CecPolicy.onWakeRequest(ex).getBoolean("accepted");
+        run(5 * FRAME_MS);
+        return accepted;
+    }
+
+    /** Android stays awake here, so it tells them nothing itself. */
+    @Test public void theHdmiDevicesGoOffWithTheLight() {
+        FakeCec cec = devices();
+        standby();
+        run(1_000);
+        assertThat(cec.taken()).containsExactly("select 0", "standby 5", "standby 4").inOrder();
+        cec.systemAudio = false;
+        key(KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.ACTION_DOWN);
+        run(5_000);
+        assertThat(cec.taken()).containsExactly("system audio true");
+    }
+
+    @Test public void theyStayOnWithTheSwitchOff() {
+        FakeCec cec = devices();
+        cec.settings.put(FakeCec.STANDBY, 0);
+        standby();
+        run(1_000);
+        assertThat(cec.taken()).isEmpty();
+    }
+
+    @Test public void aConsoleBringsThePictureBack() {
+        devices();
+        standby();
+        AndroidCalls.calls();
+        assertThat(asks(HdmiDeviceInfo.DEVICE_PLAYBACK)).isTrue();
+        assertThat(StandbyState.isActive()).isFalse();
+        assertThat(String.join(" ", AndroidCalls.calls())).contains("light on");
+        assertThat(HdmiWake.active()).isTrue();
+        key(KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.ACTION_DOWN);
+        assertThat(HdmiWake.active()).isFalse();
+    }
+
+    @Test public void nobodyElseDoes() {
+        FakeCec cec = devices();
+        standby();
+        assertThat(asks(HdmiDeviceInfo.DEVICE_AUDIO_SYSTEM)).isFalse();
+        cec.settings.put(FakeCec.WAKE, 0);
+        assertThat(asks(HdmiDeviceInfo.DEVICE_PLAYBACK)).isFalse();
+        cec.settings.put(FakeCec.WAKE, 1);
+        cec.settings.put(FakeCec.CEC, 0);
+        assertThat(asks(HdmiDeviceInfo.DEVICE_PLAYBACK)).isFalse();
+        cec.settings.put(FakeCec.CEC, 1);
+        StandbyState.shutdownAsked(60_000);
+        assertThat(asks(HdmiDeviceInfo.DEVICE_PLAYBACK)).isFalse();
+        assertThat(StandbyState.isActive()).isTrue();
+    }
+
+    @Test public void aProjectorThatIsOnTakesTheDeviceAndMarksNothing() {
+        devices();
+        assertThat(asks(HdmiDeviceInfo.DEVICE_PLAYBACK)).isTrue();
+        assertThat(HdmiWake.active()).isFalse();
+    }
+
+    /** STR: the message of Android needs the CPU for a moment, without a device it does not. */
+    @Test public void theCpuWaitsForTheMessageOfAndroid() {
+        FakeCec cec = devices();
+        AndroidCalls.calls();
+        AndroidCalls.began();
+        CecPolicy.onScreenOff();
+        AppProcess.settle();
+        assertThat(AndroidCalls.calls()).containsExactly("0 hold lumen:cecstandby for 2000");
+        CecPolicy.onScreenOn();
+        assertThat(AndroidCalls.calls()).containsExactly("0 let go lumen:cecstandby");
+        cec.settings.put(FakeCec.STANDBY, 0);
+        CecPolicy.onScreenOff();
+        AppProcess.settle();
+        assertThat(AndroidCalls.calls()).containsExactly("0 hold lumen:cecstandby for 2000", "0 let go lumen:cecstandby").inOrder();
     }
 
     @Test public void aSleepOfAndroidEndsTheStandbyWithoutTheLight() {

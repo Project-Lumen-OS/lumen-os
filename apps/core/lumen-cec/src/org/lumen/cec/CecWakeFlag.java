@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * The projector vendor's own "turn on with an HDMI device" flag and the rule that keeps it equal to the HDMI-CEC page,
- * as stock does (plain Java, host-tested by test/wakeflag).
+ * as stock does. Plain Java; {@code CecVendorWake} runs it.
  *
  * <p>What the flag does on every XGIMI stock: the vendor HDMI-CEC HAL drops a received {@code <Standby>} before
  * Android while it is off ("Alice, turn off" does nothing), and the vendor arms the PM CEC wake source from it
@@ -78,6 +78,21 @@ public final class CecWakeFlag {
             log.add("vendor wake flag " + (on ? "on" : "off") + " FAILED (" + why + "): " + e);
             return false;
         }
+    }
+
+    /**
+     * A row changed somewhere else than on the page (the settings of Android TV): as {@link #follow}, but a flag that has the value
+     * already is left alone. The page's own write is told here too, after its {@link #follow}.
+     */
+    public static boolean catchUp(Vendor v, Boolean master, Boolean wake, String why, List<String> log) {
+        if (v != null && master != null && wake != null) {
+            try {
+                if (v.read() == wanted(master, wake)) return true;
+            } catch (Exception e) {
+                log.add("vendor wake flag not read (" + why + "): " + e);
+            }
+        }
+        return follow(v, master, wake, why, log);
     }
 
     /**
