@@ -156,7 +156,7 @@ def ask(place, kind, model, version, certificate, source, names):
                 shutil.copyfile(os.path.join(source, n), to)
             whole(os.path.join(draft, "ask"), job.files)
             write(os.path.join(draft, JOB), job.text)
-            os.chmod(draft, 0o755)
+            os.chmod(draft, 0o775)     # the person who brings the answer has the group of the folder, and no runner has it
             try:
                 os.rename(draft, folder)
             except OSError:     # two stocks of one model ask the same, and the other computer was faster
