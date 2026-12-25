@@ -48,6 +48,8 @@ A module joins by having `test/build.gradle.kts` (`apps/core/<module>/test`, `ap
   `@Config(shadows = NamedResources.class)` and calls `NamedResources.use(R.class)` before each test. A test that opens a
   window adds `NoVirtualDevices.class`.
 
+A test class runs on Android 14 without saying so (`robolectric.properties` of the testkit). A class that ran no test at all is an error.
+
 A test stands in only for what is outside of the app: the device, a server, Android's answer to an install. It never holds
 a copy of the app's code.
 

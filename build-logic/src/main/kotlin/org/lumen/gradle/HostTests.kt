@@ -363,7 +363,9 @@ class RobolectricPlugin : Plugin<Project> {
         }
         val rt = ss.create("robolectricTest") {
             java.setSrcDirs(listOf("robolectric"))
-            resources.setSrcDirs(emptyList<Any>())
+            // Robolectric leaves out a class whose Android it does not have, and a class that names none asks for the newest
+            resources.setSrcDirs(listOf(File(p.rootDir, "apps/core/lumen-testkit/robolectric")))
+            resources.include("robolectric.properties")
         }
         p.tasks.register("resourceNames", ResourceNames::class.java) {
             description = "the R classes of the module's Android classes, names only (LumenExtension.resourceNames)"
