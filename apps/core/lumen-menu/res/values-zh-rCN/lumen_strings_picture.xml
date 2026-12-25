@@ -8,5 +8,6 @@
     <string name="lumen_m_elder_color">长辈色彩优化</string>
     <string name="lumen_m_gamma_refused">Gamma 指数仅在手动 Gamma 下可用</string>
     <string name="lumen_m_hdr10_only">仅对 HDR10 生效</string>
+    <string name="lumen_m_picture_reset_msg">此图像模式的全部设置（包括专业设置）将恢复默认值。要继续吗？</string>
     <string name="lumen_m_picture_reset_all_msg">所有图像模式的设置都将恢复默认。是否继续？</string>
 </resources>

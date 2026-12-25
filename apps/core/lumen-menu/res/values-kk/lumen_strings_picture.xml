@@ -8,5 +8,6 @@
     <string name="lumen_m_elder_color">Егде жастағыларға арналған түстер</string>
     <string name="lumen_m_gamma_refused">Гамма мәні тек қолмен гаммада жұмыс істейді</string>
     <string name="lumen_m_hdr10_only">Тек HDR10 мазмұнымен жұмыс істейді</string>
+    <string name="lumen_m_picture_reset_msg">Осы кескін режимінің барлық параметрлері, кәсіби параметрлерімен қоса, әдепкі мәндерге оралады. Жалғастыру керек пе?</string>
     <string name="lumen_m_picture_reset_all_msg">Барлық сурет режимдерінің параметрлері стандартқа қайтады. Жалғастыру керек пе?</string>
 </resources>

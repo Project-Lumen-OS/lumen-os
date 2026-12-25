@@ -8,5 +8,6 @@
     <string name="lumen_m_elder_color">Кольори для літніх</string>
     <string name="lumen_m_gamma_refused">Значення гамми працює лише з ручною гаммою</string>
     <string name="lumen_m_hdr10_only">Працює лише з HDR10</string>
+    <string name="lumen_m_picture_reset_msg">Усі налаштування цього режиму зображення, зокрема професійні, повернуться до типових значень. Продовжити?</string>
     <string name="lumen_m_picture_reset_all_msg">Налаштування всіх режимів зображення повернуться до стандартних. Продовжити?</string>
 </resources>

@@ -1,4 +1,5 @@
 - Z9X HB and Z6X Pro Flagship: Reset picture settings and Reset all picture settings ask first, as on every other XGIMI projector. Before, one press of OK reset them.
+- X50, TITAN, RS30, MIRA and AURA: Reset picture settings of one picture mode asks first too, as the reset of all modes did.
 - Z9X HB and Z6X Pro Flagship: the rows that belong to an HDMI input (HDMI mode, color range, aspect ratio, game mode) are gone while no HDMI input is on screen. Before, they stayed empty, and the game mode showed the last choice as if it was on. The tiles of the inputs and of the game mode say what is on, as on the Z9X. A row whose value the projector does not tell is hidden too.
 - Z9X HB and Z6X Pro Flagship: brightness, contrast, saturation and sharpness set during a game stay. Before, the game picture style went over them again.
 - Z9X, RS 20 and T10: when the projector refuses a change of a picture setting or of the aspect ratio, the menu says so. Before, it looked done and the row went back by itself.

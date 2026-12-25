@@ -4,7 +4,6 @@
     <string name="hb_curtain_guide_title">スクリーンへの位置合わせ</string>
     <string name="hb_curtain_guide_desc">画面がスクリーンの四辺から少しはみ出すようにプロジェクターを動かしてから、補正を開始してください。</string>
     <string name="hb_curtain_guide_btn">自動台形補正を開始</string>
-    <string name="panel_picture_reset_msg_hb">この映像モードのすべての設定が、プロ設定も含めて初期値に戻ります。続けますか？</string>
     <string name="pro_dynamic_black_off_hb">%1$sにするとダイナミック黒強調がオフになります</string>
     <string name="pro_contrast_hb">コントラスト</string>
     <string name="pro_gamma_index_hb">ガンマ</string>

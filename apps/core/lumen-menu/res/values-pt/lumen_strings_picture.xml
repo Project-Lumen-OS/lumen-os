@@ -8,5 +8,6 @@
     <string name="lumen_m_elder_color">Cores para idosos</string>
     <string name="lumen_m_gamma_refused">O valor de gama só funciona com a gama manual</string>
     <string name="lumen_m_hdr10_only">Só funciona com conteúdo HDR10</string>
+    <string name="lumen_m_picture_reset_msg">Todas as configurações deste modo de imagem, também as profissionais, voltam ao padrão. Continuar?</string>
     <string name="lumen_m_picture_reset_all_msg">As definições de todos os modos de imagem voltam aos valores predefinidos. Continuar?</string>
 </resources>

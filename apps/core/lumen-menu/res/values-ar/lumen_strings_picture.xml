@@ -8,5 +8,6 @@
     <string name="lumen_m_elder_color">ألوان لكبار السن</string>
     <string name="lumen_m_gamma_refused">قيمة غاما تعمل فقط مع غاما اليدوية</string>
     <string name="lumen_m_hdr10_only">يعمل فقط مع محتوى HDR10</string>
+    <string name="lumen_m_picture_reset_msg">ستعود كل إعدادات وضع الصورة هذا، بما فيها الاحترافية، إلى قيمها الافتراضية. هل تريد المتابعة؟</string>
     <string name="lumen_m_picture_reset_all_msg">ستعود إعدادات جميع أوضاع الصورة إلى القيم الافتراضية. هل تريد المتابعة؟</string>
 </resources>

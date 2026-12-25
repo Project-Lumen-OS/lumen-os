@@ -4,7 +4,6 @@
     <string name="hb_curtain_guide_title">Экранға қарай туралау</string>
     <string name="hb_curtain_guide_desc">Сурет экранның төрт шетінен де сәл шығып тұратындай проекторды жылжытыңыз, содан кейін түзетуді бастаңыз.</string>
     <string name="hb_curtain_guide_btn">Автотүзетуді бастау</string>
-    <string name="panel_picture_reset_msg_hb">Осы кескін режимінің барлық параметрлері, кәсіби параметрлерімен қоса, әдепкі мәндерге оралады. Жалғастыру керек пе?</string>
     <string name="pro_dynamic_black_off_hb">%1$s қараны күшейтуді өшіреді</string>
     <string name="pro_contrast_hb">Контрастылық</string>
     <string name="pro_gamma_index_hb">Гамма</string>

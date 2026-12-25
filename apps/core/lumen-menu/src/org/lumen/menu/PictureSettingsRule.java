@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Note;
 
 import java.util.Collections;
@@ -134,6 +135,16 @@ public final class PictureSettingsRule {
                     FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST,
                     FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_DYNAMIC_BLACK,
                     FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES));
+
+    /**
+     * The question before a reset of the picture, for a projector whose reset takes the professional settings along: this
+     * picture mode or all of them. Null for another feature.
+     */
+    public static Confirm resetQuestion(FeatureId f) {
+        if (f == FeatureId.PICTURE_RESET) return new Confirm("lumen_m_panel_picture_reset", "lumen_m_picture_reset_msg", "lumen_m_reset");
+        if (f == FeatureId.PICTURE_RESET_ALL) return new Confirm("lumen_m_picture_reset_all", "lumen_m_picture_reset_all_msg", "lumen_m_reset");
+        return null;
+    }
 
     /** One raw read of the adapter (a HAL call or its last snapshot); null = not read. */
     public interface Read<T, E extends Exception> {

@@ -4,7 +4,6 @@
     <string name="hb_curtain_guide_title">Wyrównanie do ekranu</string>
     <string name="hb_curtain_guide_desc">Przesuń projektor tak, aby obraz lekko wychodził poza wszystkie cztery krawędzie ekranu, a potem uruchom korekcję.</string>
     <string name="hb_curtain_guide_btn">Uruchom korekcję trapezu</string>
-    <string name="panel_picture_reset_msg_hb">Wszystkie ustawienia tego trybu obrazu, także profesjonalne, wrócą do domyślnych. Kontynuować?</string>
     <string name="pro_dynamic_black_off_hb">%1$s wyłącza dynamiczne wzmocnienie czerni</string>
     <string name="pro_contrast_hb">Kontrast</string>
     <string name="pro_gamma_index_hb">Gamma</string>

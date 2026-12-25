@@ -29,6 +29,7 @@
     <string name="lumen_m_gamma_2_5" translatable="false">2.5</string>
     <string name="lumen_m_gamma_2_6" translatable="false">2.6</string>
     <string name="lumen_m_reset">@string/lumen_reset</string>
+    <string name="lumen_m_picture_reset_msg">All settings of this picture mode, the professional ones too, go back to their defaults. Continue?</string>
     <string name="lumen_m_picture_reset_all_msg">The settings of every picture mode go back to their defaults. Continue?</string>
     <string name="lumen_m_level_low">@string/lumen_low_2</string>
     <string name="lumen_m_level_medium">@string/lumen_mid</string>

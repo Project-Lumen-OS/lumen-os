@@ -8,5 +8,6 @@
     <string name="lumen_m_elder_color">Yaşlılar için renkler</string>
     <string name="lumen_m_gamma_refused">Gama değeri yalnızca elle gamada çalışır</string>
     <string name="lumen_m_hdr10_only">Yalnızca HDR10 içerikte çalışır</string>
+    <string name="lumen_m_picture_reset_msg">Bu görüntü modunun profesyonel ayarlar dahil tüm ayarları varsayılan değerlere döner. Devam edilsin mi?</string>
     <string name="lumen_m_picture_reset_all_msg">Tüm görüntü modlarının ayarları varsayılana döner. Devam edilsin mi?</string>
 </resources>

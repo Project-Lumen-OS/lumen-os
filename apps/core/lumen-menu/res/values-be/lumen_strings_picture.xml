@@ -8,5 +8,6 @@
     <string name="lumen_m_elder_color">Колеры для пажылых</string>
     <string name="lumen_m_gamma_refused">Значэнне гамы працуе толькі з ручной гамай</string>
     <string name="lumen_m_hdr10_only">Працуе толькі з HDR10</string>
+    <string name="lumen_m_picture_reset_msg">Усе налады гэтага рэжыму відарыса, у тым ліку прафесійныя, вернуцца да прадвызначаных. Працягнуць?</string>
     <string name="lumen_m_picture_reset_all_msg">Налады ўсіх рэжымаў выявы вернуцца да стандартных. Працягнуць?</string>
 </resources>

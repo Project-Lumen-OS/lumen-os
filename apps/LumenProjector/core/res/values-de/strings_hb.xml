@@ -4,7 +4,6 @@
     <string name="hb_curtain_guide_title">Bild auf die Leinwand ausrichten</string>
     <string name="hb_curtain_guide_desc">Stellen Sie den Projektor so auf, dass das Bild an allen vier Kanten etwas über die Leinwand hinausgeht, und starten Sie dann die Korrektur.</string>
     <string name="hb_curtain_guide_btn">Trapezkorrektur starten</string>
-    <string name="panel_picture_reset_msg_hb">Alle Einstellungen dieses Bildmodus, auch die Profi-Einstellungen, werden auf die Standardwerte zurückgesetzt. Fortfahren?</string>
     <string name="pro_dynamic_black_off_hb">%1$s schaltet die dynamische Schwarzverstärkung aus</string>
     <string name="pro_contrast_hb">Kontrast</string>
     <string name="pro_gamma_index_hb">Gamma</string>

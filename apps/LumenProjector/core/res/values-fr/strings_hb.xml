@@ -4,7 +4,6 @@
     <string name="hb_curtain_guide_title">Alignement sur l’écran</string>
     <string name="hb_curtain_guide_desc">Déplacez le projecteur pour que l’image dépasse un peu les quatre bords de l’écran, puis lancez la correction.</string>
     <string name="hb_curtain_guide_btn">Lancer le trapèze auto</string>
-    <string name="panel_picture_reset_msg_hb">Tous les réglages de ce mode d’image, y compris les réglages professionnels, reviennent aux valeurs par défaut. Continuer ?</string>
     <string name="pro_dynamic_black_off_hb">%1$s désactive l’amélioration dynamique du noir</string>
     <string name="pro_contrast_hb">Contraste</string>
     <string name="pro_gamma_index_hb">Gamma</string>

@@ -132,14 +132,5 @@ final class AidlStock implements GmpfStock {
     @Override public Note gamePage(Snapshot in) { return in == null || in.onHdmi() ? null : Note.titled("panel_game_hdmi_only"); }
 
     /** The resets only: what else this stock asks is not known. */
-    @Override public Confirm question(FeatureId f, String value) {
-        switch (f) {
-            case PICTURE_RESET:
-                return new Confirm("panel_picture_reset", "panel_picture_reset_msg_hb", "panel_reset");
-            case PICTURE_RESET_ALL:
-                return new Confirm("lumen_m_picture_reset_all", "lumen_m_picture_reset_all_msg", "panel_reset");
-            default:
-                return null;
-        }
-    }
+    @Override public Confirm question(FeatureId f, String value) { return PictureSettingsRule.resetQuestion(f); }
 }

@@ -4,7 +4,6 @@
     <string name="hb_curtain_guide_title">Allineamento allo schermo</string>
     <string name="hb_curtain_guide_desc">Sposta il proiettore in modo che l’immagine superi di poco tutti e quattro i bordi dello schermo, poi avvia la correzione.</string>
     <string name="hb_curtain_guide_btn">Avvia trapezio automatico</string>
-    <string name="panel_picture_reset_msg_hb">Tutte le impostazioni di questa modalità immagine, anche quelle professionali, tornano ai valori predefiniti. Continuare?</string>
     <string name="pro_dynamic_black_off_hb">%1$s disattiva il miglioramento dinamico del nero</string>
     <string name="pro_contrast_hb">Contrasto</string>
     <string name="pro_gamma_index_hb">Gamma</string>

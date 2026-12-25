@@ -350,10 +350,10 @@ ru = "Меню больше не называет режим изображен�
 [[note]]
 id = "reset-asks"
 day = "2026-12-26"
-for = "hb"
+for = "hb x50 titan rs30 mira aura"
 from = "gmpf-menu-1226.md"
-en = "Reset picture settings and Reset all picture settings ask first now."
-ru = "Сброс настроек изображения и сброс всех настроек изображения теперь сначала спрашивают."
+en = "Reset picture settings asks first now."
+ru = "Сброс настроек изображения теперь сначала спрашивает."
 
 [[note]]
 id = "hdmi-rows"

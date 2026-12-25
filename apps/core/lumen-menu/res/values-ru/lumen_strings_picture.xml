@@ -8,5 +8,6 @@
     <string name="lumen_m_elder_color">Цвета для пожилых</string>
     <string name="lumen_m_gamma_refused">Значение гаммы работает только с ручной гаммой</string>
     <string name="lumen_m_hdr10_only">Работает только с HDR10</string>
+    <string name="lumen_m_picture_reset_msg">Все настройки этого режима изображения, в том числе профессиональные, вернутся к стандартным. Продолжить?</string>
     <string name="lumen_m_picture_reset_all_msg">Настройки всех режимов изображения вернутся к стандартным. Продолжить?</string>
 </resources>

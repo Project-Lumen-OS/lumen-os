@@ -8,5 +8,6 @@
     <string name="lumen_m_elder_color">シニア向けカラー</string>
     <string name="lumen_m_gamma_refused">ガンマ値は手動ガンマのときだけ使えます</string>
     <string name="lumen_m_hdr10_only">HDR10 コンテンツでのみ有効です</string>
+    <string name="lumen_m_picture_reset_msg">この映像モードのすべての設定が、プロ設定も含めて初期値に戻ります。続けますか？</string>
     <string name="lumen_m_picture_reset_all_msg">すべての画像モードの設定が初期値に戻ります。続けますか？</string>
 </resources>

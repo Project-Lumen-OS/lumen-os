@@ -4,7 +4,6 @@
     <string name="hb_curtain_guide_title">Alinhamento com a tela</string>
     <string name="hb_curtain_guide_desc">Mova o projetor para que a imagem passe um pouco das quatro bordas da tela e depois inicie a correção.</string>
     <string name="hb_curtain_guide_btn">Iniciar trapézio automático</string>
-    <string name="panel_picture_reset_msg_hb">Todas as configurações deste modo de imagem, também as profissionais, voltam ao padrão. Continuar?</string>
     <string name="pro_dynamic_black_off_hb">%1$s desativa o realce dinâmico do preto</string>
     <string name="pro_contrast_hb">Contraste</string>
     <string name="pro_gamma_index_hb">Gama</string>

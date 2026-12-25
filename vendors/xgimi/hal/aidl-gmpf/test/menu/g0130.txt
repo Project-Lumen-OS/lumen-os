@@ -34,8 +34,8 @@ instead of a colour temperature: null
 equalizer disabled: false
 rows: [eye, keystone.ak_now, keystone.fit_now, keystone.manual, keystone.on_power, keystone.curtain, keystone.obstacle, keystone.restore, zoom, focus.af_now, focus.manual, focus.smart, lamp, boost, picture.mode, picture.pq, picture.color_temp, picture.memc, picture.pro, picture.reset, picture.reset_all, picture.custom_new, picture.custom_base, picture.custom_delete, picture.aspect, hdmi.range, hdmi.edid, sound.mode, sound.earc, sound.output, sound.format, input, bluetooth, network, mirroring, game.mode, game.speed, game.allm, projection.mode, projection.rear, settings.system, settings.cec, power.on_ac, keystone.on_move, settings.diagnostics, lamp.off, eye.elder_color, settings.temperature, picture.pq.brightness, picture.pq.contrast, picture.pq.saturation, picture.pq.sharpness]
 rule page game: row: panel_game_hdmi_only
-rule picture.reset:  asks panel_picture_reset/panel_picture_reset_msg_hb/panel_reset
-rule picture.reset_all:  asks lumen_m_picture_reset_all/lumen_m_picture_reset_all_msg/panel_reset
+rule picture.reset:  asks lumen_m_panel_picture_reset/lumen_m_picture_reset_msg/lumen_m_reset
+rule picture.reset_all:  asks lumen_m_picture_reset_all/lumen_m_picture_reset_all_msg/lumen_m_reset
 set eye=on: DONE | Display 61(1) READ
 set eye=off: DONE | Display 61(0) READ
 set keystone.ak_now: DONE | Display 77() READ System 37() System 33() ProjectorFocus 27()
@@ -157,7 +157,7 @@ rule picture.memc=high: lumen_m_ps_ai (toast)
 rule picture.pro closed: lumen_m_ps_ai (toast)
 rule picture.pro: lumen_m_ps_ai (toast)
 rule picture.reset closed: lumen_m_ps_ai (toast)
-rule picture.reset: lumen_m_ps_ai (toast) asks panel_picture_reset/panel_picture_reset_msg_hb/panel_reset
+rule picture.reset: lumen_m_ps_ai (toast) asks lumen_m_panel_picture_reset/lumen_m_picture_reset_msg/lumen_m_reset
 rule picture.custom_base closed: lumen_m_ps_ai (toast)
 rule picture.custom_base: lumen_m_ps_ai (toast)
 rule picture.custom_base=standard: lumen_m_ps_ai (toast)
@@ -202,7 +202,7 @@ rule picture.memc=high: lumen_m_ps_performance (toast)
 rule picture.pro closed: lumen_m_ps_performance (toast)
 rule picture.pro: lumen_m_ps_performance (toast)
 rule picture.reset closed: lumen_m_ps_performance (toast)
-rule picture.reset: lumen_m_ps_performance (toast) asks panel_picture_reset/panel_picture_reset_msg_hb/panel_reset
+rule picture.reset: lumen_m_ps_performance (toast) asks lumen_m_panel_picture_reset/lumen_m_picture_reset_msg/lumen_m_reset
 rule picture.custom_base closed: lumen_m_ps_performance (toast)
 rule picture.custom_base: lumen_m_ps_performance (toast)
 rule picture.custom_base=standard: lumen_m_ps_performance (toast)

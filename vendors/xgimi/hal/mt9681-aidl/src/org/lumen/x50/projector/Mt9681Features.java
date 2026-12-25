@@ -751,10 +751,9 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         onHal(cb, () -> runNow(action));
     }
 
-    /** Stock PICTURE_IMAGE_MODE_RESET_ALL asks first (resetAllImageMode3Setting); this picture mode's reset does not. */
+    /** Both resets of the picture ask first, as on every projector; the stock asks before the one of all picture modes only. */
     @Override public Confirm confirm(FeatureId feature, String value, MenuState now) {
-        return FeatureId.PICTURE_RESET_ALL == feature && features.contains(feature)
-                ? new Confirm("lumen_m_picture_reset_all", "lumen_m_picture_reset_all_msg", "lumen_m_reset") : null;
+        return features.contains(feature) ? PictureSettingsRule.resetQuestion(feature) : null;
     }
 
     @Override public boolean open(FeatureId screen, Runnable back) {

@@ -4,7 +4,6 @@
     <string name="hb_curtain_guide_title">對準布幕</string>
     <string name="hb_curtain_guide_desc">移動投影機，讓畫面稍微超出布幕的四個邊，然後開始校正。</string>
     <string name="hb_curtain_guide_btn">開始自動梯形校正</string>
-    <string name="panel_picture_reset_msg_hb">此影像模式的所有設定（包括專業設定）將恢復預設值。要繼續嗎？</string>
     <string name="pro_dynamic_black_off_hb">%1$s會關閉動態黑位增強</string>
     <string name="pro_contrast_hb">對比度</string>
     <string name="pro_gamma_index_hb">伽瑪</string>

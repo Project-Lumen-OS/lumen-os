@@ -188,7 +188,7 @@ public final class AidlStockTest {
     @Test
     void bothResetsAskFirst() {
         Confirm one = without().question(FeatureId.PICTURE_RESET, null), all = without().question(FeatureId.PICTURE_RESET_ALL, null);
-        assertThat(one.message).isEqualTo("panel_picture_reset_msg_hb");
+        assertThat(one.message).isEqualTo("lumen_m_picture_reset_msg");
         assertThat(all.message).isEqualTo("lumen_m_picture_reset_all_msg");
         assertThat(without().question(FeatureId.PICTURE_MODE, "performance")).isNull();
     }

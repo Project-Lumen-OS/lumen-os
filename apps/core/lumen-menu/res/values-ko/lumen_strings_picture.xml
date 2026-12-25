@@ -8,5 +8,6 @@
     <string name="lumen_m_elder_color">어르신용 색상</string>
     <string name="lumen_m_gamma_refused">감마 값은 수동 감마에서만 사용할 수 있습니다</string>
     <string name="lumen_m_hdr10_only">HDR10 콘텐츠에서만 작동합니다</string>
+    <string name="lumen_m_picture_reset_msg">이 화질 모드의 모든 설정이 전문가 설정까지 기본값으로 돌아갑니다. 계속할까요?</string>
     <string name="lumen_m_picture_reset_all_msg">모든 화면 모드의 설정이 기본값으로 돌아갑니다. 계속할까요?</string>
 </resources>
