@@ -15,8 +15,6 @@
     <string name="panel_picture_reset_msg">سيعود السطوع والتباين والتشبع والحدة إلى القيم الافتراضية. هل تريد المتابعة؟</string>
     <string name="panel_eye_on_msg">هل تريد تفعيل حماية العين؟ يُخفَّض الضوء عند وجود شخص أمام العدسة.</string>
     <string name="panel_eye_off_msg">هل تريد إيقاف حماية العين؟ لن يُخفَّض الضوء بعد الآن عند وجود شخص أمام العدسة.</string>
-    <string name="eye_notice_where">للتغيير: الإعدادات السريعة &gt; حماية العين</string>
-    <string name="eye_notice_none">لا تعمل على جهاز العرض هذا بعد. لا تنظر إلى العدسة.</string>
     <string name="eye_notice_exit">حماية العين: عاد الضوء</string>
     <string name="eye_mask_hint">رجوع أو OK: عرض الصورة</string>
     <string name="eye_mask_hint_gear_held">اضغط مطولًا على زر الترس: إيقاف حماية العين</string>

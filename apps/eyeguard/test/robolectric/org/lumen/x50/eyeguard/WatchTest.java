@@ -95,6 +95,19 @@ public final class WatchTest {
         assertThat(stage.has(PersonActivity.class)).isFalse();
     }
 
+    /** The other kind of detector: the light stays on, and its vendor wants a silhouette drawn. */
+    @Test
+    public void aPersonWhoseSilhouetteTheVendorWantsIsCoveredToo() {
+        boot();
+        set(PERSON, "clear");
+        stage.run(5000);
+        assertThat(stage.starts).isEqualTo(0);
+        set(PERSON, "mask");
+        shows(PersonActivity.class, 400);
+        set(PERSON, "clear");
+        shows(Stage.TheApp.class, 400);
+    }
+
     @Test
     public void homeDuringAPersonBringsTheWindowBack() {
         boot();

@@ -23,6 +23,7 @@
 //                    HidlGuardTest (gmpf/test/vendor SetterGuard): what a setter sends for every number
 //                    GmpfFeatureListTest (gmpf/test/robolectric): whether the light of a model has a step for the Boost
 //                    LentLightTest: the light that Lumen lowers for a screensaver and before the end of the sleep timer, and gives back
+//                    HidlEyeTest (gmpf/test/robolectric EyeEvenings): somebody in front of the lens, with both kinds of detectors
 //                    HidlSensorsTest: the sensors; HidlCornersTest, HidlZoomTest, HidlRotationTest: the calls of the four corners, the zoom and the rotation
 plugins {
     id("lumen.host-test")
@@ -46,7 +47,7 @@ lumen.resourceNames("org.lumen.remote.art")
 lumen.classes("main", (adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory },
     *listOf("dream/DreamDefaults", "panel/BoostRules", "panel/KstGameLock", "panel/Lamp3d", "panel/PanelRules").map { "org/lumen/projector/$it.java" }.toTypedArray())
 sourceSets["test"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/java"))
-sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
+sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "gmpf/test/eyes", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
 // the models with their finished menus, and the menu in its window
 sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink"))
 

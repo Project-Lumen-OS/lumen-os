@@ -16,6 +16,7 @@
 //                    AidlRelinkTest (gmpf/test/robolectric RelinkTrace, lumen-hdmi/test/relink): every HDMI input keeps the HDMI mode of its user
 //                    AidlPictureTest: the names and the values of the picture modes and colour temperatures
 //                    AidlGuardTest (gmpf/test/vendor SetterGuard): what a setter sends for every number, and nothing for a feature that is off
+//                    AidlEyeTest (gmpf/test/robolectric EyeEvenings): somebody in front of the lens, with both kinds of detectors
 //                    AidlSensorsTest: the sensors; AidlZoomTest: the calls of the zoom
 //                    hal/AidlFeaturesTest: what each model of the line has
 plugins {
@@ -38,7 +39,7 @@ lumen.resourceNames("org.lumen.remote.art")
 lumen.classes("main", listOf("vendors/xgimi/hal/aidl-gmpf/src", "apps/LumenProjector/parts/quick-3d/src", "apps/core/lumen-core/src", "apps/core/lumen-menu/src",
     "apps/core/lumen-module-api/src", "apps/core/lumen-netapi/src").map(lumen.gsi::resolve), "org/lumen/projector/display/RuntimeStereo.java",
     "org/lumen/projector/panel/ColorSpaceRule.java")
-sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "aidl-gmpf/test/services").map { lumen.moduleDir.resolveSibling(it) })
+sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "gmpf/test/eyes", "aidl-gmpf/test/services").map { lumen.moduleDir.resolveSibling(it) })
 // the models with their finished menus, and the menu in its window
 sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink"))
 

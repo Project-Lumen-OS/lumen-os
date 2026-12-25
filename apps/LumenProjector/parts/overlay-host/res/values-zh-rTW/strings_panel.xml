@@ -15,8 +15,6 @@
     <string name="panel_picture_reset_msg">亮度、對比、飽和度和銳利度將恢復預設值。要繼續嗎？</string>
     <string name="panel_eye_on_msg">要開啟人眼保護嗎？有人位於鏡頭前方時，光線會自動調暗。</string>
     <string name="panel_eye_off_msg">要關閉人眼保護嗎？有人位於鏡頭前方時，光線將不再調暗。</string>
-    <string name="eye_notice_where">變更：快速設定 &gt; 人眼保護</string>
-    <string name="eye_notice_none">此投影機暫不支援。請勿直視鏡頭。</string>
     <string name="eye_notice_exit">人眼保護：已恢復亮度</string>
     <string name="eye_mask_hint">返回或 OK：顯示畫面</string>
     <string name="eye_mask_hint_gear_held">長按齒輪鍵：關閉人眼保護</string>

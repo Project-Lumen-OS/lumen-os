@@ -15,8 +15,6 @@
     <string name="panel_picture_reset_msg">明るさ、コントラスト、色の濃さ、シャープネスがデフォルトに戻ります。続行しますか？</string>
     <string name="panel_eye_on_msg">目の保護をオンにしますか？レンズの前に人がいるときは光を弱めます。</string>
     <string name="panel_eye_off_msg">目の保護をオフにしますか？レンズの前に人がいても光は弱まらなくなります。</string>
-    <string name="eye_notice_where">変更：クイック設定 &gt; 目の保護</string>
-    <string name="eye_notice_none">このプロジェクターではまだ使えません。レンズをのぞき込まないでください。</string>
     <string name="eye_notice_exit">目の保護：明るさを戻しました</string>
     <string name="eye_mask_hint">戻るまたは OK：映像を表示</string>
     <string name="eye_mask_hint_gear_held">歯車キーを長押し：目の保護をオフ</string>

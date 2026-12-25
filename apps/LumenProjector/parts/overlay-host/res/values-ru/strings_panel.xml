@@ -15,8 +15,6 @@
     <string name="panel_picture_reset_msg">Яркость, контрастность, насыщенность и чёткость вернутся к значениям по умолчанию. Продолжить?</string>
     <string name="panel_eye_on_msg">Включить защиту глаз? Свет приглушается, когда перед объективом кто-то есть.</string>
     <string name="panel_eye_off_msg">Выключить защиту глаз? Свет больше не будет приглушаться, когда перед объективом кто-то есть.</string>
-    <string name="eye_notice_where">Изменить: Быстрые настройки &gt; Защита глаз</string>
-    <string name="eye_notice_none">На этом проекторе пока не работает. Не смотрите в объектив.</string>
     <string name="eye_notice_exit">Защита глаз: свет снова включён</string>
     <string name="eye_mask_hint">Назад или OK: показать изображение</string>
     <string name="eye_mask_hint_gear_held">Удерживайте кнопку-шестерёнку: выключить защиту глаз</string>

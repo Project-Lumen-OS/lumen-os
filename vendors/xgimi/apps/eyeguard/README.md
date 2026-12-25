@@ -31,7 +31,8 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
 - The window for a person near the lens on every RS30 (2026-12-07; G0155, G0170, G0171, G0169 and the old line G0114, G0115, G0124,
   G0125: the vendor's multi-point ToF, HumanDetect.ini SOURCE_MODE 4). The RS30 recipe runs the Z9X / HB native-UI fifo
   stub (`vendors/xgimi/image/nui_fifo.rc` / `.sh`) in place of the stock drawer: the stub answers the vendor and reports
-  its card command in `sys.lumen.eyecard` (1: `1;generalGraphics;...HDNativeUI_MultTof.bmp`, 0: `3;generalGraphics;`).
+  its card command in `sys.lumen.eyecard` (1: `1;generalGraphics;...HDNativeUI_MultTof.bmp`, 0: `3;generalGraphics;`; `mask` and `clear`
+  for a detector that wants a silhouette, on no model of this family today).
   `NuiState` reads `sys.lumen.nui_fifo=ready` as `NuiKind.CARD` (no drawer needed, no follow). `PersonCard` says whether
   the window is wanted: while the vendor holds its light down, not after 0, a switch-off or when the stub goes down. `Watch`
   asks it four times a second and tells `Cover`. The window is `PersonActivity` with the look of every other model

@@ -144,7 +144,7 @@ public final class EyeKeysTest {
         assertThat(of(eye, "")).isEqualTo(GearOff.HELD);
         assertThat(of(eye, ", \"eye_gear_short\": \"restore\"")).isEqualTo(GearOff.HELD);
         assertThat(of(eye, ", \"eye_gear_short\": \"restore_off\"")).isEqualTo(GearOff.PRESS);
-        assertWithMessage("RS 20 and T10").that(of(lamp, "")).isEqualTo(GearOff.NEVER);
+        assertWithMessage("T10").that(of(lamp, "")).isEqualTo(GearOff.NEVER);
         assertWithMessage("a broken profile keeps protection on").that(GearOff.of(MenuProfile.parse("{"))).isEqualTo(GearOff.NEVER);
     }
 }

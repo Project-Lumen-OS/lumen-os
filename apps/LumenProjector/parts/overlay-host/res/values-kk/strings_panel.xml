@@ -15,8 +15,6 @@
     <string name="panel_picture_reset_msg">Жарықтық, контраст, қанықтық және анықтық әдепкі мәндерге оралады. Жалғастыру керек пе?</string>
     <string name="panel_eye_on_msg">Көзді қорғауды қосу керек пе? Объектив алдында адам болғанда жарық күңгірттеледі.</string>
     <string name="panel_eye_off_msg">Көзді қорғауды өшіру керек пе? Объектив алдында адам болғанда жарық енді күңгірттелмейді.</string>
-    <string name="eye_notice_where">Өзгерту: Жылдам параметрлер &gt; Көзді қорғау</string>
-    <string name="eye_notice_none">Бұл проекторда әзірше жұмыс істемейді. Объективке қарамаңыз.</string>
     <string name="eye_notice_exit">Көзді қорғау: жарық қайта қосылды</string>
     <string name="eye_mask_hint">Артқа немесе OK: суретті көрсету</string>
     <string name="eye_mask_hint_gear_held">Тісті доңғалақ түймесін басып тұрыңыз: көзді қорғауды өшіру</string>

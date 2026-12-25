@@ -5,9 +5,9 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.SharedPreferences;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.os.SystemProperties;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
@@ -19,46 +19,39 @@ import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
+import org.lumen.projector.eye.EyeRequest.Cover;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
-
 /**
- * MODULE "eye" (v6.2b): runtime side of smart eye protection on Z9X (ToF source 4, vendor class
- * HumDet_Process, thread "hd_mult-tof"). stock analysis,
- * verdict.corrected_decisions; v6.3 requirements 2 (fix B: our UI, no XGIMI binaries).
+ * The eye protection of the gmpf families while the projector runs: the window over the picture when somebody is near the lens,
+ * and its keys. What has to be there is {@link EyeRequest}'s; this class puts it on the screen and talks to the vendor.
  *
- * Vendor sequence (libxgimi HumDet_Process::setHumanDetectScreenOnOffMultTof, VERIFIED):
- *   person close -> focusEvent 500 "humDetByMultTof"
- *                -> nuiCommand "1;generalGraphics;{..HDNativeUI_MultTof.bmp..}" (stock nativeui drew a
- *                   black card; on this GSI the init service lumen_nui_fifo only acknowledges it)
- *                -> the vendor dims the light, then focusEvent 501 (statistics JSON)
- *   restore (person gone, 148(true), or UI watchdog timeout) -> "3;generalGraphics; " -> 601.
+ * | event           | meaning                                         | window                               |
+ * |-----------------|-------------------------------------------------|--------------------------------------|
+ * | 500 until 601   | the vendor dims its light (Z9X, HB, Play 6)     | black, eats keys                     |
+ * | 502 until 602   | the vendor wants a silhouette drawn (RS 20)     | the same, over the whole picture     |
+ * | 503 until 603   | the vendor switched its light off (its other mode)| transparent, BACK restores         |
+ * | 501             | statistics JSON                                 | none, but see EyeRequest             |
+ * | 608             | "brightnessAdjust" (distance dimming thread)    | notice, at most once per 30 min      |
  *
- * | event           | meaning                                       | UI                                  |
- * |-----------------|-----------------------------------------------|-------------------------------------|
- * | 500             | person detected, vendor dims the light        | opaque black mask, eats keys        |
- * | 601             | light restored by the vendor                  | mask removed                        |
- * | 501             | statistics JSON                               | none                                |
- * | 608             | "brightnessAdjust" (distance dimming thread)  | notice, at most once per 30 min     |
- * | 502/503/602/603 | cutout-class models (not seen on Z9X)         | 502 a notice once a day, 503        |
- * |                 |                                               | transparent key layer (BACK         |
- * |                 |                                               | restores), 602/603 remove it        |
+ * Vendor sequence of 500 (libxgimi HumDet_Process::setHumanDetectScreenOnOffMultTof, VERIFIED): focusEvent 500, then the command
+ * "1;generalGraphics;{..HDNativeUI_MultTof.bmp..}" into its pipe (the stock nativeui drew a black card; here the init service
+ * lumen_nui_fifo acknowledges it), then it dims the light, 501. Back (person gone, 148(true), or UI watchdog timeout):
+ * "3;generalGraphics; ", 601. Of 502 (HumDet_Multtof_Cutout::humdet_by_multtof_cutout): {@link EyeRequest}.
  *
  * The mask is the eye protection window of Lumen OS (apps/core/lumen-eye), the same as LumenEyeGuard shows on the MT9681
- * family. This class owns when it is there and what the keys do.
+ * family.
  *
  * The user always gets the picture back:
- *  - on the mask: BACK / ESC / OK / ENTER (key UP of a press that began on the mask) -> mask off +
- *    148 setHumanDetectScreenOnOff(TRUE);
- *  - gear (GLOBAL_BUTTON, via KeyReceiver -> {@link #onGlobalKey}): short -> same as BACK; held ->
- *    148(true), then 152 setHumanDetectOnOff(false) and a "turned off" notice. {@link EyeKeys} has the rule and where a
+ *  - on the mask: BACK / ESC / OK / ENTER (key UP of a press that began on the mask) -> mask off, and where the vendor holds its
+ *    light 148 setHumanDetectScreenOnOff(TRUE). Over a silhouette nothing is sent: the stock sends nothing there either, and the
+ *    light is on;
+ *  - gear (GLOBAL_BUTTON, via KeyReceiver -> {@link #onGlobalKey}): short -> same as BACK; held -> also
+ *    152 setHumanDetectOnOff(false) and a "turned off" notice. {@link EyeKeys} has the rule and where a
  *    model differs, and the hint on the mask says it;
- *  - on the HIDL gmpf family the vendor UI watchdog is armed while the opaque mask is up: 115
+ *  - on the HIDL gmpf family the vendor UI watchdog is armed while the vendor holds its light and the mask is up: 115
  *    uiHeartBeatSet("NativeUIWatch", 1, 3000) and 114 uiHeartBeatDo every 1 s; if this process dies the vendor
  *    restores the light itself (heartBeat -> vtable+0x34 = setHumanDetectScreenOnOff(1), VERIFIED). 115(name, 0) on hide.
  *    114/115 run on their own "lumen-eye" thread (Hal.runEye), never queued behind a slow lumen-hal
@@ -68,30 +61,35 @@ import java.util.Locale;
  *    still hold the light dimmed. Unless a 601 arrives first, the next lamp-on (LampControl.lit,
  *    after SCREEN_ON) sends one gated 148(true) unconditionally (harmless when the light is on;
  *    PowerPolicy's own 147 -> 148 check covers only the no-STR path with 196 false).
+ * Once a second it also looks at what the reader of the pipe says: init does not tell apps about properties. So the cover of a
+ * silhouette comes without its event, in a process that has just started and while the reader is dead.
+ *
  * The vendor UI watchdog (114 / 115) is the family's (Family.eyeWatchdog: eye/EyeWatchdog on the HIDL gmpf
  * family). The Z9X HB and the Play 6 have none, its calls are banned there until their own review: if the process
  * dies while the mask is up, the light stays dimmed until the next 148(true) at lamp-on or the vendor's own 601.
  * Gate (Family.nuiReaderReady, sys.lumen.nui_fifo == ready, set by the lumen_nui_fifo service): 148, 152, 114
  * and 115 are sent only while the fifo reader is up, because without it they block a HAL thread
- * (and ours) inside nuiCommand until reboot. Without the reader the mask is still shown on 500 (it
+ * (and ours) inside nuiCommand until reboot. Without the reader the mask is still shown (it
  * alone removes the image light) and BACK still removes it; nothing is sent. Never 148(false), 87, 88.
  *
  * Main thread (Hal focus listeners and GLOBAL_BUTTON run there); HAL I/O only through Hal.run
- * (148 / 152) and Hal.runEye (114 / 115).
+ * (148 / 151 / 152) and Hal.runEye (114 / 115).
  */
 public final class EyeGuard {
     private static final String TAG = Family.TAG_PREFIX + "Eye";
-    private static final String PREFS = Family.THREAD_PREFIX + "_eye";
-    private static final String KEY_NOTICE_DAY = "follow_notice_day";
     /** 608 notice at most this often. */
     private static final long BRIGHT_NOTICE_GAP_MS = 30 * 60_000L;
 
-    /** Opaque black card on 500 (Z9X multi-ToF) or the transparent key layer on 503 (cutout). */
-    private static final int MODE_NONE = 0, MODE_MASK = 1, MODE_LAYER = 2;
+    private static final long LOOK_MS = 1_000L;
 
     private static Context sApp;
+    private static EyeRequest sRequest = new EyeRequest();
     private static View sView;
-    private static int sMode = MODE_NONE;
+    /** What {@link #sView} is there for. */
+    private static Cover sShown = Cover.NONE;
+    /** The switch as the vendor told it since the reader of its pipe was found dead, null: not told yet. */
+    private static Boolean sOn;
+    private static boolean sAsking;
     /** Masked (or 500) at screen-off and no 601 since: 148(true) at the next lamp-on. */
     private static volatile boolean sRestoreAtLampOn;
     private static long sLastBrightNotice = -BRIGHT_NOTICE_GAP_MS;
@@ -107,24 +105,66 @@ public final class EyeGuard {
         sApp = ctx.getApplicationContext();
         Hal.addFocusEventListener(EyeGuard::onFocusEvent);
         try {
-            BroadcastReceiver off = new BroadcastReceiver() {
+            BroadcastReceiver screen = new BroadcastReceiver() {
                 @Override public void onReceive(Context c, Intent i) {
-                    try {
-                        if (sMode == MODE_MASK) sRestoreAtLampOn = true;
-                        if (sMode != MODE_NONE) hide("screen off");
-                    } catch (Throwable t) {
-                        Log.w(TAG, "screen off: " + t);
-                    }
+                    if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) pictureOff("screen off");
+                    else apply("screen on");
                 }
             };
-            sApp.registerReceiver(off, new IntentFilter(Intent.ACTION_SCREEN_OFF), Context.RECEIVER_EXPORTED);
+            IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+            f.addAction(Intent.ACTION_SCREEN_ON);
+            sApp.registerReceiver(screen, f, Context.RECEIVER_EXPORTED);
         } catch (Throwable t) {
-            Log.w(TAG, "screen-off receiver: " + t);
+            Log.w(TAG, "screen receiver: " + t);
         }
+        LOOK.run();
+    }
+
+    /**
+     * The menu has the switch: not on an image that refuses the vendor, because nobody draws there for its detector. An older image
+     * may be such a one below a newer app. Any thread.
+     */
+    public static boolean offered() { return !EyeRequest.REFUSES.equals(SystemProperties.get(Family.NUI_READY_PROP, "")); }
+
+    /** Looks at what the reader of the vendor's pipe says, once a second. */
+    private static final Runnable LOOK = new Runnable() {
+        @Override public void run() {
+            try {
+                String reader = SystemProperties.get(Family.NUI_READY_PROP, "");
+                if (EyeRequest.DEAD.equals(reader)) askSwitch();
+                else {
+                    sOn = null;
+                    sAsking = false;
+                }
+                sRequest.look(reader, SystemProperties.get(EyeRequest.HEARD_PROP, ""), sOn);
+                apply("the reader is " + reader);
+            } catch (Throwable t) {
+                Log.w(TAG, "look: " + t);
+            }
+            Ui.main().postDelayed(this, LOOK_MS);
+        }
+    };
+
+    /** Nobody hears the vendor: is the eye protection on at all? A read that never goes into its pipe. */
+    private static void askSwitch() {
+        if (sOn != null || sAsking) return;
+        sAsking = Hal.run((g, g2) -> {
+            Boolean on = null;
+            try {
+                on = g.getEyeProtection();
+            } catch (Exception e) {
+                Log.w(TAG, "151 failed: " + e);
+            }
+            Boolean told = on;
+            Ui.main().post(() -> {
+                sAsking = false;
+                sOn = told;
+            });
+        });
     }
 
     /** True while the mask or the key layer is up. Main thread. */
-    public static boolean isActive() { return sMode != MODE_NONE; }
+    public static boolean isActive() { return sShown != Cover.NONE; }
 
     private static void onFocusEvent(int type, String value) {
         try {
@@ -133,42 +173,29 @@ public final class EyeGuard {
                     if (!interactive()) {
                         Log.i(TAG, "500 while the screen is off: no mask, 148(true) at the next lamp-on");
                         sRestoreAtLampOn = true;
-                        break;
+                        return;
                     }
-                    Log.i(TAG, "500 person in front of the lens (" + value + "): mask up, nui="
-                            + Family.nuiReaderReady());
-                    show(MODE_MASK);
+                    Log.i(TAG, "500 person in front of the lens (" + value + "), nui=" + Family.nuiReaderReady());
                     break;
                 case 601:
                     Log.i(TAG, "601 light restored by the vendor");
                     sRestoreAtLampOn = false;
-                    if (sMode == MODE_MASK) hide("601");
                     break;
-                case 501:
-                    break;                                          // statistics JSON
-                case 608:
-                    brightnessNotice(value);
-                    break;
-                case 502:
-                    Log.i(TAG, "502 mask on (follow)");
-                    followNoticeOncePerDay();
-                    break;
-                case 503:
-                    Log.i(TAG, "503 mask on (safe): key layer up, BACK restores the light");
-                    show(MODE_LAYER);
-                    break;
-                case 602:
-                    Log.i(TAG, "602 mask off (follow)");
-                    if (sMode == MODE_LAYER) hide("602");
-                    break;
+                case 502: Log.i(TAG, "502 the vendor wants a silhouette: the picture is covered"); break;
+                case 602: Log.i(TAG, "602 nobody there any more"); break;
+                case 503: Log.i(TAG, "503 the vendor switched its light off: BACK restores it"); break;
                 case 603:
-                    Log.i(TAG, "603 mask off (safe)");
-                    if (sMode == MODE_LAYER) hide("603");
+                    Log.i(TAG, "603 light back on");
                     Notify.show(sApp, sApp.getString(R.string.eye_notice_exit));
                     break;
-                default:
-                    break;
+                case 608:
+                    brightnessNotice(value);
+                    return;
+                case 501: break;
+                default: return;
             }
+            sRequest.event(type, value);
+            apply(String.valueOf(type));
         } catch (Throwable t) {
             Log.e(TAG, "event " + type, t);
         }
@@ -181,12 +208,17 @@ public final class EyeGuard {
      * it lasts, so a 500 in standby raises no mask.
      */
     public static void onStandbyChanged(boolean standby) {
-        if (!standby) return;
+        if (standby) pictureOff("standby");
+        else apply("standby over");
+    }
+
+    private static void pictureOff(String why) {
         try {
-            if (sMode == MODE_MASK) sRestoreAtLampOn = true;
-            if (sMode != MODE_NONE) hide("standby");
+            if (sShown == Cover.LIGHT_DOWN) sRestoreAtLampOn = true;
+            sRequest.pictureOff();
+            hide(why);
         } catch (Throwable t) {
-            Log.w(TAG, "standby: " + t);
+            Log.w(TAG, why + ": " + t);
         }
     }
 
@@ -211,7 +243,7 @@ public final class EyeGuard {
             try {
                 if (!sRestoreAtLampOn) return;
                 sRestoreAtLampOn = false;
-                if (sMode == MODE_MASK) {
+                if (sShown == Cover.LIGHT_DOWN) {
                     Log.i(TAG, "lamp on: a new mask is up, no 148 (Back restores)");
                     return;
                 }
@@ -229,19 +261,10 @@ public final class EyeGuard {
     }
 
     // ------------------------------------------------------------------ notices
-    private static void followNoticeOncePerDay() {
-        String today = new SimpleDateFormat("yyyyMMdd", Locale.ROOT).format(new Date());
-        SharedPreferences p = sApp.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (today.equals(p.getString(KEY_NOTICE_DAY, null))) return;
-        p.edit().putString(KEY_NOTICE_DAY, today).apply();
-        Notify.show(sApp, sApp.getString(R.string.panel_eye), sApp.getString(gearOff() == EyeKeys.GearOff.NEVER
-                ? R.string.eye_notice_none : R.string.eye_notice_where));
-    }
-
     /** 608 "brightnessAdjust": stock HighTemperatureTipsDialog-like tip, rate-limited, never over the mask. */
     private static void brightnessNotice(String value) {
         Log.i(TAG, "608 " + value);
-        if (value == null || !value.contains("brightnessAdjust") || sMode != MODE_NONE) return;
+        if (value == null || !value.contains("brightnessAdjust") || isActive()) return;
         long now = SystemClock.elapsedRealtime();
         if (now - sLastBrightNotice < BRIGHT_NOTICE_GAP_MS) return;
         sLastBrightNotice = now;
@@ -249,31 +272,39 @@ public final class EyeGuard {
     }
 
     // ------------------------------------------------------------------ mask / layer
-    private static void show(int mode) {
-        if (sMode == mode) return;
-        if (sMode != MODE_NONE) hide("replaced");
-        View v = mode == MODE_MASK ? new Mask(sApp) : new KeyLayer(sApp);
+    /** What {@link EyeRequest} wants is on the screen, as long as there is a picture. A window that could not be added is tried again. */
+    private static void apply(String why) {
+        Cover want = interactive() ? sRequest.cover() : Cover.NONE;
+        if (want == sShown) return;
+        hide(why);
+        if (want != Cover.NONE) show(want, why);
+    }
+
+    private static void show(Cover what, String why) {
+        boolean layer = what == Cover.LIGHT_OFF;
+        View v = layer ? new KeyLayer(sApp) : new Mask(sApp, what);
         WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
-        lp.setTitle(mode == MODE_MASK ? Family.TAG_PREFIX + "EyeMask" : Family.TAG_PREFIX + "EyeLayer");
+        lp.setTitle(Family.TAG_PREFIX + (layer ? "EyeLayer" : "EyeMask"));
         OverlayHost host = OverlayHost.get(sApp);
         host.dismissAll(false);                                     // the mask must get key focus
         if (!host.addStatic(v, lp)) {
             Log.e(TAG, "mask could not be added");
             return;
         }
+        Log.i(TAG, "mask up (" + why + "): " + what);
         sView = v;
-        sMode = mode;
+        sShown = what;
         KEYS.reset();
         v.requestFocus();
-        if (mode == MODE_MASK) Family.eyeWatchdog(true);
+        if (what == Cover.LIGHT_DOWN) Family.eyeWatchdog(true);
     }
 
     /** Removes the mask / layer and disarms the watchdog. Sends no 148. */
     private static void hide(String why) {
-        if (sMode == MODE_NONE) return;
+        if (!isActive()) return;
         View v = sView;
         sView = null;
-        sMode = MODE_NONE;
+        sShown = Cover.NONE;
         Log.i(TAG, "mask removed (" + why + ")");
         if (v != null) {
             try { OverlayHost.get(sApp).removeStatic(v); } catch (Throwable t) { Log.w(TAG, "remove: " + t); }
@@ -282,22 +313,27 @@ public final class EyeGuard {
     }
 
     /**
-     * User action: mask off, then (only with the fifo reader up) 148(true); turnOff also sends
+     * User action: mask off, then (only with the fifo reader up) 148(true) where the vendor holds its light; turnOff also sends
      * 152(false) after it and shows "turned off". Main thread.
      */
     private static void restoreByUser(String why, final boolean turnOff) {
+        final boolean light = sShown == Cover.LIGHT_DOWN || sShown == Cover.LIGHT_OFF;
+        sRequest.takeBack();
         hide(why);
+        if (!light && !turnOff) return;
         if (!Family.nuiReaderReady()) {
             Log.w(TAG, why + ": no NUI fifo reader (" + Family.NUI_READY_PROP
-                    + " != ready): 148" + (turnOff ? "/152" : "") + " not sent (would block in nuiCommand)");
+                    + " != ready): " + (light ? "148 " : "") + (turnOff ? "152 " : "") + "not sent (would block in nuiCommand)");
             if (turnOff) Notify.show(sApp, sApp.getString(R.string.eye_unavailable));
             return;
         }
         boolean queued = Hal.run((g, g2) -> {
-            try {
-                Log.i(TAG, why + ": 148(true) -> " + g.restoreEyeProtectionScreen());
-            } catch (Exception e) {
-                Log.w(TAG, why + ": 148(true) failed: " + e);
+            if (light) {
+                try {
+                    Log.i(TAG, why + ": 148(true) -> " + g.restoreEyeProtectionScreen());
+                } catch (Exception e) {
+                    Log.w(TAG, why + ": 148(true) failed: " + e);
+                }
             }
             if (turnOff) {
                 boolean r = false;
@@ -310,7 +346,7 @@ public final class EyeGuard {
                 Notify.show(sApp, sApp.getString(r ? R.string.eye_off_done : R.string.toast_failed));
             }
         });
-        if (!queued) Log.w(TAG, why + ": HAL not available, 148 not sent");
+        if (!queued) Log.w(TAG, why + ": HAL not available, nothing sent");
     }
 
     // ------------------------------------------------------------------ keys
@@ -331,7 +367,7 @@ public final class EyeGuard {
      * eaten so no panel or app opens behind the mask.
      */
     public static boolean onGlobalKey(KeyEvent ev) {
-        if (sMode == MODE_NONE) return false;
+        if (!isActive()) return false;
         try {
             String key = KeyEvent.keyCodeToString(ev.getKeyCode());
             act(KEYS.global(ev, gearOff()), "global " + key, ev);
@@ -370,14 +406,16 @@ public final class EyeGuard {
         }
     }
 
-    /** 500: the eye protection window of Lumen OS (lumen-eye) with the keys that give the picture back. */
+    /** The eye protection window of Lumen OS (lumen-eye) with the keys that give the picture back. */
     private static final class Mask extends FrameLayout {
-        Mask(Context c) {
+        Mask(Context c, Cover what) {
             super(c);
             setFocusable(true);
             setFocusableInTouchMode(true);
             setDefaultFocusHighlightEnabled(false);
-            addView(new EyeMaskView(c, c.getText(R.string.eye_mask_title), c.getText(R.string.lumen_eye_person), hint(c)));
+            boolean unheard = what == Cover.UNHEARD;                  // the switch cannot be written then
+            addView(new EyeMaskView(c, c.getText(R.string.eye_mask_title), c.getText(unheard ? R.string.eye_unavailable : R.string.lumen_eye_person),
+                    unheard ? c.getText(R.string.eye_mask_hint) : hint(c)));
         }
 
         @Override public boolean dispatchKeyEvent(KeyEvent e) {

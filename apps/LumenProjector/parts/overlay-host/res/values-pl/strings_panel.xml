@@ -15,8 +15,6 @@
     <string name="panel_picture_reset_msg">Jasność, kontrast, nasycenie i wyostrzenie wrócą do wartości domyślnych. Kontynuować?</string>
     <string name="panel_eye_on_msg">Włączyć ochronę wzroku? Światło jest przyciemniane, gdy ktoś stoi przed obiektywem.</string>
     <string name="panel_eye_off_msg">Wyłączyć ochronę wzroku? Światło nie będzie już przyciemniane, gdy ktoś stoi przed obiektywem.</string>
-    <string name="eye_notice_where">Aby zmienić: Szybkie ustawienia &gt; Ochrona wzroku</string>
-    <string name="eye_notice_none">Na tym projektorze jeszcze nie działa. Nie patrz w obiektyw.</string>
     <string name="eye_notice_exit">Ochrona wzroku: światło przywrócone</string>
     <string name="eye_mask_hint">Wstecz lub OK: pokaż obraz</string>
     <string name="eye_mask_hint_gear_held">Przytrzymaj klawisz z kołem zębatym: wyłącz ochronę wzroku</string>

@@ -28,6 +28,7 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.audio.AiSoundEngine;
 import org.lumen.projector.audio.AudioPathReporter;
+import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.Gmpf2Client;
@@ -92,7 +93,10 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
 
     @Override public boolean ready() { return Hal.isReady(); }
 
-    @Override public boolean available(FeatureId f) { return f != FeatureId.BOOST || Family.boostStep(); }
+    @Override public boolean available(FeatureId f) {
+        if (f == FeatureId.EYE) return EyeGuard.offered();
+        return f != FeatureId.BOOST || Family.boostStep();
+    }
 
     @Override public boolean setupDone() { return FirstSetup.done(app); }
 

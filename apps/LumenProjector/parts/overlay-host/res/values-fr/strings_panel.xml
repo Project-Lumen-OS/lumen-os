@@ -15,8 +15,6 @@
     <string name="panel_picture_reset_msg">La luminosité, le contraste, la saturation et la netteté reviennent à leurs valeurs par défaut. Continuer ?</string>
     <string name="panel_eye_on_msg">Activer la protection des yeux ? La lumière baisse lorsque quelqu\'un se trouve devant l\'objectif.</string>
     <string name="panel_eye_off_msg">Désactiver la protection des yeux ? La lumière ne baissera plus lorsque quelqu\'un se trouve devant l\'objectif.</string>
-    <string name="eye_notice_where">Pour modifier : Réglages rapides &gt; Protection des yeux</string>
-    <string name="eye_notice_none">Ne fonctionne pas encore sur ce projecteur. Ne regardez pas dans l\'objectif.</string>
     <string name="eye_notice_exit">Protection des yeux : lumière rétablie</string>
     <string name="eye_mask_hint">Retour ou OK : afficher l\'image</string>
     <string name="eye_mask_hint_gear_held">Maintenir la touche engrenage : désactiver la protection des yeux</string>

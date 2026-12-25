@@ -15,8 +15,6 @@
     <string name="panel_picture_reset_msg">Parlaklık, kontrast, doygunluk ve keskinlik varsayılan değerlere döner. Devam edilsin mi?</string>
     <string name="panel_eye_on_msg">Göz koruma açılsın mı? Merceğin önünde biri olduğunda ışık kısılır.</string>
     <string name="panel_eye_off_msg">Göz koruma kapatılsın mı? Merceğin önünde biri olduğunda ışık artık kısılmaz.</string>
-    <string name="eye_notice_where">Değiştirmek için: Hızlı ayarlar &gt; Göz koruma</string>
-    <string name="eye_notice_none">Bu projektörde henüz çalışmıyor. Merceğe bakmayın.</string>
     <string name="eye_notice_exit">Göz koruma: ışık yeniden açık</string>
     <string name="eye_mask_hint">Geri veya OK: görüntüyü göster</string>
     <string name="eye_mask_hint_gear_held">Dişli tuşunu basılı tutun: göz korumayı kapat</string>

@@ -15,8 +15,6 @@
     <string name="panel_picture_reset_msg">Brilho, contraste, saturação e nitidez voltam aos valores padrão. Continuar?</string>
     <string name="panel_eye_on_msg">Ativar a proteção ocular? A luz diminui quando alguém está na frente da lente.</string>
     <string name="panel_eye_off_msg">Desativar a proteção ocular? A luz não vai mais diminuir quando alguém estiver na frente da lente.</string>
-    <string name="eye_notice_where">Para alterar: Configurações rápidas &gt; Proteção ocular</string>
-    <string name="eye_notice_none">Ainda não funciona neste projetor. Não olhe para a lente.</string>
     <string name="eye_notice_exit">Proteção ocular: luz restaurada</string>
     <string name="eye_mask_hint">Voltar ou OK: mostrar a imagem</string>
     <string name="eye_mask_hint_gear_held">Segure a tecla de engrenagem: desativar a proteção ocular</string>

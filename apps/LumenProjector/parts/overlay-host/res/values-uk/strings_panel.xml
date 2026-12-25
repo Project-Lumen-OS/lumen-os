@@ -15,8 +15,6 @@
     <string name="panel_picture_reset_msg">Яскравість, контрастність, насиченість і чіткість повернуться до стандартних значень. Продовжити?</string>
     <string name="panel_eye_on_msg">Увімкнути захист очей? Світло приглушується, коли хтось перед об\'єктивом.</string>
     <string name="panel_eye_off_msg">Вимкнути захист очей? Світло більше не приглушуватиметься, коли хтось перед об\'єктивом.</string>
-    <string name="eye_notice_where">Змінити: Швидкі налаштування &gt; Захист очей</string>
-    <string name="eye_notice_none">На цьому проєкторі поки не працює. Не дивіться в об\'єктив.</string>
     <string name="eye_notice_exit">Захист очей: світло знову ввімкнено</string>
     <string name="eye_mask_hint">Назад або OK: показати зображення</string>
     <string name="eye_mask_hint_gear_held">Утримуйте кнопку-шестірню: вимкнути захист очей</string>

@@ -8,12 +8,14 @@ The view only shows. It takes no key, knows no vendor call and no model. Who put
 
 | app | models | window | hint |
 |---|---|---|---|
-| LumenProjector `eye/EyeGuard` | Z9X, HB, Play 6 | overlay, on the vendor's event 500 until 601 | Back or OK, gear (`eye/EyeKeys`: on the HB one press of it also turns protection off) |
-| LumenEyeGuard `PersonActivity` | RS30 line | translucent activity, while `sys.lumen.eyecard` is 1 | none: only the vendor gives the light back |
+| LumenProjector `eye/EyeGuard` | Z9X, HB, Play 6, RS 20 | overlay, as long as `eye/EyeRequest` says that the vendor asks for it | Back or OK, gear (`eye/EyeKeys`: on the HB one press of it also turns protection off) |
+| LumenEyeGuard `PersonActivity` | RS30 line | translucent activity, while `sys.lumen.eyecard` is `1` or `mask` | none: only the vendor gives the light back |
 | LumenEyeGuard `CoverActivity` | X50, TITAN, RS30 line, MIRA, AURA | opaque activity, while protection should run and does not | none |
 
-The projector app of the RS 20 and the T10 has the same class, but these models have no eye protection in Lumen OS yet: the
-stock nativeui draws the mask of their vendor, and it is not in the image. Their menu does not show the row.
+The vendor asks in one of two ways, and one reader hears both (`vendors/xgimi/image/nui_fifo.sh`). Most detectors turn the light
+down by themselves and want a card. The RS 20 leaves its light on and wants a silhouette of the person: there this window is the
+protection, so it hides the whole picture, and it also comes while the reader is dead. What the detector of the T10 wants is not
+read yet: its menu has no row of eye protection, and the window comes when its vendor reports somebody.
 
 `res/values*/lumen_eye_strings.xml` has the text for somebody in front of the lens. The other texts belong to the apps. A text
 is never cut: the reasons of LumenEyeGuard are longer than that one.

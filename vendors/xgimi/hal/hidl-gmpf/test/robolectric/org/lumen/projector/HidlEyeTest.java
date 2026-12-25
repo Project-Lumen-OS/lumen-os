@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector;
+
+import java.util.List;
+
+import org.junit.runner.RunWith;
+import org.robolectric.ParameterizedRobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+/** The eye protection of the Z9X, and of an RS 20 of each build of its vendor. */
+@RunWith(ParameterizedRobolectricTestRunner.class)
+@Config(shadows = {FakeHwBinder.class, FakeHwParcel.class, FakeHwBlob.class})
+public final class HidlEyeTest extends EyeEvenings {
+    @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+    public static List<Object[]> models() { return List.of(new Object[] {"g0082"}, new Object[] {"g0063"}, new Object[] {"g0088"}); }
+
+    public HidlEyeTest(String model) { super(new HidlFamily(), model); }
+
+    @Override public String calls() { return "1(14|15|47|48|51|52)\\(.*"; }
+
+    @Override public String light() { return "148(1)"; }
+
+    @Override public String off() { return "152(0)"; }
+
+    @Override public String isOn() { return "151"; }
+}
