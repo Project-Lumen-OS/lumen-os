@@ -61,7 +61,7 @@ A test must give the same answer on a computer that is slow or busy.
   They work one after the other, in the order in which they were made, when the test says so: `AppProcess.settle()` does what is
   due now, `AppProcess.run(ms, step)` lets time go by, and while the main thread waits for one of them they work too. So after
   `post` nothing has happened yet, and after `settle` everything has. Nothing is needed for that: `HeldThreads` of the testkit
-  is in every Robolectric test.
+  is in every Robolectric test. `shadowOf(looper).idle()` lets one of them work alone. Do not call Robolectric's `pause()` for them.
 - A test over real downloads or sockets calls `AppProcess.threadsRun()` first, and its threads run by themselves.
 - A thread without a looper (`new Thread`, an executor) always runs by itself. Wait for its end, or for a task of your own
   behind its last one, never for some milliseconds.

@@ -3,6 +3,7 @@ package org.lumen.testkit;
 
 import static com.google.common.truth.Truth.assertThat;
 import static org.junit.Assert.assertThrows;
+import static org.robolectric.Shadows.shadowOf;
 
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -26,7 +27,7 @@ public final class HeldThreadsTest {
     /** Real time: only something that hangs takes so long. */
     private static final long HANGS_S = 60;
     /** As a class of an app keeps it: it outlives the test. */
-    private static Handler kept;
+    private static Handler kept, free;
 
     private final List<String> did = Collections.synchronizedList(new ArrayList<>());
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -111,6 +112,49 @@ public final class HeldThreadsTest {
         assertThat(did).containsExactly("answer");
     }
 
+    /** A thread that nobody holds, an executor of the app, posts at the same moment. */
+    @Test public void whatAnotherThreadSendsMeanwhileIsNotInTheWay() throws Exception {
+        for (int i = 0; i < 300; i++) {
+            Handler a = thread("a");
+            Thread sends = new Thread(() -> a.post(() -> did.add("a")));
+            sends.start();
+            shadowOf(a.getLooper()).idle();
+            sends.join();
+            shadowOf(a.getLooper()).idle();
+            a.getLooper().quit();
+        }
+        assertThat(did).hasSize(300);
+    }
+
+    @Test public void oneThatTheTestLetsWorkAloneHasWhatItWaitsForToo() {
+        Handler a = thread("a"), b = thread("b");
+        a.post(() -> {
+            CountDownLatch done = new CountDownLatch(1);
+            b.post(done::countDown);
+            try {
+                did.add("a hears " + done.await(HANGS_S, TimeUnit.SECONDS));
+            } catch (InterruptedException e) {
+                did.add(e.toString());
+            }
+        });
+        shadowOf(a.getLooper()).idle();
+        assertThat(did).containsExactly("a hears true");
+    }
+
+    @Test public void whatIsDueLaterStaysInItsPlaceWhileTheMainThreadWaits() throws Exception {
+        Handler a = thread("a");
+        long began = SystemClock.uptimeMillis();
+        a.postDelayed(() -> did.add("later"), 5_000);
+        for (int i = 0; i < 50; i++) {
+            CountDownLatch done = new CountDownLatch(1);
+            a.post(done::countDown);
+            if (i % 2 == 0) shadowOf(a.getLooper()).idle();
+            assertThat(done.await(HANGS_S, TimeUnit.SECONDS)).isTrue();
+        }
+        assertThat(did).isEmpty();
+        assertThat(SystemClock.uptimeMillis()).isEqualTo(began);
+    }
+
     private void keeps() {
         if (kept == null) kept = thread("kept");
         kept.post(() -> did.add("kept"));
@@ -123,15 +167,59 @@ public final class HeldThreadsTest {
 
     @Test public void oneThatATestHasLeftIsHeld() { keeps(); }
 
+    /** The first of the two leaves a thread in the middle of a message for the second. */
+    private void leaves() throws Exception {
+        CountDownLatch there = new CountDownLatch(1);
+        thread("stuck").post(() -> {
+            there.countDown();
+            try {
+                new CountDownLatch(1).await();
+            } catch (InterruptedException e) {
+                did.add(e.toString());
+            }
+        });
+        assertThat(there.await(HANGS_S, TimeUnit.SECONDS)).isTrue();
+    }
+
+    private void worksBesideIt() throws Exception {
+        thread("a").post(() -> did.add("a"));
+        AppProcess.settle();
+        assertThat(did).containsExactly("a");
+        leaves();
+    }
+
+    @Test public void oneThatATestLeavesInAMessageIsNotInTheWay() throws Exception { worksBesideIt(); }
+
+    @Test public void oneThatATestHasLeftInAMessageIsNotInTheWay() throws Exception { worksBesideIt(); }
+
     @Test public void whatOneThrowsReachesTheTest() {
         thread("a").post(() -> { throw new IllegalStateException("broken"); });
         assertThat(assertThrows(IllegalStateException.class, AppProcess::settle)).hasMessageThat().isEqualTo("broken");
     }
 
-    @Test public void aTestOverRealThreadsHasThemRun() throws Exception {
+    private void runs() throws Exception {
+        if (free == null) free = thread("free");
         AppProcess.threadsRun();
-        thread("a").post(() -> did.add("a"));
+        free.post(() -> did.add("free"));
         for (long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(HANGS_S); did.isEmpty() && System.nanoTime() < end; ) Thread.sleep(1);
-        assertThat(did).containsExactly("a");
+        assertThat(did).containsExactly("free");
+    }
+
+    @Test public void aTestOverRealThreadsHasThemRun() throws Exception { runs(); }
+
+    @Test public void theyRunAlsoWhenATestBeforeHasHeldThem() throws Exception {
+        if (free == null) free = thread("free");
+        free.post(() -> did.add("held"));
+        AppProcess.settle();
+        did.clear();
+        runs();
+    }
+
+    @Test public void oneThatHasRunIsHeldInTheNext() {
+        if (free == null) free = thread("free");
+        free.post(() -> did.add("free"));
+        assertThat(did).isEmpty();
+        shadowOf(free.getLooper()).idle();
+        assertThat(did).containsExactly("free");
     }
 }

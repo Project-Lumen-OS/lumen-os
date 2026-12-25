@@ -63,7 +63,7 @@ public final class AppProcess {
      * The threads of the app run by themselves until the end of the test ({@link HeldThreads}): for one over real downloads and sockets, whose
      * threads nobody can hold. It waits for what it asks about, with a limit that only a hang reaches.
      */
-    public static void threadsRun() { HeldThreads.run = true; }
+    public static void threadsRun() { HeldThreads.letAllRun(); }
 
     /**
      * Every thread does what is due now, and what follows from it: first the main thread, then the others in the order in which they were made
