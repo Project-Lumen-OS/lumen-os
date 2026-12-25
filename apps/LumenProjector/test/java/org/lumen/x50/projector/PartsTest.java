@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -50,7 +51,8 @@ public final class PartsTest {
         assertThat(recipes).isNotEmpty();
         for (Path recipe : recipes) {
             List<String> taken = Files.readAllLines(recipe).stream().filter(l -> l.startsWith("feature "))
-                    .flatMap(l -> Arrays.stream(l.split("\\s+")).skip(1)).map(classes::get).collect(Collectors.toList());
+                    .flatMap(l -> Arrays.stream(l.split("\\s+")).skip(1)).map(classes::get).filter(Objects::nonNull)      // a part of the core has no class here
+                    .collect(Collectors.toList());
             String own = Files.readString(recipe.resolveSibling("parts/src/org/lumen/x50/projector/Parts.java"));
             List<String> named = Pattern.compile("new (\\w+)\\(\\)").matcher(own).results().map(r -> r.group(1)).collect(Collectors.toList());
             assertWithMessage(recipe.toString()).that(named).containsExactlyElementsIn(taken);
