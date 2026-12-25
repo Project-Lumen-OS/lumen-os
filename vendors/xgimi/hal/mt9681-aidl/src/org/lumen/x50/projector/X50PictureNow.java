@@ -10,7 +10,7 @@ import java.util.Set;
  * runs, and an id of its own while Dolby Vision plays, so the game mode and the Dolby Vision mode have a say in it.
  */
 final class X50PictureNow {
-    /** HDR Vivid: a signal's own mode on every stock tree that has it, so no model offers it (Sequences.PICTURE_MODES). */
+    /** HDR Vivid: a signal's own mode on every stock tree that has it, so no model offers it (hal/picture_modes.tsv). */
     private static final int HDR_VIVID = 26;
     private static final String HDR_VIVID_TOKEN = "hdr_vivid";
 
