@@ -206,6 +206,8 @@ public final class KeyOrderTest {
 
     @Test public void theInstallComesBeforeThePowerKeyAndLeavesOnlyTheEyeProtection() {
         installing("installing");
+        event(KeyEvent.ACTION_DOWN, POWER, 0, 0);
+        assertThat(did).containsExactly("stop");                         // a motor that still turns has its stop first
         nothingOf("the install writes", TABLE);
         nothingOf("the install writes", POWER, Keys.GEAR, Keys.GEAR_HOLD, Keys.SOURCE, KeyEvent.KEYCODE_TV_NETWORK);
         eyeCovers = true;

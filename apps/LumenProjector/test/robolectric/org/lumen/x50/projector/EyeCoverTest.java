@@ -12,6 +12,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Looper;
 import android.view.View;
+import android.view.WindowManager;
+import android.view.WindowManagerGlobal;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,7 +28,9 @@ import org.lumen.menu.MenuRequest;
 import org.lumen.projector.Family;
 import org.lumen.projector.home.PanelRequestReceiver;
 import org.lumen.projector.panel.QuickPanel;
+import org.lumen.projector.ui.ActivityPanelHost;
 import org.lumen.projector.ui.Panel;
+import org.lumen.projector.ui.PanelActivity;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.lumen.x50.projector.EyeCover.Front;
@@ -34,6 +38,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 /**
  * What opens while LumenEyeGuard covers the picture of an MT9681 projector: the eye card and nothing else, whoever asks. While the app
@@ -165,9 +170,7 @@ public final class EyeCoverTest {
     }
 
     @Test public void theMenuWindowAsksTheSameRule() {
-        Panel menu = new Panel() {
-            @Override public View onCreateView(Context c) { return new View(c); }
-        };
+        Panel menu = menu();
         screen(GUARD, HOME);
         assertThat(X50Menu.host(app).show(menu)).isFalse();
         assertThat(started()).isEmpty();
@@ -175,4 +178,60 @@ public final class EyeCoverTest {
         assertThat(X50Menu.host(app).show(menu)).isTrue();
         assertThat(started()).containsExactly("PanelActivity");
     }
+
+    /** Who cannot say what is in front must not open the way over the cover. */
+    @Test public void aRuleThatFailsShowsNothing() {
+        ActivityPanelHost host = ActivityPanelHost.install(app, (c, text) -> { }, () -> { throw new IllegalStateException("the tasks cannot be read"); });
+        assertThat(host.show(menu())).isFalse();
+        assertThat(host.current()).isNull();
+        assertThat(started()).isEmpty();
+    }
+
+    // ------------------------------------------------------------------ windows over all others
+    /** The windows of the app that Android draws over every activity, and with them over the cover. */
+    private static List<Integer> overEverything() {
+        List<Integer> out = new ArrayList<>();
+        for (WindowManager.LayoutParams lp : ReflectionHelpers.<List<WindowManager.LayoutParams>>getField(WindowManagerGlobal.getInstance(), "mParams")) {
+            if (lp.type >= WindowManager.LayoutParams.FIRST_SYSTEM_WINDOW) out.add(lp.type);
+        }
+        return out;
+    }
+
+    private static Panel menu() {
+        return new Panel() {
+            @Override public View onCreateView(Context c) { return new View(c); }
+        };
+    }
+
+    @Test public void theMenuIsAnActivityThatTheCoverCanLieOver() {
+        screen(HOME);
+        assertThat(X50Menu.host(app).show(menu())).isTrue();
+        assertThat(started()).containsExactly("PanelActivity");
+        PanelActivity window = Robolectric.buildActivity(PanelActivity.class).setup().get();
+        assertThat(X50Menu.host(app).current().isShowing()).isTrue();
+        assertThat(window.isFinishing()).isFalse();
+        assertThat(overEverything()).isEmpty();
+    }
+
+    /** The crosshair and the frame counter of a game are the only layers over other apps, and they go before anybody is blinded by them. */
+    @Test public void theLayersOverAGameLeaveTheScreenForTheCoverAndForAnythingUnknown() {
+        View crosshair = new View(app), counter = new View(app);
+        screen(HOME);
+        X50Menu.host(app).addStatic(crosshair, layer());
+        assertThat(overEverything()).hasSize(1);
+        screen(GUARD, HOME);
+        X50Menu.host(app).addStatic(counter, layer());
+        assertThat(overEverything()).isEmpty();
+        screen((String) null);
+        X50Menu.host(app).addStatic(counter, layer());
+        assertThat(overEverything()).isEmpty();
+        screen(HOME);
+        X50Menu.host(app).addStatic(counter, layer());
+        assertThat(overEverything()).hasSize(2);
+        X50Menu.host(app).removeStatic(crosshair);
+        X50Menu.host(app).removeStatic(counter);
+        assertThat(overEverything()).isEmpty();
+    }
+
+    private static WindowManager.LayoutParams layer() { return new WindowManager.LayoutParams(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY); }
 }
