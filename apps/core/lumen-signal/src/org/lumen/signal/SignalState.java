@@ -125,8 +125,8 @@ public final class SignalState {
     private SteadyRate steady = new SteadyRate();
     private Rate rate = Rate.NONE;
     private final LocalVideo film = new LocalVideo();
-    /** since when the vendor's event holds the old picture, -1 = it does not */
-    private long heldSince = -1;
+    /** until when the vendor's event holds the old picture, 0 = it does not */
+    private long holdUntil;
     /** the read under way: its number (0 = none), when it was sent and what it asks */
     private long reading, reads, readAt;
     private List<SignalItem> asked = Collections.emptyList();
@@ -193,7 +193,7 @@ public final class SignalState {
         String text = msg.trim();
         if (type == EVENT_SIGNAL && port() > 0 && (text.startsWith(STABLE) || text.startsWith(GONE))) {
             begin();
-            if (heldSince < 0) heldSince = host.now();
+            if (holdUntil == 0) holdUntil = host.now() + HOLD_MS;
         } else if (type == EVENT_HDR) {
             for (SignalItem i : new SignalItem[] {SignalItem.HDR, SignalItem.DV_MODE, SignalItem.COLOR_SPACE}) unread(i);
         } else {
@@ -227,9 +227,8 @@ public final class SignalState {
      */
     public Signal follow(Object client, Need need, long waitMs) throws InterruptedException {
         return await(waitMs, cb -> {
-            long t = host.now();
-            Client before = clients.put(client, new Client(need, t + LEASE_MS));
-            ask(before == null || before.until <= t ? need : need.once(), waitMs, cb);
+            Client before = clients.put(client, new Client(need, host.now() + LEASE_MS));
+            ask(before == null ? need : need.once(), waitMs, cb);
         }, this::now);
     }
 
@@ -309,8 +308,8 @@ public final class SignalState {
         if (!awake) return;
         awake = false;
         nextTick = 0;
-        begin();
-        heldSince = -1;
+        reading = 0;                                         // a late answer is for nobody; the next client begins anew
+        holdUntil = 0;
         known = new SignalValues();
         receiver.reset();
         now = blank();
@@ -321,7 +320,7 @@ public final class SignalState {
         begin();
         for (SignalItem i : SignalItem.values()) if (i.ofPort()) forget(i);
         known.port = port;
-        heldSince = -1;
+        holdUntil = 0;
         awake = true;
     }
 
@@ -473,9 +472,9 @@ public final class SignalState {
 
     private void receiver() {
         if (!hasReceiver()) return;
-        boolean input = known.port > 0 && known.width > 0 && known.height > 0 && known.rate.known();
+        boolean input = known.width > 0 && known.height > 0 && known.rate.known();
         receiver.signal(known.port <= 0 ? null : known.port + ":" + generation + (!input ? "" : ":" + known.width + "x"
-                + known.height + (Boolean.TRUE.equals(known.interlaced) ? "i" : "p") + "@" + rate.milli + "/" + known.hdrType),
+                + known.height + "/" + known.interlaced + "@" + rate.milli + "/" + known.hdrType),
                 SignalItems.port(ports, known.port));
         receiver.step(input ? every(SignalItem.HDMI_FORMAT, false) : Need.NEVER, this::step);
     }
@@ -484,15 +483,16 @@ public final class SignalState {
 
     /** False while the old picture is held. */
     private boolean publish(long t) {
-        if (heldSince >= 0 && !tried.containsKey(SignalItem.HDMI_INFO) && every(SignalItem.HDMI_INFO, true) != Need.NEVER
-                && t - heldSince < HOLD_MS) return false;
-        heldSince = -1;
+        if (t < holdUntil && !tried.containsKey(SignalItem.HDMI_INFO) && every(SignalItem.HDMI_INFO, true) != Need.NEVER) {
+            return false;
+        }
+        holdUntil = 0;
         Long panelAt = answered.get(SignalItem.PANEL);
         Signal was = now;
         now = new Signal(generation, known, rate, steady.vrrMoving(), Rate.milli(film.value(t)),
                 panelAt != null && t - panelAt <= PANEL_MS ? known.panelRate : Rate.NONE,
-                receiver.shown(known.width, known.height), answered);
-        if (now.hasInput() && (was.width != now.width || was.height != now.height || !was.rate.equals(now.rate) || was.port != now.port)) {
+                receiver.shown(known.width, known.height), answered.keySet());
+        if (now.hasInput() && (was.width != now.width || was.height != now.height || !was.rate.equals(now.rate))) {
             host.log("HDMI " + now.port + ": " + now.width + "x" + now.height + " " + now.rate + ", signal " + generation);
         }
         for (Runnable r : listeners) r.run();
@@ -512,6 +512,6 @@ public final class SignalState {
     }
 
     private static Signal blank() {
-        return new Signal(0, new SignalValues(), Rate.NONE, false, Rate.NONE, Rate.NONE, null, Collections.emptyMap());
+        return new Signal(0, new SignalValues(), Rate.NONE, false, Rate.NONE, Rate.NONE, null, Collections.emptySet());
     }
 }

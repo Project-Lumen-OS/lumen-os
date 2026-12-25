@@ -789,7 +789,7 @@ public final class SignalTest {
         String big() {
             Shown raw = new Shown();
             raw.port = 1; raw.width = v.width; raw.height = v.height; raw.rate = in(6000);
-            Signal s = new Signal(1, raw, v.rate, v.vrrMoving, Rate.NONE, Rate.NONE, null, Map.of(SignalItem.HDMI_INFO, 0L));
+            Signal s = new Signal(1, raw, v.rate, v.vrrMoving, Rate.NONE, Rate.NONE, null, Set.of(SignalItem.HDMI_INFO));
             return SignalSheet.build(s, null, EnumSet.of(SignalItem.HDMI_INFO), WORDS).big;
         }
     }

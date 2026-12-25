@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.signal;
 
+import java.util.Objects;
+
 /**
  * One rate, in mHz, with the step its vendor reads it in. The vendors speak three units: 1/100 Hz for an HDMI input,
  * mHz for the film of an app, whole Hz for the chip and the panel. Here they become one value, so nobody can take one
@@ -35,7 +37,7 @@ public final class Rate {
     public static Rate centi(int centi, int stepMilli) {
         if (centi <= 0) return NONE;
         int n = (int) Math.round(centi * 1001 / 100000.0);
-        if (n >= NTSC_MIN && n <= NTSC_MAX && centi % 100 != 0 && Math.abs(centi - n * 100000.0 / 1001) < 1) {
+        if (n >= NTSC_MIN && n <= NTSC_MAX && Math.abs(centi - n * 100000.0 / 1001) < 1) {
             return new Rate((int) Math.round(n * 1000000.0 / 1001), stepMilli);
         }
         return new Rate(centi * 10, stepMilli);
@@ -54,7 +56,6 @@ public final class Rate {
 
     /** The table rate this read stands for (within 0.5 %), {@link #NONE} when it is none of them. */
     public Rate nominal() {
-        if (milli <= 0) return NONE;
         int best = 0, bestDiff = Integer.MAX_VALUE;
         for (int t : TABLE) {
             int d = Math.abs(milli - t);
@@ -71,8 +72,7 @@ public final class Rate {
      * another rate fits neither, a read of 60.0 leaves 60 alone).
      */
     public Rate narrowed(Rate chip) {
-        if (!known() || stepMilli <= 0 || !chip.known() || chip.stepMilli <= 0) return this;
-        int half = stepMilli / 2, near = 0, fit = 0, fits = 0;
+        int half = stepMilli / 2, near = 0, fit = 0, fits = 0;               // without a step nothing is near and nothing fits
         for (int t : TABLE) {
             if (t < milli - half || t >= milli + half) continue;
             near++;
@@ -103,7 +103,7 @@ public final class Rate {
         return o instanceof Rate && ((Rate) o).milli == milli && ((Rate) o).stepMilli == stepMilli;
     }
 
-    @Override public int hashCode() { return milli * 31 + stepMilli; }
+    @Override public int hashCode() { return Objects.hash(milli, stepMilli); }
 
     @Override public String toString() { return known() ? text('.') + " Hz" : "unknown"; }
 }

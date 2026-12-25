@@ -46,9 +46,7 @@ final class LocalVideo {
      */
     void playback(String id, long at) {
         if (id == null) {
-            playing = false;
-            playback = null;
-            drop();
+            playing = false;                                // nothing shows or counts until a new run starts
             return;
         }
         if (!playing || !id.equals(playback)) {
@@ -89,7 +87,7 @@ final class LocalVideo {
 
     /** The rate to show in mHz, 0 = unknown. */
     int value(long now) {
-        return playing && now - evidenceAt <= EVIDENCE_MS && shown > 0 && now - shownAt <= READ_MS ? shown : 0;
+        return playing && now - evidenceAt <= EVIDENCE_MS && now - shownAt <= READ_MS ? shown : 0;
     }
 
     /** A rate waits for its confirming read: ask again soon. */
@@ -97,10 +95,8 @@ final class LocalVideo {
 
     /** The source changed (another input, the panel opened again): start over. */
     void reset() {
-        playing = false;
-        playback = null;
+        playing = false;                                    // the next evidence is a new run
         lastAsked = 0;
-        drop();
     }
 
     static boolean verified(int milli) {

@@ -122,7 +122,7 @@ class EdgeTest {
         v.rate = SignalTest.in(6000);
         assertThat(v.signal().hasInput()).isTrue();
         assertWithMessage("a measured rate that may not show yet").that(new Signal(1, v, Rate.NONE, false, Rate.NONE, Rate.NONE,
-                null, java.util.Map.of()).hasInput()).isTrue();
+                null, java.util.Set.of()).hasInput()).isTrue();
         v.width = 0;
         assertThat(v.signal().hasInput()).isFalse();
         v.width = 1920;

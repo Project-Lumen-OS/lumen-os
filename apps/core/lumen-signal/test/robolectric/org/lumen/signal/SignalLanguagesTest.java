@@ -16,7 +16,6 @@ import android.widget.TextView;
 import java.io.File;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -129,9 +128,7 @@ public final class SignalLanguagesTest {
     }
 
     private static Signal signal(SignalValues v, Rate video, Rate panel, HdmiRxInfo rx) {
-        Map<SignalItem, Long> answered = new EnumMap<>(SignalItem.class);
-        for (SignalItem i : SignalItem.values()) answered.put(i, 0L);
-        return new Signal(1, v, v.rate, false, video, panel, rx, answered);
+        return new Signal(1, v, v.rate, false, video, panel, rx, EnumSet.allOf(SignalItem.class));
     }
 
     /** {@code s} on screen in the look of {@code mode}, looked at by {@code see}. */

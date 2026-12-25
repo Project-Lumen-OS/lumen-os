@@ -29,9 +29,7 @@ public enum Judder {
         long sLo = (long) source.milli - source.stepMilli, sHi = (long) source.milli + source.stepMilli;
         long cLo = chip.milli - SLACK_MILLI, cHi = (long) chip.milli + chip.stepMilli - 1 + SLACK_MILLI;
         if (sLo <= 0) return UNKNOWN;
-        for (long k = Math.max(1, cLo / sHi); k <= cHi / sLo; k++) {
-            if (k * sLo <= cHi && k * sHi >= cLo) return SMOOTH;
-        }
-        return JUDDER;
+        long times = Math.max(1, (cLo + sHi - 1) / sHi);              // the first multiple that reaches the chip read at all
+        return times * sLo <= cHi ? SMOOTH : JUDDER;
     }
 }

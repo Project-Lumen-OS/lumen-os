@@ -44,7 +44,6 @@ final class SignalBudget {
         List<SignalItem> out = new ArrayList<>(), ready = new ArrayList<>();
         spent.removeIf(t -> now - t >= WINDOW_MS);
         int used = spent.size();
-        if (used >= MAX_PER_SECOND) return out;
         for (SignalItem i : SignalItem.values()) {
             if (i.hal && every.applyAsLong(i) != Need.NEVER && overdue(i, now, every) >= 0) ready.add(i);
         }

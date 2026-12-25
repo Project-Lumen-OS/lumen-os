@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.signal;
 
-import java.util.EnumMap;
-import java.util.Map;
+import java.util.EnumSet;
+import java.util.Set;
 
 /**
  * What is known of the picture on screen at one moment ({@link SignalState#now}). Immutable, so every thread may keep one.
@@ -43,12 +43,11 @@ public final class Signal {
     public final String audioOut, soundFormat;
     /** the HDMI receiver's own report of this very signal, null = none (ReceiverReport) */
     public final HdmiRxInfo receiver;
-    /** when each item was answered (uptime ms) */
-    private final Map<SignalItem, Long> answered;
+    private final Set<SignalItem> answered;
 
     /** What {@code v} tells, with the rates that may be shown in place of the raw ones. */
     Signal(long generation, SignalValues v, Rate rate, boolean vrrMoving, Rate videoRate, Rate panelRate, HdmiRxInfo receiver,
-            Map<SignalItem, Long> answered) {
+            Set<SignalItem> answered) {
         this.generation = generation;
         this.port = v.port;
         this.width = v.width;
@@ -91,8 +90,8 @@ public final class Signal {
         this.audioOut = v.audioOut;
         this.soundFormat = v.soundFormat;
         this.receiver = receiver;
-        this.answered = new EnumMap<>(SignalItem.class);
-        this.answered.putAll(answered);
+        this.answered = EnumSet.noneOf(SignalItem.class);
+        this.answered.addAll(answered);
     }
 
     /** An input with a picture. */
@@ -102,11 +101,5 @@ public final class Signal {
     public Integer hdrType() { return SignalFormat.hdrType(vendorHdr, receiver); }
 
     /** The vendor answered {@code i} for this signal, be it "nothing there". */
-    public boolean answered(SignalItem i) { return answered.containsKey(i); }
-
-    /** When {@code i} was answered (uptime ms), -1 = not for this signal. */
-    public long answeredAt(SignalItem i) {
-        Long t = answered.get(i);
-        return t == null ? -1 : t;
-    }
+    public boolean answered(SignalItem i) { return answered.contains(i); }
 }
