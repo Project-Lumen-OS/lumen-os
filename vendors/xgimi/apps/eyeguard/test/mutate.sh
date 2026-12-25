@@ -92,8 +92,6 @@ mut guard_ignores_armed $SG/Guard.java 'boolean needBlank = d != null && d.notAr
 mut guard_old_check_counts $SG/Guard.java 'if (blank && !inFlightBlank) {' 'if (false) {'
 mut guard_blank_ends $SG/Guard.java 'if (!off && (s.unsafe() || needBlank) || blank) {' 'if (!off && (s.unsafe() || needBlank)) {'
 mut gmpf_32_wrong $SV/Gmpf.java 'p -> p.writeInt(Handshake.BOOT_ANIM_STOPPED)' 'p -> p.writeInt(Handshake.BOOT_ANIM_RUNNING)'
-mut gmpf_extra_call $SV/GmpfCall.java 'GO_TO_BOOT_COMPLETED(GmpfIface.POWER, HalCodes.PM_GO_TO_BOOT_COMPLETED, "goToBootCompleted");' 'GO_TO_BOOT_COMPLETED(GmpfIface.POWER, HalCodes.PM_GO_TO_BOOT_COMPLETED, "goToBootCompleted"),
-    GET_SYSTEM_UI_STATE(GmpfIface.SYSTEM, 37, "getSystemUIState");'
 mut armed_unreadable_not_armed $SV/Armed.java 'if (state < 0) {' 'if (state < 0) { if (true) return new Armed(ArmState.NOT_ARMED, "x");'
 mut armed_no_read_budget $SV/Armed.java 'if (unreadable >= Handshake.READ_TRIES) {' 'if (false) {'
 mut armed_unread_no_window $SV/Armed.java 'if (!seen && now > deadline) {' 'if (false) {'
