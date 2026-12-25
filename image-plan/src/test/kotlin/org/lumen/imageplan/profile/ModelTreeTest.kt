@@ -320,12 +320,12 @@ private val cases = linkedMapOf<String, () -> Unit>(
     // The installer for a computer goes out with the releases of its one projector and carries what the model says. It asks the files on a recovery stick for these sums.
     "computer" to {
         val words = listOf("[device]" to "[device]\nhardware = 'board2'\nfastboot_product = 'fast2'\nprop_namespace = 'ro.neutral'",
-            "[release]" to "[catalog]\ncerts = 'installer/certs/second/ota.x509.pem'\nrestore_file = 'TWO.bin'\nrestore_files = 'v2.0.0:5:https://x/a/TWO.bin v2.0.1:6:https://x/b/TWO.bin'\n" +
+            "[release]" to "[catalog]\ncerts = 'installer/certs/second/ota.x509.pem'\nrestore_file = 'TWO.bin'\nrestore_files = 'v2.0.0:5:https://example.com/a/TWO.bin v2.0.1:6:https://example.com/b/TWO.bin'\n" +
                 "[installer]\nstatus = 'computer_only'\nlogical = 'system vendor'\nsuper_reserve = '7'\nrestore_md5 = 'v2.0.0:aa v2.0.1:bb'\n[release]")
         fun file(vararg change: Pair<String, String>) = tables(edits(TWO, *words.toTypedArray()).let { (name, text) -> name to change.fold(text) { now, (from, to) -> check(from in now) { from }; now.replace(from, to) } }).all()[ComputerTable.FILE]
         same(file()?.lines()?.filter { !it.startsWith("#") }, listOf("NAME=Neutral Two", "MODEL=TWO001", "BOARD=board2", "FB_PRODUCT=fast2", "VENDOR_OK=v2.0.0", "CERT=certs/second/ota.x509.pem", "IMAGE_TOKEN=second", "IMAGE_FS=erofs",
             "VERSION_PROP=ro.neutral.version", "LUMEN_PROP=ro.neutral.device two001", "LOGICAL=system vendor", "SUPER_RESERVE=7", "RESTORE_BIN=TWO.bin", "RESTORE_MD5=aa:V2.0.0 bb:V2.0.1",
-            "RESTORE_URL=V2.0.0:https://x/a/TWO.bin V2.0.1:https://x/b/TWO.bin", ""))
+            "RESTORE_URL=V2.0.0:https://example.com/a/TWO.bin V2.0.1:https://example.com/b/TWO.bin", ""))
         same(tables().all()[ComputerTable.FILE], null)
         refused("$TWO: [installer] restore_md5 is about [V2.0.0], and [catalog] restore_files about [V2.0.0, V2.0.1]") { file(" v2.0.1:bb" to "") }
         refused("$TWO: [catalog] certs: the installer for a computer carries keys/ota.x509.pem, so it lies below installer/") { file("installer/certs/second" to "keys") }
