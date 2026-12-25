@@ -208,8 +208,8 @@ progress so he sees the end. Layers (`InstallLock.java` holds the rules):
   (`toWriteScreen`), so the screens before Install stay as leavable as before.
 - **Keys of the screen**: `dispatchKeyEvent` + `onBackPressed` eat Back, Escape, Menu and every other key on the
   progress (only the volume passes) and on the success screen (volume, D-pad and OK for Restart pass).
-- **Global keys** never reach any screen (GLOBAL_BUTTON broadcasts): the Z9X projector app (`sys/InstallGuard`, the
-  first thing `KeyReceiver.handle` checks after the motor stop) ignores them all while `ro.gsid.image_running=1` and
+- **Global keys** never reach any screen (GLOBAL_BUTTON broadcasts): the projector app of every model (`sys/InstallGuard`, the
+  first thing `KeyReceiver` checks after the motor stop) ignores them all while `ro.gsid.image_running=1` and
   `sys.lumen.dsu.state=installing`: no quick panel, game menu, source chooser, voice assistant, screensaver, app key,
   focus overlay, no power key (no sleep, no power menu, the progress stays in view). Only a raised eye-protection
   mask still takes the gear. Lumen Home (`InstallGuard`) takes no key in that state and, should it ever come to the
@@ -225,8 +225,8 @@ progress so he sees the end. Layers (`InstallLock.java` holds the rules):
   the error screen: the keys come back in every case.
 - Proof: `test/lock_tests.sh` (LockTests: writing rule, key rule over every key code, heartbeat watch,
   heartbeat; the wiring of manifest, InstallActivity, WriteActivity, RootMain), `test/wrapper_tests.sh` (wake lock,
-  end states), mutants `test/lock_mutate.py`; the projector app `apps/LumenProjector/core/test/install` and Lumen Home
-  `apps/home/test/install` (the rule). Not proven on a projector: the
+  end states), mutants `test/lock_mutate.py`; the projector app (`InstallGuardTest`, `KeyOrderTest` and `KeyReceiverTest`
+  of `./gradlew :LumenProjector:check`) and Lumen Home `apps/home/test/install` (the rule). Not proven on a projector: the
   lock task mode on the Lumen TV framework (log line "lock task mode 1" of WriteActivity), Home refused while locked,
   the wake lock on the Z9X kernel. Live check without a write: `RootMain dry <plan>` from adb root sets the writing
   state, so the projector app's and Home's key rules can be tried during a dry run. Left as it is: a sleep timer set

@@ -551,6 +551,14 @@ en = "While the eye protection covers the picture, only the gear key and the pow
 ru = "Пока защита глаз закрывает изображение, работают только шестерёнка и кнопка питания. Шестерёнка спрашивает, выключить ли защиту. Кнопки источника, голоса и другие больше ничего поверх не открывают."
 
 [[note]]
+id = "keys-wait"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei"
+from = "one-process-1226.md"
+en = "While Lumen OS is being installed, during an auto keystone and in the first setup the remote no longer opens anything over the screen. An update is no longer cut off by a projector that turns off instead of going to sleep."
+ru = "Пока ставится Lumen OS, идёт автотрапеция или первая настройка, пульт больше ничего не открывает поверх экрана. Обновление больше не обрывается из-за того, что проектор выключился вместо сна."
+
+[[note]]
 id = "eye-not-yet"
 day = "2026-12-26"
 for = "rs20 t10"

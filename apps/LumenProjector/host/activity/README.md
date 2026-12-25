@@ -8,8 +8,10 @@ sequences, the ProjectorFeatures implementation and its rows). Both are one Java
 host uses as they are come from `apps/LumenProjector/core` through the list `LumenProjector.core` next to the recipe
 (step 4b: a folded fork leaves this folder and its class is added there). What Android itself can do comes from there too:
 the recent apps on the long press of Home, the memory, the choice of the home screen, Google's Cast receiver
-(`sys.AndroidBoot`). The voice assistant is the module `apps/core/lumen-voice`; `X50VoiceHost` is this family's part of it.
-Neither opens over LumenEyeGuard's cover (`X50Menu.eyeCovered`). `test/run.sh` runs
+(`sys.AndroidBoot`), and so do the process, its boot and the keys of the remote (`App`, `BootReceiver`, `KeyReceiver`,
+`home.PanelRequestReceiver`, `source.SourceRequestReceiver`, `voice.AssistantHost`). What this family puts into them is
+`Mt9681Modules` (the parts in their start order), `Mt9681Keys` and `Mt9681Menu` of the adapter. `KeyReceiver` and `SourceReceiver`
+of this package are empty: older images name them. Nothing opens over LumenEyeGuard's cover (`EyeCover`). `test/run.sh` runs
 on the two layered at `apps/LumenProjector` of a linked copy of the tree.
 
 **What only some models have is a part of its own** (`ModelPart`): colour uniformity, RS-232, the dynamic black page, the light level
@@ -40,7 +42,7 @@ sharpness (GmTvManager 5-12), sound effect (GmAudioManager 6 / 7), sleep timer (
 only while the projector is on; standby by any path cancels a pending timer), the
 Setup bridge provider (`SetupBridgeProvider`), a launcher entry, the gear toggling the menu, values re-read on reopen,
 the auto-keystone result checked, 17 locales. Lumen Home's SHOW_PANEL / SHOW_SOURCE / standby-state contract is served
-here on the X50 (`PanelReceiver`, `SourceReceiver`, `StandbyStateProvider`). t20 adds the stock zoom and lens shift
+here on the X50 (`PanelRequestReceiver`, `SourceReceiver`, `StandbyStateProvider`). t20 adds the stock zoom and lens shift
 screen, the light source level and the whole keystone reset (decision 2026-11-10). Still not ported: Dolby / DTS UI, the performance / IMAX / HDR Vivid / Dolby picture modes. `KeyReceiver` takes every projector key (voice, focus, manual
 focus, focus left / right, keystone, lens, Ambient, app keys, sound mode, remote low battery). t14: the manual focus
 key opens the stock-like manual focus overlay `FocusActivity` (never the menu); all focus motor calls go through
@@ -97,7 +99,7 @@ paced by `HalLog`: a change at once, the same text at most once a minute).
 
 **x50-hdmi (host-tested, not yet seen working live):** HDMI and sound as on the HB, with the X50 stock values
 (the design notes: stock vs X50 table and evidence; allow list rows marked `x50-hdmi`, 61 rows
-in all). Background modules started by `App` (X50 only): `AudioPath` (the vendor sound path report of the stock
+in all). Background modules started by `Mt9681Modules`: `AudioPath` (the vendor sound path report of the stock
 libxgimiaudiopolicy.so: GmAudioManager 2 setAudioOutput(100 / P), read 3 + `vender.xgimi.audio.ready`, the HAL
 switch_start / switch_end around ARC, Bluetooth sink and level), the sound output and its format (`apps/core/lumen-audio`, `SoundOutput`), `HdmiVolume` (`spk_volume` follows the music volume on the confirmed speaker, never on ARC),
 `X50InputWindow` (GmTvManager 3 switchInputSource(1..3 / 0) follows the HDMI port org.lumen.tvinput shows, as stock xhplayer
@@ -131,7 +133,7 @@ dismiss turn it back on. Same end states here, but nothing is sent before the an
 gap while the dialog is up). After "Turn off" the picture stays on, as stock (LumenEyeGuard covers nothing while 62 reads off).
 The card also opens on MIRA and AURA, whose menu has no row of the eye protection.
 
-At boot `App.followEyeSwitch` reads 62 and makes this system's `persist.sys.humandetect.enable` follow it (it lives in each
+At boot `EyeSwitch` reads 62 and makes this system's `persist.sys.humandetect.enable` follow it (it lives in each
 system's /data and goes stale).
 
 ## Stock vs LumenProjector

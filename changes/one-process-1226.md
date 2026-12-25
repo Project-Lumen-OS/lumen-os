@@ -1,0 +1,8 @@
+- X50, TITAN, RS30, MIRA, AURA and Dangbei S9 Ultra Max: while Lumen OS writes its final install, the keys of the remote do nothing, as on the Z9X. Before, the power key could put the projector to sleep in the middle of the write.
+- The same projectors: while the pattern of an auto keystone is on the wall, only the power key works. The gear, Source and app keys opened their page over the pattern that the projector measures.
+- The same projectors: during the first setup the Source, app and screensaver keys and a held gear say "Finish the setup first" and open nothing over it.
+- The same projectors: while an update is at work, a sleep stays a sleep. The stock rule turns the projector off instead at every 15th sleep, and that cut the update off.
+- The same projectors: the auto keystone screen follows a change of the language at once. A key press ends the screensaver first. A press of a key that the remote never ended (it lost its connection) counts as none.
+- Every projector: letting go of the microphone key always ends the listening, also when the eye protection or an auto keystone came while somebody spoke.
+- Play 6: a Lumen Core from the Store that keeps failing is taken back there too, with a restart, as on the other projectors.
+- Checked by tests, not yet on a projector.
