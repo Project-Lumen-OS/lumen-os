@@ -8,6 +8,7 @@ import static org.robolectric.Shadows.shadowOf;
 import android.app.Application;
 import android.graphics.Rect;
 import android.os.Looper;
+import android.text.Layout;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -116,6 +117,17 @@ public final class PromptTest {
         assertThat(card.isAttachedToWindow()).isTrue();
         idle(1_500);
         assertThat(card.isAttachedToWindow()).isFalse();
+    }
+
+    /** The two halves of the number would change their places, and the phone would refuse what the user types. */
+    @Test
+    public void thePinReadsTheSameWayInArabic() {
+        RuntimeEnvironment.setQualifiers("ar-w1920dp-h1080dp-mdpi");
+        prompt.showPin("Pixel", "12345670");
+        idle(500);
+        List<Integer> direction = new ArrayList<>();
+        for (TextView t : texts(card())) if (t.getText().toString().equals("1234 5670")) direction.add(t.getLayout().getParagraphDirection(0));
+        assertThat(direction).containsExactly(Layout.DIR_LEFT_TO_RIGHT);
     }
 
     /** The whole question can be read, and both answers are on the card, in every language. */

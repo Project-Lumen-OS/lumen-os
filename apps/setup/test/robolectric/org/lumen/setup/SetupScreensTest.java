@@ -4,6 +4,7 @@ package org.lumen.setup;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 import static org.robolectric.Shadows.shadowOf;
+import static org.robolectric.util.ReflectionHelpers.ClassParameter.from;
 
 import android.app.Application;
 import android.content.pm.ApplicationInfo;
@@ -27,6 +28,7 @@ import java.util.function.BooleanSupplier;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.setup.net.WifiUtil;
 import org.lumen.setup.steps.DoneStep;
 import org.lumen.setup.steps.NetworkStep;
 import org.lumen.setup.steps.RemoteStep;
@@ -43,6 +45,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.util.ReflectionHelpers;
 
 /** The wizard on a projector without a network and without its projector app: what can be read, and where the focus goes. */
 @RunWith(RobolectricTestRunner.class)
@@ -219,6 +222,23 @@ public final class SetupScreensTest {
         field.setText("Kino");
         press(ask(page(a)), t.get("action_continue"));
         assertThat(ask(page(a)).shown()).isFalse();
+    }
+
+    /** The password was wrong: it comes back, marked from its first to its last sign, so that the next key begins a new one. */
+    @Test
+    public void aWrongPasswordIsReplacedByTyping() throws Exception {
+        Map<String, String> t = speak("");
+        SetupActivity a = open();
+        a.goTo(NetworkStep.ID);
+        idle(600);
+        ReflectionHelpers.callInstanceMethod(a.current(), "showPassword", from(WifiUtil.Ap.class, new WifiUtil.Ap("Home")), from(String.class, t.get("net_wrong_password")),
+                from(String.class, "lumen-1234"));
+        idle(600);
+        EditText field = (EditText) page(a).findFocus();
+        assertThat(field.getText().toString()).isEqualTo("lumen-1234");
+        assertThat(field.getSelectionStart()).isEqualTo(0);
+        assertThat(field.getSelectionEnd()).isEqualTo(10);
+        assertThat(Legible.texts(page(a)).stream().map(v -> v.getText().toString())).contains(t.get("net_wrong_password"));
     }
 
     private static void press(Ask ask, String button) {
