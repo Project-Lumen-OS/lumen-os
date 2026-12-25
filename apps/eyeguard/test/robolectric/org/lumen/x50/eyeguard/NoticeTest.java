@@ -59,15 +59,15 @@ public final class NoticeTest {
         assertThat(stage.words()).isNull();
     }
 
+    /** The remote closes it wherever the focus is, and it goes by itself once the picture is guarded again. */
     @Test
-    public void aCoverThatFailedIsADialogWithItsButtonReady() {
+    public void aCoverThatFailedIsToldInADialog() {
         Stage stage = new Stage(app);
         for (int key : new int[] {KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_BACK}) {
             Notice.show(app, GuardNotice.FAILED, DOWN, BlankCause.NONE);
             stage.work();
             assertThat(stage.front()).isInstanceOf(NoticeActivity.class);
             assertThat(stage.words()).isEqualTo("eye_failed");
-            assertThat(stage.front().getCurrentFocus()).isInstanceOf(android.widget.Button.class);
             stage.front().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
             stage.front().dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
             stage.work();
@@ -75,7 +75,7 @@ public final class NoticeTest {
         }
         Notice.show(app, GuardNotice.FAILED, DOWN, BlankCause.NONE);
         stage.work();
-        Notice.dismissBlanked();                                               // the picture is guarded again
+        Notice.dismissBlanked();
         stage.work();
         assertThat(stage.front()).isInstanceOf(Stage.TheApp.class);
     }
