@@ -15,6 +15,7 @@ No table has the digest of a file, so a changed file needs no second change here
 | `recipes/<recipe>.tsv` | the rows of a recipe, each of which changes or asks something |
 | `parts/<part>.tsv` | the same for rows that an `include` row names. What several recipes have in common stands here once |
 | `questions.tsv` | `question recipe when times`, which questions a recipe has to ask |
+| `signing.tsv` | `recipe found what role public`, which key takes the place of which certificate in the signed images of a recipe |
 | `left.tsv` | `recipe when state what`, what no image of a recipe has or was asked, one sentence for each fact |
 | `plans/<model>.tsv` | what the tables give for this model, as a person reviewed it |
 
@@ -92,6 +93,22 @@ places more behind its list has `edit priv-list` there and `check priv-answers` 
 A question is the word of an editor that only asks, and a recipe can lose one unseen: whoever takes the row out of the recipe writes a new plan too. So this table says a second time
 who has to ask what: `times` is how many rows of the plan ask the question for a model of the `recipe` for which `when` holds. Several rows about one question that hold for a model
 add up. `LayerContract` counts for every model, in `matrixCheck` and in each build, and refuses a question that is missing, one too many and one that the table does not know of the recipe.
+
+## signing.tsv
+
+What becomes of a signature. `signOrder` reads the certificate of every package and of every package inside a module out of the finished tree and looks it up here, so no list says which files are signed.
+A certificate that has no row for the recipe is a refusal, and so is a package without a signature that is none of ours.
+
+| column | what |
+| --- | --- |
+| `recipe` | one or more, with commas. A recipe without rows has no signed images |
+| `found` | the SHA-256 of a certificate, `unsigned` for a package as the build makes it, or `module` for every APEX module. The last two stand once for each recipe |
+| `what` | whose certificate it is, for the reader |
+| `role` | the key that signs instead: `platform`, `shared`, `media`, `networkstack`, `releasekey`, `sdk_sandbox`, `bluetooth`, `nfc`. `-` for a signature that stays |
+| `public` | where the certificate of that key lies in the checkout, with `{codename}` for the model. `-` if nothing changes |
+
+A module has the role `module` if it keeps the keys of the base: it is only signed again if a package in it is, and the recipe has to unpack it before. With `release` every module gets the keys of its own name:
+`public` has `{module}` in it, and the public key of the payload lies beside the certificate with the ending `.avbpubkey`.
 
 ## left.tsv
 

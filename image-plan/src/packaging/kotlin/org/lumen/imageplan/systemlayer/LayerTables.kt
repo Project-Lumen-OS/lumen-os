@@ -30,6 +30,11 @@ internal class LayerTables private constructor(private val directory: Path, /** 
     /** The packages of the bases that no release may have as they are. */
     val unfixed: List<LayerUnfixed> = directory.resolve(UNFIXED).takeIf { Files.exists(it) }?.let(::unfixed).orEmpty()
 
+    private val signers: List<LayerSigner> = directory.resolve(SIGNING).takeIf { Files.exists(it) }?.let(::signers).orEmpty()
+
+    /** What becomes of the signatures in the images of [recipe]. Empty if nobody has said it, and then no image of it can be signed. */
+    fun signers(recipe: String): List<LayerSigner> = signers.filter { it.recipe == recipe }
+
     private val duties: List<LayerDuty> = duties(directory.resolve(DUTIES))
     private val left: List<LayerLeft> = left(directory.resolve(LEFT))
 
@@ -193,8 +198,10 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         (bases.keys - models.values.map { it.base.name }.toSet()).firstOrNull()?.let { throw LayerRefused(UNUSED, "bases.tsv $it") }
         val wanted = setOf("FORMAT.md", "bases.tsv", "models.tsv", DUTIES, LEFT) + models.keys.map(::planFile) + recipes.map { "recipes/$it.tsv" } + parts.map { "parts/$it.tsv" }
         val found = files()
-        (found - wanted - UNFIXED).minOrNull()?.let { throw LayerRefused(UNUSED, "$it is no known table") }
+        (found - wanted - UNFIXED - SIGNING).minOrNull()?.let { throw LayerRefused(UNUSED, "$it is no known table") }
         (wanted - found).minOrNull()?.let { throw LayerRefused(FILE, it) }
+        signers.firstOrNull { it.recipe !in recipes }?.let { throw LayerRefused(UNUSED, "$SIGNING line ${it.line}: no model has the recipe ${it.recipe}") }
+        for (model in models.values) for (row in signers(model.recipe)) if (row.found != LayerSigner.MODULE) row.certificate(model.id)?.let { layerNeed(files.knows(it), FILE, "$SIGNING line ${row.line}: $it") }
         // A row about nobody, or with a flag that no model has, would say nothing, and nobody would hear of it.
         val flags = models.values.flatMap { it.flags }.toSet()
         for ((at, recipe, condition) in duties.map { Triple("$DUTIES line ${it.line}", it.recipe, it.condition) } + left.map { Triple("$LEFT line ${it.line}", it.recipe, it.condition) }) {
@@ -209,6 +216,7 @@ internal class LayerTables private constructor(private val directory: Path, /** 
 
     companion object {
         const val UNFIXED = "base-fixes.tsv"
+        const val SIGNING = "signing.tsv"
         const val DUTIES = "questions.tsv"
         const val LEFT = "left.tsv"
         private const val WRITER = "layerReport writes the file"
@@ -251,6 +259,12 @@ internal class LayerTables private constructor(private val directory: Path, /** 
             for ((index, cells) in rows.withIndex()) layerNeed(cells.size == 3 && LayerPlan.direct(cells[0]) && LayerPlan.sha.matches(cells[1]) && cells[2].isNotBlank(), VALUE, "$at line ${index + 3}")
             layerNeed(rows.distinctBy { it[0] to it[1] }.size == rows.size, DUPLICATE, "$at has a package twice")
             return rows.map { (path, sha256, fixes) -> LayerUnfixed(path, sha256, fixes) }
+        }
+
+        private fun signers(file: Path): List<LayerSigner> {
+            val (head, rows, at) = head(file, "layer-signing", LayerSigner.header)
+            layerNeed(head.isEmpty(), HEAD, "$at line 2")
+            return LayerSigner.rows(at, 3, rows)
         }
 
         private fun duties(file: Path): List<LayerDuty> {

@@ -14,6 +14,9 @@ fun SuiteRun.readsLayerFiles() {
     module.set(layout.dir(provider { projectDir.parentFile }))
     inputs.files(fileTree("layer/plans").files.flatMap { plan -> plan.readLines().flatMap { it.split('\t', ',') } }.distinct().filter { '/' in it && !it.startsWith("/") }.map { projectDir.resolveSibling(it) }.filter { it.isFile }, projectDir.resolveSibling("inputs.lock"))
         .withPropertyName("layerFiles").withPathSensitivity(PathSensitivity.RELATIVE)
+    // The public certificates that layer/signing.tsv names.
+    inputs.files(fileTree(projectDir.resolveSibling("devices")) { include("*/certs/platform.x509.pem") }, fileTree(projectDir.resolveSibling("keys/public")) { include("*.x509.pem") })
+        .withPropertyName("certificates").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 // A function of the tables in the repository, so the answer is kept for the same bytes like the one of a suite.

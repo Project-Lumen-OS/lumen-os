@@ -1,0 +1,42 @@
+layer-signing	2
+recipe	found	what	role	public
+x50,rs20,rs30,hb	unsigned	a package of Lumen OS	platform	devices/{codename}/certs/platform.x509.pem
+x50,rs20,rs30,hb	c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8	the platform key of AOSP	platform	devices/{codename}/certs/platform.x509.pem
+x50,rs20,rs30,hb	28bbfe4a7b97e74681dc55c2fbb6ccb8d6c74963733f6af6ae74d8c3a6e879fd	the shared key of AOSP	-	-
+x50,rs20,rs30,hb	465983f7791f2abeb43ea2cbdc7f21a8260b72bc08a55c839fc1a43bc741a81e	the media key of AOSP	-	-
+x50,rs20,rs30,hb	e1dbadce60dc080d15b58a014b0dcf9400e24de23fa00b287a5a982bfebda2ee	the networkstack key of AOSP	-	-
+x50,rs20,rs30,hb	a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc	the testkey of AOSP	-	-
+x50,rs20,rs30,hb	abf21f9e2af1d881cc673fddcefa6ed9c269a437bd64b279cf45844cfd589126	the sdk_sandbox key of AOSP	-	-
+x50,rs20,rs30,hb	a6ccc500ff0e7421200eb66a7fe174ef1b00e52ca91727070cbedf061ff76c35	the bluetooth key of AOSP	-	-
+x50,rs20,rs30,hb	fae9122a8721d6e2a196d2224dffcf773c9127e2bb956cbddb40b009192ffdfd	the nfc key of AOSP	-	-
+x50,rs20,rs30,hb	ccc51124be4ab8f81bca7d32f6b3eb1ae04770e5ddfcc73a0108e1f94ec9f5f2	the key of AdServicesApk in its module	-	-
+x50,rs20,rs30,hb	f44c79af2f4ee6c96e340e31e6124ad045fa984e0fd79927e125ac06392dd31d	the key of HealthConnectController in its module	-	-
+x50,rs20,rs30,hb	228835d76d34c0e7364f8f16b24d8892f92456c0b03d9ad57bb63878939abfb3	the key of HealthConnectBackupRestore in its module	-	-
+x50,rs20,rs30,hb	4e2c281c185bd3849b3c13976edaa82aa7d0990a891cac907ef6ac197af30ddc	the key of FederatedCompute in its module	-	-
+x50,rs20,rs30,hb	366f75e331af7cd858d44815dfc1e4f403b68093b7592ed71fd682b9f3af4cf7	the key of SafetyCenterResources in its module	-	-
+x50,rs20,rs30,hb	c97c5176edc415d188eb1f33246e956920f399857ec9112a7c1e9dd9c0793637	the key of ServiceConnectivityResources in its module	-	-
+x50,rs20,rs30,hb	43ddcf4e8ad93c5b86dfa6911097f22767a3859af9696abfefc0e1fe275b8ad7	the key of ServiceUwbResources in its module	-	-
+x50,rs20,rs30,hb	6ef8a09a1c719adcc9be004ee627a4b37cc7955f2f6e64e6b07d068f7798d384	the key of ServiceWifiResources in its module	-	-
+x50,rs20,rs30,hb	dc79bd290055f3d9add62f33a37e42fedfdc2ab10828d3a4d56d638ecebddfce	the key of WifiDialog in its module	-	-
+x50,rs20,rs30,hb	936ef217719fcd1c387ae1f67addfdc53119c6097faec6867bfcbec14a2578de	the key of OsuLogin in its module	-	-
+x50,rs20,rs30,hb	module	every APEX module	module	-
+z9x	unsigned	a package of Lumen OS	platform	keys/public/platform.x509.pem
+z9x	c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8	the platform key of AOSP	platform	keys/public/platform.x509.pem
+z9x	28bbfe4a7b97e74681dc55c2fbb6ccb8d6c74963733f6af6ae74d8c3a6e879fd	the shared key of AOSP	shared	keys/public/shared.x509.pem
+z9x	465983f7791f2abeb43ea2cbdc7f21a8260b72bc08a55c839fc1a43bc741a81e	the media key of AOSP	media	keys/public/media.x509.pem
+z9x	e1dbadce60dc080d15b58a014b0dcf9400e24de23fa00b287a5a982bfebda2ee	the networkstack key of AOSP	networkstack	keys/public/networkstack.x509.pem
+z9x	a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc	the testkey of AOSP	releasekey	keys/public/releasekey.x509.pem
+z9x	abf21f9e2af1d881cc673fddcefa6ed9c269a437bd64b279cf45844cfd589126	the sdk_sandbox key of AOSP	sdk_sandbox	keys/public/sdk_sandbox.x509.pem
+z9x	a6ccc500ff0e7421200eb66a7fe174ef1b00e52ca91727070cbedf061ff76c35	the bluetooth key of AOSP	bluetooth	keys/public/bluetooth.x509.pem
+z9x	fae9122a8721d6e2a196d2224dffcf773c9127e2bb956cbddb40b009192ffdfd	the nfc key of AOSP	nfc	keys/public/nfc.x509.pem
+z9x	ccc51124be4ab8f81bca7d32f6b3eb1ae04770e5ddfcc73a0108e1f94ec9f5f2	the key of AdServicesApk in its module	releasekey	keys/public/releasekey.x509.pem
+z9x	f44c79af2f4ee6c96e340e31e6124ad045fa984e0fd79927e125ac06392dd31d	the key of HealthConnectController in its module	releasekey	keys/public/releasekey.x509.pem
+z9x	228835d76d34c0e7364f8f16b24d8892f92456c0b03d9ad57bb63878939abfb3	the key of HealthConnectBackupRestore in its module	releasekey	keys/public/releasekey.x509.pem
+z9x	4e2c281c185bd3849b3c13976edaa82aa7d0990a891cac907ef6ac197af30ddc	the key of FederatedCompute in its module	releasekey	keys/public/releasekey.x509.pem
+z9x	366f75e331af7cd858d44815dfc1e4f403b68093b7592ed71fd682b9f3af4cf7	the key of SafetyCenterResources in its module	releasekey	keys/public/releasekey.x509.pem
+z9x	c97c5176edc415d188eb1f33246e956920f399857ec9112a7c1e9dd9c0793637	the key of ServiceConnectivityResources in its module	releasekey	keys/public/releasekey.x509.pem
+z9x	43ddcf4e8ad93c5b86dfa6911097f22767a3859af9696abfefc0e1fe275b8ad7	the key of ServiceUwbResources in its module	releasekey	keys/public/releasekey.x509.pem
+z9x	6ef8a09a1c719adcc9be004ee627a4b37cc7955f2f6e64e6b07d068f7798d384	the key of ServiceWifiResources in its module	releasekey	keys/public/releasekey.x509.pem
+z9x	dc79bd290055f3d9add62f33a37e42fedfdc2ab10828d3a4d56d638ecebddfce	the key of WifiDialog in its module	releasekey	keys/public/releasekey.x509.pem
+z9x	936ef217719fcd1c387ae1f67addfdc53119c6097faec6867bfcbec14a2578de	the key of OsuLogin in its module	releasekey	keys/public/releasekey.x509.pem
+z9x	module	every APEX module	release	keys/public/apex/{module}.x509.pem
