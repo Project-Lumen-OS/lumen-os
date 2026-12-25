@@ -28,8 +28,8 @@ file between SPDX-SnippetBegin and SPDX-SnippetEnd:
 
 What this repository does not contain:
   - Google applications or services (MindTheGapps). They are proprietary and covered by Google's
-    terms. The published system image ("Lumen OS without Google", tools/build_system.sh GMS=0) does
-    not contain them either. Users can add them on their own projector from their own MindTheGapps
+    terms. The published system images do not contain them
+    either. Users can add them on their own projector from their own MindTheGapps
     download. The install guide names the exact upstream file and its official URL.
     release/ota/image/gapps_allow.txt, devices/g0130/image/gapps_allow.txt and
     installer/lib/play6/gapps_allow.txt hold only the sha256, sizes and paths of that zip and its files.
@@ -43,7 +43,6 @@ projects, unmodified unless a patch in lineage/patches says otherwise):
   - The Android Open Source Project, Apache License 2.0 and the licenses listed in the image's
     /system/etc/NOTICE.xml.gz.
   - LineageOS 21, Apache License 2.0 (and the licenses of its components).
-  - Prata (Copyright 2011 The Prata Project Authors) and Onest (Copyright 2021 The Onest Project
-    Authors) fonts, SIL Open Font License 1.1, inside Lumen Home (apps/home/assets/fonts, with
-    their OFL texts). The boot animation (tools/brand/boot_animation) is drawn from geometry and
+  - The font Inter (Copyright 2016 The Inter Project Authors), SIL Open Font License 1.1, inside the
+    apps of Lumen OS, with its OFL text beside it. The boot animation (tools/brand/boot_animation) is drawn from geometry and
     uses no font.

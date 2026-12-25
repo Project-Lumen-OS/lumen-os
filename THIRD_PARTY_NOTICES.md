@@ -108,14 +108,14 @@ finds these files and checks that none of them carries the Lumen licence.
 - Copyright: android-airplay-server by jqssun; UxPlay; and the authors listed in apps/airplay/NOTICE
 - Source: https://github.com/jqssun/android-airplay-server, https://github.com/FDH2/UxPlay
 - What: the whole app adapts GPL code, so all of it stays under the GPL
-- Files (104):
+- Files (105):
   - `apps/airplay/` (6)
   - `apps/airplay/assets/` (12)
   - `apps/airplay/jni/` (32)
   - `apps/airplay/res/` (22)
   - `apps/airplay/src/` (20)
   - `apps/airplay/store/` (3)
-  - `apps/airplay/test/` (9)
+  - `apps/airplay/test/` (10)
 
 ## Lumen HDR kernel module
 
@@ -180,6 +180,5 @@ finds these files and checks that none of them carries the Lumen licence.
 - Android Open Source Project and LineageOS 21: Apache-2.0 and the licences listed in the image's /system/etc/NOTICE.xml.gz.
 - Git submodules under apps/third_party, each with its own licence: UxPlay (GPL-3.0), android-airplay-server (GPL-3.0), libplist (LGPL-2.1), Apple ALAC (Apache-2.0), BoringSSL (Apache-2.0). LumenAirPlay is compiled from them, together with the C++ library of the Android NDK (Apache-2.0 WITH LLVM-exception). Their parts with a licence of their own are in apps/airplay/NOTICE.
 - Lumen Play (the prebuilt player of earlier images, its NOTICE.txt beside the APK): GPL-3.0 as a whole, with libVLC (LGPL-2.1), the Jellyfin Media3 FFmpeg decoder (GPL-3.0), TorrServer (GPL-3.0) and AndroidX Media3 (Apache-2.0).
-- Prata and Onest fonts (SIL Open Font License 1.1), downloaded at build time into Lumen Home.
 - Android Platform-Tools are downloaded from Google by the installer for a computer.
 - Not shipped at all: Google apps (MindTheGapps), XGIMI and MediaTek files (NOTICE).

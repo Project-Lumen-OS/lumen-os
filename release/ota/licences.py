@@ -466,7 +466,6 @@ def third_party_md(root, kind):
                 "- Lumen Play (the prebuilt player of earlier images, its NOTICE.txt beside the APK): GPL-3.0 as a whole, with "
                 "libVLC (LGPL-2.1), the Jellyfin Media3 FFmpeg decoder (GPL-3.0), TorrServer (GPL-3.0) and AndroidX "
                 "Media3 (Apache-2.0).",
-                "- Prata and Onest fonts (SIL Open Font License 1.1), downloaded at build time into Lumen Home.",
                 "- Android Platform-Tools are downloaded from Google by the installer for a computer.",
                 "- Not shipped at all: Google apps (MindTheGapps), XGIMI and MediaTek files (NOTICE)."]
     else:

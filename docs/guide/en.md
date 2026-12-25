@@ -26,7 +26,7 @@ The microphone key wakes a sleeping projector too: it opens the search, and you 
 
 A remote that sleeps connects by itself at its first key. If you want the projector to remind you of a remote that did not
 connect within a minute, turn on "Show the remote reminder at start" in All settings, General. It is off as it comes, and
-pairing works the same without it.
+pairing works the same without it. Versions up to 25 December 2026 have "Don't ask to reconnect the remote" there instead.
 
 ## Voice assistant
 
@@ -48,7 +48,8 @@ Projector > Voice assistant: the speech language (when its language pack is miss
 download it), spoken replies and the Gemini voice. The Gemini voice comes with your own Gemini API key from
 aistudio.google.com; only the reply text goes to Google. Without a key the device voice answers.
 
-The assistant is on every XGIMI projector with Lumen OS and on the Dangbei S9 Ultra Max. It needs speech recognition, which
+The assistant is on every XGIMI projector with Lumen OS and on the Dangbei S9 Ultra Max. On the X50, TITAN, RS30, MIRA,
+AURA and the S9 it comes with the first version after 25 December 2026. It needs speech recognition, which
 comes with the Google add-on or with an app of yours; without it the button opens Lumen Home search.
 
 ## Quick panel
