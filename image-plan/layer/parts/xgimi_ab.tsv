@@ -4,3 +4,4 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	file	-	etc/lumen/lumen_hdmirx.sh	apps/core/lumen-signal/image/lumen_hdmirx.sh	-	script	0	0	u:object_r:system_file:s0
 *	file	-	etc/init/lumen_carry.rc	vendors/xgimi/image/lumen_carry.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/lumen/lumen_carry.sh	vendors/xgimi/image/lumen_carry.sh	-	script	0	0	u:object_r:system_file:s0
+*	file	-	product/usr/keylayout/Vendor_000d_Product_3841.kl	vendors/xgimi/image/keylayout/Vendor_000d_Product_3841.kl	-	0644	0	0	u:object_r:system_file:s0

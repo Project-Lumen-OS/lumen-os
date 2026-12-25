@@ -4,7 +4,7 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	include	-	-	arm32_layer	-	-	-	-	-
 *	include	-	-	xgimi_image	-	-	-	-	-
 *	include	-	-	nui_fifo	-	-	-	-	-
-*	file	over	product/usr/keylayout/Vendor_000d_Product_3841.kl	devices/g0058/image/keylayout/Vendor_000d_Product_3841.kl	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	product/usr/keylayout/Vendor_000d_Product_3841.kl	devices/g0058/image/keylayout/Vendor_000d_Product_3841.kl	-	0644	0	0	u:object_r:system_file:s0
 *	edit	resume-key	product/usr/keylayout	-	play6	-	-	-	-
 *	file	-	etc/init/lumen_compat_lens.rc	devices/g0058/image/lumen_compat_lens.rc	-	0644	0	0	u:object_r:system_file:s0
 *	directory	-	etc/lumen_lens	-	-	0755	0	0	u:object_r:system_file:s0

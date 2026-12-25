@@ -109,9 +109,9 @@ changes something. The end puts the settings of the first start behind all other
 | --- | --- |
 | `arm32_layer`, `arm64_layer` | what follows from the programs of the base |
 | `arm64_layer_z9x` | the Z9X, and the RS 20 and T10 with nearly the same system |
-| `xgimi_image` | every XGIMI projector: the kernel modules and the keys of all remotes |
+| `xgimi_image` | every XGIMI projector: the kernel modules and the keys of the remotes |
 | `xgimi_idc` | the pointers of the remotes, for every XGIMI projector but the HB line and the Play 6 |
-| `xgimi_ab` | every XGIMI projector but the Play 6: the HDMI receiver, and the picture settings that Lumen OS Live takes along |
+| `xgimi_ab` | every XGIMI projector but the Play 6: the HDMI receiver, the picture settings that Lumen OS Live takes along, and the keys of the remote that the Play 6 has other ones for |
 | `mt9681` | the X50, TITAN, RS30, MIRA and AURA models, and that of Dangbei |
 | `nui_fifo` | the models on which our own program reads the eye protection of the vendor |
 | `blobs_reader`, `codec_places` | the files that a projector brings along itself, and the empty places for them |
