@@ -32,7 +32,7 @@ every dumped stock firmware boots with SELinux permissive and the config files a
 also lists what each image's policy would hide if one ever boots enforcing: those rows then simply stay away). No
 version of the MCU, keystone or focus motor, picture engine (PQ) or audio processor is readable without a factory
 call: the stock firmware names none in a property or a readable file, so no row. Per-model rows from the dumps:
-`test/models/` and `AboutTest.modelTests`.
+`test/models/` and `AboutTest.everyModelFromTheFilesOfItsStock`.
 
 A unit without a model code gets no rows. The firmware row is left out when the vendor names no version. The DLP
 controller and FPGA rows (`LightEngine`) are left out when the model's config does not name them.
@@ -131,7 +131,6 @@ projector app manifest declares the provider (authority `org.lumen.about`, expor
 
 ## Tests
 
-`sh apps/core/lumen-about/test/run.sh` (host, JDK 17+, ANDROID_SDK with android-34): XgimiFacts (properties,
+`./gradlew :lumen-about:check`: XgimiFacts (properties,
 firmware forms, system.ini forms), the rows, the catalog (signature, frame, size cap, official addresses, version
-mapping, which copy is kept, the published catalog with the real certificate in `test/live/`), WayBack and the Android
-compile. The TvSettings side: `sh tools/base_patch/test/run.sh`, the catalog side: `tools/devices/test/installer_catalog_test.py`.
+mapping, which copy is kept, the published catalog with the real certificate in `test/live/`), WayBack. The TvSettings side: `sh tools/base_patch/test/run.sh`, the catalog side: `tools/devices/test/installer_catalog_test.py`.

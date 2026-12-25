@@ -172,7 +172,7 @@ Cloudflare. One upload is cut after 30 seconds plus 16 KB a second
 (`ReportUploader.deadlineMs`; the sockets are closed hard, a polite close waits behind the stuck writer): a frozen
 connection fails fast and the next address gets its turn. The next address is also tried after a server failure or
 an answer that is not our server's (3xx, 404, 405); 400, 411, 413, 415 and 429 end it (they judge the report or the
-sender, the same everywhere). Live check from a host: `sh apps/core/lumen-report/test/live_upload.sh KB URL [URL...]`.
+sender, the same everywhere). Live check from a host: `sh apps/core/lumen-report/test/live/live_upload.sh KB URL [URL...]`.
 Large zips (Lumen Installer's stock system info, about 100 MB) go with `PartUpload`: four parts on their way at once,
 each on its own connection, 512 KiB each until one gets no answer, then 12 KiB for good (`choked()`, kept by the caller
 with the upload id), every part sent again up to six times. The server keeps the byte ranges it has in any order and
@@ -196,11 +196,10 @@ comes from the log helper (above), so no app ever shows Android's log access dia
 
 ## Tests
 
-- `sh apps/core/lumen-report/test/run.sh`: ReportTest (redaction, incidents, consent and limits, queue, address, zip,
-  the log helper's token, answer and file rules (RootLogs), hdmi.txt and power.txt,
-  answers, the unexpected stop: a freeze against every normal way out over several simulated starts), every module
-  source compiled against android-34, `report_helper_test.sh` (the helper on a fake root: tokens, refusals,
-  scrub, caps, modes, cleanup). What the manifest of an app needs for the module says `module.conf`, and
+- `./gradlew :lumen-report:check`: redaction, the texts about HDMI, the settings and power, incidents, consent and limits, the
+  queue, the addresses, the zip, the way in parts, the switch No contact in every request, the log helper's token, answer and
+  file rules (RootLogs), the unexpected stop: a freeze against every normal way out over several simulated starts.
+- `./gradlew suite-lumen-report-report-helper`: the helper on a fake root (tokens, refusals, scrub, caps, modes, cleanup). What the manifest of an app needs for the module says `module.conf`, and
   `./gradlew :image-plan:appRules` asks whether the helper serves the app.
 - Server: `python3 tools/stats/server/test_lumen_reports.py`.
 

@@ -13,7 +13,7 @@ import java.net.Socket;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * The real senders of the projector apps and the updater against a counting transport (test/run.sh): the statistics
+ * The real senders of the projector apps and the updater against a counting transport: the statistics
  * ping of StatsClient.maybeSend (its own thread, the real Post) and one automatic report of each kind through the real
  * ReportSender queue and upload. Both go to https://127.0.0.1 on a local port whose every accepted connection counts as
  * a send (the TLS handshake then fails: nothing is taken, nothing leaves the host).

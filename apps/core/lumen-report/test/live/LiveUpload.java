@@ -10,8 +10,8 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * Live check of the real upload path from a host on the network in question: sends one zip of the given size the way
- * the projector does and prints how it ended and how long it took. Not part of run.sh.
- *     sh apps/core/lumen-report/test/live_upload.sh KB URL [URL...]
+ * the projector does and prints how it ended and how long it took.
+ *     sh apps/core/lumen-report/test/live/live_upload.sh KB URL [URL...]
  * The zip says it is a test; kind "manual" is stored by the server, so delete the code it prints (reports.sh rm).
  */
 public final class LiveUpload {

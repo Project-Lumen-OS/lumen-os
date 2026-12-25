@@ -1,41 +1,38 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.stats;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
 import android.content.Context;
 import android.os.SystemProperties;
 import android.provider.Settings;
-import org.lumen.privacy.StatisticsConsent;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import org.junit.jupiter.api.Test;
+import org.lumen.privacy.StatisticsConsent;
+
 /**
- * Two apps finish the statistics migration at the same time while the user chooses (test/run.sh). The interleaving
+ * Two apps finish the statistics migration at the same time while the user chooses. The interleaving
  * is fixed with latches, not with timing: app A decides to store the default and is parked right before that write;
  * app B finishes the same migration; the user turns statistics off (or on); A resumes and writes. The user's choice
  * must stand in every app afterwards.
  */
-public final class ConsentRaceTest {
+final class ConsentRaceTest {
     private static final String UPDATER = "org.lumen.updater", CORE = "org.lumen.projector";
-    private static int fails, checks;
 
     private static void eq(String what, Object want, Object got) {
-        checks++;
-        if (!String.valueOf(want).equals(String.valueOf(got))) {
-            fails++;
-            System.out.println("FAIL " + what + ": want " + want + ", got " + got);
-        }
+        assertWithMessage(what).that(String.valueOf(got)).isEqualTo(String.valueOf(want));
     }
 
-    public static void main(String[] a) throws Exception {
-        // the reviewer's sequence: the default is on, the user turns statistics off
+    @Test void theUserTurnsItOffWhileTheDefaultIsOn() throws Exception {
         race("explicit off", "", false);
-        // the mirror image: the default carried in from Lumen OS Live is off, the user turns statistics on
+    }
+
+    @Test void theUserTurnsItOnWhileTheDefaultFromLumenOsLiveIsOff() throws Exception {
         race("explicit on", "0", true);
-        System.out.println(fails == 0 ? "ConsentRaceTest: " + checks + " passed"
-                : "ConsentRaceTest: " + fails + " of " + checks + " failed");
-        if (fails != 0) System.exit(1);
     }
 
     private static void race(String what, String carried, boolean choice) throws Exception {

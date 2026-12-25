@@ -167,11 +167,7 @@ final class WallColorTest {
 
     /** The text that the app gets out of [wallcolor] of its model (image-plan asks the tables against the stock). */
     @Test void theDataOfAModel() throws Exception {
-        WallColorModel m = WallColorModel.read(new java.io.StringReader("ambient_light=true
-camera=CameraType 6, 1280x720
-model=G0155
-type=5
-"));
+        WallColorModel m = WallColorModel.read(new java.io.StringReader("ambient_light=true\ncamera=CameraType 6, 1280x720\nmodel=G0155\ntype=5\n"));
         eq("model", "G0155", m.model); eq("ambient light", true, m.ambientLight); eq("type", 5, m.type);
         WallColorModel d = WallColorModel.read(new java.io.StringReader("# x\ntype=oops\n"));
         eq("bad type", 3, d.type); eq("default ambient", false, d.ambientLight);

@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.about;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
 import java.io.IOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 
+import org.junit.jupiter.api.Test;
 import org.lumen.download.RedirectMock;
 import org.lumen.privacy.LumenServers;
 
@@ -14,18 +17,11 @@ import org.lumen.privacy.LumenServers;
  * The catalog read (CatalogHttp over the shared ParallelDownload.request) against the shared redirect test double:
  * a redirect is followed by hand, and the switch "No contact with Lumen servers" is asked before EVERY connection, so a
  * Lumen server named by a redirect is never connected, whether the switch was on from the start or went on during the
- * first answer. Run by run.sh (plain JDK, loopback only).
+ * first answer. Loopback only.
  */
-public final class CatalogHttpTest {
-    private static int passed, failed;
-
+final class CatalogHttpTest {
     private static void check(boolean ok, String what) {
-        if (ok) {
-            passed++;
-        } else {
-            failed++;
-            System.out.println("FAIL " + what);
-        }
+        assertWithMessage(what).that(ok).isTrue();
     }
 
     private static String get(String url, Predicate<URL> allowed) {
@@ -36,7 +32,7 @@ public final class CatalogHttpTest {
         }
     }
 
-    public static void main(String[] args) throws Exception {
+    @Test void everyRedirectAsksTheSwitch() throws Exception {
         AtomicBoolean off = new AtomicBoolean();           // the switch: on = nothing to a Lumen server
         // the switch alone (the scheme is the app's own rule in CatalogSource): so a refusal here
         // is the switch's. The JDK never follows http to https by itself, so the redirects here lead to plain http names.
@@ -67,7 +63,5 @@ public final class CatalogHttpTest {
             got = get(m.url("/r"), gate);
             check(got.contains("too many redirects") && m.hits() <= 6, "a loop of redirects ends: " + m.hits() + " " + got);
         }
-        System.out.println("catalog http passed=" + passed + " failed=" + failed);
-        System.exit(failed == 0 ? 0 : 1);
     }
 }

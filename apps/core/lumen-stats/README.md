@@ -21,4 +21,4 @@ requests to Lumen servers. The updater still holds its first send until the one-
 
 The ping includes a random install id, model, build, version and update information. The unit bucket is derived by
 a slow KDF and truncated; the serial itself never leaves the device. Nothing is sent before setup or while off.
-Tests: `sh apps/core/lumen-stats/test/run.sh`.
+Tests: `./gradlew :lumen-stats:check`.

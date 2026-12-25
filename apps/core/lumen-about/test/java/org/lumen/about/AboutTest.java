@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.about;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
+import static com.google.common.truth.Truth.assertWithMessage;
 
-import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.PrivateKey;
@@ -21,13 +20,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.jupiter.api.Test;
+
 /**
- * lumen-about on the JVM (org.json from the AOSP sources the updater's tests use): what the projector says about its
- * XGIMI side, the About rows, Lumen Installer's catalog for the way back and what the screen shows.
- * Args: the module folder (for the list certificate and the recorded live catalog).
+ * What a projector says about its XGIMI side: its facts, the About rows, the same for every model from the files of its stock (test/models),
+ * the light engine, Lumen Installer's catalog for the way back and what the screen of the way back shows.
  */
-public final class AboutTest {
-    private static int failed, passed;
+final class AboutTest {
+    private static final Path TEST = Path.of(System.getProperty("about.test"));
     private static final String Z9X_URL_19 = "https://product-library.static.xgimi.com/firmware/release/MTK9681/dapengend/"
             + "MTK9681_LEO_6.15.19_20251014-012201/XGIMI_HORSEPOPULAR_XR03D.bin";
     private static final String Z9X_URL_62 = "https://product-library.static.xgimi.com/firmware/release/MTK9681/dapengend/"
@@ -37,14 +39,11 @@ public final class AboutTest {
             + "UpdateBinName = \"" + Z9X_BIN + "\"\n\n##update Bin name\nUpdateOTAName = \"XGIMI_HORSEPOPULAR_XR03D_FULL_V\"\n";
 
     private static void check(boolean ok, String what) {
-        if (ok) passed++;
-        else failed++;
-        System.out.println((ok ? "ok   " : "FAIL ") + what);
+        assertWithMessage(what).that(ok).isTrue();
     }
 
     private static void eq(Object got, Object want, String what) {
-        boolean ok = want == null ? got == null : want.equals(got);
-        check(ok, what + (ok ? "" : ": got " + got + ", want " + want));
+        assertWithMessage(what).that(got).isEqualTo(want);
     }
 
     private static Function<String, String> props(String... kv) {
@@ -57,8 +56,7 @@ public final class AboutTest {
         return XgimiFacts.read(props(XgimiFacts.MODEL_PROP, model, XgimiFacts.FIRMWARE_PROP, firmware), p -> ini);
     }
 
-    // ------------------------------------------------------------------ facts
-    private static void factsTests() {
+    @Test void theFactsOfAUnit() {
         eq(XgimiFacts.model(props(XgimiFacts.MODEL_PROP, "G0082")), "G0082", "model: the boot property");
         eq(XgimiFacts.model(props(XgimiFacts.MODEL_PROP_OLD, "G0130")), "G0130", "model: the older property when the boot one is empty");
         eq(XgimiFacts.model(props(XgimiFacts.MODEL_PROP, "G0111", XgimiFacts.MODEL_PROP_OLD, "G0100")), "G0111",
@@ -114,7 +112,6 @@ public final class AboutTest {
         eq(facts("G0082", "v6.15.62", null).usbFile, "", "read: an unreadable config gives no stick name");
     }
 
-    // ------------------------------------------------------------------ rows
     private static String text(RowText t) {
         switch (t) {
             case MODEL_CODE: return "Model code";
@@ -145,7 +142,7 @@ public final class AboutTest {
      * Item 7 (2026-12-11): the stock About page's projector hours and light source hours (X50 newsettings
      * SysInfoRepository: getMachineUsageTime(1) minutes, getLightUsageInfo light_id 0 usage_time seconds, "%.1fh").
      */
-    private static void hoursTests() {
+    @Test void theHours() {
         // the answer of an X50 Ultra (the design notes) and of a used unit
         String x50 = "{\"current_light\":0,\"error_code\":0,\"light_list\":[{\"light_id\":0,\"usage_time\":0},"
                 + "{\"light_id\":1,\"usage_time\":0},{\"light_id\":2,\"usage_time\":0}]}";
@@ -230,7 +227,7 @@ public final class AboutTest {
         return b.toString();
     }
 
-    private static void rowsTests() {
+    @Test void theRows() {
         eq(rowsText(AboutRows.of(facts("G0082", "V6.15.62", Z9X_INI), AboutTest::text)),
                 "lumen_model_code|Model code|G0082|false\nlumen_xgimi_firmware|XGIMI firmware|V6.15.62|false\n"
                         + "lumen_back_to_xgimi|Back to the XGIMI system|USB stick file: " + Z9X_BIN + "|true\n",
@@ -288,16 +285,24 @@ public final class AboutTest {
                 "Texas Instruments", "facts: a caller without data for the model (null): the maker");
     }
 
-    /** the module's controller table (assets/lumen_about/dlp_parts.tsv), read by main before the tests */
-    static String table;
+    /** The table of the controllers in the module. */
+    private static final String TABLE = text(Path.of(System.getProperty("about.assets"), "dlp_parts.tsv"));
+
+    private static String text(Path file) {
+        try {
+            return Files.readString(file);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
 
     /** the published part of model from the module's table, as the About page reads it */
     static String part(String model) {
-        return DlpParts.of(table, model);
+        return DlpParts.of(TABLE, model);
     }
 
-    private static void tableTests() {
-        check(table != null, "table: the module carries the table " + DlpParts.TABLE);
+    @Test void theTableOfTheControllers() {
+        eq(DlpParts.TABLE, "lumen_about/dlp_parts.tsv", "table: its place in the app");
         for (String m : new String[] {"G0111", "G0100", "H0061", "H0062", "H0063"}) eq(part(m), "TI DLPC8455", "table: " + m);
         eq(part("G0104"), "2 x TI DLPC8555", "table: AURA 3 Max, two chips");
         for (String m : new String[] {"G0082", "G0130", "G0148", "G0118", "G0155", "G0170", "G0109", "G0110", "G0058", "", null}) {
@@ -315,8 +320,7 @@ public final class AboutTest {
         eq(DlpParts.of(t, "G000"), "", "table: a code that only starts a row is none");
     }
 
-    // ------------------------------------------------------------------ firmware parts
-    private static void partsTests() {
+    @Test void thePartsOfTheFirmware() {
         eq(FirmwareParts.date("Wed Mar 25 15:55:23 HKT 2026"), "2026-03-25", "date: the build's own form");
         eq(FirmwareParts.date("Wed Oct  7 13:52:50 CST 2026"), "2026-10-07", "date: a one digit day with two blanks");
         for (String bad : new String[] {"", "2026-03-25", "Wed Foo 25 15:55:23 HKT 2026", "Wed Mar 32 15:55:23 HKT 2026",
@@ -351,7 +355,6 @@ public final class AboutTest {
                 "1.0.10"), f -> null).firmware, "", "facts: in a trial neither");
     }
 
-    // ------------------------------------------------------------------ every model, from its dump
     /** the rows Lumen Installer shows on the XGIMI system of each model (SELinux permissive: it reads every input) */
     private static final String[][] FULL = {
         {"G0082", "XGIMI firmware|V6.15.62 from 2026-03-25", "Android|14, security update 2025-07-05", "Kernel|5.15.167",
@@ -385,9 +388,9 @@ public final class AboutTest {
             "XGIMI interface|GMUI 6.18.100.01", "Remote|B940D, firmware 1.0.3"},
     };
 
-    private static String fixture(String dir, String name) throws Exception {
-        java.nio.file.Path p = Paths.get(dir, name);
-        return Files.isRegularFile(p) ? new String(Files.readAllBytes(p), StandardCharsets.UTF_8) : null;
+    private static String fixture(String name) {
+        Path p = TEST.resolve("models").resolve(name);
+        return Files.isRegularFile(p) ? text(p) : null;
     }
 
     private static String shown(List<AboutRow> rows) {
@@ -402,10 +405,9 @@ public final class AboutTest {
         return b.toString();
     }
 
-    private static void modelTests(String module) throws Exception {
-        String dir = module + "/test/models";
+    @Test void everyModelFromTheFilesOfItsStock() {
         Map<String, String[]> policy = new HashMap<>();
-        for (String line : fixture(dir, "stock_app.tsv").split("\n")) {
+        for (String line : fixture("stock_app.tsv").split("\n")) {
             if (line.startsWith("#") || line.trim().isEmpty()) continue;
             String[] c = line.split("\t");
             policy.put(c[0], c);
@@ -416,16 +418,16 @@ public final class AboutTest {
             List<String> full = java.util.Arrays.asList(want).subList(1, want.length);
             Map<String, String> pm = new HashMap<>();
             String kernel = "";
-            for (String line : fixture(dir, code + ".props").split("\n")) {
+            for (String line : fixture(code + ".props").split("\n")) {
                 int eqi = line.indexOf('=');
                 if (eqi < 0) continue;
                 if (line.startsWith("kernel=")) kernel = line.substring(7);
                 else pm.put(line.substring(0, eqi), line.substring(eqi + 1));
             }
             Map<String, String> files = new HashMap<>();
-            files.put(XgimiFacts.PLATFORM_FILE, fixture(dir, code + ".version.txt"));
-            files.put(XgimiFacts.CONFIG_ROOT + code + XgimiFacts.DLP_INI, fixture(dir, code + ".dlp.ini"));
-            files.put(XgimiFacts.CONFIG_ROOT + code + XgimiFacts.DLP_FLASH_INI, fixture(dir, code + ".flash.ini"));
+            files.put(XgimiFacts.PLATFORM_FILE, fixture(code + ".version.txt"));
+            files.put(XgimiFacts.CONFIG_ROOT + code + XgimiFacts.DLP_INI, fixture(code + ".dlp.ini"));
+            files.put(XgimiFacts.CONFIG_ROOT + code + XgimiFacts.DLP_FLASH_INI, fixture(code + ".flash.ini"));
             String[] pol = policy.get(code);
             check(pol != null && "permissive".equals(pol[1]), "models: " + code + " boots its stock system permissive");
             // Lumen Installer on the XGIMI system: an ordinary app, every input readable (permissive, o+r files); the
@@ -455,7 +457,6 @@ public final class AboutTest {
         }
     }
 
-    // ------------------------------------------------------------------ light engine
     /** the head of /mnt/vendor/xgimiconfig/G0111/dlp/dlp.ini of X50 Ultra V1.2.64 (the enums are in its comments) */
     static final String X50_DLP = "[Device]\r\n##DLP_TYPE\r\n# EN_DLP_TI6401 = 1\r\n# EN_DLP_TI6421 = 2\r\n# EN_DLP_TI3432 = 3\r\n"
             + "# EN_DLP_TI3436 = 9\r\n# EN_DLP_TI6421_led = 10\r\n# EN_DLP_TI6540 = 11\r\n# EN_DLP_TI34x_ALL = 12 //EN_DLP_TI3440 | EN_DLP_TI3439\r\n"
@@ -471,7 +472,7 @@ public final class AboutTest {
     /** Z9X G0082 V6.15.62: the same enum, no external FPGA line, no flash image file */
     static final String Z9X_DLP = "##DLP_TYPE\n# EN_DLP_TI3436 = 9\n# EN_DLP_TI8445 = 13\nDlpType = 13;\n";
 
-    private static void engineTests() {
+    @Test void theLightEngine() {
         // the part only from a published fact of the model (the module's table assets/lumen_about/dlp_parts.tsv, written
         // from the registry's dlp_controller; Lumen Installer's catalog row carries the same key); the config's DlpType
         // is the vendor's driver (EN_DLP_TI8445 = 13 runs the DLPC8455 of the X50 Ultra and TITAN lines, the two DLPC8555
@@ -532,7 +533,6 @@ public final class AboutTest {
                 "engine: no TI controller in the config, no controller firmware from the line (the FPGA still)");
     }
 
-    // ------------------------------------------------------------------ catalog
     private static KeyPair keys() throws Exception {
         KeyPairGenerator g = KeyPairGenerator.getInstance("RSA");
         g.initialize(2048);
@@ -572,7 +572,7 @@ public final class AboutTest {
         return RestoreCatalog.read(b, sign(b, k.getPrivate()), k.getPublic());
     }
 
-    private static void catalogTests() throws Exception {
+    @Test void theCatalog() throws Exception {
         KeyPair k = keys(), other = keys();
         byte[] good = catalog(z9xRestore()).toString().getBytes(StandardCharsets.UTF_8);
         byte[] sig = sign(good, k.getPrivate());
@@ -646,22 +646,20 @@ public final class AboutTest {
         check(!RestoreCatalog.official(Z9X_URL_19.replace(".bin", ".bin\""), Z9X_BIN), "catalog: an address with a quote is not");
     }
 
-    // ------------------------------------------------------------------ the real list certificate and live catalog
-    private static void liveTests(String module) throws Exception {
+    @Test void thePublishedCatalogWithTheCertificateOfTheModule() throws Exception {
         PublicKey key;
-        try (InputStream in = new FileInputStream(module + "/assets/lumen_about/index.x509.pem")) {
+        try (InputStream in = Files.newInputStream(Path.of(System.getProperty("about.assets"), "index.x509.pem"))) {
             key = CertificateFactory.getInstance("X.509").generateCertificate(in).getPublicKey();
         }
-        byte[] json = Files.readAllBytes(Paths.get(module, "test", "live", "catalog-v2.json"));
-        byte[] sig = Files.readAllBytes(Paths.get(module, "test", "live", "catalog-v2.json.sig"));
+        byte[] json = Files.readAllBytes(TEST.resolve("live/catalog-v2.json"));
+        byte[] sig = Files.readAllBytes(TEST.resolve("live/catalog-v2.json.sig"));
         RestoreCatalog live = RestoreCatalog.read(json, sig, key);
         check(live != null && live.serial == 1794777146L, "live: the published catalog verifies with the list certificate");
         check(live != null && live.usbFile("G0082").isEmpty() && live.file("G0082", "v6.15.58") == null,
                 "live: the published catalog has no way back rows yet (the screen shows the guide)");
     }
 
-    // ------------------------------------------------------------------ the screen
-    private static void wayBackTests() throws Exception {
+    @Test void theScreenOfTheWayBack() throws Exception {
         KeyPair k = keys();
         RestoreCatalog c = signed(catalog(z9xRestore()), k);
         WayBack w = WayBack.of(facts("G0082", "v6.15.58", Z9X_INI), c, "ru");
@@ -688,20 +686,4 @@ public final class AboutTest {
         eq(Guide.backToStock("en", "G0111\"><x"), "https://lumen-os.net/en/restore/#g0111x", "restore page: only letters and digits in the anchor");
     }
 
-    public static void main(String[] a) throws Exception {
-        Path tp = Paths.get(a[0], "assets", DlpParts.TABLE);
-        table = Files.isRegularFile(tp) ? new String(Files.readAllBytes(tp), StandardCharsets.UTF_8) : null;
-        tableTests();
-        factsTests();
-        engineTests();
-        rowsTests();
-        hoursTests();
-        partsTests();
-        modelTests(a[0]);
-        catalogTests();
-        liveTests(a[0]);
-        wayBackTests();
-        System.out.println("AboutTest: " + passed + " passed, " + failed + " failed");
-        if (failed > 0) System.exit(1);
-    }
 }

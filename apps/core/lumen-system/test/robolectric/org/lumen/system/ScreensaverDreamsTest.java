@@ -21,6 +21,8 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
+import org.robolectric.util.ReflectionHelpers;
+import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 /** The screensavers of the image: which of them are installed, their names, and the choice through Android's dream manager. */
 @RunWith(RobolectricTestRunner.class)
@@ -50,7 +52,7 @@ public final class ScreensaverDreamsTest {
     private final Context app = new ContextWrapper(RuntimeEnvironment.getApplication()) {
         @Override public Object getSystemService(String name) {
             if (!name.equals("dream")) return super.getSystemService(name);
-            return manager ? new DreamManager(getBaseContext()) : null;
+            return manager ? ReflectionHelpers.callConstructor(DreamManager.class, ClassParameter.from(Context.class, getBaseContext())) : null;
         }
     };
 

@@ -1,86 +1,63 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.report;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpsConfigurator;
 import com.sun.net.httpserver.HttpsServer;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.security.KeyStore;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
-
 import javax.net.ssl.HttpsURLConnection;
-import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLServerSocket;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
-import javax.net.ssl.TrustManagerFactory;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * "No contact with Lumen servers" in every request and every address of a report upload, against a local TLS receiver
  * whose answers turn the switch on: (1) a single upload whose first address answers 503 and turns the switch on sends
  * nothing to the second address; (2) the zip in parts (a report with the kept starts) under a switch that goes on at the
  * first answer sends no part; (3) a connection that ends before an answer is not resent by the JDK behind the caller's
- * back (OneConnection), control: the plain connection is. Key store: run.sh (-Dlumen.report.tls).
+ * back (OneConnection), control: the plain connection is.
  */
-public final class NoContactNetTest {
-    private static int passed, failed;
+final class NoContactNetTest {
     private static final String ID = "0123456789abcdef01234567";
 
     private static void check(boolean ok, String what) {
-        if (ok) {
-            passed++;
-        } else {
-            failed++;
-            System.out.println("FAIL " + what);
-        }
+        assertWithMessage(what).that(ok).isTrue();
     }
 
-    public static void main(String[] a) throws Exception {
-        String ks = System.getProperty("lumen.report.tls");
-        char[] pw = "lumen-test".toCharArray();
-        KeyStore k = KeyStore.getInstance("PKCS12");
-        try (InputStream in = new FileInputStream(ks)) {
-            k.load(in, pw);
-        }
-        KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
-        kmf.init(k, pw);
-        TrustManagerFactory tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
-        tmf.init(k);
-        SSLContext ctx = SSLContext.getInstance("TLS");
-        ctx.init(kmf.getKeyManagers(), tmf.getTrustManagers(), null);
-        SSLSocketFactory old = HttpsURLConnection.getDefaultSSLSocketFactory();
+    @TempDir static File dir;
+    private static SSLContext ctx;
+    private static SSLSocketFactory before;
+
+    @BeforeAll static void trustTheReceiver() throws Exception {
+        ctx = OwnTls.context(dir);
+        before = HttpsURLConnection.getDefaultSSLSocketFactory();
         HttpsURLConnection.setDefaultSSLSocketFactory(ctx.getSocketFactory());
-        File dir = Files.createTempDirectory("reportnc").toFile();
-        try {
-            addresses(ctx, dir);
-            parts(ctx, dir);
-            hiddenResend(ctx);
-        } catch (Throwable t) {
-            t.printStackTrace(System.out);
-            failed++;
-        } finally {
-            HttpsURLConnection.setDefaultSSLSocketFactory(old);
-        }
-        System.out.println("no-contact net passed=" + passed + " failed=" + failed);
-        System.exit(failed == 0 ? 0 : 1);
     }
+
+    @AfterAll static void asBefore() { HttpsURLConnection.setDefaultSSLSocketFactory(before); }
 
     private static HttpsServer server(SSLContext ctx, HttpHandler h) throws IOException {
         HttpsServer s = HttpsServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
@@ -120,7 +97,7 @@ public final class NoContactNetTest {
     }
 
     /** the single upload: the switch is asked before every address, not once per queue */
-    private static void addresses(SSLContext ctx, File dir) throws Exception {
+    @Test void theNextAddress() throws Exception {
         AtomicBoolean on = new AtomicBoolean();
         AtomicBoolean flipAtFirst = new AtomicBoolean();
         AtomicInteger first = new AtomicInteger(), second = new AtomicInteger();
@@ -170,7 +147,7 @@ public final class NoContactNetTest {
     }
 
     /** the zip in parts through ReportUploader.parts (what ReportSender and ReportJob call): the real switch reaches every request */
-    private static void parts(SSLContext ctx, File dir) throws Exception {
+    @Test void theZipInParts() throws Exception {
         AtomicBoolean on = new AtomicBoolean();
         AtomicInteger hits = new AtomicInteger();
         HttpsServer s = server(ctx, ex -> {
@@ -200,7 +177,7 @@ public final class NoContactNetTest {
     }
 
     /** a connection that ends before an answer: the JDK resends a GET by itself (control), OneConnection does not */
-    private static void hiddenResend(SSLContext ctx) throws Exception {
+    @Test void noHiddenResend() throws Exception {
         try (SSLServerSocket ss = (SSLServerSocket) ctx.getServerSocketFactory().createServerSocket(0, 50, InetAddress.getLoopbackAddress())) {
             AtomicInteger accepted = new AtomicInteger();
             Thread t = new Thread(() -> {

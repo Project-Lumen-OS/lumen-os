@@ -8,7 +8,7 @@ apps/core/lumen-menu/src/org/lumen/projector/panel/TextFields.java	a secret	PASS
 apps/core/lumen-netapi/src/org/lumen/netapi/HttpServer.java	a private host	this.lan	a made-up name for a test, or the name that the server gives itself
 apps/core/lumen-netapi/test/kotlin/org/lumen/netapi/HttpServerTest.kt	a private host	s.lan	a made-up name for a test, or the name that the server gives itself
 apps/core/lumen-report/src/org/lumen/report/ReportCollector.java	an address of a host	://settings	a scheme of Android, not a host
-apps/core/lumen-report/test/org/lumen/report/ReportTest.java	an address of a host	://user	a made-up address
+apps/core/lumen-report/test/java/org/lumen/report/RedactionTest.java	an address of a host	://user	a made-up address
 apps/core/lumen-system/src/org/lumen/system/Hotspot.java	a secret	PASSWORD = "first_password"	the name of a field and no value
 apps/core/lumen-updater/test/org/lumen/updater/KindTest.java	an address of a host	://x	a made-up address
 apps/core/lumen-updater/test/org/lumen/updater/NewestTest.java	an address of a host	://h	a made-up address

@@ -1,30 +1,38 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.stats;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
+import android.content.Context;
 import android.os.SystemProperties;
+import android.provider.Settings;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
-/** Host checks of the shared statistics client (test/run.sh). */
-public final class PingTest {
-    private static int fails, checks;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-    private static void eq(String what, Object want, Object got) {
-        checks++;
-        if (!String.valueOf(want).equals(String.valueOf(got))) {
-            fails++;
-            System.out.println("FAIL " + what + ": want " + want + ", got " + got);
-        }
+/**
+ * The shared statistics client: what a ping says and what it never says, when it goes, its one sender, the model and the release of an
+ * image, and the one switch that all apps of a projector share.
+ */
+final class PingTest {
+    private static final String ID = Ping.newId();
+
+    @BeforeEach void aFreshProjector() {
+        SystemProperties.VALUES.clear();
+        Settings.Global.VALUES.clear();
+        Context.INSTALLED.clear();
     }
 
-    private static String read(Path p) throws Exception { return new String(Files.readAllBytes(p), StandardCharsets.UTF_8); }
+    private static void eq(String what, Object want, Object got) {
+        assertWithMessage(what).that(String.valueOf(got)).isEqualTo(String.valueOf(want));
+    }
 
-    public static void main(String[] a) throws Exception {
-        Path g = Paths.get(a[0]);
-        String id = Ping.newId();
+    @Test void theBodyHasTheUnitAndNeverTheSerial() {
+        String id = ID;
         eq("uuid form", true, id.matches("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"));
         eq("uuid random", false, id.equals(Ping.newId()));
         // the body: exactly the documented fields, the unit (never the serial), the channel of the build, trial as a
@@ -49,6 +57,9 @@ public final class PingTest {
         eq("null", "\"\"", Ping.str(null));
         eq("day utc", "1970-01-01", Ping.day(23L * 3600 * 1000));
         eq("day utc next", "1970-01-02", Ping.day(24L * 3600 * 1000));
+    }
+
+    @Test void theOneAddress() {
         eq("default on", true, Ping.DEFAULT_ON);
         for (String u : Ping.URLS) eq("https " + u, true, u.startsWith("https://"));
         eq("our server, the one name of LumenServers", org.lumen.privacy.LumenServers.STATS + "ping", Ping.URLS[0]);
@@ -56,7 +67,10 @@ public final class PingTest {
         eq("no other address", 1, Ping.URLS.length);
         for (String u : Ping.URLS) eq("a Lumen name " + u, true, org.lumen.privacy.LumenServers.isLumenName(u));
         eq("configured = a URL is set", Ping.URLS.length > 0, Ping.configured());
-        // the channel is the build's, never a switch
+    }
+
+    /** They are the build's, never a switch. */
+    @Test void theChannelAndTheCodeOfAVersion() throws Exception {
         eq("beta", "beta", Ping.channel("1.0.10-beta9"));
         eq("rc", "beta", Ping.channel("1.0.11-rc2"));
         eq("model prefix beta", "beta", Ping.channel("x50max-1.0.10-beta3"));
@@ -70,12 +84,15 @@ public final class PingTest {
         eq("vc rc", 1001152, Ping.versionCode("rs30-1.0.11-rc2"));
         eq("vc none", 0, Ping.versionCode("play6-t40"));
         eq("vc null", 0, Ping.versionCode(null));
-        for (String row : Files.readAllLines(g.resolve("image-plan/contracts/version_codes.tsv"), StandardCharsets.UTF_8)) {
+        for (String row : Files.readAllLines(Path.of(System.getProperty("version.codes")))) {
             if (row.startsWith("#")) continue;
             String[] f = row.split("\t");
             eq("vc of the table " + f[0], f[1].equals("-") ? "0" : f[1], Ping.versionCode(f[0]));
         }
-        // allowed(configured, on, setupDone, hold, trial, noContact)
+    }
+
+    /** allowed(configured, on, setupDone, hold, trial, noContact) */
+    @Test void whenAPingMayGo() {
         eq("all set", true, Ping.allowed(true, true, true, false, false, false));
         eq("held by the host", false, Ping.allowed(true, true, true, true, false, false));
         eq("switch off", false, Ping.allowed(true, false, true, false, false, false));
@@ -83,7 +100,10 @@ public final class PingTest {
         eq("no server", false, Ping.allowed(false, true, true, false, false, false));
         eq("no daily ping from a Lumen OS Live trial", false, Ping.allowed(true, true, true, false, true, false));
         eq("no contact with Lumen servers", false, Ping.allowed(true, true, true, false, false, true));
-        // eventAllowed(configured, on, noContact, event): only the two events of the Live way
+    }
+
+    /** eventAllowed(configured, on, noContact, event) */
+    @Test void onlyTheTwoEventsOfTheLiveWay() {
         eq("live prepare", true, Ping.eventAllowed(true, true, false, Ping.EVENT_LIVE_PREPARE));
         eq("live install", true, Ping.eventAllowed(true, true, false, Ping.EVENT_LIVE_INSTALL));
         eq("event switch off", false, Ping.eventAllowed(true, false, false, Ping.EVENT_LIVE_INSTALL));
@@ -92,20 +112,28 @@ public final class PingTest {
         eq("no other event", false, Ping.eventAllowed(true, true, false, "boot"));
         eq("no empty event", false, Ping.eventAllowed(true, true, false, ""));
         eq("events", "live_prepare live_install", Ping.EVENT_LIVE_PREPARE + " " + Ping.EVENT_LIVE_INSTALL);
-        // due(updated, newBoot, newDay, sinceTry): once per start, once a day, at once after an update
+    }
+
+    /** due(updated, newBoot, newDay, sinceTry) */
+    @Test void oncePerStartOnceADayAndAfterAnUpdate() {
         long ok = Ping.RETRY_MS;
         eq("new boot", true, Ping.due(false, true, false, ok));
         eq("same boot, same day", false, Ping.due(false, false, false, ok));
         eq("same boot, new day", true, Ping.due(false, false, true, ok));
         eq("updated", true, Ping.due(true, false, false, ok));
         eq("new boot, try just failed", false, Ping.due(false, true, false, ok - 1));
-        // update fields: first ping, an update with its recorded method, an update by the installer, no change
+    }
+
+    @Test void whatAPingSaysOfAnUpdate() {
         eq("first", "|0|first", String.join("|", Ping.update(0, "", 10012, "b2", "", "")));
         eq("ota", "1.0.9|10011|ota_delta", String.join("|", Ping.update(10011, "1.0.9", 10012, "b2", "b2", "ota_delta")));
         eq("installer", "1.0.9|10011|installer", String.join("|", Ping.update(10011, "1.0.9", 10012, "b2", "b1", "ota_full")));
         eq("no build", "1.0.9|10011|installer", String.join("|", Ping.update(10011, "1.0.9", 10012, "", "", "ota_full")));
         eq("same", "|0|", String.join("|", Ping.update(10012, "1.0.10", 10012, "b2", "b2", "ota_delta")));
-        // the one sender (Post): first address that takes it, a refused address ends the send, https only
+    }
+
+    /** The first address that takes it, a refused address ends the send, https only. */
+    @Test void theOneSender() throws Exception {
         com.sun.net.httpserver.HttpServer srv = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
         java.util.List<String> got = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
         int[] answer = {204};
@@ -138,7 +166,10 @@ public final class PingTest {
         } finally {
             srv.stop(0);
         }
-        // the model from the registry: the X50 family reports the Z9X's product device
+    }
+
+    /** The X50 family reports the product device of the Z9X. */
+    @Test void theModelFromTheRegistry() {
         eq("Z9X", "horse_popular", Device.model("G0082", "", "mt5877"));
         eq("X50 Ultra on the Z9X base", "g0111", Device.model("G0111", "horse_popular", "mt5877"));
         eq("X50 Ultra Max", "g0100", Device.model("G0100", "g0111", ""));
@@ -148,8 +179,9 @@ public final class PingTest {
         eq("HB G0118 (Flagship)", "goat_elegant", Device.model("G0118", "goat_elegant", ""));
         eq("unknown model: the image's", "goat_elegant", Device.model("G0119", "goat_elegant", ""));
         eq("nothing: vendor device", "mt5877", Device.model("", "", "mt5877"));
-        // the release of an image without an updater
-        SystemProperties.VALUES.clear();
+    }
+
+    @Test void theReleaseOfAnImageWithoutAnUpdater() {
         SystemProperties.VALUES.put("ro.lumen.version", "1.0.9");
         SystemProperties.VALUES.put("ro.lumen.version_code", "10011");
         SystemProperties.VALUES.put("ro.lumen.build_id", "lumen-1.0.9-20261106anp");
@@ -168,17 +200,24 @@ public final class PingTest {
         eq("trial", true, Device.trial());
         SystemProperties.VALUES.put("ro.gsid.image_running", "");
         eq("installed", false, Device.trial());
-        // the statistics default: the choice carried in from Lumen OS Live, else on
+    }
+
+    @Test void theDefaultIsTheChoiceFromLumenOsLiveElseOn() {
         SystemProperties.VALUES.put("persist.lumen.choice.stats", "0");
         eq("carried off", false, Device.statsDefault());
         SystemProperties.VALUES.put("persist.lumen.choice.stats", "1");
         eq("carried on", true, Device.statsDefault());
         SystemProperties.VALUES.put("persist.lumen.choice.stats", "");
         eq("nothing carried", Ping.DEFAULT_ON, Device.statsDefault());
-        // the unit: of the serial, never the serial; none for no serial
+    }
+
+    @Test void theUnitIsMadeOfTheSerial() {
         SystemProperties.VALUES.put("ro.serialno", "AB12S3456YCD");
         eq("unit of the serial", "3751", Device.unit());
-        // Android's single Global store is visible across independent app preference sandboxes.
+    }
+
+    /** The one Global store of Android is there for every app, the preferences of an app are its own. */
+    @Test void oneSwitchForAllApps() {
         android.content.Context menu = new android.content.Context(), other = new android.content.Context();
         // the image's list of the apps the switch waits for (stats_apps_prop.txt -> ro.lumen.stats.apps): an image whose
         // only sender is the projector app
@@ -219,8 +258,5 @@ public final class PingTest {
         eq("unreadable settings fail closed", false, org.lumen.privacy.StatisticsConsent.on(other));
         eq("failed write does not succeed", false, org.lumen.privacy.StatisticsConsent.set(menu, true));
         android.provider.Settings.Global.unavailable = false;
-        eq("lumen-stats depends on lumen-privacy", true, read(g.resolve("apps/core/lumen-stats/module.conf")).contains("\ndepends=lumen-privacy\n"));
-        System.out.println(fails == 0 ? "PingTest: " + checks + " passed" : "PingTest: " + fails + " of " + checks + " failed");
-        if (fails != 0) System.exit(1);
     }
 }

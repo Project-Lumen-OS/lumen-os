@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 
 /**
  * Removes personal data from report text, one line at a time. Plain Java (no Android classes), so it is
- * host-tested: sh apps/core/lumen-report/test/run.sh.
+ * RedactionTest has its cases.
  *
  * Two layers:
  *  1. literal values known on the device (saved Wi-Fi names, paired Bluetooth device names, the projector's

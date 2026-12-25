@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.stats;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
 import android.content.Context;
 import android.os.SystemProperties;
 import android.provider.Settings;
-import org.lumen.privacy.OlderImage;
-import org.lumen.privacy.StatisticsConsent;
+import com.sun.net.httpserver.HttpServer;
 
+import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,181 +16,196 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.lumen.privacy.OlderImage;
+import org.lumen.privacy.StatisticsConsent;
+
 /**
- * Start orders against the shared statistics switch (test/run.sh). The old opt-outs live in the sandboxes of the apps
+ * Start orders against the shared statistics switch. The old opt-outs live in the sandboxes of the apps
  * that wrote them (lumen_stats/on, lumen_report/auto, the updater's ota/stats), so each app can import only its own.
  * Every order of the installed apps x every old opt-out source x a sender in every app: the sender goes through the
  * real Post gate to a local server that counts the POSTs. Nothing may be sent while any opt-out exists, and a build
  * without one may send only once the last installed app has started.
  */
-public final class ConsentOrderTest {
+final class ConsentOrderTest {
     // the image's list (ro.lumen.stats.apps, image data): the updater and the projector apps; HOST stands for a second
     // projector app under another package id
     private static final String UPDATER = "org.lumen.updater", CORE = "org.lumen.projector", HOST = "org.lumen.family.projector";
     private static final String[][] SOURCES = {
         {UPDATER, "ota/stats"}, {CORE, "lumen_stats/on"}, {CORE, "lumen_report/auto"},
         {HOST, "lumen_stats/on"}, {HOST, "lumen_report/auto"}};
-    private static int fails, checks;
 
     private static void eq(String what, Object want, Object got) {
-        checks++;
-        if (!String.valueOf(want).equals(String.valueOf(got))) {
-            fails++;
-            if (fails < 100) System.out.println("FAIL " + what + ": want " + want + ", got " + got);
-        }
+        assertWithMessage(what).that(String.valueOf(got)).isEqualTo(String.valueOf(want));
     }
 
-    public static void main(String[] a) throws Exception {
-        AtomicInteger posts = new AtomicInteger();
-        com.sun.net.httpserver.HttpServer srv = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
-        srv.createContext("/", ex -> {
+    private final AtomicInteger posts = new AtomicInteger();
+    private final byte[] body = "{\"v\":4}".getBytes(StandardCharsets.UTF_8);
+    private HttpServer srv;
+    private String url;
+
+    /** A local server that counts the POSTs, and a projector where nothing is stored. */
+    @BeforeEach void aFreshProjector() throws Exception {
+        srv = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        srv.createContext("/lumen/v1/ping", ex -> {
             ex.getRequestBody().readAllBytes();
             posts.incrementAndGet();
             ex.sendResponseHeaders(204, -1);
             ex.close();
         });
         srv.start();
-        String url = "http://127.0.0.1:" + srv.getAddress().getPort() + "/lumen/v1/ping";
-        byte[] body = "{\"v\":4}".getBytes(StandardCharsets.UTF_8);
-        int scenarios = 0;
-        try {
-            List<List<String>> builds = List.of(List.of(UPDATER, CORE, HOST), List.of(UPDATER, CORE), List.of(CORE, HOST), List.of(UPDATER, HOST));
-            for (List<String> build : builds) {
-                for (List<String> order : orders(build)) {
-                    List<String[]> cases = new ArrayList<>();
-                    cases.add(null);   // no old opt-out anywhere
-                    for (String[] s : SOURCES) if (build.contains(s[0])) cases.add(s);
-                    for (String[] source : cases) {
-                        scenarios++;
-                        String what = order + (source == null ? " no opt-out" : " opt-out " + source[0] + " " + source[1]);
-                        Settings.Global.VALUES.clear();
-                        SystemProperties.VALUES.clear();
-                        // the image lists exactly the apps it ships
-                        list(build.toArray(new String[0]));
-                        Context.INSTALLED.clear();
-                        Context.INSTALLED.addAll(build);
-                        posts.set(0);
-                        List<Context> apps = new ArrayList<>();
-                        for (String pkg : order) {
-                            Context c = new Context();
-                            c.packageName = pkg;
-                            if (source != null && source[0].equals(pkg)) c.preferences.put(source[1], false);
-                            apps.add(c);
-                        }
-                        int sentBeforeLast = 0;
-                        // each app starts; its sender fires at once (the Post gate asks the shared switch)
-                        for (int i = 0; i < apps.size(); i++) {
-                            Context c = apps.get(i);
-                            Post.first(new String[] {url}, body, 2000, true, u -> StatisticsConsent.on(c));
-                            if (i < apps.size() - 1) sentBeforeLast = posts.get();
-                        }
-                        if (source != null) {
-                            eq(what + ": nothing sent while an opt-out exists", 0, posts.get());
-                        } else {
-                            eq(what + ": nothing sent before the last installed app has started", 0, sentBeforeLast);
-                            eq(what + ": sent once the last app has finalised", 1, posts.get());
-                        }
-                        // the next round of every sender, and a repeated boot
-                        for (Context c : apps) Post.first(new String[] {url}, body, 2000, true, u -> StatisticsConsent.on(c));
-                        for (Context c : apps) eq(what + ": every app reads the one answer", source == null, StatisticsConsent.on(c));
-                        eq(what + ": later sends", source == null ? 1 + apps.size() : 0, posts.get());
+        url = "http://127.0.0.1:" + srv.getAddress().getPort() + "/lumen/v1/ping";
+        Settings.Global.VALUES.clear();
+        Settings.Secure.VALUES.clear();
+        SystemProperties.VALUES.clear();
+        Context.INSTALLED.clear();
+    }
+
+    @AfterEach void noServer() { srv.stop(0); }
+
+    @Test void everyOrderOfTheAppsAndEveryOldOptOut() throws Exception {
+        List<List<String>> builds = List.of(List.of(UPDATER, CORE, HOST), List.of(UPDATER, CORE), List.of(CORE, HOST), List.of(UPDATER, HOST));
+        for (List<String> build : builds) {
+            for (List<String> order : orders(build)) {
+                List<String[]> cases = new ArrayList<>();
+                cases.add(null);   // no old opt-out anywhere
+                for (String[] s : SOURCES) if (build.contains(s[0])) cases.add(s);
+                for (String[] source : cases) {
+                    String what = order + (source == null ? " no opt-out" : " opt-out " + source[0] + " " + source[1]);
+                    Settings.Global.VALUES.clear();
+                    SystemProperties.VALUES.clear();
+                    // the image lists exactly the apps it ships
+                    list(build.toArray(new String[0]));
+                    Context.INSTALLED.clear();
+                    Context.INSTALLED.addAll(build);
+                    posts.set(0);
+                    List<Context> apps = new ArrayList<>();
+                    for (String pkg : order) {
+                        Context c = new Context();
+                        c.packageName = pkg;
+                        if (source != null && source[0].equals(pkg)) c.preferences.put(source[1], false);
+                        apps.add(c);
                     }
+                    int sentBeforeLast = 0;
+                    // each app starts; its sender fires at once (the Post gate asks the shared switch)
+                    for (int i = 0; i < apps.size(); i++) {
+                        Context c = apps.get(i);
+                        Post.first(new String[] {url}, body, 2000, true, u -> StatisticsConsent.on(c));
+                        if (i < apps.size() - 1) sentBeforeLast = posts.get();
+                    }
+                    if (source != null) {
+                        eq(what + ": nothing sent while an opt-out exists", 0, posts.get());
+                    } else {
+                        eq(what + ": nothing sent before the last installed app has started", 0, sentBeforeLast);
+                        eq(what + ": sent once the last app has finalised", 1, posts.get());
+                    }
+                    // the next round of every sender, and a repeated boot
+                    for (Context c : apps) Post.first(new String[] {url}, body, 2000, true, u -> StatisticsConsent.on(c));
+                    for (Context c : apps) eq(what + ": every app reads the one answer", source == null, StatisticsConsent.on(c));
+                    eq(what + ": later sends", source == null ? 1 + apps.size() : 0, posts.get());
                 }
             }
-            // a stored choice is never overwritten by the migration
-            Settings.Global.VALUES.clear();
-            list(UPDATER, CORE, HOST);   // all three are participants here: only a listed app may send
-            Context.INSTALLED.addAll(Arrays.asList(UPDATER, CORE, HOST));
-            Context upd = new Context(), core = new Context();
-            upd.packageName = UPDATER;
-            core.packageName = CORE;
-            core.preferences.put("lumen_stats/on", false);
-            eq("explicit on", true, StatisticsConsent.set(upd, true));
-            eq("explicit on survives an old opt-out", true, StatisticsConsent.on(core));
-            Settings.Global.VALUES.clear();
-            Context.INSTALLED.addAll(Arrays.asList(UPDATER, CORE, HOST));
-            eq("explicit off", true, StatisticsConsent.set(upd, false));
-            Context host = new Context();
-            host.packageName = HOST;
-            eq("explicit off survives the end of the migration", false, StatisticsConsent.on(host));
-            // an empty key is no choice either; an app the image does not list imports its own stores but stores no default
-            Settings.Global.VALUES.clear();
-            Settings.Global.VALUES.put("lumen_statistics", "");
-            Context other = new Context();
-            other.packageName = "org.lumen.store";
-            eq("empty key: off", false, StatisticsConsent.on(other));
-            eq("a stranger imports its own stores", "1", Settings.Global.VALUES.get("lumen_statistics_checked_org.lumen.store"));
-            eq("a stranger finalises nothing", null, Settings.Global.VALUES.get("lumen_statistics_default"));
-            // the choice carried in from Lumen OS Live is the default of a finished migration
-            Settings.Global.VALUES.clear();
-            SystemProperties.VALUES.clear();
-            list(CORE);
-            Context.INSTALLED.clear();
-            Context.INSTALLED.add(CORE);
-            SystemProperties.VALUES.put("persist.lumen.choice.stats", "0");
-            Context only = new Context();
-            only.packageName = CORE;
-            eq("carried off is the default", false, StatisticsConsent.on(only));
-            eq("carried off is stored as the default", "0", Settings.Global.VALUES.get("lumen_statistics_default"));
-            eq("the migration never writes the user's key", null, Settings.Global.VALUES.get("lumen_statistics"));
-            // the list decides, exact names, no pattern: a look-alike package that never starts does not hold the migration
-            Settings.Global.VALUES.clear();
-            SystemProperties.VALUES.clear();
-            list(UPDATER, CORE);
-            Context.INSTALLED.clear();
-            Context.INSTALLED.addAll(Arrays.asList(UPDATER, CORE, "org.lumen.other.projector"));
-            eq("look-alike: the updater checks", false, StatisticsConsent.on(app(UPDATER)));
-            eq("look-alike: the projector app ends the migration", true, StatisticsConsent.on(app(CORE)));
-            eq("look-alike: the property is the list", "[org.lumen.updater, org.lumen.projector]", StatisticsConsent.apps());
-            // an installed app the image does not list: its own old opt-out still counts (a refusal anywhere is off)
-            Settings.Global.VALUES.clear();
-            list(UPDATER);
-            eq("a list of one", "[org.lumen.updater]", StatisticsConsent.apps());
-            eq("only the listed app: on", true, StatisticsConsent.on(app(UPDATER)));
-            Context unlisted = app(CORE);
-            unlisted.preferences.put("lumen_report/auto", false);
-            eq("an unlisted app with an old opt-out: off", false, StatisticsConsent.on(unlisted));
-            eq("its refusal turns the listed app off too", false, StatisticsConsent.on(app(UPDATER)));
-            // no list, an empty one or one that is not fully a list of package ids: fail closed, nothing is stored,
-            // only the user's own choice turns statistics on
-            for (String prop : new String[] {null, "", " , ", ",", UPDATER + ",", UPDATER + ",,", " " + UPDATER,
-                    UPDATER + ", " + CORE, UPDATER + ",!invalid!", UPDATER + ",org", UPDATER + ",org..lumen", "1org.lumen.x",
-                    UPDATER + ";" + CORE}) {
-                String what = "list " + (prop == null ? "missing" : "'" + prop + "'") + ": ";
-                Settings.Global.VALUES.clear();
-                SystemProperties.VALUES.clear();
-                if (prop != null) list(prop);
-                posts.set(0);
-                for (String pkg : List.of(UPDATER, CORE)) {
-                    Context c = app(pkg);
-                    eq(what + pkg + " off", false, StatisticsConsent.on(c));
-                    Post.first(new String[] {url}, body, 2000, true, u -> StatisticsConsent.on(c));
-                }
-                eq(what + "nothing sent", 0, posts.get());
-                eq(what + "not a list", null, StatisticsConsent.apps());
-                // without the list at all Lumen Core takes the image for an older one and keeps its own books (older())
-                eq(what + "no default stored", prop == null || prop.isEmpty() ? "1" : null, Settings.Global.VALUES.get("lumen_statistics_default"));
-                eq(what + "no marker", null, Settings.Global.VALUES.get("lumen_statistics_checked_" + UPDATER));
-                eq(what + "the user's own choice is stored", true, StatisticsConsent.set(app(CORE), true));
-                // no valid list: no app is a declared participant, so even the user's on sends nothing
-                eq(what + "the user's own choice alone sends nothing", false, StatisticsConsent.on(app(UPDATER)));
-            }
-            bound();
-            sends();
-            older();
-        } finally {
-            srv.stop(0);
         }
-        System.out.println(fails == 0 ? "ConsentOrderTest: " + checks + " passed (" + scenarios + " start-order scenarios)"
-                : "ConsentOrderTest: " + fails + " of " + checks + " failed (" + scenarios + " scenarios)");
-        if (fails != 0) System.exit(1);
+    }
+
+    @Test void theMigrationNeverOverwritesAChoice() {
+        Settings.Global.VALUES.clear();
+        list(UPDATER, CORE, HOST);   // all three are participants here: only a listed app may send
+        Context.INSTALLED.addAll(Arrays.asList(UPDATER, CORE, HOST));
+        Context upd = new Context(), core = new Context();
+        upd.packageName = UPDATER;
+        core.packageName = CORE;
+        core.preferences.put("lumen_stats/on", false);
+        eq("explicit on", true, StatisticsConsent.set(upd, true));
+        eq("explicit on survives an old opt-out", true, StatisticsConsent.on(core));
+        Settings.Global.VALUES.clear();
+        Context.INSTALLED.addAll(Arrays.asList(UPDATER, CORE, HOST));
+        eq("explicit off", true, StatisticsConsent.set(upd, false));
+        Context host = new Context();
+        host.packageName = HOST;
+        eq("explicit off survives the end of the migration", false, StatisticsConsent.on(host));
+    }
+
+    /** An empty key is no choice either; an app the image does not list imports its own stores but stores no default. */
+    @Test void anAppThatTheImageDoesNotList() {
+        list(UPDATER, CORE, HOST);
+        Context.INSTALLED.addAll(Arrays.asList(UPDATER, CORE, HOST));
+        Settings.Global.VALUES.put("lumen_statistics", "");
+        Context other = new Context();
+        other.packageName = "org.lumen.store";
+        eq("empty key: off", false, StatisticsConsent.on(other));
+        eq("a stranger imports its own stores", "1", Settings.Global.VALUES.get("lumen_statistics_checked_org.lumen.store"));
+        eq("a stranger finalises nothing", null, Settings.Global.VALUES.get("lumen_statistics_default"));
+    }
+
+    @Test void theChoiceFromLumenOsLiveIsTheDefaultOfAFinishedMigration() {
+        Settings.Global.VALUES.clear();
+        SystemProperties.VALUES.clear();
+        list(CORE);
+        Context.INSTALLED.clear();
+        Context.INSTALLED.add(CORE);
+        SystemProperties.VALUES.put("persist.lumen.choice.stats", "0");
+        Context only = new Context();
+        only.packageName = CORE;
+        eq("carried off is the default", false, StatisticsConsent.on(only));
+        eq("carried off is stored as the default", "0", Settings.Global.VALUES.get("lumen_statistics_default"));
+        eq("the migration never writes the user's key", null, Settings.Global.VALUES.get("lumen_statistics"));
+    }
+
+    @Test void theListDecidesByExactNames() {
+        // a look-alike package that never starts does not hold the migration
+        Settings.Global.VALUES.clear();
+        SystemProperties.VALUES.clear();
+        list(UPDATER, CORE);
+        Context.INSTALLED.clear();
+        Context.INSTALLED.addAll(Arrays.asList(UPDATER, CORE, "org.lumen.other.projector"));
+        eq("look-alike: the updater checks", false, StatisticsConsent.on(app(UPDATER)));
+        eq("look-alike: the projector app ends the migration", true, StatisticsConsent.on(app(CORE)));
+        eq("look-alike: the property is the list", "[org.lumen.updater, org.lumen.projector]", StatisticsConsent.apps());
+        // an installed app the image does not list: its own old opt-out still counts (a refusal anywhere is off)
+        Settings.Global.VALUES.clear();
+        list(UPDATER);
+        eq("a list of one", "[org.lumen.updater]", StatisticsConsent.apps());
+        eq("only the listed app: on", true, StatisticsConsent.on(app(UPDATER)));
+        Context unlisted = app(CORE);
+        unlisted.preferences.put("lumen_report/auto", false);
+        eq("an unlisted app with an old opt-out: off", false, StatisticsConsent.on(unlisted));
+        eq("its refusal turns the listed app off too", false, StatisticsConsent.on(app(UPDATER)));
+    }
+
+    /** No list, an empty one or one that is not fully a list of package ids: fail closed, nothing is stored, only the user's own choice is. */
+    @Test void withoutAValidListNothingIsSentOrStored() throws Exception {
+        for (String prop : new String[] {null, "", " , ", ",", UPDATER + ",", UPDATER + ",,", " " + UPDATER,
+                UPDATER + ", " + CORE, UPDATER + ",!invalid!", UPDATER + ",org", UPDATER + ",org..lumen", "1org.lumen.x",
+                UPDATER + ";" + CORE}) {
+            String what = "list " + (prop == null ? "missing" : "'" + prop + "'") + ": ";
+            Settings.Global.VALUES.clear();
+            SystemProperties.VALUES.clear();
+            if (prop != null) list(prop);
+            posts.set(0);
+            for (String pkg : List.of(UPDATER, CORE)) {
+                Context c = app(pkg);
+                eq(what + pkg + " off", false, StatisticsConsent.on(c));
+                Post.first(new String[] {url}, body, 2000, true, u -> StatisticsConsent.on(c));
+            }
+            eq(what + "nothing sent", 0, posts.get());
+            eq(what + "not a list", null, StatisticsConsent.apps());
+            // without the list at all Lumen Core takes the image for an older one and keeps its own books (older())
+            eq(what + "no default stored", prop == null || prop.isEmpty() ? "1" : null, Settings.Global.VALUES.get("lumen_statistics_default"));
+            eq(what + "no marker", null, Settings.Global.VALUES.get("lumen_statistics_checked_" + UPDATER));
+            eq(what + "the user's own choice is stored", true, StatisticsConsent.set(app(CORE), true));
+            // no valid list: no app is a declared participant, so even the user's on sends nothing
+            eq(what + "the user's own choice alone sends nothing", false, StatisticsConsent.on(app(UPDATER)));
+        }
     }
 
     /**
      * An installed app that never starts: off while it may still check; the migration ends as off after the bound
      * (boots or uptime) and the others stop waiting for it; its late check stores the default; a choice always stands.
      */
-    private static void bound() {
+    @Test void anAppThatNeverStarts() {
         for (String way : new String[] {"boots", "uptime"}) {
             Settings.Global.VALUES.clear();
             SystemProperties.VALUES.clear();
@@ -237,7 +254,7 @@ public final class ConsentOrderTest {
      * The real senders (StatsClient's ping, ReportSender's automatic crash, ANR and boot reports) against a counting
      * transport: the reviewer's cases send nothing at all; the same senders do send once every fact holds.
      */
-    private static void sends() throws Exception {
+    @Test void theRealSendersFollowEveryFact() throws Exception {
         String none = "ping=0 crash=0 anr=0 boot=0", all = "ping=1 crash=1 anr=1 boot=1";
         try (RealSenders s = new RealSenders()) {
             // every fact holds: the harness sees each send (else the zeros below would prove nothing)
@@ -403,7 +420,7 @@ public final class ConsentOrderTest {
     }
 
     /** Lumen Core from the Store in an image from before the list, whose updater has a switch of its own. */
-    private static void older() {
+    @Test void lumenCoreInAnOlderImage() {
         List<Boolean> told = new ArrayList<>();
         OlderImage.teller(told::add);
         for (String core : new String[] {CORE, HOST}) {

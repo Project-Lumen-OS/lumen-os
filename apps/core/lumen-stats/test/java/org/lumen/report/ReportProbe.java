@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 
 /**
- * The host tests' way into the real report queue and sender (lumen-stats test/run.sh compiles the module's sources):
+ * The way of the tests into the real report queue and sender:
  * ReportSender is package-private.
  */
 public final class ReportProbe {
