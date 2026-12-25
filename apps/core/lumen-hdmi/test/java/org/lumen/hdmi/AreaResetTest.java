@@ -24,7 +24,7 @@ public final class AreaResetTest {
         int[] screen = {1920, 1080};
         int aspect = 1;
         boolean failArea;
-        final List<String> calls = new ArrayList<>();
+        final List<String> calls = new ArrayList<>(), log = new ArrayList<>();
 
         @Override public int[] area() {
             if (failArea) throw new IllegalStateException("151 not delivered");
@@ -35,7 +35,7 @@ public final class AreaResetTest {
         @Override public int[] screen() { return screen; }
         @Override public int aspect() { calls.add("36"); return aspect; }
         @Override public boolean restore(int ratio) { calls.add("171(" + ratio + ")"); return true; }
-        @Override public void log(String line) { }
+        @Override public void log(String line) { log.add(line); }
     }
 
     private static List<String> run(int[] area, int[] timing, int aspect) {
@@ -84,6 +84,32 @@ public final class AreaResetTest {
                 AreaReset.needed(new int[] {0, 0, 1920, 1080}, new int[] {1920, 1080}, new int[] {1920, 1080}));
         eq("needed: one line short", true,
                 AreaReset.needed(new int[] {0, 0, 1920, 1079}, new int[] {1920, 1080}, new int[] {1920, 1080}));
+    }
+
+    /** A timing smaller than the screen on one side: the area grows by the factor of that side alone. */
+    @Test
+    void factorMakesTheAreaLarger() {
+        int[] screen = {1920, 1080};
+        eq("half the screen in both ways, full", false, AreaReset.needed(new int[] {0, 0, 960, 540}, new int[] {960, 540}, screen));
+        eq("one column short", true, AreaReset.needed(new int[] {0, 0, 959, 540}, new int[] {960, 540}, screen));
+        eq("one line short", true, AreaReset.needed(new int[] {0, 0, 960, 539}, new int[] {960, 540}, screen));
+    }
+
+    /** With these lines a problem report says why the picture went back to its frame, or did not. */
+    @Test
+    void theLogSaysWhatWasReadAndSent() {
+        Fake f = new Fake();
+        f.area = new int[] {0, 0, 1920, 1080};
+        f.timing = new int[] {0, 0};
+        AreaReset.onPlayerStart(f);
+        f.area = null;
+        f.aspect = 5;
+        AreaReset.onPlayerStart(f);
+        f.failArea = true;
+        AreaReset.onPlayerStart(f);
+        eq("log", List.of("area 1920x1080, timing 0x0, screen 1920x1080: full, nothing sent",
+                "area unread, timing 0x0, screen 1920x1080: not full, restoreWinByAspRatio(5) -> true",
+                "display area check: java.lang.IllegalStateException: 151 not delivered"), f.log);
     }
 
     @Test

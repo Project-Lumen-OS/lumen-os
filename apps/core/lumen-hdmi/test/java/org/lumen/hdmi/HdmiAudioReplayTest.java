@@ -27,8 +27,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
  */
 public final class HdmiAudioReplayTest {
 
-    private static final Handler HAL = new Handler(new HandlerThread("model-hal").getLooper());
-    private static final Handler BINDER = new Handler(new HandlerThread("vendor-binder").getLooper());
+    private static final Handler HAL = thread("model-hal"), BINDER = thread("vendor-binder");
     private static final int HDMI1 = 23;
     private static final long SLOW_MS = 250;
     private static long sReadMs;
@@ -45,8 +44,15 @@ public final class HdmiAudioReplayTest {
         return HDMI1;
     };
 
-    /** The install of the code under test, its only line that names the install API. */
+    private static Handler thread(String name) {
+        HandlerThread t = new HandlerThread(name);
+        t.start();
+        return new Handler(t.getLooper());
+    }
+
+    /** The first install of a process. */
     private static void install() {
+        HdmiAudio.sLane = null;
         HdmiAudio.install(new Context(), SOURCE);
     }
 
@@ -128,6 +134,17 @@ public final class HdmiAudioReplayTest {
                 "the lost signal after the cable out, in the vendor's order: " + k.get(1));
         check(k.get(2).kv.equals(HdmiAudioKeys.OFF_DELAYED) && k.get(2).at - k.get(1).at == HdmiAudioKeys.DELAY_MS,
                 "the delayed key 500 ms after the lost signal: " + k.get(2));
+    }
+
+    /** The app may say it twice: the keys keep their one thread, and so the order of the vendor. */
+    @Test
+    void aSecondInstallKeepsTheThread() {
+        HdmiAudio.sLane = null;
+        HdmiAudio.onTvEvent(TvEvents.OFF, "");                   // before the first one: dropped
+        install();
+        Handler lane = HdmiAudio.sLane;
+        HdmiAudio.install(new Context(), SOURCE);
+        check(lane != null && HdmiAudio.sLane == lane, "one thread");
     }
 
     /** A cable out of another port: one read, no key. A cable in: no read, no key. */

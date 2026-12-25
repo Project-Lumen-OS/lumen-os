@@ -26,7 +26,8 @@ public final class HdmiAudio {
     };
     private static volatile AudioManager sAudio;
     private static volatile HdmiAudioKeys.Source sSource;
-    private static volatile Handler sLane;
+    /** The keys' own thread. */
+    static volatile Handler sLane;
 
     private HdmiAudio() {}
 

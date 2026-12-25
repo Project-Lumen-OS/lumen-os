@@ -15,8 +15,10 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 /**
@@ -24,7 +26,8 @@ import static com.google.common.truth.Truth.assertWithMessage;
  * test/stubs: an image without the bridge is never asked and never waited for, a bridge init never started is
  * given up after START_MS (a user report: the projector app's binder thread slept the full 8 s twice while it held Core's
  * hdmi_audio, and the main thread waited for it), a started bridge gets TIMEOUT_MS, the bridge's log line counts as
- * started when init's state cannot be read, the main thread is refused at once, and the answers decode as before.
+ * started when init's state cannot be read, the main thread is refused at once, the answers decode as before, and what goes to
+ * the bridge and comes from it are the files of that request only.
  */
 public final class EdidBridgeTest {
     private static final String RC = "system/etc/init/lumen_edid.rc";
@@ -38,6 +41,7 @@ public final class EdidBridgeTest {
     /** A fresh unit: clock 0, no properties, no log lines, the bridge silent. */
     private static void reset() {
         SystemClock.now = 0;
+        EdidBridge.sToldAbsent = false;
         SystemClock.onSleep = null;
         SystemProperties.P.clear();
         Log.LINES.clear();
@@ -90,6 +94,7 @@ public final class EdidBridgeTest {
         check(SystemClock.now == 0 && !SystemProperties.P.containsKey(EdidBridge.PROP_REQ), "no bridge: never asked, never waited");
         check(!new File(root, "dev/lumen_edid/new/edid14_1.bin").exists(), "no bridge: nothing written to the inbox");
         check(!EdidBridge.present(), "no bridge: not present");
+        assertThat(Log.LINES).containsExactly("I no EDID bridge in this image (/system/etc/init/lumen_edid.rc)");   // once
     }
 
     @Test
@@ -100,9 +105,9 @@ public final class EdidBridgeTest {
     @Test
     void bridgeThatNeverStarts() throws Exception {
         // init never starts the bridge (its state stays empty, its log names nothing): given up after START_MS
+        SystemClock.now = 100_000;                              // the projector has been on for a while
         check(EdidBridge.ask("unbind") == null, "a bridge that never starts: no answer");
-        check(SystemClock.now >= EdidBridge.START_MS && SystemClock.now < EdidBridge.START_MS + 2 * EdidBridge.POLL_MS,
-                "a bridge that never starts: given up after START_MS, not TIMEOUT_MS");
+        check(SystemClock.now == 100_000 + EdidBridge.START_MS, "a bridge that never starts: given up after START_MS, not TIMEOUT_MS");
         check(Log.LINES.toString().contains("unbind: the bridge did not start"), "a bridge that never starts: said so");
     }
 
@@ -111,8 +116,7 @@ public final class EdidBridgeTest {
         // the bridge ran earlier in this boot but does not answer now: the full TIMEOUT_MS
         SystemProperties.set(EdidBridge.PROP_SVC, "stopped");
         check(EdidBridge.ask("stock") == null, "a started bridge that does not answer: no answer");
-        check(SystemClock.now >= EdidBridge.TIMEOUT_MS && SystemClock.now < EdidBridge.TIMEOUT_MS + 2 * EdidBridge.POLL_MS,
-                "a started bridge that does not answer: waited TIMEOUT_MS");
+        check(SystemClock.now == EdidBridge.TIMEOUT_MS, "a started bridge that does not answer: waited TIMEOUT_MS");
         check(Log.LINES.toString().contains("stock: no answer (init.svc.lumen_edid stopped)"), "no answer: said with init's state");
     }
 
@@ -150,6 +154,37 @@ public final class EdidBridgeTest {
                 "a log line of another request does not count");
     }
 
+    /** The log is read as long as it is no larger than the bridge lets it grow. */
+    @Test
+    void logOfTheFullSizeIsRead() {
+        for (int more : new int[] {0, 1}) {
+            reset();
+            SystemClock.onSleep = () -> {
+                String line = " " + SystemProperties.get(EdidBridge.PROP_REQ, "") + ": request\n";
+                try {
+                    if (SystemClock.now == 200) write("dev/lumen_edid/log.txt", "x".repeat(EdidBridge.MAX_LOG_BYTES + more - line.length()) + line);
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            };
+            check(EdidBridge.ask("unbind") == null, "no answer");
+            check(SystemClock.now == (more == 0 ? EdidBridge.TIMEOUT_MS : EdidBridge.START_MS), more + " bytes more: " + SystemClock.now);
+        }
+    }
+
+    /** The bridge tells two requests of the same moment apart by the number behind it. */
+    @Test
+    void everyRequestHasItsOwnNumber() {
+        long[] number = new long[2];
+        for (int i = 0; i < 2; i++) {
+            SystemClock.now = 0;
+            bridge(0, 120, "ok");
+            check(EdidBridge.ask("stock") != null, "answered");
+            number[i] = Long.parseLong(SystemProperties.get(EdidBridge.PROP_REQ, "").substring("stock-0".length()));
+        }
+        assertThat(number[1]).isEqualTo(number[0] + 1);
+    }
+
     @Test
     void answers() throws Exception {
         // the answers
@@ -164,16 +199,63 @@ public final class EdidBridgeTest {
             check(EdidBridge.ask("bind") == null, "the answer '" + no + "' is no");
         }
         reset();
+        write("dev/lumen_edid/new/edid20_3.bin", "of a request before");
         bridge(0, 120, "ok 1");
         check(EdidBridge.bind(one) && new File(root, "dev/lumen_edid/new/edid14_1.bin").length() == 256, "bind writes the inbox");
+        assertThat(new File(root, "dev/lumen_edid/new").list()).asList().containsExactly("edid14_1.bin");
+        reset();
+        bridge(0, 120, "refused");
+        check(!EdidBridge.bind(one), "a bind that the bridge refuses: false");
         reset();
         write("dev/lumen_edid/stock/edid14_1.bin", "x".repeat(256));
+        write("dev/lumen_edid/stock/edid20_1.bin", "z".repeat(EdidBridge.MAX_BYTES));
         write("dev/lumen_edid/stock/edid21_2.bin", "y".repeat(EdidBridge.MAX_BYTES + 1));
+        write("dev/lumen_edid/stock/folder/edid14_2.bin", "");
+        check(EdidBridge.stock().isEmpty(), "a bridge that does not answer: no files, whatever lies there");
+        reset();
         bridge(0, 120, "ok 2");
         Map<String, byte[]> s = EdidBridge.stock();
-        check(s.size() == 1 && s.get("edid14_1.bin").length == 256, "stock reads the copies, never an oversized file");
+        check(s.size() == 2 && s.get("edid14_1.bin").length == 256 && s.get("edid20_1.bin").length == EdidBridge.MAX_BYTES,
+                "stock reads the copies, never an oversized file");
         String token = SystemProperties.get(EdidBridge.PROP_REQ, "");
         check(token.matches("stock-[0-9a-z]+") && token.length() <= 32, "the token is in the bridge's alphabet: " + token);
+    }
+
+    /** The Dolby Vision files: what the vendor has, the layer over it, what it holds now, and the new bytes that close it. */
+    @Test
+    void dolbyVisionLayer() throws Exception {
+        write("dev/lumen_edid/dv/stock/dv_user.txt", "s".repeat(EdidBridge.DV_MAX_BYTES));
+        write("dev/lumen_edid/dv/stock/large.txt", "s".repeat(EdidBridge.DV_MAX_BYTES + 1));
+        write("dev/lumen_edid/dv/top/dv_user.txt", "Tmin = 0.0050");
+        write("dev/lumen_edid/dv/new/older.txt", "of a request before");
+        bridge(0, 120, "ok 1");
+        assertThat(EdidBridge.dvStock().keySet()).containsExactly("dv_user.txt");
+        assertThat(EdidBridge.dvStock().get("dv_user.txt")).hasLength(EdidBridge.DV_MAX_BYTES);
+        assertThat(new String(EdidBridge.dvTop().get("dv_user.txt"), StandardCharsets.UTF_8)).isEqualTo("Tmin = 0.0050");
+        assertThat(EdidBridge.dvOpen()).isEqualTo(1);
+        byte[] sealed = "Tmin = 0.0001".getBytes(StandardCharsets.UTF_8);
+        assertThat(EdidBridge.dvSeal(Map.of("dv_user.txt", sealed))).isTrue();
+        assertThat(new File(root, "dev/lumen_edid/dv/new").list()).asList().containsExactly("dv_user.txt");
+        assertThat(Files.readAllBytes(new File(root, "dev/lumen_edid/dv/new/dv_user.txt").toPath())).isEqualTo(sealed);
+        assertThat(SystemProperties.get(EdidBridge.PROP_REQ, "")).startsWith("dvseal-");
+
+        // no layer, an answer that is no number, a refusal, an older bridge that does not know the verbs
+        bridge(0, 120, "ok");
+        assertThat(EdidBridge.dvOpen()).isEqualTo(0);
+        bridge(0, 120, "ok many");
+        assertThat(EdidBridge.dvOpen()).isEqualTo(-1);
+        for (String no : List.of("failed mount", "unknown verb")) {
+            bridge(0, 120, no);
+            assertThat(EdidBridge.dvOpen()).isEqualTo(-1);
+            assertThat(EdidBridge.dvStock()).isEmpty();
+            assertThat(EdidBridge.dvTop()).isEmpty();
+            assertThat(EdidBridge.dvSeal(Map.of("dv_user.txt", sealed))).isFalse();
+            assertThat(EdidBridge.dvState()).isNull();
+        }
+        bridge(0, 120, "ok 3 ro");
+        assertThat(EdidBridge.dvState()).isEqualTo("3 ro");
+        bridge(0, 120, "ok 0");
+        assertThat(EdidBridge.dvState()).isEqualTo("0");
     }
 
     @Test
@@ -181,8 +263,10 @@ public final class EdidBridgeTest {
         // the main thread: refused at once, nothing asked
         bridge(0, 0, "ok was");
         Looper.main = Thread.currentThread();
-        check(!EdidBridge.unbind() && EdidBridge.stock().isEmpty() && !EdidBridge.bind(one),
+        check(!EdidBridge.unbind() && EdidBridge.stock().isEmpty() && !EdidBridge.bind(one) && !EdidBridge.dvSeal(one),
                 "on the main thread: every call says no");
+        check(EdidBridge.ask("stock") == null, "on the main thread: no answer");
+        check(new File(root, "dev/lumen_edid/new").list().length == 0, "on the main thread: nothing written to the inbox");
         check(SystemClock.now == 0 && !SystemProperties.P.containsKey(EdidBridge.PROP_REQ),
                 "on the main thread: never asked, never waited");
         check(Log.LINES.toString().contains("refused on the main thread"), "on the main thread: said so");

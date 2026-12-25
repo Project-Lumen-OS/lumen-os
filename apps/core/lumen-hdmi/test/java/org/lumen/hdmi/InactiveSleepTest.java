@@ -85,8 +85,7 @@ public final class InactiveSleepTest {
             long in = t(tr[1]), from = in - 60_000, to = in + 120_000;
             String n = tr[0] + ": ";
             long at = replay(l, List.of(), from, to, ps5, -1, true, true);
-            check(at >= in + InactiveSleep.WAIT_MS && at <= in + InactiveSleep.WAIT_MS + InactiveSleep.READ_MS + 1_000,
-                    n + "sleeps 5 s after <Inactive Source> (read period + 1 s history clock): at " + (at - in) + " ms");
+            check(at == in + InactiveSleep.WAIT_MS, n + "sleeps 5 s after <Inactive Source>, a read falls on that second: at " + (at - in) + " ms");
             check(replay(l, List.of(), from, to, ps5, -1, false, true) == -1, n + "flag or switch off: no sleep");
             check(replay(l, List.of(), from, to, ps5, -1, true, false) == -1, n + "asleep: nothing");
             check(replay(l, List.of(), from, to, new int[] {4}, -1, true, true) == -1,
@@ -104,6 +103,22 @@ public final class InactiveSleepTest {
                     n + "back only after the 5 s: the sleep already happened (" + (late - in) + " ms)");
             check(replay(l, List.of(), in + 30_000, to, ps5, -1, true, true) == -1,
                     n + "started after the <Inactive Source> (first read is the baseline): nothing");
+        }
+    }
+
+    /** What was said while the projector slept, or with the rule off, is old when it looks again. */
+    @Test
+    void whatWasSaidMeanwhileDoesNotCount() {
+        String on = "[R] time=2026-11-26 11:30:00 message=<Active Source> 8F:82:10:00\n";
+        String off = on + "[R] time=2026-11-26 11:32:34 message=<InActive Source> 80:9D:10:00\n";
+        for (boolean[] pause : new boolean[][] {{true, false}, {false, true}}) {
+            InactiveSleep rule = new InactiveSleep();
+            int[] ps5 = {8};
+            check(!rule.read(0, on, ps5, true, true), "the baseline");
+            check(!rule.read(2_500, on, ps5, pause[0], pause[1]), "asleep or off");
+            for (long now = 5_000; now <= 60_000; now += InactiveSleep.READ_MS) {
+                check(!rule.read(now, off, ps5, true, true), "said during the pause: nothing at " + now);
+            }
         }
     }
 }

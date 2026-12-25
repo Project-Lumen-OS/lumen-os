@@ -28,8 +28,8 @@ public final class EdidFlipTest {
         final Map<Integer, Integer> stored = new HashMap<>(Map.of(APPS, ENHANCED, HDMI_1, ENHANCED, HDMI_2, ENHANCED));
         final List<String> writes = new ArrayList<>();
         int source = HDMI_1;
-        /** A write changes nothing, a write ends with an error, a call does not arrive, the source is not known. */
-        boolean deaf, broken, gone, lost;
+        /** A write changes nothing, a write ends with an error, a call does not arrive, the source is not known, the version is not known. */
+        boolean deaf, broken, gone, lost, unread;
 
         @Override public int signalStatus() { return HdmiLink.STABLE; }
 
@@ -40,6 +40,7 @@ public final class EdidFlipTest {
 
         @Override public int edidVersion() throws Exception {
             if (gone) throw new IllegalStateException("HAL gone");
+            if (unread) throw new IllegalStateException("no answer");
             return stored.get(source);
         }
 
@@ -183,7 +184,9 @@ public final class EdidFlipTest {
         assertWithMessage("one pause between the two attempts").that(paused).isEqualTo(EdidFlip.RETRY_MS);
         assertThat(s.owed).containsExactly(HDMI_1, ENHANCED);
         v.writes.clear();
+        log.clear();
         assertWithMessage("no flip while the write back still fails").that(flip(HDMI_1)).isFalse();
+        assertThat(log).contains("! HDMI 1 relink: the user's EDID is still owed, no flip");
         assertWithMessage("only the write back was tried").that(v.writes).containsExactly("1=1", "1=1");
         v.deaf = false;
         assertThat(flip(HDMI_1)).isTrue();
@@ -198,6 +201,12 @@ public final class EdidFlipTest {
         v.gone = true;
         assertThat(restore()).isFalse();
         v.gone = false;
+        v.unread = true;                                          // the input is told, its version is not
+        log.clear();
+        assertThat(restore()).isFalse();
+        assertThat(log).containsExactly("! HDMI 1: EDID 1 not written back (test, attempt 1): java.lang.IllegalStateException: no answer",
+                "! HDMI 1: EDID 1 not written back (test, attempt 2): java.lang.IllegalStateException: no answer", "! HDMI 1: EDID 1 still owed").inOrder();
+        v.unread = false;
         assertThat(restore()).isTrue();
         assertThat(v.stored.get(HDMI_1)).isEqualTo(ENHANCED);
     }
@@ -233,6 +242,7 @@ public final class EdidFlipTest {
     void aSavedVersionThatIsNoStockValueIsDropped() {
         s.owed.put(EdidFlip.UNNAMED, 2);
         assertThat(restore()).isTrue();
+        assertThat(log).containsExactly("! EDID 2 saved by an older build is no stock value here: not written back (test)");
         assertThat(s.owed).isEmpty();
         assertThat(v.writes).isEmpty();
     }
@@ -245,9 +255,11 @@ public final class EdidFlipTest {
         s.full = true;
         assertThat(flip(HDMI_1)).isFalse();
         s.full = false;
-        assertThat(edid.flip(new Vendor() {
-            @Override public int edidVersion() { throw new IllegalStateException("no answer"); }
-        }, COMPATIBLE, ENHANCED, HDMI_1)).isFalse();
+        v.unread = true;
+        assertThat(flip(HDMI_1)).isFalse();
+        assertThat(log).containsExactly("! HDMI 1 relink: EDID version 3 is not one to write back, nothing written",
+                "! HDMI 1 relink: the user's EDID version not saved, nothing written",
+                "! HDMI 1 relink: EDID version unreadable, nothing written: java.lang.IllegalStateException: no answer").inOrder();
         assertThat(v.writes).isEmpty();
         assertThat(s.owed).isEmpty();
     }
@@ -257,6 +269,7 @@ public final class EdidFlipTest {
     void aWriteThatEndsWithAnErrorIsOwedToo() {
         v.broken = true;
         assertThat(flip(HDMI_1)).isTrue();
+        assertThat(log).containsExactly("! HDMI 1 relink: EDID 0 not written: java.lang.IllegalStateException: write failed");
         assertThat(s.owed).containsExactly(HDMI_1, ENHANCED);
         v.stored.put(HDMI_1, COMPATIBLE);
         v.writes.clear();

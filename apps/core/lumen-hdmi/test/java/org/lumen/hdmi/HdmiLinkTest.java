@@ -127,6 +127,7 @@ public final class HdmiLinkTest {
         check(HdmiLink.flipTo(EDID_14, z9x, a, b) == EDID_20, "Z9X 1.4 -> 2.0");
         check(HdmiLink.flipTo(EDID_20, z9x, a, b) == EDID_14, "Z9X 2.0 -> 1.4");
         check(HdmiLink.flipTo(EDID_21, z9x, a, b) == EDID_14, "Z9X 2.1 -> 1.4");
+        check(HdmiLink.flipTo(EDID_21, z9x, b, a) == EDID_20, "Z9X 2.1 -> 2.0 where that one is the first choice");
         check(HdmiLink.flipTo(EDID_AUTO, z9x, a, b) == -1, "AUTO is not written back on the Z9X");
         check(HdmiLink.flipTo(EDID_21, hb, a, b) == -1, "2.1 is not an HB value");
         check(HdmiLink.flipTo(EDID_14, hb, a, b) == EDID_20, "HB 1.4 -> 2.0");

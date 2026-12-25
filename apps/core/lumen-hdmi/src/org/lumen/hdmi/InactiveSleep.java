@@ -44,7 +44,6 @@ public final class InactiveSleep {
             return false;
         }
         for (CecLog.Entry e : log.fresh(dump)) {
-            if (e == null || e.opcode < 0) continue;
             if (e.dir == 'S') {
                 if (e.opcode == KEY) target = -1;               // a key forwarded to a device
                 continue;

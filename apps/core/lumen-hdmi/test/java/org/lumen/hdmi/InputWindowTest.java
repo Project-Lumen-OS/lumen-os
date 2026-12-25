@@ -23,13 +23,14 @@ public final class InputWindowTest {
 
         final PriorityQueue<Task> tasks = new PriorityQueue<>((a, b) -> a.at != b.at ? Long.compare(a.at, b.at) : a.order - b.order);
         final List<String> calls = new ArrayList<>();
+        final List<String> log = new ArrayList<>();
         final List<Runnable> onConnect = new ArrayList<>();
         long now;
-        int order, source, reads, asked;
+        int order, source, reads, asked, ports = 3;
         int[] shown = {};
         boolean connected = true, standby, deaf, unreadable;
 
-        @Override public int sourceOf(int port) { return port >= 1 && port <= 3 ? port : -1; }
+        @Override public int sourceOf(int port) { return port >= 1 && port <= ports ? port : -1; }
 
         @Override public void run(InputWindow.Job job, long ms) { tasks.add(new Task(now + ms, order++, job)); }
 
@@ -39,7 +40,7 @@ public final class InputWindowTest {
 
         @Override public boolean standby() { return standby; }
 
-        @Override public void log(String line, boolean problem) {}
+        @Override public void log(String line, boolean problem) { log.add((problem ? "! " : "") + line); }
 
         @Override public int read() throws Exception {
             reads++;
@@ -90,10 +91,12 @@ public final class InputWindowTest {
     @BeforeEach
     void start() {
         window.install(p);
+        assertThat(p.log).containsExactly("armed: the input window follows the sessions of the HDMI app");
         window.addListener(heard::add);
         p.connect();
         p.to(1_000);
         heard.clear();
+        p.log.clear();
         assertThat(p.calls).isEmpty();                          // the apps are on the window and nothing is shown
     }
 
@@ -161,6 +164,44 @@ public final class InputWindowTest {
         close(1, 2);
         p.to(4_000);
         assertThat(p.switches()).containsExactly("1150 switch 2", "2150 switch 1", "3150 switch 2").inOrder();
+    }
+
+    /** The HDMI app lists its ports in any order. */
+    @Test
+    void latestOfTwoPortsIsNotTheFirstOfTheList() {
+        open(1, 1);
+        p.to(2_000);
+        open(3, 1, 3);
+        p.to(3_000);
+        open(2, 1, 2, 3);
+        close(1, 2, 3);
+        p.to(4_000);
+        close(3, 1, 2);
+        p.to(5_000);
+        assertThat(p.switches()).containsExactly("1150 switch 1", "2150 switch 3", "3150 switch 2").inOrder();
+    }
+
+    @Test
+    void theFourthPortIsAPortToo() {
+        p.ports = 4;
+        open(4, 4);
+        p.to(2_000);
+        assertThat(p.switches()).containsExactly("1150 switch 4");
+        assertThat(window.port()).isEqualTo(4);
+    }
+
+    /** The vendor is asked once: what went out after it is known. */
+    @Test
+    void whatWasSentIsNotReadAgain() {
+        p.reads = 0;
+        open(1, 1);
+        p.to(2_000);
+        close(1);
+        p.to(3_000);
+        open(2, 2);
+        p.to(4_000);
+        assertThat(p.switches()).hasSize(3);
+        assertThat(p.reads).isEqualTo(0);
     }
 
     @Test
@@ -291,6 +332,7 @@ public final class InputWindowTest {
         window.onScreenOn();
         p.to(2_000);
         assertThat(p.switches()).containsExactly("1000 switch 0");
+        assertThat(heard).containsExactly(InputWindow.NONE);
 
         p.calls.clear();
         p.shown = new int[] {1};                                // shown, the vendor on the apps: the session's own event switches
@@ -304,6 +346,22 @@ public final class InputWindowTest {
         p.to(4_000);
         assertThat(p.calls).isEmpty();
         assertThat(window.port()).isEqualTo(1);
+    }
+
+    /** The vendor went to the apps by itself, in a sleep: the window is known to be empty then, and the next session gets it. */
+    @Test
+    void screenOnReadsWhatTheVendorHasNow() {
+        open(1, 1);
+        p.to(2_000);
+        p.calls.clear();
+        p.source = InputWindow.MEDIA;
+        window.onScreenOn();
+        p.to(3_000);
+        assertThat(p.calls).isEmpty();
+        assertThat(window.port()).isEqualTo(InputWindow.NONE);
+        window.onSession(1, true);
+        p.to(4_000);
+        assertThat(p.switches()).containsExactly("3150 switch 1");
     }
 
     /** A projector whose HDMI app tells the ports: the new one of two is the latest. */
@@ -380,7 +438,10 @@ public final class InputWindowTest {
     @Test
     void onHdmi() {
         assertThat(window.onHdmi(() -> 2)).isTrue();
+        assertThat(window.onHdmi(() -> 2, "HDMI range")).isTrue();
+        assertThat(p.log).isEmpty();
         assertThat(window.onHdmi(() -> InputWindow.MEDIA, "HDMI range")).isFalse();
+        assertThat(p.log).containsExactly("HDMI range refused: no HDMI input on the window");
         p.shown = new int[] {1};
         assertThat(window.onHdmi(() -> InputWindow.MEDIA)).isFalse();
         assertThat(window.onHdmi(() -> { throw new Exception("HAL gone"); })).isTrue();
@@ -391,6 +452,67 @@ public final class InputWindowTest {
     }
 
     @Test
+    void oneWindowAProcess() {
+        assertThat(InputWindow.get()).isNotNull();
+        assertThat(InputWindow.get()).isSameInstanceAs(InputWindow.get());
+    }
+
+    @Test
+    void theLineOfTheDiagnosticsPage() {
+        assertThat(window.describe()).isEqualTo("source 0, the HDMI app shows no port");
+        assertThat(window.standby()).isFalse();
+        p.standby = true;
+        assertThat(window.standby()).isTrue();
+        open(2, 2);
+        p.to(2_000);
+        assertThat(window.describe()).isEqualTo("source 0, the HDMI app shows HDMI 2, the switch waits for the end of the standby");
+    }
+
+    /** With these lines a problem report says what was on the window, why it changed and what did not work. */
+    @Test
+    void theLogSaysWhyTheWindowChangedOrDidNot() {
+        boolean[] fails = {false};
+        window.addListener(new InputWindow.Listener() {
+            @Override public void onPort(int port) { if (fails[0]) throw new IllegalStateException("not ready"); }
+
+            @Override public void beforeLeave(int port) { if (fails[0]) throw new IllegalStateException("not written"); }
+        });
+        open(1, 1);
+        p.to(2_000);
+        close(1);
+        p.to(3_000);
+        assertThat(p.log).containsExactly("source 1 -> true (session HDMI 1 opened, was 0)", "source 0 -> true (session HDMI 1 closed, was 1)").inOrder();
+        p.log.clear();
+        open(4, 4);
+        p.to(4_000);
+        p.shown = null;
+        window.onSession(1, true);
+        p.to(4_500);
+        p.standby = true;
+        open(1, 1);
+        p.to(5_000);
+        assertThat(p.log).containsExactly("! HDMI 4 has no vendor source (session HDMI 4 opened): nothing sent",
+                "! ports of the HDMI app unknown (session HDMI 1 opened): nothing sent",
+                "HDMI 1 shown during the standby (session HDMI 1 opened): the switch waits until it ends").inOrder();
+        p.log.clear();
+        p.standby = false;
+        p.deaf = true;
+        p.unreadable = true;
+        p.connect();
+        p.to(6_000);
+        assertThat(p.log).containsExactly("! input source not read: java.lang.Exception: HAL gone",
+                "! source 1 not delivered (HAL connect): java.lang.Exception: HAL gone").inOrder();
+        p.log.clear();
+        p.deaf = p.unreadable = false;
+        fails[0] = true;
+        p.source = 2;
+        p.connect();
+        p.to(7_000);
+        assertThat(p.log).containsExactly("! step beside the switch: java.lang.IllegalStateException: not written",
+                "source 1 -> true (HAL connect, was 2)", "! listener: java.lang.IllegalStateException: not ready").inOrder();
+    }
+
+    @Test
     void withoutAProjectorNothingHappens() {
         InputWindow idle = new InputWindow();
         idle.onSession(1, true);
@@ -398,7 +520,7 @@ public final class InputWindowTest {
         idle.onStandbyEnd();
         assertThat(idle.port()).isEqualTo(InputWindow.NONE);
         assertThat(idle.standby()).isFalse();
-        assertThat(idle.onHdmi(() -> 1)).isFalse();
+        assertThat(idle.onHdmi(() -> 1, "HDMI range")).isFalse();
         assertThat(idle.port(() -> 1)).isEqualTo(InputWindow.NONE);
     }
 }

@@ -23,7 +23,6 @@ tasks.test {
     lumen.fileProperty(this, "fixtures", file("fixtures"))
 }
 
-lumen.mutantsLeft = 117
 pitest {
     targetClasses = setOf("org.lumen.hdmi.*")
     excludedClasses = setOf("org.lumen.hdmi.sim.*")

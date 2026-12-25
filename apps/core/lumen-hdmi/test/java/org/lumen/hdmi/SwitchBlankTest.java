@@ -137,6 +137,30 @@ public final class SwitchBlankTest {
         eq("HDMI 1 then HDMI 2", "0 off, 2000 off, 5000 on", c.take());
     }
 
+    /** Every timer that was ever set comes, but only the newest one may light the screen. */
+    @Test
+    void aTimerOfAnEarlierViewingIsNoLonger() {
+        SwitchBlank b = new SwitchBlank(true);
+        Clock c = new Clock();
+        b.onSwitch(1, c);
+        c.run(1_000);
+        b.onSwitch(0, c);
+        c.run(1_500);
+        b.onSwitch(1, c);
+        c.run(20_000);
+        eq("left at 1 s and back at 1.5 s: not at 3 s", "0 off, 1000 on, 1500 off, 4500 on", c.take());
+
+        b = new SwitchBlank(true);
+        c = new Clock();
+        b.onSwitch(1, c);
+        c.run(500);
+        b.onTvEvent(0, "status:3", c);
+        c.run(1_200);
+        b.onTvEvent(0, "status:1", c);
+        c.run(20_000);
+        eq("signal at 0.5 s, lost at 1.2 s: not at 3 s", "0 off, 1000 on, 1200 off, 4200 on", c.take());
+    }
+
     @Test
     void offHdmiNothing() {
         // home to home and signal events off HDMI: nothing (no player runs)
@@ -166,6 +190,8 @@ public final class SwitchBlankTest {
     void withoutTheFeature() {
         // the model without the feature: never a call
         SwitchBlank b = new SwitchBlank(false);
+        eq("off", false, b.enabled());
+        eq("on", true, new SwitchBlank(true).enabled());
         Clock c = new Clock();
         b.onSwitch(1, c);
         b.onTvEvent(0, "status:1", c);
@@ -186,6 +212,10 @@ public final class SwitchBlankTest {
         eq("RS30 feature.xml (no key)", false, SwitchBlank.featureOn(rs30, SwitchBlank.FEATURE, false));
         eq("a commented-out key", false, SwitchBlank.featureOn(comment, SwitchBlank.FEATURE, false));
         eq("no file", false, SwitchBlank.featureOn(null, SwitchBlank.FEATURE, false));
+        eq("no file, on by default", true, SwitchBlank.featureOn(null, SwitchBlank.FEATURE, true));
+        eq("no key, on by default", true, SwitchBlank.featureOn(rs30, SwitchBlank.FEATURE, true));
+        eq("a key without a value is none", true, SwitchBlank.featureOn("<feature key=\"k\"/>\n<feature key=\"k\" value=\"false", "k", true));
+        eq("the attributes on a line of their own", true, SwitchBlank.featureOn("<feature\nkey=\"k\" value=\"true\"/>", "k", false));
         eq("value False", false, SwitchBlank.featureOn(x50.replace("\"true\"", "\"False\""), SwitchBlank.FEATURE, true));
         eq("value TRUE (stock isTrue is exact)", false, SwitchBlank.featureOn(x50.replace("\"true\"", "\"TRUE\""), SwitchBlank.FEATURE, false));
         eq("value 1 (stock isTrue is exact)", false, SwitchBlank.featureOn(x50.replace("\"true\"", "\"1\""), SwitchBlank.FEATURE, false));

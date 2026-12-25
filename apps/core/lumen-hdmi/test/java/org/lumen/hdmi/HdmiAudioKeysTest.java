@@ -87,8 +87,8 @@ public final class HdmiAudioKeysTest {
         check(event(1, "x:1,state:0", 1, false).reads == 1, "cable out reads the source once");
         check(event(1, "x:1,state:0", 1, true).sent.isEmpty(), "source read failed: nothing");
         for (String s : new String[] {"x:1", "x:a,state:0", "x,state:0", "x:1,plug:0", "x:1,state", ""}) {
-            Run r = event(1, s, 1, false);
-            check(r.sent.isEmpty(), "event 1 '" + s + "' sends nothing");
+            Run r = event(1, s, 0, false);                       // with the apps on the window, whose source is 0
+            check(r.sent.isEmpty() && r.reads == 0, "event 1 '" + s + "' sends nothing and reads no source");
         }
         check(sent(1, null).isEmpty(), "event 1 without a message sends nothing");
     }

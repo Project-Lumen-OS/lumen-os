@@ -2,6 +2,7 @@
 package org.lumen.hdmi;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -65,7 +66,7 @@ public final class CecLog {
     /** One history line, null for any other line. */
     public static Entry parse(String line) {
         String l = line.trim();
-        if (l.length() < 4 || l.charAt(0) != '[' || l.charAt(2) != ']' || !l.startsWith(" time=", 3)) return null;
+        if (!l.startsWith(" time=", 3) || l.charAt(0) != '[' || l.charAt(2) != ']') return null;
         char dir = l.charAt(1);
         String time = l.length() >= 28 ? l.substring(9, 28) : "";      // "time=" + yyyy-MM-dd HH:mm:ss
         if (dir == 'H') {
@@ -83,10 +84,7 @@ public final class CecLog {
         int m = l.indexOf("message=<");
         int close = m < 0 ? -1 : l.indexOf("> ", m);
         if (close < 0) return null;
-        String hex = l.substring(close + 2);
-        int sp = hex.indexOf(' ');
-        if (sp >= 0) hex = hex.substring(0, sp);
-        String[] b = hex.split(":");
+        String[] b = l.substring(close + 2).split(" ")[0].split(":");
         int[] v = new int[b.length];
         try {
             for (int i = 0; i < b.length; i++) v[i] = Integer.parseInt(b[i], 16);
@@ -109,27 +107,20 @@ public final class CecLog {
      * previous read that starts the new one. {@code dump} null (the read failed): nothing, the baseline stays.
      */
     public List<Entry> fresh(String dump) {
-        List<Entry> out = new ArrayList<>();
-        if (dump == null) return out;
+        if (dump == null) return Collections.emptyList();
         List<String> now = lines(dump);
         List<String> prev = last;
         last = now;
-        if (prev == null) return out;
-        int keep = 0;
-        for (int drop = 0; drop <= prev.size(); drop++) {
-            int n = prev.size() - drop;
-            if (n <= now.size() && prev.subList(drop, prev.size()).equals(now.subList(0, n))) {
-                keep = n;
-                break;
-            }
-        }
+        if (prev == null) return Collections.emptyList();
+        int keep = Math.min(prev.size(), now.size());           // ends at 0: nothing is the same as nothing
+        while (!prev.subList(prev.size() - keep, prev.size()).equals(now.subList(0, keep))) keep--;
+        List<Entry> out = new ArrayList<>();
         for (String l : now.subList(keep, now.size())) out.add(parse(l));
         return out;
     }
 
     private static List<String> lines(String dump) {
         List<String> out = new ArrayList<>();
-        if (dump == null) return out;
         for (String l : dump.split("\n")) if (parse(l) != null) out.add(l.trim());
         return out;
     }

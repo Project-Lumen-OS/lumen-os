@@ -7,10 +7,9 @@ import android.os.SystemProperties;
 import android.util.Log;
 
 import java.io.File;
-import java.io.FileOutputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -49,37 +48,18 @@ public final class EdidBridge {
     /** The file system root: "" on the unit, a temp folder in the host test. */
     static String sRoot = "";
     private static int sSeq;
-    private static boolean sToldAbsent;
+    static boolean sToldAbsent;
 
     private EdidBridge() {}
 
     /** Every stock EDID file of this unit's HDMI inputs (name -> bytes); empty when the bridge has none. */
     public static synchronized Map<String, byte[]> stock() throws Exception {
-        Map<String, byte[]> out = new TreeMap<>();
-        if (ask("stock") == null) return out;
-        File[] fs = file(STOCK).listFiles();
-        if (fs == null) return out;
-        for (File f : fs) {
-            if (!f.isFile() || f.length() > MAX_BYTES) continue;
-            out.put(f.getName(), Files.readAllBytes(f.toPath()));
-        }
-        return out;
+        return take("stock", STOCK, MAX_BYTES);
     }
 
     /** Writes the copies to the bridge's inbox and has them bound over the vendor files; true when all are bound. */
     public static synchronized boolean bind(Map<String, byte[]> files) throws Exception {
-        if (!usable("bind")) return false;
-        File dir = file(NEW);
-        File[] old = dir.listFiles();
-        if (old != null) for (File f : old) f.delete();
-        for (Map.Entry<String, byte[]> e : new LinkedHashMap<>(files).entrySet()) {
-            File f = new File(dir, e.getKey());
-            try (FileOutputStream o = new FileOutputStream(f)) {
-                o.write(e.getValue());
-                o.getFD().sync();
-            }
-        }
-        return ask("bind") != null;
+        return give("bind", NEW, files);
     }
 
     /** Every bind away; true when there was one (an earlier run left it). */
@@ -101,7 +81,7 @@ public final class EdidBridge {
 
     /** The unit's Dolby Vision user files as the vendor partition holds them (name to bytes); empty when none. */
     public static synchronized Map<String, byte[]> dvStock() throws Exception {
-        return ask("dvstock") == null ? new TreeMap<>() : read(DV_STOCK);
+        return take("dvstock", DV_STOCK, DV_MAX_BYTES);
     }
 
     /** The layer up and writable (made the first time); the number of files under it, -1 when refused or failed. */
@@ -111,22 +91,12 @@ public final class EdidBridge {
 
     /** What every layered file holds now (name to bytes); empty when there is no layer. */
     public static synchronized Map<String, byte[]> dvTop() throws Exception {
-        return ask("dvsnap") == null ? new TreeMap<>() : read(DV_TOP);
+        return take("dvsnap", DV_TOP, DV_MAX_BYTES);
     }
 
     /** These bytes into the layer, then the layer read-only; true when the bridge took every file. */
     public static synchronized boolean dvSeal(Map<String, byte[]> files) throws Exception {
-        if (!usable("dvseal")) return false;
-        File dir = file(DV_NEW);
-        File[] old = dir.listFiles();
-        if (old != null) for (File f : old) f.delete();
-        for (Map.Entry<String, byte[]> e : new LinkedHashMap<>(files).entrySet()) {
-            try (FileOutputStream o = new FileOutputStream(new File(dir, e.getKey()))) {
-                o.write(e.getValue());
-                o.getFD().sync();
-            }
-        }
-        return ask("dvseal") != null;
+        return give("dvseal", DV_NEW, files);
     }
 
     /** The layer now: "N ro|rw" files under it ("0": none); null when the bridge has no dv verbs or did not answer. */
@@ -135,15 +105,22 @@ public final class EdidBridge {
         return r == null ? null : r.substring(OK.length()).trim();
     }
 
-    private static Map<String, byte[]> read(String path) throws Exception {
+    /** What the bridge has put into {@code folder} for {@code verb} (name to bytes), without files over {@code max} bytes; empty when it says no. */
+    private static Map<String, byte[]> take(String verb, String folder, int max) throws IOException {
         Map<String, byte[]> out = new TreeMap<>();
-        File[] fs = file(path).listFiles();
-        if (fs == null) return out;
-        for (File f : fs) {
-            if (!f.isFile() || f.length() > DV_MAX_BYTES) continue;
-            out.put(f.getName(), Files.readAllBytes(f.toPath()));
-        }
+        File[] found = ask(verb) == null ? null : file(folder).listFiles(f -> f.isFile() && f.length() <= max);
+        if (found != null) for (File f : found) out.put(f.getName(), Files.readAllBytes(f.toPath()));
         return out;
+    }
+
+    /** {@code files} and nothing else into {@code inbox}, then {@code verb}: true when the bridge took them all. */
+    private static boolean give(String verb, String inbox, Map<String, byte[]> files) throws IOException {
+        if (!usable(verb)) return false;
+        File dir = file(inbox);
+        File[] old = dir.listFiles();
+        if (old != null) for (File f : old) f.delete();
+        for (Map.Entry<String, byte[]> e : files.entrySet()) Files.write(new File(dir, e.getKey()).toPath(), e.getValue());
+        return ask(verb) != null;
     }
 
     /** "ok 3" -> 3; -1 for no answer, a refusal or a failure. */
@@ -203,11 +180,11 @@ public final class EdidBridge {
     private static boolean started(String token) {
         if (!SystemProperties.get(PROP_SVC, "").isEmpty()) return true;
         File log = file(LOG);
-        if (!log.isFile() || log.length() > MAX_LOG_BYTES) return false;
+        if (log.length() > MAX_LOG_BYTES) return false;
         try {
             return new String(Files.readAllBytes(log.toPath()), StandardCharsets.UTF_8).contains(" " + token + ": ");
-        } catch (Exception e) {
-            return false;
+        } catch (IOException e) {
+            return false;                                       // no log yet
         }
     }
 
