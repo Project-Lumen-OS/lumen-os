@@ -54,7 +54,7 @@ internal class SelfBase private constructor(val ground: LayerGround, val abi: St
     fun into(model: LayerModel): LayerModel = model.run {
         val name = LayerTerm.INCREMENTAL.table!!
         val own = words[name]?.let { mapOf(name to "$stamp.${it.substringAfterLast('.')}") }.orEmpty()
-        LayerModel(id, recipe, ground, flags, words + own, mark, uuid, tag, epoch, budget, contexts, this.own)
+        LayerModel(id, recipe, ground, flags, words + own, mark, uuid, tag, epoch, budget, contexts)
     }
 
     val text get() = "${columns.joinToString("\t")}\n${listOf(ground.name, ground.image, ground.source, ground.product, abi, stamp).joinToString("\t")}\n"

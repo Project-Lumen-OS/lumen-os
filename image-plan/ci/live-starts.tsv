@@ -1,3 +1,4 @@
+# Made of the files model.toml of the models and those of their families by ./gradlew :image-plan:modelTables -PmodelTablesWrite=true. Do not edit it.
 model	stock	source
 g0063	v1.6.52	catalog 1797691916, 1.0.10-beta16
 g0067	v1.6.52	catalog 1797691916, 1.0.10-beta16

@@ -29,7 +29,7 @@ private fun guards(p: Profile, apps: List<String>): (String) -> Boolean {
 
 data class Event(val enabled: Boolean, val action: String, val item: String, val input: String,
                  val output: String, val guard: String, val origin: String)
-data class Plan(val declaration: Declaration, val finding: Finding, val events: List<Event>, val store: StoreState,
+data class Plan(val declaration: Declaration, val verdict: Verdict, val events: List<Event>, val store: StoreState,
                 val variant: ImageVariant = ImageVariant.PUBLIC)
 
 /** A pure review of app inputs and destination fields; no file mutations or executable steps. */
@@ -51,7 +51,7 @@ class Planner internal constructor(val registry: Registry, val policy: LivePolic
         val c = p.capabilities
         val version = componentVersions.getOrDefault(c.component, 1)
         require(version > 0) { "invalid component revision" }
-        val finding = policy.review(p, model, stock)
+        val verdict = policy.review(p, model, stock)
         store.checkBoundary()
         require(variant == ImageVariant.PUBLIC || p.apps.test.isNotEmpty()) { "no test image" }
         val apps = p.apps.placed(variant)
@@ -64,7 +64,7 @@ class Planner internal constructor(val registry: Registry, val policy: LivePolic
         add("target", c.abi.system, p.hardware.platform, c.abi.primary)
         add("component", c.component.hal, c.component.transport, version.toString())
         val profile = p.routes.revision.takeUnless { it == "refused" || it == "unmapped" } ?: "-"
-        add("review", profile, finding.verdict.name, row.boundary.name)
+        add("review", profile, verdict.name, row.boundary.name)
         add("store", "LumenStore", "external", "preserve")
         if (row.boundary == Boundary.HOLD) {
             add("hold", model, requireNotNull(p.routes.image), "reference-required")
@@ -73,7 +73,7 @@ class Planner internal constructor(val registry: Registry, val policy: LivePolic
             expand(p, apps, events)
             add("inventory", c.fs, apps.size.toString(), "review")
         }
-        return Plan(row, finding, events.toList(), store, variant)
+        return Plan(row, verdict, events.toList(), store, variant)
     }
 
     /** A component revision is a change to shared logic, not a cross-ABI library or a grant.
@@ -202,20 +202,18 @@ internal fun Planner.render(dir: Path) {
         listOf(h.brand, h.vendor, h.platform, h.line.orEmpty(), h.family.orEmpty(), c.abi.system, c.abi.primary,
             c.fs, c.component.hal, c.component.transport, c.slots)
     }
-    view("installer-review", "declaredFlow declaredEngine reviewBoundary profile revision sourceLine beta authorization") { plan, p ->
+    view("installer-review", "declaredFlow declaredEngine reviewBoundary profile revision beta authorization") { plan, p ->
         val routes = p.routes
         listOf(routes.flow, routes.engine, plan.declaration.boundary.name, plan.events.single { it.action == "review" }.item,
-            plan.finding.verdict.name, plan.finding.sourceLine.toString(), p.beta.name, "NOT_GRANTED")
+            plan.verdict.name, p.beta.name, "NOT_GRANTED")
     }
-    view("apps", "buildApps deviceApps") { _, p -> listOf(p.apps.build.joinToString(" "), p.apps.device.joinToString(" ")) }
+    view("apps", "buildApps") { _, p -> listOf(p.apps.build.joinToString(" ")) }
     write("trace", "model stock number state action item input output guard origin", plans.flatMap { plan ->
         plan.events.mapIndexed { i, e ->
             listOf(plan.declaration.profile.id, plan.declaration.stock, (i + 1).toString(), if (e.enabled) "ON" else "OFF",
                 e.action, e.item, e.input, e.output, e.guard, e.origin)
         }
     })
-    write("live-rules", "profile member version verdict line switch", policy.rows.map { r ->
-        listOf(r.profile, r.member, r.version, policy.evaluate(r).verdict.name, r.source.toString(), r.switch.toString())
-    })
+    write("live-rules", "profile member version verdict", policy.rows.map { listOf(it.profile, it.member, it.version, it.verdict.name) })
     println("PLANS models=${registry.profiles.size} pairs=${plans.size} events=${plans.sumOf { it.events.size }} authorization=NOT_GRANTED")
 }

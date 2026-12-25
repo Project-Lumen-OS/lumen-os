@@ -17,32 +17,6 @@ appLabelsTest	BIND rs30
 appLabelsTest	BIND x50
 appLabelsTest	BIND z9x
 appLabelsTest	BIND total
-appLabelsTest	edited table
-appLabelsTest	linked table
-appLabelsTest	absent table
-appLabelsTest	pair missing
-appLabelsTest	pair without a word of the recipe missing
-appLabelsTest	no rows
-appLabelsTest	unknown stock
-appLabelsTest	unknown model
-appLabelsTest	held pair
-appLabelsTest	same declaration twice
-appLabelsTest	contradictory labels
-appLabelsTest	label and no label
-appLabelsTest	other row for a pair without a word of the recipe
-appLabelsTest	extra column
-appLabelsTest	missing column
-appLabelsTest	empty label
-appLabelsTest	open label
-appLabelsTest	bare type
-appLabelsTest	categories
-appLabelsTest	process role
-appLabelsTest	trailing space
-appLabelsTest	pattern
-appLabelsTest	carriage return
-appLabelsTest	blank line
-appLabelsTest	other header
-appLabelsTest	truncated table
 appLabelsTest	row without owner and label
 appLabelsTest	row with a closed label
 appLabelsTest	row with another uid
@@ -505,6 +479,12 @@ matrixTest	damaged
 matrixTest	packages
 matrixTest	codes
 matrixTest	module
+modelTreeTest	words
+modelTreeTest	folders
+modelTreeTest	arrays
+modelTreeTest	release
+modelTreeTest	capabilities
+modelTreeTest	tables
 packInputsTest	sound
 packInputsTest	order
 packInputsTest	release

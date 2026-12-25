@@ -40,16 +40,20 @@ private val MODELS = """
     g0111|uuid|lumen-x50:{tag}:{bid}:{base_sha256}
     g0111|epoch|1230768000
     g0111|budget|2500000000
-    g0082|like|g0111
+    g0082|base|arm64
     g0082|tag|z9x-{v}
+    g0082|uuid|lumen-x50:{tag}:{bid}:{base_sha256}
+    g0082|epoch|1230768000
+    g0082|budget|2500000000
     g0063|uuid|lumen-{TAGP}:{tag}:{bid}:{base_sha256}
     g0063|word.TAGP|rs20plus
     g0063|tag|{TAGP}-{v}
     g0063|epoch|{bidepoch}
     g0063|budget|2500000000
-    g0114|like|g0063
+    g0114|uuid|lumen-{TAGP}:{tag}:{bid}:{base_sha256}
     g0114|word.TAGP|rs30ultra-g0114
     g0114|tag|{TAGP}-{v}-pub
+    g0114|epoch|{bidepoch}
     g0114|budget|3072716800
     g0130|tag|hb-{v}-release
     g0130|uuid|lumen-hb:{tag}:{base_sha256}
@@ -126,44 +130,39 @@ private val REGISTRY = """
     [excluded]
     members = 'g0092'
 
-    [layer_big]
-    fs = 'erofs'
-    family = 'horse'
-    line = 'big'
-    buildApps = 'LumenHome LumenProjector LumenTvInput LumenPowerOverlay LumenFrameworkOverlay LumenInfo'
-    testApps = 'LumenInfo'
-    overlays = 'POWER_A'
-
-    [layer_bigger]
-    parent = 'layer_big'
-    line = 'bigger'
-    overlays = 'POWER_B FW'
-
     [model_g0001]
-    parent = 'layer_big'
     brand = 'xgimi'
-    recipe = 'x50'
+    line = 'big'
+    family = 'horse'
+    fs = 'erofs'
     stock = 'v1.2.99 v1.3.38 v1.3.5'
+    recipe = 'x50'
+    decision = 'OPEN'
 
     [model_g0002]
-    parent = 'layer_bigger'
     brand = 'xgimi'
-    recipe = 'z9x'
+    line = 'bigger'
+    family = 'horse'
+    fs = 'erofs'
     stock = 'v1.0.0'
+    recipe = 'z9x'
+    decision = 'OPEN'
 
     [model_kd11cn]
-    fs = 'ext4'
     brand = 'jmgo'
-    recipe = 'x50'
+    fs = 'ext4'
     stock = '1.1.52.6 1.1.9.7'
-    buildApps = 'LumenTvInput'
+    recipe = 'x50'
+    decision = 'LIVE_ONLY'
 
     [model_g0153]
-    parent = 'layer_big'
     brand = 'dangbei'
-    recipe = 'rs30'
+    line = 'big'
+    family = 'horse'
+    fs = 'erofs'
     stock = 'v6.9.26'
-    boundary = 'HOLD'
+    recipe = 'rs30'
+    decision = 'HOLD'
 """.trimIndent()
 
 /** Which images the words of a person mean. */
@@ -189,8 +188,6 @@ internal fun imageSelectionCase() {
     refused("BLOCKED: the registry has no brand sony") { many(brand = "sony") }
     refused("BLOCKED: no model of the registry fits all of these words") { many(family = "z9x", brand = "jmgo") }
     refused("BLOCKED: no model of the registry fits all of these words") { many(family = "rs30") } // its only model is on hold
-    refused("BLOCKED: registry.toml has no layer_gone") { ImageSelection(REGISTRY.replaceFirst("parent = 'layer_big'", "parent = 'layer_gone'")) }
-    refused("BLOCKED: registry.toml: layer_big is its own parent") { ImageSelection(REGISTRY.replaceFirst("fs = 'erofs'", "parent = 'layer_big'")) }
 }
 
 internal fun imageAnswersCase(scratch: Path) {

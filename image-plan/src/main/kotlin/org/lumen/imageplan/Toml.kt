@@ -17,8 +17,8 @@ class TomlDoc(val top: Map<String, TomlValue>, val tables: Map<String, Map<Strin
 /**
  * The subset of TOML the model files of the tree are written in (devices/<code>/model.toml and the family files
  * vendors/<vendor>/<axis>/<family>/<family>.toml): comments, `[table]` headers, bare or 'literal' keys, 'literal'
- * strings, inline tables and arrays of 'literal' strings. Anything else is refused with its line, never skipped: a
- * descriptor read half would plan the wrong image. Key order is file order (the legacy reader pairs keys with lines).
+ * strings, inline tables and arrays of 'literal' strings, which may go over several lines with a comment behind each. Anything
+ * else is refused with its line, never skipped: a descriptor read half would plan the wrong image. Key order is file order.
  */
 object Toml {
     private val BARE = Regex("[A-Za-z0-9_-]+")
@@ -28,9 +28,11 @@ object Toml {
         val top = LinkedHashMap<String, TomlValue>()
         val tables = LinkedHashMap<String, LinkedHashMap<String, TomlValue>>()
         var current: LinkedHashMap<String, TomlValue> = top
-        for ((i, raw) in PyText.lines(text).withIndex()) {
-            val line = raw.trim()
-            val where = "$path:${i + 1}"
+        val lines = PyText.lines(text)
+        var next = 0
+        while (next < lines.size) {
+            val line = lines[next++].trim()
+            val where = "$path:$next"
             if (line.isEmpty() || line.startsWith("#")) continue
             if (line.startsWith("[")) {
                 val m = HEADER.matchEntire(line) ?: throw TomlException("$where: a table header outside the subset: $line")
@@ -40,7 +42,7 @@ object Toml {
                 tables[name] = current
                 continue
             }
-            val cur = Cursor(line, where)
+            val cur = Cursor(line, where) { lines.getOrNull(next)?.trim()?.also { next++ } }
             val key = cur.key()
             cur.skipSpace()
             cur.expect('=')
@@ -54,7 +56,8 @@ object Toml {
         return TomlDoc(top, tables)
     }
 
-    private class Cursor(val s: String, val where: String) {
+    /** [more] gives the line below, for an array that is not closed yet. */
+    private class Cursor(var s: String, val where: String, val more: () -> String?) {
         var i = 0
 
         fun atEnd() = i >= s.length
@@ -119,17 +122,26 @@ object Toml {
         private fun stringArray(): TomlValue {
             expect('[')
             val items = ArrayList<String>()
-            skipSpace()
-            while (!atEnd() && peek() != ']') {
+            skipLines()
+            while (peek() != ']') {
                 items.add(literal())
-                skipSpace()
-                if (!atEnd() && peek() == ',') {
-                    i++
-                    skipSpace()
-                }
+                skipLines()
+                if (peek() != ',') break
+                i++
+                skipLines()
             }
             expect(']')
             return TomlValue.Strings(items)
+        }
+
+        /** To the next character of an array, which can stand in a line below. */
+        private fun skipLines() {
+            skipSpace()
+            while (atEnd() || peek() == '#') {
+                s = more() ?: throw TomlException("$where: an array is not closed")
+                i = 0
+                skipSpace()
+            }
         }
     }
 }

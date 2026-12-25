@@ -60,7 +60,7 @@ val sourceChecks: Provider<Set<String>> = providers.provider {
 extra["sourceChecks"] = sourceChecks
 tasks.named("check") {
     description = "The fast checks of these sources: the plan, the layers, the suites around packaging and the tables. No input from outside. A pull request is asked the same."
-    dependsOn(sourceChecks)
+    dependsOn(sourceChecks, "modelTables")
 }
 tasks.register("contractChecks") {
     group = "verification"

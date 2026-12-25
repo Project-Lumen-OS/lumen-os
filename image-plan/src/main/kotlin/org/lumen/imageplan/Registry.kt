@@ -20,15 +20,12 @@ internal fun reviewed(path: Path, label: String, pin: String): String {
 enum class Boundary { DECLARATION_ONLY, LIVE_ONLY, HOLD }
 enum class Beta { REVIEW_ONLY, OUTSIDE_WAVE, DENY_BETA, HOLD }
 
-/**
- * What the owner has decided about a model. registry.toml says it with `beta`, and with `boundary` where it is not OPEN: the two have to
- * agree, so one edit lifts no decision about betas. Everything else asks the words that follow from it and no model by its name.
- */
+/** What the owner has decided about a model, in its table `release`. Everything else asks the words that follow from it and no model by its name. */
 enum class Decision(val boundary: Boundary, val beta: Beta) {
     OPEN(Boundary.DECLARATION_ONLY, Beta.REVIEW_ONLY),
     /** Only for Lumen Live, never installed. */
     LIVE_ONLY(Boundary.LIVE_ONLY, Beta.REVIEW_ONLY),
-    /** Built, and in no beta. The device lists are for the wave, so it has none. */
+    /** Built, and in no beta. */
     OUTSIDE_WAVE(Boundary.DECLARATION_ONLY, Beta.OUTSIDE_WAVE),
     /** Built, and published nowhere. */
     NEVER_PUBLISHED(Boundary.DECLARATION_ONLY, Beta.DENY_BETA),
@@ -43,8 +40,8 @@ data class Hardware(val brand: String, val vendor: String, val platform: String,
 data class Component(val hal: String, val transport: String)
 data class Capabilities(val abi: Target, val fs: String, val component: Component, val slots: String)
 data class DeclaredRoutes(val flow: String, val engine: String, val revision: String, val image: String?)
-/** The apps that a model builds. [test] are those of them that only a test image has, as the flag info of the old lists says. */
-data class AppLists(val build: List<String>, val device: List<String>, val test: List<String> = emptyList()) {
+/** The apps that a model builds. [test] are those of them that only a test image has. */
+data class AppLists(val build: List<String>, val test: List<String> = emptyList()) {
     init {
         require(build.containsAll(test)) { "unknown test app" }
     }
@@ -69,9 +66,11 @@ data class Candidate(val stock: String, val version: String, val decision: Strin
 data class Profile(
     val id: String, val hardware: Hardware, val capabilities: Capabilities,
     val routes: DeclaredRoutes, val versions: List<String>, val apps: AppLists,
-    val members: List<String>, val recipe: String, val beta: Beta, val origins: Map<String, String>,
-    val decision: Decision = Decision.OPEN, val parts: Parts = Parts(), val candidates: List<Candidate> = emptyList()
-)
+    val members: List<String>, val recipe: String, val decision: Decision = Decision.OPEN,
+    val parts: Parts = Parts(), val candidates: List<Candidate> = emptyList()
+) {
+    val beta: Beta get() = decision.beta
+}
 
 data class Declaration(val profile: Profile, val stock: String, val boundary: Boundary)
 
@@ -94,27 +93,14 @@ class Registry private constructor(val profiles: Map<String, Profile>, val exclu
 
     companion object {
         private val model = Regex("model_${ModelId.FORM}")
-        private val layer = Regex("layer_[a-z0-9_]+")
-        private val recipe = Regex("recipe_[a-z0-9_]+")
         private const val EXCLUDED = "excluded"
         private const val CANDIDATES = "candidates"
         private val word = Regex("[a-zA-Z0-9._-]+")
-        private val perModel = setOf("brand", "members", "revision", "beta", "boundary", "image", "versionCode", CANDIDATES)
-        private val shared = setOf("parent", "vendor", "platform", "line", "family", "abi", "fs", "hal", "transport", "slots", "flow", "engine",
-            "stock", "buildApps", "deviceApps", "testApps", "recipe", "projector")
-        private val perRecipe = setOf("versionCode")
-        private val lists = setOf("buildApps", "deviceApps", "testApps", "members")
+        private val fields = setOf("brand", "vendor", "platform", "line", "family", "abi", "fs", "hal", "transport", "slots", "flow", "engine", "stock", "buildApps", "testApps",
+            "members", "recipe", "revision", "decision", "image", "projector", "versionCode", CANDIDATES)
+        private val lists = setOf("stock", "buildApps", "testApps", "members")
 
         fun load(input: Path): Registry = parse(reviewed(input, "registry", Reviewed.digests.getValue("registry.toml")))
-
-        /** The fields that a table may have, or null for a table of no known kind. */
-        private fun fieldsOf(table: String): Set<String>? = when {
-            model.matches(table) -> perModel + shared
-            layer.matches(table) -> shared
-            recipe.matches(table) -> perRecipe
-            table == EXCLUDED -> setOf("members")
-            else -> null
-        }
 
         private inline fun <reified T : Enum<T>> named(value: String, what: String): T =
             requireNotNull(enumValues<T>().singleOrNull { it.name == value }) { "unknown $what" }
@@ -123,8 +109,7 @@ class Registry private constructor(val profiles: Map<String, Profile>, val exclu
         internal fun parse(text: String): Registry {
             val headers = mutableSetOf<String>()
             val keys = mutableSetOf<String>()
-            val fields = perModel + shared + perRecipe
-            for (line in text.lineSequence().filter { it.isNotBlank() }) {
+            for (line in text.lineSequence().filter { it.isNotBlank() && !it.startsWith('#') }) {
                 if (line.startsWith('[')) {
                     require(line.endsWith(']') && headers.add(line)) { "duplicate or malformed table" }
                     keys.clear()
@@ -136,16 +121,13 @@ class Registry private constructor(val profiles: Map<String, Profile>, val exclu
             val doc = Toml.parse(text, "registry.toml")
             require(doc.top.isEmpty() && doc.tables.size == headers.size) { "invalid registry" }
             val tables = doc.tables.mapValues { (id, entries) ->
-                val own = fieldsOf(id)
-                require(own != null && entries.isNotEmpty()) { "invalid table" }
-                require(model.matches(id) || entries.keys.none { it in perModel - own }) { "inherited policy" }
+                require((id == EXCLUDED && entries.keys == setOf("members") || model.matches(id)) && entries.isNotEmpty()) { "invalid table" }
                 (entries - CANDIDATES).mapValues { (key, node) ->
-                    require(node is TomlValue.Str && key in own) { "invalid value type" }
+                    require(node is TomlValue.Str) { "invalid value type" }
                     val words = PyText.words(node.value)
                     require(words.isNotEmpty() && words.toSet().size == words.size && words.all(word::matches)) { "invalid list" }
                     require(words.joinToString(" ") == node.value) { "invalid spacing" }
                     when (key) {
-                        "parent" -> require(layer.matches(node.value)) { "invalid parent" }
                         "stock" -> require(words.all { Stock.read(it) != null }) { "invalid stock" }
                         !in lists -> require(words.size == 1) { "invalid scalar" }
                     }
@@ -154,49 +136,28 @@ class Registry private constructor(val profiles: Map<String, Profile>, val exclu
             }
             val excluded = tables[EXCLUDED]?.getValue("members")?.let(PyText::words).orEmpty().toSet()
             require(excluded.all { ModelId.read(it) != null }) { "invalid list" }
-            val resolved = mutableMapOf<String, Map<String, Pair<String, String>>>()
-            fun resolve(id: String, visiting: Set<String>): Map<String, Pair<String, String>> {
-                resolved[id]?.let { return it }
-                require(id !in visiting) { "inheritance cycle" }
-                val own = requireNotNull(tables[id]) { "missing layer" }
-                val base = own["parent"]?.let { resolve(it, visiting + id) }.orEmpty()
-                val merged = base + (own - "parent").mapValues { it.value to id }
-                return merged.also { resolved[id] = it }
-            }
             val profiles = sortedMapOf<String, Profile>()
             val seen = mutableSetOf<String>()
-            for (key in tables.keys.filter(model::matches)) {
-                val p = resolve(key, emptySet())
-                fun field(name: String) = requireNotNull(p[name]?.first) { "missing field" }
-                fun words(name: String) = p[name]?.first?.let(PyText::words).orEmpty()
+            for ((key, p) in tables - EXCLUDED) {
+                fun field(name: String) = requireNotNull(p[name]) { "missing field" }
                 val id = key.removePrefix("model_")
                 require(id !in excluded) { "excluded model" }
-                val hardware = Hardware(field("brand"), field("vendor"), field("platform"), p["line"]?.first, p["family"]?.first)
+                val hardware = Hardware(field("brand"), field("vendor"), field("platform"), p["line"], p["family"])
                 val capabilities = Capabilities(Target.of(field("abi")), field("fs"), Component(field("hal"), field("transport")), field("slots"))
-                val routes = DeclaredRoutes(field("flow"), field("engine"), field("revision"), p["image"]?.first)
-                val beta = named<Beta>(field("beta"), "beta policy")
-                val decision = p["boundary"]?.let { named<Decision>(it.first, "boundary") } ?: Decision.entries.first { it.beta == beta }
-                require(beta == decision.beta) { "unsafe beta policy" }
-                val device = if (decision == Decision.OUTSIDE_WAVE) {
-                    require("deviceApps" !in p) { "unexpected device list" }; emptyList()
-                } else PyText.words(field("deviceApps"))
-                val apps = AppLists(PyText.words(field("buildApps")), device, words("testApps"))
+                val routes = DeclaredRoutes(field("flow"), field("engine"), field("revision"), p["image"])
+                val decision = named<Decision>(field("decision"), "decision")
+                val apps = AppLists(PyText.words(field("buildApps")), PyText.words(p["testApps"].orEmpty()))
                 val members = PyText.words(field("members"))
                 require(id in members && members.all { ModelId.read(it) != null && it !in excluded && seen.add(it) }) { "conflicting member" }
-                if (decision == Decision.HOLD) {
-                    require(routes.image == "none" && routes.flow == "live" && routes.engine == "none" &&
-                        apps.build.filterNot { it in setOf("LumenDsuInstall", "LumenUpdater") } == device) { "hold contract" }
-                } else require(routes.image == null) { "unknown image policy" }
-                val rules = tables["recipe_${field("recipe")}"].orEmpty()
-                val parts = Parts(p["projector"]?.let { ProjectorCase.of(it.first) }, versionCode(rules["versionCode"], p["versionCode"]?.first))
+                if (decision == Decision.HOLD) require(routes.image == "none" && routes.flow == "live" && routes.engine == "none") { "hold contract" }
+                else require(routes.image == null) { "unknown image policy" }
+                val parts = Parts(p["projector"]?.let(ProjectorCase::of), p["versionCode"]?.let { named<VersionCode>(it, "version rule") } ?: VersionCode.ORDERED)
                 requireParts(apps, capabilities, parts)
                 val stocks = PyText.words(field("stock"))
                 val candidates = doc.tables.getValue(key)[CANDIDATES]?.let { candidates(it, id, decision, stocks, parts.versionCode) }.orEmpty()
-                profiles[id] = Profile(id, hardware, capabilities, routes, stocks, apps,
-                    members, field("recipe"), beta, p.mapValues { it.value.second }, decision, parts, candidates)
+                profiles[id] = Profile(id, hardware, capabilities, routes, stocks, apps, members, field("recipe"), decision, parts, candidates)
             }
-            val used = resolved.keys + profiles.values.map { "recipe_${it.recipe}" } + EXCLUDED
-            require(profiles.isNotEmpty() && used.containsAll(tables.keys)) { "empty selection or unused layer" }
+            require(profiles.isNotEmpty()) { "empty selection" }
             return Registry(profiles, excluded)
         }
 
@@ -216,15 +177,6 @@ class Registry private constructor(val profiles: Map<String, Profile>, val exclu
             }
             require(all.distinctBy { it.stock to it.version }.size == all.size) { "two candidates for one stock and version" }
             return all
-        }
-
-        /** The recipe writes the number into its images, so it has the rule. A model can only add that its first releases had other numbers. */
-        private fun versionCode(recipe: String?, model: String?): VersionCode {
-            val rule = recipe?.let { named<VersionCode>(it, "version rule") } ?: VersionCode.ORDERED
-            require(rule != VersionCode.ORDERED_LATE) { "the history of a model in its recipe" }
-            val own = named<VersionCode>(model ?: return rule, "version rule")
-            require(own == VersionCode.ORDERED_LATE && rule == VersionCode.ORDERED) { "another version rule than the one of the recipe" }
-            return own
         }
 
         /** The Projector needs the name of its build, and a build that is named needs its app and its vendor interface. Which package a model gets of any other app is said by its recipes. */

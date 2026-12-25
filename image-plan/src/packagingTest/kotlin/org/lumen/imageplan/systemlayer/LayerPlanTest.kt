@@ -165,24 +165,29 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
     },
     "models" to {
         val desk = desk()
-        /** A model that is like another one gets a property file of its own, one that the neutral layer has anyway. */
-        fun whole(rows: Array<out String>) = rows.flatMap { row ->
-            val id = row.substringBefore('|')
-            if (!row.startsWith("$id|like|") || rows.any { it.startsWith("$id|word.MPROPF|") }) listOf(row) else listOf(row, "$id|word.MPROPF|old/${if (id == "g0001") "conf.txt" else "x50_prop_pub.txt"}")
-        }.map { it.replace('|', '\t') }
-        fun bad(issue: LayerIssue, where: String, vararg rows: String) = desk().let { sick -> edit(sick.models) { it + whole(rows) }; refuse(issue, where) { LayerTables.load(sick.layer) } }
-        fun other(id: String, vararg rows: String) = desk().let { more -> edit(more.models) { it + whole(rows) }; LayerTables.load(more.layer).resolve(id) }
+        /**
+         * The lines of these rows. `ID|sister|OTHER` stands for every fact of the other model but those for which ID has rows here. It gets a property file of its own, one that the neutral layer has anyway.
+         */
+        fun whole(models: Path, rows: Array<out String>): List<String> = rows.fold(emptyList()) { made, row ->
+            val cells = row.split('|')
+            if (cells[1] != "sister") made + row.replace('|', '\t') else {
+                val own = rows.map { it.split('|') }.filter { it[0] == cells[0] }.map { it[1] }
+                val taken = (Files.readAllLines(models).drop(2) + made).map { it.split('\t') }.filter { it[0] == cells[2] && it[1] !in own && it[1] != "word.MPROPF" }.map { "${cells[0]}\t${it[1]}\t${it[2]}" }
+                made + taken + if ("word.MPROPF" in own) emptyList() else listOf("${cells[0]}\tword.MPROPF\told/${if (cells[0] == "g0001") "conf.txt" else "x50_prop_pub.txt"}")
+            }
+        }
+        fun bad(issue: LayerIssue, where: String, vararg rows: String) = desk().let { sick -> edit(sick.models) { it + whole(sick.models, rows) }; refuse(issue, where) { LayerTables.load(sick.layer) } }
+        fun other(id: String, vararg rows: String) = desk().let { more -> edit(more.models) { it + whole(more.models, rows) }; LayerTables.load(more.layer).resolve(id) }
         val sound = plan(desk)
-        // A model that is like another one has its facts, and its own ones instead of them. Its flags replace all of the others.
-        other("g0001", "g0001|like|${desk.model}", "g0001|word.PROPF|old/conf.txt").let { plan ->
+        // Every fact of a model stands in rows of its own.
+        other("g0001", "g0001|sister|${desk.model}", "g0001|word.PROPF|old/conf.txt").let { plan ->
             check(plan.recipe == "neutral" && plan.model.mark == sound.model.mark && plan.flags == sound.flags && plan.text != sound.text && plan.rows.size == sound.rows.size)
             check(plan.rows.filter { it.editor == "props-edits" }.map { it.input.name } == listOf("conf.txt", "conf.txt")) { "${plan.rows.map { it.inputs }}" }
             check(plan.rows.filterNot { it.editor in LayerEditors.props } == sound.rows.filterNot { it.editor in LayerEditors.props }) { "${(plan.rows - sound.rows.toSet()).take(3)}" }
         }
-        other("g0001", "g0001|like|${desk.model}", "g0001|flag|pub").let { plan -> check(plan.flags == setOf("pub") && plan.rows.none { it.editor in LayerEditors.props } && plan.rows.size == sound.rows.size - 5) }
-        for (row in listOf("g0001|like|g0002", "g0001|like|g0001", "g0001|recipes|neutral", "g0001|word.a b|c", "g0001|word.v|c", "g0001|word.codename|c", "g0001|budget|0", "g0001|uffd|maybe", "g0001|labels|none", "g0001|flag|Pub", "g0001|mark|none", "G0001|recipe|neutral"))
+        other("g0001", "g0001|sister|${desk.model}", "g0001|flag|pub").let { plan -> check(plan.flags == setOf("pub") && plan.rows.none { it.editor in LayerEditors.props } && plan.rows.size == sound.rows.size - 5) }
+        for (row in listOf("g0001|like|${desk.model}", "g0001|recipes|neutral", "g0001|word.a b|c", "g0001|word.v|c", "g0001|word.codename|c", "g0001|budget|0", "g0001|uffd|maybe", "g0001|labels|none", "g0001|flag|Pub", "g0001|mark|none", "G0001|recipe|neutral"))
             bad(VALUE, "models.tsv ${row.split('|').let { if (it[0] == "G0001") it[0] else "${it[0]} ${it[1]}" }}", row)
-        bad(VALUE, "models.tsv g0001 like", "g0001|recipe|neutral", "g0001|base|neutral", "g0001|like|${desk.model}")
         bad(VALUE, "models.tsv g0001 base", "g0001|recipe|neutral")
         bad(VALUE, "models.tsv g0001 base", "g0001|recipe|neutral", "g0001|base|other")
         fun ground(issue: LayerIssue, change: (List<String>) -> List<String>) = desk().let { edit(it.bases, change); refuse(issue, "bases.tsv") { LayerTables.load(it.layer) } }
@@ -193,29 +198,29 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         desk { published = digest("published") }.let { other -> check(plan(other).run { text == sound.text && model.base.image == digest("image") && model.base.file == digest("published") }) }
         ground(DUPLICATE) { it + it.last() }
         bad(VALUE, "models.tsv g0001 recipe", "g0001|recipe|neutral", "g0001|recipe|neutral", "g0001|base|neutral")
-        bad(VALUE, "models.tsv g0001 flag", "g0001|like|${desk.model}", "g0001|flag|pub", "g0001|flag|pub")
+        bad(VALUE, "models.tsv g0001 flag", "g0001|sister|${desk.model}", "g0001|flag|pub", "g0001|flag|pub")
         // The flags of an image for a trial.
-        for (flag in listOf("stage", "image", "test")) bad(VALUE, "models.tsv g0001 flag", "g0001|like|${desk.model}", "g0001|flag|pub", "g0001|flag|$flag")
-        bad(ROWS, "models.tsv ${desk.model}", "g0001|like|${desk.model}", "${desk.model}|uuid|x")
-        bad(CELLS, "models.tsv line", "g0001|like")
+        for (flag in listOf("stage", "image", "test")) bad(VALUE, "models.tsv g0001 flag", "g0001|sister|${desk.model}", "g0001|flag|pub", "g0001|flag|$flag")
+        bad(ROWS, "models.tsv ${desk.model}", "g0001|sister|${desk.model}", "${desk.model}|uuid|x")
+        bad(CELLS, "models.tsv line", "g0001|recipe")
         // Two models can share everything but their names, their key and the place of their updates.
         for (word in listOf("NAME", "MODEL", "TAGP", "PREFIX", "PCERT", "OTADEV", "ota_channel", "PRODUCT", "tag", "build_id", "INCREMENTAL", "ADD_CODE", "LPROPF", "MPROPF"))
-            bad(DUPLICATE, "models.tsv g0002 word.$word is that of g0001 too", "g0001|like|${desk.model}", "g0001|word.$word|{codename}", "g0002|like|g0001", "g0002|word.$word|g0001")
-        other("g0002", "g0001|like|${desk.model}", "g0001|word.NAME|{codename}", "g0002|like|g0001")
+            bad(DUPLICATE, "models.tsv g0002 word.$word is that of g0001 too", "g0001|sister|${desk.model}", "g0001|word.$word|{codename}", "g0002|sister|g0001", "g0002|word.$word|g0001")
+        other("g0002", "g0001|sister|${desk.model}", "g0001|word.NAME|{codename}", "g0002|sister|g0001")
         // Another variant is still a client of the updates of the same device.
-        bad(DUPLICATE, "models.tsv g0002 word.ota_channel is that of g0001 too", "g0001|like|${desk.model}", "g0001|word.ota_channel|hb-nogms", "g0002|like|g0001", "g0002|word.ota_channel|hb-test")
+        bad(DUPLICATE, "models.tsv g0002 word.ota_channel is that of g0001 too", "g0001|sister|${desk.model}", "g0001|word.ota_channel|hb-nogms", "g0002|sister|g0001", "g0002|word.ota_channel|hb-test")
         // Only the channel may be none in more than one model.
-        other("g0002", "g0001|like|${desk.model}", "g0001|word.ota_channel|none", "g0002|like|g0001")
-        bad(DUPLICATE, "models.tsv g0002 word.NAME is that of g0001 too", "g0001|like|${desk.model}", "g0001|word.NAME|none", "g0002|like|g0001")
+        other("g0002", "g0001|sister|${desk.model}", "g0001|word.ota_channel|none", "g0002|sister|g0001")
+        bad(DUPLICATE, "models.tsv g0002 word.NAME is that of g0001 too", "g0001|sister|${desk.model}", "g0001|word.NAME|none", "g0002|sister|g0001")
         // What an image is called counts as it comes out. The UUID of an ext4 image has no word and is the one of its recipe.
-        bad(DUPLICATE, "models.tsv g0002 tag is that of g0001 too", "g0001|like|${desk.model}", "g0001|word.NAME|g0001", "g0001|tag|a-{NAME}-{v}", "g0002|like|g0001", "g0002|word.NAME|n2", "g0002|tag|a-g0001-{v}")
-        bad(DUPLICATE, "models.tsv g0002 uuid is that of g0001 too", "g0001|like|${desk.model}", "g0001|uuid|x-{codename}:{v}", "g0002|like|g0001", "g0002|uuid|x-g0001:{v}")
-        other("g0002", "g0001|like|${desk.model}", "g0001|uuid|00000000-0000-0000-0000-000000000001", "g0002|like|g0001")
+        bad(DUPLICATE, "models.tsv g0002 tag is that of g0001 too", "g0001|sister|${desk.model}", "g0001|word.NAME|g0001", "g0001|tag|a-{NAME}-{v}", "g0002|sister|g0001", "g0002|word.NAME|n2", "g0002|tag|a-g0001-{v}")
+        bad(DUPLICATE, "models.tsv g0002 uuid is that of g0001 too", "g0001|sister|${desk.model}", "g0001|uuid|x-{codename}:{v}", "g0002|sister|g0001", "g0002|uuid|x-g0001:{v}")
+        other("g0002", "g0001|sister|${desk.model}", "g0001|uuid|00000000-0000-0000-0000-000000000001", "g0002|sister|g0001")
         // The packers and the image workflow read the same table without its other checks, and never one of another format.
         val text = Files.readString(desk.models)
         check(LayerFacts.rows(text).size == text.lines().size - 3 && LayerFacts.rows(text.lines().drop(2).joinToString("\n")) == LayerFacts.rows(text) && LayerFacts.rows("").isEmpty())
         for (first in listOf("layer-models\t3", "layer-model\t2")) check(runCatching { LayerFacts.rows(first + "\n" + text.substringAfter('\n')) }.exceptionOrNull()?.message == "BLOCKED: models.tsv has another format than 2")
-        val model = other("g0001", "g0001|like|${desk.model}", "g0001|flag|a", "g0001|flag|b").model
+        val model = other("g0001", "g0001|sister|${desk.model}", "g0001|flag|a", "g0001|flag|b").model
         for ((condition, holds) in listOf("*" to true, "a" to true, "!a" to false, "c" to false, "!c" to true, "a,b" to true, "a,c" to false, "a,!c" to true, "c|b" to true, "c,a|!b" to false, "c|a,b" to true)) check(model.holds(condition) == holds) { condition }
         "refused"
     },
@@ -251,7 +256,7 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         whole().let { Files.delete(it.plans); refuse(FILE, reviewed) { audit(it) } }
         whole().let { desk -> edit(desk.plan) { it + it.last().replace("!image", "test") }; refuse(UNUSED, "neutral.tsv line") { audit(desk) } }
         whole { facts += "flag" to "otaa" }.let { refuse(UNUSED, "flag otaa of models.tsv") { audit(it) } }
-        whole().let { desk -> edit(desk.models) { it + "g0082\tlike\t${desk.model}" + "g0082\tword.MPROPF\told/conf.txt" }; refuse(FILE, LayerTables.planFile("g0082")) { audit(desk) } }
+        whole().let { desk -> edit(desk.models) { it + sister(desk.models, desk.model, "g0082", "word.MPROPF" to "old/conf.txt") }; refuse(FILE, LayerTables.planFile("g0082")) { audit(desk) } }
         "refused"
     },
     // How somebody adds a file to the system: the file, its row and its line in the plan, each written by hand here. Then the image has it.

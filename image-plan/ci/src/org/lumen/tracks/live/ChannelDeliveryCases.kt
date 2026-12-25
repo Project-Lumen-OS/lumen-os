@@ -106,7 +106,7 @@ private class Cases(val registry: Registry, val starts: LiveStarts) {
             revision = 'fixture'
             members = 'g0058'
             recipe = 'fixture'
-            beta = 'OUTSIDE_WAVE'
+            decision = 'OUTSIDE_WAVE'
             stock = 'v1.2.3'
             buildApps = 'Fixture'
         """.trimIndent())

@@ -111,7 +111,7 @@ internal class DeviceProof(private val planner: Planner, listings: Collection<De
 
         init {
             // The registry can confirm Live for an exact stock. It has no rule that confirms an installation.
-            val rule = planner.plan(row.profile.id, row.stock).finding.verdict
+            val rule = planner.plan(row.profile.id, row.stock).verdict
             if (mode != DeviceProofMode.LIVE || rule != Verdict.LIVE) block(MODE, "requested=$mode live-rule=$rule")
         }
 

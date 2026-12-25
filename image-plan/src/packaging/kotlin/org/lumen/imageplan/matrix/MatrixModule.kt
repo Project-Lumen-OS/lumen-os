@@ -57,9 +57,9 @@ internal fun matrixModule(module: Path, scratch: Path, registry: Registry, plans
     val sister = MatrixCopy.of(layer, scratch.resolve("sister")).directory
     val text = Files.readString(sister.resolve(MODELS))
     for (model in tables.models.values.filterNot { it.ext4 }) {
-        Files.writeString(sister.resolve(MODELS), "${text}g0999\t${LayerFact.LIKE.key}\t${model.id}\n")
+        Files.writeString(sister.resolve(MODELS), text + text.lines().filter { it.startsWith("${model.id}\t") }.joinToString("") { "g0999\t${it.substringAfter('\t')}\n" })
         val refused = try { LayerTables.load(sister, LayerFiles.around(layer)).let { null } } catch (refused: LayerRefused) { refused }
-        if (refused?.issue != LayerIssue.DUPLICATE || !refused.where.endsWith(" is that of ${model.id} too")) say(MatrixIssue.FACT, "layer/$MODELS", "a new model that is like this one and says nothing of its own would be taken for it: ${refused?.message ?: "nobody refuses it"}", model.id)
+        if (refused?.issue != LayerIssue.DUPLICATE || !refused.where.endsWith(" is that of ${model.id} too")) say(MatrixIssue.FACT, "layer/$MODELS", "a new model with the words of this one would be taken for it: ${refused?.message ?: "nobody refuses it"}", model.id)
     }
 
     // The records of every base are whole, and the ones of a restored base are what its decision accepts.

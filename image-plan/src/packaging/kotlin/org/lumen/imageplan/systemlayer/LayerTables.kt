@@ -166,8 +166,8 @@ internal class LayerTables private constructor(private val directory: Path, /** 
     fun files(): Set<String> = Files.walk(directory).use { all -> all.filter { !Files.isDirectory(it) }.map { directory.relativize(it).toString() }.sorted().toList().toSet() }
 
     /**
-     * What no plan asks: every file in layer/ is a known table, every table and row is used by some model, every word of a model by one
-     * of its rows, texts or facts, and every flag by some condition. Gives the paths of the tables below layer/.
+     * What no plan asks: every file in layer/ is a known table, every table and row is used by some model, every word of a model by the
+     * rows, texts or facts of some model with its recipe, and every flag by some condition. Gives the paths of the tables below layer/.
      */
     fun audit(): Set<String> {
         val recipes = models.values.map { it.recipe }.toSortedSet()
@@ -188,13 +188,16 @@ internal class LayerTables private constructor(private val directory: Path, /** 
         for (table in rows) {
             table.rows.firstOrNull { it !in taken }?.let { throw LayerRefused(UNUSED, "${table.at} line ${it.line}: no model takes this row") }
         }
-        // A model can take a word over from another one and leave it, but it has none of its own for nothing.
-        for (model in models.values) {
+        fun takes(model: LayerModel): Set<String> {
             // The packer of ext4 and the check of its image take these two, and the UUID stands there as it is.
             val image = if (model.ext4) listOf(LayerTerm.HASH_SEED.table!!, LayerTerm.RESERVE.table!!) else emptyList()
             val asked = named[model.id].orEmpty() + image + listOfNotNull(model.uuid, model.tag, model.epoch).flatMap(::layerNames)
-            val all = generateSequence(asked.toSet()) { names -> (names + names.flatMap { layerNames(model.words[it].orEmpty()) }).takeIf { it != names } }.last()
-            (model.own - all).minOrNull()?.let { throw LayerRefused(UNUSED, "models.tsv word.$it ${model.id} has it, and none of its rows, texts and facts takes it") }
+            return generateSequence(asked.toSet()) { names -> (names + names.flatMap { layerNames(model.words[it].orEmpty()) }).takeIf { it != names } }.last()
+        }
+        // A family can bring a word along that one of its models leaves, but none that every model of the recipe leaves.
+        for (all in models.values.groupBy { it.recipe }.values) {
+            val taken = all.flatMap(::takes).toSet()
+            for (model in all) (model.words.keys - taken).minOrNull()?.let { throw LayerRefused(UNUSED, "models.tsv word.$it ${model.id} has it, and no row, text or fact of its recipe takes it") }
         }
         (bases.keys - models.values.map { it.base.name }.toSet()).firstOrNull()?.let { throw LayerRefused(UNUSED, "bases.tsv $it") }
         val wanted = setOf("FORMAT.md", "bases.tsv", "models.tsv", DUTIES, LEFT) + models.keys.map(::planFile) + recipes.map { "recipes/$it.tsv" } + parts.map { "parts/$it.tsv" }
@@ -298,9 +301,9 @@ internal class LayerTables private constructor(private val directory: Path, /** 
             val models = all.mapValues { (model, facts) ->
                 fun need(fact: LayerFact) = facts[fact] ?: throw LayerRefused(VALUE, "$at $model ${fact.key}")
                 LayerModel(model, need(LayerFact.RECIPE), need(LayerFact.BASE).let { bases[it] ?: throw LayerRefused(VALUE, "$at $model base") }, facts.flags, facts.words,
-                    facts[LayerFact.MARK], facts[LayerFact.UUID], facts[LayerFact.TAG], facts[LayerFact.EPOCH], facts[LayerFact.BUDGET]?.toLongOrNull(), facts[LayerFact.LABELS] == "contexts", facts.own, facts[LayerFact.UFFD])
+                    facts[LayerFact.MARK], facts[LayerFact.UUID], facts[LayerFact.TAG], facts[LayerFact.EPOCH], facts[LayerFact.BUDGET]?.toLongOrNull(), facts[LayerFact.LABELS] == "contexts", facts[LayerFact.UFFD])
             }
-            // "like" would bring them along unseen.
+            // Two models of a family that say the same here would be taken for each other.
             val seen = mutableMapOf<Pair<String, String>, String>()
             for (model in models.values) for ((key, value) in own(model)) seen.putIfAbsent(key to value, model.id)?.let { throw LayerRefused(DUPLICATE, "$at ${model.id} $key is that of $it too") }
             return models

@@ -54,7 +54,7 @@ private val Profile.updates get() = routes.engine != "none" && "LumenUpdater" in
 internal fun waysOf(planner: Planner, starts: LiveStarts, row: Declaration): Set<Way> = buildSet {
     if (row.boundary == Boundary.HOLD) return@buildSet
     val start = starts.open(row.key)
-    val lasting = !row.profile.hasTrial || start && planner.policy.review(row.profile, row.profile.id, row.stock).verdict == Verdict.LIVE
+    val lasting = !row.profile.hasTrial || start && planner.policy.review(row.profile, row.profile.id, row.stock) == Verdict.LIVE
     if (lasting && row.boundary != Boundary.LIVE_ONLY && row.profile.routes.flow != "live") add(Way.INSTALL)
     if (lasting && row.boundary == Boundary.DECLARATION_ONLY && row.profile.updates) add(Way.OTA)
     if (start) add(Way.LIVE)
@@ -67,15 +67,15 @@ internal data class Recipe(val base: String, val stamps: LayerStamps? = null) {
 }
 
 /**
- * Each model with a recipe of its system layer. From layer/models.tsv, whose rows are described in layer/FORMAT.md: `like` takes the
- * facts of an earlier model over. Whether the tables are right is asked when an image is made.
+ * Each model with a recipe of its system layer. From layer/models.tsv, whose rows are described in layer/FORMAT.md.
+ * Whether the tables are right is asked when an image is made.
  */
 internal fun recipesOf(layer: Path): Map<String, Recipe> {
     val file = layer.resolve("models.tsv")
     need(Files.isRegularFile(file, NOFOLLOW_LINKS), "no models.tsv of the system layer")
     val text = Files.readString(file)
     need(text.lines().take(2) == listOf("${LayerFacts.KIND}\t$LAYER_FORMAT", LayerFacts.header.joinToString("\t")), "models.tsv has another format than $LAYER_FORMAT")
-    val facts = LayerFacts.read(LayerFacts.rows(text)) { _, model, key, _ -> refuse(if (key == LayerFact.LIKE.key) "models.tsv takes $model from a model that is not there" else "models.tsv has a damaged row of ${listOfNotNull(model, key).joinToString(" ")}") }
+    val facts = LayerFacts.read(LayerFacts.rows(text)) { _, model, key, _ -> refuse("models.tsv has a damaged row of ${listOfNotNull(model, key).joinToString(" ")}") }
     return facts.mapValues { (model, own) ->
         need(own[LayerFact.RECIPE] != null && own[LayerFact.BASE] != null, "models.tsv has no recipe or no base of $model")
         Recipe(own[LayerFact.BASE]!!, LayerStamps.of(model, own))

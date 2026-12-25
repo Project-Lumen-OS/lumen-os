@@ -24,7 +24,7 @@ extra["teachingTables"] = teachingTables
 
 /** What a suite may read follows from what it is given. The whole module stands for the real tables. A suite that is given neither these nor the others reads none. */
 fun SuiteRun.asks(arguments: List<Any>) {
-    if (projectDir in arguments) inputs.files("registry.toml", "app-operations.tsv", "revisions.tsv", "app-labels.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
+    if (projectDir in arguments) inputs.files("registry.toml", "app-operations.tsv", "revisions.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
     if (teachingRegistry in arguments || teachingDirectory in arguments) inputs.files(teachingTables).withPathSensitivity(PathSensitivity.RELATIVE)
     takes(arguments)
 }
@@ -44,6 +44,8 @@ fun packagingCheck(name: String, property: String?, entry: String, about: String
     }
 }
 
+packagingCheck("modelTreeTest", "modelTreeCase", "profile.ModelTreeTestKt",
+    "Put a model together out of the files of a small tree, refuse one that is not whole, and read the tables that are made of it. No real model.") { _, case -> listOf(case) }
 packagingCheck("prepackTreeTest", "prepackTreeCase", "PrepackTreeAuditSuiteKt",
     "Compare a staged tree with its base inventory, approved delta and policy.") { scratch, case -> listOf(scratch, case) }
 packagingCheck("bindTest", "bindCase", "bind.BindTestKt",

@@ -15,7 +15,7 @@ private fun fresh() = scratch.resolve("${serial++}").fresh()
 private fun refused(reason: String, action: () -> Unit) = runCatching(action).exceptionOrNull().let { check(it?.message == reason) { "expected: $reason\ngot: $it" } }
 private fun same(found: List<String>, vararg wanted: String) = check(found == wanted.asList()) { "expected ${wanted.asList()}\ngot $found" }
 
-private const val REGISTRY = "[layer_a]\nprojector = 'one'\n\n[layer_b]\nparent = 'layer_a'\n\n[model_m1]\nparent = 'layer_b'\n\n[model_m2]\nparent = 'layer_a'\n\n[model_m3]\nprojector = 'two'\n\n[model_m4]\nbrand = 'x'\n"
+private const val REGISTRY = "[model_m1]\nprojector = 'one'\n\n[model_m2]\nprojector = 'one'\n\n[model_m3]\nprojector = 'two'\n\n[model_m4]\nbrand = 'x'\n"
 private const val ROWS = "key\tapp\tmodel\nHome\tLumenHome\tm1\nUp\tLumenUp\tm1\nUpOld\tLumenUp\tm2\nProjector-m1\tLumenProjector\tm1\nProjector-m2\tLumenProjector\tm2\nProjector-m3\tLumenProjector\tm3\n"
 
 private val plain = mapOf("AndroidManifest.xml" to "<manifest/>", "src/a/B.java" to "b", "src/a/A.java" to "a", "res/values/s.xml" to "s", "assets/x/one.tsv" to "1", "assets/f.ttf" to "font")
@@ -77,7 +77,7 @@ private fun pages(apk: ByteArray, gap: Int): ByteArray {
 private val cases = linkedMapOf<String, () -> Unit>(
     "table" to {
         val table = PackageTable(ROWS, REGISTRY)
-        // The nearest layer above a model names its build of the Projector. Every other package has its own code.
+        // Two models with one build of the Projector share its code. Every other package has its own.
         same(table.rows.map { "${it.key} ${it.code}" }, "Home Home", "Up Up", "UpOld UpOld", "Projector-m1 Projector-one", "Projector-m2 Projector-one", "Projector-m3 Projector-two")
         same(table.asked("LumenUp, Home").map { it.key }, "Home", "Up", "UpOld")
         same(table.asked("UpOld").map { it.key }, "UpOld")

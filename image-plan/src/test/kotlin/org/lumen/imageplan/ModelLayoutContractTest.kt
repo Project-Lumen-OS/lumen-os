@@ -70,19 +70,6 @@ private fun String.modelTable(id: String): String {
     return header + substringAfter(header).substringBefore("\n[").trimEnd()
 }
 
-internal fun heldAppOrderChecks(input: Path) {
-    val snapshot = Files.readString(input)
-    val held = snapshot.modelTable("held000")
-    val original = Registry.parse(snapshot).plan("held000", "v1.0.1").profile.apps
-    check(original.build.size == 15 && original.device.size == 13)
-    // Keep length and membership intact; the 13-app device projection is ordered too.
-    val reordered = listOf(original.device[1], original.device[0]) + original.device.drop(2)
-    val declared = "deviceApps = '${original.device.joinToString(" ")}'"
-    val changed = "deviceApps = '${reordered.joinToString(" ")}'"
-    check(held.lineSequence().count { it == declared } == 1)
-    rejects("hold contract") { Registry.parse(snapshot.replace(held, held.replace(declared, changed))) }
-}
-
 internal fun excludedModelIngressChecks(input: Path) {
     val snapshot = Files.readString(input)
     val table = snapshot.modelTable("g0171")
@@ -102,9 +89,9 @@ internal fun Planner.outsideWaveLayoutChecks() {
     val expected = mapOf("LumenKeyboard" to "product/app/LeanbackIME/LeanbackIME.apk",
         "LumenFrameworkOverlay" to "product/overlay/LumenFrameworkOverlay.apk")
     check(first.entries.filter { it.app in expected }.associate { it.app to it.path } == expected)
-    // The review tree is not a device list or a beta dispatch.
+    // The review tree is no beta dispatch.
     val test = AppLayout.resolve(this, "g0058", "v1.7.116", variant = ImageVariant.TEST)
-    check(first.entries.none { it.app == "LumenUpdater" } && test.entries.any { it.app == "LumenUpdater" } && first.declaration.profile.apps.device.isEmpty())
+    check(first.entries.none { it.app == "LumenUpdater" } && test.entries.any { it.app == "LumenUpdater" })
     check(registry.betaCandidates(Request.GROUP, "xgimi").let { "g0171" in it && "g0058" !in it })
 }
 

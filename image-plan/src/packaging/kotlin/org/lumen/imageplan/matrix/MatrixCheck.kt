@@ -62,7 +62,7 @@ internal class MatrixCheck(private val layer: Path, private val scratch: Path, p
     private fun follows(refused: LayerRefused) = lost.any { it in refused.where } || refused.issue in setOf(LayerIssue.UNUSED, LayerIssue.TYPE_UNUSED) && unused.any { it in refused.where }
     private fun say(refused: LayerRefused, model: String?, table: String?, line: Int?) { if (!follows(refused)) report.add(refused, model, null, table?.let { "layer/$it" } to line) }
 
-    /** The tables that belong to no recipe. A model that cannot be read goes with the ones that are like it. */
+    /** The tables that belong to no recipe. */
     private fun shared(refused: LayerRefused): Boolean {
         val words = refused.where.split(' ')
         val table = words[0]
@@ -75,18 +75,15 @@ internal class MatrixCheck(private val layer: Path, private val scratch: Path, p
         }
         val model = words.getOrNull(1)?.takeIf { table == MODELS && line == null } ?: return false.also { say(refused, null, table, line?.number) }
         val own = copy.lines(MODELS).filter { it.cells[0] == model && it.cells.getOrNull(1) == words.getOrNull(2) }
-        // A fact without a row of its own came with the first row, which says what the model is like.
+        // A fact that is not there has no row.
         say(refused, model, MODELS, (own.firstOrNull() ?: copy.lines(MODELS).firstOrNull { it.cells[0] == model })?.number)
         broken += model
-        // A model that has the name of an earlier one goes as a whole. Without this row it would lack the word, or have the one that it is like.
-        if (refused.issue != LayerIssue.DUPLICATE && own.isNotEmpty() && words[2] !in setOf(LayerFact.LIKE, LayerFact.RECIPE, LayerFact.BASE).map { it.key }) return (copy.drop(MODELS) { it in own } > 0).also { unasked += "$model: its review" }
-        // A model is only ever like an earlier one, so one pass finds all of them.
-        val models = mutableSetOf(model)
-        for (row in copy.lines(MODELS)) if (row.cells.getOrNull(1) == LayerFact.LIKE.key && row.cells.getOrNull(2) in models) models += row.cells[0]
-        unasked += models.map { "$it: its rows in $MODELS cannot be taken" }
-        gone += models
-        for (table in models.map(LayerTables::planFile)) if (table in copy.names) copy.delete(table)
-        return copy.drop(MODELS) { it.cells[0] in models } > 0
+        // A model that has the name of an earlier one goes as a whole. Without this row it would lack the word.
+        if (refused.issue != LayerIssue.DUPLICATE && own.isNotEmpty() && words[2] !in setOf(LayerFact.RECIPE, LayerFact.BASE).map { it.key }) return (copy.drop(MODELS) { it in own } > 0).also { unasked += "$model: its review" }
+        unasked += "$model: its rows in $MODELS cannot be taken"
+        gone += model
+        LayerTables.planFile(model).let { if (it in copy.names) copy.delete(it) }
+        return copy.drop(MODELS) { it.cells[0] == model } > 0
     }
 
     /** The form of one table of rows, for all models alike. */
@@ -143,10 +140,10 @@ internal class MatrixCheck(private val layer: Path, private val scratch: Path, p
         return plan
     }
 
-    /** The line with a fact of a model, its own one or the one of the model that it is like. Without the fact it is the last line of the model. */
+    /** The line with a fact of a model. Without the fact it is the last line of the model. */
     private fun stated(id: String, key: String?): Int? {
         val own = copy.lines(MODELS).filter { it.cells[0] == id }
-        return own.lastOrNull { it.cells[1] == key }?.number ?: own.firstOrNull { it.cells[1] == LayerFact.LIKE.key }?.let { like -> stated(like.cells[2], key).takeIf { copy.lines(MODELS).any { line -> line.number == it && line.cells[1] == key } } } ?: own.lastOrNull()?.number
+        return (own.lastOrNull { it.cells[1] == key } ?: own.lastOrNull())?.number
     }
 
     /** What the image of a model needs beside its rows, so that nobody finds out behind the stage. */
@@ -158,7 +155,7 @@ internal class MatrixCheck(private val layer: Path, private val scratch: Path, p
         if (model.id !in broken) for ((fact, value) in there) if (value == null) wrong(MatrixIssue.FACT, null, "no ${fact.key}")
         // The UUID of an ext4 image follows from nothing in the tables, so it stands there as it is. Any other one has the text that it is made of.
         profile.capabilities.fs.let { fs -> if (model.uuid != null && model.ext4 != (fs == "ext4")) wrong(MatrixIssue.FACT, LayerFact.UUID.key, "the uuid of an image with $fs is ${if (model.ext4) "a text without a word" else "a text with words"}") }
-        // What the registry says too, and what a model that is like another one forgets to say anew.
+        // What the registry says too, and what a new model takes over from its sister by mistake.
         if (profile.recipe != model.recipe) wrong(MatrixIssue.FACT, LayerFact.RECIPE.key, "the recipe is ${model.recipe}, and the registry has ${profile.recipe}")
         // The programs of a base have to be those of the vendor. On a kernel with userfaultfd Android 14 uses that collector whatever a property says, and throws away boot classes that are compiled for
         // the other one: it compiles all of them again before anything else starts, after each update and on each empty /data.

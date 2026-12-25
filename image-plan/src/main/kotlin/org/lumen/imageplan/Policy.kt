@@ -23,80 +23,64 @@ enum class Target(val system: String, val primary: String) {
  * them says whether Lumen Live may start there. That is a question of its own, see ci/live-starts.tsv.
  */
 enum class Verdict { LIVE, DRY, REFUSE, EXPLICIT_REFUSAL, NO_PROFILE }
-data class Finding(val verdict: Verdict, val sourceLine: Int = 0)
-data class Revision(val profile: String, val member: String, val version: String, val outcome: Verdict?, val source: Int, val switch: Int)
+/** What revisions.tsv says about a [version] of one [member] of an installer [profile]. */
+data class Revision(val profile: String, val member: String, val version: String, val verdict: Verdict)
 
 /** Review of version eligibility only. This class has no permit, device or installation API. */
-class LivePolicy internal constructor(val rows: List<Revision>, private val switches: Map<Int, Boolean>) {
+class LivePolicy internal constructor(val rows: List<Revision>) {
     private val byMember = rows.groupBy { it.profile to it.member }
     init {
-        require(rows.isNotEmpty()) { "ambiguous rule source" }
-        fault(rows, switches)?.let { (_, what) -> throw IllegalArgumentException(what) }
+        require(rows.isNotEmpty()) { "no rules" }
+        repeated(rows)?.let { throw IllegalArgumentException(REPEATED) }
     }
-    fun evaluate(rule: Revision): Finding {
-        val verdict = rule.outcome ?: if (switches.getValue(rule.switch)) Verdict.LIVE else Verdict.DRY
-        return Finding(verdict, rule.source)
-    }
-    fun review(profile: Profile, member: String, stock: String): Finding {
-        if (member !in profile.members) return Finding(Verdict.REFUSE)
+
+    /** A stock without a row of its own is refused, as everything that nobody has decided. */
+    fun review(profile: Profile, member: String, stock: String): Verdict {
+        if (member !in profile.members) return Verdict.REFUSE
         val id = profile.routes.revision
-        if (id == "refused") return Finding(Verdict.EXPLICIT_REFUSAL)
-        val rules = byMember[id to member] ?: return Finding(Verdict.NO_PROFILE)
-        val key = version(stock)
-        return evaluate(rules.firstOrNull { it.version == key } ?: rules.single { it.version == ANY })
+        if (id == "refused") return Verdict.EXPLICIT_REFUSAL
+        val rules = byMember[id to member] ?: return Verdict.NO_PROFILE
+        return row(rules, stock)?.verdict ?: Verdict.REFUSE
     }
-    /** Those of [pairs] that are refused, each with the row that says so. For a stock without a row of its own that is the one of ANY. No pair of the registry may be one of them. */
-    fun refused(pairs: List<Declaration>): Map<Declaration, Revision> = pairs.associateWith { review(it.profile, it.profile.id, it.stock) }
-        .filterValues { it.verdict == Verdict.REFUSE }.mapValues { (_, finding) -> rows.single { it.source == finding.sourceLine } }
+    private fun row(rules: List<Revision>, stock: String) = version(stock)?.let { key -> rules.firstOrNull { it.version == key } }
+
+    /** Those of [pairs] that are refused, each with the row that says so, or null if there is none. No pair of the registry may be one of them. */
+    fun refused(pairs: List<Declaration>): Map<Declaration, Revision?> = pairs.filter { review(it.profile, it.profile.id, it.stock) == Verdict.REFUSE }
+        .associateWith { row(byMember[it.profile.routes.revision to it.profile.id].orEmpty(), it.stock) }
 
     /** The same one with the rows of these profiles and members alone, for a check that goes on with them. No build asks for it. */
-    internal fun only(members: Set<Pair<String, String>>) = LivePolicy(rows.filter { it.profile to it.member in members }, switches)
+    internal fun only(members: Set<Pair<String, String>>) = LivePolicy(rows.filter { it.profile to it.member in members })
 
     companion object {
         internal const val TABLE = "revisions.tsv"
-        /** The version of the row about every stock without a row of its own. */
-        internal const val ANY = "ANY"
+        private const val REPEATED = "conflicting revision"
+        private val given = setOf(Verdict.LIVE, Verdict.DRY, Verdict.REFUSE)
+        private val numbers = Regex("[0-9]+[.][0-9]+[.][0-9]+")
 
         fun load(path: Path): LivePolicy = parse(reviewed(path, "revisions", Reviewed.digests.getValue(TABLE)))
 
+        /** The first line without a # is the header. */
         internal fun parse(data: String): LivePolicy {
-            val rows = data.trimEnd().lines().withIndex().drop(1).map { (index, line) ->
-                atRow(TABLE, index + 1) {
+            val rows = data.trimEnd().lines().withIndex().filterNot { it.value.startsWith('#') }.drop(1).map { (index, line) ->
+                index + 1 to atRow(TABLE, index + 1) {
                     val v = line.split('\t')
-                    require(v.size == 6) { "6 cells are needed" }
-                    fun number(cell: String) = requireNotNull(cell.toIntOrNull()) { "unknown number $cell" }
-                    Revision(v[0], v[1], v[2], if (v[3] == "CONDITIONAL") null else requireNotNull(Verdict.entries.singleOrNull { it.name == v[3] }) { "unknown verdict ${v[3]}" }, number(v[4]), number(v[5]))
+                    require(v.size == 4) { "4 cells are needed" }
+                    require(numbers.matches(v[2])) { "${v[2]} is no version" }
+                    Revision(v[0], v[1], v[2], requireNotNull(given.singleOrNull { it.name == v[3] }) { "unknown verdict ${v[3]}" })
                 }
             }
-            val switches = mapOf(131 to true, 164 to true)
-            fault(rows, switches)?.let { (index, what) -> throw RowRefused(TABLE, index + 2, what) }
-            return LivePolicy(rows, switches)
+            repeated(rows.map { it.second })?.let { throw RowRefused(TABLE, rows[it].first, REPEATED) }
+            return LivePolicy(rows.map { it.second })
         }
 
-        /** The version of the row that speaks about [stock]. Normalize only here; registry membership always uses the exact declared stock string. */
-        internal fun version(stock: String): String {
+        /** The version of the row that speaks about [stock], null if no row can. Normalize only here; registry membership always uses the exact declared stock string. */
+        internal fun version(stock: String): String? {
             val literal = stock.trim()
-            val digits = if (literal.startsWith('v', ignoreCase = true)) literal.drop(1) else literal
-            return when {
-                digits.matches(Regex("[0-9]+[.][0-9]+[.][0-9]+")) -> digits
-                stock == "SPECIAL_REFUSAL" -> stock // redacted non-stock negative fixture
-                else -> ANY
-            }
+            return (if (literal.startsWith('v', ignoreCase = true)) literal.drop(1) else literal).takeIf(numbers::matches)
         }
 
-        /** The index of the first row that does not fit the others, and why. A member that nothing refuses has the fault in its last row. */
-        private fun fault(rows: List<Revision>, switches: Map<Int, Boolean>): Pair<Int, String>? {
-            val all = rows.withIndex().toList()
-            fun <K> List<IndexedValue<Revision>>.repeated(key: (Revision) -> K): IndexedValue<Revision>? = mutableSetOf<K>().let { seen -> firstOrNull { !seen.add(key(it.value)) } }
-            all.repeated { it.source }?.let { return it.index to "ambiguous rule source" }
-            for (group in all.groupBy { it.value.profile to it.value.member }.values) {
-                group.repeated { it.version }?.let { return it.index to "conflicting revision" }
-                val (index, refusal) = group.firstOrNull { it.value.version == ANY } ?: group.last()
-                if (refusal.version != ANY || refusal.outcome != Verdict.REFUSE) return index to "missing refusal"
-            }
-            return all.firstOrNull { (_, row) -> if (row.outcome == null) row.switch !in switches else row.outcome !in setOf(Verdict.LIVE, Verdict.DRY, Verdict.REFUSE) || row.switch != 0 }
-                ?.let { it.index to "unknown switch" }
-        }
+        /** The index of the first row about something that an earlier one has decided. */
+        private fun repeated(rows: List<Revision>): Int? = mutableSetOf<List<String>>().let { seen -> rows.indices.firstOrNull { !seen.add(rows[it].run { listOf(profile, member, version) }) } }
     }
 }
 

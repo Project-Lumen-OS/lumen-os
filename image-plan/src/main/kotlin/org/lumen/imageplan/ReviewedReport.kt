@@ -6,7 +6,7 @@ import java.nio.file.Path
 
 // Writes Reviewed.kt as the tables would need it now, for a person who compares it with the one in the sources and copies it. It reads the tables without asking for their review, so nothing here is a plan, and only this program may do that.
 
-private val TABLES = listOf("registry.toml", "app-operations.tsv", "revisions.tsv", "app-labels.tsv")
+private val TABLES = listOf("registry.toml", "app-operations.tsv", "revisions.tsv")
 private val REPORTS = listOf("apps", "hardware", "installer-review", "live-rules", "trace").map { "$it.tsv" }
 
 /** What the matrix adds up to, for a person who has changed the registry and knows how many models, stocks and packages came with it. Nobody holds a build to these numbers. */
@@ -21,9 +21,9 @@ private fun Planner.counted(): Map<String, Any> {
         "models" to registry.profiles.size, "pairs" to rows.size, "held" to rows.count { it.boundary == Boundary.HOLD }, "only for Lumen Live" to rows.count { it.boundary == Boundary.LIVE_ONLY },
         "layouts" to layouts.size, "of them with EROFS" to layouts.count { it.declaration.profile.capabilities.fs == "erofs" }, "with LumenEyeGuard" to layouts.count { "LumenEyeGuard" in it.declaration.profile.apps.build },
         "packages of all layouts" to layouts.sumOf { it.entries.size }, "layouts with owner and label" to labelled.size, "their packages" to labelled.sumOf { it.entries.size },
-        "pairs that a beta may have" to beta.size, "their models" to beta.map { it.profile.id }.distinct().size, "of them to be installed for good" to plans.count { it.declaration in beta && it.finding.verdict == Verdict.LIVE },
+        "pairs that a beta may have" to beta.size, "their models" to beta.map { it.profile.id }.distinct().size, "of them to be installed for good" to plans.count { it.declaration in beta && it.verdict == Verdict.LIVE },
         "rows of all recipes" to plans.sumOf { it.events.size }, "rules of revisions.tsv" to policy.rows.size, "layouts of each Projector build" to layouts.by { it.projector().id },
-        "pairs of each vendor interface" to rows.by { row -> row.profile.capabilities.component.run { "$hal/$transport" } }, "verdicts" to plans.by { it.finding.verdict.name })
+        "pairs of each vendor interface" to rows.by { row -> row.profile.capabilities.component.run { "$hal/$transport" } }, "verdicts" to plans.by { it.verdict.name })
 }
 
 /** What the tables of [module] give, as the files that a person copies, in the empty directory [out]. */

@@ -13,7 +13,6 @@ internal object Reviewed {
         "registry.toml" to "653124be805926621a5bfb4e373df000b111ac4bc0565c04d3f3b18835c66935",
         "app-operations.tsv" to "94e6784d12fe96a28f444fe780d8d75eb5856390553da5b2828bf8d8ef6763e2",
         "revisions.tsv" to "f6d0174f28b32a68ff5766ef1754b34665edfe548e3a471d260514b7b460a162",
-        "app-labels.tsv" to "4a4824ebe775d0cf208757da09c28ec13fc8fcf7afdded5e96abc2b63a2f4e46",
         // The reports of planRegistry.
         "apps.tsv" to "7eb82854410208e7f4a754747cd0944b0f536015832be577dc98239a778e9fba",
         "hardware.tsv" to "689fc504977dcf9f6f94d155af126710369ed674974bcf08ea22307e6df71d62",

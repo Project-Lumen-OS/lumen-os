@@ -43,11 +43,10 @@ private fun matrix(planner: Planner, pool: PoolPlanner, teaching: Planner) {
     check(layouts.map { it.identity }.toSet().size == layouts.size)
     val live = rows.filter { it.boundary == Boundary.LIVE_ONLY }
     check(live.map { it.profile.id }.containsAll(listOf("g0153", jmgo.model)) && live.none { it.profile.id == "g0171" })
-    val inherited = rows.first { it.profile.id == "g0171" }.profile
-    check(inherited.capabilities.abi == Target.ARM32)
+    val sister = rows.first { it.profile.id == "g0171" }.profile
     val dangbei = live.single { it.profile.id == "g0153" }.profile
-    check(inherited.origins.getValue("abi").startsWith("layer_") && inherited.origins["abi"] == dangbei.origins["abi"])
-    check(inherited.routes.engine == "update_engine" && dangbei.routes.engine == "none")
+    check(sister.capabilities.abi == Target.ARM32 && dangbei.capabilities.abi == Target.ARM32)
+    check(sister.routes.engine == "update_engine" && dangbei.routes.engine == "none")
     check(planner.registry.profiles.getValue("g0082").capabilities.abi == Target.ARM64)
     val jobs = rows.mapIndexed { i, row ->
         job(i, ModelStock(row.profile.id, row.stock),

@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.imageplan.profile
+
+import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.nio.file.Path
+import kotlin.system.exitProcess
+import org.lumen.imageplan.ModelId
+import org.lumen.imageplan.PyText
+import org.lumen.imageplan.Verdict
+import org.lumen.imageplan.systemlayer.LAYER_FORMAT
+import org.lumen.imageplan.systemlayer.LayerFact
+import org.lumen.imageplan.systemlayer.LayerFacts
+import org.lumen.imageplan.systemlayer.LayerTerm
+
+/**
+ * The tables about every model that the planner, the packers and the scripts of a runner read, made of the [tree]. They are committed, because a changed model is read there line by line, and nobody
+ * writes them by hand. What a table may say is asked by whoever reads it. Here only what no reader would notice is refused: a word that nothing takes.
+ */
+internal class ModelTables(private val tree: ModelTree, folders: List<String>, private val read: (String) -> String?) {
+    private val described = folders.filter { tree.folder("devices/$it")?.has(TreeModel.DEVICE) == true }.sorted().map(tree::model)
+    /** Those that the project does not take: they are described, and there is no image. */
+    private val excluded = described.filter { it[TreeModel.DEVICE, "image"] == "none" }
+    val models: List<TreeModel> = described - excluded.toSet()
+    private val policies = models.associateWith(ReleasePolicy::of)
+
+    /** What is wrong with the descriptions themselves. */
+    fun problems(): List<String> = Capability.problems(models, read) +
+        models.flatMap { model -> (model.keys(TreeModel.IMAGE) - RegistryWord.entries.map { it.key }.toSet()).filter { it != FLAGS && fact(it) == null }.map { "${model.origin(TreeModel.IMAGE, it)}: [${TreeModel.IMAGE}] has an unknown key $it" } }.distinct() +
+        excluded.filter { it.own.has(ReleasePolicy.TABLE) }.map { "${it.own.file}: [${ReleasePolicy.TABLE}] of a model without an image" } +
+        described.filter { ModelId.read(it.id) == null || it.id != it.codes.first().lowercase() }.map { "${it.own.file}: the folder of a model has the name of its first code in small letters" }
+
+    /** The words of [TreeModel.IMAGE] that are none of the layer. */
+    private enum class RegistryWord { RECIPE, PROJECTOR, TEST_APPS, VERSION_CODE; val key = name.lowercase() }
+
+    /** The fact of layer/models.tsv that has this name in [TreeModel.IMAGE] too, null if there is none. */
+    private fun fact(key: String): String? = key.takeIf { (it.startsWith(LayerFact.WORD) && LayerTerm.fact(it.removePrefix(LayerFact.WORD)) != null) || LayerFact.entries.any { fact -> fact.key == it && fact != LayerFact.FLAG } }
+
+    fun registry(): String = NOTE + (listOfNotNull(excluded.takeIf { it.isNotEmpty() }?.let { "[excluded]\nmembers = '${it.joinToString(" ", transform = TreeModel::id)}'\n" }) + models.map { model ->
+        val policy = policies.getValue(model)
+        fun device(key: String) = model.need(TreeModel.DEVICE, key)
+        fun image(key: RegistryWord) = model.image(key.key)
+        val rows = listOf("brand" to (model[TreeModel.DEVICE, "brand"] ?: device("vendor")), "vendor" to device("vendor"), "platform" to device("platform"), "line" to line(model), "family" to model[TreeModel.DEVICE, "family"],
+            "abi" to device("abi"), "fs" to device("image_fs"), "hal" to device("hal_family"), "transport" to device("hal_transport"), "slots" to device("slots"), "flow" to device("install_flow"), "engine" to device("ota_engine"),
+            "stock" to device("vendor_firmware"), "buildApps" to device("apps"), "testApps" to image(RegistryWord.TEST_APPS), "members" to model.codes.joinToString(" ") { it.lowercase() }, "recipe" to image(RegistryWord.RECIPE),
+            "revision" to policy.revision, "decision" to policy.decision.name, "projector" to image(RegistryWord.PROJECTOR), "versionCode" to image(RegistryWord.VERSION_CODE))
+        val candidates = policy.candidates.takeIf { it.isNotEmpty() }?.let { all -> "candidates = [${all.joinToString { "'$it'" }}]\n" }.orEmpty()
+        "[model_${model.id}]\n" + rows.filter { it.second != null }.joinToString("") { (key, value) -> "$key = '$value'\n" } + candidates
+    }).joinToString("\n")
+
+    /** The line that a model belongs to, by the name of its folder. */
+    private fun line(model: TreeModel): String? = model.families.firstNotNullOfOrNull { family -> family.path.split('/').takeIf { it.size == 4 && it[2] == "lines" }?.get(3) }
+
+    /** Which stock may be installed for good, by the profile of the installer. A model without a profile has no row, and a stock without one is refused. */
+    fun revisions(): String = NOTE + table(listOf("profile", "model", "version", "verdict"), models.flatMap { model ->
+        val policy = policies.getValue(model)
+        if (policy.revision in setOf(ReleasePolicy.UNMAPPED, ReleasePolicy.REFUSED)) emptyList()
+        else policy.install.map { (line, verdict) -> listOf(policy.revision, line.code.lowercase(), line.stock.removePrefix("v"), verdict.name) }
+    })
+
+    fun starts(): String = NOTE + table(listOf("model", "stock", "source"), policies.values.flatMap { it.starts }.sortedBy { it.code }.map { listOf(it.code.lowercase(), it.stock, it.word) })
+
+    /** Its first line is its format, so it has no note. */
+    fun layer(): String = table(listOf(LayerFacts.KIND, LAYER_FORMAT), listOf(LayerFacts.header) + models.flatMap { model ->
+        val facts = model.keys(TreeModel.IMAGE).filter { fact(it) != null }
+        val (words, others) = facts.partition { it.startsWith(LayerFact.WORD) }
+        LayerFact.entries.flatMap { fact ->
+            if (fact == LayerFact.FLAG) PyText.words(model.image(FLAGS).orEmpty()).sorted().map { fact.key to it } + words.mapNotNull { word -> model.image(word)?.let { word to it } }
+            else listOfNotNull(fact.key.takeIf { it in others }?.let(model::image)?.let { fact.key to it })
+        }.map { (key, value) -> listOf(model.id, key, value) }
+    })
+
+    /** apps/packages.tsv as it is [now], with one Projector for each model. Which other packages there are is said by its other rows. */
+    fun packages(now: String): String {
+        val rows = now.removeSuffix("\n").split('\n')
+        val old = rows.indices.filter { rows[it].split('\t').getOrNull(1) == PROJECTOR }
+        val at = old.firstOrNull() ?: rows.size
+        val made = models.filter { PROJECTOR in PyText.words(it.need(TreeModel.DEVICE, "apps")) }.map { "Projector-${it.id}\t$PROJECTOR\t${it.id}" }
+        return (rows.take(at) + made + rows.drop(at).filterIndexed { index, _ -> at + index !in old }).joinToString("\n", postfix = "\n")
+    }
+
+    /** Every table by its name in the checkout. */
+    fun all(): Map<String, String> = linkedMapOf("$MODULE/registry.toml" to registry(), "$MODULE/revisions.tsv" to revisions(), "$MODULE/layer/models.tsv" to layer(), "$MODULE/ci/live-starts.tsv" to starts(),
+        "$MODULE/$PACKAGES".let { it to packages(read(it) ?: throw TreeRefused(it, "is not there")) })
+
+    private fun table(head: List<String>, rows: List<List<String>>) = (listOf(head) + rows).joinToString("") { it.joinToString("\t") + "\n" }
+
+    companion object {
+        private const val MODULE = "image-plan"
+        private const val PACKAGES = "apps/packages.tsv"
+        private const val PROJECTOR = "LumenProjector"
+        /** One key for all flags of an image. */
+        private const val FLAGS = "flags"
+        const val WRITER = "./gradlew :image-plan:modelTables -PmodelTablesWrite=true"
+        private const val NOTE = "# Made of the files model.toml of the models and those of their families by $WRITER. Do not edit it.\n"
+
+        /** The models of the checkout [root]. A link stands for nothing. */
+        fun of(root: Path): ModelTables {
+            fun file(name: String): String? = root.resolve(name).let { if (Files.isRegularFile(it, NOFOLLOW_LINKS)) Files.readString(it) else null }
+            val folders = Files.list(root.resolve("devices")).use { all -> all.filter { Files.isDirectory(it, NOFOLLOW_LINKS) }.map { "${it.fileName}" }.toList() }
+            return ModelTables(ModelTree(::file), folders, ::file)
+        }
+    }
+}
+
+/** The first line in which [made] differs from [now], as a person looks for it. */
+private fun different(name: String, now: String?, made: String): String {
+    if (now == null) return "$name is not there"
+    val (old, new) = now.split('\n') to made.split('\n')
+    val at = old.indices.firstOrNull { it >= new.size || old[it] != new[it] } ?: old.size
+    return "$name line ${at + 1} has \"${old.getOrNull(at) ?: "nothing"}\", and the models say \"${new.getOrNull(at) ?: "nothing"}\""
+}
+
+/** Arguments: the checkout, and `write` or `check`. Every difference is a fault of the check, because a table that nobody wrote anew describes another model than its file does. */
+fun main(args: Array<String>) {
+    require(args.size == 2 && args[1] in setOf("write", "check")) { "BLOCKED: a checkout and write or check" }
+    val root = Path.of(args[0]).toRealPath()
+    try {
+        val tables = ModelTables.of(root)
+        val problems = tables.problems().toMutableList()
+        for ((name, made) in tables.all()) {
+            val file = root.resolve(name)
+            val now = if (Files.isRegularFile(file, NOFOLLOW_LINKS)) Files.readString(file) else null
+            if (now == made) continue
+            if (args[1] == "check") problems += different(name, now, made) + ". ${ModelTables.WRITER} writes it"
+            else if (problems.isEmpty()) { Files.writeString(file, made); println("MODEL TABLES wrote $name") }
+        }
+        for (problem in problems) System.err.println("MODEL TABLES $problem")
+        if (problems.isNotEmpty()) exitProcess(1)
+        println("MODEL TABLES models=${tables.models.size}, open for an installation ${tables.revisions().lines().count { it.endsWith("\t${Verdict.LIVE}") }} stocks")
+    } catch (refused: IllegalArgumentException) {
+        System.err.println("MODEL TABLES ${refused.message}")
+        exitProcess(1)
+    }
+}

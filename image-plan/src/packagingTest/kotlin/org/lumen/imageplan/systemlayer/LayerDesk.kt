@@ -12,6 +12,10 @@ import org.lumen.imageplan.digest
 private const val SYSTEM = "u:object_r:system_file:s0"
 private const val LIB = "u:object_r:system_lib_file:s0"
 
+/** The rows of one more model [id] in the table [models]: every fact of [model] but for the keys of [own], which come behind them. */
+internal fun sister(models: Path, model: String, id: String, vararg own: Pair<String, String>): List<String> =
+    (Files.readAllLines(models).drop(2).map { it.split('\t') }.filter { cells -> cells[0] == model && own.none { it.first == cells[1] } }.map { it[1] to it[2] } + own).map { (key, value) -> "$id\t$key\t$value" }
+
 /**
  * A small recipe with a part, and the tables and the inputs that belong to it. All of it is made up here: no input is a file of a layer, and the functions behind the edits
  * are neutral ones too. A case changes [files], [facts] or [rows] and calls [write], so that the reviewed plan agrees again, or it changes a written file.

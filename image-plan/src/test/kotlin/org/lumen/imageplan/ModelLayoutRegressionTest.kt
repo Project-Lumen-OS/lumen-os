@@ -63,7 +63,7 @@ internal fun Planner.brandComponentRegression() {
         check(base.declaration.profile.hardware.brand == brand && base.declaration.profile.capabilities.component == expected)
         val component = base.events.single { it.action == "component" }
         check(component.enabled && component.item == expected.hal && component.input == expected.transport && component.output == "1")
-        check(changed.declaration == base.declaration && changed.finding == base.finding && changed.store == base.store)
+        check(changed.declaration == base.declaration && changed.verdict == base.verdict && changed.store == base.store)
         val revision = if (model == "g0171" || model == "g0153") "2" else "1"
         check(changed.events == base.events.map { if (it === component) it.copy(output = revision) else it }) {
             "shared revision must follow the component, not the brand or SoC ($model)"
@@ -71,27 +71,15 @@ internal fun Planner.brandComponentRegression() {
     }
 }
 
-internal fun Planner.heldAppOrderRegression() {
-    // Fixed ordered 04V review lists, not counts or two sides of the same runtime registry lookup.
-    val build = ("LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenTvInput LumenSetup " +
-        "LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay " +
-        "LumenSystemUIOverlay LumenFiles LumenStore").split(' ')
-    val device = ("LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome " +
-        "LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay " +
-        "LumenFiles LumenStore").split(' ')
+/** What is said about a model on hold can be read, and nothing is planned for it. */
+internal fun Planner.heldModelChecks() {
     val held = plan("held000", "v1.0.1")
-    check(held.declaration.boundary == Boundary.HOLD && held.declaration.profile.beta == Beta.HOLD)
-    // The layer declares arm32, and the held model does not override that fact.
-    // No layout or resource target is required to inspect a declaration.
-    val abi = held.declaration.profile.capabilities.abi
-    check(abi == Target.ARM32 && abi.system == "arm32" && abi.primary == "armeabi-v7a") {
-        "inherited declaration ABI of the held model"
-    }
+    val profile = held.declaration.profile
+    check(held.declaration.boundary == Boundary.HOLD && profile.beta == Beta.HOLD)
+    check(profile.routes.image == "none" && profile.routes.flow == "live" && profile.routes.engine == "none")
+    val abi = profile.capabilities.abi
     val target = held.events.single { it.action == "target" }
-    check(target.enabled && target.item == abi.system && target.output == abi.primary) { "target ABI of the held model" }
-    check(held.declaration.profile.apps.build == build) { "build order of the held model (15)" }
-    check(held.declaration.profile.apps.device == device) { "device order of the held model (13)" }
-    check(held.events.filter { it.enabled }.map { it.action } ==
-        listOf("select", "target", "component", "review", "store", "hold"))
+    check(abi == Target.ARM32 && target.enabled && target.item == abi.system && target.output == abi.primary) { "target ABI of the held model" }
+    check(held.events.filter { it.enabled }.map { it.action } == listOf("select", "target", "component", "review", "store", "hold"))
     rejects("held profile") { AppLayout.resolve(this, "held000", "v1.0.1") }
 }

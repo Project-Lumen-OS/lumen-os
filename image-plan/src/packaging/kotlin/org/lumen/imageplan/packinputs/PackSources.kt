@@ -33,12 +33,10 @@ import org.lumen.tracks.paxreader.PaxReaderImage
 import org.lumen.tracks.paxreader.PaxReaderProfile
 import org.lumen.tracks.paxreader.PaxReaderType
 
-/** The registry and the labels of its apps. A build has those of its module. The check of the matrix brings the pairs that every table knows. */
-internal class PackRegistry(val planner: Planner, labels: () -> AppLabels) {
-    val labels by lazy(labels)
-
+/** The registry with the tables beside it. A build has those of its module. The check of the matrix brings the pairs that every table knows. */
+internal class PackRegistry(val planner: Planner) {
     companion object {
-        fun load(module: Path) = module.resolve("registry.toml").let { file -> Planner.load(file).let { planner -> PackRegistry(planner) { AppLabels.load(planner.registry, file.resolveSibling("app-labels.tsv")) } } }
+        fun load(module: Path) = PackRegistry(Planner.load(module.resolve("registry.toml")))
     }
 }
 
@@ -69,7 +67,7 @@ internal class PackSources(private val module: Path, val order: PackOrder, priva
     val layer: PackLayer by lazy { PackLayer(if (base.own == null) shared.tables.plan(profile.id) else shared.tables.plan(profile.id, base.own::into), order.files, records, tools) }
 
     /** Without a [change] as the base and the apps alone make it. That is enough for the documents and never for the review of a layer. */
-    fun inputs(change: LayerChange? = null, reviewed: LayerChange? = change, packages: PairPackages = this.packages) = PackInputs(planner, registry.labels, layout, records, packages.contents(), change, reviewed, shared.accepted(base))
+    fun inputs(change: LayerChange? = null, reviewed: LayerChange? = change, packages: PairPackages = this.packages) = PackInputs(planner, AppLabels.every, layout, records, packages.contents(), change, reviewed, shared.accepted(base))
 
     /** What is packed, after every question about the unsigned tree: that tree as it is, or with the signed files in it that the order of this build names. */
     fun delivery(inputs: PackInputs, change: LayerChange): PackDelivery = order.signed?.let { PackSigning(this, inputs, change).signed(it) } ?: PackDelivery(inputs, change, packages)

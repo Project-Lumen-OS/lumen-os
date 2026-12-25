@@ -35,7 +35,7 @@ class PipelinePlugin : Plugin<Project> {
         guard(p, guards, "guardTmpGlobs", "tools/arch/tmp_glob_check.py")
         val allGuards = p.tasks.register("guards") {
             group = "verification"
-            description = "What has to hold for the tree and needs no build: registry, dead paths, theme, the table of the suites, " +
+            description = "What has to hold for the tree and needs no build: registry, tables of the models, dead paths, theme, the table of the suites, " +
                 "network addresses, camera and microphone permissions. Part of check."
             guards.forEach { dependsOn(it) }
             // every network address of Lumen code a row of the published list docs/privacy/endpoints.tsv (kt
@@ -44,6 +44,8 @@ class PipelinePlugin : Plugin<Project> {
             // no Lumen app asks for a camera or a microphone without a reviewed row (kt sensor-perms check,
             // tools/privacy/sensor_permissions.tsv)
             if (p.findProject(":kt") != null) dependsOn(":kt:guardSensorPermissions")
+            // the tables about every model are those that the files model.toml give
+            if (p.findProject(":image-plan") != null) dependsOn(":image-plan:modelTables")
         }
         HostSuites.register(p, File(out))
         allGuards.configure { if (p.tasks.findByName("guardSuites") != null) dependsOn("guardSuites") }

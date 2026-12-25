@@ -97,8 +97,7 @@ internal val AppLayout.pair get() = declaration.profile.id to declaration.stock
 /** The registry with the tables beside it, taken in here and nowhere else, and a place for the files of the cases. */
 internal class BindLab(registry: Path, parent: Path) {
     val planner = Planner.unreviewed(registry)
-    val table: Path = registry.resolveSibling(AppLabels.TABLE)
-    val labels by lazy { AppLabels.parse(planner.registry, Files.readString(table)) }
+    val labels = AppLabels.every
     val layouts = planner.registry.planned().map { AppLayout.resolve(planner, it.profile.id, it.stock) }
     /** The pair of every case that needs no other one. */
     val layout = layout("g0082" to "v6.15.58")

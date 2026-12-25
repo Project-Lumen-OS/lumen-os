@@ -69,8 +69,9 @@ class LiveStarts private constructor(private val sources: Map<ModelStock, StartS
         internal fun parse(text: String, registry: Registry): LiveStarts {
             val lines = text.removeSuffix("\n").lines()
             val sources = mutableMapOf<ModelStock, StartSource>()
-            for ((index, line) in lines.withIndex()) atRow(TABLE, index + 1) {
-                if (index == 0) return@atRow require(line == HEAD) { "another head than ${HEAD.replace('\t', ' ')}" }
+            val head = lines.indexOfFirst { !it.startsWith('#') }
+            for ((index, line) in lines.withIndex()) if (index >= head) atRow(TABLE, index + 1) {
+                if (index == head) return@atRow require(line == HEAD) { "another head than ${HEAD.replace('\t', ' ')}" }
                 val cells = line.split('\t')
                 require(cells.size == 3) { "3 cells are needed" }
                 val (model, stock, source) = cells

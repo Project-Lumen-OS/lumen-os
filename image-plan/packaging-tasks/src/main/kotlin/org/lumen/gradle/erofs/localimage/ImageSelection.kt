@@ -17,19 +17,14 @@ class ImageSelection(registry: String) {
         val stocks = PyText.words(words["stock"].orEmpty())
         /** Everything that somebody could call the family of a model. */
         val families = listOfNotNull(words["recipe"], words["line"], words["family"]).toSet()
-        val held get() = words["boundary"] == "HOLD"
+        val held get() = words["decision"] == "HOLD"
     }
 
     private val models: Map<String, Model>
 
     init {
-        val tables = Toml.parse(registry, "registry.toml").tables.mapValues { (_, own) -> own.mapNotNull { (key, value) -> (value as? TomlValue.Str)?.let { key to it.value } }.toMap() }
-        fun words(id: String, below: Int = 0): Map<String, String> {
-            require(below < 20) { "BLOCKED: registry.toml: $id is its own parent" }
-            val own = requireNotNull(tables[id]) { "BLOCKED: registry.toml has no $id" }
-            return own["parent"]?.let { words(it, below + 1) }.orEmpty() + own
-        }
-        models = tables.keys.filter { it.startsWith(MODEL) }.map { Model(it.removePrefix(MODEL), words(it)) }.associateBy { it.id }
+        val tables = Toml.parse(registry, "registry.toml").tables.filterKeys { it.startsWith(MODEL) }
+        models = tables.map { (name, own) -> Model(name.removePrefix(MODEL), own.mapNotNull { (key, value) -> (value as? TomlValue.Str)?.let { key to it.value } }.toMap()) }.associateBy { it.id }
     }
 
     /** The one image of [model]. Without a [stock] it is the newest one that the model has. */

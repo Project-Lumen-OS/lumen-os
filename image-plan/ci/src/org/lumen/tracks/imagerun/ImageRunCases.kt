@@ -232,10 +232,10 @@ private fun answers() {
     check(real2["g0111"]?.run { base == "arm64" && uuid == null } == true && real2["g0058"]?.uuid != null && registry.profiles.keys.containsAll(real2.keys)) { "recipes of models that are not declared: ${real2.keys}" }
     val models = place("models").resolve("models.tsv")
     fun tables(vararg rows: String) = recipesOf(Files.writeString(models, (listOf("layer-models\t2", "model\tkey\tvalue") + rows).joinToString("\n")).parent)
-    same(tables("g0082\trecipe\tz9x", "g0082\tbase\tarm64", "g0082\tflag\tota", "g0100\tlike\tg0082", "g0100\tbase\tarm32"), mapOf("g0082" to Recipe("arm64"), "g0100" to Recipe("arm32")))
-    same(tables("g0082\trecipe\tz9x", "g0082\tbase\tarm64", "g0082\tuuid\tneutral:{v}", "g0100\tlike\tg0082", "g0100\tuuid\t${"0".repeat(8)}-0000-0000-0000-000000000001").map { it.value.uuid }, listOf(null, "00000000-0000-0000-0000-000000000001"))
+    same(tables("g0082\trecipe\tz9x", "g0082\tbase\tarm64", "g0082\tflag\tota", "g0100\trecipe\tz9x", "g0100\tbase\tarm32"), mapOf("g0082" to Recipe("arm64"), "g0100" to Recipe("arm32")))
+    same(tables("g0082\trecipe\tz9x", "g0082\tbase\tarm64", "g0082\tuuid\tneutral:{v}", "g0100\trecipe\tz9x", "g0100\tbase\tarm64", "g0100\tuuid\t${"0".repeat(8)}-0000-0000-0000-000000000001").map { it.value.uuid }, listOf(null, "00000000-0000-0000-0000-000000000001"))
     refused("no recipe or no base of g0082") { tables("g0082\trecipe\tz9x") }
-    refused("from a model that is not there") { tables("g0100\tlike\tg0082") }
+    refused("models.tsv has a damaged row of g0100 like") { tables("g0100\tlike\tg0082") }
     refused("another format than 2") { recipesOf(Files.writeString(models, "layer-models\t3\n").parent) }
     refused("no runner of the pool can hold g0111-v1.3.38: EXCEEDS_TOTAL_CAPACITY") { plan(form("g0111", "v1.3.38"), inputs("small-pool", disk = 5000)) }
     refused("inputs of a rehearsal in GitHub Actions") { NeutralInputs(given.root, mapOf("GITHUB_ACTIONS" to "true")) }
@@ -267,7 +267,7 @@ private fun closedModels() {
  * 1797691916, offers for every pair: a trial or an installation by a computer, and whether the trial may install it for good.
  */
 private fun liveStarts() {
-    fun verdict(row: Declaration, model: String = row.profile.id) = planner.policy.review(row.profile, model, row.stock).verdict
+    fun verdict(row: Declaration, model: String = row.profile.id) = planner.policy.review(row.profile, model, row.stock)
     val published = listed(module.resolve("ci/live-published.tsv"), "model", "stock", "way", "install")
     same(published.groupingBy { it.getValue("way") }.eachCount(), mapOf("computer" to 2, "trial" to 62))
     for (offer in published) {
@@ -318,7 +318,9 @@ private fun liveStarts() {
     refused("g0063-v1.6.52: no way of delivery, and $missing") { planImages(Rules(planner, emptyMap(), emptySet(), none), read(form("g0063", "v1.6.52", "beta")), given, run) }
 
     // A new model has no row yet, and hears the same.
-    val more = Planner.parse(Files.readString(module.resolve("registry.toml")) + "\n[model_g9998]\nparent = 'layer_mira'\nbrand = 'xgimi'\nmembers = 'g9998'\nrecipe = 'rs30'\nrevision = 'refused'\nbeta = 'REVIEW_ONLY'\n",
+    val tables = Files.readString(module.resolve("registry.toml"))
+    val sister = "[model_g0104]\n" + tables.substringAfter("[model_g0104]\n").substringBefore("\n[").lines().filterNot { it.startsWith("candidates = ") }.joinToString("\n")
+    val more = Planner.parse("$tables\n${sister.replace("g0104", "g9998")}\n",
         Files.readString(module.resolve("revisions.tsv")), Files.readString(module.resolve("app-operations.tsv")))
     val rules = Rules(more, emptyMap(), emptySet(), LiveStarts.load(module.resolve("registry.toml"), more.registry))
     refused("no way of delivery, and $missing") { planImages(rules, ImageForm.read(form("g9998", kind = "beta"), more.registry), given, run) }

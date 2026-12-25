@@ -27,6 +27,7 @@ import org.lumen.imageplan.systemlayer.LayerTag
 import org.lumen.imageplan.systemlayer.LayerTools
 import org.lumen.imageplan.systemlayer.LayerWord
 import org.lumen.imageplan.systemlayer.manifest
+import org.lumen.imageplan.systemlayer.sister
 import org.lumen.imageplan.teachingModule
 import org.lumen.tracks.ext4reader.Ext4Lab
 import org.lumen.tracks.gateproof.GateReceipt
@@ -446,7 +447,7 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         signed(foreign)
         stage(foreign)
         foreign.destination = foreign.out.resolve("again")
-        foreign.add("models.tsv", "other000\tlike\t$MODEL\nother000\tword.MPROPF\told/other.txt\n")
+        foreign.add("models.tsv", sister(foreign.module.resolve("layer/models.tsv"), MODEL, "other000", "word.MPROPF" to "old/other.txt").joinToString("") { "$it\n" })
         refuse(SIGNED, "Neutral.apk: it is signed by the key of other000", foreign)
         for ((word, text) in listOf("the platform certificate has to stand in it once" to seinfo("shared" to Keys.shared), "the platform certificate has to stand in it once" to seinfo("platform" to Keys.platform, "again" to Keys.platform), "which layer/signing.tsv does not know" to seinfo("platform" to Keys.platform, "other" to Keys.foreign)))
             refuse(SIGNING, word, signed(desk { it[SEINFO] = text.toByteArray() }))

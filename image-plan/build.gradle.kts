@@ -1,4 +1,6 @@
 apply(from = "gradle/plan-conventions.gradle.kts")
+// The tables about every model, made of the files of the models.
+apply(from = "gradle/profiles.gradle.kts")
 apply(from = "gradle/contract-tests.gradle.kts")
 
 tasks.register("standaloneBuild") {

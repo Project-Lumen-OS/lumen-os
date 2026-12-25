@@ -339,7 +339,7 @@ internal class InputsLab(val module: Path, private val scratch: Path, private va
     }
 
     private fun tables(to: Path) {
-        for (name in listOf("registry.toml", "app-operations.tsv", "revisions.tsv", "app-labels.tsv", "restored-bases.tsv")) {
+        for (name in listOf("registry.toml", "app-operations.tsv", "revisions.tsv", "restored-bases.tsv")) {
             Files.createDirectories(to.resolve(name).parent)
             Files.copy(module.resolve(name), to.resolve(name))
         }
@@ -1147,12 +1147,9 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         for (pair in listOf("hb000-v1.0.1", "ext4000-v1.0.1")) {
             val desk = desk(pair)
             val sources = sources(desk)
-            fun inputs(table: String) = PackInputs(sources.planner, AppLabels.parse(sources.planner.registry, table), sources.layout, sources.records, sources.packages.contents())
-            val table = Files.readString(module.resolve("app-labels.tsv"))
-            check(inputs(table).apps.values.all { it.attributes == ImageAttributes("0644", 0, 0, SYSTEM) } && inputs(table).apps.size == sources.layout.entries.size)
-            // A neutral open row in the place of the declared one.
-            val row = pair.replace('-', '\t') + '\t'
-            val e = runCatching { inputs(table.replace("$row$SYSTEM\n", "$row-\n").also { check(it != table) }) }.exceptionOrNull()
+            fun inputs(labels: AppLabels) = PackInputs(sources.planner, labels, sources.layout, sources.records, sources.packages.contents())
+            check(inputs(AppLabels.every).apps.run { size == sources.layout.entries.size && values.all { it.attributes == ImageAttributes("0644", 0, 0, SYSTEM) } })
+            val e = runCatching { inputs(AppLabels { null }) }.exceptionOrNull()
             check(e is IllegalArgumentException && e.message == "application row without owner or open label") { "$pair ${e ?: "accepted"}" }
             refused++
             // The ext4 pair is staged in paxExt4Test.
@@ -1469,7 +1466,7 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         "nodes=${entries.size}"
     },
     // A model whose application plan names neither owner nor label of a package, on a base whose file contexts are asked too.
-    // The declaration of app-labels.tsv stands for both, and every later process takes it from there again.
+    // The declaration of AppLabels stands for both, and every later process takes it from there again.
     "layer-install" to {
         val pair = "hb000-v1.0.1"
         val name = "etc/selinux/neutral_contexts"

@@ -78,12 +78,8 @@ private fun link(target: String) = Node(Payload.Symlink(target), ImageAttributes
 /** The tables beside [registry], which nobody has to have reviewed: the teaching ones, or those of a module. */
 internal class PackChainTables(registry: Path) {
     val planner = Planner.unreviewed(registry)
-    /** Its labels with a neutral dash for each pair whose recipe names neither owner nor label, so that the refusal of an open row is still asked. */
-    val labels = registry.resolveSibling("app-labels.tsv").let { table ->
-        AppLabels.parse(planner.registry, Files.readString(table).lines().joinToString("\n") { row ->
-            if (row.split('\t').first() in planner.registry.profiles.values.filter { it.recipe in setOf("hb", "play6") }.map { it.id }) row.substringBeforeLast('\t') + "\t-" else row
-        })
-    }
+    /** The labels without a word for each pair whose recipe names neither owner nor label, so that the refusal of an open row is still asked. */
+    val labels = AppLabels { if (it.profile.recipe in setOf("hb", "play6")) null else AppLabels.SYSTEM_FILE }
 }
 
 /**

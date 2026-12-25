@@ -45,7 +45,7 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
         val sums = Files.readAllLines(fixtures.resolve("MANIFEST.txt")).mapNotNull { Regex("([0-9a-f]{64}) {2}(base[.]\\w+)").matchEntire(it)?.destructured }.associate { (sum, name) -> name to sum }
         check(sums == mapOf("base.img" to digest(image), "base.tsv" to digest(fixtures.resolve("base.tsv")))) { "the base differs from its manifest" }
 
-        for (name in listOf("registry.toml", "app-operations.tsv", "revisions.tsv", "app-labels.tsv")) Files.copy(source.resolve("image-plan/$name"), module.resolve(name))
+        for (name in listOf("registry.toml", "app-operations.tsv", "revisions.tsv")) Files.copy(source.resolve("image-plan/$name"), module.resolve(name))
         copy(source.resolve("image-plan/published"), module.resolve("published"))
         for (name in listOf("restored-bases.tsv", "reviews.tsv")) Files.writeString(module.resolve(name), Files.readAllLines(source.resolve("image-plan/$name")).first() + "\n")
         records(fixtures.resolve("base.tsv"))

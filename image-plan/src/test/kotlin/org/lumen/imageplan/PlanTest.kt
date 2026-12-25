@@ -7,71 +7,48 @@ import org.lumen.tracks.imageanswers.RecordVersion
 
 internal fun Planner.liveChecks() {
     val rows = registry.matrix()
-    policy.refused(rows).let { refused -> check(refused.isEmpty()) { "revisions.tsv refuses ${refused.map { (pair, row) -> "${pair.profile.id}-${pair.stock} by its row ${row.version}" }}" } }
-    check(rows.map { policy.review(it.profile, it.profile.id, it.stock).verdict }.toSet() == Verdict.entries.toSet() - Verdict.REFUSE)
+    policy.refused(rows).let { refused -> check(refused.isEmpty()) { "revisions.tsv opens nothing for ${refused.keys.map { "${it.profile.id}-${it.stock}" }}" } }
+    check(rows.map { policy.review(it.profile, it.profile.id, it.stock) }.toSet() == Verdict.entries.toSet() - Verdict.REFUSE)
     val owners = registry.profiles.values.flatMap { p -> p.members.map { it to p } }.toMap()
-    val off = LivePolicy(policy.rows, mapOf(131 to false, 164 to false))
-    val firstOnly = LivePolicy(policy.rows, mapOf(131 to true, 164 to false))
-    val secondOnly = LivePolicy(policy.rows, mapOf(131 to false, 164 to true))
-    val reordered = LivePolicy(policy.rows.sortedBy { it.version != "ANY" }, mapOf(131 to true, 164 to true))
-    check(policy.rows.count { it.switch != 0 } == 3)
+    val reordered = LivePolicy(policy.rows.reversed())
     for (r in policy.rows) {
         val p = owners.getValue(r.member)
-        val version = if (r.version == "ANY") "v0.0.0" else r.version
-        val expect = Finding(r.outcome ?: Verdict.LIVE, r.source)
-        check(policy.review(p, r.member, version) == expect)
-        check(reordered.review(p, r.member, version) == expect)
-        check(off.review(p, r.member, version) == Finding(r.outcome ?: Verdict.DRY, r.source))
-        for ((key, single) in listOf(131 to firstOnly, 164 to secondOnly)) {
-            val verdict = r.outcome ?: if (r.switch == key) Verdict.LIVE else Verdict.DRY
-            check(single.review(p, r.member, version) == Finding(verdict, r.source))
-        }
-        if (r.version == "ANY") for (bad in listOf("", "v", "v1.2", "vv6.17.12", "V0.0.0")) {
-            check(policy.review(p, r.member, bad).verdict == Verdict.REFUSE)
-        }
-        check(policy.review(p, "unknown", version).verdict == Verdict.REFUSE)
+        for (one in listOf(policy, reordered)) check(one.review(p, r.member, r.version) == r.verdict && one.review(p, r.member, "v${r.version}") == r.verdict)
+        // A stock that nobody has decided about is refused.
+        for (other in listOf("", "v", "v1.2", "vv6.17.12", "v0.0.0", "V0.0.0", "ANY")) check(policy.review(p, r.member, other) == Verdict.REFUSE)
+        check(policy.review(p, "unknown", r.version) == Verdict.REFUSE)
     }
     val hb = owners.getValue("g0130")
     for (member in listOf("g0118", "g0148")) {
         check(owners.getValue(member) == hb)
-        check(policy.review(hb, member, "v6.17.12").verdict == Verdict.LIVE)
-        check(policy.review(hb, member, "v6.16.24").verdict == Verdict.REFUSE)
-        check(policy.review(owners.getValue("g0082"), member, "v6.17.12").verdict == Verdict.REFUSE)
+        check(policy.review(hb, member, "v6.17.12") == Verdict.LIVE)
+        check(policy.review(hb, member, "v6.16.24") == Verdict.REFUSE)
+        check(policy.review(owners.getValue("g0082"), member, "v6.17.12") == Verdict.REFUSE)
     }
-    check(policy.review(hb, hb.id, "v6.16.24").verdict == Verdict.LIVE)
-    check(policy.review(owners.getValue("g0082"), "g0082", "SPECIAL_REFUSAL") == Finding(Verdict.REFUSE, 224))
+    check(policy.review(hb, hb.id, "v6.16.24") == Verdict.LIVE)
     // The two devices that DeviceProof knows, and which of their stocks were only tried. The suites about packaging ask this rule of the teaching tables alone.
     for ((model, stock, verdict) in listOf(Triple("g0082", "v6.15.58", Verdict.LIVE), Triple("g0082", "v6.15.19", Verdict.DRY), Triple("g0171", "v1.2.11", Verdict.LIVE),
-        Triple("g0171", "v1.1.78", Verdict.DRY), Triple("g0171", "v1.1.66", Verdict.DRY))) check(policy.review(owners.getValue(model), model, stock).verdict == verdict) { "$model $stock" }
+        Triple("g0171", "v1.1.78", Verdict.DRY), Triple("g0171", "v1.1.66", Verdict.DRY))) check(policy.review(owners.getValue(model), model, stock) == verdict) { "$model $stock" }
     for (m in listOf("g0104", "g0109", "g0110", "g0058")) {
         val p = owners.getValue(m)
-        check(p.versions.all { policy.review(p, m, it).verdict == Verdict.EXPLICIT_REFUSAL })
+        check(p.versions.all { policy.review(p, m, it) == Verdict.EXPLICIT_REFUSAL })
     }
     for (m in listOf("g0147", "g0153", "kd11cn")) {
         val p = owners.getValue(m)
-        check(p.versions.all { policy.review(p, m, it).verdict == Verdict.NO_PROFILE })
+        check(p.versions.all { policy.review(p, m, it) == Verdict.NO_PROFILE })
     }
-    rejects("conflicting revision") { LivePolicy(policy.rows + policy.rows.first().copy(source = 9999), emptyMap()) }
-    rejects("missing refusal") { LivePolicy(policy.rows.filterNot { it.version == "ANY" }, emptyMap()) }
-    rejects("unknown switch") { LivePolicy(policy.rows, emptyMap()) }
-    // The same from the table, with the line of the row that is wrong. The header is the first one.
-    val table = policy.rows.map { listOf(it.profile, it.member, it.version, it.outcome?.name ?: "CONDITIONAL", "${it.source}", "${it.switch}") }
-    fun parsed(all: List<List<String>>) = LivePolicy.parse((listOf(listOf("header")) + all).joinToString("") { it.joinToString("\t", postfix = "\n") })
+    rejects("conflicting revision") { LivePolicy(policy.rows + policy.rows.first().copy(verdict = Verdict.REFUSE)) }
+    rejects("no rules") { LivePolicy(emptyList()) }
+    // The same from the table, with the line of the row that is wrong. A note and the header are the first ones.
+    val table = policy.rows.map { listOf(it.profile, it.member, it.version, it.verdict.name) }
+    fun parsed(all: List<List<String>>) = LivePolicy.parse((listOf(listOf("# a note"), listOf("header")) + all).joinToString("") { it.joinToString("\t", postfix = "\n") })
     check(parsed(table).rows == policy.rows)
     fun refused(line: Int, reason: String, all: List<List<String>>) = rejects("revisions.tsv line $line: $reason") { parsed(all) }
-    fun cell(line: Int, column: Int, value: String) = table.mapIndexed { index, row -> if (index + 2 == line) row.mapIndexed { at, cell -> if (at == column) value else cell } else row }
-    refused(3, "6 cells are needed", table.mapIndexed { index, row -> if (index == 1) row.drop(1) else row })
-    refused(3, "unknown verdict LIV", cell(3, 3, "LIV"))
-    refused(4, "unknown number x", cell(4, 4, "x"))
-    refused(4, "unknown number ", cell(4, 5, ""))
-    refused(3, "unknown switch", cell(3, 5, "7"))
-    refused(table.size + 2, "ambiguous rule source", table + listOf(table[0]))
-    refused(table.size + 2, "conflicting revision", table + listOf(table[0].toMutableList().also { it[4] = "9999" }))
-    val any = policy.rows.indexOfFirst { it.version == "ANY" }
-    refused(any + 2, "missing refusal", cell(any + 2, 3, "DRY"))
-    // Without the row for any stock it is the last one of its member.
-    val last = policy.rows.indexOfLast { it.member == policy.rows[any].member && it.version != "ANY" }
-    refused((if (last > any) last - 1 else last) + 2, "missing refusal", table.filterIndexed { index, _ -> index != any })
+    fun cell(line: Int, column: Int, value: String) = table.mapIndexed { index, row -> if (index + 3 == line) row.mapIndexed { at, cell -> if (at == column) value else cell } else row }
+    refused(4, "4 cells are needed", table.mapIndexed { index, row -> if (index == 1) row.drop(1) else row })
+    for (word in listOf("LIV", "EXPLICIT_REFUSAL", "NO_PROFILE")) refused(4, "unknown verdict $word", cell(4, 3, word))
+    for (version in listOf("ANY", "v1.6.52", "1.6", "")) refused(5, "$version is no version", cell(5, 2, version))
+    refused(table.size + 3, "conflicting revision", table + listOf(table[0].dropLast(1) + "REFUSE"))
 }
 
 internal fun Planner.architectureChecks() {
@@ -99,12 +76,12 @@ internal fun Planner.componentChecks() {
     val common = profiles.getValue("g0171").capabilities.component
     val dangbei = profiles.getValue("g0153")
     check(dangbei.hardware.brand == "dangbei" && dangbei.hardware.vendor == "xgimi")
-    check(dangbei.origins["projector"] == "layer_mt9681" && dangbei.origins["deviceApps"] == "model_g0153")
+    check(dangbei.parts.projector == ProjectorCase.MT)
     check(common == dangbei.capabilities.component && profiles.getValue("kd11cn").capabilities.component != common)
     val prior = registry.matrix().map { plan(it.profile.id, it.stock, StoreState(3, 1, setOf("prior"))) }
     val next = replanComponent(prior, common, 2)
     val changed = prior.zip(next).filter { (old, new) ->
-        check(old.finding == new.finding && old.declaration == new.declaration && old.store == new.store)
+        check(old.verdict == new.verdict && old.declaration == new.declaration && old.store == new.store)
         check(old.events.filterNot { it.action == "component" } == new.events.filterNot { it.action == "component" })
         val dependent = old.declaration.profile.capabilities.component == common
         if (dependent) check(new.events.single { it.action == "component" }.output == "2")
@@ -175,7 +152,7 @@ internal fun Planner.storeChecks() {
             for (rights in listOf(emptySet(), setOf("prior"))) {
                 val state = StoreState(format, installed, rights)
                 val after = plan(r.profile.id, r.stock, state)
-                check(after.events == original.events && after.store == state && after.finding == original.finding)
+                check(after.events == original.events && after.store == state && after.verdict == original.verdict)
                 val p = r.profile
                 val own = setOf(p.id)
                 val primary = setOf(p.capabilities.abi.primary)
@@ -249,7 +226,7 @@ internal fun Planner.operationChecks() {
 internal fun sisters(input: Path): Planner {
     val registry = Files.readString(input)
     val tables = registry.trimEnd('\n').split("\n\n").filter { it.startsWith("[model_") }.joinToString("") { table ->
-        table.lines().filterNot { it.startsWith("versionCode = ") }.joinToString("\n", "\n", "\n") { line ->
+        table.lines().filterNot { it == "versionCode = '${VersionCode.ORDERED_LATE}'" }.joinToString("\n", "\n", "\n") { line ->
             val (key, value) = line.substringBefore(" = ") to line.substringAfter(" = ").trim('\'')
             when {
                 line.startsWith('[') -> line.replace("]", "s]")
@@ -259,12 +236,9 @@ internal fun sisters(input: Path): Planner {
             }
         }
     }
-    val revisions = Files.readString(input.resolveSibling("revisions.tsv")).trimEnd('\n')
-    val rules = revisions.lines().drop(1).joinToString("\n") { row ->
-        val (owner, member, version, verdict, source) = row.split('\t')
-        listOf("${owner}s", "${member}s", version, if (verdict == "CONDITIONAL") "DRY" else verdict, "${source.toInt() + 100_000}", "0").joinToString("\t")
-    }
-    return Planner.parse(registry + tables, "$revisions\n$rules\n", Files.readString(input.resolveSibling("app-operations.tsv")))
+    val revisions = Files.readString(input.resolveSibling("revisions.tsv"))
+    val rules = LivePolicy.parse(revisions).rows.joinToString("") { "${it.profile}s\t${it.member}s\t${it.version}\t${it.verdict}\n" }
+    return Planner.parse(registry + tables, revisions + rules, Files.readString(input.resolveSibling("app-operations.tsv")))
 }
 
 /** This registry with [old] changed in its [table]. A model that says the same in a table of its own changes nothing here. */
@@ -276,33 +250,25 @@ internal fun String.planted(table: String, old: String, new: String): String {
     return replaceRange(from, end, own.replace(old, new))
 }
 
+/** The rows of one [table]. */
+private fun String.table(table: String): List<String> = substringAfter("[$table]\n").substringBefore("\n[").lines()
+
 /** What code used to ask by the name of a model is a word of the registry. Each word that is wrong or gone is refused when it is read. */
 internal fun registryFactChecks(text: String, teaching: String) {
     fun refused(reason: String, table: String, old: String, new: String, by: String = text) = rejects(reason) { Registry.parse(by.planted(table, old, new)) }
-    // No single word lifts a hold, and a held model has more marks.
-    fun decided(model: String, old: String, by: String = text) = Registry.parse(by.planted("model_$model", old, "")).profiles.getValue(model).decision
-    check(decided("held000", "boundary = 'HOLD'\n", teaching) == Decision.HOLD && decided("other000", "boundary = 'NEVER_PUBLISHED'\n", teaching) == Decision.NEVER_PUBLISHED)
-    refused("unsafe beta policy", "model_held000", "boundary = 'HOLD'", "boundary = 'LIVE_ONLY'", teaching)
-    refused("unsafe beta policy", "model_held000", "beta = 'HOLD'", "beta = 'REVIEW_ONLY'", teaching)
-    rejects("unknown image policy") { Registry.parse(teaching.planted("model_held000", "boundary = 'HOLD'\n", "").planted("model_held000", "beta = 'HOLD'", "beta = 'REVIEW_ONLY'")) }
-    refused("unsafe beta policy", "model_other000", "beta = 'DENY_BETA'", "beta = 'REVIEW_ONLY'", teaching)
-    refused("unsafe beta policy", "model_kd11cn", "boundary = 'LIVE_ONLY'", "boundary = 'NEVER_PUBLISHED'")
-    refused("unsafe beta policy", "model_g0058", "boundary = 'OUTSIDE_WAVE'", "boundary = 'OPEN'")
-    refused("unexpected device list", "model_g0058", "boundary = 'OUTSIDE_WAVE'", "boundary = 'OUTSIDE_WAVE'\ndeviceApps = 'LumenHome'")
-    refused("unknown boundary", "model_g0153", "boundary = 'LIVE_ONLY'", "boundary = 'LIVE'")
-    refused("inherited policy", "layer_rs30_flagship", "line = ", "boundary = 'HOLD'\nline = ")
-    check(decided("g0153", "boundary = 'LIVE_ONLY'\n") == Decision.OPEN) // beta does not know it: the digest of the registry does
+    // One word is the decision, and it is always there. A held model has more marks, so the word alone does not lift a hold.
+    for ((model, by) in listOf("g0153" to text, "g0058" to text, "held000" to teaching, "other000" to teaching)) by.lines().first { it in Decision.entries.map { one -> "decision = '$one'" } && it in by.table("model_$model") }.let { own ->
+        refused("missing field", "model_$model", "$own\n", "", by)
+    }
+    refused("unknown decision", "model_g0153", "decision = 'LIVE_ONLY'", "decision = 'LIVE'")
+    refused("unknown image policy", "model_held000", "decision = 'HOLD'", "decision = 'OPEN'", teaching)
+    refused("hold contract", "model_g0171", "decision = 'LIVE_ONLY'", "decision = 'HOLD'", teaching)
     // A build of the Projector that nobody has, one for another vendor interface, or none.
-    refused("unknown Projector build", "layer_gmpf_hidl_312", "projector = 'rs20-312'", "projector = 'rs20-399'")
+    refused("unknown Projector build", "model_g0063", "projector = 'rs20-312'", "projector = 'rs20-399'")
     refused("Projector build for another vendor interface", "model_kd11cn", "projector = 'kd11cn'", "projector = 'mt9681'")
     refused("no Projector build named, or one without its app", "model_g0082", "projector = 'g0082'\n", "")
-    refused("empty selection or unused layer", "recipe_play6", "[recipe_play6]\n", "[recipe_next]\nversionCode = 'ORDERED'\n[recipe_play6]\n")
-    // The recipe has the rule of the number, and only a model has a history.
-    refused("unknown version rule", "recipe_play6", "versionCode = 'UNMARKED'", "versionCode = 'NONE'")
-    refused("the history of a model in its recipe", "recipe_play6", "versionCode = 'UNMARKED'", "versionCode = 'ORDERED_LATE'")
-    refused("another version rule than the one of the recipe", "model_g0082", "versionCode = 'ORDERED_LATE'", "versionCode = 'UNMARKED'")
-    refused("another version rule than the one of the recipe", "model_g0058", "projector = 'g0058'", "projector = 'g0058'\nversionCode = 'ORDERED_LATE'")
-    refused("inherited policy", "layer_z9x", "line = 'z9x'", "line = 'z9x'\nversionCode = 'ORDERED_LATE'")
+    // Whether the rule is the one of the texts of the recipe is asked by the contract of the layer.
+    refused("unknown version rule", "model_g0058", "versionCode = 'UNMARKED'", "versionCode = 'NONE'")
     // A model of a brand that is new here needs its table and nothing else.
     val other = """
         [model_ab7x2]
@@ -317,12 +283,11 @@ internal fun registryFactChecks(text: String, teaching: String) {
         flow = 'live'
         engine = 'none'
         buildApps = 'LumenProjector LumenHome LumenStore'
-        deviceApps = 'LumenHome'
         stock = '4.0.1.17'
         members = 'ab7x2 ab7x3'
         recipe = 'rs20'
         revision = 'unmapped'
-        beta = 'REVIEW_ONLY'
+        decision = 'OPEN'
         projector = 'rs20-312'
     """.trimIndent() + "\n"
     val more = Registry.parse(text + "\n" + other)
@@ -367,7 +332,7 @@ internal fun candidateChecks(text: String, teaching: String) {
     val sound = text.allowing("g0111", exact)
     rejects("invalid value type") { Registry.parse(sound.replace("['$exact']", "'$exact'")) }
     rejects("unknown or duplicate field") { Registry.parse(sound.replace("candidates = ['$exact']\n", "candidates = ['$exact']\ncandidates = ['$exact']\n")) }
-    for (table in listOf("layer_x50_ultra", "recipe_play6", "excluded")) rejects("inherited policy") { Registry.parse(text.allowing().planted(table, "[$table]\n", "[$table]\ncandidates = ['$exact']\n")) }
+    rejects("invalid table") { Registry.parse(text.allowing().planted("excluded", "[excluded]\n", "[excluded]\ncandidates = ['$exact']\n")) }
 }
 
 /**

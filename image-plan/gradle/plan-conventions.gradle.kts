@@ -237,7 +237,7 @@ class PlanConventions @Inject constructor(private val listener: BuildEventsListe
         book.apart("planCases", "The gate is the lane planTest.", "planTest", "org.lumen.imageplan.RegistryTestKt")
         tasks.register<SuiteRun>("planCases") {
             group = "verification"
-            description = "Check registry inheritance, ordered lists, and admission boundaries, without JUnit (-PplanCasesCase=id,id)."
+            description = "Check the form of the registry, its models and what each of them is allowed, without JUnit (-PplanCasesCase=id,id)."
             dependsOn(compileTests)
             val selection = providers.gradleProperty("planCasesCase").orElse("all")
             requirePlannerInputs()

@@ -102,10 +102,9 @@ private fun firstEntry() {
         revision = 'fixture'
         members = 'g9999'
         recipe = 'fixture'
-        beta = 'REVIEW_ONLY'
+        decision = 'OPEN'
         stock = 'v1.2.3'
         buildApps = 'Fixture'
-        deviceApps = 'Fixture'
     """.trimIndent())
     val starts = LiveStarts.parse("${LiveStarts.HEAD}\n${target.model}\t${target.stock}\tcatalog 1, 1.0.0-beta1\n", fixture)
     check(selectLatestBeta(fixture, starts, target, emptyList()) == null)

@@ -1,0 +1,262 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.imageplan.profile
+
+import org.lumen.imageplan.Decision
+import org.lumen.imageplan.LivePolicy
+import org.lumen.imageplan.Registry
+import org.lumen.imageplan.Toml
+import org.lumen.imageplan.TomlException
+import org.lumen.imageplan.TomlValue
+import org.lumen.imageplan.Verdict
+import org.lumen.imageplan.VersionCode
+import org.lumen.imageplan.systemlayer.LayerFact
+import org.lumen.imageplan.systemlayer.LayerFacts
+import org.lumen.tracks.gateproof.GateReceipt
+
+// A small tree in memory: two models of one line, one that is only started live, and one without an image. No model, code or certificate of it is real.
+
+private const val ONE = "devices/one001/model.toml"
+private const val TWO = "devices/two001/model.toml"
+private const val LIVE = "devices/live001/model.toml"
+private const val LINE = "vendors/v/lines/near/near.toml"
+private const val VENDOR = "vendors/v/v.toml"
+private const val PACKAGES = "image-plan/apps/packages.tsv"
+private fun codes(all: String) = "#!/bin/sh\nMODELS=\" $all \"\necho\n"
+
+private val tree = mapOf(
+    ONE to """
+        extends = 'vendors/v/lines/near'
+        [facts]
+        slug = 'first'
+        [device]
+        name = 'Neutral One'
+        models = 'ONE001 ONE002'
+        installer_id = 'one'
+        product = 'Product_one'
+        [image]
+        epoch = '7'
+        [installer]
+        profile = 'first'
+        [release]
+        decision = 'OPEN'
+        install = [   # each pair has its line
+            'ONE001 v1.0.1 live', 'ONE001 v1.0.2 dry',
+
+            # this code was never sold with the first stock
+            'ONE002 v1.0.1 refuse',
+            'ONE002 v1.0.2 live',
+        ]
+        starts = ['ONE002 v1.0.2 owner 01.02.2026, a neutral note', 'ONE001 v1.0.1 catalog 1, 1.0.0-beta1']
+        candidates = ['v1.0.1 1.0.1-beta1 10-NEUTRAL', 'v1.0.2 1.0.1-beta1 10-NEUTRAL']
+    """,
+    TWO to """
+        extends = 'vendors/v/lines/near'
+        [facts]
+        slug = 'second'
+        [device]
+        name = 'Neutral Two'
+        models = 'TWO001'
+        brand = 'other'
+        installer_id = '{codename}'
+        vendor_firmware = 'v2.0.0'
+        ota_engine = 'none'
+        [image]
+        flags = 'pub'
+        'word.OTADEV' = ''
+        [release]
+        decision = 'OUTSIDE_WAVE'
+        install = ['TWO001 v2.0.0 refuse']
+    """,
+    LIVE to """
+        extends = 'vendors/v'
+        [device]
+        name = 'Neutral Live'
+        models = 'LIVE001'
+        installer_id = 'live'
+        platform = 'soc2'
+        abi = 'arm32'
+        image_fs = 'erofs'
+        hal_family = 'jmgo-hidl'
+        hal_transport = 'hidl'
+        slots = 'ab-virtual'
+        install_flow = 'live'
+        ota_engine = 'none'
+        vendor_firmware = '1.1.1.1'
+        apps = 'LumenHome LumenProjector'
+        [image]
+        recipe = 'x50'
+        base = 'arm32'
+        projector = 'kd11cn'
+        version_code = 'UNMARKED'
+        test_apps = 'LumenHome'
+        [capabilities]
+        eye_card = 'lumen'
+        edid_bridge = 'no'
+        [release]
+        decision = 'LIVE_ONLY'
+    """,
+    "devices/none001/model.toml" to "extends = 'vendors/v'\n[device]\nmodels = 'NONE001'\nimage = 'none'\n",
+    "devices/notes/model.toml" to "[facts]\na = 'b'\n",
+    LINE to """
+        extends = 'vendors/v/hal-tables/bare'
+        [device]
+        family = 'neutral_family'
+        platform = 'soc1'
+        abi = 'arm64'
+        image_fs = 'erofs'
+        hal_family = 'hidl-gmpf'
+        hal_transport = 'hidl'
+        slots = 'ab-virtual'
+        install_flow = 'z9x-usb'
+        ota_engine = 'update_engine'
+        vendor_firmware = 'v1.0.1 v1.0.2'
+        apps = 'LumenProjector LumenHome'
+        [image]
+        recipe = 'rs20'
+        base = 'arm64'
+        projector = 'rs20-312'
+        flags = 'pub ota'
+        tag = '{TAGP}-{v}'
+        epoch = '{bidepoch}'
+        'word.TAGP' = '{slug}'
+        'word.OTADEV' = '{id}'
+        'word.MPROPF' = 'devices/{codename}/image/{codename}_{code}.txt'
+    """,
+    "vendors/v/hal-tables/bare/bare.toml" to "extends = 'vendors/v'\n[cast]\nmirror_4k = '1'\n[capabilities]\nedid_bridge = 'yes'\n",
+    VENDOR to "[device]\nvendor = 'v'\n[capabilities]\nhdmi_receiver = 'yes'\neye_card = 'vendor'\n",
+    Capability.HDMI_RECEIVER.script to codes("ONE001 ONE002 TWO001 LIVE001"),
+    Capability.EYE_CARD.script to "case x in\n  LIVE001) OWN=1 ;;\n  *) OWN=0 ;;\nesac\n",
+    Capability.EDID_BRIDGE.script to codes("ONE001 ONE002 TWO001"),
+    PACKAGES to "key\tapp\tmodel\nHome\tLumenHome\tone001\nProjector-gone\tLumenProjector\tgone\nAirPlay\tLumenAirPlay\t-\n",
+).mapValues { (name, text) -> if (name.endsWith(".toml")) text.trimIndent() + "\n" else text }
+
+private fun read(vararg change: Pair<String, String?>): (String) -> String? = (tree + change).let { all -> { name: String -> all[name] } }
+private fun model(id: String, vararg change: Pair<String, String?>) = ModelTree(read(*change)).model(id)
+private fun tables(vararg change: Pair<String, String?>) = read(*change).let { read -> ModelTables(ModelTree(read), tree.keys.filter { it.startsWith("devices/") }.map { it.split('/')[1] } + "_none", read) }
+/** The file [name] with one text in the place of another one. */
+private fun edit(name: String, from: String, to: String): Pair<String, String> = tree.getValue(name).let { text -> check(text.split(from).size == 2) { "$from in $name" }; name to text.replace(from, to) }
+private fun refused(reason: String, action: () -> Unit) = runCatching(action).exceptionOrNull().let { check(it is IllegalArgumentException && it.message == reason) { "expected: $reason\ngot: $it" } }
+private fun same(found: Any?, wanted: Any?) = check(found == wanted) { "expected: $wanted\nfound: $found" }
+
+private val cases = linkedMapOf<String, () -> Unit>(
+    // The word of the nearest folder counts, for each key by itself.
+    "words" to {
+        val one = model("one001")
+        same(one.families.map { it.path }, listOf("vendors/v/lines/near", "vendors/v/hal-tables/bare", "vendors/v"))
+        same(listOf("name", "vendor", "abi", "family").map { one["device", it] }, listOf("Neutral One", "v", "arm64", "neutral_family"))
+        same(one.image("epoch") to one.origin("image", "epoch"), "7" to ONE)
+        same(one.image("recipe") to one.origin("image", "recipe"), "rs20" to LINE)
+        same(one["capabilities", "edid_bridge"], "yes")
+        // What a name in braces stands for is said by the model. Every other one is a word of the recipe.
+        same(listOf("word.TAGP", "word.OTADEV", "word.MPROPF", "tag").map(one::image), listOf("first", "one", "devices/one001/image/one001_ONE001.txt", "{TAGP}-{v}"))
+        val two = model("two001")
+        same(two["device", "installer_id"] to two.image("word.TAGP"), "two001" to "second")
+        // An empty word takes away what the family says, and a key that nobody has is none.
+        same(two.image("word.OTADEV") to two.image("mark"), null to null)
+        refused("$TWO: neither this file nor a family of it has [device] product") { two.need("device", "product") }
+        refused("$LINE: [image] budget has {product}, and two001 has no such word") { model("two001", edit(LINE, "base = 'arm64'", "base = 'arm64'\nbudget = '{product}'")).image("budget") }
+        same(model("two001", edit(TWO, "name = 'Neutral Two'", "name = { fact = 'slug', suffix = '-x' }"))["device", "name"], "second-x")
+        refused("$TWO: {fact=none} names no fact") { model("two001", edit(TWO, "name = 'Neutral Two'", "name = { fact = 'none' }"))["device", "name"] }
+        // The certificate is a file of the model and no copy of its digest.
+        val signed = model("one001", edit(ONE, "epoch = '7'", "epoch = '{platform_cert}'"), "devices/one001/certs/platform.x509.pem" to "-----BEGIN CERTIFICATE-----\nYWJj\n-----END CERTIFICATE-----\n")
+        same(signed.image("epoch"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+    },
+    "folders" to {
+        fun chain(from: String, to: String) = ModelTree(read(edit(LINE, from, to))).chain("devices/one001")
+        refused("$LINE: a circle through vendors/v/lines/near") { chain("vendors/v/hal-tables/bare", "vendors/v/lines/near") }
+        refused("$LINE: extends vendors/v/none, which has no none.toml") { chain("vendors/v/hal-tables/bare", "vendors/v/none") }
+        refused("$LINE: extends names one folder by its text") { chain("'vendors/v/hal-tables/bare'", "['vendors/v']") }
+        refused("devices/gone001: no model.toml") { model("gone001") }
+        // A folder with notes is no model, and one without an image is none for the tables.
+        same(tables().models.map { it.id }, listOf("live001", "one001", "two001"))
+        same(tables().problems(), emptyList<String>())
+    },
+    "arrays" to {
+        fun items(text: String) = Toml.parse("a = $text\nb = 'c'\n", "t").run { same(top["b"], TomlValue.Str("c")); (top["a"] as TomlValue.Strings).items }
+        same(items("[]") + items("[ ]") + items("['x', 'y',]"), listOf("x", "y"))
+        same(items("[   # why\n  'x',   # one\n\n  # none\n  'y'\n]   # done"), listOf("x", "y"))
+        for ((text, wrong) in listOf("['x'" to "an array is not closed", "['x' 'y']" to "expected ']'", "[\n 'x',\n y ]" to "expected '''")) {
+            val failure = runCatching { Toml.parse("a = $text\n", "t") }.exceptionOrNull()
+            check(failure is TomlException && failure.message.orEmpty().run { startsWith("t:1: ") && wrong in this }) { "$text: $failure" }
+        }
+    },
+    // What the owner decides about a model stands in its own file, and every pair of a code and a stock has its line.
+    "release" to {
+        val policy = ReleasePolicy.of(model("one001"))
+        same(policy.decision to policy.revision, Decision.OPEN to "first")
+        same(policy.install.map { (line, verdict) -> Triple(line.code, line.stock, verdict) }, listOf(Triple("ONE001", "v1.0.1", Verdict.LIVE), Triple("ONE001", "v1.0.2", Verdict.DRY), Triple("ONE002", "v1.0.1", Verdict.REFUSE), Triple("ONE002", "v1.0.2", Verdict.LIVE)))
+        same(listOf("two001", "live001").map { ReleasePolicy.of(model(it)).revision }, listOf("refused", "unmapped"))
+        fun wrong(file: String, what: String, from: String, to: String, changed: String = file) = refused("$file: [release] $what") { ReleasePolicy.of(model(file.split('/')[1].takeIf { file != LINE } ?: "two001", edit(changed, from, to))) }
+        wrong(LINE, "in a family. Every model has its own decisions", "[image]", "[release]\ndecision = 'OPEN'\n[image]")
+        // A new stock has to be decided about, whatever the family says about the ones before.
+        wrong(ONE, "install: no line for ONE001 v1.0.3", "'v1.0.1 v1.0.2'", "'v1.0.1 v1.0.2 v1.0.3'", LINE)
+        wrong(ONE, "install: no line for ONE003 v1.0.1", "'ONE001 ONE002'", "'ONE001 ONE002 ONE003'")
+        wrong(ONE, "install: ONE001 v1.0.1 is there twice", "'ONE001 v1.0.2 dry'", "'ONE001 v1.0.1 dry'")
+        wrong(ONE, "install: ONE001 v1.0.2 is live or dry or refuse, not open", "'ONE001 v1.0.2 dry'", "'ONE001 v1.0.2 open'")
+        wrong(ONE, "install: ONE001 v9.0.2 is no pair of this model", "'ONE001 v1.0.2 dry'", "'ONE001 v9.0.2 dry'")
+        wrong(ONE, "starts: TWO001 v1.0.1 is no pair of this model", "'ONE001 v1.0.1 catalog", "'TWO001 v1.0.1 catalog")
+        wrong(ONE, "install: \"ONE001 v1.0.2\" is no code, stock and word", "'ONE001 v1.0.2 dry'", "'ONE001 v1.0.2'")
+        wrong(ONE, "install: ONE001 v1.0.1 is open, and [installer] has no profile", "profile = 'first'", "status = 'none'")
+        wrong(LIVE, "install: this model is only started live, so there is nothing to install", "decision = 'LIVE_ONLY'", "decision = 'LIVE_ONLY'\ninstall = ['LIVE001 1.1.1.1 live']")
+        wrong(LIVE, "the model is only started live, and [installer] has the profile x", "[release]", "[installer]\nprofile = 'x'\n[release]")
+        wrong(TWO, "has no decision", "decision = 'OUTSIDE_WAVE'\n", "")
+        wrong(TWO, "has the unknown decision MAYBE", "OUTSIDE_WAVE", "MAYBE")
+        wrong(TWO, "has an unknown key beta", "decision = 'OUTSIDE_WAVE'", "decision = 'OUTSIDE_WAVE'\nbeta = 'yes'")
+    },
+    // A script that several models share does its work for a list of codes. Whoever is missing there would get a function that always refuses.
+    "capabilities" to {
+        fun problems(vararg change: Pair<String, String?>) = tables(*change).problems()
+        val (hdmi, eye, edid) = Capability.entries.map { it.script }
+        same(problems(edit(edid, "ONE002 ", "")), listOf("$edid does not name ONE002, and [capabilities] edid_bridge of one001 is 'yes' (vendors/v/hal-tables/bare/bare.toml)"))
+        same(problems(edit(TWO, "[release]", "[capabilities]\nedid_bridge = 'no'\n[release]")), listOf("$edid names TWO001, and [capabilities] edid_bridge of two001 is 'no' ($TWO)"))
+        same(problems(edit(edid, "TWO001", "TWO001 NONE001")), listOf("$edid names NONE001, which is no model with an image"))
+        same(problems(eye to "echo\n"), listOf("$eye has no list of model codes, or two. EYE_CARD in Capability.kt reads it: what has taken its place?"))
+        same(problems(edid to null), listOf("$edid is not there, and EDID_BRIDGE in Capability.kt reads its list of model codes"))
+        // The image of this model writes its code into the scripts itself.
+        same(problems(edit(LIVE, "'kd11cn'", "'kd11cn'\n'word.ADD_CODE' = '{code}'"), edit(eye, "LIVE001", "ONE009"), edit(hdmi, " LIVE001", "")), listOf("$eye names ONE009, which is no model with an image"))
+        same(problems(edit(LIVE, "eye_card = 'lumen'", "eye_card = 'lumen'\nteleport = 'yes'")), listOf("$LIVE: [capabilities] teleport, which no program asks for"))
+        refused("$LIVE: [capabilities] eye_card is one of lumen, vendor, none, not yes") { problems(edit(LIVE, "eye_card = 'lumen'", "eye_card = 'yes'")) }
+        refused("$LIVE: neither this file nor a family of it has [capabilities] edid_bridge") { problems(edit(LIVE, "edid_bridge = 'no'\n", "")) }
+    },
+    // The tables as their readers take them.
+    "tables" to {
+        val made = tables()
+        val registry = Registry.parse(made.registry())
+        same(registry.excluded to registry.profiles.keys.toList(), setOf("none001") to listOf("live001", "one001", "two001"))
+        registry.profiles.getValue("one001").run {
+            same(listOf(hardware.brand, hardware.vendor, hardware.line, hardware.family, recipe, routes.revision), listOf("v", "v", "near", "neutral_family", "rs20", "first"))
+            same(members to versions, listOf("one001", "one002") to listOf("v1.0.1", "v1.0.2"))
+            same(candidates.map { "${it.stock} ${it.version}" }, listOf("v1.0.1 1.0.1-beta1", "v1.0.2 1.0.1-beta1"))
+        }
+        registry.profiles.getValue("two001").run { same(listOf(hardware.brand, routes.engine, "$decision"), listOf("other", "none", "OUTSIDE_WAVE")) }
+        registry.profiles.getValue("live001").run { same(Triple(hardware.line, apps.test, parts.versionCode), Triple(null, listOf("LumenHome"), VersionCode.UNMARKED)) }
+        val policy = LivePolicy.parse(made.revisions())
+        same(policy.rows.map { "${it.profile} ${it.member} ${it.version} ${it.verdict}" }, listOf("first one001 1.0.1 LIVE", "first one001 1.0.2 DRY", "first one002 1.0.1 REFUSE", "first one002 1.0.2 LIVE"))
+        same(made.starts().lines().drop(1), listOf("model\tstock\tsource", "one001\tv1.0.1\tcatalog 1, 1.0.0-beta1", "one002\tv1.0.2\towner 01.02.2026, a neutral note", ""))
+        val layer = LayerFacts.read(LayerFacts.rows(made.layer())) { issue, model, key, _ -> error("$issue $model $key") }
+        same(layer.getValue("one001").run { listOf(this[LayerFact.RECIPE], this[LayerFact.BASE], this[LayerFact.TAG], this[LayerFact.EPOCH], this[LayerFact.UUID]) }, listOf("rs20", "arm64", "{TAGP}-{v}", "7", null))
+        same(layer.getValue("one001").flags to layer.getValue("two001").flags, setOf("ota", "pub") to setOf("pub"))
+        same(layer.getValue("two001").words, mapOf("TAGP" to "second", "MPROPF" to "devices/two001/image/two001_TWO001.txt"))
+        // Only the packages of the Projector follow from the models.
+        same(made.packages(tree.getValue(PACKAGES)), "key\tapp\tmodel\nHome\tLumenHome\tone001\n" + listOf("live001", "one001", "two001").joinToString("") { "Projector-$it\tLumenProjector\t$it\n" } + "AirPlay\tLumenAirPlay\t-\n")
+        same(made.packages(made.all().getValue(PACKAGES)), made.all().getValue(PACKAGES))
+        // A word that no table takes would be lost without a sound.
+        same(tables(edit(LINE, "base = 'arm64'", "base = 'arm64'\nbugdet = '1'\nflag = 'ota'\n'word.NOBODY' = '1'")).problems(), listOf("bugdet", "flag", "word.NOBODY").map { "$LINE: [image] has an unknown key $it" })
+        same(tables("devices/none001/model.toml" to tree.getValue("devices/none001/model.toml") + "[release]\ndecision = 'OPEN'\n").problems(), listOf("devices/none001/model.toml: [release] of a model without an image"))
+        val renamed = arrayOf(TWO to tree.getValue(TWO).replace("TWO001", "TWO002")) + listOf(Capability.HDMI_RECEIVER, Capability.EDID_BRIDGE).map { edit(it.script, "TWO001", "TWO002") }
+        same(tables(*renamed).problems(), listOf("$TWO: the folder of a model has the name of its first code in small letters"))
+    },
+)
+
+/** Arguments: the names of the cases, or all. */
+fun main(args: Array<String>) {
+    require(args.size == 1)
+    val asked = if (args[0] == "all") cases.keys else args[0].split(',').toSet().also { require(cases.keys.containsAll(it)) { "unknown case ${it - cases.keys}" } }
+    val passed = mutableListOf<String>()
+    for ((name, case) in cases) if (name in asked) {
+        try { case() } catch (wrong: Exception) { throw IllegalStateException("$name: ${wrong.message}", wrong) }
+        passed += name
+    }
+    println("MODEL TREE cases=${passed.size}, a neutral tree and no real model")
+    GateReceipt.asked()?.write(cases.keys, passed)
+}

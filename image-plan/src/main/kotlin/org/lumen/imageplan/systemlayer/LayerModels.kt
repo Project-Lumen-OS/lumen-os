@@ -24,10 +24,9 @@ internal data class LayerGround(val name: String, val image: String, val source:
 /**
  * What models.tsv says about one model. [words] have the names of [LayerTerm], [mark] is the comment line above its properties, [uuid] the template of the old
  * descriptor. It needs the [tag]. [contexts] is true if the labels, modes and owners of the files come from the contexts and the
- * rules of Android and not from the recipe. [own] are the words that stand in rows of its own and not only in those of the model that it is like.
- * [uffd] is whether the stock kernel has CONFIG_USERFAULTFD: yes, no, or [UNREAD] if nobody has seen its configuration.
+ * rules of Android and not from the recipe. [uffd] is whether the stock kernel has CONFIG_USERFAULTFD: yes, no, or [UNREAD] if nobody has seen its configuration.
  */
-internal class LayerModel(val id: String, val recipe: String, val base: LayerGround, val flags: Set<String>, val words: Map<String, String>, val mark: String?, val uuid: String?, val tag: String?, val epoch: String?, val budget: Long?, val contexts: Boolean, val own: Set<String> = emptySet(), val uffd: String? = null) {
+internal class LayerModel(val id: String, val recipe: String, val base: LayerGround, val flags: Set<String>, val words: Map<String, String>, val mark: String?, val uuid: String?, val tag: String?, val epoch: String?, val budget: Long?, val contexts: Boolean, val uffd: String? = null) {
     val facts: List<Pair<String, String>> = listOf("layer-plan" to LAYER_FORMAT, "model" to id, "recipe" to recipe, "base" to base.run { "$name\t$image\t$source" }) + flags.sorted().map { "flag" to it } + words.toSortedMap().map { "word.${it.key}" to it.value } +
         listOfNotNull(mark?.let { "mark" to it }, uuid?.let { "uuid" to it }, tag?.let { "tag" to it }, epoch?.let { "epoch" to it }, budget?.let { "budget" to "$it" }, if (contexts) "labels" to "contexts" else null)
 
@@ -52,7 +51,7 @@ internal class LayerModel(val id: String, val recipe: String, val base: LayerGro
 
 /** The keys of models.tsv beside the words, with the shape of a value. */
 internal enum class LayerFact(shape: String) {
-    /** First row of a model: every fact of an earlier one. */ LIKE(".+"), /** As the records of a pair can name them. */ RECIPE("[a-z][a-z0-9-]*"), BASE("[a-z][a-z0-9]{0,19}"), /** Of the stock kernel. */ UFFD("yes|no|${LayerModel.UNREAD}"), FLAG("[a-z][a-z0-9_]*"), MARK("# .+"), UUID(".+"), TAG(".+"),
+    /** As the records of a pair can name them. */ RECIPE("[a-z][a-z0-9-]*"), BASE("[a-z][a-z0-9]{0,19}"), /** Of the stock kernel. */ UFFD("yes|no|${LayerModel.UNREAD}"), FLAG("[a-z][a-z0-9_]*"), MARK("# .+"), UUID(".+"), TAG(".+"),
     EPOCH("[1-9][0-9]{0,11}|\\{[a-z]+}"), BUDGET("[1-9][0-9]{0,11}"), LABELS("recipe|contexts");
 
     val key = name.lowercase()
@@ -65,12 +64,10 @@ internal enum class LayerFact(shape: String) {
 }
 
 /** models.tsv as facts by model and key. Every module that reads the table reads it here. */
-internal class LayerFacts private constructor(private val all: Map<String, List<String>>, private val stated: Set<String>) {
+internal class LayerFacts private constructor(private val all: Map<String, List<String>>) {
     val flags: Set<String> get() = all[LayerFact.FLAG.key].orEmpty().toSet()
     /** By the name in the table. */
     val words: Map<String, String> get() = all.filterKeys { it.startsWith(LayerFact.WORD) }.entries.associate { it.key.removePrefix(LayerFact.WORD) to it.value.single() }
-    /** Those of the [words] that stand in rows of the model itself. */
-    val own: Set<String> get() = words.keys.filterTo(mutableSetOf()) { LayerFact.WORD + it in stated }
     operator fun get(fact: LayerFact): String? = all[fact.key]?.single()
     operator fun get(term: LayerTerm): String? = all[LayerFact.WORD + term.table]?.single()
 
@@ -89,7 +86,7 @@ internal class LayerFacts private constructor(private val all: Map<String, List<
         /** [refuse] gets the issue, the model and, if it is about one fact, its key and its value. */
         fun read(rows: List<List<String>>, refuse: (LayerIssue, String, String?, String?) -> Nothing): Map<String, LayerFacts> {
             rows.firstOrNull { it.size != header.size }?.let { refuse(LayerIssue.CELLS, it.first(), null, null) }
-            val models = linkedMapOf<String, Map<String, List<String>>>()
+            val models = linkedMapOf<String, LayerFacts>()
             for ((model, own) in rows.groupBy { it[0] }) {
                 if (!id.matches(model)) refuse(LayerIssue.VALUE, model, null, null)
                 if (rows.indexOfLast { it[0] == model } - rows.indexOfFirst { it[0] == model } >= own.size) refuse(LayerIssue.ROWS, model, null, null)
@@ -98,11 +95,10 @@ internal class LayerFacts private constructor(private val all: Map<String, List<
                     val fact = LayerFact.entries.singleOrNull { it.key == key }
                     val shape = if (fact != null) fact.shape else if (key.startsWith(LayerFact.WORD) && LayerTerm.fact(key.removePrefix(LayerFact.WORD)) != null) Regex(".+") else null
                     if (shape == null || !values.all(shape::matches) || fact == LayerFact.FLAG && values.any(LayerModel.tried::contains) || (if (fact == LayerFact.FLAG) values.distinct() else values.take(1)).size != values.size) refuse(LayerIssue.VALUE, model, key, values.first())
-                    if (fact == LayerFact.LIKE && (own.first()[1] != key || values.single() !in models)) refuse(LayerIssue.VALUE, model, key, values.single())
                 }
-                models[model] = facts[LayerFact.LIKE.key]?.let { models.getValue(it.single()) }.orEmpty() + (facts - LayerFact.LIKE.key)
+                models[model] = LayerFacts(facts)
             }
-            return models.mapValues { (model, facts) -> LayerFacts(facts, rows.filter { it[0] == model }.map { it[1] }.toSet()) }
+            return models
         }
     }
 }

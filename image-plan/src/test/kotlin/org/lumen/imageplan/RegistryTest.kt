@@ -42,24 +42,11 @@ private fun matrixCases(planner: Planner, teaching: Planner): Map<String, () -> 
             check(listOf("g0058", "kd11cn").all { registry.profiles.getValue(it).hardware.line == null })
         },
         "order" to {
-            val same = registry.profiles.filterValues { it.apps.build.sorted() == it.apps.device.sorted() }
-            // Only a decision makes the two lists differ in more than their order.
-            check(registry.profiles.filterValues { it.decision == Decision.HOLD || it.decision == Decision.OUTSIDE_WAVE }.keys == registry.profiles.keys - same.keys)
-            check("g0058" !in same)
-            check(registry.profiles.getValue("g0058").apps.device.isEmpty())
-            val swapped = same.filterValues { it.apps.build != it.apps.device }
-            check(swapped.keys.containsAll(setOf("g0100", "g0111", "h0061", "h0062", "h0063")))
-            check(swapped.values.map { it.origins["buildApps"] }.containsAll(setOf("layer_x50_ultra", "layer_titan")))
-            check(registry.profiles.getValue("g0082").apps.build.size == 16)
-            check(registry.profiles.getValue("g0171").apps.build.size == 16)
+            // The order of a model is the one of its file, and its packages are placed in it.
+            check(registry.profiles.getValue("g0111").apps.build.take(8) == "LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenSetup LumenTvInput LumenMiracast".split(' '))
+            check(listOf("g0082", "g0171").all { registry.profiles.getValue(it).apps.build.size == 16 })
             // A model that is only for Lumen Live and has no way of updates has neither the installer nor the updater.
-            check(registry.profiles.getValue("g0153").run { apps.build.size == 14 && apps.build == apps.device && routes.flow == "live" && routes.engine == "none" })
-            val hold = teaching.registry.profiles.getValue("held000")
-            check(hold.apps.build.size == 15 && hold.apps.device.size == 13)
-            check(hold.apps.build.filterNot { it == "LumenDsuInstall" || it == "LumenUpdater" } == hold.apps.device)
-            check(hold.routes.image == "none" && hold.routes.flow == "live" && hold.routes.engine == "none")
-            val plan = teaching.plan(hold.id, hold.versions.single())
-            check(plan.events.map { it.action } == listOf("select", "target", "component", "review", "store", "hold"))
+            check(registry.profiles.getValue("g0153").run { apps.build.size == 14 && "LumenDsuInstall" !in apps.build && "LumenUpdater" !in apps.build && routes.flow == "live" && routes.engine == "none" })
         },
         "limits" to {
             val rows = registry.matrix()
@@ -85,7 +72,7 @@ private fun matrixCases(planner: Planner, teaching: Planner): Map<String, () -> 
         "operations" to { planner.operationChecks() },
         "stock-ownership" to { planner.stockOwnershipRegression() },
         "brand-component" to { planner.brandComponentRegression() },
-        "hold-app-order" to { teaching.heldAppOrderRegression() },
+        "held-model" to { teaching.heldModelChecks() },
         "brand-boundary" to { registry.brandBoundaryChecks() },
         "shared-layout" to { planner.sharedLayoutChecks() },
         "layout-abi" to { planner.layoutAbiChecks(); planner.layoutAbiRegression() },
@@ -105,13 +92,15 @@ fun registryCases(input: Path): Map<String, () -> Unit> {
             matrix.getValue("beta").invoke()
             versionCodeTable(input.resolveSibling("contracts/version_codes.tsv"))
         },
-        "inheritance" to {
+        "registry-form" to {
             val words = Files.readString(teachingTables(input))
             registryFactChecks(Files.readString(input), words)
             candidateChecks(Files.readString(input), words)
             for ((name, case) in matrixCases(sisters(input), teaching)) runCatching(case).onFailure { throw IllegalStateException("$name wants to know every model by its name", it) }
             val base = """
-                [layer_base]
+                # a note
+                [model_g9999]
+                brand = 'test'
                 vendor = 'vendor'
                 platform = 'platform'
                 line = 'family'
@@ -122,39 +111,30 @@ fun registryCases(input: Path): Map<String, () -> Unit> {
                 slots = 'slots'
                 flow = 'live'
                 engine = 'none'
-                deviceApps = 'First Second'
+                stock = 'v1.2.3'
                 buildApps = 'Second First'
-                [model_g9999]
-                parent = 'layer_base'
-                brand = 'test'
-                revision = 'unmapped'
                 members = 'g9999'
                 recipe = 'test'
-                beta = 'REVIEW_ONLY'
-                stock = 'v1.2.3'
-                deviceApps = 'Third Second'
+                revision = 'unmapped'
+                decision = 'OPEN'
             """.trimIndent()
             val profile = Registry.parse(base).plan("g9999", "v1.2.3").profile
-            check(profile.hardware.family == null && profile.hardware.line == "family")
-            check(profile.apps == AppLists(listOf("Second", "First"), listOf("Third", "Second")))
-            check(profile.origins["deviceApps"] == "model_g9999" && profile.origins["buildApps"] == "layer_base")
-            rejects("missing layer") { Registry.parse(base.replace("'layer_base'", "'layer_other'")) }
-            rejects("inheritance cycle") { Registry.parse(base.replace("[layer_base]", "[layer_base]\nparent = 'layer_base'")) }
-            rejects("missing field") { Registry.parse(base.replace("fs = 'fs'", "")) }
-            rejects("invalid list") { Registry.parse(base.replace("Third Second", "Third Third")) }
+            check(profile.hardware.family == null && profile.hardware.line == "family" && profile.parts.versionCode == VersionCode.ORDERED && profile.beta == Beta.REVIEW_ONLY)
+            check(profile.apps == AppLists(listOf("Second", "First")) && profile.apps.placed(ImageVariant.PUBLIC) == profile.apps.build)
+            for (key in listOf("brand", "fs", "stock", "buildApps", "revision", "decision")) rejects("missing field") { Registry.parse(base.lines().filterNot { it.startsWith("$key = ") }.joinToString("\n")) }
+            rejects("invalid list") { Registry.parse(base.replace("Second First", "Second Second")) }
             rejects("invalid stock") { Registry.parse(base.replace("v1.2.3", "latest")) }
-            val tested = Registry.parse(base.replace("[layer_base]", "[layer_base]\ntestApps = 'First'")).plan("g9999", "v1.2.3").profile
+            val tested = Registry.parse("$base\ntestApps = 'First'").plan("g9999", "v1.2.3").profile
             check(tested.apps.placed(ImageVariant.PUBLIC) == listOf("Second") && tested.apps.placed(ImageVariant.TEST) == listOf("Second", "First"))
-            check(profile.apps.placed(ImageVariant.PUBLIC) == profile.apps.build && tested.origins["testApps"] == "layer_base")
-            rejects("unknown test app") { Registry.parse(base.replace("[layer_base]", "[layer_base]\ntestApps = 'Third'")) }
-            rejects("unknown or duplicate field") { Registry.parse(base + "\nstock = 'v1.0.0'") }
-            rejects("duplicate or malformed table") { Registry.parse(base + "\n[model_g9999]") }
-            rejects("empty selection or unused layer") { Registry.parse("") }
-            rejects("inherited policy") { Registry.parse(base.replace("[layer_base]", "[layer_base]\nbeta = 'HOLD'")) }
-            rejects("unsafe beta policy") { Registry.parse(words.replace("DENY_BETA", "REVIEW_ONLY")) }
+            rejects("unknown test app") { Registry.parse("$base\ntestApps = 'Third'") }
+            for (field in listOf("stock = 'v1.0.0'", "parent = 'layer_base'", "deviceApps = 'First'")) rejects("unknown or duplicate field") { Registry.parse("$base\n$field") }
+            rejects("duplicate or malformed table") { Registry.parse("$base\n[model_g9999]") }
+            // Every table is about one model and whole. What its families say is worked out before, see ModelTables.
+            for (table in listOf("layer_base", "recipe_play6")) rejects("invalid table") { Registry.parse("$base\n[$table]\nvendor = 'vendor'") }
+            rejects("empty selection") { Registry.parse("") }
+            rejects("unknown decision") { Registry.parse(base.replace("OPEN", "CLOSED")) }
             rejects("unknown target") { Registry.parse(base.replace("arm64", "cpu")) }
         },
-        "held-app-order" to { heldAppOrderChecks(teachingTables(input)) },
         "excluded-model-ingress" to { excludedModelIngressChecks(input) },
         "public-image" to { planner.publicImageChecks() }
     )

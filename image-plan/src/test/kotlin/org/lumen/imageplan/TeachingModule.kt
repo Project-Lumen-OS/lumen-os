@@ -16,7 +16,7 @@ internal const val PACKAGES = "packages.tsv"
 internal fun teachingModule(teaching: Path, parent: Path): Path {
     val module = Files.createTempDirectory(parent.toRealPath(), "teaching-")
     Files.copy(teaching.resolve(PACKAGES), module.resolve(PACKAGES))
-    for (name in listOf("registry.toml", Planner.TABLE, LivePolicy.TABLE, AppLabels.TABLE)) {
+    for (name in listOf("registry.toml", Planner.TABLE, LivePolicy.TABLE)) {
         val text = Files.readString(teaching.resolve(name))
         Files.writeString(module.resolve(name), text)
         StandIns.pins[HexFormat.of().formatHex(StandIns.real().digest(text.encodeToByteArray()))] = Reviewed.digests.getValue(name)
