@@ -35,7 +35,8 @@ lumen.classes("main", listOf("apps/LumenProjector/core/src", "apps/core/lumen-me
 
 // the picture modes and the menu rules of the gmpf families
 lumen.classes("main", listOf("gmpf", "hidl-gmpf", "aidl-gmpf").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") }, "org/lumen/projector/picture/PictureModes.java",
-    "org/lumen/projector/panel/HidlMenuRules.java", "org/lumen/projector/panel/HbMenuGates.java", "org/lumen/projector/panel/Play6MenuGates.java")
+    "org/lumen/projector/panel/HidlMenuRules.java", "org/lumen/projector/panel/HbMenuGates.java", "org/lumen/projector/panel/Play6MenuGates.java",
+    "org/lumen/menu/GeneralChoices.java", "org/lumen/menu/ElderColorRule.java")
 
 // the finished menu of every model and its recipe as it reads for it, as the packages get them
 val ofModels = layout.buildDirectory.dir("models")
