@@ -154,7 +154,7 @@ final class Z9xTests {
         Map<String, byte[]> tar = Blobs.untar(blobs);
         check(Arrays.equals(tar.get("system_ext/lib/libc2plugin_store.so"), s.files.get("system_ext/lib/libc2plugin_store.so")), "the stock c2 store, not the GSI copy");
         String man = new String(tar.get("MANIFEST"), StandardCharsets.US_ASCII);
-        check(man.startsWith("set=" + Revisions.Z9X_BLOBS_SET + "\n") && man.contains("stock_slot=_a\n") && man.contains("stock_system=") && man.contains("stock_table=12288:"), "MANIFEST " + man);
+        check(man.startsWith("set=" + Scenario.Z9X_SET + "\n") && man.contains("stock_slot=_a\n") && man.contains("stock_system=") && man.contains("stock_table=12288:"), "MANIFEST " + man);
         if (google) {
             byte[] g = viaTable(sup, nb.find("lumen_gapps_addon_b"), (int) p.gappsLayout.bytes());
             eq(Bin.hex(Bin.sha256(g)), p.gappsSha, "lumen_gapps_addon_b = the checked add-on");
@@ -176,23 +176,8 @@ final class Z9xTests {
     }
 
     static void all() throws Exception {
-        t("z9x: the table: LIVE on 6.15.58 and 6.15.62, DRY on 6.15.19, every other version refused", () -> {
-            eq(Revisions.live("z9x").toString(), "[G0082 6.15.58, G0082 6.15.62]", "LIVE rows (decision 2026-11-11)");
-            eq(Revisions.lookup("z9x", "G0082", "6.15.19").verdict, RevisionVerdict.DRY, "6.15.19 plan only");
-            for (String v : new String[] {"6.15.70", "6.16.24", ""}) eq(Revisions.lookup("z9x", "G0082", v).verdict, RevisionVerdict.REFUSE, "version '" + v + "'");
-            eq(Revisions.models("z9x").toString(), "[G0082]", "Z9X model codes");
-            check(Profile.of("G0082") == Profile.Z9X, "G0082 -> Z9X profile");
-            for (Revisions.Row r : Revisions.TABLE) {
-                if (!r.profile.equals("z9x")) continue;
-                check(r.label.equals("XGIMI Z9X") && !r.note.isBlank() && !r.note.contains(".md"), "row text " + r);
-                if (r.verdict != RevisionVerdict.REFUSE) {
-                    eq(r.product, "Product_dapeng", "stock product (getprop of the dumps) " + r);
-                    eq(r.blobsSet, Revisions.Z9X_BLOBS_SET, "blobs set " + r);
-                }
-            }
-        });
         t("z9x: profile data: vendor shared, product/system_ext dropped, the XGIMI set of the module copied where it differs", () -> {
-            Profile z = Profile.Z9X;
+            Profile z = Scenario.Z9X;
             eq(z.share.toString(), "[vendor]", "shared");
             eq(z.drop.toString(), "[product, system_ext, lumen_gapps_addon]", "dropped");
             eq(FwSet.of(FwModel.of(z.model), null).copy().toString(), "[boot, bootdata, dtbo, mboot, optee, owl, satf, tvconfig, tvservice, vbmeta_system, xgimiconfig, rom_emmc_boot]", "the XGIMI set, copied when different, the first stage last");
@@ -386,7 +371,7 @@ final class Z9xTests {
             refused(s, "image", "g0111");
             s.d.props.put("ro.lumen.device", "");
             s.d.props.put("ro.lumen.image_family", "x50");
-            refused(s, "image", "Z9X build");
+            refused(s, "image", "not the build of the XGIMI Z9X");
             s.d.props.put("ro.lumen.image_family", "z9x");
             s.d.props.remove("ro.product.cpu.abilist64");
             refused(s, "image", "32-bit");
@@ -394,8 +379,8 @@ final class Z9xTests {
         t("z9x: the HB boot HAL client (bootctl) refused", () -> { Scenario s = z9x("z9xhal"); s.d.halKind = "bootctl"; refused(s, "hal", "aidl"); });
         t("z9x: a blobs allow-list of another set refused", () -> {
             Scenario s = z9x("z9xset");
-            String al = new String(s.d.readFile(Profile.ALLOW_Z9X), StandardCharsets.US_ASCII).replace("set=" + Revisions.Z9X_BLOBS_SET, "set=z9x-other");
-            s.put(Profile.ALLOW_Z9X, al.getBytes(StandardCharsets.US_ASCII));
+            String al = new String(s.d.readFile(Profile.ALLOW_SHARED), StandardCharsets.US_ASCII).replace("set=" + Scenario.Z9X_SET, "set=z9x-other");
+            s.put(Profile.ALLOW_SHARED, al.getBytes(StandardCharsets.US_ASCII));
             refused(s, "blobs", "z9x-other");
         });
         t("z9x: the GSI's own c2 store is never taken when the stock one is missing", () -> {
@@ -592,8 +577,8 @@ final class Z9xTests {
             sp.fresh.put("system", 998490112L);   // the Z9X quick panel D try (lumen-1.0.9-qpdd, system_dsu.img with its footer)
             sp.fresh.put("lumen_blobs", 4L << 20);
             sp.fresh.put("lumen_gapps_addon", gapps);
-            sp.share.addAll(Profile.Z9X.share);
-            sp.drop.addAll(Profile.Z9X.drop);
+            sp.share.addAll(Scenario.Z9X.share);
+            sp.drop.addAll(Scenario.Z9X.drop);
             sp.drop.remove("lumen_gapps_addon");
             Lp.Plan lp = Lp.planInactive(head, sp);
             long used = lp.placed.get("system_b").bytes() + lp.placed.get("lumen_blobs_b").bytes() + lp.placed.get("lumen_gapps_addon_b").bytes();
@@ -616,7 +601,7 @@ final class Z9xTests {
         byte[] sup = s.superBytes();
         Lp.Metadata nb = Lp.readSlot(sup, 1, false);
         Files.write(new File(o, "lumen_blobs_b.img").toPath(), viaTable(sup, nb.find("lumen_blobs_b"), 4 << 20));
-        Files.write(new File(o, "allow.txt").toPath(), s.d.readFile(Profile.ALLOW_Z9X));
+        Files.write(new File(o, "allow.txt").toPath(), s.d.readFile(Profile.ALLOW_SHARED));
         Map<String, byte[]> f = new LinkedHashMap<>(s.files);
         File fd = new File(o, "files");
         for (Map.Entry<String, byte[]> e : f.entrySet()) {

@@ -373,9 +373,9 @@ final class OtaTests {
             Lp.Spec big = new Lp.Spec();
             big.sourceSuffix = "_b"; big.targetSuffix = "_a";
             big.fresh.put(Profile.SYSTEM, 3000L << 20);
-            big.fresh.put(Profile.BLOBS, (long) Profile.Z9X.blobsSize);
-            big.share.addAll(Profile.Z9X.share);
-            big.drop.addAll(Profile.Z9X.drop);
+            big.fresh.put(Profile.BLOBS, (long) Scenario.Z9X.blobsSize);
+            big.share.addAll(Scenario.Z9X.share);
+            big.drop.addAll(Scenario.Z9X.drop);
             for (Lp.Partition c : m.parts) if (c.name.endsWith("-cow")) big.staleCow.add(c.name);
             String why = null;
             try { Lp.planInactive(head, big); } catch (Lp.LpException x) { why = x.getMessage(); }

@@ -272,8 +272,8 @@ final class CowClearTests {
         sp.sourceSuffix = s; sp.targetSuffix = t;
         sp.fresh.put(Profile.SYSTEM, Z9X_IMAGE);
         sp.fresh.put(Profile.BLOBS, 4L << 20);
-        sp.share.addAll(Profile.Z9X.share);
-        sp.drop.addAll(Profile.Z9X.drop);
+        sp.share.addAll(Scenario.Z9X.share);
+        sp.drop.addAll(Scenario.Z9X.drop);
         return sp;
     }
 
@@ -885,7 +885,7 @@ final class CowClearTests {
             writeSlot(s.head, g, 1, tgt, true, true);
             Lp.Spec sp = z9xSpec("_a", "_b");
             sp.fresh.put(Profile.SYSTEM, 8L << 20);
-            sp.share.clear(); sp.share.addAll(Profile.HB.share); sp.drop.clear();
+            sp.share.clear(); sp.share.addAll(Scenario.HB.share); sp.drop.clear();
             sp.staleCow.addAll(Arrays.asList("system_a-cow", "vendor_a-cow"));
             sp.staleOld.add("system_b-cow");
             Lp.Plan lp = Lp.planInactive(s.head, sp);
@@ -908,7 +908,7 @@ final class CowClearTests {
             for (String bad : new String[] {"system_a", "odm_a-cow"}) {
                 Lp.Spec sp = z9xSpec("_a", "_b");
                 sp.fresh.put(Profile.SYSTEM, 8L << 20);
-                sp.share.clear(); sp.share.addAll(Profile.HB.share); sp.drop.clear();
+                sp.share.clear(); sp.share.addAll(Scenario.HB.share); sp.drop.clear();
                 sp.staleCow.addAll(Arrays.asList("system_a-cow", "vendor_a-cow", bad));
                 boolean refusedIt = false;
                 try { Lp.planInactive(s.head, sp); } catch (Lp.LpException x) { refusedIt = x.getMessage().contains("stale COW partition " + bad); }
@@ -922,7 +922,7 @@ final class CowClearTests {
             for (String bad : new String[] {"vendor_a-cow", "odm_a"}) {
                 Lp.Spec c = z9xSpec("_a", "_b");
                 c.fresh.put(Profile.SYSTEM, 8L << 20);
-                c.share.clear(); c.share.addAll(Profile.HB.share); c.drop.clear();
+                c.share.clear(); c.share.addAll(Scenario.HB.share); c.drop.clear();
                 c.staleCow.addAll(Arrays.asList("system_a-cow", "vendor_a-cow", bad));
                 boolean r = false;
                 try { Lp.planInactive(crafted, c); } catch (Lp.LpException x) { r = x.getMessage().contains("stale COW partition " + bad); }
@@ -931,7 +931,7 @@ final class CowClearTests {
             // an old name that is no -cow partition
             Lp.Spec o = z9xSpec("_a", "_b");
             o.fresh.put(Profile.SYSTEM, 8L << 20);
-            o.share.clear(); o.share.addAll(Profile.HB.share); o.drop.clear();
+            o.share.clear(); o.share.addAll(Scenario.HB.share); o.drop.clear();
             o.staleCow.addAll(Arrays.asList("system_a-cow", "vendor_a-cow"));
             o.staleOld.add("system_b");
             boolean r2 = false;
@@ -939,7 +939,7 @@ final class CowClearTests {
             check(r2, "old name without -cow accepted");
             Lp.Spec sp = z9xSpec("_a", "_b");
             sp.fresh.put(Profile.SYSTEM, 8L << 20);
-            sp.share.clear(); sp.share.addAll(Profile.HB.share); sp.drop.clear();
+            sp.share.clear(); sp.share.addAll(Scenario.HB.share); sp.drop.clear();
             sp.staleOld.add("system_b-cow");
             boolean refusedIt = false;
             try { Lp.planInactive(hb("clearlp2").head, sp); } catch (Lp.LpException x) { refusedIt = x.getMessage().contains("without proven stale ones"); }
@@ -955,7 +955,7 @@ final class CowClearTests {
             byte[] head = Scenario.buildHead(m, 3, 65536, 4096);
             Lp.Spec sp = z9xSpec("_a", "_b");
             sp.fresh.put(Profile.SYSTEM, 8L << 20);
-            sp.share.clear(); sp.share.addAll(Profile.HB.share); sp.drop.clear();
+            sp.share.clear(); sp.share.addAll(Scenario.HB.share); sp.drop.clear();
             Lp.Plan lp = Lp.planInactive(head, sp);
             for (Lp.Placement pl : lp.placed.values()) eq(pl.startSector % 8, 0L, pl.name + " at sector " + pl.startSector);
             eq(lp.placed.get("system_b").startSector, (e.targetData + e.numSectors - 1 + 7) / 8 * 8, "system_b right after the odd end, rounded up to 4 KiB");
@@ -968,11 +968,11 @@ final class CowClearTests {
             byte[] head = Scenario.buildHead(m, 3, 65536, 4096);
             Lp.Spec sp = z9xSpec("_a", "_b");
             sp.fresh.put(Profile.SYSTEM, 8L << 20);
-            sp.share.clear(); sp.share.addAll(Profile.HB.share); sp.drop.clear();
+            sp.share.clear(); sp.share.addAll(Scenario.HB.share); sp.drop.clear();
             Lp.Plan lp = Lp.planInactive(head, sp);
             eq(lp.table.find("system_b").attributes, 1, "fresh system_b");
-            check(!Profile.HB.share.isEmpty(), "HB shares nothing");
-            for (String sh : Profile.HB.share) eq(lp.table.find(sh + "_b").attributes, 5, "shared " + sh + "_b");
+            check(!Scenario.HB.share.isEmpty(), "HB shares nothing");
+            for (String sh : Scenario.HB.share) eq(lp.table.find(sh + "_b").attributes, 5, "shared " + sh + "_b");
         });
 
         t("ota: clear: a running table a stock update wrote (only its own slot's group, no _b entries): the target group is it renamed, same limit", () -> {

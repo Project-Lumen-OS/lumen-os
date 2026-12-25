@@ -67,6 +67,11 @@ final class Scenario {
      */
     static final byte[] STOCK_VAB = Bin.unhex("02" + "b00a7456" + "00" + "00" + "00".repeat(57));
 
+    /** the projectors that the fakes stand for */
+    static final Profile HB = Profile.of("G0130"), Z9X = Profile.of("G0082"), X50 = Profile.of("G0111"), X50MAX = Profile.of("G0100");
+    /** the set of codec files that the images of the Z9X and of the X50 family carry */
+    static final String Z9X_SET = Revisions.lookup(Z9X.id, "G0082", "6.15.58").blobsSet, X50_SET = Revisions.lookup(X50.id, "G0111", "1.2.64").blobsSet;
+
     Scenario(File root) throws Exception { this(root, false); }
 
     Scenario(File root, boolean lumen) throws Exception { this(root, lumen, "hb"); }
@@ -406,7 +411,7 @@ final class Scenario {
             files.put("lib/libcodec2_soft_common.so", codec);
             files.put("etc/xgimi/libstagefright_foundation.so", foundation);
             files.put("etc/xgimi/audio_policy_configuration.xml", policy);
-            allow = "# test allow-list (Z9X structure, made-up files; the set id of the real Z9X list)\nset=" + Revisions.Z9X_BLOBS_SET + "\n"
+            allow = "# test allow-list (Z9X structure, made-up files; the set id of the real Z9X list)\nset=" + Scenario.Z9X_SET + "\n"
                     + Bin.hex(Bin.sha256(c2store)) + " system_ext/lib/libc2plugin_store.so /system_ext/lib/libc2plugin_store.so\n"
                     + Bin.hex(Bin.sha256(codec)) + " lib/libcodec2_soft_common.so /system/lib/libcodec2_soft_common.so\n"
                     + Bin.hex(Bin.sha256(foundation)) + " etc/xgimi/libstagefright_foundation.so /apex/com.android.vndk.v34/lib/libstagefright_foundation.so bind=/apex/com.android.vndk.v34/lib/libstagefright_foundation.so\n"
@@ -420,7 +425,7 @@ final class Scenario {
             files.put("etc/xgimi/audio_policy_configuration.xml", policy);
             files.put("lib/libcodec2_soft_common.so", codec);
             files.put("bin/nativeui", nui);
-            allow = "# test allow-list (X50 structure, made-up files; the set id of the real X50 list)\nset=" + Revisions.X50_BLOBS_SET + "\n"
+            allow = "# test allow-list (X50 structure, made-up files; the set id of the real X50 list)\nset=" + Scenario.X50_SET + "\n"
                     + Bin.hex(Bin.sha256(codec)) + " lib/libcodec2_soft_common.so /system/lib/libcodec2_soft_common.so\n"
                     + Bin.hex(Bin.sha256(foundation)) + " etc/xgimi/libstagefright_foundation.so /apex/com.android.vndk.v34/lib/libstagefright_foundation.so bind=/apex/com.android.vndk.v34/lib/libstagefright_foundation.so\n"
                     + Bin.hex(Bin.sha256(policy)) + " etc/xgimi/audio_policy_configuration.xml /vendor/etc/audio_policy_configuration.xml bind=/vendor/etc/audio_policy_configuration.xml from="

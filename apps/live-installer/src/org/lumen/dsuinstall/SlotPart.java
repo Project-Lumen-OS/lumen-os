@@ -90,7 +90,7 @@ final class SlotPart {
             if (!m.part.equals(part)) continue;
             try {
                 String v = SlotSet.read(d, m, slot);
-                String ver = Revisions.versionOf(pr.id, model, part, v);
+                String ver = StockBuilds.versionOf(pr.id, model, part, v);
                 if (ver != null) {
                     version = ver;
                     via = "mark " + SlotSet.cut(v);

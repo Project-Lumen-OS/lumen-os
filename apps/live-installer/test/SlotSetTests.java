@@ -28,7 +28,7 @@ import static org.lumen.dsuinstall.DsuTests.t;
  * only the new build. Fixtures shaped like the real images: boot with a v2 header, a plain kernel holding the real
  * 6.15.x banner and an AVB footer with the build fingerprint property; dtbo with a DT table and its footer; MBoot with
  * its androidboot.bootloader string; tvconfig, tvservice and bootdata as ext4 (mke2fs -d) with the files whose sha256
- * names the build. The table rows are the real ones (fingerprints, MBoot ids); only the sha256 of the three ext4 files
+ * names the build. The builds are the real ones (fingerprints, MBoot ids); only the sha256 of the three ext4 files
  * are those of the fixtures' own files (the real XGIMI files are never committed). Every case name starts "z9x: slot
  * set" (tools/devices/test/dsu_slotset_mutate.py runs exactly these).
  */
@@ -48,25 +48,22 @@ final class SlotSetTests {
     static final String MAPPING = "config/dtbo_mapping.ini", DIRECTFB = "glibc/directfb/libdirectfb-1.4.so.0.2.0";
     static final int PART = 1 << 20, EXT4 = 2 << 20;
 
-    static String fp(String v) { return Revisions.Z9X_FP + BUILDS.get(v)[0] + Revisions.Z9X_FP_END; }
+    static String fp(String v) { return StockBuilds.FP + BUILDS.get(v)[0] + StockBuilds.FP_END; }
 
     static byte[] mappingOf(String v) { return ("[dtbo]\nindex_of_" + v + " = 1\n").getBytes(StandardCharsets.US_ASCII); }
 
     static byte[] directfbOf(String v) { return ("directfb built for " + v + "\n").getBytes(StandardCharsets.US_ASCII); }
 
-    /** the real table with the three ext4 marks of every Z9X row replaced by the sha256 of the fixtures' files */
-    static List<Revisions.Row> rows() {
-        List<Revisions.Row> out = new ArrayList<>();
-        for (Revisions.Row r : Revisions.TABLE) {
-            if (r.marks.isEmpty()) { out.add(r); continue; }
-            Map<String, String> m = new LinkedHashMap<>(r.marks);
-            String map = Bin.hex(Bin.sha256(mappingOf(r.version)));
+    /** the real builds with the three ext4 marks of each one replaced by the sha256 of the fixtures' files */
+    static List<StockBuilds.Build> builds() {
+        List<StockBuilds.Build> out = new ArrayList<>();
+        for (StockBuilds.Build b : StockBuilds.TABLE) {
+            Map<String, String> m = new LinkedHashMap<>(b.marks);
+            String map = Bin.hex(Bin.sha256(mappingOf(b.version)));
             m.put("tvconfig", map);
             m.put("bootdata", map);
-            m.put("tvservice", Bin.hex(Bin.sha256(directfbOf(r.version))));
-            List<String> kv = new ArrayList<>();
-            for (Map.Entry<String, String> e : m.entrySet()) { kv.add(e.getKey()); kv.add(e.getValue()); }
-            out.add(Revisions.row(r.profile, r.model, r.label, r.version, r.verdict, r.product, r.blobsSet, r.note, r.chain, kv.toArray(new String[0])));
+            m.put("tvservice", Bin.hex(Bin.sha256(directfbOf(b.version))));
+            out.add(new StockBuilds.Build(b.profile, b.model, b.version, b.chain, m));
         }
         return out;
     }
@@ -348,37 +345,34 @@ final class SlotSetTests {
     // ------------------------------------------------------------------------------------------------ cases
 
     static void all() {
-        Revisions.rows = rows();
+        StockBuilds.builds = builds();
         try {
             cases();
         } finally {
-            Revisions.rows = Revisions.TABLE;
+            StockBuilds.builds = StockBuilds.TABLE;
         }
     }
 
     static void cases() {
         t("z9x: slot set: the real table names 6.15.19, 6.15.58 and 6.15.62 by their marks, one boot chain", () -> {
             for (String v : BUILDS.keySet()) {
-                Revisions.Row r = Revisions.lookup("z9x", "G0082", v);
-                eq(r.version, v, "row " + v);
-                eq(r.chain, Revisions.Z9X_CHAIN, "chain " + v);
-                eq(Revisions.versionOf("z9x", "G0082", "boot", fp(v)), v, "boot " + v);
-                eq(Revisions.versionOf("z9x", "G0082", "mboot", BUILDS.get(v)[1]), v, "mboot " + v);
+                eq(StockBuilds.of("z9x", "G0082", v).chain, StockBuilds.CHAIN, "chain " + v);
+                eq(StockBuilds.versionOf("z9x", "G0082", "boot", fp(v)), v, "boot " + v);
+                eq(StockBuilds.versionOf("z9x", "G0082", "mboot", BUILDS.get(v)[1]), v, "mboot " + v);
             }
-            eq(Revisions.versionOf("z9x", "G0082", "boot", Revisions.Z9X_FP + "99999999" + Revisions.Z9X_FP_END), null, "unknown build");
-            eq(Revisions.versionOf("z9x", "G0082", "boot", "01.01.251014"), null, "an MBoot id is no boot mark");
-            eq(Revisions.versionOf("z9x", "G0082", "mboot", fp("6.15.19")), null, "a fingerprint is no MBoot mark");
-            eq(Revisions.versionOf("z9x", "G0130", "boot", fp("6.15.58")), null, "another model");
-            eq(Revisions.versionOf("hb", "G0130", "boot", fp("6.15.58")), null, "the HB has no marks");
-            Revisions.Row any = Revisions.lookup("z9x", "G0082", "6.15.70");
-            check(any.chain == null && any.marks.isEmpty(), "the ANY row has no chain");
-            eq(Profile.Z9X.vendorPaired.toString(), "[xgimiconfig]", "only xgimiconfig follows the vendor");
-            check(Profile.HB.marks.isEmpty() && Profile.X50.marks.isEmpty() && Profile.X50MAX.marks.isEmpty(), "other models keep the old rule");
+            eq(StockBuilds.versionOf("z9x", "G0082", "boot", StockBuilds.FP + "99999999" + StockBuilds.FP_END), null, "unknown build");
+            eq(StockBuilds.versionOf("z9x", "G0082", "boot", "01.01.251014"), null, "an MBoot id is no boot mark");
+            eq(StockBuilds.versionOf("z9x", "G0082", "mboot", fp("6.15.19")), null, "a fingerprint is no MBoot mark");
+            eq(StockBuilds.versionOf("z9x", "G0130", "boot", fp("6.15.58")), null, "another model");
+            eq(StockBuilds.versionOf("hb", "G0130", "boot", fp("6.15.58")), null, "the HB has no marks");
+            check(StockBuilds.of("z9x", "G0082", "6.15.70") == null, "another version is no known build");
+            eq(Scenario.Z9X.vendorPaired.toString(), "[xgimiconfig]", "only xgimiconfig follows the vendor");
+            check(Scenario.HB.marks.isEmpty() && Scenario.X50.marks.isEmpty() && Scenario.X50MAX.marks.isEmpty(), "other models keep the old rule");
         });
         t("z9x: slot set: AVB property descriptors and the kernel banner read from real-shaped images", () -> {
             Scenario s = z9x("z9xssread", "6.15.19", null, BANNER);
-            eq(SlotSet.read(s.d, Profile.Z9X.marks.get(0), "_b"), fp("6.15.19"), "boot fingerprint");
-            eq(SlotSet.read(s.d, Profile.Z9X.marks.get(2), "_b"), "01.01.251014", "mboot id");
+            eq(SlotSet.read(s.d, Scenario.Z9X.marks.get(0), "_b"), fp("6.15.19"), "boot fingerprint");
+            eq(SlotSet.read(s.d, Scenario.Z9X.marks.get(2), "_b"), "01.01.251014", "mboot id");
             try (Blk b = s.d.open(s.d.byName("boot_b"), false)) { eq(Kernel.of(b).banner, BANNER, "banner after the decoy"); }
             try (Blk b = s.d.open(s.d.byName("mboot_b"), false)) { eq(Kernel.of(b), null, "no boot image"); }
         });
@@ -493,7 +487,7 @@ final class SlotSetTests {
         });
         t("z9x: slot set: an unknown stock build in slot b: refused, nothing written", () -> {
             Scenario s = z9x("z9xssunk", "6.15.19", null, BANNER);
-            s.put(s.d.byName("boot_b"), boot(Revisions.Z9X_FP + "07010101" + Revisions.Z9X_FP_END, BANNER, s));
+            s.put(s.d.byName("boot_b"), boot(StockBuilds.FP + "07010101" + StockBuilds.FP_END, BANNER, s));
             refusedSet(s, "boot_b is no stock build");
         });
         t("z9x: slot set: a boot without a fingerprint, an MBoot without its id, an unreadable ext4: refused", () -> {
@@ -522,22 +516,14 @@ final class SlotSetTests {
             refusedSet(s, "is not the running kernel build");
         });
         t("z9x: slot set: a build of another boot chain in slot b: refused", () -> {
-            List<Revisions.Row> rs = new ArrayList<>(rows());
-            for (int i = 0; i < rs.size(); i++) {
-                Revisions.Row r = rs.get(i);
-                if (r.version.equals("6.15.19") && "z9x".equals(r.profile)) {
-                    List<String> kv = new ArrayList<>();
-                    for (Map.Entry<String, String> e : r.marks.entrySet()) { kv.add(e.getKey()); kv.add(e.getValue()); }
-                    rs.set(i, Revisions.row(r.profile, r.model, r.label, r.version, r.verdict, r.product, r.blobsSet, r.note, "another chain",
-                            kv.toArray(new String[0])));
-                }
-            }
-            List<Revisions.Row> keep = Revisions.rows;
-            Revisions.rows = rs;
+            List<StockBuilds.Build> keep = StockBuilds.builds, other = new ArrayList<>();
+            for (StockBuilds.Build b : builds())
+                other.add(b.version.equals("6.15.19") ? new StockBuilds.Build(b.profile, b.model, b.version, "another chain", b.marks) : b);
+            StockBuilds.builds = other;
             try {
                 refusedSet(z9x("z9xsschain", "6.15.19", null, BANNER), "does not share the boot chain");
             } finally {
-                Revisions.rows = keep;
+                StockBuilds.builds = keep;
             }
         });
         t("z9x: slot set: the running slot's marks do not name the running vendor's version: refused", () -> {
@@ -551,16 +537,16 @@ final class SlotSetTests {
         t("z9x: slot set: the running stock of a version without a chain (DRY on an unknown version): refused", () -> {
             Scenario s = z9x("z9xssnochain", "6.15.19", null, BANNER);
             s.d.props.put("ro.vendor.build.version.incremental", "v6.15.70");
-            refused(s, "revision", null);   // the ANY row refuses first, as before
+            refused(s, "revision", null);   // a version without a row is refused first
         });
         t("z9x: slot set: by-name nodes are 0 bytes long to Java (as on Android): the ext4 marks read through the device's size", () -> {
             Scenario s = z9x("z9xssblk", "6.15.19", null, BANNER);
             try (java.io.RandomAccessFile r = new java.io.RandomAccessFile(s.d.file(s.d.byName("tvconfig_b")), "r")) {
                 eq(r.length(), 0L, "the fake hands out a by-name node like Android does");
             }
-            eq(SlotSet.read(s.d, Profile.Z9X.marks.get(3), "_b"), Bin.hex(Bin.sha256(mappingOf("6.15.19"))), "tvconfig_b");
-            eq(SlotSet.read(s.d, Profile.Z9X.marks.get(4), "_a"), Bin.hex(Bin.sha256(directfbOf("6.15.58"))), "tvservice_a");
-            eq(SlotSet.read(s.d, Profile.Z9X.marks.get(5), "_b"), Bin.hex(Bin.sha256(mappingOf("6.15.19"))), "bootdata_b");
+            eq(SlotSet.read(s.d, Scenario.Z9X.marks.get(3), "_b"), Bin.hex(Bin.sha256(mappingOf("6.15.19"))), "tvconfig_b");
+            eq(SlotSet.read(s.d, Scenario.Z9X.marks.get(4), "_a"), Bin.hex(Bin.sha256(directfbOf("6.15.58"))), "tvservice_a");
+            eq(SlotSet.read(s.d, Scenario.Z9X.marks.get(5), "_b"), Bin.hex(Bin.sha256(mappingOf("6.15.19"))), "bootdata_b");
         });
         t("z9x: slot set: a partition its reader cannot read is named by its known whole sha256: accepted", () -> {
             Scenario s = z9x("z9xsshash", "6.15.19", null, BANNER);
@@ -603,17 +589,17 @@ final class SlotSetTests {
             Scenario s = z9x("z9xssfact", "6.15.19", null, BANNER);
             List<KnownParts.Row> rs = new ArrayList<>();
             for (String n : SET) {
-                byte[] img = n.equals("boot") ? boot(Revisions.Z9X_FP + "10210640" + Revisions.Z9X_FP_END, BANNER, s)
-                        : n.equals("dtbo") ? dtbo(Revisions.Z9X_FP + "10210640" + Revisions.Z9X_FP_END, s)
+                byte[] img = n.equals("boot") ? boot(StockBuilds.FP + "10210640" + StockBuilds.FP_END, BANNER, s)
+                        : n.equals("dtbo") ? dtbo(StockBuilds.FP + "10210640" + StockBuilds.FP_END, s)
                         : n.equals("mboot") ? mboot("01.01.251021", s)
                         : n.equals("tvservice") ? ext4(DIRECTFB, directfbOf("2025-10-21")) : ext4(MAPPING, mappingOf("2025-10-21"));
                 s.put(s.d.byName(n + "_b"), img);
-                rs.add(known("G0082", n, img.length, sha(img, img.length), Revisions.Z9X_FACTORY_251021));
+                rs.add(known("G0082", n, img.length, sha(img, img.length), StockBuilds.FACTORY_251021));
             }
             known(() -> {
                 Engine.Plan p = plan(s);
                 check(p.ok(), "check " + p.checks);
-                eq(p.otherStock, Revisions.Z9X_FACTORY_251021, "slot b's build by its name");
+                eq(p.otherStock, StockBuilds.FACTORY_251021, "slot b's build by its name");
                 eq(p.copy.toString(), "[xgimiconfig]", "copied (the vendor's config)");
                 for (String n : SET) check(p.parts.get(n + "_b").via.startsWith("sha256 of the whole partition"), n + "_b by its sha256");
             }, rs.toArray(new KnownParts.Row[0]));
@@ -689,8 +675,8 @@ final class SlotSetTests {
             eq(KnownParts.TABLE.size(), 37, "rows");
             for (KnownParts.Row r : KnownParts.TABLE) {
                 check(r.sha256.matches("[0-9a-f]{64}") && r.bytes > 0, "row " + r);
-                Revisions.Row rev = Revisions.lookup(r.profile, r.model, r.version);
-                check(rev != null && r.version.equals(rev.version) && Revisions.Z9X_CHAIN.equals(rev.chain), "a known build of the chain " + r);
+                StockBuilds.Build b = StockBuilds.of(r.profile, r.model, r.version);
+                check(b != null && StockBuilds.CHAIN.equals(b.chain), "a known build of the chain " + r);
                 check(Arrays.asList(SET).contains(r.part), "a part of the set " + r);
             }
             for (String v : BUILDS.keySet())
@@ -699,10 +685,9 @@ final class SlotSetTests {
                     for (KnownParts.Row r : KnownParts.TABLE) if (r.version.equals(v) && r.part.equals(n) && r.source.equals(KnownParts.OTA)) ota++;
                     eq(ota, 1, "the OTA row of " + n + " " + v);
                 }
-            Revisions.Row f = Revisions.lookup("z9x", "G0082", Revisions.Z9X_FACTORY_251021);
-            eq(f.version, Revisions.Z9X_FACTORY_251021, "the factory build of 2025-10-21 is found by its name");
-            check(f.verdict == RevisionVerdict.REFUSE && Revisions.Z9X_CHAIN.equals(f.chain), "never a running stock, the Z9X chain");
-            eq(Revisions.lookup("z9x", "G0082", "2025-10-21").version, Revisions.ANY, "a date alone is no version");
+            eq(StockBuilds.of("z9x", "G0082", StockBuilds.FACTORY_251021).chain, StockBuilds.CHAIN, "the factory build of 2025-10-21 is found by its name");
+            eq(Revisions.lookup("z9x", "G0082", StockBuilds.FACTORY_251021).verdict, RevisionVerdict.REFUSE, "never a running stock");
+            check(StockBuilds.of("z9x", "G0082", "2025-10-21") == null, "a date alone is no name");
             for (KnownParts.Row a : KnownParts.TABLE)
                 for (KnownParts.Row b : KnownParts.TABLE)
                     check(a == b || !a.sha256.equals(b.sha256) || a.version.equals(b.version), "one sha256 names one build: " + a + " / " + b);
@@ -885,8 +870,8 @@ final class SlotSetTests {
      * it in KnownParts (the hash reference). The first set is the unit of the beta4 refusal (2026-11-13).
      */
     static void realParts(File dir) {
-        List<Revisions.Row> keep = Revisions.rows;
-        Revisions.rows = Revisions.TABLE;
+        List<StockBuilds.Build> keep = StockBuilds.builds;
+        StockBuilds.builds = StockBuilds.TABLE;
         try {
             t("z9x: slot set: the real partitions of the beta4 refusal and of two more units (trimmed): ext4 marks and known sha256 name their builds", () -> {
                 List<String> lines = Files.readAllLines(new File(dir, "parts.txt").toPath(), StandardCharsets.UTF_8);
@@ -905,7 +890,7 @@ final class SlotSetTests {
                     Files.deleteIfExists(link.toPath());
                     Files.createSymbolicLink(link.toPath(), img.toPath());
                     FakeDevice d = new FakeDevice(root);
-                    SlotPart sp = SlotPart.of(d, Profile.Z9X, "G0082", part, slot);
+                    SlotPart sp = SlotPart.of(d, Scenario.Z9X, "G0082", part, slot);
                     eq(sp.version, f[5], name + " named by " + sp.via);
                     eq(sp.via, "mark " + f[4], name + " by its real mark");
                     check(sp.format.startsWith("ext4 (4096-byte blocks"), name + " format " + sp.format);
@@ -916,7 +901,7 @@ final class SlotSetTests {
                 check(n >= 6, "at least the six partitions of the refused unit, got " + n);
             });
         } finally {
-            Revisions.rows = keep;
+            StockBuilds.builds = keep;
         }
     }
 
@@ -941,8 +926,8 @@ final class SlotSetTests {
      * a real kernel whose stamp alone was changed, and refuses it when one CRC changes.
      */
     static void realKernels(File dir) {
-        List<Revisions.Row> keep = Revisions.rows;
-        Revisions.rows = rows();
+        List<StockBuilds.Build> keep = StockBuilds.builds;
+        StockBuilds.builds = builds();
         try {
             t("z9x: slot set: real kernels: the official boot images and a test unit give one release, config and module interface", () -> {
                 File[] fs = dir.listFiles((x, n) -> n.endsWith(".img"));
@@ -1011,7 +996,7 @@ final class SlotSetTests {
                 refusedSet(s, "it was built as #1 SMP PREEMPT Wed Aug 20 13:52:28 CST 2025");
             });
         } finally {
-            Revisions.rows = keep;
+            StockBuilds.builds = keep;
         }
     }
 
@@ -1020,7 +1005,7 @@ final class SlotSetTests {
      * system_b-cow / vendor_b-cow left in super (cleared by the install), slot a holds the factory 6.15.19 set.
      */
     static void realHead(byte[] z9x) {
-        Revisions.rows = rows();
+        StockBuilds.builds = builds();
         try {
             t("z9x: slot set: real head after 1 OTA, stock 6.15.58 in b, slot a the 6.15.19 set: check, dry, install to a; boot chain of a untouched", () -> {
                 Scenario s = Z9xTests.z9xAt("z9xssreal", "6.15.58");
@@ -1091,7 +1076,7 @@ final class SlotSetTests {
                 CowClearTests.useHead(s, CowClearTests.afterOtas(z9x, 1), 1);
                 set(s, "_b", "6.15.58", null, BANNER);
                 set(s, "_a", "6.15.19", null, BANNER);
-                s.put(s.d.byName("dtbo_a"), dtbo(Revisions.Z9X_FP + "05050505" + Revisions.Z9X_FP_END, s));
+                s.put(s.d.byName("dtbo_a"), dtbo(StockBuilds.FP + "05050505" + StockBuilds.FP_END, s));
                 refusedSet(s, "dtbo_a is no stock build");
             });
             t("z9x: slot set: real head after 1 OTA, slot a mixed (dtbo of 6.15.58 in the 6.15.19 set): refused, nothing written", () -> {
@@ -1103,7 +1088,7 @@ final class SlotSetTests {
                 refusedSet(s, "mixes stock builds");
             });
         } finally {
-            Revisions.rows = Revisions.TABLE;
+            StockBuilds.builds = StockBuilds.TABLE;
         }
     }
 }

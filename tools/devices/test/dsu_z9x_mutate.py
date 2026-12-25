@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """dsu_z9x_mutate.py: mutants of every write guard of the Z9X (G0082) live profile of the in-trial installer
-(apps/live-installer: Revisions rows, Profile.Z9X, Profile.NEVER_WRITE, Engine.WriteGuard, the Writer, the Z9X image
+(apps/live-installer: the rules of Revisions, Profile.z9x, Profile.NEVER_WRITE, Engine.WriteGuard, the Writer, the Z9X image
 check, the update channel of the Google choice). Each mutant breaks one rule in a scratch copy of the app; the Z9X
 cases of DsuTests (Z9xTests.java, -Donly=z9x) must turn red for every one of them. Never touches the tree it reads.
 
@@ -40,15 +40,10 @@ FWM = FWCOPY_SRC + "FwModel.java"
 
 # name, file, old, new (one anchor each, must occur exactly once)
 MUTANTS = [
-    # ---- the table: which stock may write
-    ("rev_19_live", R, 'row("z9x", "G0082", Z9X, "6.15.19", RevisionVerdict.DRY,', 'row("z9x", "G0082", Z9X, "6.15.19", RevisionVerdict.LIVE,'),
-    ("rev_any_dry", R, 'row("z9x", "G0082", Z9X, ANY, RevisionVerdict.REFUSE, null, null,',
-     'row("z9x", "G0082", Z9X, ANY, RevisionVerdict.DRY, "Product_dapeng", Z9X_BLOBS_SET,'),
-    ("rev_58_dry", R, 'row("z9x", "G0082", Z9X, "6.15.58", RevisionVerdict.LIVE,', 'row("z9x", "G0082", Z9X, "6.15.58", RevisionVerdict.DRY,'),
-    ("rev_58_no_product", R, 'row("z9x", "G0082", Z9X, "6.15.58", RevisionVerdict.LIVE, "Product_dapeng",',
-     'row("z9x", "G0082", Z9X, "6.15.58", RevisionVerdict.LIVE, null,'),
-    ("rev_58_any_blobs_set", R, 'row("z9x", "G0082", Z9X, "6.15.58", RevisionVerdict.LIVE, "Product_dapeng", Z9X_BLOBS_SET,',
-     'row("z9x", "G0082", Z9X, "6.15.58", RevisionVerdict.LIVE, "Product_dapeng", null,'),
+    # ---- the rules of the table
+    ("rev_any_version", R, 'if (!v.isEmpty() && r.version.equals(v)) return r;', 'if (!v.isEmpty()) return r;'),
+    ("rev_no_row_is_dry", R, 'known.label, "", RevisionVerdict.REFUSE, null, null,', 'known.label, "", RevisionVerdict.DRY, known.product, known.blobsSet,'),
+    ("rev_other_blobs_set", E, 'if (p.rev.blobsSet != null && !p.rev.blobsSet.equals(allow.set)) {', 'if (false) {'),
     # ---- the profile: what is shared, copied, compared
     # the XGIMI set of vendors/xgimi/modules/lumen-fwcopy (the mt5877 rows are shared by the Z9X and the X50 family)
     ("set_no_tvconfig", FWM, '+ "tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig");', '+ "tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig");'),
@@ -56,14 +51,14 @@ MUTANTS = [
      'list("boot,bootdata,dtbo,optee,owl,rom_emmc_boot,satf,tvconfig,tvservice,"'),
     ("set_z9x_keeps_boot", FWM, 'MT5877_STOCK, MT5877_PAIRS, list(""), null,\n            "G0082', 'MT5877_STOCK, MT5877_PAIRS, list("boot"), null,\n            "G0082'),
     ("set_z9x_refused", FWM, 'list(""), null,\n            "G0082', 'list(""), "test refusal",\n            "G0082'),
-    ("prof_hal_bootctl", P, '4 << 20, "aidl", "f2fs", true, ALLOW_Z9X, false, null,', '4 << 20, "bootctl", "f2fs", true, ALLOW_Z9X, false, null,'),
+    ("prof_hal_bootctl", P, '4 << 20, "aidl", "f2fs", true, ALLOW_SHARED, false, "", "z9x",', '4 << 20, "bootctl", "f2fs", true, ALLOW_SHARED, false, "", "z9x",'),
     # the stock vbmeta of the running slot (flags 3) is a rule of the engine for every model since 392147cd3 (it was
     # a Profile flag): without it the Z9X install leaves vbmeta_a as it was
     ("prof_no_stock_vbmeta", E, 'p.vbmetaStockNew = p.vbmetaFlagsStock != Avb.flags(p.vbmetaNew) ? p.vbmetaNew : null;',
      'p.vbmetaStockNew = null;'),
     ("prof_keeps_product", P, 'Arrays.asList("product", "system_ext", "lumen_gapps_addon"), // the Z9X install deletes',
      'Arrays.asList("system_ext", "lumen_gapps_addon"), // the Z9X install deletes'),
-    ("prof_no_device_check", P, 'if (!"z9x".equals(d.prop("ro.lumen.image_family"))) return', 'if (false) return'),
+    ("prof_no_device_check", P, 'if (imageFamily != null && !imageFamily.equals(family))', 'if (false)'),
     # ---- the never-write list
     ("never_init_boot", P, '"init_boot", "vendor_boot",', '"vendor_boot",'),
     ("never_vendor", P, '"frp", "vendor",\n', '"frp",\n'),

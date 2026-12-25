@@ -304,6 +304,22 @@ private val cases = linkedMapOf<String, () -> Unit>(
         refused("$TWO: the code ONE002 belongs to one001 too") { tables(edits(TWO, "[device]" to "[device]\nmodels = '{code} ONE002'", "'TWO001 v2.0.0 refuse'" to "'TWO001 v2.0.0 refuse', 'ONE002 v2.0.0 refuse'")).all() }
         refused("${AppTables.SERVER}: has no lines \"${AppTables.BEGIN.trim()}\" and \"${AppTables.END.trim()}\"") { tables(AppTables.SERVER to "import sys\n").all() }
     },
+    // The installer in a trial has the decisions of the owner, and what it needs to tell a projector from its sister. A version without a row is refused there.
+    "installer" to {
+        fun items(vararg change: Pair<String, String?>) = tables(*change).all().getValue(InstallTables.FILE).lines().map { it.trim().removeSuffix(",") }.filter { it.startsWith("Profile.") || it.startsWith("new ") }
+        same(items(), listOf("Profile.x50(\"first\", \"ONE001\", \"Neutral One\")") + listOf(
+            "\"ONE001\", \"Neutral One\", \"1.0.1\", RevisionVerdict.LIVE, \"Product_one\", \"neutral-1\", null",
+            "\"ONE001\", \"Neutral One\", \"1.0.2\", RevisionVerdict.DRY, \"Product_one\", \"neutral-1\", null",
+            "\"ONE002\", \"Neutral Other\", \"1.0.1\", RevisionVerdict.REFUSE, null, null, \"it was never sold with this stock\"",
+            "\"ONE002\", \"Neutral Other\", \"1.0.2\", RevisionVerdict.LIVE, \"Product_other\", \"neutral-1\", null").map { "new Revisions.Row(\"first\", $it)" })
+        same(items(edit(LINE, "blobs_set = 'neutral-1'\n", ""))[1], "new Revisions.Row(\"first\", \"ONE001\", \"Neutral One\", \"1.0.1\", RevisionVerdict.LIVE, \"Product_one\", null, null)")
+        // Only the profile knows which partitions may be written, so a new kind of them is code there first.
+        refused("$LINE: [installer] layout is one of hb, z9x, x50, rs20, rs30, not flat") { items(edit(LINE, "layout = 'x50'", "layout = 'flat'")) }
+        refused("$ONE: neither this file nor a family of it has [installer] layout") { items(edit(LINE, "layout = 'x50'\n", "")) }
+        // Without its name the installer could not see that a projector has the firmware of another model.
+        refused("$ONE: [device] has no product name of the stock of ONE002, which is open for an installation") { items(edit(ONE, "model_products = 'ONE002:Product_other'\n", "")) }
+        refused("$ONE: [device] has no product name of the stock of ONE001, which is open for an installation") { items(edit(ONE, "product = 'Product_one'\n", "")) }
+    },
     // The digest is that of the file which zipfile of Python makes of the same two entries, as the published images have it.
     "certificates" to {
         val files = listOf("devices/one001/certs/ota.x509.pem" to "first\n", "devices/one001/certs/ota_next.x509.pem" to "second\n")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """dsu_slotset_mutate.py: mutants of the slot-set rule of the in-trial installer (apps/live-installer: SlotSet,
-the Z9X marks and vendorPaired of Profile, the chain and marks of Revisions, the property descriptors of Avb, the
+the Z9X marks and vendorPaired of Profile, the chain and marks of StockBuilds, the property descriptors of Avb, the
 static-partition loop of Engine, the kernel identity of Kernel). Each mutant breaks one rule in a scratch copy; the cases "z9x: slot set" of
 DsuTests (SlotSetTests.java) must turn red for every one of them. The runner is dsu_z9x_mutate.main.
 
@@ -15,27 +15,27 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dsu_z9x_mutate  # noqa: E402  (the runner: scratch copy, javac, DsuTests, kill count)
 
 S = "src/org/lumen/dsuinstall/"
-SS, P, R, E, A = S + "SlotSet.java", S + "Profile.java", S + "Revisions.java", S + "Engine.java", S + "Avb.java"
+SS, P, B, E, A = S + "SlotSet.java", S + "Profile.java", S + "StockBuilds.java", S + "Engine.java", S + "Avb.java"
 X, K, SP, RM, KN = S + "Ext4.java", S + "KnownParts.java", S + "SlotPart.java", S + "RootMain.java", S + "Kernel.java"
 
 MUTANTS = [
     # ---- the profile data
     ("ss_z9x_no_marks", P, "        this.marks = marks; this.vendorPaired = vendorPaired;", "        this.marks = Collections.emptyList(); this.vendorPaired = vendorPaired;"),
-    ("ss_vendor_paired_optee", P, '            Collections.singletonList("xgimiconfig"));', '            Arrays.asList("optee", "xgimiconfig"));'),
-    ("ss_mark_tvconfig_dropped", P, '                    new SlotMark("tvconfig", MarkKind.EXT4_SHA256, "config/dtbo_mapping.ini"),\n', ''),
-    ("ss_mark_dtbo_dropped", P, '                    new SlotMark("dtbo", MarkKind.AVB_PROP, "com.android.build.dtbo.fingerprint"),\n', ''),
-    # ---- the table
-    ("ss_rev_19_no_chain", R, '", Z9X_CHAIN,\n                    "boot", Z9X_FP + "10140135"', '", null,\n                    "boot", Z9X_FP + "10140135"'),
-    ("ss_rev_19_mboot_id", R, '"mboot", "01.01.251014"', '"mboot", "01.01.251015"'),
-    ("ss_rev_label_not_found", R, '            if (!ANY.equals(r.version) && r.version.equals(version)) return r;   // a build named by its date\n', ''),
-    ("ss_rev_factory_no_chain", R, '", Z9X_CHAIN,\n                    "tvconfig", "2cc0ea76', '", null,\n                    "tvconfig", "2cc0ea76'),
-    ("ss_rev_version_any_part", R, 'value.equals(r.marks.get(part))', 'r.marks.containsValue(value)'),
+    ("ss_vendor_paired_optee", P, 'Collections.singletonList("xgimiconfig"));', 'Arrays.asList("optee", "xgimiconfig"));'),
+    ("ss_mark_tvconfig_dropped", P, '                        new SlotMark("tvconfig", MarkKind.EXT4_SHA256, "config/dtbo_mapping.ini"),\n', ''),
+    ("ss_mark_dtbo_dropped", P, '                        new SlotMark("dtbo", MarkKind.AVB_PROP, "com.android.build.dtbo.fingerprint"),\n', ''),
+    # ---- the known builds
+    ("ss_build_19_other_chain", B, '"6.15.19", CHAIN,', '"6.15.19", "another chain",'),
+    ("ss_build_19_mboot_id", B, '"mboot", "01.01.251014"', '"mboot", "01.01.251015"'),
+    ("ss_build_label_not_found", B, '&& b.version.equals(version)) return b;', '&& b.version.equals(Revisions.normalize(version))) return b;'),
+    ("ss_build_factory_other_chain", B, 'FACTORY_251021, CHAIN,', 'FACTORY_251021, "another chain",'),
+    ("ss_build_version_any_part", B, 'value.equals(b.marks.get(part))', 'b.marks.containsValue(value)'),
     # ---- the rule
     ("ss_running_not_checked", SS, '            if (!running.equals(x.version))\n                return no(n + s', '            if (false)\n                return no(n + s'),
     ("ss_running_unknown_accepted", SS, '            if (x.version == null)\n                return no("what " + n + s', '            if (false)\n                return no("what " + n + s'),
     ("ss_unknown_accepted", SS, '                seenT.put(n, "?");\n                return no(', '                seenT.put(n, "?");\n                if (false) return no('),
     ("ss_mixed_accepted", SS, 'if (builds.size() != 1) return no(', 'if (false) return no('),
-    ("ss_chain_ignored", SS, 'if (other == null || other.chain == null || !other.chain.equals(run.chain))', 'if (other == null)'),
+    ("ss_chain_ignored", SS, 'if (other == null || !other.chain.equals(run.chain))', 'if (other == null)'),
     ("ss_kernel_ignored", SS, '        if (why != null)\n            return no("the kernel of boot"', '        if (false)\n            return no("the kernel of boot"'),
     ("ss_kernel_no_banner_accepted", SS, ': kt == null ? "it holds no plain banner" : kt.differsFrom(ks);', ': kt == null ? null : kt.differsFrom(ks);'),
     ("ss_vendor_paired_kept", SS, 'for (String c : differing) if (pr.vendorPaired.contains(c)) out.add(c);', 'for (String c : differing) if (false) out.add(c);'),

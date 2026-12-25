@@ -17,7 +17,7 @@ import java.util.Map;
  * <ol>
  * <li>every mark of slot s names the running stock version (the table and the running set agree),</li>
  * <li>every mark of slot t names one and the same stock build of this model (one complete set, nothing mixed),</li>
- * <li>that build shares the running build's boot chain ({@link Revisions.Row#chain}),</li>
+ * <li>that build shares the running build's boot chain ({@link StockBuilds.Build#chain}),</li>
  * <li>the kernel of boot_t is the build of boot_s as far as its bytes prove it: the same release, compiler and build
  * stamp (only the time zone name may differ), the same config and exported symbols with their CRCs ({@link Kernel}).</li>
  * </ol>
@@ -54,8 +54,8 @@ final class SlotSet {
      */
     static Verdict judge(Device d, Profile pr, String model, String running, String s, String t, Map<String, SlotPart> parts) {
         String ss = s.substring(1), ts = t.substring(1);
-        Revisions.Row run = Revisions.lookup(pr.id, model, running);
-        if (pr.marks.isEmpty() || run == null || run.chain == null || !running.equals(run.version))
+        StockBuilds.Build run = StockBuilds.of(pr.id, model, running);
+        if (pr.marks.isEmpty() || run == null)
             return no("the running stock " + (running.isEmpty() ? "of unknown version" : running) + " has no known boot chain to compare slot " + ts + " with", "");
         LinkedHashSet<String> names = new LinkedHashSet<>();
         for (SlotMark m : pr.marks) names.add(m.part);
@@ -90,8 +90,8 @@ final class SlotSet {
         LinkedHashSet<String> builds = new LinkedHashSet<>(seenT.values());
         if (builds.size() != 1) return no("slot " + ts + " mixes stock builds " + seenT, seen);
         String vt = builds.iterator().next();
-        Revisions.Row other = Revisions.lookup(pr.id, model, vt);
-        if (other == null || other.chain == null || !other.chain.equals(run.chain))
+        StockBuilds.Build other = StockBuilds.of(pr.id, model, vt);
+        if (other == null || !other.chain.equals(run.chain))
             return no("stock " + vt + " in slot " + ts + " does not share the boot chain of the running stock " + running, seen);
         Kernel ks, kt;
         try (Blk a = d.open(d.byName("boot" + s), false); Blk b = d.open(d.byName("boot" + t), false)) {

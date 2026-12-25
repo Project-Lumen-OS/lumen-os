@@ -22,7 +22,7 @@ public final class TrimPart {
         File in = new File(a[0]), out = new File(a[1]);
         String part = a[2];
         SlotMark mark = null;
-        for (SlotMark m : Profile.Z9X.marks) if (m.part.equals(part) && m.kind == MarkKind.EXT4_SHA256) mark = m;
+        for (SlotMark m : Scenario.Z9X.marks) if (m.part.equals(part) && m.kind == MarkKind.EXT4_SHA256) mark = m;
         if (mark == null) throw new IOException("no ext4 mark for " + part);
         long size = in.length();
         Ext4.Src real = Ext4.of(in);

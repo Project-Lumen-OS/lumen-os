@@ -138,7 +138,7 @@ final class X50Tests {
         check(Arrays.equals(blobs, p.blobsImage), "lumen_blobs_b content");
         Map<String, byte[]> tar = Blobs.untar(blobs);
         check(tar.containsKey("bin/nativeui") && Arrays.equals(tar.get("bin/nativeui"), s.files.get("bin/nativeui")), "eye-protection drawer in the blobs");
-        check(new String(tar.get("MANIFEST"), StandardCharsets.US_ASCII).startsWith("set=" + Revisions.X50_BLOBS_SET + "\n"), "manifest set");
+        check(new String(tar.get("MANIFEST"), StandardCharsets.US_ASCII).startsWith("set=" + Scenario.X50_SET + "\n"), "manifest set");
         if (google) {
             byte[] g = viaTable(sup, nb.find("lumen_gapps_addon_b"), (int) p.gappsLayout.bytes());
             eq(Bin.hex(Bin.sha256(g)), p.gappsSha, "lumen_gapps_addon_b = the checked add-on");
@@ -162,42 +162,9 @@ final class X50Tests {
     }
 
     static void all() throws Exception {
-        // ------------------------------------------------------------------------------- the table and the profiles
-        t("x50: the table: G0111 and G0100 LIVE on 1.3.38 and 1.2.66, both DRY on 1.2.54 and 1.2.64, every other version refused", () -> {
-            eq(Revisions.live("x50").toString(), "[G0111 1.3.38, G0111 1.2.66]",
-                    "X50 Ultra LIVE rows (2026-11-13, 1.3.38 after the live trials 2026-11-21, 1.2.66: the 1.2.64 dump's inputs)");
-            eq(Revisions.live("x50max").toString(), "[G0100 1.3.38, G0100 1.2.66]", "X50 Ultra Max LIVE rows (2026-11-24)");
-            check(Revisions.G0100_LIVE, "G0100_LIVE is on (2026-11-24: install on the Ultra Max)");
-            eq(Revisions.liveVersions("G0111").toString(), "[1.3.38, 1.2.66]", "versions that install on the G0111");
-            eq(Revisions.liveVersions("G0100").toString(), "[1.3.38, 1.2.66]", "versions that install on the G0100");
-            eq(Revisions.models("x50").toString(), "[G0111]", "X50 Ultra codes");
-            eq(Revisions.models("x50max").toString(), "[G0100]", "X50 Ultra Max codes");
-            for (String[] pm : new String[][] {{"x50", "G0111", "Product_dianapro", "LIVE"}, {"x50max", "G0100", "Product_dianamax", "LIVE"}}) {
-                eq(Revisions.lookup(pm[0], pm[1], "1.2.54").verdict, RevisionVerdict.DRY, pm[1] + " 1.2.54 check and dry run");
-                eq(Revisions.lookup(pm[0], pm[1], "1.3.38").verdict, RevisionVerdict.valueOf(pm[3]), pm[1] + " 1.3.38");
-                // stock 1.2.66 (stock analysis): the 1.2.64 inputs, one object for both models
-                eq(Revisions.lookup(pm[0], pm[1], "1.2.66").verdict, RevisionVerdict.valueOf(pm[3]), pm[1] + " 1.2.66");
-                eq(Revisions.lookup(pm[0], pm[1], "1.2.66").product, pm[2], pm[1] + " 1.2.66 stock product");
-                for (String v : new String[] {"1.2.70", "1.2.53", "1.2.65", "1.2.67", "1.2.660", "1.3.37", "1.3.380", "6.15.58", ""})
-                    eq(Revisions.lookup(pm[0], pm[1], v).verdict, RevisionVerdict.REFUSE, pm[1] + " version '" + v + "'");
-                eq(Revisions.lookup(pm[0], pm[1], "1.2.64").verdict, RevisionVerdict.DRY, pm[1] + " 1.2.64");
-                for (Revisions.Row r : Revisions.TABLE) {
-                    if (!r.profile.equals(pm[0])) continue;
-                    check(r.model.equals(pm[1]) && !r.note.isBlank() && !r.note.contains(".md") && r.label.startsWith("XGIMI X50 Ultra"), "row text " + r);
-                    if (r.verdict != RevisionVerdict.REFUSE) {
-                        eq(r.product, pm[2], "stock product (xgimiconfig system.ini ProductName) " + r);
-                        eq(r.blobsSet, Revisions.X50_BLOBS_SET, "blobs set " + r);
-                    }
-                }
-                check(Revisions.lookup("hb", pm[1], "1.2.64") == null && Revisions.lookup("z9x", pm[1], "1.2.64") == null, pm[1] + " never in an HB or Z9X row");
-            }
-            eq(Revisions.X50_BLOBS_SET, "x50-v1264-c", "the set of devices/g0111/image/x50_blobs_allow.txt");
-            check(Profile.of("G0111") == Profile.X50 && Profile.of("G0100") == Profile.X50MAX, "model codes -> X50 profiles");
-            check(Profile.refusal("G0111") == null && Profile.refusal("G0100") == null, "not refused by model");
-            check(Profile.of("G0112") == null, "another model of the same firmware build (RS 50 G0112) is not supported");
-        });
+        // ------------------------------------------------------------------------------- the profiles
         t("x50: profile data: shared vendor/product/system_ext, the XGIMI set of the Z9X, 16 MiB blobs, updates to the stock slot, eye switch", () -> {
-            Profile x = Profile.X50;
+            Profile x = Scenario.X50;
             eq(x.share.toString(), "[vendor, product, system_ext]", "shared (installer x50 KEEP)");
             eq(x.drop.toString(), "[lumen_gapps_addon]", "dropped");
             // the XGIMI set (vendors/xgimi/modules/lumen-fwcopy): what XGIMI's own update writes, copied from the running slot
@@ -215,20 +182,18 @@ final class X50Tests {
             eq(x.dataFs, "f2fs", "data fs");
             eq(x.allowList, "/system/etc/lumen/x50_blobs_allow.txt", "allow-list");
             check(x.eyeSwitch, "eye switch");
-            check(!Profile.HB.eyeSwitch && !Profile.Z9X.eyeSwitch, "HB / Z9X unchanged");
-            Profile m = Profile.X50MAX;
+            check(!Scenario.HB.eyeSwitch && !Scenario.Z9X.eyeSwitch, "HB / Z9X unchanged");
+            Profile m = Scenario.X50MAX;
             eq(m.id + " " + m.model + " " + m.name, "x50max G0100 XGIMI X50 Ultra Max", "identity");
             eq(m.share + " " + m.drop + " " + FwModel.of(m.model).family + " " + m.blobsSize + " " + m.hal + " " + m.dataFs + " " + m.allowList
                             + " " + m.eyeSwitch,
                     x.share + " " + x.drop + " " + FwModel.of(x.model).family + " " + x.blobsSize + " " + x.hal + " " + x.dataFs + " " + x.allowList
                             + " " + x.eyeSwitch, "the Ultra Max = the X50 data (one firmware build)");
-            check(!Profile.LIVE_MODELS.contains("G0111") && !Profile.LIVE_MODELS.contains("G0100"), "opened by the table, not the legacy list");
         });
 
         // ------------------------------------------------------------------------------- check, dry run, install
         for (String m : new String[] {"G0111", "G0100"}) {
-            boolean live = true;   // G0111 and G0100 (Revisions.G0100_LIVE, 2026-11-24): LIVE rows on 1.2.66
-            t("x50: check on the fake " + m + " 1.2.66: ready, " + (live ? "live" : "check only") + ", plan id, vbmeta_a only after the switch; the check writes nothing", () -> {
+            t("x50: check on the fake " + m + " 1.2.66: ready, live, plan id, vbmeta_a only after the switch; the check writes nothing", () -> {
                 Scenario s = at("x50check" + m, m, "1.2.66");
                 Map<String, String> before = s.snapshot();
                 byte[] sup = s.superBytes();
@@ -236,8 +201,8 @@ final class X50Tests {
                 eq(id.length(), 64, "plan id");
                 eq(s.d.prop("sys.lumen.dsu.model"), m, "model");
                 eq(s.d.prop("sys.lumen.dsu.stock"), "1.2.66", "stock");
-                eq(s.d.prop("sys.lumen.dsu.gate"), live ? "live" : "dry", "gate");
-                eq(s.d.prop("sys.lumen.dsu.live"), live ? "1" : "0", "live");
+                eq(s.d.prop("sys.lumen.dsu.gate"), "live", "gate");
+                eq(s.d.prop("sys.lumen.dsu.live"), "1", "live");
                 Engine.Plan p = plan(s);
                 eq(p.copy.toString(), "[optee, owl, satf, vbmeta_system, xgimiconfig]", "copied");
                 eq(p.same.toString(), "[boot, bootdata, dtbo, mboot, tvconfig, tvservice, rom_emmc_boot]", "equal (the first stage: both areas hold the vendor's file)");
@@ -282,8 +247,7 @@ final class X50Tests {
                 eq(targets.toString(), "[misc, optee_b, owl_b, satf_b, super, vbmeta_a, vbmeta_b, vbmeta_system_b, xgimiconfig_b]", "partitions the dry run would write");
                 for (String x : targets) check(!x.endsWith("_a") || x.equals("vbmeta_a"), "a write on the stock slot: " + x);
             });
-            if (live)
-                t("x50: real install on the fake " + m + " 1.2.66, Google services no: only the planned writes, the stock slot byte for byte", () -> install(at("x50real" + m, m, "1.2.66"), false));
+            t("x50: real install on the fake " + m + " 1.2.66, Google services no: only the planned writes, the stock slot byte for byte", () -> install(at("x50real" + m, m, "1.2.66"), false));
         }
         t("x50: real install on the fake G0100 1.3.38 (2026-11-24, the Ultra Max open): only the planned writes, the stock slot byte for byte", () ->
                 install(at("x50real1338G0100", "G0100", "1.3.38"), false));
@@ -572,35 +536,14 @@ final class X50Tests {
         for (String[] ti : TITANS) {
             final String mc = ti[0], id = ti[1], name = ti[2], img = ti[3], prod = ti[4];
             final Profile tp = Profile.of(mc);
-            t("x50: " + name + " " + mc + ": own rows, LIVE on 1.3.38 (2026-11-29) and 1.3.44 only, DRY on 1.2.99 and 1.2.54, every other version refused", () -> {
-                eq(Revisions.models(id).toString(), "[" + mc + "]", name + " codes");
-                eq(Revisions.live(id).toString(), "[" + mc + " 1.3.38, " + mc + " 1.3.44]", "LIVE rows (1.3.38 2026-11-29, 1.3.44 research/gsi/H0063_FW_1.3.44.md)");
-                eq(Revisions.liveVersions(mc).toString(), "[1.3.38, 1.3.44]", "versions that install on the " + mc);
-                for (String v : new String[] {"1.2.99", "1.2.54"}) eq(Revisions.lookup(id, mc, v).verdict, RevisionVerdict.DRY, mc + " " + v);
-                eq(Revisions.lookup(id, mc, "1.3.38").verdict, RevisionVerdict.LIVE, mc + " 1.3.38");
-                eq(Revisions.lookup(id, mc, "1.3.44").verdict, RevisionVerdict.LIVE, mc + " 1.3.44");
-                for (String v : new String[] {"1.2.64", "1.2.92", "1.2.100", "1.3.37", "1.3.39", "1.3.43", "1.3.45", "6.15.58", ""})
-                    eq(Revisions.lookup(id, mc, v).verdict, RevisionVerdict.REFUSE, mc + " version '" + v + "'");
-                for (Revisions.Row r : Revisions.TABLE) {
-                    check(!r.model.equals(mc) || r.profile.equals(id), mc + " only in its own rows: " + r);
-                    if (!r.profile.equals(id)) continue;
-                    check(r.verdict != RevisionVerdict.LIVE || r.version.equals("1.3.38") || r.version.equals("1.3.44"), "a LIVE TITAN row " + r);
-                    check(r.label.equals(name) && !r.note.isBlank() && !r.note.contains(".md"), "row text " + r);
-                    if (r.verdict != RevisionVerdict.REFUSE) {
-                        eq(r.product, prod, "stock product (xgimiconfig/" + mc + "/system.ini ProductName) " + r);
-                        eq(r.blobsSet, Revisions.X50_BLOBS_SET, "blobs set " + r);
-                    }
-                }
-                check(tp != null && tp.model.equals(mc) && Profile.refusal(mc) == null, mc + " -> its own profile");
+            t("x50: " + name + " " + mc + ": its own profile with the data of the X50", () -> {
                 for (String other : new String[] {"H0060", "H0064", "H0006", "h0061", "h0062", "h0063"}) check(Profile.of(other) == null, other + " is not supported");
-                Profile x = Profile.X50;
-                eq(tp.id + " " + tp.model + " " + tp.name + " " + tp.familyImage, id + " " + mc + " " + name + " " + img, "identity");
+                Profile x = Scenario.X50;
+                eq(tp.id + " " + tp.model + " " + tp.name + " " + tp.image, id + " " + mc + " " + name + " " + img, "identity");
                 eq(tp.share + " " + tp.drop + " " + FwModel.of(tp.model).family + " " + tp.blobsSize + " " + tp.hal + " " + tp.dataFs + " " + tp.allowList
                                 + " " + tp.arm64 + " " + tp.eyeSwitch,
                         x.share + " " + x.drop + " " + FwModel.of(x.model).family + " " + x.blobsSize + " " + x.hal + " " + x.dataFs + " " + x.allowList
                                 + " " + x.arm64 + " " + x.eyeSwitch, "the X50 data (one firmware line)");
-                check(!Profile.LIVE_MODELS.contains(mc), "not in the legacy list");
-                check(Profile.ALL.contains(tp), "known to the installer");
             });
             for (String v : new String[] {"1.2.99", "1.2.54"}) {
                 t("x50: " + name + " " + mc + " on stock " + v + ": check and dry run with the " + img + " image; a real install is refused with nothing written", () -> {
@@ -713,7 +656,7 @@ final class X50Tests {
             byte[] img = Files.readAllBytes(new File(gsi, "devices/g0111/image/x50_blobs_allow.txt").toPath());
             check(Arrays.equals(img, Files.readAllBytes(new File(gsi, "installer/lib/x50/blobs_allow.txt").toPath())), "the installer copy = the image copy");
             Blobs.Allow a = Blobs.parse(new String(img, StandardCharsets.UTF_8));
-            eq(a.set, Revisions.X50_BLOBS_SET, "set of the row");
+            eq(a.set, Scenario.X50_SET, "set of the row");
             for (String[] ti : TITANS) eq(Revisions.lookup(ti[1], ti[0], "1.3.38").blobsSet, a.set, "the LIVE " + ti[0] + " row asks for this set");
             // sha256 of each stock source in XGIMI_HORSEPOPULAR_XR03EOS_FULL_V1.3.38.zip (the official FULL package)
             String[][] ota = {

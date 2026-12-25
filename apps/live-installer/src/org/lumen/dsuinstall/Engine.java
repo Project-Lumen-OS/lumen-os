@@ -123,7 +123,7 @@ public final class Engine {
         public File gappsFile;
         public String gappsSha;
         public String halKind;
-        /** the stock firmware version (Revisions.stockVersion, "" unknown) and its row of a gated profile (else null) */
+        /** the stock firmware version (Revisions.stockVersion, "" unknown) and what is decided about it */
         public String stock = "";
         public Revisions.Row rev;
         /** what the stock update left in /metadata/ota */
@@ -190,38 +190,31 @@ public final class Engine {
         if (m.isEmpty()) m = d.prop("ro.xgimi.modelname");
         p.model = m;
         p.serial = d.prop("ro.serialno");
-        String refused = Profile.refusal(m);
-        if (refused != null) { add(p, "model", FAIL, refused); return; }
+        if (m.isEmpty()) { add(p, "model", FAIL, "the projector model is unknown (no ro.boot.xgimi.modelname)"); return; }
         p.profile = Profile.of(m);
         if (p.profile == null) { add(p, "model", FAIL, "projector " + m + " is not supported by this installer"); return; }
         p.stock = Revisions.stockVersion(d);
-        if (Revisions.has(p.profile.id)) {
-            // gated row by row on (model code, stock version): Revisions.TABLE
-            p.rev = Revisions.lookup(p.profile.id, m, p.stock);
-            if (p.rev == null) { add(p, "model", FAIL, "projector " + m + " is not in the support table of the " + p.profile.name); return; }
-            add(p, "model", OK, p.rev.label + " (" + m + ")");
-            String who = m + " on stock " + (p.stock.isEmpty() ? "of unknown version" : p.stock);
-            if (p.rev.verdict == RevisionVerdict.REFUSE) { add(p, "revision", FAIL, who + ": " + p.rev.note); return; }
-            add(p, "revision", p.rev.verdict == RevisionVerdict.LIVE ? OK : INFO, who + (p.rev.verdict == RevisionVerdict.LIVE
-                    ? ": cleared for the install from a DSU try" : ": " + p.rev.note));
-            // quirks of the row: the stock product of that model, its own config folder
-            String prod = d.prop("ro.vendor.xgimi.product.name");
-            if (p.rev.product != null) {
-                if (prod.isEmpty()) add(p, "product", WARN, "ro.vendor.xgimi.product.name is empty: the stock product of the " + m + " is not cross-checked");
-                else if (!prod.equals(p.rev.product)) {
-                    add(p, "product", FAIL, m + " on stock " + p.stock + " reports product " + prod + ", expected " + p.rev.product + ": a cross-flashed or unknown unit");
-                    return;
-                } else add(p, "product", OK, "stock product " + prod);
-            }
-            String cfg = Profile.XGIMICONFIG + "/" + m + "/system.ini";
-            if (d.exists(cfg)) add(p, "config", OK, "the stock vendor has the config folder of the " + m);
-            else if (d.exists(Profile.XGIMICONFIG)) {
-                add(p, "config", FAIL, "the stock vendor has no config folder for the " + m + " (" + cfg + "): firmware of another model");
-                return;
-            } else add(p, "config", WARN, Profile.XGIMICONFIG + " is not readable: the model's stock config is not cross-checked");
-        } else {
-            add(p, "model", OK, p.profile.name + " (" + m + ")" + (p.profile.live() ? "" : ", plan only: not cleared for a real install yet"));
-        }
+        // every projector is gated on its model code and its exact stock version
+        p.rev = Revisions.lookup(p.profile.id, m, p.stock);
+        if (p.rev == null) { add(p, "model", FAIL, "projector " + m + " is not in the support table of the " + p.profile.name); return; }
+        add(p, "model", OK, p.rev.label + " (" + m + ")");
+        String who = m + " on stock " + (p.stock.isEmpty() ? "of unknown version" : p.stock);
+        if (p.rev.verdict == RevisionVerdict.REFUSE) { add(p, "revision", FAIL, who + ": " + p.rev.note); return; }
+        add(p, "revision", p.rev.verdict == RevisionVerdict.LIVE ? OK : INFO, who + (p.rev.verdict == RevisionVerdict.LIVE
+                ? ": cleared for the install from a DSU try" : ": " + p.rev.note));
+        // the stock product of that model, its own config folder
+        String prod = d.prop("ro.vendor.xgimi.product.name");
+        if (prod.isEmpty()) add(p, "product", WARN, "ro.vendor.xgimi.product.name is empty: the stock product of the " + m + " is not cross-checked");
+        else if (!prod.equals(p.rev.product)) {
+            add(p, "product", FAIL, m + " on stock " + p.stock + " reports product " + prod + ", expected " + p.rev.product + ": a cross-flashed or unknown unit");
+            return;
+        } else add(p, "product", OK, "stock product " + prod);
+        String cfg = Profile.XGIMICONFIG + "/" + m + "/system.ini";
+        if (d.exists(cfg)) add(p, "config", OK, "the stock vendor has the config folder of the " + m);
+        else if (d.exists(Profile.XGIMICONFIG)) {
+            add(p, "config", FAIL, "the stock vendor has no config folder for the " + m + " (" + cfg + "): firmware of another model");
+            return;
+        } else add(p, "config", WARN, Profile.XGIMICONFIG + " is not readable: the model's stock config is not cross-checked");
 
         if ("0".equals(d.prop("ro.lumen.dsu_install"))) add(p, "switch", FAIL, "turned off in this image (ro.lumen.dsu_install=0)");
         if (!"1".equals(d.prop("ro.gsid.image_running"))) {
@@ -505,7 +498,7 @@ public final class Engine {
         // ---- codec and audio files from the stock slot
         try {
             Blobs.Allow allow = Blobs.parse(new String(d.readFile(p.profile.allowList), StandardCharsets.UTF_8));
-            if (p.rev != null && p.rev.blobsSet != null && !p.rev.blobsSet.equals(allow.set)) {
+            if (p.rev.blobsSet != null && !p.rev.blobsSet.equals(allow.set)) {
                 // quirk of the revision row: its stock files are the ones of another allow-list set
                 add(p, "blobs", FAIL, "this image lists codec and audio files of set " + allow.set + "; " + p.model + " on stock " + p.stock
                         + " needs set " + p.rev.blobsSet);
@@ -868,23 +861,19 @@ public final class Engine {
     }
 
     /**
-     * May a real install run on this projector: null = yes, else why not. A profile with rows in {@link Revisions}
-     * (every profile today) writes only on a LIVE row of (model code, stock version); no switch opens the rest.
+     * May a real install run on this projector: null = yes, else why not. Only a LIVE row of (model code, stock version) in
+     * {@link Revisions} writes; no switch opens the rest.
      */
     public String writeGate(Profile pr) {
-        if (Revisions.has(pr.id)) {
-            // a gated profile (the HB): only a LIVE row of (model code, stock version) writes; no switch opens the rest
-            String m = d.prop("ro.boot.xgimi.modelname");
-            if (m.isEmpty()) m = d.prop("ro.xgimi.modelname");
-            String v = Revisions.stockVersion(d);
-            Revisions.Row r = Revisions.lookup(pr.id, m, v);
-            if (r == null) return pr.name + ": projector " + m + " is not in its support table";
-            if (r.verdict != RevisionVerdict.LIVE)
-                return r.label + ": " + m + " on stock " + (v.isEmpty() ? "of unknown version" : v) + " is not cleared for a real install ("
-                        + r.note + "); cleared: " + String.join(", ", Revisions.live(pr.id));
-            return null;
-        }
-        return pr.live() ? null : pr.name + " is not cleared for a real install yet (plan only)";
+        String m = d.prop("ro.boot.xgimi.modelname");
+        if (m.isEmpty()) m = d.prop("ro.xgimi.modelname");
+        String v = Revisions.stockVersion(d);
+        Revisions.Row r = Revisions.lookup(pr.id, m, v);
+        if (r == null) return pr.name + ": projector " + m + " is not in its support table";
+        if (r.verdict != RevisionVerdict.LIVE)
+            return r.label + ": " + m + " on stock " + (v.isEmpty() ? "of unknown version" : v) + " is not cleared for a real install ("
+                    + r.note + "); cleared: " + String.join(", ", Revisions.live(pr.id));
+        return null;
     }
 
     /** one static partition of one slot, read once and identified, kept in the plan for the report */

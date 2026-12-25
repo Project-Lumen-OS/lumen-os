@@ -38,7 +38,7 @@ final class KnownParts {
         return new Row(profile, model, part, bytes, sha256, version, source);
     }
 
-    private static final String F = Revisions.Z9X_FACTORY_251021;
+    private static final String F = StockBuilds.FACTORY_251021;
 
     static final String OTA = "official FULL OTA", DUMP_62 = "6.15.62 unit dump (factory, slot a)",
             UNIT_58 = "6.15.58 unit (factory, both slots, 2026-11-13)",

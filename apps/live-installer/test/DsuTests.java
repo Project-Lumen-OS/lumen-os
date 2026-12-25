@@ -390,7 +390,7 @@ public final class DsuTests {
                 Lp.Spec sp = new Lp.Spec();
                 sp.fresh.put("system", 633720832L + 4096 * 5000L);   // with an AVB hash tree footer (~0.8 %)
                 sp.fresh.put("lumen_blobs", 4L << 20);
-                sp.share.addAll(Profile.HB.share);
+                sp.share.addAll(Scenario.HB.share);
                 Lp.Plan lp = Lp.planInactive(head, sp);
                 // DESIGN.md says ~1281 MiB free (super minus slot a); counted in 1 MiB-aligned gaps it is 1279 MiB
                 check(lp.freeBytesBefore >= 1270L << 20, "free " + (lp.freeBytesBefore >> 20) + " MiB");
@@ -413,9 +413,9 @@ public final class DsuTests {
                 eq(Lp.readSlot(head, 1, false).sha256, a.sha256, "metadata slot 1 = slot 0");
                 Lp.Spec sp = new Lp.Spec();
                 sp.fresh.put("system", 1006141440L);     // x50-t7 DSU copy (partition_size of the hashtree footer)
-                sp.fresh.put("lumen_blobs", (long) Profile.X50.blobsSize);
-                sp.share.addAll(Profile.X50.share);
-                sp.drop.addAll(Profile.X50.drop);
+                sp.fresh.put("lumen_blobs", (long) Scenario.X50.blobsSize);
+                sp.share.addAll(Scenario.X50.share);
+                sp.drop.addAll(Scenario.X50.drop);
                 Lp.Plan lp = Lp.planInactive(head, sp);
                 check(lp.freeBytesBefore >= 1870L << 20, "free " + (lp.freeBytesBefore >> 20) + " MiB");
                 eq(lp.shared.toString(), "[vendor_b, product_b, system_ext_b]", "shared");
@@ -443,7 +443,7 @@ public final class DsuTests {
             byte[] head = Scenario.buildHead(s.hbTable(true), 3, 65536, 4096);
             Lp.Spec sp = new Lp.Spec();
             sp.fresh.put("system", 1L << 20);
-            sp.share.addAll(Profile.HB.share);
+            sp.share.addAll(Scenario.HB.share);
             try { Lp.planInactive(head, sp); throw new AssertionError("planned"); } catch (Lp.LpException e) { check(e.getMessage().contains("-cow"), e.getMessage()); }
         });
         t("plan: an unknown stock partition refuses (profile must name every partition)", () -> {
@@ -457,7 +457,7 @@ public final class DsuTests {
             Scenario s = hb("full");
             Lp.Spec sp = new Lp.Spec();
             sp.fresh.put("system", 500L << 20);
-            sp.share.addAll(Profile.HB.share);
+            sp.share.addAll(Scenario.HB.share);
             try { Lp.planInactive(s.head, sp); throw new AssertionError("planned"); } catch (Lp.LpException e) { check(e.getMessage().contains("no free region"), e.getMessage()); }
         });
         t("plan: Z9X profile drops product/system_ext and shares vendor only", () -> {
@@ -465,90 +465,11 @@ public final class DsuTests {
             Lp.Spec sp = new Lp.Spec();
             sp.fresh.put("system", 8L << 20);
             sp.fresh.put("lumen_blobs", 4L << 20);
-            sp.share.addAll(Profile.Z9X.share);
-            sp.drop.addAll(Profile.Z9X.drop);
+            sp.share.addAll(Scenario.Z9X.share);
+            sp.drop.addAll(Scenario.Z9X.drop);
             Lp.Plan lp = Lp.planInactive(s.head, sp);
             eq(lp.shared.toString(), "[vendor_b]", "shared");
             eq(lp.dropped.toString(), "[product_b, system_ext_b]", "dropped");
-        });
-        t("profiles: every profile is gated by Revisions; the Lumen OS Live only models and Play 6 refused by model", () -> {
-            eq(Profile.LIVE_MODELS.toString(), "[G0130]", "live models (legacy list)");
-            for (Profile p : Profile.ALL) check(Revisions.has(p.id), p.id + " has rows in Revisions");
-            for (String m : new String[] {"G0104", "G0109", "G0110"}) check(Profile.of(m) == null && Profile.refusal(m) != null, "Lumen OS Live only " + m);
-            check(Profile.of("G0058") == null && Profile.refusal("G0058") != null, "Play 6");
-        });
-        t("profiles: every RS model has its own profile and at least one stock version open for installation", () -> {
-            eq(Profile.HIDL_IMAGES.size(), 10, "the nine RS 20 codes and the T10");
-            eq(Profile.ARM32_IMAGES.size(), 9, "the nine RS30 codes");
-            for (Profile p : Profile.HIDL_IMAGES) {
-                check(Profile.of(p.model) == p && Profile.refusal(p.model) == null, p.model + " profile");
-                eq(p.id, p.model.toLowerCase(java.util.Locale.ROOT), p.model + " id = codename");
-                check(p.arm64 && p.imageFamily == null && p.blobsSize == 4 << 20 && Profile.ALLOW_SHARED.equals(p.allowList) && !p.eyeSwitch
-                        && "aidl".equals(p.hal) && "f2fs".equals(p.dataFs), p.model + " HIDL image data");
-                eq(p.share.toString(), "[vendor, product, system_ext]", p.model + " shares what Lumen OS Live runs");
-                check(!Revisions.live(p.id).isEmpty(), p.model + " has LIVE rows");
-                eq(Revisions.lookup(p.id, p.model, "9.9.9").verdict, RevisionVerdict.REFUSE, p.model + " other versions refused");
-            }
-            for (Profile p : Profile.ARM32_IMAGES) {
-                check(Profile.of(p.model) == p && Profile.refusal(p.model) == null, p.model + " profile");
-                check(!p.arm64 && "".equals(p.imageFamily) && p.blobsSize == 16 << 20 && Profile.ALLOW_WITH_EYE.equals(p.allowList) && p.eyeSwitch
-                        && "aidl".equals(p.hal) && "f2fs".equals(p.dataFs), p.model + " 32-bit image data");
-                eq(p.share.toString(), "[vendor, product, system_ext]", p.model + " shares what Lumen OS Live runs");
-                check(!Revisions.live(p.id).isEmpty(), p.model + " has LIVE rows");
-                eq(Revisions.lookup(p.id, p.model, "9.9.9").verdict, RevisionVerdict.REFUSE, p.model + " other versions refused");
-            }
-            eq(Revisions.live("g0171").toString(), "[G0171 1.2.28, G0171 1.2.11]", "G0171 LIVE rows");
-            eq(Revisions.live("g0155").toString(), "[G0155 1.2.28, G0155 1.1.78, G0155 1.1.66]", "G0155 LIVE rows");
-            eq(Revisions.live("g0169").toString(), "[G0169 1.2.28, G0169 1.2.11, G0169 1.1.78]", "G0169 LIVE rows");
-            eq(Revisions.lookup("g0171", "G0171", "v1.1.78").verdict, RevisionVerdict.DRY, "G0171 earlier build");
-            eq(Revisions.lookup("g0171", "G0171", "v1.1.66").verdict, RevisionVerdict.DRY, "G0171 first build");
-            eq(Revisions.lookup("g0169", "G0169", "v1.1.66").verdict, RevisionVerdict.DRY, "G0169 earlier build");
-            eq(Revisions.lookup("g0155", "G0155", "v1.1.42").verdict, RevisionVerdict.DRY, "G0155 earlier build");
-            eq(Revisions.lookup("g0155", "G0155", "v1.2.11").verdict, RevisionVerdict.REFUSE, "G0155 has no 1.2.11");
-            eq(Revisions.live("g0114").toString(), "[G0114 1.2.27, G0114 1.1.47]", "G0114 LIVE rows");
-            eq(Revisions.live("g0170").toString(), "[G0170 1.2.5]", "G0170 LIVE rows");
-            eq(Revisions.live("g0063").toString(), "[G0063 1.6.52]", "G0063 LIVE rows");
-            eq(Revisions.live("g0086").toString(), "[G0086 1.6.50]", "G0086 LIVE rows");
-            eq(Revisions.live("g0087").toString(), "[G0087 1.6.55]", "G0087 LIVE rows");
-            eq(Revisions.live("g0070").toString(), "[G0070 1.6.3]", "T10 LIVE rows");
-            eq(Revisions.lookup("g0171", "G0171", "v1.1.66").product, "Product_athena35profs", "G0171 product (read live)");
-            eq(Revisions.lookup("g0063", "G0063", "1.6.52").blobsSet, null, "RS 20: any blobs set (the image's own allow-list rows decide)");
-        });
-        t("profiles: an RS image is taken only by its own model (device, ABI, image family)", () -> {
-            Scenario s = new Scenario(dir("rsimg"));
-            Profile g0171 = Profile.of("G0171"), g0155 = Profile.of("G0155"), g0063 = Profile.of("G0063");
-            Profile g0082 = Profile.of("G0082"), g0111 = Profile.of("G0111");
-            s.d.props.put("ro.lumen.device", "g0171");
-            s.d.props.put("ro.lumen.image_family", "");
-            s.d.props.put("ro.product.cpu.abilist64", "");
-            check(g0171.imageMismatch(s.d) == null, "the G0171 image accepted on the G0171");
-            check(g0155.imageMismatch(s.d) != null, "another RS30 model's image refused");
-            check(g0111.imageMismatch(s.d) != null && g0082.imageMismatch(s.d) != null, "refused by the G0111 and G0082 profiles");
-            s.d.props.put("ro.lumen.image_family", "other");
-            check(g0171.imageMismatch(s.d) != null, "an image that names another image family refused on the RS30");
-            s.d.props.put("ro.lumen.image_family", "");
-            s.d.props.put("ro.product.cpu.abilist64", "arm64-v8a");
-            check(g0171.imageMismatch(s.d) != null, "a 64-bit image refused on the 32-bit RS30");
-            s.d.props.put("ro.lumen.device", "g0063");
-            check(g0063.imageMismatch(s.d) == null, "the RS 20 Plus image accepted on the G0063");
-            check(g0082.imageMismatch(s.d) != null, "an RS 20 image refused by the G0082 profile (it names its device)");
-            check(Profile.of("G0067").imageMismatch(s.d) != null, "another RS 20 model refuses it");
-            s.d.props.put("ro.product.cpu.abilist64", "");
-            check(g0063.imageMismatch(s.d) != null, "a 32-bit image refused on the RS 20");
-        });
-        t("profiles: the image must be the one of this X50 model (g0100 on G0100, g0111 on G0111, never a Z9X image)", () -> {
-            Scenario s = x50("idmax");
-            s.d.props.put("ro.lumen.device", "g0100");
-            check(Profile.X50MAX.imageMismatch(s.d) == null, "g0100 image accepted by the Ultra Max");
-            check(Profile.X50.imageMismatch(s.d) != null, "g0100 image refused by the Ultra profile");
-            s.d.props.put("ro.lumen.device", "g0111");
-            check(Profile.X50MAX.imageMismatch(s.d) != null, "g0111 image refused by the Ultra Max profile");
-            s.d.props.put("ro.lumen.device", "");
-            check(Profile.X50MAX.imageMismatch(s.d) != null && Profile.X50.imageMismatch(s.d) != null,
-                    "an X50 build that names no model (ro.lumen.image_family=x50, no ro.lumen.device) refused on both");
-            s.d.props.put("ro.lumen.image_family", "z9x");
-            s.d.props.put("ro.lumen.version", "1.0.9");
-            check(Profile.X50MAX.imageMismatch(s.d) != null && Profile.X50.imageMismatch(s.d) != null, "Z9X image refused on the X50 family");
         });
     }
 
@@ -947,8 +868,8 @@ public final class DsuTests {
             Files.delete(new File(s.root, "stock/system/system/bin/nativeui").toPath());
             refused(s, "blobs", "nativeui");
         });
-        t("refuse: a Lumen OS Live only model (G0109)", () -> { Scenario s = new Scenario(dir("liveonly")); s.d.props.put("ro.boot.xgimi.modelname", "G0109"); refused(s, "model", "Lumen OS Live only"); });
-        t("refuse: an RS30 (G0155) on a stock version its rows do not name", () -> { Scenario s = hb("rs30"); s.d.props.put("ro.boot.xgimi.modelname", "G0155"); refused(s, "revision", "only 1.2.28, 1.1.42"); });
+        t("refuse: a Lumen OS Live only model (G0109)", () -> { Scenario s = new Scenario(dir("liveonly")); s.d.props.put("ro.boot.xgimi.modelname", "G0109"); refused(s, "model", "not supported"); });
+        t("refuse: an RS30 (G0155) on a stock version without a row", () -> { Scenario s = hb("rs30"); s.d.props.put("ro.boot.xgimi.modelname", "G0155"); refused(s, "revision", "is not supported (install on: 1.2.28, "); });
         t("refuse: unknown model", () -> { Scenario s = hb("unk"); s.d.props.put("ro.boot.xgimi.modelname", "G9999"); refused(s, "model", "not supported"); });
         t("refuse: not running from DSU", () -> { Scenario s = hb("nodsu"); s.d.props.put("ro.gsid.image_running", "0"); refused(s, "dsu", null); });
         t("refuse: image of another projector (Z9X image on the HB)", () -> { Scenario s = hb("img"); s.d.props.put("ro.lumen.device", ""); refused(s, "image", null); });
@@ -989,7 +910,7 @@ public final class DsuTests {
             eq(org.lumen.fwcopy.FwModel.HB.installOnly.toString(), "[mboot]", "mboot stays out of Lumen's own update on the HB");
         });
         t("hb fw: no slot-set rule on the HB (its two stock builds have different kernels): no marks, nothing kept as the other slot's own", () -> {
-            check(Profile.HB.marks.isEmpty() && Profile.HB.vendorPaired.isEmpty(), "Profile.HB marks " + Profile.HB.marks);
+            check(Scenario.HB.marks.isEmpty() && Scenario.HB.vendorPaired.isEmpty(), "Scenario.HB marks " + Scenario.HB.marks);
         });
         for (String[] mv : new String[][] {{"G0130", "6.16.24"}, {"G0130", "6.17.12"}, {"G0148", "6.17.12"}, {"G0118", "6.17.12"}})
             t("hb fw: " + mv[0] + " on " + mv[1] + ", the other slot holds another stock build after XGIMI's own update (every pair differs, the MBoot "
@@ -1089,22 +1010,8 @@ public final class DsuTests {
     // ------------------------------------------------------------------------------------------------ failures
     // ------------------------------------------------------------------------------------------------ HB revisions
     /**
-     * The verdict for THIS image (2026-11-10, the design notes with the 6.17.12 changes in the
-     * image; 2026-11-11 for the public beta 1.0.10-beta9: G0148 on 6.17.12 LIVE before a live G0148 test;
-     * 2026-12-01: G0118 on 6.17.12 LIVE, its six stock reports byte-equal to the G0148 6.17.12 dump but the amplifier):
-     * G0130 on 6.16.24 and 6.17.12 LIVE, G0148 and G0118 on 6.17.12 LIVE, the rest REFUSE (G0148 on 6.16.24 is
-     * cross-flashed, no G0118 on 6.16.24 was ever read, other firmware unknown).
-     */
-    static RevisionVerdict matrix(String m, String v) {
-        if ("G0130".equals(m) && ("6.16.24".equals(v) || "6.17.12".equals(v))) return RevisionVerdict.LIVE;
-        if (("G0148".equals(m) || "G0118".equals(m)) && "6.17.12".equals(v)) return RevisionVerdict.LIVE;
-        return RevisionVerdict.REFUSE;
-    }
-
-    /**
-     * The table with the G0148 6.17.12 row as it was before 2026-11-11 (DRY: check and dry run only): the DRY machinery
-     * (no write, the refusal text, the live prop reset, no switch opens it) keeps its cases although no row of THIS
-     * image is DRY any more.
+     * The table with the G0148 on 6.17.12 as DRY (check and dry run only): the DRY machinery (no write, the refusal text,
+     * the live prop reset, no switch opens it) keeps its cases on the HB although no stock version of it is DRY.
      */
     static void withG0148Dry(Case c) throws Exception {
         List<Revisions.Row> keep = Revisions.rows;
@@ -1112,7 +1019,7 @@ public final class DsuTests {
             List<Revisions.Row> dry = new java.util.ArrayList<>();
             for (Revisions.Row r : Revisions.TABLE) {
                 dry.add(r.model.equals("G0148") && r.version.equals("6.17.12")
-                        ? Revisions.row(r.profile, r.model, r.label, r.version, RevisionVerdict.DRY, r.product, r.blobsSet,
+                        ? new Revisions.Row(r.profile, r.model, r.label, r.version, RevisionVerdict.DRY, r.product, r.blobsSet,
                                 "test: check and dry run only")
                         : r);
             }
@@ -1365,60 +1272,10 @@ public final class DsuTests {
 
     /** the HB model codes x stock versions of Revisions: verdict, published gate, dry run, real install (2026-11-09) */
     static void revisions() throws Exception {
-        t("revisions: the table = the matrix (LIVE G0130 on 6.16.24 and 6.17.12, G0148 and G0118 on 6.17.12; the rest REFUSE)", () -> {
-            eq(Revisions.live("hb").toString(), "[G0130 6.16.24, G0130 6.17.12, G0148 6.17.12, G0118 6.17.12]",
-                    "LIVE rows (decisions 2026-11-10, 2026-11-11, 2026-12-01)");
-            check(Revisions.G0148_LIVE, "G0148_LIVE is on (2026-11-11, public beta 1.0.10-beta9)");
-            eq(Revisions.lookup("hb", "G0148", "6.17.12").verdict, RevisionVerdict.LIVE, "G0148 6.17.12 follows G0148_LIVE");
-            eq(Revisions.lookup("hb", "G0148", "6.16.24").verdict, RevisionVerdict.REFUSE, "G0148 6.16.24 (cross-flash) refused");
-            eq(Revisions.lookup("hb", "G0118", "6.17.12").verdict, RevisionVerdict.LIVE, "G0118 6.17.12 live (2026-12-01)");
-            for (String v : new String[] {"6.16.24", "6.18.3"})
-                eq(Revisions.lookup("hb", "G0118", v).verdict, RevisionVerdict.REFUSE, "G0118 " + v + " refused (never read)");
-            for (Revisions.Row r : Revisions.TABLE)   // the HB rows; the Z9X keeps its 6.15.19 DRY row (Z9xTests)
-                check(!"hb".equals(r.profile) || r.verdict != RevisionVerdict.DRY, "no HB DRY row in this image: " + r);
-            eq(Revisions.models("hb").toString(), "[G0130, G0148, G0118]", "HB model codes");
-            for (String m : Revisions.models("hb")) {
-                check(Profile.of(m) == Profile.HB, m + " -> HB profile");
-                Revisions.Row any = Revisions.lookup("hb", m, "9.9.9");
-                check(any != null && Revisions.ANY.equals(any.version), m + " has an ANY row");
-                eq(any.verdict, RevisionVerdict.REFUSE, m + ": an unknown stock version is refused (matrix: other firmware)");
-                for (String v : new String[] {"6.16.24", "6.17.12"}) eq(Revisions.lookup("hb", m, v).verdict, matrix(m, v), m + " " + v);
-            }
-            for (Revisions.Row r : Revisions.TABLE) {
-                if (!r.profile.equals("hb")) continue;
-                // the name users see (devices/g0130/device.conf name and model_names): G0118 is the Flagship edition
-                check(r.note != null && !r.note.isBlank() && !r.note.contains(".md")   // the reason itself, no file that nobody has
-                        && r.label.equals(r.model.equals("G0118") ? "XGIMI Z9X Flagship (G0118)" : "XGIMI Z9X HB" + (r.model.equals("G0130") ? "" : " (" + r.model + ")")),
-                        "row text " + r);
-                check(r.verdict == RevisionVerdict.REFUSE || r.product != null, "a row that may run names its stock product: " + r);
-            }
-            eq(Revisions.lookup("hb", "G0130", "6.16.24").blobsSet, "hb-v61624-a", "the LIVE row pins the image's blobs set");
-            for (Revisions.Row r : Revisions.TABLE) {
-                if (r.profile.equals("hb") && r.verdict != RevisionVerdict.REFUSE) eq(r.blobsSet, "hb-v61624-a", "a row that may run pins the blobs set: " + r);
-            }
-            eq(Revisions.lookup("hb", "G0148", "6.17.12").product, "Product_dapengfhm", "G0148 product (dump getprop)");
-            eq(Revisions.lookup("hb", "G0118", "6.17.12").product, "Product_dapenghm", "G0118 product (report LR-UXZ7KR getprop)");
-            check(Profile.of("G0101") == null, "an HB-family code without rows is not supported");
-            check(Revisions.has("x50") && Revisions.has("x50max") && Revisions.has("z9x"), "every profile is gated by the table");
-        });
-        t("revisions: stock version from ro.vendor.build.version.incremental, the vendor fingerprint as fallback", () -> {
-            eq(Revisions.normalize("v6.16.24"), "6.16.24", "v prefix");
-            eq(Revisions.normalize(" V6.17.12 "), "6.17.12", "V prefix, spaces");
-            eq(Revisions.normalize("6.17.12"), "6.17.12", "bare");
-            eq(Revisions.normalize("eng.build"), "", "not a version");
-            eq(Revisions.normalize(null), "", "null");
-            Scenario s = hb("revver");
-            eq(Revisions.stockVersion(s.d), "6.16.24", "incremental");
-            s.d.props.remove("ro.vendor.build.version.incremental");
-            s.d.props.put("ro.vendor.build.fingerprint", "XGIMI/Product_dapengfhm/goat_elegant:13/TP1A.220624.021.A1/v6.17.12:user/dev-keys");
-            eq(Revisions.stockVersion(s.d), "6.17.12", "fingerprint fallback");
-            s.d.props.put("ro.vendor.build.fingerprint", "XGIMI/x/goat_elegant:13/TP1A/1234:user/dev-keys");
-            eq(Revisions.stockVersion(s.d), "", "no version anywhere");
-        });
         String[] versions = {"6.16.24", "6.17.12", "6.18.3", ""};
         for (String m : Revisions.models("hb")) {
             for (String v : versions) {
-                RevisionVerdict want = matrix(m, v);
+                RevisionVerdict want = Revisions.lookup("hb", m, v).verdict;
                 String vl = v.isEmpty() ? "unknown" : v;
                 String who = m + " on stock " + (v.isEmpty() ? "of unknown version" : v);
                 t("revisions: " + m + " on stock " + vl + " -> " + want + (want == RevisionVerdict.LIVE ? ": check, dry run and the real install"
@@ -1510,11 +1367,11 @@ public final class DsuTests {
             Files.write(new File(n.vendorDir, "etc/audio_policy_configuration.xml").toPath(), "<another firmware/>\n".getBytes(StandardCharsets.US_ASCII));
             refused(n, "blobs", "hb_audio_policy_configuration.xml");
         });
-        t("revisions: G0148_LIVE is the only switch: the G0148 6.17.12 row installs (switch on), as DRY it never writes", () -> {
+        t("revisions: the row is the only switch: the G0148 on 6.17.12 installs while it is LIVE, as DRY it never writes", () -> {
             Scenario s = hbRev("revg0148on", "G0148", "6.17.12");
             String id = checkOk(s);
-            eq(s.d.prop("sys.lumen.dsu.live"), "1", "live with the switch on");
-            eq(s.d.prop("sys.lumen.dsu.gate"), "live", "gate with the switch on");
+            eq(s.d.prop("sys.lumen.dsu.live"), "1", "live");
+            eq(s.d.prop("sys.lumen.dsu.gate"), "live", "gate");
             Map<String, String> before = s.snapshot();
             eq(RootMain.run(s.d, "install", id, QUIET), 0, "real install rc " + s.d.log);
             eq(s.d.prop("sys.lumen.dsu.state"), "done", "state");
@@ -1522,10 +1379,10 @@ public final class DsuTests {
             withG0148Dry(() -> {
                 Scenario o = hbRev("revg0148off", "G0148", "6.17.12");
                 String oid = checkOk(o);
-                eq(o.d.prop("sys.lumen.dsu.gate"), "dry", "gate with the switch off");
+                eq(o.d.prop("sys.lumen.dsu.gate"), "dry", "gate of the DRY row");
                 Map<String, String> b0 = o.snapshot();
                 eq(RootMain.run(o.d, "install", oid, QUIET), 1, "real install rc");
-                eq(o.snapshot(), b0, "written with the switch off");
+                eq(o.snapshot(), b0, "written with a DRY row");
                 check(report(o).contains("G0148 on stock 6.17.12 is not cleared"), "refusal text: " + report(o));
             });
         });
@@ -1620,12 +1477,12 @@ public final class DsuTests {
             s.d.props.put("ro.boot.xgimi.modelname", "G0101");
             refused(s, "model", "not supported");
         });
-        t("revisions: a REFUSE row of the exact version wins over the model's other rows; dry run refused", () -> {
+        t("revisions: a REFUSE row says why; dry run refused", () -> {
             List<Revisions.Row> keep = Revisions.rows;
             try {
                 Revisions.rows = Arrays.asList(
-                        Revisions.row("hb", "G0130", "XGIMI Z9X HB", "6.16.24", RevisionVerdict.REFUSE, null, null, "test: refused revision"),
-                        Revisions.row("hb", "G0130", "XGIMI Z9X HB", Revisions.ANY, RevisionVerdict.LIVE, "Product_dapengse", null, "test any"));
+                        new Revisions.Row("hb", "G0130", "XGIMI Z9X HB", "6.16.24", RevisionVerdict.REFUSE, null, null, "test: refused revision"),
+                        new Revisions.Row("hb", "G0130", "XGIMI Z9X HB", "6.17.12", RevisionVerdict.LIVE, "Product_dapengse", null, null));
                 Scenario s = hb("revrefuse");
                 refused(s, "revision", "G0130 on stock 6.16.24: test: refused revision");
                 eq(RootMain.run(s.d, "check", null, QUIET), 1, "check rc");
@@ -1638,8 +1495,7 @@ public final class DsuTests {
         t("revisions: the blobs-set quirk of a row refuses an image whose allow-list is another set", () -> {
             List<Revisions.Row> keep = Revisions.rows;
             try {
-                Revisions.rows = Arrays.asList(Revisions.row("hb", "G0130", "XGIMI Z9X HB", "6.16.24", RevisionVerdict.LIVE, "Product_dapengse", "hb-v61712-x", "test quirk"),
-                        Revisions.row("hb", "G0130", "XGIMI Z9X HB", Revisions.ANY, RevisionVerdict.DRY, null, null, "test any"));
+                Revisions.rows = Arrays.asList(new Revisions.Row("hb", "G0130", "XGIMI Z9X HB", "6.16.24", RevisionVerdict.LIVE, "Product_dapengse", "hb-v61712-x", null));
                 refused(hb("revquirk"), "blobs", "needs set hb-v61712-x");
             } finally {
                 Revisions.rows = keep;
