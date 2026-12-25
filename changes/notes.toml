@@ -99,6 +99,31 @@ for = "hb"
 en = "A button of the remote can open Professional settings, Brightness, Game mode and Game menu. Such a button did nothing before."
 ru = "Кнопка пульта открывает профессиональные настройки, яркость, игровой режим и игровое меню. Раньше такая кнопка ничего не делала."
 
+[[note]]
+id = "one-signal"
+day = "2026-12-26"
+for = "all -jmgo"
+from = "signal-state-1226.md"
+en = "The signal card, Picture HUD, the picture scopes and network control now always say the same about the signal, with exact rates such as 23.976 and 59.94 Hz. After a change of the input nothing of the old signal stays on screen."
+ru = "Карточка сигнала, Picture HUD, графики картинки и управление по сети теперь всегда говорят о сигнале одно и то же, с точной частотой: 23,976 или 59,94 Гц. После смены входа на экране не остаётся ничего от старого сигнала."
+short = ["Exact signal rates everywhere.", "Точная частота сигнала везде."]
+
+[[note]]
+id = "signal-vrr"
+day = "2026-12-26"
+for = "all -jmgo"
+from = "signal-state-1226.md"
+en = "The small signal card says VRR when the frame rate of a game moves."
+ru = "Маленькая карточка сигнала пишет VRR, когда частота кадров в игре меняется."
+
+[[note]]
+id = "source-announces"
+day = "2026-12-26"
+for = "all -jmgo"
+from = "signal-state-1226.md"
+en = "Auto 3D hears when the source itself announces 3D over HDMI."
+ru = "Авто 3D понимает, когда источник сам сообщает о 3D по HDMI."
+
 # ---------------------------------------------------------------- since the betas of 19 December
 [[note]]
 id = "for-good"

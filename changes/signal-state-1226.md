@@ -1,0 +1,7 @@
+- Every XGIMI model: the signal card, Picture HUD, the picture scopes, Auto 3D, ClipGuard and network control read one and the same state of the signal. A new input or a new format drops what the old one told at once, and "No signal" stands only where the projector said so. A projector that does not answer shows "unknown" instead of the old format.
+- Every XGIMI model: 23.976, 29.97, 59.94 and 119.88 Hz are named exactly everywhere. The picture scopes and network control showed 23.9 and 59.9, and on X50, TITAN, RS30, MIRA and AURA 240 Hz over a film of an app.
+- The small signal card says VRR when the rate moves. Before, it kept the first rate that it saw.
+- Models with the HDMI receiver report (all but the Play 6): Auto 3D hears the 3D announcement of the source. The colour format and depth of the card stay when another reader asks the receiver at the same moment.
+- Z9X, RS 20, T10 and Z9X HB: Auto colour space can read what the source says about its colour space, so the add-on has something to follow on these models.
+- Lumen Core API 14: `signal.info` answers `rate_milli`, `video_milli`, `panel_hz` and `android_centi`; `rate_centi` is the nominal rate and 0 over the apps.
+- Checked by tests, not yet on a projector.
