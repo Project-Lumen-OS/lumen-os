@@ -34,7 +34,7 @@ everything ([ENVIRONMENT.md](ENVIRONMENT.md)). Outputs go to `build/gradle`, nev
 ```
 
 A module joins by having `test/build.gradle.kts` (`apps/core/<module>/test`, `apps/<app>/test`,
-`vendors/<vendor>/modules/<module>/test`, `vendors/<vendor>/hal/<adapter>/test`) with the plugins `lumen.host-test`,
+`vendors/<vendor>/modules/<module>/test`, `vendors/<vendor>/hal/<adapter>/test`, `vendors/<vendor>/apps/<app>/test`) with the plugins `lumen.host-test`,
 `lumen.pitest` and, for classes of Android, `lumen.robolectric`. Its project is named after the folder of the module.
 
 ## Android classes without an Android SDK

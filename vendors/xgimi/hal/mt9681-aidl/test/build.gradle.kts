@@ -81,7 +81,7 @@ tasks.named<JavaCompile>("compileRobolectricTestJava") {
 }
 sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink"))
 tasks.named<Test>("robolectricTest") {
-    lumen.readsTree(this, "vendors/xgimi/platforms/mt9681/sensors.tsv", "apps/eyeguard/AndroidManifest.xml", "devices", "vendors/xgimi/lines", "vendors/xgimi/hal-tables",
+    lumen.readsTree(this, "vendors/xgimi/platforms/mt9681/sensors.tsv", "vendors/xgimi/apps/eyeguard/AndroidManifest.xml", "devices", "vendors/xgimi/lines", "vendors/xgimi/hal-tables",
         "vendors/xgimi/hal/mt9681-aidl.features")
     lumen.fileProperties(this, mapOf("projector.models" to models, "lumen.models" to models))
 }

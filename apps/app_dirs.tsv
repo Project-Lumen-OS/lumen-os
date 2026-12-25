@@ -5,7 +5,7 @@
 # Read by tools/devices/devices.py. Since arch-cleanup 4e every app folder is named by its
 # function; one whose own recipe app.layers names its APK needs no row here (apps/keyboard: LumenKeyboard,
 # apps/files: LumenFiles; devices.py reads that), and the recipe a model builds an app with
-# names its layers (the mt9681 platform's app/LumenEyeGuard.layers: apps/eyeguard on vendors/<vendor>/apps/eyeguard).
+# names its layers.
 LumenHome	apps/home
 LumenSetup	apps/setup
 # the HDMI input app of every model
@@ -14,6 +14,7 @@ LumenAirPlay	apps/airplay
 LumenProjector	apps/LumenProjector/core
 LumenProjector	vendors/xgimi/hal/mt9681-aidl
 LumenProjector	vendors/xgimi/hal/aidl-gmpf
+LumenEyeGuard	vendors/xgimi/apps/eyeguard
 # the one updater app (arch-cleanup 3c): every model's build of org.lumen.updater, one APK name on every projector
 # (/system/app/LumenUpdater/LumenUpdater.apk), the model's data in its recipe
 LumenUpdater	apps/updater

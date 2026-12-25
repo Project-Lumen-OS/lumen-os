@@ -56,7 +56,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * services "xgimi.hardware.gmpf.I{Display,ProjectorFocus,MotionDetection,GmFactory}Manager/default" (format aidl, V1,
  * hash rule of the model, org.lumen.hal.GmpfModel; devices/g0111/research/aidl_codes.tsv). Raw Binder transactions
  * laid out as the stock Java proxies of the X50 (com.xgimi.middle.jar): writeInterfaceToken + arguments -> transact ->
- * readException + value, the wire of apps/eyeguard Gmpf and LumenProjector AidlCaller.
+ * readException + value, the wire of LumenEyeGuard and LumenProjector AidlCaller.
  *
  * Allow list: only the members of {@link Call} can be sent; the list equals stock analysis
  * allowed_lumenprojector.tsv (each row with its X50 code, found by method name in the X50 table, and the stock X50

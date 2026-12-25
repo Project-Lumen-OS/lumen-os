@@ -21,7 +21,7 @@ import java.util.Set;
  * lumen-hal: the one raw Binder path from a Lumen app to XGIMI's stable AIDL vendor services
  * "xgimi.hardware.gmpf.I*Manager/default" (format aidl). Transactions laid out as the stock Java proxies:
  * writeInterfaceToken + arguments -> transact -> readException + value. Taken from the two transports of
- * apps/eyeguard and apps/LumenProjector (Gmpf), which were the same code (2026-11-10).
+ * LumenEyeGuard and LumenProjector (Gmpf).
  *
  * Allow list: an app subclasses this class once (its Gmpf) with its own enum Call implementing {@link Method}. That enum
  * is the app's allow list (= devices/<c>/research/allowed_<app>.tsv, held to it by the rules of the packages, ./gradlew

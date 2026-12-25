@@ -21,7 +21,7 @@ A menu that shows the row of a part that the app does not have, or the other way
 
 The projector app of Lumen OS on the XGIMI X50 Ultra (G0111), with the stock focus and keystone functions, plus the
 remote pairing of t10 (package `org.lumen.x50.remote`, merged from the former X50Remote app; `RemoteBridge` is its
-API). X50 image only (`ro.lumen.device=g0111`, model G0111). Design as apps/LumenProjector and apps/eyeguard: one HAL
+API). X50 image only (`ro.lumen.device=g0111`, model G0111). Design as apps/LumenProjector and vendors/xgimi/apps/eyeguard: one HAL
 transport (`Gmpf`), an allow list by interface + method name with the X50 codes, host tests that refuse anything not
 listed, a mutation check.
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-// Host tests of LumenEyeGuard as it is installed, both halves of it (docs/TESTING.md): ./gradlew :eyeguard:check
+// Host tests of LumenEyeGuard as it is installed (docs/TESTING.md): ./gradlew :eyeguard:check
 //   test             JUnit 5 + Truth (test/java), the rules without Android: DeviceTest (on which projector), HandshakeTest (what the vendor
 //                    hears in a boot), DetectorTest, StockSwitchTest and ArmedTest (whether somebody looks for people), NuiStateTest (whether
 //                    the mask can be drawn), GuardTest and EnforceTest (when the picture is covered and comes back, and what the user is told),
@@ -16,8 +16,8 @@ plugins {
     id("lumen.robolectric")
 }
 
-val halves = listOf("apps/eyeguard/src", "vendors/xgimi/apps/eyeguard/src").map(lumen.gsi::resolve)
-lumen.classes("main", halves + lumen.core("lumen-hal").resolve("src"),
+val src = lumen.moduleDir.resolve("src")
+lumen.classes("main", listOf(src, lumen.core("lumen-hal").resolve("src")),
     *listOf("Armed", "Detector", "Device", "Enforce", "Guard", "Handshake", "LogPace", "NuiState", "PersonCard", "StockSwitch").map { "org/lumen/x50/eyeguard/$it.java" }.toTypedArray())
 
 val manifests = lumen.manifests()
@@ -27,7 +27,7 @@ pitest {
     targetClasses = setOf("org.lumen.x50.eyeguard.*")
 }
 
-lumen.androidClasses(halves + listOf("lumen-ui", "lumen-eye", "lumen-hal").map { lumen.core(it).resolve("src") },
+lumen.androidClasses(listOf(src) + listOf("lumen-ui", "lumen-eye", "lumen-hal").map { lumen.core(it).resolve("src") },
     "org/lumen/x50/eyeguard/App.java", "org/lumen/x50/eyeguard/BootReceiver.java")
 lumen.resourceNames("org.lumen.x50.eyeguard", lumen.moduleDir.resolve("res"), lumen.core("lumen-eye").resolve("res"))
 

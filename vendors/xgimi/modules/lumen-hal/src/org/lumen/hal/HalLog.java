@@ -10,8 +10,7 @@ import java.util.Map;
  * result) differs from the last line of that method; for a getter (get... / is...) at most once per
  * {@link #GETTER_GAP_MS} (the 500 ms angle reads change in the last digits all the time), and the same text again at
  * most once per {@link #HEARTBEAT_MS}; the number of calls skipped in between is added to the next line. So the 1 s
- * pollers and the angle reads cannot flood the log. Plain Java, host-tested. Until 2026-11-10 two copies of this class
- * lived in apps/eyeguard and apps/LumenProjector; lumen-hal holds the one class now.
+ * pollers and the angle reads cannot flood the log. Plain Java.
  */
 public final class HalLog {
     /** the same text of one method is logged again at most this often */

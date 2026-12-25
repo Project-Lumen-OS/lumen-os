@@ -2,7 +2,7 @@
 
 The one raw Binder path from a Lumen app to XGIMI's stable AIDL vendor services (`xgimi.hardware.gmpf.I*Manager/default`,
 format aidl): `AidlTransport` and the paced call log `HalLog`. Taken on 2026-11-10 from the two transports of
-`apps/eyeguard` and the X50 family adapter `vendors/xgimi/hal/mt9681-aidl` (`Gmpf`), whose transport parts were the same code.
+`vendors/xgimi/apps/eyeguard` and the X50 family adapter `vendors/xgimi/hal/mt9681-aidl` (`Gmpf`), whose transport parts were the same code.
 
 - An app subclasses `AidlTransport<GmpfCall>` once (its `Gmpf`). Two top-level enums of the app go with it:
   `GmpfIface implements AidlTransport.Service` names the interfaces, `GmpfCall implements AidlTransport.Method` is its

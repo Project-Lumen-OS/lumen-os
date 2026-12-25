@@ -1,13 +1,9 @@
-# Recipe of LumenEyeGuard (the eye-protection fail-safe of the MT9681 family)
-# : the shared modules lumen-ui and lumen-eye (the eye protection window, the same as in the projector app of the other
-# models), the XGIMI half of the app (vendors/xgimi/apps/eyeguard: boot handshake, detector, switch reader,
-# HAL transport and code table) and the generic app on top (apps/eyeguard: manifest, texts, cover, notice, guard state, log
-# pace). The two halves share no path; the package org.lumen.x50.eyeguard and the APK name stay. The modules are closed: no
-# file of either half may shadow them.
+# Recipe of LumenEyeGuard, the eye-protection fail-safe of the MT9681 family: the app and the shared modules with the eye protection
+# window, the same as in the projector app of the other models, and the way to the vendor's service. The package
+# org.lumen.x50.eyeguard and the APK name stay as they were installed.
 app       LumenEyeGuard
 module    lumen-ui
 module    lumen-eye
 module    lumen-hal
 base      vendors/xgimi/apps/eyeguard
-top       apps/eyeguard
-skip      build/ *.apk CHANGES*.md README*.md DESIGN*.md .DS_Store app.layers BUILD_VERSION
+skip      build/ *.apk CHANGES*.md README*.md DESIGN*.md .DS_Store

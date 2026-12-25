@@ -1,11 +1,20 @@
-# LumenEyeGuard, the XGIMI half (vendors/xgimi/apps/eyeguard): eye-follow fail-safe of the MT9681 family
+# LumenEyeGuard: the eye-follow fail-safe of the MT9681 family
 
-This folder is the vendor half of the app `org.lumen.x50.eyeguard` (APK LumenEyeGuard): the stock boot handshake
-(`Handshake`, `BootEnv`), the armed check (`Armed`, `Detector`, `StockSwitch`, `BlankCause`), the drawer state
-(`NuiState`, `NuiKind`), the model check (`Device`), the HAL transport and its generated code table (`Gmpf`, `GmpfCall`,
-`GmpfIface`, `HalCodes`) and the app entry with its watch loop (`App`, `Watch`). The generic
-half, `apps/eyeguard` (manifest, texts, cover, notice, guard state, log pace, the tests of both halves), is the top layer of the one recipe
-`vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers`; both halves keep the package path.
+The app `org.lumen.x50.eyeguard` (`/system/app/LumenEyeGuard/LumenEyeGuard.apk`) covers the picture when the projector's human detection is not
+running, so that nobody looks into the light unprotected.
+
+| what | classes |
+| --- | --- |
+| the app and its look at everything, once a second | `App`, `Watch` |
+| the boot handshake that the detection of the vendor waits for | `Handshake`, `BootEnv` |
+| whether somebody looks for people | `Armed`, `ArmState`, `Detector`, `StockSwitch`, `BlankCause` |
+| whether the mask can be drawn | `NuiState`, `NuiKind`, `PersonCard` |
+| what follows from it: the blank, put back and ended after two good checks | `Guard`, `Enforce`, `EnforceResult` |
+| the one owner of what is held over the picture: nothing, the window for a person near the lens, or the blank, which wins | `Cover`, `CoverState` |
+| the windows, both with the look of `apps/core/lumen-eye`. The blank is opaque, so Android stops the app below; under the other one an HDMI input keeps its signal. Each closes itself when `Cover` does not want it, however late Android starts it | `CoverWindow`, `CoverActivity`, `PersonActivity` |
+| what the user is told, and the dialog when the cover itself fails | `Notice`, `NoticeActivity`, `GuardNotice` |
+| an image of the family on another model keeps the cover up | `Device`, `Fit`, `ForeignBlank` |
+| the calls to the vendor and their generated codes | `Gmpf`, `GmpfCall`, `GmpfIface`, `HalCodes` |
 
 It runs on every model of the MT9681 family (X50, TITAN, RS30, MIRA, AURA). On stock, eye follow (eye-protection mode 0, "eye follow") keeps the picture running and the stock program
 `/system/bin/nativeui` draws a black silhouette over a person in front of the lens. On Lumen that program comes from
@@ -100,7 +109,7 @@ dialogs) and the eye card over the cover, never as a side effect of a safety act
 
     ./gradlew :eyeguard:check              # the rules in plain Java; the windows, the notices and the whole app on Android 14 (Robolectric)
     ./gradlew :eyeguard:pitCheck           # each rule broken on purpose: a test has to see it
-    ./gradlew app -Papp=LumenEyeGuard      # the package of the recipe (both halves and the modules), not signed
+    ./gradlew app -Papp=LumenEyeGuard      # the package of the recipe, not signed
 
 It is not signed. A release signs it with the platform key of the model (`tools/sign/README.md`) and installs it as
 `/system/app/LumenEyeGuard/LumenEyeGuard.apk` (persistent needs the system partition), allowed in
