@@ -5479,7 +5479,6 @@ getSystemTemperature()
 77
 148
 getPictureMode(0)
-getPictureMode(0)
 148
 getPictureMode(0)
 setPictureMode(0,5)
@@ -5631,7 +5630,6 @@ get POWER_ON_AC
 getSystemTemperature()
 77
 148
-getPictureMode(0)
 getPictureMode(0)
 148
 getHumanDetectOnOff()
@@ -58402,6 +58400,52 @@ getMASTER()
 148
 4
 getPictureMode(0)
+getHumanDetectOnOff()
+getHumanDetectMode()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getLensDispMode()
+getDlpLumensLevel()
+GetIrisLevel()
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getDynamicBlackType()
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+getProjectorPutMode()
+getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+4
+77
+get POWER_ON_AC
+getSystemTemperature()
+getHighAltitudeMode()
+getConsoleEnable()
+getConsoleID()
+getACK_GROUP()
+getACK_ALL()
+getMASTER()
+77
+148
+4
+getPictureMode(0)
 4
 77
 148
@@ -58516,6 +58560,7 @@ getMASTER()
 4
 getPictureMode(0)
 setConsoleCmd(14, 1)
+getProjectorPutMode()
 getHumanDetectOnOff()
 getHumanDetectMode()
 get MOVE_AK
@@ -58548,8 +58593,6 @@ getAutoReverse()
 36
 77
 148
-4
-77
 get POWER_ON_AC
 getSystemTemperature()
 getHighAltitudeMode()
@@ -58560,59 +58603,13 @@ getACK_ALL()
 getMASTER()
 77
 148
-4
 getPictureMode(0)
-getProjectorPutMode()
 getProjectorPutMode()
 getProjectorPutMode()
 setAutoReverse(false)
 setProjectorPutMode(1)
 getProjectorPutMode()
 setPushPullScreenOnOff(false)
-getHumanDetectOnOff()
-getHumanDetectMode()
-get MOVE_AK
-get POWER_ON_AK
-get SCREEN_ALIGN
-get OBSTACLE
-get SMART_AF
-getLensDispMode()
-getDlpLumensLevel()
-GetIrisLevel()
-getPictureMode(0)
-getTvDynamicContrastEnable(0)
-getDynamicBlackType()
-getBRIGHTNESS
-getCONTRAST
-getSATURATION
-getSHARPNESS
-getCurrent3DFormat()
-is3DTo2DEnabled()
-getSoundeffect()
-getDtsEffectsEnable()
-getSoundProcessType()
-getVolumeBalanceEnable()
-getProjectorPutMode()
-getAutoReverse()
-66
-4
-64
-39
-36
-77
-148
-get POWER_ON_AC
-getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
-77
-148
-getPictureMode(0)
-getProjectorPutMode()
 getHumanDetectOnOff()
 getHumanDetectMode()
 get MOVE_AK
