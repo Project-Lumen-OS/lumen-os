@@ -49,7 +49,7 @@ import codes_table
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "release", "ota"))
 import licences  # noqa: E402
 
-HEADER = codes_table.HEADER
+HEADER = codes_table.VALUES_HEADER
 PUT = re.compile(r"^\s*\.put\((\w+), HalCodes\.(\w+)\)(;?)\s*$")
 
 
@@ -176,7 +176,7 @@ def derive(root, label, spec_path):
     out.append(HEADER)
     for r, code, src in rows:
         apps = ",".join(app if a == ref_app else a for a in r["apps"])
-        out.append("\t".join([r["iface"], r["name"], code, r["method"], r["args"], r["kind"], apps, src]))
+        out.append("\t".join([r["iface"], r["name"], code, r["method"], r["args"], r["kind"], apps, src] + ([r["values"]] if r["values"] else [])))
     for r in absent:
         out.append("# absent\t%s\t%s\t%s\t(%s %d)" % (r["iface"], r["name"], r["method"], s["calls"], r["code"]))
     routed = [src for src, _ in s["map"]] + [src for src, _ in s["client"]]

@@ -5,7 +5,7 @@
 
 The XGIMI gmpf AIDL HAL is the same release line on the HB (G0130), the X50 (G0111) and the next models: 1,158 rows of
 the two full tables were identical, the X50 adds 40 methods and one proxy signature differs. Each model's full table
-(the hal_codes file of its registry entry, read by check_aidl_hal.py, the app tests and the image verifiers) is now
+(the hal_codes file of its registry entry, read by the rules of the packages and the app tests) is now
 GENERATED from:
 
   vendors/xgimi/hal-tables/gmpf-aidl/base.tsv     the rows the models share (comments, then "# service<TAB>code<TAB>...", rows)
@@ -156,7 +156,7 @@ def java(argv):
     for c, app, path, text in gens:
         rel = os.path.relpath(path, root)
         old = open(path, encoding="utf-8").read() if os.path.isfile(path) else None
-        n = text.count("static final int ")
+        n = text.count(" static final ")
         src = c if c.startswith("vendors/") else "devices/" + c     # a model code, or the folder of a family table
         if licences.current(rel, old, text):
             print("gen_codes: %s: %s = %s/hal/codes.tsv (%d codes of %s)" % (c, rel, src, n, app))

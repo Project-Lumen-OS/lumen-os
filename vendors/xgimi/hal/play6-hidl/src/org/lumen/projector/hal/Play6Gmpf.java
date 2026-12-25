@@ -16,10 +16,10 @@ import android.os.RemoteException;
 /**
  * The IGmpf client of the XGIMI Play 6 (xgimi.hardware.gmpf@1.0::IGmpf/default, a 32-bit vendor): the shared IGmpf
  * client (GmpfBase) over the Z9X HIDL transport with the Play 6 codes (Play6Codes, devices/dragon_healthy/hal/codes.tsv)
- * and rules (Play6Rules), plus the calls only the Play 6 makes. Value sets and bans:
- * vendors/xgimi/hal/play6-hidl/test/check_play6_hal.py; the bytes and the boot handshake: vendors/xgimi/modules/lumen-gmpf/test/wire.
+ * and rules (Play6Rules), plus the calls only the Play 6 makes. What every call may carry and which are forbidden:
+ * hal/codes.tsv and hal/banned.tsv of the model; the bytes and the boot handshake: vendors/xgimi/modules/lumen-gmpf/test/wire.
  */
-public final class Play6Gmpf extends GmpfBase<Integer> {
+public final class Play6Gmpf extends GmpfBase<HidlCode> {
     public static final String IGMPF = "xgimi.hardware.gmpf@1.0::IGmpf";
 
     /** EDID of the HDMI input (660 / 661): 1 HDMI 1.4, 2 HDMI 2.0. */
@@ -89,10 +89,8 @@ public final class Play6Gmpf extends GmpfBase<Integer> {
 
     /** getCorrectKeystoneFullPiont(0): the 4 corners; a corner off the 1920 x 1080 panel fails the reply. */
     public Play6KstPoint getKeystonePoints() throws RemoteException {
-        HwParcel q = hidl.request();
-        q.writeInt8((byte) KST_MODE_FOUR_POINT);
         try {
-            return hidl.send(HalCodes.GMPF_GET_CORRECT_KEYSTONE_FULL_PIONT, q, r -> Play6KstPoint.fromBlob(r.readBuffer(Play6KstPoint.WIRE_SIZE)));
+            return hidl.send(HalCodes.GMPF_GET_CORRECT_KEYSTONE_FULL_PIONT, hidl.request().i8(KST_MODE_FOUR_POINT), r -> Play6KstPoint.fromBlob(r.readBuffer(Play6KstPoint.WIRE_SIZE)));
         } catch (IllegalArgumentException e) {
             throw new ReplyException("186 corner out of range: " + e.getMessage());
         }
@@ -100,16 +98,12 @@ public final class Play6Gmpf extends GmpfBase<Integer> {
 
     /** checkTrapezoidCoordinate(points): true when the vendor accepts the corners. */
     public boolean checkKeystonePoints(Play6KstPoint p) throws RemoteException {
-        HwParcel q = hidl.request();
-        q.writeBuffer(p.toBlob());
-        return hidl.send(HalCodes.GMPF_CHECK_TRAPEZOID_COORDINATE, q, HidlCaller.RET_BOOL);
+        return hidl.send(HalCodes.GMPF_CHECK_TRAPEZOID_COORDINATE, hidl.request().buffer(p.toBlob()), HidlCaller.RET_BOOL);
     }
 
     /** correctKeystoneFullPiont(points), after checkKeystonePoints with the same points. */
     public int applyKeystonePoints(Play6KstPoint p) throws RemoteException {
-        HwParcel q = hidl.request();
-        q.writeBuffer(p.toBlob());
-        return hidl.send(HalCodes.GMPF_CORRECT_KEYSTONE_FULL_PIONT, q, HidlCaller.RET_I32);
+        return hidl.send(HalCodes.GMPF_CORRECT_KEYSTONE_FULL_PIONT, hidl.request().buffer(p.toBlob()), HidlCaller.RET_I32);
     }
 
     // ------------------------------------------------------------------ projection, game
@@ -131,12 +125,8 @@ public final class Play6Gmpf extends GmpfBase<Integer> {
 
     /** setDisplayArea(0, 0, 1920, 1080): the HDMI picture over the whole panel (Play6Hdmi's debug fallback). */
     public boolean setFullDisplayArea() throws RemoteException {
-        HwParcel q = hidl.request();
-        q.writeInt32(AREA_ORIGIN);
-        q.writeInt32(AREA_ORIGIN);
-        q.writeInt32(AREA_WIDTH);
-        q.writeInt32(AREA_HEIGHT);
-        return hidl.send(HalCodes.GMPF_SET_DISPLAY_AREA, q, HidlCaller.RET_BOOL);
+        return hidl.send(HalCodes.GMPF_SET_DISPLAY_AREA,
+                hidl.request().i32(AREA_ORIGIN).i32(AREA_ORIGIN).i32(AREA_WIDTH).i32(AREA_HEIGHT), HidlCaller.RET_BOOL);
     }
 
     /** getHdmiInfo() -> {width, height, interlace 0/1, hdmi mode 0/1, frame rate x 100}. */
@@ -166,9 +156,7 @@ public final class Play6Gmpf extends GmpfBase<Integer> {
         b.putInt8(1, (byte) checkRange("green level", green, RGB_LEVEL_MIN, RGB_LEVEL_MAX));
         b.putInt8(2, (byte) checkRange("blue level", blue, RGB_LEVEL_MIN, RGB_LEVEL_MAX));
         b.putInt8(3, (byte) RGB_LEVEL_C);
-        HwParcel q = hidl.request();
-        q.writeBuffer(b);
-        hidl.send(HalCodes.GMPF_SET_DLP_LUMENS_COMPONENT_RGB_LEVEL, q, HidlCaller.RET_VOID);
+        hidl.send(HalCodes.GMPF_SET_DLP_LUMENS_COMPONENT_RGB_LEVEL, hidl.request().buffer(b), HidlCaller.RET_VOID);
     }
 
     /** getColorTemperature(0) -> 0 cool, 1 standard, 2 warm, 3 custom. */
@@ -219,11 +207,8 @@ public final class Play6Gmpf extends GmpfBase<Integer> {
         register(HalCodes.GMPF_SET_MUSIC_PLAYER_LISTENER, cb);
     }
 
-    private void register(int code, IHwBinder cb) throws RemoteException {
+    private void register(HidlCode code, IHwBinder cb) throws RemoteException {
         if (cb == null) throw new RemoteException("callback must be non-null");
-        HwParcel q = hidl.request();
-        q.writeInt32(Process.myPid());
-        q.writeStrongBinder(cb);
-        hidl.send(code, q, HidlCaller.RET_VOID);
+        hidl.send(code, hidl.request().i32(Process.myPid()).binder(cb), HidlCaller.RET_VOID);
     }
 }

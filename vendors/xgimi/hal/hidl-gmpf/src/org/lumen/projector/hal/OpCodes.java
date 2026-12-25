@@ -9,7 +9,7 @@ import org.lumen.hal.gmpf.GmpfCodes;
 final class OpCodes {
     private OpCodes() {}
 
-    static final GmpfCodes<Integer> GMPF = new GmpfCodes<Integer>()
+    static final GmpfCodes<HidlCode> GMPF = new GmpfCodes<HidlCode>()
             .put(AUTO_KST, HalCodes.GMPF_AUTO_KST)
             .put(CONNECT_PROJECTOR_FOCUS_MANAGER, HalCodes.GMPF_CONNECT_PROJECTOR_FOCUS_MANAGER)
             .put(CORRECT_KEYSTONE_RESET, HalCodes.GMPF_CORRECT_KEYSTONE_RESET)
@@ -145,7 +145,7 @@ final class OpCodes {
             .put(ZOOM_FINISH, HalCodes.GMPF_ZOOM_FINISH)
             .put(ZOOM_START, HalCodes.GMPF_ZOOM_START);
 
-    static final GmpfCodes<Integer> GMPF2 = new GmpfCodes<Integer>()
+    static final GmpfCodes<HidlCode> GMPF2 = new GmpfCodes<HidlCode>()
             .put(DO_KEYSTONE_RATIO, HalCodes.GMPF2_DO_KEYSTONE_RATIO)
             .put(GET_AISR_TYPE, HalCodes.GMPF2_GET_AISR_TYPE)
             .put(GET_AI_CONTRAST_STATUS, HalCodes.GMPF2_GET_AI_CONTRAST_STATUS)

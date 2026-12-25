@@ -27,10 +27,11 @@ MUTANTS = [
     ('HB code row of another method', H, HH + 'HbCodes.java', '.put(GET_BRIGHTNESS, GmpfCall.GET_BRIGHTNESS)',
      '.put(GET_BRIGHTNESS, GmpfCall.SET_BRIGHTNESS)'),
     ('HB call dropped from its table', H, HH + 'HbCodes.java', '            .put(SET_OPTICAL_ZOOM_STEP, GmpfCall.SET_OPTICAL_ZOOM_STEP)\n', ''),
-    ('HIDL int8 sent as int32', Z, 'vendors/xgimi/hal/hidl/src/org/lumen/projector/hal/HidlWire.java', 'Req withI8(int v) { p.writeInt8((byte) v); return this; }',
-     'Req withI8(int v) { p.writeInt32(v); return this; }'),
+    ('HIDL int8 sent as int32', Z, 'vendors/xgimi/hal/hidl/src/org/lumen/projector/hal/HidlRequest.java', 'HidlRequest i8(int v) { parcel.writeInt8((byte) v); return word(v); }',
+     'HidlRequest i8(int v) { parcel.writeInt32(v); return word(v); }'),
+    ('HIDL values of the table not asked', P, 'vendors/xgimi/hal/hidl/src/org/lumen/projector/hal/HidlCaller.java', '        code.check(request);\n', ''),
     ('HIDL false reply accepted', Z, 'vendors/xgimi/hal/hidl/src/org/lumen/projector/hal/HidlWire.java',
-     'if (!r.readBool()) throw new IllegalStateException(code + " returned false");', 'r.readBool();'),
+     'if (!r.readBool()) throw new IllegalStateException(code.code + " returned false");', 'r.readBool();'),
     ('AIDL motion axes swapped', H, HH + 'AidlWire.java', 'return new int[] {acc[0], acc[1], acc[2], ang[0], ang[1], ang[2], type};',
      'return new int[] {ang[0], ang[1], ang[2], acc[0], acc[1], acc[2], type};'),
     ('focus status value changed', Z, BASE, 'FOCUS_STATUS_AF_UI_OPEN = 4;', 'FOCUS_STATUS_AF_UI_OPEN = 6;'),
@@ -57,27 +58,24 @@ MUTANTS = [
     # the Play 6: its codes, its IGmpf2 identity guard and vendor tables, its own calls and value rules
     ('Play 6 code row of another method', P, PH + 'Play6Codes.java', '.put(GET_BRIGHTNESS, HalCodes.GMPF_GET_BRIGHTNESS)',
      '.put(GET_BRIGHTNESS, HalCodes.GMPF_SET_BRIGHTNESS)'),
-    ('Play 6 v1.1.67 row off by one', P, PH + 'Gmpf2Vendor.java', '{HalCodes.GMPF2_SET_SLIDE_FUNC, 68}',
-     '{HalCodes.GMPF2_SET_SLIDE_FUNC, 67}'),
-    ('Play 6 v1.1.67 gains getPowerSupplyVoltage', P, PH + 'Gmpf2Vendor.java', '{HalCodes.GMPF2_GET_GAME_MODE_PROP, 33},',
-     '{HalCodes.GMPF2_GET_POWER_SUPPLY_VOLTAGE, 32}, {HalCodes.GMPF2_GET_GAME_MODE_PROP, 33},'),
+    ('Play 6 v1.1.67 row with the number of v1.7.116', P, PH + 'Gmpf2Vendor.java', '{HalCodes.GMPF2_SET_SLIDE_FUNC, HalCodes.GMPF2_SET_SLIDE_FUNC_V1167}',
+     '{HalCodes.GMPF2_SET_SLIDE_FUNC, HalCodes.GMPF2_SET_SLIDE_FUNC}'),
+    ('Play 6 v1.1.67 gains getPowerSupplyVoltage', P, PH + 'Gmpf2Vendor.java', '{HalCodes.GMPF2_GET_GAME_MODE_PROP, HalCodes.GMPF2_GET_GAME_MODE_PROP_V1167},',
+     '{HalCodes.GMPF2_GET_POWER_SUPPLY_VOLTAGE, HalCodes.GMPF2_GET_POWER_SUPPLY_VOLTAGE}, {HalCodes.GMPF2_GET_GAME_MODE_PROP, HalCodes.GMPF2_GET_GAME_MODE_PROP_V1167},'),
     ('Play 6 guard opens on any hash', P, PH + 'Play6Gmpf2Wire.java',
      'Gmpf2Vendor v = chain.length > 0 ? Gmpf2Vendor.of(chain[0]) : null;', 'Gmpf2Vendor v = Gmpf2Vendor.V1_7_116;'),
     # (drop() resetting the guard is the same as need() resetting it on a lost binder, and c()'s own need() only
-    # opens the guard for a Play 6 float read that comes first after a reconnect, failing closed without it: both
-    # are pinned by vendors/xgimi/hal/play6-hidl/test/check_play6_hal.py rule 7)
+    # opens the guard for a Play 6 float read that comes first after a reconnect, failing closed without it)
     ('Play 6 guard kept over a dropped binder', P, PH + 'Play6Gmpf2Wire.java',
      '        if (!hidl.connected()) identity = Gmpf2Identity.UNKNOWN;\n', ''),
-    ('Play 6 hash chain read on the IGmpf2 token', P, PH + 'Play6Gmpf2Wire.java', 'q.writeInterfaceToken(IBASE);',
-     'q.writeInterfaceToken(IGMPF2);'),
+    ('Play 6 hash chain read on the IGmpf2 token', P, PH + 'Play6Gmpf2Wire.java', 'new HidlRequest(IBASE)',
+     'new HidlRequest(IGMPF2)'),
     ('Play 6 sound mode sent as int32', P, PH + 'Play6Gmpf.java', 'wire.u8(key(SET_SOUND_EFFECT), e.wire)',
      'wire.i32(key(SET_SOUND_EFFECT), e.wire)'),
-    ('Play 6 second HDMI source allowed', P, PH + 'Play6Gmpf.java', 'if (!oneOf(source, SOURCE_MEDIA, SOURCE_HDMI1))',
-     'if (!oneOf(source, SOURCE_MEDIA, SOURCE_HDMI1, SOURCE_HDMI2))'),
-    ('Play 6 gamma index 9 allowed', P, PH + 'Play6Gmpf2.java', 'GAMMA_MAX = 8;', 'GAMMA_MAX = 9;'),
-    ('Play 6 keystone read in another mode', P, PH + 'Play6Gmpf.java', 'KST_MODE_FOUR_POINT = 0;', 'KST_MODE_FOUR_POINT = 1;'),
+    # (a second HDMI source, a gamma index 9 and another keystone mode are refused by the client and again by the values of the
+    # table, so a fault in one of them alone changes nothing)
     ('Play 6 EDID 2.0 refused', P, PH + 'Play6Rules.java', '{Play6Gmpf.EDID_V14, Play6Gmpf.EDID_V20}', '{Play6Gmpf.EDID_V14}'),
-    ('Play 6 vendor listener without our pid', P, PH + 'Play6Gmpf.java', 'q.writeInt32(Process.myPid());', 'q.writeInt32(0);'),
+    ('Play 6 vendor listener without our pid', P, PH + 'Play6Gmpf.java', '.i32(Process.myPid())', '.i32(0)'),
     ('Play 6 focus events not delivered', P, PH + 'Play6Gmpf.java', '        if (sink != null) HidlFocusCallback.attach(sink);\n', ''),
     # the option Same contrast and DBLE everywhere (ContrastTrace, golden/<codename>.contrast.txt): the one table, the
     # family's picture mode rule, the engine, the calls a table row stands on

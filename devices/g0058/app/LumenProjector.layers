@@ -12,6 +12,8 @@ module    lumen-common-strings
 # the shared gmpf clients (vendors/xgimi/modules/lumen-gmpf: GmpfBase / Gmpf2Base and their call layer) under Play6Gmpf / Play6Gmpf2,
 # with the Z9X HIDL transport and the vendor value types of the shared bodies (LumenProjector.gmpf)
 module    lumen-gmpf
+# what the arguments of a call may be, asked by the HIDL transport as by the AIDL one
+file      vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java src/org/lumen/hal/ArgSpec.java
 base      vendors/xgimi/hal/hidl
 base      vendors/xgimi/hal/gmpf devices/g0058/app/LumenProjector.gmpf
 # the Play 6 HAL family adapter: the value tables the Play 6 vendor build numbers

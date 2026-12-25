@@ -15,7 +15,7 @@ import org.lumen.hal.gmpf.GmpfWire;
  * the next connection, a call that was not delivered leaves it unknown. Every call checks the guard, then sends the
  * code of the open build (AbsentException where that build has no such method). No property or switch opens it.
  */
-final class Play6Gmpf2Wire implements GmpfWire<Integer> {
+final class Play6Gmpf2Wire implements GmpfWire<HidlCode> {
     static final String IGMPF2 = "xgimi.hardware.gmpf@1.0::IGmpf2";
     private static final String IBASE = "android.hidl.base@1.0::IBase";
     private static final String TAG = "LumenGmpf";
@@ -65,9 +65,7 @@ final class Play6Gmpf2Wire implements GmpfWire<Integer> {
 
     /** IBase getHashChain(): Status + hidl_vec<uint8_t[32]> (16-byte header, then the embedded buffer). */
     private String[] readHashChain() throws RemoteException {
-        HwParcel q = new HwParcel();
-        q.writeInterfaceToken(IBASE);
-        return hidl.send(HalCodes.IBASE_GET_HASH_CHAIN, q, r -> {
+        return hidl.send(HalCodes.IBASE_GET_HASH_CHAIN, new HidlRequest(IBASE), r -> {
             HwBlob vec = r.readBuffer(CHAIN_HEADER);
             int n = vec.getInt32(CHAIN_SIZE_AT);
             if (n < 1 || n > CHAIN_MAX) throw new IllegalStateException("hash chain of " + n + " elements");
@@ -89,17 +87,17 @@ final class Play6Gmpf2Wire implements GmpfWire<Integer> {
     }
 
     /** The guard, then the code of the open build. */
-    private int c(int k) throws RemoteException {
+    private HidlCode c(HidlCode k) throws RemoteException {
         need();
         Gmpf2Vendor v = vendor;
         if (identity != Gmpf2Identity.OPEN || v == null) throw new IdentityException("IGmpf2 identity guard not open");
-        int code = v.code(k);
-        if (code == Gmpf2Vendor.ABSENT) throw new AbsentException("IGmpf2 " + k + " does not exist on vendor " + v.label);
+        HidlCode code = v.code(k);
+        if (code == null) throw new AbsentException("IGmpf2 " + k + " does not exist on vendor " + v.label);
         return code;
     }
 
-    @Override public int code(Integer k) { return k; }
-    @Override public String name(Integer k) { return hidl.name(k); }
+    @Override public int code(HidlCode k) { return k.code; }
+    @Override public String name(HidlCode k) { return hidl.name(k); }
     @Override public void ready() throws RemoteException { need(); }
     @Override public boolean connected() { return hidl.connected(); }
     @Override public void drop() {
@@ -107,54 +105,54 @@ final class Play6Gmpf2Wire implements GmpfWire<Integer> {
         hidl.drop();
     }
 
-    @Override public void u8(Integer k, int v) throws RemoteException { hidl.u8(c(k), v); }
-    @Override public boolean u8RetBool(Integer k, int v) throws RemoteException { return hidl.u8RetBool(c(k), v); }
-    @Override public void i32(Integer k, int v) throws RemoteException { hidl.i32(c(k), v); }
-    @Override public boolean i32RetBool(Integer k, int v) throws RemoteException { return hidl.i32RetBool(c(k), v); }
-    @Override public int i32RetI32(Integer k, int v) throws RemoteException { return hidl.i32RetI32(c(k), v); }
-    @Override public byte i32RetI8(Integer k, int v) throws RemoteException { return hidl.i32RetI8(c(k), v); }
-    @Override public boolean i32I32RetBool(Integer k, int a, int b) throws RemoteException { return hidl.i32I32RetBool(c(k), a, b); }
-    @Override public int i32I32RetI32(Integer k, int a, int b) throws RemoteException { return hidl.i32I32RetI32(c(k), a, b); }
-    @Override public boolean i32BoolRetBool(Integer k, int a, boolean b) throws RemoteException { return hidl.i32BoolRetBool(c(k), a, b); }
-    @Override public int i32BoolRetI32(Integer k, int a, boolean b) throws RemoteException { return hidl.i32BoolRetI32(c(k), a, b); }
-    @Override public boolean i32F32RetBool(Integer k, int a, float b) throws RemoteException { return hidl.i32F32RetBool(c(k), a, b); }
-    @Override public boolean i32x3RetBool(Integer k, int a, int b, int d) throws RemoteException { return hidl.i32x3RetBool(c(k), a, b, d); }
-    @Override public int i32x4RetI32(Integer k, int a, int b, int d, int e) throws RemoteException {
+    @Override public void u8(HidlCode k, int v) throws RemoteException { hidl.u8(c(k), v); }
+    @Override public boolean u8RetBool(HidlCode k, int v) throws RemoteException { return hidl.u8RetBool(c(k), v); }
+    @Override public void i32(HidlCode k, int v) throws RemoteException { hidl.i32(c(k), v); }
+    @Override public boolean i32RetBool(HidlCode k, int v) throws RemoteException { return hidl.i32RetBool(c(k), v); }
+    @Override public int i32RetI32(HidlCode k, int v) throws RemoteException { return hidl.i32RetI32(c(k), v); }
+    @Override public byte i32RetI8(HidlCode k, int v) throws RemoteException { return hidl.i32RetI8(c(k), v); }
+    @Override public boolean i32I32RetBool(HidlCode k, int a, int b) throws RemoteException { return hidl.i32I32RetBool(c(k), a, b); }
+    @Override public int i32I32RetI32(HidlCode k, int a, int b) throws RemoteException { return hidl.i32I32RetI32(c(k), a, b); }
+    @Override public boolean i32BoolRetBool(HidlCode k, int a, boolean b) throws RemoteException { return hidl.i32BoolRetBool(c(k), a, b); }
+    @Override public int i32BoolRetI32(HidlCode k, int a, boolean b) throws RemoteException { return hidl.i32BoolRetI32(c(k), a, b); }
+    @Override public boolean i32F32RetBool(HidlCode k, int a, float b) throws RemoteException { return hidl.i32F32RetBool(c(k), a, b); }
+    @Override public boolean i32x3RetBool(HidlCode k, int a, int b, int d) throws RemoteException { return hidl.i32x3RetBool(c(k), a, b, d); }
+    @Override public int i32x4RetI32(HidlCode k, int a, int b, int d, int e) throws RemoteException {
         return hidl.i32x4RetI32(c(k), a, b, d, e);
     }
-    @Override public void bool(Integer k, boolean v) throws RemoteException { hidl.bool(c(k), v); }
-    @Override public boolean boolRetBool(Integer k, boolean v) throws RemoteException { return hidl.boolRetBool(c(k), v); }
-    @Override public int boolRetI32(Integer k, boolean v) throws RemoteException { return hidl.boolRetI32(c(k), v); }
-    @Override public boolean boolI32RetBool(Integer k, boolean a, int b) throws RemoteException { return hidl.boolI32RetBool(c(k), a, b); }
-    @Override public int boolI32I32RetI32(Integer k, boolean a, int b, int d) throws RemoteException {
+    @Override public void bool(HidlCode k, boolean v) throws RemoteException { hidl.bool(c(k), v); }
+    @Override public boolean boolRetBool(HidlCode k, boolean v) throws RemoteException { return hidl.boolRetBool(c(k), v); }
+    @Override public int boolRetI32(HidlCode k, boolean v) throws RemoteException { return hidl.boolRetI32(c(k), v); }
+    @Override public boolean boolI32RetBool(HidlCode k, boolean a, int b) throws RemoteException { return hidl.boolI32RetBool(c(k), a, b); }
+    @Override public int boolI32I32RetI32(HidlCode k, boolean a, int b, int d) throws RemoteException {
         return hidl.boolI32I32RetI32(c(k), a, b, d);
     }
-    @Override public boolean retBool(Integer k) throws RemoteException { return hidl.retBool(c(k)); }
-    @Override public int retI32(Integer k) throws RemoteException { return hidl.retI32(c(k)); }
-    @Override public int retU8(Integer k) throws RemoteException { return hidl.retU8(c(k)); }
-    @Override public byte retI8(Integer k) throws RemoteException { return hidl.retI8(c(k)); }
-    @Override public byte strI32I32RetI8(Integer k, String s, int a, int b) throws RemoteException { return hidl.strI32I32RetI8(c(k), s, a, b); }
-    @Override public byte strRetI8(Integer k, String s) throws RemoteException { return hidl.strRetI8(c(k), s); }
-    @Override public void focusCallback(Integer k) throws RemoteException { hidl.focusCallback(c(k)); }
-    @Override public int[] i32Struct(Integer k, int n) throws RemoteException { return hidl.i32Struct(c(k), n); }
-    @Override public int[] boolStruct(Integer k, int n) throws RemoteException { return hidl.boolStruct(c(k), n); }
-    @Override public float[] boolFloats(Integer k, int n, Check<float[]> check) throws RemoteException {
+    @Override public boolean retBool(HidlCode k) throws RemoteException { return hidl.retBool(c(k)); }
+    @Override public int retI32(HidlCode k) throws RemoteException { return hidl.retI32(c(k)); }
+    @Override public int retU8(HidlCode k) throws RemoteException { return hidl.retU8(c(k)); }
+    @Override public byte retI8(HidlCode k) throws RemoteException { return hidl.retI8(c(k)); }
+    @Override public byte strI32I32RetI8(HidlCode k, String s, int a, int b) throws RemoteException { return hidl.strI32I32RetI8(c(k), s, a, b); }
+    @Override public byte strRetI8(HidlCode k, String s) throws RemoteException { return hidl.strRetI8(c(k), s); }
+    @Override public void focusCallback(HidlCode k) throws RemoteException { hidl.focusCallback(c(k)); }
+    @Override public int[] i32Struct(HidlCode k, int n) throws RemoteException { return hidl.i32Struct(c(k), n); }
+    @Override public int[] boolStruct(HidlCode k, int n) throws RemoteException { return hidl.boolStruct(c(k), n); }
+    @Override public float[] boolFloats(HidlCode k, int n, Check<float[]> check) throws RemoteException {
         return hidl.boolFloats(c(k), n, check);
     }
-    @Override public int[] i32BoolStruct(Integer k, int a, int n, Check<int[]> check) throws RemoteException {
+    @Override public int[] i32BoolStruct(HidlCode k, int a, int n, Check<int[]> check) throws RemoteException {
         return hidl.i32BoolStruct(c(k), a, n, check);
     }
-    @Override public int[] i32I32BoolBytes(Integer k, int a, int b, int n, Check<int[]> check) throws RemoteException {
+    @Override public int[] i32I32BoolBytes(HidlCode k, int a, int b, int n, Check<int[]> check) throws RemoteException {
         return hidl.i32I32BoolBytes(c(k), a, b, n, check);
     }
-    @Override public boolean i32I32BytesRetBool(Integer k, int a, int b, byte[] v) throws RemoteException {
+    @Override public boolean i32I32BytesRetBool(HidlCode k, int a, int b, byte[] v) throws RemoteException {
         return hidl.i32I32BytesRetBool(c(k), a, b, v);
     }
-    @Override public boolean i32StructRetBool(Integer k, int a, int[] fields) throws RemoteException {
+    @Override public boolean i32StructRetBool(HidlCode k, int a, int[] fields) throws RemoteException {
         return hidl.i32StructRetBool(c(k), a, fields);
     }
-    @Override public int[] motion(Integer k) throws RemoteException { return hidl.motion(c(k)); }
+    @Override public int[] motion(HidlCode k) throws RemoteException { return hidl.motion(c(k)); }
 
     /** A float32 reply (no shared call returns one). */
-    float retF32(int k) throws RemoteException { return hidl.send(c(k), hidl.request(), HwParcel::readFloat); }
+    float retF32(HidlCode k) throws RemoteException { return hidl.send(c(k), hidl.request(), HwParcel::readFloat); }
 }

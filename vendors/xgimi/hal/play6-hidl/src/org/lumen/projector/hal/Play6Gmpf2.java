@@ -13,7 +13,7 @@ import android.util.Log;
  * and the vendor code tables of the Play 6 IGmpf2 (its numbers are not the Z9X ones), with the Play 6 codes and rules.
  * Every call checks the guard first; a call the open vendor build does not have throws AbsentException, nothing sent.
  */
-public final class Play6Gmpf2 extends Gmpf2Base<Integer> {
+public final class Play6Gmpf2 extends Gmpf2Base<HidlCode> {
     /** The IGmpf2 hashes the guard accepts (the stock v1.7.116 and v1.1.67 vendor libraries), for the diagnostics. */
     public static final String RECORDED_HASH = Gmpf2Vendor.V1_7_116.hash, RECORDED_HASH_V1_1_67 = Gmpf2Vendor.V1_1_67.hash;
     /** IBase hash: element 1 of every chain. */
@@ -71,14 +71,14 @@ public final class Play6Gmpf2 extends Gmpf2Base<Integer> {
     @Override
 
     public boolean rotateScreen(boolean clockwise, float degrees) throws RemoteException {
-        Integer k = key(SET_SCREEN_ROTATION);
+        HidlCode k = key(SET_SCREEN_ROTATION);
         return wire.i32F32RetBool(k, clockwise ? ROTATE_CLOCKWISE : ROTATE_COUNTER_CLOCKWISE, checkRotationStep("rotation step", degrees));
     }
 
     /** setTvGammaLevel(0, 0..8) = gamma 1.8 .. 2.6, the Play 6 values (Custom only). */
     @Override
     public boolean setGamma(int index) throws RemoteException {
-        Integer k = key(SET_TV_GAMMA_LEVEL);
+        HidlCode k = key(SET_TV_GAMMA_LEVEL);
         return wire.i32I32RetBool(k, WINDOW_MAIN, checkRange("gamma", index, 0, GAMMA_MAX));
     }
 

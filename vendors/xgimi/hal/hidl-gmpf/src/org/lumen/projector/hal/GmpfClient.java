@@ -2,7 +2,6 @@
 package org.lumen.projector.hal;
 
 import android.os.HwBlob;
-import android.os.HwParcel;
 import android.os.RemoteException;
 
 /**
@@ -14,10 +13,10 @@ import android.os.RemoteException;
  *
  * SAFETY (hard rules of the Z9X project): no generic transact; never autoFocus 301, 299, factory or calibration
  * codes, 155 / 80 (no sensor), power 229 / 233 / 241 / 422 / 543, newAutoKst 24, manualFocus other than {17, 0, 1, 2}
- * (apps/check_hal_callers.py holds the banned codes and fails the build on a transacting method without a caller
- * outside hal/). The focusEvent callback (HidlFocusCallback) answers at once and never calls the HAL.
+ * (vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv names the forbidden calls, the values of the others are in hal/codes.tsv,
+ * and the transport refuses the rest). The focusEvent callback (HidlFocusCallback) answers at once and never calls the HAL.
  */
-public final class GmpfClient extends GmpfBase<Integer> {
+public final class GmpfClient extends GmpfBase<HidlCode> {
     public static final String IGMPF = "xgimi.hardware.gmpf@1.0::IGmpf";
     public static final String IPROJECTOR_FOCUS_CALLBACK = HidlFocusCallback.DESCRIPTOR;
 
@@ -57,10 +56,8 @@ public final class GmpfClient extends GmpfBase<Integer> {
      * ReplyException if the reply is not a 326-byte buffer or a corner is outside the 3840x2160 panel.
      */
     public KstPoint getKeystonePoints() throws RemoteException {
-        HwParcel q = hidl.request();
-        q.writeInt8((byte) KstPoint.MODE_FOUR_POINT);
         try {
-            return hidl.send(HalCodes.GMPF_GET_CORRECT_KEYSTONE_FULL_PIONT, q,
+            return hidl.send(HalCodes.GMPF_GET_CORRECT_KEYSTONE_FULL_PIONT, hidl.request().i8(KstPoint.MODE_FOUR_POINT),
                     r -> KstPoint.fromBlob(r.readBuffer(KstPoint.WIRE_SIZE)));
         } catch (IllegalArgumentException e) {
             throw new ReplyException("186 corner out of range: " + e.getMessage());
@@ -69,16 +66,12 @@ public final class GmpfClient extends GmpfBase<Integer> {
 
     /** 150 checkTrapezoidCoordinate(KstPoint) -> true when the vendor accepts the corners. */
     public boolean checkKeystonePoints(KstPoint p) throws RemoteException {
-        HwParcel q = hidl.request();
-        q.writeBuffer(p.toBlob());
-        return hidl.send(HalCodes.GMPF_CHECK_TRAPEZOID_COORDINATE, q, HidlCaller.RET_BOOL);
+        return hidl.send(HalCodes.GMPF_CHECK_TRAPEZOID_COORDINATE, hidl.request().buffer(p.toBlob()), HidlCaller.RET_BOOL);
     }
 
     /** 185 correctKeystoneFullPiont(KstPoint) -> i32, applied at once. Callers checked the same points with 150 first. */
     public int applyKeystonePoints(KstPoint p) throws RemoteException {
-        HwParcel q = hidl.request();
-        q.writeBuffer(p.toBlob());
-        return hidl.send(HalCodes.GMPF_CORRECT_KEYSTONE_FULL_PIONT, q, HidlCaller.RET_I32);
+        return hidl.send(HalCodes.GMPF_CORRECT_KEYSTONE_FULL_PIONT, hidl.request().buffer(p.toBlob()), HidlCaller.RET_I32);
     }
 
     /**
@@ -88,9 +81,7 @@ public final class GmpfClient extends GmpfBase<Integer> {
      */
     public int resetKeystoneStock() throws RemoteException {
         chipReset();
-        HwParcel q = hidl.request();
-        q.writeInt8((byte) KEYSTONE_ONE_AXIS_CENTRE);
-        return hidl.send(HalCodes.GMPF_CORRECT_KEYSTONE, q, HidlCaller.RET_I32);
+        return hidl.send(HalCodes.GMPF_CORRECT_KEYSTONE, hidl.request().i8(KEYSTONE_ONE_AXIS_CENTRE), HidlCaller.RET_I32);
     }
 
     /** The corners-only reset of the stock manual keystone screen: setIChipReset alone. Caller: ManualKeystonePanel. */
@@ -121,41 +112,4 @@ public final class GmpfClient extends GmpfBase<Integer> {
         return new HdmiSignal(b.getInt32(HDMI_WIDTH_AT), b.getInt32(HDMI_HEIGHT_AT), b.getInt8(HDMI_INTERLACE_AT) != 0,
                 b.getInt8(HDMI_MODE_AT) != 0, b.getInt32(HDMI_RATE_AT), raw.toString());
     }
-
-    // ================================================================== PARKED (not compiled)
-    // No reviewed caller outside hal/ (check_hal_callers.py fails the build on a transacting
-    // method without one). Kept as reference: re-enable a method only together with its caller,
-    // and only after a device test where its argument values are marked UNVERIFIED.
-    //
-    // (307 sendFocusStatus(5) then (3), sendAfCardClosed: un-parked in Lumen OS 1.0.8 for AfCardOverlay, see the focus
-    // section.)
-    //
-    // (121 / 120 zoom session: un-parked in Lumen OS 1.0.2 for the optical zoom, see the 3D / zoom section.)
-    //
-    // (141 translationKst: un-parked in Lumen OS 1.0.4, the picture position of the zoom screen.)
-    //
-    // (670 / 671 noise reduction, 651 / 655 local contrast, 111 / 112 colour space: un-parked in Lumen OS 1.0.4
-    // for the professional picture settings, see the picture section.)
-    //
-    // /** 623 getDolbyVisionPicMode() -> 0 bright / 1 soft. Practically unreachable on this SKU (QS verdict). */
-    // public int getDolbyVisionPicMode() throws RemoteException { return callRetI32(GET_DOLBY_VISION_PIC_MODE); }
-    //
-    // /**
-    //  * 624 setDolbyVisionPicMode(0 bright | 1 soft). GATED: refused unless 620 getHdrType() == 2 right
-    //  * now (Dolby content playing). The Z9X SKU has no DV (SupportHashkeyMode=8), so expect it to be
-    //  * refused; never advertise DV. TSV W=writeInt32 R=readBool.
-    //  */
-    // public boolean setDolbyVisionPicMode(boolean soft) throws RemoteException {
-    //     int hdr = getHdrType();
-    //     if (hdr != HDR_DOLBY_VISION) throw new IllegalStateException("Dolby Vision picture mode needs hdrType 2 (now " + hdr + ")");
-    //     return callI32RetBool(SET_DOLBY_VISION_PIC_MODE, soft ? 1 : 0);
-    // }
-    //
-    // (180 / 190 / 191, 3D: un-parked in Lumen OS 1.0.2 for display.HidlStereo, see the 3D section.)
-    //
-    // (41 / 42 volume levelling: un-parked in v6.3 for the Z9X sound profile, see the sound section.)
-    //
-    // (420 / 419 power-on sound: un-parked in Lumen OS 1.0.4, see the sound section.)
-    //
-    // (106 / 99 / 100 and IGmpf2 53, the wall colour adaptation: un-parked on 2026-11-19 into GmpfBase / Gmpf2Base.)
 }

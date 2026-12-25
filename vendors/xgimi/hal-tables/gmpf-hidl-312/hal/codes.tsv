@@ -3,7 +3,7 @@
 java	ProjectorBase@rs20-hal312	vendors/xgimi/hal-tables/gmpf-hidl-312/hal/app/src/org/lumen/projector/hal/HalCodes.java
 stock	IGmpf	vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv	BpHwGmpf
 stock	IGmpf2	vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv	BpHwGmpf2
-# interface	NAME	code	method	args	kind	apps	source
+# interface	NAME	code	method	args	kind	apps	source	values
 IGmpf	GMPF_GET_SOUND_PROCESS_TYPE	26	getSoundProcessType	W= R=readInt32	get	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 26)
 IGmpf	GMPF_SET_SOUND_PROCESS_TYPE	27	setSoundProcessType	W=writeInt32 R=readBool	set	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 27)
 IGmpf	GMPF_GET_VOLUME_BALANCE_ENABLE	41	getVolumeBalanceEnable	W= R=readBool	get	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 41)
@@ -39,7 +39,7 @@ IGmpf	GMPF_SET_HUMAN_DETECT_SCREEN_ON_OFF	148	setHumanDetectScreenOnOff	W=writeB
 IGmpf	GMPF_CHECK_TRAPEZOID_COORDINATE	150	checkTrapezoidCoordinate	W=writeBuffer R=readBool	call	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 150)
 IGmpf	GMPF_GET_HUMAN_DETECT_ON_OFF	151	getHumanDetectOnOff	W= R=readBool	get	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 151)
 IGmpf	GMPF_SET_HUMAN_DETECT_ON_OFF	152	setHumanDetectOnOff	W=writeBool R=readBool	set	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 152)
-IGmpf	GMPF_ZOOM_CONTROL	153	zoomControl	W=writeInt32,writeInt32 R=readInt32	call	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 153)
+IGmpf	GMPF_ZOOM_CONTROL	153	zoomControl	W=writeInt32,writeInt32 R=readInt32	call	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 153)	5|11|12|13,10
 IGmpf	GMPF_GET_OUTPUT_TIMING_INFO	157	getOutputTimingInfo	W= R=	get	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 157)
 IGmpf	GMPF_GENERATE_LOGO_BY_TRAPEZOID	158	generateLogoByTrapezoid	W=writeInt32 R=readInt32	call	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 158)
 IGmpf	GMPF_SET_OUTPUT_TIMING	161	setOutputTiming	W=writeInt32 R=readBool	set	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 161)
@@ -62,7 +62,7 @@ IGmpf	GMPF_GET_SCREEN_ON_OFF	196	getScreenOnOff	W= R=readBool	get	ProjectorBase@
 IGmpf	GMPF_CORRECT_KEYSTONE_RESET	207	correctKeystoneReset	W=writeUint8 R=	call	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 207)
 IGmpf	GMPF_GET_BOOT_REASON	230	getBootReason	W= R=readInt8	get	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 230)
 IGmpf	GMPF_GO_TO_BOOT_COMPLETED	237	goToBootCompleted	W=writeInt32 R=readBool	call	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 237)
-IGmpf	GMPF_GO_TO_SLEEP	241	goToSleep	W=writeInt32,writeInt32 R=	call	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 241)
+IGmpf	GMPF_GO_TO_SLEEP	241	goToSleep	W=writeInt32,writeInt32 R=	call	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 241)	0,0
 IGmpf	GMPF_NEW_AUTO_KST	272	newAutoKst	W=writeInt32 R=readInt8	call	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 272)
 IGmpf	GMPF_GET_TOF_DISTANCE	279	getTofDistance	W= R=readInt32	get	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 279)
 IGmpf	GMPF_GET_PROJ_CURTAIN_ADP	289	getProjCurtainAdp	W= R=readBool	get	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 289)
@@ -70,7 +70,7 @@ IGmpf	GMPF_SET_PROJ_CURTAIN_ADP	290	setProjCurtainAdp	W=writeBool R=	set	Project
 IGmpf	GMPF_GET_PROJ_SCREEN_ADP	291	getProjScreenAdp	W= R=readBool	get	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 291)
 IGmpf	GMPF_SET_PROJ_SCREEN_ADP	292	setProjScreenAdp	W=writeBool R=	set	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 292)
 IGmpf	GMPF_CONNECT_PROJECTOR_FOCUS_MANAGER	298	connectProjectorFocusManager	W=writeInt32,writeStrongBinderERKNS_2spINS0_7IBinderEE R=	call	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 298)
-IGmpf	GMPF_MANUAL_FOCUS	300	manualFocus	W=writeUint8 R=	call	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 300)
+IGmpf	GMPF_MANUAL_FOCUS	300	manualFocus	W=writeUint8 R=	call	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 300)	0|1|2|17
 IGmpf	GMPF_POWER_ON_AF_ENABLE	302	powerOnAFEnable	W=writeBool R=	call	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 302)
 IGmpf	GMPF_IS_POWER_ON_AF_ENABLED	303	isPowerOnAFEnabled	W= R=readBool	get	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 303)
 IGmpf	GMPF_SET_PROJECTOR_FOCUS_LISTENER	306	setProjectorFocusListener	W=writeInt32,writeStrongBinderERKNS_2spINS0_7IBinderEE R=	set	ProjectorBase@rs20-hal312	stock vendors/xgimi/hal-tables/gmpf-hidl/rs20-v1.6.52.tsv by name (devices/g0082/hal/codes.tsv 306)

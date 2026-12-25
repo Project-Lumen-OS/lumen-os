@@ -66,6 +66,8 @@ file      vendors/xgimi/vendor.conf assets/lumen_vendor/vendor.conf
 file      {device}/hal/picture_modes.tsv assets/lumen_hal/picture_modes.tsv
 # the shared gmpf clients (GmpfBase / Gmpf2Base and their call layer) under the Z9X GmpfClient / Gmpf2Client
 module    lumen-gmpf
+# what the arguments of a call may be, asked by the HIDL transport as by the AIDL one
+file      vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java src/org/lumen/hal/ArgSpec.java
 # the shared media route rules (apps/core/lumen-audio: MediaPath, ArcAside)
 module    lumen-audio
 # the command core and the stock XGIMI phone remote (apps/core/lumen-control; it reads the device through lumen-stats)

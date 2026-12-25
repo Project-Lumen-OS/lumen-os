@@ -4,7 +4,7 @@
  * Lumen device app, each with its own typed clients (LumenProjector: GmpfClient = IGmpf, Gmpf2Client = IGmpf2).
  * SINGLE SOURCE: the XGIMI HIDL layer apps/LumenProjector/vendor/xgimi/hidl, which the recipes of the HIDL
  * models take as a base (image-plan/README-apps.md); no app keeps a copy.
- * The method codes are NOT here: each device app keeps its own typed client with that device's code table.
+ * The method codes are NOT here: each device app keeps its own typed client with that device's code table (HalCodes).
  *
  * Wire rules (stock analysis decisions[0], re-verified from the vendor proxy library
  * /vendor/lib64/xgimi.hardware.gmpf@1.0.so: every BpHwGmpf / BpHwGmpf2 proxy has `mov w4,wzr`):
@@ -23,7 +23,8 @@
  *  - A failure inside transact() is a RemoteException (not delivered or HAL dead). A failure AFTER
  *    transact() returned is a ReplyException: the request DID reach the HAL; one-shot calls must not
  *    be repeated.
- *  - No subclass exposes a raw code: every public method is one typed, whitelisted call.
+ *  - A code is a HidlCode of the app's generated HalCodes, never a number, and its arguments are held to the values of
+ *    the table before anything is sent (IllegalArgumentException).
  */
 package org.lumen.projector.hal;
 
@@ -92,24 +93,22 @@ abstract class HidlCaller {
     /** u8 reply as 0..255. */
     static final Ret<Integer> RET_U8 = r -> r.readInt8() & 0xff;
 
-    final HwParcel request() {
-        HwParcel q = new HwParcel();
-        q.writeInterfaceToken(descriptor);
-        return q;
-    }
+    final HidlRequest request() { return new HidlRequest(descriptor); }
 
-    /** The only place that transacts. Package-private: codes come only from the typed methods. */
-    final <T> T call(int code, HwParcel q, Ret<T> ret) throws RemoteException {
+    /** The only place that transacts. */
+    final <T> T call(HidlCode code, HidlRequest request, Ret<T> ret) throws RemoteException {
+        code.check(request);
         if (Looper.getMainLooper().isCurrentThread()) {
-            Log.e(TAG, descriptor + " code " + code + " refused: called on the main thread");
+            Log.e(TAG, descriptor + " " + code + " refused: called on the main thread");
             throw new RemoteException("HAL call on the main thread refused");
         }
         IHwBinder b = binder;
         if (b == null) throw new RemoteException(descriptor + " not connected");
+        HwParcel q = request.parcel;
         HwParcel r = new HwParcel();
         try {
             try {
-                b.transact(code, q, r, TWO_WAY);
+                b.transact(code.code, q, r, TWO_WAY);
             } catch (RemoteException e) {
                 if (onTransactFailed()) dropConnection();
                 throw e;
@@ -130,92 +129,6 @@ abstract class HidlCaller {
 
     /** true: drop the binder on a transact failure so the next call reconnects (IGmpf2 only). */
     boolean onTransactFailed() { return false; }
-
-    final void callU8(int code, int v) throws RemoteException {
-        HwParcel q = request();
-        q.writeInt8((byte) v);
-        call(code, q, RET_VOID);
-    }
-
-    final boolean callU8RetBool(int code, int v) throws RemoteException {
-        HwParcel q = request();
-        q.writeInt8((byte) v);
-        return call(code, q, RET_BOOL);
-    }
-
-    final void callI32(int code, int v) throws RemoteException {
-        HwParcel q = request();
-        q.writeInt32(v);
-        call(code, q, RET_VOID);
-    }
-
-    final boolean callI32RetBool(int code, int v) throws RemoteException {
-        HwParcel q = request();
-        q.writeInt32(v);
-        return call(code, q, RET_BOOL);
-    }
-
-    final int callI32RetI32(int code, int v) throws RemoteException {
-        HwParcel q = request();
-        q.writeInt32(v);
-        return call(code, q, RET_I32);
-    }
-
-    final boolean callI32I32RetBool(int code, int a, int b) throws RemoteException {
-        HwParcel q = request();
-        q.writeInt32(a);
-        q.writeInt32(b);
-        return call(code, q, RET_BOOL);
-    }
-
-    final int callI32I32RetI32(int code, int a, int b) throws RemoteException {
-        HwParcel q = request();
-        q.writeInt32(a);
-        q.writeInt32(b);
-        return call(code, q, RET_I32);
-    }
-
-    final boolean callI32BoolRetBool(int code, int a, boolean b) throws RemoteException {
-        HwParcel q = request();
-        q.writeInt32(a);
-        q.writeBool(b);
-        return call(code, q, RET_BOOL);
-    }
-
-    final void callBool(int code, boolean v) throws RemoteException {
-        HwParcel q = request();
-        q.writeBool(v);
-        call(code, q, RET_VOID);
-    }
-
-    final boolean callBoolRetBool(int code, boolean v) throws RemoteException {
-        HwParcel q = request();
-        q.writeBool(v);
-        return call(code, q, RET_BOOL);
-    }
-
-    final int callBoolRetI32(int code, boolean v) throws RemoteException {
-        HwParcel q = request();
-        q.writeBool(v);
-        return call(code, q, RET_I32);
-    }
-
-    final int callI32x4RetI32(int code, int a, int b, int c, int d) throws RemoteException {
-        HwParcel q = request();
-        q.writeInt32(a);
-        q.writeInt32(b);
-        q.writeInt32(c);
-        q.writeInt32(d);
-        return call(code, q, RET_I32);
-    }
-
-    final boolean callRetBool(int code) throws RemoteException { return call(code, request(), RET_BOOL); }
-
-    final int callRetI32(int code) throws RemoteException { return call(code, request(), RET_I32); }
-
-    final int callRetU8(int code) throws RemoteException { return call(code, request(), RET_U8); }
-
-    final byte callRetI8(int code) throws RemoteException { return call(code, request(), RET_I8); }
 
     /** Request reached the HAL (transact returned) but the reply was bad. Do not repeat one-shot calls. */
     public static final class ReplyException extends RemoteException {

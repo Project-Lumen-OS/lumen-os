@@ -13,7 +13,7 @@ import org.lumen.hal.gmpf.GmpfCodes;
 final class Play6Codes {
     private Play6Codes() {}
 
-    static final GmpfCodes<Integer> GMPF = new GmpfCodes<Integer>()
+    static final GmpfCodes<HidlCode> GMPF = new GmpfCodes<HidlCode>()
             .put(AUTO_KST, HalCodes.GMPF_AUTO_KST)
             .put(CONNECT_PROJECTOR_FOCUS_MANAGER, HalCodes.GMPF_CONNECT_PROJECTOR_FOCUS_MANAGER)
             .put(CORRECT_KEYSTONE_RESET, HalCodes.GMPF_CORRECT_KEYSTONE_RESET)
@@ -69,8 +69,8 @@ final class Play6Codes {
             .put(SET_ANG_TRIGGER_AF, HalCodes.GMPF_SET_ANG_TRIGGER_AF)
             .put(SET_ASPECT_RATIO, HalCodes.GMPF_SET_ASPECT_RATIO)
             .put(SET_AUDIO_OUTPUT, HalCodes.GMPF_SET_AUDIO_OUTPUT)
-            // no SET_AUDIO_LISTENER (IGmpf 67, a stock row of codes.tsv): Play6App does not register the vendor audio
-            // events yet (core App does on Z9X / HB), and a row without a Play 6 caller fails check_play6_hal rule 6
+            // no SET_AUDIO_LISTENER (IGmpf 67, a stock row of codes.tsv): the Play 6 app does not register the vendor's audio
+            // events, so hasAudioListener() has to say no
             .put(SET_AUTO_REVERSE, HalCodes.GMPF_SET_AUTO_REVERSE)
             .put(SET_BOOT_ANIM_STATE, HalCodes.GMPF_SET_BOOT_ANIM_STATE)
             .put(SET_BRIGHTNESS, HalCodes.GMPF_SET_BRIGHTNESS)
@@ -110,7 +110,7 @@ final class Play6Codes {
             .put(ZOOM_FINISH, HalCodes.GMPF_ZOOM_FINISH)
             .put(ZOOM_START, HalCodes.GMPF_ZOOM_START);
 
-    static final GmpfCodes<Integer> GMPF2 = new GmpfCodes<Integer>()
+    static final GmpfCodes<HidlCode> GMPF2 = new GmpfCodes<HidlCode>()
             .put(GET_ALLM_ENABLE_STATE, HalCodes.GMPF2_GET_ALLM_ENABLE_STATE)
             .put(GET_ALLM_STATUS, HalCodes.GMPF2_GET_ALLM_STATUS)
             .put(GET_GAME_MODE_PROP, HalCodes.GMPF2_GET_GAME_MODE_PROP)

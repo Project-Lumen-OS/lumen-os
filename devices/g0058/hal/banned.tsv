@@ -1,0 +1,64 @@
+# devices/g0058/hal/banned.tsv: the calls of the stock HAL of the Play 6 that no Lumen app may send. The rules of the packages (./gradlew
+# :image-plan:appRules) refuse an app whose list of calls has one, whatever its number on a firmware. A * stands for any letters.
+# interface	method	reason
+IGmpf	*factory*	factory mode
+IGmpf	*aging*	burn-in
+IGmpf	*cali*	calibration
+IGmpf2	*factory*	factory mode
+IGmpf2	*aging*	burn-in
+IGmpf2	*cali*	calibration
+IGmpf2	*McuUpgrade*	firmware of a chip
+IGmpf	autoFocus	the vendor autofocus: forbidden on the Z9X too
+IGmpf	gyroscopeCorrection	forbidden on the Z9X too
+IGmpf	isPlayingHDRVideo	forbidden on the Z9X too
+IGmpf	getAmbientLight	forbidden on the Z9X too
+IGmpf2	getCurHwCurrent	forbidden on the Z9X too
+IGmpf	getDolbyAc4De	forbidden on the Z9X too
+IGmpf	setDolbyAc4De	forbidden on the Z9X too
+IGmpf	getDolbySurroundVirtual	forbidden on the Z9X too
+IGmpf	setDolbySurroundVirtual	forbidden on the Z9X too
+IGmpf	setDolbyVolumeLeveler	forbidden on the Z9X too
+IGmpf	getRemoteVoiceTestResult	forbidden on the Z9X too
+IGmpf	startRemoteVoiceRecord	forbidden on the Z9X too
+IGmpf	getScreenZoomfactor	forbidden on the Z9X too
+IGmpf	enableAudioCertificationVersion	forbidden on the Z9X too
+IGmpf2	getLightOffDelay	forbidden on the Z9X too
+IGmpf2	lightOffDelay	neighbour of getLightOffDelay
+IGmpf2	setLightOffDelay	neighbour of getLightOffDelay
+IGmpf2	setTiltShiftSpeed	forbidden on the Z9X too
+IGmpf2	setTiltShiftMove	forbidden on the Z9X too
+IGmpf2	correctKeystone	the one axis keystone, never on this projector
+IGmpf	correctKeystone	nobody has reviewed it for this projector
+IGmpf	generateLogoByTrapezoid	the boot logo of the vendor stays as it is
+IGmpf	uiHeartBeatDo	vendor UI watchdog, nobody has reviewed it for this projector
+IGmpf	uiHeartBeatSet	vendor UI watchdog, nobody has reviewed it for this projector
+IGmpf	disconnectProjectorFocusManager	not for this projector
+IGmpf	resetToDefaultEx	reset
+IGmpf	resetToDefault	reset
+IGmpf	setWBSampleData	white balance
+IGmpf	setRequestWBInfo	white balance
+IGmpf	dlpWhiteBalance	white balance
+IGmpf	setWhiteBalanceFlag	white balance
+IGmpf	setAutoColorDefault	auto-colour calibration
+IGmpf	setALOnOff	not for this projector
+IGmpf	setALOnType	not for this projector
+IGmpf	getPowerMode	power state
+IGmpf	wakeUp	power state
+IGmpf	getBootReason	power state
+IGmpf	getTravelMode	power state
+IGmpf	setTravelMode	power state
+IGmpf	setStandbyStage	power state
+IGmpf	getStandbyStage	power state
+IGmpf	goToSleep	power state
+IGmpf	goToShutdown	power state
+IGmpf	setPowerOnMode	power state
+IGmpf2	setEnergyConMode	power state
+IGmpf2	setAutoEcoMode	power state
+IGmpf2	setCopowerDevicePairing	power state
+IGmpf2	setPantiltFunctionState	Pantilt writer
+IGmpf2	deletePantiltLocationInfo	Pantilt writer
+IGmpf2	savePantiltLocationInfo	Pantilt writer
+IGmpf2	setPantiltSpeed	Pantilt writer
+IGmpf2	pantiltElectricMove	Pantilt writer
+IGmpf	setFanMode	fan
+IGmpf	newAutoKst	not in the Play 6 clients

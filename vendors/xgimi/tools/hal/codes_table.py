@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""codes_table.py: the per-device HAL code tables devices/<codename>/hal/codes.tsv (library of vendors/xgimi/tools/hal/gen_codes.py
-and vendors/xgimi/tools/hal/check_codes.py, no main).
+"""codes_table.py: the per-device HAL code tables devices/<codename>/hal/codes.tsv (library of vendors/xgimi/tools/hal/gen_codes.py,
+no main). The rules of the packages (./gradlew :image-plan:appRules) hold every row to the stock table of its model.
 
 A table holds every HAL code the Lumen apps of one device send, one named constant per row:
 
@@ -14,18 +14,21 @@ A table holds every HAL code the Lumen apps of one device send, one named consta
                                          that ends in _SUFFIX is that firmware's code of the method, proven against
                                          TABLE only (not the stock lines), unique among the rows of that variant
   # ...                                  comments
-  INTERFACE NAME CODE METHOD ARGS KIND APPS SOURCE   (tab separated)
+  INTERFACE NAME CODE METHOD ARGS KIND APPS SOURCE [VALUES]   (tab separated)
 
 INTERFACE: AIDL service name of the stock table (DisplayManager, ...), '-' for the AIDL meta calls, or the HIDL
 interface IGmpf / IGmpf2 / IBase. NAME = PREFIXES[INTERFACE] + '_' + the stock method in capitals, underscores only
 for reading (NAME without its prefix and without '_' equals the method in capitals without '_'). CODE decimal or 0x hex.
 KIND get / set / call / meta. APPS: comma list of apps that send it (each named on a java line). SOURCE: evidence.
+VALUES, for the HIDL interfaces: what the arguments may be, in the grammar of org.lumen.hal.ArgSpec, one word for each argument. The
+transport refuses anything else before it is sent. Without it the typed method of the client alone decides. An AIDL call has it in its enum.
 """
 import glob
 import os
 import re
 
 HEADER = "# interface\tNAME\tcode\tmethod\targs\tkind\tapps\tsource"
+VALUES_HEADER = HEADER + "\tvalues"
 PREFIXES = {
     # stable AIDL xgimi.hardware.gmpf V1 (HB, X50): one prefix per vendor service
     "ConfigManager": "CM", "DataBaseManager": "DB", "DisplayManager": "DM", "GmAudioManager": "AM",
@@ -81,7 +84,7 @@ def read(path):
     for n, line in enumerate(open(path, encoding="utf-8").read().split("\n"), 1):
         if not line:
             continue
-        if line == HEADER:
+        if line in (HEADER, VALUES_HEADER):
             seen_header = True
             continue
         if line.startswith("#"):
@@ -110,15 +113,17 @@ def read(path):
         if not seen_header:
             errs.append("%s:%d: a row before the header line %r" % (path, n, HEADER))
             continue
-        if len(f) != 8:
-            errs.append("%s:%d: %d columns, 8 expected (interface NAME code method args kind apps source)" % (path, n, len(f)))
+        if len(f) not in (8, 9) or len(f) == 9 and (f[0] not in HIDL or not f[8]):
+            errs.append("%s:%d: %d columns, 8 expected (interface NAME code method args kind apps source), and the values of a HIDL call"
+                        % (path, n, len(f)))
             continue
-        iface, name, code, method, args, kind, apps, source = f
+        iface, name, code, method, args, kind, apps, source = f[:8]
         if not INT_RE.match(code):
             errs.append("%s:%d: code %r is not an integer" % (path, n, code))
             continue
         rows.append({"line": n, "iface": iface, "name": name, "code": int(code, 0), "code_text": code,
-                     "method": method, "args": args, "kind": kind, "apps": apps.split(","), "source": source})
+                     "method": method, "args": args, "kind": kind, "apps": apps.split(","), "source": source,
+                     "values": f[8] if len(f) == 9 else None})
     if not seen_header:
         errs.append("%s: no header line %r" % (path, HEADER))
     if errs:
@@ -133,17 +138,17 @@ def name_ok(iface, name, method):
 
 
 def _stock_table(root, rel, proxy):
-    """{code: (method, args)} of a HIDL proxy in a z9x_gmpf_codes.txt / gmpf_codes_play6.tsv style file, or
+    """{code: (method, args)} of a HIDL proxy in a table of vendors/xgimi/hal-tables/gmpf-hidl, or
     {(service, code): (method, signature)} of an AIDL aidl_codes.tsv."""
     p = os.path.join(root, rel)
     if not os.path.isfile(p):
-        raise TableError("stock table %s is missing (research/ is a symlink to the main checkout's research folder)" % rel)
+        raise TableError("stock table %s is missing" % rel)
     out = {}
     for line in open(p, encoding="utf-8"):
         if line.startswith("#") or not line.strip():
             continue
         if proxy:
-            f = line.rstrip("\n").split("\t") if rel.endswith(".tsv") else line.rstrip("\n").split(None, 2)
+            f = line.rstrip("\n").split("\t")
             if len(f) < 3 or f[0] != proxy or not f[1].isdigit():
                 continue
             m = re.match(r"_hidl_(\w+)\(", f[2])
@@ -230,8 +235,8 @@ def render(codename, table, app, path):
            " * GENERATED by vendors/xgimi/tools/hal/gen_codes.py from %s/hal/codes.tsv: do not edit. Change the table, then run" % folder(codename),
            " * python3 vendors/xgimi/tools/hal/gen_codes.py --write.",
            " * The HAL transaction codes %s sends: one constant per call, named by the interface and the stock method." % app,
-           " * Each value is the stock code, proven against the stock table by vendors/xgimi/tools/hal/check_codes.py; if a call does not",
-           " * work, the table row of its constant is the place to look. No HAL call of this app takes a number of its own.",
+           " * Each value is the stock code, held to the stock table by ./gradlew :image-plan:appRules; if a call does not work, the",
+           " * table row of its constant is the place to look. No HAL call of this app takes a number of its own.",
            " */",
            "package %s;" % pkg,
            "",
@@ -245,7 +250,12 @@ def render(codename, table, app, path):
             out.append("    // %s" % ({"-": "AIDL meta calls (every interface)", "IBase": "android.hidl.base@1.0::IBase"}
                                        .get(r["iface"], r["iface"])))
             last = r["iface"]
-        decl = "    %sstatic final int %s = %s;" % ("public " if path in table.get("public", ()) else "", r["name"], r["code_text"])
+        shown = "public " if path in table.get("public", ()) else ""
+        if r["iface"] in HIDL:   # a call of its own type, so nothing else can be handed to the transport
+            values = "null" if r["values"] is None else '"%s"' % r["values"]
+            out.append("    %sstatic final HidlCode %s = new HidlCode(%s, \"%s\", %s);" % (shown, r["name"], r["code_text"], r["method"], values))
+            continue
+        decl = "    %sstatic final int %s = %s;" % (shown, r["name"], r["code_text"])
         pad = " " * (width - len(r["name"]) - len(r["code_text"]) + 1)
         args = "" if r["args"] in ("", "-") else "  " + r["args"]
         out.append("%s%s// %s%s" % (decl, pad, r["method"], args))

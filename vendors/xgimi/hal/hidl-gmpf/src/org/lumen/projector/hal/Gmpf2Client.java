@@ -19,7 +19,7 @@ import android.os.RemoteException;
  * on first use (no death recipient); a failed transaction drops the binder so the next call reconnects. NOT here on
  * purpose: 76 cleanAllCalibrationData, 236 / 237 radar, 303 enableAiPq, 203..206 pan-tilt, 279 getExtDecInfo.
  */
-public final class Gmpf2Client extends Gmpf2Base<Integer> {
+public final class Gmpf2Client extends Gmpf2Base<HidlCode> {
     public static final String IGMPF2 = "xgimi.hardware.gmpf@1.0::IGmpf2";
 
     /** The only 3D LUT files offered (FS 3.6 built-ins; vendor files, read by the HAL in place). */
@@ -113,36 +113,4 @@ public final class Gmpf2Client extends Gmpf2Base<Integer> {
         return wire.i32RetBool(key(SET_GAMING_SOUND_EFFECT_MODE),
                 checkRange("game sound", mode, GAME_SOUND_OFF, GAME_SOUND_STORY));
     }
-    // ================================================================== PARKED (not compiled)
-    // No reviewed caller outside hal/ (check_hal_callers.py fails the build on a transacting
-    // method without one). Kept as reference: re-enable a method only together with its caller,
-    // and only after a device test where its argument values are marked UNVERIFIED.
-    //
-    // /** 53 setAEOnOff(FALSE) only, as the first step of wall-colour adaptation (FS 2.8). TSV W=writeBool R=readInt32. */
-    // public int disableAutoExposureForWallColor() throws RemoteException { need(); return callBoolRetI32(SET_AE_ON_OFF, false); }
-    //
-    // (v6.2: 310 getAllmStatus moved up, caller game.GameProfile.)
-    //
-    // /** 192 notifyAutokst(0): a key press cancelled a curtain notice (FS 2.6). Only 0. TSV W=writeInt32 R=readBool. */
-    // public boolean notifyAutokstCancelled() throws RemoteException { need(); return callI32RetBool(NOTIFY_AUTOKST, 0); }
-    //
-    // (46 doKeystoneRatio(3), resetKeystoneRatio: un-parked in Lumen OS 1.0.8 for the stock keystone reset.)
-    //
-    // (269/270, 283/284, 29/31, 328/329, 330/323, 326/327: un-parked in Lumen OS 1.0.4 for the professional
-    // picture settings, see that section.)
-    //
-    // /** 289 getCustomized3DLut() -> path (reply Status + hidl_string). TSV W= (cb hidl_string). */
-    // public String get3dLut() throws RemoteException { need(); return call(GET_CUSTOMIZED_3D_LUT, request(), HwParcel::readString); }
-    //
-    // /**
-    //  * 290 setCustomized3DLut(path): ONLY one of {@link #LUT_FILES} (index 0 = off). Our own LUTs are
-    //  * not supported (SELinux readability by hal_gmpf UNVERIFIED). TSV W=writeBuffer+embedded hidl_string R=readBool.
-    //  */
-    // public boolean set3dLut(int index) throws RemoteException {
-    //     checkRange("lut index", index, 0, LUT_FILES.length - 1);
-    //     need();
-    //     HwParcel q = request();
-    //     q.writeString(LUT_FILES[index]);
-    //     return call(SET_CUSTOMIZED_3D_LUT, q, RET_BOOL);
-    // }
 }

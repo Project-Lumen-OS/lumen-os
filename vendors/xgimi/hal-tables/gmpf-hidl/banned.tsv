@@ -1,0 +1,42 @@
+# vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv: the calls of the HIDL gmpf interfaces that no Lumen app of the Z9X, the RS 20 and the T10 may send.
+# The rules of the packages (./gradlew :image-plan:appRules) refuse an app whose list of calls has one. By name: every firmware numbers IGmpf2 its own way.
+# A * stands for any letters.
+# interface	method	reason
+IGmpf	setALOnType	no such sensor
+IGmpf	setALOnOff	no such sensor
+IGmpf	setWBSampleData	factory white balance
+IGmpf	setRequestWBInfo	factory white balance
+IGmpf	dlpWhiteBalance	factory white balance
+IGmpf	setWhiteBalanceFlag	factory white balance
+IGmpf	startAutoColorCalibrationCheck	factory calibration of the colours
+IGmpf	startAutoColorCalibration	factory calibration of the colours
+IGmpf	wakeUp	power state
+IGmpf	setStandbyStage	power state
+IGmpf	goToShutdown	power state
+IGmpf	disconnectProjectorFocusManager	it would take the autofocus away from the vendor
+IGmpf	autoFocus	the vendor starts its autofocus itself, sendFocusStatus asks for it
+IGmpf	resetToDefaultEx	factory reset
+IGmpf	resetToDefault	factory reset
+IGmpf	factoryControlMotor	factory move of a motor
+IGmpf	gyroscopeCorrection	factory calibration of the sensor
+IGmpf	controlZoomMotor	large move of the zoom motor
+IGmpf	setZoomPPS	factory setting of the zoom motor
+IGmpf	setZoomSubdivisionLevel	factory setting of the zoom motor
+IGmpf	isPlayingHDRVideo	it disturbs the picture, getHdrType says the same
+IGmpf	getAmbientLight	the light sensor belongs to the vendor
+IGmpf	getDolbyAc4De	no such sound mode
+IGmpf	setDolbyAc4De	no such sound mode
+IGmpf	getDolbySurroundVirtual	no such sound mode
+IGmpf	setDolbySurroundVirtual	no such sound mode
+IGmpf	setDolbyVolumeLeveler	no such sound mode
+IGmpf	getRemoteVoiceTestResult	factory test of the remote
+IGmpf	startRemoteVoiceRecord	factory test of the remote
+IGmpf	getScreenZoomfactor	not reviewed
+IGmpf	enableAudioCertificationVersion	test mode of the sound
+IGmpf2	cleanAllCalibrationData	it deletes the calibration of the unit
+IGmpf2	getCurHwCurrent	the current of the light source belongs to the vendor
+IGmpf2	getLightOffDelay	not reviewed
+IGmpf2	lightOffDelay	not reviewed
+IGmpf2	setLightOffDelay	not reviewed
+IGmpf2	setTiltShiftSpeed	moves the lens shift motor
+IGmpf2	setTiltShiftMove	moves the lens shift motor
