@@ -18,3 +18,4 @@ lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory }
     "org/lumen/remote/RemotePairing.java", "org/lumen/remote/LowBattery.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
+lumen.resourceNames("org.lumen.remote.art")
