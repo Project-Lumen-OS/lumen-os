@@ -41,7 +41,8 @@ public final class DynamicBlackTest {
     }
 
     public static void main(String[] a) throws Exception {
-        FamilyModels.tables();
+        // the reset waits for a unit: its row is in no table yet, and the app is ready for it
+        FamilyModels.tables(rows -> rows.replace("picture.db_page.subtitle_bottom", "picture.db_page.subtitle_bottom picture.db_page.reset"));
         firmware();
         features();
         rows("G0111");

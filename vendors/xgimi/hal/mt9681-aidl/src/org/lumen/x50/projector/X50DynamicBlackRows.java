@@ -79,7 +79,7 @@ final class X50DynamicBlackRows extends X50Rows {
         }
     }
 
-    /** Both masks go. The row stays off in the profile until a projector has shown it: Lumen has never sent this call. */
+    /** Both masks go. No table of a model names the row yet: Lumen has never sent this call, and a projector has to show it first. */
     @Override Result run(FeatureId action) throws Exception {
         if (action != FeatureId.PICTURE_DB_RESET) return null;
         if (!Sequences.dynamicBlackOn(hal.dynamicBlack())) return Result.refused(R_DB_OFF, readNow());

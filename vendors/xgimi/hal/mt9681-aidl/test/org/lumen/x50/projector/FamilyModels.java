@@ -42,15 +42,18 @@ final class FamilyModels {
      * Gives the app the tables of every model at once, where an image has those of its own line. The X50 Ultra is the first, so any other
      * code reads as the X50.
      */
-    static void tables() throws Exception {
+    static void tables() throws Exception { tables(rows -> rows); }
+
+    /** The same with the rows as {@code change} makes them of the files: for a row that no model names yet. */
+    static void tables(java.util.function.UnaryOperator<String> change) throws Exception {
         java.util.Map<String, ModelMenu> all = new java.util.LinkedHashMap<>();
-        all.put("G0111", table("g0111", "G0111"));
-        for (String[] p : PAIRS) if (!all.containsKey(p[1])) all.put(p[1], table(p[0], p[1]));
+        all.put("G0111", table("g0111", "G0111", change));
+        for (String[] p : PAIRS) if (!all.containsKey(p[1])) all.put(p[1], table(p[0], p[1], change));
         ModelMenu.use(all);
     }
 
-    private static ModelMenu table(String codename, String code) throws Exception {
-        ModelMenu m = ModelMenu.parse(nearest(codename, "stock_rows.tsv"), org.lumen.projector.picture.PictureModes.parse(nearest(codename, "picture_modes.tsv")))
+    private static ModelMenu table(String codename, String code, java.util.function.UnaryOperator<String> change) throws Exception {
+        ModelMenu m = ModelMenu.parse(change.apply(nearest(codename, "stock_rows.tsv")), org.lumen.projector.picture.PictureModes.parse(nearest(codename, "picture_modes.tsv")))
                 .get(code);
         if (m == null) throw new IllegalStateException(code + ": no row in its hal/stock_rows.tsv");
         return m;

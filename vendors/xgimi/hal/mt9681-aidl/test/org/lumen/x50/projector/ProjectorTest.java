@@ -1207,7 +1207,7 @@ public final class ProjectorTest {
         // x50-1338-menu: the dynamic black page of the v1.3.38 tree (offered only on that firmware)
         x50.addAll(java.util.List.of(org.lumen.menu.FeatureId.PICTURE_DB_PAGE, org.lumen.menu.FeatureId.PICTURE_DB_SWITCH,
                 org.lumen.menu.FeatureId.PICTURE_DB_LEVEL, org.lumen.menu.FeatureId.PICTURE_DB_SUBTITLE_TOP,
-                org.lumen.menu.FeatureId.PICTURE_DB_SUBTITLE_BOTTOM, org.lumen.menu.FeatureId.PICTURE_DB_RESET));
+                org.lumen.menu.FeatureId.PICTURE_DB_SUBTITLE_BOTTOM));
         // x50-1338-menu2: the keystone page's colour uniformity adjustment (on every firmware whose hash has its calls)
         x50.add(org.lumen.menu.FeatureId.KEYSTONE_COLOR_UNIFORMITY);
         ok("model rows: the family's 46 on both, the X50 its high altitude, the RS30 screen displacement more",
