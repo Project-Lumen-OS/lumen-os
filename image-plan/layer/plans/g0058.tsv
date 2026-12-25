@@ -3,7 +3,6 @@ model	g0058
 recipe	play6
 base	arm32	d52ce4de4d0070c240d646eb9c9a8371539e062320376c3e0f9a14aab61b902a	a95fda3e55023f74e602f5c45c5a93955b3f23d04cbf2df441e8ffb2a0e0636d
 flag	pub
-flag	rel
 word.build_id	lumen-play6-{v}-{bid}
 word.hash_seed	baea5dae-7c08-5576-9e9b-a8d3c3d94800
 word.reserve	67108864
@@ -111,7 +110,7 @@ directory	-	priv-app/LumenMiracast/oat	-	-	0755	0	0	u:object_r:system_file:s0
 directory	-	priv-app/LumenMiracast/oat/arm	-	-	0755	0	0	u:object_r:system_file:s0
 edit	compiled	priv-app/LumenMiracast/oat/arm/LumenMiracast.odex	made/arm32/LumenMiracast.odex	product/app/webview/oat/arm/webview.odex	0644	0	0	u:object_r:system_file:s0
 edit	compiled	priv-app/LumenMiracast/oat/arm/LumenMiracast.vdex	made/arm32/LumenMiracast.vdex	product/app/webview/oat/arm/webview.odex	0644	0	0	u:object_r:system_file:s0
-edit	props-play6	.	devices/g0058/image/props.tsv,devices/g0058/image/product_prop.txt,vendors/xgimi/image/vendor_log_prop.txt	vname={v} build_id=lumen-play6-{v}-{bid}	-	-	-	-
+edit	props-play6	product/etc/build.prop	devices/g0058/image/props.tsv,devices/g0058/image/product_prop.txt,vendors/xgimi/image/vendor_log_prop.txt	vname={v} build_id=lumen-play6-{v}-{bid}	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 check	priv-answers	.	-	-	-	-	-	-
 check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-

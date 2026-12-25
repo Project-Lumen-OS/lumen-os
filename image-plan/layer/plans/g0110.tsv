@@ -38,7 +38,6 @@ edit	props-word	product/etc/build.prop	-	NAME=XGIMI MIRA 4K Pro	-	-	-	-
 edit	props-word	product/etc/build.prop	-	TAGP=mira4kpro	-	-	-	-
 edit	props-word	product/etc/build.prop	-	CODENAME=g0110	-	-	-	-
 edit	props-word	product/etc/build.prop	-	MODEL=G0110	-	-	-	-
-edit	prop-lines	system_ext/etc/build.prop	vendors/xgimi/lines/rs30/image/rs30_sysext_props.tsv	-	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 directory	-	etc/empty_dir	-	-	0755	0	0	u:object_r:system_file:s0
 directory	-	etc/lumen	-	-	0755	0	0	u:object_r:system_file:s0
@@ -110,9 +109,6 @@ file	-	product/usr/idc/Vendor_1d5a_Product_c081.idc	vendors/xgimi/image/idc/Vend
 file	-	product/usr/idc/Vendor_26e3_Product_af02.idc	vendors/xgimi/image/idc/Vendor_26e3_Product_af02.idc	-	0644	0	0	u:object_r:system_file:s0
 edit	power-keys	product/usr/keylayout	-	-	-	-	-	-
 edit	menu-keys	product/usr/keylayout	-	-	-	-	-	-
-line	-	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	key 172 TV_ZOOM_MODE  # XGIMI PICTURE_MODE, the picture mode popup -> org.lumen.x50.projector (devices/g0155/image/rs30_menu_keys.py)	-	-	-	-
-line	-	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	key 217 TV_TIMER_PROGRAMMING  # XGIMI PRO_SETTING, the whole picture page -> org.lumen.x50.projector (devices/g0155/image/rs30_menu_keys.py)	-	-	-	-
-line	-	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	key 234 TV_NUMBER_ENTRY  # XGIMI BRIGHTNESS, the light level bar -> org.lumen.x50.projector (devices/g0155/image/rs30_menu_keys.py)	-	-	-	-
 directory	-	product/etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/x50-projector.xml	apps/LumenProjector/host/activity/image/x50-projector.xml	-	0644	0	0	u:object_r:system_file:s0
 remove	-	product/app/LeanbackIME/oat	-	-	-	-	-	-
@@ -133,78 +129,12 @@ check	boot-animation	.	platform/image/bootanimation.zip	-	-	-	-	-
 file	-	product/media/bootanimation.zip	platform/image/bootanimation.zip	-	0644	0	0	u:object_r:system_file:s0
 check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-
 check	priv-answers	.	-	-	-	-	-	-
-check	about-asked	.	-	-	-	-	-	-
-check	public-asked	.	vendors/xgimi/lines/rs30/image/public_verify.tsv,apps/app_aliases.tsv	g0110	-	-	-	-
 no-name	final	.	-	*.capex	-	-	-	-
-gone	final	.	devices/g0155/image/debloat.txt	-	-	-	-	-
-gone	final	.	devices/_image/debloat_launcher.txt	-	-	-	-	-
-absent	final	product/priv-app/TvProvision	-	-	-	-	-	-
-same	final	etc/sysconfig/z9x.xml	platform/image/etc/sysconfig-nogms.xml	-	-	-	-	-
-same	final	etc/sysconfig/rs30.xml	devices/g0155/image/rs30-sysconfig.xml	-	-	-	-	-
-same	final	product/media/bootanimation.zip	platform/image/bootanimation.zip	-	-	-	-	-
 link	final	product/media/bootanimation-dark.zip	-	bootanimation.zip	-	-	-	-
-present	final	product/usr/keylayout/Generic.kl	-	-	-	-	-	-
-present	final	product/usr/keylayout/Vendor_0001_Product_0001.kl	-	-	-	-	-	-
-present	final	product/usr/keylayout/Vendor_000d_Product_3838.kl	-	-	-	-	-	-
-present	final	product/usr/keylayout/Vendor_000d_Product_3839.kl	-	-	-	-	-	-
-present	final	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	-	-	-	-	-
-present	final	product/usr/keylayout/Vendor_000d_Product_3841.kl	-	-	-	-	-	-
-present	final	product/usr/keylayout/Vendor_000d_Product_3842.kl	-	-	-	-	-	-
-present	final	product/usr/keylayout/Vendor_000d_Product_3843.kl	-	-	-	-	-	-
-present	final	product/usr/keylayout/Vendor_1d5a_Product_c081.kl	-	-	-	-	-	-
-present	final	product/usr/keylayout/Vendor_26e3_Product_af02.kl	-	-	-	-	-	-
-present	final	product/usr/keylayout/Vendor_3697_Product_0001.kl	-	-	-	-	-	-
-present	final	product/usr/keylayout/Vendor_3697_Product_0002.kl	-	-	-	-	-	-
-present	final	product/usr/keylayout/Vendor_9999_Product_0666.kl	-	-	-	-	-	-
-present	final	product/usr/keylayout/Vendor_9999_Product_0777.kl	-	-	-	-	-	-
-present	final	product/usr/idc/Vendor_000d_Product_3838.idc	-	-	-	-	-	-
-present	final	product/usr/idc/Vendor_000d_Product_3839.idc	-	-	-	-	-	-
-present	final	product/usr/idc/Vendor_000d_Product_3840.idc	-	-	-	-	-	-
-present	final	product/usr/idc/Vendor_000d_Product_3841.idc	-	-	-	-	-	-
-present	final	product/usr/idc/Vendor_000d_Product_3842.idc	-	-	-	-	-	-
-present	final	product/usr/idc/Vendor_000d_Product_3843.idc	-	-	-	-	-	-
-present	final	product/usr/idc/Vendor_1d5a_Product_c081.idc	-	-	-	-	-	-
-present	final	product/usr/idc/Vendor_26e3_Product_af02.idc	-	-	-	-	-	-
 no-line	final	product/usr/keylayout/*.kl	-	^key\s+(?!(113|185)\s)[0-9]+\s+STB_POWER	-	-	-	-
 no-line	final	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	^key\s+(113|185)\s+(?=\S)(?!STB_POWER\s+WAKE\b)	-	-	-	-
 line	final	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	key 172 TV_ZOOM_MODE  # XGIMI PICTURE_MODE, the picture mode popup -> org.lumen.x50.projector (devices/g0155/image/rs30_menu_keys.py)	-	-	-	-
 line	final	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	key 217 TV_TIMER_PROGRAMMING  # XGIMI PRO_SETTING, the whole picture page -> org.lumen.x50.projector (devices/g0155/image/rs30_menu_keys.py)	-	-	-	-
 line	final	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	key 234 TV_NUMBER_ENTRY  # XGIMI BRIGHTNESS, the light level bar -> org.lumen.x50.projector (devices/g0155/image/rs30_menu_keys.py)	-	-	-	-
 no-line	final	product/usr/keylayout/Vendor_000d_Product_3840.kl	-	^key\s+(135|136)\s+(?=\S)(?!MACRO_[12]\b)	-	-	-	-
-line	final	product/etc/build.prop	-	ro.lumen.device=g0110	-	-	-	-
-line	final	product/etc/build.prop	-	ro.lumen.model=G0110	-	-	-	-
-line	final	product/etc/build.prop	-	ro.lumen.models=G0110	-	-	-	-
-line	final	product/etc/build.prop	-	ro.dalvik.vm.enable_uffd_gc=true	-	-	-	-
-line	final	product/etc/build.prop	-	persist.sys.usb.config=mtp	-	-	-	-
-line	final	product/etc/build.prop	-	ro.build.characteristics=tv	-	-	-	-
-line	final	product/etc/build.prop	-	ro.xgimi.product.name=Product_bollywoodpro	-	-	-	-
-no-name	final	.	-	*netadb*	-	-	-	-
-line	final	product/etc/build.prop	-	ro.adb.secure=1	-	-	-	-
-no-line	final	product/etc/build.prop	-	^ro\.adb\.secure=(?!1$)	-	-	-	-
-no-line	final	product/etc/build.prop	-	^(service|persist)\.adb\.tcp\.port=	-	-	-	-
-no-line	final	product/etc/build.prop	-	^persist\.sys\.usb\.config=.*adb	-	-	-	-
-absent	final	app/LumenUpdater	-	-	-	-	-	-
-absent	final	priv-app/LumenDsuInstall	-	-	-	-	-	-
-absent	final	etc/init/lumen_ota.rc	-	-	-	-	-	-
-same	final	etc/lumen/x50_blobs_allow.txt	vendors/xgimi/lines/mira/image/mira_blobs_allow.txt	-	-	-	-	-
-same	final	etc/lumen/lumen_blobs.sh	release/ota/image/lumen_blobs.sh	-	-	-	-	-
-same	final	etc/lumen/blobs.conf	devices/g0111/image/blobs.conf	-	-	-	-	-
-same	final	etc/init/lumen_blobs.rc	release/ota/image/lumen_blobs.rc	-	-	-	-	-
-same	final	etc/init/lumen_boot_sound.rc	apps/core/lumen-audio/image/lumen_boot_sound.rc	-	-	-	-	-
-same	final	etc/init/lumen_report.rc	apps/core/lumen-report/image/lumen_report.rc	-	-	-	-	-
-same	final	etc/lumen/lumen_report.sh	apps/core/lumen-report/image/lumen_report.sh	-	-	-	-	-
-same	final	etc/init/lumen_migrate.rc	platform/image/lumen_migrate.rc	-	-	-	-	-
-same	final	etc/lumen/lumen_migrate.sh	platform/image/lumen_migrate.sh	-	-	-	-	-
-same	final	etc/lumen/legacy_names.tsv	platform/image/lumen_legacy_names.tsv	-	-	-	-	-
-same	final	etc/init/lumen_kmod.rc	platform/image/lumen_kmod.rc	-	-	-	-	-
-same	final	etc/lumen/lumen_kmod.sh	platform/image/lumen_kmod.sh	-	-	-	-	-
-same	final	etc/lumen/kprofiles.tsv	vendors/xgimi/image/kprofiles.tsv	-	-	-	-	-
-same	final	etc/init/lumen_core_watch.rc	platform/image/lumen_core_watch.rc	-	-	-	-	-
-same	final	etc/lumen/lumen_core_watch.sh	platform/image/lumen_core_watch.sh	-	-	-	-	-
-same	final	etc/init/lumen_nodes.rc	platform/image/lumen_nodes.rc	-	-	-	-	-
-same	final	etc/lumen/lumen_nodes.sh	platform/image/lumen_nodes.sh	-	-	-	-	-
-same	final	etc/init/lumen_device_config.rc	platform/image/lumen_device_config.rc	-	-	-	-	-
-same	final	etc/lumen/lumen_port_k192.ko	inputs/lumen-port-k192	-	-	-	-	-
-same	final	etc/permissions/privapp-permissions-z9xsetup.xml	platform/image/etc/privapp-permissions-setup.xml	-	-	-	-	-
-same	final	etc/permissions/privapp-permissions-lumen-miracast.xml	platform/image/etc/privapp-permissions-lumen-miracast.xml	-	-	-	-	-
-same	final	product/etc/default-permissions/z9x-home.xml	platform/image/etc/home-default-permissions.xml	-	-	-	-	-
+check	image-asked	.	vendors/xgimi/lines/rs30/image/verify.tsv,vendors/xgimi/image/vendor_log_prop.txt,devices/_image/kept_apks.tsv	model=G0110|product=Product_bollywoodpro	-	-	-	-

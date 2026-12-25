@@ -6,7 +6,6 @@ flag	addcodes
 flag	liveonly
 flag	lumen
 flag	pub
-flag	rel
 word.ADD_CODE	G0147
 word.BC_SHA	ca2e3127620b9b84b8d8d5e932bf807a9a5296bd87eac4daaa2c9c3041151eb4
 word.LPROPF	devices/g0147/image/z6xpro_lumen_prop.txt
@@ -23,8 +22,6 @@ budget	2021269504
 labels	contexts
 operation	by	path	source	value	mode	uid	gid	label
 check	add-on-list	.	devices/g0130/image/gapps_allow.txt	-	-	-	-	-
-check	input-line	.	devices/g0130/image/lumen_media.rc	"    mount none /system/lib/hb_vndk33/libstagefright_foundation.so /apex/com.android.vndk.v33/lib/libstagefright_foundation.so bind"	-	-	-	-
-check	input-line	.	devices/g0130/image/lumen_media.rc	on post-fs-data && property:ro.lumen.hb.c2foundation=1	-	-	-	-
 line-start	base	build.prop	-	"ro.build.display.id=lineage_gsi_tv_arm-userdebug 14 "	-	-	-	-
 line	base	product/etc/build.prop	-	ro.dalvik.vm.enable_uffd_gc=true	-	-	-	-
 check	oat-key	framework/arm/boot.oat	-	concurrent-copying=false	-	-	-	-
@@ -42,8 +39,6 @@ remove	-	.	devices/_image/debloat_launcher.txt	-	-	-	-	-
 directory	-	etc/xgimi	-	-	0755	0	0	u:object_r:system_file:s0
 directory	-	etc/empty_dir	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_compat.rc	release/ota/image/lumen_compat.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/init/lumen_escape.rc	vendors/xgimi/image/diag/lumen_escape.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/xgimi/lumen_escape.sh	vendors/xgimi/image/diag/lumen_escape.sh	-	0644	0	0	u:object_r:system_file:s0
 directory	-	product/usr/keylayout	-	-	0755	0	0	u:object_r:system_file:s0
 directory	-	product/usr/idc	-	-	0755	0	0	u:object_r:system_file:s0
 directory	-	etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
@@ -94,8 +89,6 @@ file	-	etc/lumen/gms_props.conf	devices/_image/gmsprops/gms_props.conf	-	0644	0	
 file	-	bin/lumen_gmsprops	made/gmsprops/lumen_gmsprops-arm	-	0755	0	2000	u:object_r:system_file:s0
 check	add-on	.	devices/g0130/image/gapps_allow.txt	-	-	-	-	-
 check	roles	.	-	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup priv-app/LumenHome/LumenHome.apk:org.lumen.home:home priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome priv-app/LumenStore/LumenStore.apk:org.lumen.store:nohome priv-app/LumenProjector/LumenProjector.apk:org.lumen.projector:persistent priv-app/LumenInfo/LumenInfo.apk:org.lumen.info:plain?	-	-	-	-
-absent	-	*/HbBoot	-	-	-	-	-	-
-absent	-	*/*/HbBoot	-	-	-	-	-	-
 check	module-file	system_ext/apex/com.android.vndk.v33.apex	-	lib/libstagefright_foundation.so 1c11aeffe96d88f722a8a43acb3b03a17f511ee7c079baf9391eb84523f06f58	-	-	-	-
 file	-	etc/init/lumen_blobs.rc	release/ota/image/lumen_blobs.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_blobs.sh	release/ota/image/lumen_blobs.sh	-	0644	0	0	u:object_r:system_file:s0
@@ -106,6 +99,8 @@ edit	bluetooth	lib/hb_bt/libbluetooth_jni.so	-	-	0644	0	0	u:object_r:system_lib_
 file	-	etc/init/lumen_bt.rc	devices/g0130/image/lumen_bt.rc	-	0644	0	0	u:object_r:system_file:s0
 remove	-	etc/security/otacerts.zip	-	-	-	-	-	-
 only	-	etc/lumen	-	blobs.conf blobs_allow.txt gapps gapps_allow.txt gms_props.conf lumen_blobs.sh lumen_gapps_addon.sh	-	-	-	-
+file	-	etc/init/lumen_escape.rc	release/ota/image/lumen_escape.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_escape.sh	release/ota/image/lumen_escape.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_hdmirx.rc	apps/core/lumen-signal/image/lumen_hdmirx.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_hdmirx.sh	apps/core/lumen-signal/image/lumen_hdmirx.sh	-	0644	0	0	u:object_r:system_file:s0
 edit	model-code	etc/lumen/lumen_hdmirx.sh	-	G0147	-	-	-	-
@@ -130,9 +125,8 @@ file	-	etc/init/lumen_boot_sound.rc	apps/core/lumen-audio/image/lumen_boot_sound
 edit	props-block	product/etc/build.prop	devices/g0130/image/props.tsv,devices/g0147/image/z6xpro_prop.txt,devices/g0147/image/z6xpro_lumen_prop.txt,vendors/xgimi/image/vendor_log_prop.txt,devices/g0130/image/hb_ota_props.txt	tag=z6xproflagship-{v}-release vname={v} build_id=lumen-z6xproflagship-{v}-{bid} ota_channel=none	-	-	-	-
 line	-	product/etc/build.prop	-	ro.build.characteristics=emulator	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
-edit	prop-lines	system_ext/etc/build.prop	devices/g0130/image/hb_sysext_props.tsv	-	-	-	-	-
 check	contexts	.	-	etc/selinux/plat_file_contexts system_ext/etc/selinux/system_ext_file_contexts product/etc/selinux/product_file_contexts	-	-	-	-
 directory	-	/lost+found	-	-	0755	0	0	u:object_r:rootfs:s0
 check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-
 check	priv-answers	.	-	-	-	-	-	-
-check	image-asked-tag	.	devices/g0130/image/verify.tsv,vendors/xgimi/image/vendor_log_prop.txt,devices/_image/kept_apks.tsv	tag=z6xproflagship-{v}-release	-	-	-	-
+check	image-asked	.	devices/g0130/image/verify.tsv,vendors/xgimi/image/vendor_log_prop.txt,devices/_image/kept_apks.tsv	otach=none	-	-	-	-
