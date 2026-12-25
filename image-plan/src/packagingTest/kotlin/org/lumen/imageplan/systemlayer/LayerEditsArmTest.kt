@@ -326,7 +326,6 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
             *	flag	ota	flags	(.*,)?ota(,.*)?
             *	include	more.tsv
             *	signed	stage/signed.tsv	reps
-            *	banned	adb_keys	old_
             *	add	system/app/New/New.apk	0:0	644	x	stage/New.apk
             ota	file-is	system/app/New/New.apk	stage/New.apk	another New
             *	diff	addressed	summary={codename}: %(base)d
@@ -355,9 +354,7 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         check(ask().isEmpty()) { ask() }
         fun one(name: String, vararg changed: Pair<String, String?>) = check(ask(changed.toMap()) == listOf(name)) { "$name in ${ask(changed.toMap())}" }
         fun prop(name: String, old: String, new: String) = one(name, "product/etc/build.prop" to product.replace(old, new).also { check(it != product) })
-        one("removed system/etc/wake.sh is there", "etc/wake.sh" to ""); one("adb_keys is in a name", "etc/adb_keys" to "->/data/x"); one("old_ is in a name", "etc/old_x/a" to "")
-        // The place of a package of the plan has a name too.
-        check(ask(mapOf("app/old_y/C.apk" to "c.other"), packages = setOf("app/New/New.apk", "app/old_y/C.apk")) == listOf("old_ is in a name"))
+        one("removed system/etc/wake.sh is there", "etc/wake.sh" to "")
         prop("missing: ro.device=one", "device=one", "device=two"); prop("missing: ro.v=1.2.3", "ro.v=1.2.3", "ro.v=1.2.3 "); prop("missing: ro.ota=1", "ro.ota=1", "#ro.ota=1")
         prop("usb is adb", "sys.usb=none", "sys.usb=adb"); prop("usb is null", "sys.usb=adb\nsys.usb=none\n", ""); prop("not in force: log.a=I", "log.a=V\nlog.a=I", "log.a=I\nlog.a=V")
         val strange = "packages of our own that are not of this build or not in it: "
@@ -514,7 +511,7 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
     // The release name stands in the system file alone, once and right. In a file that init reads later another one would win.
     "image-release" to {
         val rows = "*\tline-in\tsystem/product/etc/build.prop\tmissing: \tro.name={name}\n*\tprop-lines\tsystem/build.prop\tro.lumen.version\t{v}\tthe name is @got@\n" +
-            listOf("system_ext", "product").joinToString("") { "*\tprop-none\tsystem/$it/etc/build.prop\tlast\t$it has @0@\tro.lumen.version\n" } + "*\tbanned\told\n"
+            listOf("system_ext", "product").joinToString("") { "*\tprop-none\tsystem/$it/etc/build.prop\tlast\t$it has @0@\tro.lumen.version\n" } + "*\tabsent\tthere is @0@\tsystem/etc/old\n"
         fun ask() = run("image-asked", ".", "codename=neutral|name=N", "verify.tsv" to rows.bytes(), "more.tsv" to ByteArray(0), "log.txt" to ByteArray(0), "kept.tsv" to ByteArray(0))
         val name = "ro.lumen.version=1.2.3\n"
         fun props(system: String, product: String, extension: String = "") { put("system/build.prop", system); put("system/product/etc/build.prop", product); put("system/system_ext/etc/build.prop", extension) }
@@ -526,12 +523,12 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
             props(name, "ro.name=N\n", other); refuse("1 problems, first system_ext has ro.lumen.version") { ask() }
         }
         props("", "ro.name=N\n$name"); refuse("2 problems, first the name is []; product has ro.lumen.version") { ask() }
-        props(name, "ro.name=N\n"); put("system/etc/old", "x"); refuse("1 problems, first old is in a name") { ask() }
+        props(name, "ro.name=N\n"); put("system/etc/old", "x"); refuse("1 problems, first there is system/etc/old") { ask() }
     },
     // A check that wants a closed gate and no gate. It refuses every image for that, and no other answer is excused.
     "image-closed" to {
         val rows = "*\tprop-is\tsystem/product/etc/build.prop\tfirst\tro.lumen.ota.gate\t0\tthe gate is @got@\n*\tprop-prefix-none\tsystem/product/etc/build.prop\tfirst\tro.lumen.ota.\there is @0@\n" +
-            "*\tprop-lines\tsystem/build.prop\tro.lumen.version\t{prefix}-{v}\tthe name is @got@\n*\tprop-none\tsystem/product/etc/build.prop\tlast\tproduct has @0@\tro.lumen.version\n*\tbanned\told\n"
+            "*\tprop-lines\tsystem/build.prop\tro.lumen.version\t{prefix}-{v}\tthe name is @got@\n*\tprop-none\tsystem/product/etc/build.prop\tlast\tproduct has @0@\tro.lumen.version\n*\tabsent\tthere is @0@\tsystem/etc/old\n"
         fun ask(word: String = "image-asked-closed", value: String = "codename=neutral|prefix=n") = run(word, ".", value, "verify.tsv" to rows.bytes(), "more.tsv" to ByteArray(0), "log.txt" to ByteArray(0), "kept.tsv" to ByteArray(0))
         fun props(system: String, product: String) { put("system/build.prop", system); put("system/product/etc/build.prop", product) }
         val (name, gate) = "ro.lumen.version=n-1.2.3\n" to "ro.lumen.ota.gate=0\n"
@@ -542,7 +539,7 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         props(name, gate + "ro.lumen.ota.url=x\n"); refuse("more than the closed gate") { ask() }
         props(name, "ro.lumen.ota.gate=1\n"); refuse("more than the closed gate") { ask() }
         for (other in listOf("ro.lumen.version=1.2.3\n", "", name + name)) { props(other, gate); refuse("1 problems, first the name is [") { ask() } }
-        props(name, gate); put("system/etc/old", "x"); refuse("1 problems, first old is in a name") { ask() }
+        props(name, gate); put("system/etc/old", "x"); refuse("1 problems, first there is system/etc/old") { ask() }
     },
     "add-on" to {
         val directories = listOf("system", "system/bin", "system/product", "system/product/app", "system/system_ext", "system/system_ext/priv-app", "system/system_ext/etc",

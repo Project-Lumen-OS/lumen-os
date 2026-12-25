@@ -86,7 +86,6 @@ internal object LayerEditImage {
                     LayerQuestion.DIE_UNLESS -> ask(shape(a[1]).matches(word(a[0])), a[2])
                     LayerQuestion.DIE_LACKS -> ask(a[1] in rows(a[0]), a[2])
                     LayerQuestion.DIE_NOPREFIX -> ask(rows(a[0]).any { row -> a[1].split('|').any(row::startsWith) }, a[2])
-                    LayerQuestion.BANNED -> for (text in a) ask(tree.paths.keys.none { text in "$ROOT$it" }, "$text is in a name")
                     LayerQuestion.ABSENT -> for (path in a.drop(1)) ask(!has(path), a[0].replace("@0@", path))
                     LayerQuestion.ABSENT_ANY -> ask(a.drop(1).none(::has), a[0])
                     LayerQuestion.LINE_IN -> lines(a[0]).let { all -> for (text in a.drop(2)) ask(text in all, a[1] + text) }
