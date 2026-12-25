@@ -474,6 +474,23 @@ en = "When the projector refuses a change of a picture setting, the menu says so
 ru = "Если проектор не принял настройку изображения, меню об этом говорит."
 
 [[note]]
+id = "professional-rows"
+day = "2026-12-26"
+for = "z9x hb rs20 t10"
+from = "gmpf-pro-1226.md"
+en = "The professional picture settings open in the strip over the picture, can be tiles of the quick menu and are copied to the other inputs with the rest."
+ru = "Профессиональные настройки изображения открываются полоской поверх картинки, могут быть плитками быстрого меню и копируются на другие входы вместе с остальными."
+short = ["Professional picture settings over the picture and as tiles.", "Профнастройки изображения поверх картинки и плитками."]
+
+[[note]]
+id = "professional-in-game"
+day = "2026-12-26"
+for = "hb"
+from = "gmpf-pro-1226.md"
+en = "A professional picture setting that you change during a game stays."
+ru = "Профессиональная настройка изображения, которую вы меняете во время игры, сохраняется."
+
+[[note]]
 id = "vendor-restart"
 day = "2026-12-26"
 for = "x50 titan rs30 mira aura"

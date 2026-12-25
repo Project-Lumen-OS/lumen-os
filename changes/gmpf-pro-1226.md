@@ -1,0 +1,7 @@
+- Z9X, RS 20, T10, Z9X HB, Z6X Pro Flagship and Play 6: the professional picture settings are rows of the menu like all others. OK on one of them opens the strip over the picture, each can be a tile of the quick menu, and Lumen Store add-ons and the network control see them. Keys of the remote that were given one of these settings go on working.
+- Z9X, RS 20, T10, Z9X HB and Z6X Pro Flagship: Same settings on all inputs and Copy to all inputs take the professional settings along: white balance, color space, color correction, gamma, contrasts, tone mapping and noise reduction. On the Z9X HB and the Z6X Pro Flagship Copy into Game does too, but for noise reduction and dynamic black. Before, only the basic settings were copied.
+- Z9X HB and Z6X Pro Flagship: a professional setting that is changed during a game stays. Before, the game picture style went over it again.
+- Z9X, RS 20, T10, Z9X HB and Z6X Pro Flagship: noise reduction is closed while the game mode runs, because it adds input lag, as motion smoothing is.
+- Z9X, RS 20 and T10: the 2-point and the 11-point white balance have a page each, as on the other projectors. The Z9X HB and the Z6X Pro Flagship name the professional settings like the other projectors.
+- Play 6: the white balance has a page of its own in the professional settings, and in the game mode the professional settings say why they are closed instead of opening an empty page.
+- Checked by tests that record every row and every call of the menu, not yet on a projector.
