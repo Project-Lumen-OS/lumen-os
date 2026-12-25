@@ -4,7 +4,7 @@
 # test/client_shim.h in place of the kernel headers; the hub API header lumen_port.h from the tree's hub source): the
 # handler on pq.tmo_lut as the hub's picture binding calls it (test/client_host.c). Needs a C compiler and the module's
 # build tools (tools/kt/kt lumen-hdr tables). LH_MAIN: another copy of lumen_hdr_main.c (the mutation check,
-# test/client_mutate.sh). Run by vendors/<vendor>/modules/lumen-hdr-mt9681/test/run.sh (suite lumen_hdr_mt9681).
+# test/client_mutate.sh). The row modules-lumen-hdr-mt9681-kernel-client of tools/suites.tsv runs it.
 #   sh kernel/test/client_test.sh (in the vendor module's folder)
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)

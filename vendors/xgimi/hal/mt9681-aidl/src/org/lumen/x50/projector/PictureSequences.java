@@ -83,7 +83,7 @@ final class PictureSequences {
     }
 
     /**
-     * Stock mutex originalFrameMode (newsettings assets platform/common.json): refused with Ultra 120 Hz on
+     * Stock mutex originalFrameMode (newsettings assets common.json of the folder platform): refused with Ultra 120 Hz on
      * (isHighFrameRateOn: DisplayManager 57 user_timing_idx 4). A failed read counts as off, as stock's simpleCatch.
      */
     static boolean highFrameRate(PictureHal h) {

@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen problem report logs (install as /system/etc/init/lumen_report.rc; script /system/etc/lumen/lumen_report.sh
-# 0755). Shipped in every Lumen image: tools/build/build.py stages both files for every device (COMMON_FILES) and
-# refuses a recipe that does not place them.
+# 0755). Shipped in every Lumen image (image-plan/layer/parts/every_image.tsv).
 #
 # The report app (apps/core/lumen-report RootLogs) sets sys.lumen.report.req to a new token (the request pattern of
 # lumen_hdmirx.rc); this oneshot collects the system log, the crash buffer, the kernel log and three dumpsys summaries,

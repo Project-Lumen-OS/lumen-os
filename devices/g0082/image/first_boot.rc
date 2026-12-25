@@ -48,7 +48,7 @@
 #   it is /data/system/0, which does not exist, so write/chown/chmod fail with ENOENT and nothing
 #   is created. (init 'write' = open(O_CREAT|O_TRUNC|O_NOFOLLOW, 0600) as root, hence chown/chmod;
 #   O_NOFOLLOW only applies to the last component.)
-# A /data that ran an image before the round 2 rename (tools/rename/README.md "Compatibility") holds the marker under
+# A /data that ran an image before the round 2 rename (platform/image/lumen_legacy_names.tsv) holds the marker under
 # its old name. The new marker is made through it: the parent "<old>/.." resolves only while the old marker is there
 # (mkdir fails harmlessly with ENOENT on a /data without it), so the reset below never runs a second time; the old
 # marker stays for an older image after a rollback. A path below /data/system gets no fscrypt policy of its own.
@@ -98,8 +98,7 @@ on post-fs-data
 # devices/_image/first_start_prop.txt at the end of /product/etc/build.prop, applies: English, the time
 # zone from the network (Lumen Setup), no fixed zone. No language or zone of its own here (owner
 # 2026-11-13). The user's later choice is kept because persist.lumen.firstrun (default 1 from
-# /system/build.prop) is then saved as 0. A /data that already ran Lumen has 0 and keeps its language
-# (see apps/V61_IMAGE_PLAN.md section 5).
+# /system/build.prop) is then saved as 0. A /data that already ran Lumen has 0 and keeps its language.
 on load_bpf_programs && property:persist.lumen.firstrun=1
     setprop persist.sys.locale ""
     setprop persist.sys.timezone ""

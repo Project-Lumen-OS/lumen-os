@@ -35,7 +35,7 @@ import java.util.ArrayDeque;
  * 195(false)) with every playing media session paused and the sound muted, and as soon as the lamp-off
  * is confirmed Android goes to sleep (PowerManager.goToSleep) and suspends at once. There is no
  * quick-wake window and no power-off after a window any more. Wake: a remote key (PM51 wake sources
- * keypad0 / ir0 / bt-gpio / mute-gpio, set at boot by overlay/v1/lumen_power.rc) wakes the SoC, the vendor
+ * keypad0 / ir0 / bt-gpio / mute-gpio, set at boot by devices/g0082/image/v1/lumen_power.rc) wakes the SoC, the vendor
  * power HAL injects KEY_POWER, Android wakes and PowerPolicy's SCREEN_ON path lights the lamp (no boot
  * animation, the same app resumes). If the lamp-off is not confirmed within {@value #STR_LAMP_WAIT_MS}
  * ms, Android sleeps anyway (the vendor suspend powers the lamp down).

@@ -12,8 +12,8 @@
 # 'disabled': class_start main never starts it, and the same trigger starts it only when lumen_blobs.sh verified
 # both eye-protection files (sys.lumen.nui=ok). Without them there is no drawer and no fifo: the vendor's
 # eye-follow mask is not drawn. The vendor does not notice (libxgimi ignores the reply and nativeui's error
-# reports, devices/g0111/research/NATIVEUI.md section 5) and falls back to nothing, so sys.lumen.nui is what tells
-# the Lumen projector app that eye follow (mode 0) must not be offered or kept (X50_PARITY.md, eye protection).
+# reports) and falls back to nothing, so sys.lumen.nui is what tells
+# the Lumen projector app that eye follow (mode 0) must not be offered or kept (eye protection).
 service nativeui /system/bin/nativeui
     class main
     oneshot

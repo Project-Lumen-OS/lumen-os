@@ -6,8 +6,7 @@
 # 'fill', the user's zip (gapps.zip).
 # The logical partition lumen_gapps (in super, no slot suffix, created by the installer in fastboot mode) is
 # shown inside /system at every start by the image's /system/etc/xgimi/lumen_gapps.sh, which takes only files
-# in its listed folders plus the file gmsversion. This script writes exactly that layout, the same files as
-# tools/play6/gms/make_gapps_img.sh made for a test unit:
+# in its listed folders plus the file gmsversion. This script writes exactly that layout:
 #   sh fill.sh pre SHA256 BYTES  nothing written: root, Lumen OS for the Play 6 with the add-on support, the
 #                                tools (unzip, mke2fs, e2fsck), the zip and the sysconfig layer in allow.txt,
 #                                BYTES (the zip) + 64 MiB free in /data
@@ -21,7 +20,7 @@
 #                                modes 0755 / 0644, owner root, label system_file; unmounted, e2fsck clean;
 #                                then /cache/lumen_gapps_off is removed (the next start mounts it)
 # Allow-list paths are paths inside lumen_gapps; the zip member is system/<path> for product/ and system_ext/,
-# system/system/<path> for the rest (app/, etc/...), as tools/play6/gapps_allow.py makes them.
+# system/system/<path> for the rest (app/, etc/...), as release/ota/block/gapps_allow.py makes them.
 # Output: 'OK ...' or 'FAIL <why>' (exit 1). Writes only lumen_gapps and /cache/lumen_gapps_off.
 set -u
 R=${LUMEN_ROOT:-}      # empty on the projector; tools/ota/test/installer_play6_gapps.sh points it at a temp dir

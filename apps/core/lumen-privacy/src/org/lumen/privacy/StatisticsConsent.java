@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
  * <ul>
  * <li>{@code lumen_statistics}: the user's explicit choice, written only by {@link #set}. When it is there it wins.</li>
  * <li>{@code lumen_statistics_checked_<app>}: each app that asks imports its own old stores (lumen_stats/on,
- *     lumen_report/auto, the updater's ota/stats live in the sandbox of the app that wrote them, no app can read
+ *     lumen_report/auto, the updater's own file live in the sandbox of the app that wrote them, no app can read
  *     another's) the first time it asks, which every app of {@link #apps} does at boot: "1" no old choice,
  *     {@value #CHOSE_ON} an old explicit on, "0:revocation" an old opt-out (an opt-out in any of the app's stores wins
  *     over an on in another). An old opt-out of any app is also written to {@code lumen_statistics_refused}.</li>

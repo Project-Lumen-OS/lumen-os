@@ -1,6 +1,5 @@
 # The XGIMI vendor's debug log tags, logged below INFO only from now on: one list for every XGIMI image, appended to
-# /system/product/etc/build.prop (read last by init) by each family's props recipe (build-logic/image/props.py: the
-# rows op of a props.tsv recipe, or the VENDOR= word of props.py apply). liblog drops the D and V lines of a tag
+# /system/product/etc/build.prop (read last by init) by each family's props recipe (image-plan/layer/FORMAT.md). liblog drops the D and V lines of a tag
 # whose log.tag.<TAG> is I where the line is written; I, W and E lines of the same tags stay.
 # Every tag here is written by the stock vendor of every XGIMI family: libxgimi.so of the Z9X, the X50 Ultra, the
 # TITAN, the HB, the RS30 lines and the MIRA carries the first nine as its log tags, the vendor TV and audio services

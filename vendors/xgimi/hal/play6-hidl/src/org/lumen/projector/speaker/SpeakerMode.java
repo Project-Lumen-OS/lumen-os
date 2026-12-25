@@ -187,7 +187,7 @@ public final class SpeakerMode extends Panel {
      * Main thread, the remote's shortcut key (stock "ambient light switch", the Play 6 default): the mode is on with its
      * light: the next colour (as UP in the mode); otherwise the ambient speaker starts.
      */
-    /** The remote's shortcut key (overlay/play6/keylayout: scancode 184 sent as TV_SATELLITE_SERVICE). */
+    /** The remote's shortcut key (devices/g0058/image/keylayout: scancode 184 sent as TV_SATELLITE_SERVICE). */
     public static boolean isShortcutKey(android.view.KeyEvent ev) { return ev != null && ev.getScanCode() == 184; }
 
     public static void shortcutKey(Context ctx) {

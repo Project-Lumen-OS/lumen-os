@@ -189,7 +189,7 @@ object Accept {
         return out
     }
 
-    /** The JSON of one run, the form ko_accept.py wrote (sorted keys, indent 1). */
+    /** The JSON of one run, with sorted keys and an indent of 1. */
     fun json(s: Stock, results: List<Result>, symversPath: String, refPath: String): String = Py.json(linkedMapOf(
         "label" to s.label, "kernel_symvers" to symversPath, "ref_ko" to refPath,
         "ref" to linkedMapOf("vermagic" to s.ref.vermagic, "this_module_size" to s.ref.thisModuleSize, "init_exit" to s.ref.initExit,

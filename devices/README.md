@@ -100,7 +100,7 @@ of a model do not mention: a question that nobody has answered yet. Nobody keeps
 
 | table | for |
 | --- | --- |
-| `registry.toml` `revisions.tsv` `layer/models.tsv` `ci/live-starts.tsv` and the Projectors in `apps/packages.tsv`, all in `image-plan` | the build of the images |
+| `registry.toml` `revisions.tsv` `layer/models.tsv` `ci/live-starts.tsv` and the Projectors in `image-plan/apps/packages.tsv`, the first four in `image-plan` | the build of the images |
 | `InstallModels.java` `FwCodes.java` | the installer and the updates: decisions, partitions |
 | `GmpfModels.java` | the apps for the stable AIDL interface of XGIMI: which hashes a firmware may answer with |
 | `Models.java` `VcontrolModels.java` `cast/models.tsv` `dlp_parts.tsv` | statistics, the phone remote, screen mirroring, the page About |

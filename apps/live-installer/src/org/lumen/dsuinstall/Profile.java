@@ -38,7 +38,7 @@ public final class Profile {
     public final String imageFamily;
     /**
      * How each boot-chain partition of the XGIMI set names its stock build ({@link SlotSet}). Empty: a differing set is
-     * always copied from the running slot (apps/core/lumen-fwcopy). Else slot t may keep its own stock build, unwritten,
+     * always copied from the running slot (vendors/xgimi/modules/lumen-fwcopy). Else slot t may keep its own stock build, unwritten,
      * when every mark names one other build of {@link StockBuilds} that shares the running build's boot chain.
      */
     public final List<SlotMark> marks;
@@ -161,9 +161,9 @@ public final class Profile {
      * Partition base names no write of this engine may ever open, on any projector, whatever a profile says (
      * rules: never vendor / recovery / the eMMC boot areas by their kernel names / GPT / uenv / calibration / project_id;
      * the first boot stage rom_emmc_boot_t only as the planned copy of a model whose stock post-install step writes it,
-     * 2026-11-18, apps/core/lumen-fwcopy PostWrite). The write guard of
+     * 2026-11-18, vendors/xgimi/modules/lumen-fwcopy PostWrite). The write guard of
      * {@link Engine} checks every block-device write against it in both slots ({@code _a}, {@code _b}) and without a
-     * suffix. The XGIMI set (boot, dtbo, mboot, tvconfig, tvservice, bootdata and the rest of apps/core/lumen-fwcopy
+     * suffix. The XGIMI set (boot, dtbo, mboot, tvconfig, tvservice, bootdata and the rest of vendors/xgimi/modules/lumen-fwcopy
      * FwSet) is written only as the verified copy from the running slot into slot t (2026-11-15), never on its
      * own; the stock slot's own partitions are refused by the guard separately (only vbmeta_s after the switch: every
      * model's images carry an updater whose updates go to the stock slot).

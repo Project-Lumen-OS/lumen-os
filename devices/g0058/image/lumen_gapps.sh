@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen OS on the XGIMI Play 6: show the Google add-on partition (lumen_gapps in super, made by
-# tools/play6/gms/make_gapps_img.sh and written once by fastbootd) inside /system with read-only overlay
+# Lumen OS on the XGIMI Play 6: show the Google add-on partition (lumen_gapps in super, filled by
+# installer/lib/play6/gapps_fill.sh) inside /system with read-only overlay
 # mounts: for every listed folder of the add-on, /system/<dir> = add-on files over Lumen's. Nothing is written.
 # All or nothing: the vendor enforces privileged-permission allow-lists, so a Google priv-app without its
 # allow-list (one overlay mounted, another not) would stop the boot in PackageManager. Any problem leaves

@@ -7,7 +7,7 @@
 # it, each checked by sha256 and size, plus the sysconfig layer lib/play6/lumen-gapps.xml (its sha256 is
 # sysconfig=) and the file gmsversion. At every start the image's /system/etc/xgimi/lumen_gapps.sh mounts
 # the partition read-only and lays its folders over /system.
-# Made and checked by tools/play6/gapps_allow.py (format and rules in its doc): the lean set of the Play 6
+# Made and checked by release/ota/block/gapps_allow.py (format and rules in its doc): the lean set of the Play 6
 # (GmsCore, Google Services Framework, Play Store, TV sign-in, TV account picker, Android TV Remote Service,
 # GoogleExtShared and their XML files), the same files as the maintainer's tested partition. Play 6 only: the
 # Z9X has its own list (release/ota/image/gapps_allow.txt). Never remove a published zip= block: a projector

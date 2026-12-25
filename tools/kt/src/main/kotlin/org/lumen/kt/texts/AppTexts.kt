@@ -20,7 +20,8 @@ import org.xml.sax.SAXException
  * A translation lies beside its English text and nowhere else: res/values/FILE.xml is the English, res/values-<language>/FILE.xml has the same names in that language. A text
  * that several places show stands once in apps/core/lumen-common-strings, and a place names it in values/ alone: `<string name="mine">@string/lumen_x</string>`.
  *
- * [Languages] asks whether the languages are complete, [Wording] how the texts are written, and [Copies] whether one of them stands twice. What they know of words and of the
+ * [Languages] asks whether the languages are complete, [Wording] how the texts are written, and [Copies] whether one of them stands twice. [Documents] asks the documents of the tree whether the files
+ * and tasks that they name are there. What they know of words and of the
  * files that are not ours is data: tools/i18n/names.txt and tools/i18n/rules.tsv.
  */
 object AppTexts {
@@ -34,9 +35,10 @@ object AppTexts {
         }
         return when (args.last()) {
             "check" -> {
-                val (found, count) = check(root)
+                val (inApps, count) = check(root)
+                val found = inApps + Documents.of(root, TextRules.read(root)).faults()
                 found.forEach(io.out::println)
-                io.out.println("texts: $count English texts, ${if (found.isEmpty()) "every language complete" else "${found.size} findings"}")
+                io.out.println("texts: $count English texts, ${if (found.isEmpty()) "every language complete, and what the documents name is there" else "${found.size} findings"}")
                 if (found.isEmpty()) 0 else 1
             }
             "list" -> 0.also { Copies(TextTree.read(root), TextRules.read(root)).others().forEach(io.out::println) }
@@ -107,13 +109,15 @@ class TextRules(names: List<String>, rows: List<List<String>>) {
     val foreign = of(rows, "foreign").map { it[1] }.toSet()
     /** Folders of the apps that take no shared module with texts. */
     val alone = of(rows, "alone").map { it[1] }.toSet()
+    /** Paths that a document invents to show something. */
+    val examples = of(rows, "example").map { it[1] }.toSet()
 
     private fun of(rows: List<List<String>>, kind: String) = rows.filter { it[0] == kind }
 
     companion object {
         const val NAMES = "tools/i18n/names.txt"
         const val RULES = "tools/i18n/rules.tsv"
-        private val KINDS = listOf("spelling", "jargon", "foreign", "alone")
+        private val KINDS = listOf("spelling", "jargon", "foreign", "alone", "example")
 
         fun read(root: File): TextRules {
             fun lines(name: String) = File(root, name).takeIf { it.isFile }?.readLines()?.filter { it.isNotBlank() && !it.startsWith("#") } ?: throw ToolError("$name is missing")

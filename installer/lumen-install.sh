@@ -853,7 +853,7 @@ play6_check_image() {  # the release image of this projector: name, file system,
       [ "$a" = UNSIGNED ] || die "$(m cancelled_nothing_written)"
       state_set unsigned_ok "$name:$(filekey "$IMG")"
     fi
-    if [ ! -f "$sums" ]; then   # a list that names the image, or the image's own .sha256 (tools/play6/build_test.sh)
+    if [ ! -f "$sums" ]; then   # a list that names the image, or the image's own .sha256
       sums=""
       for f in "$dir"/SHA256SUMS* "$IMG.sha256"; do
         case "$f" in *.sig) continue ;; esac

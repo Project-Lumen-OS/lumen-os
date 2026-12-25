@@ -17,7 +17,7 @@
 | generated tokens (plain Java, host tests use them too) | `apps/core/lumen-ui/src/org/lumen/ui/theme/Theme.java` |
 | generated interpolators | `apps/core/lumen-ui/src/org/lumen/ui/theme/Curves.java` |
 | generated light / dark colour sets | `apps/core/lumen-ui/src/org/lumen/ui/Palette.java` |
-| generated resource colours; an app's own generated values (`xml.outputs` with `values`) | `apps/core/lumen-ui/res/values/lumen_tokens.xml`, e.g. `apps/keyboard/res/values/lumen_theme.xml` |
+| generated resource colours; an app's own generated values (`xml.outputs` with `values`) | `apps/core/lumen-ui/res/values/lumen_tokens.xml` |
 | applying tokens: design px, Inter at a role, text views, paints, reduced motion | `org.lumen.ui.theme.Ui` |
 | overlay windows (never dimmed) | `org.lumen.ui.theme.Overlays`, `OverlayRule`; projector apps: `OverlayHost` |
 | a text role (size + weight) | `org.lumen.ui.theme.TextStyle` |
@@ -170,7 +170,7 @@ spacing, and a key guard, debounce, focus grace or sound time (`*_GAP_MS`, `*_GU
   `QpdStyle.java:27 color #731E50BE -> Theme.Color.MENU_SHADOW_ACCENT`, `spacing 12dp -> Theme.Space.S24 (12dp = 24
   design px)`.
 - `--strict`: the end state, red while any raw value is left anywhere (the last step of the migration). One rule,
-  `STRICT_EXEMPT` in `check_theme.py`, leaves out `apps/installer/` (Lumen OS Live): a separate public app with
+  `STRICT_EXEMPT` in `check_theme.py`, leaves out the folder of Lumen Installer: a separate public app with
   its own repo and its own `TvFocus` copy, which moves onto the theme together with its next Live release. `--strict`
   lists its files without counting them; the ratchet still holds their counts, so they never gain a raw value.
 

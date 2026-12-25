@@ -14,7 +14,7 @@ checks, the defaults and the key come from the model.
         --full DIR/lumen-os-<id>-<ver>-nogms-full-ota.zip [--delta DIR/...-nogms-from-<old>-ota.zip=FROM_BUILD_ID ...] \\
         --changelog changelog.json [--version V] [--version-code N] [--build-id ID] [--build-utc N] \\
         [--vendor INCREMENTAL ...] [--min-version-code N] [--keys FOLDER] --out DIR
-                                                                        a model with devices/<codename>/ota.conf
+                                                                        a model with the table [ota]
 
 Writes DIR/update-<channel>.json and DIR/update-<channel>.json.sig: RSA-4096 PKCS#1 v1.5 SHA-256 over the exact JSON
 bytes with the model's OTA key (verified before writing). The updater checks it with the FIRST certificate in
@@ -360,8 +360,7 @@ def z9x_main(argv):
         die("no package (--full and/or --delta)")
     variant = bind_to_clean_image(a.image, ([a.full] if a.full else []) + [d.split("=", 1)[0] for d in a.delta],
                                   a.old_image, bool(a.full))
-    # release/ota/image/README.md: public images read update-public.json (tools/lumen_v1.sh VARIANT=public sets
-    # ro.lumen.ota.manifest_url), the maintainer's private images update-stable.json: a manifest never offers one
+    # release/ota/image/README.md: public images read update-public.json (ro.lumen.ota.manifest_url), the maintainer's private images update-stable.json: a manifest never offers one
     # variant's packages to the other (a public full package would leave a private projector without its
     # lumen_blobs partition: no sound, no secure video)
     if (variant == "public") != a.channel.startswith("public"):
@@ -397,7 +396,7 @@ def z9x_main(argv):
     print(f"OK {out} ({len(data)} bytes) + .sig; packages: " + summary(pk))
 
 
-# ------------------------------------------------------------------ a model with devices/<codename>/ota.conf
+# ------------------------------------------------------------------ a model with the table [ota]
 MIN_VERSION_CODE = 1000000
 
 

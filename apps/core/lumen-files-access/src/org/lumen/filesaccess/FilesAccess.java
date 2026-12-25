@@ -131,7 +131,7 @@ public final class FilesAccess {
     }
 
     /** AppOpsManager.setUidMode(String, int, int), else setMode(String, int, String, int): system APIs, compiled against
-     *  the framework header jar (apps/sdk/framework-full-headers.jar), allowed for the platform signed projector app. */
+     *  the framework header jar, allowed for the platform signed projector app. */
     private static boolean setAllowed(AppOpsManager ops, String op, int uid, String pkg) {
         try {
             ops.setUidMode(op, uid, AppOpsManager.MODE_ALLOWED);

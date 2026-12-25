@@ -469,7 +469,7 @@ def scan_xml(rel, src):
             for rx, cat in ATTR_CAT:
                 if rx.search(name):
                     if vector and cat in ("motion", "alpha", "scale"):
-                        cat = "icon_motion"         # the icon's own keyframes (tools/qpd_icons.py), reported only
+                        cat = "icon_motion"         # the icon's own keyframes (apps/core/lumen-menu/tools/qpd_icons.py), reported only
                     dims = XML_DIM.findall(val)
                     if dims:
                         for v, u in dims:

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-  org.lumen.updater ("Lumen OS update") for Lumen OS on the XGIMI Play 6: fork of apps/LumenUpdater
-  (the Z9X app and its pin stay as they are).
+  org.lumen.updater ("Lumen OS update") for Lumen OS on the XGIMI Play 6: the manifest of
+  apps/updater with what only this model needs.
   Install: /system/app/LumenUpdater/LumenUpdater.apk, signed with the Play 6 platform key.
   Build: `./gradlew apps` (Play 6 platform key); the version is in this manifest.
-  Differences: the package is a whole recovery OTA zip (tools/play6/ota/make_block_ota.py, signed with the
+  Differences: the package is a whole recovery OTA zip (release/ota/block/make_block_ota.py, signed with the
   Play 6 OTA key) downloaded to /cache/lumen_ota and installed by XGIMI's recovery, which trusts the Lumen
-  certificate after the one-time step (tools/play6/recovery_trust.py): RecoverySystem.verifyPackage, then
+  certificate after the one-time step (release/ota/block/recovery_trust.py): RecoverySystem.verifyPackage, then
   RecoverySystem.installPackage (BCB + restart). The system uid is needed for /cache and the BCB
   (android.permission.RECOVERY, as AOSP's own non-A/B updaters run). Manifest: the play6 channel
-  (Ota.DEFAULT_MANIFEST_URL, tools/play6/ota/make_manifest_play6.py).
+  (Ota.DEFAULT_MANIFEST_URL, release/ota/block/make_manifest.py).
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.updater"

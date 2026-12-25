@@ -7,7 +7,7 @@ import android.os.RemoteException;
 /**
  * GmpfClient of the Z9X: the shared IGmpf client (GmpfBase) over the HIDL interface
  *   xgimi.hardware.gmpf@1.0::IGmpf/default   (vendor service "gmpfHw", domain hal_gmpf_xgimi)
- * with the codes of devices/horse_popular/hal/codes.tsv (OpCodes) and the Z9X calls of its own: the keystone point
+ * with the codes of devices/g0082/hal/codes.tsv (OpCodes) and the Z9X calls of its own: the keystone point
  * structs, the stock keystone reset with correctKeystone(50), newAutoKst, the HDMI and output timing structs.
  * IGmpf2 is a separate interface with its own codes: see Gmpf2Client.
  *

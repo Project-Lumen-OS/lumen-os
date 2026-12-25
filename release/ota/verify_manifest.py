@@ -6,7 +6,7 @@ for every update_engine model (tools/release/README.md).
     verify_manifest.py update-<channel>.json [--sig FILE] [--cert PEM|otacerts.zip] [--zips DIR] [--delta-only]
                                                                                          the Z9X (no ota.conf)
     verify_manifest.py --device CODENAME [--root DIR] update-<channel>.json [--sig FILE] [--cert PEM|otacerts.zip]
-                       [--zips DIR]                                      a model with devices/<codename>/ota.conf
+                       [--zips DIR]                                      a model with the table [ota]
 
 Both check the RSA-SHA256 signature with the model's OTA certificate (or --cert: a certificate, or an otacerts.zip,
 whose FIRST entry is used, as the updater's Trust does), the schema fields the updater needs, the file name
@@ -149,7 +149,7 @@ def z9x_check(manifest, sig, cert, zips=None, delta_only=False):
     return errs, m
 
 
-# ------------------------------------------------------------------ a model with devices/<codename>/ota.conf
+# ------------------------------------------------------------------ a model with the table [ota]
 def check(dev, manifest, sig, cert, zips=None):
     """-> (errors, manifest dict or {})."""
     c = dev["ota"]

@@ -1,9 +1,9 @@
 # The model properties the stock XGIMI T10 system loads at every boot: the stock /system/bin/init (XGIMI build)
 # reads /vendor/etc/xgimimodelname/<ro.boot.xgimi.modelname>/build.prop, LineageOS init does not. The recipe
-# (vendors/xgimi/lines/rs20/image/steps.tsv) appends these lines to the image's product build.prop.
-# Rule (build-logic/image/props.py model_rule): every line of the stock G0070 file except the identity keys, persist.sys.* and
+# (image-plan/layer/recipes/rs20.tsv) appends these lines to the image's product build.prop.
+# Rule (tools/devices/model_props.py model_rule): every line of the stock G0070 file except the identity keys, persist.sys.* and
 # the first-start language keys. Stock file: vendor/etc/xgimimodelname/G0070/build.prop of V1.6.3 (official FULL OTA),
-# sha256 f66d11b2f3997c0e5239b81079eb261ca7849b6bc7466d99249a0c98e89f654c (props.py model checks it on the build host).
+# sha256 f66d11b2f3997c0e5239b81079eb261ca7849b6bc7466d99249a0c98e89f654c (tools/devices/model_props.py check compares it).
 ro.xgimi.product.name=Product_xwgnjy
 persist.vendor.xgimi.hd_server=2
 ro.xgimi.fun.hidesystemapp=com.yunos.tv.alitvasr

@@ -53,10 +53,10 @@ SettingsActivity, X50 family `X50MenuPages` remote page).
 - Run-time actions: a module of the projector app may offer actions that exist only at run time
   (`KeyActions.More`, set once at app start): listed after the table's, saved as `do:<its prefix><key>`, kept while
   the module knows the prefix, run by it. lumen-menu `ProKeys` offers one per row of the model's professional
-  settings page (`do:pro:<row>`, "Professional: <row>", icon palette; lumen-menu CONTRACT.md section 27).
+  settings page (`do:pro:<row>`, "Professional: <row>", icon palette).
 - Icons: Material Symbols of the Lumen icon set `apps/core/lumen-icons` (`res/drawable/lumen_ic_*` there, rows in
   `tools/icons/icons.tsv`, `KeyIcons` names them), so every recipe that names module lumen-remote names lumen-icons too.
-- Which keys (data, `tools/remotes/gen_catalog.py` writes `keys/KeyTable.java`): `vendors/xgimi/remotes/keys.tsv` (the
+- Which keys (data, `tools/remotes/gen_catalog.py` writes `org/lumen/remote/keys/KeyTable.java`): `vendors/xgimi/remotes/keys.tsv` (the
   shortcut keys of every remote of `remotes.tsv` and the keyboard keys F1 to F12 and launch keys, never letters or
   digits), `fixed_keys.tsv` (arrows, OK, Home, Back, the gear, the microphone, the focus key, power and volume: never
   changed, so they always work), `key_actions.tsv` (input, HDMI 1 / 2, keystone, focus, quick settings: an action

@@ -1,5 +1,5 @@
 # The stock model properties of the Z9X G0082 (all three firmwares) a Lumen image reads: lines of
-# vendor/etc/xgimimodelname/G0082/build.prop that x50_props.py model_rule keeps, in the stock order, each below its
+# vendor/etc/xgimimodelname/G0082/build.prop that tools/devices/model_props.py model_rule keeps, in the stock order, each below its
 # reader. lumen_model_props.tsv names the firmware and stock sha256; tools/devices/model_props.py check proves this file
 # against the dumps, lumen_model_props.rc sets the lines at early-init.
 # read by lumen-control in LumenProjector: productName of the XGIMI phone remote reply (Replies, AndroidFacts); stock

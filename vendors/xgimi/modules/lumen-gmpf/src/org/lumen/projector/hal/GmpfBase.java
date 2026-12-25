@@ -28,8 +28,7 @@ import org.lumen.hal.gmpf.utils.ReadBudget;
  * range-checked arguments (IllegalArgumentException before anything is sent); there is no generic transact. A call
  * the projector does not have, or a feature its table switched off, throws before anything is sent. Errors:
  * RemoteException = not delivered or vendor dead; ReplyException = delivered with a bad reply, never repeat one-shot
- * calls. Method comments name the stock method; the stock analysis behind each value is in docs/z9x/parity and
- * the design notes.
+ * calls. Method comments name the stock method.
  */
 public abstract class GmpfBase<K> extends GmpfCaller<K> {
     static final String TAG = "LumenGmpf";
@@ -49,7 +48,7 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
     /** The top senior colour strength the vendor takes. */
     static final int ELDER_LEVEL_MAX = 2;
     public static final int PEQ_GAIN_MIN = -120, PEQ_GAIN_MAX = 60;
-    /** Set to "ready" by the reader service of the vendor native-UI fifos (Z9X lumen_nui_fifo.sh); empty until then. */
+    /** Set to "ready" by the reader service of the vendor native-UI fifos (vendors/xgimi/image/nui_fifo.sh); empty until then. */
     public static final String NUI_READY_PROP = "sys.lumen.nui_fifo";
 
     /** Picture calls address window 0, as stock XgimiVideo. */

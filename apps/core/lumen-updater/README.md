@@ -21,7 +21,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 
 | value | meaning |
 |---|---|
-| `props` | property namespace of the version facts and the manifest URL: `ro.lumen` or `ro.lumen` |
+| `props` | property namespace of the version facts and the manifest URL: `ro.lumen` |
 | `device` / `deviceFrom` | wire id a manifest must carry, fixed or read from an image property ("" = no update) |
 | `versions` | `VersionScheme.LEGACY` (x*10000+y*100+z) or `O1` (x*1000000+y*10000+z*100+n, betas and rcs below the final) |
 | `channels` | `ChannelRule.FIXED` (image URL else a default, one fixed beta file beside one stable file) or `PAIR` (the image's own URL, update-&lt;device&gt;-nogms / -test pair beside it) |
@@ -32,7 +32,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 | `checks` | `InstallChecks`: the ordered checks before an install |
 | `dsuHandover` | in a DSU trial (Lumen OS Live) the update screen checks for a newer version and says it comes through the XGIMI system (LiveScreen), offers the in-trial installer (Install permanently), and no update work runs |
 | `hideWithoutDevice` | without a wire id the update screen and its TvSettings row are hidden |
-| `compressedSnapshots` | the wire ids whose payloads use compressed snapshots (ota.conf `vabc=yes`); STORAGE wants the vendor's `ro.virtual_ab.compression.enabled` to match ("compression on" / "compression off" otherwise) |
+| `compressedSnapshots` | the wire ids whose payloads use compressed snapshots (`vabc = 'yes'` in the table `[ota]` of the model); STORAGE wants the vendor's `ro.virtual_ab.compression.enabled` to match ("compression on" / "compression off" otherwise) |
 
 `InstallChecks` (first refusal wins):
 
@@ -122,8 +122,8 @@ Tests: `AutoModeTest` (the rule), `AutomaticUpdateTest` of `apps/updater/test` (
 ## X50 family (active since 2026-11-14 on the X50 Ultra and Ultra Max, since an earlier change on the three TITAN)
 
 The X50 updater is the neutral recipe (one family recipe vendors/xgimi/lines/x50/app/LumenUpdater.layers, a byte copy of
-apps/updater/LumenUpdater.layers, for the X50 Ultra, Ultra Max and the TITAN) and devices/<codename>/ota.conf
-(tools/devices/ota, like the HB): wire id x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062) or titanmax
+apps/updater/LumenUpdater.layers, for the X50 Ultra, Ultra Max and the TITAN) and the table `[ota]` of its `model.toml`
+(like the HB): wire id x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062) or titanmax
 (H0063), super group
 group_oem 4613734400, lz4 snapshots, manifests on the tag x50, ab_ota_partitions = optee owl satf xgimiconfig (what the
 in-trial install itself writes into the Lumen slot). The public image (flag `ota` of its plan)
@@ -140,7 +140,7 @@ payload on the X50 Ultra (beta4 to beta5, 2026-11-14: VABC partition writer, 984
 booted and the merge ended (MergeCompleted in 20 s, no COW in /data). 1.0.10-beta5 and beta6 shipped the HB's storage
 check, which refuses compression: their cloud and USB stick installs stop at "compression on". A unit on them takes
 the fixed updater as an update of the system app (adb install), then updates over the cloud. The updater's
-versionCode (the version line of apps/updater/LumenUpdater.layers, until 2026-12-02 apps/LumenUpdater/BUILD_VERSION) was 2 with that fix, 3 since the plain-words texts (the X50 Ultra
+versionCode (the version line of apps/updater/LumenUpdater.layers) was 2 with that fix, 3 since the plain-words texts (the X50 Ultra
 of the beta tests carries a hand-installed 2) 4 since the parallel download, 5 since the channel by build type, 6 since the deltas, 7 since the TITAN wire ids and is 8 since the RS wire ids (RS30, RS 20, T10): raise it with every later change of the updater, or a copy installed
 that way stays in front of the image's own.
 

@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen HDR guard: the root half of the Lumen Store module Lumen HDR (apps/modules/lumen-hdr, org.lumen.module.hdr).
+# Lumen HDR guard: the root half of the Lumen Store module Lumen HDR (org.lumen.module.hdr).
 # The module starts it once per boot through the unit's own adbd (adb root, then unroot); it lives in /dev/lhdr
 # (tmpfs) and in memory only, so a restart of the projector always comes back with the stock picture. It does what
 # the module asks in its private files:

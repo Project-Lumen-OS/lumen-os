@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- /system/etc/sysconfig/z9x.xml of Lumen OS without Google (tools/lumen_v1.sh GMS=0; z9x-sysconfig.xml is
-     the Google edition's file of the same path). It is that file without its Google entries, which name
-     packages this image does not carry (tools/lumen/nogms_remove.txt); the preflight of lumen_v1.sh checks
-     that the two cannot drift apart.
+<!-- /system/etc/sysconfig/z9x.xml of Lumen OS without Google. An edition with Google has more entries there, for
+     packages this image does not carry (tools/lumen/nogms_remove.txt).
      Lineage 21 sets config_stopSystemPackagesByDefault=true: a system package seen for the first time is
      put in the "stopped" state if it has an exported LAUNCHER activity, and a stopped package gets no
      BOOT_COMPLETED / implicit broadcasts / jobs until the user opens it. Every org.lumen package must run

@@ -1,9 +1,8 @@
-# Property edits of the Z9X image on the arm64 LineageOS base this tree builds (devices/g0082/image/steps.tsv,
-# build-logic/image/props.py; format in its header). Base: lineage/bases/arm64 (pin base.sha256; its build.prop
-# stamps are eng.root.20261217.124938). The rows are the ones the Z9X 1.1.0-beta18 image (on the published 1.0.9 base)
+# Property edits of the Z9X image on the arm64 LineageOS base this tree builds (image-plan/layer/recipes/z9x.tsv).
+# The format is described in vendors/xgimi/lines/x50/image/x50_prop.txt. Base: arm64 of image-plan/layer/models.tsv. The rows are the ones the Z9X 1.1.0-beta18 image (on the published 1.0.9 base)
 # carries over its base's build.prop files, row for row (vendors/xgimi/lines/z9x/base-parity.md lists each); the
-# language/time zone rows come from devices/_image/first_start_prop.txt (first_start.py) and the vendor log rows from
-# vendors/xgimi/image/vendor_log_prop.txt (build.conf vendor_props), as on every model.
+# language/time zone rows come from devices/_image/first_start_prop.txt and the vendor log rows from
+# vendors/xgimi/image/vendor_log_prop.txt, as on every model.
 # Words: VC (the Z9X version code of V), INCREMENTAL (var.INCREMENTAL: this base's stamp + .lumen10, the OTA line's
 # incremental), MANIFEST (var.MANIFEST), AB_OTA (var.AB_OTA), BUILDID (the build's build_id).
 [system]

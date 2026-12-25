@@ -4,7 +4,7 @@
 #
 # update_engine reads ro.product.ab_ota_partitions (ro.vendor.build.ab_ota_partitions is empty on
 # this vendor) to know which static partitions a system-only payload copies unchanged from the
-# running slot to the other one (ota/SPEC.md F5). vbmeta is deliberately NOT in the list: it is
+# running slot to the other one. vbmeta is deliberately NOT in the list: it is
 # the user's manual one-time step and is never written by an update.
 ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig
 # release-key build; ro.build.tags stays test-keys (fingerprint unchanged)
@@ -16,7 +16,6 @@ ro.lumen.image_family=z9x
 # The +1 (since 1.0.0): the 1.0 test builds (build_id lumen-1.0-<date>) carry version_code 10000, and the
 # updater offers only a higher version_code. From 1.0.8 on it is +2 (1.0.8 -> 10010, 1.0.9 -> 10011, 1.0.10 -> 10012): the first
 # 1.0.8 build (10009) was withdrawn and the re-published one must be offered over it.
-# tools/lumen_v1.sh checks both lines against its VER.
 ro.lumen.build_id=lumen-1.0.10-<DATE>
 ro.lumen.version_code=10012
 # OTA gate on (lumen_ota.rc); 0 = stock update_verifier behaviour on every boot

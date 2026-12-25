@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS on the XGIMI Z9X HB (goat_elegant, G0130), test builds from t8c on: two vendor services that can never
-# link on this model are not left in init's 5 s restart loop (installed as /system/etc/init/lumen_vendor_services.rc by
-# compose_hb.sh; HB only, no other device stages this file, the Z9X and Play 6 images do not change).
+# link on this model are not left in init's 5 s restart loop (image path /system/etc/init/lumen_vendor_services.rc;
+# HB only, no other device stages this file, the Z9X and Play 6 images do not change).
 #
-# Evidence (T8_NOTES.md, T8C_NOTES.md):
+# Evidence:
 # - /vendor/etc/init/hw/init.xgimi.gmpf.rc defines "service smart_ak_server /vendor/bin/smart_ak_server" and
 #   "service infoDisp_server /vendor/bin/infoDisp_server", both class main, disabled, user root, not oneshot.
 # - Both binaries NEED libirseg.so, which does not export _ZN2cv3ocl17isOpenCLActivatedEv; no other library of the
 #   NEEDED tree, of the stock vendor or of the stock system defines it. So the dynamic linker gives up before main:
-#   'cannot locate symbol "_ZN2cv3ocl17isOpenCLActivatedEv"' (hb-t7 log, T7_NOTES.md A6). The same on the stock
+#   'cannot locate symbol "_ZN2cv3ocl17isOpenCLActivatedEv"' (hb-t7 log). The same on the stock
 #   HB firmware: XGIMI switched the feature off for G0130 (vendor/etc/xgimimodelname/G0130/build.prop:44,
 #   "# persist.vendor.xgimi.smart_ak_server=1"), the stock getprop dump has no init.svc.smart_ak_server.
 # - The gmpf HAL (libxgimi.so) sends ctl.start smart_ak_server for the smart AK steps and ctl.stop after

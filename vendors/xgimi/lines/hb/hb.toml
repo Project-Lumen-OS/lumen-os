@@ -33,14 +33,14 @@ hal_codes_also = 'devices/g0130/research/aidl_codes_v61712.tsv'
 hal_banned = 'devices/g0130/research/banned.tsv'
 # the per-app exception (2026-11-27): PowerManager 6 goToSleep(0, 0), the stock xgimiPrepareSleep step only
 hal_unbanned = 'LumenProjector:devices/g0130/research/unbanned_lumenprojector.tsv'
-# t3 had BtPair (apps/Z9xBtPair, org.lumen.btpair); removed: the remote pairing is the lumen-remote module of LumenProjector
+# t3 had an app BtPair (org.lumen.btpair); removed: the remote pairing is the lumen-remote module of LumenProjector
 # t5: LumenFrameworkOverlay (org.lumen.overlay.hb), the framework key RRO: remote keys to org.lumen.projector / org.lumen.tvinput
 # 2026-11-04 OTA: LumenUpdater (org.lumen.updater, the shared recipe vendors/xgimi/lines/hb/app/LumenUpdater.layers),
 #   /system/app/LumenUpdater, the HB platform key
 # 2026-11-04 1.0.8-beta3: LumenTvInput (org.lumen.tvinput, apps/tvinput: boot source choice on power-on and every wake, BACK to the CEC source), the HB platform key; the
 #   image puts it where the pinned LumenTvInput was (/system/app/LumenTvInput, same package, data kept)
 # 2026-11-04 1.0.8-beta5: LumenSetup built from apps/setup with the HB platform key (the statistics switch on its last
-#   page) in place of the pinned devices/g0082/pins copy; same package org.lumen.setup and versionCode 108
+#   page) in place of a pinned copy; same package org.lumen.setup and versionCode 108
 # 1.0.10-beta1: LumenSetup (org.lumen.setup, apps/setup: the
 #   DSU-try offer "Install Lumen OS on this projector") in place of the LumenSetup build, same image path and package
 #   (2026-11-18: the offer is shared by every model, LumenSetup is the plain shared app under its HB APK name);

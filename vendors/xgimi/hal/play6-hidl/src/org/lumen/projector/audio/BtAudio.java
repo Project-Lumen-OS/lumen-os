@@ -24,7 +24,7 @@ import java.lang.reflect.Method;
 
 /**
  * The Play 6 side of the shared vendor audio path switch and volume split (apps/core/lumen-audio PathSwitch,
- * StockVolume; the model data is devices/dragon_healthy/audio/chip_volume.tsv: the Android 11 stock keys, every level
+ * StockVolume; the model data is devices/g0058/audio/chip_volume.tsv: the Android 11 stock keys, every level
  * again after switch_end because the mt5889 HAL keeps no level per sink). Only how this model reaches its vendor
  * (IGmpf 59 / 60 on p6-hal) and one Play 6 fix:
  *

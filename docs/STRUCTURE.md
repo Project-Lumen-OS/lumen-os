@@ -35,7 +35,7 @@ Put a file at the highest place where it is true for everybody below. Code never
 
 A module adds something to the menu, such as Dynamic laser or CEC tools. The modules are not here but in [lumen-modules](https://github.com/Project-Lumen-OS/lumen-modules), and nothing here knows their names. An image has Lumen Store and Lumen Core. Everything else comes through the Store, and a new version of a module, or of Lumen Core itself, needs no new image.
 
-What a module is built from is here: [what Lumen Core offers](architecture/LUMEN_CORE_API.md), [every name of that protocol](architecture/LUMEN_CORE_API_REF.md), `apps/core/lumen-module-api` and the shared modules that `MIRROR.tsv` of lumen-modules names. It has a copy of them at one commit. A change goes one way: it is merged here, then `./gradlew syncSdk` in lumen-modules takes it over. Once a week lumen-modules builds and tests all modules with the newest state of this repository, so a change that breaks a published one is seen.
+What a module is built from is here: [what Lumen Core offers](architecture/LUMEN_CORE_API.md), [every name of that protocol](architecture/LUMEN_CORE_API_REF.md), `apps/core/lumen-module-api` and the shared modules that `MIRROR.tsv` of lumen-modules names. It has a copy of them at one commit. A change goes one way: it is merged here, then the task `syncSdk` of lumen-modules takes it over. Once a week lumen-modules builds and tests all modules with the newest state of this repository, so a change that breaks a published one is seen.
 
 ## From a source file to an image
 

@@ -1,17 +1,15 @@
-# Property edits of every RS 20 trial image (vendors/xgimi/lines/rs20/image/steps.tsv, build-logic/image/props.py;
-# format in its header). Base: the arm64 LineageOS base this tree builds (lineage/bases/arm64, pin base.sha256; its
-# build.prop stamps are eng.root.20261217.124938). One file for every model of the line: @NAME@, @TAGP@, @CODENAME@ and
-# @MODEL@ are the model's build.conf var.NAME, var.TAGP, codename and var.MODEL. Every build has its own identity:
+# Property edits of every RS 20 trial image (image-plan/layer/recipes/rs20.tsv). The format is described in
+# vendors/xgimi/lines/x50/image/x50_prop.txt. Base: arm64 of image-plan/layer/models.tsv. One file for every model of the
+# line: @NAME@, @TAGP@, @CODENAME@ and @MODEL@ are words of the model there. Every build has its own identity:
 # Android re-runs the default permission grants and rescans packages only when the fingerprint differs from the one
-# stored in /data. The + rows are the Lumen rows the published Z9X 1.0.9 image brought along in its build.prop files
-# (as the Z9X writes them today: devices/g0082/image/build_prop_v1.txt, product_prop_v1.txt,
-# self_edition_props.txt), now written from this file; docs/architecture/base-parity/rs20.md lists each.
+# stored in /data. The + rows are the Lumen rows the published Z9X 1.0.9 image brought along in its build.prop files,
+# now written from this file.
 [system]
 ro.product.system.model=@NAME@
 ro.build.display.id=Lumen OS @TAGP@-@V@ (AP2A.240905.003, @BID@)
 # the remote's click curve
 +ro.lumen.clickcurve=1
-# the Google services add-on's setup app is 32-bit only: no deprecated-ABI warning (tools/selfbuild/make_base.sh)
+# the Google services add-on's setup app is 32-bit only: no deprecated-ABI warning
 +debug.wm.disable_deprecated_abi_dialog=true
 ro.build.version.incremental=eng.root.20261217.124938.@TAGP@.@V@.@BID@
 ro.build.date=@DATE@
@@ -49,7 +47,7 @@ bluetooth.device.class_of_device=44,4,60
 +ro.lumen.keys=release
 # the release name the shared updater compares by its O1 code (Setup and Settings > About show it); the O1 version code,
 # which the updater and Lumen Core (the Store's min_os_code) read; the update props of every RS 20 image are
-# release/ota/image/update_client_prop.txt's (props.py MORE=)
+# those of vendors/xgimi/image/update_client_prop.txt
 +ro.lumen.version=@V@
 +ro.lumen.build_id=lumen-@TAGP@-@V@-@BID@
 +ro.lumen.version_code=@VC@

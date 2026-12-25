@@ -30,8 +30,7 @@ KEY_COLUMNS = ["remote", "scancode", "stock_label", "stock_action", "keycode", "
 FIXED_COLUMNS = ["keycode", "group", "why"]
 UNBOUND = {"host": "HOST", "all_apps": "ALL_APPS", "pick": "PICK", "signal": "SIGNAL"}
 FIXED_GROUPS = ("control", "gear", "mic", "focus", "power", "volume")
-# Android KeyEvent.KEYCODE_* values of every key the tables name (API 34; test/keys/run.sh compares them with the
-# platform headers apps/sdk/framework-full-headers.jar)
+# Android KeyEvent.KEYCODE_* values of every key the tables name (API 34)
 KEYCODES = {
     "HOME": 3, "BACK": 4, "DPAD_UP": 19, "DPAD_DOWN": 20, "DPAD_LEFT": 21, "DPAD_RIGHT": 22, "DPAD_CENTER": 23,
     "VOLUME_UP": 24, "VOLUME_DOWN": 25, "POWER": 26, "EXPLORER": 64, "ENVELOPE": 65, "ENTER": 66, "FOCUS": 80,

@@ -37,7 +37,7 @@ import org.lumen.snapshot.UpdateState;
  * <ol>
  * <li>slot t is marked unbootable through the boot HAL (a half-written t is never tried by MBOOT),</li>
  * <li>backups of what is overwritten go to the DSU's own /data (for a retry; they are lost with the wipe),</li>
- * <li>the XGIMI set (apps/core/lumen-fwcopy: what XGIMI's own update writes into the other slot) is copied s -> t
+ * <li>the XGIMI set (vendors/xgimi/modules/lumen-fwcopy: what XGIMI's own update writes into the other slot) is copied s -> t
  *     where it differs, unchanged, after the user allowed it (2026-11-15; each source read twice, read back),</li>
  * <li>vbmeta_t = vbmeta_s with flags |= 3 (verification off on the target slot only; stock keeps its own),</li>
  * <li>system_t = the running DSU image (with its AVB footer), written through a dm-linear device over the planned
@@ -97,7 +97,7 @@ public final class Engine {
         /** the stock build slot t holds when it is not the running one ({@link SlotSet}), else null */
         public String otherStock;
         public final Map<String, String> slotSha = new LinkedHashMap<>();
-        /** the XGIMI set of this projector and the copy plan of it (apps/core/lumen-fwcopy) */
+        /** the XGIMI set of this projector and the copy plan of it (vendors/xgimi/modules/lumen-fwcopy) */
         public FwSet fwSet;
         public FwPlan fw;
         /** every static partition the check compared, both slots ({@link SlotPart#reportLine}, PART lines of the report) */
@@ -392,7 +392,7 @@ public final class Engine {
             return;
         }
 
-        // ---- the XGIMI set (apps/core/lumen-fwcopy): what XGIMI's own update writes into the other slot, compared in
+        // ---- the XGIMI set (vendors/xgimi/modules/lumen-fwcopy): what XGIMI's own update writes into the other slot, compared in
         // both slots; what differs is copied from the running slot after the user allowed it (2026-11-15), unless
         // slot t holds one whole other stock build of the same boot chain (SlotSet: then it stays, nothing written)
         FwModel fm = FwModel.of(p.model);
@@ -1011,7 +1011,7 @@ public final class Engine {
             w.saveFile(new File(bk, "vbmeta" + p.t + ".img"), readAll(d.byName(Profile.VBMETA + p.t), (int) d.size(d.byName(Profile.VBMETA + p.t))));
             for (String c : p.copy) w.savePartition(d.byName(c + p.t), new File(bk, c + p.t + ".img"));
 
-            // ---- the XGIMI set: the shared copy (apps/core/lumen-fwcopy), only with the user's consent for this plan
+            // ---- the XGIMI set: the shared copy (vendors/xgimi/modules/lumen-fwcopy), only with the user's consent for this plan
             l.step("slots", ++n, total);
             FwResult fr = fwCopy(w, misc).run(p.fw, w.real ? Mode.REAL : Mode.DRY, !w.real || fwConsent(p));
             if (!fr.verified) throw new Failure("slots", "the XGIMI files: " + fr, true);
@@ -1368,7 +1368,7 @@ public final class Engine {
      * checked here against the confirmed plan BEFORE anything is opened, in the dry run too, so a wrong profile, a
      * wrong plan or a code path that was never meant to write is refused with nothing written. Allowed, and nothing
      * else: misc bytes 0..2047 (the BCB), the two copies of slot t's LP metadata in super (never a byte of the
-     * running slot's metadata), vbmeta_t, the planned copies of the XGIMI set into slot t (apps/core/lumen-fwcopy:
+     * running slot's metadata), vbmeta_t, the planned copies of the XGIMI set into slot t (vendors/xgimi/modules/lumen-fwcopy:
      * only a partition of this check's plan, inside its size, never a {@link Profile#NEVER_WRITE} name; the first boot
      * stage rom_emmc_boot_t only as the plan's copy of the running vendor's file, its area made writable only through
      * {@link #allowWritable}, never an mmcblk name), the dm-linear devices lumen_dsu_system / _blobs /

@@ -3,7 +3,7 @@ package org.lumen.x50.eyeguard;
 
 /**
  * The stock X50 boot handshake with the vendor gmpf service, replayed in one thread (pure, host-tested with a fake
- * {@link Env}; ported from apps/HbBoot BootSequence). Every vendor human-detection path and the keystone start-up
+ * {@link Env}; ported from the BootSequence of the HB). Every vendor human-detection path and the keystone start-up
  * thread of the X50 libxgimi wait for setBootAnimState(2) (HumDet_Process::hdWaitForSystemBootComplete: 3000 x 100 ms,
  * then "Boot Wait Too Long" and the detector gives up; stock analysis A11, B1). On the stock X50 system
  * (v1.2.64 dump, stock analysis) five places send it; under a GSI none exists, so this class sends

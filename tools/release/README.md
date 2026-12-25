@@ -44,7 +44,7 @@ name, `build-host` in the descriptors, and `IMAGE_HOST` gives another one for on
 | delta | both | `python3 tools/release/delta.py` (below): the update from the build the channel names now, beside the full package |
 | sums | build host | `signature.py sums CODENAME VERSION KIT HANDOVER`: SHA256SUMS and the channel files, each held to the model's certificate and refused by those of all others |
 | verify | any | `bash tools/release/verify.sh CODENAME VERSION DIR`: sums, signatures (sibling refuses), trial.sh, manifests, and the payload of an update package, which needs the OTA tools |
-| source | build host | BEFORE the images are built: P, the commit they are built from, is on `main` of this repository; every build of the release runs with `LUMEN_SOURCE_COMMIT=P` (the build writes `ro.lumen.source_commit=P` next to `ro.lumen.build_id`, and BUILD_INFO.txt of the kit gets `source_commit=P`); `bash tools/release/source_gate.sh KIT` (publish.sh runs it first): P on the public main, nothing held back, the public BUILD_INFO.txt (test `tools/devices/test/source_commit_test.sh`) |
+| source | build host | BEFORE the images are built: P, the commit they are built from, is on `main` of this repository; every build of the release runs with `LUMEN_SOURCE_COMMIT=P` (the build writes `ro.lumen.source_commit=P` next to `ro.lumen.build_id`, and BUILD_INFO.txt of the kit gets `source_commit=P`); `bash tools/release/source_gate.sh KIT` (publish.sh runs it first): P on the public main, nothing held back, the public BUILD_INFO.txt |
 | withdraw | build host | `bash tools/release/withdraw.sh CODENAME VERSION KIT/live_before [--first] [--really TAG]` ([a wave of betas](#a-wave-of-betas)) |
 | publish | build host | `bash tools/release/publish.sh CODENAME VERSION KIT` with `GH_TOKEN` of an account that may write releases, and nothing else: the source gate, pre-release on the source commit P (make_latest=false), upload with BUILD_INFO.txt, download back + verify, the beta channel files (never the stable one), Latest unchanged; `--dry-run` first (no token). `--only release` and `--only channel` are its two halves, for the two stages of the workflow |
 | stable | build host | `python3 tools/release/stable.py CODENAME VERSION DIR HANDOVER [--really TAG]` (below, "Stable") |
@@ -156,18 +156,18 @@ sha256, metadata, a 404, update_engine's error) it offers the full package of th
 
 ## Naming
 
-One scheme for every release, computed by `naming.py` from the registry (name, models, ota_engine, catalog.conf):
+One scheme for every release, computed by `naming.py` from the registry (name, models, ota_engine, `[catalog]`):
 
     title  Lumen OS <version> · <Model> (<codes>)          e.g. Lumen OS 1.1.0-beta4 · Z9X (G0082)
            Lumen OS <version> · <Model> (<codes>) · Live   a model with Lumen OS Live only
-    tag    <slug>-<version>                                the catalog.conf tag, e.g. z9x-hb-1.0.10-beta24
+    tag    <slug>-<version>                                the tag of `[catalog]`, e.g. z9x-hb-1.0.10-beta24
     channel releases: Lumen OS updates · <Model> (<codes>)
 
 A new model's slug is its name in lowercase letters and digits (`naming.py --slug "XGIMI RS 20 Pro"` gives rs20pro,
 a slug any model has or had gets `-<code>`), never the bare model code. Published tags never change: they are in
 download URLs, asset names, the Installer catalog and the site. When a slug changes (2026-12-08: the RS30, MIRA and AURA
 lines tagged by code or by a name another model shares now take their name's slug), the old pattern stays in the
-model's `catalog.conf` `tags_before`; every reader of published tags takes both (`naming.of_tag`, `naming.line`,
+model's `tags_before` in `[catalog]`; every reader of published tags takes both (`naming.of_tag`, `naming.line`,
 `installer_catalog.py`, `prune.py`, `models_table.py`, the stats tables of the task `modelTables`), only new
 releases take the new one. A kit finds a line's previous build with `naming.py --line CODENAME` (tag names on stdin) and
 the version of a tag with `naming.py --of-tag TAG`, never by cutting the slug off the tag.

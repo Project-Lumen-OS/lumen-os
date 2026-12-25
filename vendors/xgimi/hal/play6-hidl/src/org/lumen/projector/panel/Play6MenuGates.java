@@ -21,7 +21,7 @@ import java.util.Set;
 
 /**
  * Play 6 (dragon_healthy): the plain-Java rules of the Play 6 adapter of the shared projector menu
- * (apps/core/lumen-menu, profile devices/dragon_healthy/menu.json, facts
+ * (apps/core/lumen-menu, profile devices/g0058/menu.json, facts
  * the design notes). No Android and no HAL here, so host tests (test/menu) check every
  * table and gate: the profile's option tokens to the Play 6 HIDL wire values (IGmpf / IGmpf2 by name, codes of
  * the design notes), which values the menu may show in the current picture mode and input (the

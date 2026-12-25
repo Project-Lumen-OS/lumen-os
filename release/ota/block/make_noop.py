@@ -27,7 +27,7 @@ ZIP_TIME = (2009, 1, 1, 0, 0, 0)
 LINE = "Lumen OS Play 6 trust test: no-op package, writes nothing"
 
 UPDATE_BINARY = r'''#!/system/bin/sh
-# Lumen OS Play 6 recovery trust test: no-op update-binary (tools/play6/ota/make_noop.py).
+# Lumen OS Play 6 recovery trust test: no-op update-binary (release/ota/block/make_noop.py).
 # Called by the recovery as: update-binary <api> <status fd> <package> [retry]. Reads only; writes nothing.
 PATH=/system/bin:/sbin
 export PATH

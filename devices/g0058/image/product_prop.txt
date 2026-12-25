@@ -9,22 +9,21 @@ ro.lumen.models=G0058
 # (mt5889), so the name has to be set.
 ro.hardware.egl=mali
 
-# ---- identity (docs/play6/SETTINGS_PLAN.md 1.1 and step 13). t10 showed the base's "AOSP TV on ARM"
+# ---- identity. t10 showed the base's "AOSP TV on ARM"
 # (ro.product.model is derived from ro.product.product.model when nobody sets it) and stock showed
 # "XGIMI TV"; the pinned Lumen apps fall back to Z9X names when nothing better is there. org.lumen.projector
 # copies this model into Settings.Global device_name once (empty or a Z9X name only).
 ro.product.model=XGIMI Play 6
 bluetooth.device.default_name=XGIMI Play 6
-# Bluetooth class of device as the Z9X image (tools/lumen_v1.sh): Audio/Video, video display and
+# Bluetooth class of device as the Z9X image: Audio/Video, video display and
 # loudspeaker. The base product build.prop says 90,2,12, the goldfish emulator's smartphone value.
 bluetooth.device.class_of_device=44,4,60
 # The base product build.prop says "emulator" (stock: tv). Check on the device that `wm density` stays 320.
 ro.build.characteristics=tv
 # First-boot language and time zone: devices/_image/first_start_prop.txt, the one setting of every model, appended
-# after these lines by the recipe (devices/dragon_healthy/image/steps.tsv). It replaced the Play 6 line of t19
-# (docs/play6/impl/setup-design.md section 8) and the vendor's Asia/Shanghai (2026-11-13: no fixed zone).
+# after these lines by the recipe (image-plan/layer/recipes/play6.tsv). It replaced the Play 6 line of t19 and the vendor's Asia/Shanghai (2026-11-13: no fixed zone).
 
-# ---- performance (docs/play6/inventory/D_play6_performance.md 6.1, plan section 4 items 7 and 8). The vendor
+# ---- performance. The vendor
 # build.prop already sets ro.config.low_ram=true, the dalvik heap (8m/192m/512m, 0.75, 512k/2m), dex2oat
 # threads 4/4 and the lmkd PSI strategy; only the values below change.
 # background dexopt (idle + AC): one thread on the vendor's background CPU (cpuset background = 3)
@@ -34,8 +33,8 @@ dalvik.vm.background-dex2oat-cpu-set=3
 # vendors/xgimi/image/vendor_log_prop.txt, appended after this file by props.tsv. MCU_BUS, IOT_CTRL and FACTORY_ENV
 # stay at their default: they are the only vendor traces of the power state that test B19 needs.
 
-# ---- Lumen Home on the Play 6 GPU (Mali-G52, one core at 504 MHz; every frame is also composed by the GPU):
-# docs/play6/research/performance.md 4, docs/play6/impl/t13-home.md, t14-home.md. Read by Lumen Home (Props.java)
+# ---- Lumen Home on the Play 6 GPU (Mali-G52, one core at 504 MHz; every frame is also composed by the GPU).
+# Read by Lumen Home (Props.java)
 # from the t14 build on; an older Home ignores the new ones. The Z9X sets none of them, so Home draws there
 # exactly as 1.0.2. Test other values on a test build with: adb shell setprop debug.lumen.home.sky_fps N
 # (or .sky_scale, .sky_yield, .lite, .cec_names), then adb shell am force-stop org.lumen.home (debug.* wins over ro.*, gone
@@ -52,7 +51,7 @@ ro.lumen.home.lite=1
 # Inputs cards: a friendly name and mark for HDMI-CEC devices instead of the raw "Playback_1" (t15)
 ro.lumen.home.cec_names=1
 
-# Lumen OS 1.0.6: this base carries lineage/patches/play6/0004 (PhoneWindowManager hands the volume keys to the
+# Lumen OS 1.0.6: this base carries lineage/patches/input (PhoneWindowManager hands the volume keys to the
 # focused window while sys.lumen.volkeys_until is in the future). The zoom and shift screen then uses stock's keys
 # (arrows move, VOLUME UP / DOWN size); without this mark it has the two pages of the other projectors.
 ro.lumen.volkeys=1

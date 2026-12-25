@@ -12,7 +12,7 @@ import org.lumen.hal.GmpfModel;
  * "xgimi.hardware.gmpf.I{Display,System,Power}Manager/default" (format aidl, V1, hash rule of the model,
  * org.lumen.hal.GmpfModel; devices/g0111/research/aidl_codes.tsv). Raw Binder transactions laid out as the stock Java
  * proxies of the X50: writeInterfaceToken + arguments -> transact -> readException + value (the wire of
- * apps/LumenSensors X50Gmpf and LumenProjector AidlCaller).
+ * AidlCaller of the projector app).
  *
  * Allow list: only the members of {@link Call} can be sent; the list equals stock analysis
  * allowed_x50eyeguard.tsv and is held to it by the rules of the packages (also on the dex). Writes are
@@ -33,7 +33,7 @@ import org.lumen.hal.GmpfModel;
  * class with the same code and signature there; the RS30 hash on the RS30); a mismatch closes that interface for the
  * process (an HB, whose hash differs, or another firmware gets nothing).
  * checkService only (never the blocking getService); calls on the main thread are refused. Since 2026-11-10 the
- * transport itself (guard, transact, call log) is the shared org.lumen.hal.AidlTransport (apps/core/lumen-hal, the
+ * transport itself (guard, transact, call log) is the shared org.lumen.hal.AidlTransport (vendors/xgimi/modules/lumen-hal, the
  * same code this class held); this class keeps the allow list (Call) and the fixed values.
  */
 final class Gmpf extends AidlTransport<GmpfCall> {

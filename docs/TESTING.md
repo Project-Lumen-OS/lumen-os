@@ -68,7 +68,7 @@ program that makes the packages.
 `tools/suites.tsv` has one row for each of them: its name, its kind, what it needs, and the command. Each is a task:
 
 ```sh
-./gradlew suite-hal-gmpf-lamp          # one suite
+./gradlew suite-release-blobs          # one suite
 ./gradlew mutantSuites                 # those that break the code on purpose and ask whether the tests see it
 ./gradlew simulations                  # whole installations and updates on made-up partitions
 ```
@@ -88,7 +88,8 @@ A new test for plain Java or Kotlin is a JUnit test of a module.
 
 The theme, the icons, the tables of the remotes, the codes of the vendor HALs, the keyboard layouts and the HDMI-CEC settings are made by programs and committed. `./gradlew guardGenerated`, a part of
 `guards`, compares each of them and says which program writes it anew. A new program with such files needs its line in `PipelinePlugin.kt`.
-The texts of the apps are asked by `./gradlew :kt:guardTexts`, see [lumen-common-strings](../apps/core/lumen-common-strings/README.md).
+The texts of the apps are asked by `./gradlew :kt:guardTexts`, see [lumen-common-strings](../apps/core/lumen-common-strings/README.md). It also asks whether every file, folder, link and Gradle
+task that a document or a comment of the tree names is there (`Documents.kt` in `tools/kt`). A path that a document only invents gets a row `example` in `tools/i18n/rules.tsv`.
 
 ## The checks of image-plan
 
@@ -110,7 +111,7 @@ the property that would give it the input. One of them is `-PtestLibraries=<dire
 ### Adding a suite of image-plan
 
 A suite says once, where it is registered, what it is: `packagingCheck` and `adapterCheck` do it by themselves, any other script with
-`suites.add(name, KIND, start classes)` before `gradle/source-checks.gradle.kts` is applied. What `checkAll` asks follows from that, and `suiteBook`, a part of `check`,
+`suites.add(name, KIND, start classes)` before `image-plan/gradle/source-checks.gradle.kts` is applied. What `checkAll` asks follows from that, and `suiteBook`, a part of `check`,
 holds the book to the tasks. What a suite reads is declared as inputs of its task and nowhere else: Gradle decides by them when it runs again, and a `SuiteRun` does not even
 see any other file of the module. A suite about packaging is given `teachingRegistry`, or `teachingDirectory` if it goes through the packages of the apps, and reads [the teaching tables](../image-plan/src/test/fixtures/registry/README.md).
 `projectDir` stands for the real tables and belongs to a suite about the models alone. A check that is no suite says why with `suites.apart`. A task counts as a check by its type, by its name or by its main class, if that lies

@@ -120,7 +120,7 @@ def main():
     ap.add_argument("--edition", default="nogms")
     ap.add_argument("--timestamp", type=int, default=int(time.time()))
     # super 3,758,096,384 B minus the bigger vendor of the supported firmwares, the 240 MiB Google add-on and
-    # 4 MiB of metadata (OTA_GMS_PLAN.md 4): a bigger system would not fit next to Google
+    # 4 MiB of metadata: a bigger system would not fit next to Google
     ap.add_argument("--max-size", type=int, default=1465876480)
     a = ap.parse_args()
 

@@ -59,7 +59,7 @@ written, host test).
 4. **slots**: per-model partitions that differ are copied s -> t and read back (HB: optee, armfw, xgimiconfig;
    Z9X since 2026-11-11 the HB rule: optee, owl, satf, xgimiconfig). Neither copies
    vbmeta_system since 1.0.10-beta4: vbmeta_t has verification off, so neither MBOOT nor first-stage init reads the
-   chained vbmeta_system_t, and it stays on the HB NEVER-WRITE list (`devices/g0130/install/RUNBOOK.md`).
+   chained vbmeta_system_t, and it is never written on the HB.
    Must-be-same (HB and Z9X: boot, dtbo, mboot, tvconfig, tvservice, bootdata): any difference
    stops the check (never ours to write; boot/bootloader stay untouched).
 5. **vbmeta**: `vbmeta_t` = `vbmeta_s` with flags |= 3 (HASHTREE_DISABLED | VERIFICATION_DISABLED, the value
@@ -394,8 +394,7 @@ Way back on the Z9X:
 
 ## 6. Gated changes outside this app (listed, separate commits)
 - Setup welcome row and Updater hand-over (no OTA work under DSU; opens the installer): the row is shared by every
-  model since 2026-11-18 (`apps/setup` `InstallOffer`, first row of the language step; the HB layer
-  `apps/LumenSetup` and its forks.tsv row are gone, the public tree gets a held copy without the row), the updater
+  model since 2026-11-18 (`apps/setup` `InstallOffer`, first row of the language step), the updater
   hand-over lives in the shared `apps/core/lumen-updater` (`Dsu.java`, behind `UpdateTarget.dsuHandover`); active only
   with `ro.gsid.image_running=1`, no kill switch `ro.lumen.dsu_install=0` AND the installer app present. The Z9X updater
   (`devices/g0082/apps/updater/target.spec`, dsu_handover false) is not changed.
@@ -408,7 +407,7 @@ is not on device-mapper ("/data must be mounted on top of device-mapper"); andro
 `MapWithLoopDevice` (XGIMI's stock gsid behaves like r1: "Created loop device", PROVEN on the Z9X). The patch
 restores that fallback only for DSU images (`IsSubdir(data_dir_, "/data/gsi/dsu/")`) and only when the image sets
 `ro.lumen.fiemap.loop_fallback=1`, so OTA snapshot images (`/data/gsi/ota`) keep today's behaviour. Built into gsid
-on the builder (not done here); host check: the patch applies to the pinned system/core revision.
+on the builder (not done here); the patch header names the pinned system/core revision.
 
 ## 8. Proven vs needs the HB
 | claim | status |
@@ -427,7 +426,7 @@ on the builder (not done here); host check: the patch applies to the pinned syst
 | MBOOT boots a slot whose vbmeta is the stock vbmeta with flags 3 | PROVEN on this HB (Visit 1 2026-10-29 wrote stock vbmeta + flags 3 to both slots; stock and Lumen booted, OTA T7 switched a -> b -> a) |
 | slot t boots with copied optee/armfw/xgimiconfig; A/B fallback to s | LIKELY (the copies are byte-equal to s on the dump except filler) |
 | first-start escape: BCB, set-active read-back, refusals, the last step of each family | PROVEN host (`tools/devices/test/lumen_ota_test.sh` first_*); live UNPROVEN |
-| X50: dump facts of 4.1, plan on the real X50 head, fake X50 install end to end (every model of the family: `X50Test`), the image's x50_blobs.sh accepts the engine's 16 MiB partition (11 of 11, sys.lumen.nui=ok) | PROVEN host |
+| X50: dump facts of 4.1, plan on the real X50 head, fake X50 install end to end (every model of the family: `X50Test`), the image's lumen_blobs.sh accepts the engine's 16 MiB partition (11 of 11, sys.lumen.nui=ok) | PROVEN host |
 | X50: boot HAL in the DSU, MBOOT with flag-3 vbmeta_b, slot b first boot, recovery wipe via BCB, A/B fallback | UNPROVEN (the maintainer's T1-T3, the design notes) |
 
 ## 9. First HB test (exact)
@@ -441,7 +440,7 @@ See the design notes for review's version. Steps, each a separate OK:
    Pass: model G0130, LP table parses, PLACE lines, A/B block decodes with the running slot successful, slot hashes,
    vbmeta parses, blobs found (from `lumen_blobs_<slot>`), `boot HAL bootctl`. Writes nothing (`/data/lumen_dsu` only).
 2. **T2 DSU boot on the HB** (writes only `/data/gsi`, `/metadata/gsi`; one reboot undoes): the HB 1.0.9 image +
-   AVB hashtree footer (`prepare_stick.py image`, own RSA4096 key), gsid with the loop fallback (section 7, or the
+   AVB hashtree footer (own RSA4096 key), gsid with the loop fallback (section 7, or the
    stock-gsid bind the maintainer used on the Z9X), `gsi_tool install --gsi-size N --userdata-size 8G --no-reboot`,
    `gsi_tool enable --single-boot`, reboot. Pass: `ro.gsid.image_running=1`, boot completed, picture, sound off is
    expected (no blobs in DSU). Next reboot: back to the installed system.

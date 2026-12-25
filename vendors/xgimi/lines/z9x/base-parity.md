@@ -1,5 +1,8 @@
 # Z9X on the arm64 base of this tree: parity proof (stage 10, trial)
 
+> A record of 2026-12: what one test build of that day differed in from the published one. The tools and files that it names are those of that day.
+> How two images are compared today is in [BUILD.md](../../../../docs/BUILD.md).
+
 Against the current published Z9X beta: `z9x-1.1.0-beta18` (G0082, `lumen-os-1.1.0-beta18-nogms-system.img`, built on
 the published 1.0.9 signed tar by the old tar recipe). Method as RS 20: `tools/build/manifest.py` over both images mounted read-only (erofsfuse as the user), every
 differing row explained here as intended or fixed.

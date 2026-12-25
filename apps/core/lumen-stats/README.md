@@ -11,8 +11,7 @@ the choice made before install, or on when there is no such choice. The user's c
 old opt-out and the migrated default are separate keys, so a late migration write never undoes a choice. Without a
 choice of the user, statistics and automatic reports are on only while every fact behind the default holds, read again
 at every send (a stored default alone is never consent): the image's list (`ro.lumen.stats.apps`, written by every
-image recipe from `apps/core/lumen-privacy/image/stats_apps_prop.txt` or a line's own file of that name, `build.py
-check` refuses an image without it) is fully a comma list of package ids, every listed app is installed and has
+image recipe from `apps/core/lumen-privacy/image/stats_apps_prop.txt` or a line's own file of that name) is fully a comma list of package ids, every listed app is installed and has
 imported its old opt-out, and no app found one. A missing, empty or malformed list, a listed app that is missing or has
 not checked yet, or a refusal anywhere means off; the wait
 ends as off after two boots or a day of uptime (details in `StatisticsConsent`). An opt-out also resets the delivery ids

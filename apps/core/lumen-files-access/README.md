@@ -49,7 +49,7 @@ same name signed with any other key never gets it. The media permissions follow 
 `AppOpsManager.setUidMode(String, int, int)` (system API, needs `MANAGE_APP_OPS_MODES`), with
 `setMode(String, int, String, int)` as the second way. The media permissions: `PackageManager.grantRuntimePermission`
 (system API, needs `GRANT_RUNTIME_PERMISSIONS`), read back with `checkPermission`. Both are called directly: the apps compile against the
-framework header jar `apps/sdk/framework-full-headers.jar`, which has them (no reflection, as
+framework headers of the base, which have them (no reflection, as
 the rules of the packages demand). The projector apps are platform signed (Z9X, Play 6) or `android.uid.system` (Z9X HB, X50
 family), so the permission is theirs. Nothing is logged about other apps beyond the package name and the result.
 

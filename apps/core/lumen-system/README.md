@@ -36,6 +36,6 @@ The Android settings screens every Lumen app opens, in one place:
   `<queries>` of its manifest. Tests: `./gradlew :lumen-system:check`; the manifests of all sides are held together by
   `ManifestTest` of apps/LumenProjector/test.
 
-A source module (tools/arch/README.md): an app names it in its recipe with `module lumen-system`. Users: the shared
+A source module ([README-apps.md](../../../image-plan/README-apps.md)): an app names it in its recipe with `module lumen-system`. Users: the shared
 projector menu (`apps/core/lumen-menu`, its tiles; every recipe with `module lumen-menu` names this module too), the first
 start, Home, the Store, the updater and the HDMI app. Tests: `./gradlew :lumen-system:check`.

@@ -296,7 +296,7 @@ open class LumenExtension(private val project: Project) {
  * module names its target classes (`pitest { targetClasses = setOf("org.lumen.signal.*") }`); everything else is the
  * same for every module: PIT's default mutators, XML + HTML reports in build/.../reports/pitest, line coverage, no
  * timestamped folders, and the test JVM's -D files (lumen.fileProperty, lumen.readsTree) given to PIT's test JVMs too.
- * Run: ./gradlew :module:pitest (not part of check: a mutation run takes minutes). `pitCheck` reads the report with
+ * Run: ./gradlew :<module>:pitest (not part of check: a mutation run takes minutes). `pitCheck` reads the report with
  * tools/gradle/pit_report.py: a survivor must be killed or proven equivalent in the module's test/pit-equivalents.tsv
  * (./gradlew mutants asks it of every module, -Pshard=1/2 of the first half of them, as the jobs of check.yml do).
  */

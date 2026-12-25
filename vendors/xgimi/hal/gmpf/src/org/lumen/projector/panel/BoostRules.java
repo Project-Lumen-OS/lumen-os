@@ -9,10 +9,9 @@ package org.lumen.projector.panel;
  *   to every key of picture mode 5 (Performance) and 25 (Office) ("[0-9]+-[0-9]+-(5|25)-.*" -> 1), and
  *   settings_sto_mapping row 2 / settings_field_info row 2 store lens_mode only for the OTHER picture modes
  *   ("(?!(5|25)...)"). So in Performance and Office Boost belongs to the picture mode: the vendor lib
- *   DispDispatchV4::setLensDispMode answers false with "lens_mode not support change" (live log 2026-11-10 22:17:25,
- *   hb_session/live_b5/logcat_2220.txt) and the unit stays in Boost until another picture mode is chosen; that mode
+ *   DispDispatchV4::setLensDispMode answers false with "lens_mode not support change" (live log 2026-11-10) and the unit stays in Boost until another picture mode is chosen; that mode
  *   brings back its own stored lens_mode.
- * - Stock newsettings never sends 51 / 52(0) there: platform/common.json "dlpLumensLevel" (brightness adjustment, the
+ * - Stock newsettings never sends 51 / 52(0) there: its asset common.json "dlpLumensLevel" (brightness adjustment, the
  *   path that leaves Boost) is refused by "colorModePerformance" (toast performance_mode_not_support_dlp_level) and
  *   "colorModeOffice" (office_mode_not_support_dlp_level).
  * - Stock leaves Boost with GmDisplayManager.setLensDispMode(0) and IGNORES its return value

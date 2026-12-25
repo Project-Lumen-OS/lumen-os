@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- the one consent to the copy of the projector's own XGIMI files (apps/core/lumen-fwcopy, 2026-11-15) -->
+<!-- the one consent to the copy of the projector's own XGIMI files (vendors/xgimi/modules/lumen-fwcopy, 2026-11-15) -->
 <resources>
     <string name="fw_title">@string/lumen_allow_copying_the_xgimi_files</string>
     <string name="fw_body">Lumen OS needs both copies of the XGIMI system files on the projector to be the same, so it copies the ones in use now over the other copy without changing them, as an XGIMI update does. Calibration and settings stay as they are.</string>

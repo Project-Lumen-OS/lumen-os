@@ -34,7 +34,7 @@ import java.util.Set;
  * - the light row at f/5.5 or f/7 sends it with the stock light setter (Sequences.lightSend, read back) and keeps it;
  * - after an iris change to f/5.5 or f/7 and after each vendor reload (PictureHolds) it is sent again. A check always
  *   sends, it never asks a getter first: no getter Lumen may call shows the forced 10 (DisplayManager 7 reads the
- *   stored level in every read taken under it, kit getter_truth.py; 178 reads 1000 at any level); the read-back after
+ *   stored level in every read taken under it; 178 reads 1000 at any level); the read-back after
  *   a send proves only that the stock setter took and stored the level, not what the lasers do;
  * - the user's open iris level (the vendor's stored level before the first narrow one took its place) is kept and put
  *   back when the iris opens again or the option goes off; off at f/5.5 or f/7 also sends the iris again, so the vendor

@@ -56,7 +56,4 @@ needs a person at the unit (TEST_PLAN_RU.md).
   `SupplicantP2pV3Calls`, and `ISupplicantP2pIface` with its `Stub$Proxy`, which only gain `getInterfaceHash()` (R8
   keeps it now that the P2P HAL calls it; no line of the old code changes). Every STA, scan, SoftAP, Aware and
   ClientModeImpl class and every other supplicant interface is identical. The jar differs from the base only in
-  `classes.dex`, and the signed capex differs from the reproduced 1.0.9 one only in that jar (`apex_signed.json`).
-- X50 image check: the published X50 Ultra 1.0.10-beta13 image with only the recipe's edit (the capex replaced, the
-  two dexpreopt files gone) passes the new `verify_tree_x50.py` (removed 61, changed 66), the unedited image is
-  refused by it (the base capex, the oat files still there) and passes the old one.
+  `classes.dex`, and the signed capex differs from the reproduced 1.0.9 one only in that jar.

@@ -11,8 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The SharedPreferences files an app saved under a name of an image before the round 2 rename (tools/rename/README.md
- * "Compatibility") move to their names by function, once: {@link #migrate} is the first call of the app's
+ * The SharedPreferences files an app saved under a name of an image before the round 2 rename (platform/image/lumen_legacy_names.tsv)
+ * move to their names by function, once: {@link #migrate} is the first call of the app's
  * Application.onCreate, before any getSharedPreferences, so no SharedPreferencesImpl holds a file while it moves.
  *
  * <p>The names come from the one table of old names the image carries, {@link #TABLE} (written by tools/kt/kt rename

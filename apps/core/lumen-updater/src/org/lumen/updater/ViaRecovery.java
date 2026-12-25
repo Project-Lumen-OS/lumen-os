@@ -9,9 +9,9 @@ import java.io.IOException;
 
 /**
  * The recovery installs a whole package (the Play 6): no update_engine and no second slot. The package is a whole
- * recovery OTA zip (tools/play6/ota/make_block_ota.py, signed with the model's OTA key) downloaded to
+ * recovery OTA zip (release/ota/block/make_block_ota.py, signed with the model's OTA key) downloaded to
  * /cache/lumen_ota (OtaDir.CACHE) and installed by XGIMI's recovery, which trusts the Lumen certificate after the
- * one-time step (tools/play6/recovery_trust.py): RecoveryPackage.verify, then RecoveryPackage.install (BCB +
+ * one-time step (release/ota/block/recovery_trust.py): RecoveryPackage.verify, then RecoveryPackage.install (BCB +
  * restart). READY lasts only the seconds between the BCB and the restart; the result is read after the boot
  * (Outcome.afterBoot). The update_engine view of the shared code answers "idle, nothing pending".
  */

@@ -137,7 +137,7 @@ public final class Check {
         return out;
     }
 
-    /** A device descriptor (devices/<c>/build.conf or device.conf) as key=value lines with its family files resolved
+    /** A device descriptor (build.conf or device.conf in the folder of a model) as key=value lines with its family files resolved
      *  (tools/devices/layered.py, the one reader of the format; devices/README.md). */
     public static String descriptor(File gsi, String rel) throws Exception {
         return run(gsi, "python3", new File(gsi, "tools/devices/layered.py").getPath(), new File(gsi, rel).getPath());

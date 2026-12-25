@@ -133,7 +133,7 @@ system's /data and goes stale).
 
 ## Stock vs LumenProjector
 
-Stock X50 v1.2.64 menu = SystemUI `XGimiSettingAction` -> newsettings `SettingService` (X50_MENU_LIVE.md 4). The calls are those
+Stock X50 v1.2.64 menu = SystemUI `XGimiSettingAction` -> newsettings `SettingService`. The calls are those
 of the stock apps, the codes are found by method name in
 `devices/g0111/research/aidl_codes.tsv` (call sites: the design notes).
 
@@ -185,7 +185,7 @@ ceiling radio = stock setProjectorPutModeV5 (8(false), then the put mode), the c
 The getter MotionDetection 9 getAutoReverse is read when the menu and the list open and after an Auto change (allow list
 68).
 
-t19 (X50_MENU_STOCK.md "t19"): the HDMI section gets the stock game mode level as "Game speed" (Standard / Top
+t19: the HDMI section gets the stock game mode level as "Game speed" (Standard / Top
 speed) after the ALLM choice. Standard from top speed = DisplayManager 76 with the high frame rate half kept (2 -> 1,
 3 -> 0); top speed only after the stock confirm dialog, then 76 (1 -> 2, 0 -> 3) and the corner reset (38(0), 84,
 85(0, 0) if 6) as stock switchGameModeSpeed; nothing is sent when 77 already reads the chosen level. HDMI only (TV 4).
@@ -195,8 +195,7 @@ The texts are the shared ones (strings_speed.xml). No new call (allow list 68).
 
 `sh test/run.sh` (ProjectorTest: sequences with a fake HAL; HdmiAudioTest: the HDMI / sound port), `./gradlew :LumenProjector:check`
 (EyeCoverTest, KeyReceiverTest and EyeCardTest: what opens over the eye protection and what the card sends). The allow list
-against the code table of every firmware: `./gradlew :image-plan:appRules`, and `dexRules` on the classes,
-`sh devices/g0111/test/x50_menu_apk_check_test.sh` (MENU_APP of hal_apps.json against the built APK).
+against the code table of every firmware: `./gradlew :image-plan:appRules`, and `dexRules` on the classes of the built package.
 
 Image: `/system/priv-app/LumenProjector/LumenProjector.apk` (g0111 platform key; from t12 the framework is on the same key,
 so the app is platform and android.uid.system; up to t11 it was a plain privileged app),

@@ -1,9 +1,9 @@
 # The model properties the stock XGIMI RS 20 system loads at every boot: the stock /system/bin/init (XGIMI build)
 # reads /vendor/etc/xgimimodelname/<ro.boot.xgimi.modelname>/build.prop, LineageOS init does not. The recipe
 # (image-plan/layer/recipes/rs20.tsv) appends these lines to the image's product build.prop.
-# Rule (x50_props.py model_rule): every line of the stock G0087 file except the identity keys, persist.sys.* and
+# Rule (tools/devices/model_props.py model_rule): every line of the stock G0087 file except the identity keys, persist.sys.* and
 # the first-start language keys. Stock file: vendor/etc/xgimimodelname/G0087/build.prop of V1.6.55 (official FULL OTA),
-# sha256 ee159c620381cc25806b6ae2b7b9cdae909fe74723bd8e761c5755b22c793db7 (x50_props.py model checks it on the build host).
+# sha256 ee159c620381cc25806b6ae2b7b9cdae909fe74723bd8e761c5755b22c793db7 (tools/devices/model_props.py check compares it).
 ro.xgimi.product.name=Product_athenayouth
 persist.vendor.xgimi.hd_server=2
 ro.xgimi.fun.hidesystemapp=com.yunos.tv.alitvasr

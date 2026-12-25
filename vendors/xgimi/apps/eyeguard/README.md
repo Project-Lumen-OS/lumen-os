@@ -9,7 +9,7 @@ half, `apps/eyeguard` (manifest, texts, cover, notice, guard state, log pace), i
 
 It runs on every model of the MT9681 family (X50, TITAN, RS30, MIRA, AURA). On stock, eye follow (eye-protection mode 0, "eye follow") keeps the picture running and the stock program
 `/system/bin/nativeui` draws a black silhouette over a person in front of the lens. On Lumen that program comes from
-the user's own projector (need=eye blobs, `devices/g0111/README.md`) and the image reports its state in
+the user's own projector (the need=eye lines of `devices/g0111/image/x50_blobs_allow.txt`) and the image reports its state in
 `sys.lumen.nui`. The vendor never checks that the mask was drawn (the design notes), so
 without the drawer eye follow masks nothing. This app is the fail-safe for that case.
 
@@ -39,8 +39,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   or an app hid it, and it does not stop the app below. The vendor's picture switch-off stays its own safety function;
   nothing is sent to the vendor. On the Z9X, HB and Play 6 the projector app shows the same window on focusEvent 500 / 601.
   Here this app does: it runs before the first unlock and without the projector app, which the Store updates on its own.
-- Sends the stock boot handshake that every vendor human-detection path waits for (`Handshake`, ported from
-  `apps/HbBoot`; stock evidence the design notes): SystemManager 32 `setBootAnimState(1)` while the
+- Sends the stock boot handshake that every vendor human-detection path waits for (`Handshake`): SystemManager 32 `setBootAnimState(1)` while the
   boot animation runs, 36 `setSystemUIState(1)`, PowerManager 2 `goToBootCompleted(0)`, after the animation 32 `(2)`,
   after unlock 2 `(1)`; once per boot (boot_id), direct boot aware like stock SystemUI / XRMService.
 - Checks that human detection is armed (`Armed`): the handshake (`(2)` delivered at most 270 s after `xgimi_middle`
@@ -114,5 +113,5 @@ calls). In the X50 test image since t3; the cover since t9.
   other apps hide it until the watch puts it back, at most about 2 s later).
 - That 62 reads the same value as the stock toggle on Lumen (it reads the vendor's Env key; checked by disassembly
   and the xgimicri dumps only).
-- That mode 1 on Lumen covers a person without the stock UI (X50_PARITY.md section 2).
+- That mode 1 on Lumen covers a person without the stock UI.
 - That a normally signed app reaches the gmpf service and reads `init.svc.*` (the X50 boots SELinux permissive).

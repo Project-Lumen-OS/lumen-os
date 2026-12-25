@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Property edits of the update client and the install for good of an XGIMI image with updates whose recipe serves models
-# with and without them (the RS30 and RS 20 recipes): build-logic/image/props.py MORE=, after the edits of the model's
-# prop file, in the same format. One file for every such model: @OTADEV@ is the model's wire id (registry ota_wire_id =
-# installer_id, its descriptor's var.OTADEV), @OTACH@ the channel its public image reads (ota_channel: the updater's beta
+# with and without them (the RS30 and RS 20 recipes). They come after the edits of the model's
+# prop file, in the same format. One file for every such model: @OTADEV@ is the model's wire id (ota_wire_id =
+# installer_id in its table [device]), @OTACH@ the channel its public image reads (ota_channel: the updater's beta
 # channel <wire id>-test of the pair on the fixed channel tag of the MT9681 models; never the installer's
 # <wire id>-beta, never releases/latest).
 [product]

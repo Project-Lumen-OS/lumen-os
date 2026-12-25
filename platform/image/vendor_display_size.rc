@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # vendor_display_size.rc: the display size of an image whose stock vendor build.prop sets its own vendor.display-size
 # to a value other than the base's 1920x1080 (any vendor). A model takes it through its own rows
-# (devices/<c>/image/model_steps.tsv: placed as /system/etc/init/vendor_display_size.rc, model_verify.tsv checks it);
+# (image-plan/layer/parts/model_steps.tsv, /system/etc/init/vendor_display_size.rc);
 # host test platform/image/test/vendor_display_size_test.sh.
 #
 # Why (the first model that needed it and its logs: devices/kd11cn/README.md 'Display'):

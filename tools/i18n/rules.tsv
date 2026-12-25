@@ -3,6 +3,7 @@
 #   jargon     a word of the machinery behind an installation that nobody shall read on a screen, a regular expression, and what it is
 #   foreign    a file of another project with languages and words of its own, and which one
 #   alone      an app that takes no module with shared texts, and why, so it may repeat them
+#   example    a path that a document invents to show something, and which one does
 spelling	ageing	aging
 spelling	amongst	among
 spelling	analyse	analyze
@@ -76,3 +77,7 @@ foreign	apps/overlays/lineage-platform/res/values/strings.xml	the texts of Linea
 foreign	apps/overlays/tvsettings/stub/res/values/stub.xml	names for the linker, never in an image
 alone	apps/keyboard	its recipe has no shared module
 alone	apps/tvinput	it shows a handful of texts, and the module has hundreds
+example	devices/g0990	the projector that docs/ADD_A_MODEL.md adds
+example	image-plan/layer/plans/g0990.tsv	its plan
+example	apps/clock	the app that image-plan/README-apps.md adds
+example	platform/image/new.conf	the file that image-plan/layer/FORMAT.md adds

@@ -30,7 +30,7 @@ import org.lumen.fwcopy.FwSet;
  *     verification off (flags bit 2). An in-DSU install that updates into the stock slot leaves that slot with
  *     flags 3 (HB 1.0.10-beta6); an install without it is refused with the vbmeta step.</li>
  * <li>PENDING: no update waits for its first start (sys.lumen.ota pending).</li>
- * <li>STORAGE, GATE_PROBE, SLOT_STATE: the lumen_ota gate (tools/devices/ota/image/lumen_ota.sh, decide service):
+ * <li>STORAGE, GATE_PROBE, SLOT_STATE: the lumen_ota gate (release/ota/image/lumen_ota.sh, decide service):
  *     Virtual A/B with the compression this model's payloads use, this build's own partition list without vbmeta
  *     or mboot, and its last copy (Finish) the model's; a fresh probe; sys.lumen.ota.hal "ok", the next boot is this
  *     slot, the slot is marked successful, no merge.</li>
@@ -297,7 +297,7 @@ public final class Preflight {
      * The static partitions update_engine copies to the other slot: it reads the vendor list first, then the
      * product one. The vendor list must be empty, the product one must be this build's own (a stock product
      * partition lists vbmeta and the logical partitions), and it must be exactly this model's update list of
-     * apps/core/lumen-fwcopy (the boot chain with it, never vbmeta, never the HB mboot): the set the installer copied,
+     * vendors/xgimi/modules/lumen-fwcopy (the boot chain with it, never vbmeta, never the HB mboot): the set the installer copied,
      * on the HB without the mboot the installer has made the same in both slots.
      * The block names the first entry that is not in the set, or the set's entry that is missing.
      */

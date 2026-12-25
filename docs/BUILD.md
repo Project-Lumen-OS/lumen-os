@@ -37,7 +37,7 @@ git submodule update --init --depth 1 apps/third_party/UxPlay apps/third_party/l
 ./gradlew app -Papp=LumenAirPlay
 ```
 
-The package is `image-plan/build/apps/store/AirPlay.apk`. `./gradlew doctor` says what of this is missing. `./gradlew storeApps` makes it together with the modules of the Store, `./gradlew :image-plan:storeModules` makes the modules alone, without the NDK.
+The package is `image-plan/build/apps/store/AirPlay.apk`. `./gradlew doctor` says what of this is missing. `./gradlew storeApps` makes it too.
 
 ## Images
 

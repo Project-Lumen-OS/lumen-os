@@ -38,7 +38,7 @@
 
 R=${Z9X_ROOT:-}        # empty on the projector; tools/devices/test/lumen_ota_test.sh points it at a temp dir
 D=$R/metadata/lumen_rescue
-# The state folder of an image before the round 2 rename (tools/rename/README.md "Compatibility"): this script reads it
+# The state folder of an image before the round 2 rename (platform/image/lumen_legacy_names.tsv): this script reads it
 # at 'on init', before lumen_migrate.sh (post-fs-data), so it moves it itself, once.
 [ -d "$R/metadata/z9x_rescue" ] && [ ! -e "$D" ] && mv "$R/metadata/z9x_rescue" "$D"   # lumen-compat(3.0)
 RESCUE_AFTER=3         # failed starts in a row

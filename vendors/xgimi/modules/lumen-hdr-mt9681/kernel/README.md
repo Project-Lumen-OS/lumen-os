@@ -55,9 +55,7 @@ present.
 (GPL-2.0 like this folder, published with it). In the Lumen tree `tools/kt/kt lumen-hdr ...`; anywhere else
 `kotlinc tools/kt/src/main/kotlin/org/lumen/kt/hdr -include-runtime -d lumen-hdr.jar`, then
 `java -cp lumen-hdr.jar org.lumen.kt.hdr.LumenHdrKt ...`; `tools/build_client.sh` takes that jar as `HDR_JAR` (and the hub's
-`build.sh` the jar of `kmod/Ko.kt` + `kmod/Symvers.kt` as `KMOD_JAR`) in a tree without `tools/kt/kt`. They write byte for byte what the Python scripts that came
-with the module wrote (gen_tables.py, gen_symvers.py, verify_ko.py, meta_test.py; proved on the stock v1.3.38 kernel,
-its three vendor modules and every built module, 2026-12-10) and need no kabi.py or pyelftools. The gate record of the file
+`build.sh` the jar of `kmod/Ko.kt` + `kmod/Symvers.kt` as `KMOD_JAR`) in a tree without `tools/kt/kt`. They need no other tool. The gate record of the file
 the Store module ships is `prebuilt/lumen_hdr_k5.15.192.ko.gate.json` (GREEN against stock v1.3.38 of the X50 line, and
 with the same result against the TITAN overseas v1.3.44: `prebuilt/README.md`).
 

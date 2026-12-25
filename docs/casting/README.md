@@ -37,9 +37,7 @@ Direct needs the radio even on a cable. Where Lumen AirPlay is installed the pag
 Not the hardware. Every stock dump probed (G0082, G0111 v1.2.64 and v1.3.38, G0130, G0148, G0155, H0062 v1.2.99)
 declares `android.hardware.wifi.direct` (vendor/etc/permissions/mtv_core_hardware.xml), starts the vendor
 wpa_supplicant with `p2p_supplicant.conf` (`driver_param=shared_interface=p2p0`, `p2p_go_intent=14`) and the stock
-receiver auto-accepts P2P invitations (`persist.xgimi.auto_accept_p2p_invite=true`). Probe:
-the working notes, output `stock_probe.txt`.
-
+receiver auto-accepts P2P invitations (`persist.xgimi.auto_accept_p2p_invite=true`). 
 The reason was the recipes: the HB recipe never listed the sink, and the X50 family image is the Z9X 1.0.9 base whose
 system predates it (it carries only the old AirPlay 1.0.9 copy). The sink is Java only (WifiP2pManager, no vendor
 code), so it needs no framework overlay beyond the Wi-Fi Direct TV device type. HDCP: the sink does not do HDCP. Android

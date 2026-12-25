@@ -26,7 +26,7 @@ only (back to stock at the next restart); no install for good, no updater, no ch
 
 ## Its own data (devices/g0147)
 - `model.toml`: identity, keys (`{keys}/g0147`, generated only where the keys are), `install_flow` live, `ota_engine`
-  none (release kind trial: `system_dsu.img` + `trial.sh`), the Lumen OS Live catalog row; `[image]` = the line
+  none (Lumen OS Live only), the Lumen OS Live catalog row; `[image]` = the line
   recipe without the flags ota and install, and with `liveonly`: no
   LumenUpdater, gate, bootctl, OTA props, no LumenDsuInstall and no `ro.lumen.dsu_install`, and the base's
   otacerts.zip (the AOSP test key) removed; `devices/g0130/image/verify.tsv` refuses an image without the flag ota that has any

@@ -61,5 +61,5 @@ permissions file. On Z9X and Play 6 it is dexpreopted like Home.
 
 ## Tests
 
-- `sh test/run.sh`: model rules (`test/model/ModelTest`), the SMB client (`test/net`), APK names.
+- `./gradlew :files:check`: model rules (`ModelTest`), the SMB client (`SmbTest`, `SmbLoopTest`), and the screens.
 - Renders: headless emulator on the build host only (the working notes).

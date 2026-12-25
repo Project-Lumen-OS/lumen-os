@@ -19,8 +19,7 @@ format aidl): `AidlTransport` and the paced call log `HalLog`. Taken on 2026-11-
 - A call that only some firmwares have names them: `GmpfCall.firmware()`, a constant of `GmpfFirmware`. On any other one its code is another
   call or none, so the transport refuses it.
 - `./gradlew :image-plan:appRules` checks the app with this transport on the sources and `dexRules` on
-  the dex (one transact site, here; the allow list in the app); `devices/g0111/image/x50_apk_check.py` reads the
-  allow list from the dex.
+  the dex (one transact site, here; the allow list in the app).
 
 Consumers: LumenEyeGuard (8 calls), LumenProjector (the menu) and the HB projector app (aidl-gmpf `AidlWire`, since
 2026-11-25: the HB rules as the family hooks `replyError` (ReplyException for a delivered failure), `closesOnFailedGuard`,

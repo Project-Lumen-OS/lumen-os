@@ -14,8 +14,7 @@ import android.os.SystemProperties;
 import android.util.Log;
 
 /**
- * Z9X audio fix that replaces the v5 init script (unmute_system_sounds.sh, exec_background in
- * the su domain).
+ * Z9X audio fix that replaces an init script of the first images.
  *
  * Facts (LineageOS 21 AudioService):
  *  - UI clicks are dropped while STREAM_SYSTEM is muted: playSoundEffectVolume() returns early

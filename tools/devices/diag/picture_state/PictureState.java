@@ -16,7 +16,7 @@
  * the power codes that must not be sent at all. A row with a gate is printed as SKIPPED and not sent:
  *   never-send  a getter the project rules forbid on the Z9X: IGmpf 194 isPlayingHDRVideo
  *              , IGmpf 275 getAmbientLight (no sensor, the vendor
- *               path may run the camera: apps/LumenSensors GmpfAllowlist), IGmpf2 252 getCurHwCurrent (laser currents)
+ *               path may run the camera), IGmpf2 252 getCurHwCurrent (laser currents)
  *   no-caller   no stock caller shows the argument (IGmpf 122 getLumensAdjState)
  * A failed read is printed as ERROR and never repeated. The tool refuses any model but G0082.
  *

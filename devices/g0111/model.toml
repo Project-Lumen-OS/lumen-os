@@ -1,4 +1,4 @@
-# XGIMI X50 Ultra (devices/g0111/README.md). Its firmware is built from the same XGIMI product image as the Z9X, so it
+# XGIMI X50 Ultra. Its firmware is built from the same XGIMI product image as the Z9X, so it
 # reports ro.product.device horse_popular; devices/g0082 is the Z9X. This entry gives the pair (horse_popular, G0111)
 # its own name g0111, so no tool takes it for the Z9X. Facts from getprop of the stock system (ro.boot.hardware mt9681,
 # ro.board.platform mt5877, ro.vndk.version 34, vendor v1.2.64).

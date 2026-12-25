@@ -1,5 +1,8 @@
 # HB line on the g0058 arm base of this tree: parity proof (stage 10)
 
+> A record of 2026-12: what one test build of that day differed in from the published one. The tools and files that it names are those of that day.
+> How two images are compared today is in [BUILD.md](../../../../docs/BUILD.md).
+
 Since 2026-12-25 the line stands on the base of the RS30, the one for kernels with userfaultfd (`lineage/bases/arm32.toml`). It differs from
 the one below in the collector that the boot classes are compiled for, in `libcodec2_vndk.so` (`lineage/patches/codec2`), and it has none of the
 patches for the Play 6. So its Bluetooth library feeds SBC at 44.1 kHz by itself, and the image has no copy of it (`lib/hb_bt`) and no

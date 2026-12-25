@@ -6,7 +6,7 @@
 #   1. KIT/BUILD_INFO.txt names source_commit=P, a full commit id: the build ran with LUMEN_SOURCE_COMMIT=P, which
 #      the build writes into the image as ro.lumen.source_commit next to ro.lumen.build_id
 #   2. P is a commit of the public repository (PUBLIC_GIT, default its GitHub URL) and main there contains it
-#   3. nothing is held back: TREE (default: the tree of this script) has no docs/repo/hold/
+#   3. nothing is held back: TREE (default: the tree of this script) has no folder `hold` in docs/repo
 #   4. KIT/BUILD_INFO.public.txt: the release asset BUILD_INFO.txt, only the keys of PUBLIC_KEYS (no host path, no
 #      build host name); a value with a home or temp path is refused
 set -u

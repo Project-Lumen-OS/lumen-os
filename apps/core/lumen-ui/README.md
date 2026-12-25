@@ -26,15 +26,15 @@ none is lost. Tests: NoticeTest and ToastRuleTest of `./gradlew :lumen-ui:check`
 `test/emu/run.sh SERIAL OUT` (a notice posted from an overlay panel with no activity: the old custom toast is dropped, the
 card shows for its time, in ru and ar).
 
-A source module (tools/arch/README.md): an app names it in its recipe with `module lumen-ui` and
-A recipe takes `src/` (and `res/`, if any) into the app ([README-apps.md](../../../image-plan/README-apps.md)).
+A source module: an app names it in its recipe with `module lumen-ui`, and the recipe takes `src/` and `res/` into the app
+([README-apps.md](../../../image-plan/README-apps.md)).
 Modules are closed: an app never shadows or drops a module file. Resources of a module are named `lumen_*`.
 
 Users: every Lumen app with a screen. With the module an app gets the Inter font with its licence
 (`assets/fonts`, read by `Inter`) and the colours that resource XML reads (`res/values/lumen_tokens.xml`: `lumen_light_*`
 and `lumen_night_*`, written by tools/theme/gen_theme.py); no recipe names these files.
 
-## Lumen 2.0 look (FINAL_A.md, 2026-11-18)
+## Lumen 2.0 look (2026-11-18)
 
 One token set for Home, Setup and the menus: `Palette` (two colour sets, `LumenTheme.LIGHT` the default, the warm
 Sand set Песок the maintainer picked on 2026-11-19 because a white field is full laser power, and `LumenTheme.DARK`; XML reads the light set as `lumen_light_*`), `Theme`

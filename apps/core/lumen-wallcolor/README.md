@@ -31,7 +31,7 @@ its data) is never wired: the build of every projector app refuses it (`banned` 
 | X50, X50 Max, TITAN | DisplayManager 150, 108, 115, 114 | ProjectorFocusManager 1 setFocusCallback, sent before the first start | CameraType 5, 1280x720, usb 1-3 | type 3 |
 | RS30 G0155 | same | same | CameraType 6, 1280x720, usb 1-3 | type 5 (stock falls back to the type 1 picture: white disc) |
 
-Data: `devices/<c>/wallcolor.conf`, in the app as `assets/lumen_wallcolor/model.conf`.
+Data: the table `[wallcolor]` of `devices/<code>/model.toml`, in the app as `assets/lumen_wallcolor/model.conf`.
 
 ## Use from an app
 

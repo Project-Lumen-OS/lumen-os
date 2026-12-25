@@ -29,7 +29,7 @@ ro.product.product.model=@NAME@
 # the release name the shared updater compares by its O1 code (ro.lumen.version_code below); Setup shows ro.lumen.version
 +ro.lumen.version=@V@
 # updates (2026-11-14): update_engine copies these static partitions from the running slot into the other one
-# (the XGIMI set of apps/core/lumen-fwcopy without its last copy, which is ab_ota_partitions in the ota.conf of the model, never
+# (the XGIMI set of vendors/xgimi/modules/lumen-fwcopy without its last copy, which is ab_ota_partitions in the ota.conf of the model, never
 # vbmeta)
 +ro.product.ab_ota_partitions=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system
 # the vendor's read-write config partition: the updater copies it itself as the last step before the switch to the

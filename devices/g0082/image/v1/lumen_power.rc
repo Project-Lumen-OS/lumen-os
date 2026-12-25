@@ -56,7 +56,7 @@ on property:sys.boot_completed=1
 
 # ---- 2) STR allowed by default (the v6.5 never-STR wakelock is gone).
 # v6.5's lumen_always_on.rc held the kernel wakelock z9x_no_str from post-fs. Lumen OS 1.0 must not (the image
-# drops that block from overlay/v1/lumen_always_on.rc); this releases it anyway at 'on boot', so an image that
+# drops that block from vendors/xgimi/image/always_on.rc); this releases it anyway at 'on boot', so an image that
 # still carries the old block cannot keep the SoC out of STR. Kill switch, as before:
 #   setprop persist.lumen.allow_str 0  -> wake_lock again (and the app goes back to the v6.5 lamp-only
 #                                       standby with its power-off window)

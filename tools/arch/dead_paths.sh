@@ -3,8 +3,7 @@
 # dead_paths.sh [--root DIR] [--allow FILE]: no tracked script calls or reads a repository file that is gone.
 #
 # A refactor that moves or deletes a script must move every caller with it: the release kits of the Z9X, HB, X50 and
-# TITAN still called tools/lumen_v1.sh, verify_tree_x50.py, check_public_*.py, z9x_gate.sh and the .conf descriptors
-# after phases 5-8 had removed them, and nothing in CI noticed until the next beta wave could not be built.
+# TITAN once called five scripts that were gone, and nothing in CI noticed until the next beta wave could not be built.
 #
 # What is read: every tracked .sh, .py, .kt, .kts and .gradle file under release/, tools/, devices/ and build-logic/,
 # outside test folders (a test builds its own fixture trees with made-up paths and fails by itself when it calls a
@@ -85,7 +84,7 @@ awk -F'\t' 'FILENAME == ARGV[1] { k[$1] = 1; next } !($3 in k)' "$T/known" "$T/r
 cut -f3 "$T/miss" | LC_ALL=C sort -u > "$T/miss_paths"
 : > "$T/ignored"
 [ -s "$T/miss_paths" ] && { git check-ignore --no-index --stdin < "$T/miss_paths" > "$T/ignored" || true; }
-# a descriptor path (devices/<code>/build.conf, a family's <family>.device.conf) is virtual since the .conf files
+# a descriptor path (build.conf in the folder of a model, a family's <family>.device.conf) is virtual since the .conf files
 # were folded into one TOML per folder: tools/devices/layered.py reads its table and says whether it exists
 if [ -f tools/devices/layered.py ]; then
   grep '\.conf$' "$T/miss_paths" | while read -r p; do

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan
 
-/** The few Python text rules the legacy descriptor readers rely on; each one is the behaviour tools/build has today. */
+/** The few Python text rules the readers of the descriptions of the models rely on, as tools/devices/layered.py has them. */
 internal object PyText {
     private val WS = Regex("\\s+")
 

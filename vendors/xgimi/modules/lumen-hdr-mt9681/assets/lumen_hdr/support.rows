@@ -1,4 +1,4 @@
-# Lumen HDR: where the kernel module may load (apps/modules/lumen-hdr Support.java reads this file; grammar there).
+# Lumen HDR: where the kernel module may load (Support.java of the Store module reads this file; grammar there).
 # One row per kernel + vendor display driver set the kernel module was built for AND proven on live: it reads and
 # writes the stock PQ memory at fixed places of these driver builds, so another build is a new live proof first
 # (kernel/README.md "Where it may load"), then one row here.

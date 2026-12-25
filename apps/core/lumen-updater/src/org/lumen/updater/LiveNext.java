@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
  *     in {@value #VERSION}, answered in {@value #ANSWER}) writes /metadata/lumen_live_next: the version and the models
  *     of this image, the one store both systems read;</li>
  * <li>after "ok" the updater restarts the projector; a trial starts once, so the stock system comes up;</li>
- * <li>there the Lumen OS Live app (apps/installer NextReceiver, 1.0.16 and newer) reads and removes the request, opens
+ * <li>there the Lumen OS Live app (its NextReceiver, 1.0.16 and newer) reads and removes the request, opens
  *     its screen and prepares that build in place of this one, keeping its apps and settings when the projector can
  *     (it erases nothing without the user's word).</li>
  * </ol>

@@ -8,7 +8,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /**
- * The vendor wake flag of the Play 6: IGmpf 645 getCecWakeUpState / 646 setCecWakeUp (devices/dragon_healthy/hal/
+ * The vendor wake flag of the Play 6: IGmpf 645 getCecWakeUpState / 646 setCecWakeUp (devices/g0058/hal/
  * codes.tsv), the stock calls of its newsettings SignalRepository (isDeviceAutoStart, setDeviceAutoStart, setCEC). The
  * vendor hdmi_cec.mt5889.so drops a received {@code <Standby>} while it is off (GmTvManagerListenerForCEC::gmTvEvent:
  * opcode 0x36 and getCecWakeUpState() == 0 = return). Each call runs on p6-hal and is waited for here, at most

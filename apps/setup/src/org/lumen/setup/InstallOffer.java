@@ -7,8 +7,7 @@ import android.content.res.Resources;
 import android.os.SystemProperties;
 
 /**
- * "Install Lumen OS on this projector", the first row of the language step on every model (was the HB layer
- * apps/LumenSetup until 2026-11-18). Shown only while Lumen OS runs as a DSU try on the stock system
+ * "Install Lumen OS on this projector", the first row of the language step on every model. Shown only while Lumen OS runs as a DSU try on the stock system
  * (ro.gsid.image_running=1), the kill switch ro.lumen.dsu_install=0 is not set and the image carries the installer
  * org.lumen.dsuinstall (apps/live-installer). Its texts come from that app, so they are translated in one place.
  */

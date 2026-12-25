@@ -31,7 +31,7 @@ The recipe of the Z9X drops the `oat/` folder of each of the three apps. The oth
 did: ART finds that its dex checksum is stale, runs the app from the APK and compiles it in the background.
 
 `build` checks the base dex against its pin, compiles the fix with `javac --release 17` against
-`apps/sdk/framework-full-headers.jar`, dexes it with d8 of build-tools 36.0.0 (`--min-api 34`), swaps it in with
+the framework headers of the base, dexes it with d8 of build-tools 36.0.0 (`--min-api 34`), swaps it in with
 DexSwap and proves with `dexdump -d` that every other class is unchanged (dexlib2 lays the code out again: file and
 code offsets, alignment nops, the outs count and explicit default static values are not compared, names, opcodes,
 registers and every reference are). Then every method and field the new classes use must resolve: in the dex

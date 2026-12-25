@@ -32,32 +32,29 @@ where there is one.
 
 `ro.lumen.keys=release` is true only in an image that was packed with its signed files (`tools/sign/README.md`). An unsigned one goes nowhere.
 
-## 2. Files for PUBLIC images only (not the private v1)
+## 2. The files of the manufacturer
 
-Implemented in 1.0.1 by `tools/lumen_v1.sh VARIANT=public` (2026-10-09). The private image keeps the
-MediaTek Codec2 libs and the base's XGIMI / MediaTek audio files inside `/system` (as v6.5). A public
-image must not: it gets all nine from the user's own stock system when Lumen OS Live installs it
-(`apps/live-installer`, `Blobs.java`) into the logical partition `lumen_blobs_<slot>`, and `lumen_blobs.sh`
-bind-mounts them at boot (post-fs-data exec, after init.rc's part: default mount namespace, APEXes
-active; before `on boot`, where audioserver, the vendor audio HAL and the codecs start).
+No image has a file of MediaTek or XGIMI. The projector gives them itself: the install for good out of a trial of Lumen OS Live
+(`apps/live-installer`, `Blobs.java`) copies them from the user's own stock system into the logical partition
+`lumen_blobs_<slot>`, a trial reads them from the stock half, and `lumen_blobs.sh` bind-mounts them at boot (post-fs-data exec,
+after init.rc's part: default mount namespace, APEXes active; before `on boot`, where audioserver, the vendor audio HAL and the
+codecs start). The table is the one of the Z9X. Every other model has the same reader with a `blobs.conf` and a list of its own
+(`image-plan/layer/parts/blobs_reader.tsv`).
 
 | Source | Image path | Mode | Label |
 |---|---|---|---|
 | `lumen_blobs.sh` | `system/etc/lumen/lumen_blobs.sh` | 0755 | system_file |
 | `lumen_blobs.rc` | `system/etc/init/lumen_blobs.rc` | 0644 | system_file |
 | `blobs_allow.txt` | `system/etc/lumen/blobs_allow.txt` | 0644 | system_file |
-| `lumen_compat.rc` | `system/etc/init/xgimi_compat.rc` (**replaces** the base member: the same file without the three binds below) | 0644 | system_file |
+| `lumen_compat.rc` | `system/etc/init/xgimi_compat.rc` (**replaces** the base member) | 0644 | system_file |
 | 0-byte files | the 6 placeholder paths of `blobs_allow.txt` under `system/` (`system/system_ext/lib{,64}/libc2plugin_store.so`, `.../vendor.mediatek.hardware.c2.info@1.0.so`, `system/lib{,64}/libcodec2_soft_common.so`) | 0644 | **system_lib_file** |
-| removed | `system/etc/xgimi/audio_policy_configuration.xml`, `system/etc/xgimi/libstagefright_foundation{,64}.so` (base members) | | |
 
-The three removed files are the `bind=` lines of `blobs_allow.txt`: `lumen_blobs.sh` binds the user's copy
+The `bind=` lines of `blobs_allow.txt` have no placeholder: `lumen_blobs.sh` binds the user's copy
 straight over `/vendor/etc/audio_policy_configuration.xml` and
-`/apex/com.android.vndk.v34/lib{,64}/libstagefright_foundation.so` (what the base's xgimi_compat.rc does
-from `/system/etc/xgimi` on the private image); without them the vendor audio HAL's primary module does
-not load (**no sound**), so a public install without `lumen_blobs` has no sound and no secure video. The
-audio policy is XGIMI's stock file without the subwoofer port and AV3A profiles: the installer derives it
-from the stock original by deleting lines (`from=<sha256>:<sed 'N,Md'>`), a running Lumen OS already
-has it. Set id `z9x-v61558-b` (9 files; `mtk-c2-v61558-a` was the 6 codec libs).
+`/apex/com.android.vndk.v34/lib{,64}/libstagefright_foundation.so`; without them the vendor audio HAL's primary module does
+not load (**no sound**), so an install without `lumen_blobs` has no sound and no secure video. The
+audio policy is XGIMI's stock file without the subwoofer port and AV3A profiles, derived
+from the stock original by deleting lines (`from=<sha256>:<sed 'N,Md'>`). Set id `z9x-v61558-b` (9 files).
 
 `lumen_blobs.sh` works in its own tmpfs `/mnt/lumen_blobs` (required: `/mnt` is noexec and a bind keeps the
 flags of its source mount), refuses a partition with an absolute or `..` member name (`bad:path`) or with
@@ -66,16 +63,12 @@ a link / device / fifo member or any entry that is not a directory or a regular 
 remounts the tmpfs read-only after the binds. Result `sys.lumen.blobs` = `ok` | `missing` | `partial` |
 `bad:<why>` (`tmpfs`, `read`, `path`, `tar`, `entry`, `manifest`, or the first problem file).
 `lumen_blobs_<slot>` survives Lumen updates only because they are PARTIAL payloads (`make_ota.py`,
-enforced by `sign_payload.py`); a non-partial payload would delete it (release/ota/image/README.md).
+enforced by `sign_payload.py`); a non-partial payload would delete it.
 
-and **no** `libcodec2store.so`. Props: `ro.lumen.variant=public`, `ro.lumen.ota.manifest_url=.../update-public.json`
-(release/ota/image/README.md), build id suffix ending in `p`. Gates: `lumen_v1.sh` preflight / prep
-(`public_preflight`, `public_base_check`: the allow-list's bind= hashes are the base's own files, the
-public rc is the base rc minus those binds), `release/ota/check_finished.py` on the finished image and
-`release/ota/check_release_assets.py` on the release files. Host tests: `sh release/ota/test/blobs.sh`,
-`bash release/ota/test/public_members.sh`.
+The policy of the images (`image-plan/policy`) refuses an image that has a file of these lists with a content, and
+`release/ota/check_finished.py` asks the finished one. Host tests: `sh release/ota/test/blobs.sh`.
 
-## 2b. The Google services add-on (PUBLIC images, both editions; used by Lumen OS without Google)
+## 2b. The Google services add-on
 
 Implemented 2026-10-10 (only "Lumen OS без Google" is published, and the guide tells a user how
 to add Google services himself). The user downloads the official MindTheGapps Android 14 ATV arm64 zip, or lets Lumen
@@ -96,8 +89,8 @@ same checks; `sys.lumen.gapps_addon.fs` says which.
 
 `lumen_gapps_addon.sh` (exec at post-fs-data, like `lumen_blobs.sh`): only with `ro.lumen.gms=0` and the partition; not
 when the boot rescue counter says this is the 3rd start of the slot in a row without boot_completed (then
-the marker `/metadata/lumen_gapps_addon/off` = `<n> <slot> <ro.lumen.build_id>` keeps it off on that slot and build
-until the installer's `gapps` turns it on again; another slot or build ignores it). An update slot that the OTA
+the marker `/metadata/lumen_gapps_addon/off` = `<n> <slot> <ro.lumen.build_id>` keeps it off on that slot and build;
+another slot or build ignores it). An update slot that the OTA
 gate can still roll back (`/metadata/ota/snapshot-boot` names the other slot, `ro.lumen.ota.gate` not 0, no
 `no_rollback` for this slot: the rule of `lumen_rescue.sh`) never gets the marker: the gate rolls back at its 4th
 attempt to the old slot with its Google services, and a 3rd start that completes keeps them on the new build
@@ -105,7 +98,7 @@ attempt to the old slot with its Google services, and a 3rd start that completes
 Google services for good). Each boot run with the partition adds one line to `/metadata/lumen_gapps_addon/log.txt`
 (slot, build, start number, update slot, result, time; `log.old` at 16 KiB), read with `adb root` +
 `adb shell cat /metadata/lumen_gapps_addon/log.txt`;
-`blockdev --setro`, ext4 mounted read-only at `/mnt/lumen_gapps_addon` with `context=u:object_r:system_file:s0`
+`blockdev --setro`, erofs (or ext4, on a projector that a computer once filled) mounted read-only at `/mnt/lumen_gapps_addon` with `context=u:object_r:system_file:s0`
 (MindTheGapps' own installer labels every file system_file; the Z9X runs SELinux permissive anyway), nosuid,
 nodev; `MANIFEST` must name an allow-listed zip and repeat exactly its file lines; every file present with its
 size, nothing else (metadata only: no hashing of ~450 MB while init waits, no unzip at boot); then read-only,
@@ -130,18 +123,14 @@ broken.hex into fixed.hex; the Lumen OS Live writer's own host test holds both t
 Bounded: one 2 s budget for the whole run (`bad:slow` when used up), the ext4 mount 2 s, each tree listing
 1 s: at most about 3 s while init waits (the PWM watchdog margin is ~7 s).
 Any failure: the system starts without Google services. The partition is not in /data (kept by factory
-resets) and is kept by Lumen OS updates because every payload is PARTIAL (release/ota/image/README.md). The add-on's files are
+resets) and is kept by Lumen OS updates because every payload is PARTIAL. The add-on's files are
 byte for byte the Google edition's MindTheGapps members minus the five it already dropped (Katniss,
 DfuService, GoogleOneTimeInitializer, GoogleCalendarSyncAdapter, GoogleFeedback) and minus the two LineageOS
 helpers that are not in the zip (LineageCustomizer, LineageGoogleSetupWraithOverlay).
 
-Gates: `lumen_v1.sh` preflight (`gapps_preflight`: the rc is the one exec, the script's only mounts, setprops
-and writes, its one repair write bounded to those 20 bytes, no unpacking, no read-write mount; the allow-list passes
-`release/ota/gapps_allow.py check`; the sysconfig layer = z9x-sysconfig.xml minus z9x-sysconfig-nogms.xml),
-and the plan of each model (`image-plan/layer/parts/gapps_addon.tsv`: the files byte for byte with their modes and labels).
-Host tests: `sh release/ota/test/gapps.sh` (suite gapps_addon, mutants `gapps_mutate.py`),
-`bash release/ota/test/gapps_preflight.sh` (suite gapps_preflight),
-`bash release/ota/test/public_members.sh`.
+Gates: the plan of each model (`image-plan/layer/parts/gapps_addon.tsv`: the files byte for byte with their modes and labels) and
+`python3 release/ota/gapps_allow.py check release/ota/image/gapps_allow.txt` for the list. Host tests:
+`sh release/ota/test/gapps.sh` (the row `release-gapps` of `tools/suites.tsv`, its mutants `release-ota-gapps-mutate`).
 
 ## 3. Properties and broadcasts the projector app may use
 

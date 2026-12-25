@@ -1,5 +1,5 @@
-# platform/image/lumen_legacy_names.tsv: written by tools/kt/kt rename compat from the compat rows of tools/rename/names.tsv
-# (tools/rename/README.md "Compatibility"). KIND<TAB>OLD<TAB>NEW<TAB>HOW. The one file that names the old names;
+# platform/image/lumen_legacy_names.tsv: the compat rows of tools/rename/names.tsv
+# KIND<TAB>OLD<TAB>NEW<TAB>HOW. The one file that names the old names;
 # every reader of it carries lumen-compat(VERSION) and goes with that version.
 marker	/data/system/z9x_netpolicy_reset	/data/system/lumen_netpolicy_reset	migrate
 marker	/data/system/z9x_settings_reset	/data/system/lumen_settings_reset	migrate

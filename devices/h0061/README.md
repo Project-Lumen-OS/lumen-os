@@ -7,14 +7,11 @@ overseas FULL OTAs XR03EOS V1.2.54 and V1.2.99 carry `xgimiconfig/H0061` and `xg
 and the download server gives the XR06EOS file of V1.2.99 with the same size and ETag as XR03EOS and XR04EOS. Evidence and the
 config folder comparison: the design notes.
 
-- State 2026-11-19: trial image only, no unit ever read. Own keys `{keys}/h0061`, public certificates in
-  `certs/` (platform, OTA, APEX `certs/apex`).
-- Since an earlier change (2026-11-29, no unit read): the install from Lumen OS Live is LIVE on v1.3.38
-  (the design notes), and the public image carries the shared updater as the X50 does: wire id `titannoir`,
-  `ota.conf`, `image/otacerts.zip`, channel `update-titannoir-test.json` on the tag x50. The lines below on DRY rows and
-  trial only describe the state before.
-- Image: the X50 family recipe (`build.conf`, steps `image-plan/layer/recipes/x50.tsv`) with this model's identity
-  (`vendors/xgimi/lines/x50/image/x50_prop.txt`, one text for the whole line, and `image/h0061_model_prop.txt` = the stock H0061 file by the rule of `x50_props.py`; the stock file
+- No unit was ever read. Own keys `{keys}/h0061`, public certificates in `certs/` (platform, OTA, APEX `certs/apex`).
+- Which stock versions Lumen OS Live starts on and where it may be installed for good is in `[release]` of `model.toml`. The image has the
+  shared updater as the X50 does: wire id `titannoir`, channel `update-titannoir-test.json` on the tag x50.
+- Image: the X50 family recipe (`image-plan/layer/recipes/x50.tsv`) with this model's identity
+  (`vendors/xgimi/lines/x50/image/x50_prop.txt`, one text for the whole line, and `image/h0061_model_prop.txt` = the stock H0061 file by the rule of `tools/devices/model_props.py`; the stock file
   is the H0062 one with product dianahy).
 - Same as the Pro: feature.xml, keypad.ini, the eye detection file `xlab/HumanDetect.ini` (only its own path differs:
   detection process hd_server2), the HDMI port map, the newsettings tree (`settings_tree_product_dianahy` is res/FP.json, the
@@ -22,11 +19,7 @@ config folder comparison: the design notes.
 - Own: the light engine tables (`dlp/dlp.ini`, `dlp01.ini`, `dispcomm.ini`), no `dlp/FlashImage.img` and no `dlp/cali`
   per colour space calibration LUTs, calibration files, EDID files, temperature control tables, and the stock default light
   level 3 (`env/CustomerEnvTbl.xml` prepare_env_lumen_level, the Pro 2). None of these is a Lumen setting.
-- In-trial installer (apps/live-installer): profile `titannoir`, image `h0061`, DRY rows on v1.2.99 and v1.2.54 (check and dry
-  run only), every other version refused. Every other image is refused on it.
-- Lumen Installer: `catalog.conf` (tag `titannoir-{version}`, the trial copy `system_dsu.img`), in catalog-v2.json only (Lumen
-  Installer 1.0.4 and later). Trial only on every stock version (no installer.conf).
+- Every other image is refused on it by the install for good (`apps/live-installer`), whose table is made of `[release]`.
 - HAL: the X50 apps and allow lists unchanged, `gmpf_hash = 'titan'` (`GmpfHash.TITAN_RULE`) (one build with
   the Pro). Blobs: set `x50-v1264-c` (the v1.2.99 eye-protection pair).
 - Menu: `menu.json` = the Pro's rows (the same stock tree and feature.xml), picture modes `vendors/xgimi/lines/titan/hal/picture_modes.tsv`.
-- `app/*.layers`: the recipes of devices/h0062/app with this profile.

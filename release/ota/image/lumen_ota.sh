@@ -630,13 +630,13 @@ fi
 # VERSION"): Lumen OS Live cannot write itself while it runs, so it leaves the version it wants
 # (sys.lumen.ota.next_version, one of ours) and the models of this image (ro.lumen.models) in /metadata/lumen_live_next
 # (0600, written whole: a temp file, then one rename), the one store the stock system reads too. After the restart the
-# Lumen OS Live app there (apps/installer NextReceiver, its lumen_installer.sh next) reads, removes and judges it.
+# Lumen OS Live app there (its NextReceiver, lumen_installer.sh next) reads, removes and judges it.
 # Answer: sys.lumen.ota.next = ok or bad:<why>. Outside a DSU try it is refused (bad:not_live): nothing is written.
 NEXT_FILE=$R/metadata/lumen_live_next
 next_bad() { setprop sys.lumen.ota.next "bad:$1"; log -t "$TAG" "next: refused: $1"; exit 0; }
 live_next() {
   v=$(getprop sys.lumen.ota.next_version)
-  # a Lumen OS version (apps/installer Engine.VERSION: 1.0.10, 1.0.10-beta3), nothing a shell or a reader could misread
+  # a Lumen OS version (Engine.VERSION of that app: 1.0.10, 1.0.10-beta3), nothing a shell or a reader could misread
   case "$v" in ''|*[!0-9a-z.-]*) next_bad "version '$(printf '%.40s' "$v")'" ;; esac
   printf '%s\n' "$v" | grep -qxE '[0-9]+\.[0-9]+\.[0-9]+(-[0-9a-z]+)*' || next_bad "version '$(printf '%.40s' "$v")'"
   [ ${#v} -le 40 ] || next_bad "version too long"
@@ -678,7 +678,7 @@ fi
 # no list, a name that is not a plain partition name or one FwSet never copies, a missing half, halves of other sizes.
 FINISH_TRIES=2
 FINISH_TIMEOUT=300      # s per read or write of one partition (150 MB on the X50: about 2 s)
-# apps/core/lumen-fwcopy FwSet.NEVER, POST_ONLY and DYNAMIC (tools/devices/test/lumen_ota_finish_test.sh pins them)
+# vendors/xgimi/modules/lumen-fwcopy FwSet.NEVER, POST_ONLY and DYNAMIC (tools/devices/test/lumen_ota_finish_test.sh pins them)
 FINISH_NEVER=" vbmeta mmcblk0 mmcblk0boot0 mmcblk0boot1 uenv recovery init_boot vendor_boot xgimicri xgimisps \
 xgimidatabase persist project_id tvcertificate tvcustomer factory calibration frp misc metadata userdata cache super \
 rom_emmc_boot system system_ext product vendor odm vendor_dlkm odm_dlkm system_dlkm "

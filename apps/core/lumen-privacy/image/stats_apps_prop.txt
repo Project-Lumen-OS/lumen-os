@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The apps the shared statistics switch waits for (apps/core/lumen-privacy StatisticsConsent), the one edit file of
-# ro.lumen.stats.apps for every image. The value is never written by hand: tools/build/build.py derives it for each
-# image plan from the apps the plan installs whose recipe takes a module with consent=statistics (lumen-stats,
-# lumen-report: the apps that send and kept an old opt-out of their own), and every recipe passes it as
-# props.py apply|check STATSAPPS={stats_apps} (build.py check refuses any other row of the key, here or elsewhere).
+# ro.lumen.stats.apps for every image. The value is never written by hand: the build of an image derives it from the
+# apps of the model whose recipe takes a module with consent=statistics (lumen-stats, lumen-report: the apps that send
+# and kept an old opt-out of their own), and every recipe takes it as the word {stats_apps}.
 # An image without the property, or with a malformed one, never turns statistics on by itself.
 [product]
 +ro.lumen.stats.apps=@STATSAPPS@

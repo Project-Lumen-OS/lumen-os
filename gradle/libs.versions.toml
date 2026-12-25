@@ -1,5 +1,5 @@
 # The one place for test library versions (docs/TESTING.md). The packages and images take
-# nothing from here. After a change: tools/gradle/mirror.sh update (verification metadata
+# nothing from here. After a change: tools/gradle/mirror.py update (verification metadata
 # and the local Maven mirror), then push the mirror to the builders.
 [versions]
 junit = "5.14.5"

@@ -1,4 +1,4 @@
-# Image integration (done for the HB on branch `hb-1.0.10-beta`, HB 1.0.10-beta1; listed for the other images)
+# What an image needs for the install for good
 
 What an image needs so that its Setup / Updater can offer the install during a DSU try. None of it acts on a
 normal boot: every init trigger needs `ro.gsid.image_running=1`.
@@ -17,29 +17,15 @@ The lock of the final install (DESIGN.md 2b) needs nothing more in the image, bu
 /system/priv-app (Android ignores `lockTaskMode="always"` for an app that is not privileged, then only the app's own
 key rule and Lumen Home's hand-back remain), the wrapper writes `/sys/power/wake_lock` (root, `u:r:su:s0`), and the
 global-key and Home rules come only with a Z9X projector app and a Lumen Home built from a tree that has them
-(`apps/LumenProjector/core` sys/InstallGuard, `apps/home` InstallGuard).
+(`InstallGuard` of `apps/LumenProjector/core` and of `apps/home`).
 
-Composer hooks:
-- HB (done on `hb-1.0.10-beta`): `devices/g0130/image.conf` stages the rc and the script,
-  `devices/g0130/device.conf` builds `LumenDsuInstall` and `LumenSetup` (the shared Setup, whose language step
-  has the install row on every model since 2026-11-18), `compose_hb.sh` checks them and that
-  every rc trigger needs `ro.gsid.image_running=1` (`test/wrapper_tests.sh`), the plan says the image paths and modes,
-  `hb_lumen_prop.txt` sets `ro.lumen.dsu_install=1`. None of it is a Z9X gate input.
-- X50 (branch `x50-port`, t8): `devices/g0111/image/compose_x50.sh` stages the APK (g0111 platform key,
-  ./gradlew apps`), the rc and the script, the plan says paths, modes and labels,
-  `x50_prop.txt` sets `ro.lumen.dsu_install=1`. No Setup / Updater fork (the X50 Setup is the Z9X base APK with the
-  base's platform key, a g0111 fork would lose its signature permissions; there is no updater): the offer is the
-  app's own home-screen entry `.Offer`, switched on by `OfferReceiver` only during a DSU try. The install is gated by the decisions in
-  `[release]` of the model.
-- Z9X (2026-11-11, A-Z test image): the Z9X image's
-  tar-patch recipe with `EXTRA_PRIV_APKS=LumenDsuInstall.apk` (re-signed
-  with the Z9X platform key), `EXTRA_ADD` for the rc (0644) and the script (0755) and `EXTRA_PROPS=ro.lumen.dsu_install=1`.
-  The 1.0.9 base already has everything else the install needs: `/system/etc/lumen/blobs_allow.txt` (set
-  `z9x-v61558-b`), `lumen_blobs.sh`, `gapps_allow.txt` with the MindTheGapps `zip=` block, `lumen_gapps_addon.sh`.
-  The release recipe (`image-plan/layer/recipes/z9x.tsv` + `devices/g0082/pins` pin) still needs the maintainer's re-record.
+Who places them: `image-plan/layer/parts/live_install.tsv` the rc and the script, the list `apps` of the model the package,
+and the property file of the line `ro.lumen.dsu_install=1`. A model with `install_flow = 'live'` has none of it, and
+`./gradlew :image-plan:modelRules` refuses a plan that places one. `apps/live-installer/test/wrapper_tests.sh` asks that every
+trigger of the rc needs `ro.gsid.image_running=1`. Whether the install is open is decided in `[release]` of the model.
 
 The image already has what the engine runs: `dmctl`, toybox `losetup` / `mount`, `gsi_tool`, `app_process`,
-`service` (Z9X) and the HB's own `/system/bin/bootctl` (devices/g0130/image/BOOTCTL.md). UNPROVEN on a unit:
+`service` (Z9X) and the HB's own `/system/bin/bootctl` (`image-plan/layer/recipes/hb.tsv`). UNPROVEN on a unit:
 `losetup -f -s -r -o OFF -S SIZE`, `dmctl create NAME -ro linear ...`, `mount -t erofs -o ro` of the stock dm devices.
 Stock APEX payloads in ext4 (the Z9X and X50 VNDK APEX) are read in-process (`Ext4.java`) and need no `losetup`;
 only another payload type would still be loop-mounted.

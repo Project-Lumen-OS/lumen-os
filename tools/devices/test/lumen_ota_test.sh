@@ -1143,7 +1143,7 @@ case_gate_dsu_escape_uptime() {
 
 # ------------------------------------------------------------------ Lumen OS Live asks to be reinstalled
 # The updater's "Restart and reinstall with VERSION" in a DSU try: lumen_ota.sh next leaves the request for the stock
-# system in /metadata/lumen_live_next (apps/installer lumen_installer.sh next reads and removes it there).
+# system in /metadata/lumen_live_next (lumen_installer.sh next of the Lumen OS Live app reads and removes it there).
 next_mode() { ls -l "$R/metadata/lumen_live_next" 2>/dev/null | cut -c1-10; }
 case_live_next() {   # the request: the version asked for and the image's models, 0600, written whole, nothing else
   begin live_next; EXPECT_NEXT=1

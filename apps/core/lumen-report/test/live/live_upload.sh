@@ -4,7 +4,7 @@
 # given addresses in turn, as the projector sends it. Run it on a host in Russia to see what
 # Russian networks let through:
 #     sh apps/core/lumen-report/test/live/live_upload.sh 100 https://stats.lumen-os.net/lumen/v1/report
-# The server stores what arrives (kind manual): delete the printed code (tools/stats/server/deploy/reports.sh rm CODE).
+# The server stores what arrives (kind manual): delete the printed code there.
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}

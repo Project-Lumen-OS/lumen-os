@@ -3,7 +3,7 @@
 # Test of tools/devices/gen_device_keys.sh (one key set per projector, rule S1), on a scratch registry and a scratch
 # HOME: never the maintainer's ~/.lumen-keys, never the project tree. On macOS or Linux:
 #   bash tools/devices/test/gen_device_keys_test.sh
-# The scratch registry is a copy of every devices/<codename>/{device,image}.conf of this tree and the public
+# The scratch registry is a copy of the description of every model of this tree and the public
 # certificates of the other devices (devices/<other>/certs); the scratch HOME's .lumen-keys holds copies of those
 # public certificates under the other devices' keys_dir. Cases, for the X50 Ultra
 # (g0111, its registry keys_dir and installer_id):

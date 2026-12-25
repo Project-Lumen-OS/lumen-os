@@ -24,7 +24,7 @@ import org.lumen.privacy.StatisticsConsent;
 
 /**
  * Start orders against the shared statistics switch. The old opt-outs live in the sandboxes of the apps
- * that wrote them (lumen_stats/on, lumen_report/auto, the updater's ota/stats), so each app can import only its own.
+ * that wrote them (lumen_stats/on, lumen_report/auto, the updater's own file), so each app can import only its own.
  * Every order of the installed apps x every old opt-out source x a sender in every app: the sender goes through the
  * real Post gate to a local server that counts the POSTs. Nothing may be sent while any opt-out exists, and a build
  * without one may send only once the last installed app has started.

@@ -15,7 +15,7 @@ import android.os.RemoteException;
 
 /**
  * The IGmpf client of the XGIMI Play 6 (xgimi.hardware.gmpf@1.0::IGmpf/default, a 32-bit vendor): the shared IGmpf
- * client (GmpfBase) over the Z9X HIDL transport with the Play 6 codes (Play6Codes, devices/dragon_healthy/hal/codes.tsv)
+ * client (GmpfBase) over the Z9X HIDL transport with the Play 6 codes (Play6Codes, devices/g0058/hal/codes.tsv)
  * and rules (Play6Rules), plus the calls only the Play 6 makes. What every call may carry and which are forbidden:
  * hal/codes.tsv and hal/banned.tsv of the model; the bytes and the boot handshake: vendors/xgimi/modules/lumen-gmpf/test/wire.
  */

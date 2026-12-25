@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS 1.0.8 GPU keystone path of the Z9X (install as /system/etc/init/lumen_trapezoid.rc).
-# Parity report docs/z9x/parity/keystone.md item 13 and docs/z9x/KEYSTONE_STOCK_VS_LUMEN.md, section 4 step 1.
 #
 # Stock: the XGIMI system init reads /vendor/etc/xgimimodelname/<ro.boot.xgimi.modelname>/build.prop (the
 # string is in the stock system/bin/init). The '##trapezoid' block of the G0082 file sets the 7 properties

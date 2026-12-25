@@ -2,7 +2,7 @@
 package org.lumen.updater;
 
 /**
- * The last step of an install on an image with a last copy (ro.lumen.ota.last_copy; apps/core/lumen-fwcopy
+ * The last step of an install on an image with a last copy (ro.lumen.ota.last_copy; vendors/xgimi/modules/lumen-fwcopy
  * FwModel.lastCopy, 2026-12-02). Plain Java: host test FinishTest.
  * <p>
  * update_engine copies every partition of ro.product.ab_ota_partitions and checks each copy against the checksum it read

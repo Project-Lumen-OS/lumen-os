@@ -653,7 +653,7 @@ public class HomeActivity extends Activity {
         }
     }
 
-    /** Startup marks in the log: ms since this process started (live_measure.sh reads them). */
+    /** Startup marks in the log: ms since this process started. */
     private static void mark(String what, String more) {
         long ms = SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis();
         Log.i(App.TAG, "startup " + what + " +" + ms + "ms" + (more.isEmpty() ? "" : " " + more));

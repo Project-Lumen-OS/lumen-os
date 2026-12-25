@@ -46,10 +46,10 @@ the builder lines is the order of the calls in `Target.java`.
 | `install update_engine\|recovery` | `.install(InstallKind.UPDATE_ENGINE\|RECOVERY)` |
 | `checks NAME` | `.checks(InstallChecks.NAME)` |
 | `dsu_handover true\|false`, `hide_without_device true\|false` | `.dsuHandover(..)`, `.hideWithoutDevice(..)` |
-| `compressed_snapshots ota.conf` | `.compressedSnapshots(...)`: the `wire_id` of every `devices/*/ota.conf` with `vabc=yes`, sorted |
+| `compressed_snapshots ota.conf` | `.compressedSnapshots(...)`: the `wire_id` of every model whose table `[ota]` says `vabc = 'yes'`, sorted |
 
 A new model with updates over `ro.lumen.ota.*` needs no spec: its recipe copy takes `apps/updater/target.spec`,
-and its `devices/<code>/ota.conf` adds its wire id to the compressed-snapshot list when its vendor says `vabc=yes`.
+and the table `[ota]` of its `model.toml` adds its wire id to the compressed-snapshot list when it says `vabc = 'yes'`.
 
 ## Tests
 
@@ -71,9 +71,3 @@ its boot gate, its update_engine. `FakeGitHub` gives out signed releases over HT
 | `HttpHopsTest` | "No contact with Lumen servers" holds for every address on the way |
 
 The rules that need no Android have their tests beside them: `./gradlew :lumen-updater:check`.
-
-## History
-
-`CHANGES.md` is the updater's changelog since 1.0 (published under `docs/dev/changes/`). Until 2026-12-02 the three
-builds had their own folders, each with a hand-written `Target.java`; the specs reproduce those files byte for byte.
-Until 2026-12-11 they also had three APK names (`apps/app_aliases.tsv`).

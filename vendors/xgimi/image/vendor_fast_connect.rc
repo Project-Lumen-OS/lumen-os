@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The vendor's own USB "fast connect" once more after boot, when the Wi-Fi and Bluetooth dongle has its final USB
 # instance (XGIMI vendor layer; staged by the recipes whose stock dongle needs it, today the HB line:
-# devices/g0130/image/steps.tsv). Facts: vendors/xgimi/image/test/fast_connect_stock.tsv.
+# image-plan/layer/recipes/hb.tsv). Facts: vendors/xgimi/image/test/fast_connect_stock.tsv.
 #
 # Stock (G0148 v6.17.12, the same vendor runs under Lumen OS): /vendor/etc/wifi/wifi.cfg marks the AIC8800X2 combo
 # (368b:8d91 and 368b:8d90) wlan_fast_connect=1. The vendor service fast_connect (/vendor/etc/init/hw/init.common.rc,

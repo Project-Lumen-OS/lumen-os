@@ -5,7 +5,7 @@
 # every other service starts, only on the model and vendor firmware whose file it is. Init builtins only; the vendor
 # is not changed.
 # The Z9X G0082 file on v6.15.19, v6.15.58 and v6.15.62: the lines a Lumen image reads, each with its reader in
-# devices/horse_popular/image/z9x_model_prop_dapeng.txt. The trapezoid lines are in lumen_trapezoid.rc.
+# devices/g0082/image/z9x_model_prop_dapeng.txt. The trapezoid lines are in lumen_trapezoid.rc.
 
 # G0082 on v6.15.19: z9x_model_prop_dapeng.txt (stock sha256 3ac178ea87d0d9e6167c5a148f090f1a3e2002a1fb7489e9185e888b959cf45c)
 on early-init && property:ro.boot.xgimi.modelname=G0082 && property:ro.vendor.build.version.incremental=v6.15.19

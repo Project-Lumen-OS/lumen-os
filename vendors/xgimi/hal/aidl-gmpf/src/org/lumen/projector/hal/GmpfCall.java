@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
  * GmpfCall: the allow list (every transaction the app can produce) of LumenProjector (AidlWire on lumen-hal AidlTransport), a top-level type since the HAL codes became HalCodes constants
- * (devices/goat_elegant/hal/codes.tsv). Each code is a HalCodes constant; the rules of the packages (./gradlew :image-plan:appRules) prove that it is the stock method named here.
+ * (devices/g0130/hal/codes.tsv). Each code is a HalCodes constant; the rules of the packages (./gradlew :image-plan:appRules) prove that it is the stock method named here.
  */
 package org.lumen.projector.hal;
 

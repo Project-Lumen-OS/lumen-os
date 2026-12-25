@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS: the DeviceConfig values of every image (install as /system/etc/init/lumen_device_config.rc; every image
-# places it, tools/build/build.py DEVICE_CONFIG; host test platform/image/test/device_config_test.sh). Each line stores
+# places it, image-plan/layer/parts/every_image.tsv). Each line stores
 # its value as the default of the key (`device_config put NAMESPACE KEY VALUE default`) at every boot, once the settings
 # service is up. The settings store keeps it, so at the next start system_server reads it before any service acts on
 # it, and a DeviceConfig reset keeps it as the default.

@@ -1,7 +1,6 @@
 # Recipe of the framework RRO of the Z9X family (G0082 and the RS 20 line; APK LumenFrameworkOverlay, package
 # org.lumen.overlay.framework): the shared RRO (apps/overlays/framework) with
-# the shared key routing, and the family data vendors/xgimi/lines/z9x/overlays/framework. The Z9X image ships its pin
-# (devices/g0082/pins).
+# the shared key routing, and the family data vendors/xgimi/lines/z9x/overlays/framework.
 app       LumenFrameworkOverlay
 include   apps/overlays/framework.layers
 base      vendors/xgimi/overlays/framework

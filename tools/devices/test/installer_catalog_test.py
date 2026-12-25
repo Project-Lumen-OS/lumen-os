@@ -691,7 +691,7 @@ def trial_cases(c, t):
                   ("G0100", "beta"): "1.0.10-beta3", ("G0111", "beta"): "1.0.10-beta3", ("G0130", "beta"): "1.0.10-beta12",
                   ("G0148", "beta"): "1.0.10-beta12", ("G0155", "beta"): "1.0.10-beta1"},
           "2026-11-13 snapshot with readers: Z9X and HB from the beta, Play 6 (computer) keeps both: %s" % (got,))
-    # the app's host tests of the Version choice (apps/installer/test/run.sh): every newest build, no lookup
+    # the app's host tests of the Version choice (Lumen OS Live): every newest build, no lookup
     try:
         a = ic.build(serial=1, net=ic.Net(str(with_readers(OLD, "old_none", lambda r: r.clear()))), trial_rules=False)
         got = {(e["model"], x["channel"]): x["version"] for e in a["models"] for x in e["builds"] if e["model"] in ("G0082", "G0130")}

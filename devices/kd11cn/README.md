@@ -1,7 +1,7 @@
 # JMGO KD11CN (N5S Ultra Max): Lumen OS Live test images
 
 The first projector of another vendor (docs/ADD_A_MODEL.md tells how a second one is added): vendor `vendors/jmgo`
-(vendor.conf and the dump reader `tools/dump_reader.py`; with one model the vendor's and the family's keys stay in
+(vendor.conf and the dump reader `vendors/jmgo/tools/dump_reader.py`; with one model the vendor's and the family's keys stay in
 `model.toml`), this model
 as data. LUMEN OS LIVE ONLY: betas for a start from memory (`image-plan/registry.toml` says `LIVE_ONLY`), no install, no OTA, no
 update channel. Restarting the projector goes back to JMGO.
@@ -25,7 +25,7 @@ update channel. Restarting the projector goes back to JMGO.
 
 The shared MT9681 recipe (`image-plan/layer/recipes/x50.tsv`) without the flags `xgimi` and `ota`: the Z9X 1.0.9 base with its platform set on this model's key and its own apps, the shared image parts
 (Wi-Fi Direct APEX, boot animation, first start settings, Lumen Play, the blobs reader)
-and this model's rows (`image/model_steps.tsv`, `image/verify.tsv`): the codec and audio files read
+and this model's rows (`image-plan/layer/parts/model_steps.tsv`, `image/verify.tsv`): the codec and audio files read
 read-only from the stock slot (`image/kd11cn_blobs_allow.txt`), the stock key layouts without JMGO's own key
 labels (`image/keylayout`, made by `vendors/jmgo/tools/dump_reader.py keylayouts`) and the settings of its two Bluetooth
 remotes (`image/idc`: only the power key wakes the projector). The layouts of XGIMI's remotes are not in this image.
@@ -98,6 +98,6 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
   `app/LumenProjector.manifest.diff`: sharedUserId system as stock's hippo). It starts the overlays, the menu keys and
   the DLP light of sleep and wake (`DlpLight`: light off at screen off under a wake lock, on 1000 ms after screen on;
   no real wake check, Lumen has no JMGO step that sends Android back to sleep). The image carries it in
-  `/system/priv-app/LumenProjector` (`model.toml` apps, `image/model_steps.tsv`). No menu profile and no global key
+  `/system/priv-app/LumenProjector` (`apps` in `model.toml`). No menu profile and no global key
   routing yet: the menu has no JMGO row whose stock call sequence is proven (each row comes with it), so the remote's
   menu key opens Android settings.

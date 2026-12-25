@@ -1,4 +1,4 @@
-# CEC traces replayed by SourceOffTest (apps/core/lumen-hdmi/test/run.sh). Columns: trace, time (hh:mm:ss), event, arg.
+# CEC traces replayed by SourceOffTest. Columns: trace, time (hh:mm:ss), event, arg.
 #   init  L:P:T:S   CEC device L behind port P, device type T, cached power status S before the first line
 #   shown P / hidden P   tvinput's session on HDMI P (HDMI_EVENT "session", X50: the port provider)
 #   rx    HEX       a received CEC frame as dumpsys hdmi_control prints it (header:opcode:params)

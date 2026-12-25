@@ -6,7 +6,7 @@ program for every update_engine model (tools/release/README.md): the checks and 
     sign_payload.py DIR --image NEW_SYSTEM.img [--old-image OLD_SYSTEM.img] [--private | --clean-delta]
                     [--keys DIR]                                                    the Z9X (no ota.conf)
     sign_payload.py --device CODENAME [--root DIR] DIR --image NEW_SYSTEM.img [--old-image OLD_SYSTEM.img]
-                    [--keys FOLDER]                                     a model with devices/<codename>/ota.conf
+                    [--keys FOLDER]                                     a model with the table [ota]
 
 DIR comes from 'make_ota.py [--device CODENAME] unsigned' on the build host and must hold payload.unsigned.bin (the
 whole unsigned payload, copied to the signing computer), payload.hash, metadata.hash and ota.json. Nothing the build host says is
@@ -281,7 +281,7 @@ def z9x_main(argv):
           f"--cert ota.x509.pem (cert sha256 {key.sha[:16]}...)")
 
 
-# ------------------------------------------------------------------ a model with devices/<codename>/ota.conf
+# ------------------------------------------------------------------ a model with the table [ota]
 def check_info(dev, info):
     """ota.json was made by make_ota.py --device for this device and its ota.conf."""
     c = dev["ota"]

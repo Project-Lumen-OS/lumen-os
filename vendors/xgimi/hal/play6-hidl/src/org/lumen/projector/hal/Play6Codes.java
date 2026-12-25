@@ -7,7 +7,7 @@ import org.lumen.hal.gmpf.GmpfCodes;
 
 /**
  * The Play 6 codes of the shared gmpf calls: IGmpf and IGmpf2 (the v1.7.116 numbers; Play6Gmpf2Wire maps them for
- * v1.1.67), the generated HalCodes of devices/dragon_healthy/hal/codes.tsv. A shared call without a row is not on the
+ * v1.1.67), the generated HalCodes of devices/g0058/hal/codes.tsv. A shared call without a row is not on the
  * Play 6 and sends nothing.
  */
 final class Play6Codes {

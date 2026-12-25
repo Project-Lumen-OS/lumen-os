@@ -59,7 +59,7 @@ sys.path.insert(0, HERE)
 import ota_conf  # noqa: E402
 import verify_manifest as vm  # noqa: E402
 
-# the Z9X update channel: a fixed pre-release holding only the signed manifest (tools/lumen_v1.sh MANIFEST_BASE)
+# the Z9X update channel: a fixed pre-release holding only the signed manifest
 Z9X_CHANNEL_TAG = "z9x"
 Z9X_PKG_TAG = re.compile(r"z9x-(\d+\.\d+\.\d+)")
 # the Z9X beta channel (release/ota/make_manifest.py public-beta): its manifest beside the stable one on the tag z9x,

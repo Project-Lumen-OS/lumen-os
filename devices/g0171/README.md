@@ -8,7 +8,7 @@ only. Nothing has been written to any RS30 unit and no image has run on a G0171 
 "RS30 Pro 旗舰版": RS30 Pro Flagship), `ro.product.device` horse_popular, board mt5877 / mt9681, 32-bit userspace
 (armeabi-v7a only), VNDK 34, slot `_b`, dynamic partitions. First stock read: a Lumen Installer report of a unit on
 stock v1.2.11 (a user report, built 2026-11-16 16:14:58 CST, branch MT9681_YND3.5_4K120HZ_MP_Release_20260903, remote
-B872C, `apps/installer/test/fixtures/stock/G0171`). The image says `ro.lumen.device=g0171`,
+B872C). The image says `ro.lumen.device=g0171`,
 `ro.lumen.model=G0171`; its own keys live in `{keys}/g0171`.
 
 ## Stock: the official v1.2.11 FULL OTA
@@ -18,13 +18,13 @@ B872C, `apps/installer/test/fixtures/stock/G0171`). The image says `ro.lumen.dev
 bc51d09645ec211e590552d9934c896d). XR06C (G0157, G0169) and XR08C (G0155) in that folder are the same objects: one
 build, the model chosen at boot. The zip's metadata post-timestamp is the unit's `ro.build.date.utc`. The
 recipe takes the stock kernel (Linux
-5.15.192-android14-11, arm64 kernel under the 32-bit userspace) from its boot.img (`build.conf` var.DUMP, var.KBOOT). Facts: `research/stock_v1211.tsv`, held against the data by
+5.15.192-android14-11, arm64 kernel under the 32-bit userspace) from its boot.img. Facts: `research/stock_v1211.tsv`, held against the data by
 `./gradlew :image-plan:modelRules`.
 
 ## What it shares with the G0155
 The G0155's data with its own identity, through the Flagship line file `vendors/xgimi/lines/rs30-flagship` (on the RS30
 family): the same base `arm32` (`docs/BASE.md`), the same recipe (`image-plan/layer/recipes/rs30.tsv`,
-this model's files and identity as `build.conf` vars), the same X50 family apps. Read from v1.2.11:
+this model's files and identity as words of `[image]`), the same X50 family apps. Read from v1.2.11:
 - settings tree `settings_tree_product_athena35profs` = `athena35ultramax` node for node (383 nodes, same order);
 - gmpf interface hash 3a8aa5e6 = GmpfHash.RS30, the code table row for row the G0155 v1.1.42 one
   (`devices/g0155/research/aidl_codes.tsv`);

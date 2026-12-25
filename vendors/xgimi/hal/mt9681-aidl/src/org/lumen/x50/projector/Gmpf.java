@@ -28,8 +28,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *
  * Allow list: only the members of {@link Call} can be sent; the list equals stock analysis
  * allowed_lumenprojector.tsv (each row with its X50 code, found by method name in the X50 table, and the stock X50
- * caller it mirrors) and is held to it by the rules of the packages, on the sources and the dex, and in
- * the image by verify_tree_x50.py MENU_APP. Every value a setter may carry is fixed here: {@link Hal} has no generic
+ * caller it mirrors) and is held to it by the rules of the packages, on the sources and the dex.
+ * Every value a setter may carry is fixed here: {@link Hal} has no generic
  * entry, and each method checks its argument against the stock values before anything is sent.
  *
  * t12: the stock eye-protection switch and mode are here, sent ONLY from the user's menu rows and exactly as stock
@@ -82,7 +82,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * class with the same code and signature there; the RS30 hash on the RS30); a mismatch closes that interface for the
  * process (an HB, whose hash differs, or another firmware gets nothing). checkService only (never the blocking
  * getService); calls on the main thread are refused. Since 2026-11-10 the transport itself (guard, transact, call log)
- * is the shared org.lumen.hal.AidlTransport (apps/core/lumen-hal, the same code this class held); this class keeps the
+ * is the shared org.lumen.hal.AidlTransport (vendors/xgimi/modules/lumen-hal, the same code this class held); this class keeps the
  * allow list (Call), the fixed values and the parcel layouts.
  */
 class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, LightHal, SleepHal, PictureHal, ProPictureHal,

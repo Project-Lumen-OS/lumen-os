@@ -71,7 +71,7 @@ except Exception as e:  # noqa: BLE001
           file=sys.stderr)
     sys.exit(1)
 
-# the only update manifest a release may carry (the no-Google edition's, tools/lumen_v1.sh GMS=0)
+# the only update manifest a release may carry (the no-Google edition's)
 MANIFEST_OK = ("update-public-nogms.json", "update-public-nogms.json.sig",
                "update-public-beta.json", "update-public-beta.json.sig")
 # what a published image reads: the fixed channel tag z9x (images up to 1.0.7 read releases/latest/download)

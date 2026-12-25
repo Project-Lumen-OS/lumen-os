@@ -26,7 +26,7 @@ internal class ModelFolders(private val checkout: Checkout) {
     /** The word of [model] about [key] of the device. */
     fun device(model: String, key: String): String? = asked { model(model)[TreeModel.DEVICE, key] }
 
-    /** The words of the table that the name of a file stands for, as `devices/<model>/wallcolor.conf` does for [wallcolor] of the model. None if it stands for no table. */
+    /** The words of the table that the name of a file stands for, as `wallcolor.conf` in the folder of a model does for [wallcolor] of the model. None if it stands for no table. */
     fun table(name: String): Map<String, String> {
         val (model, kind) = tables.matchEntire(name)?.destructured ?: return emptyMap()
         return if (kind in TreeModel.shared && isModel(model)) asked { model(model).table(kind) } else emptyMap()

@@ -1,9 +1,9 @@
 # The model properties the stock X50 system loads at every boot: the stock /system/bin/init (XGIMI build) reads
-# /vendor/etc/xgimimodelname/<ro.boot.xgimi.modelname>/build.prop; LineageOS init does not. compose_x50.sh appends
+# /vendor/etc/xgimimodelname/<ro.boot.xgimi.modelname>/build.prop; LineageOS init does not. The recipe x50 appends
 # these lines to the image's product build.prop, so they are set from the first second of boot, as on stock.
 # Rule: every line of the stock G0111 file except the identity keys ro.product.{device,model,brand,manufacturer,
-# board,name} and ro.build.product (Lumen keeps its own) and persist.sys.* (the GSI's namespace). compose_x50.sh checks on the build server that each line below is a line
-# of that stock file (the dump, sha256 16d66b7c2b99831c29c006d1cb6a04f0af555502a98fa40bacafc65ac3ff1525) and that
+# board,name} and ro.build.product (Lumen keeps its own) and persist.sys.* (the GSI's namespace). tools/devices/model_props.py check asks a stock dump whether each line below is a line
+# of that stock file (sha256 16d66b7c2b99831c29c006d1cb6a04f0af555502a98fa40bacafc65ac3ff1525) and that
 # no other line of the file passes the rule. persist.vendor.xgimi.hd_server=2 starts the vendor human detection
 # server hd_server2 (eye protection; stock getprop: init.svc.hd_server2=running).
 ro.xgimi.product.name=Product_dianapro

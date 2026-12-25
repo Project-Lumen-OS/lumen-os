@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # descriptor.sh: what a model is, for shell scripts, through tools/devices/layered.py. A table of a model is named like a
-# file of its own (devices/<code>/build.conf is [build] of devices/<code>/model.toml with its families).
+# file of its own (build.conf of a model is [build] of devices/<code>/model.toml with its families).
 #
 #   G=<the tree>; . "$G/tools/devices/descriptor.sh"
 #   desc_text FILE       the lines key=value of the table

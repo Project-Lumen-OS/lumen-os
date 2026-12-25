@@ -7,7 +7,7 @@ import org.lumen.control.vcontrol.Json
 import org.lumen.kt.hdr.Py
 
 /**
- * The gate of the Lumen kernel hub's prebuilt files (vendors/<vendor>/kernel/lumen_port/prebuilt/lumen_port_<profile>.ko,
+ * The gate of the Lumen kernel hub's prebuilt files (lumen_port_<profile>.ko in vendors/<vendor>/kernel/lumen_port/prebuilt,
  * README.md there): each file has a record <file>.gate.json, written on a build host by {@link #record} from the
  * insmod model ({@link Accept}) run against EVERY profiled stock kernel build of its profile, and checked in CI by
  * {@link #gate} without any stock file:

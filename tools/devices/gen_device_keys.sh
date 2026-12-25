@@ -7,7 +7,7 @@
 #   bash tools/devices/gen_device_keys.sh [--root DIR] CODENAME [KEYS_DIR]
 #   bash tools/devices/gen_device_keys.sh [--root DIR] --apex CODENAME MODULES_FILE
 #
-#   CODENAME   a device of devices/<CODENAME>/device.conf; KEYS_DIR defaults to its keys_dir
+#   CODENAME   a model, the folder devices/<CODENAME>; KEYS_DIR defaults to its keys_dir
 #   --root     the tree whose registry is read and where the public certificates go (default: this tree;
 #              the tests use a scratch copy)
 #   --apex     the APEX keys of the device (below), one pair per module of MODULES_FILE: the APEXes of its base that

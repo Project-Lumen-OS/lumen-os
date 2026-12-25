@@ -19,7 +19,7 @@ The four files of one version are one object on the CDN (equal plain ETag and si
 What the line shares with the RS30 family: the arm32 base and recipe of the G0155 (`image-plan/layer/recipes/rs30.tsv`),
 the kernel line (5.15.192, userfaultfd), the boot HAL, fstab and the VNDK. Its gmpf interface is the RS30 Ultra v1.2.5
 table (`research/aidl_codes_v*.tsv`, `GmpfHash.RS30_OLD_RULE`): the shift flag at ProjectorFocusManager 107, no lens
-memory, no isKeystoneAdjusted. Its own data: this line's menu layer (`rs30old.menu.json`), the blob allow list of both
+memory, no isKeystoneAdjusted. Its own data: this line's menu layer (`rs30-v1.menu.json`), the blob allow list of both
 versions (`image/rs30old_blobs_allow.txt`), each model's stock model props, wall colour and settings tree rows.
 
 Open, needs a unit: the Boost step its feature.xml names (`support_brightness_boost 2`), the screen memory row of its

@@ -22,7 +22,7 @@ ro.product.product.model=@NAME@
 +bluetooth.core.gap.le.privacy.enabled=false
 # a TV, as stock (the GSI says emulator)
 ro.build.characteristics=tv
-# the release name (Settings > About shows it through about_version.py)
+# the release name (Settings > About shows it)
 +ro.lumen.version=@V@
 +ro.lumen.device=@CODENAME@
 +ro.lumen.model=@MODEL@

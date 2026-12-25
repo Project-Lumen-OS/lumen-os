@@ -48,7 +48,7 @@ import java.util.Set;
  *
  * Auto-pairs the XGIMI BLE remote with an LE scan. The remote advertises LE
  * *limited* discoverable while in pairing mode (Back + Home held), so the stock Android TV
- * scanners (classic discovery) never list it. Port of apps/Z9xBtPair (org.lumen.btpair, proven
+ * scanners (classic discovery) never list it. Port of an app of its own (org.lumen.btpair, proven
  * on the device: unfiltered LE scan, name contains "XGIMI", connectable, createBond(TRANSPORT_LE),
  * confirm the pairing request) into the persistent app, so it also works during the first-run setup.
  *

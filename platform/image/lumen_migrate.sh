@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen OS: the state a unit saved under a name of an image before the round 2 rename (tools/rename/README.md
-# "Compatibility") moves to its name by function once, at the first start of a new build. Image path
+# Lumen OS: the state a unit saved under a name of an image before the round 2 rename (platform/image/lumen_legacy_names.tsv)
+# moves to its name by function once, at the first start of a new build. Image path
 # /system/etc/lumen/lumen_migrate.sh (0755 root:root), run only by /system/etc/init/lumen_migrate.rc as root
 # (u:r:su:s0) at post-fs-data: init.rc's own post-fs-data action has loaded the persistent properties by then
 # (load_persist_props waits for them), and every reader of these values runs later (the first-start language
