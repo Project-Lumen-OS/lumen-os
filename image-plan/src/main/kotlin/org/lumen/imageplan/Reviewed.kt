@@ -10,7 +10,7 @@ package org.lumen.imageplan
 internal object Reviewed {
     // plan-conventions.gradle.kts reads these rows as text, before this file is compiled.
     val digests = mapOf(
-        "registry.toml" to "c470cdc1275213f8162ac741b78bef0e6e41e27640102ff11ff97da5fe00b4d2",
+        "registry.toml" to "d8531ae57b3014012daf9733b42b9bad5f30029c375b48c7344e9050834bba32",
         "app-operations.tsv" to "94e6784d12fe96a28f444fe780d8d75eb5856390553da5b2828bf8d8ef6763e2",
         "revisions.tsv" to "27566b162b9c810b1d4b4783934965a0d3a77a8b8d623498278ecdbf942574cc",
         // The reports of planRegistry.
