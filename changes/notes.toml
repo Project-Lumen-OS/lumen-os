@@ -229,6 +229,47 @@ from = "voice-1226.md"
 en = "The microphone button also works after a speech recognition app was removed: another one listens, or the search opens. What you say is no longer kept in the system log."
 ru = "Кнопка микрофона работает и после удаления приложения распознавания речи: слушает другое или открывается поиск. Сказанное больше не попадает в системный журнал."
 
+[[note]]
+id = "assistant-everywhere"
+day = "2026-12-26"
+for = "x50 titan rs30"
+from = "assistant-everywhere-1226.md"
+en = "Voice assistant: hold the microphone button and say what you want, for example open YouTube, louder or autofocus. It needs speech recognition, which comes with the Google add-on. Without it the button opens the search, as before."
+ru = "Голосовой ассистент: зажмите кнопку микрофона и скажите, что нужно, например «открой ютуб», «громче» или «автофокус». Ему нужно распознавание речи, оно ставится с дополнением Google. Без него кнопка открывает поиск, как раньше."
+short = ["Voice assistant on the microphone button.", "Голосовой ассистент на кнопке микрофона."]
+
+[[note]]
+id = "assistant-own-app"
+day = "2026-12-26"
+for = "mira aura dangbei"
+from = "assistant-everywhere-1226.md"
+en = "Voice assistant: once an app with speech recognition is installed, hold the microphone button and say what you want. Without one the button opens the search, as before."
+ru = "Голосовой ассистент: если установлено приложение с распознаванием речи, зажмите кнопку микрофона и скажите, что нужно. Без него кнопка открывает поиск, как раньше."
+
+[[note]]
+id = "recent-apps"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei jmgo"
+from = "assistant-everywhere-1226.md"
+en = "Hold the Home button to see the recent apps, switch between them and close them."
+ru = "Удерживайте кнопку «Домой»: появятся недавние приложения, между ними можно переключаться и закрывать их."
+
+[[note]]
+id = "home-screen-choice"
+day = "2026-12-26"
+for = "x50 titan rs30"
+from = "assistant-everywhere-1226.md"
+en = "With the Google add-on you choose the home screen in All settings, General. The choice from the first setup was lost before: if you picked the classic one there, it comes after the first restart."
+ru = "С дополнением Google главный экран выбирается в «Все настройки», «Общие». Раньше выбор из первой настройки терялся: если вы выбрали там классический, он появится после первой перезагрузки."
+
+[[note]]
+id = "cast-off"
+day = "2026-12-26"
+for = "x50 titan rs30"
+from = "assistant-everywhere-1226.md"
+en = "Phones no longer list the projector for Google Cast, which never worked here. Lumen AirPlay and screen mirroring work as before."
+ru = "Телефоны больше не показывают проектор в списке Google Cast: он здесь никогда не работал. Lumen AirPlay и повтор экрана работают как раньше."
+
 # ---------------------------------------------------------------- since the betas of 19 December
 [[note]]
 id = "for-good"

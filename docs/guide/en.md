@@ -39,8 +39,10 @@ Anything else is searched in Lumen Home. The projector understands the commands 
 
 Projector > Voice assistant: the speech language (when its language pack is missing, the assistant offers to
 download it), spoken replies and the Gemini voice. The Gemini voice comes with your own Gemini API key from
-aistudio.google.com; only the reply text goes to Google. Without a key the device voice answers. The assistant needs
-Google speech recognition; without it the button opens Lumen Home search.
+aistudio.google.com; only the reply text goes to Google. Without a key the device voice answers.
+
+The assistant is on every XGIMI projector with Lumen OS and on the Dangbei S9 Ultra Max. It needs speech recognition, which
+comes with the Google add-on or with an app of yours; without it the button opens Lumen Home search.
 
 ## Quick panel
 
