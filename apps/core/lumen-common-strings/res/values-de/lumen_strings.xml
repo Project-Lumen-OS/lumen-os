@@ -293,6 +293,7 @@
     <string name="lumen_vertical_angle">Vertikaler Winkel</string>
     <string name="lumen_voice">Sprache</string>
     <string name="lumen_voice_assistant">Sprachassistent</string>
+    <string name="lumen_voice_downloading">Die Sprache für die Spracherkennung wird geladen, versuch es in einer Minute noch einmal</string>
     <string name="lumen_volume_leveling">Lautstärkeausgleich</string>
     <string name="lumen_white_balance">Weißabgleich</string>
     <string name="lumen_yellow">Gelb</string>

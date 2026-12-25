@@ -30,6 +30,11 @@ public final class Family {
         Hal.requestKeystone(c);
     }
 
+    /** KeyReceiver: the mic key is the voice assistant's (lumen-voice). */
+    static void micKey(Context c, android.view.KeyEvent ev, boolean beganAsleep, boolean setupDone) {
+        org.lumen.voice.MicKey.key(c, ev, beganAsleep, setupDone);
+    }
+
     /** ManualFocusWindow: no mouse wheel on the lens (the Play 6 stock FocusAdjust has none). */
     public static final boolean FOCUS_WHEEL = false;
 

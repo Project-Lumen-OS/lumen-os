@@ -238,7 +238,6 @@ perm	kd11cn	android.permission.READ_PRIVILEGED_PHONE_STATE
 perm	kd11cn	android.permission.REAL_GET_TASKS
 perm	kd11cn	android.permission.REBOOT
 perm	kd11cn	android.permission.RECEIVE_BOOT_COMPLETED
-perm	kd11cn	android.permission.RECORD_AUDIO
 perm	kd11cn	android.permission.REMOVE_TASKS
 perm	kd11cn	android.permission.START_ACTIVITIES_FROM_BACKGROUND
 perm	kd11cn	android.permission.START_TASKS_FROM_RECENTS

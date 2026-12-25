@@ -293,6 +293,7 @@
     <string name="lumen_vertical_angle">垂直角度</string>
     <string name="lumen_voice">ボイス</string>
     <string name="lumen_voice_assistant">音声アシスタント</string>
+    <string name="lumen_voice_downloading">音声認識の言語をダウンロードしています。1 分後にもう一度お試しください</string>
     <string name="lumen_volume_leveling">音量レベリング</string>
     <string name="lumen_white_balance">ホワイトバランス</string>
     <string name="lumen_yellow">黄</string>

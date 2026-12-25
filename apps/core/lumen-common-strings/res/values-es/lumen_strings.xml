@@ -293,6 +293,7 @@
     <string name="lumen_vertical_angle">Ángulo vertical</string>
     <string name="lumen_voice">Voz</string>
     <string name="lumen_voice_assistant">Asistente de voz</string>
+    <string name="lumen_voice_downloading">Descargando el idioma para el reconocimiento de voz, vuelve a intentarlo en un minuto</string>
     <string name="lumen_volume_leveling">Nivelación de volumen</string>
     <string name="lumen_white_balance">Balance de blancos</string>
     <string name="lumen_yellow">Amarillo</string>

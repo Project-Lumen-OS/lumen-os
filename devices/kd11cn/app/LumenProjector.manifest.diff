@@ -3,9 +3,9 @@
 # sharedUserId android.uid.system (stock's caller of the shark HAL, com.jmgo.hippo, is a system uid app, so the vendor
 # policy is written for that domain), and no component whose class is not in this app yet (the core classes still
 # bound to XGIMI's HAL: manual focus, standby, recents, setup bridge, panel requests, OTA state, boot receiver, the
-# screensavers; lumen-about's back to the XGIMI system). A core change under a patched line is red: review it, then
-# make the diff again (diff -u --label a/AndroidManifest.xml --label b/AndroidManifest.xml
-# apps/LumenProjector/core/AndroidManifest.xml NEW).
+# screensavers; lumen-about's back to the XGIMI system; the voice assistant and its microphone permission). A core
+# change under a patched line is red: review it, then make the diff again (diff -u --label a/AndroidManifest.xml
+# --label b/AndroidManifest.xml apps/LumenProjector/core/AndroidManifest.xml NEW).
 --- a/AndroidManifest.xml
 +++ b/AndroidManifest.xml
 @@ -15,7 +15,8 @@
@@ -18,11 +18,28 @@
  
      <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
  
-@@ -241,49 +242,17 @@
-             android:excludeFromRecents="true"
-             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+@@ -162,9 +163,6 @@
+     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+     <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED" />
+     <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
+-    <!-- Lumen OS 1.0.5: the voice assistant (apps/core/lumen-voice) asks the speech recogniser, which needs the caller to
+-         hold RECORD_AUDIO; self-granted at the first mic press (GRANT_RUNTIME_PERMISSIONS above) -->
+-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+     <!-- Lumen OS 1.0: InputDevice.getBluetoothAddress (InputManagerService enforces BLUETOOTH, a normal
+          install-time permission): "remote connected" = its HID input device is up (RemotePairing.hidUp). -->
+     <uses-permission android:name="android.permission.BLUETOOTH" />
+@@ -233,57 +231,16 @@
+         android:supportsRtl="true"
+         android:theme="@style/Theme.Z9x.Settings">
  
-+
+-        <!-- The voice key's text field (All settings, General, Voice assistant, VoiceKeyActivity): the menu is an
+-             overlay and cannot hold a text field with the keyboard. Not exported, no launcher entry. -->
+-        <activity
+-            android:name="org.lumen.voice.VoiceKeyActivity"
+-            android:exported="false"
+-            android:excludeFromRecents="true"
+-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+-
          <!-- v6.5 lamp-only standby screen (power.StandbyActivity): opaque black, takes the keys, started
               only by StandbyController. Own task, never in recents, no animations. -->
 -        <activity
@@ -69,12 +86,10 @@
  
          <!-- Lumen OS 1.0: home screen switch (Lumen Home Customize), projector shortcut tiles, updater state. -->
          <receiver
-@@ -292,29 +261,6 @@
-             android:permission="org.lumen.projector.permission.SET_LAUNCHER">
-             <intent-filter>
+@@ -294,29 +251,6 @@
                  <action android:name="org.lumen.projector.action.SET_LAUNCHER" />
--            </intent-filter>
--        </receiver>
+             </intent-filter>
+         </receiver>
 -        <receiver
 -            android:name=".home.PanelRequestReceiver"
 -            android:exported="true"
@@ -96,10 +111,12 @@
 -            android:permission="org.lumen.projector.permission.OTA_STATE">
 -            <intent-filter>
 -                <action android:name="org.lumen.projector.action.OTA_STATE" />
-             </intent-filter>
-         </receiver>
+-            </intent-filter>
+-        </receiver>
  
-@@ -363,41 +309,16 @@
+         <!-- v6.5 review: "is the lamp-only standby active?" for org.lumen.tvinput (call() only, method
+              standby_state; the signature permission STANDBY_STATE is checked in call()). -->
+@@ -363,41 +297,16 @@
          <!-- ===== v6.2 module "game" END ===== -->
  
          <!-- Protected system broadcasts only; system_server may deliver to non-exported receivers. -->
@@ -141,7 +158,7 @@
          <!-- ===== v6.2 module "screensaver" END ===== -->
          <!-- Problem reports (apps/core/lumen-report): the screen of the shared General row, the background scan
               and send jobs (job ids 0x4c52000N), the boot and DropBox trigger. -->
-@@ -444,14 +365,6 @@
+@@ -444,14 +353,6 @@
              android:authorities="org.lumen.about"
              android:directBootAware="false"
              android:exported="true" />

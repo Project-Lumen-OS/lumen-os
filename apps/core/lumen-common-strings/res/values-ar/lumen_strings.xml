@@ -293,6 +293,7 @@
     <string name="lumen_vertical_angle">الزاوية الرأسية</string>
     <string name="lumen_voice">صوت بشري</string>
     <string name="lumen_voice_assistant">المساعد الصوتي</string>
+    <string name="lumen_voice_downloading">جارٍ تنزيل اللغة للتعرّف على الكلام، حاول مرة أخرى بعد دقيقة</string>
     <string name="lumen_volume_leveling">موازنة مستوى الصوت</string>
     <string name="lumen_white_balance">توازن الأبيض</string>
     <string name="lumen_yellow">أصفر</string>

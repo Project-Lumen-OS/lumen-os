@@ -141,6 +141,7 @@ final class ModuleScreens implements ValueSource {
         if (f == FeatureId.POWER_ON_MUSIC) return true;                // BootSound: every image ships the sound and its rc
         if (f == FeatureId.SETTINGS_REMOTE || f == FeatureId.SETTINGS_REMOTE_KEYS) return true;
         if (f == FeatureId.SETTINGS_REMOTE_QUIET) return true;         // RemotePairing: every app with the remote module
+        if (f == FeatureId.VOICE_LANGUAGE || f == FeatureId.VOICE_SPEAK || f == FeatureId.VOICE_KEY) return VoiceRows.available(c);
         if (f == FeatureId.SETTINGS_ANIM_SPEED) return true;           // AnimationSpeed: Android settings, every app
         if (f == FeatureId.SETTINGS_STATS) return true;
         // NoContact: one Android setting, every app. The Store and the updater of an older image would not obey it
@@ -187,6 +188,7 @@ final class ModuleScreens implements ValueSource {
         if (f == FeatureId.SENSORS_PANEL) return SensorPanel.press(c);
         if (f == FeatureId.SETTINGS_SCREENSAVER_NOW) return ScreensaverStart.now(c);
         if (f == FeatureId.KEYSTONE_WALL_COLOR) return WallColor.open(c);
+        if (f == FeatureId.VOICE_KEY) return VoiceRows.openKey(c);
         if (f == FeatureId.SETTINGS_REMOTE) {                    // 120 s fast LE scan with the module's own prompt
             org.lumen.remote.RemotePairing.startPairing(c);
             return true;
@@ -239,6 +241,7 @@ final class ModuleScreens implements ValueSource {
         if (f == FeatureId.SETTINGS_POWER_KEY) return PowerKeyPrefs.get(c);
         if (f == FeatureId.SETTINGS_GEAR_KEY) return GearKeyPrefs.get(c);
         if (f == FeatureId.SETTINGS_REMOTE_QUIET) return org.lumen.remote.RemotePairing.askToReconnect(c) ? OFF : ON;
+        if (f == FeatureId.VOICE_LANGUAGE || f == FeatureId.VOICE_SPEAK || f == FeatureId.VOICE_KEY) return VoiceRows.get(c, f);
         if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.on() ? ON : OFF;
         if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return BtAbsVolume.on() ? ON : OFF;
         if (f == FeatureId.SOUND_VOLUME) {
@@ -293,6 +296,7 @@ final class ModuleScreens implements ValueSource {
             return org.lumen.remote.RemotePairing.setAskToReconnect(c, OFF.equals(value))
                     && org.lumen.remote.RemotePairing.askToReconnect(c) == OFF.equals(value);
         }
+        else if (f == FeatureId.VOICE_LANGUAGE || f == FeatureId.VOICE_SPEAK) return VoiceRows.set(c, f, value);   // read back
         else if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.set(ON.equals(value));   // the port, read back
         else if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return BtAbsVolume.set(ON.equals(value));   // stock setBlueToothVolume
         else if (f == FeatureId.NETWORK_HOTSPOT) {                 // stock startTethering / stopTethering, a note at the end

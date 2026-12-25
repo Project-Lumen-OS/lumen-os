@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simplified Chinese translation of res/values/lumen_strings_voice.xml: keep the names and the placeholders. -->
+<resources>
+    <string name="lumen_voice_listening">正在聆听…</string>
+    <string name="lumen_voice_not_heard">没听清</string>
+    <string name="lumen_voice_failed">出了点问题</string>
+    <string name="lumen_voice_no_network">语音识别无法联网</string>
+    <string name="lumen_voice_opening">正在打开 %1$s</string>
+    <string name="lumen_voice_searching">正在搜索“%1$s”</string>
+    <string name="lumen_voice_youtube">正在 YouTube 搜索“%1$s”</string>
+    <string name="lumen_voice_time">现在是 %1$s</string>
+    <string name="lumen_voice_volume">音量 %1$d%%</string>
+    <string name="lumen_voice_muted">已静音</string>
+    <string name="lumen_voice_unmuted">已取消静音</string>
+    <string name="lumen_voice_paused">已暂停</string>
+    <string name="lumen_voice_playing">正在播放</string>
+    <string name="lumen_voice_next">下一个</string>
+    <string name="lumen_voice_previous">上一个</string>
+    <string name="lumen_voice_focus">正在对焦</string>
+    <string name="lumen_voice_keystone">正在校正画面</string>
+    <string name="lumen_voice_hold_hint">按住麦克风键说话</string>
+    <string name="lumen_voice_key_off">设备语音</string>
+    <string name="lumen_voice_key_on">Gemini</string>
+    <string name="lumen_voice_key_hint">粘贴来自 aistudio.google.com 的 Gemini API 密钥。只会把回复文字发送给 Google。留空则使用设备语音。</string>
+    <string name="lumen_voice_key_region">你所在的地区无法使用 Gemini，改用设备语音</string>
+    <string name="lumen_voice_key_quota">今天的 Gemini 额度已用完，改用设备语音</string>
+    <string name="lumen_voice_key_bad">Google 未接受此密钥</string>
+</resources>

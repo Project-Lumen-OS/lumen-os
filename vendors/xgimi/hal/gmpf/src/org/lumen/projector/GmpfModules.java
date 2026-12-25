@@ -68,7 +68,7 @@ final class GmpfModules {
         } catch (Throwable t) { Log.e(TAG, "EarcLink.install", t); }
         try { RemotePairing.install(app, new ProjectorRemoteHost()); } catch (Throwable t) { Log.e(TAG, "RemotePairing.install", t); }
         try { EyeGuard.install(app); } catch (Throwable t) { Log.e(TAG, "EyeGuard.install", t); }
-        try { org.lumen.projector.voice.Assistant.install(app, new org.lumen.projector.voice.AssistantHost()); } catch (Throwable t) { Log.e(TAG, "Assistant.install", t); }
+        try { org.lumen.voice.Assistant.install(app, new org.lumen.projector.voice.AssistantHost()); } catch (Throwable t) { Log.e(TAG, "Assistant.install", t); }
         // ===== Lumen OS 1.0.2: optical zoom, close a session a dead process left open (connect hook) =====
         try { org.lumen.projector.panel.OpticalZoomPanel.install(app); } catch (Throwable t) { Log.e(TAG, "OpticalZoomPanel.install", t); }
         // Lumen OS 1.0.4: the rotation screen closes a session a dead process left open

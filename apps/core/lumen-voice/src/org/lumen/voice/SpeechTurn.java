@@ -1,0 +1,323 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.voice;
+
+import java.util.List;
+
+/**
+ * One turn of speaking to the projector, from the key going down to the text: the rules that everything in Lumen that
+ * listens shares (the assistant of the projector app, the search of Lumen Home). Plain Java over a {@link Recognizer}.
+ * <ul>
+ * <li>The key ends the turn, not silence: a recogniser that gives up while the key is held listens again.</li>
+ * <li>Offline first, then once online: a language without an offline pack may have an online model.</li>
+ * <li>A recogniser without the pack of a language says "nothing heard" at once (Google's on a Z9X, ru-RU, 2026-10-22):
+ *     it is asked which packs it has, and the turn ends with {@link End#LANGUAGE} instead.</li>
+ * <li>What counts is the final text, else the last words shown while speaking.</li>
+ * <li>A turn ends once: with {@link Listener#onText} or {@link Listener#onEnd}, or without a word after {@link #cancel}.</li>
+ * </ul>
+ * One thread for everything (Android: the main one).
+ */
+public final class SpeechTurn {
+    /** Why a turn gave no text. */
+    public enum End {
+        /** Nothing was said, or nothing was understood. */
+        SILENCE,
+        /** The recogniser cannot hear this language now ({@link #pack} says whether a pack can change that). */
+        LANGUAGE,
+        NETWORK,
+        /** The recogniser's process went away; the next turn gets a new one. */
+        GONE,
+        /** The recogniser itself may not listen. */
+        PERMISSION,
+        /** Listening could not start. */
+        START,
+        OTHER
+    }
+
+    /** The offline pack of the turn's language, as the recogniser tells it. */
+    public enum Pack {
+        UNKNOWN,
+        /** There, or not needed: the language has an online model. */
+        READY,
+        /** On its way. */
+        PENDING,
+        /** Not there, and the recogniser offers it. */
+        MISSING,
+        /** The recogniser does not name this language. It may hear it all the same (zh-CN is cmn-Hans-CN to Google). */
+        UNLISTED
+    }
+
+    public interface Listener {
+        /** The microphone is on. */
+        void onListening();
+
+        void onLevel(float rmsDb);
+
+        /** The words so far, while speaking. */
+        void onPartial(String text);
+
+        /** What was said, never empty. The turn is over. */
+        void onText(String text);
+
+        /** The turn is over without a text. */
+        void onEnd(End why);
+    }
+
+    /** The device's recogniser ({@link SystemRecognizer}). It answers through {@link #level}, {@link #partial}, {@link #heard} and {@link #failed}. */
+    public interface Recognizer {
+        /** Starts to listen; {@code silenceMs}: how long a silence ends the speech. A RuntimeException: it cannot. */
+        void listen(String language, boolean offline, int silenceMs);
+
+        /** Enough: the answer to what was said so far. */
+        void stop();
+
+        void cancel();
+
+        /** Lets go of the recogniser; the next {@link #listen} takes a new one. */
+        void close();
+
+        /** Asks which packs there are: {@link SpeechTurn#pack(String, Pack)}, always. */
+        void askPack(String language);
+
+        /** Gets the pack; true when the recogniser's own question about it is on screen now. */
+        boolean getPack(String language);
+    }
+
+    public interface Clock {
+        long now();
+
+        void after(long ms, Runnable r);
+
+        void drop(Runnable r);
+    }
+
+    /**
+     * Push to talk: the key decides when the turn ends, so a silence may last as long as somebody holds a key. No
+     * minimum length is ever asked for: with 300 ms Google's recogniser closed the microphone 0.3 s after opening it.
+     */
+    static final int HELD_SILENCE_MS = 15_000, TAP_SILENCE_MS = 1_500;
+    /** No answer for so long after the key went up: nothing heard. */
+    static final long ANSWER_MS = 7_000;
+    /** A recogniser that gives up sooner than this has not listened: it is not asked again, the reason counts. */
+    static final long QUICK_MS = 1_500;
+    static final long AGAIN_MS = 250, HELD_MAX_MS = 30_000;
+    static final int AGAIN_MAX = 20;
+    /** How long a "nothing heard" at once waits for the answer about the pack. */
+    static final long PACK_ANSWER_MS = 1_500;
+
+    private final Recognizer rec;
+    private final Clock clock;
+    private final Listener listener;
+    private final Runnable again = this::listen, late = () -> end(End.SILENCE), unanswered = this::unanswered;
+
+    private String language = "";
+    private Pack pack = Pack.UNKNOWN;
+    /** The pack was asked for this language; the answer is still on its way. */
+    private boolean asked, asking;
+    /** The language has no offline pack: it is heard online. */
+    private boolean online;
+
+    private boolean on, held, byKey;
+    /** Between two tries of a held key: nothing listens. */
+    private boolean resting;
+    private long downAt, startedAt;
+    private int restarts;
+    private String last;
+    /** The end that waits for the answer about the pack. */
+    private End owed;
+
+    public SpeechTurn(Recognizer rec, Clock clock, Listener listener) {
+        this.rec = rec;
+        this.clock = clock;
+        this.listener = listener;
+    }
+
+    public boolean active() { return on; }
+
+    public Pack pack() { return pack; }
+
+    /** Starts a turn in {@code language} (BCP 47); {@code byKey}: a held key, {@link #release} ends it, else a silence does. */
+    public void start(String language, boolean byKey) {
+        cancel();
+        if (!language.equals(this.language)) {
+            this.language = language;
+            pack = Pack.UNKNOWN;
+            asked = asking = online = false;
+        }
+        on = true;
+        held = this.byKey = byKey;
+        last = null;
+        restarts = 0;
+        downAt = clock.now();
+        if (!asking && (!asked || pack == Pack.MISSING || pack == Pack.PENDING)) {   // once, then until the pack is there
+            asked = asking = true;
+            rec.askPack(language);
+        }
+        if (on) listen();
+        if (on) listener.onListening();
+    }
+
+    private void listen() {
+        resting = false;
+        startedAt = clock.now();
+        try {
+            rec.listen(language, !online, byKey ? HELD_SILENCE_MS : TAP_SILENCE_MS);
+        } catch (RuntimeException e) {
+            rec.close();
+            end(End.START);
+        }
+    }
+
+    /** The key went up: the turn is what was said until now. */
+    public void release() {
+        held = false;
+        if (!on || owed != null) return;
+        if (resting) {
+            end(End.SILENCE);
+            return;
+        }
+        rec.stop();
+        clock.after(ANSWER_MS, late);
+    }
+
+    /** Ends the turn, nobody hears of it. */
+    public void cancel() {
+        if (!on) return;
+        finish();
+        rec.cancel();
+    }
+
+    /** Ends the turn and lets go of the recogniser. */
+    public void close() {
+        cancel();
+        rec.close();
+    }
+
+    /** Gets the pack of the language of the last turn; true when the recogniser's own question about it is on screen now. */
+    public boolean getPack() {
+        asked = false;                                                // the next turn asks again whether it is there
+        return pack != Pack.PENDING && rec.getPack(language);
+    }
+
+    /** The answer about the pack takes too long: this turn ends without it, the next one knows it. */
+    private void unanswered() { end(owed); }
+
+    private void finish() {
+        on = held = resting = false;
+        owed = null;
+        clock.drop(again);
+        clock.drop(late);
+        clock.drop(unanswered);
+    }
+
+    private void end(End why) {
+        if (!on) return;
+        finish();
+        rec.cancel();
+        listener.onEnd(why);
+    }
+
+    // ------------------------------------------------------------------ what the recogniser answers
+
+    void level(float rmsDb) { if (on) listener.onLevel(rmsDb); }
+
+    void partial(String text) {
+        if (!on || blank(text)) return;
+        last = text;
+        listener.onPartial(text);
+    }
+
+    void heard(String text) {
+        if (!on) return;
+        String said = blank(text) ? last : text;
+        if (said == null) {
+            end(End.SILENCE);
+            return;
+        }
+        finish();
+        listener.onText(said);
+    }
+
+    void failed(End why) {
+        if (why == End.GONE) rec.close();
+        if (!on || owed != null) return;
+        long now = clock.now();
+        if (why == End.LANGUAGE && !online) {
+            online = true;
+            listen();
+            return;
+        }
+        boolean atOnce = why == End.SILENCE && now - startedAt <= QUICK_MS;
+        if (asking && (atOnce || why == End.LANGUAGE)) {              // perhaps only the pack is missing: that answer first
+            owed = why;
+            clock.after(PACK_ANSWER_MS, unanswered);
+        } else if (atOnce) {
+            end(pack == Pack.UNLISTED ? End.LANGUAGE : why);
+        } else if (why == End.SILENCE && held && now - downAt < HELD_MAX_MS && ++restarts <= AGAIN_MAX) {
+            resting = true;
+            clock.after(AGAIN_MS, again);
+        } else {
+            end(why);
+        }
+    }
+
+    /** The answer to {@link Recognizer#askPack}. */
+    void pack(String language, Pack p) {
+        if (!asking || !language.equals(this.language)) return;
+        asking = false;
+        if (p == Pack.READY && pack != Pack.READY) online = false;    // the pack came: offline first again
+        pack = p;
+        clock.drop(unanswered);
+        End why = owed;
+        owed = null;
+        if (p == Pack.MISSING || p == Pack.PENDING) end(End.LANGUAGE);
+        else if (why != null) end(p == Pack.UNLISTED ? End.LANGUAGE : why);
+    }
+
+    // ------------------------------------------------------------------ rules of the recogniser's data
+
+    private static boolean blank(String s) { return s == null || s.trim().isEmpty(); }
+
+    /** Google's Assistant app: never the recogniser (it is not in the images, and what it hears goes its own way). */
+    static final String ASSISTANT_APP = "com.google.android.katniss/";
+
+    /**
+     * The recogniser to use, all as package/class: the one the system names, when it is there and not the Assistant,
+     * else the first other one. Null: there is none.
+     */
+    static String recognizer(String named, List<String> installed) {
+        if (named != null && !named.startsWith(ASSISTANT_APP) && installed.contains(named)) return named;
+        for (String s : installed) if (!s.startsWith(ASSISTANT_APP)) return s;
+        return null;
+    }
+
+    /**
+     * The best text of an answer: its result list, else the first text in any other list of it. Google's recogniser
+     * answered with an empty result list while it had found text (a Z9X, 2026-10-22).
+     */
+    static String text(List<String> results, Iterable<?> rest) {
+        String s = first(results);
+        if (s != null) return s;
+        for (Object v : rest) {
+            s = v instanceof List ? first((List<?>) v) : v instanceof String[] ? first(java.util.Arrays.asList((String[]) v)) : null;
+            if (s != null) return s;
+        }
+        return null;
+    }
+
+    private static String first(List<?> l) {
+        if (l != null) for (Object x : l) if (x instanceof String && !blank((String) x)) return (String) x;
+        return null;
+    }
+
+    /** The pack of {@code tag} from the recogniser's lists of languages. */
+    static Pack pack(String tag, List<String> installed, List<String> pending, List<String> online, List<String> offered) {
+        if (has(installed, tag) || has(online, tag)) return Pack.READY;
+        if (has(pending, tag)) return Pack.PENDING;
+        return has(offered, tag) ? Pack.MISSING : Pack.UNLISTED;
+    }
+
+    private static boolean has(List<String> l, String tag) {
+        if (l != null) for (String x : l) if (tag.equalsIgnoreCase(x)) return true;
+        return false;
+    }
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turkish translation of res/values/lumen_strings_voice.xml: keep the names and the placeholders. -->
+<resources>
+    <string name="lumen_voice_listening">Dinliyorum…</string>
+    <string name="lumen_voice_not_heard">Anlayamadım</string>
+    <string name="lumen_voice_failed">Bir şeyler ters gitti</string>
+    <string name="lumen_voice_no_network">Konuşma tanıma için bağlantı yok</string>
+    <string name="lumen_voice_opening">%1$s açılıyor</string>
+    <string name="lumen_voice_searching">«%1$s» aranıyor</string>
+    <string name="lumen_voice_youtube">YouTube’da «%1$s» aranıyor</string>
+    <string name="lumen_voice_time">Saat %1$s</string>
+    <string name="lumen_voice_volume">Ses %1$d %%</string>
+    <string name="lumen_voice_muted">Ses kapalı</string>
+    <string name="lumen_voice_unmuted">Ses açık</string>
+    <string name="lumen_voice_paused">Duraklatıldı</string>
+    <string name="lumen_voice_playing">Oynatılıyor</string>
+    <string name="lumen_voice_next">Sonraki</string>
+    <string name="lumen_voice_previous">Önceki</string>
+    <string name="lumen_voice_focus">Odaklanıyor</string>
+    <string name="lumen_voice_keystone">Görüntü düzeltiliyor</string>
+    <string name="lumen_voice_hold_hint">Mikrofon tuşunu basılı tutup konuşun</string>
+    <string name="lumen_voice_key_off">Cihaz sesi</string>
+    <string name="lumen_voice_key_on">Gemini</string>
+    <string name="lumen_voice_key_hint">aistudio.google.com adresinden bir Gemini API anahtarı yapıştırın. Google’a yalnızca yanıt metni gider. Boş: cihaz sesi.</string>
+    <string name="lumen_voice_key_region">Gemini bölgenizde kullanılamıyor, cihaz sesi konuşuyor</string>
+    <string name="lumen_voice_key_quota">Bugünkü Gemini sınırına ulaşıldı, cihaz sesi konuşuyor</string>
+    <string name="lumen_voice_key_bad">Google bu anahtarı kabul etmedi</string>
+</resources>

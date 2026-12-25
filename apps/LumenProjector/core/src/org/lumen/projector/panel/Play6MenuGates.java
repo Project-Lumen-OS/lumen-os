@@ -158,8 +158,7 @@ public final class Play6MenuGates {
             FeatureId.GAME_MODE, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR,
             FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_LAUNCHER,
             FeatureId.SETTINGS_AMBIENT_SPEAKER,
-            FeatureId.VOICE_LANGUAGE, FeatureId.VOICE_SPEAK,
-            FeatureId.VOICE_KEY, FeatureId.SETTINGS_DIAGNOSTICS, FeatureId.SETTINGS_TEMPERATURE,
+            FeatureId.SETTINGS_DIAGNOSTICS, FeatureId.SETTINGS_TEMPERATURE,
     };
 
     /**

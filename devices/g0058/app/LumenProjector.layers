@@ -64,6 +64,8 @@ module    lumen-hdmi
 module    lumen-source
 file      devices/g0058/source.tsv assets/lumen_source/source.tsv
 module    lumen-menu
+# the voice assistant (apps/core/lumen-voice): the mic key, the capsule, its commands and its rows of the menu
+module    lumen-voice
 # the HDMI-CEC switches of every projector (apps/core/lumen-cec): CecSettings for core cec/CecFrameworkWake (the framework
 # wake switch, the vendor's own wake flag of CecWakeFlag); the Play 6 menu has no HDMI-CEC page (Play6Features)
 module    lumen-cec

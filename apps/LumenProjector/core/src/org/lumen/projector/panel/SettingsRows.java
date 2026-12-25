@@ -10,10 +10,6 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ValueSource;
 import org.lumen.projector.R;
-import org.lumen.projector.voice.Assistant;
-import org.lumen.projector.voice.Speaker;
-import org.lumen.projector.voice.VoiceKeyActivity;
-import org.lumen.projector.voice.VoiceSettings;
 import org.lumen.sensors.DiagPanel;
 
 import java.util.Collections;
@@ -23,16 +19,16 @@ import java.util.function.Consumer;
 
 /**
  * The rows of the old Projector settings page that live in the shared menu now (All settings, General
- * 2026-11-19): the voice assistant, the interface resolution and
- * diagnostics. Pair remote and Remote buttons are module rows of lumen-menu (ModuleScreens) for every model. One class for the Z9X, HB and Play 6 adapters with the page's
+ * 2026-11-19): the interface resolution and diagnostics. Pair remote, Remote buttons and the voice assistant are module
+ * rows of lumen-menu (ModuleScreens). One class for the Z9X, HB and Play 6 adapters with the page's
  * behaviour; what differs per model is its {@link Device}. The power-on melody row is Lumen's own sound now (lumen-menu
  * module row, lumen-audio BootSound): here the unit's stock switch gives its first value and follows every change the
  * user makes, so the stock system obeys the same choice.
  */
 public final class SettingsRows implements ValueSource {
-    public static final Set<FeatureId> FEATURES = Collections.unmodifiableSet(EnumSet.of(FeatureId.VOICE_LANGUAGE, FeatureId.VOICE_SPEAK, FeatureId.VOICE_KEY,
-            FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.SETTINGS_DIAGNOSTICS));
-    private static final String TAG = "SettingsRows", ON = "on";
+    public static final Set<FeatureId> FEATURES = Collections.unmodifiableSet(EnumSet.of(FeatureId.SETTINGS_UI_RESOLUTION,
+            FeatureId.SETTINGS_DIAGNOSTICS));
+    private static final String TAG = "SettingsRows";
 
     /** The per-model part. Callbacks run on the main thread. */
     public interface Device {
@@ -76,29 +72,19 @@ public final class SettingsRows implements ValueSource {
 
     @Override public boolean available(FeatureId f) {
         switch (f) {
-            case VOICE_LANGUAGE: case VOICE_SPEAK: case VOICE_KEY: return Assistant.available(app);
             case SETTINGS_UI_RESOLUTION: return dev.uiResolution();
             case SETTINGS_DIAGNOSTICS: return dev.diagnostics();
             default: return true;
         }
     }
 
-    @Override public void read(MenuState now, MenuState.Builder b) {
-        b.put(FeatureId.VOICE_LANGUAGE, VoiceSettings.languageToken(app));
-        b.on(FeatureId.VOICE_SPEAK, Speaker.speakReplies(app));
-        b.put(FeatureId.VOICE_KEY, VoiceSettings.keyValue(app));
-    }
+    /** These rows open a screen and have no value. */
+    @Override public void read(MenuState now, MenuState.Builder b) { }
 
-    @Override public void set(FeatureId f, String v, Consumer<ProjectorFeatures.Result> cb) {
-        if (f == FeatureId.VOICE_LANGUAGE) Assistant.setLanguage(app, VoiceSettings.tagOf(v));
-        else if (f == FeatureId.VOICE_SPEAK) Speaker.setSpeakReplies(app, ON.equals(v));
-        else { cb.accept(ProjectorFeatures.Result.failed(null)); return; }
-        cb.accept(ProjectorFeatures.Result.done(null));
-    }
+    @Override public void set(FeatureId f, String v, Consumer<ProjectorFeatures.Result> cb) { cb.accept(ProjectorFeatures.Result.failed(null)); }
 
     @Override public boolean open(FeatureId f, Runnable back) {
         switch (f) {
-            case VOICE_KEY: return VoiceKeyActivity.open(app);
             case SETTINGS_UI_RESOLUTION:
                 dev.openUiResolution();
                 return true;
@@ -109,5 +95,4 @@ public final class SettingsRows implements ValueSource {
                 return false;
         }
     }
-
 }

@@ -162,7 +162,7 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED" />
     <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
-    <!-- Lumen OS 1.0.5: the voice assistant (voice/Assistant) asks the speech recogniser, which needs the caller to
+    <!-- Lumen OS 1.0.5: the voice assistant (apps/core/lumen-voice) asks the speech recogniser, which needs the caller to
          hold RECORD_AUDIO; self-granted at the first mic press (GRANT_RUNTIME_PERMISSIONS above) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Lumen OS 1.0: InputDevice.getBluetoothAddress (InputManagerService enforces BLUETOOTH, a normal
@@ -236,7 +236,7 @@
         <!-- The voice key's text field (All settings, General, Voice assistant, VoiceKeyActivity): the menu is an
              overlay and cannot hold a text field with the keyboard. Not exported, no launcher entry. -->
         <activity
-            android:name=".voice.VoiceKeyActivity"
+            android:name="org.lumen.voice.VoiceKeyActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />

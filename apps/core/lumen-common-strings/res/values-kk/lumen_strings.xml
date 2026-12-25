@@ -293,6 +293,7 @@
     <string name="lumen_vertical_angle">Тік бұрыш</string>
     <string name="lumen_voice">Дауыс</string>
     <string name="lumen_voice_assistant">Дауыстық көмекші</string>
+    <string name="lumen_voice_downloading">Сөзді тануға арналған тіл жүктелуде, бір минуттан соң қайталаңыз</string>
     <string name="lumen_volume_leveling">Дыбыс деңгейін теңестіру</string>
     <string name="lumen_white_balance">Ақ түс балансы</string>
     <string name="lumen_yellow">Сары</string>

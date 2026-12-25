@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kazakh translation of res/values/lumen_strings_voice.xml: keep the names and the placeholders. -->
+<resources>
+    <string name="lumen_voice_listening">Тыңдап тұрмын…</string>
+    <string name="lumen_voice_not_heard">Естімедім</string>
+    <string name="lumen_voice_failed">Бірдеңе дұрыс болмады</string>
+    <string name="lumen_voice_no_network">Сөзді тануға байланыс жоқ</string>
+    <string name="lumen_voice_opening">%1$s ашылуда</string>
+    <string name="lumen_voice_searching">«%1$s» ізделуде</string>
+    <string name="lumen_voice_youtube">YouTube-тан «%1$s» ізделуде</string>
+    <string name="lumen_voice_time">Қазір %1$s</string>
+    <string name="lumen_voice_volume">Дыбыс деңгейі %1$d %%</string>
+    <string name="lumen_voice_muted">Дыбыс өшірілді</string>
+    <string name="lumen_voice_unmuted">Дыбыс қосылды</string>
+    <string name="lumen_voice_paused">Үзіліс</string>
+    <string name="lumen_voice_playing">Ойнату</string>
+    <string name="lumen_voice_next">Келесі</string>
+    <string name="lumen_voice_previous">Алдыңғы</string>
+    <string name="lumen_voice_focus">Фокустап жатырмын</string>
+    <string name="lumen_voice_keystone">Суретті түзетіп жатырмын</string>
+    <string name="lumen_voice_hold_hint">Микрофон түймесін басып тұрып сөйлеңіз</string>
+    <string name="lumen_voice_key_off">Құрылғы дауысы</string>
+    <string name="lumen_voice_key_on">Gemini</string>
+    <string name="lumen_voice_key_hint">aistudio.google.com сайтынан Gemini API кілтін қойыңыз. Google-ға тек жауап мәтіні жіберіледі. Бос өріс: құрылғы дауысы.</string>
+    <string name="lumen_voice_key_region">Gemini сіздің аймағыңызда қолжетімсіз, құрылғы дауысы сөйлейді</string>
+    <string name="lumen_voice_key_quota">Gemini бүгінгі лимиті бітті, құрылғы дауысы сөйлейді</string>
+    <string name="lumen_voice_key_bad">Google бұл кілтті қабылдамады</string>
+</resources>

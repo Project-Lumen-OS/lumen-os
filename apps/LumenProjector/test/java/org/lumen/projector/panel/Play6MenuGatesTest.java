@@ -7,7 +7,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
-import org.lumen.menu.GeneralChoices;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
@@ -86,8 +85,6 @@ public final class Play6MenuGatesTest {
             case SOUND_OUTPUT: return true;                     // lumen-audio SoundOutput takes every kind, no wire
             case PROJECTION_MODE: return Placement.of(token) != null;
             case EYE: return "on".equals(token) || "off".equals(token);
-            // the shared settings rows (SettingsRows over Play6SettingsDevice)
-            case VOICE_LANGUAGE: return Arrays.asList(GeneralChoices.VOICE).contains(token);
             default: return false;
         }
     }

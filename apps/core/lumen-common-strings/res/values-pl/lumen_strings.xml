@@ -293,6 +293,7 @@
     <string name="lumen_vertical_angle">Kąt pionowy</string>
     <string name="lumen_voice">Głos</string>
     <string name="lumen_voice_assistant">Asystent głosowy</string>
+    <string name="lumen_voice_downloading">Pobieram język do rozpoznawania mowy, spróbuj za minutę</string>
     <string name="lumen_volume_leveling">Wyrównywanie głośności</string>
     <string name="lumen_white_balance">Balans bieli</string>
     <string name="lumen_yellow">Żółty</string>

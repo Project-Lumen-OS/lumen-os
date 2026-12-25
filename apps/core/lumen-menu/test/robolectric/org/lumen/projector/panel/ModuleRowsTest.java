@@ -30,9 +30,10 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, shadows = NamedResources.class)
 public final class ModuleRowsTest {
-    /** Rows that need something this test's Android does not have: a hotspot, a screensaver, the image's service of the port. */
+    /** Rows that need something this test's Android does not have: a hotspot, a screensaver, the image's service of the port,
+     *  the voice assistant (MenuReadsTest). */
     private static final Set<FeatureId> ELSEWHERE = EnumSet.of(FeatureId.NETWORK_HOTSPOT, FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.SIGNAL_REFRESH,
-            FeatureId.SIGNAL_PIN);
+            FeatureId.SIGNAL_PIN, FeatureId.VOICE_LANGUAGE, FeatureId.VOICE_SPEAK);
 
     private Application app;
     private ModuleScreens rows;

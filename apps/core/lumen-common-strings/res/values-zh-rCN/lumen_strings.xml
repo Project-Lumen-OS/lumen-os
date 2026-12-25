@@ -293,6 +293,7 @@
     <string name="lumen_vertical_angle">俯仰角度</string>
     <string name="lumen_voice">人声</string>
     <string name="lumen_voice_assistant">语音助手</string>
+    <string name="lumen_voice_downloading">正在下载语音识别所需的语言，请一分钟后再试</string>
     <string name="lumen_volume_leveling">音量平衡</string>
     <string name="lumen_white_balance">白平衡</string>
     <string name="lumen_yellow">黄色</string>

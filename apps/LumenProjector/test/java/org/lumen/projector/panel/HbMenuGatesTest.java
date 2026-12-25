@@ -6,7 +6,6 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import org.junit.jupiter.api.Test;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
-import org.lumen.menu.GeneralChoices;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
 import org.lumen.projector.picture.ModelTables;
@@ -42,8 +41,6 @@ public final class HbMenuGatesTest {
     /** CHOICE rows whose options are the model's own table (PictureModes, ModelPictureModesTest). */
     private static final Set<FeatureId> MODEL = Set.of(FeatureId.PICTURE_MODE, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_COLOR_TEMP);
 
-    /** CHOICE rows of the shared settings rows (SettingsRows), checked against GeneralChoices instead of a gates table. */
-    private static final Set<FeatureId> GENERAL = java.util.Collections.singleton(FeatureId.VOICE_LANGUAGE);
     /** CHOICE rows of lumen-audio's SoundOutput: their tokens are lumen-menu's OutputRows. */
     private static final Set<FeatureId> SOUND = Set.of(FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT);
 
@@ -161,13 +158,11 @@ public final class HbMenuGatesTest {
             eq("tokens of " + t.feature, p.options(t.feature), new ArrayList<>(t.wire.keySet()));
             for (String tok : t.wire.keySet()) eq("round trip " + t.feature + " " + tok, tok, t.token(t.wire(tok)));
         }
-        eq("speech language: the tokens VoiceSettings writes (GeneralChoices.VOICE)", Arrays.asList(GeneralChoices.VOICE),
-                p.options(FeatureId.VOICE_LANGUAGE));
         eq("senior colour: the shared rule's tokens (ElderColorRule)", java.util.Arrays.asList(org.lumen.menu.ElderColorRule.TOKENS),
                 p.options(FeatureId.EYE_ELDER_COLOR));
         for (FeatureId f : p.features()) {
             if (f.kind == FeatureKind.CHOICE && f != FeatureId.EYE && f != FeatureId.EYE_ELDER_COLOR && !f.own()
-                    && !GENERAL.contains(f) && !MODEL.contains(f) && !SOUND.contains(f)) {
+                    && !MODEL.contains(f) && !SOUND.contains(f)) {
                 check("table for choice " + f, HbMenuGates.table(f) != null);
             }
         }

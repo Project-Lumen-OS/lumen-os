@@ -67,7 +67,6 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
             FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_CEC,
             FeatureId.SETTINGS_RECENTS, FeatureId.SETTINGS_LAUNCHER, FeatureId.LAMP_OFF,
             FeatureId.POWER_ON_AC,
-            FeatureId.VOICE_LANGUAGE, FeatureId.VOICE_SPEAK, FeatureId.VOICE_KEY,
             FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.SETTINGS_DIAGNOSTICS,
             FeatureId.SETTINGS_TEMPERATURE)));
 
@@ -80,7 +79,7 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
     private final Z9xGameRows game;
     /** The sections a write or an action goes to; each answers false for a feature that is not its own. */
     private final Z9xRows[] sections;
-    /** The rows of the old Projector settings page (power-on, voice, resolution, statistics, diagnostics). */
+    /** The rows of the old Projector settings page (power-on, resolution, diagnostics). */
     private final SettingsRows rows;
 
     public HidlFeatures(Context c) {

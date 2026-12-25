@@ -293,6 +293,7 @@
     <string name="lumen_vertical_angle">Dikey açı</string>
     <string name="lumen_voice">Konuşma</string>
     <string name="lumen_voice_assistant">Sesli asistan</string>
+    <string name="lumen_voice_downloading">Konuşma tanıma için dil indiriliyor, bir dakika sonra tekrar deneyin</string>
     <string name="lumen_volume_leveling">Ses seviyesi dengeleme</string>
     <string name="lumen_white_balance">Beyaz dengesi</string>
     <string name="lumen_yellow">Sarı</string>

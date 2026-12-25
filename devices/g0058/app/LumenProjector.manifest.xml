@@ -330,7 +330,7 @@
         <!-- The voice key's text field (All settings, General, Voice assistant, VoiceKeyActivity): the menu is an
              overlay and cannot hold a text field with the keyboard. Not exported, no launcher entry. -->
         <activity
-            android:name=".voice.VoiceKeyActivity"
+            android:name="org.lumen.voice.VoiceKeyActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />

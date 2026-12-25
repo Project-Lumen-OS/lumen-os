@@ -293,6 +293,7 @@
     <string name="lumen_vertical_angle">수직 각도</string>
     <string name="lumen_voice">음성</string>
     <string name="lumen_voice_assistant">음성 어시스턴트</string>
+    <string name="lumen_voice_downloading">음성 인식 언어를 내려받는 중이에요. 1분 후에 다시 시도해 주세요</string>
     <string name="lumen_volume_leveling">볼륨 평준화</string>
     <string name="lumen_white_balance">화이트 밸런스</string>
     <string name="lumen_yellow">노랑</string>

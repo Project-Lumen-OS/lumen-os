@@ -84,9 +84,6 @@ public final class HbMenuGates {
             {FeatureId.SETTINGS_RECENTS, null},
             {FeatureId.SETTINGS_LAUNCHER, null},
             {FeatureId.POWER_ON_AC, null},
-            {FeatureId.VOICE_LANGUAGE, null},
-            {FeatureId.VOICE_SPEAK, null},
-            {FeatureId.VOICE_KEY, null},
             {FeatureId.SETTINGS_UI_RESOLUTION, "UI_RESOLUTION"},
             {FeatureId.SETTINGS_DIAGNOSTICS, null},
     };

@@ -83,7 +83,7 @@ Layout	support/apps/LumenInfo:notif_layout support/apps/LumenInfo:o_layout	not i
 Left	apps/core/lumen-gamemenu:lumen_gm_fps_1 apps/core/lumen-menu:lumen_m_menu_left apps/keyboard:keyboardview_keycode_left	not in all 17 locales: apps/keyboard:keyboardview_keycode_left(14); translations differ: fr it pl pt pt-rBR tr
 Licenses	apps/core/lumen-common-strings:lumen_licenses apps/live-installer:about_lic_title	in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:about_lic_title(1)
 Limited	apps/core/lumen-common-strings:lumen_limited apps/core/lumen-signal:lumen_signal_range_limited	not in all 17 locales: apps/core/lumen-signal:lumen_signal_range_limited(1)
-Listening…	apps/LumenProjector/core:voice_listening apps/home:voice_listening	translations differ: ar it ko zh-rTW
+Listening…	apps/core/lumen-voice:lumen_voice_listening apps/home:voice_listening	translations differ: ar it ko zh-rTW
 Low	apps/LumenProjector/core:dream_light_low apps/core/lumen-common-strings:lumen_low apps/core/lumen-common-strings:lumen_low_2	translations differ: be fr it ja pl pt pt-rBR ru uk
 Lumen Keyboard	apps/keyboard:ime_name apps/keyboard:ime_service_name	same translations
 Lumen OS %1$s	apps/core/lumen-updater:status_version apps/live-installer:about_version	built without a recipe: apps/core/lumen-updater; in an app with English and Russian only: apps/live-installer; not in all 17 locales: apps/live-installer:about_version(1)
@@ -97,7 +97,7 @@ Name	apps/core/lumen-menu:lumen_qpd_mirror_name apps/files:files_d_name apps/fil
 Native	apps/LumenProjector/core:pro_cs_native apps/core/lumen-gamemenu:lumen_gm_cs_0 apps/core/lumen-menu:lumen_m_gamut_native support/apps/LumenInfo:v_native	not in all 17 locales: support/apps/LumenInfo:v_native(1); translations differ: ar be es it kk pt pt-rBR ru tr uk zh-rCN zh-rTW
 New	apps/core/lumen-menu:lumen_qe_new apps/files:usb_new	translations differ: be es it ja ko pl uk zh-rCN zh-rTW
 New folder	apps/files:files_new_folder apps/home:folder_new	translations differ: es
-Next	apps/LumenProjector/core:voice_next apps/keyboard:label_next_key	not in all 17 locales: apps/keyboard:label_next_key(14)
+Next	apps/core/lumen-voice:lumen_voice_next apps/keyboard:label_next_key	not in all 17 locales: apps/keyboard:label_next_key(14)
 No signal	apps/core/lumen-common-strings:lumen_no_signal apps/core/lumen-signal:lumen_signal_no_signal apps/tvinput:status_no_signal	not in all 17 locales: apps/core/lumen-signal:lumen_signal_no_signal(1)
 Not available in 3D	apps/LumenProjector/core:panel_ultra120_3d apps/core/lumen-menu:lumen_m_original_3d	translations differ: be fr ko tr
 Not available in this picture mode	apps/LumenProjector/host/activity:iris_not_picture_mode apps/core/lumen-menu:lumen_m_elder_mode_lock	translations differ: be fr ja kk ko zh-rCN zh-rTW
@@ -116,7 +116,7 @@ Pair the remote	apps/LumenProjector/host/activity:row_remote apps/core/lumen-men
 Parental controls	apps/core/lumen-menu:lumen_m_parental apps/core/lumen-parental:lumen_lp_title	pt and pt-rBR differ
 Passthrough	apps/core/lumen-common-strings:lumen_passthrough apps/core/lumen-signal:lumen_signal_fmt_pass	not in all 17 locales: apps/core/lumen-signal:lumen_signal_fmt_pass(1)
 Password	apps/core/lumen-menu:lumen_m_hotspot_password apps/files:net_password apps/setup:net_password_hint	pt and pt-rBR differ; translations differ: pt
-Paused	apps/LumenProjector/core:voice_paused apps/core/lumen-updater:dl_paused	built without a recipe: apps/core/lumen-updater; translations differ: ar de es fr it ja kk ko pl pt pt-rBR
+Paused	apps/core/lumen-updater:dl_paused apps/core/lumen-voice:lumen_voice_paused	built without a recipe: apps/core/lumen-updater; translations differ: ar de es fr it ja kk ko pl pt pt-rBR
 Peace of mind mode	apps/LumenProjector/host/activity:eye_mode_full apps/LumenProjector/host/activity:eye_on_full apps/core/lumen-menu:lumen_m_eye_rest	pt and pt-rBR differ
 Performance	apps/core/lumen-common-strings:lumen_performance apps/core/lumen-common-strings:lumen_performance_2	translations differ: ru
 Picture	apps/core/lumen-common-strings:lumen_picture apps/core/lumen-gamemenu:lumen_gm_group_picture apps/core/lumen-menu:lumen_m_hdr_image	translations differ: be ja kk ko ru zh-rCN zh-rTW

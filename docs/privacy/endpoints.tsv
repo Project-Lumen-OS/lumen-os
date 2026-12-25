@@ -48,8 +48,8 @@ api.unsplash.com	-	out	third	the Gallery screensaver, only in builds with an Uns
 images.unsplash.com	-	out	third	as api.unsplash.com	the photos	nothing but the request (GET)	apps/home photos/Unsplash
 avatars.mds.yandex.net	-	out	third	Home's cards of other apps' content (the app names the picture)	a picture another app gave Home, at the card's size	nothing but the request (GET)	apps/home img/ArtUrl
 xyz.svc.cdn.yandex.net	-	out	third	as avatars.mds.yandex.net	as avatars.mds.yandex.net	nothing but the request (GET)	apps/home img/ArtUrl
-generativelanguage.googleapis.com	-	out	third	the assistant's voice, only with the user's own Gemini key (Projector settings > Assistant)	a natural voice for the assistant's reply	the reply text the projector chose ("Opening YouTube") and the user's key; never the user's words	apps/LumenProjector/core voice/Speaker
-www.youtube.com	-	out	third	the user's voice command to search YouTube	opens the YouTube search	the search words	apps/LumenProjector/core voice/Assistant, apps/home assets/watch/apps.tsv
+generativelanguage.googleapis.com	-	out	third	the assistant's voice, only with the user's own Gemini key (Projector settings > Assistant)	a natural voice for the assistant's reply	the reply text the projector chose ("Opening YouTube") and the user's key; never the user's words	apps/core/lumen-voice Speaker
+www.youtube.com	-	out	third	the user's voice command to search YouTube	opens the YouTube search	the search words	apps/core/lumen-voice Assistant, apps/home assets/watch/apps.tsv
 # Addresses in texts only (never contacted by a projector)
 product-library.static.xgimi.com	-	ref	vendor	none	the official XGIMI firmware files: a link and QR code on Back to the XGIMI system, the model data of the catalogs	never contacted by a projector (the user downloads the file on a computer)	apps/core/lumen-about RestoreCatalog, devices/*/model.toml
 www.google.com	-	ref	third	none	the link of Google's page for uncertified devices, shown in setup	never contacted	apps/setup GoogleStep

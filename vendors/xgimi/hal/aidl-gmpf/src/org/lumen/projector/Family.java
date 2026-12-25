@@ -481,6 +481,11 @@ public final class Family {
         Hal.requestKeystone(c, false);
     }
 
+    /** KeyReceiver: the mic key is the voice assistant's (lumen-voice). */
+    static void micKey(Context c, android.view.KeyEvent ev, boolean beganAsleep, boolean setupDone) {
+        org.lumen.voice.MicKey.key(c, ev, beganAsleep, setupDone);
+    }
+
     // ---- HalController
     /** HalController: what this family's vendor expects at power-on. */
     static Handshake handshake(HalController hc) {

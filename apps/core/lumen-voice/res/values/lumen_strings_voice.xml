@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The voice assistant (apps/core/lumen-voice): what it shows and says. English base. The language pack's text is
+     lumen_voice_downloading of lumen-common-strings (the search of Lumen Home shows it too). -->
+<resources>
+    <string name="lumen_voice_listening">Listening…</string>
+    <string name="lumen_voice_not_heard">I didn\'t catch that</string>
+    <string name="lumen_voice_failed">Something went wrong</string>
+    <string name="lumen_voice_no_network">No connection for speech recognition</string>
+    <string name="lumen_voice_opening">Opening %1$s</string>
+    <string name="lumen_voice_searching">Searching for “%1$s”</string>
+    <string name="lumen_voice_youtube">Searching YouTube for “%1$s”</string>
+    <string name="lumen_voice_time">It\'s %1$s</string>
+    <string name="lumen_voice_volume">Volume %1$d%%</string>
+    <string name="lumen_voice_muted">Sound off</string>
+    <string name="lumen_voice_unmuted">Sound on</string>
+    <string name="lumen_voice_paused">Paused</string>
+    <string name="lumen_voice_playing">Playing</string>
+    <string name="lumen_voice_next">Next</string>
+    <string name="lumen_voice_previous">Previous</string>
+    <string name="lumen_voice_focus">Focusing</string>
+    <string name="lumen_voice_keystone">Correcting the picture</string>
+    <string name="lumen_voice_hold_hint">Hold the mic button and speak</string>
+    <string name="lumen_voice_key_off">Device voice</string>
+    <string name="lumen_voice_key_on">Gemini</string>
+    <string name="lumen_voice_key_hint">Paste a Gemini API key from aistudio.google.com. Only the reply text is sent to Google. Leave it empty for the device voice.</string>
+    <string name="lumen_voice_key_region">Gemini is not available in your region, the device voice speaks</string>
+    <string name="lumen_voice_key_quota">The Gemini limit for today is reached, the device voice speaks</string>
+    <string name="lumen_voice_key_bad">Google did not accept this key</string>
+</resources>

@@ -292,11 +292,11 @@ public enum FeatureId {
     /** the stock power-on melody (IGmpf 420 / 419 on Z9X, HB and Play 6), from the old Projector settings page */
     POWER_ON_MUSIC("power.on_music", FeatureKind.TOGGLE, Trait.OWN),
     /** the voice assistant's speech language (mic key), only where a speech recogniser exists; options system, ru, en ... */
-    VOICE_LANGUAGE("voice.language", FeatureKind.CHOICE),
+    VOICE_LANGUAGE("voice.language", FeatureKind.CHOICE, Trait.OWN),
     /** the voice assistant speaks its answers */
-    VOICE_SPEAK("voice.speak", FeatureKind.TOGGLE),
+    VOICE_SPEAK("voice.speak", FeatureKind.TOGGLE, Trait.OWN),
     /** the optional voice key of the assistant: a text field on its own small screen */
-    VOICE_KEY("voice.key", FeatureKind.SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
+    VOICE_KEY("voice.key", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** the interface resolution chooser (4K / 1080p, display.UiResolution), only where the image allows it */
     SETTINGS_UI_RESOLUTION("settings.ui_resolution", FeatureKind.SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** the anonymous statistics switch (rules 2.19: the only one), hidden where nobody owns it on this unit */

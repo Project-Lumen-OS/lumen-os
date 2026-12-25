@@ -281,6 +281,33 @@ public final class MenuReadsTest {
         assertThat(told).containsExactly("settings.no_contact=on", "settings.no_contact=off").inOrder();
     }
 
+    /** The voice assistant keeps its rows itself: they are there while it is, and none of their writes is one to the device. */
+    @Test
+    public void theRowsOfTheVoiceAreTheAssistants() throws Exception {
+        assertThat(ModuleScreens.available(app, FeatureId.VOICE_SPEAK)).isFalse();
+        List<String> kept = new ArrayList<>();
+        VoiceRows.install(new VoiceRows.Owner() {
+            @Override public boolean available(android.content.Context c) { return true; }
+            @Override public String get(android.content.Context c, FeatureId f) { return kept.isEmpty() ? "on" : "off"; }
+            @Override public boolean set(android.content.Context c, FeatureId f, String value) { return kept.add(f.id + "=" + value); }
+            @Override public boolean openKey(android.content.Context c) { return false; }
+        });
+        try {
+            MenuController m = menu("\"off\", \"on\"", false, ", \"voice.speak\": {}");
+            m.show(MenuRequest.ROW + FeatureId.VOICE_SPEAK.id);
+            device.answerAll(state("standard", "off"));
+            ToggleRow row = null;
+            for (ToggleRow r : rows(ToggleRow.class)) if (FeatureId.VOICE_SPEAK.id.equals(r.key())) row = r;
+            assertThat(row).isNotNull();
+            PageAccess.activate(row);
+            assertThat(kept).containsExactly("voice.speak=off");
+            assertThat(told).containsExactly("voice.speak=off");
+            assertThat(device.writes).isEmpty();
+        } finally {
+            VoiceRows.install(null);
+        }
+    }
+
     /**
      * Lumen Core from the Store in an image from before the common choice: no switch for no contact, which the Store and
      * the updater there would not obey, and the statistics row shows an updater that pings and tells it the user's no.

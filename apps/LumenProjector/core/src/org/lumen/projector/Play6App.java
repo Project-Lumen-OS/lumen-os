@@ -115,6 +115,8 @@ public final class Play6App {
             Hal.worker().post(() -> step("provisioning", () -> provisionIfNoSetup(app)));
             // the power key, the sleep timer, the wake curtain and the screen hooks: no HAL call
             Ui.main().post(() -> Play6Sleep.install(app));
+            // the mic key and the voice assistant: no HAL, no prefs, so the key opens the search before the gate too
+            step("Assistant.install", () -> org.lumen.voice.Assistant.install(app, new org.lumen.projector.voice.AssistantHost()));
             Hal.worker().post(() -> gateTick(app));
             // the stock phone app's remote (apps/core/lumen-control: discovery, connect, commands on the LAN):
             // its own thread, no HAL, here and not in App.java, which keeps the one Play6App line (check K)
@@ -203,7 +205,6 @@ public final class Play6App {
             @Override public long reapplyAfterMs() { return 30_000; }
         }));
         step("EyeGuard.install", () -> org.lumen.projector.eye.EyeGuard.install(app));
-        step("Assistant.install", () -> org.lumen.projector.voice.Assistant.install(app, new org.lumen.projector.voice.AssistantHost()));
         // connected hook + SCREEN_ON hook (no HAL call here): IGmpf 698 follows tvinput's HDMI sessions (t14)
         step("Play6Hdmi.install", () -> org.lumen.projector.source.Play6Hdmi.install(app));
         step("picture modes", () -> PictureModes.load(() -> app.getAssets().open(PictureModes.ASSET)));

@@ -5,7 +5,6 @@ import android.app.DreamManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
@@ -57,10 +56,8 @@ import org.lumen.projector.ui.OverlayHost;
  *  - KEYSTONE/LENS (KEYCODE_TV_NETWORK): UP -> QuickPanel.show(the Keystone page) as a remote key's place
  *    (MenuRequest.key: BACK on that page closes the menu at once, as stock).
  *
- * Lumen OS 1.0 (Google Assistant removed): the mic key (KEYCODE_SEARCH) opens Lumen Home
- * search. DOWN (after setup, display on): VOICE_SEARCH with held=true (push-to-talk); UP: MIC_UP.
- * A press that began with the display off wakes and opens search without voice (the first syllables
- * would be lost); in lamp standby PowerUi does the same.
+ * The mic key (KEYCODE_SEARCH) is the voice assistant's (apps/core/lumen-voice MicKey: setup, sleep, the assistant or
+ * Lumen Home's search); in lamp standby PowerUi opens the search without voice.
  */
 public final class KeyReceiver extends BroadcastReceiver {
     private static final String TAG = Family.TAG_PREFIX + "Keys";
@@ -69,8 +66,6 @@ public final class KeyReceiver extends BroadcastReceiver {
 
     /** The gear key's press (short = quick menu, held = the long action), the rule every projector app shares. */
     private static final GearPress GEAR = new GearPress();
-    /** Mic press that started voice search (its UP sends MIC_UP); main thread only. */
-    private static long sMicDownTime = -1;
 
     @Override
     public void onReceive(Context ctx, Intent intent) {
@@ -156,7 +151,8 @@ public final class KeyReceiver extends BroadcastReceiver {
         if (org.lumen.remote.keys.KeyBind.onGlobalKey(ctx, ev, isSetupComplete(ctx))) return;
 
         if (code == Z9xKeys.VOICE) {
-            handleMic(ctx, intent, ev);                              // push-to-talk: DOWN starts, UP stops
+            // push-to-talk: DOWN starts, UP stops (lumen-voice MicKey, where the family has a voice assistant)
+            Family.micKey(ctx, ev, intent.getBooleanExtra(EXTRA_BEGAN_FROM_NON_INTERACTIVE, false), isSetupComplete(ctx));
             return;
         }
         if (code == Z9xKeys.AUTOFOCUS) {
@@ -267,56 +263,6 @@ public final class KeyReceiver extends BroadcastReceiver {
         Log.i(TAG, "setup not complete: " + what + " key ignored");
         Ui.toast(ctx, R.string.toast_setup_running);
         return false;
-    }
-
-    /**
-     * Mic key. DOWN (repeat 0): setup gate; display off or the press began non-interactive ->
-     * wake and keyboard search; else voice search (Lumen Home starts listening while the key is held).
-     * UP of that press: MIC_UP. Never SearchManager.launchAssist (Katniss is gone; the ASSIST role is
-     * ours = Recents).
-     */
-    /** The current mic press went to the voice assistant (not to Lumen Home search). Main thread. */
-    private static boolean sMicAssistant;
-
-    private static void handleMic(Context ctx, Intent intent, KeyEvent ev) {
-        int action = ev.getAction();
-        if (action == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0) {
-            sMicDownTime = -1;
-            if (!isSetupComplete(ctx)) {
-                Log.i(TAG, "setup not complete: mic key ignored");
-                return;
-            }
-            PowerManager pm = ctx.getSystemService(PowerManager.class);
-            boolean asleep = pm != null && !pm.isInteractive();
-            if (asleep || intent.getBooleanExtra(EXTRA_BEGAN_FROM_NON_INTERACTIVE, false)) {
-                if (asleep) {
-                    try {
-                        pm.wakeUp(SystemClock.uptimeMillis(), PowerManager.WAKE_REASON_WAKE_KEY, Family.THREAD_PREFIX + ":mic");
-                    } catch (Throwable t) {
-                        Log.w(TAG, "wakeUp: " + t);
-                    }
-                }
-                Log.i(TAG, "mic key from sleep: search without voice");
-                org.lumen.projector.home.HomeSearch.open(ctx, false, "mic from sleep");
-                return;
-            }
-            Log.i(TAG, "mic down t=" + ev.getDownTime());
-            // Lumen OS 1.0.5: the voice assistant (overlay over any app) where a speech recogniser exists; else
-            // Lumen Home's search as before
-            if (org.lumen.projector.voice.Assistant.micDown(ctx)) {
-                sMicAssistant = true;
-                sMicDownTime = ev.getDownTime();
-                return;
-            }
-            sMicAssistant = false;
-            if (org.lumen.projector.home.HomeSearch.open(ctx, true, "mic down")) sMicDownTime = ev.getDownTime();
-            return;
-        }
-        if (action == KeyEvent.ACTION_UP && ev.getDownTime() == sMicDownTime) {
-            sMicDownTime = -1;
-            if (sMicAssistant) org.lumen.projector.voice.Assistant.micUp(ctx);
-            else org.lumen.projector.home.HomeSearch.micUp(ctx);
-        }
     }
 
     /** Screensaver (Ambient mode) only if enabled and not already dreaming: never risk a nap -> sleep. */

@@ -48,15 +48,6 @@ src/org/lumen/projector/ui/SliderRow.java
 src/org/lumen/projector/ui/TextRow.java
 src/org/lumen/projector/ui/Theme.java
 src/org/lumen/projector/ui/ToggleRow.java
-src/org/lumen/projector/voice/AppMatcher.java
-src/org/lumen/projector/voice/Assistant.java
-src/org/lumen/projector/voice/Chime.java
-src/org/lumen/projector/voice/CommandKind.java
-src/org/lumen/projector/voice/Commands.java
-src/org/lumen/projector/voice/OrbView.java
-src/org/lumen/projector/voice/Speaker.java
-src/org/lumen/projector/voice/VoiceKeyActivity.java
-src/org/lumen/projector/voice/VoiceSettings.java
 res/drawable/brand_banner_projector.xml
 res/drawable/brand_icon_projector.xml
 res/values-ar/strings.xml
@@ -72,7 +63,6 @@ res/values-ar/strings_pro.xml
 res/values-ar/strings_recents.xml
 res/values-ar/strings_sound.xml
 res/values-ar/strings_str.xml
-res/values-ar/strings_voice.xml
 res/values-be/strings.xml
 res/values-be/strings_ak.xml
 res/values-be/strings_display.xml
@@ -86,7 +76,6 @@ res/values-be/strings_pro.xml
 res/values-be/strings_recents.xml
 res/values-be/strings_sound.xml
 res/values-be/strings_str.xml
-res/values-be/strings_voice.xml
 res/values-de/strings.xml
 res/values-de/strings_ak.xml
 res/values-de/strings_display.xml
@@ -100,7 +89,6 @@ res/values-de/strings_pro.xml
 res/values-de/strings_recents.xml
 res/values-de/strings_sound.xml
 res/values-de/strings_str.xml
-res/values-de/strings_voice.xml
 res/values-es/strings.xml
 res/values-es/strings_ak.xml
 res/values-es/strings_display.xml
@@ -114,7 +102,6 @@ res/values-es/strings_pro.xml
 res/values-es/strings_recents.xml
 res/values-es/strings_sound.xml
 res/values-es/strings_str.xml
-res/values-es/strings_voice.xml
 res/values-fr/strings.xml
 res/values-fr/strings_ak.xml
 res/values-fr/strings_display.xml
@@ -128,7 +115,6 @@ res/values-fr/strings_pro.xml
 res/values-fr/strings_recents.xml
 res/values-fr/strings_sound.xml
 res/values-fr/strings_str.xml
-res/values-fr/strings_voice.xml
 res/values-it/strings.xml
 res/values-it/strings_ak.xml
 res/values-it/strings_display.xml
@@ -142,7 +128,6 @@ res/values-it/strings_pro.xml
 res/values-it/strings_recents.xml
 res/values-it/strings_sound.xml
 res/values-it/strings_str.xml
-res/values-it/strings_voice.xml
 res/values-ja/strings.xml
 res/values-ja/strings_ak.xml
 res/values-ja/strings_display.xml
@@ -156,7 +141,6 @@ res/values-ja/strings_pro.xml
 res/values-ja/strings_recents.xml
 res/values-ja/strings_sound.xml
 res/values-ja/strings_str.xml
-res/values-ja/strings_voice.xml
 res/values-kk/strings.xml
 res/values-kk/strings_ak.xml
 res/values-kk/strings_display.xml
@@ -170,7 +154,6 @@ res/values-kk/strings_pro.xml
 res/values-kk/strings_recents.xml
 res/values-kk/strings_sound.xml
 res/values-kk/strings_str.xml
-res/values-kk/strings_voice.xml
 res/values-ko/strings.xml
 res/values-ko/strings_ak.xml
 res/values-ko/strings_display.xml
@@ -184,7 +167,6 @@ res/values-ko/strings_pro.xml
 res/values-ko/strings_recents.xml
 res/values-ko/strings_sound.xml
 res/values-ko/strings_str.xml
-res/values-ko/strings_voice.xml
 res/values-pl/strings.xml
 res/values-pl/strings_ak.xml
 res/values-pl/strings_display.xml
@@ -198,7 +180,6 @@ res/values-pl/strings_pro.xml
 res/values-pl/strings_recents.xml
 res/values-pl/strings_sound.xml
 res/values-pl/strings_str.xml
-res/values-pl/strings_voice.xml
 res/values-pt-rBR/strings.xml
 res/values-pt-rBR/strings_ak.xml
 res/values-pt-rBR/strings_display.xml
@@ -212,7 +193,6 @@ res/values-pt-rBR/strings_pro.xml
 res/values-pt-rBR/strings_recents.xml
 res/values-pt-rBR/strings_sound.xml
 res/values-pt-rBR/strings_str.xml
-res/values-pt-rBR/strings_voice.xml
 res/values-pt/strings.xml
 res/values-pt/strings_ak.xml
 res/values-pt/strings_display.xml
@@ -226,7 +206,6 @@ res/values-pt/strings_pro.xml
 res/values-pt/strings_recents.xml
 res/values-pt/strings_sound.xml
 res/values-pt/strings_str.xml
-res/values-pt/strings_voice.xml
 res/values-ru/strings.xml
 res/values-ru/strings_ak.xml
 res/values-ru/strings_display.xml
@@ -240,7 +219,6 @@ res/values-ru/strings_pro.xml
 res/values-ru/strings_recents.xml
 res/values-ru/strings_sound.xml
 res/values-ru/strings_str.xml
-res/values-ru/strings_voice.xml
 res/values-tr/strings.xml
 res/values-tr/strings_ak.xml
 res/values-tr/strings_display.xml
@@ -254,7 +232,6 @@ res/values-tr/strings_pro.xml
 res/values-tr/strings_recents.xml
 res/values-tr/strings_sound.xml
 res/values-tr/strings_str.xml
-res/values-tr/strings_voice.xml
 res/values-uk/strings.xml
 res/values-uk/strings_ak.xml
 res/values-uk/strings_display.xml
@@ -268,7 +245,6 @@ res/values-uk/strings_pro.xml
 res/values-uk/strings_recents.xml
 res/values-uk/strings_sound.xml
 res/values-uk/strings_str.xml
-res/values-uk/strings_voice.xml
 res/values-zh-rCN/strings.xml
 res/values-zh-rCN/strings_ak.xml
 res/values-zh-rCN/strings_display.xml
@@ -282,7 +258,6 @@ res/values-zh-rCN/strings_pro.xml
 res/values-zh-rCN/strings_recents.xml
 res/values-zh-rCN/strings_sound.xml
 res/values-zh-rCN/strings_str.xml
-res/values-zh-rCN/strings_voice.xml
 res/values-zh-rTW/strings.xml
 res/values-zh-rTW/strings_ak.xml
 res/values-zh-rTW/strings_display.xml
@@ -296,7 +271,6 @@ res/values-zh-rTW/strings_pro.xml
 res/values-zh-rTW/strings_recents.xml
 res/values-zh-rTW/strings_sound.xml
 res/values-zh-rTW/strings_str.xml
-res/values-zh-rTW/strings_voice.xml
 res/values/strings.xml
 res/values/strings_ak.xml
 res/values/strings_display.xml
@@ -311,6 +285,5 @@ res/values/strings_recents.xml
 res/values/strings_sound.xml
 res/values/strings_stock.xml
 res/values/strings_str.xml
-res/values/strings_voice.xml
 res/values/themes.xml
 res/xml/dream_clock.xml

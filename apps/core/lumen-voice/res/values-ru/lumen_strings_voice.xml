@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Russian translation of res/values/lumen_strings_voice.xml: keep the names and the placeholders. -->
+<resources>
+    <string name="lumen_voice_listening">Слушаю…</string>
+    <string name="lumen_voice_not_heard">Не расслышал</string>
+    <string name="lumen_voice_failed">Что-то пошло не так</string>
+    <string name="lumen_voice_no_network">Нет связи для распознавания речи</string>
+    <string name="lumen_voice_opening">Открываю %1$s</string>
+    <string name="lumen_voice_searching">Ищу «%1$s»</string>
+    <string name="lumen_voice_youtube">Ищу на YouTube «%1$s»</string>
+    <string name="lumen_voice_time">Сейчас %1$s</string>
+    <string name="lumen_voice_volume">Громкость %1$d %%</string>
+    <string name="lumen_voice_muted">Звук выключен</string>
+    <string name="lumen_voice_unmuted">Звук включён</string>
+    <string name="lumen_voice_paused">Пауза</string>
+    <string name="lumen_voice_playing">Воспроизведение</string>
+    <string name="lumen_voice_next">Дальше</string>
+    <string name="lumen_voice_previous">Назад</string>
+    <string name="lumen_voice_focus">Фокусирую</string>
+    <string name="lumen_voice_keystone">Выравниваю картинку</string>
+    <string name="lumen_voice_hold_hint">Зажмите кнопку микрофона и говорите</string>
+    <string name="lumen_voice_key_off">Голос устройства</string>
+    <string name="lumen_voice_key_on">Gemini</string>
+    <string name="lumen_voice_key_hint">Вставьте ключ Gemini API с сайта aistudio.google.com. В Google уходит только текст ответа. Пустое поле: голос устройства.</string>
+    <string name="lumen_voice_key_region">Gemini недоступен в вашем регионе, говорит голос устройства</string>
+    <string name="lumen_voice_key_quota">Лимит Gemini на сегодня исчерпан, говорит голос устройства</string>
+    <string name="lumen_voice_key_bad">Google не принял этот ключ</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic translation of res/values/lumen_strings_voice.xml: keep the names and the placeholders. -->
+<resources>
+    <string name="lumen_voice_listening">أستمع…</string>
+    <string name="lumen_voice_not_heard">لم أفهم ذلك</string>
+    <string name="lumen_voice_failed">حدث خطأ ما</string>
+    <string name="lumen_voice_no_network">لا يوجد اتصال للتعرّف على الكلام</string>
+    <string name="lumen_voice_opening">جارٍ فتح %1$s</string>
+    <string name="lumen_voice_searching">جارٍ البحث عن «%1$s»</string>
+    <string name="lumen_voice_youtube">جارٍ البحث في YouTube عن «%1$s»</string>
+    <string name="lumen_voice_time">الساعة الآن %1$s</string>
+    <string name="lumen_voice_volume">مستوى الصوت %1$d%%</string>
+    <string name="lumen_voice_muted">الصوت مكتوم</string>
+    <string name="lumen_voice_unmuted">الصوت مفعّل</string>
+    <string name="lumen_voice_paused">إيقاف مؤقت</string>
+    <string name="lumen_voice_playing">جارٍ التشغيل</string>
+    <string name="lumen_voice_next">التالي</string>
+    <string name="lumen_voice_previous">السابق</string>
+    <string name="lumen_voice_focus">جارٍ ضبط التركيز</string>
+    <string name="lumen_voice_keystone">جارٍ تصحيح الصورة</string>
+    <string name="lumen_voice_hold_hint">اضغط مع الاستمرار على زر الميكروفون وتحدّث</string>
+    <string name="lumen_voice_key_off">صوت الجهاز</string>
+    <string name="lumen_voice_key_on">Gemini</string>
+    <string name="lumen_voice_key_hint">الصق مفتاح Gemini API من aistudio.google.com. لا يُرسل إلى Google إلا نص الرد. اتركه فارغًا لصوت الجهاز.</string>
+    <string name="lumen_voice_key_region">Gemini غير متاح في منطقتك، يتحدث صوت الجهاز</string>
+    <string name="lumen_voice_key_quota">انتهى حد Gemini لليوم، يتحدث صوت الجهاز</string>
+    <string name="lumen_voice_key_bad">لم يقبل Google هذا المفتاح</string>
+</resources>

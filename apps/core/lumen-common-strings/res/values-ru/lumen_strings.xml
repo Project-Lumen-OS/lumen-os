@@ -293,6 +293,7 @@
     <string name="lumen_vertical_angle">Угол по вертикали</string>
     <string name="lumen_voice">Голос</string>
     <string name="lumen_voice_assistant">Голосовой ассистент</string>
+    <string name="lumen_voice_downloading">Скачиваю язык для распознавания речи, попробуйте через минуту</string>
     <string name="lumen_volume_leveling">Выравнивание громкости</string>
     <string name="lumen_white_balance">Баланс белого</string>
     <string name="lumen_yellow">Жёлтый</string>

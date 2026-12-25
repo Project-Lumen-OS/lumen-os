@@ -118,6 +118,19 @@ public final class Family {
     static void shortcutKey(Context ctx) {
     }
 
+    /**
+     * KeyReceiver: no voice assistant on this family (the way of its remote's microphone is not known): the mic key is
+     * the search of Lumen Home, which listens while the key is held where it can.
+     */
+    static void micKey(Context ctx, android.view.KeyEvent ev, boolean beganAsleep, boolean setupDone) {
+        if (!setupDone || ev.getRepeatCount() > 0) return;
+        if (ev.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+            org.lumen.projector.home.HomeSearch.open(ctx, !beganAsleep, "mic down");
+        } else {
+            org.lumen.projector.home.HomeSearch.micUp(ctx);
+        }
+    }
+
     /** KeyReceiver: the gear long press of the menu. */
     static void gearLong(Context ctx, Runnable fallback) {
         org.lumen.projector.panel.ProjectorMenu.gearLong(ctx, fallback);

@@ -1,0 +1,333 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.voice;
+
+import static com.google.common.truth.Truth.assertThat;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.lumen.voice.SpeechTurn.End;
+import org.lumen.voice.SpeechTurn.Pack;
+
+/** A turn of speaking over a recogniser that answers when the test says so. */
+final class SpeechTurnTest {
+    private static final String RU = "ru-RU";
+
+    /** What the recogniser was told and what the listener heard, in the order it happened. */
+    private final List<String> log = new ArrayList<>();
+    private final Time time = new Time();
+    private boolean broken;
+    private boolean question = true;
+
+    private final SpeechTurn turn = new SpeechTurn(new SpeechTurn.Recognizer() {
+        @Override public void listen(String language, boolean offline, int silenceMs) {
+            if (broken) throw new IllegalStateException("no recogniser");
+            log.add("listen " + language + (offline ? " offline " : " online ") + silenceMs);
+        }
+
+        @Override public void stop() { log.add("stop"); }
+
+        @Override public void cancel() { log.add("cancel"); }
+
+        @Override public void close() { log.add("close"); }
+
+        @Override public void askPack(String language) { log.add("pack? " + language); }
+
+        @Override public boolean getPack(String language) {
+            log.add("get pack " + language);
+            return question;
+        }
+    }, time, new SpeechTurn.Listener() {
+        @Override public void onListening() { log.add("LISTENING"); }
+
+        @Override public void onLevel(float rmsDb) { log.add("LEVEL " + rmsDb); }
+
+        @Override public void onPartial(String text) { log.add("PARTIAL " + text); }
+
+        @Override public void onText(String text) { log.add("TEXT " + text); }
+
+        @Override public void onEnd(End why) { log.add("END " + why); }
+    });
+
+    /** A clock that stands until the test moves it. */
+    private static final class Time implements SpeechTurn.Clock {
+        long now = 100_000;
+        final List<Runnable> what = new ArrayList<>();
+        final List<Long> when = new ArrayList<>();
+
+        @Override public long now() { return now; }
+
+        @Override public void after(long ms, Runnable r) {
+            what.add(r);
+            when.add(now + ms);
+        }
+
+        @Override public void drop(Runnable r) {
+            for (int i = what.size() - 1; i >= 0; i--) if (what.get(i) == r) {
+                what.remove(i);
+                when.remove(i);
+            }
+        }
+
+        void pass(long ms) {
+            long end = now + ms;
+            while (!what.isEmpty() && Collections.min(when) <= end) {
+                int i = when.indexOf(Collections.min(when));
+                now = when.remove(i);
+                what.remove(i).run();
+            }
+            now = end;
+        }
+    }
+
+    private List<String> heard() {
+        List<String> l = new ArrayList<>(log);
+        log.clear();
+        return l;
+    }
+
+    /** A turn of a held key in a language whose pack is there. */
+    private void hold() {
+        turn.start(RU, true);
+        turn.pack(RU, Pack.READY);
+        log.clear();
+    }
+
+    @Test
+    void aHeldKeyIsOneTurnUntilItsRelease() {
+        turn.start(RU, true);
+        assertThat(heard()).containsExactly("pack? ru-RU", "listen ru-RU offline 15000", "LISTENING").inOrder();
+        turn.pack(RU, Pack.READY);
+        turn.level(3f);
+        turn.partial("открой");
+        time.pass(2_000);
+        turn.release();
+        turn.heard("открой ютуб");
+        assertThat(heard()).containsExactly("LEVEL 3.0", "PARTIAL открой", "stop", "TEXT открой ютуб").inOrder();
+        assertThat(turn.active()).isFalse();
+        time.pass(60_000);
+        turn.failed(End.OTHER);                     // whatever comes now belongs to no turn
+        turn.partial("ютуб");
+        assertThat(heard()).isEmpty();
+    }
+
+    @Test
+    void aTapEndsOnAShortSilence() {
+        turn.start(RU, false);
+        assertThat(heard()).contains("listen ru-RU offline 1500");
+        turn.pack(RU, Pack.READY);
+        time.pass(5_000);
+        turn.failed(End.SILENCE);
+        assertThat(heard()).containsExactly("cancel", "END SILENCE").inOrder();
+    }
+
+    @Test
+    void aRecogniserThatGivesUpWhileTheKeyIsHeldListensAgain() {
+        hold();
+        time.pass(5_000);
+        turn.failed(End.SILENCE);
+        assertThat(heard()).isEmpty();
+        time.pass(300);
+        assertThat(heard()).containsExactly("listen ru-RU offline 15000");
+        turn.release();
+        turn.failed(End.SILENCE);
+        assertThat(heard()).containsExactly("stop", "cancel", "END SILENCE").inOrder();
+    }
+
+    @Test
+    void theReleaseBetweenTwoTriesEndsTheTurnAtOnce() {
+        hold();
+        time.pass(5_000);
+        turn.failed(End.SILENCE);
+        turn.release();
+        assertThat(heard()).containsExactly("cancel", "END SILENCE").inOrder();
+        time.pass(60_000);
+        assertThat(heard()).isEmpty();
+    }
+
+    @Test
+    void aKeyThatIsHeldForEverDoesNotListenForEver() {
+        hold();
+        for (int i = 0; i < 20 && turn.active(); i++) {
+            time.pass(4_000);
+            turn.failed(End.SILENCE);
+            time.pass(300);
+        }
+        assertThat(turn.active()).isFalse();
+        assertThat(time.now).isLessThan(100_000 + 40_000);
+        assertThat(heard()).contains("END SILENCE");
+    }
+
+    @Test
+    void noAnswerAfterTheReleaseIsSilence() {
+        hold();
+        time.pass(3_000);
+        turn.release();
+        time.pass(6_900);
+        assertThat(heard()).containsExactly("stop");
+        time.pass(200);
+        assertThat(heard()).containsExactly("cancel", "END SILENCE").inOrder();
+    }
+
+    @Test
+    void theLastPartialWordsCountWhenThereIsNoFinalText() {
+        hold();
+        turn.partial("громче");
+        turn.release();
+        turn.heard(null);
+        assertThat(heard()).contains("TEXT громче");
+        hold();                                      // but never those of the turn before
+        turn.release();
+        turn.heard(" ");
+        assertThat(heard()).contains("END SILENCE");
+    }
+
+    @Test
+    void aLanguageWithoutAnOfflinePackIsHeardOnlineAndStaysSo() {
+        hold();
+        turn.failed(End.LANGUAGE);
+        assertThat(heard()).containsExactly("listen ru-RU online 15000");
+        turn.heard("пауза");
+        turn.start(RU, true);
+        assertThat(heard()).contains("listen ru-RU online 15000");
+        turn.start("en-US", true);                   // another language starts offline
+        assertThat(heard()).contains("listen en-US offline 15000");
+    }
+
+    @Test
+    void aMissingPackEndsTheTurnAndCanBeFetched() {
+        turn.start(RU, true);
+        log.clear();
+        turn.pack(RU, Pack.MISSING);
+        assertThat(heard()).containsExactly("cancel", "END LANGUAGE").inOrder();
+        assertThat(turn.getPack()).isTrue();
+        assertThat(heard()).containsExactly("get pack ru-RU");
+        turn.start(RU, true);                        // asked again until it is there
+        assertThat(heard()).contains("pack? ru-RU");
+        turn.pack(RU, Pack.PENDING);
+        assertThat(turn.getPack()).isFalse();        // on its way: nothing more to ask for
+        assertThat(heard()).doesNotContain("get pack ru-RU");
+        turn.start(RU, true);
+        turn.pack(RU, Pack.READY);
+        assertThat(turn.active()).isTrue();
+        turn.cancel();
+        log.clear();
+        turn.start(RU, true);
+        assertThat(heard()).doesNotContain("pack? ru-RU");
+    }
+
+    /** Google's recogniser without the pack: error 13, then "no match" at once online (a Z9X, 2026-10-22). */
+    @Test
+    void nothingHeardAtOnceWaitsForTheAnswerAboutThePack() {
+        turn.start(RU, true);
+        turn.failed(End.LANGUAGE);
+        time.pass(100);
+        turn.failed(End.SILENCE);
+        log.clear();
+        time.pass(200);
+        assertThat(heard()).isEmpty();
+        turn.pack(RU, Pack.MISSING);
+        assertThat(heard()).containsExactly("cancel", "END LANGUAGE").inOrder();
+    }
+
+    @Test
+    void withoutAnAnswerAboutThePackTheSilenceCounts() {
+        turn.start(RU, true);
+        time.pass(100);
+        turn.failed(End.SILENCE);
+        time.pass(1_600);
+        assertThat(heard()).contains("END SILENCE");
+        turn.pack(RU, Pack.MISSING);                 // too late for this turn, not for the next
+        assertThat(heard()).isEmpty();
+        turn.start(RU, true);
+        assertThat(heard()).contains("pack? ru-RU");
+    }
+
+    /** zh-CN is cmn-Hans-CN in Google's lists: such a language is heard, only a refusal says that it is not. */
+    @Test
+    void aLanguageThatIsNotNamedIsLeftToTheRecogniser() {
+        turn.start("zh-CN", true);
+        turn.pack("zh-CN", Pack.UNLISTED);
+        assertThat(turn.active()).isTrue();
+        turn.heard("打开");
+        assertThat(heard()).contains("TEXT 打开");
+        turn.start("zh-CN", true);
+        time.pass(100);
+        turn.failed(End.SILENCE);
+        assertThat(heard()).contains("END LANGUAGE");
+    }
+
+    @Test
+    void aLanguageRefusedOnlineTooIsTheEnd() {
+        hold();
+        turn.failed(End.LANGUAGE);
+        turn.failed(End.LANGUAGE);
+        assertThat(heard()).contains("END LANGUAGE");
+        assertThat(turn.pack()).isEqualTo(Pack.READY);
+    }
+
+    @Test
+    void aRecogniserThatWentAwayIsLetGo() {
+        hold();
+        turn.failed(End.GONE);
+        assertThat(heard()).containsExactly("close", "cancel", "END GONE").inOrder();
+        turn.failed(End.GONE);                       // also between the turns
+        assertThat(heard()).containsExactly("close");
+    }
+
+    @Test
+    void aRecogniserThatDoesNotStartEndsTheTurn() {
+        broken = true;
+        turn.start(RU, true);
+        assertThat(heard()).containsAtLeast("close", "END START").inOrder();
+        assertThat(turn.active()).isFalse();
+        broken = false;
+        turn.start(RU, true);
+        assertThat(turn.active()).isTrue();
+    }
+
+    @Test
+    void aCancelledTurnSaysNothing() {
+        hold();
+        turn.partial("гром");
+        turn.cancel();
+        turn.heard("громче");
+        time.pass(60_000);
+        assertThat(heard()).containsExactly("PARTIAL гром", "cancel").inOrder();
+    }
+
+    // ------------------------------------------------------------------ the rules of the data
+
+    @Test
+    void theRecogniserIsTheNamedOneNeverTheAssistantApp() {
+        String google = "com.google.android.tts/com.google.android.apps.speech.tts.googletts.service.GoogleTTSRecognitionService";
+        String katniss = "com.google.android.katniss/com.google.android.voiceinteraction.GsaVoiceInteractionService", other = "org.example/.Hear";
+        assertThat(SpeechTurn.recognizer(other, Arrays.asList(google, other))).isEqualTo(other);
+        assertThat(SpeechTurn.recognizer("gone/.Service", Arrays.asList(katniss, google))).isEqualTo(google);
+        assertThat(SpeechTurn.recognizer(katniss, Arrays.asList(katniss, google))).isEqualTo(google);
+        assertThat(SpeechTurn.recognizer(null, Arrays.asList(google))).isEqualTo(google);
+        assertThat(SpeechTurn.recognizer(katniss, Arrays.asList(katniss))).isNull();
+        assertThat(SpeechTurn.recognizer("gone/.Service", Collections.emptyList())).isNull();
+    }
+
+    @Test
+    void theTextIsLookedForInTheWholeAnswer() {
+        List<Object> none = Collections.emptyList();
+        assertThat(SpeechTurn.text(Arrays.asList("", "ютуб", "ютюб"), none)).isEqualTo("ютуб");
+        assertThat(SpeechTurn.text(null, Arrays.asList(1f, new float[] {1f}, Arrays.asList(7, " "), new String[] {null, "кино"}))).isEqualTo("кино");
+        assertThat(SpeechTurn.text(Collections.emptyList(), Arrays.asList("a text that is no list", null))).isNull();
+    }
+
+    @Test
+    void thePackComesFromTheRecognisersLists() {
+        List<String> no = Collections.emptyList(), ru = Arrays.asList("en-US", "ru-ru");
+        assertThat(SpeechTurn.pack(RU, ru, no, no, no)).isEqualTo(Pack.READY);
+        assertThat(SpeechTurn.pack(RU, no, no, ru, ru)).isEqualTo(Pack.READY);
+        assertThat(SpeechTurn.pack(RU, no, ru, no, ru)).isEqualTo(Pack.PENDING);
+        assertThat(SpeechTurn.pack(RU, no, null, no, ru)).isEqualTo(Pack.MISSING);
+        assertThat(SpeechTurn.pack("zh-CN", no, no, no, Arrays.asList("cmn-Hans-CN"))).isEqualTo(Pack.UNLISTED);
+    }
+}

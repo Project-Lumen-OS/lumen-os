@@ -293,6 +293,7 @@
     <string name="lumen_vertical_angle">Вертыкальны вугал</string>
     <string name="lumen_voice">Голас</string>
     <string name="lumen_voice_assistant">Галасавы асістэнт</string>
+    <string name="lumen_voice_downloading">Спампоўваю мову для распазнавання маўлення, паспрабуйце праз хвіліну</string>
     <string name="lumen_volume_leveling">Выраўноўванне гучнасці</string>
     <string name="lumen_white_balance">Баланс белага</string>
     <string name="lumen_yellow">Жоўты</string>

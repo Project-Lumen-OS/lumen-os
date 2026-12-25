@@ -293,6 +293,7 @@
     <string name="lumen_vertical_angle">Кут по вертикалі</string>
     <string name="lumen_voice">Голос</string>
     <string name="lumen_voice_assistant">Голосовий асистент</string>
+    <string name="lumen_voice_downloading">Завантажую мову для розпізнавання мовлення, спробуйте за хвилину</string>
     <string name="lumen_volume_leveling">Вирівнювання гучності</string>
     <string name="lumen_white_balance">Баланс білого</string>
     <string name="lumen_yellow">Жовтий</string>

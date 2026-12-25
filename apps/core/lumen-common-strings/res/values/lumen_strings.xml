@@ -296,6 +296,7 @@
     <string name="lumen_vertical_angle">Vertical angle</string>
     <string name="lumen_voice">Voice</string>
     <string name="lumen_voice_assistant">Voice assistant</string>
+    <string name="lumen_voice_downloading">Downloading this language for speech recognition, try again in a minute</string>
     <string name="lumen_volume_leveling">Volume leveling</string>
     <string name="lumen_white_balance">White balance</string>
     <string name="lumen_yellow">Yellow</string>

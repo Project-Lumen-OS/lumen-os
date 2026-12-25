@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese translation of res/values/lumen_strings_voice.xml: keep the names and the placeholders. -->
+<resources>
+    <string name="lumen_voice_listening">聞いています…</string>
+    <string name="lumen_voice_not_heard">聞き取れませんでした</string>
+    <string name="lumen_voice_failed">問題が発生しました</string>
+    <string name="lumen_voice_no_network">音声認識の接続がありません</string>
+    <string name="lumen_voice_opening">%1$s を開いています</string>
+    <string name="lumen_voice_searching">「%1$s」を検索しています</string>
+    <string name="lumen_voice_youtube">YouTube で「%1$s」を検索しています</string>
+    <string name="lumen_voice_time">%1$s です</string>
+    <string name="lumen_voice_volume">音量 %1$d%%</string>
+    <string name="lumen_voice_muted">消音しました</string>
+    <string name="lumen_voice_unmuted">消音を解除しました</string>
+    <string name="lumen_voice_paused">一時停止</string>
+    <string name="lumen_voice_playing">再生中</string>
+    <string name="lumen_voice_next">次へ</string>
+    <string name="lumen_voice_previous">前へ</string>
+    <string name="lumen_voice_focus">フォーカス中</string>
+    <string name="lumen_voice_keystone">画面を補正しています</string>
+    <string name="lumen_voice_hold_hint">マイクボタンを押したまま話してください</string>
+    <string name="lumen_voice_key_off">端末の声</string>
+    <string name="lumen_voice_key_on">Gemini</string>
+    <string name="lumen_voice_key_hint">aistudio.google.com の Gemini API キーを貼り付けてください。Google に送られるのは応答の文字だけです。空欄なら端末の声。</string>
+    <string name="lumen_voice_key_region">お住まいの地域では Gemini を使えないため、端末の声で話します</string>
+    <string name="lumen_voice_key_quota">今日の Gemini の上限に達したため、端末の声で話します</string>
+    <string name="lumen_voice_key_bad">Google がこのキーを受け付けませんでした</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French translation of res/values/lumen_strings_voice.xml: keep the names and the placeholders. -->
+<resources>
+    <string name="lumen_voice_listening">J’écoute…</string>
+    <string name="lumen_voice_not_heard">Je n’ai pas compris</string>
+    <string name="lumen_voice_failed">Un problème est survenu</string>
+    <string name="lumen_voice_no_network">Pas de connexion pour la reconnaissance vocale</string>
+    <string name="lumen_voice_opening">Ouverture de %1$s</string>
+    <string name="lumen_voice_searching">Recherche de « %1$s »</string>
+    <string name="lumen_voice_youtube">Recherche sur YouTube de « %1$s »</string>
+    <string name="lumen_voice_time">Il est %1$s</string>
+    <string name="lumen_voice_volume">Volume %1$d %%</string>
+    <string name="lumen_voice_muted">Son coupé</string>
+    <string name="lumen_voice_unmuted">Son activé</string>
+    <string name="lumen_voice_paused">Pause</string>
+    <string name="lumen_voice_playing">Lecture</string>
+    <string name="lumen_voice_next">Suivant</string>
+    <string name="lumen_voice_previous">Précédent</string>
+    <string name="lumen_voice_focus">Mise au point</string>
+    <string name="lumen_voice_keystone">Correction de l’image</string>
+    <string name="lumen_voice_hold_hint">Maintenez le bouton micro et parlez</string>
+    <string name="lumen_voice_key_off">Voix de l’appareil</string>
+    <string name="lumen_voice_key_on">Gemini</string>
+    <string name="lumen_voice_key_hint">Collez une clé API Gemini de aistudio.google.com. Seul le texte de la réponse est envoyé à Google. Vide : la voix de l’appareil.</string>
+    <string name="lumen_voice_key_region">Gemini n’est pas disponible dans votre région, la voix de l’appareil parle</string>
+    <string name="lumen_voice_key_quota">La limite Gemini du jour est atteinte, la voix de l’appareil parle</string>
+    <string name="lumen_voice_key_bad">Google n’a pas accepté cette clé</string>
+</resources>
