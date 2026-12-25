@@ -52,7 +52,7 @@ public abstract class GameDoorsTrace extends GmpfSession {
         ReflectionHelpers.setStaticField(GmpfBase.class, "sWrittenOpt", null);
         boot();
         TestWindow.open();
-        menu = Family.menuFeatures(app);
+        menu = Family.menu().features(app);
         gameMenu = Family.gameIo(app);
     }
 
