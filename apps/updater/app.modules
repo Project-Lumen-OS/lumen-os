@@ -16,6 +16,8 @@ module    lumen-fwcopy
 module    lumen-qr
 # the parallel resumable download of the OTA zip, one with Lumen Installer (apps/core/lumen-download)
 module    lumen-download
+# the projector app that keeps the projector awake while an update runs (ProjectorApp)
+module    lumen-system
 module    lumen-updater
 file      apps/updater/R_EXTRA_PACKAGES R_EXTRA_PACKAGES
 # never part of an app tree: build output, APKs, notes

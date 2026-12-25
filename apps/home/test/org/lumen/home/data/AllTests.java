@@ -12,7 +12,6 @@ public final class AllTests {
         PortChipTest.run();
         TmdbTest.run();
         MirrorTileTest.run();
-        ProjectorTargetTest.run();
         TileRuleTest.run();
         System.out.println("tests passed=" + T.passed + " failed=" + T.failed);
         System.exit(T.failed == 0 ? 0 : 1);

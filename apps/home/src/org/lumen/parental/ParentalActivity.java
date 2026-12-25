@@ -2,8 +2,9 @@
 package org.lumen.parental;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.os.Bundle;
+
+import org.lumen.system.ProjectorApp;
 
 /**
  * The old address of the parental controls (action org.lumen.parental.SETTINGS, kept for anything that still opens
@@ -11,17 +12,11 @@ import android.os.Bundle;
  * the state through {@link ParentalProvider}), so this only asks the projector app to show that page and closes.
  */
 public final class ParentalActivity extends Activity {
-    /** The projector apps' menu request (Lumen Home's tiles send the same), the menu place as "section". */
-    static final String SHOW_PANEL = "org.lumen.projector.action.SHOW_PANEL";
-    static final String PAGE = "settings.parental";
-    private static final String[] PROJECTOR_APPS = {"org.lumen.projector", "org.lumen.x50.projector"};
+    private static final String PAGE = "settings.parental";
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        for (String pkg : PROJECTOR_APPS) {
-            sendBroadcast(new Intent(SHOW_PANEL).setPackage(pkg).putExtra("section", PAGE)
-                    .addFlags(Intent.FLAG_RECEIVER_FOREGROUND));
-        }
+        ProjectorApp.show(this, PAGE);
         finish();
     }
 }

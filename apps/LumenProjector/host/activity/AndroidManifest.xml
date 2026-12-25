@@ -40,8 +40,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <uses-permission android:name="org.lumen.projector.permission.SETUP_BRIDGE" />
-    <!-- Lumen Home's projector contract (apps/home proj/ProjectorBridge + ProjectorTarget: Home talks to this app on
-         the X50): the three signature permissions LumenProjector defines on the Z9X, defined here (no org.lumen.projector
+    <!-- Lumen Home's projector contract (apps/home proj/ProjectorBridge, lumen-system ProjectorApp): the three signature permissions LumenProjector defines on the Z9X, defined here (no org.lumen.projector
          in this image). PanelReceiver, SourceReceiver, StandbyStateProvider. -->
     <permission
         android:name="org.lumen.projector.permission.SHOW_PANEL"

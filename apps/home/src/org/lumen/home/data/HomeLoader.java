@@ -29,6 +29,7 @@ import org.lumen.home.proj.MirrorReceiver;
 import org.lumen.home.tmdb.TmdbArt;
 import org.lumen.home.tmdb.Trending;
 import org.lumen.home.tvp.ProgramsInitializer;
+import org.lumen.system.ProjectorApp;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -258,8 +259,9 @@ public final class HomeLoader {
         }
     }
 
-    /** The classic Android TV launcher can be chosen only if it is installed (possibly disabled). */
+    /** The classic Android TV launcher can be chosen only if it is installed (possibly disabled) and the projector app switches to it. */
     public static boolean classicAvailable(Context c) {
+        if (!ProjectorApp.answers(c, ProjectorApp.SET_LAUNCHER)) return false;
         try {
             c.getPackageManager().getApplicationInfo("com.google.android.tvlauncher", PackageManager.MATCH_DISABLED_COMPONENTS);
             return true;

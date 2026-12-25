@@ -80,4 +80,79 @@ public final class ManifestTest {
             assertWithMessage(m).that(found).isEqualTo(1);
         }
     }
+
+    private static List<String> names(String path, String tag) throws Exception {
+        List<String> out = new ArrayList<>();
+        for (Element e : all(path, tag)) out.add(of(e, "name"));
+        return out;
+    }
+
+    /**
+     * What the other Lumen apps ask of the projector app (lumen-system ProjectorApp). Android drops a request without a word when the
+     * app that sends it does not hold the permission, or does not see the projector app: the HDMI settings opened nothing that way.
+     */
+    @Test
+    public void theOtherAppsMayAskTheProjectorApp() throws Exception {
+        String[][] asks = {{"apps/home/AndroidManifest.xml", "SHOW_PANEL", "SET_LAUNCHER"},
+                {"apps/tvinput/AndroidManifest.xml", "SHOW_PANEL", "SHOW_SOURCE", "NOTIFY", "HDMI_EVENT"},
+                {"apps/store/AndroidManifest.xml", "SHOW_PANEL"}, {"apps/updater/AndroidManifest.xml", "OTA_STATE"},
+                {"devices/g0058/apps/updater/AndroidManifest.xml", "OTA_STATE"}};
+        for (String[] a : asks) {
+            List<String> holds = names(a[0], "uses-permission");
+            for (int i = 1; i < a.length; i++) assertWithMessage(a[0]).that(holds).contains("org.lumen.projector.permission." + a[i]);
+            boolean sees = holds.contains("android.permission.QUERY_ALL_PACKAGES");
+            for (Element q : all(a[0], "queries")) {
+                NodeList l = q.getElementsByTagName("action");
+                for (int i = 0; i < l.getLength(); i++) sees |= of((Element) l.item(i), "name").equals(P + "SHOW_PANEL");
+            }
+            assertWithMessage(a[0] + ": sees the projector app").that(sees).isTrue();
+        }
+    }
+
+    /** Every request arrives at one receiver, and only from an app with the signature of the image. */
+    @Test
+    public void theProjectorAppAnswersOnlyItsOwnFamily() throws Exception {
+        for (String m : WHOLE) {
+            for (String ask : new String[] {"SHOW_PANEL", "SHOW_SOURCE", "SET_LAUNCHER", "NOTIFY", "OTA_STATE", "HDMI_EVENT"}) {
+                String permission = "org.lumen.projector.permission." + ask;
+                int found = 0;
+                for (Element r : all(m, "receiver")) {
+                    NodeList l = r.getElementsByTagName("action");
+                    for (int i = 0; i < l.getLength(); i++) {
+                        if (!of((Element) l.item(i), "name").equals(P + ask)) continue;
+                        found++;
+                        assertWithMessage(m + " " + ask).that(of(r, "permission")).isEqualTo(permission);
+                        assertWithMessage(m + " " + ask).that(of(r, "exported")).isEqualTo("true");
+                    }
+                }
+                boolean always = ask.equals("SHOW_PANEL") || ask.equals("SHOW_SOURCE");
+                assertWithMessage(m + " " + ask).that(found).isAnyOf(always ? 1 : 0, 1);
+                if (found == 0) continue;
+                for (Element d : all(m, "permission")) {
+                    if (of(d, "name").equals(permission)) assertWithMessage(m + " " + ask).that(of(d, "protectionLevel")).isEqualTo("signature");
+                }
+                assertWithMessage(m).that(names(m, "permission")).contains(permission);
+            }
+        }
+    }
+
+    /** The microphone key of the remote opens Home's voice search; no app without the signature of the image can start it. */
+    @Test
+    public void theMicrophoneKeyReachesHome() throws Exception {
+        String home = "apps/home/AndroidManifest.xml", mic = "org.lumen.home.permission.MIC";
+        for (String m : WHOLE) assertWithMessage(m).that(names(m, "uses-permission")).contains(mic);
+        for (String tag : new String[] {"activity-alias", "receiver"}) {
+            String action = "org.lumen.home.action." + (tag.equals("receiver") ? "MIC_UP" : "VOICE_SEARCH");
+            int found = 0;
+            for (Element e : all(home, tag)) {
+                NodeList l = e.getElementsByTagName("action");
+                for (int i = 0; i < l.getLength(); i++) {
+                    if (!of((Element) l.item(i), "name").equals(action)) continue;
+                    found++;
+                    assertWithMessage(action).that(of(e, "permission")).isEqualTo(mic);
+                }
+            }
+            assertWithMessage(action).that(found).isEqualTo(1);
+        }
+    }
 }

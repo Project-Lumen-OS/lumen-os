@@ -73,6 +73,8 @@
     <queries>
         <package android:name="com.google.android.gms" />
         <package android:name="org.lumen.projector" />
+        <!-- the projector app of any name (lumen-system ProjectorApp) -->
+        <intent><action android:name="org.lumen.projector.action.SHOW_PANEL" /></intent>
     </queries>
 
     <application

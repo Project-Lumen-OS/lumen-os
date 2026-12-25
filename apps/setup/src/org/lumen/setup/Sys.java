@@ -10,7 +10,6 @@ import android.provider.Settings;
 
 /** Small system helpers: package presence, the setup flags, image props. */
 public final class Sys {
-    public static final String PKG_PROJECTOR = "org.lumen.projector";
     public static final String PKG_HOME = "org.lumen.home";
     public static final String PKG_TVLAUNCHER = "com.google.android.tvlauncher";
     public static final String PKG_GMS = "com.google.android.gms";

@@ -96,7 +96,7 @@ public class GlobalKeyReceiver extends BroadcastReceiver {
 
     /**
      * True when org.lumen.projector/.KeyReceiver is installed and enabled. Needs the
-     * &lt;queries&gt; entry for org.lumen.projector in the manifest (package visibility).
+     * &lt;queries&gt; entry for the projector app in the manifest (package visibility).
      */
     static boolean projectorOwnsSourceKey(Context c) {
         try {

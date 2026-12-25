@@ -1,0 +1,1 @@
+- All models: the update screen, the installer of Lumen OS Live, short notices and the eye protection notice are drawn in Inter, the font of the menu, Home and the first start. Before, they took the system's font, because the package of these apps had no Inter in it. The font belongs to the shared look now, so every app has it. Checked by tests, not yet on a projector.

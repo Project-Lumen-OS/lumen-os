@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.os.SystemProperties;
 import android.util.Log;
 
+import org.lumen.system.ProjectorApp;
+
 import java.io.File;
 
 /**
@@ -37,9 +39,6 @@ public final class Ota {
     public static final String PERM_STATE = "org.lumen.updater.permission.OTA_STATE";
     public static final String ACTION_STATE = "org.lumen.updater.action.OTA_STATE";
     public static final String REBOOT_REASON = "lumen-ota";
-    /** org.lumen.projector power hook (receiver permission org.lumen.projector.permission.OTA_STATE). */
-    public static final String PROJECTOR_PKG = "org.lumen.projector";
-    public static final String PROJECTOR_ACTION_OTA_STATE = "org.lumen.projector.action.OTA_STATE";
     public static final String NOTIF_CHANNEL = "updates";
 
     /** update_engine status codes (system/update_engine/client_library/include/update_engine/update_status.h). */
@@ -194,7 +193,7 @@ public final class Ota {
         }
     }
 
-    /** Best-effort property for org.lumen.projector (STR / power-off postponed while busy). */
+    /** Best-effort property for the projector app (STR / power-off postponed while busy). */
     static void setBusy(Context c, boolean busy, String state) {
         try {
             SystemProperties.set("sys.lumen.ota.busy", busy ? "1" : "0");
@@ -204,17 +203,11 @@ public final class Ota {
         Intent i = new Intent(ACTION_STATE).putExtra("busy", busy).putExtra("state", state);
         i.addFlags(Intent.FLAG_RECEIVER_FOREGROUND | Intent.FLAG_RECEIVER_INCLUDE_BACKGROUND);
         c.sendBroadcast(i, PERM_STATE);
-        // Contract: org.lumen.projector's power.OtaStateReceiver (explicit, guarded by the
-        // projector's signature permission OTA_STATE) keeps the SoC out of STR while busy; the property
+        // Contract: the projector app's power.OtaStateReceiver (guarded by its
+        // signature permission OTA_STATE) keeps the SoC out of STR while busy; the property
         // above is only a best-effort duplicate (it needs the property to be settable).
-        try {
-            Intent p = new Intent(PROJECTOR_ACTION_OTA_STATE).setPackage(PROJECTOR_PKG)
-                    .putExtra("busy", busy)
-                    .addFlags(Intent.FLAG_RECEIVER_FOREGROUND | Intent.FLAG_RECEIVER_INCLUDE_BACKGROUND);
-            c.sendBroadcast(p);
-        } catch (Throwable t) {
-            Log.i(TAG, "projector OTA_STATE: " + t);
-        }
+        ProjectorApp.send(c, new Intent(ProjectorApp.OTA_STATE).putExtra("busy", busy)
+                .addFlags(Intent.FLAG_RECEIVER_INCLUDE_BACKGROUND));
     }
 
     /** This image copies its last copy itself before the switch (Finish): the install runs without the slot switch. */

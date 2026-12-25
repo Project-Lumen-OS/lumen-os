@@ -27,7 +27,9 @@
         android:protectionLevel="signature" />
     <!-- v6.1: MENU in the HDMI viewer opens org.lumen.projector's Source overlay (its receiver). -->
     <uses-permission android:name="org.lumen.projector.permission.SHOW_SOURCE" />
-    <!-- v6.1: messages go to org.lumen.projector's shared card (Toast only as a fallback). -->
+    <!-- the old address of the HDMI settings (SettingsActivity) opens the HDMI page of the projector menu -->
+    <uses-permission android:name="org.lumen.projector.permission.SHOW_PANEL" />
+    <!-- v6.1: messages go to the projector app's shared card (a notice of our own only as a fallback). -->
     <uses-permission android:name="org.lumen.projector.permission.NOTIFY" />
     <!-- v6.2 (game module of org.lumen.projector): HDMI session / CEC events to its
          game.HdmiEventReceiver (ProjectorEvents). Signature permission. -->
@@ -65,11 +67,11 @@
          startActivity() itself is not filtered (resolveForStart). -->
     <queries>
         <package android:name="com.google.android.tvlauncher" />
-        <!-- v6.1: GlobalKeyReceiver checks whether org.lumen.projector/.KeyReceiver (the owner of
-             the Source key) exists before using its own last-resort Source fallback. -->
-        <package android:name="org.lumen.projector" />
-        <!-- the X50 family's projector app answers the Source request there (HdmiInputs.SOURCE_RECEIVERS) -->
-        <package android:name="org.lumen.x50.projector" />
+        <!-- the projector app of the image, whatever its package (lumen-system ProjectorApp); GlobalKeyReceiver also looks
+             for its KeyReceiver (the owner of the Source key) before using its own last-resort Source fallback -->
+        <intent>
+            <action android:name="org.lumen.projector.action.SHOW_PANEL" />
+        </intent>
         <intent>
             <action android:name="com.android.tv.action.VIEW_INPUTS" />
         </intent>

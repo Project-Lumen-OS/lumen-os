@@ -2,7 +2,6 @@
 package org.lumen.x50.eyeguard;
 
 import android.app.Activity;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
@@ -52,7 +51,7 @@ public final class NoticeActivity extends Activity {
         title.setText(R.string.eye_title);
         title.setTextColor(TvFocus.TITLE);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, Ui.sp(this, Theme.Text.TITLE_EYE_NOTICE.size));
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL)); // theme: the system face, as its button
+        title.setTypeface(Ui.font(this, Theme.Text.TITLE_EYE_NOTICE));
         col.addView(title);
 
         TextView body = new TextView(this);

@@ -26,7 +26,9 @@ lumen.classes("main", listOf("apps/LumenProjector/host/activity/src", "apps/Lume
 
 tasks.named<Test>("test") {
     lumen.readsTree(this, "apps/LumenProjector/core/AndroidManifest.xml", "apps/LumenProjector/host/activity/AndroidManifest.xml",
-        "devices/g0058/app/LumenProjector.manifest.xml", "devices/kd11cn/app/LumenProjector.manifest.diff", "vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff")
+        "devices/g0058/app/LumenProjector.manifest.xml", "devices/kd11cn/app/LumenProjector.manifest.diff", "vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff",
+        "apps/home/AndroidManifest.xml", "apps/tvinput/AndroidManifest.xml", "apps/store/AndroidManifest.xml", "apps/updater/AndroidManifest.xml",
+        "devices/g0058/apps/updater/AndroidManifest.xml")
 }
 
 // the rules of the game mode

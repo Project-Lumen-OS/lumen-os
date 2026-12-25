@@ -65,12 +65,10 @@
     <!-- Google Play without a Google account (PlayGate): Home reads whether a Google account is there
          (signature|privileged, held as a platform-signed priv-app, privapp-permissions-z9xhome.xml lists it too) -->
     <uses-permission android:name="android.permission.GET_ACCOUNTS_PRIVILEGED" />
-    <!-- our other apps (signature permissions they define; the four org.lumen.projector ones are defined by
-         org.lumen.x50.projector on the X50 image, proj/ProjectorTarget) -->
+    <!-- our other apps (signature permissions they define; those of org.lumen.projector are defined by the projector app
+         of the image) -->
     <uses-permission android:name="org.lumen.projector.permission.SHOW_PANEL" />
-    <uses-permission android:name="org.lumen.projector.permission.SHOW_SOURCE" />
     <uses-permission android:name="org.lumen.projector.permission.SET_LAUNCHER" />
-    <uses-permission android:name="org.lumen.projector.permission.STANDBY_STATE" />
     <uses-permission android:name="org.lumen.tvinput.permission.HDMI_STATE" />
     <uses-permission android:name="org.lumen.updater.permission.OTA_STATE" />
 
@@ -83,8 +81,8 @@
         <package android:name="com.google.android.youtube.tv" />
         <package android:name="com.google.android.tvlauncher" />
         <package android:name="com.google.android.apps.mediashell" />
-        <package android:name="org.lumen.projector" />
-        <package android:name="org.lumen.x50.projector" />
+        <!-- the projector app (lumen-system ProjectorApp) -->
+        <intent><action android:name="org.lumen.projector.action.SHOW_PANEL" /></intent>
         <package android:name="org.lumen.tvinput" />
         <package android:name="org.lumen.airplay" />
         <package android:name="org.lumen.updater" />

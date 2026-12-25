@@ -482,6 +482,22 @@ ru = "Z9X HB G0148 и Z9X Flagship G0118 с прошивкой XGIMI V6.17.12: �
 short = ["G0148 and G0118: colour accuracy and colour space.", "G0148 и G0118: точная цветопередача и цветовое пространство."]
 
 [[note]]
+id = "one-font"
+day = "2026-12-26"
+for = "all"
+from = "one-font-1226.md"
+en = "Short notices, the update screen and the installer are in the same font as the menu."
+ru = "Короткие сообщения, экран обновления и установщик теперь набраны тем же шрифтом, что и меню."
+
+[[note]]
+id = "jmgo-tiles"
+day = "2026-12-26"
+for = "jmgo"
+from = "jmgo-tiles-1226.md"
+en = "Lumen Home no longer shows projector tiles that did nothing."
+ru = "На главном экране больше нет плиток проектора, которые ничего не открывали."
+
+[[note]]
 id = "hb-texts"
 day = "2026-12-25"
 for = "hb"

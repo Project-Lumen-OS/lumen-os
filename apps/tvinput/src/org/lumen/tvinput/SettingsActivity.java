@@ -5,9 +5,9 @@
 package org.lumen.tvinput;
 
 import android.app.Activity;
-import android.content.Context;
-import android.content.Intent;
 import android.os.Bundle;
+
+import org.lumen.system.ProjectorApp;
 
 /**
  * The old address of the HDMI settings (org.lumen.tvinput/.SettingsActivity, kept for anything that still opens it):
@@ -16,23 +16,12 @@ import android.os.Bundle;
  */
 public class SettingsActivity extends Activity {
     private static final String TAG = "LumenHdmiSettings";
-    /** The projector apps' menu request (Lumen Home's tiles send the same), with the menu place as "section". */
-    static final String SHOW_PANEL = "org.lumen.projector.action.SHOW_PANEL";
-    static final String PAGE = "settings.hdmi";
-    private static final String[] PROJECTOR_APPS = {"org.lumen.projector", "org.lumen.x50.projector"};
+    private static final String PAGE = "settings.hdmi";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Safe.run(TAG, "redirect", () -> openMenuPage(this));
+        Safe.run(TAG, "redirect", () -> ProjectorApp.show(this, PAGE));
         finish();
-    }
-
-    /** Opens the menu's HDMI page in whichever projector app this image has. */
-    static void openMenuPage(Context c) {
-        for (String pkg : PROJECTOR_APPS) {
-            c.sendBroadcast(new Intent(SHOW_PANEL).setPackage(pkg).putExtra("section", PAGE)
-                    .addFlags(Intent.FLAG_RECEIVER_FOREGROUND));
-        }
     }
 }

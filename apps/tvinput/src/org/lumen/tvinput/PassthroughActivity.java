@@ -32,6 +32,7 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
+import org.lumen.system.ProjectorApp;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
@@ -620,7 +621,7 @@ public class PassthroughActivity extends Activity {
                 case KeyEvent.KEYCODE_TV_INPUT:
                     if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
                         // the same Source card as the Source key (the projector app's lumen-source)
-                        HdmiInputs.openSourceOverlay(this);
+                        ProjectorApp.source(this);
                     }
                     return true;
                 case KeyEvent.KEYCODE_INFO:

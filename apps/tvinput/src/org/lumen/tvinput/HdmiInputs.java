@@ -16,10 +16,15 @@ import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
+
+import org.lumen.system.ProjectorApp;
+import org.lumen.ui.TvFocus;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -263,65 +268,18 @@ final class HdmiInputs {
         } catch (Throwable t) {
             Log.w(TAG, "VIEW_INPUTS failed: " + t);
         }
-        openSourceOverlay(c);
+        ProjectorApp.source(c);
     }
 
-    /** The projector app's Source request receivers (signature permission SHOW_SOURCE): Z9X, HB, Play 6, then X50. */
-    static final String PROJECTOR_PKG = "org.lumen.projector";
-    static final String ACTION_SHOW_SOURCE = "org.lumen.projector.action.SHOW_SOURCE";
-    static final String[][] SOURCE_RECEIVERS = {
-            {PROJECTOR_PKG, "org.lumen.projector.source.SourceRequestReceiver"},
-            {"org.lumen.x50.projector", "org.lumen.x50.projector.SourceReceiver"},
-    };
-
     /**
-     * Asks the projector app to do what its Source key does (apps/core/lumen-source: the next input and its small
-     * card). Returns false when no such receiver is installed.
-     */
-    static boolean openSourceOverlay(Context c) {
-        for (String[] r : SOURCE_RECEIVERS) {
-            try {
-                Intent i = new Intent(ACTION_SHOW_SOURCE).setComponent(new android.content.ComponentName(r[0], r[1]));
-                if (c.getPackageManager().queryBroadcastReceivers(i, 0).isEmpty()) continue;
-                c.sendBroadcast(i);
-                return true;
-            } catch (Throwable t) {
-                Log.w(TAG, "openSourceOverlay " + r[0] + ": " + t);
-            }
-        }
-        return false;
-    }
-
-    static final String ACTION_NOTIFY = "org.lumen.projector.action.NOTIFY";
-    static final String NOTIFY_RECEIVER = "org.lumen.projector.ui.NotifyRequestReceiver";
-    static final String PERMISSION_NOTIFY = "org.lumen.projector.permission.NOTIFY";
-
-    /**
-     * A status message on org.lumen.projector's shared XGIMI-style card (V61 decision "one shared
-     * card for all notifications"); a plain Toast only when the projector app (or its receiver /
-     * our NOTIFY permission) is missing. Any thread.
+     * A status message on the shared XGIMI-style card of the projector app (V61 decision "one shared card for all
+     * notifications"); a notice of our own where the projector app does not take it. Any thread.
      */
     static void notify(Context c, CharSequence text) {
         if (text == null || text.length() == 0) return;
-        final Context app = c.getApplicationContext();
-        try {
-            Intent i = new Intent(ACTION_NOTIFY)
-                    .setComponent(new android.content.ComponentName(PROJECTOR_PKG, NOTIFY_RECEIVER))
-                    .putExtra("title", text.toString());
-            if (app.checkSelfPermission(PERMISSION_NOTIFY) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                    && !app.getPackageManager().queryBroadcastReceivers(i, 0).isEmpty()) {
-                app.sendBroadcast(i);
-                return;
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "notify via projector failed: " + t);
-        }
-        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-            try {
-                android.widget.Toast.makeText(app, text, android.widget.Toast.LENGTH_SHORT).show();
-            } catch (Throwable ignored) {
-            }
-        });
+        Context app = c.getApplicationContext();
+        if (ProjectorApp.send(app, new Intent(ProjectorApp.NOTIFY).putExtra("title", text.toString()))) return;
+        new Handler(Looper.getMainLooper()).post(Safe.wrap(TAG, "notice", () -> TvFocus.toast(app, text, false)));
     }
 
     static boolean isInteractive(Context c) {

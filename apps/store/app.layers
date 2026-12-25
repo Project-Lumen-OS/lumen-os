@@ -9,6 +9,8 @@ module    lumen-icons
 module    lumen-ui
 module    lumen-common-strings
 module    lumen-module-api
+# the projector app that opens the menu's places (ProjectorApp)
+module    lumen-system
 # the switch "No contact with Lumen servers" in front of every catalog and build download (apps/core/lumen-privacy)
 module    lumen-privacy
 top       apps/store
