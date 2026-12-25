@@ -3,9 +3,6 @@
 # (apps/core/lumen-common-strings) plus the app. One APK for every model
 # (no per-model part), signed with the model's platform key by each image recipe.
 app       LumenFiles
-# the Inter font of apps/core/lumen-menu, its one source (AirPlay and the package installer take it the same way)
-file      apps/core/lumen-menu/assets/fonts/InterVariable.ttf assets/fonts/InterVariable.ttf
-file      apps/core/lumen-menu/assets/fonts/OFL-Inter.txt assets/fonts/OFL-Inter.txt
 module    lumen-icons
 module    lumen-ui
 # the shared texts (apps/core/lumen-common-strings): every text two places show, once

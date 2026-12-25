@@ -70,5 +70,5 @@ lumen.resourceNames("org.lumen.icons")
 
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "projector.res", core.resolve("res"))
-    lumen.fileProperty(this, "projector.font", lumen.core("lumen-menu").resolve("assets/fonts/InterVariable.ttf"))
+    lumen.fileProperty(this, "projector.font", lumen.core("lumen-ui").resolve("assets/fonts/InterVariable.ttf"))
 }

@@ -20,7 +20,7 @@ THEME_FILES = {
     "tools/theme/tokens.json",
     "apps/core/lumen-ui/src/org/lumen/ui/theme/Theme.java",
     "apps/core/lumen-ui/src/org/lumen/ui/Palette.java",
-    "apps/core/lumen-ui/share/tokens.xml",
+    "apps/core/lumen-ui/res/values/lumen_tokens.xml",
 }
 # the theme API itself (Theme, Ui, Overlays, the annotations): it is where the values live
 THEME_DIRS = ("apps/core/lumen-ui/src/org/lumen/ui/theme/",)

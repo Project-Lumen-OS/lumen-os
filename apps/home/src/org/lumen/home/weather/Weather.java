@@ -9,7 +9,7 @@ import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.lumen.common.GeoIp;
+import org.lumen.system.GeoIp;
 import org.lumen.home.App;
 import org.lumen.home.Prefs;
 import org.lumen.home.R;

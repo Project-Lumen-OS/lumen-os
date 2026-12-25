@@ -8,7 +8,6 @@
 app       LumenProjector
 # above the 3 that Lumen Store has delivered (image-plan/published/codes.tsv)
 version   4 1.3
-file      apps/core/lumen-ui/share/tokens.xml res/values/z9x_tokens.xml
 base      apps/LumenProjector/core
 # the XGIMI gmpf value types of the vendor layer and the HB family adapter aidl-gmpf (the design notes:
 # the AIDL transport, clients, codes, rules and the menu adapter AidlMenuFeatures with its rows)

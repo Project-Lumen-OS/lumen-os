@@ -85,10 +85,10 @@ finds these files and checks that none of them carries the Lumen licence.
 
 ## Inter typeface
 
-- Licence: OFL-1.1 (apps/core/lumen-menu/assets/fonts/OFL-Inter.txt)
+- Licence: OFL-1.1 (apps/core/lumen-ui/assets/fonts/OFL-Inter.txt)
 - Copyright: Copyright (c) 2016 The Inter Project Authors
 - Source: https://github.com/rsms/inter
-- What: the font of the shared menu
+- What: the font of the shared look
 - Files (2):
   - `apps/core/lumen-menu/` (2)
 

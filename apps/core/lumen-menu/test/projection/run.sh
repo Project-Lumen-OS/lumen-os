@@ -28,10 +28,10 @@ for f in "$M"/src/org/lumen/menu/*.java "$M"/src/org/lumen/menu/utils/*.java "$M
 done
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/c" @"$OUT/src.txt"
 bad=0
-"$JAVA_HOME/bin/java" -Djava.awt.headless=true -Dtip.scale=1.5 -Dfont.inter="$M/assets/fonts/InterVariable.ttf" \
+"$JAVA_HOME/bin/java" -Djava.awt.headless=true -Dtip.scale=1.5 -Dfont.inter="$M/../lumen-ui/assets/fonts/InterVariable.ttf" \
   -cp "$OUT/c" org.lumen.projector.panel.ProjectionTipTest "$G" ${1:+"$1"} || bad=1
 # the stock picture adjustment (4PDA: OK on a picture setting hides the menu, a three row strip at the bottom centre)
-"$JAVA_HOME/bin/java" -Djava.awt.headless=true -Dtip.scale=1.5 -Dfont.inter="$M/assets/fonts/InterVariable.ttf" \
+"$JAVA_HOME/bin/java" -Djava.awt.headless=true -Dtip.scale=1.5 -Dfont.inter="$M/../lumen-ui/assets/fonts/InterVariable.ttf" \
   -cp "$OUT/c" org.lumen.projector.panel.AdjustStripTest ${1:+"$1/adjust"} || bad=1
 MCW=$(cat "$M/src/org/lumen/projector/panel/MenuController.java")
 for w in '        if (adjust().onKey(ev, f)) return true;               // OK on a picture setting: the strip, its UP / DOWN / OK / BACK' \

@@ -1,10 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-/*
- * Lumen OS (author kmuradoff). SINGLE SOURCE: apps/core/lumen-ui/share/GeoIp.java.
- * Taken by the Home and Setup recipes as src/org/lumen/common/GeoIp.java (a file line, no copy in the app);
- * there is no shared runtime library. Edit only the source file, then run sync.sh for every app.
- */
-package org.lumen.common;
+package org.lumen.system;
 
 import android.util.Log;
 
@@ -30,7 +25,7 @@ import java.net.URL;
 public final class GeoIp {
     private GeoIp() {}
 
-    private static final String TAG = "Z9xGeoIp";
+    private static final String TAG = "LumenGeoIp";
 
     public static final String SRC_IPWHO = "ipwho";
     public static final String SRC_IPAPI = "ipapi";

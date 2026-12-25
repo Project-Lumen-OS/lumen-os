@@ -33,9 +33,9 @@ lumen-os.net	-	ref	lumen	none	links shown to the user (the guide QR code, the ne
 # Other services Lumen code calls
 github.com	/MindTheGapps/	out	third	Google services in Lumen OS Live: only when the user turns them on	the Google services package (MindTheGapps), from its official release	nothing but the request (GET)	apps/live-installer Fetch (the address comes from the image's allow-list)
 github.com	-	ref	third	none	source and licence links of third-party code, model data	never contacted by a projector	apps/airplay licences, devices/*/model.toml
-ipwho.is	-	out	third	the network time zone (first start, rule: time zone from the network) and Home's weather place; the first that answers of ipwho.is, ipapi.co, ip-api.com	the city and time zone of the network	nothing but the request: the service sees the IP address	apps/core/lumen-ui/share GeoIp
-ipapi.co	-	out	third	as ipwho.is (second try)	as ipwho.is	as ipwho.is	apps/core/lumen-ui/share GeoIp
-ip-api.com	-	out	third	as ipwho.is (third try, plain http)	as ipwho.is	as ipwho.is	apps/core/lumen-ui/share GeoIp
+ipwho.is	-	out	third	the network time zone (first start, rule: time zone from the network) and Home's weather place; the first that answers of ipwho.is, ipapi.co, ip-api.com	the city and time zone of the network	nothing but the request: the service sees the IP address	apps/core/lumen-system GeoIp
+ipapi.co	-	out	third	as ipwho.is (second try)	as ipwho.is	as ipwho.is	apps/core/lumen-system GeoIp
+ip-api.com	-	out	third	as ipwho.is (third try, plain http)	as ipwho.is	as ipwho.is	apps/core/lumen-system GeoIp
 api.open-meteo.com	-	out	third	Home's weather card	the weather forecast	the place's latitude and longitude (3 decimals, the city of the network or the one the user picked)	apps/home weather/Weather
 geocoding-api.open-meteo.com	-	out	third	Home's weather card: only when the user searches a city	the city search	the city name the user typed	apps/home weather/Weather
 api.themoviedb.org	-	out	third	Home's trending row	the films and series trending now	Lumen's TMDB key, the language, the region (from the time zone), the ids of the installed official apps' providers	apps/home tmdb/Trending
@@ -65,7 +65,7 @@ creativecommons.org	-	ref	third	none	licence links of 3D models	never contacted	
 sketchfab.com	-	ref	third	none	credits of 3D models	never contacted	apps/core/lumen-menu GmLicences
 www.blender.org	-	ref	third	none	credits of 3D models	never contacted	apps/core/lumen-menu GmLicences
 polyformproject.org	-	ref	third	none	the licence link of the network API's documentation	never contacted	apps/core/lumen-netapi assets
-scripts.sil.org	-	ref	third	none	the font licence (OFL)	never contacted	apps/core/lumen-menu assets/fonts
+scripts.sil.org	-	ref	third	none	the font licence (OFL)	never contacted	apps/core/lumen-ui assets/fonts
 android.googlesource.com	-	ref	third	none	source links in build notes and kernel module gate records	never contacted	vendors/xgimi kernel gate records
 # Build hosts only
 boringssl.googlesource.com	-	build	third	none	AirPlay's native build: the BoringSSL source	nothing from a projector	apps/airplay/jni/build_native.sh

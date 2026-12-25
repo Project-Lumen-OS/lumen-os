@@ -26,7 +26,7 @@ for f in "$M"/src/org/lumen/menu/*.java "$M"/src/org/lumen/menu/utils/*.java "$M
 done
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/c" @"$OUT/src.txt"
 bad=0
-"$JAVA_HOME/bin/java" -Djava.awt.headless=true -Dtip.scale=1.5 -Dfont.inter="$M/assets/fonts/InterVariable.ttf" \
+"$JAVA_HOME/bin/java" -Djava.awt.headless=true -Dtip.scale=1.5 -Dfont.inter="$M/../lumen-ui/assets/fonts/InterVariable.ttf" \
   -cp "$OUT/c" org.lumen.projector.panel.ScreensTest "$G" ${1:+"$1"} || bad=1
 ML=$M/src/org/lumen/projector/panel/MenuLabels.java
 for w in '            case "focus_guide_front": return R.string.lumen_qpd_tip_focus_guide_front;' \

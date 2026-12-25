@@ -104,19 +104,19 @@ public final class Theme {
         @ThemeColor public static final int NIGHT_FOCUS = 0xFFF3E3C3;
         /** Text on NIGHT_FOCUS. */
         @ThemeColor public static final int NIGHT_ON_FOCUS = 0xFF1B1613;
-        /** 1.x: text on the dark field (Recents; XML z9x_text). */
+        /** 1.x: text on the dark field (Recents). */
         @ThemeColor public static final int TEXT_1X = 0xFFE8EAED;
-        /** 1.x: quiet text on the dark field (XML z9x_text_dim). */
+        /** 1.x: quiet text on the dark field. */
         @ThemeColor public static final int TEXT_DIM_1X = 0xFF9AA0A6;
-        /** 1.x: text on a focused (light) pill (XML z9x_focus_text). */
+        /** 1.x: text on a focused (light) pill. */
         @ThemeColor public static final int FOCUS_TEXT_1X = 0xFF0E0E0F;
-        /** 1.x: a card on the dark field (XML z9x_surface). Also under an app's own see-through banner (Home keeps such banners on disk). */
+        /** 1.x: a card on the dark field. Also under an app's own see-through banner (Home keeps such banners on disk). */
         @ThemeColor public static final int SURFACE_1X = 0xFF1E232C;
-        /** 1.x: a raised card or pill on the dark field (XML z9x_surface2). */
+        /** 1.x: a raised card or pill on the dark field. */
         @ThemeColor public static final int SURFACE2_1X = 0xFF263041;
-        /** 1.x: the light blue accent (XML z9x_accent): section headers of the X50 menu. */
+        /** 1.x: the light blue accent (XML lumen_night_accent): section headers of the X50 menu. */
         @ThemeColor public static final int ACCENT_1X = 0xFF8AB4F8;
-        /** Selected text in Home's text fields (XML z9x_text_highlight). */
+        /** Selected text in Home's text fields (XML lumen_night_text_highlight). */
         @ThemeColor public static final int TEXT_HIGHLIGHT = 0x662A5CC4;
         /** 1.x: the X50 menu sheet and its cards over the picture. */
         @ThemeColor public static final int SHEET_1X = 0xF2101418;
@@ -206,9 +206,9 @@ public final class Theme {
         @ThemeColor public static final int KEYBOARD_ACCENT = 0xFF30C6B4;
         /** Lumen Keyboard: the guide ring of the voice input level. */
         @ThemeColor public static final int KEYBOARD_VOICE_GUIDE = 0xFFCCCCCC;
-        /** 1.x: the dark page of the in-Live install and the updater (XML z9x_bg). */
+        /** 1.x: the dark page of the in-Live install and the updater (XML lumen_night_bg). */
         @ThemeColor public static final int BG_1X = 0xFF0F1115;
-        /** 1.x: an idle pill on a raised card (the in-Live install's Google switch; XML z9x_surface3). */
+        /** 1.x: an idle pill on a raised card (the in-Live install's Google switch). */
         @ThemeColor public static final int SURFACE3_1X = 0xFF323C4F;
         /** 1.x: a passed check or a done step (the in-Live install, the updater). */
         @ThemeColor public static final int OK_1X = 0xFF81C995;
@@ -877,10 +877,7 @@ public final class Theme {
         private Type() {}
         /** The Inter asset of every app that draws the Lumen look. */
         public static final String FAMILY = "fonts/InterVariable.ttf";
-        /**
-         * The system sans: screens whose APK carries no Inter file (the 1.x installers, the updater, TvFocus) and the
-         * framework's own screens (power off).
-         */
+        /** The system sans: what stands in for Inter, and the framework's own screens (power off). */
         public static final String SYSTEM = "sans-serif";
         /** The fixed-width face of raw data and logs (EDID bytes, the flasher and dump logs). */
         public static final String MONO = "monospace";

@@ -10,7 +10,6 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import org.lumen.ui.Inter;
 import org.lumen.ui.TvFocus;
 import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme;
@@ -20,8 +19,8 @@ import org.lumen.ui.theme.Ui;
 
 /**
  * The look of this app on the one theme (tools/theme/tokens.json, tools/theme/DESIGN.md): the 1.x dark page, rounded
- * cards, the Lumen blue accent; buttons and dialogs are lumen-ui {@link TvFocus}. Text is the system sans
- * ({@link Theme.Type#SYSTEM}): the APK carries no Inter file. Sizes are design px ({@link Ui#px}).
+ * cards, the Lumen blue accent; buttons and dialogs are lumen-ui {@link TvFocus}. Text is Inter,
+ * sizes are design px ({@link Ui#px}).
  */
 final class Look {
     static final int BG = Theme.Color.BG_1X, CARD = Theme.Color.SURFACE_1X, CARD2 = Theme.Color.SURFACE2_1X,
@@ -65,10 +64,10 @@ final class Look {
         return t;
     }
 
-    /** A text view in a role of this app: its size, the system sans at the role's weight, its colour. */
+    /** A text view in a role of this app: its size, Inter at the role's weight, its colour. */
     static void style(TextView t, TextStyle style, @ThemeColor int color) {
         size(t, style.size);
-        t.setTypeface(Inter.face(Theme.Type.SYSTEM, style.weight));
+        t.setTypeface(Ui.font(t.getContext(), style));
         t.setTextColor(color);
     }
 

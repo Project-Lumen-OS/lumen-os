@@ -17,7 +17,7 @@
 | generated tokens (plain Java, host tests use them too) | `apps/core/lumen-ui/src/org/lumen/ui/theme/Theme.java` |
 | generated interpolators | `apps/core/lumen-ui/src/org/lumen/ui/theme/Curves.java` |
 | generated light / dark colour sets | `apps/core/lumen-ui/src/org/lumen/ui/Palette.java` |
-| generated resource colours; an app's own generated values (`xml.outputs` with `values`) | `apps/core/lumen-ui/share/tokens.xml`, e.g. `apps/keyboard/res/values/lumen_theme.xml` |
+| generated resource colours; an app's own generated values (`xml.outputs` with `values`) | `apps/core/lumen-ui/res/values/lumen_tokens.xml`, e.g. `apps/keyboard/res/values/lumen_theme.xml` |
 | applying tokens: design px, Inter at a role, text views, paints, reduced motion | `org.lumen.ui.theme.Ui` |
 | overlay windows (never dimmed) | `org.lumen.ui.theme.Overlays`, `OverlayRule`; projector apps: `OverlayHost` |
 | a text role (size + weight) | `org.lumen.ui.theme.TextStyle` |
@@ -82,8 +82,8 @@ screen never keeps a scale or a dp helper of its own. Text sizes are design px t
    window that takes keys is `Overlays.panel(...)` / `OverlayHost.params(w, h, gravity)`. A window that must cover
    the whole system, status bar and volume UI included (the power curtain), is `Overlays.system(w, h, extra)`
    (TYPE_SYSTEM_OVERLAY, never a key or a touch). No screen builds `WindowManager.LayoutParams` with its own flags.
-8. XML reads the colours listed in the `apps/core/lumen-ui/share/tokens.xml` output of tokens.json (`lumen_light_*`,
-   `lumen_dark_*`, `z9x_*`, each a token; a layout that needs another one adds its row); a dimension in XML is a raw value, so
+8. XML reads the colours listed in the `apps/core/lumen-ui/res/values/lumen_tokens.xml` output of tokens.json (`lumen_light_*`,
+   `lumen_night_*`, each a token; a layout that needs another one adds its row); a dimension in XML is a raw value, so
    layouts that need theme sizes are built in code or read the size from the theme in code. An app whose XML must
    keep its own names (an AOSP keyboard's key sizes) gets a generated values file: an entry of `xml.outputs` in
    tokens.json with `"values": [[kind, name, token, doc]]` (`dimen` writes design px / 2 as dp, a `Type` size as
@@ -233,13 +233,13 @@ from tokens.json (every role, every palette field), so it never drifts from the 
 | `NIGHT_DATE` | #FFEADFCF | The screensaver's date line. |
 | `NIGHT_FOCUS` | #FFF3E3C3 | The cream focus of the parental screens. |
 | `NIGHT_ON_FOCUS` | #FF1B1613 | Text on NIGHT_FOCUS. |
-| `TEXT_1X` | #FFE8EAED | 1.x: text on the dark field (Recents; XML z9x_text). |
-| `TEXT_DIM_1X` | #FF9AA0A6 | 1.x: quiet text on the dark field (XML z9x_text_dim). |
-| `FOCUS_TEXT_1X` | #FF0E0E0F | 1.x: text on a focused (light) pill (XML z9x_focus_text). |
-| `SURFACE_1X` | #FF1E232C | 1.x: a card on the dark field (XML z9x_surface). Also under an app's own see-through banner (Home keeps such banners on disk). |
-| `SURFACE2_1X` | #FF263041 | 1.x: a raised card or pill on the dark field (XML z9x_surface2). |
-| `ACCENT_1X` | #FF8AB4F8 | 1.x: the light blue accent (XML z9x_accent): section headers of the X50 menu. |
-| `TEXT_HIGHLIGHT` | #662A5CC4 | Selected text in Home's text fields (XML z9x_text_highlight). |
+| `TEXT_1X` | #FFE8EAED | 1.x: text on the dark field (Recents). |
+| `TEXT_DIM_1X` | #FF9AA0A6 | 1.x: quiet text on the dark field. |
+| `FOCUS_TEXT_1X` | #FF0E0E0F | 1.x: text on a focused (light) pill. |
+| `SURFACE_1X` | #FF1E232C | 1.x: a card on the dark field. Also under an app's own see-through banner (Home keeps such banners on disk). |
+| `SURFACE2_1X` | #FF263041 | 1.x: a raised card or pill on the dark field. |
+| `ACCENT_1X` | #FF8AB4F8 | 1.x: the light blue accent (XML lumen_night_accent): section headers of the X50 menu. |
+| `TEXT_HIGHLIGHT` | #662A5CC4 | Selected text in Home's text fields (XML lumen_night_text_highlight). |
 | `SHEET_1X` | #F2101418 | 1.x: the X50 menu sheet and its cards over the picture. |
 | `VALUE_1X` | #FFC9D3DA | 1.x: a row value of the X50 menu. |
 | `HAL_WARN_1X` | #FFFFB74D | 1.x: the amber line of the X50 menu when the projector service does not answer. |
@@ -284,8 +284,8 @@ from tokens.json (every role, every palette field), so it never drifts from the 
 | `KEYBOARD_BG` | #FF384248 | Lumen Keyboard (AOSP LeanbackIME look): the keyboard's panel. |
 | `KEYBOARD_ACCENT` | #FF30C6B4 | Lumen Keyboard: the suggestions and the enter key's label. |
 | `KEYBOARD_VOICE_GUIDE` | #FFCCCCCC | Lumen Keyboard: the guide ring of the voice input level. |
-| `BG_1X` | #FF0F1115 | 1.x: the dark page of the in-Live install and the updater (XML z9x_bg). |
-| `SURFACE3_1X` | #FF323C4F | 1.x: an idle pill on a raised card (the in-Live install's Google switch; XML z9x_surface3). |
+| `BG_1X` | #FF0F1115 | 1.x: the dark page of the in-Live install and the updater (XML lumen_night_bg). |
+| `SURFACE3_1X` | #FF323C4F | 1.x: an idle pill on a raised card (the in-Live install's Google switch). |
 | `OK_1X` | #FF81C995 | 1.x: a passed check or a done step (the in-Live install, the updater). |
 | `ERROR_1X` | #FFF28B82 | 1.x: a failed check or an error line (the in-Live install, the updater). |
 | `CAUTION_1X` | #FFFDD663 | 1.x: a check that passed with a remark (the in-Live install's details). |
@@ -364,7 +364,7 @@ Ladders: `Theme.Color.WHITE_Axx` and `BLACK_Axx` = white / black at every `Theme
 | `menuRowValueFocused` | #E0FFFFFF | #D9FFFFFF | The quick menu of layout D (qp_design/proto_d3 |
 | `menuDisabled` | #FF828282 | #FF616161 | The quick menu of layout D (qp_design/proto_d3 |
 
-XML: the colours listed in the `apps/core/lumen-ui/share/tokens.xml` output of tokens.json (`lumen_light_*`, `lumen_dark_*`, `z9x_*`), each one a token; a layout that needs another colour adds its row.
+XML: the colours listed in the `apps/core/lumen-ui/res/values/lumen_tokens.xml` output of tokens.json (`lumen_light_*`, `lumen_night_*`), each one a token; a layout that needs another colour adds its row.
 
 ### Theme.Alpha (opacity)
 
@@ -711,7 +711,7 @@ Line height steps `L<value>` (`L1_45` = 1.45 times the font's own line): 1.05, 1
 Letter spacing steps `TRACK<value>` (`TRACK0_08` = 0.08 em): 0.08, 0.42.
 Weights: `THIN` 200, `LIGHT` 300, `REGULAR` 400, `W420` 420, `W450` 450, `W480` 480, `MEDIUM` 500, `W520` 520, `W540` 540, `W550` 550, `W560` 560, `SEMIBOLD` 600, `W620` 620, `W650` 650, `W660` 660, `W680` 680, `BOLD` 700.
 
-System faces (`Theme.Type.X`, `org.lumen.ui.Inter.face`): `SYSTEM` sans-serif: The system sans: screens whose APK carries no Inter file (the 1.x installers, the updater, TvFocus) and the framework's own screens (power off); `MONO` monospace: The fixed-width face of raw data and logs (EDID bytes, the flasher and dump logs).
+System faces (`Theme.Type.X`, `org.lumen.ui.Inter.face`): `SYSTEM` sans-serif: The system sans: what stands in for Inter, and the framework's own screens (power off); `MONO` monospace: The fixed-width face of raw data and logs (EDID bytes, the flasher and dump logs).
 
 ### Theme.Radius (corner radii)
 

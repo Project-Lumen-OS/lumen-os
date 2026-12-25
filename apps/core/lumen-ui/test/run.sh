@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # lumen-ui host tests: sh apps/core/lumen-ui/test/run.sh
-#  gen_theme --check: Theme.java, Curves.java, Palette.java and apps/core/lumen-ui/share/tokens.xml are what
+#  gen_theme --check: Theme.java, Curves.java, Palette.java and apps/core/lumen-ui/res/values/lumen_tokens.xml are what
 #  tools/theme/tokens.json gives;
 #  tools/theme/test/theme_test.py: the generator, the raw value scanner and the ratchet check.
 #  ThemeApiTest: the theme API is plain Java, every token of its kind and range, text roles, the alpha ladders, text

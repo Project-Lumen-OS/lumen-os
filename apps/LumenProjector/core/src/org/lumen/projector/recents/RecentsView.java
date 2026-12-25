@@ -64,7 +64,7 @@ final class RecentsView extends FrameLayout {
         void onCloseAll();
     }
 
-    // Lumen tokens (apps/core/lumen-ui/share/tokens.xml): text, dim text, focus fill / focus text, surfaces
+    // Lumen tokens (apps/core/lumen-ui/res/values/lumen_tokens.xml): text, dim text, focus fill / focus text, surfaces
     private static final int SCRIM = Color.BLACK_SCRIM_RECENTS;
     private static final int TEXT = Color.TEXT_1X, TEXT_DIM = Color.TEXT_DIM_1X, FOCUS_TEXT = Color.FOCUS_TEXT_1X;
     private static final int SURFACE = Color.SURFACE_1X, SURFACE2 = Color.SURFACE2_1X;

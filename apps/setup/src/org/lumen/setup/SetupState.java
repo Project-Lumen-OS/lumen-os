@@ -69,7 +69,7 @@ public final class SetupState {
 
     public void setRemoteSeen(boolean b) { p.edit().putBoolean(K_REMOTE_SEEN, b).apply(); }
 
-    /** GeoIp cache: the shared org.lumen.common.GeoIp.Result JSON (setup's own prefs only). */
+    /** GeoIp cache: the shared org.lumen.system.GeoIp.Result JSON (setup's own prefs only). */
     public String geo() { return p.getString(K_GEO, null); }
 
     /** Country of the last IP lookup (time-zone picker starts with its zones), or null. */

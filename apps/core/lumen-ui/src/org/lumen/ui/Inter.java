@@ -9,8 +9,8 @@ import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.ThemeWeight;
 
 /**
- * The Inter face of the Lumen look at a weight and optical size: the variable font {@link #ASSET} (SIL OFL) every
- * projector app ships with lumen-menu, else the system sans (an app without the asset still draws, only plainer).
+ * The Inter face of the Lumen look at a weight and optical size: the variable font {@link #ASSET} (SIL OFL) that this
+ * module brings into every app, else the system sans (a font that cannot be read leaves a screen plainer, not empty).
  */
 public final class Inter {
     public static final String ASSET = Theme.Type.FAMILY;
@@ -41,15 +41,15 @@ public final class Inter {
         return t;
     }
 
-    /** The system sans at a weight's nearest style (regular or bold): what an app without the asset draws. */
+    /** The system sans at a weight's nearest style (regular or bold): what stands in for Inter. */
     public static Typeface fallback(int weight) {
         return face(Theme.Type.SYSTEM, weight >= Theme.Weight.SEMIBOLD ? Theme.Weight.BOLD : Theme.Weight.REGULAR); // theme: font machinery
     }
 
     /**
-     * A system face of the theme ({@link Theme.Type#SYSTEM}, {@link Theme.Type#MONO}) at an exact weight: the screens
-     * whose APK carries no Inter file (the 1.x installers, the updater, {@link TvFocus}) and logs. The system font
-     * maps the weight to its nearest file, so {@code face(SYSTEM, MEDIUM)} is the system's sans-serif-medium.
+     * A system face of the theme ({@link Theme.Type#SYSTEM}, {@link Theme.Type#MONO}) at an exact weight: raw data and
+     * logs, and what stands in for Inter. The system font maps the weight to its nearest file, so
+     * {@code face(SYSTEM, MEDIUM)} is the system's sans-serif-medium.
      */
     public static Typeface face(String family, @ThemeWeight int weight) {
         return Typeface.create(Typeface.create(family, Typeface.NORMAL), weight, false); // theme: the one system face maker

@@ -172,16 +172,16 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(pal["light"]["menuValueFocused"] & 0xFFFFFFFF, 0xE0FFFFFF)
 
     def test_tokens_xml_holds_what_xml_reads(self):
-        out = next(o for o in tokens()["xml"]["outputs"] if o["path"] == "apps/core/lumen-ui/share/tokens.xml")
+        out = next(o for o in tokens()["xml"]["outputs"] if o["path"] == "apps/core/lumen-ui/res/values/lumen_tokens.xml")
         written, reads = {v[1] for v in out["values"]}, set()
         for top in ("apps", "devices", "vendors", "tools"):
             for d, dirs, fs in os.walk(os.path.join(ROOT, top)):
                 dirs[:] = [x for x in dirs if x not in ("build", ".git", "out")]
                 for f in fs:
                     p = os.path.join(d, f)
-                    if f.endswith((".xml", ".java")) and not p.endswith("apps/core/lumen-ui/share/tokens.xml"):
+                    if f.endswith((".xml", ".java")) and not p.endswith("apps/core/lumen-ui/res/values/lumen_tokens.xml"):
                         with open(p, encoding="utf-8", errors="replace") as fh:
-                            reads |= set(re.findall(r"(?:@color/|R\.color\.)((?:lumen_(?:light|dark)_|z9x_)\w+)",
+                            reads |= set(re.findall(r"(?:@color/|R\.color\.)(lumen_(?:light|night)_\w+)",
                                                     fh.read()))
         self.assertEqual(sorted(written - reads), [])        # no colour nobody reads
         self.assertEqual(sorted(reads - written), [])        # every colour XML reads is a token

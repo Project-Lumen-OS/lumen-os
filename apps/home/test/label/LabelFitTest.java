@@ -66,7 +66,7 @@ public final class LabelFitTest {
     public static void main(String[] a) throws Exception {
         File g = new File(System.getProperty("gsi", "."));
         // the one Inter font of the tree (Home takes it by a recipe file line)
-        inter = Font.createFont(Font.TRUETYPE_FONT, new File(g, "apps/core/lumen-menu/assets/fonts/InterVariable.ttf"));
+        inter = Font.createFont(Font.TRUETYPE_FONT, new File(g, "apps/core/lumen-ui/assets/fonts/InterVariable.ttf"));
         shared = new File(g, "apps/core/lumen-common-strings/res");
         File dsu = new File(g, "apps/live-installer/res");
         float dock = 248 + 80, chip = 392 - (24 + 32 + 16) - 28, input = 392 - (28 + 40 + 20) - 28;

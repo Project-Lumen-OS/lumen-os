@@ -1,12 +1,10 @@
 # Recipe of the AirPlay receiver with the casting screen (org.lumen.airplay) for every model: the shared look and icons
-# that the casting screen uses, the one Inter file of the shared menu with its licence, then the app. Its library for the
+# that the casting screen uses, then the app. Its library for the
 # processor is built from jni/ and the submodules by ./gradlew app -Papp=LumenAirPlay (image-plan/gradle/apps.gradle.kts).
 app       LumenAirPlay
 # the shared texts (apps/core/lumen-common-strings): every text two places show, once
 module    lumen-common-strings
 module    lumen-ui
 module    lumen-icons
-file      apps/core/lumen-menu/assets/fonts/InterVariable.ttf assets/fonts/InterVariable.ttf
-file      apps/core/lumen-menu/assets/fonts/OFL-Inter.txt assets/licenses/OFL-1.1-Inter.txt
 top       apps/airplay
 skip      build/ store/ test/ tools/ jni/ *.apk CHANGES*.md BUILD_PLAN.md README*.md .DS_Store app.layers

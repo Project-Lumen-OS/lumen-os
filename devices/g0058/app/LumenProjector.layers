@@ -7,7 +7,6 @@
 
 app       LumenProjector
 base      apps/LumenProjector/core apps/LumenProjector/core.shared
-file      apps/core/lumen-ui/share/tokens.xml res/values/z9x_tokens.xml
 # the shared texts (apps/core/lumen-common-strings): every text two places show, once
 module    lumen-common-strings
 # the shared gmpf clients (vendors/xgimi/modules/lumen-gmpf: GmpfBase / Gmpf2Base and their call layer) under Play6Gmpf / Play6Gmpf2,

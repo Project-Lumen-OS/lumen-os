@@ -58,6 +58,6 @@ find "$T/stubs" "$OUT/r" "$M/src/org/lumen/remote/keys" "$T/org" "$U/Palette.jav
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" -name '*.java' | sed 's/.*/"&"/' > "$OUT/src.txt"
 mkdir -p "$OUT/c"
 "$JAVAC" -encoding UTF-8 -nowarn -proc:none -d "$OUT/c" @"$OUT/src.txt"
-"$JAVA" -Djava.awt.headless=true -Dfont.inter="$G/apps/core/lumen-menu/assets/fonts/InterVariable.ttf" \
+"$JAVA" -Djava.awt.headless=true -Dfont.inter="$G/apps/core/lumen-ui/assets/fonts/InterVariable.ttf" \
   -Dlumen.gsi="$G" -cp "$OUT/c" org.lumen.remote.keys.KeysTest "$M" "${1:-$OUT/png}"
 echo "remote buttons: all green"

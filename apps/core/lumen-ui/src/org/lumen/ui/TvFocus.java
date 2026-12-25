@@ -20,7 +20,7 @@ import org.lumen.ui.theme.Ui;
  * short notices get a dark card with light text as well. Every colour is set here, none comes from the theme: the
  * DeviceDefault dialog buttons and the system text toast of our images drew a light (cyan) fill with white text,
  * unreadable (X50 t13 live). The colours are {@link Theme.Color}, the sizes theme design px ({@link Ui#px}), the face
- * the system sans ({@link Theme.Type#SYSTEM}, {@link Inter#face}): not every app that uses TvFocus carries Inter.
+ * is {@link Inter}.
  */
 public final class TvFocus {
     public static final int ACCENT = Theme.Color.LUMEN_BLUE, ACCENT_PRESSED = Theme.Color.LUMEN_BLUE_PRESSED,
@@ -43,7 +43,7 @@ public final class TvFocus {
         b.setTextColor(new ColorStateList(
                 new int[][] { { -android.R.attr.state_enabled }, { android.R.attr.state_focused }, { android.R.attr.state_pressed }, {} },
                 new int[] { OFF_TEXT, Theme.Color.WHITE, Theme.Color.WHITE, IDLE_TEXT }));
-        b.setTypeface(Inter.face(Theme.Type.SYSTEM, Theme.Weight.MEDIUM)); // theme: the 1.x button face, sized by the caller
+        b.setTypeface(Inter.of(b.getContext(), Theme.Weight.MEDIUM, Inter.OPSZ_MAX)); // theme: sized by the caller, 30 design px and up
         b.setAllCaps(false);
         b.setStateListAnimator(null);
         b.setFocusable(true);
@@ -170,7 +170,7 @@ public final class TvFocus {
         t.setTextColor(Theme.Color.WHITE);
         // in sp (Ui.sp): the notice follows the user's text size, as it did before the theme
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, Ui.sp(app, Theme.Text.BODY_STRONG.size));
-        t.setTypeface(Inter.face(Theme.Type.SYSTEM, Theme.Text.BODY_STRONG.weight));
+        t.setTypeface(Ui.font(app, Theme.Text.BODY_STRONG));
         int h = px(t, Theme.Space.CARD_PAD_H), v = px(t, Theme.Space.CARD_PAD_V);
         t.setPadding(h, v, h, v);
         t.setBackground(card(PANEL, px(t, Theme.Radius.PANEL_TV_NOTICE), px(t, Theme.Stroke.W4), IDLE));

@@ -3,8 +3,6 @@
 # the JMGO HIDL family adapter (Family, HalController, the module list, the menu adapter) and JMGO's HAL bridge
 # jmgo-shark, the manifest as the core one plus this model's patch.
 app       LumenProjector
-# the shared colour tokens of the core theme
-file      apps/core/lumen-ui/share/tokens.xml res/values/z9x_tokens.xml
 include   apps/LumenProjector/app.modules
 module    jmgo-shark
 base      vendors/jmgo/hal/jmgo-hidl

@@ -3,8 +3,6 @@
 # reader of the command core and the Lumen module key's certificate (the catalog's signer), then the app. One APK for
 # every model (no per-model part), signed with the model's platform key by each image recipe.
 app       LumenStore
-file      apps/core/lumen-menu/assets/fonts/InterVariable.ttf assets/fonts/InterVariable.ttf
-file      apps/core/lumen-menu/assets/fonts/OFL-Inter.txt assets/fonts/OFL-Inter.txt
 file      apps/core/lumen-control/src/org/lumen/control/vcontrol/Json.java src/org/lumen/control/vcontrol/Json.java
 file      keys/public/lumen-module.x509.pem assets/lumen_store/module.x509.pem
 module    lumen-icons

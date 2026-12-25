@@ -5,7 +5,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import org.json.JSONObject;
-import org.lumen.common.GeoIp;
+import org.lumen.system.GeoIp;
 import org.lumen.home.weather.Weather;
 
 /**

@@ -19,7 +19,7 @@ import org.lumen.ui.theme.TextStyle;
 
 /**
  * Look of the quick panel layout D (prototype qp_design/proto_d3.py): its colours (the theme's, lumen-ui Theme and
- * Palette), the Inter font (assets/fonts/InterVariable.ttf, SIL OFL, licence in assets/fonts/OFL-Inter.txt) at the
+ * Palette), the Inter font (lumen-ui Inter) at the
  * prototype's optical sizes, soft text edges. Its curves are lumen-ui Curves (EASE_OUT, SPRING).
  */
 final class QpdStyle {

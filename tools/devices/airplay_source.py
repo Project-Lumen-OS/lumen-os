@@ -38,7 +38,7 @@ clone of that version, with JDK 21:
 
 The package is image-plan/build/apps/store/AirPlay.apk. Sign it with a key of your own. apps/airplay/NOTICE has the commits of the submodules and
 the licences, and apps/airplay/jni/build_native.sh builds the library alone. The Inter font is from github.com/rsms/inter
-(SIL Open Font License 1.1, assets/licenses/OFL-1.1-Inter.txt in the app).
+(SIL Open Font License 1.1, assets/fonts/OFL-Inter.txt in the app).
 """
 
 

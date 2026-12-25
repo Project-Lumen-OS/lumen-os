@@ -6,7 +6,7 @@
 
 Outputs: apps/core/lumen-ui/src/org/lumen/ui/theme/Theme.java (every constant: colours, opacity, type, radii,
 strokes, spacing, sizes, elevation, motion), apps/core/lumen-ui/src/org/lumen/ui/Palette.java (the light and the dark
-colour set) and the resource files listed under "xml" (apps/core/lumen-ui/share/tokens.xml). Java and XML read the same tokens, so
+colour set) and the resource files listed under "xml" (apps/core/lumen-ui/res/values/lumen_tokens.xml). Java and XML read the same tokens, so
 they can never drift.
 """
 import argparse
@@ -760,8 +760,8 @@ def gen_design(tok, head):
     L += _table(["field", "light", "dark", "group"],
                 [("`%s`" % f[0], f[1], f[2], g["doc"].split(":")[0].split(".")[0][:70])
                  for g in tok["palette"]["groups"] for f in g["fields"]])
-    L += ["XML: the colours listed in the `apps/core/lumen-ui/share/tokens.xml` output of tokens.json (`lumen_light_*`,"
-          " `lumen_dark_*`, `z9x_*`), each one a token; a layout that needs another colour adds its row.", ""]
+    L += ["XML: the colours listed in the `apps/core/lumen-ui/res/values/lumen_tokens.xml` output of tokens.json (`lumen_light_*`,"
+          " `lumen_night_*`), each one a token; a layout that needs another colour adds its row.", ""]
     al = tok["alpha"]
     L += ["### Theme.Alpha (opacity)", ""]
     L += _dim_table(tok, "alpha", "Alpha")

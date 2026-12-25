@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Z9x.Settings" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-        <item name="android:windowBackground">@color/z9x_bg</item>
-        <item name="android:colorAccent">@color/z9x_accent</item>
+        <item name="android:windowBackground">@color/lumen_night_bg</item>
+        <item name="android:colorAccent">@color/lumen_night_accent</item>
     </style>
     <!-- v6.5 standby screen: opaque black, no title, no preview window, no animation -->
     <style name="Theme.Z9x.Standby" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">

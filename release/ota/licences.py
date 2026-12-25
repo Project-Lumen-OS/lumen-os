@@ -62,8 +62,8 @@ COMPONENTS = {  # key: (name, SPDX licence, copyright / authors, source, licence
                "https://github.com/gradle/gradle", "gradle/GRADLE-LICENSE.txt, gradle/GRADLE-NOTICE.txt",
                "the scripts and the small program that fetch the pinned Gradle distribution"),
     "inter": ("Inter typeface", "OFL-1.1", "Copyright (c) 2016 The Inter Project Authors",
-              "https://github.com/rsms/inter", "apps/core/lumen-menu/assets/fonts/OFL-Inter.txt",
-              "the font of the shared menu"),
+              "https://github.com/rsms/inter", "apps/core/lumen-ui/assets/fonts/OFL-Inter.txt",
+              "the font of the shared look"),
     "controllers": ("3D controller models", "CC-BY-4.0",
                     "\"PS5 Controller\" by Taohid Animation, \"Xbox One Controller Free\" by paxillop, "
                     "\"Nintendo Switch OLED\" by Wille Evensson",

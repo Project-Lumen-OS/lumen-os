@@ -4,13 +4,13 @@ package org.lumen.setup.net;
 import android.content.Context;
 
 import org.json.JSONObject;
-import org.lumen.common.GeoIp;
+import org.lumen.system.GeoIp;
 
 import java.time.ZoneId;
 
 /**
  * Time zone from the public IP: the shared provider chain of
- * org.lumen.common.GeoIp (ipwho.is, ipapi.co, ip-api.com; one source apps/core/lumen-ui/share/GeoIp.java),
+ * org.lumen.system.GeoIp (ipwho.is, ipapi.co, ip-api.com; one source apps/core/lumen-ui/share/GeoIp.java),
  * plus setup's own last fallback, Gservices google_setup:ip_timezone. 2.5 s per provider, no
  * identifiers. Blocking: call it from a worker thread only.
  */
@@ -25,7 +25,7 @@ public final class TzLookup {
         public String tz;
         public String src;
         public String country;
-        /** org.lumen.common.GeoIp.Result JSON (setup prefs cache), or null for Gservices. */
+        /** org.lumen.system.GeoIp.Result JSON (setup prefs cache), or null for Gservices. */
         public String json;
     }
 
