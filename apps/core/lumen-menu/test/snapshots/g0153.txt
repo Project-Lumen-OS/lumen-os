@@ -30,7 +30,6 @@ section picture  (stock order: settings_tree_product_optimusprime image (G0153 V
   page picture.settings
   -- image_more
   choice picture.3d [off, sbs, tb, sbs_2d, tb_2d]
-  toggle picture.dble_off_3d
   toggle picture.anti_rbe_off_3d
   action picture.reset_all
   toggle picture.anti_rbe
@@ -201,7 +200,6 @@ popup picture (rows with a tile of their own left out)
   picture.custom_new
   picture.settings
   -- image_more
-  picture.dble_off_3d
   picture.anti_rbe_off_3d
   picture.reset_all
   picture.anti_rbe
