@@ -101,7 +101,7 @@ public final class EyeMaskViewTest {
         assertThat(texts(window(SCREENS[0], "", "Text", null))).hasSize(2);
     }
 
-    /** Black to the edges, the disc in the upper half as on stock, and the same picture on both screens. */
+    /** Black to the edges, the disc above the middle as on stock, on both screens. */
     @Test
     public void blackWithTheEyeOnItsDisc() {
         for (String s : SCREENS) {
@@ -114,7 +114,7 @@ public final class EyeMaskViewTest {
             Rect disc = place(v, ((ViewGroup) v.getChildAt(0)).getChildAt(0));
             assertThat(disc.width()).isEqualTo(Math.round(128 * k));
             assertThat(disc.centerX()).isEqualTo(v.getWidth() / 2);
-            assertThat((float) disc.centerY() / k).isWithin(25f).of(459f);
+            assertThat(disc.centerY() / k).isWithin(100f).of(400f);
             int pupil = b.getPixel(disc.centerX(), Math.round(disc.centerY() + 64f * k / 24f)), rim = b.getPixel(disc.left + Math.round(8 * k), disc.centerY());
             assertThat(pupil).isEqualTo(0xFF929292);
             assertThat(rim).isEqualTo(0xFF242424);

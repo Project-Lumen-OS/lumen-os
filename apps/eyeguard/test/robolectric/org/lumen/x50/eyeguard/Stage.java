@@ -181,7 +181,7 @@ final class Stage {
             if (!e.started) e.control.start();
             e.started = true;
             if (e == top && !e.resumed) {
-                e.control.resume();
+                e.control.resume().visible();
                 e.resumed = true;
             }
         }

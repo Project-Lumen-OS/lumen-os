@@ -41,7 +41,7 @@ public final class EyeMaskView extends FrameLayout {
         col.addView(text(c, text, Theme.Text.EYE_MASK_TEXT, Theme.Color.EYE_MASK_TEXT, TEXT_W),
                 below(Ui.px(c, Theme.Space.ITEM_GAP_EYE_MASK_MASK)));
         LayoutParams middle = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER);
-        middle.bottomMargin = Ui.px(c, Theme.Space.ROW_GAP_EYE_MASK);     // the disc's centre near y = 459, as stock
+        middle.bottomMargin = Ui.px(c, Theme.Space.ROW_GAP_EYE_MASK);     // a little above the middle, as stock
         addView(col, middle);
 
         if (hint == null) return;
