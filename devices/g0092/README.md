@@ -1,7 +1,8 @@
 # Dangbei D7X Pro (G0092): Lumen codename g0092
 
-Status (2026-12-15): registry data and menu profile only, LUMEN OS LIVE ONLY. No image yet (`image = 'none'`), no
-release, no catalog build: nothing is offered to a unit, nothing has run on one. Like the JMGO KD11CN it is never
+Status (2026-12-25): registry data and menu profile only, LUMEN OS LIVE ONLY. It gets its image as soon as the questions
+of "What the image needs" have an answer, and until then `image-plan/registry.toml` leaves it out. No image yet
+(`image = 'none'`), no release, no catalog build: nothing is offered to a unit, nothing has run on one. Like the JMGO KD11CN it is never
 installed for good: there is no official restore file for it (neither on XGIMI's firmware server nor on Dangbei's
 page), so no install, no OTA and no way-back row; Lumen OS Live runs from memory and a restart gives Dangbei back.
 
@@ -44,5 +45,20 @@ layout files of its /vendor are not in a report (see below).
 The Lumen Installer report has no file hashes: the blobs list (`installer/lib/blobs_allow.txt`, set z9x-v61558-b), the
 HIDL gmpf libraries the HAL check reads, the key layout files and framework-res (CEC table) need the sha256 of the
 unit's own files. One read-only sha256 list of the stock partitions (or one full LumenDump) settles them: equal to the
-Z9X files = the Z9X recipe as it is; any other file = that file from a full dump. Kit:
-the working notes (signing computer).
+Z9X files = the Z9X recipe as it is; any other file = that file from a full dump.
+
+Why nothing is built on the likeness alone:
+- **The numbers of the vendor calls.** A HIDL call is a number, the place of its method in `xgimi.hardware.gmpf@1.0.so`, and
+  the interface has one name on every firmware. IGmpf2 has 312 methods on the RS 20 v1.6.52, 330 on v1.6.55, 333 on the
+  Z9X v6.15.62 and 352 on the T10 (`vendors/xgimi/hal-tables/gmpf-hidl`), so the same number is another call there. VINTF
+  names the interface and not this table. The app of the HIDL family does not ask the projector for the hash of its library,
+  as the AIDL family does, so on another table it would send light, focus and keystone calls to wrong places. At every start
+  it sends the two calls that tell the vendor how far the boot is, so an image without the app is no way round it.
+- **The model properties.** The stock `vendor/etc/xgimimodelname/G0092/build.prop` of v6.9.25 differs from the copy in the Z9X
+  firmware, and the values are not here.
+- **The recipe.** The rows of `image-plan/layer/recipes/z9x.tsv` name the files of the G0082, its properties, its check list
+  and its update files among them. A second model needs words in their place.
+
+The first point needs one line from the projector, which only reads:
+`sha256sum /vendor/lib/xgimi.hardware.gmpf@1.0.so /vendor/lib64/xgimi.hardware.gmpf@1.0.so`. If the second one is
+`8171dc93c01ba176e9b31eea6e93fb6dd34cc454ca330333efce93f78692b571`, the table is the one of the Z9X v6.15.62.
