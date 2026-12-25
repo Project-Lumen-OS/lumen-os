@@ -36,12 +36,14 @@ vendor_firmware = 'v6.9.26'
 app_prefix = 'G0153'
 installer_id = 'dangbeis9ultramax'
 # Lumen OS Live only (the install for good is open on the XGIMI RS models only, since 2026-12-16)
+apps = { fact = 'apps' }
 install_flow = 'live'
 fastboot_product = 'none'
 
 [build]
 # What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 codename = { fact = 'codename' }
+apps = { fact = 'apps' }
 remote_dir = 'dangbeis9ultramax-out'
 'var.TAGP' = { fact = 'slug' }
 'var.NAME' = { fact = 'name' }
