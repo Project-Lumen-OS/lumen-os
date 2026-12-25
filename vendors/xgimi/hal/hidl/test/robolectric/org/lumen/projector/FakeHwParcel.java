@@ -68,6 +68,8 @@ public class FakeHwParcel {
 
     @Implementation protected int readInt32() { return number(); }
 
+    @Implementation protected float readFloat() { return number(); }
+
     @Implementation protected String readString() { return (String) values.remove(); }
 
     @Implementation protected IHwBinder readStrongBinder() { return (IHwBinder) values.remove(); }

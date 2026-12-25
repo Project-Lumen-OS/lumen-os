@@ -80,11 +80,10 @@ final class ReadingCaps {
 
         @Override public Map<String, String> limits() {
             Map<String, String> m = new LinkedHashMap<>();
-            SensorReader r = SensorPanel.reader();
-            if (r == null) return m;
+            if (SensorPanel.reader() == null) return m;
             m.put("min_ms", String.valueOf(MIN_MS));
             List<String> items = new ArrayList<>();
-            for (SensorItem i : r.items()) items.add(i.name().toLowerCase(java.util.Locale.ROOT));
+            for (SensorItem i : SensorPanel.items()) items.add(i.name().toLowerCase(java.util.Locale.ROOT));
             m.put("items", String.join(",", items));
             return m;
         }
@@ -95,8 +94,7 @@ final class ReadingCaps {
             if (!"read".equals(verb) || r == null) return null;
             long now = android.os.SystemClock.uptimeMillis();
             if (last != null && at >= 0 && now - at < MIN_MS) return last;
-            List<SensorItem> items = new ArrayList<>();
-            for (SensorItem i : r.items()) if (i.hal) items.add(i);
+            List<SensorItem> items = new ArrayList<>(SensorPanel.items());
             SensorValues v = await(cb -> r.read(items, cb::accept));
             Map<String, Object> m = new LinkedHashMap<>();
             if (v != null) {

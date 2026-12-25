@@ -29,7 +29,8 @@ replaces the old separate LumenSensors app (2026-11-19: an overlay only, no laun
   builds from `tempCtrlCfg/tempCtrlCfg_PID/tempctrl_pid.json` (libxgimi `Msrv_Temperature_Control_Pid::GetTemperatureFromSensor`),
   and entry 2 is `"DMD"` on every MT9681 model and the Z9X HB (live X50 G0111 2026-11-30: 36 C, the red laser 35 C).
   The DLP controller itself is never asked (no TI Read DMD Temperature, no I2C): the working notes.
-- Never IGmpf 194, IGmpf 275 or IGmpf2 252 (check_sensors.py). Fans are not read: the shared gmpf clients have no fan
+- Nobody reads more than the table of the model has: the card, and Lumen Core's capability `sensors`, both through
+  `SensorPanel.items`. Never IGmpf 194, IGmpf 275 or IGmpf2 252. Fans are not read: the shared gmpf clients have no fan
   getter (Z9X 435 / 437 would be a new client method with its wire golden).
 
 ## Diagnostics
@@ -49,5 +50,6 @@ again. Opened from the same group (`FeatureId.SETTINGS_DIAGNOSTICS`, the device 
 | `SensorPanel`, `SensorWindow`, `SensorReceiver` | controller, overlay window, the intent |
 | `DiagPanel` | the diagnostics sheet |
 
-Readers: `apps/LumenProjector/core/.../panel/GmpfSensorReader` (Z9X and, through the recipe, HB),
-`apps/LumenProjector/.../panel/Play6SensorReader`, `vendors/xgimi/hal/mt9681-aidl/.../X50SensorReader`.
+Readers: `vendors/xgimi/hal/gmpf/.../panel/GmpfSensorReader` (Z9X, RS 20, HB and Play 6),
+`vendors/xgimi/hal/mt9681-aidl/.../X50SensorReader`. Tests: `./gradlew :lumen-sensors:check` for the module, and what a
+reader sends in the tests of its HAL adapter (`HidlSensorsTest`, `AidlSensorsTest`, `Play6SensorsTest`, `X50SensorsTest`).

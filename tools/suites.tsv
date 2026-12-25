@@ -137,7 +137,6 @@ lumen-report	test	program:bison,network,program:cc,program:curl,program:gawk	app
 lumen-report-logkeep	test	program:gawk	apps/core/lumen-report/test/logkeep_test.sh
 lumen-report-logkeep-rss	test	program:bison,network,program:cc,program:curl	apps/core/lumen-report/test/logkeep_rss_test.sh
 lumen-report-report-helper	test	-	apps/core/lumen-report/test/report_helper_test.sh
-lumen-sensors	test	-	apps/core/lumen-sensors/test/run.sh
 lumen-signal-hdmirx-bridge	part	-	apps/core/lumen-signal/test/hdmirx_bridge_test.sh
 lumen-source	test	-	apps/core/lumen-source/test/run.sh
 lumen-stats	test	headers	apps/core/lumen-stats/test/run.sh

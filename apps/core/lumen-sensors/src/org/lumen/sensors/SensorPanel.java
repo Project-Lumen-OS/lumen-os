@@ -18,6 +18,7 @@ import org.lumen.signal.SignalPanel;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
@@ -43,6 +44,7 @@ public final class SensorPanel {
     private static Handler sWorker;
     private static Context sApp;
     private static SensorReader sReader;
+    private static Set<SensorItem> sRead = EnumSet.noneOf(SensorItem.class);
     private static Set<SensorItem> sItems = EnumSet.noneOf(SensorItem.class);
     private static SensorBudget sBudget;
     private static SensorWindow sWindow;
@@ -75,15 +77,17 @@ public final class SensorPanel {
     /** The family's reader this panel shows (Lumen Core's capability of the same values), null before install or none. */
     public static SensorReader reader() { return sReader; }
 
+    /** What this model has for its reader. Nobody asks the reader for anything else: another model's call is no read here. */
+    public static Set<SensorItem> items() { return Collections.unmodifiableSet(sRead); }
+
     /** App start, once: the model's reader (null = only the system values). */
     public static void install(Context c, SensorReader reader) {
         sApp = c.getApplicationContext();
         sReader = reader;
         Set<SensorItem> model = SensorItems.parse(asset(sApp, SensorItems.ASSET));
-        sItems = SensorItems.shown(model, reader == null ? EnumSet.noneOf(SensorItem.class) : reader.items());
-        Set<SensorItem> hal = EnumSet.noneOf(SensorItem.class);
-        for (SensorItem i : sItems) if (i.hal) hal.add(i);
-        sBudget = new SensorBudget(hal);
+        sRead = SensorItems.read(model, reader == null ? EnumSet.noneOf(SensorItem.class) : reader.items());
+        sItems = SensorItems.shown(sRead);
+        sBudget = new SensorBudget(sRead);
         Log.i(TAG, "items " + sItems);
         SignalPanel.onOpen(SensorPanel::hide);
         try {

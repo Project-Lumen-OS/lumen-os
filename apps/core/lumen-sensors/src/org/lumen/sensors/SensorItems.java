@@ -25,10 +25,17 @@ public final class SensorItems {
         return out;
     }
 
-    /** What the card shows here: the model's HAL items the reader has, plus every system item. */
-    public static Set<SensorItem> shown(Set<SensorItem> model, Set<SensorItem> reader) {
+    /** What is read here at all: the model's HAL items that its reader knows. */
+    public static Set<SensorItem> read(Set<SensorItem> model, Set<SensorItem> reader) {
         Set<SensorItem> out = EnumSet.noneOf(SensorItem.class);
-        for (SensorItem i : SensorItem.values()) if (!i.hal || (model.contains(i) && reader.contains(i))) out.add(i);
+        for (SensorItem i : model) if (i.hal && reader.contains(i)) out.add(i);
+        return out;
+    }
+
+    /** What the card shows: what is read here, plus every system item. */
+    public static Set<SensorItem> shown(Set<SensorItem> read) {
+        Set<SensorItem> out = EnumSet.noneOf(SensorItem.class);
+        for (SensorItem i : SensorItem.values()) if (!i.hal || read.contains(i)) out.add(i);
         return out;
     }
 }

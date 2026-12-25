@@ -17,7 +17,7 @@
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
 //                    PanelReceiverTest: where a menu request leads on the MT9681 family; SerialPortTest: what a command of its
 //                    serial port writes; X50KeySleepTest: how it sleeps; X50MenuPagesTest: its own page
-//                    ModelGuardTest: what its vendor client refuses on a model without the row
+//                    X50SensorsTest: its sensors; ModelGuardTest: what its vendor client refuses on a model without the row
 //                    ModuleMenuRowsTest: the rows of a Store module in a menu that is built again
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
@@ -91,12 +91,16 @@ lumen.androidClasses(plain + core.resolve("src")
     "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/X50KeySleep.java",
     "org/lumen/x50/projector/GeometryActivity.java", "org/lumen/x50/projector/Gmpf.java",
     "org/lumen/core/android/ModuleMenu.java")
+// the sensors of the MT9681 family, and the stock's choice between a sleep and a power off
+lumen.androidClasses(listOf(lumen.gsi.resolve("vendors/xgimi/hal/mt9681-aidl/src"), core.resolve("src")), "org/lumen/x50/projector/X50SensorReader.java",
+    "org/lumen/projector/power/SleepRule.java")
 val res = (modules + core + host).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
 lumen.resourceNames("org.lumen.projector", *res)
 lumen.resourceNames("org.lumen.x50.projector", *res)
 lumen.resourceNames("org.lumen.icons")
 
 tasks.named<Test>("robolectricTest") {
+    lumen.readsTree(this, "vendors/xgimi/platforms/mt9681/sensors.tsv")
     lumen.fileProperty(this, "projector.res", core.resolve("res"))
     lumen.fileProperty(this, "projector.font", lumen.core("lumen-ui").resolve("assets/fonts/InterVariable.ttf"))
 }

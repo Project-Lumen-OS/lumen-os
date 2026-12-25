@@ -96,18 +96,18 @@ final class GmpfModules {
             // what the game mode keeps after the vendor's start: the latency levels the removed option Allow picture mode
             // in game mode held (core GamePicture) and the tone mapping the user set in a game (core GameHdr)
             try { Family.installGameKeeps(app); } catch (Throwable t) { Log.e(TAG, "game keeps", t); }
-            // the signal panel (apps/core/lumen-signal): app app's gmpf reader, a stable new HDMI signal may show the card
-            try {
-                org.lumen.signal.SignalPanel.install(app,
-                        new org.lumen.projector.panel.GmpfSignalReader(raw -> Family.pictureNow(app, raw), Family::memcToken),
-                        new org.lumen.projector.panel.MenuSignalText());
-                TvEvents.add(org.lumen.signal.SignalPanel::onTvEvent);
-            } catch (Throwable t) { Log.e(TAG, "SignalPanel.install", t); }
-            // the sensor card (apps/core/lumen-sensors, a developer overlay): app app's gmpf reader
-            try { org.lumen.sensors.SensorPanel.install(app, new org.lumen.projector.panel.GmpfSensorReader()); } catch (Throwable t) { Log.e(TAG, "SensorPanel.install", t); }
-            // the wall colour adaptation (apps/core/lumen-wallcolor): the stock card, pattern and result bar over app app's HAL
-            try { GmpfWallColor.install(app); } catch (Throwable t) { Log.e(TAG, "WallColor.install", t); }
         }
+        // the signal panel (apps/core/lumen-signal): app app's gmpf reader, a stable new HDMI signal may show the card
+        try {
+            org.lumen.signal.SignalPanel.install(app,
+                    new org.lumen.projector.panel.GmpfSignalReader(raw -> Family.pictureNow(app, raw), Family::memcToken),
+                    new org.lumen.projector.panel.MenuSignalText());
+            TvEvents.add(org.lumen.signal.SignalPanel::onTvEvent);
+        } catch (Throwable t) { Log.e(TAG, "SignalPanel.install", t); }
+        // the sensor card (apps/core/lumen-sensors, a developer overlay): app app's gmpf reader
+        try { org.lumen.sensors.SensorPanel.install(app, new org.lumen.projector.panel.GmpfSensorReader()); } catch (Throwable t) { Log.e(TAG, "SensorPanel.install", t); }
+        // the wall colour adaptation (apps/core/lumen-wallcolor): the stock card, pattern and result bar over app app's HAL
+        try { GmpfWallColor.install(app); } catch (Throwable t) { Log.e(TAG, "WallColor.install", t); }
         // the game menu (apps/core/lumen-gamemenu) with the family's io, which is null on a unit without the game mode
         try { org.lumen.projector.panel.GameMenu.install(app, Family.gameIo(app), Family.menuHost(app)); } catch (Throwable t) { Log.e(TAG, "GameMenu.install", t); }
         // ===== Lumen OS 1.0.3: the HDMI picture, the input window follows the sessions of the HDMI app (connect hook) =====

@@ -4,8 +4,7 @@ package org.lumen.projector.panel;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
-import org.lumen.projector.hal.Gmpf2Client;
-import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.hal.GmpfBase;
 import org.lumen.sensors.SensorItem;
 import org.lumen.sensors.SensorReader;
 import org.lumen.sensors.SensorValues;
@@ -17,17 +16,17 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * The sensor card's reader of the Z9X (and, through the recipe, the Z9X HB) over the app's own gmpf client: IGmpf 438
- * inside, 439 LED sensor 5 and DMD sensor 2, 279 distance to the wall, 584 motion sensor (devices/&lt;c&gt;/sensors.tsv says which a model
- * has; the HB's motion reads stay behind their own gate). Never 194, 275 or IGmpf2 252.
+ * The sensors of the projectors with a gmpf client, as IGmpf names them: 438 inside, 439 light source (sensor 5) and DMD
+ * (sensor 2), 279 distance to the wall, 584 motion. Which of them a model has is its sensors.tsv: SensorPanel asks for no
+ * other. Never 194, 275 or IGmpf2 252.
  */
 public final class GmpfSensorReader implements SensorReader {
     private static final String TAG = "LumenSensors";
     private static final Set<SensorItem> ITEMS = Collections.unmodifiableSet(EnumSet.of(SensorItem.TEMP_SYSTEM,
             SensorItem.TEMP_LIGHT, SensorItem.TEMP_DMD, SensorItem.TOF, SensorItem.MOTION));
-    /** The LED board sensor of 439, as the signal panel (GmpfSignalReader.LED_SENSOR). */
+    /** The LED board, as the signal panel reads it (GmpfSignalReader). */
     private static final int LED_SENSOR = 5;
-    /** The DMD sensor of 439: entry 2 "DMD" of the vendor's sensor list (tempctrl_pid.json), the old LumenSensors survey. */
+    /** Entry 2 "DMD" of the vendor's sensor list (tempctrl_pid.json). */
     private static final int DMD_SENSOR = 2;
     /** getMotionDetection: {acc x, y, z, gyro x, y, z, type} */
     private static final int ACC = 0, GYRO = 3, MOTION_FIELDS = 6;
@@ -35,10 +34,10 @@ public final class GmpfSensorReader implements SensorReader {
     @Override public Set<SensorItem> items() { return ITEMS; }
 
     @Override public void read(List<SensorItem> items, Consumer<SensorValues> cb) {
-        Hal.query((g, g2) -> readOnHal(g, g2, items), cb::accept);
+        Hal.query((g, g2) -> readOnHal(g, items), cb::accept);
     }
 
-    static SensorValues readOnHal(GmpfClient g, Gmpf2Client g2, List<SensorItem> items) {
+    private static SensorValues readOnHal(GmpfBase<?> g, List<SensorItem> items) {
         SensorValues v = new SensorValues();
         for (SensorItem i : items) {
             try {
@@ -57,8 +56,8 @@ public final class GmpfSensorReader implements SensorReader {
                     }
                     default: break;
                 }
-            } catch (Throwable t) {
-                Log.d(TAG, i + ": " + t);
+            } catch (Exception e) {
+                Log.d(TAG, i + ": " + e);
             }
         }
         return v;

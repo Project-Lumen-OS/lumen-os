@@ -3,7 +3,7 @@
 //   test             P6AfRulesTest: what the vendor says about its autofocus
 //   robolectricTest  Play6DeviceStateTest: what Lumen Home hears of the battery and of the tiles; Play6SetupEventsTest: the remote
 //                    module that starts late, as Lumen Setup hears of it; LampStandbyTest: the standby with the light off;
-//                    Play6EqualizerTest, panel/Play6PeqPageTest: the equalizer
+//                    Play6EqualizerTest, panel/Play6PeqPageTest: the equalizer; Play6SensorsTest: the sensors
 // The scripts beside this file are suites of tools/suites.tsv.
 plugins {
     id("lumen.host-test")
@@ -21,7 +21,9 @@ lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter 
     "org/lumen/projector/device/DeviceStateProvider.java", "org/lumen/projector/setup/SetupEvents.java",
     "org/lumen/projector/power/Play6Sleep.java")
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/audio/Play6Peq.java",
-    "org/lumen/projector/panel/PeqPage.java")
+    "org/lumen/projector/panel/PeqPage.java", "org/lumen/projector/panel/GmpfSensorReader.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/vendor", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
+
+tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "devices/g0058/sensors.tsv") }

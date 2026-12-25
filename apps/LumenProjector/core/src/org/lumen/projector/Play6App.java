@@ -210,7 +210,7 @@ public final class Play6App {
         step("picture modes", () -> PictureModes.load(() -> app.getAssets().open(PictureModes.ASSET)));
         step("SignalPanel.install", () -> org.lumen.signal.SignalPanel.install(app, new org.lumen.projector.panel.Play6SignalReader(),
                 new org.lumen.projector.panel.MenuSignalText()));
-        step("SensorPanel.install", () -> org.lumen.sensors.SensorPanel.install(app, new org.lumen.projector.panel.Play6SensorReader()));
+        step("SensorPanel.install", () -> org.lumen.sensors.SensorPanel.install(app, new org.lumen.projector.panel.GmpfSensorReader()));
         // connected hook + focus listener (no HAL call here): the SetupBridge's "hal" / "af" events for Lumen Setup
         step("SetupEvents.install", () -> SetupEvents.install(app));
         // the vendor's own HDMI-CEC wake flag (lumen-cec CecSettings): one-time sync, power-off hold, its own thread

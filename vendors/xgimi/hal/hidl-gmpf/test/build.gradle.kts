@@ -8,6 +8,7 @@
 //                    HidlStereoTest: the stock's 3D over the same IGmpf
 //                    MotorControllerTest: the focus motor, also as the Play 6 drives it
 //                    HidlEqualizerTest, audio/PeqProfileTest, panel/PeqPageTest: the equalizer: its writes, its curves, its page
+//                    HidlSensorsTest: the sensors
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")
@@ -21,9 +22,10 @@ val adapter = listOf("gmpf", "hidl", "hidl-gmpf").map { lumen.moduleDir.resolveS
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java",
     "org/lumen/projector/power/PowerPolicy.java", "org/lumen/projector/display/HidlStereo.java",
     "org/lumen/projector/power/StandbyStateProvider.java", "org/lumen/report/AliveWatch.java")
-lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/audio/HidlPeq.java")
+lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/audio/HidlPeq.java",
+    "org/lumen/projector/panel/GmpfSensorReader.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
 
-tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "devices/g0082/hal", "vendors/xgimi/lines/rs20/hal") }
+tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "devices/g0082/sensors.tsv", "devices/g0082/hal", "vendors/xgimi/lines/rs20/hal") }
