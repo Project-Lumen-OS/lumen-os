@@ -8,7 +8,7 @@
 
 That is all on a computer that has the Android bases. The project does not give them out, so everybody else builds one and adds `-Pbase=<dir>` ([SELFBUILD.md](SELFBUILD.md)). The build fetches the inputs of [inputs.lock](../inputs.lock), makes the packages that this model has, puts both and the system layer on the Android base and packs
 `image-plan/build/images/<model>-<stock>/system.img`. The first time needs Linux, the programs that `./gradlew doctor` names, and 14 GB of free disk
-(see [ENVIRONMENT.md](../docs/ENVIRONMENT.md)). The image is **unsigned**: it cannot be installed, and nothing here is a permission to publish it.
+(see [ENVIRONMENT.md](../docs/ENVIRONMENT.md)). The image is **unsigned**: it cannot be installed, and nothing here is a permission to publish it. [Signed files](#signed-files) says how the signatures get into it.
 
 | property | meaning |
 | --- | --- |
@@ -16,6 +16,7 @@ That is all on a computer that has the Android bases. The project does not give 
 | `-Pmodels=a,b` `-Pfamily=x50` `-Pbrand=xgimi` `-Pall` | several, for `images`. A family is a recipe, a line or a family of the registry. All words have to fit. `-PallStocks` takes every stock instead of the newest one |
 | `-PbuildId=yyyyMMddHHmm` | the minute in UTC that the image shows as its build. Without it, it is that of the commit, so the same commit gives the same image |
 | `-PimageVersion=1.0.12` | the version of a release, see below. Without it the image is a checking build with the version 0.0.0 |
+| `-PsignedFiles=<dir>` | what came back from the signing computer for the order of `signOrder`, see below. Without it the image is unsigned |
 | `-PlumenApps=<dir>` | finished packages with their `apps.tsv`, as `./gradlew apps` leaves them in `build/apps/packages`, instead of those that this build would make |
 | `-PlumenInputs=<dir>` | a directory with files of `inputs.lock`, for a computer without a network |
 | `-Pbase=<dir>` | an Android base of your own, see [SELFBUILD.md](SELFBUILD.md) |
@@ -44,6 +45,7 @@ The compiled code that the Play 6 has beside six packages is made from the packa
 | [apps/packages.tsv](apps/packages.tsv) | the packages that are built. Which of them a model gets, and its version, is said by the recipes of the apps, see [README-apps.md](README-apps.md) |
 | [layer/](layer/FORMAT.md) | the system layer: recipes, the facts of each model, the questions about the finished tree, and the reviewed plan of each model |
 | `layer/bases.tsv` `bases/<name>/` | the three Android bases and the records about each: every node, what it was built from, what proves it, which files may have capabilities |
+| `layer/signing.tsv` | which key takes the place of which certificate, and where its public certificate lies |
 | `restored-bases.tsv` | the decision about the one base whose list of files is lost |
 | `reviews.tsv` | what a person has looked at for each pair of a model and a stock |
 | `published/` | the version codes that went out, and what a release may lack against the one before |
@@ -76,8 +78,39 @@ rows for every pair that has them.
 ## What a release asks more
 
 `PackRelease.kt` has the list, and it is the only place: a recorded base and one commit without a changed file, an entry for the stock and the version in `candidates` of `registry.toml`, no package with a lower version code than the one that went
-out (`published/codes.tsv`), no package of the base without the fixes of `layer/base-fixes.tsv`, and a review without a difference. The image is as local and unsigned as any other one. What
-it lacks until it is signed stands in its rows `unsigned`, which come from `layer/left.tsv`.
+out (`published/codes.tsv`), no package of the base without the fixes of `layer/base-fixes.tsv`, and a review without a difference. All of that is asked about the unsigned tree. An image of a release is only finished with its
+signed files. What an unsigned one lacks stands in its rows `unsigned`, which come from `layer/left.tsv`.
+
+## Signed files
+
+The keys are on a computer of their own that builds nothing. It gets the files that need another signature and gives them back, and the build proves what came back. No key is needed here, only the public certificates.
+
+```sh
+./gradlew signOrder -Pmodels=g0114,g0115 -PimageVersion=1.0.12-beta1     # build/sign-order: what has to be signed
+./gradlew images    -Pmodels=g0114,g0115 -PimageVersion=1.0.12-beta1 -PsignedFiles=<dir>
+```
+
+`signOrder` works out the finished trees and asks everything that an image is asked. Then it reads the certificate of every package and module and looks it up in [layer/signing.tsv](layer/FORMAT.md#signingtsv). A certificate that nobody knows
+is a refusal. `build/sign-order/<model>/order.tsv` has a row for each file that gets another signature, and `objects/` the files by their SHA-256, each of them once for all models:
+
+| line | what |
+| --- | --- |
+| `lumen-sign-order 1` | the form |
+| `model` `version` `buildId` `commit` `baseSha256` `reviewSha256` | what the files are for. The last one is the SHA-256 of `delta.tsv` of `reviewDraft`. Another commit or version needs another order |
+| `certificate <role> <SHA-256>` | the certificate that comes out, for each role that a file has |
+| `path kind role sha256 size inner` | then one row for each file, sorted by its path. `kind` is `apk`, `apex` or `capex`. The role of a module is `module` if it keeps its keys and `release` if it gets those of its name. `inner` has the packages in a module that change, as `<path in the payload>=<role>` with commas, or `-` |
+
+What comes back is `<model>/signed.tsv` with `lumen-signed 1`, `order <SHA-256 of order.tsv>`, `path unsigned signed size` and one row for each row of the order, and `objects/` with the signed files. The build works the order out again and takes nothing of it for granted:
+
+* the table answers exactly this order, with no row more or less, and no object lies there that no table names,
+* a package has the same entries in the same order with the same bytes, nothing lies between them, and its one signer has the certificate of the order, by the second and the third signature scheme,
+* a module has the same container but for its payload, the payload the same files but for the packages that the order names, and its seal is right and made with the key that the module has to have,
+* no package of the finished tree, also none in a module, has the test key that gave way or the key of another model.
+
+The build itself writes the certificate of the model into `plat_mac_permissions.xml`, by which Android knows the packages of the platform. Every process behind that, from the stage to the check of the image, works out the signed tree again.
+`summary.tsv` says `signed` with the SHA-256 of both tables, `signed-by` with each certificate and `signed-file` with every path that has changed and its file before and after.
+
+A checking build with the version 0.0.0 can be signed in the same way, for the first trial on a projector.
 
 `publishedList -PpublishedImage=<image> -PpublishedModel=<model>` writes down what the last published image has, and `publishedReport -PpublishedPair=<model>-<stock> -PpublishedList=<model>.tsv` names every file, entry of a package and
 property that the new one lacks. Each of them needs a reason in `published/changes.tsv`, or in a table of your own of the same form with `-PpublishedDecisions=<file>`. The lists name the files of a base, so they stay outside of the repository.

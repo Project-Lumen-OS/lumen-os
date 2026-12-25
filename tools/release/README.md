@@ -15,8 +15,10 @@ every repository in one directory, `{keys}` in the texts and descriptors. `LUMEN
 | the catalog of the installer | `tools/devices/installer_catalog.py`, `installer_msgs_lang.py`, `trial_check.py`. They need a table of the separate Lumen Installer that is not here |
 | what these need beside it | `tools/lumen/apkinfo.py`, `nogms_remove.txt`, `tools/erofs_kcheck.py`, `tools/devices/image_plan.py` |
 
-Three steps have no program today. **Signing**: the scripts sign packages, the base and the APEX modules, and nothing puts the signed files into an image.
-**The check of a finished public image**: `release/ota/ota_conf.py` makes no update package without one (key `scanner` of an `[ota]` table), and no model has one. **A beta that becomes a stable**: the section [Stable](#stable) says what has to happen.
+The new build orders the signatures and puts the signed files into an image: `./gradlew signOrder` and `./gradlew image -PsignedFiles=<directory>`, see
+[image-plan](../../image-plan/README.md#signed-files). It reads which files need which key out of the finished tree, so the lists of the scripts below are not asked any more.
+
+Two steps have no program today. **The check of a finished public image**: `release/ota/ota_conf.py` makes no update package without one (key `scanner` of an `[ota]` table), and no model has one. **A beta that becomes a stable**: the section [Stable](#stable) says what has to happen.
 
 A beta of any model is the same pipeline; what differs is data, read from the registry (`devices/README.md`) by
 `model.py`: the tag prefix, the asset names, trial or updates, the channel files, the key folder, the certificate and a
@@ -34,7 +36,8 @@ name, `build-host` in the descriptors, and `IMAGE_HOST` gives another one for on
 | name | any | `python3 tools/release/naming.py CODENAME VERSION`: TITLE and TAG of the release (model.py passes them on) |
 | tables | signing computer | `python3 tools/release/models_table.py` after every release or catalog change: the supported projectors tables of the README sources, the install overview and the Installer README, from the live catalog and release list (`--check` only reports) |
 | apps + platform set | signing computer | `./gradlew apps -PtmdbKeyFile=<file>`, then `python3 tools/sign/sign_apps.py CODE build/CODE/stage` (+ the base's signing: `tools/devices/sign_device.py CODE base-import <base export>` then `all` for the models whose non-platform APKs keep the base build's keys; the Z9X, every APK on its release keys: `tools/sign/apex_sign.py run <base export tar> <apex dir>`, `tools/sign/sign_tar.py <tar> <signed tar> --apex-dir <apex dir>`, then `sign_tar.py --base-signed build/g0082/stage --base-dir <base export> <signed tar>`) |
-| image | any | `./gradlew image -Pmodel=CODE` ([image-plan](../../image-plan/README.md)), unsigned |
+| order | build host | `./gradlew signOrder -Pmodel=CODE -PimageVersion=V`: the files that need a signature, for the signing computer ([image-plan](../../image-plan/README.md#signed-files)) |
+| image | build host | `./gradlew image -Pmodel=CODE -PimageVersion=V -PsignedFiles=DIR` with what came back. Without it the image is unsigned, and none has the version of a release |
 | digests | build host | `bash tools/release/ota.sh unsigned CODENAME VERSION IMAGE OUT` (models with updates): make_ota.py unsigned (`--device` with an ota table, else the model's `SUPER_GROUP`), then `sign_payload.py --check-only` recomputes `payload.hash` / `metadata.hash` without a key; the signing computer signs them with `sign.sh CODENAME VERSION DIR --digests`. |
 | finish | build host | `bash tools/release/ota.sh finish CODENAME VERSION IMAGE OUT CHANGELOG.json`: the package, its signature (own certificate yes, sibling no), ota_extractor byte for byte (without an ota table also `check_release_assets.py`), the file of every updater channel unsigned (`make_manifest.py --unsigned`) |
 | kit | build host | `bash tools/release/ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES CHANGELOG.json`: hard links, SHA256SUMS, notes, one file per channel of `CHANNEL_LIST` (an installer file in the shape of the live one; the first one of a model, 404 on the live URL, is made from the registry and the image, whose blobs set is in `blobs_allow.txt` or in the allow list the repo's recipe installs, when the image carries the recipe's `blobs.conf`, list and reader byte for byte, `LIVE_BETA` = a file or URL to copy from instead) |

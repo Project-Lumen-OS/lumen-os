@@ -64,7 +64,7 @@ In `image-plan/build/images/<model>-<stock>` lie then:
 
 The first image takes three minutes on 20 cores and 13 GB of free disk while it is made. 3 GB of that stay. The same command without a change ends after ten seconds with `is unchanged`. A failed build leaves no image there, not even an older one.
 
-**The image is not signed.** No projector starts it, and there is no command here that installs it. What comes after it is in [RELEASE.md](RELEASE.md).
+**The image is not signed.** No projector starts it, and there is no command here that installs it. How the signatures get into one is in [image-plan/README.md](../image-plan/README.md#signed-files), and what comes after it in [RELEASE.md](RELEASE.md).
 
 ### Checking build and release
 
