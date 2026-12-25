@@ -4,7 +4,6 @@ package org.lumen.x50.projector;
 import android.os.Parcel;
 import android.os.RemoteException;
 
-import org.lumen.hal.GmpfFirmware;
 import org.lumen.menu.FeatureId;
 
 /**
@@ -13,7 +12,7 @@ import org.lumen.menu.FeatureId;
  */
 final class UniformityGmpf extends Gmpf implements UniformityHal {
     private void uniformityGuard(String what) throws RemoteException {
-        firmwareGuard(FeatureId.KEYSTONE_COLOR_UNIFORMITY, GmpfFirmware.COLOR_UNIFORMITY, GmpfIface.DISPLAY, what);
+        extraGuard(FeatureId.KEYSTONE_COLOR_UNIFORMITY, what);
     }
 
     private static ColorUniformity.Reader reader(Parcel p) { return new ColorUniformity.Reader(p::readInt); }
@@ -60,7 +59,6 @@ final class UniformityGmpf extends Gmpf implements UniformityHal {
 
     /** DisplayManager 207 (stock GmTrapzoidUtils.isTrapzoid, the colour uniformity entry): a read, every X50 firmware. */
     @Override public boolean[] keystoneAdjusted(int kstMode) throws RemoteException {
-        firmwareGuard(null, GmpfFirmware.KEYSTONE_ADJUSTED, GmpfIface.DISPLAY, "keystoneAdjusted");
         return call(GmpfCall.IS_KEYSTONE_ADJUSTED, p -> p.writeInt(kstMode), p -> ColorUniformity.adjusted(reader(p)));
     }
 

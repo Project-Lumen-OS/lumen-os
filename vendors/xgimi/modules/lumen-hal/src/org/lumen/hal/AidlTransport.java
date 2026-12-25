@@ -24,8 +24,8 @@ import java.util.Set;
  * apps/eyeguard and apps/LumenProjector (Gmpf), which were the same code (2026-11-10).
  *
  * Allow list: an app subclasses this class once (its Gmpf) with its own enum Call implementing {@link Method}. That enum
- * is the app's allow list (= devices/<c>/research/allowed_<app>.tsv, checked by tools/devices/check_aidl_hal.py on the
- * sources and the dex) and the only type {@link #call} accepts (the type parameter), so nothing outside the list can be
+ * is the app's allow list (= devices/<c>/research/allowed_<app>.tsv, held to it by the rules of the packages, ./gradlew
+ * :image-plan:appRules on the sources and dexRules on the classes) and the only type {@link #call} accepts (the type parameter), so nothing outside the list can be
  * sent. The subclass fixes every value a setter may carry; this class adds no call of its own beyond the two meta calls
  * of the guard. A Call with an argument range (Method.args, ArgSpec) is also refused here when its written words fall
  * outside that range (t20: the calls the owner unbanned for one app carry one each, stock analysis
@@ -84,6 +84,12 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
         int code();
         String method();
         default String args() { return null; }
+
+        /**
+         * The firmwares whose code table has this call at this code, or null: every one that the hash rule accepts. On any
+         * other one the number is another call or none, so nothing is sent.
+         */
+        default GmpfFirmware firmware() { return null; }
     }
 
     protected interface Args { void write(Parcel p); }
@@ -465,6 +471,13 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
 
     private <T> T deliver(IBinder b, Service i, C c, Args a, Ret<T> r) throws RemoteException {
         if (c.iface() != null && c.iface() != i) throw new IllegalStateException(c.method() + " is not on " + i.descriptor());
+        if (c.firmware() != null) {
+            String h;
+            synchronized (AidlTransport.class) {
+                h = state(i).hash;
+            }
+            if (!c.firmware().on(h)) throw new IllegalStateException(c.method() + " refused: gmpf hash " + h + " has no " + c.firmware());
+        }
         Parcel data = Parcel.obtain();
         Parcel reply = Parcel.obtain();
         try {

@@ -6,6 +6,7 @@
 package org.lumen.x50.projector;
 
 import org.lumen.hal.AidlTransport;
+import org.lumen.hal.GmpfFirmware;
 
 
 /** Every transaction this app can produce (= research/allowed_lumenprojector.tsv). */
@@ -79,26 +80,24 @@ enum GmpfCall implements AidlTransport.Method {
     // t14 picture page (stock analysis) and the level-angle heartbeat of AngleMonitorDialog
     SET_DYNAMIC_BLACK_TYPE(GmpfIface.DISPLAY, HalCodes.DM_SET_DYNAMIC_BLACK_TYPE, "setDynamicBlackType"),
     GET_DYNAMIC_BLACK_TYPE(GmpfIface.DISPLAY, HalCodes.DM_GET_DYNAMIC_BLACK_TYPE, "getDynamicBlackType"),
-    // x50-1338-menu: the dynamic black page of XGIMI v1.3.38 (stock analysis), each behind
-    // Gmpf.firmwareGuard (org.lumen.hal.GmpfFirmware): the level low 1 / high 3, the subtitle masks (region 0 top,
+    // x50-1338-menu: the dynamic black page of XGIMI v1.3.38 (stock analysis): the level low 1 / high 3, the subtitle masks (region 0 top,
     // 1 bottom, two points in 1920 x 1080: the typed array words N 2, then per point 1, size 12, x, y) and their reset
-    SET_DYNAMIC_BLACK_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_SET_DYNAMIC_BLACK_LEVEL, "setDynamicBlackLevel", "1|3"),
-    GET_DYNAMIC_BLACK_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_GET_DYNAMIC_BLACK_LEVEL, "getDynamicBlackLevel", "-"),
-    SET_DYNAMIC_BLACK_SUBTITLE_REGION(GmpfIface.DISPLAY, HalCodes.DM_SET_DYNAMIC_BLACK_SUBTITLE_REGION, "setDynamicBlackSubtitleRegion", "0|1,2,1,12,0..1920,0..1080,1,12,0..1920,0..1080"),
-    GET_DYNAMIC_BLACK_SUBTITLE_REGION(GmpfIface.DISPLAY, HalCodes.DM_GET_DYNAMIC_BLACK_SUBTITLE_REGION, "getDynamicBlackSubtitleRegion", "0|1,2"),
-    RESET_DYNAMIC_BLACK_SUBTITLE_REGION(GmpfIface.DISPLAY, HalCodes.DM_RESET_DYNAMIC_BLACK_SUBTITLE_REGION, "resetDynamicBlackSubtitleRegion", "-"),
-    // x50-1338-menu2: the colour uniformity adjustment of the keystone page (ColorUniformity, behind
-    // Gmpf.firmwareGuard): mode 0 basic / 1 professional, cells in the 9 x 12 vendor grid, gains 0..1023 (the editor
+    SET_DYNAMIC_BLACK_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_SET_DYNAMIC_BLACK_LEVEL, "setDynamicBlackLevel", "1|3", GmpfFirmware.DYNAMIC_BLACK_LEVEL),
+    GET_DYNAMIC_BLACK_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_GET_DYNAMIC_BLACK_LEVEL, "getDynamicBlackLevel", "-", GmpfFirmware.DYNAMIC_BLACK_LEVEL),
+    SET_DYNAMIC_BLACK_SUBTITLE_REGION(GmpfIface.DISPLAY, HalCodes.DM_SET_DYNAMIC_BLACK_SUBTITLE_REGION, "setDynamicBlackSubtitleRegion", "0|1,2,1,12,0..1920,0..1080,1,12,0..1920,0..1080", GmpfFirmware.SUBTITLE_MASK),
+    GET_DYNAMIC_BLACK_SUBTITLE_REGION(GmpfIface.DISPLAY, HalCodes.DM_GET_DYNAMIC_BLACK_SUBTITLE_REGION, "getDynamicBlackSubtitleRegion", "0|1,2", GmpfFirmware.SUBTITLE_MASK),
+    RESET_DYNAMIC_BLACK_SUBTITLE_REGION(GmpfIface.DISPLAY, HalCodes.DM_RESET_DYNAMIC_BLACK_SUBTITLE_REGION, "resetDynamicBlackSubtitleRegion", "-", GmpfFirmware.SUBTITLE_MASK),
+    // x50-1338-menu2: the colour uniformity adjustment of the keystone page (ColorUniformity): mode 0 basic / 1 professional, cells in the 9 x 12 vendor grid, gains 0..1023 (the editor
     // keeps them within the vendor's range), reset scope 0 = the current mode; the grid write is the stock fallback of
     // a failed cell write (108 typed gains, its range is the editor's clamp)
-    GET_USER_COLOR_UNIFORMITY_INFO(GmpfIface.DISPLAY, HalCodes.DM_GET_USER_COLOR_UNIFORMITY_INFO, "getUserColorUniformityInfo", "-"),
-    GET_USER_COLOR_UNIFORMITY_CELL(GmpfIface.DISPLAY, HalCodes.DM_GET_USER_COLOR_UNIFORMITY_CELL, "getUserColorUniformityCell", "0|1,0..8,0..11"),
-    SET_USER_COLOR_UNIFORMITY_CELL(GmpfIface.DISPLAY, HalCodes.DM_SET_USER_COLOR_UNIFORMITY_CELL, "setUserColorUniformityCell", "0|1,1,32,0..8,0..11,1,16,0..1023,0..1023,0..1023"),
-    GET_USER_COLOR_UNIFORMITY_GRID(GmpfIface.DISPLAY, HalCodes.DM_GET_USER_COLOR_UNIFORMITY_GRID, "getUserColorUniformityGrid", "0|1"),
-    SET_USER_COLOR_UNIFORMITY_GRID(GmpfIface.DISPLAY, HalCodes.DM_SET_USER_COLOR_UNIFORMITY_GRID, "setUserColorUniformityGrid"),
-    SWITCH_USER_COLOR_UNIFORMITY_MODE(GmpfIface.DISPLAY, HalCodes.DM_SWITCH_USER_COLOR_UNIFORMITY_MODE, "switchUserColorUniformityMode", "0|1"),
-    RESET_USER_COLOR_UNIFORMITY(GmpfIface.DISPLAY, HalCodes.DM_RESET_USER_COLOR_UNIFORMITY, "resetUserColorUniformity", "0|1,0"),
-    IS_KEYSTONE_ADJUSTED(GmpfIface.DISPLAY, HalCodes.DM_IS_KEYSTONE_ADJUSTED, "isKeystoneAdjusted", "0"),
+    GET_USER_COLOR_UNIFORMITY_INFO(GmpfIface.DISPLAY, HalCodes.DM_GET_USER_COLOR_UNIFORMITY_INFO, "getUserColorUniformityInfo", "-", GmpfFirmware.COLOR_UNIFORMITY),
+    GET_USER_COLOR_UNIFORMITY_CELL(GmpfIface.DISPLAY, HalCodes.DM_GET_USER_COLOR_UNIFORMITY_CELL, "getUserColorUniformityCell", "0|1,0..8,0..11", GmpfFirmware.COLOR_UNIFORMITY),
+    SET_USER_COLOR_UNIFORMITY_CELL(GmpfIface.DISPLAY, HalCodes.DM_SET_USER_COLOR_UNIFORMITY_CELL, "setUserColorUniformityCell", "0|1,1,32,0..8,0..11,1,16,0..1023,0..1023,0..1023", GmpfFirmware.COLOR_UNIFORMITY),
+    GET_USER_COLOR_UNIFORMITY_GRID(GmpfIface.DISPLAY, HalCodes.DM_GET_USER_COLOR_UNIFORMITY_GRID, "getUserColorUniformityGrid", "0|1", GmpfFirmware.COLOR_UNIFORMITY),
+    SET_USER_COLOR_UNIFORMITY_GRID(GmpfIface.DISPLAY, HalCodes.DM_SET_USER_COLOR_UNIFORMITY_GRID, "setUserColorUniformityGrid", null, GmpfFirmware.COLOR_UNIFORMITY),
+    SWITCH_USER_COLOR_UNIFORMITY_MODE(GmpfIface.DISPLAY, HalCodes.DM_SWITCH_USER_COLOR_UNIFORMITY_MODE, "switchUserColorUniformityMode", "0|1", GmpfFirmware.COLOR_UNIFORMITY),
+    RESET_USER_COLOR_UNIFORMITY(GmpfIface.DISPLAY, HalCodes.DM_RESET_USER_COLOR_UNIFORMITY, "resetUserColorUniformity", "0|1,0", GmpfFirmware.COLOR_UNIFORMITY),
+    IS_KEYSTONE_ADJUSTED(GmpfIface.DISPLAY, HalCodes.DM_IS_KEYSTONE_ADJUSTED, "isKeystoneAdjusted", "0", GmpfFirmware.KEYSTONE_ADJUSTED),
     SET_GM_TV_CALLBACK(GmpfIface.TV, HalCodes.TV_SET_GM_TV_CALLBACK, "setGmTvCallback"),
     SET_AUDIO_CALLBACK(GmpfIface.AUDIO, HalCodes.AM_SET_AUDIO_CALLBACK, "setAudioCallback"),
     // the wall colour adaptation (apps/core/lumen-wallcolor, 2026-11-19): the focus events and the four stock calls
@@ -161,9 +160,9 @@ enum GmpfCall implements AidlTransport.Method {
     GET_SHIFT_PROFESSIONAL_MODE(GmpfIface.FOCUS, HalCodes.PF_GET_SHIFT_PROFESSIONAL_MODE, "getShiftProfessionalMode", "-"),
     SET_TILT_SHIFT_KST_ALG_INFO(GmpfIface.FOCUS, HalCodes.PF_SET_TILT_SHIFT_KST_ALG_INFO, "setTiltShiftKstAlgInfo", "-"),
     SET_TILT_SHIFT_COMPENSATION(GmpfIface.FOCUS, HalCodes.PF_SET_TILT_SHIFT_COMPENSATION, "setTiltShiftCompensation", "-"),
-    GET_UITILT_SHIFT_SWITH_STATUS(GmpfIface.FOCUS, HalCodes.PF_GET_UITILT_SHIFT_SWITH_STATUS, "getUitiltShiftSwithStatus", "0..1"),
+    GET_UITILT_SHIFT_SWITH_STATUS(GmpfIface.FOCUS, HalCodes.PF_GET_UITILT_SHIFT_SWITH_STATUS, "getUitiltShiftSwithStatus", "0..1", GmpfFirmware.SHIFT_PAGE),
     /** the same flag on the RS30 Ultra v1.2.5 table (GmpfFirmware.SHIFT_PAGE_107) */
-    GET_UITILT_SHIFT_SWITH_STATUS_V125(GmpfIface.FOCUS, HalCodes.PF_GET_UITILT_SHIFT_SWITH_STATUS_V125, "getUitiltShiftSwithStatus", "0..1"),
+    GET_UITILT_SHIFT_SWITH_STATUS_V125(GmpfIface.FOCUS, HalCodes.PF_GET_UITILT_SHIFT_SWITH_STATUS_V125, "getUitiltShiftSwithStatus", "0..1", GmpfFirmware.SHIFT_PAGE_107),
     SET_PUSH_PULL_SCREEN_STATE(GmpfIface.SYSTEM, HalCodes.SM_SET_PUSH_PULL_SCREEN_STATE, "setPushPullScreenState", "0..1"),
     // core-menu-x50game: the stock X50 game menu (xhplayer GameModeApi / OtherViewModel / FpsCell, GameHal), each
     // with its argument range; stock call sites in stock analysis Gated in
@@ -205,11 +204,11 @@ enum GmpfCall implements AidlTransport.Method {
     GET_IMAX_TYPE(GmpfIface.TV, HalCodes.TV_GET_IMAX_TYPE, "getImaxType", "-"),
     TOGGLE_AI_CONTRAST(GmpfIface.TV, HalCodes.TV_TOGGLE_AI_CONTRAST, "toggleAIContrast", "0,0..1"),
     GET_AI_CONTRAST_STATUS(GmpfIface.TV, HalCodes.TV_GET_AI_CONTRAST_STATUS, "getAIContrastStatus", "0"),
-    SET_RAINBOW_REDUCTION_STATUS(GmpfIface.DISPLAY, HalCodes.DM_SET_RAINBOW_REDUCTION_STATUS, "setRainbowReductionStatus", "0..1"),
-    GET_RAINBOW_REDUCTION_STATUS(GmpfIface.DISPLAY, HalCodes.DM_GET_RAINBOW_REDUCTION_STATUS, "getRainbowReductionStatus", "-"),
+    SET_RAINBOW_REDUCTION_STATUS(GmpfIface.DISPLAY, HalCodes.DM_SET_RAINBOW_REDUCTION_STATUS, "setRainbowReductionStatus", "0..1", GmpfFirmware.RAINBOW_REDUCTION),
+    GET_RAINBOW_REDUCTION_STATUS(GmpfIface.DISPLAY, HalCodes.DM_GET_RAINBOW_REDUCTION_STATUS, "getRainbowReductionStatus", "-", GmpfFirmware.RAINBOW_REDUCTION),
     // the TITAN rainbow reduction mode (stock dianahy* picture_anti_rbe_mode_standard / _enhanced)
-    SET_RAINBOW_REDUCTION_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_SET_RAINBOW_REDUCTION_LEVEL, "setRainbowReductionLevel", "0..1"),
-    GET_RAINBOW_REDUCTION_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_GET_RAINBOW_REDUCTION_LEVEL, "getRainbowReductionLevel", "-"),
+    SET_RAINBOW_REDUCTION_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_SET_RAINBOW_REDUCTION_LEVEL, "setRainbowReductionLevel", "0..1", GmpfFirmware.RAINBOW_REDUCTION),
+    GET_RAINBOW_REDUCTION_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_GET_RAINBOW_REDUCTION_LEVEL, "getRainbowReductionLevel", "-", GmpfFirmware.RAINBOW_REDUCTION),
     SWITCH_DISP_COLOR_SPACE(GmpfIface.DISPLAY, HalCodes.DM_SWITCH_DISP_COLOR_SPACE, "switchDispColorSpace", "1..4;7"),
     GET_DISP_COLOR_SPACE(GmpfIface.DISPLAY, HalCodes.DM_GET_DISP_COLOR_SPACE, "getDispColorSpace", "0..3,0..41"),
     // rs30-parity-picture: the X50 family's stock picture rows (ProPictureHal; stock analysis)
@@ -291,9 +290,8 @@ enum GmpfCall implements AidlTransport.Method {
     IS_3D_FORMAT_SUPPORTED(GmpfIface.DISPLAY, HalCodes.DM_IS_3D_FORMAT_SUPPORTED, "is3DFormatSupported", "0"),
     GET_OUTPUT_TIMING_INFO(GmpfIface.DISPLAY, HalCodes.DM_GET_OUTPUT_TIMING_INFO, "getOutputTimingInfo", "-"),
     GET_HDR_TYPE(GmpfIface.TV, HalCodes.TV_GET_HDR_TYPE, "getHdrType", "-"),
-    // x50-1338-menu: the signal panel's colour space line on XGIMI v1.3.38 (stock signal info OSD), HDMI 1..3, behind
-    // Gmpf.firmwareGuard
-    GET_HDMI_COLOR_SPACE_INFO(GmpfIface.TV, HalCodes.TV_GET_HDMI_COLOR_SPACE_INFO, "getHdmiColorSpaceInfo", "1..3"),
+    // x50-1338-menu: the signal panel's colour space line on XGIMI v1.3.38 (stock signal info OSD), HDMI 1..3
+    GET_HDMI_COLOR_SPACE_INFO(GmpfIface.TV, HalCodes.TV_GET_HDMI_COLOR_SPACE_INFO, "getHdmiColorSpaceInfo", "1..3", GmpfFirmware.HDMI_COLOR_SPACE),
     GET_HDMI_INFO(GmpfIface.TV, HalCodes.TV_GET_HDMI_INFO, "getHdmiInfo", "-"),
     // rs30-parity-system: the stock sound page's strong effect (Harman Kardon / DTS Virtual:X) and volume balance (SoundHal)
     GET_DTS_EFFECTS_ENABLE(GmpfIface.AUDIO, HalCodes.AM_GET_DTS_EFFECTS_ENABLE, "getDtsEffectsEnable", "-"),
@@ -336,12 +334,12 @@ enum GmpfCall implements AidlTransport.Method {
     SET_CONSOLE_ENABLE(GmpfIface.SYSTEM, HalCodes.SM_SET_CONSOLE_ENABLE, "setConsoleEnable", "0..1"),
     GET_CONSOLE_ENABLE(GmpfIface.SYSTEM, HalCodes.SM_GET_CONSOLE_ENABLE, "getConsoleEnable", "-"),
     SET_CONSOLE_CMD(GmpfIface.SYSTEM, HalCodes.SM_SET_CONSOLE_CMD, "setConsoleCmd", "3,0..63;4,0..63;5,1..10;14,0..2"),
-    GET_NIMBLE_OPTICAL_POS_LIST(GmpfIface.FOCUS, HalCodes.PF_GET_NIMBLE_OPTICAL_POS_LIST, "getNimbleOpticalPosList", "-"),
-    GET_CUR_NIMBLE_OPTICAL_STATUS(GmpfIface.FOCUS, HalCodes.PF_GET_CUR_NIMBLE_OPTICAL_STATUS, "getCurNimbleOpticalStatus", "-"),
-    CREATE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_CREATE_NIMBLE_OPTICAL_POS, "createNimbleOpticalPos", "1..999,s:512"),
-    UPDATE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_UPDATE_NIMBLE_OPTICAL_POS, "updateNimbleOpticalPos", "1..999,s:512"),
-    DELETE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_DELETE_NIMBLE_OPTICAL_POS, "deleteNimbleOpticalPos", "1..999"),
-    EXECUTE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_EXECUTE_NIMBLE_OPTICAL_POS, "executeNimbleOpticalPos", "1..999"),
+    GET_NIMBLE_OPTICAL_POS_LIST(GmpfIface.FOCUS, HalCodes.PF_GET_NIMBLE_OPTICAL_POS_LIST, "getNimbleOpticalPosList", "-", GmpfFirmware.LENS_MEMORY),
+    GET_CUR_NIMBLE_OPTICAL_STATUS(GmpfIface.FOCUS, HalCodes.PF_GET_CUR_NIMBLE_OPTICAL_STATUS, "getCurNimbleOpticalStatus", "-", GmpfFirmware.LENS_MEMORY),
+    CREATE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_CREATE_NIMBLE_OPTICAL_POS, "createNimbleOpticalPos", "1..999,s:512", GmpfFirmware.LENS_MEMORY),
+    UPDATE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_UPDATE_NIMBLE_OPTICAL_POS, "updateNimbleOpticalPos", "1..999,s:512", GmpfFirmware.LENS_MEMORY),
+    DELETE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_DELETE_NIMBLE_OPTICAL_POS, "deleteNimbleOpticalPos", "1..999", GmpfFirmware.LENS_MEMORY),
+    EXECUTE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_EXECUTE_NIMBLE_OPTICAL_POS, "executeNimbleOpticalPos", "1..999", GmpfFirmware.LENS_MEMORY),
     // x50-feedback1: where the lens shift stands, the range picture of the shift page (stock DisplacementCell, LensSpot)
     GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE(GmpfIface.FOCUS, HalCodes.PF_GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE, "getTiltShiftMovePositionPercentage", "0..1"),
     // whether an axis of the lens shift moves now, for the same picture: it follows a lens that coasts or goes home (LensFollow)
@@ -360,20 +358,28 @@ enum GmpfCall implements AidlTransport.Method {
     final String method;
     /** The argument range (ArgSpec), null for a call without one. */
     final String args;
+    /** The firmwares that have the call at this code, null for one that every firmware of the app has. */
+    final GmpfFirmware firmware;
 
     GmpfCall(GmpfIface iface, int code, String method) {
         this(iface, code, method, null);
     }
 
     GmpfCall(GmpfIface iface, int code, String method, String args) {
+        this(iface, code, method, args, null);
+    }
+
+    GmpfCall(GmpfIface iface, int code, String method, String args, GmpfFirmware firmware) {
         this.iface = iface;
         this.code = code;
         this.method = method;
         this.args = args;
+        this.firmware = firmware;
     }
 
     @Override public AidlTransport.Service iface() { return iface; }
     @Override public int code() { return code; }
     @Override public String method() { return method; }
     @Override public String args() { return args; }
+    @Override public GmpfFirmware firmware() { return firmware; }
 }

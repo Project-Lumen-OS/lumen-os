@@ -4,7 +4,6 @@ package org.lumen.x50.projector;
 import android.os.Parcel;
 import android.os.RemoteException;
 
-import org.lumen.hal.GmpfFirmware;
 import org.lumen.menu.FeatureId;
 
 /**
@@ -12,13 +11,13 @@ import org.lumen.menu.FeatureId;
  */
 final class DarkSceneGmpf extends Gmpf implements SubtitleMaskHal {
     @Override public int subtitleMaskReset() throws RemoteException {
-        firmwareGuard(FeatureId.PICTURE_DB_RESET, GmpfFirmware.SUBTITLE_MASK, GmpfIface.DISPLAY, "subtitleMaskReset");
+        extraGuard(FeatureId.PICTURE_DB_RESET, "subtitleMaskReset");
         return call(GmpfCall.RESET_DYNAMIC_BLACK_SUBTITLE_REGION, null, Parcel::readInt);
     }
 
     /** DisplayManager 233: save one subtitle mask (SubtitleMask.TOP / BOTTOM, a normalized rectangle), true = 0. */
     boolean subtitleMaskSet(int region, int[] rect) throws RemoteException {
-        firmwareGuard(SubtitleMask.row(region), GmpfFirmware.SUBTITLE_MASK, GmpfIface.DISPLAY, "subtitleMaskSet");
+        extraGuard(SubtitleMask.row(region), "subtitleMaskSet");
         int[] w = SubtitleMask.setWords(region, rect);
         return call(GmpfCall.SET_DYNAMIC_BLACK_SUBTITLE_REGION, p -> { for (int x : w) p.writeInt(x); },
                 p -> p.readInt() == 0);
@@ -29,7 +28,7 @@ final class DarkSceneGmpf extends Gmpf implements SubtitleMaskHal {
      * failed (stock DynamicBlackSubtitleRegionBridge.getRegion: SUCCESS 0 only).
      */
     int[] subtitleMask(int region) throws RemoteException {
-        firmwareGuard(SubtitleMask.row(region), GmpfFirmware.SUBTITLE_MASK, GmpfIface.DISPLAY, "subtitleMask");
+        extraGuard(SubtitleMask.row(region), "subtitleMask");
         return call(GmpfCall.GET_DYNAMIC_BLACK_SUBTITLE_REGION, p -> { p.writeInt(region); p.writeInt(SubtitleMask.POINTS); },
                 p -> {
                     int r = p.readInt();

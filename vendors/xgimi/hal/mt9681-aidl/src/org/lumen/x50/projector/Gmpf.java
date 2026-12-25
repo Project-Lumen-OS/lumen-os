@@ -24,7 +24,7 @@ import org.lumen.projector.geometry.Placement;
  *
  * Allow list: only the members of {@link Call} can be sent; the list equals stock analysis
  * allowed_lumenprojector.tsv (each row with its X50 code, found by method name in the X50 table, and the stock X50
- * caller it mirrors) and is checked by tools/devices/check_aidl_hal.py on the sources and the dex (test/run.sh), and in
+ * caller it mirrors) and is held to it by the rules of the packages, on the sources and the dex, and in
  * the image by verify_tree_x50.py MENU_APP. Every value a setter may carry is fixed here: {@link Hal} has no generic
  * entry, and each method checks its argument against the stock values before anything is sent.
  *
@@ -408,24 +408,15 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
     }
 
     // ---------------------------------------------------------------- x50-1338-menu: XGIMI v1.3.38 rows
-    /**
-     * A call of a row only some firmwares have (org.lumen.hal.GmpfFirmware): refused here, before any transact, unless
-     * this model's stock has the row (ModelMenu, no row = a signal panel read) and the hash the guard accepted for the
-     * interface is one of the row's firmwares, so a v1.3.38 call never reaches a v1.2.64 vendor.
-     */
-    final void firmwareGuard(FeatureId row, GmpfFirmware f, GmpfIface i, String what) throws RemoteException {
-        if (row != null) extraGuard(row, what);
-        String h = guardedHash(i);
-        if (!f.on(h)) throw new IllegalStateException(what + " refused: gmpf hash " + h + " has no " + f);
-    }
-
+    // extraGuard asks whether this model's stock has the row. Which firmware has the calls is said by GmpfCall, and the
+    // transport refuses them on any other one
     @Override public int dynamicBlackLevel() throws RemoteException {
-        firmwareGuard(FeatureId.PICTURE_DB_LEVEL, GmpfFirmware.DYNAMIC_BLACK_LEVEL, GmpfIface.DISPLAY, "dynamicBlackLevel");
+        extraGuard(FeatureId.PICTURE_DB_LEVEL, "dynamicBlackLevel");
         return call(GmpfCall.GET_DYNAMIC_BLACK_LEVEL, null, Parcel::readInt);
     }
 
     @Override public boolean dynamicBlackLevelSet(int level) throws RemoteException {
-        firmwareGuard(FeatureId.PICTURE_DB_LEVEL, GmpfFirmware.DYNAMIC_BLACK_LEVEL, GmpfIface.DISPLAY, "dynamicBlackLevelSet");
+        extraGuard(FeatureId.PICTURE_DB_LEVEL, "dynamicBlackLevelSet");
         if (level != Hal.DYNAMIC_BLACK_LOW && level != Hal.DYNAMIC_BLACK_HIGH) throw new IllegalArgumentException("level " + level);
         return call(GmpfCall.SET_DYNAMIC_BLACK_LEVEL, p -> p.writeInt(level), Parcel::readBoolean);
     }
@@ -444,7 +435,6 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
 
     /** GmTvManager 204 getHdmiColorSpaceInfo(HDMI 1..3) (v1.3.38): the stock signal OSD colour space code. */
     int hdmiColorSpace(int port) throws RemoteException {
-        firmwareGuard(null, GmpfFirmware.HDMI_COLOR_SPACE, GmpfIface.TV, "hdmiColorSpace");    // a signal panel read
         if (port < HdmiHal.SOURCE_HDMI1 || port > HdmiHal.SOURCE_HDMI3) throw new IllegalArgumentException("port " + port);
         return call(GmpfCall.GET_HDMI_COLOR_SPACE_INFO, p -> p.writeInt(port), Parcel::readInt);
     }
@@ -1011,22 +1001,22 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
     }
 
     @Override public int antiRbe() throws RemoteException {
-        firmwareGuard(FeatureId.PICTURE_ANTI_RBE, GmpfFirmware.RAINBOW_REDUCTION, GmpfIface.DISPLAY, "antiRbe");
+        extraGuard(FeatureId.PICTURE_ANTI_RBE, "antiRbe");
         return call(GmpfCall.GET_RAINBOW_REDUCTION_STATUS, null, Parcel::readInt);
     }
 
     @Override public boolean antiRbeSet(boolean on) throws RemoteException {
-        firmwareGuard(FeatureId.PICTURE_ANTI_RBE, GmpfFirmware.RAINBOW_REDUCTION, GmpfIface.DISPLAY, "antiRbeSet");
+        extraGuard(FeatureId.PICTURE_ANTI_RBE, "antiRbeSet");
         return call(GmpfCall.SET_RAINBOW_REDUCTION_STATUS, p -> p.writeInt(on ? 1 : 0), Parcel::readBoolean);
     }
 
     @Override public int antiRbeMode() throws RemoteException {
-        firmwareGuard(FeatureId.PICTURE_ANTI_RBE_MODE, GmpfFirmware.RAINBOW_REDUCTION, GmpfIface.DISPLAY, "antiRbeMode");
+        extraGuard(FeatureId.PICTURE_ANTI_RBE_MODE, "antiRbeMode");
         return call(GmpfCall.GET_RAINBOW_REDUCTION_LEVEL, null, Parcel::readInt);
     }
 
     @Override public boolean antiRbeModeSet(int mode) throws RemoteException {
-        firmwareGuard(FeatureId.PICTURE_ANTI_RBE_MODE, GmpfFirmware.RAINBOW_REDUCTION, GmpfIface.DISPLAY, "antiRbeModeSet");
+        extraGuard(FeatureId.PICTURE_ANTI_RBE_MODE, "antiRbeModeSet");
         if (mode != PictureHal.RBE_STANDARD && mode != PictureHal.RBE_ENHANCED) {
             throw new IllegalArgumentException("setRainbowReductionLevel " + mode);
         }

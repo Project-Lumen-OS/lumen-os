@@ -101,7 +101,6 @@ class ZoomGmpf extends Gmpf implements ZoomHal {
             call(GmpfCall.GET_UITILT_SHIFT_SWITH_STATUS_V125, p -> p.writeBoolean(on), p -> null);
             return;
         }
-        firmwareGuard(null, GmpfFirmware.SHIFT_PAGE, GmpfIface.FOCUS, "shiftPage");
         call(GmpfCall.GET_UITILT_SHIFT_SWITH_STATUS, p -> p.writeBoolean(on), p -> null);
     }
 

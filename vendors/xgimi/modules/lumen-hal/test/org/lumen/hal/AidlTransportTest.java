@@ -28,7 +28,8 @@ public final class AidlTransportTest {
         /** another vendor's service whose own guard wants version 2 (the stubs answer 1) */
         CAPTURE_V2("vendor.mediatek.tv.mtkvsscapture.IMtkVssCaptureNext"),
         /** a second interface of the app's own HAL (the transport's guard) */
-        DISPLAY("xgimi.hardware.gmpf.IDisplayManager");
+        DISPLAY("xgimi.hardware.gmpf.IDisplayManager"),
+        FOCUS("xgimi.hardware.gmpf.IProjectorFocusManager");
 
         private final String descriptor;
 
@@ -49,21 +50,29 @@ public final class AidlTransportTest {
         SET_CALLBACK(Iface.TV, 8, "setCallback"),
         CAPTURE_INIT(Iface.CAPTURE, 1, "vssInit"),
         CAPTURE_V2_INIT(Iface.CAPTURE_V2, 1, "vssInit"),
-        DISPLAY_GET(Iface.DISPLAY, 9, "getMode");
+        DISPLAY_GET(Iface.DISPLAY, 9, "getMode"),
+        /** 107 is the page flag on the RS30 Ultra and writes the lens memory on the X50 */
+        PAGE_FLAG(Iface.FOCUS, 107, "getUitiltShiftSwithStatus", GmpfFirmware.SHIFT_PAGE_107),
+        LENS_APPLY(Iface.FOCUS, 107, "executeNimbleOpticalPos", GmpfFirmware.LENS_MEMORY);
 
         private final Iface iface;
         private final int code;
         private final String method;
+        private final GmpfFirmware firmware;
 
-        Call(Iface iface, int code, String method) {
+        Call(Iface iface, int code, String method) { this(iface, code, method, null); }
+
+        Call(Iface iface, int code, String method, GmpfFirmware firmware) {
             this.iface = iface;
             this.code = code;
             this.method = method;
+            this.firmware = firmware;
         }
 
         @Override public AidlTransport.Service iface() { return iface; }
         @Override public int code() { return code; }
         @Override public String method() { return method; }
+        @Override public GmpfFirmware firmware() { return firmware; }
     }
 
     static class Hal extends AidlTransport<Call> {
@@ -155,6 +164,35 @@ public final class AidlTransportTest {
         }
     }
 
+    /** One number, two calls: each firmware gets only the one that its own code table has. */
+    private static void firmware() {
+        AidlTransport<Call> hal = new AidlTransport<Call>("HalTest", 1, new HashRule(GmpfHash.X50), Call.VERSION, Call.HASH) { };
+        Wire.PROPS.put("hash", GmpfHash.X50);
+        Looper.main = new Thread(() -> { });
+        try {
+            Wire.LOG.clear();
+            Throwable got = null;
+            try {
+                hal.call(Call.PAGE_FLAG, null, p -> null);
+            } catch (Throwable t) {
+                got = t;
+            }
+            T.ok("firmware: the page flag of the RS30 Ultra is refused on the X50 (" + got + ")", got instanceof IllegalStateException);
+            T.ok("firmware: nothing with its number has reached the vendor " + Wire.LOG, Wire.LOG.stream().noneMatch(l -> l.contains(" 107 ")));
+            got = null;
+            try {
+                hal.call(Call.LENS_APPLY, null, p -> null);
+            } catch (Throwable t) {
+                got = t;
+            }
+            T.ok("firmware: the call that the X50 has there goes out (" + got + ")",
+                    got == null && Wire.LOG.stream().anyMatch(l -> l.contains(" 107 ")));
+        } finally {
+            Looper.main = null;
+            Wire.PROPS.remove("hash");
+        }
+    }
+
     /** A model whose data refuses the GET call and the callback (AidlTransport.offered). */
     static final class GatedHal extends Hal {
         @Override protected boolean offered(Call c) { return c != Call.GET && c != Call.SET_CALLBACK; }
@@ -184,6 +222,7 @@ public final class AidlTransportTest {
         gate();
         Hal hal = new Hal();
         ownGuard(hal);
+        firmware();
         // before the interface is known: the refusal comes first, not after the lookup and the guard
         refused("call", hal::get);
         refused("registerCallback", hal::register);
