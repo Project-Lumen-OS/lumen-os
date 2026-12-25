@@ -79,8 +79,6 @@ platform-image-nodes-mutate	mutants	program:zip	platform/image/test/nodes_mutate
 platform-image-vendor-display-size	test	-	platform/image/test/vendor_display_size_test.sh
 platform-kernel-lumen-port	test	program:cc	platform/kernel/lumen_port/test/run.sh
 platform-kernel-lumen-port-mutate	mutants	program:cc	platform/kernel/lumen_port/test/mutate.sh
-projector-mt9681	test	-	vendors/xgimi/hal/mt9681-aidl/test/run.sh
-projector-mt9681-wbtable	test	-	vendors/xgimi/hal/mt9681-aidl/test/wbtable_test.sh
 release-blobs	test	-	release/ota/test/blobs.sh
 release-catalogue	test	-	tools/release/test/catalogue_test.py
 release-changes	test	-	tools/release/test/changes_test.py

@@ -103,7 +103,7 @@ HDMI version 1.4 / 2.0 (TV 39 / 40, values 1 / 2), colour range (TV 63 / 64), ga
 146 / 76, read 77 + 148), Auto game mode On ALLM signal / On game console (TV 129 / 130, shown only while the
 game mode reads Auto, as stock; a step sends the other value), HDMI input options (org.lumen.tvinput settings: source at
 power-on, HDMI-CEC, auto switch). The HDMI-only rows act only while TV 4 reads HDMI 1..3; otherwise they say so.
-Plain-Java rules `HdmiRules`, `HdmiSequences`, `HdmiHal`; tests `test/org/lumen/x50/projector/HdmiAudioTest.java`. `KeyReceiver` takes every projector key (voice, focus, focus
+Plain-Java rules `HdmiRules`, `HdmiSequences`, `HdmiHal`; tests X50HdmiRowsTest, X50InputTest, X50EarcTest. `KeyReceiver` takes every projector key (voice, focus, focus
 steps, keystone, lens, Ambient, app keys, sound mode, remote low battery).
 
 Gear key: the remote's gear (BT scan code 66, IR 192) is `KEYCODE_SETTINGS` in the Lumen key layouts
@@ -193,8 +193,9 @@ The texts are the shared ones (strings_speed.xml). No new call (allow list 68).
 
 ## Tests
 
-`sh test/run.sh` (ProjectorTest: sequences with a fake HAL; HdmiAudioTest: the HDMI / sound port), `./gradlew :LumenProjector:check`
-(EyeCoverTest, KeyReceiverTest and EyeCardTest: what opens over the eye protection and what the card sends). The allow list
+`./gradlew :LumenProjector:check`. The X50*Test classes (apps/LumenProjector/test/robolectric) play an evening on every model: they
+choose rows in the real menu and look at what a vendor in the test (`FakeVendor`) gets through the real parcels, and in which order.
+EyeCoverTest, KeyReceiverTest and EyeCardTest: what opens over the eye protection and what the card sends. The allow list
 against the code table of every firmware: `./gradlew :image-plan:appRules`, and `dexRules` on the classes of the built package.
 
 Image: `/system/priv-app/LumenProjector/LumenProjector.apk` (g0111 platform key; from t12 the framework is on the same key,

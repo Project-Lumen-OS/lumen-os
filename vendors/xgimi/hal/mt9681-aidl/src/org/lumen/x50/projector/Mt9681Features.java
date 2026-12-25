@@ -38,7 +38,7 @@ import static org.lumen.x50.projector.X50MenuTokens.*;
  * Max, its own picture modes and eye switch: ModelMenu) and devices/h0062, h0063 (TITAN Noir Pro and Max), each mapped
  * onto the X50 stock
  * sequences this app already sends ({@link Sequences}, {@link HdmiSequences}) through its own allow-listed transport
- * ({@link Gmpf}, research/allowed_lumenprojector.tsv). Plain Java (host-tested by Mt9681FeaturesTest): the Android side
+ * ({@link Gmpf}, research/allowed_lumenprojector.tsv). Plain Java (host-tested by the X50*Test classes): the Android side
  * (screens, Android pages, the audio output path) is the {@link Host}.
  *
  * Built by composition: one section per menu area reads and writes its rows ({@link X50Rows}: X50EyeRows,
