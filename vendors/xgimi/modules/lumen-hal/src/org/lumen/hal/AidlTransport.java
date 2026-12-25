@@ -173,6 +173,13 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
         }
     }
 
+    /** The guard has closed the interface: the vendor's version or hash is another one, and nothing is sent to it (no vendor call). */
+    protected final boolean closed(Service s) {
+        synchronized (AidlTransport.class) {
+            return state(s).refused;
+        }
+    }
+
     /** Forget every binder (no vendor call): the guards run again at the next call, closed interfaces stay closed. */
     protected final void forgetAll() {
         synchronized (AidlTransport.class) {

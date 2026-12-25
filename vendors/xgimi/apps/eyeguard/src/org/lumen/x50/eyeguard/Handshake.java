@@ -9,7 +9,8 @@ package org.lumen.x50.eyeguard;
  * (v1.2.64 dump, stock analysis) five places send it; under a GSI none exists, so this class sends
  * the same values in the same phases:
  *
- *   connect ISystemManager + IPowerManager (every 500 ms, at most 120 s), version 1 + X50 hash guard (Gmpf)
+ *   connect ISystemManager + IPowerManager (every 500 ms, at most 120 s), version 1 + X50 hash guard (Gmpf). An
+ *   interface that the guard refuses ends the wait at once: detection is not armed, and the picture is covered
  *   A  32 setBootAnimState(1)   only while init.svc.bootanim is running and 33 does not read 2 yet
  *                               (stock: BootAnimation constructor, libbootanimation xgimiSetBootAnimState(true))
  *   B  36 setSystemUIState(1)   (stock: SystemUI FocusUIV2.start -> SystemUtils.systemUIServicesCompleted)
@@ -64,6 +65,8 @@ final class Handshake {
     /** The world of the thread (Android: BootEnv; tests: a fake). Exceptions = the call did not reach the service. */
     interface Env {
         boolean connect();
+        /** the services answered and are not the ones this app knows (version or hash guard): no wait changes that */
+        boolean refused();
         boolean bootanimRunning();
         boolean userUnlocked();
         long now();
@@ -102,6 +105,11 @@ final class Handshake {
     boolean run() {
         long t0 = env.now();
         while (!env.connect()) {
+            if (env.refused()) {
+                env.log("gmpf services refused by the version/hash guard, giving up");
+                st.gaveUp = true;
+                return false;
+            }
             if (env.now() - t0 > CONNECT_MAX_MS) {
                 env.log("gmpf services not available after " + CONNECT_MAX_MS / 1000 + " s, giving up");
                 st.gaveUp = true;

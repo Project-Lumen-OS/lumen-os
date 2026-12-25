@@ -97,4 +97,9 @@ final class Gmpf extends AidlTransport<GmpfCall> {
             return false;
         }
     }
+
+    /** The guard has closed one of the two: this projector has another interface, and no wait changes that. */
+    boolean refused() {
+        return closed(GmpfIface.SYSTEM) || closed(GmpfIface.POWER);
+    }
 }

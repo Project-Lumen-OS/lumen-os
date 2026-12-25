@@ -27,6 +27,8 @@ final class BootEnv implements Handshake.Env {
 
     @Override public boolean connect() { return gmpf.connect(); }
 
+    @Override public boolean refused() { return gmpf.refused(); }
+
     @Override public boolean bootanimRunning() {
         return "running".equals(SystemProperties.get("init.svc.bootanim", ""));
     }

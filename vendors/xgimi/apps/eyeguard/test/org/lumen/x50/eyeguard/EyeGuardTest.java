@@ -1152,9 +1152,10 @@ public final class EyeGuardTest {
         int connectFailsUntil = 0, state = 0;
         String boot = "b1", pid = "453";
         int failD = 0;
-        boolean refuseD;
+        boolean refuseD, refused;
 
         @Override public boolean connect() { calls.add("connect"); return t >= connectFailsUntil; }
+        @Override public boolean refused() { return refused; }
         @Override public boolean bootanimRunning() { return t < bootanimUntil; }
         @Override public boolean userUnlocked() { return t >= unlockAt; }
         @Override public long now() { return t; }
@@ -1262,6 +1263,16 @@ public final class EyeGuardTest {
         Handshake.Status st8 = new Handshake.Status();
         ok("no services: run returns false", !new Handshake(e8, st8).run());
         ok("no services: nothing sent, gave up", e8.hal().equals("[]") && st8.gaveUp);
+        ok("no services: the whole wait", e8.t > 10_000L + Handshake.CONNECT_MAX_MS);
+
+        // another interface than this app knows (the guard of lumen-hal): no wait, not armed, so the picture is covered
+        FakeEnv e10 = new FakeEnv();
+        e10.connectFailsUntil = Integer.MAX_VALUE;
+        e10.refused = true;
+        Handshake.Status st10 = new Handshake.Status();
+        ok("refused services: run returns false", !new Handshake(e10, st10).run());
+        ok("refused services: nothing sent, gave up at once", e10.hal().equals("[]") && st10.gaveUp && e10.t == 10_000L);
+        ok("refused services: not armed", Armed.of(e10.t, "4000000000", "453", st10).notArmed());
 
         // boot animation stuck: D after the 180 s cap
         FakeEnv e9 = new FakeEnv();
