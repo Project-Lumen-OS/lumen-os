@@ -69,7 +69,7 @@ private fun inside(model: String, name: String?) = ImageVersion(registry.profile
 /** Neutral inputs for every pair that is not held, so that only the rules decide. */
 private val everything by lazy {
     registry.planned().associate { row ->
-        row.key.name to if (row.profile.capabilities.abi.system == "arm64") "arm64" else if (row.profile.recipe in setOf("hb", "play6")) "arm32" else "g0155"
+        row.key.name to if (row.profile.capabilities.abi.system == "arm64") "arm64" else if (row.profile.recipe == "play6") "arm32" else "g0155"
     }
 }
 private fun inputs(name: String, pairs: Map<String, String> = everything, releases: List<String> = emptyList(), disk: Long = 100_000) =

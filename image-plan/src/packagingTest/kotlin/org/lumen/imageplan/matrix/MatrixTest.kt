@@ -269,13 +269,19 @@ private val cases = linkedMapOf<String, MatrixLab.() -> String>(
         // A budget that is no number is one problem and not two.
         val number = desk().also { edit(it.models, line(it.models, "\tbudget\t"), "4096", "0x10") }
         expect(ask(number), listOf(LayerIssue.VALUE, "layer/models.tsv", line(number.models, "\tbudget\t"), "budget"))
-        // The registry says which container it is, and all models of one base run the same programs.
+        // The registry says which container it is.
         fun Declaration.like(id: String, fs: String = profile.capabilities.fs, abi: Target = profile.capabilities.abi) = copy(profile = profile.copy(id = id, capabilities = profile.capabilities.copy(fs = fs, abi = abi)))
         val ext4 = desk()
         expect(ask(ext4, own.map { it.like(MODEL, fs = "ext4") }) { layout(own.first()) }, listOf(MatrixIssue.FACT, "layer/models.tsv", line(ext4.models, "\tuuid\t"), "with ext4 is a text with words"))
         val two = desk().also { sick -> Files.writeString(sick.models, Files.readString(sick.models) + "other\tlike\t$MODEL\nother\tword.MPROPF\told/conf.txt\nother\ttag\tother-{v}\n") }
         val mixed = ask(two, own + own.map { it.like("other", abi = Target.ARM32) }) { layout(own.first()) }.report.rows().map { it.split('\t') }
-        check(mixed.single { it[0] == "ABI" }.let { it[2] == "layer/bases.tsv" && MODEL in it[4] && "other" in it[4] }) { "$mixed" }
+        // The vendor of the second one has other programs than the base that came along with the first row.
+        check(mixed.single { it[0] == "ABI" }.let { it[1] == "other" && it[2] == "layer/models.tsv" && it[3] == "${line(two.models, "\tbase\t")}" && "arm32 programs" in it[4] }) { "$mixed" }
+        // A stock kernel without userfaultfd below a base for one that has it. What nobody has read is no fault, and what nobody says is one.
+        fun kernel(said: String?) = desk { facts.removeAll { it.first == "uffd" }; if (said != null) facts += "uffd" to said }
+        kernel("no").let { sick -> expect(ask(sick), listOf(MatrixIssue.KERNEL, "layer/models.tsv", line(sick.models, "\tbase\t"), "the other garbage collector")) }
+        expect(ask(kernel("unread")))
+        kernel(null).let { sick -> expect(ask(sick), listOf(MatrixIssue.FACT, "layer/models.tsv", Files.readAllLines(sick.models).size, "no uffd")) }
         // Nobody has reviewed the plan of the new model, and that is said with the file that it lacks.
         check(mixed.any { it[0] == "REVIEWED" && it[1] == "other" && it[2] == "layer/plans/other.tsv" }) { "$mixed" }
         "named"

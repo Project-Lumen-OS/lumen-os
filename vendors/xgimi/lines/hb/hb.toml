@@ -13,7 +13,7 @@ family = 'goat_elegant'
 platform = 'mt5873'
 hardware = 'mt9660'
 abi = 'arm32'
-base_product = 'lineage_gsi_tv_arm'
+base_product = 'lineage_gsi_tv_arm uffd'
 vendor_sdk = '33'
 vendor_firmware = 'v6.16.24 v6.17.12'
 hal_transport = 'aidl'
@@ -59,7 +59,6 @@ apps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenUpdater LumenTvInput
 
 [build]
 # What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
-base_pin = 'devices/g0130/image/base.sha256'
+base_pin = 'devices/g0155/image/base.sha256'
 apps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenUpdater LumenTvInput LumenSetup LumenDsuInstall LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 host = 'build-host'
-framework = ''

@@ -43,7 +43,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
     var published: String? = null
 
     /** The facts about the model, beside its recipe. */
-    val facts = mutableListOf("base" to "neutral", "flag" to "ota", "flag" to "pub", "flag" to "xgimi", "word.PROPF" to "old/x50_prop_pub.txt", "word.MPROPF" to "old/x50_model_prop.txt", "mark" to "# neutral mark")
+    val facts = mutableListOf("base" to "neutral", "flag" to "ota", "flag" to "pub", "flag" to "xgimi", "word.PROPF" to "old/x50_prop_pub.txt", "word.MPROPF" to "old/x50_model_prop.txt", "mark" to "# neutral mark", "uffd" to "yes")
 
     /** What nobody does for the neutral images: when, state and one sentence. */
     val lacks = mutableListOf("ota|key|A neutral package is not signed.", "xgimi|stock-data|A neutral file is not compared with a device.", "pub|input-missing|A neutral list is not there.", "*|open|Nobody looks at the neutral light.")
@@ -83,7 +83,7 @@ internal class LayerDesk(val root: Path, private val layout: AppLayout) {
         for ((name, text) in files) place(name).let { Files.createDirectories(it.parent); Files.writeString(it, text) }
         Files.writeString(models, "layer-models\t2\nmodel\tkey\tvalue\n" + (listOf("recipe" to "neutral") + facts).joinToString("") { (key, value) -> "$model\t$key\t$value\n" })
 
-        Files.writeString(bases, "layer-bases\t2\nbase\timage\tsource\tproduct\tpublished\nneutral\t${base.first}\t${base.second}\tneutral\t${published ?: "-"}\n")
+        Files.writeString(bases, "layer-bases\t2\nbase\timage\tsource\tproduct\tpublished\tabi\tuffd\nneutral\t${base.first}\t${base.second}\tneutral\t${published ?: "-"}\tarm64\tyes\n")
 
         val head = LayerTables.header.joinToString("\t")
         for ((table, inPart) in listOf(plan to false, part to true)) {

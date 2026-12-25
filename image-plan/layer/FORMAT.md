@@ -11,7 +11,7 @@ No table has the digest of a file, so a changed file needs no second change here
 | file | rows |
 | --- | --- |
 | `models.tsv` | `model key value`, one fact in a row |
-| `bases.tsv` | `base image source product published`: the SHA-256 of each recorded base, its source key and the product of its Android build. The time and the UUID of an image follow from these. `published` is the SHA-256 of the file that is read, if it is another one than the recorded image because some of its files are blanked, see `bases/<base>/blanked.tsv` |
+| `bases.tsv` | `base image source product published abi uffd`: the SHA-256 of each recorded base, its source key and the product of its Android build. The time and the UUID of an image follow from these. `published` is the SHA-256 of the file that is read, if it is another one than the recorded image because some of its files are blanked, see `bases/<base>/blanked.tsv`. `abi` are its programs, `arm64` or `arm32`. `uffd` is `yes` if its boot classes are compiled for a kernel with userfaultfd |
 | `base-fixes.tsv` | `path sha256 fixes`: a package of the bases as it is without these fixes. The task `baseFixes` takes it out of the base and makes what the part `base_fixes` puts into it. No image with the version of a release may still have it, so a recipe that loses the part makes no release |
 | `recipes/<recipe>.tsv` | the rows of a recipe, each of which changes or asks something |
 | `parts/<part>.tsv` | the same for rows that an `include` row names. What several recipes have in common stands here once |
@@ -27,7 +27,7 @@ does not take (one that came along with `like` may stay idle), and a flag that n
 ## models.tsv
 
 `like` (first row of a model: every fact of an earlier model, own rows replace it, own `flag` rows replace all of its flags. The names, the certificate and the update channel of a model may not be those of another one, but any number of models can have the channel `none`), `recipe`,
-`base` (a row of `bases.tsv`), `flag` (more than one row, those of the public image: no `stage`, `image`, `test`), `word.<NAME>`, `mark` (comment line
+`base` (a row of `bases.tsv`), `uffd` (whether the stock kernel has `CONFIG_USERFAULTFD`: `yes`, `no`, or `unread` if nobody has seen its configuration. `platform/kernel/tools/kabi.py config` prints it from a boot image), `flag` (more than one row, those of the public image: no `stage`, `image`, `test`), `word.<NAME>`, `mark` (comment line
 above the properties of the model), `uuid` (a text with words, from which the UUID follows. For a model with ext4 the UUID itself, with
 `word.hash_seed` and `word.reserve` beside it, the free bytes. The image is compared with these three), `tag` (its {tag}, of the public variant), `epoch`, `budget`, `labels` (`contexts` if
 the labels, modes and owners follow from the file contexts and the rules of Android and not from the recipe. The table has what came out:
@@ -35,6 +35,9 @@ the labels, modes and owners follow from the file contexts and the rules of Andr
 
 `uuid`, `tag`, `epoch` and `budget` are about the image and not about a row. The time and the UUID of an image are worked out from them and from its version, build id and base (`LocalImage.kt`).
 The packer refuses an image over the budget. Whether they are the right ones is for the person who reviews the plan: they are its first lines.
+
+A base has to fit the projector: `matrixCheck` refuses a model whose vendor has other programs than its base (`abi` in `registry.toml`), or whose `uffd` is another one than that of the base.
+On such a base the projector starts, but it compiles all boot classes again before anything else on each empty /data and after each update, which took more than a minute and a half.
 
 A cell can hold `{NAME}`, also as a part of a path: `made/devices/{codename}/image/otacerts.zip`. `{codename}` is the model, `{v}` and `{bid}` are the version
 and the build id of the image. A word can hold other words. One is for what differs between models of a recipe:

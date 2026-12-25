@@ -116,7 +116,7 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
     private fun tables() {
         fun table(name: String, vararg lines: String) = place("image-plan/layer/$name", lines.joinToString("\n", postfix = "\n") { it.replace('|', '\t') })
         val attributes = "0644|0|0|$SYSTEM"
-        table("bases.tsv", "layer-bases|2", "base|image|source|product|published", "$BASE|${digest(image)}|${digest("neutral-source")}|neutral|-")
+        table("bases.tsv", "layer-bases|2", "base|image|source|product|published|abi|uffd", "$BASE|${digest(image)}|${digest("neutral-source")}|neutral|-|arm64|yes")
         table("models.tsv", "layer-models|2", "model|key|value", *facts.flatMap { (model, own) -> (listOf("recipe" to "neutral", "base" to BASE, "flag" to "pub", "epoch" to "{bidepoch}", "budget" to BUDGET) + own).map { (key, value) -> "$model|$key|$value" } }.toTypedArray())
         table("recipes/neutral.tsv", "layer-recipe|2", "when|operation|by|path|source|value|mode|uid|gid|label", "*|file|-|build.prop|neutral/props-{codename}.txt|-|$attributes", "*|file|-|etc/neutral.conf|neutral/conf.txt|-|$attributes",
             "*|directory|-|etc/neutral|-|-|0755|0|0|$SYSTEM", "*|file|-|etc/neutral/more.conf|neutral/conf.txt|-|$attributes", "contexts|check|contexts|.|-|etc/selinux/neutral_contexts|-|-|-|-")

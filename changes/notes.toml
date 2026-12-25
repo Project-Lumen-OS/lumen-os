@@ -204,6 +204,15 @@ en = "The notice of eye protection looks the same as on the other projectors."
 ru = "Сообщение защиты глаз выглядит так же, как на других проекторах."
 
 [[note]]
+id = "hb-first-start"
+day = "2026-12-26"
+for = "hb"
+from = "hb-first-start-1225.md"
+en = "The first start after an installation or an update is much shorter: the projector no longer has to compile the whole system again."
+ru = "Первый запуск после установки и после обновления стал намного короче: проектору больше не нужно заново компилировать всю систему."
+short = ["A much shorter first start.", "Первый запуск намного короче."]
+
+[[note]]
 id = "ai-contrast"
 day = "2026-12-24"
 for = "titan"

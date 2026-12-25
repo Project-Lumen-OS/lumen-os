@@ -7,6 +7,8 @@ ota	check	input-word	.	devices/g0130/image/bootctl.sha256	{BC_SHA} ^([0-9a-f]{64
 ota	check	update-props	.	devices/g0130/image/hb_ota_props.txt	{ota_channel}	-	-	-	-
 ota	check	certificates	.	made/devices/g0130/image/otacerts.zip	-	-	-	-	-
 *	line-start	base	build.prop	-	"ro.build.display.id=lineage_gsi_tv_arm-userdebug 14 "	-	-	-	-
+*	line	base	product/etc/build.prop	-	ro.dalvik.vm.enable_uffd_gc=true	-	-	-	-
+*	check	oat-key	framework/arm/boot.oat	-	concurrent-copying=false	-	-	-	-
 *	edit	unpack	apex	-	-	-	-	-	-
 *	include	-	-	base_fixes	-	-	-	-	-
 lumen	remove	-	product/priv-app/TvProvision	-	-	-	-	-	-

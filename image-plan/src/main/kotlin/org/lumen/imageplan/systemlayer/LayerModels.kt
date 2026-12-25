@@ -16,15 +16,18 @@ internal const val LAYER_FORMAT = "2"
 /**
  * One recorded base of bases.tsv: the SHA-256 of its image, its source key and the product of its Android build, as BASE_INFO.txt has them. The [image] is what an image on this base is
  * called after. [file] is the SHA-256 of the one that is published and read. It is another one if the content of some files was blanked for the publication, see PackBase.
+ * [abi] are the programs that it runs, arm64 or arm32, and [uffd] is whether its boot classes are compiled for the garbage collector with userfaultfd. Both are null for the base of somebody
+ * who builds for himself: his build says them, see SelfBase and the questions of the recipes.
  */
-internal data class LayerGround(val name: String, val image: String, val source: String, val product: String, val file: String = image)
+internal data class LayerGround(val name: String, val image: String, val source: String, val product: String, val file: String = image, val abi: String? = null, val uffd: Boolean? = null)
 
 /**
  * What models.tsv says about one model. [words] have the names of [LayerTerm], [mark] is the comment line above its properties, [uuid] the template of the old
  * descriptor. It needs the [tag]. [contexts] is true if the labels, modes and owners of the files come from the contexts and the
  * rules of Android and not from the recipe. [own] are the words that stand in rows of its own and not only in those of the model that it is like.
+ * [uffd] is whether the stock kernel has CONFIG_USERFAULTFD: yes, no, or [UNREAD] if nobody has seen its configuration.
  */
-internal class LayerModel(val id: String, val recipe: String, val base: LayerGround, val flags: Set<String>, val words: Map<String, String>, val mark: String?, val uuid: String?, val tag: String?, val epoch: String?, val budget: Long?, val contexts: Boolean, val own: Set<String> = emptySet()) {
+internal class LayerModel(val id: String, val recipe: String, val base: LayerGround, val flags: Set<String>, val words: Map<String, String>, val mark: String?, val uuid: String?, val tag: String?, val epoch: String?, val budget: Long?, val contexts: Boolean, val own: Set<String> = emptySet(), val uffd: String? = null) {
     val facts: List<Pair<String, String>> = listOf("layer-plan" to LAYER_FORMAT, "model" to id, "recipe" to recipe, "base" to base.run { "$name\t$image\t$source" }) + flags.sorted().map { "flag" to it } + words.toSortedMap().map { "word.${it.key}" to it.value } +
         listOfNotNull(mark?.let { "mark" to it }, uuid?.let { "uuid" to it }, tag?.let { "tag" to it }, epoch?.let { "epoch" to it }, budget?.let { "budget" to "$it" }, if (contexts) "labels" to "contexts" else null)
 
@@ -40,6 +43,7 @@ internal class LayerModel(val id: String, val recipe: String, val base: LayerGro
             ?: throw LayerRefused(LayerIssue.WORD, "${at ?: "a word"} stands for itself")
 
     companion object {
+        const val UNREAD = "unread"
         /** Flags of images for a trial. No model of the tables has one. */
         val tried = setOf("stage", "image", "test")
         val condition = Regex("\\*|!?[a-z][a-z0-9_]*([,|]!?[a-z][a-z0-9_]*)*")
@@ -48,7 +52,7 @@ internal class LayerModel(val id: String, val recipe: String, val base: LayerGro
 
 /** The keys of models.tsv beside the words, with the shape of a value. */
 internal enum class LayerFact(shape: String) {
-    /** First row of a model: every fact of an earlier one. */ LIKE(".+"), /** As the records of a pair can name them. */ RECIPE("[a-z][a-z0-9-]*"), BASE("[a-z][a-z0-9]{0,19}"), FLAG("[a-z][a-z0-9_]*"), MARK("# .+"), UUID(".+"), TAG(".+"),
+    /** First row of a model: every fact of an earlier one. */ LIKE(".+"), /** As the records of a pair can name them. */ RECIPE("[a-z][a-z0-9-]*"), BASE("[a-z][a-z0-9]{0,19}"), /** Of the stock kernel. */ UFFD("yes|no|${LayerModel.UNREAD}"), FLAG("[a-z][a-z0-9_]*"), MARK("# .+"), UUID(".+"), TAG(".+"),
     EPOCH("[1-9][0-9]{0,11}|\\{[a-z]+}"), BUDGET("[1-9][0-9]{0,11}"), LABELS("recipe|contexts");
 
     val key = name.lowercase()

@@ -5,6 +5,7 @@ import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import org.lumen.imageplan.ImageAttributes
+import org.lumen.imageplan.Target
 import org.lumen.imageplan.systemlayer.LayerIssue.*
 
 /** One table of rows as it is written: [name] is recipes/<name>.tsv or parts/<name>.tsv. */
@@ -246,11 +247,15 @@ internal class LayerTables private constructor(private val directory: Path, /** 
 
         /** Two bases may share the product, but never the image or the sources: nothing else would notice that they were mixed up. */
         private fun bases(file: Path): Map<String, LayerGround> {
-            val (head, rows, at) = head(file, "layer-bases", listOf("base", "image", "source", "product", "published"))
+            val (head, rows, at) = head(file, "layer-bases", listOf("base", "image", "source", "product", "published", "abi", "uffd"))
             layerNeed(head.isEmpty(), HEAD, "$at line 2")
-            for ((index, cells) in rows.withIndex()) layerNeed(cells.size == 5 && LayerFact.BASE.shape.matches(cells[0]) && cells.subList(1, 3).all(LayerPlan.sha::matches) && product.matches(cells[3]) && (cells[4] == "-" || LayerPlan.sha.matches(cells[4])), VALUE, "$at line ${index + 3}")
+            for ((index, cells) in rows.withIndex()) layerNeed(cells.size == 7 && LayerFact.BASE.shape.matches(cells[0]) && cells.subList(1, 3).all(LayerPlan.sha::matches) && product.matches(cells[3]) && (cells[4] == "-" || LayerPlan.sha.matches(cells[4])) &&
+                Target.entries.any { it.system == cells[5] } && cells[6] in setOf("yes", "no"), VALUE, "$at line ${index + 3}")
             for ((column, name) in listOf("base", "image", "source").withIndex()) layerNeed(rows.distinctBy { it[column] }.size == rows.size, DUPLICATE, "$at has a $name twice")
-            return rows.associate { (name, image, source, product, published) -> name to LayerGround(name, image, source, product, if (published == "-") image else published) }
+            return rows.associate { cells ->
+                val (name, image, source, product, published) = cells
+                name to LayerGround(name, image, source, product, if (published == "-") image else published, cells[5], cells[6] == "yes")
+            }
         }
 
         private fun unfixed(file: Path): List<LayerUnfixed> {
@@ -293,7 +298,7 @@ internal class LayerTables private constructor(private val directory: Path, /** 
             val models = all.mapValues { (model, facts) ->
                 fun need(fact: LayerFact) = facts[fact] ?: throw LayerRefused(VALUE, "$at $model ${fact.key}")
                 LayerModel(model, need(LayerFact.RECIPE), need(LayerFact.BASE).let { bases[it] ?: throw LayerRefused(VALUE, "$at $model base") }, facts.flags, facts.words,
-                    facts[LayerFact.MARK], facts[LayerFact.UUID], facts[LayerFact.TAG], facts[LayerFact.EPOCH], facts[LayerFact.BUDGET]?.toLongOrNull(), facts[LayerFact.LABELS] == "contexts", facts.own)
+                    facts[LayerFact.MARK], facts[LayerFact.UUID], facts[LayerFact.TAG], facts[LayerFact.EPOCH], facts[LayerFact.BUDGET]?.toLongOrNull(), facts[LayerFact.LABELS] == "contexts", facts.own, facts[LayerFact.UFFD])
             }
             // "like" would bring them along unseen.
             val seen = mutableMapOf<Pair<String, String>, String>()

@@ -2,6 +2,7 @@ layer-models	2
 model	key	value
 g0111	recipe	x50
 g0111	base	arm64
+g0111	uffd	yes
 g0111	flag	ota
 g0111	flag	pub
 g0111	flag	xgimi
@@ -50,6 +51,7 @@ h0063	word.PROPF	devices/h0063/image/h0063_prop_pub.txt
 h0063	epoch	{bidepoch}
 h0063	tag	titanmax-{v}-pub
 kd11cn	like	g0111
+kd11cn	uffd	unread
 kd11cn	flag	pub
 kd11cn	word.BLOBS_CONF	devices/kd11cn/image/blobs.conf
 kd11cn	word.MODEL	KD11CN
@@ -63,6 +65,7 @@ kd11cn	uuid	lumen-jmgo:{tag}:{bid}:{base_sha256}
 kd11cn	tag	kd11cn-{v}-pub
 g0082	recipe	z9x
 g0082	base	arm64
+g0082	uffd	yes
 g0082	flag	pub
 g0082	word.AB_OTA	boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig
 g0082	word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
@@ -80,6 +83,7 @@ g0082	epoch	{bidepoch}
 g0082	budget	2500000000
 g0063	recipe	rs20
 g0063	base	arm64
+g0063	uffd	yes
 g0063	flag	ota
 g0063	flag	pub
 g0063	word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
@@ -161,6 +165,7 @@ g0089	word.TAGP	rs20promaxhighbrightness
 g0089	word.ota_channel	rs20promaxhb-test
 g0155	recipe	rs30
 g0155	base	g0155
+g0155	uffd	yes
 g0155	flag	ota
 g0155	flag	pub
 g0155	word.ALLOWF	devices/g0155/image/rs30_blobs_allow.txt
@@ -261,6 +266,7 @@ g0125	word.ota_channel	g0125-test
 g0125	budget	3072716800
 g0104	recipe	rs30
 g0104	base	g0155
+g0104	uffd	yes
 g0104	flag	pub
 g0104	word.ALLOWF	vendors/xgimi/lines/mira/image/mira_blobs_allow.txt
 g0104	word.MODEL	G0104
@@ -295,7 +301,8 @@ g0153	word.PRODUCT	Product_optimusprime
 g0153	word.TAGP	dangbeis9ultramax
 g0153	budget	3036237824
 g0130	recipe	hb
-g0130	base	arm32
+g0130	base	g0155
+g0130	uffd	yes
 g0130	flag	install
 g0130	flag	lumen
 g0130	flag	ota
@@ -312,7 +319,7 @@ g0130	word.tag	hb-{v}-release
 g0130	word.vname	{v}
 g0130	uuid	lumen-hb:{tag}:{base_sha256}
 g0130	epoch	{bidepoch}
-g0130	budget	2028357376
+g0130	budget	2021269504
 g0130	labels	contexts
 g0147	like	g0130
 g0147	flag	addcodes
@@ -330,6 +337,7 @@ g0147	word.tag	z6xproflagship-{v}-release
 g0147	uuid	lumen-z6xproflagship:{tag}:{base_sha256}
 g0058	recipe	play6
 g0058	base	arm32
+g0058	uffd	no
 g0058	flag	pub
 g0058	flag	rel
 g0058	word.build_id	lumen-play6-{v}-{bid}

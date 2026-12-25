@@ -54,9 +54,6 @@ internal class MatrixCheck(private val layer: Path, private val scratch: Path, p
         for (table in copy.names.filter { it.startsWith("recipes/") || it.startsWith("parts/") }) form(table)
         val plans = tables.models.keys.mapNotNull { id -> plan(id)?.let { id to it } }.toMap()
         for (plan in plans.values) facts(plan.model, open.filter { it.profile.id == plan.model.id })
-        for ((base, own) in open.filter { it.profile.id in plans }.groupBy { plans.getValue(it.profile.id).model.base.name }) own.groupBy({ it.profile.capabilities.abi.system }) { it.profile.id }.let { kinds ->
-            if (kinds.size > 1) report.add(MatrixProblem(MatrixIssue.ABI, null, null, "layer/bases.tsv", null, "$base is the base of ${kinds.map { (abi, models) -> "$abi models ${models.distinct()}" }}"))
-        }
         val pairs = open.mapNotNull { row -> plans[row.profile.id]?.let { pair(row, it) } }
         audit()
         return pairs
@@ -163,6 +160,12 @@ internal class MatrixCheck(private val layer: Path, private val scratch: Path, p
         profile.capabilities.fs.let { fs -> if (model.uuid != null && model.ext4 != (fs == "ext4")) wrong(MatrixIssue.FACT, LayerFact.UUID.key, "the uuid of an image with $fs is ${if (model.ext4) "a text without a word" else "a text with words"}") }
         // What the registry says too, and what a model that is like another one forgets to say anew.
         if (profile.recipe != model.recipe) wrong(MatrixIssue.FACT, LayerFact.RECIPE.key, "the recipe is ${model.recipe}, and the registry has ${profile.recipe}")
+        // The programs of a base have to be those of the vendor. On a kernel with userfaultfd Android 14 uses that collector whatever a property says, and throws away boot classes that are compiled for
+        // the other one: it compiles all of them again before anything else starts, after each update and on each empty /data.
+        val base = model.base
+        profile.capabilities.abi.system.let { abi -> if (abi != base.abi) wrong(MatrixIssue.ABI, LayerFact.BASE.key, "the vendor has $abi programs, and the base ${base.name} those of ${base.abi}") }
+        if (model.uffd == null) { if (model.id !in broken) wrong(MatrixIssue.FACT, null, "no ${LayerFact.UFFD.key}") }
+        else if (model.uffd != LayerModel.UNREAD && (model.uffd == "yes") != base.uffd) wrong(MatrixIssue.KERNEL, LayerFact.BASE.key, "${LayerFact.UFFD.key} of the stock kernel is ${model.uffd}, and the boot classes of the base ${base.name} are compiled for the other garbage collector")
         model.words[LayerTerm.MODEL.table]?.let { name -> (LayerFact.WORD + LayerTerm.MODEL.table).let { key -> if (name != model.id.uppercase()) wrong(MatrixIssue.FACT, key, "$key is $name") } }
         // A word that holds other words has to come to an end. Those of the records have their value later.
         for ((name, text) in model.words) (LayerFact.WORD + name).let { key ->

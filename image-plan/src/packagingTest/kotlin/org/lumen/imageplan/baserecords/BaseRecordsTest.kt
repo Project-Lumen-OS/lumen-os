@@ -252,15 +252,15 @@ private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
         val module = registry.parent
         val tables = LayerTables.load(module.resolve("layer"))
         check(tables.models.values.all { it.base == tables.bases[it.base.name] } && tables.models.getValue("g0111").base.name == "arm64" && tables.bases.getValue("arm64").product == "generic_arm64") { "${tables.bases}" }
-        val head = "layer-bases\t2\nbase\timage\tsource\tproduct\tpublished\n"
-        val sound = "${head}one\t${hex.reversed()}\t$hex\tneutral\t-\n"
+        val head = "layer-bases\t2\nbase\timage\tsource\tproduct\tpublished\tabi\tuffd\n"
+        val sound = "${head}one\t${hex.reversed()}\t$hex\tneutral\t-\tarm64\tyes\n"
         val layer = fresh()
         Files.writeString(layer.resolve("models.tsv"), "layer-models\t2\nmodel\tkey\tvalue\ng0001\trecipe\tneutral\ng0001\tbase\tone\n")
         Files.writeString(layer.resolve("questions.tsv"), "layer-questions\t2\nquestion\trecipe\twhen\ttimes\n")
         Files.writeString(layer.resolve("left.tsv"), "layer-left\t2\nrecipe\twhen\tstate\twhat\n")
         fun load(text: String) = Files.writeString(layer.resolve("bases.tsv"), text).let { LayerTables.load(layer).bases }
-        check(load(sound) == mapOf("one" to LayerGround("one", hex.reversed(), hex, "neutral")))
-        val second = "two\t${digest("image")}\t${digest("two")}\tneutral\t-\n"
+        check(load(sound) == mapOf("one" to LayerGround("one", hex.reversed(), hex, "neutral", abi = "arm64", uffd = true)))
+        val second = "two\t${digest("image")}\t${digest("two")}\tneutral\t-\tarm32\tno\n"
         check(load(sound + second).keys == setOf("one", "two"))
         for ((where, text) in listOf("last line end" to sound.trimEnd(), "needs base image source product" to sound.replace("source\tproduct", "product\tsource"), "g0001 base" to head, "line 3" to sound.replace("one", "One"),
             "line 3" to sound.replace("neutral", "../neutral"), "line 3" to sound.replace(hex, hex.drop(1)), "line 3" to sound.replace("\tneutral", ""), "line 4" to sound + "\n", "base twice" to sound + second.replace("two", "one"),

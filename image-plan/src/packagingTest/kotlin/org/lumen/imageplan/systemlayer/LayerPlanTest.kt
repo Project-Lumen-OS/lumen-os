@@ -180,13 +180,14 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
             check(plan.rows.filterNot { it.editor in LayerEditors.props } == sound.rows.filterNot { it.editor in LayerEditors.props }) { "${(plan.rows - sound.rows.toSet()).take(3)}" }
         }
         other("g0001", "g0001|like|${desk.model}", "g0001|flag|pub").let { plan -> check(plan.flags == setOf("pub") && plan.rows.none { it.editor in LayerEditors.props } && plan.rows.size == sound.rows.size - 5) }
-        for (row in listOf("g0001|like|g0002", "g0001|like|g0001", "g0001|recipes|neutral", "g0001|word.a b|c", "g0001|word.v|c", "g0001|word.codename|c", "g0001|budget|0", "g0001|labels|none", "g0001|flag|Pub", "g0001|mark|none", "G0001|recipe|neutral"))
+        for (row in listOf("g0001|like|g0002", "g0001|like|g0001", "g0001|recipes|neutral", "g0001|word.a b|c", "g0001|word.v|c", "g0001|word.codename|c", "g0001|budget|0", "g0001|uffd|maybe", "g0001|labels|none", "g0001|flag|Pub", "g0001|mark|none", "G0001|recipe|neutral"))
             bad(VALUE, "models.tsv ${row.split('|').let { if (it[0] == "G0001") it[0] else "${it[0]} ${it[1]}" }}", row)
         bad(VALUE, "models.tsv g0001 like", "g0001|recipe|neutral", "g0001|base|neutral", "g0001|like|${desk.model}")
         bad(VALUE, "models.tsv g0001 base", "g0001|recipe|neutral")
         bad(VALUE, "models.tsv g0001 base", "g0001|recipe|neutral", "g0001|base|other")
         fun ground(issue: LayerIssue, change: (List<String>) -> List<String>) = desk().let { edit(it.bases, change); refuse(issue, "bases.tsv") { LayerTables.load(it.layer) } }
-        for (row in listOf("Other\t${digest("n")}\t${digest("n")}\tneutral\t-", "other\t${digest("n")}\t-\tneutral\t-", "other\t${digest("n")}\t${digest("n")}\tneutral\tnone")) ground(VALUE) { it + row }
+        val made = "${digest("n")}\t${digest("n")}\tneutral"
+        for (row in listOf("Other\t$made\t-\tarm64\tyes", "other\t${digest("n")}\t-\tneutral\t-\tarm64\tyes", "other\t$made\tnone\tarm64\tyes", "other\t$made\t-\tarm\tyes", "other\t$made\t-\tarm64\tunread", "other\t$made\t-")) ground(VALUE) { it + row }
         // The published file of a base can be another one than the recorded image. The plan and what an image is called after stay the same.
         LayerTables.load(desk().layer).bases.getValue("neutral").let { check(it.file == it.image) }
         desk { published = digest("published") }.let { other -> check(plan(other).run { text == sound.text && model.base.image == digest("image") && model.base.file == digest("published") }) }
@@ -246,7 +247,7 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         check(audit(whole()).size == 8)
         for (path in listOf("notes.txt", "other.tsv", "recipes/other.tsv", "parts/other.tsv", "plans/g0082.tsv", "plans.tsv", "coverage/neutral.tsv", "inputs.tsv", "deep/left.tsv"))
             whole().let { desk -> desk.layer.resolve(path).let { Files.createDirectories(it.parent); Files.copy(desk.part, it) }; refuse(UNUSED, "$path is no known table") { audit(desk) } }
-        whole().let { desk -> edit(desk.bases) { it + "other\t${digest("n")}\t${digest("n")}\tneutral\t-" }; refuse(UNUSED, "bases.tsv other") { audit(desk) } }
+        whole().let { desk -> edit(desk.bases) { it + "other\t${digest("n")}\t${digest("n")}\tneutral\t-\tarm64\tyes" }; refuse(UNUSED, "bases.tsv other") { audit(desk) } }
         whole().let { Files.delete(it.plans); refuse(FILE, reviewed) { audit(it) } }
         whole().let { desk -> edit(desk.plan) { it + it.last().replace("!image", "test") }; refuse(UNUSED, "neutral.tsv line") { audit(desk) } }
         whole { facts += "flag" to "otaa" }.let { refuse(UNUSED, "flag otaa of models.tsv") { audit(it) } }

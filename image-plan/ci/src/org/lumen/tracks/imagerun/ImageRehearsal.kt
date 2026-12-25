@@ -8,7 +8,7 @@ import org.lumen.tracks.form.FlatJson
 
 /** Models of both ABIs with one and with several stocks, for a rehearsal that is given no inputs. */
 internal val NEUTRAL_PAIRS = mapOf("g0111-v1.3.38" to "arm64", "g0082-v6.15.58" to "arm64", "g0082-v6.15.62" to "arm64", "g0082-v6.15.19" to "arm64", "g0155-v1.1.78" to "g0155", "g0171-v1.2.11" to "g0155",
-    "g0130-v6.16.24" to "arm32", "g0058-v1.7.116" to "arm32", "kd11cn-1.1.52.6" to "arm64")
+    "g0130-v6.16.24" to "g0155", "g0058-v1.7.116" to "arm32", "kd11cn-1.1.52.6" to "arm64")
 
 /**
  * CHECKOUT PLACE GRADLE FORM REAL RELEASE REVISION: one start of image.yml on this machine, with a Gradle process for every step. With RELEASE = yes every

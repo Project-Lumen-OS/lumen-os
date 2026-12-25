@@ -100,6 +100,7 @@ catalog, and the word `store`, and the same commit raises the version in the sou
 | `CODE` in `matrixCheck` | a package would go out with a lower version code or another name than in the release that `published/codes.tsv` names. Raise its version. See `PublishedCodes.kt` |
 | `no word about the version that LumenX went out with` | a new app needs a row in `published/codes.tsv`, with `-` from the code on. A new model or line needs none |
 | `NO_TABLES NEW` in `matrixCheck` | the model has no rows in `layer/models.tsv` |
+| `ABI` or `KERNEL` in `matrixCheck` | the model stands on a base that does not fit its vendor or its kernel. Give it another `base` in `layer/models.tsv`, see [layer/FORMAT.md](layer/FORMAT.md#modelstsv) |
 | `FILE signing.tsv line N: devices/NEW/certs/platform.x509.pem` in `matrixCheck` | the public certificate of the model is not there, or its recipe has no key of its own. `tools/devices/gen_device_keys.sh` makes the key once, on the computer that has the others. A new recipe needs its rows in `layer/signing.tsv` |
 | `UNUSED ... which no model needs` in `matrixCheck` | the code has an editor, a word or an operation that no table uses any more. Take it out of the code too |
 | `DUPLICATE models.tsv NEW word.NAME is that of g0125 too` | two models have the same name, certificate, update channel, property file or image name. `like` brings them along until the new model says its own |

@@ -1,5 +1,9 @@
 # HB line on the g0058 arm base of this tree: parity proof (stage 10)
 
+Since 2026-12-25 the line stands on the base of the RS30, the one for kernels with userfaultfd (`lineage/bases/arm32.toml`). It differs from
+the one below in the collector that the boot classes are compiled for and in `libcodec2_vndk.so` (`lineage/patches/codec2`). What follows
+is the proof of 2026-12-08.
+
 The HB recipe (`image-plan/layer/recipes/hb.tsv`) builds the one image of the Z9X HB line: G0130, G0148 and G0118
 (`vendors/xgimi/lines/hb/hb.toml`). Against the current published HB beta: `hb-1.0.10-beta37` (public image with
 updates). Method as RS 20 and X50:

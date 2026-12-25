@@ -20,7 +20,7 @@ only (back to stock at the next restart); no install for good, no updater, no ch
 | gmpf AIDL HAL | `xgimi.hardware.gmpf-V1-ndk.so` the same bytes (2d391908...), interface hash 908de964 | the HB code tables, calls and interface hash check apply as they are |
 | kernel | 5.15.189-android13-8-g3ee37286e47d, the banner of the k189 row of `vendors/xgimi/image/kprofiles.tsv` byte for byte | the Lumen port hub `lumen_port_k189.ko` loads by its profile |
 | vintf, fstab.mt9660, dtb | equal | the Lumen OS Live prerequisites (gsid, /metadata, GSI AVB keys) are the HB ones |
-| super and groups | super 3464495104, group_oem_a/b 3460300800; system_a 692813824 | the line budget 2028357376 fits (limit 2035781632) |
+| super and groups | super 3464495104, group_oem_a/b 3460300800; system_a 692813824 | the line budget 2021269504 fits (limit 2035781632) |
 | keylayouts (`vendor/usr/keylayout`) | every file equal | the remotes.tsv rows of G0130 name G0147 |
 | audio policy, VNDK libstagefright_foundation | d4783b3e (= G0130 v6.16.24), b029d806 (= `var.SF_SHA`) | the blob set hb-v61624-a serves the trial run as it is |
 
