@@ -182,7 +182,9 @@ public final class GameHold {
     private GamePeer peer = GamePeer.UNKNOWN;
     private long shownAt, namedAt, allmAt, lostAt, fastUntil, waitUntil, raiseAt, ownAt = NOT;
     private boolean allmTold, allmSeen, linked;
-    private int rate, looks, fastLooks, cuedIn;
+    private int rate, looks, fastLooks;
+    /** The {@link #turn} in which the user was told of a start, and of a refusal. */
+    private int cuedIn, refusedIn;
     /** The user has set the game mode to Off; {@link #stopped}: refused too often. */
     private boolean off, stopped;
     private String refusal;
@@ -369,7 +371,7 @@ public final class GameHold {
     /** Nothing that a look could find: an event, a change of the user or another input goes on ({@link #wake}). */
     private boolean idle() {
         if (kept == null) return !wanted() || off || stopped;
-        return lasting() != null && lostAt == NOT && (stopped || proven && !mayRaise());
+        return linked && lasting() != null && lostAt == NOT && (stopped || proven && !mayRaise());
     }
 
     private void look() {
@@ -571,7 +573,8 @@ public final class GameHold {
         waitUntil = lane.now() + REFUSED_MS;
         if (refusals < REFUSALS) return;
         stopped = true;
-        host.refused();
+        if (refusedIn != turn) host.refused();
+        refusedIn = turn;
     }
 
     // ================================================================== top speed later
@@ -601,9 +604,9 @@ public final class GameHold {
             writes.speed(from -> GameState.TOP_HFR, p, (h, back) -> timer.later(() -> {
                 busy = false;
                 if (GameState.isSpeed(back)) k.set = back;
-                if (!GameState.topSpeed(k.set)) raiseAt = NEVER;
                 store.save(p, k);
                 ownAt = lane.now();
+                if (t == turn && !GameState.topSpeed(k.set)) raiseAt = NEVER;
                 host.changed();
             }, 0));
         });
@@ -695,10 +698,11 @@ public final class GameHold {
     }
 
     /** Null without an answer. */
-    private static <T> T quiet(Get<T> g) {
+    private <T> T quiet(Get<T> g) {
         try {
             return g.get();
         } catch (Exception e) {
+            lane.log("not answered: " + e);
             return null;
         }
     }

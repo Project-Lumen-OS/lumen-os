@@ -241,6 +241,11 @@ public final class GameHoldTest {
         hold.devicesChanged();
         assertThat(after(5 * MINUTE)).isEmpty();
         assertThat(vendor.runs).isTrue();
+        vendor.has.put("allm", 0);
+        event(ALLM, "status:0", 0);
+        behind.put(1, PLAYER);
+        hold.devicesChanged();
+        assertWithMessage("the picture is up again, so what is there now is judged").that(after(MINUTE)).containsExactly("game=off");
     }
 
     // ================================================================== the user's own choice
@@ -496,6 +501,7 @@ public final class GameHoldTest {
         vendor.stereo = true;
         behind.put(1, PS5);
         assertThat(shown(1, 10 * MINUTE)).isEmpty();
+        assertThat(event(SIGNAL, "status:3", 10 * MINUTE)).isEmpty();
         assertThat(told).containsExactly("refused");
         vendor.stereo = false;
         shown(0, MINUTE);

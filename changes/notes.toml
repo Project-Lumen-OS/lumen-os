@@ -470,8 +470,8 @@ id = "game-auto"
 day = "2026-12-26"
 for = "z9x rs20 t10 hb"
 from = "game-session-1226.md"
-en = "Game mode on Auto starts at once when the console asks for it, picks top speed at 120 Hz and ends when the console is gone. Going Home and back no longer interrupts the picture."
-ru = "Игровой режим «Авто» включается сразу, как только приставка его просит, при 120 Гц сам выбирает максимальную скорость и выключается, когда приставки нет. Выход на главный экран и обратно больше не прерывает картинку."
+en = "Game mode on Auto starts at once when the console asks for it, picks Top speed at 120 Hz and ends when the console is gone. Going Home and back no longer interrupts the picture."
+ru = "Игровой режим «Авто» включается сразу, как только приставка его просит, при 120 Гц сам выбирает «Турбо» и выключается, когда приставки нет. Выход на главный экран и обратно больше не прерывает картинку."
 
 [[note]]
 id = "picture-names"
