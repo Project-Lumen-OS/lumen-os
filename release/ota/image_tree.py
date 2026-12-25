@@ -89,7 +89,7 @@ class Ext4(Image):
                         raise RuntimeError("debugfs: unexpected line %r" % line[:200])
                     continue
                 number, mode, name = int(m.group(1)), int(m.group(2), 8), m.group(3)
-                if name in (".", ".."):
+                if number == 0 or name in (".", ".."):   # 0 is an entry that is free, as all of lost+found
                     continue
                 child, kind = (here + "/" + name).lstrip("/"), self.KINDS.get(stat.S_IFMT(mode), "other")
                 if kind == "dir":

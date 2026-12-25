@@ -71,7 +71,7 @@ class Kit(unittest.TestCase):
                 self.assertIn(word.replace("the version is", "ro.lumen.version of the image is"), said)
 
     def test_the_kit_of_lumen_os_live(self):
-        """a model with updates in the registry, whose beta is one of Lumen OS Live alone in wave.tsv"""
+        """a model whose beta is one of Lumen OS Live alone in wave.tsv"""
         f = fx.Fixture(self.t, LIVE, V)
         env = f.write()
         kit, notes = os.path.join(self.t, "kit"), os.path.join(self.t, "notes.md")

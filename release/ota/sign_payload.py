@@ -13,7 +13,7 @@ whole unsigned payload, copied to the signing computer), payload.hash, metadata.
 trusted (review 2026-10-07, no signing oracle). This script
 
   1. checks the image: the Z9X's --image is scanned file by file (check_release_assets.scan_image:
-     dump.erofs, MTK_SHA, NEVER_PUBLIC, non-empty BLOB_PATHS); --private is required if and only if that scan finds
+     dump.erofs, the list image-plan/policy/device_files.tsv); --private is required if and only if that scan finds
      MediaTek / XGIMI content, and ota.json's variant must agree with the scan (a stale make_ota.py, a manual edit or
      a compromised build computer cannot turn the maintainer's PRIVATE image into a payload valid for every Lumen device);
      --clean-delta needs a private --image, --old-image and delta_proof.py's proof that the payload carries no

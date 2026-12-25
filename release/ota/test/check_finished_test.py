@@ -151,9 +151,11 @@ class Finished(unittest.TestCase):
         self.assertIn("the image is not the one that it was written for", said)
 
     def test_lumen_os_live_alone(self):
-        """a model with updates in the registry whose version goes out as Lumen OS Live alone (wave.tsv)"""
-        code, row = next((m, r) for m, r in check_finished.naming.wave().items()
-                         if r["way"] == "live" and check_finished.devices.get(fx.G, m)["ota_engine"] == "update_engine")
+        """a model with updates in the registry whose version goes out as Lumen OS Live alone. Whether the wave of today has one does not matter here"""
+        code, row = "g0155", {"next": "1.0.10-beta48", "way": "live"}
+        wave = mock.patch.object(check_finished.naming, "wave", lambda: {code: row})
+        wave.start()
+        self.addCleanup(wave.stop)
         app = "system/priv-app/LumenDsuInstall/LumenDsuInstall.apk"
 
         def installer(value):
