@@ -20,8 +20,7 @@ package org.lumen.x50.eyeguard;
  * ({@link GuardNotice#BLANKED}). A blank check that fails {@link #FAIL_NOTICE_AFTER} times in a row or sticks is
  * told as {@link GuardNotice#FAILED}; it is retried after {@link #RETRY_MS}. Notices wait until {@link #NOTICE_DELAY_MS}
  * after sys.boot_completed was first seen; the blank itself never waits. PENDING does not blank (the picture may stay
- * during the boot, as on stock) and does not end a blank. The first read of the blank
- * ({@link Enforce.Outcome#lightBefore}) is kept.
+ * during the boot, as on stock) and does not end a blank.
  *
  * Eye protection switched off by the user ({@link Armed#off}): nothing to guard, as on stock (the vendor detects
  * nobody, the picture stays on, newsettings asked first with its warning). No episode starts, not even for a missing
@@ -29,7 +28,7 @@ package org.lumen.x50.eyeguard;
  * asks to switch protection on again: that is the user's choice in the menu.
  *
  * Restore: a blank episode ends only when human detection is ARMED and the drawer OK, or protection is off, on
- * {@link #RESTORE_AFTER} consecutive ticks; then one restore check ({@link Enforce#restore} with the kept value) runs
+ * {@link #RESTORE_AFTER} consecutive ticks; then one restore check ({@link Enforce#restore}) runs
  * instead of the blank check. When it succeeds and that still holds, the blank is over: a blank notice not shown yet
  * is dropped, a shown one is dismissed ({@link Step#dismiss}), the episode ends, and a later NOT_ARMED blanks again
  * (and tells again). When it fails, or detection was lost while it ran, the blank check runs at once and the next
@@ -50,15 +49,13 @@ final class Guard {
 
     /** What the watch thread does now: start a check, show a notice (with the state that caused it). */
     static final class Step {
-        static final Step NONE = new Step(false, false, false, null, null, null, BlankCause.NONE, false);
+        static final Step NONE = new Step(false, false, false, null, null, BlankCause.NONE, false);
 
         final boolean check;
         /** the check must also turn the light off (Enforce.run with blank) */
         final boolean blank;
-        /** the check is the restore (Enforce.restore with {@link #lightBefore}) */
+        /** the check is the restore (Enforce.restore) */
         final boolean restore;
-        /** restore: the light value read before the blank (null: never read) */
-        final Boolean lightBefore;
         final GuardNotice notice;
         final NuiState reason;
         /** a BLANKED notice: why detection is not armed (the latest reason), NONE with every other step */
@@ -66,12 +63,11 @@ final class Guard {
         /** the blank is over: close a BLANKED notice that is still on screen */
         final boolean dismiss;
 
-        Step(boolean check, boolean blank, boolean restore, Boolean lightBefore, GuardNotice notice, NuiState reason,
-             BlankCause cause, boolean dismiss) {
+        Step(boolean check, boolean blank, boolean restore, GuardNotice notice, NuiState reason, BlankCause cause,
+             boolean dismiss) {
             this.check = check;
             this.blank = blank;
             this.restore = restore;
-            this.lightBefore = lightBefore;
             this.notice = notice;
             this.reason = reason;
             this.cause = cause;
@@ -93,7 +89,6 @@ final class Guard {
     private boolean blank;
     private boolean inFlightBlank;
     private boolean blankTold;
-    private Boolean lightBefore;
     private int armedStreak;
     /** the blank notice of this episode (BLANKED or BLANKED_MASK) */
     private GuardNotice blankWhy = GuardNotice.BLANKED;
@@ -165,7 +160,6 @@ final class Guard {
             if (ok && blank && armedStreak >= RESTORE_AFTER) {
                 blank = false;
                 blankTold = false;
-                lightBefore = null;
                 armedStreak = 0;
                 episode = false;
                 if (pending != null) {
@@ -179,7 +173,6 @@ final class Guard {
             nextCheckAt = now;
             return step(false, now, false);
         }
-        if (inFlightBlank && lightBefore == null && o.lightBefore != null) lightBefore = o.lightBefore;
         if (blank && !inFlightBlank) {
             // a check without the blank finished after the blank became necessary: run the blank one at once
             nextCheckAt = now;
@@ -264,8 +257,7 @@ final class Guard {
         }
         if (n == GuardNotice.BLANKED) toldCause = cause;
         if (!check && n == null && !dismiss) return Step.NONE;
-        boolean r = check && inFlightRestore;
-        return new Step(check, check && inFlightBlank, r, r ? lightBefore : null, n, why,
+        return new Step(check, check && inFlightBlank, check && inFlightRestore, n, why,
                 n == GuardNotice.BLANKED ? cause : BlankCause.NONE, dismiss);
     }
 }

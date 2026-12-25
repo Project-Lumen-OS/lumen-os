@@ -8,20 +8,17 @@ import android.util.Log;
 import android.widget.Toast;
 
 /**
- * Tells the user (main thread). A blank notice (BLANKED, BLANKED_MASK) goes on the cover itself, once: the card of
- * {@link CoverActivity} ({@link CoverCard}), and no dialog over it (t13 live: dialog and cover line showed the same
- * text twice). Eye protection switched off by the user is no notice at all: stock keeps the picture on. FAILED (the cover
- * could not be put up) is a dialog, {@link NoticeActivity}: in the image the app is a persistent system app, which
- * Android lets start an activity from the background. Anywhere else (a test install in /data) background activity
+ * Tells the user (main thread). A blank notice (BLANKED, BLANKED_MASK) goes on the cover itself, once: the eye window of
+ * {@link CoverActivity}, and no dialog over it (t13 live: dialog and cover line showed the same text twice). Eye
+ * protection switched off by the user is no notice at all: stock keeps the picture on. FAILED (the cover could not be put
+ * up) is a dialog, {@link NoticeActivity}: in the image the app is a persistent system app, which Android lets start an
+ * activity from the background. Anywhere else (a test install in /data) background activity
  * starts are blocked, so the text goes into a long toast. The text says what happened and never that the person is
  * protected. BLANKED names why detection is not armed ({@link BlankCause}, {@link #causeRes}); one restart of the
  * detection program (DETECTOR_RESTARTED) has its own calm card: the picture comes back by itself, no restart asked.
  */
 final class Notice {
     private static final String TAG = "LumenEye";
-    static final String EXTRA_NOTICE = "notice";
-    static final String EXTRA_REASON = "reason";
-    static final String EXTRA_CAUSE = "cause";
 
     private Notice() {}
 
@@ -38,10 +35,7 @@ final class Notice {
         } else if (persistentSystem) {
             try {
                 app.startActivity(new Intent(app, NoticeActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                        .putExtra(EXTRA_NOTICE, n.name())
-                        .putExtra(EXTRA_REASON, k.name())
-                        .putExtra(EXTRA_CAUSE, c.name()));
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
                 return;
             } catch (Throwable t) {
                 Log.w(TAG, "notice activity: " + t);
@@ -50,11 +44,9 @@ final class Notice {
         Toast.makeText(app, app.getString(R.string.eye_title) + ": " + text(app, n, k, c), Toast.LENGTH_LONG).show();
     }
 
-    /** Main thread: the blank is over, close a blank or FAILED dialog that is still on screen (a toast just runs out). */
+    /** Main thread: the blank is over, close a FAILED dialog that is still on screen (a toast just runs out). */
     static void dismissBlanked() {
-        for (GuardNotice n : GuardNotice.values()) {
-            if (NoticeActivity.dismissIf(n)) Log.i(TAG, "notice " + n + " dismissed");
-        }
+        NoticeActivity.dismiss();
         CoverActivity.say(null);
     }
 

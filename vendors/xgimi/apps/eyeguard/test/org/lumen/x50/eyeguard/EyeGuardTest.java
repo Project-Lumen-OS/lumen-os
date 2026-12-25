@@ -12,13 +12,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * Host tests of the X50 eye-protection fail-safe (plain Java, no android.jar): Device, NuiState, Enforce (fake HAL),
- * Guard (fake clock) and static checks over src/, res/ and the registry. test/run.sh.
+ * Guard (fake clock) and static checks of the vendor calls against the registry. test/run.sh. The windows, the notices and
+ * the whole app with a vendor service are tested in apps/eyeguard/test.
  *   java org.lumen.x50.eyeguard.EyeGuardTest APP_DIR DEVICES_DIR
  */
 public final class EyeGuardTest {
@@ -47,7 +47,6 @@ public final class EyeGuardTest {
         guardRestore();
         watchScenario();
         logPace();
-        coverCard();
         statics(new File(a[0]), new File(a[1]));
         CHECK.done();
     }
@@ -151,34 +150,25 @@ public final class EyeGuardTest {
         ok("NuiState(" + nui + ", " + svc + ", " + boot + ") = " + want + " (got " + s.kind + ")", s.kind == want);
         boolean safe = want == NuiKind.OK || want == NuiKind.PENDING;
         ok("unsafe(" + nui + ", " + svc + ", " + boot + ")", s.unsafe() == !safe);
-        ok("eyeFollowAllowed(" + nui + ", " + svc + ", " + boot + ")", s.eyeFollowAllowed() == (want == NuiKind.OK));
     }
 
     /**
-     * The Lumen eye card (2026-12-07, every RS30): the fifo stub's ready state is the card model (no drawer needed,
-     * never unsafe, no follow), the card goes up on the stub's 1 and down on its 0, once each, never during a blank, and
-     * never on a model with the stock drawer.
+     * The window for a person near the lens (every RS30): the fifo stub's ready state is the card model (no drawer needed,
+     * never unsafe), the window is wanted while the stub says 1, never with the switch off and never on a model with the
+     * stock drawer.
      */
     static void personCard() {
         NuiState card = NuiState.of("ok", "", "ready", true), drawer = NuiState.of("ok", "running", "", true);
         ok("card: the stub's ready state is the card model", card.kind == NuiKind.CARD);
         ok("card: no drawer needed (never unsafe)", !card.unsafe() && !NuiState.of("", "", "ready", true).unsafe());
-        ok("card: no follow on the card model", !card.eyeFollowAllowed());
         ok("card: the card model is ready as the drawer (a blank may restore on it)", card.ready() && drawer.ready()
                 && !NuiState.of("", "", "", true).ready());
         ok("card: a refusing stub is no card model", NuiState.of("ok", "", "refused", true).kind == NuiKind.NOT_RUNNING);
-        PersonCard p = new PersonCard();
-        ok("card: nothing at start", p.step(card, "", false, false) == null && p.step(card, "0", false, false) == null);
-        ok("card: up on 1", Boolean.TRUE.equals(p.step(card, "1", false, false)));
-        ok("card: up once", p.step(card, "1", false, false) == null);
-        ok("card: down on 0", Boolean.FALSE.equals(p.step(card, "0", false, false)));
-        ok("card: down once", p.step(card, "0", false, false) == null);
-        ok("card: a blank keeps its own cover", p.step(card, "1", true, false) == null);
-        ok("card: after the blank the card comes back", Boolean.TRUE.equals(p.step(card, "1", false, false)));
-        ok("card: switched off, the card goes", Boolean.FALSE.equals(p.step(card, "1", false, true))
-                && p.step(card, "1", false, true) == null);
-        PersonCard x = new PersonCard();
-        ok("card: never with the stock drawer", x.step(drawer, "1", false, false) == null && x.step(drawer, "1", false, false) == null);
+        ok("card: only on 1", PersonCard.wanted(card, "1", false) && !PersonCard.wanted(card, "0", false)
+                && !PersonCard.wanted(card, "", false));
+        ok("card: not with the switch off", !PersonCard.wanted(card, "1", true));
+        ok("card: never with the stock drawer, nor before the first look", !PersonCard.wanted(drawer, "1", false)
+                && !PersonCard.wanted(null, "1", false));
     }
 
     private static void nuiState() {
@@ -344,7 +334,7 @@ public final class EyeGuardTest {
         ok("eye follow without a mask: blank episode", g.blanked() && st.notice == null);
         st = g.tick(MISS_EARLY, false, 1000);
         ok("eye follow without a mask: blank check at once", st.check && st.blank && !st.restore);
-        g.done(new Enforce.Outcome(EnforceResult.SWITCHED, "cover", true), 1100);
+        g.done(new Enforce.Outcome(EnforceResult.SWITCHED, "cover"), 1100);
         ev = run(g, MISS_EARLY, false, 2000, 20_000);
         ok("not told before boot completed " + ev, ev.isEmpty());
         ev = run(g, MISS, true, 20_000, 31_000);
@@ -1119,24 +1109,6 @@ public final class EyeGuardTest {
         ok("drawer check finished after the switch off: no BLANKED_MASK, no further check", !b2);
     }
 
-    /** the text of string key in a strings.xml */
-    private static String text(String xml, String key) {
-        Matcher m = Pattern.compile("<string name=\"" + key + "\">([^<]*)</string>").matcher(xml);
-        return m.find() ? m.group(1) : "";
-    }
-
-    /** the last sentence of a text (after its last full stop that ends a sentence), trimmed */
-    private static String lastSentence(String t) {
-        String x = t.trim();
-        int i = Math.max(Math.max(x.lastIndexOf(". ", x.length() - 2), x.lastIndexOf("\u3002", x.length() - 2)),
-                x.lastIndexOf("\uff1a", x.length() - 2));
-        return i < 0 ? x : x.substring(i + 1).trim();
-    }
-
-    private static void coverCard() {
-        ok("card: only for a text", CoverCard.card("x") && !CoverCard.card(null) && !CoverCard.card(" "));
-    }
-
     private static Armed fin(long now, String start, String pidNow, long stoppedAt, String pidAtStop, int state,
                              boolean gaveUp) {
         return Armed.of(now, start, pidNow, stoppedAt, pidAtStop, state, state < 0 ? Handshake.READ_TRIES : 0,
@@ -1366,8 +1338,8 @@ public final class EyeGuardTest {
         h = new FakeHal(1);
         h.light = false;
         o = Enforce.run(h, true);
-        ok("blank already: ALREADY_SAFE, no second cover", o.result == EnforceResult.ALREADY_SAFE
-                && h.calls.toString().equals("[read, 127]"));
+        ok("blank already: ALREADY_SAFE, and still said to the cover", o.result == EnforceResult.ALREADY_SAFE
+                && h.calls.toString().equals("[read, cover, read, 127]"));
 
         h = new FakeHal(1);
         h.lightOffTakes = false;
@@ -1570,8 +1542,8 @@ public final class EyeGuardTest {
     private static void enforceRestore() {
         // the cover is this app's own window: the restore always removes it and reads back
         FakeHal h = new FakeHal(1);
-        Enforce.Outcome b = Enforce.run(h, true);
-        ok("blank keeps the first read (picture shown)", Boolean.TRUE.equals(b.lightBefore) && !h.light);
+        Enforce.run(h, true);
+        ok("blank covers the picture", !h.light);
         h.calls.clear();
         Enforce.Outcome o = Enforce.restore(h);
         ok("restore: read, uncover, read (" + h.calls + ")", h.calls.toString().equals("[read, uncover, read]"));
@@ -1579,17 +1551,9 @@ public final class EyeGuardTest {
         ok("restore: mode never touched", h.mode == 1 && !h.calls.contains("127"));
 
         h = new FakeHal(1);
-        h.light = false;
-        b = Enforce.run(h, true);
-        ok("blank of a picture already covered keeps covered", Boolean.FALSE.equals(b.lightBefore));
-        h.calls.clear();
         o = Enforce.restore(h);
-        ok("restore removes the cover whatever was read before the blank", o.result == EnforceResult.SWITCHED && h.light);
-
-        h = new FakeHal(1);
-        o = Enforce.restore(h);
-        ok("restore with the picture shown: one read, nothing else", o.result == EnforceResult.ALREADY_SAFE
-                && h.calls.toString().equals("[read]"));
+        ok("restore with the picture shown: a cover that Android has not started yet is called off too",
+                o.result == EnforceResult.ALREADY_SAFE && h.calls.toString().equals("[read, uncover, read]"));
 
         h = new FakeHal(1);
         h.light = false;
@@ -1609,23 +1573,17 @@ public final class EyeGuardTest {
         o = Enforce.restore(h);
         ok("restore: uncover fails -> HAL_ERROR", o.result == EnforceResult.HAL_ERROR);
 
-        h = new FakeHal(1);
-        h.lightFails = new IllegalStateException("no window");
-        b = Enforce.run(h, true);
-        ok("blank: read fails -> no value kept", b.lightBefore == null);
-
         h = new FakeHal(0);
         Enforce.run(h, true);
         Enforce.run(h, false);
         ok("blank and mode checks never uncover", !h.calls.contains("uncover"));
     }
 
-    /** Runs a blank to the point where the light is off (done with lightBefore = on); returns the time. */
+    /** Runs a blank to the point where the picture is covered; returns the time. */
     private static long blankNow(Guard g, Armed notArmed, long t) {
         Guard.Step st = g.tick(OKS, notArmed, true, t);
         ok("blank check at " + t, st.check && st.blank && !st.restore);
-        g.done(new Enforce.Outcome(EnforceResult.SWITCHED, "cover: picture shown, cover -> true, picture covered", true),
-                t + 100);
+        g.done(new Enforce.Outcome(EnforceResult.SWITCHED, "cover: picture shown, cover -> true, picture covered"), t + 100);
         return t + 1000;
     }
 
@@ -1636,14 +1594,13 @@ public final class EyeGuardTest {
         ok("pid change is NOT_ARMED", pidGone.notArmed());
         ok("RESTORE_AFTER is 2", Guard.RESTORE_AFTER == 2);
 
-        // blank, then ARMED once: nothing; ARMED twice: the restore with the light value before the blank
+        // blank, then ARMED once: nothing; ARMED twice: the restore
         Guard g = new Guard();
         long t = blankNow(g, notArmed, 0);
         Guard.Step st = g.tick(OKS, armedOk, true, t);
         ok("ARMED once after the blank: no restore yet", !st.check);
         st = g.tick(OKS, armedOk, true, t + 1000);
         ok("ARMED twice: restore check", st.check && st.restore && !st.blank);
-        ok("restore gets the light value read before the blank (on)", Boolean.TRUE.equals(st.lightBefore));
         ok("no second check while the restore runs", !g.tick(OKS, armedOk, true, t + 2000).check);
         st = g.done(new Enforce.Outcome(EnforceResult.SWITCHED, "light: 67 -> off, 66(true) -> true, 67 -> on"),
                 t + 2500);
@@ -1656,7 +1613,7 @@ public final class EyeGuardTest {
         long u0 = t + 300_000;
         st = g.tick(OKS, pidGone, true, u0);
         ok("ARMED then pid change: blank again at once", st.check && st.blank && !st.restore);
-        st = g.done(new Enforce.Outcome(EnforceResult.SWITCHED, "light", true), u0 + 100);
+        st = g.done(new Enforce.Outcome(EnforceResult.SWITCHED, "light"), u0 + 100);
         String seen = note(st);
         for (long u = u0 + 1000; u < u0 + 20_000 && seen.equals("-"); u += 1000) seen = note(g.tick(OKS, pidGone, true, u));
         ok("blank again: BLANKED told again (" + seen + ")", seen.startsWith("BLANKED"));
@@ -1665,7 +1622,7 @@ public final class EyeGuardTest {
         // a BLANKED notice not shown yet (before the notice delay) is dropped by the restore
         g = new Guard();
         g.tick(PEND, notArmed, false, 0);
-        g.done(new Enforce.Outcome(EnforceResult.SWITCHED, "light", true), 100);
+        g.done(new Enforce.Outcome(EnforceResult.SWITCHED, "light"), 100);
         g.tick(OKS, armedOk, false, 1000);
         st = g.tick(OKS, armedOk, false, 2000);
         ok("early blank, armed twice before boot completed: restore", st.check && st.restore);
@@ -1690,7 +1647,7 @@ public final class EyeGuardTest {
         g.done(out(EnforceResult.NOT_ACCEPTED), t + 3500);
         st = g.tick(OKS, armedOk, true, t + 4000);
         ok("restore failed: blank check at once", st.check && st.blank && !st.restore);
-        g.done(new Enforce.Outcome(EnforceResult.ALREADY_SAFE, "light: 67 -> off", false), t + 4100);
+        g.done(new Enforce.Outcome(EnforceResult.ALREADY_SAFE, "light: 67 -> off"), t + 4100);
         long when = -1;
         for (long u = t + 5000; u < t + 200_000; u += 1000) {
             Guard.Step x = g.tick(OKS, armedOk, true, u);
@@ -1712,17 +1669,6 @@ public final class EyeGuardTest {
         st = g.tick(OKS, pidGone, true, t + 3000);
         ok("lost during the restore: blank check at once", st.check && st.blank);
 
-        // the blank's light value is the first one: later blank checks read off (this app turned it off)
-        g = new Guard();
-        t = blankNow(g, notArmed, 0);
-        for (long u = t; u < t + 130_000; u += 1000) {
-            Guard.Step x = g.tick(OKS, notArmed, true, u);
-            if (x.check) g.done(new Enforce.Outcome(EnforceResult.ALREADY_SAFE, "light: 67 -> off", false), u);
-        }
-        g.tick(OKS, armedOk, true, t + 131_000);
-        st = g.tick(OKS, armedOk, true, t + 132_000);
-        ok("restore uses the value before the blank, not a later read (" + st.lightBefore + ")", st.restore
-                && Boolean.TRUE.equals(st.lightBefore));
     }
 
     /** The t6 boot with the fixed rules: D delivered, a tick before the read, an unreadable read, then 2. */
@@ -1841,11 +1787,6 @@ public final class EyeGuardTest {
                 && count(gmpf, ".writeBoolean(") == 0 && count(gmpf, ".writeString(") == 0);
         ok("Gmpf: 127 and 62 only read", gmpf.contains("call(Call.GET_HUMAN_DETECT_MODE, null, Parcel::readInt)")
                 && gmpf.contains("call(Call.GET_HUMAN_DETECT_ON_OFF, null, Parcel::readBoolean)"));
-        String enf = read(new File(src, "Enforce.java"));
-        ok("Enforce: uncover only in restore", count(enf, "hal.uncoverPicture()") == 1
-                && enf.indexOf("hal.uncoverPicture()") > enf.indexOf("static Outcome restore("));
-        ok("uncover called only from Enforce", count(read(new File(src, "Watch.java")), "uncoverPicture()") == 1
-                && count(read(new File(src, "Guard.java")), "uncover") == 0);
         ok("Gmpf: 32 only with 1 and 2", count(gmpf, "Call.SET_BOOT_ANIM_STATE, p -> p.writeInt(Handshake.BOOT_ANIM_RUNNING)") == 1
                 && count(gmpf, "Call.SET_BOOT_ANIM_STATE, p -> p.writeInt(Handshake.BOOT_ANIM_STOPPED)") == 1
                 && count(gmpf, "Call.SET_BOOT_ANIM_STATE") == 2);
@@ -1857,39 +1798,6 @@ public final class EyeGuardTest {
         ok("handshake constants are the stock values", Handshake.BOOT_ANIM_RUNNING == 1 && Handshake.BOOT_ANIM_STOPPED == 2
                 && Handshake.SYSTEM_UI_READY == 1 && Handshake.STAGE_EARLY == 0 && Handshake.STAGE_LATE == 1);
         ok("Armed: window inside the vendor's 3000 x 100 ms", Armed.WINDOW_MS > 0 && Armed.WINDOW_MS <= 300_000L - 30_000L);
-        String watch = read(new File(src, "Watch.java"));
-        ok("watch logs the armed state through LogPace only (no line every tick)",
-                watch.contains("\n            if (logPace.should(LogPace.key(d.kind, d.why), now)) {\n")
-                        && !watch.contains("!d.equals(lastArmed)"));
-        ok("Watch: blank flag passed to Enforce", watch.contains("Enforce.run(screen, st.blank)"));
-        ok("Watch: the stub's state and the eye card wired (RS30 Lumen card)",
-                watch.contains("SystemProperties.get(\"sys.lumen.nui_fifo\", \"\"), booted)")
-                        && watch.contains("personCard.step(s, SystemProperties.get(PersonCard.PROP, \"\"), guard.blanked(), d != null && d.off())")
-                        && watch.contains("if (card != null) showCard(card);")
-                        && watch.contains("CoverActivity.say(on ? app.getString(R.string.eye_person) : null)"));
-        ok("Watch: restore removes the cover", watch.contains("Enforce.restore(screen)")
-                && watch.contains("if (st.check && st.restore)"));
-        ok("Watch: Enforce gets the mode getter and the cover, nothing else",
-                watch.contains("@Override public int mode() throws Exception { return gmpf.mode(); }")
-                && watch.contains("@Override public boolean coverPicture() { return cover.show(); }")
-                && watch.contains("@Override public boolean uncoverPicture() { return cover.hide(); }")
-                && watch.contains("@Override public boolean pictureShown() { return !cover.shown(); }"));
-        ok("Watch: a hidden cover is put back every tick of a confirmed blank",
-                watch.contains("apply(guard.tick(s, d, booted, now));\n            if (guard.coverWanted()) cover.ensure();"));
-        int edgeAt = watch.indexOf("            swEdge.observe(swNow, now);\n"), decideAt = watch.indexOf("Armed d = Armed.withSwitch(");
-        ok("Watch: every 62 value feeds the off-to-on edge before the decision", edgeAt > 0 && decideAt > edgeAt
-                && count(watch, "swEdge.observe(") == 1);
-        ok("Watch: the switch reader reads 62 only", watch.contains("sWatch.startSwitchReader();")
-                && watch.contains("StockSwitch.read(gmpf::humanDetectOn, sw, env);"));
-        ok("Watch: the switch decides through Armed.withSwitch (62), the property only goes along for the log",
-                watch.contains("String prop = SystemProperties.get(StockSwitch.PROP, \"\");")
-                && watch.contains("prop, swNow, sw.unreadable, now, vendorStart);"));
-        ok("Watch: a property change wakes the 62 reader", watch.contains(
-                "if (StockSwitch.propChanged(lastProp, prop)) switchNow("));
-        ok("Watch: the reader waits StockSwitch.nextDelay and can be woken", watch.contains(
-                "swLock.wait(StockSwitch.nextDelay(SystemClock.elapsedRealtime(), swFastUntil));")
-                && watch.contains("swLock.notifyAll();") && !watch.substring(watch.indexOf("private void startSwitchReader()"),
-                        watch.indexOf("private void switchNow(")).contains("SystemClock.sleep(Handshake.RECHECK_MS);"));
         String armSrc = read(new File(src, "Armed.java"));
         int ws = armSrc.indexOf("static Armed withSwitch("), we = armSrc.indexOf("private static Armed stale(");
         ok("Armed.withSwitch: the property never makes NOT_ARMED", ws > 0 && we > ws
@@ -1898,29 +1806,8 @@ public final class EyeGuardTest {
         ok("Armed.stale: never changes the kind", ss > 0 && se > ss && !armSrc.substring(ss, se).contains("Kind.NOT_ARMED")
                 && !armSrc.substring(ss, se).contains("Kind.PENDING"));
         ok("StockSwitch: the stock property", StockSwitch.PROP.equals("persist.sys.humandetect.enable"));
-        ok("Watch: dismiss on the main thread", watch.contains("main.post(Notice::dismissBlanked)"));
-        ok("Watch: Guard gets the armed state", watch.contains("guard.tick(s, d, booted, now)"));
-        ok("Watch: armed inputs are the vendor start, pid and handshake status",
-                watch.contains("\"ro.boottime.xgimi_middle\"") && watch.contains("\"init.svc_debug_pid.xgimi_middle\"")
-                && watch.contains("SystemProperties.get(\"init.svc_debug_pid.xgimi_middle\", \"\"), boot), now, vendorStart, swEdge.onAt,\n                    detector),"));
-        ok("Watch: the armed decision goes through Armed.withSwitch(Armed.withDetector(", count(watch, "Armed.withDetector(") == 1
-                && count(watch, "Armed.of(") == 1 && count(watch, "Armed.withSwitch(") == 1
-                && watch.contains("Armed d = Armed.withSwitch(Armed.withDetector(Armed.of("));
-        ok("Watch: the detector is observed every tick from init.svc / init.svc_debug_pid / ro.boottime of the model's service",
-                watch.contains("\n            if (!detector.inVendor()) {\n                detector.observe(now, SystemProperties.get(\"init.svc.\" + detector.service")
-                        && watch.contains("SystemProperties.get(\"init.svc_debug_pid.\" + detector.service")
-                        && watch.contains("SystemProperties.get(\"ro.boottime.\" + detector.service")
-                        && !watch.contains("Detector.SERVICE"));
-        ok("Watch: the detector service comes from this unit's model row",
-                watch.contains("private final Detector.Track detector = new Detector.Track(Detector.serviceOf(App.model()));")
-                && count(watch, "new Detector.Track(") == 1);
-        String appSrc = read(new File(src, "App.java"));
-        ok("App.model: the same three properties as Device.fit", appSrc.contains("return GmpfModel.of(SystemProperties.get("
-                + "\"ro.lumen.device\", \"\"), bootModel(),\n                SystemProperties.get(\"ro.xgimi.modelname\", \"\"));"));
-        String arm = read(new File(src, "Armed.java"));
-        ok("Armed: the Status overload passes every field", arm.contains(
+        ok("Armed: the Status overload passes every field", armSrc.contains(
                 "of(now, vendorStart, pidNow, s.stoppedAt, s.pidAtStop, state, s.unreadable, s.seen, s.gaveUp)"));
-        ok("Watch: handshake started with the watch", watch.contains("sWatch.startHandshake();"));
         Matcher m = Pattern.compile("X50 = \"([0-9a-f]{40})\"").matcher(hashes);
         String codes = read(new File(devices, "g0111/research/aidl_codes.tsv"));
         ok("Gmpf: the X50 interface hash of aidl_codes.tsv", m.find() && codes.contains(m.group(1)));
@@ -1930,49 +1817,6 @@ public final class EyeGuardTest {
         ok("aidl_codes: 62 getHumanDetectOnOff boolean()", codes.contains("DisplayManager\t62\tgetHumanDetectOnOff\tboolean()\t"));
         ok("aidl_codes: 127 getHumanDetectMode int()", codes.contains("DisplayManager\t127\tgetHumanDetectMode\tint()\t"));
 
-        String appJ = read(new File(src, "App.java"));
-        int own = appJ.indexOf("case OWN:"), foreign = appJ.indexOf("case FOREIGN:"), idle = appJ.indexOf("default:");
-        ok("App: the watch only on Fit.OWN", own >= 0 && foreign > own && appJ.indexOf("Watch.start(c);") > own
-                && appJ.indexOf("Watch.start(c);") < foreign);
-        ok("App: the cover on Fit.FOREIGN, nothing else", appJ.indexOf("ForeignBlank.start(c);") > foreign
-                && appJ.indexOf("ForeignBlank.start(c);") < idle && count(appJ, "ForeignBlank.start(") == 1);
-        ok("App: onCreate starts by the fit", appJ.contains("start(this, fit());"));
-        String boot = read(new File(src, "BootReceiver.java"));
-        ok("BootReceiver: the same switch as App", boot.contains("App.start(c, f);") && !boot.contains("Watch.start(")
-                && !boot.contains("ForeignBlank.start("));
-        String fb = read(new File(src, "ForeignBlank.java"));
-        ok("ForeignBlank: the cover kept up with the reason, never hidden, no vendor call", fb.contains("cover.ensure();")
-                && fb.contains("CoverActivity.say(text)") && fb.contains("R.string.eye_foreign")
-                && !fb.contains("hide(") && !fb.contains("close(") && !fb.contains("Gmpf") && !fb.contains("Watch.start("));
-        File[] all = src.listFiles((d, n) -> n.endsWith(".java"));
-        int starts = 0, gmpfs = 0;
-        for (File f : all) {
-            String s = read(f);
-            if (!f.getName().equals("Watch.java")) starts += count(s, "Watch.start(");
-            gmpfs += count(s, "new Gmpf(");
-            ok(f.getName() + ": no em / en dash", !s.contains("\u2014") && !s.contains("\u2013"));
-        }
-        ok("Watch.start only from App.start", starts == 1);
-        ok("one Gmpf, in Watch", gmpfs == 1 && read(new File(src, "Watch.java")).contains("new Gmpf()"));
-
-        // strings: every folder has every key, one %1$s in the two texts, no dash
-        File res = new File(app, "res");
-        TreeSet<String> base = keys(read(new File(res, "values/strings.xml")));
-        ok("strings: 20 keys", base.size() == 20 && base.contains("eye_blanked_mask") && base.contains("eye_foreign")
-                && base.contains("eye_blanked_restart") && base.contains("eye_person"));
-        ok("strings: no switch-off card and no turn-on button (stock keeps the picture on when off)",
-                !base.contains("eye_switch_off") && !base.contains("eye_enable") && !base.contains("eye_enabling"));
-        File[] folders = res.listFiles((d, n) -> n.startsWith("values"));
-        ok("strings: 18 folders (default + 17 locales, as LumenProjector)", folders != null && folders.length == 18);
-        for (File d : folders) {
-            String x = read(new File(d, "strings.xml"));
-            ok(d.getName() + ": same keys", keys(x).equals(base));
-            ok(d.getName() + ": no em / en dash", !x.contains("\u2014") && !x.contains("\u2013"));
-            ok(d.getName() + ": %1$s in the two texts", count(x, "%1$s") == 2);
-            ok(d.getName() + ": the one-restart card differs from the restart-the-projector card",
-                    !text(x, "eye_blanked_restart").isEmpty() && !text(x, "eye_blanked").contains(text(x, "eye_blanked_restart"))
-                    && !text(x, "eye_blanked_restart").contains(lastSentence(text(x, "eye_blanked"))));
-        }
         String mf = read(new File(app, "AndroidManifest.xml"));
         ok("manifest: own package, not org.lumen.projector", mf.contains("package=\"org.lumen.x50.eyeguard\""));
         ok("manifest: RECEIVE_BOOT_COMPLETED only", count(mf, "<uses-permission") == 1
@@ -1980,77 +1824,6 @@ public final class EyeGuardTest {
                 && !mf.contains("EYE_PROTECTION_ON"));
         ok("manifest: defines no permission and exports no new component", !mf.contains("<permission")
                 && count(mf, "android:exported=\"true\"") == 1);
-        String cov = read(new File(src, "CoverActivity.java"));
-        ok("CoverActivity: sends nothing (no broadcast, service, vendor call or property)",
-                !cov.contains("sendBroadcast(") && !cov.contains("startService") && !cov.contains("Gmpf")
-                && !cov.contains("SystemProperties"));
-        ok("CoverActivity: no button on the card", !cov.contains("Button") && !cov.contains("setOnClickListener"));
-        ok("CoverActivity: Back still swallowed", cov.contains("if (code == KeyEvent.KEYCODE_BACK) return true;"));
-        String notice = read(new File(src, "Notice.java"));
-        int nb = notice.indexOf("if (n != GuardNotice.FAILED) {"), nr = notice.indexOf("if (persistentSystem) return;");
-        ok("Notice: a blank notice goes on the cover only (no dialog over it, text once)", nb > 0 && nr > nb
-                && notice.indexOf("CoverActivity.say(text(app, n, k, c));") > nb && notice.indexOf("CoverActivity.say(text(app, n, k, c));") < nr
-                && notice.indexOf("new Intent(app, NoticeActivity.class)") > nr);
-        // the BLANKED card names the reason (BlankCause): its own text per reason, in every folder (keys checked above)
-        ok("Notice: BLANKED names the cause, one detector restart has its own calm card", notice.contains(
-                "case BLANKED: return cause == BlankCause.DETECTOR_RESTARTED ? c.getString(R.string.eye_blanked_restart)\n"
-                + "                    : c.getString(R.string.eye_blanked, c.getString(causeRes(cause)));"));
-        String en = read(new File(res, "values/strings.xml")), ru = read(new File(res, "values-ru/strings.xml"));
-        ok("strings: the one-restart card promises the picture back and asks no restart (en)",
-                text(en, "eye_blanked_restart").contains("comes back by itself") && !text(en, "eye_blanked_restart").contains("Restart"));
-        ok("strings: the one-restart card promises the picture back and asks no restart (ru)",
-                text(ru, "eye_blanked_restart").contains("вернётся само") && !text(ru, "eye_blanked_restart").contains("Перезапустите"));
-        ok("strings: the loop card still asks for a restart (en, ru)", text(en, "eye_blanked").endsWith("Restart the projector.")
-                && text(ru, "eye_blanked").endsWith("Перезапустите проектор.")
-                && text(ru, "eye_reason_detector_unsteady").equals("программа распознавания всё время останавливается"));
-        String[][] causeText = {{"NO_ANSWER", "eye_reason_no_answer"}, {"LATE", "eye_reason_late"},
-                {"RESTARTED", "eye_reason_restarted"}, {"DETECTOR_MISSING", "eye_reason_detector_missing"},
-                {"DETECTOR_UNSTEADY", "eye_reason_detector_unsteady"}};
-        for (String[] ct : causeText) {
-            ok("Notice: " + ct[0] + " -> " + ct[1], notice.contains("            case " + ct[0] + ": return R.string." + ct[1] + ";")
-                    && base.contains(ct[1]));
-        }
-        int cases = 0;
-        for (BlankCause c : BlankCause.values()) if (notice.contains("            case " + c.name() + ": return R.string.eye_reason_")) cases++;
-        ok("Notice: every reason but NONE, NOT_CONFIRMED and DETECTOR_RESTARTED (its own card) has its own text",
-                cases == BlankCause.values().length - 3 && !notice.contains("case NOT_CONFIRMED:")
-                && !notice.contains("case DETECTOR_RESTARTED:")
-                && notice.contains("            default: return R.string.eye_reason_detector;"));
-        String watchJ = read(new File(src, "Watch.java"));
-        ok("Watch: the notice gets the step's cause", watchJ.contains("final BlankCause cause = st.cause;")
-                && watchJ.contains("main.post(() -> Notice.show(app, n, why, cause));"));
-        String na = read(new File(src, "NoticeActivity.java"));
-        ok("NoticeActivity: the cause from the intent", na.contains("getIntent().getStringExtra(Notice.EXTRA_CAUSE), BlankCause.NONE)")
-                && na.contains("Notice.text(this, n, k, c)") && notice.contains(".putExtra(EXTRA_CAUSE, c.name())"));
-        ok("NoticeActivity: TvFocus button and explicit colours", na.contains("TvFocus.coverButton(ok);")
-                && na.contains("title.setTextColor(TvFocus.TITLE);") && na.contains("body.setTextColor(TvFocus.BODY);"));
-        // the TV look lives in the shared module lumen-ui (tools/arch/README.md); this app keeps no copy of it
-        File ui = new File(devices.getParentFile(), "apps/core/lumen-ui/src/org/lumen/ui");
-        String tf = read(new File(ui, "TvFocus.java")), tok = read(new File(ui, "theme/Theme.java"));
-        ok("no own TvFocus copy (module lumen-ui), the recipe names the module", !new File(src, "TvFocus.java").exists()
-                && read(new File(devices.getParentFile(), "vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers")).contains("\nmodule    lumen-ui\n")
-                && cov.contains("import org.lumen.ui.TvFocus;") && na.contains("import org.lumen.ui.TvFocus;"));
-        int cb = tf.indexOf("    public static void coverButton(Button b) {");
-        String coverB = cb > 0 ? tf.substring(cb, tf.indexOf("\n    }\n", cb)) : "";
-        ok("TvFocus.coverButton: the button look, focusable in touch mode, padded, 96 design px (48 dp) high",
-                coverB.contains("        button(b);") && coverB.contains("b.setFocusableInTouchMode(true);")
-                && coverB.contains("b.setPadding(px(b, Theme.Space.BUTTON_PAD_H_TV), 0, px(b, Theme.Space.BUTTON_PAD_H_TV), 0);")
-                && coverB.contains("b.setMinHeight(px(b, Theme.Size.PAGE_BUTTON_H_COVER));")
-                && coverB.contains("b.setMinimumHeight(px(b, Theme.Size.PAGE_BUTTON_H_COVER));"));
-        // t15 (t14 live: the cover button's left edge was cut by the card's padding clip under the 1.04 scale)
-        int uc = tf.indexOf("    public static void unclip(View b) {");
-        String unclip = uc > 0 ? tf.substring(uc, tf.indexOf("\n    }\n", uc)) : "";
-        ok("TvFocus.button unclips the parent and grandparent (cover card, notice column) once in a window",
-                tf.contains("        scale(b, b.isFocused());\n        unclip(b);\n    }") && unclip.contains("g.setClipToPadding(false);")
-                && unclip.contains("g.setClipChildren(false);") && unclip.contains("b.addOnAttachStateChangeListener("));
-        ok("cover: a padded card without a button (the gear opens the menu at eye protection), the notice button is a "
-                + "TvFocus button", cov.contains("card.setPadding(pad, dp(Theme.Space.CARD_PAD_V_EYE / 2), pad, dp(Theme.Space.CARD_PAD_V_EYE / 2));") && !cov.contains("Button")
-                && !cov.contains("TvFocus.button(") && !cov.contains("TvFocus.coverButton(") && na.contains("col.addView(ok, olp);"));
-        ok("TvFocus: focused = accent + white outline, unfocused = dark pill, text colours set", tf.contains(
-                "bg.addState(new int[] { android.R.attr.state_focused }, pill(ACCENT, r, w));")
-                && tf.contains("bg.addState(new int[0], pill(IDLE, r, 0));") && tf.contains("b.setTextColor(new ColorStateList(")
-                && tf.contains("ACCENT = Theme.Color.LUMEN_BLUE") && tok.contains("LUMEN_BLUE = 0xFF3B78E7;")
-                && tf.contains("SCALE = Theme.Focus.TV_BUTTON") && tok.contains("TV_BUTTON = 1.04f;"));
         ok("manifest: persistent", mf.contains("android:persistent=\"true\""));
         ok("manifest: direct boot aware (handshake before unlock, as stock)", mf.contains("android:directBootAware=\"true\""));
         ok("manifest: the cover activity, not exported", mf.contains("android:name=\".CoverActivity\"\n            android:exported=\"false\""));
@@ -2058,13 +1831,6 @@ public final class EyeGuardTest {
         int rows = 0;
         for (String l : tsv.split("\n")) if (!l.startsWith("#") && !l.trim().isEmpty()) rows++;
         ok("allowed_x50eyeguard.tsv: 8 rows", rows == 8);
-    }
-
-    private static TreeSet<String> keys(String xml) {
-        TreeSet<String> k = new TreeSet<>();
-        Matcher m = Pattern.compile("<string name=\"([a-z_]+)\">").matcher(xml);
-        while (m.find()) k.add(m.group(1));
-        return k;
     }
 
     /** Gmpf.java with its allow list (the top-level GmpfCall / GmpfIface) read back in the old nested form, every

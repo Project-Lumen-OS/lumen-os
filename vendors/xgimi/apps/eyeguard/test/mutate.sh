@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Mutation check of LumenEyeGuard: every edit below breaks one rule of the boot handshake, the armed check (also the
 # retried read of 33, the model's detector service: hd_server2 on the X50, none on the RS30, one restart of it vs a
-# loop, and the user's eye-protection switch), the cover (blank), its
-# removal after the blank, or the call table (a Call of 61 / 66 / 101 / 126, with or without its tsv row, must be
+# loop, and the user's eye-protection switch), the decision to cover the picture and to show it again, or the call table (a Call of 61 / 66 / 101 / 126, with or without its tsv row, must be
 # refused: eye-protection setters belong to the projector menu's rows, 66 / 101 drive the vendor cover); test/run.sh (host tests +
-# check_aidl_hal on the sources) must turn red on each, and pass unmutated.
+# check_aidl_hal on the sources) must turn red on each, and pass unmutated. The windows and the notices: apps/eyeguard/test.
 # The app is two folders of one package (vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers): the generic half
 # apps/eyeguard and this XGIMI half vendors/xgimi/apps/eyeguard; the scratch tree holds both.
 #   sh vendors/xgimi/apps/eyeguard/test/mutate.sh
@@ -62,7 +61,6 @@ PY
 }
 SG=apps/eyeguard/src/org/lumen/x50/eyeguard
 SV=vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard
-U=apps/core/lumen-ui/src/org/lumen/ui
 setup
 if sh "$W/t/vendors/xgimi/apps/eyeguard/test/run.sh" > "$W/out" 2>&1; then PASS=$((PASS + 1)); echo "ok   unmutated passes"
 else FAIL=$((FAIL + 1)); echo "FAIL unmutated copy is red"; tail -5 "$W/out"; fi
@@ -73,15 +71,8 @@ mut card_unsafe $SV/NuiState.java ' && kind != NuiKind.CARD;' ';'
 mut card_not_ready $SV/NuiState.java 'return kind == NuiKind.OK || kind == NuiKind.CARD;' 'return kind == NuiKind.OK;'
 mut card_guard_ok_only $SG/Guard.java 'd.armed() && s.ready() ?' 'd.armed() && s.kind == NuiKind.OK ?'
 mut card_any_model $SV/PersonCard.java 's != null && s.kind == NuiKind.CARD && ' 's != null && '
-mut card_stays_when_off $SV/PersonCard.java 'boolean want = !off && ' 'boolean want = '
-mut card_over_blank $SV/PersonCard.java '        if (blanked) {' '        if (false) {'
-mut card_never_down $SV/PersonCard.java '(shown != null && shown == want)' '(shown != null && (shown == want || !want))'
-mut card_unwired $SV/Watch.java '            if (card != null) showCard(card);' '            if (card == null) showCard(true);'
+mut card_stays_when_off $SV/PersonCard.java 'return !off && ' 'return '
 mut foreign_idle $SV/Device.java 'return GmpfModel.isFamilyImage(lumenDevice) ? Fit.FOREIGN : Fit.NONE;' 'return Fit.NONE;'
-mut foreign_watch $SV/App.java '                ForeignBlank.start(c);' '                Watch.start(c);'
-mut foreign_no_ensure $SG/ForeignBlank.java '                cover.ensure();' '                cover.shown();'
-mut foreign_no_text $SG/ForeignBlank.java 'CoverActivity.say(text)' 'CoverActivity.say(null)'
-mut boot_watch_any $SG/BootReceiver.java '        App.start(c, f);' '        Watch.start(c);'
 mut armed_no_window $SV/Armed.java 'if (stoppedAt > deadline) {' 'if (false) {'
 mut armed_no_pid $SV/Armed.java 'if (p.isEmpty() || !p.equals(' 'if (false && !p.equals('
 mut armed_state_any $SV/Armed.java 'if (state != Handshake.BOOT_ANIM_STOPPED) {' 'if (state < 0) {'
@@ -99,11 +90,12 @@ mut hs_d_time_on_failure $SV/Handshake.java 'if (d) {
                 st.pidAtStop = pid;' 'if (true) {
                 st.pidAtStop = pid;'
 mut enforce_no_blank $SG/Enforce.java 'if (!blank) return mode(hal);' 'if (true) return mode(hal);'
-mut enforce_light_unchecked $SG/Enforce.java 'ok && !after ? EnforceResult.SWITCHED' 'ok ? EnforceResult.SWITCHED'
+mut enforce_unchecked $SG/Enforce.java '!ok || after != show ?' '!ok ?'
+mut enforce_answer_ignored $SG/Enforce.java '!ok || after != show ?' 'after != show ?'
+mut enforce_only_if_needed $SG/Enforce.java 'boolean ok = show ? hal.uncoverPicture() : hal.coverPicture();' 'boolean ok = before == show || (show ? hal.uncoverPicture() : hal.coverPicture());'
 mut guard_ignores_armed $SG/Guard.java 'boolean needBlank = d != null && d.notArmed();' 'boolean needBlank = false;'
 mut guard_old_check_counts $SG/Guard.java 'if (blank && !inFlightBlank) {' 'if (false) {'
 mut guard_blank_ends $SG/Guard.java 'if (!off && (s.unsafe() || needBlank) || blank) {' 'if (!off && (s.unsafe() || needBlank)) {'
-mut watch_no_blank $SV/Watch.java 'Enforce.run(screen, st.blank)' 'Enforce.run(screen)'
 mut gmpf_32_wrong $SV/Gmpf.java 'p -> p.writeInt(Handshake.BOOT_ANIM_STOPPED)' 'p -> p.writeInt(Handshake.BOOT_ANIM_RUNNING)'
 mut gmpf_extra_call $SV/GmpfCall.java 'GO_TO_BOOT_COMPLETED(GmpfIface.POWER, HalCodes.PM_GO_TO_BOOT_COMPLETED, "goToBootCompleted");' 'GO_TO_BOOT_COMPLETED(GmpfIface.POWER, HalCodes.PM_GO_TO_BOOT_COMPLETED, "goToBootCompleted"),
     GET_SYSTEM_UI_STATE(GmpfIface.SYSTEM, 37, "getSystemUIState");'
@@ -123,11 +115,6 @@ mut guard_blank_stays_after_restore $SG/Guard.java 'blank = false;' ''
 mut guard_reblank_not_told $SG/Guard.java 'blankTold = false;' ''
 mut guard_restore_ignores_lost $SG/Guard.java 'if (ok && blank && armedStreak >= RESTORE_AFTER) {' 'if (ok && blank) {'
 mut guard_restore_retry_at_once $SG/Guard.java 'if (!ok) restoreNotBefore = now + RECHECK_MS;' ''
-mut guard_light_value_overwritten $SG/Guard.java 'if (inFlightBlank && lightBefore == null && o.lightBefore != null)' 'if (inFlightBlank && o.lightBefore != null)'
-mut enforce_restore_unchecked $SG/Enforce.java 'ok && after ? EnforceResult.SWITCHED' 'ok ? EnforceResult.SWITCHED'
-mut enforce_blank_forgets_light $SG/Enforce.java 'modeLog(hal), l.lightBefore);' 'modeLog(hal), null);'
-mut watch_restore_blanks $SV/Watch.java 'Enforce.restore(screen)' 'Enforce.run(screen, true)'
-mut watch_no_dismiss $SV/Watch.java 'main.post(Notice::dismissBlanked);' ''
 mut tsv_row_missing devices/g0111/research/allowed_x50eyeguard.tsv 'SystemManager	36	setSystemUIState' '# SystemManager	36	setSystemUIState'
 mut det_ignored $SV/Armed.java 'if (h.notArmed()) return h;' 'if (true) return h;'
 mut det_never_started_ok $SV/Armed.java 'if (det == null || !det.started) {' 'if (det == null) {'
@@ -143,8 +130,6 @@ mut det_stop_kept $SV/Detector.java 'if (!running) {
 mut det_no_pid_ok $SV/Detector.java '&& p.matches("[1-9][0-9]*")' ''
 mut det_stable_5s $SV/Detector.java 'STABLE_MS = 12_000L' 'STABLE_MS = 5_000L'
 mut det_start_300s $SV/Detector.java 'START_MS = 30_000L' 'START_MS = 300_000L'
-mut watch_no_detector_track $SV/Watch.java '                    detector), prop, swNow,' '                    null), prop, swNow,'
-mut watch_no_observe $SV/Watch.java 'detector.observe(now, ' 'if (false) detector.observe(now, '
 # RS30 beta1 live: the detector service is model data (GmpfModel.detector), none on the RS30 (detection in xgimi_middle)
 M=vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModel.java
 mut rs30_needs_server $M 'RS30_ULTRA_MAX("g0155", "G0155", GmpfHash.RS30_RULE, "")' 'RS30_ULTRA_MAX("g0155", "G0155", GmpfHash.RS30_RULE, "hd_server2")'
@@ -160,9 +145,7 @@ mut track_null_none $SV/Detector.java 'service == null ? SERVICE : service.trim(
 mut invendor_every_model $SV/Armed.java 'if (det != null && det.inVendor()) return' 'if (det == null || det.inVendor()) return'
 mut invendor_lifts_pending $SV/Armed.java 'return h.armed() ? new Armed(ArmState.ARMED, h.why + ", " + Detector.IN_VENDOR) : h;' 'return new Armed(ArmState.ARMED, h.why + ", " + Detector.IN_VENDOR);'
 mut invendor_ignored $SV/Armed.java 'if (det != null && det.inVendor()) return' 'if (false) return'
-mut watch_fixed_service $SV/Watch.java 'new Detector.Track(Detector.serviceOf(App.model()))' 'new Detector.Track()'
-mut app_model_fixed $SV/App.java 'return GmpfModel.of(SystemProperties.get("ro.lumen.device", ""), bootModel(),' 'return GmpfModel.of(SystemProperties.get("ro.lumen.device", ""), "G0155",'
-# RS30 beta2: the BLANKED card names the reason of the latest NOT_ARMED check (BlankCause), not always the start-up text
+# RS30 beta2: the blank names the reason of the latest NOT_ARMED check (BlankCause), not always the start-up text
 mut cause_no_signal $SV/Armed.java 'WINDOW_MS / 1000 + " s after the vendor start", BlankCause.LATE);' 'WINDOW_MS / 1000 + " s after the vendor start", BlankCause.NO_ANSWER);'
 mut cause_signal_late $SV/Armed.java '(stoppedAt - start) / 1000 + " s after the vendor start", BlankCause.LATE);' '(stoppedAt - start) / 1000 + " s after the vendor start", BlankCause.NOT_CONFIRMED);'
 mut cause_gave_up $SV/Armed.java '"the boot signal could not be delivered", BlankCause.NO_ANSWER);' '"the boot signal could not be delivered", BlankCause.LATE);'
@@ -194,23 +177,11 @@ mut retell_any_change $SG/Guard.java 'pending == null && toldCause == BlankCause
                 && cause != toldCause'
 mut told_cause_never_set $SG/Guard.java '        if (n == GuardNotice.BLANKED) toldCause = cause;
 ' ''
-mut notice_restart_card_old $SG/Notice.java 'return cause == BlankCause.DETECTOR_RESTARTED ? c.getString(R.string.eye_blanked_restart)' 'return false ? c.getString(R.string.eye_blanked_restart)'
-mut string_restart_asks_restart apps/eyeguard/res/values/strings.xml 'It comes back by itself in a few seconds.</string>' 'It comes back by itself in a few seconds. Restart the projector.</string>'
-mut string_restart_ru_asks apps/eyeguard/res/values-ru/strings.xml 'Оно вернётся само через несколько секунд.</string>' 'Перезапустите проектор.</string>'
-mut string_restart_de_missing apps/eyeguard/res/values-de/strings.xml '    <string name="eye_blanked_restart">' '    <string name="eye_blanked_restart_x">'
 mut cause_switch_unreadable $SV/Armed.java '"62 getHumanDetectOnOff unreadable " + unreadable + " times in a row", BlankCause.NO_ANSWER);' '"62 getHumanDetectOnOff unreadable " + unreadable + " times in a row", BlankCause.LATE);'
 mut guard_cause_never_kept $SG/Guard.java '        if (needBlank) cause = d.cause;' ''
 mut guard_cause_any_tick $SG/Guard.java 'if (needBlank) cause = d.cause;' 'if (d != null) cause = d.cause;'
 mut guard_cause_first_only $SG/Guard.java 'if (needBlank) cause = d.cause;' 'if (needBlank && cause == BlankCause.NONE) cause = d.cause;'
 mut guard_cause_every_notice $SG/Guard.java 'n == GuardNotice.BLANKED ? cause : BlankCause.NONE' 'cause'
-mut notice_fixed_reason $SG/Notice.java 'c.getString(causeRes(cause))' 'c.getString(R.string.eye_reason_detector)'
-mut notice_case_dropped $SG/Notice.java '            case LATE: return R.string.eye_reason_late;
-' ''
-mut notice_case_swapped $SG/Notice.java 'case RESTARTED: return R.string.eye_reason_restarted;' 'case RESTARTED: return R.string.eye_reason_late;'
-mut watch_cause_dropped $SV/Watch.java 'Notice.show(app, n, why, cause)' 'Notice.show(app, n, why, BlankCause.NONE)'
-mut dialog_cause_dropped $SG/NoticeActivity.java 'Notice.text(this, n, k, c)' 'Notice.text(this, n, k, BlankCause.NONE)'
-mut string_reason_missing apps/eyeguard/res/values-de/strings.xml '    <string name="eye_reason_late">der Projektor hat zu lange zum Starten gebraucht</string>
-' ''
 # no eye-protection setter in the guard: the projector menu's rows own them (stock analysis)
 mut gmpf_calls_66 $SV/GmpfCall.java 'GET_HUMAN_DETECT_ON_OFF(GmpfIface.DISPLAY, HalCodes.DM_GET_HUMAN_DETECT_ON_OFF, "getHumanDetectOnOff"),' 'GET_HUMAN_DETECT_ON_OFF(GmpfIface.DISPLAY, HalCodes.DM_GET_HUMAN_DETECT_ON_OFF, "getHumanDetectOnOff"),
     SET_HUMAN_DETECT_SCREEN_ON_OFF(GmpfIface.DISPLAY, 66, "setHumanDetectScreenOnOff"),'
@@ -243,8 +214,6 @@ mut armed_onat_any $SV/Armed.java 'boolean switchedOn = onAt > start;' 'boolean 
 mut armed_onat_no_stable $SV/Armed.java ' || now <= from + Detector.START_MS + Detector.STABLE_MS) return' ' || now <= from + Detector.START_MS) return'
 mut armed_onat_forever $SV/Armed.java ' || now <= from + Detector.START_MS + Detector.STABLE_MS) return' ' || onAt > 0) return'
 mut armed_onat_dropped $SV/Armed.java 'return withDetector(h, now, vendorStart, -1L, det);' 'return withDetector(h, now, vendorStart, now, det);'
-mut watch_no_edge $SV/Watch.java 'now, vendorStart, swEdge.onAt,' 'now, vendorStart, -1L,'
-mut watch_edge_not_fed $SV/Watch.java '            swEdge.observe(swNow, now);' ''
 mut edge_first_on $SV/StockSwitch.java 'if (value == 1 && last == 0) onAt = now;' 'if (value == 1 && last != 1) onAt = now;'
 mut edge_every_on $SV/StockSwitch.java 'if (value == 1 && last == 0) onAt = now;' 'if (value == 1) onAt = now;'
 mut edge_unreadable_resets $SV/StockSwitch.java 'if (value == 0 || value == 1) last = value;' 'last = value;'
@@ -255,24 +224,12 @@ mut armed_stale_not_armed $SV/Armed.java 'return new Armed(ArmState.ARMED, h.why
 mut armed_switch_unknown_ok $SV/Armed.java 'if (sw == 1) return stale(h, prop);' 'if (sw != 0) return stale(h, prop);'
 mut armed_switch_no_window $SV/Armed.java 'if (start <= 0 || now > start + WINDOW_MS) {' 'if (start <= 0) {'
 mut armed_switch_after_other $SV/Armed.java 'if (sw == 0) return new Armed' 'if (h.notArmed()) return h; if (sw == 0) return new Armed'
-mut watch_no_switch $SV/Watch.java 'prop, swNow, sw.unreadable' 'prop, 1, 0'
-mut watch_no_prop_poke $SV/Watch.java 'if (StockSwitch.propChanged(lastProp, prop)) switchNow(' 'if (false) switchNow('
 mut sw_never_fast $SV/StockSwitch.java 'return now < fastUntil ? FAST_MS : Handshake.RECHECK_MS;' 'return Handshake.RECHECK_MS;'
 mut sw_prop_change_ignored $SV/StockSwitch.java 'return before != null && !before.equals(' 'return false && !before.equals('
-mut notice_dialog_over_cover $SG/Notice.java '            if (persistentSystem) return;' '            if (false) return;'
-mut tvfocus_light_idle $U/TvFocus.java 'bg.addState(new int[0], pill(IDLE, r, 0));' 'bg.addState(new int[0], pill(0xFFE0F7FA, r, 0));'
-mut tvfocus_old_accent $U/theme/Theme.java 'LUMEN_BLUE = 0xFF3B78E7;' 'LUMEN_BLUE = 0xFF2F6BFF;'
-mut cover_button_plain $SG/NoticeActivity.java 'TvFocus.coverButton(' 'TvFocus.button('
-mut cover_button_no_touch_focus $U/TvFocus.java '        b.setFocusableInTouchMode(true);' ''
-mut recipe_no_module vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers 'module    lumen-ui' '# module dropped'
 mut manifest_eye_permission_back apps/eyeguard/AndroidManifest.xml '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 ' '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="org.lumen.x50.projector.permission.EYE_PROTECTION_ON" />
 '
-mut string_switch_off_back apps/eyeguard/res/values/strings.xml '    <string name="eye_ok">OK</string>' '    <string name="eye_switch_off">Off. The picture stays dark while it is off.</string>
-    <string name="eye_ok">OK</string>'
-mut watch_no_ensure $SV/Watch.java 'if (guard.coverWanted()) cover.ensure();' ''
-mut watch_log_every_tick $SV/Watch.java 'if (logPace.should(LogPace.key(d.kind, d.why), now)) {' 'if (true || logPace.should(LogPace.key(d.kind, d.why), now)) {'
 mut logpace_uptime_kept $SG/LogPace.java 'why.replaceAll(" up [0-9]+ s", "")' 'why'
 mut logpace_no_heartbeat_gap $SG/LogPace.java 'now - lastAt >= HEARTBEAT_MS' 'now - lastAt >= 0'
 mut sw_no_retry $SV/StockSwitch.java 'if (n >= Handshake.READ_TRIES) return;' 'if (true) return;'
@@ -289,9 +246,6 @@ mut hal_eye_own_show $SV/Gmpf.java '    boolean connect() {' '    @Override prot
 mut hal_eye_other_tag $SV/Gmpf.java 'super(TAG, GmpfModel.VERSION,' 'super("LumenProj", GmpfModel.VERSION,'
 mut hal_main_thread vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/AidlTransport.java 'if (Looper.getMainLooper().isCurrentThread()) throw new RemoteException("vendor call' 'if (false) throw new RemoteException("vendor call'
 mut halog_no_pace vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HalLog.java 'now - t < HEARTBEAT_MS' 'now - t < 0'
-mut t15_unclip_dropped $U/TvFocus.java '        scale(b, b.isFocused());
-        unclip(b);' '        scale(b, b.isFocused());'
-mut t15_unclip_padding $U/TvFocus.java '                g.setClipToPadding(false);' ''
 # beta2 (stock analysis): the v1.2.54 hash only on v1.2.54, through the shared rule
 mut rule_v1254_dropped vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java 'X50_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254, X50_V1338_FIRMWARE, X50_V1338);' 'X50_RULE = new HashRule(X50, X50_V1338_FIRMWARE, X50_V1338);'
 # stock v1.3.38 (stock analysis): its hash only on v1.3.38, through the same rule

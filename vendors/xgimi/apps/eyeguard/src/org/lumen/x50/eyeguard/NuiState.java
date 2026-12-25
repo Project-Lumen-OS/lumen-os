@@ -61,11 +61,6 @@ final class NuiState {
         return kind == NuiKind.OK || kind == NuiKind.CARD;
     }
 
-    /** The only state in which eye follow (mode 0) may be offered: the drawer is verified and running. */
-    boolean eyeFollowAllowed() {
-        return kind == NuiKind.OK;
-    }
-
     @Override public boolean equals(Object o) {
         if (!(o instanceof NuiState)) return false;
         NuiState x = (NuiState) o;

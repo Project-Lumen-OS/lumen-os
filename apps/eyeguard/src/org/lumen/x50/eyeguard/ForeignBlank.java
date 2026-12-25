@@ -26,6 +26,7 @@ final class ForeignBlank {
         Cover cover = new Cover(app);
         String text = app.getString(R.string.eye_foreign);
         new Handler(Looper.getMainLooper()).post(() -> CoverActivity.say(text));
+        cover.wantBlank();
         HandlerThread t = new HandlerThread("lumen-eye-foreign");
         t.start();
         Handler h = new Handler(t.getLooper());

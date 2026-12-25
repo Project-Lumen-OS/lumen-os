@@ -26,12 +26,15 @@ import java.util.concurrent.Executors;
  * change of it only wakes that reader); not armed = the blank episode of {@link Guard}: this app's own cover
  * ({@link Cover}), which ends ({@link Enforce#restore}) once detection is armed again with the drawer running (after
  * the switch is turned on: hd_server2 started by the vendor and steady for Detector.STABLE_MS), or once the user
- * switched protection off (stock: no detection and the picture stays on). No vendor setting is written here
+ * switched protection off (stock: no detection and the picture stays on). On the models of the fifo stub it also tells
+ * the cover when somebody is near the lens ({@link PersonCard}, every {@link #CARD_MS}). No vendor setting is written here
  * (stock analysis).
  */
 final class Watch {
     private static final String TAG = "LumenEye";
     static final long POLL_MS = 1000L;
+    /** how often the card command of the fifo stub is read, where the image has the stub: somebody waits for the words */
+    static final long CARD_MS = 250L;
 
     private static Watch sWatch;
 
@@ -45,8 +48,6 @@ final class Watch {
     });
     private final Gmpf gmpf = new Gmpf();
     private final Guard guard = new Guard();
-    /** the Lumen eye card of the fifo stub models (every RS30) */
-    private final PersonCard personCard = new PersonCard();
     private final Handshake.Status boot = new Handshake.Status();
     /** the model's detector service (GmpfModel.detector), none on the RS30 where detection runs inside xgimi_middle */
     private final Detector.Track detector = new Detector.Track(Detector.serviceOf(App.model()));
@@ -64,13 +65,15 @@ final class Watch {
     private final Enforce.Hal screen = new Enforce.Hal() {
         @Override public int mode() throws Exception { return gmpf.mode(); }
 
-        @Override public boolean pictureShown() { return !cover.shown(); }
+        @Override public boolean pictureShown() { return !cover.blankShown(); }
 
-        @Override public boolean coverPicture() { return cover.show(); }
+        @Override public boolean coverPicture() { return cover.blank(); }
 
-        @Override public boolean uncoverPicture() { return cover.hide(); }
+        @Override public boolean uncoverPicture() { return cover.unblank(); }
     };
     private NuiState last;
+    /** the last tick saw eye protection switched off by the user */
+    private boolean off;
     private Armed lastArmed;
     /** the armed state is logged on a change and at most every 60 s otherwise (not every tick) */
     private final LogPace logPace = new LogPace();
@@ -78,6 +81,9 @@ final class Watch {
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             tick(null);
+            if (last != null && last.kind == NuiKind.CARD) {
+                for (long at = CARD_MS; at < POLL_MS; at += CARD_MS) h.postDelayed(Watch.this::person, at);
+            }
             h.postDelayed(this, POLL_MS);
         }
     };
@@ -209,30 +215,26 @@ final class Watch {
                 last = s;
             }
             apply(guard.tick(s, d, booted, now));
-            if (guard.coverWanted()) cover.ensure();
-            Boolean card = personCard.step(s, SystemProperties.get(PersonCard.PROP, ""), guard.blanked(), d != null && d.off());
-            if (card != null) showCard(card);
+            off = d.off();
+            person();
+            if (guard.coverWanted() || Cover.wanted() == CoverState.PERSON) cover.ensure();
         } catch (Throwable t) {
             Log.e(TAG, "tick", t);
         }
     }
 
-    /** The Lumen eye card over the picture the vendor turned off (PersonCard), on the HAL thread as every cover change. */
-    private void showCard(boolean on) {
-        Log.i(TAG, on ? "the vendor turned the picture off (someone close to the lens): the Lumen eye card"
-                : "the vendor gave the picture back: the eye card goes");
-        main.post(() -> CoverActivity.say(on ? app.getString(R.string.eye_person) : null));
-        hal.execute(() -> {
-            if (on) cover.show();
-            else cover.hide();
-        });
+    /** The window for somebody near the lens follows the vendor (PersonCard); a blank stays over it (Cover). */
+    private void person() {
+        try {
+            cover.person(PersonCard.wanted(last, SystemProperties.get(PersonCard.PROP, ""), off));
+        } catch (Throwable t) {
+            Log.e(TAG, "person", t);
+        }
     }
 
     private void apply(Guard.Step st) {
         if (st.check && st.restore) {
-            final Boolean before = st.lightBefore;
-            Log.i(TAG, "human detection armed and drawer ok for " + Guard.RESTORE_AFTER + " checks: removing the cover"
-                    + " (picture before the blank: " + (before == null ? "not read" : before ? "shown" : "covered") + ")");
+            Log.i(TAG, "human detection armed and drawer ok for " + Guard.RESTORE_AFTER + " checks: removing the cover");
             hal.execute(() -> {
                 final Enforce.Outcome o = Enforce.restore(screen);
                 h.post(() -> {

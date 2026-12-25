@@ -18,23 +18,19 @@ import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
 /**
- * The notice as a dialog (FAILED only: blank notices live on the cover, {@link CoverActivity}): title, the text of
- * {@link Notice#text}, one OK button with the focus. Every colour is set here (dark card, light text, TvFocus button),
- * none comes from the DeviceDefault theme (t13 live: its button was a light fill with an invisible white label). OK /
- * Enter / Back close it from anywhere in the window (a remote press must never depend on where the focus landed).
+ * The dialog for a cover that could not be put up ({@link GuardNotice#FAILED}; blank notices live on the cover,
+ * {@link CoverActivity}): title, text, one OK button with the focus. Every colour is set here (dark card, light text,
+ * TvFocus button), none comes from the DeviceDefault theme (t13 live: its button was a light fill with an invisible white
+ * label). OK / Enter / Back close it from anywhere in the window (a remote press must never depend on where the focus
+ * landed).
  */
 public final class NoticeActivity extends Activity {
     /** the dialog on screen (main thread only) */
     private static NoticeActivity sShown;
-    private TextView body;
-    private GuardNotice notice;
 
-    /** Main thread: finish the dialog if it shows n; true if it did. */
-    static boolean dismissIf(GuardNotice n) {
-        NoticeActivity a = sShown;
-        if (a == null || a.notice != n || a.isFinishing()) return false;
-        a.finish();
-        return true;
+    /** Main thread: close the dialog if it is on screen. */
+    static void dismiss() {
+        if (sShown != null && !sShown.isFinishing()) sShown.finish();
     }
 
     @Override protected void onDestroy() {
@@ -56,10 +52,11 @@ public final class NoticeActivity extends Activity {
         title.setText(R.string.eye_title);
         title.setTextColor(TvFocus.TITLE);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, Ui.sp(this, Theme.Text.TITLE_EYE_NOTICE.size));
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL)); // theme: the app ships no Inter
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL)); // theme: the system face, as its button
         col.addView(title);
 
-        body = new TextView(this);
+        TextView body = new TextView(this);
+        body.setText(R.string.eye_failed);
         body.setTextColor(TvFocus.BODY);
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, Ui.sp(this, Theme.Text.BODY.size));
         body.setLineSpacing(0, Theme.Text.BODY.lineSpacing());
@@ -82,14 +79,7 @@ public final class NoticeActivity extends Activity {
         sShown = this;
         DisplayMetrics dm = getResources().getDisplayMetrics();
         getWindow().setLayout(Math.round(dm.widthPixels * 0.55f), ViewGroup.LayoutParams.WRAP_CONTENT);
-        show();
         ok.requestFocus();
-    }
-
-    @Override protected void onNewIntent(android.content.Intent i) {
-        super.onNewIntent(i);
-        setIntent(i);
-        show();
     }
 
     @Override public boolean onKeyUp(int code, KeyEvent e) {
@@ -99,23 +89,6 @@ public final class NoticeActivity extends Activity {
             return true;
         }
         return super.onKeyUp(code, e);
-    }
-
-    private void show() {
-        GuardNotice n = parse(GuardNotice.class, getIntent().getStringExtra(Notice.EXTRA_NOTICE), GuardNotice.FAILED);
-        NuiKind k = parse(NuiKind.class, getIntent().getStringExtra(Notice.EXTRA_REASON),
-                NuiKind.UNKNOWN);
-        BlankCause c = parse(BlankCause.class, getIntent().getStringExtra(Notice.EXTRA_CAUSE), BlankCause.NONE);
-        notice = n;
-        body.setText(Notice.text(this, n, k, c));
-    }
-
-    private static <E extends Enum<E>> E parse(Class<E> c, String s, E dflt) {
-        try {
-            return s == null ? dflt : Enum.valueOf(c, s);
-        } catch (IllegalArgumentException e) {
-            return dflt;
-        }
     }
 
     private int dp(int v) {
