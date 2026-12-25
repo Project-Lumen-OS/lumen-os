@@ -65,7 +65,7 @@ public final class Check {
                 new File(gsi, "devices/" + codename + "/device.conf").getPath(), name).trim());
     }
 
-    /** A strings file as the APK resolves it (tools/i18n/res_strings.py): every alias of its res/values twin
+    /** A strings file as the APK resolves it: every alias of its res/values twin
      *  (a text of apps/core/lumen-common-strings) resolved in the file's own locale; a locale
      *  file that only had aliases is gone from the tree and still gives its texts. */
     public static String strings(File file) throws Exception {
