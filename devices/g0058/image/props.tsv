@@ -27,6 +27,9 @@ rel	forbid	^service\.adb\.tcp\.port=	the release block presets the network adb p
 *	line	ro.lumen.version={vname}
 *	line	ro.lumen.version_code={vcode}
 *	line	ro.lumen.build_id={build_id}
+# the version of Lumen OS in the Settings, as on every other model. Without it they show the name of the Android build
+*	about	about	{vname}
+*	line	{about}
 # the apps the shared statistics switch waits for: the consent apps this image installs, derived by
 # tools/build/build.py (stats_apps_of) and passed as the write word stats_apps=
 *	line	ro.lumen.stats.apps={stats_apps}

@@ -235,26 +235,19 @@ rel;forbid;^ro\.drop=;a dropped line
     "image" to {
         val rows = """
             *;need;tag;flags;base;new
-            *;flag;trial;tag;.*-release-trial
-            *;cut;tag;-trial
+            *;flag;other;tag;hb-1\\.4-.*
             *;flag;public;tag;[a-z]+-\\d+\\.\\d+-release
             *;flag-prop;plain;system/product/etc/build.prop;ro.url;.*/plain\\.json
             *;flag-all;quiet;public;plain
-            *;flag-all;quiet;public;trial
+            *;flag-all;quiet;public;other
             *;gone-area;system/;-system/bin/
             *;swap-capex
             *;mode-free;lost+found
             *;append;system/product/etc/build.prop
             *;lines-all;system/etc/init/a.rc;a.rc lacks a line;on boot;    start one
-            *;adb-keys;trial;system/etc/trial.rc;system/etc/trial_keys
-            trial;flag-file;held;system/etc/trial_keys
-            trial,held;key-line;system/etc/trial_keys;[A-Za-z0-9+/]{8,}={0,2}( [!-~]+)?\\n?;no key line
             !quiet;fail;a loud image
             public;let-re;ver;tag;[a-z]+-(.*)-release
             public;prop-is;system/product/etc/build.prop;last;ro.version;{ver};the version is @got@, not {ver}
-            public;blob;${digest("vendor file".bytes())};a file of the vendor
-            public;blob;${digest(ByteArray(0))};nothing
-            public;blob-scan;empty
             public;prop-re;system/product/etc/build.prop;last;ro.url;https://a\\.b/(plain|test)\\.json;the address is @got@
             *;prop-lines;system/product/etc/build.prop;ro.install;1;the lines are @got@
         """.trimIndent().replace("\\\\", "\\")
@@ -276,23 +269,13 @@ rel;forbid;^ro\.drop=;a dropped line
         check(ask(mapOf(PRODUCT to good.getValue(PRODUCT).replace("ro.url", "ro.uri"))) == listOf("a loud image", "the address is "))
         prop("the version is 1.3, not 1.2", "version=1.2", "version=1.3"); check(ask(tag = "hb-1.3-release") == listOf("the version is 1.2, not 1.3"))
         for ((lines, name) in listOf("" to "[]", "ro.install=1\nro.install=1\n" to "[ro.install=1, ro.install=1]", "ro.install=0\nro.install=1\n" to "[ro.install=0, ro.install=1]", "ro.install=1 \n" to "[ro.install=1 ]", " ro.install=1\n" to "[]")) prop("the lines are $name", "ro.install=1\n", lines)
-        one("system/lib/x is a file of the device", "lib/x" to "vendor file"); one("system/lib/x is a file of the device", "lib/x" to "")
-        // The same file beside the system directory is in the image as well.
-        check(ask(mapOf("lib/x" to "vendor file"), beside = mapOf("x.bin" to "vendor file", "vendor/lib/x.so" to "", "bin" to "->/system/x", "init.rc" to "vendor")) == listOf("system/lib/x", "vendor/lib/x.so", "x.bin").map { "$it is a file of the device" })
-        val key = "is in the image, and only a test image has a key for adb"
-        for (path in listOf("etc/security/adb_keys", "etc/trial.rc", "etc/trial_keys")) one("system/$path $key", path to "x")
-        check(ask(beside = mapOf("adb_keys" to "x", "etc" to "->/system/x")) == listOf("adb_keys $key") && ask(mapOf("etc/my_adb_keys" to "x")).isEmpty())
-        // The image for a trial is the public one with two files more, and no other key.
-        val trial = arrayOf<Pair<String, String?>>("etc/trial.rc" to "x", "etc/trial_keys" to "QUJDREVGR0g= a@b\n")
-        check(ask(trial.toMap(), "hb-1.2-release-trial").isEmpty())
-        one("no key line", *trial, "etc/trial_keys" to "QUJDREVGR0g= a b\n", tag = "hb-1.2-release-trial"); one("no key line", *trial, "etc/trial_keys" to "QUJDREVGR0g=\u00e9", tag = "hb-1.2-release-trial")
-        one("system/etc/adb_keys $key", *trial, "etc/adb_keys" to "x", tag = "hb-1.2-release-trial")
-        check(ask(mapOf("etc/trial.rc" to "x"), "hb-1.2-release-trial").isEmpty())
-        // An image that is not public has no version in its name, and nobody looks for the files of the vendor.
-        check(ask(mapOf("lib/x" to "vendor file"), "hb-usb") == listOf("a loud image"))
+        // A flag that one of two rows makes.
+        check(ask(mapOf(PRODUCT to good.getValue(PRODUCT).replace("plain.json\nro.i", "test.json\nro.i").replace("version=1.2", "version=1.4")), "hb-1.4-release").isEmpty())
+        // An image that is not public has no version in its name.
+        check(ask(tag = "hb-usb") == listOf("a loud image"))
 
-        for ((row, reason) in listOf("flag-all;a;b" to "no flag b", "flag-all;a;!b" to "no flag !b", "adb-keys;b;x" to "no flag b", "cut;b;x" to "no word b", "let-re;a;b;(.*)" to "no word b", "let-re;a;tag;.*" to "no group in .*", "let-re;a;tag;(" to "no pattern (",
-            "blob;x;y" to "no digest x", "blob-scan;all" to "no way all to look at the files", "blob-scan;empty" to "no list before", "prop-re;system/a;any;b;c;d" to "no way any to read a property", "own-apks;a;kept.tsv;signed_stage" to "unknown packages signed_stage",
+        for ((row, reason) in listOf("flag-all;a;b" to "no flag b", "flag-all;a;!b" to "no flag !b", "let-re;a;b;(.*)" to "no word b", "let-re;a;tag;.*" to "no group in .*", "let-re;a;tag;(" to "no pattern (",
+            "blob-scan;all" to "another number of arguments", "blob-scan" to "no list before", "prop-re;system/a;any;b;c;d" to "no way any to read a property", "own-apks;a;kept.tsv;signed_stage" to "unknown packages signed_stage",
             "gone-area" to "unknown operation gone-area with 0 arguments", "mode-free;a;b" to "unknown operation mode-free with 2 arguments", "swap-apex" to "unknown operation swap-apex", "append;a;b" to "another number of arguments"))
             refuse("image check line 1: $reason") { ask(text = "*;$row\n") }
         refuse("image check line 2: no flag b") { ask(text = "*;flag;a;tag;x\na,b;die;x\n") }
@@ -306,11 +289,11 @@ rel;forbid;^ro\.drop=;a dropped line
     "image-text" to {
         fun read(text: String) = LayerTexts.read(LayerText.CHECK, "check", tabs(text)).uses
         val head = "*;flag;ota;flags;(.*,)?ota(,.*)?\n*;flag;public;tag;x\n"
-        read("$head*;cut;tag;-trial\n*;let-re;ver;tag;(.*)\npublic,ota;prop-re;system/a;last;b;{ver};{own}\n*;gone-area;{no}\n*;own-apks;a;in/kept.tsv;signed_stage/apps\n").let { uses ->
+        read("$head*;let-re;ver;tag;(.*)\npublic,ota;prop-re;system/a;last;b;{ver};{own}\n*;gone-area;{no}\n*;own-apks;a;in/kept.tsv;signed_stage/apps\n").let { uses ->
             check(uses.words == mapOf("flags" to "*", "tag" to "*", "own" to "ota", "codename" to "*") && uses.files == mapOf("kept.tsv" to "*") && uses.asks["prop-re"] == "ota") { uses }
         }
-        read("$head*;flag-prop;plain;system/a;b;c\n*;flag-all;quiet;public;!plain\nquiet;adb-keys;!quiet;system/etc/x\n")
-        for ((row, reason) in listOf("flag-all;quiet;public;!plain" to "no flag !plain", "adb-keys;plain;system/etc/x" to "no flag plain", "flag-all;quiet" to "another number of arguments", "swap-capex;x" to "another number of arguments", "blob;x;y" to "no digest x"))
+        read("$head*;flag-prop;plain;system/a;b;c\n*;flag-all;quiet;public;!plain\nquiet;flag-all;loud;!quiet\n")
+        for ((row, reason) in listOf("flag-all;quiet;public;!plain" to "no flag !plain", "flag-all;quiet" to "another number of arguments", "swap-capex;x" to "another number of arguments"))
             refuse("check line 3: $reason") { read("$head*;$row\n") }
     },
     "add-on" to {

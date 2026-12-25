@@ -21,8 +21,6 @@
 # the capability of the model's descriptor (steps.tsv header): xgimi = the XGIMI layer; Lumen's own apps are in every
 # image of the recipe (this tree's build, never the base's copy: own-apks below)
 *	flag	xgimi	flags	(.*,)?xgimi(,.*)?
-# openadb = the one release with open adb a model's descriptor may name (tools/devices/test/adb_release_exceptions.tsv)
-*	flag	openadb	flags	(.*,)?openadb(,.*)?
 *	die-unless	codename	[a-z][a-z0-9_]+	bad identity {codename} {model} {prefix} {pcert}
 xgimi	die-unless	model	[A-Z][0-9]{4}	bad identity {codename} {model} {prefix} {pcert}
 !xgimi	die-unless	model	[A-Z][A-Z0-9]{3,7}	bad identity {codename} {model} {prefix} {pcert}
@@ -44,9 +42,6 @@ ota	die-lacks	{propf}	+ro.lumen.version=@V@	{codename} {kind}: {propf} lacks '+r
 !ota,!public	die-lacks	{propf}	+ro.lumen.version={prefix}-@V@	{codename} {kind}: {propf} lacks '+ro.lumen.version={prefix}-@V@'
 !ota,public	die-lacks	{propf}	+ro.lumen.version=@V@	{codename} {kind}: {propf} lacks '+ro.lumen.version=@V@'
 xgimi	die-lacks	{propf}	+ro.lumen.image_family=x50	{codename} {kind}: {propf} lacks '+ro.lumen.image_family=x50'
-public,!openadb	die-prefix	{propf}	+persist.adb.tcp.port|+service.adb.tcp.port|ro.adb.secure=0|+ro.adb.secure=0	{propf} is not a public prop file
-openadb	die-noprefix	{propf}	+persist.adb.tcp.port|+service.adb.tcp.port|ro.adb.secure=0|+ro.adb.secure=0	{propf} is not an open adb prop file
-!public	die-noprefix	{propf}	+persist.adb.tcp.port|+service.adb.tcp.port|ro.adb.secure=0|+ro.adb.secure=0	{propf} is not a test prop file
 xgimi	die-noprefix	{mpropf}	ro.xgimi.product.name=Product_	{mpropf} is no stock model file (no ro.xgimi.product.name)
 *	labels	raw
 *	scan	.
@@ -218,8 +213,6 @@ xgimi	prop-is	system/product/etc/build.prop	first	ro.lumen.image_family	x50	prod
 !ota	prop-is	system/product/etc/build.prop	first	ro.lumen.ota.gate	0	product build.prop: ro.lumen.ota.gate=@got@, not '0'
 *	prop-is	system/product/etc/build.prop	first	ro.lumen.rescue	0	product build.prop: ro.lumen.rescue=@got@, not '0'
 !public	prop-is	system/product/etc/build.prop	first	ro.lumen.version_code	0	product build.prop: ro.lumen.version_code=@got@, not '0' (a test image)
-# every release image, with updates or a trial (KD11CN): the O1 code of its version (the Store's min_os_code compare)
-public	version-code	system/product/etc/build.prop	{v}
 xgimi	prop-is	system/product/etc/build.prop	first	persist.vendor.xgimi.hd_server	2	product build.prop: persist.vendor.xgimi.hd_server=@got@, not '2'
 !ota	prop-none	system/product/etc/build.prop	first	product build.prop still has @0@	ro.lumen.ota.manifest_url
 !ota	prop-none	system/product/etc/build.prop	first	product build.prop still has @0@	ro.product.ab_ota_partitions
@@ -240,12 +233,6 @@ ota	note	updates on: wire id {prefix}, version code {vc}
 *	prop-starts	system/product/etc/build.prop	first	ro.lumen.build_id	lumen-{prefix}-{v}-	ro.lumen.build_id @got@ is not a lumen-{prefix}-{v} build id
 xgimi,ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version	{v}	ro.lumen.version @got@ is not {v}
 xgimi,!ota	prop-is	system/product/etc/build.prop	first	ro.lumen.version	{prefix}-{v}	ro.lumen.version @got@ is not {prefix}-{v}
-# the public variant: adb only as the 1.0.9 image had it (the product prop file's rows), never open on the network
-public,!openadb	adb-public	system/product/etc/build.prop	system/build.prop
-public,!openadb	names	end	adb_keys|/lumen_netadb_logsize.rc	public image carries adb keys or lumen_netadb_logsize.rc
-public,!openadb	note	public variant {prefix}-{v} ({model}): no network adb, no adb keys
-openadb	names	end	adb_keys	the open adb release carries adb keys
-openadb	note	open adb release {prefix}-{v} ({model}): adb without a key prompt on USB and port 5555 (recorded exception)
 # ART (t4): the base's boot image and system_server odex, compiled for the userfaultfd GC, stay; so no ART, dexopt or
 # zygote property may differ from the base, and ro.dalvik.vm.enable_uffd_gc must match the GC of every boot image file
 # (odrefresh takes the boot image on /system only then; the X50 kernel has CONFIG_USERFAULTFD=y). The dex2oat thread
@@ -312,9 +299,6 @@ xgimi	check	x50_perm_pkgs	problems	new	base
 xgimi	hal-app	HAL_APP	hal_apps.json	the one HAL app
 xgimi	hal-app	MENU_APP	hal_apps.json	the menu HAL app
 xgimi	hal-scan	gmpf	xgimi\.hardware\.gmpf\.I[A-Z]	Lxgimi/hardware/gmpf/I[A-Z]	xgimi\.hardware\.gmpf@
-# the Z9X updater is retired by name: an X50 image takes the shared updater only through the ota rows above (its folder and APK
-# are LumenUpdater), so the old updater name is banned here, by prefix, and never the shared one (tools/rename/names.tsv keeps it)
-*	names	file	Z9xUpdater	a Z9X updater file is in the image: @0@
 # the human-shape mask is drawn by the stock nativeui: no reader may answer the vendor's native-UI fifo without drawing
 # (the X50 hardware safety rules), so only the blobs reader and lumen_nui.rc (checked byte for byte) name it
 *	absent	the Z9X ACK-only fifo reader @0@ is in the image	system/etc/init/lumen_nui_fifo.rc	system/etc/xgimi/lumen_nui_fifo.sh

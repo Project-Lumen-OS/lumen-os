@@ -14,8 +14,6 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.PrepackTreeAudit.Payload
-import org.lumen.imageplan.ReleaseVersion
-import org.lumen.imageplan.VersionCode
 import org.lumen.imageplan.digest
 import org.lumen.tracks.gateproof.GateReceipt
 
@@ -272,71 +270,54 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
     "public" to {
         val rows = """
             # one question in a row
-            *	need	codename	v	flags
-            *	flag	test	v	t[0-9]|t[0-9][0-9]
+            *	need	codename	flags
             *	flag	ota	flags	(.*,)?ota(,.*)?
-            *	grep-none	no key text	BEGIN (A |B )?KEY	etc	product/etc
-            *	none-named	no key file	.	.*\.pk8|.*\.key	adb_keys.*
-            *	none-named	no note	etc	note
             *	no-dir	no @0@	3	Old	Older
             *	no-app-dir	no @0@ of the list	2	names.tsv	New	New	Newer
             ota	nonempty	with @0@	app/New/New.apk
             !ota	no-dir	without @0@	4	New
             *	identity	only {codename}	ro.name	{codename}
             !ota	zip-word-none	no own certificate	etc/c.zip	own
-            !test	last-prop	asks	product/etc/build.prop	ro.s:1	+ro.t
-            !test,ota	no-line-re	no mark	^ro\.id=.*, test$	build.prop	none.prop
-            !test	prop-files-none	no port	.*\.prop|prop\.default	(a|b)\.port
         """.trimIndent() + "\n"
         val names = "# old\tnew\nRetired\tNew\nGone\tNewer\tx\nNew\tNew\nOther\tElse\nalone\n"
         val tree = mapOf("build.prop" to "ro.id=x, test 1\nro.name=one\n", "product/etc/build.prop" to "ro.s=0\nro.t=\nro.s=1\n#ro.name=two\n ro.name=two\n", "app/New/New.apk" to "x", "etc/a.txt" to "KEY",
             "bin/a" to "BEGIN KEY", "etc/link.txt" to "->/bin/a", "a/b/c/Old/x" to "", "etc/Older" to "", "app/x/Retired/y" to "", "app/Other/y" to "", "a.txt" to "a.port=1\n", "etc/b.prop" to "# a.port=1\na.ports=1\na.port\n", "note" to "")
-        fun ask(changed: Map<String, String?> = emptyMap(), text: String = rows, v: String = "1.0", flags: String = "ota,pub", list: String = names, plan: Map<String, Path> = emptyMap()): List<String> {
+        fun ask(changed: Map<String, String?> = emptyMap(), text: String = rows, flags: String = "ota,pub", list: String = names, plan: Map<String, Path> = emptyMap()): List<String> {
             clear(); apps += plan
             for ((path, content) in tree + changed) if (content != null) put("system/$path", content.toByteArray(Charsets.ISO_8859_1))
-            return problems { run("public-asked", ".", "one", "public.tsv" to text.bytes(), "names.tsv" to list.bytes(), model = neutralModel(flags.split(',').toSet()), version = v) }
+            return problems { run("public-asked", ".", "one", "public.tsv" to text.bytes(), "names.tsv" to list.bytes(), model = neutralModel(flags.split(',').toSet())) }
         }
         check(ask().isEmpty()) { ask() }
         fun one(name: String, vararg changed: Pair<String, String?>) = check(ask(changed.toMap()) == listOf(name)) { "$name in ${ask(changed.toMap())}" }
-        for (path in listOf("etc/a.txt", "product/etc/x/b")) one("no key text", path to "\u00ff\nBEGIN B KEY")
-        for (path in listOf("x/a.pk8", ".key", "adb_keys", "x/adb_keys_2/y")) one("no key file", path to "")
-        one("no key file", "etc/adb_keys" to "->/data/x"); one("no note", "etc/x/note/y" to "")
         one("no Old", "a/b/Old/x" to ""); one("no Older", "Older/x" to ""); one("no Old", "Old" to "->x")
         one("no Retired of the list", "app/Retired/x" to ""); one("no Gone of the list", "Gone" to "->x")
         one("with app/New/New.apk", "app/New/New.apk" to ""); one("with app/New/New.apk", "app/New/New.apk" to null); one("with app/New/New.apk", "app/New/New.apk" to "->x")
         for (line in listOf("ro.name=two", "ro.name=", "x\rro.name=two")) one("only one", "deep/below/build.prop" to line)
         one("only one", "build.prop" to "ro.names=one\n"); one("only one", "deep/build.prop" to "->/build.prop")
-        one("asks", "product/etc/build.prop" to "ro.s=1\nro.t=\nro.s=0"); one("asks", "product/etc/build.prop" to "ro.s=1\nro.tt="); one("asks", "product/etc/build.prop" to "ro.t=1\n")
-        one("no mark", "build.prop" to "ro.name=one\nro.id=1, test\nx"); one("no mark", "none.prop" to "ro.id=, test")
-        one("no port", "etc/b.prop" to "  b.port = 1"); one("no port", "x/prop.default" to "a.port=")
         check(ask(mapOf("etc/b.prop" to "->x", "etc/c.zip" to "own")).isEmpty())
-        check(ask(mapOf("adb_keys" to "", "Old/x" to "")) == listOf("no key file", "no Old"))
+        check(ask(mapOf("deep/build.prop" to "->x", "Old/x" to "")) == listOf("no Old", "only one"))
         // The plan can bring a package that has to be there, and one that may not.
         val brought = file("New.apk", "x".bytes())
         check(ask(mapOf("app/New/New.apk" to null), plan = mapOf("app/New/New.apk" to brought)).isEmpty() && ask(plan = mapOf("app/Retired/x.apk" to brought)) == listOf("no Retired of the list"))
 
-        // Without updates there is no updater, and a test image can say that it is one.
+        // Without updates there is no updater.
         check(ask(flags = "pub") == listOf("without New") && ask(flags = "pub,otas") == listOf("without New") && ask(mapOf("app/New/New.apk" to null), flags = "pub").isEmpty())
         fun certificates(vararg names: String) = Files.readAllBytes(zip("c.zip", *names.map { it to ByteArray(1) }.toTypedArray())).toString(Charsets.ISO_8859_1)
         check(ask(mapOf("app/New/New.apk" to null, "etc/c.zip" to certificates("a", "b")), flags = "pub").isEmpty())
         check(ask(mapOf("app/New/New.apk" to null, "etc/c.zip" to certificates("a", "x.own.pem")), flags = "pub") == listOf("no own certificate"))
         refuse("etc/c.zip: no zip") { ask(mapOf("etc/c.zip" to "own"), flags = "pub") }
-        val open = mapOf("product/etc/build.prop" to "ro.s=0\na.port=1\n", "build.prop" to "ro.name=one\nro.id=1, test\n")
-        for (v in listOf("t1", "t12")) check(ask(open, v = v).isEmpty())
-        for (v in listOf("t123", "1.0", "xt1")) check(ask(open, v = v) == listOf("asks", "no mark", "no port"))
-
         refuse("line 1: unknown operation what") { ask(text = "*\twhat\tx\n") }
         refuse("line 2: no operation") { ask(text = "\n*\n") }
-        for (row in listOf("need", "flag\ta\tv", "identity\ta\tb", "identity\ta\tb\tc\td", "grep-none\ta\tb", "no-app-dir\ta\t2\tnames.tsv\tNew")) refuse("line 1: another number of arguments") { ask(text = "*\t$row\n") }
-        refuse("line 1: no flag !ota") { ask(text = "!ota\tneed\tv\n") }
+        for (row in listOf("need", "flag\ta\tv", "identity\ta\tb", "identity\ta\tb\tc\td", "no-app-dir\ta\t2\tnames.tsv\tNew")) refuse("line 1: another number of arguments") { ask(text = "*\t$row\n") }
+        refuse("line 1: no flag !ota") { ask(text = "!ota\tneed\tcodename\n") }
         refuse("line 1: no word {other}") { ask(text = "*\tidentity\ta\tb\t{other}\n") }
-        refuse("line 1: no word other") { ask(text = "*\tneed\tv\tother\n") }
+        refuse("line 1: no word other") { ask(text = "*\tneed\tcodename\tother\n") }
         refuse("line 1: no word other") { ask(text = "*\tflag\ta\tother\tx\n") }
-        refuse("line 1: no pattern (") { ask(text = "*\tnone-named\ta\t.\t(\n") }
+        refuse("line 1: no pattern (") { ask(text = "*\tflag\ta\tcodename\t(\n") }
         refuse("line 1: no depth x") { ask(text = "*\tno-dir\ta\tx\tb\n") }
         refuse("line 1: no list a.tsv") { ask(text = "*\tno-app-dir\ta\t2\ta.tsv\tx\ty\n") }
         refuse("names.tsv names no app of [New, Newer]") { ask(list = "New\tNew\nOther\tElse\n") }
-        refuse("nothing is asked") { ask(text = "*\tneed\tv\n") }
+        refuse("nothing is asked") { ask(text = "*\tneed\tcodename\n") }
     },
     "image" to {
         val rows = """
@@ -355,24 +336,22 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
             !ota	prop-prefix-none	system/product/etc/build.prop	last	ro.ota	there is @0@
             !ota	prop-none	system/product/etc/build.prop	last	there is @0@	ro.live	ro.other
             !ota	absent	there is @0@	system/app/New
-            *	version-code	system/product/etc/build.prop	{v}
-            *	adb-public	system/product/etc/build.prop	system/build.prop
             *	prop-is	system/product/etc/build.prop	last	sys.usb	none	usb is @got@
             ota	run	quiet	made: 	props.py	check	{base}/system/build.prop
             *	vendor-props	not in force: @0@	system/product/etc/build.prop	{in}/log.txt
             *	own-apks	^(a|b\\.own)(\\..*)?$	kept.tsv	stage
         """.trimIndent().replace("\\\\", "\\") + "\n"
-        val product = "ro.device=one\nro.v=1.2.3\nro.ota=1\nro.lumen.version_code=7\nro.lumen.version_code=1020399\nsys.usb=adb\nsys.usb=none\nlog.a=V\nlog.a=I\nlog.b=I\n"
+        val product = "ro.device=one\nro.v=1.2.3\nro.ota=1\nsys.usb=adb\nsys.usb=none\nlog.a=V\nlog.a=I\nlog.b=I\n"
         val tree = mapOf("build.prop" to "ro.build.display.id=test one, 1.2.3\n", "product/etc/build.prop" to product, "app/New/New.apk" to "a.new", "app/Base/Base.apk" to "other.app", "apex/x.apk" to "a.new", "etc/a.txt" to "", "etc/link.apk" to "->/a.apk")
         val lists = arrayOf("log.txt" to "# rows\nlog.a=I\nlog.b=I\n".bytes())
         val packed = mutableMapOf<String, Path>()
         /** A text that stands for a package is its name. */
         fun content(path: String, text: String) = if (path.endsWith(".apk") && !text.startsWith("->")) Files.readAllBytes(packed.getOrPut(text) { apk(layerApp(text)) }) else text.bytes()
-        fun ask(changed: Map<String, String?> = emptyMap(), text: String = rows, v: String = "1.2.3", flags: String = "ota,pub", kept: String = "# none\n", packages: Set<String> = setOf("app/New/New.apk"), more: String = "*\tadd\tx\n*\tabsent\tremoved @0@ is there\tsystem/etc/wake.sh\n", /** What lies beside the system directory. */ beside: Map<String, String> = mapOf("init.rc" to "on boot\n")): List<String> {
+        fun ask(changed: Map<String, String?> = emptyMap(), text: String = rows, flags: String = "ota,pub", kept: String = "# none\n", packages: Set<String> = setOf("app/New/New.apk"), more: String = "*\tadd\tx\n*\tabsent\tremoved @0@ is there\tsystem/etc/wake.sh\n", /** What lies beside the system directory. */ beside: Map<String, String> = mapOf("init.rc" to "on boot\n")): List<String> {
             clear()
             for ((path, own) in tree + changed) if (own != null) content(path, own).let { if (path in packages) apps[path] = packed.getValue(own) else put("system/$path", it) }
             for ((path, own) in beside) put(path, content(path, own))
-            return problems { run("image-asked", ".", "codename=one", "verify.tsv" to text.bytes(), "more.tsv" to more.bytes(), *lists, "kept.tsv" to kept.bytes(), model = neutralModel(flags.split(',').toSet()), version = v) }
+            return problems { run("image-asked", ".", "codename=one", "verify.tsv" to text.bytes(), "more.tsv" to more.bytes(), *lists, "kept.tsv" to kept.bytes(), model = neutralModel(flags.split(',').toSet()), version = "1.2.3") }
         }
         check(ask().isEmpty()) { ask() }
         fun one(name: String, vararg changed: Pair<String, String?>) = check(ask(changed.toMap()) == listOf(name)) { "$name in ${ask(changed.toMap())}" }
@@ -381,10 +360,6 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         // The place of a package of the plan has a name too.
         check(ask(mapOf("app/old_y/C.apk" to "c.other"), packages = setOf("app/New/New.apk", "app/old_y/C.apk")) == listOf("old_ is in a name"))
         prop("missing: ro.device=one", "device=one", "device=two"); prop("missing: ro.v=1.2.3", "ro.v=1.2.3", "ro.v=1.2.3 "); prop("missing: ro.ota=1", "ro.ota=1", "#ro.ota=1")
-        for (other in listOf("1020398", "0", "")) prop("ro.lumen.version_code is not the one of 1.2.3", "1020399", other)
-        prop("a public image sets service.adb.tcp.port", "ro.device", "service.adb.tcp.port=5555\nro.device"); one("a public image sets persist.adb.tcp.port", "build.prop" to "persist.adb.tcp.port=\n")
-        prop("a public image sets ro.adb.secure=0", "ro.device", "ro.adb.secure=0\nro.adb.secure=1\nro.device"); one("a public image sets ro.adb.secure=0", "build.prop" to "ro.adb.secure=0\n")
-        one("a public image is called a test build", "build.prop" to "ro.build.display.id=one, 1.2.3 test\n")
         prop("usb is adb", "sys.usb=none", "sys.usb=adb"); prop("usb is null", "sys.usb=adb\nsys.usb=none\n", ""); prop("not in force: log.a=I", "log.a=V\nlog.a=I", "log.a=I\nlog.a=V")
         val strange = "packages of our own that are not of this build or not in it: "
         one("${strange}app/Two/Two.apk", "app/Two/Two.apk" to "b.own.two"); check(ask(mapOf("app/Two/Two.apk" to "b.owner")).isEmpty())
@@ -395,15 +370,6 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         val outside = mapOf("app/Old/Old.apk" to "a.old", "app/New/New.apk" to "other.app", "apex/x.apk" to "a.new")
         check(ask(beside = outside) == listOf("${strange}/app/Old/Old.apk") && ask(kept = "system/app/Old/Old.apk\tone\treason\n", beside = outside) == listOf("${strange}/app/Old/Old.apk app/Old/Old.apk"))
         check(ask(kept = "app/Old/Old.apk\tone\treason\n", beside = outside).isEmpty() && ask(kept = "app/Old/Old.apk\tone\treason\n") == listOf("${strange}/app/Old/Old.apk"))
-        // The version before a release has a lower number, and a text that is no version has none.
-        for ((v, number) in listOf("1.2.3-beta4" to "1020304", "1.2.3-rc4" to "1020354")) check(ask(mapOf("product/etc/build.prop" to product.replace("1020399", number).replace("ro.v=1.2.3", "ro.v=$v")), v = v).isEmpty())
-        check(ask(mapOf("product/etc/build.prop" to product.replace("ro.v=1.2.3", "ro.v=t1")), v = "t1") == listOf("ro.lumen.version_code is not the one of t1"))
-        // The check works the number out by itself. It has the limits of the rule: the number behind the last beta is no candidate, and the one behind the last candidate no release.
-        for ((mark, start) in listOf("beta" to 1020300, "rc" to 1020350)) for (count in 0..60) "1.2.3-$mark$count".let { v ->
-            val seen = ask(mapOf("product/etc/build.prop" to product.replace("1020399", "${start + count}").replace("ro.v=1.2.3", "ro.v=$v")), v = v)
-            val known = ReleaseVersion.read(v)?.let(VersionCode.ORDERED::inside) == start + count
-            check(known == (count in 1..if (mark == "beta") 49 else 48) && seen == if (known) emptyList() else listOf("ro.lumen.version_code is not the one of $v")) { "$v: $seen" }
-        }
         // Without updates there is no updater.
         check(ask(flags = "pub") == listOf("there is ro.ota", "there is system/app/New"))
         check(ask(mapOf("product/etc/build.prop" to product.replace("ro.ota=1", "ro.live=1"), "app/New/New.apk" to null), flags = "pub") == listOf("there is ro.live"))
@@ -412,7 +378,7 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         refuse("more.tsv line 1: unknown operation no-such-question") { ask(more = "*\tno-such-question\tx\n") }
         refuse("more.tsv line 1: an included list includes another one") { ask(more = "*\tinclude\tmore.tsv\n") }
         refuse("line 2: no operation") { ask(text = "\n*\n") }
-        for (row in listOf("need", "flag\ta\tv", "version-code\tsystem/a", "own-apks\ta\tkept.tsv", "prop-is\ta\tb\tc\td")) refuse("line 1: another number of arguments") { ask(text = "*\t$row\n") }
+        for (row in listOf("need", "flag\ta\tv", "own-apks\ta\tkept.tsv", "prop-is\ta\tb\tc\td")) refuse("line 1: another number of arguments") { ask(text = "*\t$row\n") }
         for ((row, reason) in listOf("line-in\tproduct/a\tx\ty" to "product/a is outside of system/", "line-in\tsystem/a\tx\t{other}" to "no word {other}", "need\tother" to "no word other", "flag\ta\tother\tx" to "no word other", "flag\ta\tv\t(" to "no pattern (",
             "include\tother.tsv" to "no list other.tsv", "run\tquiet\tx\tother.py" to "unknown program other.py", "prop-is\tsystem/a\tany\tb\tc\td" to "no way any to read a property", "own-apks\ta\tkept.tsv\tother" to "unknown packages other"))
             refuse("line 1: $reason") { ask(text = "*\t$row\n") }
@@ -436,7 +402,6 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
             *;die-unless;model;[A-Z][0-9];no model {model}
             *;die-lacks;prop.txt;+ro.device={codename};lacks its device
             *;die-lacks;prop.txt;+ro.code={vc};lacks {vc} of a {kind} image
-            *;die-prefix;prop.txt;+adb.|-adb.;opens a door
             *;die-noprefix;prop.txt;ro.name=|ro.other=;no name
             *;change;system/build.prop
             *;add-prebuilt
@@ -460,8 +425,6 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
             *;prop-starts;system/product/etc/build.prop;first;ro.id;lumen-{v}-;the id is @got@
             *;text-all;system/etc/gate.conf;another gate;^hal=aidl$;^health=(\\S+ )*middle( |$)
             *;absent-any;the old gate is there;system/bin/bootctl;system/etc/old.rc
-            *;names;end;adb_keys|/debug.rc;keys or a log are there
-            *;names;file;Old;@0@ is old
             *;art;^(ro\\.)?dalvik\\.vm\\.(?!threads$);system/build.prop;system/product/etc/build.prop
             *;oat-gc;system/product/etc/build.prop;system/build.prop;system/framework/boot.oat
             *;zip-nocode;system/product/overlay/Power.apk;the overlay has code
@@ -507,7 +470,7 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         fun one(name: String, vararg changed: Pair<String, String?>) = ask(changed.associate { (path, text) -> path to text?.bytes() }).let { check(it == listOf(name)) { "$name in $it" } }
         fun swap(name: String, path: String, old: String, new: String) = tree.getValue(path).decodeToString().let { one(name, path to it.replace(old, new).also { after -> check(after != it) }) }
         fun list(name: String, file: String, old: String, new: String) = ask(with = lists + (file to lists.getValue(file).let { it.replace(old, new).also { after -> check(after != it) } })).let { check(it == listOf(name)) { "$name in $it" } }
-        list("lacks its device", "prop.txt", "device=one", "device=two"); list("opens a door", "prop.txt", "ro.name", "+adb.port=1\nro.name"); list("no name", "prop.txt", "ro.name", "ro.named"); list("lacks 1020399 of a public image", "prop.txt", "1020399", "0")
+        list("lacks its device", "prop.txt", "device=one", "device=two"); list("no name", "prop.txt", "ro.name", "ro.named"); list("lacks 1020399 of a public image", "prop.txt", "1020399", "0")
         check(ask(with = lists + ("prop.txt" to lists.getValue("prop.txt").replace("+ro.gate", "ro.gate")), text = rows.replace("{vc} of a {kind}", "a code of an").replace("+ro.code={vc}", "ro.name=x")) == listOf("an image without updates"))
         check(ask(model = "a1") == listOf("no model a1"))
         swap("(allow c d) is missing", "etc/policy.cil", "(allow c", "(allow  c"); one("(allow a b) is missing", "etc/policy.cil" to "(allow c d)")
@@ -527,8 +490,7 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         one("sets what only the owner sets", "build.prop" to "dalvik.vm.heap=1\nro.owner=1\n"); one("another first.rc", "etc/init/first.rc" to "first")
         swap("the url is u3", "product/etc/build.prop", "=u2", "=u3"); swap("the id is lumen-1.2.4-7", "product/etc/build.prop", "1.2.3", "1.2.4")
         for ((old, new) in listOf("hal=aidl" to "hal=other", "power middle" to "middleware")) swap("another gate", "etc/gate.conf", old, new)
-        one("the old gate is there", "bin/bootctl" to ""); one("the old gate is there", "etc/old.rc" to ""); one("keys or a log are there", "etc/adb_keys" to "", "etc/more/adb_keys" to "")
-        check(ask(mapOf("etc/OldA" to ByteArray(0), "bin/Old.x" to ByteArray(0), "etc/AOld" to ByteArray(0))) == listOf("system/bin/Old.x is old", "system/etc/OldA is old"))
+        one("the old gate is there", "bin/bootctl" to ""); one("the old gate is there", "etc/old.rc" to "")
         one("system/build.prop has other properties of the runtime than the base: dalvik.vm.heap dalvik.vm.size", "build.prop" to " dalvik.vm.heap = 2\ndalvik.vm.size=2\n")
         // The compiled classes and the property have to be about the same collector.
         val wrong = "system/framework/boot.oat is compiled for another collector than ro.dalvik.vm.enable_uffd_gc="
@@ -552,7 +514,7 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
 
         fun line(row: String) = "${row.replace(';', '\t')}\n"
         for ((row, reason) in listOf("*;text-scan;system/etc/;fifo;64;x" to "text-scan needs the files of the tree", "*;art;x;system/build.prop" to "art needs the files of the tree")) refuse("line 1: $reason") { LayerEditImage.problems(line(row).bytes(), emptyMap(), emptyMap(), LayerFinished(emptyMap()) { error("no file") }, emptySet()) { null } }
-        for ((row, reason) in listOf("*;blob-scan" to "no list before", "*;names;any;x;y" to "no way any to look for a name", "*;rc-on;system/a;some;x;y" to "no way some to ask the triggers", "*;findall;system/build.prop;x;any;y;z" to "no order any", "*;check;other;x" to "unknown program other",
+        for ((row, reason) in listOf("*;blob-scan" to "no list before", "*;rc-on;system/a;some;x;y" to "no way some to ask the triggers", "*;findall;system/build.prop;x;any;y;z" to "no order any", "*;check;other;x" to "unknown program other",
             "*;hal-app;NEW_APP;apps.json;x" to "apps.json has no NEW_APP", "*;text-scan;system/etc/;x;many;y" to "no limit many", "*;blob-list;x;own.txt" to "no number x", "*;o1;a;b" to "no word b", "*;rc-only;a" to "rc-only is for a test image")) refuse("line 1: $reason") { ask(text = line(row)) }
         refuse("line 2: no code some.dex") { ask(text = line("*;apk;system/app/Home/Home.apk;stage/Home.apk;x") + line("*;apk-dex;some.dex;x;y")) }
         refuse("nothing is asked") { ask(text = line("*;note;x") + line("*;cert;a;pcert;b")) }

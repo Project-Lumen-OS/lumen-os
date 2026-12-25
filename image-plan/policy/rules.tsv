@@ -14,6 +14,7 @@ key-text	no-text	BEGIN [A-Z0-9 ]*PRIVATE KEY	-	-	no private key goes out with an
 no-import	no-import	-	-	-	a file that is read in this place would have the last word, and nobody has looked at it
 secure	value	ro.secure	1	-	adbd gives up the rights of root
 build-type	value	ro.build.type	userdebug	-	the helpers of Lumen OS run in the domain su, which only this type has. It is meant so and not forgotten
+test-build	no-line	ro\.build\.display\.id=.*, test\).*	-	-	an image that calls itself a test build is none to give out
 version-code	version	ro.lumen.version_code	{code}	-	the Store and the updates compare it, and with 0 a projector sees no module
 about	version	ro.lineage.display.version	{version} (kmuradoff)	-	the Settings show this row as the version of Lumen OS
 foreign-app	no-package	image-plan/policy/packages.tsv	-	-	a package of Google, or one that Lumen OS has given up

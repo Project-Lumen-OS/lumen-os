@@ -137,9 +137,8 @@ internal fun layerContractFaults(scratch: Path, desk: (LayerDesk.() -> Unit) -> 
     val key = LayerPlaces.VERSION
     for (line in listOf("prop-is;system/a;last;$key;x;m", "prop-in;system/a;last;$key;x;m", "prop-starts;system/a;last;$key;x;m", "prop-re;system/a;last;$key;x;m", "prop-lines;system/a;$key;x;m", "line-in;system/a;m;ro.x=1;$key=x", "lines-all;system/a;m;$key=x"))
         check(places(LayerText.CHECK, "*;$line") == mapOf("a" to "*")) { line }
-    for (line in listOf("prop-none;system/a;last;m;$key", "prop-is;system/a;last;${key}_code;x;m", "version-code;system/a;x", "line-in;system/a;m;#$key=x")) check(places(LayerText.CHECK, "*;$line").isEmpty()) { line }
+    for (line in listOf("prop-none;system/a;last;m;$key", "prop-is;system/a;last;${key}_code;x;m", "line-in;system/a;m;#$key=x")) check(places(LayerText.CHECK, "*;$line").isEmpty()) { line }
     check(places(LayerText.CHECK, "*;flag;pub;flags;(.*,)?pub(,.*)?", "pub;prop-lines;system/a;$key;x;m", "!pub;prop-lines;system/b/c.prop;$key;x;m") == mapOf("a" to "pub", "b/c.prop" to "!pub"))
-    check(places(LayerText.PUBLIC, "*;last-prop;m;a;$key:x", "*;last-prop;m;b;ro.x:1") == mapOf("a" to "*"))
     check(places(LayerText.EDITS, "[system]", "+$key=@V@", "[product]", "-$key", "+${key}_code=1") == mapOf(system to "*") && places(LayerText.EDITS, "[product]", "$key=1") == mapOf(product to "*"))
     check(places(LayerText.BLOCK, "pub;line;$key=x", "*;emit;append;{sys}/a", "*;line;ro.x=1", "*;line;$key=x", "*;emit;write;{out}", "*;setline;{sys}/b;^x$;$key=x;1") == mapOf("a" to "pub", LayerEditBlock.OUT to "*", "b" to "*"))
 

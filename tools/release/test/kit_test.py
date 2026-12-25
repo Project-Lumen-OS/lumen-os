@@ -141,11 +141,12 @@ class Kit(unittest.TestCase):
         self.assertIn("kit first, then sign.sh", said)
         # an image with an open door goes into no kit
         f.files["system/system_ext/etc/build.prop"] = b"ro.adb.secure=0\n"
-        rc, said = sh(f.write(), "bash", ota, "kit", "g0058", v, f.image, out, kit, notes)
+        other = os.path.join(self.t, "other")
+        rc, said = sh(f.write(), "bash", ota, "kit", "g0058", v, f.image, out, other, notes)
         self.assertNotEqual(rc, 0)
         self.assertIn('RED   POLICY adb-key g0058 1.0.10-beta5 /system/system_ext/etc/build.prop:1 "ro.adb.secure=0"', said)
         self.assertIn("KIT_RED: image_policy", said)
-        self.assertEqual(os.listdir(kit), [])
+        self.assertEqual(os.listdir(other), [])
 
 
 if __name__ == "__main__":

@@ -37,7 +37,7 @@ internal class PolicyAnswer(val problems: List<PolicyProblem>, val excused: Set<
 
 /** What a rule looks at. The words of rules.tsv, see policy/README.md. */
 private enum class Kind(val wants: Boolean = false, val excused: Boolean = false) {
-    STATE(wants = true, excused = true), VALUE(wants = true, excused = true), VERSION(wants = true, excused = true), NO_KEY, NO_IMPORT, NO_SET(excused = true), NO_NAME, NO_TEXT, NO_PACKAGE, NO_FILE;
+    STATE(wants = true, excused = true), VALUE(wants = true, excused = true), VERSION(wants = true, excused = true), NO_KEY, NO_LINE, NO_IMPORT, NO_SET(excused = true), NO_NAME, NO_TEXT, NO_PACKAGE, NO_FILE;
 
     val word = name.lowercase().replace('_', '-')
 }
@@ -62,8 +62,7 @@ private class DeviceFiles(val digests: Map<String, String>, val places: Map<Stri
  * here. The class knows no recipe and no model. A finished image is asked the same by release/ota/image_policy.py, which reads the tables for itself.
  */
 internal class ImagePolicy private constructor(private val rules: List<Rule>, private val excuses: List<Excuse>, /** What no package may be called, by the table that says so. */ private val foreign: Map<String, List<Regex>>, private val device: Map<String, DeviceFiles>, /** Every file that the policy was read from, with its SHA-256. */ val sources: Map<String, String>) {
-    private val subjects = rules.filter { it.kind == Kind.NO_KEY }.associate { it.name to Regex(it.subject) }
-    private val texts = rules.filter { it.kind == Kind.NO_TEXT }.associate { it.name to Regex(it.subject) }
+    private val shapes = rules.filter { it.kind in patterns }.associate { it.name to Regex(it.subject) }
     private val names = rules.filter { it.kind == Kind.NO_NAME }.associate { rule -> rule.name to rule.subject.split(' ').map { glob(it, IGNORE_CASE) } }
     /** A command that sets one of the properties of other rules. */
     private val setters = rules.filter { it.kind == Kind.NO_SET }.associate { rule ->
@@ -126,7 +125,9 @@ internal class ImagePolicy private constructor(private val rules: List<Rule>, pr
                     else if (line == null) say("no property file has ${rule.subject}, wanted $want")
                     else if (line.second.value != want) say("/${line.first}:${line.second.number} ${quoted(line.second.text)}, wanted $want")
                 }
-                Kind.NO_KEY -> lines({ subjects.getValue(rule.name).matches(it.key) })
+                Kind.NO_KEY -> lines({ shapes.getValue(rule.name).matches(it.key) })
+                // As init takes it, without the blanks around the key and the value.
+                Kind.NO_LINE -> lines({ it.value != null && shapes.getValue(rule.name).matches("${it.key}=${it.value}") })
                 Kind.NO_IMPORT -> lines({ it.import != null })
                 Kind.NO_SET -> for (path in files.keys) for (command in commands(path, tree)) {
                     val set = setters.getValue(rule.name).find(command.text) ?: continue
@@ -137,7 +138,7 @@ internal class ImagePolicy private constructor(private val rules: List<Rule>, pr
                 }
                 Kind.NO_NAME -> for (path in tree.nodes.keys.sorted()) if (names.getValue(rule.name).any { it.matches(path.substringAfterLast('/')) }) say("/$path")
                 Kind.NO_TEXT -> for ((path, file) in files) if (etc.containsMatchIn(path) && (file.size ?: 0) <= TEXT) {
-                    val line = kept(found, file, rule.name) { String(tree.bytes(path), Charsets.ISO_8859_1).let { text -> texts.getValue(rule.name).find(text)?.let { hit -> text.substring(0, hit.range.first).count { it == '\n' } + 1 } ?: 0 } }
+                    val line = kept(found, file, rule.name) { String(tree.bytes(path), Charsets.ISO_8859_1).let { text -> shapes.getValue(rule.name).find(text)?.let { hit -> text.substring(0, hit.range.first).count { it == '\n' } + 1 } ?: 0 } }
                     // The text itself is what nobody may see.
                     if (line > 0) say("/$path:$line")
                 }
@@ -188,6 +189,8 @@ internal class ImagePolicy private constructor(private val rules: List<Rule>, pr
         private val etc = Regex("^system/(?:(?:product|system_ext)/)?etc/")
         private val init = Regex("^system/(?:(?:product|system_ext)/)?etc/init/")
         private val section = Regex("(?:on|service|import)\\s.*")
+        /** The subject of these is a regular expression. */
+        private val patterns = setOf(Kind.NO_KEY, Kind.NO_LINE, Kind.NO_TEXT)
         private val templates = Regex("\\{(version|code|number)}")
         private val sha256 = Regex("[0-9a-f]{64}")
 
@@ -219,7 +222,7 @@ internal class ImagePolicy private constructor(private val rules: List<Rule>, pr
                 if ((subject == NONE_SAID) != (kind == Kind.NO_IMPORT)) refuse("the subject is $subject")
                 if (row[5] == NONE_SAID) refuse("no reason")
                 if (kind == Kind.VERSION && (templates.findAll(want).count() == 0 || '{' in templates.replace(want, ""))) refuse("no such value $want")
-                if (kind == Kind.NO_KEY || kind == Kind.NO_TEXT) try { Regex(subject) } catch (_: PatternSyntaxException) { refuse("no pattern $subject") }
+                if (kind in patterns) try { Regex(subject) } catch (_: PatternSyntaxException) { refuse("no pattern $subject") }
                 Rule(line, name, kind, subject, want, write == "yes", row[5])
             }
             rules.groupBy { it.name }.values.firstOrNull { it.size > 1 }?.let { throw PolicyRefused("$RULES line ${it[1].line}: ${it[1].name} is there twice") }

@@ -34,7 +34,6 @@ private fun key(at: Int): Taken = { listOf(it.getOrNull(at)) }
 private fun way(at: Int) = Choice(at, "last", "first") { "no way $it to read a property" }
 /** They make an edit once more from its inputs. Here it comes from the one edit that also refuses, and a reader compares the file. */
 private val programs = arrayOf("props.py", "x50_power_keys.py")
-private val sha256 = Regex("[0-9a-f]{64}")
 /** The one program that asks something of its own: who has permissions. */
 internal const val LAYER_GRANTS = "x50_perm_pkgs"
 
@@ -44,13 +43,13 @@ internal const val LAYER_GRANTS = "x50_perm_pkgs"
  */
 internal enum class LayerQuestion(override val arguments: IntRange, override val makes: LayerMakes = LayerMakes.NOTHING, /** The arguments that name an input. */ private val lists: Taken = { emptyList() }, private val taken: Taken = { emptyList() }, private val choice: Choice? = null, /** The arguments that are flags. */ private val asked: (List<String>) -> List<String> = { emptyList() }, /** The properties that have to be in the file that its first argument names. */ private val found: Taken = { emptyList() }) : LayerAsk {
     NEED(1..MANY, taken = { it }), FLAG(3..3, LayerMakes.FLAG, taken = { listOf(it.getOrNull(1)) }), FLAG_LINE(3..3, LayerMakes.FLAG, lists = { listOf(it.getOrNull(1)) }), FLAG_FILE(2..2, LayerMakes.FLAG),
-    FLAG_PROP(4..4, LayerMakes.FLAG), FLAG_ALL(2..MANY, LayerMakes.FLAG, asked = { it.drop(1) }), LET(2..2, LayerMakes.WORD), LET_RE(3..3, LayerMakes.WORD, taken = { listOf(it.getOrNull(1)) }), /** The word stays the one from outside, without this end. */ CUT(2..2, taken = { it.take(1) }), O1(2..2, LayerMakes.WORD, taken = { listOf(it.getOrNull(1)) }),
+    FLAG_PROP(4..4, LayerMakes.FLAG), FLAG_ALL(2..MANY, LayerMakes.FLAG, asked = { it.drop(1) }), LET(2..2, LayerMakes.WORD), LET_RE(3..3, LayerMakes.WORD, taken = { listOf(it.getOrNull(1)) }), O1(2..2, LayerMakes.WORD, taken = { listOf(it.getOrNull(1)) }),
     /** Its rows belong to the check from there on. */ INCLUDE(1..1, lists = { it }), RUN(3..MANY, choice = Choice(2, *programs) { "unknown program $it" }), CHECK(2..MANY, choice = Choice(0, LAYER_GRANTS, *programs) { "unknown program $it" }),
-    FAIL(1..1), DIE(1..1), DIE_UNLESS(3..3, taken = { listOf(it.getOrNull(0)) }), DIE_LACKS(3..3, lists = { listOf(it.getOrNull(0)) }), DIE_PREFIX(3..3, lists = { listOf(it.getOrNull(0)) }), DIE_NOPREFIX(3..3, lists = { listOf(it.getOrNull(0)) }),
-    BANNED(1..MANY), NAMES(3..3, choice = Choice(0, "end", "file") { "no way $it to look for a name" }), ABSENT(2..MANY), ABSENT_ANY(2..MANY), /** A package of this build has "stage/" in front of its name. */ FILE_IS(3..3, lists = { listOf(it.getOrNull(1)?.takeIf { name -> !name.startsWith("stage/") }) }), LINE_IN(3..MANY, found = keys('=')), LINES_ALL(3..MANY, found = keys('=')), /** The file begins with what the base has there. */ APPEND(1..1), TEXT_HAS(3..MANY), TEXT_ALL(3..MANY), BYTES_RE_ABSENT(3..3),
+    FAIL(1..1), DIE(1..1), DIE_UNLESS(3..3, taken = { listOf(it.getOrNull(0)) }), DIE_LACKS(3..3, lists = { listOf(it.getOrNull(0)) }), DIE_NOPREFIX(3..3, lists = { listOf(it.getOrNull(0)) }),
+    BANNED(1..MANY), ABSENT(2..MANY), ABSENT_ANY(2..MANY), /** A package of this build has "stage/" in front of its name. */ FILE_IS(3..3, lists = { listOf(it.getOrNull(1)?.takeIf { name -> !name.startsWith("stage/") }) }), LINE_IN(3..MANY, found = keys('=')), LINES_ALL(3..MANY, found = keys('=')), /** The file begins with what the base has there. */ APPEND(1..1), TEXT_HAS(3..MANY), TEXT_ALL(3..MANY), BYTES_RE_ABSENT(3..3),
     FINDALL(5..5, choice = Choice(2, "sorted", "ordered") { "no order $it" }), TEXT_SCAN(4..MANY), RC_ON(4..4, choice = Choice(1, "each", "all") { "no way $it to ask the triggers" }), RC_SERVICES(4..MANY), RC_COUNT(5..5),
-    PROP_IS(5..5, choice = way(1), found = key(2)), PROP_NONE(4..MANY, choice = way(1)), PROP_PREFIX_NONE(4..4, choice = way(1)), PROP_IN(5..5, choice = way(1), found = key(2)), PROP_STARTS(5..5, choice = way(1), found = key(2)), PROP_RE(5..5, choice = way(1), found = key(2)), PROP_LINES(4..4, found = key(1)), VENDOR_PROPS(3..3, lists = { listOf(it.getOrNull(2)) }), VERSION_CODE(2..2), ADB_PUBLIC(2..2), /** The first argument is the flag of the one image that may have the files behind it. */ ADB_KEYS(1..MANY, asked = { it.take(1) }), KEY_LINE(3..3), ART(2..MANY), OAT_GC(3..MANY),
-    ZIP_NOCODE(2..2), ZIP_NAMES(3..3), ZIP_PEMS(2..2, taken = { listOf(LayerTerm.PCERT.spelled(LayerText.CHECK)) }), BLOB_LIST(2..MANY, lists = { it.drop(1) }), BLOB_RULE(4..4, lists = { listOf(it.getOrNull(0)) }), BLOB(2..2, choice = Choice(0, sha256::matches) { "no digest $it" }), BLOB_SCAN(0..1, choice = Choice(0, "empty") { "no way $it to look at the files" }),
+    PROP_IS(5..5, choice = way(1), found = key(2)), PROP_NONE(4..MANY, choice = way(1)), PROP_PREFIX_NONE(4..4, choice = way(1)), PROP_IN(5..5, choice = way(1), found = key(2)), PROP_STARTS(5..5, choice = way(1), found = key(2)), PROP_RE(5..5, choice = way(1), found = key(2)), PROP_LINES(4..4, found = key(1)), VENDOR_PROPS(3..3, lists = { listOf(it.getOrNull(2)) }), ART(2..MANY), OAT_GC(3..MANY),
+    ZIP_NOCODE(2..2), ZIP_NAMES(3..3), ZIP_PEMS(2..2, taken = { listOf(LayerTerm.PCERT.spelled(LayerText.CHECK)) }), BLOB_LIST(2..MANY, lists = { it.drop(1) }), BLOB_RULE(4..4, lists = { listOf(it.getOrNull(0)) }), BLOB_SCAN(0..0),
     OWN_APKS(3..3, lists = { listOf(it.getOrNull(1)) }, taken = { listOf(LayerTerm.CODENAME.spelled(LayerText.CHECK)) }, choice = Choice(2, "stage", "signed_stage/apps") { "unknown packages $it" }), APK(3..3), APK_PACKAGE(2..2),
     APK_DEX(3..MANY, choice = Choice(0, "all", "classes.dex") { "no code $it" }), HAL_APP(3..3, lists = { listOf(it.getOrNull(1)) }), HAL_SCAN(2..MANY);
 
@@ -94,13 +93,12 @@ internal enum class LayerSilence(val kind: Kind, override val arguments: IntRang
 
 /** The same for the rows about a public image, see [LayerEditPublic]. From the third one on the first argument is the name of the question. */
 internal enum class LayerPublicQuestion(override val arguments: IntRange, override val makes: LayerMakes = LayerMakes.NOTHING, private val lists: Taken = { emptyList() }, private val taken: Taken = { emptyList() }) : LayerAsk {
-    NEED(1..MANY, taken = { it }), FLAG(3..3, LayerMakes.FLAG, taken = { listOf(it.getOrNull(1)) }), GREP_NONE(3..MANY), NONE_NAMED(3..MANY), NO_DIR(3..MANY), NO_APP_DIR(5..MANY, lists = { listOf(it.getOrNull(2)) }), NONEMPTY(2..MANY),
-    IDENTITY(3..3), ZIP_WORD_NONE(3..3), LAST_PROP(3..MANY), NO_LINE_RE(3..MANY), PROP_FILES_NONE(3..3);
+    NEED(1..MANY, taken = { it }), FLAG(3..3, LayerMakes.FLAG, taken = { listOf(it.getOrNull(1)) }), NO_DIR(3..MANY), NO_APP_DIR(5..MANY, lists = { listOf(it.getOrNull(2)) }), NONEMPTY(2..MANY),
+    IDENTITY(3..3), ZIP_WORD_NONE(3..3);
 
     override val word = word(name)
     override fun names(arguments: List<String>): List<String> = taken(arguments).filterNotNull()
     override fun files(arguments: List<String>): List<String> = lists(arguments).filterNotNull()
-    override fun place(arguments: List<String>, key: String): String? = arguments.getOrNull(1)?.takeIf { this == LAST_PROP && key in keys(':')(arguments).map { it?.removePrefix("+") } }
 
     companion object {
         private val all = entries.associateBy { it.word }

@@ -60,6 +60,8 @@ import with a filter	*	add	each	\_import\_/vendor/build.prop\_ro.adb.*	no-import
 import as a key	*	add	each	importer=1	-	-
 secure	*	add	each	ro.secure=0	secure	-
 type	*	add	each	ro.build.type=user	build-type	-
+test build	*	add	each	ro.build.display.id\_=\_Lumen\_OS\_x50-t1\_(lumen-x50-t1,\_test)	test-build	-
+a name with test in it	*	add	each	ro.build.display.id=lineage_gsi_tv_arm-userdebug 14 test-keys	-	-
 init sets the port	*	is	system/etc/init/test.rc	# test\non boot\n    setprop service.adb.tcp.port 5555\n	adb-set	/system/etc/init/test.rc:3 "setprop service.adb.tcp.port 5555" under "on boot"
 init of the product	*	is	system/product/etc/init/test.rc	on   post-fs-data\n    setprop ro.adb.secure 0\n	adb-set	/system/product/etc/init/test.rc:2 "setprop ro.adb.secure 0" under "on post-fs-data"
 init of system_ext	*	is	system/system_ext/etc/init/test.rc	on boot\n    setprop persist.sys.usb.config mtp,adb\n	adb-set	-

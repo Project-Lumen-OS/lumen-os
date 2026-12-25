@@ -79,7 +79,6 @@ internal object LayerEditImage {
                     LayerQuestion.FLAG_ALL -> flags[a[0]] = holds(question.flags(a)) || flags[a[0]] == true
                     LayerQuestion.LET -> words[a[0]] = a[1]
                     LayerQuestion.LET_RE -> words[a[0]] = shape(a[2]).matchEntire(word(a[1]))?.let { it.groupValues.getOrNull(1) ?: refuse("no group in ${a[2]}") }.orEmpty()
-                    LayerQuestion.CUT -> words[a[0]] = word(a[0]).removeSuffix(a[1])
                     LayerQuestion.O1 -> words[a[0]] = code(word(a[1])).orEmpty()
                     LayerQuestion.INCLUDE -> if (included) refuse("an included list includes another one") else walk(a[0], list(a[0]), true)
                     LayerQuestion.RUN -> {}
@@ -87,14 +86,8 @@ internal object LayerEditImage {
                     LayerQuestion.DIE, LayerQuestion.FAIL -> ask(false, a[0])
                     LayerQuestion.DIE_UNLESS -> ask(shape(a[1]).matches(word(a[0])), a[2])
                     LayerQuestion.DIE_LACKS -> ask(a[1] in rows(a[0]), a[2])
-                    LayerQuestion.DIE_PREFIX, LayerQuestion.DIE_NOPREFIX -> ask(rows(a[0]).any { row -> a[1].split('|').any(row::startsWith) } == (question == LayerQuestion.DIE_NOPREFIX), a[2])
+                    LayerQuestion.DIE_NOPREFIX -> ask(rows(a[0]).any { row -> a[1].split('|').any(row::startsWith) }, a[2])
                     LayerQuestion.BANNED -> for (text in a) ask(tree.paths.keys.none { text in "$ROOT$it" }, "$text is in a name")
-                    LayerQuestion.NAMES -> {
-                        val ends = a[1].split('|')
-                        val found = if (a[0] == "end") tree.paths.keys.filter { path -> ends.any("$ROOT$path"::endsWith) }
-                            else tree.paths.filter { (path, sight) -> sight == LayerSight.FILE && ends.any(path.substringAfterLast('/')::startsWith) }.keys.toList()
-                        every(if ("@0@" in a[2]) found.sorted() else found.take(1)) { a[2].replace("@0@", "$ROOT$it") }
-                    }
                     LayerQuestion.ABSENT -> for (path in a.drop(1)) ask(!has(path), a[0].replace("@0@", path))
                     LayerQuestion.ABSENT_ANY -> ask(a.drop(1).none(::has), a[0])
                     LayerQuestion.LINE_IN -> lines(a[0]).let { all -> for (text in a.drop(2)) ask(text in all, a[1] + text) }
@@ -135,17 +128,6 @@ internal object LayerEditImage {
                         val missing = wanted.filter { '=' !in it || all[it.substringBefore('=')] != it.substringAfter('=') }
                         ask(wanted.isNotEmpty() && missing.isEmpty(), a[0].replace("@0@", missing.joinToString(" ")))
                     }
-                    LayerQuestion.VERSION_CODE -> ask(properties(a[0], "last")["ro.lumen.version_code"].let { it != null && it == code(a[1]) }, "ro.lumen.version_code is not the one of ${a[1]}")
-                    LayerQuestion.ADB_PUBLIC -> {
-                        val (product, system) = a.map { properties(it, "first") }
-                        for (key in listOf("service.adb.tcp.port", "persist.adb.tcp.port")) ask(key !in product && key !in system, "a public image sets $key")
-                        ask((product["ro.adb.secure"] ?: system["ro.adb.secure"]) != "0", "a public image sets ro.adb.secure=0")
-                        ask("test" !in system["ro.build.display.id"].orEmpty().substringAfterLast(", "), "a public image is called a test build")
-                    }
-                    LayerQuestion.ADB_KEYS -> holds(question.flags(a)).let { test ->
-                        every((tree.paths.keys.map { "$ROOT$it" } + whole().beside.keys).filter { if (it in a.drop(1)) !test else it.substringAfterLast('/') == "adb_keys" }.sorted()) { "$it is in the image, and only a test image has a key for adb" }
-                    }
-                    LayerQuestion.KEY_LINE -> if (has(a[0])) ask(shape(a[1]).matches(String(tree.bytes(place(a[0])), Charsets.US_ASCII)), a[2])
                     // What the runtime and the compiler take from the property files stays as the base has it.
                     LayerQuestion.ART -> for (path in a.drop(1)) {
                         val (old, new) = listOf(whole().before(place(path)), text(path).encodeToByteArray()).map { all -> PropertyFile.read(all).values.filterKeys(shape(a[0])::containsMatchIn) }
@@ -165,8 +147,7 @@ internal object LayerEditImage {
                         ask(all.none { it.startsWith("set=") && !it.startsWith(a[1]) }, "${a[0]} has another set")
                         ask("${all.count { LayerImageQuestions.blob(it) != null && a[2] in it }}" == a[3], "${a[0]} has not ${a[3]} rows with ${a[2].trim()}")
                     }
-                    LayerQuestion.BLOB -> blobs += a[0]
-                    LayerQuestion.BLOB_SCAN -> { if (blobs.isEmpty()) refuse("no list before"); every((whole().files.mapKeys { "$ROOT${it.key}" } + beside()).filter { (it.value.length > 0 || a.isNotEmpty()) && it.value.sha256 in blobs }.keys.sorted()) { "$it is a file of the device" } }
+                    LayerQuestion.BLOB_SCAN -> { if (blobs.isEmpty()) refuse("no list before"); every((whole().files.mapKeys { "$ROOT${it.key}" } + beside()).filter { it.value.length > 0 && it.value.sha256 in blobs }.keys.sorted()) { "$it is a file of the device" } }
                     // A path that begins with / lies beside the system directory, as in a row of a recipe. No package of the plan lies there.
                     LayerQuestion.OWN_APKS -> {
                         val kept = layerRows(a[1], list(a[1])).map { it.second.split('\t') }.onEach { if (it.size != 3 || it[2].isBlank()) refuse("${a[1]} has a row without its reason") }

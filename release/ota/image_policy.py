@@ -37,7 +37,7 @@ ETC = re.compile(r"system/(?:(?:product|system_ext)/)?etc/")
 INIT = re.compile(ETC.pattern + "init/")
 SCOPE = re.compile(r"\*|(?:recipe|flag):[a-z][a-z0-9_-]*")
 # kind: whether it wants a value, whether it can have an exception
-KINDS = {"state": (True, True), "value": (True, True), "version": (True, True), "no-key": (False, False), "no-import": (False, False),
+KINDS = {"state": (True, True), "value": (True, True), "version": (True, True), "no-key": (False, False), "no-line": (False, False), "no-import": (False, False),
          "no-set": (False, True), "no-name": (False, False), "no-text": (False, False), "no-package": (False, False), "no-file": (False, False)}
 
 
@@ -180,8 +180,8 @@ class Policy:
                     raise PolicyError("exceptions.tsv: two answers about %s for the recipe %s" % (rule.rule, recipe))
                 want = (own or [want])[0]
 
-            if rule.kind in ("state", "value", "no-key", "no-import"):
-                shape = re.compile(rule.subject) if rule.kind == "no-key" else None
+            if rule.kind in ("state", "value", "no-key", "no-line", "no-import"):
+                shape = re.compile(rule.subject) if rule.kind in ("no-key", "no-line") else None
                 for name, lines in props.items():
                     for number, text, key, value in lines:
                         place = "/%s:%d %s" % (name, number, quoted(text))
@@ -191,7 +191,7 @@ class Policy:
                         elif key is None:
                             continue
                         elif shape is not None:
-                            if shape.fullmatch(key):
+                            if shape.fullmatch(key if rule.kind == "no-key" else "%s=%s" % (key, value) if value is not None else ""):
                                 say(place)
                         elif key == rule.subject and value != want:
                             say("%s, wanted %s" % (place, want))
