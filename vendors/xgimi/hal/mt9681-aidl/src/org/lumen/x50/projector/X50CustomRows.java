@@ -61,7 +61,7 @@ final class X50CustomRows extends X50Rows {
     }
 
     /** The mode list's "Custom" entry and "Delete"; null for any other action. */
-    Result run(FeatureId action) throws Exception {
+    @Override Result run(FeatureId action) throws Exception {
         if (!on()) return null;
         if (FeatureId.PICTURE_CUSTOM_NEW == action) {
             if (dolbyPlays()) return Result.refused(R_UNAVAILABLE, readNow());

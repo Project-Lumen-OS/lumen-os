@@ -184,7 +184,7 @@ final class X50ColorRows extends X50Rows {
      * game mode the page's values go out again through their setters (ColorSequences.reapply); with the HDR screen page
      * on screen its metadata goes out again (afterReset).
      */
-    Result run(FeatureId action) throws Exception {
+    @Override Result run(FeatureId action) throws Exception {
         int param;
         if (FeatureId.PICTURE_WB2_RESET == action) param = ColorSequences.RESET_WB2;
         else if (FeatureId.PICTURE_WB11_RESET == action) param = ColorSequences.RESET_WB11;

@@ -198,10 +198,10 @@ public final class DynamicBlackTest {
         ok(m + ": an unknown level sends nothing", r.set(FeatureId.PICTURE_DB_LEVEL, "medium").kind != ResultKind.DONE
                 && r.hal.log.stream().noneMatch(l -> l.startsWith("setDynamicBlackLevel")));
         r.clear();
-        ok(m + ": reset while on = 235 and the page read again", r.set(FeatureId.PICTURE_DB_RESET, "").kind == ResultKind.DONE
+        ok(m + ": reset while on = 235 and the page read again", r.run(FeatureId.PICTURE_DB_RESET).kind == ResultKind.DONE
                 && r.hal.maskResets == 1 && r.hal.log.lastIndexOf("getDynamicBlackType()") > r.hal.log.indexOf("resetDynamicBlackSubtitleRegion()"));
         r.hal.maskResetAnswer = -1;
-        ok(m + ": a failed reset is not done", r.set(FeatureId.PICTURE_DB_RESET, "").kind != ResultKind.DONE);
+        ok(m + ": a failed reset is not done", r.run(FeatureId.PICTURE_DB_RESET).kind != ResultKind.DONE);
         r.hal.maskResetAnswer = 0;
         r.hal.black = 0;
         s = r.read();
@@ -210,7 +210,7 @@ public final class DynamicBlackTest {
                 && s.disabled(FeatureId.PICTURE_DB_SUBTITLE_BOTTOM) && !s.disabled(FeatureId.PICTURE_DB_LEVEL));
         r.clear();
         int before = r.hal.maskResets;
-        ok(m + ": reset while off is refused, nothing sent", r.set(FeatureId.PICTURE_DB_RESET, "").kind != ResultKind.DONE
+        ok(m + ": reset while off is refused, nothing sent", r.run(FeatureId.PICTURE_DB_RESET).kind != ResultKind.DONE
                 && r.hal.maskResets == before);
         r.clear();
         ok(m + ": the page switch on = 172(1)", r.set(FeatureId.PICTURE_DB_SWITCH, "on").kind == ResultKind.DONE && r.hal.black == 1);
@@ -228,7 +228,7 @@ public final class DynamicBlackTest {
                 && !old.hal.log.contains("getDynamicBlackLevel()"));
         old.clear();
         old.set(FeatureId.PICTURE_DB_LEVEL, "high");
-        old.set(FeatureId.PICTURE_DB_RESET, "");
+        old.run(FeatureId.PICTURE_DB_RESET);
         ok(m + " v1.2.64: no level or reset call whoever asks", old.hal.log.stream().noneMatch(l -> l.startsWith("setDynamicBlackLevel"))
                 && old.hal.maskResets == 0);
     }

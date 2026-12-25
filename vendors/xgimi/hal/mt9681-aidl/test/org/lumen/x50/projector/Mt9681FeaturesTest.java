@@ -1364,6 +1364,7 @@ public final class Mt9681FeaturesTest {
      */
     static boolean exact(String model, MenuProfile p) {
         Set<FeatureId> newest = new HashSet<>(Mt9681Features.featuresOf(model, "v1.3.38"));
+        newest.remove(FeatureId.PICTURE_DB_RESET);           // the app can, and the profiles keep the row off until a unit has shown it
         Set<FeatureId> want = new HashSet<>(), old = new HashSet<>();
         boolean page = newest.contains(FeatureId.PICTURE_DB_PAGE);
         for (FeatureId f : served(p)) {

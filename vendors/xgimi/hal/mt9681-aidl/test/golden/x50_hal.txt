@@ -63390,50 +63390,6 @@ getMASTER()
 77
 148
 getPictureMode(0)
-getHumanDetectOnOff()
-getHumanDetectMode()
-get MOVE_AK
-get POWER_ON_AK
-get SCREEN_ALIGN
-get OBSTACLE
-get SMART_AF
-getLensDispMode()
-getDlpLumensLevel()
-GetIrisLevel()
-getPictureMode(0)
-getTvDynamicContrastEnable(0)
-getDynamicBlackType()
-getVibrantHDRXCoeff()
-getBRIGHTNESS
-getCONTRAST
-getSATURATION
-getSHARPNESS
-getCurrent3DFormat()
-is3DTo2DEnabled()
-getSoundeffect()
-getDtsEffectsEnable()
-getSoundProcessType()
-getVolumeBalanceEnable()
-getProjectorPutMode()
-getAutoReverse()
-66
-4
-64
-39
-36
-77
-148
-get POWER_ON_AC
-getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
-77
-148
-getPictureMode(0)
 getPictureMode(0)
 148
 getHumanDetectOnOff()
@@ -64292,50 +64248,6 @@ getMASTER()
 getPictureMode(0)
 open picture.db_page.subtitle_top
 open picture.db_page.subtitle_bottom
-getHumanDetectOnOff()
-getHumanDetectMode()
-get MOVE_AK
-get POWER_ON_AK
-get SCREEN_ALIGN
-get OBSTACLE
-get SMART_AF
-getLensDispMode()
-getDlpLumensLevel()
-GetIrisLevel()
-getPictureMode(0)
-getTvDynamicContrastEnable(0)
-getDynamicBlackType()
-getVibrantHDRXCoeff()
-getBRIGHTNESS
-getCONTRAST
-getSATURATION
-getSHARPNESS
-getCurrent3DFormat()
-is3DTo2DEnabled()
-getSoundeffect()
-getDtsEffectsEnable()
-getSoundProcessType()
-getVolumeBalanceEnable()
-getProjectorPutMode()
-getAutoReverse()
-66
-4
-64
-39
-36
-77
-148
-get POWER_ON_AC
-getSystemTemperature()
-getHighAltitudeMode()
-getConsoleEnable()
-getConsoleID()
-getACK_GROUP()
-getACK_ALL()
-getMASTER()
-77
-148
-getPictureMode(0)
 getHumanDetectOnOff()
 getHumanDetectMode()
 get MOVE_AK

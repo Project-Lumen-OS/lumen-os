@@ -129,7 +129,6 @@ catalogue
     picture.db_page.level choice wide/small/round
     picture.db_page.subtitle_top action wide/small/round
     picture.db_page.subtitle_bottom action wide/small/round
-    picture.db_page.reset action wide/small/round
     picture.dynamic_black toggle small/wide/round
     picture.black_tuning slider slider/wide/small/round
     picture.keep_contrast toggle small/wide/round

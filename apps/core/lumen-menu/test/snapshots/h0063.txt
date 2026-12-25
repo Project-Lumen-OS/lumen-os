@@ -189,7 +189,6 @@ page picture.db_page
   choice picture.db_page.level [low, high] ordered
   screen picture.db_page.subtitle_top
   screen picture.db_page.subtitle_bottom
-  action picture.db_page.reset
 page picture.inputs
   toggle picture.inputs.same
   action picture.inputs.copy

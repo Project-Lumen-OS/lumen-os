@@ -36,6 +36,9 @@ abstract class X50Rows {
     /** Writes {@code feature} and reads back, or null when the feature is not in this section. */
     abstract Result set(FeatureId feature, String value) throws Exception;
 
+    /** Runs {@code action} and reads back, or null when it is not in this section. HAL thread. */
+    Result run(FeatureId action) throws Exception { return null; }
+
     MenuState readNow() { return env.now.get(); }
 
     Result check(boolean ok) {

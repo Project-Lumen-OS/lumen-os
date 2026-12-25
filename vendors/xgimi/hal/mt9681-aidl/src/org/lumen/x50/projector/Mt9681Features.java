@@ -749,10 +749,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         String taken = taken(action);
         if (taken != null) return Result.refused(taken, null);
         Result r = features.contains(action) ? proRows.pageRule(action) : null;
-        if (r == null) r = keystone.run(action);
-        if (r == null) r = proRows.run(action);
-        if (r == null) r = colorRows.run(action);
-        if (r == null) r = custom.run(action);
+        for (X50Rows section : writers) if (r == null) r = section.run(action);
         return r != null ? r : Result.refused(R_UNAVAILABLE, null);
     }
 

@@ -279,6 +279,14 @@ ru = "Кнопка OK на ползунке профессиональных н�
 short = ["Picture settings on a small strip.", "Настройка картинки на узкой полоске."]
 
 [[note]]
+id = "dynamic-black-reset"
+day = "2026-12-26"
+for = "x50 titan"
+from = "dead-rows-1226.md"
+en = "The page Dynamic black no longer shows a Reset that only answered that it is not available."
+ru = "На странице «Динамический черный» больше нет сброса, который только отвечал, что он недоступен."
+
+[[note]]
 id = "voice-search"
 day = "2026-12-26"
 for = "all -jmgo"

@@ -74,12 +74,15 @@ final class X50DynamicBlackRows extends X50Rows {
                 if (done) PictureHolds.chose(PictureHoldTable.black(hal, env.pro, env.threeD));
                 return check(done);
             }
-            case PICTURE_DB_RESET: {
-                if (!Sequences.dynamicBlackOn(hal.dynamicBlack())) return Result.refused(R_DB_OFF, readNow());
-                return check(masks.subtitleMaskReset() == 0);
-            }
             default:
                 return null;                                             // the masks: SubtitleMaskActivity
         }
+    }
+
+    /** Both masks go. The row stays off in the profile until a projector has shown it: Lumen has never sent this call. */
+    @Override Result run(FeatureId action) throws Exception {
+        if (action != FeatureId.PICTURE_DB_RESET) return null;
+        if (!Sequences.dynamicBlackOn(hal.dynamicBlack())) return Result.refused(R_DB_OFF, readNow());
+        return check(masks.subtitleMaskReset() == 0);
     }
 }

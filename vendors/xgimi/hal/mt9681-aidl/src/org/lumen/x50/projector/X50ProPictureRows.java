@@ -186,7 +186,7 @@ final class X50ProPictureRows extends X50Rows {
     }
 
     /** The resets (picture.reset this mode, picture.reset_all after the stock question), or null for another action. */
-    Result run(FeatureId action) throws Exception {
+    @Override Result run(FeatureId action) throws Exception {
         if (FeatureId.PICTURE_RESET != action && FeatureId.PICTURE_RESET_ALL != action) return null;
         if (!has(action)) return Result.refused(R_UNAVAILABLE, readNow());
         boolean ok = FeatureId.PICTURE_RESET == action ? ProPictureSequences.reset(env.pro) : ProPictureSequences.resetAll(env.pro);

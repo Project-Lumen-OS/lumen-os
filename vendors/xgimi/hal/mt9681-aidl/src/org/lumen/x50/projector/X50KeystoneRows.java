@@ -62,7 +62,7 @@ final class X50KeystoneRows extends X50Rows {
     }
 
     /** Runs Auto keystone now or the keystone reset (HAL thread), or null when it is not one of them. */
-    Result run(FeatureId action) throws Exception {
+    @Override Result run(FeatureId action) throws Exception {
         switch (action) {
             case KEYSTONE_AK_NOW: {
                 int v = Sequences.autoKeystoneIfFree(hal);
