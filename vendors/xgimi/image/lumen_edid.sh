@@ -352,6 +352,8 @@ serve() {
 
 req=$(getprop sys.lumen.edid.req)
 valid "$req" || exit 0
+# this request has its answer: init only looks for a newer one (lumen_edid.rc)
+case "$(getprop sys.lumen.edid.done)" in "$req "*) exit 0 ;; esac
 open_log
 while :; do
   verb=${req%%-*}

@@ -131,6 +131,9 @@ check "stock copies the three EDID files only" '[ "$(run stock-a2)" = "stock-a2 
   && cmp -s "$TV/edid21_freesync_3.bin" "$R/dev/lumen_edid/stock/edid21_freesync_3.bin" \
   && cmp -s "$R/mnt/vendor/xgimiconfig/G0000/tv/edid21_2.bin" "$R/dev/lumen_edid/stock/edid21_2.bin"'
 
+cp "$BLOG" "$W/log.before"
+check "a request that has its answer is not served again" 'LUMEN_EDID_ROOT=$R sh "$SCRIPT" && cmp -s "$BLOG" "$W/log.before"'
+
 N=$R/dev/lumen_edid/new
 S=$R/dev/lumen_edid/stock
 newcopy() { cp "$S/$1" "$N/$1"; }

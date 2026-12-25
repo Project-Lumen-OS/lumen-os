@@ -109,6 +109,12 @@ private val sound: Map<String, String> = mapOf(
             mount none /system/etc/empty_dir /vendor/x bind
         on property:a.b=1
             start gone /system/etc/of/another/image
+        on property:ask=* && property:up=1
+            setprop ask.more 1
+            start once
+        on property:init.svc.once=stopped && property:ask.more=1
+            setprop ask.more 0
+            start once
         service log /system/bin/sh /system/etc/lumen/log.sh
             oom_score_adjust 800
         service drawer /system/bin/drawer
@@ -172,6 +178,9 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("the service once ends by itself", change = with(rc, "log.sh once\n    oneshot", "log.sh once\n    user root"))
         val behind = with(PLAN, "directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/empty_dir\t-\t-\t-\t0\t0\t-\nappend\t-\tetc/init/log.rc\t$ONE/image/more.rc\t-")
         named("$ONE/image/more.rc: the service more has no row in $TABLE", change = behind + ("$ONE/image/more.rc" to "service more /system/bin/more\n"))
+        named("a request in ask is lost when it comes while once ends", change = with(rc, "    setprop ask.more 1\n", ""))
+        named("a request in ask is lost when it comes while once ends", change = with(rc, "init.svc.once=stopped", "init.svc.once=running"))
+        named("init starts once again and again after a request in ask", change = with(rc, "    setprop ask.more 0\n", ""))
         named("the service more has no row in $TABLE", change = with(rc, "service drawer", "service more /system/bin/more\nservice drawer"))
         named("runs \"/system/bin/sh /system/etc/lumen/log.sh watch\", which has no row", "no image has /system/bin/sh /system/etc/lumen/log.sh count any more", change = with(rc, "log.sh count", "log.sh watch"))
         named("$TABLE: no image has gone any more", change = with(TABLE, "short\tonce", "short\tgone\t-\tends\nshort\tonce"))

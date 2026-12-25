@@ -4,8 +4,8 @@
 # family); the script checks the model code as well.
 #
 # The signal panel of org.lumen.projector (system uid) sets sys.lumen.hdmirx.req to a new token; this oneshot asks
-# the MStar receiver once and answers in sys.lumen.hdmirx.done with the info lines in /dev/lumen_hdmirx/info.txt. A request that comes while one runs is not
-# started twice (init: start of a running oneshot does nothing; the app then simply asks again later).
+# the MStar receiver once and answers in sys.lumen.hdmirx.done with the info lines in /dev/lumen_hdmirx/info.txt. A request that comes while one runs is
+# answered by a second run behind it.
 # Labels: the service runs in u:r:su:s0 like every Lumen root helper of these userdebug images (lumen_bootinfo,
 # lumen_dsu_install); sys.lumen.* is system_prop (sys.*); /dev/lumen_hdmirx is labelled by init from the plat file contexts.
 # The image runs permissive, so the app's read of that directory is not refused.
@@ -14,6 +14,12 @@ on boot
     mkdir /dev/lumen_hdmirx 0755 root system
 
 on property:sys.lumen.hdmirx.req=* && property:sys.boot_completed=1
+    setprop sys.lumen.hdmirx.more 1
+    start lumen_hdmirx
+
+# A request that comes while the helper ends is not lost: it leaves a mark, and behind that end init starts the helper once more (lumen_kmod.rc says why)
+on property:init.svc.lumen_hdmirx=stopped && property:sys.lumen.hdmirx.more=1
+    setprop sys.lumen.hdmirx.more 0
     start lumen_hdmirx
 
 service lumen_hdmirx /system/bin/sh /system/etc/lumen/lumen_hdmirx.sh

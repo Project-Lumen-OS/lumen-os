@@ -79,6 +79,11 @@ printf '9002.45 100.00\n' > "$R/proc/uptime"
 ask abc-3
 check "0.95 s later: allowed (Fast pace is 1 s)" '[ "$(done_)" = "abc-3 ok" ]'
 
+printf '9009.00 100.00\n' > "$R/proc/uptime"
+rm -f "$R/was_read"
+run
+check "a request that has its answer is not served again" '[ "$(done_)" = "abc-3 ok" ] && [ ! -f "$R/was_read" ]'
+
 setup help help
 ask def-1
 check "help path: ok" '[ "$(done_)" = "def-1 ok" ]'

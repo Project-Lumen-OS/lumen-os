@@ -8,7 +8,7 @@
 # /dev/lumen_edid/new and sets sys.lumen.edid.req to "VERB-token"; this oneshot copies the stock files out (stock),
 # binds the copies read-only from a tmpfs over the vendor files (bind) or takes every bind away (unbind), and answers
 # in sys.lumen.edid.done. The vendor partition is never written; a reboot drops every bind. A request that comes while
-# the oneshot runs is served by the running script before it exits (init does not start a running oneshot twice). The
+# the oneshot runs is served by the running script, or by a second run behind it. The
 # script keeps its own log in /dev/lumen_edid/log.txt (root:system 0640), which the problem report carries.
 # Labels: u:r:su:s0 like every Lumen root helper of these userdebug images (lumen_hdmirx, lumen_wbtable); sys.lumen.* is
 # system_prop; the image runs permissive.
@@ -19,6 +19,12 @@ on boot
     mkdir /dev/lumen_edid/stock 0750 root system
 
 on property:sys.lumen.edid.req=* && property:sys.boot_completed=1
+    setprop sys.lumen.edid.more 1
+    start lumen_edid
+
+# A request that comes while the helper ends is not lost: it leaves a mark, and behind that end init starts the helper once more (lumen_kmod.rc says why)
+on property:init.svc.lumen_edid=stopped && property:sys.lumen.edid.more=1
+    setprop sys.lumen.edid.more 0
     start lumen_edid
 
 service lumen_edid /system/bin/sh /system/etc/lumen/lumen_edid.sh

@@ -345,6 +345,14 @@ echo "setprop \$1 \$2" >> "$W/calls"
 EOF
 chmod +x "$B/setprop"
 
+# --- a request that has its answer: init only looked for a newer one (lumen_nodes.rc)
+reset
+request e1 "write /sys/class/lumen_test/level new"
+run
+printf 'old' > "$R/sys/class/lumen_test/level"
+run
+check "a request that has its answer is not served again" "$(node /sys/class/lumen_test/level)" old
+
 # --- the journal keeps its last 200 lines
 reset
 mkdir -p "$R/data/lumen"

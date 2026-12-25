@@ -33,6 +33,11 @@ final class RootLogs {
     /** A manual report waits longer: the user is at the progress screen and the system log is the whole point. */
     static final long MANUAL_TIMEOUT_MS = 90_000;
     static final long POLL_MS = 100;
+    /**
+     * A request that no helper has taken by then is sent again. Images before the helper's mark for it (lumen_report.rc) lose
+     * one that comes while the helper of another request ends, and this app can be newer than its image.
+     */
+    static final long AGAIN_MS = 500;
     private static final int MAX_TOKEN = 24;
 
     enum Answer {
@@ -98,11 +103,15 @@ final class RootLogs {
         } catch (RuntimeException e) {
             return Answer.NONE;
         }
-        long end = clock.now() + timeoutMs;
+        long end = clock.now() + timeoutMs, again = clock.now() + AGAIN_MS;
         while (true) {
             Answer a = parse(p.get(PROP_DONE), token);
             if (a != null) return a;
             if (clock.now() >= end) return Answer.TIMEOUT;
+            if (clock.now() >= again) {
+                if ("stopped".equals(p.get(PROP_SVC))) p.set(PROP_REQ, token);
+                again += AGAIN_MS;
+            }
             if (!clock.sleep(POLL_MS)) return Answer.CANCELED;
         }
     }

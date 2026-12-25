@@ -164,6 +164,10 @@ printf '9011.60 100.00\n' > "$R/proc/uptime"
 ask b-3
 check "10.1 s later: ok" '[ "$(done_)" = "b-3 ok" ]'
 
+: > "$R/answers"
+run
+check "a request that has its answer is not served again" '[ ! -s "$R/answers" ]'
+
 # ---------------------------------------------------------------- refusals
 setup off
 printf off > "$R/props/ro.lumen.report.url"

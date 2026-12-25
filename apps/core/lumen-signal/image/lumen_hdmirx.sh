@@ -48,6 +48,8 @@ KEEP='^-+ +Mstar HDMI (IP|port)[0-9] Info|^Signal invalid|^Active HDMI Port [0-9
 req=$(getprop sys.lumen.hdmirx.req)
 case "$req" in ''|*[!0-9a-z-]*) exit 0 ;; esac
 [ "${#req}" -le 24 ] || exit 0
+# this request has its answer: init only looks for a newer one (lumen_hdmirx.rc)
+case "$(getprop sys.lumen.hdmirx.done)" in "$req "*) exit 0 ;; esac
 
 answer() {
   setprop sys.lumen.hdmirx.done "$req $1"

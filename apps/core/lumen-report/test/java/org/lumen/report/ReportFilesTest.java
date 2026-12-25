@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.report;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.io.File;
@@ -39,7 +40,7 @@ final class ReportFilesTest {
     }
 
     /** Properties of a fake image: the helper answers {@code answer} for the token it was asked after {@code delay} polls. */
-    private static final class FakeProps implements RootLogs.Props {
+    private static class FakeProps implements RootLogs.Props {
         final java.util.Map<String, String> v = new java.util.HashMap<>();
         final List<String> sets = new ArrayList<>();
         String answer;
@@ -71,6 +72,29 @@ final class ReportFilesTest {
             t += ms;
             return ++sleeps < (cancelAfter < 0 ? 100_000 : cancelAfter);
         }
+    }
+
+    /** The helper of an older request ends just then: init starts no second one, and nobody has heard the new request. */
+    @Test void aRequestThatNoHelperTookIsSentAgain() {
+        String req = RootLogs.PROP_REQ + "=r-1";
+        FakeProps p = new FakeProps() {
+            @Override public void set(String k, String val) {
+                super.set(k, val);
+                if (sets.size() == 2) v.put(RootLogs.PROP_DONE, val + " ok");
+            }
+        };
+        p.v.put(RootLogs.PROP_SVC, "stopped");
+        FakeClock c = new FakeClock();
+        assertThat(RootLogs.request(p, c, "r-1", 30_000)).isEqualTo(RootLogs.Answer.OK);
+        assertThat(p.sets).containsExactly(req, req);
+        assertThat(c.t).isEqualTo(500);
+    }
+
+    @Test void aRequestWaitsForAHelperThatRuns() {
+        FakeProps p = new FakeProps();
+        p.v.put(RootLogs.PROP_SVC, "running");
+        assertThat(RootLogs.request(p, new FakeClock(), "r-1", 30_000)).isEqualTo(RootLogs.Answer.TIMEOUT);
+        assertThat(p.sets).containsExactly(RootLogs.PROP_REQ + "=r-1");
     }
 
     @Test void theZip() throws Exception {

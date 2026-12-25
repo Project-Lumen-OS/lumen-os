@@ -845,6 +845,8 @@ lk_drain() {
 
 req=$(getprop sys.lumen.report.req)
 valid "$req" || exit 0
+# this request has its answer: init only looks for a newer one (lumen_report.rc)
+case "$(getprop sys.lumen.report.done)" in "$req "*) exit 0 ;; esac
 while :; do
   serve
   next=$(getprop sys.lumen.report.req)

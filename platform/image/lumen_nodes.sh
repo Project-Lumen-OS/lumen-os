@@ -161,7 +161,9 @@ RR=
 [ -n "$R" ] && RR=$(readlink -f "$R")
 mkdir -p "$TMPD" 2>/dev/null
 req=$(getprop sys.lumen.nodes.req)
-# a request that came while this one ran is served too (init does not start a running oneshot twice)
+# this request has its answer: init only looks for a newer one (lumen_nodes.rc)
+case "$(getprop sys.lumen.nodes.done)" in "$req "*) exit 0 ;; esac
+# a request that came while this one ran is served at once
 served=0
 while valid_req "$req" && [ "$served" -lt 4 ]; do
   serve

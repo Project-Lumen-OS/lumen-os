@@ -6,8 +6,7 @@
 # lumen_hdmirx.rc); this oneshot collects the system log, the crash buffer, the kernel log and three dumpsys summaries,
 # scrubbed and size-capped, into /dev/lumen_report (readable only by root and the report app's group), answers in
 # sys.lumen.report.done and removes the files once the app set sys.lumen.report.ack to the token (or after 60 s).
-# A request that comes while one runs is served by the running script before it exits (init does not start a running
-# oneshot twice).
+# A request that comes while one runs is served by the running script, or by a second run behind it.
 # Labels: the service runs in u:r:su:s0 like every Lumen root helper of these userdebug images (lumen_hdmirx,
 # lumen_bootinfo, lumen_dsu_install); sys.lumen.* is system_prop (sys.*); the images run permissive, so the app's read of
 # /dev/lumen_report is not refused.
@@ -38,6 +37,12 @@ on boot
     mkdir /dev/lumen_report 0750 root system
 
 on property:sys.lumen.report.req=* && property:sys.boot_completed=1
+    setprop sys.lumen.report.more 1
+    start lumen_report
+
+# A request that comes while the helper ends is not lost: it leaves a mark, and behind that end init starts the helper once more (lumen_kmod.rc says why)
+on property:init.svc.lumen_report=stopped && property:sys.lumen.report.more=1
+    setprop sys.lumen.report.more 0
     start lumen_report
 
 service lumen_report /system/bin/sh /system/etc/lumen/lumen_report.sh

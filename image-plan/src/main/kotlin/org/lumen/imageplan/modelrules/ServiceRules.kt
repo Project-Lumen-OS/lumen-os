@@ -23,6 +23,46 @@ internal class InitFile(val name: String, text: String) {
 }
 
 /**
+ * What init does with the property actions of one file: a changed property runs every action that waits for it, one after the other, and the start of a [helper] that still runs is ignored.
+ */
+private class InitPlay(init: InitFile, private val helper: String) {
+    private class Action(val needs: Map<String, String>, val commands: List<List<String>>)
+
+    private val actions = init.sections.filter { it.head.startsWith("on ") }.mapNotNull { section -> needs(section)?.let { Action(it, section.lines.map { line -> line.split(' ') }) } }
+    private val properties = HashMap<String, String>()
+    private val changed = ArrayDeque<String>()
+    var starts = 0
+        private set
+    var running = false
+        private set
+
+    fun set(name: String, value: String) { change(name, value); settle() }
+
+    /** The helper has ended, and has not seen what came meanwhile. */
+    fun end() { running = false; set("init.svc.$helper", "stopped") }
+
+    private fun change(name: String, value: String) { properties[name] = value; changed += name }
+
+    private fun settle() {
+        while (changed.isNotEmpty()) {
+            val name = changed.removeFirst()
+            actions.filter { name in it.needs && it.needs.all { (key, wanted) -> if (wanted == "*") !properties[key].isNullOrEmpty() else properties[key] == wanted } }.flatMap { it.commands }.forEach(::run)
+        }
+    }
+
+    private fun run(command: List<String>) {
+        if (command[0] == "setprop" && command.size == 3) change(command[1], command[2])
+        if (command == listOf("start", helper) && !running) { running = true; starts++; change("init.svc.$helper", "running") }
+    }
+
+    companion object {
+        /** The properties that an action waits for, null for one that waits for an event of the boot. */
+        fun needs(section: InitFile.Section): Map<String, String>? = section.head.removePrefix("on ").split("&&").map { it.trim() }.takeIf { all -> all.all { it.startsWith("property:") && '=' in it } }
+            ?.associate { it.removePrefix("property:").substringBefore('=') to it.substringAfter('=') }
+    }
+}
+
+/**
  * The place of every service of an image when the memory gets short. Without an answer of its init file a service stands at -1000, and nothing ever stops it, neither lmkd nor the
  * kernel. A helper that grows there makes the kernel stop the system instead: the awk of the log keeper once held 3 GB, and Bluetooth and the projector app went (a report of an X50
  * Ultra Max). So [TABLE] has a decision for every service and every command that init runs by itself:
@@ -32,6 +72,9 @@ internal class InitFile(val name: String, text: String) {
  * * `short`, it ends by itself, so init must not start it again: it is `oneshot`,
  * * `awaited`, an init file of Android starts it with `exec_start` and waits for its end,
  * * `command`, what stands behind `exec` or `exec_background`. It ends by itself too.
+ *
+ * A `short` service that a property with any value starts (`on property:NAME=*`) answers the requests of an app. Init ignores the start of a oneshot that still runs, so a request that comes
+ * while it ends would be lost: init has to start it once more behind that end, and only once, also when it cannot run.
  */
 internal class ServiceRules(private val files: RuleFiles) {
     private class Decision(val kind: String, val place: String)
@@ -46,7 +89,25 @@ internal class ServiceRules(private val files: RuleFiles) {
 
     fun faults(plan: PlanFile): List<String> {
         val inits = plan.inits.map { InitFile(it, files.need(it)) }
-        return inits.flatMap { init -> init.sections.flatMap { section -> if (section.head.startsWith("service ")) service(init.name, section) else commands(init.name, section) } }
+        return inits.flatMap { init -> init.sections.flatMap { section -> if (section.head.startsWith("service ")) service(init.name, section) else commands(init.name, section) + requests(init, section) } }
+    }
+
+    private fun requests(init: InitFile, section: InitFile.Section): List<String> {
+        val needs = InitPlay.needs(section) ?: return emptyList()
+        return needs.filterValues { it == "*" }.keys.flatMap { request -> section.option("start").map { it[0] }.filter { table[it]?.kind == "short" }.mapNotNull { helper ->
+            val play = InitPlay(init, helper)
+            for ((name, value) in needs) if (name != request) play.set(name, value)
+            play.set(request, "one")
+            play.set(request, "two")
+            play.end()
+            val again = play.starts
+            play.end()
+            when {
+                again != 2 -> "${init.name}: a request in $request is lost when it comes while $helper ends. Init has to start it once more, as lumen_kmod.rc says"
+                play.running -> "${init.name}: init starts $helper again and again after a request in $request"
+                else -> null
+            }
+        } }
     }
 
     private fun service(file: String, section: InitFile.Section): List<String> {

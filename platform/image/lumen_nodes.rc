@@ -17,6 +17,12 @@ on boot
     mkdir /dev/lumen_nodes 0700 root root
 
 on property:sys.lumen.nodes.req=* && property:sys.boot_completed=1
+    setprop sys.lumen.nodes.more 1
+    start lumen_nodes
+
+# A request that comes while the helper ends is not lost: it leaves a mark, and behind that end init starts the helper once more (lumen_kmod.rc says why)
+on property:init.svc.lumen_nodes=stopped && property:sys.lumen.nodes.more=1
+    setprop sys.lumen.nodes.more 0
     start lumen_nodes
 
 service lumen_nodes /system/bin/sh /system/etc/lumen/lumen_nodes.sh

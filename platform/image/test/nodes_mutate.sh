@@ -37,6 +37,7 @@ mut any_signer '    case "$5" in platform|platform:*) ;; *) continue ;; esac' ':
 mut any_owner '    [ "$(stat -c %u "$d/req" 2>/dev/null)" = "$2" ] || continue' ':'
 mut symlinked_request '    [ -f "$d/req" ] && [ ! -L "$d/req" ] && [ ! -L "$d" ] || continue' '    [ -f "$d/req" ] || continue'
 mut any_token '    [ "$(sed -n 1p "$d/req")" = "req $req" ] || continue' ':'
+mut answered_served_again 'case "$(getprop sys.lumen.nodes.done)" in "$req "*) exit 0 ;; esac' ':'
 mut long_token '[ ${#1} -le 40 ]; }' '[ ${#1} -le 41 ]; }'
 # the declared list
 mut no_list '  if ! declared; then' '  if false; then'

@@ -34,6 +34,7 @@ mut() {
 mut model_gate '*" ${model:-none} "*) ;; *) refuse' '*) ;; x) refuse'
 mut capability_gate '[ "$(getprop ro.lumen.cap.edid_bridge)" = yes ] || refuse' 'true || refuse'
 mut req_len '[ "${#1}" -le 32 ]' 'true'
+mut answered_served_again 'case "$(getprop sys.lumen.edid.done)" in "$req "*) exit 0 ;; esac' ':'
 mut stock_while_bound '[ -s "$LIST" ] && { n=$(ls' 'false && { n=$(ls'
 # the gate of a bind
 mut name_gate 'edid_name "$name" || refuse "not an EDID file name: $name"' ':'
