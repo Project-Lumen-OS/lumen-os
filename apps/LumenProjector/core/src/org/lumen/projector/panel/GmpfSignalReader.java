@@ -3,9 +3,9 @@ package org.lumen.projector.panel;
 
 import android.util.Log;
 
+import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.PictureNow;
 import org.lumen.projector.Hal;
-import org.lumen.projector.game.GameProfile;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.Gmpf2Base;
 import org.lumen.projector.hal.Gmpf2Client;
@@ -57,7 +57,7 @@ public final class GmpfSignalReader implements SignalReader {
 
     @Override public Set<SignalItem> items() { return ITEMS; }
 
-    @Override public int hdmiPort() { return Math.max(0, GameProfile.activePort()); }
+    @Override public int hdmiPort() { return InputWindow.get().port(); }
 
     @Override public void read(List<SignalItem> items, int port, Consumer<SignalValues> cb) {
         Hal.query((g, g2) -> readOnHal(g, g2, items, port), cb::accept);

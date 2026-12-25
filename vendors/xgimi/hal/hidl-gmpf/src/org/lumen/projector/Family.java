@@ -523,7 +523,7 @@ public final class Family {
      * 3D, as the stock autoKeystone does. "Fit to screen now" has no such rule.
      */
     static boolean keystoneRefused(Context app, GmpfClient g, Gmpf2Client g2) {
-        RefusalReason w = PanelRules.keystone(RuleNotes.readKeystone(app, g, g2));
+        RefusalReason w = PanelRules.keystone(RuleNotes.readKeystone(g, g2));
         if (w == RefusalReason.NONE) return false;
         Log.i("LumenHal", "keystone refused: stock rule " + w);
         RuleNotes.show(app, app.getString(R.string.panel_ak_now), w, false);
