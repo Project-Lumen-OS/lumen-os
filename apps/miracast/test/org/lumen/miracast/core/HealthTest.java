@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.miracast.core;
 
-/** Host checks of the Wi-Fi Direct link rule (P2pHealth) and the status it feeds: sh test/run_core.sh runs them. */
+/** Host checks of the Wi-Fi Direct link rule (P2pHealth) and the status it feeds: sh test/run.sh runs them. */
 public final class HealthTest {
     private static int pass, fail;
     private static final int ERR = P2pHealth.REASON_ERROR, BUSY = P2pHealth.REASON_BUSY;

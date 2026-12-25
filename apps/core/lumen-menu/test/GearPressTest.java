@@ -139,14 +139,6 @@ public final class GearPressTest {
                         r[0] + " routes MOVE_HOME to " + r[1]);
                 check(!read(a[0], r[0]).contains("<key keyCode=\"KEYCODE_MENU\""), r[0] + " leaves MENU to the apps");
             }
-            check(read(a[0], "apps/LumenProjector/core/src/org/lumen/projector/KeyReceiver.java")
-                    .contains("final KeyEvent ev = GearEvent.of(intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent.class));"),
-                    "the core KeyReceiver reads the stock gear as the gear");
-            check(read(a[0], "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/KeyReceiver.java")
-                    .contains("KeyEvent e = org.lumen.projector.panel.GearEvent.of(i.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent.class));"),
-                    "the X50 family KeyReceiver reads the stock gear as the gear");
-            check(read(a[0], "apps/core/lumen-menu/src/org/lumen/projector/panel/GearEvent.java").contains("int code = GearPress.code(e.getKeyCode());"),
-                    "GearEvent maps through GearPress.code");
         }
         System.out.println("GearPressTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);

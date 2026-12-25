@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.miracast.core;
 
-/** Host checks of the Wi-Fi Direct capability rule (P2pCapability): sh test/run_core.sh runs them. */
+/** Host checks of the Wi-Fi Direct capability rule (P2pCapability): sh test/run.sh runs them. */
 public final class CapabilityTest {
     private static int pass, fail;
     private static final long W = P2pCapability.PROOF_WINDOW_MS;

@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Host checks of the Miracast sink core. sh test/run_core.sh; exit code 0 = all passed. */
+/** Host checks of the Miracast sink core. sh test/run.sh; exit code 0 = all passed. */
 public final class CoreTest {
     private static int passed, failed;
 

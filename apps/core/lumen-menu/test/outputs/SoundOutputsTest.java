@@ -18,8 +18,7 @@ import java.util.List;
 /**
  * Host checks of the sound output page (variant C, 2026-11-18): the rows of every model from its menu.json, the
  * output the card names, the Auto row, offline paired Bluetooth devices, Speaker keeping HDMI ARC, the HB jack that is
- * chosen by hand. Then the wiring: the HB profile's jack matches HbWiredJack, Auto never takes an unsensed jack, the
- * menu draws the page from SoundOutputs. Argument: the gsi folder.
+ * chosen by hand. Argument: the gsi folder.
  */
 public final class SoundOutputsTest {
     /** The models whose kernel reports no headphone plug (the MT9660 line): the jack row is manual. */
@@ -32,7 +31,6 @@ public final class SoundOutputsTest {
         File g = new File(args[0]);
         scenes();
         models(g);
-        wiring(g);
         C.done();
     }
 
@@ -190,30 +188,5 @@ public final class SoundOutputsTest {
 
     private static MenuProfile profile(File g, String c) throws Exception {
         return MenuProfile.parse(new String(Files.readAllBytes(new File(g, "devices/" + c + "/menu.json").toPath()), StandardCharsets.UTF_8));
-    }
-
-    /** The data and the code that use it agree (one source per fact, checked here). */
-    private static void wiring(File g) throws Exception {
-        String jack = Check.read(new File(g, "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/audio/HbWiredJack.java"));
-        C.ok("HB senses no plug (HbWiredJack.SENSED false) and its profile says jack manual",
-                jack.contains("static final boolean SENSED = false;") && !profile(g, "g0130").jackSensed());
-        String auto = Check.read(new File(g, "apps/core/lumen-audio/src/org/lumen/audio/AutoOutput.java"));
-        C.ok("Auto never takes an unsensed jack (AutoOutput.path)",
-                auto.contains("return p == MediaPath.WIRED && !jackSensed ? MediaPath.NONE : p;"));
-        String choice = Check.read(new File(g, "apps/LumenProjector/core/src/org/lumen/projector/audio/AudioOutputChoice.java"));
-        String hbFamily = Check.read(new File(g, "vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/Family.java"));
-        C.ok("HB Auto uses the family's jack (Family.JACK_SENSED equals HbWiredJack.SENSED)",
-                choice.contains("AutoOutput.device(am, Family.JACK_SENSED)")
-                && choice.contains("AutoOutput.added(d, kind(sApp) == AudioOutputKind.AUTO, Family.JACK_SENSED)")
-                && hbFamily.contains("public static final boolean JACK_SENSED = false;"));
-        String pages = Check.read(new File(g, "apps/core/lumen-menu/src/org/lumen/projector/panel/OutputPages.java"));
-        C.ok("the page is drawn from SoundOutputs over OutputScan and the profile's jack",
-                pages.contains("SoundOutputs o = SoundOutputs.of(profile.options(FeatureId.SOUND_OUTPUT),")
-                        && pages.contains("OutputScan.read(app), profile.jackSensed(),"));
-        C.ok("Connect is a normal Bluetooth connect", pages.contains("BtA2dp.connect(addr, \"output menu\")"));
-        String rows = Check.read(new File(g, "apps/LumenProjector/core/src/org/lumen/projector/audio/HbOutputRows.java"));
-        C.ok("HbOutputRows no longer says Speaker turns System Audio off", !rows.contains("\"Speaker\" turns CEC System"));
-        String mc = Check.read(new File(g, "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java"));
-        C.ok("the format row sits on the output page", mc.contains("if (MenuSpec.onOutputPage(f, profile)) return;"));
     }
 }

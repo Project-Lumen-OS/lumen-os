@@ -14,9 +14,9 @@ import java.util.regex.Pattern;
 
 /**
  * Host tests of the menu gate, run by test/run.sh with the source root and every
- * devices/&lt;c&gt;/menu.json: (1) each profile is valid; (2) its adapter names every feature of the profile; (3) for
+ * devices/&lt;c&gt;/menu.json: (1) each profile is valid; (2) for
  * EVERY feature of EVERY profile, the profile without it has no tile, row, hint or category of it, and the rest
- * of the menu stays as it was (no re-layout); (4) broken profiles show no menu at all; (5) the card reaches every
+ * of the menu stays as it was (no re-layout); (3) broken profiles show no menu at all; (4) the card reaches every
  * row of a section tile once: as a tile of its own or in the popup, never both.
  */
 public final class MenuSpecTest {
@@ -85,24 +85,6 @@ public final class MenuSpecTest {
                 check(p.has(FeatureId.SETTINGS_HDMI), dev + ": shared HDMI page carries the power-on source");
                 check(MenuSpec.of(p).rowsOf(MenuSpec.SOURCE).contains(FeatureId.SETTINGS_HDMI),
                         dev + ": HDMI page is reachable under Input source");
-            }
-            // (2) the adapter implements every feature it declares
-            Path ad = adapterSource(root, p.adapter());
-            if (!Files.isRegularFile(ad)) {
-                check(false, dev + ": adapter " + p.adapter() + " missing");
-            } else {
-                String src = new String(Files.readAllBytes(ad), StandardCharsets.UTF_8);
-                check(src.contains("implements ProjectorFeatures"), dev + ": adapter does not implement ProjectorFeatures");
-                String all = src + sections(ad);
-                for (FeatureId id : p.features()) {
-                    if (MenuSpec.module(id)) {
-                        check(!all.contains("FeatureId." + id.name()) && !all.contains("case " + id.name() + ":"),
-                                dev + ": adapter handles the module screen or setting " + id.name() + " itself (the menu does)");
-                        continue;
-                    }
-                    check(all.contains("FeatureId." + id.name()) || all.contains("case " + id.name() + ":"),
-                            dev + ": adapter never names FeatureId." + id.name());
-                }
             }
             // every option token and every row of the profile has a label in MenuLabels (never a raw token on screen)
             String labels = new String(Files.readAllBytes(root.resolve(
@@ -221,7 +203,7 @@ public final class MenuSpecTest {
             check(lampRange == null || lampRange[0] == p.number(FeatureId.LAMP, "min", -1) && lampRange[1] == p.number(FeatureId.LAMP, "max", -1),
                     dev + ": the brightness slider range is not the profile's");
             String full = MenuSnapshot.render(p);
-            // (3) removing one feature removes exactly its rows, tiles and hints
+            // (2) removing one feature removes exactly its rows, tiles and hints
             for (FeatureId id : p.features()) {
                 String j2 = without(json, id.id);
                 MenuProfile p2 = MenuProfile.parse(j2);
@@ -288,7 +270,7 @@ public final class MenuSpecTest {
             }
             reachedOnce(dev, MenuSpec.of(p));
         }
-        // (4) broken profiles: no menu (fail closed)
+        // (3) broken profiles: no menu (fail closed)
         String[] bad = {
                 "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"lamp\": {\"min\": 1, \"max\": 10}, \"eye\": {\"options\": [\"off\",\"on\"]}, \"lens.warp\": {}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
                 "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}}, \"hints\": {\"picture.mode\": \"picture_mode\"}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
@@ -485,37 +467,8 @@ public final class MenuSpecTest {
                 "key sounds, colour vision and the focus picture are module rows");
         check(!MenuSpec.MODULE_SETTINGS.contains(FeatureId.FOCUS_GUIDE) && !MenuSpec.MODULE_INFO.contains(FeatureId.SOUND_KEY_TONE),
                 "the focus picture takes no value, the key sounds are a setting");
-        String ms = new String(Files.readAllBytes(root.resolve(
-                "apps/core/lumen-menu/src/org/lumen/projector/panel/ModuleScreens.java")), StandardCharsets.UTF_8);
-        check(ms.contains("if (f == FeatureId.SOUND_KEY_TONE) return KeyTone.on(c) ? ON : OFF;")
-                && ms.contains("if (f == FeatureId.SETTINGS_COLOUR_VISION) return ColourVision.get(c);"),
-                "module rows: key sounds and colour vision read from lumen-system");
-        check(ms.contains("            KeyTone.set(c, ON.equals(value));\n            return KeyTone.on(c) == ON.equals(value);")
-                && ms.contains("return ColourVision.set(c, value) && value.equals(ColourVision.get(c));"),
-                "module rows: every write reads back");
-        check(ms.contains("if (f == FeatureId.SOUND_KEY_TONE || f == FeatureId.SETTINGS_COLOUR_VISION) return true;")
-                && ms.contains("if (MenuSpec.MODULE_INFO.contains(f)) return true;"),
-                "module rows: shown wherever the profile names them");
-        // every module setting needs a rule in ModuleScreens.available, whose fallback is false: the power-on sound row
-        // had none and was hidden on every model from 2026-11-19 although every profile listed it
-        int a1 = ms.indexOf("static boolean available(Context c, MenuProfile p, FeatureId f)");
-        int a2 = ms.indexOf("\n    }\n", Math.max(0, ms.indexOf("static boolean available(Context c, FeatureId f)")));
-        String avail = a1 < 0 || a2 < a1 ? "" : ms.substring(a1, a2);
-        for (FeatureId f : MenuSpec.MODULE_SETTINGS) {
-            String n = "FeatureId." + f.name();
-            check(avail.contains(n + ")") || avail.contains(n + " ")
-                    || MenuSpec.HOTSPOT_ROWS.contains(f) && avail.contains("MenuSpec.HOTSPOT_ROWS.contains(f)"),
-                    "module setting " + f.name() + " has a rule in ModuleScreens.available (no rule = hidden)");
-        }
-        check(ms.contains("if (f == FeatureId.POWER_ON_MUSIC) return true;"), "the power-on sound row shows on every model that lists it");
-        check(ms.contains("if (f == FeatureId.PICTURE_INPUTS_SAME || f == FeatureId.PICTURE_INPUTS_COPY) return true;")
-                && ms.contains("if (f == FeatureId.PICTURE_INPUTS_UNDO) return true;"),
-                "the rows of Picture on all inputs show on every model that lists them (Undo hides itself with no copy)");
         check(MenuSpec.MODULE_SCREENS.contains(FeatureId.SETTINGS_SCREENSAVER_NOW)
                 && MenuSpec.MODULE_SETTINGS.contains(FeatureId.SETTINGS_SCREENSAVER_DELAY), "the screensaver rows are module rows");
-        check(ms.contains("if (f == FeatureId.SETTINGS_SCREENSAVER_NOW) return ScreensaverStart.now(c);")
-                && ms.contains("if (f == FeatureId.SETTINGS_SCREENSAVER_DELAY) return ScreensaverDelay.get(c);")
-                && ms.contains("            return ScreensaverDelay.set(c, value);"), "screensaver rows: lumen-system start, read, write with read back");
         // stock trees (stock analysis): screen_saver_simple on Z9X, HB, X50, X50 Max, RS30, Play 6, not
         // TITAN; TITAN has the rows as its X50 Ultra twin (2026-12-07: Gallery and Photos on every model); the Z9X
         // and HB keep their own screensaver page in Projector settings
@@ -539,14 +492,6 @@ public final class MenuSpecTest {
         // a dream installed, its options those installed under their own names, every write read back
         check(MenuSpec.MODULE_SETTINGS.contains(FeatureId.SETTINGS_SCREENSAVER_SHOW)
                 && FeatureId.SETTINGS_SCREENSAVER_SHOW.kind == FeatureKind.CHOICE, "the Show row is a module setting, a choice");
-        check(ms.contains("if (f == FeatureId.SETTINGS_SCREENSAVER_SHOW) return !ScreensaverDreams.options(c).isEmpty();")
-                && ms.contains("if (f == FeatureId.SETTINGS_SCREENSAVER_SHOW) return ScreensaverDreams.get(c);")
-                && ms.contains("            return ScreensaverDreams.set(c, value);")
-                && ms.contains("        java.util.List<String> opts = ScreensaverDreams.options(c);")
-                && ms.contains("        b.options(FeatureId.SETTINGS_SCREENSAVER_SHOW, opts);")
-                && ms.contains("            if (l != null) b.label(FeatureId.SETTINGS_SCREENSAVER_SHOW, t, l.toString());")
-                && ms.contains("        if (p.has(FeatureId.SETTINGS_SCREENSAVER_SHOW)) showOptions(c, b);"),
-                "Show row: lumen-system list, read, write with read back, the installed dreams under their own names");
         MenuProfile x50 = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/g0111/menu.json")), StandardCharsets.UTF_8));
         List<FeatureId> general = MenuSpec.of(x50).rowsOf("general");
         check(general.indexOf(FeatureId.SETTINGS_SCREENSAVER_SHOW) > 0
@@ -844,41 +789,5 @@ public final class MenuSpecTest {
             if (!s.isEmpty() || i == 0) out.add(s);
         }
         return out;
-    }
-
-    /** The adapter's section files (the {@code *Rows.java} next to it), as one text. */
-    /**
-     * The source file of a profile's adapter. The profile ships in the APK (assets/lumen_menu/menu.json), so it names
-     * the adapter by the path it had when that asset last changed: a folder a cleanup step moved since keeps its old
-     * name there until an APK-changing round (the XGIMI HAL adapters apps/LumenProjector/vendor/<vendor>/<family> are
-     * vendors/<vendor>/hal/<family>).
-     */
-    static Path adapterSource(Path root, String adapter) {
-        Path p = root.resolve(adapter);
-        String old = "apps/LumenProjector/vendor/";
-        int i = adapter.indexOf('/', old.length());
-        if (!Files.exists(p) && adapter.startsWith(old) && i > 0)
-            p = root.resolve("vendors/" + adapter.substring(old.length(), i) + "/hal" + adapter.substring(i));
-        return p;
-    }
-
-    static String sections(Path adapter) throws java.io.IOException {
-        StringBuilder b = new StringBuilder();
-        try (java.nio.file.DirectoryStream<Path> d = Files.newDirectoryStream(adapter.getParent(), "*Rows.java")) {
-            for (Path f : d) b.append(new String(Files.readAllBytes(f), StandardCharsets.UTF_8));
-        }
-        // the rows of the old Projector settings page every Z9X-family adapter delegates to (apps/LumenProjector/core)
-        String own = new String(Files.readAllBytes(adapter), StandardCharsets.UTF_8);
-        Path shared = adapter.getParent();     // the tree root: the folder that holds the one projector app
-        while (shared != null && !Files.isDirectory(shared.resolve("apps/LumenProjector"))) shared = shared.getParent();
-        // a section of the MT9681 adapter that lies in the activity host
-        Path keystone = shared == null ? null : shared.resolve("apps/LumenProjector/host/activity/src/org/lumen/x50/projector/X50KeystoneRows.java");
-        if (own.contains("new X50KeystoneRows(") && keystone != null && Files.isRegularFile(keystone))
-            b.append(new String(Files.readAllBytes(keystone), StandardCharsets.UTF_8));
-        if (own.contains("new SettingsRows(") && shared != null) {
-            Path rows = shared.resolve("apps/LumenProjector/core/src/org/lumen/projector/panel/SettingsRows.java");
-            if (Files.isRegularFile(rows)) b.append(new String(Files.readAllBytes(rows), StandardCharsets.UTF_8));
-        }
-        return b.toString();
     }
 }

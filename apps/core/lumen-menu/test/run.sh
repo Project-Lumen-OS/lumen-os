@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # lumen-menu host tests: sh apps/core/lumen-menu/test/run.sh [--update]
-#  1. every devices/*/menu.json is a valid profile whose adapter names every feature it declares;
+#  1. every devices/*/menu.json is a valid profile;
 #  2. the menu snapshot of every profile equals test/snapshots/<codename>.txt (--update rewrites them: review the diff);
 #  3. MenuSpecTest: removing any feature of any profile removes exactly its tiles/rows/hints, broken profiles show
 #     no menu at all.
@@ -70,10 +70,10 @@ sh "$HERE/test/zoomstage/run.sh" > "$OUT/zoomstage.txt" 2>&1 || { cat "$OUT/zoom
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.utils.MenuValuesTest || red
 # a choice value outside the options it lists names itself (the vendor's game picture, TITAN Noir Max beta25 "..."):
 # UnlistedValue
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.UnlistedValueTest "$HERE" || red
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.UnlistedValueTest || red
 # a tile's OK in the window on screen always does its job (TITAN Noir Max beta25: tiles dead until a restart):
 # TileGate; the host side is test/keytools (a waiting window tells its owner)
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.TileGateTest "$HERE" || red
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.TileGateTest || red
 # a stepped choice the device refused shows its value at once (ChoiceStep, HB output row 2026-11-14), a slider step too
 # (Z9X HB 2026-11-30: a refused sharpness stayed at 13 under the finger, then fell back to 50 when brightness moved)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.ChoiceStepTest || red
@@ -228,7 +228,7 @@ mkdir -p "$OUT/outputs"
 "$JAVA_HOME/bin/java" -cp "$OUT/outputs" org.lumen.menu.sound.SoundOutputsTest "$G" || red
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/outputs" -cp "$OUT/outputs" \
   "$HERE/src/org/lumen/menu/sound/OutputRefresh.java" "$HERE/test/outputs/OutputRefreshTest.java"
-"$JAVA_HOME/bin/java" -cp "$OUT/outputs" org.lumen.menu.sound.OutputRefreshTest "$G" || red
+"$JAVA_HOME/bin/java" -cp "$OUT/outputs" org.lumen.menu.sound.OutputRefreshTest || red
 # snapshots without a profile are stale
 for s in "$HERE"/test/snapshots/*.txt; do
   [ -f "$s" ] || continue

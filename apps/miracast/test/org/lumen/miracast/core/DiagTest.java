@@ -4,7 +4,7 @@ package org.lumen.miracast.core;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Host checks of the stage diagnostics and the Wi-Fi Direct rules. Run by test/run_core.sh. */
+/** Host checks of the stage diagnostics and the Wi-Fi Direct rules. Run by test/run.sh. */
 public final class DiagTest {
     private static int passed, failed;
 

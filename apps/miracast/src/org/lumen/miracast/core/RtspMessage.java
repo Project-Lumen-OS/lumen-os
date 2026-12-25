@@ -8,7 +8,7 @@ import java.util.Locale;
 
 /**
  * One RTSP/1.0 message (request or response) as used by Wi-Fi Display (WFD 1.0 section 6).
- * Plain Java, no android.* imports: the RTSP/WFD core is tested on the host (test/run_core.sh).
+ * Plain Java, no android.* imports: the RTSP/WFD core is tested on the host (test/run.sh).
  */
 public final class RtspMessage {
     public static final String VERSION = "RTSP/1.0";
