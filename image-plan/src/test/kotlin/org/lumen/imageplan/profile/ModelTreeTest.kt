@@ -240,6 +240,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         // Only the packages of the Projector follow from the models.
         same(made.packages(tree.getValue(PACKAGES)), "key\tapp\tmodel\nHome\tLumenHome\tone001\n" + listOf("live001", "one001", "two001").joinToString("") { "Projector-$it\tLumenProjector\t$it\n" } + "AirPlay\tLumenAirPlay\t-\n")
         same(made.packages(made.all().getValue(PACKAGES)), made.all().getValue(PACKAGES))
+        // Nobody makes an image of a model on hold, so the registry alone has it.
+        val held = tables(edit(LIVE, "LIVE_ONLY", "HOLD"))
+        same(Registry.parse(held.registry()).run { profiles.getValue("live001").decision to planned().map { it.profile.id }.distinct() }, Decision.HOLD to listOf("one001", "two001"))
+        same("live001" in held.layer() || "live001" in held.packages(tree.getValue(PACKAGES)), false)
         // A word that no table takes would be lost without a sound.
         same(tables(edit(LINE, "base = 'arm64'", "base = 'arm64'\nbugdet = '1'\nflag = 'ota'\n'word.NOBODY' = '1'")).problems(), listOf("bugdet", "flag", "word.NOBODY").map { "$LINE: [image] has an unknown key $it" })
         same(tables("devices/none001/model.toml" to tree.getValue("devices/none001/model.toml") + "[release]\ndecision = 'OPEN'\n").problems(), listOf("devices/none001/model.toml: [release] of a model without an image"))

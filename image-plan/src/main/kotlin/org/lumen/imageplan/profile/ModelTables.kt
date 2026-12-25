@@ -5,6 +5,7 @@ import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import kotlin.system.exitProcess
+import org.lumen.imageplan.Decision
 import org.lumen.imageplan.ModelId
 import org.lumen.imageplan.PyText
 import org.lumen.imageplan.Verdict
@@ -23,6 +24,8 @@ internal class ModelTables(private val tree: ModelTree, folders: List<String>, p
     private val excluded = described.filter { it[TreeModel.DEVICE, "image"] == "none" }
     val models: List<TreeModel> = described - excluded.toSet()
     private val policies = models.associateWith(ReleasePolicy::of)
+    /** Those that get an image. The registry alone knows one on hold. */
+    private val built = models.filter { policies.getValue(it).decision != Decision.HOLD }
 
     /** What is wrong with the descriptions themselves. */
     fun problems(): List<String> = Capability.problems(models, read) +
@@ -43,7 +46,7 @@ internal class ModelTables(private val tree: ModelTree, folders: List<String>, p
         val rows = listOf("brand" to (model[TreeModel.DEVICE, "brand"] ?: device("vendor")), "vendor" to device("vendor"), "platform" to device("platform"), "line" to line(model), "family" to model[TreeModel.DEVICE, "family"],
             "abi" to device("abi"), "fs" to device("image_fs"), "hal" to device("hal_family"), "transport" to device("hal_transport"), "slots" to device("slots"), "flow" to device("install_flow"), "engine" to device("ota_engine"),
             "stock" to device("vendor_firmware"), "buildApps" to device("apps"), "testApps" to image(RegistryWord.TEST_APPS), "members" to model.codes.joinToString(" ") { it.lowercase() }, "recipe" to image(RegistryWord.RECIPE),
-            "revision" to policy.revision, "decision" to policy.decision.name, "projector" to image(RegistryWord.PROJECTOR), "versionCode" to image(RegistryWord.VERSION_CODE))
+            "revision" to policy.revision, "decision" to policy.decision.name, "image" to "none".takeIf { policy.decision == Decision.HOLD }, "projector" to image(RegistryWord.PROJECTOR), "versionCode" to image(RegistryWord.VERSION_CODE))
         val candidates = policy.candidates.takeIf { it.isNotEmpty() }?.let { all -> "candidates = [${all.joinToString { "'$it'" }}]\n" }.orEmpty()
         "[model_${model.id}]\n" + rows.filter { it.second != null }.joinToString("") { (key, value) -> "$key = '$value'\n" } + candidates
     }).joinToString("\n")
@@ -61,7 +64,7 @@ internal class ModelTables(private val tree: ModelTree, folders: List<String>, p
     fun starts(): String = NOTE + table(listOf("model", "stock", "source"), policies.values.flatMap { it.starts }.sortedBy { it.code }.map { listOf(it.code.lowercase(), it.stock, it.word) })
 
     /** Its first line is its format, so it has no note. */
-    fun layer(): String = table(listOf(LayerFacts.KIND, LAYER_FORMAT), listOf(LayerFacts.header) + models.flatMap { model ->
+    fun layer(): String = table(listOf(LayerFacts.KIND, LAYER_FORMAT), listOf(LayerFacts.header) + built.flatMap { model ->
         val facts = model.keys(TreeModel.IMAGE).filter { fact(it) != null }
         val (words, others) = facts.partition { it.startsWith(LayerFact.WORD) }
         LayerFact.entries.flatMap { fact ->
@@ -75,7 +78,7 @@ internal class ModelTables(private val tree: ModelTree, folders: List<String>, p
         val rows = now.removeSuffix("\n").split('\n')
         val old = rows.indices.filter { rows[it].split('\t').getOrNull(1) == PROJECTOR }
         val at = old.firstOrNull() ?: rows.size
-        val made = models.filter { PROJECTOR in PyText.words(it.need(TreeModel.DEVICE, "apps")) }.map { "Projector-${it.id}\t$PROJECTOR\t${it.id}" }
+        val made = built.filter { PROJECTOR in PyText.words(it.need(TreeModel.DEVICE, "apps")) }.map { "Projector-${it.id}\t$PROJECTOR\t${it.id}" }
         return (rows.take(at) + made + rows.drop(at).filterIndexed { index, _ -> at + index !in old }).joinToString("\n", postfix = "\n")
     }
 

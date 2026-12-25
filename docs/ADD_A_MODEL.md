@@ -68,6 +68,9 @@ models = 'G0990'
 installer_id = 'rs20x'
 # ... and the other keys of g0063 with the new name
 
+[installer]
+profile = 'g0990'
+
 [release]
 decision = 'OPEN'
 install = [
@@ -78,7 +81,7 @@ install = [
 | key of `[release]` | what it says |
 |---|---|
 | `decision` | `OPEN`, `LIVE_ONLY` (never installed), `OUTSIDE_WAVE` (in no beta), `NEVER_PUBLISHED` or `HOLD` (no image at all) |
-| `install` | one line for each code and each stock version, `CODE STOCK live`, `dry` or `refuse`: may it be installed for good? `dry` is the word for a model that nobody has tried yet: only the check and a dry run. A pair without a line stops the build, and a version that is not named here is refused on the projector. A model with `install_flow = 'live'` has no such lines |
+| `install` | one line for each code and each stock version, `CODE STOCK live`, `dry` or `refuse`: may it be installed for good? `dry` is the word for a model that nobody has tried yet: only the check and a dry run. A pair without a line stops the build, and a version that is not named here is refused on the projector. `profile` in `[installer]` is the name of the model in the installer. A model with `install_flow = 'live'` has neither |
 | `starts` | `CODE STOCK SOURCE` for each stock that Lumen OS Live may start, with one of two sources: `catalog SERIAL, VERSION`, the published catalog that offers it, or `owner DD.MM.YYYY, WHERE IT IS WRITTEN`. It can come later. Until then the image can be built and its beta is closed |
 | `candidates` | `STOCK VERSION DECISION`, a version of a release that may be built. Without it every image is 0.0.0 |
 
