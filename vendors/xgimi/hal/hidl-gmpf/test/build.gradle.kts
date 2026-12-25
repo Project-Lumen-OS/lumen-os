@@ -20,6 +20,7 @@
 //                    MotorControllerTest: the focus motor, also as the Play 6 drives it
 //                    HidlEqualizerTest, audio/PeqProfileTest, panel/PeqPageTest: the equalizer: its writes, its curves, its page
 //                    HidlGuardTest (gmpf/test/vendor SetterGuard): what a setter sends for every number
+//                    LentLightTest: the light that Lumen lowers for a screensaver and before the end of the sleep timer, and gives back
 //                    HidlSensorsTest: the sensors; HidlCornersTest, HidlZoomTest, HidlRotationTest: the calls of the four corners, the zoom and the rotation
 plugins {
     id("lumen.host-test")
