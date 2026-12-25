@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Z9X, the RS 20 and the Z9X HB add: the lamp-only standby and the screensavers -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- The lamp-only standby screen (power.StandbyActivity): opaque black, takes the keys, started
+             only by StandbyController. Own task, never in recents, no animations. -->
+        <activity
+            android:name="org.lumen.projector.power.StandbyActivity"
+            android:directBootAware="false"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.Z9x.Standby"
+            android:taskAffinity="org.lumen.projector.standby"
+            android:launchMode="singleInstance"
+            android:excludeFromRecents="true"
+            android:noHistory="false"
+            android:resizeableActivity="true"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection" />
+        <!-- Our clock screensaver. BIND_DREAM_SERVICE is required by DreamManagerService.validateDream
+             (targetSdk >= 21); exported so system_server can bind it. Runs in the persistent process.
+             Listed in TvSettings > Screen saver as "Clock" next to Backdrop / Colors.
+             No new permission: WRITE_DREAM_STATE / WRITE_SECURE_SETTINGS / WRITE_SETTINGS are held. -->
+        <service
+            android:name="org.lumen.projector.dream.ClockDream"
+            android:directBootAware="false"
+            android:exported="true"
+            android:label="@string/dream_label"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.dream"
+                android:resource="@xml/dream_clock" />
+        </service>
+        <!-- A blank "dream" active while the user has the screensaver off (dream.IdleOwner): it
+             enters the lamp-only standby at once. No DreamService intent-filter, so TvSettings does
+             not list it; DreamManagerService binds it by component (validateDream checks only the
+             BIND_DREAM_SERVICE permission, Lineage 21 DreamManagerService.java:580-593). -->
+        <service
+            android:name="org.lumen.projector.dream.StandbyIdleDream"
+            android:directBootAware="false"
+            android:exported="true"
+            android:permission="android.permission.BIND_DREAM_SERVICE" />
+    </application>
+</manifest>

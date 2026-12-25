@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lumen-remote adds to the manifest of an app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <!-- The pairing of the remote (RemotePairing). BLUETOOTH_SCAN and BLUETOOTH_CONNECT are runtime permissions: the image grants them, and
+        the app grants them to itself if it did not (GRANT_RUNTIME_PERMISSIONS). BLUETOOTH_PRIVILEGED bonds without the consent dialog.
+        BLUETOOTH, a normal one, lets InputDevice.getBluetoothAddress say that the HID input device of a remote is up -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
+    <!-- Remote buttons: the key filter goes on and off in the enabled accessibility services, and a key with a projector action presses the
+        key of this action (KeyActions) -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="android.permission.INJECT_EVENTS" />
+    <!-- the apps that a key can start (the page Remote buttons) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+    <application>
+        <!-- "Remote buttons" (apps/core/lumen-remote keys package, the same screen on every model): give a remote or
+             keyboard key an app. KeyFilterService runs only while a keyboard key has an app or the screen waits for
+             a key (KeyFilter turns it on and off in the enabled accessibility services). -->
+        <activity
+            android:name="org.lumen.remote.keys.KeyBindActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="org.lumen.remote.keybind"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
+        <service
+            android:name="org.lumen.remote.keys.KeyFilterService"
+            android:exported="true"
+            android:label="@string/lumen_remote_keys_title"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/lumen_remote_key_filter" />
+        </service>
+    </application>
+</manifest>

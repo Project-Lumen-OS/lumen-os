@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lumen-report adds to the manifest of an app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The upload, the logs of other processes and DropBox (READ_LOGS with PACKAGE_USAGE_STATS), the exit reasons of other apps (DUMP),
+        the saved Wi-Fi names, read only to take them out of a report, and whether there is a network -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_LOGS" />
+    <uses-permission android:name="android.permission.DUMP" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REAL_GET_TASKS" />
+    <application>
+        <!-- Problem reports (apps/core/lumen-report): the screen of the shared General row, the background scan
+             and send jobs (job ids 0x4c52000N), the boot and DropBox trigger. -->
+        <activity
+            android:name="org.lumen.report.ReportActivity"
+            android:directBootAware="false"
+            android:exported="false"
+            android:label="@string/lumen_report_title"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:launchMode="singleTop"
+            android:configChanges="keyboard|keyboardHidden|navigation" />
+        <service
+            android:name="org.lumen.report.ReportService"
+            android:directBootAware="false"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <receiver
+            android:name="org.lumen.report.ReportBoot"
+            android:directBootAware="false"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.DROPBOX_ENTRY_ADDED" />
+            </intent-filter>
+        </receiver>
+        <!-- Starts the unexpected-stop watch of problem reports at every process start (lumen-report README). -->
+        <provider
+            android:name="org.lumen.report.AliveStart"
+            android:authorities="${applicationId}.alive"
+            android:directBootAware="false"
+            android:exported="false" />
+    </application>
+</manifest>

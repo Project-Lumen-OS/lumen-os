@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the voice assistant adds to a projector app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- It asks the speech recogniser, which wants its caller to hold RECORD_AUDIO. The app grants it to itself at the first press of the
+        mic key (GRANT_RUNTIME_PERMISSIONS) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <application>
+        <!-- The voice key's text field (All settings, General, Voice assistant, VoiceKeyActivity): the menu is an
+             overlay and cannot hold a text field with the keyboard. Not exported, no launcher entry. -->
+        <activity
+            android:name="org.lumen.voice.VoiceKeyActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+    </application>
+</manifest>

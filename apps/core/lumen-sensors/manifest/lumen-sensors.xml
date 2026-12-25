@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lumen-sensors adds to the manifest of an app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver android:name="org.lumen.sensors.SensorReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="org.lumen.projector.action.SENSORS_PANEL" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

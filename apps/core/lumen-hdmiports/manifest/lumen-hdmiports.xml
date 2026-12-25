@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lumen-hdmiports adds to the manifest of an app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Which device is on a port: HdmiControlManager.getConnectedDevices and addHotplugEventListener
+        (signature|privileged|vendorPrivileged) -->
+    <uses-permission android:name="android.permission.HDMI_CEC" />
+</manifest>

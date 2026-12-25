@@ -63,7 +63,7 @@ internal class AppParts(private val checkout: Checkout, images: List<ModelImage>
     /** What the files of a part are for whoever looks at the finished app. */
     private fun items(piece: Piece): List<Item> = piece.files.keys.filterNot { it.startsWith(ManifestParts.PLACE) }.map { item(piece, it) } + declared(piece)
     private fun item(piece: Piece, name: String) = Item(if (name.startsWith("src/")) Kind.CLASS else Kind.RESOURCE, piece.part, name)
-    private fun declared(piece: Piece) = piece.files.filterKeys { it.startsWith(ManifestParts.PLACE) }.values.flatMap { from -> AppManifest(from, checkout.bytes(from)).components.map { Item(Kind.COMPONENT, piece.part, it.type.substringAfterLast('.')) } }
+    private fun declared(piece: Piece) = piece.files.filterKeys { it.startsWith(ManifestParts.PLACE) }.values.flatMap { from -> AppManifest(from, checkout.bytes(from)).components.map { Item(Kind.COMPONENT, piece.part, it.type) } }
 
     override fun needs(image: ModelImage): Map<Item, String> = image.packages.flatMap { tree ->
         val recipe = recipe(tree, image)
@@ -88,7 +88,9 @@ internal class AppParts(private val checkout: Checkout, images: List<ModelImage>
             val own = byOrigin[file.origin.substringBefore(" with ")] ?: byBytes[file.sha256]
             own?.let { (piece, first) -> item(piece, first) to Found("${file.origin} as $name in ${tree.key}", file.size) }
         }
-        val types = AppManifest(tree.key, tree.manifest.encodeToByteArray()).components.mapNotNull { own -> components[own.type.substringAfterLast('.')]?.let { it to Found("the manifest of ${tree.key}", 0) } }
+        // A fragment names a class of the package of its app by a dot, and any other one in full.
+        val manifest = AppManifest(tree.key, tree.manifest.encodeToByteArray())
+        val types = manifest.components.mapNotNull { own -> (components[own.type] ?: components[own.type.removePrefix(manifest.owner)])?.let { it to Found("the manifest of ${tree.key}", 0) } }
         files + types
     }.toMap()
 

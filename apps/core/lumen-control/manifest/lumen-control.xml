@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lumen-control adds to the manifest of an app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The stock XGIMI phone remote: its LAN sockets, and the keys without a scancode of the vendor's keypad, which go in as Android key
+        codes. The hashed id that the phone sees takes READ_PRIVILEGED_PHONE_STATE (Build.getSerial) too. The app asks for that by itself,
+        because one that runs as the system needs none -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.INJECT_EVENTS" />
+</manifest>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lumen-audio adds to the manifest of an app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The choice of the output, SPDIF off, the parameters of the vendor's audio HAL, and which device the media plays on:
+        getDevicesForAttributes and its listener need MODIFY_AUDIO_ROUTING or QUERY_AUDIO_STATE (signature) -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.QUERY_AUDIO_STATE" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
+</manifest>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the part device-state adds -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- What Lumen Home asks about the projector (ProjectorBridge): the battery and the tiles that it does not offer. Read only, no HAL
+            call, so no permission -->
+        <provider
+            android:name="org.lumen.projector.device.DeviceStateProvider"
+            android:authorities="org.lumen.projector.device"
+            android:directBootAware="false"
+            android:exported="true" />
+    </application>
+</manifest>

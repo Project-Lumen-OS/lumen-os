@@ -121,15 +121,15 @@ private val cases = linkedMapOf<String, IsolationLab.() -> Unit>(
     },
     "menu" to {
         // The menu of the model decides, whatever the recipe says.
-        named(foreign("m1", "the class $ZOOM (zoom)", HOST), foreign("m1", "the resource $TEXTS (zoom)", HOST), foreign("m1", "the component ZoomActivity (zoom)", "the manifest of P-m1")) {
+        named(foreign("m1", "the class $ZOOM (zoom)", HOST), foreign("m1", "the resource $TEXTS (zoom)", HOST), foreign("m1", "the component .ZoomActivity (zoom)", "the manifest of P-m1")) {
             write("devices/m1/menu.json", """{"features": {"eye": {}}, "game_menu": {"enabled": true}}""")
         }
         named(foreign("m1", "the resource $PAD (game-menu)", "$GAME/$PAD")) { write("devices/m1/menu.json", """{"features": {"zoom": {}}, "game_menu": {"enabled": false}}""") }
-        named(missing("m2", "the class $ZOOM (zoom)"), missing("m2", "the resource $TEXTS (zoom)"), missing("m2", "the component ZoomActivity (zoom)")) { write("devices/m2/menu.json", """{"features": {"zoom": {}}}""") }
+        named(missing("m2", "the class $ZOOM (zoom)"), missing("m2", "the resource $TEXTS (zoom)"), missing("m2", "the component .ZoomActivity (zoom)")) { write("devices/m2/menu.json", """{"features": {"zoom": {}}}""") }
     },
     "component" to {
-        named(missing("m1", "the component ZoomActivity (zoom)")) { screen("m1", ".ZoomActivity", ".OtherActivity") }
-        named(foreign("m2", "the component ZoomActivity (zoom)", "the manifest of P-m2") + NOBODY) { screen("m2", "    </application>", "$SCREEN    </application>") }
+        named(missing("m1", "the component .ZoomActivity (zoom)")) { screen("m1", ".ZoomActivity", ".OtherActivity") }
+        named(foreign("m2", "the component .ZoomActivity (zoom)", "the manifest of P-m2") + NOBODY) { screen("m2", "    </application>", "$SCREEN    </application>") }
     },
     "resource" to {
         named(missing("m1", "the resource $TEXTS (zoom)")) { lose("m1", TEXTS) }

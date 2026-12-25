@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lumen-about adds to the manifest of an app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- the catalog of the stock firmware -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application>
+        <!-- Settings > About (apps/core/lumen-about): the rows Model code, XGIMI firmware and Back to the XGIMI system
+             that TvSettings' About page asks for (method rows, read only), and the screen of the last row, which
+             TvSettings opens (so both are exported). -->
+        <provider
+            android:name="org.lumen.about.AboutProvider"
+            android:authorities="org.lumen.about"
+            android:directBootAware="false"
+            android:exported="true" />
+    </application>
+</manifest>

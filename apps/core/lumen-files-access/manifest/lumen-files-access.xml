@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lumen-files-access adds to the manifest of an app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Sets the all files access and overlay app ops of Lumen Play (system API setUidMode) and grants its media read permissions -->
+    <uses-permission android:name="android.permission.MANAGE_APP_OPS_MODES" />
+    <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
+    <application>
+        <!-- All files access and the overlay app op for Lumen Play signed with its release key, on install, update and
+             every process start (apps/core/lumen-files-access README). -->
+        <provider
+            android:name="org.lumen.filesaccess.FilesAccessStart"
+            android:authorities="${applicationId}.filesaccess"
+            android:directBootAware="false"
+            android:exported="false" />
+    </application>
+</manifest>

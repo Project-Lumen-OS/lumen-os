@@ -1,6 +1,8 @@
 # What the projector app of every XGIMI model has beside the shared modules. {device}/NAME is the file of the model, or of the nearest of its families
 # that has one.
 include   apps/LumenProjector/app.modules
+# what the manifest of every XGIMI projector app says
+base      vendors/xgimi/app/projector
 # the input on the video window and what follows it
 module    lumen-hdmi
 # the voice assistant: the mic key, the capsule, its commands and its rows of the menu

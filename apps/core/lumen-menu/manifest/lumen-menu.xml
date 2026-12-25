@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lumen-menu adds to the manifest of an app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The Parental controls page: Lumen Home's parental state (ParentalProvider) -->
+    <uses-permission android:name="org.lumen.parental.permission.SETTINGS" />
+    <!-- The Network popup's hotspot (lumen-system Hotspot, all signature level): start and stop Android's hotspot, read and write its name
+        and password, its state and the name of the Wi-Fi network -->
+    <uses-permission android:name="android.permission.TETHER_PRIVILEGED" />
+    <uses-permission android:name="android.permission.OVERRIDE_WIFI_CONFIG" />
+    <uses-permission android:name="android.permission.NETWORK_SETTINGS" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <application>
+        <!-- The place under a screen of another app the menu opens (apps/core/lumen-menu ScreenReturnActivity: an
+             Android settings page): BACK there brings the menu page back. Shows nothing, keeps its own task and every
+             configuration change (a new system language). -->
+        <activity
+            android:name="org.lumen.projector.ui.ScreenReturnActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity="org.lumen.projector.screenreturn"
+            android:configChanges="locale|layoutDirection|fontScale|density|uiMode|keyboard|keyboardHidden|navigation|screenLayout|screenSize|smallestScreenSize|orientation"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
+        <!-- The menu's text edit screen (apps/core/lumen-menu TextEditActivity: the hotspot name and password): a tool
+             screen over the menu, typed with Lumen Keyboard. -->
+        <activity
+            android:name="org.lumen.projector.panel.TextEditActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="org.lumen.projector.textedit"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustNothing"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
+    </application>
+</manifest>

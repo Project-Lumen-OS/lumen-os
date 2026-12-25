@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the part update-state adds: the updater says that an update is at work, or waits for the projector to be turned off -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name="org.lumen.projector.power.OtaStateReceiver"
+            android:directBootAware="false"
+            android:exported="true"
+            android:permission="org.lumen.projector.permission.OTA_STATE">
+            <intent-filter>
+                <action android:name="org.lumen.projector.action.OTA_STATE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

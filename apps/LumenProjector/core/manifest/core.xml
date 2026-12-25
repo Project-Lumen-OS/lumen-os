@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every projector app declares, whoever made the projector. All of it waits for the unlock, also in an app that is direct boot aware
+     -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- What the other Lumen apps ask of the projector app, whichever it is. Only one app of an image may define a permission. SHOW_SOURCE
+        and NOTIFY: the HDMI app wants the next source, or its message on the shared card. SHOW_PANEL: a tile of Lumen Home, the Store or a
+        key opens a place of the menu. SET_LAUNCHER: Lumen Home switches the home screen. SETUP_BRIDGE: Lumen Setup and Lumen Home.
+        STANDBY_STATE: whether the lamp-only standby is on. OTA_STATE: the updater is at work -->
+    <permission
+        android:name="org.lumen.projector.permission.SHOW_SOURCE"
+        android:protectionLevel="signature" />
+    <permission
+        android:name="org.lumen.projector.permission.NOTIFY"
+        android:protectionLevel="signature" />
+    <permission
+        android:name="org.lumen.projector.permission.SHOW_PANEL"
+        android:protectionLevel="signature" />
+    <permission
+        android:name="org.lumen.projector.permission.SET_LAUNCHER"
+        android:protectionLevel="signature" />
+    <permission
+        android:name="org.lumen.projector.permission.SETUP_BRIDGE"
+        android:protectionLevel="signature" />
+    <permission
+        android:name="org.lumen.projector.permission.STANDBY_STATE"
+        android:protectionLevel="signature" />
+    <permission
+        android:name="org.lumen.projector.permission.OTA_STATE"
+        android:protectionLevel="signature" />
+    <!-- Lumen Home's voice search on the mic key (HomeSearch) -->
+    <uses-permission android:name="org.lumen.home.permission.MIC" />
+    <!-- starts out of the key receiver, and the boot -->
+    <uses-permission android:name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <application>
+        <!-- Lumen OS 1.0: Recent apps on long-press HOME (speed spec 6). The ASSIST target of the
+             ASSISTANT role (invocation_type 5 = long-press HOME shows Recents; any other assist forwards
+             to Lumen Home search). Translucent (the app just left stays visible for its thumbnail), own
+             task, never in recents, no history, no relaunch on config changes. -->
+        <activity
+            android:name="org.lumen.projector.recents.RecentsActivity"
+            android:directBootAware="false"
+            android:exported="true"
+            android:label="@string/recents_title"
+            android:theme="@style/Theme.Z9x.Recents"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:resizeableActivity="true"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <!-- Lumen OS 1.0: home screen switch (Lumen Home Customize), projector shortcut tiles, updater state. -->
+        <receiver
+            android:name="org.lumen.projector.home.LauncherRequestReceiver"
+            android:directBootAware="false"
+            android:exported="true"
+            android:permission="org.lumen.projector.permission.SET_LAUNCHER">
+            <intent-filter>
+                <action android:name="org.lumen.projector.action.SET_LAUNCHER" />
+            </intent-filter>
+        </receiver>
+        <!-- Shared notification card on request of org.lumen.tvinput (signature permission). -->
+        <receiver
+            android:name="org.lumen.projector.ui.NotifyRequestReceiver"
+            android:directBootAware="false"
+            android:exported="true"
+            android:permission="org.lumen.projector.permission.NOTIFY">
+            <intent-filter>
+                <action android:name="org.lumen.projector.action.NOTIFY" />
+            </intent-filter>
+        </receiver>
+        <!-- v6.5 review: "is the lamp-only standby active?" for org.lumen.tvinput (call() only, method
+             standby_state; the signature permission STANDBY_STATE is checked in call()). -->
+        <provider
+            android:name="org.lumen.projector.power.StandbyStateProvider"
+            android:directBootAware="false"
+            android:authorities="org.lumen.projector.standbystate"
+            android:exported="true"
+            android:permission="org.lumen.projector.permission.STANDBY_STATE" />
+    </application>
+</manifest>

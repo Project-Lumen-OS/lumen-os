@@ -30,8 +30,6 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
         val notes = mutableListOf<String>()
         private val given = sortedMapOf<String, Taken>()
         private val skips = recipe.skips.map(::Pattern)
-        /** Each module with the line that takes it. */
-        private val modules = mutableListOf<Pair<String, AppModule>>()
         /** The module of each file that one has given. */
         private val closed = mutableMapOf<String, String>()
         private val features = mutableSetOf<String>()
@@ -50,20 +48,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
             shown()
             val all = joined((given + top).toSortedMap()).filterKeys(::isProduct)
             if (problems.isEmpty() && MANIFEST !in all) problems += "${recipe.path}: the app has no $MANIFEST"
-            val asked = all[MANIFEST]?.let { manifest -> permission.findAll(manifest.bytes.decodeToString()).map { it.groupValues[1] }.toSet() }.orEmpty()
-            if (problems.isEmpty()) for ((at, module) in modules) for (needed in module.permissions - asked) problems += "$at: the module ${module.name} does nothing without the permission $needed, and $MANIFEST does not ask for it"
-            if (problems.isEmpty() && modules.any { (_, module) -> module.components.isNotEmpty() }) all[MANIFEST]?.let { declared(AppManifest(MANIFEST, it.bytes)) }
             return all
-        }
-
-        /** A component of a module that the manifest does not have is never started, and one without its guard may be started by everybody. */
-        private fun declared(manifest: AppManifest) {
-            val there = manifest.components.associateBy { it.type }
-            for ((at, module) in modules) for ((type, guard) in module.components) {
-                val found = there[type]
-                if (found == null) problems += "$at: the module ${module.name} does nothing without $type, and $MANIFEST does not declare it"
-                else if (found.permission != guard) problems += "$at: $MANIFEST guards $type with ${found.permission ?: "no permission"}, and the module ${module.name} needs ${guard ?: "none"}"
-            }
         }
 
         /** Null if [action] was refused. That is a problem of the recipe, and the others are looked for all the same. */
@@ -88,7 +73,6 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
                 }
                 is Part.Module -> {
                     val module = AppModule.read(checkout, part.from)
-                    modules += part.at to module
                     for (needed in module.depends) if (recipe.parts.none { it is Part.Module && it.from.substringAfterLast('/') == needed }) problems += "${part.at}: the module ${module.name} needs $needed, which this recipe does not name"
                     val files = module.files(skips)
                     problems += module.faults(files)
@@ -130,7 +114,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
             }
         }
 
-        /** The files with the manifest that the fragments of the optional parts belong to. */
+        /** The files with the manifest that the fragments of the modules, the parts and the adapters belong to. */
         private fun joined(files: Map<String, Taken>): Map<String, Taken> {
             val fragments = files.filterKeys { it.startsWith(ManifestParts.PLACE) }
             val manifest = files[MANIFEST]
@@ -238,7 +222,6 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
         /** The word of a table of features in front of a row of the menu. */
         const val ROW = "row:"
         private const val MANIFEST = "AndroidManifest.xml"
-        private val permission = Regex("<uses-permission\\s[^>]*android:name=\"android\\.permission\\.([A-Z0-9_]+)\"")
         private val single = setOf(MANIFEST, "R_EXTRA_PACKAGES")
         private val places = listOf("res/", "assets/", "src/", "lib/", "stub/")
         /** The files of each part in a folder of optional parts, by their names in an app. A file beside the parts is for people. */

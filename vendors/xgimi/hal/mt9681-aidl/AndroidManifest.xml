@@ -1,121 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  org.lumen.x50.projector ("Projector"): the gear-key menu of Lumen OS on the XGIMI X50 Ultra (G0111) with the stock
-  focus, keystone (auto, reset, four corners), projection mode, picture, sound and eye-protection functions
-  (README.md: which stock X50 call each row sends), the remote keys, the sleep timer, the Setup bridge, plus the remote
-  pairing of the shared remote module apps/core/lumen-remote (RemotePairing). X50 image only.
-  NOT org.lumen.projector on purpose (Lumen TV input and Setup change behaviour when that package exists, dev-x50.md).
-  t12: android.uid.system, like LumenProjector on the HB: the X50 image's framework and platform set are re-signed with the
-  g0111 platform key (devices/g0111/image/sign_x50_base.py), which also signs this app, so it is a platform app
-  (SELinux system_app; DEVICE_POWER / INJECT_EVENTS for the sleep timer, REAL_GET_TASKS for the eye-protection check,
-  WRITE_SECURE_SETTINGS for the device name, the persist.sys.humandetect.enable write of the stock eye switch and its
-  boot sync to the vendor's switch 62).
-  BLUETOOTH_SCAN / BLUETOOTH_CONNECT stay in /system/product/etc/default-permissions/x50-projector.xml as well.
-  It defines the Setup bridge permission SETUP_BRIDGE (signature; LumenProjector, its definer on the Z9X, is not in this
-  image; only ONE package may define it) and serves org.lumen.projector.setupbridge (Setup's Picture step).
-  The projector HAL is reached only through Gmpf (allow list devices/g0111/research/allowed_lumenprojector.tsv).
--->
+<!-- org.lumen.x50.projector ("Projector") on every projector with the MT9681 chip. Here is only what belongs to this app itself. The rest
+    is in the file manifest/<name>.xml of each module and part, and the build joins them (image-plan/README-apps.md). It keeps its package
+    name, by which older images and the Store know it. It is android.uid.system: the platform key of the image signs it, and as system_app
+    it has DEVICE_POWER and INJECT_EVENTS for the sleep, REAL_GET_TASKS for the window of the eye protection, WRITE_SECURE_SETTINGS for the
+    device name, and persist.sys.humandetect.enable of the stock eye switch. The hardware is reached through Gmpf alone (allow list
+    devices/g0111/research/allowed_lumenprojector.tsv) -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.x50.projector"
     android:sharedUserId="android.uid.system"
     android:versionCode="5"
     android:versionName="0.5">
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
-    <uses-feature android:name="android.software.leanback" android:required="false" />
-    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
-    <permission
-        android:name="org.lumen.projector.permission.SETUP_BRIDGE"
-        android:protectionLevel="signature" />
-    <!-- Problem reports (apps/core/lumen-report, protection levels as in the Lineage 21 source): INTERNET (the
-         upload), READ_LOGS (signature|privileged|development: logcat of other processes and DropBox, with
-         PACKAGE_USAGE_STATS), DUMP (signature|privileged|development: exit reasons of other apps), ACCESS_WIFI_STATE
-         (saved Wi-Fi names, read only to remove them from a report), ACCESS_NETWORK_STATE (send when online). -->
-    <!-- the menu's Parental controls page: Lumen Home's parental state (apps/core/lumen-parental ParentalProvider) -->
-    <uses-permission android:name="org.lumen.parental.permission.SETTINGS" />
-    <uses-permission android:name="android.permission.READ_LOGS" />
-    <uses-permission android:name="android.permission.DUMP" />
-    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
-    <uses-permission android:name="org.lumen.projector.permission.SETUP_BRIDGE" />
-    <!-- Lumen Home's projector contract (apps/home proj/ProjectorBridge, lumen-system ProjectorApp): the signature
-         permissions LumenProjector defines on the Z9X, defined here (no org.lumen.projector
-         in this image). PanelRequestReceiver, SourceReceiver, StandbyStateProvider. -->
-    <permission
-        android:name="org.lumen.projector.permission.SHOW_PANEL"
-        android:protectionLevel="signature" />
-    <permission
-        android:name="org.lumen.projector.permission.SHOW_SOURCE"
-        android:protectionLevel="signature" />
-    <permission
-        android:name="org.lumen.projector.permission.STANDBY_STATE"
-        android:protectionLevel="signature" />
-    <!-- Lumen Home's Customize asks home.LauncherSwitcher to switch the home screen -->
-    <permission
-        android:name="org.lumen.projector.permission.SET_LAUNCHER"
-        android:protectionLevel="signature" />
-    <!-- the updater says when an update is at work (power.OtaStateReceiver): no sleep becomes a power off then -->
-    <permission
-        android:name="org.lumen.projector.permission.OTA_STATE"
-        android:protectionLevel="signature" />
-    <!-- the HDMI app shows its messages on the shared card (ui.NotifyRequestReceiver) -->
-    <permission
-        android:name="org.lumen.projector.permission.NOTIFY"
-        android:protectionLevel="signature" />
-    <uses-permission android:name="org.lumen.home.permission.MIC" />
-    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
-    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED" />
-    <!-- lumen-remote: InputDevice.getBluetoothAddress (InputManagerService enforces BLUETOOTH, a normal permission) tells
-         that a remote's HID input device is up; GRANT_RUNTIME_PERMISSIONS (signature|installer|verifier) lets the module
-         grant SCAN / CONNECT to itself where this app carries the platform key and the default grant did not run -->
-    <uses-permission android:name="android.permission.BLUETOOTH" />
-    <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
-    <!-- the voice assistant (apps/core/lumen-voice) asks the speech recogniser, which needs the caller to hold
-         RECORD_AUDIO; self-granted at the first mic press (GRANT_RUNTIME_PERMISSIONS above) -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- apps/core/lumen-stats: the statistics ping (HTTPS) with the serial (Build.getSerial, signature|privileged) -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- the serial (Build.getSerial) for the statistics and for the hashed id that the phone remote sees -->
     <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
-    <uses-permission android:name="android.permission.REAL_GET_TASKS" />
-    <uses-permission android:name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
-    <uses-permission android:name="android.permission.INJECT_EVENTS" />
-    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
-    <!-- x50-hdmi (stock analysis): sound output (setPreferredDeviceForStrategy, SPDIF off),
-         the audio HAL parameters (digital_output_format, spk_volume, switch_start / switch_end, bluetooth_volume), the
-         media routing read, CEC System Audio / volume control, and org.lumen.tvinput's HDMI ports (X50InputWindow). -->
-    <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
-    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <uses-permission android:name="android.permission.QUERY_AUDIO_STATE" />
-    <uses-permission android:name="android.permission.HDMI_CEC" />
-    <uses-permission android:name="org.lumen.tvinput.permission.HDMI_STATE" />
-    <!-- apps/core/lumen-files-access: sets the all files access and overlay app ops of Lumen Play (system API setUidMode)
-         and grants its media read permissions (GRANT_RUNTIME_PERMISSIONS) -->
-    <uses-permission android:name="android.permission.MANAGE_APP_OPS_MODES" />
-    <!-- the menu's Parental controls page: Lumen Home's parental state (ModuleScreens, ParentalPage), and the launcher
-         apps its Apps in child mode page lists -->
+    <!-- Lumen Setup registers its SETUP_STATE receiver with this permission -->
+    <uses-permission android:name="org.lumen.projector.permission.SETUP_BRIDGE" />
     <queries>
         <provider android:authorities="org.lumen.parental" />
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent>
     </queries>
-
-    <!-- The Network popup's hotspot (apps/core/lumen-system Hotspot, all signature level): start and stop Android's
-         hotspot (TETHER_PRIVILEGED), read and write its name and password (OVERRIDE_WIFI_CONFIG, NETWORK_SETTINGS),
-         its state and the Wi-Fi network's name (ACCESS_WIFI_STATE, CHANGE_WIFI_STATE). -->
-    <uses-permission android:name="android.permission.TETHER_PRIVILEGED" />
-    <uses-permission android:name="android.permission.OVERRIDE_WIFI_CONFIG" />
-    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
-    <uses-permission android:name="android.permission.NETWORK_SETTINGS" />
     <application
         android:name="org.lumen.projector.App"
         android:label="@string/app_name"
@@ -156,40 +58,6 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- The voice key's text field (All settings, General, Voice assistant): the menu cannot hold a text field with
-             the keyboard. Not exported, no launcher entry. -->
-        <activity
-            android:name="org.lumen.voice.VoiceKeyActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-        <!-- Recent apps on the long press of Home, as in the core manifest: the ASSIST target of the ASSISTANT role
-             (invocation_type 5 = the long press; any other assist goes to Lumen Home's search). -->
-        <activity
-            android:name="org.lumen.projector.recents.RecentsActivity"
-            android:exported="true"
-            android:label="@string/recents_title"
-            android:theme="@style/Theme.Z9x.Recents"
-            android:launchMode="singleTask"
-            android:taskAffinity=""
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:resizeableActivity="true"
-            android:screenOrientation="landscape"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection">
-            <intent-filter>
-                <action android:name="android.intent.action.ASSIST" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
-        <receiver
-            android:name="org.lumen.projector.home.LauncherRequestReceiver"
-            android:exported="true"
-            android:permission="org.lumen.projector.permission.SET_LAUNCHER">
-            <intent-filter>
-                <action android:name="org.lumen.projector.action.SET_LAUNCHER" />
-            </intent-filter>
-        </receiver>
         <receiver
             android:name=".KeyReceiver"
             android:exported="true">
@@ -237,160 +105,10 @@
                 <action android:name="org.lumen.projector.action.SHOW_SOURCE" />
             </intent-filter>
         </receiver>
-        <receiver
-            android:name="org.lumen.projector.power.OtaStateReceiver"
-            android:exported="true"
-            android:permission="org.lumen.projector.permission.OTA_STATE">
-            <intent-filter>
-                <action android:name="org.lumen.projector.action.OTA_STATE" />
-            </intent-filter>
-        </receiver>
-        <receiver
-            android:name="org.lumen.projector.ui.NotifyRequestReceiver"
-            android:exported="true"
-            android:permission="org.lumen.projector.permission.NOTIFY">
-            <intent-filter>
-                <action android:name="org.lumen.projector.action.NOTIFY" />
-            </intent-filter>
-        </receiver>
-        <provider
-            android:name="org.lumen.projector.power.StandbyStateProvider"
-            android:authorities="org.lumen.projector.standbystate"
-            android:exported="true"
-            android:permission="org.lumen.projector.permission.STANDBY_STATE" />
-        <!-- The anonymous statistics runs (apps/core/lumen-stats StatsJob): after boot and once a day. -->
+        <!-- The anonymous statistics (lumen-stats StatsJob): after the boot and once a day -->
         <service
             android:name="org.lumen.stats.StatsJob"
             android:exported="true"
             android:permission="android.permission.BIND_JOB_SERVICE" />
-        <!-- Problem reports (apps/core/lumen-report): the screen of the shared General row, the background scan
-             and send jobs (job ids 0x4c52000N), the boot and DropBox trigger. -->
-        <activity
-            android:name="org.lumen.report.ReportActivity"
-            android:directBootAware="false"
-            android:exported="false"
-            android:label="@string/lumen_report_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
-            android:launchMode="singleTop"
-            android:configChanges="keyboard|keyboardHidden|navigation" />
-        <service
-            android:name="org.lumen.report.ReportService"
-            android:directBootAware="false"
-            android:exported="true"
-            android:permission="android.permission.BIND_JOB_SERVICE" />
-        <receiver
-            android:name="org.lumen.report.ReportBoot"
-            android:directBootAware="false"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.DROPBOX_ENTRY_ADDED" />
-            </intent-filter>
-        </receiver>
-        <!-- Starts the unexpected-stop watch of problem reports at every process start (lumen-report README). -->
-        <provider
-            android:name="org.lumen.report.AliveStart"
-            android:authorities="org.lumen.x50.projector.alive"
-            android:directBootAware="false"
-            android:exported="false" />
-        <!-- All files access and the overlay app op for Lumen Play signed with its release key, on install, update and
-             every process start (apps/core/lumen-files-access README). -->
-        <provider
-            android:name="org.lumen.filesaccess.FilesAccessStart"
-            android:authorities="org.lumen.x50.projector.filesaccess"
-            android:directBootAware="false"
-            android:exported="false" />
-        <!-- Settings > About (apps/core/lumen-about): the rows Model code, XGIMI firmware and Back to the XGIMI system
-             that TvSettings' About page asks for (method rows, read only), and the screen of the last row, which
-             TvSettings opens (so both are exported). -->
-        <provider
-            android:name="org.lumen.about.AboutProvider"
-            android:authorities="org.lumen.about"
-            android:directBootAware="false"
-            android:exported="true" />
-        <activity
-            android:name="org.lumen.about.XgimiSystemActivity"
-            android:directBootAware="false"
-            android:exported="true"
-            android:excludeFromRecents="true"
-            android:label="@string/lumen_about_back"
-            android:theme="@android:style/Theme.NoDisplay"
-            android:configChanges="keyboard|keyboardHidden|navigation" />
-        <!-- "Remote buttons" (apps/core/lumen-remote keys package, the same screen on every model): give a remote or
-             keyboard key an app. KeyFilterService runs only while a keyboard key has an app or the screen waits for
-             a key (KeyFilter turns it on and off in the enabled accessibility services). -->
-        <activity
-            android:name="org.lumen.remote.keys.KeyBindActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTask"
-            android:taskAffinity="org.lumen.remote.keybind"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
-        <service
-            android:name="org.lumen.remote.keys.KeyFilterService"
-            android:exported="true"
-            android:label="@string/lumen_remote_keys_title"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/lumen_remote_key_filter" />
-        </service>
-        <!-- the signal panel of every projector (apps/core/lumen-signal): the remote action "signal" (lumen-remote, any
-             key the user gives it) and the For developers page of All settings send this app SIGNAL_PANEL; not exported -->
-        <receiver android:name="org.lumen.signal.SignalReceiver" android:exported="false">
-            <intent-filter>
-                <action android:name="org.lumen.projector.action.SIGNAL_PANEL" />
-            </intent-filter>
-        </receiver>
-        <receiver android:name="org.lumen.sensors.SensorReceiver" android:exported="false">
-            <intent-filter>
-                <action android:name="org.lumen.projector.action.SENSORS_PANEL" />
-            </intent-filter>
-        </receiver>
-        <!-- The place under a screen of another app the menu opens (apps/core/lumen-menu ScreenReturnActivity: an
-             Android settings page): BACK there brings the menu page back. Shows nothing, keeps its own task and every
-             configuration change (a new system language). -->
-        <activity
-            android:name="org.lumen.projector.ui.ScreenReturnActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:taskAffinity="org.lumen.projector.screenreturn"
-            android:configChanges="locale|layoutDirection|fontScale|density|uiMode|keyboard|keyboardHidden|navigation|screenLayout|screenSize|smallestScreenSize|orientation"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
-        <!-- The menu's text edit screen (apps/core/lumen-menu TextEditActivity: the hotspot name and password): a tool
-             screen over the menu, typed with Lumen Keyboard. -->
-        <activity
-            android:name="org.lumen.projector.panel.TextEditActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:taskAffinity="org.lumen.projector.textedit"
-            android:windowSoftInputMode="stateAlwaysVisible|adjustNothing"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
-        <!-- Lumen Core (apps/core/lumen-core): the one door of Lumen Store modules into
-             the projector. Only apps holding org.lumen.permission.CORE call it (this image's platform-signed apps and
-             apps signed by the Lumen module key); the Core checks the permission and the caller's signer on every call. -->
-        <provider
-            android:name="org.lumen.core.android.LumenCoreProvider"
-            android:authorities="org.lumen.core"
-            android:exported="true"
-            android:permission="org.lumen.permission.CORE" />
     </application>
-    <!-- Lumen Core's permissions (apps/core/lumen-core): CORE binds the Core, granted to this image's platform-signed
-         apps (signature) and to apps signed by the Lumen module key (knownSigner, the digests of
-         res/values/lumen_core_certs.xml); MODULE_HOST guards a module's row provider, so only the platform-signed apps
-         (this menu, Lumen Store) read and write module rows. QUERY_ALL_PACKAGES (normal): the Core finds the
-         installed modules (ModuleScan) and calls their row providers. -->
-    <permission
-        android:name="org.lumen.permission.CORE"
-        android:protectionLevel="signature|knownSigner"
-        android:knownCerts="@array/lumen_core_module_certs" />
-    <permission
-        android:name="org.lumen.permission.MODULE_HOST"
-        android:protectionLevel="signature" />
-    <uses-permission android:name="org.lumen.permission.MODULE_HOST" />
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 </manifest>

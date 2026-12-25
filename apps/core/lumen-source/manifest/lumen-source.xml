@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lumen-source adds to the manifest of an app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The state of the HDMI ports and of the session, from the HDMI app (its HdmiStateProvider) -->
+    <uses-permission android:name="org.lumen.tvinput.permission.HDMI_STATE" />
+</manifest>

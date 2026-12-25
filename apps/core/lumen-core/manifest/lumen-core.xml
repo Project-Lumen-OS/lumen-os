@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lumen-core adds to the manifest of an app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Lumen Core's permissions (apps/core/lumen-core): CORE binds the Core, granted to this image's platform-signed
+         apps (signature) and to apps signed by the Lumen module key (knownSigner, the digests of
+         res/values/lumen_core_certs.xml); MODULE_HOST guards a module's row provider, so only the platform-signed apps
+         (this menu, Lumen Store) read and write module rows. -->
+    <permission
+        android:name="org.lumen.permission.CORE"
+        android:protectionLevel="signature|knownSigner"
+        android:knownCerts="@array/lumen_core_module_certs" />
+    <permission
+        android:name="org.lumen.permission.MODULE_HOST"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="org.lumen.permission.MODULE_HOST" />
+    <!-- A normal permission: Core finds the installed modules (ModuleScan) and calls their row providers -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <application>
+        <!-- Lumen Core (apps/core/lumen-core): the one door of Lumen Store modules into
+             the projector. Only apps holding org.lumen.permission.CORE call it (this image's platform-signed apps and
+             apps signed by the Lumen module key); the Core checks the permission and the caller's signer on every call. -->
+        <provider
+            android:name="org.lumen.core.android.LumenCoreProvider"
+            android:authorities="org.lumen.core"
+            android:exported="true"
+            android:permission="org.lumen.permission.CORE" />
+    </application>
+</manifest>

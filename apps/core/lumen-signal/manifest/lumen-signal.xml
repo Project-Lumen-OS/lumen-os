@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lumen-signal adds to the manifest of an app -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- the signal panel of every projector (apps/core/lumen-signal): the remote action "signal" (lumen-remote, any
+             key the user gives it) and the For developers page of All settings send this app SIGNAL_PANEL; not exported -->
+        <receiver android:name="org.lumen.signal.SignalReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="org.lumen.projector.action.SIGNAL_PANEL" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

@@ -1,95 +1,28 @@
-# The Z9X HB manifest: the core manifest (apps/LumenProjector/AndroidManifest.xml) with the HB changes of
-# its line, the patch line of the HB recipe (image-plan/README-apps.md):
-# sharedUserId android.uid.system (the stock vendor policy grants binder call on aidl_gmpf_xgimi to system_app only),
-# a direct boot aware application whose components but BootReceiver are not, the device state provider, no 3D key action,
-# no statistics switch or mirroring tile grant (the system uid needs none). A core
-# change under a patched line is red: review it, then make the diff again (diff -u --label a/AndroidManifest.xml
-# --label b/AndroidManifest.xml apps/LumenProjector/AndroidManifest.xml NEW).
+# The manifest of the Z9X HB: the one of apps/LumenProjector as the system user, because the policy of the stock grants the AIDL service of the
+# hardware to system_app only. The vendor handshake runs before the unlock, so the application and its BootReceiver are direct boot aware, and every
+# other component of the projector says that it is not. The system user needs no permission for the serial, the statistics switch and the mirroring tile.
+# After a change of the base make the diff again: diff -u --label a/AndroidManifest.xml --label b/AndroidManifest.xml apps/LumenProjector/AndroidManifest.xml NEW
 --- a/AndroidManifest.xml
 +++ b/AndroidManifest.xml
-@@ -1,8 +1,18 @@
- <?xml version="1.0" encoding="utf-8"?>
- <!--
--  org.lumen.projector ("Projector") of Lumen OS 1.0 for XGIMI projectors (author kmuradoff; package and
--  property names keep the internal z9x prefix in v1).
--  Install: /system/app/LumenProjector/LumenProjector.apk (NOT priv-app), platform-signed, no sharedUserId.
-+  org.lumen.projector ("Projector") of Lumen OS for the XGIMI Z9X HB (goat_elegant): the Z9X manifest
-+  (apps/LumenProjector/core) with the changes of the HB:
-+  - android:sharedUserId="android.uid.system" (SELinux domain system_app): the stock vendor policy grants
-+    binder call on aidl_gmpf_xgimi to system_app only. Install:
-+    /system/priv-app/LumenProjector/LumenProjector.apk with its privapp permissions file, signed with
-+    the goat_elegant platform key;
-+  - the application is direct boot aware (the vendor handshake runs before unlock, as HbBoot did); every
-+    component says directBootAware="false" except BootReceiver (LOCKED_BOOT_COMPLETED and BOOT_COMPLETED);
-+  - no problem reports (Z9X only);
-+  - the OTA state receiver power.OtaStateReceiver is back for the
-+    updater LumenUpdater, guarded by the signature permission OTA_STATE as on the Z9X; not direct boot aware
-+    (the updater runs only after unlock).
-+  Z9X notes kept below.
-   versionCode/versionName come from the recipe or BUILD_VERSION (Lumen OS 1.0: VERSION_CODE=100 VERSION_NAME=1.0;
-   Lumen OS 1.0.0: VERSION_CODE=101 VERSION_NAME=1.0.0; Lumen OS 1.0.1: VERSION_CODE=102 VERSION_NAME=1.0.1;
-   Lumen OS 1.0.2: VERSION_CODE=103 VERSION_NAME=1.0.2; Lumen OS 1.0.3: VERSION_CODE=104 VERSION_NAME=1.0.3).
-@@ -15,7 +25,8 @@
-   (v6.1 design) and self-granted at runtime as a fallback (GRANT_RUNTIME_PERMISSIONS).
- -->
+@@ -5,28 +5,25 @@
+     the platform key, without a sharedUserId. The platform key brings every signature permission, so no privapp-permissions file is needed.
+     The two runtime ones for Bluetooth are granted by the image and by the app itself. The version comes from the recipe -->
  <manifest xmlns:android="http://schemas.android.com/apk/res/android"
 -    package="org.lumen.projector">
 +    package="org.lumen.projector"
 +    android:sharedUserId="android.uid.system">
- 
      <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
- 
-@@ -30,8 +41,15 @@
-         android:name="org.lumen.projector.permission.NOTIFY"
-         android:protectionLevel="signature" />
-     <!-- v6.1: ask org.lumen.tvinput whether an HDMI TIF session is open (its HdmiStateProvider). -->
-+    <!-- Problem reports (apps/core/lumen-report, protection levels as in the Lineage 21 source): INTERNET (the
-+         upload), READ_LOGS (signature|privileged|development: logcat of other processes and DropBox, with
-+         PACKAGE_USAGE_STATS), DUMP (signature|privileged|development: exit reasons of other apps), ACCESS_WIFI_STATE
-+         (saved Wi-Fi names, read only to remove them from a report), ACCESS_NETWORK_STATE (send when online). -->
-     <!-- the menu's Parental controls page: Lumen Home's parental state (apps/core/lumen-parental ParentalProvider) -->
-     <uses-permission android:name="org.lumen.parental.permission.SETTINGS" />
-+    <uses-permission android:name="android.permission.READ_LOGS" />
-+    <uses-permission android:name="android.permission.DUMP" />
-+
-     <uses-permission android:name="org.lumen.tvinput.permission.HDMI_STATE" />
-     <!-- ===== v6.2 module "game" (org.lumen.projector.game) BEGIN =====
-          org.lumen.tvinput tells game.HdmiEventReceiver when an HDMI session starts/stops (signature).
-@@ -92,18 +110,11 @@
-     <uses-permission android:name="android.permission.NETWORK_SETTINGS" />
-     <!-- ===== Lumen OS 1.0 END ===== -->
- 
-+    <!-- INTERNET (normal): the voice assistant's online part and the problem reports (the note at the top). -->
-+    <uses-permission android:name="android.permission.INTERNET" />
-     <!-- apps/core/lumen-control, the stock XGIMI phone remote: INTERNET (its LAN sockets), INJECT_EVENTS (signature,
-          declared once with the remote buttons below: autofocus and keys without a vendor keypad scancode go in as
--         Android key codes), READ_PRIVILEGED_PHONE_STATE (signature|privileged: Build.getSerial for the hashed id the
--         phone sees) -->
+-    <!-- the serial (Build.getSerial) for the hashed id that the phone remote sees -->
 -    <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
--    <!-- Problem reports (apps/core/lumen-report, protection levels as in the Lineage 21 source): INTERNET (the
--         upload), READ_LOGS (signature|privileged|development: logcat of other processes and DropBox, with
--         PACKAGE_USAGE_STATS), DUMP (signature|privileged|development: exit reasons of other apps), ACCESS_WIFI_STATE
--         (saved Wi-Fi names, read only to remove them from a report), ACCESS_NETWORK_STATE (send when online). -->
--    <uses-permission android:name="android.permission.INTERNET" />
--    <uses-permission android:name="android.permission.READ_LOGS" />
--    <uses-permission android:name="android.permission.DUMP" />
-+         Android key codes) -->
-     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
- 
-     <uses-feature android:name="android.software.leanback" android:required="false" />
-@@ -183,11 +194,6 @@
-     <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
+     <!-- AI sound (AiSoundEngine): the media sessions tell AirPlay audio from AirPlay video -->
      <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
-     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
--    <!-- the anonymous statistics switch in the settings: org.lumen.updater StateProvider (signature permission) -->
+-    <!-- the switch of the anonymous statistics, from the updater -->
 -    <uses-permission android:name="org.lumen.updater.permission.OTA_STATE" />
--    <!-- the quick menu's screen mirroring tile (layout D, 2026-11-11): org.lumen.miracast StateProvider
--         (signature permission; only granted while the receiver, signed with the same key, is installed) -->
+-    <!-- the tile Screen mirroring of the quick menu. It is granted while the receiver, which has the same key, is installed -->
 -    <uses-permission android:name="org.lumen.miracast.permission.CONTROL" />
-     <!-- apps/core/lumen-files-access: sets the all files access and overlay app ops of Lumen Play (system API setUidMode)
-          and grants its media read permissions (GRANT_RUNTIME_PERMISSIONS) -->
-     <uses-permission android:name="android.permission.MANAGE_APP_OPS_MODES" />
-@@ -229,6 +235,7 @@
+     <application
+         android:name=".App"
+         android:label="@string/app_name"
          android:icon="@drawable/brand_icon_projector"
          android:banner="@drawable/brand_banner_projector"
          android:persistent="true"
@@ -97,139 +30,10 @@
          android:allowBackup="false"
          android:supportsRtl="true"
          android:theme="@style/Theme.Z9x.Settings">
-@@ -245,6 +252,7 @@
-              only by StandbyController. Own task, never in recents, no animations. -->
-         <activity
-             android:name=".power.StandbyActivity"
-+            android:directBootAware="false"
-             android:exported="false"
-             android:label="@string/app_name"
-             android:theme="@style/Theme.Z9x.Standby"
-@@ -261,6 +269,7 @@
-              task, never in recents, no history, no relaunch on config changes. -->
-         <activity
-             android:name=".recents.RecentsActivity"
-+            android:directBootAware="false"
-             android:exported="true"
-             android:label="@string/recents_title"
-             android:theme="@style/Theme.Z9x.Recents"
-@@ -281,13 +290,15 @@
-              permission is checked in call(). -->
-         <provider
-             android:name=".setup.SetupBridgeProvider"
-+            android:directBootAware="false"
-             android:authorities="org.lumen.projector.setupbridge"
-             android:exported="true"
-             android:permission="org.lumen.projector.permission.SETUP_BRIDGE" />
- 
--        <!-- Lumen OS 1.0: home screen switch (Lumen Home Customize), projector shortcut tiles, updater state. -->
-+        <!-- Lumen OS 1.0: home screen switch (Lumen Home Customize), projector shortcut tiles. -->
-         <receiver
-             android:name=".home.LauncherRequestReceiver"
-+            android:directBootAware="false"
-             android:exported="true"
-             android:permission="org.lumen.projector.permission.SET_LAUNCHER">
-             <intent-filter>
-@@ -296,12 +307,11 @@
-         </receiver>
-         <receiver
-             android:name=".home.PanelRequestReceiver"
-+            android:directBootAware="false"
-             android:exported="true"
-             android:permission="org.lumen.projector.permission.SHOW_PANEL">
-             <intent-filter>
-                 <action android:name="org.lumen.projector.action.SHOW_PANEL" />
--                <!-- the remote's 3D key (lumen-remote key action "3d", org.lumen.menu.MenuRequest.QUICK_3D) -->
--                <action android:name="org.lumen.projector.action.QUICK_3D" />
-                 <!-- the other stock custom-key functions (lumen-remote key actions, org.lumen.menu.MenuRequest) -->
-                 <action android:name="org.lumen.projector.action.PICTURE_PRO" />
-                 <action android:name="org.lumen.projector.action.BRIGHTNESS" />
-@@ -309,8 +319,11 @@
-                 <action android:name="org.lumen.projector.action.GAME_MENU" />
-             </intent-filter>
-         </receiver>
-+        <!-- HB OTA: org.lumen.updater (LumenUpdater, Ota.setBusy) reports busy / restart when
-+             turned off; StrGate keeps the SoC out of STR while busy. -->
-         <receiver
-             android:name=".power.OtaStateReceiver"
-+            android:directBootAware="false"
-             android:exported="true"
-             android:permission="org.lumen.projector.permission.OTA_STATE">
-             <intent-filter>
-@@ -320,8 +333,17 @@
- 
-         <!-- v6.5 review: "is the lamp-only standby active?" for org.lumen.tvinput (call() only, method
-              standby_state; the signature permission STANDBY_STATE is checked in call()). -->
-+        <!-- Z9X HB: the Lumen Home tiles this projector does not offer (caps) and "no battery", for Lumen Home
-+             (apps/home ProjectorBridge; the Play 6 contract): read only, no HAL call, so no permission. -->
-         <provider
-+            android:name=".device.DeviceStateProvider"
-+            android:directBootAware="false"
-+            android:authorities="org.lumen.projector.device"
-+            android:exported="true" />
-+
-+        <provider
-             android:name=".power.StandbyStateProvider"
-+            android:directBootAware="false"
-             android:authorities="org.lumen.projector.standbystate"
-             android:exported="true"
-             android:permission="org.lumen.projector.permission.STANDBY_STATE" />
-@@ -329,11 +351,13 @@
-         <!-- GLOBAL_BUTTON from PhoneWindowManager (explicit, protected): no intent-filter. -->
-         <receiver
-             android:name=".KeyReceiver"
-+            android:directBootAware="false"
-             android:exported="false" />
- 
-         <!-- Source overlay on request of org.lumen.tvinput (signature permission, see above). -->
-         <receiver
-             android:name=".source.SourceRequestReceiver"
-+            android:directBootAware="false"
-             android:exported="true"
-             android:permission="org.lumen.projector.permission.SHOW_SOURCE">
-             <intent-filter>
-@@ -344,6 +368,7 @@
-         <!-- Shared notification card on request of org.lumen.tvinput (signature permission). -->
-         <receiver
-             android:name=".ui.NotifyRequestReceiver"
-+            android:directBootAware="false"
-             android:exported="true"
-             android:permission="org.lumen.projector.permission.NOTIFY">
-             <intent-filter>
-@@ -354,6 +379,7 @@
-         <!-- ===== v6.2 module "game" BEGIN: HDMI session / CEC events from org.lumen.tvinput ===== -->
-         <receiver
-             android:name=".game.HdmiEventReceiver"
-+            android:directBootAware="false"
-             android:exported="true"
-             android:permission="org.lumen.projector.permission.HDMI_EVENT">
-             <intent-filter>
-@@ -362,9 +388,11 @@
-         </receiver>
-         <!-- ===== v6.2 module "game" END ===== -->
- 
--        <!-- Protected system broadcasts only; system_server may deliver to non-exported receivers. -->
-+        <!-- Protected system broadcasts only; system_server may deliver to non-exported receivers. Direct boot
-+             aware: LOCKED_BOOT_COMPLETED reaches it before unlock (from HbBoot). -->
+         <!-- protected broadcasts of the system, which reach a receiver that is not exported -->
          <receiver
              android:name=".BootReceiver"
 +            android:directBootAware="true"
              android:exported="false">
              <intent-filter>
                  <action android:name="android.intent.action.BOOT_COMPLETED" />
-@@ -379,6 +407,7 @@
-              No new permission: WRITE_DREAM_STATE / WRITE_SECURE_SETTINGS / WRITE_SETTINGS are held. -->
-         <service
-             android:name=".dream.ClockDream"
-+            android:directBootAware="false"
-             android:exported="true"
-             android:label="@string/dream_label"
-             android:permission="android.permission.BIND_DREAM_SERVICE">
-@@ -396,6 +425,7 @@
-              BIND_DREAM_SERVICE permission, Lineage 21 DreamManagerService.java:580-593). -->
-         <service
-             android:name=".dream.StandbyIdleDream"
-+            android:directBootAware="false"
-             android:exported="true"
-             android:permission="android.permission.BIND_DREAM_SERVICE" />
-         <!-- ===== v6.2 module "screensaver" END ===== -->

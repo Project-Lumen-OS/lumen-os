@@ -105,21 +105,18 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         refused("$AT: $X/module.conf:2: cannot read \"colour=red\"") { small("module lumen-x\n", "$X/module.conf" to "name=lumen-x\ncolour=red\n") }
         refused("$AT: $X/module.conf: the name is lumen-z, and the folder is lumen-x") { small("module lumen-x\n", "$X/module.conf" to "name=lumen-z\npackage=org.lumen.x\n") }
         refused("$X/res/drawable/icon.xml: its name does not begin with lumen_", "$X/res/values/strings.xml: the resource ok does not begin with lumen_",
-            "$X/src/org/lumen/x/deep/D.java: not in a package of the module: src/org/lumen/x/", "$X/stray.txt: a module has its files in src/, res/ and assets/") {
+            "$X/src/org/lumen/x/deep/D.java: not in a package of the module: src/org/lumen/x/", "$X/stray.txt: a module has its files in src/, res/ and assets/, and manifest/lumen-x.xml") {
             small("module lumen-x\n", "$X/res/values/strings.xml" to "<string name=\"ok\"/>", "$X/res/drawable/icon.xml" to "i", "$X/src/org/lumen/x/deep/D.java" to "d", "$X/stray.txt" to "s")
         }
-        // What Android refuses to an app that has not asked for it would be missing without a word.
-        val asking = "$X/module.conf" to "name=lumen-x\npackage=org.lumen.x\npermissions=INTERNET INJECT_EVENTS\n"
-        fun manifest(vararg names: String) = "apps/small/$MANIFEST" to "<manifest>\n<!-- INJECT_EVENTS -->\n" + names.joinToString("") { "<uses-permission\n    android:name=\"android.permission.$it\" />\n" } + "</manifest>"
-        refused("$AT: the module lumen-x does nothing without the permission INJECT_EVENTS, and $MANIFEST does not ask for it") { small("module lumen-x\n", asking, manifest("INTERNET")) }
-        check(small("module lumen-x\n", asking, manifest("INTERNET", "INJECT_EVENTS")).names.size == 6)
-        // A service that the manifest does not have is never started, and one without its guard anybody may start.
-        val parts = "$X/module.conf" to "name=lumen-x\npackage=org.lumen.x\ncomponents=.Screen .deep.Job@android.permission.BIND_JOB_SERVICE\n"
-        fun declares(vararg parts: String) = "apps/small/$MANIFEST" to "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"org.lumen.small\"><!-- org.lumen.x.Screen --><application>${parts.joinToString("")}</application></manifest>"
-        val (screen, job) = "<activity android:name=\"org.lumen.x.Screen\"/>" to "<service android:name=\"org.lumen.x.deep.Job\" android:permission=\"android.permission.BIND_JOB_SERVICE\"/>"
-        check(small("module lumen-x\n", parts, declares(screen, job)).names.size == 6)
-        refused("$AT: the module lumen-x does nothing without org.lumen.x.Screen, and $MANIFEST does not declare it") { small("module lumen-x\n", parts, declares(job)) }
-        refused("$AT: $MANIFEST guards org.lumen.x.deep.Job with no permission, and the module lumen-x needs android.permission.BIND_JOB_SERVICE") { small("module lumen-x\n", parts, declares(screen, job.replace("android:permission", "android:label"))) }
+        // What the module declares and asks for is in every app that takes it, and in no other one.
+        val screen = "        <activity android:name=\"org.lumen.x.Screen\" />\n"
+        fun app(own: String = "") = "apps/small/$MANIFEST" to "<manifest package=\"org.lumen.small\">\n    <application>\n$own    </application>\n</manifest>\n"
+        fun part(name: String, inside: String = screen) = "$X/manifest/$name.xml" to "<manifest>\n    <uses-permission android:name=\"p\" />\n    <application>\n$inside    </application>\n</manifest>\n"
+        val brought = small("module lumen-x\n", app(), part("lumen-x"))
+        check(brought.text(MANIFEST) == "<manifest package=\"org.lumen.small\">\n    <application>\n$screen    </application>\n    <uses-permission android:name=\"p\" />\n</manifest>\n" && brought.names.none { it.startsWith("manifest/") }) { brought.text(MANIFEST) }
+        check("Screen" !in small("", app(), part("lumen-x")).text(MANIFEST))
+        refused("$RECIPE: the activity org.lumen.x.Screen is declared twice, in the manifest and in $X/manifest/lumen-x.xml") { small("module lumen-x\n", app(screen), part("lumen-x")) }
+        refused("$X/manifest/other.xml: a module has its files in src/, res/ and assets/, and manifest/lumen-x.xml") { small("module lumen-x\n", app(), part("other")) }
         val own = small("module lumen-x\n", "$X/module.conf" to "name=lumen-x\npackage=org.lumen.x\npackages=org.lumen.x.deep\nbody=yes\n", "$X/res/drawable/icon.xml" to "i", "$X/src/org/lumen/x/deep/D.java" to "d")
         check("res/drawable/icon.xml" in own.names && "src/org/lumen/x/deep/D.java" in own.names)
     },
@@ -283,8 +280,16 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         check(made.text(MANIFEST) == "<manifest package=\"p\">\n    <application>\n        <activity android:name=\".A\" />\n        <activity android:name=\".B\" />\n    </application>\n    <!-- why -->\n    <uses-permission android:name=\"u\" />\n</manifest>\n") { made.text(MANIFEST) }
         check(".B" !in app(part(".B"), "").text(MANIFEST))
         val from = "$RECIPE: "
-        refused("${from}the activity .A is declared twice, in the manifest and in apps/small/manifest/b.xml") { app(part(".A")) }
+        refused("${from}the activity p.A is declared twice, in the manifest and in apps/small/manifest/b.xml") { app(part(".A")) }
+        refused("${from}the activity p.A is declared twice, in the manifest and in apps/small/manifest/b.xml") { app(part("p.A")) }
         refused("${from}apps/small/manifest/b.xml: no manifest") { app("<application/>") }
+        // The package of the app stands in for the word. Two that need one permission ask once, whatever the order of the words.
+        fun joined(vararg parts: String) = ManifestParts.join("<manifest package=\"p\">\n    <application>\n    </application>\n</manifest>\n", parts.withIndex().associate { (at, text) -> "$at" to "<manifest>\n$text</manifest>\n" })
+        check("android:authorities=\"p.alive\"" in joined("<application>\n<provider android:name=\"q.A\" android:authorities=\"\\${applicationId}.alive\" />\n</application>\n"))
+        val (scan, flag) = "android:name=\"scan\"" to "android:flags=\"never\""
+        check(joined("<uses-permission $scan $flag />\n", "<uses-permission\n    $flag\n    $scan />\n<uses-permission android:name=\"more\" />\n") ==
+            "<manifest package=\"p\">\n    <application>\n    </application>\n<uses-permission $scan $flag />\n<uses-permission android:name=\"more\" />\n</manifest>\n")
+        refused("1: uses-permission $scan is asked for with other words than before") { joined("<uses-permission $scan $flag />\n", "<uses-permission $scan />\n") }
         refused("${from}apps/small/manifest/b.xml: its application is the plain tag, what belongs to all of the app is said by the app") { app("<manifest><application android:label=\"x\"></application></manifest>") }
     },
     "merged menu" to { mergedMenu() },

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the Z9X HB adds: the pages of the menu that other apps and the keys of the remote ask for. Its menu has no 3D -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name="org.lumen.projector.home.PanelRequestReceiver"
+            android:directBootAware="false"
+            android:exported="true"
+            android:permission="org.lumen.projector.permission.SHOW_PANEL">
+            <intent-filter>
+                <action android:name="org.lumen.projector.action.SHOW_PANEL" />
+                <!-- the other stock custom-key functions (lumen-remote key actions, org.lumen.menu.MenuRequest) -->
+                <action android:name="org.lumen.projector.action.PICTURE_PRO" />
+                <action android:name="org.lumen.projector.action.BRIGHTNESS" />
+                <action android:name="org.lumen.projector.action.GAME_MODE" />
+                <action android:name="org.lumen.projector.action.GAME_MENU" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

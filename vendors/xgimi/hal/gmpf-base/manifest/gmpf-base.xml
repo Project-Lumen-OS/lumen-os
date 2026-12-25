@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every projector with the gmpf interface adds -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Lumen OS 1.0 SetupBridge (setup/bridge_api.md): call() only, named methods, the signature
+             permission is checked in call(). -->
+        <provider
+            android:name="org.lumen.projector.setup.SetupBridgeProvider"
+            android:directBootAware="false"
+            android:authorities="org.lumen.projector.setupbridge"
+            android:exported="true"
+            android:permission="org.lumen.projector.permission.SETUP_BRIDGE" />
+    </application>
+</manifest>
