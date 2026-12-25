@@ -114,6 +114,40 @@ final class SpeechTurnTest {
         assertThat(heard()).isEmpty();
     }
 
+    /** The key pressed again before the answer: the first turn is over, and nothing of it reaches the second. */
+    @Test
+    void aSecondTurnTakesThePlaceOfTheFirst() {
+        hold();
+        time.pass(3_000);
+        turn.release();
+        time.pass(1_000);
+        log.clear();
+        turn.start(RU, true);
+        assertThat(heard()).containsExactly("cancel", "listen ru-RU offline 15000", "LISTENING").inOrder();
+        time.pass(6_500);                            // the first one would have waited until now for its answer
+        assertThat(turn.active()).isTrue();
+        assertThat(heard()).isEmpty();
+
+        turn.cancel();
+        turn.start("en-US", true);
+        time.pass(100);
+        turn.failed(End.SILENCE);                    // waits for the answer about the pack
+        time.pass(100);
+        turn.start("en-US", true);
+        log.clear();
+        time.pass(5_000);
+        assertThat(turn.active()).isTrue();
+        assertThat(heard()).isEmpty();
+    }
+
+    @Test
+    void closeEndsTheTurnAndLetsGoOfTheRecogniser() {
+        hold();
+        turn.close();
+        assertThat(heard()).containsExactly("cancel", "close").inOrder();
+        assertThat(turn.active()).isFalse();
+    }
+
     @Test
     void aTapEndsOnAShortSilence() {
         turn.start(RU, false);
@@ -159,6 +193,29 @@ final class SpeechTurnTest {
         assertThat(turn.active()).isFalse();
         assertThat(time.now).isLessThan(100_000 + 40_000);
         assertThat(heard()).contains("END SILENCE");
+
+        hold();
+        time.pass(SpeechTurn.HELD_MAX_MS - 1);
+        turn.failed(End.SILENCE);
+        assertThat(turn.active()).isTrue();
+        turn.cancel();
+        hold();
+        time.pass(SpeechTurn.HELD_MAX_MS);
+        turn.failed(End.SILENCE);
+        assertThat(turn.active()).isFalse();
+    }
+
+    /** Whoever gives up so soon has not listened: asking again would not help. */
+    @Test
+    void aRecogniserThatGivesUpAtOnceIsNotAskedAgain() {
+        hold();
+        time.pass(SpeechTurn.QUICK_MS);
+        turn.failed(End.SILENCE);
+        assertThat(heard()).containsExactly("cancel", "END SILENCE").inOrder();
+        hold();
+        time.pass(SpeechTurn.QUICK_MS + 1);
+        turn.failed(End.SILENCE);
+        assertThat(turn.active()).isTrue();
     }
 
     @Test
@@ -231,6 +288,49 @@ final class SpeechTurnTest {
         assertThat(heard()).isEmpty();
         turn.pack(RU, Pack.MISSING);
         assertThat(heard()).containsExactly("cancel", "END LANGUAGE").inOrder();
+    }
+
+    /** The same for a language that is refused online too, however late that comes. */
+    @Test
+    void aRefusedLanguageWaitsForTheAnswerAboutThePack() {
+        turn.start(RU, true);
+        turn.failed(End.LANGUAGE);
+        time.pass(5_000);
+        log.clear();
+        turn.failed(End.LANGUAGE);
+        assertThat(heard()).isEmpty();
+        turn.pack(RU, Pack.READY);
+        assertThat(heard()).containsExactly("cancel", "END LANGUAGE").inOrder();
+    }
+
+    /** With a pack that is there, or not needed, nothing heard is nothing heard. */
+    @Test
+    void theAnswerAboutThePackSaysWhatTheSilenceWas() {
+        turn.start(RU, true);
+        turn.failed(End.SILENCE);
+        log.clear();
+        turn.pack(RU, Pack.READY);
+        assertThat(heard()).containsExactly("cancel", "END SILENCE").inOrder();
+        turn.start("zh-CN", true);
+        turn.failed(End.SILENCE);
+        log.clear();
+        turn.pack("zh-CN", Pack.UNLISTED);
+        assertThat(heard()).containsExactly("cancel", "END LANGUAGE").inOrder();
+    }
+
+    @Test
+    void aPackThatCameIsUsed() {
+        turn.start(RU, true);
+        turn.failed(End.LANGUAGE);
+        turn.pack(RU, Pack.MISSING);
+        log.clear();
+        turn.start(RU, true);
+        assertThat(heard()).contains("listen ru-RU online 15000");
+        turn.pack(RU, Pack.READY);
+        turn.heard("пауза");
+        log.clear();
+        turn.start(RU, true);
+        assertThat(heard()).containsExactly("listen ru-RU offline 15000", "LISTENING").inOrder();
     }
 
     @Test

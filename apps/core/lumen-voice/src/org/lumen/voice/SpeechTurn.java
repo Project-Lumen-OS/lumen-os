@@ -99,8 +99,8 @@ public final class SpeechTurn {
     static final long ANSWER_MS = 7_000;
     /** A recogniser that gives up sooner than this has not listened: it is not asked again, the reason counts. */
     static final long QUICK_MS = 1_500;
+    /** The rest before a held key listens again, and how long it may be held at all. */
     static final long AGAIN_MS = 250, HELD_MAX_MS = 30_000;
-    static final int AGAIN_MAX = 20;
     /** How long a "nothing heard" at once waits for the answer about the pack. */
     static final long PACK_ANSWER_MS = 1_500;
 
@@ -120,7 +120,6 @@ public final class SpeechTurn {
     /** Between two tries of a held key: nothing listens. */
     private boolean resting;
     private long downAt, startedAt;
-    private int restarts;
     private String last;
     /** The end that waits for the answer about the pack. */
     private End owed;
@@ -146,7 +145,6 @@ public final class SpeechTurn {
         on = true;
         held = this.byKey = byKey;
         last = null;
-        restarts = 0;
         downAt = clock.now();
         if (!asking && (!asked || pack == Pack.MISSING || pack == Pack.PENDING)) {   // once, then until the pack is there
             asked = asking = true;
@@ -252,7 +250,7 @@ public final class SpeechTurn {
             clock.after(PACK_ANSWER_MS, unanswered);
         } else if (atOnce) {
             end(pack == Pack.UNLISTED ? End.LANGUAGE : why);
-        } else if (why == End.SILENCE && held && now - downAt < HELD_MAX_MS && ++restarts <= AGAIN_MAX) {
+        } else if (why == End.SILENCE && held && now - downAt < HELD_MAX_MS) {
             resting = true;
             clock.after(AGAIN_MS, again);
         } else {
@@ -266,7 +264,6 @@ public final class SpeechTurn {
         asking = false;
         if (p == Pack.READY && pack != Pack.READY) online = false;    // the pack came: offline first again
         pack = p;
-        clock.drop(unanswered);
         End why = owed;
         owed = null;
         if (p == Pack.MISSING || p == Pack.PENDING) end(End.LANGUAGE);

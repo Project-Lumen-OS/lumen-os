@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.voice;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -31,6 +33,49 @@ final class AppMatcherTest {
             "лампу, top.rootu.lampa", "нетфликс, com.netflix.ninja", "плекс, com.plexapp.android", "влц, org.videolan.vlc",
             "люмен плей, com.xgimiru.player", "интерстеллар, nothing"})
     void aNameInAnyScriptMeansItsApp(String said, String pkg) { means(said, APPS, pkg); }
+
+    private static List<App> named(String... labels) {
+        List<App> l = new ArrayList<>();
+        for (int i = 0; i < labels.length; i++) l.add(new App("app" + (i + 1), labels[i]));
+        return l;
+    }
+
+    /** A name that is no known one is compared with the labels: the whole label, its beginning, a part of it, or a letter that is not right. */
+    @Test
+    void aNameIsComparedWithTheLabels() {
+        means("плекс", named("Plex Media"), "app1");
+        means("плекс медиа", named("Plex"), "app1");
+        means("plex", named("Plex Media Player"), "nothing");       // too much more than what was said
+        means("plex", named("My Plex"), "app1");
+        means("kion", named("My Kion"), "app1");                    // a part of it from four letters on
+        means("ion", named("My Kion"), "nothing");
+        means("plex", named("Super Mega Plex"), "nothing");
+        means("амедиатека", named("Amediateka"), "app1");
+        means("amediateka", named("Амедиатека"), "app1");
+        means("амедиатика", named("Кинозал", "Амедиатека"), "app2");
+        means("plex", named("Plox", "Plex TV", "Plex UK", "Plix"), "app2");   // the nearest, and of two such the first
+        means("!", named("Plex"), "nothing");
+        means("plex", named("***", "Plex"), "app2");
+        means("plex", null, "nothing");
+        means("plex", named(), "nothing");
+    }
+
+    @Test
+    void allScriptsBecomeTheSameLetters() {
+        assertThat(AppMatcher.latin("az AZ 09 `{/: é")).isEqualTo("azaz09");
+        assertThat(AppMatcher.latin("абвгдеёжзийклмнопрстуфхцчшщъыьэюя")).isEqualTo(AppMatcher.latin("abvgdeezhziiklmnoprstufhtschshschyeyuya"));
+        assertThat(AppMatcher.latin("youphwckxqeeooyc")).isEqualTo("iufvkkskiuik");
+    }
+
+    @Test
+    void theDistanceCountsTheLettersThatDiffer() {
+        assertThat(AppMatcher.distance("kitten", "sitting")).isEqualTo(3);
+        assertThat(AppMatcher.distance("sitting", "kitten")).isEqualTo(3);
+        assertThat(AppMatcher.distance("kino", "kino")).isEqualTo(0);
+        assertThat(AppMatcher.distance("", "kino")).isEqualTo(4);
+        assertThat(AppMatcher.distance("kino", "")).isEqualTo(4);
+        assertThat(AppMatcher.distance("ok", "ko")).isEqualTo(2);
+    }
 
     /** TV channels are a TV app or nothing (then the words are searched), never Lumen Play, which has no IPTV since 2.0. */
     @ParameterizedTest
