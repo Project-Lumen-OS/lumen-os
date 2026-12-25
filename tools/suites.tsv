@@ -157,5 +157,4 @@ stats-server-hdmi	test	-	tools/stats/server/test_lumen_hdmi.py
 stats-server-report-check	test	-	tools/stats/server/test_report_check.py
 stats-server-reports	test	-	tools/stats/server/test_lumen_reports.py
 theme-theme	test	-	tools/theme/test/theme_test.py
-tvinput	test	-	apps/tvinput/test/run.sh
 tvinput-emu	hand	-	apps/tvinput/test/emu/run.sh

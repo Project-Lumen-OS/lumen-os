@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.tvinput;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
 import java.util.ArrayList;
 import java.util.List;
+
+import org.junit.jupiter.api.Test;
 
 /**
  * Replay of a tester's report (HB G0148 beta25, 2026-11-26 18:23:32: HDMI 2 opened from Home after the TV had taken
@@ -11,16 +15,6 @@ import java.util.List;
  * selectDevice, HdmiCecLocalDeviceTv.doManualPortSwitching, RoutingControlAction.handleTimerEvent).
  */
 public final class RouteTest {
-    private static int checks, fails;
-
-    private static void ok(String what, boolean v) {
-        checks++;
-        if (!v) {
-            fails++;
-            System.out.println("FAIL " + what);
-        }
-    }
-
     /** One CEC device as HdmiCecNetwork lists it. */
     private static final class Dev {
         final int id, cec, power, phys;
@@ -61,28 +55,27 @@ public final class RouteTest {
         return n;
     }
 
-    public static void main(String[] a) {
+    @Test
+    void oneCallThatRoutesTheBox() {
         Dev yandex = new Dev(11, 5, ON, 0x2000);
         // the log itself: deviceSelect(11) gave [S] 0F:86:20:00, 0B:8F, 0F:86:20:00 (hdmi.txt 18:23:34-36)
         List<String> logged = frames(Route.DEVICE, yandex, 2, 0x2000, 0);
-        ok("model reproduces the logged deviceSelect frames: " + logged,
-                logged.toString().equals("[86:20:00, 8F, 86:20:00]"));
+        assertWithMessage("model reproduces the logged deviceSelect frames: " + logged)
+                .that(logged.toString().equals("[86:20:00, 8F, 86:20:00]")).isTrue();
         List<String> f = run(yandex, 2, 0x2000, 0);
-        ok("LR-UGGP7P 18:23:32: one <Set Stream Path> to 2.0.0.0: " + f, count(f, "86:20:00") == 1);
-        ok("LR-UGGP7P 18:23:32: the box is routed (Routing Change to 2.0.0.0): " + f, f.contains("80:00:00:20:00"));
+        assertWithMessage("LR-UGGP7P 18:23:32: one <Set Stream Path> to 2.0.0.0: " + f).that(count(f, "86:20:00")).isEqualTo(1);
+        assertWithMessage("LR-UGGP7P 18:23:32: the box is routed (Routing Change to 2.0.0.0): " + f).that(f.contains("80:00:00:20:00")).isTrue();
         f = run(yandex, 2, 0x2000, 2);
-        ok("box on, its port already active: no frame: " + f, f.isEmpty());
+        assertWithMessage("box on, its port already active: no frame: " + f).that(f.isEmpty()).isTrue();
         f = run(new Dev(11, 5, STANDBY, 0x2000), 2, 0x2000, 0);
-        ok("box in standby: deviceSelect wakes it (power key): " + f, f.contains("44:40"));
+        assertWithMessage("box in standby: deviceSelect wakes it (power key): " + f).that(f.contains("44:40")).isTrue();
         f = run(new Dev(11, 5, UNKNOWN, 0x2000), 2, 0x2000, 0);
-        ok("box power unknown: deviceSelect asks it: " + f, f.contains("8F"));
+        assertWithMessage("box power unknown: deviceSelect asks it: " + f).that(f.contains("8F")).isTrue();
         f = run(new Dev(12, 5, ON, 0x2100), 2, 0x2000, 0);
-        ok("box behind a switch on 2.1.0.0: deviceSelect to its own path: " + f, f.contains("86:21:00"));
+        assertWithMessage("box behind a switch on 2.1.0.0: deviceSelect to its own path: " + f).that(f.contains("86:21:00")).isTrue();
         f = run(new Dev(13, 6, ON, 0x2000), 2, 0x2000, 0);
-        ok("CEC 2.0 box on: one <Set Stream Path>: " + f, count(f, "86:20:00") == 1);
-        ok("port input: portSelect", Route.forMain(-1, false, false) == Route.PORT);
-        ok("port input with stray device facts: portSelect", Route.forMain(-1, true, true) == Route.PORT);
-        System.out.println("RouteTest: " + checks + " checks, " + fails + " failures");
-        if (fails > 0) System.exit(1);
+        assertWithMessage("CEC 2.0 box on: one <Set Stream Path>: " + f).that(count(f, "86:20:00")).isEqualTo(1);
+        assertWithMessage("port input: portSelect").that(Route.forMain(-1, false, false)).isEqualTo(Route.PORT);
+        assertWithMessage("port input with stray device facts: portSelect").that(Route.forMain(-1, true, true)).isEqualTo(Route.PORT);
     }
 }
