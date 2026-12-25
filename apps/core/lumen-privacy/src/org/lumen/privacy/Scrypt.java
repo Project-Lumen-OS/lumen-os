@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.privacy;
 
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -94,11 +95,9 @@ public final class Scrypt {
     static byte[] pbkdf2(byte[] pass, byte[] salt, int len) {
         byte[] out = new byte[len];
         byte[] msg = Arrays.copyOf(salt, salt.length + 4);
-        for (int i = 1, pos = 0; pos < len; i++, pos += 32) {
-            msg[salt.length] = (byte) (i >>> 24); msg[salt.length + 1] = (byte) (i >>> 16);
-            msg[salt.length + 2] = (byte) (i >>> 8); msg[salt.length + 3] = (byte) i;
-            byte[] u = hmac(pass, msg);
-            System.arraycopy(u, 0, out, pos, Math.min(32, len - pos));
+        for (int i = 0; i < (len + 31) / 32; i++) {
+            ByteBuffer.wrap(msg).putInt(salt.length, i + 1);
+            System.arraycopy(hmac(pass, msg), 0, out, 32 * i, Math.min(32, len - 32 * i));
         }
         return out;
     }
@@ -113,7 +112,6 @@ public final class Scrypt {
             ipad[i] = (byte) (kb ^ 0x36);
             opad[i] = (byte) (kb ^ 0x5c);
         }
-        d.reset();
         d.update(ipad);
         byte[] inner = d.digest(msg);
         d.update(opad);

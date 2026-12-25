@@ -17,7 +17,6 @@ sourceSets.main {
     }
 }
 
-lumen.mutantsLeft = 7
 pitest {
     targetClasses = setOf("org.lumen.privacy.*")
 }

@@ -47,6 +47,13 @@ class PrivacyTest {
         assertThat(full.length).isEqualTo(80);
     }
 
+    /** The smallest N, and as short as an output can be. The values are of Python's hashlib.scrypt. */
+    @Test
+    void scryptSmallest() {
+        assertThat(hex(Scrypt.derive("password", "NaCl", 2, 1, 1, 32))).isEqualTo("a2f63b8c062d326091944189baeb665b072c901775e8e81b1376ebc572a17849");
+        assertThat(hex(Scrypt.derive("password", "NaCl", 2, 1, 1, 1))).isEqualTo("a2");
+    }
+
     @Test
     void scryptRefusesBadParameters() {
         assertThrows(IllegalArgumentException.class, () -> Scrypt.derive("a", "b", 3, 1, 1, 8));
@@ -63,6 +70,9 @@ class PrivacyTest {
         Arrays.fill(key, (byte) 0xaa);
         assertThat(hex(Scrypt.hmac(key, "Test Using Larger Than Block-Size Key - Hash Key First".getBytes(StandardCharsets.US_ASCII))))
                 .isEqualTo("60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54");
+        // a key of exactly one block is taken as it is (Python's hmac)
+        assertThat(hex(Scrypt.hmac(Arrays.copyOf(key, 64), "key of one block".getBytes(StandardCharsets.US_ASCII))))
+                .isEqualTo("96f847f77dba8fe9494735848e87fd5a40884844ab1c330382d9995b8b40a938");
     }
 
     // ---- the unit: pinned to the server's hashlib.scrypt (tools/stats/server/test_lumen_stats.py has the same rows)
