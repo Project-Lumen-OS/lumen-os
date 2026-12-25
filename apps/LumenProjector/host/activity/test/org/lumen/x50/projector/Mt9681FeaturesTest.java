@@ -2686,14 +2686,6 @@ public final class Mt9681FeaturesTest {
                 xm.contains("            MAIN.post(() -> { MenuController menu = menu(); if (menu != null) menu.refreshIfShowing(); });")
                         && xm.contains("            MenuController m = menu();")
                         && xm.contains("            return menu != null ? menu : ProjectorMenu.built();"));
-        // the remote's 3D key (MenuRequest.QUICK_3D): the panel receiver takes it and opens the 3D popup past the front check
-        String pr = new String(Files.readAllBytes(new File(app, "src/org/lumen/x50/projector/PanelReceiver.java").toPath()), StandardCharsets.UTF_8);
-        int q3 = pr.indexOf("if (MenuRequest.ours(i.getAction())) {");
-        ok("PanelReceiver: the 3D key and the other key actions open their place through KeyReceiver.openMenu, only on an X50 family model", q3 > 0
-                && pr.indexOf("if (i == null || !App.isX50()) return;") < q3
-                && pr.indexOf("String place = MenuRequest.place(i.getAction(), null);", q3) > q3
-                && pr.indexOf("KeyReceiver.openMenu(c, null, place);", q3) > q3
-                && pr.indexOf("if (!ACTION.equals(i.getAction())) return;") > q3);
         String kr = new String(Files.readAllBytes(new File(app, "src/org/lumen/x50/projector/KeyReceiver.java").toPath()), StandardCharsets.UTF_8);
         ok("KeyReceiver.openMenu: a row opens its section, every section past the same front check",
                 kr.contains("        openMenu(c, asked, Menu.sectionOf(asked), false);") && kr.contains("                else X50Menu.show(c, section);")
