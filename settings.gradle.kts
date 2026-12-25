@@ -5,8 +5,9 @@
 //   build-logic  the plugins of this root build: the host tests of the modules, the script suites, the guards of the tree
 //
 // A module joins the host tests by having test/build.gradle.kts (apps/core/<module>/test, apps/<app>/test,
-// vendors/<vendor>/modules/<module>/test). The project is named after the folder of the module (:lumen-signal), and its
-// project folder is that test/ folder. Outputs go to build/gradle (or the folder of -Plumen.out), never into a source folder.
+// vendors/<vendor>/modules/<module>/test, vendors/<vendor>/hal/<adapter>/test). The project is named after the folder of the
+// module (:lumen-signal), and its project folder is that test/ folder. Outputs go to build/gradle (or the folder of
+// -Plumen.out), never into a source folder.
 //
 // Libraries come from Maven Central (androidx.test from the Maven repository of Google, one plugin from the plugin portal of
 // Gradle), each file checked against gradle/verification-metadata.xml. -Plumen.maven=DIR (or LUMEN_MAVEN) names a directory
@@ -65,10 +66,11 @@ if (!providers.gradleProperty("lumen.apps").isPresent) {
 }
 
 // every module with a test/build.gradle.kts, in a stable order (the vendor layer's modules: vendors/<vendor>/modules,
-// the places where a recipe looks for a module)
-val moduleRoots = listOf("apps/core", "apps") +
-    (file("vendors").listFiles()?.filter { File(it, "modules").isDirectory }?.sortedBy { it.name }
-        ?.map { "vendors/${it.name}/modules" } ?: emptyList())
+// the places where a recipe looks for a module; its HAL adapters: vendors/<vendor>/hal)
+val moduleRoots = listOf("apps/core", "apps") + listOf("modules", "hal").flatMap { kind ->
+    file("vendors").listFiles()?.filter { File(it, kind).isDirectory }?.sortedBy { it.name }
+        ?.map { "vendors/${it.name}/$kind" } ?: emptyList()
+}
 val found = sortedMapOf<String, File>()
 for (base in moduleRoots) {
     val dir = file(base)

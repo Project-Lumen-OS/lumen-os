@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector;
+
+import android.os.Binder;
+import android.os.IBinder;
+import android.os.Parcel;
+import android.os.RemoteException;
+import android.os.ServiceManager;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
+import org.robolectric.shadows.ShadowServiceManager;
+
+/** The service manager of a Z9X HB in a test: its gmpf services are the {@link Vendor}, named as in "ProjectorFocus 1(callback)". */
+@Implements(value = ServiceManager.class, isInAndroidSdk = false)
+public class FakeServices extends ShadowServiceManager {
+    private static final String PKG = "xgimi.hardware.gmpf.I", DEFAULT = "/default";
+    private static final int GET_VERSION = 0x00FFFFFF, GET_HASH = 0x00FFFFFE;
+    private static final Map<String, Service> SERVICES = new HashMap<>();
+
+    /** The callback that the app registered. */
+    static volatile IBinder callback;
+
+    @Implementation protected static IBinder checkService(String name) {
+        if (!name.startsWith(PKG)) return ShadowServiceManager.checkService(name);
+        if (!Vendor.up) return null;
+        synchronized (SERVICES) {
+            Service s = SERVICES.get(name);
+            if (s == null || !s.alive) SERVICES.put(name, s = new Service(name.substring(0, name.length() - DEFAULT.length())));
+            return s;
+        }
+    }
+
+    /** The vendor process dies with all its services. */
+    static void die(boolean lost) {
+        synchronized (SERVICES) {
+            for (Service s : SERVICES.values()) s.alive = false;
+        }
+        Vendor.die(lost);
+    }
+
+    /** The vendor reports a focus event. */
+    static void event(int type, String value) {
+        Parcel q = Parcel.obtain();
+        q.writeInterfaceToken("xgimi.hardware.gmpf.IProjectorFocusCallback");
+        q.writeInt(type);
+        q.writeString(value);
+        try {
+            callback.transact(1, q, null, IBinder.FLAG_ONEWAY);
+        } catch (RemoteException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private static final class Service extends Binder {
+        private final String descriptor, name;
+        private volatile boolean alive = true;
+
+        Service(String descriptor) {
+            this.descriptor = descriptor;
+            this.name = descriptor.substring(PKG.length()).replace("Manager", "");
+        }
+
+        @Override public boolean isBinderAlive() { return alive; }
+
+        @Override public void linkToDeath(DeathRecipient recipient, int flags) { Vendor.DEATHS.add(recipient::binderDied); }
+
+        @Override protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) throws RemoteException {
+            data.enforceInterface(descriptor);
+            if (code == GET_VERSION || code == GET_HASH) {
+                reply.writeNoException();
+                if (code == GET_VERSION) reply.writeInt(1);
+                else reply.writeString("908de964b7da427ad21df846e629b80ffdc183ab");
+                return true;
+            }
+            int first = 0;
+            String arguments;
+            if (name.equals("ProjectorFocus") && code == 1) {
+                callback = data.readStrongBinder();
+                arguments = "callback";
+            } else {
+                List<String> words = new ArrayList<>();
+                while (data.dataAvail() > 0) {
+                    int w = data.readInt();
+                    if (words.isEmpty()) first = w;
+                    words.add(String.valueOf(w));
+                }
+                arguments = String.join(", ", words);
+            }
+            Vendor.Fate f = Vendor.asked(name + " " + code + "(" + arguments + ")");
+            if (f == Vendor.Fate.LOST) throw new RemoteException("lost");
+            if (f == Vendor.Fate.REFUSED) return false;
+            reply.writeNoException();
+            switch (name + " " + code) {
+                case "System 36": Vendor.systemUi = first; break;
+                case "System 32": Vendor.bootAnim = first; break;
+                case "System 37": reply.writeInt(Vendor.systemUi); break;
+                case "System 33": reply.writeInt(Vendor.bootAnim); break;
+                case "Power 2": reply.writeInt(1); break;
+                default: reply.writeInt(Vendor.ANSWERS.getOrDefault(name + " " + code, 0));
+            }
+            return true;
+        }
+    }
+}

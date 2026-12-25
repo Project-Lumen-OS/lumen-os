@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector;
+
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Application;
+import android.os.Looper;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.Before;
+import org.junit.runner.RunWith;
+import org.lumen.projector.ui.OverlayHost;
+import org.lumen.testkit.NamedResources;
+import org.lumen.testkit.NoVirtualDevices;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowSystemClock;
+import org.robolectric.shadows.ShadowSystemProperties;
+import org.robolectric.util.ReflectionHelpers;
+
+/** The app's process with its HAL session (HalController) in virtual time, on a projector whose {@link Vendor} the test plays. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class})
+public abstract class GmpfSession {
+    /** Every wait of the session is a multiple of it. */
+    private static final long STEP_MS = 100;
+
+    protected Application app;
+    protected HalController hal;
+
+    @Before public final void projector() {
+        app = RuntimeEnvironment.getApplication();
+        NamedResources.use(R.class);
+        ReflectionHelpers.setStaticField(OverlayHost.class, "sInstance", null);
+        Hal.CONNECT_LISTENERS.clear();
+        Hal.LISTENERS.clear();
+        prop("sys.boot_completed", "");
+        prop("vendor.xgimi.ledOn", "");
+        prop("init.svc.bootanim", "running");
+        Vendor.reset();
+    }
+
+    static void prop(String key, String value) { ShadowSystemProperties.override(key, value); }
+
+    /** The app's process starts, also a second time within a boot (nothing is left of the process before). */
+    protected final void startProcess() {
+        ReflectionHelpers.setStaticField(HalController.class, "sInstance", null);
+        Vendor.DEATHS.clear();
+        Vendor.CALLS.clear();
+        Vendor.began();
+        hal = HalController.get(app);
+        hal.start();
+        settle();
+    }
+
+    /** {@code ms} go by. */
+    protected final void run(long ms) {
+        for (long t = 0; t < ms; t += STEP_MS) {
+            ShadowSystemClock.advanceBy(Duration.ofMillis(STEP_MS));
+            settle();
+        }
+    }
+
+    /** Every thread of the session does what is due now, and what follows from it. */
+    protected final void settle() {
+        SafeHandler kst = ReflectionHelpers.getField(hal, "kst");
+        for (int i = 0; i < 4; i++) {
+            shadowOf(Looper.getMainLooper()).idle();
+            shadowOf(hal.halHandler().getLooper()).idle();
+            shadowOf(kst.getLooper()).idle();
+        }
+    }
+
+    /** The calls since the last look, without their times. */
+    protected static List<String> order() {
+        List<String> out = new ArrayList<>();
+        for (String c : Vendor.calls()) out.add(c.substring(c.indexOf(' ') + 1));
+        return out;
+    }
+
+    protected final String diagnostics() {
+        String[] out = new String[1];
+        hal.readDiagnostics(t -> out[0] = t);
+        settle();
+        return out[0];
+    }
+
+    protected final String toggles() {
+        String[] out = new String[1];
+        hal.readToggles(m -> out[0] = m.toString());
+        settle();
+        return out[0];
+    }
+}

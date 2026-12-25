@@ -1,0 +1,213 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector;
+
+import static com.google.common.truth.Truth.assertThat;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.Context;
+import android.os.UserManager;
+
+import java.util.Map;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.lumen.hal.AidlTransport;
+import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
+
+/**
+ * The HAL session of the Z9X HB, recorded: what its gmpf services are asked, in which order and when, from the start of the
+ * process (before the user unlocks) to a vendor that died. The order is proven on the firmware of these projectors. A line
+ * that changes here changes what a projector does at power-on.
+ */
+@Config(shadows = FakeServices.class)
+public final class AidlSessionTest extends GmpfSession {
+    @Before public void process() {
+        ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
+        unlocked(true);
+    }
+
+    private void unlocked(boolean yes) { shadowOf(app.getSystemService(UserManager.class)).setUserUnlocked(yes); }
+
+    /** A boot up to the last call. */
+    private void boot() {
+        startProcess();
+        prop("init.svc.bootanim", "stopped");
+        run(1_000);
+        assertThat(hal.isHandshakeDone()).isTrue();
+        Vendor.calls();
+    }
+
+    @Test public void aBootWaitsForTheAnimationAndForTheUnlock() {
+        unlocked(false);
+        startProcess();
+        run(3_000);
+        prop("init.svc.bootanim", "stopped");
+        run(2_000);
+        assertThat(hal.isHandshakeDone()).isFalse();
+        unlocked(true);
+        run(1_000);
+        assertThat(Vendor.calls()).containsExactly("0 ProjectorFocus 1(callback)", "0 System 33()", "0 System 32(1)", "0 System 36(1)",
+                "0 Power 2(0)", "3200 System 32(2)", "5200 Power 2(1)", "5200 ProjectorFocus 8(17)", "5200 System 33()").inOrder();
+        assertThat(hal.isHandshakeDone()).isTrue();
+        run(60_000);
+        assertThat(Vendor.CALLS).isEmpty();
+    }
+
+    @Test public void aBootThatIsPastItsAnimationSaysNothingOfIt() {
+        prop("init.svc.bootanim", "stopped");
+        startProcess();
+        assertThat(order()).containsExactly("ProjectorFocus 1(callback)", "System 36(1)", "Power 2(0)", "System 32(2)", "Power 2(1)",
+                "ProjectorFocus 8(17)", "System 33()").inOrder();
+    }
+
+    @Test public void aProcessThatStartsAgainWithinTheBootRepeatsNothing() {
+        boot();
+        startProcess();
+        assertThat(Vendor.calls()).containsExactly("0 ProjectorFocus 1(callback)", "0 System 33()").inOrder();
+        assertThat(hal.isHandshakeDone()).isTrue();
+    }
+
+    @Test public void aLateVendorIsLookedForTwiceASecond() {
+        Vendor.up = false;
+        startProcess();
+        run(4_100);
+        Vendor.up = true;
+        run(300);
+        assertThat(Vendor.CALLS).isEmpty();
+        run(100);
+        assertThat(Vendor.calls().get(0)).isEqualTo("4500 ProjectorFocus 1(callback)");
+    }
+
+    @Test public void aVendorThatStaysAwayIsAskedForLessOften() {
+        Vendor.up = false;
+        startProcess();
+        run(122_000);
+        Vendor.up = true;
+        run(1_900);
+        assertThat(Vendor.CALLS).isEmpty();
+        run(100);
+        assertThat(Vendor.calls().get(0)).isEqualTo("124000 ProjectorFocus 1(callback)");
+    }
+
+    @Test public void aMoveThatADeadProcessLeftRunningIsStoppedFirst() {
+        app.createDeviceProtectedStorageContext().getSharedPreferences("hal_state", Context.MODE_PRIVATE).edit()
+                .putBoolean("manual_moving", true).commit();
+        startProcess();
+        assertThat(order()).containsExactly("ProjectorFocus 2(2)", "ProjectorFocus 1(callback)", "System 33()", "System 32(1)",
+                "System 36(1)", "Power 2(0)").inOrder();
+    }
+
+    @Test public void aCallThatGotLostIsSentAgainAfterHalfASecond() {
+        prop("init.svc.bootanim", "stopped");
+        Vendor.lose("System 36(1)", 1);
+        Vendor.lose("Power 2(0)", 5);
+        startProcess();
+        run(5_000);
+        assertThat(Vendor.calls()).containsExactly("0 ProjectorFocus 1(callback)", "0 System 36(1) lost", "500 System 36(1)",
+                "500 Power 2(0) lost", "1000 Power 2(0) lost", "1500 Power 2(0) lost", "2000 Power 2(0) lost", "2500 Power 2(0) lost",
+                "2500 System 32(2)", "2500 Power 2(1)", "2500 ProjectorFocus 8(17)", "2500 System 33()").inOrder();
+    }
+
+    @Test public void aCallWithABadAnswerIsNotSentAgain() {
+        prop("init.svc.bootanim", "stopped");
+        for (String c : new String[] {"ProjectorFocus 1(callback)", "System 36(1)", "Power 2(0)", "System 32(2)", "Power 2(1)", "ProjectorFocus 8(17)"}) {
+            Vendor.refuse(c);
+        }
+        startProcess();
+        run(5_000);
+        assertThat(Vendor.calls()).containsExactly("0 ProjectorFocus 1(callback) refused", "0 System 36(1) refused", "0 Power 2(0) refused",
+                "0 System 32(2) refused", "0 Power 2(1) refused", "0 ProjectorFocus 8(17) refused", "0 System 33()").inOrder();
+        startProcess();
+        assertThat(order()).containsExactly("ProjectorFocus 1(callback)", "System 33()").inOrder();
+    }
+
+    @Test public void aVendorThatLostItsStateGetsItAgainButNotTheLastCall() {
+        boot();
+        Vendor.began();
+        FakeServices.die(true);
+        settle();
+        assertThat(hal.isConnected()).isFalse();
+        run(1_000);
+        assertThat(Vendor.calls()).containsExactly("500 ProjectorFocus 1(callback)", "500 System 33()", "500 System 37()", "500 System 36(1)",
+                "500 System 32(2)", "500 Power 2(0)", "500 Power 2(1)").inOrder();
+        assertThat(hal.isConnected()).isTrue();
+        assertThat(hal.isHandshakeDone()).isTrue();
+    }
+
+    @Test public void aVendorThatKeptItsStateGetsNothingAgain() {
+        boot();
+        FakeServices.die(false);
+        settle();
+        run(1_000);
+        assertThat(order()).containsExactly("ProjectorFocus 1(callback)", "System 33()", "System 37()").inOrder();
+    }
+
+    @Test public void aVendorThatKeepsLosingItsStateGetsItThreeTimes() {
+        boot();
+        for (int i = 0; i < 4; i++) {
+            Vendor.calls();
+            FakeServices.die(true);
+            settle();
+            run(1_000);
+        }
+        assertThat(order()).containsExactly("ProjectorFocus 1(callback)", "System 33()", "System 37()").inOrder();
+    }
+
+    @Test public void aVendorThatDiesDuringTheAnimationGetsTheRestAfterwards() {
+        startProcess();
+        run(1_000);
+        Vendor.calls();
+        FakeServices.die(true);
+        settle();
+        run(1_000);
+        prop("init.svc.bootanim", "stopped");
+        run(1_000);
+        assertThat(Vendor.calls()).containsExactly("1500 ProjectorFocus 1(callback)", "1500 System 33()", "1500 System 37()", "1500 System 36(1)",
+                "2100 System 32(2)", "2100 Power 2(1)", "2100 ProjectorFocus 8(17)", "2100 System 33()").inOrder();
+    }
+
+    @Test public void theKeystoneOfTheUserAsksTheStatesFirst() {
+        boot();
+        assertThat(hal.requestKeystone(false)).isEqualTo(HalController.REQ_OK);
+        settle();
+        assertThat(order()).containsExactly("System 37()", "System 33()", "ProjectorFocus 27()").inOrder();
+    }
+
+    @Test public void fitToTheScreenNeedsItsSwitch() {
+        boot();
+        hal.requestKeystone(true);
+        settle();
+        assertThat(order()).containsExactly("System 37()", "System 33()", "ProjectorFocus 36()").inOrder();
+        Vendor.ANSWERS.put("ProjectorFocus 36", 1);
+        hal.requestKeystone(true);
+        settle();
+        assertThat(order()).containsExactly("System 37()", "System 33()", "ProjectorFocus 36()", "ProjectorFocus 53(11)").inOrder();
+        hal.requestCurtainAlign();
+        settle();
+        assertThat(order()).containsExactly("ProjectorFocus 53(12)");
+    }
+
+    @Test public void aSwitchIsSetAndThenAllAreRead() {
+        boot();
+        Vendor.ANSWERS.put("MotionDetection 7", 1);
+        assertThat(toggles()).isEqualTo("{POWER_ON_AF=false, POWER_ON_AK=false, MOVE_AF=false, MOVE_AK=true, CURTAIN_FIT=false, OBSTACLE=false,"
+                + " POWER_ON_MUSIC=false}");
+        String[] reads = order().toArray(new String[0]);
+        assertThat(reads).hasLength(HalToggle.values().length);
+        hal.setToggle(HalToggle.CURTAIN_FIT, true, m -> { });
+        settle();
+        assertThat(order().subList(0, 2)).containsExactly("ProjectorFocus 35(1)", "ProjectorFocus 33(1)").inOrder();
+        hal.setToggle(HalToggle.MOVE_AK, false, m -> { });
+        settle();
+        assertThat(order().get(0)).isEqualTo("MotionDetection 6(0)");
+    }
+
+    @Test public void theDiagnosticsNameTheVendorsServices() {
+        boot();
+        prop("ro.lumen.version", "1.0");
+        prop("vendor.xgimi.ledOn", "true");
+        assertThat(diagnostics()).isEqualTo("ro.lumen.version: 1.0\nvendor.xgimi.ledOn: true\nHAL: connected (System, Power, Focus)\n"
+                + "Handshake: done\nsystemUIState / bootAnimState: 1 / 2\nFocus motor: idle\nRecent focus events: none");
+    }
+}

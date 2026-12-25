@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector;
+
+import android.os.SystemClock;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The vendor's gmpf process in a test, behind the binder of either family: it writes down every call with the time since
+ * the start of the app's process, keeps the two boot states, and loses or refuses the calls that a test names.
+ */
+final class Vendor {
+    /** What the vendor does with one call. */
+    enum Fate { ANSWERED, LOST, REFUSED }
+
+    /** Registered with the service manager. */
+    static volatile boolean up;
+    static volatile int bootAnim, systemUi;
+    /** "4000 391(1)": the milliseconds since {@link #began}, the call as the family's stock names it, its arguments. */
+    static final List<String> CALLS = Collections.synchronizedList(new ArrayList<>());
+    static final List<Runnable> DEATHS = Collections.synchronizedList(new ArrayList<>());
+    /** Reads that do not answer 0. */
+    static final Map<String, Integer> ANSWERS = Collections.synchronizedMap(new HashMap<>());
+    private static final Map<String, Fate> FATES = Collections.synchronizedMap(new HashMap<>());
+    private static final Map<String, Integer> TIMES = Collections.synchronizedMap(new HashMap<>());
+    private static volatile long began;
+
+    private Vendor() {}
+
+    static void reset() {
+        up = true;
+        bootAnim = systemUi = 0;
+        CALLS.clear();
+        DEATHS.clear();
+        ANSWERS.clear();
+        FATES.clear();
+        TIMES.clear();
+        began();
+    }
+
+    /** The app's process starts now. */
+    static void began() { began = SystemClock.elapsedRealtime(); }
+
+    /** The next {@code times} of {@code call} do not reach the vendor. */
+    static void lose(String call, int times) {
+        FATES.put(call, Fate.LOST);
+        TIMES.put(call, times);
+    }
+
+    /** The next {@code call} reaches the vendor, and its answer is not what was asked for. */
+    static void refuse(String call) {
+        FATES.put(call, Fate.REFUSED);
+        TIMES.put(call, 1);
+    }
+
+    /** One call arrives: it is written down, and the test's word on it. */
+    static Fate asked(String call) {
+        int left = TIMES.getOrDefault(call, 0);
+        Fate f = left > 0 ? FATES.get(call) : Fate.ANSWERED;
+        if (left > 0) TIMES.put(call, left - 1);
+        CALLS.add((SystemClock.elapsedRealtime() - began) + " " + call
+                + (f == Fate.LOST ? " lost" : f == Fate.REFUSED ? " refused" : ""));
+        return f;
+    }
+
+    /** The vendor process dies; {@code lost}: the new one starts without the boot states of the old one. */
+    static void die(boolean lost) {
+        List<Runnable> told = new ArrayList<>(DEATHS);
+        DEATHS.clear();
+        if (lost) bootAnim = systemUi = 0;
+        for (Runnable r : told) r.run();
+    }
+
+    /** What came since the last look. */
+    static List<String> calls() {
+        List<String> out = new ArrayList<>(CALLS);
+        CALLS.clear();
+        return out;
+    }
+}
