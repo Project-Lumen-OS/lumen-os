@@ -11,7 +11,8 @@
 //                    ModelMenuTest: what the MT9681 projectors take from the tables of their model; StockTablesTest: the tables of each
 //                    of them against its finished menu; PartsTest: the optional parts that the recipe of a family takes are the
 //                    ones that its class Parts names
-//                    game (core/game): the rules of the game mode against vendors that record their calls
+//                    game (core/game): the rules of the game mode against vendors that record their calls; GameWritesTest: what each
+//                    family is sent for a speed and for the items of the game menu, and that the light never waits for it
 //                    picture: the picture modes of every model against its finished menu; panel: the menu rules of the three
 //                    gmpf families (HidlStock and AidlStock on GmpfRules, GmpfTables, Play6MenuGates); audio: the rules of the sound settings
 //   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn
@@ -61,7 +62,7 @@ tasks.named<Test>("test") {
 
 // the rules of the game mode
 lumen.classes("main", listOf("apps/LumenProjector/core/src", "apps/core/lumen-menu/src").map(lumen.gsi::resolve),
-    *listOf("GameState", "AllmGame", "NonGameClose", "GameHdr", "GamePicture", "GameTypeAuto").map { "org/lumen/projector/game/$it.java" }.toTypedArray())
+    *listOf("GameState", "AllmGame", "NonGameClose", "GameHdr", "GamePicture", "GameTypeAuto", "GameSwitch", "GameWrites").map { "org/lumen/projector/game/$it.java" }.toTypedArray())
 
 // when a sound setting is written again, and how often an absent audio policy is asked
 lumen.classes("main", listOf("apps/LumenProjector/core/src", "vendors/xgimi/hal/gmpf/src").map(lumen.gsi::resolve),
@@ -90,7 +91,7 @@ tasks.named<Test>("test") {
 // the tables of the MT9681 models
 lumen.classes("main", listOf("apps/LumenProjector/host/activity/src", "apps/LumenProjector/core/src", "apps/core/lumen-menu/src", "apps/core/lumen-light-rules/src",
     "apps/core/lumen-hdmi/src", "apps/core/lumen-audio/src", "apps/core/lumen-control/src", "vendors/xgimi/modules/lumen-aipq/src", "vendors/xgimi/modules/lumen-hal/src", "vendors/xgimi/hal/mt9681-aidl/src", "vendors/xgimi/hal/gmpf/src").map(lumen.gsi::resolve),
-    "org/lumen/x50/projector/ModelMenu.java", "org/lumen/x50/projector/X50ThreeD.java")
+    "org/lumen/x50/projector/ModelMenu.java", "org/lumen/x50/projector/X50ThreeD.java", "org/lumen/x50/projector/X50GameSteps.java")
 
 // the cards and the power key reach the menu, and the menu reaches into most of the shared modules
 val core = lumen.gsi.resolve("apps/LumenProjector/core")

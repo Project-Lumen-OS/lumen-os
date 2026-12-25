@@ -1418,7 +1418,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
     }
 
     /** {width, height, 1/100 Hz} of the HDMI picture from 122, null without a real one. */
-    @Override public int[] signal() throws RemoteException { return X50Game.signal(videoInfo()); }
+    @Override public int[] signal() throws RemoteException { return X50GameSteps.signal(videoInfo()); }
 
     /**
      * Stock OtherViewModel.getDisplayColorSpace: 103 of the HDMI port with the picture mode that 34 reads; -1 without 103 when that is

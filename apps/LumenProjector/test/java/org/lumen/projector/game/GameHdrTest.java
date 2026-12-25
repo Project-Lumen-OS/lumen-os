@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
  */
 public final class GameHdrTest {
     /** The vendor: game state (0 on), the signal's HDR type, the tone mapping switch and HGiG; dtmo of the source. */
-    static class Model implements GameHdr.Vendor {
+    static class Model implements GameHdr.Vendor, GameHdr.Writer {
         int state = 1, hdr = 1, dtmo = 1;
         boolean dtm = true, hgig, hasHgig = true, stuck;
         int normalDtm = 1;              // the tone mapping the normal picture mode's key holds
@@ -62,7 +62,8 @@ public final class GameHdrTest {
 
     private static String apply(Model m, Mem s) {
         try {
-            return GameHdr.apply(m, s);
+            GameHdr.Due d = GameHdr.due(m, s);
+            return d.mode == GameHdr.NONE ? d.line : d.line(m.write(d.mode));
         } catch (Exception e) {
             throw new AssertionError(e);
         }
