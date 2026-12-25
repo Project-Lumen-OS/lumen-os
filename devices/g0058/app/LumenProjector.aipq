@@ -37,6 +37,7 @@ src/org/lumen/projector/cec/CecFrameworkWake.java
 src/org/lumen/projector/ambient/AmbientLight.java
 src/org/lumen/projector/lens/LensMode.java
 src/org/lumen/projector/power/LampLevel.java
+src/org/lumen/projector/power/LevelLoan.java
 # the Play 6 start of its persistent process and the owner and rules of its menu (core features play6-start, menu-play6)
 src/org/lumen/projector/Play6App.java
 src/org/lumen/projector/panel/Play6Menu.java
