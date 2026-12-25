@@ -19,8 +19,9 @@ import java.util.List;
  * <h3>Copy into Game</h3> The menu's copy of a picture mode's values into the game picture (lumen-menu InputCopy) needs
  * both: the adapter names the game picture (the gmpf getters read its id 4, the MT9681 getter answers the user's mode
  * there, so that family goes by the game mode state) and the vendor keeps user values of picture 4 (the field rules of
- * its picture database list mode 4 on the MT9681 lines and the gmpf AIDL line). The gmpf HIDL line's rules list no picture field for mode 4 (the vendor
- * keeps no user value of that line's game picture), so its menu keeps the row off with that reason.
+ * its picture database list mode 4 on the MT9681 lines and the gmpf AIDL line). The gmpf HIDL line's rules list no
+ * picture field for mode 4 (the vendor keeps no user value of that line's game picture), so its menu keeps the row off
+ * with that reason.
  *
  * <h3>Left over</h3> While the option was on, Lumen turned the settings that add frames of delay (motion compensation,
  * noise reduction) off under the user's pick and held the user's own level per picture mode and HDR type in the app's
