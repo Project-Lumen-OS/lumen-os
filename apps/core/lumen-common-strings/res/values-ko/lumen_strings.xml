@@ -136,7 +136,6 @@
     <string name="lumen_hue">색조</string>
     <string name="lumen_input">입력</string>
     <string name="lumen_input_2">입력</string>
-    <string name="lumen_interface_resolution">인터페이스 해상도</string>
     <string name="lumen_isf_day">ISF 주간</string>
     <string name="lumen_isf_night">ISF 야간</string>
     <string name="lumen_karaoke">노래방</string>

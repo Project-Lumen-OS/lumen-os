@@ -18,16 +18,13 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * The rows of the old Projector settings page that live in the shared menu now (All settings, General
- * 2026-11-19): the interface resolution and diagnostics. Pair remote, Remote buttons and the voice assistant are module
- * rows of lumen-menu (ModuleScreens). One class for the Z9X, HB and Play 6 adapters with the page's
- * behaviour; what differs per model is its {@link Device}. The power-on melody row is Lumen's own sound now (lumen-menu
+ * What the shared menu asks of the projector app itself on the Z9X, HB and Play 6: the diagnostics. What differs per model
+ * is its {@link Device}. The power-on melody row is Lumen's own sound now (lumen-menu
  * module row, lumen-audio BootSound): here the unit's stock switch gives its first value and follows every change the
  * user makes, so the stock system obeys the same choice.
  */
 public final class SettingsRows implements ValueSource {
-    public static final Set<FeatureId> FEATURES = Collections.unmodifiableSet(EnumSet.of(FeatureId.SETTINGS_UI_RESOLUTION,
-            FeatureId.SETTINGS_DIAGNOSTICS));
+    public static final Set<FeatureId> FEATURES = Collections.unmodifiableSet(EnumSet.of(FeatureId.SETTINGS_DIAGNOSTICS));
     private static final String TAG = "SettingsRows";
 
     /** The per-model part. Callbacks run on the main thread. */
@@ -43,11 +40,6 @@ public final class SettingsRows implements ValueSource {
 
         /** The diagnostic text; may call back again with a longer text. */
         void readDiagnostics(Consumer<String> cb);
-
-        /** True when the interface resolution row is there now. */
-        boolean uiResolution();
-
-        void openUiResolution();
     }
 
     private final Context app;
@@ -70,29 +62,15 @@ public final class SettingsRows implements ValueSource {
 
     @Override public Set<FeatureId> features() { return FEATURES; }
 
-    @Override public boolean available(FeatureId f) {
-        switch (f) {
-            case SETTINGS_UI_RESOLUTION: return dev.uiResolution();
-            case SETTINGS_DIAGNOSTICS: return dev.diagnostics();
-            default: return true;
-        }
-    }
+    @Override public boolean available(FeatureId f) { return dev.diagnostics(); }
 
-    /** These rows open a screen and have no value. */
+    /** The row opens a screen and has no value. */
     @Override public void read(MenuState now, MenuState.Builder b) { }
 
     @Override public void set(FeatureId f, String v, Consumer<ProjectorFeatures.Result> cb) { cb.accept(ProjectorFeatures.Result.failed(null)); }
 
     @Override public boolean open(FeatureId f, Runnable back) {
-        switch (f) {
-            case SETTINGS_UI_RESOLUTION:
-                dev.openUiResolution();
-                return true;
-            case SETTINGS_DIAGNOSTICS:
-                DiagPanel.show(app, app.getString(R.string.lumen_m_diag), dev::readDiagnostics);
-                return true;
-            default:
-                return false;
-        }
+        DiagPanel.show(app, app.getString(R.string.lumen_m_diag), dev::readDiagnostics);
+        return true;
     }
 }

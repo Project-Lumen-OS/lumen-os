@@ -7,7 +7,6 @@ res/values*/strings_sound.xml	Z9X sound chain texts; Play 6 sound rows have thei
 res/values*/strings_game.xml	Z9X game speed and console texts; Play 6 game rows have their own text in strings_p6.xml
 res/values*/strings_ak.xml	decided when the AK overlay is ported (P2)
 res/values*/strings_dream.xml	decided when the dreams are ported (P2)
-res/values*/strings_display.xml	3D and UI resolution are SKIP on the Play 6
 res/drawable/brand_icon_projector.xml	single source apps/core/lumen-ui/share/brand (brand/sync.sh), not in FILES
 res/drawable/brand_banner_projector.xml	single source apps/core/lumen-ui/share/brand (brand/sync.sh), not in FILES
 res/xml/dream_clock.xml	dreams (P2)

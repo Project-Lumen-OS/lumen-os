@@ -45,8 +45,6 @@ prop	persist.z9x.lastboot	persist.lumen.lastboot	migrate
 prop	persist.z9x.poweroff.wdtstop	persist.lumen.poweroff.wdtstop	migrate
 prop	persist.z9x.str_lamp_polls	persist.lumen.str_lamp_polls	migrate
 prop	persist.z9x.str_usb_drop	persist.lumen.str_usb_drop	migrate
-prop	persist.z9x.ui_res	persist.lumen.ui_res	migrate
-prop	persist.z9x.ui_res.dev	persist.lumen.ui_res.dev	migrate
 prop	ro.z9x.build_id	ro.lumen.build_id	none
 prop	ro.z9x.gms	ro.lumen.gms	none
 prop	ro.z9x.device	ro.lumen.image_family	none
@@ -57,4 +55,3 @@ prop	sys.z9x.ota	sys.lumen.ota	none
 reason	z9x-ota	lumen-ota	fallback
 reason	z9x-ota-rollback	lumen-ota-rollback	fallback
 reason	z9x-ota-stuck	lumen-ota-stuck	fallback
-reason	z9x-uires	lumen-uires	fallback

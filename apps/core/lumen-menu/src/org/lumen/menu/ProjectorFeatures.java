@@ -30,7 +30,7 @@ public interface ProjectorFeatures {
      */
     Set<FeatureId> implemented();
 
-    /** Features of this device's app that no HAL keeps (the voice, the interface resolution): the store reads and writes them there. */
+    /** Features of this device's app that no HAL keeps (the diagnostics): the store reads and writes them there. */
     default List<ValueSource> sources() { return java.util.Collections.emptyList(); }
 
     /**

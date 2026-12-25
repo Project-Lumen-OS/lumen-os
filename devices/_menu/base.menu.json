@@ -92,7 +92,6 @@
     "voice.language": {"options": ["system", "ru", "en", "uk", "kk", "de", "fr", "es", "it", "pt", "pl", "tr", "zh", "ja", "ko", "ar"]},
     "voice.speak": {},
     "voice.key": {},
-    "settings.ui_resolution": {},
     "settings.stats": {},
     "settings.no_contact": {"note": "2026-12-15 (privacy): one switch that stops every contact with Lumen servers (statistics, reports, Store, update checks, catalogs), lumen-privacy NoContact; every model, off by default"},
     "settings.diagnostics": {},

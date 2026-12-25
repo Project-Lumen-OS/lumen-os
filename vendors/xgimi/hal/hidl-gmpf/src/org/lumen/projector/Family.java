@@ -231,11 +231,6 @@ public final class Family {
     /** panel.GmpfSignalReader, HAL thread: the picture mode of a 666 answer, as the menu names it. */
     public static PictureNow pictureNow(Context app, Integer raw) { return GmpfRules.pictureNow(raw, java.util.Collections.emptySet()); }
 
-    /** App: the interface resolution row (display.UiResolution) runs on this family. */
-    public static boolean uiResolution() {
-        return true;
-    }
-
     // ---- panel.ProPicture: the professional settings pages of the 1.0.8 stock (one white balance page)
     /** White balance is one page, its 2-point and 11-point parts under their headers (no own pages, no reset rows). */
     public static final boolean PRO_WB_PAGES = false;

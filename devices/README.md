@@ -76,7 +76,7 @@ The reason in `off` is a text if the projector has no such thing, or has it in a
 ```json
 "off": {
   "boost": "feature.xml support_brightness_boost=0",
-  "settings.ui_resolution": {"state": "adapter", "why": "needs an overlay that this recipe does not have"},
+  "power.on_ac": {"state": "adapter", "why": "needs a vendor call that nobody has seen on a unit"},
   "projection.mode": {"state": "unread", "why": "its vendor calls are in an app that no report has"}
 }
 ```

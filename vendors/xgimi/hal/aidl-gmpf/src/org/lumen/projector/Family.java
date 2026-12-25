@@ -217,11 +217,6 @@ public final class Family {
     /** panel.GmpfSignalReader, HAL thread: the picture mode of a TV 34 answer, as the menu names it. */
     public static PictureNow pictureNow(Context app, Integer raw) { return GmpfRules.pictureNow(raw, AidlRows.userModes(app)); }
 
-    /** App: the interface resolution row only with AidlFeatures.F.UI_RESOLUTION ON (PENDING). */
-    public static boolean uiResolution() {
-        return AidlFeatures.on(AidlFeatures.F.UI_RESOLUTION);
-    }
-
     // ---- panel.ProPicture: the stock HB professional settings (hb-t8b, newsettings settings_tree_product_dapengse.json
     // :208-354, picture.json; seen on the stock HB by a tester 2026-10-30)
     /** White balance opens the 2-point and 11-point pages under the source title, each page with its reset row. */

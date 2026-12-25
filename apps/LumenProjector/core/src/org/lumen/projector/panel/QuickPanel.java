@@ -86,11 +86,6 @@ public final class QuickPanel {
         }
     }
 
-    /** Rows of another module on the page of {@code section} (MenuSpec), in the built menu and in every later one. */
-    public static void addExtension(String section, MenuController.Extension rows) {
-        MenuController.addExtension(section, rows, Family.menuBuilt());
-    }
-
     private static void menu(Context ctx, String what, Consumer<MenuController> use) {
         safe(what, () -> Family.menu(ctx.getApplicationContext(), use));
     }

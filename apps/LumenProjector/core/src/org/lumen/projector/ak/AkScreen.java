@@ -96,7 +96,7 @@ import java.nio.charset.StandardCharsets;
  *    seconds while the vendor measures) the main thread is idle and answers in milliseconds. Uptime
  *    clock (stops in suspend); armed in ensureShown, disarmed in hide (every way the overlay goes).
  *
- * Interface resolution (Lumen OS 1.0.1: 4K by default, 1080p, test-only 2K): the window is the full UI
+ * Size of the interface (1080p on every image today): the window is the full UI
  * frame and every drawing scales with it. The vendor's 109 corners are taken in the stock 1920 x 1080
  * units (AkPatternSpec W / H; measured at 1080p) and scaled to the view, unless they reach beyond that
  * frame: then they are UI pixels (a vendor that reports the 3840 x 2160 OSD region at the 4K UI;

@@ -92,11 +92,11 @@ public final class Theme {
         @ThemeColor public static final int PARENTAL_BG = 0xFF14110F;
         /** A card or an idle button on the night page (parental screens, safe mode). */
         @ThemeColor public static final int NIGHT_CARD = 0xFF221D1A;
-        /** Text on the night page and over the screensaver's sky; the name on a banner Home draws; the focused button of the safe mode page. The titles of the projector's night sky page (interface resolution). */
+        /** Text on the night page and over the screensaver's sky; the name on a banner Home draws; the focused button of the safe mode page. */
         @ThemeColor public static final int NIGHT_TEXT = 0xFFF4EFE6;
         /** Quiet text of the parental screens. */
         @ThemeColor public static final int NIGHT_SUB = 0xFFA79E94;
-        /** Body text on the night page: the explanation line of Home's safe mode, the projector's night sky page (interface resolution). */
+        /** Body text on the night page: the explanation line of Home's safe mode. */
         @ThemeColor public static final int NIGHT_BODY = 0xFFC9C1B4;
         /** The screensaver's date line. */
         @ThemeColor public static final int NIGHT_DATE = 0xFFEADFCF;
@@ -124,20 +124,6 @@ public final class Theme {
         @ThemeColor public static final int KEY_HINT_BG = 0xE6121A26;
         /** 1.x: hairline edge of the manual focus key hint pill. */
         @ThemeColor public static final int KEY_HINT_EDGE = 0x556FB1FF;
-        /** The night sky page of the projector app (interface resolution): the sky's top. */
-        @ThemeColor public static final int SKY_TOP = 0xFF05080D;
-        /** The night sky page: the sky's middle. */
-        @ThemeColor public static final int SKY_MID = 0xFF0D1A26;
-        /** The night sky page: the ground under the sky. */
-        @ThemeColor public static final int SKY_GROUND = 0xFF070A0E;
-        /** The night sky page: quiet text. */
-        @ThemeColor public static final int SKY_TEXT_3 = 0xFF9D9587;
-        /** The night sky page: the warm accent (the running choice, the countdown). */
-        @ThemeColor public static final int SKY_ACCENT = 0xFFF2B26B;
-        /** The night sky page: quiet text on a focused pill. */
-        @ThemeColor public static final int SKY_ON_LIGHT_2 = 0xFF3A352E;
-        /** The night sky page: the outline of an unfocused pill. */
-        @ThemeColor public static final int SKY_LINE = 0x66F4EFE6;
         /** The stock eye protection mask (HDNativeUI_MultTof): the disc behind the eye. */
         @ThemeColor public static final int EYE_MASK_DISC = 0xFF242424;
         /** The stock eye protection mask: the eye on the disc. */
@@ -843,16 +829,6 @@ public final class Theme {
          */
         public static final TextStyle BODY_STRONG_VOICE = new TextStyle(40, Weight.MEDIUM);
         /**
-         * Variant of BODY: UiResPanel; kept at today's size: its role is 30 % or more away (open question) (38 px,
-         * regular 400)
-         */
-        public static final TextStyle BODY_UIRES = new TextStyle(38, Weight.REGULAR);
-        /**
-         * Variant of BODY: UiResPanel; kept at today's size: its role is 30 % or more away (open question) (36 px,
-         * regular 400)
-         */
-        public static final TextStyle BODY_UIRES_SMALL = new TextStyle(36, Weight.REGULAR);
-        /**
          * Variant of BODY: Ui BODY (the updater (system face)); kept at today's size: its role is 30 % or more away
          * (open question) (36 px, regular 400, line 1.18)
          */
@@ -872,11 +848,6 @@ public final class Theme {
          * away (open question) (34 px, medium 500, line 1.18)
          */
         public static final TextStyle BUTTON_LIVE_PILL = new TextStyle(34, Weight.MEDIUM, 1.18f, 0f);
-        /**
-         * Variant of BUTTON: UiResPanel; kept at today's size: its role is 30 % or more away (open question) (38 px,
-         * medium 500)
-         */
-        public static final TextStyle BUTTON_UIRES = new TextStyle(38, Weight.MEDIUM);
         /**
          * Variant of CAPTION: MirrorActivity TIME (kept at today's size: the now playing time, read across the room;
          * the role's 20 would be 38 % smaller) (32 px, regular 400)
@@ -984,11 +955,6 @@ public final class Theme {
          * more away (open question) (48 px, bold 700)
          */
         public static final TextStyle TITLE_X50_MEMORY = new TextStyle(48, Weight.BOLD);
-        /**
-         * Variant of VALUE: UiResPanel; kept at today's size: its role is 30 % or more away (open question) (40 px,
-         * medium 500)
-         */
-        public static final TextStyle VALUE_UIRES = new TextStyle(40, Weight.MEDIUM);
         /**
          * Variant of VALUE: Ui ROW_VALUE (the updater (system face)); kept at today's size: its role is 30 % or more
          * away (open question) (32 px, regular 400, line 1.18)
@@ -1160,8 +1126,6 @@ public final class Theme {
         @ThemeDimen public static final int BUTTON_RECENTS = 32;
         /** Variant of BUTTON: TvFocus. */
         @ThemeDimen public static final int BUTTON_TV = 48;
-        /** Variant of BUTTON: UiResPanel. */
-        @ThemeDimen public static final int BUTTON_UIRES = 44;
         /** Variant of BUTTON: WallColorWindows. */
         @ThemeDimen public static final int BUTTON_WALL = 38;
         /** Variant of CARD: ListPanel. */
@@ -1242,8 +1206,6 @@ public final class Theme {
         @ThemeDimen public static final int PANEL_X50 = 20;
         /** Variant of ROW: CurtainAlignOverlay. */
         @ThemeDimen public static final int ROW_FIT_GUIDE = 8;
-        /** Variant of ROW: UiResPanel. */
-        @ThemeDimen public static final int ROW_UIRES = 28;
         /** Variant of ROW: Ui. */
         @ThemeDimen public static final int ROW_UPDATER = 28;
         /** Variant of ROW: ColorUniformityView. */
@@ -1427,8 +1389,6 @@ public final class Theme {
         @ThemeDimen public static final int BUTTON_PAD_H_SETUP_START = 28;
         /** Variant of BUTTON_PAD_H: StoreStyle. */
         @ThemeDimen public static final int BUTTON_PAD_H_STORE_TAB = 26;
-        /** Variant of BUTTON_PAD_H: UiResPanel. */
-        @ThemeDimen public static final int BUTTON_PAD_H_UIRES = 52;
         /** Variant of BUTTON_PAD_H: UpdaterActivity. */
         @ThemeDimen public static final int BUTTON_PAD_H_UPDATER_BUTTONS = 16;
         /** Variant of BUTTON_PAD_H: ZoomStage. */
@@ -1511,8 +1471,6 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_V_STORE_MENU = 18;
         /** Variant of CARD_PAD_V: StoreStyle. */
         @ThemeDimen public static final int CARD_PAD_V_STORE_PASSPORT = 34;
-        /** Variant of CARD_PAD_V: UiResPanel. */
-        @ThemeDimen public static final int CARD_PAD_V_UIRES = 48;
         /** Variant of CARD_PAD_V: NoticeActivity. */
         @ThemeDimen public static final int CARD_PAD_V_UPDATER = 56;
         /** Variant of CARD_PAD_V: VideoCards (the video format screen tip). */
@@ -1695,10 +1653,6 @@ public final class Theme {
         @ThemeDimen public static final int ITEM_GAP_STORE_STEPS = 34;
         /** Variant of ITEM_GAP: StoreStyle. */
         @ThemeDimen public static final int ITEM_GAP_STORE_TAB = 10;
-        /** Variant of ITEM_GAP: UiResPanel. */
-        @ThemeDimen public static final int ITEM_GAP_UIRES_OPTION = 24;
-        /** Variant of ITEM_GAP: UiResPanel. */
-        @ThemeDimen public static final int ITEM_GAP_UIRES_START_GAP = 28;
         /** Variant of ITEM_GAP: NoticeActivity, UpdaterActivity. */
         @ThemeDimen public static final int ITEM_GAP_UPDATER_BUTTON = 28;
         /** Variant of ITEM_GAP: UpdaterActivity. */
@@ -1971,8 +1925,6 @@ public final class Theme {
         @ThemeDimen public static final int ROW_GAP_SETUP_MANUAL = 12;
         /** Variant of ROW_GAP: PictureStep. */
         @ThemeDimen public static final int ROW_GAP_SETUP_TOP = 20;
-        /** Variant of ROW_GAP: UiResPanel. */
-        @ThemeDimen public static final int ROW_GAP_UIRES = 64;
         /** Variant of ROW_GAP: UpdaterActivity. */
         @ThemeDimen public static final int ROW_GAP_UPDATER_CHANGELOG = 28;
         /** Variant of ROW_GAP: UpdaterActivity. */
@@ -1997,8 +1949,6 @@ public final class Theme {
         @ThemeDimen public static final int ROW_PAD_H_LIVE_ROW = 44;
         /** Variant of ROW_PAD_H: PaneStyle. */
         @ThemeDimen public static final int ROW_PAD_H_PANE = 32;
-        /** Variant of ROW_PAD_H: UiResPanel. */
-        @ThemeDimen public static final int ROW_PAD_H_UIRES = 40;
         /** Variant of ROW_PAD_H: Ui. */
         @ThemeDimen public static final int ROW_PAD_H_UPDATER = 40;
         /** Variant of ROW_PAD_H: LensMemoryActivity. */
@@ -2011,8 +1961,6 @@ public final class Theme {
         @ThemeDimen public static final int ROW_PAD_V_LIVE = 32;
         /** Variant of ROW_PAD_V: PaneStyle. */
         @ThemeDimen public static final int ROW_PAD_V_PANE = 7;
-        /** Variant of ROW_PAD_V: UiResPanel. */
-        @ThemeDimen public static final int ROW_PAD_V_UIRES_ROW = 24;
         /** Variant of ROW_PAD_V: UpdaterActivity. */
         @ThemeDimen public static final int ROW_PAD_V_UPDATER_QR_ROW = 12;
         /** Variant of ROW_PAD_V: Ui. */
@@ -2173,10 +2121,6 @@ public final class Theme {
         @ThemeDimen public static final int TEXT_GAP_SETUP_WORKING = 28;
         /** Variant of TEXT_GAP: StoreStyle. */
         @ThemeDimen public static final int TEXT_GAP_STORE_BY = 8;
-        /** Variant of TEXT_GAP: UiResPanel. */
-        @ThemeDimen public static final int TEXT_GAP_UIRES_OPTION = 6;
-        /** Variant of TEXT_GAP: UiResPanel. */
-        @ThemeDimen public static final int TEXT_GAP_UIRES_TEXT = 8;
         /** Variant of TEXT_GAP: NoticeActivity, UpdaterActivity. */
         @ThemeDimen public static final int TEXT_GAP_UPDATER_BODY = 20;
         /** Variant of TEXT_GAP: UpdaterActivity. */
@@ -2283,7 +2227,7 @@ public final class Theme {
         @ThemeDimen public static final int VIDEO_LOGO_W = 246;
         /** The stock video format logo: its height. */
         @ThemeDimen public static final int VIDEO_LOGO_H = 64;
-        /** The least width of a pill button on a full screen page (interface resolution). */
+        /** The least width of a pill button on a full screen page. */
         @ThemeDimen public static final int PAGE_BUTTON_MIN_W = 260;
         /** The height of a pill button on a full screen page. */
         @ThemeDimen public static final int PAGE_BUTTON_H = 88;

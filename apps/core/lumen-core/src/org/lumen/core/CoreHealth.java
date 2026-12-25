@@ -69,14 +69,14 @@ public final class CoreHealth {
     /**
      * Whether a restart or a turn-off proves that this Core works, so that its boots are no failed starts. {@code
      * requested} is sys.shutdown.requested: "0" or "1" for turn-off or restart, then the reason. "1userrequested" comes from
-     * the power menu alone, so menu and remote work. A turn-off, a change of the menu's resolution and an update of the
+     * the power menu alone, so menu and remote work. A turn-off and an update of the
      * system count once Core has {@code settled}. A Core that turns the projector off by itself again and again is not
      * caught by this, nor can a pulled plug be told from a crash of the unit.
      */
     public static boolean proves(String requested, boolean settled) {
         if (requested == null) return false;
         if (requested.equals("1userrequested")) return true;
-        return settled && (requested.startsWith("0") || requested.startsWith("1lumen-uires") || requested.startsWith("1lumen-ota"));
+        return settled && (requested.startsWith("0") || requested.startsWith("1lumen-ota"));
     }
 
     /** The number in {@link #PROP_STARTS}, 0 for another Core or none. */

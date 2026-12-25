@@ -88,10 +88,9 @@ public final class BootDark {
     }
 
     /**
-     * This boot ends orderly: the restart or the power off follows at once. Any thread, synchronous; also for a restart of
-     * another part of the app (the interface resolution).
+     * This boot ends orderly: the restart or the power off follows at once. Any thread, synchronous.
      */
-    public static void orderly(String why) {
+    static void orderly(String why) {
         if (!PowerMarks.installed()) return;
         String boot = Hal.bootId();
         if (boot == null || boot.isEmpty()) return;

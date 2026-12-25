@@ -20,7 +20,7 @@ import java.util.function.Consumer;
  * answer), and the
  * diagnostics of test builds only (ro.lumen.version play6-t..., stock analysis 6.4): the start gate,
  * IGmpf / IGmpf2 and the guard, the hash chains, 588, 402, 438, the battery raw values, the vendor power listener,
- * standby, HDMI and the 404 feature list on p6-long. No interface resolution on the Play 6.
+ * standby, HDMI and the 404 feature list on p6-long.
  */
 public final class Play6SettingsDevice implements SettingsRows.Device {
     private static final String TAG = "LumenSettings";
@@ -53,10 +53,6 @@ public final class Play6SettingsDevice implements SettingsRows.Device {
 
 
     @Override public boolean diagnostics() { return Device.isTestBuild(); }
-
-    @Override public boolean uiResolution() { return false; }
-
-    @Override public void openUiResolution() {}
 
     /** One read of every diagnostic value on p6-hal, then the 404 feature list on p6-long (a second, longer text). */
     @Override public void readDiagnostics(Consumer<String> cb) {

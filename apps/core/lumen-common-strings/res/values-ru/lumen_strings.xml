@@ -136,7 +136,6 @@
     <string name="lumen_hue">Оттенок</string>
     <string name="lumen_input">Источник</string>
     <string name="lumen_input_2">Источник сигнала</string>
-    <string name="lumen_interface_resolution">Разрешение интерфейса</string>
     <string name="lumen_isf_day">ISF день</string>
     <string name="lumen_isf_night">ISF ночь</string>
     <string name="lumen_karaoke">Караоке</string>

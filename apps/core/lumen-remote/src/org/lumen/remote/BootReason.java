@@ -7,8 +7,7 @@ import java.util.Locale;
  * Did this boot follow a restart that nobody started at the remote? Plain Java, the caller reads the reasons.
  *
  * Unattended restarts: the updater and its boot gate (init "reboot,lumen-ota", "reboot,lumen-ota-rollback",
- * "reboot,lumen-ota-stuck"), the interface resolution change and its boot fallback ("reboot,lumen-uires*",
- * display.UiResolution), the boot rescue and the installer (lumen_rescue.sh "reboot,fastboot", fastbootd's
+ * "reboot,lumen-ota-stuck"), the boot rescue and the installer (lumen_rescue.sh "reboot,fastboot", fastbootd's
  * own "reboot,from_fastboot", "reboot,bootloader") and Android's RescueParty. After those the remote is
  * simply asleep (it reconnects at its first key), so nobody is reminded of it.
  *
@@ -20,8 +19,8 @@ final class BootReason {
     private BootReason() {}
 
     /** Substrings (lower case) of the reasons above; "lumen-ota" also covers -rollback, -stuck and -coldback, "lumen-core" is the return to the Core of the image. */
-    private static final String[] UNATTENDED = {"lumen-ota", "lumen-core", "lumen-uires", "fastboot", "bootloader", "rescue",
-        "z9x-ota", "z9x-uires"};   // lumen-compat(3.0): the first start after an update from an older image carries its reason
+    private static final String[] UNATTENDED = {"lumen-ota", "lumen-core", "fastboot", "bootloader", "rescue",
+        "z9x-ota"};   // lumen-compat(3.0): the first start after an update from an older image carries its reason
 
 
     /** The first of {@code reasons} that names an unattended restart (trimmed, as given), or null. */

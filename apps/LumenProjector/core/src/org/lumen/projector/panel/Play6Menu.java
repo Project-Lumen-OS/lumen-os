@@ -86,7 +86,7 @@ public final class Play6Menu {
         ProKeys.install(c, Play6Menu::get);
     }
 
-    /** The menu built now, or null (QuickPanel.addExtension: rows reach the built menu too). */
+    /** The menu built now, or null. */
     public static MenuController built() { return sMenu; }
 
     /**

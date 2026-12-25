@@ -176,12 +176,6 @@ final class GmpfModules {
         try { org.lumen.projector.panel.ManualKeystonePanel.install(app); } catch (Throwable t) { Log.e(TAG, "ManualKeystonePanel.install", t); }
         // ===== Lumen OS 1.0: SetupBridge events, Recents boot-clean at user unlock =====
         try { org.lumen.projector.setup.SetupEvents.install(app); } catch (Throwable t) { Log.e(TAG, "SetupEvents.install", t); }
-        // ===== Lumen OS 1.0.1: interface resolution (quick panel row, "Keep app resolution?" after a change) =====
-        // the interface resolution row (quick panel extension) only where the family has it (Z9X HB: F.UI_RESOLUTION,
-        // PENDING), as in the shared menu (SettingsRows); the property gate inside UiResolution stays as well
-        if (Family.uiResolution()) {
-            try { org.lumen.projector.display.UiResolution.install(app); } catch (Throwable t) { Log.e(TAG, "UiResolution.install", t); }
-        }
     }
 
     /** HDMI 1 and 2 of these projectors, and what the family's stock player does as it starts. */

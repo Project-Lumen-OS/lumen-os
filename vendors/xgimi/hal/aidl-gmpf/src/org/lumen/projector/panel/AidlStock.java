@@ -70,7 +70,6 @@ final class AidlStock implements GmpfStock {
             {FeatureId.SETTINGS_TEMPERATURE, null},
             {FeatureId.SETTINGS_CEC, null},
             {FeatureId.POWER_ON_AC, null},
-            {FeatureId.SETTINGS_UI_RESOLUTION, "UI_RESOLUTION"},
             {FeatureId.SETTINGS_DIAGNOSTICS, null},
     };
 

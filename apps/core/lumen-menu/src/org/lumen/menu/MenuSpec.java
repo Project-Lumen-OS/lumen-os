@@ -214,14 +214,13 @@ public final class MenuSpec {
                     {HELP, FeatureId.SETTINGS_REPORT, FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_NO_CONTACT,
                             FeatureId.SETTINGS_LICENCES, FeatureId.SETTINGS_SYSTEM}}},
             // 2026-11-19: the developer tools are one page of their own, the last of All settings (as on Android),
-            // never rows of General, a section tile or a round button; option B 2026-11-26: the technical rows of General
-            // (interface resolution) and the Android developer screens in its System group
+            // never rows of General, a section tile or a round button; option B 2026-11-26: the Android developer
+            // screens are its System group
             // the temperature is a readout (X50 live audit 2026-11-24: the Sensors card shows the same value)
             {DEVELOPER, new Object[][]{{null, FeatureId.SIGNAL_PANEL, FeatureId.SENSORS_PANEL, FeatureId.SIGNAL_PIN,
                     FeatureId.SIGNAL_REFRESH, FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_DIAGNOSTICS,
                     FeatureId.MIRROR_DIAG},
-                    {"system", FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.DEV_NETWORK_ADB,
-                            FeatureId.DEV_ANDROID}}},
+                    {"system", FeatureId.DEV_NETWORK_ADB, FeatureId.DEV_ANDROID}}},
     };
     /**
      * {section, row of another section}: a row a profile's stock order may also show on this section's page. The stock

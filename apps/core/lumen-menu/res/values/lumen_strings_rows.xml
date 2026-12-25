@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- lumen-menu: the rows of the old Projector settings page (power-on, voice assistant, interface resolution,
+<!-- lumen-menu: the rows of the old Projector settings page (power-on, voice assistant,
      statistics, diagnostics) with the apps' own translations, and the sensor card row. -->
 <resources>
     <string name="lumen_m_power_music">@string/lumen_sound_at_power_on</string>
@@ -8,7 +8,6 @@
     <string name="lumen_m_voice_lang_system">@string/lumen_system_language</string>
     <string name="lumen_m_voice_speak">@string/lumen_speak_replies</string>
     <string name="lumen_m_voice_key">@string/lumen_gemini_voice</string>
-    <string name="lumen_m_uires">@string/lumen_interface_resolution</string>
     <string name="lumen_m_stats">@string/lumen_send_anonymous_statistics</string>
     <string name="lumen_m_diag">@string/lumen_diagnostics</string>
     <string name="lumen_m_sensors">@string/lumen_sensors</string>

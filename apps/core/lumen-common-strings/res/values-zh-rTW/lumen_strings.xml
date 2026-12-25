@@ -136,7 +136,6 @@
     <string name="lumen_hue">色相</string>
     <string name="lumen_input">訊號來源</string>
     <string name="lumen_input_2">訊號來源</string>
-    <string name="lumen_interface_resolution">介面解析度</string>
     <string name="lumen_isf_day">ISF 白天</string>
     <string name="lumen_isf_night">ISF 夜晚</string>
     <string name="lumen_karaoke">卡拉 OK</string>

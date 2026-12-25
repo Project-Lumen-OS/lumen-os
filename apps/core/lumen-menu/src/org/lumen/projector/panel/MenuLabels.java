@@ -56,7 +56,6 @@ final class MenuLabels {
             case "voice.language": return R.string.lumen_m_voice_language;
             case "voice.speak": return R.string.lumen_m_voice_speak;
             case "voice.key": return R.string.lumen_m_voice_key;
-            case "settings.ui_resolution": return R.string.lumen_m_uires;
             case "settings.stats": return R.string.lumen_m_stats;
             case "settings.diagnostics": return R.string.lumen_m_diag;
             case "signal.pin": return R.string.lumen_m_signal_pin;
@@ -334,7 +333,6 @@ final class MenuLabels {
             case "voice.language": return R.string.lumen_m_voice_language;
             case "voice.speak": return R.string.lumen_m_voice_speak;
             case "voice.key": return R.string.lumen_m_voice_key;
-            case "settings.ui_resolution": return R.string.lumen_m_uires;
             case "settings.stats": return R.string.lumen_m_stats;
             case "settings.diagnostics": return R.string.lumen_m_diag;
             case "zoom": return R.string.lumen_qpd_zoom;

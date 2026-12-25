@@ -136,7 +136,6 @@
     <string name="lumen_hue">Farbton</string>
     <string name="lumen_input">Eingang</string>
     <string name="lumen_input_2">Eingang</string>
-    <string name="lumen_interface_resolution">Auflösung der Oberfläche</string>
     <string name="lumen_isf_day">ISF Tag</string>
     <string name="lumen_isf_night">ISF Nacht</string>
     <string name="lumen_karaoke">Karaoke</string>

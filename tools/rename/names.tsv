@@ -15,8 +15,6 @@ compat	prop	persist.z9x.lastboot	persist.lumen.lastboot	migrate	a setting kept i
 compat	prop	persist.z9x.poweroff.wdtstop	persist.lumen.poweroff.wdtstop	migrate	a setting kept in /data across an update: moved once at the first start
 compat	prop	persist.z9x.str_lamp_polls	persist.lumen.str_lamp_polls	migrate	a setting kept in /data across an update: moved once at the first start
 compat	prop	persist.z9x.str_usb_drop	persist.lumen.str_usb_drop	migrate	a setting kept in /data across an update: moved once at the first start
-compat	prop	persist.z9x.ui_res	persist.lumen.ui_res	migrate	a setting kept in /data across an update: moved once at the first start
-compat	prop	persist.z9x.ui_res.dev	persist.lumen.ui_res.dev	migrate	a setting kept in /data across an update: moved once at the first start
 compat	prop	ro.z9x.version	ro.lumen.version	fallback	Lumen OS Live (one APK for every version, apps/installer Engine.java) reads the running image: images in the field have only ro.z9x.version
 compat	prop	ro.z9x.build_id	ro.lumen.build_id	none	read by the apps and scripts of the same image only (Lumen OS Live reads only the version)
 compat	prop	ro.z9x.version_code	ro.lumen.version_code	none	the updater of the same image compares it (Store apps never reach an older image: catalog min_lumen)
@@ -27,7 +25,6 @@ compat	prop	sys.z9x.ota	sys.lumen.ota	none	published by the gate of the running 
 compat	reason	z9x-ota	lumen-ota	fallback	the first start after an update from an older image carries reboot,z9x-ota (its updater set it): BootReason and the report read both
 compat	reason	z9x-ota-rollback	lumen-ota-rollback	fallback	boot reason history of units that rolled back before the update; an OLDER image that a 2.x gate rolls back to reads lumen-ota-rollback as a user restart (PLAN_RU.md)
 compat	reason	z9x-ota-stuck	lumen-ota-stuck	fallback	boot reason history
-compat	reason	z9x-uires	lumen-uires	fallback	an interface resolution restart right before an update
 compat	part	z9x_blobs	lumen_blobs	fallback	the logical partition z9x_blobs_<slot> an older installer made on an installed unit survives every update (update_engine renames only the slot suffix)
 compat	part	z9x_gapps	lumen_gapps_addon	fallback	the Google add-on partition z9x_gapps_<slot> of an installed unit survives every update
 compat	path	/metadata/z9x_ota	/metadata/lumen_ota	mirror	the older image a 2.x gate rolls back to reads its rollback record in /metadata/z9x_ota; the new gate writes each change of its state there too

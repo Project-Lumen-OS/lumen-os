@@ -181,8 +181,6 @@ public final class AidlFeatures {
         GAME_FREESYNC(State.OFF, null),
         /** Menu theme: the bar's own vendor skins (Switch, PlayStation, Xbox, Mecha); nothing to copy. */
         GAME_MENU_THEME(State.OFF, null),
-        /** Interface resolution row (Projector settings): the HB panel and UI sizes are not checked yet. */
-        UI_RESOLUTION(State.PENDING, null),
         /**
          * The motion reads FOCUS 46 getTofDistance and MOTION 2 getMotionDetection (allowed.tsv): PENDING until both
          * answer plausibly on the device (ToF against a tape, the tilt sign on a ceiling and a desk).

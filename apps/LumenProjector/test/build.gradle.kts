@@ -5,6 +5,7 @@
 //                    LensStepsTest (the network API), PanTiltMoveTest (the head), GeometryOwedTest (a page whose process died)
 //                    geometry (core/geometry): the rules of keystone, zoom and motors, all plain Java
 //                    StereoRunTest: 3D from the pick to the end of its video
+//                    AkPatternSpecTest: the unit of the corners that the vendor reports for the auto keystone pattern
 //                    TileActionTest: when a tile of Lumen Home is not run; ManifestTest: what each app declares for the menu
 //                    ModelMenuTest: what the MT9681 projectors take from the tables of their model; StockTablesTest: the tables of each
 //                    of them against its finished menu; PartsTest: the optional parts that the recipe of a family takes are the
@@ -45,7 +46,8 @@ lumen.classes("main", listOf("apps/LumenProjector/host/activity/src", "apps/Lume
     *listOf("DirectLens", "GeometryOwed", "LensFollow", "LensHold", "LensOpen", "PanTiltMove", "Sequences", "Zoom")
         .map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),
     *listOf("GeometryOwner", "HeldMotor", "OwedCalls", "Placement", "Way", "ZoomScale").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
-    "org/lumen/projector/home/TileAction.java", "org/lumen/projector/display/StereoRun.java")
+    "org/lumen/projector/home/TileAction.java", "org/lumen/projector/display/StereoRun.java",
+    "org/lumen/projector/ak/AkPatternSpec.java")
 
 tasks.named<Test>("test") {
     lumen.readsTree(this, "apps/LumenProjector/core/AndroidManifest.xml", "apps/LumenProjector/host/activity/AndroidManifest.xml",

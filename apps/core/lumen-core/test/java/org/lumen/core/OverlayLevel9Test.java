@@ -475,7 +475,7 @@ public class OverlayLevel9Test {
     @Test
     public void onlyTheUserProvesThatCoreWorks() {
         assertThat(CoreHealth.proves("1userrequested", false)).isTrue();
-        for (String settled : new String[] {"0", "0userrequested", "1lumen-uires", "1lumen-ota"}) {
+        for (String settled : new String[] {"0", "0userrequested", "1lumen-ota"}) {
             assertThat(CoreHealth.proves(settled, true)).isTrue();
             assertThat(CoreHealth.proves(settled, false)).isFalse();
         }

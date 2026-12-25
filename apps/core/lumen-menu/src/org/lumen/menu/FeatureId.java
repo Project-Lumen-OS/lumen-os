@@ -302,8 +302,6 @@ public enum FeatureId {
     VOICE_SPEAK("voice.speak", FeatureKind.TOGGLE, Trait.OWN),
     /** the optional voice key of the assistant: a text field on its own small screen */
     VOICE_KEY("voice.key", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
-    /** the interface resolution chooser (4K / 1080p, display.UiResolution), only where the image allows it */
-    SETTINGS_UI_RESOLUTION("settings.ui_resolution", FeatureKind.SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** the anonymous statistics switch (rules 2.19: the only one), hidden where nobody owns it on this unit */
     SETTINGS_STATS("settings.stats", FeatureKind.TOGGLE, Trait.OWN, Trait.LOCAL_ONLY),
     /** the app's diagnostic lines (HAL state, versions) in the developer sheet of apps/core/lumen-sensors */

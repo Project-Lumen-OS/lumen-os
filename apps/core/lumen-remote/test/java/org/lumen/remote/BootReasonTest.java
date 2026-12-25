@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 final class BootReasonTest {
     @Test void aRestartOfTheSystemItselfIsUnattended() {
         for (String reason : new String[] {"reboot,lumen-ota", "reboot,lumen-ota-rollback", "reboot,lumen-ota-stuck", "reboot,lumen-core",
-                "reboot,lumen-uires", "reboot,lumen-uires-fallback", "reboot,fastboot", "reboot,from_fastboot", "bootloader", "reboot,RescueParty",
-                "reboot,z9x-ota", "reboot,z9x-ota-rollback", "reboot,z9x-uires"}) {           // the last three: from an older image
+                "reboot,fastboot", "reboot,from_fastboot", "bootloader", "reboot,RescueParty",
+                "reboot,z9x-ota", "reboot,z9x-ota-rollback"}) {           // the last two: from an older image
             assertWithMessage(reason).that(BootReason.unattended(reason, "", "", "")).isEqualTo(reason);
             assertWithMessage(reason).that(BootReason.unattended("", null, " " + reason + " ")).isEqualTo(reason);
         }
