@@ -37,7 +37,7 @@ re-signed with the g0111 keys, so this app runs as `android.uid.system` (platfor
 method name (`devices/g0111/research/allowed_lumenprojector.tsv`, 43 rows on 7 interfaces): eye-protection switch and
 mode as stock newsettings does it (61 then `persist.sys.humandetect.enable`, mode 126, re-read 62 / 127; LumenEyeGuard still blanks until
 62 + hd_server2 confirm), projection mode (2 / 3 + MotionDetection 8, SystemManager 140), four-corner keystone
-(15 / 16 / 64, `CornerActivity`), picture brightness / contrast / saturation /
+(15 / 16 / 64, `X50Corners`), picture brightness / contrast / saturation /
 sharpness (GmTvManager 5-12), sound effect (GmAudioManager 6 / 7), sleep timer (`SleepTimer`: the stock power-key press at expiry,
 only while the projector is on; standby by any path cancels a pending timer), the
 Setup bridge provider (`SetupBridgeProvider`), a launcher entry, the gear toggling the menu, values re-read on reopen,
@@ -45,12 +45,14 @@ the auto-keystone result checked, 17 locales. Lumen Home's SHOW_PANEL / SHOW_SOU
 here on the X50 (`PanelRequestReceiver`, `SourceReceiver`, `StandbyStateProvider`). t20 adds the stock zoom and lens shift
 screen, the light source level and the whole keystone reset (decision 2026-11-10). Still not ported: Dolby / DTS UI, the performance / IMAX / HDR Vivid / Dolby picture modes. `KeyReceiver` takes every projector key (voice, focus, manual
 focus, focus left / right, keystone, lens, Ambient, app keys, sound mode, remote low battery). t14: the manual focus
-key opens the stock-like manual focus overlay `FocusActivity` (never the menu); all focus motor calls go through
+key opens the stock-like manual focus `FocusPanel` (never the menu); all focus motor calls go through
 `Focuser` (one thread; the core's `HeldMotor` sends the stock key sequence, with a 700 ms watchdog and a stop retry). The
 lens shift (`LensHold`) and the head of the RS30 (`PanTiltMove`) are the same `HeldMotor`; its stop and every closing call
-of a geometry page are written down first (`GeometryOwed`), so the next process sends what a dead one left. The pages are
-`GeometryActivity`: they have the motors (core `GeometryOwner`) until their closing calls went out, and none opens while an
-auto keystone or a lens move without a page has them.
+of a geometry page are written down first (`GeometryOwed`), so the next process sends what a dead one left. The corners, the
+rotation and the manual focus are the cards of every projector (core `panel/CornerPanel`, `RotatePanel`, `FocusCard`) in the
+window of the menu, which is an activity here; their vendor side is `X50Corners`, `X50Rotation` and `Focuser`. Zoom, lens shift
+and screen shift are still pages of their own (`GeometryActivity`). All of them have the motors (core `GeometryOwner`) until
+their closing calls went out, and none opens while an auto keystone or a lens move without a page has them.
 
 **t14 (host-tested, not yet seen working live):** two stock pieces of the keystone page.
 - Corner reset key: stock newsettings `KeyStoneWind.onKey` resets the four corners on `KEYCODE_MENU` released
@@ -60,9 +62,8 @@ auto keystone or a lens move without a page has them.
   MENU is scancode 127 of `Vendor_000d_Product_3840.kl` (IR and keypad: 139). The shared layouts map every stock MENU
   scancode to `TV_MEDIA_CONTEXT_MENU` (the gear hold), a
   global key of `KeyReceiver` that runs the long gear press: the game menu while game mode runs on HDMI (stock xhplayer:
-  MENU = game menu), the corner reset while `CornerActivity` is in front, Android settings anywhere else. The gear held
-  as SETTINGS (>= 800 ms) does the same (one hold fires once), and `CornerActivity` itself takes a
-  released MENU from any keyboard. The focused corner stays and its arrows are probed again (stock `onKeyEnter(false)`).
+  MENU = game menu), the corner reset while the corner card is in front, Android settings anywhere else. The gear held
+  as SETTINGS (>= 800 ms) does the same (one hold fires once). The focused corner stays.
 - Level angles: two read-only rows after Reset keystone (stock settings tree of the X50, `Product_dianapro`, node
   `angle_monitor` = `AngleMonitorDialog`): horizontal angle (roll) and vertical angle (pitch, 俯仰角度) from
   MotionDetectionManager 25 `getMotionAttitude`, a value above 180 shown minus 360, one decimal, re-read every 500 ms
@@ -145,7 +146,7 @@ of the stock apps, the codes are found by method name in
 | stock feature | LumenProjector | stock X50 call sequence (X50 code) |
 |---|---|---|
 | Auto focus now | yes | SystemUI FocusUIV2.autoFocus: ProjectorFocusManager sendFocusStatus(44) (8). The settings page uses autoFocus(46) (3, BANNED): not used |
-| Manual focus (overlay) | yes, `FocusActivity` (t14) | SystemUI FocusAdjust: opening sends manualFocus(17) (2); LEFT key DOWN manualFocus(1) nearer, RIGHT DOWN manualFocus(0) farther, the key UP manualFocus(2): the lens moves while the key is held, a short press is a short step. Opened by the remote's manual focus key (the focus key held, FOCUS_MAN_NEW: FocusUIV2 AF_AK type 7 -> message 14 -> showFocusAdjust), its focus left / right keys and the menu row (newsettings MANUAL_FOCUS -> type 1 -> showFocusAdjust). BACK (UP) or any other key closes it; stock also closes it 3 s after the last key (HIDE_MENU_DELAY_TIME), Lumen has no idle close on any family (2026-11-28). Up to t13 the row moved the lens 400 ms per press (the newsettings FocusViewModel MANUAL_FOCUS_LEFT / RIGHT pulse) and the key opened the menu: too coarse / wrong (t13 live) |
+| Manual focus (overlay) | yes, `FocusPanel` (t14) | SystemUI FocusAdjust: opening sends manualFocus(17) (2); LEFT key DOWN manualFocus(1) nearer, RIGHT DOWN manualFocus(0) farther, the key UP manualFocus(2): the lens moves while the key is held, a short press is a short step. Opened by the remote's manual focus key (the focus key held, FOCUS_MAN_NEW: FocusUIV2 AF_AK type 7 -> message 14 -> showFocusAdjust), its focus left / right keys and the menu row (newsettings MANUAL_FOCUS -> type 1 -> showFocusAdjust). BACK (UP) or any other key closes it; stock also closes it 3 s after the last key (HIDE_MENU_DELAY_TIME), Lumen has no idle close on any family (2026-11-28). Up to t13 the row moved the lens 400 ms per press (the newsettings FocusViewModel MANUAL_FOCUS_LEFT / RIGHT pulse) and the key opened the menu: too coarse / wrong (t13 live) |
 | Auto keystone now | yes | newsettings KeyStoneManager.autoKeystone: autoKst() (27), nothing else. The vendor's AK runs its own auto focus inside it (stock too: same call; HB RESULTS_hb-t6 2.10 shows the vendor AF events inside the AK). The returned byte is shown as text: 1 (the vendor started it; X50 libxgimi AK3_Process::startAutoKeystone returns 1) = "Correcting the picture…" for 10 s, anything else = "Auto keystone did not start"; never the number |
 | Reset keystone | yes (t20) | the whole stock KeyStoneManager.resetKeyStone(false): setIChipReset = correctKeystoneReset(0) (38), getCurrentKeystoneMode (84), switchKeystoneMode(0, 0) (85) if 6, then setLowConfigureKeyStoneValue(50) = correctKeystone((byte) 50) (11), zoomControl(5, 10) (63, the lens home) and setTiltShiftMove(13, 0f) (88, the shift home); 11 and 88 unbanned for this app only (2026-11-10, `devices/g0111/research/unbanned_lumenprojector.tsv`) |
 | Auto focus at power on | no (t17) | not in the X50 settings tree (focus_tab has only smart_auto_focus): no row, 4 / 5 out of the allow list; Setup's switch is not offered |

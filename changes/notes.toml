@@ -107,6 +107,22 @@ en = "While auto keystone runs, manual focus, zoom and corners wait for its end 
 ru = "Пока идёт автокоррекция трапеции, ручной фокус, масштаб и углы ждут её конца и больше ей не мешают."
 
 [[note]]
+id = "corner-keys"
+day = "2026-12-26"
+for = "all -jmgo -dangbei"
+from = "corner-card-1226.md"
+en = "Four corner keystone has the same keys on every projector: OK next corner, hold OK for steps of one pixel, the gear key another view, hold the gear key to reset."
+ru = "Трапеция по четырём углам управляется одинаково на всех проекторах: OK следующий угол, удержание OK шаг в один пиксель, шестерёнка другой вид, удержание шестерёнки сброс."
+
+[[note]]
+id = "corner-page"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura"
+from = "corner-card-1226.md"
+en = "The page of the corners has a line at the very edge of the picture and four views, a held arrow moves faster, and a note says when a corner cannot go further."
+ru = "На экране углов есть линия по самому краю картинки и четыре вида, удержание стрелки двигает быстрее, а подсказка говорит, когда угол дальше не сдвигается."
+
+[[note]]
 id = "menu-addresses"
 day = "2026-12-26"
 for = "all -jmgo -dangbei"

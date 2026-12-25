@@ -2,9 +2,8 @@
 package org.lumen.menu;
 
 /**
- * The step of one arrow press on the four-corner keystone screens of every family (the MT9681 CornerActivity of the X50,
- * TITAN, RS30, MIRA and AURA; the core ManualKeystonePanel of the Z9X, RS 20 and Z9X HB; its Play 6 copy), in
- * the units of the vendor call each screen sends: the KstPoint corner coordinates, whole output pixels (3840 x 2160 on
+ * The step of one arrow press on the card of the four corners (core CornerPanel), in the units of the vendor call that each
+ * family sends: the KstPoint corner coordinates, whole output pixels (3840 x 2160 on
  * the 4K models, 1920 x 1080 on the Play 6).
  * <ul>
  *   <li>Standard (the screen opens so) = the stock step: newsettings KeyStoneManager TRAPEZOIDADJUST_X_2 / _Y_2 =
@@ -18,8 +17,7 @@ package org.lumen.menu;
  *       takes int16 corners over I2C (Dlp8445ChipBase::SetWarpMapQueued). Nothing finer exists in any family's
  *       call; the warp still resamples the picture, so the inside of the picture moves by fractions of a pixel.</li>
  * </ul>
- * The screen's free held key (MT9681: hold OK, the held gear being the stock reset; core panels: the held gear, hold OK
- * being their reset) switches pixel steps on and off; a new screen starts in standard steps. Plain Java, no Android.
+ * A held OK switches pixel steps on and off; a new card starts in standard steps. Plain Java, no Android.
  */
 public final class KeystoneStep {
     /** The stock feature keys of the step per press (newsettings KeyStoneManager). */
