@@ -10,6 +10,7 @@ import org.junit.Test;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.display.HidlStereo;
 import org.lumen.projector.display.StereoRun;
+import org.lumen.projector.picture.ContrastHold;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowProcess;
 
@@ -122,5 +123,29 @@ public final class HidlStereoTest extends GmpfSession {
         Vendor.ANSWERS.put(VIDEO, 0);
         run(60_000);
         assertThat(order()).contains("190(1)");
+    }
+
+    /** With "Turn off DBLE in 3D" the dynamic black goes before the glasses, and comes back with the flat picture. */
+    @Test public void theDynamicBlackIsOffWhileGlassesAreNeeded() {
+        Vendor.second = true;
+        plays();
+        Vendor.keeps("g2 31", "g2 29");
+        Vendor.ANSWERS.put("g2 29", 1);
+        Vendor.ANSWERS.put("g2 31", 1);
+        ContrastHold.install(app);
+        Hal.run((g, g2) -> ContrastHold.option3d(true, g, g2));
+        settle();
+        order();
+        set(ThreeDMode.SBS);
+        Vendor.ANSWERS.put(FORMAT, 2);
+        run(StereoRun.SETTLE_MS);
+        Hal.run((g, g2) -> run.seen(ThreeDMode.SBS));
+        settle();
+        assertThat(Vendor.answer("g2 29")).isEqualTo(0);
+        set(ThreeDMode.OFF);
+        Vendor.ANSWERS.put(FORMAT, 1);
+        run(3 * StereoRun.WATCH_MS);
+        assertThat(Vendor.answer("g2 29")).isEqualTo(1);
+        ContrastHold.install(null);
     }
 }

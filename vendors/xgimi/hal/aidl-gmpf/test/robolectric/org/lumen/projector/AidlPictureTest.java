@@ -2,16 +2,19 @@
 package org.lumen.projector;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.provider.Settings;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.lumen.hal.AidlTransport;
@@ -25,6 +28,7 @@ import org.lumen.projector.panel.AidlRows;
 import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.GmpfFeatures;
 import org.lumen.projector.panel.GmpfTables;
+import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.picture.PictureModes;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
@@ -234,4 +238,50 @@ public final class AidlPictureTest extends GmpfSession {
         assertThat(r.kind).isEqualTo(ResultKind.DONE);
         assertThat(r.note.res).isEqualTo("pro_cs_hdr_hb");
     }
+
+    // ------------------------------------------------------------------ the option Same contrast and DBLE everywhere
+    private static final String BLACK = "Display 174", BLACK_ON = "Display 172(1)";
+
+    /** The option is on, and the user has the dynamic black on. */
+    private void sameContrast() throws Exception {
+        professional();
+        Vendor.ANSWERS.put(BLACK, 1);
+        ContrastHold.install(app);
+        assertThat(ContrastHold.option(true)).isTrue();
+        settle();
+        order();
+    }
+
+    /** A new signal, a wake or another picture mode: the option looks whether the vendor has put another value in. */
+    private List<String> looksAgain() {
+        order();
+        ContrastHold.trigger();
+        run(2_000);
+        return order();
+    }
+
+    @Test public void aDynamicBlackThatTheVendorDropsByItselfComesBack() throws Exception {
+        sameContrast();
+        assertThat(looksAgain()).doesNotContain(BLACK_ON);
+        Vendor.ANSWERS.put(BLACK, 0);
+        assertThat(looksAgain()).contains(BLACK_ON);
+    }
+
+    /** The vendor drops it for each of these, and the stock says so. Put back, it would lift the light to its maximum. */
+    @Test public void whatTheUserChangesOverTheDynamicBlackKeepsItOff() throws Exception {
+        String[][] rows = {{"lamp", "5", "Display 6(5)"}, {"picture.color_temp", "movie", "Display 4(16)"}, {"boost", "on", "Display 151(1)"}, {"picture.gamut", "p3", "Display 102(2)"}};
+        for (String[] r : rows) {
+            sameContrast();
+            Vendor.during(r[2], () -> {
+                Vendor.ANSWERS.put(BLACK, 0);
+                if (r[0].equals("boost")) Vendor.ANSWERS.put("Display 152", 1);
+            });
+            Result done = set(FeatureId.known(r[0]), r[1]);
+            assertWithMessage(r[0]).that(order()).contains(r[2]);
+            assertWithMessage(r[0]).that(done.note == null ? null : done.note.res).isEqualTo("pro_dynamic_black_off_hb");
+            assertWithMessage(r[0]).that(looksAgain()).doesNotContain(BLACK_ON);
+        }
+    }
+
+    @After public void theOptionIsOff() { ContrastHold.install(null); }
 }

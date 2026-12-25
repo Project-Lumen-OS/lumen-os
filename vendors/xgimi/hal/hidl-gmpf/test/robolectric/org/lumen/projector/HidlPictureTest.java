@@ -2,13 +2,16 @@
 package org.lumen.projector;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.lumen.menu.FeatureId;
@@ -18,7 +21,9 @@ import org.lumen.menu.ResultKind;
 import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.GmpfFeatures;
 import org.lumen.projector.panel.HidlRows;
+import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.picture.PictureModes;
+import org.lumen.wallcolor.WallColorStep;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowProcess;
 
@@ -169,4 +174,65 @@ public final class HidlPictureTest extends GmpfSession {
         assertThat(set(FeatureId.PICTURE_GAMUT, "p3")).isEqualTo(ResultKind.REFUSED);
         assertThat(order().stream().noneMatch(c -> c.startsWith("112("))).isTrue();
     }
+
+    // ------------------------------------------------------------------ the option Same contrast and DBLE everywhere
+    private static final String BLACK = "g2 29", BLACK_ON = "g2 31(1)";
+
+    /** The option is on, and the user has the dynamic black on. */
+    private void sameContrast() {
+        professional();
+        for (String no : new String[] {"g2 51", "193"}) Vendor.ANSWERS.put(no, 0);                // neither Boost nor 3D
+        Vendor.ANSWERS.put(BLACK, 1);
+        ContrastHold.install(app);
+        assertThat(ContrastHold.option(true)).isTrue();
+        settle();
+        order();
+    }
+
+    /** A new signal, a wake or another picture mode: the option looks whether the vendor has put another value in. */
+    private List<String> looksAgain() {
+        order();
+        ContrastHold.trigger();
+        run(2_000);
+        return order();
+    }
+
+    @Test public void aDynamicBlackThatTheVendorDropsByItselfComesBack() {
+        sameContrast();
+        assertThat(looksAgain()).doesNotContain(BLACK_ON);
+        Vendor.ANSWERS.put(BLACK, 0);
+        assertThat(looksAgain()).contains(BLACK_ON);
+    }
+
+    /** The vendor drops it for each of these. Put back, it would lift the light to its maximum or take the wall colour away again. */
+    @Test public void whatTheUserChangesOverTheDynamicBlackKeepsItOff() throws Exception {
+        String[][] rows = {{"lamp", "5", "176(5)"}, {"picture.color_temp", "color_temp_1", "174(17)"}, {"boost", "on", "g2 52(1)"}, {"picture.gamut", "p3", "112(2)"}};
+        for (String[] r : rows) {
+            sameContrast();
+            Vendor.during(r[2], () -> {
+                Vendor.ANSWERS.put(BLACK, 0);
+                if (r[0].equals("boost")) Vendor.ANSWERS.put("g2 51", 1);
+            });
+            set(FeatureId.known(r[0]), r[1]);
+            assertWithMessage(r[0]).that(order()).contains(r[2]);
+            assertWithMessage(r[0]).that(looksAgain()).doesNotContain(BLACK_ON);
+        }
+        FamilyColorSpace core = new FamilyColorSpace();
+        sameContrast();
+        Vendor.during("112(3)", () -> Vendor.ANSWERS.put(BLACK, 0));
+        assertThat(core(() -> core.write("bt709"))).isNull();
+        assertThat(looksAgain()).doesNotContain(BLACK_ON);
+        String[] calls = {"106()", "99()", "100()"};
+        WallColorStep[] steps = {WallColorStep.START, WallColorStep.USE_MATCHED, WallColorStep.USE_ORIGINAL};
+        for (int i = 0; i < steps.length; i++) {
+            sameContrast();
+            Vendor.during(calls[i], () -> Vendor.ANSWERS.put(BLACK, 0));
+            new GmpfWallColor().call(steps[i], ok -> { });
+            settle();
+            assertWithMessage("" + steps[i]).that(order()).contains(calls[i]);
+            assertWithMessage("" + steps[i]).that(looksAgain()).doesNotContain(BLACK_ON);
+        }
+    }
+
+    @After public void theOptionIsOff() { ContrastHold.install(null); }
 }
