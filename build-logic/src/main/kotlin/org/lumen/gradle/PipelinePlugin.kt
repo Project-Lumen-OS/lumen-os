@@ -33,6 +33,11 @@ class PipelinePlugin : Plugin<Project> {
         guard(p, guards, "guardTmpGlobs", "tools/arch/tmp_glob_check.py")
         // no committed file that a program makes of a table is behind its table
         val files = generated.map { (name, command) -> task(p, "guardGenerated$name", "compare: ${command.joinToString(" ")}", listOf("python3", "-B") + command) }
+        // some of them ask for the recipes and the menus of the apps
+        for (one in files) one.configure {
+            environment.put(AppsProgram.VARIABLE, AppsProgram.classPath(p))
+            dependsOn(AppsProgram.tasks(p))
+        }
         p.tasks.register("guardGenerated") {
             group = "verification"
             description = "Every committed file that a program makes is what the program makes now: the theme, the icons, the remotes, the codes of the vendor HALs, the keyboard layouts and the HDMI-CEC settings."

@@ -6,6 +6,7 @@ import java.io.OutputStream
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
@@ -23,6 +24,10 @@ abstract class LumenTask : DefaultTask() {
 
     @get:Input
     abstract val command: ListProperty<String>
+
+    /** Variables beside those of the caller. */
+    @get:Internal
+    abstract val environment: MapProperty<String, String>
 
     /** Also write the command's output to this file (a report the next step or CI reads). */
     @get:Internal
@@ -47,6 +52,7 @@ abstract class LumenTask : DefaultTask() {
         pb.environment().clear()
         pb.environment().putAll(System.getenv())
         pb.environment().putAll(Host.toolEnv())
+        pb.environment().putAll(environment.get())
         val p = pb.start()
         copy?.parentFile?.mkdirs()
         val sinks = listOfNotNull<OutputStream>(System.out, copy?.outputStream())
