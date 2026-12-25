@@ -3,6 +3,7 @@ package org.lumen.projector.panel;
 
 import android.util.Log;
 
+import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.menu.ProjectorFeatures.Note;
@@ -18,7 +19,6 @@ import org.lumen.projector.hal.PictureReset;
 import org.lumen.projector.hal.PqItem;
 import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.picture.PictureModes;
-import org.lumen.projector.source.TifHdmiState;
 
 import java.util.function.Consumer;
 
@@ -153,7 +153,7 @@ final class Z9xPictureRows extends Z9xRows {
             if (on) {
                 if (threeD(g)) return Result.refusedWith(Note.of("panel_ultra120_3d"), null);
                 int src = g.getCurrentInputSource();
-                Boolean tif = TifHdmiState.read(app);
+                Boolean tif = HdmiPorts.showing(app);
                 if (src != GmpfClient.SOURCE_MEDIA || !Boolean.FALSE.equals(tif)) {
                     HdmiSignal sig = null;
                     try { sig = g.getHdmiInfo(); } catch (Throwable t) { Log.d(TAG, "662: " + t); }

@@ -58,6 +58,9 @@ module    lumen-ui
 module    lumen-eye
 # the one HDMI port state (org.lumen.tvinput PortState) for the menu HDMI page and the Source key
 module    lumen-hdmiports
+# the input on the video window and what follows it (its relink and sound keys are not installed: nobody has checked their
+# vendor calls here)
+module    lumen-hdmi
 module    lumen-source
 file      devices/g0058/source.tsv assets/lumen_source/source.tsv
 module    lumen-menu

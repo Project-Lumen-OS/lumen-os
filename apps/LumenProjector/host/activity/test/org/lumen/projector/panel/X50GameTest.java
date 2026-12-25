@@ -1072,7 +1072,7 @@ public final class X50GameTest {
         iof.fullFrame(f -> full[0] = f);
         ok("full frame unknown on the X50 (the menu asks before top speed)", full[0] == null);
         ok("no console mark on the X50", !iof.isConsolePort(1) && !iof.isConsolePort(2));
-        ok("active port from the runner (GameBridge = HdmiSource on the device)", iof.activePort() == -1);
+        ok("active port from the runner (GameBridge = InputWindow on the device)", iof.activePort() == -1);
         ok("snap of nothing", X50GameIo.snap(null).opt == GmModel.BAD);
         ok("colour space from 103 (native 4 = menu 0), FreeSync from 173; HDR from 192 / 175", Integer.valueOf(0).equals(s.cs)
                 && Integer.valueOf(0).equals(s.fs) && Integer.valueOf(0).equals(s.hdrMode));

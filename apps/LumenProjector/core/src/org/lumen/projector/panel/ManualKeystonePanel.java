@@ -17,6 +17,7 @@ import android.view.View;
 import android.view.WindowManager;
 
 import org.lumen.menu.EdgeFrame;
+import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FocusChart;
 import org.lumen.menu.KeystoneStep;
 import org.lumen.menu.OkPress;
@@ -31,7 +32,6 @@ import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.KstPoint;
 import org.lumen.projector.hal.ReplyException;
-import org.lumen.projector.source.TifHdmiState;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
@@ -442,11 +442,8 @@ public final class ManualKeystonePanel extends Panel {
             GameModeOption o = null;
             try { o = g.getGameModeOption(); } catch (Throwable t) { Log.w(TAG, "647: " + t); }
             if (o != null && o.isTopSpeed()) {
-                int src = -1;
-                try { src = g.getCurrentInputSource(); } catch (Throwable t) { Log.w(TAG, "696: " + t); }
-                Boolean tif = TifHdmiState.read(app);
-                boolean hdmi = src == GmpfClient.SOURCE_HDMI1 || src == GmpfClient.SOURCE_HDMI2 || Boolean.TRUE.equals(tif);
-                StringBuilder st = new StringBuilder("647=" + o + " 696=" + src + " tif=" + tif);
+                boolean hdmi = InputWindow.get().onHdmi(g::getCurrentInputSource);                      // 696
+                StringBuilder st = new StringBuilder("647=" + o + " hdmi=" + hdmi);
                 if (Family.kstGameLocked(g, g2, o.wire, hdmi, st, TAG)) {
                     reason = R.string.kst_reason_game;
                     throw new IllegalStateException("top-speed game running on HDMI (" + st + ")");

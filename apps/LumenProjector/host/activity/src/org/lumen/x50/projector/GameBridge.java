@@ -4,6 +4,7 @@ package org.lumen.x50.projector;
 import android.os.Handler;
 import android.os.Looper;
 
+import org.lumen.hdmi.InputWindow;
 import org.lumen.hdmi.SwitchBlank;
 
 import java.util.function.Consumer;
@@ -42,9 +43,10 @@ public final class GameBridge {
         HalThread.postDelayed(what, g -> j.run(g, () -> Sequences.cornerReset(g)), ms);
     }
 
-    /** The HDMI port of the shown session (= its vendor source, 1..3), -1 for none. Main thread, no HAL call. */
+    /** The HDMI port on the video window, -1 for none. No HAL call. */
     public static int activePort() {
-        return HdmiSource.shownHdmiSource();
+        int port = InputWindow.get().port();
+        return port == InputWindow.NONE ? -1 : port;
     }
 
     /** The stock feature.xml key of the rule "VRR only at top speed" (xhplayer Feature, the vendor's game mode). */

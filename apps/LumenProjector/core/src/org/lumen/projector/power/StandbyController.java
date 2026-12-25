@@ -815,8 +815,7 @@ public final class StandbyController {
         release(sScreenLock);                               // ON_AFTER_RELEASE: idle timer restarts
         broadcast(false);
         org.lumen.projector.cec.CecPolicy.onStandbyExit(sApp, why);   // soundbar back on (CEC)
-        // Lumen OS 1.0.3: an HDMI source switch held during the standby (source.HdmiSource)
-        try { org.lumen.projector.source.HdmiSource.onStandbyEnd(); } catch (Throwable t) { Log.w(TAG, "hdmi source: " + t); }
+        org.lumen.hdmi.InputWindow.get().onStandbyEnd();    // a switch to HDMI that waited during the standby
         // Lumen OS 1.0.4: "Open at power-on" (the chosen HDMI input, if any)
     }
 

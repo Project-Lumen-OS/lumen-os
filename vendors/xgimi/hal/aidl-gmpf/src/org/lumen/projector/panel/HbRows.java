@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FeatureId;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -8,7 +9,6 @@ import android.content.SharedPreferences;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
-import org.lumen.projector.utils.HbHalReads;
 
 import java.util.function.Consumer;
 
@@ -43,5 +43,5 @@ abstract class HbRows {
 
     Snapshot last() { return menu.last(); }
 
-    boolean hdmiNow(GmpfClient g) { return HbHalReads.hdmiNow(app, g); }
+    boolean hdmiNow(GmpfClient g) { return InputWindow.get().onHdmi(g::getCurrentInputSource); }
 }

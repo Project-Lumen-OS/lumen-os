@@ -14,7 +14,7 @@ import org.lumen.projector.panel.X50GameIo;
  * X50GamePicture), then the user's HDR pick of the game mode (core GameHdr, GameSequences.hdrKeep) after the vendor's
  * own forced tone mapping, then the user's original frame in game mode when the option Allow original frame rate in game
  * mode keeps it (org.lumen.aipq.GameOriginalFrame, X50GameFrame), which also looks before a start of its own.
- * Events from the X50AiPq event sink (binder thread); every call on the lumen-hal thread: TV 4, DM 77,
+ * TV events (lumen-hdmi TvEvents, binder thread); every call on the lumen-hal thread: TV 4, DM 77,
  * DM 148, TV 130, TV 131, then for a start DM 76(the option read) and DM 146(0); the re-send through the game menu's
  * gates (GameSequences.reassert: the VRR and game picture getters and setters, read back). The close branches stay in
  * {@link X50NonGameClose}. Only on a model whose stock menu has the game mode row.
@@ -27,7 +27,7 @@ final class X50GameAuto {
 
     private X50GameAuto() {}
 
-    /** The GmTvManager event sink (binder thread). */
+    /** A TV event (lumen-hdmi TvEvents). */
     static void onTvEvent(final int type, final String msg) {
         if (AllmGame.starts(type, msg)) HalThread.post("allm game", g -> start(g, type, msg));
         if (AllmGame.reasserts(type, msg)) HalThread.post("game picture", g -> ask(g, "event " + type + " " + msg));

@@ -27,7 +27,7 @@ DisplayManager	16	getCorrectKeystoneFullPiont	getKeystonePoints [Z9X IGmpf 186]
 DisplayManager	27	setScreenOnOff	setScreenOn [Z9X IGmpf 195]
 DisplayManager	28	getScreenOnOff	getScreenOn [Z9X IGmpf 196]
 DisplayManager	38	correctKeystoneReset	resetKeystoneForTopSpeedGame [Z9X IGmpf 207]; hb-t5 also resetKeystoneStock (9.7): (0) only, stock V3DisplayManager.setIChipReset (newsettings classes3 198d44 +0x05, SystemUI classes2)
-DisplayManager	57	getOutputTimingInfo	getDispSize (source/HdmiSource -> HbAreaReset): read, stock xhplayer InputActivity.checkAndResetDisplayArea disp_width / disp_height (HB G0130 / G0148)
+DisplayManager	57	getOutputTimingInfo	getDispSize (source/GmpfInputWindow -> HbAreaReset): read, stock xhplayer InputActivity.checkAndResetDisplayArea disp_width / disp_height (HB G0130 / G0148)
 DisplayManager	61	setHumanDetectOnOff	setEyeProtection [Z9X IGmpf 152]
 DisplayManager	62	getHumanDetectOnOff	getEyeProtection [Z9X IGmpf 151]
 DisplayManager	63	zoomControl	zoomHome [Z9X IGmpf 153]; hb-t5: (5, 10) only, stock KeyStoneManager$resetKeyStone$1 (newsettings classes3 1e6804 +0x33), resetOpticalZoomAndZoom$1, SystemUI AuxiliaryCurtainAlignDialog$resetKeyStone$1; hb-t6: also (12, 10) = the limit step count (read), stock ZoomStateView.getLimitStep (newsettings ZoomStateView constructor / initZoom)

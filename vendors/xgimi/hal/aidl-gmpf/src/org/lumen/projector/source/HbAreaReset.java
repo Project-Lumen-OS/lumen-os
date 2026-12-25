@@ -14,7 +14,7 @@ import org.lumen.projector.hal.GmpfClient;
  * player does not): GmTvManager 151 getDisplayArea, DisplayManager 57 disp size, the default display's metrics,
  * GmTvManager 36 and 171 restoreWinByAspRatio, on the HAL thread. The HB outputs 3840 x 2160 on a 1920 x 1080 screen,
  * so stock's integer factor is 0 and the frame of the aspect ratio is put back at every player start (an earlier change
- * H4a). core source/HdmiSource calls it through Family.onHdmiPlayerStart when the video window goes from a non HDMI
+ * H4a). GmpfInputWindow calls it through Family.onHdmiPlayerStart when the video window goes from a non HDMI
  * source to a port, before the source switch (stock: onCreate, before checkInSignal).
  */
 public final class HbAreaReset {

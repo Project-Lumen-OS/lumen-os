@@ -11,11 +11,10 @@ import org.lumen.aipq.AiPqVendor;
 /**
  * The stock AI picture quality of XRMService (org.lumen.aipq.AiPq, the same core as the gmpf projectors'
  * AiScenePolicy) on the X50 family (X50 Ultra, Ultra Max, RS30, Titan: one app, one vendor table): the menu writes
- * picture mode AI (10) only, the vendor answers every picture mode change with GmTvManager event 5 "picturemode:N"
- * (IGmTvCallback, GmTvManager 1 setGmTvCallback) and AiPq turns AI 10 into the default scene (ro.xgimi.default.aipq
- * film = 16), also when the vendor itself reloads AI (source switch, HDR change, boot). Start once the vendor answers
- * at process start, the callback again after a vendor restart, reset at every screen on, the video types of
- * com.xgimi.ai.NOTIFICATION. Every vendor call on the lumen-hal thread (HalThread), the menu's own write on its worker
+ * picture mode AI (10) only, the vendor answers every picture mode change with the TV event 5 "picturemode:N"
+ * (lumen-hdmi TvEvents) and AiPq turns AI 10 into the default scene (ro.xgimi.default.aipq film = 16), also when the
+ * vendor itself reloads AI (source switch, HDR change, boot). Start once the vendor answers and after a restart of it
+ * (X50VendorEvents), reset at every screen on, the video types of com.xgimi.ai.NOTIFICATION. Every vendor call on the lumen-hal thread (HalThread), the menu's own write on its worker
  * (Gmpf.pictureModeWritten). The X50 vendor reads AI 10 for every scene 11..17 (34), so the menu shows AI as before.
  */
 final class X50AiPq {
@@ -23,8 +22,6 @@ final class X50AiPq {
     /** Every family model file: ro.xgimi.default.aipq=film, support_multipq_type 2. */
     private static final String MODEL_SCENE = "film";
     private static final int MODEL_MULTIPQ = 2;
-    /** How long the start waits for the vendor service (xgimi_middle starts ~10 s into the boot), and the poll gap. */
-    private static final long START_MAX_MS = 120_000L, START_POLL_MS = 2_000L;
     private static volatile AiPqDriver sDriver;
 
     private X50AiPq() {}
@@ -55,54 +52,33 @@ final class X50AiPq {
         X50GamePicture.log(s -> Log.i(TAG, s));
         X50GameFrame.log(s -> Log.i(TAG, s));                       // the option Allow original frame rate in game mode
         VideoFormatAdapter.install(ctx);                                 // the stock screen tip, Dolby Vision start, Dolby logos
-        start(0);
     }
 
-    /** Registers the TV events and starts the core once the vendor answers; polls until then. */
-    private static void start(long waited) {
-        HalThread.postDelayed("ai picture start", g -> {
-            AiPqDriver d = sDriver;
-            try {
-                g.tvCallbackSet(sink(d));
-            } catch (Exception e) {
-                if (waited >= START_MAX_MS) {
-                    Log.w(TAG, "GmTvManager event callback: no vendor for " + START_MAX_MS / 1000 + " s: " + e);
-                    return;
-                }
-                start(waited + START_POLL_MS);
-                return;
-            }
-            Log.i(TAG, "GmTvManager event callback registered");
-            audioCallback(g);
-            d.connected();
-            PictureChecks.screenOn(X50AiPq::holdCheck);      // boot: the vendor loaded its stored picture values
-        }, waited == 0 ? 0 : START_POLL_MS);
+    /** The vendor has the event callbacks (X50VendorEvents, lumen-hal), {@code first}: it loaded its stored picture values. */
+    static void connected(boolean first) {
+        AiPqDriver d = sDriver;
+        if (d == null) return;
+        d.connected();
+        if (first) PictureChecks.screenOn(X50AiPq::holdCheck);
     }
 
-    /** The vendor's audio events to the audio HAL (stock XgimiServices registerAudioEvent), once per vendor binder. */
-    private static void audioCallback(Gmpf g) {
-        try {
-            if (g.audioCallbackSet(org.lumen.audio.VendorAudioRelay::onAudioEvent)) {
-                Log.i(TAG, "GmAudioManager event callback registered");
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, "GmAudioManager event callback: " + t);
-        }
-    }
-
-    /** SCREEN_ON (XRMService.onScreenOn): the callback again if the vendor restarted, then the reset. */
+    /** SCREEN_ON (XRMService.onScreenOn): the reset. */
     static void onScreenOn() {
         AiPqDriver d = sDriver;
         if (d == null) return;
-        HalThread.post("ai picture screen on", g -> {
-            audioCallback(g);
-            if (g.tvCallbackSet(sink(d))) {
-                Log.i(TAG, "GmTvManager event callback registered again (new vendor binder)");
-                d.connected();
-            }
-        });
         d.screenOn();
         PictureChecks.screenOn(X50AiPq::holdCheck);
+    }
+
+    /** A TV event (lumen-hdmi TvEvents). */
+    static void onTvEvent(int type, String msg) {
+        AiPqDriver d = sDriver;
+        if (d != null) d.onTvEvent(type, msg);
+    }
+
+    /** A TV event after which the vendor may have loaded its own picture values: the checks of the held ones. */
+    static void checkHolds(int type, String msg) {
+        PictureChecks.onTvEvent(type, msg, X50AiPq::holdCheck);
     }
 
     /** Right after the menu's own 33 (Gmpf.pictureModeWritten, the menu worker): the vendor event of that write. */
@@ -136,30 +112,6 @@ final class X50AiPq {
             }
         }
         @Override public boolean videoPlaying() throws Exception { return g.videoPlaying(); }
-    }
-
-    /**
-     * The GmTvManager events: the AI picture driver, then the signal panel (a stable new signal may show its card), then
-     * the HDMI relink (signal reads only without a stable picture), then the stock HDMI audio keys, the eARC link, the
-     * stock player's screen blank around a source switch, its game mode close for a source that is not a game, its game
-     * mode start from ALLM with the game picture sent again (X50GameAuto), the picture values of every input
-     * (ProjectorMenu.onTvEvent: only posts, nothing read while nothing is stored) and the IMAX Enhanced answer (ImaxAnswer).
-     */
-    private static org.lumen.hal.AidlTransport.EventSink sink(AiPqDriver d) {
-        return (type, msg) -> {
-            d.onTvEvent(type, msg);
-            org.lumen.signal.SignalPanel.onTvEvent(type, msg);
-            org.lumen.hdmi.HdmiRelink.onTvEvent(type, msg);
-            org.lumen.hdmi.HdmiAudio.onTvEvent(type, msg);
-            org.lumen.projector.cec.EarcLink.onTvEvent(type, msg);
-            X50SwitchScreen.onTvEvent(type, msg);
-            X50NonGameClose.onTvEvent(type, msg);
-            org.lumen.projector.panel.ProjectorMenu.onTvEvent(type, msg);   // the picture values of every input
-            PictureChecks.onTvEvent(type, msg, X50AiPq::holdCheck);
-            X50GameAuto.onTvEvent(type, msg);
-            org.lumen.projector.video.VideoFormat.onTvEvent(type, msg);   // the stock video format behaviour
-            ImaxAnswer.onTvEvent(type, msg);                     // stock SystemUI's IMAX answer (event 18)
-        };
     }
 
     /**

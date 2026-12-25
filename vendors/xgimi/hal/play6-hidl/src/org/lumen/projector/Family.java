@@ -24,9 +24,6 @@ public final class Family {
 
     /** voice.AssistantHost: the weak GPU of the Play 6, the assistant runs without its heavy animations. */
     public static final boolean ASSIST_LOW_POWER = true;
-    /** lumen-hdmi InactiveSleep: sleep on the watched device's <Inactive Source> when it is not back in 5 s and no key
-     *  was pressed. Off until the maintainer decides (2026-11-26); RelinkHost.inactiveSourceSleep reads it. */
-    public static final boolean INACTIVE_SOURCE_SLEEP = false;
 
     /** voice.AssistantHost: the keystone the assistant asks for (326 autoKst through the Hal facade). */
     public static void assistKeystone(Context c) {
@@ -212,12 +209,12 @@ public final class Family {
     public static final boolean REMOTE_STARTS_LATE = true;
 
     /**
-     * game/HdmiEventReceiver: on the Play 6 every HDMI event of org.lumen.tvinput goes to its source/HdmiSource
-     * ("session": IGmpf 698 connects HDMI to the video window or gives it back; "cec_added" / "cec_removed" run the
+     * game/HdmiEventReceiver: on the Play 6 every HDMI event of org.lumen.tvinput goes to its source/Play6Hdmi
+     * ("session": the input window connects HDMI or gives it back; "cec_added" / "cec_removed" run the
      * game mode console check again while HDMI is shown). Main thread, nothing here calls the HAL.
      */
     public static void hdmiEvent(Context ctx, android.content.Intent intent) {
-        org.lumen.projector.source.HdmiSource.onHdmiEvent(ctx, intent);
+        org.lumen.projector.source.Play6Hdmi.onEvent(intent);
     }
 
     /**

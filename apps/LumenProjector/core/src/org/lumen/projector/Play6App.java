@@ -46,7 +46,7 @@ import java.util.List;
  *
  * At the gate, in this order: the connected hooks of the probe (test builds), of the manual keystone
  * markers, of the battery (battery/Battery: its power event hook, first read 5 s after the connect) and of
- * the HDMI source (source/HdmiSource: IGmpf 698 against 696 after every connect); the SetupBridge events
+ * the input window (source/Play6Hdmi: IGmpf 698 against 696 after every connect); the SetupBridge events
  * (setup/SetupEvents: a connected hook and a focus listener, no HAL call);
  * the Hal facade (IGmpf connect with a death recipient, IGmpf2 identity, the focus listener 298 / 306, the
  * vendor power listener 235 / 242, a stale manual focus stop, then power/UiReady17 307(17) once per
@@ -205,7 +205,7 @@ public final class Play6App {
         step("EyeGuard.install", () -> org.lumen.projector.eye.EyeGuard.install(app));
         step("Assistant.install", () -> org.lumen.projector.voice.Assistant.install(app, new org.lumen.projector.voice.AssistantHost()));
         // connected hook + SCREEN_ON hook (no HAL call here): IGmpf 698 follows tvinput's HDMI sessions (t14)
-        step("HdmiSource.install", () -> org.lumen.projector.source.HdmiSource.install(app));
+        step("Play6Hdmi.install", () -> org.lumen.projector.source.Play6Hdmi.install(app));
         step("picture modes", () -> PictureModes.load(() -> app.getAssets().open(PictureModes.ASSET)));
         step("SignalPanel.install", () -> org.lumen.signal.SignalPanel.install(app, new org.lumen.projector.panel.Play6SignalReader(),
                 new org.lumen.projector.panel.MenuSignalText()));
@@ -216,6 +216,7 @@ public final class Play6App {
         step("CecFrameworkWake.install", () -> org.lumen.projector.cec.CecFrameworkWake.install(app));
         // no Picture on all inputs here: the page is off on the Play 6 (devices/dragon_healthy/menu.json)
         // connected hook (no HAL call here): the stock AI picture quality, scene 16 over AI (XRMService AIPQ)
+        step("GmpfTvEvents.install", org.lumen.projector.source.GmpfTvEvents::install);
         step("AiScenePolicy.install", () -> AiScenePolicy.install(app));
         step("Hal", () -> Hal.openGate(() -> UiReady17.sendOnce(app)));
         step("MemoryGuard.onBoot", () -> MemoryGuard.onBoot(app, "start gate"));

@@ -3,10 +3,10 @@ package org.lumen.projector.panel;
 
 import android.util.Log;
 
+import org.lumen.hdmi.InputWindow;
 import org.lumen.projector.Hal;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Gmpf2;
-import org.lumen.projector.source.HdmiSource;
 import org.lumen.signal.Rate;
 import org.lumen.signal.SignalFormat;
 import org.lumen.signal.SignalItem;
@@ -32,14 +32,13 @@ public final class Play6SignalReader implements SignalReader {
             SignalItem.PICTURE_MODE, SignalItem.MEMC));
     /** getHdmiInfo: {width, height, interlace 0/1, HDMI mode 0/1, frame rate 1/100 Hz} */
     private static final int WIDTH = 0, HEIGHT = 1, INTERLACE = 2, HDMI = 3, RATE = 4, FIELDS = 5;
-    private static final int ONLY_PORT = 1;
 
     /** the last picture mode read (666): MEMC is shown only in the modes the menu shows it in, no extra call */
     private static volatile Integer sPictureMode;
 
     @Override public Set<SignalItem> items() { return ITEMS; }
 
-    @Override public int hdmiPort() { return HdmiSource.shown() ? ONLY_PORT : 0; }
+    @Override public int hdmiPort() { return InputWindow.get().port(); }
 
     @Override public void read(List<SignalItem> items, int port, Consumer<SignalValues> cb) {
         Hal.query((g, g2) -> readOnHal(g, g2, items), cb::accept);

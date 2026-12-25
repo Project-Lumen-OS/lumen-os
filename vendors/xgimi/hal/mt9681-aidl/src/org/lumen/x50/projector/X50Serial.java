@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.Answer;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureStore;
@@ -86,7 +87,8 @@ final class X50Serial {
                 return;
             default: {
                 FeatureStore store = ProjectorMenu.store(ctx);
-                store.fresh(FRESH_MS, () -> write(store, c, ModelMenu.of(App.bootModel()), HdmiSource.onHdmi(), a -> {
+                store.fresh(FRESH_MS, () -> write(store, c, ModelMenu.of(App.bootModel()),
+                        InputWindow.get().port() != InputWindow.NONE, a -> {
                     Log.i(TAG, String.valueOf(a));
                     X50Menu.refreshIfShowing();
                 }));

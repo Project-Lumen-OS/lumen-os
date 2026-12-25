@@ -10,7 +10,7 @@ import org.lumen.projector.video.VideoFormatRules;
  * The MT9681 family's part of the stock video format behaviour (core video/VideoFormat): the facts come from the unit's
  * own stock feature.xml (capacity_hdr_screen, support_dolby_vision, display_picture_mode_version: the X50, TITAN and
  * RS30 trees have 63, true, 3; MIRA and AURA have no Dolby Vision), the rules run on this app's HAL thread, the TV events
- * come from X50AiPq's callback. Calls: TV 78 getHdrType, DisplayManager 138 / 139 setDolbyDefaultMode /
+ * come from lumen-hdmi TvEvents. Calls: TV 78 getHdrType, DisplayManager 138 / 139 setDolbyDefaultMode /
  * getDolbyDefaultMode, GmAudioManager 3 getAudioOutput and 40 getSoundProcessType (allowed_lumenprojector.tsv).
  */
 final class VideoFormatAdapter {

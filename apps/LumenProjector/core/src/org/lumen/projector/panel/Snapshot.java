@@ -66,7 +66,7 @@ final class Snapshot {
     Integer gameMode55;
     /** IGmpf2 55 state field on (0) for the current source, only when 55 fits 647 (null = unknown). */
     Boolean gameActive55;
-    /** org.lumen.tvinput: an HDMI TIF session is open (TifHdmiState.read; null = unknown). Not a HAL read. */
+    /** org.lumen.tvinput: an HDMI TIF session is open (HdmiPorts.showing; null = unknown). Not a HAL read. */
     Boolean tifHdmi;
     /** v6.3.1 AudioPathReporter.isActive: output-path reporting is active (DTS can run). Not a plain getter. */
     boolean soundPathActive;

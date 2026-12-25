@@ -131,7 +131,7 @@ public final class Play6Gmpf extends GmpfBase<Integer> {
     /** getSignalStatus(): the HDMI signal state, for the HDMI fallback only. */
     public int getSignalStatus() throws RemoteException { return wire.retI32(HalCodes.GMPF_GET_SIGNAL_STATUS); }
 
-    /** setDisplayArea(0, 0, 1920, 1080): the HDMI picture over the whole panel (HdmiSource's debug fallback). */
+    /** setDisplayArea(0, 0, 1920, 1080): the HDMI picture over the whole panel (Play6Hdmi's debug fallback). */
     public boolean setFullDisplayArea() throws RemoteException {
         HwParcel q = hidl.request();
         q.writeInt32(AREA_ORIGIN);

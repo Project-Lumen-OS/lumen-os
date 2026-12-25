@@ -4,6 +4,7 @@ package org.lumen.projector.panel;
 import android.os.SystemClock;
 import android.util.Log;
 
+import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Note;
@@ -20,7 +21,6 @@ import java.util.function.Consumer;
 
 import static org.lumen.projector.panel.Z9xHdmiRows.HDMI_ONLY;
 import static org.lumen.projector.utils.KstFrames.isFullFrame;
-import static org.lumen.projector.utils.Z9xHalReads.hdmiNow;
 import static org.lumen.projector.utils.Z9xHalReads.threeD;
 import static org.lumen.projector.utils.Z9xHalReads.waitGameOption;
 
@@ -61,7 +61,7 @@ final class Z9xGameRows extends Z9xRows {
             case GAME_ALLM: {                                             // QPC:1430
                 final boolean auto = "signal".equals(v);
                 write("IGmpf2 312 allm " + auto, (g, g2) -> {
-                    if (!hdmiNow(app, g, "312")) return HDMI_ONLY;
+                    if (!InputWindow.get().onHdmi(g::getCurrentInputSource, "312")) return HDMI_ONLY;
                     g2.setAllmAutoSwitch(auto);
                     return null;
                 }, cb);
@@ -81,7 +81,7 @@ final class Z9xGameRows extends Z9xRows {
                 if (g.getHdrType() == GmpfClient.HDR_DOLBY_VISION) return Result.refusedWith(Note.titledBy("panel_game_mode", "game_blocked_dv"), null);
                 if (threeD(g)) return Result.refusedWith(Note.titledBy("panel_game_mode", "panel_boost_3d"), null);
             }
-            if (!hdmiNow(app, g, "game mode")) return HDMI_ONLY;
+            if (!InputWindow.get().onHdmi(g::getCurrentInputSource, "game mode")) return HDMI_ONLY;
             boolean ok;
             if (i == 0) {
                 ok = g2.setGameModeType(GameModeType.MANUAL);
@@ -126,7 +126,7 @@ final class Z9xGameRows extends Z9xRows {
         HidlMenuRules.In in = menu.last();
         final boolean modeOn = in != null && HidlMenuRules.shownGameMode(in) == 1;  // shown mode On (QPC:1870)
         write("648 game option " + o, (g, g2) -> {
-            if (!hdmiNow(app, g, "648")) return HDMI_ONLY;                       // 207 below would reset the normal picture
+            if (!InputWindow.get().onHdmi(g::getCurrentInputSource, "648")) return HDMI_ONLY;                       // 207 below would reset the normal picture
             boolean r = g.setGameModeOption(o);
             if (PanelRules.resendGameState(r, modeOn)) {
                 try { g2.getGameModeProp(); } catch (Throwable t) { Log.d(TAG, "g2 55 before 57: " + t); }

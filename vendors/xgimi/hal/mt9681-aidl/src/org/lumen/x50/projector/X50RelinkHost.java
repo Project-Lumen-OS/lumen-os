@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
-import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -15,9 +14,7 @@ import java.util.function.Consumer;
  * The X50 family's side of the shared HDMI relink (apps/core/lumen-hdmi HdmiRelink): GmTvManager 106 getSignalStatus
  * and 39 / 40 get / setEdidVersion with the two stock HDMI mode values (HdmiHal.EDID: Compatible 0, Enhanced 1), on
  * the "lumen-hal" thread. The vendor binder is fetched per call (lumen-hal AidlTransport), so there is no connect event:
- * a flip left over by a crash is written back once at the process start. No lamp-only standby on this family (its
- * power key sleeps the projector, PowerManager says so). tvinput's ports from its provider (HdmiSource.readPorts).
- * Data and plumbing only.
+ * a flip left over by a crash is written back once at the process start. Data and plumbing only.
  */
 final class X50RelinkHost implements RelinkHost {
     private static final String TAG = "LumenRelink";
@@ -41,8 +38,6 @@ final class X50RelinkHost implements RelinkHost {
     static org.lumen.hdmi.HdmiAudioKeys.Source audioSource() {
         return new Gmpf()::currentInputSource;
     }
-
-    @Override public String tag() { return TAG; }
 
     @Override public int edidFirst() { return HdmiHal.EDID.wire(EdidModes.COMPATIBLE); }
 
@@ -72,13 +67,4 @@ final class X50RelinkHost implements RelinkHost {
     }
 
     @Override public void onConnect(Job j) { run(j); }
-
-    @Override public boolean standby() { return false; }
-
-    @Override public int[] shownPorts(Context ctx) { return HdmiSource.readPorts(ctx); }
-
-    @Override
-    public boolean inactiveSourceSleep() {
-        return org.lumen.projector.Family.INACTIVE_SOURCE_SLEEP;
-    }
 }

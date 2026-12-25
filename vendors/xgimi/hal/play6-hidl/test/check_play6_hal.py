@@ -177,7 +177,7 @@ BAN = [
 BAN_PATTERN = re.compile(r"factory|aging|cali|McuUpgrade", re.I)
 
 GAME_PATH = r"(/game/|/[^/]*Game[^/]*\.java$)"
-HDMI_PATH = r"/source/HdmiSource\.java$"
+HDMI_PATH = r"/source/(GmpfInputWindow|Play6Hdmi)\.java$"
 U = lambda lo, hi: set(range(lo, hi + 1))  # noqa: E731
 B = "bool"
 # Note C, by (interface, code): the stock name, one spec per wire argument, the senders (Play 6 view members; a
@@ -228,7 +228,7 @@ VALUE_RULES = {
     ("BpHwGmpf2", 64): dict(name="setPowerOnAFUseDistance", args=[B], senders={"setSmartAutofocus": None}),
     ("BpHwGmpf2", 214): dict(name="setAllmEnable", args=[B], senders={"setAllmAutoSwitch": None}),
     # t14 HDMI (stock analysis 7): the input source with our own pid, 0 Android / 1 HDMI only, and the
-    # full-panel display area of the debug fallback; both only from source/HdmiSource
+    # full-panel display area of the debug fallback; the first only from source/GmpfInputWindow, the second from source/Play6Hdmi
     ("BpHwGmpf", 698): dict(name="switchInputSourceWithCallingPid", args=[{0, 1}, "pid"],
                             senders={"switchInputSource": None}, callers={"switchInputSource": HDMI_PATH}),
     ("BpHwGmpf", 659): dict(name="setDisplayArea", args=[{0}, {0}, {1920}, {1080}],

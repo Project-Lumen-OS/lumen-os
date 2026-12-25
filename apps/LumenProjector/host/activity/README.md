@@ -92,7 +92,7 @@ paced by `HalLog`: a change at once, the same text at most once a minute).
 in all). Background modules started by `App` (X50 only): `AudioPath` (the vendor sound path report of the stock
 libxgimiaudiopolicy.so: GmAudioManager 2 setAudioOutput(100 / P), read 3 + `vender.xgimi.audio.ready`, the HAL
 switch_start / switch_end around ARC, Bluetooth sink and level), the sound output and its format (`apps/core/lumen-audio`, `SoundOutput`), `HdmiVolume` (`spk_volume` follows the music volume on the confirmed speaker, never on ARC),
-`HdmiSource` (GmTvManager 3 switchInputSource(1..3 / 0) follows the HDMI port org.lumen.tvinput shows, as stock xhplayer
+`X50InputWindow` (GmTvManager 3 switchInputSource(1..3 / 0) follows the HDMI port org.lumen.tvinput shows, as stock xhplayer
 TV.switchInputSource), `EarcLink` (TV 79 eARC link -> the plain HDMI ARC output, as stock XRMService seteARCStatus). Menu rows: Sound output, Audio format (with a soundbar), eARC (TV 65 / 66), and the HDMI section:
 HDMI version 1.4 / 2.0 (TV 39 / 40, values 1 / 2), colour range (TV 63 / 64), game mode Off / On / Auto (DISPLAY 147 /
 146 / 76, read 77 + 148), Auto game mode On ALLM signal / On game console (TV 129 / 130, shown only while the

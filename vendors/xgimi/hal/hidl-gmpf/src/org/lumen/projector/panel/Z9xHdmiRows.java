@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
@@ -9,7 +10,6 @@ import org.lumen.projector.hal.HdmiRange;
 
 import java.util.function.Consumer;
 
-import static org.lumen.projector.utils.Z9xHalReads.hdmiNow;
 
 /** HDMI colour range, HDMI mode (EDID) and aspect ratio: HDMI on screen only, checked right before the write. */
 final class Z9xHdmiRows extends Z9xRows {
@@ -24,7 +24,7 @@ final class Z9xHdmiRows extends Z9xRows {
                 if (i < 0) return false;
                 final HdmiRange r = HdmiRange.values()[i];
                 write("635 hdmi range " + r, (g, g2) -> {
-                    if (!hdmiNow(app, g, "635")) return HDMI_ONLY;
+                    if (!InputWindow.get().onHdmi(g::getCurrentInputSource, "635")) return HDMI_ONLY;
                     if (!g.setHdmiRange(r)) throw new IllegalStateException("635 returned false");
                     return null;
                 }, cb);
@@ -33,7 +33,7 @@ final class Z9xHdmiRows extends Z9xRows {
             case HDMI_EDID: {                                             // QPC:1140
                 final int wire = PanelRules.edidWire("enhanced".equals(v) ? 1 : 0);
                 write("660 edid " + wire, (g, g2) -> {
-                    if (!hdmiNow(app, g, "660")) return HDMI_ONLY;
+                    if (!InputWindow.get().onHdmi(g::getCurrentInputSource, "660")) return HDMI_ONLY;
                     if (!g.setEdidVersion(wire)) throw new IllegalStateException("660 returned false");
                     return Result.done(null, Note.titled("hdmi_mode_note"));
                 }, cb);
@@ -46,7 +46,7 @@ final class Z9xHdmiRows extends Z9xRows {
                 if (a == null) return false;
                 final AspectRatio fa = a;
                 write("665 aspect " + a, (g, g2) -> {
-                    if (!hdmiNow(app, g, "665")) return HDMI_ONLY;
+                    if (!InputWindow.get().onHdmi(g::getCurrentInputSource, "665")) return HDMI_ONLY;
                     g.setAspectRatio(fa);
                     return null;
                 }, cb);

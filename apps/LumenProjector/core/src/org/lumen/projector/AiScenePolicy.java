@@ -7,14 +7,13 @@ import android.util.Log;
 import org.lumen.projector.hal.GmpfBase;
 import org.lumen.aipq.AiPqDriver;
 import org.lumen.aipq.AiPqVendor;
-import org.lumen.hal.gmpf.TvEventSink;
+import org.lumen.hdmi.TvEvents;
 import org.lumen.projector.picture.ContrastHold;
 
 /**
  * The stock AI picture quality of XRMService (org.lumen.aipq.AiPq) on the gmpf projectors (Z9X, HB, Play 6): the
  * menu writes picture mode AI (10) only, the vendor answers every picture mode change with GmTvManager event 5
- * "picturemode:N" (IGmTvCallback, registered after every HAL connection: Z9X / Play 6 IGmpf 702 setGmTvListener, HB
- * GmTvManager 1 setGmTvCallback) and AiPq turns AI 10 into the default scene (ro.xgimi.default.aipq film = 16, Play 6
+ * "picturemode:N" (lumen-hdmi TvEvents) and AiPq turns AI 10 into the default scene (ro.xgimi.default.aipq film = 16, Play 6
  * persist.xgimi.default.aipq 16), also when the vendor itself reloads AI (source switch, HDR change, boot). Start at
  * the first HAL connection, reset at every screen on, the video types of com.xgimi.ai.NOTIFICATION. Lumen OS 1.0.8
  * only wrote 16 from the menu, at connect and at screen on: every vendor reload of AI stayed at scene 10 ("tv"), the
@@ -28,14 +27,8 @@ public final class AiScenePolicy {
     private static final String MODEL_SCENE = "film";
     private static final int MODEL_MULTIPQ = 2;
     private static AiPqDriver sDriver;
-    /** More receivers of the same GmTvManager events: the vendor keeps one callback per client. */
-    private static final java.util.concurrent.CopyOnWriteArrayList<TvEventSink> EXTRA =
-            new java.util.concurrent.CopyOnWriteArrayList<>();
 
     private AiScenePolicy() {}
-
-    /** App start: sink gets every GmTvManager event too, on the vendor's binder thread (it must only post). */
-    public static void addTvEventSink(TvEventSink sink) { EXTRA.addIfAbsent(sink); }
 
     /** App start, main thread, once, before the HAL gate opens. */
     public static synchronized void install(Context ctx) {
@@ -44,21 +37,10 @@ public final class AiScenePolicy {
                 MODEL_MULTIPQ);
         sDriver = d;
         d.install(ctx);
+        TvEvents.add(d::onTvEvent);
         ContrastHold.install(ctx);
-        EXTRA.addIfAbsent(ContrastHold::onTvEvent);
+        TvEvents.add(ContrastHold::onTvEvent);
         Hal.addConnectedListener(() -> {
-            Hal.run((g, g2) -> {
-                if (!g.hasTvListener()) return;
-                try {
-                    g.setTvListener((type, msg) -> {
-                        d.onTvEvent(type, msg);
-                        for (TvEventSink s : EXTRA) s.onTvEvent(type, msg);
-                    });
-                    Log.i(TAG, "GmTvManager event callback registered");
-                } catch (Throwable t) {
-                    Log.w(TAG, "GmTvManager event callback: " + t);
-                }
-            });
             d.connected();
             ContrastHold.trigger();
         });

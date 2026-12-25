@@ -20,12 +20,12 @@ import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
 
+import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
 import org.lumen.projector.hal.AudioPath;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
-import org.lumen.projector.source.TifHdmiState;
 
 import java.util.HashSet;
 import java.util.List;
@@ -494,7 +494,7 @@ public final class AiSoundEngine {
                 Log.i(TAG, why + ": output is not the reported speaker path (" + AudioPathReporter.confirmedPath() + "), 63 not sent");
                 return false;
             }
-            if (Boolean.TRUE.equals(TifHdmiState.read(sApp))) {
+            if (Boolean.TRUE.equals(HdmiPorts.showing(sApp))) {
                 Log.i(TAG, why + ": HDMI input session open (gaming sound mode), 63 not sent");
                 return false;
             }

@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * x50-hdmi host checks (stock analysis): the HDMI sequences with a fake HAL, the HDMI rules with the X50 stock values, and
- * static checks of the Android glue (HdmiSource, MenuActivity, the manifest, the strings of every locale).
+ * static checks of the Android glue (MenuActivity, the manifest, the strings of every locale).
  *   java org.lumen.x50.projector.HdmiAudioTest APP_DIR
  */
 public final class HdmiAudioTest {
@@ -328,9 +328,6 @@ public final class HdmiAudioTest {
         // HDMI
         ok("ports 1..3 are sources 1..3, others none", HdmiRules.sourceOfPort(1) == 1 && HdmiRules.sourceOfPort(3) == 3
                 && HdmiRules.sourceOfPort(0) < 0 && HdmiRules.sourceOfPort(4) < 0 && HdmiRules.sourceOfPort(200004) < 0);
-        ok("pick: the latest opened port while shown, else the first, none = -1", HdmiRules.pickPort(new int[] {1, 3}, 3) == 3
-                && HdmiRules.pickPort(new int[] {1, 3}, 2) == 1 && HdmiRules.pickPort(new int[0], 2) == -1
-                && HdmiRules.pickPort(null, 2) == -1);
         ok("HDMI mode shown: 1 = Enhanced, every other read Compatible (stock getHdmiVersion after gmuiapi's + 1)",
                 HdmiHal.EDID.row(1) == EdidModes.ENHANCED && HdmiHal.EDID.row(0) == EdidModes.COMPATIBLE
                 && HdmiHal.EDID.row(2) == EdidModes.COMPATIBLE && HdmiHal.EDID.row(3) == EdidModes.COMPATIBLE

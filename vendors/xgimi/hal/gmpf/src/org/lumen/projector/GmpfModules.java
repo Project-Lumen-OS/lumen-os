@@ -4,12 +4,17 @@ package org.lumen.projector;
 import android.content.Context;
 import android.util.Log;
 
+import org.lumen.hdmi.InputWindow;
+import org.lumen.hdmi.TvEvents;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.audio.AudioPathReporter;
 import org.lumen.projector.audio.Z9xAudioFixer;
 import org.lumen.projector.eye.EyeGuard;
+import org.lumen.projector.hal.GmpfBase;
+import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.power.PowerPolicy;
 import org.lumen.projector.remote.ProjectorRemoteHost;
+import org.lumen.projector.source.GmpfInputWindow;
 import org.lumen.remote.RemotePairing;
 import org.lumen.projector.ui.OverlayHost;
 
@@ -38,6 +43,8 @@ final class GmpfModules {
         // ===== v6.4: equalizer re-apply triggers (SoC PEQ, IGmpf 50/51) and AI sound (61(3) + 63 per app) =====
         try { org.lumen.projector.audio.SoundEq.install(app); } catch (Throwable t) { Log.e(TAG, "SoundEq.install", t); }
         try { org.lumen.projector.audio.AiSoundEngine.install(app); } catch (Throwable t) { Log.e(TAG, "AiSoundEngine.install", t); }
+        // the vendor's TV events: one callback after every connect of the HAL, before the parts below add themselves
+        try { org.lumen.projector.source.GmpfTvEvents.install(); } catch (Throwable t) { Log.e(TAG, "GmpfTvEvents.install", t); }
         try { AiScenePolicy.install(app); } catch (Throwable t) { Log.e(TAG, "AiScenePolicy.install", t); }
         // vendor sound-restore detector (re-apply EQ / AI sub-mode when the vendor actually wrote)
         try { org.lumen.projector.audio.VendorSoundWatch.install(app); } catch (Throwable t) { Log.e(TAG, "VendorSoundWatch.install", t); }
@@ -57,7 +64,7 @@ final class GmpfModules {
         // EarcLink registers an audio device callback: when the family's audio policy answers (Z9X: AudioPorts)
         try {
             Family.whenAudioUp(app, "EarcLink", () -> org.lumen.projector.cec.EarcLink.install(app));
-            AiScenePolicy.addTvEventSink(org.lumen.projector.cec.EarcLink::onTvEvent);   // the vendor's eARC link event 11
+            TvEvents.add(org.lumen.projector.cec.EarcLink::onTvEvent);   // the vendor's eARC link event 11
         } catch (Throwable t) { Log.e(TAG, "EarcLink.install", t); }
         try { RemotePairing.install(app, new ProjectorRemoteHost()); } catch (Throwable t) { Log.e(TAG, "RemotePairing.install", t); }
         try { EyeGuard.install(app); } catch (Throwable t) { Log.e(TAG, "EyeGuard.install", t); }
@@ -96,18 +103,20 @@ final class GmpfModules {
                 org.lumen.signal.SignalPanel.install(app,
                         new org.lumen.projector.panel.GmpfSignalReader(raw -> Family.pictureNow(app, raw), Family::memcToken),
                         new org.lumen.projector.panel.MenuSignalText());
-                AiScenePolicy.addTvEventSink(org.lumen.signal.SignalPanel::onTvEvent);
+                TvEvents.add(org.lumen.signal.SignalPanel::onTvEvent);
             } catch (Throwable t) { Log.e(TAG, "SignalPanel.install", t); }
             // the sensor card (apps/core/lumen-sensors, a developer overlay): app app's gmpf reader
             try { org.lumen.sensors.SensorPanel.install(app, new org.lumen.projector.panel.GmpfSensorReader()); } catch (Throwable t) { Log.e(TAG, "SensorPanel.install", t); }
             // the wall colour adaptation (apps/core/lumen-wallcolor): the stock card, pattern and result bar over app app's HAL
             try { GmpfWallColor.install(app); } catch (Throwable t) { Log.e(TAG, "WallColor.install", t); }
         }
-        // ===== Lumen OS 1.0.3: the HDMI picture, IGmpf 698 follows tvinput's HDMI sessions (connect hook) =====
-        try { org.lumen.projector.source.HdmiSource.install(app); } catch (Throwable t) { Log.e(TAG, "HdmiSource.install", t); }
+        // ===== Lumen OS 1.0.3: the HDMI picture, the input window follows the sessions of the HDMI app (connect hook) =====
+        try { GmpfInputWindow.install(app, ports(app)); } catch (Throwable t) { Log.e(TAG, "GmpfInputWindow.install", t); }
+        // the watched HDMI device turns off: the projector follows it
+        try { org.lumen.hdmi.SourceFollow.install(app); } catch (Throwable t) { Log.e(TAG, "SourceFollow.install", t); }
         try {
             org.lumen.hdmi.HdmiRelink.install(app, new org.lumen.projector.source.GmpfRelinkHost());
-            AiScenePolicy.addTvEventSink(org.lumen.hdmi.HdmiRelink::onTvEvent);   // signal reads only without a stable picture
+            TvEvents.add(org.lumen.hdmi.HdmiRelink::onTvEvent);   // signal reads only without a stable picture
         } catch (Throwable t) { Log.e(TAG, "HdmiRelink.install", t); }
         // Core API 12 (apps/LumenProjector/core panel.FamilyColorSpace): the professional picture page's colour space for
         // Lumen Core's capability colorspace (the Auto colour space module), before LumenCore.start
@@ -117,7 +126,7 @@ final class GmpfModules {
         // the stock HDMI audio keys (every family's XRMService): their own thread, the input source read there
         try {
             org.lumen.hdmi.HdmiAudio.install(app, () -> Hal.readNow((g, g2) -> g.getCurrentInputSource()));
-            AiScenePolicy.addTvEventSink(org.lumen.hdmi.HdmiAudio::onTvEvent);
+            TvEvents.add(org.lumen.hdmi.HdmiAudio::onTvEvent);
         } catch (Throwable t) { Log.e(TAG, "HdmiAudio.install", t); }
         // the stock video format behaviour (core video/VideoFormat): on these families the Dolby logos of the stock HDMI
         // player only; their stock system UI has no screen tip and the Z9X, the Z9X HB and the Play 6 no Dolby Vision
@@ -134,13 +143,13 @@ final class GmpfModules {
                         @Override public int audioOutput() throws Exception { return Hal.readNow((g, g2) -> g.getAudioOutputRaw()); }
                         @Override public int soundProcessType() throws Exception { return Hal.readNow((g, g2) -> g.getSoundProcessRaw()); }
                     });
-            AiScenePolicy.addTvEventSink(org.lumen.projector.video.VideoFormat::onTvEvent);
+            TvEvents.add(org.lumen.projector.video.VideoFormat::onTvEvent);
         } catch (Throwable t) { Log.e(TAG, "VideoFormat.install", t); }
         // the picture values of every input (lumen-menu InputPictures, an option): a stable signal or a picture mode
         // event lets the input on screen take what a copy left for it; nothing stored = nothing read
         try {
             org.lumen.projector.panel.ProjectorMenu.installInputs(app);
-            AiScenePolicy.addTvEventSink(org.lumen.projector.panel.ProjectorMenu::onTvEvent);
+            TvEvents.add(org.lumen.projector.panel.ProjectorMenu::onTvEvent);
         } catch (Throwable t) { Log.e(TAG, "ProjectorMenu.installInputs", t); }
         // the vendor's audio events to the audio HAL (as the stock system service of every family), each connection
         try {
@@ -167,6 +176,17 @@ final class GmpfModules {
         }
         // ===== Lumen OS 1.0.5: Google's Cast receiver off once (no Cast certificate for uncertified devices) =====
         try { org.lumen.projector.sys.CastOff.install(app); } catch (Throwable t) { Log.e(TAG, "CastOff.install", t); }
+    }
+
+    /** HDMI 1 and 2 of these projectors, and what the family's stock player does as it starts. */
+    private static GmpfInputWindow.Model ports(Context app) {
+        return new GmpfInputWindow.Model() {
+            @Override public int sourceOf(int port) {
+                return port == 1 ? GmpfBase.SOURCE_HDMI1 : port == 2 ? GmpfBase.SOURCE_HDMI2 : -1;
+            }
+
+            @Override public void beforePort(GmpfBase<?> g) { Family.onHdmiPlayerStart(app, (GmpfClient) g); }
+        };
     }
 
     /**
@@ -205,7 +225,7 @@ final class GmpfModules {
         try { org.lumen.projector.audio.SoundEq.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "SoundEq.onScreenOn: " + t); }
         try { org.lumen.projector.audio.AiSoundEngine.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "AiSoundEngine.onScreenOn: " + t); }
         try { org.lumen.projector.audio.VendorSoundWatch.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "VendorSoundWatch.onScreenOn: " + t); }
-        try { org.lumen.projector.source.HdmiSource.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "HdmiSource.onScreenOn: " + t); }
+        InputWindow.get().onScreenOn();
         try { AiScenePolicy.reassert("screen on"); } catch (Throwable t) { Log.w(TAG, "AiScenePolicy: " + t); }
     }
 }

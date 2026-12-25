@@ -5,13 +5,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
 
+import org.lumen.hdmi.InputWindow;
+
 /**
  * What an HDMI_EVENT of org.lumen.tvinput does on the gmpf families (game/HdmiEventReceiver through Family.hdmiEvent):
  * "session": one of tvinput's HdmiSessions got (active) or lost its HDMI hardware, i.e. a TvView started / stopped
  * showing that HDMI port. Main thread; hands over to StandbyController (v6.5: a session that starts during the
- * lamp-only standby never wakes it: the black screen comes back and the lamp stays off), source.HdmiSource (Lumen
- * OS 1.0.3: the vendor source switch, IGmpf 698), lumen-hdmi HdmiRelink (Lumen OS 1.0.11: the EDID flip when a
- * powered source gives no picture) and GameProfile.
+ * lamp-only standby never wakes it: the black screen comes back and the lamp stays off), lumen-hdmi InputWindow (the
+ * vendor source switch, and everything that follows the port on screen) and GameProfile.
  */
 public final class HdmiEvents {
     private HdmiEvents() {}
@@ -24,21 +25,8 @@ public final class HdmiEvents {
         } catch (Throwable t) {
             Log.w("LumenGame", "standby HDMI event: " + t);
         }
-        // Lumen OS 1.0.3: the HDMI picture (IGmpf 698 follows tvinput's sessions)
         if ("session".equals(intent.getStringExtra("reason"))) {
-            try {
-                org.lumen.projector.source.HdmiSource.onSessionEvent(intent.getIntExtra("port", -1),
-                        intent.getBooleanExtra("active", false));
-            } catch (Throwable t) {
-                Log.w("LumenGame", "HDMI source event: " + t);
-            }
-            // Lumen OS 1.0.11: no picture from a powered source -> one EDID flip (the replug)
-            try {
-                org.lumen.hdmi.HdmiRelink.onSessionEvent(intent.getIntExtra("port", -1),
-                        intent.getBooleanExtra("active", false));
-            } catch (Throwable t) {
-                Log.w("LumenGame", "HDMI relink event: " + t);
-            }
+            InputWindow.get().onSession(intent.getIntExtra("port", -1), intent.getBooleanExtra("active", false));
         }
         GameProfile.onHdmiEvent(ctx, intent);
     }

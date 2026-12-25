@@ -41,9 +41,9 @@ import java.util.List;
  * Read back: IGmpf2 33 (IDisplayType GameModeProp_st, core game/GameState). The latency option (648 / 637) is not
  * offered by the panel, so 637 is not used. IGmpf2 is all or nothing (plan 2.1): with the identity guard closed
  * nothing is sent at all. p6-hal only (inside a Hal task of the quick panel after its HDMI check, or from
- * source/HdmiSource at an HDMI session start and after a CEC device change).
+ * source/Play6Hdmi at an HDMI session start and after a CEC device change).
  *
- * Notices (t18, the shared capsule ui/Notify): when Auto's own console check (from HdmiSource, not the panel)
+ * Notices (t18, the shared capsule ui/Notify): when Auto's own console check (from Play6Hdmi, not the panel)
  * opens the state, "Game mode on" with the console's CEC name below it when known ("PlayStation 5"); when it
  * closes the state again because the console has gone, "Game mode off", but only after that "on" notice. Only
  * a 35 call that returned true counts, so a check that finds the state already right (at boot, at each HDMI
@@ -105,7 +105,7 @@ public final class GameMode {
     }
 
     /**
-     * source/HdmiSource on p6-hal: HDMI became (or still is) the current source, or a CEC device changed.
+     * source/Play6Hdmi on p6-hal: HDMI became (or still is) the current source, or a CEC device changed.
      * Once per data the HDMI type goes to Auto; then, in Auto, the console check sets the state.
      */
     public static void onHdmiShown(Context app, Play6Gmpf g, Play6Gmpf2 g2, String why) {
@@ -131,7 +131,7 @@ public final class GameMode {
 
     /**
      * Auto: a console -> 35(0), else 35(1); sent only when 33's state differs. {@code notice}: Auto's own check
-     * (HdmiSource), which may show the t18 notice; false for the panel's "Auto chosen". p6-hal.
+     * (Play6Hdmi), which may show the t18 notice; false for the panel's "Auto chosen". p6-hal.
      */
     private static void autoState(Context app, Play6Gmpf2 g2, GameState now, String why, boolean notice) throws Exception {
         List<HdmiDeviceInfo> devices = devices(app);

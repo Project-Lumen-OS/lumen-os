@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import org.lumen.audio.SoundOutput;
+import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
 import org.lumen.menu.MenuSpec;
@@ -23,7 +24,6 @@ import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
 import org.lumen.projector.picture.ContrastHold;
-import org.lumen.projector.source.TifHdmiState;
 import org.lumen.projector.ui.ScreenReturnActivity;
 
 import java.util.Collections;
@@ -135,7 +135,7 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
     private HidlMenuRules.In readNow(GmpfClient g, Gmpf2Client g2) {
         Snapshot sn = Snapshot.read(g, g2);
         if (sn == null) return null;
-        sn.tifHdmi = TifHdmiState.read(app);
+        sn.tifHdmi = HdmiPorts.showing(app);
         sn.soundPathActive = AudioPathReporter.isActive(g);
         sn.soundPath = AudioPathReporter.confirmedPath();
         HidlMenuRules.In in = in(sn);

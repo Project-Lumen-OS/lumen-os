@@ -408,7 +408,7 @@ public final class BlackFrameTest {
         C.eq("option off with the light on: nothing", "[]", n.calls.toString());
     }
 
-    /** A source switch (HdmiSource, right before TV 3): the light back, a picture again before any off. */
+    /** A source switch (X50InputWindow, right before TV 3): the light back, a picture again before any off. */
     private static void sourceChange() {
         Rig g = new Rig();
         BlackFrameRun r = g.dark();

@@ -8,15 +8,13 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.hardware.hdmi.HdmiControlManager;
 import android.hardware.hdmi.HdmiDeviceInfo;
-import android.net.Uri;
-import android.os.Bundle;
-import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.hdmi.HdmiLink;
 import org.lumen.hdmiports.GameDevices;
+import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.KeyReceiver;
@@ -177,7 +175,6 @@ public final class GameProfile {
     private static final int MAX_REFUSALS = 3;
     private static final int KST_TOLERANCE = 2;
 
-    private static final String HDMI_STATE_URI = "content://org.lumen.tvinput.hdmistate";
 
     private static GameProfile sInstance;
 
@@ -610,7 +607,7 @@ public final class GameProfile {
     // ================================================================== resync with tvinput
     private void resync(String why) {
         game.post(() -> {
-            final int[] ports = readSessionPorts(app);
+            final int[] ports = HdmiPorts.shown(app);
             main.post(() -> safe("resync", () -> onResync(ports, why)));
         });
     }
@@ -627,27 +624,6 @@ public final class GameProfile {
             if (p != sessionPort && applied[p] && !restoreInFlight[p] && !restorePending[p] && !restoreDeferred[p]) {
                 scheduleRestore(p, "stale profile (" + why + ")", RESTORE_DEBOUNCE_MS);   // a session may be re-opening
             }
-        }
-    }
-
-    /**
-     * org.lumen.tvinput HdmiStateProvider: ports with an open HDMI session, {} when tvinput is not
-     * installed, null when unknown. Worker threads only (lumen-game, lumen-hal).
-     */
-    static int[] readSessionPorts(Context c) {
-        if (Looper.myLooper() == Looper.getMainLooper()) return null;
-        try {
-            if (c.getPackageManager().resolveContentProvider("org.lumen.tvinput.hdmistate", 0) == null) {
-                return new int[0];
-            }
-            Bundle b = c.getContentResolver().call(Uri.parse(HDMI_STATE_URI), "hdmi_state", null, null);
-            if (b == null) return null;
-            int[] p = b.getIntArray("ports");
-            if (p != null) return p;
-            return b.getBoolean("active", false) ? null : new int[0];
-        } catch (Throwable t) {
-            Log.w(TAG, "hdmi_state: " + t);
-            return null;
         }
     }
 
@@ -920,7 +896,7 @@ public final class GameProfile {
         // The tvinput provider read (cross-process, may cold-start it) runs here on lumen-game, never on
         // the FIFO lumen-hal thread, so a slow tvinput cannot hold up lamp-off / keystone work.
         game.post(() -> {
-            final int[] ports = readSessionPorts(app);
+            final int[] ports = HdmiPorts.shown(app);
             // runDelayed(.., 0, ifSkipped): Hal.run would drop the task silently while the HAL is not
             // connected, and applyInFlight would never clear.
             boolean queued = Hal.runDelayed((gm, g2) -> {
@@ -1359,7 +1335,7 @@ public final class GameProfile {
         final int g = gen;
         // provider read on lumen-game (never on the FIFO lumen-hal thread), then the HAL task
         game.post(() -> {
-            final int[] ports = readSessionPorts(app);
+            final int[] ports = HdmiPorts.shown(app);
             boolean queued = Hal.runDelayed((gm, g2) -> {
                 boolean done = false, stop = false;
                 try {
@@ -1615,7 +1591,7 @@ public final class GameProfile {
         }
         u120InFlight = true;
         game.post(() -> {
-            final int[] ports = readSessionPorts(app);
+            final int[] ports = HdmiPorts.shown(app);
             if (ports == null || ports.length != 0) {
                 Log.i(TAG, "Ultra 120 Hz not given back yet: tvinput " + (ports == null ? "unknown" : "HDMI on screen"));
                 main.post(() -> u120InFlight = false);

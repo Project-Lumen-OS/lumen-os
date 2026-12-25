@@ -27,13 +27,6 @@ final class HdmiRules {
         return source >= HdmiHal.SOURCE_HDMI1 && source <= HdmiHal.SOURCE_HDMI3;
     }
 
-    /** The port to show: the latest opened one when tvinput still shows it, else the first; -1 for none. */
-    static int pickPort(int[] ports, int last) {
-        if (ports == null || ports.length == 0) return -1;
-        for (int p : ports) if (p == last) return p;
-        return ports[0];
-    }
-
     static int rangeStep(int read, int dir) {
         int r = read < HdmiHal.RANGE_AUTO || read > HdmiHal.RANGE_LIMITED ? HdmiHal.RANGE_AUTO : read;
         return (r + (dir < 0 ? 2 : 1)) % 3;

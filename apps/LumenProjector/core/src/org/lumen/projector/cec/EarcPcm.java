@@ -11,6 +11,7 @@ import java.util.Map;
 import org.lumen.core.HdmiAudioCap;
 import org.lumen.hdmi.EdidBridge;
 import org.lumen.hdmi.HdmiRelink;
+import org.lumen.hdmi.InputWindow;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -55,7 +56,7 @@ public final class EarcPcm {
                 return true;
             }
 
-            @Override public int shownPort() { return HdmiRelink.shownPort(); }
+            @Override public int shownPort() { return InputWindow.get().session(); }
 
             @Override public boolean reload(int port, String why) { return HdmiRelink.reloadShown(port, why); }
 
@@ -86,7 +87,7 @@ public final class EarcPcm {
                         linked = l;
                         cap.onEarc(l);
                     }
-                    int p = HdmiRelink.shownPort();
+                    int p = InputWindow.get().session();
                     long now = SystemClock.uptimeMillis();
                     if (p != port) {
                         port = p;

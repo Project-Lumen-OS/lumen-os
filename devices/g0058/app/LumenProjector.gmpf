@@ -26,3 +26,6 @@ src/org/lumen/projector/panel/PlacementRows.java
 src/org/lumen/projector/picture/ContrastFields.java
 src/org/lumen/projector/picture/ContrastHold.java
 src/org/lumen/projector/picture/PictureModes.java
+# the input window and the TV events of lumen-hdmi over the gmpf HAL
+src/org/lumen/projector/source/GmpfInputWindow.java
+src/org/lumen/projector/source/GmpfTvEvents.java

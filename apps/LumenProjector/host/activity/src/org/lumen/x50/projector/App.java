@@ -12,6 +12,7 @@ import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lumen.hal.GmpfModel;
+import org.lumen.hdmi.TvEvents;
 import org.lumen.projector.cec.EarcLink;
 import org.lumen.projector.dble.DbleLease;
 import org.lumen.projector.dble.DbleStrength;
@@ -28,9 +29,9 @@ import org.lumen.projector.power.PowerKey;
  * while the stock switch reads off: sys.lumen.eye). Standby (ACTION_SCREEN_OFF, only for receivers registered
  * at run time, hence here in the persistent process) drops a sleep timer that runs (PowerKey.onScreenOff).
  * x50-hdmi: the sound output and format (lumen-audio SoundOutput), the vendor sound path and the chip levels (AudioPath: lumen-audio),
- * the HDMI video window (HdmiSource) and the eARC link (EarcLink); SCREEN_ON re-checks the path and the CEC System Audio.
+ * the HDMI video window (X50InputWindow) and the eARC link (EarcLink); SCREEN_ON re-checks the path and the CEC System Audio.
  * The shared game menu (X50Menu.installGameMenu: lumen-menu GameMenu with X50GameIo in the activity host). The stock
- * AI picture quality (X50AiPq: the vendor's TV events, scene 16 over AI, reset at SCREEN_ON).
+ * AI picture quality (X50AiPq: scene 16 over AI, reset at SCREEN_ON). The vendor's TV events (tvEvents).
  */
 public final class App extends Application implements org.lumen.about.AboutHost {
     static final String TAG = "LumenProj";
@@ -125,7 +126,8 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         } catch (Throwable t) {
             Log.e(TAG, "HdmiAudio.install", t);
         }
-        HdmiSource.install(this);
+        X50InputWindow.install(this);
+        org.lumen.hdmi.SourceFollow.install(this);   // the watched HDMI device turns off: the projector follows it
         org.lumen.audio.VendorAudioRelay.install(this);   // the vendor's audio events to the audio HAL (as the stock system service)
         X50Serial.install(this);   // the stock serial port control's events (USB to RS-232 adapter)
         org.lumen.control.android.PhoneRemote.start(this);   // the stock XGIMI phone app's remote (apps/core/lumen-control: discovery, connect, commands on the LAN)
@@ -160,7 +162,8 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         } catch (Throwable t) {
             Log.e(TAG, "ai picture install", t);
         }
-        // the picture values of every input (lumen-menu InputPictures, an option): X50AiPq's events reach it
+        tvEvents();
+        // the picture values of every input (lumen-menu InputPictures, an option)
         org.lumen.projector.panel.ProjectorMenu.installInputs(this);
         try {
             X50Menu.installGameMenu(this);   // the shared game menu: held gear on HDMI game mode
@@ -189,8 +192,10 @@ public final class App extends Application implements org.lumen.about.AboutHost 
                     X50Sleep.onScreenOff(c);
                 }
                 if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) {
+                    org.lumen.hdmi.InputWindow.get().onScreenOn();
                     AudioPath.onScreenOn();
                     X50LampOff.onScreenOn(c);
+                    X50VendorEvents.onScreenOn();
                     X50AiPq.onScreenOn();
                     X50FocusEvents.onScreenOn();
                     X50Serial.onScreenOn();
@@ -199,6 +204,28 @@ public final class App extends Application implements org.lumen.about.AboutHost 
                 }
             }
         }, screen, Context.RECEIVER_NOT_EXPORTED);
+    }
+
+    /**
+     * The vendor's TV events (lumen-hdmi TvEvents) and who hears them, in this order: the AI picture quality, the signal
+     * panel (a stable new signal may show its card), the relink, the stock HDMI audio keys, the eARC link, the stock player's
+     * screen blank around a source switch, its game mode close, the picture values of every input, the held picture values,
+     * the game mode start from ALLM, the stock video format cards and the stock answer to an IMAX picture.
+     */
+    private static void tvEvents() {
+        TvEvents.add(X50AiPq::onTvEvent);
+        TvEvents.add(org.lumen.signal.SignalPanel::onTvEvent);
+        TvEvents.add(org.lumen.hdmi.HdmiRelink::onTvEvent);
+        TvEvents.add(org.lumen.hdmi.HdmiAudio::onTvEvent);
+        TvEvents.add(EarcLink::onTvEvent);
+        TvEvents.add(X50SwitchScreen::onTvEvent);
+        TvEvents.add(X50NonGameClose::onTvEvent);
+        TvEvents.add(org.lumen.projector.panel.ProjectorMenu::onTvEvent);
+        TvEvents.add(X50AiPq::checkHolds);
+        TvEvents.add(X50GameAuto::onTvEvent);
+        TvEvents.add(org.lumen.projector.video.VideoFormat::onTvEvent);
+        TvEvents.add(ImaxAnswer::onTvEvent);
+        X50VendorEvents.install(X50AiPq::connected);
     }
 
     /**

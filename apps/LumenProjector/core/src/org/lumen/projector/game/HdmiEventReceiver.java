@@ -14,7 +14,7 @@ import org.lumen.projector.Family;
  *   action org.lumen.projector.action.HDMI_EVENT, extras
  *   port (int 1|2), active (boolean), reason (String: "session" | "cec_added" | "cec_removed").
  * What an event does is the HAL family's (Family.hdmiEvent): the gmpf families run game/HdmiEvents, the Play 6
- * its source/HdmiSource.
+ * its source/Play6Hdmi.
  */
 public final class HdmiEventReceiver extends BroadcastReceiver {
     public static final String ACTION = "org.lumen.projector.action.HDMI_EVENT";

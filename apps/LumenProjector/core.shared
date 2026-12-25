@@ -140,7 +140,6 @@ src/org/lumen/projector/sys/BootReason.java
 src/org/lumen/projector/mem/ProtectedSet.java
 src/org/lumen/projector/recents/RecentsModel.java
 src/org/lumen/projector/recents/RecentsView.java
-src/org/lumen/projector/source/TifHdmiState.java
 
 # Java with seams: these classes also call classes that every projector app provides itself (Hal,
 # KeyReceiver, power/StandbyController, panel/QuickPanel,

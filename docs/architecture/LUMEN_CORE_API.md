@@ -281,7 +281,7 @@ HDMI-CEC Inspector and HDMI Edid Center). Core never opens the vendor CEC HAL: s
   address), `options` (the opcodes `send` takes); `devices` = parallel arrays `logical`, `physicals`, `ports`, `types`,
   `vendors`, `powers`, `names` of the framework's device list; `history` = the framework's own message history (the
   `hdmi_control` dump, lumen-hdmi `CecDump` + `CecLog`, DUMP, handed to Core by the projector app's `HdmiCoreCaps`
-  where the app has lumen-hdmi; elsewhere `no_history`): `dirs` (R received, S sent, H a 5 V change) and
+  where the app has it; elsewhere `no_history`): `dirs` (R received, S sent, H a 5 V change) and
   `frames` ("80:9D:10:00", for H "port=1 connected=true"), oldest first, and `times` (parallel: when the framework
   logged each one, epoch ms as text in the projector's own time zone, "" when a line has none; a Core before times
   gives no `times`), read at most once a second (a second ask gets the last read with `limited`).
@@ -300,7 +300,7 @@ HDMI-CEC Inspector and HDMI Edid Center). Core never opens the vendor CEC HAL: s
   taken back with their holders). EdidCapTest holds the Android side of both capabilities to the read (no bind, no
   unbind, no request property).
 - Families: `cec` wherever the framework has a TV device (every Lumen image, checked at Core start), its history where
-  the projector app has lumen-hdmi (MT9681, Z9X, Z9X HB, RS 20; not the Play 6); `edid` where `EdidBridge.present()`
+  the projector app has `HdmiCoreCaps` (MT9681, Z9X, Z9X HB, RS 20; not the Play 6); `edid` where `EdidBridge.present()`
   (MT9681). A module asks `caps` and hides what the unit lacks.
 
 ## Level 9: analysis feed, overlay host, picture HUD fields

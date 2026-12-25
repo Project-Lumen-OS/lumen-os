@@ -59,9 +59,6 @@ public final class Family {
     public static final int[] DREAM_DELAYS = {5, 15, 30, 60, 120};
     /** dream.DreamSettings: the stock default of "Start after" is Never (the untouched Lumen default becomes it once). */
     public static final boolean DREAM_DEFAULT_NEVER = false;
-    /** lumen-hdmi InactiveSleep: sleep on the watched device's <Inactive Source> when it is not back in 5 s and no key
-     *  was pressed. Off until the maintainer decides (2026-11-26); RelinkHost.inactiveSourceSleep reads it. */
-    public static final boolean INACTIVE_SOURCE_SLEEP = false;
 
     /** ManualFocusWindow: the Z9X stock systemui FocusAdjust.java:586-603: a mouse wheel moves the lens for 200 ms per notch. */
     public static final boolean FOCUS_WHEEL = true;
@@ -249,7 +246,7 @@ public final class Family {
      */
     public static void installGameKeeps(Context c) {
         org.lumen.projector.game.GmpfGameKeep.install(c);
-        AiScenePolicy.addTvEventSink(org.lumen.projector.game.GmpfGameKeep::onTvEvent);
+        org.lumen.hdmi.TvEvents.add(org.lumen.projector.game.GmpfGameKeep::onTvEvent);
     }
 
     /** Core ProPicture, HAL thread: the tone mapping row was written; in game mode with HDR10 it is the HDR pick. */
@@ -258,7 +255,7 @@ public final class Family {
     }
 
     /**
-     * core source/HdmiSource, HAL thread: the video window goes from a non HDMI source to a port. Nothing on this
+     * GmpfModules, HAL thread: the video window goes from a non HDMI source to a port. Nothing on this
      * family: the Z9X player has no display area check at its start (xhplayer V6.15.62: no checkAndResetDisplayArea).
      */
     public static void onHdmiPlayerStart(Context app, org.lumen.projector.hal.GmpfClient g) {
@@ -419,7 +416,7 @@ public final class Family {
 
     /** panel.OpticalZoomPanel, main thread: the 1.0.8 keystone refusal rules (fresh reads), then {@code open}. */
     public static void zoomOpen(Context app, String tag, Runnable open) {
-        Hal.query((g, g2) -> PanelRules.keystone(RuleNotes.readKeystone(app, g, g2)), w -> {
+        Hal.query((g, g2) -> PanelRules.keystone(RuleNotes.readKeystone(g, g2)), w -> {
             if (w != null && w != RefusalReason.NONE) {
                 Log.i(tag, "open refused: " + w);
                 RuleNotes.show(app, app.getString(R.string.panel_optical_zoom), w, false);

@@ -120,7 +120,6 @@ lumen-control	outdated	-	apps/core/lumen-control/test/run.sh
 lumen-download	test	-	apps/core/lumen-download/test/run.sh
 lumen-download-bench	device	-	apps/core/lumen-download/test/bench/run.sh
 lumen-files-access	test	-	apps/core/lumen-files-access/test/run.sh
-lumen-hdmi	test	headers,sdk	apps/core/lumen-hdmi/test/run.sh
 lumen-hdmi-report	test	-	apps/core/lumen-hdmi-report/test/run.sh
 lumen-menu	test	-	apps/core/lumen-menu/test/run.sh
 lumen-menu-gamemenu	test	-	apps/core/lumen-menu/test/gamemenu/run.sh

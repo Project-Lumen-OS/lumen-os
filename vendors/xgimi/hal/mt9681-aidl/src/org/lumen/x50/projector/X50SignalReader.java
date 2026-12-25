@@ -10,6 +10,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import org.lumen.hdmi.InputWindow;
 import org.lumen.signal.Rate;
 import org.lumen.signal.SignalFormat;
 import org.lumen.signal.SignalItem;
@@ -83,7 +84,7 @@ public final class X50SignalReader implements SignalReader {
     /** The timing is 122 with 179 and 38 beside it, motion smoothing 161 (FD boost) and 32. */
     @Override public int calls(SignalItem i) { return i == SignalItem.HDMI_INFO ? 3 : i == SignalItem.MEMC ? 2 : 1; }
 
-    @Override public int hdmiPort() { return Math.max(0, HdmiSource.shownHdmiSource()); }
+    @Override public int hdmiPort() { return InputWindow.get().port(); }
 
     @Override public void read(List<SignalItem> items, int port, Consumer<SignalValues> cb) {
         HalThread.post("signal panel", g -> {

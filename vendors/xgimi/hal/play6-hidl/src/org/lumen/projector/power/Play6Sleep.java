@@ -6,11 +6,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.PowerManager;
-import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
 import android.view.KeyEvent;
 
+import org.lumen.hdmi.SleepSource;
 import org.lumen.menu.LampOff;
 import org.lumen.projector.AiScenePolicy;
 import org.lumen.projector.Hal;
@@ -23,8 +23,7 @@ import org.lumen.projector.ui.OverlayHost;
  * How the Play 6 sleeps: the lamp-only standby ({@link LampStandby}: the light off by IGmpf 195, Android awake, any key of
  * the remote back in under a second, a real power off after its deadline), the stock "Screen off". STR (the light off by
  * 195 first, then Android's sleep without a doze, as stock) only with the property {@value #PROP_STR} at 1: on a test unit it
- * came back as a cold boot after some sleeps. No IGmpf 241, no vendor property. The sleep does not go through lumen-hdmi's
- * SleepSource: the recipe has no such module.
+ * came back as a cold boot after some sleeps. No IGmpf 241, no vendor property.
  *
  * <p>After a wake the light does not simply follow the display: 196 is read until it is on, 195(true) is sent only when the
  * vendor did not relight it, then the curtain opens. Main thread.
@@ -129,8 +128,7 @@ public final class Play6Sleep extends CurtainSleep {
 
     private void goToSleep(Context app) {
         try {
-            app.getSystemService(PowerManager.class).goToSleep(SystemClock.uptimeMillis(),
-                    PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, PowerManager.GO_TO_SLEEP_FLAG_NO_DOZE);
+            SleepSource.goToSleep(app, PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, PowerManager.GO_TO_SLEEP_FLAG_NO_DOZE);
         } catch (Throwable t) {
             Log.e(TAG, "goToSleep", t);
         }

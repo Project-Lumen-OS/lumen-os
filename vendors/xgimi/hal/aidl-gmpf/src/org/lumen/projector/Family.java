@@ -62,9 +62,6 @@ public final class Family {
     public static final int[] DREAM_DELAYS = {-1, 1, 5, 10, 30, 60};
     /** dream.DreamSettings: the stock default is Never (def_screen_off_timeout 2147483647), applied once. */
     public static final boolean DREAM_DEFAULT_NEVER = true;
-    /** lumen-hdmi InactiveSleep: sleep on the watched device's <Inactive Source> when it is not back in 5 s and no key
-     *  was pressed. Off until the maintainer decides (2026-11-26); RelinkHost.inactiveSourceSleep reads it. */
-    public static final boolean INACTIVE_SOURCE_SLEEP = false;
 
     /** ManualFocusWindow: not ported to the HB (its stock wheel path is not read yet). */
     public static final boolean FOCUS_WHEEL = false;
@@ -199,7 +196,7 @@ public final class Family {
     }
 
     /**
-     * core source/HdmiSource, HAL thread: the video window goes from a non HDMI source to a port. The HB player start's
+     * GmpfModules, HAL thread: the video window goes from a non HDMI source to a port. The HB player start's
      * display area check (stock xhplayer checkAndResetDisplayArea of G0130 / G0148: 151, 57, 36, 171).
      */
     public static void onHdmiPlayerStart(Context app, org.lumen.projector.hal.GmpfClient g) {
@@ -241,7 +238,7 @@ public final class Family {
         // this line keeps user values of the game picture (picture 4 in its field rules): once the user wrote one in game
         // mode, the game picture style is not sent over it (core GamePicture, the game menu's re-send after a speed change)
         org.lumen.projector.game.GamePicturePrefs.installOwn(c);
-        AiScenePolicy.addTvEventSink(org.lumen.projector.game.GmpfGameKeep::onTvEvent);
+        org.lumen.hdmi.TvEvents.add(org.lumen.projector.game.GmpfGameKeep::onTvEvent);
     }
 
     /** Core ProPicture, HAL thread: the tone mapping row was written; in game mode with HDR10 it is the HDR pick. */

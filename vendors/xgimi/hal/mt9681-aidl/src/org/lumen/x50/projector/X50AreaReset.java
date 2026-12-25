@@ -8,8 +8,7 @@ import org.lumen.hdmi.AreaReset;
 /**
  * The MT9681 driver of the stock HDMI player start's display area check (lumen-hdmi {@link AreaReset}, xhplayer
  * checkAndResetDisplayArea of every mt9681 player): GmTvManager 151 getDisplayArea, DisplayManager 57 disp size, the
- * default display's metrics, GmTvManager 36 and 171 restoreWinByAspRatio, on the HAL thread; the
- * screen size comes from HdmiSource. HdmiSource calls
+ * default display's metrics, GmTvManager 36 and 171 restoreWinByAspRatio, on the HAL thread. X50InputWindow calls
  * {@link #onPlayerStart} when the video window goes from a non HDMI source to a port, before the screen blank and TV 3.
  */
 final class X50AreaReset {

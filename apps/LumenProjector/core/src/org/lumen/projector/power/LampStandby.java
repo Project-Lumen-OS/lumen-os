@@ -46,7 +46,7 @@ import org.lumen.projector.ui.Panel;
  * A SCREEN_OFF or ACTION_SHUTDOWN while active ends the state without touching the lamp.
  *
  * The HDMI source is never switched by the standby (t14): the TIF session stays while Android is awake, and
- * source/HdmiSource holds a session event that comes during the standby until {@link #exit}.
+ * lumen-hdmi InputWindow holds a switch to HDMI that comes during the standby until {@link #exit}.
  * {@link #isActive()} is the real state, so the shared seams (StandbyStateProvider for org.lumen.tvinput and
  * Lumen Home, RemotePrompt, RecentsActivity, PanelRequestReceiver) see it unchanged. Broadcast
  * {@value #ACTION_STANDBY_CHANGED} (extra "standby") under {@link #PERMISSION_STANDBY_STATE}, as the Z9X
@@ -183,7 +183,7 @@ public final class LampStandby {
             if (!Boolean.TRUE.equals(on)) Log.w(TAG, "lamp on not confirmed (196 " + on + ")");
         });
         try { TimerFade.restoreVolume(app); } catch (Throwable t) { Log.w(TAG, "volume: " + t); }
-        try { org.lumen.projector.source.HdmiSource.onStandbyEnd(); } catch (Throwable t) { Log.w(TAG, "hdmi: " + t); }
+        org.lumen.hdmi.InputWindow.get().onStandbyEnd();                // a switch to HDMI that waited
         // stock parity 2026-10-21: "Open at power-on" (the HDMI input, if chosen)
         broadcast(app, false);
     }

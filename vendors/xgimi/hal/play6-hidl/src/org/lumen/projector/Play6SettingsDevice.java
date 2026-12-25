@@ -102,7 +102,7 @@ public final class Play6SettingsDevice implements SettingsRows.Device {
         line(sb, "Battery cards", BatteryNotices.describe());
         line(sb, "Vendor power listener", Hal.describePowerListener());
         line(sb, "Standby", org.lumen.projector.power.LampStandby.describe());
-        line(sb, "HDMI source", org.lumen.projector.source.HdmiSource.describe());
+        line(sb, "HDMI source", org.lumen.projector.source.Play6Hdmi.describe());
         line(sb, "IGmpf hash (recorded)", Probe.IGMPF_RECORDED + " (live chain not read)");
         sb.append(app.getString(R.string.diag_app_version, versionName()));
         return sb.toString();

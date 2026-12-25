@@ -4,12 +4,12 @@ package org.lumen.projector.panel;
 import android.content.Context;
 import android.util.Log;
 
+import org.lumen.hdmi.InputWindow;
 import org.lumen.projector.R;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
-import org.lumen.projector.source.TifHdmiState;
 import org.lumen.projector.ui.Notify;
 
 /**
@@ -51,18 +51,16 @@ public final class RuleNotes {
     }
 
     /**
-     * HAL thread: the reads of the keystone family rules (PanelRules.keystone): 647, HDMI (696 or a tvinput session),
+     * HAL thread: the reads of the keystone family rules (PanelRules.keystone): 647, HDMI (InputWindow),
      * 55 when it fits 647, 666, 192 / 193. A failed read stays null (never refuses). Never throws.
      */
-    public static PanelRules.In readKeystone(Context app, GmpfClient g, Gmpf2Client g2) {
+    public static PanelRules.In readKeystone(GmpfClient g, Gmpf2Client g2) {
         PanelRules.In in = new PanelRules.In();
         try {
             GameModeOption o = g.getGameModeOption();
             in.opt647 = o == null ? null : o.wire;
         } catch (Throwable t) { Log.d(TAG, "647: " + t); }
-        int src = -1;
-        try { src = g.getCurrentInputSource(); } catch (Throwable t) { Log.d(TAG, "696: " + t); }
-        in.hdmi = src == GmpfClient.SOURCE_HDMI1 || src == GmpfClient.SOURCE_HDMI2 || Boolean.TRUE.equals(TifHdmiState.read(app));
+        in.hdmi = InputWindow.get().onHdmi(g::getCurrentInputSource);
         if (in.hdmi && in.opt647 != null && g2 != null) {
             try {
                 GameState game = GameState.of(g2.getGameModeProp(), in.opt647);

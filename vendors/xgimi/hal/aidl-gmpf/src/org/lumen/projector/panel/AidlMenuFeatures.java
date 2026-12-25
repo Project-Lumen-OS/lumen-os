@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import org.lumen.audio.SoundOutput;
+import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.menu.ElderColorRule;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
@@ -29,7 +30,6 @@ import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.picture.PictureModes;
-import org.lumen.projector.source.TifHdmiState;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.ScreenReturnActivity;
 
@@ -146,7 +146,7 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
     private Snapshot snapshot(GmpfClient g, Gmpf2Client g2) {
         Snapshot sn = Snapshot.read(g, g2);
         sn.picture = pictureNow(app, sn.pictureMode);
-        sn.tifHdmi = TifHdmiState.read(app);
+        sn.tifHdmi = HdmiPorts.showing(app);
         Set<FeatureId> on = implemented();
         if (on.contains(FeatureId.EYE_ELDER_COLOR)) {
             try { sn.elderColor = ElderColorRule.read(HbGeneralRows.elderPort(g)); } catch (Throwable t) { Log.d(TAG, "read elder: " + t); }

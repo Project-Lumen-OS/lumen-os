@@ -305,7 +305,7 @@
             android:exported="false" />
 
         <!-- t14: org.lumen.tvinput's HDMI session and CEC events (its ProjectorEvents, explicit component,
-             signature permission HDMI_EVENT). A session event lets source/HdmiSource send IGmpf 698. -->
+             signature permission HDMI_EVENT). A session event lets the input window send IGmpf 698. -->
         <receiver
             android:name=".game.HdmiEventReceiver"
             android:directBootAware="false"

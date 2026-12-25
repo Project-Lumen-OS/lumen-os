@@ -49,8 +49,6 @@ final class Play6Snapshot {
     Boolean eco;
     /** IGmpf 438 system temperature, deg C (the General row, as stock Device info); null = read failed. */
     Integer temperature;
-    /** org.lumen.tvinput: an HDMI TIF session is open (TifHdmiState.read; null = unknown). Not a HAL read. */
-    Boolean tifHdmi;
     // PICTURE
     Integer memc;
     /** IGmpf 179 {R, G, B, C} light levels, read only with the Custom picture style; see rgbOk. */
@@ -242,7 +240,7 @@ final class Play6Snapshot {
         int p = n.parts;
         parts |= p;
         gmpf2 = n.gmpf2;
-        if (any(p, ROOT | GAME)) { source = n.source; tifHdmi = n.tifHdmi; }
+        if (any(p, ROOT | GAME)) source = n.source;
         if (any(p, ROOT)) hdr = n.hdr;
         if (any(p, ROOT | PICTURE | GAME)) pictureMode = n.pictureMode;
         if (any(p, ROOT | LAMP)) lamp = n.lamp;
@@ -265,11 +263,6 @@ final class Play6Snapshot {
         if (any(p, ROOT | GAME)) gameProp = n.gameProp;
         if (any(p, ROOT | FOCUS)) smartAf = n.smartAf;
         if (any(p, ROOT | AMBIENT)) ambientOk = n.ambientOk;
-    }
-
-    /** HDMI confirmed by 696 (the one HDMI port) or by an open org.lumen.tvinput HDMI session (info line). */
-    boolean hdmiConfirmed() {
-        return hdmiSource() || Boolean.TRUE.equals(tifHdmi);
     }
 
     /**
