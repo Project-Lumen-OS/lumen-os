@@ -46,8 +46,6 @@ public final class SignalSheet {
         @Override public String toString() { return accent ? "*" + text : text; }
     }
 
-    /** The menu's token of the vendor's own game picture (lumen-menu PictureNow.GAME): its name says it all. */
-    private static final String MENU_GAME_PICTURE = "game";
     /** The menu feature ids of the rows the panel shares with the menu (named with the menu's own words). */
     static final String MENU_PICTURE_MODE = "picture.mode", MENU_MEMC = "picture.memc", MENU_GAMUT = "picture.gamut";
 
@@ -172,11 +170,6 @@ public final class SignalSheet {
         if (hdr != null) s.cardRows.add(row(w, SignalText.R_HDR, w.get(hdr), null, RowTone.PLAIN));
         // the picture mode and motion smoothing as the menu reads and names them (over apps too)
         Row picture = menuRow(w, items, SignalItem.PICTURE_MODE, MENU_PICTURE_MODE, v.pictureMode);
-        // a reader that still names the user's mode while a game runs: the row says beside it that the game mode runs
-        if (picture != null && !MENU_GAME_PICTURE.equals(v.pictureMode)
-                && Boolean.TRUE.equals(flag(hdmi, items, SignalItem.GAME, v.game))) {
-            picture = new Row(false, picture.key, picture.label, picture.value, w.get(SignalText.R_GAME_MODE), picture.tone);
-        }
         Row memc = menuRow(w, items, SignalItem.MEMC, MENU_MEMC, v.memc);
         // Over the apps, three different rates, each on its own labelled row (2026-12-18): the video (only where the
         // model reads it, and "unknown" until it is trustworthy: LocalVideo), Android's screen, the panel's own timing
