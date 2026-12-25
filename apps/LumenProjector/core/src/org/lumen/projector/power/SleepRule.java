@@ -13,7 +13,7 @@ import android.provider.Settings;
  * count strSuspendCnt has reached strMaxCount: strSuspendCnt is 1 at boot and grows by one in the STR prepare of every
  * sleep that stays a sleep, strMaxCount is {@link #LIMIT} read once at boot. So with a limit of N the Nth sleep of a boot
  * is a cold power off. Stock's other reasons are not Lumen's to read: an update ready (Lumen's updater restarts instead,
- * OtaStateReceiver), the vendor's own OTA and temperature props and the framework's pending broadcasts and false-wakeup
+ * UpdateRestart), the vendor's own OTA and temperature props and the framework's pending broadcasts and false-wakeup
  * alarm (no writer of them runs under Lumen).
  *
  * <p>Read in the stock services.jar of the Z9X (v6.15.58), the RS 20 (v1.6.52), the Z9X HB (G0130 v6.16.24, G0148
@@ -26,7 +26,8 @@ import android.provider.Settings;
  * start), the Play 6 in its STR path and at SCREEN_OFF, the MT9681 family in its vendor sleep after the light standby
  * check (before the prepare of a sleep it starts, at SCREEN_OFF for one it did not). Every later ask of the
  * same sleep gets the same answer and counts nothing; a wake ({@link #woke}) ends the sleep. Never inside Lumen OS
- * Live: a power off there leaves Live for the stock system.
+ * Live: a power off there leaves Live for the stock system. Never while an update is at work ({@link UpdateBusy}): it would
+ * be cut off in the middle of its write.
  */
 public final class SleepRule {
     /** Stock's limit of STR sleeps in one boot, and its value when unset. */
@@ -37,6 +38,9 @@ public final class SleepRule {
     interface Inputs {
         /** Lumen OS Live is running (ro.gsid.image_running=1). */
         boolean live();
+
+        /** An update of the system is at work. */
+        boolean updating();
 
         /** {@link #LIMIT}. */
         int limit();
@@ -61,7 +65,7 @@ public final class SleepRule {
         synchronized String decide(Inputs in) {
             if (mDecided) return mOff;
             String off = null;
-            if (!in.live()) {
+            if (!in.live() && !in.updating()) {
                 if (mMax == null) mMax = in.limit();
                 off = verdict(mStrCount, mMax, in.setupComplete());
             }
@@ -111,6 +115,8 @@ public final class SleepRule {
     static Inputs inputs(final Context c) {
         return new Inputs() {
             @Override public boolean live() { return "1".equals(SystemProperties.get("ro.gsid.image_running", "")); }
+
+            @Override public boolean updating() { return UpdateBusy.now(); }
 
             @Override public int limit() { return SystemProperties.getInt(LIMIT, LIMIT_UNSET); }
 

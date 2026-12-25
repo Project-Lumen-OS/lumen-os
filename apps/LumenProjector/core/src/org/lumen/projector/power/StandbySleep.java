@@ -53,6 +53,12 @@ final class StandbySleep extends CurtainSleep {
         else PowerMarks.offNow(why);
     }
 
+    /** An update at work keeps the projector out of STR, and its end lets a standby go on into it ({@link StrGate}). */
+    @Override public void updateState(Context app, Boolean restartWhenOff) {
+        if (restartWhenOff != null) UpdateRestart.ask(app, restartWhenOff);
+        StandbyController.onGateChanged(app, "updater");
+    }
+
     /** The menu's Sleep would not sleep deep while a blocker holds: say why (HB). */
     @Override public String menuRefused(Context app) {
         String no = super.menuRefused(app);

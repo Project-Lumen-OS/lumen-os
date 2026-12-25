@@ -12,6 +12,7 @@ src/org/lumen/projector/power/PowerActions.java
 src/org/lumen/projector/power/PowerKey.java
 src/org/lumen/projector/power/SleepPath.java
 src/org/lumen/projector/power/SleepRule.java
+src/org/lumen/projector/power/UpdateBusy.java
 src/org/lumen/projector/power/SleepTimer.java
 src/org/lumen/projector/power/TimerStyle.java
 src/org/lumen/projector/power/StrPrepare.java

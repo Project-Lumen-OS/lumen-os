@@ -154,6 +154,7 @@ src/org/lumen/projector/power/StandbyState.java
 src/org/lumen/projector/power/StandbyStateProvider.java
 # the one stock sleep or power off rule: Play6Sleep asks it
 src/org/lumen/projector/power/SleepRule.java
+src/org/lumen/projector/power/UpdateBusy.java
 # the network API's focus steps (the remote's focus step keys: Family.focusStepRefused / focusStep / motorStop)
 src/org/lumen/projector/MotorSteps.java
 # the focus motor (the adapter's Play6Motor gives it the vendor) and the rules of the geometry: who has the motors, held

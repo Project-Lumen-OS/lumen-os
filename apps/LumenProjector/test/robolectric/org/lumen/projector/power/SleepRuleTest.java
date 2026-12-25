@@ -4,6 +4,7 @@ package org.lumen.projector.power;
 import static com.google.common.truth.Truth.assertThat;
 
 import android.app.Application;
+import android.content.Intent;
 import android.provider.Settings;
 
 import org.junit.Before;
@@ -25,6 +26,7 @@ public final class SleepRuleTest {
 
     @Before public void projector() {
         ShadowSystemProperties.override(LIVE, "");
+        ShadowSystemProperties.override(UpdateBusy.PROP, "");
         setup(1);
     }
 
@@ -84,6 +86,28 @@ public final class SleepRuleTest {
         ShadowSystemProperties.override(LIMIT, "1");
         setup(0);
         for (int n = 0; n < 20; n++) assertThat(sleep()).isNull();
+    }
+
+    /** A power off would cut the update off in the middle of its write. The sleep still counts, so the next one powers off. */
+    @Test public void whileAnUpdateIsAtWorkItSleeps() {
+        ShadowSystemProperties.override(LIMIT, "1");
+        ShadowSystemProperties.override(UpdateBusy.PROP, "1");
+        assertThat(sleep()).isNull();
+        ShadowSystemProperties.override(UpdateBusy.PROP, "0");
+        assertThat(sleep()).isNotNull();
+    }
+
+    /** The updater of some images may not set the property and only tells the projector app. */
+    @Test public void theUpdaterAlsoTellsTheAppItself() {
+        ShadowSystemProperties.override(LIMIT, "1");
+        update(true);
+        assertThat(sleep()).isNull();
+        update(false);
+        assertThat(sleep()).isNotNull();
+    }
+
+    private void update(boolean busy) {
+        new OtaStateReceiver().onReceive(app, new Intent(OtaStateReceiver.ACTION).putExtra(OtaStateReceiver.EXTRA_BUSY, busy));
     }
 
     /** A read that is not possible is no reason to power off. */

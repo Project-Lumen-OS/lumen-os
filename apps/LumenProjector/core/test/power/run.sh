@@ -22,7 +22,7 @@ JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexe
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
-  "$SRC" \
+  "$SRC" "$(dirname "$SRC")/UpdateBusy.java" \
   "$T/stubs/android/content/Context.java" "$T/stubs/android/content/BroadcastReceiver.java" \
   "$T/stubs/android/content/Intent.java" "$T/stubs/android/content/IntentFilter.java" \
   "$T/stubs/android/os/SystemProperties.java" "$T/stubs/android/os/SystemClock.java" \

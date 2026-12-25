@@ -27,8 +27,7 @@ import java.io.FileReader;
  * <ol>
  * <li>{@value #PROP_ALLOW_STR}=0: the kill switch, v6.5 behaviour (lamp-only standby, then the real
  *     power-off after the standby window). Default (unset / 1): STR.</li>
- * <li>an update is being installed: {@value #PROP_OTA_BUSY}=1 or the updater's OTA_STATE broadcast
- *     (update_engine needs the CPU).</li>
+ * <li>an update is at work ({@link UpdateBusy}: update_engine needs the CPU).</li>
  * <li>the updated system slot is not confirmed yet (first {@value #OTA_UNMARKED_MAX_MS} ms after boot
  *     only): {@value #PROP_OTA} = "pending" (published by lumen_ota.sh while the booted slot is an update
  *     on probation; the health gate needs about 90 s of running system to mark it). Every
@@ -55,7 +54,6 @@ public final class StrGate {
     static final String PROP_ALLOW_STR = "persist.lumen.allow_str";
     static final String PROP_USB_DROP = "persist.lumen.str_usb_drop";
     static final String PROP_USB_DROP_REQ = "sys.lumen.usb_drop";
-    static final String PROP_OTA_BUSY = "sys.lumen.ota.busy";
     static final String PROP_OTA = "sys.lumen.ota";
     /** The unmarked-slot blocker only applies this long after boot (a stuck value must never block STR for good). */
     static final long OTA_UNMARKED_MAX_MS = 15 * 60_000L;
@@ -67,8 +65,6 @@ public final class StrGate {
     static final String B_OTA_UNMARKED = "updated system not confirmed yet";
     static final String B_USB = "USB host connected";
 
-    /** OTA_STATE broadcast (lumen-standby writes, any thread reads). */
-    private static volatile boolean sOtaBusy;
     /** We asked init to drop the USB gadget and have not restored it yet. */
     private static volatile boolean sUsbDropped;
 
@@ -82,7 +78,7 @@ public final class StrGate {
     /** The current reason that keeps the SoC out of STR, or null when it may suspend. Any thread. */
     public static String blocker(Context ctx) {
         if (!allowStr()) return B_ALLOW_STR;
-        if (otaBusy()) return B_OTA_BUSY;
+        if (UpdateBusy.now()) return B_OTA_BUSY;
         if (otaSlotUnmarked()) return B_OTA_UNMARKED;
         String usb = usbHost(ctx);
         if (usb != null) return B_USB + " (" + usb + ")";
@@ -94,15 +90,6 @@ public final class StrGate {
     }
 
     // ------------------------------------------------------------------ OTA
-
-    static boolean otaBusy() {
-        return sOtaBusy || "1".equals(SystemProperties.get(PROP_OTA_BUSY, ""));
-    }
-
-    static void setOtaBusy(boolean busy) {
-        if (sOtaBusy != busy) Log.i(TAG, "update installing: " + busy + " (updater broadcast)");
-        sOtaBusy = busy;
-    }
 
     /** The running slot is an update that the health gate has not marked successful yet. */
     static boolean otaSlotUnmarked() {

@@ -57,6 +57,12 @@ public interface SleepPath {
     /** The power key asks for the power menu: clears its way (a timer that fades out, a screensaver), or says why it may not open. */
     default String menuRefused(Context app) { return null; }
 
+    /**
+     * The updater or the Store spoke ({@link OtaStateReceiver}): an update begins or ends ({@link UpdateBusy}), or a restart is asked
+     * for in place of the next sleep ({@code restartWhenOff}, null: nothing about it).
+     */
+    default void updateState(Context app, Boolean restartWhenOff) { }
+
     /** One read of the light for the end of a wake (stock checkWakeUpStatus), the answer on the main thread; never asked with a curtain. */
     default void readLight(Context app, Consumer<Boolean> answer) { answer.accept(true); }
 }

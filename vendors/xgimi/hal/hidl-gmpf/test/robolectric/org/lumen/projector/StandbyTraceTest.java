@@ -64,7 +64,7 @@ public final class StandbyTraceTest {
         List<Class<?>> out = new ArrayList<>();
         for (String c : new String[] {"HalController", "Hal", "Ui", "power.StandbyController", "power.StandbyState", "power.PowerMarks",
                 "power.QuietSession", "power.MotionHold", "power.BootDark", "power.PowerPolicy", "power.LampControl", "power.VendorSleep",
-                "power.StrGate", "power.StandbyActivity", "power.WakeCurtain", "power.PowerActions", "power.PowerKey", "power.PowerUi", "power.TimerLamp",
+                "power.StrGate", "power.UpdateBusy", "power.StandbyActivity", "power.WakeCurtain", "power.PowerActions", "power.PowerKey", "power.PowerUi", "power.TimerLamp",
                 "power.SleepTimer", "power.TimerFade", "ui.LampOffHost", "cec.CecVendorWake", "cec.HdmiWake", "eye.EyeGuard", "ui.Notify"}) {
             try {
                 out.add(Class.forName("org.lumen.projector." + c));

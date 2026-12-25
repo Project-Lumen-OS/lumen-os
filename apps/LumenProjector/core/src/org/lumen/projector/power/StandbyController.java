@@ -77,7 +77,7 @@ import java.util.ArrayDeque;
  * projector powers off instead of the STR, and no vendor prepare goes out.
  *
  * <b>Updates</b>: an update being installed or a slot on probation blocks STR (see above);
- * the updater's "restart when turned off" ({@link OtaStateReceiver}) reboots with reason lumen-ota
+ * the updater's "restart when turned off" ({@link UpdateRestart}) reboots with reason lumen-ota
  * instead of the next STR, and that next boot goes dark again by itself ({@link BootDark}).
  *
  * <b>Boot-dark</b> ({@link #onBootCompleted}): a reset nobody asked for while the projector was dark and ours powers it
@@ -387,7 +387,7 @@ public final class StandbyController {
     /** What {@link #onSleepGate} would decide now: no STR blocker, no update reboot (SleepSource.beforeSleep). */
     static boolean strWouldBeAllowed() {
         if (sApp == null || sUpdateReboot) return false;
-        return StrGate.blocker(sApp) == null && !OtaStateReceiver.rebootWhenOffPending(sApp);
+        return StrGate.blocker(sApp) == null && !UpdateRestart.pending(sApp);
     }
 
     /**
@@ -397,7 +397,7 @@ public final class StandbyController {
      * Any thread.
      */
     static boolean powerOffInsteadOfSleep(String where) {
-        if (sApp == null || sUpdateReboot || OtaStateReceiver.rebootWhenOffPending(sApp)) return false;   // the update restart first
+        if (sApp == null || sUpdateReboot || UpdateRestart.pending(sApp)) return false;   // the update restart first
         String off = SleepRule.decide(sApp);
         if (off == null) return false;
         acquire(sHoldLock);
@@ -432,7 +432,7 @@ public final class StandbyController {
             return;
         }
         if (sUpdateReboot) return;
-        if (OtaStateReceiver.consumeRebootWhenOff(sApp)) {
+        if (UpdateRestart.take(sApp)) {
             rebootForUpdate();
             return;
         }
@@ -446,7 +446,7 @@ public final class StandbyController {
 
     /**
      * Something the gate depends on changed (USB_STATE, the updater, the periodic re-check). Main thread
-     * (OtaStateReceiver posts here).
+     * (StandbySleep.updateState).
      */
     static void onGateChanged(Context ctx, String why) {
         if (sApp == null) {
@@ -487,7 +487,7 @@ public final class StandbyController {
     private static void goDark(String why) {
         clearBlocked();
         if (sUpdateReboot) return;
-        if (OtaStateReceiver.consumeRebootWhenOff(sApp)) {
+        if (UpdateRestart.take(sApp)) {
             rebootForUpdate();
             return;
         }
@@ -527,7 +527,7 @@ public final class StandbyController {
     }
 
     /**
-     * "Restart when I turn the projector off" (OtaStateReceiver): the reboot replaces this STR; the
+     * "Restart when I turn the projector off" (UpdateRestart): the reboot replaces this STR; the
      * next boot goes dark at once ({@link BootDark}). The reason "reboot,lumen-ota" is an
      * orderly init reason, so the boot-dark check never treats it as an unattended reset.
      */

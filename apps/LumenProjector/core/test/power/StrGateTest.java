@@ -49,7 +49,7 @@ public final class StrGateTest {
         SystemProperties.P.clear();
         SystemProperties.P.putAll(image);
         SystemClock.now = 60_000;
-        StrGate.setOtaBusy(false);
+        UpdateBusy.tell(false);
     }
 
     public static void main(String[] a) throws Exception {
@@ -83,10 +83,10 @@ public final class StrGateTest {
         ctx.sticky = null;
 
         reset(image);
-        StrGate.setOtaBusy(true);
+        UpdateBusy.tell(true);
         ctx.sticky = new Intent().putExtra("configured", true);
         check(StrGate.B_OTA_BUSY.equals(StrGate.blocker(ctx)), "update installing comes before USB");
-        StrGate.setOtaBusy(false);
+        UpdateBusy.tell(false);
         ctx.sticky = null;
 
         reset(image);
