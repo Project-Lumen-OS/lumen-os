@@ -114,6 +114,15 @@ S/X50GameFrame.java
 G/apps/LumenProjector/core/src/org/lumen/projector/game/GameHdr.java
 G/apps/LumenProjector/core/src/org/lumen/projector/game/GamePicture.java
 G/apps/LumenProjector/core/src/org/lumen/projector/game/GameState.java
+G/apps/LumenProjector/core/src/org/lumen/projector/game/GameHal.java
+G/apps/LumenProjector/core/src/org/lumen/projector/game/GameItem.java
+G/apps/LumenProjector/core/src/org/lumen/projector/game/GameLane.java
+G/apps/LumenProjector/core/src/org/lumen/projector/game/GameRead.java
+G/apps/LumenProjector/core/src/org/lumen/projector/game/GameSteps.java
+G/apps/LumenProjector/core/src/org/lumen/projector/game/GameSwitch.java
+G/apps/LumenProjector/core/src/org/lumen/projector/game/GameWrites.java
+G/apps/LumenProjector/core/src/org/lumen/projector/panel/GameRows.java
+S/X50GameSteps.java
 S/SerialAction.java
 S/SerialCommand.java
 S/SerialFlag.java

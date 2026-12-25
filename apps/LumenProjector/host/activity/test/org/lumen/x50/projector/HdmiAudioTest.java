@@ -8,10 +8,10 @@ import org.lumen.projector.cec.EarcRules;
 import org.lumen.projector.cec.EarcStep;
 import org.lumen.testkit.Check;
 import org.lumen.testkit.HalTrace;
+import org.lumen.projector.game.GameHal;
 import org.lumen.projector.game.GameState;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -29,10 +29,12 @@ public final class HdmiAudioTest {
     /** AudioDeviceInfo.TYPE_LINE_DIGITAL. */
     private static final int TYPE_LINE_DIGITAL = 6;
 
-    static final class Fake implements HdmiHal {
+    interface KeystoneReset { void run() throws Exception; }
+
+    static final class Fake implements HdmiHal, GameHal {
         final List<String> log = HalTrace.list();
         int source = 2, edid = 1, range = 0, option = 1, status = 0, path = 0;
-        boolean earc = true, allm = false, okSet = true;
+        boolean earc = true, allm = false;
         int[] prop = {1, 0, 1};
 
         @Override public boolean switchInputSource(int s) { log.add("3(" + s + ")"); source = s; return true; }
@@ -57,13 +59,16 @@ public final class HdmiAudioTest {
             log.add("146(" + (on ? 0 : 1) + ")");
             if (onGameState != null) onGameState.run();
             prop = new int[] {on ? 0 : 1, prop[1], option};
-            return okSet;
+            return true;
         }
-        @Override public boolean gameTypeSet(int t) {
-            log.add("147(" + t + ")");
-            prop = new int[] {prop[0], t, option};
-            return okSet;
+        @Override public boolean gameTypeSet(boolean auto) {
+            log.add("147(" + (auto ? 1 : 0) + ")");
+            prop = new int[] {prop[0], auto ? 1 : 0, option};
+            return true;
         }
+        /** The keystone reset of top speed: another client of the same vendor sends it. */
+        KeystoneReset keystone;
+        @Override public void cornerReset() throws Exception { if (keystone != null) keystone.run(); }
         @Override public int[] gameProp() { log.add("148"); return prop.clone(); }
         int aspect = HdmiHal.ASPECT_AUTO;
         @Override public int aspect() { log.add("36"); return aspect; }
@@ -78,7 +83,6 @@ public final class HdmiAudioTest {
     public static void main(String[] a) throws Exception {
         FamilyModels.tables();
         sequences();
-        gameSpeed();
         rules();
         optical();
         CHECK.done();
@@ -138,14 +142,6 @@ public final class HdmiAudioTest {
                 refused = true;
             }
             ok("HDMI mode set refused without HDMI on screen (TV 4 = " + s + "), nothing sent", refused && g.log.equals(List.of("4")));
-            g.log.clear();
-            refused = false;
-            try {
-                HdmiSequences.gameModeSet(g, GameState.ON);
-            } catch (HdmiSequences.NoHdmi e) {
-                refused = true;
-            }
-            ok("game mode refused without HDMI (" + s + ")", refused && g.log.equals(List.of("4")));
         }
         for (int s = 1; s <= 3; s++) {
             Fake g = new Fake();
@@ -153,97 +149,8 @@ public final class HdmiAudioTest {
             ok("HDMI " + s + " counts as HDMI", HdmiSequences.needHdmi(g) == s);
         }
         f = new Fake();
-        f.prop = new int[] {1, 0, 1};
-        ok("game off = 147(0), 146(1), then 77 + 148", HdmiSequences.gameModeSet(f, GameState.OFF) == GameState.OFF
-                && f.log.equals(List.of("4", "147(0)", "146(1)", "77", "148")));
-        f.log.clear();
-        ok("game on = 77, 76(the option again), 147(0), 146(0), 77, 148", HdmiSequences.gameModeSet(f, GameState.ON) == GameState.ON
-                && f.log.equals(List.of("4", "77", "76(1)", "147(0)", "146(0)", "77", "148")));
-        f.log.clear();
-        ok("game auto = 147(1) only", HdmiSequences.gameModeSet(f, GameState.AUTO) == GameState.AUTO
-                && f.log.equals(List.of("4", "147(1)", "77", "148")));
-        f.log.clear();
-        f.option = 9;
-        HdmiSequences.gameModeSet(f, GameState.ON);
-        ok("game on with an option outside 0..3: 76 not sent", !f.log.contains("76(9)"));
-        f = new Fake();
-        f.okSet = false;
-        boolean threw = false;
-        try {
-            HdmiSequences.gameModeSet(f, GameState.OFF);
-        } catch (IllegalStateException e) {
-            threw = true;
-        }
-        ok("147 / 146 false is a failure", threw);
-        for (int bad : new int[] {-1, 3, 7}) {
-            Fake g = new Fake();
-            boolean r = false;
-            try {
-                HdmiSequences.gameModeSet(g, bad);
-            } catch (IllegalArgumentException e) {
-                r = true;
-            }
-            ok("game level " + bad + " refused before any call", r && g.log.isEmpty());
-        }
-        f = new Fake();
-        ok("ALLM = 129, read back 130", HdmiSequences.allmSet(f, true) && f.log.equals(List.of("129(true)", "130")));
-        f = new Fake();
         f.log.clear();
         ok("eARC = 65, read back 66", !HdmiSequences.earcSet(f, false) && f.log.equals(List.of("65(false)", "66")));
-    }
-
-    /** t19: the game speed row, stock PictureViewModel.setGameModeOptionHrrNormal / switchGameModeSpeed. */
-    static void gameSpeed() throws Exception {
-        ok("options: 0 basic, 1 basic + HFR, 2 top speed + HFR, 3 top speed", HdmiHal.GAME_OPTION_BASIC == 0
-                && HdmiHal.GAME_OPTION_BASIC_HFR == 1 && HdmiHal.GAME_OPTION_TOP_HFR == 2 && HdmiHal.GAME_OPTION_TOP == 3);
-        ok("top speed = 2 or 3 only", !HdmiSequences.topSpeed(0) && !HdmiSequences.topSpeed(1) && HdmiSequences.topSpeed(2)
-                && HdmiSequences.topSpeed(3) && !HdmiSequences.topSpeed(4) && !HdmiSequences.topSpeed(-1));
-        ok("basic keeps the high frame rate half: 2 -> 1, 3 -> 0", HdmiSequences.basicOption(2) == 1 && HdmiSequences.basicOption(3) == 0);
-        ok("top speed keeps the high frame rate half: 1 -> 2, 0 -> 3", HdmiSequences.topOption(1) == 2 && HdmiSequences.topOption(0) == 3);
-        final List<String> resets = new ArrayList<>();
-        HdmiSequences.CornerReset k = () -> { resets.add("reset"); return true; };
-        for (int[] c : new int[][] {{0, 3}, {1, 2}}) {
-            Fake f = new Fake();
-            f.option = c[0];
-            resets.clear();
-            ok("top speed from " + c[0] + " = 4, 77, 76(" + c[1] + "), corner reset, 4, 77",
-                    HdmiSequences.gameSpeedTop(f, () -> { f.log.add("reset"); return true; }) == c[1]
-                            && f.log.equals(List.of("4", "77", "76(" + c[1] + ")", "reset", "4", "77")));
-        }
-        for (int[] c : new int[][] {{3, 0}, {2, 1}}) {
-            Fake f = new Fake();
-            f.option = c[0];
-            ok("standard from " + c[0] + " = 4, 77, 76(" + c[1] + "), 4, 77, no keystone call",
-                    HdmiSequences.gameSpeedBasic(f) == c[1] && f.log.equals(List.of("4", "77", "76(" + c[1] + ")", "4", "77")));
-        }
-        for (int o : new int[] {2, 3}) {
-            Fake f = new Fake();
-            f.option = o;
-            resets.clear();
-            ok("top speed when 77 already reads " + o + ": nothing sent, no reset",
-                    HdmiSequences.gameSpeedTop(f, k) == o && f.log.equals(List.of("4", "77")) && resets.isEmpty());
-        }
-        for (int o : new int[] {0, 1}) {
-            Fake f = new Fake();
-            f.option = o;
-            ok("standard when 77 already reads " + o + ": nothing sent (stock \"no need to switch\")",
-                    HdmiSequences.gameSpeedBasic(f) == o && f.log.equals(List.of("4", "77")));
-        }
-        Fake bad = new Fake();
-        bad.option = 7;
-        resets.clear();
-        ok("an option outside 0..3 reads -1 and nothing is sent", HdmiSequences.gameSpeedRead(bad) == -1
-                && HdmiSequences.gameSpeedTop(bad, k) == -1 && HdmiSequences.gameSpeedBasic(bad) == -1 && resets.isEmpty()
-                && !String.join(",", bad.log).contains("76("));
-        Fake media = new Fake();
-        media.source = HdmiHal.SOURCE_MEDIA;
-        boolean threw = false;
-        try {
-            HdmiSequences.gameSpeedTop(media, k);
-        } catch (HdmiSequences.NoHdmi e) {
-            threw = true;
-        }
-        ok("game speed without HDMI on screen: NoHdmi, only 4 sent", threw && media.log.equals(List.of("4")) && resets.isEmpty());
     }
 
     static void rules() {

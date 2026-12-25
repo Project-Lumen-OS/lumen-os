@@ -147,7 +147,7 @@ public final class SoundRowsTest {
         ProjectorTest.Fake hal = new ProjectorTest.Fake();
         hal.menu = ModelMenu.of("G0155");
         Mt9681FeaturesTest.Host host = new Mt9681FeaturesTest.Host();
-        Mt9681Features f = new Mt9681Features(hal, new HdmiAudioTest.Fake(), (k, v) -> { }, "G0155", Mt9681FeaturesTest.DIRECT,
+        Mt9681Features f = new Mt9681Features(hal, new HdmiAudioTest.Fake(), null, (k, v) -> { }, "G0155", Mt9681FeaturesTest.DIRECT,
                 Mt9681FeaturesTest.DIRECT, host);
         Result[] r = new Result[1];
         f.set(FeatureId.SOUND_ENHANCEMENT, "dts_vx", x -> r[0] = x);

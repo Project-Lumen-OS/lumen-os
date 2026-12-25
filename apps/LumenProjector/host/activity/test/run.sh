@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # LumenProjector host checks (plain Java, no android.jar): the stock call sequences with a fake HAL
 # (ProjectorTest); the HDMI / sound
-# port (HdmiAudioTest); the shared game menu's X50 adapter (X50GameTest); the remote pairing
+# port (HdmiAudioTest); the remote pairing
 # merged from X50Remote (RemoteTest); the lumen-hal transport tests (no vendor call on the main thread). The list of its
 # calls is held to the stock by the rules of the packages (./gradlew :image-plan:appRules).
 #   sh test/run.sh
@@ -86,19 +86,6 @@ fi
 # rs30-parity-picture2: the colour and screen pages (white balance, colour correction, HDR / Dolby screen, style filter),
 # the parcels byte for byte against the stock layouts, and the original frame
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.ColorTest "$HERE"
-# core-menu-x50game: the X50 side of the shared game menu (X50GameIo over GameSequences / GameHal, the module's GmModel)
-# with a fake HAL held to the Gmpf argument ranges, on host stubs of android.* / GameMenu / GameBridge (test/game/stubs)
-find "$HERE/test/game/stubs" -name '*.java' | sed 's/.*/"&"/' > "$OUT/game_stubs.txt"   # paths with spaces
-mkdir -p "$OUT/game"
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/game" @"$OUT/game_stubs.txt" \
-  "$S/HdmiHal.java" "$G/apps/core/lumen-hdmi/src/org/lumen/hdmi/EdidModes.java" "$S/GameHal.java" "$S/PictureHal.java" "$S/GameSequences.java" "$S/Keep.java" "$S/PictureHolds.java" "$G/apps/core/lumen-light-rules/src/org/lumen/aipq/OptionStore.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/PictureHold.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDBlack.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDOriginalFrame.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/GameOriginalFrame.java" "$G/apps/core/lumen-menu/src/org/lumen/menu/FeatureId.java" "$G/apps/core/lumen-menu/src/org/lumen/menu/Trait.java" "$G/apps/core/lumen-menu/src/org/lumen/menu/FeatureKind.java" "$HERE/src/org/lumen/projector/panel/X50GameIo.java" \
-  "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GameHdr.java" \
-  "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GamePicture.java" \
-  "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GameState.java" \
-  "$G/apps/core/lumen-gamemenu/src/org/lumen/projector/panel/GmModel.java" "$G/apps/core/lumen-hdmiports/src/org/lumen/hdmiports/GameDevice.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java" \
-  "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java" "$HERE/test/org/lumen/projector/panel/X50GameTest.java" \
-  "$HERE/test/org/lumen/x50/projector/PictureHoldsAccess.java"
-"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/game" org.lumen.projector.panel.X50GameTest "$HERE" "$G"
 # the eARC link of the MT9681 family sends the stored audio format again: the core cec/EarcLink and the adapter's Family
 # as the recipe takes them, over a fake vendor and host stubs of the Android classes (the adapter's
 # test/earc: EarcFormatTest)

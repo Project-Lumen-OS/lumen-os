@@ -5,7 +5,10 @@ import org.lumen.audio.OutputDevice;
 import org.lumen.audio.OutputRules;
 import org.lumen.audio.OutputState;
 import org.lumen.menu.FeatureId;
+import org.lumen.projector.game.GameHal;
+import org.lumen.projector.game.GameLane;
 import org.lumen.projector.game.GamePicture;
+import org.lumen.projector.game.GameWrites;
 import org.lumen.menu.HdrFormat;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
@@ -78,6 +81,8 @@ public final class Mt9681FeaturesTest {
         }
         @Override public void earcChanged(boolean on) { log.add("earc " + on); }
         @Override public void pause(long ms) { }
+        GameWrites game;
+        @Override public GameWrites game() { return game; }
         /** The stock list of user picture modes, by id. */
         final Set<Integer> users = new HashSet<>();
         @Override public Set<Integer> userModes() { return users; }
@@ -206,6 +211,26 @@ public final class Mt9681FeaturesTest {
     /** Not null: the next rigs read this real_cinema_mode whatever the model and firmware (true on, false none). */
     static Boolean realCinema;
 
+    /** The thread of the game writes: every job at once, the clock jumps by its wait. */
+    static final class AtOnce implements GameLane {
+        private final GameHal hal;
+        private long now;
+
+        AtOnce(GameHal hal) { this.hal = hal; }
+
+        @Override public void post(String what, long ms, Job job, Runnable lost) {
+            now += ms;
+            try {
+                job.run(hal);
+            } catch (Exception e) {
+                throw new AssertionError(what, e);
+            }
+        }
+
+        @Override public long now() { return now; }
+        @Override public void log(String line) {}
+    }
+
     static final class Rig {
         final ProjectorTest.Fake hal = new ProjectorTest.Fake();
         final HdmiAudioTest.Fake hdmi = new HdmiAudioTest.Fake();
@@ -248,11 +273,13 @@ public final class Mt9681FeaturesTest {
             IrisLight.unitDir(unitDir);
             PictureChecks.use(IrisLight.LIGHT);
             host.parts = hal;
+            host.game = new GameWrites(new AtOnce(hdmi), X50GameSteps.steps());
+            hdmi.keystone = () -> Sequences.cornerReset(hal);
             Hal wrapped = wrap.apply(hal);
             if (wrapped instanceof LensMemoryHal) host.lensHal = (LensMemoryHal) wrapped;
             RealCinema.reader(m -> stockFeatureXml(m, firmware));
             if (pic != null) pic.timingStep = RealCinema.timingStep(model);   // as Gmpf.originalTimingStep for the boot model
-            f = new Mt9681Features(wrapped, hdmi, pic, pro, color, td, sound, props::put, model, firmware, DIRECT, DIRECT, host,
+            f = new Mt9681Features(wrapped, hdmi, hdmi, pic, pro, color, td, sound, props::put, model, firmware, DIRECT, DIRECT, host,
                     eyeOptions(model));
         }
 
@@ -378,7 +405,7 @@ public final class Mt9681FeaturesTest {
         bare.narrow = null;
         ProjectorTest.Fake hal = new ProjectorTest.Fake();
         hal.menu = ModelMenu.of("G0111");
-        Mt9681Features f = new Mt9681Features(hal, new HdmiAudioTest.Fake(), (k, v) -> { }, "G0111", DIRECT, DIRECT, bare);
+        Mt9681Features f = new Mt9681Features(hal, new HdmiAudioTest.Fake(), null, (k, v) -> { }, "G0111", DIRECT, DIRECT, bare);
         for (FeatureId gone : new FeatureId[] {FeatureId.ZOOM, FeatureId.ZOOM_MOVE, FeatureId.ZOOM_MEMORY, FeatureId.KEYSTONE_MANUAL,
                 FeatureId.KEYSTONE_ROTATION, FeatureId.KEYSTONE_COLOR_UNIFORMITY, FeatureId.PICTURE_DB_SUBTITLE_TOP, FeatureId.PICTURE_IRIS_LIGHT}) {
             ok("without its part: " + gone + " is not offered", !f.implemented().contains(gone));
@@ -2225,7 +2252,7 @@ public final class Mt9681FeaturesTest {
                 && "speed_top_confirm".equals(x.confirm.message) && !x.confirm.okFirst && "basic".equals(x.after.get(FeatureId.GAME_SPEED))
                 && !any(r.hdmi.log, "76(") && !any(r.hal.log, "correctKeystoneReset"));
         x = r.setConfirmed(FeatureId.GAME_SPEED, "top_speed");
-        ok("top speed after yes, or from the network, a module and the serial port, from option 1 = 76(2) then the corner reset", x.kind == ResultKind.DONE && r.hdmi.log.contains("76(2)")
+        ok("top speed after yes, or from the network, a module and the serial port, from option 1 = the corner reset, 76(2)", x.kind == ResultKind.DONE && r.hdmi.log.contains("76(2)")
                 && r.hal.log.contains("correctKeystoneReset(0)"));
         r.clear();
         ok("basic from option 2 = 76(1), no reset", r.set(FeatureId.GAME_SPEED, "basic").kind == ResultKind.DONE
