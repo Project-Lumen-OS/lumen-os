@@ -60,6 +60,8 @@ public class FakeHwParcel {
 
     @Implementation protected void writeInt32(int v) { values.add(v); }
 
+    @Implementation protected void writeFloat(float v) { values.add(v); }
+
     @Implementation protected void writeString(String v) { values.add(v); }
 
     @Implementation protected void writeStrongBinder(IHwBinder v) { values.add(v); }

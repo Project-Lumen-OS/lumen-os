@@ -1,0 +1,116 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector;
+
+import static org.lumen.projector.SetterGuard.of;
+import static org.lumen.projector.SetterGuard.to;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Map;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.lumen.hal.AidlTransport;
+import org.lumen.projector.hal.AidlFeatures;
+import org.lumen.projector.hal.Gmpf2Client;
+import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.hal.ShiftDir;
+import org.lumen.projector.picture.PictureModes;
+import org.lumen.testkit.WordParcel;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
+import org.robolectric.util.ReflectionHelpers.ClassParameter;
+
+/**
+ * What the gmpf services of a Z9X HB get from the setters that take a number: every one of the stock, and no other. And what a model of the
+ * line whose stock switches a feature off gets of it: nothing.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(shadows = {FakeServices.class, WordParcel.class})
+public final class AidlGuardTest {
+    private GmpfClient g;
+    private Gmpf2Client g2;
+    private SetterGuard guard;
+
+    @Before public void aVendor() throws Exception {
+        Vendor.reset();
+        ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
+        guard = SetterGuard.aidl("devices/g0130/research/aidl_codes.tsv");
+        on("G0130");
+        g = new GmpfClient((type, value) -> { });
+        g2 = new Gmpf2Client();
+    }
+
+    @After public void over() throws Exception {
+        guard.close();
+        on("G0130");
+    }
+
+    /** The tables of a model of the line, read as at the start of the app. */
+    private static void on(String model) throws Exception {
+        Path data = Path.of(System.getProperty("lumen.gsi"), "devices", model.toLowerCase(Locale.ROOT), "hal");
+        for (AidlFeatures.F f : AidlFeatures.F.values()) ReflectionHelpers.setField(f, "offByModel", false);
+        ReflectionHelpers.callStaticMethod(AidlFeatures.class, "rows", ClassParameter.from(String.class, Files.readString(data.resolve("model_features.tsv"))));
+        ReflectionHelpers.callStaticMethod(AidlFeatures.class, "init", ClassParameter.from(String.class, model), ClassParameter.from(String.class, "<features/>"));
+        PictureModes.load(() -> Files.newInputStream(data.resolve("picture_modes.tsv")));
+    }
+
+    @Test public void thePictureGetsTheValuesOfItsOwnTree() { guard.picture(g, of(10, 1, 9, 29, 26, 5), of(0, 16), of(0, 1)); }
+
+    @Test public void theProfessionalPagesAndTheGameMenu() { guard.pages(g, g2); }
+
+    @Test public void theEyeProtectionNeedsItsReader() { guard.eyeProtectionNeedsItsReader(g); }
+
+    @Test public void theCallsOfThisLine() {
+        guard.only("switchInputSource(#)", to(0, 2), g::switchInputSource);
+        guard.only("setElderColorLevel(#)", to(0, 2), g::setElderColorLevel);
+        guard.only("getHdmiHwConfig(#)", of(1, 2), g::getHdmiHwConfig);
+        guard.only("enable3D(#)", to(1, 3), g::enable3DRuntime);
+        guard.only("restoreWinByAspRatio(#)", of(0, 1, 2, 4, 5, 6), g::restoreWinByAspRatio);
+        guard.only("uiAkDisplay(#)", of(106, 107, 109, 113, 114, 115, 116, 118), g::uiAkDisplay);
+        guard.sends("setCecWakeUp(1)", v -> g.setCecWakeUp(true));
+        guard.sends("getCecWakeUpState()", v -> g.getCecWakeUp());
+        guard.sends("goToSleep(0, 0)", v -> g.strPrepareSleep());
+    }
+
+    @Test public void theZ6xProHasNoBoost() throws Exception {
+        guard.sends("setLensDispMode(1)", v -> g2.setBoost(true));
+        on("G0147");
+        guard.never("the Boost", v -> g2.setBoost(true));
+        guard.sends("setLensDispMode(0)", v -> g2.setBoost(false));                // the way out of it stays open
+        guard.only("setDlpLumensMode(#)", of(16, 17), g::setColorTemp);
+    }
+
+    /** Off in the table is off for everybody: the menu, a module, the network, a key. */
+    @Test public void aFeatureThatIsOffSendsNothing() {
+        off("AUTO_KEYSTONE", v -> g.autoKst());
+        off("CURTAIN_FIT", v -> g.setCurtainFit(true));
+        off("OBSTACLE_AVOID", v -> g.setObstacleAvoid(true));
+        off("OPTICAL_ZOOM", v -> g.zoomHome());
+        off("OPTICAL_ZOOM", v -> g.setOpticalZoomStep(1));
+        off("OPTICAL_ZOOM", v -> g.setOpticalZoomLimitStep(0));
+        off("OPTICAL_ZOOM", v -> g2.setKstPrepareForZoom(true));
+        off("COLOR_TEMP", v -> g.setColorTemp(0));
+        off("KEYSTONE_RESET", v -> g.resetKeystoneStock());
+        off("MANUAL_KEYSTONE", v -> g.getKeystonePoints());
+    }
+
+    /** Nobody has proven them on a unit of this line. */
+    @Test public void whatNobodyHasProvenSendsNothing() {
+        guard.never("the digital zoom", g::setDigitalZoomStep);
+        guard.never("the shift of the picture", v -> g.shiftPicture(ShiftDir.UP, false));
+        guard.never("the rotation", v -> g2.rotateScreen(true, 1f));
+        guard.never("the distance sensor", v -> g.getTofDistance());
+    }
+
+    private void off(String feature, SetterGuard.Setter s) {
+        AidlFeatures.F f = AidlFeatures.F.valueOf(feature);
+        ReflectionHelpers.setField(f, "offByModel", true);
+        guard.never(feature, s);
+        ReflectionHelpers.setField(f, "offByModel", false);
+    }
+}

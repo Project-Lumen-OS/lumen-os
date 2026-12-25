@@ -11,6 +11,7 @@
 //                    GamePrefsTest (there too): the settings for consoles as an older version left them
 //                    AidlGameTest (gmpf/test/robolectric GameDoorsTrace): a speed of the game mode from the projector menu and the game menu
 //                    AidlPictureTest: the names and the values of the picture modes and colour temperatures
+//                    AidlGuardTest (gmpf/test/vendor SetterGuard): what a setter sends for every number, and nothing for a feature that is off
 //                    AidlSensorsTest: the sensors; AidlZoomTest: the calls of the zoom
 // The script in features/ is a suite of tools/suites.tsv.
 plugins {
@@ -35,4 +36,4 @@ lumen.classes("main", listOf("vendors/xgimi/hal/aidl-gmpf/src", "apps/LumenProje
     "org/lumen/projector/panel/ColorSpaceRule.java")
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor").map { lumen.moduleDir.resolveSibling(it) })
 
-tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "vendors/xgimi/lines/hb/sensors.tsv", "devices/g0130/hal", "devices/g0147/hal", "vendors/xgimi/hal/aidl-gmpf/test/menu") }
+tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "vendors/xgimi/lines/hb/sensors.tsv", "devices/g0130/hal", "devices/g0147/hal", "vendors/xgimi/hal/aidl-gmpf/test/menu", "devices/g0130/research/aidl_codes.tsv") }

@@ -13,6 +13,7 @@
 //                    HidlStereoTest: the stock's 3D over the same IGmpf
 //                    MotorControllerTest: the focus motor, also as the Play 6 drives it
 //                    HidlEqualizerTest, audio/PeqProfileTest, panel/PeqPageTest: the equalizer: its writes, its curves, its page
+//                    HidlGuardTest (gmpf/test/vendor SetterGuard): what a setter sends for every number
 //                    HidlSensorsTest: the sensors; HidlCornersTest, HidlZoomTest: the calls of the four corners and of the zoom
 plugins {
     id("lumen.host-test")
@@ -35,4 +36,4 @@ lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
 
-tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "vendors/xgimi/lines/z9x/sensors.tsv", "devices/g0082/hal", "vendors/xgimi/lines/rs20/hal", "vendors/xgimi/hal/hidl-gmpf/test/menu") }
+tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "vendors/xgimi/lines/z9x/sensors.tsv", "devices/g0082/hal", "vendors/xgimi/lines/rs20/hal", "vendors/xgimi/hal/hidl-gmpf/test/menu", "vendors/xgimi/hal-tables/gmpf-hidl") }

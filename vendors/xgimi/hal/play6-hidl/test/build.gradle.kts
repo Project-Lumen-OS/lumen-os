@@ -5,6 +5,8 @@
 //                    module that starts late, as Lumen Setup hears of it; Play6StartTest: the start gate and the order behind it; LampStandbyTest: the standby with the light off, also over HDMI-CEC;
 //                    Play6EqualizerTest, panel/Play6PeqPageTest: the equalizer; Play6SensorsTest: the sensors;
 //                    Play6CornersTest, Play6ZoomTest: the calls of the four corners and of zoom and shift
+//                    Play6HandshakeTest: what the vendor hears first in a boot
+//                    Play6GuardTest (gmpf/test/vendor SetterGuard): what a setter sends for every number
 // The scripts beside this file are suites of tools/suites.tsv.
 plugins {
     id("lumen.host-test")
@@ -28,4 +30,4 @@ lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/vendor", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
 
-tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "devices/g0058/sensors.tsv") }
+tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "devices/g0058/sensors.tsv", "devices/g0058/hal", "vendors/xgimi/hal-tables/gmpf-hidl") }

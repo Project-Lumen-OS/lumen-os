@@ -35,6 +35,7 @@ final class Vendor {
     private static final Map<String, Object[]> FIELDS = Collections.synchronizedMap(new HashMap<>());
     private static final Map<String, Fate> FATES = Collections.synchronizedMap(new HashMap<>());
     private static final Map<String, Integer> TIMES = Collections.synchronizedMap(new HashMap<>());
+    private static final Map<String, Runnable> MEANWHILE = Collections.synchronizedMap(new HashMap<>());
     private static volatile long began;
 
     private Vendor() {}
@@ -53,8 +54,12 @@ final class Vendor {
         FIELDS.clear();
         FATES.clear();
         TIMES.clear();
+        MEANWHILE.clear();
         began();
     }
+
+    /** While the vendor works on {@code call}, {@code happens}. */
+    static void during(String call, Runnable happens) { MEANWHILE.put(call, happens); }
 
     /** The app's process starts now. */
     static void began() { began = SystemClock.elapsedRealtime(); }
@@ -101,6 +106,8 @@ final class Vendor {
         if (left > 0) TIMES.put(call, left - 1);
         CALLS.add((SystemClock.elapsedRealtime() - began) + " " + call
                 + (f == Fate.LOST ? " lost" : f == Fate.REFUSED ? " refused" : ""));
+        Runnable happens = MEANWHILE.remove(call);
+        if (happens != null) happens.run();
         return f;
     }
 

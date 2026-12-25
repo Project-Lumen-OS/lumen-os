@@ -5,14 +5,18 @@ import android.os.Parcel;
 
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
+import org.robolectric.annotation.RealObject;
 import org.robolectric.shadows.ShadowParcel;
 
 /**
- * A parcel that is made of 32-bit words, as the one of a device: a float, a double and a text can be read back as the words that they fill.
+ * A parcel that is made of 32-bit words, as the one of a device: a float, a double, a text and an array of bytes can be read back as the
+ * words that they fill.
  * Robolectric's own refuses that, so a class that looks at the words of a call before it sends them needs this one.
  */
 @Implements(Parcel.class)
 public class WordParcel extends ShadowParcel {
+    @RealObject private Parcel parcel;
+
     @Implementation protected static int nativeWriteFloat(long p, float v) { return nativeWriteInt(p, Float.floatToRawIntBits(v)); }
 
     @Implementation protected static float nativeReadFloat(long p) { return Float.intBitsToFloat(nativeReadInt(p)); }
@@ -46,5 +50,36 @@ public class WordParcel extends ShadowParcel {
         }
         b.setLength(length);
         return b.toString();
+    }
+
+    /** Its length, then four bytes in a word, the first one lowest. */
+    @Override @Implementation protected void writeByteArray(byte[] v, int offset, int length) {
+        parcel.writeInt(v == null ? -1 : length);
+        for (int i = 0; v != null && i < length; i += 4) {
+            int word = 0;
+            for (int k = 0; k < 4 && i + k < length; k++) word |= (v[offset + i + k] & 0xff) << 8 * k;
+            parcel.writeInt(word);
+        }
+    }
+
+    @Implementation protected static byte[] nativeCreateByteArray(long p) {
+        int length = nativeReadInt(p);
+        if (length < 0) return null;
+        byte[] out = new byte[length];
+        bytes(p, out);
+        return out;
+    }
+
+    @Implementation protected static boolean nativeReadByteArray(long p, byte[] out, int length) {
+        if (nativeReadInt(p) != length) return false;
+        bytes(p, out);
+        return true;
+    }
+
+    private static void bytes(long p, byte[] out) {
+        for (int i = 0; i < out.length; i += 4) {
+            int word = nativeReadInt(p);
+            for (int k = 0; k < 4 && i + k < out.length; k++) out[i + k] = (byte) (word >>> 8 * k);
+        }
     }
 }
