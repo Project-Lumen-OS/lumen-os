@@ -39,6 +39,7 @@ lumen.resourceNames("org.lumen.projector", *res.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 
 tasks.named<Test>("robolectricTest") {
+    lumen.fileProperty(this, "signal.res", lumen.moduleDir.resolve("res"))
     lumen.fileProperty(this, "shared.res", lumen.core("lumen-common-strings").resolve("res"))
     lumen.fileProperty(this, "inter", lumen.core("lumen-ui").resolve("assets/fonts/InterVariable.ttf"))
 }

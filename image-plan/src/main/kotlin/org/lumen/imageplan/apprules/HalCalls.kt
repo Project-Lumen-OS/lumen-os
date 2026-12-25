@@ -61,15 +61,25 @@ internal class Bypass(private val tree: AppTree, transport: String?, kind: HalCa
             val source by lazy(LazyThreadSafetyMode.NONE) { JavaSource(name, text) }
             if (SEND in text) source.uses(send).let { if (name == own) sent += it.size else problems += it.map { at -> "$at: it sends a transaction itself. Only ${own ?: "an app with a transport"} does" } }
             if (name == own) continue
-            for ((word, use) in ways) if (word in text && !allowed(word, name, text)) problems += source.uses(use).map { "$it: $word, which leads around $own" }
+            for ((word, use) in ways) if (word in text && !allowed(word, name)) problems += source.uses(use).map { "$it: $word, which leads around $own" }
         }
         if (own != null && sent != 1) problems += "$own: it sends at $sent places, and it has to be one"
         return problems.map { "${tree.key}: $it" }
     }
 
-    /** The client writes the arguments and reads the answers, and the classes beside the HIDL transport are its callbacks and requests. The sessions of the modules hold a token of the process. */
-    private fun allowed(word: String, name: String, text: String): Boolean = when (word) {
-        "Parcel" -> Regex("\\bextends\\s+AidlTransport\\s*<").containsMatchIn(text)
+    /** The client writes the arguments and reads the answers, and so do the clients of the optional parts beside it, which extend it. */
+    private val clients: Set<String> by lazy {
+        val texts = tree.java.associateWith(tree::text)
+        val found = texts.filterValues { Regex("\\bextends\\s+AidlTransport\\s*<").containsMatchIn(it) }.keys.toMutableSet()
+        do {
+            val parents = found.map { it.substringBeforeLast('/') to Regex("\\bclass\\s+\\w+\\s+extends\\s+${it.substringAfterLast('/').removeSuffix(".java")}\\b") }
+        } while (found.addAll(texts.filter { (name, text) -> parents.any { (place, extends) -> place == name.substringBeforeLast('/') && extends.containsMatchIn(text) } }.keys))
+        found
+    }
+
+    /** The classes beside the HIDL transport are its callbacks and requests, and the sessions of the modules hold a token of the process. */
+    private fun allowed(word: String, name: String): Boolean = when (word) {
+        "Parcel" -> name in clients
         "HwBinder", "HwParcel" -> name.substringBeforeLast('/') == checkNotNull(own).substringBeforeLast('/')
         "IBinder" -> name in tokens
         else -> false

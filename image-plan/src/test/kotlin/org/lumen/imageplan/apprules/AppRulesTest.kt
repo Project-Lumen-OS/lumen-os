@@ -161,6 +161,11 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         named("it sends at 2 places, and it has to be one", one("$AIDL/AidlTransport.java", "return b.transact", "b.transact(1, d, r, 0); return b.transact"))
         named("P3: src/org/lumen/x/B.java:2: HwBinder, which leads around $HIDL/HidlCaller.java", "P3:src/org/lumen/x/B.java" to java("src/org/lumen/x/B", "class B { Object o = HwBinder.getService(d, n); Object p = m.invoke(t); }"))
         named("P3: src/org/lumen/x/B.java:2: it sends a transaction itself", "P3:src/org/lumen/x/B.java" to java("src/org/lumen/x/B", "class B { int x = b.transact(1); }"))
+        // The clients of the optional parts extend the one of the app and write their own arguments.
+        fun part(of: String, body: String) = "P1:src/org/lumen/one/LensGmpf.java" to java("src/org/lumen/one/X", "class LensGmpf extends $of { $body }")
+        check(faults(part("Gmpf", "int x(Parcel p) { return call(GmpfCall.GET, null, Parcel::readInt); }")).isEmpty())
+        named("LensGmpf.java:2: Parcel, which leads around", part("Object", "Parcel p;"))
+        named("LensGmpf.java:2: IBinder, which leads around", part("Gmpf", "IBinder b;"))
         val plainApp = mapOf("X" to Triple("LumenX", "m1", mapOf(MANIFEST to manifest("org.lumen.x"), "src/org/lumen/x/B.java" to java("src/org/lumen/x/B", "class B { int x = b.transact(1); IBinder b; }"))))
         named("X: src/org/lumen/x/B.java:2: it sends a transaction itself. Only an app with a transport does", change = emptyList(), more = plainApp)
     },
