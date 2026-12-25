@@ -2,9 +2,9 @@
 # package org.lumen.x50.overlay.power): the MT9681 family's RRO
 # (vendors/xgimi/platforms/mt9681/app/LumenPowerOverlay.layers: the shared RRO apps/overlays/framework without the shared
 # key routing, the family data vendors/xgimi/platforms/mt9681/overlays/framework on top) plus, as a base, the framework
-# values these images had from their Z9X 1.0.9 image base (vendors/xgimi/lines/x50/overlays/framework-base: no file of
-# it shadows a shared or family file).
+# values that this line shares with the Z9X (vendors/xgimi/overlays/framework-tv).
 app       LumenPowerOverlay
 include   apps/overlays/framework.layers
-base      vendors/xgimi/lines/x50/overlays/framework-base
+base      vendors/xgimi/overlays/framework
+base      vendors/xgimi/overlays/framework-tv
 top       {device}/overlays/framework

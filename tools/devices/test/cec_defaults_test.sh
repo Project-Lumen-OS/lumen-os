@@ -16,8 +16,8 @@ G, W = sys.argv[1], sys.argv[2]
 T = os.path.join(W, "t")
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
 import layered  # noqa: E402  (vendor_path: data of the vendor layer, named without the vendor)
+RRO = "vendors/xgimi/overlays/framework/res/values/lumen_cec.xml"
 Z9X_RRO = layered.vendor_path(G, "lines/z9x/overlays/framework/res/values")
-X50_RRO = layered.vendor_path(G, "platforms/mt9681/overlays/framework/res/values")
 # the line of the one image of devices/g0130 (its recipes and RRO data), found through that model
 LINE = os.path.relpath(os.path.dirname(os.path.dirname(layered.find(os.path.join(G, "devices", "g0130", "device.conf"),
                                                                    "app/LumenProjector.layers"))), G)
@@ -49,7 +49,7 @@ for rel in ("tools/devices/cec_defaults.py", "tools/devices/devices.py", "tools/
             "tools/lumen/apkinfo.py", "devices/ALIASES.tsv", "devices/*/model.toml", "vendors/*/*/*/*.toml", "vendors/*/*.toml", "devices/*/device.conf", "vendors/*/*/*/*.conf", "vendors/*/*.conf", "vendors/*/*/*/app/*.layers",
             "devices/*/build.conf", "devices/*/app/*.layers", "devices/_image/cec_*.tsv", "apps/*/AndroidManifest.xml",
             "apps/**/res/values*/*.xml", "apps/app_dirs.tsv", "apps/**/*.layers", "apps/**/*.modules", "apps/overlays/framework.*", "apps/overlays/framework/res/**",
-            "devices/**/overlays/framework/**", "vendors/**/overlays/framework/**"):
+            "devices/**/overlays/framework/**", "vendors/**/overlays/framework*/**"):
     copy(rel)
 
 
@@ -90,7 +90,7 @@ def red(name, want, mutate):
 
 TABLE, STOCK = "devices/_image/cec_defaults.tsv", "devices/_image/cec_stock.tsv"
 rc, out = run(G, "check")
-ok("the tree: green", rc == 0 and "4 framework RROs" in out and " app recipes" in out, out)   # one recipe per model, no count to keep
+ok("the tree: green", rc == 0 and " devices, " in out and " app recipes" in out, out)   # one recipe per model, no count to keep
 rc, out = run(T, "check")
 ok("the scratch copy: green", rc == 0, out)
 rc, out = run(T, "nonsense")
@@ -119,12 +119,12 @@ red("stock: a column without a dump line", "column G0155-v1.1.42 has no dump lin
     lambda: edit(STOCK, "dump  G0155-v1.1.42   g0155           ", "dump  G0155-v1.1.43   g0155           "))
 red("stock: Play 6 without its wake set line", "has no set line for tv_wake_on_one_touch_play",
     lambda: edit(STOCK, "set  G0058-v1.8.127  tv_wake_on_one_touch_play  1\n", ""))
-red("RRO: the Z9X file edited by hand", Z9X_RRO + "/lumen_cec.xml differs",
-    lambda: edit(Z9X_RRO + "/lumen_cec.xml",
-                 '<bool name="config_cecTvSendStandbyOnSleepEnabled_default">false</bool>',
+red("RRO: the file edited by hand", RRO + " differs",
+    lambda: edit(RRO, '<bool name="config_cecTvSendStandbyOnSleepEnabled_default">false</bool>',
                  '<bool name="config_cecTvSendStandbyOnSleepEnabled_default">true</bool>'))
-red("RRO: the X50 file missing", X50_RRO + "/lumen_cec.xml missing",
-    lambda: os.remove(os.path.join(T, X50_RRO, "lumen_cec.xml")))
+red("RRO: the file missing", RRO + " missing", lambda: os.remove(os.path.join(T, RRO)))
+red("RRO: a recipe that does not take the folder", "devices/g0155: the recipe of LumenPowerOverlay does not take vendors/xgimi/overlays/framework",
+    lambda: edit(layered.vendor_path(G, "platforms/mt9681/app/LumenPowerOverlay.layers"), "base      vendors/xgimi/overlays/framework\n", ""))
 red("own copy: a CEC value back in the Z9X config.xml", Z9X_RRO + "/config.xml "
     "sets config_cecTvSendStandbyOnSleepEnabled_default",
     lambda: edit(Z9X_RRO + "/config.xml", "<resources>",
@@ -139,7 +139,7 @@ red("image: the RS30 without its framework RRO", "devices/g0155/device.conf: 0 f
     lambda: edit(layered.vendor_path(G, "lines/rs30/rs30.device.conf"), "LumenPowerOverlay ", ""))
 red("RRO: the HB overlay built from a folder of its own", "devices/g0130: LumenFrameworkOverlay is not built from "
     "apps/overlays/framework", lambda: edit(LINE + "/app/LumenFrameworkOverlay.layers",
-                                            "include   apps/overlays/framework.layers\n",
+                                            "include   apps/overlays/framework.layers\nbase      vendors/xgimi/overlays/framework\n",
                                             "base      " + LINE + "/overlays/framework\n"))
 red("own copy: a CEC value in a model's data folder", LINE + "/overlays/framework/res/values/zz.xml sets",
     lambda: open(os.path.join(T, LINE + "/overlays/framework/res/values/zz.xml"), "w").write(
@@ -148,12 +148,11 @@ red("RRO: two devices of one overlay with different stock", "whose stock CEC val
     lambda: edit(TABLE, "reset    goat_elegant", "device   g0155  set_menu_language  0\nreset    goat_elegant"))
 
 # write restores a lost file byte for byte
-HB = LINE + "/overlays/framework/res/values/lumen_cec.xml"
-want = open(os.path.join(T, HB), encoding="utf-8").read()
-os.remove(os.path.join(T, HB))
+want = open(os.path.join(T, RRO), encoding="utf-8").read()
+os.remove(os.path.join(T, RRO))
 rc, out = run(T, "write")
-got = open(os.path.join(T, HB), encoding="utf-8").read()
-ok("write: restores the HB file byte for byte", rc == 0 and got == want and "wrote " + HB in out, out)
+got = open(os.path.join(T, RRO), encoding="utf-8").read()
+ok("write: restores the file byte for byte", rc == 0 and got == want and "wrote " + RRO in out, out)
 rc, out = run(T, "write")
 ok("write: nothing to write on a clean tree", rc == 0 and "wrote" not in out, out)
 ok("the rendered file: every _default bool of every setting, one true each (21 settings)",

@@ -5,4 +5,5 @@
 # vendors/xgimi/platforms/mt9681/overlays/framework with its own res/xml/global_keys.xml (keys to org.lumen.x50.projector).
 app       LumenPowerOverlay
 include   apps/overlays/framework.layers
+base      vendors/xgimi/overlays/framework
 top       {device}/overlays/framework

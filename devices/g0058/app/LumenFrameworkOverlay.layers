@@ -3,5 +3,6 @@
 # model data devices/g0058/overlays/framework. `./gradlew apps` builds it.
 app       LumenFrameworkOverlay
 include   apps/overlays/framework.layers
+base      vendors/xgimi/overlays/framework
 feature   projector-keys
 top       {device}/overlays/framework

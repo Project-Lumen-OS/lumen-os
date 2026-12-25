@@ -16,9 +16,15 @@ What each model gives (its data folder, `devices/<model>/overlays/framework/`, e
 | file | what |
 |---|---|
 | `AndroidManifest.xml` | the overlay's package, version and priority, and the model's notes. The APK name and package stay what the units have (`LumenFrameworkOverlay` / `org.lumen.overlay.framework`, `LumenFrameworkOverlay` / `org.lumen.overlay.hb`, `LumenFrameworkOverlay` / `org.lumen.overlay.play6`, `LumenPowerOverlay` / `org.lumen.x50.overlay.power`) |
-| `res/values/config.xml` | the model's framework values (power key presses, assistant, screensaver, UI width, vendor apps to hide) |
-| `res/values/lumen_cec.xml` | the stock HDMI-CEC defaults, written by `tools/devices/cec_defaults.py` from `devices/_image/cec_defaults.tsv` |
+| `res/values/config.xml` | the model's framework values (power key presses, assistant, vendor apps to hide) |
 | `res/xml/global_keys.xml` | only a family whose projector app has another package (the MT9681 family: `org.lumen.x50.projector`) |
+
+What the projectors of XGIMI have in common lies between the two, in folders that a recipe takes as a `base`:
+
+| folder | what | who |
+|---|---|---|
+| `vendors/xgimi/overlays/framework` | the stock HDMI-CEC defaults, `lumen_cec.xml`, written by `tools/devices/cec_defaults.py` from `devices/_image/cec_defaults.tsv` | every projector of XGIMI |
+| `vendors/xgimi/overlays/framework-tv` | 10 cached processes, the width cap of 3840, the living sky as default screensaver | the Z9X, the RS 20 line, the X50 and TITAN lines |
 
 The manifest is model data, not a shared template: aapt2 keeps the line number of every element in the binary
 manifest, so one shared manifest with one comment would change the APK of every model. A template with
@@ -26,10 +32,11 @@ manifest, so one shared manifest with one comment would change the APK of every 
 
 ## Recipes
 
-Each model's recipe is four lines (the APK name is the model's):
+Each model's recipe is five lines (the APK name is the model's):
 
     app       LumenPowerOverlay
     include   apps/overlays/framework.layers
+    base      vendors/xgimi/overlays/framework      # a projector of XGIMI
     feature   projector-keys          # not for a family with its own key routing
     top       {device}/overlays/framework
 
@@ -37,18 +44,18 @@ Each model's recipe is four lines (the APK name is the model's):
 recipes: `vendors/<vendor>/lines/z9x/app/LumenFrameworkOverlay.layers` (G0082 and the RS 20 line),
 `vendors/<vendor>/platforms/mt9681/app/LumenPowerOverlay.layers` (RS30, MIRA and AURA lines),
 `vendors/<vendor>/lines/x50/app/LumenPowerOverlay.layers` (X50 Ultra, Ultra Max, TITAN: the same with one more base,
-`lines/x50/overlays/framework-base`, the framework values these images had from their Z9X 1.0.9 image base),
+`framework-tv`),
 the HB line's `app/LumenFrameworkOverlay.layers`, `devices/g0058/app/LumenFrameworkOverlay.layers`. A model's data folder
 never gives one of the shared files (the build refuses a shadow without a fork row, and
 `./gradlew :image-plan:appRules` refuses a copy). `apps/app_dirs.tsv` maps the four APK names to this folder.
 
-A new model of a known family needs nothing here. A new family adds its data folder and a recipe of these four lines.
+A new model of a known family needs nothing here. A new family adds its data folder and a recipe of these lines.
 
 ## Tests
 
 - `./gradlew :image-plan:appRules` (`PowerMenu`): every model has exactly one package with the list of the power menu, power and
   restart, and its three files come from this folder. `GlobalKeys` and `RemoteKeys` there: the key routing.
-- `tools/devices/cec_defaults.py check` and `tools/devices/test/cec_defaults_test.sh`: each data folder's
-  `lumen_cec.xml` equals the stock table.
+- `tools/devices/cec_defaults.py check` and `tools/devices/test/cec_defaults_test.sh`: `lumen_cec.xml` equals the stock
+  table, and the recipe of every projector of XGIMI takes it.
 - `tools/devices/test/keylayout_gear_test.py`: the gear of every remote.
 - `tools/devices/test/resume_key_test.py` and `layerEditsTest` of image-plan: the power key values of each family.

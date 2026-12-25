@@ -4,5 +4,6 @@
 # unless a model has its own).
 app       LumenFrameworkOverlay
 include   apps/overlays/framework.layers
+base      vendors/xgimi/overlays/framework
 feature   projector-keys
 top       {device}/overlays/framework

@@ -7,8 +7,8 @@
      XGIMI firmware over Lumen) and the RGBD sensor firmware updater.
      t12: below the list, the framework values of Lumen OS. That part is
      a fork of the Z9X family's res/values/config.xml (tools/play6/forks.tsv, check F:
-     config_defaultAssistant and config_dreamsDefaultComponent must equal the Z9X values; the HDMI-CEC
-     defaults are res/values/lumen_cec.xml, written by tools/devices/cec_defaults.py). Left out on purpose:
+     config_defaultAssistant must equal the Z9X value; the HDMI-CEC
+     defaults are those of every XGIMI projector, vendors/xgimi/overlays/framework). Left out on purpose:
        - the KEYCODE_POWER press items (config_shortPressOnPowerBehavior, config_longPressOnPowerBehavior):
          base defaults until open question 12 (body key and IR power on the Play 6) is answered. The power
          menu entries are the shared res/values/lumen_power_menu.xml (apps/overlays/framework), as on every model. The BT remote's power key is KEYCODE_STB_POWER and reaches
@@ -82,10 +82,6 @@
          (Lineage action SEARCH, invocation_type 5) opens Recent apps; any other ASSIST opens Lumen Home
          search. VoiceInteractionManagerService then writes Settings.Secure.assistant to that activity. -->
     <string name="config_defaultAssistant" translatable="false">org.lumen.projector</string>
-
-    <!-- HDMI-CEC defaults: res/values/lumen_cec.xml, written by tools/devices/cec_defaults.py from
-         devices/_image/cec_defaults.tsv (the stock values: Play 6 stock v1.8.127 sends no <Standby> when it sleeps
-         and wakes on <Image View On>). Before the table this file held the Z9X values. -->
 
     <!-- Default screensaver, as the Z9X: the living sky of Lumen Home (org.lumen.home.sky.SkyDreamService).
          TvFrameworkOverlay sets com.android.dreams.basic Colors, and BasicDreams leaves the Play 6 image

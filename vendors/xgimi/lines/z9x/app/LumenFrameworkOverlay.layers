@@ -4,5 +4,7 @@
 # (devices/g0082/pins).
 app       LumenFrameworkOverlay
 include   apps/overlays/framework.layers
+base      vendors/xgimi/overlays/framework
+base      vendors/xgimi/overlays/framework-tv
 feature   projector-keys
 top       {device}/overlays/framework
