@@ -114,7 +114,8 @@ class FailLines(private val task: String) : TestListener, Serializable {
     override fun beforeTest(test: TestDescriptor) {}
 
     override fun afterTest(test: TestDescriptor, r: TestResult) {
-        if (test.parent?.className == null) empty += test.name       // no test of a class: the class itself, as a leaf
+        // no test of a class: the class itself, as a leaf. A test with parameters stands under its class with a group between them.
+        if (generateSequence(test.parent) { it.parent }.none { it.className != null }) empty += test.name
         if (r.resultType != TestResult.ResultType.FAILURE) return
         val e = r.exception
         val why = if (e == null) "" else e.message.toString().split("\n", limit = 2)[0]
