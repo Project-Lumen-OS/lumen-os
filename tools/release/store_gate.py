@@ -22,6 +22,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -59,14 +60,22 @@ def signed(data, sig, cert):
         return r.returncode == 0
 
 
-def fetch(url):
-    """The bytes at url, or None (404, no network). One request per file, paced (the api vhost limits a client)."""
-    time.sleep(1.2)
-    try:
-        with urllib.request.urlopen(url + "?t=%d" % time.time(), timeout=60) as r:
-            return r.read()
-    except Exception:
-        return None
+def fetch(url, tries=4):
+    """The bytes at url, or None for a 404. Any other answer says nothing about the catalog: it is asked again, and then named.
+    Paced, the api vhost limits a client (STORE_GATE_PAUSE: seconds of a step, 1.2 by default; a test sets 0)."""
+    why = None
+    for n in range(tries):
+        time.sleep(float(os.environ.get("STORE_GATE_PAUSE", "1.2")) * (n + 1))
+        try:
+            with urllib.request.urlopen(url + "?t=%d" % time.time(), timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            why = e
+        except OSError as e:   # no network, no name, a timeout, a certificate that this computer does not trust
+            why = e
+    raise SystemExit("store_gate: %s cannot be read, so nothing is known about the Store: %s" % (url, why))
 
 
 def builds_for(entry, code):

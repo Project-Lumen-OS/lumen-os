@@ -112,6 +112,15 @@ def main():
     put("web/v3/catalog.json", v3())
     put("web/v4/catalog.json", v4())
     class Quiet(http.server.SimpleHTTPRequestHandler):
+        tired = 0   # so many requests get no answer but 503
+
+        def do_GET(self):
+            if Quiet.tired:
+                Quiet.tired -= 1
+                self.send_error(503)
+            else:
+                super().do_GET()
+
         def log_message(self, *a):
             pass
 
@@ -121,6 +130,16 @@ def main():
     r = subprocess.run([sys.executable, "-B", GATE, "m1", "--live-base", base, "--cert", cert, "--table", table],
                        capture_output=True, text=True)
     ok(r.returncode == 0 and "STORE_GATE_OK m1" in r.stdout, "the live catalogs read from the server: green")
+    Quiet.tired = 2
+    r = subprocess.run([sys.executable, "-B", GATE, "m1", "--live-base", base, "--cert", cert, "--table", table],
+                       capture_output=True, text=True, env=dict(os.environ, STORE_GATE_PAUSE="0"))
+    ok(r.returncode == 0 and Quiet.tired == 0, "a server that is busy twice is asked again: green")
+    Quiet.tired = 99
+    r = subprocess.run([sys.executable, "-B", GATE, "m1", "--live-base", base, "--cert", cert, "--table", table],
+                       capture_output=True, text=True, env=dict(os.environ, STORE_GATE_PAUSE="0"))
+    ok(r.returncode == 1 and "cannot be read, so nothing is known about the Store: HTTP Error 503" in r.stderr and "no catalog signed" not in r.stdout + r.stderr,
+       "a server that stays busy: red, and the answer names the network and not the catalog")
+    Quiet.tired = 0
     os.remove(os.path.join(web, "v4", "catalog.json.sig"))
     r = subprocess.run([sys.executable, "-B", GATE, "m1", "--live-base", base, "--cert", cert, "--table", table],
                        capture_output=True, text=True)
