@@ -21,6 +21,9 @@ line	base	build.prop	-	ro.system.product.cpu.abilist=armeabi-v7a,armeabi	-	-	-	-
 line	base	product/etc/build.prop	-	ro.dalvik.vm.enable_uffd_gc=true	-	-	-	-
 check	oat-key	framework/arm/boot.oat	-	concurrent-copying=false	-	-	-	-
 edit	unpack	apex	-	-	-	-	-	-
+edit	base-fixes	priv-app/IntentResolver/IntentResolver.apk	tools/base_patch/patches.tsv,made/base-fixes/IntentResolver.dex,made/base-fixes/IntentResolver.xml	-	-	-	-	-
+edit	base-fixes	priv-app/PackageInstaller_tv/PackageInstaller_tv.apk	tools/base_patch/patches.tsv,made/base-fixes/PackageInstaller_tv.dex,made/base-fixes/PackageInstaller_tv.xml	-	-	-	-	-
+edit	base-fixes	system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk	tools/base_patch/patches.tsv,made/base-fixes/TvSettingsTwoPanel.dex,made/base-fixes/TvSettingsTwoPanel.xml,tools/base_patch/tvsettings_access/manifest.json	-	-	-	-	-
 check	keep	framework/oat/arm/services.odex	devices/g0155/image/debloat.txt	product/priv-app/TvProvision system_ext/apex/com.android.vndk.v34.apex	-	-	-	-
 remove	-	.	devices/g0155/image/debloat.txt	-	-	-	-	-
 check	keep	framework/oat/arm/services.odex	devices/_image/debloat_launcher.txt	product/priv-app/TvProvision	-	-	-	-

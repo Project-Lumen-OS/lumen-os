@@ -9,7 +9,6 @@ every repository in one directory, `{keys}` in the texts and descriptors. `LUMEN
 | what | where |
 |---|---|
 | signing of packages, of the base and of the APEX modules, and the check of a signed image | `tools/sign/`, `tools/devices/sign_device.py`, `check_device_signers.py`, `gen_device_keys.sh`, `tools/play6/`, `lineage/bases/arm64/image/`, `devices/*/image/sign*` |
-| the fixes of three packages of the recorded bases, which need the platform key | `tools/base_patch/`. A base with the patches in `lineage/patches/` does not need them |
 | update packages, their payload, manifests and checks | `release/ota/` without `image/`, `licences.py` and `check_publish.py`, `tools/devices/ota.py` |
 | the kit, the names, the channels, the publication, what stays online | `tools/release/`, `tools/gradle/stage_release.py` |
 | the catalog of the installer | `tools/devices/installer_catalog.py`, `installer_msgs_lang.py`, `trial_check.py`. They need a table of the separate Lumen Installer that is not here |

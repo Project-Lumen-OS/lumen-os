@@ -85,6 +85,9 @@ empty	-	lib64/libcodec2_soft_common.so	-	-	0644	0	0	u:object_r:system_lib_file:s
 file	-	etc/init/lumen_nui_fifo.rc	vendors/xgimi/image/nui_fifo.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/blobs_allow.txt	release/ota/image/blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/z9x-projector.xml	platform/image/etc/projector-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
+edit	base-fixes	priv-app/IntentResolver/IntentResolver.apk	tools/base_patch/patches.tsv,made/base-fixes/IntentResolver.dex,made/base-fixes/IntentResolver.xml	-	-	-	-	-
+edit	base-fixes	priv-app/PackageInstaller_tv/PackageInstaller_tv.apk	tools/base_patch/patches.tsv,made/base-fixes/PackageInstaller_tv.dex,made/base-fixes/PackageInstaller_tv.xml	-	-	-	-	-
+edit	base-fixes	system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk	tools/base_patch/patches.tsv,made/base-fixes/TvSettingsTwoPanel.dex,made/base-fixes/TvSettingsTwoPanel.xml,tools/base_patch/tvsettings_access/manifest.json	-	-	-	-	-
 edit	props-edits	build.prop	vendors/xgimi/lines/rs20/image/rs20_prop.txt	-	-	-	-	-
 edit	props-edits	product/etc/build.prop	vendors/xgimi/lines/rs20/image/rs20_prop.txt	-	-	-	-	-
 edit	props-model	product/etc/build.prop	devices/g0088/image/g0088_model_prop.txt	-	-	-	-	-

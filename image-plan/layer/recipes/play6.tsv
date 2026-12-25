@@ -1,6 +1,7 @@
 layer-recipe	2
 when	operation	by	path	source	value	mode	uid	gid	label
 *	edit	unpack	apex	-	-	-	-	-	-
+*	include	-	-	base_fixes	-	-	-	-	-
 *	edit	clear	.	-	system_ext/priv-app/LineageSetupWizard product/priv-app/TvProvision product/overlay/LineageSetupWizard__*_auto_generated_rro_product.apk	-	-	-	-
 *	check	keep	framework/oat/arm/services.odex	devices/_image/debloat_gsi_tv_arm.txt	system_ext/apex/com.android.vndk.v30.apex	-	-	-	-
 *	check	keep	framework/oat/arm/services.odex	devices/_image/debloat_launcher.txt	-	-	-	-	-

@@ -357,6 +357,7 @@ imageRunTest	graph-spoiled
 layerEditsArmTest	menu-keys
 layerEditsArmTest	prop-lines
 layerEditsArmTest	modules
+layerEditsArmTest	base-fixes
 layerEditsArmTest	keep
 layerEditsArmTest	compiled
 layerEditsArmTest	start

@@ -4,14 +4,15 @@ A layer is what an image has beside its base and its packages: files, removals, 
 `src/packaging/kotlin/org/lumen/imageplan/systemlayer` and exists once. What differs between recipes and models is data and stands here.
 A table names a file by its path in the checkout: `platform/image/lumen_kmod.rc`. Two first directories are none of the checkout. `made/` is what the build makes before
 the image: `made/devices/<model>/image/otacerts.zip` and `made/arm32/<App>.odex` and `.vdex`,
-and `made/gmsprops/` with the files of the sign-in helper ([lineage/gmsprops](../../lineage/gmsprops/README.md)). `inputs/<name>` is a file that Git cannot hold, by its name in `inputs.lock`.
+`made/gmsprops/` with the files of the sign-in helper ([lineage/gmsprops](../../lineage/gmsprops/README.md)),
+and `made/base-fixes/<App>.dex` and `.xml`, the classes and the manifest of a package of the base with its fixes ([tools/base_patch](../../tools/base_patch/README.md)). `inputs/<name>` is a file that Git cannot hold, by its name in `inputs.lock`.
 No table has the digest of a file, so a changed file needs no second change here. The image names the digest of the plan with all of them, in the row `layer`.
 
 | file | rows |
 | --- | --- |
 | `models.tsv` | `model key value`, one fact in a row |
 | `bases.tsv` | `base image source product published`: the SHA-256 of each recorded base, its source key and the product of its Android build. The time and the UUID of an image follow from these. `published` is the SHA-256 of the file that is read, if it is another one than the recorded image because some of its files are blanked, see `bases/<base>/blanked.tsv` |
-| `base-fixes.tsv` | `path sha256 fixes`: a package of the bases as it is without these fixes. No image with the version of a release may still have it. A base or a row that brings the repaired one makes the row idle, and then it can go |
+| `base-fixes.tsv` | `path sha256 fixes`: a package of the bases as it is without these fixes. The task `baseFixes` takes it out of the base and makes what the part `base_fixes` puts into it. No image with the version of a release may still have it, so a recipe that loses the part makes no release |
 | `recipes/<recipe>.tsv` | the rows of a recipe, each of which changes or asks something |
 | `parts/<part>.tsv` | the same for rows that an `include` row names. What several recipes have in common stands here once |
 | `questions.tsv` | `question recipe when times`, which questions a recipe has to ask |
@@ -84,6 +85,9 @@ with no change between them are a mistake, unless `questions.tsv` wants so many.
 
 The property files: `props-edits` for the system file and for the product file, `props-model` (left out if the model has
 no file for it), `props-vendor`, `props-more` for each further file, `props-word` with value `NAME={NAME}` for each other word. `STATSAPPS` are the packages of the Projector and the Updater, if the image has them.
+
+The packages of the base that need a fix: `edit base-fixes` puts other classes into the one of its row, and another manifest if a fix changes it. Everything else in the package stays byte for byte, only its
+signature goes. The first input is `patches.tsv`, which says what comes out for the classes that this base has, so nothing else gets in. A row whose fixes change the manifest names the `manifest.json` with its digests too.
 
 The privileged apps: `edit priv-apps` makes the list and asks at once whether every app has its answers, so nothing may come after it. A recipe that
 places more behind its list has `edit priv-list` there and `check priv-answers` with path `.` after its last change. A recipe with lists of its own has only the check.

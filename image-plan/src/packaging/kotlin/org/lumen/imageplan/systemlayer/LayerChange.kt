@@ -91,10 +91,15 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
     private val above = base.apps.keys.flatMap { path -> generateSequence(path) { it.substringBeforeLast('/', "") }.takeWhile { it.isNotEmpty() } }.toSet() + ""
     private val words = LayerWords(plan.model, values)
 
+    /** The contents that somebody wanted to look into as a package, by their digest, each in a file of its own. They go when the rows are done. */
+    private val written = mutableMapOf<String, Path>()
+
     /** The questions that the tree has answered since its last change. The same one has the same answer, so nobody works it out again. */
     private val answered = mutableSetOf<List<Any?>>()
 
-    fun run(): LayerChange {
+    fun run(): LayerChange = try { rows() } finally { written.values.forEach { Files.delete(it); Files.delete(it.parent) } }
+
+    private fun rows(): LayerChange {
         val props = plan.rows.filter { it.editor in LayerEditors.props }
         // Whatever writes the property files of a recipe, its name starts so.
         val written = plan.rows.lastOrNull { it.editor?.startsWith("props") == true }
@@ -145,6 +150,7 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
             override fun directory(path: String) = layerNeed(there(row, at(path)).payload == Payload.Directory, NOT_A_DIRECTORY, row.where, at(path))
             override fun bytes(path: String) = content(row, at(path))
             override fun file(path: String) = original(row, at(path))
+            override fun archive(path: String) = archive(row, at(path))
             override fun baseNode(path: String) = base.nodes[at(path)]
             override fun baseBytes(path: String) = baseNode(path).let { layerNeed(it != null, NODE_MISSING, row.where, at(path)); original(row, at(path)) { input -> input.readNBytes(MAX_EDITED + 1) } }
         }
@@ -293,6 +299,13 @@ internal class LayerWork(private val plan: LayerPlan, private val inputs: LayerI
         layerNeed((payload as Payload.Regular).length <= MAX_EDITED, BASE_FILE, "${row.where}: too long to be edited", path)
         made[path]?.let { return it.bytes() }
         return original(row, path) { it.readNBytes(MAX_EDITED + 1) }
+    }
+
+    /** The file of the base, or what a row has made of it. */
+    private fun archive(row: LayerRow, path: String): Path {
+        val content = made[path] ?: return original(row, path)
+        layerNeed(there(row, path).payload is Payload.Regular, NOT_A_FILE, row.where, path)
+        return written.getOrPut(content.sha256) { Files.createTempDirectory("layer-").resolve(path.substringAfterLast('/')).also { file -> Files.newOutputStream(file).use(content::writeTo) } }
     }
 
     /** A file of the base that no row has changed, after it was compared with its node. */

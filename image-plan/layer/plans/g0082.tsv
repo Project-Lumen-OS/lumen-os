@@ -88,6 +88,9 @@ file	-	etc/init/lumen_ota_v1.rc	release/ota/image/lumen_ota_v1.rc	-	0644	0	0	u:o
 file	-	etc/lumen/lumen_ota_v1.sh	release/ota/image/lumen_ota_v1.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/blobs_allow.txt	release/ota/image/blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/z9x-projector.xml	platform/image/etc/projector-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
+edit	base-fixes	priv-app/IntentResolver/IntentResolver.apk	tools/base_patch/patches.tsv,made/base-fixes/IntentResolver.dex,made/base-fixes/IntentResolver.xml	-	-	-	-	-
+edit	base-fixes	priv-app/PackageInstaller_tv/PackageInstaller_tv.apk	tools/base_patch/patches.tsv,made/base-fixes/PackageInstaller_tv.dex,made/base-fixes/PackageInstaller_tv.xml	-	-	-	-	-
+edit	base-fixes	system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk	tools/base_patch/patches.tsv,made/base-fixes/TvSettingsTwoPanel.dex,made/base-fixes/TvSettingsTwoPanel.xml,tools/base_patch/tvsettings_access/manifest.json	-	-	-	-	-
 edit	props-edits	build.prop	devices/g0082/image/z9x_prop.txt	-	-	-	-	-
 edit	props-edits	product/etc/build.prop	devices/g0082/image/z9x_prop.txt	-	-	-	-	-
 edit	props-vendor	product/etc/build.prop	vendors/xgimi/image/vendor_log_prop.txt	-	-	-	-	-

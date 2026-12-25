@@ -91,6 +91,8 @@ internal class LayerCall(
     fun bytes(path: String = this.path): ByteArray = tree.bytes(path)
     /** A file that no row has changed, compared with the records. For a package or something else that is too big for [bytes]. */
     fun file(path: String): Path = tree.file(path)
+    /** A package or a module as the rows before left it. What a row made lies in a file only as long as the rows work, so no content may be made of it. */
+    fun archive(path: String): Path = tree.archive(path)
     /** The files directly in a directory. */
     fun files(directory: String = path): List<String> = tree.directory(directory).let { tree.nodes() }.filter { (path, node) -> node.payload is Payload.Regular && path.startsWith("$directory/") && '/' !in path.substring(directory.length + 1) }.keys.toList()
     /** Every path of the partition with its node, for a question that reaches out of the system directory, which is [prefix]. */
@@ -110,6 +112,7 @@ internal interface LayerTree {
     /** Refuses a path that is no directory. */ fun directory(path: String)
     fun bytes(path: String): ByteArray
     fun file(path: String): Path
+    /** The same as [file] in a tree that nothing changes. */ fun archive(path: String): Path = file(path)
     /** Only a tree that was made of a base has these. */
     fun baseNode(path: String): Node? = error("no base")
     fun baseBytes(path: String): ByteArray = error("no base")
@@ -162,6 +165,7 @@ internal object LayerEditors {
         LayerEditor("boot-files", value = true, asks = true, run = LayerEditorsPlay6::bootFiles),
         // New editors go here, one line for each.
         LayerEditor("unpack", run = LayerEditorsArm::unpack),
+        LayerEditor("base-fixes", 3..4, many = true, files = { listOf(LayerFile(it.path!!, base = true)) }, run = LayerEditorsArm::fixes),
         LayerEditor("keep", 1..1, value = null, asks = true, many = true, files = { listOf(LayerFile(it.path!!, base = true)) + listed(it) }, run = LayerEditorsArm::keep),
         LayerEditor("oat-key", value = true, asks = true, files = { listOf(LayerFile(it.path!!, base = true)) }, run = LayerEditorsArm::compiled),
         LayerEditor("prop-lines", 1..1, hands = LayerEditorsArm.lineHands, run = LayerEditorsArm::propLines),
@@ -204,7 +208,7 @@ internal object LayerEditors {
 
     /** Whether every privileged app of the tree has its answers in the lists there and in [more]. */
     private fun answers(call: LayerCall, more: Map<String, ByteArray>) {
-        val apps = call.paths.filter { LayerPlaces.privileged.matches(it) && it !in call.apps }.associateWith { call.file(it) } + call.apps.filterKeys(LayerPlaces.privileged::matches)
+        val apps = call.paths.filter { LayerPlaces.privileged.matches(it) && it !in call.apps }.associateWith { call.archive(it) } + call.apps.filterKeys(LayerPlaces.privileged::matches)
         val missing = call.tools.privAppMissing(apps, lists(call, anyList) + more, permissions(call))
         layerNeed(missing.isEmpty(), PRIVILEGED, "${missing.size} answers missing, first ${missing.firstOrNull()}")
     }

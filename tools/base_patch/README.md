@@ -2,31 +2,32 @@
 
 A few bugs of the LineageOS 21 base sit in an app the images take from the base build unchanged, and an overlay
 cannot change code. base_patch carries such a fix as the source of the one class it replaces, puts it into the
-base APK's dex at signing time and refuses anything it was not written for.
+base APK's dex and refuses anything it was not written for. No key is needed for that. The image build does it
+(`./gradlew :image-plan:baseFixes`) before anything is signed, so a signature is all that signing changes.
 
 | file | role |
 |---|---|
 | `patches.tsv` | one row per fix: image path, fix id, class replaced (with its nested classes), the base `classes.dex` sha256 the fix is written for, the patched `classes.dex` sha256. Several fixes of one file apply in the order of the table, each on the result of the row above (its base pin is that row's result pin) |
 | `<id>/` | the fix: the replacing class source, `stubs/` for the app's own types it compiles against |
-| `base_patch.py` | `build` makes the patched dex, `apply` / `patched_apk()` swaps it into a copy of the APK |
+| `base_patch.py` | `files` makes the dex and the manifest of every file of the table with all of its fixes, which is what the image build takes. `build` makes the dex of one fix, `apply` / `patched_apk()` swaps the result into a copy of the APK |
 | `DexSwap.java` | dexlib2: the base dex with the class and its nested classes replaced, nothing else touched |
-| `tools.tsv` | dexlib2 (Google Maven) and guava (Maven Central), fetched to `~/.cache/lumen/base_patch`, sha256 pinned |
+| `tools.tsv` | dexlib2 (Google Maven) and guava (Maven Central), fetched to `~/.cache/lumen/base_patch`, sha256 pinned. The image build brings both from `inputs.lock` and fetches nothing here |
 | `test/` | `run.sh` (host tests), `mutate.py` (mutants, all must die) |
 
-`image-plan/layer/base-fixes.tsv` names the packages of the recorded bases that lack a fix, and no image with the version of a
-release may still have one of them.
+`image-plan/layer/base-fixes.tsv` names the packages of the recorded bases that lack a fix. The task `baseFixes` takes them
+out of a base and leaves `<App>.dex` and `<App>.xml` in `image-plan/build/images/made/base-fixes`. The part
+`image-plan/layer/parts/base_fixes.tsv` puts them into the package of the base of every image, compares the classes with
+the last pin of their chain once more, keeps every other entry byte for byte and drops the signature, which is about the
+old classes. No image with the version of a release may still have a package of that table. A new fix with a
+`manifest.json` needs this file in the row of its package there too.
 
 A new or changed fix needs its proof first: `test/run.sh`, `mutate.py` and the result pin.
 
-Signers: `tools/devices/sign_device.py` (`resign_input`) and `tools/sign/sign_play6.py` (Play 6) sign a row of `patches.tsv` from the
-patched copy. The Z9X image has no base signer (it patches the published signed tar): its recipe
-(`image-plan/layer/recipes/z9x.tsv`) adds every patched base APK of the table (TvSettings, IntentResolver) from
-`stage/apk/`, signed with the release platform key (`base_patch.py apply PATH TAR_APK OUT`, then the
-release platform key with the base file's signing schemes), and drops the base `oat/` folder of each app. The Z9X
-release kit stages each of them as `stage/apk/<Name>.apk` and checks its dex against the result pin of the file's
-last row; the recipe's `need` line stops a build that lacks one, so the old base app never ships silently. The other
-images keep the base `oat/` files of the patched app: ART finds
-their dex checksum stale, runs the app from the APK and compiles it in the background.
+The recipe of the Z9X drops the `oat/` folder of each of the three apps. The other images keep it, as the released ones
+did: ART finds that its dex checksum is stale, runs the app from the APK and compiles it in the background.
+
+The former signers (`tools/devices/sign_device.py`, `tools/sign/sign_play6.py`, `tools/sign/sign_tar.py --base-signed`) work
+on the files of a base and not on an image of this build, so each of them still puts the fixes in by itself.
 
 `build` checks the base dex against its pin, compiles the fix with `javac --release 17` against
 `apps/sdk/framework-full-headers.jar`, dexes it with d8 of build-tools 36.0.0 (`--min-api 34`), swaps it in with

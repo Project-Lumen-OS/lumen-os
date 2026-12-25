@@ -8,6 +8,7 @@ ota	check	update-props	.	devices/g0130/image/hb_ota_props.txt	{ota_channel}	-	-	
 ota	check	certificates	.	made/devices/g0130/image/otacerts.zip	-	-	-	-	-
 *	line-start	base	build.prop	-	"ro.build.display.id=lineage_gsi_tv_arm-userdebug 14 "	-	-	-	-
 *	edit	unpack	apex	-	-	-	-	-	-
+*	include	-	-	base_fixes	-	-	-	-	-
 lumen	remove	-	product/priv-app/TvProvision	-	-	-	-	-	-
 *	check	keep	framework/oat/arm/services.odex	devices/_image/debloat_gsi_tv_arm.txt	system_ext/apex/com.android.vndk.v33.apex	-	-	-	-
 *	check	keep	framework/oat/arm/services.odex	devices/g0130/image/debloat.txt	-	-	-	-	-

@@ -27,6 +27,9 @@ check	input-line	.	devices/g0130/image/lumen_media.rc	"    mount none /system/li
 check	input-line	.	devices/g0130/image/lumen_media.rc	on post-fs-data && property:ro.lumen.hb.c2foundation=1	-	-	-	-
 line-start	base	build.prop	-	"ro.build.display.id=lineage_gsi_tv_arm-userdebug 14 "	-	-	-	-
 edit	unpack	apex	-	-	-	-	-	-
+edit	base-fixes	priv-app/IntentResolver/IntentResolver.apk	tools/base_patch/patches.tsv,made/base-fixes/IntentResolver.dex,made/base-fixes/IntentResolver.xml	-	-	-	-	-
+edit	base-fixes	priv-app/PackageInstaller_tv/PackageInstaller_tv.apk	tools/base_patch/patches.tsv,made/base-fixes/PackageInstaller_tv.dex,made/base-fixes/PackageInstaller_tv.xml	-	-	-	-	-
+edit	base-fixes	system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk	tools/base_patch/patches.tsv,made/base-fixes/TvSettingsTwoPanel.dex,made/base-fixes/TvSettingsTwoPanel.xml,tools/base_patch/tvsettings_access/manifest.json	-	-	-	-	-
 remove	-	product/priv-app/TvProvision	-	-	-	-	-	-
 check	keep	framework/oat/arm/services.odex	devices/_image/debloat_gsi_tv_arm.txt	system_ext/apex/com.android.vndk.v33.apex	-	-	-	-
 check	keep	framework/oat/arm/services.odex	devices/g0130/image/debloat.txt	-	-	-	-	-

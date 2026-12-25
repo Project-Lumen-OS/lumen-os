@@ -24,6 +24,12 @@ internal object LayerEditorsArm {
         listOf(packed to LayerMade.Gone, plain to LayerMade.File(LayerContent { LayerEditApex.unpack(file, it) }, attributes))
     }.toMap()
 
+    /** The inputs of the row are the table of the fixes, the classes and the manifest that a task has made with them, and the digests of that manifest if a fix changes it. */
+    fun fixes(call: LayerCall): Map<String, LayerMade> {
+        val made = LayerEditFixes.Made(call.sources[0], call.sources[1], call.sources[2], call.sources.getOrNull(3))
+        return mapOf(call.path to LayerMade.File(LayerContent(LayerEditFixes.apply(call.path, call.file(call.path), made))))
+    }
+
     /** The text of the row names what has to be there beside the question about the list. */
     fun keep(call: LayerCall): Map<String, LayerMade> {
         LayerEditKeep.check(call.source, call.file(call.path))
@@ -52,14 +58,14 @@ internal object LayerEditorsArm {
         }
         // An app with a question mark is not in every image of the recipe.
         val rows = named.filter { (row, maybe) -> !maybe || row.place in call.apps || row.place in call.paths }.map { it.first }
-        val apps = call.paths.filter { LayerPlaces.privileged.matches(it) && it !in call.apps }.associateWith { call.file(it) } + call.apps
+        val apps = call.paths.filter { LayerPlaces.privileged.matches(it) && it !in call.apps }.associateWith { call.archive(it) } + call.apps
         return answered(LayerEditRoles.problems(rows, apps))
     }
 
     /** Every property file, .rc file, script and overlay package of the tree is asked, the packages of the plan too. */
     fun start(call: LayerCall): Map<String, LayerMade> {
         val texts = call.paths.filter { call.node(it)!!.payload is Payload.Regular && (it in properties || it.endsWith(".rc") || it.endsWith(".sh")) }.associateWith { call.bytes(it) }
-        val overlays = call.paths.filter { overlay.matches(it) && it !in call.apps }.associateWith { call.file(it) } + call.apps.filterKeys(overlay::matches)
+        val overlays = call.paths.filter { overlay.matches(it) && it !in call.apps }.associateWith { call.archive(it) } + call.apps.filterKeys(overlay::matches)
         return answered(LayerEditFinished.start(call.source, texts, overlays))
     }
 
@@ -96,13 +102,13 @@ internal object LayerEditorsArm {
 
     private fun imageProblems(call: LayerCall, given: LayerGiven): List<String> {
         val names = mutableMapOf<String, String?>()
-        fun named(path: String): String? = names.getOrPut(path) { var name: String? = null; LayerManifest.read(call.apps[path] ?: call.file(path)) { if (it.name == "manifest") name = it.text(0, "package") }; name }
+        fun named(path: String): String? = names.getOrPut(path) { var name: String? = null; LayerManifest.read(call.apps[path] ?: call.archive(path)) { if (it.name == "manifest") name = it.text(0, "package") }; name }
         val whole = object : LayerImageFiles {
             override val files by lazy {
                 call.paths.mapNotNull { path -> (call.node(path)!!.payload as? Payload.Regular)?.let { path to it } }.toMap() + call.apps.mapValues { (_, file) -> LayerContent { out -> Files.copy(file, out) }.let { Payload.Regular(it.size, it.sha256) } }
             }
             override val changed by lazy { files.filter { (path, file) -> call.baseNode(path)?.payload != file }.keys }
-            override fun file(path: String) = call.apps[path] ?: call.file(path)
+            override fun file(path: String) = call.apps[path] ?: call.archive(path)
             override fun before(path: String) = call.baseBytes(path)
             override val beside by lazy { call.whole.filterKeys { call.prefix.isNotEmpty() && it != call.prefix && !it.startsWith("${call.prefix}/") }.mapValues { it.value.payload } }
         }

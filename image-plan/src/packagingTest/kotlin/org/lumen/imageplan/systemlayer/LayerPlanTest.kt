@@ -416,11 +416,16 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         fun tools(editor: LayerEditor) = object : LayerTools by LayerDesk.Tools { override fun editor(word: String) = if (word == editor.word) editor else LayerEditors[word]!! }
         val attributes = LayerDesk.folder("0640", 0, 1000).first.attributes
         val hands = LayerHands(LayerText.BLOCK, setOf(LayerTerm.PROPF, LayerTerm.MPROPF))
+        var lent: Path? = null
         val change = work(desk(), tools = tools(LayerEditor("power-keys", 0..0, hands = hands) { call, given ->
+            // What an earlier row has changed is no file of the base any more. Whoever wants to look into it gets one of its own, as long as the rows work.
+            call.archive("etc/scale.rc").let { file -> check(Files.readString(file) == "scaled\n" && call.archive("etc/scale.rc") == file); lent = file }
+            check(Files.readString(call.archive("$keys/Other.kl")) == "key OTHER\n" && (runCatching { call.file("etc/scale.rc") }.exceptionOrNull() as? LayerRefused)?.issue == BASE_FILE)
             check(call.path == keys && call.files() == listOf("Base", "Extra", "Other").map { "$keys/$it.kl" } + "$keys/notes.txt" && call.node("etc/old.conf") == null && "lost+found" in call.whole && call.prefix == "system" && call.apps.size == layout.entries.size)
             check(call.bytes("$keys/Extra.kl").decodeToString() == "key STB\n" && Files.readString(call.file("$keys/Other.kl")) == "key OTHER\n" && given.flags == setOf("ota", "pub", "xgimi") && given.names == mapOf("PROPF" to "x50_prop_pub.txt", "MPROPF" to "x50_model_prop.txt"))
             mapOf("$keys/deep.kl" to LayerMade.File(LayerContent { out -> repeat(3) { out.write("n\n".toByteArray()) } }, attributes), "$keys/Other.kl" to LayerMade.Gone, "$keys/Base.kl" to LayerMade.File("b\n".toByteArray()))
         }))
+        check(Files.notExists(checkNotNull(lent)) && Files.notExists(lent.parent))
         // The row is named if a word has no value for this model, or if the function of its editor wants one that nobody hands on.
         for ((issue, short) in listOf(WORD to LayerHands(LayerText.BLOCK, setOf(LayerTerm.VPROPF)), EDIT to LayerHands(LayerText.BLOCK, setOf(LayerTerm.PROPF), wanted = "{VPROPF}")))
             refuse(issue, "neutral.tsv line") { work(desk(), tools = tools(LayerEditor("power-keys", 0..0, hands = short) { _, _ -> emptyMap() })) }

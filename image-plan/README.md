@@ -78,7 +78,7 @@ rows for every pair that has them.
 ## What a release asks more
 
 `PackRelease.kt` has the list, and it is the only place: a recorded base and one commit without a changed file, an entry for the stock and the version in `candidates` of `registry.toml`, no package with a lower version code than the one that went
-out (`published/codes.tsv`), no package of the base without the fixes of `layer/base-fixes.tsv`, and a review without a difference. All of that is asked about the unsigned tree. An image of a release is only finished with its
+out (`published/codes.tsv`), no package of `layer/base-fixes.tsv` as the base has it, without its fixes, and a review without a difference. All of that is asked about the unsigned tree. An image of a release is only finished with its
 signed files. What an unsigned one lacks stands in its rows `unsigned`, which come from `layer/left.tsv`.
 
 ## Signed files

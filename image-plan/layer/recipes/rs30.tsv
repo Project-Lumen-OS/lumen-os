@@ -5,6 +5,7 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	line	base	product/etc/build.prop	-	ro.dalvik.vm.enable_uffd_gc=true	-	-	-	-
 *	check	oat-key	framework/arm/boot.oat	-	concurrent-copying=false	-	-	-	-
 *	edit	unpack	apex	-	-	-	-	-	-
+*	include	-	-	base_fixes	-	-	-	-	-
 *	check	keep	framework/oat/arm/services.odex	devices/g0155/image/debloat.txt	product/priv-app/TvProvision system_ext/apex/com.android.vndk.v34.apex	-	-	-	-
 *	remove	-	.	devices/g0155/image/debloat.txt	-	-	-	-	-
 !unsigned	check	keep	framework/oat/arm/services.odex	devices/_image/debloat_launcher.txt	product/priv-app/TvProvision	-	-	-	-

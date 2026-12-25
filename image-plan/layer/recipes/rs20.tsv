@@ -4,6 +4,7 @@ when	operation	by	path	source	value	mode	uid	gid	label
 !image	remove	-	-	platform/image/arm64_debloat.txt	-	-	-	-	-
 !image	include	-	-	arm64_layer	-	-	-	-	-
 !image	include	-	-	arm64_layer_z9x	-	-	-	-	-
+!image	include	-	-	base_fixes	-	-	-	-	-
 !image,ota	edit	props-edits	build.prop	{PROPF}	-	-	-	-	-
 !image,ota	edit	props-edits	product/etc/build.prop	{PROPF}	-	-	-	-	-
 !image,ota	edit	props-model	product/etc/build.prop	{MPROPF}	-	-	-	-	-

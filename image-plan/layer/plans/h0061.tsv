@@ -83,6 +83,9 @@ empty	-	system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so	-	-	0644	0	0	u:ob
 empty	-	system_ext/lib64/vendor.mediatek.hardware.c2.info@1.0.so	-	-	0644	0	0	u:object_r:system_lib_file:s0
 empty	-	lib/libcodec2_soft_common.so	-	-	0644	0	0	u:object_r:system_lib_file:s0
 empty	-	lib64/libcodec2_soft_common.so	-	-	0644	0	0	u:object_r:system_lib_file:s0
+edit	base-fixes	priv-app/IntentResolver/IntentResolver.apk	tools/base_patch/patches.tsv,made/base-fixes/IntentResolver.dex,made/base-fixes/IntentResolver.xml	-	-	-	-	-
+edit	base-fixes	priv-app/PackageInstaller_tv/PackageInstaller_tv.apk	tools/base_patch/patches.tsv,made/base-fixes/PackageInstaller_tv.dex,made/base-fixes/PackageInstaller_tv.xml	-	-	-	-	-
+edit	base-fixes	system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk	tools/base_patch/patches.tsv,made/base-fixes/TvSettingsTwoPanel.dex,made/base-fixes/TvSettingsTwoPanel.xml,tools/base_patch/tvsettings_access/manifest.json	-	-	-	-	-
 edit	props-edits	build.prop	devices/h0061/image/h0061_prop_pub.txt	-	-	-	-	-
 edit	props-edits	product/etc/build.prop	devices/h0061/image/h0061_prop_pub.txt	-	-	-	-	-
 edit	props-model	product/etc/build.prop	devices/h0061/image/h0061_model_prop.txt	-	-	-	-	-
