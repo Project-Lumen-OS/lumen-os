@@ -12,6 +12,8 @@ import org.lumen.jmgo.shark.SharkHidl;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.util.concurrent.Executor;
+import java.util.function.Consumer;
 
 /**
  * The Android side of {@link DlpPower} in a Lumen app: the light off when the screen goes off, back on
@@ -19,6 +21,9 @@ import java.io.FileWriter;
  * screen off holds a partial wake lock until the vendor answered, so the light is off before the kernel suspends.
  * Lumen's framework has no JMGO step that sends Android back to sleep, so every wake lights (no real wake check).
  * A screen off before the delayed light ran drops it: nothing came back on, nothing is sent.
+ *
+ * <p>Its worker is the one thread of the app that calls the HAL ({@link #thread}): the rows of the menu run on it too, one after the other
+ * with the light of a sleep.
  */
 public final class DlpLight {
     static final String TAG = "LumenJmgoLight";
@@ -84,6 +89,18 @@ public final class DlpLight {
             }
         });
     }
+
+    /** The thread of every call to the HAL. */
+    public Executor thread() { return worker::post; }
+
+    /** "Turn off screen" ({@link DlpPower#dark}); {@code done} on the worker thread: the light reads off. */
+    public void turnOff(Consumer<Boolean> done) { worker.post(() -> done.accept(power.dark())); }
+
+    /** Its end ({@link DlpPower#relight}). */
+    public void turnOn() { worker.post(power::relight); }
+
+    /** One read of the light, the answer on the worker thread; a failed one counts as not on. */
+    public void read(Consumer<Boolean> on) { worker.post(() -> on.accept(Boolean.TRUE.equals(power.lit()))); }
 
     /** The kernel flag node as stock's system_server writes it (a failed write or read is logged, nothing else). */
     static final class KernelFlag implements DlpPower.Flag {

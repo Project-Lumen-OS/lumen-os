@@ -4,8 +4,17 @@
 # Source: stock 1.1.52.6 hippo (com.jmgo.hippo, system_ext): com/jmgo/shark/SharkClient.java with the ids of
 # JmGOHwConstDefinition.FunctionId; on a DLP unit (DisplayClient.displayDevice 0) every call goes to module 0 with a
 # null key (SharkClient.getBoolean / setBoolean: SharkClientNativeWrapper.getInt(0, id, null) / putInt(0, id, null, v)).
+# DisplayClient has a second id for each call, for displayDevice 1, an LCoS unit (the actuator there is 470). The log of a
+# KD11CN says "displayDevice = 0", so its actuator is 208. The nodes behind the ids are in /sys/class/jmgo_dlp
+# (libjmgohw_m_generic.so). The light currents are one text, R<red>G<green>B<blue>C<white> (BaseDisplayPolicy.toBrightnessValueStr).
 # A row is added only with the stock caller named in the code that uses it.
 # client	method	id	wire
 Display	setEnable	205	putInt
 Display	isEnable	205	getInt
-Display	setActuatorEnable	470	putInt
+Display	setActuatorEnable	208	putInt
+Display	setBrightness	201	putString
+Display	getBrightness	201	getString
+Display	setFreeze	204	putInt
+Display	setFlip	202	putInt
+Display	getFlip	202	getInt
+Amp	setChannelSwitch	261	putInt

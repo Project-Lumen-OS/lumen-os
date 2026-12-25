@@ -13,7 +13,19 @@ public enum SharkCall {
     /** DisplayClient.isEnable: 1 while the DLP light is on; stock DlpDisplayPolicy.setEnable(false, force) checks it */
     DISPLAY_IS_ENABLE("Display", "isEnable", 205, SharkWire.GET_INT),
     /** DisplayClient.setActuatorEnable: the DLP actuator on (1) or off (0); stock PowerPolicy onSleep / onWakeUp */
-    DISPLAY_SET_ACTUATOR_ENABLE("Display", "setActuatorEnable", 470, SharkWire.PUT_INT);
+    DISPLAY_SET_ACTUATOR_ENABLE("Display", "setActuatorEnable", 208, SharkWire.PUT_INT),
+    /** DisplayClient.setBrightness: the currents of the lasers; stock BaseDisplayPolicy.setBrightnessWithHook */
+    DISPLAY_SET_BRIGHTNESS("Display", "setBrightness", 201, SharkWire.PUT_STRING),
+    /** DisplayClient.getBrightness: the currents now; stock DlpDisplayPolicy.getRealBrightnessValue */
+    DISPLAY_GET_BRIGHTNESS("Display", "getBrightness", 201, SharkWire.GET_STRING),
+    /** DisplayClient.setFreeze: the picture stands still (1) while it is turned; stock DlpDevicePolicy.setProjectionModelImpl */
+    DISPLAY_SET_FREEZE("Display", "setFreeze", 204, SharkWire.PUT_INT),
+    /** DisplayClient.setFlip: how the picture stands; stock DlpDisplayPolicy.setFlip */
+    DISPLAY_SET_FLIP("Display", "setFlip", 202, SharkWire.PUT_INT),
+    /** DisplayClient.getFlip */
+    DISPLAY_GET_FLIP("Display", "getFlip", 202, SharkWire.GET_INT),
+    /** AmpClient.setChannelSwitch: left and right changed (1) under the ceiling; stock DlpDevicePolicy.setProjectionModelImpl */
+    AMP_SET_CHANNEL_SWITCH("Amp", "setChannelSwitch", 261, SharkWire.PUT_INT);
 
     /** module of every call (stock SharkClient: SharkClientNativeWrapper.putInt(0, id, null, v)) */
     public static final int MODULE = 0;

@@ -8,6 +8,8 @@ import android.os.Looper;
 import android.os.RemoteException;
 import android.util.Log;
 
+import java.util.function.Function;
+
 /**
  * The one transact path from Lumen to JMGO's vendor HAL vendor.hardware.jmgohwmanager@1.0::IJmgohwmanager/default
  * (HIDL over hwbinder, the service stock's hippo reaches through libjmgohw_service_client). Two-way calls only, on a
@@ -27,7 +29,18 @@ public final class SharkHidl implements Shark {
         Shark.require(call, SharkWire.PUT_INT);
         HwParcel q = request(call);
         q.writeInt32(value);
-        int ret = send(SharkWire.PUT_INT, q);
+        return wrote(call, String.valueOf(value), send(SharkWire.PUT_INT, q, HwParcel::readInt32));
+    }
+
+    @Override
+    public int putText(SharkCall call, String value) throws SharkException {
+        Shark.require(call, SharkWire.PUT_STRING);
+        HwParcel q = request(call);
+        q.writeString(value);
+        return wrote(call, value, send(SharkWire.PUT_STRING, q, HwParcel::readInt32));
+    }
+
+    private static int wrote(SharkCall call, String value, int ret) {
         Log.i(TAG, call.client + "." + call.method + "(" + value + ") id " + call.id + " -> " + ret);
         return ret;
     }
@@ -35,9 +48,18 @@ public final class SharkHidl implements Shark {
     @Override
     public int get(SharkCall call) throws SharkException {
         Shark.require(call, SharkWire.GET_INT);
-        int ret = send(SharkWire.GET_INT, request(call));
-        Log.i(TAG, call.client + "." + call.method + " id " + call.id + " -> " + ret);
-        return ret;
+        return read(call, send(SharkWire.GET_INT, request(call), HwParcel::readInt32));
+    }
+
+    @Override
+    public String getText(SharkCall call) throws SharkException {
+        Shark.require(call, SharkWire.GET_STRING);
+        return read(call, send(SharkWire.GET_STRING, request(call), HwParcel::readString));
+    }
+
+    private static <T> T read(SharkCall call, T value) {
+        Log.i(TAG, call.client + "." + call.method + " id " + call.id + " -> " + value);
+        return value;
     }
 
     private static HwParcel request(SharkCall call) {
@@ -49,7 +71,7 @@ public final class SharkHidl implements Shark {
         return q;
     }
 
-    private int send(SharkWire wire, HwParcel q) throws SharkException {
+    private <T> T send(SharkWire wire, HwParcel q, Function<HwParcel, T> answer) throws SharkException {
         if (Looper.getMainLooper().isCurrentThread()) {
             throw new SharkException(wire.method + " refused: called on the main thread");
         }
@@ -59,7 +81,7 @@ public final class SharkHidl implements Shark {
             b.transact(wire.code, q, r, TWO_WAY);
             r.verifySuccess();
             q.releaseTemporaryStorage();
-            return r.readInt32();
+            return answer.apply(r);
         } catch (RemoteException | RuntimeException e) {
             drop();
             throw new SharkException(wire.method + " failed: " + e, e);

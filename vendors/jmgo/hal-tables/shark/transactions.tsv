@@ -5,8 +5,12 @@
 # Every code of the interface: 1 writeSysfs, 2 readSysfs, 3 putString, 4 getString, 5 putInt, 6 getInt,
 # 7 putIntArray, 8 getIntArray, 9 putByteArray, 10 getByteArray, 11 putFloatArray, 12 getFloatArray,
 # 13 doGenericCall, 14 getFmqSyncReadWrite, 15 getFmqUnsyncWrite. Only the ones Lumen sends are rows.
+# Request of putString: interface token, uint32 module, uint32 id, hidl_string key, hidl_string value; reply: status, int32.
+# Request of getString: interface token, uint32 module, uint32 id, hidl_string key; reply: status, hidl_string.
 # Request of putInt: interface token, uint32 module, uint32 id, hidl_string key, int32 value; reply: status, int32.
 # Request of getInt: interface token, uint32 module, uint32 id, hidl_string key; reply: status, int32.
 # method	code
+putString	3
+getString	4
 putInt	5
 getInt	6

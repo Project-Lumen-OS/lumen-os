@@ -12,14 +12,18 @@ import java.util.function.Consumer;
  * Stock chain: PowerManagerService.goToSleepInternal -> JmgoPowerManager.sleep (services.jar) writes
  * {@link #WAKEUP_FLAG} = 0, calls hippo set(673, 1) and only then lets Android sleep; hippo PowerPolicy.onSleep turns
  * the light off first (DlpDisplayPolicy.setEnable(false, force): up to {@link #OFF_TRIES} putInt 205 = 0, each checked
- * by getInt 205 == 0) and then the actuator (putInt 470 = 0). Wake: PowerManagerService.wakePowerGroupLocked ->
+ * by getInt 205 == 0) and then the actuator (putInt 208 = 0). Wake: PowerManagerService.wakePowerGroupLocked ->
  * JmgoPowerManager.wakeUp: a wake whose kernel flag still reads 0 is no real wake (the stock sends the unit back to
  * sleep); otherwise hippo set(673, 0) -> PowerPolicy.onWakeUp runs {@link #lightOn} {@link #WAKE_DELAY_MS} later on a
- * DLPC84xx (TYPE_DLP84XX): actuator on (470 = 1), then BaseDisplayPolicy.setEnable(true) whose reference count turns
+ * DLPC84xx (TYPE_DLP84XX): actuator on (208 = 1), then BaseDisplayPolicy.setEnable(true) whose reference count turns
  * the light on (205 = 1) only when it reaches 1. Boot writes nothing (systemReady's wakeUp finds no sleep).
  * Not here (not light): stock's logo window, background app kill, the 2 s wait and the STR dispatch (3D off, ToF
  * report stop, fan dust mode off) of onSleep. The host runs {@link #sleep} before Android sleeps and {@link #lightOn}
  * after the delay, both on a worker thread (the HAL refuses the main thread).
+ *
+ * <p>The stock's "Turn off screen" ({@link #dark}, {@link #relight}) is the entry shut_light of its power menu: hippo set(120, 1) ->
+ * DlpDevicePolicy.setDlpPowerOff -> setDlpPowerImpl, the light and then the actuator, both ways. The sleep and the wake do not count it:
+ * whatever was dark is lit by the next wake.
  */
 public final class DlpPower {
     /** kernel flag of a real wake (stock /vendor/etc/init/init.jmgo.rc: chown system) */
@@ -106,10 +110,40 @@ public final class DlpPower {
         log.accept("wake: actuator on, light " + (enableRef == 1 ? "on" : "kept (ref " + enableRef + ")"));
     }
 
+    /**
+     * "Turn off screen": light off (205 = 0), then the actuator (208 = 0), while Android goes on. True when the light reads off. The stock
+     * does not look; a light that does not read off is switched on again here, so that a refused call leaves the picture as it was.
+     */
+    public synchronized boolean dark() {
+        boolean off = put(SharkCall.DISPLAY_SET_ENABLE, 0) >= 0 && Boolean.FALSE.equals(lit());
+        put(off ? SharkCall.DISPLAY_SET_ACTUATOR_ENABLE : SharkCall.DISPLAY_SET_ENABLE, off ? 0 : 1);
+        log.accept("turn off screen: light " + (off ? "off" : "not read off"));
+        return off;
+    }
+
+    /** The end of {@link #dark}: light on (205 = 1), then the actuator (208 = 1). Nothing while the projector sleeps, its wake lights it. */
+    public synchronized void relight() {
+        if (asleep) return;
+        put(SharkCall.DISPLAY_SET_ENABLE, 1);
+        put(SharkCall.DISPLAY_SET_ACTUATOR_ENABLE, 1);
+        log.accept("turn off screen ends: light on");
+    }
+
+    /** The light reads on now; null when it cannot be read. */
+    public Boolean lit() {
+        try {
+            return shark.get(SharkCall.DISPLAY_IS_ENABLE) == 1;
+        } catch (SharkException e) {
+            log.accept(SharkCall.DISPLAY_IS_ENABLE + ": " + e.getMessage());
+            return null;
+        }
+    }
+
     /** DlpDisplayPolicy.setEnable(false, force = true): put 0, then the light must read off, at most three times. */
     private boolean lightOff() {
         for (int i = 0; i < OFF_TRIES; i++) {
-            if (put(SharkCall.DISPLAY_SET_ENABLE, 0) >= 0 && !lightReadsOn()) return true;
+            // DisplayClient.isEnable (SharkClient.getBoolean): on only when 205 reads 1, a failed read is not "on"
+            if (put(SharkCall.DISPLAY_SET_ENABLE, 0) >= 0 && !Boolean.TRUE.equals(lit())) return true;
             log.accept("sleep: light off failed, try again");
         }
         return false;
@@ -122,16 +156,6 @@ public final class DlpPower {
         } catch (SharkException e) {
             log.accept(call + " " + value + ": " + e.getMessage());
             return -1;
-        }
-    }
-
-    /** DisplayClient.isEnable (SharkClient.getBoolean): on only when 205 reads 1; a failed read is not "on". */
-    private boolean lightReadsOn() {
-        try {
-            return shark.get(SharkCall.DISPLAY_IS_ENABLE) == 1;
-        } catch (SharkException e) {
-            log.accept(SharkCall.DISPLAY_IS_ENABLE + ": " + e.getMessage());
-            return false;
         }
     }
 }

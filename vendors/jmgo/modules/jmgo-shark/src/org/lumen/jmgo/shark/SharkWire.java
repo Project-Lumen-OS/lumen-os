@@ -6,6 +6,10 @@ package org.lumen.jmgo.shark;
  * vendors/jmgo/hal-tables/shark/transactions.tsv, read from the stock proxy library of 1.1.52.6).
  */
 public enum SharkWire {
+    /** putString(uint32 module, uint32 id, string key, string value) generates (int32 ret) */
+    PUT_STRING("putString", 3),
+    /** getString(uint32 module, uint32 id, string key) generates (string value) */
+    GET_STRING("getString", 4),
     /** putInt(uint32 module, uint32 id, string key, int32 value) generates (int32 ret) */
     PUT_INT("putInt", 5),
     /** getInt(uint32 module, uint32 id, string key) generates (int32 value) */

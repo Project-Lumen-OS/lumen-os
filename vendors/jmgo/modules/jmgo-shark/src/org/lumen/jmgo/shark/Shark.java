@@ -13,6 +13,12 @@ public interface Shark {
     /** getInt of a {@link SharkWire#GET_INT} row. */
     int get(SharkCall call) throws SharkException;
 
+    /** putString of a {@link SharkWire#PUT_STRING} row; the HAL's answer (stock: success when {@code >= 0}). */
+    int putText(SharkCall call, String value) throws SharkException;
+
+    /** getString of a {@link SharkWire#GET_STRING} row. */
+    String getText(SharkCall call) throws SharkException;
+
     /** The wire check every transport makes before it sends: a row goes only on its own wire. */
     static void require(SharkCall call, SharkWire wire) {
         if (call.wire != wire) {
