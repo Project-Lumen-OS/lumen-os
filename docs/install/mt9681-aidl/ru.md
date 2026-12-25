@@ -6,22 +6,30 @@
 Lumen OS скачивается через интернет проектора, по Wi-Fi или Ethernet. Компьютер и кабель USB не
 нужны, другого способа установки нет.
 
-| Проектор | Код модели | Прошивка XGIMI |
-|---|---|---|
-| X50 Ultra | G0111 | V1.2.64, V1.2.66, V1.3.38 или V1.2.54 |
-| X50 Ultra Max | G0100 | V1.2.64, V1.2.66, V1.3.38 или V1.2.54 |
-| RS30 Ultra Max | G0155 | V1.2.28, V1.1.42, V1.1.78 или V1.1.66 |
-| RS30 Ultra | G0170 | V1.2.5 |
-| RS30 Pro Flagship | G0171 | V1.2.28, V1.2.11, V1.1.78 или V1.1.66 |
-| RS30 Ultra Flagship | G0169 | V1.2.28, V1.2.11, V1.1.78 или V1.1.66 |
-| TITAN Noir | H0061 | V1.2.99 или V1.2.54 |
-| TITAN Noir Pro | H0062 | V1.2.99 или V1.2.54 |
-| TITAN Noir Max | H0063 | V1.2.99 или V1.2.54 |
+| Проектор | Код модели | Lumen OS Live запускается с прошивкой XGIMI | Насовсем |
+|---|---|---|---|
+| X50 Ultra | G0111 | V1.3.38, V1.2.66, V1.2.64 или V1.2.54 | V1.3.38 или V1.2.66 |
+| X50 Ultra Max | G0100 | V1.3.38, V1.2.66, V1.2.64 или V1.2.54 | V1.3.38 или V1.2.66 |
+| RS30 Ultra | G0114 | V1.2.27 или V1.1.47 | V1.2.27 или V1.1.47 |
+| RS30 Ultra Max | G0115 | V1.2.27 или V1.1.47 | V1.2.27 или V1.1.47 |
+| RS30 Pro Max | G0124 | V1.2.27 или V1.1.47 | V1.2.27 или V1.1.47 |
+| RS30 Pro | G0125 | V1.2.27 или V1.1.47 | V1.2.27 или V1.1.47 |
+| RS30 Pro Highlight | G0168 | V1.2.5 | V1.2.5 |
+| RS30 Ultra Highlight | G0170 | V1.2.5 | V1.2.5 |
+| RS30 Ultra Max Flagship | G0155 | V1.2.28, V1.1.78, V1.1.66 или V1.1.42 | V1.2.28, V1.1.78 или V1.1.66 |
+| RS30 Ultra Flagship | G0169 | V1.2.28, V1.2.11, V1.1.78 или V1.1.66 | V1.2.28, V1.2.11 или V1.1.78 |
+| RS30 Pro Flagship | G0171 | V1.2.28, V1.2.11, V1.1.78 или V1.1.66 | V1.2.28 или V1.2.11 |
+| TITAN Noir | H0061 | V1.3.44, V1.3.38, V1.2.99 или V1.2.54 | V1.3.44 или V1.3.38 |
+| TITAN Noir Pro | H0062 | V1.3.44, V1.3.38, V1.2.99 или V1.2.54 | V1.3.44 или V1.3.38 |
+| TITAN Noir Max | H0063 | V1.3.44, V1.3.38, V1.2.99 или V1.2.54 | V1.3.44 или V1.3.38 |
+| AURA 3 Max | G0104 | V1.4.3 или V1.3.1 | нет |
+| MIRA 4K | G0109 | V1.4.3 или V1.3.1 | нет |
+| MIRA 4K Pro | G0110 | V1.4.3 или V1.3.1 | нет |
 
 Lumen OS для этих моделей пока бета. Сначала она запускается один раз как Lumen OS Live. Система XGIMI и ваши файлы
-остаются как есть. Установить насовсем можно на X50 Ultra с V1.2.64, V1.2.66 или V1.3.38. На других моделях и версиях пока работает
-только Lumen OS Live. Что доступно, Lumen OS Live скажет до начала. Установка один раз стирает всё на
-проекторе. Lumen OS заменяет только систему: прошивка XGIMI и калибровка остаются как есть.
+остаются как есть. В последнем столбце написано, с какой прошивки её можно установить насовсем. На RS30 это
+появилось 25 декабря 2026 года: до установки приготовьте [флешку восстановления XGIMI](#stock). Установка один раз
+стирает всё на проекторе. Lumen OS заменяет только систему: прошивка XGIMI и калибровка остаются как есть.
 
 ## Что нужно
 
@@ -48,7 +56,7 @@ Lumen OS для этих моделей пока бета. Сначала она
 6. Пройдите настройку на экране и попробуйте Lumen OS. Чтобы вернуться, просто перезапустите проектор.
 7. Чтобы оставить Lumen OS, откройте **Установить Lumen OS насовсем**. Это верхняя строка шага с языком в настройке, она
    есть и на главном экране Lumen OS Live.
-8. Выберите, нужны ли сервисы Google: нажмите OK на этой строке, чтобы переключить **Да** и **Нет**. Потом
+8. Включите защиту глаз, если она выключена: шестерёнка, **Защита глаз**, любой режим. Без неё установка не начнётся. Выберите, нужны ли сервисы Google: нажмите OK на этой строке, чтобы переключить **Да** и **Нет**. Потом
    нажмите **Продолжить**. Приложение проверит проектор. Пока ничего не меняется.
 9. Когда появится **Всё готово**, нажмите **Установить**. Если приложение спросит
    **Разрешить копирование файлов XGIMI?**, выберите **Разрешить и продолжить**. Потом подтвердите
@@ -124,14 +132,48 @@ Chromecast built-in не работает ни с Google, ни без него: 
 
    | Проектор | Прошивка была | Файл | Размер в байтах |
    |---|---|---|---|
+   | X50 Ultra | V1.3.38 | [XGIMI_HORSEPOPULAR_XR04E.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/diana/MTK9681_DOHKO_1.3.38_20261118-170828/XGIMI_HORSEPOPULAR_XR04E.bin) | 2 867 991 104 |
+   | X50 Ultra | V1.2.66 | [XGIMI_HORSEPOPULAR_XR04E.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/diana/MTK9681_DOHKO_1.2.66_20260703-183119/XGIMI_HORSEPOPULAR_XR04E.bin) | 2 694 058 848 |
    | X50 Ultra | V1.2.64 | [XGIMI_HORSEPOPULAR_XR04E.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/diana/MTK9681_DOHKO_1.2.64_20260629-115816/XGIMI_HORSEPOPULAR_XR04E.bin) | 2 693 993 312 |
    | X50 Ultra | V1.2.54 | [XGIMI_HORSEPOPULAR_XR04E.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/diana/MTK9681_DOHKO_1.2.54_20260615-231328/XGIMI_HORSEPOPULAR_XR04E.bin) | 2 693 731 168 |
+   | X50 Ultra Max | V1.3.38 | [XGIMI_HORSEPOPULAR_XR03E.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/diana/MTK9681_DOHKO_1.3.38_20261118-170828/XGIMI_HORSEPOPULAR_XR03E.bin) | 2 867 991 104 |
+   | X50 Ultra Max | V1.2.66 | [XGIMI_HORSEPOPULAR_XR03E.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/diana/MTK9681_DOHKO_1.2.66_20260703-183119/XGIMI_HORSEPOPULAR_XR03E.bin) | 2 694 058 848 |
    | X50 Ultra Max | V1.2.64 | [XGIMI_HORSEPOPULAR_XR03E.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/diana/MTK9681_DOHKO_1.2.64_20260629-115816/XGIMI_HORSEPOPULAR_XR03E.bin) | 2 693 993 312 |
    | X50 Ultra Max | V1.2.54 | [XGIMI_HORSEPOPULAR_XR03E.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/diana/MTK9681_DOHKO_1.2.54_20260615-231328/XGIMI_HORSEPOPULAR_XR03E.bin) | 2 693 731 168 |
+   | RS30 Ultra | V1.2.27 | [XGIMI_HORSEPOPULAR_XR07C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirdultra/MTK9681_DOHKO_1.2.27_20260629-223527/XGIMI_HORSEPOPULAR_XR07C.bin) | 2 399 802 112 |
+   | RS30 Ultra | V1.1.47 | [XGIMI_HORSEPOPULAR_XR07C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirdultra/MTK9681_DOHKO_1.1.47_20260524-180039/XGIMI_HORSEPOPULAR_XR07C.bin) | 2 390 561 536 |
+   | RS30 Ultra Max | V1.2.27 | [XGIMI_HORSEPOPULAR_XR08C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirdultra/MTK9681_DOHKO_1.2.27_20260629-223527/XGIMI_HORSEPOPULAR_XR08C.bin) | 2 399 802 112 |
+   | RS30 Ultra Max | V1.1.47 | [XGIMI_HORSEPOPULAR_XR08C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirdultra/MTK9681_DOHKO_1.1.47_20260524-180039/XGIMI_HORSEPOPULAR_XR08C.bin) | 2 390 561 536 |
+   | RS30 Pro Max | V1.2.27 | [XGIMI_HORSEPOPULAR_XR06C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirdultra/MTK9681_DOHKO_1.2.27_20260629-223527/XGIMI_HORSEPOPULAR_XR06C.bin) | 2 399 802 112 |
+   | RS30 Pro Max | V1.1.47 | [XGIMI_HORSEPOPULAR_XR06C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirdultra/MTK9681_DOHKO_1.1.47_20260524-180039/XGIMI_HORSEPOPULAR_XR06C.bin) | 2 390 561 536 |
+   | RS30 Pro | V1.2.27 | [XGIMI_HORSEPOPULAR_XR04C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirdultra/MTK9681_DOHKO_1.2.27_20260629-223527/XGIMI_HORSEPOPULAR_XR04C.bin) | 2 399 802 112 |
+   | RS30 Pro | V1.1.47 | [XGIMI_HORSEPOPULAR_XR04C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirdultra/MTK9681_DOHKO_1.1.47_20260524-180039/XGIMI_HORSEPOPULAR_XR04C.bin) | 2 390 561 536 |
+   | RS30 Pro Highlight | V1.2.5 | [XGIMI_HORSEPOPULAR_XR04C2.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfivepro/MTK9681_DOHKO_1.2.5_20261112-171555/XGIMI_HORSEPOPULAR_XR04C2.bin) | 2 414 220 032 |
+   | RS30 Ultra Highlight | V1.2.5 | [XGIMI_HORSEPOPULAR_XR07C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfivepro/MTK9681_DOHKO_1.2.5_20261112-171555/XGIMI_HORSEPOPULAR_XR07C.bin) | 2 414 220 032 |
+   | RS30 Ultra Max Flagship | V1.2.28 | [XGIMI_HORSEPOPULAR_XR08C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.2.28_20261217-140855/XGIMI_HORSEPOPULAR_XR08C.bin) | 2 442 924 800 |
+   | RS30 Ultra Max Flagship | V1.1.78 | [XGIMI_HORSEPOPULAR_XR08C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.1.78_20261104-153435/XGIMI_HORSEPOPULAR_XR08C.bin) | 2 360 873 728 |
+   | RS30 Ultra Max Flagship | V1.1.66 | [XGIMI_HORSEPOPULAR_XR08C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.1.66_20261021-022104/XGIMI_HORSEPOPULAR_XR08C.bin) | 2 360 939 264 |
+   | RS30 Ultra Max Flagship | V1.1.42 | [XGIMI_HORSEPOPULAR_XR08C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.1.42_20261007-134216/XGIMI_HORSEPOPULAR_XR08C.bin) | 2 357 924 560 |
+   | RS30 Ultra Flagship | V1.2.28 | [XGIMI_HORSEPOPULAR_XR06C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.2.28_20261217-140855/XGIMI_HORSEPOPULAR_XR06C.bin) | 2 442 924 800 |
+   | RS30 Ultra Flagship | V1.2.11 | [XGIMI_HORSEPOPULAR_XR06C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.2.11_20261116-155115/XGIMI_HORSEPOPULAR_XR06C.bin) | 2 441 351 936 |
+   | RS30 Ultra Flagship | V1.1.78 | [XGIMI_HORSEPOPULAR_XR06C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.1.78_20261104-153435/XGIMI_HORSEPOPULAR_XR06C.bin) | 2 360 873 728 |
+   | RS30 Ultra Flagship | V1.1.66 | [XGIMI_HORSEPOPULAR_XR06C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.1.66_20261021-022104/XGIMI_HORSEPOPULAR_XR06C.bin) | 2 360 939 264 |
+   | RS30 Pro Flagship | V1.2.28 | [XGIMI_HORSEPOPULAR_XR05C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.2.28_20261217-140855/XGIMI_HORSEPOPULAR_XR05C.bin) | 2 442 924 800 |
+   | RS30 Pro Flagship | V1.2.11 | [XGIMI_HORSEPOPULAR_XR05C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.2.11_20261116-155115/XGIMI_HORSEPOPULAR_XR05C.bin) | 2 441 351 936 |
+   | RS30 Pro Flagship | V1.1.78 | [XGIMI_HORSEPOPULAR_XR05C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.1.78_20261104-153435/XGIMI_HORSEPOPULAR_XR05C.bin) | 2 360 873 728 |
+   | RS30 Pro Flagship | V1.1.66 | [XGIMI_HORSEPOPULAR_XR05C.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.1.66_20261021-022104/XGIMI_HORSEPOPULAR_XR05C.bin) | 2 360 939 264 |
+   | TITAN Noir | V1.3.44 | [XGIMI_HORSEPOPULAR_XR06EOS.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/dianahy/MTK9681_DOHKO_1.3.44_20261204-162022/XGIMI_HORSEPOPULAR_XR06EOS.bin) | 2 734 101 008 |
+   | TITAN Noir | V1.3.38 | [XGIMI_HORSEPOPULAR_XR06EOS.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/dianahy/MTK9681_DOHKO_1.3.38_20261116-213152/XGIMI_HORSEPOPULAR_XR06EOS.bin) | 2 734 101 008 |
+   | TITAN Noir | V1.2.99 | [XGIMI_HORSEPOPULAR_XR06EOS.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/dianahy/MTK9681_DOHKO_1.2.99_20260907-104602/XGIMI_HORSEPOPULAR_XR06EOS.bin) | 2 519 405 360 |
+   | TITAN Noir Pro | V1.3.44 | [XGIMI_HORSEPOPULAR_XR04EOS.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/dianahy/MTK9681_DOHKO_1.3.44_20261204-162022/XGIMI_HORSEPOPULAR_XR04EOS.bin) | 2 734 101 008 |
+   | TITAN Noir Pro | V1.3.38 | [XGIMI_HORSEPOPULAR_XR04EOS.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/dianahy/MTK9681_DOHKO_1.3.38_20261116-213152/XGIMI_HORSEPOPULAR_XR04EOS.bin) | 2 734 101 008 |
+   | TITAN Noir Pro | V1.2.99 | [XGIMI_HORSEPOPULAR_XR04EOS.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/dianahy/MTK9681_DOHKO_1.2.99_20260907-104602/XGIMI_HORSEPOPULAR_XR04EOS.bin) | 2 519 405 360 |
+   | TITAN Noir Max | V1.3.44 | [XGIMI_HORSEPOPULAR_XR03EOS.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/dianahy/MTK9681_DOHKO_1.3.44_20261204-162022/XGIMI_HORSEPOPULAR_XR03EOS.bin) | 2 734 101 008 |
+   | TITAN Noir Max | V1.3.38 | [XGIMI_HORSEPOPULAR_XR03EOS.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/dianahy/MTK9681_DOHKO_1.3.38_20261116-213152/XGIMI_HORSEPOPULAR_XR03EOS.bin) | 2 734 101 008 |
+   | TITAN Noir Max | V1.2.99 | [XGIMI_HORSEPOPULAR_XR03EOS.bin](https://product-library.static.xgimi.com/firmware/release/MTK9681/dianahy/MTK9681_DOHKO_1.2.99_20260907-104602/XGIMI_HORSEPOPULAR_XR03EOS.bin) | 2 519 405 360 |
 
-   Проверьте, что размер совпадает до байта. У X50 Ultra и X50 Ultra Max разные имена файлов, не путайте их.
-   Для RS30 Ultra Max и TITAN официального файла у нас пока нет. На них открыт только Lumen OS Live, поэтому
-   достаточно перезапуска.
+   Проверьте, что размер совпадает до байта. Имя файла зависит от проектора: у X50 Ultra и X50 Ultra Max они
+   разные, а у некоторых RS30 одинаковые, хотя сами файлы разные. Берите файл из строки своего проектора.
 2. Отформатируйте флешку: таблица разделов MBR и один раздел FAT32. На Mac: Дисковая утилита, Вид, Показывать
    все устройства, выберите саму флешку, Стереть, формат MS-DOS (FAT), схема Основная загрузочная запись (MBR).
 3. На флешке должен быть только файл `.bin`, ровно с его именем. На Mac копируйте его в Терминале, потому что

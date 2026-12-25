@@ -1,0 +1,1 @@
+- XGIMI X50, RS30, TITAN, MIRA and AURA: the install guide has every model again, says on which XGIMI firmware Lumen OS can be installed permanently, and has the official recovery file of each model and firmware with its size. It says to turn on eye protection before the install, because the installer asks for it.
