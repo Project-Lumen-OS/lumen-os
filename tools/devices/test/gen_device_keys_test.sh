@@ -10,8 +10,7 @@
 #   fresh: the platform key (RSA-2048) and the OTA keys ota and ota_next (RSA-4096, sha256WithRSAEncryption), each
 #     .pk8 matching its certificate, modes 700 / 600 / 644, three different certificates and keys, FINGERPRINTS.txt
 #     with the three SHA-256, and in the tree only the public certificates (devices/g0111/certs/{platform,ota,
-#     ota_next}.x509.pem, FINGERPRINTS.txt, installer/certs/<id>/ota.x509.pem = ota), never a private key in the
-#     tree or in the output
+#     ota_next}.x509.pem, FINGERPRINTS.txt), never a private key in the tree or in the output
 #   again: refused (never overwrites)
 #   another device's keys_dir (goat_elegant's, play6), ~/.lumen-keys itself, a folder inside the project tree: refused
 #   S1: a key whose public key another projector's certificate already carries (a fake openssl hands out that
@@ -87,7 +86,6 @@ for f in platform ota ota_next; do
   s=$KD/$f.x509.pem; [ "$f" = platform ] || s=$KD/ota/$f.x509.pem
   cmp -s "$s" "$R/devices/$C/certs/$f.x509.pem" || fail "devices/$C/certs/$f.x509.pem is not the certificate"
 done
-cmp -s "$KD/ota/ota.x509.pem" "$R/installer/certs/$IID/ota.x509.pem" || fail "installer/certs/$IID/ota.x509.pem is not the OTA certificate"
 cmp -s "$KD/FINGERPRINTS.txt" "$R/devices/$C/certs/FINGERPRINTS.txt" || fail "devices/$C/certs/FINGERPRINTS.txt"
 [ "$(ls "$R/devices/$C/certs" | LC_ALL=C sort | tr '\n' ' ')" = "FINGERPRINTS.txt ota.x509.pem ota_next.x509.pem platform.x509.pem " ] || fail "certs: $(ls "$R/devices/$C/certs")"
 expect_out "ota/ota_next $(der "$KD/ota/ota_next.x509.pem")"

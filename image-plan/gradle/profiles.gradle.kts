@@ -23,7 +23,7 @@ tasks.register<JavaExec>("modelFiles") {
     description = "Make what the image of each model takes of its model.toml: capabilities_prop.txt, and otacerts.zip from the public certificates in the repository."
     dependsOn("compileImagePlan")
     val made = file(rootProject.file(providers.gradleProperty("lumen.out").getOrElse("build/gradle")).resolve("model-files"))
-    inputs.files(fileTree(projectDir.parentFile) { include("devices/*/model.toml", "vendors/**/*.toml", "devices/*/certs/*.x509.pem", "installer/certs/**/*.x509.pem", "keys/public/*.x509.pem") }).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree(projectDir.parentFile) { include("devices/*/model.toml", "vendors/**/*.toml", "devices/*/certs/*.x509.pem", "keys/public/*.x509.pem") }).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(made)
     classpath = profileClasses
     mainClass.set("org.lumen.imageplan.profile.ModelFiles")

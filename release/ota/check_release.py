@@ -11,12 +11,12 @@ of these:
     (2026-12-10: every model has its own stable channel, none is special, and nothing new reads the flag; no tool
     moves it: publish.sh and stable.py send make_latest=false). Its one reader left is the Z9X images up to 1.0.7,
     which read releases/latest/download/update-public-nogms.json: when the Latest release carries that file (and
-    its .sig), they must verify with installer/certs/ota.x509.pem and be the Z9X's (device z9x, channel
+    its .sig), they must verify with keys/public/ota.x509.pem and be the Z9X's (device z9x, channel
     public-nogms); a Latest release without it is a note (those old images are then offered nothing);
   - the Z9X update channel (images from 1.0.8 on read it): the tag z9x missing while Latest is a z9x-<x.y.z>
     release; z9x not a pre-release, or a draft; on z9x an asset other than update-public-nogms.json,
     update-public-beta.json and their .sig, a manifest without its .sig, one that does not verify with
-    installer/certs/ota.x509.pem, is not device z9x of its channel (public-nogms, public-beta), has a version other
+    keys/public/ota.x509.pem, is not device z9x of its channel (public-nogms, public-beta), has a version other
     than x.y.z or x.y.z-betaN (a beta the owner promoted to stable keeps its version), or lists a package or
     side-car that is not an asset of z9x-<version> with the manifest's size; the update-public-nogms.json on Latest
     (when it carries one) not byte-identical to the stable one on z9x (images up to 1.0.7 and from 1.0.8 must be
@@ -69,7 +69,7 @@ Z9X_BETA_PKG_TAG = re.compile(r"z9x-(\d+\.\d+\.\d+-beta\d+)")
 Z9X_VERSION = re.compile(r"\d+\.\d{1,2}\.\d{1,2}")
 Z9X_BETA_VERSION = re.compile(r"\d+\.\d{1,2}\.\d{1,2}-beta[1-9]\d?")
 Z9X_MANIFEST = "update-public-nogms.json"
-Z9X_CERT = "installer/certs/ota.x509.pem"
+Z9X_CERT = "keys/public/ota.x509.pem"
 Z9X_NAMES = re.compile(r"update-(stable|public)")
 # the two files the shared updater reads (apps/core/lumen-updater ChannelRule: update-<id>-nogms.json stable,
 # update-<id>-test.json beta); any other channel of a device is not read by units for updates

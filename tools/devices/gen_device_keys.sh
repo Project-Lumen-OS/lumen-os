@@ -24,7 +24,7 @@
 #   KEYS_DIR/ota/ota_next.x509.pem   its certificate, CN=Lumen OS <codename> OTA next             [public]
 #   KEYS_DIR/FINGERPRINTS.txt, KEYS_DIR/README.txt; KEYS_DIR and KEYS_DIR/ota mode 700
 # Only the public certificates enter the tree: devices/<codename>/certs/{platform,ota,ota_next}.x509.pem
-# (make_otacerts.py makes otacerts.zip of ota and ota_next) and installer/certs/<installer_id>/ota.x509.pem. The
+# (make_otacerts.py makes otacerts.zip of ota and ota_next). The
 # private keys stay where they are made: never in the project tree, on a build server, in git or a cloud folder. Prints
 # paths and certificate fingerprints only, never a key.
 #
@@ -297,20 +297,19 @@ NFP=$(s1_cert "$KD/ota/ota_next.x509.pem" "$FP" "$OFP")
 cat > "$KD/README.txt" <<EOF
 Lumen OS keys of $C (tools/devices/gen_device_keys.sh). Private: platform.pk8, ota/ota.pk8 and ota/ota_next.pk8
 (the spare OTA key) never leave this computer (not the project tree, not a build server, not git, not a cloud folder).
-Only the .x509.pem certificates are public; copies are in ${CERTS#"$ROOT"/}/ and installer/certs/$IID/.
+Only the .x509.pem certificates are public; copies are in ${CERTS#"$ROOT"/}/.
 EOF
 chmod 644 "$KD/FINGERPRINTS.txt" "$KD/README.txt"
 
 # the public certificates into the tree (never a .pk8)
 ( umask 022
-  mkdir -p "$CERTS" "$ROOT/installer/certs/$IID"
+  mkdir -p "$CERTS"
   cp "$KD/platform.x509.pem" "$CERTS/platform.x509.pem"
   cp "$KD/ota/ota.x509.pem" "$CERTS/ota.x509.pem"
   cp "$KD/ota/ota_next.x509.pem" "$CERTS/ota_next.x509.pem"
-  cp "$KD/ota/ota.x509.pem" "$ROOT/installer/certs/$IID/ota.x509.pem"
   cp "$KD/FINGERPRINTS.txt" "$CERTS/FINGERPRINTS.txt" )
 echo "keys: $KD/platform.pk8, $KD/ota/ota.pk8, $KD/ota/ota_next.pk8 (private, mode 600)"
-echo "certificates: ${CERTS#"$ROOT"/}/{platform,ota,ota_next}.x509.pem, installer/certs/$IID/ota.x509.pem"
+echo "certificates: ${CERTS#"$ROOT"/}/{platform,ota,ota_next}.x509.pem"
 echo "platform     $FP"
 echo "ota/ota      $OFP"
 echo "ota/ota_next $NFP"

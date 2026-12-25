@@ -84,10 +84,10 @@ OFX=$WORK/otafx; mkdir -p "$OFX"
 printf 'not the real bootctl: ota_tools_test.sh\n' > "$OFX/bootctl"
 mktree() {  # dir [ota.conf sed expression] [registry: s10 (OTA switched on, default) | pre (as before S10: no OTA)]
   local R=$1 sedx=${2-} reg=${3:-s10}
-  mkdir -p "$R/devices/$DEV/certs" "$R/installer/certs/hb" "$R/installer/lib/hb"
+  mkdir -p "$R/devices/$DEV/certs" "$R/keys"
   ln -s "$G/tools" "$R/tools"
   ln -s "$G/release" "$R/release"
-  ln -s "$G/keys" "$R/keys"
+  cp -R "$G/keys/public" "$R/keys/public"; cp "$Z9K/ota.x509.pem" "$R/keys/public/ota.x509.pem"   # the Z9X of these tests
   mkdir -p "$R/devices"; ln -s "$G/vendors" "$R/vendors"
   mkdir -p "$R/devices/$DEV/image"
   (cd "$G/devices/$DEV/image" && find . -maxdepth 1 -type f ! -name '*.pyc' -exec cp {} "$R/devices/$DEV/image/" \;)
@@ -116,9 +116,6 @@ EOF
   cp "$WORK/plat/platform.x509.pem" "$R/devices/$DEV/certs/"
   { echo "# test certificates"; echo "ota/ota  $(fpr "$HBK/ota.x509.pem")"; echo "ota_next  $(fpr "$HBK/ota_next.x509.pem")"; } \
     > "$R/devices/$DEV/certs/FINGERPRINTS.txt"
-  cp "$Z9K/ota.x509.pem" "$R/installer/certs/ota.x509.pem"
-  cp "$HBK/ota.x509.pem" "$R/installer/certs/hb/ota.x509.pem"
-  cp "$G/devices/$DEV/image/blobs_allow.txt" "$R/installer/lib/hb/blobs_allow.txt"
   # T5, T6 and T7 recorded as passed: hb-nogms is open here (the gate_ cases close it)
   mkdir -p "$R/devices/$DEV/install"
   printf 'T%s\tpass\t2026-11-01\ttest-build\tota_tools_test fixture\n' 5 6 7 > "$R/devices/$DEV/install/OTA_RESULTS.tsv"
@@ -640,10 +637,7 @@ for n in ('ota_next.x509.pem', 'ota.x509.pem'): z.writestr(zipfile.ZipInfo(n, (2
   refuse "--check refuses the swapped order" "is not [" oc --root "$FX" --check "$WORK/sw.zip"
   R=$WORK/oc_z9x; mktree "$R"; cp "$Z9K/ota.x509.pem" "$R/devices/$DEV/certs/ota_next.x509.pem"
   echo "ota_next $(fpr "$Z9K/ota.x509.pem")" >> "$R/devices/$DEV/certs/FINGERPRINTS.txt"
-  refuse "a Z9X certificate as ota_next is refused" "another key set" oc --root "$R" --out "$WORK/x.zip"
-  R=$WORK/oc_rel; mktree "$R"; cp "$G/keys/public/ota.x509.pem" "$R/devices/$DEV/certs/ota_next.x509.pem"
-  echo "ota_next $(fpr "$G/keys/public/ota.x509.pem")" >> "$R/devices/$DEV/certs/FINGERPRINTS.txt"
-  refuse "the real Z9X release certificate (public) as ota_next is refused" "keys/public" oc --root "$R" --out "$WORK/x.zip"
+  refuse "the Z9X certificate as ota_next is refused" "keys/public/ota.x509.pem (another key set)" oc --root "$R" --out "$WORK/x.zip"
   R=$WORK/oc_same; mktree "$R"; cp "$HBK/ota.x509.pem" "$R/devices/$DEV/certs/ota_next.x509.pem"
   refuse "ota_next equal to ota is refused" "same certificate" oc --root "$R" --out "$WORK/x.zip"
   R=$WORK/oc_small; mktree "$R"; cp "$WORK/small/ota.x509.pem" "$R/devices/$DEV/certs/ota_next.x509.pem"
@@ -758,7 +752,7 @@ EOF
   meta "$GOOD"
   expect 0 "check_release: the good state passes" cr
   has "$OUT" "releases/latest = v1.0.7" "check_release: latest is v1.0.7"
-  has "$OUT" "releases/latest/update-public-nogms.json verifies with installer/certs/ota.x509.pem" \
+  has "$OUT" "releases/latest/update-public-nogms.json verifies with keys/public/ota.x509.pem" \
     "check_release: the legacy file on Latest (Z9X images up to 1.0.7) checked"
   has "$OUT" "z9x-hb/update-hb-nogms.json: hb-nogms 1.0.8-beta1 (1000801)" "check_release: the hb manifest checked"
   grep -qE "release (upload|create|delete|edit)" "$GF/calls.log" && bad "check_release called a writing gh command" \
@@ -790,7 +784,7 @@ EOF
   mv "$WORK/held.sig" "$GF/z9x-hb/update-hb-test.json.sig"
   cp "$GF/v1.0.7/update-public-nogms.json.sig" "$WORK/held.sig"
   openssl dgst -sha256 -keyform DER -sign "$HBK/ota.pk8" -out "$GF/v1.0.7/update-public-nogms.json.sig" "$GF/v1.0.7/update-public-nogms.json"
-  refuse "check_release: the Latest Z9X manifest signed with the HB key is red" "does not verify with installer/certs/ota.x509.pem" cr
+  refuse "check_release: the Latest Z9X manifest signed with the HB key is red" "does not verify with keys/public/ota.x509.pem" cr
   mv "$WORK/held.sig" "$GF/v1.0.7/update-public-nogms.json.sig"
   echo x > "$GF/z9x-hb/notes.txt"
   refuse "check_release: another asset on the z9x-hb tag is red" "asset notes.txt" cr

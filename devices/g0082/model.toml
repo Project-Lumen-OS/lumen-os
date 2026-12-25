@@ -70,7 +70,7 @@ stable_manifest = '{updates}/update-public-nogms.json'
 stable_channel = 'public-nogms'
 stable_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/{slug}-{version}/'
 stable_image = 'lumen-os-{version}-nogms-system.img'
-certs = 'installer/certs/ota.x509.pem keys/public/ota_next.x509.pem'
+certs = 'keys/public/ota.x509.pem keys/public/ota_next.x509.pem'
 
 [cast]
 # read from the vendor partition of the stock v6.15.62
