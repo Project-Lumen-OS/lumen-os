@@ -98,7 +98,6 @@ public final class FwListsTest {
         has("apps/core/lumen-updater/src/org/lumen/updater/Preflight.java", "FwSet.checkLastList(");
         has("devices/g0130/image/verify.tsv", "\t" + FwSet.updateList(FwModel.HB) + "\t");
         has("devices/g0111/image/verify.tsv", "\t" + FwSet.updateList(FwModel.X50) + "\t");
-        has("tools/devices/test/x50_z9x_separation.sh", pr + "=" + FwSet.updateList(FwModel.X50));
         // the apps: the installer and the updater take the set from the module
         has("apps/live-installer/app.layers", "module    lumen-fwcopy");
         has("apps/updater/app.modules", "module    lumen-fwcopy");

@@ -56,7 +56,7 @@ require(JavaVersion.current() == JavaVersion.VERSION_21) { "Lumen OS is built wi
 
 // The images: registry, recipes, packages and every step from a base to a system image (image-plan/README.md). Its task
 // types are compiled before the scripts that register them. The test of one module in a copy of the tree does without them: it
-// names the program that reads the recipes of the apps, -Plumen.apps=CLASSPATH (tools/gradle/run_module.sh).
+// names the program that reads the recipes of the apps, -Plumen.apps=CLASSPATH.
 if (!providers.gradleProperty("lumen.apps").isPresent) {
     // Gradle empties the output folders of a build that it sees for the first time, also behind a link.
     require(!java.nio.file.Files.isSymbolicLink(file("image-plan").toPath())) { "image-plan is a link, and a build here would delete what the checkout behind it has built. Give -Plumen.apps, see tools/apps/app class-path." }

@@ -155,8 +155,7 @@ listed in `persist.txt`; the app (`BootLogs`) picks the chunks per start, filter
 (`Scrubber`) every line again, and the helper waits up to 10 minutes for its ack. A report over 5 MB goes in parts
 (`ReportUploader.parts`, `PartUpload`, upload id = the start of the zip's sha256, so a try from the queue resumes it).
 Tests: `test/logkeep_test.sh` (host), `test/logkeep_rss_test.sh` (the writers' memory under one-true-awk 20231124
-built from source; `LUMEN_LOGKEEP_RSS_LINES=2000000` for the long run), mutants `keep` and `bootlogs` of
-`test/mutate.py`.
+built from source; `LUMEN_LOGKEEP_RSS_LINES=2000000` for the long run).
 
 ## Where it goes
 
@@ -208,9 +207,7 @@ comes from the log helper (above), so no app ever shows Android's log access dia
   emulator (persist.lumen.report.url must take, else it stops before any Send: an unrooted image would send the test
   reports to our real server), against `test/ui/fake_server.py` on the host; asserts focus, pages, the switch, the
   code, failed and offline in Russian and English, light and dark, one screenshot per state.
-- `python3 apps/core/lumen-report/test/mutate.py [NAME_PART...]`: every mutant must turn run.sh red (in place: a
-  frozen clone only); name parts pick a subset (`stop orderly standby` for the unexpected stop).
-- Server: `python3 tools/stats/server/test_lumen_reports.py`, `python3 tools/stats/server/mutate_lumen_reports.py`.
+- Server: `python3 tools/stats/server/test_lumen_reports.py`.
 
 ## Our server or Cloudflare
 

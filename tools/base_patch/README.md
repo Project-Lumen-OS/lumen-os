@@ -12,7 +12,7 @@ base APK's dex and refuses anything it was not written for. No key is needed for
 | `base_patch.py` | `files` makes the dex and the manifest of every file of the table with all of its fixes, which is what the image build takes. `build` makes the dex of one fix, `apply` / `patched_apk()` swaps the result into a copy of the APK |
 | `DexSwap.java` | dexlib2: the base dex with the class and its nested classes replaced, nothing else touched |
 | `tools.tsv` | dexlib2 (Google Maven) and guava (Maven Central), fetched to `~/.cache/lumen/base_patch`, sha256 pinned. The image build brings both from `inputs.lock` and fetches nothing here |
-| `test/` | `run.sh` (host tests), `mutate.py` (mutants, all must die) |
+| `test/` | `run.sh` (host tests) |
 
 `image-plan/layer/base-fixes.tsv` names the packages of the recorded bases that lack a fix. The task `baseFixes` takes them
 out of a base and leaves `<App>.dex` and `<App>.xml` in `image-plan/build/images/made/base-fixes`. The part
@@ -21,7 +21,7 @@ the last pin of their chain once more, keeps every other entry byte for byte and
 old classes. No image with the version of a release may still have a package of that table. A new fix with a
 `manifest.json` needs this file in the row of its package there too.
 
-A new or changed fix needs its proof first: `test/run.sh`, `mutate.py` and the result pin.
+A new or changed fix needs its proof first: `test/run.sh` and the result pin.
 
 The recipe of the Z9X drops the `oat/` folder of each of the three apps. The other images keep it, as the released ones
 did: ART finds that its dex checksum is stale, runs the app from the APK and compiles it in the background.
@@ -58,7 +58,6 @@ sh tools/base_patch/test/run.sh
 BASE_APK=~/lumen-builder-backup/play6-out/target/product/generic/system/system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk \
   JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 BUILD_TOOLS=$ANDROID_HOME/build-tools/36.0.0 \
   sh tools/base_patch/test/run.sh   # where the base is: also the real dex against its pin
-python3 tools/base_patch/test/mutate.py
 ```
 
 ## tvsettings_about

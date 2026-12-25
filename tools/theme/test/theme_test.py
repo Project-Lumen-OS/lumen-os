@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """Tests of the theme tools: the generator (tokens.json -> Theme.java, Curves.java, Palette.java, tokens.xml), the
 scanner that finds raw UI values, and the ratchet check (check_theme.py). Run: python3 -B tools/theme/test/theme_test.py
-(tools/arch/run_full.sh runs it; tools/theme/test/mutate.py proves every test can fail). THEME_DIR=<dir> runs the same
-tests against a copy of the tools (the mutants)."""
+THEME_DIR=<dir> runs the same
+tests against a copy of the tools."""
 import copy
 import io
 import json

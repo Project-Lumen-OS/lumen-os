@@ -267,7 +267,6 @@ OVERLAY_WINDOWS = {
     "apps/LumenProjector/core/src/org/lumen/projector/AfCardWindow.java": "KeyHook.front(card, true);",
 }
 found = set()
-# followlinks: a mutator scratch tree links the modules it does not copy (test/mutate_keys.py)
 for dp, _dn, fn in (w for a in APP_ROOTS for w in os.walk(os.path.join(G, a), followlinks=True)):
     for f in fn:
         if f.endswith(".java") and "/test" not in "/" + os.path.relpath(dp, G):

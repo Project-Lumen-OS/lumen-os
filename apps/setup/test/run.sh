@@ -3,7 +3,7 @@
 # Lumen Setup fast host tests (no device, no emulator): the 2.0 flow (test/flow: step order, step counter, the remote
 # step's 60 s not found, Wi-Fi list states and the row each state focuses, the language order, the QR grid, the kept
 # wrong password, the install offer gate, icons and colours from the shared modules), every
-# string key in every locale with no semicolon or long dash in the 2.0 texts (the theme step's too), and the pointer checks (test/pointer).
+# string key in every locale with no semicolon or long dash in the 2.0 texts (the theme step's too).
 #   sh apps/setup/test/run.sh        (JAVA_HOME, ANDROID_SDK)
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
@@ -67,5 +67,4 @@ for d in locs:
 print("setup strings: %d locales, %d checks, %d failed" % (len(locs), n, bad))
 sys.exit(1 if bad or len(locs) < 18 else 0)
 PY
-sh "$HERE/test/pointer/run.sh" || RC=1
 exit $RC

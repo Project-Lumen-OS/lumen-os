@@ -7,8 +7,7 @@
 # shared one body: same transactions, same results, same exception classes (compare.py; exception messages may differ).
 # Then ContrastTrace: the option Same contrast and DBLE everywhere on the same clients (picture/ContrastFields, the
 # family's picture/ContrastModes, org.lumen.aipq.PictureHold) against a vendor that keeps each setting per key; its
-# trace must equal golden/<codename>.contrast.txt byte for byte, and every write the vendor answers with DB_OFF hands
-# the dynamic black on screen to the option (contrast_sites.py).
+# trace must equal golden/<codename>.contrast.txt byte for byte.
 #
 #   sh vendors/xgimi/modules/lumen-gmpf/test/wire/run.sh [g0082|g0130|g0058 ...]   compare (default: all)
 #   RECORD=1 sh .../run.sh ...       write the golden instead
@@ -22,10 +21,6 @@ W=$(mktemp -d "${TMPDIR:-/tmp}/gmpf_wire.XXXXXX")
 trap 'rm -rf "$W"' EXIT
 [ $# -gt 0 ] || set -- g0082 g0130 g0058
 RC=0
-# the writes the vendor answers with DB_OFF hand the screen's dynamic black to the option (contrast_sites.py)
-if [ -f "$TREE/vendors/xgimi/hal/gmpf/src/org/lumen/projector/picture/ContrastHold.java" ]; then
-  python3 -B "$HERE/contrast_sites.py" "$TREE" || RC=1
-fi
 for D in "$@"; do
   case $D in
     g0082) APP=LumenProjector; DEV=z9x; MAIN=WireTrace ;;

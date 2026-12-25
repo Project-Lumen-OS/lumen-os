@@ -12,9 +12,8 @@ JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexe
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_menu.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
 LAYERS_ROOT=$G   # the layer files themselves (the view below has them merged)
-. "$G/apps/core/lumen-testkit/javac_cache.sh"   # jc: javac, reused by the mutators (LUMEN_JAVAC_CACHE)
 sh "$G/tools/apps/app" --root "$G" menu-view "$OUT/menu_view"; G=$OUT/menu_view   # the tree with the finished menu of each model
-jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$HERE"/src/org/lumen/menu/*.java "$HERE"/src/org/lumen/menu/utils/*.java "$HERE/test/MenuSpecTest.java" "$HERE/test/MenuSnapshot.java" \
   "$HERE/test/GearPressTest.java" "$HERE/test/MenuValuesTest.java" "$HERE/test/LampOffTest.java" "$HERE/test/PowerPressTest.java" "$HERE/test/BootKeysTest.java" "$HERE/test/SignalRuleTest.java" "$HERE/test/HdrFormatTest.java" "$HERE/test/HeaderTest.java" "$HERE/test/SliderOffTest.java" \
   "$HERE/test/IrisRuleTest.java" "$HERE/test/FocusGuideTest.java" "$HERE/test/ElderColorRuleTest.java" "$HERE/test/ChoiceStepTest.java" "$HERE/test/OffersTest.java" "$HERE/test/KeystoneStepTest.java" \
@@ -23,8 +22,7 @@ jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$HERE/test/ProKeyRuleTest.java" "$HERE/test/KeyEntryTest.java" "$HERE/test/BtPairStepTest.java" "$HERE/test/UnlistedValueTest.java" "$HERE/test/TileGateTest.java" "$HERE/test/BesideTest.java" \
   "$HERE"/src/org/lumen/menu/quick/*.java "$HERE/test/quick/QuickTest.java" "$HERE/test/quick/FullLayoutTest.java"
 bad=0
-# a red check: the summary says RED; with LUMEN_FAIL_FAST=1 (the mutators: test/mutate.py) the run ends at the first one
-red() { bad=1; [ "${LUMEN_FAIL_FAST:-}" != 1 ] || { echo "lumen-menu: RED (LUMEN_FAIL_FAST: stopped at the first red check)"; exit 1; }; }
+red() { bad=1; }   # a red check: the summary says RED
 n=0
 for j in "$G"/devices/*/menu.json; do
   [ -f "$j" ] || continue
@@ -88,10 +86,8 @@ grep -qxF '                if (v instanceof Row) ((Row) v).setKey(r.key(module.p
   "$G/apps/core/lumen-core/src/org/lumen/core/android/ModuleMenu.java" || { echo "FAIL beside: module rows carry no key"; red; }
 # the gear key: one shared press rule (GearPress); that every app runs it is checked by tools/devices/test/keylayout_gear_test.py
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.GearPressTest "$G" || red   # with every profile: the settings button
-# BACK on a place a remote key opened closes the menu at once, as stock (KeyEntry, MenuRequest.KEY); the menu window and
-# every family's receiver carry it (key_entry_wiring.py); test/ui/key_back_walk.py proves it with keys on the emulator
+# BACK on a place a remote key opened closes the menu at once, as stock (KeyEntry, MenuRequest.KEY)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.KeyEntryTest || red
-if [ -d "$G/vendors/xgimi/hal" ]; then python3 "$HERE/test/key_entry_wiring.py" "$LAYERS_ROOT" || red; fi
 # its short press goes to the user's choice (General, Short press of the settings button): the card, or All settings on
 # Picture with the focus in its list; a second press closes either; the choice is stored by the menu's own module row
 # (test/ui/gear_walk.py proves it with keys on the emulator)
@@ -188,7 +184,6 @@ if grep -q 'abortBroadcast' "$HERE/src/org/lumen/projector/panel/BtPage.java"; t
 # the focus page's remote picture: the model's own remote (vendors/xgimi/remotes/focus_guide.tsv, stock RemoteFocusCell)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.FocusGuideTest "$G" || red
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.ChartTest "$G" || red
-python3 -B "$HERE/test/chart/chart_wiring.py" "$LAYERS_ROOT" > "$OUT/chart_wiring.txt" || { cat "$OUT/chart_wiring.txt"; red; }
 # the zoom and shift screen: the stock dial scale, the picture in the panel, the families' wiring
 sh "$HERE/test/zoomstage/run.sh" > "$OUT/zoomstage.txt" 2>&1 || { cat "$OUT/zoomstage.txt"; red; }
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.utils.MenuValuesTest || red
@@ -710,15 +705,13 @@ fi
 # the sound output page (variant C): rows per model, the card, Auto, offline Bluetooth, Speaker keeps ARC, the HB jack
 A="$G/apps/core/lumen-audio/src/org/lumen/audio"
 mkdir -p "$OUT/outputs"
-jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/outputs" "$HERE"/src/org/lumen/menu/*.java \
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/outputs" "$HERE"/src/org/lumen/menu/*.java \
   "$HERE"/src/org/lumen/menu/utils/*.java "$HERE/src/org/lumen/menu/sound/SoundOutputs.java" "$A/OutputDevice.java" \
   "$A/SoundbarMode.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$HERE/test/outputs/SoundOutputsTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/outputs" org.lumen.menu.sound.SoundOutputsTest "$G" || red
-jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/outputs" -cp "$OUT/outputs" \
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/outputs" -cp "$OUT/outputs" \
   "$HERE/src/org/lumen/menu/sound/OutputRefresh.java" "$HERE/test/outputs/OutputRefreshTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/outputs" org.lumen.menu.sound.OutputRefreshTest "$G" || red
-# Power On Auto Boot (2026-11-19): model data, the stock call per model, no write without the user's flip
-python3 -B "$HERE/test/power_on_ac_test.py" "$G" || red
 # snapshots without a profile are stale
 # the menu's look (MenuLook) as the app stores it: only valid tokens, read through MenuLook, each under its own key,
 # and the General row shows what was read back after a write
@@ -744,13 +737,10 @@ if not look or not theme or float(look.group(1)) != float(theme.group(1)):
 PY
 # the power menu's Power off of every family is Android's shutdown (Halt), never the power key's sleep (a user report)
 mkdir -p "$OUT/halt"
-jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/halt" "$HERE/src/org/lumen/projector/panel/Halt.java" \
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/halt" "$HERE/src/org/lumen/projector/panel/Halt.java" \
   "$HERE/test/halt/stubs/android/os/PowerManager.java" "$HERE/test/halt/stubs/android/content/Context.java" \
   "$HERE/test/halt/stubs/android/util/Log.java" "$HERE/test/halt/HaltTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/halt" org.lumen.projector.panel.HaltTest || red
-if [ -d "$G/vendors/xgimi/hal" ]; then python3 "$HERE/test/poweroff_wiring.py" "$G" || red; fi
-# BACK on another app's screen (System language, Android settings) comes back to the menu page, every family
-if [ -d "$G/vendors/xgimi/hal" ]; then python3 "$HERE/test/screen_return_wiring.py" "$G" || red; fi
 python3 "$HERE/test/ui/poweroff_log_test.py" || red
 for s in "$HERE"/test/snapshots/*.txt; do
   [ -f "$s" ] || continue

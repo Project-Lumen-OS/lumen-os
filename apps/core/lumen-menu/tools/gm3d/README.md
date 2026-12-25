@@ -42,5 +42,4 @@ Budget: under 1.5 MB per model (ps 1.31 MB, switch 0.75, xbox 0.37, pad 0.37; en
 
 ## Tests
 
-`sh test/gm3d/run.sh` (reader, framing, motion, gate, wiring; `GM_APK=... ` also checks the APK's assets) and
-`python3 test/gm3d/mutate.py` (fallback and reader mutants).
+`sh test/gm3d/run.sh` (reader, framing, motion, gate, wiring; `GM_APK=... ` also checks the APK's assets).

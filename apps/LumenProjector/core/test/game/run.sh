@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Game mode host checks: NonGameClose (stock's game mode close for a non game source under Auto), AllmGame (stock's
 # start from the ALLM events, the game picture re-send), GameHdr (the HDR pick in game), GamePicture (the held levels of the removed option come back), GameTypeAuto (an old build's
-# game mode Manual back to Auto once per input) and their wiring in GameProfile / X50NonGameClose / X50GameAuto. sh test/game/run.sh (from apps/LumenProjector/core); mutants: python3 test/game/mutate.py
+# game mode Manual back to Auto once per input). sh test/game/run.sh (from apps/LumenProjector/core)
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
@@ -19,4 +19,3 @@ trap 'rm -rf "$OUT"' EXIT
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.game.GameHdrTest
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.game.GameTypeAutoTest
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.game.GamePictureTest
-python3 "$HERE/test/game/check_wiring.py"

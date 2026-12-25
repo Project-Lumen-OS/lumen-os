@@ -57,8 +57,7 @@ and its `devices/<code>/ota.conf` adds its wire id to the compressed-snapshot li
 `neutral` (the HB and X50 family target: channels, beta, install checks, the boot gate, the compressed-snapshot list
 against `ota.conf`, the recipe copies), `fixed` (the Z9X: the fixed channel tag with its beta file, the guide links)
 and `recovery` (the Play 6: its own channel, no beta). The shared code has its own suite
-(`apps/core/lumen-updater/test/run.sh`, with the facts of every recipe's target, `TargetFactsTest`) and mutants
-(`apps/core/lumen-updater/test/mutate.py`, also on the specs). Suites
+(`apps/core/lumen-updater/test/run.sh`, with the facts of every recipe's target, `TargetFactsTest`). Suites:
 the rows with `apps/updater` in `tools/suites.tsv`.
 
 ## History

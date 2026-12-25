@@ -72,7 +72,7 @@ The receiver is GPL-3.0 (UxPlay). Every image that ships it must offer the Corre
 
 ## Tests
 
-- `sh apps/airplay/test/run.sh` (rules, model table, manifest wiring), `python3 apps/airplay/test/mutate.py`
+- `sh apps/airplay/test/run.sh` (rules, model table, manifest wiring)
 - `python3 tools/devices/test/cast_models_test.py` (the rule, red cases, the source zip)
 - lumen-menu, HB menu, LumenProjector, RS30 image tests (snapshots carry the new tile and row)
 - Renders (headless emulator, demo states): the working notes

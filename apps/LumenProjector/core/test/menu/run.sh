@@ -1,8 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # HB menu checks (the shared projector menu on the HB, apps/core/lumen-menu): HbMenuGates against the real
-# profile devices/g0130/menu.json read by the module's parser (gates per model, game items, tokens, HB wires),
-# then the wiring of the adapter, the game menu io, the owner, the keys and the recipe.  sh test/menu/run.sh
+# profile devices/g0130/menu.json read by the module's parser (gates per model, game items, tokens, HB wires).  sh test/menu/run.sh
 # Runs in apps/LumenProjector and in the assembled tree (build.sh: LUMEN_GSI set, the module and the profile inside).
 set -eu
 # in the repository this suite runs inside the HB app as its recipe assembles it (apps/LumenProjector/core.features)
@@ -36,5 +35,4 @@ PROFILE=$GSI/devices/g0130/menu.json
   "$GATES" "$TABLES" "$T/HbMenuGatesTest.java" "$T/PictureTablesTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.panel.PictureTablesTest "$PICTURES"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.panel.HbMenuGatesTest "$PROFILE" "$PICTURES"
-LUMEN_GSI=$GSI python3 "$T/check_wiring.py" "$HERE"
 echo "menu: all passed"

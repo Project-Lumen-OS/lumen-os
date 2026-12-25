@@ -42,7 +42,7 @@ in parts to `/lumen/v1/report/part`, at most 64 MiB) answers `201 {"code":"LR-XX
 path: reports are read over ssh (`lumen_reports.py list | show CODE | cat CODE | rm CODE | prune`). Stored in the state directory for 30 days, at most 8 GiB, with the HMAC of the
 report install id, kind, model, version, size and sha256, never the address. Limits in memory: 6 an hour and 20 a
 day per address, 10 a day per projector, 300 a day in all. Kind `test` is checked and not stored (the deploy health
-check). Tests: `python3 tools/stats/server/test_lumen_reports.py`, mutants `mutate_lumen_reports.py`.
+check). Tests: `python3 tools/stats/server/test_lumen_reports.py`.
 
 HDMI reports of the CEC tools and EDID info modules (`apps/core/lumen-hdmi-report`, "Send EDID and CEC logs for
 analysis"): `POST /lumen/v1/hdmi` with the report as gzip JSON (at most 32 KiB packed, 96 KiB unpacked) answers
@@ -53,7 +53,7 @@ the report, the received time, the SHA-256 of the status token and, once the bot
 the token first; never the address. Limits: 4 an hour and 10 a day per address, 500 a day in all. Read over ssh only
 (`lumen_hdmi.py list | show CODE | edid CODE N | seen CODE | rm CODE | prune`);
 the bot asks the status over a local Unix socket (`lumen_stats.py --hdmi-socket PATH`). Tests:
-`python3 tools/stats/server/test_lumen_hdmi.py`, mutants `mutate_lumen_hdmi.py`.
+`python3 tools/stats/server/test_lumen_hdmi.py`.
 
 Write only from the internet: nginx names every route (ping POST, stats GET, report POST, report/part POST) and
 answers 404 for anything else under `/lumen/`. The limits count the peer's own address; on the older test address only a

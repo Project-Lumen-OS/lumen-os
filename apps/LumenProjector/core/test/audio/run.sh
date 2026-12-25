@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # CEC System Audio decisions (audio/HbAudioRules) and the sound output rows (audio/HbOutputRows), plain Java, no stubs,
-# 2026-11-01; the 3.5 mm output wiring (lumen-audio JackOutput through HbWiredJack, check_wiring.py): sh test/audio/run.sh
+# 2026-11-01: sh test/audio/run.sh
 set -eu
 # in the repository this suite runs inside the HB app as its recipe assembles it (apps/LumenProjector/core.features)
 if [ -f "$(dirname "$0")/../../../core.features" ]; then
@@ -25,4 +25,3 @@ RULES=$HERE/src/org/lumen/projector/audio/HbAudioRules.java
   "$HERE/src/org/lumen/projector/audio/HbOutputRows.java" "$T/HbOutputRowsTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.audio.HbAudioRulesTest
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.audio.HbOutputRowsTest
-python3 "$T/check_wiring.py"

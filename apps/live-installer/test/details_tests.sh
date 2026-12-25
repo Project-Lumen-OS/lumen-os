@@ -4,7 +4,7 @@
 # a string of the app, never as the engine text), strings_check.py (the texts of both installer apps, the details,
 # every language folder complete, no engine text in details(...)) and AddonImageTest (the Google services add-on image
 # as the stock kernels read its superblock, and the heads of release/ota/test/gapps_heads the boot reader's repair goes
-# by). test/run.sh runs them as part of the full suite; details_mutate.py (a CI mutator) runs this file.
+# by). test/run.sh runs them as part of the full suite.
 #   sh apps/live-installer/test/details_tests.sh [GSI_DIR]
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)

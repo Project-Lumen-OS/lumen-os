@@ -50,6 +50,5 @@ A new model of a known family needs nothing here. A new family adds its data fol
   from this folder; the shared list is power, restart; no model keeps its own copy of the menu or the screen.
 - `tools/devices/cec_defaults.py check` and `tools/devices/test/cec_defaults_test.sh`: each data folder's
   `lumen_cec.xml` equals the stock table.
-- `apps/core/lumen-remote/test/keys/run.sh` (check_keys.py), `tools/devices/test/keylayout_gear_test.py`,
-  `apps/core/lumen-source/test/check_source.py`: the key routing.
+- `apps/core/lumen-remote/test/keys/run.sh` (check_keys.py), `tools/devices/test/keylayout_gear_test.py`: the key routing.
 - `tools/devices/test/resume_key_test.py` and `layerEditsTest` of image-plan: the power key values of each family.

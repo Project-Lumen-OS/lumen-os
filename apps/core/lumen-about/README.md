@@ -136,5 +136,4 @@ projector app manifest declares the provider (authority `org.lumen.about`, expor
 firmware forms, system.ini forms), the rows, the catalog (signature, frame, size cap, official addresses, version
 mapping, which copy is kept, the published catalog with the real certificate in `test/live/`), WayBack, the Android
 compile, `check_repo.py` (texts, wiring, the TvSettings contract, read only, no model data in the code) and
-`tools/i18n/ui_words.py`. `python3 apps/core/lumen-about/test/mutate.py`: every mutant must be killed. The TvSettings
-side: `sh tools/base_patch/test/run.sh`, the catalog side: `tools/devices/test/installer_catalog_test.py`.
+`tools/i18n/ui_words.py`. The TvSettings side: `sh tools/base_patch/test/run.sh`, the catalog side: `tools/devices/test/installer_catalog_test.py`.

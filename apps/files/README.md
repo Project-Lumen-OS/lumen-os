@@ -61,8 +61,5 @@ permissions file. On Z9X and Play 6 it is dexpreopted like Home.
 
 ## Tests
 
-- `sh test/run.sh`: model rules (`test/model/ModelTest`), the SMB client (`test/net`), APK names, and wiring
-  (`test/wiring.py`: manifest, installer hand-off, Lumen Play first, Home's link and hand-off, strings, icons, every
-  image recipe).
-- `python3 test/mutate.py`: mutants of the rules and the wiring. Each one must turn the run red.
+- `sh test/run.sh`: model rules (`test/model/ModelTest`), the SMB client (`test/net`), APK names.
 - Renders: headless emulator on the build host only (the working notes).

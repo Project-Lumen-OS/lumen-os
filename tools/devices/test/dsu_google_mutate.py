@@ -51,7 +51,7 @@ MUTANTS = [
     ("engine_plan_without_choice", S + "Engine.java", 'b.append("\\ngoogle=").append(p.google == null ? "-" : p.google.word())',
      'b.append("\\ngoogle=").append("-")',
      "equivalent today: yes / no also changes the planned table (lumen_gapps_addon_t), which the plan id holds; kept as a second guard"),
-    # the download (Fetch over the shared apps/core/lumen-download; the download itself: its own test/mutate.py)
+    # the download (Fetch over the shared apps/core/lumen-download)
     ("fetch_no_sha", S + "Fetch.java", "if (!Bin.hex(md.digest()).equals(z.sha256)) { ParallelDownload.discard(f); return BAD; }", ""),
     ("fetch_keeps_bad_file", S + "Fetch.java", "if (!Bin.hex(md.digest()).equals(z.sha256)) { ParallelDownload.discard(f); return BAD; }",
      "if (!Bin.hex(md.digest()).equals(z.sha256)) { return BAD; }"),

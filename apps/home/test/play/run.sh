@@ -5,7 +5,7 @@
 # first. sh test/play/run.sh (plain JDK, no R.java)
 # PlayGateTest: the rule. The python part pins the wiring: the gate is the first statement of Launch.start (every
 # launch of Home goes through it), the sign-in intent (TvSettings' add account screen for com.google, no picker), the
-# account read, the permission in the manifest and in both privapp lists of the tree. Mutants: test/play/mutate.py.
+# account read, the permission in the manifest and in both privapp lists of the tree.
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)

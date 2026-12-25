@@ -19,5 +19,4 @@ is on. Used by CEC tools (`cec-tools`, port 8761) and EDID info (`edid-info`, po
   fragment or the typed code, keeps the token in that browser, sends it in the header of every `api/` call.
 
 A recipe takes with this module, as file lines, lumen-netapi's `Http`, `HttpServer` and `Pairing`, lumen-control's
-`Json` and `LanAddress`. Tests: `test/run.sh` (WebAccessTest, the Android half against android.jar), `test/mutate.sh`
-(the auth, path, header, EDID read-only and CEC frame guards of this module and of both modules' `/api/`).
+`Json` and `LanAddress`. Tests: `test/run.sh` (WebAccessTest, the Android half against android.jar).

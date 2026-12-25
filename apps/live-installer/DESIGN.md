@@ -410,7 +410,7 @@ Way back on the Z9X (the Z9X image has no `lumen_ota.sh`, so no first-start esca
   `apps/LumenSetup` and its forks.tsv row are gone, the public tree gets a held copy without the row), the updater
   hand-over lives in the shared `apps/core/lumen-updater` (`Dsu.java`, behind `UpdateTarget.dsuHandover`); active only
   with `ro.gsid.image_running=1`, no kill switch `ro.lumen.dsu_install=0` AND the installer app present. The Z9X updater
-  (`devices/g0082/apps/updater/target.spec`, dsu_handover false) is not changed; `test/hooks_tests.sh` checks it.
+  (`devices/g0082/apps/updater/target.spec`, dsu_handover false) is not changed.
 - `lineage/patches/dsu/0001-libfiemap-loop-fallback-for-dsu.patch`: Lumen's own gsid gets the loop-device
   fallback back, only for `/data/gsi/dsu/` images and only with `ro.lumen.fiemap.loop_fallback=1` (section 7).
 

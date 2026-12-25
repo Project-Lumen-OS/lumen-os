@@ -73,7 +73,7 @@ updater's staging channel (ota `stage_channel`). The X50 line has two files (`<w
 switch read the same file, so it carries the packages); the Z9X has no ota table: its one file `public-beta` on the
 tag `z9x` is written by make_manifest.py without `--device`, its full update takes the build table's
 `var.SUPER_GROUP`, its key is `<keys_dir>/ota.pk8` and its certificate the Installer's. `test/model_test.py` pins
-these facts (`test/model_mutate.sh`: every mutant killed) and `test/sign_proof.sh` re-signs the live files of every
+these facts and `test/sign_proof.sh` re-signs the live files of every
 model byte for byte.
 
 `test/sign_proof.sh` (signing computer) signs the live SHA256SUMS and channel manifests of a model again and compares byte for byte.

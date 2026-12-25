@@ -19,8 +19,7 @@ no XGIMI code calls it, no XGIMI code is called from it. Facts and the plan of e
 Not a source of values of its own: every id, value, delay and retry count is the stock one, named with its stock
 class. No DLP firmware, calibration or factory call is in the allow list.
 
-Host tests: `bash vendors/jmgo/modules/jmgo-shark/test/run.sh` (= `./gradlew :jmgo-shark:check`), mutants
-`./gradlew :jmgo-shark:pitest`.
+Host tests: `./gradlew :jmgo-shark:check`, mutants `./gradlew :jmgo-shark:pitest`.
 
 Where it runs: the KD11CN image has no projector app of Lumen yet (`devices/kd11cn/model.toml` `apps`); the host that
 calls `DlpPower` before Android sleeps and after it wakes comes with the JMGO family adapter of the one projector app

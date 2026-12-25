@@ -24,7 +24,7 @@
 | annotations for token-only fields and parameters | `@ThemeColor`, `@ThemeDimen`, `@ThemeAlpha`, `@ThemeWeight`, `@ThemeMs`, `@ThemeScale` |
 | raw value scanner, ratchet check, its baseline | `tools/theme/scan.py`, `tools/theme/check_theme.py`, `tools/theme/baseline.tsv` |
 | inventory of every raw value with near-duplicate clusters | `tools/theme/inventory.py` |
-| tests | `tools/theme/test/theme_test.py`, `tools/theme/test/mutate.py`, `apps/core/lumen-ui/test/run.sh` (ThemeTest, ThemeApiTest) |
+| tests | `tools/theme/test/theme_test.py`, `apps/core/lumen-ui/test/run.sh` (ThemeTest, ThemeApiTest) |
 | gates | `./gradlew guardTheme` and the suite `theme-theme` |
 
 Outputs carry a GENERATED header: edit `tokens.json`, run `python3 tools/theme/gen_theme.py --write`, never edit an
@@ -64,7 +64,7 @@ screen never keeps a scale or a dp helper of its own. Text sizes are design px t
    (text.exact) or a step the role cannot be: a shrink-to-fit floor or start size (`Text.MENU_LABEL_GAME_FIT_MIN`,
    `MENU_LABEL_QUICK_TILE_MIN`), Home's small shelf hero, the Lumen Info overlay size setting; or a place whose
    role is 30 % or more from its size today and no role of its purpose is closer (it keeps today's size until the owner
-   picks a value; `tools/theme/test/text_places_test.py` pins those places); a text that does not
+   picks a value); a text that does not
    fit gets room from its layout (wrap, a growing row), never a smaller variant. **One font scale rule**: menus, cards and panels over the picture (fixed boxes) take
    `Ui.text` / `Ui.paint` in real px and never follow the user's text size; a full screen page of reading text
    (Home, Setup, the parental and safe mode pages, the installers, Info, the X50 1.x screens, casting) takes
@@ -153,8 +153,7 @@ gets a new scale step (or role), never a raw number.
 3. `python3 tools/theme/gen_theme.py --write`: it rewrites Theme.java, Curves.java, Palette.java, tokens.xml and the
    token table at the end of this file. Two branches that both add tokens resolve only tokens.json and run `--write`.
 4. Use it, then `python3 tools/theme/check_theme.py --update` to lock in the lower count.
-5. Run `sh apps/core/lumen-ui/test/run.sh`, `python3 tools/theme/test/theme_test.py`,
-   `python3 tools/theme/test/mutate.py`, the suites of the changed modules, and record the gates when APKs change.
+5. Run `sh apps/core/lumen-ui/test/run.sh`, `python3 tools/theme/test/theme_test.py`, the suites of the changed modules, and record the gates when APKs change.
 
 ## How check_theme works
 

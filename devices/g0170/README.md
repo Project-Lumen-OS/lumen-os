@@ -28,7 +28,7 @@ dtbo, vbmeta, vbmeta_system, system, vendor, product, system_ext, tvconfig, tvse
 the AVB chain verifies); the only difference is a file the unit writes itself in xgimiconfig (its Dolby Vision user
 values). The recipe takes the stock kernel from this dump (`build.conf` var.DUMP, KBOOT = its boot_b). The facts the
 model data follows are in `research/stock_v125.tsv`, held against the data by `tools/devices/test/stock_facts_gmpf.py`
-(one rule for every model with stock facts, mutants: `stock_facts_gmpf_test.py`).
+(one rule for every model with stock facts).
 
 Needs a live check on a unit (not provable from the dump): which remote the B872C is (its HID ids, every XGIMI id is
 mapped), that the vendor starts no hd_server2 when eye protection is on (the RS30 detection runs inside xgimi_middle,

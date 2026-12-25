@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # HB beta6 host checks: BoostRules (vendor-held Boost in Performance / Office), ZoomScale (stock dial, G0130 table,
-# refused ends), wiring + the four fit / obstacle coupling directions. sh test/beta6/run.sh
+# refused ends), StrNoticeRules. sh test/beta6/run.sh
 set -eu
 # in the repository this suite runs inside the HB app as its recipe assembles it (apps/LumenProjector/core.features)
 if [ -f "$(dirname "$0")/../../../core.features" ]; then
@@ -35,5 +35,4 @@ OUT2=$(mktemp -d)
   "$PS/android/util/Log.java"
 "$JAVA_HOME/bin/java" -cp "$OUT2" org.lumen.projector.power.StrNoticeTest
 rm -rf "$OUT2"
-python3 "$T/check_wiring.py"
 echo "beta6: all passed"

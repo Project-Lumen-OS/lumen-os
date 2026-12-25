@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-// jmgo-shark host tests (docs/TESTING.md): ./gradlew :jmgo-shark:check  (test/run.sh calls the same)
+// jmgo-shark host tests (docs/TESTING.md): ./gradlew :jmgo-shark:check
 //   test             JUnit 5 + Truth: DlpPowerTest (the stock sleep / wake light sequence), SharkCallTest (the allow
 //                    list and wire codes = vendors/jmgo/hal-tables/shark)
 //   android          SharkHidl compiled against Android 14 (the hwbinder transport; no host test can reach a HAL)

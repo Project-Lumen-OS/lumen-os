@@ -15,7 +15,6 @@ stock firmware. The installer catalog reads the same rows. `LIVE` allows install
   One language per screen: a language folder carries every text of the app or is deleted, so another system language
   reads English everywhere (`test/strings_check.py`). The
   engine's technical lines stay in `/data/lumen_dsu/report.txt`, `log.txt` and the copy for help in
-  `/sdcard/Android/data/org.lumen.dsuinstall/files/` (adb pull). Quick suite `sh apps/live-installer/test/details_tests.sh`,
-  mutants `python3 apps/live-installer/test/details_mutate.py`.
+  `/sdcard/Android/data/org.lumen.dsuinstall/files/` (adb pull). Quick suite `sh apps/live-installer/test/details_tests.sh`.
 - Root side by hand (adb root): `CLASSPATH=<apk> app_process /system/bin org.lumen.dsuinstall.RootMain probe|check`.
 - Image integration: [image/INTEGRATION.md](image/INTEGRATION.md).

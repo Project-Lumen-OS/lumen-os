@@ -3,7 +3,7 @@
 """model.py (the release facts of a model) and the scripts that read them: python3 model_test.py
 The facts of the models whose releases ran outside this kit until 2026-12 (the Z9X without an ota table, the HB with
 one shared Installer and updater channel) are pinned to what their units read (the published channel files, the
-live signatures of test/sign_proof.sh); the X50 line keeps its two channels. Mutants: test/model_mutate.sh."""
+live signatures of test/sign_proof.sh); the X50 line keeps its two channels."""
 import os
 import sys
 import unittest

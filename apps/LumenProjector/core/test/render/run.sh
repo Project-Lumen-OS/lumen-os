@@ -35,7 +35,7 @@ else tar -xzf "$T/ref-1.0.10.tgz" -C "$OUT/old"; fi
   "$T/scenarios.json" "$T/probes.json" > "$OUT/old.txt"
 
 # ---- the shared menu on the Z9X
-# RENDER_TREE / RENDER_PROFILE: an assembled tree and a profile to walk instead (mutate.py)
+# RENDER_TREE / RENDER_PROFILE: an assembled tree and a profile to walk instead
 if [ -n "${RENDER_TREE:-}" ]; then cp -R "$RENDER_TREE" "$OUT/tree"
 else sh "$ROOT/tools/apps/app" --root "$ROOT" tree g0082 LumenProjector "$OUT/tree" >/dev/null; fi
 PROFILE=${RENDER_PROFILE:-$ROOT/devices/g0082/menu.json}

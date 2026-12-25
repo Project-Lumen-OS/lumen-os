@@ -29,7 +29,7 @@ differs, a resource file under `devices/<code>/apps/tvinput/res/` with its fork 
 ## Tests
 
 - `test/run.sh` (suite `lumen_tvinput`): host tests of the boot source, BACK key, exit select, plug switch and tip,
-  HDMI focus, port rule and route; `test/mutate.py` its mutants (CI mutant row `tvinput`).
+  HDMI focus, port rule and route.
 - `test/emu/`: the plug tip on the Android TV emulator.
 - `./gradlew assembleApps -Papp=LumenTvInput`: every recipe of the app can be put together.
 

@@ -121,8 +121,7 @@ earlier builds (shown as Off, no check by itself, the next press goes to Notify 
   once and always waits for the user (`AutoMode.installsAlone`). The last copy of such an install (`Finish`, seconds of
   a full-screen notice) waits for the same window.
 
-Host test `test/org/lumen/updater/AutoModeTest.java`, wiring lines in `test/run.sh`, mutants `auto_*` in
-`test/mutate.py`.
+Host test `test/org/lumen/updater/AutoModeTest.java`, wiring lines in `test/run.sh`.
 
 ## X50 family (active since 2026-11-14 on the X50 Ultra and Ultra Max, since an earlier change on the three TITAN)
 
@@ -199,7 +198,7 @@ a 404 or 410 of its file (the download goes on with the full package in the same
 applyPayload throwing, or update_engine ending with any error but a cancel, missing space or a downgrade (the offer is
 then the full package, state found; the user starts it as usual). update_engine itself checks every block against the
 source and the result against the target, so a delta on the wrong system never changes the other slot's boot.
-Host test `test/org/lumen/updater/DeltaTest.java`, mutants `delta_*` in `test/mutate.py`.
+Host test `test/org/lumen/updater/DeltaTest.java`.
 
 ## Tests
 
@@ -213,7 +212,6 @@ Host test `test/org/lumen/updater/DeltaTest.java`, mutants `delta_*` in `test/mu
 - `test/download.sh`: PackageDownload over the shared download against the GitHub-like server of
   apps/core/lumen-download's test (the network wait, a corrupt first pass for the sha256 retry, 404 ends it, a
   complete file is checked without network). The download itself: `sh apps/core/lumen-download/test/run.sh`.
-- `test/jobs_mutate.py`, `test/mutate.py`: mutants of the worker, the download and of the model data and rules.
 - `test/run.sh` also pins the model table above per recipe (TargetFactsTest) and the two install ways (KindTest).
 - Model data (the one updater app apps/updater, its target specs): `apps/updater/test/fixed/run.sh` (Z9X),
   `apps/updater/test/neutral/run.sh` (HB, X50 family), `apps/updater/test/recovery/run.sh` (Play 6).

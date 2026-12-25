@@ -68,7 +68,7 @@ the stream volume followed ARC instead of the headphones.
 Hosts: every model's vendor adapter installs `PathSwitch` (which installs `StockVolume`), every output choice asks
 `BtA2dp` and takes Auto from `AutoOutput` (the HB also keeps its jack with `JackOutput`), the output choices with CEC (HB `cec/HbSystemAudio` through `HbAudioRules`, X50
 `AudioOutput` through `AudioRules`) ask `SoundbarMode`. Tests: `bash apps/core/lumen-audio/test/run.sh` (every model's
-chip table against its stock rows included), mutants: `python3 apps/core/lumen-audio/test/mutate.py` (on a frozen copy).
+chip table against its stock rows included).
 - `BootSound` (Android) and `BootSoundRules` (plain Java): Lumen's power-on sound on every model
   (`assets/lumen_audio/poweron.wav`, own work, `tools/brand/boot_sound`). A cold boot plays it from the shared
   `bootanimation.zip` (`part0/audio.wav`, the same bytes) while `persist.sys.bootanim.play_sound` is not 0: the app

@@ -26,8 +26,7 @@ volume: ARC and eARC stay on LineageOS's full volume behaviour, the volume keys 
 from `AudioService.adjustStreamVolume` (a TV with System Audio on and an output that is not absolute), the bar's
 `<Report Audio Status>` only reaches `displayOsd`, no volume panel shows at a wake. Stock gets the same by an empty
 `AudioService.mFullVolumeDevices` (code, no resource or setting does it); the flag is the data that gives that result on
-the LineageOS framework without a base rebuild. 0003 stays the half that makes the flag enough
-(`platform/image/test/device_config_test.sh` and its mutants guard both, every base, every recipe).
+the LineageOS framework without a base rebuild. 0003 stays the half that makes the flag enough.
 
 - Status: built into every image as the services.jar fix `services_hdmi` of `tools/base_patch` (README "services.jar":
   the patched classes swapped into each base's services.jar, odex, vdex, app image and profiles made with the base

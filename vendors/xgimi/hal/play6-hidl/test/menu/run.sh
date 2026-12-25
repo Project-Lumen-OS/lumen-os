@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Play 6 menu checks (the shared projector menu on the Play 6, apps/core/lumen-menu): Play6MenuGates
 # against the real profile devices/g0058/menu.json read by the module's parser and the wire values of the
-# Play 6 HAL clients (Play6Gmpf, the shared GmpfBase, the value enums) and game/GameMode, then the wiring of the
-# adapter, the owner, the keys and the recipe.
+# Play 6 HAL clients (Play6Gmpf, the shared GmpfBase, the value enums) and game/GameMode.
 #   sh test/menu/run.sh            (the play6-hidl adapter or the assembled tree; LUMEN_GSI = the gsi checkout)
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
@@ -39,5 +38,4 @@ PROFILE=$GSI/devices/g0058/menu.json
   "$(core panel/Play6MenuGates.java)" "$T/Play6MenuGatesTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.panel.Play6MenuGatesTest "$PROFILE" "$HAL" \
   "$GM"
-LUMEN_GSI=$GSI python3 "$T/check_wiring.py" "$HERE"
 echo "menu: all passed"

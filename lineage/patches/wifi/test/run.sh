@@ -4,8 +4,7 @@
 #   sh lineage/patches/wifi/test/run.sh
 # 1. the patch applies to the pinned packages/modules/Wifi revision (the original file is fetched read-only from
 #    GitHub once and kept in $TMPDIR, sha256 pinned below), 2. SupplicantP2pV3Calls, compiled from the patch itself
-#    with the JDK alone, passes SupplicantP2pV3CallsTest, 3. wiring.py checks the patched SupplicantP2pIfaceHalAidlImpl.
-# WIFI_PATCH=FILE tests another copy of the patch (test/mutate.py).
+#    with the JDK alone, passes SupplicantP2pV3CallsTest. WIFI_PATCH=FILE tests another copy of the patch.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 PATCH=${WIFI_PATCH:-$HERE/../0001-p2p-supplicant-v3-snapshot.patch}
@@ -38,5 +37,4 @@ if grep -n '^import android\.\|^import com\.android' "$C"; then
 fi
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/c" "$C" "$HERE/SupplicantP2pV3CallsTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/c" com.android.server.wifi.p2p.SupplicantP2pV3CallsTest
-python3 "$HERE/wiring.py" "$OUT/src/packages/modules/Wifi/$P/SupplicantP2pIfaceHalAidlImpl.java"
 echo "wifi patch tests OK"

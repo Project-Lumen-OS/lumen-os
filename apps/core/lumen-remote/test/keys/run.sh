@@ -8,7 +8,7 @@
 #  3. KeysTest: the module's keys package on host stubs (which keys, saved choices, the handler, the keyboard filter,
 #     the screen, the screens drawn by the real KeyBindView in Russian and English with pixel checks); PNG_DIR keeps
 #     the PNGs for review
-# Not called from ../run.sh: its mutate.py copies only the module, these checks read the apps too (mutate.py here).
+# Not called from ../run.sh: these checks read the apps too.
 set -eu
 T=$(cd "$(dirname "$0")" && pwd)
 M=$(cd "$T/../.." && pwd)

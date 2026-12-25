@@ -23,8 +23,7 @@
  *               NTP client never published the sender's clock (lumen-0012): underruns every second,
  *               the maintainer's 9-17 underruns and 0.9-1.8 s of skipped sound per 5 s.
  *
- * Build: test/native/run.sh (c++17); test/native/mutate.sh breaks the timeline rules one by one
- * and expects this simulation to fail. -DOLD_TIMELINE='"<file>"' builds the same scenarios
+ * Build: test/native/run.sh (c++17). -DOLD_TIMELINE='"<file>"' builds the same scenarios
  * against a copy of the 1.0.11 PcmTimeline (writer API write(pcm, frames, T, lost, extra)): the
  * jitter scenario then shows the maintainer's numbers (concealed 2.1-2.8 s and 8-11 realigns per
  * 5 s with no packet lost).
@@ -45,11 +44,7 @@ static int64_t gNow = 0;
 #ifdef OLD_TIMELINE
 #include OLD_TIMELINE
 #else
-#ifdef TIMELINE_HEADER
-#include TIMELINE_HEADER /* a mutant (mutate.sh) */
-#else
 #include "../../jni/glue/pcm_timeline.h"
-#endif
 using namespace z9x_timeline;
 #endif
 

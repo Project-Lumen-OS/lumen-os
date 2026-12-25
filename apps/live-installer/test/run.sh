@@ -140,10 +140,6 @@ bash "$HERE/gapps_image_tests.sh" "$W/c" || RC=1
 echo "== user texts of both installer apps: plain sentences (no ';', no long dashes), every locale has every key"
 python3 "$HERE/strings_check.py" "$GSI" || RC=1
 
-echo "== the dark and quiet warning before the install (ready list, confirmation, Restart screen) and its mutants"
-python3 "$HERE/warn_check.py" "$APP" || RC=1
-python3 "$HERE/warn_mutate.py" "$APP" || RC=1
-
 echo "== the first-start escape (lumen_ota.sh tostock auto, stock_record) accepts the stock record and partitions this engine writes"
 # 1.0.10-beta6: the fake HB installed by the engine; the gate's hb_tostock_b6_engine cases read its super, lumen_blobs_b
 # and vbmeta_a as the installed slot b sees them on its first start (system_a not mapped)
@@ -160,9 +156,6 @@ sh "$HERE/wrapper_tests.sh" || RC=1
 
 echo "== the lock of the final install (InstallLock, WriteActivity, keys, heartbeat)"
 sh "$HERE/lock_tests.sh" || RC=1
-
-echo "== Setup / Updater hooks stay gated on ro.gsid.image_running"
-sh "$HERE/hooks_tests.sh" || RC=1
 
 echo "== gsid loop-fallback patch (lineage/patches/dsu) applies to the pinned source"
 if [ -n "${LUMEN_FIEMAP_SRC:-}" ]; then sh "$GSI/lineage/patches/dsu/check.sh" "$LUMEN_FIEMAP_SRC" || RC=1

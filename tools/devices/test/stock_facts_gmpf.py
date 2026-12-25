@@ -8,7 +8,7 @@ remotes, HAL hash rule, phone remote, CEC table, descriptors, restore file) to t
 stock does not have, or a stock row that went missing, turns it red. One rule set for every model, no model named.
 Columns of a facts file: kind (fact, tree, feature, hw), key, value, evidence. Tree keys: iris, memc, color_temp,
 picture_modes (the menu's options in the stock order), absent (value: the menu row whose stock node the model's tree
-lacks) and extra (value: a stock node or feature Lumen does not offer yet, with its reason). Mutants: stock_facts_gmpf_test.py. Usage: stock_facts_gmpf.py [TREE] (default: this repository).
+lacks) and extra (value: a stock node or feature Lumen does not offer yet, with its reason). Usage: stock_facts_gmpf.py [TREE] (default: this repository).
 """
 import glob
 import json

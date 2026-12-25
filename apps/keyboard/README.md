@@ -51,7 +51,6 @@ or a long press from this list.
 
 ```
 sh apps/keyboard/test/run.sh             # KeyboardTest (rules, D-pad on every page), alphabet_check.py, check_res.py
-python3 apps/keyboard/test/mutate.py     # targeted mutants, every one must be killed
 ADB=... bash apps/keyboard/test/render.sh KEYBOARD.apk PREVIEW.apk OUTDIR   # emulator PNGs (test/preview app)
 ```
 

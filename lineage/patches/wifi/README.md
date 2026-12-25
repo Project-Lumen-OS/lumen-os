@@ -16,8 +16,6 @@ with this patch and swapped into the base's own APEX, which is re-signed like ev
 
 Checks:
 - `sh lineage/patches/wifi/check.sh`: the patch applies to the pinned source (fetched read-only from GitHub).
-- `sh lineage/patches/wifi/test/run.sh`: SupplicantP2pV3Calls from the patch itself (host JDK only) and the wiring of
-  the patched SupplicantP2pIfaceHalAidlImpl.
-- `python3 lineage/patches/wifi/test/mutate.py`: every mutant of the patch must turn run.sh red.
+- `sh lineage/patches/wifi/test/run.sh`: SupplicantP2pV3Calls from the patch itself (host JDK only).
 - `python3 lineage/patches/wifi/test/dexclass_diff.py BASE.jar PATCHED.jar OUT`: the rebuilt service-wifi.jar against
   the base's, class by class (only the P2P HAL classes may differ).

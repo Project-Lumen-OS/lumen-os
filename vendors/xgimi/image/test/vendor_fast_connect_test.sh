@@ -4,7 +4,7 @@
 # once more after the boot) and of its place in the HB image. Stock facts: fast_connect_stock.tsv next to this file.
 # A small model of init runs the boot as the HB logs show it (fast_connect, then the firmware load that plugs the
 # dongle in again as a new USB device, then boot completed) and checks which USB device ends with persist 1.
-#   sh vendors/xgimi/image/test/vendor_fast_connect_test.sh [RC [PLAN]]   (mutants: vendor_fast_connect_mutate.sh)
+#   sh vendors/xgimi/image/test/vendor_fast_connect_test.sh [RC [PLAN]]
 set -u
 G=$(cd "$(dirname "$0")/../../../.." && pwd)
 RC=${1:-$G/vendors/xgimi/image/vendor_fast_connect.rc}

@@ -39,5 +39,4 @@ from CEC (its physical address and port).
 
 Strings: `res/values*/lumen_hdmi_report_strings.xml` (18 languages). Tests: `test/run.sh` (ReportTest: the body's keys
 are exactly the list, nothing of Core's other answers reaches it, the caps, the screen lists every value, the switch
-stops the send before any connection, the page's preview and send; the Android half against android.jar),
-`test/mutate.sh`.
+stops the send before any connection, the page's preview and send; the Android half against android.jar).

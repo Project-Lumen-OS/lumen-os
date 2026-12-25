@@ -6,7 +6,7 @@
 # InstallGuardTest: the rule (a trial and the state "installing", nothing else). The python part pins the wiring:
 # the gate in KeyReceiver.handle right after the motor stop and before the power key, its only exit the
 # eye-protection mask (the family's eyeKey), its return; the property names and the state equal the installer's own (InstallLock) when
-# that app is in the tree (the one KeyReceiver of every gmpf family); the HB recipe leaves out only its host test (feature install-test). Mutants: test/install/mutate.py.
+# that app is in the tree (the one KeyReceiver of every gmpf family); the HB recipe leaves out only its host test (feature install-test).
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 ROOT=$(cd "$HERE/../../.." && pwd)

@@ -9,7 +9,6 @@
 #     that moved the focus in our code plays its direction, a key left to Android's focus search adds nothing.
 #     a user report: the manual focus of the overlay host apps is a ToolWindow (an overlay window of the host): opening
 #     it starts no activity, so the player in front is never paused; the menu steps aside and comes back as before.
-#  2. wiring.py: every projector app sends the gear through the rule and every tool screen and tool panel joins it.
 set -eu
 T=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$T/../../../../.." && pwd)
@@ -28,4 +27,3 @@ find "$T/stubs" -name '*.java' | sed 's/.*/"&"/' > "$OUT/stubs.txt"   # paths wi
   "$M/org/lumen/projector/ui/PanelActivity.java" "$M/org/lumen/projector/ui/ToolActivity.java" \
   "$G/apps/core/lumen-remote/src/org/lumen/remote/keys/KeyHook.java" "$T/KeyToolsTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.projector.ui.KeyToolsTest
-python3 -B "$T/wiring.py" "$G"

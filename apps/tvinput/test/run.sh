@@ -8,7 +8,6 @@
 # (the one HDMI port state and name every app shows: +5V, a CEC device on the port with an ARC soundbar, or a picture;
 # a tester's X50 and HB ports as read on 2026-11-30), plus the wiring of HdmiSession, HdmiWatcher and PortState:
 #   sh apps/tvinput/test/run.sh
-# Targeted mutants of the boot window: python3 apps/tvinput/test/mutate.py
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)

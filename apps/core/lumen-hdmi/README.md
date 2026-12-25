@@ -30,7 +30,7 @@ Sessions: Z9X and HB hear tvinput's HDMI_EVENT broadcast (`HdmiRelink.onSessionE
 tvinput's port provider in `HdmiSource` (`HdmiRelink.onShownPort`). The Z9X / HB GameProfile asks `HdmiLink.gameReady`.
 
 Tests: `sh apps/core/lumen-hdmi/test/run.sh` (rules, EdidModes, HdmiAudioKeys, HdmiAudioReplayTest: HdmiAudio in virtual time over the android stubs of `test/sim`, a recorded Z9X session with slow HAL calls injected, the relink and HdmiAudio compiled against the platform headers, the wiring of
-every model), mutants: `python3 apps/core/lumen-hdmi/test/mutate.py`.
+every model).
 
 ## The projector follows the watched device (SourceOff, SourceFollow)
 

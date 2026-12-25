@@ -144,7 +144,7 @@ Mock tests: `release/ota/test/installer_blobs.sh`, `installer_edition.sh`,
 byte with `release/ota/test/golden/installer_z9x/`), `installer_play6.sh` (a fake Play 6 over Wi-Fi and in
 fastbootd), `installer_play6_gapps.sh`, and the PowerShell host tests `installer_ps1_gapps.sh` and
 `installer_ps1_play6.sh` (the Play 6 erase request and pre-checks give the same results in both scripts);
-`tools/devices/test/installer_x50.sh` and `x50_z9x_separation.sh` (the Z9X and the X50 Ultra, which share
+`tools/devices/test/installer_x50.sh` (the Z9X and the X50 Ultra, which share
 XGIMI's product image, never take each other's image or installer, in both directions). The `--blobs=embedded` and `--unsigned-image` options are only for
 your own test builds.
 

@@ -7,7 +7,7 @@ the row only with both). The Lumen side is data too, one shared row: the effecti
 layers), the HB model rows (devices/g0130/hal/model_features.tsv, one image for several codes) and the gmpf
 firmware list of the row (GmpfFirmware.RAINBOW_REDUCTION, the hashes the model's HashRule gives). Every model profile
 must be in the stock table. The mode row (picture.anti_rbe_mode, standard / enhanced) stands where the stock tree has the
-mode page (the last column). Mutants: anti_rbe_models_test.py.
+mode page (the last column).
 """
 import glob
 import os

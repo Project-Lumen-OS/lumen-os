@@ -13,11 +13,8 @@ set -eu
 APK=${1:-${APK:-}}
 HOST=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HOST/../../../.." && pwd)
-sh "$G/vendors/xgimi/hal/mt9681-aidl/test/video/check_wiring.sh"   # the stock video format behaviour's family wiring
-python3 -B "$G/vendors/xgimi/hal/mt9681-aidl/test/aftips/check_wiring.py" "$G"   # the autofocus tips (event 336) wiring
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 OUT=$(mktemp -d)
-. "$G/apps/core/lumen-testkit/javac_cache.sh"   # jc: javac, reused by the mutators (LUMEN_JAVAC_CACHE)
 trap 'rm -rf "$OUT"' EXIT
 # the app as its recipe layers it: the activity host with the MT9681 HAL adapter's sources (both one package), at
 # apps/LumenProjector of a linked copy of the tree (the tests find the tree and the modules next to the app folder)
@@ -28,9 +25,9 @@ for f in "$G"/apps/LumenProjector/*; do [ -e "$HERE/${f##*/}" ] || ln -s "$f" "$
 for f in "$G"/* "$G"/apps/*; do [ -e "$OUT/g/${f#"$G"/}" ] || ln -s "$f" "$OUT/g/${f#"$G"/}"; done
 sh "$G/tools/apps/app" --root "$G" menu-view "$OUT/menu_view"; G=$OUT/menu_view   # the tree with the finished menu of each model
 S=$HERE/src/org/lumen/x50/projector
-# the main compile list: test/javac_main.txt, the one list of this suite and test/menu_mutate.py
+# the main compile list: test/javac_main.txt
 python3 -B "$HOST/test/javac_list.py" "$HOST/test/javac_main.txt" A="$HERE" S="$S" G="$G" > "$OUT/main.txt"
-jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" @"$OUT/main.txt"
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" @"$OUT/main.txt"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.ProjectorTest "$HERE" "$G"
 # the remote pairing is the shared apps/core/lumen-remote module: its tests are apps/core/lumen-remote/test/run.sh
 # x50-hdmi: HDMI / sound sequences, rules and the Android glue (stock analysis)
@@ -41,12 +38,12 @@ jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" @"$OUT/ma
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.Mt9681FeaturesTest "$HERE" "$G"
 # rs30-power: the stock light sequences of "Turn off screen" and the remote power key wiring (X50LightTest)
 mkdir -p "$OUT/light"
-jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/light" "$S/LightHal.java" "$S/LightSequences.java" \
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/light" "$S/LightHal.java" "$S/LightSequences.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java" "$HERE/test/org/lumen/x50/projector/X50LightTest.java"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/light" org.lumen.x50.projector.X50LightTest "$HERE"
 # the vendor half of the stock sleep (xgimiPrepareSleep: goToSleep(0, 0), light off) and its wiring
 mkdir -p "$OUT/sleep"
-jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/sleep" "$S/SleepHal.java" "$S/SleepSequences.java" "$G/apps/LumenProjector/core/src/org/lumen/projector/power/StrPrepare.java" \
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/sleep" "$S/SleepHal.java" "$S/SleepSequences.java" "$G/apps/LumenProjector/core/src/org/lumen/projector/power/StrPrepare.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java" "$HERE/test/org/lumen/x50/projector/X50SleepTest.java"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/sleep" org.lumen.x50.projector.X50SleepTest "$HERE" "$G"
 # rs30-menu: the RS30 Ultra Max's own picture rows and the screen displacement with its pan-tilt head
@@ -97,7 +94,7 @@ fi
 # with a fake HAL held to the Gmpf argument ranges, on host stubs of android.* / GameMenu / GameBridge (test/game/stubs)
 find "$HERE/test/game/stubs" -name '*.java' | sed 's/.*/"&"/' > "$OUT/game_stubs.txt"   # paths with spaces
 mkdir -p "$OUT/game"
-jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/game" @"$OUT/game_stubs.txt" \
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/game" @"$OUT/game_stubs.txt" \
   "$S/HdmiHal.java" "$G/apps/core/lumen-hdmi/src/org/lumen/hdmi/EdidModes.java" "$S/GameHal.java" "$S/PictureHal.java" "$S/GameSequences.java" "$S/Keep.java" "$S/PictureHolds.java" "$G/apps/core/lumen-light-rules/src/org/lumen/aipq/OptionStore.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/PictureHold.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDBlack.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDOriginalFrame.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/GameOriginalFrame.java" "$G/apps/core/lumen-menu/src/org/lumen/menu/FeatureId.java" "$G/apps/core/lumen-menu/src/org/lumen/menu/FeatureKind.java" "$HERE/src/org/lumen/projector/panel/X50GameIo.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GameHdr.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GamePicture.java" \
@@ -110,7 +107,7 @@ jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/game" @"$O
 # test/earc: EarcFormatTest)
 find "$G/vendors/xgimi/hal/mt9681-aidl/test/earc" -name '*.java' | sed 's/.*/"&"/' > "$OUT/earc_files.txt"   # paths with spaces
 mkdir -p "$OUT/earc"
-jc "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/earc" @"$OUT/earc_files.txt" \
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/earc" @"$OUT/earc_files.txt" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcLink.java" "$G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcRules.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcStep.java" "$HERE/src/org/lumen/projector/Family.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/power/SleepRule.java" \

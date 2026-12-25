@@ -4,7 +4,6 @@
 # generator's, the stock protocol answers replayed field for field, the key tables, TCP framing, the ucontrolMDNS key
 # text, the LAN filter and the sockets end to end on loopback; the Android driver compiles against the SDK.
 # sh apps/core/lumen-control/test/run.sh   (ANDROID_SDK and JAVA_HOME as for apps/core/lumen-stats/test/run.sh)
-# Targeted mutants: python3 apps/core/lumen-control/test/mutate.py -j 4
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../.." && pwd)

@@ -3,8 +3,7 @@
 # lumen-ui host tests: sh apps/core/lumen-ui/test/run.sh
 #  gen_theme --check: Theme.java, Curves.java, Palette.java and apps/core/lumen-ui/share/tokens.xml are what
 #  tools/theme/tokens.json gives;
-#  tools/theme/test/theme_test.py: the generator, the raw value scanner and the ratchet check (their mutants:
-#  tools/theme/test/mutate.py).
+#  tools/theme/test/theme_test.py: the generator, the raw value scanner and the ratchet check.
 #  ThemeApiTest: the theme API is plain Java, every token of its kind and range, text roles, the alpha ladders, text
 #  that follows the user's text size (Ui.textSp, and the screens that sized text in sp before the theme use it).
 #  ThemeTest: the theme choice (Светлая default, Тёмная, Авто by sunrise and sunset), WCAG AA (4.5:1) of every text
@@ -13,7 +12,7 @@
 #  that follows the theme through ThemeFade.
 #  ToastRuleTest: where a notice is drawn (the system's toast or the overlay card of an app that is not the system
 #  uid), its time and window, the wiring of TvFocus.toast and ToastCard, and the system window of the power curtain
-#  (Overlays.system). Mutants: test/mutate.py.
+#  (Overlays.system).
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 GSI=$(cd "$HERE/../../.." && pwd)

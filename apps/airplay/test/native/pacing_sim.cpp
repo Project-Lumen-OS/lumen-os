@@ -19,8 +19,7 @@
  * Every scenario: frames fed and not yet shown never exceed FeedPacer::kMaxAhead (the output
  * surface buffers).
  *
- * Build: test/native/run.sh; test/native/mutate.sh breaks the pacing rules one by one
- * (-DPACING_HEADER='"<copy>"') and expects this simulation to fail.
+ * Build: test/native/run.sh
  * Copyright (C) 2026 Z9X project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -33,11 +32,7 @@
 #include <string>
 #include <vector>
 
-#ifdef PACING_HEADER
-#include PACING_HEADER /* a mutant (mutate.sh) */
-#else
 #include "../../jni/glue/video_pacing.h"
-#endif
 
 namespace {
 

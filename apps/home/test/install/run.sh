@@ -4,7 +4,7 @@
 # screen comes back at once. sh test/install/run.sh (plain JDK, no R.java)
 # InstallGuardTest: the rule and the hand-back gap. The python part pins the wiring: the gate is the first statement
 # of HomeActivity.dispatchKeyEvent (returns true) and of onResume after super; the action and the package are the
-# installer's exported entry (when that app is in the tree). Mutants: test/install/mutate.py.
+# installer's exported entry (when that app is in the tree).
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)

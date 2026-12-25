@@ -9,7 +9,7 @@ the system uid. The X50 family's app is the system uid and keeps the toast. The 
 on Z9X, HB, Play 6) is not, and posts most notices from its overlay panels, so it shows the same card in an overlay
 window of its own (`ToastRule`, `ToastCard`: bottom centre, the toast's fade, 2 s or 3.5 s, a new notice replaces the
 last, never focusable, a trusted overlay with INTERNAL_SYSTEM_WINDOW so it keeps full colour). Tests `test/run.sh`
-(ToastRuleTest), mutants `test/mutate.py`, on a running emulator `test/emu/run.sh SERIAL OUT` (a notice posted from an
+(ToastRuleTest), on a running emulator `test/emu/run.sh SERIAL OUT` (a notice posted from an
 overlay panel with no activity: the old custom toast is dropped, the card shows for its time, in ru and ar).
 
 A source module (tools/arch/README.md): an app names it in its recipe with `module lumen-ui` and

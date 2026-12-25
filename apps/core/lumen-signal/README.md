@@ -34,8 +34,7 @@ once. Design: the design notes variant A, approved on 2026-11-18.
   runs before the filter saw the press (`OkHold.timerAt`): a busy main loop cannot turn a short press into a held one.
 - The small card always shows one quiet hint line with the remote's keys as icons: "Hold: (OK) details (Back) hide"
   (no counter, 2026-11-21); the full panel shows its own close or fold hint. A pinned card shows a pin mark in
-  its top line, so switching the pin is never silent. Host tests `test/OkHoldTest.java`, wiring `test/check_signal.py`,
-  mutants `test/mutate_keys.py`.
+  its top line, so switching the pin is never silent. Host tests `test/OkHoldTest.java`, wiring `test/check_signal.py`.
 - A developer feature (2026-11-18): opened by the remote action "signal" of "Remote buttons"
   (`vendors/xgimi/remotes/key_actions.tsv`, any key the user gives it) and by its one row on the For developers page,
   the last page of All settings (lumen-menu `FeatureId.SIGNAL_PANEL`, a module screen). No round button on the quick menu.
@@ -156,7 +155,7 @@ once. Design: the design notes variant A, approved on 2026-11-18.
   "HDMI 2.0" (2026-11-30), the Z9X capture (PS5, FRL 8 Gbit/s × 4) shows the same. One rule in the shared sheet, so
   every model with the receiver report gets it; TMDS links and models without the report keep the setting. The stock
   signal panel (RS30 xhplayer SignalInfoDialog) and the stock game menu's HDMI cell name no HDMI version at all.
-  Host tests `SignalTest.hdmiMode`, `HdmiRxTest` (both captures), mutants `test/mutate_sheet.py`.
+  Host tests `SignalTest.hdmiMode`, `HdmiRxTest` (both captures).
 
 ## Pieces
 
@@ -179,11 +178,11 @@ the base layer, the HB), `vendors/xgimi/hal/mt9681-aidl/.../X50SignalReader` (X5
 LumenSensors and LumenInfo keep their own readers for now: they are separate APKs (LumenInfo only on the HB image)
 with their own transports, the projector apps' clients are the shared ones (lumen-gmpf).
 
-`bash apps/core/lumen-signal/test/run.sh` also runs the bridge on a fake root with the real Z9X and HB captures
+`./gradlew :lumen-signal:check` also runs the bridge on a fake root with the real Z9X and HB captures
 (`test/hdmirx_bridge_test.sh`), the parser and refresh rules (`test/HdmiRxTest.java`) and `test/check_hdmirx.py`.
 
 Never read: IGmpf 194, IGmpf 275, IGmpf2 252 on the Z9X (`test/check_signal.py` refuses them in data and readers).
 
 ## Tests
 
-`bash apps/core/lumen-signal/test/run.sh` (host only, run it on a builder).
+`./gradlew :lumen-signal:check` (host only, run it on a builder).

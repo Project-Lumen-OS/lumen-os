@@ -36,7 +36,7 @@ switches at every start and at every HDMI-CEC switch change; the framework has n
 reaches the flag at the next start) and the X50 line (`Writer.PAGE`, TV 53 / 52 through `CecSequences.vendor`: its page
 writes the flag with the stock sequences, so only the power off holds it, keeping its value for the next start:
 `CecWakeFlag.holdOffKeeping` / `releaseKept`). Tests: `sh test/wakeflag/run.sh` (rule, rows, every start, hold, the X50 hold,
-the a user report replay, wiring), mutants `sh test/wakeflag/mutate.sh`; the X50 adapter in the X50 host suite
+the a user report replay, wiring); the X50 adapter in the X50 host suite
 (CecRowsTest).
 
 A projector app uses it with `module lumen-cec` in its recipe (after `module lumen-menu`) and returns
@@ -61,4 +61,4 @@ devices when the projector sleeps, none wakes on `<Image View On>` (Play 6, an A
 Tests: `sh test/parity/run.sh` drives the page of every assembled projector app through fixed scenarios and compares
 the transcript (rows, labels in every locale, values, every call with its thread) with `test/parity/golden/`. The Z9X
 and HB goldens were recorded before the page moved here from the Z9X app. `sh test/defaults/run.sh`: the table, the
-one-time step and its wiring. Mutants: `python3 test/parity/mutate.py`.
+one-time step and its wiring.
