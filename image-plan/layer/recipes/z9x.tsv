@@ -5,6 +5,7 @@ when	operation	by	path	source	value	mode	uid	gid	label
 !image	remove	-	-	platform/image/arm64_debloat.txt	-	-	-	-	-
 !image	file	-	etc/security/otacerts.zip	made/devices/g0082/image/otacerts.zip	-	0644	0	0	u:object_r:system_file:s0
 !image	include	-	-	arm64_layer	-	-	-	-	-
+!image	include	-	-	xgimi_remotes	-	-	-	-	-
 !image	include	-	-	arm64_layer_z9x	-	-	-	-	-
 !image	include	-	-	base_fixes	-	-	-	-	-
 !image	edit	props-edits	build.prop	devices/g0082/image/z9x_prop.txt	-	-	-	-	-

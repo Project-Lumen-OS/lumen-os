@@ -67,3 +67,5 @@ gone-path	x50,x50-ultra,titan,rs20,kd11cn	system/etc/init/lumen_diag.rc	-	-	The 
 gone-path	x50,x50-ultra,titan,rs20,kd11cn	system/etc/xgimi/lumen_diag.sh	-	-	The logger of the Z9X. The problem report keeps the log of the last starts on every model
 gone-path	x50,x50-ultra,titan,kd11cn	system/etc/init/lumen_bootinfo.rc	-	-	Only the Projector of the Z9X, RS 20 and T10 reads these values
 gone-path	x50,x50-ultra,titan,kd11cn	system/etc/xgimi/lumen_bootinfo.sh	-	-	Only the Projector of the Z9X, RS 20 and T10 reads these values
+gone-path	kd11cn	system/product/usr/keylayout/Vendor_*	-	-	The remotes of XGIMI. The image has the files of the remotes of JMGO
+gone-path	kd11cn	system/product/usr/idc/Vendor_*	-	-	The remotes of XGIMI. The image has the files of the remotes of JMGO

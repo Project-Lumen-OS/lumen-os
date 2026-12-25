@@ -27,8 +27,9 @@ The shared MT9681 recipe (`image-plan/layer/recipes/x50.tsv`) without the capabi
 (`flags_off`): the Z9X 1.0.9 base with its platform set on this model's key and its own apps, the shared image parts
 (Wi-Fi Direct APEX, boot animation, first start settings, Lumen Play, the blobs reader)
 and this model's rows (`image/model_steps.tsv`, `image/model_verify.tsv`): the codec and audio files read
-read-only from the stock slot (`image/kd11cn_blobs_allow.txt`) and the stock key layouts without JMGO's own key
-labels (`image/keylayout`, made by `vendors/jmgo/tools/dump_reader.py keylayouts`).
+read-only from the stock slot (`image/kd11cn_blobs_allow.txt`), the stock key layouts without JMGO's own key
+labels (`image/keylayout`, made by `vendors/jmgo/tools/dump_reader.py keylayouts`) and the settings of its two Bluetooth
+remotes (`image/idc`: only the power key wakes the projector). The layouts of XGIMI's remotes are not in this image.
 
 ## Display (Lumen OS Live beta 2 boot loop, fixed in beta 3)
 

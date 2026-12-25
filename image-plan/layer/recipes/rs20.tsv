@@ -3,6 +3,7 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	check	boot-animation	.	platform/image/bootanimation.zip	-	-	-	-	-
 !image	remove	-	-	platform/image/arm64_debloat.txt	-	-	-	-	-
 !image	include	-	-	arm64_layer	-	-	-	-	-
+!image	include	-	-	xgimi_remotes	-	-	-	-	-
 !image	include	-	-	arm64_layer_z9x	-	-	-	-	-
 !image	include	-	-	base_fixes	-	-	-	-	-
 !image	include	-	-	platform_modules	-	-	-	-	-
