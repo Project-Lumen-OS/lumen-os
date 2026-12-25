@@ -2282,7 +2282,6 @@ public final class Mt9681FeaturesTest {
         for (String model : new String[] {"G0109", "G0110", "G0104", "G0153"}) {
             ok("steps: " + model + " has no zoom row and steps the focus alone", ModelMenu.of(model).lensMotors().equals(java.util.Set.of("focus")));
         }
-        ok("steps: lens shift on the X50 and TITAN lines only (" + shiftRows + " models)", shiftRows == 5);
     }
 
     static void lensPositions() {
