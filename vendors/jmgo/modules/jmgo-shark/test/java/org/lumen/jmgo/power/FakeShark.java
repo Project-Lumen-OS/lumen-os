@@ -11,15 +11,24 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
-/** A recording shark and wake flag: every call as one line ("put 205 0", "get 205", "flag 0"), answers queued. */
-final class FakeShark implements Shark, DlpPower.Flag {
-    final List<String> calls = new ArrayList<>();
-    final List<String> log = new ArrayList<>();
-    final Deque<Integer> putAnswers = new ArrayDeque<>();
-    final Deque<Integer> getAnswers = new ArrayDeque<>();
+/**
+ * A recording shark and wake flag: every call as one line ("put 205 0", "get 205", "flag 0"), answers queued. The light currents are kept
+ * as the vendor keeps them: what was written is read.
+ */
+public final class FakeShark implements Shark, DlpPower.Flag {
+    public final List<String> calls = new ArrayList<>();
+    public final List<String> log = new ArrayList<>();
+    public final Deque<Integer> putAnswers = new ArrayDeque<>();
+    public final Deque<Integer> getAnswers = new ArrayDeque<>();
     String flagValue = "1";
-    boolean dead;
-    boolean deadGet;
+    public boolean dead;
+    public boolean deadGet;
+    /** The light currents of the vendor. */
+    public String currents = "R1023G950B920C0";
+    /** The vendor takes this many writes of the currents, then it answers no. */
+    public int textWrites = Integer.MAX_VALUE;
+    /** What the vendor keeps of a write, when it is something else. */
+    public String keeps;
 
     @Override
     public int put(SharkCall call, int value) throws SharkException {
@@ -35,6 +44,23 @@ final class FakeShark implements Shark, DlpPower.Flag {
         calls.add("get " + call.id);
         if (dead || deadGet) throw new SharkException("not running");
         return getAnswers.isEmpty() ? 0 : getAnswers.poll();
+    }
+
+    @Override
+    public int putText(SharkCall call, String value) throws SharkException {
+        Shark.require(call, SharkWire.PUT_STRING);
+        calls.add("put " + call.id + " " + value);
+        if (dead) throw new SharkException("not running");
+        if (textWrites-- <= 0) return -1;
+        currents = keeps == null ? value : keeps;
+        return 0;
+    }
+
+    @Override
+    public String getText(SharkCall call) throws SharkException {
+        Shark.require(call, SharkWire.GET_STRING);
+        if (dead || deadGet) throw new SharkException("not running");
+        return currents;
     }
 
     @Override

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // jmgo-shark host tests (docs/TESTING.md): ./gradlew :jmgo-shark:check
-//   test             JUnit 5 + Truth: DlpPowerTest (the stock sleep / wake light sequence), SharkCallTest (the allow
-//                    list and wire codes = vendors/jmgo/hal-tables/shark)
+//   test             JUnit 5 + Truth: DlpPowerTest (the stock sleep / wake light sequence, Turn off screen), SharkCallTest (the
+//                    allow list and wire codes = vendors/jmgo/hal-tables/shark), LightTableTest, DlpBrightnessTest (the light level, never
+//                    brighter than at the start), DlpFlipTest (the projection mode)
 //   android          SharkHidl compiled against Android 14 (the hwbinder transport; no host test can reach a HAL)
 //   pitest           ./gradlew :jmgo-shark:pitest (mutation score of the plain classes)
 plugins {
@@ -30,6 +31,7 @@ sourceSets.named("android") {
 tasks.test {
     lumen.fileProperty(this, "shark.functions", tables.resolve("functions.tsv"))
     lumen.fileProperty(this, "shark.transactions", tables.resolve("transactions.tsv"))
+    lumen.fileProperty(this, "jmgo.light", lumen.gsi.resolve("devices/kd11cn/hal/light.tsv"))
 }
 
 pitest {

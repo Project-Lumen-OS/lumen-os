@@ -17,7 +17,7 @@ class DlpPowerTest {
     @Test
     void sleepWritesTheFlagThenLightOffCheckedThenActuatorOff() {
         assertThat(power.sleep()).isTrue();
-        assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "get 205", "put 470 0").inOrder();
+        assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "get 205", "put 208 0").inOrder();
         assertThat(hal.log).containsExactly("sleep: light off, actuator off");
     }
 
@@ -27,7 +27,7 @@ class DlpPowerTest {
         hal.getAnswers.add(1);
         power.sleep();
         assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "get 205", "put 205 0", "get 205", "put 205 0",
-            "get 205", "put 470 0").inOrder();
+            "get 205", "put 208 0").inOrder();
     }
 
     @Test
@@ -35,7 +35,7 @@ class DlpPowerTest {
         for (int i = 0; i < 5; i++) hal.getAnswers.add(1);
         power.sleep();
         assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "get 205", "put 205 0", "get 205", "put 205 0",
-            "get 205", "put 470 0").inOrder();
+            "get 205", "put 208 0").inOrder();
         assertThat(hal.log).contains("sleep: light still on after 3 tries, actuator off");
     }
 
@@ -43,28 +43,28 @@ class DlpPowerTest {
     void aRefusedPutIsTriedAgainWithoutARead() {
         hal.putAnswers.add(-1);
         power.sleep();
-        assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "put 205 0", "get 205", "put 470 0").inOrder();
+        assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "put 205 0", "get 205", "put 208 0").inOrder();
     }
 
     @Test
     void aPutOfZeroCountsAsSuccess() {
         hal.putAnswers.add(0);
         power.sleep();
-        assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "get 205", "put 470 0").inOrder();
+        assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "get 205", "put 208 0").inOrder();
     }
 
     @Test
     void aReadOtherThanOneCountsAsOff() {
         hal.getAnswers.add(2);
         power.sleep();
-        assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "get 205", "put 470 0").inOrder();
+        assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "get 205", "put 208 0").inOrder();
     }
 
     @Test
     void aDeadHalFailsEveryTryAndStillSendsTheActuator() {
         hal.dead = true;
         assertThat(power.sleep()).isTrue();
-        assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "put 205 0", "put 205 0", "put 470 0").inOrder();
+        assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "put 205 0", "put 205 0", "put 208 0").inOrder();
         assertThat(hal.log).contains("sleep: light still on after 3 tries, actuator off");
     }
 
@@ -84,7 +84,7 @@ class DlpPowerTest {
         assertThat(power.wake()).isEqualTo(DlpWake.LIGHT);
         assertThat(hal.calls).isEmpty();
         power.lightOn();
-        assertThat(hal.calls).containsExactly("put 470 1", "put 205 1").inOrder();
+        assertThat(hal.calls).containsExactly("put 208 1", "put 205 1").inOrder();
         assertThat(hal.log).contains("wake: actuator on, light on");
     }
 
@@ -112,7 +112,7 @@ class DlpPowerTest {
         assertThat(hal.calls).isEmpty();
         assertThat(power.wake()).isEqualTo(DlpWake.LIGHT);
         power.lightOn();
-        assertThat(hal.calls).containsExactly("put 470 1", "put 205 1").inOrder();
+        assertThat(hal.calls).containsExactly("put 208 1", "put 205 1").inOrder();
     }
 
     @Test
@@ -123,7 +123,7 @@ class DlpPowerTest {
         hal.calls.clear();
         assertThat(lumen.wake()).isEqualTo(DlpWake.LIGHT);
         lumen.lightOn();
-        assertThat(hal.calls).containsExactly("put 470 1", "put 205 1").inOrder();
+        assertThat(hal.calls).containsExactly("put 208 1", "put 205 1").inOrder();
     }
 
     @Test
@@ -147,7 +147,7 @@ class DlpPowerTest {
     @Test
     void lightOnWithoutASleepKeepsTheLightAsTheStockReferenceCount() {
         power.lightOn();
-        assertThat(hal.calls).containsExactly("put 470 1").inOrder();
+        assertThat(hal.calls).containsExactly("put 208 1").inOrder();
         assertThat(hal.log).contains("wake: actuator on, light kept (ref 2)");
     }
 
@@ -159,7 +159,7 @@ class DlpPowerTest {
         power.lightOn();
         hal.calls.clear();
         assertThat(power.sleep()).isTrue();
-        assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "get 205", "put 470 0").inOrder();
+        assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "get 205", "put 208 0").inOrder();
     }
 
     @Test
@@ -171,7 +171,7 @@ class DlpPowerTest {
     void aFailedReadCountsAsOffAsStockGetBoolean() {
         hal.deadGet = true;
         power.sleep();
-        assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "get 205", "put 470 0").inOrder();
+        assertThat(hal.calls).containsExactly("flag 0", "put 205 0", "get 205", "put 208 0").inOrder();
         assertThat(hal.log).containsExactly("DISPLAY_IS_ENABLE: not running", "sleep: light off, actuator off")
             .inOrder();
     }
@@ -198,5 +198,55 @@ class DlpPowerTest {
         hal.flagValue = "0";
         assertThat(power.wake()).isEqualTo(DlpWake.SLEEP_AGAIN);
         assertThat(hal.log).containsExactly("wake: wake flag 0, no real wake: sleep again");
+    }
+
+    @Test
+    void turnOffScreenIsTheLightAndThenTheActuator() {
+        assertThat(power.dark()).isTrue();
+        assertThat(hal.calls).containsExactly("put 205 0", "get 205", "put 208 0").inOrder();
+        assertThat(hal.log).containsExactly("turn off screen: light off");
+        hal.calls.clear();
+        power.relight();
+        assertThat(hal.calls).containsExactly("put 205 1", "put 208 1").inOrder();
+        assertThat(hal.log).contains("turn off screen ends: light on");
+    }
+
+    @Test
+    void aLightThatDoesNotReadOffIsSwitchedOnAgain() {
+        hal.getAnswers.add(1);
+        assertThat(power.dark()).isFalse();
+        assertThat(hal.calls).containsExactly("put 205 0", "get 205", "put 205 1").inOrder();
+        assertThat(hal.log).containsExactly("turn off screen: light not read off");
+    }
+
+    @Test
+    void aRefusedOrUnreadTurnOffIsNoTurnOff() {
+        hal.putAnswers.add(-1);
+        assertThat(power.dark()).isFalse();
+        assertThat(hal.calls).containsExactly("put 205 0", "put 205 1").inOrder();
+        hal.deadGet = true;
+        assertThat(power.dark()).isFalse();
+    }
+
+    @Test
+    void theSleepOwnsALightThatWasTurnedOff() {
+        power.dark();
+        power.sleep();
+        hal.calls.clear();
+        power.relight();
+        assertThat(hal.calls).isEmpty();
+        hal.flagValue = "1";
+        assertThat(power.wake()).isEqualTo(DlpWake.LIGHT);
+        power.lightOn();
+        assertThat(hal.calls).containsExactly("put 208 1", "put 205 1").inOrder();
+    }
+
+    @Test
+    void theLightReadsOnOffOrNotAtAll() {
+        hal.getAnswers.add(1);
+        assertThat(power.lit()).isTrue();
+        assertThat(power.lit()).isFalse();
+        hal.deadGet = true;
+        assertThat(power.lit()).isNull();
     }
 }

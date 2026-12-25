@@ -1,0 +1,177 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.jmgo.light;
+
+import static com.google.common.truth.Truth.assertThat;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.lumen.jmgo.power.FakeShark;
+
+/** The light level over a vendor that keeps the currents: never brighter than at the first look of the boot, whatever is asked. */
+class DlpBrightnessTest {
+    private final FakeShark hal = new FakeShark();
+    private final List<Long> pauses = new ArrayList<>();
+    private String first;
+
+    private DlpBrightness light(LightTable table) {
+        return new DlpBrightness(hal, table, new DlpBrightness.Boot() {
+            @Override public String first() { return first; }
+
+            @Override public void keep(String currents) { first = currents; }
+        }, pauses::add, hal.log::add);
+    }
+
+    private DlpBrightness light() { return light(LightTableTest.THREE); }
+
+    private static String said(DlpBrightness.Level level) { return level == null ? "none" : level.now + " of " + level.top; }
+
+    @Test
+    void theFirstLookIsTheLimitOfTheBoot() {
+        hal.currents = "R400G350B380C0\n";
+        assertThat(said(light().read())).isEqualTo("2 of 2");
+        assertThat(first).isEqualTo("R400G350B380C0");
+        assertThat(light().set(3)).isFalse();
+        assertThat(hal.calls).isEmpty();
+        assertThat(hal.log).containsExactly("light level 3 refused, limit R400G350B380C0");
+        assertThat(light().set(0)).isFalse();
+        assertThat(hal.calls).isEmpty();
+    }
+
+    @Test
+    void lowerAndBackToTheLightOfTheStart() {
+        hal.currents = "R480G390B450C0";
+        assertThat(said(light().read())).isEqualTo("3 of 3");
+        assertThat(light().set(2)).isTrue();
+        assertThat(hal.currents).isEqualTo("R400G350B380C0");
+        // the app starts again: what it had before the user lowered it is still the limit
+        assertThat(said(light().read())).isEqualTo("2 of 3");
+        assertThat(light().set(3)).isTrue();
+        assertThat(hal.currents).isEqualTo("R480G390B450C0");
+        assertThat(hal.log).contains("light level 3: R480G390B450C0");
+    }
+
+    /** A unit whose own currents are lower than the table for one laser keeps that one down on every level. */
+    @Test
+    void noLaserGetsMoreThanAtTheStart() {
+        hal.currents = "R500G340B460C0";
+        assertThat(said(light().read())).isEqualTo("3 of 3");
+        assertThat(light().set(2)).isTrue();
+        assertThat(hal.currents).isEqualTo("R400G340B380C0");
+    }
+
+    /** BaseDisplayPolicy.setBrightnessAnim: 100 % of the range in six steps, 33 ms apart. */
+    @Test
+    void aLongWayGoesInTheStepsOfTheStock() {
+        hal.currents = "R500G400B460C0";
+        assertThat(light().set(1)).isTrue();
+        assertThat(hal.calls).containsExactly("put 201 R467G384B434C0", "put 201 R434G367B407C0", "put 201 R400G350B380C0", "put 201 R367G334B354C0",
+                "put 201 R334G317B327C0", "put 201 R300G300B300C0").inOrder();
+        assertThat(pauses).containsExactly(33L, 33L, 33L, 33L, 33L);
+    }
+
+    @Test
+    void aShortWayIsOneCall() {
+        hal.currents = "R340G320B332C0";
+        assertThat(said(light().read())).isEqualTo("1 of 1");
+        first = "R440G370B412C0";
+        hal.currents = "R400G350B380C0";
+        assertThat(light().set(2)).isTrue();
+        assertThat(hal.calls).containsExactly("put 201 R440G370B412C0");
+        assertThat(pauses).isEmpty();
+        hal.calls.clear();
+        hal.currents = "R399G350B380C0";
+        assertThat(light().set(2)).isTrue();
+        assertThat(hal.calls).hasSize(1);
+        hal.calls.clear();
+        hal.currents = "R398G350B380C0";
+        assertThat(light().set(2)).isTrue();
+        assertThat(hal.calls).containsExactly("put 201 R419G360B396C0", "put 201 R440G370B412C0").inOrder();
+    }
+
+    @Test
+    void aLightThatNoLevelHoldsIsNotTouched() {
+        for (String odd : new String[] {"R299G300B300C0", "R501G400B460C0", "R400G350B380C1", "R400G350B380", "", "off"}) {
+            first = null;
+            hal.currents = odd;
+            assertThat(light().read()).isNull();
+            assertThat(first).isNull();
+            assertThat(light().set(1)).isFalse();
+        }
+        hal.currents = null;
+        assertThat(light().read()).isNull();
+        assertThat(hal.calls).isEmpty();
+        assertThat(hal.log).contains("light level 1 refused, limit unknown");
+    }
+
+    @Test
+    void aStoredLimitThatIsNoneOfThisTableStopsEverything() {
+        hal.currents = "R400G350B380C0";
+        first = "R1023G950B920C0";
+        assertThat(light().read()).isNull();
+        assertThat(light().set(1)).isFalse();
+        assertThat(hal.calls).isEmpty();
+    }
+
+    @Test
+    void somebodyElseMadeItBrighterAndTheLimitStays() {
+        first = "R400G350B380C0";
+        hal.currents = "R500G400B460C0";
+        assertThat(said(light().read())).isEqualTo("2 of 2");
+        assertThat(light().set(2)).isTrue();
+        assertThat(hal.currents).isEqualTo("R400G350B380C0");
+    }
+
+    @Test
+    void aRefusedCallEndsTheWay() {
+        hal.currents = "R500G400B460C0";
+        hal.textWrites = 2;
+        assertThat(light().set(1)).isFalse();
+        assertThat(hal.calls).hasSize(3);
+        assertThat(hal.log).contains("light R400G350B380C0 refused by the vendor");
+    }
+
+    @Test
+    void aVendorThatKeepsSomethingElseIsNoSuccess() {
+        hal.currents = "R400G350B380C0";
+        first = "R440G370B412C0";
+        hal.keeps = "R410G350B380C0";
+        assertThat(light().set(2)).isFalse();
+        assertThat(hal.log).contains("light level 2: R440G370B412C0 not read back");
+    }
+
+    @Test
+    void aDeadServiceReadsNothingAndSaysWhy() {
+        hal.dead = true;
+        assertThat(light().read()).isNull();
+        assertThat(hal.log).containsExactly("light not read: not running");
+    }
+
+    @Test
+    void aWriteThatDiesIsNoSuccess() {
+        hal.currents = "R440G370B412C0";
+        DlpBrightness light = new DlpBrightness(hal, LightTableTest.THREE, new DlpBrightness.Boot() {
+            @Override public String first() { return null; }
+
+            @Override public void keep(String currents) { hal.dead = true; }
+        }, pauses::add, hal.log::add);
+        assertThat(light.set(1)).isFalse();
+        assertThat(hal.log).contains("light R394G347B375C0: not running");
+    }
+
+    /** The table of each model with this bridge: every level can be read back as itself, and none leaves the range of the stock. */
+    @Test
+    void theTablesOfTheModels() throws Exception {
+        LightTable table = LightTable.parse(Files.readString(Path.of(System.getProperty("jmgo.light"))));
+        assertThat(table.size()).isEqualTo(10);
+        for (int level = 10; level >= 1; level--) {
+            assertThat(light(table).set(level)).isTrue();
+            assertThat(said(light(table).read())).isEqualTo(level + " of 10");
+        }
+        assertThat(table.at(1)).asList().containsExactly(340, 330, 300, 0).inOrder();
+        assertThat(table.at(10)).asList().containsExactly(1023, 950, 920, 0).inOrder();
+    }
+}
