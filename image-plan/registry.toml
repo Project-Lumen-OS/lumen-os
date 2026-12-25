@@ -434,8 +434,8 @@ brand = 'jmgo'
 members = 'kd11cn'
 recipe = 'x50'
 revision = 'unmapped'
-beta = 'DENY_BETA'
-boundary = 'NEVER_PUBLISHED'
+beta = 'REVIEW_ONLY'
+boundary = 'LIVE_ONLY'
 projector = 'kd11cn'
 
 [recipe_play6]

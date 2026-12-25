@@ -117,6 +117,7 @@ internal fun Planner.jmgoLayoutChecks() {
     val vendorOnly = setOf("LumenEyeGuard", "LumenPowerOverlay", "LumenDsuInstall", "LumenUpdater")
     check(xgimi.entries.map { it.app }.containsAll(vendorOnly))
     check(jmgoPaths.keys.intersect(vendorOnly).isEmpty())
-    check(registry.betaReview(Request.LIVE_SYNC, "kd11cn") == mapOf("kd11cn" to Beta.DENY_BETA))
-    check(registry.betaCandidates(Request.LIVE_SYNC, "kd11cn").isEmpty())
+    // Its betas are for Lumen Live alone.
+    check(jmgo.declaration.boundary == Boundary.LIVE_ONLY && registry.betaReview(Request.LIVE_SYNC, "kd11cn") == mapOf("kd11cn" to Beta.REVIEW_ONLY))
+    check(registry.betaCandidates(Request.LIVE_SYNC, "kd11cn") == setOf("kd11cn"))
 }

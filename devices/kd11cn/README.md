@@ -3,7 +3,8 @@
 The first projector of another vendor (image-plan/ADDING_A_MODEL.md): vendor `vendors/jmgo`
 (vendor.conf and the dump reader `tools/dump_reader.py`; with one model the vendor's and the family's keys stay in
 `model.toml`), this model
-as data. Private TEST images only (`kd11cn-tN`, Lumen OS Live): no install, no OTA, no release, no installer row.
+as data. LUMEN OS LIVE ONLY: betas for a start from memory (`image-plan/registry.toml` says `LIVE_ONLY`), no install, no OTA, no
+update channel. Restarting the projector goes back to JMGO.
 
 ## Stock facts (dump of a unit on 1.1.52.6, Android 14 userdebug, slot a)
 

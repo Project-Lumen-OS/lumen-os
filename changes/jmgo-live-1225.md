@@ -1,0 +1,1 @@
+- JMGO N5S Ultra Max (KD11CN): the Lumen OS Live betas come again. While Lumen OS runs, adb asks for the key of the computer, as on every other projector. The betas up to 1.0.10-beta5 left it open.

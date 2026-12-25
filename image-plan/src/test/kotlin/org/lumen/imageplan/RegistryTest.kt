@@ -22,8 +22,14 @@ fun main(args: Array<String>) {
     println("PLAN CASES ${names.size}/${cases.size}")
 }
 
+/**
+ * The teaching tables beside the registry [input]. They have a model for each decision of the owner, so a word that no real model has today is still asked, and
+ * the next model that gets it finds its rules.
+ */
+internal fun teachingTables(input: Path): Path = input.resolveSibling("src/test/fixtures/registry/registry.toml")
+
 /** What holds for the matrix whichever models it has. Nothing here counts them. planRegistry holds what the tables give to the reviewed digests, row by row. */
-private fun matrixCases(planner: Planner): Map<String, () -> Unit> {
+private fun matrixCases(planner: Planner, teaching: Planner): Map<String, () -> Unit> {
     val registry = planner.registry
     return linkedMapOf(
         "coverage" to {
@@ -55,11 +61,11 @@ private fun matrixCases(planner: Planner): Map<String, () -> Unit> {
         },
         "limits" to {
             val rows = registry.matrix()
-            // The two decisions of the owner by name.
-            check(rows.any { it.profile.id == "g0171" } && rows.any { it.profile.id == "g0153" })
+            // The decisions of the owner by name.
+            check(rows.any { it.profile.id == "g0171" } && rows.any { it.profile.id == "g0153" } && rows.any { it.profile.id == "kd11cn" })
             check(registry.planned().none { it.profile.id == "g0153" } && registry.planned() == rows - rows.filter { it.boundary == Boundary.HOLD }.toSet())
             for (r in rows) {
-                if (r.profile.id == "g0171") check(r.boundary == Boundary.LIVE_ONLY)
+                if (r.profile.id == "g0171" || r.profile.id == "kd11cn") check(r.boundary == Boundary.LIVE_ONLY)
                 if (r.profile.id == "g0153") check(r.boundary == Boundary.HOLD)
                 rejects("unknown stock") { planner.plan(r.profile.id, "v0.0.0") }
                 rejects("unknown stock") { planner.plan(r.profile.id, r.stock + " ") }
@@ -72,7 +78,7 @@ private fun matrixCases(planner: Planner): Map<String, () -> Unit> {
         "live" to { planner.liveChecks() },
         "architectures" to { planner.architectureChecks() },
         "components" to { planner.componentChecks() },
-        "beta" to { registry.betaChecks() },
+        "beta" to { registry.betaChecks(teaching.registry) },
         "store" to { planner.storeChecks() },
         "operations" to { planner.operationChecks() },
         "stock-ownership" to { planner.stockOwnershipRegression() },
@@ -90,12 +96,14 @@ private fun matrixCases(planner: Planner): Map<String, () -> Unit> {
 // The program above is planCases. The gate for the same cases is the JUnit lane planTest.
 fun registryCases(input: Path): Map<String, () -> Unit> {
     val planner = Planner.load(input)
-    val matrix = matrixCases(planner)
+    val teaching = Planner.unreviewed(teachingTables(input))
+    val matrix = matrixCases(planner, teaching)
     return matrix + linkedMapOf(
         "inheritance" to {
-            registryFactChecks(Files.readString(input))
-            candidateChecks(Files.readString(input))
-            for ((name, case) in matrixCases(sisters(input))) runCatching(case).onFailure { throw IllegalStateException("$name wants to know every model by its name", it) }
+            val words = Files.readString(teachingTables(input))
+            registryFactChecks(Files.readString(input), words)
+            candidateChecks(Files.readString(input), words)
+            for ((name, case) in matrixCases(sisters(input), teaching)) runCatching(case).onFailure { throw IllegalStateException("$name wants to know every model by its name", it) }
             val base = """
                 [layer_base]
                 vendor = 'vendor'
@@ -137,7 +145,7 @@ fun registryCases(input: Path): Map<String, () -> Unit> {
             rejects("duplicate or malformed table") { Registry.parse(base + "\n[model_g9999]") }
             rejects("empty selection or unused layer") { Registry.parse("") }
             rejects("inherited policy") { Registry.parse(base.replace("[layer_base]", "[layer_base]\nbeta = 'HOLD'")) }
-            rejects("unsafe beta policy") { Registry.parse(Files.readString(input).replace("DENY_BETA", "REVIEW_ONLY")) }
+            rejects("unsafe beta policy") { Registry.parse(words.replace("DENY_BETA", "REVIEW_ONLY")) }
             rejects("unknown target") { Registry.parse(base.replace("arm64", "cpu")) }
         },
         "held-app-order" to { heldAppOrderChecks(input) },

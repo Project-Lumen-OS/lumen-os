@@ -4,7 +4,6 @@ package org.lumen.tracks.pool
 import java.nio.file.Path
 import java.time.Instant
 import org.lumen.imageplan.AppLayout
-import org.lumen.imageplan.Beta
 import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.Decision
 import org.lumen.imageplan.Planner
@@ -44,13 +43,12 @@ private fun matrix(planner: Planner, pool: PoolPlanner) {
     val held = rows.single { it.profile.id == "g0153" }
     val live = rows.filter { it.boundary == Boundary.LIVE_ONLY }
     check(held.boundary == Boundary.HOLD && held.profile.apps.build.size == 15 && held.profile.apps.device.size == 13)
-    check(live.any { it.profile.id == "g0171" })
+    check(live.map { it.profile.id }.containsAll(listOf("g0171", jmgo.model)))
     val inherited = live.first { it.profile.id == "g0171" }.profile
     check(inherited.capabilities.abi == Target.ARM32)
     check(inherited.origins.getValue("abi").startsWith("layer_") && inherited.origins["abi"] == held.profile.origins["abi"])
     check(inherited.routes.engine == "update_engine" && inherited.beta != held.profile.beta)
     check(planner.registry.profiles.getValue("g0082").capabilities.abi == Target.ARM64)
-    check(planner.registry.profiles.getValue("kd11cn").beta == Beta.DENY_BETA)
     val jobs = rows.mapIndexed { i, row ->
         job(i, ModelStock(row.profile.id, row.stock),
             if (row.boundary == Boundary.LIVE_ONLY) Mode.LIVE_REVIEW else Mode.DECLARATION_REVIEW)
@@ -61,7 +59,7 @@ private fun matrix(planner: Planner, pool: PoolPlanner) {
     check(plan.issue == null && plan.assignments.size + plan.blocked.size == rows.size)
     check(plan.assignments.all { it.runnerId == if (it.target == Target.ARM32) "r_32" else "r_64" })
     check(plan.assignments.filter { it.mode == Mode.LIVE_REVIEW }.map { it.pair } == live.map { ModelStock(it.profile.id, it.stock) })
-    check(plan.assignments.single { it.pair == jmgo }.mode == Mode.DECLARATION_REVIEW)
+    check(plan.assignments.single { it.pair == jmgo }.mode == Mode.LIVE_REVIEW)
     // Everybody who is left out has a decision for it, and nobody with one is taken.
     val out = mapOf(Decision.HOLD to Reason.MODEL_HOLD, Decision.OUTSIDE_WAVE to Reason.MODEL_OUTSIDE_WAVE)
     check(plan.blocked.map { it.pair to it.reason }.toSet() == rows.mapNotNull { row -> out[row.profile.decision]?.let { ModelStock(row.profile.id, row.stock) to it } }.toSet())
@@ -134,10 +132,10 @@ private fun scope(pool: PoolPlanner) {
     check(pool.preview(jobs, listOf(outside)).blocked.all { it.reason == Reason.NO_RUNNER_IN_TRUST_POOL })
     check(runCatching { PoolInventory.validated(listOf(inside, outside.copy(id = inside.id))) }.exceptionOrNull() is IllegalArgumentException)
     val denied = listOf(job(1, x32), job(2, x64, Mode.LIVE_REVIEW), job(3, ModelStock("g0092", "v1.2.11")),
-        job(4, ModelStock("g0171", "v6.15.58")), job(5, jmgo, Mode.LIVE_REVIEW))
+        job(4, ModelStock("g0171", "v6.15.58")), job(5, jmgo))
     check(pool.preview(denied, listOf(inside, outside)).reasons() == mapOf("j_1" to Reason.LIVE_ONLY_MODEL,
         "j_2" to Reason.LIVE_REVIEW_OUT_OF_SCOPE, "j_3" to Reason.UNKNOWN_MODEL, "j_4" to Reason.UNKNOWN_STOCK,
-        "j_5" to Reason.LIVE_REVIEW_OUT_OF_SCOPE))
+        "j_5" to Reason.LIVE_ONLY_MODEL))
     check(pool.preview(emptyList(), listOf(inside)).issue == RequestIssue.EMPTY_SELECTION)
     check(pool.preview(listOf(job(1), job(1, x64b)), listOf(inside)).issue == RequestIssue.DUPLICATE_JOB_ID)
     check(pool.preview(listOf(job(1, seconds = 21)), listOf(inside)).issue == RequestIssue.INVALID_QUEUE_TIME)

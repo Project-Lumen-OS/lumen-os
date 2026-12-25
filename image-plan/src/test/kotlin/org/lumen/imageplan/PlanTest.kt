@@ -121,11 +121,20 @@ internal fun Planner.componentChecks() {
         "g0153", "g0155", "g0168", "g0169", "g0170", "g0171", "h0061", "h0062", "h0063")))
 }
 
-internal fun Registry.betaChecks() {
+internal fun Registry.betaChecks(teaching: Registry) {
     versionCodeChecks()
-    val existing = mutableMapOf("kd11cn" to "previous", "g0058" to "existing")
+    refusedBetas("g0058" to Beta.OUTSIDE_WAVE, "g0153" to Beta.HOLD)
+    // No real model is never published today, and the teaching tables have one.
+    teaching.refusedBetas("other000" to Beta.DENY_BETA, "ext4000" to Beta.OUTSIDE_WAVE, "held000" to Beta.HOLD)
+    check(betaCandidates(Request.GROUP, "xgimi").containsAll(setOf("g0082", "g0171")))
+    rejects("unknown beta selector") { betaCandidates(Request.RETRY, "g0092") }
+}
+
+/** No way of asking gives a beta to one of these models, and each of them is refused with its own reason. */
+private fun Registry.refusedBetas(vararg refused: Pair<String, Beta>) {
+    val existing = refused.associate { (id, _) -> id to "previous" }.toMutableMap()
     val snapshot = existing.toMap()
-    for ((id, reason) in listOf("kd11cn" to Beta.DENY_BETA, "g0058" to Beta.OUTSIDE_WAVE, "g0153" to Beta.HOLD)) {
+    for ((id, reason) in refused) {
         for (request in Request.entries) {
             val selector = when (request) {
                 Request.ALL -> ""
@@ -144,8 +153,6 @@ internal fun Registry.betaChecks() {
     check(betaCandidates(Request.ALL, "") == profiles.filterValues { it.decision == Decision.OPEN || it.decision == Decision.LIVE_ONLY }.keys)
     for (brand in profiles.values.map { it.hardware.brand }.distinct())
         check(betaCandidates(Request.GROUP, brand) == betaCandidates(Request.ALL, "").filter { profiles.getValue(it).hardware.brand == brand }.toSet())
-    check(betaCandidates(Request.GROUP, "xgimi").containsAll(setOf("g0082", "g0171")))
-    rejects("unknown beta selector") { betaCandidates(Request.RETRY, "g0092") }
 }
 
 internal fun Planner.storeChecks() {
@@ -270,15 +277,16 @@ internal fun String.planted(table: String, old: String, new: String): String {
 }
 
 /** What code used to ask by the name of a model is a word of the registry. Each word that is wrong or gone is refused when it is read. */
-internal fun registryFactChecks(text: String) {
-    fun refused(reason: String, table: String, old: String, new: String) = rejects(reason) { Registry.parse(text.planted(table, old, new)) }
+internal fun registryFactChecks(text: String, teaching: String) {
+    fun refused(reason: String, table: String, old: String, new: String, by: String = text) = rejects(reason) { Registry.parse(by.planted(table, old, new)) }
     // No single word lifts a hold, and a held model has more marks.
-    fun decided(model: String, old: String) = Registry.parse(text.planted("model_$model", old, "")).profiles.getValue(model).decision
-    check(decided("g0153", "boundary = 'HOLD'\n") == Decision.HOLD && decided("kd11cn", "boundary = 'NEVER_PUBLISHED'\n") == Decision.NEVER_PUBLISHED)
+    fun decided(model: String, old: String, by: String = text) = Registry.parse(by.planted("model_$model", old, "")).profiles.getValue(model).decision
+    check(decided("g0153", "boundary = 'HOLD'\n") == Decision.HOLD && decided("other000", "boundary = 'NEVER_PUBLISHED'\n", teaching) == Decision.NEVER_PUBLISHED)
     refused("unsafe beta policy", "model_g0153", "boundary = 'HOLD'", "boundary = 'LIVE_ONLY'")
     refused("unsafe beta policy", "model_g0153", "beta = 'HOLD'", "beta = 'REVIEW_ONLY'")
     rejects("unknown image policy") { Registry.parse(text.planted("model_g0153", "boundary = 'HOLD'\n", "").planted("model_g0153", "beta = 'HOLD'", "beta = 'REVIEW_ONLY'")) }
-    refused("unsafe beta policy", "model_kd11cn", "beta = 'DENY_BETA'", "beta = 'REVIEW_ONLY'")
+    refused("unsafe beta policy", "model_other000", "beta = 'DENY_BETA'", "beta = 'REVIEW_ONLY'", teaching)
+    refused("unsafe beta policy", "model_kd11cn", "boundary = 'LIVE_ONLY'", "boundary = 'NEVER_PUBLISHED'")
     refused("unsafe beta policy", "model_g0058", "boundary = 'OUTSIDE_WAVE'", "boundary = 'OPEN'")
     refused("unexpected device list", "model_g0058", "boundary = 'OUTSIDE_WAVE'", "boundary = 'OUTSIDE_WAVE'\ndeviceApps = 'LumenHome'")
     refused("unknown boundary", "model_g0171", "boundary = 'LIVE_ONLY'", "boundary = 'LIVE'")
@@ -330,16 +338,18 @@ internal fun String.allowing(model: String? = null, vararg entries: String): Str
     .let { text -> if (model == null) text else text.planted("model_$model", "[model_$model]\n", "[model_$model]\ncandidates = [${entries.joinToString { "'$it'" }}]\n") }
 
 /** The version of a release needs an entry of the registry with the stock, the version and the decision. */
-internal fun candidateChecks(text: String) {
-    val none = Registry.parse(text.allowing())
-    check(none.profiles.values.all { it.candidates.isEmpty() })
-    // No entry for a model that can have no beta, and the three of today by their names. One that is only for Lumen Live has its betas too.
-    val closed = none.profiles.values.filter { it.decision != Decision.OPEN && it.decision != Decision.LIVE_ONLY }
-    check(closed.map { it.id }.run { containsAll(listOf("kd11cn", "g0153", "g0058")) && "g0171" !in this })
-    for (one in none.profiles.values) text.allowing(one.id, "${one.versions.first()} 1.0.12 10-NEUTRAL").let { entry ->
-        if (one in closed) rejects("a candidate of a model with the decision ${one.decision}") { Registry.parse(entry) }
-        // Nothing but that word closes a model. Its way of delivery does not: G0147 has only Live, and the plan of a release asks for its open rule.
-        else check(Registry.parse(entry).profiles.getValue(one.id).candidates == listOf(Candidate(one.versions.first(), "1.0.12", "10-NEUTRAL"))) { one.id }
+internal fun candidateChecks(text: String, teaching: String) {
+    // No entry for a model that can have no beta, and those of today by their names. One that is only for Lumen Live has its betas too.
+    for ((tables, shut, open) in listOf(Triple(text, listOf("g0153", "g0058"), listOf("g0171", "kd11cn")), Triple(teaching, listOf("other000", "held000", "ext4000"), listOf("g0171")))) {
+        val none = Registry.parse(tables.allowing())
+        check(none.profiles.values.all { it.candidates.isEmpty() })
+        val closed = none.profiles.values.filter { it.decision != Decision.OPEN && it.decision != Decision.LIVE_ONLY }
+        check(closed.map { it.id }.run { containsAll(shut) && open.none(::contains) })
+        for (one in none.profiles.values) tables.allowing(one.id, "${one.versions.first()} 1.0.12 10-NEUTRAL").let { entry ->
+            if (one in closed) rejects("a candidate of a model with the decision ${one.decision}") { Registry.parse(entry) }
+            // Nothing but that word closes a model. Its way of delivery does not: G0147 has only Live, and the plan of a release asks for its open rule.
+            else check(Registry.parse(entry).profiles.getValue(one.id).candidates == listOf(Candidate(one.versions.first(), "1.0.12", "10-NEUTRAL"))) { one.id }
+        }
     }
 
     val exact = "v1.3.38 1.0.12-beta1 10-NEUTRAL"

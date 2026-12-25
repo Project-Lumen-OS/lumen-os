@@ -6,8 +6,7 @@ model = 'KD11CN'
 
 [device]
 # Lumen OS device registry: JMGO N5S Ultra Max (KD11CN), the first projector of another vendor (README.md). Data only.
-# Lumen OS Live only: private test images (kd11cn-tN) and public Live betas (x.y.z-betaN, catalog-v3.json row of the
-# Lumen OS Live app); no install, no OTA.
+# Lumen OS Live only: public Live betas (x.y.z-betaN, catalog-v3.json row of the Lumen OS Live app); no install, no OTA.
 codename = { fact = 'codename' }
 name = 'JMGO N5S Ultra Max'
 models = 'KD11CN'
@@ -71,7 +70,7 @@ framework = ''
 tag = 'jmgo-kd11cn-{version}'
 image = 'system_dsu.img'
 certs = 'devices/kd11cn/certs/ota.x509.pem devices/kd11cn/certs/ota_next.x509.pem'
-# shown with the model on the main screen of the app (since 1.0.10-beta2, the newest beta: the open adb release, so the
-# note says so first)
-'note.en' = 'Test build for remote testing. While Lumen OS Live runs, ADB is open without authorization over USB and the network (port 5555): anyone on your network can connect. Not working yet: autofocus, keystone, laser brightness, eye protection, the JMGO menu, HDMI input, special remote keys. First turn on network debugging (ADB) in the JMGO settings. Restart the projector to go back to JMGO.'
-'note.ru' = 'Тестовая сборка для проверки на расстоянии. Пока работает Lumen OS Live, ADB открыт без подтверждения по USB и по сети (порт 5555): подключиться может любой в вашей сети. Пока не работают автофокус, трапеция, яркость лазера, защита глаз, меню JMGO, вход HDMI, особые кнопки пульта. Сначала включите отладку по сети (ADB) в настройках JMGO. Чтобы вернуться в JMGO, перезагрузите проектор.'
+# shown with the model on the main screen of the app. The betas up to 1.0.10-beta5 had open adb and their note said so
+# first. An image of today asks for the key of the computer as every other one does
+'note.en' = 'Lumen OS Live only: it runs from the projector memory and never replaces the JMGO system. Not working yet: autofocus, keystone, laser brightness, eye protection, the JMGO menu, HDMI input, special remote keys. First turn on network debugging (ADB) in the JMGO settings. Restart the projector to go back to JMGO.'
+'note.ru' = 'Только Lumen OS Live: система запускается из памяти проектора и никогда не заменяет систему JMGO. Пока не работают автофокус, трапеция, яркость лазера, защита глаз, меню JMGO, вход HDMI, особые кнопки пульта. Сначала включите отладку по сети (ADB) в настройках JMGO. Чтобы вернуться в JMGO, перезагрузите проектор.'

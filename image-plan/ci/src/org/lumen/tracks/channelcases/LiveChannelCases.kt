@@ -153,7 +153,7 @@ private class Cases(val registry: Registry, val starts: LiveStarts) {
         val every = Source(listOf(beta(27, *pairs.toTypedArray())), listOf(stable("1.0.10", *pairs.toTypedArray())))
         val compatible = pairs.filter { pick(it, every).stable != null }
         check(compatible.isNotEmpty() && compatible == pairs.filter(starts::open))
-        check(compatible.none { it.model in setOf("g0153", "kd11cn", "g0058") } && ModelStock("g0118", "v6.16.24") !in compatible)
+        check(compatible.none { it.model in setOf("g0153", "g0058") } && ModelStock("g0118", "v6.16.24") !in compatible)
         check(pairs.none { pick(it, every.copy(admitted = emptySet())).stableAdmitted })
         println("livechannel pairs=${pairs.size} live-compatible=${compatible.size} beta=${pairs.count { pick(it, every).beta != null }}")
     }
@@ -288,7 +288,7 @@ private class Cases(val registry: Registry, val starts: LiveStarts) {
         check(view.stable == mapOf(maxNext to onStable("1.0.10")))
         // Attested and confirmed pairs without a row in live-starts.tsv gain nothing from either channel.
         for (blocked in listOf(ModelStock("g0118", "v6.16.24"), max.copy(stock = "v0.0.0"), ModelStock("g0153", "v6.9.26"),
-            ModelStock("kd11cn", "1.1.52.6"), ModelStock("g0058", "v1.7.116"))) {
+            ModelStock("g0058", "v1.7.116"))) {
             val claimed = source(beta(27, blocked)) and stable("1.0.10", blocked)
             check(pick(blocked, claimed) == LiveCandidates(null, null, true)) { "$blocked" }
             check(step(view, blocked, claimed) == Waiting(NO_COMPATIBLE_RELEASE))

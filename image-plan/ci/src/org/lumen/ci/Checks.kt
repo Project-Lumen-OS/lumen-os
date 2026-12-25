@@ -47,12 +47,15 @@ fun main() {
     done += "stable-readiness"
     stableTransitionCases(registryFile)
     done += "stable-transition"
+    // Never published, on hold, outside of the wave and excluded. ImageForm and the plan of the images refuse them by the same answer. The teaching tables
+    // have a model for the decisions that no real one has today.
+    val teaching = Planner.unreviewed(registryFile.resolveSibling("src/test/fixtures/registry/registry.toml")).registry
     for (q in Request.entries) {
-        val selector = when(q) { Request.ALL -> ""; Request.GROUP -> "jmgo"; else -> "kd11cn" }
-        check("kd11cn" !in reg.betaCandidates(q, selector))
+        val selector = when(q) { Request.ALL -> ""; Request.GROUP -> "other"; else -> "other000" }
+        check("other000" !in teaching.betaCandidates(q, selector))
     }
-    // Never published, on hold, outside of the wave and excluded. ImageForm and the plan of the images refuse them by the same answer.
-    check(listOf("kd11cn", "g0153", "g0058", "g0092").none(reg.betaCandidates(Request.ALL, "")::contains))
+    check(listOf("other000", "held000", "ext4000").none(teaching.betaCandidates(Request.ALL, "")::contains))
+    check(listOf("g0153", "g0058", "g0092").none(reg.betaCandidates(Request.ALL, "")::contains))
     done += "beta-candidates"
     val workflows = Path.of("../.github/workflows")
     checkWorkflow(Files.readString(workflows.resolve("check.yml")))

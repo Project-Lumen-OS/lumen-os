@@ -173,6 +173,8 @@ class PlanConventions @Inject constructor(private val listener: BuildEventsListe
         val operations = layout.projectDirectory.file("app-operations.tsv")
         val revisions = layout.projectDirectory.file("revisions.tsv")
         val planInputs = files(registry, operations, revisions)
+        // A decision of the owner that no real model has today is asked on the teaching tables.
+        val teaching = fileTree("src/test/fixtures/registry") { include("*.toml", "*.tsv") }
         // Planner.load reads these exact siblings. Register each as required, rather
         // than as a file collection that can snapshot successfully with missing entries.
         fun Task.requirePlannerInputs() {
@@ -239,6 +241,7 @@ class PlanConventions @Inject constructor(private val listener: BuildEventsListe
             dependsOn(compileTests)
             val selection = providers.gradleProperty("planCasesCase").orElse("all")
             requirePlannerInputs()
+            inputs.files(teaching).withPropertyName("teaching").withPathSensitivity(PathSensitivity.RELATIVE)
             classpath = files(stdlib, mainOut, testOut)
             mainClass.set("org.lumen.imageplan.RegistryTestKt")
             maxHeapSize = "256m"
@@ -267,7 +270,7 @@ class PlanConventions @Inject constructor(private val listener: BuildEventsListe
             dependsOn(compileTests)
             module.set(location)
             runName.set(tag())
-            declarations.from(planInputs)
+            declarations.from(planInputs, teaching)
             runtime.from(stdlib, mainOut, testOut)
         }
         val prepare = tasks.register<PrepareTreeControls>("prepareTreeControls") {

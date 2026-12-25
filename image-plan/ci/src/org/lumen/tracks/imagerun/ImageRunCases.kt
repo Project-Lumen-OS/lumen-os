@@ -39,6 +39,8 @@ private lateinit var tasks: Set<String>
 private val module get() = source.resolve("image-plan")
 private val planner by lazy { Planner.load(module.resolve("registry.toml")) }
 private val registry get() = planner.registry
+/** The teaching tables. They have a model for each decision of the owner, also for one that no real model has today. */
+private val teaching by lazy { Planner.unreviewed(module.resolve("src/test/fixtures/registry/registry.toml")) }
 private val starts by lazy { LiveStarts.load(module.resolve("registry.toml"), registry) }
 private val workflowText by lazy { Files.readString(source.resolve(JOBS)) }
 private val releaseText by lazy { Files.readString(source.resolve(RELEASE)) }
@@ -176,8 +178,8 @@ private fun answers() {
     check("g0153-v6.9.26" in held)
     fun row(pair: String) = all.images.single { it.pair.name == pair }
     // Buildable is not publishable. A check says both and publishes nothing.
-    same(row("kd11cn-1.1.52.6").run { listOf(beta, stable) }.all { it.startsWith("no: never published") }, true)
     same(row("g0058-v1.7.116").beta, "no: outside of the betas")
+    same(row("kd11cn-1.1.52.6").run { beta to stable.startsWith("no: ") }, "yes" to true)
     same(row("g0111-v1.3.38").run { beta to stable }, "yes" to "no: no confirmed Stable policy, no published beta of this pair that a Stable could follow")
     check(all.images.all { it.ways.isEmpty() && it.stable.startsWith("no: ") })
     // A beta of all is every pair but those outside of the betas, those that are never published and those without a way of delivery.
@@ -188,19 +190,20 @@ private fun answers() {
     same(ways("g0111-v1.3.38"), setOf(Way.INSTALL, Way.OTA, Way.LIVE))
     same(ways("g0111-v1.2.64"), setOf(Way.LIVE)) // DRY: a trial, and nothing for good
     for (model in listOf("g0104", "g0109", "g0110")) same(ways("$model-v1.3.1"), setOf(Way.LIVE))
-    for (stock in listOf("v1.2.11", "v1.1.78", "v1.1.66")) same(ways("g0171-$stock"), setOf(Way.LIVE))
+    for (pair in listOf("g0171-v1.2.11", "g0171-v1.1.78", "g0171-v1.1.66", "kd11cn-1.1.52.6")) same(ways(pair), setOf(Way.LIVE))
     same(ways("g0058-v1.8.127"), setOf(Way.INSTALL, Way.OTA)) // one slot: no trial, and a computer installs it
     same(ways("g0153-v6.9.26"), emptySet())
 
     for (kind in listOf("check", "beta")) refused("g0153-v6.9.26: on hold") { plan(form("g0153", kind = kind), given) }
     // A brand with nobody left is refused with the reason. As soon as one of its models is open, the others are left out with theirs.
-    for ((brand, kind, pair, reason) in listOf(listOf("dangbei", "check", "g0153-v6.9.26", "on hold"), listOf("jmgo", "beta", "kd11cn-1.1.52.6", "never published"))) {
+    for ((brand, kind, pair, reason) in listOf(listOf("dangbei", "check", "g0153-v6.9.26", "on hold"))) {
         val open = all.images.any { registry.profiles.getValue(it.pair.model).hardware.brand == brand && (kind == "check" || it.beta == "yes") }
         if (!open) refused("$pair: $reason") { plan(form("brand-$brand", kind = kind), given) }
         else check(plan(form("brand-$brand", kind = kind), given).left.any { (left, why) -> left.name == pair && reason in why }) { "$pair is not left out" }
     }
-    refused("kd11cn-1.1.52.6: never published") { plan(form("kd11cn", kind = "beta"), given) }
-    refused("kd11cn-1.1.52.6: never published") { plan(form("kd11cn", kind = "stable", version = "1.0.10"), given, setOf(ModelStock("kd11cn", "1.1.52.6"))) }
+    closedModels()
+    same(plan(form("brand-jmgo", kind = "beta"), given).images.map { it.pair.name to it.ways }, live("kd11cn").first.map { "kd11cn-$it" to setOf(Way.LIVE) })
+    refused("delivery ota is not open for this pair, only live") { plan(form("kd11cn", kind = "beta", delivery = "ota"), given) }
     refused("g0058-v1.7.116: outside of the betas") { plan(form("g0058", kind = "beta"), given) }
     refused("delivery ota is not open for this pair, only live") { plan(form("g0171", "v1.2.11", "beta", "ota"), given) }
     refused("delivery ota is not open for this pair, only live") { plan(form("g0104", "v1.3.1", "beta", "ota"), given) }
@@ -247,6 +250,25 @@ private fun answers() {
     refused("LUMEN_IMAGE_INPUTS names no inputs of a rehearsal. A real image is made from the checkout alone") { Files.delete(given.root.resolve(NeutralInputs.MARK)); ImageInputs.of(mapOf("LUMEN_IMAGE_INPUTS" to "${given.root}"), { registry }, { emptyMap() }) }
 }
 
+/** A model on hold and one that is never published, on the teaching tables: the first has no image at all, and the image of the second goes nowhere. */
+private fun closedModels() {
+    val rows = teaching.registry.planned().associate { it.key.name to "arm64" }
+    val given = inputs("answers-closed", rows)
+    val none = LiveStarts.parse(LiveStarts.HEAD, teaching.registry)
+    fun ask(raw: String, admitted: Set<ModelStock> = emptySet()) = planImages(Rules(teaching, emptyMap(), admitted, none), ImageForm.read(raw, teaching.registry), given, run)
+    val own = ModelStock("other000", "1.0.0.1")
+    same(ask(form(own.model)).images.single().run { listOf(beta, stable) }.all { it.startsWith("no: never published") }, true)
+    refused("${own.name}: never published") { ask(form(own.model, kind = "beta")) }
+    refused("${own.name}: never published") { ask(form(own.model, kind = "stable", version = "1.0.10"), setOf(own)) }
+    for (kind in listOf("check", "beta")) refused("held000-v1.0.1: on hold") { ask(form("held000", kind = kind)) }
+    // The two are the whole brand. What can be built of it is built, and the other one is left out with its reason.
+    same(ask(form("brand-other")).run { names() to left.mapKeys { it.key.name } }, setOf(own.name) to mapOf("held000-v1.0.1" to "on hold"))
+    for ((row, reason) in listOf("held000\tv1.0.1\tneutral" to "the model is on hold", "${own.model}\t${own.stock}\tneutral" to "the model is never published")) {
+        val error = runCatching { LiveStarts.parse("${LiveStarts.HEAD}\n$row", teaching.registry) }.exceptionOrNull()
+        check(error is IllegalArgumentException && error.message.orEmpty().run { startsWith("live-starts.tsv line 2: ") && reason in this }) { "expected \"$reason\", seen $error" }
+    }
+}
+
 /**
  * Which stocks Live may start is one question and what may be written for good another one. The list is a copy of what the signed catalog, serial
  * 1797691916, offers for every pair: a trial or an installation by a computer, and whether the trial may install it for good.
@@ -261,8 +283,7 @@ private fun liveStarts() {
         val row = registry.plan(registry.profiles.values.single { pair.model in it.members }.id, pair.stock)
         val ways = waysOf(planner, starts, row)
         val trial = offer.getValue("way") == "trial"
-        val kept = trial && row.profile.decision != Decision.NEVER_PUBLISHED
-        check(starts.open(pair) == kept && (Way.LIVE in ways) == kept) { "${pair.name} has the ways $ways" }
+        check(starts.open(pair) == trial && (Way.LIVE in ways) == trial) { "${pair.name} has the ways $ways" }
         check(if (trial) Way.INSTALL !in ways || verdict(row, pair.model) == Verdict.LIVE else Way.INSTALL in ways) { "${pair.name} has the ways $ways" }
         check(offer.getValue("install") == "no" || Way.INSTALL in ways) { "${pair.name} has the ways $ways" }
     }
@@ -311,7 +332,7 @@ private fun liveStarts() {
 
     // A decision of the owner is above every row, and a row has its source.
     for ((row, reason) in listOf("g9999\tv1.3.38\tneutral" to "line 2: g9999 v1.3.38 is not declared", "h0063\t1.3.38\tneutral" to "is not declared", "g0092\tv1.6.52\tneutral" to "is not declared",
-        "g0153\tv6.9.26\tneutral" to "the model is on hold", "kd11cn\t1.1.52.6\tneutral" to "the model is never published", "g0058\tv1.8.127\tneutral" to "a projector with a single slot has no Lumen Live",
+        "g0153\tv6.9.26\tneutral" to "the model is on hold", "g0058\tv1.8.127\tneutral" to "a projector with a single slot has no Lumen Live",
         "g0147\tv3.2.1" to "3 cells are needed", "g0147\tv3.2.1\t" to "has no source", "g0147\tv3.2.1\t-" to "has no source", "g0147\tv3.2.1\tcatalog 1, 1.0.0\ng0147\tv3.2.1\tcatalog 2, 1.0.0" to "line 3: g0147 v3.2.1 is there twice")) {
         val error = runCatching { table(row) }.exceptionOrNull()
         check(error is IllegalArgumentException && error.message.orEmpty().run { startsWith("live-starts.tsv line ") && reason in this }) { "expected \"$reason\", seen $error" }
@@ -1069,7 +1090,7 @@ private fun graphRepeat() {
 
 private fun graphRefused() {
     for ((form, reason) in listOf(emptyMap<String, String>() to "choose a model, a family, a brand or all", mapOf("target" to "g0153") to "on hold",
-        mapOf("target" to "kd11cn", "kind" to "beta") to "never published", mapOf("target" to "g0111", "stock" to "v1") to "not declared for g0111")) {
+        mapOf("target" to "g0058", "kind" to "beta") to "outside of the betas", mapOf("target" to "g0111", "stock" to "v1") to "not declared for g0111")) {
         val ran = graph("graph-refused-${reason.hashCode()}", LocalStart(form, 1))
         ran.states("plan" to "failure")
         ran.said(reason)

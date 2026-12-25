@@ -48,8 +48,7 @@ internal fun treeTests(planner: Planner, scratch: Path): List<String> {
         val inputs = base.controls()
         val tree = AppTree(base, inputs, CONTROL_TIME)
         check(ids.add(tree.identity) && d == base.declaration)
-        check(p.id != "g0171" || d.boundary == Boundary.LIVE_ONLY)
-        check(p.id != "kd11cn" || p.beta == Beta.DENY_BETA)
+        check(p.id !in setOf("g0171", "kd11cn") || d.boundary == Boundary.LIVE_ONLY)
         check(p.id != "g0058" || p.beta == Beta.OUTSIDE_WAVE)
         val shared = held.capabilities.component
         val changed = AppLayout.resolve(planner, p.id, d.stock, revisions = mapOf(shared to 2))
