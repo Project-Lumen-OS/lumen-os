@@ -125,6 +125,7 @@ from = "signal-state-1226.md"
 en = "Auto 3D hears when the source itself announces 3D over HDMI."
 ru = "Авто 3D понимает, когда источник сам сообщает о 3D по HDMI."
 
+[[note]]
 id = "sleep-timer-stays"
 day = "2026-12-26"
 for = "z9x hb rs20 t10"
