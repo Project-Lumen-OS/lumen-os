@@ -94,8 +94,8 @@ class HostSuitesTest {
 
     @Test
     fun `a test script that nothing starts is named`() {
-        dir.put("apps/a/test/run.sh", "sh \"$" + "HERE/walk.sh\"\npython3 -c 'import helper'\n")
-        dir.put("apps/a/test/walk.sh", "sh ../../tools/ui/build.sh\n")
+        dir.put("apps/a/test/run.sh", "sh \"$" + "HERE/walk.sh\"\npython3 - <<EOF\nimport helper\nEOF\n")
+        dir.put("apps/a/test/walk.sh", "# with the package of ui/build.sh.\n")
         dir.put("apps/a/test/helper.py", "import other\n")
         dir.put("apps/a/test/ui/build.sh", "true\n")
         dir.put("apps/b/test/ui/build.sh", "true\n")

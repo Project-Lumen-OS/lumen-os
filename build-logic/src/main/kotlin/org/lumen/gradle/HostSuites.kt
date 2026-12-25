@@ -333,7 +333,7 @@ internal fun lostScripts(root: File, rows: List<Suite>): List<String> {
     fun folder(path: String) = path.substringBeforeLast('/', "")
     val scripts = files.filter { path -> name(path).substringAfterLast('.') in setOf("py", "sh", "ps1") &&
         (folder(path).split('/').any { it == "test" || it == "tests" } || name(path).substringBeforeLast('.').let { it.startsWith("test_") || it.endsWith("_test") }) }.groupBy(::name)
-    val (word, module) = Regex("[\\w.-]+") to Regex("(?m)^\\s*(?:import|from)\\s+(\\w+)")
+    val (word, module) = Regex("[\\w-]+(?:\\.[\\w-]+)*") to Regex("(?m)^\\s*(?:import|from)\\s+(\\w+)")
     fun named(by: String): List<String> {
         val text = File(root, by).readText()
         val words = word.findAll(text).map { it.value }.toSet()
