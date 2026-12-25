@@ -51,7 +51,7 @@ fun Task.requireGates(names: Collection<String>) {
 // nested build and no image. A suite of the type SuiteRun belongs to it without a word. A developer runs it as `check`, where the answers are
 // kept for the same bytes. ciFast, ciPublicClone and standaloneBuild ask the same names, each of them anew, see ci/local.gradle.kts.
 val sourceChecks: Provider<Set<String>> = providers.provider {
-    setOf("planRegistry", "planCases", "paxProfileTest", "appPackageTest", "appRules", "suiteBookTest", "suiteBook", "ciContracts", "isolatedReaders") +
+    setOf("planRegistry", "planCases", "paxProfileTest", "appPackageTest", "appRules", "imageTablesTest", "suiteBookTest", "suiteBook", "ciContracts", "isolatedReaders") +
         tasks.withType<SuiteRun>().filter { it.name in everySuite && it.host.isEmpty && !it.asksHost.get() }.map { it.name }
 }
 extra["sourceChecks"] = sourceChecks

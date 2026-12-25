@@ -12,6 +12,7 @@ import org.lumen.gradle.apps.packagesOf
 import org.lumen.gradle.erofs.compiled.PackageCompile
 import org.lumen.gradle.erofs.localimage.ImagePair
 import org.lumen.gradle.erofs.localimage.ImageSelection
+import org.lumen.gradle.erofs.localimage.ImageTables
 import org.lumen.gradle.erofs.localimage.LocalImage
 import org.lumen.gradle.erofs.localimage.imageDigest
 import org.lumen.gradle.erofs.localimage.imageHost
@@ -207,17 +208,15 @@ val imageCode = tasks.register<PackageCompile>("imageCode") {
 /** Whether this task ran in this build and came to a good end. An excluded one did not. */
 fun Task.ended() = state.executed && state.failure == null && !state.skipped
 
-/** Everything that decides an image beside the files that its stage names: the tables, the programs and the order. */
+/** Everything that decides an image beside the files that its stage names: what the tables say about its model, the programs and the order. */
 fun imageGround(image: LocalImage, commit: String?, own: File?, signed: File?): String {
-    val tables = files("registry.toml", "revisions.tsv", "app-operations.tsv", "restored-bases.tsv", "published/codes.tsv", fileTree("layer") { include("**/*.tsv") }, fileTree("policy") { include("*.tsv") }, fileTree("bases"), "gradle/images.gradle.kts", "gradle/pax-stream.gradle.kts")
-    val programs = files(imageRuntime, buildscript.configurations.getByName("classpath"))
-    val rows = tables.files.filter { it.isFile }.sortedBy { it.path }.map { it.relativeTo(projectDir).path to it } + programs.files.sortedBy { it.name }.map { it.name to it }
+    val scripts = files("gradle/images.gradle.kts", "gradle/pax-stream.gradle.kts")
+    val programs = (scripts + files(imageRuntime, buildscript.configurations.getByName("classpath"))).filter { it.isFile }.sortedBy { it.name }.map { "${it.name} ${ImageTables.program(it)}" }
     // Which packages the model gets. Their bytes are compared one by one.
     val packages = imageApps.resolve(AppIndex.INDEX).readLines().map { it.split('\t') }.filter { image.pair.model in it[5].split(',') }.map { it.take(6).joinToString(" ") }
-    val review = imageTable("reviews.tsv").lines().filter { it.startsWith("${image.pair.model}\t${image.pair.stock}\t") }
     // The files themselves are in inputs.tsv. The table says which ones they are, and without it a signed image would pass for the unsigned one of the same inputs.
     val table = signed?.resolve("${image.pair.model}/signed.tsv")?.let { if (it.isFile) imageDigest(it) else "none" }
-    return imageDigest((rows.map { (name, file) -> "$name ${imageDigest(file.readBytes())}" } + packages + review + listOf("${image.version} ${image.build} $commit ${own?.resolve("base.tsv")?.readText()} $table")).joinToString("\n").encodeToByteArray())
+    return imageDigest((ImageTables(projectDir).digests(image.pair) + programs + packages + listOf("${image.version} ${image.build} $commit ${own?.resolve("base.tsv")?.readText()} $table")).joinToString("\n").encodeToByteArray())
 }
 
 /** One of the processes of an image. */

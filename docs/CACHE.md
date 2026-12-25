@@ -34,6 +34,6 @@ If you think that a kept result is wrong, compare it with a build under `--rerun
 
 `build/`, `image-plan/build/` and both caches can be deleted at any time, with one exception: the Android bases in `~/.cache/lumen/inputs` do not come back by themselves. Whoever may read our private repository gets them again with `gh release download build-inputs-1 -R <that repository> -D bases` and the line in the text of that release. The next build is as slow as the first one, and downloads again what was in `~/.gradle` or `~/.cache/lumen`. `~/.cache/lumen/inputs` also keeps the files of an older `inputs.lock`, some gigabytes each time a base changes: delete them if the disk is short.
 
-An image is not in a cache, it has a gigabyte. It is left as it is while every file, table and program behind it is the same ([BUILD.md](BUILD.md#images)).
+An image is not in a cache, it has a gigabyte. It is left as it is while every file and program behind it is the same, and every line of the tables that is about its model ([BUILD.md](BUILD.md#images)).
 
 The caches of the workflows and of several computers together are described in [image-plan/CACHE.md](../image-plan/CACHE.md).

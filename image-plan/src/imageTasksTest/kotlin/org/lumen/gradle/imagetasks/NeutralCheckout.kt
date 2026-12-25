@@ -31,8 +31,9 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
     val packages: Path = Files.createDirectory(root.resolve("packages"))
     val image: Path = root.resolve("base.img")
     private val list: Path = root.resolve("installed-files.json")
+    private val programs = "$classes${java.io.File.pathSeparator}$libraries"
     /** What a model says about its image, beside the recipe that both have. */
-    private val facts = mapOf(
+    private val facts = mutableMapOf(
         "g0111" to listOf("tag" to "neutral-{v}", "uuid" to "neutral:{tag}:{bid}:{base_sha256}"),
         "g0058" to listOf("flag" to "contexts", "labels" to "contexts", "uuid" to UUID, "word.hash_seed" to SEED, "word.reserve" to RESERVE))
     /** The packages that both pairs take, and those of one alone, by the names of their files. */
@@ -68,7 +69,7 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
         place("neutral/conf.txt", "neutral line of a layer\n")
         place("image-plan/apps/packages.tsv", "key\tapp\tmodel\n") // no task makes a package here
         tables()
-        report("$classes${java.io.File.pathSeparator}$libraries")
+        report(programs)
         project(classes, libraries, types)
     }
 
@@ -110,6 +111,17 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
         write("capabilities.tsv", "path permitted source", rows.filter { it.mask != "0x0" }.map { listOf(it.path, it.mask, "neutral") })
         write("origin.tsv", "name sha256 proves", listOf(listOf("BUILD_STAGE", "-", "-")) + (alone.filter { it.type == "f" }.map { listOf("file/${it.path}", it.sha256, "a neutral text") } +
             listOf(listOf("build-list", digest(list), "a neutral list, not of a build"), listOf("inventory", digest(inventory), "neutral"), listOf("sources", digest(sources.single().joinToString("\t", postfix = "\n")), "neutral"))).sortedBy { it.first() })
+    }
+
+    /** Another value of one fact of [model], with the plans that follow from it. Those of the other models stay as they are. */
+    fun fact(model: String, key: String, value: String) {
+        facts[model] = facts.getValue(model).map { if (it.first == key) key to value else it }.also { check(it != facts[model]) }
+        tables()
+        val (plans, report) = module.resolve("layer/plans") to root.resolve("report")
+        val before = PAIRS.map { it.substringBefore('-') }.filter { it != model }.associateWith { Files.readString(plans.resolve("$it.tsv")) }
+        for (old in listOf(plans, report)) Files.walk(old).use { all -> all.toList().asReversed().forEach(Files::delete) }
+        report(programs)
+        check(before.all { (other, text) -> Files.readString(plans.resolve("$other.tsv")) == text }) { "the plan of another model has changed" }
     }
 
     /** The layer: two files, a directory and the properties. The labels of the pair with ext4 come from the file contexts of the base, so it asks those too. */

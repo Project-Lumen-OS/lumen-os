@@ -96,6 +96,12 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
         checkout.place("neutral/conf.txt", "neutral line of a layer\n")
         both().requireOk()
         check(PAIRS.map(::requireImage) == first) { "the same files give another image" }
+        // What the tables say about one model is no matter of the other one.
+        checkout.fact("g0111", "tag", "neutral-other-{v}")
+        both().run { requireOk(); check(ran("imageStage-${PAIRS[0]}") && !ran("imageStage-$other") && "IMAGE ${PAIRS[0]} is made, because a table, a program, " in output && "IMAGE $other is unchanged" in output) { output } }
+        checkout.fact("g0111", "tag", "neutral-{v}")
+        both().run { requireOk(); check(!ran("imageStage-$other")) { output } }
+        check(PAIRS.map(::requireImage) == first)
         // An image that somebody changed in its place is made again.
         Files.write(file(other, "system.img"), byteArrayOf(1))
         both().run { requireOk(); check(ran("imageStage-$other") && !ran("imageStage-${PAIRS[0]}")) { output } }

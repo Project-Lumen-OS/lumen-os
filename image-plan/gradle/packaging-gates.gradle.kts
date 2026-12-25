@@ -22,3 +22,9 @@ tasks.register("paxProfileTest") {
     description = "Conclude for every attribute of a PAX input whether its profile is proven to keep it. Values only."
     dependsOn(gradle.includedBuild("packaging-tasks").task(":paxProfileTest"))
 }
+suites.add("imageTablesTest", ADAPTER, "org.lumen.gradle.erofs.localimage.ImageTablesTestKt")
+tasks.register("imageTablesTest") {
+    group = "verification"
+    description = "Change a line of each table of the images and see which images are made anew. Copies of the real tables, no image."
+    dependsOn(gradle.includedBuild("packaging-tasks").task(":imageTablesTest"))
+}

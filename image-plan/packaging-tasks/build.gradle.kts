@@ -77,7 +77,7 @@ val compile = tasks.register<JavaExec>("compilePackagingTasks") {
     doLast {
         require(rawInputs() == rawKey.get()) { "BLOCKED: packaging task input changed during compilation" }
         JarFile(archive.get().asFile).use { jar ->
-            for (name in listOf("packwire/PackWirePrepare", "paxreceipt/PaxReceiptVerify", "paxhandover/PaxHandoverInputs", "identityread/ErofsIdentitySeen", "paxprofile/PaxErofsProfile", "paxpack/PaxErofsPack", "paxext4/PaxExt4Pack", "localimage/LocalImage"))
+            for (name in listOf("packwire/PackWirePrepare", "paxreceipt/PaxReceiptVerify", "paxhandover/PaxHandoverInputs", "identityread/ErofsIdentitySeen", "paxprofile/PaxErofsProfile", "paxpack/PaxErofsPack", "paxext4/PaxExt4Pack", "localimage/LocalImage", "localimage/ImageTables"))
                 require(jar.getEntry("org/lumen/gradle/erofs/$name.class") != null) { "BLOCKED: $name absent" }
         }
     }
@@ -197,6 +197,21 @@ tasks.register<JavaExec>("appPackageTest") {
     doFirst {
         delete(temporaryDir) // the getter creates it again
         args(temporaryDir)
+        args(selection.get().split(','))
+    }
+}
+tasks.register<JavaExec>("imageTablesTest") {
+    group = "verification"
+    description = "Change a line of each table of the images and see which images are made anew (-PimageTablesCase=name,name). Copies of the real tables, no image."
+    val selection = providers.gradleProperty("imageTablesCase").orElse("all")
+    val module = projectDir.parentFile
+    outputs.upToDateWhen { false }
+    classpath = files(compileChecks.map { checkArchive.get().asFile }, compile.map { archive.get().asFile }, compiler[1])
+    mainClass.set("org.lumen.gradle.erofs.localimage.ImageTablesTestKt")
+    maxHeapSize = "256m"
+    doFirst {
+        delete(temporaryDir) // the getter creates it again
+        args(module, temporaryDir)
         args(selection.get().split(','))
     }
 }
