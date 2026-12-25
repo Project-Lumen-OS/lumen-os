@@ -149,7 +149,6 @@ final class SetterGuard {
         only("setGamePictureMode(2, #)", of(1, 2), v -> g2.setGamePicture(2, v));
         only("setDarkBoostOnoff(1, #, 2)", to(0, 4), v -> g2.setDarkScenes(true, v, 2));
         only("setDarkBoostOnoff(0, 1, #)", of(1, 2), v -> g2.setDarkScenes(false, 1, v));
-        only("setGamingSoundEffectMode(#)", to(190, 192), g2::setGameSound);
     }
 
     /** The eye protection of the vendor writes into a pipe of its screen: without a reader it would hang until the restart. */

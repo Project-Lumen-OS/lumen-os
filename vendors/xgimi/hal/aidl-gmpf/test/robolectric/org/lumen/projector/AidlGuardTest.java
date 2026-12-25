@@ -99,8 +99,9 @@ public final class AidlGuardTest {
         off("MANUAL_KEYSTONE", v -> g.getKeystonePoints());
     }
 
-    /** Nobody has proven them on a unit of this line. */
-    @Test public void whatNobodyHasProvenSendsNothing() {
+    /** The sounds of a game are no calls of this line, and the others nobody has proven on a unit of it. */
+    @Test public void whatThisLineDoesNotHaveSendsNothing() {
+        guard.never("the sound of a game", g2::setGameSound);
         guard.never("the digital zoom", g::setDigitalZoomStep);
         guard.never("the shift of the picture", v -> g.shiftPicture(ShiftDir.UP, false));
         guard.never("the rotation", v -> g2.rotateScreen(true, 1f));

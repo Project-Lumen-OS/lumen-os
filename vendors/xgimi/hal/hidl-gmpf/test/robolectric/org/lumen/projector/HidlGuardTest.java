@@ -45,7 +45,10 @@ public final class HidlGuardTest {
 
     @Test public void thePictureGetsTheValuesOfItsOwnTree() { guard.picture(g, of(10, 1, 9, 26, 29, 25, 5), of(16, 17), of(0, 1, 3)); }
 
-    @Test public void theProfessionalPagesAndTheGameMenu() { guard.pages(g, g2); }
+    @Test public void theProfessionalPagesAndTheGameMenu() {
+        guard.pages(g, g2);
+        guard.only("setGamingSoundEffectMode(#)", to(190, 192), g2::setGameSound);
+    }
 
     @Test public void theEyeProtectionNeedsItsReader() { guard.eyeProtectionNeedsItsReader(g); }
 

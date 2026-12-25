@@ -26,7 +26,8 @@
 //                    GameMenuIoTest: the values of the game menu on their way to the vendor and back; X50GameMenuTest: its VRR rule
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
 //                    KeyOrderTest: which key does what on every projector, and what may stop it first; AppTest: the one process of every
-//                    projector app, from its start to the display and the language; InstallGuardTest: when the final install writes
+//                    projector app, from its start to the display and the language; InstallGuardTest: when the final install writes; dsuinstall/InstallWordTest: the word of
+//                    the installer in the three apps
 //                    EyeCoverTest, KeyReceiverTest: what opens on the MT9681 family, and with which key, while the eye protection, the
 //                    installer, another or an unknown app is in front; EyeCardTest: the switch over the cover, and what it sends
 //                    Mt9681StartTest: what has to start before what on the MT9681 family; SerialPortTest: what a command of its
@@ -34,7 +35,7 @@
 //                    ProjectorRemoteHostTest: what of the remote module may lie over the picture, and who hears of a remote
 //                    VendorEventsTest: the callbacks of the vendor that starts, and of one that starts again
 //                    VendorGuardTest: every call to the vendor of the MT9681 family (VendorDoors) with every number, on every model and firmware:
-//                    what goes out and what is refused before; X50SensorsTest: its sensors
+//                    what goes out and what is refused before; ForeignModelTest: a start on another model; X50SensorsTest: its sensors
 //                    ModuleMenuRowsTest: the rows of a Store module in a menu that is built again
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
@@ -113,6 +114,8 @@ lumen.androidClasses(plain + core.resolve("src")
 // the sensors of the MT9681 family, and the stock's choice between a sleep and a power off
 lumen.androidClasses(listOf(lumen.gsi.resolve("vendors/xgimi/hal/mt9681-aidl/src"), core.resolve("src")), "org/lumen/x50/projector/X50SensorReader.java",
     "org/lumen/projector/power/SleepRule.java")
+// the word of the installer, as it stands in three apps
+lumen.androidClasses(listOf("apps/live-installer/src", "apps/home/src").map(lumen.gsi::resolve), "org/lumen/dsuinstall/InstallLock.java", "org/lumen/home/InstallGuard.java")
 val res = (modules + core + adapters).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
 lumen.resourceNames("org.lumen.projector", *res)
 lumen.resourceNames("org.lumen.x50.projector", *res)
