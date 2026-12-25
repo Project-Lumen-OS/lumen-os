@@ -439,6 +439,15 @@ from = "assistant-everywhere-1226.md"
 en = "Phones no longer list the projector for Google Cast, which never worked here. Lumen AirPlay and screen mirroring work as before."
 ru = "Телефоны больше не показывают проектор в списке Google Cast: он здесь никогда не работал. Lumen AirPlay и повтор экрана работают как раньше."
 
+[[note]]
+id = "lumen-hdr-no-wait"
+day = "2026-12-26"
+for = "x50 titan"
+from = "kernel-modules-1226.md"
+en = "Lumen HDR from Lumen Store comes on without a long wait, and a new level works almost at once. Before, it could take minutes."
+ru = "Lumen HDR из Lumen Store включается без долгого ожидания, и новый уровень действует почти сразу. Раньше это могло занять несколько минут."
+short = ["Lumen HDR comes on without a long wait.", "Lumen HDR включается без долгого ожидания."]
+
 # ---------------------------------------------------------------- since the betas of 19 December
 [[note]]
 id = "for-good"
