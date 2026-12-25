@@ -679,18 +679,20 @@ public final class MenuActivity extends Activity {
                 problem(e);
             }
             showEye(on, mode);
-            try {
-                int p = hal.putMode();
-                Boolean auto = null;
+            if (Menu.rows(App.bootModel()).contains(MenuRow.PLACEMENT)) {    // a model without the page: nothing read
                 try {
-                    auto = hal.autoReverse();
+                    int p = hal.putMode();
+                    Boolean auto = null;
+                    try {
+                        auto = hal.autoReverse();
+                    } catch (Exception e) {
+                        Log.w(App.TAG, "auto flip read: " + e);
+                    }
+                    showPlacement(auto, p);
                 } catch (Exception e) {
-                    Log.w(App.TAG, "auto flip read: " + e);
+                    fail(MenuRow.PLACEMENT, e);
+                    fail(MenuRow.REAR, e);
                 }
-                showPlacement(auto, p);
-            } catch (Exception e) {
-                fail(MenuRow.PLACEMENT, e);
-                fail(MenuRow.REAR, e);
             }
             for (MenuRow r : Menu.rows(App.bootModel())) {
                 if (r.kind != RowKind.SLIDER) continue;

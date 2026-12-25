@@ -91,7 +91,8 @@ public final class LensActivity extends ToolActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (!App.isX50() || !Menu.mayOpenOver(KeyReceiver.topPackage(this))) {
+        if (!App.isX50() || !Menu.mayOpenOver(KeyReceiver.topPackage(this))
+                || ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.ZOOM)) {   // no lens: G0153
             finish();
             return;
         }

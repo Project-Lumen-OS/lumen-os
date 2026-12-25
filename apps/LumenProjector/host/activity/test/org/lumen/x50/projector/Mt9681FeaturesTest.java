@@ -372,6 +372,7 @@ public final class Mt9681FeaturesTest {
         openMenus();
         statics(app);
         wiring(app, gsi);
+        hiddenNeverCalled(gsi);
         CHECK.done();
     }
 
@@ -421,6 +422,102 @@ public final class Mt9681FeaturesTest {
                         !p.has(f) && !adapter.contains(f) && !StockLight.has(c[1], f));
             }
         }
+    }
+
+    /**
+     * The calls of a capability the G0153 may not use: the lens motors (zoom, tilt shift), the
+     * projection page (put mode, auto flip), the four corners and the keystone reset. The app's HAL call gate
+     * (ModelMenu.refusesCall, asked by Gmpf.offered before every lookup and transaction) refuses them whoever asks; the
+     * fakes here pass the same gate (HalTrace.gate), and every row and value of the menu spec is driven through it.
+     */
+    static final String[] HIDDEN_CALLS = {"zoomControl", "setTiltShiftMove", "getTiltShift", "getProjectorPutMode",
+            "setProjectorPutMode", "getAutoReverse", "setAutoReverse", "getCorrectKeystoneFullPiont",
+            "setCorrectKeystoneFullPiont", "checkTrapezoidCoordinate", "correctKeystoneReset"};
+
+    static void hiddenNeverCalled(File gsi) throws Exception {
+        for (String h : HIDDEN_CALLS) {
+            if (h.equals("getTiltShift")) continue;                    // a prefix of the two position reads below
+            ok("gate: the G0153 refuses " + h, ModelMenu.refusesCall("G0153", h));
+            ok("gate: the X50 keeps " + h, !ModelMenu.refusesCall("G0111", h));
+        }
+        ok("gate: the G0153 refuses the lens position reads", ModelMenu.refusesCall("G0153", "getTiltShiftMovePositionPercentage")
+                && ModelMenu.refusesCall("G0153", "getTiltShiftCurPositionInfo"));
+        ok("gate: the G0153 keeps auto keystone and the picture", !ModelMenu.refusesCall("G0153", "autoKst")
+                && !ModelMenu.refusesCall("G0153", "setPictureMode"));
+        String hal = Check.read(new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/"
+                + Sequences.class.getPackage().getName().replace('.', '/') + "/Gmpf.java"));
+        ok("gate: the HAL answers AidlTransport.offered from ModelMenu.refusesCall", hal.contains(
+                "    @Override protected boolean offered(GmpfCall c) {\n        return !ModelMenu.refusesCall(App.bootModel(), c.method());"));
+        MenuProfile own = profile(gsi, "g0153"), full = profile(gsi, "g0111");
+        ok("menu spec: the G0153 and G0111 profiles read " + own.problems() + full.problems(), own.ok() && full.ok()
+                && !own.features().isEmpty());
+        Rig r = new Rig("G0153", null, new ProPictureTest.FakePro());
+        final List<String> refused = new ArrayList<>();
+        HalTrace.gate = s -> {
+            String m = s.split("[( ]", 2)[0];
+            if (ModelMenu.refusesCall("G0153", m)) {
+                refused.add(s);
+                // as AidlTransport.NotOffered: an UnsupportedOperationException before the transaction
+                throw new UnsupportedOperationException(m + " is not offered on this model: nothing sent");
+            }
+        };
+        int driven = 0;
+        final List<String> asked = new ArrayList<>();
+        try {
+            r.clear();
+            r.read();
+            // every row of the menu spec (the G0153's own, and the G0111's for the rows the G0153 hides) and every value
+            java.util.Set<FeatureId> rows = new java.util.LinkedHashSet<>(own.features());
+            rows.addAll(full.features());
+            for (FeatureId f : rows) {
+                // the game speed row opens only with the game mode on (148 state 0, basic): there top speed would
+                // reach the keystone reset (the HDMI rows' GAME_SPEED)
+                if (f == FeatureId.GAME_SPEED) r.hdmi.prop = new int[] {0, 0, r.hdmi.option};
+                if (f == FeatureId.LAMP_OFF || f == FeatureId.FOCUS_AF_NOW) continue;    // the host's own screens
+                try {
+                    r.run(f);
+                } catch (RuntimeException e) {
+                    // a refusal by exception sends nothing either: the log below decides
+                }
+                java.util.Set<String> values = new java.util.LinkedHashSet<>(own.options(f));
+                values.addAll(full.options(f));
+                for (String v : values) {
+                    driven++;
+                    try {
+                        r.host.asked.clear();
+                        Result x = r.set(f, v);
+                        // the menu side (UI): a row the model does not have never asks the user to confirm
+                        if ((x != null && x.kind == ResultKind.ASK || !r.host.asked.isEmpty()) && !own.features().contains(f)) {
+                            asked.add(f + "=" + v + " " + r.host.asked);
+                        }
+                        if (x != null && x.kind == ResultKind.ASK) r.setConfirmed(f, v);
+                    } catch (RuntimeException e) {
+                        // as above
+                    }
+                }
+            }
+        } finally {
+            HalTrace.gate = null;
+        }
+        ok("G0153: no confirmation asked for a row it does not have " + asked, asked.isEmpty());
+        List<String> bad = new ArrayList<>();
+        for (String c : r.all()) for (String h : HIDDEN_CALLS) if (c.startsWith(h)) bad.add(c);
+        ok("G0153: " + rows(own, full) + " rows, " + driven + " values driven: zero zoom, tilt-shift, projection-mode, corner"
+                + " and keystone reset calls " + bad, bad.isEmpty() && driven > 50);
+        ok("G0153: the game top speed's keystone reset reached the gate and was refused there " + refused,
+                refused.contains("correctKeystoneReset(0)"));
+        // the old menu (over the eye cover) has none of those rows either (UI)
+        List<MenuRow> old = Menu.rows("G0153");
+        for (MenuRow m : new MenuRow[]{MenuRow.MANUAL_KEYSTONE, MenuRow.ZOOM_SHIFT, MenuRow.KEYSTONE_RESET,
+                MenuRow.HORIZONTAL_ANGLE, MenuRow.VERTICAL_ANGLE, MenuRow.PLACEMENT, MenuRow.REAR}) {
+            ok("G0153 old menu: no " + m, !old.contains(m));
+        }
+    }
+
+    private static int rows(MenuProfile a, MenuProfile b) {
+        java.util.Set<FeatureId> s = new java.util.HashSet<>(a.features());
+        s.addAll(b.features());
+        return s.size();
     }
 
     static MenuProfile profile(File gsi, String c) throws Exception {
@@ -541,9 +638,15 @@ public final class Mt9681FeaturesTest {
             ok(c[1] + ": dynamic black hint = stock img_dynamic_black_bit_enhancement_tips", "dynamic_black".equals(p.hints().get(FeatureId.PICTURE_DYNAMIC_BLACK)));
             ok(c[1] + ": the adapter implements exactly the profile", exact(c[1], p));
         }
-        ok("StockLight: every family model in exactly one row, no other",
-                Arrays.stream(StockLight.values()).mapToInt(l -> l.models.size()).sum() == org.lumen.hal.GmpfModel.values().length
-                && Arrays.stream(org.lumen.hal.GmpfModel.values()).allMatch(g -> StockLight.of(g.model) != null && StockLight.of(g.model).models.contains(g)));
+        // every family model in exactly one row, but a light gap whose stock light data is unread (the Dangbei G0153:
+        // its own pq database), which has none (fail closed)
+        java.util.Set<String> lit = new java.util.HashSet<>();
+        for (String[] c : FamilyModels.of("light")) lit.add(c[0]);
+        long unlit = Arrays.stream(org.lumen.hal.GmpfModel.values()).filter(g -> StockLight.of(g.model) == null).count();
+        ok("StockLight: every family model in exactly one row, no other (a light gap may have none)",
+                Arrays.stream(StockLight.values()).mapToInt(l -> l.models.size()).sum() == org.lumen.hal.GmpfModel.values().length - unlit
+                && Arrays.stream(org.lumen.hal.GmpfModel.values()).allMatch(g -> StockLight.of(g.model) == null
+                        ? !lit.contains(g.codename) : StockLight.of(g.model).models.contains(g)));
         // lumen-menu v2.1 ids, implemented
         for (FeatureId f : new FeatureId[]{FeatureId.KEYSTONE_ANGLE_H, FeatureId.KEYSTONE_ANGLE_V, FeatureId.PICTURE_DYNAMIC_CONTRAST,
                 FeatureId.SETTINGS_SLEEP_TIMER, FeatureId.SETTINGS_REMOTE, FeatureId.SETTINGS_LICENCES}) {

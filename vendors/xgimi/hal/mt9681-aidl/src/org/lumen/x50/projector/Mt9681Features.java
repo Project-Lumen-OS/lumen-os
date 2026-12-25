@@ -645,9 +645,10 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
             });
             return;
         }
-        if (FeatureId.GAME_SPEED == feature || FeatureId.PROJECTION_MODE == feature
-                || FeatureId.PICTURE_MODE == feature && PM_PERFORMANCE.equals(value)) {
-            // the stock menu asks first: read what the question depends on, ask, then write (no answer = nothing sent)
+        if (ProjectorFeatures.offers(features, feature) && (FeatureId.GAME_SPEED == feature || FeatureId.PROJECTION_MODE == feature
+                || FeatureId.PICTURE_MODE == feature && PM_PERFORMANCE.equals(value))) {
+            // the stock menu asks first: read what the question depends on, ask, then write (no answer = nothing sent;
+            // a row this model does not have reads nothing either: setNow refuses it)
             halThread.execute(() -> {
                 String text;
                 try {
@@ -717,6 +718,8 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
      * colour correction resets). Package-private for the host test.
      */
     Result runNow(FeatureId action) throws Exception {
+        // one gate for every action: a row this model does not have sends nothing
+        if (!ProjectorFeatures.offers(features, action)) return Result.refused(R_UNAVAILABLE, null);
         if (GAME_FAST_REFUSED.contains(action) && gameFastNow()) return Result.refused(gameFastText(action), null);
         Result r = features.contains(action) ? proRows.pageRule(action) : null;
         if (r == null) r = keystone.run(action);

@@ -24,13 +24,31 @@ final class Menu {
 
     /**
      * The rows of this projector's menu: {@link #rows()} without LIGHT and DYNAMIC_BLACK where this model's stock has
-     * no such row (StockLight: any model without a row has neither, fail closed).
+     * no such row (StockLight: any model without a row has neither, fail closed), and without the geometry and
+     * projection rows the model does not have (ModelMenu.lacks, the model's absent list: the Dangbei G0153 has no corners,
+     * no keystone reset, no zoom and lens shift, no level angles, no projection page), so this menu reads and sends
+     * nothing for them either.
      */
     static List<MenuRow> rows(String bootModel) {
         List<MenuRow> l = rows();
         if (!StockLight.has(bootModel, FeatureId.LAMP)) l.remove(MenuRow.LIGHT);
         if (!StockLight.has(bootModel, FeatureId.PICTURE_DYNAMIC_BLACK)) l.remove(MenuRow.DYNAMIC_BLACK);
+        l.removeIf(r -> feature(r) != null && ModelMenu.lacks(bootModel, feature(r)));
         return l;
+    }
+
+    /** The model feature an old-menu row acts on, where a model may lack it (null: every model has the row). */
+    static FeatureId feature(MenuRow r) {
+        switch (r) {
+            case MANUAL_KEYSTONE: return FeatureId.KEYSTONE_MANUAL;
+            case ZOOM_SHIFT: return FeatureId.ZOOM;
+            case KEYSTONE_RESET: return FeatureId.KEYSTONE_RESTORE;
+            case HORIZONTAL_ANGLE: return FeatureId.KEYSTONE_ANGLE_H;
+            case VERTICAL_ANGLE: return FeatureId.KEYSTONE_ANGLE_V;
+            case PLACEMENT: return FeatureId.PROJECTION_MODE;
+            case REAR: return FeatureId.PROJECTION_REAR;
+            default: return null;
+        }
     }
 
     /** Read-only rows take no focus (the focus only lands on rows a key can change). */

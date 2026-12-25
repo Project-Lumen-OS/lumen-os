@@ -16,7 +16,7 @@ import layered  # noqa: E402  the descriptors: a file, else its table in the fol
 NUI = os.path.join(G, "vendors/xgimi/image/nui_fifo.sh")
 # the registry devices that ship the stub (their model codes, the HB's G0118 among them)
 # g0147: the line of the g0130, its image puts its code on the list at compose (derive addcodes, var.ADD_CODE)
-STUB_DEVICES = ("g0082", "g0130", "g0147", "g0058", "g0155", "g0170", "g0168", "g0171", "g0169", "g0114", "g0115", "g0124", "g0125")   # RS30: the Lumen card (2026-12-07)
+STUB_DEVICES = ("g0082", "g0130", "g0147", "g0058", "g0155", "g0170", "g0168", "g0171", "g0169", "g0153", "g0114", "g0115", "g0124", "g0125")   # RS30: the Lumen card (2026-12-07); g0153: the G0171 vendor build
 
 
 def registry_models(codename):

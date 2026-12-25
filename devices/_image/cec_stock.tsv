@@ -17,7 +17,9 @@ dump  G0130-v6.16.24  goat_elegant,g0147 375fae007bd02f28285d4f2c201d71cfdbaa65a
 dump  G0148-v6.17.12  goat_elegant    c546ebecab5b3a54461b76820ec2c90c21f720712c28764df98f89f90114b779
 dump  G0155-v1.1.42   g0155           b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69
 # G0171 v1.2.11: the official FULL OTA of the athenathirtyfiveultramax build, the G0155 v1.1.42 framework-res bytes.
-dump  G0171-v1.2.11   g0171,g0169     b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69
+# G0153 (Dangbei S9 Ultra Max, Lumen OS Live only): its own framework-res is unread, because a user report has no system
+# files. Its image takes the MT9681 platform CEC overlay of this row, the defaults of the XGIMI build that it is.
+dump  G0171-v1.2.11   g0171,g0169,g0153 b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69
 # G0171 v1.1.66 (a test unit, read there with sha256sum; the official FULL OTA of the same build): the same bytes.
 # G0169 runs this system on both versions: its XR06C.bin is the XR05C object of each folder (one ETag, the model chosen at boot).
 # G0155 too when it takes XGIMI's v1.1.66 or v1.1.78 (XR08C.bin of the same folders, the same object; its v1.1.42 row above).

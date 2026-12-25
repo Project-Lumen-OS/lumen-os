@@ -158,7 +158,12 @@ final class HdmiSequences {
         int cur = gameSpeedRead(h);
         if (cur < 0 || topSpeed(cur)) return cur;
         h.gameOptionSet(topOption(cur));
-        k.reset();
+        try {
+            k.reset();
+        } catch (UnsupportedOperationException e) {
+            // the model's HAL gate refuses the keystone reset (AidlTransport.NotOffered, ModelMenu.NO_CALLS): the
+            // speed alone, nothing sent
+        }
         return gameSpeedRead(h);
     }
 

@@ -19,11 +19,20 @@ public final class HalTrace {
 
     private HalTrace() {}
 
+    /**
+     * The HAL call gate of the model under test, null for none: called with each call, it throws to refuse the call (the
+     * app's own gate refuses before the transaction, so a refused call never reaches a log). A walk under a gate asks
+     * which calls get through. It is no stock sequence, so it is not traced.
+     */
+    public static volatile java.util.function.Consumer<String> gate;
+
     /** A plain list for the fake HAL's log; each add is also traced. */
     public static List<String> list() {
         return new ArrayList<String>() {
             @Override public boolean add(String s) {
-                record(s);
+                java.util.function.Consumer<String> g = gate;
+                if (g != null) g.accept(s);
+                else record(s);
                 return super.add(s);
             }
         };

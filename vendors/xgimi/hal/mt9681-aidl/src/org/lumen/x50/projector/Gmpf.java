@@ -86,6 +86,14 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
                 GmpfCall.GET_INTERFACE_HASH);
     }
 
+    /**
+     * The HAL call gate of this model (ModelMenu.refusesCall: a capability the model may not use sends none of its
+     * calls, whoever asks), asked by AidlTransport before every lookup and transaction.
+     */
+    @Override protected boolean offered(GmpfCall c) {
+        return !ModelMenu.refusesCall(App.bootModel(), c.method());
+    }
+
     // ---------------------------------------------------------------- the menu's calls (Hal), values fixed
     @Override public void manualFocus(int dir) throws RemoteException {
         if (dir != Hal.FOCUS_NEAR && dir != Hal.FOCUS_FAR && dir != Hal.FOCUS_STOP && dir != Hal.FOCUS_ENTER) {

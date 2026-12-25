@@ -65,6 +65,19 @@ enum ModelMenu {
      */
     G0168(RS30_ULTRA, new String[]{"standard", "movie", "d65", "balanced"}, GmpfModel.G0168),
     /**
+     * Dangbei S9 Ultra Max G0153 (settings_tree_product_optimusprime of its stock v6.9.26, a user report;
+     * devices/g0153/menu.json): Sequences.G0153_PICTURE_MODES with the Dolby Vision modes, the RS30 colour
+     * temperature (image_mode_4_color_temp_db_optimusprime: 0 standard, 16 movie, 24 D65, 17 balanced) and gamut
+     * (picture_gamut_athenaultra), 3D with five options (image_3d_info_state). No move_only node (no pan-tilt move). Off
+     * until the unit's own files are read: its zoom, lens shift and lens memory (other SystemUI windows), the light rows
+     * (no StockLight row: its own G0153/pq database is unread); its tree has no level angles, focus guide picture,
+     * automatic mode switch or style filter, and its projection mode opens Dangbei's own app.
+     */
+    G0153(new String[]{"ai", "movie", "sport", "color_accuracy", "bright", X50MenuTokens.PM_PERFORMANCE},
+            Sequences.G0153_PICTURE_MODES, true, Family.with(),
+            new String[]{"standard", "movie", "d65", "balanced"}, new String[]{"native", "bt2020", "adobe", "p3", "bt709"},
+            X50ThreeD.FIVE, Family.G0153_ABSENT, GmpfModel.G0153),
+    /**
      * RS30 old line (athena3pro, athena3promax, athena3ultra, athena3ultramax, newsettings 6.03.00.58 of v1.1.47): the
      * RS30 picture modes with the same vendor ids, 40 named office (image_mode_office_athena3: only a picture mode, none
      * of the office locks), the colour temperature of image_mode_4_color_temp_athena3 (17 named warm, as the G0170).
@@ -172,6 +185,15 @@ enum ModelMenu {
         static final FeatureId[] MIRA_ABSENT = {FeatureId.ZOOM, FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_OBSTACLE,
                 FeatureId.KEYSTONE_CURTAIN, FeatureId.KEYSTONE_ROTATION, FeatureId.KEYSTONE_ANGLE_H, FeatureId.KEYSTONE_ANGLE_V,
                 FeatureId.FOCUS_SMART, FeatureId.EYE};
+        /**
+         * The family rows of the Dangbei S9 Ultra Max G0153 off until its unit files are read (ModelMenu.G0153), with
+         * the four corners and the keystone reset (the keystone engine calls of its stock are not proven without
+         * them; Auto keystone, the switches and the screen fit stay).
+         */
+        static final FeatureId[] G0153_ABSENT = {FeatureId.ZOOM, FeatureId.ZOOM_MEMORY, FeatureId.KEYSTONE_ANGLE_H,
+                FeatureId.KEYSTONE_ANGLE_V, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR,
+                FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_STYLE_FILTER, FeatureId.LAMP, FeatureId.PICTURE_IRIS,
+                FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.KEYSTONE_MANUAL, FeatureId.KEYSTONE_RESTORE};
 
         static FeatureId[] with(FeatureId... own) {
             FeatureId[] all = Arrays.copyOf(ROWS, ROWS.length + own.length);
@@ -249,6 +271,55 @@ enum ModelMenu {
 
     /** The family rows this model has not (Mt9681Features takes them off), a list. */
     List<FeatureId> absent() { return Arrays.asList(absent.clone()); }
+
+    /**
+     * Has {@code bootModel} no {@code row} of the family (its {@link #absent()} list, the same one the projector's
+     * feature list takes off)? The screens and the old menu outside that list ask here: a row the model has not opens
+     * nothing and sends nothing (the Dangbei G0153: no corners, no lens, no projection page).
+     */
+    static boolean lacks(String bootModel, FeatureId row) {
+        return of(bootModel).absent().contains(row);
+    }
+
+    /**
+     * The vendor calls of each capability, by the vendor method name (as the allow list names them): the one table of the HAL call
+     * gate (the HAL's offered on AidlTransport.offered). A model that may not use a capability ({@link #NO_CALLS}) gets
+     * none of its calls from any entry point: refused before the service lookup and the transaction.
+     * The menu hides the rows on its own (UI); this is the wire.
+     */
+    static final java.util.Map<FeatureId, List<String>> CALLS_OF = new java.util.EnumMap<>(FeatureId.class);
+    /**
+     * The capabilities whose vendor calls a model never sends, per menu row: the Dangbei G0153's zoom and lens shift,
+     * projection mode, rear projection, four corners and keystone reset are not proven offline (no unit files).
+     * Rows only hidden in a menu (a zoom row a model's menu leaves out) keep their calls: their stock sends them.
+     */
+    static final java.util.Map<ModelMenu, List<FeatureId>> NO_CALLS = new java.util.EnumMap<>(ModelMenu.class);
+
+    static {
+        CALLS_OF.put(FeatureId.ZOOM, Arrays.asList("zoomControl", "zoomStart", "zoomFinish", "setOpticalZoomStep",
+                "setDigitalZoomStep", "getZoomStepRange", "getCurrentZoomStep2", "SetOpticalZoomLimitStep",
+                "GetCurrentZoomLimitStep", "setTiltShiftMove", "getTiltShiftMovePositionPercentage",
+                "getTiltShiftCurPositionInfo", "setTiltShiftKstAlgInfo", "setTiltShiftCompensation",
+                "getShiftProfessionalMode", "getUitiltShiftSwithStatus", "setPushPullScreenState"));
+        CALLS_OF.put(FeatureId.PROJECTION_MODE, Arrays.asList("getProjectorPutMode", "setProjectorPutMode"));
+        CALLS_OF.put(FeatureId.PROJECTION_REAR, Arrays.asList("getAutoReverse", "setAutoReverse"));
+        CALLS_OF.put(FeatureId.KEYSTONE_MANUAL, Arrays.asList("getCorrectKeystoneFullPiont", "setCorrectKeystoneFullPiont",
+                "checkTrapezoidCoordinate"));
+        CALLS_OF.put(FeatureId.KEYSTONE_RESTORE, Arrays.asList("correctKeystoneReset"));
+        NO_CALLS.put(G0153, Arrays.asList(FeatureId.ZOOM, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR,
+                FeatureId.KEYSTONE_MANUAL, FeatureId.KEYSTONE_RESTORE));
+    }
+
+    /** Does {@code bootModel} refuse the vendor call {@code vendorMethod} ({@link #NO_CALLS}, {@link #CALLS_OF})? */
+    static boolean refusesCall(String bootModel, String vendorMethod) {
+        List<FeatureId> no = NO_CALLS.get(of(bootModel));
+        if (no == null) return false;
+        for (FeatureId f : no) {
+            List<String> calls = CALLS_OF.get(f);
+            if (calls != null && calls.contains(vendorMethod)) return true;
+        }
+        return false;
+    }
 
     /** This model's family rows and its own stock rows, a copy. */
     FeatureId[] extras() { return extras.clone(); }

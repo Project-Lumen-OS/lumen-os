@@ -629,8 +629,14 @@ MotionDetectionManager	9	getAutoReverse	" "
 mut t18_row8_false_only "$A" "MotionDetectionManager	8	setAutoReverse	boolean(boolean)	(false | true): " "MotionDetectionManager	8	setAutoReverse	boolean(boolean)	(false) only: "
 # t19: game speed (stock game mode level: basic / top speed)
 mut t19_top_no_reset "$PA/HdmiSequences.java" "        k.reset();" "        // no reset"
+T19_RESET="        try {
+            k.reset();
+        } catch (UnsupportedOperationException e) {
+            // the model's HAL gate refuses the keystone reset (AidlTransport.NotOffered, ModelMenu.NO_CALLS): the
+            // speed alone, nothing sent
+        }"
 mut t19_reset_before_76 "$PA/HdmiSequences.java" "        h.gameOptionSet(topOption(cur));
-        k.reset();" "        k.reset();
+$T19_RESET" "$T19_RESET
         h.gameOptionSet(topOption(cur));"
 mut t19_top_hfr_lost "$PA/HdmiSequences.java" "return option == HdmiHal.GAME_OPTION_BASIC_HFR ? HdmiHal.GAME_OPTION_TOP_HFR : HdmiHal.GAME_OPTION_TOP;" "return HdmiHal.GAME_OPTION_TOP;"
 mut t19_basic_hfr_lost "$PA/HdmiSequences.java" "return option == HdmiHal.GAME_OPTION_TOP_HFR ? HdmiHal.GAME_OPTION_BASIC_HFR : HdmiHal.GAME_OPTION_BASIC;" "return HdmiHal.GAME_OPTION_BASIC;"
@@ -2224,5 +2230,22 @@ mut serial_key_mute_gone "vendors/xgimi/image/keylayout/Vendor_3697_Product_0002
 mut serial_key_base_without_set "lineage/bases/arm64/arm64.toml" "adb inputreader'" "adb'"
 mut serial_key_patch_mice_too "lineage/patches/inputreader/0001-layout-mapped-button-range-keys.patch" "classes.test(InputDeviceClass::CURSOR) || " ""
 mut serial_key_patch_unmapped_too "lineage/patches/inputreader/0001-layout-mapped-button-range-keys.patch" "keyCode != AKEYCODE_UNKNOWN;" "true;"
+# a row the model does not have sends nothing (the G0153: no lens, no corners, no projection page)
+mut hidden_run_ungated "$PA/Mt9681Features.java" "        if (!ProjectorFeatures.offers(features, action)) return Result.refused(R_UNAVAILABLE, null);" ""
+mut hidden_projection_read_ungated "$PA/X50ProjectionRows.java" "        if (!features.contains(FeatureId.PROJECTION_MODE) && !features.contains(FeatureId.PROJECTION_REAR)) return;" ""
+mut hidden_ask_ungated "$PA/Mt9681Features.java" "        if (ProjectorFeatures.offers(features, feature) && (FeatureId.GAME_SPEED" "        if ((FeatureId.GAME_SPEED"
+mut hidden_old_menu_rows_kept "$P/Menu.java" "        l.removeIf(r -> feature(r) != null && ModelMenu.lacks(bootModel, feature(r)));" ""
+mut hidden_old_menu_reset_row "$P/Menu.java" "            case KEYSTONE_RESET: return FeatureId.KEYSTONE_RESTORE;" ""
+mut hidden_old_menu_placement_ungated "$P/MenuActivity.java" "            if (Menu.rows(App.bootModel()).contains(MenuRow.PLACEMENT)) {" "            if (true) {"
+mut hidden_g0153_corners_back "$P/ModelMenu.java" "                FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.KEYSTONE_MANUAL, FeatureId.KEYSTONE_RESTORE};" "                FeatureId.PICTURE_DYNAMIC_BLACK};"
+mut hidden_lacks_never "$P/ModelMenu.java" "        return of(bootModel).absent().contains(row);" "        return false;"
+mut hidden_corner_ungated "$P/CornerActivity.java" "        if (ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.KEYSTONE_MANUAL)) {" "        if (false) {"
+mut hidden_lens_ungated "$P/LensActivity.java" "                || ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.ZOOM)) {" "                ) {"
+# the HAL call gate: one table, asked by Gmpf before every transaction
+mut hidden_gate_open "$P/ModelMenu.java" "            if (calls != null && calls.contains(vendorMethod)) return true;" ""
+mut hidden_gate_no_reset "$P/ModelMenu.java" "        CALLS_OF.put(FeatureId.KEYSTONE_RESTORE, Arrays.asList(\"correctKeystoneReset\"));" ""
+mut hidden_gate_no_zoom "$P/ModelMenu.java" "Arrays.asList(\"zoomControl\", \"zoomStart\"," "Arrays.asList(\"zoomStart\","
+mut hidden_gate_g0153_open "$P/ModelMenu.java" "        NO_CALLS.put(G0153, Arrays.asList(" "        NO_CALLS.put(X50, Arrays.asList("
+mut hidden_gate_gmpf_open "$PA/Gmpf.java" "        return !ModelMenu.refusesCall(App.bootModel(), c.method());" "        return true;"
 echo "mutate: $KILLED killed, $SURVIVED survived, $OPEN open"
 [ "$SURVIVED" = 0 ]

@@ -14,6 +14,8 @@ final class X50ProjectionRows extends X50Rows {
     X50ProjectionRows(X50RowsEnv env) { super(env); }
 
     void readRows(MenuState.Builder b) {
+        // a model without the projection rows (ModelMenu absent: the Dangbei G0153 opens its own app) is never asked
+        if (!features.contains(FeatureId.PROJECTION_MODE) && !features.contains(FeatureId.PROJECTION_REAR)) return;
         read(b, x -> {
             int put = hal.putMode();
             x.put(FeatureId.PROJECTION_MODE, placementToken(Sequences.shownPlacement(hal.autoReverse(), put)));

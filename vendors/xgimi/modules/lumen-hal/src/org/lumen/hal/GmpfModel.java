@@ -21,6 +21,14 @@ public enum GmpfModel {
     RS30_PRO_FLAGSHIP("g0171", "G0171", GmpfHash.RS30_RULE, ""),
     /** RS30 Ultra Flagship G0169: its stock v1.1.66 has the G0155 code table (0 rows differ; devices/g0169/README.md). */
     RS30_ULTRA_FLAGSHIP("g0169", "G0169", GmpfHash.RS30_RULE, ""),
+    /**
+     * Dangbei S9 Ultra Max G0153 (Product_optimusprime, Lumen OS Live only): the XGIMI build of the RS30 3.5 Flagship
+     * platform (the G0171 kernel build, modules, VINTF, init and gmpf manifest; devices/g0153/README.md). Its library
+     * hashes are unread (Lumen Installer reports only), so the row proves nothing offline: the RS30 hash rule is checked
+     * on the unit before the first call of every interface. The G0171 hash = the G0171 interface and code table; any
+     * other hash closes that interface (every call refused, the eye protection check covers the picture).
+     */
+    G0153("g0153", "G0153", GmpfHash.RS30_RULE, ""),
     RS30_PRO("g0125", "G0125", GmpfHash.RS30_OLD_RULE, ""),
     RS30_PRO_MAX("g0124", "G0124", GmpfHash.RS30_OLD_RULE, ""),
     RS30_ULTRA_G0114("g0114", "G0114", GmpfHash.RS30_OLD_RULE, ""),

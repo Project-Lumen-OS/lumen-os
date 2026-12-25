@@ -1256,13 +1256,28 @@ public final class ProjectorTest {
     }
 
     static void stockLight(File app) throws Exception {
+        List<MenuRow> unlit = new ArrayList<>(Menu.rows());
+        unlit.remove(MenuRow.LIGHT);
+        unlit.remove(MenuRow.DYNAMIC_BLACK);
         for (org.lumen.hal.GmpfModel g : org.lumen.hal.GmpfModel.values()) {
             List<MenuRow> r = Menu.rows(g.model);
+            if (StockLight.of(g.model) == null) {
+                // a model row whose stock light data is unread (the Dangbei G0153: its own pq database): only as a light
+                // gap of test/family_gaps.tsv, and then neither light nor dynamic black (fail closed)
+                boolean gap = java.util.Arrays.stream(FamilyModels.of("light")).noneMatch(p -> p[0].equals(g.codename));
+                List<MenuRow> wantG = new ArrayList<>(unlit);
+                wantG.removeIf(m -> Menu.feature(m) != null && ModelMenu.lacks(g.model, Menu.feature(m)));
+                ok("stock light: " + g.model + " without a StockLight row is a light gap and has no light and no dynamic black",
+                        gap && r.equals(wantG) && Menu.rows(" " + g.model + "\n").equals(r));
+                continue;
+            }
             // the dynamic black of the old menu where the model's stock tree has the family switch (FamilyModels.tree:
             // the AURA 3 Max has a four step list instead, its stock facts say it)
             boolean db = !hasAbsent(g.model, "picture.dynamic_black");
             List<MenuRow> want = new ArrayList<>(Menu.rows());
             if (!db) want.remove(MenuRow.DYNAMIC_BLACK);
+            // and the geometry and projection rows the model has (Menu.feature, ModelMenu.lacks)
+            want.removeIf(m -> Menu.feature(m) != null && ModelMenu.lacks(g.model, Menu.feature(m)));
             ok("stock light: " + g.model + " keeps every row of the old menu its stock has", r.equals(want) && r.contains(MenuRow.LIGHT)
                     && r.contains(MenuRow.DYNAMIC_BLACK) == db && Menu.rows(" " + g.model + "\n").equals(r));
         }
@@ -1313,7 +1328,8 @@ public final class ProjectorTest {
                 + "IllegalStateException(") && gm.contains("    private static void boostGuard(String what) {\n        String m = "
                 + "App.bootModel();\n        if (!StockLight.boost(m)) throw new IllegalStateException("));
         String ma = new String(java.nio.file.Files.readAllBytes(new File(app, "src/org/lumen/x50/projector/MenuActivity.java").toPath()), "UTF-8");
-        ok("stock light: the old menu lists Menu.rows(App.bootModel()) only", !ma.contains("Menu.rows()") && ma.split("Menu\\.rows\\(App\\.bootModel\\(\\)\\)", -1).length == 4);
+        // four row walks (list, toggles, sliders, the rows) and the placement read's gate
+        ok("stock light: the old menu lists Menu.rows(App.bootModel()) only", !ma.contains("Menu.rows()") && ma.split("Menu\\.rows\\(App\\.bootModel\\(\\)\\)", -1).length == 5);
         ok("stock light: the old menu reads no dynamic black without the stock row",
                 ma.contains("if (!StockLight.has(App.bootModel(), FeatureId.PICTURE_DYNAMIC_BLACK)) return;"));
         ok("stock light: the old menu reads and sends the light with the model's Boost rule",
@@ -1615,6 +1631,11 @@ public final class ProjectorTest {
                 bridge.contains("b.putBoolean(\"akOverlay\", AkScreen.isActive());")
                         && bridge.contains("if (AkScreen.isActive() || !KST_RUNNING.compareAndSet(false, true)) return err(\"busy\");")
                         && countCode(bridge, "AkScreen.isActive()") == 4);
+        ok("no four-corner screen on a model without the row (G0153): neither the Setup bridge nor the activity opens it",
+                bridge.contains("                if (ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.KEYSTONE_MANUAL)) {\n"
+                        + "                    return err(\"unsupported\");")
+                && read(new File(src, "CornerActivity.java")).contains("        if (ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.KEYSTONE_MANUAL)) {\n"
+                        + "            finish();"));
         ok("ak screen: not the HalController host", !recipe.contains("ControllerAkHost") && !recipe.contains("ak/AkOverlay.java"));
         ok("ak screen: its texts in every locale of the app", recipe.contains("\nres/values/strings_ak.xml\n")
                 && recipe.contains("\nres/values-zh-rTW/strings_ak.xml\n") && recipe.split("/strings_ak.xml\n", -1).length == 19);
@@ -2281,9 +2302,11 @@ public final class ProjectorTest {
                 && countCode(adapterSrc, "Sequences.placement(hal, true)") == 1);
         ok("no old desk / ceiling flip left", !menuAct.contains("case PLACEMENT: placement(); return;")
                 && !menuAct.contains("private void placement() {"));
-        ok("menu open reads the auto flip (9) with the put mode for the placement row", menuAct.contains(
-                "                int p = hal.putMode();\n                Boolean auto = null;\n                try {\n"
-                + "                    auto = hal.autoReverse();") && menuAct.contains(
+        ok("menu open reads the auto flip (9) with the put mode for the placement row, only where the model has it",
+                menuAct.contains("            if (Menu.rows(App.bootModel()).contains(MenuRow.PLACEMENT)) {")
+                && menuAct.contains(
+                "                    int p = hal.putMode();\n                    Boolean auto = null;\n                    try {\n"
+                + "                        auto = hal.autoReverse();") && menuAct.contains(
                 "show(MenuRow.PLACEMENT, str(Menu.placementKey(auto, p)));"));
         ok("BACK / a pick return the focus to the list's own row", menuAct.contains("View v = views.get(pickerRow);")
                 && menuAct.contains("pickerRow = MenuRow.PICTURE_MODE;"));
@@ -3367,6 +3390,8 @@ public final class ProjectorTest {
         ok("LensActivity: no long dash in the zoom text", !act.contains("\u2013") && !act.contains("\u2014"));
         ok("LensActivity: MENU = the whole keystone reset", act.contains("Sequences.keystoneReset(HAL);"));
         ok("LensActivity: the eye guard blocks it", act.contains("Menu.mayOpenOver(KeyReceiver.topPackage(this))"));
+        ok("LensActivity: a model without the zoom row (G0153) never opens it",
+                act.contains("                || ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.ZOOM)) {"));
         String ma = read(new File(app, "src/org/lumen/x50/projector/MenuActivity.java"));
         ok("menu: the zoom row opens LensActivity", ma.contains("} else if (r == MenuRow.ZOOM_SHIFT) {")
                 && ma.contains("new Intent(this, LensActivity.class)"));

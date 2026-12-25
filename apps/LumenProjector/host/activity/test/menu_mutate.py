@@ -171,7 +171,7 @@ MUTANTS = [
      '                return ask == null ? setNow(feature, value) : Result.ask(question(ask), readNow());',
      '                return setNow(feature, value);'),
     ("the performance mode written without the stock question", AD,
-     "\n                || FeatureId.PICTURE_MODE == feature && PM_PERFORMANCE.equals(value)) {", ") {"),
+     "\n                || FeatureId.PICTURE_MODE == feature && PM_PERFORMANCE.equals(value)", ""),
     ("a no to the question still writes", AD,
      "() -> onHal(cb, () -> Result.done(readNow())));", "() -> onHal(cb, () -> setNow(feature, value)));"),
     ("the overlay engine started by the X50 app", "apps/LumenProjector/host/activity/src/org/lumen/x50/projector/App.java",

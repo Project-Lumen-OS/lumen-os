@@ -74,6 +74,10 @@ public final class CornerActivity extends ToolActivity {
             finish();
             return;
         }
+        if (ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.KEYSTONE_MANUAL)) {
+            finish();                    // a model without the four-corner row (G0153): no entry opens it
+            return;
+        }
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         view = new CornerView(this);
         chart = new FocusChartView(this, FocusChart.geometry(MenuController.profile(this)));

@@ -31,7 +31,7 @@ public final class ProjectorTarget {
     public static final String RS30_ULTRA_IMAGE = "g0170";
     /** ro.lumen.device of every RS30 family image (the same recipe, the X50 family app), the old line's models and the MIRA line too. */
     private static final java.util.Set<String> RS30_IMAGES = new java.util.HashSet<>(java.util.Arrays.asList(
-            RS30_IMAGE, RS30_ULTRA_IMAGE, "g0168", "g0171", "g0169", "g0114", "g0115", "g0124", "g0125", "g0104", "g0109", "g0110"));
+            RS30_IMAGE, RS30_ULTRA_IMAGE, "g0168", "g0171", "g0169", "g0153", "g0114", "g0115", "g0124", "g0125", "g0104", "g0109", "g0110"));
 
     /** The projector app for this image's ro.lumen.image_family and ro.lumen.device (exact values, surrounding blanks ignored). */
     public static String packageFor(String imageDevice, String lumenDevice) {

@@ -41,7 +41,6 @@ catalogue
   keystone
     keystone.ak_now action wide/small/round
     keystone section wide/small/round
-    keystone.manual action wide/small/round
     focus.af_now action wide/small/round
     focus.manual action wide/small/round
     focus.settings action wide/small/round
@@ -52,7 +51,6 @@ catalogue
     keystone.curtain toggle small/wide/round
     keystone.rotation action wide/small/round
     keystone.wall_color action wide/small/round
-    keystone.restore action wide/small/round
   picture
     picture section wide/small/round
     page:picture section wide/small/round

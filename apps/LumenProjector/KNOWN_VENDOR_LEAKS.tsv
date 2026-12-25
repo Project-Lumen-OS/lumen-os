@@ -73,7 +73,7 @@ apps/LumenProjector/host/activity/src/org/lumen/x50/projector/LensMemoryActivity
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/LensOpen.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/Menu.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/MenuActivity.java	2
-apps/LumenProjector/host/activity/src/org/lumen/x50/projector/ModelMenu.java	19
+apps/LumenProjector/host/activity/src/org/lumen/x50/projector/ModelMenu.java	20
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/MoveActivity.java	2
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/PictureItem.java	1
 apps/LumenProjector/host/activity/src/org/lumen/x50/projector/RotateActivity.java	2

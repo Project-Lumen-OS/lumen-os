@@ -64,7 +64,7 @@ perm	core	org.lumen.permission.MODULE_HOST
 perm	core	org.lumen.projector.permission.STANDBY_STATE
 perm	core	org.lumen.tvinput.permission.HDMI_STATE
 perm	core	org.lumen.updater.permission.OTA_STATE
-family	host	g0100	g0104	g0109	g0110	g0111	g0114	g0115	g0124	g0125	g0155	g0168	g0169	g0170	g0171	h0061	h0062	h0063
+family	host	g0100	g0104	g0109	g0110	g0111	g0114	g0115	g0124	g0125	g0153	g0155	g0168	g0169	g0170	g0171	h0061	h0062	h0063
 source	host	apps/LumenProjector/host/activity/AndroidManifest.xml
 perm	host	android.permission.ACCESS_NETWORK_STATE
 perm	host	android.permission.ACCESS_WIFI_STATE

@@ -398,6 +398,16 @@ final class Sequences {
     static final int[] RS30_PICTURE_MODES = {10, 9, 2, 1, 29, 40, PERFORMANCE_MODE};
 
     /**
+     * The Dangbei S9 Ultra Max's (G0153) picture modes for SDR / HDR / HDR10 pictures, in its order:
+     * settings_tree_product_optimusprime node image_mode_4_state (newsettings of its stock v6.9.26, a user report,
+     * apps/core/lumen-menu/test/stock/picture_image.json) with each node's "other" id from res raw: AI 10,
+     * movie 1 (image_mode_movice_v3_db), sport 9, colour accuracy 29, bright 40 (image_mode_brights_db), performance 5.
+     * No IMAX Enhanced (its feature.xml support_imax false); Dangbei's picture master 37 has no Lumen row; the two Dolby
+     * Vision modes are left out as on the RS30.
+     */
+    static final int[] G0153_PICTURE_MODES = {10, 1, 9, 29, 40, PERFORMANCE_MODE};
+
+    /**
      * MIRA 4K and 4K Pro (settings_tree_product_bollywood / bollywoodpro, v1.3.1): image_mode_4_state with each node's
      * "other" id from res raw/picture: AI 10, sport 9, cinema 29 (image_mode_cinema_bollywood), gorgeous 0, eye care 41
      * (image_mode_keep_eye), office 25 (image_mode_office_platform_9270), performance 5. Left out as on the X50: HDR Vivid

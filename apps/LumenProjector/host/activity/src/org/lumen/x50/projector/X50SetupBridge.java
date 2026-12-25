@@ -74,6 +74,9 @@ public final class X50SetupBridge extends SetupBridge {
             case "kst_fit":
                 return err("unsupported");
             case "kst_manual":
+                if (ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.KEYSTONE_MANUAL)) {
+                    return err("unsupported");                          // no four-corner row on this model (G0153)
+                }
                 if (AkScreen.isActive()) return err("busy");
                 app.startActivity(new Intent(app, CornerActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 return ok();

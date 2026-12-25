@@ -45,9 +45,17 @@ mut register_on_main $T 'if (Looper.myLooper() == Looper.getMainLooper()) throw'
 mut send_on_main $T '        if (Looper.getMainLooper().isCurrentThread()) throw new RemoteException("callback registration' '        if (false) throw new RemoteException("callback registration'
 mut call_refused_after_lookup $T '        if (Looper.getMainLooper().isCurrentThread()) throw new RemoteException("vendor call on the main thread refused");
         if (c.iface() == null) throw new IllegalStateException(c.method() + " is a meta call of the guard");
+        offer(c);
         IBinder b = need(c.iface());' '        if (c.iface() == null) throw new IllegalStateException(c.method() + " is a meta call of the guard");
+        offer(c);
         IBinder b = need(c.iface());
         if (Looper.getMainLooper().isCurrentThread()) throw new RemoteException("vendor call on the main thread refused");'
+# the call gate of a model (offered): asked by every entry, before the lookup
+mut call_gate_open $T '        if (!offered(c)) throw new NotOffered(' '        if (false) throw new NotOffered('
+mut call_gate_skipped $T '        offer(c);
+        IBinder b = need(c.iface());
+        return deliver(b, c.iface(), c, a, r);' '        IBinder b = need(c.iface());
+        return deliver(b, c.iface(), c, a, r);'
 # the per-interface guard (Service.guard): an interface's own version and hash rule, never the transport's
 mut own_version_ignored $T 'if (v != (own == null ? version : own.version) ||' 'if (v != version ||'
 mut own_rule_ignored $T '!(own == null ? rule : own.rule).accepted(h, fw)' '!rule.accepted(h, fw)'

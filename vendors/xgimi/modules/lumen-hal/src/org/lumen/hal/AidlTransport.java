@@ -130,10 +130,32 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
     }
 
     // ---------------------------------------------------------------- the subclass's entries
+    /**
+     * A call the model does not offer ({@link #offered}): refused before any lookup, guard or transaction. An
+     * UnsupportedOperationException, so a sequence with an optional step catches it without this class.
+     */
+    public static final class NotOffered extends UnsupportedOperationException {
+        public NotOffered(String msg) { super(msg); }
+    }
+
+    /**
+     * Whether this process's model may send {@code c} at all (default: every call of the allow list). The subclass
+     * answers from its model's data; every entry (call, registerCallback, sendCallback) asks first, so no caller can
+     * reach a call of a capability the model lacks.
+     */
+    protected boolean offered(C c) {
+        return true;
+    }
+
+    private void offer(C c) {
+        if (!offered(c)) throw new NotOffered(c.method() + " is not offered on this model: nothing sent");
+    }
+
     /** One call of the allow list, off the main thread, through the guard. */
     protected final <T> T call(C c, Args a, Ret<T> r) throws RemoteException {
         if (Looper.getMainLooper().isCurrentThread()) throw new RemoteException("vendor call on the main thread refused");
         if (c.iface() == null) throw new IllegalStateException(c.method() + " is a meta call of the guard");
+        offer(c);
         IBinder b = need(c.iface());
         return deliver(b, c.iface(), c, a, r);
     }
@@ -201,6 +223,7 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
      */
     protected final boolean registerCallback(C c, String descriptor, EventSink sink) throws RemoteException {
         if (Looper.myLooper() == Looper.getMainLooper()) throw new RemoteException("callback registration on the main thread refused");
+        offer(c);
         IBinder b = need(c.iface());
         final EventCallback cb;
         synchronized (AidlTransport.class) {
@@ -220,6 +243,7 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
     /** As registerCallback, but sent on every call, also to a binder that has it already. */
     protected final void sendCallback(C c, String descriptor, EventSink sink) throws RemoteException {
         if (Looper.getMainLooper().isCurrentThread()) throw new RemoteException("callback registration on the main thread refused");
+        offer(c);
         IBinder b = need(c.iface());
         final EventCallback cb;
         synchronized (AidlTransport.class) {

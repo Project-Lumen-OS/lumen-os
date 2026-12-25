@@ -66,7 +66,7 @@ public final class AidlTransportTest {
         @Override public String method() { return method; }
     }
 
-    static final class Hal extends AidlTransport<Call> {
+    static class Hal extends AidlTransport<Call> {
         Hal() { super("HalTest", 1, new HashRule(HASH), Call.VERSION, Call.HASH); }
         int get() throws RemoteException { return call(Call.GET, null, Parcel::readInt); }
         boolean register() throws RemoteException { return registerCallback(Call.SET_CALLBACK, CB, (t, m) -> { }); }
@@ -155,8 +155,33 @@ public final class AidlTransportTest {
         }
     }
 
+    /** A model whose data refuses the GET call and the callback (AidlTransport.offered). */
+    static final class GatedHal extends Hal {
+        @Override protected boolean offered(Call c) { return c != Call.GET && c != Call.SET_CALLBACK; }
+    }
+
+    /** What a model does not offer is refused by every entry before the lookup, and the rest of its calls goes out. */
+    private static void gate() {
+        GatedHal g = new GatedHal();
+        Entry[] all = {g::get, g::register, g::send};
+        String[] names = {"call", "registerCallback", "sendCallback"};
+        for (int k = 0; k < all.length; k++) {
+            Wire.LOG.clear();
+            Throwable got = null;
+            try {
+                all[k].run();
+            } catch (Throwable t) {
+                got = t;
+            }
+            T.ok("call gate: " + names[k] + " of a call the model does not offer refused (" + got + ")",
+                    got instanceof AidlTransport.NotOffered);
+            T.eq("call gate: " + names[k] + ": no lookup, no guard, no transaction", "[]", Wire.LOG.toString());
+        }
+    }
+
     public static void main(String[] args) {
         Wire.reset(0);
+        gate();
         Hal hal = new Hal();
         ownGuard(hal);
         // before the interface is known: the refusal comes first, not after the lookup and the guard

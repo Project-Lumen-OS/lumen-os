@@ -55424,6 +55424,102 @@ get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+setBRIGHTNESS(0,49)
+getBRIGHTNESS
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+setSHARPNESS(0,13)
+getSHARPNESS
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -61653,6 +61749,166 @@ get POWER_ON_AK
 get SCREEN_ALIGN
 get OBSTACLE
 get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getDtsEffectsEnable()
+getSoundProcessType()
+setDtsEffectsEnable(false)
+setSoundProcessType(2)
+getDtsEffectsEnable()
+getSoundProcessType()
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+setVolumeBalanceEnable(false)
+getVolumeBalanceEnable()
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+setVolumeBalanceEnable(true)
+getVolumeBalanceEnable()
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
 getDlpLumensLevel()
 GetIrisLevel()
 getPictureMode(0)
@@ -64791,6 +65047,126 @@ getSoundProcessType()
 getVolumeBalanceEnable()
 getProjectorPutMode()
 getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
 66
 4
 64
@@ -70321,6 +70697,130 @@ getSoundProcessType()
 getVolumeBalanceEnable()
 getProjectorPutMode()
 getAutoReverse()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+148
+getPictureMode(0)
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
+66
+4
+64
+39
+36
+77
+148
+get POWER_ON_AC
+getSystemTemperature()
+77
+148
+getPictureMode(0)
+getPictureMode(0)
+148
+getHumanDetectOnOff()
+get MOVE_AK
+get POWER_ON_AK
+get SCREEN_ALIGN
+get OBSTACLE
+get SMART_AF
+getPictureMode(0)
+getTvDynamicContrastEnable(0)
+getBRIGHTNESS
+getCONTRAST
+getSATURATION
+getSHARPNESS
+getCurrent3DFormat()
+is3DTo2DEnabled()
+getSoundeffect()
+getDtsEffectsEnable()
+getSoundProcessType()
+getVolumeBalanceEnable()
 66
 4
 64
