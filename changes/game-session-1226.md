@@ -1,0 +1,6 @@
+- Z9X, RS 20, T10 and Z9X HB: a game mode that the user has set to Off stays off. "Auto game mode for consoles" switched it on again before, at the next time the console was on screen. With "This input is a console" the input still gets the game mode; Off chosen there holds until another input or an app is on screen. Checked by tests, not yet on a projector.
+- The same projectors, game mode on Auto: a console that sends 120 Hz gets top speed later too, once the keystone is the full frame. Before, only a game mode set to On got it. Without a console the game mode ends by itself and the old game speed comes back; before, it went on running.
+- The same projectors: the game mode starts at once when the source asks for it (ALLM). Before, it took up to 26 seconds on an input that was on screen for two minutes.
+- The same projectors: going Home and back to the console no longer takes its game settings away and gives them again, so the HDMI picture does not go away for that.
+- Z9X, RS 20 and T10: Ultra 120 Hz comes back after a game only when the projector really had it on, and not when the user has switched it since.
+- Every projector with a game mode: one part of the app decides when the game mode starts and ends by itself, with the rule of XGIMI's HDMI player. X50, TITAN, RS30, MIRA, AURA and the Play 6 work as before.
