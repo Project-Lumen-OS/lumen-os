@@ -4,8 +4,8 @@
 # services add-on in the logical partition lumen_gapps. On macOS or Linux, no projector, no network, no
 # Google file:
 #   bash release/ota/test/installer_play6_gapps.sh
-# A fake MindTheGapps arm-ATV zip (the real member paths of release/ota/block/gapps_allow.py LEAN, made-up contents)
-# and its block made by release/ota/block/gapps_allow.py 'gen' go into the installer copy (lib/play6/gapps_allow.txt;
+# A fake MindTheGapps arm-ATV zip (the real member paths of release/ota/gapps_allow_play6.py LEAN, made-up contents)
+# and its block made by release/ota/gapps_allow_play6.py 'gen' go into the installer copy (lib/play6/gapps_allow.txt;
 # the real lib/play6/lumen-gapps.xml). The fake projector is a tree (the partition lumen_gapps under
 # dev/block/mapper: a plain file until mke2fs, then a directory; /system with the overlay targets; /data,
 # /cache, proc/mounts) with a mode (lumen | stock | fastboot | recovery):
@@ -69,12 +69,12 @@ echo "e2fsck $*" >> "$Z9X_T/e2fsck.log"
 EOF
 chmod 755 "$W/stubs/"*
 
-# the fake zip and its allow-list block (release/ota/block/gapps_allow.py gen), and another zip it does not list
+# the fake zip and its allow-list block (release/ota/gapps_allow_play6.py gen), and another zip it does not list
 python3 -B - "$GSI" "$W/fx" <<'PY' || exit 1
 import os, sys, zipfile
 gsi, out = sys.argv[1], sys.argv[2]
-sys.path.insert(0, os.path.join(gsi, "release", "ota", "block"))
-import gapps_allow as ga
+sys.path.insert(0, os.path.join(gsi, "release", "ota"))
+import gapps_allow_play6 as ga
 def mk(path, salt):
     with zipfile.ZipFile(path, "w") as z:
         for i, n in enumerate(ga.LEAN):

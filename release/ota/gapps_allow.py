@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""gapps_allow.py: the allow-list of the Google services add-on of Lumen OS without Google
-(release/ota/image/gapps_allow.txt, image path /system/etc/lumen/gapps_allow.txt).
+"""gapps_allow.py: the allow-lists of the Google services add-on of Lumen OS without Google, release/ota/image/gapps_allow.txt for the
+images with 64 bit and devices/g0130/image/gapps_allow.txt for those with 32 bit (image path /system/etc/lumen/gapps_allow.txt). The
+Play 6 has a list of another format, see gapps_allow_play6.py.
 
     gapps_allow.py gen ZIP --url URL       print the block of one MindTheGapps zip (to append to the list)
     gapps_allow.py check ALLOW [ZIP...]    check the list's format and rules; for each local ZIP given, that
@@ -26,7 +27,8 @@ Rules ('gen' applies them, 'check' enforces them on every block):
     file and directory, +6 % and 48 MiB for ext4 (inode tables, a 16 MiB journal, group metadata),
     rounded up to 16 MiB, at least 512 MiB (mke2fs's 'small' profile below that has 4x the inode tables);
   - a block is never removed from the list once published: a projector keeps its partition across
-    Lumen OS updates, and the image it updates to must still accept it.
+    Lumen OS updates, and the image it updates to must still accept it;
+  - a list has zips of one kind only, arm64 or arm: a 32-bit system cannot run the other files.
 """
 import hashlib
 import os
@@ -41,9 +43,14 @@ TREES = ("product/", "system_ext/priv-app/", "system_ext/etc/permissions/", "sys
 GAPPS_RC = "product/etc/init/gapps.rc"
 MIB = 1 << 20
 MIN_PART = 512 * MIB
-ZIP_RE = re.compile(r"zip=([0-9a-f]{64}) (MindTheGapps-[0-9.]+-arm64-ATV-[A-Za-z0-9_.-]+\.zip) size=(\d+) part=(\d+) "
+ZIP_RE = re.compile(r"zip=([0-9a-f]{64}) (MindTheGapps-[0-9.]+-arm(?:64)?-ATV-[A-Za-z0-9_.-]+\.zip) size=(\d+) part=(\d+) "
                     r"gmsversion=([0-9A-Za-z_.-]{1,32}) url=(https://github\.com/MindTheGapps/[A-Za-z0-9_./-]+\.zip)")
 FILE_RE = re.compile(r"([0-9a-f]{64}) (\d+) ([A-Za-z0-9_@+.-]+(?:/[A-Za-z0-9_@+.-]+)+)")
+
+
+def sha256_file(path):
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def load_nogms(path=NOGMS_LIST):
@@ -77,10 +84,6 @@ def part_size(files):
 
 def gen(zpath, url, nogms=None):
     nogms = load_nogms() if nogms is None else nogms
-    h = hashlib.sha256()
-    with open(zpath, "rb") as f:
-        for b in iter(lambda: f.read(1 << 20), b""):
-            h.update(b)
     z = zipfile.ZipFile(zpath)
     files, gv = [], None
     for i in sorted(z.infolist(), key=lambda i: i.filename):
@@ -102,14 +105,14 @@ def gen(zpath, url, nogms=None):
         files.append((hashlib.sha256(b).hexdigest(), len(b), p))
     if not files or gv is None:
         raise ValueError(f"{zpath}: no add-on files or no gapps.rc")
-    head = (f"zip={h.hexdigest()} {os.path.basename(zpath)} size={os.path.getsize(zpath)} "
+    head = (f"zip={sha256_file(zpath)} {os.path.basename(zpath)} size={os.path.getsize(zpath)} "
             f"part={part_size([(s, p) for _, s, p in files])} gmsversion={gv} url={url}")
     if not ZIP_RE.fullmatch(head):
         raise ValueError(f"{zpath}: zip line does not match the format: {head}")
     return [head] + [f"{a} {s} {p}" for a, s, p in files]
 
 
-def blocks(path):
+def blocks(path, zip_re=ZIP_RE):
     """ALLOW -> {zip sha256: (zip line, [file lines])}; raises on any format error."""
     out, cur = {}, None
     for i, raw in enumerate(open(path, encoding="utf-8"), 1):
@@ -117,7 +120,7 @@ def blocks(path):
         if not line.strip() or line.startswith("#"):
             continue
         if line.startswith("zip="):
-            m = ZIP_RE.fullmatch(line)
+            m = zip_re.fullmatch(line)
             if not m:
                 raise ValueError(f"{path}:{i}: bad zip line")
             if m.group(1) in out:
@@ -140,6 +143,8 @@ def check(path, zips=(), nogms=None):
         bl = blocks(path)
     except (OSError, ValueError) as e:
         return [str(e)]
+    if len({"-arm64-" in head.split()[1] for head, _ in bl.values()}) > 1:
+        errs.append(f"{path}: zips for 64 bit and for 32 bit in one list")
     for z, (head, lines) in bl.items():
         m = ZIP_RE.fullmatch(head)
         files = [FILE_RE.fullmatch(l).groups() for l in lines]
@@ -158,7 +163,7 @@ def check(path, zips=(), nogms=None):
         if files and int(m.group(4)) != part_size([(int(s), p) for _, s, p in files]):
             errs.append(f"{m.group(2)}: part={m.group(4)}, the formula gives {part_size([(int(s), p) for _, s, p in files])}")
     for zp in zips:
-        h = hashlib.sha256(open(zp, "rb").read()).hexdigest()
+        h = sha256_file(zp)
         if h not in bl:
             errs.append(f"{zp}: sha256 {h} has no block")
             continue

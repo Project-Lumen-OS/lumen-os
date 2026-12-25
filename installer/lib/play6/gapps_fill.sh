@@ -20,7 +20,7 @@
 #                                modes 0755 / 0644, owner root, label system_file; unmounted, e2fsck clean;
 #                                then /cache/lumen_gapps_off is removed (the next start mounts it)
 # Allow-list paths are paths inside lumen_gapps; the zip member is system/<path> for product/ and system_ext/,
-# system/system/<path> for the rest (app/, etc/...), as release/ota/block/gapps_allow.py makes them.
+# system/system/<path> for the rest (app/, etc/...), as release/ota/gapps_allow_play6.py makes them.
 # Output: 'OK ...' or 'FAIL <why>' (exit 1). Writes only lumen_gapps and /cache/lumen_gapps_off.
 set -u
 R=${LUMEN_ROOT:-}      # empty on the projector; tools/ota/test/installer_play6_gapps.sh points it at a temp dir

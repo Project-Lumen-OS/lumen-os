@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""gapps_allow.py (XGIMI Play 6): the allow-list of the Google services add-on of the Play 6,
-installer/lib/play6/gapps_allow.txt. Play 6 fork of release/ota/gapps_allow.py (the Z9X list and tool stay as
-they are). Hashes, sizes, paths and the official URL only: no Google file is in the repository or a release.
+"""gapps_allow_play6.py: the allow-list of the Google services add-on of the Play 6, installer/lib/play6/gapps_allow.txt.
+The other models have the lists of gapps_allow.py, which reads the lines here too. Hashes, sizes, paths and the official
+URL only: no Google file is in the repository or a release.
 
-    gapps_allow.py gen ZIP --url URL       print the block of one MindTheGapps arm-ATV zip (to append to the list)
-    gapps_allow.py check [ALLOW] [ZIP...]  check the list's format and rules (default ALLOW: the installer's
-                                           list); for each local ZIP given, that its block is exactly what
-                                           'gen' makes of it
+    gapps_allow_play6.py gen ZIP --url URL       print the block of one MindTheGapps arm-ATV zip (to append to the list)
+    gapps_allow_play6.py check [ALLOW] [ZIP...]  check the list's format and rules (default ALLOW: the installer's
+                                                 list); for each local ZIP given, that its block is exactly
+                                                 what 'gen' makes of it
 
 The user downloads the zip himself. 'lumen-install.sh gapps --zip FILE' on the Play 6 accepts only a zip whose
 sha256 has a block here; installer/lib/play6/gapps_fill.sh then formats the logical partition lumen_gapps on
@@ -45,7 +45,10 @@ import sys
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GSI = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+sys.path.insert(0, HERE)
+from gapps_allow import FILE_RE, blocks, sha256_file  # noqa: E402
+
+GSI = os.path.dirname(os.path.dirname(HERE))
 ALLOW = os.path.join(GSI, "installer", "lib", "play6", "gapps_allow.txt")
 SYSCONFIG = os.path.join(GSI, "installer", "lib", "play6", "lumen-gapps.xml")
 # the folders lumen_gapps.sh overlays (its DIRS), as paths inside the partition
@@ -78,7 +81,6 @@ MIB = 1 << 20
 ZIP_RE = re.compile(r"zip=([0-9a-f]{64}) (MindTheGapps-[0-9.]+-arm-ATV-[A-Za-z0-9_.-]+\.zip) size=(\d+) part=(\d+) "
                     r"gmsversion=([0-9A-Za-z_.-]{1,32}) sysconfig=([0-9a-f]{64}) "
                     r"url=(https://github\.com/MindTheGapps/[A-Za-z0-9_./-]+\.zip)")
-FILE_RE = re.compile(r"([0-9a-f]{64}) (\d+) ([A-Za-z0-9_@+.-]+(?:/[A-Za-z0-9_@+.-]+)+)")
 
 
 def part_path(member):
@@ -90,23 +92,10 @@ def part_path(member):
     raise ValueError(f"{member}: not under system/system, system/product or system/system_ext")
 
 
-def zip_member(p):
-    """path inside lumen_gapps -> zip member (the inverse of part_path, the rule gapps_fill.sh applies)."""
-    return "system/" + p if p.startswith(("product/", "system_ext/")) else "system/system/" + p
-
-
 def part_size(sizes):
     """sizes of every file of the partition (the zip's files, the sysconfig layer, gmsversion) -> bytes."""
     mib = sum((s + 4095) // 4096 * 4 for s in sizes) // 1024
     return (mib * 110 // 100 + 16 + 3) // 4 * 4 * MIB
-
-
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for b in iter(lambda: f.read(1 << 20), b""):
-            h.update(b)
-    return h.hexdigest()
 
 
 def gen(zpath, url, sysconfig=SYSCONFIG):
@@ -133,34 +122,10 @@ def gen(zpath, url, sysconfig=SYSCONFIG):
     return [head] + [f"{a} {s} {p}" for a, s, p in files]
 
 
-def blocks(path):
-    """ALLOW -> {zip sha256: (zip line, [file lines])}; raises on any format error."""
-    out, cur = {}, None
-    for i, raw in enumerate(open(path, encoding="utf-8"), 1):
-        line = raw.rstrip("\n")
-        if not line.strip() or line.startswith("#"):
-            continue
-        if line.startswith("zip="):
-            m = ZIP_RE.fullmatch(line)
-            if not m:
-                raise ValueError(f"{path}:{i}: bad zip line")
-            if m.group(1) in out:
-                raise ValueError(f"{path}:{i}: zip listed twice")
-            cur = m.group(1)
-            out[cur] = (line, [])
-            continue
-        if cur is None or not FILE_RE.fullmatch(line):
-            raise ValueError(f"{path}:{i}: bad file line")
-        out[cur][1].append(line)
-    if not out:
-        raise ValueError(f"{path}: no zip")
-    return out
-
-
 def check(path, zips=(), sysconfig=SYSCONFIG):
     errs = []
     try:
-        bl = blocks(path)
+        bl = blocks(path, ZIP_RE)
     except (OSError, ValueError) as e:
         return [str(e)]
     sc = open(sysconfig, "rb").read()
@@ -173,13 +138,13 @@ def check(path, zips=(), sysconfig=SYSCONFIG):
         if paths != sorted(paths):
             errs.append(f"{name}: file lines not sorted")
         if sorted(paths) != lean:
-            errs.append(f"{name}: the files are not the lean set (gapps_allow.py LEAN)")
+            errs.append(f"{name}: the files are not the lean set (gapps_allow_play6.py LEAN)")
         for _, _, p in files:
             if ".." in p.split("/") or not p.startswith(DIRS) or p == SYSCONFIG_PATH or p == "gmsversion":
                 errs.append(f"{name}: {p} is not a path lumen_gapps.sh accepts from the zip")
         if m.group(6) != hashlib.sha256(sc).hexdigest():
             errs.append(f"{name}: sysconfig={m.group(6)[:16]}..., {os.path.relpath(sysconfig, GSI)} has "
-                        f"{hashlib.sha256(sc).hexdigest()[:16]}...")
+                        f"{hashlib.sha256(sc).hexdigest()}")
         want = part_size([int(s) for _, s, _ in files] + [len(sc), len(m.group(5)) + 1])
         if files and int(m.group(4)) != want:
             errs.append(f"{name}: part={m.group(4)}, the formula gives {want}")
@@ -210,7 +175,7 @@ def main(a):
             print("ERROR " + e)
         if errs:
             sys.exit(1)
-        bl = blocks(allow)
+        bl = blocks(allow, ZIP_RE)
         print(f"gapps_allow (Play 6) ok: {len(bl)} zip(s), " + ", ".join(f"{len(v[1])} files" for v in bl.values())
               + (f"; {len(zips)} local zip(s) match" if zips else ""))
     else:

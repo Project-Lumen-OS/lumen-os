@@ -696,6 +696,11 @@ if [ -z "$ONLY" ] || [ "$ONLY" = allowlist ]; then
   for z in "$GSI"/lineage/gapps/MindTheGapps-*-arm64-ATV-*.zip; do [ -f "$z" ] && set -- "$@" "$z"; done
   python3 "$GSI/release/ota/gapps_allow.py" check "$IMG/gapps_allow.txt" "$@" > "$WORK/allow.out" 2>&1 || fail "$(cat "$WORK/allow.out")"
   [ $# -gt 0 ] && echo "     (with the local MindTheGapps zip: $(cat "$WORK/allow.out"))"
+  # the other two lists of the tree: 32 bit, and the Play 6
+  python3 "$GSI/release/ota/gapps_allow.py" check "$GSI/devices/g0130/image/gapps_allow.txt" > "$WORK/allow4.out" 2>&1 || fail "$(cat "$WORK/allow4.out")"
+  python3 "$GSI/release/ota/gapps_allow_play6.py" check > "$WORK/allow5.out" 2>&1 || fail "$(cat "$WORK/allow5.out")"
+  grep -q '^zip=.*-arm64-ATV-' "$GSI/devices/g0130/image/gapps_allow.txt" && fail "a zip for 64 bit in the list for 32 bit"
+  grep '^zip=' "$IMG/gapps_allow.txt" | grep -qv -e '-arm64-ATV-' && fail "a zip for 32 bit in the list for 64 bit"
   python3 "$GSI/release/ota/gapps_allow.py" check "$ALLOW" "$ZIP" > "$WORK/allow2.out" 2>&1 || fail "test list: $(cat "$WORK/allow2.out")"
   # the rules refuse: a file the no-Google edition keeps, gapps.rc, a wrong part=, a path outside the trees, a
   # zip whose block differs from its contents
@@ -720,6 +725,8 @@ cases = {
 }
 for name, t in cases.items():
     assert errs(t), name
+both = text + re.sub(r"(?m)^zip=[0-9a-f]{64} (MindTheGapps-[0-9.]+)-arm64-", "zip=" + "0" * 64 + r" \1-arm-", text)
+assert [e for e in errs(both) if "64 bit and for 32 bit" in e], errs(both)
 # the other zip has the same name but other contents: its sha256 has no block
 assert any("has no block" in e for e in errs(text, [other])), "other zip"
 assert not errs(text), errs(text)
