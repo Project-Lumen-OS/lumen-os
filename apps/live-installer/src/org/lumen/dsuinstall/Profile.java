@@ -84,8 +84,7 @@ public final class Profile {
     /**
      * Z9X G0082 (horse_popular, MT9952 / mt5877): A14 stock, arm64, AIDL boot HAL (vendor
      * android.hardware.boot-service.default = AOSP libboot_control, A/B block at misc+0x800, as on the X50), f2fs /data.
-     * Same layout as the computer install of the Z9X
-     * (installer/lumen-install.sh): system_t + lumen_blobs_t (+ lumen_gapps_addon_t)
+     * The layout: system_t + lumen_blobs_t (+ lumen_gapps_addon_t)
      * fresh, vendor shared (read-only erofs, the extents a Lumen OTA also keeps), XGIMI's product / system_ext left out.
      * Static partitions: the HB / X50 rule. boot, dtbo, mboot (boot chain) and tvconfig, tvservice, bootdata (vendor
      * firmware data, chained by vbmeta) must already be equal in both slots and are never written; optee, owl, satf

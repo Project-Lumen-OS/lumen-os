@@ -95,7 +95,7 @@ for f in getprop setprop log timeout mount chcon chown; do cp "$GSI/release/ota/
 # id:allow-list:the model's reader settings:allow-list path in the image:partition size (one reader, release/ota/image)
 reader=$GSI/release/ota/image/lumen_blobs.sh
 for name in z9x:release/ota/image/blobs_allow.txt:release/ota/image/blobs.conf:blobs_allow.txt:4194304 \
-            hb:installer/lib/hb/blobs_allow.txt:devices/g0130/image/blobs.conf:blobs_allow.txt:4194304 \
+            hb:devices/g0130/image/blobs_allow.txt:devices/g0130/image/blobs.conf:blobs_allow.txt:4194304 \
             x50:devices/g0111/image/x50_blobs_allow.txt:devices/g0111/image/blobs.conf:x50_blobs_allow.txt:16777216; do
   id=${name%%:*}; rest=${name#*:}; real=$GSI/${rest%%:*}; rest=${rest#*:}; conf=$GSI/${rest%%:*}; rest=${rest#*:}
   inimg=${rest%%:*}; psize=${rest#*:}

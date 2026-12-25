@@ -20,7 +20,6 @@ G=$(cd "$HERE/../../.." && pwd)
 IMG=$G/devices/g0111/image
 READER=$G/release/ota/image/lumen_blobs.sh
 STUBS=$G/release/ota/test/stubs
-INST=$G/installer
 ONLY=${1-}
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/x50_blobs_test.XXXXXX") || exit 1
 trap 'rm -rf "$WORK"' EXIT
@@ -623,8 +622,6 @@ static() {
   CASE=$1; SHN=-; CFAIL=0
   case "$1" in
     allowlist)
-      cmp -s "$IMG/x50_blobs_allow.txt" "$INST/lib/x50/blobs_allow.txt" \
-        || fail "installer/lib/x50/blobs_allow.txt differs from devices/g0111/image/x50_blobs_allow.txt"
       # the nine codec / audio lines are the Z9X set's, byte for byte (the X50 stock copies have the same sha256)
       grep -E '^[0-9a-f]{64} ' "$G/release/ota/image/blobs_allow.txt" > "$WORK/z9x.lines"
       grep -E '^[0-9a-f]{64} ' "$IMG/x50_blobs_allow.txt" | grep -v ' need=eye' > "$WORK/x50.lines"

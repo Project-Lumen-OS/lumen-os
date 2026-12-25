@@ -16,7 +16,6 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 IMG=$(cd "$HERE/../image" && pwd)
-INST=$(cd "$HERE/../../../installer" && pwd)
 ONLY=${1-}
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/z9x_blobs_test.XXXXXX") || exit 1
 trap 'rm -rf "$WORK"' EXIT
@@ -236,11 +235,10 @@ cases() {
   fi
 }
 
-# the real allow-list: the installer's copy is the same file; 6 placeholder lines + 3 bind= lines with
+# the real allow-list: 6 placeholder lines + 3 bind= lines with
 # allowed targets; from= only deletes lines
 if [ -z "$ONLY" ] || [ "$ONLY" = allowlist ]; then
   CASE=allowlist; SHN=-; CFAIL=0
-  cmp -s "$IMG/blobs_allow.txt" "$INST/lib/blobs_allow.txt" || fail "installer/lib/blobs_allow.txt differs from release/ota/image/blobs_allow.txt"
   python3 - "$IMG/blobs_allow.txt" <<'PY' || fail "format"
 import re, sys
 n = {"place": 0, "bind": 0}; sets = 0

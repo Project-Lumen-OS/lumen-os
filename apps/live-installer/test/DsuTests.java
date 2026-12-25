@@ -250,21 +250,19 @@ public final class DsuTests {
         });
         t("blobs: the real Z9X and HB allow-lists parse", () -> {
             String g = System.getProperty("gsi", "");
-            for (String a : new String[] {"release/ota/image/blobs_allow.txt", "installer/lib/hb/blobs_allow.txt"}) {
+            for (String a : new String[] {"release/ota/image/blobs_allow.txt", "devices/g0130/image/blobs_allow.txt"}) {
                 Blobs.Allow al = Blobs.parse(new String(Files.readAllBytes(new File(g, a).toPath()), StandardCharsets.UTF_8));
                 check(al.lines.size() >= 2, a + ": " + al.lines.size() + " lines");
             }
             // the HB audio policy: one from= per stock firmware (V6.16.24 d4783b3e, V6.17.12 93a25325 with the 3 Dusun
             // lines more), both giving the one allow-listed file 1f5cb656
-            Blobs.Allow hb = Blobs.parse(new String(Files.readAllBytes(new File(g, "installer/lib/hb/blobs_allow.txt").toPath()), StandardCharsets.UTF_8));
+            Blobs.Allow hb = Blobs.parse(new String(Files.readAllBytes(new File(g, "devices/g0130/image/blobs_allow.txt").toPath()), StandardCharsets.UTF_8));
             Blobs.Line ap = hb.lines.stream().filter(l -> l.rel.equals("etc/xgimi/hb_audio_policy_configuration.xml")).findFirst().orElse(null);
             check(ap != null && ap.sha256.startsWith("1f5cb656"), "HB audio policy line");
             eq(ap.froms.size(), 2, "HB audio policy sources");
             eq(ap.froms.get(0)[0].substring(0, 8) + ":" + ap.froms.get(0)[1], "d4783b3e:282,285d;402,403d", "6.16.24 source");
             eq(ap.froms.get(1)[0].substring(0, 8) + ":" + ap.froms.get(1)[1], "93a25325:282,285d;402,403d;440,442d", "6.17.12 source");
             eq(hb.set, "hb-v61624-a", "the set id of the file set (the same two files from either firmware)");
-            check(Arrays.equals(Files.readAllBytes(new File(g, "installer/lib/hb/blobs_allow.txt").toPath()),
-                    Files.readAllBytes(new File(g, "devices/g0130/image/blobs_allow.txt").toPath())), "installer and image allow-lists differ");
             try {
                 Blobs.parse("set=x\n" + "0".repeat(64) + " a /vendor/a from=" + "1".repeat(64) + ":1d from=" + "1".repeat(64) + ":2d\n");
                 throw new AssertionError("the same from= source twice accepted");

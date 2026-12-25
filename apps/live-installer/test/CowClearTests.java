@@ -522,14 +522,13 @@ final class CowClearTests {
             keepsRefusal(s, "cannot be cleared safely: the cow group is missing");
         });
 
-        t("ota: clear: the *-cow cases shared with the PC installer (tools/devices/test/cow_cases.tsv, java=yes) decided alike", () -> {
-            File f = new File(System.getProperty("gsi", ""), "tools/devices/test/cow_cases.tsv");
+        t("ota: clear: the *-cow tables of cow_cases.tsv are decided as it says", () -> {
+            File f = new File(System.getProperty("gsi", ""), "apps/live-installer/test/cow_cases.tsv");
             check(f.isFile(), "no " + f + " (-Dgsi=the tree)");
             int n = 0;
             for (String l : Files.readAllLines(f.toPath())) {
                 if (l.isEmpty() || l.startsWith("#")) continue;
                 String[] c = l.split("\t");
-                if (!c[4].equals("yes")) continue;
                 n++;
                 // the HB scenario runs slot a: {s} = _a, {o} = _b
                 Scenario s = hb("cases" + n);
@@ -537,7 +536,7 @@ final class CowClearTests {
                 for (String q : c[2].replace("{s}", "_a").replace("{o}", "_b").split(" ")) {
                     if (q.endsWith(UpdateState.COW)) cows.add(q);
                     else check(s.table.find(q) != null && (q.endsWith("_b") || !s.table.find(q).extents.isEmpty()),
-                            c[0] + ": " + q + " is not in the HB table as the case has it (mark the row java=no)");
+                            c[0] + ": " + q + " is not in the HB table as the case has it");
                 }
                 if (!cows.isEmpty()) s.addCow(cows.toArray(new String[0]));
                 s.put("/metadata/ota/state", new byte[0]);
@@ -557,7 +556,7 @@ final class CowClearTests {
                     eq(got, exp, c[0] + ": cleared");
                 }
             }
-            check(n >= 8, "only " + n + " java=yes cases");
+            check(n >= 8, "only " + n + " cases");
         });
 
         t("ota: clear: the two copies of the running table differ: refusal", () -> {

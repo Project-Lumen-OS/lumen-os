@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """gapps_fixture.py: a fake MindTheGapps zip and its test allow-list for the host tests of the Google services
-add-on (release/ota/test/gapps.sh, installer_gapps.sh). Never reads or writes a Google file: every member is
+add-on (release/ota/test/gapps.sh, apps/live-installer/test/gapps_image_tests.sh). Never reads or writes a Google file: every member is
 made-up text; the zip has the real block's file name and member paths (plus members the add-on must leave out:
 gapps.rc, Katniss, the zip's own installer and toybox), so release/ota/gapps_allow.py 'gen' makes the test block
 of it by the real rules.
@@ -10,7 +10,10 @@ of it by the real rules.
         OUTDIR/zip/<real file name>     the fake zip (gapps.rc sets gmsversion 14_test)
         OUTDIR/other/<real file name>   the same names with other contents (a zip the list does not know)
         OUTDIR/allow.txt                the real list's header + the fake zip's block (the real url)
+    gapps_fixture.py fill ALLOW ZIP DIR
+        DIR as the partition lumen_gapps_addon_<slot> has it: the files of the zip's block in ALLOW and MANIFEST
 """
+import hashlib
 import io
 import os
 import sys
@@ -53,8 +56,21 @@ def make(real, out):
     open(os.path.join(out, "allow.txt"), "w").write("\n".join(header + block) + "\n")
 
 
+def fill(allow, zpath, out):
+    data = open(zpath, "rb").read()
+    head, lines = gapps_allow.blocks(allow)[hashlib.sha256(data).hexdigest()]
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        for p in (l.split()[2] for l in lines):
+            os.makedirs(os.path.dirname(os.path.join(out, p)), exist_ok=True)
+            open(os.path.join(out, p), "wb").write(z.read("system/" + p))
+    said = ["# Lumen OS: Google services add-on. lumen_gapps_addon.sh checks it at every start", " ".join(head.split()[:2])] + lines
+    open(os.path.join(out, "MANIFEST"), "w").write("\n".join(said) + "\n")
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["make"] and len(sys.argv) == 4:
         make(sys.argv[2], sys.argv[3])
+    elif sys.argv[1:2] == ["fill"] and len(sys.argv) == 5:
+        fill(*sys.argv[2:])
     else:
         sys.exit(__doc__)

@@ -654,7 +654,6 @@ final class X50Tests {
         t("x50: the TITAN v1.3.38 FULL OTA: its eleven blobs sources pass the image's allow-list on v1.3.38, the eye pair only there", () -> {
             File gsi = new File(System.getProperty("gsi"));
             byte[] img = Files.readAllBytes(new File(gsi, "devices/g0111/image/x50_blobs_allow.txt").toPath());
-            check(Arrays.equals(img, Files.readAllBytes(new File(gsi, "installer/lib/x50/blobs_allow.txt").toPath())), "the installer copy = the image copy");
             Blobs.Allow a = Blobs.parse(new String(img, StandardCharsets.UTF_8));
             eq(a.set, Scenario.X50_SET, "set of the row");
             for (String[] ti : TITANS) eq(Revisions.lookup(ti[1], ti[0], "1.3.38").blobsSet, a.set, "the LIVE " + ti[0] + " row asks for this set");

@@ -13,10 +13,9 @@ import java.util.TreeSet;
 
 /**
  * lumen_blobs: the user's own MediaTek / XGIMI files a public Lumen image binds at boot (release/ota/image/lumen_blobs.sh).
- * The computer installer pulls them from the running stock with adb (installer/lumen-install.sh cmd_blobs); here the
- * stock system is not running, so they are read from the STOCK slot's partitions, mounted read-only, and every file
+ * The stock system is not running here, so they are read from the STOCK slot's partitions, mounted read-only, and every file
  * must match the sha256 of the allow-list the running image itself checks at boot (/system/etc/lumen/blobs_allow.txt).
- * The partition is a ustar archive (MANIFEST + the files) padded with zeros, like the installer's.
+ * The partition is a ustar archive (MANIFEST + the files) padded with zeros.
  */
 public final class Blobs {
     private Blobs() {}

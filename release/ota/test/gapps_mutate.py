@@ -18,8 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GSI = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 SCRIPT = "release/ota/image/lumen_gapps_addon.sh"
 FILES = ["release/ota/image", "release/ota/test/gapps.sh", "release/ota/test/stubs", "release/ota/test/gapps_fixture.py",
-         "release/ota/gapps_allow.py", "tools/lumen/nogms_remove.txt", "installer/lib/gapps_fill.sh",
-         "installer/lib/gapps_allow.txt", "release/ota/test/gapps_heads"]
+         "release/ota/gapps_allow.py", "tools/lumen/nogms_remove.txt", "release/ota/test/gapps_heads"]
 
 # (what it breaks, text in lumen_gapps_addon.sh, replacement, case prefixes that must fail)
 MUTANTS = [

@@ -8,7 +8,7 @@ Each mutant edits a hard-linked scratch copy of the tree (the edited file is a n
 written) and runs, under one shell: tools/devices/test/blobs_trial_test.sh (the trial-run path), release/ota/test/blobs.sh
 (the Z9X settings and partition path), devices/g0111/test/x50_blobs_test.sh (the X50 family, its trial-run path with
 lpdump / dmctl) and tools/devices/test/blobs_parity.py --shells sh (every model's installed path against the golden of
-the readers before the move), and tools/devices/test/installer_x50_blobs.sh (the X50 installer's 16 MiB partition through the reader). A mutant is killed
+the readers before the move). A mutant is killed
 when one of them fails. Exit 0 only when the unchanged copy is green
 and every mutant is killed. Equivalent mutants are listed with the reason and not run.
 """
@@ -28,8 +28,7 @@ R = "release/ota/image/lumen_blobs.sh"
 Z9X_PROP = re.search(r"^model_prop=(\S+)$", open(os.path.join(G, "release/ota/image/blobs.conf"), encoding="utf-8").read(),
                      re.M).group(1)
 TESTS = [["sh", "tools/devices/test/blobs_trial_test.sh"], ["sh", "release/ota/test/blobs.sh"],
-         ["sh", "devices/g0111/test/x50_blobs_test.sh"], ["python3", "tools/devices/test/blobs_parity.py", "--shells", "sh"],
-         ["bash", "tools/devices/test/installer_x50_blobs.sh"]]
+         ["sh", "devices/g0111/test/x50_blobs_test.sh"], ["python3", "tools/devices/test/blobs_parity.py", "--shells", "sh"]]
 FROM = '[ "${_fr%%:*}" = "$_ch" ] && { _sc=${_fr#*:}; break; }'
 BINDOK = '0:/vendor/etc/*|0:/apex/com.android.vndk.v*/lib/*|0:/apex/com.android.vndk.v*/lib64/*) ;;'
 

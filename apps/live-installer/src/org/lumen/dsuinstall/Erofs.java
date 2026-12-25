@@ -15,7 +15,7 @@ import java.util.TreeMap;
 
 /**
  * A minimal erofs writer for the Google services add-on partition (lumen_gapps_addon_t): no compression, compact inodes,
- * FLAT_PLAIN data (the "plain" profile of devices/goat_elegant/image/gapps_images.txt: -E noinline_data, --all-root,
+ * FLAT_PLAIN data (as mkfs.erofs writes it with -E noinline_data, --all-root,
  * fixed time 1230768000, zero UUID, label lumen_gapps), every inode labelled u:object_r:system_file:s0 by an inline
  * security.selinux xattr. The image's lumen_gapps_addon.sh mounts it read-only with context=system_file and checks MANIFEST
  * plus every listed file against /system/etc/lumen/gapps_allow.txt (names, sizes, nothing else in it).

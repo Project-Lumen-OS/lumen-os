@@ -163,7 +163,7 @@ So the choice never picks another system image (`Google.java`):
   a fresh link up to 5 times in a row without new bytes; a file of another size refused, sha256, marker). The check (`sys.lumen.dsu.google=on`, set by
   the app before the request) checks that file again (`Google.checkZip`: size and sha256 of the `zip=` line), builds
   the add-on image in the DSU's /data (`Erofs.java`: plain erofs, compact inodes, every inode labelled
-  system_file, MANIFEST in the format of `installer/lib/gapps_fill.sh`, every file streamed from the zip and checked
+  system_file, MANIFEST as `lumen_gapps_addon.sh` compares it, every file streamed from the zip and checked
   by sha256 and size against the allow-list; the layout depends only on the list, so the size is planned before the
   zip is read) and plans `lumen_gapps_addon_t` as one more fresh partition (group `default`, as fastbootd creates it on a
   computer install). A Lumen source slot's own add-on is replaced, never doubled.
@@ -290,8 +290,6 @@ latch closed: no menu, no boot handshake; and the 6.17.12 audio policy source 93
 - A change goes into `[release]` of the model, then `modelTables` writes the row. `DsuTests.revisions()` plays every model code
   x {6.16.24, 6.17.12, other, unknown} through with the verdict of its row: published gate, dry run, real install or refusal
   with nothing written. The rules of the lookup are in `test/java` (`./gradlew :live-installer:check`).
-- The computer installer has its own list (`hb.MODELS_OK` in `installer/lib/devices.conf`), because it is one download without
-  the rest of the tree. `installer_ps1_parity.py` holds it to `[release]`.
 
 ### 4.1 X50 (G0111): facts from the full dump (2026-11-08)
 Real bytes used by the host tests (never committed): the super head (first MiB = the earlier `x50_super_head.bin`,

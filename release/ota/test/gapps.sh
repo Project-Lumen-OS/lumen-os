@@ -1,8 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Host tests of the Google services add-on of Lumen OS without Google: release/ota/image/lumen_gapps_addon.sh (checks
-# and overlays the user's lumen_gapps_addon<slot> at post-fs-data, or 'check' for the installer) together with
-# installer/lib/gapps_fill.sh (fills the partition on the projector), and the allow-list
+# and overlays the user's lumen_gapps_addon<slot> at post-fs-data, or 'check' for the installer) and the allow-list
 # release/ota/image/gapps_allow.txt. POSIX sh, no projector, no Google file:
 #   sh release/ota/test/gapps.sh          every case under sh, dash and ksh (the ones installed)
 #   sh release/ota/test/gapps.sh bad_     only the cases whose name starts with this
@@ -10,7 +9,7 @@
 # gapps_fixture.py makes a fake MindTheGapps zip (the real member paths, made-up contents) and its test
 # allow-list by the real rules (release/ota/gapps_allow.py). Every case gets a fake root (Z9X_ROOT): the image's
 # pieces (test allow-list, the real sysconfig layer, the overlay targets), the partition as a directory
-# dev/block/mapper/lumen_gapps_addon_b filled by the real gapps_fill.sh from the fake zip (a round trip), metadata/ for
+# dev/block/mapper/lumen_gapps_addon_b filled from the fake zip (gapps_fixture.py fill), metadata/ for
 # the rescue counter and the marker, proc/uptime as a fake clock (it stands still unless a case makes a command
 # 'slow': then each call of it moves the clock on). stubs/ stand in for getprop, setprop, log, timeout, mount
 # (ext4 = copy of the partition directory; erofs the same, for a partition the case marks as erofs with the file
@@ -23,7 +22,6 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 IMG=$(cd "$HERE/../image" && pwd)
 GSI=$(cd "$HERE/../../.." && pwd)
-FILL=$GSI/installer/lib/gapps_fill.sh
 ONLY=${1-}
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/z9x_gapps_test.XXXXXX") || exit 1
 WORK=$(cd "$WORK" && pwd)
@@ -37,6 +35,7 @@ PASS=0; FAIL=0; CASE=; CFAIL=0; SHN=-
 python3 "$HERE/gapps_fixture.py" make "$IMG/gapps_allow.txt" "$WORK/fx" || exit 1
 ALLOW=$WORK/fx/allow.txt
 ZIP=$(ls "$WORK/fx/zip/"*.zip)
+python3 "$HERE/gapps_fixture.py" fill "$ALLOW" "$ZIP" "$WORK/filled" || exit 1
 ZSHA=$(sha256sum "$ZIP" | cut -d' ' -f1)
 NFILES=$(awk '$1 !~ /^#/ && $1 !~ /^zip=/ && NF == 3' "$ALLOW" | wc -l | tr -d ' ')
 SC=/system/etc/sysconfig; PR=/system/product; SEP=/system/system_ext/priv-app; SEE=/system/system_ext/etc/permissions
@@ -44,20 +43,17 @@ SA=/system/app; SEPM=/system/etc/permissions
 BID=lumen-1.0.1-20261009fnp
 
 fail() { echo "  FAIL [$CASE/$SHN] $*"; CFAIL=1; }
-begin() {  # case name: slot B, Lumen OS without Google, the partition filled by gapps_fill.sh
+begin() {  # case name: slot B, Lumen OS without Google, the partition filled
   CASE=$1; CFAIL=0
   T=$WORK/$SHN/$1; R=$T/root
   mkdir -p "$R/system/etc/lumen/gapps/sysconfig" "$R/dev/block/mapper/lumen_gapps_addon_b/lost+found" "$R/mnt" "$R/metadata" \
-    "$R/data/local/tmp/lumen-gapps" "$R$SC" "$R$PR/etc" "$R$SEP" "$R$SEE" "$R$SA" "$R$SEPM" "$R/proc" "$T/bin"
+    "$R$SC" "$R$PR/etc" "$R$SEP" "$R$SEE" "$R$SA" "$R$SEPM" "$R/proc" "$T/bin"
   echo "9.95 3.20" > "$R/proc/uptime"
   cp "$ALLOW" "$R/system/etc/lumen/gapps_allow.txt"
   cp "$IMG/lumen_gapps_addon.sh" "$R/system/etc/lumen/lumen_gapps_addon.sh"
   cp "$IMG/lumen-gapps-addon-sysconfig.xml" "$R/system/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml"
-  cp "$ZIP" "$R/data/local/tmp/lumen-gapps/gapps.zip"
   printf '%s\n' ro.boot.slot_suffix=_b ro.lumen.gms=0 ro.lumen.build_id=$BID > "$T/props"
-  env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" $SH "$FILL" fill "$ZSHA" > "$T/fill.out" 2>&1 \
-    || { fail "gapps_fill.sh: $(cat "$T/fill.out")"; }
-  grep -qx "OK fill $NFILES files" "$T/fill.out" || fail "gapps_fill.sh said: $(cat "$T/fill.out")"
+  cp -R "$WORK/filled/." "$R/dev/block/mapper/lumen_gapps_addon_b/"
   : > "$T/setprop.log"; : > "$T/logcat"; : > "$T/out"; : > "$T/mount.log"; : > "$T/umount.log"; : > "$T/mounts"
   : > "$T/blockdev.log"
 }
@@ -693,11 +689,9 @@ cases() {
   fi
 }
 
-# the image's allow-list and the installer's are one file; its rules (release/ota/gapps_allow.py); the fill
-# script writes nothing in its 'pre' step and refuses an unknown zip or a used partition
+# the rules of the allow-list (release/ota/gapps_allow.py)
 if [ -z "$ONLY" ] || [ "$ONLY" = allowlist ]; then
   CASE=allowlist; CFAIL=0
-  cmp -s "$IMG/gapps_allow.txt" "$GSI/installer/lib/gapps_allow.txt" || fail "installer/lib/gapps_allow.txt differs from release/ota/image/gapps_allow.txt"
   set --
   for z in "$GSI"/lineage/gapps/MindTheGapps-*-arm64-ATV-*.zip; do [ -f "$z" ] && set -- "$@" "$z"; done
   python3 "$GSI/release/ota/gapps_allow.py" check "$IMG/gapps_allow.txt" "$@" > "$WORK/allow.out" 2>&1 || fail "$(cat "$WORK/allow.out")"
@@ -732,28 +726,6 @@ assert not errs(text), errs(text)
 print("negative rules ok")
 PY
   if [ "$CFAIL" = 0 ]; then PASS=$((PASS + 1)); echo "ok   - allowlist"; else FAIL=$((FAIL + 1)); echo "FAIL - allowlist"; fi
-fi
-if [ -z "$ONLY" ] || [ "$ONLY" = fill ]; then
-  SHN=sh; CASE=fill_pre; CFAIL=0; SH=sh
-  begin fill_pre
-  rm -rf "$(part)"; mkdir -p "$(part)/lost+found"
-  o=$(env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" sh "$FILL" pre "$ZSHA" 1000 2>&1); [ "$o" = "OK pre $NFILES files" ] || fail "pre: $o"
-  [ ! -s "$T/mount.log" ] && [ "$(ls -A "$(part)")" = lost+found ] || fail "pre wrote something"
-  OTHER=$(sha256sum "$WORK/fx/other/"*.zip | cut -d' ' -f1)
-  o=$(env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" sh "$FILL" pre "$OTHER" 1000 2>&1)
-  [ "$o" = "FAIL this zip is not in the projector's gapps_allow.txt" ] || fail "unknown zip: $o"
-  cp "$WORK/fx/other/"*.zip "$R/data/local/tmp/lumen-gapps/gapps.zip"
-  o=$(env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" sh "$FILL" fill "$ZSHA" 2>&1)
-  case "$o" in "FAIL the zip on the projector has sha256 '$OTHER'") ;; *) fail "fill with another zip: $o" ;; esac
-  [ ! -s "$T/mount.log" ] || fail "fill mounted although the zip is wrong"
-  cp "$ZIP" "$R/data/local/tmp/lumen-gapps/gapps.zip"; echo stale > "$(part)/stale"
-  o=$(env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" sh "$FILL" fill "$ZSHA" 2>&1)
-  [ "$o" = "FAIL lumen_gapps_addon_b is not empty (it must be formatted first)" ] || fail "fill of a used partition: $o"
-  [ ! -s "$T/mounts" ] || fail "left mounted: $(cat "$T/mounts")"
-  printf '%s\n' ro.boot.slot_suffix=_b > "$T/props"
-  o=$(env Z9X_ROOT="$R" Z9X_T="$T" PATH="$BIN:$PATH" sh "$FILL" pre "$ZSHA" 1000 2>&1)
-  [ "$o" = "FAIL not Lumen OS without Google" ] || fail "Google edition: $o"
-  if [ "$CFAIL" = 0 ]; then PASS=$((PASS + 1)); echo "ok   - fill_pre"; else FAIL=$((FAIL + 1)); echo "FAIL - fill_pre"; fi
 fi
 
 for SH in ${GAPPS_SHELLS:-sh dash ksh}; do   # GAPPS_SHELLS: fewer shells (gapps_mutate.py runs sh only)

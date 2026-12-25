@@ -87,7 +87,7 @@ public final class Google {
 
     static boolean sha(String s) { return s != null && s.matches("[0-9a-f]{64}"); }
 
-    /** The zip= blocks of gapps_allow.txt (format of installer/lib/gapps_fill.sh and lumen_gapps_addon.sh). */
+    /** The zip= blocks of gapps_allow.txt (the format is in release/ota/gapps_allow.py, and lumen_gapps_addon.sh reads it). */
     public static List<Zip> parseAllow(String text) throws IOException {
         List<Zip> out = new ArrayList<>();
         Zip cur = null;
@@ -222,7 +222,7 @@ public final class Google {
         return null;
     }
 
-    /** The MANIFEST of the partition, as installer/lib/gapps_fill.sh writes it (lumen_gapps_addon.sh compares its lines). */
+    /** The MANIFEST of the partition, whose lines lumen_gapps_addon.sh compares. */
     public static byte[] manifest(Zip z) {
         StringBuilder b = new StringBuilder();
         b.append("# Lumen OS: Google services add-on (install from a trial). lumen_gapps_addon.sh checks it at every start\n");

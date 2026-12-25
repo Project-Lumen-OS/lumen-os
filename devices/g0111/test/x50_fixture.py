@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""x50_fixture.py: fake X50 lumen_blobs files for the host tests (devices/g0111/test/x50_blobs_test.sh,
-tools/devices/test/installer_x50_blobs.sh). A thin wrapper of release/ota/test/blobs_fixture.py (unchanged, a Z9X
+"""x50_fixture.py: fake X50 lumen_blobs files for the host tests (devices/g0111/test/x50_blobs_test.sh).
+A thin wrapper of release/ota/test/blobs_fixture.py (unchanged, a Z9X
 gate input) with the X50 partition size, 16 MiB. Never reads or writes a real MediaTek / XGIMI file: every file is
 made-up text, and the test allow-list keeps the real one's structure (paths, sources, bind= / from= / label= /
 mode= / need= options) with the fake files' hashes.

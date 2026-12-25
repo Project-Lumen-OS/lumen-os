@@ -12,7 +12,7 @@
 #   4. the image's lumen_gapps_addon.sh 'check' on the unpacked image says "ok: N files of NAME (erofs)" and a boot run sets
 #      sys.lumen.gapps_addon=ok, sys.lumen.gapps_addon.fs=erofs and the shared signal sys.lumen.gapps=mounted:6, mounted with
 #      context=system_file.
-# erofs-utils: installer/tools/erofs-utils/<os> of this tree or of the main checkout (LF_EROFS_UTILS=DIR), else PATH.
+# erofs-utils: LF_EROFS_UTILS=DIR, else PATH.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 GSI=$(cd "$HERE/../../.." && pwd)
@@ -22,11 +22,7 @@ IMGDIR=$GSI/release/ota/image
 W=$(mktemp -d "${TMPDIR:-/tmp}/dsu_gapps.XXXXXX") && W=$(cd "$W" && pwd) || exit 1
 trap 'chmod -R u+w "$W" 2>/dev/null; rm -rf "$W"' EXIT
 PASS=0; FAIL=0; CFAIL=0; CASE=
-case "$(uname -s)" in Darwin) EP=darwin ;; *) case "$(uname -m)" in x86_64|amd64) EP=linux-x86_64 ;; *) EP=linux-aarch64 ;; esac ;; esac
 EU=${LF_EROFS_UTILS:-}
-if [ -z "$EU" ]; then
-  for c in "$GSI/installer/tools/erofs-utils/$EP" "$GSI/../gsi/installer/tools/erofs-utils/$EP"; do [ -x "$c/fsck.erofs" ] && { EU=$c; break; }; done
-fi
 if [ -z "$EU" ] && command -v fsck.erofs >/dev/null 2>&1; then EU=$(dirname "$(command -v fsck.erofs)"); fi
 [ -n "$EU" ] && [ -x "$EU/fsck.erofs" ] && [ -x "$EU/dump.erofs" ] || { echo "skip (no erofs-utils: set LF_EROFS_UTILS)"; exit 0; }
 mkdir -p "$W/stubs"
