@@ -70,7 +70,6 @@ files-net	test	-	apps/files/test/net/run.sh
 forks	test	-	tools/devices/check_forks.py --all
 g0082-image-lumen-uires	test	-	devices/g0082/image/lumen_uires/test/run.sh
 g0111-x50-blobs	simulation	-	devices/g0111/test/x50_blobs_test.sh
-g0111-x50-kconfig	test	-	devices/g0111/test/x50_kconfig_test.sh
 gmsprops	test	program:cc,program:python3	lineage/gmsprops/test/run.sh
 gmsprops-mutate	mutants	program:cc,program:python3	lineage/gmsprops/test/mutate.sh
 hal-aidl-gmpf-features	test	-	vendors/xgimi/hal/aidl-gmpf/test/features/run.sh

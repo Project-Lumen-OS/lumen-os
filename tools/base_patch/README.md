@@ -190,52 +190,6 @@ AOSP test platform key, emulator only): a key walk with an assertion after every
 Share an image, the framework resolver) fails on the base (no app takes focus) and on the fix without the off-row part
 (the focus vanishes at the end of the first row) and passes in en, ru and ar with the fix.
 
-## services.jar (`services.py`, `framework.tsv`)
-
-The same idea for the framework: `services_hdmi` is the HDMI service of LineageOS 21 with the patches of
-`lineage/patches/hdmi/` in name order: 0001 the stock XGIMI eARC link, 0002 the stock rule for which `<Standby>` puts the
-projector to sleep (any device's; `ro.lumen.cec.standby_rule=active_seen` on the Z9X image: the Z9X 6.15.62 rule), 0003
-no `<Set Audio Volume Level>` from the projector (as stock; with the images' DeviceConfig flag of
-`platform/image/lumen_device_config.rc` the TV adopts no absolute volume on ARC at all). A soong rebuild of services.jar is never byte-reproducible (protologtool names a `ProtoLogImpl_<random>` class
-in every build, and the jar is R8-shrunk), so `services.py build BASE` (in Docker) swaps the patched classes
-into the base jar instead and pins every result per base in `framework.tsv` (z9x: Z9X, X50 family, TITAN, RS 20;
-p6: HB, Play 6; rs30: RS30 lines, MIRA). Proofs in one run: the base build's own soong dexpreopt command
-(`services_dexpreopt.sh`, read from the RS30 base build's ninja file; OUT_DIR `out` for the Z9X base, `/out` for the
-others, because the app image records the class loader jar's host path) gives the shipped .prof, .bprof, odex, vdex and
-art byte for byte on the shipped jar; the LineageOS 21 sources (`services_hdmi/lineage21`, javac of the tree's JDK 17)
-have the methods, references and strings of the shipped classes (`src_cmp.py`); every other class of the dex is
-unchanged (dexdump, call sites written out), the other dex files are byte equal, `JarLink.java` finds no dangling
-reference into the jar and every new platform reference resolves in the headers. `framework.tsv` pins the six files.
-
-```
-JAVAC=~/rs30-base/src/prebuilts/jdk/jdk17/linux-x86/bin/javac python3 tools/base_patch/services.py build z9x \
-  --sys SYSTEM_ROOT --hostout BASE_OUT/host/linux-x86 --boot BASE_OUT/soong/dexpreopt_arm64 \
-  --profiles ~/rs30-base/src/frameworks/base/services
-python3 tools/base_patch/services.py check z9x build/base_patch/services/z9x
-```
-
-## service-wifi.jar odex and vdex (`wifi_dexpreopt.sh`)
-
-The arm64 images swap the base's Wi-Fi APEX for one with the patched `service-wifi.jar` (docs/casting/WIFI_P2P_HAL.md).
-Its dexpreopt files must come along: odrefresh accepts system server artifacts on /system by their presence, and when
-one is missing odsign keeps `odsign.key.done` unset until odrefresh has compiled the jar, while init's post-fs-data
-waits for that key. On empty data (a fresh install, a new Lumen OS Live) early-boot, where the vendor loads
-`pwm-mt5896.ko`, then came after gmpf_main's 12 s wait for pwmchip8 and the Z9X restarted itself.
-`wifi_dexpreopt.sh` is the base build's soong command for the jar (LineageOS 21 ninja, module service-wifi), run on
-a computer with the Z9X base build's host tools and boot image:
-
-```
-bash tools/base_patch/wifi_dexpreopt.sh ~/lumen-builder-backup/lineage-out/host/linux-x86 \
-  ~/lumen-builder-backup/lineage-out/soong/dexpreopt_arm64 IN JAR OUT
-```
-
-IN holds the class loader jars (three from system/framework, the APEXes of the other ten). Proof (2026-11-28): the base
-jar d7118f07 with the Z9X 1.0.9 base's own jars gives the shipped odex 064178eb and vdex 42e21396 byte for byte, twice.
-The image files: the patched jar 5be60c45 with the image's services.jar 0ece6e8a (framework.tsv z9x, patches 0001 to
-0003) give odex b2f10892 and vdex 683a088c (the vdex holds the patched classes.dex checksum, the odex the image's services.jar checksum), staged
-from `build/wifi_apex/arm64/`. No image may lose a file below
-framework/oat (tools/devices/test/image_plan_test.py).
-
 ## packageinstaller_icon
 
 Installing an APK from Files stopped the package installer before its dialog (X50 Ultra 1.0.10-beta34 Live, a user report,

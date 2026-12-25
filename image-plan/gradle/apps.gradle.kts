@@ -102,7 +102,7 @@ tasks.register<BaseFixes>("baseFixes") {
     dependsOn("basePackages")
     val tools = layout.projectDirectory.dir("../tools/base_patch")
     packages.set(layout.buildDirectory.dir("images/base-packages"))
-    programs.from(fileTree(tools) { include("base_patch.py", "axml.py", "DexSwap.java", "patches.tsv", "tools.tsv", "*/**"); exclude("test/**", "services_hdmi/**", "**/__pycache__/**") })
+    programs.from(fileTree(tools) { include("base_patch.py", "axml.py", "DexSwap.java", "patches.tsv", "tools.tsv", "*/**"); exclude("test/**", "**/__pycache__/**") })
     program.set(tools.file("base_patch.py"))
     headers.set(named("frameworkHeaders") ?: stored("framework-headers.jar"))
     for (name in listOf("smali-dexlib2-3.0.10.jar", "guava-31.1-android.jar")) stored(name).let { libraries.from(it); names.put(name, it.path) }

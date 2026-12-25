@@ -16,4 +16,3 @@ hal_codes = 'devices/g0111/research/aidl_codes.tsv'
 # What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
 base_pin = 'lineage/bases/arm64/base.sha256'
 stage_dir = 'build/{codename}/stage'
-framework = ''

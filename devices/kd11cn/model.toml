@@ -59,7 +59,6 @@ host = 'build-host'
 codename = { fact = 'codename' }
 remote_dir = 'kd11cn-out'
 tag = 'kd11cn-{v}-pub'
-framework = ''
 
 [catalog]
 # Lumen OS Live app catalog (tools/devices/installer_catalog.py): where the Lumen OS Live builds of this projector are

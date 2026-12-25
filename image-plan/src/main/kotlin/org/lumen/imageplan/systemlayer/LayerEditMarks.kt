@@ -13,10 +13,10 @@ import java.util.zip.ZipFile
 internal object LayerEditMarks {
     /** One replaced file: the name of the set, where it lies, and the texts. */
     internal enum class Patch(val word: String, val path: String, val texts: List<String>) {
-        /** lineage/patches/hdmi 0001 to 0003, in the place of the services.jar of tools/base_patch. */
+        /** lineage/patches/hdmi 0001 to 0003. */
         SERVICES("p6", "framework/services.jar", listOf("HdmiVendorEarc", "sys.lumen.vendor_earc_glue", "don't disconnect ARC while eARC mode",
             "ro.lumen.cec.standby_rule", "adjust-only absolute volume")),
-        /** lineage/patches/sf 0001, in the place of a binary of its own. */
+        /** lineage/patches/sf 0001. */
         KEYSTONE("surfaceflinger", "bin/surfaceflinger", listOf("Lumen keystone %s: lt %d:%d", "Lumen keystone: no %dx MSAA output surface", "vendor.mstar.trapezoid.trigger.osd.offset")),
     }
 

@@ -7,8 +7,7 @@ service (all families: Z9X, HB, RS 20, X50 line). See the patch header for the r
 framework of each model decides it (LineageOS 21 obeys only the current active source, so a voice speaker's "turn off"
 on Home or on another input was dropped). Every family: any device's `<Standby>`; the Z9X image sets
 `ro.lumen.cec.standby_rule=active_seen` (devices/g0082/image/build_prop_v1.txt) for the Z9X 6.15.62 rule: any device until another
-device sent `<Active Source>` since the last standby, then only the active source. Evidence in the patch header; built
-into services.jar with 0001 (`services.py` applies every `0*.patch` in name order).
+device sent `<Active Source>` since the last standby, then only the active source. Evidence in the patch header.
 
 `0003-hdmi-no-set-audio-volume-level.patch`: the projector never sends `<Set Audio Volume Level>` (0x73), as no stock
 XGIMI framework does (their AudioService has no full volume devices, so absolute volume never starts on ARC or eARC).
@@ -28,11 +27,8 @@ from `AudioService.adjustStreamVolume` (a TV with System Audio on and an output 
 `AudioService.mFullVolumeDevices` (code, no resource or setting does it); the flag is the data that gives that result on
 the LineageOS framework without a base rebuild. 0003 stays the half that makes the flag enough.
 
-- Status: built into every image as the services.jar fix `services_hdmi` of `tools/base_patch` (README "services.jar":
-  the patched classes swapped into each base's services.jar, odex, vdex, app image and profiles made with the base
-  build's own soong dexpreopt command, pinned per base in `tools/base_patch/framework.tsv`). A soong rebuild of
-  services.jar is not reproducible (protologtool names a ProtoLogImpl_<random> class every build), so the base jar
-  keeps every other class byte for byte. Proven on an HDMI-CEC harness before it went into the images.
+- Status: in the list of patches of every base (`lineage/bases/sets.toml`), and the recorded bases have them. Proven on an
+  HDMI-CEC harness before they went into the images.
 - `RequestArcInitiationAction.ANSWER_TIMEOUT_MS` = `HdmiConfig.TIMEOUT_MS`, 2000 ms started before the request is
   sent: the stock XGIMI value (the stock services.jar of G0082, G0148 6.17.12 and X50 v1.3.38). Harness
   scenario `21_slow_bar_arc_timeout` shows what 6000 would change (a soundbar answering after 5.4 s keeps ARC).

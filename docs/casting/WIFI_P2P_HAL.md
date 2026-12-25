@@ -37,19 +37,9 @@ lineage/patches/wifi/check.sh` (applies to the pinned source).
 
 ## Build and delivery
 
-- `service-wifi.jar` is built from the pinned tree (the LineageOS source mounted read-only in the `lineage-builder`
-  container, the patched p2p directory mounted over it, an own out dir, product gsi_tv_arm64). The unpatched control build must give the base's `classes.dex` (sha256 48c28a60...), which both bases
-  (Z9X 1.0.9 arm64 and the 32-bit HB/Play 6 base) carry.
-- The APEX: the base's original `com.android.wifi.capex` (sha256 80a4410e..., from the Z9X 1.0.9 base tar) through
-  `tools/sign/apex_sign.py run ... --swap system/apex/com.android.wifi.capex:javalib/service-wifi.jar=JAR@d7118f07...`:
-  the same re-signing as every Z9X APEX (Lumen `com.android.wifi` keys, payload rebuilt with
-  apexer on the build host, compressed again). Without `--swap` that run reproduces the shipped 1.0.9 capex byte for byte
-  (eea71051..., 2026-11-23).
-- The image: the capex replaces `system/apex/com.android.wifi.capex` (owner, mode, label as the base's) and the jar's
-  `.odex` and `.vdex` in `system/framework/oat/arm64` replace the base's, made by the base build's dexpreopt command
-  (`tools/base_patch/wifi_dexpreopt.sh`). Until 2026-11-28 the recipes deleted them: every first start on empty data
-  then compiled the jar before early-boot and the Z9X vendor PWM watchdog restarted it. One file serves the arm64 base: Z9X, X50 Ultra, X50 Ultra Max, TITAN H0061 to H0063. RS30 (32-bit base,
-  AOSP module test keys) needs its own build of the same jar into its own capex.
+The patch is in the list of every base (`lineage/bases/sets.toml`), so the Android build of a base makes the Wi-Fi module and its compiled
+code with it, see [BASE.md](../BASE.md). Of the recorded bases `arm64` was built with it: Z9X, RS 20, X50, TITAN and KD11CN have the fix.
+The two recorded 32-bit bases are older and lack it. For RS30, MIRA, AURA and the Dangbei S9 it comes with their next base, HB and Play 6 do not need it.
 
 ## Live check (X50 Ultra)
 
@@ -70,4 +60,3 @@ needs a person at the unit (TEST_PLAN_RU.md).
 - X50 image check: the published X50 Ultra 1.0.10-beta13 image with only the recipe's edit (the capex replaced, the
   two dexpreopt files gone) passes the new `verify_tree_x50.py` (removed 61, changed 66), the unedited image is
   refused by it (the base capex, the oat files still there) and passes the old one.
-- RS30 (G0155, G0170): not shipped, its 32-bit base needs its own capex.

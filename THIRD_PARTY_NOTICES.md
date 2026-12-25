@@ -40,7 +40,6 @@ finds these files and checks that none of them carries the Lumen licence.
   - `lineage/patches/wifi/` (1)
   - `tools/base_patch/intentresolver_focus/` (1)
   - `tools/base_patch/packageinstaller_icon/` (1)
-  - `tools/base_patch/services_hdmi/` (2)
   - `tools/base_patch/test/` (26)
   - `tools/base_patch/tvsettings_a2dp/` (2)
   - `tools/base_patch/tvsettings_about/` (29)
