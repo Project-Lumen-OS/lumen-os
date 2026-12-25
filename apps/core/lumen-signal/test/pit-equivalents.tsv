@@ -18,4 +18,4 @@ OkHold	shown	64	35	replaced return value with null for org/lumen/signal/OkHold::
 SignalFormat	aspectOf	47	4	changed conditional boundary	w == 0 gives r == 0 (or NaN rounded to 0 when h == 0 too): no RATIOS row, null either way
 SignalFormat	aspectOf	47	6	changed conditional boundary	h == 0 gives w * 1000.0 / 0 == +Infinity, Math.round to Long.MAX_VALUE, cast to int -1: no RATIOS row, null either way
 SignalFormat	hdrKey	74	39	changed conditional boundary	type 0 is the HDR_SDR case above and never reaches default
-SignalItems	parse	19	11	replaced return value with Collections.emptySet for org/lumen/signal/SignalItems::parse	an empty set either way; the only caller (SignalItems.shown via SignalPanel) only reads it
+SignalItems	parse	41	11	replaced return value with Collections.emptySet for org/lumen/signal/SignalItems::parse	an empty set either way; the only caller (SignalItems.shown via SignalPanel) only reads it
