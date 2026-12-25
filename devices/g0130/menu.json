@@ -2,7 +2,7 @@
   "include": "vendors/xgimi/lines/hb/hb.menu.json",
   "device": "goat_elegant",
   "model": "G0130",
-  "note": "Z9X HB (goat_elegant): rows of the stock G0130 tree settings_tree_product_dapengse, HAL codes in devices/goat_elegant/research/allowed.tsv, facts in lumen-work/core-menu/HB_FEATURES.md. Eye protection is one switch (more_eye, type 2: no follow / be-at-ease node in the HB tree). One codename serves G0130 and G0148: the adapter drops boost and picture.color_temp (Standard 0 / Movie 16) at runtime on G0148 and on an unknown model (AidlFeatures.modelOff). picture.anti_rbe is the G0148 tree's own row (dapengfhm picture_anti_rbe): the adapter shows it on G0148 only. Stock rows not ported yet, so not named: picture rotation, digital zoom, equalizer, fit to my screen size (AidlFeatures PENDING). Stock hint pictures: picture mode, rear projection, fit to screen; the AK one (tips_one_key_correction_diana) waits for a module picture (pending).",
+  "note": "Z9X HB (goat_elegant): rows of the stock G0130 tree settings_tree_product_dapengse, HAL codes in devices/goat_elegant/research/allowed.tsv, facts in lumen-work/core-menu/HB_FEATURES.md. Eye protection is one switch (more_eye, type 2: no follow / be-at-ease node in the HB tree). One codename serves G0130 and G0148: the adapter drops boost and picture.color_temp (Standard 0 / Movie 16) at runtime on G0148 and on an unknown model (AidlFeatures.modelOff). picture.anti_rbe is the G0148 tree's own row (dapengfhm picture_anti_rbe): the adapter shows it on G0148 only. Not ported yet: fit to my screen size (AidlFeatures PENDING). Stock hint pictures: picture mode, rear projection, fit to screen; the AK one (tips_one_key_correction_diana) waits for a module picture (pending).",
   "features": {
     "boost": {"level": 11, "summary": "brighter"},
     "picture.mode": {"options": ["ai", "standard", "sport", "color_accuracy", "hdr_vivid", "performance"], "support": {"color_accuracy": ["sdr", "hdr", "hdr10"], "hdr_vivid": ["hdr_vivid"]}},
@@ -13,13 +13,8 @@
   },
   "after": {"picture.mode": "settings.colour_vision", "picture.color_temp": "picture.mode"},
   "off": {
-    "keystone.rotation": {"state": "adapter", "why": "the stock tree has it (picture_screen_rotation): off until its calls are checked on a unit of this HAL"},
     "keystone.realtime": "the stock trees have keystone after a move instead (displacement_autoKeystone_v5, the row keystone.on_move)",
-    "picture.ai_contrast": "AidlStock has no PICTURE_AI_CONTRAST: not on this model's stock tree or hardware (kept off as before)",
-    "picture.super_res": "AidlStock has no PICTURE_SUPER_RES: not on this model's stock tree or hardware (kept off as before)",
-    "sound.enhancement": {"state": "unread", "why": "AidlStock has no SOUND_ENHANCEMENT: check the stock tree"},
-    "sound.eq": "HB stock tree has no equalizer row (kept off as before)",
-    "sound.leveling": "AidlStock has no SOUND_LEVELING: not on this model's stock tree or hardware (kept off as before)"
+    "sound.enhancement": {"state": "adapter", "why": "only the G0118 has it (sound_effects_harman in the tree dapenghm): no code for that choice, and nobody has tried it"}
   },
   "sections": {
     "keystone": {

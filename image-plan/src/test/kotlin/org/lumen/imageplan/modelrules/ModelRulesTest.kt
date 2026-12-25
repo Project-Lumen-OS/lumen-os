@@ -54,6 +54,12 @@ private val profile = """
 private val menu = """{"features": {"mirroring": {}, "settings.casting": {}, "picture.mode": {"options": ["ai", "movie", "dv_bright", "dv_dark"]}, "picture.memc": {"options": ["off", "original"]}, "picture.anti_rbe": {}, "picture.keep_contrast": {},
     "picture.dynamic_contrast": {}, "picture.dv_screen.size": {}, "zoom": {}, "eye": {"options": ["off", "on"]}, "hdmi.edid": {"options": ["hdmi_1_4", "hdmi_2_0"]}}, "game_menu": {"enabled": true, "items": ["hfr"], "vrr_top_speed": true}}"""
 
+/** The menu of the second model with these [rows] more. It says of every other row of the first one why it is not there. */
+private fun second(vararg rows: String): Pair<String, String> {
+    val lacks = listOf("picture.mode", "picture.memc", "picture.anti_rbe", "picture.keep_contrast", "picture.dynamic_contrast", "picture.dv_screen.size", "zoom", "eye", "hdmi.edid") - rows.toSet()
+    return "$TWO/menu.json" to """{"features": {"mirroring": {}, "settings.casting": {}${rows.joinToString("") { ", \"$it\": {}" }}}, "off": {"${lacks.joinToString(" ")}": "nobody needs it"}}"""
+}
+
 private val facts = """
     # what somebody has read
     fact	fingerprint	V/Product_one/one:14/X/v1.0.1:user/keys	getprop
@@ -84,7 +90,7 @@ private val sound: Map<String, String> = mapOf(
     "$ONE/research/stock_v102.tsv" to "fact\tfingerprint\tV/Product_one/one:14/X/v1.0.2:user/keys\tgetprop\n",
     "$ONE/signal.tsv" to "item\tcall\nhdmi_format\tbridge ports=1:2,2:0\nimax\tx\ndv_mode\tx\nhgig\tx\n", "$ONE/signal.model.tsv" to "-hgig\tx\n",
     "$TWO/model.toml" to "[device]\nmodels = 'T0002'\nvendor = 'v'\nvendor_firmware = 'v2.0.1'\ninstall_flow = 'live'\napps = 'LumenMiracast LumenWifiP2pOverlay'\n[cast]\nairplay = '1'\nmiracast = '1'\n[release]\ndecision = 'LIVE'\n",
-    "$TWO/menu.json" to "{\"features\": {\"mirroring\": {}, \"settings.casting\": {}}}",
+    second(),
     "devices/_menu/stock_anti_rbe.tsv" to "# model code tree node key state evidence modes\no0001\tO0001\ta\tyes\ttrue\topen\tx\tno\nt0002\tT0002\tb\tyes\t-\topen\tx\tno\n",
     "devices/_menu/stock_pq_hold.tsv" to "O0001\tv1.0.1\tyes\tno\tno\tx\n", "devices/_menu/stock_nodes.tsv" to "picture.mode:ai\timage_ai\tx\nzoom\tzoom_and_move zoom_and_shift\tx\n",
     "vendors/v/remotes/remotes.tsv" to "id\tkind\tvid_pid\tstock\tlumen_kl\nrc\tble_remote\t000d:3841\tO0001,T0002\t1\nir\tir\t3697:0001\tO0001\t1\nold\tble_remote\t-\tO0001\t0\n",
@@ -187,7 +193,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
     "screen of a phone" to {
         named("t0002: [device] apps has no LumenWifiP2pOverlay", change = with("$TWO/model.toml", " LumenWifiP2pOverlay", ""))
         named("t0002: [cast] miracast is not '1'", change = with("$TWO/model.toml", "miracast = '1'", "miracast = '0'"))
-        named("t0002: the menu has no row settings.casting", change = with("$TWO/menu.json", "settings.casting", "settings.other"))
+        named("t0002: the menu has no row settings.casting", "the row settings.casting on t0002", change = with("$TWO/menu.json", ", \"settings.casting\": {}", ""))
     },
     "tables of the stock" to {
         val table = "devices/_menu/stock_anti_rbe.tsv"
@@ -199,8 +205,8 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("$table: there is no model gone", change = with(table, "t0002\t", "gone\tGONE\ta\tno\t-\topen\tx\tno\nt0002\t"))
         val hold = "devices/_menu/stock_pq_hold.tsv"
         named("the row picture.keep_contrast is there, and its stock has no such thing (stock_pq_hold.tsv)", change = with(hold, "\tyes\t", "\tunread\t"))
-        named("t0002: the row picture.keep_contrast is there, and the menu has none of picture.ai_contrast", change = with("$TWO/menu.json", "\"mirroring\": {}", "\"mirroring\": {}, \"picture.keep_contrast\": {}"))
-        named(change = with("$TWO/menu.json", "\"mirroring\": {}", "\"mirroring\": {}, \"picture.dynamic_black\": {}, \"picture.keep_contrast\": {}"))
+        named("t0002: the row picture.keep_contrast is there, and the menu has none of picture.ai_contrast", change = mapOf(second("picture.keep_contrast")))
+        named(change = mapOf(second("picture.dynamic_contrast", "picture.keep_contrast")))
         named("stock_pq_hold.tsv has no row for O0001", "stock_pq_hold.tsv: no model has the code O0009", change = with(hold, "O0001", "O0009"))
     },
     "profile against the stock" to {
@@ -216,7 +222,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
     },
     "menu against the stock" to {
         named("the choice of picture.mode is [ai, movie], and the stock says [ai, sport]", change = with(FACTS, "ai movie", "ai sport"))
-        named("the row picture.iris is there, and the settings of its stock have no such node", change = with("$ONE/menu.json", "\"zoom\": {}", "\"zoom\": {}, \"picture.iris\": {}"))
+        named("the row picture.iris is there, and the settings of its stock have no such node", "the row picture.iris on t0002", change = with("$ONE/menu.json", "\"zoom\": {}", "\"zoom\": {}, \"picture.iris\": {}"))
         named("the row zoom is there, and its stock has no such thing (support_optical_zoom)", change = with(FACTS, "support_optical_zoom\ttrue", "support_optical_zoom\tfalse"))
         named("the row eye.elder_color is missing, and its stock has it", change = with(FACTS, "feature\tsupport_hfr", "feature\tsupport_elder_color\ttrue\tx\nfeature\tsupport_hfr"))
         named("dv_bright of picture.mode is there", "dv_dark of picture.mode is there", "the row picture.dv_screen.size is there", "dv_mode of the signal panel is there", change = with(FACTS, "support_dolby_vision\ttrue", "support_dolby_vision\tfalse"))
@@ -227,7 +233,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("the row eye is there, and its stock has no such thing", change = with(FACTS, "source_type\t4", "source_type\t0"))
         named("a [device] person_detector is missing", change = with(FACTS, "source_type\t4", "source_type\t2"))
         named("the choice of hdmi.edid is [hdmi_1_4]", change = with("$ONE/menu.json", ", \"hdmi_2_0\"", ""))
-        named("Boost is there, and its stock has no such thing", change = with("$ONE/menu.json", "\"zoom\": {}", "\"zoom\": {}, \"boost\": {}"))
+        named("Boost is there, and its stock has no such thing", "the row boost on t0002", change = with("$ONE/menu.json", "\"zoom\": {}", "\"zoom\": {}, \"boost\": {}"))
         named("[wallcolor] type is 3, and the stock says 5", change = with(FACTS, "adjust_type\t3", "adjust_type\t5"))
         named("[wallcolor] camera is not of the CameraType 6", change = with(FACTS, "camera_type\t5", "camera_type\t6"))
     },
@@ -238,6 +244,15 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named(change = tree("diff\tzoom_and_shift\tstock only\tx\ndiff\tzoom_and_move\tZ9X only\tx\n"))
         named("nothing is said about the node smart_wall", change = tree("diff\tsmart_wall\tstock only\tx\n"))
         named(change = tree("diff\tsmart_wall\tstock only\tx\ngap\tsmart_wall\tnot shown\tx\n"))
+    },
+    "reason for a row that is not there" to {
+        named("nothing is said about the row zoom on t0002: give it in features, or say in off why it is not there", change = with("$TWO/menu.json", " zoom ", " "))
+        // A reason alone names a row too, and then the other models have to say something about it.
+        fun off(reason: String) = with("$ONE/menu.json", "\"game_menu\"", "\"off\": {\"picture.hdr\": $reason}, \"game_menu\"") + with("$TWO/menu.json", "zoom", "zoom picture.hdr")
+        named("nothing is said about the row picture.hdr on t0002", change = off("\"no page\"") - "$TWO/menu.json")
+        val stock = with(FACTS, "tree\tabsent", "diff\thdr_page\tstock only\tx\ntree\tabsent") + with("devices/_menu/stock_nodes.tsv", "zoom\t", "picture.hdr\thdr_sheet hdr_page\tx\nzoom\t")
+        named("o0001: picture.hdr is off as something that its stock does not have, and the settings of its stock have hdr_page", change = off("\"no page\"") + stock)
+        named(change = off("{\"state\": \"adapter\", \"why\": \"no code\"}") + stock)
     },
     "tables of a HIDL interface" to {
         val stock = "vendors/v/tables/one.tsv"

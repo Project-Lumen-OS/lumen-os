@@ -66,22 +66,27 @@ The menu of a model is made of layers, `devices/_menu/base.menu.json` first, the
 | key | what it does |
 | --- | --- |
 | `features` | adds a row or replaces it in its place. `after` names the row that a new one stands behind |
-| `off` | takes a row away and says why |
+| `off` | says why a row is not there, and takes it away if a layer below gives it |
 | `hints` `keys` `game_menu` | merged key by key, `null` takes one away |
 | `sections` | the order of the original menu for the pages keystone and picture |
 | `note` | where the facts were found. It is for the reader and does not get into the app |
 
-The reason in `off` is a text if the projector has no such thing, or has it in another place. If it could have the row, the reason says what is missing:
+Every model answers for every row that any menu has: it shows the row, or says in `off` why not. A reason stands once, in the widest layer where it is true, and counts until a nearer layer gives the row or a reason of its own. Rows that
+share a reason stand in one line, with a space between them. `./gradlew :image-plan:modelRules` names the rows and models about which nothing is said.
+
+The reason is a text if the projector has no such thing, or has it in another place. If it could have the row, the reason says what is missing:
 
 ```json
 "off": {
   "boost": "feature.xml support_brightness_boost=0",
+  "picture.3d picture.dble_off_3d": "no 3D in the stock settings (image_3d_info_state)",
   "power.on_ac": {"state": "adapter", "why": "needs a vendor call that nobody has seen on a unit"},
   "projection.mode": {"state": "unread", "why": "its vendor calls are in an app that no report has"}
 }
 ```
 
-`adapter` means that code or a look at a unit is missing, `unread` that nobody has read the files of the stock that would say it.
+`adapter` means that code or a look at a unit is missing, `unread` that nobody has read the files of the stock that would say it. A new model inherits reasons as well, so read them against
+its stock. The rules help with that: where a node of the original settings is known to belong to a row (`stock_nodes.tsv` in `_menu`) and the facts of the model have it, a plain text is refused.
 
 ## What each model has
 
@@ -89,8 +94,8 @@ The reason in `off` is a text if the projector has no such thing, or has it in a
 ./gradlew :image-plan:featureMatrix      # image-plan/build/reports/matrix/features.md and features.tsv
 ```
 
-Every row of the menu, every part of the Projector, every app and capability by every model, with the reason where one lacks something and with the stock versions where only some have it. A `?` is a row that the files
-of a model do not mention: a question that nobody has answered yet. Nobody keeps this table, it is read out of the files above.
+Every row of the menu, every part of the Projector, every app and capability by every model, with the reason where one lacks something and with the stock versions where only some have it. Nobody keeps this table, it is read
+out of the files above.
 
 ## What is made of these files
 

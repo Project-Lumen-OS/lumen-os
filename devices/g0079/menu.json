@@ -5,5 +5,8 @@
   "note": "RS 20 Plus Highlight (G0079, Product_athenasupreme): the RS 20 profile, stock tree settings_tree_product_athenasupreme (devices/g0079/stock.tsv).",
   "features": {
     "network.hotspot": {"name": "Lumen RS 20 Plus Highlight", "iface": "ap0"}
+  },
+  "off": {
+    "picture.dv_screen picture.dv_screen.size picture.dv_screen.gain": "support_dolby_vision is false in its feature.xml"
   }
 }

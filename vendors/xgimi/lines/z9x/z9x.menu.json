@@ -98,14 +98,14 @@
     "game.speed": "game.mode"
   },
   "off": {
+    "zoom.digital zoom.move": "the screen Zoom has both: the digital steps behind those of the lens (IGmpf 118), and a page that moves the picture (141)",
     "picture.inputs.game": "the vendor keeps no user picture value of its game picture 4 on this line: settings_field_info of the stock picture databases of this line (v6.15.62, v1.6.52) names the picture fields (brightness, contrast, saturation, sharpness, colour temperature, MEMC, white balance, gamut, gamma, contrast rows, noise reduction) only for picture modes 7 1 0 9 29 21 22 23 and 2 26 27 (38 39 on v1.6.52), no row for mode 4; the lines with Copy into Game list mode 4 (the gmpf AIDL line, every MT9681 database). A copy into the game picture would have no place to stay (game-copy-all-1216 FINDINGS_RU)",
-    "picture.custom_new": "HidlStock has no PICTURE_CUSTOM_NEW: not on this model's stock tree or hardware (kept off as before)",
-    "picture.custom_delete": "HidlStock has no PICTURE_CUSTOM_DELETE: not on this model's stock tree or hardware (kept off as before)",
-    "picture.anti_rbe": "HidlStock has no PICTURE_ANTI_RBE: not on this model's stock tree or hardware (kept off as before)",
-    "eye.elder_color": "HidlStock has no EYE_ELDER_COLOR: not on this model's stock tree or hardware (kept off as before)",
-    "picture.wb2.reset": "this line has no reset of the 2-point white balance alone: its ResetPictureToDefault values that Lumen has checked are the basic, the professional and all picture settings (hal/PictureReset)",
-    "picture.wb11.reset": "as picture.wb2.reset, for the 11 points",
-    "picture.cc.reset": "as picture.wb2.reset, for the color correction"
+    "picture.custom_new picture.custom_base picture.custom_delete": "no picture modes of the user in the trees of this line (image_mode_custom_base_*)",
+    "picture.anti_rbe": "no picture_anti_rbe in the trees of this line (devices/_menu/stock_anti_rbe.tsv)",
+    "eye.elder_color": "no more_elderly_color_enhancement in the trees of this line",
+    "picture.wb2.reset picture.wb11.reset picture.cc.reset": "this line has no reset of one of these pages alone (two_point_white_balance_reset_btn and its like are not in its trees): the ResetPictureToDefault values that Lumen has checked are the basic, the professional and all picture settings (hal/PictureReset)",
+    "picture.style_filter": {"state": "adapter", "why": "the stock settings have it (picture_3d_lut_bt, IGmpf2 getCustomized3DLut and setCustomized3DLut): no code for it in the HIDL adapter"},
+    "game.native_fps": {"state": "adapter", "why": "the option keeps the original frame rate in the game picture of the MT9681 models (org.lumen.aipq.GameOriginalFrame): no code for it in the HIDL adapter"}
   },
   "hints": {
     "keystone.curtain": null

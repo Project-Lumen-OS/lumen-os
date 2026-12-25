@@ -19,7 +19,7 @@ internal enum class Cell {
     /** Its stock or its hardware has no such thing. */ NO,
     /** It could be there, and Lumen lacks the code or a look at a unit. */ ADAPTER,
     /** Nobody has read the stock. */ UNREAD,
-    /** The files say nothing about it: neither the function nor a reason. This is the work list. */ OPEN;
+    /** The files say nothing about it: neither the function nor a reason. The rules of the models refuse such a row of the menu. */ OPEN;
 
     val word get() = if (this == OPEN) "?" else name.lowercase()
 }
@@ -115,7 +115,7 @@ internal class FeatureMatrix(private val models: List<TreeModel>, private val me
             | `no` | its stock or its hardware has no such thing, or its image does not carry the part |
             | `adapter` | it could be there: the code is missing, or a look at a unit |
             | `unread` | nobody has read the files of its stock that would say it |
-            | `?` | the files say nothing. Give the row to the model, or a reason in `off` of its `menu.json` |
+            | `?` | the files say nothing, and `modelRules` refuses that. Give the row to the model, or a reason in `off` of a layer of its menu |
 
         """.trimIndent()
         private const val PROJECTOR = "LumenProjector"

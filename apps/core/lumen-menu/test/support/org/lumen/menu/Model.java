@@ -9,7 +9,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -96,16 +98,31 @@ public final class Model {
                 + "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}" + more + "}");
     }
 
-    /** The rows that a layer of its menu switches off and that stay off, each with the reason. */
+    /** The rows that its menu does not have, each with the reason that the nearest layer gives. */
     public Map<String, String> off() {
         Map<String, String> out = new TreeMap<>();
+        reasons().forEach((row, why) -> out.put(row, String.valueOf(why instanceof Map<?, ?> more ? more.get("why") : why)));
+        return out;
+    }
+
+    /** Those of them that the stock does not have, as their reason says: any other reason has a state beside its text. */
+    public Set<String> denied() {
+        Set<String> out = new TreeSet<>();
+        reasons().forEach((row, why) -> { if (why instanceof String) out.add(row); });
+        return out;
+    }
+
+    private Map<String, Object> reasons() {
+        Map<String, Object> out = new TreeMap<>();
         List<Map<?, ?>> layers = new ArrayList<>();
         for (Object next = "devices/" + code + "/menu.json"; next != null; next = layers.get(0).get("include")) {
             layers.add(0, (Map<?, ?>) MenuJson.parse(file((String) next)));
         }
         for (Map<?, ?> layer : layers) {
             if (layer.get("off") instanceof Map<?, ?> rows) {
-                rows.forEach((row, why) -> out.put((String) row, String.valueOf(why instanceof Map<?, ?> more ? more.get("why") : why)));
+                rows.forEach((names, why) -> {
+                    for (String row : ((String) names).split(" ")) out.put(row, why);
+                });
             }
         }
         out.keySet().removeIf(row -> FeatureId.known(row) != null && menu.has(FeatureId.known(row)));

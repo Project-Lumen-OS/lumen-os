@@ -8,8 +8,8 @@
   },
   "off": {
     "focus.guide": "its tree has no remote_focus_img_guide node",
-    "projection.mode": {"state": "unread", "why": "stock opens Dangbei's own projection screen (newsettings ProjectionViewModel ACTION_PROJECTION_LAUNCH_DB: com.dangbei.lerad.etna LeafWholeFrameProjectorModelActivity), its vendor calls are not in the Lumen Installer report: open until a full dump has the app"},
-    "projection.rear": {"state": "unread", "why": "stock opens Dangbei's own projection screen (newsettings ProjectionViewModel ACTION_PROJECTION_LAUNCH_DB: com.dangbei.lerad.etna LeafWholeFrameProjectorModelActivity), its vendor calls are not in the Lumen Installer report: open until a full dump has the app"}
+    "projection.mode projection.rear": {"state": "unread", "why": "stock opens Dangbei's own projection screen (newsettings ProjectionViewModel ACTION_PROJECTION_LAUNCH_DB: com.dangbei.lerad.etna LeafWholeFrameProjectorModelActivity), its vendor calls are not in the Lumen Installer report: open until a full dump has the app"},
+    "picture.auto_switch picture.style_filter": {"state": "unread", "why": "whether the tree of its own settings app has image_set_mode_auto_switch and picture_3d_lut_bt: settings_tree_product_mudanpro of its stock v6.9.25"}
   },
   "sections": {
     "keystone": {

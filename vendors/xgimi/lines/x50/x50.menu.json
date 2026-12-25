@@ -28,6 +28,9 @@
     "serial.ack_all": {},
     "serial.master": {}
   },
+  "off": {
+    "zoom.move": {"state": "adapter", "why": "the stock settings have it (move_only, DisplayManager 72): the screen of Lumen is made for the pan-tilt head of the RS30 line, and these models have none (support_pantilt_type 0)"}
+  },
   "hints": {"eye": "eye_follow"},
   "sections": {
     "keystone": {

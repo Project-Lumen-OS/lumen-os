@@ -5,8 +5,9 @@ package org.lumen.imageplan
  * The menu profile of a model, which its Projector reads. It is made of layers, the widest first: one for everybody, one of a family and
  * the one of the model, which says only what differs. Every layer but the widest names the one below it in its first key, `include`.
  *
- * `features` replaces a row in its place or adds one, behind the row that `after` names or at the end. `off` takes a row away and says
- * why, see [Off], and its hint goes too. `hints`, `keys` and `game_menu` are merged key by key, and null takes a key away. In `sections` a layer may
+ * `features` replaces a row in its place or adds one, behind the row that `after` names or at the end. `off` says why a row is not there, see [Off],
+ * and takes it away with its hint if a layer below gives it. The names of several rows with a space between them share one reason, and it holds for every
+ * layer above that does not give the row or say another one. `hints`, `keys` and `game_menu` are merged key by key, and null takes a key away. In `sections` a layer may
  * give the stock order of two sections. Any other key is replaced. A layer that only repeats what it inherits is refused: a copy
  * stops following the layer below it.
  *
@@ -47,7 +48,7 @@ internal object ProjectorMenu {
     }
 
     /**
-     * Why a model does not show a row of a wider layer. A text alone in `off` means [ABSENT]. Any other state is said with it: `{"state": "adapter", "why": "..."}`.
+     * Why a model does not show a row. A text alone in `off` means [ABSENT]. Any other state is said with it: `{"state": "adapter", "why": "..."}`.
      */
     enum class Off {
         /** Its stock or its hardware has no such thing, or the model has it in another place. */ ABSENT,
@@ -57,16 +58,15 @@ internal object ProjectorMenu {
         val word = name.lowercase()
     }
 
-    class Reason(val state: Off, val why: String)
+    data class Reason(val state: Off, val why: String)
 
-    /** The rows that a model shows, and the reason for each one that a layer of it takes away. */
+    /** The rows that a model shows, and the reason for each other one that its layers name. */
     class Rows(val on: Set<String>, val off: Map<String, Reason>)
 
     /** The rows of the profile whose own layer has this [name]. */
     fun rows(name: String, read: (String) -> ByteArray): Rows {
-        val layers = chain(name, read)
-        val on = (merge(layers)[FEATURES] as? Json.Table)?.of?.keys.orEmpty()
-        return Rows(on, layers.filter { OFF in it.of }.flatMap { layer -> layer.table(OFF).map { (row, why) -> row to reason(layer, row, why) } }.toMap() - on)
+        val off = linkedMapOf<String, Reason>()
+        return Rows((merge(chain(name, read), off)[FEATURES] as? Json.Table)?.of?.keys.orEmpty(), off)
     }
 
     /** The text of the profile whose own layer has this [name]. [read] gives the files by their names. */
@@ -95,7 +95,8 @@ internal object ProjectorMenu {
         return chain.reversed()
     }
 
-    private fun merge(layers: List<Layer>): Map<String, Json> {
+    /** The profile, and in [missing] the reason for each row that it does not have. */
+    private fun merge(layers: List<Layer>, missing: MutableMap<String, Reason> = linkedMapOf()): Map<String, Json> {
         val single = mutableMapOf<String, Json>()
         val tables = mutableMapOf<String, LinkedHashMap<String, Json>>()
         val sections = linkedMapOf<String, LinkedHashMap<String, Json>>()
@@ -103,9 +104,13 @@ internal object ProjectorMenu {
             layer.demand(key !in ownOnly || index == layers.lastIndex) { "$key belongs into the layer of the model" }
             when (key) {
                 INCLUDE -> Unit
-                FEATURES -> features(layer, tables.getOrPut(FEATURES) { linkedMapOf() })
+                FEATURES -> features(layer, tables.getOrPut(FEATURES) { linkedMapOf() }).also { missing -= layer.table(FEATURES).keys }
                 AFTER -> layer.demand(FEATURES in layer.of) { "after without features" }
-                OFF -> off(layer, tables.getOrPut(FEATURES) { linkedMapOf() }, tables[HINTS])
+                OFF -> for ((row, reason) in off(layer)) {
+                    layer.demand(missing.put(row, reason) != reason) { "off $row repeats the inherited reason" }
+                    tables[FEATURES]?.remove(row)
+                    tables[HINTS]?.remove(row)
+                }
                 SECTIONS -> sections(layer, sections)
                 MODEL_ROWS -> layer.demand(index == 0) { "$key is a list of the widest layer" }
                 in keyed -> keys(layer, key, tables.getOrPut(key) { linkedMapOf() })
@@ -147,13 +152,15 @@ internal object ProjectorMenu {
         }
     }
 
-    private fun off(layer: Layer, rows: MutableMap<String, Json>, hints: MutableMap<String, Json>?) {
-        for ((row, why) in layer.table(OFF)) {
-            layer.demand(row in rows) { "off $row, a row that no layer below gives" }
-            reason(layer, row, why)
-            rows.remove(row)
-            hints?.remove(row)
+    /** The rows that a layer names in `off`, each with its reason. */
+    private fun off(layer: Layer): Map<String, Reason> {
+        val own = if (FEATURES in layer.of) layer.table(FEATURES).keys else emptySet()
+        val reasons = linkedMapOf<String, Reason>()
+        for ((rows, why) in layer.table(OFF)) for (row in rows.split(' ')) {
+            layer.demand(row !in own) { "off $row, a row that this layer gives" }
+            layer.demand(reasons.put(row, reason(layer, row, why)) == null) { "off $row twice" }
         }
+        return reasons
     }
 
     private fun reason(layer: Layer, row: String, said: Json): Reason {

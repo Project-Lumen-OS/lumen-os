@@ -139,14 +139,15 @@ A word that neither the model nor a family of it says is never guessed. These ar
 | `certs/platform.x509.pem` | `modelTables` | `[image] word.PCERT has {platform_cert}, and <code> has no such word` |
 | `certs/ota.x509.pem` or `certs/ota_next.x509.pem` of a model with updates | `modelFiles`, a part of `image` | `no certificate devices/<code>/certs/ota_next.x509.pem` |
 | `menu.json`, or another table that the recipe of the projector app takes with `{device}/` | `assembleApps` | the recipe with its line, `no menu.json in devices/<code>` and the folders of the families where it was looked for too |
+| the answer to a row of the menu that another model has, `features` or `off` | `modelRules` | `nothing is said about the row <row> on <code>` |
 | the recipe of an app in `apps` | `assembleApps` | `LumenX of devices/<code> has no recipe` |
 | the row in `device_files.tsv` | `imagePolicyTest` | `device_files.tsv has no devices/<code>/image/<code>_blobs_allow.txt, which the image of <code> has` |
 | the row in `codes.tsv` | `matrixCheck` | `CODE <code>`, `LumenX is the package A, and it went out as B` |
 | a new text of the menu in `snapshots` | `./gradlew :lumen-menu:check` | the first line that differs |
 | the certificates of a model of Lumen OS Live alone, `live.conf` or `trial.sh.in` of the maker | nobody in step 3 | the catalog of Lumen OS Live has no row that fits the projector, and the kit of a release stops |
 
-[The list of messages](../image-plan/README.md#what-a-message-means) has the other ones. Three things are not an error, because only a person can know them: a row of the menu that nobody mentions is a `?` in `./gradlew :image-plan:featureMatrix`,
-a stock version without a line in `starts` gets no beta, and a model without a review gets no release.
+[The list of messages](../image-plan/README.md#what-a-message-means) has the other ones. Two things are not an error, because only a person can know them: a stock version without a line
+in `starts` gets no beta, and a model without a review gets no release.
 
 ## A sister of a model that stands alone
 

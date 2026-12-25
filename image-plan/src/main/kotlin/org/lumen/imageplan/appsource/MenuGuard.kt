@@ -11,6 +11,8 @@ internal class MenuGuard(private val checkout: Checkout, private val folders: Mo
     private class Layer(val name: String, val of: Map<String, Json>) {
         val below: String? = (of["include"] as? Json.Text)?.of
         fun table(key: String): Map<String, Json> = (of[key] as? Json.Table)?.of.orEmpty()
+        /** The rows that it says to be missing. Some of them share a reason. */
+        val off: Set<String> get() = table("off").keys.flatMap { it.split(' ') }.toSet()
         fun rows(key: String): List<String> = (of[key] as? Json.Row)?.of.orEmpty().filterIsInstance<Json.Text>().map { it.of }
     }
 
@@ -43,7 +45,7 @@ internal class MenuGuard(private val checkout: Checkout, private val folders: Mo
     private fun unknown(): List<String> {
         val known = ids.map { it.groupValues[2] }.toSet()
         return layers.values.flatMap { layer ->
-            val named = listOf("features", "hints", "off").flatMap { layer.table(it).keys } + layer.table("sections").values.flatMap { inOrder((it as? Json.Table)?.of?.get("groups")) }
+            val named = listOf("features", "hints").flatMap { layer.table(it).keys } + layer.off + layer.table("sections").values.flatMap { inOrder((it as? Json.Table)?.of?.get("groups")) }
             named.distinct().filter { it !in known }.map { "${layer.name}: the menu has no row $it, see $IDS" }
         }
     }
@@ -62,7 +64,7 @@ internal class MenuGuard(private val checkout: Checkout, private val folders: Mo
         val shared = sharedRows() - layer(BASE).rows("model_rows").toSet()
         return layers.values.filter { it.name != BASE }.flatMap { layer ->
             val inherited = mutableSetOf<String>()
-            for (wider in chains.first { layer in it }.takeWhile { it != layer }) inherited += wider.table("features").keys - wider.table("off").keys
+            for (wider in chains.first { layer in it }.takeWhile { it != layer }) inherited += wider.table("features").keys - wider.off
             (layer.table("features").keys.filter { it in shared } - inherited).map { "${layer.name}: adds $it, a row of all models. It belongs into $BASE" }
         }
     }

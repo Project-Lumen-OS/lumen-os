@@ -295,12 +295,35 @@ final class StockPagesTest {
             List<Group> own = groups(page.get("groups")), stock = picture(tree, nodes, false, rowsOf(own));
             assertWithMessage(x + " against " + tree).that(withoutUnshown(own, off, rowsOf(stock))).containsExactlyElementsIn(stock).inOrder();
             FeatureId tuning = FeatureId.PICTURE_BLACK_TUNING;
-            if (!off.contains(tuning.id)) assertWithMessage(x + ": the tuning of the dynamic black").that(x.menu.has(tuning)).isEqualTo(has(nodes, "image_mode_vibrant_correct"));
             if (x.menu.has(tuning)) {
+                assertWithMessage(x + ": the tuning of the dynamic black").that(has(nodes, "image_mode_vibrant_correct")).isTrue();
                 assertWithMessage(x + ": from").that(x.menu.number(tuning, "min", 0)).isEqualTo(-40);
                 assertWithMessage(x + ": to").that(x.menu.number(tuning, "max", 0)).isEqualTo(40);
             }
             assertWithMessage(x + ": Boost against " + tree).that(x.menu.has(FeatureId.BOOST)).isEqualTo(BOOST_TREES.contains(tree));
+        }
+    }
+
+    /**
+     * Nodes whose row is off without a doubt about the stock: the screen Zoom has the digital zoom of the T10, and the AURA 3 Max hides the
+     * rainbow reduction of its tree (no line in its feature.xml, no calls in its table).
+     */
+    private static final Set<String> HIDDEN_OR_ELSEWHERE = Set.of("digital_zoom_and_displacement", "picture_anti_rbe");
+
+    /** No reason in {@code off} says that the stock does not have a row whose node is in its tree. */
+    @ParameterizedTest @MethodSource("org.lumen.menu.Model#all")
+    void whatTheStockHasIsNotCalledMissing(Model x) {
+        Set<String> denied = x.denied();
+        for (String tree : trees(x, page(x, MenuSpec.KEYSTONE), KEYSTONE_TREES)) notDenied(x, denied, KEYSTONE, (List<?>) ((Map<?, ?>) KEYSTONE_TREES.get(tree)).get("projection_screen"));
+        if (!x.menu.has(FeatureId.PICTURE_SETTINGS)) return;
+        for (String tree : trees(x, page(x, MenuSpec.PICTURE), PICTURE_TREES)) notDenied(x, denied, PICTURE, (List<?>) ((Map<?, ?>) PICTURE_TREES.get(tree)).get("image"));
+    }
+
+    private static void notDenied(Model x, Set<String> denied, Map<String, Meaning> of, List<?> nodes) {
+        for (Object node : nodes) {
+            Meaning m = of.get(name(node));
+            if (m != null && m.kind.equals("row") && !HIDDEN_OR_ELSEWHERE.contains(name(node))) assertWithMessage(x + ": the stock has " + name(node)).that(denied).containsNoneIn(m.rows());
+            notDenied(x, denied, of, children(node));
         }
     }
 

@@ -64,16 +64,24 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
     private val nodes by lazy { files.rows("$TABLES/stock_nodes.tsv").map { it[0] to PyText.words(it[1]) } }
 
     fun faults(model: TreeModel): List<String> {
-        val shown = menus.of(model)?.on
         // Without a menu nobody has read the stock of the model yet.
-        if (shown == null) return casting(model, null).map { "${model.id}: $it" }
+        val rows = menus.of(model) ?: return casting(model, null).map { "${model.id}: $it" }
         val menu = Menu(ProjectorMenu.text("devices/${model.id}/menu.json") { files.need(it).encodeToByteArray() })
         val facts = StockFacts(files, model)
-        return (casting(model, shown) + rainbow(model, menu) + contrast(model, menu) + if (facts.none) emptyList() else profile(model, facts) + restore(model, facts) + choices(facts, menu) + tree(facts, menu) + features(model, facts, menu)).map { "${model.id}: $it" }
+        return (casting(model, rows.on) + rainbow(model, menu) + contrast(model, menu) + if (facts.none) emptyList() else profile(model, facts) + restore(model, facts) + choices(facts, menu) + tree(facts, menu, rows) + features(model, facts, menu)).map { "${model.id}: $it" }
     }
 
     /** To be asked behind all models. */
     fun unused(models: List<TreeModel>): List<String> = (rainbow.keys - models.map { it.id }.toSet()).map { "$TABLES/stock_anti_rbe.tsv: there is no model $it" } + (contrast.keys - models.flatMap { it.codes }.toSet()).map { "$TABLES/stock_pq_hold.tsv: no model has the code $it" }
+
+    /** Every model says of each row that any of them names whether it has it, or why not. To be asked behind all models. */
+    fun unanswered(models: List<TreeModel>): List<String> {
+        val said = models.mapNotNull { model -> menus.of(model)?.let { model.id to it.on + it.off.keys } }
+        return said.flatMap { it.second }.distinct().mapNotNull { row ->
+            val silent = said.filter { row !in it.second }.map { it.first }
+            if (silent.isEmpty()) null else "nothing is said about the row $row on ${silent.joinToString(" ")}: give it in features, or say in off why it is not there"
+        }
+    }
 
     private fun same(what: String, profile: Any?, stock: Any?): List<String> = if (profile == stock) emptyList() else listOf("$what is $profile, and the stock says $stock")
     private fun shown(what: String, has: Boolean, stock: Boolean, why: String): List<String> = if (has == stock) emptyList() else listOf("$what is ${if (has) "there, and its stock has no such thing" else "missing, and its stock has it"} ($why)")
@@ -140,11 +148,13 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
     } + facts.values("tree", "absent").filter { it in menu }.map { "the row $it is there, and the settings of its stock have no such node" }
 
     /** Against the settings of the Z9X, whose nodes are in stock_nodes.tsv. */
-    private fun tree(facts: StockFacts, menu: Menu): List<String> {
+    private fun tree(facts: StockFacts, menu: Menu, rows: ProjectorMenu.Rows): List<String> {
         val (more, less) = facts.keys("diff", "stock only") to facts.keys("diff", "Z9X only")
         if (more.isEmpty() && less.isEmpty()) return emptyList()
         val shown = nodes.filter { (what, _) -> what.substringBefore(':') in menu && (':' !in what || what.substringAfter(':') in menu.options(what.substringBefore(':'))) }
+        val absent = nodes.filter { (what, any) -> rows.off[what]?.state == ProjectorMenu.Off.ABSENT && any.any(more::contains) }
         return shown.filter { (_, any) -> any.none { it in more || it !in less } }.map { (what, any) -> "$what is there, and the settings of its stock have no ${any.joinToString(" or ")}" } +
+            absent.map { (what, any) -> "$what is off as something that its stock does not have, and the settings of its stock have ${any.first(more::contains)}" } +
             (more - nodes.flatMap { it.second }.toSet() - facts.keys("gap")).map { "nothing is said about the node $it of its stock: offer it, or write it down as a gap" }
     }
 

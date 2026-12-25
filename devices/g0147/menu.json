@@ -2,7 +2,7 @@
   "include": "vendors/xgimi/lines/hb/hb.menu.json",
   "device": "g0147",
   "model": "G0147",
-  "note": "Z6X Pro Flagship G0147 (goat_elegant, the HB line): rows of the stock G0147 tree settings_tree_product_mengqinpro (official v3.2.1 FULL package, newsettings 6.03.02.32), the HB line's HAL rows (devices/g0130/research/allowed.tsv: the same gmpf interface 908de964). Picture modes, user mode bases and colour temperatures are this tree's own values (devices/g0147/hal/picture_modes.tsv): ai, sport, dynamics (bright), movie v3, HDR Vivid, performance; Movie 16 / Balance 17. Off against the G0130 profile: no Boost (feature.xml support_brightness_boost=0), no rainbow reduction, and the keystone rows the mengqinpro tree lacks (displacement_autoKeystone_v5, projection_area_self_adapt, curtain_projection_self_adapt, wall_color_calibration; feature.xml support_Adaptived_AK=0, support_wall_color_adjust=false) and senior colour (no more_elderly_color_enhancement node, no support_elder_color key). Stock rows Lumen has no row for stay off: real-time keystone (keystone_non_inductive_real_time), camera curtain alignment, eco mode.",
+  "note": "Z6X Pro Flagship G0147 (goat_elegant, the HB line): rows of the stock G0147 tree settings_tree_product_mengqinpro (official v3.2.1 FULL package, newsettings 6.03.02.32), the HB line's HAL rows (devices/g0130/research/allowed.tsv: the same gmpf interface 908de964). Picture modes, user mode bases and colour temperatures are this tree's own values (devices/g0147/hal/picture_modes.tsv): ai, sport, dynamics (bright), movie v3, HDR Vivid, performance; Movie 16 / Balance 17. Off against the G0130 profile: no Boost (feature.xml support_brightness_boost=0), no rainbow reduction, and the keystone rows the mengqinpro tree lacks (displacement_autoKeystone_v5, projection_area_self_adapt, curtain_projection_self_adapt, wall_color_calibration; feature.xml support_Adaptived_AK=0, support_wall_color_adjust=false) and senior colour (no more_elderly_color_enhancement node, no support_elder_color key). Lumen has no row for its camera curtain alignment.",
   "features": {
     "picture.mode": {"options": ["ai", "sport", "bright", "movie", "hdr_vivid", "performance"], "support": {"hdr_vivid": ["hdr_vivid"]}},
     "picture.color_temp": {"options": ["movie", "balanced"]},
@@ -10,20 +10,16 @@
     "picture.custom_base": {"options": ["sport", "bright", "movie"]}
   },
   "off": {
-    "keystone.rotation": {"state": "adapter", "why": "the stock tree has it (picture_screen_rotation): off until its calls are checked on a unit of this HAL"},
     "keystone.realtime": {"state": "adapter", "why": "the stock tree has it (keystone_non_inductive_real_time): off until it is checked on a unit of this HAL"},
-    "picture.ai_contrast": "AidlStock has no PICTURE_AI_CONTRAST: not on this model's stock tree or hardware (kept off as before)",
-    "picture.super_res": "AidlStock has no PICTURE_SUPER_RES: not on this model's stock tree or hardware (kept off as before)",
-    "sound.enhancement": {"state": "unread", "why": "AidlStock has no SOUND_ENHANCEMENT: check the stock tree"},
-    "sound.eq": "HB stock tree has no equalizer row (kept off as before)",
-    "sound.leveling": "AidlStock has no SOUND_LEVELING: not on this model's stock tree or hardware (kept off as before)",
+    "sound.enhancement": "no choice of a sound enhancement in the G0147 stock tree (settings_tree_product_mengqinpro)",
     "boost": "G0147 feature.xml support_brightness_boost=0: no Boost on its stock",
     "keystone.fit_now": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no projection_area_self_adapt; feature.xml support_Adaptived_AK=0",
     "keystone.obstacle": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no picture_adjustment_enhancement_title / projection_area_self_adapt; feature.xml support_Adaptived_AK=0",
     "keystone.curtain": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no curtain_projection_self_adapt; feature.xml support_Adaptived_AK=0",
     "keystone.wall_color": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no wall_color_calibration; feature.xml support_wall_color_adjust=false",
     "eye.elder_color": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no more_elderly_color_enhancement, no support_elder_color key in feature.xml",
-    "picture.anti_rbe": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no picture_anti_rbe (model_features.tsv ANTI_RBE)"
+    "picture.anti_rbe": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no picture_anti_rbe (model_features.tsv ANTI_RBE)",
+    "lamp.eco": {"state": "adapter", "why": "the stock settings have it (eco_mode_switch, SystemManager 99 and 100): no code for it in the AIDL gmpf adapter"}
   },
   "sections": {
     "keystone": {

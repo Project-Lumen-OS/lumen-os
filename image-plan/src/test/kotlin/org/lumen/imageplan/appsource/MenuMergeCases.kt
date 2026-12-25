@@ -48,10 +48,16 @@ private fun menu(change: Map<String, String> = emptyMap()) = ProjectorMenu.text(
 internal fun mergedMenu() = check(menu() == merged) { menu() }
 
 internal fun menuRows() {
-    fun rows(off: String) = ProjectorMenu.rows(OWN) { name -> (layers + (OWN to layers.getValue(OWN).replace("\"no such panel\"", off))).getValue(name).encodeToByteArray() }
-    for ((off, state) in listOf("\"no such panel\"" to ProjectorMenu.Off.ABSENT, """{"state": "unread", "why": "no such panel"}""" to ProjectorMenu.Off.UNREAD)) rows(off).run {
-        check(on == setOf("a", "d", "e") && this.off.keys == setOf("b", "c") && this.off.getValue("b").run { this.state == state && why == "no such panel" })
+    fun rows(vararg off: Pair<String, String>) = ProjectorMenu.rows(OWN) { name -> off.fold(layers.getValue(name)) { text, (old, new) -> text.replace(old, new) }.encodeToByteArray() }
+    for ((off, state) in listOf("\"no such panel\"" to ProjectorMenu.Off.ABSENT, """{"state": "unread", "why": "no such panel"}""" to ProjectorMenu.Off.UNREAD)) rows("\"no such panel\"" to off).run {
+        check(on == setOf("a", "d", "e") && this.off == mapOf("b" to ProjectorMenu.Reason(state, "no such panel"), "c" to ProjectorMenu.Reason(ProjectorMenu.Off.ABSENT, "not here")))
     }
+    // A reason in a wide layer is about every model whose layers neither give the row nor say another one, and rows can share it. It takes nothing out of the menu.
+    val wide = "\"features\": {\"a\"" to "\"off\": {\"d g h\": \"nobody has it\"}, \"features\": {\"a\""
+    rows(wide, "{\"b\": \"no such panel\"}" to "{\"b\": \"no such panel\", \"g\": \"it is under b\"}").run {
+        check(on == setOf("a", "d", "e") && off.mapValues { it.value.why } == mapOf("b" to "no such panel", "c" to "not here", "g" to "it is under b", "h" to "nobody has it"))
+    }
+    check(menu(mapOf(BASE to layers.getValue(BASE).replace(wide.first, wide.second))) == merged)
 }
 
 internal fun refusedMenus() {
@@ -67,7 +73,9 @@ internal fun refusedMenus() {
         own(""""no such panel"""", """{"state": "adapter"}""") to "$OWN: off b needs its reason",
         own(""""no such panel"""", """{"state": "absent", "why": "x"}""") to "$OWN: off b: a table has the state adapter or unread and its reason, and nothing else",
         own(""""no such panel"""", """{"state": "adapter", "why": "x", "note": "y"}""") to "$OWN: off b: a table has the state adapter or unread and its reason, and nothing else",
-        own("""{"b": """, """{"c": """) to "$OWN: off c, a row that no layer below gives",
+        own("{\"b\": \"no such panel\"}", "{\"c\": \"not here\"}") to "$OWN: off c repeats the inherited reason",
+        own("{\"b\": ", "{\"b c b\": ") to "$OWN: off b twice",
+        line(""""off": {"c": """ to """"off": {"d": """) to "$LINE: off d, a row that this layer gives",
         mapOf(BASE to """{"include": "$OWN"}""") to "$OWN: include cycle",
         own(""""include": "$LINE", "device": "neutral"""", """"device": "neutral", "include": "$LINE"""") to "$OWN: include must be the first key",
         own("line.menu", "none.menu") to "no vendors/neutral/none.menu.json",

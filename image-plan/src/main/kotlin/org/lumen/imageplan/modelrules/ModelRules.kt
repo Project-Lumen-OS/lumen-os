@@ -18,7 +18,7 @@ internal class RuleBroken(problem: String) : IllegalArgumentException(problem)
  * * [ImageRules] about the plan of its image: what a plan forgets, so that nothing in the finished image can show it,
  * * [ServiceRules] about the services of its init files,
  * * [KeyRules] about the layouts of the remotes, as the image has them in the end,
- * * [StockRules] about its menu and its profile, against what somebody has read in its stock.
+ * * [StockRules] about its menu and its profile, against what somebody has read in its stock, and that it says of every row why it is not there.
  *
  * [described] are all models, also those that the project does not take. [read] gives a file of the checkout and [list] the names in one of its folders.
  */
@@ -33,7 +33,7 @@ internal class ModelRules(private val described: List<TreeModel>, private val re
         val services = ServiceRules(folders)
         val keys = KeyRules(folders)
         val stock = StockRules(folders, menus, firmware)
-        val questions = plans.flatMap { (model, plan) -> listOf({ image.faults(model, plan) }, { services.faults(plan) }, { keys.faults(model, plan) }) } + models.map { model -> { stock.faults(model) } } + { services.unused() } + { stock.unused(described) }
+        val questions = plans.flatMap { (model, plan) -> listOf({ image.faults(model, plan) }, { services.faults(plan) }, { keys.faults(model, plan) }) } + models.map { model -> { stock.faults(model) } } + { services.unused() } + { stock.unused(described) } + { stock.unanswered(described) }
         return questions.flatMap { question -> try { question() } catch (wrong: IllegalArgumentException) { listOf(wrong.message ?: "$wrong") } }.distinct()
     }
 }

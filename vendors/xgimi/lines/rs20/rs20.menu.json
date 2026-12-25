@@ -12,6 +12,9 @@
   },
   "off": {
     "focus.guide": {"state": "unread", "why": "the stock focus page has the picture of the remote (remote_focus_img_guide), but which remote these models ship with is not known yet (vendors/xgimi/remotes/focus_guide.tsv)"},
-    "keystone.wall_color": {"state": "unread", "why": "the camera of an RS 20 is not read yet ([wallcolor] in vendors/xgimi/lines/rs20/rs20.toml)"}
+    "keystone.wall_color": {"state": "unread", "why": "the camera of an RS 20 is not read yet ([wallcolor] in vendors/xgimi/lines/rs20/rs20.toml)"},
+    "keystone.angle_h keystone.angle_v": {"state": "adapter", "why": "the stock settings have them (angle_monitor, IGmpf2 getMotionAttitude): no code for them in the HIDL adapter"},
+    "zoom.memory": {"state": "adapter", "why": "the stock settings keep whole screens (screen_memory, or smart_wall) with the NimbleWall calls: no code for them in Lumen, and the calls of the list of lens positions (NimbleOpticalPos) are not in the tables of this line"},
+    "picture.dv_screen picture.dv_screen.size picture.dv_screen.gain": {"state": "adapter", "why": "the stock settings have it (picture_dolby_curtain, IGmpf 621, 622 and 625): no code for it in the HIDL adapter"}
   }
 }

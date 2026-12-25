@@ -235,6 +235,7 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
             menu(mapOf(own("n2", """"features": {"pic.c": {}}"""))) to "devices/n2/menu.json: the menu has no row pic.c, see ${MenuGuard.IDS}",
             menu(mapOf(own("n2", """"hints": {"pic.c": "x"}"""))) to "devices/n2/menu.json: the menu has no row pic.c, see ${MenuGuard.IDS}",
             menu(mapOf(own("n2", """"sections": {"picture": {"groups": [{"rows": ["pic.a", {"page": "gen.a", "groups": [{"rows": ["pic.d"]}]}]}]}}"""))) to "devices/n2/menu.json: the menu has no row pic.d, see ${MenuGuard.IDS}",
+            menu(mapOf(own("n2", """"off": {"net.own pic.c": "x"}"""))) to "devices/n2/menu.json: the menu has no row pic.c, see ${MenuGuard.IDS}",
             menu(java = "case MOD: return;") to "vendors/v/hal/one/src/H.java: handles the row MOD, which belongs to a module",
         )) check(made == listOf(problem)) { "expected $problem, got $made" }
         refused("$AT: devices/n1/menu.json is one layer of a menu. Take it with the word menu") { small("file {device}/menu.json assets/m.json\n", "devices/n1/menu.json" to "{}", model = "n1") }

@@ -38,21 +38,17 @@
   "off": {
     "picture.iris_light": "no iris on MIRA; AURA 3 Max: no stock xgimipq.db read yet, the aperture -> light link is not proven here",
     "picture.iris": "no picture_iris_ring_adjustment node in the bollywood trees (AURA 3 adds its own)",
-    "picture.anti_rbe": "the v1.3.1 gmpf table has no DisplayManager 203 / 205 (GmpfFirmware.RAINBOW_REDUCTION), the bollywood trees no picture_anti_rbe",
-    "picture.anti_rbe_off_3d": "Turn off rainbow reduction in 3D needs the rainbow reduction row, which this line's stock does not have",
+    "picture.anti_rbe picture.anti_rbe_off_3d": "the v1.3.1 gmpf table has no DisplayManager 203 / 205 (GmpfFirmware.RAINBOW_REDUCTION), the bollywood trees no picture_anti_rbe",
     "zoom": "no zoom_and_optical_shift in the line's trees (feature.xml support_optical_zoom false)",
     "zoom.move": "no move_only in the line's trees (support_pantilt_type 0)",
     "keystone.realtime": "no keystone_non_inductive_real_time in the line's trees",
     "keystone.obstacle": "no projection_area_self_adapt in the line's trees",
     "keystone.curtain": "no curtain_projection_self_adapt in the line's trees (auxiliary_curtain_alignment instead: open)",
     "keystone.rotation": "no picture_screen_rotation in the line's trees",
-    "keystone.angle_h": "no angle_monitor in the line's trees",
-    "keystone.angle_v": "no angle_monitor in the line's trees",
+    "keystone.angle_h keystone.angle_v": "no angle_monitor in the line's trees",
     "focus.smart": "no smart_auto_focus in the line's trees (boot_focus and displacement_focus instead: open)",
     "eye": "feature.xml support_human_detect_source_type 0: no person detection LumenEyeGuard can watch on this line, open (needs a unit)",
-    "picture.dv_screen": "feature.xml support_dolby_vision false on the MIRA 4K and 4K Pro (the AURA 3 Max adds its own)",
-    "picture.dv_screen.size": "feature.xml support_dolby_vision false on the MIRA 4K and 4K Pro (the AURA 3 Max adds its own)",
-    "picture.dv_screen.gain": "feature.xml support_dolby_vision false on the MIRA 4K and 4K Pro (the AURA 3 Max adds its own)"
+    "picture.dv_screen picture.dv_screen.size picture.dv_screen.gain": "feature.xml support_dolby_vision false on the MIRA 4K and 4K Pro (the AURA 3 Max adds its own)"
   },
   "sections": {
     "keystone": {
