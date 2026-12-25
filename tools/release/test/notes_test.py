@@ -107,7 +107,7 @@ class Notes(unittest.TestCase):
                     md = f.read()
                 self.assertEqual(md.count("\n\n---\n\n"), 1, m)
                 self.assertNotRegex(md, r"[\u2013\u2014]|[{}]|None", m)
-                self.assertTrue(re.match(r"\*\*Бета \d+ для [A-Z]+ ", md), m)
+                self.assertTrue(re.match(r"\*\*Бета \d+ для [A-Z][A-Za-z]+ ", md), m)     # the maker first, as he writes himself: XGIMI, Dangbei
                 log = os.path.join(t, m, "changelog.json")
                 self.assertEqual(os.path.exists(log), r["way"] == "ota", m)
                 if r["way"] == "ota":
