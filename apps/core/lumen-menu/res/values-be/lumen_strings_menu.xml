@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels: the Z9X projector app's own texts and translations, copied under lumen_m_ names -->
+<!-- The labels of the menu: rows, values, notes and the sections of the pages -->
 <resources>
     <string name="lumen_m_boost_effect">Boost робіць відарыс ярчэйшым, але колеры становяцца бляднейшымі. Каляровая прастора не мяняецца.</string>
     <string name="lumen_m_cec_entry">HDMI-прылады (CEC)</string>
@@ -35,4 +35,21 @@
     <string name="lumen_m_custom_name_taken">Такая назва ўжо ёсць, паспрабуйце іншую</string>
     <string name="lumen_m_custom_name_max">Дасягнута максімальная даўжыня</string>
     <string name="lumen_m_mirror_diag">Дыягностыка Miracast</string>
+    <string name="lumen_m_panel_boost_press_again">Націсніце → яшчэ раз для Boost</string>
+    <string name="lumen_m_panel_boost_leave_press_again">Націсніце ← яшчэ раз, каб выйсці з Boost</string>
+    <string name="lumen_m_lamp_off_press_again">Выява адключыцца. Каб уключыць яе зноў, націсніце кнопку сілкавання. Націсніце ← яшчэ раз, каб адключыць.</string>
+    <string name="lumen_m_panel_move_ak">Аўтатрапецыя пасля перамяшчэння</string>
+    <!-- picture modes and colour temperatures, zoom and shift, power saving, ambient speaker, the iris -->
+    <string name="lumen_m_pm_tv">ТБ</string>
+    <string name="lumen_m_ct_cool">Халодная</string>
+    <string name="lumen_m_ct_warm">Цёплая</string>
+    <string name="lumen_m_ct_custom">Карыстальніцкая</string>
+    <string name="lumen_m_lamp_off">Адключыць выяву</string>
+    <string name="lumen_m_iris">IRIS</string>
+    <string name="lumen_m_iris_dynamic">Дынамічны</string>
+    <string name="lumen_m_iris_lamp_dynamic">Пры дынамічным IRIS яркасць не мяняецца.</string>
+    <string name="lumen_m_iris_lamp_held">Пры гэтым значэнні IRIS яркасць не мяняецца.</string>
+    <string name="lumen_m_iris_light">Дазволіць зніжаць яркасць на F5.5 і F7</string>
+    <string name="lumen_m_iris_light_note">Ніколі не ярчэй за заводскую яркасць</string>
+    <string name="lumen_m_elder_mode_lock">Недаступна ў гэтым рэжыме выявы</string>
 </resources>

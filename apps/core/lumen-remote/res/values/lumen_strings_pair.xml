@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The prompt for a lost remote (remote.RemotePrompt): full screen, shown after the setup when the paired XGIMI remote
-     is unpaired or did not connect within 60 s of turning on. The key names are the ones of remote_pair_hint; the
+<!-- The prompt for a lost remote (remote.RemotePrompt): full screen, shown after the setup when the paired remote is unpaired or did not connect within 60 s of turning on. The key names are the ones of remote_pair_hint; the
      status lines reuse remote_pair_searching and remote_connected. -->
 <resources>
     <string name="lumen_remote_lost_title">Reconnect your remote</string>

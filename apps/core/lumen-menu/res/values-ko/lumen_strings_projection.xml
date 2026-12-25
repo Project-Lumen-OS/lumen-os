@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels of the X50 family's projection rows (lens memory, the remote focus picture) -->
+<!-- The lens memory and the picture of the focus key on the remote -->
 <resources>
     <string name="lumen_m_lens_memory">렌즈 메모리</string>
     <string name="lumen_m_focus_guide">리모컨으로 초점</string>

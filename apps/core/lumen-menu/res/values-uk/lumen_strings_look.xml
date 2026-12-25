@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The menu's side and size (MenuLook) and the focus page of the Image correction page: TITAN testers 2026-11-19. -->
+<!-- The menu's side and size (MenuLook) and the focus page of the Image correction page -->
 <resources>
     <string name="lumen_m_menu_side">Розташування меню</string>
     <string name="lumen_m_menu_left">Ліворуч</string>

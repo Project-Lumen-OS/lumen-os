@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels: the Z9X projector app's own texts and translations, copied under lumen_m_ names -->
+<!-- The labels of the menu: rows, values, notes and the sections of the pages -->
 <resources>
     <string name="lumen_m_boost_effect">Boost 讓畫面更亮，但顏色會變淡。色彩空間保持不變。</string>
     <string name="lumen_m_cec_entry">HDMI 裝置 (CEC)</string>
@@ -35,4 +35,21 @@
     <string name="lumen_m_custom_name_taken">名稱已存在，請嘗試其他名稱</string>
     <string name="lumen_m_custom_name_max">已達最大輸入</string>
     <string name="lumen_m_mirror_diag">Miracast 診斷</string>
+    <string name="lumen_m_panel_boost_press_again">再按一次 → 進入 Boost</string>
+    <string name="lumen_m_panel_boost_leave_press_again">再按一次 ← 退出 Boost</string>
+    <string name="lumen_m_lamp_off_press_again">畫面將關閉。按下電源鍵可重新開啟。再按一次 ← 關閉畫面。</string>
+    <string name="lumen_m_panel_move_ak">移動後自動梯形校正</string>
+    <!-- picture modes and colour temperatures, zoom and shift, power saving, ambient speaker, the iris -->
+    <string name="lumen_m_pm_tv">電視</string>
+    <string name="lumen_m_ct_cool">冷色</string>
+    <string name="lumen_m_ct_warm">暖色</string>
+    <string name="lumen_m_ct_custom">自訂</string>
+    <string name="lumen_m_lamp_off">關屏</string>
+    <string name="lumen_m_iris">光圈調整</string>
+    <string name="lumen_m_iris_dynamic">動態</string>
+    <string name="lumen_m_iris_lamp_dynamic">光圈為動態時無法調整亮度。</string>
+    <string name="lumen_m_iris_lamp_held">此光圈設定下無法調整亮度。</string>
+    <string name="lumen_m_iris_light">允許在 F5.5 和 F7 時降低亮度</string>
+    <string name="lumen_m_iris_light_note">絕不超過出廠亮度</string>
+    <string name="lumen_m_elder_mode_lock">目前影像模式下不支援</string>
 </resources>

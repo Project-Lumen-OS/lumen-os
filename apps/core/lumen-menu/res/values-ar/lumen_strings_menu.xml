@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels: the Z9X projector app's own texts and translations, copied under lumen_m_ names -->
+<!-- The labels of the menu: rows, values, notes and the sections of the pages -->
 <resources>
     <string name="lumen_m_boost_effect">يجعل Boost الصورة أكثر سطوعًا، لكن الألوان تبدو باهتة أكثر. تبقى مساحة الألوان كما هي.</string>
     <string name="lumen_m_cec_entry">أجهزة HDMI ‏(CEC)</string>
@@ -35,4 +35,22 @@
     <string name="lumen_m_custom_name_taken">هذا الاسم موجود، جرّب اسمًا آخر</string>
     <string name="lumen_m_custom_name_max">تم بلوغ الحد الأقصى للطول</string>
     <string name="lumen_m_mirror_diag">تشخيص Miracast</string>
+    <!-- right to left: the slider starts on the right, so the press towards its end (Boost) is ← and towards its start is → -->
+    <string name="lumen_m_panel_boost_press_again">اضغط ← مرة أخرى لتفعيل Boost</string>
+    <string name="lumen_m_panel_boost_leave_press_again">اضغط → مرة أخرى للخروج من Boost</string>
+    <string name="lumen_m_lamp_off_press_again">ستنطفئ الصورة. لتشغيلها مرة أخرى، اضغط زر التشغيل. اضغط → مرة أخرى لإيقافها.</string>
+    <string name="lumen_m_panel_move_ak">تصحيح شبه المنحرف بعد التحريك</string>
+    <!-- picture modes and colour temperatures, zoom and shift, power saving, ambient speaker, the iris -->
+    <string name="lumen_m_pm_tv">تلفزيون</string>
+    <string name="lumen_m_ct_cool">بارد</string>
+    <string name="lumen_m_ct_warm">دافئ</string>
+    <string name="lumen_m_ct_custom">مخصصة</string>
+    <string name="lumen_m_lamp_off">إيقاف الصورة</string>
+    <string name="lumen_m_iris">IRIS</string>
+    <string name="lumen_m_iris_dynamic">ديناميكي</string>
+    <string name="lumen_m_iris_lamp_dynamic">لا يمكن تغيير السطوع عندما يكون IRIS ديناميكيًا.</string>
+    <string name="lumen_m_iris_lamp_held">لا يمكن تغيير السطوع مع إعداد IRIS هذا.</string>
+    <string name="lumen_m_iris_light">السماح بخفض السطوع عند F5.5 و F7</string>
+    <string name="lumen_m_iris_light_note">لا يتجاوز أبدًا سطوع المصنع</string>
+    <string name="lumen_m_elder_mode_lock">غير متاح في وضع الصورة هذا</string>
 </resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dynamic black page (FeatureId PICTURE_DB_*) and the colour uniformity row -->
+<resources>
+    <string name="lumen_m_db_page">Динамический черный</string>
+    <string name="lumen_m_db_level">Уровень динамического черного</string>
+    <string name="lumen_m_db_subtitle_top">Маска субтитров вверху</string>
+    <string name="lumen_m_db_subtitle_bottom">Маска субтитров внизу</string>
+    <string name="lumen_m_db_reset">Сбросить маски субтитров</string>
+    <string name="lumen_m_color_uniformity">Настройка равномерности цвета</string>
+</resources>

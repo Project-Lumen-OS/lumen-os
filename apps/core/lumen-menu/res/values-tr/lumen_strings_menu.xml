@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels: the Z9X projector app's own texts and translations, copied under lumen_m_ names -->
+<!-- The labels of the menu: rows, values, notes and the sections of the pages -->
 <resources>
     <string name="lumen_m_boost_effect">Boost görüntüyü daha parlak yapar, ancak renkler daha soluk görünür. Renk alanı değişmez.</string>
     <string name="lumen_m_cec_entry">HDMI cihazları (CEC)</string>
@@ -35,4 +35,21 @@
     <string name="lumen_m_custom_name_taken">Bu ad zaten var, başka bir ad deneyin</string>
     <string name="lumen_m_custom_name_max">En fazla uzunluğa ulaşıldı</string>
     <string name="lumen_m_mirror_diag">Miracast tanılama</string>
+    <string name="lumen_m_panel_boost_press_again">Boost için tekrar → tuşuna basın</string>
+    <string name="lumen_m_panel_boost_leave_press_again">Boost\'tan çıkmak için tekrar ← tuşuna basın</string>
+    <string name="lumen_m_lamp_off_press_again">Görüntü kapanacak. Tekrar açmak için güç tuşuna basın. Kapatmak için tekrar ← tuşuna basın.</string>
+    <string name="lumen_m_panel_move_ak">Taşıdıktan sonra yamuk düzeltme</string>
+    <!-- picture modes and colour temperatures, zoom and shift, power saving, ambient speaker, the iris -->
+    <string name="lumen_m_pm_tv">TV</string>
+    <string name="lumen_m_ct_cool">Soğuk</string>
+    <string name="lumen_m_ct_warm">Sıcak</string>
+    <string name="lumen_m_ct_custom">Özel</string>
+    <string name="lumen_m_lamp_off">Görüntüyü kapat</string>
+    <string name="lumen_m_iris">IRIS</string>
+    <string name="lumen_m_iris_dynamic">Dinamik</string>
+    <string name="lumen_m_iris_lamp_dynamic">IRIS dinamikken parlaklık değiştirilemez.</string>
+    <string name="lumen_m_iris_lamp_held">Bu IRIS ayarında parlaklık değiştirilemez.</string>
+    <string name="lumen_m_iris_light">F5.5 ve F7\'de parlaklığı düşürmeye izin ver</string>
+    <string name="lumen_m_iris_light_note">Asla fabrika parlaklığının üzerine çıkmaz</string>
+    <string name="lumen_m_elder_mode_lock">Bu görüntü modunda kullanılamaz</string>
 </resources>

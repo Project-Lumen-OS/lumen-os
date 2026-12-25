@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels of the X50 family stock picture rows (gamma, noise reduction, local contrast, colour
-     optimisation, HDR tone mapping, the balanced colour temperature), the senior colour row and the reset question; titles reuse
-     the Z9X app's pro_* and panel_reset texts with their translations, the level words (noise reduction, local
-     contrast, senior colour) the HB app's pro_weak_hb / pro_medium_hb / pro_strong_hb -->
+<!-- The labels of the picture rows: the page and its groups, gamma, noise reduction, contrast, colours and white balance, HDR and Dolby Vision, the custom modes, the picture on every input, and why a row is locked -->
 <resources>
     <string name="lumen_m_gamma">@string/lumen_gamma</string>
     <string name="lumen_m_gamma_manual">@string/lumen_manual</string>
@@ -34,4 +31,91 @@
     <string name="lumen_m_level_low">@string/lumen_low_2</string>
     <string name="lumen_m_level_medium">@string/lumen_mid</string>
     <string name="lumen_m_level_high">@string/lumen_high_2</string>
+    <string name="lumen_m_wb">@string/lumen_white_balance</string>
+    <string name="lumen_m_wb_2">@string/lumen_2_point</string>
+    <string name="lumen_m_wb_11">@string/lumen_11_point</string>
+    <string name="lumen_m_red_gain">@string/lumen_red_gain</string>
+    <string name="lumen_m_green_gain">@string/lumen_green_gain</string>
+    <string name="lumen_m_blue_gain">@string/lumen_blue_gain</string>
+    <string name="lumen_m_red_offset">@string/lumen_red_offset</string>
+    <string name="lumen_m_green_offset">@string/lumen_green_offset</string>
+    <string name="lumen_m_blue_offset">@string/lumen_blue_offset</string>
+    <string name="lumen_m_wb_level">@string/lumen_1_d</string>
+    <string name="lumen_m_red">@string/lumen_red</string>
+    <string name="lumen_m_green">@string/lumen_green</string>
+    <string name="lumen_m_blue">@string/lumen_blue</string>
+    <string name="lumen_m_cyan">@string/lumen_cyan</string>
+    <string name="lumen_m_magenta">@string/lumen_magenta</string>
+    <string name="lumen_m_yellow">@string/lumen_yellow</string>
+    <string name="lumen_m_skin">@string/lumen_skin_tone</string>
+    <string name="lumen_m_cc">@string/lumen_color_correction</string>
+    <string name="lumen_m_cc_color">@string/lumen_color</string>
+    <string name="lumen_m_hue">@string/lumen_hue</string>
+    <string name="lumen_m_memc_original">@string/lumen_original_frame_rate</string>
+    <string name="lumen_m_reset_defaults">@string/lumen_reset_to_defaults</string>
+    <string name="lumen_m_gray_level">Gray level</string>
+    <string name="lumen_m_hdr_enh">HDR enhancement</string>
+    <string name="lumen_m_screen_size">Screen size</string>
+    <string name="lumen_m_screen_gain">Screen gain</string>
+    <string name="lumen_m_dv_bright">Dolby Vision Bright</string>
+    <string name="lumen_m_dv_dark">Dolby Vision Dark</string>
+    <string name="lumen_m_dv_screen">Dolby Vision settings</string>
+    <string name="lumen_m_auto_switch">Auto mode switch</string>
+    <string name="lumen_m_style_filter">Style filter</string>
+    <string name="lumen_m_original">Original</string>
+    <string name="lumen_m_filter_custom">Downloaded filter</string>
+    <string name="lumen_m_inches">%1$d inches</string>
+    <string name="lumen_m_original_120">Not available while Ultra 120 Hz is on</string>
+    <string name="lumen_m_original_3d">Not available in 3D</string>
+    <string name="lumen_m_original_imax">Not available with IMAX content</string>
+    <string name="lumen_m_original_video">Pick it again while a video plays</string>
+    <string name="lumen_m_imax_no_gain">Not adjustable in IMAX Enhanced</string>
+    <string name="lumen_m_imax_no_filter">Style filters do not work in IMAX Enhanced</string>
+    <string name="lumen_m_gain_0_5" translatable="false">0.5</string>
+    <string name="lumen_m_gain_0_6" translatable="false">0.6</string>
+    <string name="lumen_m_gain_0_7" translatable="false">0.7</string>
+    <string name="lumen_m_gain_0_8" translatable="false">0.8</string>
+    <string name="lumen_m_gain_0_9" translatable="false">0.9</string>
+    <string name="lumen_m_gain_1_0" translatable="false">1.0</string>
+    <string name="lumen_m_gain_1_1" translatable="false">1.1</string>
+    <string name="lumen_m_gain_1_2" translatable="false">1.2</string>
+    <string name="lumen_m_gain_1_3" translatable="false">1.3</string>
+    <string name="lumen_m_gain_1_4" translatable="false">1.4</string>
+    <string name="lumen_m_gain_1_5" translatable="false">1.5</string>
+    <string name="lumen_m_gain_1_6" translatable="false">1.6</string>
+    <string name="lumen_m_gain_1_7" translatable="false">1.7</string>
+    <string name="lumen_m_gain_1_8" translatable="false">1.8</string>
+    <string name="lumen_m_gain_1_9" translatable="false">1.9</string>
+    <string name="lumen_m_gain_2_0" translatable="false">2.0</string>
+    <string name="lumen_m_hdr_projector_brightness">Projection brightness</string>
+    <string name="lumen_m_hdr_image">Picture</string>
+    <string name="lumen_m_hdr_basic">Basic</string>
+    <string name="lumen_m_hdr_colour">Color</string>
+    <string name="lumen_m_hdr_contrast">Contrast</string>
+    <string name="lumen_m_hdr_motion">Motion</string>
+    <string name="lumen_m_hdr_clarity">Clarity</string>
+    <string name="lumen_m_hdr_image_more">More</string>
+    <string name="lumen_m_picture_settings">Professional settings</string>
+    <string name="lumen_m_pro_reset">Reset professional settings</string>
+    <string name="lumen_m_pro_reset_msg">White balance, color, gamma, contrast and noise reduction go back to their defaults. Continue?</string>
+    <string name="lumen_m_black_tuning">Dynamic black level tuning</string>
+    <!-- rows of the professional settings: HDR by the content or never, the picture style and its light per colour -->
+    <string name="lumen_m_hdr_auto">HDR</string>
+    <string name="lumen_m_picture_style">Picture style</string>
+    <string name="lumen_m_style_movie_d65">Movie D65</string>
+    <string name="lumen_m_light_reset">Restore default brightness</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions; Copy into Game where the
+         platform has it (InputCopy.copyToGame) -->
+    <string name="lumen_m_inputs">Picture on every input</string>
+    <string name="lumen_m_inputs_same">Same settings on all inputs</string>
+    <string name="lumen_m_inputs_same_ask">The settings of %1$s (%2$s) on this input go to every other input now, and every later change is shared too. Continue?</string>
+    <string name="lumen_m_inputs_copy">Copy to all inputs</string>
+    <string name="lumen_m_inputs_copy_ask">The settings of %1$s (%2$s) on this input go to every other input. Each input takes them the next time it shows this mode with this signal type. Continue?</string>
+    <string name="lumen_m_inputs_copied">Copied. The other inputs take these settings when they show this mode.</string>
+    <string name="lumen_m_inputs_undo">Undo copy</string>
+    <string name="lumen_m_inputs_undo_ask">Every input gets back the settings of %1$s (%2$s) it had before the copy. Continue?</string>
+    <string name="lumen_m_inputs_undone">The previous settings are back.</string>
+    <string name="lumen_m_inputs_game">Copy into Game</string>
+    <string name="lumen_m_inputs_game_ask">The settings of %1$s (%2$s) go into the Game picture mode of every input for this signal type. Each input takes them the next time game mode runs there. Settings that add input lag and dynamic black stay as they are in Game. Continue?</string>
+    <string name="lumen_m_inputs_game_done">Saved. Game takes these settings the next time game mode runs.</string>
 </resources>

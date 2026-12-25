@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels: the Z9X projector app's own texts and translations, copied under lumen_m_ names -->
+<!-- The labels of the menu: rows, values, notes and the sections of the pages -->
 <resources>
     <string name="lumen_m_boost_effect">Le Boost rend l’image plus lumineuse, mais les couleurs paraissent plus pâles. L’espace colorimétrique ne change pas.</string>
     <string name="lumen_m_cec_entry">Appareils HDMI (CEC)</string>
@@ -35,4 +35,21 @@
     <string name="lumen_m_custom_name_taken">Ce nom existe déjà, veuillez en choisir un autre</string>
     <string name="lumen_m_custom_name_max">Saisie maximale atteinte</string>
     <string name="lumen_m_mirror_diag">Diagnostic Miracast</string>
+    <string name="lumen_m_panel_boost_press_again">Appuyez encore sur → pour Boost</string>
+    <string name="lumen_m_panel_boost_leave_press_again">Appuyez encore sur ← pour quitter Boost</string>
+    <string name="lumen_m_lamp_off_press_again">L\'image va s\'éteindre. Pour la rallumer, appuyez sur le bouton marche. Appuyez encore sur ← pour l\'éteindre.</string>
+    <string name="lumen_m_panel_move_ak">Trapèze auto après déplacement</string>
+    <!-- picture modes and colour temperatures, zoom and shift, power saving, ambient speaker, the iris -->
+    <string name="lumen_m_pm_tv">TV</string>
+    <string name="lumen_m_ct_cool">Froide</string>
+    <string name="lumen_m_ct_warm">Chaude</string>
+    <string name="lumen_m_ct_custom">Personnalisée</string>
+    <string name="lumen_m_lamp_off">Éteindre l\'image</string>
+    <string name="lumen_m_iris">Ouverture</string>
+    <string name="lumen_m_iris_dynamic">Dynamique</string>
+    <string name="lumen_m_iris_lamp_dynamic">Avec l\'ouverture dynamique, la luminosité ne peut pas être modifiée.</string>
+    <string name="lumen_m_iris_lamp_held">Avec ce réglage d\'ouverture, la luminosité ne peut pas être modifiée.</string>
+    <string name="lumen_m_iris_light">Autoriser à baisser la luminosité à F5.5 et F7</string>
+    <string name="lumen_m_iris_light_note">Jamais au-dessus de la luminosité d\'usine</string>
+    <string name="lumen_m_elder_mode_lock">Non disponible dans ce mode d\'image</string>
 </resources>

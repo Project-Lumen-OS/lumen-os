@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels of the X50 family stock picture rows (gamma, noise reduction, local contrast, colour
-     optimisation, HDR tone mapping, the balanced colour temperature), the senior colour row and the reset question; titles reuse
-     the Z9X app's pro_* and panel_reset texts with their translations -->
+<!-- The labels of the picture rows: the page and its groups, gamma, noise reduction, contrast, colours and white balance, HDR and Dolby Vision, the custom modes, the picture on every input, and why a row is locked -->
 <resources>
     <string name="lumen_m_ct_balanced">Dengeli</string>
     <string name="lumen_m_elder_color">Yaşlılar için renkler</string>
@@ -10,4 +8,51 @@
     <string name="lumen_m_hdr10_only">Yalnızca HDR10 içerikte çalışır</string>
     <string name="lumen_m_picture_reset_msg">Bu görüntü modunun profesyonel ayarlar dahil tüm ayarları varsayılan değerlere döner. Devam edilsin mi?</string>
     <string name="lumen_m_picture_reset_all_msg">Tüm görüntü modlarının ayarları varsayılana döner. Devam edilsin mi?</string>
+    <string name="lumen_m_gray_level">Gri Seviyesi</string>
+    <string name="lumen_m_hdr_enh">HDR iyileştirme</string>
+    <string name="lumen_m_screen_size">Perde boyutu</string>
+    <string name="lumen_m_screen_gain">Perde kazancı</string>
+    <string name="lumen_m_dv_bright">Dolby Vision Bright</string>
+    <string name="lumen_m_dv_dark">Dolby Vision Dark</string>
+    <string name="lumen_m_dv_screen">Dolby Vision ayarları</string>
+    <string name="lumen_m_auto_switch">Otomatik mod geçişi</string>
+    <string name="lumen_m_style_filter">Stil filtresi</string>
+    <string name="lumen_m_original">Orijinal</string>
+    <string name="lumen_m_filter_custom">İndirilen filtre</string>
+    <string name="lumen_m_inches">%1$d inç</string>
+    <string name="lumen_m_original_120">Ultra 120 Hz açıkken kullanılamaz</string>
+    <string name="lumen_m_original_3d">3D modunda kullanılamaz</string>
+    <string name="lumen_m_original_imax">IMAX içerikte kullanılamaz</string>
+    <string name="lumen_m_original_video">Bir video oynatılırken yeniden seçin</string>
+    <string name="lumen_m_imax_no_gain">IMAX Enhanced modunda ayarlanamaz</string>
+    <string name="lumen_m_imax_no_filter">Stil filtreleri IMAX Enhanced modunda çalışmaz</string>
+    <string name="lumen_m_hdr_projector_brightness">Projeksiyon parlaklığı</string>
+    <string name="lumen_m_hdr_image">Görüntü</string>
+    <string name="lumen_m_hdr_basic">Temel</string>
+    <string name="lumen_m_hdr_colour">Renk</string>
+    <string name="lumen_m_hdr_contrast">Kontrast</string>
+    <string name="lumen_m_hdr_motion">Hareket</string>
+    <string name="lumen_m_hdr_clarity">Netlik</string>
+    <string name="lumen_m_hdr_image_more">Daha fazla</string>
+    <string name="lumen_m_picture_settings">Profesyonel ayarlar</string>
+    <string name="lumen_m_pro_reset">Profesyonel ayarları sıfırla</string>
+    <string name="lumen_m_pro_reset_msg">Beyaz dengesi, renk, gama, kontrast ve gürültü azaltma varsayılan değerlerine döner. Devam edilsin mi?</string>
+    <string name="lumen_m_black_tuning">Dinamik siyah seviyesi ayarı</string>
+    <string name="lumen_m_hdr_auto">HDR</string>
+    <string name="lumen_m_picture_style">Görüntü stili</string>
+    <string name="lumen_m_style_movie_d65">Sinema D65</string>
+    <string name="lumen_m_light_reset">Varsayılan parlaklığı geri yükle</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">Tüm girişlerde görüntü</string>
+    <string name="lumen_m_inputs_same">Tüm girişlerde aynı ayarlar</string>
+    <string name="lumen_m_inputs_same_ask">Bu girişteki %1$s (%2$s) ayarları şimdi diğer tüm girişlere geçer, sonraki her değişiklik de. Devam edilsin mi?</string>
+    <string name="lumen_m_inputs_copy">Tüm girişlere kopyala</string>
+    <string name="lumen_m_inputs_copy_ask">Bu girişteki %1$s (%2$s) ayarları diğer tüm girişlere geçer. Her giriş bu modu bu sinyal türüyle bir sonraki gösterişinde onları alır. Devam edilsin mi?</string>
+    <string name="lumen_m_inputs_copied">Kopyalandı. Diğer girişler bu modu gösterdiklerinde bu ayarları alır.</string>
+    <string name="lumen_m_inputs_undo">Kopyalamayı geri al</string>
+    <string name="lumen_m_inputs_undo_ask">Her giriş kopyalamadan önceki %1$s (%2$s) ayarlarını geri alır. Devam edilsin mi?</string>
+    <string name="lumen_m_inputs_undone">Önceki ayarlar geri geldi.</string>
+    <string name="lumen_m_inputs_game">Oyun moduna kopyala</string>
+    <string name="lumen_m_inputs_game_ask">%1$s (%2$s) ayarları bu sinyal türü için tüm girişlerin Oyun görüntü moduna geçer. Her giriş, oyun modu orada bir sonraki kez çalıştığında onları alır. Giriş gecikmesini artıran ayarlar ve dinamik siyah Oyun modundaki gibi kalır. Devam edilsin mi?</string>
+    <string name="lumen_m_inputs_game_done">Kaydedildi. Oyun modu bu ayarları oyun modu bir sonraki çalıştığında alır.</string>
 </resources>

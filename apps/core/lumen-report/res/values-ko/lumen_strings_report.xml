@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-     Problem reports (apps/core/lumen-report), translation of res/values/lumen_strings_report.xml. The texts of the former Z9X strings_report.xml
-     under the module prefix, plus the automatic reports. lumen_report_footer says 30 days = the server retention (lumen_reports.py). -->
+     Problem reports (apps/core/lumen-report), translation of res/values/lumen_strings_report.xml. lumen_report_footer says 30 days = the server retention (lumen_reports.py). -->
 <resources>
     <string name="lumen_report_title">문제 보고서 보내기</string>
     <string name="lumen_report_intro">무언가 제대로 작동하지 않으면 보고서를 보내 주세요. 개발자가 프로젝터 로그를 보고 원인을 더 빨리 찾습니다.</string>

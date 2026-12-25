@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels of the X50 family stock picture rows (gamma, noise reduction, local contrast, colour
-     optimisation, HDR tone mapping, the balanced colour temperature), the senior colour row and the reset question; titles reuse
-     the Z9X app's pro_* and panel_reset texts with their translations -->
+<!-- The labels of the picture rows: the page and its groups, gamma, noise reduction, contrast, colours and white balance, HDR and Dolby Vision, the custom modes, the picture on every input, and why a row is locked -->
 <resources>
     <string name="lumen_m_ct_balanced">Zrównoważona</string>
     <string name="lumen_m_elder_color">Kolory dla seniorów</string>
@@ -10,4 +8,51 @@
     <string name="lumen_m_hdr10_only">Działa tylko z HDR10</string>
     <string name="lumen_m_picture_reset_msg">Wszystkie ustawienia tego trybu obrazu, także profesjonalne, wrócą do domyślnych. Kontynuować?</string>
     <string name="lumen_m_picture_reset_all_msg">Ustawienia wszystkich trybów obrazu wrócą do domyślnych. Kontynuować?</string>
+    <string name="lumen_m_gray_level">Poziom szarości</string>
+    <string name="lumen_m_hdr_enh">Ulepszenie HDR</string>
+    <string name="lumen_m_screen_size">Rozmiar ekranu</string>
+    <string name="lumen_m_screen_gain">Wzmocnienie ekranu</string>
+    <string name="lumen_m_dv_bright">Dolby Vision Bright</string>
+    <string name="lumen_m_dv_dark">Dolby Vision Dark</string>
+    <string name="lumen_m_dv_screen">Ustawienia Dolby Vision</string>
+    <string name="lumen_m_auto_switch">Automatyczna zmiana trybu</string>
+    <string name="lumen_m_style_filter">Filtr stylu</string>
+    <string name="lumen_m_original">Oryginał</string>
+    <string name="lumen_m_filter_custom">Pobrany filtr</string>
+    <string name="lumen_m_inches">%1$d cali</string>
+    <string name="lumen_m_original_120">Niedostępne, gdy włączone jest Ultra 120 Hz</string>
+    <string name="lumen_m_original_3d">Niedostępne w trybie 3D</string>
+    <string name="lumen_m_original_imax">Niedostępne przy treściach IMAX</string>
+    <string name="lumen_m_original_video">Wybierz ponownie podczas odtwarzania wideo</string>
+    <string name="lumen_m_imax_no_gain">Nie można zmienić w IMAX Enhanced</string>
+    <string name="lumen_m_imax_no_filter">Filtry stylu nie działają w IMAX Enhanced</string>
+    <string name="lumen_m_hdr_projector_brightness">Jasność projekcji</string>
+    <string name="lumen_m_hdr_image">Obraz</string>
+    <string name="lumen_m_hdr_basic">Podstawowa</string>
+    <string name="lumen_m_hdr_colour">Kolor</string>
+    <string name="lumen_m_hdr_contrast">Kontrast</string>
+    <string name="lumen_m_hdr_motion">Ruch</string>
+    <string name="lumen_m_hdr_clarity">Wyrazistość</string>
+    <string name="lumen_m_hdr_image_more">Więcej</string>
+    <string name="lumen_m_picture_settings">Ustawienia profesjonalne</string>
+    <string name="lumen_m_pro_reset">Przywróć ustawienia profesjonalne</string>
+    <string name="lumen_m_pro_reset_msg">Balans bieli, kolor, gamma, kontrast i redukcja szumów wrócą do wartości domyślnych. Kontynuować?</string>
+    <string name="lumen_m_black_tuning">Dynamiczne dopasowanie poziomu czerni</string>
+    <string name="lumen_m_hdr_auto">HDR</string>
+    <string name="lumen_m_picture_style">Styl obrazu</string>
+    <string name="lumen_m_style_movie_d65">Film D65</string>
+    <string name="lumen_m_light_reset">Przywróć domyślną jasność</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">Obraz na wszystkich wejściach</string>
+    <string name="lumen_m_inputs_same">Te same ustawienia na wszystkich wejściach</string>
+    <string name="lumen_m_inputs_same_ask">Ustawienia %1$s (%2$s) z tego wejścia przejdą teraz na wszystkie inne wejścia, tak samo każda późniejsza zmiana. Kontynuować?</string>
+    <string name="lumen_m_inputs_copy">Kopiuj na wszystkie wejścia</string>
+    <string name="lumen_m_inputs_copy_ask">Ustawienia %1$s (%2$s) z tego wejścia przejdą na wszystkie inne wejścia. Każde wejście przejmie je, gdy następnym razem pokaże ten tryb z tym typem sygnału. Kontynuować?</string>
+    <string name="lumen_m_inputs_copied">Skopiowano. Inne wejścia przejmą te ustawienia, gdy pokażą ten tryb.</string>
+    <string name="lumen_m_inputs_undo">Cofnij kopiowanie</string>
+    <string name="lumen_m_inputs_undo_ask">Każde wejście odzyska ustawienia %1$s (%2$s), które miało przed kopiowaniem. Kontynuować?</string>
+    <string name="lumen_m_inputs_undone">Poprzednie ustawienia przywrócone.</string>
+    <string name="lumen_m_inputs_game">Kopiuj do trybu Gra</string>
+    <string name="lumen_m_inputs_game_ask">Ustawienia %1$s (%2$s) przejdą do trybu obrazu Gra na wszystkich wejściach dla tego typu sygnału. Każde wejście przejmie je, gdy następnym razem włączy się na nim tryb gry. Ustawienia zwiększające opóźnienie wejścia i dynamiczna czerń pozostaną jak w trybie Gra. Kontynuować?</string>
+    <string name="lumen_m_inputs_game_done">Zapisano. Tryb Gra przejmie te ustawienia przy następnym trybie gry.</string>
 </resources>

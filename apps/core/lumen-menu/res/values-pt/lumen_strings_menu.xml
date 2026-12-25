@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels: the Z9X projector app's own texts and translations, copied under lumen_m_ names -->
+<!-- The labels of the menu: rows, values, notes and the sections of the pages -->
 <resources>
     <string name="lumen_m_boost_effect">O Boost deixa a imagem mais brilhante, mas as cores ficam mais pálidas. O espaço de cor não muda.</string>
     <string name="lumen_m_cec_entry">Dispositivos HDMI (CEC)</string>
@@ -35,4 +35,21 @@
     <string name="lumen_m_custom_name_taken">O nome já existe, experimente outro</string>
     <string name="lumen_m_custom_name_max">Entrada máxima alcançada</string>
     <string name="lumen_m_mirror_diag">Diagnóstico do Miracast</string>
+    <string name="lumen_m_panel_boost_press_again">Pressione → de novo para Boost</string>
+    <string name="lumen_m_panel_boost_leave_press_again">Pressione ← de novo para sair do Boost</string>
+    <string name="lumen_m_lamp_off_press_again">A imagem vai desligar. Para ligá-la de novo, pressione o botão liga/desliga. Pressione ← de novo para desligar.</string>
+    <string name="lumen_m_panel_move_ak">Trapézio automático após mover</string>
+    <!-- picture modes and colour temperatures, zoom and shift, power saving, ambient speaker, the iris -->
+    <string name="lumen_m_pm_tv">TV</string>
+    <string name="lumen_m_ct_cool">Fria</string>
+    <string name="lumen_m_ct_warm">Quente</string>
+    <string name="lumen_m_ct_custom">Personalizada</string>
+    <string name="lumen_m_lamp_off">Desligar a imagem</string>
+    <string name="lumen_m_iris">Abertura</string>
+    <string name="lumen_m_iris_dynamic">Dinâmico</string>
+    <string name="lumen_m_iris_lamp_dynamic">Com a abertura dinâmica não é possível alterar o brilho.</string>
+    <string name="lumen_m_iris_lamp_held">Com esta definição de abertura não é possível alterar o brilho.</string>
+    <string name="lumen_m_iris_light">Permitir reduzir o brilho em F5.5 e F7</string>
+    <string name="lumen_m_iris_light_note">Nunca acima do brilho de fábrica</string>
+    <string name="lumen_m_elder_mode_lock">Indisponível neste modo de imagem</string>
 </resources>

@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels of the X50 family stock picture rows (gamma, noise reduction, local contrast, colour
-     optimisation, HDR tone mapping, the balanced colour temperature), the senior colour row and the reset question; titles reuse
-     the Z9X app's pro_* and panel_reset texts with their translations -->
+<!-- The labels of the picture rows: the page and its groups, gamma, noise reduction, contrast, colours and white balance, HDR and Dolby Vision, the custom modes, the picture on every input, and why a row is locked -->
 <resources>
     <string name="lumen_m_ct_balanced">متوازنة</string>
     <string name="lumen_m_elder_color">ألوان لكبار السن</string>
@@ -10,4 +8,51 @@
     <string name="lumen_m_hdr10_only">يعمل فقط مع محتوى HDR10</string>
     <string name="lumen_m_picture_reset_msg">ستعود كل إعدادات وضع الصورة هذا، بما فيها الاحترافية، إلى قيمها الافتراضية. هل تريد المتابعة؟</string>
     <string name="lumen_m_picture_reset_all_msg">ستعود إعدادات جميع أوضاع الصورة إلى القيم الافتراضية. هل تريد المتابعة؟</string>
+    <string name="lumen_m_gray_level">مستوى الرمادي</string>
+    <string name="lumen_m_hdr_enh">تحسين HDR</string>
+    <string name="lumen_m_screen_size">حجم الشاشة</string>
+    <string name="lumen_m_screen_gain">كسب الشاشة</string>
+    <string name="lumen_m_dv_bright">Dolby Vision Bright</string>
+    <string name="lumen_m_dv_dark">Dolby Vision Dark</string>
+    <string name="lumen_m_dv_screen">إعدادات Dolby Vision</string>
+    <string name="lumen_m_auto_switch">التبديل التلقائي للوضع</string>
+    <string name="lumen_m_style_filter">فلتر النمط</string>
+    <string name="lumen_m_original">الأصلي</string>
+    <string name="lumen_m_filter_custom">فلتر تم تنزيله</string>
+    <string name="lumen_m_inches">%1$d بوصة</string>
+    <string name="lumen_m_original_120">غير متاح أثناء تشغيل Ultra 120 هرتز</string>
+    <string name="lumen_m_original_3d">غير متاح في وضع 3D</string>
+    <string name="lumen_m_original_imax">غير متاح مع محتوى IMAX</string>
+    <string name="lumen_m_original_video">اختره مرة أخرى أثناء تشغيل فيديو</string>
+    <string name="lumen_m_imax_no_gain">لا يمكن ضبطه في IMAX Enhanced</string>
+    <string name="lumen_m_imax_no_filter">فلاتر النمط لا تعمل في IMAX Enhanced</string>
+    <string name="lumen_m_hdr_projector_brightness">سطوع الإسقاط</string>
+    <string name="lumen_m_hdr_image">الصورة</string>
+    <string name="lumen_m_hdr_basic">أساسي</string>
+    <string name="lumen_m_hdr_colour">اللون</string>
+    <string name="lumen_m_hdr_contrast">التباين</string>
+    <string name="lumen_m_hdr_motion">الحركة</string>
+    <string name="lumen_m_hdr_clarity">الوضوح</string>
+    <string name="lumen_m_hdr_image_more">المزيد</string>
+    <string name="lumen_m_picture_settings">الإعدادات الاحترافية</string>
+    <string name="lumen_m_pro_reset">إعادة ضبط الإعدادات الاحترافية</string>
+    <string name="lumen_m_pro_reset_msg">سيعود توازن الأبيض واللون وغاما والتباين وتقليل التشويش إلى قيمها الافتراضية. هل تريد المتابعة؟</string>
+    <string name="lumen_m_black_tuning">ضبط مستوى الأسود الديناميكي</string>
+    <string name="lumen_m_hdr_auto">HDR</string>
+    <string name="lumen_m_picture_style">نمط الصورة</string>
+    <string name="lumen_m_style_movie_d65">فيلم D65</string>
+    <string name="lumen_m_light_reset">استعادة السطوع الافتراضي</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">الصورة على كل المداخل</string>
+    <string name="lumen_m_inputs_same">الإعدادات نفسها على كل المداخل</string>
+    <string name="lumen_m_inputs_same_ask">ستنتقل إعدادات %1$s (%2$s) على هذا المدخل إلى كل المداخل الأخرى الآن، وكذلك كل تغيير لاحق. هل تريد المتابعة؟</string>
+    <string name="lumen_m_inputs_copy">نسخ إلى كل المداخل</string>
+    <string name="lumen_m_inputs_copy_ask">ستنتقل إعدادات %1$s (%2$s) على هذا المدخل إلى كل المداخل الأخرى. يأخذها كل مدخل في المرة القادمة التي يعرض فيها هذا الوضع بنوع الإشارة هذا. هل تريد المتابعة؟</string>
+    <string name="lumen_m_inputs_copied">تم النسخ. ستأخذ المداخل الأخرى هذه الإعدادات عندما تعرض هذا الوضع.</string>
+    <string name="lumen_m_inputs_undo">تراجع عن النسخ</string>
+    <string name="lumen_m_inputs_undo_ask">سيستعيد كل مدخل إعدادات %1$s (%2$s) التي كانت لديه قبل النسخ. هل تريد المتابعة؟</string>
+    <string name="lumen_m_inputs_undone">عادت الإعدادات السابقة.</string>
+    <string name="lumen_m_inputs_game">نسخ إلى وضع اللعبة</string>
+    <string name="lumen_m_inputs_game_ask">ستنتقل إعدادات %1$s (%2$s) إلى وضع الصورة «لعبة» في كل المداخل لنوع الإشارة هذا. يأخذها كل مدخل في المرة القادمة التي يعمل فيها وضع اللعب عليه. تبقى الإعدادات التي تزيد تأخير الإدخال والأسود الديناميكي كما هي في «لعبة». هل تريد المتابعة؟</string>
+    <string name="lumen_m_inputs_game_done">تم الحفظ. سيأخذ وضع «لعبة» هذه الإعدادات في المرة القادمة التي يعمل فيها وضع اللعب.</string>
 </resources>

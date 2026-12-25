@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels: the Z9X projector app's own texts and translations, copied under lumen_m_ names -->
+<!-- The labels of the menu: rows, values, notes and the sections of the pages -->
 <resources>
     <string name="lumen_m_boost_effect">Boost rozjaśnia obraz, ale kolory stają się bledsze. Przestrzeń barw się nie zmienia.</string>
     <string name="lumen_m_cec_entry">Urządzenia HDMI (CEC)</string>
@@ -35,4 +35,21 @@
     <string name="lumen_m_custom_name_taken">Nazwa już istnieje, spróbuj innej</string>
     <string name="lumen_m_custom_name_max">Osiągnięto maks. liczbę wejść</string>
     <string name="lumen_m_mirror_diag">Diagnostyka Miracast</string>
+    <string name="lumen_m_panel_boost_press_again">Naciśnij → jeszcze raz, aby włączyć Boost</string>
+    <string name="lumen_m_panel_boost_leave_press_again">Naciśnij ← jeszcze raz, aby wyjść z Boost</string>
+    <string name="lumen_m_lamp_off_press_again">Obraz się wyłączy. Aby włączyć go ponownie, naciśnij przycisk zasilania. Naciśnij ← jeszcze raz, aby wyłączyć.</string>
+    <string name="lumen_m_panel_move_ak">Korekcja trapezu po przesunięciu</string>
+    <!-- picture modes and colour temperatures, zoom and shift, power saving, ambient speaker, the iris -->
+    <string name="lumen_m_pm_tv">TV</string>
+    <string name="lumen_m_ct_cool">Zimna</string>
+    <string name="lumen_m_ct_warm">Ciepła</string>
+    <string name="lumen_m_ct_custom">Własna</string>
+    <string name="lumen_m_lamp_off">Wyłącz obraz</string>
+    <string name="lumen_m_iris">Przysłona</string>
+    <string name="lumen_m_iris_dynamic">Dynamiczna</string>
+    <string name="lumen_m_iris_lamp_dynamic">Przy dynamicznej przysłonie nie można zmienić jasności.</string>
+    <string name="lumen_m_iris_lamp_held">Przy tym ustawieniu przysłony nie można zmienić jasności.</string>
+    <string name="lumen_m_iris_light">Zezwalaj na zmniejszanie jasności przy F5.5 i F7</string>
+    <string name="lumen_m_iris_light_note">Nigdy jaśniej niż fabrycznie</string>
+    <string name="lumen_m_elder_mode_lock">Niedostępne w tym trybie obrazu</string>
 </resources>

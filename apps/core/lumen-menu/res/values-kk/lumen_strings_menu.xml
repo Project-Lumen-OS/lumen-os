@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels: the Z9X projector app's own texts and translations, copied under lumen_m_ names -->
+<!-- The labels of the menu: rows, values, notes and the sections of the pages -->
 <resources>
     <string name="lumen_m_boost_effect">Boost суретті жарығырақ етеді, бірақ түстер солғындайды. Түс кеңістігі өзгермейді.</string>
     <string name="lumen_m_cec_entry">HDMI құрылғылары (CEC)</string>
@@ -35,4 +35,21 @@
     <string name="lumen_m_custom_name_taken">Бұл атау бар, басқасын енгізіңіз</string>
     <string name="lumen_m_custom_name_max">Ең ұзын ұзындыққа жетті</string>
     <string name="lumen_m_mirror_diag">Miracast диагностикасы</string>
+    <string name="lumen_m_panel_boost_press_again">Boost үшін → түймесін тағы басыңыз</string>
+    <string name="lumen_m_panel_boost_leave_press_again">Boost режимінен шығу үшін ← түймесін тағы басыңыз</string>
+    <string name="lumen_m_lamp_off_press_again">Кескін өшеді. Қайта қосу үшін қуат түймесін басыңыз. Өшіру үшін ← түймесін тағы басыңыз.</string>
+    <string name="lumen_m_panel_move_ak">Жылжытқаннан кейін трапецияны түзету</string>
+    <!-- picture modes and colour temperatures, zoom and shift, power saving, ambient speaker, the iris -->
+    <string name="lumen_m_pm_tv">ТВ</string>
+    <string name="lumen_m_ct_cool">Суық</string>
+    <string name="lumen_m_ct_warm">Жылы</string>
+    <string name="lumen_m_ct_custom">Пайдаланушы</string>
+    <string name="lumen_m_lamp_off">Кескінді өшіру</string>
+    <string name="lumen_m_iris">IRIS</string>
+    <string name="lumen_m_iris_dynamic">Динамикалық</string>
+    <string name="lumen_m_iris_lamp_dynamic">IRIS динамикалық болғанда жарықтықты өзгерту мүмкін емес.</string>
+    <string name="lumen_m_iris_lamp_held">Осы IRIS мәнінде жарықтықты өзгерту мүмкін емес.</string>
+    <string name="lumen_m_iris_light">F5.5 және F7 кезінде жарықтықты азайтуға рұқсат ету</string>
+    <string name="lumen_m_iris_light_note">Зауыттық жарықтықтан ешқашан жоғары емес</string>
+    <string name="lumen_m_elder_mode_lock">Бұл сурет режимінде қолжетімсіз</string>
 </resources>

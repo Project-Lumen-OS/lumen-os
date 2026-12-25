@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Stock gap rows, round 2: the screensaver rows of every model. The senior colour lock means the stock
-     cur_mode_not_support_elder_adjustment. -->
-<resources>
-    <string name="lumen_m_elder_mode_lock">No disponible en este modo de imagen</string>
-</resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels: the Z9X projector app's own texts and translations, copied under lumen_m_ names -->
+<!-- The labels of the menu: rows, values, notes and the sections of the pages -->
 <resources>
     <string name="lumen_m_boost_effect">Boost makes the picture brighter, but colors look paler. The color space stays as it is.</string>
     <string name="lumen_m_cec_entry">HDMI devices (CEC)</string>
@@ -172,4 +172,53 @@
     <!-- the quick menu picture tile: the picture mode, then the HDR format of the signal on screen -->
     <string name="lumen_m_mode_with_format" translatable="false">%1$s (%2$s)</string>
     <string name="lumen_m_mirror_diag">Miracast diagnostics</string>
+    <string name="lumen_m_panel_move_ak">Auto keystone after moving</string>
+    <string name="lumen_m_boost_effect_brighter">@string/lumen_boost_higher_brightness_leaving_boost</string>
+    <string name="lumen_m_panel_speed_top_note">@string/lumen_top_speed_keystone_correction_is</string>
+    <string name="lumen_m_cancel">@string/lumen_cancel</string>
+    <string name="lumen_m_panel_boost_press_again">Press → again for Boost</string>
+    <string name="lumen_m_panel_boost_leave_press_again">Press ← again to leave Boost</string>
+    <string name="lumen_m_lamp_off_press_again">The picture will turn off. To turn it back on, press the power button. Press ← again to turn it off.</string>
+    <string name="lumen_m_toast_setup_running">@string/lumen_finish_the_setup_first</string>
+    <string name="lumen_m_panel_tileval_pm_ai">@string/lumen_ai_picture_2</string>
+    <string name="lumen_m_panel_tileval_pm_color_accuracy">@string/lumen_color_accuracy_2</string>
+    <string name="lumen_m_panel_tileval_pm_performance">@string/lumen_performance_2</string>
+    <!-- picture modes and colour temperatures, zoom and shift, power saving, ambient speaker, the iris -->
+    <string name="lumen_m_pm_movie">@string/lumen_movie</string>
+    <string name="lumen_m_pm_tv">TV</string>
+    <string name="lumen_m_pm_custom">@string/lumen_custom</string>
+    <string name="lumen_m_ct_cool">Cool</string>
+    <string name="lumen_m_ct_warm">Warm</string>
+    <string name="lumen_m_zs_title">@string/lumen_zoom_and_shift</string>
+    <string name="lumen_m_eco">@string/lumen_power_saving</string>
+    <string name="lumen_m_ambient_speaker">@string/lumen_ambient_speaker</string>
+    <string name="lumen_m_ct_custom">Custom</string>
+    <string name="lumen_m_lamp_off">Turn off screen</string>
+    <string name="lumen_m_iris">Iris</string>
+    <string name="lumen_m_iris_dynamic">Dynamic</string>
+    <string name="lumen_m_iris_lamp_dynamic">Brightness cannot be changed while the iris is set to Dynamic.</string>
+    <string name="lumen_m_iris_lamp_held">Brightness cannot be changed at this iris setting.</string>
+    <string name="lumen_m_iris_light">Allow lowering brightness at F5.5 and F7</string>
+    <string name="lumen_m_iris_light_note">Never above the stock light level</string>
+    <string name="lumen_m_iris_f2" translatable="false">f/2.0</string>
+    <string name="lumen_m_iris_f3" translatable="false">f/3.0</string>
+    <string name="lumen_m_iris_f4" translatable="false">f/4.0</string>
+    <string name="lumen_m_iris_f5_5" translatable="false">f/5.5</string>
+    <string name="lumen_m_iris_f7" translatable="false">f/7.0</string>
+    <string name="lumen_m_iris_f3_5" translatable="false">f/3.5</string>
+    <string name="lumen_m_iris_f5" translatable="false">f/5.0</string>
+    <string name="lumen_m_hdr_screensaver">@string/lumen_screensaver</string>
+    <string name="lumen_m_dream_now">@string/lumen_start_screensaver</string>
+    <string name="lumen_m_dream_delay">@string/lumen_start_after</string>
+    <string name="lumen_m_dream_never">@string/lumen_never</string>
+    <string name="lumen_m_dream_minutes">@string/lumen_1_d_min</string>
+    <string name="lumen_m_dream_hours">@string/lumen_1_d_h</string>
+    <string name="lumen_m_elder_mode_lock">Not available in this picture mode</string>
+    <!-- the Show row of the screensaver (settings.screensaver_show): the row shows each dream's own name when it can
+         read it (ModuleScreens), these are its fallbacks -->
+    <string name="lumen_m_dream_show">@string/lumen_show</string>
+    <string name="lumen_m_dream_sky">@string/lumen_live_landscape</string>
+    <string name="lumen_m_dream_gallery">@string/lumen_gallery</string>
+    <string name="lumen_m_dream_photos">@string/lumen_photos</string>
+    <string name="lumen_m_dream_clock">@string/lumen_clock</string>
 </resources>

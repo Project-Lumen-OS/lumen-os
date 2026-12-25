@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels: the Z9X projector app's own texts and translations, copied under lumen_m_ names -->
+<!-- The labels of the menu: rows, values, notes and the sections of the pages -->
 <resources>
     <string name="lumen_m_boost_effect">Boost делает картинку ярче, но цвета становятся бледнее. Цветовое пространство не меняется.</string>
     <string name="lumen_m_cec_entry">HDMI-устройства (CEC)</string>
@@ -35,4 +35,21 @@
     <string name="lumen_m_custom_name_taken">Имя уже существует, попробуйте другое</string>
     <string name="lumen_m_custom_name_max">Достигнута максимальная длина</string>
     <string name="lumen_m_mirror_diag">Диагностика Miracast</string>
+    <string name="lumen_m_panel_move_ak">Автокоррекция трапеции после перемещения</string>
+    <string name="lumen_m_panel_boost_press_again">Нажмите → ещё раз для Boost</string>
+    <string name="lumen_m_panel_boost_leave_press_again">Нажмите ← ещё раз, чтобы выйти из Boost</string>
+    <string name="lumen_m_lamp_off_press_again">Изображение отключится. Чтобы включить его снова, нажмите кнопку питания. Нажмите ← ещё раз, чтобы отключить.</string>
+    <!-- picture modes and colour temperatures, zoom and shift, power saving, ambient speaker, the iris -->
+    <string name="lumen_m_pm_tv">ТВ</string>
+    <string name="lumen_m_ct_cool">Холодная</string>
+    <string name="lumen_m_ct_warm">Тёплая</string>
+    <string name="lumen_m_ct_custom">Пользовательская</string>
+    <string name="lumen_m_lamp_off">Отключить изображение</string>
+    <string name="lumen_m_iris">Диафрагма</string>
+    <string name="lumen_m_iris_dynamic">Динамический</string>
+    <string name="lumen_m_iris_lamp_dynamic">При динамической диафрагме яркость не меняется.</string>
+    <string name="lumen_m_iris_lamp_held">При этом значении диафрагмы яркость не меняется.</string>
+    <string name="lumen_m_iris_light">Разрешить уменьшать яркость на F5.5 и F7</string>
+    <string name="lumen_m_iris_light_note">Никогда не ярче заводской яркости</string>
+    <string name="lumen_m_elder_mode_lock">Недоступно в этом режиме изображения</string>
 </resources>

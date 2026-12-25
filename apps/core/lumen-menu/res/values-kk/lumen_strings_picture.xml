@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels of the X50 family stock picture rows (gamma, noise reduction, local contrast, colour
-     optimisation, HDR tone mapping, the balanced colour temperature), the senior colour row and the reset question; titles reuse
-     the Z9X app's pro_* and panel_reset texts with their translations -->
+<!-- The labels of the picture rows: the page and its groups, gamma, noise reduction, contrast, colours and white balance, HDR and Dolby Vision, the custom modes, the picture on every input, and why a row is locked -->
 <resources>
     <string name="lumen_m_ct_balanced">Теңгерімді</string>
     <string name="lumen_m_elder_color">Егде жастағыларға арналған түстер</string>
@@ -10,4 +8,51 @@
     <string name="lumen_m_hdr10_only">Тек HDR10 мазмұнымен жұмыс істейді</string>
     <string name="lumen_m_picture_reset_msg">Осы кескін режимінің барлық параметрлері, кәсіби параметрлерімен қоса, әдепкі мәндерге оралады. Жалғастыру керек пе?</string>
     <string name="lumen_m_picture_reset_all_msg">Барлық сурет режимдерінің параметрлері стандартқа қайтады. Жалғастыру керек пе?</string>
+    <string name="lumen_m_gray_level">Сұр деңгейі</string>
+    <string name="lumen_m_hdr_enh">HDR жақсарту</string>
+    <string name="lumen_m_screen_size">Экран өлшемі</string>
+    <string name="lumen_m_screen_gain">Экран күшейтуі</string>
+    <string name="lumen_m_dv_bright">Dolby Vision Bright</string>
+    <string name="lumen_m_dv_dark">Dolby Vision Dark</string>
+    <string name="lumen_m_dv_screen">Dolby Vision параметрлері</string>
+    <string name="lumen_m_auto_switch">Режимді автоматты ауыстыру</string>
+    <string name="lumen_m_style_filter">Стиль сүзгісі</string>
+    <string name="lumen_m_original">Түпнұсқа</string>
+    <string name="lumen_m_filter_custom">Жүктелген сүзгі</string>
+    <string name="lumen_m_inches">%1$d дюйм</string>
+    <string name="lumen_m_original_120">Ultra 120 Гц қосулы кезде қолжетімсіз</string>
+    <string name="lumen_m_original_3d">3D режимінде қолжетімсіз</string>
+    <string name="lumen_m_original_imax">IMAX мазмұнымен қолжетімсіз</string>
+    <string name="lumen_m_original_video">Бейне ойнап тұрғанда қайта таңдаңыз</string>
+    <string name="lumen_m_imax_no_gain">IMAX Enhanced режимінде реттелмейді</string>
+    <string name="lumen_m_imax_no_filter">IMAX Enhanced режимінде стиль сүзгілері жұмыс істемейді</string>
+    <string name="lumen_m_hdr_projector_brightness">Проекция жарықтығы</string>
+    <string name="lumen_m_hdr_image">Сурет</string>
+    <string name="lumen_m_hdr_basic">Негізгі</string>
+    <string name="lumen_m_hdr_colour">Түс</string>
+    <string name="lumen_m_hdr_contrast">Контраст</string>
+    <string name="lumen_m_hdr_motion">Қозғалыс</string>
+    <string name="lumen_m_hdr_clarity">Анықтық</string>
+    <string name="lumen_m_hdr_image_more">Көбірек</string>
+    <string name="lumen_m_picture_settings">Кәсіби параметрлер</string>
+    <string name="lumen_m_pro_reset">Кәсіби параметрлерді қалпына келтіру</string>
+    <string name="lumen_m_pro_reset_msg">Ақ түс балансы, түс, гамма, контраст және шуды азайту әдепкі мәндерге оралады. Жалғастыру керек пе?</string>
+    <string name="lumen_m_black_tuning">Қара деңгейін динамикалық баптау</string>
+    <string name="lumen_m_hdr_auto">HDR</string>
+    <string name="lumen_m_picture_style">Сурет стилі</string>
+    <string name="lumen_m_style_movie_d65">Кино D65</string>
+    <string name="lumen_m_light_reset">Әдепкі жарықтықты қайтару</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">Барлық кірістердегі сурет</string>
+    <string name="lumen_m_inputs_same">Барлық кірістерде бірдей баптаулар</string>
+    <string name="lumen_m_inputs_same_ask">Осы кірістегі %1$s (%2$s) баптаулары қазір барлық басқа кірістерге өтеді, кейінгі әр өзгеріс те. Жалғастыру керек пе?</string>
+    <string name="lumen_m_inputs_copy">Барлық кірістерге көшіру</string>
+    <string name="lumen_m_inputs_copy_ask">Осы кірістегі %1$s (%2$s) баптаулары барлық басқа кірістерге өтеді. Әр кіріс оларды осы режимді осы сигнал түрімен келесі жолы көрсеткенде алады. Жалғастыру керек пе?</string>
+    <string name="lumen_m_inputs_copied">Көшірілді. Басқа кірістер осы режимді көрсеткенде бұл баптауларды алады.</string>
+    <string name="lumen_m_inputs_undo">Көшіруді болдырмау</string>
+    <string name="lumen_m_inputs_undo_ask">Әр кіріс көшіруге дейінгі %1$s (%2$s) баптауларын қайтарады. Жалғастыру керек пе?</string>
+    <string name="lumen_m_inputs_undone">Бұрынғы баптаулар қайтарылды.</string>
+    <string name="lumen_m_inputs_game">«Ойын» режиміне көшіру</string>
+    <string name="lumen_m_inputs_game_ask">%1$s (%2$s) баптаулары осы сигнал түрі үшін барлық кірістердің «Ойын» сурет режиміне өтеді. Әр кіріс оларды онда ойын режимі келесі жолы қосылғанда алады. Енгізу кідірісін арттыратын баптаулар мен динамикалық қара «Ойын» режиміндегідей қалады. Жалғастыру керек пе?</string>
+    <string name="lumen_m_inputs_game_done">Сақталды. «Ойын» режимі бұл баптауларды ойын режимі келесі қосылғанда алады.</string>
 </resources>

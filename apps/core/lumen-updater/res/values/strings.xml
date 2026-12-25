@@ -163,7 +163,7 @@
     <string name="n_available_body">Open to download and install.</string>
     <string name="n_ready_title">Restart to finish the update</string>
     <string name="n_auto_title">Installing Lumen OS %1$s automatically</string>
-    <!-- Play 6 (recovery install) -->
+    <!-- The install through the recovery -->
     <string name="blk_recovery">This projector cannot install updates over the air yet: the one-time setup is missing. Update it from a computer with lumen-install.</string>
     <string name="blk_power">Connect the power adapter: the update takes a few minutes.</string>
     <string name="consent_title_recovery">Install the update?</string>

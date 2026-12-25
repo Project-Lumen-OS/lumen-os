@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- The serial port page and the parental controls row (own wording) -->
+<resources>
+    <string name="lumen_m_serial">직렬 포트 제어</string>
+    <string name="lumen_m_serial_switch">RS-232로 제어</string>
+    <string name="lumen_m_serial_id_group">ID 그룹</string>
+    <string name="lumen_m_serial_id_number">ID 번호</string>
+    <string name="lumen_m_serial_ack_group">그룹 명령에 응답</string>
+    <string name="lumen_m_serial_ack_all">전체 명령에 응답</string>
+    <string name="lumen_m_serial_master">마스터 모드</string>
+</resources>

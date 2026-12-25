@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lumen game menu, design A (Z9X, 2026-11-11): plain words, no dashes, no semicolons. -->
+<!-- Lumen game menu, plain words, no dashes, no semicolons. -->
 <resources>
     <string name="lumen_gm_group_speed">Szybkość</string>
     <string name="lumen_gm_group_picture">Obraz</string>

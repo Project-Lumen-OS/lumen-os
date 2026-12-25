@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels of the X50 family stock picture rows (gamma, noise reduction, local contrast, colour
-     optimisation, HDR tone mapping, the balanced colour temperature), the senior colour row and the reset question; titles reuse
-     the Z9X app's pro_* and panel_reset texts with their translations -->
+<!-- The labels of the picture rows: the page and its groups, gamma, noise reduction, contrast, colours and white balance, HDR and Dolby Vision, the custom modes, the picture on every input, and why a row is locked -->
 <resources>
     <string name="lumen_m_ct_balanced">均衡</string>
     <string name="lumen_m_elder_color">長輩色彩優化</string>
@@ -10,4 +8,51 @@
     <string name="lumen_m_hdr10_only">僅對 HDR10 生效</string>
     <string name="lumen_m_picture_reset_msg">此影像模式的所有設定（包括專業設定）將恢復預設值。要繼續嗎？</string>
     <string name="lumen_m_picture_reset_all_msg">所有影像模式的設定都將恢復預設。是否繼續？</string>
+    <string name="lumen_m_gray_level">灰階點</string>
+    <string name="lumen_m_hdr_enh">HDR增強</string>
+    <string name="lumen_m_screen_size">布幕尺寸</string>
+    <string name="lumen_m_screen_gain">布幕增益</string>
+    <string name="lumen_m_dv_bright">Dolby Vision 明亮</string>
+    <string name="lumen_m_dv_dark">Dolby Vision 暗</string>
+    <string name="lumen_m_dv_screen">杜比視界設定</string>
+    <string name="lumen_m_auto_switch">自動切換</string>
+    <string name="lumen_m_style_filter">風格濾鏡</string>
+    <string name="lumen_m_original">原圖</string>
+    <string name="lumen_m_filter_custom">已下載的濾鏡</string>
+    <string name="lumen_m_inches">%1$d吋</string>
+    <string name="lumen_m_original_120">開啟 Ultra 120 Hz 時無法使用</string>
+    <string name="lumen_m_original_3d">3D 模式下無法使用</string>
+    <string name="lumen_m_original_imax">IMAX 片源下無法使用</string>
+    <string name="lumen_m_original_video">請在影片播放時重新選擇</string>
+    <string name="lumen_m_imax_no_gain">IMAX Enhanced 下無法調整</string>
+    <string name="lumen_m_imax_no_filter">IMAX Enhanced 下不支援風格濾鏡</string>
+    <string name="lumen_m_hdr_projector_brightness">投影亮度</string>
+    <string name="lumen_m_hdr_image">畫面</string>
+    <string name="lumen_m_hdr_basic">基本</string>
+    <string name="lumen_m_hdr_colour">色彩</string>
+    <string name="lumen_m_hdr_contrast">對比度</string>
+    <string name="lumen_m_hdr_motion">動態</string>
+    <string name="lumen_m_hdr_clarity">清晰度</string>
+    <string name="lumen_m_hdr_image_more">更多</string>
+    <string name="lumen_m_picture_settings">專業設定</string>
+    <string name="lumen_m_pro_reset">重設專業設定</string>
+    <string name="lumen_m_pro_reset_msg">白平衡、色彩、Gamma、對比度和降噪將恢復預設值。要繼續嗎？</string>
+    <string name="lumen_m_black_tuning">動態黑階校正</string>
+    <string name="lumen_m_hdr_auto">HDR</string>
+    <string name="lumen_m_picture_style">影像風格</string>
+    <string name="lumen_m_style_movie_d65">電影D65</string>
+    <string name="lumen_m_light_reset">恢復預設亮度</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">所有訊號源的畫面</string>
+    <string name="lumen_m_inputs_same">所有訊號源使用相同設定</string>
+    <string name="lumen_m_inputs_same_ask">此訊號源的 %1$s（%2$s）設定將立即套用到其他所有訊號源，之後的每次變更也會同步。是否繼續？</string>
+    <string name="lumen_m_inputs_copy">複製到所有訊號源</string>
+    <string name="lumen_m_inputs_copy_ask">此訊號源的 %1$s（%2$s）設定將套用到其他所有訊號源。每個訊號源下次以此訊號類型顯示此模式時取得這些設定。是否繼續？</string>
+    <string name="lumen_m_inputs_copied">已複製。其他訊號源顯示此模式時將取得這些設定。</string>
+    <string name="lumen_m_inputs_undo">復原複製</string>
+    <string name="lumen_m_inputs_undo_ask">每個訊號源將恢復複製前的 %1$s（%2$s）設定。是否繼續？</string>
+    <string name="lumen_m_inputs_undone">已恢復先前的設定。</string>
+    <string name="lumen_m_inputs_game">複製到遊戲模式</string>
+    <string name="lumen_m_inputs_game_ask">%1$s（%2$s）的設定將套用到所有訊號源在此訊號類型下的遊戲畫面模式。每個訊號源下次執行遊戲模式時取得這些設定。會增加輸入延遲的設定和動態黑位保持遊戲模式中的值。是否繼續？</string>
+    <string name="lumen_m_inputs_game_done">已儲存。下次執行遊戲模式時遊戲模式將取得這些設定。</string>
 </resources>

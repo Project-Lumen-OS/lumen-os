@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-     Problem reports (apps/core/lumen-report), translation of res/values/lumen_strings_report.xml. The texts of the former Z9X strings_report.xml
-     under the module prefix, plus the automatic reports. lumen_report_footer says 30 days = the server retention (lumen_reports.py). -->
+     Problem reports (apps/core/lumen-report), translation of res/values/lumen_strings_report.xml. lumen_report_footer says 30 days = the server retention (lumen_reports.py). -->
 <resources>
     <string name="lumen_report_title">Wyślij raport o problemie</string>
     <string name="lumen_report_intro">Jeśli coś nie działa jak trzeba, wyślij raport. Deweloper zobaczy logi projektora i szybciej znajdzie przyczynę.</string>

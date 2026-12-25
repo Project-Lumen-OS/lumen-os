@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- Colour gamut, rainbow reduction, same contrast, and the shift of the picture on the screen -->
+<resources>
+    <string name="lumen_m_gamut_native">Natif</string>
+    <string name="lumen_m_gamut_bt2020">BT.2020</string>
+    <string name="lumen_m_gamut_p3">DCI-P3</string>
+    <string name="lumen_m_gamut_bt709">BT.709</string>
+    <string name="lumen_m_gamut_adobe">Adobe RGB</string>
+    <string name="lumen_m_anti_rbe">Réduction de l\'effet arc-en-ciel</string>
+    <string name="lumen_m_keep_contrast">Même contraste et DBLE partout</string>
+    <string name="lumen_m_keep_contrast_note">Le contraste IA, le noir dynamique et les contrastes local et dynamique restent les mêmes partout : SDR et HDR, chaque mode d\'image et chaque entrée. Si vous en changez un, il s\'applique partout.</string>
+    <string name="lumen_m_anti_rbe_mode">Mode de réduction de l\'effet arc-en-ciel</string>
+    <string name="lumen_m_anti_rbe_enhanced">Amélioré</string>
+    <string name="lumen_m_zoom_move">Décalage de l\'image</string>
+    <string name="lumen_m_move_hint">Les flèches décalent l\'image. Au-delà du bord, le projecteur pivote.</string>
+</resources>

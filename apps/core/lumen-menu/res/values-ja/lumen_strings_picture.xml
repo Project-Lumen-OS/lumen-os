@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
-<!-- lumen-menu labels of the X50 family stock picture rows (gamma, noise reduction, local contrast, colour
-     optimisation, HDR tone mapping, the balanced colour temperature), the senior colour row and the reset question; titles reuse
-     the Z9X app's pro_* and panel_reset texts with their translations -->
+<!-- The labels of the picture rows: the page and its groups, gamma, noise reduction, contrast, colours and white balance, HDR and Dolby Vision, the custom modes, the picture on every input, and why a row is locked -->
 <resources>
     <string name="lumen_m_ct_balanced">バランス</string>
     <string name="lumen_m_elder_color">シニア向けカラー</string>
@@ -10,4 +8,51 @@
     <string name="lumen_m_hdr10_only">HDR10 コンテンツでのみ有効です</string>
     <string name="lumen_m_picture_reset_msg">この映像モードのすべての設定が、プロ設定も含めて初期値に戻ります。続けますか？</string>
     <string name="lumen_m_picture_reset_all_msg">すべての画像モードの設定が初期値に戻ります。続けますか？</string>
+    <string name="lumen_m_gray_level">グレーレベル</string>
+    <string name="lumen_m_hdr_enh">HDR強化</string>
+    <string name="lumen_m_screen_size">スクリーンサイズ</string>
+    <string name="lumen_m_screen_gain">スクリーンゲイン</string>
+    <string name="lumen_m_dv_bright">Dolby Vision Bright</string>
+    <string name="lumen_m_dv_dark">Dolby Vision Dark</string>
+    <string name="lumen_m_dv_screen">Dolby Vision設定</string>
+    <string name="lumen_m_auto_switch">モード自動切替</string>
+    <string name="lumen_m_style_filter">スタイルフィルター</string>
+    <string name="lumen_m_original">オリジナル</string>
+    <string name="lumen_m_filter_custom">ダウンロードしたフィルター</string>
+    <string name="lumen_m_inches">%1$dインチ</string>
+    <string name="lumen_m_original_120">Ultra 120 Hz がオンの間は使用できません</string>
+    <string name="lumen_m_original_3d">3D では使用できません</string>
+    <string name="lumen_m_original_imax">IMAX コンテンツでは使用できません</string>
+    <string name="lumen_m_original_video">動画の再生中にもう一度選択してください</string>
+    <string name="lumen_m_imax_no_gain">IMAX Enhanced では調整できません</string>
+    <string name="lumen_m_imax_no_filter">IMAX Enhanced ではスタイルフィルターは使えません</string>
+    <string name="lumen_m_hdr_projector_brightness">投影輝度</string>
+    <string name="lumen_m_hdr_image">ピクチャー</string>
+    <string name="lumen_m_hdr_basic">基本</string>
+    <string name="lumen_m_hdr_colour">カラー</string>
+    <string name="lumen_m_hdr_contrast">コントラスト</string>
+    <string name="lumen_m_hdr_motion">動き</string>
+    <string name="lumen_m_hdr_clarity">明瞭さ</string>
+    <string name="lumen_m_hdr_image_more">そのほか</string>
+    <string name="lumen_m_picture_settings">プロフェッショナルな設定</string>
+    <string name="lumen_m_pro_reset">プロ設定をリセット</string>
+    <string name="lumen_m_pro_reset_msg">ホワイトバランス、色、ガンマ、コントラスト、ノイズリダクションが初期値に戻ります。続けますか？</string>
+    <string name="lumen_m_black_tuning">ダイナミック黒レベル調整</string>
+    <string name="lumen_m_hdr_auto">HDR</string>
+    <string name="lumen_m_picture_style">画像スタイル</string>
+    <string name="lumen_m_style_movie_d65">映画 D65</string>
+    <string name="lumen_m_light_reset">明るさを既定に戻す</string>
+    <!-- the page Picture on every input (InputPictures): its rows, notes and questions -->
+    <string name="lumen_m_inputs">すべての入力の映像</string>
+    <string name="lumen_m_inputs_same">すべての入力で同じ設定</string>
+    <string name="lumen_m_inputs_same_ask">この入力の %1$s（%2$s）の設定を今すぐ他のすべての入力に適用し、以降の変更もすべて共有します。続行しますか？</string>
+    <string name="lumen_m_inputs_copy">すべての入力にコピー</string>
+    <string name="lumen_m_inputs_copy_ask">この入力の %1$s（%2$s）の設定を他のすべての入力に適用します。各入力は、次にこのモードをこの信号の種類で表示したときに設定を受け取ります。続行しますか？</string>
+    <string name="lumen_m_inputs_copied">コピーしました。他の入力はこのモードを表示したときにこの設定を受け取ります。</string>
+    <string name="lumen_m_inputs_undo">コピーを元に戻す</string>
+    <string name="lumen_m_inputs_undo_ask">各入力はコピー前の %1$s（%2$s）の設定に戻ります。続行しますか？</string>
+    <string name="lumen_m_inputs_undone">以前の設定に戻しました。</string>
+    <string name="lumen_m_inputs_game">ゲームにコピー</string>
+    <string name="lumen_m_inputs_game_ask">%1$s（%2$s）の設定を、この信号の種類のすべての入力のゲーム画質モードに適用します。各入力は、次にそこでゲームモードが動作したときに設定を受け取ります。入力遅延を増やす設定とダイナミックブラックはゲームのままです。続行しますか？</string>
+    <string name="lumen_m_inputs_game_done">保存しました。次にゲームモードが動作したときにゲームがこの設定を受け取ります。</string>
 </resources>
