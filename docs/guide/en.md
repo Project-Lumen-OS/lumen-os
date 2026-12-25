@@ -17,7 +17,7 @@ How to use the projector on Lumen OS 1.0.5. How to install the system is in the
 | Four diamonds | all apps | |
 | Ambient | the living-sky screensaver | |
 | App keys (iQIYI, bilibili) | the app you gave them | |
-| Power | sleep: the lamp goes off at once | menu: sleep, restart, power off, sleep timer |
+| Power | menu: turn off screen, sleep, power off, restart, sleep timer | sleep: the lamp goes off at once |
 
 Give the app keys any app in "Projector > Remote keys".
 
@@ -125,10 +125,11 @@ Without Google services, apps come from a USB stick: "Lumen Home > Files", the s
 
 ## Sleep and power-on
 
-- A short press of Power: the projector sleeps, the lamp goes off at once. The remote wakes it where you
-  left it.
+- Hold Power: the projector sleeps, the lamp goes off at once. The remote wakes it where you left it. "All
+  settings > General > Short press of the power key" swaps the press and the hold.
 - "Projector > Power on > Sound at power-on": the stock power-on sound.
-- Sleep timer and the power menu: hold Power.
+- Sleep timer: in the power menu (a press of Power) and in "All settings > General". The choices are 15 minutes to 2
+  hours, or a time of your own.
 
 ## Updates
 

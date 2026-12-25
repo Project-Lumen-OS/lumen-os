@@ -156,8 +156,8 @@ of the stock apps, the codes are found by method name in
 | Dynamic black level tuning | yes (x50-picture-stock) | node image_mode_vibrant_correct under the dynamic black (dianapro, dianamax, dianahy trees, not athena35ultramax), VibrantCorrectDialog: a two-way slider -40..40, each step 193 setVibrantHDRXCoeff(step / 2000), 192 read back; the row is gone while 174 reads 0 |
 | Brightness level, turbo light, AI contrast, HDR mapping | no | brightness / turbo go through GmFactory setCommonCmd("Xlab", "ALA_*") (factory channel), the laser stays vendor-controlled; AI contrast / HDR args not traced |
 | Sound modes | yes (t17 list) | the X50 tree sound_effect: AI 3, music 2, movie 1, karaoke 4, sports 12, standard 20 (SoundHelper.setSoundMode -> GmAudioManager 6, read 7); the remote's speaker-mode key (64, stock Bluetooth speaker mode NewSounderMode) sends nothing |
-| Sleep timer | no | needs PowerManager.goToSleep (DEVICE_POWER): this app is not platform-signed on the Z9X-keyed framework |
-| Power menu | framework | long POWER (LumenPowerOverlay) |
+| Sleep timer | yes | the page of every projector (lumen-menu `SleepTimerPage` over core `power/SleepTimer`), the stock notices at 5 minutes and from 10 s, then the power key (`X50KeySleep`) |
+| Power menu | yes | the menu of every projector (lumen-menu `PowerMenu`), opened by the remote's power key (core `power/PowerKey`) |
 | Input source | org.lumen.tvinput | Source key |
 | Android settings | link row | the gear opened it before t11 |
 

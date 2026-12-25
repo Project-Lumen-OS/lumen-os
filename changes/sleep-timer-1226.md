@@ -1,0 +1,7 @@
+- Z9X, Z9X HB, RS 20, T10 and Play 6: the sleep timer goes on when the projector app starts again (a crash, an update of Lumen Core from the Store). It was lost then, and the projector stayed on.
+- Every projector but the JMGO has the same sleep timer: Off, 15 and 30 minutes, 1, 1.5 and 2 hours, or a time of your own from 5 minutes to 4 hours. The X50, TITAN, RS30, MIRA, AURA and Dangbei families had no time of your own, the others no choices above 30 minutes. How it ends stays as it was on each model: a slow fade of picture, sound and light, or the two notices of XGIMI and then sleep.
+- The row Sleep timer in All settings opens a page of the menu that marks the running time and says when the projector turns off. On the Z9X, RS 20, T10 and Play 6 the power menu came up instead. The tile of Lumen Home opens the timer alone on every model, as on the Z9X HB.
+- X50, TITAN, RS30, MIRA, AURA and Dangbei: a time chosen in the power menu closes it and says when the projector turns off.
+- The note a minute before the end names the held power key only where holding it opens the power menu. With the stock setting holding it puts the projector to sleep.
+- X50, TITAN, RS30, MIRA, AURA and Dangbei: another press of the power key while the projector is going to sleep does nothing.
+- Checked by tests, not yet on a projector.

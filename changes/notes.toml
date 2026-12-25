@@ -125,6 +125,22 @@ from = "signal-state-1226.md"
 en = "Auto 3D hears when the source itself announces 3D over HDMI."
 ru = "Авто 3D понимает, когда источник сам сообщает о 3D по HDMI."
 
+id = "sleep-timer-stays"
+day = "2026-12-26"
+for = "z9x hb rs20 t10"
+from = "sleep-timer-1226.md"
+en = "The sleep timer goes on when Lumen Core is updated or starts again. Before, it was lost, and the projector stayed on."
+ru = "Таймер сна продолжает идти, когда Lumen Core обновляется или запускается заново. Раньше он сбрасывался, и проектор оставался включённым."
+
+[[note]]
+id = "sleep-timer-page"
+day = "2026-12-26"
+for = "all -jmgo"
+from = "sleep-timer-1226.md"
+en = "The sleep timer has the same choices everywhere: 15 minutes to 2 hours, or a time of your own up to 4 hours. You find it in All settings, General, and in the power menu."
+ru = "У таймера сна везде один и тот же выбор: от 15 минут до 2 часов или своё время до 4 часов. Он в «Все настройки», «Общие», и в меню питания."
+short = ["Sleep timer up to 4 hours.", "Таймер сна до 4 часов."]
+
 # ---------------------------------------------------------------- since the betas of 19 December
 [[note]]
 id = "for-good"
