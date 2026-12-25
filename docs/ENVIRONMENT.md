@@ -25,13 +25,13 @@ lumen() { docker run --rm --init -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$HOM
 lumen doctor
 ```
 
-The guides say `./gradlew <task>`, in the container it is `lumen <task>`. `/work` is the clone and `/cache` keeps everything that is downloaded. A directory of your computer that the build has to see needs a `-v` of its own. The list of the programs is `tools/container/programs.tsv`. The rows with `tests` there are only for the [tests that are scripts](TESTING.md#tests-that-are-scripts).
+The guides say `./gradlew <task>`, in the container it is `lumen <task>`. `/work` is the clone and `/cache` keeps everything that is downloaded. A directory of your computer that the build has to see needs a `-v` of its own. The list of the programs is `tools/container/programs.tsv`. The rows with `tests` there are only for the [tests that are scripts](TESTING.md#tests-that-are-scripts), those with `release` for a [release](RELEASE.md).
 
-The programs that pack an image decide its bytes. With another version of them you still get an image, but it can differ from ours, and `doctor` says so. For a release this is an error: `./gradlew doctor -Prelease=true`.
+The programs that pack an image decide its bytes. With another version of them you still get an image, but it can differ from ours, and `doctor` says so. For a release this is an error, and so is everything else that only a release needs: `./gradlew doctor -Prelease=true`.
 
 ## The files
 
-Some files are too large for Git or come out of an Android build, and two are libraries for the [fixes of the base](../tools/base_patch/README.md). They are listed in [`inputs.lock`](../inputs.lock) with size, SHA-256, address, licence and purpose. Those without an address are the three Android bases and the compiler of one of them: **the project does not give them out**. The packages need none of them, an image needs [a base of your own](#the-android-base).
+Some files are too large for Git or come out of an Android build, and two are libraries for the [fixes of the base](../tools/base_patch/README.md). They are listed in [`inputs.lock`](../inputs.lock) with size, SHA-256, address, licence and purpose. Those without an address are the three Android bases, the compiler of one of them and the [OTA tools](RELEASE.md#the-ota-tools) of a release: **the project does not give them out**. The packages need none of them, an image needs [a base of your own](#the-android-base).
 
 ```sh
 ./gradlew inputs          # which of them are here

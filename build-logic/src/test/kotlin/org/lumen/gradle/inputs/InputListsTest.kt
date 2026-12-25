@@ -47,8 +47,8 @@ class InputListsTest {
         assertTrue(files.all { (it.address ?: "/${it.file}").endsWith("/${it.file}") && it.licence.isNotBlank() && it.purpose.isNotBlank() })
         // The owner has decided that the bases are not given out. A row that offers one again is a mistake.
         val kept = files.filter { it.address == null }
-        assertEquals(files.filter { it.name.startsWith("base-") || it.name.startsWith("compiler-") }, kept)
-        assertEquals(7, kept.size)
+        assertEquals(files.filter { it.name.startsWith("base-") || it.name.startsWith("compiler-") || it.forRelease }, kept)
+        assertEquals(8, kept.size)
         assertTrue(files.all { it.packed.size < 2L shl 30 }, "GitHub takes no file of 2 GB")
         val sdk = AndroidSdk(repository)
         assertEquals(listOf("platforms/android-34", "build-tools/36.0.0", "ndk/27.2.12479018"), sdk.archives.map { it.home })
@@ -62,7 +62,7 @@ class InputListsTest {
         val programs = HostProgram.read(File(repository, HostProgram.FILE))
         val container = File(repository, "tools/container/Dockerfile").readText()
         val installed = Regex("\\b([a-z0-9][a-z0-9.+-]*)=(\\S+)").findAll(container.substringAfter("apt-get install")).map { it.groupValues[1] to it.groupValues[2] }.toMap()
-        assertEquals(programs.filter { "base" !in it.use }.associate { it.pkg to it.version }, installed - setOf("openjdk-21-jdk-headless", "ca-certificates"))
+        assertEquals(programs.filter { (it.use - setOf("base", "release")).isNotEmpty() }.associate { it.pkg to it.version }, installed - setOf("openjdk-21-jdk-headless", "ca-certificates"))
         val pins = File(repository, "image-plan/packaging-tasks/src/main/kotlin/org/lumen/gradle/erofs").walk().filter { it.isFile }.joinToString("") { it.readText() }
         assertEquals(emptyList<String>(), programs.filter { it.sha256 != null && it.sha256 !in pins }.map { it.path })
     }
@@ -80,6 +80,18 @@ class InputListsTest {
         assertEquals(Health.MISS, Doctor.system("Mac OS X", "aarch64").health)
         assertEquals(Health.WARN, Doctor.memory(4L shl 30).health)
         assertEquals(Health.MISS, Doctor.disk("a test", File(dir, "not/there/yet"), Long.MAX_VALUE).health)
+    }
+
+    @Test
+    fun `doctor asks for the OTA tools apart from the bases`() {
+        val (lock, store) = InputLock.read(File(repository, InputLock.FILE)) to InputStore(dir)
+        val said = Doctor.inputs(lock, store).joinToString("\n")
+        assertTrue("base-arm64" in said && InputFile.RELEASE !in said, said)
+        Doctor.otaTools(lock, store).run { assertEquals(Health.MISS to true, health to ("docs/RELEASE.md" in help!!)) }
+        val tools = lock.select(listOf(InputFile.RELEASE)).single()
+        assertTrue("docs/RELEASE.md" in tools.way && "docs/BASE.md" in lock.select(listOf("base-arm64")).single().way)
+        java.io.RandomAccessFile(store.place(tools), "rw").use { it.setLength(tools.used.size) }
+        assertEquals(Health.OK, Doctor.otaTools(lock, store).health)
     }
 
     @Test

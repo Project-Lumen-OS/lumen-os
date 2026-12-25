@@ -5,7 +5,7 @@
 # step S6):
 #
 #   bash tools/devices/test/ota_tools_test.sh                 every case, a stub delta_generator
-#   DELTA_GENERATOR=~/lumen-builder-backup/otatools/bin/delta_generator bash tools/devices/test/ota_tools_test.sh
+#   DELTA_GENERATOR=$(python3 -B release/ota/ota_conf.py tool delta_generator) bash tools/devices/test/ota_tools_test.sh
 #                                                             the payload cases with the real delta_generator
 #
 # The groups run in order and build on each other (payload_ makes the packages that manifest_, cross_ and release_

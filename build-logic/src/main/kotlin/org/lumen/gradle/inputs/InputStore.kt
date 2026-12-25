@@ -52,7 +52,7 @@ class InputStore(val dir: File, private val offer: File? = null, private val off
                     null
                 } catch (e: IOException) {
                     "${file.name}: ${e.message ?: e}\n    ${file.purpose}\n    file ${file.file}, ${file.packed.size} bytes, SHA-256 ${file.packed.sha256}\n" +
-                        "    " + (file.address?.let { "from $it" } ?: OWN)
+                        "    " + file.way
                 }
             }
         }
@@ -160,7 +160,7 @@ class InputStore(val dir: File, private val offer: File? = null, private val off
     }
 
     companion object {
-        /** What helps somebody who lacks a file without an address. */
+        /** What helps somebody who lacks a base or the compiler of one. */
         const val OWN = "build a base of your own: docs/BASE.md, and image-plan/SELFBUILD.md for an image on it. The packages need none"
 
         /** Everything that the build keeps between its runs on this computer: $LUMEN_CACHE, or ~/.cache/lumen. */

@@ -14,7 +14,7 @@
 #   ota.sh finish CODENAME VERSION IMAGE OUT CHANGELOG.json
 #       make_ota.py finish (the release names of model.py; OTA_CONF=no: --cert and the release gate
 #       check_release_assets.py on the image and the package), the payload verifies with the model's certificate and
-#       NOT with the sibling's (when delta_generator is on PATH), ota_extractor rebuilds IMAGE byte for byte, then the
+#       NOT with the sibling's, ota_extractor rebuilds IMAGE byte for byte (both programs are the input ota-tools), then the
 #       unsigned file of every updater channel of model.py CHANNEL_LIST in OUT/channel (make_manifest.py --unsigned).
 #   ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES CHANGELOG.json [MIN_VERSION_CODE]
 #       KIT = the layout publish.sh uploads: the image, the full package and every delta file of OUT as hard links,
@@ -51,6 +51,7 @@ case $CMD:$KIND in
 esac
 sha() { if command -v sha256sum > /dev/null; then sha256sum < "$1" | cut -c1-64; else shasum -a 256 < "$1" | cut -c1-64; fi; }
 cd "$G" || die "no tree $G"
+ota_tool() { python3 -B release/ota/ota_conf.py tool "$1"; }
 finished() {  # the check of a finished image, for the ways on which no tool of release/ota asks it by itself (no ota table, Lumen OS Live, the computer)
   python3 -B release/ota/check_finished.py --model "$C" "$IMG" > "$OUT/finished.log" 2>&1 || { tail -20 "$OUT/finished.log"; die "check_finished"; }
   tail -1 "$OUT/finished.log"
@@ -178,6 +179,8 @@ finish)
   STEP=FINISH; CL=${6:-}
   [ -f "$CL" ] || die "no changelog JSON"
   for f in payload.sig metadata.sig ota.json; do [ -s "$OUT/$f" ] || die "no $OUT/$f (sign.sh --digests first)"; done
+  # they prove the finished package, and nothing goes on without that
+  GENERATOR=$(ota_tool delta_generator) && EXTRACTOR=$(ota_tool ota_extractor) || die "the programs that prove the package"
   if [ "$OTA_CONF" = yes ]; then
     python3 -B release/ota/make_ota.py --device "$C" finish --out "$OUT" > "$OUT/finish.log" 2>&1 \
       || { tail -20 "$OUT/finish.log"; die "make_ota finish"; }
@@ -191,28 +194,23 @@ finish)
       || { tail -20 "$OUT/release_assets.log"; die "check_release_assets (the image and the package)"; }
     echo "ok   check_release_assets: the image and the package"
   fi
-  W=$(mktemp -d "${TMPDIR:-/tmp}/lumen_ota.XXXXXX"); : "${W:?}"; trap 'rm -rf "$W"' EXIT
-  if command -v delta_generator > /dev/null && [ -f "$OUT/payload.bin" ]; then
-    openssl x509 -in "$CERT" -pubkey -noout > "$W/own.pem" || die "certificate"
-    delta_generator --in_file="$OUT/payload.bin" --public_key="$W/own.pem" > /dev/null 2>&1 \
-      && echo "ok   the payload verifies with the $C OTA certificate" || die "the payload does not verify with $CERT"
-    if [ -n "$SIBLING_CERT" ]; then
-      openssl x509 -in "$SIBLING_CERT" -pubkey -noout > "$W/sib.pem"
-      ! delta_generator --in_file="$OUT/payload.bin" --public_key="$W/sib.pem" > /dev/null 2>&1 \
-        && echo "ok   the sibling certificate refuses it" || die "the payload verifies with the sibling $SIBLING_CERT"
-    fi
-  else
-    echo "note no delta_generator or payload.bin here: the payload signature is checked by verify.sh where it is"
+  W=$(mktemp -d "$OUT/proof.XXXXXX") || die "mktemp"; : "${W:?}"; trap 'rm -rf "$W"' EXIT   # as large as the image, so not in a /tmp in the memory
+  [ -f "$OUT/payload.bin" ] || die "make_ota finish left no payload.bin"
+  openssl x509 -in "$CERT" -pubkey -noout > "$W/own.pem" || die "certificate"
+  "$GENERATOR" --in_file="$OUT/payload.bin" --public_key="$W/own.pem" > /dev/null 2>&1 \
+    && echo "ok   the payload verifies with the $C OTA certificate" || die "the payload does not verify with $CERT"
+  if [ -n "$SIBLING_CERT" ]; then
+    openssl x509 -in "$SIBLING_CERT" -pubkey -noout > "$W/sib.pem" || die "certificate of the sibling"
+    ! "$GENERATOR" --in_file="$OUT/payload.bin" --public_key="$W/sib.pem" > /dev/null 2>&1 \
+      && echo "ok   the sibling certificate refuses it" || die "the payload verifies with the sibling $SIBLING_CERT"
   fi
-  if command -v ota_extractor > /dev/null && [ -f "$OUT/payload.bin" ]; then
-    # ota_extractor opens <output_dir>/system.img and never creates the folder itself
-    mkdir -p "$W/x" || die "mkdir $W/x"
-    ota_extractor --payload "$OUT/payload.bin" --output_dir "$W/x" --partitions system > "$W/x.log" 2>&1 \
-      || { tail -5 "$W/x.log"; die "ota_extractor"; }
-    [ "$(sha "$W/x/system.img")" = "$(sha "$IMG")" ] && echo "ok   ota_extractor rebuilds the image byte for byte" \
-      || die "the payload does not rebuild $IMG"
-    rm -rf "$W/x"
-  fi
+  # ota_extractor opens <output_dir>/system.img and never creates the folder itself
+  mkdir -p "$W/x" || die "mkdir $W/x"
+  "$EXTRACTOR" --payload "$OUT/payload.bin" --output_dir "$W/x" --partitions system > "$W/x.log" 2>&1 \
+    || { tail -5 "$W/x.log"; die "ota_extractor"; }
+  [ "$(sha "$W/x/system.img")" = "$(sha "$IMG")" ] && echo "ok   ota_extractor rebuilds the image byte for byte" \
+    || die "the payload does not rebuild $IMG"
+  rm -rf "$W/x"
   rm -f "$OUT/payload.unsigned.bin"
   rm -rf "$OUT/channel"; mkdir -p "$OUT/channel"
   BID=$(python3 -B -c "import json,sys; print(json.load(open(sys.argv[1]))['build_id'])" "$OUT/ota.json" 2>/dev/null || true)

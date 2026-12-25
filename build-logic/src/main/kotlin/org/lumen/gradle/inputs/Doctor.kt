@@ -7,7 +7,7 @@ import org.gradle.api.GradleException
 /**
  * A program or library of the host, a row of `tools/container/programs.tsv`. One with a [sha256] decides bytes of an image,
  * and the pinned file is the one in [version] of the Ubuntu package [pkg]. [use] has one or more of `image`, `inputs`, `sdk`,
- * `check`, `airplay`, `tests` and `base`.
+ * `check`, `airplay`, `tests`, `release` and `base`.
  */
 class HostProgram(val path: String, val pkg: String, val version: String, val sha256: String?, val use: Set<String>, val purpose: String) {
     companion object {
@@ -99,11 +99,17 @@ object Doctor {
 
     /** A file that the project does not give out is missing on most computers, and no fault of theirs: it is a warning, and an error only for a release. */
     fun inputs(lock: InputLock, store: InputStore): List<Finding> {
-        val (offered, own) = lock.files.partition { it.address != null }
+        val (offered, own) = lock.files.filterNot { it.forRelease }.partition { it.address != null }
         val lacks = own.filter { store.state(it, quick = true) != InputState.THERE }
         return listOf(offered(offered, store)) + if (own.isEmpty()) emptyList() else listOf(
             if (lacks.isEmpty()) Finding(Health.OK, "${own.size} files of the recorded bases in ${store.dir}")
             else Finding(Health.WARN, "the project does not give out ${lacks.joinToString(", ") { it.name }}", InputStore.OWN))
+    }
+
+    /** What the update packages of a release are made with, beside the programs of the computer. */
+    fun otaTools(lock: InputLock, store: InputStore): Finding = lock.select(listOf(InputFile.RELEASE)).single().let {
+        if (store.state(it, quick = true) == InputState.THERE) Finding(Health.OK, "${it.name} in ${store.dir}")
+        else Finding(Health.MISS, "${it.name}: ${it.purpose}", "the project does not give it out, docs/RELEASE.md says where it is and how it is made")
     }
 
     private fun offered(files: List<InputFile>, store: InputStore): Finding {

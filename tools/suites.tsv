@@ -187,6 +187,7 @@ release-naming	test	-	tools/release/test/naming_test.py
 release-notes	test	-	tools/release/test/notes_test.py
 release-ota-gapps-mutate	mutants	-	release/ota/test/gapps_mutate.py
 release-ota-licences	test	-	release/ota/test/licences_test.py
+release-ota-tools	test	-	release/ota/test/ota_tools_test.py
 release-pack-installer	test	program:zip,program:unzip	release/ota/test/pack_installer.sh
 release-prune	test	-	tools/release/test/prune_test.py
 release-store-gate	test	-	tools/release/test/store_gate_test.py

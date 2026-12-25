@@ -7,6 +7,7 @@ shares (tools/release/README.md). As a program:
                                                keys folder
   ota_conf.py [--root DIR] CODENAME KEY        one value
   ota_conf.py version-code VERSION             the version code of x.y.z, x.y.z-betaN or x.y.z-rcN
+  ota_conf.py tool NAME                        the path of a program, as every tool of release/ota finds it
 
 Format: data only, never sourced. One key=value per line, '#' starts a comment line, empty lines allowed; a key
 appears at most once, unknown keys are an error; a list is space-separated. Keys (all required unless marked):
@@ -62,6 +63,7 @@ sys.path.insert(0, TOOLS)
 sys.path.insert(0, HERE)
 import devices  # noqa: E402
 import fwset  # noqa: E402
+import ota_tools  # noqa: E402
 
 FOLDER = "release/ota"
 KEYS = ("wire_id", "super_group", "vabc", "sig_size", "manifest_tag", "package_tag", "repo",
@@ -257,25 +259,21 @@ def refuse_keys(reg, codename, kd):
 
 
 def tool(name):
-    """A host tool: $NAME (upper case), PATH, then the build hosts' otatools folders."""
-    p = os.environ.get(name.upper().replace(".", "_")) or shutil.which(name)
+    """A program of this computer: $NAME (upper case), PATH, the folders where e2fsprogs lies and only root looks (Homebrew keeps it apart), and the
+    programs of Android out of the input ota-tools of the build."""
+    variable = name.upper().replace(".", "_")
+    p = os.environ.get(variable) or shutil.which(name)
     if p:
         return p
-    # e2fsprogs lies where only root looks, and Homebrew keeps it apart
-    for d in ("~/lumen-builder-backup/otatools/bin", "~/otatools/bin", "~/lineage/out/host/linux-x86/bin", "/usr/sbin", "/sbin", "/opt/homebrew/opt/e2fsprogs/sbin", "/usr/local/opt/e2fsprogs/sbin"):
-        d = os.path.expanduser(d)
+    for d in ("/usr/sbin", "/sbin", "/opt/homebrew/opt/e2fsprogs/sbin", "/usr/local/opt/e2fsprogs/sbin"):
         if os.access(os.path.join(d, name), os.X_OK):
             return os.path.join(d, name)
-    raise OtaError("%s not found ($%s, PATH, ~/lumen-builder-backup/otatools/bin)" % (name, name.upper().replace(".", "_")))
-
-
-def tool_env(path):
-    """The environment for an otatools binary: LD_LIBRARY_PATH=<its folder>/../lib64 when that folder exists."""
-    env = dict(os.environ)
-    lib = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(path))), "lib64")
-    if os.path.isdir(lib):
-        env["LD_LIBRARY_PATH"] = lib + (":" + env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else "")
-    return env
+    if name not in ota_tools.PROGRAMS:
+        raise OtaError("%s not found ($%s, PATH)" % (name, variable))
+    try:
+        return ota_tools.program(ROOT, name)
+    except ota_tools.Lacking as e:
+        raise OtaError("%s not found ($%s, PATH): %s" % (name, variable, e))
 
 
 def props_text(b):
@@ -619,6 +617,9 @@ def main(argv):
     try:
         if len(argv) == 2 and argv[0] == "version-code":
             print(version_code(argv[1]))
+            return 0
+        if len(argv) == 2 and argv[0] == "tool":
+            print(tool(argv[1]))
             return 0
         if len(argv) in (1, 2):
             dev = device(root, argv[0])

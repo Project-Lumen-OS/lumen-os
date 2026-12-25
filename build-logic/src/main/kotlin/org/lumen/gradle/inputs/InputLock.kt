@@ -23,6 +23,16 @@ data class InputFile(
 ) {
     /** What the build reads, and with its SHA-256 the name of the file in the store. */
     val used: Fingerprint get() = content ?: packed
+
+    /** The programs that make and read an update package. Nothing but a release starts them. */
+    val forRelease: Boolean get() = name == RELEASE
+
+    /** What helps somebody who lacks it. */
+    val way: String get() = address?.let { "from $it" } ?: if (forRelease) "only a release needs it: docs/RELEASE.md" else InputStore.OWN
+
+    companion object {
+        const val RELEASE = "ota-tools"
+    }
 }
 
 /**

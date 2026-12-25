@@ -136,16 +136,19 @@ abstract class DoctorTask : StoreTask() {
             Doctor.jdk(Runtime.version(), File(System.getProperty("java.home"))), Doctor.memory(memory),
             Doctor.disk("an image", root.get(), Doctor.IMAGE_GIB)) +
             ask { (it - APART).isNotEmpty() } + Doctor.sdk(parts, sdk.get()) + Doctor.inputs(lock(), store())
+        val published = ask { RELEASE in it } + Doctor.otaTools(lock(), store())
         logger.quiet(findings.joinToString("\n"))
         logger.quiet("\nOnly for LumenAirPlay of the Store, ./gradlew app -Papp=LumenAirPlay (docs/BUILD.md):")
         logger.quiet((Doctor.airPlay(parts, AndroidSdk.ndkPlace(ndk.orNull, System::getenv, File(sdk.get(), parts.ndk.home)), root.get()) + ask { AIRPLAY in it }).joinToString("\n"))
         logger.quiet("\nOnly for the tests that are scripts, ./gradlew hostSuites (docs/TESTING.md):")
         logger.quiet(ask { TESTS in it }.joinToString("\n"))
+        logger.quiet("\nOnly for a release, ./gradlew tasks --group release (docs/RELEASE.md):")
+        logger.quiet(published.joinToString("\n"))
         logger.quiet("\nOnly for a base of your own from the Android sources (docs/BASE.md):")
         logger.quiet((ask { BASE in it } + Doctor.disk("the Android sources and their build", cache.get(), Doctor.BASE_GIB)).joinToString("\n"))
-        val lacks = findings.count { it.health == Health.MISS || release.get() && it.health == Health.WARN }
+        val lacks = findings.count { it.health == Health.MISS || release.get() && it.health == Health.WARN } + if (release.get()) published.count { it.health != Health.OK } else 0
         if (lacks > 0) throw GradleException("${if (lacks == 1) "One thing is" else "$lacks things are"} missing${if (release.get()) " for a release" else ""}, see above. ./gradlew check needs only the JDK, git and python3.")
-        val base = lock().files.all { it.address != null || store().state(it, quick = true) == InputState.THERE }
+        val base = lock().files.all { it.address != null || it.forRelease || store().state(it, quick = true) == InputState.THERE }
         logger.quiet(if (base) "\nEverything is there for the packages and the images." else "\nEverything is there for the packages. An image needs a base of your own.")
     }
 
@@ -162,8 +165,9 @@ abstract class DoctorTask : StoreTask() {
         const val BASE = "base"
         const val TESTS = "tests"
         const val AIRPLAY = "airplay"
+        const val RELEASE = "release"
 
         /** What the packages and the images do without. */
-        val APART = setOf(BASE, TESTS, AIRPLAY)
+        val APART = setOf(BASE, TESTS, AIRPLAY, RELEASE)
     }
 }

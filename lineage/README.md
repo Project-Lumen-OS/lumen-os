@@ -1,6 +1,6 @@
 # The Android bases: what they are, licences, sources
 
-This text belongs to the files that `inputs.lock` lists. The release `build-inputs-1` has those with an address there. The bases and the compiler are not given out: they are in this text because every image of Lumen OS is made from them.
+This text belongs to the files that `inputs.lock` lists. The release `build-inputs-1` has those with an address there. The bases, the compiler and the OTA tools are not given out: they are in this text because every image or update package of Lumen OS is made with them.
 
 **The bases** `base-*.system.img.zst` are system images of [LineageOS](https://lineageos.org) 21 (Android 14, AP2A.240905.003, products `lineage_gsi_tv_arm64` and `lineage_gsi_tv_arm`), packed with zstd. They were built from public sources with the patches in `lineage/patches` and are signed with the public test keys of Android. Nothing of the manufacturer of a projector is in them. They are parts for building an image and cannot be installed.
 
@@ -22,6 +22,8 @@ Six files in each of them have zeros in the place of their content: the packages
 `base-*.installed-files.json` is the list of files that the Android build writes about its image.
 
 **`compiler-arm32-*.tar.zst`** has the compiler `dex2oatd64` of Android and the boot classes from the build of `base-arm32`, as that build left them. G0058 gets some packages compiled ahead of time with it. The compiler and the classes of Android are under Apache-2.0. `core-oj.jar` has classes of OpenJDK under GPL-2.0 with the Classpath Exception, other boot classes are from ICU and Bouncy Castle: [libcore.txt](licences/libcore.txt), [icu.txt](licences/icu.txt), [bouncycastle.txt](licences/bouncycastle.txt). Their sources are the projects `libcore`, `external/icu` and `external/bouncycastle` of the same manifest.
+
+**`ota-tools-*.tar.zst`** has the programs `delta_generator` and `ota_extractor` of Android (`system/update_engine`) with the libraries that they load, built from the sources of `base-arm64`. They make and read the update packages, and no image has them. update_engine and most of the libraries are under Apache-2.0. The others have licences of their own: BoringSSL, the base library of Chromium, Protocol Buffers, libevent, LZ4, PCRE2, zlib, libselinux and e2fsprogs. Their sources, with these texts, are projects of the same manifest.
 
 **`framework-headers.jar`** has the names and signatures of the classes of the Android framework, without code, from the build of `base-arm64`. Apache-2.0.
 

@@ -12,9 +12,8 @@ Which model, which rules (tools/release/README.md):
   (section Z9X);
 - --device CODENAME: a model with devices/<codename>/ota.conf (HB, X50 family, TITAN): wire id, super group, VABC, signature size, scanner,
   tags and channels come from the registry and ota.conf (section --device).
-Runs where the OTA host tools are: delta_generator from $DELTA_GENERATOR, PATH, ~/lumen-builder-backup/otatools/bin
-(LD_LIBRARY_PATH=<its folder>/../lib64 set here), ~/otatools/bin or ~/lineage/out/host/linux-x86/bin (build it once
-with build_otatools.sh). It never sees a private key: the signing computer signs two 32-byte hashes (sign_payload.py) and 'finish'
+delta_generator of Android comes from $DELTA_GENERATOR, PATH or the input ota-tools of the build (ota_tools.py).
+It never sees a private key: the signing computer signs two 32-byte hashes (sign_payload.py) and 'finish'
 inserts them.
 
 Payload (both): --partition_names=system --is_partial_update, major 2, minor 9 (this update_engine's
@@ -117,7 +116,7 @@ def tool(name):
 
 def run(cmd):
     print("+ " + " ".join(cmd), flush=True)
-    r = subprocess.run(cmd, env=ota_conf.tool_env(cmd[0]))
+    r = subprocess.run(cmd)
     if r.returncode:
         die(f"{os.path.basename(cmd[0])} failed ({r.returncode})")
 

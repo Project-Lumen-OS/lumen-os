@@ -29,7 +29,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import struct
 import subprocess
 import sys
@@ -42,7 +41,6 @@ sys.path[:0] = [os.path.join(G, "tools", "devices"), os.path.join(G, "release", 
 import devices  # noqa: E402
 import ota_conf  # noqa: E402  (image_props: dump.erofs, read only)
 
-DG_DEFAULT = os.path.expanduser("~/lumen-builder-backup/lineage-out/host/linux-x86/bin/delta_generator")
 MAX_MANIFEST = 1 << 20
 
 
@@ -144,10 +142,10 @@ def cmd_source(a):
 
 # ------------------------------------------------------------------ 2. build (+ apply)
 def delta_generator():
-    for p in (os.environ.get("DELTA_GENERATOR"), shutil.which("delta_generator"), DG_DEFAULT):
-        if p and os.path.isfile(p):
-            return p
-    die("no delta_generator ($DELTA_GENERATOR, PATH or " + DG_DEFAULT + ")")
+    try:
+        return ota_conf.tool("delta_generator")
+    except ota_conf.OtaError as e:
+        die(str(e))
 
 
 def payload_parts(path):

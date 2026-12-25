@@ -24,6 +24,7 @@ RUN apt-get update \
       g++=4:15.2.0-5ubuntu1 \
       bison=2:3.8.2+dfsg-1ubuntu0.26.04.1 \
       curl=8.18.0-1ubuntu2.9 \
+      openssl=3.5.5-1ubuntu3.8 \
       fakeroot=1.37.2-1 \
       gawk=1:5.3.2-1ubuntu1.1 \
       patch=2.8-2ubuntu0.26.04.2 \

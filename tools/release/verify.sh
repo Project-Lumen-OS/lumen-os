@@ -1,12 +1,12 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# verify.sh CODENAME VERSION DIR [CHANNEL_DIR] (any host with openssl): the checks every release of one model passes,
+# verify.sh CODENAME VERSION DIR [CHANNEL_DIR] (any host with openssl, for an update package also with the input ota-tools): the checks every release of one model passes,
 # on the files in DIR (the kit before upload, or the files downloaded back from GitHub after it):
 #   SHA256SUMS lists exactly the image (and trial.sh for a trial) and they match; SHA256SUMS.sig verifies with the
 #   model's certificate and NOT with a sibling's; a trial.sh names this image's size and sha256 and this model; a
 #   computer release's installer zip pairs with the image (release/ota/pack_installer.sh --check);
 #   for a model with updates: every channel file of model.py CHANNEL_LIST (CHANNEL_DIR, default DIR/channel) verifies
-#   the same way and points at this release's files (an installer file at the image, an updater file at the packages), and when delta_generator is on PATH the payload of the OTA zip is signed by the model.
+#   the same way and points at this release's files (an installer file at the image, an updater file at the packages), and the payload of the OTA zip is signed by the model.
 # Ends VERIFY_OK, or VERIFY_RED with every failed check.
 set -uo pipefail
 C=${1:?CODENAME}; V=${2:?VERSION}; DIR=${3:?DIR}; CH=${4:-$3/channel}
@@ -78,12 +78,12 @@ else:
             assert hashlib.sha256(open(os.path.join(d, mn), "rb").read()).hexdigest() == e["metadata_sha256"], mn
 PY
   done
-  if command -v delta_generator > /dev/null && [ -f "$DIR/$zip" ]; then
-    (cd "$W" && unzip -q "$DIR/$zip" payload.bin) && delta_generator --in_file="$W/payload.bin" --public_key="$W/own.pem" > /dev/null 2>&1 \
-      && ok "payload signed with the $CODENAME key" || bad "payload signature"
-    [ -f "$W/sib.pem" ] && delta_generator --in_file="$W/payload.bin" --public_key="$W/sib.pem" > /dev/null 2>&1 && bad "payload verifies with the sibling key"
+  if [ ! -f "$DIR/$zip" ]; then echo "skip payload signature (no $zip here)"
+  elif ! generator=$(python3 -B "$H/../../release/ota/ota_conf.py" tool delta_generator); then bad "payload signature: nothing here can read it"
   else
-    echo "skip payload signature (no delta_generator or no $zip here)"
+    (cd "$W" && unzip -q "$DIR/$zip" payload.bin) && "$generator" --in_file="$W/payload.bin" --public_key="$W/own.pem" > /dev/null 2>&1 \
+      && ok "payload signed with the $CODENAME key" || bad "payload signature"
+    [ -f "$W/sib.pem" ] && "$generator" --in_file="$W/payload.bin" --public_key="$W/sib.pem" > /dev/null 2>&1 && bad "payload verifies with the sibling key"
   fi
 fi
 [ -z "$RED" ] && echo "VERIFY_OK $C $TAG" || { echo "VERIFY_RED $C $TAG$RED"; exit 1; }
