@@ -6,7 +6,7 @@ import java.util.function.BooleanSupplier;
 /**
  * What the updater tells the user after a restart, from the pending update (Store) and the boot gate's
  * properties (release/ota/image/lumen_ota.sh: sys.lumen.ota, sys.lumen.ota.why). Plain Java, no Android
- * calls: host test test/org/lumen/updater/OutcomeTest (sh test/run.sh).
+ * calls: host test OutcomeTest.
  *
  * "Restored" is said only while the build the update started from runs again: the 1.0.0 gate
  * published 'rolledback' on the NEW slot after a needless reboot, and a manifest build id that does

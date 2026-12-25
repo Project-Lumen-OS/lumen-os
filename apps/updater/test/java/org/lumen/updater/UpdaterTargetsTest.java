@@ -278,9 +278,21 @@ public final class UpdaterTargetsTest {
         // The recovery takes the whole file. update_engine needs to know where the payload lies in it.
         for (String bare : List.of(pack("full", zip, 1000, ""), pack("full", zip, 1000, payload(900, 800, meta)), pack("full", zip, 1000, payload(0, 800, meta)),
                 pack("full", zip, 1000, payload(100, 800, "http://example.org/m.bin")))) {
-            if (F == Facts.PLAY6) assertWithMessage(bare).that(manifest(1, "", bare).packages).hasSize(1);
+            if (F == Facts.PLAY6) assertWithMessage(bare).that(Ota.T.install.needsMetadata(manifest(1, "", bare).full())).isEqualTo(bare.contains("metadata_url"));
             else assertThrows(JSONException.class, () -> manifest(1, "", bare), bare);
         }
+    }
+
+    /** How the package gets into the system decides where it waits, and whether the projector may install it alone. */
+    @Test
+    void theWayOfAnInstall() {
+        boolean recovery = F == Facts.PLAY6;
+        assertThat(Ota.T.install).isEqualTo(recovery ? InstallKind.RECOVERY : InstallKind.UPDATE_ENGINE);
+        assertThat(Ota.T.dir).isEqualTo(recovery ? OtaDir.CACHE : OtaDir.APP_DATA);
+        assertWithMessage("the recovery restarts at once, so there the user decides")
+                .that(AutoMode.installsAlone(AutoMode.INSTALL, Ota.T.install.installsAfterRestart)).isEqualTo(!recovery);
+        assertWithMessage("Lumen OS Live leaves the update to its installer").that(Ota.T.dsuHandover).isEqualTo(F == Facts.NEUTRAL);
+        assertWithMessage("an image without its facts shows no row").that(Ota.T.hideWithoutDevice).isEqualTo(F == Facts.NEUTRAL);
     }
 
     /** On a projector that has published nothing about its slots or its recovery no install begins. */

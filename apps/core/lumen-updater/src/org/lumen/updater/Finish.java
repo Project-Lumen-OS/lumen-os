@@ -31,7 +31,7 @@ final class Finish {
     static final String REQUEST = "sys.lumen.ota.request", REQUEST_VALUE = "finish";   // = Preflight.REQUEST
     /** The gate's answer: copying, then ok or bad:<why> (bad:changed / bad:write = the running half kept changing). */
     static final String ANSWER = "sys.lumen.ota.finish";
-    /** The hold of the remote (apps/core/lumen-remote UpdateHold.PROP: the same name, test/run.sh pins it). */
+    /** The hold of the remote (apps/core/lumen-remote UpdateHold.PROP: the same name, UpdateServiceTest asks it). */
     static final String HOLD = "sys.lumen.ota.hold";
     /** How long the step waits for the gate (two tries of a 150 MB copy take about 15 s on the X50). */
     static final long WAIT_MS = 110_000;

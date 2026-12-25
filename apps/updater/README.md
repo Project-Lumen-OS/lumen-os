@@ -57,8 +57,20 @@ and its `devices/<code>/ota.conf` adds its wire id to the compressed-snapshot li
 of facts for each target: the Z9X (a fixed release tag with its beta file), the neutral target with an image of the HB, and the Play 6
 (its own tag, no beta, the recovery). It asks which manifest is read, what is offered and what never is, the rules of a manifest, the
 links of the guide, and what the system knows the app by. The neutral target has three classes of its own: the X50 family and the
-recipe copies, the install checks, and the boot gate. The shared code has its own suite (`apps/core/lumen-updater/test/run.sh`, with
-the facts of every recipe's target, `TargetFactsTest`).
+recipe copies, the install checks, and the boot gate.
+
+`robolectricTest` runs the neutral updater on Android 14 without a device. `Projector` is made up around it: the properties of the image,
+its boot gate, its update_engine. `FakeGitHub` gives out signed releases over HTTPS on the computer of the test. Only these are not real.
+
+| test | what a user would lose |
+|---|---|
+| `UpdateServiceTest` | only a confirmed package is installed, nothing with a wrong signature, for another projector or with a damaged file; a small package that fails gives way to the whole one; a second try after a change during the install; the last copy before the switch; cancel |
+| `NewestTest` | always the newest version, whatever happens during a check, a download or an upload |
+| `AutomaticUpdateTest` | what each mode does by itself, the idle window, no restart by itself |
+| `UpdaterScreenTest` | what stands on the screen before the yes, where the focus starts, Lumen OS Live |
+| `HttpHopsTest` | "No contact with Lumen servers" holds for every address on the way |
+
+The rules that need no Android have their tests beside them: `./gradlew :lumen-updater:check`.
 
 ## History
 

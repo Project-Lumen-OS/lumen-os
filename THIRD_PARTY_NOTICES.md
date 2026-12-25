@@ -10,9 +10,8 @@ finds these files and checks that none of them carries the Lumen licence.
 - Licence: Apache-2.0 (LICENSES/Apache-2.0.txt)
 - Copyright: Copyright The Android Open Source Project; Copyright The LineageOS Project
 - Source: https://android.googlesource.com, https://github.com/LineageOS
-- What: upstream files and our changed copies of them: the keyboard (LeanbackIME, apps/keyboard/LICENSE), the resource overlays of framework and system apps, key layouts, TvSettings sources and compile stubs of their APIs, org.json, avbtool, the published AOSP test keys, our patches to LineageOS
-- Files (507):
-  - `apps/core/lumen-updater/` (6)
+- What: upstream files and our changed copies of them: the keyboard (LeanbackIME, apps/keyboard/LICENSE), the resource overlays of framework and system apps, key layouts, TvSettings sources and compile stubs of their APIs, avbtool, the published AOSP test keys, our patches to LineageOS
+- Files (501):
   - `apps/keyboard/` (2)
   - `apps/keyboard/res/` (262)
   - `apps/keyboard/src/` (10)

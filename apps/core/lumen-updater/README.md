@@ -12,7 +12,7 @@ A model is data. Its recipe (`devices/<codename>/app/*.layers`) adds the module 
 - `src/org/lumen/updater/Target.java`: one `UpdateTarget` (`Target.SPEC`), values only;
 - `AndroidManifest.xml`: the package, the uid and the permissions of that model.
 
-No code of the module names a model (`test/run.sh` fails on a model name). A new model is a new `Target` (or the
+No code of the module names a model. A new model is a new `Target` (or the
 neutral one with its image properties) and a recipe, never a copy of a class.
 
 ## The interface
@@ -93,10 +93,7 @@ screen only call it.
   (`beforeInstall`: a newer build is downloaded first, so Install never installs anything but the newest verified
   build; without network the saved verified offer is installed).
 - Publishing: `tools/release/channel_guard.py` refuses a channel file below its live `version_code`.
-- Host test `test/org/lumen/updater/NewestTest.java`: a fake GitHub over HTTPS (channel file 302 to an asset with an
-  ETag) and the real check, download switch and install recheck through publish A, B during A's download, C after the
-  download, offline and online, a stale cached copy then the fresh one, a json ahead of its .sig, a 404, a build at the
-  Install press, the installed build, a lower stable channel, beta off and a beta15 download left over after the unit was updated another way.
+- Test: `NewestTest` of `apps/updater/test`, the real service and store against a server that answers as GitHub does.
 
 ## Update modes (AutoMode, IdleInstall)
 
@@ -120,7 +117,7 @@ earlier builds (shown as Off, no check by itself, the next press goes to Notify 
   once and always waits for the user (`AutoMode.installsAlone`). The last copy of such an install (`Finish`, seconds of
   a full-screen notice) waits for the same window.
 
-Host test `test/org/lumen/updater/AutoModeTest.java`, wiring lines in `test/run.sh`.
+Tests: `AutoModeTest` (the rule), `AutomaticUpdateTest` of `apps/updater/test` (the jobs, the idle window, the last copy).
 
 ## X50 family (active since 2026-11-14 on the X50 Ultra and Ultra Max, since an earlier change on the three TITAN)
 
@@ -196,16 +193,12 @@ a 404 or 410 of its file (the download goes on with the full package in the same
 applyPayload throwing, or update_engine ending with any error but a cancel, missing space or a downgrade (the offer is
 then the full package, state found; the user starts it as usual). update_engine itself checks every block against the
 source and the result against the target, so a delta on the wrong system never changes the other slot's boot.
-Host test `test/org/lumen/updater/DeltaTest.java`.
+Tests: `DeltaTest` (the choice), `UpdateServiceTest` (every way a small package can fail), both in `apps/updater/test`.
 
 ## Tests
 
-- `./gradlew :lumen-updater:check`: the translations of the button and of the title (UpdaterTextsTest).
-- `test/run.sh`: Outcome, the notice rule, the service worker (JobRunner), the gate strings in every locale, the
-  statistics adapter on every assembled updater, the service wiring, no model name in the code.
-- `test/download.sh`: PackageDownload over the shared download against the GitHub-like server of
-  apps/core/lumen-download's test (the network wait, a corrupt first pass for the sha256 retry, 404 ends it, a
-  complete file is checked without network). The download itself: `./gradlew :lumen-download:check`.
-- `test/run.sh` also pins the model table above per recipe (TargetFactsTest) and the two install ways (KindTest).
-- Model data (the one updater app apps/updater, its target specs): `./gradlew :updater:check`, one JUnit class for the
-  three targets.
+- `./gradlew :lumen-updater:check`: the rules in plain Java (what a restart brought, the modes, the jobs of the service, what is
+  shown, the last copy and the request to the boot gate, the download of a package) and the translations.
+- `./gradlew :updater:check`: the assembled app. The facts of its three targets, and on Android 14 without a device the whole
+  way of an update: the check, the download, the user's yes, the install, a small package that fails, the last copy, cancel,
+  the modes and the update screen. [apps/updater](../../updater/README.md) has the list.

@@ -10,9 +10,6 @@ apps/core/lumen-netapi/test/kotlin/org/lumen/netapi/HttpServerTest.kt	a private 
 apps/core/lumen-report/src/org/lumen/report/ReportCollector.java	an address of a host	://settings	a scheme of Android, not a host
 apps/core/lumen-report/test/java/org/lumen/report/RedactionTest.java	an address of a host	://user	a made-up address
 apps/core/lumen-system/src/org/lumen/system/Hotspot.java	a secret	PASSWORD = "first_password"	the name of a field and no value
-apps/core/lumen-updater/test/org/lumen/updater/KindTest.java	an address of a host	://x	a made-up address
-apps/core/lumen-updater/test/org/lumen/updater/NewestTest.java	an address of a host	://h	a made-up address
-apps/core/lumen-updater/test/json/org/json/JSONTokener.java	an address of a host	://b	a made-up address
 apps/home/test/java/org/lumen/home/photos/EdgesTest.java	an address of a host	://t	a made-up address
 apps/home/test/net/org/lumen/home/img/ArtDownloadGateTest.java	an address of a host	://x	a made-up address
 apps/home/test/watch/WatchTest.java	an address of a host	://x	a made-up address

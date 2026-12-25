@@ -3,13 +3,17 @@
 //   test        the neutral target: UpdaterTargetsTest, what only a model of that target has, and its recipes
 //   testZ9x     UpdaterTargetsTest on the target of the Z9X
 //   testPlay6   UpdaterTargetsTest on the target of the Play 6
+//   robolectricTest  the neutral target on Android 14 without a device: its service, its store, its screens and its downloads
+//               on a projector that is made up around them (Projector, FakeGitHub)
 // Each of them runs the classes of an updater as the image gets it: tools/apps/app puts its sources together and writes its
-// Target.java out of the target.spec. The shared code has its own tests, apps/core/lumen-updater/test.
+// Target.java out of the target.spec. The rules of the shared code that need neither have their tests beside them,
+// apps/core/lumen-updater/test.
 import org.lumen.gradle.AppsProgram
 import org.lumen.gradle.HostTestPlugin
 
 plugins {
     id("lumen.host-test")
+    id("lumen.robolectric")
 }
 
 // Android 14 as a plain jar. The classes compile against it, and org.json out of it runs. The properties have a stand-in.
@@ -18,7 +22,7 @@ val androidAll = configurations.create("androidAll") {
     isTransitive = false
 }
 dependencies { add(androidAll.name, HostTestPlugin.coords(HostTestPlugin.catalog(project), "android-all-34")) }
-val properties = lumen.core("lumen-updater").resolve("test/stubs/android/os/SystemProperties.java")
+val properties = file("stand-in/android/os/SystemProperties.java")
 val libraries = configurations.testRuntimeClasspath
 
 /** The task that makes the classes of the updater of [model], and the test task [test] that runs on them as the target [name]. */
@@ -35,7 +39,7 @@ fun target(name: String, model: String, test: TaskProvider<Test>): TaskProvider<
     }
     val classes = tasks.register<JavaCompile>("${name}Classes") {
         dependsOn(assemble)
-        source(properties, tree.map { it.file("src/org/lumen/updater/Preflight.java") }, tree.map { it.file("src/org/lumen/updater/Channels.java") })
+        source(properties, *listOf("ApplyEnd", "AutoMode", "Channels", "LiveNext", "Preflight").map { c -> tree.map { it.file("src/org/lumen/updater/$c.java") } }.toTypedArray())
         classpath = files(androidAll)
         options.sourcepath = files(tree.map { it.dir("src") })
         destinationDirectory = layout.buildDirectory.dir("classes/$name")
@@ -46,7 +50,7 @@ fun target(name: String, model: String, test: TaskProvider<Test>): TaskProvider<
         classpath = sourceSets.test.get().output + files(classes) + files(libraries) + files(androidAll)
         systemProperty("lumen.target", name)
         lumen.fileProperty(this, "lumen.manifest", tree.map { it.file("AndroidManifest.xml") })
-        lumen.readsTree(this, "image-plan/contracts/version_codes.tsv", "docs/install", "apps/updater/LumenUpdater.layers",
+        lumen.readsTree(this, "image-plan/contracts/version_codes.tsv", "docs/install", "release/ota/image/lumen_ota.rc", "apps/updater/LumenUpdater.layers",
             *fileTree(lumen.gsi) { include("devices/*/app/LumenUpdater.layers", "devices/*/apps/updater/target.spec", "vendors/*/*/*/app/LumenUpdater.layers") }
                 .map { it.relativeTo(lumen.gsi).path }.toTypedArray())
     }
@@ -65,3 +69,14 @@ for ((name, model) in mapOf("z9x" to "g0082", "play6" to "g0058")) {
     target(name, model, test)
     tasks.check { dependsOn(test) }
 }
+
+// the same sources on Android itself, with the one class of the projector app that holds the remote during the last copy
+val sources = listOf(layout.buildDirectory.dir("tree/neutral/src").get().asFile, lumen.core("lumen-remote").resolve("src"))
+lumen.androidClasses(sources, *listOf("BootReceiver", "CheckJob", "LumenApp", "StateProvider", "UpdateService", "UpdaterActivity")
+    .map { "org/lumen/updater/$it.java" }.toTypedArray(), "org/lumen/remote/keys/UpdateHold.java")
+tasks.named("compileAndroidJava") { dependsOn("neutralTree") }
+val res = listOf("lumen-common-strings", "lumen-icons", "lumen-qr", "lumen-system", "lumen-ui", "lumen-updater").map { lumen.core(it).resolve("res") }
+    .filter { it.isDirectory }.toTypedArray()
+for (p in listOf("org.lumen.updater", "org.lumen.icons")) lumen.resourceNames(p, *res)
+// Android closes the file that update_engine was given through a field of the JDK
+tasks.named<Test>("robolectricTest") { jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED") }
