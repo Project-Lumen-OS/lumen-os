@@ -101,6 +101,10 @@ fun registryCases(input: Path): Map<String, () -> Unit> {
     val teaching = Planner.unreviewed(teachingTables(input))
     val matrix = matrixCases(planner, teaching)
     return matrix + linkedMapOf(
+        "beta" to {
+            matrix.getValue("beta").invoke()
+            versionCodeTable(input.toAbsolutePath().parent.resolveSibling("release/ota/version_codes.tsv"))
+        },
         "inheritance" to {
             val words = Files.readString(teachingTables(input))
             registryFactChecks(Files.readString(input), words)

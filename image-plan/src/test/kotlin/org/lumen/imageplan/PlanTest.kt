@@ -379,11 +379,6 @@ private fun Registry.versionCodeChecks() {
     check(profiles.filterValues { it.parts.versionCode == VersionCode.ORDERED_LATE }.keys == setOf("g0082"))
     check(profiles.values.all { (it.parts.versionCode == VersionCode.UNMARKED) == (it.recipe == "play6") })
     fun version(name: String) = checkNotNull(ReleaseVersion.read(name)) { name }
-    // The table that every program with a rule for the code is held to. "-" stands for a version that has none.
-    val examples = Files.readAllLines(Path.of("../release/ota/version_codes.tsv")).filterNot { it.startsWith("#") }.map { it.split('\t') }
-    check(examples.size > 15 && examples.all { it.size == 2 })
-    for ((name, code) in examples) for (rule in listOf(VersionCode.ORDERED, VersionCode.ORDERED_LATE))
-        check(ReleaseVersion.read(name)?.let(rule::inside) == code.takeIf { it != "-" }?.toInt()) { "$rule $name" }
     check(VersionCode.ORDERED.inside(version("999.99.99")) == 999999999)
     for ((name, code) in mapOf("0.0.0" to 0, "1.0.10" to 10010, "1.0.10-beta5" to 10010, "1.0.10-beta50" to 10010))
         check(VersionCode.UNMARKED.inside(version(name)) == code) { name }
@@ -394,4 +389,12 @@ private fun Registry.versionCodeChecks() {
     check(said("g0082", "1.0.10") == "g0082 had the code 10012 for 1.0.10, and an image that is made now has 1001099" && said("g0082", "1.0.11-beta1") != null)
     check(listOf("g0082" to "1.0.11-beta2", "g0111" to "1.0.10", "g0058" to "1.0.10-beta50").all { (model, name) -> said(model, name) == null } && "has no code" in said("g0111", "1.0.10-beta50").orEmpty())
     for (wrong in listOf("", "1.0", "1.0.10-test", "1.0.10-beta", "1.0.10-beta0", "1.0.10-beta100", "1000.0.0", "v1.0.10", "1.0.10 ")) check(ReleaseVersion.read(wrong) == null) { wrong }
+}
+
+/** The table that every program with a rule for the code of a version is held to. "-" stands for a version that has none. */
+internal fun versionCodeTable(table: Path) {
+    val examples = Files.readAllLines(table).filterNot { it.startsWith("#") }.map { it.split('\t') }
+    check(examples.size > 15 && examples.all { it.size == 2 })
+    for ((name, code) in examples) for (rule in listOf(VersionCode.ORDERED, VersionCode.ORDERED_LATE))
+        check(ReleaseVersion.read(name)?.let(rule::inside) == code.takeIf { it != "-" }?.toInt()) { "$rule $name" }
 }
