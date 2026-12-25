@@ -49,11 +49,11 @@
     "picture.style_filter": {"options": ["original", "custom"]}
   },
   "off": {
-    "keystone.fit_now": "no fit-now action in the X50 port",
+    "keystone.fit_now": {"state": "adapter", "why": "no fit-now action in the X50 port"},
     "picture.pro": "the MT9681 models have the stock picture settings page instead (picture.settings)",
-    "sound.eq": "no equalizer in the X50 port",
-    "settings.ui_resolution": "the interface resolution chooser needs the overlay of overlay/v1/lumen_uires (ro.lumen.uires.allow), which no X50 family recipe ships, and the 1.3.38 stock trees have no such row: open until that overlay is ported",
-    "settings.diagnostics": "the diagnostics text of Z9X, HB and Play 6 is their HalController readout: the X50 adapter has no such reader yet, and its sensors and signal readouts are on the For developers page already"
+    "sound.eq": {"state": "adapter", "why": "no equalizer in the X50 port"},
+    "settings.ui_resolution": {"state": "adapter", "why": "the interface resolution chooser needs the overlay of overlay/v1/lumen_uires (ro.lumen.uires.allow), which no X50 family recipe ships, and the 1.3.38 stock trees have no such row: open until that overlay is ported"},
+    "settings.diagnostics": {"state": "adapter", "why": "the diagnostics text of Z9X, HB and Play 6 is their HalController readout: the X50 adapter has no such reader yet, and its sensors and signal readouts are on the For developers page already"}
   },
   "hints": {"picture.dynamic_black": "dynamic_black"},
   "keys": {"eye_gear_short": null},

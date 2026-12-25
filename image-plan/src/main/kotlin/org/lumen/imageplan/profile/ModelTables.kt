@@ -24,11 +24,12 @@ internal class ModelTables(private val tree: ModelTree, folders: List<String>, p
     private val excluded = described.filter { it[TreeModel.DEVICE, "image"] == "none" }
     val models: List<TreeModel> = described - excluded.toSet()
     private val policies = models.associateWith(ReleasePolicy::of)
+    private val menus = ModelMenus(read)
     /** Those that get an image. The registry alone knows one on hold. */
     private val built = models.filter { policies.getValue(it).decision != Decision.HOLD }
 
     /** What is wrong with the descriptions themselves. */
-    fun problems(): List<String> = Capability.problems(models, read) +
+    fun problems(): List<String> = Capability.problems(models, read) { menus.of(it)?.on } +
         models.flatMap { model -> (model.keys(TreeModel.IMAGE) - RegistryWord.entries.map { it.key }.toSet()).filter { it != FLAGS && fact(it) == null }.map { "${model.origin(TreeModel.IMAGE, it)}: [${TreeModel.IMAGE}] has an unknown key $it" } }.distinct() +
         excluded.filter { it.own.has(ReleasePolicy.TABLE) }.map { "${it.own.file}: [${ReleasePolicy.TABLE}] of a model without an image" } +
         described.filter { ModelId.read(it.id) == null || it.id != it.codes.first().lowercase() }.map { "${it.own.file}: the folder of a model has the name of its first code in small letters" } +
@@ -37,7 +38,7 @@ internal class ModelTables(private val tree: ModelTree, folders: List<String>, p
         described.flatMap { it.families }.filter { it.has(TreeModel.FACTS) }.map { "${it.file}: [${TreeModel.FACTS}] in a family. It says who one model is" }.distinct() + copies()
 
     /** The tables whose words come from the nearest folder. */
-    private val inherited = TreeModel.shared + TreeModel.IMAGE + Capability.TABLE
+    private val inherited = TreeModel.shared + TreeModel.IMAGE
 
     /** Words that are written twice: a folder says what a wider one says already, or all models of a family say the same. A copy stays behind when the other one changes. */
     private fun copies(): List<String> {
@@ -114,7 +115,7 @@ internal class ModelTables(private val tree: ModelTree, folders: List<String>, p
     /** Every table by its name in the checkout. */
     fun all(): Map<String, String> = linkedMapOf("$MODULE/registry.toml" to registry(), "$MODULE/revisions.tsv" to revisions(), "$MODULE/layer/models.tsv" to layer(), "$MODULE/ci/live-starts.tsv" to starts(),
         "$MODULE/$PACKAGES".let { it to packages(read(it) ?: throw TreeRefused(it, "is not there")) },
-        InstallTables.FILE to InstallTables(policies).java()) + AppTables(described, read).all()
+    ) + InstallTables(policies).all() + AppTables(described, menus, read).all()
 
     private fun table(head: List<String>, rows: List<List<String>>) = (listOf(head) + rows).joinToString("") { it.joinToString("\t") + "\n" }
 

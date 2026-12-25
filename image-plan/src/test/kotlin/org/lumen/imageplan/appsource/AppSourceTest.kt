@@ -276,6 +276,7 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         refused("${from}apps/small/manifest/b.xml: its application is the plain tag, what belongs to all of the app is said by the app") { app("<manifest><application android:label=\"x\"></application></manifest>") }
     },
     "merged menu" to { mergedMenu() },
+    "rows of a menu" to { menuRows() },
     "refused menu" to { refusedMenus() },
     // The version of the manifest counts, then the one of the recipe, and without both it is version 1.
     "name and version" to {

@@ -47,6 +47,13 @@ private fun menu(change: Map<String, String> = emptyMap()) = ProjectorMenu.text(
 
 internal fun mergedMenu() = check(menu() == merged) { menu() }
 
+internal fun menuRows() {
+    fun rows(off: String) = ProjectorMenu.rows(OWN) { name -> (layers + (OWN to layers.getValue(OWN).replace("\"no such panel\"", off))).getValue(name).encodeToByteArray() }
+    for ((off, state) in listOf("\"no such panel\"" to ProjectorMenu.Off.ABSENT, """{"state": "unread", "why": "no such panel"}""" to ProjectorMenu.Off.UNREAD)) rows(off).run {
+        check(on == setOf("a", "d", "e") && this.off.keys == setOf("b", "c") && this.off.getValue("b").run { this.state == state && why == "no such panel" })
+    }
+}
+
 internal fun refusedMenus() {
     fun line(vararg changes: Pair<String, String>) = mapOf(LINE to changes.fold(layers.getValue(LINE)) { text, (old, new) -> check(old in text); text.replace(old, new) })
     fun own(old: String, new: String) = mapOf(OWN to layers.getValue(OWN).replace(old, new).also { check(it != layers[OWN]) })
@@ -57,6 +64,9 @@ internal fun refusedMenus() {
         own("own tree", "tree") to "$OWN: sections.picture.stock repeats the inherited one",
         own("no such panel", " ") to "$OWN: off b needs its reason",
         own(""""no such panel"""", "true") to "$OWN: off b needs its reason",
+        own(""""no such panel"""", """{"state": "adapter"}""") to "$OWN: off b needs its reason",
+        own(""""no such panel"""", """{"state": "absent", "why": "x"}""") to "$OWN: off b: a table has the state adapter or unread and its reason, and nothing else",
+        own(""""no such panel"""", """{"state": "adapter", "why": "x", "note": "y"}""") to "$OWN: off b: a table has the state adapter or unread and its reason, and nothing else",
         own("""{"b": """, """{"c": """) to "$OWN: off c, a row that no layer below gives",
         mapOf(BASE to """{"include": "$OWN"}""") to "$OWN: include cycle",
         own(""""include": "$LINE", "device": "neutral"""", """"device": "neutral", "include": "$LINE"""") to "$OWN: include must be the first key",

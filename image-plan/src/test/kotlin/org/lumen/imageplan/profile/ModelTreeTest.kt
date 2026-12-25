@@ -21,7 +21,7 @@ private const val LIVE = "devices/live001/model.toml"
 private const val LINE = "vendors/v/lines/near/near.toml"
 private const val VENDOR = "vendors/v/v.toml"
 private const val PACKAGES = "image-plan/apps/packages.tsv"
-private fun codes(all: String) = "#!/bin/sh\nMODELS=\" $all \"\necho\n"
+private fun asks(of: Capability) = "#!/bin/sh\n[ \"${'$'}(getprop ${of.property})\" = yes ] || exit\n"
 
 private val tree = mapOf(
     ONE to """
@@ -134,11 +134,11 @@ private val tree = mapOf(
     """,
     "vendors/v/hal-tables/bare/bare.toml" to "extends = 'vendors/v'\n[cast]\nmirror_4k = '1'\n[capabilities]\nedid_bridge = 'yes'\n",
     VENDOR to "[device]\nvendor = 'v'\nname = '{name}'\nmodels = '{code}'\ninstaller_id = '{id}'\n[catalog]\ntag = '{slug}-{version}'\n[capabilities]\nhdmi_receiver = 'yes'\neye_card = 'vendor'\n",
-    Capability.HDMI_RECEIVER.script to codes("ONE001 ONE002 TWO001 LIVE001"),
-    Capability.EYE_CARD.script to "case x in\n  LIVE001) OWN=1 ;;\n  *) OWN=0 ;;\nesac\n",
-    Capability.EDID_BRIDGE.script to codes("ONE001 ONE002 TWO001"),
+    Capability.HDMI_RECEIVER.reader to asks(Capability.HDMI_RECEIVER),
+    Capability.EYE_CARD.reader to asks(Capability.EYE_CARD),
+    Capability.EDID_BRIDGE.reader to asks(Capability.EDID_BRIDGE),
     "devices/one001/menu.json" to "{\"include\": \"devices/_menu/menu.json\", \"off\": {\"focus.now\": \"no motor\"}}",
-    "devices/_menu/menu.json" to "{\"features\": {\"focus.af_now\": {}, \"focus.now\": {}}}",
+    "devices/_menu/menu.json" to "{\"features\": {\"focus.af_now\": {}, \"focus.now\": {}, \"eye\": {}}}",
     "devices/ALIASES.tsv" to "# old name, code\nfar_neutral\ttwo001\n",
     AppTables.SERVER to "import sys\n${AppTables.BEGIN}OLD = 1\n${AppTables.END}print(FAMILIES)\n",
     AppTables.DOWNLOADS to "${AppTables.BEGIN}${AppTables.END}",
@@ -227,18 +227,16 @@ private val cases = linkedMapOf<String, () -> Unit>(
         wrong(TWO, "has the unknown decision MAYBE", "OUTSIDE_WAVE", "MAYBE")
         wrong(TWO, "has an unknown key beta", "decision = 'OUTSIDE_WAVE'", "decision = 'OUTSIDE_WAVE'\nbeta = 'yes'")
     },
-    // A script that several models share does its work for a list of codes. Whoever is missing there would get a function that always refuses.
+    // What a program of the image cannot see on the projector stands in the image. Nothing follows from a word that nobody asks for, and the menu shows no row that would do nothing.
     "capabilities" to {
         fun problems(vararg change: Pair<String, String?>) = tables(*change).problems()
-        val (hdmi, eye, edid) = Capability.entries.map { it.script }
-        same(problems(edit(edid, "ONE002 ", "")), listOf("$edid does not name ONE002, and [capabilities] edid_bridge of one001 is 'yes' (vendors/v/hal-tables/bare/bare.toml)"))
-        same(problems(edit(TWO, "[release]", "[capabilities]\nedid_bridge = 'no'\n[release]")), listOf("$edid names TWO001, and [capabilities] edid_bridge of two001 is 'no' ($TWO)"))
-        same(problems(edit(edid, "TWO001", "TWO001 NONE001")), listOf("$edid names NONE001, which is no model with an image"))
-        same(problems(eye to "echo\n"), listOf("$eye has no list of model codes, or two. EYE_CARD in Capability.kt reads it: what has taken its place?"))
-        same(problems(edid to null), listOf("$edid is not there, and EDID_BRIDGE in Capability.kt reads its list of model codes"))
-        // The image of this model writes its code into the scripts itself.
-        same(problems(edit(LIVE, "'kd11cn'", "'kd11cn'\n'word.ADD_CODE' = '{code}'"), edit(eye, "LIVE001", "ONE009"), edit(hdmi, " LIVE001", "")), listOf("$eye names ONE009, which is no model with an image"))
+        same(Capability.properties(model("one001")).lines(), listOf("# What the projector can do, for the programs of this image: [capabilities] in $ONE and in the files of its families",
+            "ro.lumen.cap.hdmi_receiver=yes", "ro.lumen.cap.eye_card=vendor", "ro.lumen.cap.edid_bridge=yes", ""))
+        for (change in listOf(edit(Capability.EDID_BRIDGE.reader, "cap.edid_bridge", "models"), Capability.EDID_BRIDGE.reader to null))
+            same(problems(change), listOf("${Capability.EDID_BRIDGE.reader} does not ask for ro.lumen.cap.edid_bridge, so nothing follows from [capabilities] edid_bridge"))
         same(problems(edit(LIVE, "eye_card = 'lumen'", "eye_card = 'lumen'\nteleport = 'yes'")), listOf("$LIVE: [capabilities] teleport, which no program asks for"))
+        same(problems(edit("devices/one001/menu.json", "\"no motor\"", "\"no motor\", \"eye\": \"no card\"")), listOf("devices/one001/menu.json does not show the row eye, and [capabilities] eye_card is 'vendor' ($VENDOR)"))
+        same(problems(edit(ONE, "[release]", "[capabilities]\neye_card = 'none'\n[release]")), listOf("devices/one001/menu.json shows the row eye, and [capabilities] eye_card is 'none' ($ONE)"))
         refused("$LIVE: [capabilities] eye_card is one of lumen, vendor, none, not yes") { problems(edit(LIVE, "eye_card = 'lumen'", "eye_card = 'yes'")) }
         refused("$LIVE: neither this file nor a family of it has [capabilities] edid_bridge") { problems(edit(LIVE, "edid_bridge = 'no'\n", "")) }
     },
@@ -273,8 +271,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(tables("devices/none001/model.toml" to tree.getValue("devices/none001/model.toml") + "[release]\ndecision = 'OPEN'\n").problems(), listOf("devices/none001/model.toml: [release] of a model without an image"))
         same(tables(edit(TWO, "slug = 'second'\n", ""), edit(LINE, "[device]", "[facts]\nid = 'near'\n[device]")).problems(), listOf("$TWO: [facts] has no slug", "$LINE: [facts] in a family. It says who one model is"))
         same(tables(edit(ONE, "'{code} ONE002'", "'ONE002 {code}'")).problems(), listOf("$ONE: the folder of a model has the name of its first code in small letters", "$ONE: [facts] code is the first one of [device] models"))
-        val renamed = arrayOf(TWO to tree.getValue(TWO).replace("TWO001", "TWO002")) + listOf(Capability.HDMI_RECEIVER, Capability.EDID_BRIDGE).map { edit(it.script, "TWO001", "TWO002") }
-        same(tables(*renamed).problems(), listOf("$TWO: the folder of a model has the name of its first code in small letters"))
+        same(tables(TWO to tree.getValue(TWO).replace("TWO001", "TWO002")).problems(), listOf("$TWO: the folder of a model has the name of its first code in small letters"))
     },
     // A word that is written twice stays behind when the other one changes.
     "copies" to {
@@ -320,6 +317,29 @@ private val cases = linkedMapOf<String, () -> Unit>(
         refused("$ONE: [device] has no product name of the stock of ONE002, which is open for an installation") { items(edit(ONE, "model_products = 'ONE002:Product_other'\n", "")) }
         refused("$ONE: [device] has no product name of the stock of ONE001, which is open for an installation") { items(edit(ONE, "product = 'Product_one'\n", "")) }
     },
+    // What each model has, with the reason where one lacks something. A row that a model does not mention at all is a question, never a silent no.
+    "matrix" to {
+        val menu = "devices/two001/menu.json" to """{"include": "devices/_menu/menu.json", "features": {"zoom": {}}, "off": {"focus.now": {"state": "unread", "why": "no dump"}, "focus.af_now": {"state": "adapter", "why": "no code"}}}"""
+        val read = read(menu, edit(ONE, "'ONE001 v1.0.1 catalog 1, 1.0.0-beta1'", "'ONE001 v1.0.2 catalog 1, 1.0.0-beta1'"))
+        val models = listOf("live001", "one001", "two001").map(ModelTree(read)::model)
+        val matrix = FeatureMatrix(models, ModelMenus(read), { if (it.id == "one001") setOf("module neutral") else emptySet() }) { row, _, stock -> row != "eye" || stock != "v1.0.2" }
+        val lines = matrix.table().lines().associate { line -> line.split('\t').let { it.take(2).joinToString(" ") to it.drop(2) } }
+        same(lines["kind function"], models.map { it.id })
+        same(lines["model codes"], listOf("LIVE001", "ONE001 ONE002", "TWO001"))
+        same(lines["menu eye"], listOf("unread: no menu.json", "on v1.0.1", "yes"))
+        same(lines["menu focus.now"], listOf("unread: no menu.json", "no: no motor", "unread: no dump"))
+        same(lines["menu focus.af_now"], listOf("unread: no menu.json", "yes", "adapter: no code"))
+        same(lines["menu zoom"], listOf("unread: no menu.json", "?", "yes"))
+        same(lines["projector module neutral"], listOf("no", "yes", "no"))
+        same(lines["app LumenHome"], listOf("yes", "yes", "yes"))
+        same(lines["capability eye_card"], listOf("yes: lumen", "yes: vendor", "yes: vendor"))
+        same(lines["capability edid_bridge"], listOf("no", "yes", "yes"))
+        same(lines["release live"], listOf("no: no start is recorded", "on ONE001 v1.0.2 ONE002 v1.0.2", "no: no start is recorded"))
+        same(lines["release install"], listOf("no: not open", "on ONE001 v1.0.1 ONE002 v1.0.2", "no: not open"))
+        same(lines["release updates"], listOf("no", "yes: update_engine", "no"))
+        val page = matrix.page()
+        for (said in listOf("0 of 4 are on every model that has a `menu.json`, and live001 has none.", "| zoom | unread | ? | yes |", "### Neither the function nor a reason: 1\n\n* `zoom` on one001\n", "* `focus.now` on two001: no dump\n")) check(said in page) { page }
+    },
     // The digest is that of the file which zipfile of Python makes of the same two entries, as the published images have it.
     "certificates" to {
         val files = listOf("devices/one001/certs/ota.x509.pem" to "first\n", "devices/one001/certs/ota_next.x509.pem" to "second\n")
@@ -327,6 +347,12 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(OtaCerts.of(model("two001")), emptyList<String>())
         same(digest(OtaCerts.zip(files)), "365c0d8f398a9cb0863aed2f9fc99ad35df70cc71604f56bfa51b088c850fad7")
         refused("key.pem has a private key, only a certificate belongs here") { OtaCerts.zip(listOf("key.pem" to "-----BEGIN " + "PRIVATE KEY-----")) }
+        // What the image of a model takes of its description. A model without keys of its own has no certificates.
+        fun files(vararg change: Pair<String, String?>) = read(*files.toTypedArray(), *change).let { read -> ModelFiles.all(listOf("one001", "two001").map(ModelTree(read)::model), read) }
+        same(files().keys.toList(), listOf("devices/one001/image/capabilities_prop.txt", "devices/one001/image/otacerts.zip", "devices/two001/image/capabilities_prop.txt"))
+        same(digest(files().getValue("devices/one001/image/otacerts.zip")), digest(OtaCerts.zip(files)))
+        refused("$ONE: no certificate devices/one001/certs/ota.x509.pem") { files(files[0].first to null) }
+        refused("$TWO: one001 has the certificate devices/one001/certs/ota.x509.pem too") { files(edit(TWO, "[release]", "[installer]\ncerts = 'devices/one001/certs/ota.x509.pem'\n[release]")) }
     },
 )
 

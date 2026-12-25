@@ -146,7 +146,7 @@ internal class TreeModel(val id: String, private val chain: List<ModelTree.Folde
         /** What every model says there. */
         val facts = listOf("code", "name", "id", "slug")
         /** The tables that the scripts read too. */
-        val shared = listOf(DEVICE, "build", "catalog", INSTALLER, "ota", "cast", "wallcolor")
+        val shared = listOf(DEVICE, Capability.TABLE, "build", "catalog", INSTALLER, "ota", "cast", "wallcolor")
         private val braces = Regex("\\{([a-z_]+)}")
     }
 }

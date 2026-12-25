@@ -6,7 +6,7 @@ package org.lumen.imageplan
  * the one of the model, which says only what differs. Every layer but the widest names the one below it in its first key, `include`.
  *
  * `features` replaces a row in its place or adds one, behind the row that `after` names or at the end. `off` takes a row away and says
- * why, and its hint goes too. `hints`, `keys` and `game_menu` are merged key by key, and null takes a key away. In `sections` a layer may
+ * why, see [Off], and its hint goes too. `hints`, `keys` and `game_menu` are merged key by key, and null takes a key away. In `sections` a layer may
  * give the stock order of two sections. Any other key is replaced. A layer that only repeats what it inherits is refused: a copy
  * stops following the layer below it.
  *
@@ -19,6 +19,8 @@ internal object ProjectorMenu {
     private const val FEATURES = "features"
     private const val AFTER = "after"
     private const val OFF = "off"
+    private const val STATE = "state"
+    private const val WHY = "why"
     private const val SECTIONS = "sections"
     private const val GROUPS = "groups"
     private const val HINTS = "hints"
@@ -42,6 +44,29 @@ internal object ProjectorMenu {
         fun demand(sound: Boolean, what: () -> String) { if (!sound) refuse(what()) }
         fun table(key: String, value: Json = of.getValue(key)): Map<String, Json> = (value as? Json.Table)?.of ?: refuse("$key is no table")
         fun text(key: String, value: Json): String = (value as? Json.Text)?.of ?: refuse("$key is no text")
+    }
+
+    /**
+     * Why a model does not show a row of a wider layer. A text alone in `off` means [ABSENT]. Any other state is said with it: `{"state": "adapter", "why": "..."}`.
+     */
+    enum class Off {
+        /** Its stock or its hardware has no such thing, or the model has it in another place. */ ABSENT,
+        /** The projector could do it, and Lumen does not drive it there yet: code is missing, or a look at a unit. */ ADAPTER,
+        /** Nobody has read the files of its stock that would say it. */ UNREAD;
+
+        val word = name.lowercase()
+    }
+
+    class Reason(val state: Off, val why: String)
+
+    /** The rows that a model shows, and the reason for each one that a layer of it takes away. */
+    class Rows(val on: Set<String>, val off: Map<String, Reason>)
+
+    /** The rows of the profile whose own layer has this [name]. */
+    fun rows(name: String, read: (String) -> ByteArray): Rows {
+        val layers = chain(name, read)
+        val on = (merge(layers)[FEATURES] as? Json.Table)?.of?.keys.orEmpty()
+        return Rows(on, layers.filter { OFF in it.of }.flatMap { layer -> layer.table(OFF).map { (row, why) -> row to reason(layer, row, why) } }.toMap() - on)
     }
 
     /** The text of the profile whose own layer has this [name]. [read] gives the files by their names. */
@@ -125,10 +150,20 @@ internal object ProjectorMenu {
     private fun off(layer: Layer, rows: MutableMap<String, Json>, hints: MutableMap<String, Json>?) {
         for ((row, why) in layer.table(OFF)) {
             layer.demand(row in rows) { "off $row, a row that no layer below gives" }
-            layer.demand(why is Json.Text && why.of.isNotBlank()) { "off $row needs its reason" }
+            reason(layer, row, why)
             rows.remove(row)
             hints?.remove(row)
         }
+    }
+
+    private fun reason(layer: Layer, row: String, said: Json): Reason {
+        val more = (said as? Json.Table)?.of ?: mapOf(WHY to said)
+        val why = (more[WHY] as? Json.Text)?.of.orEmpty()
+        layer.demand(why.isNotBlank()) { "off $row needs its reason" }
+        if (said !is Json.Table) return Reason(Off.ABSENT, why)
+        val state = Off.entries.singleOrNull { Json.Text(it.word) == more[STATE] && it != Off.ABSENT }
+        layer.demand(state != null && more.size == 2) { "off $row: a table has the state ${Off.ADAPTER.word} or ${Off.UNREAD.word} and its reason, and nothing else" }
+        return Reason(state!!, why)
     }
 
     private fun sections(layer: Layer, sections: MutableMap<String, LinkedHashMap<String, Json>>) {
