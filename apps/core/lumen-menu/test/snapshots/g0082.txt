@@ -34,7 +34,7 @@ section focus
 section lamp
   slider lamp 1..10
   toggle boost
-section picture
+section picture  (stock order: the shared order of the models with picture.pro: the rows of the stock basic settings on the page itself, those of image_mode_prof_setting of the Z9X and Z9X HB trees behind it (Color, Contrast, Motion, Clarity, then the reset))
   choice picture.mode [ai, standard, sport, hdr_vivid, color_accuracy, office, performance]  support hdr_vivid for hdr_vivid, color_accuracy for sdr hdr hdr10  hint picture picture_mode
   slider picture.pq items [brightness, contrast, saturation, sharpness] 0..100
   choice picture.color_temp [d65, color_temp_1]
@@ -42,7 +42,7 @@ section picture
   toggle picture.ai_contrast
   toggle picture.super_res
   toggle picture.ultra120
-  screen picture.pro
+  page picture.pro
   action picture.reset
   page picture.inputs
   action picture.reset_all
@@ -145,6 +145,26 @@ section developer
   -- system
   toggle dev.network_adb
   screen dev.android
+page picture.wb2
+  slider picture.wb2.red_gain 0..100
+  slider picture.wb2.green_gain 0..100
+  slider picture.wb2.blue_gain 0..100
+  slider picture.wb2.red_offset 0..100
+  slider picture.wb2.green_offset 0..100
+  slider picture.wb2.blue_offset 0..100
+page picture.wb11
+  choice picture.wb11.level [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100] ordered
+  slider picture.wb11.red 0..100
+  slider picture.wb11.green 0..100
+  slider picture.wb11.blue 0..100
+page picture.wb
+  page picture.wb2
+  page picture.wb11
+page picture.cc
+  choice picture.cc.color [red, green, blue, cyan, magenta, yellow, skin]
+  slider picture.cc.hue 0..100
+  slider picture.cc.saturation 0..100
+  slider picture.cc.lightness 0..100
 page picture.inputs
   toggle picture.inputs.same
   action picture.inputs.copy
@@ -154,6 +174,26 @@ page settings.power_on_off
   toggle power.on_ac
 page settings.advanced
   page settings.power_on_off
+page picture.pro
+  -- colour
+  page picture.wb
+  choice picture.gamut [native, bt2020, adobe, p3, bt709]
+  toggle picture.color_opt
+  page picture.cc
+  -- contrast
+  choice picture.gamma [bt1886, st2084, hlg, manual]
+  choice picture.gamma_index [g1_8, g1_9, g2_0, g2_1, g2_2, g2_3, g2_4, g2_5, g2_6] ordered
+  toggle picture.hdr_mapping
+  choice picture.local_contrast [off, low, medium, high] ordered
+  toggle picture.dynamic_contrast
+  toggle picture.dynamic_black
+  toggle picture.keep_contrast
+  -- motion
+  toggle picture.native_fps
+  -- clarity
+  choice picture.noise [off, low, medium, high, auto] ordered
+  -- image_more
+  action picture.pro.reset
 page focus.settings
   toggle focus.smart
   info focus.guide  hint picture focus_guide_front

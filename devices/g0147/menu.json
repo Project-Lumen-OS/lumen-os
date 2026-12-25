@@ -17,7 +17,6 @@
     "sound.enhancement": {"state": "unread", "why": "AidlStock has no SOUND_ENHANCEMENT: check the stock tree"},
     "sound.eq": "HB stock tree has no equalizer row (kept off as before)",
     "sound.leveling": "AidlStock has no SOUND_LEVELING: not on this model's stock tree or hardware (kept off as before)",
-    "picture.dynamic_contrast": "AidlStock has no PICTURE_DYNAMIC_CONTRAST: not on this model's stock tree or hardware (kept off as before)",
     "boost": "G0147 feature.xml support_brightness_boost=0: no Boost on its stock",
     "keystone.fit_now": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no projection_area_self_adapt; feature.xml support_Adaptived_AK=0",
     "keystone.obstacle": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no picture_adjustment_enhancement_title / projection_area_self_adapt; feature.xml support_Adaptived_AK=0",

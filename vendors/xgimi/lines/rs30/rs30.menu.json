@@ -4,7 +4,6 @@
     "picture.mode": {"options": ["ai", "sport", "imax", "movie", "color_accuracy", "bright", "performance", "dv_bright", "dv_dark"], "support": {"imax": ["imax", "hdr10"], "dv_bright": ["dolby"], "dv_dark": ["dolby"], "color_accuracy": ["sdr", "hdr", "hdr10"]}},
     "picture.3d": {"options": ["off", "sbs", "tb", "sbs_2d", "tb_2d"]},
     "picture.custom_base": {"options": ["sport", "movie", "color_accuracy"]},
-    "picture.gamut": {"options": ["native", "bt2020", "adobe", "p3", "bt709"]},
     "zoom.move": {},
     "picture.color_temp": {"options": ["standard", "movie", "d65", "warm"]},
     "picture.memc": {"options": ["off", "low", "medium", "high"], "ordered": true},

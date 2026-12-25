@@ -200,9 +200,6 @@ page settings.power_on_off
 page settings.advanced
   page settings.power_on_off
   toggle settings.high_altitude
-page focus.settings
-  toggle focus.smart
-  info focus.guide  hint picture focus_guide_front
 page picture.settings
   choice picture.custom_base [sport, soft, color_accuracy, filmmaker, isf_day, isf_night]
   -- basic
@@ -233,6 +230,9 @@ page picture.settings
   action picture.reset
   page picture.inputs
   action picture.custom_delete
+page focus.settings
+  toggle focus.smart
+  info focus.guide  hint picture focus_guide_front
 popup keystone (rows with a tile of their own left out)
   keystone.manual
   -- auto_correction

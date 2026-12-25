@@ -158,8 +158,6 @@ page settings.power_on_off
   toggle power.on_ac
 page settings.advanced
   page settings.power_on_off
-page focus.settings
-  toggle focus.smart
 page picture.settings
   choice picture.custom_base [sport, movie, color_accuracy]
   -- basic
@@ -185,6 +183,8 @@ page picture.settings
   action picture.reset
   page picture.inputs
   action picture.custom_delete
+page focus.settings
+  toggle focus.smart
 popup keystone (rows with a tile of their own left out)
   -- auto_correction
   keystone.on_power

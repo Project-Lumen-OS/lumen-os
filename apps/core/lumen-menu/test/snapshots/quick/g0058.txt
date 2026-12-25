@@ -72,6 +72,23 @@ catalogue
     picture.memc choice wide/small/round
     picture.dynamic_contrast toggle small/wide/round
     picture.pro action wide/small/round
+    picture.noise choice wide/small/round
+    picture.wb action wide/small/round
+    picture.wb2.red_gain slider slider/wide/small/round
+    picture.wb2.green_gain slider slider/wide/small/round
+    picture.wb2.blue_gain slider slider/wide/small/round
+    picture.wb2.red_offset slider slider/wide/small/round
+    picture.wb2.green_offset slider slider/wide/small/round
+    picture.wb2.blue_offset slider slider/wide/small/round
+    picture.gamma_index choice wide/small/round
+    picture.local_contrast choice wide/small/round
+    picture.keep_contrast toggle small/wide/round
+    picture.hdr_auto toggle small/wide/round
+    picture.style choice wide/small/round
+    picture.light.red slider slider/wide/small/round
+    picture.light.green slider slider/wide/small/round
+    picture.light.blue slider slider/wide/small/round
+    picture.light.reset action wide/small/round
     picture.reset action wide/small/round
     hdmi.range choice wide/small/round
     hdmi.edid choice wide/small/round

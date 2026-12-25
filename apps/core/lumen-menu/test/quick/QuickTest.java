@@ -785,7 +785,8 @@ public final class QuickTest {
                 && x.get("picture.memc") != null && "picture".equals(x.get("picture.memc").group));
         ok("any setting: dynamic black is a switch of Picture on X50", x.get("picture.dynamic_black") != null
                 && x.get("picture.dynamic_black").kind == ItemKind.TOGGLE && "picture".equals(x.get("picture.dynamic_black").section));
-        ok("any setting: no dynamic black on Z9X (its profile has none)", !z.has("picture.dynamic_black"));
+        ok("any setting: dynamic black on Z9X too (a row of its professional settings), but not the X50 page of it", z.has("picture.dynamic_black")
+                && !z.has("picture.db_page.switch"));
         ok("any setting: the X50 dynamic black page and its rows", x.has("picture.db_page") && x.has("picture.db_page.switch")
                 && x.get("picture.db_page.switch").section.equals("picture"));
         ok("any setting: a slider row of a page (white balance)", !x.has("picture.wb2.red_gain")
@@ -805,6 +806,7 @@ public final class QuickTest {
         QuickEditor e = new QuickEditor(x, d, topOnly(d));
         ok("any setting: MEMC added", e.add("picture.memc") == EditResult.DONE && e.layout().has("picture.memc"));
         ok("any setting: dynamic black added", e.add("picture.dynamic_black") == EditResult.DONE);
+        ok("any setting: a row of the dynamic black page added", e.add("picture.db_page.switch") == EditResult.DONE);
         QuickLayout stored = e.toStore(null);
         QuickLayout back = QuickLayoutJson.reconcile(QuickLayoutJson.parse(QuickLayoutJson.write(stored)), x, d);
         ok("any setting: order and looks survive the stored value (the settings backup holds it)",
@@ -812,8 +814,8 @@ public final class QuickTest {
                         && back.indexOf("picture.memc") < back.indexOf("picture.dynamic_black") && back.sameMenu(stored));
         QuickLayout onZ = QuickLayoutJson.reconcile(QuickLayoutJson.parse(QuickLayoutJson.write(stored)), z,
                 QuickDefaults.of(z9x, ALL));
-        ok("any setting: an X50 menu restored on Z9X keeps MEMC, drops dynamic black", onZ.has("picture.memc")
-                && !onZ.has("picture.dynamic_black"));
+        ok("any setting: an X50 menu restored on Z9X keeps MEMC and dynamic black, drops the row that Z9X has not", onZ.has("picture.memc")
+                && onZ.has("picture.dynamic_black") && !onZ.has("picture.db_page.switch"));
         QuickLayout onN = QuickLayoutJson.reconcile(QuickLayoutJson.parse(QuickLayoutJson.write(stored)), n, d);
         ok("any setting: on a model without MEMC the stored tile is dropped", !onN.has("picture.memc") && onN.has("picture.dynamic_black"));
         ok("any setting: remove", e.remove("picture.memc") == EditResult.DONE && !e.layout().has("picture.memc"));

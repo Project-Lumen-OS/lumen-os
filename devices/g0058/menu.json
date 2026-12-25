@@ -2,7 +2,7 @@
   "include": "devices/_menu/base.menu.json",
   "device": "dragon_healthy",
   "model": "G0058",
-  "note": "XGIMI Play 6 (dragon_healthy, G0058): rows of the stock tree settings_tree_product_dayao (release_838_newsettings of v1.7.116), HIDL codes in research/play6/gmpf_codes_play6.tsv, facts in lumen-work/core-menu/PLAY6_FEATURES.md. No optical zoom, no Boost, no obstacle avoidance or curtain fit, no game menu (stock has only the game mode page), eye protection is one switch (more_eye) and only with the image's NUI reader (the adapter drops eye otherwise). The expert rows of the stock picture modes (noise reduction, white balance, gamma, local contrast, HDR, picture style, R/G/B light) are the device page picture.pro, the equalizer presets the device page sound.eq. Digital zoom and shift is zoom.digital (no optical claim), power saving lamp.eco (a General row as stock), the ambient speaker a device page (lumen-menu v3.1). HDMI-CEC is the page of the other gmpf projectors (settings.cec); the stock has one switch for it, signal_auto_startup, which is Turn on with an HDMI device there. Screen mirroring (Miracast, apps/LumenMiracast) is a tile as on the Z9X, built only where the receiver found Wi-Fi Direct on this unit (both Play 6 Wi-Fi chips, MediaTek MT7663 and AIC8800, have it in the vendor; the receiver decides at run time). Stock hint pictures: picture mode (with picture.mode), rear projection, game mode.",
+  "note": "XGIMI Play 6 (dragon_healthy, G0058): rows of the stock tree settings_tree_product_dayao (release_838_newsettings of v1.7.116), HIDL codes in research/play6/gmpf_codes_play6.tsv, facts in lumen-work/core-menu/PLAY6_FEATURES.md. No optical zoom, no Boost, no obstacle avoidance or curtain fit, no game menu (stock has only the game mode page), eye protection is one switch (more_eye) and only with the image's NUI reader (the adapter drops eye otherwise). The expert rows of the stock picture modes (noise reduction, white balance, gamma, local contrast, HDR, picture style, R/G/B light) are the page picture.pro, the equalizer presets the device page sound.eq. Digital zoom and shift is zoom.digital (no optical claim), power saving lamp.eco (a General row as stock), the ambient speaker a device page (lumen-menu v3.1). HDMI-CEC is the page of the other gmpf projectors (settings.cec); the stock has one switch for it, signal_auto_startup, which is Turn on with an HDMI device there. Screen mirroring (Miracast, apps/LumenMiracast) is a tile as on the Z9X, built only where the receiver found Wi-Fi Direct on this unit (both Play 6 Wi-Fi chips, MediaTek MT7663 and AIC8800, have it in the vendor; the receiver decides at run time). Stock hint pictures: picture mode (with picture.mode), rear projection, game mode.",
   "features": {
     "focus.manual": {"chart": "off"},
     "picture.mode": {"options": ["ai", "movie", "sport", "tv", "custom", "office", "performance"]},
@@ -10,6 +10,12 @@
     "sound.output": {"options": ["auto", "speaker", "arc", "bt", "usb"]},
     "zoom.digital": {},
     "lamp.eco": {},
+    "picture.hdr_auto": {},
+    "picture.style": {"options": ["standard", "movie", "office", "custom"]},
+    "picture.light.red": {"min": 1, "max": 10},
+    "picture.light.green": {"min": 1, "max": 10},
+    "picture.light.blue": {"min": 1, "max": 10},
+    "picture.light.reset": {},
     "settings.ambient_speaker": {}
   },
   "off": {
@@ -32,6 +38,25 @@
     "network.hotspot_name": {"state": "adapter", "why": "the Play 6 hotspot (AIC Wi-Fi chip) waits for its live check (MenuSpecTest hotspot rule), and the Network rows come as a set: Wi-Fi stays on the Network tile, which opens Android's Wi-Fi page"},
     "network.hotspot_password": {"state": "adapter", "why": "the Play 6 hotspot (AIC Wi-Fi chip) waits for its live check (MenuSpecTest hotspot rule), and the Network rows come as a set: Wi-Fi stays on the Network tile, which opens Android's Wi-Fi page"},
     "network.hotspot_reset": {"state": "adapter", "why": "the Play 6 hotspot (AIC Wi-Fi chip) waits for its live check (MenuSpecTest hotspot rule), and the Network rows come as a set: Wi-Fi stays on the Network tile, which opens Android's Wi-Fi page"},
+    "picture.wb2.reset": "Play6Features has no PICTURE_WB2_RESET: not on this model's stock tree or hardware",
+    "picture.wb11": "Play6Features has no PICTURE_WB11: not on this model's stock tree or hardware",
+    "picture.wb11.level": "a row of picture.wb11, off with its page",
+    "picture.wb11.red": "a row of picture.wb11, off with its page",
+    "picture.wb11.green": "a row of picture.wb11, off with its page",
+    "picture.wb11.blue": "a row of picture.wb11, off with its page",
+    "picture.wb11.reset": "a row of picture.wb11, off with its page",
+    "picture.gamut": "Play6Features has no PICTURE_GAMUT: not on this model's stock tree or hardware",
+    "picture.color_opt": "Play6Features has no PICTURE_COLOR_OPT: not on this model's stock tree or hardware",
+    "picture.cc": "Play6Features has no PICTURE_CC: not on this model's stock tree or hardware",
+    "picture.cc.color": "a row of picture.cc, off with its page",
+    "picture.cc.hue": "a row of picture.cc, off with its page",
+    "picture.cc.saturation": "a row of picture.cc, off with its page",
+    "picture.cc.lightness": "a row of picture.cc, off with its page",
+    "picture.cc.reset": "a row of picture.cc, off with its page",
+    "picture.gamma": "its stock lists the gamma values alone (picture.gamma_index), no curves",
+    "picture.hdr_mapping": "Play6Features has no PICTURE_HDR_MAPPING: not on this model's stock tree or hardware",
+    "picture.dynamic_black": "Play6Features has no PICTURE_DYNAMIC_BLACK: not on this model's stock tree or hardware",
+    "picture.pro.reset": "Play6Features has no PICTURE_PRO_RESET: not on this model's stock tree or hardware",
     "picture.custom_new": "Play6Features has no PICTURE_CUSTOM_NEW: not on this model's stock tree or hardware (kept off as before)",
     "picture.custom_delete": "Play6Features has no PICTURE_CUSTOM_DELETE: not on this model's stock tree or hardware (kept off as before)",
     "picture.anti_rbe": "Play6Features has no PICTURE_ANTI_RBE: not on this model's stock tree or hardware (kept off as before)",
@@ -60,6 +85,13 @@
         {"header": "auto_correction", "rows": ["keystone.on_power"]},
         {"header": "line", "rows": ["keystone.manual", "focus.af_now", "focus.manual", {"page": "focus.settings", "groups": [{"rows": ["focus.smart", "focus.guide"]}]}, "zoom.digital", "keystone.rotation", "keystone.restore"]},
         {"header": "line", "rows": ["projection.mode", "projection.rear"]}
+      ]
+    },
+    "picture": {
+      "stock": "settings_tree_product_dayao (G0058 V1.7.116): the rows of its picture modes, the expert ones behind picture.pro",
+      "groups": [
+        {"rows": ["picture.mode", "picture.pq", "picture.color_temp", "picture.memc", "picture.dynamic_contrast", {"page": "picture.pro", "groups": [{"rows": ["picture.noise", "picture.wb", "picture.gamma_index", "picture.local_contrast", "picture.keep_contrast", "picture.hdr_auto", "picture.style", "picture.light.red", "picture.light.green", "picture.light.blue", "picture.light.reset"]}]}, "picture.reset"]},
+        {"header": "hdmi", "rows": ["hdmi.range", "hdmi.edid", "picture.aspect"]}
       ]
     }
   },

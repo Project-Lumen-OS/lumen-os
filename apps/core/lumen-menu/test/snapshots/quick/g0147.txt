@@ -73,6 +73,38 @@ catalogue
     picture.color_temp choice wide/small/round
     picture.memc choice wide/small/round
     picture.pro action wide/small/round
+    picture.wb action wide/small/round
+    picture.wb2 action wide/small/round
+    picture.wb2.red_gain slider slider/wide/small/round
+    picture.wb2.green_gain slider slider/wide/small/round
+    picture.wb2.blue_gain slider slider/wide/small/round
+    picture.wb2.red_offset slider slider/wide/small/round
+    picture.wb2.green_offset slider slider/wide/small/round
+    picture.wb2.blue_offset slider slider/wide/small/round
+    picture.wb2.reset action wide/small/round
+    picture.wb11 action wide/small/round
+    picture.wb11.level choice wide/small/round
+    picture.wb11.red slider slider/wide/small/round
+    picture.wb11.green slider slider/wide/small/round
+    picture.wb11.blue slider slider/wide/small/round
+    picture.wb11.reset action wide/small/round
+    picture.gamut choice wide/small/round
+    picture.color_opt toggle small/wide/round
+    picture.cc action wide/small/round
+    picture.cc.color choice wide/small/round
+    picture.cc.hue slider slider/wide/small/round
+    picture.cc.saturation slider slider/wide/small/round
+    picture.cc.lightness slider slider/wide/small/round
+    picture.cc.reset action wide/small/round
+    picture.gamma choice wide/small/round
+    picture.gamma_index choice wide/small/round
+    picture.hdr_mapping toggle small/wide/round
+    picture.local_contrast choice wide/small/round
+    picture.dynamic_contrast toggle small/wide/round
+    picture.dynamic_black toggle small/wide/round
+    picture.keep_contrast toggle small/wide/round
+    picture.noise choice wide/small/round
+    picture.pro.reset action wide/small/round
     picture.reset action wide/small/round
     picture.inputs action wide/small/round
     picture.inputs.same toggle small/wide/round

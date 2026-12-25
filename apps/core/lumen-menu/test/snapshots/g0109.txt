@@ -160,8 +160,6 @@ page settings.power_on_off
   toggle power.on_ac
 page settings.advanced
   page settings.power_on_off
-page focus.settings
-  info focus.guide  hint picture focus_guide_front
 page picture.settings
   choice picture.custom_base [sport, cinema, gorgeous, eye_care]
   -- basic
@@ -191,6 +189,8 @@ page picture.settings
   action picture.reset
   page picture.inputs
   action picture.custom_delete
+page focus.settings
+  info focus.guide  hint picture focus_guide_front
 popup keystone (rows with a tile of their own left out)
   keystone.manual
   -- auto_correction

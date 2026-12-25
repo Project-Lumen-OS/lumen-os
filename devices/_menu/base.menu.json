@@ -25,7 +25,38 @@
     "picture.memc": {"options": ["off", "low", "medium", "high"], "ordered": true},
     "picture.ai_contrast": {},
     "picture.super_res": {},
-    "picture.pro": {},
+    "picture.pro": {"note": "the professional settings as a page of their own (sections.picture); the models whose stock has one page for all picture settings show picture.settings instead"},
+    "picture.wb": {},
+    "picture.wb2": {},
+    "picture.wb2.red_gain": {"min": 0, "max": 100},
+    "picture.wb2.green_gain": {"min": 0, "max": 100},
+    "picture.wb2.blue_gain": {"min": 0, "max": 100},
+    "picture.wb2.red_offset": {"min": 0, "max": 100},
+    "picture.wb2.green_offset": {"min": 0, "max": 100},
+    "picture.wb2.blue_offset": {"min": 0, "max": 100},
+    "picture.wb2.reset": {},
+    "picture.wb11": {},
+    "picture.wb11.level": {"options": ["5", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100"], "ordered": true},
+    "picture.wb11.red": {"min": 0, "max": 100},
+    "picture.wb11.green": {"min": 0, "max": 100},
+    "picture.wb11.blue": {"min": 0, "max": 100},
+    "picture.wb11.reset": {},
+    "picture.gamut": {"options": ["native", "bt2020", "adobe", "p3", "bt709"]},
+    "picture.color_opt": {},
+    "picture.cc": {},
+    "picture.cc.color": {"options": ["red", "green", "blue", "cyan", "magenta", "yellow", "skin"]},
+    "picture.cc.hue": {"min": 0, "max": 100},
+    "picture.cc.saturation": {"min": 0, "max": 100},
+    "picture.cc.lightness": {"min": 0, "max": 100},
+    "picture.cc.reset": {},
+    "picture.gamma": {"options": ["bt1886", "st2084", "hlg", "manual"]},
+    "picture.gamma_index": {"options": ["g1_8", "g1_9", "g2_0", "g2_1", "g2_2", "g2_3", "g2_4", "g2_5", "g2_6"], "ordered": true},
+    "picture.hdr_mapping": {},
+    "picture.local_contrast": {"options": ["off", "low", "medium", "high"], "ordered": true},
+    "picture.dynamic_black": {},
+    "picture.keep_contrast": {"note": "Lumen option Same contrast and DBLE everywhere, off = stock: AI contrast, dynamic black and its level, local contrast and dynamic contrast (those that the model has) keep the user's values in every picture mode, SDR and HDR10, every input (xgimipq.db settings_field_info keeps them per window-input-mode-videotype key; devices/_menu/stock_pq_hold.tsv, org.lumen.aipq.PictureHold)"},
+    "picture.noise": {"options": ["off", "low", "medium", "high", "auto"], "ordered": true},
+    "picture.pro.reset": {},
     "picture.reset": {},
     "picture.reset_all": {},
     "hdmi.range": {"options": ["auto", "full", "limited"]},
@@ -121,5 +152,14 @@
   },
   "hints": {"picture.mode": "picture_mode", "projection.rear": "rear_projection", "focus.guide": "focus_guide_front", "keystone.curtain": "curtain_fit"},
   "keys": {"gear_short": "quick_menu", "gear_long": "game_menu", "eye_gear_short": "restore", "power_short": "power_menu"},
-  "game_menu": {"enabled": true, "themes": ["ps", "xbox", "switch", "pad", "apple", "windows", "computer"], "cec_detect": true}
+  "game_menu": {"enabled": true, "themes": ["ps", "xbox", "switch", "pad", "apple", "windows", "computer"], "cec_detect": true},
+  "sections": {
+    "picture": {
+      "stock": "the shared order of the models with picture.pro: the rows of the stock basic settings on the page itself, those of image_mode_prof_setting of the Z9X and Z9X HB trees behind it (Color, Contrast, Motion, Clarity, then the reset)",
+      "groups": [
+        {"rows": ["picture.mode", "picture.custom_new", "picture.custom_base", "picture.pq", "picture.color_temp", "picture.memc", "picture.ai_contrast", "picture.super_res", "picture.ultra120", {"page": "picture.pro", "groups": [{"header": "colour", "rows": ["picture.wb", "picture.gamut", "picture.color_opt", "picture.cc"]}, {"header": "contrast", "rows": ["picture.gamma", "picture.gamma_index", "picture.hdr_mapping", "picture.local_contrast", "picture.dynamic_contrast", "picture.dynamic_black", "picture.keep_contrast"]}, {"header": "motion", "rows": ["picture.native_fps"]}, {"header": "clarity", "rows": ["picture.noise"]}, {"header": "image_more", "rows": ["picture.pro.reset"]}]}, "picture.reset", "picture.inputs", "picture.custom_delete", "picture.reset_all", "picture.anti_rbe", "picture.3d", "picture.dble_off_3d", "picture.native_fps_off_3d"]},
+        {"header": "hdmi", "rows": ["hdmi.range", "hdmi.edid", "picture.aspect"]}
+      ]
+    }
+  }
 }

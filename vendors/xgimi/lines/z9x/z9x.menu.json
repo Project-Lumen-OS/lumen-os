@@ -29,6 +29,9 @@
       ]
     },
     "picture.ultra120": {},
+    "picture.native_fps": {
+      "note": "stock image_original_needle_display of the professional settings (IGmpf2 283 / 284 getFDBoostStatus / toggleFDBoost): refused while Ultra 120 Hz is on and in 3D, and it turns Ultra 120 Hz off (PanelRules.nativeFpsOn)"
+    },
     "picture.3d": {
       "options": [
         "off",
@@ -100,7 +103,9 @@
     "picture.custom_delete": "HidlStock has no PICTURE_CUSTOM_DELETE: not on this model's stock tree or hardware (kept off as before)",
     "picture.anti_rbe": "HidlStock has no PICTURE_ANTI_RBE: not on this model's stock tree or hardware (kept off as before)",
     "eye.elder_color": "HidlStock has no EYE_ELDER_COLOR: not on this model's stock tree or hardware (kept off as before)",
-    "picture.dynamic_contrast": "HidlStock has no PICTURE_DYNAMIC_CONTRAST: not on this model's stock tree or hardware (kept off as before)"
+    "picture.wb2.reset": "this line has no reset of the 2-point white balance alone: its ResetPictureToDefault values that Lumen has checked are the basic, the professional and all picture settings (hal/PictureReset)",
+    "picture.wb11.reset": "as picture.wb2.reset, for the 11 points",
+    "picture.cc.reset": "as picture.wb2.reset, for the color correction"
   },
   "hints": {
     "keystone.curtain": null
