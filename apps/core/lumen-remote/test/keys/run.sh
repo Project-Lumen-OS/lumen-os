@@ -3,8 +3,8 @@
 # "Remote buttons" host tests (apps/core/lumen-remote keys, README.md), no device:
 #   sh apps/core/lumen-remote/test/keys/run.sh [PNG_DIR]        (JDK 17+, python3)
 #  1. gen_catalog --check: KeyTable.java is the tables (vendors/<vendor>/remotes/keys.tsv, fixed_keys.tsv)
-#  2. check_keys.py: key codes against the platform headers, the tables against the Lumen key layouts, the global
-#     keys of every framework overlay, the texts of every locale, the wiring in each projector app
+#  2. the key codes of gen_catalog against the platform headers. The tables against the key layouts and the global keys of every
+#     framework overlay: ./gradlew :image-plan:appRules
 #  3. KeysTest: the module's keys package on host stubs (which keys, saved choices, the handler, the keyboard filter,
 #     the screen, the screens drawn by the real KeyBindView in Russian and English with pixel checks); PNG_DIR keeps
 #     the PNGs for review
@@ -31,7 +31,14 @@ open(os.path.join(sys.argv[2], "KeyCodesProbe.java"), "w").write(
 EOF
 "$JAVAC" -nowarn -cp "${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}" -d "$OUT/probe" "$OUT/probe/KeyCodesProbe.java"
 "$JAVA" -cp "$OUT/probe" KeyCodesProbe > "$OUT/probe.txt"
-python3 -B "$T/check_keys.py" "$G" "$OUT/probe.txt"
+python3 -B - "$G" "$OUT/probe.txt" <<'EOF'
+import os, sys
+sys.path.insert(0, os.path.join(sys.argv[1], "tools", "remotes"))
+import gen_catalog
+platform = {n: int(v) for n, v in (line.split() for line in open(sys.argv[2], encoding="utf-8"))}
+bad = ["KEYCODE_%s is %s in the platform headers, %d in gen_catalog" % (n, platform.get(n), v) for n, v in gen_catalog.KEYCODES.items() if platform.get(n) != v]
+sys.exit("\n".join(bad) or 0)
+EOF
 # R of the module's texts and drawables and the lumen-icons drawables (ids only; FakeContext reads the texts of a
 # locale and the vector icons from res/)
 python3 -B - "$M" "$OUT/r/org/lumen/projector" "$G/apps/core/lumen-icons" <<'EOF'

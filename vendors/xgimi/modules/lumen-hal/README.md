@@ -8,15 +8,17 @@ format aidl): `AidlTransport` and the paced call log `HalLog`. Taken on 2026-11-
   `GmpfIface implements AidlTransport.Service` names the interfaces, `GmpfCall implements AidlTransport.Method` is its
   allow list (= `devices/<c>/research/allowed_<app>.tsv`) and the only type `call()` accepts. Every code in it is a
   constant of the app's generated `HalCodes` (`vendors/xgimi/tools/hal/gen_codes.py` from `devices/<c>/hal/codes.tsv`, named by the
-  interface and the stock method, proven against the stock table by `vendors/xgimi/tools/hal/check_codes.py`), never a number.
+  interface and the stock method, held to the code table of every firmware by the rules of the packages), never a number.
   Every value a setter may carry is fixed in the subclass.
 - Guard: getInterfaceVersion and getInterfaceHash must be the app's before the first call on an interface; a mismatch
   closes it for the process. The hashes come from a `HashRule`: a base hash on every firmware, and extra hashes each
   only on its own stock firmware (`ro.vendor.build.version.incremental`; X50 v1.2.54 ecadd76e, whose code table is
   v1.2.64's without seven appended methods). Add an extra hash only with that firmware's code table checked against
-  the app's allow list (`check_aidl_hal.py` with one `--codes` per firmware). `checkService` only, never `getService`; calls on the main thread are refused; every
+  the app's allow list (`hal_codes_also` of the model, then `./gradlew :image-plan:appRules`). `checkService` only, never `getService`; calls on the main thread are refused; every
   call gets a paced INFO line under the app's tag.
-- `tools/devices/check_aidl_hal.py --module vendors/xgimi/modules/lumen-hal` checks the app with this transport on the sources and
+- A call that only some firmwares have names them: `GmpfCall.firmware()`, a constant of `GmpfFirmware`. On any other one its code is another
+  call or none, so the transport refuses it.
+- `./gradlew :image-plan:appRules` checks the app with this transport on the sources and `dexRules` on
   the dex (one transact site, here; the allow list in the app); `devices/g0111/image/x50_apk_check.py` reads the
   allow list from the dex.
 

@@ -42,13 +42,11 @@ channel=none
 installer_id=$3
 fastboot_product=$2
 forks=$5
-hal_check=aidl-table
-hal_app=apps/${4}Boot
-hal_codes=none
-hal_banned=none
-hal_allowed=apps/${4}Boot/allowed.tsv
+hal_calls=${4}Boot:apps/${4}Boot/allowed.tsv
+hal_banned=apps/${4}Boot/banned.tsv
 EOF
   printf '# service\tcode\tmethod\treason\n' > "$1/apps/${4}Boot/allowed.tsv"
+  cp "$1/apps/${4}Boot/allowed.tsv" "$1/apps/${4}Boot/banned.tsv"
 }
 good() { # dir: alpha_one is the origin, beta_two holds a same copy and a fork of alpha_one's files
   rm -rf "$1"; mkdir -p "$1"

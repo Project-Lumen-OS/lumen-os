@@ -70,22 +70,16 @@ platform and hardware):
   installer_id      the id in installer/lib/devices.conf ([a-z0-9]+, fixed by shipped downloads)
   fastboot_product  fastbootd 'getvar product'
   forks             the table of deliberate copies of another device's files (tools/devices/check_forks.py), or none
-  hal_check         the HAL caller check (tools/devices/check_hal.py): z9x-callers, play6-hidl, aidl-table, or none
-                    (the image carries no app of ours that calls the projector HAL; then hal_app is none)
-  hal_app           the app that talks to the gmpf HAL
-  hal_codes         the HAL code table, or none
-  hal_codes_also    optional, aidl-table only: the code tables of the other supported stock firmware (list); every
-                    call must be the same row in each of them and in hal_codes (check_aidl_hal.py, several --codes)
-  hal_codes_iface   optional, aidl-table only: the stock code tables of further interfaces beside the vendor HAL (list,
-                    MediaTek's frame capture next to gmpf); a call of their services is a row of that table alone
-                    (check_aidl_hal.py --codes-iface)
-  hal_banned        the table of banned HAL calls, or none
-  hal_allowed       optional, required with hal_check=aidl-table: the complete list of HAL calls the app may send
-  hal_more          optional, aidl-table only: further HAL apps of the image, each APP:ALLOWED (its own allow list; the
-                    same hal_codes and hal_banned), checked by tools/devices/check_hal.py like hal_app (X50: the menu)
-  hal_unbanned      optional, aidl-table only: APP:UNBANNED entries, the maintainer's per-app exceptions to hal_banned (each
-                    row with its argument range); APP must be hal_app or a hal_more app of this device and the list's
-                    file name unbanned_<app in lower case>.tsv under devices/<codename>/research (t20, X50 menu)
+  hal_calls         each app of the image that talks to the vendor HAL with the list of its calls, APP:LIST (list), or none. The rules of
+                    the packages (./gradlew :image-plan:appRules) read these keys. On HIDL the list is the table hal/codes.tsv, which names
+                    the code tables of its stock itself
+  hal_banned        optional: the table of the calls that no app may send
+  hal_unbanned      optional: APP:LIST, the maintainer's exceptions of one app to hal_banned, each row with its argument range (list)
+  hal_codes         optional, AIDL: the code table of the stock
+  hal_codes_also    optional, AIDL: the code tables of the other supported stock firmware (list). A call is the same row in each of them, or
+                    it says which firmwares have it
+  hal_codes_iface   optional, AIDL: the stock code tables of further interfaces beside the vendor HAL (list, MediaTek's frame capture next to
+                    gmpf). A call of their services is a row of that table alone
   apps              the apps of its image, in the order in which they are placed (list). Nobody else has a list of them
   brand             optional: who sells the projector, when that is not the vendor of its firmware
   product           optional: ro.vendor.xgimi.product.name of its stock firmware. A model that can be installed for good needs it:
@@ -125,11 +119,11 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 
 REQUIRED = ("codename name models platform hardware abi base_product vendor_sdk vendor_firmware hal_transport "
             "image_fs slots install_flow ota_engine ota_wire_id prop_namespace keys_dir app_prefix channel "
-            "installer_id fastboot_product forks hal_check hal_app hal_codes hal_banned").split()
-OPTIONAL = ("certs", "vendor", "hal_family", "apps", "hal_allowed", "hal_more", "ota_conf", "family", "status", "hal_codes_also", "hal_codes_iface", "hal_unbanned", "image", "dlp_controller", "phone_remote", "model_names", "model_products", "brand", "product")
+            "installer_id fastboot_product forks hal_calls").split()
+OPTIONAL = ("certs", "vendor", "hal_family", "apps", "ota_conf", "family", "status", "hal_banned", "hal_codes", "hal_codes_also", "hal_codes_iface", "hal_unbanned", "image", "dlp_controller", "phone_remote", "model_names", "model_products", "brand", "product")
 # a stock analysis entry: only who the projector is, nothing to build or install
 RESEARCH_REQUIRED = "codename family status name models platform hardware".split()
-LISTS = ("models", "vendor_firmware", "channel", "apps", "hal_codes_also", "hal_codes_iface")
+LISTS = ("models", "vendor_firmware", "channel", "apps", "hal_calls", "hal_unbanned", "hal_codes_also", "hal_codes_iface")
 ENUMS = {
     "abi": ("arm64", "arm32"),
     "hal_transport": ("hidl", "aidl"),
@@ -137,14 +131,12 @@ ENUMS = {
     "slots": ("single", "ab", "ab-virtual"),
     "install_flow": ("z9x-usb", "play6-wifi", "ab-fastbootd", "live"),
     "ota_engine": ("update_engine", "recovery-block", "none"),
-    "hal_check": ("z9x-callers", "play6-hidl", "aidl-table", "none"),
     "status": ("supported", "research"),
 }
-PATHS = ("certs", "forks", "hal_app", "hal_codes", "hal_banned", "hal_allowed")
+PATHS = ("certs", "forks", "hal_codes", "hal_banned")
+PATH_LISTS = ("hal_codes_also", "hal_codes_iface", "hal_calls", "hal_unbanned")   # the last two as APP:PATH
 IMAGE_KEYS = ("host", "remote_dir")
 IMAGE_OPTIONAL = ("stage_dir",)
-# a path under these folders names notes that are not in this repository: it is reported only
-PRIVATE_PATHS = ("research/",)
 BUILT_IN_FLOWS = ("z9x-usb", "play6-wifi")
 # the installer profile keys that may say TODO (installer/lib/devices.conf header, the installers' TODO_KEYS)
 INSTALLER_TODO_KEYS = ("VENDOR_OK", "LOGICAL", "KEEP", "SYSTEM_MAX", "BLOBS_ALLOW", "BLOBS_SIZE", "RESTORE_BIN")
@@ -450,29 +442,12 @@ def validate(root):
                     errs.append("%s: %s=%s is also in %s" % (rel, k, vals[k], other))
         if vals.get("install_flow") == "ab-fastbootd" and vals.get("slots") not in ("ab", "ab-virtual"):
             errs.append("%s: install_flow ab-fastbootd needs slots ab or ab-virtual, not %s" % (rel, vals.get("slots")))
-        if vals.get("hal_check") == "aidl-table" and vals.get("hal_allowed", "none") == "none":
-            errs.append("%s: hal_check aidl-table needs hal_allowed (the check refuses every call without it)" % rel)
-        for ent in vals.get("hal_more", "").split():
-            ap, _, al = ent.partition(":")
-            if vals.get("hal_check") != "aidl-table":
-                errs.append("%s: hal_more is for hal_check aidl-table" % rel)
-            if not al or not os.path.isdir(os.path.join(root, ap)) or not os.path.isfile(os.path.join(root, al)):
-                errs.append("%s: hal_more entry %r is not APP:ALLOWED with both present" % (rel, ent))
-        hal_apps = [vals.get("hal_app", "")] + [e.partition(":")[0] for e in vals.get("hal_more", "").split()]
-        for ent in vals.get("hal_unbanned", "").split():
-            ap, _, ub = ent.partition(":")
-            # the model's own list or its family's (one list for a family whose models run the same stock calls)
-            name = "research/unbanned_%s.tsv" % app_name(root, ap).lower()
-            dirs = [os.path.relpath(x, root) for x in layered.dirs(os.path.join(root, "devices", vals.get("codename", ""), "device.conf"))]
-            want = next((os.path.join(x, name) for x in dirs if os.path.isfile(os.path.join(root, x, name))), "devices/%s/%s" % (vals.get("codename", ""), name))
-            if vals.get("hal_check") != "aidl-table":
-                errs.append("%s: hal_unbanned is for hal_check aidl-table" % rel)
-            if ap.rstrip("/") not in [a.rstrip("/") for a in hal_apps]:
-                errs.append("%s: hal_unbanned entry %r: %s is not a HAL app of this device (hal_app, hal_more)" % (rel, ent, ap))
-            if ub != want or not os.path.isfile(os.path.join(root, ub)):
-                errs.append("%s: hal_unbanned entry %r: the list must be %s and exist" % (rel, ent, want))
-        if (vals.get("hal_check") == "none") != (vals.get("hal_app") == "none"):
-            errs.append("%s: hal_app must be none exactly when hal_check is none (no HAL caller app in the image)" % rel)
+        for k in ("hal_calls", "hal_unbanned"):
+            for ent in vals.get(k, "").split():
+                if ent != "none" and ent.count(":") != 1:
+                    errs.append("%s: %s entry %r is not APP:LIST" % (rel, k, ent))
+        if vals.get("hal_calls", "none") != "none" and vals.get("hal_banned", "none") == "none":
+            errs.append("%s: hal_calls needs hal_banned, the calls that nobody may send" % rel)
         if "ota_engine" in vals and (vals["ota_engine"] == "none") != (vals.get("ota_wire_id") == "none"):
             errs.append("%s: ota_wire_id must be none exactly when ota_engine is none" % rel)
         if vals.get("ota_engine", "none") != "none" and vals.get("ota_wire_id") != vals.get("installer_id"):
@@ -495,16 +470,11 @@ def validate(root):
                 errs.append("%s: keys_dir %s has a .. part" % (rel, kd))
         if "codename" in vals:
             validate_image(root, folder, errs)
-        for k in PATHS + ("hal_codes_also", "hal_codes_iface"):
-            for v in (vals.get(k) or "").split() if k in ("hal_codes_also", "hal_codes_iface") else [vals.get(k)]:
+        for k in PATHS + PATH_LISTS:
+            for v in (vals.get(k) or "").split() if k in PATH_LISTS else [vals.get(k)]:
+                v = v and v.split(":")[-1]
                 if v and v != "none" and not os.path.exists(os.path.join(root, v)):
-                    if v.startswith(PRIVATE_PATHS):
-                        notes.append("%s: %s is a table made from the stock firmware, which is not in this repository. Checks that read it are skipped" % (rel, k))
-                    else:
-                        errs.append("%s: %s=%s does not exist" % (rel, k, v))
-        for k in ("hal_codes_also", "hal_codes_iface"):
-            if vals.get(k) and vals.get("hal_check") != "aidl-table":
-                errs.append("%s: %s is for hal_check=aidl-table only" % (rel, k))
+                    errs.append("%s: %s=%s does not exist" % (rel, k, v))
     # the names users see: one entry name per entry, an own model name is no entry's name and belongs to one entry
     names = {}
     for p in _paths(root):

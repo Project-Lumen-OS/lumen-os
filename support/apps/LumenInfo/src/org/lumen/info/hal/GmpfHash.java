@@ -10,7 +10,7 @@ package org.lumen.info.hal;
  * 2.1): V6.16.24 answers V61624, V6.17.12 answers V61712. The 6.17.12 table (stock analysis
  * aidl_codes_v61712.tsv) keeps all 1159 rows of 6.16.24 (one signature changed, FOCUS 102 doProImgFusionOverlap,
  * never sent) and appends 40 methods; every call this app can send has the same code and signature in both tables
- * (tools/devices/check_aidl_hal.py with both tables). So:
+ * (the rules of the packages, with both tables). So:
  *   V61624 on any firmware (the 6.16.24 interface, every 6.17.12 code Lumen uses is equal to it);
  *   V61712 ONLY when the firmware is exactly V61712_FIRMWARE, never on another or an unknown one;
  *   anything else, null or an empty firmware: refused (the guard latches the interface closed, nothing is sent).

@@ -3,14 +3,13 @@
 # LumenEyeGuard host checks (plain Java, no android.jar): Device, NuiState, Armed (also the user's eye-protection
 # switch), StockSwitch, Handshake with a fake Env, Enforce with a fake HAL and cover (also the blank), Guard with a fake
 # clock, static checks of the vendor calls and the manifest (EyeGuardTest); the lumen-hal transport tests (no vendor call on
-# the main thread); then tools/devices/check_aidl_hal.py on the sources and, with an APK (argument or $APK), on its dex: the Call list must equal
-# devices/g0111/research/allowed_x50eyeguard.tsv and match the X50 code table, none BANNED or REVIEW.
+# the main thread). The list of its calls is held to devices/g0111/research/allowed_x50eyeguard.tsv and to the code tables by the rules of the
+# packages (./gradlew :image-plan:appRules).
 # The app is two folders of one package (vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers): this XGIMI half
 # (vendors/xgimi/apps/eyeguard) and the generic half apps/eyeguard; the checks read the union of both as one app
 # folder, apps/eyeguard of a scratch view whose apps/core and vendors/ are the tree's.
-#   sh vendors/xgimi/apps/eyeguard/test/run.sh [APK]
+#   sh vendors/xgimi/apps/eyeguard/test/run.sh
 set -eu
-APK=${1:-${APK:-}}
 VEN=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$VEN/../../../.." && pwd)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
@@ -30,9 +29,3 @@ S=$HERE/src/org/lumen/x50/eyeguard
 "$JAVA_HOME/bin/java" -cp "$OUT/classes" org.lumen.x50.eyeguard.EyeGuardTest "$HERE" "$G/devices"
 # the shared transport this app sends through: no vendor call from the main thread
 sh "$G/vendors/xgimi/modules/lumen-hal/test/run.sh"
-set -- python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$HERE" \
-  --codes "$G/devices/g0111/research/aidl_codes.tsv" --codes "$G/devices/g0111/research/aidl_codes_v1254.tsv" \
-  --codes "$G/devices/g0111/research/aidl_codes_v1338.tsv" --codes "$G/vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv" \
-  --banned "$G/devices/g0130/research/banned.tsv" \
-  --allowed "$G/devices/g0111/research/allowed_x50eyeguard.tsv" --module "$G/vendors/xgimi/modules/lumen-hal"
-if [ -n "$APK" ]; then "$@" --dex "$APK"; else "$@"; echo "run.sh: no APK given, dex not checked"; fi

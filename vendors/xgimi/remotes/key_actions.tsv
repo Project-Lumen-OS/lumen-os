@@ -3,7 +3,7 @@
 # SystemUI_release_838 / 848) that Lumen has. An action presses the Lumen key that already does it (an injected key:
 # the model's own global-key route runs, so the action is the same as that key's on every model), or, for a function
 # no key has, sends an intent to the projector app that a shared screen of it answers.
-# Read by tools/remotes/gen_catalog.py into keys/KeyTable.java (ACTION_*). test/keys/check_keys.py checks that every
+# Read by tools/remotes/gen_catalog.py into keys/KeyTable.java (ACTION_*). The rules of the packages (./gradlew :image-plan:appRules) check that every
 # framework overlay routes each key.
 # Columns (tab separated, '-' = none):
 #  id       stored as do:<id> for the key (never rename: a saved choice names it)

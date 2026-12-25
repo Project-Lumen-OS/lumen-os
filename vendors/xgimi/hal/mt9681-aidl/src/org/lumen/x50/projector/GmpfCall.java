@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
  * GmpfCall: the allow list (every transaction the app can produce) of LumenProjector (Gmpf.java), a top-level type since the HAL codes became HalCodes constants
- * (devices/g0111/hal/codes.tsv). Each code is a HalCodes constant; vendors/xgimi/tools/hal/check_codes.py proves it is the stock method named here.
+ * (devices/g0111/hal/codes.tsv). Each code is a HalCodes constant; the rules of the packages (./gradlew :image-plan:appRules) prove that it is the stock method named here.
  */
 package org.lumen.x50.projector;
 
@@ -120,7 +120,7 @@ enum GmpfCall implements AidlTransport.Method {
     SET_MOTION_A_CAL_ENABLE(GmpfIface.MOTION, HalCodes.MD_SET_MOTION_A_CAL_ENABLE, "setMotionACalEnable"),
     // t20 decision (2026-11-10): the whole stock keystone reset, the light source level, the zoom and lens shift
     // screen. Every t20 call carries its argument range (org.lumen.hal.ArgSpec = the allow list's args column,
-    // check_aidl_hal rule 8): the shared transport refuses any other argument before the transact. 11, 88 and 3 are
+    // HalCalls of the rules): the shared transport refuses any other argument before the transact. 11, 88 and 3 are
     // BANNED rows, unbanned for this app only (devices/g0111/research/unbanned_lumenprojector.tsv).
     CORRECT_KEYSTONE(GmpfIface.DISPLAY, HalCodes.DM_CORRECT_KEYSTONE, "correctKeystone", "50"),
     ZOOM_CONTROL(GmpfIface.DISPLAY, HalCodes.DM_ZOOM_CONTROL, "zoomControl", "5,10;11,10;12,10;13,10;18,1"),

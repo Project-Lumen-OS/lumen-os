@@ -2,20 +2,18 @@
 # Ultra Max (G0155) send (devices/g0100 and devices/g0155 use this table), MT9681:
 # stable AIDL xgimi.hardware.gmpf V1; every row is proven against the X50 and the RS30 stock tables.
 # One row = one named constant. vendors/xgimi/tools/hal/gen_codes.py --write writes the HalCodes class of each app on a java line from
-# the rows naming that app; --check fails when a class differs. vendors/xgimi/tools/hal/check_codes.py proves every row against its
-# stock table (same interface, code and method; AIDL also the signature) and refuses any HAL call in any app whose
-# code is not a HalCodes constant. NAME = interface prefix + "_" + the stock method in capitals (underscores only
+# the rows naming that app; --check fails when a class differs. The rules of the packages (./gradlew
+# :image-plan:appRules) hold every call of an app to the code table of each firmware. NAME = interface prefix + "_" + the stock method in capitals (underscores only
 # for reading): if a call does not work, the row of its constant is the place to look. A new call = a new row here.
 #   java<TAB>APP<TAB>PATH[<TAB>public]          the generated class (package from PATH, class name from the file name)
 #   stock<TAB>INTERFACE|*<TAB>TABLE[<TAB>PROXY]  the stock code table the rows are proven against
 #   variant<TAB>SUFFIX<TAB>TABLE[<TAB>PROXY] an older firmware's table: rows named ..._SUFFIX are proven against it only
 # columns: interface (stock name; "-" = AIDL meta call, valid on every interface), NAME, code, stock method,
-# args (stock wire layout W= / R= or AIDL signature), kind (get / set / call / meta), apps, source (evidence)
+# args (AIDL signature), kind (get / set / call / meta), apps, source (evidence)
 java	LumenProjector	vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/HalCodes.java
 java	LumenEyeGuard	vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/HalCodes.java
 # the X50 rows are proven against the v1.3.38 table: it holds every v1.2.64 row unchanged (code, method, signature) and
-# 53 appended ones, which firmware may receive a call is each app's check (tools/devices/check_aidl_hal.py, one --codes per
-# firmware, fw: rows for the calls of only some firmwares, org.lumen.hal.GmpfFirmware at run time)
+# 53 appended ones, which firmware may receive a call says the call itself (GmpfCall, org.lumen.hal.GmpfFirmware)
 stock	*	devices/g0111/research/aidl_codes_v1338.tsv
 stock	*	devices/g0155/research/aidl_codes.tsv
 # the RS30 Ultra v1.2.5 table (G0170 before the lens memory) puts getUitiltShiftSwithStatus at ProjectorFocusManager 107,

@@ -10,9 +10,6 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.ResultKind;
 import org.lumen.testkit.Check;
 
-import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.Set;
 
@@ -45,14 +42,12 @@ public final class DynamicBlackTest {
 
     public static void main(String[] a) throws Exception {
         FamilyModels.tables();
-        File gsi = new File(a[0]);
         firmware();
         features();
         rows("G0111");
         rows("G0100");
         mask();
         keys();
-        statics(gsi);
         CHECK.done();
     }
 
@@ -333,24 +328,5 @@ public final class DynamicBlackTest {
         }
         ok("no third region", threw);
         ok("the editor rows guard the calls", SubtitleMask.row(T) == FeatureId.PICTURE_DB_SUBTITLE_TOP && SubtitleMask.row(B) == FeatureId.PICTURE_DB_SUBTITLE_BOTTOM);
-    }
-
-    static String read(File gsi, String rel) throws Exception {
-        return new String(Files.readAllBytes(new File(gsi, rel).toPath()), StandardCharsets.UTF_8);
-    }
-
-    static void statics(File gsi) throws Exception {
-        String allowed = read(gsi, "devices/g0111/research/allowed_lumenprojector.tsv");
-        for (String row : new String[]{"DisplayManager\t173\t", "DisplayManager\t175\t", "DisplayManager\t233\t",
-                "DisplayManager\t234\t", "DisplayManager\t235\t", "GmTvManager\t204\t"}) {
-            String line = Arrays.stream(allowed.split("\n")).filter(l -> l.startsWith(row)).findFirst().orElse("");
-            ok(row.trim() + ": a v1.3.38 only row of the allow list", line.contains("\tfw:aidl_codes_v1338.tsv\t")
-                    || row.startsWith("GmTvManager\t204") && line.contains("\tfw:aidl_codes_v1338.tsv,g0155/aidl_codes.tsv\t"));
-        }
-        // 204 is also on the RS30 Flagship line (G0155, G0169, G0171: one hash): its row names that table as well, and only
-        // that one besides the v1.3.38 table (no other RS30 table, no older X50 one)
-        ok("GmTvManager 204: the allow row names the v1.3.38 table and the RS30 Flagship's, nothing else",
-                Arrays.stream(allowed.split("\n")).anyMatch(l -> l.startsWith("GmTvManager\t204\t")
-                        && l.contains("\tfw:aidl_codes_v1338.tsv,g0155/aidl_codes.tsv\t")));
     }
 }

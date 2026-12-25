@@ -6,7 +6,7 @@ import java.util.EnumMap;
 /**
  * One projector's codes of the shared calls: each operation maps to the transaction key of that HAL (a generated
  * HalCodes constant, or an allow-list Call), or is absent: the call is not on that projector and sends nothing.
- * Every row names the code of the operation's own stock method (vendors/xgimi/tools/hal/check_codes.py).
+ * Every row names the code of the operation's own stock method (the wire golden).
  */
 public final class GmpfCodes<K> {
     private final EnumMap<GmpfOp, K> keys = new EnumMap<>(GmpfOp.class);

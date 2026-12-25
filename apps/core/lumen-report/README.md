@@ -200,9 +200,8 @@ comes from the log helper (above), so no app ever shows Android's log access dia
   the log helper's token, answer and file rules (RootLogs), hdmi.txt and power.txt,
   answers, the unexpected stop: a freeze against every normal way out over several simulated starts), every module
   source compiled against android-34, `report_helper_test.sh` (the helper on a fake root: tokens, refusals,
-  scrub, caps, modes, cleanup), `check_repo.py` (texts in every language, recipes, manifests, menu row, consent
-  lines, the standby screen and the HDMI viewer). Run it
- .
+  scrub, caps, modes, cleanup). What the manifest of an app needs for the module says `module.conf`, and
+  `./gradlew :image-plan:appRules` asks whether the helper serves the app.
 - Server: `python3 tools/stats/server/test_lumen_reports.py`.
 
 ## Our server or Cloudflare

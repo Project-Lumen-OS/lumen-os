@@ -128,10 +128,10 @@ def bootstrap(out_dir):
 
 
 def aidl_devices_or_registry():
-    """bootstrap: every aidl-table device of the registry with its hal_codes file."""
+    """bootstrap: every AIDL device of the registry with its hal_codes file."""
     out = []
     for c, d in sorted(devices.load(ROOT).items()):
-        if d.get("hal_check") == "aidl-table" and d.get("hal_codes", "none") != "none":
+        if d.get("hal_codes", "none") != "none":
             hc = d["hal_codes"]
             out.append((c, os.path.join(ROOT, hc) if hc.startswith("devices/") else os.path.join(ROOT, "devices", c, hc), None))
     return out

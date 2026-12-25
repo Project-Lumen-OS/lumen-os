@@ -5,5 +5,8 @@
 # (Gmpf2Base.hasKstPrepare), as the stock screens of v1.6.52, whose MiddleWareApi.notifyKeystone fails inside simpleCatch.
 extends = 'vendors/xgimi/lines/rs20'
 
+[device]
+hal_calls = 'LumenProjector:vendors/xgimi/hal-tables/gmpf-hidl-312/hal/codes.tsv'
+
 [image]
 projector = 'rs20-312'

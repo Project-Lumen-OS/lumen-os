@@ -3,8 +3,7 @@
 # Mutation check of LumenEyeGuard: every edit below breaks one rule of the boot handshake, the armed check (also the
 # retried read of 33, the model's detector service: hd_server2 on the X50, none on the RS30, one restart of it vs a
 # loop, and the user's eye-protection switch), the decision to cover the picture and to show it again, or the call table (a Call of 61 / 66 / 101 / 126, with or without its tsv row, must be
-# refused: eye-protection setters belong to the projector menu's rows, 66 / 101 drive the vendor cover); test/run.sh (host tests +
-# check_aidl_hal on the sources) must turn red on each, and pass unmutated. The windows and the notices: apps/eyeguard/test.
+# refused: eye-protection setters belong to the projector menu's rows, 66 / 101 drive the vendor cover); test/run.sh must turn red on each, and pass unmutated. The windows and the notices: apps/eyeguard/test.
 # The app is two folders of one package (vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers): the generic half
 # apps/eyeguard and this XGIMI half vendors/xgimi/apps/eyeguard; the scratch tree holds both.
 #   sh vendors/xgimi/apps/eyeguard/test/mutate.sh
@@ -27,10 +26,6 @@ setup() {
   cp -R "$G/devices/g0111/research" "$W/t/devices/g0111/research"
   mkdir -p "$W/t/devices/g0155" && cp -R "$G/devices/g0155/research" "$W/t/devices/g0155/research"
   cp "$G/devices/g0130/research/banned.tsv" "$W/t/devices/g0130/research/"
-  # every code table test/run.sh hands check_aidl_hal (--codes "$G/..."): a table it starts to name reaches the copy
-  for c in $(grep -o -- '--codes "\$G/[^"]*"' "$VEN/test/run.sh" | sed 's/^--codes "\$G\///; s/"$//'); do
-    mkdir -p "$W/t/${c%/*}" && cp "$G/$c" "$W/t/$c"
-  done
   ln -s "$G/tools" "$W/t/tools"
   mkdir -p "$W/t/apps/core" "$W/t/devices/g0111/app" && for m in $MODS apps/core/lumen-testkit; do mkdir -p "$W/t/${m%/*}" && cp -R "$G/$m" "$W/t/$m"; done
   # the android.os stubs the lumen-hal transport tests run on
@@ -257,7 +252,5 @@ mut rule_any_firmware vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule
 mut rule_prefix vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule.java 'if (h.equals(hash[i]) && f.equals(firmware[i])) return true;' 'if (h.equals(hash[i]) && firmware[i].startsWith(f) && !f.isEmpty()) return true;'
 mut rule_fixed_fw vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/AidlTransport.java 'if (v != (own == null ? version : own.version) || !(own == null ? rule : own.rule).accepted(h, fw)) {' 'if (v != (own == null ? version : own.version) || !(own == null ? rule : own.rule).accepted(h, "v1.2.54")) {'
 mut rule_pair_check_off vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule.java '|| !wellFormed(h) || h.equals(base))' ')'
-mut rule_codes54_dropped vendors/xgimi/apps/eyeguard/test/run.sh ' --codes "$G/devices/g0111/research/aidl_codes_v1254.tsv"' ''
-mut rule_codes1338_dropped vendors/xgimi/apps/eyeguard/test/run.sh ' --codes "$G/devices/g0111/research/aidl_codes_v1338.tsv"' ''
 echo "mutate: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

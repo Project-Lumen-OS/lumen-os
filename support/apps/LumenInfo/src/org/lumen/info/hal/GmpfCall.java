@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
  * GmpfCall: the allow list (every transaction the app can produce) of LumenInfo (HbGmpf.java), a top-level type since the HAL codes became HalCodes constants
- * (devices/goat_elegant/hal/codes.tsv). Each code is a HalCodes constant; vendors/xgimi/tools/hal/check_codes.py proves it is the stock method named here.
+ * (devices/goat_elegant/hal/codes.tsv). Each code is a HalCodes constant; vendors/xgimi/tools/hal/gen_codes.py makes them.
  */
 package org.lumen.info.hal;
 

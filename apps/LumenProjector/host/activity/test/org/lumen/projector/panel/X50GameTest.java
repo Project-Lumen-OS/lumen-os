@@ -1282,7 +1282,7 @@ public final class X50GameTest {
 
     /** Gmpf.java with its allow list (the top-level GmpfCall / GmpfIface) read back in the old nested form, every
      *  HalCodes constant as its number, so the source checks of this test read the calls as before
-     *  (vendors/xgimi/tools/hal/check_codes.py holds the names to the stock table). */
+     *  (the rules of the packages hold the names to the stock table). */
     static String gmpfView(File dir) throws Exception {
         String s = Check.read(new File(dir, "Gmpf.java"))
                 + Check.read(new File(dir, "GmpfCall.java")).replaceAll("(?m)^(?=.)", "    ")

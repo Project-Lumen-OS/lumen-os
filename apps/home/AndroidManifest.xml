@@ -140,14 +140,6 @@
             </intent-filter>
         </activity-alias>
 
-        <activity
-            android:name=".customize.CustomizeActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:theme="@style/Theme.Lumen.Panel"
-            android:configChanges="keyboard|keyboardHidden|navigation|screenSize|smallestScreenSize|screenLayout|orientation|uiMode|density"
-            android:windowSoftInputMode="adjustNothing|stateHidden" />
-
         <!-- Files moved into its own app (org.lumen.files). Once per install it takes the SMB servers saved in the
              old Files panel from here (data/ServersHandOff: only that app, signed with Home's key, may call it) -->
         <provider

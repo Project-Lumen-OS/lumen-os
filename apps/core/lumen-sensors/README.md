@@ -30,7 +30,8 @@ replaces the old separate LumenSensors app (2026-11-19: an overlay only, no laun
   and entry 2 is `"DMD"` on every MT9681 model and the Z9X HB (live X50 G0111 2026-11-30: 36 C, the red laser 35 C).
   The DLP controller itself is never asked (no TI Read DMD Temperature, no I2C): the working notes.
 - Nobody reads more than the table of the model has: the card, and Lumen Core's capability `sensors`, both through
-  `SensorPanel.items`. Never IGmpf 194, IGmpf 275 or IGmpf2 252. Fans are not read: the shared gmpf clients have no fan
+  `SensorPanel.items`. Never IGmpf 194, IGmpf 275 or IGmpf2 252 (forbidden in
+  `vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv`). Fans are not read: the shared gmpf clients have no fan
   getter (Z9X 435 / 437 would be a new client method with its wire golden).
 
 ## Diagnostics

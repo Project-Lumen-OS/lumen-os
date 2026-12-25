@@ -19,7 +19,7 @@ hal_codes_also = 'devices/g0111/research/aidl_codes_v1254.tsv devices/g0111/rese
 # /system/product/overlay, and (t8) the install-from-DSU app LumenDsuInstall in /system/priv-app (acts only while
 # ro.gsid.image_running=1; a real install on stock 1.2.64 since 2026-11-13, apps/live-installer the design notes),
 # and (t11) the projector menu LumenProjector in /system/priv-app (the gear key; its own allow list
-# research/allowed_lumenprojector.tsv, checked by apps/LumenProjector/host/activity/test/run.sh with tools/devices/check_aidl_hal.py and in
+# research/allowed_lumenprojector.tsv, held to by the rules of the packages and in
 # the image by MENU_APP of image/hal_apps.json), which also hosts the remote pairing of t10 (the former X50Remote app:
 # the original XGIMI RC bonds by itself), and (t17) LumenTvInput: the HDMI input app org.lumen.tvinput built from
 # apps/tvinput in place of the base's LumenTvInput

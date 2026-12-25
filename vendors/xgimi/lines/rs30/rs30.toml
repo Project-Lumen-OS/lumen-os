@@ -3,7 +3,7 @@ extends = 'vendors/xgimi/platforms/mt9681'
 [device]
 # The RS30 recipe (image-plan/layer/recipes/rs30.tsv): the RS30 lines, MIRA, AURA and the Dangbei S9 Ultra Max
 # one exception list for every model of the family (the same LumenProjector calls on every RS30 stock)
-hal_unbanned = 'apps/LumenProjector/host/activity:vendors/xgimi/lines/rs30/research/unbanned_lumenprojector.tsv'
+hal_unbanned = 'LumenProjector:vendors/xgimi/lines/rs30/research/unbanned_lumenprojector.tsv'
 # 32-bit userspace (zygote32, armeabi-v7a only): its image can never be the arm64 Z9X 1.0.9 image the X50 uses
 abi = 'arm32'
 # the base of every 32-bit vendor whose kernel has userfaultfd (lineage/bases/arm32.toml), the Z9X HB too

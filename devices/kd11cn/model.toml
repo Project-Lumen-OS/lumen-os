@@ -43,12 +43,9 @@ channel = 'none'
 # no fastbootd flow uses it (install_flow live)
 fastboot_product = 'none'
 forks = 'none'
-# LumenProjector calls the shark HAL only through jmgo-shark, whose allow list is data (vendors/jmgo/hal-tables/shark,
-# its host tests refuse any other call); check_hal.py has no JMGO kind yet
-hal_check = 'none'
-hal_app = 'none'
-hal_codes = 'none'
-hal_banned = 'none'
+# LumenProjector calls the shark HAL only through jmgo-shark, whose list of calls is data (vendors/jmgo/hal-tables/shark), and
+# :jmgo-shark:check refuses any other call
+hal_calls = 'none'
 
 [image]
 recipe = 'x50'

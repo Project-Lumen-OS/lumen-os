@@ -78,7 +78,7 @@ Each message names the file and the line. Everything that is wrong in one app is
 lens-memory  row:zoom.memory src/org/lumen/x50/projector/LensMemoryActivity.java manifest/lens-memory.xml
 ```
 
-**Make a module.** A folder `apps/core/<name>` with `module.conf`. `permissions=INTERNET` names what Android refuses to an app that has not asked for it: an app that takes the module without asking is refused.
+**Make a module.** A folder `apps/core/<name>` with `module.conf`. `permissions=INTERNET` names what Android refuses to an app that has not asked for it: an app that takes the module without asking is refused. `components=.ReportActivity .ReportService@android.permission.BIND_JOB_SERVICE` does the same for the activities, services, receivers and providers that the manifest of the app has to declare, with the permission behind `@` as their guard. A name that begins with a dot is one in `package`.
 
 ```
 name=lumen-qr

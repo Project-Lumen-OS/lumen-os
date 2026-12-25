@@ -3,14 +3,10 @@
 # LumenProjector host checks (plain Java, no android.jar): the stock call sequences with a fake HAL, the menu model, the
 # eye-protection priority, static checks of src/, the manifest and the allow list (ProjectorTest); the HDMI / sound
 # port (HdmiAudioTest); the shared game menu's X50 adapter (X50GameTest); the remote pairing
-# merged from X50Remote (RemoteTest); the lumen-hal transport tests (no vendor call on the main thread); then
-# tools/devices/check_aidl_hal.py on the sources and, with an APK (argument or
-# $APK), on its dex: the Call list must equal devices/g0111/research/allowed_lumenprojector.tsv and match the X50 code
-# table, none BANNED or REVIEW except the maintainer's per-app exceptions of devices/g0111/research/unbanned_lumenprojector.tsv
-# (t20), each with the argument range the Call carries.
-#   sh test/run.sh [APK]
+# merged from X50Remote (RemoteTest); the lumen-hal transport tests (no vendor call on the main thread). The list of its
+# calls is held to the stock by the rules of the packages (./gradlew :image-plan:appRules).
+#   sh test/run.sh
 set -eu
-APK=${1:-${APK:-}}
 HOST=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HOST/../../../.." && pwd)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
@@ -115,19 +111,10 @@ mkdir -p "$OUT/earc"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/earc" org.lumen.x50.projector.EarcFormatTest
 # the shared transport this app sends through: no vendor call from the main thread
 sh "$G/vendors/xgimi/modules/lumen-hal/test/run.sh"
-set -- python3 -B "$G/tools/devices/check_aidl_hal.py" --app "$HERE" \
-  --codes "$G/devices/g0111/research/aidl_codes.tsv" --codes "$G/devices/g0111/research/aidl_codes_v1254.tsv" \
-  --codes "$G/devices/g0111/research/aidl_codes_v1338.tsv" --codes "$G/vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv" \
-  --banned "$G/devices/g0130/research/banned.tsv" \
-  --allowed "$G/devices/g0111/research/allowed_lumenprojector.tsv" --module "$G/vendors/xgimi/modules/lumen-hal" \
-  --unbanned "$G/devices/g0111/research/unbanned_lumenprojector.tsv" \
-  --codes-iface "$G/vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv"
-if [ -n "$APK" ]; then "$@" --dex "$APK"; else "$@"; echo "run.sh: no APK given, dex not checked"; fi
 # the X50 wire golden: every call of the fake HALs of the tests above, in order (lumen-testkit HalTrace). Recorded only
-# by a green run: RECORD=1 sh apps/LumenProjector/host/activity/test/run.sh APK
+# by a green run: RECORD=1 sh apps/LumenProjector/host/activity/test/run.sh
 GOLD=$HOST/test/golden/x50_hal.txt
 if [ "${RECORD:-0}" = 1 ]; then
-  [ -n "$APK" ] || { echo "x50 wire: RECORD needs the APK (check_aidl_hal --dex first)"; exit 1; }
   mkdir -p "$(dirname "$GOLD")"; cp "$OUT/halt.txt" "$GOLD"; echo "x50 wire: golden recorded ($(wc -l < "$GOLD") calls)"
 elif cmp -s "$OUT/halt.txt" "$GOLD"; then
   echo "x50 wire: identical to the golden ($(wc -l < "$GOLD") calls)"

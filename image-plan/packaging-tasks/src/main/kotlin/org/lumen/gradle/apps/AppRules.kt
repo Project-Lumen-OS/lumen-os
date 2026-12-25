@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle.apps
 
-import java.io.ByteArrayOutputStream
+import java.lang.reflect.InvocationTargetException
 import javax.inject.Inject
 import org.gradle.api.DefaultTask
-import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.CacheableTask
+import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.IgnoreEmptyDirectories
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
@@ -20,20 +20,25 @@ import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
-import org.gradle.process.ExecOperations
+import org.gradle.workers.WorkAction
+import org.gradle.workers.WorkParameters
+import org.gradle.workers.WorkerExecutor
 
 /**
- * The rules of tools/apps/rules.py: the keys of the remote, the rows of the menus, and above all which calls an app may send to the vendor interface of a
+ * The rules of the package apprules of the planner: the keys of the remote, what a manifest declares, and above all which calls an app may send to the vendor interface of a
  * projector. No package is made of sources that break one. With [packages] the last question is asked about finished packages.
  */
 @CacheableTask
 abstract class AppRules : DefaultTask() {
-    @get:Inject protected abstract val processes: ExecOperations
+    @get:Inject protected abstract val workers: WorkerExecutor
+
+    /** The planner and what it runs with. */
+    @get:Classpath abstract val runtime: ConfigurableFileCollection
 
     /** The output of assembleApps. */
     @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) @get:IgnoreEmptyDirectories abstract val sources: DirectoryProperty
 
-    /** The programs, and the tables of the models and of the vendor interfaces that they read, by their places in the checkout. */
+    /** The tables of the models and of the vendor interfaces, by their places in the checkout. */
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) @get:IgnoreEmptyDirectories abstract val tables: ConfigurableFileCollection
     @get:Internal abstract val checkout: DirectoryProperty
 
@@ -51,21 +56,19 @@ abstract class AppRules : DefaultTask() {
 
     @TaskAction
     fun ask() {
-        val said = ByteArrayOutputStream()
         val own = if (models.get().isEmpty()) keys.get() else packagesOf(sources.get().file("reports/packages.tsv").asFile.readText(), models.get()).intersect(keys.get().toSet()).sorted()
-        val words = mutableListOf<Any>("python3", "-B", checkout.get().file("tools/apps/rules.py"), "--sources", sources.get().asFile)
-        if (!packages.isEmpty) words.addAll(listOf("--packages", packageDirectory.get().asFile))
-        val ended = processes.exec {
-            it.commandLine(words + own)
-            it.workingDir(checkout.get())
-            if (sdk.isPresent) it.environment("BUILD_TOOLS", sdk.get().dir("build-tools/36.0.0").asFile)
-            it.standardOutput = said
-            it.errorOutput = said
-            it.isIgnoreExitValue = true
-        }
-        val text = said.toString(Charsets.UTF_8)
-        if (ended.exitValue != 0) throw GradleException(text.trim())
-        answer.get().asFile.writeText(text)
-        logger.lifecycle(text.trim())
+        val places = listOf(checkout, sources).map { it.get().asFile.path } + own.joinToString(",").ifEmpty { "-" } + answer.get().asFile.path
+        val classes = if (packages.isEmpty) emptyList() else listOf(packageDirectory.get().asFile, sdk.get().file("build-tools/36.0.0/dexdump").asFile).map { it.path }
+        workers.classLoaderIsolation { it.classpath.from(runtime) }.submit(AppRulesWork::class.java) { it.words.set(places + classes) }
+    }
+}
+
+internal interface AppRulesWords : WorkParameters { val words: ListProperty<String> }
+
+/** The planner is no part of this build, so it is reached by its name. */
+internal abstract class AppRulesWork : WorkAction<AppRulesWords> {
+    override fun execute() {
+        val main = Class.forName("org.lumen.imageplan.apprules.AppRulesKt").getMethod("main", Array<String>::class.java)
+        try { main.invoke(null, parameters.words.get().toTypedArray()) } catch (wrong: InvocationTargetException) { throw wrong.targetException }
     }
 }

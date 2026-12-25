@@ -40,15 +40,15 @@ recipes: `vendors/<vendor>/lines/z9x/app/LumenFrameworkOverlay.layers` (G0082 an
 `lines/x50/overlays/framework-base`, the framework values these images had from their Z9X 1.0.9 image base),
 the HB line's `app/LumenFrameworkOverlay.layers`, `devices/g0058/app/LumenFrameworkOverlay.layers`. A model's data folder
 never gives one of the shared files (the build refuses a shadow without a fork row, and
-`test/power_menu_test.py` refuses a copy). `apps/app_dirs.tsv` maps the four APK names to this folder.
+`./gradlew :image-plan:appRules` refuses a copy). `apps/app_dirs.tsv` maps the four APK names to this folder.
 
 A new model of a known family needs nothing here. A new family adds its data folder and a recipe of these four lines.
 
 ## Tests
 
-- `test/power_menu_test.py --self-test` (suite `power_menu`): every image model ships exactly one framework RRO, built
-  from this folder; the shared list is power, restart; no model keeps its own copy of the menu or the screen.
+- `./gradlew :image-plan:appRules` (`PowerMenu`): every model has exactly one package with the list of the power menu, power and
+  restart, and its three files come from this folder. `GlobalKeys` and `RemoteKeys` there: the key routing.
 - `tools/devices/cec_defaults.py check` and `tools/devices/test/cec_defaults_test.sh`: each data folder's
   `lumen_cec.xml` equals the stock table.
-- `apps/core/lumen-remote/test/keys/run.sh` (check_keys.py), `tools/devices/test/keylayout_gear_test.py`: the key routing.
+- `tools/devices/test/keylayout_gear_test.py`: the gear of every remote.
 - `tools/devices/test/resume_key_test.py` and `layerEditsTest` of image-plan: the power key values of each family.

@@ -189,7 +189,7 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
     /**
      * goToSleep(0, 0) only: the vendor step of the stock STR sleep (power/StrPrepare, once per Android sleep). The
      * vendor sets its standby stage, runs its shutdown step and releases gmpf_wake_lock, which its wakeUp takes on every
-     * STR resume (GitHub issue 5). Every other mode / type stays banned (apps/check_hal_callers.py ONLY_ARGS).
+     * STR resume (GitHub issue 5). The transport refuses every other mode / type (hal/codes.tsv, the values).
      */
     public void strPrepareSleep() throws RemoteException {
         wire.i32I32(key(GO_TO_SLEEP), SLEEP_MODE_STR, SLEEP_TYPE_PREPARE);

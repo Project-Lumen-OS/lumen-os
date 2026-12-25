@@ -21,10 +21,9 @@ prop_namespace = 'ro.lumen'
 keys_dir = '{keys}'
 fastboot_product = 'mt5877'
 forks = 'none'
-hal_check = 'z9x-callers'
-hal_app = 'apps/LumenProjector/core'
-hal_codes = 'none'
-hal_banned = 'none'
+# the table names the code table of the stock itself
+hal_calls = 'LumenProjector:devices/g0082/hal/codes.tsv'
+hal_banned = 'vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv'
 
 [capabilities]
 # an RS 20 Plus asks for the silhouette of the stock nativeui and not for this card (devices/g0063/stock.tsv eye_detector); nobody has

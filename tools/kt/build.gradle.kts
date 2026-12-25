@@ -3,7 +3,8 @@
 //   ./gradlew :kt:check                    its tests
 //   ./gradlew :kt:guardNetEndpoints        every network address of Lumen code is a row of docs/privacy/endpoints.tsv
 //   ./gradlew :kt:guardSensorPermissions   no Lumen app asks for a camera or a microphone without a reviewed row
-// The two guards are part of ./gradlew guards.
+//   ./gradlew :kt:guardVideoPlane          no window of Lumen takes a video off its hardware plane
+// The three guards are part of ./gradlew guards.
 plugins {
     id("lumen.kotlin-cli")
 }
@@ -36,6 +37,7 @@ fun guard(name: String, what: String, vararg command: String) = tasks.register<J
 guard("guardNetEndpoints", "Every network address of Lumen code is a row of docs/privacy/endpoints.tsv.", "net-endpoints", "check")
 guard("guardSensorPermissions", "No Lumen app asks for a camera or a microphone without its row in tools/privacy/sensor_permissions.tsv.",
     "sensor-perms", "check")
+guard("guardVideoPlane", "No window of Lumen takes a video off its hardware plane.", "video-plane", "check")
 
 // KmodTest reads the files of the kernel hub and its first client, and checks the gates on a copy of them.
 tasks.named<Test>("test") {

@@ -13,9 +13,10 @@ differences as data:
 
 An operation without a row in the device table is not on that projector: the call throws (`GmpfRules.absent`) and
 nothing is sent. Value types the callers see (`HdmiSignal`, `OutputTimingInfo`, `ReplyException`,
-`NuiNotReadyException`, `FocusEventSink`) are top-level types of the hal package. What the Play 6 may reach on top
-(bans, value rules, the guard) is checked on its assembled tree by vendors/xgimi/hal/play6-hidl/test/check_play6_hal.py,
-the boot handshake by the session `handshake` of the wire golden.
+`NuiNotReadyException`, `FocusEventSink`) are top-level types of the hal package. On HIDL a call is a `HidlCode` of the
+generated `HalCodes`: nothing else can be handed to the transport, and it refuses an argument that is not one of the last column of
+`hal/codes.tsv`. `hal/banned.tsv` names the calls that no table may have. `./gradlew :image-plan:appRules` holds the tables to the stock.
+The boot handshake is the session `handshake` of the wire golden.
 
 `test/wire`: the wire golden. `sh vendors/xgimi/modules/lumen-gmpf/test/wire/run.sh` assembles each app, compiles its HAL
 package against recording stubs of android.os and calls every public member of GmpfClient and Gmpf2Client with a

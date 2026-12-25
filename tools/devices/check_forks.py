@@ -33,9 +33,46 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import devices  # noqa: E402
-import javascan  # noqa: E402
 
 CORE = "apps/LumenProjector/core"
+
+
+def mask(src):
+    """Same length as src: comment and literal contents become spaces (newlines kept)."""
+    out = list(src)
+    i, n = 0, len(src)
+    while i < n:
+        c = src[i]
+        if c == "/" and src.startswith("//", i):
+            j = src.find("\n", i)
+            j = n if j < 0 else j
+            for k in range(i, j):
+                out[k] = " "
+            i = j
+        elif c == "/" and src.startswith("/*", i):
+            j = src.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            for k in range(i, j):
+                if src[k] != "\n":
+                    out[k] = " "
+            i = j
+        elif src.startswith('"""', i):
+            j = src.find('"""', i + 3)
+            j = n if j < 0 else j + 3
+            for k in range(i + 3, j - 3):
+                if src[k] != "\n":
+                    out[k] = " "
+            i = j
+        elif c in "\"'":
+            j = i + 1
+            while j < n and src[j] != c and src[j] != "\n":
+                j += 2 if src[j] == "\\" else 1
+            for k in range(i + 1, min(j, n)):
+                out[k] = " "
+            i = j + 1
+        else:
+            i += 1
+    return "".join(out)
 
 
 def sha(path):
@@ -43,7 +80,7 @@ def sha(path):
 
 
 def key_set(path):
-    m = javascan.mask(open(path, encoding="utf-8").read())
+    m = mask(open(path, encoding="utf-8").read())
     keys = set(re.findall(r"\b(?:Z9xKeys\.[A-Z][A-Z0-9_]*|KeyEvent\.KEYCODE_\w+)", m))
     keys |= {"scancode " + x for x in re.findall(r"getScanCode\(\)\s*[=!]=\s*([\w.]+)", m)}
     keys |= {"scancode " + x for x in re.findall(r"\b([\w.]+)\s*[=!]=\s*\w+\.getScanCode\(\)", m)}
@@ -51,7 +88,7 @@ def key_set(path):
 
 
 def wire_size(path):
-    m = re.search(r"\bWIRE_SIZE\s*=\s*(\d+)", javascan.mask(open(path, encoding="utf-8").read()))
+    m = re.search(r"\bWIRE_SIZE\s*=\s*(\d+)", mask(open(path, encoding="utf-8").read()))
     return int(m.group(1)) if m else None
 
 

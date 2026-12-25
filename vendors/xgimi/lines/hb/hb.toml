@@ -25,16 +25,14 @@ install_flow = 'ab-fastbootd'
 ota_engine = 'update_engine'
 prop_namespace = 'ro.lumen'
 forks = 'devices/g0130/forks.tsv'
-hal_check = 'aidl-table'
-hal_app = 'vendors/xgimi/hal/aidl-gmpf'
+hal_calls = 'LumenProjector:devices/g0130/research/allowed.tsv'
 hal_codes = 'devices/g0130/research/aidl_codes.tsv'
 # V6.17.12: XGIMI changed the frozen gmpf V1 in place (hash 715affd0, 40 methods more, FOCUS 102 changed): every call
 # the app sends must be the same row in both tables
 hal_codes_also = 'devices/g0130/research/aidl_codes_v61712.tsv'
 hal_banned = 'devices/g0130/research/banned.tsv'
-hal_allowed = 'devices/g0130/research/allowed.tsv'
 # the per-app exception (2026-11-27): PowerManager 6 goToSleep(0, 0), the stock xgimiPrepareSleep step only
-hal_unbanned = 'vendors/xgimi/hal/aidl-gmpf:devices/g0130/research/unbanned_lumenprojector.tsv'
+hal_unbanned = 'LumenProjector:devices/g0130/research/unbanned_lumenprojector.tsv'
 # t3 had BtPair (apps/Z9xBtPair, org.lumen.btpair); removed: the remote pairing is the lumen-remote module of LumenProjector
 # t5: LumenFrameworkOverlay (org.lumen.overlay.hb), the framework key RRO: remote keys to org.lumen.projector / org.lumen.tvinput
 # t11: LumenInfo (org.lumen.info, support/apps/LumenInfo): signal info screen and overlay, priv-app, sharedUserId system;

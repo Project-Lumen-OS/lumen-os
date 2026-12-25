@@ -145,6 +145,22 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(faults(packed(sound + ("assets/tmdb_key" to "k")), own = setOf(PackageCheck.TMDB)))
         same(faults(packed(), own = setOf(PackageCheck.TMDB)), "it lacks assets/tmdb_key")
     },
+    // The finished overlays of the package installer and of the system UI, as aapt2 shows them.
+    "overlays" to {
+        fun style(name: String, vararg kinds: String) = "    resource 0x7f010001 style/$name\n" + kinds.joinToString("") { "      ($it) (style) size=1 parent=@android:style/Theme\n        android:x=1\n" }
+        val themes = style("Theme.AlertDialogActivity", "television", "television-night") + style("Theme.AlertDialogActivity.NoActionBar", "television", "television-night")
+        fun manifest(target: String, priority: Int) = "    E: overlay (line=3)\n$A:targetPackage(0x01010021)=\"$target\" (Raw: \"$target\")\n$A:priority(0x0101001c)=$priority\n"
+        fun installer(resources: String, target: String = "com.android.packageinstaller", priority: Int = 100) = Overlays.faults("LumenPackageInstallerOverlay", resources, manifest(target, priority))
+        same(installer(themes))
+        same(installer(style("Theme.AlertDialogActivity", "television") + style("Theme.AlertDialogActivity.NoActionBar", "television", "television-night"), "android", 1),
+            "it is no overlay of com.android.packageinstaller", "its Theme.AlertDialogActivity has nothing for television-night. aapt2 has taken it for a copy, or it is not there", "its priority is not above 1, so the overlay of the base wins")
+        same(installer("$themes    resource 0x7f020000 string/app_name\n      () \"x\"\n"), "it has the text string/app_name, and the installer has its own in every language")
+        fun panel(blur: String, side: String, more: String = "") = Overlays.faults("LumenSystemUIOverlay",
+            "    resource 0x7f010000 bool/config_volumeDialogUseBackgroundBlur\n      () $blur\n    resource 0x7f020000 integer/volume_dialog_gravity\n      () $side\n$more", manifest("com.android.systemui", 100))
+        same(panel("false", "21"))
+        same(panel("true", "8388629", "    resource 0x7f030000 string/x\n      () \"x\"\n"), "its bool/config_volumeDialogUseBackgroundBlur is () true, not () false", "its integer/volume_dialog_gravity is () 8388629, not () 21", "it changes string/x too")
+        same(Overlays.faults("LumenSystemUIOverlay", "", manifest("com.android.systemui", 100)), "its bool/config_volumeDialogUseBackgroundBlur is missing, not () false", "its integer/volume_dialog_gravity is missing, not () 21")
+    },
     // Every image has these four files, so none of them may be another one than the recorded.
     "sign-in helper" to {
         val made = GmsFiles.NAMES.associateWith { it.encodeToByteArray() }

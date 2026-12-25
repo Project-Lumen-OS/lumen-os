@@ -56,7 +56,7 @@ import java.util.Locale;
  * the HAL when a page shows and after every change (nothing is stored here); a row whose getter fails is
  * hidden, and so are 11-point white balance and colour correction when their reply does not pass the
  * client's struct check. Values are sent as the stock app sends them (no remapping). No factory white
- * balance or calibration call exists in the clients (check_hal_callers.py).
+ * balance or calibration call exists in the clients (hal/banned.tsv of the model).
  */
 final class ProPicture {
     private static final String TAG = "LumenPanel";

@@ -52,14 +52,12 @@ channel=none
 installer_id=$3
 fastboot_product=$2
 forks=none
-hal_check=aidl-table
-hal_app=apps/${4}Boot
-hal_codes=none
-hal_banned=none
-hal_allowed=apps/${4}Boot/allowed.tsv
+hal_calls=${4}Boot:apps/${4}Boot/allowed.tsv
+hal_banned=apps/${4}Boot/banned.tsv
 EOF
   mkdir -p "$1/apps/${4}Boot"
   printf '# service\tcode\tmethod\treason\n' > "$1/apps/${4}Boot/allowed.tsv"
+  cp "$1/apps/${4}Boot/allowed.tsv" "$1/apps/${4}Boot/banned.tsv"
 }
 inst() { # dir codename installer_id: installer lines that agree with conf
   mkdir -p "$1/installer/lib"
@@ -118,8 +116,10 @@ good "$R"; sed -i.bak 's#^keys_dir=.*#keys_dir=~/keys#' "$R/devices/alpha_one/de
 expect keys_dir_outside 1 py --root "$R" validate
 good "$R"; sed -i.bak 's#^forks=none#forks=devices/alpha_one/forks.tsv#' "$R/devices/alpha_one/device.conf"
 expect missing_path 1 py --root "$R" validate
-good "$R"; sed -i.bak '/^hal_allowed=/d' "$R/devices/alpha_one/device.conf"
-expect aidl_needs_allowed 1 py --root "$R" validate
+good "$R"; sed -i.bak '/^hal_banned=/d' "$R/devices/alpha_one/device.conf"
+expect calls_need_banned 1 py --root "$R" validate
+good "$R"; sed -i.bak 's#^hal_calls=.*#hal_calls=apps/TaBoot/allowed.tsv#' "$R/devices/alpha_one/device.conf"
+expect calls_need_an_app 1 py --root "$R" validate
 good "$R"; sed -i.bak 's/^tb.BOARD=.*/tb.BOARD=other/' "$R/installer/lib/devices.conf"
 expect installer_mismatch 1 py --root "$R" check-installer
 good "$R"; sed -i.bak '/^tb.FLOW=/d' "$R/installer/lib/devices.conf"

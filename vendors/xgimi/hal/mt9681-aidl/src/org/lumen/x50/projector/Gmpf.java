@@ -9,7 +9,6 @@ import android.os.RemoteException;
 import org.lumen.aipq.VssWire;
 import org.lumen.hal.AidlTransport;
 import org.lumen.hal.AidlTransport.EventSink;
-import org.lumen.hal.GmpfFirmware;
 import org.lumen.hal.GmpfModel;
 import org.lumen.menu.ElderColorRule;
 import org.lumen.menu.FeatureId;

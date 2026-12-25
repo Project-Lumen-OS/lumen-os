@@ -15,7 +15,7 @@ import org.lumen.hal.GmpfModel;
  * apps/LumenSensors X50Gmpf and LumenProjector AidlCaller).
  *
  * Allow list: only the members of {@link Call} can be sent; the list equals stock analysis
- * allowed_x50eyeguard.tsv and is checked by tools/devices/check_aidl_hal.py (test/run.sh, also on the dex). Writes are
+ * allowed_x50eyeguard.tsv and is held to it by the rules of the packages (also on the dex). Writes are
  * only the stock boot handshake (Handshake), each value a constant of one method: SystemManager 32 setBootAnimState
  * 1 / 2, 36 setSystemUIState 1, PowerManager 2 goToBootCompleted 0 / 1. Getters: 127 eye-protection mode, 62 the
  * user's eye-protection switch, 33 boot-animation state.

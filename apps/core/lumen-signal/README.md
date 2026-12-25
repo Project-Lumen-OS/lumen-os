@@ -214,12 +214,13 @@ the base layer, the HB), `vendors/xgimi/hal/mt9681-aidl/.../X50SignalReader` (X5
 LumenSensors and LumenInfo keep their own readers for now: they are separate APKs (LumenInfo only on the HB image)
 with their own transports, the projector apps' clients are the shared ones (lumen-gmpf).
 
-Never read: IGmpf 194, IGmpf 275, IGmpf2 252 on the Z9X (`test/check_signal.py` refuses them in the models' rows).
+Never read: IGmpf 194, IGmpf 275, IGmpf2 252 on the Z9X (`vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv` forbids the calls).
 
 ## Tests
 
 `./gradlew :lumen-signal:check` (on a builder): `SignalStateTest` runs the state against a simulated projector (`Sim`: the
 vendor, the bridge and the clock), `ReceiverReportTest`, `RateTest`, `HdmiRxTest` with the real captures of three receivers,
 the panel's sheet and keys, the rows of every model (`ModelRowsTest`), the bridge script on a fake root (`hdmirx_bridge_test.sh`),
-what the recipes and the images ship (`check_signal.py`), the texts (`SignalTextsTest`), and the card and the full panel in every
-language (`SignalLanguagesTest`: nothing cut, no word broken, from right to left in Arabic). What modules hear is `SignalInfoTest` of lumen-core.
+the texts (`SignalTextsTest`), and the card and the full panel in every
+language (`SignalLanguagesTest`: nothing cut, no word broken, from right to left in Arabic). That the table of a model names only rows
+of the panel, and that its image has the bridge: `./gradlew :image-plan:appRules`. What modules hear is `SignalInfoTest` of lumen-core.

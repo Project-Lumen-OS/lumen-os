@@ -85,7 +85,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   (FAILED). A dialog (`NoticeActivity`, dark card, TvFocus OK button) when it runs as a persistent system app, a long
   toast otherwise.
 - The complete call list is `devices/g0111/research/allowed_x50eyeguard.tsv` (8 calls), enforced by
-  `tools/devices/check_aidl_hal.py` on the sources and the dex; `EyeGuardTest` refuses any Call or row of 61, 66, 101,
+  the rules of the packages on the sources (`appRules`) and the dex (`dexRules`); `EyeGuardTest` refuses any Call or row of 61, 66, 101,
   126. Interface guard: version 1 and the X50 hash `715affd0...` (stock v1.2.64, any firmware) or `ecadd76e...` only
   on stock v1.2.54 (`org.lumen.hal.HashRule`; that table, `devices/g0111/research/aidl_codes_v1254.tsv`, has every call
   of this app with the same code), or nothing is sent.

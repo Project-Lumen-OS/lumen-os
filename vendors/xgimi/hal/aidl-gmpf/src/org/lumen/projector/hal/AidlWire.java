@@ -13,7 +13,7 @@ import org.lumen.hal.gmpf.TvEventSink;
 
 /**
  * The gmpf transport of the Z9X HB on the shared lumen-hal AidlTransport (the one raw Binder path of every AIDL family):
- * the allow-list Calls (GmpfCall, the design notes, tools/devices/check_aidl_hal.py rules 1 to
+ * the allow-list Calls (GmpfCall, the design notes, the rules of the packages, rules 1 to
  * 7) laid out as the stock Java proxies do (com.xgimi.middle.jar, xgimi.hardware.gmpf.I<Name>$Stub$Proxy: int32 per
  * byte and boolean, structs as out parcelables after the return value, framed in parcelables as arguments).
  *

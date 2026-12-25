@@ -15,7 +15,7 @@ company: it does not go away and keeps its meaning. What is new gets a new level
 - Door: one Binder call per operation, `ContentResolver.call("org.lumen.core", op, null, Bundle)` answered by
   `LumenCoreProvider` (`apps/core/lumen-core`). It is a Binder transaction with a typed Bundle schema (String, Boolean,
   Integer, Long, String[], int[]; one IBinder: the session token). No generated AIDL stub on purpose: the projector app
-  of a stable AIDL family keeps exactly one HAL transport (`tools/devices/check_aidl_hal.py`), and a provider call needs
+  of a stable AIDL family keeps exactly one HAL transport (`./gradlew :image-plan:appRules`), and a provider call needs
   no bind before the first call. Wire names: `apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.java`.
 - Permission `org.lumen.permission.CORE`, `signature|knownSigner`, declared by the projector app of every family
   (`apps/LumenProjector/core/AndroidManifest.xml`, `apps/LumenProjector/host/activity/AndroidManifest.xml`) with
@@ -370,7 +370,7 @@ draws it.
 
 - Window: one passive (never focusable, never touchable) `TYPE_APPLICATION_OVERLAY` window of the projector app,
   trusted overlay where the app holds INTERNAL_SYSTEM_WINDOW (`lumen-ui Overlays.passive`), translucent, on the UI
-  plane only (video keeps its plane, `tools/arch/video_plane.py`).
+  plane only (video keeps its plane, `./gradlew :kt:guardVideoPlane`).
 - Slots: `line` = the HUD line at the top edge (the module Picture HUD's, with fields of the others: section 3);
   `panel` = ONE module card, top right by default (max 480 x 270 dp; Core scales a larger image down, never up).
 - One card at a time: the newest `overlay.show` of a module whose own row is on takes the panel; the module that held

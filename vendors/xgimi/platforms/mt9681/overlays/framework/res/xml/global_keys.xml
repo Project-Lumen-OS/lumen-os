@@ -23,7 +23,7 @@
      base key layouts, x50_power_keys.py GEAR_HOLD): the long gear press (game menu on HDMI game mode, four-corner reset
      on that screen, else Android settings). -->
 <global_keys version="1">
-    <!-- TvFrameworkOverlay's entries (check_global_keys.py), KEYCODE_TV_INPUT replaced below -->
+    <!-- TvFrameworkOverlay's entries (the rules of the packages, GlobalKeys), KEYCODE_TV_INPUT replaced below -->
     <key keyCode="KEYCODE_DVR" component="com.google.android.tv/.receiver.GlobalKeyReceiver" />
     <key keyCode="KEYCODE_GUIDE" component="com.google.android.tv/.receiver.GlobalKeyReceiver" />
     <key keyCode="KEYCODE_TV" component="com.google.android.tv/.receiver.GlobalKeyReceiver" />

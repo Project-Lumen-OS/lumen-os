@@ -26,28 +26,19 @@ keys_dir = '{keys}/{codename}'
 # fastbootd of this family answers product mt5877 like the Z9X: never enough to tell them apart (README.md)
 fastboot_product = 'mt5877'
 forks = 'devices/g0111/forks.tsv'
-# one app of ours in the X50 image calls the projector HAL (LumenProjector is removed, devices/g0111/image): the
-# eye-follow fail-safe LumenEyeGuard (apps/eyeguard on its XGIMI half vendors/xgimi/apps/eyeguard; decision
-# 2026-11-07, stock analysis), which also
-# sends the stock boot handshake (stock analysis), with exactly the eight calls of
-# research/allowed_x50eyeguard.tsv (the version and hash guard; DisplayManager 127 and 62, read only: the guard sends no
-# eye-protection setter, the switch and mode are the projector menu's rows (61, 126); SystemManager 32 with 1 / 2, 33, 36 with 1; PowerManager 2 with 0 / 1), checked
-# by tools/devices/check_aidl_hal.py
-# on its sources and its dex and in the image by image/verify.tsv
-hal_check = 'aidl-table'
-hal_app = 'apps/eyeguard'
+# the two apps of the image that talk to the projector HAL, each with the list of its calls: the projector app, and the fail-safe of the
+# eye protection LumenEyeGuard, which also sends the stock boot handshake (decision 2026-11-07, stock analysis). It reads the switch and the
+# mode (DisplayManager 127 and 62) and has no setter of the eye protection. The rules of the packages hold both to these lists
+# (./gradlew :image-plan:appRules on the sources, dexRules on the classes), and image/verify.tsv the image
+hal_calls = 'LumenProjector:devices/g0111/research/allowed_lumenprojector.tsv LumenEyeGuard:devices/g0111/research/allowed_x50eyeguard.tsv'
 # the X50 has the HB's AIDL codes at the same places (the design notes: 40 more), so the HB's table of
-# banned and review calls holds here too; none of the eight allowed calls is in it
+# banned and review calls holds here too
 hal_banned = 'devices/g0130/research/banned.tsv'
-hal_allowed = 'devices/g0111/research/allowed_x50eyeguard.tsv'
+# t20 (decision 2026-11-10): the exceptions of the projector app to hal_banned, each with its argument range
+hal_unbanned = 'LumenProjector:devices/{codename}/research/unbanned_lumenprojector.tsv'
 # the stock table of MediaTek's frame capture service beside gmpf (one V1 hash on every MT9681 firmware): the menu's
-# VSS calls are rows of it, not of the gmpf tables (check_aidl_hal.py --codes-iface)
+# VSS calls are rows of it, not of the gmpf tables
 hal_codes_iface = 'vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv'
-# the second HAL app of the image, the projector menu, with its own allow list (tools/devices/check_hal.py checks both)
-hal_more = 'apps/LumenProjector/host/activity:devices/g0111/research/allowed_lumenprojector.tsv'
-# t20 (decision 2026-11-10): the menu's three exceptions to hal_banned (correctKeystone 11, setTiltShiftMove 88,
-# autoFocus 3), each with its argument range; passed by check_hal.py to the menu's check only
-hal_unbanned = 'apps/LumenProjector/host/activity:devices/{codename}/research/unbanned_lumenprojector.tsv'
 
 [image]
 mark = '# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt, x50_model_prop.txt'

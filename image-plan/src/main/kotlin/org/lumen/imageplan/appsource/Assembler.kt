@@ -52,7 +52,18 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
             if (problems.isEmpty() && MANIFEST !in all) problems += "${recipe.path}: the app has no $MANIFEST"
             val asked = all[MANIFEST]?.let { manifest -> permission.findAll(manifest.bytes.decodeToString()).map { it.groupValues[1] }.toSet() }.orEmpty()
             if (problems.isEmpty()) for ((at, module) in modules) for (needed in module.permissions - asked) problems += "$at: the module ${module.name} does nothing without the permission $needed, and $MANIFEST does not ask for it"
+            if (problems.isEmpty() && modules.any { (_, module) -> module.components.isNotEmpty() }) all[MANIFEST]?.let { declared(AppManifest(MANIFEST, it.bytes)) }
             return all
+        }
+
+        /** A component of a module that the manifest does not have is never started, and one without its guard may be started by everybody. */
+        private fun declared(manifest: AppManifest) {
+            val there = manifest.components.associateBy { it.type }
+            for ((at, module) in modules) for ((type, guard) in module.components) {
+                val found = there[type]
+                if (found == null) problems += "$at: the module ${module.name} does nothing without $type, and $MANIFEST does not declare it"
+                else if (found.permission != guard) problems += "$at: $MANIFEST guards $type with ${found.permission ?: "no permission"}, and the module ${module.name} needs ${guard ?: "none"}"
+            }
         }
 
         /** Null if [action] was refused. That is a problem of the recipe, and the others are looked for all the same. */

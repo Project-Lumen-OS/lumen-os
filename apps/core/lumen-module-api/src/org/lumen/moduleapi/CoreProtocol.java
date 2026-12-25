@@ -8,7 +8,7 @@ package org.lumen.moduleapi;
  * under {@link #PERMISSION} (signature|knownSigner: the projector's own platform key and the Lumen module key), checks
  * that permission on every call (a provider's call() is not checked by Android) and the caller's signer again itself.
  * No binder or parcel code of its own: the projector app of a stable AIDL family keeps its one HAL transport
- * (tools/devices/check_aidl_hal.py). Plain constants: the same file is compiled into the projector app, Lumen Store
+ * (the rules of the packages, HalCalls). Plain constants: the same file is compiled into the projector app, Lumen Store
  * and every module.
  */
 public final class CoreProtocol {

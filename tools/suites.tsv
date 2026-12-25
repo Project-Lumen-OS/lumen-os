@@ -16,8 +16,6 @@ anti-rbe-models	test	-	tools/devices/test/anti_rbe_models.py
 apps-eyeguard	test	-	vendors/xgimi/apps/eyeguard/test/run.sh
 apps-eyeguard-mutate	mutants	-	vendors/xgimi/apps/eyeguard/test/mutate.sh
 apps-program	test	-	tools/apps/test/app_test.py
-apps-rules	test	-	tools/apps/test/rules_test.py
-arch-video-plane	test	-	tools/arch/test/video_plane_test.py
 base-patch	test	-	tools/base_patch/test/run.sh
 base-patch-base-patch	test	-	tools/base_patch/test/base_patch_test.py
 base-patch-manifest	test	-	tools/base_patch/test/manifest_test.py
@@ -30,9 +28,6 @@ devices-blobs-stock-real	simulation	-	tools/devices/test/blobs_stock_real_test.s
 devices-blobs-trial	simulation	-	tools/devices/test/blobs_trial_test.sh
 devices-cast-models	test	-	tools/devices/test/cast_models_test.py
 devices-cec-defaults	test	-	tools/devices/test/cec_defaults_test.sh
-devices-check-aidl-hal	test	headers,sdk	tools/devices/test/check_aidl_hal_test.sh
-devices-check-aidl-hal-module	test	-	tools/devices/test/check_aidl_hal_module_test.sh
-devices-check-aidl-hal-unban	test	-	tools/devices/test/check_aidl_hal_unban_test.sh
 devices-check-forks	test	-	tools/devices/test/check_forks_test.sh
 devices-check-release-x50	test	-	tools/devices/test/check_release_x50_test.py
 devices-devices	test	-	tools/devices/test/devices_test.sh
@@ -73,7 +68,6 @@ hal-aidl-gmpf-features	test	-	vendors/xgimi/hal/aidl-gmpf/test/features/run.sh
 hal-gmpf-colorfamily	test	-	vendors/xgimi/hal/gmpf/test/colorfamily/run.sh
 hal-gmpf-lamp	test	-	vendors/xgimi/hal/gmpf/test/lamp/run.sh
 hal-gmpf-lamp-mutate	mutants	-	vendors/xgimi/hal/gmpf/test/lamp/mutate.py
-hal-named-codes	test	file:research/play6/z9x_gmpf_codes.txt	vendors/xgimi/tools/hal/check_codes.py
 home-data	test	sdk,headers	apps/home/test/data/run.sh
 home-home2	test	-	apps/home/test/home2/run.sh
 home-install	test	headers	apps/home/test/install/run.sh
@@ -156,9 +150,6 @@ modules-lumen-hdr-mt9681-kernel-client	test	program:cc	vendors/xgimi/modules/lum
 modules-lumen-hdr-mt9681-kernel-client-mutate	mutants	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_mutate.sh
 modules-lumen-hdr-mt9681-kernel-host	test	python:imageio_ffmpeg	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/host_test.py
 nogms-ota	test	-	release/ota/test/nogms_ota.py
-overlays-framework-power-menu	test	-	apps/overlays/framework/test/power_menu_test.py
-overlays-packageinstaller	test	apps,sdk	apps/overlays/packageinstaller/test/run.sh
-overlays-systemui	test	apps,sdk	apps/overlays/systemui/test/run.sh
 platform-image-core-watch	test	-	platform/image/test/core_watch_test.sh
 platform-image-core-watch-mutate	mutants	-	platform/image/test/core_watch_mutate.sh
 platform-image-kmod-loader	test	-	platform/image/test/kmod_loader_test.sh
@@ -169,7 +160,6 @@ platform-image-nodes-mutate	mutants	program:zip	platform/image/test/nodes_mutate
 platform-image-vendor-display-size	test	-	platform/image/test/vendor_display_size_test.sh
 platform-kernel-lumen-port	test	program:cc	platform/kernel/lumen_port/test/run.sh
 platform-kernel-lumen-port-mutate	mutants	program:cc	platform/kernel/lumen_port/test/mutate.sh
-play6-hal	test	file:research/play6/gmpf_codes_play6.tsv	vendors/xgimi/hal/play6-hidl/test/check_play6_hal.py
 pq-hold-models	test	-	tools/devices/test/pq_hold_models.py
 projector-core-afcard	test	-	apps/LumenProjector/core/test/afcard/run.sh
 projector-core-aftips	test	-	apps/LumenProjector/core/test/aftips/run.sh
@@ -213,7 +203,6 @@ sign-order-mutate	mutants	sdk,program:openssl	tools/sign/test/sign_order_mutate.
 support-apps-lumeninfo	test	-	support/apps/LumenInfo/test/run.sh
 theme-theme	test	-	tools/theme/test/theme_test.py
 tmp-globs	test	-	tools/arch/tmp_glob_check.py
-tools-hal-check-codes	test	-	vendors/xgimi/tools/hal/check_codes_test.sh
 tools-hal-gen-codes	test	-	vendors/xgimi/tools/hal/gen_codes_test.sh
 tvinput	test	-	apps/tvinput/test/run.sh
 tvinput-emu	device	-	apps/tvinput/test/emu/run.sh

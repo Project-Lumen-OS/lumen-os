@@ -252,7 +252,9 @@ def render(codename, table, app, path):
             last = r["iface"]
         shown = "public " if path in table.get("public", ()) else ""
         if r["iface"] in HIDL:   # a call of its own type, so nothing else can be handed to the transport
-            values = "null" if r["values"] is None else '"%s"' % r["values"]
+            v = next((x for x in table["variant"] if r["name"].endswith("_" + x)), None)   # the same call with the number of another firmware
+            of = next(x for x in rows if x["name"] == r["name"][:-len(v) - 1]) if v else r
+            values = "null" if of["values"] is None else '"%s"' % of["values"]
             out.append("    %sstatic final HidlCode %s = new HidlCode(%s, \"%s\", %s);" % (shown, r["name"], r["code_text"], r["method"], values))
             continue
         decl = "    %sstatic final int %s = %s;" % (shown, r["name"], r["code_text"])

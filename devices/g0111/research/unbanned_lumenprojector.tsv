@@ -1,11 +1,10 @@
 # unbanned_lumenprojector.tsv: the maintainer's per-app exceptions to devices/g0130/research/banned.tsv for the app LumenProjector
 # ONLY (decision 2026-11-10: the X50 menu gets the light source level, the zoom and lens shift screen and the whole
 # keystone reset with exact stock parity; ambient light getter and laser current tables stay out). Read by
-# tools/devices/check_aidl_hal.py --unbanned, which tools/devices/check_hal.py passes only for the app named in
-# devices/g0111/device.conf hal_unbanned. Each row: the app, the BANNED row (service, code, method) and its argument
+# the rules of the packages (./gradlew :image-plan:appRules) for the app that hal_unbanned of the model names. Each row: the app, the BANNED row (service, code, method) and its argument
 # range (args, org.lumen.hal.ArgSpec), which must equal the Call in Gmpf.java and the allow-list row; the shared
 # transport enforces it on the device. Nothing else of banned.tsv changes: for every other app and device these rows
-# stay BANNED (tools/devices/test/check_aidl_hal_unban_test.sh). rs30-parity-projection (2026-11-14): + the stock lens
+# stay BANNED. rs30-parity-projection (2026-11-14): + the stock lens
 # memory 107-110 (R-nimble). The libxgimi disassembly shows they write two keys
 # of the vendor's own Env store (nimble_opt_cri_memory, nimble_opt_current_pos_id: Env_DataBase setEnv + saveEnv, the
 # store of allm_enable_state and the other user settings) and move the lens through the vendor's own zoom and lens shift

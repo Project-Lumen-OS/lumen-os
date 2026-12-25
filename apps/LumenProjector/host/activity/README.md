@@ -200,8 +200,8 @@ The texts are the shared ones (strings_speed.xml). No new call (allow list 68).
 
 ## Tests
 
-`sh test/run.sh [APK]` (ProjectorTest: sequences with a fake HAL, menu, eye priority, statics, allow list vs the X50
-table by name; HdmiAudioTest: the HDMI / sound port; RemoteTest; check_aidl_hal on the sources and the dex),
+`sh test/run.sh` (ProjectorTest: sequences with a fake HAL, menu, eye priority; HdmiAudioTest: the HDMI / sound port). The allow list
+against the code table of every firmware: `./gradlew :image-plan:appRules`, and `dexRules` on the classes,
 `sh devices/g0111/test/x50_menu_apk_check_test.sh` (MENU_APP of hal_apps.json against the built APK).
 
 Image: `/system/priv-app/LumenProjector/LumenProjector.apk` (g0111 platform key; from t12 the framework is on the same key,

@@ -9,7 +9,7 @@ package org.lumen.hal;
  * trial and on an installed Lumen OS /vendor is the unit's own stock vendor) is exactly the firmware named with it.
  * XGIMI edits the "frozen" gmpf V1 in place between firmwares (X50 v1.2.54 ecadd76e..., v1.2.64 715affd0...: v1.2.64
  * only appended seven DisplayManager methods), so an extra hash is added only after the code table of that firmware
- * was checked against the app's whole allow list (tools/devices/check_aidl_hal.py with one --codes per firmware).
+ * was checked against the app's whole allow list (the rules of the packages compare it with the table of every firmware).
  */
 public final class HashRule {
     /** the stock firmware of the running vendor, e.g. "v1.2.54" */

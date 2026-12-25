@@ -35,8 +35,26 @@ internal class MenuGuard(private val checkout: Checkout, private val folders: Mo
             val family = folders.of(model).drop(1)
             for (layer in chain.drop(1).dropLast(1)) if (layer.name.substringBeforeLast('/') !in family) problems += "devices/$model/menu.json: builds on ${layer.name}, and that is no family of the model"
         }
-        problems += wrongPlaces(chains.values) + copies() + handled()
+        problems += unknown() + wrongPlaces(chains.values) + copies() + handled()
         return problems
+    }
+
+    /** A row that the menu does not have. With one of them a projector shows no menu at all. */
+    private fun unknown(): List<String> {
+        val known = ids.map { it.groupValues[2] }.toSet()
+        return layers.values.flatMap { layer ->
+            val named = listOf("features", "hints", "off").flatMap { layer.table(it).keys } + layer.table("sections").values.flatMap { inOrder((it as? Json.Table)?.of?.get("groups")) }
+            named.distinct().filter { it !in known }.map { "${layer.name}: the menu has no row $it, see $IDS" }
+        }
+    }
+
+    /** The rows in the order of a section, and those on the pages in it. */
+    private fun inOrder(groups: Json?): List<String> = (groups as? Json.Row)?.of.orEmpty().flatMap { ((it as? Json.Table)?.of?.get("rows") as? Json.Row)?.of.orEmpty() }.flatMap { row ->
+        when (row) {
+            is Json.Text -> listOf(row.of)
+            is Json.Table -> listOf((row.of["page"] as? Json.Text)?.of ?: row.line()) + inOrder(row.of["groups"])
+            else -> listOf(row.line())
+        }
     }
 
     /** A row that every model shows belongs into the widest layer. A model without it says so with `off`. */

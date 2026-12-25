@@ -113,6 +113,13 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         fun manifest(vararg names: String) = "apps/small/$MANIFEST" to "<manifest>\n<!-- INJECT_EVENTS -->\n" + names.joinToString("") { "<uses-permission\n    android:name=\"android.permission.$it\" />\n" } + "</manifest>"
         refused("$AT: the module lumen-x does nothing without the permission INJECT_EVENTS, and $MANIFEST does not ask for it") { small("module lumen-x\n", asking, manifest("INTERNET")) }
         check(small("module lumen-x\n", asking, manifest("INTERNET", "INJECT_EVENTS")).names.size == 6)
+        // A service that the manifest does not have is never started, and one without its guard anybody may start.
+        val parts = "$X/module.conf" to "name=lumen-x\npackage=org.lumen.x\ncomponents=.Screen .deep.Job@android.permission.BIND_JOB_SERVICE\n"
+        fun declares(vararg parts: String) = "apps/small/$MANIFEST" to "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"org.lumen.small\"><!-- org.lumen.x.Screen --><application>${parts.joinToString("")}</application></manifest>"
+        val (screen, job) = "<activity android:name=\"org.lumen.x.Screen\"/>" to "<service android:name=\"org.lumen.x.deep.Job\" android:permission=\"android.permission.BIND_JOB_SERVICE\"/>"
+        check(small("module lumen-x\n", parts, declares(screen, job)).names.size == 6)
+        refused("$AT: the module lumen-x does nothing without org.lumen.x.Screen, and $MANIFEST does not declare it") { small("module lumen-x\n", parts, declares(job)) }
+        refused("$AT: $MANIFEST guards org.lumen.x.deep.Job with no permission, and the module lumen-x needs android.permission.BIND_JOB_SERVICE") { small("module lumen-x\n", parts, declares(screen, job.replace("android:permission", "android:label"))) }
         val own = small("module lumen-x\n", "$X/module.conf" to "name=lumen-x\npackage=org.lumen.x\npackages=org.lumen.x.deep\nbody=yes\n", "$X/res/drawable/icon.xml" to "i", "$X/src/org/lumen/x/deep/D.java" to "d")
         check("res/drawable/icon.xml" in own.names && "src/org/lumen/x/deep/D.java" in own.names)
     },
@@ -216,7 +223,7 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
     },
     "menu of all models" to {
         fun menu(change: Map<String, String> = emptyMap(), java: String = "") = checkout(*(mapOf(
-            MenuGuard.BASE to """{"model_rows": ["net.own"], "features": {"gen.a": {}, "pic.a": {}}}""", MenuGuard.IDS to "  GEN_A(\"gen.a\", FeatureKind.PAGE),\n  NET_OWN(\"net.own\", FeatureKind.PAGE),\n  MOD(\"mod.a\", FeatureKind.PAGE, Trait.OWN),\n  EACH(\"each.a\", FeatureKind.SLIDER, Trait.OWN, Trait.EVERY_MODEL),\n",
+            MenuGuard.BASE to """{"model_rows": ["net.own"], "features": {"gen.a": {}, "pic.a": {}}}""", MenuGuard.IDS to "  GEN_A(\"gen.a\", FeatureKind.PAGE),\n  PIC_A(\"pic.a\", FeatureKind.CHOICE),\n  PIC_B(\"pic.b\", FeatureKind.CHOICE, Trait.CLOSE_FIRST),\n  NET_OWN(\"net.own\", FeatureKind.PAGE),\n  MOD(\"mod.a\", FeatureKind.PAGE, Trait.OWN),\n  EACH(\"each.a\", FeatureKind.SLIDER, Trait.OWN, Trait.EVERY_MODEL),\n",
             MenuGuard.SPEC to listOf("GENERAL", "DEVELOPER", "SOURCE", "BLUETOOTH").joinToString("") { "{$it, new Object[][]{{FeatureId.GEN_A}}}\n" } + "{NETWORK, new Object[][]{{FeatureId.NET_OWN}}}\n",
             "vendors/v/lines/near/near.menu.json" to """{"include": "${MenuGuard.BASE}", "features": {"net.own": {}}}""", "vendors/v/hal/one/src/H.java" to "import org.lumen.menu.FeatureId;\n$java",
             "devices/n1/menu.json" to """{"include": "vendors/v/lines/near/near.menu.json", "features": {"pic.b": {"n": 1}}}""", "devices/n2/menu.json" to """{"include": "vendors/v/lines/near/near.menu.json"}""",
@@ -228,6 +235,9 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
             menu(mapOf(own("n3", """"note": "x""""))) to "devices/n3/menu.json: builds on vendors/v/lines/near/near.menu.json, and that is no family of the model",
             menu(mapOf(own("n2", """"features": {"mod.a": {}}"""))) to "devices/n2/menu.json: adds mod.a, a row of all models. It belongs into ${MenuGuard.BASE}",
             menu(mapOf(own("n2", """"features": {"pic.b": {"n": 1}}"""))) to "devices/n1/menu.json and devices/n2/menu.json say the same about features.pic.b. Move it into a layer below both",
+            menu(mapOf(own("n2", """"features": {"pic.c": {}}"""))) to "devices/n2/menu.json: the menu has no row pic.c, see ${MenuGuard.IDS}",
+            menu(mapOf(own("n2", """"hints": {"pic.c": "x"}"""))) to "devices/n2/menu.json: the menu has no row pic.c, see ${MenuGuard.IDS}",
+            menu(mapOf(own("n2", """"sections": {"picture": {"groups": [{"rows": ["pic.a", {"page": "gen.a", "groups": [{"rows": ["pic.d"]}]}]}]}}"""))) to "devices/n2/menu.json: the menu has no row pic.d, see ${MenuGuard.IDS}",
             menu(java = "case MOD: return;") to "vendors/v/hal/one/src/H.java: handles the row MOD, which belongs to a module",
         )) check(made == listOf(problem)) { "expected $problem, got $made" }
         refused("$AT: devices/n1/menu.json is one layer of a menu. Take it with the word menu") { small("file {device}/menu.json assets/m.json\n", "devices/n1/menu.json" to "{}", model = "n1") }

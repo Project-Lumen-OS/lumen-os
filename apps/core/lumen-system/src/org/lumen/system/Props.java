@@ -2,7 +2,7 @@
 package org.lumen.system;
 
 /** android.os.SystemProperties for the platform-signed apps (a hidden API of the framework header jar the apps build with,
- * called directly: no reflection, which the vendor HAL guard tools/devices/check_aidl_hal.py rule 7 refuses). */
+ * called directly: no reflection, which the rules of the packages refuse in an app with a vendor HAL). */
 final class Props {
     private Props() { }
 

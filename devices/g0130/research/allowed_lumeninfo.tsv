@@ -1,7 +1,7 @@
 # allowed_lumeninfo.tsv: the gmpf getters LumenInfo (support/apps/LumenInfo, org.lumen.info) may send on the Z9X HB
 # (goat_elegant) in addition to its rows of allowed.tsv. Design decision 2026-11-01 ("Lumen Info - разрешаю", the
 # list of the design notes). A separate file because allowed.tsv is LumenProjector's exact list (rule 6 of
-# tools/devices/check_aidl_hal.py: every row there must be a Call of LumenProjector). Read only by the LumenInfo host
+# the rules of the packages: every row there must be a Call of LumenProjector). Read only by the LumenInfo host
 # test (support/apps/LumenInfo/test): every row must be a row of core.Hb.PLAN and of aidl_codes.tsv with the same method
 # and signature, none a BANNED / REVIEW row of banned.tsv, none in allowed.tsv, and every PLAN row must be in
 # allowed.tsv or here. DISPLAY 26 isPlayingHDRVideo of the maintainer's list is NOT here: banned.tsv has it BANNED

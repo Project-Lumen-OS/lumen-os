@@ -29,14 +29,12 @@ class PipelinePlugin : Plugin<Project> {
         guard(p, guards, "guardRegistry", "tools/devices/devices.py", "validate")
         // no tracked script calls a file of the repository that was moved or deleted
         guard(p, guards, "guardDeadPaths", "tools/arch/dead_paths.sh")
-        // no window of Lumen may pull a video off its own plane
-        guard(p, guards, "guardVideoPlane", "tools/arch/video_plane.py", "check")
         // no script deletes below a temporary folder that it never checked
         guard(p, guards, "guardTmpGlobs", "tools/arch/tmp_glob_check.py")
         val allGuards = p.tasks.register("guards") {
             group = "verification"
             description = "What has to hold for the tree and needs no build: registry, tables of the models, dead paths, theme, the table of the suites, " +
-                "network addresses, camera and microphone permissions. Part of check."
+                "network addresses, camera and microphone permissions, windows over a video. Part of check."
             guards.forEach { dependsOn(it) }
             // every network address of Lumen code a row of the published list docs/privacy/endpoints.tsv (kt
             // net-endpoints check: purpose, payload, switch; Lumen's servers exactly what No contact cuts)
@@ -44,6 +42,8 @@ class PipelinePlugin : Plugin<Project> {
             // no Lumen app asks for a camera or a microphone without a reviewed row (kt sensor-perms check,
             // tools/privacy/sensor_permissions.tsv)
             if (p.findProject(":kt") != null) dependsOn(":kt:guardSensorPermissions")
+            // no window of Lumen may pull a video off its own plane (kt video-plane check)
+            if (p.findProject(":kt") != null) dependsOn(":kt:guardVideoPlane")
             // the tables about every model are those that the files model.toml give
             if (p.findProject(":image-plan") != null) dependsOn(":image-plan:modelTables")
         }

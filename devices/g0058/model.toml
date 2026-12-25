@@ -31,10 +31,9 @@ app_prefix = 'Play6'
 channel = 'play6'
 fastboot_product = 'mt5889'
 forks = 'devices/g0058/forks.tsv'
-hal_check = 'play6-hidl'
-hal_app = 'vendors/xgimi/hal/play6-hidl'
-hal_codes = 'research/play6/gmpf_codes_play6.tsv'
-hal_banned = 'none'
+# the table names the code tables of both firmwares itself
+hal_calls = 'LumenProjector:devices/g0058/hal/codes.tsv'
+hal_banned = 'devices/g0058/hal/banned.tsv'
 # the stock phone remote: packages.txt of v1.7.116 (versionCode 20500319, uid 1000)
 phone_remote = '20500319 v2.5.3.19'
 

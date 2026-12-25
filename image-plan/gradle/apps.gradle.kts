@@ -11,7 +11,10 @@ import org.lumen.gradle.apps.NativeLibraries
 import org.lumen.gradle.apps.PackageRow
 import org.lumen.gradle.apps.PackageTable
 import org.lumen.gradle.apps.ShowPackages
+import org.lumen.gradle.suite.SuiteKind.PACKAGING
+import org.lumen.gradle.suite.SuiteRun
 import org.lumen.gradle.suite.isolated
+import org.lumen.gradle.suite.suites
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
@@ -57,17 +60,30 @@ fun AppRules.asks(what: String) {
     // Both outputs of assembleApps lie in it.
     sources.set(layout.buildDirectory.dir("app-sources"))
     dependsOn("assembleApps")
+    dependsOn("compileImagePlan")
+    runtime.from(layout.buildDirectory.file("classes/plan.jar"), requireNotNull(gradle.gradleHomeDir).resolve("lib/kotlin-stdlib-2.4.10.jar"))
     tables.from(fileTree("..") {
-        include("tools/apps/rules.py", "tools/devices/*.py", "tools/lumen/*.py", "apps/check_*.py", "apps/core/lumen-menu/tools/*.py", "vendors/*/hal/*/test/*.py", "vendors/*/hal/*/test/baseline/**")
-        for (place in listOf("devices", "vendors", "keys")) include("$place/**/*.toml", "$place/**/*.tsv", "$place/**/*.conf")
+        for (place in listOf("devices", "vendors")) include("$place/**/*.toml", "$place/**/*.tsv", "$place/**/keylayout/*.kl", "$place/*/certs/platform.x509.pem")
+        include("image-plan/layer/plans/*.tsv", "apps/core/lumen-report/image/lumen_report.sh", "apps/core/lumen-signal/image/lumen_hdmirx.sh")
         exclude("**/build/**")
     })
 }
 val appRules = tasks.register<AppRules>("appRules") {
     group = "verification"
-    asks("Ask the assembled sources of all apps for the keys of the remote, the rows of the menus, and every call to a vendor interface that nobody has allowed.")
+    asks("Ask the assembled sources of all apps for the keys of the remote, what their manifests declare, and every call to a vendor interface that nobody has allowed.")
     keys.set(asked.map { rows -> rows.map { it.key } }.orElse(emptyList()))
     answer.set(out.map { it.file("rules.txt") })
+}
+suites.add("appRulesTest", PACKAGING, "org.lumen.imageplan.apprules.AppRulesTestKt")
+tasks.register<SuiteRun>("appRulesTest") {
+    group = "verification"
+    description = "Plant one fault after another into the sources of made-up apps and their tables, and require that the rules name it (-PappRulesCase=id,id)."
+    dependsOn("compilePlanTests")
+    val selection = providers.gradleProperty("appRulesCase").orElse("all")
+    classpath = files(layout.buildDirectory.file("classes/plan.jar"), layout.buildDirectory.file("classes/check.jar"), requireNotNull(gradle.gradleHomeDir).resolve("lib/kotlin-stdlib-2.4.10.jar"))
+    mainClass.set("org.lumen.imageplan.apprules.AppRulesTestKt")
+    maxHeapSize = "128m"
+    takes(listOf(scratch.get().asFile, selection.get()))
 }
 val codes = table.rows.groupBy { it.code }.mapValues { (code, rows) ->
     tasks.register<AppCode>("code$code") {

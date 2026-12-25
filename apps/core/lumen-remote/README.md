@@ -47,7 +47,7 @@ SettingsActivity, X50 family `X50MenuPages` remote page).
   `lumen_ic_3d`, stock function 1011) sends `org.lumen.projector.action.QUICK_3D` and needs `picture.3d`. Merge point
   with branch quick-3d (the small 3D window: Off, Side by side, Top and bottom, 3D to 2D): it must declare that intent
   action in the projector apps and add `picture.3d` to the menu.json of every model whose stock has 3D, or change
-  this row to its names. Until then no profile has it and 3D is offered nowhere (`check_keys.py` refuses a profile
+  this row to its names. Until then no profile has it and 3D is offered nowhere (`appRules` of image-plan refuses a menu
   with the feature while no app declares the intent).
 - Run-time actions: a module of the projector app may offer actions that exist only at run time
   (`KeyActions.More`, set once at app start): listed after the table's, saved as `do:<its prefix><key>`, kept while
@@ -126,4 +126,4 @@ overlay, the texts of every locale, the wiring of each projector app, `KeysTest`
 in Russian and English, their icons, radio buttons and names checked by pixels, the module's vector icons drawn by
 `VectorIcon` from the XML).
 A key mapped to a code Android 14
-PhoneWindowManager eats before the global keys (any KEYCODE_*_APP_*, ALL_APPS) never arrives: check_keys.py refuses it.
+PhoneWindowManager eats before the global keys (any KEYCODE_*_APP_*, ALL_APPS) never arrives: `appRules` of image-plan refuses it.
