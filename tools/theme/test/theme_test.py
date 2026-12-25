@@ -161,7 +161,7 @@ class GeneratorTest(unittest.TestCase):
 
     def test_an_exact_place_may_equal_its_role(self):
         tok = tokens()
-        r = next(r for r in tok["space"]["roles"] if not isinstance(r[1], dict) and not r[0].startswith("XGIMI"))
+        r = next(r for r in tok["space"]["roles"] if not isinstance(r[1], dict) and not r[0].startswith("STOCK"))
         tok["space"]["variants"].append([r[0] + "_" + tok["space"]["exact"][0], r[0], r[1], "a stock copy"])
         self.assertIn(r[0] + "_" + tok["space"]["exact"][0], gen_theme.gen_theme(tok))
 

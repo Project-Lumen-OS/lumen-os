@@ -67,7 +67,7 @@ public final class MenuController {
 
     static final long CHOICE_COMMIT_MS = 500;
     /** A closed panel's exit animation and a frame more: then the action behind it runs. */
-    static final long AFTER_CLOSE_MS = Theme.Motion.XGIMI_PANEL_EXIT + 60;
+    static final long AFTER_CLOSE_MS = Theme.Motion.STOCK_PANEL_EXIT + 60;
 
     /** Device pages shown inside the panel (null: none, the menu then asks ProjectorFeatures.open). */
     public interface Pages {

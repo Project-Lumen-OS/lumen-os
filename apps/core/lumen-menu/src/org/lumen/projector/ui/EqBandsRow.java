@@ -76,7 +76,7 @@ public class EqBandsRow extends Row {
         knob = Theme.fill(Theme.TEXT);
         zero = Theme.fill(Theme.TEXT_DIM);
         small = Theme.text(c, Theme.NOTIFY_DESC_TEXT, Theme.TEXT_DIM);
-        smallBold = Theme.text(c, Text.XGIMI_NOTIFY_TEXT_BOLD, Theme.TEXT);
+        smallBold = Theme.text(c, Text.STOCK_NOTIFY_TEXT_BOLD, Theme.TEXT);
     }
 
     // ------------------------------------------------------------------ API

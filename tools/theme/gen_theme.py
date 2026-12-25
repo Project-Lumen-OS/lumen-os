@@ -297,7 +297,7 @@ def unifies(tok, kind):
 
 
 def is_exact(name, exact):
-    """A place kept exact (a stock XGIMI copy, the AOSP keyboard): its name holds one of the kind's exact tags."""
+    """A place kept exact (a stock copy, the AOSP keyboard): its name holds one of the kind's exact tags."""
     return any(("_%s_" % e) in "_%s_" % name for e in exact)
 
 

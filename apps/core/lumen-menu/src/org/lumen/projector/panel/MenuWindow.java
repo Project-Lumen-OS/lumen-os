@@ -610,7 +610,7 @@ final class MenuWindow {
 
     private final PressAgain boostAsk = new PressAgain(BOOST_PRESS_WINDOW_MS);
     /** LEFT at the lowest brightness asks while its hint is on screen (the note's slide in and hold). */
-    private final SliderOff sliderOff = new SliderOff(Theme.Motion.XGIMI_NOTIFY_SLIDE + Theme.Motion.XGIMI_NOTIFY_HOLD);
+    private final SliderOff sliderOff = new SliderOff(Theme.Motion.STOCK_NOTIFY_SLIDE + Theme.Motion.STOCK_NOTIFY_HOLD);
 
     /** Every key of the menu window, before the rows (QpdPanel.onKeyEvent). */
     private boolean onKey(KeyEvent ev) {

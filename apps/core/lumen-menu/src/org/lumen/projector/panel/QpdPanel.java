@@ -713,7 +713,7 @@ final class QpdPanel extends PagedPanel {
             float dx = Ui.pxf(ctx, 40) * deeper(direction);
             popup.body.setTranslationX(dx);
             popup.body.setAlpha(0f);
-            popup.body.animate().translationX(0f).alpha(1f).setDuration(Theme.Motion.XGIMI_PAGE_SWITCH)
+            popup.body.animate().translationX(0f).alpha(1f).setDuration(Theme.Motion.STOCK_PAGE_SWITCH)
                     .setInterpolator(Curves.EASE_OUT).start();
         }
     }

@@ -17,7 +17,7 @@ public final class Curves {
     /** cubic-bezier(0.2, 0, 0, 1): focus, row and page scroll, panels, setup steps. */
     public static final Interpolator EMPHASIZED = new PathInterpolator(0.2f, 0f, 0f, 1f);
 
-    /** cubic-bezier(0, 0, 0, 1): the hero coming in; the stock XGIMI panel. */
+    /** cubic-bezier(0, 0, 0, 1): the hero coming in; the stock panel. */
     public static final Interpolator ENTER = new PathInterpolator(0f, 0f, 0f, 1f);
 
     /** Ease-out cubic (0, 0, .58, 1): the stock focus curve, Home A, the quick menu. */

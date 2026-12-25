@@ -42,7 +42,7 @@ screen never keeps a scale or a dp helper of its own. Text sizes are design px t
    a value is used. Two screens that mean the same thing use the same role, so changing the role changes both. Text,
    spacing, radius and opacity have only roles (white or black at a role's opacity: `Theme.Color.WHITE_<ROLE>`); their
    scales stand in tokens.json. A place whose value differs from its role by more than 2 px (0.03 for an opacity) is a
-   variant of it (`Space.ROW_GAP_SETUP_A`, `ROLE_PLACE`); the stock copies `XGIMI`, `EYE_MASK`, `FIT_GUIDE`, `NOTIFY` and
+   variant of it (`Space.ROW_GAP_SETUP_A`, `ROLE_PLACE`); the stock copies `STOCK`, `EYE_MASK`, `FIT_GUIDE`, `NOTIFY` and
    `KEYBOARD` are kept exact. A variant goes with its place (`theme_test.py`). Fewer variants come from fewer parts drawn by
    hand: a button is a `PillButton`, a row a `PaneRow`, a question an `Ask` (lumen-ui).
    Stroke, elevation and motion still take a step where no role fits.
@@ -129,7 +129,7 @@ Values that look the same on the wall are a cluster. A migration folds each clus
   alphas, scales and curve points: within 0.02 + 7 %;
 - the most used value of the cluster wins; when a role already exists for that use, the role's value wins.
 
-Kept exact (never folded): the stock parity values (`XGIMI_*` roles, `BOOST_*`), colours whose contrast a test checks
+Kept exact (never folded): the stock parity values (`STOCK_*` roles, `BOOST_*`), colours whose contrast a test checks
 (text on the light field, the focus fills, the disabled greys), and the brand blue. A fold changes pixels, so the
 branch that folds lists every fold (file, old value, new token, new value) in its parity report next to the before and
 after renders, and a visible change the owner did not ask for is undone. A value with no token within the tolerance
@@ -201,12 +201,12 @@ from tokens.json (every role, every palette field), so it never drifts from the 
 | `PERF_DARK` | #FF1B1400 | Text on the game menu's performance fill. |
 | `MENU_SHADOW_ACCENT` | #731E50BE | The glow under a focused quick menu tile, rgba(30,80,190,.45). |
 | `DISABLED_DARK` | #FF616161 | A greyed row on a dark surface: an opaque neutral grey, never a see-through copy. |
-| `XGIMI_PANEL` | #EB1C1C1C | The stock XGIMI overlay panel (SystemUI quick panel, VERIFIED). |
-| `XGIMI_TILE` | #E5545454 | The stock XGIMI quick panel tile. |
-| `XGIMI_NOTIFY` | #FA292929 | The stock XGIMI capsule notifier. |
-| `XGIMI_TEXT` | #E5FFFFFF | The stock XGIMI panel: row text. |
-| `XGIMI_TEXT_DIM` | #B2FFFFFF | The stock XGIMI panel: tile and value text, the notifier title. |
-| `XGIMI_TEXT_FOCUSED` | #E5000000 | The stock XGIMI panel: text on a focused (white) row. |
+| `STOCK_PANEL` | #EB1C1C1C | The stock overlay panel. |
+| `STOCK_TILE` | #E5545454 | The stock quick panel tile. |
+| `STOCK_NOTIFY` | #FA292929 | The stock capsule notifier. |
+| `STOCK_TEXT` | #E5FFFFFF | The stock panel: row text. |
+| `STOCK_TEXT_DIM` | #B2FFFFFF | The stock panel: tile and value text, the notifier title. |
+| `STOCK_TEXT_FOCUSED` | #E5000000 | The stock panel: text on a focused (white) row. |
 | `IDLE` | #FF262D38 | 1.x dark look (installers, X50 apps): an unfocused button. |
 | `IDLE_TEXT` | #FFA9B2BF | 1.x: text of an unfocused button. |
 | `OFF` | #FF1A1E25 | 1.x: a disabled button. |
@@ -549,18 +549,18 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `TITLE` |  | 28 | 620 |  | -0.3 px | The title of a card, sheet or panel on a page. |
 | `VALUE` |  | 22 | 500 |  |  | A value next to or under a label on a page. |
 | `WORDMARK` |  | 84 | 200 |  | 0.42 em | The Lumen word (the power curtain). |
-| `XGIMI_DIALOG_TITLE` |  | 36 | 400 |  |  | The stock XGIMI dialog title (0.9 of the panel title, regular). |
+| `STOCK_DIALOG_TITLE` |  | 36 | 400 |  |  | The stock dialog title (0.9 of the panel title, regular). |
 | `EYE_MASK` |  | 40 | 500 |  |  | The stock eye protection mask: its title. |
 | `FIT_GUIDE` |  | 40 | 700 |  |  | The stock fit guide (curtain alignment), drawn on a design px canvas: its title. |
 | `VIDEO_TIP` |  | 32 | 700 |  |  | The stock video format screen tip (a Dolby Vision or HDR video starts), drawn on the notifier capsule: its title. |
 | `VIDEO_LOGO` |  | 26 | 700 |  |  | The stock video format logo (Dolby Vision, Dolby Audio, Dolby Atmos): its name. |
 | `AF_TIPS` |  | 32 | 500 |  |  | The stock autofocus tips (AutoFocusingTipsDialog, focus event 336): the text on the blue pill over the picture. |
-| `XGIMI_HEADER` |  | 24 | 700 |  |  | The stock XGIMI panel header (bold). |
-| `XGIMI_NOTIFY_TEXT` |  | 24 | 400 |  |  | The stock XGIMI notifier text. |
-| `XGIMI_NOTIFY_TITLE` |  | 30 | 700 |  |  | The stock XGIMI notifier title. |
-| `XGIMI_PANEL_TITLE` |  | 40 | 700 |  |  | The stock XGIMI panel title. |
-| `XGIMI_ROW_TITLE` |  | 30 | 400 |  |  | The stock XGIMI panel row title. |
-| `XGIMI_ROW_VALUE` |  | 26 | 400 |  |  | The stock XGIMI panel row value. |
+| `STOCK_HEADER` |  | 24 | 700 |  |  | The stock panel header (bold). |
+| `STOCK_NOTIFY_TEXT` |  | 24 | 400 |  |  | The stock notifier text. |
+| `STOCK_NOTIFY_TITLE` |  | 30 | 700 |  |  | The stock notifier title. |
+| `STOCK_PANEL_TITLE` |  | 40 | 700 |  |  | The stock panel title. |
+| `STOCK_ROW_TITLE` |  | 30 | 400 |  |  | The stock panel row title. |
+| `STOCK_ROW_VALUE` |  | 26 | 400 |  |  | The stock panel row value. |
 | `STORE_BODY` |  | 26 | 400 | 1.45 |  | Lumen Store: what a module does (passport and page). |
 | `STORE_HERO` |  | 64 | 700 | 1.05 | -1.4 px | Lumen Store: the module's name on its page. |
 | `STORE_LIST` |  | 24 | 400 | 1.45 |  | Lumen Store: a line of what is new or of what comes next. |
@@ -623,10 +623,10 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `FIT_GUIDE_TEXT` | `FIT_GUIDE` | 30 | 400 |  |  | CurtainAlignOverlay (the paint's face) |
 | `VIDEO_TIP_ACTION` | `VIDEO_TIP` | 26 | 600 |  |  | VideoCards (the tip's OK line) |
 | `VIDEO_TIP_TEXT` | `VIDEO_TIP` | 26 | 400 |  |  | VideoCards (the tip's text) |
-| `XGIMI_NOTIFY_TEXT_BOLD` | `XGIMI_NOTIFY_TEXT` | 24 | 700 |  |  | EqBandsRow |
-| `XGIMI_PANEL_TITLE_REGULAR` | `XGIMI_PANEL_TITLE` | 40 | 400 |  |  | BatteryNotices (a TextRow: regular) |
-| `XGIMI_ROW_TITLE_BOLD` | `XGIMI_ROW_TITLE` | 30 | 700 |  |  | CornerView (the title of the corner card) |
-| `XGIMI_ROW_VALUE_BOLD` | `XGIMI_ROW_VALUE` | 26 | 700 |  |  | CornerView (the corner and the step) |
+| `STOCK_NOTIFY_TEXT_BOLD` | `STOCK_NOTIFY_TEXT` | 24 | 700 |  |  | EqBandsRow |
+| `STOCK_PANEL_TITLE_REGULAR` | `STOCK_PANEL_TITLE` | 40 | 400 |  |  | BatteryNotices (a TextRow: regular) |
+| `STOCK_ROW_TITLE_BOLD` | `STOCK_ROW_TITLE` | 30 | 700 |  |  | CornerView (the title of the corner card) |
+| `STOCK_ROW_VALUE_BOLD` | `STOCK_ROW_VALUE` | 26 | 700 |  |  | CornerView (the corner and the step) |
 | `BODY_ZOOM_LINE` | `BODY` | 28 | 400 |  |  | ZoomStage LINE (the stock ZoomMoveAutoTextView quiet line, 28 px) |
 | `HINT_KEY_GUIDE` | `HINT` | 28 | 400 |  |  | KeyGuide TEXT (the stock GuideZoomMoveView word, 28 px) |
 | `LABEL_ZOOM_DIAL` | `LABEL` | 20 | 400 |  |  | ZoomDialView LABEL (the stock dial ratios, 20 px) |
@@ -653,8 +653,8 @@ System faces (`Theme.Type.X`, `org.lumen.ui.Inter.face`): `SYSTEM` sans-serif: T
 | `ROW` |  | 20 | A list row and its focus fill. |
 | `FIELD` |  | 16 | A text field or an input box. |
 | `OVERLAY_CARD` |  | 24 | A developer overlay card (signal, sensors). |
-| `XGIMI_PANEL` |  | 36 | The stock XGIMI panel and notifier. |
-| `XGIMI_ROW` |  | 24 | The stock XGIMI panel row. |
+| `STOCK_PANEL` |  | 36 | The stock panel and notifier. |
+| `STOCK_ROW` |  | 24 | The stock panel row. |
 | `ART` |  | 8 | The corners inside an illustration drawn in code (hint pictures, previews, the remote). |
 | `BAR` |  | 3 | A bar, a track, a switch or a slot. |
 | `CHIP` |  | 10 | A small chip, badge, tab or key cap. |
@@ -740,7 +740,7 @@ The scale (in an XML output `Radius.R<value>`): 1.5, 3, 4, 6, 8, 9, 10, 12, 13, 
 | `FOCUS_RING_GAP` | 3 | The clear gap between the element and its focus ring. |
 | `RING` | 4 | The 2.0 card ring. |
 | `RING_GAP` | 4 | The gap of the 2.0 card ring. |
-| `XGIMI` | 3 | The stock XGIMI panel and notifier outline. |
+| `STOCK` | 3 | The stock panel and notifier outline. |
 
 Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 12.
 
@@ -754,13 +754,13 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `PANEL_PAD` |  | 12 | Inside a 2.0 panel. |
 | `PANEL_SLIDE` |  | 24 | How far a 2.0 panel slides in. |
 | `STEP_SLIDE` |  | 24 | How far a Setup step slides in. |
-| `XGIMI_PANEL_MARGIN` |  | 24 | The stock XGIMI panel's margin. |
-| `XGIMI_PANEL_PAD_H` |  | 28 | The stock XGIMI panel's side padding. |
-| `XGIMI_PANEL_PAD_TOP` |  | 40 | The stock XGIMI panel's top padding. |
-| `XGIMI_ROW_PAD_H` |  | 28 | The stock XGIMI row's side padding. |
-| `XGIMI_ROW_GAP` |  | 6 | Between stock XGIMI rows. |
-| `XGIMI_NOTIFY_MARGIN` |  | 48 | The stock XGIMI notifier's margin. |
-| `XGIMI_PANEL_SLIDE` |  | 608 | How far the stock XGIMI panel slides in. |
+| `STOCK_PANEL_MARGIN` |  | 24 | The stock panel's margin. |
+| `STOCK_PANEL_PAD_H` |  | 28 | The stock panel's side padding. |
+| `STOCK_PANEL_PAD_TOP` |  | 40 | The stock panel's top padding. |
+| `STOCK_ROW_PAD_H` |  | 28 | The stock row's side padding. |
+| `STOCK_ROW_GAP` |  | 6 | Between stock rows. |
+| `STOCK_NOTIFY_MARGIN` |  | 48 | The stock notifier's margin. |
+| `STOCK_PANEL_SLIDE` |  | 608 | How far the stock panel slides in. |
 | `PAGE_MARGIN` |  | `Grid.MARGIN` | The side margin of a page on Home's grid (Files). |
 | `KEYBOARD_GAP` |  | 24 | Lumen Keyboard: between two keys of a row. |
 | `KEYBOARD_GAP_12` |  | 17.34 | Lumen Keyboard: between two keys of a 12 key row, as wide as 11 keys (12 x (56 + 17.34)). |
@@ -1212,13 +1212,13 @@ Steps `E<value>` (`E1_5` = 1.5): 2, 4, 5, 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 
 | `BUTTON_MIN_W` |  | 220 | The least width of a 2.0 button. |
 | `PANEL_W` |  | 540 | A 2.0 side panel. |
 | `PANEL_ROW_H` |  | 80 | A 2.0 side panel row. |
-| `XGIMI_ROW_H` |  | 92 | The stock XGIMI panel row. |
-| `XGIMI_ROW_SLIDER_H` |  | 120 | The stock XGIMI slider row. |
-| `XGIMI_HEADER_H` |  | 64 | The stock XGIMI panel header. |
-| `XGIMI_NOTIFY_W` |  | 468 | The stock XGIMI notifier. |
-| `XGIMI_NOTIFY_H` |  | 156 | The stock XGIMI notifier. |
-| `XGIMI_NOTIFY_ICON` |  | 72 | The stock XGIMI notifier icon. |
-| `XGIMI_DIALOG_W` |  | 860 | The stock XGIMI dialog. |
+| `STOCK_ROW_H` |  | 92 | The stock panel row. |
+| `STOCK_ROW_SLIDER_H` |  | 120 | The stock slider row. |
+| `STOCK_HEADER_H` |  | 64 | The stock panel header. |
+| `STOCK_NOTIFY_W` |  | 468 | The stock notifier. |
+| `STOCK_NOTIFY_H` |  | 156 | The stock notifier. |
+| `STOCK_NOTIFY_ICON` |  | 72 | The stock notifier icon. |
+| `STOCK_DIALOG_W` |  | 860 | The stock dialog. |
 | `VIDEO_TIP_W` |  | 640 | The stock video format screen tip on the notifier capsule (top right). |
 | `VIDEO_LOGO_W` |  | 246 | The stock video format logo (Dolby Vision, Dolby Audio, Dolby Atmos): one slot's width. |
 | `VIDEO_LOGO_H` |  | 64 | The stock video format logo: its height. |
@@ -1265,13 +1265,13 @@ Steps `E<value>` (`E1_5` = 1.5): 2, 4, 5, 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 
 | `PHOTO_FADE` | 800 | The Gallery and Photos screensavers changing photo: one plain cross fade, as the hero (pick). |
 | `HERO_TEXT_OUT` | 220 | The shelf text going out within the hero fade. |
 | `HERO_TEXT_IN` | 480 | The shelf text coming in within the hero fade. |
-| `XGIMI_PANEL_ENTER` | 360 | The stock XGIMI panel coming in (VERIFIED newsettings). |
-| `XGIMI_PANEL_FADE` | 250 | The stock XGIMI panel's alpha. |
-| `XGIMI_PANEL_EXIT` | 260 | The stock XGIMI panel going out. |
-| `XGIMI_ROW_STAGGER` | 16 | The stock XGIMI row delay step. |
-| `XGIMI_NOTIFY_SLIDE` | 500 | The stock XGIMI notifier sliding in. |
-| `XGIMI_NOTIFY_HOLD` | 5500 | The stock XGIMI notifier's time on screen. |
-| `XGIMI_PAGE_SWITCH` | 140 | A stock XGIMI page switch. |
+| `STOCK_PANEL_ENTER` | 360 | The stock panel coming in. |
+| `STOCK_PANEL_FADE` | 250 | The stock panel's alpha. |
+| `STOCK_PANEL_EXIT` | 260 | The stock panel going out. |
+| `STOCK_ROW_STAGGER` | 16 | The stock row delay step. |
+| `STOCK_NOTIFY_SLIDE` | 500 | The stock notifier sliding in. |
+| `STOCK_NOTIFY_HOLD` | 5500 | The stock notifier's time on screen. |
+| `STOCK_PAGE_SWITCH` | 140 | A stock page switch. |
 
 Steps `MS<value>`: 14, 16, 40, 60, 90, 110, 120, 140, 150, 160, 180, 200, 220, 240, 250, 260, 280, 300, 320, 350, 360, 400, 420, 450, 480, 500, 600, 700, 800, 900, 1000, 1100, 1400, 1600, 5500, 8000, 10000.
 
@@ -1280,7 +1280,7 @@ Steps `MS<value>`: 14, 16, 40, 60, 90, 110, 120, 140, 150, 160, 180, 200, 220, 2
 | curve | cubic-bezier | use |
 |---|---|---|
 | `EMPHASIZED` | 0.2, 0, 0, 1 | cubic-bezier(0.2, 0, 0, 1): focus, row and page scroll, panels, setup steps. |
-| `ENTER` | 0, 0, 0, 1 | cubic-bezier(0, 0, 0, 1): the hero coming in; the stock XGIMI panel. |
+| `ENTER` | 0, 0, 0, 1 | cubic-bezier(0, 0, 0, 1): the hero coming in; the stock panel. |
 | `EASE_OUT` | 0, 0, 0.58, 1 | Ease-out cubic (0, 0, .58, 1): the stock focus curve, Home A, the quick menu. |
 | `STANDARD` | 0.4, 0, 0.2, 1 | cubic-bezier(0.4, 0, 0.2, 1), ease in and out: the theme cross fade. |
 | `SPRING` | 0.3, 1.45, 0.55, 1 | Icon spring of the quick menu: a small overshoot. |

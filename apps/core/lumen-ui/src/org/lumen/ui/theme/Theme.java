@@ -48,18 +48,18 @@ public final class Theme {
         @ThemeColor public static final int MENU_SHADOW_ACCENT = 0x731E50BE;
         /** A greyed row on a dark surface: an opaque neutral grey, never a see-through copy. */
         @ThemeColor public static final int DISABLED_DARK = 0xFF616161;
-        /** The stock XGIMI overlay panel (SystemUI quick panel, VERIFIED). */
-        @ThemeColor public static final int XGIMI_PANEL = 0xEB1C1C1C;
-        /** The stock XGIMI quick panel tile. */
-        @ThemeColor public static final int XGIMI_TILE = 0xE5545454;
-        /** The stock XGIMI capsule notifier. */
-        @ThemeColor public static final int XGIMI_NOTIFY = 0xFA292929;
-        /** The stock XGIMI panel: row text. */
-        @ThemeColor public static final int XGIMI_TEXT = 0xE5FFFFFF;
-        /** The stock XGIMI panel: tile and value text, the notifier title. */
-        @ThemeColor public static final int XGIMI_TEXT_DIM = 0xB2FFFFFF;
-        /** The stock XGIMI panel: text on a focused (white) row. */
-        @ThemeColor public static final int XGIMI_TEXT_FOCUSED = 0xE5000000;
+        /** The stock overlay panel. */
+        @ThemeColor public static final int STOCK_PANEL = 0xEB1C1C1C;
+        /** The stock quick panel tile. */
+        @ThemeColor public static final int STOCK_TILE = 0xE5545454;
+        /** The stock capsule notifier. */
+        @ThemeColor public static final int STOCK_NOTIFY = 0xFA292929;
+        /** The stock panel: row text. */
+        @ThemeColor public static final int STOCK_TEXT = 0xE5FFFFFF;
+        /** The stock panel: tile and value text, the notifier title. */
+        @ThemeColor public static final int STOCK_TEXT_DIM = 0xB2FFFFFF;
+        /** The stock panel: text on a focused (white) row. */
+        @ThemeColor public static final int STOCK_TEXT_FOCUSED = 0xE5000000;
         /** 1.x dark look (installers, X50 apps): an unfocused button. */
         @ThemeColor public static final int IDLE = 0xFF262D38;
         /** 1.x: text of an unfocused button. */
@@ -722,8 +722,8 @@ public final class Theme {
         public static final TextStyle VALUE = new TextStyle(22, Weight.MEDIUM);
         /** The Lumen word (the power curtain). (84 px, thin 200, tracking 0.42 em) */
         public static final TextStyle WORDMARK = new TextStyle(84, Weight.THIN, 0f, 0.42f);
-        /** The stock XGIMI dialog title (0.9 of the panel title, regular). (36 px, regular 400) */
-        public static final TextStyle XGIMI_DIALOG_TITLE = new TextStyle(36, Weight.REGULAR);
+        /** The stock dialog title (0.9 of the panel title, regular). (36 px, regular 400) */
+        public static final TextStyle STOCK_DIALOG_TITLE = new TextStyle(36, Weight.REGULAR);
         /** The stock eye protection mask: its title. (40 px, medium 500) */
         public static final TextStyle EYE_MASK = new TextStyle(40, Weight.MEDIUM);
         /** The stock fit guide (curtain alignment), drawn on a design px canvas: its title. (40 px, bold 700) */
@@ -740,18 +740,18 @@ public final class Theme {
          * picture. (32 px, medium 500)
          */
         public static final TextStyle AF_TIPS = new TextStyle(32, Weight.MEDIUM);
-        /** The stock XGIMI panel header (bold). (24 px, bold 700) */
-        public static final TextStyle XGIMI_HEADER = new TextStyle(24, Weight.BOLD);
-        /** The stock XGIMI notifier text. (24 px, regular 400) */
-        public static final TextStyle XGIMI_NOTIFY_TEXT = new TextStyle(24, Weight.REGULAR);
-        /** The stock XGIMI notifier title. (30 px, bold 700) */
-        public static final TextStyle XGIMI_NOTIFY_TITLE = new TextStyle(30, Weight.BOLD);
-        /** The stock XGIMI panel title. (40 px, bold 700) */
-        public static final TextStyle XGIMI_PANEL_TITLE = new TextStyle(40, Weight.BOLD);
-        /** The stock XGIMI panel row title. (30 px, regular 400) */
-        public static final TextStyle XGIMI_ROW_TITLE = new TextStyle(30, Weight.REGULAR);
-        /** The stock XGIMI panel row value. (26 px, regular 400) */
-        public static final TextStyle XGIMI_ROW_VALUE = new TextStyle(26, Weight.REGULAR);
+        /** The stock panel header (bold). (24 px, bold 700) */
+        public static final TextStyle STOCK_HEADER = new TextStyle(24, Weight.BOLD);
+        /** The stock notifier text. (24 px, regular 400) */
+        public static final TextStyle STOCK_NOTIFY_TEXT = new TextStyle(24, Weight.REGULAR);
+        /** The stock notifier title. (30 px, bold 700) */
+        public static final TextStyle STOCK_NOTIFY_TITLE = new TextStyle(30, Weight.BOLD);
+        /** The stock panel title. (40 px, bold 700) */
+        public static final TextStyle STOCK_PANEL_TITLE = new TextStyle(40, Weight.BOLD);
+        /** The stock panel row title. (30 px, regular 400) */
+        public static final TextStyle STOCK_ROW_TITLE = new TextStyle(30, Weight.REGULAR);
+        /** The stock panel row value. (26 px, regular 400) */
+        public static final TextStyle STOCK_ROW_VALUE = new TextStyle(26, Weight.REGULAR);
         /** Lumen Store: what a module does (passport and page). (26 px, regular 400, line 1.45) */
         public static final TextStyle STORE_BODY = new TextStyle(26, Weight.REGULAR, 1.45f, 0f);
         /** Lumen Store: the module's name on its page. (64 px, bold 700, line 1.05, tracking -1.4 px) */
@@ -994,14 +994,14 @@ public final class Theme {
         public static final TextStyle VIDEO_TIP_ACTION = new TextStyle(26, Weight.SEMIBOLD);
         /** Variant of VIDEO_TIP: VideoCards (the tip's text) (26 px, regular 400) */
         public static final TextStyle VIDEO_TIP_TEXT = new TextStyle(26, Weight.REGULAR);
-        /** Variant of XGIMI_NOTIFY_TEXT: EqBandsRow (24 px, bold 700) */
-        public static final TextStyle XGIMI_NOTIFY_TEXT_BOLD = new TextStyle(24, Weight.BOLD);
-        /** Variant of XGIMI_PANEL_TITLE: BatteryNotices (a TextRow: regular) (40 px, regular 400) */
-        public static final TextStyle XGIMI_PANEL_TITLE_REGULAR = new TextStyle(40, Weight.REGULAR);
-        /** Variant of XGIMI_ROW_TITLE: CornerView (the title of the corner card) (30 px, bold 700) */
-        public static final TextStyle XGIMI_ROW_TITLE_BOLD = new TextStyle(30, Weight.BOLD);
-        /** Variant of XGIMI_ROW_VALUE: CornerView (the corner and the step) (26 px, bold 700) */
-        public static final TextStyle XGIMI_ROW_VALUE_BOLD = new TextStyle(26, Weight.BOLD);
+        /** Variant of STOCK_NOTIFY_TEXT: EqBandsRow (24 px, bold 700) */
+        public static final TextStyle STOCK_NOTIFY_TEXT_BOLD = new TextStyle(24, Weight.BOLD);
+        /** Variant of STOCK_PANEL_TITLE: BatteryNotices (a TextRow: regular) (40 px, regular 400) */
+        public static final TextStyle STOCK_PANEL_TITLE_REGULAR = new TextStyle(40, Weight.REGULAR);
+        /** Variant of STOCK_ROW_TITLE: CornerView (the title of the corner card) (30 px, bold 700) */
+        public static final TextStyle STOCK_ROW_TITLE_BOLD = new TextStyle(30, Weight.BOLD);
+        /** Variant of STOCK_ROW_VALUE: CornerView (the corner and the step) (26 px, bold 700) */
+        public static final TextStyle STOCK_ROW_VALUE_BOLD = new TextStyle(26, Weight.BOLD);
         /** Variant of BODY: ZoomStage LINE (the stock ZoomMoveAutoTextView quiet line, 28 px) (28 px, regular 400) */
         public static final TextStyle BODY_ZOOM_LINE = new TextStyle(28, Weight.REGULAR);
         /** Variant of HINT: KeyGuide TEXT (the stock GuideZoomMoveView word, 28 px) (28 px, regular 400) */
@@ -1035,10 +1035,10 @@ public final class Theme {
         @ThemeDimen public static final int FIELD = 16;
         /** A developer overlay card (signal, sensors). */
         @ThemeDimen public static final int OVERLAY_CARD = 24;
-        /** The stock XGIMI panel and notifier. */
-        @ThemeDimen public static final int XGIMI_PANEL = 36;
-        /** The stock XGIMI panel row. */
-        @ThemeDimen public static final int XGIMI_ROW = 24;
+        /** The stock panel and notifier. */
+        @ThemeDimen public static final int STOCK_PANEL = 36;
+        /** The stock panel row. */
+        @ThemeDimen public static final int STOCK_ROW = 24;
         /** The corners inside an illustration drawn in code (hint pictures, previews, the remote). */
         @ThemeDimen public static final int ART = 8;
         /** A bar, a track, a switch or a slot. */
@@ -1213,8 +1213,8 @@ public final class Theme {
         @ThemeDimen public static final int RING = 4;
         /** The gap of the 2.0 card ring. (= W4) */
         @ThemeDimen public static final int RING_GAP = 4;
-        /** The stock XGIMI panel and notifier outline. (= W3) */
-        @ThemeDimen public static final int XGIMI = 3;
+        /** The stock panel and notifier outline. (= W3) */
+        @ThemeDimen public static final int STOCK = 3;
     }
 
     /** Gaps, paddings and margins (design px). */
@@ -1232,20 +1232,20 @@ public final class Theme {
         @ThemeDimen public static final int PANEL_SLIDE = 24;
         /** How far a Setup step slides in. */
         @ThemeDimen public static final int STEP_SLIDE = 24;
-        /** The stock XGIMI panel's margin. */
-        @ThemeDimen public static final int XGIMI_PANEL_MARGIN = 24;
-        /** The stock XGIMI panel's side padding. */
-        @ThemeDimen public static final int XGIMI_PANEL_PAD_H = 28;
-        /** The stock XGIMI panel's top padding. */
-        @ThemeDimen public static final int XGIMI_PANEL_PAD_TOP = 40;
-        /** The stock XGIMI row's side padding. */
-        @ThemeDimen public static final int XGIMI_ROW_PAD_H = 28;
-        /** Between stock XGIMI rows. */
-        @ThemeDimen public static final int XGIMI_ROW_GAP = 6;
-        /** The stock XGIMI notifier's margin. */
-        @ThemeDimen public static final int XGIMI_NOTIFY_MARGIN = 48;
-        /** How far the stock XGIMI panel slides in. */
-        @ThemeDimen public static final int XGIMI_PANEL_SLIDE = 608;
+        /** The stock panel's margin. */
+        @ThemeDimen public static final int STOCK_PANEL_MARGIN = 24;
+        /** The stock panel's side padding. */
+        @ThemeDimen public static final int STOCK_PANEL_PAD_H = 28;
+        /** The stock panel's top padding. */
+        @ThemeDimen public static final int STOCK_PANEL_PAD_TOP = 40;
+        /** The stock row's side padding. */
+        @ThemeDimen public static final int STOCK_ROW_PAD_H = 28;
+        /** Between stock rows. */
+        @ThemeDimen public static final int STOCK_ROW_GAP = 6;
+        /** The stock notifier's margin. */
+        @ThemeDimen public static final int STOCK_NOTIFY_MARGIN = 48;
+        /** How far the stock panel slides in. */
+        @ThemeDimen public static final int STOCK_PANEL_SLIDE = 608;
         /** The side margin of a page on Home's grid (Files). */
         @ThemeDimen public static final int PAGE_MARGIN = org.lumen.ui.Grid.MARGIN;
         /** Lumen Keyboard: between two keys of a row. */
@@ -2146,20 +2146,20 @@ public final class Theme {
         @ThemeDimen public static final int PANEL_W = 540;
         /** A 2.0 side panel row. */
         @ThemeDimen public static final int PANEL_ROW_H = 80;
-        /** The stock XGIMI panel row. */
-        @ThemeDimen public static final int XGIMI_ROW_H = 92;
-        /** The stock XGIMI slider row. */
-        @ThemeDimen public static final int XGIMI_ROW_SLIDER_H = 120;
-        /** The stock XGIMI panel header. */
-        @ThemeDimen public static final int XGIMI_HEADER_H = 64;
-        /** The stock XGIMI notifier. */
-        @ThemeDimen public static final int XGIMI_NOTIFY_W = 468;
-        /** The stock XGIMI notifier. */
-        @ThemeDimen public static final int XGIMI_NOTIFY_H = 156;
-        /** The stock XGIMI notifier icon. */
-        @ThemeDimen public static final int XGIMI_NOTIFY_ICON = 72;
-        /** The stock XGIMI dialog. */
-        @ThemeDimen public static final int XGIMI_DIALOG_W = 860;
+        /** The stock panel row. */
+        @ThemeDimen public static final int STOCK_ROW_H = 92;
+        /** The stock slider row. */
+        @ThemeDimen public static final int STOCK_ROW_SLIDER_H = 120;
+        /** The stock panel header. */
+        @ThemeDimen public static final int STOCK_HEADER_H = 64;
+        /** The stock notifier. */
+        @ThemeDimen public static final int STOCK_NOTIFY_W = 468;
+        /** The stock notifier. */
+        @ThemeDimen public static final int STOCK_NOTIFY_H = 156;
+        /** The stock notifier icon. */
+        @ThemeDimen public static final int STOCK_NOTIFY_ICON = 72;
+        /** The stock dialog. */
+        @ThemeDimen public static final int STOCK_DIALOG_W = 860;
         /** The stock video format screen tip on the notifier capsule (top right). */
         @ThemeDimen public static final int VIDEO_TIP_W = 640;
         /** The stock video format logo (Dolby Vision, Dolby Audio, Dolby Atmos): one slot's width. */
@@ -2288,20 +2288,20 @@ public final class Theme {
         @ThemeMs public static final int HERO_TEXT_OUT = 220;
         /** The shelf text coming in within the hero fade. (= MS480) */
         @ThemeMs public static final int HERO_TEXT_IN = 480;
-        /** The stock XGIMI panel coming in (VERIFIED newsettings). (= MS360) */
-        @ThemeMs public static final int XGIMI_PANEL_ENTER = 360;
-        /** The stock XGIMI panel's alpha. (= MS250) */
-        @ThemeMs public static final int XGIMI_PANEL_FADE = 250;
-        /** The stock XGIMI panel going out. (= MS260) */
-        @ThemeMs public static final int XGIMI_PANEL_EXIT = 260;
-        /** The stock XGIMI row delay step. (= MS16) */
-        @ThemeMs public static final int XGIMI_ROW_STAGGER = 16;
-        /** The stock XGIMI notifier sliding in. (= MS500) */
-        @ThemeMs public static final int XGIMI_NOTIFY_SLIDE = 500;
-        /** The stock XGIMI notifier's time on screen. (= MS5500) */
-        @ThemeMs public static final int XGIMI_NOTIFY_HOLD = 5500;
-        /** A stock XGIMI page switch. (= MS140) */
-        @ThemeMs public static final int XGIMI_PAGE_SWITCH = 140;
+        /** The stock panel coming in. (= MS360) */
+        @ThemeMs public static final int STOCK_PANEL_ENTER = 360;
+        /** The stock panel's alpha. (= MS250) */
+        @ThemeMs public static final int STOCK_PANEL_FADE = 250;
+        /** The stock panel going out. (= MS260) */
+        @ThemeMs public static final int STOCK_PANEL_EXIT = 260;
+        /** The stock row delay step. (= MS16) */
+        @ThemeMs public static final int STOCK_ROW_STAGGER = 16;
+        /** The stock notifier sliding in. (= MS500) */
+        @ThemeMs public static final int STOCK_NOTIFY_SLIDE = 500;
+        /** The stock notifier's time on screen. (= MS5500) */
+        @ThemeMs public static final int STOCK_NOTIFY_HOLD = 5500;
+        /** A stock page switch. (= MS140) */
+        @ThemeMs public static final int STOCK_PAGE_SWITCH = 140;
     }
 
     /** Focus scales: how much a focused element grows (or a popup starts from). */

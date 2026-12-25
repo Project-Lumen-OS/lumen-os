@@ -60,7 +60,7 @@ public class DialogPanel extends Panel {
         card.setPadding(pad, pad, pad, pad);
         LinearLayout.LayoutParams wrap = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        if (title != null) card.addView(new TextRow(c, title, Text.XGIMI_DIALOG_TITLE, Theme.TEXT), wrap);
+        if (title != null) card.addView(new TextRow(c, title, Text.STOCK_DIALOG_TITLE, Theme.TEXT), wrap);
         if (message != null) card.addView(new TextRow(c, message), wrap);
         View spacer = new View(c);
         card.addView(spacer, new LinearLayout.LayoutParams(1, Theme.px(c, 16)));

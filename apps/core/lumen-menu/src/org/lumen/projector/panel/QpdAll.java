@@ -164,7 +164,7 @@ final class QpdAll extends ViewGroup {
             float dx = px(40) * (panel.isRight() ? -direction : direction);   // a mirrored menu goes deeper to the left
             list.setTranslationX(dx);
             list.setAlpha(0f);
-            list.animate().translationX(0f).alpha(1f).setDuration(Theme.Motion.XGIMI_PAGE_SWITCH)
+            list.animate().translationX(0f).alpha(1f).setDuration(Theme.Motion.STOCK_PAGE_SWITCH)
                     .setInterpolator(Curves.EASE_OUT).start();
         } else {
             list.animate().cancel();
