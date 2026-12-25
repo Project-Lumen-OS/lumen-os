@@ -66,11 +66,8 @@ def partition_info(raw):
 
 
 def sha256_file(p):
-    h = hashlib.sha256()
     with open(p, "rb") as f:
-        for b in iter(lambda: f.read(1 << 22), b""):
-            h.update(b)
-    return h.hexdigest()
+        return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def signature_blob_size(sig_size):

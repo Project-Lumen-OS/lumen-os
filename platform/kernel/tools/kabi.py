@@ -10,7 +10,7 @@ kabi.py mods KERNEL|BOOT KO...      check modules (vermagic + every CRC against 
 kabi.py config KERNEL|BOOT          the embedded config text
 kabi.py diff A B                    byte ranges that differ between two kernels
 """
-import gzip, hashlib, re, struct, sys, zlib
+import gzip, hashlib, re, struct, sys
 
 def kernel_bytes(path):
     d = open(path, 'rb').read()

@@ -40,15 +40,6 @@ def rrect(x0, y0, x1, y1, r):
             f"V{f(y0 + r)} a{f(r)},{f(r)} 0 0,1 {f(r)},{f(-r)} Z")
 
 
-def star(cx, cy, ro, ri, n=5, rot=-90):
-    pts = []
-    for i in range(2 * n):
-        a = math.radians(rot + i * 180 / n)
-        r = ro if i % 2 == 0 else ri
-        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
-    return poly(*pts)
-
-
 def gear(cx, cy, ro, ri, teeth=8):
     pts = []
     step = 360 / teeth

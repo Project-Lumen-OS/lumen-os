@@ -213,11 +213,6 @@ def signer_sha256(apk):
     return hashlib.sha256(signer_cert_der(apk)).hexdigest()
 
 
-def signing_schemes(apk):
-    pairs = _signing_block(apk)
-    return sorted({V2: 'v2', V3: 'v3', V31: 'v3.1'}[p] for p in pairs if p in (V2, V3, V31))
-
-
 # --------------------------------------------------------------------------------------- dex
 def dex_entries(apk):
     out = []

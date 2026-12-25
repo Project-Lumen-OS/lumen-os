@@ -10,7 +10,6 @@
 #     recipes [MODEL...]   MODEL, APP and the file of the recipe, for every recipe in the folders of all models
 #     menu FILE            the finished menu of the model whose own layer is FILE, devices/g0082/menu.json
 #     menus OUT            the finished menu of every model, OUT/<model>/menu.json
-#     class-path           where this program is, for LUMEN_APPS of a test that starts Gradle in a copy of the tree
 # DIR is another checkout, or a part of one. To make a package: ./gradlew app -Papp=APP.
 set -eu
 G=$(cd "$(dirname "$0")/../.." && pwd)
@@ -24,7 +23,6 @@ if [ -z "${LUMEN_APPS:-}" ]; then   # not started by Gradle, which has built the
   fi
   LUMEN_APPS=$(cat "$P")
 fi
-if [ "${1:-}" = class-path ]; then echo "$LUMEN_APPS"; exit 0; fi
 J=java
 if [ -n "${JAVA_HOME:-}" ]; then J=$JAVA_HOME/bin/java; fi
 exec "$J" -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Xshare:auto -cp "$LUMEN_APPS" org.lumen.imageplan.appsource.ScriptsKt "$ROOT" "$@"

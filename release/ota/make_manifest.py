@@ -71,19 +71,12 @@ sys.path.insert(0, HERE)
 import ota_conf  # noqa: E402
 import sign_payload as spl  # noqa: E402
 import verify_manifest as vm  # noqa: E402
+from payload_wire import sha256_file as sha256  # noqa: E402
 
 
 def die(m):
     print("make_manifest: ERROR: " + m, file=sys.stderr)
     sys.exit(1)
-
-
-def sha256(p):
-    h = hashlib.sha256()
-    with open(p, "rb") as f:
-        for b in iter(lambda: f.read(1 << 22), b""):
-            h.update(b)
-    return h.hexdigest()
 
 
 # ------------------------------------------------------------------ one package reader, one signed writer

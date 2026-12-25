@@ -35,10 +35,6 @@ class ApexError(Exception):
     pass
 
 
-def sha256_bytes(b):
-    return hashlib.sha256(b).hexdigest()
-
-
 def sha256_file(p):
     h = hashlib.sha256()
     with open(p, "rb") as f:

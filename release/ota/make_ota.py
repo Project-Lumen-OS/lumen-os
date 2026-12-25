@@ -65,7 +65,6 @@ sig_size (512, RSA-4096). The zip's metadata says pre-device=<wire id>, lumen-ed
 id>; ota.json carries device=<wire id> and variant=public-<wire id>, which the Z9X rules refuse.
 """
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -81,6 +80,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import ota_conf  # noqa: E402
+from payload_wire import sha256_file as sha256  # noqa: E402
 
 MINOR = 9
 ZIP_TIME = (2009, 1, 1, 0, 0, 0)
@@ -120,14 +120,6 @@ def metadata_size(payload):
     if magic != 0x43724155 or ver != 2:
         die(f"{payload}: not a v2 CrAU payload")
     return 24 + manifest_size + sig_size
-
-
-def sha256(p):
-    h = hashlib.sha256()
-    with open(p, "rb") as f:
-        for b in iter(lambda: f.read(1 << 22), b""):
-            h.update(b)
-    return h.hexdigest()
 
 
 # ------------------------------------------------------------------ one payload builder and package writer

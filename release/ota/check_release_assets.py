@@ -169,14 +169,6 @@ def is_ota_zip(p):
     return any(m in names for m in OTA_MARKERS)
 
 
-def sha256_file(p):
-    h = hashlib.sha256()
-    with open(p, "rb") as f:
-        for b in iter(lambda: f.read(1 << 22), b""):
-            h.update(b)
-    return h.hexdigest()
-
-
 def image_edition(img, dump, errs):
     """True when the image is the no-Google edition by its name AND its product build.prop (errors listed)."""
     n = os.path.basename(img)
@@ -529,7 +521,7 @@ def main():
         elif low.endswith(".img"):
             print(f"scan {n} ...", flush=True)
             if scan_image(p, errs, edition=True):
-                clean_imgs.add(sha256_file(p))
+                clean_imgs.add(spl.sha256_file(p))
         elif low.endswith(".zip") and (low.endswith("-ota.zip") or is_ota_zip(p)):
             # an OTA by its name OR by its content (payload.bin / OTA metadata), whatever it is called
             otas.append(p)

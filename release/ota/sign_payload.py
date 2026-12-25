@@ -55,7 +55,7 @@ Z9X_SIG_SIZE = 512
 
 # the protobuf wire reader and the image digest are payload_wire.py (re-exported here: make_manifest.py,
 # tools/release/delta.py read them through this module)
-from payload_wire import (MAGIC, varint, enc_varint, fields, partition_info, sha256_file,  # noqa: E402,F401
+from payload_wire import (MAGIC, enc_varint, fields, partition_info, sha256_file,  # noqa: E402,F401
                           signature_blob_size, read_manifest, top_fields, dynamic_metadata, ota_new_hash)
 
 

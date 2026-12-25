@@ -11,7 +11,7 @@ import org.lumen.imageplan.ProjectorMenu
  * What the tests of the modules and the programs that are scripts ask about the apps, answered by the same code that assembleApps runs. tools/apps/app
  * starts it, and its head has the words.
  */
-internal class Scripts(private val root: Path, private val say: (String) -> Unit) {
+internal class Scripts(root: Path, private val say: (String) -> Unit) {
     private val checkout = Checkout(root, listOf("apps", "devices", "keys/public", "vendors"), listOf("apps/sdk", "apps/third_party"), links = true)
     private val folders = ModelFolders(checkout)
     private val recipes = Recipes(checkout, folders)

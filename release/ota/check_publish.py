@@ -89,10 +89,10 @@ LOCAL_PATTERNS_FILE = os.path.expanduser("~/.config/lumen/personal_patterns")
 
 
 def load_local_patterns(path=LOCAL_PATTERNS_FILE):
-    """([(bytes regex, label)], [(str regex, replacement)], {b"Name <e-mail>"}) of the local list."""
-    personal, scrub, idents = [], [], set()
+    """([(bytes regex, label)], {b"Name <e-mail>"}) of the local list."""
+    personal, idents = [], set()
     if not os.path.exists(path):
-        return personal, scrub, idents
+        return personal, idents
     for n, line in enumerate(open(path, "rb").read().decode("utf-8").splitlines(), 1):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
@@ -103,15 +103,13 @@ def load_local_patterns(path=LOCAL_PATTERNS_FILE):
             _, h, label = (line.split("\t") + ["", ""])[:3]
             PERSONAL_TOKEN_SHA[h.strip().lower()] = label.strip() or "personal token"
             continue
-        rx, _, rep = line.partition("\t")
-        rx = rx.strip()
+        rx = line.partition("\t")[0].strip()
         personal.append((re.compile(rx.encode("utf-8")), f"personal pattern (local list, line {n})"))
-        scrub.append((re.compile(rx), rep.strip() or "<redacted>"))
-    return personal, scrub, idents
+    return personal, idents
 
 
 # the local list alone (check_release_assets.py applies it to every file of a release image too)
-LOCAL_PERSONAL, LOCAL_SCRUB, COMMIT_IDENTITIES = load_local_patterns()
+LOCAL_PERSONAL, COMMIT_IDENTITIES = load_local_patterns()
 PERSONAL += LOCAL_PERSONAL
 # identities a pushed commit may carry besides the local '!commit-identity' ones
 COMMIT_IDENT_OK = re.compile(rb"[^<>\n]*<[^<>@\s]+@users\.noreply\.github\.com>")
@@ -291,11 +289,6 @@ def pushed_objects(root, lines):
             elif kind.get(x[0]) in ("commit", "tag") and x[0] not in commits:
                 commits.append(x[0])
     return out, commits
-
-
-def pushed_blobs(root, lines):
-    """{path@blob: blob sha} of every blob reachable from the pushed commits and not from the remote."""
-    return pushed_objects(root, lines)[0]
 
 
 def check_commit(raw):

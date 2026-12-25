@@ -195,7 +195,6 @@ LABELS = {
     "kd11cn": "JMGO N5S Ultra Max (KD11CN)"
 }
 # END GENERATED
-CODENAMES = {c for m in FAMILIES.values() for c in m.values()}
 PRERELEASE_RE = re.compile(r"-(beta|rc)[0-9]*$")
 KINDS = ("", "trial", "installed")
 SCHEMA_VERSION = 5

@@ -42,20 +42,13 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(G, "too
 import devices  # noqa: E402
 import ota_conf  # noqa: E402  (image_props: dump.erofs, read only)
 import signature  # noqa: E402
+from payload_wire import sha256_file as sha256  # noqa: E402
 
 MAX_MANIFEST = 1 << 20
 
 
 def die(m):
     sys.exit("delta: " + m)
-
-
-def sha256(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for b in iter(lambda: f.read(1 << 20), b""):
-            h.update(b)
-    return h.hexdigest()
 
 
 def family(codename):

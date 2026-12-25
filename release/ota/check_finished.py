@@ -50,6 +50,7 @@ import image_policy  # noqa: E402
 import image_tree  # noqa: E402
 import naming  # noqa: E402
 import ota_conf  # noqa: E402
+from payload_wire import sha256_file  # noqa: E402
 
 devices = ota_conf.devices
 HEX = re.compile(r"[0-9a-f]{64}")
@@ -82,14 +83,6 @@ class Receipt:
 def receipt_of(img):
     p = os.path.join(os.path.dirname(os.path.abspath(img)), "summary.tsv")
     return Receipt(p) if os.path.isfile(p) else None
-
-
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for b in iter(lambda: f.read(1 << 20), b""):
-            h.update(b)
-    return h.hexdigest()
 
 
 # ------------------------------------------------------------------ the certificates of the tree

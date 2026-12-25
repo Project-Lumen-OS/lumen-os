@@ -5,7 +5,6 @@ float reference (BT.2390 EETF, PQ, gamma 2.2) and against real HDR10 frames.
 usage: host_test.py LH_HOST_BIN CLIP HDR_INI OUTDIR [fps]
 Needs numpy + imageio_ffmpeg (LH_PY of run_host.sh). Exit 0 only if every check passes."""
 import json
-import math
 import os
 import subprocess
 import sys

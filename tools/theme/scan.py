@@ -32,8 +32,6 @@ VALUES_LOCALE = re.compile(r"/res/values-[a-z]{2}(-r[A-Z]{2})?(-[a-z]+)?/|/res/v
 # `icon_motion` (a vector icon's own colours and keyframes) are reported by the inventory only
 THEMED = ("color", "alpha", "text_size", "typeface", "radius", "stroke", "spacing", "elevation", "motion", "curve",
           "scale", "window", "dimen")
-# `tracking` (letter spacing, an em fraction of one text role) is reported until TextStyle carries it
-REPORTED = ("size", "tracking", "icon_color", "icon_motion")
 # a parameter annotated with one of these (org.lumen.ui.theme) takes a token: a literal passed there is a raw value
 ANNOTATION_CAT = {"ThemeColor": "color", "ThemeDimen": "dimen", "ThemeAlpha": "alpha", "ThemeWeight": "typeface",
                   "ThemeMs": "motion", "ThemeScale": "scale"}
