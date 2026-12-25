@@ -28,8 +28,8 @@ public final class EdidFlipTest {
         final Map<Integer, Integer> stored = new HashMap<>(Map.of(APPS, ENHANCED, HDMI_1, ENHANCED, HDMI_2, ENHANCED));
         final List<String> writes = new ArrayList<>();
         int source = HDMI_1;
-        /** A write changes nothing, a call does not arrive, the source is not known. */
-        boolean deaf, gone, lost;
+        /** A write changes nothing, a write ends with an error, a call does not arrive, the source is not known. */
+        boolean deaf, broken, gone, lost;
 
         @Override public int signalStatus() { return HdmiLink.STABLE; }
 
@@ -45,6 +45,7 @@ public final class EdidFlipTest {
 
         @Override public boolean setEdidVersion(int v) {
             writes.add(source + "=" + v);
+            if (broken) throw new IllegalStateException("write failed");
             if (!deaf) stored.put(source, v);
             return !deaf;
         }
@@ -82,22 +83,29 @@ public final class EdidFlipTest {
         @Override public void log(String line, boolean problem) {}
     };
 
-    private static final EdidFlip.Log LOG = new EdidFlip.Log() {
-        @Override public void info(String line) {}
+    /** What a problem report shows of it, a warning with an exclamation mark. */
+    private final List<String> log = new ArrayList<>();
+    private final EdidFlip.Log lines = new EdidFlip.Log() {
+        @Override public void info(String line) { log.add(line); }
 
-        @Override public void warn(String line) {}
+        @Override public void warn(String line) { log.add("! " + line); }
     };
 
     private final Vendor v = new Vendor();
     private final Store s = new Store();
     private long paused;
+    /** How many writes there were at each pause. */
+    private final List<Integer> writesAtPause = new ArrayList<>();
     private EdidFlip edid;
 
     @BeforeEach
     void start() {
         InputWindow window = new InputWindow();
         window.install(PROJECTOR);
-        edid = new EdidFlip(window, s, LOG, ms -> paused += ms);
+        edid = new EdidFlip(window, s, lines, ms -> {
+            paused += ms;
+            writesAtPause.add(v.writes.size());
+        });
     }
 
     private boolean flip(int port) { return edid.flip(v, COMPATIBLE, ENHANCED, port); }
@@ -242,5 +250,53 @@ public final class EdidFlipTest {
         }, COMPATIBLE, ENHANCED, HDMI_1)).isFalse();
         assertThat(v.writes).isEmpty();
         assertThat(s.owed).isEmpty();
+    }
+
+    /** The vendor may have taken a write that ended with an error, so the user's version is owed all the same. */
+    @Test
+    void aWriteThatEndsWithAnErrorIsOwedToo() {
+        v.broken = true;
+        assertThat(flip(HDMI_1)).isTrue();
+        assertThat(s.owed).containsExactly(HDMI_1, ENHANCED);
+        v.stored.put(HDMI_1, COMPATIBLE);
+        v.writes.clear();
+        writesAtPause.clear();
+        assertThat(restore()).isFalse();
+        assertThat(v.writes).containsExactly("1=1", "1=1");
+        assertWithMessage("the pause is between the two attempts").that(writesAtPause).containsExactly(1);
+        assertThat(s.owed).containsExactly(HDMI_1, ENHANCED);
+        v.broken = false;
+        assertThat(restore()).isTrue();
+        assertThat(v.stored.get(HDMI_1)).isEqualTo(ENHANCED);
+    }
+
+    @Test
+    void theLastPortIsAskedForItsDebtToo() {
+        s.owed.put(InputWindow.MAX_PORT, ENHANCED);
+        assertThat(edid.owes()).isTrue();
+    }
+
+    /** With these lines a problem report says which input has another version than its user chose, and why. */
+    @Test
+    void theLogSaysWhatHappenedToWhichInput() {
+        flip(HDMI_1);
+        assertThat(log).containsExactly("HDMI 1 relink: EDID 1 -> 0 (true), back in " + HdmiLink.FLIP_HOLD_MS + " ms");
+        log.clear();
+        v.source = APPS;
+        restore();
+        assertThat(log).containsExactly("an EDID version is owed, and no HDMI input is on the window (test)");
+        log.clear();
+        v.source = HDMI_1;
+        v.deaf = true;
+        restore();
+        assertThat(log).containsExactly("! HDMI 1: EDID reads 0 after writing 1 (test, attempt 1)", "! HDMI 1: EDID reads 0 after writing 1 (test, attempt 2)",
+                "! HDMI 1: EDID 1 still owed").inOrder();
+        log.clear();
+        v.deaf = false;
+        restore();
+        assertThat(log).containsExactly("HDMI 1: EDID 1 back (test, was 0)");
+        log.clear();
+        flip(HDMI_2);
+        assertThat(log).containsExactly("! HDMI 2 relink: it is not on the window, nothing written");
     }
 }
