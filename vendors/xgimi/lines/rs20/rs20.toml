@@ -14,6 +14,11 @@ channel = '{id}-nogms {id}-test {id}-beta'
 # the stock phone remote: official packages v1.6.50, v1.6.52 and v1.6.55 (apk sha256 c7749be6, the file of the G0082 v6.15.62)
 phone_remote = '20500320 v2.5.3.20'
 
+[capabilities]
+# the detectors of all nine models leave the light on and ask the stock nativeui for a silhouette (their stock.tsv, eye_detector):
+# the projector app covers the whole picture instead (eye/EyeRequest). Nobody has stood in front of one yet
+eye_card = 'lumen'
+
 [image]
 recipe = 'rs20'
 base = 'arm64'

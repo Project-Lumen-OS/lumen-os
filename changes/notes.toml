@@ -650,9 +650,18 @@ en = "While Lumen OS is being installed, during an auto keystone and in the firs
 ru = "Пока ставится Lumen OS, идёт автотрапеция или первая настройка, пульт больше ничего не открывает поверх экрана. Обновление больше не обрывается из-за того, что проектор выключился вместо сна."
 
 [[note]]
+id = "eye-rs20"
+day = "2026-12-26"
+for = "rs20"
+from = "eye-rs20-1226.md"
+en = "Eye protection now works here: when somebody stands in front of the lens, the whole picture goes black until they have gone. Back or OK brings it back. Nobody has tried it on a projector yet, so still do not look into the lens."
+ru = "«Защита глаз» теперь работает и здесь: когда перед объективом кто-то стоит, всё изображение становится чёрным, пока человек не отойдёт. «Назад» или OK вернут картинку. На проекторе этого ещё никто не проверил, поэтому в объектив по-прежнему не смотрите."
+short = ["Eye protection works, please try it.", "Защита глаз работает, попробуйте."]
+
+[[note]]
 id = "eye-not-yet"
 day = "2026-12-26"
-for = "rs20 t10"
+for = "t10"
 from = "eye-light-1226.md"
 en = "Eye protection is gone from the menu: its switch never worked on this projector. Lumen OS cannot protect the eyes here yet, so do not look into the lens."
 ru = "«Защиты глаз» больше нет в меню: на этом проекторе её переключатель не работал. Lumen OS пока не умеет защищать здесь глаза, поэтому не смотрите в объектив."

@@ -15,6 +15,10 @@ phone_remote = '20500502 v2.5.5.2'
 # are vendors/xgimi/hal-tables/gmpf-hidl-352
 vendor_firmware = 'v1.6.3'
 
+[capabilities]
+# what its detector asks for is not read yet, so its menu has no row of eye protection (menu.json)
+eye_card = 'none'
+
 [catalog]
 restore_file = 'XGIMI_HORSEPOPULAR_XR03B.bin'
 restore_files = 'v1.6.3:2621641520:https://product-library.static.xgimi.com/firmware/release/MTK9681/xuanwu-home-guonei/MTK9681_LIBRA_JY_1.6.3_20261021-142404/XGIMI_HORSEPOPULAR_XR03B.bin'

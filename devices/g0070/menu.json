@@ -2,7 +2,7 @@
   "include": "vendors/xgimi/hal-tables/gmpf-hidl-352/gmpf-hidl-352.menu.json",
   "device": "g0070",
   "model": "G0070",
-  "note": "T10 (G0070, Product_xwgnjy): the RS 20 profile of the Z9X family with what the T10 stock tree settings_tree_product_xwgnjy has differently (devices/g0070/stock.tsv: newsettings 6.03.05.13 of the official v1.6.3 package, diff rows against settings_tree_product_dapeng of the same APK). Picture modes: no Standard and no Office mode (image_mode_standard and image_mode_office_platform_9270 are not in its image_mode_3_state). Rows off where the T10 tree has no node for them and its feature.xml agrees. Eye protection is off with the RS 20 row: which detector the T10 has and what its vendor asks for when somebody is in front of the lens is not read yet (xlab/HumanDetect.ini and feature.xml support_human_detect_source_type of v1.6.3). Stock rows the Z9X app has no code for (lens shift and lens memory, PJLink, the serial port, the gyroscope calibration, high altitude) are not shown (stock.tsv gap rows).",
+  "note": "T10 (G0070, Product_xwgnjy): the RS 20 profile of the Z9X family with what the T10 stock tree settings_tree_product_xwgnjy has differently (devices/g0070/stock.tsv: newsettings 6.03.05.13 of the official v1.6.3 package, diff rows against settings_tree_product_dapeng of the same APK). Picture modes: no Standard and no Office mode (image_mode_standard and image_mode_office_platform_9270 are not in its image_mode_3_state). Rows off where the T10 tree has no node for them and its feature.xml agrees. Stock rows the Z9X app has no code for (lens shift and lens memory, PJLink, the serial port, the gyroscope calibration, high altitude) are not shown (stock.tsv gap rows).",
   "features": {
     "picture.mode": {
       "options": [
@@ -30,6 +30,7 @@
     "keystone.on_move": {}
   },
   "off": {
+    "eye": {"state": "unread", "why": "which detector the T10 has, and so what its vendor asks for when somebody is in front of the lens (xgimiconfig/G0070/xlab/HumanDetect.ini SOURCE_MODE of v1.6.3)"},
     "boost": "the T10 stock has no Boost light level: feature.xml support_brightness_boost=0 and its brightness_adjustment page has no brightness_adjustment_only_boost_back node (the Z9X: 2 and the node)",
     "picture.ultra120": "the T10 tree has no image_mode_prefect_120 node (devices/g0070/stock.tsv diff rows)",
     "keystone.realtime": "the T10 tree has no keystone_non_inductive_real_time node (devices/g0070/stock.tsv diff rows)",

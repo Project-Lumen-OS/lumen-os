@@ -26,7 +26,6 @@ hal_calls = 'LumenProjector:devices/g0082/hal/codes.tsv'
 hal_banned = 'vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv'
 
 [capabilities]
-# an RS 20 Plus asks for the silhouette of the stock nativeui and not for this card (devices/g0063/stock.tsv eye_detector); nobody has
-# read yet what the T10 asks for. The menu of both has no row of eye protection
+# none until somebody has read what the detector of a model asks for (stock.tsv, eye_detector)
 eye_card = 'none'
 edid_bridge = 'no'

@@ -4,7 +4,7 @@ card
   row 1: wide keystone.ak_now | small keystone | small zoom
   row 2: wide picture | small sound | small focus
   row 3: wide input | small bluetooth | small picture.3d|network
-  row 4: wide game | small projection (yields) | small mirroring
+  row 4: wide game | small projection (yields) | small mirroring | small eye
   slider: lamp 1..10, Boost at 11 (hint: paler)
 section keystone  (stock order: settings_tree_product_dapeng projection_screen (G0082 V6.15.62), test/stock/projection_screen.json)
   toggle keystone.realtime
@@ -70,6 +70,8 @@ section game
   toggle game.auto_console
   toggle game.hfr_consoles
   toggle game.input_console
+section eye
+  choice eye [off, on] ordered
 section network
   screen network.wifi
   -- line
@@ -93,6 +95,7 @@ section general
   choice settings.power_key [power_menu, sleep]
   screen settings.sleep_timer
   -- display_menu
+  choice eye [off, on] ordered
   choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
   choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]

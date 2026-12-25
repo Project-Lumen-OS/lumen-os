@@ -56,7 +56,7 @@ devices/g0111  ->  vendors/xgimi/lines/x50-ultra  ->  vendors/xgimi/lines/x50  -
 | key | words | who asks |
 | --- | --- | --- |
 | `hdmi_receiver` | `yes` `no` | `lumen_hdmirx.sh`: the kernel tells the format of the HDMI signal |
-| `eye_card` | `lumen` `vendor` `none` | `nui_fifo.sh`: who draws the card of the eye protection. With `none` the menu has no row `eye` |
+| `eye_card` | `lumen` `vendor` `none` | `nui_fifo.sh`: who covers the picture when somebody is in front of the lens. `lumen` needs the fact `eye_detector` in `stock.tsv` of a new model. With `none` the menu has no row `eye` |
 | `edid_bridge` | `yes` `no` | `lumen_edid.sh`: an HDMI input can offer other sound formats than those of the stock |
 
 ## The menu

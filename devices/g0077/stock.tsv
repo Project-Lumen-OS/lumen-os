@@ -7,6 +7,7 @@ fact	show_name	RS 20 Pro 大师版	system.ini DeviceShowName
 fact	update_bin	XGIMI_HORSEPOPULAR_XR07A.bin	system.ini UpdateBinName (the USB restore file of this code)
 fact	feature_sha256	bce24977f2e955a3c9568ecd5f6bdde57638d127b6077562cebcd16bf3d01215	xgimiconfig/G0077/feature/feature.xml
 fact	tree	settings_tree_product_athenapromaster 810fac87f6c1d63b2e3ba06d578c9c4c68cedcca4e6b0d7e4ed0cfdc486bd650	newsettings release_838 5dd6e461620e8d43 raw resource (the same APK in v1.6.52 and v1.6.55)
+fact	eye_detector	source mode 6: the 8x8 distance sensor and the camera, the light stays on, and the stock nativeui is asked for a silhouette (protectEyesGraphics, focus events 502 and 602)	xgimiconfig/G0077/xlab/HumanDetect.ini of v1.6.52, sha256 9fc81489fcfd1d5b58cdd49e9ab4cfb2a575ac73bf007b178ae1504aa3430b17
 node	picture.mode	ai teleplay movice_v3 gorgeous sport imax_enhanced hdr_vivid prof_color_accuracy office_platform_9270 performance picture_dolby_bright picture_dolby_soft	the image_mode_3_state page of the tree (image_mode_ dropped)
 node	zoom	zoom_and_optical_shift	the zoom page of the tree (Z9X: zoom_and_move)
 feature	dolby_vision_screen_version	2	feature.xml of G0077 (the Z9X G0082 of the same package: -)
