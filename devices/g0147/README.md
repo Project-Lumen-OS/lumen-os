@@ -44,9 +44,7 @@ only (back to stock at the next restart); no install for good, no updater, no ch
 - `menu.json` on the line layer `vendors/xgimi/lines/hb/hb.menu.json`: the mengqinpro tree's rows.
 
 ## Shared rows that name G0147
-- Its image puts its own code (var.ADD_CODE, derive addcodes) on the model lists of two shared image scripts at
-  compose (the sub_file rows of the line recipe; the engine stops the build unless exactly one line changes); the
-  scripts in the tree and every other image stay as they are:
+- Its `[capabilities]` are those of the line, and two shared scripts of the image ask for them:
   - the NUI fifo stub (`vendors/xgimi/image/nui_fifo.sh`): eye protection as on the G0130 (the Projector app draws the
     mask on focusEvent 500). Evidence: xgimiconfig G0147 feature.xml has the G0130 eye-protection keys and values
     (support_eye_protect_brightness_mode true, support_human_detect_mode true, type 1, source type 4,

@@ -86,8 +86,19 @@ faults: the suite asks whether each of them is found.
 
 `:image-plan:checkAll` runs the ones that need an input too, and ends with a line for each that it could not run, with
 the property that would give it the input. One of them is `-PtestLibraries=<directory>` with `junit-4.13.2.jar` and
-`hamcrest-core-1.3.jar` from Maven Central. How to add a suite is in
-[ADDING_A_MODEL.md](../image-plan/ADDING_A_MODEL.md#adding-a-suite).
+`hamcrest-core-1.3.jar` from Maven Central.
+
+### Adding a suite of image-plan
+
+A suite says once, where it is registered, what it is: `packagingCheck` and `adapterCheck` do it by themselves, any other script with
+`suites.add(name, KIND, start classes)` before `gradle/source-checks.gradle.kts` is applied. What `checkAll` asks follows from that, and `suiteBook`, a part of `check`,
+holds the book to the tasks. What a suite reads is declared as inputs of its task and nowhere else: Gradle decides by them when it runs again, and a `SuiteRun` does not even
+see any other file of the module. A suite about packaging is given `teachingRegistry`, or `teachingDirectory` if it goes through the packages of the apps, and reads [the teaching tables](../image-plan/src/test/fixtures/registry/README.md).
+`projectDir` stands for the real tables and belongs to a suite about the models alone. A check that is no suite says why with `suites.apart`. A task counts as a check by its type, by its name or by its main class, if that lies
+among the test sources.
+
+An input from outside gets its line in `IsolatedInputs.kt`, with the form of its value, and is read with `isolated("name")` while the task
+is configured. A task that goes on without it says there what it leaves out then, `isolated("name", without = "...")`, and `checkAll` repeats it. `isolatedReaders` prints who reads which one, and refuses an input that no task of a complete run asks for.
 
 ## Libraries
 

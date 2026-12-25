@@ -1,0 +1,110 @@
+# What a projector is
+
+Every projector has a folder here, with its model code in small letters as its name. Its file `model.toml` is the only description of the model: every table about models in the image build, in the installer, in the
+apps and on the server is made of it. [docs/ADD_A_MODEL.md](../docs/ADD_A_MODEL.md) is the way to a new one.
+
+| in the folder | what |
+| --- | --- |
+| `model.toml` | what the model is, see below |
+| `menu.json` | its layer of the menu, see [the menu](#the-menu) |
+| `image/` | the files that only its image has: the properties of its stock (`<code>_model_prop.txt`), the list of the codec files that its image may take from the projector, and what its recipe names |
+| `certs/` | the public certificates. There is no private key in this repository |
+| `hal/` `signal.tsv` `source.tsv` `sensors.tsv` | tables of its app: picture modes, rows of the original menu, the signal panel, the inputs, the sensors. Most models take those of their family |
+| `app/` | a recipe or an optional part of an app that only this model has |
+| `stock.tsv` `research/` | the evidence: facts of the original firmware, each with the file that it was read from. Never a file of the firmware itself |
+
+`g0118` and `g0148` have no `model.toml` but a `model.conf`: they are sold with the image of `g0130`. `_menu` and `_image` have what is the same for all, and `ALIASES.tsv` the names that folders had before.
+
+## Families
+
+`extends` at the top of `model.toml` names the next wider folder, `vendors/<maker>/<axis>/<family>` with a file `<family>.toml`, and that one can extend another one:
+
+```
+devices/g0111  ->  vendors/xgimi/lines/x50-ultra  ->  vendors/xgimi/lines/x50  ->  vendors/xgimi/platforms/mt9681  ->  vendors/xgimi
+```
+
+* For each key the word of the nearest folder counts. An empty text `''` takes away what a family says, and `without = 'catalog installer ota'` beside `extends` whole tables.
+* A model says only what is different. `guards` names a line that repeats its family, and one that all models of a family have in common.
+* The same goes for files. An app and a recipe take `{device}/signal.tsv` from the nearest folder that has one.
+
+`{code}`, `{name}`, `{id}`, `{slug}` and any other key of `[facts]` stand for the text of the model, `{codename}` for the name of its folder. Another name in braces, like `{version}`, belongs to whoever reads the text.
+
+## model.toml
+
+| table | what it says |
+| --- | --- |
+| `[facts]` | who the model is: `code`, `name` (what users see), `id` (its name in downloads and updates, never changed once it was shipped), `slug` (the short name in tags and files) |
+| `[device]` | the projector: chip, interface to the hardware, file system, slots, stock versions (`vendor_firmware`), the one list of its `apps`. The head of [devices.py](../tools/devices/devices.py) has every key |
+| `[capabilities]` | what a script of the image has to know and cannot see on the projector, see below |
+| `[image]` | what its image is made of: `recipe`, `base`, `uffd`, `projector`, `flags`, `budget` and the words of the recipe, see [FORMAT.md](../image-plan/layer/FORMAT.md#modelstsv) |
+| `[release]` | the decisions of the owner. No family can have it, because nothing follows from a sister |
+| `[build]` | `tag`, what the names of its releases begin with |
+| `[catalog]` `[installer]` `[ota]` | where its builds and updates are. They follow from `[facts]`. Of the model itself is only the way back to the original system: `restore_file`, `restore_files`, `restore_stock`. `layout` in `[installer]` is a word of the family: the rules for its partitions, in `Profile.java` of the installer and in `FwModel.java` |
+| `[cast]` `[wallcolor]` | screen mirroring and the wall colour |
+
+**`[release]`**
+
+| key | what it says |
+| --- | --- |
+| `decision` | `OPEN`, `LIVE_ONLY` (never installed), `OUTSIDE_WAVE` (in no beta), `NEVER_PUBLISHED` or `HOLD` (no image at all) |
+| `install` | `CODE STOCK live`, `dry` or `refuse` for each code and stock version: may it be installed for good? `dry` is for a model that nobody has tried yet: only the check and a dry run. Behind the word stands the reason, and `refuse` needs one. A pair without a line stops the build, and a version that is not named is refused on the projector |
+| `starts` | `CODE STOCK SOURCE` for each stock that Lumen OS Live may start: `catalog SERIAL, VERSION` or `owner DD.MM.YYYY, WHERE IT IS WRITTEN` |
+| `candidates` | `STOCK VERSION DECISION`, a version of a release that may be built. Without it every image is 0.0.0 |
+
+**`[capabilities]`** The image says each word as a property, `ro.lumen.cap.<name>`, and the script asks for it. So no script and no app has a list of models. A new capability is a line in `Capability.kt`, with the script that asks.
+
+| key | words | who asks |
+| --- | --- | --- |
+| `hdmi_receiver` | `yes` `no` | `lumen_hdmirx.sh`: the kernel tells the format of the HDMI signal |
+| `eye_card` | `lumen` `vendor` `none` | `nui_fifo.sh`: who draws the card of the eye protection. With `none` the menu has no row `eye` |
+| `edid_bridge` | `yes` `no` | `lumen_edid.sh`: an HDMI input can offer other sound formats than those of the stock |
+
+## The menu
+
+The menu of a model is made of layers, `devices/_menu/base.menu.json` first, then those of its families, then `menu.json`. Each one names the one below it with `include` and says only what is different.
+
+| key | what it does |
+| --- | --- |
+| `features` | adds a row or replaces it in its place. `after` names the row that a new one stands behind |
+| `off` | takes a row away and says why |
+| `hints` `keys` `game_menu` | merged key by key, `null` takes one away |
+| `sections` | the order of the original menu for the pages keystone and picture |
+| `note` | where the facts were found. It is for the reader and does not get into the app |
+
+The reason in `off` is a text if the projector has no such thing, or has it in another place. If it could have the row, the reason says what is missing:
+
+```json
+"off": {
+  "boost": "feature.xml support_brightness_boost=0",
+  "settings.ui_resolution": {"state": "adapter", "why": "needs an overlay that this recipe does not have"},
+  "projection.mode": {"state": "unread", "why": "its vendor calls are in an app that no report has"}
+}
+```
+
+`adapter` means that code or a look at a unit is missing, `unread` that nobody has read the files of the stock that would say it.
+
+## What each model has
+
+```sh
+./gradlew :image-plan:featureMatrix      # image-plan/build/reports/matrix/features.md and features.tsv
+```
+
+Every row of the menu, every part of the Projector, every app and capability by every model, with the reason where one lacks something and with the stock versions where only some have it. A `?` is a row that the files
+of a model do not mention: a question that nobody has answered yet. Nobody keeps this table, it is read out of the files above.
+
+## What is made of these files
+
+```sh
+./gradlew :image-plan:modelTables -PmodelTablesWrite=true
+```
+
+| table | for |
+| --- | --- |
+| `registry.toml` `revisions.tsv` `layer/models.tsv` `ci/live-starts.tsv` and the Projectors in `apps/packages.tsv`, all in `image-plan` | the build of the images |
+| `InstallModels.java` `FwCodes.java` | the installer and the updates: decisions, partitions |
+| `GmpfModels.java` | the apps for the stable AIDL interface of XGIMI: which hashes a firmware may answer with |
+| `Models.java` `VcontrolModels.java` `cast/models.tsv` `dlp_parts.tsv` | statistics, the phone remote, screen mirroring, the page About |
+| the marked blocks of `lumen_stats.py` and `github_downloads.py` | the server |
+
+They are committed, so a change of a family is read there model by model. Nobody edits them, and `guards` refuses one that says something else. Two files are only made for an image, by `modelFiles`:
+`capabilities_prop.txt` and `otacerts.zip`.

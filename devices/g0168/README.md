@@ -20,7 +20,7 @@ has the G0170 images: boot 647af2bd, vendor cd733f4e, the gmpf
 library hash 09e5998d with the G0170 code table (`devices/g0170/research/aidl_codes_v125.tsv`, 0 rows differ), the
 newsettings APK 6.03.06.03 (497c931f). So this model is the G0170's data with its own identity: the RS30 recipe
 (`image-plan/layer/recipes/rs30.tsv`), the stock kernel of the G0170 dump (`var.DUMP`), the X50 family apps under its own
-recipes, the gmpf hash rule of the G0170 (`GmpfModel.G0168`).
+recipes, the gmpf hash rule of the G0170 (`gmpf_hash`).
 
 ## Its own data
 - Settings tree `settings_tree_product_athena35pro`: the G0170 tree `athena35ultrahl` node for node but four nodes:

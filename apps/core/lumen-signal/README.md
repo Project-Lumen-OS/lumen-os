@@ -135,9 +135,8 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 ### The HDMI receiver report (Z9X, Z9X HB and the X50 family, item `hdmi_format`)
 
 - Source: the MStar receiver's debug node `/proc/utopia_mdb/HDMIRX` (0600 root) prints its info dump into the kernel
-  log. The image's root oneshot `image/lumen_hdmirx.rc` + `.sh` (Z9X, HB and X50 family recipes, models G0082, G0130, G0148, G0111, G0100,
-  G0155, H0062, H0063: the X50 family runs the Z9X's MT5877 platform and its vendor `utpa2k.ko` prints the same dump, the design notes)
-  asks it on request
+  log. The image's root oneshot `image/lumen_hdmirx.rc` + `.sh` (every XGIMI recipe but that of the Play 6; it works on the
+  models with `hdmi_receiver = 'yes'` in their `[capabilities]`: the X50 family runs the Z9X's MT5877 platform and its vendor `utpa2k.ko` prints the same dump) asks it on request
   (`sys.lumen.hdmirx.req` = token): first the stock XGIMI log collector's plain read, only if no dump follows the exact
   bytes `help` (proven live), never any other command (`test/hdmirx_bridge_test.sh`). It keeps only the info lines
   (`/dev/lumen_hdmirx/info.txt`, no EDID, no HDCP) and answers in `sys.lumen.hdmirx.done`. Floor 0.9 s between dumps.

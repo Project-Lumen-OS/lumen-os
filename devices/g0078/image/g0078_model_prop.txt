@@ -1,6 +1,6 @@
 # The model properties the stock XGIMI RS 20 Ultra Master system loads at every boot: the stock /system/bin/init (XGIMI build)
 # reads /vendor/etc/xgimimodelname/<ro.boot.xgimi.modelname>/build.prop, LineageOS init does not. The recipe
-# (devices/_family/rs20/image/steps.tsv) appends these lines to the image's product build.prop.
+# (image-plan/layer/recipes/rs20.tsv) appends these lines to the image's product build.prop.
 # Rule (x50_props.py model_rule): every line of the stock G0078 file except the identity keys, persist.sys.* and
 # the first-start language keys. Stock file: vendor/etc/xgimimodelname/G0078/build.prop of V1.6.52 (official FULL OTA),
 # sha256 39b9ca2ab0aa7b2865cd9f88ea221e90ddad02e8db510a97d85d7dd4558030ec (x50_props.py model checks it on the build host).

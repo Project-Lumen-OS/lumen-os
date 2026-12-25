@@ -174,7 +174,7 @@ the version of a tag with `naming.py --of-tag TAG`, never by cutting the slug of
 
 Where the registry keeps it: `name` (the maker first, no CJK) and `slug` in the table `[facts]` of
 `devices/<code>/model.toml`. The tags, the names of the files and the update channels are made of them by the rules in
-`vendors/xgimi/xgimi.toml`; a model says only what is different ([ADD_A_MODEL.md](../../docs/ADD_A_MODEL.md)). Pages
+`vendors/xgimi/xgimi.toml`; a model says only what is different ([devices/README.md](../../devices/README.md)). Pages
 show a model as `<Name> (<codes>)` (`naming.title`, `naming.brand_label`: the stats server's `labels` the admin
 panel shows). Test: `test/naming_test.py` (class Registry guards all of it).
 

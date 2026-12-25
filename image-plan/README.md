@@ -50,13 +50,14 @@ The compiled code that the Play 6 has beside six packages is made from the packa
 | `restored-bases.tsv` | the decision about the one base whose list of files is lost |
 | `reviews.tsv` | what a person has looked at for each pair of a model and a stock |
 
-Nobody writes `registry.toml`, `revisions.tsv`, `ci/live-starts.tsv`, `layer/models.tsv` and the Projectors in `apps/packages.tsv` by hand. What a model is stands in `devices/<model>/model.toml` and in the files of its families, and
-`./gradlew :image-plan:modelTables -PmodelTablesWrite=true` makes the tables of them (`ModelTree.kt`, `ModelTables.kt`). Without the property the task compares them, as `guards` and `check` do.
 | `published/` | the version codes that went out, and what a release may lack against the one before |
 | `src/main/kotlin/org/lumen/imageplan/Reviewed.kt` | the digests of the reviewed tables. `reviewedReport` writes it |
 
-`matrixCheck` asks everything about them that needs no base: some seconds, a part of `check`. It names each wrong row with its line and the models that take it. [ADDING_A_MODEL.md](ADDING_A_MODEL.md) says what a
-new model needs. The suites about packaging run on [tables of their own](src/test/fixtures/registry/README.md), so a model that is not finished turns only the checks of the models red.
+Nobody writes `registry.toml`, `revisions.tsv`, `ci/live-starts.tsv`, `layer/models.tsv` and the Projectors in `apps/packages.tsv` by hand. What a model is stands in `devices/<model>/model.toml` and in the files of its families ([devices/README.md](../devices/README.md)), and
+`./gradlew :image-plan:modelTables -PmodelTablesWrite=true` makes the tables of them (`ModelTree.kt`, `ModelTables.kt`). Without the property the task compares them, as `guards` and `check` do.
+
+`matrixCheck` asks everything about them that needs no base: some seconds, a part of `check`. It names each wrong row with its line and the models that take it. [docs/ADD_A_MODEL.md](../docs/ADD_A_MODEL.md) says what a
+new model needs, and [the last chapter](#what-a-message-means) what the messages mean. The suites about packaging run on [tables of their own](src/test/fixtures/registry/README.md), so a model that is not finished turns only the checks of the models red.
 
 ## How a review works
 
@@ -160,3 +161,46 @@ from the directory of the same build. That is a `RESTORED_STAGE`, which `restore
 
 `./gradlew :image-plan:baseRecords -PbaseName=arm64 -PbaseBuild=<directory of the build>` makes the records from a finished Android build. It holds every column against a record of the build, and packs the staged tree a
 second time with the tools of that build, because Android keeps no list of owners, labels and capabilities. Only times may differ.
+
+## What a message means
+
+`NEW` is the model that somebody adds.
+
+| message | what it means |
+| --- | --- |
+| `missing or unreviewed snapshot: registry.toml`, `PIN` in `matrixCheck` | the tables are not those in `Reviewed.kt`. Run `reviewedReport` |
+| `controlled inventory differs from reference, now ...` in `verifyTreeControls` | the one digest that `reviewedReport` does not write. Put the one that it says to `tree-controls` in `Reviewed.kt` |
+| `NO_ROW` in `matrixCheck` | the table that it names has no row for this pair. |
+| `registry.toml line N has ..., and the models say ...` in `modelTables` | somebody has changed a `model.toml` or a family and not the tables. Run it with `-PmodelTablesWrite=true` and read what has changed |
+| `[release] install: no line for CODE STOCK` | nobody has decided whether this stock may be installed for good. The line can say `refuse` |
+| `devices/NEW/menu.json shows the row eye, and [capabilities] ...` | the menu offers something that a script of the image refuses. Correct the word in the family, or take the row away with a reason |
+| `SCRIPT does not ask for ro.lumen.cap...` | a capability has no reader any more. Take it out of `Capability.kt` and of the models |
+| `[image] has an unknown key ...`, `[capabilities] ..., which no program asks for` | a key is written wrong, or its reader is gone |
+| `live-starts.tsv has no record that this stock was ever started on a projector ...` in the plan of a beta | the stock has no row there, `starts` in `[release]` of the model |
+| `live-starts.tsv line N: ...` | this row is about a pair that is not declared, about one that the owner holds or never publishes, or about a projector with a single slot, or it is there twice, or its source has neither of the two forms, a day that is none or a version that is none |
+| `CODE` in `matrixCheck` | a package would go out with a lower version code or another name than in the release that `published/codes.tsv` names. Raise its version. See `PublishedCodes.kt` |
+| `no word about the version that LumenX went out with` | a new app needs a row in `published/codes.tsv`, with `-` from the code on. A new model or line needs none |
+| `NO_TABLES NEW` in `matrixCheck` | the model has no rows in `layer/models.tsv`. Run `modelTables` |
+| `ABI` or `KERNEL` in `matrixCheck` | the model stands on a base that does not fit its vendor or its kernel. Give it another `base` in the table `[image]` of its `model.toml` or its family, see [layer/FORMAT.md](layer/FORMAT.md#modelstsv) |
+| `FILE signing.tsv line N: devices/NEW/certs/platform.x509.pem` in `matrixCheck` | the public certificate of the model is not there, or its recipe has no key of its own. `tools/devices/gen_device_keys.sh` makes the key once, on the computer that has the others. A new recipe needs its rows in `layer/signing.tsv` |
+| `UNUSED ... which no model needs` in `matrixCheck` | the code has an editor, a word or an operation that no table uses any more. Take it out of the code too |
+| `DUPLICATE models.tsv NEW word.NAME is that of g0125 too` | two models have the same name, certificate, update channel, property file or image name |
+| `not as in the public image` in `planCases`, `are not the flags of its public image` in `matrixCheck` | `flags` in `[image]` or the switches of the apps are those of no model with the same recipe |
+| `REVIEWED plans/NEW.tsv ...` | the tables give another plan than the reviewed one, or nobody has reviewed one. The message has the first line that differs as both have it. Run `layerReport`, look at the difference and copy the file |
+| `POLICY ...` in `matrixStage`, or a list that `imagePolicyTest` misses | the tree has something that no image may have, and the line says what and where, see [policy/](policy/README.md). A list of the files that the image takes from its projector needs a row in `policy/device_files.tsv` |
+| `questions.tsv line N: the recipe ... has to ask ...`, `asks ..., and questions.tsv does not know it ...` | a recipe has lost a question or has a new one, see [layer/FORMAT.md](layer/FORMAT.md#questionstsv) |
+| `LAYER_RULE` | the directory of a package has another mode, owner or label in the base than every package has it |
+| `ROW` in `matrixCheck` | the row in this line of `revisions.tsv` or `app-operations.tsv` cannot be read, is there twice or does not fit the others. Only the pairs that take it are left out. A build says the same as `revisions.tsv line N: ...` |
+| `there is no package of LumenX for NEW` | the packages were made before the model was there, or only some of them. Run `./gradlew apps` |
+| `X is not the package of apps.tsv`, `X.apk is missing, and apps.tsv has it`, `beside the packages of apps.tsv lies the foreign ...` | the directory with the packages is a mixture of two builds, or somebody has put something into it. Run `./gradlew apps` |
+| `INPUT_UNKNOWN` | a row of a recipe names a file that is not in the checkout, not in `inputs.lock` and not one that the build makes |
+| `EVIDENCE_DOCUMENT` | the records of a base were changed, and its `origin.tsv` names another digest. The message has the right one |
+| `REVIEW` | an image with the version of a release differs from `reviews.tsv`, or has no row there. Run `reviewDraft` to see what stands behind it |
+| `RELEASE` | the version of a release is asked for and something that it needs is not there, see [above](#what-a-release-asks-more) |
+| `... looks like a suite and is not in the book` | a new suite has no place there, see [TESTING.md](../docs/TESTING.md#adding-a-suite-of-image-plan) |
+
+`check` needs no input from outside and starts no program that packs an image. A pull request is asked the same, and beside it `verifyTreeControls`, which has a digest of its own for a new model:
+ask `ciFast` before you send one. Before a merge ask `checkAll`, which names what it could not run, see [TESTING.md](../docs/TESTING.md#the-checks-of-image-plan).
+As long as the model is not finished, only the suites about the models are red: `planRegistry`, `planCases`, `matrixCheck` and the few others that read the real tables. The suites about packaging run on
+[teaching tables](src/test/fixtures/registry/README.md) and need no row for it. One of them that is red has found something else.
+`imageRunTest` runs the whole image workflow with neutral files and belongs to a change of the models too.

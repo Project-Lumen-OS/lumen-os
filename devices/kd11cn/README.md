@@ -1,6 +1,6 @@
 # JMGO KD11CN (N5S Ultra Max): Lumen OS Live test images
 
-The first projector of another vendor (image-plan/ADDING_A_MODEL.md): vendor `vendors/jmgo`
+The first projector of another vendor (docs/ADD_A_MODEL.md tells how a second one is added): vendor `vendors/jmgo`
 (vendor.conf and the dump reader `tools/dump_reader.py`; with one model the vendor's and the family's keys stay in
 `model.toml`), this model
 as data. LUMEN OS LIVE ONLY: betas for a start from memory (`image-plan/registry.toml` says `LIVE_ONLY`), no install, no OTA, no
@@ -37,7 +37,7 @@ remotes (`image/idc`: only the power key wakes the projector). The layouts of XG
   without getDisplayConfigurations. The XGIMI MT9681 firmware on the same UQ1A base links composer3-V2. The Lumen
   SurfaceFlinger (AP2A) asks a version 3 HAL for its modes with getDisplayConfigurations while vrr_config is on:
   NOT_ENOUGH_DATA, an empty mode list, 'Missing HWC primary display', a restart loop with the vendor's purple GOP
-  fill on screen. The model takes `platform/image/composer3_prefreeze_prop.txt` (`var.VPROPF`):
+  fill on screen. The model takes `platform/image/composer3_prefreeze_prop.txt` (`word.VPROPF`):
   `debug.sf.enable_vrr_config=false`, the legacy getDisplayConfigs path of the stock SurfaceFlinger.
 - Not the cause (the stock boot logs them too): the EACCES of `/vendor/project_id/project_id.ini` (0640 root, read by
   HALs running as system) and the `_bDispInited` loop; the vendor services that start on `sys.boot_completed`

@@ -66,7 +66,7 @@ Two more tables in `image-plan` are about what went out:
 | table | what it says |
 |---|---|
 | `ci/stable-admitted.tsv` | the pairs of model and stock that may become stable |
-| `published/codes.tsv` | the version code that each package went out with. A lower one is refused, because Android takes none. After Lumen Store has delivered a package an equal one is refused too, see [ADDING_A_MODEL.md](../image-plan/ADDING_A_MODEL.md) |
+| `published/codes.tsv` | the version code that each package went out with. A lower one is refused, because Android takes none. After Lumen Store has delivered a package an equal one is refused too, see [below](#another-version-of-an-app) |
 
 ## Version codes
 
@@ -75,6 +75,13 @@ An installed system compares numbers, not names. A version `x.y.z` gives
     x*1000000 + y*10000 + z*100 + n        n = 1 to 49 for a beta, 51 to 98 for a release candidate, 99 for the release
 
 So `1.0.10-beta5` is 1001005 and `1.0.10` is 1001099. One version has room for 49 betas, and the build refuses a fiftieth: raise `z` then. Two models differ. The Z9X began with small numbers, and everything up to `1.0.11-beta1` keeps them. The Play 6 has `x*10000 + y*100 + z`, and a beta has the number of its release. `versionCode` in `registry.toml` names the rule of a recipe. Examples are in [version_codes.tsv](../image-plan/contracts/version_codes.tsv), and the test of every program that makes or compares a code reads them.
+
+### Another version of an app
+
+Change the app and its version where they are: in its manifest, in the `version` line of its recipe or in `BUILD_VERSION` beside it. No table has a digest of a source or of a package. `matrixCheck` says whether the version is lower than the one that went out.
+
+`published/codes.tsv` stays as it is until a release has the new version. If Lumen Store delivers the package, its row gets the version, a name such as `lumen-store-100` with the serial of the
+catalog, and the word `store`, and the same commit raises the version in the sources: Android goes on running the copy of the Store until an image brings a higher one.
 
 ## What went out
 

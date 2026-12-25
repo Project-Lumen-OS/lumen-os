@@ -6,7 +6,7 @@
 | `apps/core/` | modules that several apps share, such as `lumen-ui` (look and theme), `lumen-menu`, `lumen-hdmi`, `lumen-signal`. Each has its texts, its resources and its tests beside its code |
 | `apps/overlays/` | resource overlays for Android itself |
 | `vendors/<vendor>/` | everything about the projectors of one manufacturer: `hal` (the ways to talk to the hardware), `lines` and `platforms` (what the models of one family share), `modules`, `remotes`, `kernel`, `image` |
-| `devices/<model>/` | what only this model has: `model.toml`, its menu, its files for the image, its public certificates. A folder has the model code of the manufacturer, `./gradlew models` prints them with their names |
+| `devices/<model>/` | what only this model has: `model.toml`, its menu, its files for the image, its public certificates ([README](../devices/README.md)). A folder has the model code of the manufacturer, `./gradlew models` prints them with their names |
 | `platform/` | files and kernel modules for every image, whoever made the projector |
 | `lineage/` | the Android base: the pinned sources, our patches, the recipes of the bases. In `gmsprops` the Google sign-in helper of the images |
 | `image-plan/` | the build of packages and images: `registry.toml` has the facts of every model in one place, made of the files `model.toml`, `layer/` says what an image has beside its base and its packages, `src/` is the program |
@@ -30,7 +30,7 @@ devices/g0111/model.toml  ->  vendors/xgimi/lines/x50-ultra  ->  vendors/xgimi/l
 
 This is the only description of a model. The tables in `image-plan` about every model, such as `registry.toml` and `layer/models.tsv`, are made of these files by `./gradlew :image-plan:modelTables -PmodelTablesWrite=true` and committed, so that a change of a family is read there model by model. `./gradlew guards` refuses a table that is another one.
 
-Put a file at the highest place where it is true for everybody below. Code never asks for the name of a model. It asks for a property that the data of the model gives. `./gradlew guards` refuses the name of a model in shared code.
+Put a file at the highest place where it is true for everybody below. Code never asks for the name of a model. It asks for a property that the data of the model gives: an app for a row of its menu or a table in its assets, a script of the image for `ro.lumen.cap.*`. [devices/README.md](../devices/README.md) has every file and key of a model, and `./gradlew :image-plan:featureMatrix` shows what each one has.
 
 ## The modules of the Store
 

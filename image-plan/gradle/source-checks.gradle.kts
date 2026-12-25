@@ -19,7 +19,7 @@ tasks.register("suiteBook") {
         faults.set(book.faults())
     }
     doLast {
-        check(faults.get().isEmpty()) { "BLOCKED: the book of the suites does not fit this checkout, see ADDING_A_MODEL.md\n${faults.get().joinToString("\n")}" }
+        check(faults.get().isEmpty()) { "BLOCKED: the book of the suites does not fit this checkout, see docs/TESTING.md\n${faults.get().joinToString("\n")}" }
     }
 }
 // The kept answer of a suite is none for a gate. Whoever asks for gates says so here, and they run in his build, see SuiteRun. The word of

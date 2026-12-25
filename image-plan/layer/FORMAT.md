@@ -3,7 +3,7 @@
 A layer is what an image has beside its base and its packages: files, removals, edits. The logic is in
 `src/packaging/kotlin/org/lumen/imageplan/systemlayer` and exists once. What differs between recipes and models is data and stands here.
 A table names a file by its path in the checkout: `platform/image/lumen_kmod.rc`. Two first directories are none of the checkout. `made/` is what the build makes before
-the image: `made/devices/<model>/image/otacerts.zip` and `made/arm32/<App>.odex` and `.vdex`,
+the image: `made/devices/<model>/image/otacerts.zip` and `capabilities_prop.txt` there, which `modelFiles` makes of the `model.toml` of the model, `made/arm32/<App>.odex` and `.vdex`,
 `made/gmsprops/` with the files of the sign-in helper ([lineage/gmsprops](../../lineage/gmsprops/README.md)),
 and `made/base-fixes/<App>.dex` and `.xml`, the classes and the manifest of a package of the base with its fixes ([tools/base_patch](../../tools/base_patch/README.md)). `inputs/<name>` is a file that Git cannot hold, by its name in `inputs.lock`.
 No table has the digest of a file, so a changed file needs no second change here. The image names the digest of the plan with all of them, in the row `layer`.
@@ -112,7 +112,7 @@ system directory, `.` is this directory. `value` is a text for the row, in `"` i
 | `label` | path label |
 | `file`, `empty` | path mode uid gid label, source for `file`. by = `over` for a file in the place of one from an earlier row |
 | `remove` | path, or source = a list with path `-` (from the root of the partition) or `.` |
-| `append` | path source |
+| `append` | path source, the content of the source behind that of the file |
 | `edit` | by = an editor, the rest as the editor needs it |
 | `check` | the same for an editor that only asks |
 | `present` `absent` `is-directory` | path. `absent` and `no-line` may have `*` in it |
