@@ -364,7 +364,7 @@ final class Sequences {
      * (image_mode_movice_v3), colour accuracy 29, bright 40 (image_mode_light_athena3), performance 5
      * (image_mode_performance, hide_lumens_performance=false). Stock asks first with its plain overheating warning
      * (PictureRepository.choiceImageModeWithWarning: G0155 feature.xml support_brightness_boost=0, so no Boost switch and
-     * no Boost held by the vendor), then sends the same setPictureMode as for any mode (Mt9681Features.confirmFor). Left out
+     * no Boost held by the vendor), then sends the same setPictureMode as for any mode (Mt9681Features.question). Left out
      * as on the X50: HDR Vivid 26 and the two Dolby Vision modes.
      */
     static final int[] RS30_PICTURE_MODES = {10, 9, 2, 1, 29, 40, PERFORMANCE_MODE};

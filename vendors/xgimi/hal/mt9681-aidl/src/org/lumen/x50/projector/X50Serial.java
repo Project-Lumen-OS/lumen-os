@@ -6,21 +6,29 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import org.lumen.menu.Answer;
 import org.lumen.menu.FeatureId;
-import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.FeatureStore;
+import org.lumen.menu.FeatureStore.Origin;
+import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.source.SourceKey;
+
+import java.util.function.Consumer;
 
 /**
  * The Android side of the stock serial port control (X50 Ultra, Ultra Max, TITAN). The vendor console owns the USB to
  * RS-232 adapter (115200 8N1, frames 2A 2A LEN CMD DATA SUM), answers the frames and runs the keys, power, screen and
  * light itself, then posts SystemManager event 29 "CC:V" for what the stock settings app does (SerialPortControlFactory):
  * switch to an HDMI input, show the inputs, set the light level, picture mode or sound mode, reset, reset every picture
- * mode, the HDMI game speed. Here those go through the menu's own writes (setConfirmed, the stock sequences, no
- * question) and the Source key's input change. Listens once the switch is on, as events only come then.
+ * mode, the HDMI game speed. Here those go through the one store of the projector as every other write does, without a
+ * question (nobody answers one at the port), and the Source key's input change. Listens once the switch is on, as events
+ * only come then.
  */
 final class X50Serial {
     private static final String TAG = "LumenSerial";
     private static final long START_MAX_MS = 120_000L, START_POLL_MS = 2_000L;
+    /** A command meets the values of now, not those of a menu that was open an hour ago. */
+    private static final long FRESH_MS = 2_000L;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static Context sApp;
 
@@ -64,7 +72,6 @@ final class X50Serial {
 
     private static void act(SerialCommand c) {
         Context ctx = sApp;
-        ProjectorFeatures f = X50Menu.features(ctx);
         switch (c.action) {
             case SOURCE:
                 if (c.hdmiPort() > 0) SourceKey.openPort(ctx, c.hdmiPort(), "rs232");
@@ -72,41 +79,54 @@ final class X50Serial {
             case INPUT_LIST:
                 SourceKey.press(ctx, "rs232");
                 return;
-            case BRIGHTNESS:
-                write(f, FeatureId.LAMP, Integer.toString(c.light()));
-                return;
-            case PICTURE_MODE: {
-                String token = ModelMenu.of(App.bootModel()).pictureToken(c.value);
-                if (token != null) write(f, FeatureId.PICTURE_MODE, token);
-                return;
-            }
-            case SOUND_MODE: {
-                String token = X50MenuTokens.soundToken(c.value);
-                if (token != null) write(f, FeatureId.SOUND_MODE, token);
-                return;
-            }
-            case RESET_PICTURES:
-                f.runConfirmed(FeatureId.PICTURE_RESET_ALL, r -> X50Menu.refreshIfShowing());
-                return;
-            case SUPER_FRAME:
-                if (!HdmiSource.onHdmi()) return;                 // stock: "currentSource is not HDMI, return"
-                if (c.value == SerialCommand.FRAME_OFF) write(f, FeatureId.GAME_MODE, "off");
-                else if (c.value == SerialCommand.FRAME_BASIC || c.value == SerialCommand.FRAME_TOP) {
-                    write(f, FeatureId.GAME_MODE, "on");
-                    write(f, FeatureId.GAME_SPEED, c.value == SerialCommand.FRAME_TOP ? "top_speed" : "basic");
-                }
-                return;
             case RESET:
                 // stock wipes the projector here (setRestoryFactoryAndClearData). On Lumen a wipe goes through the
                 // vendor recovery and its misc partition, which no Lumen app writes: logged, nothing done (owner call)
                 Log.w(TAG, "factory reset from the port not done on Lumen: " + c);
+                return;
+            default: {
+                FeatureStore store = ProjectorMenu.store(ctx);
+                store.fresh(FRESH_MS, () -> write(store, c, ModelMenu.of(App.bootModel()), HdmiSource.onHdmi(), a -> {
+                    Log.i(TAG, String.valueOf(a));
+                    X50Menu.refreshIfShowing();
+                }));
+            }
+        }
+    }
+
+    /** The commands that change a value of the menu; {@code onHdmi}: an HDMI input is on screen. Main thread. */
+    static void write(FeatureStore store, SerialCommand c, ModelMenu model, boolean onHdmi, Consumer<Answer> cb) {
+        switch (c.action) {
+            case BRIGHTNESS:
+                store.set(FeatureId.LAMP, Integer.toString(c.light()), Origin.SERIAL, cb);
+                return;
+            case PICTURE_MODE:
+                set(store, FeatureId.PICTURE_MODE, model.pictureToken(c.value), cb);
+                return;
+            case SOUND_MODE:
+                set(store, FeatureId.SOUND_MODE, X50MenuTokens.soundToken(c.value), cb);
+                return;
+            case RESET_PICTURES:
+                store.run(FeatureId.PICTURE_RESET_ALL, Origin.SERIAL, cb);
+                return;
+            case SUPER_FRAME:
+                if (!onHdmi) return;                              // stock: "currentSource is not HDMI, return"
+                if (c.value == SerialCommand.FRAME_OFF) store.set(FeatureId.GAME_MODE, "off", Origin.SERIAL, cb);
+                else if (c.value == SerialCommand.FRAME_BASIC || c.value == SerialCommand.FRAME_TOP) {
+                    String speed = c.value == SerialCommand.FRAME_TOP ? X50MenuTokens.SPEED_TOP : X50MenuTokens.SPEED_BASIC;
+                    store.set(FeatureId.GAME_MODE, "on", Origin.SERIAL, a -> {
+                        cb.accept(a);
+                        store.set(FeatureId.GAME_SPEED, speed, Origin.SERIAL, cb);   // the speed belongs to a running game mode
+                    });
+                }
                 return;
             default:
                 Log.i(TAG, "not handled on Lumen: " + c);              // settings sync between projectors
         }
     }
 
-    private static void write(ProjectorFeatures f, FeatureId id, String value) {
-        f.setConfirmed(id, value, r -> X50Menu.refreshIfShowing());
+    /** {@code value} null: a number of the vendor that this model has no option for. */
+    private static void set(FeatureStore store, FeatureId f, String value, Consumer<Answer> cb) {
+        if (value != null) store.set(f, value, Origin.SERIAL, cb);
     }
 }

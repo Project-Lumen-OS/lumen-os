@@ -63,14 +63,6 @@ public final class Mt9681FeaturesTest {
         @Override public void soundFormatSet(String wire) { log.add("format " + wire); format = wire; }
         @Override public void earcChanged(boolean on) { log.add("earc " + on); }
         @Override public void pause(long ms) { }
-        Boolean answer = true;          // null: never answers
-        final List<String> asked = new ArrayList<>();
-        @Override public void confirm(String text, Runnable yes, Runnable no) {
-            asked.add(text);
-            if (answer == null) return;
-            if (answer) yes.run();
-            else no.run();
-        }
         /** later(): kept in order with their delays; the test runs them (tick). */
         final List<Runnable> timers = new ArrayList<>();
         final List<Long> delays = new ArrayList<>();
@@ -487,12 +479,9 @@ public final class Mt9681FeaturesTest {
                 for (String v : values) {
                     driven++;
                     try {
-                        r.host.asked.clear();
                         Result x = r.set(f, v);
                         // the menu side (UI): a row the model does not have never asks the user to confirm
-                        if ((x != null && x.kind == ResultKind.ASK || !r.host.asked.isEmpty()) && !own.features().contains(f)) {
-                            asked.add(f + "=" + v + " " + r.host.asked);
-                        }
+                        if (x != null && x.kind == ResultKind.ASK && !own.features().contains(f)) asked.add(f + "=" + v + " " + x.confirm);
                         if (x != null && x.kind == ResultKind.ASK) r.setConfirmed(f, v);
                     } catch (RuntimeException e) {
                         // as above
@@ -1419,37 +1408,27 @@ public final class Mt9681FeaturesTest {
         ok("RS30 picture soft (X50 only) sends nothing", r.set(FeatureId.PICTURE_MODE, "soft").kind == ResultKind.FAILED
                 && !any(r.hal.log, "setPictureMode"));
         r.hal.picMode = 10;
-        r.host.asked.clear();
-        r.host.answer = false;
         r.clear();
         x = r.set(FeatureId.PICTURE_MODE, "performance");
-        ok("RS30 performance answered no: asked the stock warning, nothing sent, still AI", r.host.asked.equals(List.of("pm_performance_desc"))
+        ok("RS30 performance: the stock warning, on its Switch button, nothing sent, still AI", x.kind == ResultKind.ASK
+                && "pm_performance_desc".equals(x.confirm.message) && x.confirm.okFirst
                 && !any(r.hal.log, "setPictureMode") && "ai".equals(x.after.get(FeatureId.PICTURE_MODE)));
-        r.host.answer = true;
-        r.host.asked.clear();
         r.clear();
-        x = r.set(FeatureId.PICTURE_MODE, "performance");
-        ok("RS30 performance = the stock warning, then setPictureMode(0,5), read back performance", r.host.asked.equals(List.of("pm_performance_desc"))
-                && x.kind == ResultKind.DONE && r.hal.log.contains("setPictureMode(0,5)") && "performance".equals(x.after.get(FeatureId.PICTURE_MODE)));
+        x = r.setConfirmed(FeatureId.PICTURE_MODE, "performance");
+        ok("RS30 performance after yes = setPictureMode(0,5), read back performance",
+                x.kind == ResultKind.DONE && r.hal.log.contains("setPictureMode(0,5)") && "performance".equals(x.after.get(FeatureId.PICTURE_MODE)));
         ok("RS30 performance: only the picture mode is sent (no Boost on this model)", r.hal.log.stream()
                 .filter(l -> l.startsWith("set")).allMatch(l -> l.equals("setPictureMode(0,5)")));
-        r.host.asked.clear();
         r.clear();
         x = r.set(FeatureId.PICTURE_MODE, "performance");
-        ok("RS30 performance while in it: not asked, nothing sent", r.host.asked.isEmpty() && !any(r.hal.log, "setPictureMode")
+        ok("RS30 performance while in it: not asked, nothing sent", x.kind != ResultKind.ASK && !any(r.hal.log, "setPictureMode")
                 && "performance".equals(x.after.get(FeatureId.PICTURE_MODE)));
-        ok("performance warning only when the vendor reports another mode", "pm_performance_desc".equals(
-                Mt9681Features.confirmFor(FeatureId.PICTURE_MODE, "performance", null, null, 10))
-                && Mt9681Features.confirmFor(FeatureId.PICTURE_MODE, "performance", null, null, Sequences.PERFORMANCE_MODE) == null
-                && "pm_performance_desc".equals(Mt9681Features.confirmFor(FeatureId.PICTURE_MODE, "performance", null, null, null))
-                && Mt9681Features.confirmFor(FeatureId.PICTURE_MODE, "bright", null, null, 10) == null);
-        ok("the performance warning has a stock dialog", java.util.Arrays.equals(Menu.question("pm_performance_desc"),
-                new String[] {"pm_performance", "pm_performance_desc", "pm_performance_confirm"}));
-        ok("the performance question opens on OK as on stock, every other one on Cancel", Menu.okFirst("pm_performance_desc")
-                && !Menu.okFirst("eye_off_desc") && !Menu.okFirst("eye_on_desc") && !Menu.okFirst("speed_top_confirm")
-                && !Menu.okFirst("ceiling_desc") && !Menu.okFirst(null));
+        ok("performance warning only when the vendor reports another mode or none",
+                Mt9681Features.question(FeatureId.PICTURE_MODE, "performance", null, null, 10) != null
+                && Mt9681Features.question(FeatureId.PICTURE_MODE, "performance", null, null, Sequences.PERFORMANCE_MODE) == null
+                && Mt9681Features.question(FeatureId.PICTURE_MODE, "performance", null, null, null) != null
+                && Mt9681Features.question(FeatureId.PICTURE_MODE, "bright", null, null, 10) == null);
         u.hal.picMode = 10;
-        u.host.asked.clear();
         u.clear();
         ok("X50 performance (not in its list) sends nothing", u.set(FeatureId.PICTURE_MODE, "performance").kind == ResultKind.FAILED
                 && !any(u.hal.log, "setPictureMode"));
@@ -2009,14 +1988,13 @@ public final class Mt9681FeaturesTest {
         ok("eye off while on: the menu's own question (Result.ask) with the stock texts, nothing sent, the rows keep on",
                 x.kind == ResultKind.ASK && x.confirm != null && "eye_off_title".equals(x.confirm.title)
                         && "eye_off_desc".equals(x.confirm.message) && "eye_off_confirm".equals(x.confirm.ok)
-                        && !any(r.hal.log, "setHumanDetect") && "follow".equals(x.after.get(FeatureId.EYE))
-                        && r.host.asked.isEmpty());
+                        && !any(r.hal.log, "setHumanDetect") && "follow".equals(x.after.get(FeatureId.EYE)));
         r.clear();
         x = r.setConfirmed(FeatureId.EYE, "off");
         ok("eye off after yes = 61(false) + persist.sys.humandetect.enable=false, read back off, published 0, no second question",
                 x.kind == ResultKind.DONE && r.hal.log.contains("setHumanDetectOnOff(false)")
                         && "false".equals(r.props.get(Sequences.EYE_PROP)) && "off".equals(x.after.get(FeatureId.EYE))
-                        && "0".equals(r.props.get(Sequences.EYE_STATE_PROP)) && r.host.asked.isEmpty());
+                        && "0".equals(r.props.get(Sequences.EYE_STATE_PROP)));
         r.clear();
         x = r.set(FeatureId.EYE, "follow");
         ok("eye follow from off: asked eye_on first, nothing sent", x.kind == ResultKind.ASK && "eye_on_title".equals(x.confirm.title)
@@ -2045,13 +2023,10 @@ public final class Mt9681FeaturesTest {
         r.clear();
         x = r.set(FeatureId.EYE, "off");
         ok("the question's own switch read publishes too", x.kind == ResultKind.ASK && "1".equals(r.props.get(Sequences.EYE_STATE_PROP)));
-        ok("the eye question never goes through the host dialog", r.host.asked.isEmpty());
-        ok("confirm before eye off", "eye_off_desc".equals(Mt9681Features.confirmFor(FeatureId.EYE, "off", true, null, null)));
-        ok("confirm before eye on", "eye_on_desc".equals(Mt9681Features.confirmFor(FeatureId.EYE, "follow", false, null, null)));
-        ok("no confirm for a mode change while on", Mt9681Features.confirmFor(FeatureId.EYE, "rest", true, null, null) == null);
-        ok("eye off while off: no question", Mt9681Features.confirmFor(FeatureId.EYE, "off", false, null, null) == null);
-        ok("question texts of the eye", Mt9681Features.question("eye_off_desc").ok.equals("eye_off_confirm")
-                && Mt9681Features.question("eye_on_desc").title.equals("eye_on_title") && Mt9681Features.question("nope") == null);
+        ok("a mode change while on and off while off: no question", Mt9681Features.question(FeatureId.EYE, "rest", true, null, null) == null
+                && Mt9681Features.question(FeatureId.EYE, "off", false, null, null) == null);
+        ok("a switch that could not be read: asked", Mt9681Features.question(FeatureId.EYE, "off", null, null, null) != null
+                && Mt9681Features.question(FeatureId.EYE, "follow", null, null, null) != null);
     }
 
     static void toggles() {
@@ -2212,7 +2187,7 @@ public final class Mt9681FeaturesTest {
         // stock PictureFactory.handleGameModeState: the level radios only while the game mode reads On (isGameMode4)
         r.hdmi.option = 1;
         r.clear();
-        ok("game speed in Auto: refused, no 76", r.set(FeatureId.GAME_SPEED, "top_speed").kind == ResultKind.REFUSED
+        ok("game speed in Auto: refused, no 76", r.setConfirmed(FeatureId.GAME_SPEED, "top_speed").kind == ResultKind.REFUSED
                 && !any(r.hdmi.log, "76("));
         ok("game speed in Auto: no value", !r.read().has(FeatureId.GAME_SPEED));
         r.clear();
@@ -2221,21 +2196,16 @@ public final class Mt9681FeaturesTest {
         r.hdmi.option = 1;
         r.clear();
         Result x = r.set(FeatureId.GAME_SPEED, "top_speed");
-        ok("top speed from option 1 = 76(2) then the corner reset", x.kind == ResultKind.DONE && r.hdmi.log.contains("76(2)")
+        ok("top speed: the stock question, no 76, no reset, the row keeps its value", x.kind == ResultKind.ASK
+                && "speed_top_confirm".equals(x.confirm.message) && !x.confirm.okFirst && "basic".equals(x.after.get(FeatureId.GAME_SPEED))
+                && !any(r.hdmi.log, "76(") && !any(r.hal.log, "correctKeystoneReset"));
+        x = r.setConfirmed(FeatureId.GAME_SPEED, "top_speed");
+        ok("top speed after yes, or from the network, a module and the serial port, from option 1 = 76(2) then the corner reset", x.kind == ResultKind.DONE && r.hdmi.log.contains("76(2)")
                 && r.hal.log.contains("correctKeystoneReset(0)"));
         r.clear();
         ok("basic from option 2 = 76(1), no reset", r.set(FeatureId.GAME_SPEED, "basic").kind == ResultKind.DONE
                 && r.hdmi.log.contains("76(1)") && !any(r.hal.log, "correctKeystoneReset"));
-        ok("confirm before top speed", "speed_top_confirm".equals(Mt9681Features.confirmFor(FeatureId.GAME_SPEED, "top_speed", null, null, null)));
-        r.hdmi.option = 1;
-        r.host.answer = false;
-        r.host.asked.clear();
-        r.clear();
-        r.set(FeatureId.GAME_SPEED, "top_speed");
-        ok("top speed answered no: asked, no 76, no reset", r.host.asked.equals(List.of("speed_top_confirm"))
-                && !any(r.hdmi.log, "76(") && !any(r.hal.log, "correctKeystoneReset"));
-        r.host.answer = true;
-        ok("no confirm for basic", Mt9681Features.confirmFor(FeatureId.GAME_SPEED, "basic", null, null, null) == null);
+        ok("no question before basic", Mt9681Features.question(FeatureId.GAME_SPEED, "basic", null, null, null) == null);
     }
 
     static void projection() {
@@ -2243,18 +2213,14 @@ public final class Mt9681FeaturesTest {
         r.hal.put = Placement.FRONT_DESK;
         r.clear();
         Result x = r.set(FeatureId.PROJECTION_MODE, "ceiling");
-        ok("ceiling from desk = put 1 + push-pull screen off (the confirmed stock path)", x.kind == ResultKind.DONE
-                && r.hal.log.contains("setProjectorPutMode(1)") && r.hal.log.contains("setPushPullScreenOnOff(false)"));
-        r.hal.put = Placement.FRONT_DESK;
-        r.host.answer = false;
-        r.host.asked.clear();
+        ok("ceiling from desk: the stock question, no put", x.kind == ResultKind.ASK && "ceiling_desc".equals(x.confirm.message)
+                && !x.confirm.okFirst && !any(r.hal.log, "setProjectorPutMode"));
         r.clear();
-        r.set(FeatureId.PROJECTION_MODE, "ceiling");
-        ok("ceiling answered no: asked ceiling_desc, no put", r.host.asked.equals(List.of("ceiling_desc")) && !any(r.hal.log, "setProjectorPutMode"));
-        r.host.answer = true;
+        x = r.setConfirmed(FeatureId.PROJECTION_MODE, "ceiling");
+        ok("ceiling after yes = put 1 + push-pull screen off (the confirmed stock path)", x.kind == ResultKind.DONE
+                && r.hal.log.contains("setProjectorPutMode(1)") && r.hal.log.contains("setPushPullScreenOnOff(false)"));
         r.hal.put = 1;
-        ok("confirm before the ceiling from desk", "ceiling_desc".equals(Mt9681Features.confirmFor(FeatureId.PROJECTION_MODE, "ceiling", null, 0, null)));
-        ok("no confirm when already on the ceiling", Mt9681Features.confirmFor(FeatureId.PROJECTION_MODE, "ceiling", null, 1, null) == null);
+        ok("no question when already on the ceiling", Mt9681Features.question(FeatureId.PROJECTION_MODE, "ceiling", null, 1, null) == null);
         r.clear();
         x = r.set(FeatureId.PROJECTION_MODE, "table");
         ok("table = MD 8(false) + put 0", x.kind == ResultKind.DONE && r.hal.log.contains("setProjectorPutMode(0)"));
@@ -2608,15 +2574,6 @@ public final class Mt9681FeaturesTest {
                 && MenuSpec.GAME.equals(Menu.sectionOf(MenuRow.ALLM)) && MenuSpec.GAME.equals(Menu.sectionOf(MenuRow.GAME_SPEED)));
         ok("light row = D's light bar, system rows = All settings, eye = the eye popup", MenuSpec.LAMP.equals(Menu.sectionOf(MenuRow.LIGHT))
                 && MenuSpec.GENERAL.equals(Menu.sectionOf(MenuRow.SLEEP_TIMER)) && MenuSpec.EYE.equals(Menu.sectionOf(MenuRow.EYE)));
-        for (String t : new String[]{"eye_off_desc", "eye_on_desc", "speed_top_confirm", "ceiling_desc"}) {
-            String[] q = Menu.question(t);
-            ok("question " + t + ": title, the same message, OK", q != null && q.length == 3 && t.equals(q[1]));
-        }
-        ok("every adapter question has a stock dialog", Menu.question(Mt9681Features.confirmFor(FeatureId.EYE, "off", true, null, null)) != null
-                && Menu.question(Mt9681Features.confirmFor(FeatureId.EYE, "rest", false, null, null)) != null
-                && Menu.question(Mt9681Features.confirmFor(FeatureId.GAME_SPEED, "top_speed", null, null, null)) != null
-                && Menu.question(Mt9681Features.confirmFor(FeatureId.PROJECTION_MODE, "ceiling", null, 0, null)) != null);
-        ok("an unknown question: none (nothing asked, nothing written)", Menu.question("lens.warp") == null && Menu.question(null) == null);
     }
 
     /**
@@ -2704,13 +2661,6 @@ public final class Mt9681FeaturesTest {
         String owner = new String(Files.readAllBytes(new File(gsi, "apps/LumenProjector/core/src/org/lumen/projector/panel/ProjectorMenu.java").toPath()), StandardCharsets.UTF_8);
         int core = owner.split("GameMenu\\.install\\(", -1).length - 1;
         ok("one GameMenu.install in the app, in the core's ProjectorMenu (" + installs + " host, " + core + " core)", installs == 0 && core == 1);
-        ok("X50Menu: questions inside the menu, no menu = no", xm.contains("if (q == null || m == null || !m.isShowing()) {")
-                && xm.contains("m.confirm(str(q[0]), str(q[1]), str(q[2]), yes);") && xm.contains("no.run();"));
-        ok("X50Menu: an okFirst question is the same confirm page with the focus on OK",
-                xm.contains("if (Menu.okFirst(text) && shown instanceof PagedPanel) {")
-                && xm.contains("m.push(okFirstPage((PagedPanel) shown, str(q[0]), str(q[1]), str(q[2]), yes));")
-                && xm.contains("DialogPanel.confirmPage(app, panel, title, msg, ok, app.getString(R.string.lumen_m_cancel), () -> {")
-                && xm.contains("return p.setInitialFocus(msg != null ? 1 : 0);"));
         String key = new String(Files.readAllBytes(new File(app, "src/org/lumen/x50/projector/KeyReceiver.java").toPath()), StandardCharsets.UTF_8);
         ok("gear: Menu.gear decides", key.contains("GearAction a = Menu.gear(top, front == null ? null : front.getClassName(), c.getPackageName(), longPress);"));
         ok("gear short = the quick menu D", key.contains("X50Menu.gearShort(c);"));

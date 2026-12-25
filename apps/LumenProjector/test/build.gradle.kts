@@ -8,7 +8,8 @@
 //                    picture mode row of the gmpf HIDL family in a game
 //   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
-//                    PanelReceiverTest: where a menu request leads on the MT9681 family
+//                    PanelReceiverTest: where a menu request leads on the MT9681 family; SerialPortTest: what a command of its
+//                    serial port writes
 // The other suites run from core/test and host/activity/test (their run.sh).
 plugins {
     id("lumen.host-test")
@@ -37,7 +38,7 @@ val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.r
 lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory } + core.resolve("src")
     + host.resolve("src") + listOf("mt9681-aidl", "gmpf", "hidl-gmpf").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") },
     "org/lumen/projector/video/VideoCards.java", "org/lumen/projector/video/VideoFormat.java",
-    "org/lumen/projector/panel/PlacementRows.java", "org/lumen/x50/projector/PanelReceiver.java")
+    "org/lumen/projector/panel/PlacementRows.java", "org/lumen/x50/projector/PanelReceiver.java", "org/lumen/x50/projector/X50Serial.java")
 val res = (modules + core + host).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
 lumen.resourceNames("org.lumen.projector", *res)
 lumen.resourceNames("org.lumen.x50.projector", *res)

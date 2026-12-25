@@ -18,10 +18,6 @@ import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.ui.ActivityPanelHost;
 import org.lumen.projector.ui.CoverLayers;
-import org.lumen.projector.ui.DialogPanel;
-import org.lumen.projector.ui.Page;
-import org.lumen.projector.ui.PagedPanel;
-import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.ScreenReturnActivity;
 import org.lumen.ui.TvFocus;
 
@@ -48,20 +44,12 @@ public final class X50Menu {
     /** The menu's HAL thread (Gmpf refuses the main thread); one call at a time, in order. */
     private static final ExecutorService HAL = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-menu-d"));
 
-    private static Mt9681Features sFeatures;
-
     private X50Menu() {}
 
     /** The menu's HAL thread: the app's light (X50LampOff) runs its calls in the same order as the menu's. */
     static Executor halThread() { return HAL; }
 
     static Executor mainThread() { return MAIN::post; }
-
-    /** The menu's adapter (built with the menu): the serial console's writes go through the menu's own rows. */
-    static org.lumen.menu.ProjectorFeatures features(Context c) {
-        get(c);
-        return sFeatures;
-    }
 
     /** Shows a change made outside the menu (the serial console) when the menu is open. */
     static void refreshIfShowing() {
@@ -80,13 +68,9 @@ public final class X50Menu {
     /** Family.menuFeatures: the X50 adapter on the menu's HAL thread with the Android side of this app. */
     public static org.lumen.menu.ProjectorFeatures newFeatures(Context app) {
         Gmpf g = new Gmpf();
-        AndroidSide side = new AndroidSide(app);
-        Mt9681Features f = new Mt9681Features(g, g, g, g, g, g, g, SystemProperties::set, App.bootModel(),
-                SystemProperties.get(HashRule.FIRMWARE_PROP, ""), HAL, MAIN::post, side,
+        return new Mt9681Features(g, g, g, g, g, g, g, SystemProperties::set, App.bootModel(),
+                SystemProperties.get(HashRule.FIRMWARE_PROP, ""), HAL, MAIN::post, new AndroidSide(app),
                 MenuController.profile(app).options(FeatureId.EYE));      // the eye switch or its modes: the menu layer
-        sFeatures = f;
-        Log.i(App.TAG, "quick menu D built (activity host, " + App.bootModel() + ")");
-        return f;
     }
 
     /**
@@ -149,7 +133,7 @@ public final class X50Menu {
         ProjectorMenu.gearLong(c, fallback);
     }
 
-    /** The Android side of Mt9681Features: screens, Android pages, the sound output path, the stock questions. */
+    /** The Android side of Mt9681Features: screens, Android pages, the sound output path. */
     static final class AndroidSide implements Mt9681Features.Host {
         private final Context app;
         /** The menu of a walk that builds its own (test/ui); the app's menu is the core's ProjectorMenu. */
@@ -264,46 +248,8 @@ public final class X50Menu {
             return LensActivity.direct(motor, dir, steps);
         }
 
-        /**
-         * The stock question inside the open menu (the old menu's dialog texts, MenuController.confirm: focus on
-         * Cancel, or on OK where the stock dialog starts there, Menu.okFirst); no open menu = no. Cancel only goes
-         * back: the section page reads its values again when it shows.
-         */
-        @Override public void confirm(String text, Runnable yes, Runnable no) {
-            String[] q = Menu.question(text);
-            MenuController m = menu();
-            if (q == null || m == null || !m.isShowing()) {
-                Log.i(App.TAG, "question " + text + " not asked: nothing written");
-                no.run();
-                return;
-            }
-            Panel shown = m.host().current();
-            if (Menu.okFirst(text) && shown instanceof PagedPanel) {
-                m.push(okFirstPage((PagedPanel) shown, str(q[0]), str(q[1]), str(q[2]), yes));
-                return;
-            }
-            m.confirm(str(q[0]), str(q[1]), str(q[2]), yes);
-        }
-
-        /** The page MenuController.confirm pushes (message, OK, Cancel), with the focus on OK. */
-        private Page okFirstPage(PagedPanel panel, String title, String msg, String ok, Runnable yes) {
-            Page p = DialogPanel.confirmPage(app, panel, title, msg, ok, app.getString(R.string.lumen_m_cancel), () -> {
-                try {
-                    yes.run();
-                } catch (RuntimeException e) {
-                    Log.e(App.TAG, "question " + title + ": OK failed", e);
-                }
-            });
-            return p.setInitialFocus(msg != null ? 1 : 0);
-        }
-
         private MenuController menu() {
             return menu != null ? menu : ProjectorMenu.built();
-        }
-
-        private String str(String name) {
-            int id = app.getResources().getIdentifier(name, "string", app.getPackageName());
-            return id == 0 ? name : app.getString(id);
         }
 
         private boolean start(Intent i) {

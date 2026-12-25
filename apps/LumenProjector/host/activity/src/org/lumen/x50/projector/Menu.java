@@ -394,26 +394,4 @@ final class Menu {
             default: return null;
         }
     }
-
-    /**
-     * The stock question behind an Mt9681Features confirmation text (string resource names): {title, message, OK}; the
-     * other button is "cancel". The same texts as the old menu's dialogs. Null for an unknown text (nothing asked,
-     * nothing written).
-     */
-    static String[] question(String text) {
-        if (text == null) return null;
-        switch (text) {
-            case "eye_off_desc": return new String[] {"eye_off_title", "eye_off_desc", "eye_off_confirm"};
-            case "eye_on_desc": return new String[] {"eye_on_title", "eye_on_desc", "eye_on_confirm"};
-            case "speed_top_confirm": return new String[] {"speed_top", "speed_top_confirm", "speed_switch"};
-            case "ceiling_desc": return new String[] {"ceiling_title", "ceiling_desc", "ceiling_confirm"};
-            case "pm_performance_desc": return new String[] {"pm_performance", "pm_performance_desc", "pm_performance_confirm"};
-            default: return null;
-        }
-    }
-
-    /** True for a question whose stock dialog opens with the focus on its OK button (RS30 Performance: Switch). */
-    static boolean okFirst(String text) {
-        return "pm_performance_desc".equals(text);
-    }
 }

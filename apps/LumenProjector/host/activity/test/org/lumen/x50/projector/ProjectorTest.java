@@ -1066,7 +1066,7 @@ public final class ProjectorTest {
                 && ModelMenu.of("H0061") == ModelMenu.TITAN && ModelMenu.of("h0061") == ModelMenu.X50
                 && ModelMenu.of("H0060") == ModelMenu.X50 && ModelMenu.of("H0064") == ModelMenu.X50);
         ok("TITAN performance is the stock id 5 behind the warning", ModelMenu.TITAN.pictureId("performance") == Sequences.PERFORMANCE_MODE
-                && "pm_performance_desc".equals(Mt9681Features.confirmFor(org.lumen.menu.FeatureId.PICTURE_MODE, "performance", null, null, 29)));
+                && "pm_performance_desc".equals(Mt9681Features.question(org.lumen.menu.FeatureId.PICTURE_MODE, "performance", null, null, 29).message));
         ok("one vendor id, the model's own name: 29 is movie on the TITAN, colour accuracy on the X50",
                 "movie".equals(ModelMenu.TITAN.pictureToken(29)) && "color_accuracy".equals(ModelMenu.X50.pictureToken(29))
                 && "standard".equals(ModelMenu.TITAN.pictureToken(35)) && ModelMenu.X50.pictureToken(35) == null

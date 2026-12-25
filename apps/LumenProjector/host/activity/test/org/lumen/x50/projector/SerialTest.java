@@ -121,9 +121,5 @@ public final class SerialTest {
                 && json.contains("\"19\", \"20\"], \"ordered\": true}"));
         String rs30 = new String(Files.readAllBytes(new File(gsi, "devices/g0155/menu.json").toPath()), StandardCharsets.UTF_8);
         ok("the RS30 profile has no serial page", !rs30.contains("serial."));
-        String serial = new String(Files.readAllBytes(new File(gsi, "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/X50Serial.java").toPath()),
-                StandardCharsets.UTF_8);
-        ok("events only through the menu's own writes and the Source key", serial.contains("setConfirmed(id, value")
-                && serial.contains("SourceKey.openPort(ctx, c.hdmiPort()") && !serial.contains("hal."));
     }
 }

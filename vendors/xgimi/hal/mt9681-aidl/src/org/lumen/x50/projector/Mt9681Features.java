@@ -71,8 +71,9 @@ import static org.lumen.x50.projector.X50MenuTokens.*;
  *   to open.
  * - 3D ({@link X50ThreeD}): the modes of this model's stock tree, the stock refusal list before any mode but Off, the
  *   read-back after the vendor's black frame, and while 3D is on a watch that turns it off once no video plays.
- * - Values whose stock menu asks first (eye protection off, top game speed, ceiling) are named by
- *   {@link #confirmFor}; the menu asks and only then calls {@link #set}.
+ * - Values whose stock menu asks first (eye protection, top game speed, ceiling, the performance picture mode): {@link #set}
+ *   answers with the question ({@link #question}, Result.ask) and sends nothing, {@link #setConfirmed} writes. Whoever has
+ *   no screen for a question (the network, a Store module, the serial port) comes through setConfirmed at once.
  */
 final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live, ProjectorFeatures.LensPositions,
         ProjectorFeatures.LensSteps {
@@ -110,9 +111,6 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
         /** Sleep on the HAL thread (read-back retries). */
         void pause(long ms);
-
-        /** The stock confirmation {@code text} (string resource name, {@link #confirmFor}); yes or no on main. */
-        void confirm(String text, Runnable yes, Runnable no);
 
         /** The HDMI port of the session on screen (1..3, the colour gamut's source), -1 for none. Any thread, no HAL call. */
         default int hdmiPort() { return -1; }
@@ -292,24 +290,34 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         return Collections.unmodifiableSet(s);
     }
 
+    /** The features with a value whose stock menu asks first. */
+    private static final Set<FeatureId> ASKS = Collections.unmodifiableSet(EnumSet.of(FeatureId.EYE, FeatureId.GAME_SPEED,
+            FeatureId.PROJECTION_MODE, FeatureId.PICTURE_MODE));
+
     /**
-     * The stock confirmation a value needs before {@link #set} (a string resource name of this app), or null:
-     * eye protection off (newsettings MoreRepository dialog), top game speed (switchGameModeSpeed dialog: the corners
-     * go back to the full frame), ceiling while not on the ceiling (ProjectionViewModel PROJECTION_SETTINGS_HOIST).
-     * Switching eye protection on: stock asks too (camera notice), same dialog family. The performance picture mode
-     * (RS30): the stock overheating warning, unless the vendor already reports that mode (stock returns before it).
+     * The stock question before a value, or null: eye protection off and on (newsettings MoreRepository dialogs, on with
+     * the camera notice), top game speed (switchGameModeSpeed dialog: the corners go back to the full frame), ceiling
+     * while not on the ceiling (ProjectionViewModel PROJECTION_SETTINGS_HOIST). The performance picture mode (RS30): the
+     * stock overheating warning, which opens on its Switch button, unless the vendor already reports that mode (stock
+     * returns before it). What could not be read (null) is asked.
      */
-    static String confirmFor(FeatureId feature, String value, Boolean eyeOnNow, Integer putNow, Integer pictureNow) {
+    static Confirm question(FeatureId feature, String value, Boolean eyeOnNow, Integer putNow, Integer pictureNow) {
         if (FeatureId.EYE == feature) {
-            if (EYE_OFF.equals(value)) return Boolean.FALSE.equals(eyeOnNow) ? null : "eye_off_desc";
-            return Boolean.TRUE.equals(eyeOnNow) ? null : "eye_on_desc";
+            if (EYE_OFF.equals(value)) {
+                return Boolean.FALSE.equals(eyeOnNow) ? null : new Confirm("eye_off_title", "eye_off_desc", "eye_off_confirm");
+            }
+            return Boolean.TRUE.equals(eyeOnNow) ? null : new Confirm("eye_on_title", "eye_on_desc", "eye_on_confirm");
         }
-        if (FeatureId.GAME_SPEED == feature && SPEED_TOP.equals(value)) return "speed_top_confirm";
+        if (FeatureId.GAME_SPEED == feature && SPEED_TOP.equals(value)) {
+            return new Confirm("speed_top", "speed_top_confirm", "speed_switch");
+        }
         if (FeatureId.PICTURE_MODE == feature && PM_PERFORMANCE.equals(value)) {
-            return pictureNow != null && pictureNow == Sequences.PERFORMANCE_MODE ? null : "pm_performance_desc";
+            return pictureNow != null && pictureNow == Sequences.PERFORMANCE_MODE ? null
+                    : new Confirm("pm_performance", "pm_performance_desc", "pm_performance_confirm", true);
         }
         if (FeatureId.PROJECTION_MODE == feature && Placement.CEILING.token.equals(value)) {
-            return putNow != null && !Sequences.ceilingNeedsConfirm(putNow) ? null : "ceiling_desc";
+            return putNow != null && !Sequences.ceilingNeedsConfirm(putNow) ? null
+                    : new Confirm("ceiling_title", "ceiling_desc", "ceiling_confirm");
         }
         return null;
     }
@@ -632,47 +640,40 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         }
     }
 
+    /**
+     * The stock menu asks before some values: what the question depends on is read, then it goes back as the menu's own
+     * question. The rows keep the device's value while it is open, Cancel or BACK sends nothing, yes comes back through
+     * {@link #setConfirmed}. A row this model does not have reads nothing.
+     */
     @Override public void set(FeatureId feature, String value, Consumer<Result> cb) {
-        if (FeatureId.SOUND_OUTPUT == feature || FeatureId.SOUND_FORMAT == feature) {
-            main.execute(() -> cb.accept(setHost(feature, value)));
+        if (!ASKS.contains(feature) || !features.contains(feature)) {
+            setConfirmed(feature, value, cb);
             return;
         }
-        if (FeatureId.EYE == feature) {
-            // the stock question (newsettings MoreRepository dialogs) as the menu's own question (Result.ask): the rows
-            // and the tile keep the device's value while it is open, Cancel or BACK sends nothing and leaves them as
-            // they are, yes comes back through setConfirmed
-            onHal(cb, () -> {
-                String ask = confirmFor(feature, value, eye.switchNow(), null, null);
-                return ask == null ? setNow(feature, value) : Result.ask(question(ask), readNow());
-            });
-            return;
+        onHal(cb, () -> {
+            Confirm ask = questionNow(feature, value);
+            return ask == null ? setNow(feature, value) : Result.ask(ask, readNow());
+        });
+    }
+
+    /** {@link #question} with what it depends on read now (HAL thread). */
+    private Confirm questionNow(FeatureId feature, String value) {
+        Boolean eyeOn = FeatureId.EYE == feature ? eye.switchNow() : null;
+        Integer put = null, picture = null;
+        try {
+            if (FeatureId.PROJECTION_MODE == feature) put = hal.putMode();
+            if (FeatureId.PICTURE_MODE == feature && PM_PERFORMANCE.equals(value)) picture = hal.pictureMode();
+        } catch (Exception e) {
+            // not read: asked
         }
-        if (ProjectorFeatures.offers(features, feature) && (FeatureId.GAME_SPEED == feature || FeatureId.PROJECTION_MODE == feature
-                || FeatureId.PICTURE_MODE == feature && PM_PERFORMANCE.equals(value))) {
-            // the stock menu asks first: read what the question depends on, ask, then write (no answer = nothing sent;
-            // a row this model does not have reads nothing either: setNow refuses it)
-            halThread.execute(() -> {
-                String text;
-                try {
-                    Integer put = FeatureId.PROJECTION_MODE == feature ? hal.putMode() : null;
-                    Integer picture = FeatureId.PICTURE_MODE == feature ? hal.pictureMode() : null;
-                    text = confirmFor(feature, value, null, put, picture);
-                } catch (Exception e) {
-                    text = confirmFor(feature, value, null, null, null);
-                }
-                final String ask = text;
-                main.execute(() -> {
-                    if (ask == null) onHal(cb, () -> setNow(feature, value));
-                    else host.confirm(ask, () -> onHal(cb, () -> setNow(feature, value)), () -> onHal(cb, () -> Result.done(readNow())));
-                });
-            });
-            return;
-        }
-        if (FeatureId.PICTURE_3D == feature) {
-            set3d(value, cb);
-            return;
-        }
-        onHal(cb, () -> setNow(feature, value));
+        return question(feature, value, eyeOn, put, picture);
+    }
+
+    /** The write itself, without a question: after the user's yes, or for a caller that has nobody to ask. */
+    @Override public void setConfirmed(FeatureId feature, String value, Consumer<Result> cb) {
+        if (FeatureId.SOUND_OUTPUT == feature || FeatureId.SOUND_FORMAT == feature) main.execute(() -> cb.accept(setHost(feature, value)));
+        else if (FeatureId.PICTURE_3D == feature) set3d(value, cb);
+        else onHal(cb, () -> setNow(feature, value));
     }
 
     /**
@@ -744,18 +745,6 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
             return;
         }
         onHal(cb, () -> runNow(action));
-    }
-
-    /** Eye protection after a yes to its question (Result.ask): the stock sequence at once, no second question. */
-    @Override public void setConfirmed(FeatureId feature, String value, Consumer<Result> cb) {
-        if (FeatureId.EYE == feature) onHal(cb, () -> setNow(feature, value));
-        else set(feature, value, cb);
-    }
-
-    /** The question of a confirmFor text: its title, message and OK button (string names of this app, Menu.question). */
-    static Confirm question(String text) {
-        String[] q = Menu.question(text);
-        return q == null ? null : new Confirm(q[0], q[1], q[2]);
     }
 
     /** Stock PICTURE_IMAGE_MODE_RESET_ALL asks first (resetAllImageMode3Setting); this picture mode's reset does not. */
