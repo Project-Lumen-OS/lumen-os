@@ -40,6 +40,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
 
         fun files(): Map<String, Taken> {
             for (part in recipe.parts) tried(part.at) { take(part) }
+            gameMenu()
             for (line in recipe.drops) drop(line)
             val patched = recipe.patches.mapNotNull { line -> tried(line.at) { patch(line) } }.toSet()
             val top = recipe.top?.let { line -> tried(line.at) { top(line, patched) } }.orEmpty()
@@ -86,6 +87,15 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
                     give(part.at, part.to, Taken(part.from) { made.encodeToByteArray() })
                 }
             }
+        }
+
+        /** The game menu is a module with 4.5 MB of pictures. An app has it if the menu of its model shows it, and only then. */
+        private fun gameMenu() {
+            val module = recipe.parts.filterIsInstance<Part.Module>().firstOrNull { it.from.substringAfterLast('/') == GAME_MENU }
+            val menu = recipe.parts.filterIsInstance<Part.Menu>().firstOrNull()
+            val shown = if (menu == null) false else ProjectorMenu.hasGameMenu((given[menu.to] ?: return).bytes)
+            if (menu != null && shown && module == null) problems += "${menu.at}: ${menu.from} has a game menu, and the recipe does not name the module $GAME_MENU"
+            if (module != null && !shown) problems += "${module.at}: the module $GAME_MENU is for a model whose menu has a game menu"
         }
 
         /** The files of a folder, or those of its list, by their names in the app. */
@@ -178,6 +188,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
     private companion object {
         /** The one generator: the class Target of the updater, out of the data of a model. */
         const val UPDATER_TARGET = "updater-target"
+        const val GAME_MENU = "lumen-gamemenu"
         const val MANIFEST = "AndroidManifest.xml"
         val permission = Regex("<uses-permission\\s[^>]*android:name=\"android\\.permission\\.([A-Z0-9_]+)\"")
         /** What a package is made of. Any other file of a layer is for people or for tests. */

@@ -63,6 +63,7 @@ Each message names the file and the line. Everything that is wrong in one app is
 * A patch that does not fit any more, because the shared file has changed. Look at the change, then make the diff again.
 * A file of a module that somebody drops, patches away or stands in front of. A module is taken as a whole.
 * A layer of a menu that repeats what it inherits, or two layers that say the same.
+* A menu with a game menu in an app without the module `lumen-gamemenu`, and that module in an app whose menu has none.
 
 ## To do
 

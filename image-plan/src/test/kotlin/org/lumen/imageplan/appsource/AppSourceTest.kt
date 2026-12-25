@@ -232,6 +232,15 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         )) check(made == listOf(problem)) { "expected $problem, got $made" }
         refused("$AT: devices/n1/menu.json is one layer of a menu. Take it with the word menu") { small("file {device}/menu.json assets/m.json\n", "devices/n1/menu.json" to "{}", model = "n1") }
     },
+    "game menu" to {
+        val module = arrayOf("apps/core/lumen-gamemenu/module.conf" to "name=lumen-gamemenu\npackage=org.lumen.g\n", "apps/core/lumen-gamemenu/assets/g/pad.webp" to "p")
+        fun app(lines: String, on: Boolean) = small(lines, *module, "devices/n1/menu.json" to """{"game_menu": {"enabled": $on}}""", model = "n1")
+        val menu = "menu {device}/menu.json assets/m.json\n"
+        check("assets/g/pad.webp" in app("${menu}module lumen-gamemenu\n", true).names && "assets/g/pad.webp" !in app(menu, false).names)
+        refused("$AT: devices/n1/menu.json has a game menu, and the recipe does not name the module lumen-gamemenu") { app(menu, true) }
+        refused("$RECIPE:4: the module lumen-gamemenu is for a model whose menu has a game menu") { app("${menu}module lumen-gamemenu\n", false) }
+        refused("$AT: the module lumen-gamemenu is for a model whose menu has a game menu") { app("module lumen-gamemenu\n", true) }
+    },
     "merged menu" to { mergedMenu() },
     "refused menu" to { refusedMenus() },
     // The version of the manifest counts, then the one of the recipe, and without both it is version 1.

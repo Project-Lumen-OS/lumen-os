@@ -47,6 +47,9 @@ internal object ProjectorMenu {
     /** The text of the profile whose own layer has this [name]. [read] gives the files by their names. */
     fun text(name: String, read: (String) -> ByteArray): String = dumps(merge(chain(name, read)))
 
+    /** Whether the finished [profile] has the game menu. */
+    fun hasGameMenu(profile: ByteArray): Boolean = ((Json.parse(profile) as? Json.Table)?.of?.get(GAME) as? Json.Table)?.of?.get("enabled") == Json.Word("true")
+
     private fun chain(name: String, read: (String) -> ByteArray): List<Layer> {
         val chain = mutableListOf<Layer>()
         var next: String? = name
