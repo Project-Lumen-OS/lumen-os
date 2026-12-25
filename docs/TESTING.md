@@ -66,7 +66,7 @@ program that makes the packages.
 `tools/suites.tsv` has one row for each of them: its name, its kind, what it needs, and the command. Each is a task:
 
 ```sh
-./gradlew suite-projector-core-afcard  # one suite
+./gradlew suite-hal-gmpf-lamp          # one suite
 ./gradlew mutantSuites                 # those that break the code on purpose and ask whether the tests see it
 ./gradlew simulations                  # whole installations and updates on made-up partitions
 ```

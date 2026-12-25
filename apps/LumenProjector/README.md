@@ -5,7 +5,7 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 | folder | what |
 | --- | --- |
 | `core` | what every projector app does, whoever made the projector: the process and its boot, the keys of the remote, the door to the menu, overlay windows and cards, recent apps, the choice of the home screen, memory |
-| `parts/<part>` | what only some of them do, and more than one adapter serves. Each folder is one part with its classes, texts, manifest entries and tests, and a recipe takes it with `feature <part>` |
+| `parts/<part>` | what only some of them do, and more than one adapter serves. Each folder is one part with its classes, texts and manifest entries, and a recipe takes it with `feature <part>` |
 | `app.modules` | what every recipe includes: `core`, the door to `parts`, and the shared modules of `apps/core` |
 | `AndroidManifest.xml` | what belongs to the app `org.lumen.projector` itself. The Z9X HB and the KD11CN patch it, the Play 6 and the MT9681 have their own. Every module, part and adapter brings its components and permissions in `manifest/<name>.xml` |
 | `vendors/<maker>/hal/<interface>` | everything that one interface to the hardware has alone: the clients with their codes, the rows of the menu, its own screens and texts |
@@ -48,4 +48,4 @@ adapter answers one interface after the other, and each answer is one more word 
 
 A part that only one adapter serves stays in the folder of that adapter. It moves here on the day a second one does.
 
-`./gradlew :LumenProjector:check` has the tests of core and parts over every adapter. Tests that are scripts lie in `parts/<part>/test`.
+`./gradlew :LumenProjector:check` has the tests of core and parts (`test`), and each adapter has its own beside it.
