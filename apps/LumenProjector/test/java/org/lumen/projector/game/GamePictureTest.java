@@ -253,33 +253,24 @@ public final class GamePictureTest {
         GamePicture.Get broken = () -> { throw new IllegalStateException("78 refused"); };
         // nothing kept and the style leads before it is there
         GamePicture.installOwn(null);
-        GamePicture.sendStyleWith(null);
         assertWithMessage("no store: not kept, the style leads")
                 .that(!GamePicture.ownKept() && GamePicture.styleMay(1, broken)).isTrue();
         GamePicture.edited(1, SDR, false);
         assertWithMessage("no store: a write keeps nothing").that(GamePicture.styleMay(1, sdr)).isTrue();
-        assertWithMessage("no sender: a reset in game mode sends nothing")
-                .that(!GamePicture.resetInGame(1, SDR)).isTrue();
         Mem app = new Mem();
         GamePicture.installOwn(app);
         try {
             GamePicture.edited(1, SDR, false);
             assertWithMessage("the app's store keeps the user's lead")
                     .that(GamePicture.ownKept() && !GamePicture.styleMay(1, sdr)).isTrue();
-            int[] sent = {0, 0};
-            GamePicture.sendStyleWith(port -> { sent[0]++; sent[1] = port; });
-            assertWithMessage("a reset in game mode gives the lead back and sends the style on its port")
-                    .that(GamePicture.resetInGame(1, SDR) && sent[0] == 1 && sent[1] == 1 && GamePicture.styleMay(1, sdr))
-                    .isTrue();
-            assertWithMessage("a reset without an HDMI port sends nothing")
-                    .that(!GamePicture.resetInGame(0, SDR) && sent[0] == 1).isTrue();
+            GamePicture.edited(1, SDR, true);
+            assertWithMessage("a reset gives the lead back").that(GamePicture.styleMay(1, sdr)).isTrue();
             GamePicture.edited(2, HDR10, false);
             GamePicture.styled(2);
             assertWithMessage("the app's store: a style picked leads again")
                     .that(GamePicture.styleMay(2, hdr10)).isTrue();
         } finally {
             GamePicture.installOwn(null);
-            GamePicture.sendStyleWith(null);
         }
     }
 }

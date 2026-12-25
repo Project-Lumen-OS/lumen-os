@@ -4,8 +4,6 @@ package org.lumen.x50.projector;
 import android.content.Context;
 
 import org.lumen.hdmi.SwitchBlank;
-import org.lumen.menu.FeatureId;
-import org.lumen.menu.FeatureStore;
 import org.lumen.projector.game.GameItem;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.panel.GameMenuIo;
@@ -15,11 +13,12 @@ import org.lumen.projector.panel.ProjectorMenu;
 public final class X50GameMenu implements GameMenuIo.Unit {
     /** The stock feature.xml key of the rule "VRR only at top speed" (xhplayer Feature, the vendor's game mode). */
     static final String VRR_TOP_SPEED = "support_vrr_only_at_top_speed";
-    private final Context app;
+    private X50GameMenu() {}
 
-    private X50GameMenu(Context app) { this.app = app; }
-
-    public static GameMenuIo io(Context c) { return new GameMenuIo(X50Game.writes(), new X50GameMenu(c.getApplicationContext())); }
+    public static GameMenuIo io(Context c) {
+        final Context app = c.getApplicationContext();
+        return new GameMenuIo(X50Game.writes(app), new X50GameMenu(), () -> ProjectorMenu.store(app));
+    }
 
     /**
      * The key of the boot model's own feature.xml, which the stock reads at run time too (absent: false). The stock files differ by
@@ -29,19 +28,13 @@ public final class X50GameMenu implements GameMenuIo.Unit {
 
     static Boolean vrrTopSpeed(String xml) { return xml == null ? null : SwitchBlank.featureOn(xml, VRR_TOP_SPEED, false); }
 
-    /** What is a row of the menu too is told to everybody who reads that row. */
-    @Override public void chosen(GameItem i, int value) {
+    @Override public String option(GameItem i, int value) {
         switch (i) {
-            case SPEED: tell(FeatureId.GAME_SPEED, GameState.topSpeed(value) ? X50MenuTokens.SPEED_TOP : X50MenuTokens.SPEED_BASIC); break;
-            case ASPECT: tell(FeatureId.PICTURE_ASPECT, X50HdmiRows.aspectToken(value)); break;
-            case SUPER_RESOLUTION: tell(FeatureId.PICTURE_SUPER_RES, value == 1 ? "on" : "off"); break;
-            case COLOR_SPACE: tell(FeatureId.PICTURE_GAMUT, PictureSequences.token(PictureSequences.GAMUT_TOKENS, PictureSequences.GAMUT_VALUES, value)); break;
-            default: break;
+            case SPEED: return GameState.topSpeed(value) ? X50MenuTokens.SPEED_TOP : X50MenuTokens.SPEED_BASIC;
+            case ASPECT: return X50HdmiRows.aspectToken(value);
+            case SUPER_RESOLUTION: return value == 1 ? "on" : "off";
+            case COLOR_SPACE: return PictureSequences.token(PictureSequences.GAMUT_TOKENS, PictureSequences.GAMUT_VALUES, value);
+            default: return null;
         }
-    }
-
-    private void tell(FeatureId f, String value) {
-        FeatureStore store = ProjectorMenu.store(app);
-        if (value != null && store.offers(f, FeatureStore.Origin.GAME_MENU)) store.wrote(f, value, FeatureStore.Origin.GAME_MENU);
     }
 }

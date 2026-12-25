@@ -132,7 +132,7 @@ final class X50Menu {
             return port == InputWindow.NONE ? -1 : port;
         }
 
-        @Override public GameWrites game() { return X50Game.writes(); }
+        @Override public GameWrites game() { return X50Game.writes(app); }
 
         @Override public Set<Integer> userModes() { return CustomPictures.ids(app); }
 

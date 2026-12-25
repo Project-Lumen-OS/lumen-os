@@ -72,11 +72,13 @@ public final class GameWrites {
 
     private final GameLane lane;
     private final GameSteps steps;
+    private final GameStyles styles;
     private final Map<GameItem, Gate> gates = new EnumMap<>(GameItem.class);
 
-    public GameWrites(GameLane lane, GameSteps steps) {
+    public GameWrites(GameLane lane, GameSteps steps, GameStyles styles) {
         this.lane = lane;
         this.steps = steps;
+        this.styles = styles;
     }
 
     public GameLane lane() { return lane; }
@@ -114,7 +116,7 @@ public final class GameWrites {
                 if (steps.resends && level) step("after the game speed", AFTER_SPEED_MS, (h3, b) -> { }, h3 -> {
                     source(h3, src);
                     Line last = (h4, line) -> { if (corner && h4 != null) cornerOrLog(h4); };
-                    if (Boolean.TRUE.equals(ask(() -> runs(h3)))) resend(h3, src, false, last);
+                    if (Boolean.TRUE.equals(ask(() -> runs(h3)))) resend(h3, src, last);
                     else last.line(h3, "no game");
                 });
             });
@@ -209,7 +211,10 @@ public final class GameWrites {
 
     /** The user's own pick, read back. */
     private void picked(GameHal h, GameItem i, int value, int src) {
-        if (i == GameItem.PICTURE) GamePicture.styled(src);
+        if (i == GameItem.PICTURE) {
+            GamePicture.styled(src);
+            keep(h, value, src);
+        }
         if (i != GameItem.HDR) return;
         try {
             GameHdr.chose(runs(h), h.hdrType(), value);
@@ -336,23 +341,37 @@ public final class GameWrites {
     }
 
     /**
-     * Stock afterGameModeApi: VRR and the style of the game picture sent again as their getters read. {@code always}: the style goes
-     * out over the user's own values of the game picture too ({@link GamePicture}).
+     * Stock afterGameModeApi: VRR and the style of the game picture sent again as their getters read, the style only where the user's own values
+     * of the game picture do not lead ({@link GamePicture}).
      */
-    private void resend(GameHal h, int src, boolean always, Line then) {
+    private void resend(GameHal h, int src, Line then) {
         again(h, GameItem.VRR, x -> x.vrr(src), src, (h2, vrr) -> {
             if (h2 == null) { then.line(null, "the HAL went away"); return; }
             String sent = vrr == NONE ? "sent" : "sent vrr";
-            if (!always && !GamePicture.styleMay(src, h2::hdrType)) {
-                contrastAgain(h2);
-                then.line(h2, sent + " (the user's own values of the game picture lead, no pic)");
+            if (GamePicture.styleMay(src, h2::hdrType)) {
+                style(h2, src, sent, then);
                 return;
             }
-            again(h2, GameItem.PICTURE, x -> x.gamePicture(src), src, (h3, pic) -> {
-                if (h3 != null) contrastAgain(h3);
-                then.line(h3, pic == NONE ? sent : sent + " pic");
-            });
+            contrastAgain(h2);
+            then.line(h2, sent + " (the user's own values of the game picture lead, no pic)");
         });
+    }
+
+    /** The style of the game picture on HDMI {@code src} as its getter reads, with what belongs to it. {@code sent}: the line so far. */
+    private void style(GameHal h, int src, String sent, Line then) {
+        again(h, GameItem.PICTURE, x -> x.gamePicture(src), src, (h2, pic) -> {
+            if (h2 != null) {
+                contrastAgain(h2);
+                if (pic != NONE && steps.reads(GameItem.PICTURE, pic)) keep(h2, GameSteps.plain(GameItem.PICTURE, pic), src);
+            }
+            then.line(h2, pic == NONE ? sent : sent + " pic");
+        });
+    }
+
+    /** What the style on HDMI {@code src} puts on the screen ({@link GameStyles#values}), null when it is not known. */
+    int[] styleValues(GameHal h, int src) {
+        int style = style(h, src);
+        return style == NONE ? null : styles.values(style, src);
     }
 
     /** {@code then} gets {@link #NONE} when nothing was sent. */
@@ -368,13 +387,28 @@ public final class GameWrites {
         }
     }
 
+    /** The values of {@code style}, which is on the screen of HDMI {@code src} now, become those of the rows ({@link GameStyles}). */
+    private void keep(GameHal h, int style, int src) {
+        int n;
+        try {
+            n = GameStyles.keep(styles.values(style, src), h.picture());
+        } catch (Exception e) {
+            lane.log("the values of the style: " + e);
+            return;
+        }
+        if (n == 0) return;
+        lane.log(n + " values of the picture settings are those of style " + style);
+        lane.moved();
+    }
+
     /**
      * The user's dynamic contrast switch sent again as it reads. The vendor's table of the styles has a dynamic contrast of its own
-     * and puts it on without asking the switch, which the menu goes on showing as off: with a style that Lumen sends and with every
-     * start of the game mode by the vendor, so also where the user's own values lead and no style is sent.
+     * and puts it on without asking the switch, which the menu goes on showing as off (setGamePictureMode calls setDlcLevel in the vendor
+     * library of the Z9X as in that of the TITAN): with a style that Lumen sends and with every start of the game mode by the vendor, so also
+     * where the user's own values lead and no style is sent.
      */
     private void contrastAgain(GameHal h) {
-        if (!steps.contrastAgain) return;
+        if (!steps.has(GameItem.PICTURE)) return;
         try {
             h.dynamicContrastSet(h.dynamicContrast());
         } catch (Exception e) {
@@ -387,12 +421,12 @@ public final class GameWrites {
      * style again, while a game runs on HDMI {@code port}. {@code then}: on the HAL thread, what was sent and what the vendor reads.
      */
     public void reassert(int port, Consumer<String> then) {
-        ingame("game picture", port, then, h -> resend(h, port, false, (h2, line) -> then.accept(line + " | " + facts(h2, port))));
+        ingame("game picture", port, then, h -> resend(h, port, (h2, line) -> then.accept(line + " | " + facts(h2, port))));
     }
 
-    /** The style again, whatever leads: after a reset of the picture mode in a game, which the vendor does not load by itself. */
-    public void styleAgain(int port, Consumer<String> then) {
-        ingame("game picture style", port, then, h -> resend(h, port, true, (h2, line) -> then.accept(line + " | " + facts(h2, port))));
+    /** The style again, whatever leads: after a reset of the picture mode in a game ({@link PictureResets}). */
+    void styleAgain(int port, Consumer<String> then) {
+        ingame("game picture style", port, then, h -> style(h, port, "sent", (h2, line) -> then.accept(line + " | " + facts(h2, port))));
     }
 
     private void ingame(String what, int port, Consumer<String> then, GameLane.Job job) {

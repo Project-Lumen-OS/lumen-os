@@ -18,10 +18,10 @@ import java.util.List;
  *
  * <h3>Copy into Game</h3> The menu's copy of a picture mode's values into the game picture (lumen-menu InputCopy) needs
  * both: the adapter names the game picture (the gmpf getters read its id 4, the MT9681 getter answers the user's mode
- * there, so that family goes by the game mode state) and the vendor keeps user values of picture 4 (the field rules of
+ * there, so that family goes by the game mode state) and the vendor resets the user's values of picture 4 (the field rules of
  * its picture database list mode 4 on the MT9681 lines and the gmpf AIDL line). The gmpf HIDL line's rules list no
- * picture field for mode 4 (the vendor keeps no user value of that line's game picture), so its menu keeps the row off
- * with that reason.
+ * picture field for mode 4: its ResetPictureToDefault, the one reader of these rules, takes none of them back, and whether the
+ * vendor loads one again was never seen on a unit, so its menu keeps the row off.
  *
  * <h3>Left over</h3> While the option was on, Lumen turned the settings that add frames of delay (motion compensation,
  * noise reduction) off under the user's pick and held the user's own level per picture mode and HDR type in the app's
@@ -216,28 +216,5 @@ public final class GamePicture {
     public static boolean styleMay(int port, Get hdr) {
         Store s = sOwn;
         return s == null || styleMay(s, port, hdr);
-    }
-
-    /** The family's send of the game picture style on HDMI {@code port} (its game menu gate, on its HAL thread). */
-    public interface StyleSender {
-        void send(int port);
-    }
-
-    private static volatile StyleSender sSender;
-
-    /** App start, once, the families whose game menu sends a game picture style: how the style goes out again. */
-    public static void sendStyleWith(StyleSender s) { sSender = s; }
-
-    /**
-     * A reset of the picture mode in game mode on HDMI {@code port} (the vendor refuses its own picture reload there):
-     * the lead goes back to the style and the family sends it now, so the hardware leaves the old values. Nothing sent
-     * without a sender.
-     */
-    public static boolean resetInGame(int port, int hdrType) {
-        edited(port, hdrType, true);
-        StyleSender s = sSender;
-        if (s == null || port < 1) return false;
-        s.send(port);
-        return true;
     }
 }

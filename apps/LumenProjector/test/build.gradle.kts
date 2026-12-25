@@ -134,7 +134,7 @@ lumen.androidClasses(plain + app
     "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/X50KeySleep.java",
     "org/lumen/projector/panel/ZoomPanel.java", "org/lumen/x50/projector/X50Card.java", "org/lumen/x50/projector/X50Corners.java", "org/lumen/x50/projector/X50Rotation.java", "org/lumen/projector/panel/CornerPanel.java", "org/lumen/x50/projector/Gmpf.java", "org/lumen/x50/projector/KeyReceiver.java",
     "org/lumen/x50/projector/X50VendorEvents.java", "org/lumen/projector/power/OtaStateReceiver.java", "org/lumen/projector/home/HomeScreens.java", "org/lumen/projector/sys/AndroidBoot.java",
-    "org/lumen/projector/panel/GameMenuIo.java", "org/lumen/x50/projector/X50GameMenu.java",
+    "org/lumen/projector/panel/GameMenuIo.java", "org/lumen/x50/projector/X50GameMenu.java", "org/lumen/aipq/StyleTable.java",
     *listOf("AltitudeGmpf", "BoostGmpf", "DarkSceneGmpf", "LensMemoryGmpf", "PanTiltGmpf", "RotationGmpf", "SerialGmpf", "UniformityGmpf", "ZoomGmpf").map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),
     "org/lumen/x50/projector/*Part.java",
     "org/lumen/core/android/ModuleMenu.java")

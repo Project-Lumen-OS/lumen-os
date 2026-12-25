@@ -73,7 +73,7 @@ public final class GameHoldTest {
         vendor.shows(0);
     }
 
-    private GameHold process() { return new GameHold(new GameWrites(lane, StockSteps.hidl()), lane, disk, new App(), true); }
+    private GameHold process() { return new GameHold(new GameWrites(lane, StockSteps.hidl(), GameVendor::styles), lane, disk, new App(), true); }
 
     /** What the vendor keeps for an input before the evening. */
     private void input(int port, int mode, int speed) {

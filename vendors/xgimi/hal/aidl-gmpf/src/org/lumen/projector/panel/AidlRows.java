@@ -14,6 +14,7 @@ import org.lumen.projector.Family;
 import org.lumen.projector.R;
 import org.lumen.projector.game.GamePrefs;
 import org.lumen.projector.game.GameSteps;
+import org.lumen.projector.game.PictureResets;
 import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.hal.ColorSpace;
 import org.lumen.projector.hal.Gmpf2Client;
@@ -144,17 +145,17 @@ public final class AidlRows extends GmpfOwnRows {
                     return null;
                 }, cb);
                 return true;
-            case PICTURE_WB2_RESET: return reset(PictureReset.WB_2_POINT, cb);
-            case PICTURE_WB11_RESET: return reset(PictureReset.WB_11_POINT, cb);
-            case PICTURE_CC_RESET: return reset(PictureReset.COLOR_CORRECTION, cb);
+            case PICTURE_WB2_RESET: return page(PictureResets.Part.WHITE, PictureReset.WB_2_POINT, cb);
+            case PICTURE_WB11_RESET: return page(PictureResets.Part.POINTS, PictureReset.WB_11_POINT, cb);
+            case PICTURE_CC_RESET: return page(PictureResets.Part.COLORS, PictureReset.COLOR_CORRECTION, cb);
             default:
                 return false;
         }
     }
 
     /** The reset at the end of a page of sliders, which this stock does not ask about. */
-    private boolean reset(PictureReset part, Consumer<Result> cb) {
-        menu.write(null, "reset of " + part, (g, g2) -> took(g2.resetPicture(part)), cb);
+    private boolean page(PictureResets.Part part, PictureReset call, Consumer<Result> cb) {
+        reset(part, cb, call);
         return true;
     }
 

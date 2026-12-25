@@ -21,7 +21,7 @@ public final class GameSteps {
     private final int ports;
     private final Map<GameItem, int[]> reads = new EnumMap<>(GameItem.class), writes = new EnumMap<>(GameItem.class);
     private final Set<GameItem> proven = EnumSet.noneOf(GameItem.class);
-    boolean allm, outputRate, contrastAgain, shift;
+    boolean allm, outputRate, shift;
     boolean readsFirst, vrrOffFirst, stateAgain, cornerFirst, resends, restyles, ownValues;
     After afterHdr = h -> { };
 
@@ -64,9 +64,6 @@ public final class GameSteps {
 
     /** While VRR runs, the frame counter shows the rate of the panel. */
     public GameSteps outputRate() { outputRate = true; return this; }
-
-    /** Its styles have a dynamic contrast of their own, which goes on without the user's switch: the switch is sent again after them. */
-    public GameSteps contrastAgain() { contrastAgain = true; return this; }
 
     /** The 21:9 and 32:9 picture can be moved up and down. */
     public GameSteps shift() { shift = true; return this; }

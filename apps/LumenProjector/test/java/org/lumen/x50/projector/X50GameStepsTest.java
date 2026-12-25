@@ -63,7 +63,7 @@ public final class X50GameStepsTest {
             }
             @Override public long now() { return 0; }
             @Override public void log(String line) {}
-        }, X50GameSteps.steps());
+        }, X50GameSteps.steps(), (style, port) -> null);
         w.read(vendor, 1);
         calls.clear();
         w.item(GameItem.HDR, 1, 1, (h, back) -> assertThat(back).isEqualTo(1));

@@ -75,6 +75,8 @@ final class AidlFamily implements GmpfFamily {
             case GAMMA: return "GmTv 116";
             case WB_POINT: return "GmTv 166";
             case COLORS: return "GmTv 118";
+            case STYLE: return "GmTv 148";
+            case RESET: return "GmTv 164";
             default: return null;                       // no 3D, no sound enhancement, no Ultra 120 Hz
         }
     }

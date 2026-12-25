@@ -19,7 +19,7 @@ public final class GameKeepTest {
     private final GameVendor.Lane lane = new GameVendor.Lane();
     private final GameVendor vendor = new GameVendor(lane);
 
-    private GameKeep of(GameSteps steps) { return new GameKeep(new GameWrites(lane, steps), h -> { vendor.calls.add("levels"); return "levels"; }); }
+    private GameKeep of(GameSteps steps) { return new GameKeep(new GameWrites(lane, steps, GameVendor::styles), h -> { vendor.calls.add("levels"); return "levels"; }); }
 
     private static void pick(int mode) {
         GameHdr.install(new GameHdr.Store() {

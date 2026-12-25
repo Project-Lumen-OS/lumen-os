@@ -149,6 +149,8 @@ public final class Family {
     /** The unit's model code (core UnitModel), "" when unknown. */
     private static volatile String sModel = "";
 
+    public static String model() { return sModel; }
+
     /**
      * GmpfModules, before HalController: the feature table (AidlFeatures) of the unit's model code (UnitModel) and the
      * model's picture modes.

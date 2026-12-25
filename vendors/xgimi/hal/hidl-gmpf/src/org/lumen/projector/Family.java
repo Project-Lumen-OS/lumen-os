@@ -156,6 +156,8 @@ public final class Family {
     /** The unit's model code (core UnitModel, through this recipe's vendor.conf asset), "" when unknown. */
     private static volatile String sModel = "";
 
+    public static String model() { return sModel; }
+
     /**
      * GmpfModules, before HalController: the unit's model code from the core (the auto keystone pattern reads its feature
      * list) and the model's picture modes.

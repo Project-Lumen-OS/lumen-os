@@ -6,6 +6,7 @@ import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 import org.lumen.menu.utils.MenuValues;
 import org.lumen.projector.AiScenePolicy;
+import org.lumen.projector.game.PictureResets;
 import org.lumen.projector.hal.MemcLevel;
 import org.lumen.projector.hal.PictureReset;
 import org.lumen.projector.hal.PqItem;
@@ -87,24 +88,17 @@ final class GmpfPictureRows extends GmpfRows {
     @Override boolean run(FeatureId a, Consumer<Result> cb) {
         switch (a) {
             case PICTURE_RESET:
-                if (stock.resetsProfessional()) reset(cb, PictureReset.BASIC, PictureReset.PROFESSIONAL);
-                else reset(cb, PictureReset.BASIC);
+                if (stock.resetsProfessional()) reset(PictureResets.Part.MODE, cb, PictureReset.BASIC, PictureReset.PROFESSIONAL);
+                else reset(PictureResets.Part.BASIC, cb, PictureReset.BASIC);
                 return true;
             case PICTURE_PRO_RESET:
-                reset(cb, PictureReset.PROFESSIONAL);
+                reset(PictureResets.Part.PROFESSIONAL, cb, PictureReset.PROFESSIONAL);
                 return true;
             case PICTURE_RESET_ALL:
-                reset(cb, PictureReset.ALL);
+                reset(PictureResets.Part.ALL, cb, PictureReset.ALL);
                 return true;
             default:
                 return false;
         }
-    }
-
-    private void reset(Consumer<Result> cb, PictureReset... parts) {
-        menu.write(null, "reset of the picture", (g, g2) -> {
-            for (PictureReset p : parts) if (!g2.resetPicture(p)) throw new IllegalStateException("the vendor said no to " + p);
-            return null;
-        }, cb);
     }
 }

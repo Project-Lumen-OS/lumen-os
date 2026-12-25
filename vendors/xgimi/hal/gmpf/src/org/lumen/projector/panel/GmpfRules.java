@@ -298,6 +298,6 @@ public final class GmpfRules {
 
     /** A row of the stock's picture settings while its page is closed (AI, Performance, a game): why, else null. */
     static Note page(GmpfStock stock, FeatureId f, Snapshot in) {
-        return in == null ? null : PictureSettingsRule.blocked(stock.picturePages(), f, in.gameRuns, in.pictureMode, in.hdr);
+        return in == null ? null : PictureSettingsRule.blocked(stock.picturePages(), f, in.gameHere(), in.pictureMode, in.hdr);
     }
 }

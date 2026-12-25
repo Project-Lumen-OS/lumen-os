@@ -160,47 +160,6 @@ final class ColorSequences {
         return true;
     }
 
-    // ------------------------------------------------------------------ a colour page reset in game mode
-
-    /**
-     * After a colour page reset in game mode: the vendor stored the page's defaults but refused its own picture reload
-     * ("Independent Game mode should NOT use this API", TITAN Noir Max beta25 log), so each value of the page goes out
-     * again through its own setter with what its getter reads (those setters work in game mode): the 2-point gains and
-     * offsets (15 / 16 each), the 11 grey levels (166 then 165), the three HSY arrays (118 then 117). A value out of
-     * range is not sent. Returns the number of setters sent.
-     */
-    static int reapply(ColorHal h, int paramClass) throws Exception {
-        int n = 0;
-        if (paramClass == RESET_WB2) {
-            for (int i = 0; i < WB2_ROWS.length; i++) {
-                int v = h.wb2(i);
-                if (!inRange(v)) continue;
-                h.wb2Set(i, v);
-                n++;
-            }
-        } else if (paramClass == RESET_WB11) {
-            for (int level : WB_LEVELS) {
-                int[] p = h.wbPoint(level);
-                if (p == null || p.length < 3 || !inRange(p[0]) || !inRange(p[1]) || !inRange(p[2])) continue;
-                h.wbPointSet(level, p[0], p[1], p[2]);
-                n++;
-            }
-        } else if (paramClass == RESET_CC) {
-            for (int type = 0; type < CC_ROWS.length; type++) {
-                byte[] b = h.hsy(type);
-                if (b == null || b.length != CC_COLORS.length) continue;
-                boolean ok = true;
-                for (byte x : b) ok &= inRange(x);
-                if (!ok) continue;
-                h.hsySet(type, b);
-                n++;
-            }
-        } else {
-            throw new IllegalArgumentException("colour reset " + paramClass);
-        }
-        return n;
-    }
-
     // ------------------------------------------------------------------ Dolby Vision screen (picture_dolby_curtain)
 
     /**

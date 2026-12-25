@@ -13,6 +13,7 @@ import org.lumen.hal.GmpfModel;
 import org.lumen.menu.ElderColorRule;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.game.GameHal;
+import org.lumen.projector.game.PictureValues;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.Placement;
 
@@ -904,6 +905,8 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
         source("setVRRModeEnable", source);
         return call(GmpfCall.SET_VRR_MODE_ENABLE, p -> { p.writeInt(on ? 1 : 0); p.writeInt(source); }, Parcel::readInt);
     }
+
+    @Override public PictureValues picture() { return new X50PictureValues(this, this, PictureHolds.rows()); }
 
     @Override public int gamePicture(int source) throws RemoteException {
         source("getGamePictureMode", source);

@@ -157,7 +157,7 @@ final class HidlStock implements GmpfStock {
 
     private static PanelRules.In values(Snapshot in) {
         return new PanelRules.In().pic(in.pictureMode).hdr(in.hdr).fmt(in.format3d).to2d(in.to2d).lumens(in.lumensMode).opt(in.gameOption)
-                .game(in.gameRuns).nativeFps(in.nativeFps).u120(in.ultra120).hdmi(in.onHdmi()).fps(in.hdmiRate);
+                .game(in.gameHere()).nativeFps(in.nativeFps).u120(in.ultra120).hdmi(in.onHdmi()).fps(in.hdmiRate);
     }
 
     /** The note under the title of the row, null when the rule allows it. */

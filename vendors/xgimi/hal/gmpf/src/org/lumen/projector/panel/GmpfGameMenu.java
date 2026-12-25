@@ -3,8 +3,6 @@ package org.lumen.projector.panel;
 
 import android.content.Context;
 
-import org.lumen.menu.FeatureId;
-import org.lumen.menu.FeatureStore;
 import org.lumen.projector.game.GameItem;
 import org.lumen.projector.game.GamePrefs;
 import org.lumen.projector.game.GmpfGame;
@@ -21,24 +19,18 @@ public final class GmpfGameMenu implements GameMenuIo.Unit {
 
     public static GameMenuIo io(Context c) {
         Context app = c.getApplicationContext();
-        return new GameMenuIo(GmpfGame.writes(app), new GmpfGameMenu(app));
+        return new GameMenuIo(GmpfGame.writes(app), new GmpfGameMenu(app), () -> ProjectorMenu.store(app));
     }
 
     @Override public boolean console(int port) { return prefs.marked(port); }
 
-    /** What is a row of the common menu too is told to everybody who reads that row. */
-    @Override public void chosen(GameItem i, int value) {
-        FeatureStore store = ProjectorMenu.store(app);
-        GmpfStock stock = ((GmpfFeatures) store.device()).stock;
+    @Override public String option(GameItem i, int value) {
+        GmpfStock stock = ((GmpfFeatures) ProjectorMenu.store(app).device()).stock;
         switch (i) {
-            case SPEED: tell(store, FeatureId.GAME_SPEED, stock.speeds().token(stock.speedShown(value))); break;
-            case ASPECT: tell(store, FeatureId.PICTURE_ASPECT, GmpfTables.ASPECT.token(value)); break;
-            case SUPER_RESOLUTION: tell(store, FeatureId.PICTURE_SUPER_RES, value == 1 ? "on" : "off"); break;
-            default: break;
+            case SPEED: return stock.speeds().token(stock.speedShown(value));
+            case ASPECT: return GmpfTables.ASPECT.token(value);
+            case SUPER_RESOLUTION: return value == 1 ? "on" : "off";
+            default: return null;
         }
-    }
-
-    private static void tell(FeatureStore store, FeatureId f, String value) {
-        if (value != null && store.offers(f, FeatureStore.Origin.GAME_MENU)) store.wrote(f, value, FeatureStore.Origin.GAME_MENU);
     }
 }

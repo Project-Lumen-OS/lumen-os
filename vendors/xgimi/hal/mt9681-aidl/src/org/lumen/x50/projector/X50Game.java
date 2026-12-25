@@ -5,6 +5,7 @@ import android.content.Context;
 import android.os.SystemClock;
 import android.util.Log;
 
+import org.lumen.aipq.StyleTable;
 import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.game.AutoRule;
@@ -21,6 +22,7 @@ import org.lumen.projector.game.GameSession;
 import org.lumen.projector.game.GameThread;
 import org.lumen.projector.game.GameWrites;
 import org.lumen.projector.panel.GamePictureFreePrefs;
+import org.lumen.projector.panel.ProjectorMenu;
 
 /**
  * The game mode of an MT9681 projector's process: its one {@link GameWrites} on the thread "lumen-hal", the game mode that goes on
@@ -37,8 +39,9 @@ final class X50Game {
 
     private X50Game() {}
 
-    static synchronized GameWrites writes() {
-        if (sWrites == null) sWrites = new GameWrites(new Lane(), X50GameSteps.steps());
+    static synchronized GameWrites writes(Context c) {
+        final Context app = c.getApplicationContext();
+        if (sWrites == null) sWrites = new GameWrites(new Lane(), X50GameSteps.steps(), (style, port) -> StyleTable.of(app, Unit.model()).values(style, port));
         return sWrites;
     }
 
@@ -50,9 +53,7 @@ final class X50Game {
         GamePictureFreePrefs.forget(app);
         GamePicturePrefs.install(app);
         GamePicturePrefs.installOwn(app);
-        final GameWrites writes = writes();
-        // a reset of the picture mode in a game sends the style again
-        GamePicture.sendStyleWith(port -> writes.styleAgain(port, r -> Log.i(TAG, "HDMI " + port + " game picture style after a reset: " + r)));
+        final GameWrites writes = writes(app);
         X50GameFrame.log(s -> Log.i(TAG, s));
         if (sSession != null || !Mt9681Features.featuresOf(Unit.model()).contains(FeatureId.GAME_MODE)) return;
         final GameKeep keep = new GameKeep(writes, h -> "held levels: " + levels((Gmpf) h), h -> "original frame: " + frame(h));
@@ -110,5 +111,7 @@ final class X50Game {
         @Override public long now() { return SystemClock.uptimeMillis(); }
 
         @Override public void log(String line) { Log.i(TAG, line); }
+
+        @Override public void moved() { ProjectorMenu.moved(); }
     }
 }

@@ -23,7 +23,7 @@ public final class GameWritesTest {
     private final GameVendor vendor = new GameVendor(lane);
     private final List<Integer> ends = new ArrayList<>();
 
-    private GameWrites on(GameSteps steps) { return new GameWrites(lane, steps); }
+    private GameWrites on(GameSteps steps) { return new GameWrites(lane, steps, GameVendor::styles); }
 
     private void speed(GameWrites w, int to) { w.speed(now -> to, 1, (h, back) -> ends.add(back)); }
 
@@ -94,7 +94,7 @@ public final class GameWritesTest {
         lane.run(199);
         assertThat(vendor.calls()).isEmpty();
         lane.run(1);
-        assertThat(vendor.writes()).containsExactly("vrr=1", "pic=3", "keystone reset").inOrder();
+        assertThat(vendor.writes()).containsExactly("vrr=1", "pic=3", "contrast=0", "keystone reset").inOrder();
     }
 
     @Test
@@ -123,11 +123,11 @@ public final class GameWritesTest {
         vendor.has.put("vrr", 1);
         speed(on(StockSteps.aidl()), GameState.BASIC_HFR);
         lane.run(5_000);
-        assertThat(vendor.writes()).containsExactly("vrr=0", "speed=1", "vrr=0", "pic=0").inOrder();
+        assertThat(vendor.writes()).containsExactly("vrr=0", "speed=1", "vrr=0", "pic=0", "contrast=0").inOrder();
         vendor.silent.add("vrr");
         speed(on(StockSteps.aidl()), GameState.BASIC);
         lane.run(5_000);
-        assertWithMessage("a VRR that does not answer holds nothing up").that(vendor.writes()).containsExactly("speed=0", "pic=0").inOrder();
+        assertWithMessage("a VRR that does not answer holds nothing up").that(vendor.writes()).containsExactly("speed=0", "pic=0", "contrast=0").inOrder();
         speed(on(StockSteps.aidl("GAME_VRR", "GAME_PICTURE")), GameState.BASIC_HFR);
         lane.run(5_000);
         assertWithMessage("a unit without VRR and styles").that(vendor.writes()).containsExactly("speed=1");

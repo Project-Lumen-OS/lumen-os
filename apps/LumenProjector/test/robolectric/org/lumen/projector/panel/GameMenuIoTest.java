@@ -10,10 +10,18 @@ import android.os.Looper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
 
 import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.FeatureStore;
+import org.lumen.menu.MenuProfile;
+import org.lumen.menu.MenuState;
+import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.game.GameHal;
 import org.lumen.projector.game.GameItem;
 import org.lumen.projector.game.GameLane;
@@ -51,6 +59,27 @@ public final class GameMenuIoTest {
         @Override public boolean aspectGameSet(int value) { aspect = value; return true; }
     }
 
+    /** The projector menu of a model without the colour space: how often everything was read again. */
+    private int reads;
+    private final FeatureStore store = new FeatureStore(new ProjectorFeatures() {
+        @Override public Set<FeatureId> implemented() { return Set.of(FeatureId.GAME_SPEED, FeatureId.PICTURE_ASPECT); }
+        @Override public boolean ready() { return true; }
+        @Override public void read(Consumer<MenuState> cb) {
+            reads++;
+            cb.accept(MenuState.builder().build());
+        }
+        @Override public void set(FeatureId f, String value, Consumer<Result> cb) { throw new AssertionError(); }
+        @Override public void run(FeatureId f, Consumer<Result> cb) { throw new AssertionError(); }
+        @Override public boolean open(FeatureId f, Runnable back) { throw new AssertionError(); }
+    }, MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {\"game.speed\": {\"options\": [\"basic\", \"top\"]},"
+            + "\"picture.aspect\": {\"options\": [\"auto\"]}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}"),
+            List.of(), new FeatureStore.Threads() {
+        @Override public void main(Runnable r) { r.run(); }
+        @Override public void later(Runnable r, long ms) {}
+        @Override public void work(Runnable r) { r.run(); }
+        @Override public long now() { return 0; }
+    }, (row, value) -> told.add(row + "=" + value));
+
     private final GameMenuIo io = new GameMenuIo(new GameWrites(new GameLane() {
         private long now;
 
@@ -67,11 +96,11 @@ public final class GameMenuIoTest {
         @Override public long now() { return now; }
         @Override public void log(String line) {}
     }, new GameSteps(3).sounds(194).item(GameItem.COLOR_SPACE, COLOR_SPACES, COLOR_SPACES)
-            .item(GameItem.ASPECT, new int[] {0, 1, 2, 4, 5, 6}, new int[] {1, 2, 5, 6})), new GameMenuIo.Unit() {
+            .item(GameItem.ASPECT, new int[] {0, 1, 2, 4, 5, 6}, new int[] {1, 2, 5, 6}), (style, port) -> null), new GameMenuIo.Unit() {
         @Override public boolean console(int port) { return port == 2; }
         @Override public Boolean vrrTopSpeed() { return true; }
-        @Override public void chosen(GameItem i, int value) { told.add(i + "=" + value); }
-    });
+        @Override public String option(GameItem i, int value) { return i == GameItem.SPEED ? value == 2 ? "top" : "basic" : value == 99 ? null : "wire " + value; }
+    }, () -> store);
 
     private void set(String key, int value) {
         back = 12_345;
@@ -110,7 +139,22 @@ public final class GameMenuIoTest {
         set(GmModel.SPEED, 2);
         assertThat(back).isEqualTo(2);
         assertThat(after.opt).isEqualTo(2);
-        assertThat(told).containsExactly("COLOR_SPACE=3", "COLOR_SPACE=2", "COLOR_SPACE=7", "COLOR_SPACE=1", "COLOR_SPACE=4", "SOUND=193", "ASPECT=5", "SPEED=2").inOrder();
+        assertWithMessage("the rows that this model has").that(told).containsExactly("picture.aspect=wire 5", "game.speed=top").inOrder();
+    }
+
+    /** A style or the HDR item moves rows that it is not itself: an open menu reads them all again. */
+    @Test public void whatIsNoRowIsReadAgainByAnOpenMenu() {
+        open();
+        set(GmModel.SND, 3);
+        assertWithMessage("nobody shows the values").that(reads).isEqualTo(0);
+        store.listen(st -> { });
+        set(GmModel.SND, 1);
+        assertThat(reads).isEqualTo(1);
+        set(GmModel.SPEED, 2);
+        assertThat(reads).isEqualTo(2);
+        projector.takes = false;
+        set(GmModel.SND, 2);
+        assertWithMessage("not taken").that(reads).isEqualTo(2);
     }
 
     @Test public void whatIsNotTakenIsNotTold() {

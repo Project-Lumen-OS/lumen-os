@@ -147,6 +147,21 @@ class FeatureStoreTest {
         assertThat(device.sent).isEmpty();
     }
 
+    /** A style of the game picture moves the picture settings without a write of one of their rows. */
+    @Test void valuesThatMovedByThemselvesAreReadAgainByWhoeverShowsThem() {
+        read("standard");
+        store.stale();
+        assertThat(device.reads).isEmpty();                    // nobody shows them now
+        store.fresh(60_000, () -> events.add("read"));
+        assertThat(events).isEmpty();
+        device.answer(mode("movie"));
+        assertThat(events).containsExactly("read");
+        store.listen(shown::add);
+        store.stale();
+        device.answer(mode("standard"));
+        assertThat(shown).hasSize(1);
+    }
+
     @Test void aRequestWithoutAMenuReadsFirstWhenTheValuesAreOld() {
         List<String> seen = new ArrayList<>();
         Runnable look = () -> seen.add(store.now() == null ? "nothing" : store.now().get(FeatureId.PICTURE_MODE));

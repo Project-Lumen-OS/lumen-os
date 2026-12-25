@@ -32,6 +32,7 @@ final class GameVendor implements GameHal {
     /** A start of the game mode turns Ultra 120 Hz off; the game mode does not go off. */
     boolean gameEndsUltra, stays;
     int[] signal = {3840, 2160, 11988}, area = {0, 257, 3840, 1646};
+    final Picture picture = new Picture();
     private final Map<Integer, int[]> inputs = new HashMap<>();
     private final Lane lane;
     private int coming = -1;
@@ -44,6 +45,78 @@ final class GameVendor implements GameHal {
         has.put("hdr", 1);
         has.put("lines", 2160);
     }
+
+    /** The table of the styles in this vendor's file: the four sliders, the gains and the offsets of the white balance. */
+    static final int[][] STYLES = {{50, 50, 55, 30, 50, 50, 50, 50, 50, 50}, {50, 53, 55, 50, 36, 40, 50, 50, 50, 50}, {50, 50, 50, 30, 50, 36, 34, 50, 50, 50},
+            {50, 50, 50, 50, 50, 50, 50, 50, 50, 50}, {50, 53, 50, 50, 50, 50, 50, 50, 50, 50}};
+
+    static int[] styles(int style, int port) { return STYLES[style]; }
+
+    /** The picture settings: what the vendor keeps for the picture mode on screen, which the rows read, and what the picture has. */
+    static final class Picture implements PictureValues {
+        static final int NO_STYLE = -1;
+        int[] defaults = {50, 50, 50, 50, 50, 50, 50, 50, 50, 50}, kept = defaults.clone(), screen = defaults.clone();
+        final Map<Integer, int[]> points = new HashMap<>(), colors = new HashMap<>();
+        /** The dynamic black and its level; null: a projector without it. */
+        int[] black = {1, 3};
+        /** The style that the vendor put on the screen last; it does not take the same one twice. */
+        int last = NO_STYLE;
+        boolean hdrScreen = true, noWhite;
+        final List<String> calls = new ArrayList<>();
+
+        /** The vendor loads the picture mode: what it keeps is on the screen. */
+        void load() { screen = kept.clone(); }
+
+        /** Another input and back. */
+        void leaves() {
+            last = NO_STYLE;
+            load();
+        }
+
+        /** setGamePictureMode: the table of the style on the screen, and nothing kept. */
+        private void style(int style) {
+            if (style == last) return;
+            last = style;
+            screen = STYLES[style].clone();
+        }
+
+        /** ResetPictureToDefault of the values {@code from} .. {@code to}: the dynamic black goes with it, in a game the picture does not follow. */
+        boolean reset(int from, int to, boolean game) {
+            calls.add("reset");
+            if (black != null) black = new int[] {0, 1};
+            for (int i = from; i < to; i++) kept[i] = defaults[i];
+            if (!game) load();
+            hdrScreen = false;
+            return true;
+        }
+
+        List<String> calls() {
+            List<String> out = new ArrayList<>(calls);
+            calls.clear();
+            return out;
+        }
+
+        @Override public int single(int item) {
+            if (noWhite && item >= WHITE) throw new IllegalStateException("no such row on this model");
+            return kept[item];
+        }
+
+        @Override public void setSingle(int item, int value) {
+            calls.add(item + "=" + value);
+            kept[item] = screen[item] = value;
+        }
+
+        @Override public int[] levels() { return new int[] {5, 100}; }
+        @Override public int[] point(int level) { return points.getOrDefault(level, new int[] {50, 50, 50}); }
+        @Override public void setPoint(int level, int red, int green, int blue) { calls.add(level + "%=" + red + "," + green + "," + blue); }
+        @Override public int[] colors(int kind) { return colors.getOrDefault(kind, new int[] {50, 50, 50, 50, 50, 50, 50}); }
+        @Override public void setColors(int kind, int[] all) { calls.add("colours " + kind + "=" + java.util.Arrays.toString(all)); }
+        @Override public int[] black() { return black == null ? null : black.clone(); }
+        @Override public void setBlack(int[] was) { black = was.clone(); }
+        @Override public void screenAgain() { hdrScreen = true; }
+    }
+
+    @Override public PictureValues picture() { return picture; }
 
     /** The vendor keeps the game mode for each input: {@code port} is on the window now, 0 for the apps. */
     void shows(int port) {
@@ -89,6 +162,11 @@ final class GameVendor implements GameHal {
         @Override public long now() { return now; }
 
         @Override public void log(String line) {}
+
+        /** How often a menu was told to read again. */
+        int moved;
+
+        @Override public void moved() { moved++; }
 
         /** Everything that is due until {@code ms} from now, in its order. */
         void run(long ms) {
@@ -200,6 +278,7 @@ final class GameVendor implements GameHal {
     @Override public int gamePictureSet(int style, int port) {
         set("pic", style);
         has.put("contrast in the picture", 1);
+        picture.style(style);
         return 0;
     }
 

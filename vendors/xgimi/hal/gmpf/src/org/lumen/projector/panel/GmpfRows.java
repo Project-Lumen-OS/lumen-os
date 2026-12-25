@@ -8,7 +8,11 @@ import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.game.GmpfGame;
+import org.lumen.projector.game.GmpfGameHal;
+import org.lumen.projector.game.PictureResets;
 import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.hal.PictureReset;
 
 import java.util.function.Consumer;
 
@@ -48,6 +52,14 @@ abstract class GmpfRows {
     static Result took(boolean yes) {
         if (!yes) throw new IllegalStateException("the vendor said no");
         return null;
+    }
+
+    /** A reset of this section: the {@code calls} of the stock, and what the vendor leaves wrong after them ({@link PictureResets}). */
+    final void reset(PictureResets.Part part, Consumer<Result> cb, PictureReset... calls) {
+        menu.write(null, "reset of the picture, " + part, (g, g2) -> took(PictureResets.run(part, new GmpfGameHal(app, g, g2), GmpfGame.writes(app), () -> {
+            for (PictureReset c : calls) if (!g2.resetPicture(c)) return false;
+            return true;
+        })), cb);
     }
 
     /** The value of a switch, null for any other text. */

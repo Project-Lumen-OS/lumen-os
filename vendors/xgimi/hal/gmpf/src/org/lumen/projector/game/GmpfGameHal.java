@@ -124,6 +124,12 @@ public final class GmpfGameHal implements GameHal {
 
     @Override public boolean hdrMappingSet(boolean on) throws Exception { return g2.setHdrDynamicToneMapping(on); }
 
+    @Override public boolean dynamicContrast() throws Exception { return g2.getDynamicContrast(); }
+
+    @Override public boolean dynamicContrastSet(boolean on) throws Exception { return g2.setDynamicContrast(on); }
+
+    @Override public PictureValues picture() { return new GmpfPictureValues(g, g2); }
+
     @Override public int aspect() throws Exception { return g.getAspectRatioRaw(); }
 
     @Override public boolean aspectGameSet(int value) throws Exception {

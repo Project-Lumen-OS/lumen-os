@@ -6,8 +6,8 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.game.GameHdr;
-import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.game.GameState;
+import org.lumen.projector.game.PictureResets;
 
 import static org.lumen.menu.utils.MenuValues.onOff;
 import static org.lumen.menu.utils.MenuValues.read;
@@ -189,10 +189,7 @@ final class X50ProPictureRows extends X50Rows {
     @Override Result run(FeatureId action) throws Exception {
         if (FeatureId.PICTURE_RESET != action && FeatureId.PICTURE_RESET_ALL != action) return null;
         if (!has(action)) return Result.refused(R_UNAVAILABLE, readNow());
-        boolean ok = FeatureId.PICTURE_RESET == action ? ProPictureSequences.reset(env.pro) : ProPictureSequences.resetAll(env.pro);
-        // in game mode the reset gives the lead back to the game picture style and sends it now (the vendor's own picture
-        // reload is refused there): the hardware shows the game picture's own look (core GamePicture)
-        if (ok) afterReset(port -> GamePicture.resetInGame(port, env.pro.hdrType()));
-        return check(ok);
+        return FeatureId.PICTURE_RESET == action ? reset(PictureResets.Part.MODE, () -> ProPictureSequences.reset(env.pro))
+                : reset(PictureResets.Part.ALL, () -> ProPictureSequences.resetAll(env.pro));
     }
 }

@@ -136,6 +136,9 @@ public interface GameHal {
 
     default boolean aiContrastSet(boolean on) throws Exception { throw none("toggleAIContrast"); }
 
+    /** The values of the picture settings that a style and a reset move behind their rows. */
+    default PictureValues picture() throws Exception { throw none("getBrightness"); }
+
     // ------------------------------------------------------------------ the screen shift
     /** getDisplayArea {left, top, width, height} in lines of the panel, null when the vendor says no. */
     default int[] displayArea() throws Exception { throw none("getDisplayArea"); }

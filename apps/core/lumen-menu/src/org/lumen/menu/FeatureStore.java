@@ -225,6 +225,11 @@ public final class FeatureStore {
     /** A surface with a sequence of its own (the game menu) wrote {@code f}: everybody is told as after {@link #set}. */
     public void wrote(FeatureId f, String value, Origin who) {
         taken(f, value, null);
+        stale();
+    }
+
+    /** Values have moved without a write of their rows: whoever shows them reads them again now, everybody else the next time. */
+    public void stale() {
         readAt = -1;
         if (!listeners.isEmpty()) refresh();
     }

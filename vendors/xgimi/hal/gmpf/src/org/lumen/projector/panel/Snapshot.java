@@ -83,11 +83,14 @@ final class Snapshot implements Cloneable {
     /** Top speed is chosen (getGameModeOption 2 or 3) and no answer says that no game runs. */
     boolean topSpeedRuns() { return gameOption != null && (gameOption == 2 || gameOption == 3) && !Boolean.FALSE.equals(gameRuns); }
 
+    /**
+     * The game mode runs for the input on screen; null: not known. A state that the vendor goes on telling over the apps is none: it can be
+     * switched off only on HDMI, so nothing may be closed for it there.
+     */
+    Boolean gameHere() { return gameRuns == null ? null : (Boolean) (gameRuns && onHdmi()); }
+
     /** The game mode is on for the picture: the vendor's game picture, else its state on HDMI. */
-    boolean gamePicture() {
-        if (pictureMode != null && pictureMode == PictureNow.GAME_ID) return true;
-        return onHdmi() && Boolean.TRUE.equals(gameRuns);
-    }
+    boolean gamePicture() { return pictureMode != null && pictureMode == PictureNow.GAME_ID || Boolean.TRUE.equals(gameHere()); }
 
     /** The game mode that the menu shows: the vendor's on HDMI, or the one just set; {@link #NONE} without one. */
     int shownGameMode() {

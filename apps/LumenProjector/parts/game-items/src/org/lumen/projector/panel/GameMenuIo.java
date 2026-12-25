@@ -2,6 +2,8 @@
 package org.lumen.projector.panel;
 
 import org.lumen.hdmi.InputWindow;
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.FeatureStore;
 import org.lumen.projector.Ui;
 import org.lumen.projector.game.GameHal;
 import org.lumen.projector.game.GameItem;
@@ -9,7 +11,9 @@ import org.lumen.projector.game.GameRead;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.game.GameWrites;
 
+import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * The projector for the shared game menu (apps/core/lumen-gamemenu GameMenu.Io), one for every family that has it: it turns the
@@ -24,19 +28,26 @@ public final class GameMenuIo implements GameMenu.Io {
         /** This unit's own stock files: VRR runs at top speed only; null: they do not say (GameMenu.Io.vrrTopSpeed). */
         default Boolean vrrTopSpeed() { return null; }
 
-        /** Main thread: the user has set {@code i} in the game menu to the vendor's {@code value}, which it reads now. */
-        default void chosen(GameItem i, int value) {}
+        /** The option of the row of the projector menu that is {@code i} too ({@link #ROWS}) for the vendor's {@code value}; null: it has none for it. */
+        default String option(GameItem i, int value) { return null; }
     }
+
+    /** The items that are a row of the projector menu too. */
+    private static final Map<GameItem, FeatureId> ROWS = Map.of(GameItem.SPEED, FeatureId.GAME_SPEED, GameItem.ASPECT, FeatureId.PICTURE_ASPECT,
+            GameItem.SUPER_RESOLUTION, FeatureId.PICTURE_SUPER_RES, GameItem.COLOR_SPACE, FeatureId.PICTURE_GAMUT);
 
     /** getDispColorSpace of the menu's colour spaces in the order of GmModel.CS_TOKENS: native, BT.2020, Adobe RGB, DCI-P3, Rec.709. */
     static final int[] COLOR_SPACES = {4, 1, 7, 2, 3};
 
     private final GameWrites writes;
     private final Unit unit;
+    private final Supplier<FeatureStore> store;
 
-    public GameMenuIo(GameWrites writes, Unit unit) {
+    /** {@code store}: the values of the projector menu, asked for on the main thread. */
+    public GameMenuIo(GameWrites writes, Unit unit, Supplier<FeatureStore> store) {
         this.writes = writes;
         this.unit = unit;
+        this.store = store;
     }
 
     @Override public void read(int port, Consumer<GameMenu.Snap> cb) { ask("game menu", h -> snap(h, port), s -> cb.accept(s == null ? new GameMenu.Snap() : s)); }
@@ -49,12 +60,25 @@ public final class GameMenuIo implements GameMenu.Io {
             GameMenu.Snap after = h == null ? new GameMenu.Snap() : snap(h, port);
             boolean took = writes.took(i, wire, back);
             Ui.main().post(() -> {
-                if (took) unit.chosen(i, wire);
+                if (took) tell(i, wire);
                 cb.done(back == GameWrites.NONE || back == GameWrites.NO_HDMI ? GmModel.BAD : shown(i, back), after);
             });
         };
         if (i == GameItem.SPEED) writes.speed(from -> wire, port, done);
         else writes.item(i, wire, port, done);
+    }
+
+    /**
+     * Main thread: the user has set {@code i} to the vendor's {@code value}, which it reads now. What is a row of the projector menu is told to
+     * everybody who reads that row. Any other item may have moved some behind their back: a style the values of the picture, the HDR item the
+     * tone mapping.
+     */
+    private void tell(GameItem i, int value) {
+        FeatureStore values = store.get();
+        FeatureId row = ROWS.get(i);
+        String option = row == null || !values.offers(row, FeatureStore.Origin.GAME_MENU) ? null : unit.option(i, value);
+        if (option != null) values.wrote(row, option, FeatureStore.Origin.GAME_MENU);
+        else values.stale();
     }
 
     /** The vendor's value of the menu's; one that it does not have for a value off the menu's list. */

@@ -46,6 +46,13 @@ public final class ProjectorMenu {
         return sStore;
     }
 
+    /** Values of the projector have moved without a write of their rows ({@link FeatureStore#stale}). Any thread. */
+    public static void moved() {
+        Ui.main().post(() -> {
+            if (sStore != null) sStore.stale();
+        });
+    }
+
     /** The menu, built on first use (texts follow the locale it was built in). */
     public static MenuController get(Context c) {
         Context app = c.getApplicationContext();

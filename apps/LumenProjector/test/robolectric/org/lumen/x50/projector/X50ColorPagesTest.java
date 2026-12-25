@@ -135,7 +135,7 @@ public final class X50ColorPagesTest extends X50Evening {
         input(HDMI_2);
         game(ON, 0);
         FakeVendor.answers("getColorTempGreenGain", 48);
-        FakeVendor.answers("getColorTempBlueOffset", 101);                         // no value of a slider
+        FakeVendor.answers("getColorTempBlueOffset", 101);                         // no value of a slider, and no table of the styles here
         run(RESETS[0]);
         assertThat(sent()).containsExactly(RESET_CALLS[0], "setColorTempRedGain 0,50", "setColorTempGreenGain 0,48", "setColorTempBlueGain 0,50",
                 "setColorTempRedOffset 0,50", "setColorTempGreenOffset 0,50").inOrder();

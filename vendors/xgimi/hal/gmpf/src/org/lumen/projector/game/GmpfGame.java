@@ -7,6 +7,7 @@ import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.Log;
 
+import org.lumen.aipq.StyleTable;
 import org.lumen.hdmi.InputWindow;
 import org.lumen.hdmi.TvEvents;
 import org.lumen.projector.Family;
@@ -14,6 +15,7 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.panel.AppStore;
+import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
@@ -40,7 +42,8 @@ public final class GmpfGame {
     private GmpfGame() {}
 
     public static synchronized GameWrites writes(Context c) {
-        if (sWrites == null) sWrites = new GameWrites(new Lane(c.getApplicationContext()), Family.gameSteps());
+        final Context app = c.getApplicationContext();
+        if (sWrites == null) sWrites = new GameWrites(new Lane(app), Family.gameSteps(), (style, port) -> StyleTable.of(app, Family.model()).values(style, port));
         return sWrites;
     }
 
@@ -171,5 +174,7 @@ public final class GmpfGame {
         @Override public long now() { return SystemClock.uptimeMillis(); }
 
         @Override public void log(String line) { Log.i(TAG, line); }
+
+        @Override public void moved() { ProjectorMenu.moved(); }
     }
 }

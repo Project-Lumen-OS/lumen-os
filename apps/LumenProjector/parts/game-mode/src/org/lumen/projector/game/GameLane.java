@@ -17,4 +17,7 @@ public interface GameLane {
     long now();
 
     void log(String line);
+
+    /** Values of the menu have moved without a write of their rows: whoever shows them reads them again. */
+    default void moved() {}
 }
