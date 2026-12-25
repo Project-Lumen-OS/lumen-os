@@ -10,6 +10,7 @@ section keystone  (stock order: settings_tree_product_xwgnjy projection_screen (
   action keystone.ak_now
   -- auto_correction
   toggle keystone.on_power
+  toggle keystone.on_move
   -- line
   screen keystone.manual
   action focus.af_now
@@ -135,6 +136,7 @@ page settings.advanced
 popup keystone (rows with a tile of their own left out)
   -- auto_correction
   keystone.on_power
+  keystone.on_move
   -- line
   keystone.manual
   keystone.restore

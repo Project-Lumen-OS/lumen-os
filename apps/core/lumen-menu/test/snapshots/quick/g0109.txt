@@ -45,6 +45,7 @@ catalogue
     focus.manual action wide/small/round
     focus.settings action wide/small/round
     keystone.on_power toggle small/wide/round
+    keystone.on_move toggle small/wide/round
     keystone.wall_color action wide/small/round
     keystone.restore action wide/small/round
     projection.mode choice wide/small/round

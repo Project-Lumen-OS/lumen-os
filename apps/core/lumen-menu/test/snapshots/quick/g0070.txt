@@ -43,6 +43,7 @@ catalogue
     keystone section wide/small/round
     zoom action wide/small/round
     keystone.on_power toggle small/wide/round
+    keystone.on_move toggle small/wide/round
     keystone.manual action wide/small/round
     focus.af_now action wide/small/round
     focus.manual action wide/small/round

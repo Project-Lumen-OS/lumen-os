@@ -15,6 +15,7 @@ section keystone  (stock order: settings_tree_product_oscar projection_screen (G
   page focus.settings
   -- auto_correction
   toggle keystone.on_power
+  toggle keystone.on_move
   -- smart
   screen keystone.wall_color
   -- more
@@ -192,6 +193,7 @@ popup keystone (rows with a tile of their own left out)
   keystone.manual
   -- auto_correction
   keystone.on_power
+  keystone.on_move
   -- smart
   keystone.wall_color
   -- more

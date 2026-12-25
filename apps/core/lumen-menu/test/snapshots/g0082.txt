@@ -30,6 +30,7 @@ section focus
   action focus.af_now
   screen focus.manual
   toggle focus.smart
+  info focus.guide  hint picture focus_guide_front
 section lamp
   slider lamp 1..10
   toggle boost
@@ -145,6 +146,7 @@ page settings.advanced
   page settings.power_on_off
 page focus.settings
   toggle focus.smart
+  info focus.guide  hint picture focus_guide_front
 popup keystone (rows with a tile of their own left out)
   keystone.realtime
   keystone.fit_now
