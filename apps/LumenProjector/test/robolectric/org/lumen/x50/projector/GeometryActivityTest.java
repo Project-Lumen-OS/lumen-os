@@ -14,6 +14,7 @@ import org.junit.runner.RunWith;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.GeometryOwner.Tool;
 import org.lumen.testkit.NamedResources;
+import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
@@ -22,7 +23,7 @@ import org.robolectric.annotation.Config;
 
 /** A page that moves a motor has the motors from its first moment in front until its closing calls went out. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, shadows = NamedResources.class)
+@Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class})
 public final class GeometryActivityTest {
     public static final class Lens extends GeometryActivity {
         public Lens() { super(Tool.ZOOM); }

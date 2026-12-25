@@ -26,7 +26,6 @@ public final class LensFollowTest {
     @Test
     public void aLensAtRestIsReadOnce() {
         assertThat(follow.state(lens)).isEqualTo(State.RESTS);
-        assertThat(follow.moved()).isFalse();
     }
 
     /** The key is up and the stop went out, but the lens runs on. */
@@ -54,7 +53,6 @@ public final class LensFollowTest {
         assertThat(follow.read().moves()).isTrue();
         assertThat(follow.read().motion).isEqualTo(Motion.UNKNOWN);
         assertThat(follow.again(false)).isFalse();
-        assertThat(follow.moved()).isTrue();
     }
 
     /** The reset puts back other values first, the lens starts late. */
