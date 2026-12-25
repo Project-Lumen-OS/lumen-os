@@ -670,6 +670,23 @@ en = "Questions and short notices look the same in every Lumen app. Back always 
 ru = "Вопросы и короткие сообщения выглядят одинаково во всех приложениях Lumen. Кнопка «Назад» всегда значит «Нет»."
 
 [[note]]
+id = "signal-languages"
+day = "2026-12-26"
+for = "all -jmgo"
+from = "all-languages-1226.md"
+en = "The signal panel and the sensor card speak your language. They were in English and Russian only."
+ru = "Панель «Сигнал» и карточка датчиков теперь на вашем языке. Раньше они были только на английском и русском."
+
+[[note]]
+id = "installer-languages"
+day = "2026-12-26"
+for = "all"
+way = "live"
+from = "all-languages-1226.md"
+en = "Installing Lumen OS from Lumen OS Live speaks your language, from the first question to Restart."
+ru = "Установка Lumen OS из Lumen OS Live теперь на вашем языке, от первого вопроса до перезагрузки."
+
+[[note]]
 id = "one-font"
 day = "2026-12-26"
 for = "all"
