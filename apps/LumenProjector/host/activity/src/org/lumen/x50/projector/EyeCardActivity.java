@@ -33,7 +33,7 @@ public final class EyeCardActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (!App.isX50()) {
+        if (!Unit.known()) {
             finish();
             return;
         }

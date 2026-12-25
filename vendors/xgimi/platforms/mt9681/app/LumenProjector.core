@@ -7,12 +7,34 @@ src/org/lumen/projector/cec/EarcRules.java
 src/org/lumen/projector/cec/EarcStep.java
 src/org/lumen/projector/cec/HdmiCoreCaps.java
 src/org/lumen/projector/setup/SetupBridge.java
+src/org/lumen/projector/setup/SetupState.java
+# the process of every projector app, its boot, its keys and what other apps ask of it; the family's parts are Mt9681Modules, Mt9681Keys
+# and Mt9681Menu (mt9681-aidl)
+src/org/lumen/projector/App.java
+src/org/lumen/projector/BootReceiver.java
+src/org/lumen/projector/KeyReceiver.java
+src/org/lumen/projector/Keys.java
+src/org/lumen/projector/host/CommonSteps.java
+src/org/lumen/projector/host/KeyActions.java
+src/org/lumen/projector/host/MenuParts.java
+src/org/lumen/projector/host/ModuleStep.java
+src/org/lumen/projector/host/ProjectorModules.java
+src/org/lumen/projector/home/PanelRequestReceiver.java
+src/org/lumen/projector/home/TileAction.java
+src/org/lumen/projector/panel/QuickPanel.java
+src/org/lumen/projector/remote/ProjectorRemoteHost.java
+src/org/lumen/projector/source/SourceRequestReceiver.java
+src/org/lumen/projector/sys/InstallGuard.java
+src/org/lumen/projector/voice/AssistantHost.java
+src/org/lumen/projector/ak/AkOverlay.java
+# what the updater says, for the choice between a sleep and a power off
+src/org/lumen/projector/power/OtaStateReceiver.java
+src/org/lumen/projector/power/UpdateBusy.java
 # the power key, the power menu, the power actions and the sleep timer of every projector (X50KeySleep: how this family sleeps)
 src/org/lumen/projector/power/PowerActions.java
 src/org/lumen/projector/power/PowerKey.java
 src/org/lumen/projector/power/SleepPath.java
 src/org/lumen/projector/power/SleepRule.java
-src/org/lumen/projector/power/UpdateBusy.java
 src/org/lumen/projector/power/SleepTimer.java
 src/org/lumen/projector/power/TimerStyle.java
 src/org/lumen/projector/power/StrPrepare.java

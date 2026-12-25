@@ -13,7 +13,7 @@ import java.nio.file.Files;
  * The MT9681 driver of the stock HDMI player's screen blank around a source switch (lumen-hdmi {@link SwitchBlank}):
  * DisplayManager 168 setScreenOnOffWithAction(on, 4) on the HAL thread, its timers on the same thread. On only where
  * the unit's own stock feature.xml says so, read as stock GmFeatureSupportUtils does: the model folder of
- * the boot model (App.bootModel) under {@value #CONFIG} (true on X50 Ultra, Ultra Max, TITAN and their variants; absent on
+ * the boot model (Unit.model) under {@value #CONFIG} (true on X50 Ultra, Ultra Max, TITAN and their variants; absent on
  * RS30 and MIRA; the same path as AidlFeatures). An unreadable file keeps the rule off (the behaviour before it).
  * X50InputWindow calls {@link #onSwitch} right before every TV 3, lumen-hdmi TvEvents {@link #onTvEvent}.
  */
@@ -42,7 +42,7 @@ final class X50SwitchScreen {
     private static SwitchBlank rule() {
         if (!sRead) {
             sRead = true;
-            String model = App.bootModel();
+            String model = Unit.model();
             boolean on = SwitchBlank.featureOn(featureXml(model), SwitchBlank.FEATURE, false);
             sRule = new SwitchBlank(on);
             Log.i(TAG, SwitchBlank.FEATURE + "=" + on + " (" + model + "): the screen blank around a source switch "

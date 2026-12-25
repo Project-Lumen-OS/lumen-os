@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.power;
 
-import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -42,7 +41,7 @@ public final class Play6Sleep extends CurtainSleep {
 
     private static boolean sInstalled;
 
-    /** Process start (Play6App), once: no HAL call. */
+    /** Process start (Play6Modules), once: no HAL call. The display is told to {@link #onScreenOff} and {@link #onScreenOn} from then on. */
     public static void install(Context ctx) {
         if (sInstalled) return;
         sInstalled = true;
@@ -50,15 +49,6 @@ public final class Play6Sleep extends CurtainSleep {
         PowerUi.install(app, new Play6Sleep());
         LampStandby.install(app);
         LampOffHal.get(app);                                            // a light off of this boot stays ours, an older mark relights
-        IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
-        f.addAction(Intent.ACTION_SCREEN_ON);
-        f.setPriority(IntentFilter.SYSTEM_HIGH_PRIORITY - 1);
-        app.registerReceiver(new BroadcastReceiver() {
-            @Override public void onReceive(Context c, Intent i) {
-                if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) onScreenOff(app);
-                else onScreenOn();
-            }
-        }, f, Context.RECEIVER_EXPORTED);
     }
 
     /**
@@ -70,7 +60,7 @@ public final class Play6Sleep extends CurtainSleep {
         Ui.main().post(() -> LampStandby.onGateOpen(app));
     }
 
-    private static void onScreenOff(Context app) {
+    public static void onScreenOff(Context app) {
         part("lamp off", () -> LampOffHal.get(app).onSleep());
         part("standby", () -> LampStandby.onScreenOff(app));
         part("motor", Hal::stopMotor);
@@ -80,7 +70,7 @@ public final class Play6Sleep extends CurtainSleep {
         part("stock rule", () -> stockPowerOff(app));
     }
 
-    private static void onScreenOn() {
+    public static void onScreenOn() {
         SleepRule.woke();
         part("cec", CecPolicy::onScreenOn);
         part("ai picture", () -> AiScenePolicy.reassert("screen on"));

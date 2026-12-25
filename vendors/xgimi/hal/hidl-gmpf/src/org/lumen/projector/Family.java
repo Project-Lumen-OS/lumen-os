@@ -12,9 +12,10 @@ import org.lumen.projector.audio.AudioPorts;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.KstPoint;
+import org.lumen.projector.host.KeyActions;
+import org.lumen.projector.host.MenuParts;
+import org.lumen.projector.host.ProjectorModules;
 import org.lumen.projector.panel.FamilyColorSpace;
-import org.lumen.projector.panel.GmpfFeatures;
-import org.lumen.projector.panel.GmpfMenuPages;
 import org.lumen.projector.panel.GmpfRules;
 import org.lumen.projector.panel.HidlRows;
 import org.lumen.projector.panel.PanelRules;
@@ -29,6 +30,19 @@ import org.lumen.projector.picture.PictureModes;
  */
 public final class Family {
     private Family() {}
+
+    private static final ProjectorModules MODULES = new GmpfModules();
+    private static final KeyActions KEYS = new GmpfKeys();
+    private static final MenuParts MENU = new GmpfMenu(HidlRows::menu, false);
+
+    /** The parts of the app in their start order. */
+    public static ProjectorModules modules() { return MODULES; }
+
+    /** What the keys of the remote do. */
+    public static KeyActions keys() { return KEYS; }
+
+    /** What the shared menu has here. */
+    public static MenuParts menu() { return MENU; }
 
     /**
      * power.VendorSleep, HAL thread: the stock prepare's vendor calls (power/StrPrepare, power/GmpfStrVendor) on
@@ -130,21 +144,6 @@ public final class Family {
         }
     }
 
-    /** panel.ProjectorMenu: the shared menu's adapter of this family. */
-    public static org.lumen.menu.ProjectorFeatures menuFeatures(Context app) {
-        return HidlRows.menu(app);
-    }
-
-    /** panel.ProjectorMenu: the family's own pages of the shared menu. */
-    public static GmpfMenuPages menuPages(Context app, org.lumen.menu.ProjectorFeatures f) {
-        return new GmpfMenuPages(app, (GmpfFeatures) f);
-    }
-
-    /** panel.ProjectorMenu: the menu's windows in the menu's own overlay host. */
-    public static org.lumen.projector.ui.PanelHost menuHost(Context app) {
-        return null;
-    }
-
     /** panel.GameMenu: the game menu io of this family (as 1.0.10: always). */
     public static org.lumen.projector.panel.Z9xGameIo gameIo(Context c) {
         return new org.lumen.projector.panel.Z9xGameIo(c);
@@ -153,13 +152,13 @@ public final class Family {
     /** No deep sleep blocked notice (power.StrNotice) on this family. */
     public static final boolean STR_NOTICE = false;
 
-    /** App: the process is not direct boot aware (it starts after the unlock): the modules start in onCreate. */
+    /** GmpfModules: the process is not direct boot aware (it starts after the unlock): the modules start in onCreate. */
     public static final boolean DIRECT_BOOT = false;
     /** The unit's model code (core UnitModel, through this recipe's vendor.conf asset), "" when unknown. */
     private static volatile String sModel = "";
 
     /**
-     * App.onCreate, before HalController: the unit's model code from the core (the auto keystone pattern reads its feature
+     * GmpfModules, before HalController: the unit's model code from the core (the auto keystone pattern reads its feature
      * list) and the model's picture modes.
      */
     public static void init(Context app, String model) {
@@ -167,13 +166,13 @@ public final class Family {
         PictureModes.load(() -> app.getAssets().open(PictureModes.ASSET));
     }
 
-    /** App: run {@code r} once the audio policy answers (AudioPorts: a trial without the user's audio files). */
+    /** GmpfModules: run {@code r} once the audio policy answers (AudioPorts: a trial without the user's audio files). */
     public static void whenAudioUp(Context app, String tag, Runnable r) {
         AudioPorts.whenUp(app, new Handler(android.os.Looper.getMainLooper()), tag, r);
     }
 
     /**
-     * App: the stock rule sets of this family: the stock AF card keys, the original frame rate row of Turn off Original
+     * GmpfModules: the stock rule sets of this family: the stock AF card keys, the original frame rate row of Turn off Original
      * frame rate in 3D.
      */
     public static void useStockRules() {
@@ -182,19 +181,19 @@ public final class Family {
                 () -> org.lumen.projector.picture.ContrastModes.frameRefused(g)));
     }
 
-    /** App: the console profile, the game menu, the signal and sensor cards and the wall colour run on this family. */
+    /** GmpfModules: the console profile, the game menu, the signal and sensor cards and the wall colour run on this family. */
     public static boolean gameMode() {
         return true;
     }
 
     /**
-     * App (game/GmpfGameType): Lumen builds of this family before integ 8b0d93eac (2026-11-29) wrote the game mode type
+     * GmpfModules (game/GmpfGameType): Lumen builds of this family before integ 8b0d93eac (2026-11-29) wrote the game mode type
      * Manual (IGmpf2 56(0)) on every console session, and the vendor ignores ALLM on a Manual input (getAllmEnableState
      * false); each HDMI input goes back to Auto, the stock default, once (core game/GameTypeAuto, 2026-11-30).
      */
     public static final boolean GAME_TYPE_AUTO_ONCE = true;
 
-    /** App start, where GAME_TYPE_AUTO_ONCE: the store of the one-time move of an old build's Manual (GmpfGameType). */
+    /** GmpfModules, where GAME_TYPE_AUTO_ONCE: the store of the one-time move of an old build's Manual (GmpfGameType). */
     public static void installGameTypeOnce(Context c) {
         org.lumen.projector.game.GmpfGameType.install(c);
     }
@@ -208,7 +207,7 @@ public final class Family {
     }
 
     /**
-     * App start: what the game mode keeps after the vendor's start (GmpfGameKeep): the latency levels the removed option
+     * GmpfModules: what the game mode keeps after the vendor's start (GmpfGameKeep): the latency levels the removed option
      * Allow picture mode in game mode held (core GamePicture) and the HDR pick (core GameHdr), on the vendor's events.
      */
     public static void installGameKeeps(Context c) {
@@ -356,20 +355,6 @@ public final class Family {
     /** The prefix of the core classes' thread names and preference files on this family. */
     public static final String THREAD_PREFIX = "z9x";
 
-    // ---- voice.AssistantHost
-    /** voice.AssistantHost: the assistant keeps its full animations (no weak GPU on this family). */
-    public static final boolean ASSIST_LOW_POWER = false;
-
-    /** voice.AssistantHost: the keystone the assistant asks for (272 / 326 on "lumen-kst", no fit to the wall). */
-    public static void assistKeystone(Context c) {
-        Hal.requestKeystone(c, false);
-    }
-
-    /** KeyReceiver: the mic key is the voice assistant's (lumen-voice). */
-    static void micKey(Context c, android.view.KeyEvent ev, boolean beganAsleep, boolean setupDone) {
-        org.lumen.voice.MicKey.key(c, ev, beganAsleep, setupDone);
-    }
-
     // ---- HalController
     /** HalController: what this family's vendor expects at power-on. */
     static Handshake handshake(HalController hc) {
@@ -427,90 +412,9 @@ public final class Family {
         org.lumen.projector.eye.EyeWatchdog.arm(on);
     }
 
-    /** KeyReceiver: stop a manual focus move (posts; sends 2 only if the motor moves). */
-    static void motorStop(Context ctx) {
-        HalController.get(ctx).motor().stop();
-    }
-
-    /** KeyReceiver: a focus step key down (dir: stock LEFT 1, RIGHT 0): the first press starts the motor, a repeat
-     *  feeds its 700 ms watchdog. */
-    static void focusStep(Context ctx, int dir, boolean firstDown) {
-        MotorController motor = HalController.get(ctx).motor();
-        if (firstDown) motor.start(dir);
-        else motor.feed();
-    }
-
-    /** App: the modules of the persistent process in their start order (one list for the gmpf families, GmpfModules). */
-    static void startModules(App app) {
-        GmpfModules.start(app);
-    }
-
-    /** App at SCREEN_OFF: the modules' screen off (GmpfModules). */
-    static void screenOff(Context c, HalController hal) {
-        GmpfModules.screenOff(c, hal);
-    }
-
-    /** App at SCREEN_ON: the modules' screen on (GmpfModules). */
-    static void screenOn(Context c) {
-        GmpfModules.screenOn(c);
-    }
-
-    /** KeyReceiver: the eye mask's key rule (eye.EyeGuard): true = the key is the mask's. */
-    static boolean eyeKey(android.view.KeyEvent ev) {
-        return org.lumen.projector.eye.EyeGuard.onGlobalKey(ev);
-    }
-
     /** recents.RecentsActivity, the voice: the window of the eye protection is over the picture. */
     public static boolean eyeCovered(Context c) {
         return org.lumen.projector.eye.EyeGuard.isActive();
-    }
-
-    /** KeyReceiver: the stock Turn off screen of this family (the menu's LampOff over power/LampOffHal). */
-    static org.lumen.menu.LampOff lampOff(Context ctx) {
-        return org.lumen.projector.power.LampOffHal.get(ctx);
-    }
-
-    /** KeyReceiver: the Focus key's manual focus screen. */
-    static void openManualFocus(Context ctx) {
-        ManualFocusWindow.open(ctx);
-    }
-
-    /** KeyReceiver: a focus step key always goes to the motor's owner, which asks for the HAL itself. */
-    static boolean focusStepRefused(Context ctx, boolean firstDown) {
-        return false;
-    }
-
-    /** KeyReceiver: autofocus on the Focus key (1 s debounce inside). */
-    static void requestAutofocus(Context ctx) {
-        HalController.get(ctx).requestAutofocus();
-    }
-
-    /** KeyReceiver: Lumen OS installs (sys.InstallGuard): every global key is ignored but the eye mask's. */
-    static boolean installing() {
-        return org.lumen.projector.sys.InstallGuard.active();
-    }
-
-    /** KeyReceiver: the remote power key, and what any key means to the standby, the timer and the curtain (power.PowerUi). */
-    static boolean powerKey(Context ctx, android.content.Intent intent, android.view.KeyEvent ev) {
-        return org.lumen.projector.power.PowerUi.onGlobalKey(ctx, intent, ev);
-    }
-
-    /** KeyReceiver: no own use of the remote's shortcut key on this family. */
-    static boolean isShortcutKey(android.view.KeyEvent ev) {
-        return false;
-    }
-
-    static void shortcutKey(Context ctx) {
-    }
-
-    /** KeyReceiver: the gear long press of the menu (the game menu while game mode runs on HDMI, else the fallback). */
-    static void gearLong(Context ctx, Runnable fallback) {
-        org.lumen.projector.panel.ProjectorMenu.gearLong(ctx, fallback);
-    }
-
-    /** KeyReceiver: the Ambient key starts the screensaver only when the user's switch is on (dream.DreamSettings). */
-    static boolean dreamEnabled(Context ctx) {
-        return org.lumen.projector.dream.DreamSettings.isEnabled(ctx);
     }
 
     /**
@@ -547,22 +451,6 @@ public final class Family {
         org.lumen.projector.game.HdmiEvents.onEvent(ctx, intent);
     }
 
-    // ---- panel.QuickPanel and home.PanelRequestReceiver: this family's menu and what Lumen Home's tiles do
-    /** Runs {@code use} on the menu, built on first use. */
-    public static void menu(Context app, java.util.function.Consumer<org.lumen.projector.panel.MenuController> use) {
-        use.accept(org.lumen.projector.panel.ProjectorMenu.get(app));
-    }
-
-    /** The menu if it is built now, else null. */
-    public static org.lumen.projector.panel.MenuController menuBuilt() {
-        return org.lumen.projector.panel.ProjectorMenu.built();
-    }
-
-    /** The screen of the four corners; opened from outside the menu, BACK just closes it. */
-    public static void openManualKeystone(Context app) {
-        org.lumen.projector.panel.ManualKeystonePanel.open(app, null);
-    }
-
     // ---- panel.RotatePanel (and the other adjustment cards): the family's HAL steps and how keys become steps
     /** Keys are queued and sent as few steps as possible (false: one step at a time between two fresh reads). */
     public static final boolean ADJUST_COALESCE = false;
@@ -577,13 +465,4 @@ public final class Family {
 
     public static void rotateInstall(Context app) { org.lumen.projector.panel.GmpfRotateIo.install(app); }
 
-    /**
-     * Settings > About projector hours and light source hours (lumen-about AboutHost, core App): the IGmpf2 client's
-     * getMachineUsageTime(1) minutes and getLightUsageInfo JSON, as the stock About page; a call this projector's HAL
-     * table lacks (RS 20 v1.6.52: no machine time) sends nothing and has no row.
-     */
-    public static org.lumen.about.UsageHours usageHours(Context app) {
-        Gmpf2Client g2 = HalController.get(app).client2();
-        return org.lumen.about.UsageHours.read(g2::machineMinutes, g2::lightUsageInfo, p -> Log.w("LumenProjector", p));
-    }
 }

@@ -15,8 +15,6 @@ kst-restore     res/values*/strings_kst_restore.xml
 # the audio device callbacks behind the audio policy check, with the no sound notice of Lumen OS Live
 audio-ports     src/org/lumen/projector/audio/AudioPorts.java src/org/lumen/projector/audio/AudioPortRules.java
 audio-ports     res/values*/strings_trial.xml
-# the install key guard host test (it reads the repository, not the assembled tree)
-install-test    test/install/
 # the stock parts of the AIDL gmpf line (Z9X HB): its fit to screen hint window, the Boost rules
 # of its picture modes, its stock labels
 curtain-align       src/org/lumen/projector/CurtainAlignOverlay.java res/values*/strings_hb_curtain.xml
@@ -41,8 +39,8 @@ lens-mode           src/org/lumen/projector/lens/LensMode.java
 lamp-level          src/org/lumen/projector/power/LampLevel.java src/org/lumen/projector/power/LevelLoan.java
 # the Play 6 start of its persistent process (the start gate and the modules of its stock), the owner of its shared
 # menu and the plain-Java rules of its menu adapter
-play6-start         src/org/lumen/projector/Play6App.java src/org/lumen/projector/Device.java
-menu-play6          src/org/lumen/projector/panel/Play6Menu.java src/org/lumen/projector/panel/Play6MenuGates.java src/org/lumen/projector/panel/Play6ZoomShiftPanel.java src/org/lumen/projector/panel/ZoomIo.java src/org/lumen/projector/panel/Play6MenuPages.java src/org/lumen/projector/panel/Play6KeystonePanel.java src/org/lumen/projector/panel/KeystoneIo.java src/org/lumen/projector/panel/Corners.java
+play6-start         src/org/lumen/projector/Device.java
+menu-play6          src/org/lumen/projector/panel/Play6MenuGates.java src/org/lumen/projector/panel/Play6ZoomShiftPanel.java src/org/lumen/projector/panel/ZoomIo.java src/org/lumen/projector/panel/Play6MenuPages.java src/org/lumen/projector/panel/Play6KeystonePanel.java src/org/lumen/projector/panel/KeystoneIo.java src/org/lumen/projector/panel/Corners.java
 # the Play 6 lamp-only standby (the stock power menu's Screen off: the lamp off, Android awake, any key wakes)
 lamp-standby        src/org/lumen/projector/power/LampStandby.java
 # the Play 6 texts

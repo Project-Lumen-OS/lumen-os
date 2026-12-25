@@ -5,40 +5,44 @@ import android.content.Context;
 import android.util.Log;
 
 import org.lumen.menu.FeatureStore;
+import org.lumen.menu.MenuProfile;
 import org.lumen.projector.Family;
 import org.lumen.projector.Ui;
 import org.lumen.projector.home.HomeScreens;
+import org.lumen.projector.host.MenuParts;
 
 import java.util.Locale;
 
 /**
- * The owner of the shared projector menu on every projector (apps/core/lumen-menu): one
- * MenuController (quick panel D) with the family's adapter and pages (Family.menuFeatures, Family.menuPages), built
- * on first use and again after a locale change. The menu's windows live in the family's window host (Family.menuHost: null = the
- * overlay host of the menu; the MT9681 family: its activity host, never over LumenEyeGuard's cover), in the same host
- * the game menu's, a module that only some models have (apps/core/lumen-gamemenu). A menu of another locale is built anew on its next use. The values live beside it in the one store of
- * the process ({@link #store}), which needs no menu. Main thread only.
+ * The owner of the shared projector menu on every projector (apps/core/lumen-menu): one MenuController (quick panel D) over
+ * what the family puts into it ({@link MenuParts}: the projector under it, its own pages, its windows), built on first use and
+ * again after a change of the language. A family with little memory lets it go with its last window. The values live beside it in
+ * the one store of the process ({@link #store}), which needs no menu. The game menu, a module that only some models have
+ * (apps/core/lumen-gamemenu), lives in the same windows. Main thread only.
  *
- * Keys (profile keys): gear short = the user's choice, the quick menu or Picture settings (QuickPanel.gearShort,
- * MenuController.onGearShort), gear long = the profile's gear long action
- * (the game menu while game mode runs on the HDMI input on screen), else the fallback (TV settings): KeyReceiver
- * calls {@link #gearLong}.
+ * <p>Whoever opens the menu comes through {@link QuickPanel}, but for a held gear ({@link #gearLong}).
  */
 public final class ProjectorMenu {
     private static final String TAG = "ProjectorMenu";
+    private static final MenuParts PARTS = Family.menu();
     private static FeatureStore sStore;
     private static MenuController sMenu;
+    /** The store and the language that {@link #sMenu} was built with. */
+    private static FeatureStore sShown;
     private static Locale sLocale;
     private static MenuRemote sRemote;
+    private static FeatureStore sRemoteOf;
 
     private ProjectorMenu() {}
 
     /**
-     * The values of the projector and the one way to change them, for the life of the process and without any view: for
-     * keys, the serial port, the game menu, Lumen Core.
+     * The values of the projector and the one way to change them, without any view: for keys, the serial port, the game menu,
+     * Lumen Core. For the life of the process, or until the projector offers other things ({@link MenuParts#current}).
      */
     public static FeatureStore store(Context c) {
-        if (sStore == null) sStore = AppStore.of(c, Family.menuFeatures(c.getApplicationContext()), new HomeScreens(c));
+        if (sStore == null || !PARTS.current(sStore.device())) {
+            sStore = AppStore.of(c, PARTS.features(c.getApplicationContext()), new HomeScreens(c));
+        }
         return sStore;
     }
 
@@ -46,11 +50,13 @@ public final class ProjectorMenu {
     public static MenuController get(Context c) {
         Context app = c.getApplicationContext();
         Locale now = app.getResources().getConfiguration().getLocales().get(0);
-        if (sMenu != null && !now.equals(sLocale)) onLocaleChanged();
+        FeatureStore values = store(app);
+        if (sMenu != null && (!now.equals(sLocale) || values != sShown)) drop();
         if (sMenu == null) {
-            FeatureStore values = store(app);
-            sMenu = new MenuController(app, values, Family.menuPages(app, values.device()), Family.menuHost(app));
+            sMenu = new MenuController(app, values, PARTS.pages(app, values.device()), PARTS.windows(app));
+            if (!PARTS.kept()) sMenu.setOwner(LIGHT);
             sLocale = now;
+            sShown = values;
         }
         return sMenu;
     }
@@ -58,12 +64,39 @@ public final class ProjectorMenu {
     /** The projector for Lumen Core: the store without a view. The menu is built only for a page of its own that is asked for. */
     public static org.lumen.netapi.Projector remote(Context c) {
         Context app = c.getApplicationContext();
-        if (sRemote == null) sRemote = new MenuRemote(app, store(app), f -> get(app).openPageOf(f));
+        FeatureStore values = store(app);
+        if (sRemote == null || values != sRemoteOf) {
+            sRemote = new MenuRemote(app, values, f -> get(app).openPageOf(f));
+            sRemoteOf = values;
+        }
         return sRemote;
     }
 
-    /** The menu if it was built, else null (no build just to refresh). */
+    /** The menu if it is built now, else null (no build just to refresh). */
     public static MenuController built() { return sMenu; }
+
+    private static void drop() {
+        MenuController m = sMenu;
+        sMenu = null;
+        if (m != null) m.dispose();
+    }
+
+    /** Little memory: the menu goes with its last window. The way back from a screen that it opened keeps it, and it is the menu again then. */
+    private static final MenuController.Owner LIGHT = new MenuController.Owner() {
+        @Override public void opens(MenuController m) {
+            if (sMenu == m) return;
+            drop();
+            sMenu = m;
+        }
+
+        @Override public void idle(MenuController m) {
+            Ui.main().post(() -> {
+                if (sMenu != m || m.isShowing()) return;
+                Log.i(TAG, "menu window closed: controller released");
+                drop();
+            });
+        }
+    };
 
     /** The vendor's events settle before the input on screen takes its picture copies (the stock signal card's wait). */
     static final long INPUTS_SETTLE_MS = 1_500;
@@ -104,28 +137,31 @@ public final class ProjectorMenu {
         Ui.main().postDelayed(INPUTS_CHECK, INPUTS_SETTLE_MS);
     }
 
-    /** Locale changed (App, main thread): the shown menu closes, the next use builds it again with the new texts. */
-    public static void onLocaleChanged() {
-        MenuController m = sMenu;
-        sMenu = null;
-        if (m != null) m.dispose();
-    }
+    /** The language changed (App): the shown menu closes, the next use builds it again with the new texts. */
+    public static void onLocaleChanged() { drop(); }
 
     /**
-     * App.onCreate: the rows of the professional settings page become "Remote buttons" actions that this menu answers
+     * Process start: the rows of the professional settings page become "Remote buttons" actions that this menu answers
      * (lumen-menu ProKeys; the menu is built when the list or a key first needs it).
      */
     public static void installKeys(Context c) {
         ProKeys.install(c, ProjectorMenu::get);
     }
 
-    /** Gear key held (KeyReceiver): the profile's gear long action, else {@code fallback}. */
+    /** The gear is held (KeyReceiver): the long action of the profile, else {@code fallback}, for which no menu is built. */
     public static void gearLong(Context c, Runnable fallback) {
+        if (sMenu == null) {
+            MenuProfile p = MenuController.profile(c.getApplicationContext());
+            if (!p.ok() || "none".equals(p.gearLong())) {
+                fallback.run();
+                return;
+            }
+        }
         try {
             get(c).onGearLong(fallback);
         } catch (Throwable t) {
             Log.e(TAG, "gear long press", t);
-            if (fallback != null) fallback.run();
+            fallback.run();
         }
     }
 }

@@ -12,7 +12,6 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.remote.RemotePairing;
-import org.lumen.remote.RemoteState;
 
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -43,7 +42,7 @@ public final class SetupBridgeProvider extends SetupBridge {
         super(TAG);
     }
 
-    /** Play6App, once the remote module started: remote_state reports it (a family whose remote starts late). */
+    /** Once the remote module started: remote_state reports it (a family whose remote starts late). */
     public static void remoteStarted() {
         sRemoteStarted = true;
     }
@@ -120,19 +119,7 @@ public final class SetupBridgeProvider extends SetupBridge {
             b.putString("found", "");
             return b;
         }
-        return remoteBundle(RemotePairing.state(app));
-    }
-
-    static Bundle remoteBundle(RemoteState st) {
-        Bundle b = new Bundle();
-        b.putInt("bonded", st.bonded);
-        b.putBoolean("connected", st.connected);
-        b.putString("name", st.name);
-        b.putBoolean("scanning", st.scanning);
-        b.putString("mode", st.mode);
-        b.putBoolean("pairing", st.pairing);
-        b.putString("found", st.found);
-        return b;
+        return SetupState.remote(RemotePairing.state(app));
     }
 
     /** hal_state fields: ready, kstRunning, afBusy, akOverlay, curtainFit (cached, may be absent). */

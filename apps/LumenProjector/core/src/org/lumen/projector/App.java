@@ -11,163 +11,128 @@ import android.os.LocaleList;
 import android.os.UserManager;
 import android.util.Log;
 
+import org.lumen.about.AboutHost;
+import org.lumen.about.UsageHours;
+import org.lumen.core.android.RollbackWatch;
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.host.ModuleStep;
+import org.lumen.projector.host.ProjectorModules;
+import org.lumen.projector.mem.MemoryGuard;
 import org.lumen.projector.panel.ProjectorMenu;
 
 /**
- * Persistent process entry. Everything is wrapped: a crash here would restart the persistent
- * process in a tight loop. No HAL call happens here: HalController only starts its worker
- * threads, and the handshake itself waits for sys.boot_completed=1 and the lamp.
+ * The persistent process of every projector app. What runs in it is the family's ({@link ProjectorModules}): this class knows
+ * no vendor and calls none. Everything is a step of its own ({@link ModuleStep}), because a crash here would restart the
+ * process over and over.
  *
- * The family (org.lumen.projector.Family) decides what differs: a direct boot aware family (Family.DIRECT_BOOT, the
- * Z9X HB) starts before the user unlocks, so onCreate starts only the
- * family's tables (Family.init) and HalController, and the modules (startModules) run once the user is unlocked
- * (isUserUnlocked, or ACTION_USER_UNLOCKED); every other family starts them at once. The family's stock rule sets
- * (useStockRules) and its feature gates (gameMode, STR_NOTICE) are asked where they apply.
- *
- * The modules themselves (overlay windows, power policy, remote pairing, eye guard ...) and what they do at
- * SCREEN_OFF / SCREEN_ON are the family's list (Family.startModules, screenOff, screenOn): the core starts the process
- * and names no vendor. Each install is isolated: one failing module never
- * stops the others.
+ * <p>The order: the family's tables before the providers of the app, the vendor's start, the names of old preference files, the
+ * family's own start of the process, then its parts as soon as they may start (at once, after the unlock of the user, or behind
+ * a gate of the family). A Lumen Core from the Store that keeps failing starts nothing but the vendor, and waits for the
+ * watchdog of the image.
  */
-public final class App extends Application implements org.lumen.about.AboutHost {
-
+public final class App extends Application implements AboutHost {
     private static final String TAG = "LumenProjector";
 
-    /** startModules ran (main thread). */
-    private boolean modulesStarted;
+    /** The family's parts: only after RollbackWatch, which must outlive whatever fails in them. */
+    private ProjectorModules modules;
+    /** This process only waits for the watchdog. */
+    private boolean quiet;
+    private boolean started, listens;
+    /** What waits for the unlock of the user. */
+    private Runnable atUnlock;
+    /** The languages of the texts that were built. */
+    private LocaleList locales;
 
-    /** Locales at the last onCreate / configuration change (main thread). */
-    private LocaleList mLocales;
+    @Override public String dlpImageLine() { return modules.ours(this) ? modules.dlpImageLine() : null; }
 
-    /** The About FPGA row's light engine line (lumen-about AboutHost): no such HAL read on these families. */
-    @Override public String dlpImageLine() { return null; }
-
-    /** The About projector hours and light source hours (lumen-about AboutHost): the family's HAL reads. */
-    @Override public org.lumen.about.UsageHours usageHours() { return Family.usageHours(this); }
-
-    /** A Lumen Core from the Store that keeps failing starts nothing here and waits for the watchdog. */
-    private boolean mQuiet;
+    @Override public UsageHours usageHours() { return modules.ours(this) ? modules.usageHours(this) : UsageHours.NONE; }
 
     /** Before the providers of the app and everything else that can fail. */
-    @Override protected void attachBaseContext(android.content.Context base) {
+    @Override protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
-        mQuiet = org.lumen.core.android.RollbackWatch.first(this);
+        quiet = RollbackWatch.first(this);
+        modules = Family.modules();
+        ModuleStep.run("tables", () -> modules.tables(this));
     }
 
-    @Override
-    public void onCreate() {
+    @Override public void onCreate() {
         super.onCreate();
-        if (mQuiet) return;
-        // the preferences files of images before the round 2 rename move to their names (LegacyPrefs)
-        org.lumen.system.LegacyPrefs.migrate(this);
-        try { mLocales = getResources().getConfiguration().getLocales(); } catch (Throwable ignored) { }
-        try { Ui.main(); } catch (Throwable t) { Log.e(TAG, "Ui.main", t); }
-        try { Family.init(this, UnitModel.read(this)); } catch (Throwable t) { Log.e(TAG, "family init", t); }
-        HalController hal = null;
-        try {
-            hal = HalController.get(this);
-            hal.start();
-        } catch (Throwable t) {
-            Log.e(TAG, "HalController start", t);
+        ModuleStep.run("vendor start", () -> modules.vendorStart(this));
+        if (quiet) return;
+        ModuleStep.run("old preferences", () -> modules.oldPreferences(this));
+        if (!modules.ours(this)) {
+            Log.w(TAG, "this is no projector of this app: idle");
+            return;
         }
-        boolean unlocked = false;
-        try {
-            UserManager um = getSystemService(UserManager.class);
-            unlocked = !Family.DIRECT_BOOT || um == null || um.isUserUnlocked();
-        } catch (Throwable t) {
-            Log.w(TAG, "isUserUnlocked: " + t);
-        }
-        if (unlocked) {
-            startModules(hal);
-        } else {
-            Log.i(TAG, "user locked: handshake only, the modules start at unlock");
-            try { registerUnlockReceiver(hal); } catch (Throwable t) { Log.e(TAG, "unlock receiver", t); }
-        }
+        locales = getResources().getConfiguration().getLocales();
+        Ui.main();
+        ModuleStep.run("unlock receiver", this::listenToUnlock);
+        ModuleStep.run("process start", () -> modules.processStart(this));
+        ModuleStep.run("start gate", () -> modules.whenReady(this, this::startModules));
     }
 
-    /** The onCreate body after HalController.start (main thread, once, after the user unlocked). */
-    private void startModules(HalController hal) {
-        if (modulesStarted) return;
-        modulesStarted = true;
-        // the family's modules in their start order: its vendor layer holds the list (Family.startModules)
-        Family.startModules(this);
-        // Lumen Core, the door of Lumen Store modules (apps/core/lumen-core): the menu's engine the network API drives
-        try {
-            org.lumen.core.android.LumenCore.start(this, () -> ProjectorMenu.remote(this), ProjectorMenu::built);
-        } catch (Throwable t) { Log.e(TAG, "LumenCore.start", t); }
-        // a family that is not direct boot aware starts after the unlock: its receiver serves the Recents boot-clean
-        if (!Family.DIRECT_BOOT) {
-            try { registerUnlockReceiver(hal); } catch (Throwable t) { Log.e(TAG, "unlock receiver", t); }
+    /** Once, on the thread of the family's gate. */
+    private void startModules() {
+        synchronized (this) {
+            if (started) return;
+            started = true;
         }
-        try {
-            registerScreenReceiver(hal);
-        } catch (Throwable t) {
-            Log.e(TAG, "screen receiver", t);
-        }
-        // 2026-11-04, hb-t7: the HAL is often connected before the modules start (a restart within a boot, the direct
-        // boot split), so the connect hooks they just added (DreamLamp / TimerLamp marker recovery, zoom / keystone
-        // session clean-up) run now, once (HalController.lateStart)
-        try { if (hal != null) hal.runLateConnectHooks(); } catch (Throwable t) { Log.e(TAG, "late connect hooks", t); }
+        for (ModuleStep s : modules.steps(this)) s.run();
+        ModuleStep.run("screen receiver", this::listenToScreen);
+        ModuleStep.run("after the start", () -> modules.started(this));
+    }
+
+    // ------------------------------------------------------------------ for the families
+    /** The user has unlocked the projector: preferences and activities work. */
+    public boolean unlocked() {
+        UserManager um = getSystemService(UserManager.class);
+        return um == null || um.isUserUnlocked();
+    }
+
+    /** {@code start} as soon as the user has unlocked the projector. Main thread. */
+    public void atUnlock(Runnable start) {
+        Log.i(TAG, "user locked: the modules start at the unlock");
+        atUnlock = start;
     }
 
     /**
-     * ACTION_USER_UNLOCKED is a registered-only broadcast: the modules start then (direct boot), and, as on the
-     * Z9X, RecentTasks loads the persisted tasks at unlock, so the Recents boot-clean (MemoryGuard P3) also runs
-     * then (once per boot). Registered while the user is locked at process start (direct boot), else once the
-     * modules started (startModules runs only once).
+     * From now on the family hears that the display goes off and on. The app does it itself once every step ran; a family whose
+     * power key works before its gate opens asks for it earlier.
      */
-    private void registerUnlockReceiver(final HalController hal) {
-        BroadcastReceiver r = new BroadcastReceiver() {
-            @Override public void onReceive(Context c, Intent i) {
-                try {
-                    if (i != null && Intent.ACTION_USER_UNLOCKED.equals(i.getAction())) {
-                        startModules(hal);
-                        org.lumen.projector.mem.MemoryGuard.onBoot(c, "user unlocked");
-                    }
-                } catch (Throwable t) {
-                    Log.w(TAG, "unlock: " + t);
-                }
-            }
-        };
-        registerReceiver(r, new IntentFilter(Intent.ACTION_USER_UNLOCKED), Context.RECEIVER_EXPORTED);
-    }
-
-    /**
-     * The persistent process is not restarted on a language change, so the overlays that build
-     * their labels once (quick panel rows, AK captions) are rebuilt here: the panel is closed and
-     * rebuilt with the new language on the next gear press. Main thread.
-     */
-    @Override
-    public void onConfigurationChanged(Configuration newConfig) {
-        super.onConfigurationChanged(newConfig);
-        try {
-            LocaleList now = newConfig.getLocales();
-            if (now == null || now.equals(mLocales)) return;
-            Log.i(TAG, "locale changed " + mLocales + " -> " + now + ": rebuilding overlays");
-            mLocales = now;
-            try { ProjectorMenu.onLocaleChanged(); } catch (Throwable t) { Log.w(TAG, "menu locale: " + t); }
-            try { AkOverlay.onLocaleChanged(); } catch (Throwable t) { Log.w(TAG, "AkOverlay locale: " + t); }
-        } catch (Throwable t) {
-            Log.e(TAG, "onConfigurationChanged", t);
-        }
-    }
-
-    /** SCREEN_OFF / SCREEN_ON to the family's modules (Family.screenOff, Family.screenOn). Main thread. */
-    private void registerScreenReceiver(final HalController hal) {
-        BroadcastReceiver screen = new BroadcastReceiver() {
-            @Override public void onReceive(Context c, Intent i) {
-                String a = i == null ? null : i.getAction();
-                if (Intent.ACTION_SCREEN_OFF.equals(a)) {
-                    Family.screenOff(c, hal);
-                } else if (Intent.ACTION_SCREEN_ON.equals(a)) {
-                    Family.screenOn(c);
-                }
-            }
-        };
+    public synchronized void listenToScreen() {
+        if (listens) return;
+        listens = true;
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         f.addAction(Intent.ACTION_SCREEN_ON);
         f.setPriority(IntentFilter.SYSTEM_HIGH_PRIORITY - 1);
-        registerReceiver(screen, f, Context.RECEIVER_EXPORTED);
+        registerReceiver(new BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent i) {
+                if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) ModuleStep.run("screen off", () -> modules.screenOff(c));
+                else if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) ModuleStep.run("screen on", () -> modules.screenOn(c));
+            }
+        }, f, Context.RECEIVER_EXPORTED);
+    }
+
+    // ------------------------------------------------------------------ Android
+    /** Android loads the recent apps of the last boot at the unlock, so they are emptied here, once per boot (sys.AndroidBoot too). */
+    private void listenToUnlock() {
+        registerReceiver(new BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent i) {
+                Runnable start = atUnlock;
+                atUnlock = null;
+                if (start != null) ModuleStep.run("start at the unlock", start::run);
+                ModuleStep.run("recent apps", () -> MemoryGuard.onBoot(c, "user unlocked"));
+            }
+        }, new IntentFilter(Intent.ACTION_USER_UNLOCKED), Context.RECEIVER_EXPORTED);
+    }
+
+    /** The process outlives a change of the language: what was built with its texts is built again. Main thread. */
+    @Override public void onConfigurationChanged(Configuration now) {
+        super.onConfigurationChanged(now);
+        if (locales == null || now.getLocales().equals(locales)) return;
+        Log.i(TAG, "language " + locales + " -> " + now.getLocales());
+        locales = now.getLocales();
+        ModuleStep.run("menu language", ProjectorMenu::onLocaleChanged);
+        ModuleStep.run("auto keystone language", AkOverlay::onLocaleChanged);
     }
 }

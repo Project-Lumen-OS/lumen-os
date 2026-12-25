@@ -8,7 +8,7 @@ import android.util.Log;
 
 import org.lumen.projector.AfCardOverlay;
 import org.lumen.projector.AfTipsOverlay;
-import org.lumen.projector.ak.AkScreen;
+import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.wallcolor.WallColor;
 
@@ -34,11 +34,11 @@ final class X50FocusEvents {
 
     private X50FocusEvents() {}
 
-    /** App.onCreate: the auto keystone screen and the card answer through this app, then the callback is registered. */
+    /** Process start: the auto keystone screen and the card answer through this app, then the callback is registered. */
     static void install(Context c) {
         sApp = c.getApplicationContext();
-        AkScreen.install(c, new X50AkHost());
-        GeometryOwner.keystone(AkScreen::isActive);               // also a keystone that the vendor started by itself
+        AkOverlay.install(c);
+        GeometryOwner.keystone(AkOverlay::isActive);              // also a keystone that the vendor started by itself
         AfCardOverlay.install(new X50AfCard(c));
         Gmpf.whenVendorDied(() -> register(0));
         register(0);
@@ -72,9 +72,9 @@ final class X50FocusEvents {
         if (WallColor.onFocusEvent(type, value)) return;
         MAIN.post(() -> {
             try {
-                if (AkScreen.onFocusEvent(type, value)) return;
+                if (AkOverlay.onFocusEvent(type, value)) return;
             } catch (Throwable t) {
-                Log.w(TAG, "AkScreen.onFocusEvent(" + type + "): " + t);
+                Log.w(TAG, "AkOverlay.onFocusEvent(" + type + "): " + t);
             }
             try {
                 Context app = sApp;

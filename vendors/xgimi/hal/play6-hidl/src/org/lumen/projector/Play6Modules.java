@@ -19,67 +19,79 @@ import android.os.UserManager;
 import android.provider.Settings;
 import android.util.Log;
 
+import org.lumen.audio.SoundOutput;
+import org.lumen.play6.VendorStart;
+import org.lumen.projector.ambient.AmbientLight;
+import org.lumen.projector.audio.BtAudio;
+import org.lumen.projector.audio.Play6Peq;
 import org.lumen.projector.battery.Battery;
+import org.lumen.projector.cec.CecPolicy;
 import org.lumen.projector.cec.CecVendorWake;
+import org.lumen.projector.cec.Play6CecWake;
 import org.lumen.projector.diag.Probe;
+import org.lumen.projector.eye.EyeGuard;
+import org.lumen.projector.host.CommonSteps;
+import org.lumen.projector.host.ModuleStep;
+import org.lumen.projector.host.ProjectorModules;
+import org.lumen.projector.lens.LensWatcher;
+import org.lumen.projector.panel.GmpfSensorReader;
+import org.lumen.projector.panel.MenuSignalText;
+import org.lumen.projector.panel.Play6AdjustSession;
 import org.lumen.projector.panel.Play6KeystonePanel;
+import org.lumen.projector.panel.Play6SignalReader;
+import org.lumen.projector.panel.ProfileSound;
 import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.power.LampStandby;
 import org.lumen.projector.power.Play6Sleep;
 import org.lumen.projector.power.UiReady17;
-import org.lumen.remote.RemotePairing;
+import org.lumen.projector.remote.ProjectorRemoteHost;
 import org.lumen.projector.setup.SetupBridgeProvider;
 import org.lumen.projector.setup.SetupEvents;
+import org.lumen.projector.source.GmpfTvEvents;
+import org.lumen.projector.source.Play6Hdmi;
+import org.lumen.projector.speaker.SpeakerMode;
 import org.lumen.projector.sys.AndroidBoot;
+import org.lumen.projector.voice.AssistantHost;
+import org.lumen.remote.RemotePairing;
+import org.lumen.sensors.SensorPanel;
+import org.lumen.signal.SignalPanel;
+import org.lumen.stats.StatsJob;
+import org.lumen.voice.Assistant;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Start of the Lumen modules in the persistent process of the Play 6 (design notes
- * 2.2). org.lumen.play6.App.onCreate calls {@link #onProcessStart} as its one added line, right after
- * BootHandshake.start (check K). That call only posts work: no HAL, no file I/O, no wait.
+ * The parts of the projector app on the Play 6. The vendor turns the projector off a few seconds after its logo unless the stock
+ * boot handshake runs ({@link VendorStart}), so that one comes first of all and before the unlock.
  *
- * The start gate, checked every 500 ms on p6-hal (no wake lock): sys.boot_completed=1; init.svc.bootanim
- * not "running"; the user unlocked; no live thread "lumen-boot" in this process (BootHandshake runs there,
- * up to its trailing 394 read; read only, BootHandshake stays unchanged). Then 2 s more. There is no time
- * cap: if "lumen-boot" never ends the gate never opens (fail closed), and a line is logged every 30 s.
- * Until then the Hal facade refuses every call.
+ * <p>Everything else that talks to the vendor waits for a gate, looked at every 500 ms on p6-hal (no wake lock): the boot is
+ * complete, the boot animation is over, the user has unlocked the projector, and the handshake's thread "lumen-boot" has ended;
+ * then 2 s more. There is no limit: a handshake that never ends keeps the gate closed, and the log says so every 30 s. Until
+ * then the Hal facade refuses every call.
  *
- * At the gate, in this order: the connected hooks of the probe (test builds), of the manual keystone
- * markers, of the battery (battery/Battery: its power event hook, first read 5 s after the connect) and of
- * the input window (source/Play6Hdmi: IGmpf 698 against 696 after every connect); the SetupBridge events
- * (setup/SetupEvents: a connected hook and a focus listener, no HAL call);
- * the Hal facade (IGmpf connect with a death recipient, IGmpf2 identity, the focus listener 298 / 306, the
- * vendor power listener 235 / 242, a stale manual focus stop, then power/UiReady17 307(17) once per
- * boot_id, then the connected hooks);
- * sys/AndroidBoot (recent apps, home screen, Cast receiver: as every projector app after a boot; the home screen waits for
- * the first-run setup); RemotePairing.install (then the SetupBridge's remote_state reads it); the setup
- * hand-off check ({@link #resumeSetupIfNotHome}); the one-time device-name and speaker-volume fixes; the
- * sleep timer's volume restore. The focus listener comes before 307(17) as in the Z9X HalController (17 last), so the
- * events of the power-on AF / AK flow that 17 starts reach the P6Focus log.
+ * <p>Before the gate only what needs no vendor: the power key, the microphone key, the phone's remote, Lumen Core. Behind it the
+ * parts that hook into the connection, then the connection itself (the focus listener 298 / 306 and the power listener 235 / 242
+ * first, power/UiReady17 with 307(17) last, so that the events of the autofocus that 17 starts are heard), then what needs
+ * Android: the step after a boot, the remote, the end of an interrupted first setup, names and volume, once.
  *
- * First-run setup: Lumen Setup (org.lumen.setup) is on the image
- * and sets the three setup flags itself at its end. {@link #provisionIfNoSetup} sets them only when no setup
- * app can do it (Lumen Setup missing or disabled, and no SETUP_WIZARD activity); at the gate
- * {@link #resumeSetupIfNotHome} starts the Setup when the flags are still 0 and HOME no longer resolves to it.
- *
- * Direct boot: only the application and org.lumen.play6.BootReceiver run before unlock. This class keeps
- * its one-shot flags in device-protected prefs ({@link #PREFS}); the shared code that uses
- * credential-protected prefs (RemotePairing, MemoryGuard, AppSlots) starts only after the unlock check.
+ * <p>The setup flags are Lumen Setup's: {@link #provisionIfNoSetup} sets them only when no setup app can do it, and
+ * {@link #resumeSetupIfNotHome} starts the Setup when they are still 0 and HOME leads elsewhere. The one-shot flags of this class
+ * are in device protected preferences ({@link #PREFS}); what keeps its own in the user's storage starts behind the gate.
  */
-public final class Play6App {
+public final class Play6Modules implements ProjectorModules {
     private static final String TAG = "LumenHal";
     private static final long GATE_POLL_MS = 500;
     private static final long GATE_EXTRA_MS = 2_000;
     private static final long GATE_LOG_EVERY_MS = 30_000;
     private static final String HANDSHAKE_THREAD = "lumen-boot";
-    /** Device-protected prefs of the Play 6 one-shot flags (Play6App, power/UiReady17). */
-    public static final String PREFS = "p6";
+    /** Device-protected prefs of the Play 6 one-shot flags (here, power/UiReady17, game/GameMode, the focus motor). */
+    static final String PREFS = "p6";
     private static final String K_NAME_DONE = "device_name_init";
-    /** Stock parity 2026-10-21: the stock default device and Bluetooth names were replaced (fixStockNamesOnce). */
+    /** The stock default device and Bluetooth names were replaced (fixStockNamesOnce). */
     private static final String K_NAMES_STOCK_DONE = "stock_names_fixed";
     private static final String K_SPEAKER_DONE = "spk_init";
-    /** STREAM_MUSIC index used on t10 (of 100; plan section 4, C 5.1). */
+    /** STREAM_MUSIC index of 100, see fixSpeakerVolumeOnce. */
     private static final int SPEAKER_INIT_INDEX = 8;
     /** Lumen Setup's one activity: HOME priority 10, no SETUP_WIZARD category, disabled by itself at its end. */
     private static final ComponentName LUMEN_SETUP =
@@ -89,60 +101,51 @@ public final class Play6App {
             | PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS
             | PackageManager.MATCH_DIRECT_BOOT_AWARE | PackageManager.MATCH_DIRECT_BOOT_UNAWARE;
 
-    private static boolean sStarted;
     // p6-hal thread state
-    private static long sWaitSince = -1;
-    private static long sLastGateLog = -GATE_LOG_EVERY_MS;
+    private long waitSince = -1;
+    private long lastGateLog = -GATE_LOG_EVERY_MS;
 
-    private Play6App() {}
+    @Override public void vendorStart(Context app) { VendorStart.run(app); }
 
-    /** org.lumen.play6.App.onCreate, main thread, after BootHandshake.start. Posts only. */
-    public static void onProcessStart(Context ctx) {
-        try {
-            synchronized (Play6App.class) {
-                if (sStarted) return;
-                sStarted = true;
-            }
-            final Context app = ctx.getApplicationContext();
-            Device.init(app);
-            if (!Device.isPlay6()) {
-                Log.w(TAG, "not a Play 6: the Lumen projector modules stay off");
-                return;
-            }
-            Hal.init(app);
-            try { org.lumen.projector.panel.Play6Menu.installKeys(app); } catch (Throwable t) { Log.e(TAG, "ProKeys", t); }
-            // wiped data: the setup flags are Lumen Setup's; only without a setup app are they set here
-            Hal.worker().post(() -> step("provisioning", () -> provisionIfNoSetup(app)));
-            // the power key, the sleep timer, the wake curtain and the screen hooks: no HAL call
-            Ui.main().post(() -> Play6Sleep.install(app));
-            // the mic key and the voice assistant: no HAL, no prefs, so the key opens the search before the gate too
-            step("Assistant.install", () -> org.lumen.voice.Assistant.install(app, new org.lumen.projector.voice.AssistantHost()));
-            Hal.worker().post(() -> gateTick(app));
-            // the stock phone app's remote (apps/core/lumen-control: discovery, connect, commands on the LAN):
-            // its own thread, no HAL, here and not in App.java, which keeps the one Play6App line (check K)
-            org.lumen.control.android.PhoneRemote.start(app);
-            // Lumen Core, the door of Lumen Store modules (apps/core/lumen-core): the same menu engine
-            org.lumen.core.android.LumenCore.start(app, () -> org.lumen.projector.panel.Play6Menu.remote(app),
-                    org.lumen.projector.panel.Play6Menu::built);
-        } catch (Throwable t) {
-            Log.e(TAG, "onProcessStart", t);
-        }
+    @Override public boolean ours(Context app) {
+        Device.init(app.getApplicationContext());
+        return Device.isPlay6();
     }
 
+    /** This app never moved them on the Play 6, so an old file here is older than the one of today and must not replace it. */
+    @Override public void oldPreferences(Context app) {}
+
+    /** Posts only: no call to the vendor, no file, no wait. */
+    @Override public void processStart(App app) {
+        Hal.init(app);
+        CommonSteps.menuKeys(app).run();
+        // wiped data: the setup flags are Lumen Setup's; only without a setup app are they set here
+        Hal.worker().post(() -> ModuleStep.run("provisioning", () -> provisionIfNoSetup(app)));
+        // the power key, the sleep timer, the wake curtain and the display
+        Ui.main().post(() -> Play6Sleep.install(app));
+        app.listenToScreen();
+        // the microphone key opens the search before the gate too
+        ModuleStep.run("Assistant", () -> Assistant.install(app, new AssistantHost(true)));
+        CommonSteps.phoneRemote(app).run();
+        CommonSteps.lumenCore(app).run();
+    }
+
+    @Override public void whenReady(App app, Runnable start) { Hal.worker().post(() -> gateTick(app, start)); }
+
     /** p6-hal: one look at the gate conditions. */
-    private static void gateTick(Context app) {
+    private void gateTick(Context app, Runnable open) {
         long now = SystemClock.elapsedRealtime();
-        if (sWaitSince < 0) sWaitSince = now;
+        if (waitSince < 0) waitSince = now;
         String why = gateBlocker(app);
         if (why != null) {
-            if (now - sLastGateLog >= GATE_LOG_EVERY_MS) {
-                sLastGateLog = now;
-                Log.i(TAG, "gate closed: " + why + " (waiting " + (now - sWaitSince) / 1000 + " s)");
+            if (now - lastGateLog >= GATE_LOG_EVERY_MS) {
+                lastGateLog = now;
+                Log.i(TAG, "gate closed: " + why + " (waiting " + (now - waitSince) / 1000 + " s)");
             }
-            Hal.worker().postDelayed(() -> gateTick(app), GATE_POLL_MS);
+            Hal.worker().postDelayed(() -> gateTick(app, open), GATE_POLL_MS);
             return;
         }
-        Hal.worker().postDelayed(() -> openGate(app), GATE_EXTRA_MS);
+        Hal.worker().postDelayed(open, GATE_EXTRA_MS);
     }
 
     /** The first gate condition that does not hold yet, or null. p6-hal. */
@@ -163,90 +166,89 @@ public final class Play6App {
         return false;
     }
 
-    /** p6-hal, once: the gate is open; start the modules in the order of the class comment. */
-    private static void openGate(Context app) {
-        String boot = Hal.bootId();
-        String late = null;
-        try {
-            late = app.createDeviceProtectedStorageContext().getSharedPreferences("boot", Context.MODE_PRIVATE)
-                    .getString("boot_id_late", null);
-        } catch (Throwable t) {
-            Log.w(TAG, "handshake prefs: " + t);
-        }
-        Log.i(TAG, "gate open " + SystemClock.elapsedRealtime() / 1000.0 + " s after boot (waited "
-                + (SystemClock.elapsedRealtime() - sWaitSince) / 1000 + " s), handshake late stage "
-                + (boot != null && boot.equals(late) ? "delivered this boot" : "not recorded for this boot"));
-        // test builds only: registers a once-per-process connected hook, so it reads after 307(17)
-        step("Probe", () -> Probe.install(app));
-        // connected hook (no HAL call here): settles what a manual keystone session still owes the vendor
-        step("Play6KeystonePanel.install", () -> Play6KeystonePanel.install(app));
-        // connected hook (no HAL call here): settles what a zoom / rotation card session still owes
-        step("Play6AdjustSession.install", () -> org.lumen.projector.panel.Play6AdjustSession.install(app));
-        // connected hook (no HAL call here): a lowered ambient-light brightness left by a dead process
-        step("AmbientLight.install", () -> org.lumen.projector.ambient.AmbientLight.install(app));
-        // connected hook (no HAL call here) + a speaker Bluetooth role left set goes back to normal
-        step("SpeakerMode.install", () -> org.lumen.projector.speaker.SpeakerMode.install(app));
-        // connected hook + SCREEN_ON hook (no HAL call here): the equalizer of the built-in speaker
-        step("Play6Peq.install", () -> org.lumen.projector.audio.Play6Peq.install(app));
-        // stock parity: closing / opening the projector (IGmpf 227 event type 4) starts / ends the ambient speaker
-        step("SpeakerMode.installLidTrigger", () -> org.lumen.projector.speaker.SpeakerMode.installLidTrigger(app));
-        // connected hook + screen hooks (no HAL call here): the magnetic lens mode, IGmpf2 84 / 75 polled while lit
-        step("LensWatcher.install", () -> org.lumen.projector.lens.LensWatcher.install(app));
-        // connected hook, power event hook, screen hooks (no HAL call here): the battery, plan 3.2
-        step("Battery.install", () -> Battery.install(app));
-        // the vendor path switch and the chip levels (lumen-audio PathSwitch / StockVolume), the A2DP force-use fix (no HAL call).
-        // After the start gate, so sys.boot_completed is 1: PathSwitch.install runs its boot step itself (no receiver)
-        step("BtAudio.install", () -> org.lumen.projector.audio.BtAudio.install(app));
-        // the sound output (framework calls only), after the path switch. digital_output_format is not checked on the mt5889,
-        // so its format is not sent and not offered; the app hears no BOOT_COMPLETED (check_handshake), hence the timed look
-        step("SoundOutput.install", () -> org.lumen.audio.SoundOutput.install(app, new org.lumen.projector.panel.ProfileSound(app) {
+    /** p6-hal, behind the gate. A hook of a connection calls nobody before {@link Hal#openGate}. */
+    @Override public List<ModuleStep> steps(App app) {
+        List<ModuleStep> s = new ArrayList<>();
+        s.add(ModuleStep.of("gate", () -> logGate(app)));
+        // test builds only: a connected hook for once, so it reads after 307(17)
+        s.add(ModuleStep.of("Probe", () -> Probe.install(app)));
+        // connected hooks: what a session of the corners, of a zoom or rotation card and a lowered light still owe
+        s.add(ModuleStep.of("Play6KeystonePanel", () -> Play6KeystonePanel.install(app)));
+        s.add(ModuleStep.of("Play6AdjustSession", () -> Play6AdjustSession.install(app)));
+        s.add(ModuleStep.of("AmbientLight", () -> AmbientLight.install(app)));
+        // connected hook, and a speaker Bluetooth role left set goes back to normal
+        s.add(ModuleStep.of("SpeakerMode", () -> SpeakerMode.install(app)));
+        // connected and SCREEN_ON hooks: the equalizer of the built-in speaker
+        s.add(ModuleStep.of("Play6Peq", () -> Play6Peq.install(app)));
+        // as stock: closing / opening the projector (IGmpf 227 event type 4) starts / ends the ambient speaker
+        s.add(ModuleStep.of("SpeakerMode lid", () -> SpeakerMode.installLidTrigger(app)));
+        // connected and screen hooks: the magnetic lens mode, IGmpf2 84 / 75 polled while lit
+        s.add(ModuleStep.of("LensWatcher", () -> LensWatcher.install(app)));
+        // connected, power event and screen hooks
+        s.add(ModuleStep.of("Battery", () -> Battery.install(app)));
+        // the vendor path switch and the chip levels, the A2DP force-use fix; behind the gate sys.boot_completed is 1, so
+        // PathSwitch.install runs its boot step itself
+        s.add(ModuleStep.of("BtAudio", () -> BtAudio.install(app)));
+        // after the path switch. digital_output_format is not checked on the mt5889, so its format is not sent and not offered
+        s.add(ModuleStep.of("SoundOutput", () -> SoundOutput.install(app, new ProfileSound(app) {
             @Override public boolean digitalFormat() { return false; }
 
             @Override public long reapplyAfterMs() { return 30_000; }
-        }));
-        step("EyeGuard.install", () -> org.lumen.projector.eye.EyeGuard.install(app));
-        // connected hook + SCREEN_ON hook (no HAL call here): IGmpf 698 follows tvinput's HDMI sessions (t14)
-        step("Play6Hdmi.install", () -> org.lumen.projector.source.Play6Hdmi.install(app));
-        step("picture modes", () -> PictureModes.load(() -> app.getAssets().open(PictureModes.ASSET)));
-        step("SignalPanel.install", () -> org.lumen.signal.SignalPanel.install(app, new org.lumen.projector.panel.Play6SignalReader(),
-                new org.lumen.projector.panel.MenuSignalText()));
-        step("SensorPanel.install", () -> org.lumen.sensors.SensorPanel.install(app, new org.lumen.projector.panel.GmpfSensorReader()));
-        // connected hook + focus listener (no HAL call here): the SetupBridge's "hal" / "af" events for Lumen Setup
-        step("SetupEvents.install", () -> SetupEvents.install(app));
+        })));
+        s.add(ModuleStep.of("EyeGuard", () -> EyeGuard.install(app)));
+        // connected and SCREEN_ON hooks: IGmpf 698 follows the HDMI sessions of tvinput
+        s.add(ModuleStep.of("Play6Hdmi", () -> Play6Hdmi.install(app)));
+        s.add(ModuleStep.of("picture modes", () -> PictureModes.load(() -> app.getAssets().open(PictureModes.ASSET))));
+        s.add(ModuleStep.of("SignalPanel", () -> SignalPanel.install(app, new Play6SignalReader(), new MenuSignalText())));
+        s.add(ModuleStep.of("SensorPanel", () -> SensorPanel.install(app, new GmpfSensorReader())));
+        // connected hook and focus listener: the "hal" and "af" events for Lumen Setup
+        s.add(ModuleStep.of("SetupEvents", () -> SetupEvents.install(app)));
         // HDMI-CEC power, on its own thread: the vendor's wake flag, tried again at every connection until it went through, the
         // standby and the devices. No stock defaults here: before the page came only the user could store a switch
-        step("CecVendorWake.install", () -> {
-            CecVendorWake.install(app, org.lumen.projector.cec.Play6CecWake.INSTANCE, CecVendorWake.Writer.SWITCHES, 0, null);
+        s.add(ModuleStep.of("CecVendorWake", () -> {
+            CecVendorWake.install(app, Play6CecWake.INSTANCE, CecVendorWake.Writer.SWITCHES, 0, null);
             Hal.addConnectedListener(CecVendorWake::again);
-        });
-        step("CecPolicy.install", () -> org.lumen.projector.cec.CecPolicy.install(app, why -> LampStandby.exitForCec(app, why)));
-        // no Picture on all inputs here: the page is off on the Play 6 (devices/dragon_healthy/menu.json)
-        // connected hook (no HAL call here): the stock AI picture quality, scene 16 over AI (XRMService AIPQ)
-        step("GmpfTvEvents.install", org.lumen.projector.source.GmpfTvEvents::install);
-        step("AiScenePolicy.install", () -> AiScenePolicy.install(app));
-        step("Hal", () -> Hal.openGate(() -> UiReady17.sendOnce(app)));
-        // the Setup's recorded launcher choice (z9x_launcher) counts here when its set_launcher failed
-        step("AndroidBoot.run", () -> AndroidBoot.run(app, "start gate"));
-        // the SetupBridge answers remote_state from RemotePairing only once it is installed here, in gate order
-        step("RemotePairing.install", () -> Ui.main().post(() -> {
-            RemotePairing.install(app, new org.lumen.projector.remote.ProjectorRemoteHost());
-            SetupBridgeProvider.remoteStarted();
         }));
+        s.add(ModuleStep.of("CecPolicy", () -> CecPolicy.install(app, why -> LampStandby.exitForCec(app, why))));
+        // no Picture on all inputs here: the page is off on the Play 6 (menu.json)
+        // connected hooks: the vendor's TV events, then the stock AI picture quality (scene 16 over AI)
+        s.add(ModuleStep.of("GmpfTvEvents", GmpfTvEvents::install));
+        s.add(ModuleStep.of("AiScenePolicy", () -> AiScenePolicy.install(app)));
+        s.add(ModuleStep.of("Hal", () -> Hal.openGate(() -> UiReady17.sendOnce(app))));
+        // the Setup's recorded launcher choice counts here when its set_launcher failed
+        s.add(ModuleStep.of("AndroidBoot", () -> AndroidBoot.run(app, "start gate")));
+        // the SetupBridge answers remote_state from RemotePairing only once it is installed here, in gate order
+        s.add(ModuleStep.of("RemotePairing", () -> Ui.main().post(() -> {
+            RemotePairing.install(app, new ProjectorRemoteHost());
+            SetupBridgeProvider.remoteStarted();
+        })));
         // flags still 0, Lumen Setup enabled, HOME resolves elsewhere: an interrupted finish, the Setup goes on
-        step("setup hand-off", () -> resumeSetupIfNotHome(app));
-        step("device name", () -> fixDeviceNameOnce(app));
-        step("stock names", () -> fixStockNamesOnce(app));
-        step("speaker volume", () -> fixSpeakerVolumeOnce(app));
-        step("Play6Sleep.onGateOpen", () -> Play6Sleep.onGateOpen(app));
+        s.add(ModuleStep.of("setup hand-off", () -> resumeSetupIfNotHome(app)));
+        s.add(ModuleStep.of("device name", () -> fixDeviceNameOnce(app)));
+        s.add(ModuleStep.of("stock names", () -> fixStockNamesOnce(app)));
+        s.add(ModuleStep.of("speaker volume", () -> fixSpeakerVolumeOnce(app)));
+        s.add(ModuleStep.of("Play6Sleep gate", () -> Play6Sleep.onGateOpen(app)));
+        return s;
     }
 
-    private static void step(String what, Runnable r) {
-        try {
-            r.run();
-        } catch (Throwable t) {
-            Log.e(TAG, what, t);
-        }
+    private void logGate(Context app) {
+        String boot = Hal.bootId();
+        String late = app.createDeviceProtectedStorageContext().getSharedPreferences("boot", Context.MODE_PRIVATE)
+                .getString("boot_id_late", null);
+        Log.i(TAG, "gate open " + SystemClock.elapsedRealtime() / 1000.0 + " s after boot (waited "
+                + (SystemClock.elapsedRealtime() - waitSince) / 1000 + " s), handshake late stage "
+                + (boot != null && boot.equals(late) ? "delivered this boot" : "not recorded for this boot"));
     }
+
+    /** The handshake again, should the process not have been started as the persistent one it is; it runs once. */
+    @Override public void bootHeard(Context c) { VendorStart.run(c); }
+
+    /** What Android needs after a boot runs behind the gate. */
+    @Override public void bootCompleted(Context c) { StatsJob.schedule(c); }
+
+    @Override public void screenOff(Context c) { Play6Sleep.onScreenOff(c.getApplicationContext()); }
+
+    @Override public void screenOn(Context c) { Play6Sleep.onScreenOn(); }
 
     /** The device-protected prefs {@link #PREFS}. */
     public static SharedPreferences prefs(Context app) {

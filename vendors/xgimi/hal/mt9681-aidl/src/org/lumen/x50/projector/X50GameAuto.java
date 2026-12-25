@@ -64,7 +64,7 @@ final class X50GameAuto {
             if (src < GameHal.SOURCE_MIN || src > GameHal.SOURCE_MAX) return;
             String r = X50GameIo.gates().reassert(g2, src);
             String pic = pictureKeep(g2);                                                   // core GamePicture
-            String frame = X50GameFrame.look(g2, g2, g2, X50GameFrame.rows(App.bootModel()));   // GameOriginalFrame
+            String frame = X50GameFrame.look(g2, g2, g2, X50GameFrame.rows(Unit.model()));   // GameOriginalFrame
             String hdr = X50GameIo.gates().hdrKeep(g2, src);                                // core GameHdr
             sEchoUntil = SystemClock.uptimeMillis() + AllmGame.ECHO_MS;
             Log.i(TAG, "HDMI " + src + " game picture (" + why + "): " + r + "; held levels: " + pic
@@ -75,7 +75,7 @@ final class X50GameAuto {
     /** lumen-hal: the latency levels the removed option held come back (core GamePicture), nothing read without one. */
     private static String pictureKeep(Gmpf g) {
         try {
-            String model = App.bootModel();
+            String model = Unit.model();
             return X50GamePicture.keep(X50GamePicture.vendor(g, g, g, g, Mt9681Features.featuresOf(model)));
         } catch (Throwable t) {
             return "nothing sent: " + t;
@@ -90,7 +90,7 @@ final class X50GameAuto {
             @Override public boolean allmSwitch() throws Exception { return g.allm(); }        // TV 130
             @Override public boolean allm(int port) throws Exception { return g.allmStatus(port); }  // TV 131
             @Override public boolean on(int option) throws Exception {
-                X50GameFrame.look(g, g, g, X50GameFrame.rows(App.bootModel()));              // the user's value first
+                X50GameFrame.look(g, g, g, X50GameFrame.rows(Unit.model()));              // the user's value first
                 // gmuiapi DisplayManager.setGameModeOption: 76, then setGameModeState(0) (game mode separated version)
                 return g.gameOptionSet(option) & g.gameStateSet(true);                         // DM 76, DM 146(0)
             }

@@ -11,7 +11,7 @@ import org.lumen.projector.hal.HdmiSignal;
 
 /**
  * RuntimeStereo over this family's HAL client (Hal.readNow: Core's thread, never the main thread), handed to Lumen Core as
- * the family's 3D path at the modules' start (Family.startModules). One read soon after the start puts the graphics
+ * the family's 3D path as a step of the start (Family.modules). One read soon after the start puts the graphics
  * plane's layout right.
  *
  * <p>The graphics plane's 3D layout goes to the vendor's composer as its own property {@link #OSD_PROP} (6.17.12
@@ -28,7 +28,7 @@ public final class RuntimeStereoHal implements RuntimeStereo.Vendor {
 
     private RuntimeStereoHal() {}
 
-    /** Family.startModules: the family's 3D for Lumen Core, before LumenCore.start. */
+    /** A step of the start: the family's 3D for Lumen Core, before LumenCore.start. */
     public static void install() {
         final RuntimeStereo s = new RuntimeStereo(new RuntimeStereoHal());
         org.lumen.core.android.LumenCore.stereo(s);

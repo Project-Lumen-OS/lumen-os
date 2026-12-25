@@ -210,7 +210,7 @@ public final class Play6KeystonePanel extends Panel {
 
     // ------------------------------------------------------------------ persisted markers
     /**
-     * Play6App at the start gate (before the first connect). After every IGmpf (re)connect: whatever a
+     * Play6Modules at the start gate (before the first connect). After every IGmpf (re)connect: whatever a
      * session still owes the vendor per the markers (process death, HAL away or a failed call at exit)
      * is sent once (573(2,true), IGmpf2 125(0)); a failure re-arms the bounded retry. No HAL call here.
      */

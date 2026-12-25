@@ -5,6 +5,7 @@
 //   robolectricTest  AidlSessionTest: the HAL session of the app over made-up gmpf services, every call and its time
 //                    HbDeviceStateTest: what Lumen Home hears of the battery and of the tiles
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
+//                    GmpfStartTest (there too): what has to start before what
 //                    AidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
 //                    ScreensaverRowsTest and ConsoleRowsTest (there too): the rows that these two modules have in the menu
 //                    AidlPictureTest: the names and the values of the picture modes and colour temperatures
@@ -20,7 +21,7 @@ val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.r
     .filter { it.resolve("module.conf").isFile }
 val app = lumen.gsi.resolve("apps/LumenProjector/core")
 val adapter = listOf("gmpf", "aidl-gmpf").map { lumen.moduleDir.resolveSibling(it) }
-lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java",
+lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java", "org/lumen/projector/App.java",
     "org/lumen/projector/power/PowerPolicy.java",
     "org/lumen/projector/device/DeviceStateProvider.java", "org/lumen/projector/panel/GmpfSensorReader.java",
     "org/lumen/projector/dream/ScreensaverRows.java", "org/lumen/projector/game/ConsoleRows.java")

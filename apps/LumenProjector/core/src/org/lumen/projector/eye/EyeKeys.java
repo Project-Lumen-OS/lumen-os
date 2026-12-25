@@ -58,19 +58,22 @@ final class EyeKeys {
         boolean first = ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0;
         switch (ev.getKeyCode()) {
             case KeyEvent.KEYCODE_TV_MEDIA_CONTEXT_MENU:
-                return first ? held(off) : Act.EAT;
+                return act(gear.hold(first, false, ev.getEventTime()), off);
             case KeyEvent.KEYCODE_SETTINGS:
-                if (ev.getAction() == KeyEvent.ACTION_DOWN) {
-                    return gear.down(ev.getRepeatCount(), ev.getDownTime()) ? held(off) : Act.EAT;
-                }
-                if (ev.getAction() != KeyEvent.ACTION_UP || !gear.up(ev.getDownTime(), ev.isCanceled())) return Act.EAT;
-                return off == GearOff.PRESS ? Act.PICTURE_AND_OFF : Act.PICTURE;
+                return act(ev.getAction() == KeyEvent.ACTION_DOWN ? gear.down(ev.getRepeatCount(), ev.getDownTime())
+                        : gear.up(ev.getDownTime(), ev.getEventTime(), ev.isCanceled()), off);
             default:
                 return Act.EAT;
         }
     }
 
-    private static Act held(GearOff off) { return off == GearOff.NEVER ? Act.PICTURE : Act.PICTURE_AND_OFF; }
+    private static Act act(GearPress.Press press, GearOff off) {
+        switch (press) {
+            case SHORT: return off == GearOff.PRESS ? Act.PICTURE_AND_OFF : Act.PICTURE;
+            case LONG: return off == GearOff.NEVER ? Act.PICTURE : Act.PICTURE_AND_OFF;
+            default: return Act.EAT;
+        }
+    }
 
     /** A key of the window itself: Back, and with {@code okToo} OK, give the picture back when they go up. */
     Act window(KeyEvent ev, boolean okToo) {

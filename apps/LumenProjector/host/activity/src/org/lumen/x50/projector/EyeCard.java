@@ -76,7 +76,7 @@ final class EyeCard {
 
     /** {@code on}: the switch, null when the vendor did not answer; {@code value}: the row's value, null for a mode nobody knows. */
     private void show(Boolean on, String value) {
-        Log.i(App.TAG, "eye card: " + (on == null ? "not read" : on ? "on, " + value : "off"));
+        Log.i(Unit.TAG, "eye card: " + (on == null ? "not read" : on ? "on, " + value : "off"));
         if (on == null) {
             TvFocus.toast(c, c.getString(R.string.lumen_eye_protection) + ": " + c.getString(R.string.eye_unknown), true);
             close.run();
@@ -109,7 +109,7 @@ final class EyeCard {
             return;
         }
         ask.question(named(q.title), named(q.message), named(q.ok), c.getText(R.string.lumen_cancel), true, yes -> {
-            Log.i(App.TAG, "eye card: " + value + (yes ? "" : " not") + " confirmed");
+            Log.i(Unit.TAG, "eye card: " + value + (yes ? "" : " not") + " confirmed");
             if (yes) write(value);
             else if (on) close.run();
             else write(EYE_OFF);
@@ -124,7 +124,7 @@ final class EyeCard {
             try {
                 ok = eye.write(value);
             } catch (Exception e) {
-                Log.w(App.TAG, "eye card: " + value + ": " + e);
+                Log.w(Unit.TAG, "eye card: " + value + ": " + e);
             }
             boolean taken = ok;
             return () -> {

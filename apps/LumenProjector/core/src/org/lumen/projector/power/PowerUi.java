@@ -17,9 +17,6 @@ import org.lumen.projector.Hal;
  */
 public final class PowerUi {
     private static final String TAG = "LumenPowerUi";
-    /** GlobalKeyIntent extra: the press went down while the projector was asleep. */
-    private static final String BEGAN_ASLEEP = "EXTRA_BEGAN_FROM_NON_INTERACTIVE";
-
     private static Context sApp;
     private static CurtainSleep sPath;
 
@@ -63,15 +60,15 @@ public final class PowerUi {
     }
 
     /**
-     * KeyReceiver, every global key: true when the standby or the power key took it. The first DOWN of any other key ends
+     * KeyActions.power, every global key: true when the standby or the power key took it. The first DOWN of any other key ends
      * a timer that fades out and lifts a curtain that is still up; the key then goes on.
      */
-    public static boolean onGlobalKey(Context ctx, Intent intent, KeyEvent ev) {
+    public static boolean onGlobalKey(Context ctx, KeyEvent ev, boolean beganAsleep) {
         boolean power = ev.getKeyCode() == PowerKey.KEYCODE;
         try {
             if (sPath.standbyKey(ctx, ev)) return true;
             if (power) {
-                PowerKey.on(ctx, ev, intent.getBooleanExtra(BEGAN_ASLEEP, false));
+                PowerKey.on(ctx, ev, beganAsleep);
                 return true;
             }
             if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0) somebodyIsThere("key " + ev.getKeyCode());

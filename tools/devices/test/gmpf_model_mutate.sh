@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Mutation check of the X50 family model table (vendors/xgimi/modules/lumen-hal GmpfModel, GmpfModels, GmpfHash) and its two users,
-# LumenEyeGuard (Device, Gmpf) and LumenProjector (Gmpf, its remote pairing starts behind App.isX50 since lumen-remote):
+# LumenEyeGuard (Device, Gmpf) and LumenProjector (Gmpf, its parts start behind Unit.known):
 # each edit below lets one model's image run on another
 # model, gives a model another model's interface hash rule, or ignores ro.xgimi.modelname; the host suites of both apps
 # (vendors/xgimi/apps/eyeguard/test/run.sh, apps/LumenProjector/host/activity/test/run.sh) must turn red on each, and pass unmutated.

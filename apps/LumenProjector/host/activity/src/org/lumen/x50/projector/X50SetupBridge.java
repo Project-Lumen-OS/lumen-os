@@ -23,11 +23,11 @@ import org.lumen.remote.RemotePairing;
  */
 public final class X50SetupBridge extends SetupBridge {
     public X50SetupBridge() {
-        super(App.TAG);
+        super(Unit.TAG);
     }
 
     @Override protected Bundle hardware(Context app, String method, String arg, Bundle x) throws Exception {
-        if (!App.isX50()) return err("not_ready");
+        if (!Unit.known()) return err("not_ready");
         Hal hal = new Gmpf();
         switch (method) {
             case "remote_state": {
@@ -52,7 +52,7 @@ public final class X50SetupBridge extends SetupBridge {
                 return b;
             }
             case "af_run":
-                return KeyReceiver.autoFocus(app, false) ? ok() : err("busy");
+                return Mt9681Keys.autoFocus(app, false) ? ok() : err("busy");
             case "kst_auto": {
                 Object run = new Object();
                 if (!GeometryOwner.take(GeometryOwner.Tool.KEYSTONE, run)) return err("busy");
@@ -60,7 +60,7 @@ public final class X50SetupBridge extends SetupBridge {
                     try {
                         Sequences.autoKeystone(new Gmpf());
                     } catch (Exception e) {
-                        Log.w(App.TAG, "bridge kst_auto: " + e);
+                        Log.w(Unit.TAG, "bridge kst_auto: " + e);
                     } finally {
                         GeometryOwner.closed(run);
                     }
@@ -70,7 +70,7 @@ public final class X50SetupBridge extends SetupBridge {
             case "kst_fit":
                 return err("unsupported");
             case "kst_manual":
-                if (ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.KEYSTONE_MANUAL)) {
+                if (ModelMenu.lacks(Unit.model(), org.lumen.menu.FeatureId.KEYSTONE_MANUAL)) {
                     return err("unsupported");                          // no four-corner row on this model (G0153)
                 }
                 if (GeometryOwner.refusal() != null) return err("busy");

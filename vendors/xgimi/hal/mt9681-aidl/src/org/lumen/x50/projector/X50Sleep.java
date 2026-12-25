@@ -15,7 +15,7 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 
 /**
- * The vendor half of every Android sleep of the X50 family (App SCREEN_OFF, whatever put Android to sleep: the power
+ * The vendor half of every Android sleep of the X50 family (SCREEN_OFF, whatever put Android to sleep: the power
  * key, the timer, CEC, the idle timeout), in the stock mode the vendor flags choose ({@link SleepSequences#sleep}).
  * <p>STR (the normal case): as stock xgimiPrepareSleep inside goToSleep. A sleep Lumen starts (the power key path,
  * X50KeySleep, and every org.lumen.hdmi.SleepSource sleep) sends it BEFORE the system power key / goToSleep
@@ -71,14 +71,14 @@ final class X50Sleep {
                 if (stockPowerOff(c, "before the sleep")) return;   // getShutdownMode comes before the prepare
                 SleepSequences.prepare(g);
                 sPrepared = true;
-                Log.i(App.TAG, "sleep: vendor goToSleep(0, 0) sent before the sleep (stock xgimiPrepareSleep in goToSleep)");
+                Log.i(Unit.TAG, "sleep: vendor goToSleep(0, 0) sent before the sleep (stock xgimiPrepareSleep in goToSleep)");
             } finally {
                 done.countDown();
             }
         });
         try {
             if (!done.await(BEFORE_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)) {
-                Log.w(App.TAG, "sleep: the vendor did not answer in " + BEFORE_WAIT_MS + " ms, the sleep goes on");
+                Log.w(Unit.TAG, "sleep: the vendor did not answer in " + BEFORE_WAIT_MS + " ms, the sleep goes on");
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -98,14 +98,14 @@ final class X50Sleep {
                 if (sPrepared) {
                     sPrepared = false;
                     sSuspendsAtSleep = at;
-                    Log.i(App.TAG, "sleep: the vendor prepare went out before the sleep, nothing more at SCREEN_OFF");
+                    Log.i(Unit.TAG, "sleep: the vendor prepare went out before the sleep, nothing more at SCREEN_OFF");
                     return;
                 }
                 String light = SleepSequences.sleep(g, temperatureErr, otaOnBoot, () -> stockPowerOff(c, "screen off"));
                 if (light == null) {
                     if (sPoweringOff) return;
                     sSuspendsAtSleep = at;
-                    Log.i(App.TAG, "sleep: vendor goToSleep(0, 0) sent (stock xgimiPrepareSleep)");
+                    Log.i(Unit.TAG, "sleep: vendor goToSleep(0, 0) sent (stock xgimiPrepareSleep)");
                     return;
                 }
                 sSuspendsAtSleep = null;
@@ -116,7 +116,7 @@ final class X50Sleep {
                 }
                 sLight.acquire();
                 music(c, AudioManager.ADJUST_MUTE);
-                Log.i(App.TAG, "sleep: light standby (stock needGotoSleep " + light + "), vendor goToSleep(4, 2) sent, no STR");
+                Log.i(Unit.TAG, "sleep: light standby (stock needGotoSleep " + light + "), vendor goToSleep(4, 2) sent, no STR");
             } finally {
                 w.release();
             }
@@ -136,14 +136,14 @@ final class X50Sleep {
                     g.lightWake();
                     music(c, AudioManager.ADJUST_UNMUTE);
                     LightSequences.on(g);
-                    Log.i(App.TAG, "wake: light standby ended, vendor wakeUp(2) sent (stock SleepThread)");
+                    Log.i(Unit.TAG, "wake: light standby ended, vendor wakeUp(2) sent (stock SleepThread)");
                 } finally {
                     if (sLight != null) sLight.release();
                 }
                 return;
             }
             if (before == null || !before.equals(now)) return;   // an STR ran: the power HAL resumed the vendor
-            Log.i(App.TAG, "wake without STR: the light back (the vendor was not resumed)");
+            Log.i(Unit.TAG, "wake without STR: the light back (the vendor was not resumed)");
             LightSequences.on(g);
         });
     }
@@ -170,7 +170,7 @@ final class X50Sleep {
         if (sPoweringOff) return true;
         sPoweringOff = true;
         final String why = "sleep (" + where + "): " + off + ", stock powers off instead of STR";
-        Log.i(App.TAG, why);
+        Log.i(Unit.TAG, why);
         PowerManager.WakeLock w = c.getSystemService(PowerManager.class)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lumen:x50halt");
         w.setReferenceCounted(false);
@@ -181,7 +181,7 @@ final class X50Sleep {
             } catch (Throwable t) {
                 sPoweringOff = false;
                 w.release();
-                Log.e(App.TAG, "stock power off failed: " + t);
+                Log.e(Unit.TAG, "stock power off failed: " + t);
             }
         }, "lumen-halt").start();
         return true;

@@ -43,7 +43,7 @@ public final class Probe {
 
     private Probe() {}
 
-    /** Play6App at the start gate (p6-hal). Registers the once-per-process hook; no HAL call here. */
+    /** Play6Modules at the start gate (p6-hal). Registers the once-per-process hook; no HAL call here. */
     public static void install(Context ctx) {
         if (!Device.isTestBuild() || SystemProperties.getInt(SWITCH, 0) != 1) return;
         Log.i(TAG, "probe armed (" + SWITCH + "=1): reads after the first IGmpf connect");

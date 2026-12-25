@@ -68,7 +68,7 @@ public final class RotateActivity extends GeometryActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (!App.isX50() || !EyeCover.allows(this, "rotation") || refused(this)) {
+        if (!Unit.known() || !EyeCover.allows(this, "rotation") || refused(this)) {
             finish();
             return;
         }
@@ -157,7 +157,7 @@ public final class RotateActivity extends GeometryActivity {
             try {
                 SESSION.key();
             } catch (Exception ex) {
-                Log.w(App.TAG, "rotation prepare: " + ex);
+                Log.w(Unit.TAG, "rotation prepare: " + ex);
             }
             onHal.run();
         });
@@ -183,10 +183,10 @@ public final class RotateActivity extends GeometryActivity {
                 MAIN.post(() -> leave(R.string.rot_unavailable));
                 return;
             }
-            Log.i(App.TAG, "rotation: open " + ROT.min() + ".." + ROT.max() + " at " + ROT.angle());
+            Log.i(Unit.TAG, "rotation: open " + ROT.min() + ".." + ROT.max() + " at " + ROT.angle());
             show();
         } catch (Exception e) {
-            Log.w(App.TAG, "rotation open: " + e);
+            Log.w(Unit.TAG, "rotation open: " + e);
             MAIN.post(() -> leave(R.string.rot_unavailable));
         }
     }
@@ -197,7 +197,7 @@ public final class RotateActivity extends GeometryActivity {
             if (s == ScreenRotation.Step.LIMIT) MAIN.post(() -> TvFocus.toast(this, R.string.rot_limit, false));
             else if (s == ScreenRotation.Step.REFUSED) MAIN.post(() -> TvFocus.toast(this, R.string.rot_refused, false));
         } catch (Exception e) {
-            Log.w(App.TAG, "rotation: " + e);
+            Log.w(Unit.TAG, "rotation: " + e);
             MAIN.post(() -> TvFocus.toast(this, R.string.rot_refused, false));
         }
         show();
@@ -207,7 +207,7 @@ public final class RotateActivity extends GeometryActivity {
         try {
             if (!ROT.reset()) MAIN.post(() -> TvFocus.toast(this, R.string.rot_refused, false));
         } catch (Exception e) {
-            Log.w(App.TAG, "rotation reset: " + e);
+            Log.w(Unit.TAG, "rotation reset: " + e);
         }
         show();
     }
@@ -235,10 +235,10 @@ public final class RotateActivity extends GeometryActivity {
             try {
                 SESSION.close();
             } catch (Exception e) {
-                Log.w(App.TAG, "rotation close: " + e);
+                Log.w(Unit.TAG, "rotation close: " + e);
             }
             released();
-            Log.i(App.TAG, "rotation: closed");
+            Log.i(Unit.TAG, "rotation: closed");
         });
     }
 

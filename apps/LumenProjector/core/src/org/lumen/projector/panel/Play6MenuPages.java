@@ -23,7 +23,7 @@ import org.lumen.projector.ui.TextRow;
  *  - sound.eq: the equalizer of the built-in speaker (PeqPage), only while it can work;
  *  - settings.ambient_speaker (pending in menu.json until the module has the id): the stock ambient speaker page;
  *  - settings.cec: the shared HDMI-CEC page (apps/core/lumen-cec).
- * Built once per menu (Play6Menu drops the menu, and these pages with it, when its window closes); the menu's pages API
+ * Built once per menu (ProjectorMenu drops the menu, and these pages with it, when its window closes); the menu's pages API
  * (R6) for repaint, close and the setup gate. Main thread; every HAL call on p6-hal through
  * Hal.query.
  */

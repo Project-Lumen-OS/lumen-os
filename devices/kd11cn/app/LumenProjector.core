@@ -1,7 +1,7 @@
 # The core files of the one projector app on the JMGO HIDL family (KD11CN), the base list of
 # devices/kd11cn/app/LumenProjector.layers (image-plan/README-apps.md):
-# the classes whose closure names no vendor, so they compile with the JMGO layer alone (the process entry App, the
-# remote keys, the menu owner and its overlays, the provider and receivers the manifest keeps), every resource of the
+# the classes whose closure names no vendor, so they compile with the JMGO layer alone (the process entry App with its
+# BootReceiver, the remote keys, the menu owner and its overlays, the provider and receivers the manifest keeps), every resource of the
 # core, its manifest (patched by LumenProjector.manifest.diff) and R_EXTRA_PACKAGES. A core class joins this list
 # when its vendor seam lands (the power, lamp and screensaver classes are next). One path per line, relative to
 # apps/LumenProjector/core.
@@ -9,17 +9,22 @@ AndroidManifest.xml
 R_EXTRA_PACKAGES
 src/org/lumen/projector/App.java
 src/org/lumen/projector/AppSlots.java
+src/org/lumen/projector/BootReceiver.java
 src/org/lumen/projector/KeyReceiver.java
 src/org/lumen/projector/SafeHandler.java
 src/org/lumen/projector/Ui.java
-src/org/lumen/projector/UnitModel.java
-src/org/lumen/projector/Z9xKeys.java
+src/org/lumen/projector/Keys.java
 src/org/lumen/projector/ak/AkOverlay.java
 src/org/lumen/projector/game/HdmiEventReceiver.java
 src/org/lumen/projector/home/HomeScreens.java
 src/org/lumen/projector/home/HomeSearch.java
 src/org/lumen/projector/home/LauncherRequestReceiver.java
 src/org/lumen/projector/home/LauncherSwitcher.java
+src/org/lumen/projector/host/CommonSteps.java
+src/org/lumen/projector/host/KeyActions.java
+src/org/lumen/projector/host/MenuParts.java
+src/org/lumen/projector/host/ModuleStep.java
+src/org/lumen/projector/host/ProjectorModules.java
 src/org/lumen/projector/mem/MemoryGuard.java
 src/org/lumen/projector/mem/ProtectedSet.java
 src/org/lumen/projector/panel/ProjectorMenu.java
@@ -32,6 +37,7 @@ src/org/lumen/projector/recents/RecentsModel.java
 src/org/lumen/projector/recents/RecentsView.java
 src/org/lumen/projector/sys/AndroidBoot.java
 src/org/lumen/projector/sys/CastOff.java
+src/org/lumen/projector/sys/InstallGuard.java
 src/org/lumen/projector/ui/CheckRow.java
 src/org/lumen/projector/ui/ChoiceRow.java
 src/org/lumen/projector/ui/DialogPanel.java

@@ -29,7 +29,7 @@ final class X50InputWindow implements InputWindow.Host {
         this.app = app;
     }
 
-    /** App.onCreate. No HAL call here. */
+    /** Process start. No HAL call here. */
     static void install(Context ctx) {
         Context app = ctx.getApplicationContext();
         InputWindow window = InputWindow.get();

@@ -25,6 +25,7 @@ src/org/lumen/projector/ak/AkOverlay.java
 src/org/lumen/projector/setup/SetupBridge.java
 src/org/lumen/projector/setup/SetupBridgeProvider.java
 src/org/lumen/projector/setup/SetupEvents.java
+src/org/lumen/projector/setup/SetupState.java
 src/org/lumen/projector/speaker/BtRole.java
 src/org/lumen/projector/speaker/SpeakerMode.java
 src/org/lumen/projector/battery/BatteryNotices.java
@@ -38,9 +39,11 @@ src/org/lumen/projector/ambient/AmbientLight.java
 src/org/lumen/projector/lens/LensMode.java
 src/org/lumen/projector/power/LampLevel.java
 src/org/lumen/projector/power/LevelLoan.java
-# the Play 6 start of its persistent process and the owner and rules of its menu (core features play6-start, menu-play6)
-src/org/lumen/projector/Play6App.java
-src/org/lumen/projector/panel/Play6Menu.java
+# the process, its boot and the owner of its menu, as every projector app; its parts are play6-hidl Play6Modules, Play6Keys and Play6MenuParts
+src/org/lumen/projector/App.java
+src/org/lumen/projector/BootReceiver.java
+src/org/lumen/projector/panel/ProjectorMenu.java
+# the rules of its menu (core feature menu-play6)
 src/org/lumen/projector/panel/Play6MenuGates.java
 # the Play 6 lamp-only standby (core feature lamp-standby), with the silence of every standby and its marks
 src/org/lumen/projector/power/LampStandby.java
@@ -66,7 +69,7 @@ src/org/lumen/projector/panel/Play6MenuPages.java
 src/org/lumen/projector/panel/Play6KeystonePanel.java
 src/org/lumen/projector/panel/KeystoneIo.java
 src/org/lumen/projector/panel/Corners.java
-# the one quick settings API (step 3b part 7): its menu behind it is the Play 6 Family's (Play6Menu)
+# the door to the menu
 src/org/lumen/projector/panel/QuickPanel.java
 # the R classes of the modules with their own resources (as every projector app)
 R_EXTRA_PACKAGES

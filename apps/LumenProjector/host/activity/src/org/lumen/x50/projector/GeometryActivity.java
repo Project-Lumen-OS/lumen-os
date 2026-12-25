@@ -22,7 +22,7 @@ abstract class GeometryActivity extends ToolActivity {
     static boolean refused(Context c) {
         GeometryOwner.Refusal why = GeometryOwner.refusal();
         if (why == null) return false;
-        Log.i(App.TAG, "geometry page refused: " + why);
+        Log.i(Unit.TAG, "geometry page refused: " + why);
         TvFocus.toast(c, why == GeometryOwner.Refusal.KEYSTONE ? R.string.lumen_auto_keystone_is_running_try : R.string.lm_moving, false);
         return true;
     }

@@ -63,7 +63,7 @@ public final class X50SignalReader implements SignalReader {
      * Gmpf.hdmiColorSpace checks the guarded hash again).
      */
     @Override public Set<SignalItem> items() {
-        if (!GmpfFirmware.HDMI_COLOR_SPACE.offered(GmpfModel.ruleOf(App.bootModel()),
+        if (!GmpfFirmware.HDMI_COLOR_SPACE.offered(GmpfModel.ruleOf(Unit.model()),
                 SystemProperties.get(HashRule.FIRMWARE_PROP, ""))) return ITEMS;
         Set<SignalItem> s = EnumSet.copyOf(ITEMS);
         s.add(SignalItem.COLOR_SPACE);
@@ -167,7 +167,7 @@ public final class X50SignalReader implements SignalReader {
                     case TEMP_SYSTEM: v.tempSystem = SignalFormat.temp(g.systemTemperature()); break;
                     // the menu's own reads and tokens: picture mode, MEMC with Original (FD boost)
                     case PICTURE_MODE:
-                        v.pictureMode = X50PictureNow.read(g, g, g, ModelMenu.of(App.bootModel()), userIds.get()).token;
+                        v.pictureMode = X50PictureNow.read(g, g, g, ModelMenu.of(Unit.model()), userIds.get()).token;
                         break;
                     case MEMC: v.memc = PictureSequences.memcToken(PictureSequences.memcRead(g)); break;
                     case COLOR_SPACE:

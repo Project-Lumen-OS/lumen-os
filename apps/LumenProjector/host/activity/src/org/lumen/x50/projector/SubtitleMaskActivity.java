@@ -60,7 +60,7 @@ public final class SubtitleMaskActivity extends ToolActivity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         region = getIntent().getIntExtra(EXTRA_REGION, -1);
-        if (!App.isX50() || (region != SubtitleMask.TOP && region != SubtitleMask.BOTTOM)
+        if (!Unit.known() || (region != SubtitleMask.TOP && region != SubtitleMask.BOTTOM)
                 || !EyeCover.allows(this, "subtitle mask")) {
             finish();
             return;
@@ -134,7 +134,7 @@ public final class SubtitleMaskActivity extends ToolActivity {
         try {
             saved = HAL.subtitleMask(region);
         } catch (Exception e) {
-            Log.w(App.TAG, "subtitle mask read: " + e);
+            Log.w(Unit.TAG, "subtitle mask read: " + e);
             MAIN.post(() -> {
                 TvFocus.toast(this, R.string.unavailable, false);
                 back();
@@ -155,9 +155,9 @@ public final class SubtitleMaskActivity extends ToolActivity {
 
     private void send(int[] r) {
         try {
-            if (!HAL.subtitleMaskSet(region, r)) Log.w(App.TAG, "subtitle mask " + region + ": not saved");
+            if (!HAL.subtitleMaskSet(region, r)) Log.w(Unit.TAG, "subtitle mask " + region + ": not saved");
         } catch (Exception e) {
-            Log.w(App.TAG, "subtitle mask save: " + e);
+            Log.w(Unit.TAG, "subtitle mask save: " + e);
         }
     }
 

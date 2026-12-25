@@ -36,7 +36,7 @@ final class Focuser {
         H = new Handler(t.getLooper());
     }
 
-    private static final MotorThread THREAD = new MotorThread(H, MOTOR, App.TAG, "focus", MOTOR::timeUp);
+    private static final MotorThread THREAD = new MotorThread(H, MOTOR, Unit.TAG, "focus", MOTOR::timeUp);
 
     /** The overlay opens: manualFocus(17). */
     static void enter() {

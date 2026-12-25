@@ -2,5 +2,6 @@
 <!-- Texts that classes of apps/LumenProjector/core name outside lumen_*. -->
 <resources>
     <string name="toast_not_ready">@string/lumen_the_projector_is_not_ready</string>
+    <string name="toast_setup_running">@string/lumen_finish_the_setup_first</string>
     <string name="toast_failed">@string/lumen_could_not_do_that</string>
 </resources>

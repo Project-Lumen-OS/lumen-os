@@ -132,7 +132,7 @@ public final class SpeakerMode extends Panel {
     }
 
     /**
-     * Play6App at the start gate: after every IGmpf (re)connect, a lamp a dead speaker mode left off is lit again
+     * Play6Modules at the start gate: after every IGmpf (re)connect, a lamp a dead speaker mode left off is lit again
      * (marker) and a speaker Bluetooth role left set goes back to normal. No HAL call here.
      */
     public static void install(Context ctx) {
@@ -214,7 +214,7 @@ public final class SpeakerMode extends Panel {
      * doubanfm AtmosphereLightService; colour "None" = the picture off), unless the setup is not finished or the
      * starry sky lens is in (stock toggleAtmosphereState). Opened: a speaker mode the lid started ends.
      * No IGmpf 174 / 175 lumens-mode change and no keystone reset on entry (stock does both; the reset would wipe
-     * the user's keystone). Called once from Play6App (connected listener on the main thread).
+     * the user's keystone). Called once from Play6Modules (connected listener on the main thread).
      */
     public static void installLidTrigger(Context ctx) {
         final Context app = ctx.getApplicationContext();

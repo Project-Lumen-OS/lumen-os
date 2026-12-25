@@ -5,7 +5,6 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
-import android.content.Intent;
 import android.hardware.hdmi.HdmiDeviceInfo;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
@@ -108,7 +107,7 @@ public final class LampStandbyTest {
 
     private boolean key(int code, int action) {
         long now = SystemClock.uptimeMillis();
-        return PowerUi.onGlobalKey(app, new Intent(), new KeyEvent(5, now, action, code, 0));
+        return PowerUi.onGlobalKey(app, new KeyEvent(5, now, action, code, 0), false);
     }
 
     @Test public void theLightGoesOffAndAndroidStaysAwake() {

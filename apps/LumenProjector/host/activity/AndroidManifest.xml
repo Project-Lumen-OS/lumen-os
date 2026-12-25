@@ -3,7 +3,7 @@
   org.lumen.x50.projector ("Projector"): the gear-key menu of Lumen OS on the XGIMI X50 Ultra (G0111) with the stock
   focus, keystone (auto, reset, four corners), projection mode, picture, sound and eye-protection functions
   (README.md: which stock X50 call each row sends), the remote keys, the sleep timer, the Setup bridge, plus the remote
-  pairing of the shared remote module apps/core/lumen-remote (RemotePairing, host X50RemoteHost). X50 image only.
+  pairing of the shared remote module apps/core/lumen-remote (RemotePairing). X50 image only.
   NOT org.lumen.projector on purpose (Lumen TV input and Setup change behaviour when that package exists, dev-x50.md).
   t12: android.uid.system, like LumenProjector on the HB: the X50 image's framework and platform set are re-signed with the
   g0111 platform key (devices/g0111/image/sign_x50_base.py), which also signs this app, so it is a platform app
@@ -42,7 +42,7 @@
     <uses-permission android:name="org.lumen.projector.permission.SETUP_BRIDGE" />
     <!-- Lumen Home's projector contract (apps/home proj/ProjectorBridge, lumen-system ProjectorApp): the signature
          permissions LumenProjector defines on the Z9X, defined here (no org.lumen.projector
-         in this image). PanelReceiver, SourceReceiver, StandbyStateProvider. -->
+         in this image). PanelRequestReceiver, SourceReceiver, StandbyStateProvider. -->
     <permission
         android:name="org.lumen.projector.permission.SHOW_PANEL"
         android:protectionLevel="signature" />
@@ -55,6 +55,10 @@
     <!-- Lumen Home's Customize asks home.LauncherSwitcher to switch the home screen -->
     <permission
         android:name="org.lumen.projector.permission.SET_LAUNCHER"
+        android:protectionLevel="signature" />
+    <!-- the updater says when an update is at work (power.OtaStateReceiver): no sleep becomes a power off then -->
+    <permission
+        android:name="org.lumen.projector.permission.OTA_STATE"
         android:protectionLevel="signature" />
     <!-- the HDMI app shows its messages on the shared card (ui.NotifyRequestReceiver) -->
     <permission
@@ -113,7 +117,7 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.NETWORK_SETTINGS" />
     <application
-        android:name=".App"
+        android:name="org.lumen.projector.App"
         android:label="@string/app_name"
         android:icon="@drawable/icon_projector"
         android:banner="@drawable/banner_projector"
@@ -202,8 +206,8 @@
             </intent-filter>
         </receiver>
         <receiver
-            android:name=".BootReceiver"
-            android:exported="true">
+            android:name="org.lumen.projector.BootReceiver"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
@@ -217,7 +221,7 @@
              Store, the HDMI app), the Source key's step (SHOW_SOURCE: the HDMI app); and the standby state (call() only,
              permission checked in call()). -->
         <receiver
-            android:name=".PanelReceiver"
+            android:name="org.lumen.projector.home.PanelRequestReceiver"
             android:exported="true"
             android:permission="org.lumen.projector.permission.SHOW_PANEL">
             <intent-filter>
@@ -239,6 +243,14 @@
             android:permission="org.lumen.projector.permission.SHOW_SOURCE">
             <intent-filter>
                 <action android:name="org.lumen.projector.action.SHOW_SOURCE" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="org.lumen.projector.power.OtaStateReceiver"
+            android:exported="true"
+            android:permission="org.lumen.projector.permission.OTA_STATE">
+            <intent-filter>
+                <action android:name="org.lumen.projector.action.OTA_STATE" />
             </intent-filter>
         </receiver>
         <receiver

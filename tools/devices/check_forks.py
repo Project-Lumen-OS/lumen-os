@@ -12,7 +12,7 @@
    note starts with 'same:' is a byte-identical copy: the copy's sha256 must also equal the recorded one (an edited
    copy, or an origin re-recorded without re-copying, is red). The optional fifth column names what must stay equal
    between the copy and its origin (check F of the design notes):
-     keys                     the same handled key codes (Z9xKeys.*, KeyEvent.KEYCODE_*) and scancodes (Java)
+     keys                     the same handled key codes (Keys.*, KeyEvent.KEYCODE_*) and scancodes (Java)
      wire_size=N              WIRE_SIZE is N in the copy and in the origin (Java)
      config_equal=NAME,...    these items of an Android resource XML are equal in both
 2. A device folder with res_not_shared.txt (the Play 6): every file under apps/LumenProjector/core/res is listed in
@@ -81,7 +81,7 @@ def sha(path):
 
 def key_set(path):
     m = mask(open(path, encoding="utf-8").read())
-    keys = set(re.findall(r"\b(?:Z9xKeys\.[A-Z][A-Z0-9_]*|KeyEvent\.KEYCODE_\w+)", m))
+    keys = set(re.findall(r"\b(?:Keys\.[A-Z][A-Z0-9_]*|KeyEvent\.KEYCODE_\w+)", m))
     keys |= {"scancode " + x for x in re.findall(r"getScanCode\(\)\s*[=!]=\s*([\w.]+)", m)}
     keys |= {"scancode " + x for x in re.findall(r"\b([\w.]+)\s*[=!]=\s*\w+\.getScanCode\(\)", m)}
     return keys

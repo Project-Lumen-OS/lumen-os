@@ -3,28 +3,26 @@ package org.lumen.projector.remote;
 
 import android.content.Context;
 
+import org.lumen.projector.Family;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.cec.HdmiWake;
-import org.lumen.projector.eye.EyeGuard;
+import org.lumen.projector.power.PowerActions;
 import org.lumen.projector.power.StandbyState;
-import org.lumen.projector.power.WakeCurtain;
-import org.lumen.projector.setup.SetupEvents;
+import org.lumen.projector.setup.SetupState;
 import org.lumen.remote.RemoteHost;
 
 /**
- * The remote module's host in the Z9X, Z9X HB and Play 6 projector apps (apps/core/lumen-remote README): the Setup
- * event of this app family and its own blockers of the reminder (standby, an HDMI-CEC
- * wake, the auto keystone overlay, the wake curtain, eye protection). The pairing itself is the shared RemotePairing.
+ * The remote module's host in every projector app (apps/core/lumen-remote README): what Lumen Setup hears, and what
+ * keeps the reminder of the remote and its battery notice away (a standby, a wake by an HDMI device, an auto keystone, the
+ * curtain of a wake, the eye protection). The pairing itself is the shared RemotePairing.
  */
 public final class ProjectorRemoteHost implements RemoteHost {
-    @Override public void remoteChanged(Context app) {
-        SetupEvents.remote(app);
-    }
+    @Override public void remoteChanged(Context app) { SetupState.remote(app); }
 
     @Override public int promptGate(Context app, boolean bondedCase) {
         if (inStandby()) return SKIP;
         if (bondedCase && HdmiWake.active()) return SKIP;    // woken by an HDMI device: the user may only watch
-        if (AkOverlay.isActive() || WakeCurtain.isShowing() || EyeGuard.isActive()) return LATER;
+        if (AkOverlay.isActive() || PowerActions.covered() || Family.eyeCovered(app)) return LATER;
         return FREE;
     }
 

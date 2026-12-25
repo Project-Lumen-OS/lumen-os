@@ -45,7 +45,7 @@ public final class Play6AdjustSession {
     private Play6AdjustSession() {}
 
     /**
-     * Play6App at the start gate: after every IGmpf (re)connect, whatever an adjustment session still owes the
+     * Play6Modules at the start gate: after every IGmpf (re)connect, whatever an adjustment session still owes the
      * vendor (markers) is sent once; a failure re-arms the bounded retry. No HAL call here.
      */
     public static void install(Context ctx) {

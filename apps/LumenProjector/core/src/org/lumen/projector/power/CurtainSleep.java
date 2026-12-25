@@ -57,6 +57,8 @@ public abstract class CurtainSleep implements SleepPath {
         return "the curtain was up: lifted, press again";
     }
 
+    @Override public final boolean covered() { return WakeCurtain.isShowing(); }
+
     @Override public final String blocked() { return WakeCurtain.isShowing() ? "a curtain is up" : null; }
 
     /** The curtain lies above the menu, also while it fades out: the press that lifts it opens nothing. */

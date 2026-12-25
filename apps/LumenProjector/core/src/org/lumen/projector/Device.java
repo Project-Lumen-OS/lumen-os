@@ -15,8 +15,8 @@ import java.nio.charset.StandardCharsets;
  * {@link #isPlay6()} guards every Lumen module of this app that talks to the vendor HAL: all three
  * properties must say Play 6 (the vendor's model property G0058 from the bootloader, ro.board.platform
  * mt5889 from the vendor, ro.lumen.device play6 from our own image). If this APK ever ran on another
- * projector (rule S1 broken, plan 2.1), Play6App starts nothing and the Hal facade stays closed. The
- * stock boot handshake (org.lumen.play6.App / BootHandshake) is not covered by this guard and may not
+ * projector (rule S1 broken, plan 2.1), Play6Modules starts nothing and the Hal facade stays closed. The
+ * stock boot handshake (org.lumen.play6.BootHandshake) is not covered by this guard and may not
  * change (check K). Any thread; the properties are read once. The name of the model property is the vendor's data
  * (assets lumen_vendor/vendor.conf model_prop, read as core UnitModel reads it).
  */
@@ -45,7 +45,7 @@ public final class Device {
         return v;
     }
 
-    /** Play6App.onProcessStart, before its isPlay6: the assets of this app (the vendor's model property). */
+    /** Play6Modules, before isPlay6: the assets of this app (the vendor's model property). */
     public static void init(Context app) {
         sApp = app;
     }

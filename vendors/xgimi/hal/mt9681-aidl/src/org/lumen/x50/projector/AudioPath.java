@@ -23,17 +23,17 @@ public final class AudioPath implements VendorAudio {
 
     private AudioPath() {}
 
-    /** App.onCreate (X50 only). No HAL call here. */
+    /** Process start. No HAL call here. */
     static void install(Context ctx) {
         PathSwitch.install(ctx, VENDOR);
     }
 
-    /** BootReceiver. */
+    /** BOOT_COMPLETED. */
     static void onBootCompleted(Context ctx) {
         PathSwitch.onBootCompleted(ctx, VENDOR);
     }
 
-    /** App SCREEN_ON: check again (the vendor resets the path at standby). */
+    /** SCREEN_ON: check again (the vendor resets the path at standby). */
     static void onScreenOn() {
         PathSwitch.onScreenOn();
     }

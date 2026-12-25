@@ -12,6 +12,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureStore;
 import org.lumen.menu.FeatureStore.Origin;
 import org.lumen.projector.panel.ProjectorMenu;
+import org.lumen.projector.panel.QuickPanel;
 import org.lumen.source.SourceKey;
 
 import java.util.function.Consumer;
@@ -39,7 +40,7 @@ final class X50Serial {
 
     /** Process start, once: only on a model whose stock page has the port. */
     static synchronized void install(Context ctx) {
-        if (sApp != null || !ModelMenu.of(App.bootModel()).has(FeatureId.SERIAL_SWITCH)) return;
+        if (sApp != null || !ModelMenu.of(Unit.model()).has(FeatureId.SERIAL_SWITCH)) return;
         sApp = ctx.getApplicationContext();
         X50SerialRows.onEnabled = () -> HalThread.post("serial listen", g -> listen());
         start(0);
@@ -89,10 +90,10 @@ final class X50Serial {
                 return;
             default: {
                 FeatureStore store = ProjectorMenu.store(ctx);
-                store.fresh(FRESH_MS, () -> write(store, c, ModelMenu.of(App.bootModel()),
+                store.fresh(FRESH_MS, () -> write(store, c, ModelMenu.of(Unit.model()),
                         InputWindow.get().port() != InputWindow.NONE, a -> {
                     Log.i(TAG, String.valueOf(a));
-                    X50Menu.refreshIfShowing();
+                    QuickPanel.refreshIfShowing();
                 }));
             }
         }

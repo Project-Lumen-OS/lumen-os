@@ -106,7 +106,13 @@ res/values/themes_recents.xml
 # recipe assembles
 src/org/lumen/projector/SafeHandler.java
 src/org/lumen/projector/Ui.java
-src/org/lumen/projector/Z9xKeys.java
+src/org/lumen/projector/Keys.java
+# what a family puts into the one process, under the keys and into the menu
+src/org/lumen/projector/host/CommonSteps.java
+src/org/lumen/projector/host/KeyActions.java
+src/org/lumen/projector/host/MenuParts.java
+src/org/lumen/projector/host/ModuleStep.java
+src/org/lumen/projector/host/ProjectorModules.java
 src/org/lumen/projector/remote/ProjectorRemoteHost.java
 src/org/lumen/projector/ui/Theme.java
 src/org/lumen/projector/ui/OverlayHost.java
@@ -138,6 +144,7 @@ src/org/lumen/projector/home/TileAction.java
 src/org/lumen/projector/AppSlots.java
 src/org/lumen/projector/sys/AndroidBoot.java
 src/org/lumen/projector/sys/CastOff.java
+src/org/lumen/projector/sys/InstallGuard.java
 src/org/lumen/projector/mem/ProtectedSet.java
 src/org/lumen/projector/recents/RecentsModel.java
 src/org/lumen/projector/recents/RecentsView.java
@@ -155,7 +162,7 @@ src/org/lumen/projector/power/StandbyStateProvider.java
 # the one stock sleep or power off rule: Play6Sleep asks it
 src/org/lumen/projector/power/SleepRule.java
 src/org/lumen/projector/power/UpdateBusy.java
-# the network API's focus steps (the remote's focus step keys: Family.focusStepRefused / focusStep / motorStop)
+# the network API's focus steps (the remote's focus step keys: KeyActions)
 src/org/lumen/projector/MotorSteps.java
 # the focus motor (the adapter's Play6Motor gives it the vendor) and the rules of the geometry: who has the motors, held
 # motors, closes owed to the vendor, how the projector stands, the way of an arrow key

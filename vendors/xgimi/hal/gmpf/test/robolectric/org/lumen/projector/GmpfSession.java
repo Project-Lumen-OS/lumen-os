@@ -17,6 +17,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.projector.geometry.OwedStore;
 import org.lumen.projector.setup.SetupEvents;
+import org.lumen.projector.setup.SetupState;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.testkit.NamedResources;
@@ -48,7 +49,7 @@ public abstract class GmpfSession {
         Hal.CONNECT_LISTENERS.clear();
         Hal.LISTENERS.clear();
         ReflectionHelpers.setStaticField(SetupEvents.class, "sApp", null);
-        ReflectionHelpers.setStaticField(SetupEvents.class, "sWorker", null);
+        ReflectionHelpers.setStaticField(SetupState.class, "sWorker", null);
         prop("sys.boot_completed", "");
         prop("vendor.xgimi.ledOn", "");
         prop("init.svc.bootanim", "running");
@@ -106,11 +107,11 @@ public abstract class GmpfSession {
 
     /** What Lumen Setup and Lumen Home were sent since the last look. */
     private List<String> setupEvents() {
-        SafeHandler worker = ReflectionHelpers.getStaticField(SetupEvents.class, "sWorker");
+        SafeHandler worker = ReflectionHelpers.callStaticMethod(SetupState.class, "worker");
         shadowOf(worker.getLooper()).idle();
         List<String> out = new ArrayList<>();
         for (Intent i : shadowOf(app).getBroadcastIntents()) {
-            if (!SetupEvents.ACTION.equals(i.getAction())) continue;
+            if (!SetupState.ACTION.equals(i.getAction())) continue;
             assertThat(i.getFlags() & Intent.FLAG_RECEIVER_REGISTERED_ONLY).isNotEqualTo(0);
             out.add(i.getPackage() + " " + i.getStringExtra("what") + (i.getBooleanExtra("afBusy", false) ? " busy" : ""));
         }

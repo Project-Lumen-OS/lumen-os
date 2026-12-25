@@ -31,10 +31,10 @@ final class X50KeySleep implements SleepPath {
         new Thread(() -> {
             try {
                 SleepSource.beforeSleep(app);
-                if (X50Sleep.poweringOff()) Log.i(App.TAG, why + ": the stock power off instead of the sleep, no key");
+                if (X50Sleep.poweringOff()) Log.i(Unit.TAG, why + ": the stock power off instead of the sleep, no key");
                 else new Instrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_POWER);
             } catch (Throwable t) {
-                Log.e(App.TAG, why + ", power key: " + t);
+                Log.e(Unit.TAG, why + ", power key: " + t);
             }
         }, "lumen-standby").start();
     }

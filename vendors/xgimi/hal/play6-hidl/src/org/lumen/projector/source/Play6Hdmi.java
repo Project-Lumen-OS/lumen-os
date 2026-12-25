@@ -54,7 +54,7 @@ public final class Play6Hdmi {
 
     private Play6Hdmi() {}
 
-    /** Play6App at the start gate, before the HAL connects. No HAL call here. */
+    /** Play6Modules at the start gate, before the HAL connects. No HAL call here. */
     public static void install(Context ctx) {
         final Context app = ctx.getApplicationContext();
         sApp = app;

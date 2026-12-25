@@ -215,7 +215,7 @@ public final class AmbientLight extends Panel {
     }
 
     /**
-     * Play6App at the start gate: a brightness that a dead process left lowered is restored after the next IGmpf
+     * Play6Modules at the start gate: a brightness that a dead process left lowered is restored after the next IGmpf
      * (re)connect, only while 177 still reads the level we set.
      */
     public static void install(Context ctx) {

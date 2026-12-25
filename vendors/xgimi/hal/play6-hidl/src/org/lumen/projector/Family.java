@@ -3,6 +3,11 @@ package org.lumen.projector;
 
 import android.content.Context;
 
+import org.lumen.projector.host.KeyActions;
+import org.lumen.projector.host.MenuParts;
+import org.lumen.projector.host.ProjectorModules;
+import org.lumen.projector.panel.Play6MenuParts;
+
 /**
  * What the Play 6 HIDL family answers where a core class its recipe takes asks its family
  * (the core list devices/dragon_healthy/app/LumenProjector.aipq). It has
@@ -10,6 +15,19 @@ import android.content.Context;
  */
 public final class Family {
     private Family() {}
+
+    private static final ProjectorModules MODULES = new Play6Modules();
+    private static final KeyActions KEYS = new Play6Keys();
+    private static final MenuParts MENU = new Play6MenuParts();
+
+    /** The parts of the app in their start order, behind the start gate. */
+    public static ProjectorModules modules() { return MODULES; }
+
+    /** What the keys of the remote do. */
+    public static KeyActions keys() { return KEYS; }
+
+    /** What the shared menu has here. */
+    public static MenuParts menu() { return MENU; }
 
     /** The prefix of the core classes' log tags on this family. */
     public static final String TAG_PREFIX = "Lumen";
@@ -21,19 +39,6 @@ public final class Family {
      * default, once (core game/GameTypeAuto, the move the gmpf families run per input).
      */
     public static final boolean GAME_TYPE_AUTO_ONCE = true;
-
-    /** voice.AssistantHost: the weak GPU of the Play 6, the assistant runs without its heavy animations. */
-    public static final boolean ASSIST_LOW_POWER = true;
-
-    /** voice.AssistantHost: the keystone the assistant asks for (326 autoKst through the Hal facade). */
-    public static void assistKeystone(Context c) {
-        Hal.requestKeystone(c);
-    }
-
-    /** KeyReceiver: the mic key is the voice assistant's (lumen-voice). */
-    static void micKey(Context c, android.view.KeyEvent ev, boolean beganAsleep, boolean setupDone) {
-        org.lumen.voice.MicKey.key(c, ev, beganAsleep, setupDone);
-    }
 
     /** ManualFocusWindow: no mouse wheel on the lens (the Play 6 stock FocusAdjust has none). */
     public static final boolean FOCUS_WHEEL = false;
@@ -70,86 +75,14 @@ public final class Family {
     public static void eyeWatchdog(boolean on) {
     }
 
-    /** KeyReceiver: stop a manual focus move (no-op unless something moves). */
-    static void motorStop(Context ctx) {
-        Play6Motor.stop();
-    }
-
-    /** KeyReceiver: a focus step key down (dir: stock LEFT 1, RIGHT 0) on the focus motor (p6-motor; nothing moves
-     *  before the start gate): the first press starts it, a repeat feeds its 700 ms watchdog. */
-    static void focusStep(Context ctx, int dir, boolean firstDown) {
-        MotorController motor = Play6Motor.get(ctx);
-        if (firstDown) motor.start(dir);
-        else motor.feed();
-    }
-
     /** mem.MemoryGuard: this boot's id (its once-per-boot work is stored with it). */
     public static String bootId() {
         return Hal.bootId();
     }
 
-    /** KeyReceiver: the eye mask's key rule (eye.EyeGuard): true = the key is the mask's. */
-    static boolean eyeKey(android.view.KeyEvent ev) {
-        return org.lumen.projector.eye.EyeGuard.onGlobalKey(ev);
-    }
-
     /** recents.RecentsActivity, the voice: the window of the eye protection is over the picture. */
     public static boolean eyeCovered(Context c) {
         return org.lumen.projector.eye.EyeGuard.isActive();
-    }
-
-    /** KeyReceiver: the stock Turn off screen of this family (the menu's LampOff over power/LampOffHal). */
-    static org.lumen.menu.LampOff lampOff(Context ctx) {
-        return org.lumen.projector.power.LampOffHal.get(ctx);
-    }
-
-    /** KeyReceiver: the Focus key's manual focus screen. */
-    static void openManualFocus(Context ctx) {
-        ManualFocusWindow.open(ctx);
-    }
-
-    /** KeyReceiver: a focus step key while the start gate is closed or the HAL is not connected: "not ready", true. */
-    static boolean focusStepRefused(Context ctx, boolean firstDown) {
-        if (Hal.isReady()) return false;
-        if (firstDown) Ui.toast(ctx, R.string.toast_not_ready);
-        return true;
-    }
-
-    /** KeyReceiver: autofocus on the Focus key (1 s debounce inside). */
-    static void requestAutofocus(Context ctx) {
-        Hal.requestAutofocus(ctx);
-    }
-
-    /** KeyReceiver: the Play 6 installs from a PC only, no install guard. */
-    static boolean installing() {
-        return false;
-    }
-
-    /** KeyReceiver: the remote power key, and what any key means to the standby, the timer and the curtain (power.PowerUi). */
-    static boolean powerKey(Context ctx, android.content.Intent intent, android.view.KeyEvent ev) {
-        return org.lumen.projector.power.PowerUi.onGlobalKey(ctx, intent, ev);
-    }
-
-    /**
-     * KeyReceiver: the Play 6 key layout sends the remote's shortcut key (scancode 184) as the Ambient code; stock's
-     * default for it on the Play 6 is "ambient light switch": the ambient speaker, then the next colour (Lumen 1.0.6).
-     */
-    static boolean isShortcutKey(android.view.KeyEvent ev) {
-        return org.lumen.projector.speaker.SpeakerMode.isShortcutKey(ev);
-    }
-
-    static void shortcutKey(Context ctx) {
-        org.lumen.projector.speaker.SpeakerMode.shortcutKey(ctx);
-    }
-
-    /** KeyReceiver: the gear long press (the menu profile's keys.gear_long; no game menu: the fallback). */
-    static void gearLong(Context ctx, Runnable fallback) {
-        org.lumen.projector.panel.Play6Menu.gearLong(ctx, fallback);
-    }
-
-    /** KeyReceiver: Android's screensaver switch (Settings.Secure.SCREENSAVER_ENABLED, default on as in the framework). */
-    static boolean dreamEnabled(Context ctx) {
-        return android.provider.Settings.Secure.getInt(ctx.getContentResolver(), "screensaver_enabled", 1) == 1;
     }
 
     /**
@@ -217,30 +150,13 @@ public final class Family {
     }
 
     /**
-     * Play6App: the device names the stock firmware and the base image leave (never a user's own name), and the
+     * Play6Modules: the device names the stock firmware and the base image leave (never a user's own name), and the
      * stock Bluetooth names (its "my device" default 我的Play 6, INUI_TV, XGIMI TV): they become the model name once.
      */
     public static final java.util.Set<String> STOCK_DEVICE_NAMES = new java.util.HashSet<>(java.util.Arrays.asList(
             "", "XGIMI TV", "AOSP TV on ARM", "INUI_TV"));
     public static final java.util.Set<String> STOCK_BT_NAMES = new java.util.HashSet<>(java.util.Arrays.asList(
             "我的Play 6", "我的Play6", "INUI_TV", "XGIMI TV", "AOSP TV on ARM"));
-
-    // ---- panel.QuickPanel and home.PanelRequestReceiver: this family's menu and what Lumen Home's tiles do
-    /** Runs {@code use} on the menu, built on first use and dropped when its last window closes (Play6Menu). */
-    public static void menu(Context app, java.util.function.Consumer<org.lumen.projector.panel.MenuController> use) {
-        org.lumen.projector.panel.Play6Menu.use(app, use);
-    }
-
-    /** The menu if it is built now, else null. */
-    public static org.lumen.projector.panel.MenuController menuBuilt() {
-        return org.lumen.projector.panel.Play6Menu.built();
-    }
-
-    /** The screen of the four corners; BACK goes to the keystone page of the menu. */
-    public static void openManualKeystone(Context app) {
-        org.lumen.projector.panel.Play6KeystonePanel.open(app,
-                () -> org.lumen.projector.panel.QuickPanel.show(app, org.lumen.menu.MenuSpec.KEYSTONE));
-    }
 
     // ---- panel.RotatePanel (and the other adjustment cards): the family's HAL steps and how keys become steps
     /** Keys are queued and sent as few steps as possible: IGmpf2 138 is slow on the Play 6. */
@@ -270,6 +186,4 @@ public final class Family {
 
     public static String[] unsupportedHomeTiles(Context c) { return Device.unsupportedHomeTiles(c); }
 
-    /** Settings > About hours: the Play 6 stock HAL has no usage counter (getMachineUsageTime / getLightUsageInfo). */
-    public static org.lumen.about.UsageHours usageHours(Context app) { return org.lumen.about.UsageHours.NONE; }
 }

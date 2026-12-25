@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.menu;
+package org.lumen.x50.projector;
 
-public interface ProjectorFeatures {
-}
+public final class X50AkHost {}

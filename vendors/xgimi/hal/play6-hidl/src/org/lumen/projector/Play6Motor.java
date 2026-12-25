@@ -47,7 +47,7 @@ final class Play6Motor {
 
     /** p6-hal, after every IGmpf (re)connect: a move that a dead process or connection left running is stopped now. */
     static void onConnected(Context app) {
-        MotorController.takeOver(app, Play6App.prefs(app));
+        MotorController.takeOver(app, Play6Modules.prefs(app));
         if (peek() != null || MotorController.stopOwed(app)) get(app).stop();
     }
 

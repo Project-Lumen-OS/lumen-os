@@ -34,7 +34,7 @@ public abstract class Play6Session {
     /** What the vendor answers from the start. */
     protected void vendor() {}
 
-    /** The modules under test, as Play6App installs them before the connection. */
+    /** The modules under test, as Play6Modules installs them before the connection. */
     protected void install() {}
 
     @Before public final void projector() {

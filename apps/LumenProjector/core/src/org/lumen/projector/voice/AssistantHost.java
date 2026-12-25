@@ -11,11 +11,19 @@ import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.voice.VoiceHost;
 
-/** The projector side of the voice assistant (apps/core/lumen-voice): focus, keystone, menu pages, windows, Lumen Home's search. */
+/**
+ * The projector side of the voice assistant (apps/core/lumen-voice) on every family that has it: what it is told goes the way
+ * of the remote's keys and of the menu, with their checks.
+ */
 public final class AssistantHost implements VoiceHost {
-    @Override public void autofocus(Context c) { org.lumen.projector.Hal.requestAutofocus(c); }
+    private final boolean lowPower;
 
-    @Override public void keystone(Context c) { Family.assistKeystone(c); }
+    /** {@code lowPower}: a weak graphics chip draws the capsule. */
+    public AssistantHost(boolean lowPower) { this.lowPower = lowPower; }
+
+    @Override public void autofocus(Context c) { Family.keys().autofocus(c); }
+
+    @Override public void keystone(Context c) { Family.keys().keystone(c); }
 
     @Override public void openMenu(Context c, String section) {
         if (section == null) QuickPanel.toggle(c); else QuickPanel.show(c, section);
@@ -23,9 +31,12 @@ public final class AssistantHost implements VoiceHost {
 
     @Override public boolean covered(Context c) { return Family.eyeCovered(c) || AkOverlay.isActive(); }
 
-    @Override public boolean lowPower() { return Family.ASSIST_LOW_POWER; }
+    @Override public boolean lowPower() { return lowPower; }
 
-    @Override public PanelHost windows(Context c) { return OverlayPanelHost.get(c); }
+    @Override public PanelHost windows(Context c) {
+        PanelHost own = Family.menu().windows(c);
+        return own != null ? own : OverlayPanelHost.get(c);
+    }
 
     @Override public boolean search(Context c, boolean voice, String why) { return HomeSearch.open(c, voice, why); }
 

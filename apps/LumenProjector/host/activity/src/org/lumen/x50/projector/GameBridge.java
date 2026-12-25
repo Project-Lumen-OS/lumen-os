@@ -58,7 +58,7 @@ public final class GameBridge {
      * false; every stock file writes true or false in lower case), null when the file cannot be read. No HAL call.
      */
     public static Boolean vrrTopSpeed() {
-        String xml = RealCinema.featureXml(App.bootModel());
+        String xml = RealCinema.featureXml(Unit.model());
         return xml == null ? null : SwitchBlank.featureOn(xml, VRR_TOP_SPEED, false);
     }
 }

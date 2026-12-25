@@ -45,7 +45,7 @@ final class ModelParts {
             try {
                 p.start(app);
             } catch (Throwable t) {
-                Log.e(App.TAG, "part " + p.getClass().getSimpleName(), t);
+                Log.e(Unit.TAG, "part " + p.getClass().getSimpleName(), t);
             }
         }
     }
@@ -81,7 +81,7 @@ final class ModelParts {
             app.startActivity(page.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return true;
         } catch (RuntimeException e) {
-            Log.w(App.TAG, "start " + page + ": " + e);
+            Log.w(Unit.TAG, "start " + page + ": " + e);
             return false;
         }
     }

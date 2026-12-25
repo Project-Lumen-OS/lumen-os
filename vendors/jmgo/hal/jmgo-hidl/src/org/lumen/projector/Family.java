@@ -2,196 +2,67 @@
 package org.lumen.projector;
 
 import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+
+import org.lumen.projector.host.KeyActions;
+import org.lumen.projector.host.MenuParts;
+import org.lumen.projector.host.ProjectorModules;
+import org.lumen.projector.panel.JmgoFeatures;
+
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
 
 /**
- * What the JMGO HIDL family (the shark HAL vendor.hardware.jmgohwmanager@1.0, KD11CN) answers where a core class its
- * recipe takes asks its family (the list
- * devices/kd11cn/app/LumenProjector.core). It has the members of those core classes only: the process entry (App), the
- * remote keys (KeyReceiver), the menu owner (panel.ProjectorMenu, panel.QuickPanel) and the AK overlay entry; a feature
- * JMGO's stock has but Lumen does not drive yet answers "none" here (no row, no key action), never another brand's.
+ * What the JMGO HIDL family (the shark HAL vendor.hardware.jmgohwmanager@1.0, KD11CN) answers where a class of the core asks its
+ * family (the list devices/kd11cn/app/LumenProjector.core). A feature that JMGO's stock has but Lumen does not drive yet answers
+ * "none" here (no row, no key action), never another brand's.
  */
 public final class Family {
     private Family() {}
 
-    /** Log tag and thread prefix of the core classes. */
+    private static final ProjectorModules MODULES = new JmgoModules();
+    private static final KeyActions KEYS = new JmgoKeys();
+    private static final MenuParts MENU = JmgoFeatures::new;
+
+    /** The parts of the app in their start order. */
+    public static ProjectorModules modules() { return MODULES; }
+
+    /** What the keys of the remote do. */
+    public static KeyActions keys() { return KEYS; }
+
+    /** What the shared menu has here: the projector under it, no page of its own, and no screen of the four corners yet. */
+    public static MenuParts menu() { return MENU; }
+
+    /** The prefix of the core classes' log tags. */
     public static final String TAG_PREFIX = "Lumen";
-    public static final String THREAD_PREFIX = "jmgo";
 
-    /** App: the modules start at once (no direct boot split). */
-    public static final boolean DIRECT_BOOT = false;
-
-    /** App: no family tables to load. */
-    public static void init(Context app, String model) {
-    }
-
-    /** App: the modules of this family in their start order (JmgoModules). */
-    static void startModules(App app) {
-        JmgoModules.start(app);
-    }
-
-    /** App at SCREEN_OFF: the modules' screen off (JmgoModules). */
-    static void screenOff(Context c, HalController hal) {
-        JmgoModules.screenOff(c);
-    }
-
-    /** App at SCREEN_ON: the modules' screen on (JmgoModules). */
-    static void screenOn(Context c) {
-        JmgoModules.screenOn(c);
-    }
-
-    /** mem.MemoryGuard: this boot's id. */
+    /** mem.MemoryGuard: this boot's id (its once-per-boot work is stored with it), null when unreadable. */
     public static String bootId() {
-        return HalController.bootId();
-    }
-
-    // ---- KeyReceiver: the focus keys of JMGO's remotes are not mapped yet (manual focus needs the unit's end stops,
-    // devices/kd11cn/README.md), so no focus key reaches these; the members keep the stock-safe answer
-
-    /** KeyReceiver: no focus motor moves on this family. */
-    static void motorStop(Context ctx) {
-    }
-
-    /** KeyReceiver: a focus step key does nothing (no manual focus on this family yet). */
-    static void focusStep(Context ctx, int dir, boolean firstDown) {
-    }
-
-    /** KeyReceiver: the focus step keys are refused (feature off), no notice: the key is not on this remote. */
-    static boolean focusStepRefused(Context ctx, boolean firstDown) {
-        return true;
-    }
-
-    /** KeyReceiver: no autofocus on this family yet. */
-    static void requestAutofocus(Context ctx) {
-    }
-
-    /** KeyReceiver: no manual focus screen on this family yet. */
-    static void openManualFocus(Context ctx) {
-    }
-
-    /** KeyReceiver: Lumen OS installs do not run on a Lumen OS Live family. */
-    static boolean installing() {
-        return false;
-    }
-
-    /** KeyReceiver: no eye mask on this family yet (stock's eye guard runs in hippo and the camera app). */
-    static boolean eyeKey(android.view.KeyEvent ev) {
-        return false;
-    }
-
-    /** recents.RecentsActivity: Lumen has no eye protection window on this family. */
-    public static boolean eyeCovered(Context ctx) {
-        return false;
-    }
-
-    /** KeyReceiver: the shared Turn off screen rule; JMGO's light off for it is not wired yet, so it never turns off
-     *  (the row stays off in the menu profile) and no key is eaten. */
-    static org.lumen.menu.LampOff lampOff(Context ctx) {
-        return org.lumen.projector.ui.LampOffHost.get(ctx, NO_SCREEN_OFF);
-    }
-
-    private static final org.lumen.menu.LampOff.Light NO_SCREEN_OFF = new org.lumen.menu.LampOff.Light() {
-        @Override
-        public void off(java.util.function.Consumer<Boolean> done) {
-            done.accept(false);
-        }
-
-        @Override
-        public void on() {
-        }
-    };
-
-    /** KeyReceiver: the remote power key is Android's own (KEYCODE_POWER), the light follows the sleep (JmgoModules). */
-    static boolean powerKey(Context ctx, android.content.Intent intent, android.view.KeyEvent ev) {
-        return false;
-    }
-
-    static boolean isShortcutKey(android.view.KeyEvent ev) {
-        return false;
-    }
-
-    static void shortcutKey(Context ctx) {
-    }
-
-    /**
-     * KeyReceiver: no voice assistant on this family (the way of its remote's microphone is not known): the mic key is
-     * the search of Lumen Home, which listens while the key is held where it can.
-     */
-    static void micKey(Context ctx, android.view.KeyEvent ev, boolean beganAsleep, boolean setupDone) {
-        if (!setupDone || ev.getRepeatCount() > 0) return;
-        if (ev.getAction() == android.view.KeyEvent.ACTION_DOWN) {
-            org.lumen.projector.home.HomeSearch.open(ctx, !beganAsleep, "mic down");
-        } else {
-            org.lumen.projector.home.HomeSearch.micUp(ctx);
+        try (BufferedReader r = new BufferedReader(new FileReader("/proc/sys/kernel/random/boot_id"))) {
+            String s = r.readLine();
+            return s == null ? null : s.trim();
+        } catch (IOException e) {
+            return null;
         }
     }
 
-    /** KeyReceiver: the gear long press of the menu. */
-    static void gearLong(Context ctx, Runnable fallback) {
-        org.lumen.projector.panel.ProjectorMenu.gearLong(ctx, fallback);
-    }
-
-    /** KeyReceiver: no Lumen screensaver switch on this family yet: the Ambient key starts none. */
-    static boolean dreamEnabled(Context ctx) {
-        return false;
-    }
+    /** Lumen has no window of the eye protection here. */
+    public static boolean eyeCovered(Context c) { return false; }
 
     /** power.StandbyStateProvider "cec_wake": none (that request comes only during a lamp-only standby). */
-    public static android.os.Bundle cecWake(Context ctx, android.os.Bundle extras) {
-        return null;
-    }
+    public static Bundle cecWake(Context c, Bundle extras) { return null; }
 
     /** game.HdmiEventReceiver: no HDMI event of Lumen's TV input is acted on by this family yet. */
-    public static void hdmiEvent(Context ctx, android.content.Intent intent) {
-    }
+    public static void hdmiEvent(Context c, Intent i) {}
 
     // ---- ak.AkOverlay: no auto keystone screen on this family yet
+    public static void akInstall(Context c) {}
 
-    public static void akInstall(Context ctx) {
-    }
+    public static void akLocaleChanged() {}
 
-    public static void akLocaleChanged() {
-    }
+    public static boolean akActive() { return false; }
 
-    public static boolean akActive() {
-        return false;
-    }
-
-    public static boolean akEvent(int type, String value) {
-        return false;
-    }
-
-    // ---- panel.ProjectorMenu and panel.QuickPanel: the shared menu in its own overlay host, owned by the core's
-    // ProjectorMenu (no family owner): built on first use, rebuilt in a new locale by the next use
-
-    /** panel.ProjectorMenu: the JMGO adapter of the shared menu. */
-    public static org.lumen.menu.ProjectorFeatures menuFeatures(Context app) {
-        return new org.lumen.projector.panel.JmgoFeatures(app);
-    }
-
-    /** panel.ProjectorMenu: no page of its own beyond the shared menu's. */
-    public static org.lumen.projector.panel.MenuController.Pages menuPages(Context app, org.lumen.menu.ProjectorFeatures f) {
-        return null;
-    }
-
-    /** panel.ProjectorMenu: the menu's windows in the menu's own overlay host. */
-    public static org.lumen.projector.ui.PanelHost menuHost(Context app) {
-        return null;
-    }
-
-    /** panel.QuickPanel: runs {@code use} on the menu, built on first use. */
-    public static void menu(Context app, java.util.function.Consumer<org.lumen.projector.panel.MenuController> use) {
-        use.accept(org.lumen.projector.panel.ProjectorMenu.get(app));
-    }
-
-    /** panel.QuickPanel: the menu if it is built now, else null. */
-    public static org.lumen.projector.panel.MenuController menuBuilt() {
-        return org.lumen.projector.panel.ProjectorMenu.built();
-    }
-
-    /** panel.QuickPanel: no screen of the four corners on this family yet. */
-    public static void openManualKeystone(Context app) {
-    }
-
-    /** Settings > About hours: the JMGO shark HAL has no usage counter. */
-    public static org.lumen.about.UsageHours usageHours(Context app) { return org.lumen.about.UsageHours.NONE; }
+    public static boolean akEvent(int type, String value) { return false; }
 }

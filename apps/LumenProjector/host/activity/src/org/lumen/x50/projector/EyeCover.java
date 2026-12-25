@@ -54,7 +54,7 @@ public final class EyeCover {
     static boolean allows(Context c, String what) {
         Front f = front(c);
         if (f == Front.OPEN) return true;
-        Log.i(App.TAG, what + (f == Front.COVER ? ": the eye protection is in front, not opened" : ": the app in front is unknown, not opened"));
+        Log.i(Unit.TAG, what + (f == Front.COVER ? ": the eye protection is in front, not opened" : ": the app in front is unknown, not opened"));
         return false;
     }
 
@@ -71,7 +71,7 @@ public final class EyeCover {
             }
             return out;
         } catch (RuntimeException e) {
-            Log.w(App.TAG, "running tasks: " + e);
+            Log.w(Unit.TAG, "running tasks: " + e);
             return null;
         }
     }

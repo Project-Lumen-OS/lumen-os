@@ -2,36 +2,57 @@
 package org.lumen.projector;
 
 import android.content.Context;
+import android.os.Bundle;
+
+import org.lumen.projector.ak.AkScreen;
+import org.lumen.projector.host.KeyActions;
+import org.lumen.projector.host.MenuParts;
+import org.lumen.projector.host.ProjectorModules;
+import org.lumen.projector.panel.X50GameIo;
+import org.lumen.x50.projector.EyeCover;
+import org.lumen.x50.projector.HalThread;
+import org.lumen.x50.projector.Mt9681Keys;
+import org.lumen.x50.projector.Mt9681Menu;
+import org.lumen.x50.projector.Mt9681Modules;
+import org.lumen.x50.projector.X50AkHost;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
+import java.util.function.IntConsumer;
 
 /**
- * What the MT9681 AIDL family (the X50 line) answers where a core class its recipe takes asks its family
- * (the list vendors/xgimi/platforms/mt9681/app/LumenProjector.core). It has the
- * members of those core classes; the other members of the gmpf families' Family join with the next folds.
+ * What the MT9681 AIDL family (the X50 line and its relatives) answers where a class of the core asks its family (the list
+ * vendors/xgimi/platforms/mt9681/app/LumenProjector.core).
  */
 public final class Family {
     private Family() {}
+
+    private static final ProjectorModules MODULES = new Mt9681Modules();
+    private static final KeyActions KEYS = new Mt9681Keys();
+    private static final MenuParts MENU = new Mt9681Menu();
+
+    /** The parts of the app in their start order. */
+    public static ProjectorModules modules() { return MODULES; }
+
+    /** What the keys of the remote do. */
+    public static KeyActions keys() { return KEYS; }
+
+    /** What the shared menu has here. */
+    public static MenuParts menu() { return MENU; }
 
     /** cec.EarcLink: the log tag and the thread of the eARC link watch. */
     public static final String EARC_TAG = "LumenEarc", EARC_THREAD = "lumen-earc";
 
     /** cec.EarcLink: one getEARCStatus read (TV 79) on "lumen-hal", its value to status there. */
-    public static void earcStatus(java.util.function.IntConsumer status) {
-        org.lumen.x50.projector.HalThread.earcStatus(status);
-    }
+    public static void earcStatus(IntConsumer status) { HalThread.earcStatus(status); }
 
     /** cec.EarcLink: the calls of "lumen-hal" wait for the vendor service themselves, no connect hook. */
-    public static void whenHalConnected(Runnable r) {
-    }
+    public static void whenHalConnected(Runnable r) {}
 
     /** cec.EarcLink: the first read may go at once. */
-    public static boolean halReady() {
-        return true;
-    }
+    public static boolean halReady() { return true; }
 
-    /** cec.EarcLink: this boot's id (the output it connected is stored with it). */
+    /** This boot's id (what is done once per boot is stored with it), null when unreadable. */
     public static String bootId() {
         try (BufferedReader r = new BufferedReader(new FileReader("/proc/sys/kernel/random/boot_id"))) {
             String s = r.readLine();
@@ -41,33 +62,21 @@ public final class Family {
         }
     }
 
-    /** recents.RecentsActivity, the voice: LumenEyeGuard's cover is in front, or nobody can say what is. */
-    public static boolean eyeCovered(Context c) {
-        return org.lumen.x50.projector.EyeCover.covered(c);
-    }
+    /** LumenEyeGuard's cover is in front, or nobody can say what is. */
+    public static boolean eyeCovered(Context c) { return EyeCover.covered(c); }
 
     /** power.StandbyStateProvider "cec_wake": none (that request comes only during a lamp-only standby). */
-    public static android.os.Bundle cecWake(Context ctx, android.os.Bundle extras) {
-        return null;
-    }
-
-    /** panel.ProjectorMenu: the X50 adapter (Mt9681Features over Gmpf on the menu's HAL thread) with the host's Android side. */
-    public static org.lumen.menu.ProjectorFeatures menuFeatures(Context app) {
-        return org.lumen.x50.projector.X50Menu.newFeatures(app);
-    }
-
-    /** panel.ProjectorMenu: the X50 page inside the menu (HDMI-CEC). */
-    public static org.lumen.x50.projector.X50MenuPages menuPages(Context app, org.lumen.menu.ProjectorFeatures f) {
-        return new org.lumen.x50.projector.X50MenuPages(app);
-    }
+    public static Bundle cecWake(Context ctx, Bundle extras) { return null; }
 
     /** panel.GameMenu: the game menu io of this family (the X50 calls). */
-    public static org.lumen.projector.panel.X50GameIo gameIo(Context c) {
-        return new org.lumen.projector.panel.X50GameIo();
-    }
+    public static X50GameIo gameIo(Context c) { return new X50GameIo(); }
 
-    /** panel.ProjectorMenu: the menu's windows in the app's one activity host (never over LumenEyeGuard's cover). */
-    public static org.lumen.projector.ui.PanelHost menuHost(Context app) {
-        return org.lumen.x50.projector.X50Menu.host(app);
-    }
+    // ---- ak.AkOverlay: the stock's auto keystone screen, with the measured boards as the pattern
+    public static void akInstall(Context c) { AkScreen.install(c, new X50AkHost()); }
+
+    public static void akLocaleChanged() { AkScreen.onLocaleChanged(); }
+
+    public static boolean akActive() { return AkScreen.isActive(); }
+
+    public static boolean akEvent(int type, String value) { return AkScreen.onFocusEvent(type, value); }
 }

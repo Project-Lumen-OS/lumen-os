@@ -2,7 +2,9 @@
 # clients (devices/g0058/app/LumenProjector.layers; the HIDL transport is the whole vendors/xgimi/hal/hidl layer): the
 # vendor value types the shared bodies name, with the same values on the Play 6, the one table of the option Same contrast
 # and DBLE everywhere with its wiring (picture/ContrastFields, picture/ContrastHold), the reader of the model's picture
-# modes (picture/PictureModes), the equalizer with its page (audio/PeqEngine, panel/PeqPage), and the sensor reader.
+# modes (picture/PictureModes), the equalizer with its page (audio/PeqEngine, panel/PeqPage), the sensor reader,
+# and which input devices are XGIMI's (XgimiRemote).
+src/org/lumen/projector/XgimiRemote.java
 src/org/lumen/projector/audio/EqWrite.java
 src/org/lumen/projector/audio/PeqEngine.java
 src/org/lumen/projector/audio/PeqProfile.java

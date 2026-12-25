@@ -12,11 +12,9 @@ import java.util.List;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.lumen.projector.SafeHandler;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-import org.robolectric.util.ReflectionHelpers;
 
 /** The remote module of the Play 6 starts late, after the start gate. */
 @RunWith(RobolectricTestRunner.class)
@@ -27,10 +25,8 @@ public final class Play6SetupEventsTest {
     /** The module reports before the app has noted that it runs: Setup must not go back to "starting". */
     @Test public void aChangeOfTheRemoteIsToldWithItsStateAlsoWhileTheModuleStarts() {
         assertThat(SetupBridgeProvider.remoteBundle(app).getString("mode")).isEqualTo("starting");
-        SetupEvents.install(app);
-        SetupEvents.remote(app);
-        SafeHandler worker = ReflectionHelpers.getStaticField(SetupEvents.class, "sWorker");
-        shadowOf(worker.getLooper()).idle();
+        SetupState.remote(app);
+        shadowOf(SetupState.worker().getLooper()).idle();
         List<String> sent = new ArrayList<>();
         for (Intent i : shadowOf(app).getBroadcastIntents()) {
             sent.add(i.getPackage() + " " + i.getStringExtra("what"));

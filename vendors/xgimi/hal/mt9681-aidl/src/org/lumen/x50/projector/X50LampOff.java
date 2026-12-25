@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 /**
  * The X50 family light of the shared "Turn off screen" ({@link LampOff}): the stock sequences of {@link LightSequences}
  * on the menu's HAL thread, the off result on the main thread. The one LampOff of the app: the menu row
- * (Mt9681Features), the power key (KeyReceiver through PowerPress) and the sleep path (App, SCREEN_OFF) all use
+ * (Mt9681Features), the power key (KeyReceiver, PowerPress) and the sleep path (SCREEN_OFF) all use
  * {@link #get}.
  */
 final class X50LampOff implements LampOff.Light {
@@ -45,7 +45,7 @@ final class X50LampOff implements LampOff.Light {
     }
 
     /**
-     * Android goes to sleep (App SCREEN_OFF): the standby owns the light from here (LampOff.onSleep), so the power key
+     * Android goes to sleep (SCREEN_OFF): the standby owns the light from here (LampOff.onSleep), so the power key
      * is the system's again; the wake gives a light that is still off back ({@link #onScreenOn}).
      */
     static void onScreenOff(Context c) {
@@ -55,7 +55,7 @@ final class X50LampOff implements LampOff.Light {
     }
 
     /**
-     * Android woke (App SCREEN_ON): after a sleep with the light off, the stock relight (read first, nothing if on). The
+     * Android woke (SCREEN_ON): after a sleep with the light off, the stock relight (read first, nothing if on). The
      * mark clears only once the relight ran, a failed one is tried again at the next wake.
      */
     static void onScreenOn(Context c) {
@@ -77,7 +77,7 @@ final class X50LampOff implements LampOff.Light {
             try {
                 on = l.hal.screenOn();
             } catch (Exception e) {
-                Log.w(App.TAG, "wake light check: " + e);
+                Log.w(Unit.TAG, "wake light check: " + e);
             }
             final boolean result = on;
             l.main.execute(() -> done.accept(result));
@@ -120,9 +120,9 @@ final class X50LampOff implements LampOff.Light {
             boolean off = false;
             try {
                 off = LightSequences.off(hal);
-                Log.i(App.TAG, "turn off screen: reads off " + off);
+                Log.i(Unit.TAG, "turn off screen: reads off " + off);
             } catch (Exception e) {
-                Log.w(App.TAG, "turn off screen: " + e);
+                Log.w(Unit.TAG, "turn off screen: " + e);
             }
             final boolean result = off;
             main.execute(() -> done.accept(result));
@@ -138,10 +138,10 @@ final class X50LampOff implements LampOff.Light {
         halThread.execute(() -> {
             try {
                 LightSequences.on(hal);
-                Log.i(App.TAG, "turn off screen ends: light on");
+                Log.i(Unit.TAG, "turn off screen ends: light on");
                 if (ran != null) ran.run();
             } catch (Exception e) {
-                Log.w(App.TAG, "turn off screen ends: " + e);
+                Log.w(Unit.TAG, "turn off screen ends: " + e);
             }
         });
     }

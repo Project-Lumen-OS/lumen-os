@@ -16,11 +16,11 @@ import org.lumen.projector.video.VideoFormatRules;
 final class VideoFormatAdapter {
     private VideoFormatAdapter() {}
 
-    /** X50AiPq.install (App.onCreate): reads the feature file on the HAL thread, then installs. */
+    /** X50AiPq.install (process start): reads the feature file on the HAL thread, then installs. */
     static void install(Context ctx) {
         Context app = ctx.getApplicationContext();
         HalThread.post("video format", g -> {
-            VideoFormatRules.Model m = VideoFormatRules.Model.parse(X50SwitchScreen.featureXml(App.bootModel()));
+            VideoFormatRules.Model m = VideoFormatRules.Model.parse(X50SwitchScreen.featureXml(Unit.model()));
             VideoFormat.install(app, m, r -> HalThread.post("video format", x -> r.run()), hal(g));
         });
     }

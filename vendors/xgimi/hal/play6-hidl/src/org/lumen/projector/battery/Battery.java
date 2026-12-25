@@ -196,9 +196,9 @@ public final class Battery {
 
     private Battery() {}
 
-    // ================================================================== start (Play6App)
+    // ================================================================== start (Play6Modules)
     /**
-     * Play6App at the start gate (p6-hal), before the Hal facade connects. Registers the connected hook
+     * Play6Modules at the start gate (p6-hal), before the Hal facade connects. Registers the connected hook
      * (first read 5 s after every IGmpf connect), the power event hook and the screen hooks; no HAL call
      * here. Only on a device with a battery (Device.hasBattery).
      */

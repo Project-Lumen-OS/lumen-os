@@ -5,10 +5,12 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.lumen.x50.projector.Screen.GUARD;
 import static org.lumen.x50.projector.Screen.HOME;
 import static org.lumen.x50.projector.Screen.INSTALLER;
+import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Looper;
 import android.view.View;
 
 import java.nio.file.Files;
@@ -19,9 +21,11 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuRequest;
 import org.lumen.projector.Family;
-import org.lumen.projector.ui.ActivityPanelHost;
+import org.lumen.projector.home.PanelRequestReceiver;
+import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.ui.Panel;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
@@ -30,7 +34,6 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-import org.robolectric.util.ReflectionHelpers;
 
 /**
  * What opens while LumenEyeGuard covers the picture of an MT9681 projector: the eye card and nothing else, whoever asks. While the app
@@ -44,7 +47,6 @@ public final class EyeCoverTest {
 
     @Before public void aProjector() {
         Screen.ofX50();
-        ReflectionHelpers.setStaticField(ActivityPanelHost.class, "sInstance", null);       // it keeps the application of its first test
     }
 
     private void screen(String... packages) { Screen.show(app, packages); }
@@ -122,12 +124,26 @@ public final class EyeCoverTest {
     }
 
     // ------------------------------------------------------------------ requests and pages
+    private void request(String extra, String value) {
+        new PanelRequestReceiver().onReceive(app, new Intent(MenuRequest.SHOW_PANEL).putExtra(extra, value));
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    /** They open only from their row, which knows whether the model has them. */
+    @Test public void theCornersAreOnTheKeystonePageOfTheMenu() {
+        screen(HOME);
+        QuickPanel.show(app, QuickPanel.MANUAL_KEYSTONE);
+        assertThat(started()).containsExactly("PanelActivity");
+    }
+
     @Test public void aMenuRequestOverTheCoverIsTheEyeCard() {
         screen(GUARD, HOME);
-        new PanelReceiver().onReceive(app, new Intent(MenuRequest.SHOW_PANEL).putExtra("section", "picture"));
+        request("section", "picture");
         assertThat(started()).containsExactly("EyeCardActivity");
-        KeyReceiver.openMenu(app, null);
+        QuickPanel.show(app, null);
         assertThat(started()).containsExactly("EyeCardActivity");
+        QuickPanel.show(app, FeatureId.INPUT.id);
+        request("action", "autofocus");
         new SourceReceiver().onReceive(app, new Intent(SourceReceiver.ACTION));
         assertThat(FocusActivity.open(app)).isFalse();
         assertThat(started()).isEmpty();
@@ -135,7 +151,7 @@ public final class EyeCoverTest {
 
     @Test public void aRequestOverAnUnknownAppOpensNothing() {
         screen((String) null);
-        new PanelReceiver().onReceive(app, new Intent(MenuRequest.SHOW_PANEL).putExtra("section", "eye"));
+        request("section", "eye");
         new SourceReceiver().onReceive(app, new Intent(SourceReceiver.ACTION));
         assertThat(started()).isEmpty();
     }

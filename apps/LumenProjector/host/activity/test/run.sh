@@ -70,7 +70,7 @@ fi
 # rs232-keys: the serial key command's parameters on the keypad layout and the base patch that lets 272..281 through
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.projector.serialkeys.SerialKeysTest "$G"
 # the stock UI refresh rate (120 Hz screens where the model's stock UI has them): the rule, the families, the wiring
-"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.projector.refresh.UiRateFamilyTest "$G" "$S/App.java"
+"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.projector.refresh.UiRateFamilyTest "$G"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.TitanUxTest
 # the option "Allow lowering brightness at F5.5 and F7" against the vendor's aperture chain and laser
 # tables (IrisLight). The tables are files of the vendor and not in this repository, so its calls have a recording of

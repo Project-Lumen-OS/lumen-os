@@ -85,6 +85,9 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
 
     Play6MenuGates.Read last() { return last; }
 
+    /** Made while the eye protection could be offered (Play6MenuParts). */
+    boolean eyeReady() { return eyeReady; }
+
     // ================================================================== presence and the v3 hooks
 
     @Override

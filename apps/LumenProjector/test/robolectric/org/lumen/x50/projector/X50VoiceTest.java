@@ -27,6 +27,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.projector.home.HomeSearch;
+import org.lumen.projector.voice.AssistantHost;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.lumen.voice.Assistant;
@@ -51,7 +52,7 @@ public final class X50VoiceTest {
         setup(1);
         front(FILMS);
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO);
-        Assistant.install(app, new X50VoiceHost());
+        Assistant.install(app, new AssistantHost(false));
     }
 
     @After

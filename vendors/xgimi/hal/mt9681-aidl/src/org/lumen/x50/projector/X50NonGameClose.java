@@ -35,7 +35,7 @@ final class X50NonGameClose {
 
     private X50NonGameClose() {}
 
-    /** App.onCreate (through X50AiPq.install), main thread. */
+    /** Process start (through X50AiPq.install), main thread. */
     static void install(Context ctx) {
         sApp = ctx.getApplicationContext();
     }
@@ -109,7 +109,7 @@ final class X50NonGameClose {
 
     /** The model's stock menu has the game mode row (Mt9681Features, the family table). */
     static boolean offered() {
-        if (sOffered == null) sOffered = Mt9681Features.featuresOf(App.bootModel()).contains(FeatureId.GAME_MODE);
+        if (sOffered == null) sOffered = Mt9681Features.featuresOf(Unit.model()).contains(FeatureId.GAME_MODE);
         return sOffered;
     }
 }

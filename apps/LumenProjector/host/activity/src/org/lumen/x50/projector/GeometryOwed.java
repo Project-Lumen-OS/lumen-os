@@ -12,7 +12,7 @@ import java.util.List;
  * session (DisplayManager 94), DisplayManager 185 setKstPrepare(false, type) (the warp preview the pages run on while keys
  * move the picture), the move auto keystone resumed (MotionDetectionManager 15 temporarySwitchTrigger(2, true)) and
  * SystemManager 147 setPushPullScreenState(0). {@link #settle} sends what a dead process left, on the HAL thread at the
- * start of the next one: the motors first, then the stock KeyStoneWind.hideKstWind order (185, 15, 147). App installs the
+ * start of the next one: the motors first, then the stock KeyStoneWind.hideKstWind order (185, 15, 147). Mt9681Modules installs the
  * store on disk, the tests keep the one in memory.
  */
 final class GeometryOwed {

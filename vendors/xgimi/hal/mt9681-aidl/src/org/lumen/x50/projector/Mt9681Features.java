@@ -99,7 +99,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         /** Opens a SCREEN or TILE feature in place of the menu; {@code back} brings the menu back. */
         boolean open(FeatureId screen, Runnable back);
 
-        /** The remote's auto focus (KeyReceiver.autoFocus: stop a manual focus move, then ProjectorFocusManager 8(44)). */
+        /** The remote's auto focus (Mt9681Keys.autoFocus: stop a manual focus move, then ProjectorFocusManager 8(44)). */
         void autoFocus();
 
         /** The sound output and its choices (lumen-audio SoundOutput); false: not offered now. */

@@ -11,7 +11,7 @@ import org.lumen.projector.ak.AkHost;
  * pattern (the stock SystemUI of these firmwares draws ak4_bg, or the LCK steps on the short-throw models, and has the
  * 108 step). The screen's window and cards are the core's (OverlayHost, Notify), as in the other apps.
  */
-final class X50AkHost implements AkHost {
+public final class X50AkHost implements AkHost {
     /** The screen's own log tag, so one filter shows the steps and their acks. */
     private static final String TAG = "LumenAk";
 

@@ -49,6 +49,9 @@ public final class PowerActions {
 
     public static boolean isBusy() { return sBusy; }
 
+    /** The curtain of a wake or of a power action is over the picture. */
+    public static boolean covered() { return sPath != null && sPath.covered(); }
+
     /** The action is over: the display went off or came on, the lamp-only standby began or ended, or the path refused. */
     static void finished() {
         sBusy = false;

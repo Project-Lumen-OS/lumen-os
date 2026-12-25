@@ -3,6 +3,7 @@
 //   robolectricTest  HidlSessionTest: the HAL session of the app over a made-up IGmpf, every call and its time
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
 //                    ScreensaverRowsTest and ConsoleRowsTest (there too): the rows that these two modules have in the menu
+//                    GmpfStartTest (there too): what has to start before what
 //                    StandbyTraceTest: the standby, every call to the light and to Android with its time;
 //                    StandbyStateTest: what others hear of it; BootDarkTest: which boot is powered off again
 //                    HidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
@@ -21,7 +22,7 @@ val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.r
     .filter { it.resolve("module.conf").isFile }
 val app = lumen.gsi.resolve("apps/LumenProjector/core")
 val adapter = listOf("gmpf", "hidl", "hidl-gmpf").map { lumen.moduleDir.resolveSibling(it) }
-lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java", "org/lumen/projector/KeyReceiver.java",
+lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java", "org/lumen/projector/App.java", "org/lumen/projector/KeyReceiver.java",
     "org/lumen/projector/power/PowerPolicy.java", "org/lumen/projector/display/HidlStereo.java",
     "org/lumen/projector/power/StandbyStateProvider.java", "org/lumen/report/AliveWatch.java",
     "org/lumen/projector/dream/ScreensaverRows.java", "org/lumen/projector/game/ConsoleRows.java")

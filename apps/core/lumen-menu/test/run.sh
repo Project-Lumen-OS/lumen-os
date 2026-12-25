@@ -50,8 +50,8 @@ else "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.quick.QuickTest "$G" || red
 # modules put their rows on every model (test/snapshots/places/modules.txt, --update rewrites it: review the diff)
 UP=; [ "${1:-}" != "--update" ] || UP=--update
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.BesideTest "$G" "$HERE/test/fixtures/modules" "$HERE/test/snapshots/places/modules.txt" ${UP:+"$UP"} || red
-# the gear key: one shared press rule (GearPress)
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.GearPressTest "$G" || red   # with every profile: the settings button
+# the settings button in every profile, and the stock gear on its way to the projector app
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.GearPressTest "$G" || red
 # BACK on a place a remote key opened closes the menu at once, as stock (KeyEntry, MenuRequest.KEY)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.KeyEntryTest || red
 # a Bluetooth pairing request while a panel of ours is on screen (a tester, Z9X HB beta38: Android's Pair / Cancel prompt

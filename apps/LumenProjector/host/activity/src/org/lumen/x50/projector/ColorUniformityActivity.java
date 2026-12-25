@@ -50,7 +50,7 @@ public final class ColorUniformityActivity extends ToolActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (!App.isX50() || !EyeCover.allows(this, "colour uniformity")) {
+        if (!Unit.known() || !EyeCover.allows(this, "colour uniformity")) {
             finish();
             return;
         }
@@ -153,7 +153,7 @@ public final class ColorUniformityActivity extends ToolActivity {
                 try {
                     Sequences.iChipReset(HAL);
                 } catch (Exception e) {
-                    Log.w(App.TAG, "colour uniformity keystone reset: " + e);
+                    Log.w(Unit.TAG, "colour uniformity keystone reset: " + e);
                 }
                 MAIN.post(this::open);
             });

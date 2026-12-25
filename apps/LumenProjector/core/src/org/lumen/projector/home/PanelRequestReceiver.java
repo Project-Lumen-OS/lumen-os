@@ -7,12 +7,13 @@ import android.content.Intent;
 import android.util.Log;
 
 import org.lumen.menu.MenuRequest;
-import org.lumen.projector.Hal;
+import org.lumen.projector.Family;
 import org.lumen.projector.Ui;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.power.PowerActions;
 import org.lumen.projector.power.PowerKey;
 import org.lumen.projector.power.StandbyState;
+import org.lumen.projector.recents.RecentsActivity;
 import org.lumen.system.FirstSetup;
 
 /**
@@ -33,6 +34,7 @@ public final class PanelRequestReceiver extends BroadcastReceiver {
     public void onReceive(Context ctx, Intent i) {
         try {
             if (i == null || !(MenuRequest.SHOW_PANEL.equals(i.getAction()) || MenuRequest.ours(i.getAction()))) return;
+            if (!Family.modules().ours(ctx)) return;
             final Context app = ctx.getApplicationContext();
             final String action = i.getStringExtra("action");
             final String place = MenuRequest.place(i.getAction(), i.getStringExtra("section"));
@@ -49,13 +51,14 @@ public final class PanelRequestReceiver extends BroadcastReceiver {
                 Log.i(TAG, "SHOW_PANEL " + (action != null ? action : place) + " ignored: " + no);
                 return;
             }
-            if (action == null) {
+            if (action == null || action.isEmpty()) {
                 QuickPanel.show(app, place);
                 return;
             }
             switch (action) {
                 case TileAction.AUTOFOCUS:
-                    Hal.requestAutofocus(app);                       // as the focus key: its debounce and gates
+                    // as the focus key, with its gates; no note and no test picture over the eye protection
+                    if (!Family.eyeCovered(app)) Family.keys().autofocus(app);
                     return;
                 case TileAction.SLEEP:
                     PowerActions.sleep("Lumen Home tile");
@@ -64,7 +67,7 @@ public final class PanelRequestReceiver extends BroadcastReceiver {
                     PowerKey.showTimer(app);
                     return;
                 case TileAction.RECENTS:
-                    if (FirstSetup.done(app)) org.lumen.projector.recents.RecentsActivity.open(app);
+                    if (FirstSetup.done(app)) RecentsActivity.open(app);
                     return;
                 default:
                     Log.w(TAG, "SHOW_PANEL: unknown action " + action);

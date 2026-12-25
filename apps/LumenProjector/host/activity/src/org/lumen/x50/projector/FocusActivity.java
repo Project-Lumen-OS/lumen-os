@@ -25,6 +25,7 @@ import org.lumen.projector.panel.FocusChartView;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.icons.Icons;
 import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.panel.QuickPanel;
 import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
@@ -69,7 +70,7 @@ public final class FocusActivity extends GeometryActivity {
 
     /**
      * From the menu's manual focus row: the menu closes for the overlay (as for every screen), and BACK brings it back on
-     * its focus page (KeyReceiver.openMenu).
+     * its focus page.
      */
     static final String EXTRA_FROM_MENU = "org.lumen.x50.projector.extra.FROM_MENU";
 
@@ -118,13 +119,13 @@ public final class FocusActivity extends GeometryActivity {
         if (!sShown || a == null || a.isFinishing()) return false;
         Focuser.stop();
         a.finish();
-        Log.i(App.TAG, why);
+        Log.i(Unit.TAG, why);
         return true;
     }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (!App.isX50()) {
+        if (!Unit.known()) {
             finish();
             return;
         }
@@ -232,7 +233,7 @@ public final class FocusActivity extends GeometryActivity {
                 if (!down) {
                     finish();                                        // stock: BACK closes at its UP
                     if (getIntent().getBooleanExtra(EXTRA_FROM_MENU, false)) {
-                        KeyReceiver.openMenu(getApplicationContext(), MenuSpec.FOCUS);
+                        QuickPanel.show(getApplicationContext(), MenuSpec.FOCUS);
                     }
                 }
                 return true;

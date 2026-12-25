@@ -2,7 +2,7 @@
 // Host tests of the Play 6 adapter on Gradle (docs/TESTING.md): ./gradlew :play6-hidl:check
 //   test             P6AfRulesTest: what the vendor says about its autofocus
 //   robolectricTest  Play6DeviceStateTest: what Lumen Home hears of the battery and of the tiles; Play6SetupEventsTest: the remote
-//                    module that starts late, as Lumen Setup hears of it; LampStandbyTest: the standby with the light off, also over HDMI-CEC;
+//                    module that starts late, as Lumen Setup hears of it; Play6StartTest: the start gate and the order behind it; LampStandbyTest: the standby with the light off, also over HDMI-CEC;
 //                    Play6EqualizerTest, panel/Play6PeqPageTest: the equalizer; Play6SensorsTest: the sensors
 // The scripts beside this file are suites of tools/suites.tsv.
 plugins {
@@ -19,7 +19,7 @@ val app = lumen.gsi.resolve("apps/LumenProjector/core")
 val adapter = listOf("play6-hidl", "hidl", "gmpf").map { lumen.moduleDir.resolveSibling(it) }
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory },
     "org/lumen/projector/device/DeviceStateProvider.java", "org/lumen/projector/setup/SetupEvents.java",
-    "org/lumen/projector/power/Play6Sleep.java")
+    "org/lumen/projector/power/Play6Sleep.java", "org/lumen/projector/App.java")
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/audio/Play6Peq.java",
     "org/lumen/projector/panel/PeqPage.java", "org/lumen/projector/panel/GmpfSensorReader.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())

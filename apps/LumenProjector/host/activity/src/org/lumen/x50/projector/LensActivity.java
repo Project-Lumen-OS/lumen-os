@@ -28,6 +28,7 @@ import org.lumen.menu.MenuSpec;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.MotorThread;
 import org.lumen.projector.geometry.Way;
+import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.panel.ShiftRangeView;
 import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Theme;
@@ -74,7 +75,7 @@ public final class LensActivity extends GeometryActivity {
         H = new Handler(t.getLooper());
     }
 
-    private static final MotorThread MOTOR = new MotorThread(H, LENS.motor(), App.TAG, "lens shift", () -> {
+    private static final MotorThread MOTOR = new MotorThread(H, LENS.motor(), Unit.TAG, "lens shift", () -> {
         LENS.timeUp();
         follow(LensFollow.AFTER_A_STOP, 0);
     });
@@ -93,8 +94,8 @@ public final class LensActivity extends GeometryActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (!App.isX50() || !EyeCover.allows(this, "zoom and shift")
-                || ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.ZOOM)      // no lens: G0153
+        if (!Unit.known() || !EyeCover.allows(this, "zoom and shift")
+                || ModelMenu.lacks(Unit.model(), org.lumen.menu.FeatureId.ZOOM)      // no lens: G0153
                 || refused(this)) {
             finish();
             return;
@@ -151,8 +152,8 @@ public final class LensActivity extends GeometryActivity {
         super.onResume();
         if (closed) return;
         H.post(() -> {
-            for (String f : SCREEN.open()) Log.w(App.TAG, "zoom open: " + f);   // each stock call on its own (LensOpen)
-            Log.i(App.TAG, "zoom: open, position " + ZOOM.position() + " of " + ZOOM.max() + " ready " + ZOOM.ready()
+            for (String f : SCREEN.open()) Log.w(Unit.TAG, "zoom open: " + f);   // each stock call on its own (LensOpen)
+            Log.i(Unit.TAG, "zoom: open, position " + ZOOM.position() + " of " + ZOOM.max() + " ready " + ZOOM.ready()
                     + (ZOOM.ready() ? "" : " (" + ZOOM.problem() + ")"));
             showZoom(null);
         });
@@ -176,7 +177,7 @@ public final class LensActivity extends GeometryActivity {
             // a short gear on the shift page switches fine steps (stock has none; off on every open)
             if (shiftPage) {
                 fine = !fine;
-                Log.i(App.TAG, "lens shift: fine steps " + (fine ? "on" : "off"));
+                Log.i(Unit.TAG, "lens shift: fine steps " + (fine ? "on" : "off"));
                 showPage();
             }
             return;
@@ -223,10 +224,10 @@ public final class LensActivity extends GeometryActivity {
                     try {
                         r = ZOOM.step(dir);
                     } catch (Exception ex) {
-                        Log.w(App.TAG, "zoom step " + dir + ": " + ex);
+                        Log.w(Unit.TAG, "zoom step " + dir + ": " + ex);
                         r = ZoomResult.REFUSED;
                     }
-                    Log.i(App.TAG, "zoom: " + (dir > 0 ? "LEFT" : "RIGHT") + " " + r + ", position " + ZOOM.position()
+                    Log.i(Unit.TAG, "zoom: " + (dir > 0 ? "LEFT" : "RIGHT") + " " + r + ", position " + ZOOM.position()
                             + " of " + ZOOM.max());
                     showZoom(r);
                 });
@@ -257,7 +258,7 @@ public final class LensActivity extends GeometryActivity {
             try {
                 if (shift) LENS.firstKey(); else ZOOM.firstKey();
             } catch (Exception e) {
-                Log.w(App.TAG, "kst prepare: " + e);
+                Log.w(Unit.TAG, "kst prepare: " + e);
             }
         });
     }
@@ -281,7 +282,7 @@ public final class LensActivity extends GeometryActivity {
                     HAL.shiftPage(false);
                 }
             } catch (Exception e) {
-                Log.w(App.TAG, "page switch: " + e);
+                Log.w(Unit.TAG, "page switch: " + e);
             }
             if (!toShift) showZoom(null);
         });
@@ -293,9 +294,9 @@ public final class LensActivity extends GeometryActivity {
         H.post(() -> {
             try {
                 Sequences.keystoneReset(HAL);
-                Log.i(App.TAG, "zoom / shift: keystone reset sent (38 / 84 / 85, 11(50), 63(5,10), 88(13,0))");
+                Log.i(Unit.TAG, "zoom / shift: keystone reset sent (38 / 84 / 85, 11(50), 63(5,10), 88(13,0))");
             } catch (Exception e) {
-                Log.w(App.TAG, "zoom / shift reset: " + e);
+                Log.w(Unit.TAG, "zoom / shift reset: " + e);
             }
             LENS.forget();
             follow(LensFollow.AFTER_A_RESET, 0);                     // the lens travels home
@@ -305,7 +306,7 @@ public final class LensActivity extends GeometryActivity {
             try {
                 ZOOM.open();
             } catch (Exception e) {
-                Log.w(App.TAG, "zoom reopen: " + e);
+                Log.w(Unit.TAG, "zoom reopen: " + e);
             }
             showZoom(null);
         }, REOPEN_AFTER_RESET_MS);
@@ -326,10 +327,10 @@ public final class LensActivity extends GeometryActivity {
             try {
                 DirectLens d = new DirectLens(HAL, ZOOM, SCREEN, LENS, org.lumen.menu.LensPulse.THREAD);
                 got.set(org.lumen.menu.ProjectorFeatures.LensSteps.ZOOM.equals(motor) ? d.zoom(dir, steps) : d.shift(dir, steps));
-                Log.i(App.TAG, "lens " + motor + " " + dir + " x" + steps + ": " + got.get()
+                Log.i(Unit.TAG, "lens " + motor + " " + dir + " x" + steps + ": " + got.get()
                         + (d.problems().isEmpty() ? "" : " " + d.problems()));
             } catch (RuntimeException e) {
-                Log.w(App.TAG, "lens " + motor + " " + dir + ": " + e);
+                Log.w(Unit.TAG, "lens " + motor + " " + dir + ": " + e);
             } finally {
                 done.countDown();
             }
@@ -359,7 +360,7 @@ public final class LensActivity extends GeometryActivity {
         try {
             LENS.settle();
         } catch (Exception e) {
-            Log.w(App.TAG, "lens shift settle: " + e);
+            Log.w(Unit.TAG, "lens shift settle: " + e);
         }
     };
 
@@ -369,7 +370,7 @@ public final class LensActivity extends GeometryActivity {
             H.removeCallbacks(SETTLE);
             H.postDelayed(SETTLE, LensHold.FINE_SETTLE_MS);
             follow(1, LensHold.FINE_SETTLE_MS);
-            if (!LENS.nudge(k)) Log.i(App.TAG, "lens shift: fine " + k + " at the end or from an unknown position, nothing sent");
+            if (!LENS.nudge(k)) Log.i(Unit.TAG, "lens shift: fine " + k + " at the end or from an unknown position, nothing sent");
         });
     }
 
@@ -390,19 +391,19 @@ public final class LensActivity extends GeometryActivity {
             try {
                 ZOOM.close();
             } catch (Exception e) {
-                Log.w(App.TAG, "zoom close: " + e);
+                Log.w(Unit.TAG, "zoom close: " + e);
             }
             try {
                 LENS.hide();
             } catch (Exception e) {
-                Log.w(App.TAG, "lens shift close: " + e);
+                Log.w(Unit.TAG, "lens shift close: " + e);
             }
             String left = SCREEN.leave();
-            if (left != null) Log.w(App.TAG, "push pull state 0: " + left);
+            if (left != null) Log.w(Unit.TAG, "push pull state 0: " + left);
             released();
-            Log.i(App.TAG, "zoom / shift: closed");
+            Log.i(Unit.TAG, "zoom / shift: closed");
         });
-        if (back) KeyReceiver.openMenu(this, MenuSpec.KEYSTONE);
+        if (back) QuickPanel.show(this, MenuSpec.KEYSTONE);
     }
 
     // ------------------------------------------------------------------ UI

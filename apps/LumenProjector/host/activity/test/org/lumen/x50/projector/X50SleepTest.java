@@ -14,7 +14,7 @@ import java.util.List;
  * the vendor half of the stock sleep on the X50 family. Stock services.jar (G0111 1.3.38, also G0082 and
  * G0148) PowerManagerService.xgimiPrepareSleep: XgimiSmsController.gotoSleep(0, 0) = gmpf PowerManager 6
  * goToSleep(0, 0), then setScreenOnOff(false) when getScreenOnOff reads true. SleepSequences over a fake SleepHal, and
- * static checks of the wiring (App SCREEN_OFF, X50Sleep, Gmpf, GmpfCall, GmpfIface, the code table).
+ * static checks of the wiring (X50Sleep, Gmpf, GmpfCall, GmpfIface, the code table).
  */
 public final class X50SleepTest {
     private static final Check CHECK = new Check("X50SleepTest");

@@ -88,7 +88,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
     private static final String TAG = "LumenProj";
 
     Gmpf() {
-        super(TAG, GmpfModel.VERSION, GmpfModel.ruleOf(App.bootModel()), GmpfCall.GET_INTERFACE_VERSION,
+        super(TAG, GmpfModel.VERSION, GmpfModel.ruleOf(Unit.model()), GmpfCall.GET_INTERFACE_VERSION,
                 GmpfCall.GET_INTERFACE_HASH);
     }
 
@@ -107,7 +107,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
      * calls, whoever asks), asked by AidlTransport before every lookup and transaction.
      */
     @Override protected boolean offered(GmpfCall c) {
-        return !ModelMenu.refusesCall(App.bootModel(), c.method());
+        return !ModelMenu.refusesCall(Unit.model(), c.method());
     }
 
     // ---------------------------------------------------------------- the menu's calls (Hal), values fixed
@@ -168,12 +168,12 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
      * asks. The Boost read (152) only where the stock reads it before the level (StockLight.boost).
      */
     private static void stockGuard(FeatureId row, String what) {
-        String m = App.bootModel();
+        String m = Unit.model();
         if (!StockLight.has(m, row)) throw new IllegalStateException(what + " refused on model " + m + " (StockLight)");
     }
 
     static void boostGuard(String what) {
-        String m = App.bootModel();
+        String m = Unit.model();
         if (!StockLight.boost(m)) throw new IllegalStateException(what + " refused on model " + m + " (no Boost)");
     }
 
@@ -465,7 +465,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
     }
 
     @Override public boolean pictureModeSet(int id) throws RemoteException {
-        if (!ModelMenu.of(App.bootModel()).offered(id)) {
+        if (!ModelMenu.of(Unit.model()).offered(id)) {
             throw new IllegalArgumentException("setPictureMode " + id + " is not a stock picture mode of this model's menu");
         }
         return call(GmpfCall.SET_PICTURE_MODE, p -> { p.writeInt(Hal.PICTURE_SOURCE); p.writeInt(id); }, Parcel::readBoolean);
@@ -484,7 +484,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
     }
 
     @Override public int customBaseSet(int id, int base) throws RemoteException {
-        if (!ModelMenu.of(App.bootModel()).offered(base)) throw new IllegalArgumentException("custom base " + base + " is no stock mode");
+        if (!ModelMenu.of(Unit.model()).offered(base)) throw new IllegalArgumentException("custom base " + base + " is no stock mode");
         return call(GmpfCall.SWITCH_CUSTOM_IMAGE_MODE_MAPPING, p -> { p.writeInt(userId(id)); p.writeInt(base); }, Parcel::readInt);
     }
 
@@ -497,7 +497,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
 
     /** A user mode id: never a stock picture mode of this model (those go through pictureModeSet). */
     private static int userId(int id) {
-        if (id < 0 || ModelMenu.of(App.bootModel()).offered(id)) throw new IllegalArgumentException("user picture mode " + id);
+        if (id < 0 || ModelMenu.of(Unit.model()).offered(id)) throw new IllegalArgumentException("user picture mode " + id);
         return id;
     }
 
@@ -657,7 +657,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
     }
 
     /**
-     * SystemManager 206 getMachineUsageTime(1): the projector's minutes of use, read only (Settings > About, App), as
+     * SystemManager 206 getMachineUsageTime(1): the projector's minutes of use, read only (Settings > About, Mt9681Modules), as
      * stock newsettings SysInfoRepository.getDeviceUsedTime.
      */
     int machineMinutes() throws RemoteException {
@@ -666,13 +666,13 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
 
     /**
      * DisplayManager 176 getLightUsageInfo: the light sources' use as the vendor's JSON (light_id 0 = the light source,
-     * usage_time in seconds), read only (Settings > About, App), as stock SysInfoRepository.getLightUsedTime.
+     * usage_time in seconds), read only (Settings > About, Mt9681Modules), as stock SysInfoRepository.getLightUsedTime.
      */
     String lightUsageInfo() throws RemoteException {
         return call(GmpfCall.GET_LIGHT_USAGE_INFO, null, Parcel::readString);
     }
 
-    /** DisplayManager 37 getDlpImageVersion: the light engine line with the FPGA firmware, read only (About, App). */
+    /** DisplayManager 37 getDlpImageVersion: the light engine line with the FPGA firmware, read only (About, Mt9681Modules). */
     String dlpImageVersion() throws RemoteException {
         return call(GmpfCall.GET_DLP_IMAGE_VERSION, null, Parcel::readString);
     }
@@ -938,13 +938,13 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
      * the feature (ModelMenu.extras): on any other model these calls are refused here, before any transact, whoever asks.
      */
     static void extraGuard(FeatureId f, String what) {
-        String m = App.bootModel();
+        String m = Unit.model();
         if (!ModelMenu.of(m).has(f)) throw new IllegalStateException(what + " refused on model " + m + " (" + f.id + ")");
     }
 
     /** The Dolby Vision picture mode calls, only where this model's picture mode list has those modes (ModelMenu). */
     private static void dolbyGuard(String what) {
-        String m = App.bootModel();
+        String m = Unit.model();
         if (!ModelMenu.of(m).dolbyModes) throw new IllegalStateException(what + " refused on model " + m + " (Dolby Vision modes)");
     }
 
@@ -979,7 +979,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
 
     @Override public boolean originalTimingStep() {
         Boolean t = timingStep;
-        if (t == null) timingStep = t = RealCinema.timingStep(App.bootModel());
+        if (t == null) timingStep = t = RealCinema.timingStep(Unit.model());
         return t;
     }
 
@@ -990,7 +990,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
      */
     private void timingGuard(String what) {
         extraGuard(FeatureId.PICTURE_MEMC, what);
-        if (!originalTimingStep()) throw new IllegalStateException(what + " refused on model " + App.bootModel() + " (no timing step)");
+        if (!originalTimingStep()) throw new IllegalStateException(what + " refused on model " + Unit.model() + " (no timing step)");
     }
 
     /** 49 setOutputTiming(6): the stock timing step after 160(0, 1) (PictureSequences.originalWrite), the value 6 only. */
@@ -1393,7 +1393,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
 
     @Override public boolean lutOriginalSet() throws RemoteException {
         extraGuard(FeatureId.PICTURE_STYLE_FILTER, "lutOriginalSet");
-        int[] w = GmpfParcels.string(ColorSequences.lutOriginal(App.bootModel()));
+        int[] w = GmpfParcels.string(ColorSequences.lutOriginal(Unit.model()));
         return call(GmpfCall.SET_CUSTOMIZED_3D_LUT, p -> write(p, w), Parcel::readBoolean);
     }
 

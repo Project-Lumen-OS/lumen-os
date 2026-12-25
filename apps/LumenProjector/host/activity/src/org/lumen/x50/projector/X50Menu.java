@@ -18,11 +18,9 @@ import org.lumen.audio.OutputState;
 import org.lumen.audio.SoundOutput;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
-import org.lumen.projector.Family;
 import org.lumen.projector.panel.CustomPictures;
-import org.lumen.projector.panel.GameMenu;
 import org.lumen.projector.panel.MenuController;
-import org.lumen.projector.panel.ProjectorMenu;
+import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.ui.ActivityPanelHost;
 import org.lumen.projector.ui.CoverLayers;
 import org.lumen.projector.ui.ScreenReturnActivity;
@@ -37,17 +35,12 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * The X50 side of the shared quick menu D (apps/core/lumen-menu): the core's
- * panel/ProjectorMenu owns the one MenuController (Family.menuFeatures / menuPages / menuHost name this class) with the X50 adapter (Mt9681Features over Gmpf on its own HAL thread), the X50 pages inside the menu (X50MenuPages:
- * sleep timer, remote pairing) and the ACTIVITY host (ActivityPanelHost + org.lumen.projector.ui.PanelActivity: the
- * same views in a translucent activity of this app, never an overlay window: LumenEyeGuard's black cover stays the top
- * window). Keys, Lumen Home and the screens' BACK reach it through KeyReceiver, and it opens past the eye cover rule
- * ({@link EyeCover}). The shared game menu lives in the same host (installGameMenu). Main thread only.
- *
- * <p>Screens the menu opens (corners, zoom and shift, manual focus) come back to it with their own BACK
- * (KeyReceiver.openMenu on their page), so the menu's {@code back} callback is not kept here.
+ * The MT9681 side of the shared menu (apps/core/lumen-menu, {@link Mt9681Menu}): the adapter Mt9681Features over Gmpf on a HAL
+ * thread of the menu's own, the Android side of it, and the activity host of its windows (ActivityPanelHost +
+ * org.lumen.projector.ui.PanelActivity: the same views in a translucent activity of this app, never an overlay window, so
+ * LumenEyeGuard's black cover stays the top window). The game menu lives in the same host. Main thread only.
  */
-public final class X50Menu {
+final class X50Menu {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     /** The menu's HAL thread (Gmpf refuses the main thread); one call at a time, in order. */
     private static final ExecutorService HAL = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-menu-d"));
@@ -59,24 +52,10 @@ public final class X50Menu {
 
     static Executor mainThread() { return MAIN::post; }
 
-    /** Shows a change made outside the menu (the serial console) when the menu is open. */
-    static void refreshIfShowing() {
-        MenuController m = ProjectorMenu.built();
-        if (m != null) m.refreshIfShowing();
-    }
-
-    /**
-     * The menu: the core's panel/ProjectorMenu, built on first use and again after a locale change (its texts are read
-     * when it is built) with this family's adapter, pages and window host (Family.menuFeatures, menuPages, menuHost).
-     */
-    static MenuController get(Context c) {
-        return ProjectorMenu.get(c);
-    }
-
-    /** Family.menuFeatures: the X50 adapter on the menu's HAL thread with the Android side of this app. */
-    public static org.lumen.menu.ProjectorFeatures newFeatures(Context app) {
+    /** The adapter on the menu's HAL thread with the Android side of this app. */
+    static org.lumen.menu.ProjectorFeatures newFeatures(Context app) {
         Gmpf g = new Gmpf();
-        return new Mt9681Features(g, g, g, g, g, g, g, SystemProperties::set, App.bootModel(),
+        return new Mt9681Features(g, g, g, g, g, g, g, SystemProperties::set, Unit.model(),
                 SystemProperties.get(HashRule.FIRMWARE_PROP, ""), HAL, MAIN::post, new AndroidSide(app),
                 MenuController.profile(app).options(FeatureId.EYE));      // the eye switch or its modes: the menu layer
     }
@@ -85,7 +64,7 @@ public final class X50Menu {
      * The one activity host of the app (the quick menu D and the game menu): every new panel asks the eye cover rule
      * ({@link EyeCover}), also one that does not start at a key, e.g. the game menu's first show.
      */
-    public static ActivityPanelHost host(Context c) {
+    static ActivityPanelHost host(Context c) {
         Context app = c.getApplicationContext();
         ActivityPanelHost h = ActivityPanelHost.install(app, (ctx, text) -> TvFocus.toast(ctx, text, false), new ActivityPanelHost.Gate() {
             @Override public boolean mayShow() { return EyeCover.allows(app, "menu window"); }
@@ -110,38 +89,9 @@ public final class X50Menu {
                     .addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
             return r == null || r.activityInfo == null ? null : r.activityInfo.packageName;
         } catch (RuntimeException e) {
-            Log.w(App.TAG, "home screen: " + e);
+            Log.w(Unit.TAG, "home screen: " + e);
             return null;
         }
-    }
-
-    /**
-     * App.onCreate (X50 only): the shared game menu with the X50 calls (X50GameIo) in this host. Its watcher ticks every
-     * 3 s and reads the HAL and CEC only while an HDMI session is on screen (GameBridge.activePort, no call); the held
-     * gear reaches it through MenuController.onGearLong (profile keys.gear_long game_menu).
-     */
-    static void installGameMenu(Context c) {
-        Context app = c.getApplicationContext();
-        GameMenu.install(app, Family.gameIo(app), host(app));    // X50GameIo in the activity host
-        org.lumen.signal.SignalPanel.install(app, new X50SignalReader(() -> CustomPictures.ids(app)), new org.lumen.projector.panel.MenuSignalText());
-        org.lumen.sensors.SensorPanel.install(app, new X50SensorReader());
-        org.lumen.wallcolor.WallColor.install(app, new X50WallColor());
-        Log.i(App.TAG, "game menu installed (activity host, HDMI 1..3)");
-    }
-
-    /** The menu on a section (lumen-menu MenuSpec key; null = the card, "general" = All settings, "lamp" = light bar). */
-    static void show(Context c, String section) {
-        get(c).show(section);
-    }
-
-    /** Gear short press: the user's choice, the card or Picture settings (MenuController.onGearShort), or closes it. */
-    static void gearShort(Context c) {
-        get(c).onGearShort();
-    }
-
-    /** Gear long press: the profile's long gear action (the game menu while game mode runs), else {@code fallback}. */
-    static void gearLong(Context c, Runnable fallback) {
-        ProjectorMenu.gearLong(c, fallback);
     }
 
     /** The Android side of Mt9681Features: screens, Android pages, the sound output path. */
@@ -181,7 +131,7 @@ public final class X50Menu {
 
         @Override public void userModeMade(int id) { CustomPictures.made(id); }
 
-        @Override public void autoFocus() { KeyReceiver.autoFocus(app, true); }
+        @Override public void autoFocus() { Mt9681Keys.autoFocus(app, true); }
 
         @Override public OutputState sound() { return SoundOutput.state(); }
 
@@ -197,7 +147,7 @@ public final class X50Menu {
 
         @Override public void lampOff(Consumer<Result> cb) { X50LampOff.get(app).run(cb); }
 
-        @Override public void menuChanged() { MAIN.post(X50Menu::refreshIfShowing); }
+        @Override public void menuChanged() { MAIN.post(QuickPanel::refreshIfShowing); }
 
         /**
          * Neither a stored lens position nor a step of the network API moves anything while a page of the app has the
@@ -207,7 +157,7 @@ public final class X50Menu {
             return GeometryOwner.taken() ? org.lumen.menu.ProjectorFeatures.LensPositions.SCREEN_OPEN : null;
         }
 
-        @Override public java.util.Set<String> lensMotors() { return ModelMenu.of(App.bootModel()).lensMotors(); }
+        @Override public java.util.Set<String> lensMotors() { return ModelMenu.of(Unit.model()).lensMotors(); }
 
         /** The focus steps on Focuser's thread (the stock settings' pulse), zoom and shift on the thread of their part (ModelParts). */
         @Override public Result lensStep(String motor, String dir, int steps) {

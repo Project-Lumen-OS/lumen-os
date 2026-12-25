@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * guard). The stock boot handshake (org.lumen.play6.BootHandshake) has its own Play6Gmpf instance and
  * thread and is not part of this class; the handshake is never re-sent from here (OQ 18).
  *
- * Closed until Play6App opens the start gate (boot completed, boot animation gone, user unlocked, the
+ * Closed until Play6Modules opens the start gate (boot completed, boot animation gone, user unlocked, the
  * handshake thread "lumen-boot" ended, 2 s more), and on every device that is not a Play 6
  * (Device.isPlay6). While closed every call is refused and dropped ("refused (gate closed)" in the log)
  * and a user action shows R.string.toast_not_ready: a Focus key, a Home tile or a Source key during
@@ -155,14 +155,14 @@ public final class Hal {
     private static long sLastAfRequestAt = -100_000L;
     private static long sLastRefusedNoticeAt = -100_000L;
 
-    // ================================================================== start (Play6App)
-    /** Play6App.onProcessStart: the application context. No thread, no HAL. */
+    // ================================================================== start (Play6Modules)
+    /** Play6Modules.processStart: the application context. No thread, no HAL. */
     static void init(Context app) {
         sApp = app.getApplicationContext();
         GeometryOwner.keystone(() -> isKeystoneRunning() || AkOverlay.isActive());
     }
 
-    /** The p6-hal thread (also runs Play6App's start gate). */
+    /** The p6-hal thread (also runs Play6Modules' start gate). */
     static synchronized SafeHandler worker() {
         if (sHal == null) sHal = SafeHandler.newThread("p6-hal");
         return sHal;
@@ -175,7 +175,7 @@ public final class Hal {
     }
 
     /**
-     * Play6App, p6-hal, once: the start gate is open. Connects IGmpf (retrying with backoff), checks the
+     * Play6Modules, p6-hal, once: the start gate is open. Connects IGmpf (retrying with backoff), checks the
      * IGmpf2 identity, registers the focus listener and the power listener, then runs {@code firstConnected}
      * once (power/UiReady17) and the connected listeners.
      */
@@ -408,7 +408,7 @@ public final class Hal {
     }
 
     // ================================================================== state
-    /** True once the start gate is open (Play6App). Any thread. */
+    /** True once the start gate is open (Play6Modules). Any thread. */
     public static boolean isGateOpen() {
         return sGateOpen;
     }

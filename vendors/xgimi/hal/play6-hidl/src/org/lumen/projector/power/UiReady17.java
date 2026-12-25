@@ -8,7 +8,7 @@ import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
-import org.lumen.projector.Play6App;
+import org.lumen.projector.Play6Modules;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.ReplyException;
 
@@ -16,7 +16,7 @@ import org.lumen.projector.hal.ReplyException;
  * IGmpf 307 sendFocusStatus(17), the power-on UI-ready signal of the XGIMI Play 6
  *. Stock SystemUI FocusUIV2.start() sends it once per boot
  * (the Play 6 is not ATV); the vendor then starts its power-on AF / AK flow (auto keystone at power-on,
- * IGmpf 553). BootHandshake does not send it: this class does, once per boot_id, from Play6App after the
+ * IGmpf 553). BootHandshake does not send it: this class does, once per boot_id, from Play6Modules after the
  * start gate (Hal connected), on p6-hal. The only caller of Play6Gmpf.sendPowerOnUiReady (the HAL check).
  *
  * Kill switch: persist.lumen.p6.ui_ready17=0 (default on). One log line (tag P6Power).
@@ -33,7 +33,7 @@ public final class UiReady17 {
 
     private UiReady17() {}
 
-    /** Play6App (Hal's first connect, p6-hal). Posts the send on p6-hal; never throws. */
+    /** Play6Modules (Hal's first connect, p6-hal). Posts the send on p6-hal; never throws. */
     public static void sendOnce(Context ctx) {
         final Context app = ctx.getApplicationContext();
         if (SystemProperties.getInt(KILL_SWITCH, 1) == 0) {
@@ -41,7 +41,7 @@ public final class UiReady17 {
             return;
         }
         final String boot = Hal.bootId();
-        final SharedPreferences p = Play6App.prefs(app);
+        final SharedPreferences p = Play6Modules.prefs(app);
         if (boot != null && boot.equals(p.getString(K_BOOT17, null))) {
             Log.i(TAG, "ui_ready17 already sent for this boot");
             return;

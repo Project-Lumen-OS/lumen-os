@@ -208,7 +208,7 @@ public final class Play6MenuGates {
 
     /**
      * What this unit has, asked when the menu is built (false: no row, no tile): eye protection only while the
-     * image's NUI fifo reader is up (Device.hasEyeProtection: IGmpf 152 is sent only with it; Play6Menu builds the
+     * image's NUI fifo reader is up (Device.hasEyeProtection: IGmpf 152 is sent only with it; ProjectorMenu builds the
      * menu again when that changes), power saving on the battery model only (stock eco_mode_switch).
      */
     static boolean available(FeatureId feature, boolean eyeReady, boolean battery) {

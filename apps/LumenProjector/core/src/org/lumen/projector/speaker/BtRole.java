@@ -108,7 +108,7 @@ public final class BtRole {
     }
 
     /**
-     * App start (Play6App, after the start gate): a speaker role left by a dead process (the sys.* property lives
+     * App start (Play6Modules, after the start gate): a speaker role left by a dead process (the sys.* property lives
      * until reboot) goes back to normal unless the speaker mode is on.
      */
     public static void recoverIfNeeded(Context ctx) {

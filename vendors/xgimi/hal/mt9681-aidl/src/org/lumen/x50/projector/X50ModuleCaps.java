@@ -29,7 +29,7 @@ import org.lumen.projector.frames.FrameHub;
  * back with the last holder). While Dynamic laser holds DBLE (it asks as the owner) "dble.off" of another module
  * answers busy. "feed" (Core API level 9): the analysis feed of the same capture for the picture HUD and the overlay
  * modules (FrameHub.feed, org.lumen.core.FrameFeed: histogram, max, APL, P99.5, peak, the 160 x 90 luma and 80 x 45
- * chroma thumbnails when asked), never a full frame, read-only (no light lease renewed). Plain Java: App registers the
+ * chroma thumbnails when asked), never a full frame, read-only (no light lease renewed). Plain Java: Mt9681Light registers the
  * two verb sets as CoreCalls capabilities.
  */
 final class X50ModuleCaps {

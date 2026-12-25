@@ -64,7 +64,7 @@ public final class LensWatcher {
     public static int lensType() { return isLensIn() ? sType : -1; }
 
     /**
-     * Play6App at the start gate (p6-hal): the connected hook (the first read, then the loop), the screen hooks and
+     * Play6Modules at the start gate (p6-hal): the connected hook (the first read, then the loop), the screen hooks and
      * LensMode's brightness recovery. No HAL call here.
      */
     public static void install(Context ctx) {

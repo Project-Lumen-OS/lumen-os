@@ -29,7 +29,7 @@ final class X50VendorEvents {
 
     private X50VendorEvents() {}
 
-    /** App.onCreate, once, after the sinks added themselves to TvEvents. */
+    /** Process start, once, after the sinks added themselves to TvEvents. */
     static void install(Connected c) {
         sConnected = c;
         Gmpf.whenVendorDied(() -> start(0));

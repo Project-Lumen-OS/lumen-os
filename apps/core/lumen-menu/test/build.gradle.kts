@@ -2,7 +2,7 @@
 // lumen-menu host tests on Gradle (docs/TESTING.md): ./gradlew :lumen-menu:check
 //   test             JUnit 5 + Truth: the feature store, the picture mode now, what is copied between the inputs and what is not
 //                    (InputCopy*Test), MenuRequestTest (the places other apps and the keys ask for), PowerPressTest and
-//                    PowerCountdownTest (the remote's power key, the 15 seconds of Power off), OutputRowsTest (the sound output and
+//                    PowerCountdownTest (the remote's power key, the 15 seconds of Power off), GearHoldTest (its gear), OutputRowsTest (the sound output and
 //                    format rows of every projector), ThreeDModeTest (what the vendor's answers about 3D are called), LensSpotTest (where the lens shift stands)
 //                    FormerIdsTest: the menus of a user after a row in them got another id
 //                    RowFormTest: how the row of a feature is made on a model and what it says of the values read
@@ -19,7 +19,7 @@ plugins {
 }
 
 lumen.classes("main", listOf(lumen.moduleDir, lumen.core("lumen-audio")).map { it.resolve("src") }, "org/lumen/menu/InputCopy.java", "org/lumen/menu/FeatureStore.java", "org/lumen/menu/PictureNow.java",
-    "org/lumen/menu/MenuRequest.java", "org/lumen/menu/PowerPress.java", "org/lumen/menu/PowerCountdown.java", "org/lumen/menu/PowerItem.java",
+    "org/lumen/menu/MenuRequest.java", "org/lumen/menu/GearPress.java", "org/lumen/menu/PowerPress.java", "org/lumen/menu/PowerCountdown.java", "org/lumen/menu/PowerItem.java",
     "org/lumen/menu/sound/OutputRows.java", "org/lumen/menu/ThreeDMode.java", "org/lumen/menu/LensSpot.java",
     "org/lumen/menu/quick/QuickLayoutJson.java", "org/lumen/menu/quick/FullLayout.java", "org/lumen/menu/RowLook.java")
 

@@ -30,7 +30,7 @@ public final class FamilyColorSpace implements ColorSpaceCap.Path {
     /** The picture modes the vendor stores a colour space for (0..40). */
     static final int MODES = 40;
 
-    /** GmpfModules.start, before LumenCore.start. */
+    /** A step of the start (GmpfModules), before LumenCore.start. */
     public static void install() {
         org.lumen.core.android.LumenCore.colorSpace(new FamilyColorSpace());
     }

@@ -56,7 +56,7 @@ public final class MoveActivity extends GeometryActivity {
         H = new Handler(t.getLooper());
     }
 
-    private static final MotorThread HEAD = new MotorThread(H, MOVE.head(), App.TAG, "pan-tilt head", () -> {
+    private static final MotorThread HEAD = new MotorThread(H, MOVE.head(), Unit.TAG, "pan-tilt head", () -> {
         MOVE.head().timeUp();
         look(0);
     });
@@ -79,7 +79,7 @@ public final class MoveActivity extends GeometryActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (!App.isX50() || !ModelMenu.of(App.bootModel()).has(FeatureId.ZOOM_MOVE)
+        if (!Unit.known() || !ModelMenu.of(Unit.model()).has(FeatureId.ZOOM_MOVE)
                 || !EyeCover.allows(this, "screen displacement") || refused(this)) {
             finish();
             return;
@@ -128,7 +128,7 @@ public final class MoveActivity extends GeometryActivity {
             sStepped = sEdge = false;
             look(0);
             MOVE.open();
-            Log.i(App.TAG, "screen displacement: open");
+            Log.i(Unit.TAG, "screen displacement: open");
         });
     }
 
@@ -187,7 +187,7 @@ public final class MoveActivity extends GeometryActivity {
     private static void press(int code) throws Exception {
         REPEATS.taken();
         PanTiltStep s = MOVE.down(code);
-        if (s == PanTiltStep.HEAD) Log.i(App.TAG, "pan-tilt: head turns (key " + code + ")");
+        if (s == PanTiltStep.HEAD) Log.i(Unit.TAG, "pan-tilt: head turns (key " + code + ")");
         if (s == PanTiltStep.SHIFTED) sStepped = true;
         sEdge = s == PanTiltStep.EDGE;
         if (MOVE.turning()) show(null, R.string.move_head);
@@ -233,7 +233,7 @@ public final class MoveActivity extends GeometryActivity {
         H.post(() -> {
             HEAD.run("close", MOVE::close);
             released();
-            Log.i(App.TAG, "screen displacement: closed");
+            Log.i(Unit.TAG, "screen displacement: closed");
         });
     }
 

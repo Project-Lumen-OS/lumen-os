@@ -28,6 +28,7 @@ import org.lumen.projector.panel.CornerView;
 import org.lumen.projector.panel.FocusChartView;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.panel.QuickPanel;
 import org.lumen.ui.TvFocus;
 
 /**
@@ -74,11 +75,11 @@ public final class CornerActivity extends GeometryActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (!App.isX50()) {
+        if (!Unit.known()) {
             finish();
             return;
         }
-        if (ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.KEYSTONE_MANUAL)) {
+        if (ModelMenu.lacks(Unit.model(), org.lumen.menu.FeatureId.KEYSTONE_MANUAL)) {
             finish();                    // a model without the four-corner row (G0153): no entry opens it
             return;
         }
@@ -102,9 +103,9 @@ public final class CornerActivity extends GeometryActivity {
 
     /** Worker: the stock step of this unit's feature.xml (stock KeyStoneManager reads it the same way), then a probe. */
     private void readStep() {
-        String model = App.bootModel();
+        String model = Unit.model();
         KeystoneStep s = KeystoneStep.of(RealCinema.featureXml(model));
-        Log.i(App.TAG, "corner step " + s + " (" + model + " feature.xml)");
+        Log.i(Unit.TAG, "corner step " + s + " (" + model + " feature.xml)");
         main.post(() -> {
             if (step.pixel()) s.toggle();
             step = s;
@@ -115,7 +116,7 @@ public final class CornerActivity extends GeometryActivity {
     /** Hold OK: pixel steps on / off; the arrows are probed again for the new step. */
     private void togglePixel() {
         boolean on = step.toggle();
-        Log.i(App.TAG, "corner step " + step + (on ? " (pixel steps on)" : " (pixel steps off)"));
+        Log.i(Unit.TAG, "corner step " + step + (on ? " (pixel steps on)" : " (pixel steps off)"));
         probe();
     }
 
@@ -138,7 +139,7 @@ public final class CornerActivity extends GeometryActivity {
                 }
                 session.open();
             } catch (Exception e) {
-                Log.w(App.TAG, "corner session open: " + e);
+                Log.w(Unit.TAG, "corner session open: " + e);
             }
         });
     }
@@ -158,7 +159,7 @@ public final class CornerActivity extends GeometryActivity {
         try {
             session.close();
         } catch (Exception e) {
-            Log.w(App.TAG, "corner session close: " + e);
+            Log.w(Unit.TAG, "corner session close: " + e);
         }
         released();
     }
@@ -168,7 +169,7 @@ public final class CornerActivity extends GeometryActivity {
         try {
             session.key();
         } catch (Exception e) {
-            Log.w(App.TAG, "corner session key: " + e);
+            Log.w(Unit.TAG, "corner session key: " + e);
         }
     }
 
@@ -197,9 +198,9 @@ public final class CornerActivity extends GeometryActivity {
         worker.execute(() -> {
             try {
                 Sequences.cornerReset(hal);
-                Log.i(App.TAG, "corners reset");
+                Log.i(Unit.TAG, "corners reset");
             } catch (Exception ex) {
-                Log.w(App.TAG, "corner reset: " + ex);
+                Log.w(Unit.TAG, "corner reset: " + ex);
             } finally {
                 busy.set(false);
             }
@@ -216,7 +217,7 @@ public final class CornerActivity extends GeometryActivity {
                 try {
                     ok = Sequences.cornerCanMove(hal, c, d, sx, sy);
                 } catch (Exception e) {
-                    Log.w(App.TAG, "corner probe: " + e);
+                    Log.w(Unit.TAG, "corner probe: " + e);
                     ok = false;
                 }
                 can.put(d, ok);
@@ -243,9 +244,9 @@ public final class CornerActivity extends GeometryActivity {
             final float sx = step.x(), sy = step.y();
             worker.execute(() -> {
                 try {
-                    if (Sequences.cornerMove(hal, c, d, sx, sy) == CornerResult.LIMIT) Log.i(App.TAG, "corner " + c + " " + d + ": limit");
+                    if (Sequences.cornerMove(hal, c, d, sx, sy) == CornerResult.LIMIT) Log.i(Unit.TAG, "corner " + c + " " + d + ": limit");
                 } catch (Exception ex) {
-                    Log.w(App.TAG, "corner move: " + ex);
+                    Log.w(Unit.TAG, "corner move: " + ex);
                 } finally {
                     busy.set(false);
                 }
@@ -284,7 +285,7 @@ public final class CornerActivity extends GeometryActivity {
 
     /** Close; back into the menu on the corner row when it was opened from there, else to whatever was below. */
     private void back() {
-        if (fromMenu) KeyReceiver.openMenu(this, MenuSpec.KEYSTONE);
+        if (fromMenu) QuickPanel.show(this, MenuSpec.KEYSTONE);
         finish();
     }
 }

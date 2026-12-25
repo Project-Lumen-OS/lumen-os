@@ -14,13 +14,13 @@ import java.util.function.Consumer;
 
 /**
  * The door to the projector menu for the keys (KeyReceiver), the menu requests of other apps (home.PanelRequestReceiver),
- * the voice commands and the modules of this app. The menu itself is the shared one (apps/core/lumen-menu MenuController);
- * who keeps it is the family's (Family.menu: ProjectorMenu, on the Play 6 Play6Menu, which drops it when it closes).
- * A place is the menu's own address: a section of lumen-menu MenuSpec, a row, a page, the mark of a remote key
- * (MenuRequest). Main thread, cheap, never throws.
+ * the way back from the screens that it opened, the voice commands and the modules of this app. The menu itself is the shared
+ * one (apps/core/lumen-menu MenuController), kept by {@link ProjectorMenu}; whether it may open over what is in front is the
+ * family's to say (MenuParts.mayOpen). A place is the menu's own address: a section of lumen-menu MenuSpec, a row, a page, the
+ * mark of a remote key (MenuRequest). Main thread, cheap, never throws.
  */
 public final class QuickPanel {
-    private static final String TAG = Family.TAG_PREFIX + "Panel";
+    private static final String TAG = "LumenPanel";
 
     /** A place that is no page: the screen of the four corners itself (Lumen Setup, an old request). */
     public static final String MANUAL_KEYSTONE = "manual_keystone";
@@ -54,7 +54,7 @@ public final class QuickPanel {
     /** The menu at {@code place}, null = the card. The corners and the input (the Source key) are no pages of it. */
     public static void show(Context ctx, String place) {
         if (MANUAL_KEYSTONE.equals(place)) {
-            safe("manual keystone", () -> Family.openManualKeystone(ctx.getApplicationContext()));
+            safe("manual keystone", () -> Family.menu().corners(ctx.getApplicationContext()));
         } else if (FeatureId.INPUT.id.equals(place)) {
             safe("source", () -> source(ctx.getApplicationContext()));
         } else {
@@ -63,14 +63,15 @@ public final class QuickPanel {
     }
 
     private static void source(Context app) {
-        if (FirstSetup.done(app)) org.lumen.source.SourceKey.press(app, "quick_menu");
+        if (Family.eyeCovered(app)) Log.i(TAG, "source: the eye protection is in front");
+        else if (FirstSetup.done(app)) org.lumen.source.SourceKey.press(app, "quick_menu");
         else Ui.toast(app, R.string.toast_setup_running);
     }
 
     /** Re-reads the values of the menu on screen (no-op without one). */
     public static void refreshIfShowing() {
         safe("refresh", () -> {
-            MenuController m = Family.menuBuilt();
+            MenuController m = ProjectorMenu.built();
             if (m != null) m.refreshIfShowing();
         });
     }
@@ -78,7 +79,7 @@ public final class QuickPanel {
     /** What reopens the menu where it is now (an overlay closing over it), null when the menu is not the panel shown. */
     public static Runnable restorer() {
         try {
-            MenuController m = Family.menuBuilt();
+            MenuController m = ProjectorMenu.built();
             return m == null ? null : m.restorer();
         } catch (Throwable t) {
             Log.e(TAG, "restorer failed", t);
@@ -87,7 +88,10 @@ public final class QuickPanel {
     }
 
     private static void menu(Context ctx, String what, Consumer<MenuController> use) {
-        safe(what, () -> Family.menu(ctx.getApplicationContext(), use));
+        safe(what, () -> {
+            Context app = ctx.getApplicationContext();
+            if (Family.menu().mayOpen(app)) use.accept(ProjectorMenu.get(app));
+        });
     }
 
     private static void safe(String what, Runnable r) {

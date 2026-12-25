@@ -26,7 +26,7 @@ final class X50AiPq {
 
     private X50AiPq() {}
 
-    /** App.onCreate, main thread, once. */
+    /** Process start, main thread, once. */
     static synchronized void install(Context ctx) {
         if (sDriver != null) return;
         AiPqDriver d = new AiPqDriver(TAG, task -> HalThread.post("ai picture", g -> task.run(new Vendor(g))),
@@ -128,7 +128,7 @@ final class X50AiPq {
             if (PictureHolds.rbe3d().active()) logHold("rainbow reduction in 3d", () -> PictureHoldTable.lookRbe(X50ThreeD.read(g), g, g, g, g));
             if (PictureHolds.frame3d().owes()) logHold("original frame in 3d", () -> PictureHoldTable.lookFrame(X50ThreeD.read(g), g));
             logHold("contrast hold", () -> PictureHolds.hold().checkAll(PictureHoldTable.table(g, g, g, g)));
-            logHold("iris light hold", () -> PictureChecks.narrow(g, StockLight.boost(App.bootModel())));
+            logHold("iris light hold", () -> PictureChecks.narrow(g, StockLight.boost(Unit.model())));
         }, ms);
     }
 

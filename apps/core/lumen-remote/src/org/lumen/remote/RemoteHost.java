@@ -4,8 +4,7 @@ package org.lumen.remote;
 import android.content.Context;
 
 /**
- * The few things lumen-remote asks of the projector app that hosts it (one small implementation per app family:
- * ProjectorRemoteHost for Z9X, Z9X HB and Play 6, X50RemoteHost for the X50 family and RS30). Everything else (scan,
+ * The few things lumen-remote asks of the projector app that hosts it (ProjectorRemoteHost). Everything else (scan,
  * bond, HID connect, prompt, cards, state) is the same code on every model.
  */
 public interface RemoteHost {

@@ -94,8 +94,8 @@ public final class LensMemoryActivity extends android.app.Activity {
         super.onCreate(b);
         mem = mem(this);
         // the model's menu layer names the row and its firmware has the calls (Mt9681Features.featuresOf: LENS_MEMORY)
-        if (!App.isX50() || !org.lumen.projector.panel.MenuController.profile(this).has(FeatureId.ZOOM_MEMORY)
-                || !Mt9681Features.featuresOf(App.bootModel(), android.os.SystemProperties.get(org.lumen.hal.HashRule.FIRMWARE_PROP, ""))
+        if (!Unit.known() || !org.lumen.projector.panel.MenuController.profile(this).has(FeatureId.ZOOM_MEMORY)
+                || !Mt9681Features.featuresOf(Unit.model(), android.os.SystemProperties.get(org.lumen.hal.HashRule.FIRMWARE_PROP, ""))
                         .contains(FeatureId.ZOOM_MEMORY)
                 || !EyeCover.allows(this, "lens memory") || GeometryActivity.refused(this)) {
             finish();
@@ -162,7 +162,7 @@ public final class LensMemoryActivity extends android.app.Activity {
                 l = mem.list();
                 cur = mem.current();
             } catch (Exception e) {
-                Log.w(App.TAG, "lens memory read: " + e);
+                Log.w(Unit.TAG, "lens memory read: " + e);
                 l = java.util.Collections.emptyList();
                 cur = -1;
             }
@@ -224,7 +224,7 @@ public final class LensMemoryActivity extends android.app.Activity {
     /** The move to a position (HAL thread) and what the page says after it; the log names what Lumen's copy knew. */
     private int go(LensMemory.Entry e) throws Exception {
         LensMemory.Recall r = mem.recall(e.id);
-        Log.i(App.TAG, "lens memory " + e + ": " + r + ", copy " + mem.copyText(e.id));
+        Log.i(Unit.TAG, "lens memory " + e + ": " + r + ", copy " + mem.copyText(e.id));
         switch (r) {
             case DONE: return R.string.lm_moving;
             case WITH_AUTOFOCUS: return R.string.lm_with_autofocus;
@@ -242,7 +242,7 @@ public final class LensMemoryActivity extends android.app.Activity {
             try {
                 text = c.go();
             } catch (Exception ex) {
-                Log.w(App.TAG, "lens memory " + e + ": " + ex);
+                Log.w(Unit.TAG, "lens memory " + e + ": " + ex);
                 text = R.string.lm_failed;
             }
             final int say = text;
@@ -283,7 +283,7 @@ public final class LensMemoryActivity extends android.app.Activity {
             try {
                 s = e == null ? mem.create(name) : mem.rename(e, name);
             } catch (Exception ex) {
-                Log.w(App.TAG, "lens memory save: " + ex);
+                Log.w(Unit.TAG, "lens memory save: " + ex);
                 s = LensMemory.Save.REFUSED;
             }
             final int text = s == LensMemory.Save.DONE ? R.string.lm_saved : s == LensMemory.Save.EMPTY_NAME

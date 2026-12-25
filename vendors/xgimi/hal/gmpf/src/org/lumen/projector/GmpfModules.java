@@ -2,180 +2,239 @@
 package org.lumen.projector;
 
 import android.content.Context;
+import android.media.AudioDeviceCallback;
+import android.os.Handler;
 import android.util.Log;
 
+import org.lumen.about.UsageHours;
+import org.lumen.audio.Jack;
+import org.lumen.audio.SoundOutput;
+import org.lumen.audio.VendorAudioRelay;
+import org.lumen.hdmi.HdmiAudio;
+import org.lumen.hdmi.HdmiRelink;
 import org.lumen.hdmi.InputWindow;
+import org.lumen.hdmi.SourceFollow;
 import org.lumen.hdmi.TvEvents;
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.audio.AiSoundEngine;
 import org.lumen.projector.audio.AudioPathReporter;
+import org.lumen.projector.audio.VendorSoundWatch;
 import org.lumen.projector.audio.Z9xAudioFixer;
 import org.lumen.projector.cec.CecPolicy;
+import org.lumen.projector.cec.CecStockDefaults;
 import org.lumen.projector.cec.CecVendorWake;
+import org.lumen.projector.cec.EarcLink;
+import org.lumen.projector.cec.GmpfCecWake;
+import org.lumen.projector.cec.HdmiCoreCaps;
+import org.lumen.projector.dream.DreamLamp;
+import org.lumen.projector.dream.IdleOwner;
 import org.lumen.projector.eye.EyeGuard;
+import org.lumen.projector.game.GameProfile;
+import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfBase;
 import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.host.CommonSteps;
+import org.lumen.projector.host.ModuleStep;
+import org.lumen.projector.host.ProjectorModules;
+import org.lumen.projector.panel.FamilyColorSpace;
+import org.lumen.projector.panel.GameMenu;
+import org.lumen.projector.panel.GamePictureFreePrefs;
+import org.lumen.projector.panel.GmpfSensorReader;
+import org.lumen.projector.panel.GmpfSignalReader;
+import org.lumen.projector.panel.GmpfTables;
+import org.lumen.projector.panel.ManualKeystonePanel;
+import org.lumen.projector.panel.MenuSignalText;
+import org.lumen.projector.panel.OpticalZoomPanel;
+import org.lumen.projector.panel.ProfileSound;
+import org.lumen.projector.panel.ProjectorMenu;
+import org.lumen.projector.panel.RotatePanel;
 import org.lumen.projector.power.PowerPolicy;
+import org.lumen.projector.power.StandbyController;
+import org.lumen.projector.power.StrNotice;
 import org.lumen.projector.remote.ProjectorRemoteHost;
+import org.lumen.projector.setup.SetupEvents;
+import org.lumen.projector.source.BootSourceMove;
 import org.lumen.projector.source.GmpfInputWindow;
-import org.lumen.remote.RemotePairing;
+import org.lumen.projector.source.GmpfRelinkHost;
+import org.lumen.projector.source.GmpfTvEvents;
+import org.lumen.projector.sys.AndroidBoot;
+import org.lumen.projector.sys.SystemFixes;
 import org.lumen.projector.ui.OverlayHost;
+import org.lumen.projector.video.VideoFormat;
+import org.lumen.projector.video.VideoFormatRules;
+import org.lumen.projector.voice.AssistantHost;
+import org.lumen.remote.RemotePairing;
+import org.lumen.sensors.SensorPanel;
+import org.lumen.signal.SignalPanel;
+import org.lumen.voice.Assistant;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 /**
- * The modules of the persistent process on the gmpf families of XGIMI (hidl-gmpf: Z9X and the RS 20 line, aidl-gmpf:
- * the Z9X HB), in their start order, and what they do at SCREEN_OFF / SCREEN_ON. The core's App starts the process and
- * asks its family for this list (Family.startModules, screenOff, screenOn), so the core compiles without a vendor
- *. The bodies are App's as they were (one shared list for both families).
+ * The parts of the projector app on the gmpf families of XGIMI (the Z9X and the RS 20 line over HIDL, the HB over AIDL), in one
+ * start order. What differs between the two is their Family, and {@code own}: the steps that only one of them has.
  */
-final class GmpfModules {
+final class GmpfModules implements ProjectorModules {
     private static final String TAG = "LumenProjector";
     /** The switches of HDMI-CEC and the vendor's wake flag are looked at this long after the start of the process. */
     private static final long CEC_START_MS = 15_000;
 
-    private GmpfModules() {}
+    private final ModuleStep[] own;
 
-    /** App.startModules after HalController.start (main thread, once, after the user unlocked). */
-    static void start(App app) {
-        try {
-            Z9xAudioFixer.install(app);
-        } catch (Throwable t) {
-            Log.e(TAG, "audio fixer install", t);
-        }
-        // ===== v6.3.1: media output path report to the vendor (IGmpf 59, stock audioserver behaviour) =====
-        try { AudioPathReporter.install(app); } catch (Throwable t) { Log.e(TAG, "AudioPathReporter.install", t); }
-        // the sound output (stock Sound > Sound output) and the CEC side of it, after the path switch
-        org.lumen.audio.SoundOutput.install(app, sound(app));
+    GmpfModules(ModuleStep... own) { this.own = own; }
+
+    /** The session with the vendor begins, also before the unlock: it waits for the end of the boot and for the light by itself. */
+    @Override public void processStart(App app) {
+        ModuleStep.run("family tables", () -> Family.init(app, UnitModel.read(app)));
+        HalController.get(app).start();
+    }
+
+    /** The HB starts before the user has unlocked the projector, the others with the unlock. */
+    @Override public void whenReady(App app, Runnable start) {
+        if (!Family.DIRECT_BOOT || app.unlocked()) start.run();
+        else app.atUnlock(start);
+    }
+
+    @Override public List<ModuleStep> steps(App app) {
+        List<ModuleStep> s = new ArrayList<>();
+        s.add(ModuleStep.of("Z9xAudioFixer", () -> Z9xAudioFixer.install(app)));
+        // the path that the media take, told to the vendor as the stock audioserver does (IGmpf 59)
+        s.add(ModuleStep.of("AudioPathReporter", () -> AudioPathReporter.install(app)));
+        // after the path switch
+        s.add(ModuleStep.of("SoundOutput", () -> SoundOutput.install(app, sound(app))));
         // the equalizer of the built-in speaker where the family has one, then the AI sound (61(3) + 63 per app)
-        try { Family.installEqualizer(app); } catch (Throwable t) { Log.e(TAG, "equalizer", t); }
-        try { org.lumen.projector.audio.AiSoundEngine.install(app); } catch (Throwable t) { Log.e(TAG, "AiSoundEngine.install", t); }
+        s.add(ModuleStep.of("equalizer", () -> Family.installEqualizer(app)));
+        s.add(ModuleStep.of("AiSoundEngine", () -> AiSoundEngine.install(app)));
         // the vendor's TV events: one callback after every connect of the HAL, before the parts below add themselves
-        try { org.lumen.projector.source.GmpfTvEvents.install(); } catch (Throwable t) { Log.e(TAG, "GmpfTvEvents.install", t); }
-        try { AiScenePolicy.install(app); } catch (Throwable t) { Log.e(TAG, "AiScenePolicy.install", t); }
-        // vendor sound-restore detector (the equalizer and the AI sub-mode are written again when the vendor wrote)
-        try { org.lumen.projector.audio.VendorSoundWatch.install(app); } catch (Throwable t) { Log.e(TAG, "VendorSoundWatch.install", t); }
-        try {
-            OverlayHost.get(app);
-        } catch (Throwable t) {
-            Log.e(TAG, "OverlayHost", t);
-        }
-        try { AkOverlay.install(app); } catch (Throwable t) { Log.e(TAG, "AkOverlay.install", t); }
-        org.lumen.control.android.PhoneRemote.start(app);   // the stock XGIMI phone app's remote (apps/core/lumen-control: discovery, connect, commands on the LAN)
-        try { PowerPolicy.install(app); } catch (Throwable t) { Log.e(TAG, "PowerPolicy.install", t); }
-        // Z9X HB beta6: a computer on USB keeps the projector out of deep sleep: say so once per connection (StrNotice)
-        if (Family.STR_NOTICE) try { org.lumen.projector.power.StrNotice.install(app); } catch (Throwable t) { Log.e(TAG, "StrNotice.install", t); }
-        // HDMI-CEC power: the vendor's wake flag (once after an update the stock defaults), the standby and the devices
-        try {
-            CecVendorWake.install(app, org.lumen.projector.cec.GmpfCecWake.INSTANCE, CecVendorWake.Writer.SWITCHES, CEC_START_MS,
-                    () -> org.lumen.projector.cec.CecStockDefaults.applyOnce(app));
-            CecPolicy.install(app, org.lumen.projector.power.StandbyController::exit);
-        } catch (Throwable t) { Log.e(TAG, "HDMI-CEC", t); }
-        // 2026-11-04: eARC the stock way (the HDMI ARC output while the vendor reports the eARC link, ARC back after);
-        // EarcLink registers an audio device callback: when the family's audio policy answers (Z9X: AudioPorts)
-        try {
-            Family.whenAudioUp(app, "EarcLink", () -> org.lumen.projector.cec.EarcLink.install(app));
-            TvEvents.add(org.lumen.projector.cec.EarcLink::onTvEvent);   // the vendor's eARC link event 11
-        } catch (Throwable t) { Log.e(TAG, "EarcLink.install", t); }
-        try { RemotePairing.install(app, new ProjectorRemoteHost()); } catch (Throwable t) { Log.e(TAG, "RemotePairing.install", t); }
-        try { EyeGuard.install(app); } catch (Throwable t) { Log.e(TAG, "EyeGuard.install", t); }
-        try { org.lumen.voice.Assistant.install(app, new org.lumen.projector.voice.AssistantHost()); } catch (Throwable t) { Log.e(TAG, "Assistant.install", t); }
-        // ===== Lumen OS 1.0.2: optical zoom, close a session a dead process left open (connect hook) =====
-        try { org.lumen.projector.panel.OpticalZoomPanel.install(app); } catch (Throwable t) { Log.e(TAG, "OpticalZoomPanel.install", t); }
-        // Lumen OS 1.0.4: the rotation screen closes a session a dead process left open
-        try { org.lumen.projector.panel.RotatePanel.install(app); } catch (Throwable t) { Log.e(TAG, "RotatePanel.install", t); }
-        // the family's stock rule sets (Z9X: the AF card keys, the original frame rate row in 3D)
-        try { Family.useStockRules(); } catch (Throwable t) { Log.e(TAG, "family stock rules", t); }
-        // remote keys given a professional picture setting (lumen-menu ProKeys): app family's menu answers them
-        try { org.lumen.projector.panel.ProjectorMenu.installKeys(app); } catch (Throwable t) { Log.e(TAG, "ProKeys", t); }
-        // ===== v6.2 module "screensaver": lamp dim/restore guard (marker recovery, SCREEN_OFF restore) =====
-        try { org.lumen.projector.dream.DreamLamp.install(app); } catch (Throwable t) { Log.e(TAG, "DreamLamp.install", t); }
-        // ===== v6.5: the idle timeout is ours (dream, never an Android sleep; screensaver turn-off -> standby) =====
-        try { org.lumen.projector.dream.IdleOwner.install(app); } catch (Throwable t) { Log.e(TAG, "IdleOwner.install", t); }
-        // ===== v6.2 module "game": HDMI console recognition + auto game profile (no HAL call here) =====
-        // the automatic console profile writes game settings by itself, so it starts only where the family's game mode
-        // is on (Z9X HB: its GAME_MODE feature, since 2026-11-04, stock HB wires checked)
-        // the removed option Allow picture mode in game mode (lumen-menu GamePictureFreePrefs): its old file goes
-        try { org.lumen.projector.panel.GamePictureFreePrefs.forget(app); } catch (Throwable t) { Log.e(TAG, "game picture option", t); }
+        s.add(ModuleStep.of("GmpfTvEvents", GmpfTvEvents::install));
+        s.add(ModuleStep.of("AiScenePolicy", () -> AiScenePolicy.install(app)));
+        // the vendor restores its sound by itself: the equalizer and the AI sound are written again then
+        s.add(ModuleStep.of("VendorSoundWatch", () -> VendorSoundWatch.install(app)));
+        s.add(ModuleStep.of("OverlayHost", () -> OverlayHost.get(app)));
+        s.add(ModuleStep.of("AkOverlay", () -> AkOverlay.install(app)));
+        s.add(CommonSteps.phoneRemote(app));
+        s.add(ModuleStep.of("PowerPolicy", () -> PowerPolicy.install(app)));
+        // a computer on USB keeps the projector out of deep sleep: said once per connection
+        if (Family.STR_NOTICE) s.add(ModuleStep.of("StrNotice", () -> StrNotice.install(app)));
+        // HDMI-CEC: the vendor's wake flag (once after an update the stock defaults), the standby and the devices
+        s.add(ModuleStep.of("HDMI-CEC", () -> {
+            CecVendorWake.install(app, GmpfCecWake.INSTANCE, CecVendorWake.Writer.SWITCHES, CEC_START_MS, () -> CecStockDefaults.applyOnce(app));
+            CecPolicy.install(app, StandbyController::exit);
+        }));
+        // it registers an audio device callback: when the family's audio policy answers
+        s.add(ModuleStep.of("EarcLink", () -> {
+            Family.whenAudioUp(app, "EarcLink", () -> EarcLink.install(app));
+            TvEvents.add(EarcLink::onTvEvent);                            // the vendor's eARC link event 11
+        }));
+        s.add(ModuleStep.of("RemotePairing", () -> RemotePairing.install(app, new ProjectorRemoteHost())));
+        s.add(ModuleStep.of("EyeGuard", () -> EyeGuard.install(app)));
+        s.add(ModuleStep.of("Assistant", () -> Assistant.install(app, new AssistantHost(false))));
+        // the zoom and the rotation screen close a session that a dead process left open (connect hooks)
+        s.add(ModuleStep.of("OpticalZoomPanel", () -> OpticalZoomPanel.install(app)));
+        s.add(ModuleStep.of("RotatePanel", () -> RotatePanel.install(app)));
+        s.add(ModuleStep.of("family stock rules", Family::useStockRules));
+        s.add(CommonSteps.menuKeys(app));
+        // the light that a screensaver dimmed comes back; the idle time is ours (a screensaver, never a sleep of Android)
+        s.add(ModuleStep.of("DreamLamp", () -> DreamLamp.install(app)));
+        s.add(ModuleStep.of("IdleOwner", () -> IdleOwner.install(app)));
+        // the removed option Allow picture mode in game mode: its old file goes
+        s.add(ModuleStep.of("game picture option", () -> GamePictureFreePrefs.forget(app)));
         if (Family.gameMode()) {
-            // an old build's game mode Manual back to Auto once per HDMI input (core GameTypeAuto), where the family's Lumen
-            // wrote Manual on console sessions; the console profile and the non game check run it, so it comes first
-            if (Family.GAME_TYPE_AUTO_ONCE) {
-                try { Family.installGameTypeOnce(app); } catch (Throwable t) { Log.e(TAG, "game type once", t); }
-            }
-            try { org.lumen.projector.game.GameProfile.install(app); } catch (Throwable t) { Log.e(TAG, "GameProfile.install", t); }
-            // what the game mode keeps after the vendor's start: the latency levels the removed option Allow picture mode
-            // in game mode held (core GamePicture) and the tone mapping the user set in a game (core GameHdr)
-            try { Family.installGameKeeps(app); } catch (Throwable t) { Log.e(TAG, "game keeps", t); }
+            // an old build's game mode Manual back to Auto once per HDMI input; the console profile runs it, so it comes first
+            if (Family.GAME_TYPE_AUTO_ONCE) s.add(ModuleStep.of("game type once", () -> Family.installGameTypeOnce(app)));
+            // the console profile writes game settings by itself, so it starts only where the family's game mode is on
+            s.add(ModuleStep.of("GameProfile", () -> GameProfile.install(app)));
+            // what the game mode keeps after the vendor's start: the latency levels and the tone mapping of the user
+            s.add(ModuleStep.of("game keeps", () -> Family.installGameKeeps(app)));
         }
-        // the signal panel (apps/core/lumen-signal): app app's gmpf reader, a stable new HDMI signal may show the card
-        try {
-            org.lumen.signal.SignalPanel.install(app,
-                    new org.lumen.projector.panel.GmpfSignalReader(raw -> Family.pictureNow(app, raw), org.lumen.projector.panel.GmpfTables::memcToken),
-                    new org.lumen.projector.panel.MenuSignalText());
-            TvEvents.add(org.lumen.signal.SignalPanel::onTvEvent);
-        } catch (Throwable t) { Log.e(TAG, "SignalPanel.install", t); }
-        // the sensor card (apps/core/lumen-sensors, a developer overlay): app app's gmpf reader
-        try { org.lumen.sensors.SensorPanel.install(app, new org.lumen.projector.panel.GmpfSensorReader()); } catch (Throwable t) { Log.e(TAG, "SensorPanel.install", t); }
-        // the wall colour adaptation (apps/core/lumen-wallcolor): the stock card, pattern and result bar over app app's HAL
-        try { GmpfWallColor.install(app); } catch (Throwable t) { Log.e(TAG, "WallColor.install", t); }
-        // the game menu (apps/core/lumen-gamemenu) with the family's io, which is null on a unit without the game mode
-        try { org.lumen.projector.panel.GameMenu.install(app, Family.gameIo(app), Family.menuHost(app)); } catch (Throwable t) { Log.e(TAG, "GameMenu.install", t); }
-        // ===== Lumen OS 1.0.3: the HDMI picture, the input window follows the sessions of the HDMI app (connect hook) =====
-        try { GmpfInputWindow.install(app, ports(app)); } catch (Throwable t) { Log.e(TAG, "GmpfInputWindow.install", t); }
-        // the watched HDMI device turns off: the projector follows it
-        try { org.lumen.hdmi.SourceFollow.install(app); } catch (Throwable t) { Log.e(TAG, "SourceFollow.install", t); }
-        try {
-            org.lumen.hdmi.HdmiRelink.install(app, new org.lumen.projector.source.GmpfRelinkHost());
-            TvEvents.add(org.lumen.hdmi.HdmiRelink::onTvEvent);   // signal reads only without a stable picture
-        } catch (Throwable t) { Log.e(TAG, "HdmiRelink.install", t); }
-        // Core API 12 (panel.FamilyColorSpace): the colour space control for Lumen Core's capability colorspace (the Auto
-        // colour space module), before LumenCore.start
-        try { org.lumen.projector.panel.FamilyColorSpace.install(); } catch (Throwable t) { Log.e(TAG, "FamilyColorSpace.install", t); }
-        // Core API 8 (apps/LumenProjector/core HdmiCoreCaps): the CEC history of capability cec, the inputs' EDID read only
-        try { org.lumen.projector.cec.HdmiCoreCaps.install(); } catch (Throwable t) { Log.e(TAG, "HdmiCoreCaps.install", t); }
-        // the stock HDMI audio keys (every family's XRMService): their own thread, the input source read there
-        try {
-            org.lumen.hdmi.HdmiAudio.install(app, () -> Hal.readNow((g, g2) -> g.getCurrentInputSource()));
-            TvEvents.add(org.lumen.hdmi.HdmiAudio::onTvEvent);
-        } catch (Throwable t) { Log.e(TAG, "HdmiAudio.install", t); }
-        // the stock video format behaviour (core video/VideoFormat): on these families the Dolby logos of the stock HDMI
-        // player only; their stock system UI has no screen tip and the Z9X, the Z9X HB and the Play 6 no Dolby Vision
-        // (the RS 20 Dolby Vision start and screen page: RESUME, not yet). Its own thread: the reads are
-        // Hal.readNow on the caller's thread, as the HDMI audio keys
-        try {
-            java.util.concurrent.Executor lane = java.util.concurrent.Executors.newSingleThreadExecutor(
-                    r -> new Thread(r, "lumen-video-format"));
-            org.lumen.projector.video.VideoFormat.install(app, org.lumen.projector.video.VideoFormatRules.Model.parse(null),
-                    lane, new org.lumen.projector.video.VideoFormat.Hal() {
-                        @Override public int hdrType() throws Exception { return Hal.readNow((g, g2) -> g.getHdrType()); }
-                        @Override public int dolbyDefaultMode() { return 0; }
-                        @Override public void setDolbyDefaultMode(int mode) { }
-                        @Override public int audioOutput() throws Exception { return Hal.readNow((g, g2) -> g.getAudioOutputRaw()); }
-                        @Override public int soundProcessType() throws Exception { return Hal.readNow((g, g2) -> g.getSoundProcessRaw()); }
-                    });
-            TvEvents.add(org.lumen.projector.video.VideoFormat::onTvEvent);
-        } catch (Throwable t) { Log.e(TAG, "VideoFormat.install", t); }
-        // the picture values of every input (lumen-menu InputPictures, an option): a stable signal or a picture mode
-        // event lets the input on screen take what a copy left for it; nothing stored = nothing read
-        try {
-            org.lumen.projector.panel.ProjectorMenu.installInputs(app);
-            TvEvents.add(org.lumen.projector.panel.ProjectorMenu::onTvEvent);
-        } catch (Throwable t) { Log.e(TAG, "ProjectorMenu.installInputs", t); }
-        // the vendor's audio events to the audio HAL (as the stock system service of every family), each connection
-        try {
-            org.lumen.audio.VendorAudioRelay.install(app);
-            Hal.addConnectedListener(() -> Hal.run((g, g2) -> {
-                if (!g.hasAudioListener()) return;
-                try {
-                    g.setAudioListener(org.lumen.audio.VendorAudioRelay::onAudioEvent);
-                    Log.i(TAG, "vendor audio event callback registered");
-                } catch (Throwable t) {
-                    Log.w(TAG, "vendor audio event callback: " + t);
-                }
-            }));
-        } catch (Throwable t) { Log.e(TAG, "VendorAudioRelay.install", t); }
-        // ===== v6.3 manual keystone: resume real-time keystone if a session could not (paused marker) =====
-        try { org.lumen.projector.panel.ManualKeystonePanel.install(app); } catch (Throwable t) { Log.e(TAG, "ManualKeystonePanel.install", t); }
-        // ===== Lumen OS 1.0: SetupBridge events, Recents boot-clean at user unlock =====
-        try { org.lumen.projector.setup.SetupEvents.install(app); } catch (Throwable t) { Log.e(TAG, "SetupEvents.install", t); }
+        // the signal panel: a stable new HDMI signal may show its card
+        s.add(ModuleStep.of("SignalPanel", () -> {
+            SignalPanel.install(app, new GmpfSignalReader(raw -> Family.pictureNow(app, raw), GmpfTables::memcToken), new MenuSignalText());
+            TvEvents.add(SignalPanel::onTvEvent);
+        }));
+        s.add(ModuleStep.of("SensorPanel", () -> SensorPanel.install(app, new GmpfSensorReader())));
+        s.add(ModuleStep.of("WallColor", () -> GmpfWallColor.install(app)));
+        // the family's io is null on a unit without the game mode
+        s.add(ModuleStep.of("GameMenu", () -> GameMenu.install(app, Family.gameIo(app), Family.menu().windows(app))));
+        // the input on the video window follows the sessions of the HDMI app (connect hook)
+        s.add(ModuleStep.of("GmpfInputWindow", () -> GmpfInputWindow.install(app, ports(app))));
+        s.add(ModuleStep.of("SourceFollow", () -> SourceFollow.install(app)));
+        s.add(ModuleStep.of("HdmiRelink", () -> {
+            HdmiRelink.install(app, new GmpfRelinkHost());
+            TvEvents.add(HdmiRelink::onTvEvent);                          // signal reads only without a stable picture
+        }));
+        // what Lumen Core offers the modules, before its start: the colour space, the CEC history and the inputs' EDID
+        s.add(ModuleStep.of("FamilyColorSpace", FamilyColorSpace::install));
+        s.add(ModuleStep.of("HdmiCoreCaps", HdmiCoreCaps::install));
+        // the stock HDMI audio keys: their own thread, the input source read there
+        s.add(ModuleStep.of("HdmiAudio", () -> {
+            HdmiAudio.install(app, () -> Hal.readNow((g, g2) -> g.getCurrentInputSource()));
+            TvEvents.add(HdmiAudio::onTvEvent);
+        }));
+        s.add(ModuleStep.of("VideoFormat", () -> videoFormat(app)));
+        // the picture values of every input: a stable signal or a picture mode event lets the input on screen take what a copy
+        // left for it; nothing stored = nothing read
+        s.add(ModuleStep.of("ProjectorMenu.installInputs", () -> {
+            ProjectorMenu.installInputs(app);
+            TvEvents.add(ProjectorMenu::onTvEvent);
+        }));
+        // the vendor's audio events to the audio HAL, as the stock system service; at every connection
+        s.add(ModuleStep.of("VendorAudioRelay", () -> {
+            VendorAudioRelay.install(app);
+            Hal.addConnectedListener(() -> Hal.run((g, g2) -> audioEvents(g)));
+        }));
+        // the real-time keystone goes on if a session of the corners could not say so (connect hook)
+        s.add(ModuleStep.of("ManualKeystonePanel", () -> ManualKeystonePanel.install(app)));
+        s.add(ModuleStep.of("SetupEvents", () -> SetupEvents.install(app)));
+        for (ModuleStep o : own) s.add(o);
+        s.add(CommonSteps.lumenCore(app));
+        return s;
+    }
+
+    /** The vendor is often connected before the parts start (a restart of the app, the start before the unlock): their connect hooks run now, once. */
+    @Override public void started(App app) { HalController.get(app).runLateConnectHooks(); }
+
+    @Override public void bootHeard(Context c) { HalController.get(c).onBootCompleted(); }
+
+    @Override public void bootCompleted(Context c) {
+        // an unattended reset (0xF1, no wake source) powers off again
+        ModuleStep.run("boot-dark", () -> StandbyController.onBootCompleted(c));
+        ModuleStep.run("power-on source", () -> BootSourceMove.onBootCompleted(c));
+        AndroidBoot.run(c, "boot completed");
+        ModuleStep.run("audio", () -> Z9xAudioFixer.onBootCompleted(c));
+        ModuleStep.run("audio path", () -> AudioPathReporter.onBootCompleted(c));
+        ModuleStep.run("sound output", SoundOutput::onBootCompleted);
+        ModuleStep.run("AI sound", () -> AiSoundEngine.onBootCompleted(c));           // after the vendor restored its own
+        ModuleStep.run("SystemFixes", () -> SystemFixes.onBoot(c.getApplicationContext()));
+    }
+
+    /** A focus move stops, usually too late: the vendor ignores it once the display is off, and its own limits remain. */
+    @Override public void screenOff(Context c) {
+        ModuleStep.run("motor", () -> HalController.get(c).motor().stop());
+        ModuleStep.run("overlays", () -> OverlayHost.get(c).onScreenOff());
+        ModuleStep.run("PowerPolicy off", () -> PowerPolicy.onScreenOff(c.getApplicationContext()));
+        ModuleStep.run("CecPolicy off", CecPolicy::onScreenOff);
+        ModuleStep.run("AiSoundEngine off", AiSoundEngine::onScreenOff);
+        ModuleStep.run("VendorSoundWatch off", VendorSoundWatch::onScreenOff);
+    }
+
+    @Override public void screenOn(Context c) {
+        ModuleStep.run("PowerPolicy on", () -> PowerPolicy.onScreenOn(c.getApplicationContext()));
+        ModuleStep.run("CecPolicy on", CecPolicy::onScreenOn);
+        ModuleStep.run("AudioPathReporter on", AudioPathReporter::onScreenOn);
+        ModuleStep.run("AiSoundEngine on", AiSoundEngine::onScreenOn);
+        ModuleStep.run("VendorSoundWatch on", VendorSoundWatch::onScreenOn);
+        ModuleStep.run("InputWindow on", () -> InputWindow.get().onScreenOn());
+        ModuleStep.run("AiScenePolicy on", () -> AiScenePolicy.reassert("screen on"));
+    }
+
+    /** As the stock About page; a call that the vendor of this projector lacks (RS 20 v1.6.52: no machine time) sends nothing and has no row. */
+    @Override public UsageHours usageHours(Context app) {
+        Gmpf2Client g2 = HalController.get(app).client2();
+        return UsageHours.read(g2::machineMinutes, g2::lightUsageInfo, p -> Log.w(TAG, p));
     }
 
     /** HDMI 1 and 2 of these projectors, and what the family's stock player does as it starts. */
@@ -190,41 +249,47 @@ final class GmpfModules {
     }
 
     /**
-     * SCREEN_OFF: stop a running focus move (best effort; KNOWN LIMITATION: usually too late, the
-     * vendor ignores manualFocus(2) once the display is off, and POWER never reaches the app; the
-     * vendor limit checks remain the backstop), close panels at once, then
-     * PowerPolicy.onScreenOff. Main thread.
+     * The stock video format behaviour: on these families the Dolby logos of the stock HDMI player only; their stock system UI has
+     * no screen tip, and the Z9X and the HB no Dolby Vision (the RS 20 Dolby Vision start and screen page: not yet). Its own
+     * thread: the reads are Hal.readNow on the caller's thread.
      */
-    static void screenOff(Context c, HalController hal) {
-        try { if (hal != null) hal.motor().stop(); } catch (Throwable t) { Log.w(TAG, "screen off motor: " + t); }
-        try { OverlayHost.get(c).onScreenOff(); } catch (Throwable t) { Log.w(TAG, "screen off overlays: " + t); }
-        try { PowerPolicy.onScreenOff(c.getApplicationContext()); } catch (Throwable t) { Log.w(TAG, "PowerPolicy.onScreenOff: " + t); }
-        try { CecPolicy.onScreenOff(); } catch (Throwable t) { Log.w(TAG, "CecPolicy.onScreenOff: " + t); }
-        try { org.lumen.projector.audio.AiSoundEngine.onScreenOff(); } catch (Throwable t) { Log.w(TAG, "AiSoundEngine.onScreenOff: " + t); }
-        try { org.lumen.projector.audio.VendorSoundWatch.onScreenOff(); } catch (Throwable t) { Log.w(TAG, "VendorSoundWatch.onScreenOff: " + t); }
+    private static void videoFormat(Context app) {
+        Executor lane = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-video-format"));
+        VideoFormat.install(app, VideoFormatRules.Model.parse(null), lane, new VideoFormat.Hal() {
+            @Override public int hdrType() throws Exception { return Hal.readNow((g, g2) -> g.getHdrType()); }
+
+            @Override public int dolbyDefaultMode() { return 0; }
+
+            @Override public void setDolbyDefaultMode(int mode) { }
+
+            @Override public int audioOutput() throws Exception { return Hal.readNow((g, g2) -> g.getAudioOutputRaw()); }
+
+            @Override public int soundProcessType() throws Exception { return Hal.readNow((g, g2) -> g.getSoundProcessRaw()); }
+        });
+        TvEvents.add(VideoFormat::onTvEvent);
+    }
+
+    /** HAL thread. */
+    private static void audioEvents(GmpfClient g) {
+        if (!g.hasAudioListener()) return;
+        try {
+            g.setAudioListener(VendorAudioRelay::onAudioEvent);
+            Log.i(TAG, "vendor audio event callback registered");
+        } catch (Throwable t) {
+            Log.w(TAG, "vendor audio event callback: " + t);
+        }
     }
 
     /** What lumen-audio's SoundOutput asks of these families. */
-    private static org.lumen.audio.SoundOutput.Adapter sound(Context app) {
-        return new org.lumen.projector.panel.ProfileSound(app) {
-            @Override public void registerDevices(Context c, android.media.AudioDeviceCallback cb, android.os.Handler h) {
+    private static SoundOutput.Adapter sound(Context app) {
+        return new ProfileSound(app) {
+            @Override public void registerDevices(Context c, AudioDeviceCallback cb, Handler h) {
                 Family.registerAudioDevices(c, cb, h, "SoundOutput");
             }
 
-            @Override public org.lumen.audio.Jack jack() { return Family.hasJack() ? super.jack() : org.lumen.audio.Jack.NONE; }
+            @Override public Jack jack() { return Family.hasJack() ? super.jack() : Jack.NONE; }
 
-            @Override public boolean earcLinked() { return org.lumen.projector.cec.EarcLink.linked(); }
+            @Override public boolean earcLinked() { return EarcLink.linked(); }
         };
-    }
-
-    /** SCREEN_ON: PowerPolicy.onScreenOn and the modules that follow it. Main thread. */
-    static void screenOn(Context c) {
-        try { PowerPolicy.onScreenOn(c.getApplicationContext()); } catch (Throwable t) { Log.w(TAG, "PowerPolicy.onScreenOn: " + t); }
-        try { CecPolicy.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "CecPolicy.onScreenOn: " + t); }
-        try { AudioPathReporter.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "AudioPathReporter.onScreenOn: " + t); }
-        try { org.lumen.projector.audio.AiSoundEngine.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "AiSoundEngine.onScreenOn: " + t); }
-        try { org.lumen.projector.audio.VendorSoundWatch.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "VendorSoundWatch.onScreenOn: " + t); }
-        InputWindow.get().onScreenOn();
-        try { AiScenePolicy.reassert("screen on"); } catch (Throwable t) { Log.w(TAG, "AiScenePolicy: " + t); }
     }
 }

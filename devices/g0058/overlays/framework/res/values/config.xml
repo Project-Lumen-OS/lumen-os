@@ -96,6 +96,6 @@
          plugged headphone at boot, so on t10 AudioService routed every stream to headphone(8). With true,
          WiredAccessoryManager ignores the h2w switch and listens for input switch events
          (SW_HEADPHONE_INSERT), which this device does not have: no wired headset, music on the speaker.
-         t10 left the speaker's music index at 0; org.lumen.projector (Play6App) sets it to 8 once (test A3). -->
+         t10 left the speaker's music index at 0; org.lumen.projector (Play6Modules) sets it to 8 once (test A3). -->
     <bool name="config_useDevInputEventForAudioJack">true</bool>
 </resources>

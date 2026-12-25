@@ -270,7 +270,7 @@ public abstract class MenuTrace extends GmpfSession {
         }
         ContrastHold.install(app);
         ReflectionHelpers.setStaticField(GmpfBase.class, "sWrittenOpt", null);
-        menu = Family.menuFeatures(app);
+        menu = Family.menu().features(app);
         settled();
     }
 

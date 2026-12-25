@@ -173,7 +173,7 @@ final class Sequences {
     }
 
     /**
-     * At boot (App, BootReceiver): read 62 and make the property follow it (eyePropFix). Read only towards the vendor:
+     * At boot (EyeSwitch): read 62 and make the property follow it (eyePropFix). Read only towards the vendor:
      * 61 / 126 are never sent here, the property is the only write. Returns the 62 value.
      */
     static boolean eyePropFollow(Hal h, Props p, String prop) throws Exception {

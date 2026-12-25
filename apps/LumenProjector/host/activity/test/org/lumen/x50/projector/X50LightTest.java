@@ -11,7 +11,7 @@ import java.util.List;
  * rs30-power: the stock light sequences of the shared "Turn off screen" on the X50 family (LightSequences over a fake
  * LightHal: com.xgimi.shutdown PowerUtils.shutScreen -> 168(false, 1), 27(false) only when 168 says no, read 28;
  * services.jar kPPowerPress relight: read 28, 67 and 66(true) only when it reads false, 27(true)), and the Android
- * wiring of the remote power key (static checks of KeyReceiver, X50LampOff, App, Gmpf).
+ * wiring of the remote power key (static checks of X50LampOff and Gmpf).
  */
 public final class X50LightTest {
     private static final Check CHECK = new Check("X50LightTest");

@@ -13,16 +13,21 @@ import android.app.SearchManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.os.Looper;
 import android.provider.Settings;
 import android.view.KeyEvent;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.projector.ak.AkScreen;
 import org.lumen.projector.home.HomeSearch;
+import org.lumen.projector.power.PowerActions;
+import org.lumen.projector.voice.AssistantHost;
 import org.lumen.remote.keys.KeyBinds;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
@@ -30,6 +35,7 @@ import org.lumen.voice.Assistant;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowSystemProperties;
 import org.robolectric.util.ReflectionHelpers;
 
 /** The keys of the remotes on the MT9681 family, over an app, over the eye protection and while nobody can say what is in front. */
@@ -44,24 +50,43 @@ public final class KeyReceiverTest {
             KeyEvent.KEYCODE_MEDIA_STEP_BACKWARD, KeyEvent.KEYCODE_MEDIA_STEP_FORWARD, KeyEvent.KEYCODE_TV_NETWORK, KeyEvent.KEYCODE_TV_ZOOM_MODE,
             KeyEvent.KEYCODE_TV_TIMER_PROGRAMMING, KeyEvent.KEYCODE_TV_NUMBER_ENTRY, KeyEvent.KEYCODE_TV_TERRESTRIAL_ANALOG, KeyEvent.KEYCODE_TV_AUDIO_DESCRIPTION};
 
+    /** When the next press goes down: far from every one before, also those of another test. */
+    private static long sNext = 10_000;
+
     private final Application app = RuntimeEnvironment.getApplication();
     private final String own = app.getPackageName();
     private boolean asleep;
+    private long down;
 
     @Before public void aProjector() {
         Screen.ofX50();
-        ReflectionHelpers.setStaticField(KeyReceiver.class, "sLastLongAt", -KeyReceiver.LONG_ONCE_MS);
-        for (String done : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), done, 1);
-        Assistant.install(app, new X50VoiceHost());
+        setup(1);
+        Assistant.install(app, new AssistantHost(false));
     }
+
+    /** What a test left under way on the auto keystone screen or in a property is gone for the next one. */
+    @After public void nothingRuns() {
+        keystone(false);
+        ShadowSystemProperties.override("sys.lumen.dsu.state", "");
+        ShadowSystemProperties.override("ro.gsid.image_running", "");
+    }
+
+    private void setup(int done) {
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, done);
+    }
+
+    private static void keystone(boolean runs) { ReflectionHelpers.setStaticField(AkScreen.class, "sShown", runs); }
 
     private void screen(String... packages) { Screen.show(app, packages); }
 
     private List<String> started() { return Screen.started(app); }
 
+    /** One event of the press that went down last; a DOWN begins the next one. */
     private void event(int action, int code, long heldMs) {
+        if (action == KeyEvent.ACTION_DOWN) down = sNext += 60_000;
         new KeyReceiver().onReceive(app, new Intent(Intent.ACTION_GLOBAL_BUTTON).putExtra("EXTRA_BEGAN_FROM_NON_INTERACTIVE", asleep)
-                .putExtra(Intent.EXTRA_KEY_EVENT, new KeyEvent(1_000, 1_000 + heldMs, action, code, 0)));
+                .putExtra(Intent.EXTRA_KEY_EVENT, new KeyEvent(down, down + heldMs, action, code, 0)));
+        shadowOf(Looper.getMainLooper()).idle();
     }
 
     private void press(int code) {
@@ -80,9 +105,18 @@ public final class KeyReceiverTest {
     /** A remote that reports a held gear as a long press and once more as its own hold: the card must not close again. */
     @Test public void oneHoldOfTheGearIsOnePress() {
         screen(GUARD, HOME);
+        event(KeyEvent.ACTION_DOWN, GEAR, 0);
         event(KeyEvent.ACTION_UP, GEAR, 900);
-        event(KeyEvent.ACTION_UP, GEAR_HOLD, 0);
+        event(KeyEvent.ACTION_UP, GEAR_HOLD, 950);
         assertThat(started()).containsExactly("EyeCardActivity");
+    }
+
+    @Test public void aHeldGearOpensTheSettingsOfAndroidOnce() {
+        screen(HOME);
+        event(KeyEvent.ACTION_DOWN, GEAR, 0);
+        event(KeyEvent.ACTION_UP, GEAR, 900);
+        event(KeyEvent.ACTION_UP, GEAR_HOLD, 950);
+        assertThat(started()).containsExactly(Settings.ACTION_SETTINGS);
     }
 
     @Test public void noOtherKeyOpensAnythingOverTheCover() {
@@ -108,8 +142,10 @@ public final class KeyReceiverTest {
         screen(HOME);
         press(VOICE);
         press(APPS);
-        press(DREAM);
-        assertThat(started()).containsExactly(HomeSearch.ACTION_VOICE, Intent.ACTION_ALL_APPS, "Somnambulator");
+        assertThat(started()).containsExactly(HomeSearch.ACTION_VOICE, Intent.ACTION_ALL_APPS);
+        press(GEAR);
+        press(KeyEvent.KEYCODE_TV_NETWORK);
+        assertThat(started()).contains("PanelActivity");
     }
 
     /** The cover came up while somebody spoke: Lumen Home must hear that the key is up. */
@@ -166,5 +202,44 @@ public final class KeyReceiverTest {
         press(LOW_BATTERY);
         assertThat(started()).isEmpty();
         assertThat(KeyBinds.of(app).set(LOW_BATTERY, "org.example.film")).isFalse();
+    }
+
+    // ------------------------------------------------------------------ what every projector does since one receiver has the keys of all
+    /** The installer's screen is locked, but no key of the remote reaches it: a sleep in the middle of the write would leave no system. */
+    @Test public void whileLumenOsIsBeingInstalledNoKeyDoesAnything() {
+        screen(INSTALLER);
+        ShadowSystemProperties.override("ro.gsid.image_running", "1");
+        ShadowSystemProperties.override("sys.lumen.dsu.state", "installing");
+        PowerActions.install(app, new X50KeySleep());
+        for (int code : OTHERS) press(code);
+        press(GEAR);
+        press(GEAR_HOLD);
+        press(KeyEvent.KEYCODE_STB_POWER);
+        assertThat(started()).isEmpty();
+        assertThat(PowerActions.isBusy()).isFalse();
+        ShadowSystemProperties.override("sys.lumen.dsu.state", "done");
+        press(APPS);
+        assertThat(started()).containsExactly(Intent.ACTION_ALL_APPS);
+    }
+
+    /** The camera of the projector measures the pattern on the wall: a menu over it would bend the picture. */
+    @Test public void overThePatternOfAnAutoKeystoneNoKeyOpensAnything() {
+        screen(HOME);
+        keystone(true);
+        for (int code : OTHERS) press(code);
+        press(GEAR);
+        press(GEAR_HOLD);
+        assertThat(started()).isEmpty();
+        assertThat(FocusActivity.isOpen()).isFalse();
+        keystone(false);
+        press(APPS);
+        assertThat(started()).containsExactly(Intent.ACTION_ALL_APPS);
+    }
+
+    @Test public void noAppOpensOverTheFirstSetup() {
+        screen("org.lumen.setup");
+        setup(0);
+        for (int code : new int[] {KeyEvent.KEYCODE_TV_INPUT, VOICE, APPS, DREAM, GEAR_HOLD, KeyEvent.KEYCODE_TV_TERRESTRIAL_ANALOG}) press(code);
+        assertThat(started()).isEmpty();
     }
 }

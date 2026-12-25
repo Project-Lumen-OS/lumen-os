@@ -42,7 +42,7 @@ public final class BtAudio implements VendorAudio {
 
     private BtAudio() {}
 
-    /** Play6App: the shared path switch and levels with this vendor, SCREEN_ON checks the path again. No HAL call here. */
+    /** Play6Modules: the shared path switch and levels with this vendor, SCREEN_ON checks the path again. No HAL call here. */
     public static void install(Context ctx) {
         PathSwitch.install(ctx, VENDOR);
         try {

@@ -1097,7 +1097,7 @@ public final class X50GameTest {
                         && code(io).contains("@Override public Boolean vrrTopSpeed() { return run.vrrTopSpeed(); }"));
         ok("vrr rule: GameBridge reads the boot model's feature.xml key, absent = false, unreadable = null",
                 code(bridge).contains("static final String VRR_TOP_SPEED = \"support_vrr_only_at_top_speed\";")
-                        && code(bridge).contains("String xml = RealCinema.featureXml(App.bootModel());")
+                        && code(bridge).contains("String xml = RealCinema.featureXml(Unit.model());")
                         && code(bridge).contains("return xml == null ? null : SwitchBlank.featureOn(xml, VRR_TOP_SPEED, false);"));
 
         // the 12 game Calls, each with its exact range, each used once

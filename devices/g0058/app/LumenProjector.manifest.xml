@@ -8,14 +8,13 @@
   trusts; `./gradlew apps`), no sharedUserId. versionCode 600000 + N is a readable marker only,
   never a guard (t12 = 600012).
 
-  Process start: org.lumen.play6.App (persistent + directBootAware, the process starts at systemReady)
-  runs the stock boot handshake first (BootHandshake.java, unchanged, check K), then
-  org.lumen.projector.Play6App, which only posts work and starts the Lumen modules after the start gate.
-  Without the handshake the vendor process gmpf_main turns the projector off a few seconds after the
-  XGIMI logo (test build t1, 2026-10-12).
-  Direct boot (plan 2.2 step 7): only the application and org.lumen.play6.BootReceiver are direct-boot
-  aware; every other component says android:directBootAware="false" explicitly, so the shared receivers,
-  providers and activities never run before the user unlocked.
+  Process start: org.lumen.projector.App (persistent + directBootAware, the process starts at systemReady) runs the
+  stock boot handshake first (Play6Modules.vendorStart: BootHandshake.java, unchanged) and starts the Lumen modules
+  behind the start gate of Play6Modules. Without the handshake the vendor process gmpf_main turns the projector off a
+  few seconds after the XGIMI logo (test build t1, 2026-10-12).
+  Direct boot: only the application and its BootReceiver are direct-boot aware; every other component says
+  android:directBootAware="false" explicitly, so the shared receivers, providers and activities never run before the
+  user unlocked.
 
   Components: the contract of plan 2.3 as far as its classes exist. Not declared on the Play 6:
   OTA_STATE receiver (no updater; the permission is still defined), the lamp-only standby
@@ -115,7 +114,7 @@
          as stock com.xgimi.doubanfm, which declares RECORD_AUDIO for it; granted to ourselves at first use
          (ambient/AmbientLight.grantRecordAudio). No AudioRecord is ever opened. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- AudioManager.getDevicesForAttributes (Play6App's one-time speaker volume): QUERY_AUDIO_STATE =
+    <!-- AudioManager.getDevicesForAttributes (Play6Modules, the one-time speaker volume): QUERY_AUDIO_STATE =
          signature|role. -->
     <uses-permission android:name="android.permission.QUERY_AUDIO_STATE" />
     <!-- Lumen 1.0.6, Sound > Sound output (lumen-audio SoundOutput): AudioManager.setPreferredDeviceForStrategy and
@@ -141,7 +140,7 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />
 
-    <!-- Settings.Global device_name (Play6App, once), Settings.System, stale uid network policies. -->
+    <!-- Settings.Global device_name (Play6Modules, once), Settings.System, stale uid network policies. -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <!-- Remote buttons: a key given a projector action presses that action's key (apps/core/lumen-remote KeyActions) -->
     <uses-permission android:name="android.permission.INJECT_EVENTS" />
@@ -205,7 +204,7 @@
     <uses-permission android:name="android.permission.OVERRIDE_WIFI_CONFIG" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <application
-        android:name="org.lumen.play6.App"
+        android:name=".App"
         android:label="@string/app_name"
         android:persistent="true"
         android:directBootAware="true"
@@ -213,10 +212,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Z9x.Settings">
 
-        <!-- Backup start of the handshake if the process was not started as persistent (App.onCreate
-             does the same). The only component that runs before unlock. -->
+        <!-- Backup start of the handshake if the process was not started as persistent (the application does the
+             same). The only component that runs before unlock. -->
         <receiver
-            android:name="org.lumen.play6.BootReceiver"
+            android:name=".BootReceiver"
             android:exported="false"
             android:directBootAware="true">
             <intent-filter>

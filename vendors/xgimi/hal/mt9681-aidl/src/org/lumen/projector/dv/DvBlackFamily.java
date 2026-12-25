@@ -31,7 +31,7 @@ public final class DvBlackFamily {
     static final String STALE = "dv_black_stale";
     private static DvBlackCap sCap;
 
-    /** What the family's HAL side gives (its App wires it). */
+    /** What the family's HAL side gives (Mt9681Modules wires it). */
     public interface Vendor {
         /** The model's menu has the DV screen page (the vendor's DV target with a screen size). */
         boolean screenPage();
@@ -45,7 +45,7 @@ public final class DvBlackFamily {
 
     private DvBlackFamily() {}
 
-    /** App.onCreate, after EarcPcm.install: the capability on its own thread once the bridge answered. */
+    /** Process start, after EarcPcm.install: the capability on its own thread once the bridge answered. */
     public static synchronized void install(Context ctx, Vendor v) {
         if (sCap != null || !EdidBridge.present() || !v.screenPage()) return;
         HandlerThread t = new HandlerThread("lumen-dv-black");

@@ -10,7 +10,7 @@ import android.util.Log;
 
 import org.lumen.hdmiports.GameDevices;
 import org.lumen.projector.Family;
-import org.lumen.projector.Play6App;
+import org.lumen.projector.Play6Modules;
 import org.lumen.projector.R;
 import org.lumen.projector.hal.GameModeType;
 import org.lumen.projector.hal.Play6Gmpf2;
@@ -53,7 +53,7 @@ import java.util.List;
  */
 public final class GameMode {
     private static final String TAG = "LumenGame";
-    /** Device-protected flag (Play6App.PREFS) of the builds before the shared move: the HDMI type went to Auto once (t15). */
+    /** Device-protected flag (Play6Modules.PREFS) of the builds before the shared move: the HDMI type went to Auto once (t15). */
     private static final String K_AUTO_DEFAULT = "game_auto_default";
     /** The Play 6's one HDMI input (696 SOURCE_HDMI1) in the shared move's per input flag. */
     private static final int HDMI = 1;
@@ -207,7 +207,7 @@ public final class GameMode {
      */
     private static GameTypeAuto.Store typeStore(Context app) {
         GameTypePrefs s = new GameTypePrefs(app);
-        if (!s.done(HDMI) && Play6App.prefs(app).getBoolean(K_AUTO_DEFAULT, false)) s.save(HDMI, true, 0);
+        if (!s.done(HDMI) && Play6Modules.prefs(app).getBoolean(K_AUTO_DEFAULT, false)) s.save(HDMI, true, 0);
         return s;
     }
 

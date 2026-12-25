@@ -51,6 +51,9 @@ public interface SleepPath {
     /** A press of the power key while a curtain is still up after a wake: it is lifted, and the press does no more. The reason, null without one. */
     default String uncover() { return null; }
 
+    /** A curtain is over the picture now. */
+    default boolean covered() { return false; }
+
     /** Why no power menu may show or act now (a curtain is up), null when it may. */
     default String blocked() { return null; }
 
