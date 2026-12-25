@@ -30,6 +30,8 @@ class TestProjector implements ProjectorFeatures {
     boolean ready = true;
     int reads, input = 1;
     Note refusal, sectionRefusal;
+    /** The rows that it keeps closed now. */
+    final Set<FeatureId> closed = EnumSet.noneOf(FeatureId.class);
     /** What else it says with every answer: rows it hides or closes, names of its own. */
     Consumer<MenuState.Builder> extra = b -> { };
     /** It takes no value, and says so. */
@@ -57,6 +59,7 @@ class TestProjector implements ProjectorFeatures {
     }
     @Override public void readInput(Consumer<Integer> cb) { cb.accept(input); }
     @Override public Note blocked(FeatureId f, String value, MenuState now) { return refusal; }
+    @Override public Note locked(FeatureId f, MenuState now) { return closed.contains(f) ? Note.of("lumen_m_toast_failed") : null; }
     @Override public Note blockedPage(String section, MenuState now) { return sectionRefusal; }
     @Override public void set(FeatureId f, String value, Consumer<Result> cb) {
         sent.add(f + "=" + value);
@@ -72,8 +75,12 @@ class TestProjector implements ProjectorFeatures {
 
     /** The same with the model's own order of its pages in {@code sections}, the inside of that object. */
     static void profile(Context app, String features, String sections) throws Exception {
-        String profile = "{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {" + features
-                + "}, \"sections\": {" + sections + "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";
+        install(app, "{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {" + features
+                + "}, \"sections\": {" + sections + "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}");
+    }
+
+    /** Makes {@code profile} the menu.json of the app. */
+    static void install(Context app, String profile) throws Exception {
         File assets = File.createTempFile("profile", ".zip", app.getCacheDir());     // the last one added is the one read
         try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(assets))) {
             z.putNextEntry(new ZipEntry("assets/" + MenuController.PROFILE_ASSET));
