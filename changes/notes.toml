@@ -574,6 +574,30 @@ ru = "Профессиональные настройки изображения
 short = ["Professional picture settings over the picture and as tiles.", "Профнастройки изображения поверх картинки и плитками."]
 
 [[note]]
+id = "game-style-rows"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura z9x rs20 t10 hb"
+from = "game-style-rows-1226.md"
+en = "The picture settings show what the picture style of the game menu has set, and the style stays after Home and back and after game mode was off. A value that you change on top of it stays too."
+ru = "Настройки изображения показывают то, что задал стиль картинки из игрового меню, и стиль остаётся после выхода на главный экран и после выключения игрового режима. Значение, которое вы поменяли поверх него, тоже сохраняется."
+
+[[note]]
+id = "game-style-contrast"
+day = "2026-12-26"
+for = "z9x rs20 t10 hb"
+from = "game-style-rows-1226.md"
+en = "A picture style of the game menu no longer switches dynamic contrast on by itself, and a game on HDMI closes no picture setting on Home and in apps."
+ru = "Стиль картинки из игрового меню больше не включает динамический контраст сам, а игра на HDMI не закрывает настройки изображения на главном экране и в приложениях."
+
+[[note]]
+id = "picture-resets"
+day = "2026-12-26"
+for = "z9x rs20 t10 hb"
+from = "picture-resets-1226.md"
+en = "A reset of picture settings no longer switches dynamic black off when it is about something else, and during a game it shows at once."
+ru = "Сброс настроек изображения больше не выключает динамический чёрный, если сбрасывали не его, а во время игры виден сразу."
+
+[[note]]
 id = "professional-in-game"
 day = "2026-12-26"
 for = "hb"

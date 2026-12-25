@@ -14,6 +14,7 @@
 //                    GamePrefsTest (there too): the settings for consoles as an older version left them
 //                    AidlGameTest (gmpf/test/robolectric GameDoorsTrace): a speed of the game mode from the projector menu and the game menu
 //                    AidlRelinkTest (gmpf/test/robolectric RelinkTrace, lumen-hdmi/test/relink): every HDMI input keeps the HDMI mode of its user
+//                    AidlPictureTraceTest (gmpf/test/robolectric PictureTrace): the resets and the styles of the game picture on every model
 //                    AidlPictureTest: the names and the values of the picture modes and colour temperatures
 //                    AidlGuardTest (gmpf/test/vendor SetterGuard): what a setter sends for every number, and nothing for a feature that is off
 //                    AidlEyeTest (gmpf/test/robolectric EyeEvenings): somebody in front of the lens, with both kinds of detectors

@@ -27,7 +27,9 @@
 //                    game (parts game-mode, game-items): the rules of the game mode against vendors that record their calls; GameWritesTest: what each
 //                    family is sent for a speed and for the items of the game menu, and that the light never waits for it;
 //                    GameHoldTest: evenings with a console, a player, two inputs and a process that dies; GameSessionTest: when the
-//                    game mode of each kind of projector starts and ends by itself; GameKeepTest: what it gets back after a start
+//                    game mode of each kind of projector starts and ends by itself; GameKeepTest: what it gets back after a start;
+//                    GameStylesTest: the picture settings under a style of the game menu; PictureResetsTest: what a reset leaves behind, in a game
+//                    and outside of one, on each family
 //                    picture: the picture modes of every model against its finished menu; panel: the menu rules of the three
 //                    gmpf families (HidlStock and AidlStock on GmpfRules, GmpfTables, Play6MenuGates); audio: the rules of the sound settings
 //   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn; X50FormatMarkTest: on the vendor's
@@ -35,6 +37,8 @@
 //                    EyeKeysTest: the keys while the eye protection window is up; LevelLoanTest: the light level that a page of
 //                    the Play 6 borrows
 //                    GameMenuIoTest: the values of the game menu on their way to the vendor and back; X50GameMenuTest: its VRR rule
+//                    X50GameStyleTest: a style of the game menu and a reset in a game on every model of the MT9681 family;
+//                    StyleTableTest: the styles in a picture database like the vendor's
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
 //                    KeyOrderTest: which key does what on every projector, and what may stop it first; AppTest: the one process of every
 //                    projector app, from its start to the display and the language; InstallGuardTest: when the final install writes; dsuinstall/InstallWordTest: the word of

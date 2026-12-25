@@ -19,5 +19,8 @@ The user's option Same contrast and DBLE everywhere (`picture.keep_contrast`, of
   Vision, HLG and the picture modes where stock refuses a setting are left to the vendor. Tested by
   `PictureHoldTest`.
 
+And `StyleTable`: what each style of the game picture puts on the screen, read from the unit's own picture database (`xgimiconfig/<model>/pq/xgimipq.db`),
+so that the picture settings can show it (`GameStyles` in `apps/LumenProjector/parts/game-items`). Tested by `StyleTableTest` of the projector app.
+
 Tests: `./gradlew :lumen-aipq:check`, mutants: `./gradlew :lumen-aipq:pitCheck`. The light rules over the captured frames (Turn off light on black
 frames, Dynamic laser) are in `apps/core/lumen-light-rules`: `./gradlew :lumen-light-rules:check`.

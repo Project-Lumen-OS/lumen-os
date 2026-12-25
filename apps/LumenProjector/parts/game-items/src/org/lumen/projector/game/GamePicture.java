@@ -141,12 +141,12 @@ public final class GamePicture {
     /*
      * The game picture has two layers on the lines whose vendor keeps user values of picture 4 (the MT9681 lines, the
      * gmpf AIDL line): the values of picture 4 the picture settings page writes and reads, and the game picture style
-     * of the game menu (setGamePictureMode, TITAN Noir Max beta25 log): the style writes its own table (sharpness,
-     * saturation, colour temperature, white balance) to the hardware over those values and leaves them stored, so the
-     * page still shows them. Stock never meets the two: its page refuses every row in game mode. Lumen opens the page
-     * there, so a value the user wrote in the game picture was undone at the next style send (Lumen's re-send after a
-     * game mode start, a stable signal, an HDR type change; stock afterGameModeApi after a speed change). Rule: the last
-     * thing the user did leads. A value of the page written in game mode makes the user's own values lead on that HDMI
+     * of the game menu (setGamePictureMode, TITAN Noir Max beta25 log), which writes its own table (sharpness,
+     * saturation, colour temperature, white balance) to the hardware over those values. Stock never meets the two: its
+     * page refuses every row in game mode. Lumen opens the page there, so it writes the table of a style that it sends into
+     * the kept values too ({@link GameStyles}). And a value the user wrote in the game picture was undone at the next style
+     * send (Lumen's re-send after a game mode start, a stable signal, an HDR type change; stock afterGameModeApi after a
+     * speed change). Rule: the last thing the user did leads. A value of the page written in game mode makes the user's own values lead on that HDMI
      * input and signal kind (the style is not sent over them); a style picked in the game menu, or a reset of the picture
      * mode, gives the lead back to the style. Nothing stored = the style leads, as before.
      */

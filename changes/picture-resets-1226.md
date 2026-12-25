@@ -1,0 +1,4 @@
+- Z9X, RS 20 and T10: the reset of the basic picture settings no longer switches dynamic black off. Z9X HB: neither do the resets of the 2-point and the 11-point white balance and of the colour correction. XGIMI's firmware switches it off with every reset, whatever it is for; X50, TITAN, RS30, MIRA and AURA had the correction since 16 December.
+- Z9X, RS 20, T10 and Z9X HB: a reset of picture settings during a game shows at once. Before, the firmware stored the defaults and kept the old picture.
+- Every projector with a game mode: after a reset during a game the sliders and the white balance are those of the game picture style that is chosen.
+- Checked by tests, not yet on a projector.
