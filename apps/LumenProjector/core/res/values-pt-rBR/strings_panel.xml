@@ -20,7 +20,6 @@
     <string name="panel_eye_off_msg">Desativar a proteção ocular? A luz não vai mais diminuir quando alguém estiver na frente da lente.</string>
     <string name="eye_notice_where">Para alterar: Configurações rápidas &gt; Proteção ocular</string>
     <string name="eye_notice_exit">Proteção ocular: luz restaurada</string>
-    <string name="eye_mask_desc">Há alguém na frente da lente, por isso a imagem está oculta. Ela volta quando você se afastar.</string>
     <string name="eye_mask_hint">Voltar ou OK: mostrar a imagem · Segure a tecla de engrenagem: desativar a proteção ocular</string>
     <string name="eye_off_done">Proteção ocular desativada</string>
     <string name="eye_bright_reduced">Distância de projeção curta: brilho reduzido automaticamente</string>

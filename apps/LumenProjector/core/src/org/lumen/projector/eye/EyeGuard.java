@@ -6,20 +6,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.graphics.drawable.GradientDrawable;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
-import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
+import org.lumen.eye.EyeMaskView;
 import org.lumen.menu.GearPress;
 import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
@@ -28,8 +23,6 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
-import org.lumen.ui.Inter;
-import org.lumen.ui.theme.Theme;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -260,7 +253,7 @@ public final class EyeGuard {
     private static void show(int mode) {
         if (sMode == mode) return;
         if (sMode != MODE_NONE) hide("replaced");
-        View v = mode == MODE_MASK ? new MaskView(sApp) : new KeyLayer(sApp);
+        View v = mode == MODE_MASK ? new Mask(sApp) : new KeyLayer(sApp);
         WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();
         lp.setTitle(mode == MODE_MASK ? Family.TAG_PREFIX + "EyeMask" : Family.TAG_PREFIX + "EyeLayer");
         OverlayHost host = OverlayHost.get(sApp);
@@ -404,73 +397,17 @@ public final class EyeGuard {
         return true;
     }
 
-    /**
-     * Opaque black card in the stock HDNativeUI_MultTof layout (1920x1080 design px, scaled by
-     * width/1920): #242424 disc of 128 px centred at y=459 with our vector eye, title #B3B3B3
-     * 40 px, text #999999 30 px, hint #808080 28 px about 56 px above the bottom. Localized text.
-     */
-    private static final class MaskView extends FrameLayout {
+    /** 500: the eye protection window of Lumen OS (lumen-eye) with the keys that give the picture back. */
+    private static final class Mask extends FrameLayout {
         private final int[] down = new int[1];
 
-        MaskView(Context c) {
+        Mask(Context c) {
             super(c);
-            setBackgroundColor(Theme.Color.BLACK);
             setFocusable(true);
             setFocusableInTouchMode(true);
             setDefaultFocusHighlightEnabled(false);
-            float s = org.lumen.projector.ui.Theme.scale(c);   // width / 1920 at any interface resolution
-
-            LinearLayout col = new LinearLayout(c);
-            col.setOrientation(LinearLayout.VERTICAL);
-            col.setGravity(Gravity.CENTER_HORIZONTAL);
-
-            FrameLayout disc = new FrameLayout(c);
-            GradientDrawable circle = new GradientDrawable();
-            circle.setShape(GradientDrawable.OVAL);
-            circle.setColor(Theme.Color.EYE_MASK_DISC);
-            disc.setBackground(circle);
-            ImageView eye = new ImageView(c);
-            eye.setImageResource(R.drawable.ic_eye_mask);
-            eye.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            int icon = Math.round(64 * s);
-            disc.addView(eye, new FrameLayout.LayoutParams(icon, icon, Gravity.CENTER));
-            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(Math.round(128 * s), Math.round(128 * s));
-            dlp.gravity = Gravity.CENTER_HORIZONTAL;
-            col.addView(disc, dlp);
-
-            int maxW = Math.round(1400 * s);
-            col.addView(text(c, R.string.eye_mask_title, Theme.Color.EYE_MASK_TITLE, Theme.Text.EYE_MASK.size * s, true,
-                    Math.round(Theme.Space.ITEM_GAP_EYE_MASK_MASK_A * s), maxW));
-            col.addView(text(c, R.string.eye_mask_desc, Theme.Color.EYE_MASK_TEXT, Theme.Text.EYE_MASK_TEXT.size * s, false,
-                    Math.round(Theme.Space.ITEM_GAP_EYE_MASK_MASK * s), maxW));
-            FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT,
-                    LayoutParams.WRAP_CONTENT, Gravity.CENTER);
-            clp.bottomMargin = Math.round(Theme.Space.ROW_GAP_EYE_MASK * s);        // disc centre near y=459 like stock
-            addView(col, clp);
-
-            TextView hint = text(c, R.string.eye_mask_hint, Theme.Color.EYE_MASK_HINT, Theme.Text.EYE_MASK_HINT.size * s, false, 0,
-                    Math.round(1600 * s));
-            FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT,
-                    LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-            hp.bottomMargin = Math.round(Theme.Space.TEXT_GAP_EYE_MASK * s);
-            addView(hint, hp);
-        }
-
-        private static TextView text(Context c, int res, int color, float px, boolean bold, int top, int maxW) {
-            TextView t = new TextView(c);
-            t.setText(res);
-            t.setTextColor(color);
-            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px);
-            t.setGravity(Gravity.CENTER);
-            t.setMaxWidth(maxW);
-            t.setMaxLines(3);
-            if (bold) t.setTypeface(Inter.of(c, Theme.Text.EYE_MASK.weight, px / org.lumen.ui.theme.Ui.scale(c)));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = top;
-            lp.gravity = Gravity.CENTER_HORIZONTAL;
-            t.setLayoutParams(lp);
-            return t;
+            addView(new EyeMaskView(c, c.getText(R.string.eye_mask_title), c.getText(R.string.lumen_eye_person),
+                    c.getText(R.string.eye_mask_hint)));
         }
 
         @Override public boolean dispatchKeyEvent(KeyEvent e) {

@@ -20,7 +20,6 @@
     <string name="panel_eye_off_msg">Augenschutz ausschalten? Das Licht wird dann nicht mehr gedimmt, wenn sich jemand vor dem Objektiv befindet.</string>
     <string name="eye_notice_where">Ändern: Schnelleinstellungen &gt; Augenschutz</string>
     <string name="eye_notice_exit">Augenschutz: Licht wieder an</string>
-    <string name="eye_mask_desc">Vor dem Objektiv befindet sich jemand, daher ist das Bild ausgeblendet. Es kehrt zurück, sobald der Bereich frei ist.</string>
     <string name="eye_mask_hint">Zurück oder OK: Bild anzeigen · Zahnradtaste halten: Augenschutz ausschalten</string>
     <string name="eye_off_done">Augenschutz ist aus</string>
     <string name="eye_bright_reduced">Kurzer Projektionsabstand: Helligkeit automatisch verringert</string>

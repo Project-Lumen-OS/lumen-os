@@ -20,7 +20,6 @@
     <string name="panel_eye_off_msg">Выключить защиту глаз? Свет больше не будет приглушаться, когда перед объективом кто-то есть.</string>
     <string name="eye_notice_where">Изменить: Быстрые настройки &gt; Защита глаз</string>
     <string name="eye_notice_exit">Защита глаз: свет снова включён</string>
-    <string name="eye_mask_desc">Перед объективом кто-то есть, поэтому изображение скрыто. Оно вернётся, когда вы отойдёте.</string>
     <string name="eye_mask_hint">Назад или OK: показать изображение · Удерживайте кнопку-шестерёнку: выключить защиту глаз</string>
     <string name="eye_off_done">Защита глаз выключена</string>
     <string name="eye_bright_reduced">Короткое расстояние проекции: яркость снижена автоматически</string>

@@ -20,7 +20,6 @@
     <string name="panel_eye_off_msg">目の保護をオフにしますか？レンズの前に人がいても光は弱まらなくなります。</string>
     <string name="eye_notice_where">変更：クイック設定 &gt; 目の保護</string>
     <string name="eye_notice_exit">目の保護：明るさを戻しました</string>
-    <string name="eye_mask_desc">レンズの前に人がいるため、映像を非表示にしています。離れると映像が戻ります。</string>
     <string name="eye_mask_hint">戻るまたは OK：映像を表示 · 歯車キーを長押し：目の保護をオフ</string>
     <string name="eye_off_done">目の保護をオフにしました</string>
     <string name="eye_bright_reduced">投写距離が短いため、明るさを自動的に下げました</string>

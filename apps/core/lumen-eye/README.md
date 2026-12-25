@@ -1,0 +1,18 @@
+# lumen-eye
+
+What Lumen OS shows while eye protection hides the picture, the same on every model where Lumen draws it: a black screen, a
+disc with an eye, a title, one text and, where keys do something, a hint at the bottom (`org.lumen.eye.EyeMaskView`). The
+layout is the stock card of the multi-point sensor, in the design px of a 1920 wide screen, so it is the same on 1080p and 4K.
+
+The view only shows. It takes no key, knows no vendor call and no model. Who puts it on the screen, and when it goes, is:
+
+| app | models | window | hint |
+|---|---|---|---|
+| LumenProjector `eye/EyeGuard` | Z9X, HB, Play 6, RS 20, T10 | overlay, on the vendor's event 500 until 601 | Back or OK, gear |
+| LumenEyeGuard `PersonActivity` | RS30 line | translucent activity, while `sys.lumen.eyecard` is 1 | none: only the vendor gives the light back |
+| LumenEyeGuard `CoverActivity` | X50, TITAN, RS30 line, MIRA, AURA | opaque activity, while protection should run and does not | none |
+
+`res/values*/lumen_eye_strings.xml` has the text for somebody in front of the lens. The other texts belong to the apps. A text
+is never cut: the reasons of LumenEyeGuard are longer than that one.
+
+Use: `module lumen-eye` in the recipe. Tests: `./gradlew :lumen-eye:check` (the window in every language on both screens).

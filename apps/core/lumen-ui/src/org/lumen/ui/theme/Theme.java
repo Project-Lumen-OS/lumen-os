@@ -146,6 +146,8 @@ public final class Theme {
         @ThemeColor public static final int SKY_LINE = 0x66F4EFE6;
         /** The stock eye protection mask (HDNativeUI_MultTof): the disc behind the eye. */
         @ThemeColor public static final int EYE_MASK_DISC = 0xFF242424;
+        /** The stock eye protection mask: the eye on the disc. */
+        @ThemeColor public static final int EYE_MASK_EYE = 0xFF929292;
         /** The stock eye protection mask: its title. */
         @ThemeColor public static final int EYE_MASK_TITLE = 0xFFB3B3B3;
         /** The stock eye protection mask: its text. */
@@ -1277,11 +1279,6 @@ public final class Theme {
          */
         public static final TextStyle LABEL_X50_TAB = new TextStyle(Type.T40, Weight.BOLD);
         /**
-         * Variant of TITLE: CoverActivity (the system face (sans-serif-medium)); kept at today's size: its role is 30
-         * % or more away (open question) (44 px, medium 500)
-         */
-        public static final TextStyle TITLE_EYE_COVER = new TextStyle(Type.T44, Weight.MEDIUM);
-        /**
          * Variant of TITLE: NoticeActivity (the system face (sans-serif-medium)); kept at today's size: its role is
          * 30 % or more away (open question) (40 px, medium 500)
          */
@@ -1407,9 +1404,9 @@ public final class Theme {
          * (34 px, semibold 600, tracking -0.6 px)
          */
         public static final TextStyle VALUE_HOME_CLOCK = new TextStyle(Type.T34, Weight.SEMIBOLD, 0f, -0.6f / 34f);
-        /** Variant of EYE_MASK: EyeGuard:451 (the system face) (28 px, regular 400) */
+        /** Variant of EYE_MASK: EyeMaskView (the system face) (28 px, regular 400) */
         public static final TextStyle EYE_MASK_HINT = new TextStyle(Type.T28, Weight.REGULAR);
-        /** Variant of EYE_MASK: EyeGuard:444 (the system face) (30 px, regular 400) */
+        /** Variant of EYE_MASK: EyeMaskView (the system face) (30 px, regular 400) */
         public static final TextStyle EYE_MASK_TEXT = new TextStyle(Type.T30, Weight.REGULAR);
         /** Variant of FIT_GUIDE: CurtainAlignOverlay:132 (26 px, regular 400) */
         public static final TextStyle FIT_GUIDE_HINT = new TextStyle(Type.T26, Weight.REGULAR);
@@ -1632,7 +1629,7 @@ public final class Theme {
         @ThemeDimen public static final int MENU_ROW_STRIP = 34;
         /** Variant of MENU_TILE: GmView:653. */
         @ThemeDimen public static final int MENU_TILE_GAME = 26;
-        /** Variant of PANEL: CoverActivity:64, NoticeActivity:51. */
+        /** Variant of PANEL: NoticeActivity. */
         @ThemeDimen public static final int PANEL_EYE = 32;
         /** Variant of PANEL: ContextPanel:56. */
         @ThemeDimen public static final int PANEL_HOME = 32;
@@ -1933,8 +1930,6 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_H_CAST_CARD = 36;
         /** Variant of CARD_PAD_H: PromptOverlay:187. */
         @ThemeDimen public static final int CARD_PAD_H_CAST_CARD_A = 44;
-        /** Variant of CARD_PAD_H: CoverActivity:62. */
-        @ThemeDimen public static final int CARD_PAD_H_EYE = 64;
         /** Variant of CARD_PAD_H: Sheet:93. */
         @ThemeDimen public static final int CARD_PAD_H_FILES_A = 20;
         /** Variant of CARD_PAD_H: Prompt:131. */
@@ -1987,8 +1982,6 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_V_AIRPLAY_OVERLAYS = 8;
         /** Variant of CARD_PAD_V: CastActivity:376. */
         @ThemeDimen public static final int CARD_PAD_V_CAST = 28;
-        /** Variant of CARD_PAD_V: CoverActivity:63. */
-        @ThemeDimen public static final int CARD_PAD_V_EYE = 56;
         /** Variant of CARD_PAD_V: FilesActivity:441. */
         @ThemeDimen public static final int CARD_PAD_V_FILES_CARD = 12;
         /** Variant of CARD_PAD_V: FilesActivity:441. */
@@ -2165,9 +2158,9 @@ public final class Theme {
         @ThemeDimen public static final int ITEM_GAP_CAST_ASK = 24;
         /** Variant of ITEM_GAP: CastActivity:325. */
         @ThemeDimen public static final int ITEM_GAP_CAST_START = 64;
-        /** Variant of ITEM_GAP: EyeGuard:445. */
+        /** Variant of ITEM_GAP: EyeMaskView. */
         @ThemeDimen public static final int ITEM_GAP_EYE_MASK_MASK = 24;
-        /** Variant of ITEM_GAP: EyeGuard:443. */
+        /** Variant of ITEM_GAP: EyeMaskView. */
         @ThemeDimen public static final int ITEM_GAP_EYE_MASK_MASK_A = 60;
         /** Variant of ITEM_GAP: FilesActivity:854. */
         @ThemeDimen public static final int ITEM_GAP_FILES = 14;
@@ -2507,7 +2500,7 @@ public final class Theme {
         @ThemeDimen public static final int PAGE_PAD_V_X50_PAGE = 48;
         /** Variant of ROW_GAP: CastActivity:399. */
         @ThemeDimen public static final int ROW_GAP_CAST = 24;
-        /** Variant of ROW_GAP: EyeGuard:448. */
+        /** Variant of ROW_GAP: EyeMaskView. */
         @ThemeDimen public static final int ROW_GAP_EYE_MASK = 60;
         /** Variant of ROW_GAP: FilesActivity:302. */
         @ThemeDimen public static final int ROW_GAP_FILES = 16;
@@ -2733,9 +2726,9 @@ public final class Theme {
         @ThemeDimen public static final int TEXT_GAP_DREAM_AMPM_GAP = 18;
         /** Variant of TEXT_GAP: ClockView:52. */
         @ThemeDimen public static final int TEXT_GAP_DREAM_DATE_GAP = 44;
-        /** Variant of TEXT_GAP: CoverActivity:79, NoticeActivity:67. */
+        /** Variant of TEXT_GAP: NoticeActivity. */
         @ThemeDimen public static final int TEXT_GAP_EYE = 24;
-        /** Variant of TEXT_GAP: EyeGuard:455. */
+        /** Variant of TEXT_GAP: EyeMaskView. */
         @ThemeDimen public static final int TEXT_GAP_EYE_MASK = 56;
         /** Variant of TEXT_GAP: FilesActivity:453,715. */
         @ThemeDimen public static final int TEXT_GAP_FILES_CARD = 6;

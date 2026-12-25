@@ -61,7 +61,6 @@ src/org/lumen/projector/voice/VoiceKeyActivity.java
 src/org/lumen/projector/voice/VoiceSettings.java
 res/drawable/brand_banner_projector.xml
 res/drawable/brand_icon_projector.xml
-res/drawable/ic_eye_mask.xml
 res/values-ar/strings.xml
 res/values-ar/strings_ak.xml
 res/values-ar/strings_display.xml

@@ -47,6 +47,8 @@ file      {device}/signal.tsv assets/lumen_signal/items.tsv
 module    lumen-sensors
 file      {device}/sensors.tsv assets/lumen_sensors/items.tsv
 module    lumen-ui
+# the eye protection window, the same as in LumenEyeGuard (apps/core/lumen-eye)
+module    lumen-eye
 # the one HDMI port state (org.lumen.tvinput PortState) for the menu HDMI page and the Source key
 module    lumen-hdmiports
 module    lumen-source

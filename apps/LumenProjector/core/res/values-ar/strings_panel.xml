@@ -20,7 +20,6 @@
     <string name="panel_eye_off_msg">هل تريد إيقاف حماية العين؟ لن يُخفَّض الضوء بعد الآن عند وجود شخص أمام العدسة.</string>
     <string name="eye_notice_where">للتغيير: الإعدادات السريعة &gt; حماية العين</string>
     <string name="eye_notice_exit">حماية العين: عاد الضوء</string>
-    <string name="eye_mask_desc">يوجد شخص أمام العدسة، لذلك أُخفيت الصورة. ستعود عندما تبتعد.</string>
     <string name="eye_mask_hint">رجوع أو OK: عرض الصورة · اضغط مطولًا على زر الترس: إيقاف حماية العين</string>
     <string name="eye_off_done">تم إيقاف حماية العين</string>
     <string name="eye_bright_reduced">مسافة الإسقاط قصيرة: خُفِّض السطوع تلقائيًا</string>

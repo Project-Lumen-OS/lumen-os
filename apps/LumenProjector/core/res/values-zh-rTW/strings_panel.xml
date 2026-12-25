@@ -20,7 +20,6 @@
     <string name="panel_eye_off_msg">要關閉人眼保護嗎？有人位於鏡頭前方時，光線將不再調暗。</string>
     <string name="eye_notice_where">變更：快速設定 &gt; 人眼保護</string>
     <string name="eye_notice_exit">人眼保護：已恢復亮度</string>
-    <string name="eye_mask_desc">鏡頭前有人，畫面已隱藏。離開後畫面會自動恢復。</string>
     <string name="eye_mask_hint">返回或 OK：顯示畫面 · 長按齒輪鍵：關閉人眼保護</string>
     <string name="eye_off_done">人眼保護已關閉</string>
     <string name="eye_bright_reduced">投影距離過近：已自動降低亮度</string>

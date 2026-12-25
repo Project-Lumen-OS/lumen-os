@@ -20,7 +20,6 @@
     <string name="panel_eye_off_msg">Wyłączyć ochronę wzroku? Światło nie będzie już przyciemniane, gdy ktoś stoi przed obiektywem.</string>
     <string name="eye_notice_where">Aby zmienić: Szybkie ustawienia &gt; Ochrona wzroku</string>
     <string name="eye_notice_exit">Ochrona wzroku: światło przywrócone</string>
-    <string name="eye_mask_desc">Ktoś stoi przed obiektywem, więc obraz jest ukryty. Wróci, gdy się odsuniesz.</string>
     <string name="eye_mask_hint">Wstecz lub OK: pokaż obraz · Przytrzymaj klawisz z kołem zębatym: wyłącz ochronę wzroku</string>
     <string name="eye_off_done">Ochrona wzroku wyłączona</string>
     <string name="eye_bright_reduced">Krótka odległość projekcji: jasność obniżona automatycznie</string>

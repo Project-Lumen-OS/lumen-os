@@ -20,7 +20,6 @@
     <string name="panel_eye_off_msg">Вимкнути захист очей? Світло більше не приглушуватиметься, коли хтось перед об\'єктивом.</string>
     <string name="eye_notice_where">Змінити: Швидкі налаштування &gt; Захист очей</string>
     <string name="eye_notice_exit">Захист очей: світло знову ввімкнено</string>
-    <string name="eye_mask_desc">Перед об’єктивом хтось є, тому зображення приховано. Воно повернеться, коли ви відійдете.</string>
     <string name="eye_mask_hint">Назад або OK: показати зображення · Утримуйте кнопку-шестірню: вимкнути захист очей</string>
     <string name="eye_off_done">Захист очей вимкнено</string>
     <string name="eye_bright_reduced">Коротка відстань проєкції: яскравість знижено автоматично</string>

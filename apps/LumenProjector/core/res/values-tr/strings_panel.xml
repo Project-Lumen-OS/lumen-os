@@ -20,7 +20,6 @@
     <string name="panel_eye_off_msg">Göz koruma kapatılsın mı? Merceğin önünde biri olduğunda ışık artık kısılmaz.</string>
     <string name="eye_notice_where">Değiştirmek için: Hızlı ayarlar &gt; Göz koruma</string>
     <string name="eye_notice_exit">Göz koruma: ışık yeniden açık</string>
-    <string name="eye_mask_desc">Merceğin önünde biri var, bu yüzden görüntü gizlendi. Uzaklaştığınızda geri gelir.</string>
     <string name="eye_mask_hint">Geri veya OK: görüntüyü göster · Dişli tuşunu basılı tutun: göz korumayı kapat</string>
     <string name="eye_off_done">Göz koruma kapalı</string>
     <string name="eye_bright_reduced">Kısa projeksiyon mesafesi: parlaklık otomatik olarak düşürüldü</string>

@@ -4,8 +4,6 @@ src/org/lumen/projector/AiScenePolicy.java
 # the core files the Play 6 shares with the one projector app (not copies): AudioOutputKind, the output kinds of the
 # sound output rows
 src/org/lumen/projector/audio/AudioOutputKind.java
-# the eye protection mask icon (a copy in apps/LumenProjector until step 3b)
-res/drawable/ic_eye_mask.xml
 # the core classes folded for the Play 6 (step 3b part 3): what differs per family is the play6-hidl Family (log tag and
 # thread prefix, the assistant's keystone and low power, the manual focus HAL checks and motor)
 src/org/lumen/projector/voice/AssistantHost.java

@@ -20,7 +20,6 @@
     <string name="panel_eye_off_msg">Көзді қорғауды өшіру керек пе? Объектив алдында адам болғанда жарық енді күңгірттелмейді.</string>
     <string name="eye_notice_where">Өзгерту: Жылдам параметрлер &gt; Көзді қорғау</string>
     <string name="eye_notice_exit">Көзді қорғау: жарық қайта қосылды</string>
-    <string name="eye_mask_desc">Объектив алдында біреу бар, сондықтан сурет жасырылды. Сіз кеткенде ол қайта көрсетіледі.</string>
     <string name="eye_mask_hint">Артқа немесе OK: суретті көрсету · Тісті доңғалақ түймесін басып тұрыңыз: көзді қорғауды өшіру</string>
     <string name="eye_off_done">Көзді қорғау өшірілді</string>
     <string name="eye_bright_reduced">Проекция қашықтығы қысқа: жарықтық автоматты түрде төмендетілді</string>

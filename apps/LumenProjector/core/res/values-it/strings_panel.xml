@@ -20,7 +20,6 @@
     <string name="panel_eye_off_msg">Disattivare la protezione occhi? La luce non verrà più attenuata quando qualcuno è davanti all\'obiettivo.</string>
     <string name="eye_notice_where">Per modificarla: Impostazioni rapide &gt; Protezione occhi</string>
     <string name="eye_notice_exit">Protezione occhi: luce ripristinata</string>
-    <string name="eye_mask_desc">C\'è qualcuno davanti all\'obiettivo, quindi l\'immagine è nascosta. Tornerà quando ti allontani.</string>
     <string name="eye_mask_hint">Indietro o OK: mostra l\'immagine · Tieni premuto il tasto ingranaggio: disattiva la protezione occhi</string>
     <string name="eye_off_done">Protezione occhi disattivata</string>
     <string name="eye_bright_reduced">Distanza di proiezione ridotta: luminosità abbassata automaticamente</string>

@@ -20,7 +20,6 @@
     <string name="panel_eye_off_msg">Désactiver la protection des yeux ? La lumière ne baissera plus lorsque quelqu\'un se trouve devant l\'objectif.</string>
     <string name="eye_notice_where">Pour modifier : Réglages rapides &gt; Protection des yeux</string>
     <string name="eye_notice_exit">Protection des yeux : lumière rétablie</string>
-    <string name="eye_mask_desc">Quelqu\'un se trouve devant l\'objectif : l\'image est masquée. Elle revient dès que vous vous écartez.</string>
     <string name="eye_mask_hint">Retour ou OK : afficher l\'image · Maintenir la touche engrenage : désactiver la protection des yeux</string>
     <string name="eye_off_done">Protection des yeux désactivée</string>
     <string name="eye_bright_reduced">Distance de projection courte : luminosité réduite automatiquement</string>

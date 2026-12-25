@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- lumen-eye: the text of the eye protection window for somebody in front of the lens -->
+<resources>
+    <string name="lumen_eye_person">Перед объективом кто-то есть, поэтому изображение скрыто. Оно вернётся, когда вы отойдёте.</string>
+</resources>

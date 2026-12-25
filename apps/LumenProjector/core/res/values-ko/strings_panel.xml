@@ -20,7 +20,6 @@
     <string name="panel_eye_off_msg">눈 보호를 끌까요? 렌즈 앞에 사람이 있어도 더 이상 빛이 어두워지지 않습니다.</string>
     <string name="eye_notice_where">변경: 빠른 설정 &gt; 눈 보호</string>
     <string name="eye_notice_exit">눈 보호: 밝기가 복원되었습니다</string>
-    <string name="eye_mask_desc">렌즈 앞에 사람이 있어 화면을 숨겼습니다. 자리를 비키면 화면이 돌아옵니다.</string>
     <string name="eye_mask_hint">뒤로 또는 OK: 화면 표시 · 톱니바퀴 키 길게 누르기: 눈 보호 끄기</string>
     <string name="eye_off_done">눈 보호가 꺼졌습니다</string>
     <string name="eye_bright_reduced">투사 거리가 짧아 밝기를 자동으로 낮췄습니다</string>
