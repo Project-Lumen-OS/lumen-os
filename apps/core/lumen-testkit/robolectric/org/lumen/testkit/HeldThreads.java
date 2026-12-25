@@ -37,6 +37,7 @@ public final class HeldThreads extends ShadowPausedMessageQueue {
     @Override public void reset() {
         super.reset();
         run = false;
+        Turns.forget();
     }
 
     @Implementation @Override protected boolean enqueueMessage(Message msg, long when) {

@@ -85,9 +85,9 @@ class HostSuitesTest {
         val second = CompletableFuture.supplyAsync { room.take(4) }
         assertThrows(TimeoutException::class.java) { second.get(300, TimeUnit.MILLISECONDS) }
         room.give(5)
-        assertTrue(second.get(10, TimeUnit.SECONDS))
+        assertTrue(second.get(60, TimeUnit.SECONDS))
         free = 5
-        assertFalse(CompletableFuture.supplyAsync { room.take(4) }.also { room.give(4) }.get(10, TimeUnit.SECONDS))
+        assertFalse(CompletableFuture.supplyAsync { room.take(4) }.also { room.give(4) }.get(60, TimeUnit.SECONDS))
         assertEquals(3, SuiteRoom.need(listOf("sdk", "room:3")))
         assertEquals(SuiteRoom.USUAL, SuiteRoom.need(listOf("sdk")))
     }

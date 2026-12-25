@@ -64,6 +64,12 @@ final class Turns {
         return any;
     }
 
+    /** The test is over, whatever a thread is still in the middle of. */
+    static synchronized void forget() {
+        OPEN.clear();
+        thrown = null;
+    }
+
     /** A thread is still in the middle of a message. */
     static synchronized boolean open() { return !OPEN.isEmpty(); }
 
