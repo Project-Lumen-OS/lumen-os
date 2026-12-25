@@ -209,7 +209,12 @@ def image_cases(c, mc, iid, prod, twin, upd, msha):
           "%s: its own product, never the X50 or the other TITAN one" % c)
     check(not [x for x in kv if x.startswith(("ro.lumen.", "ro.lumen."))], "no Z9X or Lumen identity in the stock model props")
     check(len(keys) == len(set(keys)) == 25, "25 lines, each key once: %d" % len(keys))
-    pub = [x for x in (D / "image" / ("%s_prop_pub.txt" % c)).read_text(encoding="utf-8").splitlines() if x and not x.startswith("#")]
+    # the one text of the line, with the words that the plan of this model puts into it
+    plan = image_plan.plan(c)
+    text = (G / plan.words["PROPF"]).read_text(encoding="utf-8")
+    for word, value in (row["value"].split("=", 1) for row in plan.has("edit", "props-word")):
+        text = text.replace("@%s@" % word, value)
+    pub = [x for x in text.splitlines() if x and not x.startswith("#")]
     url = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-%s-test.json" % iid
     for need in ("+ro.lumen.device=" + c, "+ro.lumen.model=" + mc, "+ro.lumen.image_family=x50", "+ro.lumen.version=@V@",
                  "+ro.lumen.build_id=lumen-%s-@V@-@BID@" % iid, "+ro.lumen.version_code=@VC@", "+ro.lumen.ota.gate=1",
@@ -238,7 +243,6 @@ def image_cases(c, mc, iid, prod, twin, upd, msha):
         check(got == [(D / "certs" / n).read_bytes() for n in ("ota.x509.pem", "ota_next.x509.pem")],
               "%s otacerts.zip = its ota + ota_next certificates: %s" % (c, (r.stdout + r.stderr).strip()[-200:]))
     check(not [x for x in pub if re.search(r"adb\.tcp|adb\.secure=0|G0100|G0111|x50max|dianamax|dianapro", x)], "%s prop file: public, no X50 name" % c)
-    plan = image_plan.plan(c)
     check(plan.words["recipe"] == "x50" and plan.words["MODEL"] == mc and plan.words["PREFIX"] == iid,
           "%s takes the recipe of the X50 family with its own identity: %s" % (c, plan.words))
     check(plan.words["MPROPF"] == "devices/%s/image/%s_model_prop.txt" % (c, c), "%s: the stock %s file" % (c, mc))

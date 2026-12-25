@@ -17,7 +17,7 @@ Google can refuse the identity on any day. Then `gms_props.conf` needs a newer o
 
 ## Build
 
-`./gradlew :image-plan:gmsProps` compiles both files for both processors with the NDK r27c of `android-sdk.lock` and compares them with `devices/_image/gmsprops/gmsprops.sha256`. `image` does it by itself. The rows are in `image-plan/layer/parts/gmsprops*.tsv`.
+`./gradlew :image-plan:gmsProps` compiles both files for both processors with the NDK r27c of `android-sdk.lock` and compares them with `devices/_image/gmsprops/gmsprops.sha256`. `image` does it by itself. The rows are in `image-plan/layer/parts/`: `every_image.tsv`, and the program itself in `arm32_layer.tsv` and `arm64_layer.tsv`.
 
 After a change of the sources the task says the new SHA-256. Put them into that file in the same commit, and make the reviews anew ([how](../../image-plan/README.md#how-a-review-works)).
 
