@@ -3,10 +3,13 @@ package org.lumen.x50.projector;
 
 import org.lumen.hal.GmpfModel;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.ProjectorFeatures.LensSteps;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * What this app must know of each X50 family model's own stock menu: its picture modes (the picture.mode token of
@@ -271,6 +274,19 @@ enum ModelMenu {
 
     /** The family rows this model has not (Mt9681Features takes them off), a list. */
     List<FeatureId> absent() { return Arrays.asList(absent.clone()); }
+
+    /**
+     * The motors that the network API steps (ProjectorFeatures.LensSteps), as the app's screens move them: the focus, and
+     * with the zoom row (absent on the MIRA line and the G0153) the zoom and the lens shift, the two pages of the stock
+     * screen zoom_and_optical_shift. The X50, TITAN and RS30 trees all have it; the screen displacement of the RS30
+     * (zoom.move) stands beside it and moves the picture in the panel and the head, not the lens.
+     */
+    Set<String> lensMotors() {
+        Set<String> out = new LinkedHashSet<>();
+        out.add(LensSteps.FOCUS);
+        if (!absent().contains(FeatureId.ZOOM)) Collections.addAll(out, LensSteps.ZOOM, LensSteps.SHIFT);
+        return out;
+    }
 
     /**
      * Has {@code bootModel} no {@code row} of the family (its {@link #absent()} list, the same one the projector's

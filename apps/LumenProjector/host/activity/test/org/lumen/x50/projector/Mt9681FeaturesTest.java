@@ -2276,12 +2276,11 @@ public final class Mt9681FeaturesTest {
                 && r.host.log.isEmpty());
         r.host.busy = ProjectorFeatures.LensPositions.SCREEN_OPEN;
         ok("steps: the screens' check answers for the steps too", ProjectorFeatures.LensPositions.SCREEN_OPEN.equals(r.f.lensBusy()));
-        int shiftRows = 0;
-        java.util.List<String> all = new ArrayList<>(Arrays.asList(LENS_MODELS));
-        all.addAll(Arrays.asList(NO_LENS_MODELS));
-        for (String model : all) {
-            ModelMenu m = ModelMenu.of(model);
-            if (!m.absent().contains(FeatureId.ZOOM) && !m.has(FeatureId.ZOOM_MOVE)) shiftRows++;
+        for (String model : new String[] {"G0111", "G0100", "H0061", "H0062", "H0063", "G0155", "G0170", "G0171", "G0114", "G0124"}) {
+            ok("steps: " + model + " steps the focus, the zoom and the lens shift", ModelMenu.of(model).lensMotors().equals(java.util.Set.of("focus", "zoom", "shift")));
+        }
+        for (String model : new String[] {"G0109", "G0110", "G0104", "G0153"}) {
+            ok("steps: " + model + " has no zoom row and steps the focus alone", ModelMenu.of(model).lensMotors().equals(java.util.Set.of("focus")));
         }
         ok("steps: lens shift on the X50 and TITAN lines only (" + shiftRows + " models)", shiftRows == 5);
     }

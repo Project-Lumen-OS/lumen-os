@@ -220,21 +220,7 @@ public final class X50Menu {
             return GeometryOwner.taken() ? org.lumen.menu.ProjectorFeatures.LensPositions.SCREEN_OPEN : null;
         }
 
-        /**
-         * The motors the app's screens move here: the focus (FocusActivity), the zoom (LensActivity's zoom page, where
-         * the menu has the zoom row) and the lens shift of its shift page: the stock zoom_and_optical_shift screen, which the
-         * X50, TITAN and RS30 trees all have (the RS30 trees have the screen displacement zoom.move beside it, another
-         * thing: it moves the picture in the panel and the head).
-         */
-        @Override public java.util.Set<String> lensMotors() {
-            ModelMenu m = ModelMenu.of(App.bootModel());
-            boolean zoom = !m.absent().contains(FeatureId.ZOOM);           // the family's row, absent on the MIRA line
-            java.util.Set<String> out = new java.util.LinkedHashSet<>();
-            out.add(org.lumen.menu.ProjectorFeatures.LensSteps.FOCUS);
-            if (zoom) out.add(org.lumen.menu.ProjectorFeatures.LensSteps.ZOOM);
-            if (zoom) out.add(org.lumen.menu.ProjectorFeatures.LensSteps.SHIFT);
-            return out;
-        }
+        @Override public java.util.Set<String> lensMotors() { return ModelMenu.of(App.bootModel()).lensMotors(); }
 
         /** The focus steps on Focuser's thread (the stock settings' pulse), zoom and shift on LensActivity's (DirectLens). */
         @Override public Result lensStep(String motor, String dir, int steps) {
