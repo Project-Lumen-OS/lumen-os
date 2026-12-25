@@ -65,6 +65,17 @@ final class Keystone {
         return n;
     }
 
+    /** x, y of the four corners (CORNER order: top left, top right, bottom right, bottom left), null outside the four-point mode. */
+    static int[] corners(Grid g) {
+        if (g == null || g.mode != MODE_FOUR_POINT) return null;
+        int[] c = new int[8];
+        for (int i = 0; i < 4; i++) {
+            c[2 * i] = g.x[CORNER[i]];
+            c[2 * i + 1] = g.y[CORNER[i]];
+        }
+        return c;
+    }
+
     static int next(int corner) {
         return (corner + 1) % 4;
     }

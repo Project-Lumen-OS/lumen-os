@@ -9,6 +9,7 @@ import android.util.Log;
 import org.lumen.projector.AfCardOverlay;
 import org.lumen.projector.AfTipsOverlay;
 import org.lumen.projector.ak.AkScreen;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.wallcolor.WallColor;
 
 /**
@@ -36,6 +37,7 @@ final class X50FocusEvents {
     static void install(Context c) {
         sApp = c.getApplicationContext();
         AkScreen.install(c, new X50AkHost());
+        GeometryOwner.keystone(AkScreen::isActive);               // also a keystone that the vendor started by itself
         AfCardOverlay.install(new X50AfCard(c));
         register(0);
     }

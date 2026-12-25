@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
+import org.lumen.menu.PictureSpot;
+import org.lumen.projector.geometry.HeldMotor;
+
 /**
  * The stock screen displacement page with its pan-tilt head, plain Java over {@link PanTiltHal} (host-tested): newsettings
  * v1.1.42 keystone/view/zoommove/displacement/PtzViewModel (init, onKey, setArrowTint, close) as the RS30 runs it
  * (support_zoom_and_displacement_type 2 = supportPtzDisplace, support_pantilt_type 1). A DPAD key DOWN (and each repeat)
  * first asks translationKst(d, true); when the picture can move it moves one step (translationKst(d, false)); at its
  * edge the head turns that way, once per hold. Every DPAD key UP stops the head (8 after up / down, 5 after left /
- * right), as stock. Lumen on top: the axis that still turns gets its stop too when another arrow is released, the move
- * flag drops only after the stops went out (a failed stop is tried again), and the watchdog, the focus loss and the
- * close send both stops. Not sent: the reads stock makes only for its data reporter (getCorrectKeystone 12 at open and
- * close, setImageShift) and the tint reads of the three other arrows.
+ * right), as stock. Lumen on top: the axis that still turns gets its stop too when another arrow is released, and the head
+ * is a {@link HeldMotor} (watchdog, a lost stop sent again, a mark for the next process); the watchdog, the focus loss and
+ * the close send both stops. Not sent: the reads stock makes only for its data reporter (getCorrectKeystone 12 at open and
+ * close, setImageShift). The tint reads of the arrows are the ways of {@link #spot}.
  * 2026-12-09 (RS30 Ultra Max tester: the shift page moves nothing): stock OnlyDisplacementView.dealDispatchKeyEvent sends
  * setKstPrepare(true, 1) at the page's first key DOWN that is not OK / BACK, before that key's translationKst, and
  * close() setKstPrepare(false, 1) after PtzViewModel.close when it was sent (newsettings v1.2.27); the lens shift
@@ -27,19 +30,27 @@ final class PanTiltMove {
     private final boolean pan;
     /** Stock mAkStatus: auto keystone after a move was on when the page opened. */
     private boolean ak;
-    /** Stock ptzMoving: a head command is out and no key UP came yet. */
-    private boolean headMoving;
-    private int headDirection;
+    /** Its ways are the head commands; it moves while no key UP came yet (stock ptzMoving). */
+    private final HeldMotor head;
+    /** What a stop sends: both axes, at a key UP the axis of that key and the one that turns. */
+    private int[] stops = BOTH;
+    private static final int[] BOTH = {PanTiltHal.HEAD_STOP_PAN, PanTiltHal.HEAD_STOP_TILT};
+    /** The vendor took the head command. */
+    private boolean turns;
     /** Stock !isFirst: setKstPrepare(true, 1) went out at the first key of this page. */
     private boolean prepared;
-    /** How often in a row a failed stop is tried again (MoveActivity's watchdog) before only close and focus loss are left. */
-    static final int STOP_RETRIES = 5;
-    private int retries;
 
     PanTiltMove(PanTiltHal h, boolean pan) {
         this.h = h;
         this.pan = pan;
+        this.head = new HeldMotor(new HeldMotor.Drive() {
+            @Override public void start(int command) throws Exception { turns = h.headMove(command); }
+
+            @Override public void stop() throws Exception { send(stops); }
+        }, GeometryOwed.mark(GeometryOwed.HEAD), HeldMotor.Written.AFTER_THE_START);
     }
+
+    HeldMotor head() { return head; }
 
     /** The translationKst direction of a key (PtzViewModel.onKey), 0 for any other key. */
     static int direction(int keyCode) {
@@ -71,13 +82,16 @@ final class PanTiltMove {
     /** PtzViewModel.init: getAccTriggerAK(); when on, temporarySwitchTrigger(2, false) while the page is open. */
     void open() throws Exception {
         ak = h.moveAk();
-        if (ak) h.moveAkTriggerSet(false);
+        if (!ak) return;
+        GeometryOwed.owe(GeometryOwed.MOVE_AK);
+        h.moveAkTriggerSet(false);
     }
 
     /** One key DOWN or repeat (PtzViewModel.onKey ACTION_DOWN, then displacementCheckPoint at the edge). */
     PanTiltStep down(int keyCode) throws Exception {
         int d = direction(keyCode);
         if (d == 0) return PanTiltStep.NONE;
+        head.feed();
         if (!prepared) {
             prepared = true;
             GeometryOwed.owe(GeometryOwed.prepare(Hal.PREPARE_SHIFT));
@@ -90,15 +104,12 @@ final class PanTiltMove {
             if (ak) h.moveAkTriggerSet(false);
             return PanTiltStep.SHIFTED;
         }
-        if (headMoving || h.translate(d, true) != PanTiltHal.AT_EDGE) return PanTiltStep.EDGE;
+        if (headMoving() || h.translate(d, true) != PanTiltHal.AT_EDGE) return PanTiltStep.EDGE;
         int cmd = headCommand(d);
         if (cmd == 0) return PanTiltStep.EDGE;
-        headMoving = true;
-        headDirection = d;
-        retries = 0;
         if (ak) h.moveAkTriggerSet(true);
-        h.headMove(cmd);
-        return PanTiltStep.HEAD;
+        head.press(cmd);
+        return turns ? PanTiltStep.HEAD : PanTiltStep.EDGE;
     }
 
     /**
@@ -109,23 +120,55 @@ final class PanTiltMove {
         int d = direction(keyCode);
         if (d == 0) return false;
         int stop = stopCommand(d);
-        stops(stop, headMoving ? stopCommand(headDirection) : stop);
-        headMoving = false;
+        if (!headMoving()) {
+            send(stop);
+            return true;
+        }
+        stops = new int[] {stop, head.way() == PanTiltHal.HEAD_UP || head.way() == PanTiltHal.HEAD_DOWN
+                ? PanTiltHal.HEAD_STOP_TILT : PanTiltHal.HEAD_STOP_PAN};
+        try {
+            head.stop();
+        } finally {
+            stops = BOTH;
+        }
         return true;
     }
 
-    /** No key repeat came in time, a stop failed, the window lost the focus or closes: both stops, also when idle. */
+    /** The window lost the focus or closes: both stops, also when idle. */
     void stopHead() throws Exception {
-        stops(PanTiltHal.HEAD_STOP_PAN, PanTiltHal.HEAD_STOP_TILT);
-        headMoving = false;
+        if (!head.stop()) send(BOTH);
     }
 
-    /** After a stop: true when it failed (the head may still turn) and the watchdog may try again, STOP_RETRIES in a row. */
-    boolean retryStop() {
-        return headMoving && retries++ < STOP_RETRIES;
-    }
+    boolean headMoving() { return head.moving(); }
 
-    boolean headMoving() { return headMoving; }
+    /** The head may move, and the vendor took the command that turns it. */
+    boolean turning() { return head.moving() && turns; }
+
+    /** The panel of these projectors in the corners' pixels. */
+    static final int PANEL_W = 3840, PANEL_H = 2160;
+
+    /**
+     * Where the picture stands in the panel and which ways it can still go: the corners the vendor has now
+     * (DisplayManager 16) and the stock four way check (72 with onlyCheck, as the tint of the stock arrows). Corners that
+     * the vendor does not answer are unknown, a way that it does not answer is closed. The head has no position to read.
+     */
+    PictureSpot spot(Hal corners) {
+        int[] c;
+        try {
+            c = Keystone.corners(corners.keystoneGet());
+        } catch (Exception e) {
+            c = null;
+        }
+        int[] way = new int[4];
+        for (int d = PanTiltHal.UP; d <= PanTiltHal.RIGHT; d++) {
+            try {
+                way[d - 1] = h.translate(d, true);
+            } catch (Exception e) {
+                way[d - 1] = PanTiltHal.AT_EDGE;
+            }
+        }
+        return PictureSpot.of(c, PANEL_W, PANEL_H, PictureSpot.ways(way[0], way[1], way[2], way[3]));
+    }
 
     /**
      * PtzViewModel.close: the head stops first (Lumen), then temporarySwitchTrigger(2, true) when it was paused, then
@@ -136,7 +179,7 @@ final class PanTiltMove {
             stopHead();
         } finally {
             try {
-                if (ak) h.moveAkTriggerSet(true);
+                if (ak) GeometryOwed.resumeMoveAk(GeometryOwed.MOVE_AK, () -> h.moveAkTriggerSet(true));
                 ak = false;
             } finally {
                 if (prepared) {
@@ -149,11 +192,12 @@ final class PanTiltMove {
     }
 
     /** Each stop once (an equal second one is skipped), all of them even when one fails, then the first failure. */
-    private void stops(int first, int second) throws Exception {
+    private void send(int... stops) throws Exception {
         Exception failed = null;
-        for (int cmd : first == second ? new int[]{first} : new int[]{first, second}) {
+        for (int i = 0; i < stops.length; i++) {
+            if (i > 0 && stops[i] == stops[0]) continue;
             try {
-                h.headMove(cmd);
+                h.headMove(stops[i]);
             } catch (Exception e) {
                 if (failed == null) failed = e;
             }

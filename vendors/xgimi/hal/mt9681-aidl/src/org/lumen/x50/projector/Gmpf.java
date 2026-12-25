@@ -410,6 +410,11 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
         return call(GmpfCall.GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE, p -> p.writeInt(orientation), Parcel::readString);
     }
 
+    @Override public boolean shiftMoving(int orientation) throws RemoteException {
+        if (orientation != 0 && orientation != 1) throw new IllegalArgumentException("getTiltShiftMoveStatus " + orientation);
+        return call(GmpfCall.GET_TILT_SHIFT_MOVE_STATUS, p -> p.writeInt(orientation), Parcel::readBoolean);
+    }
+
     @Override public boolean pushPullScreenState(int state) throws RemoteException {
         if (state != 0 && state != 1) throw new IllegalArgumentException("setPushPullScreenState " + state);
         return call(GmpfCall.SET_PUSH_PULL_SCREEN_STATE, p -> p.writeInt(state), Parcel::readBoolean);

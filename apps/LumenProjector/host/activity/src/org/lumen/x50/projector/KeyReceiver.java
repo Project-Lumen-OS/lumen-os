@@ -17,6 +17,7 @@ import org.lumen.menu.LampOffKey;
 import org.lumen.menu.MenuRequest;
 import org.lumen.menu.KeyTools;
 import org.lumen.projector.AfTipsOverlay;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.power.PowerKey;
 import org.lumen.ui.TvFocus;
 
@@ -120,8 +121,7 @@ public final class KeyReceiver extends BroadcastReceiver {
             case KeyEvent.KEYCODE_FOCUS:
                 if (up) {
                     if (FocusActivity.closeOnFocusKey()) return;     // stock FocusAdjust: close only, no auto focus
-                    focusNotice(c);
-                    autoFocus(c);
+                    autoFocus(c, true);
                 }
                 return;
             case KeyEvent.KEYCODE_TV_CONTENTS_MENU:
@@ -287,11 +287,20 @@ public final class KeyReceiver extends BroadcastReceiver {
 
     /**
      * Auto focus as the stock remote key: sendFocusStatus(44) on the focus thread, after a stop of a lens that a held
-     * focus key may still move (Focuser keeps the order).
+     * focus key may still move (Focuser keeps the order). False, and nothing is sent: an auto keystone or a lens move
+     * without a page has the motors and focuses by itself; no note over the pattern that the projector measures.
+     * {@code notice}: {@link #focusNotice} first.
      */
-    static void autoFocus(Context c) {
+    static boolean autoFocus(Context c, boolean notice) {
+        GeometryOwner.Refusal why = GeometryOwner.refusal();
+        if (why != null) {
+            Log.i(App.TAG, "auto focus ignored: " + why);
+            return false;
+        }
+        if (notice) focusNotice(c);
         Focuser.stop();
         Focuser.run("auto", () -> Sequences.autoFocus(new Gmpf()));
+        return true;
     }
 
     /** A remote focus left / right key: hold to move, through the overlay (stock FocusAdjust). */

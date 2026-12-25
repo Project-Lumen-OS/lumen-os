@@ -342,8 +342,10 @@ enum GmpfCall implements AidlTransport.Method {
     UPDATE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_UPDATE_NIMBLE_OPTICAL_POS, "updateNimbleOpticalPos", "1..999,s:512"),
     DELETE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_DELETE_NIMBLE_OPTICAL_POS, "deleteNimbleOpticalPos", "1..999"),
     EXECUTE_NIMBLE_OPTICAL_POS(GmpfIface.FOCUS, HalCodes.PF_EXECUTE_NIMBLE_OPTICAL_POS, "executeNimbleOpticalPos", "1..999"),
-    // x50-feedback1: where the lens shift stands, the range picture of the shift page (stock DisplacementCell, ShiftRange)
+    // x50-feedback1: where the lens shift stands, the range picture of the shift page (stock DisplacementCell, LensSpot)
     GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE(GmpfIface.FOCUS, HalCodes.PF_GET_TILT_SHIFT_MOVE_POSITION_PERCENTAGE, "getTiltShiftMovePositionPercentage", "0..1"),
+    // whether an axis of the lens shift moves now, for the same picture: it follows a lens that coasts or goes home (LensFollow)
+    GET_TILT_SHIFT_MOVE_STATUS(GmpfIface.FOCUS, HalCodes.PF_GET_TILT_SHIFT_MOVE_STATUS, "getTiltShiftMoveStatus", "0..1"),
     // both axes' hall values and steps, the shift part of a lens memory position Lumen keeps (LensSnapshot)
     GET_TILT_SHIFT_CUR_POSITION_INFO(GmpfIface.FOCUS, HalCodes.PF_GET_TILT_SHIFT_CUR_POSITION_INFO, "getTiltShiftCurPositionInfo", "-"),
     // Full frame to black (beta), the frames of MediaTek's stock frame capture service in the order of its stock

@@ -23,10 +23,11 @@ import java.util.Locale;
 import org.lumen.menu.OkPress;
 import org.lumen.menu.EdgeFrame;
 import org.lumen.projector.panel.EdgeFrameView;
-import org.lumen.menu.ShiftRange;
+import org.lumen.menu.LensSpot;
+import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.geometry.MotorThread;
 import org.lumen.projector.geometry.Way;
 import org.lumen.projector.panel.ShiftRangeView;
-import org.lumen.projector.ui.ToolActivity;
 import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
@@ -38,24 +39,23 @@ import org.lumen.ui.theme.Ui;
  * (KeyStoneManager.resetKeyStone(false) = Sequences.keystoneReset: 38 / 84 / 85, 11(50), 63(5, 10), 88(13, 0f)) and
  * opens the zoom session again 500 ms later. Zoom page: LEFT / RIGHT, Zoom (stock ZoomStateView, one step per key DOWN,
  * at most every 220 ms). Shift page: the arrows held move the lens, the UP stops it, LensHold (stock
- * TiltShiftLensViewModel) with the watchdog; the stock range picture (DisplacementCell: ShiftRangeView over
- * ShiftRange, ProjectorFocusManager 98 read when the page opens, every {@link #SHIFT_READ_MS} while the lens moves
- * and after each stop) shows where the picture stands and which ends it reached. Opening: SystemManager 147 setPushPullScreenState(1), ProjectorFocusManager
+ * TiltShiftLensViewModel) with the watchdog; the stock range picture (DisplacementCell: ShiftRangeView over LensSpot)
+ * shows only what the vendor answers: LensFollow reads when the page opens and from everything that can move the lens
+ * until it rests, a key, a stop, the watchdog, the reset. The line under it names a lens that moves, stands at an end, did
+ * not move or whose position is unknown. Opening: SystemManager 147 setPushPullScreenState(1), ProjectorFocusManager
  * 104 setTiltShiftKstAlgInfo, 112(false) and the zoom session; closing (BACK, HOME, focus loss, the eye cover): the lens
  * stops, Zoom.close (autoFocus(47) after an optical change, zoomFinish(0), setKstPrepare(false, 2)), LensHold.hide
  * (setKstPrepare(false, 1)), 147(0). Not sent (README.md, design notes): the stock close's generateLogoByTrapezoid(0)
  * (DisplayManager 56, a REVIEW row), the data reporter reads and the vendor.mstar.osd.manualkeystone property.
  * All HAL work runs in key order on the thread "lumen-lens"; a plain activity, so the eye-protection cover stays above.
- * A Lumen tool screen (ToolActivity, org.lumen.menu.KeyTools): the held gear is the stock MENU (the X50 remote sends
+ * A Lumen tool screen (GeometryActivity, org.lumen.menu.KeyTools): the held gear is the stock MENU (the X50 remote sends
  * MENU for a held gear), a short gear switches fine shift steps on the shift page and does nothing on the size page
  * (never the quick menu over the lens).
  */
-public final class LensActivity extends ToolActivity {
+public final class LensActivity extends GeometryActivity {
     static final String EXTRA_FROM_MENU = "org.lumen.x50.projector.extra.FROM_MENU";
     /** Stock ZoomMoveView MENU: initZoom again 500 ms after resetKeyStone. */
     static final long REOPEN_AFTER_RESET_MS = 500;
-    /** The range picture follows a moving lens at this pace (one read of each axis). */
-    static final long SHIFT_READ_MS = 300;
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Handler H;
@@ -63,7 +63,9 @@ public final class LensActivity extends ToolActivity {
     private static final Zoom ZOOM = new Zoom(HAL);
     private static final LensOpen SCREEN = new LensOpen(HAL, ZOOM);
     private static final LensHold LENS = new LensHold(HAL);
-    private static int sRetries;
+    private static final LensFollow FOLLOW = new LensFollow(HAL);
+    /** The page whose range picture is on screen, null = nobody looks at the lens and nothing is read. */
+    private static volatile LensActivity sWatching;
 
     static {
         HandlerThread t = new HandlerThread("lumen-lens");
@@ -71,14 +73,13 @@ public final class LensActivity extends ToolActivity {
         H = new Handler(t.getLooper());
     }
 
-    private static final Runnable WATCHDOG = () -> {
-        if (LENS.moving()) {
-            Log.w(App.TAG, "lens shift: no key repeat for " + LensHold.WATCHDOG_MS + " ms, stopping");
-            sRetries = 0;
-            stopNow();
-        }
-    };
-    private static final Runnable RETRY = LensActivity::stopNow;
+    private static final MotorThread MOTOR = new MotorThread(H, LENS.motor(), App.TAG, "lens shift", () -> {
+        LENS.timeUp();
+        follow(LensFollow.AFTER_A_STOP, 0);
+    });
+    private static final Runnable READ = LensActivity::readShift;
+
+    public LensActivity() { super(GeometryOwner.Tool.ZOOM); }
 
     private boolean fromMenu, shiftPage, closed;
     /** Fine steps of the shift page: the short gear switches them; every screen opens without. */
@@ -88,12 +89,12 @@ public final class LensActivity extends ToolActivity {
     private EdgeFrameView frame;
     private final OkPress okPress = new OkPress();
     private ShiftRangeView range;
-    private final Runnable shiftRead = this::readShift;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (!App.isX50() || !Menu.mayOpenOver(KeyReceiver.topPackage(this))
-                || ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.ZOOM)) {   // no lens: G0153
+                || ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.ZOOM)      // no lens: G0153
+                || refused(this)) {
             finish();
             return;
         }
@@ -241,17 +242,9 @@ public final class LensActivity extends ToolActivity {
             }
             return true;
         }
-        if (down && e.getRepeatCount() == 0) {
-            press(k);
-            H.removeCallbacks(shiftRead);
-            H.postDelayed(shiftRead, SHIFT_READ_MS);
-        } else if (down) {
-            feed();
-        } else {
-            stop();                                                  // any UP, also a cancelled one
-            H.removeCallbacks(shiftRead);
-            H.post(shiftRead);
-        }
+        if (down && e.getRepeatCount() == 0) press(k);
+        else if (down) MOTOR.feed();
+        else stop();                                                 // any UP, also a cancelled one
         return true;
     }
 
@@ -272,15 +265,16 @@ public final class LensActivity extends ToolActivity {
     private void switchPage() {
         shiftPage = !shiftPage;
         final boolean toShift = shiftPage;
+        sWatching = toShift ? this : null;
         showPage();
         H.post(() -> {
             try {
                 if (toShift) {
                     ZOOM.hide();
                     HAL.shiftPage(true);
+                    FOLLOW.open();
                     readShift();
                 } else {
-                    sRetries = 0;
                     LENS.hide();
                     ZOOM.open();                                     // stock initZoom(true): zoomFinish(0), zoomStart(0)
                     HAL.shiftPage(false);
@@ -302,6 +296,8 @@ public final class LensActivity extends ToolActivity {
             } catch (Exception e) {
                 Log.w(App.TAG, "zoom / shift reset: " + e);
             }
+            LENS.forget();
+            follow(LensFollow.AFTER_A_RESET, 0);                     // the lens travels home
         });
         H.postDelayed(() -> {
             if (closed) return;
@@ -325,7 +321,7 @@ public final class LensActivity extends ToolActivity {
         java.util.concurrent.atomic.AtomicReference<org.lumen.menu.ProjectorFeatures.Result> got =
                 new java.util.concurrent.atomic.AtomicReference<>(org.lumen.menu.ProjectorFeatures.Result.failed(null));
         java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
-        H.post(() -> {
+        MOTOR.post("steps", () -> {
             try {
                 DirectLens d = new DirectLens(HAL, ZOOM, SCREEN, LENS, org.lumen.menu.LensPulse.THREAD);
                 got.set(org.lumen.menu.ProjectorFeatures.LensSteps.ZOOM.equals(motor) ? d.zoom(dir, steps) : d.shift(dir, steps));
@@ -351,23 +347,9 @@ public final class LensActivity extends ToolActivity {
     // ------------------------------------------------------------------ lens shift motor (as Focuser)
 
     private static void press(Way k) {
-        H.post(() -> {
-            H.removeCallbacks(RETRY);
-            try {
-                LENS.press(k);
-            } catch (Exception e) {
-                Log.w(App.TAG, "lens shift " + k + ": " + e);
-            }
-            H.removeCallbacks(WATCHDOG);
-            if (LENS.moving()) H.postDelayed(WATCHDOG, LensHold.WATCHDOG_MS);
-        });
-    }
-
-    private static void feed() {
-        H.post(() -> {
-            if (!LENS.moving()) return;
-            H.removeCallbacks(WATCHDOG);
-            H.postDelayed(WATCHDOG, LensHold.WATCHDOG_MS);
+        MOTOR.post("" + k, () -> {
+            follow(0, LensFollow.EVERY_MS);
+            LENS.press(k);
         });
     }
 
@@ -382,37 +364,18 @@ public final class LensActivity extends ToolActivity {
 
     /** One fine press (LensHold.nudge), then the settle and the range read once the presses stop. */
     private void nudge(Way k) {
-        H.post(() -> {
-            H.removeCallbacks(RETRY);
-            H.removeCallbacks(WATCHDOG);
-            try {
-                if (!LENS.nudge(k)) Log.i(App.TAG, "lens shift: fine " + k + " at the end, nothing sent");
-            } catch (Exception e) {
-                Log.w(App.TAG, "lens shift fine " + k + ": " + e);
-            }
+        MOTOR.post("fine " + k, () -> {
             H.removeCallbacks(SETTLE);
             H.postDelayed(SETTLE, LensHold.FINE_SETTLE_MS);
-            H.removeCallbacks(shiftRead);
-            H.postDelayed(shiftRead, LensHold.FINE_SETTLE_MS);
+            follow(1, LensHold.FINE_SETTLE_MS);
+            if (!LENS.nudge(k)) Log.i(App.TAG, "lens shift: fine " + k + " at the end or from an unknown position, nothing sent");
         });
     }
 
     private static void stop() {
-        H.post(() -> {
-            sRetries = 0;
-            stopNow();
+        MOTOR.post("stop", () -> {
+            if (LENS.stop()) follow(LensFollow.AFTER_A_STOP, 0);
         });
-    }
-
-    private static void stopNow() {
-        H.removeCallbacks(WATCHDOG);
-        H.removeCallbacks(RETRY);
-        try {
-            LENS.stop();
-        } catch (Exception e) {
-            Log.w(App.TAG, "lens shift stop: " + e);
-        }
-        if (LENS.moving() && sRetries++ < LensHold.STOP_RETRIES) H.postDelayed(RETRY, LensHold.STOP_RETRY_MS);
     }
 
     /** Leaving the screen any way: the lens stops, both pages close, 147(0); once. */
@@ -420,10 +383,9 @@ public final class LensActivity extends ToolActivity {
         if (closed) return;
         closed = true;
         final boolean back = fromMenu;
-        H.removeCallbacks(shiftRead);
+        if (sWatching == this) sWatching = null;
         H.post(() -> {
-            sRetries = 0;
-            stopNow();
+            MOTOR.run("stop", LENS::stop);
             try {
                 ZOOM.close();
             } catch (Exception e) {
@@ -436,6 +398,7 @@ public final class LensActivity extends ToolActivity {
             }
             String left = SCREEN.leave();
             if (left != null) Log.w(App.TAG, "push pull state 0: " + left);
+            released();
             Log.i(App.TAG, "zoom / shift: closed");
         });
         if (back) KeyReceiver.openMenu(this, MenuRow.ZOOM_SHIFT);
@@ -450,29 +413,45 @@ public final class LensActivity extends ToolActivity {
         tabShift.setAlpha(shiftPage ? 1f : Theme.Alpha.DIM);
         hint.setText(shiftPage ? R.string.zs_hint_shift : R.string.zs_hint_size);
         range.setVisibility(shiftPage ? android.view.View.VISIBLE : android.view.View.GONE);
-        // the shift page names its fine steps: the gear hint, in the accent colour while they are on
-        status.setTextColor(shiftPage && fine ? MenuActivity.ACCENT : Theme.Color.WHITE);
-        if (shiftPage) status.setText(fine ? R.string.zs_fine_on : R.string.zs_fine_hint);
+        if (shiftPage) shiftLine(0);
     }
 
-    /**
-     * On "lumen-lens": where the lens shift stands (98 horizontal, then vertical) and the put mode that orients it, drawn
-     * by the range picture; again {@link #SHIFT_READ_MS} later while the lens still moves. A failed read draws the
-     * centre without ends (ShiftRange.UNKNOWN).
-     */
-    private void readShift() {
-        ShiftRange at;
-        try {
-            at = ShiftRange.of(HAL.shiftPosition(0), HAL.shiftPosition(1), HAL.putMode());
-        } catch (Exception e) {
-            Log.w(App.TAG, "lens shift position: " + e);
-            at = ShiftRange.UNKNOWN;
-        }
-        final ShiftRange now = at;
+    /** The line of the shift page: what the lens does now, 0 = its fine steps (the gear hint, in the accent colour while on). */
+    private void shiftLine(int text) {
+        status.setTextColor(text == 0 && fine ? MenuActivity.ACCENT : Theme.Color.WHITE);
+        status.setText(text != 0 ? text : fine ? R.string.zs_fine_on : R.string.zs_fine_hint);
+    }
+
+    /** On "lumen-lens": something may move the lens from now on, the range picture follows it (LensFollow). */
+    private static void follow(int reads, long after) {
+        FOLLOW.begin(reads);
+        H.removeCallbacks(READ);
+        H.postDelayed(READ, after);
+    }
+
+    /** On "lumen-lens": one read of the lens for the page on screen, and the next one while it may still move. */
+    private static void readShift() {
+        LensActivity page = sWatching;
+        if (page == null) return;
+        LensSpot now = FOLLOW.read();
+        int text = text(FOLLOW.state(LENS));
         MAIN.post(() -> {
-            if (!isFinishing()) range.show(now);
+            if (page.isFinishing() || !page.shiftPage) return;
+            page.range.show(now);
+            page.shiftLine(text);
         });
-        if (LENS.moving() && !closed) H.postDelayed(shiftRead, SHIFT_READ_MS);
+        H.removeCallbacks(READ);
+        if (FOLLOW.again(LENS.moving())) H.postDelayed(READ, LensFollow.EVERY_MS);
+    }
+
+    private static int text(LensFollow.State s) {
+        switch (s) {
+            case MOVES: return R.string.lm_moving;
+            case AT_END: return R.string.lumen_the_picture_is_at_the;
+            case REFUSED: return R.string.zs_refused;
+            case UNKNOWN: return R.string.lens_unknown;
+            default: return 0;
+        }
     }
 
     /** The zoom position text (any thread). */

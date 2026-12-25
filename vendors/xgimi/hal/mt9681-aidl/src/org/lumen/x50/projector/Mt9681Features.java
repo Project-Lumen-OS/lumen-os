@@ -12,6 +12,7 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ResultKind;
 import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.display.StereoRun;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.Placement;
@@ -161,6 +162,17 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
      */
     static final Set<FeatureId> GAME_FAST_REFUSED = Collections.unmodifiableSet(EnumSet.of(FeatureId.KEYSTONE_AK_NOW,
             FeatureId.KEYSTONE_MANUAL, FeatureId.ZOOM, FeatureId.ZOOM_MOVE, FeatureId.KEYSTONE_ROTATION));
+
+    /** The entries that move the picture or a motor: refused while something without a page has the motors (GeometryOwner). */
+    static final Set<FeatureId> MOVES = Collections.unmodifiableSet(EnumSet.of(FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_MANUAL,
+            FeatureId.KEYSTONE_ROTATION, FeatureId.KEYSTONE_RESTORE, FeatureId.ZOOM, FeatureId.ZOOM_MOVE, FeatureId.ZOOM_MEMORY,
+            FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_AF_NOW));
+
+    /** The text of the note for {@code f}, null = it may move: an auto keystone runs, also the vendor's own, or the lens moves. */
+    static String taken(FeatureId f) {
+        GeometryOwner.Refusal why = MOVES.contains(f) ? GeometryOwner.refusal() : null;
+        return why == null ? null : why == GeometryOwner.Refusal.KEYSTONE ? "lumen_auto_keystone_is_running_try" : "lm_moving";
+    }
 
     /**
      * The toast of a refused entry, by its stock mutex list (common.json gameModeFast toasts, "游戏模式-极速下不支持..."):
@@ -462,12 +474,13 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
     /**
      * The stock refusals before anything moves (main thread, last read): the toast before any geometry entry while the
-     * game mode runs at top speed, then the picture settings page rule (shared PictureSettingsRule). The write checks
-     * the page rule again on fresh reads (pageRule).
+     * game mode runs at top speed, the motors taken by an auto keystone or a lens move, then the picture settings page
+     * rule (shared PictureSettingsRule). The write checks the page rule again on fresh reads (pageRule).
      */
     @Override public Note blocked(FeatureId feature, String value, MenuState now) {
         if (gameFast && GAME_FAST_REFUSED.contains(feature)) return Note.toast(gameFastText(feature));
-        return locked(feature, now);
+        String taken = taken(feature);
+        return taken != null ? Note.toast(taken) : locked(feature, now);
     }
 
     /**
@@ -707,6 +720,8 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         // one gate for every action: a row this model does not have sends nothing
         if (!ProjectorFeatures.offers(features, action)) return Result.refused(R_UNAVAILABLE, null);
         if (GAME_FAST_REFUSED.contains(action) && gameFastNow()) return Result.refused(gameFastText(action), null);
+        String taken = taken(action);
+        if (taken != null) return Result.refused(taken, null);
         Result r = features.contains(action) ? proRows.pageRule(action) : null;
         if (r == null) r = keystone.run(action);
         if (r == null) r = proRows.run(action);

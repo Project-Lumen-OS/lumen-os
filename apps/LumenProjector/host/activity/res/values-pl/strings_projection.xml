@@ -20,6 +20,8 @@
     <string name="lm_name_taken">Ta nazwa już istnieje</string>
     <string name="lm_failed">Projektor tego nie wykonał</string>
     <string name="lm_moving">Obiektyw się przesuwa</string>
+    <string name="lens_unknown">Położenie obiektywu nieznane</string>
+    <string name="move_head">Projektor się obraca</string>
     <string name="lm_with_autofocus">Projektor sam dokończył ruch, z autofokusem</string>
     <string name="lm_full">Brak miejsca na kolejną pozycję. Najpierw usuń jedną.</string>
 </resources>

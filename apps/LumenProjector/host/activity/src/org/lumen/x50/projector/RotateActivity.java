@@ -21,7 +21,7 @@ import android.widget.TextView;
 import org.lumen.menu.OkPress;
 import org.lumen.menu.EdgeFrame;
 import org.lumen.projector.panel.EdgeFrameView;
-import org.lumen.projector.ui.ToolActivity;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.ui.Inter;
 import org.lumen.ui.TvFocus;
 import org.lumen.ui.theme.Theme;
@@ -38,7 +38,9 @@ import org.lumen.ui.theme.Ui;
  * limit note; OK or the remote's menu key (stock MENU) turn back by this session's angle; the first key that is not BACK
  * sends 185(true, 0); BACK closes at its UP: 147(0), the move auto keystone back, 185(false, 0) (RotateWind.hide).
  */
-public final class RotateActivity extends ToolActivity {
+public final class RotateActivity extends GeometryActivity {
+    public RotateActivity() { super(GeometryOwner.Tool.ROTATION); }
+
     /** The menu's row to go back to (X50Menu.AndroidSide.open), run once when the page closes with BACK. */
     static Runnable sBack;
 
@@ -66,7 +68,7 @@ public final class RotateActivity extends ToolActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (!App.isX50() || !Menu.mayOpenOver(KeyReceiver.topPackage(this))) {
+        if (!App.isX50() || !Menu.mayOpenOver(KeyReceiver.topPackage(this)) || refused(this)) {
             finish();
             return;
         }
@@ -235,6 +237,7 @@ public final class RotateActivity extends ToolActivity {
             } catch (Exception e) {
                 Log.w(App.TAG, "rotation close: " + e);
             }
+            released();
             Log.i(App.TAG, "rotation: closed");
         });
     }

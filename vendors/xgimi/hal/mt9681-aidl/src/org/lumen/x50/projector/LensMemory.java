@@ -2,6 +2,7 @@
 package org.lumen.x50.projector;
 
 import org.lumen.menu.MenuJson;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.lens.LensSnapshot;
 
 import java.util.ArrayList;
@@ -9,7 +10,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * The stock lens memory list of the X50 Ultra and Ultra Max (newsettings DataRepository / DataViewModel), plain Java over
@@ -76,12 +76,6 @@ final class LensMemory {
 
     static final String RENAME_ONLY = "rename_only", UPDATE_ALL = "update_all";
 
-    /**
-     * A 107 is out (it answers once the lens stopped and focused, seconds later): the page's and the network API's
-     * moves share it, so two moves never overlap, whatever object or thread sends them.
-     */
-    private static final AtomicBoolean MOVING = new AtomicBoolean();
-
     private final LensMemoryHal h;
     /**
      * The lens Lumen's own reads and restore use (Gmpf in the app, through {@link #lens}), null: none kept, every recall
@@ -109,9 +103,15 @@ final class LensMemory {
     /** The family's calls as the lens snapshot asks for them: the stock pages' reads and moves over {@link Hal}. */
     static LensSnapshot.Lens lens(Hal h) {
         return new LensSnapshot.Lens() {
-            @Override public void zoomStart() throws Exception { h.zoomStart(); }
+            @Override public void zoomStart() throws Exception {
+                GeometryOwed.owe(GeometryOwed.ZOOM);
+                h.zoomStart();
+            }
 
-            @Override public void zoomFinish() throws Exception { h.zoomFinish(); }
+            @Override public void zoomFinish() throws Exception {
+                h.zoomFinish();
+                GeometryOwed.paid(GeometryOwed.ZOOM);
+            }
 
             @Override public int[] zoomStep() throws Exception { return h.zoomStep(); }
 
@@ -140,7 +140,7 @@ final class LensMemory {
             @Override public void lightLevelSet(int level) throws Exception { h.lightLevelSet(level); }
 
             /** The keystone grid's four corners (Keystone.CORNER order), in the four-point mode only. */
-            @Override public int[] corners() throws Exception { return cornersOf(h.keystoneGet()); }
+            @Override public int[] corners() throws Exception { return Keystone.corners(h.keystoneGet()); }
 
             /**
              * The corners into the grid the unit has now, checked as the corner page checks; none sent if they stand. The
@@ -150,7 +150,7 @@ final class LensMemory {
             @Override public boolean cornersBack(int[] c) throws Exception {
                 Keystone.Grid g = h.keystoneGet();
                 if (g == null || g.mode != Keystone.MODE_FOUR_POINT) return false;
-                if (Arrays.equals(c, cornersOf(g))) return true;
+                if (Arrays.equals(c, Keystone.corners(g))) return true;
                 Keystone.Grid n = g.copy();
                 for (int i = 0; i < 4; i++) {
                     n.x[Keystone.CORNER[i]] = c[2 * i];
@@ -158,20 +158,9 @@ final class LensMemory {
                 }
                 if (!h.keystoneCheck(n)) return false;
                 h.keystoneApply(n);
-                return stand(c, cornersOf(h.keystoneGet()));
+                return stand(c, Keystone.corners(h.keystoneGet()));
             }
         };
-    }
-
-    /** x, y of the four corners of a grid (Keystone.CORNER order), null when it is not in the four-point mode. */
-    private static int[] cornersOf(Keystone.Grid g) {
-        if (g == null || g.mode != Keystone.MODE_FOUR_POINT) return null;
-        int[] c = new int[8];
-        for (int i = 0; i < 4; i++) {
-            c[2 * i] = g.x[Keystone.CORNER[i]];
-            c[2 * i + 1] = g.y[Keystone.CORNER[i]];
-        }
-        return c;
     }
 
     /** The corners read back after a write are the ones asked for, give or take the vendor's rounding. */
@@ -188,7 +177,7 @@ final class LensMemory {
 
     /** A move to a stored position runs now (any thread). */
     static boolean moving() {
-        return MOVING.get();
+        return GeometryOwner.isOpen(GeometryOwner.Tool.MEMORY);
     }
 
     /** The stored positions in the vendor's order (111); a list the vendor did not fill reads empty. */
@@ -287,11 +276,13 @@ final class LensMemory {
      * The move to the stored position {@code id}: the 107 of OK on its row and nothing else, or, with the position's
      * option "restore without autofocus" on and Lumen's whole copy of it, Lumen's own restore (LensSnapshot: the vendor's
      * order without the autofocus). DONE when every part went through, REFUSED otherwise, BUSY (nothing sent) while
-     * another move runs. With the option on, a position without a whole copy and a restore whose zoom or shift did not
+     * another move runs or a page has the lens: a 107 answers once the lens stopped and focused, seconds later, and it has
+     * the motors until then. With the option on, a position without a whole copy and a restore whose zoom or shift did not
      * arrive are brought by the 107 too (WITH_AUTOFOCUS), so the picture is never left half way.
      */
     Recall recall(int id) throws Exception {
-        if (!MOVING.compareAndSet(false, true)) return Recall.BUSY;
+        Object move = new Object();
+        if (!GeometryOwner.take(GeometryOwner.Tool.MEMORY, move)) return Recall.BUSY;
         try {
             boolean own = wanted(id);
             LensSnapshot copy = own ? copy(id) : null;
@@ -303,7 +294,7 @@ final class LensMemory {
             if (!h.lensApply(id)) return Recall.REFUSED;
             return own ? Recall.WITH_AUTOFOCUS : Recall.DONE;
         } finally {
-            MOVING.set(false);
+            GeometryOwner.closed(move);
         }
     }
 

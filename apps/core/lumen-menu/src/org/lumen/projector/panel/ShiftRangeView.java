@@ -10,8 +10,8 @@ import android.graphics.RectF;
 import android.os.SystemClock;
 import android.view.View;
 
+import org.lumen.menu.LensSpot;
 import org.lumen.menu.PictureSpot;
-import org.lumen.menu.ShiftRange;
 import org.lumen.ui.Palette;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
@@ -20,11 +20,12 @@ import org.lumen.ui.theme.Ui;
  * The range picture of the shift pages, drawn as the stock newsettings DisplacementCell (its 460 design px scene,
  * centred in a 520 px square so the arrows sit outside the travel). Two kinds, one look:
  *
- * LENS ({@link #show(ShiftRange)}, the X50 lens shift): the axes with their ticks (horizontal every 18 px, the reachable
+ * LENS ({@link #show(LensSpot)}, the X50 lens shift): the axes with their ticks (horizontal every 18 px, the reachable
  * 72 px bright, the rest at 30 %; vertical every 8 px, the reachable 96 px bright), the picture as a 290 x 166 frame
- * moved by the vendor's position (ShiftRange: x * 72, y * 96) and the four arrows of FourTowardsCell, an arrow at the end
+ * moved by the vendor's position (LensSpot: x * 72, y * 96) and the four arrows of FourTowardsCell, an arrow at the end
  * of its travel spent (stock tint color_grey_alpha_5). Lumen adds a faint dashed outline of the whole travel, so the
- * end is visible before the frame reaches it (tester 2026-11-14: no shift boundaries shown).
+ * end is visible before the frame reaches it (tester 2026-11-14: no shift boundaries shown). The frame is white while the
+ * vendor says that the lens moves and blue when it stands; without a position there is no frame at all.
  *
  * PICTURE ({@link #show(PictureSpot)}, the digital zoom and shift of the gmpf families): the stock round grid
  * (displacement_view_bg: a 460 px disc with a fine grid and its cross), the projector's panel as a 16:9 outline (all its
@@ -35,6 +36,7 @@ import org.lumen.ui.theme.Ui;
 public final class ShiftRangeView extends View {
     static final float SIZE = 520, REACH_X = 72, REACH_Y = 96, PIC_W = 290, PIC_H = 166;
     static final int AXIS = Theme.Color.WHITE_ART_SHIFT_AXIS, TICK = Theme.Color.WHITE, TICK_DIM = Theme.Color.WHITE_ART_SHIFT_TICK_DIM, OUTLINE = Theme.Color.WHITE_ART_SHIFT_OUTLINE,
+            MOVING_EDGE = Theme.Color.WHITE,
             ARROW = Theme.Color.WHITE_ART_SHIFT_ARROW, ARROW_SPENT = Theme.Color.WHITE_ART_SHIFT_ARROW_SPENT, PIC_FILL = Palette.alpha(Theme.Color.LUMEN_BLUE, Theme.Alpha.ART_SHIFT_PIC_FILL);
     /** PICTURE: the disc (r 230 = the stock 460 scene), its grid every 23 px, the 384 x 216 panel in it. */
     static final float DISC_R = 230, GRID = 23, PANEL_W = 384, PANEL_H = 216, CROSS = 22; // theme: stock scene geometry
@@ -48,7 +50,7 @@ public final class ShiftRangeView extends View {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private final RectF r = new RectF();
-    private ShiftRange at = ShiftRange.UNKNOWN;
+    private LensSpot at = LensSpot.UNKNOWN;
     private PictureSpot spot;
     private float[] from, to;
     private long glideAt;
@@ -61,9 +63,9 @@ public final class ShiftRangeView extends View {
         setLayoutDirection(LAYOUT_DIRECTION_LTR);
     }
 
-    /** LENS: the position read back now; redraws. */
-    public void show(ShiftRange now) {
-        at = now == null ? ShiftRange.UNKNOWN : now;
+    /** LENS: what the vendor answered now; redraws. */
+    public void show(LensSpot now) {
+        at = now == null ? LensSpot.UNKNOWN : now;
         spot = null;
         invalidate();
     }
@@ -132,14 +134,15 @@ public final class ShiftRangeView extends View {
                 m + (PIC_H / 2 + REACH_Y) * s);
         c.drawRect(r, line);
         line.setPathEffect(null);
-        float x = at.known() ? at.x : 0f, y = at.known() ? at.y : 0f;
-        float cx = m + x * REACH_X * s, cy = m - y * REACH_Y * s;
-        r.set(cx - PIC_W / 2 * s, cy - PIC_H / 2 * s, cx + PIC_W / 2 * s, cy + PIC_H / 2 * s);
-        fill.setColor(PIC_FILL);
-        c.drawRect(r, fill);
-        line.setColor(QpdStyle.ACCENT);
-        line.setStrokeWidth(Math.max(1f, s * Theme.Stroke.W4));
-        c.drawRect(r, line);
+        if (at.known()) {
+            float cx = m + at.x * REACH_X * s, cy = m - at.y * REACH_Y * s;
+            r.set(cx - PIC_W / 2 * s, cy - PIC_H / 2 * s, cx + PIC_W / 2 * s, cy + PIC_H / 2 * s);
+            fill.setColor(PIC_FILL);
+            c.drawRect(r, fill);
+            line.setColor(at.moves() ? MOVING_EDGE : QpdStyle.ACCENT);
+            line.setStrokeWidth(Math.max(1f, s * Theme.Stroke.W4));
+            c.drawRect(r, line);
+        }
         float d = 240 * s, a = 12 * s;
         arrow(c, m, m - d, 0, -1, a, at.atTop());
         arrow(c, m, m + d, 0, 1, a, at.atBottom());

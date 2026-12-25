@@ -65,7 +65,7 @@ final class X50KeystoneRows extends X50Rows {
     Result run(FeatureId action) throws Exception {
         switch (action) {
             case KEYSTONE_AK_NOW: {
-                int v = Sequences.autoKeystone(hal);
+                int v = Sequences.autoKeystoneIfFree(hal);
                 return v == Menu.AK_STARTED ? Result.done(null) : Result.refused(R_AK, null);
             }
             case KEYSTONE_RESTORE:

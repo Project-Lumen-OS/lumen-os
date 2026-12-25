@@ -20,6 +20,8 @@
     <string name="lm_name_taken">Бұл атау бар</string>
     <string name="lm_failed">Проектор мұны орындамады</string>
     <string name="lm_moving">Объектив жылжып жатыр</string>
+    <string name="lens_unknown">Объективтің орны белгісіз</string>
+    <string name="move_head">Проектор бұрылып жатыр</string>
     <string name="lm_with_autofocus">Проектор жылжытуды автофокуспен өзі аяқтады</string>
     <string name="lm_full">Тағы бір күйге орын жоқ. Алдымен біреуін жойыңыз.</string>
 </resources>

@@ -93,8 +93,7 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         PictureHolds.use(picture);                      // the user's option Same contrast and DBLE everywhere
         IrisLight.use(picture);                         // the user's option Allow lowering brightness at F5.5 and F7
         installLight();                                 // Full frame to black, Dynamic laser: Store modules on Lumen Core
-        int owes = GeometryOwed.owes();
-        X50Menu.halThread().execute(() -> settleGeometry(owes, 3));
+        X50Menu.halThread().execute(() -> settleGeometry(3));
         RemotePairing.install(this, new X50RemoteHost());
         // the vendor's focus events (stock SystemUI at its start): the autofocus card and the wall colour messages
         X50FocusEvents.install(this);
@@ -391,14 +390,12 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         return new Gmpf();
     }
 
-    /** The geometry pages' closes a dead process still owed (GeometryOwed), HAL thread; two more tries 5 s apart. */
-    private static void settleGeometry(int owes, int tries) {
-        if (!GeometryOwed.any()) return;
-        int failed = GeometryOwed.settle(hal(), owes);
-        Log.i(TAG, "geometry: closes owed by a dead process sent, " + failed + " failed");
-        if (failed > 0 && tries > 1) {
+    /** What the geometry pages and motors of a dead process still owe (GeometryOwed), HAL thread; two more tries 5 s apart. */
+    private static void settleGeometry(int tries) {
+        Gmpf g = hal();
+        if (GeometryOwed.settle(g, g) > 0 && tries > 1) {
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-                    () -> X50Menu.halThread().execute(() -> settleGeometry(owes, tries - 1)), 5_000);
+                    () -> X50Menu.halThread().execute(() -> settleGeometry(tries - 1)), 5_000);
         }
     }
 }

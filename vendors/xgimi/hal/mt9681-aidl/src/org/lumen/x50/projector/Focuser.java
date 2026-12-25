@@ -3,10 +3,10 @@ package org.lumen.x50.projector;
 
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.util.Log;
 
 import org.lumen.menu.LensPulse;
 import org.lumen.projector.geometry.HeldMotor;
+import org.lumen.projector.geometry.MotorThread;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -22,16 +22,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 final class Focuser {
     private Focuser() {}
 
-    interface Job { void run() throws Exception; }
-
     private static final Handler H;
     private static final Hal HAL = new Gmpf();
     private static final HeldMotor MOTOR = new HeldMotor(new HeldMotor.Drive() {
         @Override public void start(int way) throws Exception { HAL.manualFocus(way); }
 
         @Override public void stop() throws Exception { HAL.manualFocus(Hal.FOCUS_STOP); }
-    });
-    private static volatile boolean sMoving;
+    }, GeometryOwed.mark(GeometryOwed.FOCUS), HeldMotor.Written.AFTER_THE_START);
 
     static {
         HandlerThread t = new HandlerThread("lumen-focus");
@@ -39,16 +36,7 @@ final class Focuser {
         H = new Handler(t.getLooper());
     }
 
-    /** No key repeat for too long, or a stop that did not go through. */
-    private static final Runnable TIMER = () -> {
-        Log.w(App.TAG, "focus: stopping without a key up");
-        act("stop", MOTOR::timeUp);
-    };
-
-    /** The lens may be moving (a key is held or a stop is pending). Any thread. */
-    static boolean isMoving() {
-        return sMoving;
-    }
+    private static final MotorThread THREAD = new MotorThread(H, MOTOR, App.TAG, "focus", MOTOR::timeUp);
 
     /** The overlay opens: manualFocus(17). */
     static void enter() {
@@ -57,17 +45,17 @@ final class Focuser {
 
     /** A focus key DOWN, repeat 0: Hal.FOCUS_NEAR (LEFT) or Hal.FOCUS_FAR (RIGHT). */
     static void press(int dir) {
-        H.post(() -> act("press " + dir, () -> start(dir)));
+        THREAD.post("press " + dir, () -> start(dir));
     }
 
     /** A key repeat of the held focus key: no HAL call. */
     static void feed() {
-        H.post(() -> { if (MOTOR.feed()) arm(); });
+        THREAD.feed();
     }
 
     /** The key UP, focus loss, the overlay closing: stop if the lens may be moving. */
     static void stop() {
-        H.post(() -> act("stop", MOTOR::stop));
+        THREAD.post("stop", MOTOR::stop);
     }
 
     /**
@@ -80,14 +68,11 @@ final class Focuser {
         AtomicInteger got = new AtomicInteger(-1);
         CountDownLatch done = new CountDownLatch(1);
         H.post(() -> {
-            act("pulse " + dir, () -> {
+            THREAD.run("pulse " + dir, () -> {
                 int ran = 0;
                 try {
                     ran = LensPulse.run(new LensPulse.Motor() {
-                        @Override public void start() throws Exception {
-                            sMoving = true;
-                            Focuser.start(dir);
-                        }
+                        @Override public void start() throws Exception { Focuser.start(dir); }
 
                         @Override public void stop() throws Exception { MOTOR.stop(); }
                     }, steps, LensPulse.FOCUS_MS, LensPulse.THREAD);
@@ -105,32 +90,8 @@ final class Focuser {
         return got.get();
     }
 
-    /** Any other focus job (auto focus) after the queued key work. */
-    static void run(String what, Job j) {
-        H.post(() -> {
-            try {
-                j.run();
-            } catch (Exception e) {
-                Log.w(App.TAG, "focus " + what + ": " + e);
-            }
-        });
-    }
-
-    /** One call of the motor on this thread, then its timer as it stands now. */
-    private static void act(String what, Job j) {
-        try {
-            j.run();
-        } catch (Exception e) {
-            Log.w(App.TAG, "focus " + what + ": " + e);
-        }
-        sMoving = MOTOR.moving();
-        arm();
-    }
-
-    private static void arm() {
-        H.removeCallbacks(TIMER);
-        if (MOTOR.timer() >= 0) H.postDelayed(TIMER, MOTOR.timer());
-    }
+    /** Any other focus job (auto focus, the end of the overlay) after the queued key work. */
+    static void run(String what, MotorThread.Job j) { THREAD.post(what, j); }
 
     private static void start(int dir) throws Exception {
         if (dir != Hal.FOCUS_NEAR && dir != Hal.FOCUS_FAR) throw new IllegalArgumentException("focus direction " + dir);

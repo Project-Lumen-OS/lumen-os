@@ -20,6 +20,8 @@
     <string name="lm_name_taken">هذا الاسم مستخدم بالفعل</string>
     <string name="lm_failed">لم ينفذ جهاز العرض ذلك</string>
     <string name="lm_moving">العدسة تتحرك</string>
+    <string name="lens_unknown">موضع العدسة غير معروف</string>
+    <string name="move_head">جهاز العرض يدور</string>
     <string name="lm_with_autofocus">أكمل جهاز العرض الحركة بنفسه مع التركيز التلقائي</string>
     <string name="lm_full">لا مكان لوضع آخر. احذف وضعا أولا.</string>
 </resources>

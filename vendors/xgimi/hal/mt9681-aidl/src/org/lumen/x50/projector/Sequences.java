@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.geometry.Way;
 
@@ -59,6 +60,20 @@ final class Sequences {
      */
     static int autoKeystone(Hal h) throws Exception {
         return h.autoKeystone();
+    }
+
+    /** What {@link #autoKeystoneIfFree} answers when it sent nothing; the vendor answers a byte. */
+    static final int AK_TAKEN = Integer.MIN_VALUE;
+
+    /** {@link #autoKeystone}, which runs the focus and the zoom motor, only while nobody else has them (GeometryOwner). */
+    static int autoKeystoneIfFree(Hal h) throws Exception {
+        Object run = new Object();
+        if (!GeometryOwner.take(GeometryOwner.Tool.KEYSTONE, run)) return AK_TAKEN;
+        try {
+            return autoKeystone(h);
+        } finally {
+            GeometryOwner.closed(run);
+        }
     }
 
     /**
@@ -322,7 +337,10 @@ final class Sequences {
             if (active) return;
             active = true;
             akPaused = h.get(HalToggle.MOVE_AK);
-            if (akPaused) h.moveAkTriggerSet(false);
+            if (akPaused) {
+                GeometryOwed.owe(GeometryOwed.ANGLES_AK);
+                h.moveAkTriggerSet(false);
+            }
             h.motionCalSet(true);
         }
 
@@ -338,7 +356,7 @@ final class Sequences {
             try {
                 h.motionCalSet(false);
             } finally {
-                if (resume) h.moveAkTriggerSet(true);
+                if (resume) GeometryOwed.resumeMoveAk(GeometryOwed.ANGLES_AK, () -> h.moveAkTriggerSet(true));
             }
         }
     }

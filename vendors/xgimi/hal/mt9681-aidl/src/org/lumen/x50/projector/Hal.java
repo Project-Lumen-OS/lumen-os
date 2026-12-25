@@ -393,9 +393,12 @@ interface Hal {
 
     /**
      * ProjectorFocusManager 98 getTiltShiftMovePositionPercentage(0 horizontal | 1 vertical): where the lens shift
-     * stands, "a,b" (stock DisplacementUtils.getPercentOffsetList, read by org.lumen.menu.ShiftRange).
+     * stands, "a,b" (stock DisplacementUtils.getPercentOffsetList, read by org.lumen.menu.LensSpot).
      */
     String shiftPosition(int orientation) throws Exception;
+
+    /** ProjectorFocusManager 97 getTiltShiftMoveStatus: the lens shift moves along this axis (as 98) now, whoever started it. */
+    boolean shiftMoving(int orientation) throws Exception;
 
     /** SystemManager 147 setPushPullScreenState(1 | 0): stock ZoomMoveWind.showZoomAndOpticalShift / hideKstWind. */
     boolean pushPullScreenState(int state) throws Exception;

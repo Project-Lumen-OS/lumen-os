@@ -34,6 +34,7 @@ final class LensOpen {
         List<String> failed = new ArrayList<>();
         if (!onVendor) {
             onVendor = true;
+            GeometryOwed.owe(GeometryOwed.SCREEN);
             step(failed, "setPushPullScreenState(1)", () -> h.pushPullScreenState(1));
             step(failed, "setTiltShiftKstAlgInfo", h::shiftKstAlgInfo);
         }
@@ -47,7 +48,10 @@ final class LensOpen {
         if (!onVendor) return null;
         onVendor = false;
         List<String> failed = new ArrayList<>();
-        step(failed, "setPushPullScreenState(0)", () -> h.pushPullScreenState(0));
+        step(failed, "setPushPullScreenState(0)", () -> {
+            h.pushPullScreenState(0);
+            GeometryOwed.paid(GeometryOwed.SCREEN);
+        });
         return failed.isEmpty() ? null : failed.get(0);
     }
 

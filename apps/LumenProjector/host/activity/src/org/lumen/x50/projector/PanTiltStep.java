@@ -7,7 +7,7 @@ enum PanTiltStep {
     NONE,
     /** the picture moved one step */
     SHIFTED,
-    /** at the edge, the head does not turn (already turning, no head that way) */
+    /** at the edge, the head does not start (already turning, no head that way, the vendor refused) */
     EDGE,
     /** at the edge, the head started turning */
     HEAD

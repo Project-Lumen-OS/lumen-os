@@ -17,8 +17,9 @@ import org.lumen.projector.geometry.Way;
  * <p>Zoom: LensOpen.open (147(1), 104, 112(false), zoomStart(0) and the dial reads), Zoom.step per press at most one
  * every Zoom.DEBOUNCE_MS (setKstPrepare(true, 2) at the first), then the screen's close: Zoom.close (47 after an optical
  * change, zoomFinish(0), setKstPrepare(false, 2)) and LensOpen.leave (147(0)). Lens shift: the same open, the shift page
- * (Zoom.hide, 112(true)), each press LensHold.press held LensPulse.SHIFT_MS and LensHold.stop (setTiltShiftMove(5),
- * setTiltShiftCompensation), then LensHold.hide (setKstPrepare(false, 1)), Zoom.close and 147(0). The motors keep the
+ * (Zoom.hide, 112(true)), the lens read (LensFollow), each press LensHold.press held LensPulse.SHIFT_MS and LensHold.stop
+ * (setTiltShiftMove(5), setTiltShiftCompensation), the lens read again, then Zoom.close, LensHold.hide
+ * (setKstPrepare(false, 1)) and 147(0). The motors keep the
  * vendor's own end stops and the dial's bounds; every close step runs even when an earlier one failed.
  */
 final class DirectLens {
@@ -89,26 +90,39 @@ final class DirectLens {
         return ProjectorFeatures.Result.failed(null);
     }
 
-    /** {@code steps} short presses of one arrow on the shift page: DONE when every press ran to its stop. */
+    /**
+     * {@code steps} short presses of one arrow on the shift page: DONE when every press ran to its stop, AT_END refused when
+     * the lens stood at that end before the first one, FAILED also when the vendor said no and the lens stands where it
+     * stood.
+     */
     ProjectorFeatures.Result shift(String dir, int steps) {
         Way k = shiftKey(dir);
         if (k == null) return ProjectorFeatures.Result.failed(null);
         problems.clear();
         problems.addAll(screen.open());
         int n = 0;
+        boolean atEnd = false, stood = false;
         try {
             zoom.hide();
             h.shiftPage(true);
-            n = LensPulse.run(new LensPulse.Motor() {
+            LensFollow lens = new LensFollow(h);
+            lens.open();
+            atEnd = LensHold.spent(k, lens.read());
+            if (!atEnd) n = LensPulse.run(new LensPulse.Motor() {
                 @Override public void start() throws Exception { shift.press(k); }
 
                 @Override public void stop() throws Exception { shift.stop(); }
             }, steps, LensPulse.SHIFT_MS, sleep);
+            if (n > 0 && shift.refused()) {
+                lens.read();
+                stood = lens.state(shift) == LensFollow.State.REFUSED;
+            }
         } catch (Exception e) {
             problems.add("shift: " + e);
         }
         close(true);
-        return n == steps ? ProjectorFeatures.Result.done(null) : ProjectorFeatures.Result.failed(null);
+        if (atEnd) return ProjectorFeatures.Result.refused(ProjectorFeatures.LensSteps.AT_END, null);
+        return n == steps && !stood ? ProjectorFeatures.Result.done(null) : ProjectorFeatures.Result.failed(null);
     }
 
     /** The screen's close (LensActivity.closeAll): the shift stops, Zoom.close, LensHold.hide, 147(0); each on its own. */

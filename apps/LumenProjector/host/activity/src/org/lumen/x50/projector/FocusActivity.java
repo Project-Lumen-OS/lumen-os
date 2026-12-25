@@ -23,7 +23,7 @@ import org.lumen.menu.FocusChart;
 import org.lumen.projector.panel.FocusChartView;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.icons.Icons;
-import org.lumen.projector.ui.ToolActivity;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
@@ -39,13 +39,15 @@ import org.lumen.ui.theme.Ui;
  * a deliberate deviation from stock FocusAdjust, which hides 3 s after the last key, HIDE_MENU_DELAY_TIME 3000): no
  * timer closes it; it closes at once when it loses the front (the LumenEyeGuard cover, another app, sleep): a moving
  * lens is stopped then. A plain activity (no overlay window), so
- * the eye-protection cover always stays above it. A Lumen tool screen (ToolActivity, org.lumen.menu.KeyTools): a quick
+ * the eye-protection cover always stays above it. A Lumen tool screen (GeometryActivity, org.lumen.menu.KeyTools): a quick
  * menu shown when it opens waits under it and has the keys again when it closes; the gear closes it like any other
  * key. All motor work goes through Focuser. Behind the bar the stock focus chart of the model (FocusAdjust's window
  * background cp01_focus_bk, the MIRA line's short one, and the centre dial: org.lumen.menu.FocusChart); OK shows or
  * hides it, the bar names that key, LEFT / RIGHT turn the dial's rings.
  */
-public final class FocusActivity extends ToolActivity {
+public final class FocusActivity extends GeometryActivity {
+    public FocusActivity() { super(GeometryOwner.Tool.FOCUS); }
+
     /** The overlay on screen (main thread). */
     private static FocusActivity sOpen;
 
@@ -55,7 +57,8 @@ public final class FocusActivity extends ToolActivity {
     private FocusChartView chart;
 
     /**
-     * Opens the overlay (any thread) unless the eye-protection guard or an unknown activity is in front; an open
+     * Opens the overlay (any thread) unless the eye-protection guard or an unknown activity is in front or an auto keystone
+     * or a lens move has the motors (the note says so); an open
      * overlay stays as it is (stock: message 14 only when FocusAdjust is not shown). Sends manualFocus(17) before any
      * key the caller sends next. True when the overlay is (or will be) on screen.
      */
@@ -93,6 +96,7 @@ public final class FocusActivity extends ToolActivity {
         }
         long now = SystemClock.elapsedRealtime();
         if (isOpen() || now - sStartedAt < STARTING_MS) return true;
+        if (refused(c)) return false;
         sStartedAt = now;
         Focuser.enter();
         c.startActivity(new Intent(c, FocusActivity.class).putExtra(EXTRA_OVER_MENU, overMenu)
@@ -191,6 +195,7 @@ public final class FocusActivity extends ToolActivity {
 
     @Override protected void onPause() {
         Focuser.stop();
+        Focuser.run("closed", this::released);
         if (sOpen == this) {
             sOpen = null;
             sShown = false;

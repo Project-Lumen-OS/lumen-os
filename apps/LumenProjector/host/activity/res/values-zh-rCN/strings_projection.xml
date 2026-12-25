@@ -20,6 +20,8 @@
     <string name="lm_name_taken">名称已存在</string>
     <string name="lm_failed">投影仪未执行</string>
     <string name="lm_moving">镜头移动中</string>
+    <string name="lens_unknown">镜头位置未知</string>
+    <string name="move_head">投影仪正在转动</string>
     <string name="lm_with_autofocus">投影仪已自行完成移动，并进行了自动对焦</string>
     <string name="lm_full">没有空间保存更多位置，请先删除一个</string>
 </resources>

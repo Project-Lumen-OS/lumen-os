@@ -16,8 +16,10 @@ src/org/lumen/projector/power/SleepTimer.java
 src/org/lumen/projector/power/TimerStyle.java
 src/org/lumen/projector/power/StrPrepare.java
 src/org/lumen/projector/panel/ProjectorMenu.java
-# the rules of the geometry: how the projector stands, the zoom dial, held motors, closes owed to the vendor
+# the rules of the geometry: who has the motors, how the projector stands, the zoom dial, held motors, closes owed to the vendor
+src/org/lumen/projector/geometry/GeometryOwner.java
 src/org/lumen/projector/geometry/HeldMotor.java
+src/org/lumen/projector/geometry/MotorThread.java
 src/org/lumen/projector/geometry/OwedCalls.java
 src/org/lumen/projector/geometry/OwedStore.java
 src/org/lumen/projector/geometry/Placement.java

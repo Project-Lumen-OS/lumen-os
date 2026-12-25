@@ -3,6 +3,7 @@ package org.lumen.x50.projector;
 
 import org.lumen.hal.HashRule;
 import org.lumen.projector.cec.EarcLink;
+import org.lumen.projector.geometry.GeometryOwner;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -191,10 +192,7 @@ public final class X50Menu {
 
         @Override public void userModeMade(int id) { CustomPictures.made(id); }
 
-        @Override public void autoFocus() {
-            KeyReceiver.focusNotice(app);
-            KeyReceiver.autoFocus(app);
-        }
+        @Override public void autoFocus() { KeyReceiver.autoFocus(app, true); }
 
         @Override public OutputState sound() { return SoundOutput.state(); }
 
@@ -215,20 +213,18 @@ public final class X50Menu {
         }
 
         /**
-         * A stored lens position may not be recalled while a tool screen of the app owns the remote (zoom and shift,
-         * corners, rotation, manual focus: KeyTools), while a geometry page still owes the vendor its close
-         * (GeometryOwed: the screen displacement page after its first key) or while the focus motor may move.
+         * Neither a stored lens position nor a step of the network API moves anything while a page of the app has the
+         * remote or the motors, while an auto keystone runs, or while a motor whose stop got lost may still run.
          */
         @Override public String lensBusy() {
-            boolean busy = org.lumen.menu.KeyTools.front() != null || GeometryOwed.any() || Focuser.isMoving();
-            return busy ? org.lumen.menu.ProjectorFeatures.LensPositions.SCREEN_OPEN : null;
+            return GeometryOwner.taken() ? org.lumen.menu.ProjectorFeatures.LensPositions.SCREEN_OPEN : null;
         }
 
         /**
          * The motors the app's screens move here: the focus (FocusActivity), the zoom (LensActivity's zoom page, where
-         * the menu has the zoom row) and the lens shift of its shift page, the stock zoom_and_optical_shift screen of the
-         * X50 and TITAN trees; the RS30 trees put the screen displacement with the pan-tilt head there instead (zoom.move,
-         * MoveActivity), which moves the picture and the head, not a lens: no shift steps.
+         * the menu has the zoom row) and the lens shift of its shift page: the stock zoom_and_optical_shift screen, which the
+         * X50, TITAN and RS30 trees all have (the RS30 trees have the screen displacement zoom.move beside it, another
+         * thing: it moves the picture in the panel and the head).
          */
         @Override public java.util.Set<String> lensMotors() {
             ModelMenu m = ModelMenu.of(App.bootModel());
@@ -236,12 +232,24 @@ public final class X50Menu {
             java.util.Set<String> out = new java.util.LinkedHashSet<>();
             out.add(org.lumen.menu.ProjectorFeatures.LensSteps.FOCUS);
             if (zoom) out.add(org.lumen.menu.ProjectorFeatures.LensSteps.ZOOM);
-            if (zoom && !m.has(FeatureId.ZOOM_MOVE)) out.add(org.lumen.menu.ProjectorFeatures.LensSteps.SHIFT);
+            if (zoom) out.add(org.lumen.menu.ProjectorFeatures.LensSteps.SHIFT);
             return out;
         }
 
         /** The focus steps on Focuser's thread (the stock settings' pulse), zoom and shift on LensActivity's (DirectLens). */
         @Override public Result lensStep(String motor, String dir, int steps) {
+            Object run = new Object();
+            if (!GeometryOwner.take(GeometryOwner.Tool.STEPS, run)) {
+                return Result.refused(org.lumen.menu.ProjectorFeatures.LensPositions.SCREEN_OPEN, null);
+            }
+            try {
+                return steps(motor, dir, steps);
+            } finally {
+                GeometryOwner.closed(run);
+            }
+        }
+
+        private static Result steps(String motor, String dir, int steps) {
             if (org.lumen.menu.ProjectorFeatures.LensSteps.FOCUS.equals(motor)) {
                 int d = org.lumen.menu.ProjectorFeatures.LensSteps.NEAR.equals(dir) ? Hal.FOCUS_NEAR
                         : org.lumen.menu.ProjectorFeatures.LensSteps.FAR.equals(dir) ? Hal.FOCUS_FAR : -1;

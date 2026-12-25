@@ -7,10 +7,9 @@ import android.os.Bundle;
 import android.util.Log;
 
 import org.lumen.projector.ak.AkScreen;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.setup.SetupBridge;
 import org.lumen.remote.RemotePairing;
-
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * The Lumen Setup bridge on the X50: the X50 family's hardware methods of the shared protocol (apps/LumenProjector/core
@@ -24,8 +23,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * ("unsupported": Setup hides the row), set_launcher ("unsupported": Setup records the choice, as before t12).
  */
 public final class X50SetupBridge extends SetupBridge {
-    private static final AtomicBoolean KST_RUNNING = new AtomicBoolean();
-
     public X50SetupBridge() {
         super(App.TAG);
     }
@@ -49,24 +46,24 @@ public final class X50SetupBridge extends SetupBridge {
                     ready = false;
                 }
                 b.putBoolean("ready", ready);
-                b.putBoolean("kstRunning", KST_RUNNING.get());
+                b.putBoolean("kstRunning", GeometryOwner.isOpen(GeometryOwner.Tool.KEYSTONE));
                 b.putBoolean("afBusy", false);
                 b.putBoolean("akOverlay", AkScreen.isActive());     // the auto keystone screen is up (Setup waits)
                 b.putBoolean("curtainFit", false);
                 return b;
             }
             case "af_run":
-                KeyReceiver.autoFocus(app);
-                return ok();
+                return KeyReceiver.autoFocus(app, false) ? ok() : err("busy");
             case "kst_auto": {
-                if (AkScreen.isActive() || !KST_RUNNING.compareAndSet(false, true)) return err("busy");
+                Object run = new Object();
+                if (!GeometryOwner.take(GeometryOwner.Tool.KEYSTONE, run)) return err("busy");
                 new Thread(() -> {
                     try {
                         Sequences.autoKeystone(new Gmpf());
                     } catch (Exception e) {
                         Log.w(App.TAG, "bridge kst_auto: " + e);
                     } finally {
-                        KST_RUNNING.set(false);
+                        GeometryOwner.closed(run);
                     }
                 }, "lumen-bridge-kst").start();
                 return ok();
@@ -77,12 +74,12 @@ public final class X50SetupBridge extends SetupBridge {
                 if (ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.KEYSTONE_MANUAL)) {
                     return err("unsupported");                          // no four-corner row on this model (G0153)
                 }
-                if (AkScreen.isActive()) return err("busy");
+                if (GeometryOwner.refusal() != null) return err("busy");
                 app.startActivity(new Intent(app, CornerActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 return ok();
             case "focus_manual":
                 // the stock manual focus overlay (as the remote's manual focus key), not the menu
-                return !AkScreen.isActive() && FocusActivity.open(app) ? ok() : err("busy");
+                return GeometryOwner.refusal() == null && FocusActivity.open(app) ? ok() : err("busy");
             case "toggles_get":
                 return toggles(hal);
             case "toggle_set": {

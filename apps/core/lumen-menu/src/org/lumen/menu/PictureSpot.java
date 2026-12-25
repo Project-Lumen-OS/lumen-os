@@ -59,6 +59,9 @@ public final class PictureSpot {
 
     public boolean known() { return xy != null; }
 
+    /** Both are known and the picture stands where it stood. */
+    public boolean samePlace(PictureSpot o) { return xy != null && java.util.Arrays.equals(xy, o.xy); }
+
     public int ways() { return ways; }
 
     public boolean can(int way) { return (ways & way) == way; }

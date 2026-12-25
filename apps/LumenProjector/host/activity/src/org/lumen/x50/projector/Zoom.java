@@ -74,6 +74,7 @@ final class Zoom {
             session = false;
             h.zoomFinish();
         }
+        GeometryOwed.owe(GeometryOwed.ZOOM);
         h.zoomStart();
         session = true;
         read();
@@ -211,6 +212,7 @@ final class Zoom {
             session = false;
             try {
                 h.zoomFinish();
+                GeometryOwed.paid(GeometryOwed.ZOOM);
             } catch (Exception e) {
                 if (first == null) first = e;
             }

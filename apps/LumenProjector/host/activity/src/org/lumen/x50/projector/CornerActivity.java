@@ -26,7 +26,7 @@ import org.lumen.projector.geometry.Way;
 import org.lumen.projector.panel.CornerView;
 import org.lumen.projector.panel.FocusChartView;
 import org.lumen.projector.panel.MenuController;
-import org.lumen.projector.ui.ToolActivity;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.ui.TvFocus;
 
 /**
@@ -41,13 +41,15 @@ import org.lumen.ui.TvFocus;
  * the arrows take. The page always opens in the stock step.
  * The corners are always read from the vendor first (nothing is overwritten without a key press).
  * Reset as stock KeyStoneWind.onKey: MENU released (the X50 remote sends it while the gear is held) or the held gear,
- * this tool screen's menu key (ToolActivity, org.lumen.menu.KeyTools) = Sequences.cornerReset, then the focused corner
+ * this tool screen's menu key (GeometryActivity, org.lumen.menu.KeyTools) = Sequences.cornerReset, then the focused corner
  * is probed again. A short gear shows or hides the test chart (never the quick menu over the corners).
  * Around the window the stock KeyStoneWind session ({@link GeometrySession}, KEYSTONE): shown = the stock game check
  * first (top game speed: the stock toast, the page closes, nothing sent), then 147(1) and the move auto keystone paused;
  * the first key that is not BACK = 185(true, 0); hidden = 185(false, 0), the move auto keystone back, 147(0).
  */
-public final class CornerActivity extends ToolActivity {
+public final class CornerActivity extends GeometryActivity {
+    public CornerActivity() { super(GeometryOwner.Tool.CORNERS); }
+
     /**
      * Opened from the menu's corner row: BACK reopens the menu on that row (stock KeyStoneWind is a window over the
      * still open newsettings menu, so its BACK, hideKstWind, lands in the menu again; t14 live: BACK went to Home).
@@ -77,6 +79,10 @@ public final class CornerActivity extends ToolActivity {
         }
         if (ModelMenu.lacks(App.bootModel(), org.lumen.menu.FeatureId.KEYSTONE_MANUAL)) {
             finish();                    // a model without the four-corner row (G0153): no entry opens it
+            return;
+        }
+        if (refused(this)) {
+            finish();
             return;
         }
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -153,6 +159,7 @@ public final class CornerActivity extends ToolActivity {
         } catch (Exception e) {
             Log.w(App.TAG, "corner session close: " + e);
         }
+        released();
     }
 
     /** Stock isFirst: the first key DOWN that is not BACK sends 185(true, 0), once per session. */

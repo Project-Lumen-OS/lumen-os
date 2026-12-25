@@ -25,8 +25,7 @@ public final class PanelReceiver extends BroadcastReceiver {
         String action = i.getStringExtra("action");
         Log.i(App.TAG, "panel request: " + i.getAction() + " " + action + "/" + i.getStringExtra("section"));
         if ("autofocus".equals(action)) {
-            KeyReceiver.focusNotice(c);
-            KeyReceiver.autoFocus(c);
+            KeyReceiver.autoFocus(c, true);
         } else if ("lamp_standby".equals(action)) {
             PowerActions.sleep("Lumen Home tile");
         } else if ("sleep_timer".equals(action)) {

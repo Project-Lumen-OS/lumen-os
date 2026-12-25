@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # x50-feedback1 screens on host stubs (no device): sh apps/core/lumen-menu/test/screens/run.sh [PNG_DIR]
 # ScreensTest: the REAL QpdTip (focus page remote picture per remote kind), CornerView (four-corner keystone page,
-#     stock KeyStoneWind look) and ShiftRangeView over ShiftRange (lens shift range, stock DisplacementCell), drawn
-#     offscreen over the projection test's android.graphics stubs; pixel checks, the stock position rule, the texts in
+#     stock KeyStoneWind look) and ShiftRangeView over LensSpot (lens shift range, stock DisplacementCell), drawn
+#     offscreen over the projection test's android.graphics stubs; pixel checks, the texts in
 #     every language. PNG_DIR: the review renders (English and Russian).
 set -eu
 T=$(cd "$(dirname "$0")" && pwd)

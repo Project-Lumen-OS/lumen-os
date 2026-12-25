@@ -85,7 +85,7 @@ final class GeometrySession {
         open = false;
         String owedPrepare = GeometryOwed.prepare(GeometryHal.PREPARE_KEYSTONE);
         Call prepare = keyed ? paid(owedPrepare, () -> h.kstPrepare(false, GeometryHal.PREPARE_KEYSTONE)) : null;
-        Call resume = akPaused ? paid(GeometryOwed.MOVE_AK, () -> h.moveAkTriggerSet(true)) : null;
+        Call resume = akPaused ? () -> GeometryOwed.resumeMoveAk(GeometryOwed.MOVE_AK, () -> h.moveAkTriggerSet(true)) : null;
         Call screen = paid(GeometryOwed.SCREEN, () -> h.pushPullScreenState(0));
         keyed = false;
         akPaused = false;
@@ -95,14 +95,13 @@ final class GeometrySession {
         if (first != null) throw first;
     }
 
-    private interface Call { boolean run() throws Exception; }
+    private interface Call { void run() throws Exception; }
 
     /** The closing call, then its marker cleared (GeometryOwed); a call that throws keeps the marker. */
     private static Call paid(String key, Call c) {
         return () -> {
-            boolean r = c.run();
+            c.run();
             GeometryOwed.paid(key);
-            return r;
         };
     }
 

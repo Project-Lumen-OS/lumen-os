@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
-import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -19,7 +18,11 @@ import android.widget.TextView;
 
 import org.lumen.menu.OkPress;
 import org.lumen.menu.EdgeFrame;
+import org.lumen.menu.PictureSpot;
+import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.geometry.MotorThread;
 import org.lumen.projector.panel.EdgeFrameView;
+import org.lumen.projector.panel.ShiftRangeView;
 import org.lumen.icons.IconText;
 import org.lumen.menu.FeatureId;
 import org.lumen.ui.Inter;
@@ -29,12 +32,15 @@ import org.lumen.ui.theme.Ui;
 /**
  * The RS30's screen displacement page (menu row zoom.move, stock settings tree projection_screen > move_only,
  * newsettings OnlyDisplacementView): the arrows shift the picture, past its edge the pan-tilt head turns the projector
- * while the arrow is held (PanTiltMove, the stock PtzViewModel). BACK (its UP) closes; closing, focus loss or no key
- * repeat for LensHold.WATCHDOG_MS while the head turns stop it, and the watchdog tries a failed stop again. All HAL work
- * runs in key order on the thread "lumen-move", a repeat only when no press waits there (RepeatGate); a plain activity,
- * so the eye-protection cover stays above. Opens only where ModelMenu names zoom.move.
+ * while the arrow is held (PanTiltMove, the stock PtzViewModel). The card shows where the picture stands in the panel and
+ * which ways it can still go, read from the vendor when the page opens and after each move (ShiftRangeView over
+ * PanTiltMove.spot); the head has no position, so its turning is a word, never a moved frame. BACK (its UP) closes;
+ * closing, focus loss or no key repeat while the head turns stop it. All HAL work runs in key order on the thread
+ * "lumen-move", a repeat only when no press waits there (RepeatGate); a plain activity, so the eye-protection cover stays
+ * above. Opens only where ModelMenu names zoom.move. A Lumen tool screen (GeometryActivity): the gear stops the head and
+ * opens nothing over the page.
  */
-public final class MoveActivity extends Activity {
+public final class MoveActivity extends GeometryActivity {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Handler H;
     private static final Gmpf HAL = new Gmpf();
@@ -50,26 +56,31 @@ public final class MoveActivity extends Activity {
         H = new Handler(t.getLooper());
     }
 
-    private static final Runnable WATCHDOG = () -> {
-        if (!MOVE.headMoving()) return;
-        Log.w(App.TAG, "pan-tilt: no key repeat for " + LensHold.WATCHDOG_MS + " ms or a failed stop, stopping");
-        try {
-            MOVE.stopHead();
-        } catch (Exception e) {
-            Log.w(App.TAG, "pan-tilt watchdog stop: " + e);
-        }
-        retryStop();
-    };
+    private static final MotorThread HEAD = new MotorThread(H, MOVE.head(), App.TAG, "pan-tilt head", () -> {
+        MOVE.head().timeUp();
+        look(0);
+    });
+    /** While an arrow steps the picture it is read once in this time. */
+    private static final long LOOK_MS = 300;
+    private static final Runnable LOOK = MoveActivity::readSpot;
+    /** The page on screen, null = nobody looks and nothing is read. */
+    private static volatile MoveActivity sWatching;
+    /** The picture at the last read, a step since then that the vendor took, and the last arrow met the edge ("lumen-move"). */
+    private static PictureSpot sSpot = PictureSpot.UNKNOWN;
+    private static boolean sStepped, sEdge;
+
+    public MoveActivity() { super(GeometryOwner.Tool.SHIFT); }
 
     private boolean closed;
     private TextView status;
+    private ShiftRangeView range;
     private EdgeFrameView frame;
     private final OkPress okPress = new OkPress();
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (!App.isX50() || !ModelMenu.of(App.bootModel()).has(FeatureId.ZOOM_MOVE)
-                || !Menu.mayOpenOver(KeyReceiver.topPackage(this))) {
+                || !Menu.mayOpenOver(KeyReceiver.topPackage(this)) || refused(this)) {
             finish();
             return;
         }
@@ -89,10 +100,11 @@ public final class MoveActivity extends Activity {
         bg.setCornerRadius(dp(Theme.Radius.CARD_X50 / 2));
         card.setBackground(bg);
         card.addView(Ui.label(this, getString(R.string.lumen_m_zoom_move), Theme.Text.TITLE_X50, Theme.Color.WHITE, Gravity.CENTER));
+        range = new ShiftRangeView(this);
+        range.show(PictureSpot.UNKNOWN);
+        card.addView(range);
         status = Ui.label(this, "", Theme.Text.BODY_STRONG, Theme.Color.WHITE, Gravity.CENTER);
-        // the four remote arrows as key icons of the shared icon set (apps/core/lumen-icons), not text glyphs
-        status.setText(IconText.keys(this,
-                "" + IconText.LEFT + "  " + IconText.UP + "  " + IconText.DOWN + "  " + IconText.RIGHT));
+        say(0);
         card.addView(status);
         TextView hint = Ui.label(this, getString(R.string.lumen_m_move_hint), Theme.Text.HINT, Theme.Color.WHITE, Gravity.CENTER);
         hint.setAlpha(Theme.Alpha.MUTED_X50_HINT_A);
@@ -110,13 +122,13 @@ public final class MoveActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (closed) return;
-        H.post(() -> {
-            try {
-                MOVE.open();
-                Log.i(App.TAG, "screen displacement: open");
-            } catch (Exception e) {
-                Log.w(App.TAG, "screen displacement open: " + e);
-            }
+        sWatching = this;
+        HEAD.post("open", () -> {
+            sSpot = PictureSpot.UNKNOWN;
+            sStepped = sEdge = false;
+            look(0);
+            MOVE.open();
+            Log.i(App.TAG, "screen displacement: open");
         });
     }
 
@@ -128,8 +140,11 @@ public final class MoveActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean has) {
         super.onWindowFocusChanged(has);
-        if (!has) H.post(MoveActivity::stopHeadNow);
+        if (!has) HEAD.post("focus loss", MOVE::stopHead);
     }
+
+    /** The remote's menu key (org.lumen.menu.KeyTools): the head stops, and no menu opens over a page whose head may turn. */
+    @Override public void onMenuKey(boolean held) { HEAD.post("gear", MOVE::stopHead); }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int code = e.getKeyCode();
@@ -149,8 +164,14 @@ public final class MoveActivity extends Activity {
             default:
         }
         if (PanTiltMove.direction(code) == 0) return true;
-        if (!down) H.post(() -> release(code));                      // any UP, also a cancelled one
-        else if (REPEATS.offer(e.getRepeatCount())) H.post(() -> press(code));
+        if (!down) {                                                 // any UP, also a cancelled one
+            HEAD.post("up " + code, () -> {
+                look(0);
+                MOVE.up(code);
+            });
+        } else if (REPEATS.offer(e.getRepeatCount())) {
+            HEAD.post("key " + code, () -> press(code));
+        }
         return true;
     }
 
@@ -163,54 +184,55 @@ public final class MoveActivity extends Activity {
 
     // ------------------------------------------------------------------ HAL thread
 
-    private void press(int code) {
+    private static void press(int code) throws Exception {
         REPEATS.taken();
-        try {
-            PanTiltStep s = MOVE.down(code);
-            H.removeCallbacks(WATCHDOG);
-            if (MOVE.headMoving()) H.postDelayed(WATCHDOG, LensHold.WATCHDOG_MS);
-            if (s == PanTiltStep.HEAD) Log.i(App.TAG, "pan-tilt: head turns (key " + code + ")");
-        } catch (Exception ex) {
-            Log.w(App.TAG, "screen displacement key " + code + ": " + ex);
-        }
+        PanTiltStep s = MOVE.down(code);
+        if (s == PanTiltStep.HEAD) Log.i(App.TAG, "pan-tilt: head turns (key " + code + ")");
+        if (s == PanTiltStep.SHIFTED) sStepped = true;
+        sEdge = s == PanTiltStep.EDGE;
+        if (MOVE.turning()) show(null, R.string.move_head);
+        else if (!H.hasCallbacks(LOOK)) H.postDelayed(LOOK, LOOK_MS);
     }
 
-    private static void release(int code) {
-        H.removeCallbacks(WATCHDOG);
-        try {
-            MOVE.up(code);
-        } catch (Exception ex) {
-            Log.w(App.TAG, "pan-tilt stop: " + ex);
-        }
-        retryStop();
+    /** The picture is read in {@code after} ms, unless something asks anew before. */
+    private static void look(long after) {
+        H.removeCallbacks(LOOK);
+        H.postDelayed(LOOK, after);
     }
 
-    private static void stopHeadNow() {
-        H.removeCallbacks(WATCHDOG);
-        try {
-            MOVE.stopHead();
-        } catch (Exception ex) {
-            Log.w(App.TAG, "pan-tilt stop: " + ex);
-        }
-        retryStop();
+    /** Where the picture stands now, and what became of the steps since the last look. */
+    private static void readSpot() {
+        if (sWatching == null || MOVE.turning()) return;
+        PictureSpot now = MOVE.spot(HAL);
+        boolean stood = sStepped && now.samePlace(sSpot);
+        sStepped = false;
+        sSpot = now;
+        show(now, stood ? R.string.zs_refused : sEdge ? R.string.lumen_the_picture_is_at_the : 0);
     }
 
-    /** A stop failed and the head may still turn: the watchdog tries again (PanTiltMove.retryStop bounds it). */
-    private static void retryStop() {
-        if (MOVE.retryStop()) H.postDelayed(WATCHDOG, LensHold.WATCHDOG_MS);
+    /** The picture ({@code spot} null = as it is drawn) and the line under it, 0 = the arrows. */
+    private static void show(PictureSpot spot, int text) {
+        MoveActivity page = sWatching;
+        MAIN.post(() -> {
+            if (page == null || page.isFinishing()) return;
+            if (spot != null) page.range.show(spot);
+            page.say(text);
+        });
+    }
+
+    private void say(int text) {
+        if (text != 0) status.setText(text);
+        // the four remote arrows as key icons of the shared icon set (apps/core/lumen-icons), not text glyphs
+        else status.setText(IconText.keys(this, "" + IconText.LEFT + "  " + IconText.UP + "  " + IconText.DOWN + "  " + IconText.RIGHT));
     }
 
     private void closeAll() {
         if (closed) return;
         closed = true;
+        if (sWatching == this) sWatching = null;
         H.post(() -> {
-            H.removeCallbacks(WATCHDOG);
-            try {
-                MOVE.close();
-            } catch (Exception ex) {
-                Log.w(App.TAG, "screen displacement close: " + ex);
-            }
-            retryStop();
+            HEAD.run("close", MOVE::close);
+            released();
             Log.i(App.TAG, "screen displacement: closed");
         });
     }

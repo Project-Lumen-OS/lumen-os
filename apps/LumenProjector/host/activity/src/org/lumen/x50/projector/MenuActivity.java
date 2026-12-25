@@ -456,8 +456,7 @@ public final class MenuActivity extends Activity {
         }
         if (r == MenuRow.AUTO_FOCUS) {
             // stock: the focus runs with the picture free; the menu closes and a short notice stays
-            KeyReceiver.focusNotice(this);
-            KeyReceiver.autoFocus(getApplicationContext());
+            KeyReceiver.autoFocus(getApplicationContext(), true);
             finish();
             return;
         }
@@ -467,7 +466,7 @@ public final class MenuActivity extends Activity {
             try {
                 switch (r) {
                     case AUTO_KEYSTONE: {
-                        int v = Sequences.autoKeystone(hal);
+                        int v = Sequences.autoKeystoneIfFree(hal);
                         Log.i(App.TAG, "autoKst() -> " + v);
                         show(r, str(Menu.akResultKey(v)));
                         main.removeCallbacks(akClear);

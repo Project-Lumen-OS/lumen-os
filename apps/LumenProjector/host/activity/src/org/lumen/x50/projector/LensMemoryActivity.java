@@ -94,7 +94,7 @@ public final class LensMemoryActivity extends android.app.Activity {
         if (!App.isX50() || !org.lumen.projector.panel.MenuController.profile(this).has(FeatureId.ZOOM_MEMORY)
                 || !Mt9681Features.featuresOf(App.bootModel(), android.os.SystemProperties.get(org.lumen.hal.HashRule.FIRMWARE_PROP, ""))
                         .contains(FeatureId.ZOOM_MEMORY)
-                || !Menu.mayOpenOver(KeyReceiver.topPackage(this))) {
+                || !Menu.mayOpenOver(KeyReceiver.topPackage(this)) || GeometryActivity.refused(this)) {
             finish();
             return;
         }

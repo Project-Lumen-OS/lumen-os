@@ -6,7 +6,7 @@ import android.graphics.Canvas;
 import android.view.View;
 
 import org.lumen.menu.PictureSpot;
-import org.lumen.menu.ShiftRange;
+import org.lumen.menu.LensSpot;
 import org.lumen.projector.R;
 
 import java.awt.Color;
@@ -28,8 +28,7 @@ import javax.imageio.ImageIO;
 /**
  * x50-feedback1 screens drawn by the REAL module views on host stubs (no device): the focus page's remote picture per
  * remote kind (QpdTip FOCUS_FRONT / FOCUS_SIDE), the four-corner keystone page (CornerView, stock KeyStoneWind look) and
- * the lens shift range picture (ShiftRangeView over ShiftRange, stock DisplacementCell). Pixel checks on each, the
- * stock position rule of ShiftRange, and with a PNG_DIR the review renders in English and Russian.
+ * the lens shift range picture (ShiftRangeView over LensSpot, stock DisplacementCell). Pixel checks on each, and with a PNG_DIR the review renders in English and Russian.
  *   java org.lumen.projector.panel.ScreensTest REPO_ROOT [PNG_DIR]
  */
 public final class ScreensTest {
@@ -50,7 +49,6 @@ public final class ScreensTest {
         File res = new File(root, "apps/core/lumen-menu/res");
         CTX.DRAWABLES.put(R.drawable.lumen_focus_guide_remote_front, new VectorXml(new File(res, "drawable/lumen_focus_guide_remote_front.xml")));
         CTX.DRAWABLES.put(R.drawable.lumen_focus_guide_remote_side, new VectorXml(new File(res, "drawable/lumen_focus_guide_remote_side.xml")));
-        shiftRule();
         for (String loc : new String[]{"values", "values-ru"}) {
             strings(new File(res, loc));
             String tag = loc.equals("values") ? "en" : "ru";
@@ -251,26 +249,11 @@ public final class ScreensTest {
     }
 
     // ------------------------------------------------------------------ the lens shift range
-    static void shiftRule() {
-        ShiftRange c = ShiftRange.of("0,0", "0,0", 0);
-        check(c.known() && c.x == 0 && c.y == 0 && !c.atLeft() && !c.atRight() && !c.atTop() && !c.atBottom(), "centre");
-        check(ShiftRange.of("0.5,0", "0,0", 0).x == -0.5f, "desk: the first horizontal value is the left side");
-        check(ShiftRange.of("0.5,0", "0,0", 1).x == 0.5f, "ceiling: the first horizontal value is the right side");
-        check(ShiftRange.of("0,0.25", "0,0", 2).x == 0.25f, "rear desk = desk");
-        check(ShiftRange.of("0,0", "1,0", 0).atTop() && ShiftRange.of("0,0", "0,1", 0).atBottom(), "desk: vertical first = up");
-        check(ShiftRange.of("0,0", "1,0", 3).atBottom() && ShiftRange.of("0,0", "0,1", 3).atTop(), "rear ceiling flips vertical");
-        check(ShiftRange.of("0,1", "0,0", 0).atRight() && ShiftRange.of("1,0", "0,0", 0).atLeft(), "desk ends");
-        check(ShiftRange.of("0,0.98", "0,0", 0).atRight() == false, "0.98 is not the end yet");
-        check(ShiftRange.of("-0.3,0", "0,0", 0).x == -0.3f, "stock abs of a signed value");
-        check(ShiftRange.of("0,1.6", "0,0", 0).x == 1f, "held to the end");
-        for (String bad : new String[]{null, "", "1", "a,b", "1,2,3", "NaN,0", "Infinity,0", " , "}) {
-            check(!ShiftRange.of(bad, "0,0", 0).known() && !ShiftRange.of("0,0", bad, 0).known(), "unknown on '" + bad + "'");
-        }
-        check(!ShiftRange.UNKNOWN.atLeft() && !ShiftRange.UNKNOWN.atRight() && !ShiftRange.UNKNOWN.atTop()
-                && !ShiftRange.UNKNOWN.atBottom(), "unknown: no spent arrow");
+    static LensSpot at(String horizontal, String vertical) {
+        return LensSpot.of(horizontal, vertical, 0, LensSpot.Motion.RESTS);
     }
 
-    static BufferedImage range(ShiftRange at) {
+    static BufferedImage range(LensSpot at) {
         ShiftRangeView v = new ShiftRangeView(CTX);
         v.show(at);
         v.layout(0, 0, 520, 520);
@@ -281,8 +264,9 @@ public final class ScreensTest {
     }
 
     static void shift(String tag) throws Exception {
-        BufferedImage mid = range(ShiftRange.of("0,0", "0,0", 0)), right = range(ShiftRange.of("0,1", "0,0", 0)),
-                corner = range(ShiftRange.of("1,0", "1,0", 0)), none = range(ShiftRange.UNKNOWN);
+        BufferedImage mid = range(at("0,0", "0,0")), right = range(at("0,1", "0,0")),
+                corner = range(at("1,0", "1,0")), none = range(LensSpot.UNKNOWN),
+                moving = range(at("0,0", "0,0").with(LensSpot.Motion.MOVES));
         int m = 260;
         check(isAccent(mid.getRGB(m - 145, m)) && isAccent(mid.getRGB(m + 145, m)), "centre: the picture frame around the middle");
         check(isAccent(right.getRGB(m + 72 + 145, m)) && !isAccent(right.getRGB(m - 145, m)), "right end: the frame moved 72");
@@ -290,7 +274,9 @@ public final class ScreensTest {
         check(isAccent(corner.getRGB(m - 72 - 145, m - 96)) && isAccent(corner.getRGB(m - 72, m - 96 - 83)), "top left end: frame moved");
         check(alpha(corner, m, m - 240) < alpha(corner, m, m + 240) && alpha(corner, m - 240, m) < alpha(corner, m + 240, m),
                 "top left end: up and left spent");
-        check(alpha(none, m + 240, m) == alpha(mid, m + 240, m), "unknown: drawn as the centre, nothing spent");
+        check(alpha(none, m + 240, m) == alpha(mid, m + 240, m), "unknown: nothing spent");
+        check(!isAccent(none.getRGB(m - 145, m)) && !bright(none.getRGB(m - 145, m - 40)), "unknown: no picture frame, also not in the middle");
+        check(bright(moving.getRGB(m - 145, m - 40)) && !isAccent(moving.getRGB(m - 145, m - 40)), "moving: the frame is white");
         check(bright(mid.getRGB(m + 72, m - 5)) && !bright(mid.getRGB(m + 90, m - 5)) && mid.getRGB(m + 90, m - 5) != mid.getRGB(m + 81, m - 5),
                 "the reachable ticks bright, the ones beyond dim");
         if (out != null) {

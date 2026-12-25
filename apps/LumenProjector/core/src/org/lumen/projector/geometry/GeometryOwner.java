@@ -56,7 +56,7 @@ public final class GeometryOwner {
 
     /** The motors for a move without a screen, until {@link #closed}. False: somebody has them. */
     public static synchronized boolean take(Tool tool, Object move) {
-        if (busy() || keystoneRuns()) return false;
+        if (busy() || keystoneRuns() || stopLost()) return false;
         opened(tool, move);
         return true;
     }
@@ -89,7 +89,10 @@ public final class GeometryOwner {
 
     /** Main thread: somebody has the remote, the picture or a motor, so whoever has no screen waits. */
     public static boolean taken() {
-        if (KeyTools.front() != null || busy() || keystoneRuns()) return true;
+        return KeyTools.front() != null || busy() || keystoneRuns() || stopLost();
+    }
+
+    private static boolean stopLost() {
         for (HeldMotor m : MOTORS) if (m.stopLost() > 0) return true;
         return false;
     }
