@@ -2,22 +2,55 @@
 package org.lumen.x50.projector;
 
 import android.content.Context;
-import android.content.Intent;
+import android.util.Log;
 
 import org.lumen.menu.FeatureId;
+import org.lumen.projector.geometry.CardVendor;
 import org.lumen.projector.geometry.OwedCalls;
+import org.lumen.projector.geometry.ShiftIo;
+import org.lumen.projector.geometry.ZoomIo;
+import org.lumen.projector.panel.ZoomKind;
+import org.lumen.projector.panel.ZoomPanel;
 
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-/** The screen displacement with the pan-tilt head. */
+/** The screen shift with the pan-tilt head: the zoom screen without a size. The gear stops the head, and no menu opens over a projector that may turn. */
 final class PanTiltPart implements ModelPart {
+    /** Made when the screen first opens. */
+    private static final class Head {
+        static final CardVendor<ZoomIo> VENDOR;
+
+        static {
+            PanTiltGmpf g = new PanTiltGmpf();
+            X50Move move = new X50Move(g, g, true, line -> Log.i(Unit.TAG, "screen shift: " + line));
+            move.timer(X50Card.motor(move.motor(), "pan-tilt head", move.motor()::timeUp)::arm);
+            VENDOR = new X50Card<>(move);
+        }
+    }
+
+    private static final ZoomKind KIND = new ZoomKind() {
+        @Override public boolean sizes() { return false; }
+
+        @Override public ShiftIo.Kind shift() { return ShiftIo.Kind.HEAD; }
+
+        @Override public Gear gear() { return Gear.STOPS; }
+
+        @Override public int title() { return R.string.lumen_m_zoom_move; }
+
+        @Override public int shiftTitle() { return R.string.lumen_m_zoom_move; }
+
+        @Override public int shiftLine(boolean fine) { return R.string.lumen_m_move_hint; }
+
+        @Override public int text(ShiftIo.Says says) { return says == ShiftIo.Says.TURNS ? R.string.move_head : 0; }
+    };
+
     @Override public Set<FeatureId> screens() { return EnumSet.of(FeatureId.ZOOM_MOVE); }
 
     @Override public boolean open(Context app, FeatureId screen, Runnable back) {
-        MoveActivity.sBack = back;
-        return ModelParts.show(app, new Intent(app, MoveActivity.class));
+        if (!ModelMenu.of(Unit.model()).has(FeatureId.ZOOM_MOVE) || !EyeCover.allows(app, "screen shift")) return false;
+        return ZoomPanel.open(app, X50Menu.host(app), Head.VENDOR, KIND, back);
     }
 
     @Override public List<OwedCalls.Close> owed() { return PanTiltMove.owed(new PanTiltGmpf()); }

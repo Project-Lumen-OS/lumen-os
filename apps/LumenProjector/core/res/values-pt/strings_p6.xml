@@ -24,9 +24,6 @@
     <string name="p6_eco_off_title">Desativar a economia de energia?</string>
     <string name="p6_eco_off_msg">Na base com bateria XGIMI ou com um power bank, desativar a economia de energia pode aumentar o consumo ou desligar o projetor.</string>
     <string name="p6_eco_turn_on">Ativar</string>
-    <string name="zs_hint_stock">Setas: mover a imagem · Volume + / −: tamanho · Menu: repor · Voltar: concluído</string>
-    <string name="zs_menu_reset">Repor</string>
-    <string name="zs_reset_done">Reposto: imagem inteira, ao centro</string>
     <string name="p6_amb_color">Cor da luz</string>
     <string name="p6_amb_c_orange">Laranja</string>
     <string name="p6_amb_c_blue">Azul</string>

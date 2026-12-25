@@ -275,7 +275,7 @@ final class HalController {
     /**
      * The hooks that ran on the last connect (hal thread only). On a restart within a boot (crash, APK update) and with the
      * direct boot split the HAL connects before the modules are installed (DreamLamp, TimerLamp, GmpfCorners,
-     * OpticalZoomPanel, EarcLink...): their hooks would wait for the next reconnect, and their recovery is for this case
+     * GmpfZoom, EarcLink...): their hooks would wait for the next reconnect, and their recovery is for this case
      * (seen on a Z9X HB: a dim lamp stayed dim after a reboot).
      */
     private final java.util.Set<Runnable> firedHooks =
@@ -317,14 +317,6 @@ final class HalController {
             AfCardOverlay.onFocusEvent(type);
         } catch (Throwable t) {
             Log.w(TAG, "AfCardOverlay.onFocusEvent(" + type + "): " + t);
-        }
-        // optical zoom: every AK runs XGIMI's zoomReset (106 = AK start, 303 = its walk back failed), and the
-        // AK report (116) says whether it was a screen fit (logs/z9x_zoom_103/live_full3.txt)
-        try {
-            if (type == 106 || type == 303) org.lumen.projector.panel.OpticalZoomPanel.onVendorZoomReset(app, type);
-            else if (type == 116) org.lumen.projector.panel.OpticalZoomPanel.onAkReport(app, value);
-        } catch (Throwable t) {
-            Log.w(TAG, "zoom hook " + type + ": " + t);
         }
         if (isAkEvent(type)) {
             try {

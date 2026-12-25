@@ -7,11 +7,9 @@ import android.os.Handler;
 import android.util.Log;
 
 import org.lumen.menu.PictureNow;
-import org.lumen.menu.PictureSpot;
 import org.lumen.projector.audio.AudioPorts;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
-import org.lumen.projector.hal.KstPoint;
 import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.host.MenuParts;
 import org.lumen.projector.host.ProjectorModules;
@@ -211,82 +209,49 @@ public final class Family {
         return GmpfFeatureList.boostStepForModel(sModel);
     }
 
-    // ---- panel.OpticalZoomPanel: the Z9X lens (stock V6.15.62 ZoomStateView)
+    // ---- GmpfZoom: the Z9X lens (stock V6.15.62 ZoomStateView)
     /**
-     * Hold OK switches the arrows to the picture position (141 shift) and back (Lumen OS 1.0.8, parity keystone item 10);
-     * the Position page shows where the picture stands in the panel (186 corners, the stock four way 141 check).
+     * After the last step of the lens the dial goes on with the digital zoom, 118 over the digital range of 117 (a test Z9X:
+     * 0..36), as the stock zoom_and_move. The picture is then smaller than the panel, so the other page can move it (141).
      */
-    public static final boolean ZOOM_SHIFT = true;
-    /**
-     * The stock digital tail after the last lens step (zoom_and_move):
-     * 118 setDigitalZoomStep(digital +- 1) over the 117 digital range (a test Z9X: 0..36), the picture smaller
-     * inside the panel, so the shift has free pixels to move into.
-     */
-    public static final boolean ZOOM_DIGITAL = true;
-    /** A move whose read-back jumps more than one position stops the screen (zoom audit F4). */
+    public static final boolean ZOOM_IN_PANEL = true;
+    /** A lens whose read-back jumps more than one place ends the session (zoom audit F4). */
     public static final boolean ZOOM_JUMP_STOP = true;
-    /** A refused end position stays on the dial. */
+    /** A place at the end that the lens refuses stays on the dial. */
     public static final boolean ZOOM_END_SHRINK = false;
-    /** The log names of a limit position move, an optical one and a digital one. */
-    public static final String ZOOM_LIMIT_CALL = "IGmpf2 14", ZOOM_OPTICAL_CALL = "119", ZOOM_DIGITAL_CALL = "118";
 
-    /**
-     * panel.OpticalZoomPanel, HAL thread: where the picture stands in the panel and the ways it can still go. The
-     * corners are 186 getCorrectKeystoneFullPiont(mode 0), the picture's four corners in the 3840 x 2160 panel (stock
-     * PtzViewModel reads the same at open and close); the ways the stock four way 141 check. Corners unknown when the
-     * read fails.
-     */
-    public static PictureSpot zoomPicture(GmpfClient g, String tag) {
-        int[] c = null;
-        try {
-            KstPoint k = g.getKeystonePoints();
-            c = new int[] {k.x(KstPoint.TL), k.y(KstPoint.TL), k.x(KstPoint.TR), k.y(KstPoint.TR),
-                    k.x(KstPoint.BR), k.y(KstPoint.BR), k.x(KstPoint.BL), k.y(KstPoint.BL)};
-            Log.i(tag, "186 corners " + java.util.Arrays.toString(c));
-        } catch (Throwable t) {
-            Log.w(tag, "186 read: " + t);
-        }
-        int[] w = g.shiftChecks();
-        return PictureSpot.of(c, KstPoint.PANEL_W, KstPoint.PANEL_H, PictureSpot.ways(w[0], w[1], w[2], w[3]));
-    }
-
-    /** panel.OpticalZoomPanel, main thread: the 1.0.8 keystone refusal rules (fresh reads), then {@code open}. */
-    public static void zoomOpen(Context app, String tag, Runnable open) {
-        Hal.query((g, g2) -> PanelRules.keystone(RuleNotes.readKeystone(g, g2)), w -> {
-            if (w != null && w != RefusalReason.NONE) {
-                Log.i(tag, "open refused: " + w);
-                RuleNotes.show(app, app.getString(R.string.panel_optical_zoom), w, false);
-                return;
-            }
-            open.run();
-        });
+    /** The keystone rules of 1.0.8, freshly read: the text of the one that keeps the zoom shut, 0 = none. */
+    public static int zoomRefusal(GmpfClient g, Gmpf2Client g2, String tag) {
+        RefusalReason w = PanelRules.keystone(RuleNotes.readKeystone(g, g2));
+        if (w != RefusalReason.NONE) Log.i(tag, "refused: " + w);
+        return RuleNotes.note(w, false);
     }
 
     /**
-     * panel.OpticalZoomPanel, HAL thread: the session start, its log text. Stock OpticsZoomShiftWind.java:350 / :670:
-     * 194 setPushPullScreenState(1) around the screen, then IGmpf2 18(true, 2) and 121 zoomStart(0).
+     * The start of the session, its log text. Stock OpticsZoomShiftWind.java:350 / :670: 194 setPushPullScreenState(1) around the
+     * screen, then IGmpf2 18(true, 2) and 121 zoomStart(0).
      */
     public static String zoomEnter(GmpfClient g, Gmpf2Client g2) throws Exception {
         return "194(1) -> " + g2.setAdjustScreenOpen(true) + ", 18(true,2) -> " + g2.setKstPrepareForZoom(true)
                 + ", 121(0) -> " + g.zoomSessionStart();
     }
 
-    /** panel.OpticalZoomPanel: the limit positions count only where the HAL has the limit calls (IGmpf2 13 / 14). */
+    /** The limit positions count only where the HAL has the limit calls (IGmpf2 13 / 14). */
     public static boolean zoomHasLimit(Gmpf2Client g2) {
         return g2.hasZoomLimit();
     }
 
-    /** panel.OpticalZoomPanel, HAL thread: the limit position, IGmpf2 13 (0 or -1..-limit). */
+    /** The limit position, IGmpf2 13 (0 or -1..-limit). */
     public static int zoomLimitStep(GmpfClient g, Gmpf2Client g2) throws Exception {
         return g2.getZoomLimitStep()[1];
     }
 
-    /** panel.OpticalZoomPanel, HAL thread: one limit position move, IGmpf2 14. */
+    /** One limit position move, IGmpf2 14. */
     public static int zoomLimitMove(GmpfClient g, Gmpf2Client g2, int step) throws Exception {
         return g2.setOpticalZoomLimitStep(step);
     }
 
-    /** panel.OpticalZoomPanel, HAL thread: 120(0), 18(false, 2), 194(0); false when one of the first two failed. */
+    /** 120(0), 18(false, 2), 194(0); false when one of the first two failed. */
     public static boolean zoomClose(GmpfClient g, Gmpf2Client g2, String tag) {
         boolean ok = true;
         try { Log.i(tag, "120(0) -> " + g.zoomSessionFinish()); } catch (Throwable t) { ok = false; Log.w(tag, "120: " + t); }

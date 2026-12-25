@@ -2,7 +2,4 @@
 <!-- Traditional Chinese (Taiwan) translation of res/values/strings_kst.xml. -->
 <resources>
     <string name="kst_reason_game">HDMI 極速遊戲模式下梯形校正已關閉</string>
-    <string name="zoom_refused">投影機未能調整變焦</string>
-    <string name="zoom_unavailable">目前無法使用光學變焦</string>
-    <string name="zoom_reset_done">變焦已重設</string>
 </resources>

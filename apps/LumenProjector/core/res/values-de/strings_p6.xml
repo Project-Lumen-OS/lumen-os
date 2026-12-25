@@ -24,9 +24,6 @@
     <string name="p6_eco_off_title">Energiesparmodus ausschalten?</string>
     <string name="p6_eco_off_msg">Am XGIMI Akku-Ständer oder an einer Powerbank kann das Ausschalten des Energiesparmodus den Verbrauch erhöhen oder den Projektor ausschalten.</string>
     <string name="p6_eco_turn_on">Einschalten</string>
-    <string name="zs_hint_stock">Pfeile: Bild verschieben · Lautstärke + / −: Größe · Menü: zurücksetzen · Zurück: fertig</string>
-    <string name="zs_menu_reset">Zurücksetzen</string>
-    <string name="zs_reset_done">Zurückgesetzt: volles Bild in der Mitte</string>
     <string name="p6_amb_color">Lichtfarbe</string>
     <string name="p6_amb_c_orange">Orange</string>
     <string name="p6_amb_c_blue">Blau</string>

@@ -22,8 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android: Smart View أو البث أو العرض اللاسلكي في الإعدادات السريعة. Windows: اضغط Win و K معًا ثم اختر %1$s.</string>
     <string name="lumen_android_tv_classic">Android TV (الكلاسيكية)</string>
     <string name="lumen_apps">التطبيقات</string>
-    <string name="lumen_arrows_move_the_picture_back">الأسهم: تحريك الصورة · رجوع: تم</string>
-    <string name="lumen_arrows_move_the_picture_ok">الأسهم: تحريك الصورة · اضغط مطولًا على OK: الحجم · رجوع: تم</string>
     <string name="lumen_ask_before_connecting">السؤال قبل الاتصال</string>
     <string name="lumen_aspect_ratio">نسبة العرض إلى الارتفاع</string>
     <string name="lumen_at_every_start_and_once">عند كل تشغيل ومرة واحدة يوميًا: الطراز والإصدار والبنية ومعلومات التحديث والبلد ورقم تثبيت عشوائي والرقم التسلسلي (يحتفظ الخادم بقيمته المُجزّأة فقط). لا يتم حفظ عنوان IP الخاص بك.</string>
@@ -214,7 +212,6 @@
     <string name="lumen_reset_to_defaults">العودة إلى القيم الافتراضية</string>
     <string name="lumen_restart">إعادة التشغيل</string>
     <string name="lumen_restart_now">إعادة التشغيل الآن</string>
-    <string name="lumen_right_bigger_left_smaller_ok">يمين: أكبر · يسار: أصغر · اضغط مطولًا على OK: الموضع · رجوع: تم</string>
     <string name="lumen_saturation">التشبع</string>
     <string name="lumen_scan_with_a_phone_to">امسح الرمز بالهاتف لفتحه</string>
     <string name="lumen_screen_casting">بث الشاشة</string>

@@ -46,7 +46,7 @@ final class FocusPanel extends Panel {
         Context app = c.getApplicationContext();
         if (!Unit.known() || !EyeCover.allows(app, "manual focus")) return false;
         if (isOpen()) return true;
-        if (GeometryActivity.refused(app)) return false;
+        if (X50Card.refused(app)) return false;
         PanelHost windows = X50Menu.host(app);
         FocusPanel p = new FocusPanel(windows, back != null ? back : QuickPanel.restorer(), back == null);
         if (!windows.show(p)) return false;

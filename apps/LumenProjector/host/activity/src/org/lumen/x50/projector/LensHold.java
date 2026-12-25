@@ -4,11 +4,11 @@ package org.lumen.x50.projector;
 import org.lumen.menu.LensSpot;
 import org.lumen.projector.geometry.HeldMotor;
 import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.geometry.ShiftIo;
 import org.lumen.projector.geometry.Way;
 
 /**
- * The lens shift page of the stock X50 zoom and lens shift screen (plain Java, host-tested, one thread: the screen's
- * worker). Stock: ZoomMoveView's DisplacementView with isOnlyTiltShiftLens true -> TiltShiftLensViewModel.setShiftAdjust
+ * The lens shift of the stock X50 zoom and lens shift screen ({@link X50Zoom}; plain Java, the thread of the cards). Stock: ZoomMoveView's DisplacementView with isOnlyTiltShiftLens true -> TiltShiftLensViewModel.setShiftAdjust
  * (newsettings com/xgimi/keystone/view/zoommove/displacement/TiltShiftLensViewModel.java 152-243): a key DOWN with
  * repeat 0 reads getProjectorPutMode() (DisplayManager 3) and sends setTiltShiftMove(direction, 0f), the key UP
  * setTiltShiftMove(5, 0f) (the stop) followed by setTiltShiftCompensation() (MiddleWareApi.setTiltShiftMove, type 5);
@@ -23,11 +23,9 @@ import org.lumen.projector.geometry.Way;
  */
 final class LensHold {
     /**
-     * Fine steps (the community's ask for finer shift): at most one fine press every FINE_GAP_MS (held keys
-     * repeat; a counted move of 20 steps takes ~25 ms at 800 steps a second, the vendor refuses one while another
-     * runs), and the stock setTiltShiftCompensation once the presses stopped for FINE_SETTLE_MS.
+     * Fine steps (the community's ask for finer shift; a counted move of 20 steps takes ~25 ms at 800 steps a second): the
+     * stock setTiltShiftCompensation goes out once the presses stopped for so long.
      */
-    static final long FINE_GAP_MS = 150;
     static final long FINE_SETTLE_MS = 300;
 
     private final ZoomHal h;
@@ -143,22 +141,11 @@ final class LensHold {
         pressed = k;
         int put = h.putMode();
         LensSpot at = LensSpot.of(h.shiftPosition(0), h.shiftPosition(1), put, LensSpot.Motion.UNKNOWN);
-        if (!at.known() || spent(k, at)) return false;
+        if (!at.known() || ShiftIo.atEnd(at, k)) return false;
         if (motor.running()) stop();
         nudged = true;                                               // before the call: one failing half way still settles
         refused = !h.shiftSteps(direction(k, put) + Hal.SHIFT_STEPS_OFFSET, Hal.SHIFT_FINE_STEPS);
         return true;
-    }
-
-    /** The end the picture would leave toward on a press of {@code k} is reached (LensSpot is put-mode oriented). */
-    static boolean spent(Way k, LensSpot at) {
-        switch (k) {
-            case UP: return at.atTop();
-            case DOWN: return at.atBottom();
-            case LEFT: return at.atLeft();
-            case RIGHT: return at.atRight();
-            default: throw new IllegalArgumentException("shift key " + k);
-        }
     }
 
     /** The fine presses stopped (FINE_SETTLE_MS) or the page goes: setTiltShiftCompensation() once, as after a stop. */

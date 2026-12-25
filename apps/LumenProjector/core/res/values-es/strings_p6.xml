@@ -24,9 +24,6 @@
     <string name="p6_eco_off_title">¿Desactivar el ahorro de energía?</string>
     <string name="p6_eco_off_msg">En la base con batería XGIMI o con una batería externa, desactivar el ahorro de energía puede aumentar el consumo o apagar el proyector.</string>
     <string name="p6_eco_turn_on">Activar</string>
-    <string name="zs_hint_stock">Flechas: mover la imagen · Volumen + / −: tamaño · Menú: restablecer · Atrás: listo</string>
-    <string name="zs_menu_reset">Restablecer</string>
-    <string name="zs_reset_done">Restablecido: imagen completa, centrada</string>
     <string name="p6_amb_color">Color de la luz</string>
     <string name="p6_amb_c_orange">Naranja</string>
     <string name="p6_amb_c_blue">Azul</string>

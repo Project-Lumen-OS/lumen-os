@@ -2,26 +2,60 @@
 package org.lumen.x50.projector;
 
 import android.content.Context;
-import android.content.Intent;
+import android.util.Log;
 
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.LensPulse;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.projector.geometry.CardVendor;
 import org.lumen.projector.geometry.OwedCalls;
+import org.lumen.projector.geometry.ShiftIo;
+import org.lumen.projector.geometry.ZoomIo;
+import org.lumen.projector.geometry.ZoomSteps;
+import org.lumen.projector.panel.ZoomKind;
+import org.lumen.projector.panel.ZoomPanel;
 
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-/** The zoom and the lens shift. */
+/** The zoom and the lens shift. A held gear resets, as the stock's MENU, and a short one switches small steps of the lens, which the stock does not have. */
 final class ZoomPart implements ModelPart {
+    /** Made when the screen or the network API first needs it. */
+    private static final class Lens {
+        static final CardVendor<ZoomIo> VENDOR;
+
+        static {
+            X50Zoom zoom = new X50Zoom(new ZoomGmpf(), line -> Log.i(Unit.TAG, "zoom: " + line));
+            zoom.timer(X50Card.motor(zoom.motor(), "lens shift", zoom::timeUp)::arm);
+            VENDOR = new X50Card<>(zoom);
+        }
+    }
+
+    private static final ZoomKind KIND = new ZoomKind() {
+        @Override public ShiftIo.Kind shift() { return ShiftIo.Kind.LENS; }
+
+        @Override public Gear gear() { return Gear.HELD; }
+
+        @Override public int shiftTitle() { return R.string.lens_shift; }
+
+        @Override public int shiftLine(boolean fine) { return fine ? R.string.lumen_fine_steps_gear_key_normal : R.string.lumen_gear_key_fine_steps; }
+
+        @Override public int text(ShiftIo.Says says) {
+            return says == ShiftIo.Says.UNKNOWN ? R.string.lens_unknown : says == ShiftIo.Says.RESET ? R.string.zs_reset_done : 0;
+        }
+    };
+
     @Override public Set<FeatureId> screens() { return EnumSet.of(FeatureId.ZOOM); }
 
     @Override public boolean open(Context app, FeatureId screen, Runnable back) {
-        return ModelParts.show(app, new Intent(app, LensActivity.class).putExtra(LensActivity.EXTRA_FROM_MENU, back != null));
+        if (ModelMenu.lacks(Unit.model(), FeatureId.ZOOM) || !EyeCover.allows(app, "zoom and shift")) return false;
+        return ZoomPanel.open(app, X50Menu.host(app), Lens.VENDOR, KIND, back);
     }
 
-    @Override public List<OwedCalls.Close> owed() { return LensOpen.owed(new ZoomGmpf()); }
+    @Override public List<OwedCalls.Close> owed() { return X50Zoom.owed(new ZoomGmpf()); }
 
-    /** On LensActivity's thread, with the motors of its page (DirectLens). */
-    @Override public ProjectorFeatures.Result lensStep(String motor, String dir, int steps) { return LensActivity.direct(motor, dir, steps); }
+    @Override public ProjectorFeatures.Result lensStep(String motor, String dir, int steps) {
+        return new ZoomSteps(Lens.VENDOR, LensPulse.THREAD, line -> Log.i(Unit.TAG, "lens steps: " + line)).run(motor, dir, steps);
+    }
 }

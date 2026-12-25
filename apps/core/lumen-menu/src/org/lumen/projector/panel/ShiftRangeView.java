@@ -17,17 +17,16 @@ import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
 /**
- * The range picture of the shift pages, drawn as the stock newsettings DisplacementCell (its 460 design px scene,
- * centred in a 520 px square so the arrows sit outside the travel). Two kinds, one look:
+ * The range picture of the zoom and shift screen, drawn as the stock newsettings DisplacementCell (its 460 design px scene,
+ * centred in a 520 px square; the arrows stand at the edges of the screen, {@link EdgeArrowsView}). Two kinds, one look:
  *
  * LENS ({@link #show(LensSpot)}, the X50 lens shift): the axes with their ticks (horizontal every 18 px, the reachable
  * 72 px bright, the rest at 30 %; vertical every 8 px, the reachable 96 px bright), the picture as a 290 x 166 frame
- * moved by the vendor's position (LensSpot: x * 72, y * 96) and the four arrows of FourTowardsCell, an arrow at the end
- * of its travel spent (stock tint color_grey_alpha_5). Lumen adds a faint dashed outline of the whole travel, so the
+ * moved by the vendor's position (LensSpot: x * 72, y * 96). Lumen adds a faint dashed outline of the whole travel, so the
  * end is visible before the frame reaches it (tester 2026-11-14: no shift boundaries shown). The frame is white while the
  * vendor says that the lens moves and blue when it stands; without a position there is no frame at all.
  *
- * PICTURE ({@link #show(PictureSpot)}, the digital zoom and shift of the gmpf families): the stock round grid
+ * PICTURE ({@link #show(PictureSpot)}, the digital zoom and shift, the screen shift of the RS30): the stock round grid
  * (displacement_view_bg: a 460 px disc with a fine grid and its cross), the projector's panel as a 16:9 outline (all its
  * pixels: the room the picture can move in) and the picture inside it where the vendor's corners put it, animated from
  * where it was. The frame is the Lumen blue in the lossless part and white in the digital one (stock: yellow and white,
@@ -36,8 +35,7 @@ import org.lumen.ui.theme.Ui;
 public final class ShiftRangeView extends View {
     static final float SIZE = 520, REACH_X = 72, REACH_Y = 96, PIC_W = 290, PIC_H = 166;
     static final int AXIS = Theme.Color.WHITE_ART_SHIFT_AXIS, TICK = Theme.Color.WHITE, TICK_DIM = Theme.Color.WHITE_ART_SHIFT_TICK_DIM, OUTLINE = Theme.Color.WHITE_ART_SHIFT_OUTLINE,
-            MOVING_EDGE = Theme.Color.WHITE,
-            ARROW = Theme.Color.WHITE_ART_SHIFT_ARROW, ARROW_SPENT = Theme.Color.WHITE_ART_SHIFT_ARROW_SPENT, PIC_FILL = Palette.alpha(Theme.Color.LUMEN_BLUE, Theme.Alpha.ART);
+            MOVING_EDGE = Theme.Color.WHITE, PIC_FILL = Palette.alpha(Theme.Color.LUMEN_BLUE, Theme.Alpha.ART);
     /** PICTURE: the disc (r 230 = the stock 460 scene), its grid every 23 px, the 384 x 216 panel in it. */
     static final float DISC_R = 230, GRID = 23, PANEL_W = 384, PANEL_H = 216, CROSS = 22; // theme: stock scene geometry
     static final int DISC = Theme.Color.WHITE_ART_SHIFT_DISC, GRID_LINE = Theme.Color.WHITE_ART_SHIFT_DISC,
@@ -54,8 +52,7 @@ public final class ShiftRangeView extends View {
     private PictureSpot spot;
     private float[] from, to;
     private long glideAt;
-    private boolean digital, ownArrows = true;
-    private float side = 300;
+    private boolean digital;
 
     public ShiftRangeView(Context c) {
         super(c);
@@ -87,21 +84,9 @@ public final class ShiftRangeView extends View {
         invalidate();
     }
 
-    /** Whether the pad draws its own four arrows (off where the screen shows them at its edges, as stock). */
-    public void ownArrows(boolean on) {
-        ownArrows = on;
-        invalidate();
-    }
-
-    /** The square's side in design px (default 300; the stock 460 scene is 520). */
-    public void side(float design) {
-        side = design;
-        requestLayout();
-    }
-
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
-        int px = Math.round(Ui.pxf(getContext(), side));
+        int px = Math.round(Ui.pxf(getContext(), SIZE));
         setMeasuredDimension(px, px);
     }
 
@@ -143,11 +128,6 @@ public final class ShiftRangeView extends View {
             line.setStrokeWidth(Math.max(1f, s * Theme.Stroke.W4));
             c.drawRect(r, line);
         }
-        float d = 240 * s, a = 12 * s;
-        arrow(c, m, m - d, 0, -1, a, at.atTop());
-        arrow(c, m, m + d, 0, 1, a, at.atBottom());
-        arrow(c, m - d, m, -1, 0, a, at.atLeft());
-        arrow(c, m + d, m, 1, 0, a, at.atRight());
     }
 
     /** PICTURE: the disc, the panel and the picture in it. */
@@ -210,13 +190,6 @@ public final class ShiftRangeView extends View {
         fill.setColor(line.getColor());
         c.drawCircle(mx, my, 4 * s, fill);
         line.setAlpha(255);
-        if (ownArrows) {
-            float d = 240 * s, a = 12 * s;
-            arrow(c, m, m - d, 0, -1, a, !spot.can(PictureSpot.UP));
-            arrow(c, m, m + d, 0, 1, a, !spot.can(PictureSpot.DOWN));
-            arrow(c, m - d, m, -1, 0, a, !spot.can(PictureSpot.LEFT));
-            arrow(c, m + d, m, 1, 0, a, !spot.can(PictureSpot.RIGHT));
-        }
         if (q != to) postInvalidateOnAnimation();
     }
 
@@ -241,15 +214,5 @@ public final class ShiftRangeView extends View {
             q[i * 2 + 1] = p.y(order[i]);
         }
         return q;
-    }
-
-    private void arrow(Canvas c, float x, float y, int dx, int dy, float a, boolean spent) {
-        fill.setColor(spent ? ARROW_SPENT : ARROW);
-        path.reset();
-        path.moveTo(x + dx * a, y + dy * a);
-        path.lineTo(x - dy * a - dx * a * 0.4f, y + dx * a - dy * a * 0.4f);
-        path.lineTo(x + dy * a - dx * a * 0.4f, y - dx * a - dy * a * 0.4f);
-        path.close();
-        c.drawPath(path, fill);
     }
 }

@@ -9,7 +9,7 @@ iris-light         row:picture.iris_light src/org/lumen/x50/projector/IrisLightP
 boost              row:boost src/org/lumen/x50/projector/BoostPart.java res/values*/strings_boost.xml
 high-altitude      row:settings.high_altitude src/org/lumen/x50/projector/AltitudePart.java
 lens-memory        row:zoom.memory src/org/lumen/x50/projector/LensMemoryPart.java src/org/lumen/x50/projector/LensMemoryActivity.java manifest/lens-memory.xml res/values*/strings_lens_memory.xml
-pan-tilt           row:zoom.move src/org/lumen/x50/projector/PanTilt*.java src/org/lumen/x50/projector/MoveActivity.java manifest/pan-tilt.xml res/values*/strings_pan_tilt.xml
-zoom               row:zoom src/org/lumen/x50/projector/Zoom*.java src/org/lumen/x50/projector/LensActivity.java src/org/lumen/x50/projector/DirectLens.java src/org/lumen/x50/projector/LensFollow.java src/org/lumen/x50/projector/LensHold.java src/org/lumen/x50/projector/LensOpen.java manifest/zoom.xml res/values*/strings_zoom.xml
+pan-tilt           row:zoom.move src/org/lumen/x50/projector/PanTilt*.java src/org/lumen/x50/projector/X50Move.java res/values*/strings_pan_tilt.xml
+zoom               row:zoom src/org/lumen/x50/projector/ZoomPart.java src/org/lumen/x50/projector/X50Zoom.java src/org/lumen/x50/projector/LensFollow.java src/org/lumen/x50/projector/LensHold.java res/values*/strings_lens.xml
 rotation           row:keystone.rotation src/org/lumen/x50/projector/RotationPart.java src/org/lumen/x50/projector/X50Rotation.java
 corners            row:keystone.manual src/org/lumen/x50/projector/CornerPart.java src/org/lumen/x50/projector/X50Corners.java

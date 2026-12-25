@@ -39,7 +39,7 @@ src/org/lumen/projector/power/SleepTimer.java
 src/org/lumen/projector/power/TimerStyle.java
 src/org/lumen/projector/power/StrPrepare.java
 src/org/lumen/projector/panel/ProjectorMenu.java
-# the rules of the geometry: who has the motors, how the projector stands, the zoom dial, held motors, closes owed to the vendor
+# the rules of the geometry: who has the motors, how the projector stands, held motors, closes owed to the vendor
 src/org/lumen/projector/geometry/CardIo.java
 src/org/lumen/projector/geometry/CardVendor.java
 src/org/lumen/projector/geometry/GeometryOwner.java
@@ -49,8 +49,7 @@ src/org/lumen/projector/geometry/OwedCalls.java
 src/org/lumen/projector/geometry/OwedStore.java
 src/org/lumen/projector/geometry/Placement.java
 src/org/lumen/projector/geometry/Way.java
-src/org/lumen/projector/geometry/ZoomScale.java
-# the cards that adjust the picture: their window; the manual focus. The corners and the rotation are parts (LumenProjector.corners, .rotation)
+# the cards that adjust the picture: their window; the manual focus. The corners, the rotation and the zoom are parts (LumenProjector.corners, .rotation, .zoom)
 src/org/lumen/projector/panel/EdgeGrid.java
 src/org/lumen/projector/panel/FocusCard.java
 res/values/strings_focus.xml

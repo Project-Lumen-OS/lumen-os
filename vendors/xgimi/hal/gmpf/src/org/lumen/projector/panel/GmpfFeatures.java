@@ -49,6 +49,7 @@ import java.util.function.Predicate;
  */
 public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.LensSteps {
     static final String TAG = "LumenFeatures";
+    private static final Set<String> LENS_AND_FOCUS = Set.of(FOCUS, ZOOM);
 
     final Context app;
     final SharedPreferences prefs;
@@ -283,17 +284,22 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         switch (s) {
             case KEYSTONE_MANUAL: GmpfCorners.open(app, back); return true;
             case ZOOM:
-                if (stock.topSpeedHoldsKeystone() && last != null && last.topSpeedRuns()) {
+                if (topSpeedHoldsZoom()) {
                     Notify.show(app, app.getString(R.string.panel_kst_game_mode));
                     return false;
                 }
-                OpticalZoomPanel.open(app, back);
+                GmpfZoom.open(app, back);
                 return true;
             case KEYSTONE_ROTATION: GmpfRotateIo.open(app, back); return true;
             case FOCUS_MANUAL: Hal.openManualFocus(app); return true;
             case SETTINGS_SYSTEM: return androidSettings(back);
             default: return false;
         }
+    }
+
+    private boolean topSpeedHoldsZoom() {
+        Snapshot in = last;
+        return stock.topSpeedHoldsKeystone() && in != null && in.topSpeedRuns();
     }
 
     private boolean androidSettings(Runnable back) {
@@ -309,9 +315,12 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
 
     // ================================================================== lens steps
 
-    @Override public Set<String> lensMotors() { return MotorSteps.MOTORS; }
+    @Override public Set<String> lensMotors() { return implemented().contains(FeatureId.ZOOM) ? LENS_AND_FOCUS : MotorSteps.MOTORS; }
 
     @Override public String lensBusy() { return MotorSteps.busy(); }
 
-    @Override public Result lensStep(String motor, String dir, int steps) { return MotorSteps.step(app, motor, dir, steps); }
+    @Override public Result lensStep(String motor, String dir, int steps) {
+        if (!ZOOM.equals(motor)) return MotorSteps.step(app, motor, dir, steps);
+        return topSpeedHoldsZoom() ? Result.refused("panel_kst_game_mode", null) : GmpfZoom.step(app, dir, steps);
+    }
 }

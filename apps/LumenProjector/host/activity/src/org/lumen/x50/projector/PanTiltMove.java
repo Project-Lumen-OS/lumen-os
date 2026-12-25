@@ -4,12 +4,13 @@ package org.lumen.x50.projector;
 import org.lumen.menu.PictureSpot;
 import org.lumen.projector.geometry.HeldMotor;
 import org.lumen.projector.geometry.OwedCalls;
+import org.lumen.projector.geometry.Way;
 
 import java.util.Collections;
 import java.util.List;
 
 /**
- * The stock screen displacement page with its pan-tilt head, plain Java over {@link PanTiltHal} (host-tested): newsettings
+ * The stock screen displacement with its pan-tilt head ({@link X50Move}), plain Java over {@link PanTiltHal}: newsettings
  * v1.1.42 keystone/view/zoommove/displacement/PtzViewModel (init, onKey, setArrowTint, close) as the RS30 runs it
  * (support_zoom_and_displacement_type 2 = supportPtzDisplace, support_pantilt_type 1). A DPAD key DOWN (and each repeat)
  * first asks translationKst(d, true); when the picture can move it moves one step (translationKst(d, false)); at its
@@ -24,11 +25,6 @@ import java.util.List;
  * page (LensHold) already did, this page did not.
  */
 final class PanTiltMove {
-    /** Stock numpad aliases of left / right on this page (PtzViewModel.onKey 149 / 153). */
-    static final int KEY_NUMPAD_4 = 149;
-    static final int KEY_NUMPAD_6 = 153;
-    static final int KEY_UP = 19, KEY_DOWN = 20, KEY_LEFT = 21, KEY_RIGHT = 22;
-
     private final PanTiltHal h;
     /** The head may pan left / right too (stock: not when support_pantilt_type is 3). */
     private final boolean pan;
@@ -64,14 +60,13 @@ final class PanTiltMove {
 
     HeldMotor head() { return head; }
 
-    /** The translationKst direction of a key (PtzViewModel.onKey), 0 for any other key. */
-    static int direction(int keyCode) {
-        switch (keyCode) {
-            case KEY_UP: return PanTiltHal.UP;
-            case KEY_DOWN: return PanTiltHal.DOWN;
-            case KEY_LEFT: case KEY_NUMPAD_4: return PanTiltHal.LEFT;
-            case KEY_RIGHT: case KEY_NUMPAD_6: return PanTiltHal.RIGHT;
-            default: return 0;
+    /** The translationKst direction of an arrow (PtzViewModel.onKey). */
+    static int direction(Way way) {
+        switch (way) {
+            case UP: return PanTiltHal.UP;
+            case DOWN: return PanTiltHal.DOWN;
+            case LEFT: return PanTiltHal.LEFT;
+            default: return PanTiltHal.RIGHT;
         }
     }
 
@@ -99,10 +94,9 @@ final class PanTiltMove {
         h.moveAkTriggerSet(false);
     }
 
-    /** One key DOWN or repeat (PtzViewModel.onKey ACTION_DOWN, then displacementCheckPoint at the edge). */
-    PanTiltStep down(int keyCode) throws Exception {
-        int d = direction(keyCode);
-        if (d == 0) return PanTiltStep.NONE;
+    /** One arrow down or its repeat (PtzViewModel.onKey ACTION_DOWN, then displacementCheckPoint at the edge). */
+    PanTiltStep down(Way way) throws Exception {
+        int d = direction(way);
         head.feed();
         if (!prepared) {
             prepared = true;
@@ -125,16 +119,14 @@ final class PanTiltMove {
     }
 
     /**
-     * A DPAD key UP (onKey ACTION_UP): the stop of that arrow for every DPAD key, as stock, then the stop of the axis that
-     * still turns when another arrow started it. False for any other key.
+     * The arrow is up (onKey ACTION_UP): its stop, as the stock sends it whatever moved, then the stop of the axis that still
+     * turns when another arrow started it.
      */
-    boolean up(int keyCode) throws Exception {
-        int d = direction(keyCode);
-        if (d == 0) return false;
-        int stop = stopCommand(d);
+    void up(Way way) throws Exception {
+        int stop = stopCommand(direction(way));
         if (!headMoving()) {
             send(stop);
-            return true;
+            return;
         }
         stops = new int[] {stop, head.way() == PanTiltHal.HEAD_UP || head.way() == PanTiltHal.HEAD_DOWN
                 ? PanTiltHal.HEAD_STOP_TILT : PanTiltHal.HEAD_STOP_PAN};
@@ -143,7 +135,6 @@ final class PanTiltMove {
         } finally {
             stops = BOTH;
         }
-        return true;
     }
 
     /** The window lost the focus or closes: both stops, also when idle. */

@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * The vendor session of the three Play 6 cards that adjust the picture (design notes 1.3): the corners ({@link CornerPanel},
- * stock KeyStoneWind), {@link Play6ZoomShiftPanel} (stock ZoomDisplacementWind) and {@link RotatePanel} (stock RotateWind).
+ * stock KeyStoneWind), zoom and shift ({@link Play6Zoom}, stock ZoomDisplacementWind) and {@link RotatePanel} (stock RotateWind).
  * The stock windows bracket their work the same way, and so do we:
  *   open:  IGmpf2 125(1) setPushPullScreenState (stock GmSystemManager.setPushPullScreenState(1), first); when it
  *          is not delivered the card closes BEFORE any IGmpf write (plan 1.3);

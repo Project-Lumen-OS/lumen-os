@@ -2,7 +2,4 @@
 <!-- Italian translation of res/values/strings_kst.xml. -->
 <resources>
     <string name="kst_reason_game">Il trapezio è disattivato nella modalità gioco «Massima velocità» su HDMI</string>
-    <string name="zoom_refused">Il proiettore non ha mosso lo zoom</string>
-    <string name="zoom_unavailable">Lo zoom ottico non è disponibile ora</string>
-    <string name="zoom_reset_done">Zoom reimpostato</string>
 </resources>

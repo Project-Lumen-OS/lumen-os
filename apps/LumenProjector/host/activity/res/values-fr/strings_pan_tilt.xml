@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the screen displacement (MoveActivity), the part pan-tilt -->
+<!-- the screen shift with the head (PanTiltPart), the part pan-tilt -->
 <resources>
     <string name="move_head">Le projecteur tourne</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the lens shift (ZoomPart), the part zoom -->
+<resources>
+    <string name="lens_shift">Объективті жылжыту</string>
+    <string name="lens_unknown">Объективтің орны белгісіз</string>
+</resources>

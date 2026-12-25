@@ -2,7 +2,4 @@
 <!-- Spanish translation of res/values/strings_kst.xml. -->
 <resources>
     <string name="kst_reason_game">El trapecio está desactivado en el modo de juego «Máxima velocidad» por HDMI</string>
-    <string name="zoom_refused">El proyector no movió el zoom</string>
-    <string name="zoom_unavailable">El zoom óptico no está disponible ahora</string>
-    <string name="zoom_reset_done">Zoom restablecido</string>
 </resources>

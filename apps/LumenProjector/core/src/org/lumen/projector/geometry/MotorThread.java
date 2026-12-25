@@ -48,7 +48,8 @@ public final class MotorThread {
         arm();
     }
 
-    private void arm() {
+    /** On the thread, after a call to the motor that did not go through {@link #run}: its timer as it stands now. */
+    public void arm() {
         h.removeCallbacks(late);
         if (motor.timer() >= 0) h.postDelayed(late, motor.timer());
     }

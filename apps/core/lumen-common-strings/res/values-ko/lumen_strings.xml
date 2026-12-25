@@ -22,8 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android: 빠른 설정의 Smart View, 전송 또는 무선 디스플레이. Windows: Win과 K를 함께 누른 다음 %1$s 선택.</string>
     <string name="lumen_android_tv_classic">Android TV(클래식)</string>
     <string name="lumen_apps">앱</string>
-    <string name="lumen_arrows_move_the_picture_back">화살표: 화면 이동 · 뒤로: 완료</string>
-    <string name="lumen_arrows_move_the_picture_ok">화살표: 화면 이동 · OK 길게: 크기 · 뒤로: 완료</string>
     <string name="lumen_ask_before_connecting">연결 전에 묻기</string>
     <string name="lumen_aspect_ratio">화면 비율</string>
     <string name="lumen_at_every_start_and_once">켤 때마다 그리고 하루 한 번: 모델, 버전, 빌드, 업데이트 정보, 국가, 무작위 설치 번호, 일련번호(서버는 해시만 저장). IP 주소는 저장되지 않습니다.</string>
@@ -214,7 +212,6 @@
     <string name="lumen_reset_to_defaults">기본값으로 되돌리기</string>
     <string name="lumen_restart">다시 시작</string>
     <string name="lumen_restart_now">지금 다시 시작</string>
-    <string name="lumen_right_bigger_left_smaller_ok">오른쪽: 크게 · 왼쪽: 작게 · OK 길게: 위치 · 뒤로: 완료</string>
     <string name="lumen_saturation">채도</string>
     <string name="lumen_scan_with_a_phone_to">휴대전화로 스캔하여 열기</string>
     <string name="lumen_screen_casting">화면 전송</string>

@@ -251,7 +251,7 @@ interface Hal {
 
     // ---- t20 zoom and lens shift (decision 2026-11-10): the stock X50 zoom_and_optical_shift screen, newsettings
     // ZoomMoveWind.showZoomAndOpticalShift -> ZoomMoveView (ZoomStateView + DisplacementView / TiltShiftLensViewModel);
-    // the sequences are in Zoom and LensHold, the screen is LensActivity
+    // the sequences are in X50Zoom and LensHold
 
     /** DisplayManager 93 / 94 zoomStart / zoomFinish(reserved): stock ZoomStateView.getZoomCode() = 0 on the X50. */
     int ZOOM_CODE = 0;

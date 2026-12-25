@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the lens shift (ZoomPart), the part zoom -->
+<resources>
+    <string name="lens_shift">Przesunięcie obiektywu</string>
+    <string name="lens_unknown">Położenie obiektywu nieznane</string>
+</resources>

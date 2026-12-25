@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the lens shift (ZoomPart), the part zoom -->
+<resources>
+    <string name="lens_shift">鏡頭位移</string>
+    <string name="lens_unknown">鏡頭位置未知</string>
+</resources>

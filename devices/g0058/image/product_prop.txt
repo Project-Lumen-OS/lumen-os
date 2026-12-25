@@ -53,6 +53,6 @@ ro.lumen.home.lite=1
 ro.lumen.home.cec_names=1
 
 # Lumen OS 1.0.6: this base carries lineage/patches/play6/0004 (PhoneWindowManager hands the volume keys to the
-# focused window while sys.lumen.volkeys_until is in the future). The zoom and shift card then uses stock's keys
-# (arrows move, VOLUME UP / DOWN size); without this mark it keeps its arrow keys.
+# focused window while sys.lumen.volkeys_until is in the future). The zoom and shift screen then uses stock's keys
+# (arrows move, VOLUME UP / DOWN size); without this mark it has the two pages of the other projectors.
 ro.lumen.volkeys=1

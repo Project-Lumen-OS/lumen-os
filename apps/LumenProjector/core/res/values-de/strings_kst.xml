@@ -2,7 +2,4 @@
 <!-- German translation of res/values/strings_kst.xml. -->
 <resources>
     <string name="kst_reason_game">Im Spielmodus „Höchstgeschwindigkeit“ an HDMI ist die Korrektur aus</string>
-    <string name="zoom_refused">Der Projektor hat den Zoom nicht bewegt</string>
-    <string name="zoom_unavailable">Optischer Zoom ist gerade nicht verfügbar</string>
-    <string name="zoom_reset_done">Zoom zurückgesetzt</string>
 </resources>

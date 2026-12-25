@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the lens shift (ZoomPart), the part zoom -->
+<resources>
+    <string name="lens_shift">Lens kaydırma</string>
+    <string name="lens_unknown">Lens konumu bilinmiyor</string>
+</resources>

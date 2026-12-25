@@ -1,0 +1,27 @@
+# The screen of the zoom and shift (features zoom and pan-tilt): what the MT9681 projectors with it take of the one projector app's core.
+# One path per line, relative to apps/LumenProjector/core.
+src/org/lumen/projector/geometry/ShiftIo.java
+src/org/lumen/projector/geometry/ZoomIo.java
+src/org/lumen/projector/geometry/ZoomScale.java
+src/org/lumen/projector/geometry/ZoomSession.java
+src/org/lumen/projector/geometry/ZoomSteps.java
+src/org/lumen/projector/panel/ZoomKind.java
+src/org/lumen/projector/panel/ZoomPanel.java
+res/values/strings_zoom.xml
+res/values-ar/strings_zoom.xml
+res/values-be/strings_zoom.xml
+res/values-de/strings_zoom.xml
+res/values-es/strings_zoom.xml
+res/values-fr/strings_zoom.xml
+res/values-it/strings_zoom.xml
+res/values-ja/strings_zoom.xml
+res/values-kk/strings_zoom.xml
+res/values-ko/strings_zoom.xml
+res/values-pl/strings_zoom.xml
+res/values-pt/strings_zoom.xml
+res/values-pt-rBR/strings_zoom.xml
+res/values-ru/strings_zoom.xml
+res/values-tr/strings_zoom.xml
+res/values-uk/strings_zoom.xml
+res/values-zh-rCN/strings_zoom.xml
+res/values-zh-rTW/strings_zoom.xml

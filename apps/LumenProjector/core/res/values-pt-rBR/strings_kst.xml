@@ -2,7 +2,4 @@
 <!-- Portuguese (Brazil) translation of res/values/strings_kst.xml. -->
 <resources>
     <string name="kst_reason_game">O trapézio fica desligado no modo de jogo «Velocidade máxima» via HDMI</string>
-    <string name="zoom_refused">O projetor não moveu o zoom</string>
-    <string name="zoom_unavailable">O zoom ótico não está disponível agora</string>
-    <string name="zoom_reset_done">Zoom redefinido</string>
 </resources>

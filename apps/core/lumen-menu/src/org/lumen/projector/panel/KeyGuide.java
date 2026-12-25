@@ -31,7 +31,7 @@ public final class KeyGuide extends LinearLayout {
         setFocusable(false);
     }
 
-    /** The hints, each a key ({@link KeyCap} OK, HOLD_OK, LEFT_RIGHT, ARROWS, MENU) and its word. */
+    /** The hints, each a key (of {@link KeyCap}) and its word. */
     public void set(int[] keys, CharSequence[] words) {
         removeAllViews();
         said.setLength(0);

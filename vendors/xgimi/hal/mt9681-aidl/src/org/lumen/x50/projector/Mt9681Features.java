@@ -148,10 +148,10 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
          */
         default String lensBusy() { return null; }
 
-        /** The lens motors the app's screens move on this model (FocusPanel, LensActivity's pages). Any thread. */
+        /** The lens motors the app's screens move on this model (FocusPanel, ZoomPart). Any thread. */
         default java.util.Set<String> lensMotors() { return java.util.Collections.emptySet(); }
 
-        /** The network API's steps of one motor with the screens' engines (Focuser, DirectLens); the caller's thread. */
+        /** The network API's steps of one motor with the screens' engines (Focuser, X50Zoom); the caller's thread. */
         default Result lensStep(String motor, String dir, int steps) { return Result.failed(null); }
     }
 
@@ -805,7 +805,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         return host.lensMotors();
     }
 
-    /** The network API's steps with the screens' engines (Host.lensStep: Focuser, DirectLens); a motor not here fails. */
+    /** The network API's steps with the screens' engines (Host.lensStep: Focuser, X50Zoom); a motor not here fails. */
     @Override public Result lensStep(String motor, String dir, int steps) {
         return lensMotors().contains(motor) ? host.lensStep(motor, dir, steps) : Result.failed(null);
     }

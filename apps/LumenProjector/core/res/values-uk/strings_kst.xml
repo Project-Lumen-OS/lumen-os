@@ -2,7 +2,4 @@
 <!-- Ukrainian translation of res/values/strings_kst.xml. -->
 <resources>
     <string name="kst_reason_game">В ігровому режимі «Турбо» на HDMI трапецію вимкнено</string>
-    <string name="zoom_refused">Проєктор не зрушив зум</string>
-    <string name="zoom_unavailable">Оптичний зум зараз недоступний</string>
-    <string name="zoom_reset_done">Зум скинуто</string>
 </resources>

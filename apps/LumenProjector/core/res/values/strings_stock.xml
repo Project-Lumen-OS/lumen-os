@@ -4,7 +4,4 @@
 <resources>
     <string name="hdmi_mode">@string/lumen_hdmi_mode</string>
     <string name="hdmi_mode_note">@string/lumen_the_source_reconnects_if_the</string>
-    <!-- the zoom screen's Position page (panel.OpticalZoomPanel) -->
-    <string name="zs_edge">@string/lumen_the_picture_is_at_the</string>
-    <string name="zs_refused">@string/lumen_the_projector_did_not_move</string>
 </resources>

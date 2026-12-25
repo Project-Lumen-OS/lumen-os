@@ -15,9 +15,8 @@ import java.util.Set;
  * The lens steps of the Z9X, Z9X HB and RS 20 families and the Play 6 (ProjectorFeatures.LensSteps): the focus
  * motor steps exactly as the remote's focus step keys move it (KeyActions.focusStep: the motor's owner with its persisted
  * moving flag, its 700 ms watchdog, its refusals while an auto keystone runs; motorStop: the stop), held for
- * the stock settings' focus step (LensPulse.FOCUS_MS). The zoom of these families moves only inside its own zoom
- * card (OpticalZoomPanel: the session, the dial positions and the end rules live there), so no zoom step here; they
- * have no lens shift motor. Shared by GmpfFeatures and Play6Features.
+ * the stock settings' focus step (LensPulse.FOCUS_MS). The steps of a zoom lens are its adapter's (GmpfZoom). Shared by
+ * GmpfFeatures and Play6Features.
  */
 public final class MotorSteps {
     private MotorSteps() {}

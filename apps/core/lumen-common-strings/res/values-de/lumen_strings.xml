@@ -22,8 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android: Smart View, Streamen oder Drahtlose Anzeige in den Schnelleinstellungen. Windows: Win und K zusammen drücken, dann %1$s wählen.</string>
     <string name="lumen_android_tv_classic">Android TV (klassisch)</string>
     <string name="lumen_apps">Apps</string>
-    <string name="lumen_arrows_move_the_picture_back">Pfeile: Bild verschieben · Zurück: fertig</string>
-    <string name="lumen_arrows_move_the_picture_ok">Pfeile: Bild verschieben · OK halten: Größe · Zurück: fertig</string>
     <string name="lumen_ask_before_connecting">Vor dem Verbinden fragen</string>
     <string name="lumen_aspect_ratio">Seitenverhältnis</string>
     <string name="lumen_at_every_start_and_once">Bei jedem Start und einmal am Tag: Modell, Version, Build, Update-Angaben, Land, eine zufällige Installationsnummer und die Seriennummer (der Server speichert nur ihren Hash). Deine IP-Adresse wird nicht gespeichert.</string>
@@ -214,7 +212,6 @@
     <string name="lumen_reset_to_defaults">Auf Standardwerte setzen</string>
     <string name="lumen_restart">Neu starten</string>
     <string name="lumen_restart_now">Jetzt neu starten</string>
-    <string name="lumen_right_bigger_left_smaller_ok">Rechts: größer · Links: kleiner · OK halten: Position · Zurück: fertig</string>
     <string name="lumen_saturation">Sättigung</string>
     <string name="lumen_scan_with_a_phone_to">Zum Öffnen mit dem Handy scannen</string>
     <string name="lumen_screen_casting">Bildschirmübertragung</string>

@@ -2,4 +2,5 @@
 feature zoom pan-tilt corners rotation
 base    apps/LumenProjector/core vendors/xgimi/platforms/mt9681/app/LumenProjector.corners
 base    apps/LumenProjector/core vendors/xgimi/platforms/mt9681/app/LumenProjector.rotation
+base    apps/LumenProjector/core vendors/xgimi/platforms/mt9681/app/LumenProjector.zoom
 base    vendors/xgimi/lines/rs30/app/parts

@@ -177,7 +177,7 @@ final class Play6Snapshot {
      * there). Skipped once found unsupported.
      */
     private static Boolean probeZoom(Play6Gmpf g) {
-        if (Play6ZoomShiftPanel.isUnsupported()) return false;
+        if (Play6Zoom.isUnsupported()) return false;
         if (GeometryOwner.busy()) return null;
         try {
             int[] range = g.getZoomStepRange();
@@ -185,13 +185,13 @@ final class Play6Snapshot {
             Log.i(TAG, "probe 117 raw " + java.util.Arrays.toString(range) + ", 116 raw " + java.util.Arrays.toString(step));
             for (int i = 1; i < range.length; i++) {
                 if (range[i] < Play6Gmpf.ZOOM_STEP_MIN || range[i] > Play6Gmpf.ZOOM_STEP_MAX) {
-                    Play6ZoomShiftPanel.markUnsupported("117 value " + range[i] + " outside the sanity bound");
+                    Play6Zoom.markUnsupported("117 value " + range[i] + " outside the sanity bound");
                     return false;
                 }
             }
             return true;
         } catch (ReplyException e) {
-            Play6ZoomShiftPanel.markUnsupported("probe: " + e.getMessage());
+            Play6Zoom.markUnsupported("probe: " + e.getMessage());
             return false;
         } catch (Throwable t) {
             Log.d(TAG, "probe zoom: " + t);

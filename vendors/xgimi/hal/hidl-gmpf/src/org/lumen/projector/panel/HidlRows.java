@@ -227,7 +227,6 @@ public final class HidlRows extends GmpfOwnRows {
         int mode = g.resetKeystoneStock(), lens = Integer.MIN_VALUE;
         try {
             lens = g.zoomHome();                                          // stock order: before the ratio
-            OpticalZoomPanel.onLensHome(app);
         } catch (Exception e) { Log.w(TAG, "lens home: " + e); }
         boolean ratio = false;
         try { ratio = g2.resetKeystoneRatio(); } catch (Exception e) { Log.w(TAG, "keystone ratio: " + e); }

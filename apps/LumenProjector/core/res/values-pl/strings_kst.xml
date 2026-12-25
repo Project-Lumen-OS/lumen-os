@@ -2,7 +2,4 @@
 <!-- Polish translation of res/values/strings_kst.xml. -->
 <resources>
     <string name="kst_reason_game">W trybie gry „Maksymalna szybkość” na HDMI korekcja jest wyłączona</string>
-    <string name="zoom_refused">Projektor nie przesunął zoomu</string>
-    <string name="zoom_unavailable">Zoom optyczny jest teraz niedostępny</string>
-    <string name="zoom_reset_done">Zoom zresetowany</string>
 </resources>

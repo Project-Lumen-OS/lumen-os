@@ -24,9 +24,6 @@
     <string name="p6_eco_off_title">Désactiver l\'économie d\'énergie ?</string>
     <string name="p6_eco_off_msg">Sur le support à batterie XGIMI ou une batterie externe, désactiver l\'économie d\'énergie peut augmenter la consommation ou éteindre le projecteur.</string>
     <string name="p6_eco_turn_on">Activer</string>
-    <string name="zs_hint_stock">Flèches : déplacer l’image · Volume + / − : taille · Menu : réinitialiser · Retour : terminé</string>
-    <string name="zs_menu_reset">Réinitialiser</string>
-    <string name="zs_reset_done">Réinitialisé : image entière, au centre</string>
     <string name="p6_amb_color">Couleur de la lumière</string>
     <string name="p6_amb_c_orange">Orange</string>
     <string name="p6_amb_c_blue">Bleu</string>

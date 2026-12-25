@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screen of the zoom and shift (panel.ZoomPanel): what a reset did, of the zoom alone or of the keystone too -->
+<resources>
+    <string name="zoom_reset_done">줌이 초기화되었습니다</string>
+    <string name="zs_reset_done">초기화됨: 전체 화면, 가운데</string>
+</resources>

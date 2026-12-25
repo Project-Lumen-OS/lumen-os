@@ -22,8 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android: жылдам параметрлердегі Smart View, Трансляция не Сымсыз дисплей. Windows: Win мен K пернелерін бірге басып, %1$s таңдаңыз.</string>
     <string name="lumen_android_tv_classic">Android TV (классикалық)</string>
     <string name="lumen_apps">Қолданбалар</string>
-    <string name="lumen_arrows_move_the_picture_back">Көрсеткілер: суретті жылжыту · Артқа: дайын</string>
-    <string name="lumen_arrows_move_the_picture_ok">Көрсеткілер: суретті жылжыту · OK басып тұру: өлшем · Артқа: дайын</string>
     <string name="lumen_ask_before_connecting">Қосылмас бұрын сұрау</string>
     <string name="lumen_aspect_ratio">Арақатынас</string>
     <string name="lumen_at_every_start_and_once">Әр қосылған сайын және күніне бір рет: модель, нұсқа, жинақ, жаңарту туралы мәлімет, ел, кездейсоқ орнату нөмірі және сериялық нөмір (сервер тек оның хэшін сақтайды). IP мекенжайыңыз сақталмайды.</string>
@@ -214,7 +212,6 @@
     <string name="lumen_reset_to_defaults">Әдепкі мәндерді қайтару</string>
     <string name="lumen_restart">Қайта қосу</string>
     <string name="lumen_restart_now">Қайта қосу</string>
-    <string name="lumen_right_bigger_left_smaller_ok">Оңға: үлкенірек · Солға: кішірек · OK басып тұру: орын · Артқа: дайын</string>
     <string name="lumen_saturation">Қанықтық</string>
     <string name="lumen_scan_with_a_phone_to">Ашу үшін телефонмен сканерлеңіз</string>
     <string name="lumen_screen_casting">Экранды тарату</string>

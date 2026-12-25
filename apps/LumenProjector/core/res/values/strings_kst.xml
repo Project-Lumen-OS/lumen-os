@@ -1,15 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The keystone in game mode, and the optical zoom of the gmpf projectors -->
+<!-- The keystone in game mode -->
 <resources>
     <string name="kst_reason_game">Keystone is off in the top-speed game mode on HDMI</string>
-    <!-- Lumen OS 1.0.2: optical zoom (panel.OpticalZoomPanel) -->
-    <string name="panel_optical_zoom">@string/lumen_optical_zoom</string>
-    <string name="zoom_wait">@string/lumen_preparing</string>
-    <string name="zoom_position">@string/lumen_size_1_d_of_2</string>
-    <string name="zoom_limit_big">@string/lumen_this_is_the_biggest_picture</string>
-    <string name="zoom_limit_small">@string/lumen_this_is_the_smallest_picture</string>
-    <string name="zoom_refused">The projector did not move the zoom</string>
-    <string name="zoom_unavailable">Optical zoom is not available now</string>
-    <!-- 2026-10-30: the zoom has its own reset (MENU), "Reset keystone" no longer moves the lens -->
-    <string name="zoom_reset_done">Zoom reset</string>
 </resources>

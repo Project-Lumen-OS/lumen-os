@@ -11,7 +11,7 @@ import static org.lumen.hal.gmpf.utils.Args.checkRange;
  * limit count. Process-wide: the IGmpf and IGmpf2 clients of one app share it.
  */
 public final class ZoomGuard {
-    /** Sanity bound of the optical range (OpticalZoomPanel.MAX_POSITIONS). */
+    /** Sanity bound of the optical range (as GmpfZoom's dial). */
     public static final int MAX_OPTICAL_STEP = 64;
     /** Sanity bound of the limit count (1 expected). */
     public static final int MAX_LIMIT_STEPS = 4;

@@ -24,9 +24,6 @@
     <string name="p6_eco_off_title">关闭节能模式？</string>
     <string name="p6_eco_off_msg">使用 XGIMI 电池支架或充电宝供电时，关闭节能模式可能会导致耗电量增加或投影仪关机。</string>
     <string name="p6_eco_turn_on">开启</string>
-    <string name="zs_hint_stock">方向键：移动画面 · 音量 + / −：大小 · 菜单：重置 · 返回：完成</string>
-    <string name="zs_menu_reset">重置</string>
-    <string name="zs_reset_done">已重置：完整画面，居中</string>
     <string name="p6_amb_color">灯光颜色</string>
     <string name="p6_amb_c_orange">橙</string>
     <string name="p6_amb_c_blue">蓝</string>

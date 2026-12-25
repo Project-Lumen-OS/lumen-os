@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What the geometry pages have in common: the stock game refusal (assets/platform/common.json gameModeFast toasts, the top speed word
-     of strings_speed.xml), a motor that moves already, a motor that did not move. The texts of a page are with its part. -->
+     of strings_speed.xml), a motor that moves already. The texts of a page are with its part. -->
 <resources>
     <string name="game_fast_ak">Auto keystone is not available in game mode at Top speed</string>
     <string name="game_fast_keystone">Manual keystone is not available in game mode at Top speed</string>
     <string name="game_fast_zoom">Zoom and shift are not available in game mode at Top speed</string>
     <string name="game_fast_rotation">Picture rotation is not available in game mode at Top speed</string>
     <string name="lm_moving">@string/lumen_the_lens_is_moving</string>
-    <string name="zs_refused">@string/lumen_the_projector_did_not_move</string>
 </resources>

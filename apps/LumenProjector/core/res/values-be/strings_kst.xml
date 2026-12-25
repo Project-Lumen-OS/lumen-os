@@ -2,7 +2,4 @@
 <!-- Belarusian translation of res/values/strings_kst.xml. -->
 <resources>
     <string name="kst_reason_game">У гульнявым рэжыме «Турба» на HDMI трапецыя выключана</string>
-    <string name="zoom_refused">Праектар не зрушыў зум</string>
-    <string name="zoom_unavailable">Аптычны зум зараз недаступны</string>
-    <string name="zoom_reset_done">Зум скінуты</string>
 </resources>

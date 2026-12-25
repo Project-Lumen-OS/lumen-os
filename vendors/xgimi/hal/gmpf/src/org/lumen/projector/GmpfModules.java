@@ -45,8 +45,8 @@ import org.lumen.projector.panel.GmpfRotateIo;
 import org.lumen.projector.panel.GmpfSensorReader;
 import org.lumen.projector.panel.GmpfSignalReader;
 import org.lumen.projector.panel.GmpfTables;
+import org.lumen.projector.panel.GmpfZoom;
 import org.lumen.projector.panel.MenuSignalText;
-import org.lumen.projector.panel.OpticalZoomPanel;
 import org.lumen.projector.panel.ProfileSound;
 import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.power.PowerPolicy;
@@ -134,7 +134,7 @@ final class GmpfModules implements ProjectorModules {
         s.add(ModuleStep.of("EyeGuard", () -> EyeGuard.install(app)));
         s.add(ModuleStep.of("Assistant", () -> Assistant.install(app, new AssistantHost(false))));
         // the zoom and the rotation screen close a session that a dead process left open (connect hooks)
-        s.add(ModuleStep.of("OpticalZoomPanel", () -> OpticalZoomPanel.install(app)));
+        s.add(ModuleStep.of("GmpfZoom", () -> GmpfZoom.install(app)));
         s.add(ModuleStep.of("GmpfRotateIo", () -> GmpfRotateIo.install(app)));
         s.add(ModuleStep.of("family stock rules", Family::useStockRules));
         s.add(CommonSteps.menuKeys(app));

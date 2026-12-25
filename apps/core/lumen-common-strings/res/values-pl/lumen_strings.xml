@@ -22,8 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android: Smart View, Przesyłanie lub Wyświetlacz bezprzewodowy w szybkich ustawieniach. Windows: naciśnij razem Win i K, potem wybierz %1$s.</string>
     <string name="lumen_android_tv_classic">Android TV (klasyczny)</string>
     <string name="lumen_apps">Aplikacje</string>
-    <string name="lumen_arrows_move_the_picture_back">Strzałki: przesuń obraz · Wstecz: gotowe</string>
-    <string name="lumen_arrows_move_the_picture_ok">Strzałki: przesuń obraz · Przytrzymaj OK: rozmiar · Wstecz: gotowe</string>
     <string name="lumen_ask_before_connecting">Pytaj przed połączeniem</string>
     <string name="lumen_aspect_ratio">Proporcje obrazu</string>
     <string name="lumen_at_every_start_and_once">Przy każdym uruchomieniu i raz dziennie: model, wersja, kompilacja, dane o aktualizacji, kraj, losowy numer instalacji i numer seryjny (serwer przechowuje tylko jego skrót). Twój adres IP nie jest zapisywany.</string>
@@ -214,7 +212,6 @@
     <string name="lumen_reset_to_defaults">Przywróć wartości domyślne</string>
     <string name="lumen_restart">Restartuj</string>
     <string name="lumen_restart_now">Uruchom ponownie</string>
-    <string name="lumen_right_bigger_left_smaller_ok">W prawo: większy · W lewo: mniejszy · Przytrzymaj OK: położenie · Wstecz: gotowe</string>
     <string name="lumen_saturation">Nasycenie</string>
     <string name="lumen_scan_with_a_phone_to">Zeskanuj telefonem, aby otworzyć</string>
     <string name="lumen_screen_casting">Przesyłanie ekranu</string>

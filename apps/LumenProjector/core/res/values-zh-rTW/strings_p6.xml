@@ -24,9 +24,6 @@
     <string name="p6_eco_off_title">關閉節能模式？</string>
     <string name="p6_eco_off_msg">使用 XGIMI 電池支架或行動電源供電時，關閉節能模式可能會增加耗電量或導致投影機關機。</string>
     <string name="p6_eco_turn_on">開啟</string>
-    <string name="zs_hint_stock">方向鍵：移動畫面 · 音量 + / −：大小 · 選單：重設 · 返回：完成</string>
-    <string name="zs_menu_reset">重設</string>
-    <string name="zs_reset_done">已重設：完整畫面，置中</string>
     <string name="p6_amb_color">燈光顏色</string>
     <string name="p6_amb_c_orange">橙</string>
     <string name="p6_amb_c_blue">藍</string>

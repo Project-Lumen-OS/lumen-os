@@ -306,7 +306,7 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
                 Play6PanelIo.openRotation(app, back);
                 return true;
             case ZOOM_DIGITAL:
-                Play6ZoomShiftPanel.open(app, back);
+                Play6Zoom.open(app, back);
                 return true;
             case FOCUS_MANUAL:
                 Hal.openManualFocus(app);

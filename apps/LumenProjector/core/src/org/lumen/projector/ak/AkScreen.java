@@ -279,7 +279,7 @@ public final class AkScreen {
                 hide("detect unsupported");
                 return true;
             case AkSteps.NOT_OURS:
-                // 116 = the AK report (JSON), read by OpticalZoomPanel.onAkReport: no UI step, nothing to ack;
+                // 116 = the AK report (JSON): no UI step, nothing to ack;
                 // 108, 111, 112, 117, 120 of a lattice family: not a step there, silent as before
                 boolean stepType = type == 106 || type == 107 || (type >= 113 && type <= 115) || type == 118
                         || (type == 108 && sHost.boards());

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- the zoom and lens shift page (LensActivity), the part zoom -->
-<resources>
-    <string name="lens_unknown">Posizione dell\'obiettivo sconosciuta</string>
-</resources>

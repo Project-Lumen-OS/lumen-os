@@ -24,9 +24,6 @@
     <string name="p6_eco_off_title">省電モードをオフにしますか？</string>
     <string name="p6_eco_off_msg">XGIMIバッテリースタンドやモバイルバッテリーで使用中に省電モードをオフにすると、消費電力が増えたり、プロジェクターの電源が切れたりすることがあります。</string>
     <string name="p6_eco_turn_on">オンにする</string>
-    <string name="zs_hint_stock">矢印: 画面を移動 · 音量 + / −: サイズ · メニュー: リセット · 戻る: 完了</string>
-    <string name="zs_menu_reset">リセット</string>
-    <string name="zs_reset_done">リセット: 全画面、中央</string>
     <string name="p6_amb_color">ライトの色</string>
     <string name="p6_amb_c_orange">オレンジ</string>
     <string name="p6_amb_c_blue">ブルー</string>

@@ -13,6 +13,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.lumen.menu.EdgeFrame;
+import org.lumen.menu.LensSpot;
 import org.lumen.menu.PictureSpot;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.Theme;
@@ -22,28 +23,45 @@ import org.lumen.ui.theme.Theme.Motion;
 import org.lumen.ui.theme.Theme.Space;
 import org.lumen.ui.theme.Ui;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * The zoom and shift screen of every family that has one (stock newsettings ZoomMoveView, the Z9X and HB zoom_and_move
- * node), one layout in 1920 x 1080 design px:
+ * The zoom and shift screen of every projector that has one (stock newsettings ZoomMoveView), one layout in 1920 x 1080
+ * design px:
  *   the black page with the stock edge frame and its guides (EdgeFrameView GUIDES, the test chart under OK),
  *   the Size / Position tabs at the top (TabListView: a pill 72 px down, the selected tab on a white slider),
  *   the dial in the middle (ZoomDialView, 640 px, the zoom ratios along its lossless part) with the shift pad inside it
- *   (ShiftRangeView PICTURE, the 460 px scene), the page in use at full strength and the other at 40 % (ZoomMoveView
- *   229-237, faded in 300 ms),
+ *   (ShiftRangeView, the 460 px scene: the picture in the panel, or the lens in its travel), the page in use at full
+ *   strength and the other at 40 % (ZoomMoveView 229-237, faded in 300 ms),
  *   the arrows at the screen's edges (EdgeArrowsView: left / right on Size, all four on Position),
  *   the title 161 px up (ZoomMoveAutoTextView: \"Optical zoom\" with the quiet \"No loss of sharpness\" under it,
- *   \"Digital zoom\", or \"Digital shift\" on the Position page); the quiet line also carries a short note (an end, a
- *   refusal, wait) while there is one,
+ *   \"Digital zoom\" with the size as a number, or what moves the picture on the Position page); the quiet line also
+ *   carries a short note (an end, a refusal, wait) while there is one,
  *   one row of key hints 72 px up (GuideZoomMoveView: a round key cap and a short word each).
- * The maintainer's keys stay (OK = test chart, hold OK = Size / Position, MENU = zoom reset); the screen only draws them.
- * Without a Position page (no shift on that HAL) the tabs and the hold OK hint are left out and Size is the only page.
+ * The maintainer's keys stay (OK = test chart, hold OK = Size / Position); the screen only draws them. With one page there
+ * are no tabs, and where the volume keys change the size ({@link Pages#BOTH}) both are in use at once.
  * Right to left (Arabic): the tabs and the hint row follow the reading order; the dial, the pad and the edge arrows
  * stay as they are, because they stand for the remote's LEFT / RIGHT / UP / DOWN, which do not swap.
  */
 public final class ZoomStage extends FrameLayout {
+    /** The pages of a projector. */
+    public enum Pages {
+        SIZE, POSITION, TABS, BOTH;
+
+        boolean size() { return this != POSITION; }
+
+        boolean position() { return this != SIZE; }
+    }
+
+    /** {@link #resetKey}: no key resets. */
+    public static final int NO_KEY = -1;
+
     /** Page fade (stock AlphaToAction 300 ms) and the other page's strength (ZoomMoveView: alpha 0.4 / 102). */
     static final long FADE_MS = Motion.MS300;
     static final float OTHER_PAGE = 0.4f;
+    /** The travel of the lens inside the dial, clear of its ratios. */
+    static final float LENS_IN_DIAL = 0.86f; // theme: stock scene geometry
     static final int PILL = Color.WHITE_ART, SLIDER = org.lumen.ui.theme.Theme.Color.WHITE,
             TAB_ON = Color.BLACK_ART_ZOOM_TAB_ON, TAB_OFF = Color.WHITE_ART_ZOOM_TAB_OFF;
     /** Stock ZoomMoveAutoTextView: title 40 px, the quiet line 28 px at 70 % white, 24 px apart, 161 px up. */
@@ -52,7 +70,6 @@ public final class ZoomStage extends FrameLayout {
     static final float LINE_GAP = Space.TEXT_GAP_ZOOM, TITLE_UP = 161f, GUIDE_UP = Space.OFFSET_ZOOM_GUIDE;
     static final long TITLE_FADE_MS = Motion.MS360, SLIDE_MS = Motion.MS200;
 
-    private final boolean hasPosition;
     private final EdgeFrameView frame;
     private final EdgeArrowsView arrows;
     private final ZoomDialView dial;
@@ -61,15 +78,19 @@ public final class ZoomStage extends FrameLayout {
     private final KeyGuide guide;
     private TextView tabSize, tabPos;
     private ImageView iconSize, iconPos;
-    private View slider;
-    private boolean position, digital, shown;
-    private int sizeWays;
-    private CharSequence note = "";
-    private PictureSpot spot = PictureSpot.UNKNOWN;
+    private View slider, tabs;
+    /** What the projector has, and what of it can be used now. */
+    private final Pages all;
+    private Pages pages;
+    private boolean position, digital, shown, lensless, asks;
+    private int sizeWays, ways, resetKey = KeyCap.MENU;
+    private CharSequence note = "", number = "", positionTitle, positionLine = "";
 
-    public ZoomStage(Context c, boolean hasPosition) {
+    public ZoomStage(Context c, Pages pages) {
         super(c);
-        this.hasPosition = hasPosition;
+        this.all = this.pages = pages;
+        position = pages == Pages.POSITION;
+        positionTitle = c.getString(R.string.lumen_digital_shift);
         frame = new EdgeFrameView(c, EdgeFrame.GUIDES).withChart();
         addView(frame, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         arrows = new EdgeArrowsView(c);
@@ -77,13 +98,12 @@ public final class ZoomStage extends FrameLayout {
         dial = new ZoomDialView(c);
         addView(dial, new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         pad = new ShiftRangeView(c);
-        pad.side(ShiftRangeView.SIZE);
-        pad.ownArrows(false);
         pad.show(PictureSpot.UNKNOWN);
-        pad.setAlpha(OTHER_PAGE);
-        pad.setVisibility(hasPosition ? VISIBLE : GONE);            // no shift on this HAL: the dial alone
+        pad.setAlpha(pages == Pages.TABS ? OTHER_PAGE : 1f);
+        pad.setVisibility(pages.position() ? VISIBLE : GONE);
+        dial.setVisibility(pages.size() ? VISIBLE : GONE);
         addView(pad, new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
-        if (hasPosition) addTabs(c);
+        if (pages == Pages.TABS) addTabs(c);
 
         LinearLayout bottom = new LinearLayout(c);
         bottom.setOrientation(LinearLayout.VERTICAL);
@@ -109,7 +129,7 @@ public final class ZoomStage extends FrameLayout {
         addView(guide, glp);
         showTitle(false);
         showGuide();
-        arrows.set(PictureSpot.LEFT | PictureSpot.RIGHT, 0);
+        showArrows();
     }
 
     /** The tabs pill: Size and Position with their icons, the white slider under the selected one. */
@@ -118,6 +138,7 @@ public final class ZoomStage extends FrameLayout {
         int pad = Theme.px(c, 16);
         pill.setPadding(pad, pad, pad, pad);
         pill.setBackground(round(PILL, Theme.px(c, 48)));
+        tabs = pill;
         slider = new View(c);
         slider.setBackground(round(SLIDER, Theme.px(c, 32)));
         pill.addView(slider, new LayoutParams(0, 0, Gravity.LEFT | Gravity.TOP));     // sized to the selected tab
@@ -163,6 +184,7 @@ public final class ZoomStage extends FrameLayout {
      */
     public void scale(int limit, int opticalLast, int last, int endRatio, int limitRatio) {
         dial.setScale(limit, opticalLast, last, endRatio, limitRatio);
+        lensless = opticalLast == 0;
     }
 
     /**
@@ -172,25 +194,79 @@ public final class ZoomStage extends FrameLayout {
     public void zoom(int progress, int last, boolean isDigital) {
         dial.show(progress, shown);
         sizeWays = (progress < last ? PictureSpot.LEFT : 0) | (progress > 0 ? PictureSpot.RIGHT : 0);
-        boolean changed = isDigital != digital || !shown;
-        digital = isDigital;
+        boolean part = isDigital || lensless, changed = part != digital || !shown;
+        digital = part;
+        number = getContext().getString(R.string.lumen_size_1_d_of_2, last - progress + 1, last + 1);
         if (changed) showTitle(shown);
+        else showLine();
         shown = true;
-        pad.digital(isDigital);
+        pad.digital(part);
         showArrows();
     }
 
     /** Where the picture stands in the panel and which ways it can still move (the Position page's arrows). */
     public void picture(PictureSpot now) {
-        spot = now == null ? PictureSpot.UNKNOWN : now;
-        pad.show(spot);
+        pad.show(now);
+        ways = now.ways();
         showArrows();
+    }
+
+    /** Where the lens stands in its travel. From an unknown place it may go every way. */
+    public void lens(LensSpot now) {
+        pad.show(now);
+        float scale = pages.size() ? LENS_IN_DIAL : 1f;
+        pad.setScaleX(scale);
+        pad.setScaleY(scale);
+        ways = (now.atTop() ? 0 : PictureSpot.UP) | (now.atBottom() ? 0 : PictureSpot.DOWN)
+                | (now.atLeft() ? 0 : PictureSpot.LEFT) | (now.atRight() ? 0 : PictureSpot.RIGHT);
+        showArrows();
+    }
+
+    /** Whether the size can be changed now; without it the picture can only be moved. */
+    public void sizes(boolean known) {
+        Pages now = known ? all : Pages.POSITION;
+        if (now == pages) return;
+        pages = now;
+        position = now == Pages.POSITION;
+        dial.setVisibility(now.size() ? VISIBLE : GONE);
+        if (tabs != null) tabs.setVisibility(now == Pages.TABS ? VISIBLE : GONE);
+        dial.animate().cancel();
+        dial.setAlpha(1f);
+        pad.animate().cancel();
+        pad.setAlpha(now == Pages.TABS ? OTHER_PAGE : 1f);
+        tabColours();
+        moveSlider(false);
+        showArrows();
+        showTitle(false);
+        showGuide();
+    }
+
+    /** What moves the picture on the Position page, and its quiet line while there is no note. */
+    public void positionText(CharSequence title, CharSequence quiet) {
+        if (title.equals(positionTitle) && quiet.equals(positionLine)) return;
+        positionTitle = title;
+        positionLine = quiet;
+        showTitle(false);
+    }
+
+    /** The key that resets: {@link KeyCap#MENU}, {@link KeyCap#HOLD_MENU} or {@link #NO_KEY}. */
+    public void resetKey(int cap) {
+        resetKey = cap;
+        showGuide();
+    }
+
+    /** The question before a reset: OK does it, the gear or BACK does not. */
+    public void ask(boolean on) {
+        if (on == asks) return;
+        asks = on;
+        showTitle(true);
+        showGuide();
     }
 
     /** The page in use: Size (the dial) or Position (the pad); the other one stays at 40 %. */
     public void page(boolean positionPage) {
-        boolean p = positionPage && hasPosition;
-        if (p == position) return;
+        boolean p = positionPage || pages == Pages.POSITION;
+        if (p == position || pages != Pages.TABS) return;
         position = p;
         note = "";                                                   // a note belongs to the page it came from
         dial.animate().alpha(p ? OTHER_PAGE : 1f).setDuration(FADE_MS).start();
@@ -222,11 +298,13 @@ public final class ZoomStage extends FrameLayout {
 
     // =================================================================== drawing helpers
 
-    /** The title of the page and part: Digital shift on Position, else Optical zoom or Digital zoom. */
+    /** The title of the page and part: what moves the picture on Position, else Optical zoom or Digital zoom. */
     private void showTitle(boolean animate) {
         Context c = getContext();
-        title.setText(c.getString(position ? R.string.lumen_digital_shift
-                : digital ? R.string.lumen_digital_zoom : R.string.lumen_optical_zoom));
+        if (asks) title.setText(c.getString(R.string.lumen_reset));
+        else if (position) title.setText(positionTitle);
+        else if (pages == Pages.BOTH) title.setText(c.getString(R.string.lumen_zoom_and_shift));
+        else title.setText(c.getString(digital ? R.string.lumen_digital_zoom : R.string.lumen_optical_zoom));
         showLine();
         if (animate) {
             title.setAlpha(0f);
@@ -234,32 +312,43 @@ public final class ZoomStage extends FrameLayout {
         }
     }
 
-    /** The quiet line: a note while there is one, else the lossless part's \"No loss of sharpness\" (stock 光学无损). */
+    /**
+     * The quiet line: a note while there is one, else the lossless part's \"No loss of sharpness\" (stock 光学无损), and the
+     * size as a number in the digital part, where the dial has no ratios.
+     */
     private void showLine() {
-        boolean lossless = !position && !digital;
-        line.setText(note.length() > 0 ? note : lossless ? getContext().getString(R.string.lumen_zoom_lossless) : "");
+        line.setText(note.length() > 0 ? note : position ? positionLine : digital ? number : getContext().getString(R.string.lumen_zoom_lossless));
     }
 
     /**
-     * The key row (the maintainer's keys): hold OK to the other page (where there is one), the arrows (zoom on Size, move
-     * on Position), OK the test chart, MENU the reset.
+     * The key row (the maintainer's keys): hold OK to the other page (where there is one), the arrows (zoom on Size, move on
+     * Position) and the volume keys where they change the size, OK the test chart, the gear the reset.
      */
     private void showGuide() {
-        Context c = getContext();
-        int arrowsKey = position ? KeyCap.ARROWS : KeyCap.LEFT_RIGHT;
-        CharSequence arrowsWord = c.getString(position ? R.string.lumen_move : R.string.lumen_qpd_zoom);
-        CharSequence chart = c.getString(R.string.lumen_test_chart), reset = c.getString(R.string.lumen_reset);
-        if (hasPosition) {
-            guide.set(new int[] {KeyCap.HOLD_OK, arrowsKey, KeyCap.OK, KeyCap.MENU},
-                    new CharSequence[] {c.getString(position ? R.string.lumen_size : R.string.lumen_position),
-                            arrowsWord, chart, reset});
+        List<Integer> keys = new ArrayList<>();
+        List<CharSequence> words = new ArrayList<>();
+        if (asks) {
+            hint(keys, words, KeyCap.OK, R.string.lumen_reset);
+            hint(keys, words, KeyCap.MENU, R.string.lumen_cancel);
         } else {
-            guide.set(new int[] {arrowsKey, KeyCap.OK, KeyCap.MENU}, new CharSequence[] {arrowsWord, chart, reset});
+            if (pages == Pages.TABS) hint(keys, words, KeyCap.HOLD_OK, position ? R.string.lumen_size : R.string.lumen_position);
+            if (position || pages == Pages.BOTH) hint(keys, words, KeyCap.ARROWS, R.string.lumen_move);
+            if (!position) hint(keys, words, pages == Pages.BOTH ? KeyCap.VOLUME : KeyCap.LEFT_RIGHT, R.string.lumen_qpd_zoom);
+            hint(keys, words, KeyCap.OK, R.string.lumen_test_chart);
+            if (resetKey != NO_KEY) hint(keys, words, resetKey, R.string.lumen_reset);
         }
+        int[] caps = new int[keys.size()];
+        for (int i = 0; i < caps.length; i++) caps[i] = keys.get(i);
+        guide.set(caps, words.toArray(new CharSequence[0]));
+    }
+
+    private void hint(List<Integer> keys, List<CharSequence> words, int cap, int word) {
+        keys.add(cap);
+        words.add(getContext().getString(word));
     }
 
     private void showArrows() {
-        if (position) arrows.set(PictureSpot.ALL, spot.ways());
+        if (position || pages == Pages.BOTH) arrows.set(PictureSpot.ALL, ways);
         else arrows.set(PictureSpot.LEFT | PictureSpot.RIGHT, sizeWays);
     }
 

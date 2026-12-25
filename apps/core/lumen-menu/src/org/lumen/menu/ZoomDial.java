@@ -16,7 +16,9 @@ import java.util.List;
  *   (the digital part is the scale past 1.0x), then the rest of the circle grey, a tick a degree, every tenth long.
  * The scale is bright (#E5FFFFFF, color_7), the rest grey (#80FFFFFF, color_79), the lower half fades out (the stock
  * mask), and the turn eases a tenth of the way per frame (the stock animator). Without the vendor's ratios (a failed
- * read) every lossless position gets 6 degrees with a long tick and the scale has no labels. Pure Java.
+ * read) every lossless position gets 6 degrees with a long tick and the scale has no labels. A lens whose end ratio is no
+ * mark itself (the X50 Ultra starts at 2.07x) has its long ticks and labels at the marks after it, and a scale that would
+ * be longer than the circle is drawn closer. Pure Java.
  */
 public final class ZoomDial {
     /** The dial square and its parts in design px (CompositeDialView): ring 4 px, needle 4 x 25, ticks 12 / 18 long. */
@@ -33,8 +35,11 @@ public final class ZoomDial {
     /** The stock animator stops when the gap is below this many degrees. */
     static final float SNAP = 0.0002f;
 
+    /** The longest scale, so that a piece of the grey rest stays between its two ends. */
+    static final float LONGEST = 340f;
+
     private final int limit, opticalLast, last, endRatio;
-    private final float limitDeg, lensDeg;
+    private final float limitDeg, lensDeg, closer;
 
     /**
      * @param limit the limit positions before the lens (stock zeroStep; 0 = none),
@@ -55,6 +60,7 @@ public final class ZoomDial {
         this.endRatio = known ? endRatio : 0;
         lensDeg = known ? (endRatio - RATIO_START) * RATIO_DEG / RATIO_STEP / (opticalLast - limit) : STEP_DEG;
         limitDeg = !known ? STEP_DEG : limit == 0 ? 0f : Math.max(0, limitRatio - endRatio) * RATIO_DEG / RATIO_STEP / limit;
+        closer = Math.min(1f, LONGEST / Math.max(1f, stock(last)));
     }
 
     /** A dial without the vendor's ratios: 6 degrees a lossless position, no labels. */
@@ -62,10 +68,10 @@ public final class ZoomDial {
         this(0, opticalLast, last, 0, 0);
     }
 
-    /** A ratio read as the stock dial takes it (ZoomStateView.getEndRation): up to 1.0x means 1.25x, at most 2.0x. */
-    public static int ratio(int raw) {
+    /** A ratio read as the stock dial takes it (ZoomStateView.getEndRation): up to 1.0x means 1.25x, at most {@code most}. */
+    public static int ratio(int raw, int most) {
         if (raw <= RATIO_START) return 125;
-        return Math.min(raw, 200);
+        return Math.min(raw, most);
     }
 
     /** The text of a ratio label as stock writes it (Float.toString + \"x\"): 1.0x, 1.05x, 1.3x; never locale digits. */
@@ -86,7 +92,9 @@ public final class ZoomDial {
     public boolean digital(int progress) { return progress > opticalLast; }
 
     /** Degrees of a position from position 0 along the scale (clamped to the scale), stock getTarget. */
-    public float angle(int progress) {
+    public float angle(int progress) { return stock(progress) * closer; }
+
+    private float stock(int progress) {
         int p = Math.max(0, Math.min(progress, last));
         if (p <= limit) return p * limitDeg;
         if (p <= opticalLast) return limit * limitDeg + (p - limit) * lensDeg;
@@ -96,23 +104,18 @@ public final class ZoomDial {
     /** The whole scale in degrees (position 0 .. the last one). */
     public float span() { return angle(last); }
 
-    /** The lossless arc {from, to} and the digital one (from == to when there is no digital tail). */
-    public float[] losslessArc() { return new float[] {0f, angle(opticalLast)}; }
-
-    public float[] digitalArc() { return new float[] {angle(opticalLast), angle(last)}; }
-
-    /** The ratio labels x100 along the lens part: the end ratio first, then every 0.05x down to 1.0x; none unknown. */
+    /** The ratio labels x100 along the lens part, every 0.05x from the end ratio down to 1.0x; none unknown. */
     public int[] labels() {
         if (endRatio == 0) return new int[0];
         int n = (endRatio - RATIO_START) / RATIO_STEP + 1;
         int[] out = new int[n];
-        for (int i = 0; i < n; i++) out[i] = endRatio - i * RATIO_STEP;
+        for (int i = 0; i < n; i++) out[i] = endRatio - endRatio % RATIO_STEP - i * RATIO_STEP;
         return out;
     }
 
     /** Where a ratio label stands, degrees from position 0 (the lens start is the end ratio). */
     public float labelAngle(int ratio100) {
-        return angle(limit) + (endRatio - ratio100) * RATIO_DEG / RATIO_STEP;
+        return (stock(limit) + (endRatio - ratio100) * RATIO_DEG / RATIO_STEP) * closer;
     }
 
     /**
@@ -123,11 +126,12 @@ public final class ZoomDial {
      */
     public float[][] ticks() {
         List<float[]> out = new ArrayList<>();
-        float lensFrom = endRatio != 0 ? angle(limit) : 0f, lensTo = angle(opticalLast);
-        for (int i = 0, k = Math.round(lensFrom / FINE_DEG); i < k; i++) out.add(new float[] {i * FINE_DEG, FINE});
+        float lensFrom = endRatio != 0 ? stock(limit) : 0f, lensTo = stock(opticalLast);
+        for (int i = 0, k = Math.round(lensFrom / FINE_DEG); i < k; i++) out.add(new float[] {i * FINE_DEG * closer, FINE});
         int n = Math.round((lensTo - lensFrom) / FINE_DEG), per = Math.round((endRatio != 0 ? RATIO_DEG : STEP_DEG) / FINE_DEG);
+        int mark = endRatio % RATIO_STEP * per / RATIO_STEP;             // the first mark after the lens start
         for (int i = 0; i <= n; i++) {
-            out.add(new float[] {Math.min(lensFrom + i * FINE_DEG, lensTo), i % per == 0 || i == n ? MAJOR : FINE});
+            out.add(new float[] {Math.min(lensFrom + i * FINE_DEG, lensTo) * closer, i % per == mark || i == n ? MAJOR : FINE});
         }
         for (int d = 1; d <= last - opticalLast; d++) out.add(new float[] {angle(opticalLast + d), DIGITAL});
         float end = span();

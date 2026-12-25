@@ -24,9 +24,6 @@
     <string name="p6_eco_off_title">Wyłączyć oszczędzanie energii?</string>
     <string name="p6_eco_off_msg">Na podstawce z baterią XGIMI lub przy zasilaniu z powerbanku wyłączenie oszczędzania energii może zwiększyć zużycie energii lub spowodować wyłączenie projektora.</string>
     <string name="p6_eco_turn_on">Włącz</string>
-    <string name="zs_hint_stock">Strzałki: przesuń obraz · Głośność + / −: rozmiar · Menu: resetuj · Wstecz: gotowe</string>
-    <string name="zs_menu_reset">Resetuj</string>
-    <string name="zs_reset_done">Zresetowano: pełny obraz na środku</string>
     <string name="p6_amb_color">Kolor światła</string>
     <string name="p6_amb_c_orange">Pomarańczowy</string>
     <string name="p6_amb_c_blue">Niebieski</string>

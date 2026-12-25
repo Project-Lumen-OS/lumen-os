@@ -2,7 +2,4 @@
 <!-- Turkish translation of res/values/strings_kst.xml. -->
 <resources>
     <string name="kst_reason_game">HDMI\'da «En yüksek hız» oyun modunda yamuk düzeltme kapalı</string>
-    <string name="zoom_refused">Projektör zoomu hareket ettirmedi</string>
-    <string name="zoom_unavailable">Optik zoom şu anda kullanılamıyor</string>
-    <string name="zoom_reset_done">Yakınlaştırma sıfırlandı</string>
 </resources>

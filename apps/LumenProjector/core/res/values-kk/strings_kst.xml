@@ -2,7 +2,4 @@
 <!-- Kazakh translation of res/values/strings_kst.xml. -->
 <resources>
     <string name="kst_reason_game">HDMI-дегі «Турбо» ойын режимінде трапеция өшірулі</string>
-    <string name="zoom_refused">Проектор зумды жылжытпады</string>
-    <string name="zoom_unavailable">Оптикалық зум қазір қолжетімсіз</string>
-    <string name="zoom_reset_done">Зум қалпына келтірілді</string>
 </resources>

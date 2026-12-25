@@ -2,7 +2,4 @@
 <!-- French translation of res/values/strings_kst.xml. -->
 <resources>
     <string name="kst_reason_game">Trapèze désactivé en mode jeu « Vitesse max » sur HDMI</string>
-    <string name="zoom_refused">Le projecteur n’a pas déplacé le zoom</string>
-    <string name="zoom_unavailable">Le zoom optique n’est pas disponible maintenant</string>
-    <string name="zoom_reset_done">Zoom réinitialisé</string>
 </resources>

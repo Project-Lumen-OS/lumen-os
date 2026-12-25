@@ -2,7 +2,4 @@
 <!-- Arabic translation of res/values/strings_kst.xml. -->
 <resources>
     <string name="kst_reason_game">شبه المنحرف متوقف في وضع الألعاب بأقصى سرعة عبر HDMI</string>
-    <string name="zoom_refused">لم يحرّك جهاز العرض التكبير</string>
-    <string name="zoom_unavailable">التكبير البصري غير متاح الآن</string>
-    <string name="zoom_reset_done">تمت إعادة ضبط التكبير</string>
 </resources>

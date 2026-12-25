@@ -11,18 +11,16 @@ import org.lumen.projector.geometry.CardIo;
 import org.lumen.projector.geometry.CardVendor;
 import org.lumen.projector.geometry.Corners;
 import org.lumen.projector.geometry.CornersIo;
-import org.lumen.projector.geometry.Way;
 import org.lumen.projector.hal.AbsentException;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6KstPoint;
 import org.lumen.projector.hal.ReplyException;
-import org.lumen.projector.hal.ShiftDir;
 import org.lumen.projector.ui.OverlayPanelHost;
 
 /**
- * The HAL steps of the cards that adjust the picture on the Play 6 (the corners, the rotation, zoom and shift), over the clients
- * that one Hal.run hands out, each in the bracket of {@link Play6AdjustSession}. HAL thread only, like the clients.
+ * The HAL steps of the corners and of the rotation on the Play 6 (zoom and shift: {@link Play6Zoom}), over the clients that one
+ * Hal.run hands out, each in the bracket of {@link Play6AdjustSession}. HAL thread only, like the clients.
  */
 public final class Play6PanelIo {
     private static final String TAG = "LumenCorners";
@@ -31,12 +29,12 @@ public final class Play6PanelIo {
 
     private Play6PanelIo() {}
 
-    private interface Steps<I> {
+    interface Steps<I> {
         I of(Play6Gmpf g, Play6Gmpf2 g2);
     }
 
     /** The bracket is on IGmpf2, so without it no card opens. */
-    private static <I extends CardIo> CardVendor<I> vendor(Steps<I> steps) {
+    static <I extends CardIo> CardVendor<I> vendor(Steps<I> steps) {
         return new CardVendor<I>() {
             @Override public boolean ready() { return Hal.hasGmpf2(); }
 
@@ -76,32 +74,6 @@ public final class Play6PanelIo {
             }
 
             @Override public boolean badReply(Throwable t) { return t instanceof ReplyException || t instanceof AbsentException; }
-        };
-    }
-
-    static ZoomIo zoom(Context app, Play6Gmpf g, Play6Gmpf2 g2) {
-        return new ZoomIo() {
-            @Override public boolean pushPullOn(String who) { return Play6AdjustSession.pushPullOn(app, g2, who); }
-
-            @Override public boolean pauseRealtime(String who) { return Play6AdjustSession.pauseRealtime(app, g, who); }
-
-            @Override public void zoomStart(String who) throws Exception { Play6AdjustSession.zoomStart(app, g, who); }
-
-            @Override public void zoomRestart(String who) throws Exception { Play6AdjustSession.zoomRestart(app, g, who); }
-
-            @Override public boolean close(String who) { return Play6AdjustSession.close(app, g, g2, who); }
-
-            @Override public int[] zoomStepRange() throws Exception { return g.getZoomStepRange(); }
-
-            @Override public int[] zoomStep() throws Exception { return g.getZoomStep(); }
-
-            @Override public int setDigitalZoomStep(int step) throws Exception { return g.setDigitalZoomStep(step); }
-
-            @Override public int shift(Way dir, boolean check) throws Exception { return g.shiftPicture(dir(dir), check); }
-
-            @Override public int resetKeystone() throws Exception { return g.resetKeystone(); }
-
-            @Override public boolean replyRefused(Throwable t) { return t instanceof ReplyException; }
         };
     }
 
@@ -149,14 +121,5 @@ public final class Play6PanelIo {
 
             @Override public boolean badReply(Throwable t) { return t instanceof ReplyException; }
         };
-    }
-
-    private static ShiftDir dir(Way m) {
-        switch (m) {
-            case UP: return ShiftDir.UP;
-            case DOWN: return ShiftDir.DOWN;
-            case LEFT: return ShiftDir.LEFT;
-            default: return ShiftDir.RIGHT;
-        }
     }
 }

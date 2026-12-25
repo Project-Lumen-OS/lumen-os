@@ -86,13 +86,34 @@ src/org/lumen/projector/UnitModel.java
 # the battery and the unsupported tiles for Lumen Home (core feature device-state)
 src/org/lumen/projector/device/BatteryFacts.java
 src/org/lumen/projector/device/DeviceStateProvider.java
-# the screen rotation and the zoom / shift cards of its menu and their HAL steps (core feature menu-play6, play6-hidl
-# panel/Play6PanelIo)
+# the rotation and the zoom and shift screen of its menu (their HAL steps: play6-hidl panel/Play6PanelIo and Play6Zoom)
 src/org/lumen/projector/panel/RotatePanel.java
 src/org/lumen/projector/panel/RotateIo.java
 src/org/lumen/projector/panel/EdgeGrid.java
-src/org/lumen/projector/panel/Play6ZoomShiftPanel.java
-src/org/lumen/projector/panel/ZoomIo.java
+src/org/lumen/projector/geometry/ShiftIo.java
+src/org/lumen/projector/geometry/ZoomIo.java
+src/org/lumen/projector/geometry/ZoomScale.java
+src/org/lumen/projector/geometry/ZoomSession.java
+src/org/lumen/projector/panel/ZoomKind.java
+src/org/lumen/projector/panel/ZoomPanel.java
+res/values/strings_zoom.xml
+res/values-ar/strings_zoom.xml
+res/values-be/strings_zoom.xml
+res/values-de/strings_zoom.xml
+res/values-es/strings_zoom.xml
+res/values-fr/strings_zoom.xml
+res/values-it/strings_zoom.xml
+res/values-ja/strings_zoom.xml
+res/values-kk/strings_zoom.xml
+res/values-ko/strings_zoom.xml
+res/values-pl/strings_zoom.xml
+res/values-pt/strings_zoom.xml
+res/values-pt-rBR/strings_zoom.xml
+res/values-ru/strings_zoom.xml
+res/values-tr/strings_zoom.xml
+res/values-uk/strings_zoom.xml
+res/values-zh-rCN/strings_zoom.xml
+res/values-zh-rTW/strings_zoom.xml
 # the device pages of its menu (core feature menu-play6)
 src/org/lumen/projector/panel/Play6MenuPages.java
 # the card of the four corners (its corners extended by play6-hidl hal/Play6KstPoint), and what every card of the geometry asks

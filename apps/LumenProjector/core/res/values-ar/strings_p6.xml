@@ -24,9 +24,6 @@
     <string name="p6_eco_off_title">إيقاف توفير الطاقة؟</string>
     <string name="p6_eco_off_msg">على حامل البطارية من XGIMI أو مع بنك طاقة، قد يؤدي إيقاف توفير الطاقة إلى زيادة الاستهلاك أو إيقاف جهاز العرض.</string>
     <string name="p6_eco_turn_on">تشغيل</string>
-    <string name="zs_hint_stock">الأسهم: تحريك الصورة · الصوت + / −: الحجم · القائمة: إعادة الضبط · رجوع: تم</string>
-    <string name="zs_menu_reset">إعادة الضبط</string>
-    <string name="zs_reset_done">تمت إعادة الضبط: الصورة كاملة في المنتصف</string>
     <string name="p6_amb_color">لون الإضاءة</string>
     <string name="p6_amb_c_orange">برتقالي</string>
     <string name="p6_amb_c_blue">أزرق</string>

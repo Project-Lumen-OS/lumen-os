@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the lens shift (ZoomPart), the part zoom -->
+<resources>
+    <string name="lens_shift">Décalage de l\'objectif</string>
+    <string name="lens_unknown">Position de l\'objectif inconnue</string>
+</resources>

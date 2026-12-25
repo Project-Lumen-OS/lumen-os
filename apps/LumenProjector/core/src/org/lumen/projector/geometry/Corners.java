@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.geometry;
 
+import org.lumen.menu.PictureSpot;
+
 /**
  * The four corners of the picture (top left, top right, bottom right, bottom left) on the panel of the projector, in the
  * pixels that its vendor counts. An adapter may extend it with the form its vendor sends; {@link #copy} keeps that kind.
@@ -69,6 +71,20 @@ public class Corners {
             if ((long) (x[b] - x[a]) * (y[c] - y[b]) - (long) (y[b] - y[a]) * (x[c] - x[b]) <= 0) return false;
         }
         return true;
+    }
+
+    /**
+     * The picture in its panel, for the screen that moves it: {@code c} null = the corners were not read; {@code checks} are the
+     * vendor's answers for up, down, left and right, 0 = it can go that way.
+     */
+    public static PictureSpot spot(Corners c, int[] checks) {
+        int[] xy = new int[8];
+        for (int i = 0; c != null && i < 4; i++) {
+            xy[2 * i] = c.x[i];
+            xy[2 * i + 1] = c.y[i];
+        }
+        int ways = PictureSpot.ways(checks[0], checks[1], checks[2], checks[3]);
+        return c == null ? PictureSpot.UNKNOWN.withWays(ways) : PictureSpot.of(xy, c.width, c.height, ways);
     }
 
     @Override public String toString() {

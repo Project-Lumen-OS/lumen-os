@@ -22,8 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android: Smart View, Трансляцыя ці Бесправадны дысплэй у хуткіх наладах. Windows: націсніце разам Win і K, потым выберыце %1$s.</string>
     <string name="lumen_android_tv_classic">Android TV (класічны)</string>
     <string name="lumen_apps">Праграмы</string>
-    <string name="lumen_arrows_move_the_picture_back">Стрэлкі: зрух відарыса · Назад: гатова</string>
-    <string name="lumen_arrows_move_the_picture_ok">Стрэлкі: зрух відарыса · Утрымлівайце OK: памер · Назад: гатова</string>
     <string name="lumen_ask_before_connecting">Пытацца перад падключэннем</string>
     <string name="lumen_aspect_ratio">Суадносіны бакоў</string>
     <string name="lumen_at_every_start_and_once">Пры кожным уключэнні і раз на дзень: мадэль, версія, зборка, звесткі пра абнаўленне, краіна, выпадковы нумар усталёўкі і серыйны нумар (сервер захоўвае толькі яго хэш). Ваш IP-адрас не захоўваецца.</string>
@@ -214,7 +212,6 @@
     <string name="lumen_reset_to_defaults">Вярнуць стандартныя значэнні</string>
     <string name="lumen_restart">Перазапусціць</string>
     <string name="lumen_restart_now">Перазапусціць</string>
-    <string name="lumen_right_bigger_left_smaller_ok">Управа: большы · Улева: меншы · Утрымлівайце OK: становішча · Назад: гатова</string>
     <string name="lumen_saturation">Насычанасць</string>
     <string name="lumen_scan_with_a_phone_to">Адскануйце тэлефонам, каб адкрыць</string>
     <string name="lumen_screen_casting">Трансляцыя экрана</string>

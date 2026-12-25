@@ -22,8 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android: Smart View, Трансляція або Бездротовий дисплей у швидких налаштуваннях. Windows: натисніть разом Win і K, потім виберіть %1$s.</string>
     <string name="lumen_android_tv_classic">Android TV (класичний)</string>
     <string name="lumen_apps">Застосунки</string>
-    <string name="lumen_arrows_move_the_picture_back">Стрілки: зсув картинки · Назад: готово</string>
-    <string name="lumen_arrows_move_the_picture_ok">Стрілки: зсув картинки · Утримуйте OK: розмір · Назад: готово</string>
     <string name="lumen_ask_before_connecting">Питати перед підключенням</string>
     <string name="lumen_aspect_ratio">Співвідношення сторін</string>
     <string name="lumen_at_every_start_and_once">Під час кожного ввімкнення і раз на день: модель, версія, збірка, відомості про оновлення, країна, випадковий номер встановлення та серійний номер (сервер зберігає лише його хеш). Ваша IP-адреса не зберігається.</string>
@@ -214,7 +212,6 @@
     <string name="lumen_reset_to_defaults">Повернути стандартні значення</string>
     <string name="lumen_restart">Перезапустити</string>
     <string name="lumen_restart_now">Перезапустити</string>
-    <string name="lumen_right_bigger_left_smaller_ok">Праворуч: більше · Ліворуч: менше · Утримуйте OK: положення · Назад: готово</string>
     <string name="lumen_saturation">Насиченість</string>
     <string name="lumen_scan_with_a_phone_to">Відскануйте телефоном, щоб відкрити</string>
     <string name="lumen_screen_casting">Трансляція екрана</string>

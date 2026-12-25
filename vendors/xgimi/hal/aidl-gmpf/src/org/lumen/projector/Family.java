@@ -8,7 +8,6 @@ import android.os.Handler;
 import android.util.Log;
 
 import org.lumen.menu.PictureNow;
-import org.lumen.menu.PictureSpot;
 import org.lumen.projector.display.RuntimeStereoHal;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -206,49 +205,40 @@ public final class Family {
         return GmpfFeatureList.boostStepForModel(sModel);
     }
 
-    // ---- panel.OpticalZoomPanel: the HB lens (hb-t5 / hb-t6, stock G0130 newsettings ZoomStateView)
-    /** OK does nothing on the zoom screen (no picture position there on the HB stock). */
-    public static final boolean ZOOM_SHIFT = false;
-    /** No digital tail: the HB dial is the lens alone (its 117 digital range and 118 are not proven on this HAL). */
-    public static final boolean ZOOM_DIGITAL = false;
+    // ---- GmpfZoom: the HB lens (hb-t5 / hb-t6, stock G0130 newsettings ZoomStateView)
+    /** The dial is the lens alone: the digital range of 117, 118 and 141 are not proven on this HAL, and the stock moves no picture there. */
+    public static final boolean ZOOM_IN_PANEL = false;
     /** No jump stop: the stock dial reads the lens again after every move. */
     public static final boolean ZOOM_JUMP_STOP = false;
     /** A move the lens refuses at the last position of an end drops that position from the dial (ZoomScale). */
     public static final boolean ZOOM_END_SHRINK = true;
-    /** The log names of a limit position move (189) and an optical one (95). */
-    public static final String ZOOM_LIMIT_CALL = "189", ZOOM_OPTICAL_CALL = "95", ZOOM_DIGITAL_CALL = "-";
 
-    /** panel.OpticalZoomPanel: no Position page on the HB (ZOOM_SHIFT false), so the picture is never read. */
-    public static PictureSpot zoomPicture(GmpfClient g, String tag) {
-        return PictureSpot.UNKNOWN;
+    /** No rule keeps the zoom shut on the HB stock. */
+    public static int zoomRefusal(GmpfClient g, Gmpf2Client g2, String tag) {
+        return 0;
     }
 
-    /** panel.OpticalZoomPanel, main thread: no refusal rule before the screen on the HB stock, {@code open} now. */
-    public static void zoomOpen(Context app, String tag, Runnable open) {
-        open.run();
-    }
-
-    /** panel.OpticalZoomPanel, HAL thread: the session start, 185 setKstPrepare(true, 2) and 93 zoomStart(0). */
+    /** The start of the session, 185 setKstPrepare(true, 2) and 93 zoomStart(0). */
     public static String zoomEnter(GmpfClient g, Gmpf2Client g2) throws Exception {
         return "185(true,2) -> " + g2.setKstPrepareForZoom(true) + ", 93(0) -> " + g.zoomSessionStart();
     }
 
-    /** panel.OpticalZoomPanel: the limit positions of 63(12,10) count (zoom.ini zoomLimitStepEn). */
+    /** The limit positions of 63(12,10) count (zoom.ini zoomLimitStepEn). */
     public static boolean zoomHasLimit(Gmpf2Client g2) {
         return true;
     }
 
-    /** panel.OpticalZoomPanel, HAL thread: the limit position, 190. */
+    /** The limit position, 190. */
     public static int zoomLimitStep(GmpfClient g, Gmpf2Client g2) throws Exception {
         return g.getZoomLimitStep()[1];
     }
 
-    /** panel.OpticalZoomPanel, HAL thread: one limit position move, 189. */
+    /** One limit position move, 189. */
     public static int zoomLimitMove(GmpfClient g, Gmpf2Client g2, int step) throws Exception {
         return g.setOpticalZoomLimitStep(step);
     }
 
-    /** panel.OpticalZoomPanel, HAL thread: 94(0), 185(false, 2); false when one failed. */
+    /** 94(0), 185(false, 2); false when one failed. */
     public static boolean zoomClose(GmpfClient g, Gmpf2Client g2, String tag) {
         boolean ok = true;
         try { Log.i(tag, "94(0) -> " + g.zoomSessionFinish()); } catch (Throwable t) { ok = false; Log.w(tag, "94: " + t); }

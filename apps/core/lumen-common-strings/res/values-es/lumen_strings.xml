@@ -22,8 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android: Smart View, Enviar o Pantalla inalámbrica en los ajustes rápidos. Windows: pulsa Win y K a la vez y elige %1$s.</string>
     <string name="lumen_android_tv_classic">Android TV (clásica)</string>
     <string name="lumen_apps">Apps</string>
-    <string name="lumen_arrows_move_the_picture_back">Flechas: mover la imagen · Atrás: listo</string>
-    <string name="lumen_arrows_move_the_picture_ok">Flechas: mover la imagen · Mantén OK: tamaño · Atrás: listo</string>
     <string name="lumen_ask_before_connecting">Preguntar antes de conectar</string>
     <string name="lumen_aspect_ratio">Relación de aspecto</string>
     <string name="lumen_at_every_start_and_once">En cada encendido y una vez al día: modelo, versión, compilación, datos de actualización, país, un número de instalación aleatorio y el número de serie (el servidor solo guarda su hash). Tu dirección IP no se guarda.</string>
@@ -214,7 +212,6 @@
     <string name="lumen_reset_to_defaults">Volver a los valores de fábrica</string>
     <string name="lumen_restart">Reiniciar</string>
     <string name="lumen_restart_now">Reiniciar ahora</string>
-    <string name="lumen_right_bigger_left_smaller_ok">Derecha: más grande · Izquierda: más pequeña · Mantén OK: posición · Atrás: listo</string>
     <string name="lumen_saturation">Saturación</string>
     <string name="lumen_scan_with_a_phone_to">Escanea con el móvil para abrir</string>
     <string name="lumen_screen_casting">Transmisión de pantalla</string>

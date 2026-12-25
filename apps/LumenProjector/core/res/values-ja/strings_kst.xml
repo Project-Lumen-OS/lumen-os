@@ -2,7 +2,4 @@
 <!-- Japanese translation of res/values/strings_kst.xml. -->
 <resources>
     <string name="kst_reason_game">HDMIの最速ゲームモードでは台形補正はオフです</string>
-    <string name="zoom_refused">プロジェクターがズームを動かしませんでした</string>
-    <string name="zoom_unavailable">現在、光学ズームは使えません</string>
-    <string name="zoom_reset_done">ズームをリセットしました</string>
 </resources>

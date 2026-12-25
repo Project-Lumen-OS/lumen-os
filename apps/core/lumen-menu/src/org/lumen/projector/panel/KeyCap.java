@@ -20,16 +20,16 @@ import org.lumen.projector.ui.Theme;
 /**
  * A remote key drawn as a round cap for a key guide, in the look of the stock zoom screen's guide icons (newsettings
  * ic_zoom_move_ok / _left_right / _keyboard / _menu: a 40 px disc in a 48 px box, the key's mark cut out of it). Our
- * own drawing: the arrows are triangles, OK is the word, MENU is the gear of the remote (lumen_ic_settings), and the
- * held OK (no stock icon) is the OK cap inside an open ring, the usual mark of a long press. One colour, no asset.
+ * own drawing: the arrows are triangles, OK is the word, MENU is the gear of the remote (lumen_ic_settings), VOLUME its plus
+ * and minus, and a held key (no stock icon) is its cap inside an open ring, the usual mark of a long press. One colour, no asset.
  */
 public final class KeyCap extends Drawable {
     /** The keys a cap shows. */
-    public static final int OK = 0, HOLD_OK = 1, LEFT_RIGHT = 2, ARROWS = 3, MENU = 4;
-    private static final String[] NAMES = {"OK", "HOLD_OK", "LEFT_RIGHT", "ARROWS", "MENU"};
-    /** Design px: the box, the disc, the held OK's smaller disc and its ring, the mark sizes. */
+    public static final int OK = 0, HOLD_OK = 1, LEFT_RIGHT = 2, ARROWS = 3, MENU = 4, HOLD_MENU = 5, VOLUME = 6;
+    private static final String[] NAMES = {"OK", "HOLD_OK", "LEFT_RIGHT", "ARROWS", "MENU", "HOLD_MENU", "VOLUME"};
+    /** Design px: the box, the disc, a held key's smaller disc and its ring, the mark sizes. */
     static final float BOX = 48f, DISC = 40f, HOLD_DISC = 30f, HOLD_RING = 43f, HOLD_RING_W = 3f, HOLD_SWEEP = 270f;
-    static final float OK_TEXT = 19f, HOLD_OK_TEXT = 14f, GEAR = 26f;
+    static final float OK_TEXT = 19f, HOLD_OK_TEXT = 14f, GEAR = 26f, HOLD_GEAR = 19f;
 
     private final Context ctx;
     private final int key;
@@ -52,7 +52,9 @@ public final class KeyCap extends Drawable {
 
     public int key() { return key; }
 
-    /** The key's name for logs (OK, HOLD_OK, LEFT_RIGHT, ARROWS, MENU). */
+    private boolean held() { return key == HOLD_OK || key == HOLD_MENU; }
+
+    /** The key's name for logs. */
     public static String name(int key) { return key >= 0 && key < NAMES.length ? NAMES[key] : "?"; }
 
     @Override public int getIntrinsicWidth() { return Theme.px(ctx, BOX); }
@@ -66,19 +68,20 @@ public final class KeyCap extends Drawable {
         int layer = c.saveLayer(b.left, b.top, b.right, b.bottom, null);
         fill.setStyle(Paint.Style.FILL);
         fill.setColor(colour);
-        c.drawCircle(cx, cy, (key == HOLD_OK ? HOLD_DISC : DISC) / 2f * s, fill);
+        c.drawCircle(cx, cy, (held() ? HOLD_DISC : DISC) / 2f * s, fill);
         switch (key) {
-            case OK: word(c, cx, cy, OK_TEXT * s); break;
-            case HOLD_OK: word(c, cx, cy, HOLD_OK_TEXT * s); break;
+            case OK: word(c, "OK", cx, cy, OK_TEXT * s); break;
+            case HOLD_OK: word(c, "OK", cx, cy, HOLD_OK_TEXT * s); break;
+            case VOLUME: word(c, "+\u2212", cx, cy, OK_TEXT * s); break;
             case LEFT_RIGHT: triangle(c, cx, cy, s, -1, 0); triangle(c, cx, cy, s, 1, 0); break;
             case ARROWS:
                 triangle(c, cx, cy, s, -1, 0); triangle(c, cx, cy, s, 1, 0);
                 triangle(c, cx, cy, s, 0, -1); triangle(c, cx, cy, s, 0, 1);
                 break;
-            default: gear(c, cx, cy, GEAR * s); break;
+            default: gear(c, cx, cy, (held() ? HOLD_GEAR : GEAR) * s); break;
         }
         c.restoreToCount(layer);
-        if (key == HOLD_OK) {                       // the long-press ring, open at the top left
+        if (held()) {                               // the long-press ring, open at the top left
             float r = HOLD_RING / 2f * s;
             oval.set(cx - r, cy - r, cx + r, cy + r);
             fill.setStyle(Paint.Style.STROKE);
@@ -88,10 +91,10 @@ public final class KeyCap extends Drawable {
         }
     }
 
-    /** The word OK cut out of the disc. */
-    private void word(Canvas c, float cx, float cy, float size) {
+    /** A word cut out of the disc. */
+    private void word(Canvas c, String word, float cx, float cy, float size) {
         cut.setTextSize(size);
-        c.drawText("OK", cx, cy - (cut.descent() + cut.ascent()) / 2f, cut);
+        c.drawText(word, cx, cy - (cut.descent() + cut.ascent()) / 2f, cut);
     }
 
     /** One arrow (a triangle) cut out of the disc, pointing to (dx, dy), its tip 12 px from the centre. */

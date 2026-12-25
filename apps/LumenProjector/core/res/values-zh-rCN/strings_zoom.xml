@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screen of the zoom and shift (panel.ZoomPanel): what a reset did, of the zoom alone or of the keystone too -->
+<resources>
+    <string name="zoom_reset_done">变焦已重置</string>
+    <string name="zs_reset_done">已重置：完整画面，居中</string>
+</resources>

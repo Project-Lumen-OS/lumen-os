@@ -22,8 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android: hızlı ayarlarda Smart View, Yayınla ya da Kablosuz ekran. Windows: Win ve K tuşlarına birlikte basın, sonra %1$s seçin.</string>
     <string name="lumen_android_tv_classic">Android TV (klasik)</string>
     <string name="lumen_apps">Uygulamalar</string>
-    <string name="lumen_arrows_move_the_picture_back">Oklar: görüntüyü kaydır · Geri: bitti</string>
-    <string name="lumen_arrows_move_the_picture_ok">Oklar: görüntüyü kaydır · OK basılı tut: boyut · Geri: bitti</string>
     <string name="lumen_ask_before_connecting">Bağlanmadan önce sor</string>
     <string name="lumen_aspect_ratio">En boy oranı</string>
     <string name="lumen_at_every_start_and_once">Her açılışta ve günde bir kez: model, sürüm, derleme, güncelleme bilgileri, ülke, rastgele bir kurulum numarası ve seri numarası (sunucu yalnızca karma değerini saklar). IP adresiniz saklanmaz.</string>
@@ -214,7 +212,6 @@
     <string name="lumen_reset_to_defaults">Varsayılan değerlere dön</string>
     <string name="lumen_restart">Yeniden başlat</string>
     <string name="lumen_restart_now">Şimdi yeniden başlat</string>
-    <string name="lumen_right_bigger_left_smaller_ok">Sağ: büyüt · Sol: küçült · OK basılı tut: konum · Geri: bitti</string>
     <string name="lumen_saturation">Doygunluk</string>
     <string name="lumen_scan_with_a_phone_to">Açmak için telefonla tarayın</string>
     <string name="lumen_screen_casting">Ekran yansıtma</string>
