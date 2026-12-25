@@ -92,7 +92,7 @@ def table_problems(rows, tags=None):
             out.append("%s: last and day belong together" % m)
         elif n != 1 if r["last"] == "-" else (last != base or n != k + 1):
             out.append("%s: %s does not follow %s" % (m, r["next"], r["last"]))
-        if r["way"] == "ota" and model.facts(m, r["next"])["KIND"] != "ota":
+        if r["way"] == "ota" and model.facts(m)["KIND"] != "ota":
             out.append("%s: takes no updates, its way is live" % m)
         if not r["group"].isdigit():
             out.append("%s: group %s is no number" % (m, r["group"]))
