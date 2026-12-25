@@ -125,9 +125,8 @@ name and the guide).
 
 ## Wiring
 
-Every projector recipe (`devices/*/app/*Projector.layers`) names `module lumen-qr` and `module lumen-about`, every
-projector app manifest declares the provider (authority `org.lumen.about`, exported, read only) and the activity
-(exported: TvSettings opens it). Texts: `res/values*/lumen_strings_about.xml`, 18 files.
+Every projector app has `lumen-qr` and `lumen-about` (`apps/LumenProjector/app.modules`). The module brings the provider (authority
+`org.lumen.about`, exported, read only), and `vendors/xgimi/app/projector` the activity (exported: TvSettings opens it). Texts: `res/values*/lumen_strings_about.xml`, 18 files.
 
 ## Tests
 

@@ -199,7 +199,7 @@ comes from the log helper (above), so no app ever shows Android's log access dia
 - `./gradlew :lumen-report:check`: redaction, the texts about HDMI, the settings and power, incidents, consent and limits, the
   queue, the addresses, the zip, the way in parts, the switch No contact in every request, the log helper's token, answer and
   file rules (RootLogs), the unexpected stop: a freeze against every normal way out over several simulated starts.
-- `./gradlew suite-lumen-report-report-helper`: the helper on a fake root (tokens, refusals, scrub, caps, modes, cleanup). What the manifest of an app needs for the module says `module.conf`, and
+- `./gradlew suite-lumen-report-report-helper`: the helper on a fake root (tokens, refusals, scrub, caps, modes, cleanup). What the module needs in the manifest of an app it brings itself (`manifest/lumen-report.xml`), and
   `./gradlew :image-plan:appRules` asks whether the helper serves the app.
 - Server: `python3 tools/stats/server/test_lumen_reports.py`.
 

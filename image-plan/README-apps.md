@@ -79,7 +79,7 @@ Each message names the file and the line. Everything that is wrong in one app is
 lens-memory  row:zoom.memory src/org/lumen/x50/projector/LensMemoryActivity.java manifest/lens-memory.xml
 ```
 
-**Make a module.** A folder `apps/core/<name>` with `module.conf`. `permissions=INTERNET` names what Android refuses to an app that has not asked for it: an app that takes the module without asking is refused. `components=.ReportActivity .ReportService@android.permission.BIND_JOB_SERVICE` does the same for the activities, services, receivers and providers that the manifest of the app has to declare, with the permission behind `@` as their guard. A name that begins with a dot is one in `package`.
+**Make a module.** A folder `apps/core/<name>` with `module.conf`. What it needs in the manifest of an app is in its own `manifest/<name>.xml`: its activities, services, receivers and providers with their guards, the permissions it asks for, its queries. Every app that takes the module gets them, and no app writes them down again.
 
 ```
 name=lumen-qr
@@ -99,6 +99,16 @@ skip      test/ README*.md app.layers
 ```
 
 `-Papp=LumenClock` works at once. For the images add it to `apps` in the table `[device]` of the models or families that get it, write the tables with `./gradlew :image-plan:modelTables -PmodelTablesWrite=true`, and give it a key in `apps/packages.tsv`.
+
+**Write the manifest of an app.** Only what belongs to the app itself: its package, its user, its `<application>` and the components that no module, part or adapter brings. Everything else comes out of the files `manifest/<name>.xml` of what the recipe takes, and the task joins them behind the own entries, in the order of their names:
+
+* A class of a fragment has its full name. One that begins with a dot is a class in the package of the app, for the adapter that is only in one app.
+* `${applicationId}` is the package of the app, for a provider that each app has for itself: `android:authorities="${applicationId}.alive"`.
+* Two fragments may ask for the same permission or feature, and the app asks once. With other words, such as another `usesPermissionFlags`, it is refused, and so is a component or a permission of its own that is declared twice.
+* What a component of the projector apps says about the unlock (`directBootAware`) it says itself, because some of these apps start before it.
+* A fragment never takes anything away. If an app must not have a component of a module, the component belongs into the part or the adapter that uses it.
+
+`sh tools/apps/app manifests OUT` writes the finished manifest of every app of every model.
 
 **Let one model have another build.** Give it a recipe of its own in `devices/<model>/app/`, or data in its folder where the shared recipe says `{device}/`. Then give the package a key.
 

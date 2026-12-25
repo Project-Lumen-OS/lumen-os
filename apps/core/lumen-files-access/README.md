@@ -57,8 +57,8 @@ Lumen Play keeps its own prompts for both switches as the way on other systems.
 
 ## Wiring
 
-Every projector app has the module (`apps/LumenProjector/app.modules`), and its manifest declares the permissions `android.permission.MANAGE_APP_OPS_MODES` and `android.permission.GRANT_RUNTIME_PERMISSIONS` and the provider
-`org.lumen.filesaccess.FilesAccessStart`.
+Every projector app has the module (`apps/LumenProjector/app.modules`), and the module brings the permissions `android.permission.MANAGE_APP_OPS_MODES` and
+`android.permission.GRANT_RUNTIME_PERMISSIONS` and the provider `org.lumen.filesaccess.FilesAccessStart` (`manifest/lumen-files-access.xml`).
 
 ## Tests
 
