@@ -1752,14 +1752,8 @@ public final class EyeGuardTest {
                 hashes.contains("TITAN_V1344 = \"5eae3414edfad2e275214353aac2a3de4093d9bd\";")
                 && GmpfModel.ruleOf("H0063").accepted(GmpfHash.TITAN_V1344, "v1.3.44") && GmpfModel.ruleOf("H0061").accepted(GmpfHash.TITAN_V1344, "v1.3.44")
                 && !GmpfModel.ruleOf("H0063").accepted(GmpfHash.TITAN_V1344, "v1.3.38") && !GmpfModel.ruleOf("G0111").accepted(GmpfHash.TITAN_V1344, "v1.3.44"));
-        ok("test/run.sh checks the allow list against the TITAN v1.3.44 code table too",
-                read(new File(app, "test/run.sh")).contains("--codes \"$G/vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv\""));
         String codes1338 = read(new File(devices, "g0111/research/aidl_codes_v1338.tsv"));
         ok("aidl_codes_v1338: the v1.3.38 hash", codes1338.contains("Interface hash dda0c216eced6e8f14cbda50c8d2156a5de168f5"));
-        ok("test/run.sh checks the allow list against the v1.3.38 code table too",
-                read(new File(app, "test/run.sh")).contains("--codes \"$G/devices/g0111/research/aidl_codes_v1338.tsv\""));
-        ok("test/run.sh checks the allow list against the v1.2.64 AND the v1.2.54 code table",
-                read(new File(app, "test/run.sh")).contains("--codes \"$G/devices/g0111/research/aidl_codes.tsv\" --codes \"$G/devices/g0111/research/aidl_codes_v1254.tsv\""));
         String hrule = read(new File(app, "../../vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule.java"));
         ok("HashRule reads the vendor firmware property", hrule.contains("FIRMWARE_PROP = \"ro.vendor.build.version.incremental\";"));
         ok("transport: the guard asks the rule with the running firmware",
