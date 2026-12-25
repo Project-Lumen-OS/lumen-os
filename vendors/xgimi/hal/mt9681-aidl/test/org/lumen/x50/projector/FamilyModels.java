@@ -99,7 +99,7 @@ final class FamilyModels {
     }
 
     private static java.util.Map<String, java.util.Set<String>> gaps() {
-        File f = new File(System.getProperty("lumen.gsi", "."), "apps/LumenProjector/host/activity/test/family_gaps.tsv");
+        File f = new File(System.getProperty("lumen.gsi", "."), "vendors/xgimi/hal/mt9681-aidl/test/family_gaps.tsv");
         java.util.Map<String, java.util.Set<String>> out = new java.util.HashMap<>();
         java.util.Set<String> members = new java.util.HashSet<>();
         for (String[] p : MEMBERS) members.add(p[0]);

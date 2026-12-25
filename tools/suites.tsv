@@ -106,8 +106,8 @@ projector-core-power	test	-	apps/LumenProjector/core/test/power/run.sh
 projector-core-rules	test	-	apps/LumenProjector/core/test/rules/run.sh
 projector-core-threed	test	-	apps/LumenProjector/core/test/threed/run.sh
 projector-core-video	test	-	apps/LumenProjector/core/test/video/run.sh
-projector-host-activity	test	-	apps/LumenProjector/host/activity/test/run.sh
-projector-host-activity-wbtable	test	-	apps/LumenProjector/host/activity/test/wbtable_test.sh
+projector-host-activity	test	-	vendors/xgimi/hal/mt9681-aidl/test/run.sh
+projector-host-activity-wbtable	test	-	vendors/xgimi/hal/mt9681-aidl/test/wbtable_test.sh
 release-blobs	test	-	release/ota/test/blobs.sh
 release-catalogue	test	-	tools/release/test/catalogue_test.py
 release-changes	test	-	tools/release/test/changes_test.py

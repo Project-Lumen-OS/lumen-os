@@ -37,7 +37,7 @@ public final class IrisLightTest {
 
     static final String X50 = "G0111";
     private static final File TREE = new File(System.getProperty("lumen.gsi", "."));
-    private static final File FIXTURES = new File(TREE, "apps/LumenProjector/host/activity/test/fixtures/iris_light");
+    private static final File FIXTURES = new File(TREE, "vendors/xgimi/hal/mt9681-aidl/test/fixtures/iris_light");
     /**
      * The tables of both narrow stops of one X50 Ultra in its five zoom segments, its aperture.ini (V1.3.38). They are files of
      * the vendor and not in this repository: without them only what needs no table is checked.

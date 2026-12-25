@@ -1,4 +1,4 @@
-# The optional parts of the projector app on the RS30 Ultra, the RS30 Pro and the older RS30 line (apps/LumenProjector/host/activity.features)
+# The optional parts of the projector app on the RS30 Ultra, the RS30 Pro and the older RS30 line (vendors/xgimi/hal/mt9681-aidl.features)
 feature zoom zoom-steps pan-tilt corners rotation
 base    apps/LumenProjector/core vendors/xgimi/platforms/mt9681/app/LumenProjector.corners
 base    apps/LumenProjector/core vendors/xgimi/platforms/mt9681/app/LumenProjector.rotation

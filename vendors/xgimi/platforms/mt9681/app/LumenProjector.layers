@@ -7,6 +7,7 @@ file      {device}/wallcolor.conf assets/lumen_wallcolor/model.conf
 file      {device}/signal.model.tsv assets/lumen_signal/model.tsv
 # what the stock menu of the model has of its own and its light (mt9681-aidl ModelMenu, StockLight)
 file      {device}/hal/stock_rows.tsv assets/lumen_hal/stock_rows.tsv
+# the adapter: the clients of the interface with their codes and call sequences, the menu, the screens, the manifest
 base      vendors/xgimi/hal/mt9681-aidl
 # the reader of the picture modes
 base      vendors/xgimi/hal/gmpf vendors/xgimi/platforms/mt9681/app/LumenProjector.gmpf
@@ -18,5 +19,3 @@ feature   quick-3d
 feature   hdmi-core-caps
 # what only some models have, such as the RS-232 port, the lens memory or the pan-tilt head: named by the family
 include   {device}/app/LumenProjector.parts
-top       apps/LumenProjector/host/activity
-skip      DESIGN*.md app.layers BUILD_VERSION

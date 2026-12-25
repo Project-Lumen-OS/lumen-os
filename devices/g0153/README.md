@@ -42,7 +42,7 @@ Iris light: not offered, the lock of the light at f/5.5 and f/7 is unread (no xg
 Light level, iris and dynamic black: off until a full dump. The projector app offers them only on a model with a
 `light` row in its `hal/stock_rows.tsv`, and that waits for the f/2.0 picture modes of its own `G0153/pq` database. So the
 profile and the row `absent` turn the three rows off, and the app's host tests check exactly that
-(`apps/LumenProjector/host/activity/test/family_gaps.tsv`, check `light`). Four corner keystone and keystone reset are off
+(`vendors/xgimi/hal/mt9681-aidl/test/family_gaps.tsv`, check `light`). Four corner keystone and keystone reset are off
 too: what their calls do on this model is not proven without its own files. A row that is off sends nothing: the call
 gate of the model (`ModelMenu.NO_CALLS`) refuses the calls of zoom, lens shift, projection mode, corners and keystone
 reset whoever asks.

@@ -4,7 +4,7 @@
 # LumenEyeGuard (Device, Gmpf) and LumenProjector (Gmpf, its parts start behind Unit.known):
 # each edit below lets one model's image run on another
 # model, gives a model another model's interface hash rule, or ignores ro.xgimi.modelname; the host suites of both apps
-# (vendors/xgimi/apps/eyeguard/test/run.sh, apps/LumenProjector/host/activity/test/run.sh) must turn red on each, and pass unmutated.
+# (vendors/xgimi/apps/eyeguard/test/run.sh, vendors/xgimi/hal/mt9681-aidl/test/run.sh) must turn red on each, and pass unmutated.
 #   sh tools/devices/test/gmpf_model_mutate.sh
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
@@ -33,7 +33,7 @@ setup() {
   ln -s "$G/tools" "$W/t/tools"
 }
 suites() {
-  sh "$W/t/vendors/xgimi/apps/eyeguard/test/run.sh" > "$W/out" 2>&1 && sh "$W/t/apps/LumenProjector/host/activity/test/run.sh" >> "$W/out" 2>&1
+  sh "$W/t/vendors/xgimi/apps/eyeguard/test/run.sh" > "$W/out" 2>&1 && sh "$W/t/vendors/xgimi/hal/mt9681-aidl/test/run.sh" >> "$W/out" 2>&1
 }
 # name file old new
 mut() {

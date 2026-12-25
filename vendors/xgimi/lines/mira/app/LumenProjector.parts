@@ -1,4 +1,4 @@
-# The optional parts of the projector app on the MIRA and the AURA 3 (apps/LumenProjector/host/activity.features)
+# The optional parts of the projector app on the MIRA and the AURA 3 (vendors/xgimi/hal/mt9681-aidl.features)
 feature corners
 base    apps/LumenProjector/core vendors/xgimi/platforms/mt9681/app/LumenProjector.corners
 base    vendors/xgimi/lines/mira/app/parts

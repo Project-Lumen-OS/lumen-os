@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Host test of the laser table copy (vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.sh) on a fake
 # root with made-up tables under the names of an X50 Ultra, a stub getprop in PATH.
-#   bash apps/LumenProjector/host/activity/test/wbtable_test.sh [--mutants]
+#   bash vendors/xgimi/hal/mt9681-aidl/test/wbtable_test.sh [--mutants]
 # Proves: only the THREE_SEG tables, the model's aperture.ini and its WbOtaElectric.json are copied, byte for byte, with
 # "done" last; the vendor files stay as they were; no "done" for a missing or odd model, no aperture.ini, no tables, a
 # link, a file too big or too many tables; an old copy is gone after a run; the script names no write into the vendor.

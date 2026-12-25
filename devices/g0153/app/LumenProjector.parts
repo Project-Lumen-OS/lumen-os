@@ -1,4 +1,4 @@
-# The optional parts of the projector app on the Dangbei S9 Ultra Max (apps/LumenProjector/host/activity.features)
+# The optional parts of the projector app on the Dangbei S9 Ultra Max (vendors/xgimi/hal/mt9681-aidl.features)
 feature rotation
 base    apps/LumenProjector/core vendors/xgimi/platforms/mt9681/app/LumenProjector.rotation
 base    devices/g0153/app/parts

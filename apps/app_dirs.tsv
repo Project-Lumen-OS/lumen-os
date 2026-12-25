@@ -12,7 +12,7 @@ LumenSetup	apps/setup
 LumenTvInput	apps/tvinput
 LumenAirPlay	apps/airplay
 LumenProjector	apps/LumenProjector/core
-LumenProjector	apps/LumenProjector/host/activity
+LumenProjector	vendors/xgimi/hal/mt9681-aidl
 LumenProjector	vendors/xgimi/hal/aidl-gmpf
 # the one updater app (arch-cleanup 3c): every model's build of org.lumen.updater, one APK name on every projector
 # (/system/app/LumenUpdater/LumenUpdater.apk), the model's data in its recipe

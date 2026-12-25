@@ -1,12 +1,15 @@
-# The vendor calls and the menu rows of the optional parts of the MT9681 projector app, see apps/LumenProjector/host/activity.features. A client
-# *Gmpf of a part is a subclass of Gmpf, and the allow list GmpfCall stays one for all.
-colour-uniformity  src/org/lumen/x50/projector/UniformityGmpf.java src/org/lumen/x50/projector/UniformityHal.java
-rs232              src/org/lumen/x50/projector/SerialGmpf.java src/org/lumen/x50/projector/SerialHal.java src/org/lumen/x50/projector/X50Serial.java src/org/lumen/x50/projector/X50SerialRows.java
-dark-scene         src/org/lumen/x50/projector/DarkSceneGmpf.java src/org/lumen/x50/projector/SubtitleMaskHal.java src/org/lumen/x50/projector/X50DynamicBlackRows.java
-iris-light         src/org/lumen/x50/projector/IrisLight.java src/org/lumen/x50/projector/UnitLaserTables.java
-boost              src/org/lumen/x50/projector/BoostGmpf.java src/org/lumen/x50/projector/BoostHal.java src/org/lumen/x50/projector/X50BoostRows.java
-high-altitude      src/org/lumen/x50/projector/AltitudeGmpf.java src/org/lumen/x50/projector/AltitudeHal.java src/org/lumen/x50/projector/X50AltitudeRows.java
-lens-memory        src/org/lumen/x50/projector/LensMemory*.java src/org/lumen/x50/projector/LensRecall.java src/org/lumen/projector/lens/LensSnapshot.java
-pan-tilt           src/org/lumen/x50/projector/PanTilt*.java
-zoom               src/org/lumen/x50/projector/ZoomGmpf.java src/org/lumen/x50/projector/ZoomHal.java
-rotation           src/org/lumen/x50/projector/RotationGmpf.java src/org/lumen/x50/projector/RotationHal.java
+# The optional parts of the MT9681 projector app (image-plan/README-apps.md): what only some models have. The recipe of a family names its parts
+# (<family>/app/LumenProjector.parts), and the class Parts beside that file names the same ones for the code (ModelPart). `row:` is the row of the menu
+# that a part is there for: a menu with the row and an app without the part, or the other way round, is refused.
+# A client *Gmpf of a part is a subclass of Gmpf, and the allow list GmpfCall stays one for all.
+colour-uniformity  row:keystone.color_uniformity src/org/lumen/x50/projector/UniformityPart.java src/org/lumen/x50/projector/ColorUniformity*.java src/org/lumen/x50/projector/UniformityGmpf.java src/org/lumen/x50/projector/UniformityHal.java res/values*/strings_cu.xml manifest/colour-uniformity.xml
+rs232              row:settings.serial src/org/lumen/x50/projector/SerialPart.java src/org/lumen/x50/projector/SerialAction.java src/org/lumen/x50/projector/SerialCommand.java src/org/lumen/x50/projector/SerialFlag.java src/org/lumen/x50/projector/SerialId.java src/org/lumen/x50/projector/SerialGmpf.java src/org/lumen/x50/projector/SerialHal.java src/org/lumen/x50/projector/X50Serial.java src/org/lumen/x50/projector/X50SerialRows.java
+dark-scene         row:picture.db_page src/org/lumen/x50/projector/DarkScenePart.java src/org/lumen/x50/projector/SubtitleMask*.java src/org/lumen/x50/projector/DarkSceneGmpf.java src/org/lumen/x50/projector/X50DynamicBlackRows.java res/values*/strings_dblack.xml manifest/dark-scene.xml
+iris-light         row:picture.iris_light src/org/lumen/x50/projector/IrisLightPart.java src/org/lumen/x50/projector/IrisLight.java src/org/lumen/x50/projector/UnitLaserTables.java
+boost              row:boost src/org/lumen/x50/projector/BoostPart.java src/org/lumen/x50/projector/BoostGmpf.java src/org/lumen/x50/projector/BoostHal.java src/org/lumen/x50/projector/X50BoostRows.java res/values*/strings_boost.xml
+high-altitude      row:settings.high_altitude src/org/lumen/x50/projector/AltitudePart.java src/org/lumen/x50/projector/AltitudeGmpf.java src/org/lumen/x50/projector/AltitudeHal.java src/org/lumen/x50/projector/X50AltitudeRows.java
+lens-memory        row:zoom.memory src/org/lumen/x50/projector/LensMemory*.java src/org/lumen/x50/projector/LensRecall.java src/org/lumen/projector/lens/LensSnapshot.java res/values*/strings_lens_memory.xml manifest/lens-memory.xml
+pan-tilt           row:zoom.move src/org/lumen/x50/projector/PanTilt*.java src/org/lumen/x50/projector/X50Move.java res/values*/strings_pan_tilt.xml
+zoom               row:zoom src/org/lumen/x50/projector/ZoomPart.java src/org/lumen/x50/projector/X50Zoom.java src/org/lumen/x50/projector/LensFollow.java src/org/lumen/x50/projector/LensHold.java src/org/lumen/x50/projector/ZoomGmpf.java src/org/lumen/x50/projector/ZoomHal.java res/values*/strings_lens.xml
+rotation           row:keystone.rotation src/org/lumen/x50/projector/RotationPart.java src/org/lumen/x50/projector/X50Rotation.java src/org/lumen/x50/projector/RotationGmpf.java src/org/lumen/x50/projector/RotationHal.java
+corners            row:keystone.manual src/org/lumen/x50/projector/CornerPart.java src/org/lumen/x50/projector/X50Corners.java

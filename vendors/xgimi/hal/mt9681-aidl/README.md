@@ -1,30 +1,23 @@
 # LumenProjector (org.lumen.x50.projector)
 
-Since step 4 of the one projector app the app is two layers of
-apps/LumenProjector: this folder, the activity host (the app, its screens, menu pages, product value types, the model
-tables), and the MT9681 HAL adapter `vendors/xgimi/hal/mt9681-aidl` (the AIDL clients, call tables, codes, stock call
-sequences, the ProjectorFeatures implementation and its rows). Both are one Java package; the family recipe
-`vendors/xgimi/platforms/mt9681/app/LumenProjector.layers` takes the adapter as a base and this folder on top. Core classes the
-host uses as they are come from `apps/LumenProjector/core` through the list `LumenProjector.core` next to the recipe
-(step 4b: a folded fork leaves this folder and its class is added there). What Android itself can do comes from there too:
-the recent apps on the long press of Home, the memory, the choice of the home screen, Google's Cast receiver
-(`sys.AndroidBoot`), and so do the process, its boot and the keys of the remote (`App`, `BootReceiver`, `KeyReceiver`,
-`home.PanelRequestReceiver`, `source.SourceRequestReceiver`, `voice.AssistantHost`). What this family puts into them is
-`Mt9681Modules` (the parts in their start order), `Mt9681Keys` and `Mt9681Menu` of the adapter. `KeyReceiver` and `SourceReceiver`
-of this package are empty: older images name them. Nothing opens over LumenEyeGuard's cover (`EyeCover`). `test/run.sh` runs
-on the two layered at `apps/LumenProjector` of a linked copy of the tree.
+The projector app of every model with the MT9681 chip: X50, TITAN, RS30, MIRA. This folder is the whole of what only this family has: the AIDL
+clients with their codes and stock call sequences, the rows and pages of the menu, the screens, the tables of the models, the texts and the manifest.
+It is one Java package. The recipe is `vendors/xgimi/platforms/mt9681/app/LumenProjector.layers`.
+
+What every projector app does comes from `apps/LumenProjector`: the process, its boot and the keys of the remote (`App`, `BootReceiver`, `KeyReceiver`,
+`home.PanelRequestReceiver`, `source.SourceRequestReceiver`, `voice.AssistantHost`), the recent apps on the long press of Home, the memory, the choice of the
+home screen, Google's Cast receiver (`sys.AndroidBoot`). What this family puts into them is `Mt9681Modules` (the parts in their start order),
+`Mt9681Keys` and `Mt9681Menu`. `KeyReceiver` and `SourceReceiver` of this package are empty: older images name them. Nothing opens over LumenEyeGuard's
+cover (`EyeCover`). `test/run.sh` has the host checks.
 
 **What only some models have is a part of its own** (`ModelPart`): colour uniformity, RS-232, the dynamic black page, the light level
 at F5.5 and F7, Boost, high altitude, lens memory, pan and tilt, zoom, corners, rotation. The files of a part, its vendor calls, texts and
-manifest entries are one feature of the recipe (`../activity.features`, `vendors/xgimi/hal/mt9681-aidl.features`), so an app without the part
+manifest entries are one feature of the recipe (`../mt9681-aidl.features`), so an app without the part
 has nothing of it. A family names its parts twice, side by side: `<family>/app/LumenProjector.parts` for the recipe and
 `<family>/app/parts/.../Parts.java` for the code (`PartsTest` compares them). Shared code asks `ModelParts` and never a part by its name.
 A menu that shows the row of a part that the app does not have, or the other way round, is refused when the app is put together
 ([README-apps.md](../../../../image-plan/README-apps.md)). A new part: its class `XPart`, its client `XGmpf extends Gmpf` for calls of its own,
-`manifest/<part>.xml`, a line in both tables, and its name in the families that have it.
-
-The text below predates the move: a class it
-names is in one of the two folders.
+`manifest/<part>.xml`, a line in the table, and its name in the families that have it.
 
 The projector app of Lumen OS on the XGIMI X50 Ultra (G0111), with the stock focus and keystone functions, plus the
 remote pairing of t10 (package `org.lumen.x50.remote`, merged from the former X50Remote app; `RemoteBridge` is its

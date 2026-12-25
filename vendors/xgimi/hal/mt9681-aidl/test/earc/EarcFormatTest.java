@@ -18,7 +18,7 @@ import java.util.List;
  * sent again on every link change, as the Z9X (hidl-gmpf) and the HB (aidl-gmpf) do. Runs the core cec/EarcLink (the
  * LumenProjector.core list), the adapter's Family as the recipe takes them, over a fake vendor (TV 79 and
  * the GmTv event 11 "eARCstate") and host stubs of the Android classes (this folder: stubs/, doubles/), run by the
- * LumenProjector host suite (apps/LumenProjector/host/activity/test/run.sh, its wire golden).
+ * LumenProjector host suite (vendors/xgimi/hal/mt9681-aidl/test/run.sh, its wire golden).
  *
  * Stock X50 1.3.38 (TITAN 1.3.38 carries the same libraries): XRMService com.xgimi.xrmservice.hdmi.SignalChangeReceiver
  * turns event 11 "eARCstate:1|0" (and getEARCStatus() == 3 at its start) into AudioManager.seteARCStatus; mik.ko resets

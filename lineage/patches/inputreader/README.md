@@ -24,6 +24,6 @@ Checks:
   then `out/host/linux-x86/nativetest64/inputflinger_tests/inputflinger_tests --gtest_filter='KeyboardInputMapper*'`.
   The pinned tree's `InputDispatcher_test.cpp` does not compile (an override of a policy call frameworks/native no
   longer has): leave that one source out of the module for the run.
-- `SerialKeysTest` of the LumenProjector host suite (`apps/LumenProjector/host/activity/test/run.sh`): every key
+- `SerialKeysTest` of the LumenProjector host suite (`vendors/xgimi/hal/mt9681-aidl/test/run.sh`): every key
   parameter of the stock RS-232 command set lands on its key in the keypad layout, every base builds this set,
   and the patch keeps its shape.

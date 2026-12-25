@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# LumenProjector host checks (plain Java, no android.jar): the stock call sequences with a fake HAL
+# Host checks of the projector app of the MT9681 family (plain Java, no android.jar): the stock call sequences with a fake HAL
 # (ProjectorTest); the HDMI / sound
 # port (HdmiAudioTest); the remote pairing
 # merged from X50Remote (RemoteTest); the lumen-hal transport tests (no vendor call on the main thread). The list of its
@@ -12,13 +12,7 @@ G=$(cd "$HOST/../../../.." && pwd)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
-# the app as its recipe layers it: the activity host with the MT9681 HAL adapter's sources (both one package), at
-# apps/LumenProjector of a linked copy of the tree (the tests find the tree and the modules next to the app folder)
-HERE=$OUT/g/apps/LumenProjector
-mkdir -p "$HERE" && cp -R "$HOST/." "$HERE/" && cp -R "$G/vendors/xgimi/hal/mt9681-aidl/src/." "$HERE/src/"
-# the app folder now has the name of the source folder of the one app: its core, core.shared and the rest stay readable
-for f in "$G"/apps/LumenProjector/*; do [ -e "$HERE/${f##*/}" ] || ln -s "$f" "$HERE/${f##*/}"; done
-for f in "$G"/* "$G"/apps/*; do [ -e "$OUT/g/${f#"$G"/}" ] || ln -s "$f" "$OUT/g/${f#"$G"/}"; done
+HERE=$HOST
 sh "$G/tools/apps/app" --root "$G" menu-view "$OUT/menu_view"; G=$OUT/menu_view   # the tree with the finished menu of each model
 S=$HERE/src/org/lumen/x50/projector
 # the main compile list: test/javac_main.txt
@@ -98,7 +92,7 @@ mkdir -p "$OUT/earc"
 # the shared transport this app sends through: no vendor call from the main thread
 sh "$G/vendors/xgimi/modules/lumen-hal/test/run.sh"
 # the X50 wire golden: every call of the fake HALs of the tests above, in order (lumen-testkit HalTrace). Recorded only
-# by a green run: RECORD=1 sh apps/LumenProjector/host/activity/test/run.sh
+# by a green run: RECORD=1 sh vendors/xgimi/hal/mt9681-aidl/test/run.sh
 GOLD=$HOST/test/golden/x50_hal.txt
 if [ "${RECORD:-0}" = 1 ]; then
   mkdir -p "$(dirname "$GOLD")"; cp "$OUT/halt.txt" "$GOLD"; echo "x50 wire: golden recorded ($(wc -l < "$GOLD") calls)"

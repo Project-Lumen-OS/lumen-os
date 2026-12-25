@@ -13,7 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -27,13 +26,21 @@ import org.junit.jupiter.api.Test;
 public final class PartsTest {
     private static final Path TREE = Path.of(System.getProperty("lumen.gsi"));
 
-    /** The class of each part in the table of the features. */
+    /** The class of each part in the table of the features: the one *Part.java among its files. */
     private static Map<String, String> classes() throws IOException {
+        Path adapter = TREE.resolve("vendors/xgimi/hal/mt9681-aidl");
+        List<String> parts;
+        try (Stream<Path> files = Files.list(adapter.resolve("src/org/lumen/x50/projector"))) {
+            parts = files.map(f -> adapter.relativize(f).toString()).filter(f -> f.endsWith("Part.java")).collect(Collectors.toList());
+        }
         Map<String, String> of = new HashMap<>();
-        Pattern part = Pattern.compile("/(\\w+Part)\\.java|/(PanTilt|Zoom)\\*\\.java");
-        for (String line : Files.readAllLines(TREE.resolve("apps/LumenProjector/host/activity.features"))) {
-            Matcher m = part.matcher(line);
-            if (!line.startsWith("#") && m.find()) of.put(line.split("\\s+")[0], m.group(1) != null ? m.group(1) : m.group(2) + "Part");
+        for (String line : Files.readAllLines(adapter.resolveSibling("mt9681-aidl.features"))) {
+            if (line.startsWith("#")) continue;
+            String[] words = line.split("\\s+");
+            for (String file : parts) {
+                if (Arrays.stream(words).skip(1).noneMatch(w -> file.matches(w.replace(".", "\\.").replace("*", ".*")))) continue;
+                assertWithMessage(words[0]).that(of.put(words[0], file.replaceAll(".*/|\\.java", ""))).isNull();
+            }
         }
         return of;
     }
