@@ -14,6 +14,7 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.runner.RunWith;
+import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
@@ -54,9 +55,10 @@ public abstract class Play6Session {
         ReflectionHelpers.setStaticField(Hal.class, "sGateOpen", false);
         ReflectionHelpers.setStaticField(Hal.class, "sConnected", false);
         ReflectionHelpers.setStaticField(Hal.class, "sHal", null);
+        ReflectionHelpers.<Play6Gmpf2>getStaticField(Hal.class, "GMPF2").dropConnection();
         Hal.init(app);
         install();
-        Hal.openGate(null);
+        Hal.worker().post(() -> Hal.openGate(null));
         settle();
         Vendor.calls();
     }

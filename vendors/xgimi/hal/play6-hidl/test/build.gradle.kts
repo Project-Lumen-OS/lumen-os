@@ -7,6 +7,8 @@
 //                    Play6CornersTest, Play6ZoomTest: the calls of the four corners and of zoom and shift
 //                    Play6HandshakeTest: what the vendor hears first in a boot
 //                    Play6GuardTest (gmpf/test/vendor SetterGuard): what a setter sends for every number
+//                    Play6LiveMenuTest: its menu over the vendor: no row and no option is dead, and the picture mode has one name on the
+//                    card, in its list and on its page
 // The scripts beside this file are suites of tools/suites.tsv.
 plugins {
     id("lumen.host-test")
@@ -29,5 +31,11 @@ lumen.resourceNames("org.lumen.projector", *(modules + app + adapter).map { it.r
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/vendor", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
+// the models with their finished menus, and the menu in its window
+sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") })
 
-tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "devices/g0058/sensors.tsv", "devices/g0058/hal", "vendors/xgimi/hal-tables/gmpf-hidl") }
+val models = lumen.models()
+tasks.named<Test>("robolectricTest") {
+    lumen.fileProperty(this, "lumen.models", models)
+    lumen.readsTree(this, "devices/g0058/sensors.tsv", "devices/g0058/hal", "vendors/xgimi/hal-tables/gmpf-hidl")
+}
