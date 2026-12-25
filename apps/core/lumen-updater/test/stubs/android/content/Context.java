@@ -31,6 +31,9 @@ public class Context {
         return f != null && Intent.ACTION_BATTERY_CHANGED.equals(f.action) ? BATTERY : null;
     }
 
+    /** No projector app here: lumen-system ProjectorApp finds nobody to ask. */
+    public android.content.pm.PackageManager getPackageManager() { return null; }
+    public int checkSelfPermission(String permission) { return -1; }
     public void sendBroadcast(Intent i) {}
     public void sendBroadcast(Intent i, String perm) {}
     public String getString(int id) { return "#" + id; }

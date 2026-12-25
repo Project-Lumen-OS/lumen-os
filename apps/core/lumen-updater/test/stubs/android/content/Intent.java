@@ -20,6 +20,8 @@ public class Intent {
     public Intent putExtra(String k, String v) { extras.put(k, v); return this; }
     public Intent setPackage(String p) { pkg = p; return this; }
     public Intent addFlags(int f) { return this; }
+    public Intent setComponent(ComponentName n) { return this; }
+    public String getAction() { return action; }
 
     public boolean getBooleanExtra(String k, boolean def) {
         Object v = extras.get(k);

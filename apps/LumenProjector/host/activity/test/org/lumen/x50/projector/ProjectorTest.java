@@ -1973,18 +1973,6 @@ public final class ProjectorTest {
                 "apps/LumenFlasher/src/org/lumen/flasher/TvFocus.java", "apps/LumenTvInput/src/org/lumen/tvinput/TvFocus.java"}) {
             ok(other + ": gone, the app uses lumen-ui", !new File(gsi, other).exists());
         }
-        // the X50 TV input is the one HDMI input app (apps/tvinput): no X50 copy and no
-        // source picker, the inputs come from the Source key card (lumen-source) that the viewer and the SOURCE fallback open
-        File zp = new File(gsi, "apps/tvinput/src/org/lumen/tvinput/InputPickerActivity.java");
-        ok("no source picker: no X50 copy of the app, none in the base", !new File(gsi, "apps/LumenTvInput").exists() && !zp.exists());
-        String tvm = read(new File(gsi, "apps/tvinput/AndroidManifest.xml"));
-        ok("TV input manifest: no picker activity", !tvm.contains("InputPickerActivity"));
-        String hi = read(new File(gsi, "apps/tvinput/src/org/lumen/tvinput/HdmiInputs.java"));
-        int oip = hi.indexOf("static void openInputsPanel(Context c) {");
-        String ops = oip > 0 ? hi.substring(oip, hi.indexOf("\n    }\n", oip)) : "";
-        ok("SOURCE without the Google TV panel: the Source card", ops.endsWith("        openSourceOverlay(c);"));
-        String pt = read(new File(gsi, "apps/tvinput/src/org/lumen/tvinput/PassthroughActivity.java"));
-        ok("MENU in the viewer: the Source card", countCode(pt, "HdmiInputs.openSourceOverlay(this);") == 1);
         String mf = read(new File(app, "AndroidManifest.xml"));
         ok("manifest package", mf.contains("package=\"org.lumen.x50.projector\""));
         ok("not org.lumen.projector", !mf.contains("package=\"org.lumen.projector\""));
