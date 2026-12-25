@@ -104,7 +104,7 @@ public final class GameWrites {
             if (steps.vrrOffFirst && !top) vrrOff(h, src);
             if (steps.cornerFirst && top && level) corner(h);
             boolean took = h.gameOptionSet(to);
-            if (took && steps.stateAgain && runs(h)) h.gameStateSet(true);
+            if (took && steps.stateAgain && Boolean.TRUE.equals(ask(() -> runs(h)))) h.gameStateSet(true);
             poll("game speed", h, GameHal::gameOption, back -> back == to, lane.now() + SPEED_WAIT_MS, SPEED_POLL_MS, (h2, back) -> {
                 lane.log("speed " + to + " on HDMI " + src + " -> " + took + ", reads " + shown(back));
                 if (h2 == null || back != to) { end(done, h2, back); return; }
@@ -114,7 +114,7 @@ public final class GameWrites {
                 if (steps.resends && level) step("after the game speed", AFTER_SPEED_MS, (h3, b) -> { }, h3 -> {
                     source(h3, src);
                     Line last = (h4, line) -> { if (corner && h4 != null) cornerOrLog(h4); };
-                    if (runs(h3)) resend(h3, src, false, last);
+                    if (Boolean.TRUE.equals(ask(() -> runs(h3)))) resend(h3, src, false, last);
                     else last.line(h3, "no game");
                 });
             });

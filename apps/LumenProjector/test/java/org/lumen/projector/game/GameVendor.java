@@ -130,6 +130,7 @@ final class GameVendor implements GameHal {
 
     @Override public int[] gameProp() {
         calls.add("game?");
+        if (silent.contains("game")) throw new IllegalStateException("the game mode does not answer");
         return new int[] {runs ? 0 : 1, bit(auto), has.getOrDefault("speed", 0)};
     }
 
