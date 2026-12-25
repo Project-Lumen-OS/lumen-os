@@ -14,5 +14,5 @@ Delivery: in the list of patches of every base (`lineage/bases/sets.toml`), so t
 (service-wifi.jar) and its compiled code with it. All recorded bases have it.
 
 Checks:
-- `sh lineage/patches/wifi/check.sh`: the patch applies to the pinned source (fetched read-only from GitHub).
-- `sh lineage/patches/wifi/test/run.sh`: SupplicantP2pV3Calls from the patch itself (host JDK only).
+- `sh lineage/patches/wifi/test/run.sh`: the patch applies to the pinned source (fetched read-only from GitHub), and
+  SupplicantP2pV3Calls out of the patch itself passes its test (host JDK only).

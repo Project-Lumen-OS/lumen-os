@@ -15,8 +15,7 @@ range are untouched.
 In the list of patches of every base (`lineage/bases/sets.toml`).
 
 Checks:
-- `sh lineage/patches/inputreader/check.sh`: the patch applies to the pinned source exactly (no fuzz), fetched
-  read-only from GitHub; `LINEAGE=TREE` takes the files of a synced tree instead.
+- `./gradlew basePatches`, a part of every build of a base: the patch applies to the pinned source exactly, without fuzz.
 - AOSP's own host gtests that the patch adds to `services/inputflinger/tests/InputReader_test.cpp`
   (`KeyboardInputMapperTest.Process_LayoutMappedButtonRangeOnDeviceWithoutPointer`, `Process_KeypadDpadInButtonRange`,
   `Process_UnmappedButtonRangeIsDropped`, `Process_MappedDigitizerRangeStaysDropped`, and
