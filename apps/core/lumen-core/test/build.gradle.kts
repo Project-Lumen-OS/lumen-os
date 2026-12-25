@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // lumen-core host tests (docs/TESTING.md): ./gradlew :lumen-core:check
-//   test             JUnit 5 + Truth (test/java): CoreCalls against a fake menu engine and a fake capability; the API
-//                    level 2 contract (CoreApiTest: caps, sessions and the kill switch, settings, events, the generated
-//                    reference docs/architecture/LUMEN_CORE_API_REF.md), the light's limits (LightGovernorTest), and
-//                    what signal.info, colorspace and stereo say about a simulated signal (SignalInfoTest)
+//   test             JUnit 5 + Truth (test/java): CoreCalls against a fake menu engine and a fake capability; the contract of
+//                    the API (CoreApiTest: caps, sessions and the kill switch, settings, events, the generated reference
+//                    docs/architecture/LUMEN_CORE_API_REF.md), one class for each capability over a unit that plays its
+//                    vendor, and what signal.info, colorspace and stereo say about a simulated signal (SignalInfoTest)
 //   robolectricTest  the door on Android 14 (test/robolectric): CoreGuard by signer, lumen-module-api CoreClient
 //                    through LumenCoreProvider end to end, the permission wall, Bundle conversion, ModuleScan
-//   pitest           ./gradlew :lumen-core:pitest (mutation score of the plain classes)
+//   pitCheck         ./gradlew :lumen-core:pitCheck (mutation test of the plain classes: each survivor has its proof)
 plugins {
     id("lumen.host-test")
     id("lumen.pitest")
@@ -51,7 +51,6 @@ sourceSets.named("android") {
     }
 }
 
-lumen.mutantsLeft = 441
 pitest {
     targetClasses = setOf("org.lumen.core.*")
 }

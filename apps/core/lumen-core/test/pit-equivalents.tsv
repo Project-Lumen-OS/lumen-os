@@ -1,0 +1,7 @@
+# PIT mutants of lumen-core that no test can kill: the mutated code gives the same result for every input the code
+# can get. One row per mutant: class, method, line, bytecode index and description as
+# build/gradle/lumen-core/reports/pitest/mutations.xml names them, then the proof.
+# ./gradlew :lumen-core:pitCheck: every survivor must be a row here, and every row must still be a survivor.
+class	method	line	index	description	reason
+CoreCalls$Caller	hashCode	82	5	replaced int return with 0 for org/lumen/core/CoreCalls$Caller::hashCode	a hash only has to be the same for equal callers: 0 for all is a right one, and equals tells them apart
+ModuleMenuPlan$Place	hashCode	143	6	replaced int return with 0 for org/lumen/core/ModuleMenuPlan$Place::hashCode	a hash only has to be the same for equal places: 0 for all is a right one, and equals tells them apart
