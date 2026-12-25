@@ -174,9 +174,6 @@ public final class Family {
         return null;
     }
 
-    /** panel.ProjectorMenu: the app drops the menu on a locale change itself (App, ProjectorMenu.onLocaleChanged). */
-    public static final boolean MENU_LOCALE_REBUILD = false;
-
     /** panel.ProjectorMenu: the game menu io of this family (as 1.0.10: always). */
     public static org.lumen.projector.panel.Z9xGameIo gameIo(Context c) {
         return new org.lumen.projector.panel.Z9xGameIo(c);

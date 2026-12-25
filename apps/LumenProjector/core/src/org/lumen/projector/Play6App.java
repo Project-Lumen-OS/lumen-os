@@ -120,7 +120,7 @@ public final class Play6App {
             // its own thread, no HAL, here and not in App.java, which keeps the one Play6App line (check K)
             org.lumen.control.android.PhoneRemote.start(app);
             // Lumen Core, the door of Lumen Store modules (apps/core/lumen-core): the same menu engine
-            org.lumen.core.android.LumenCore.start(app, () -> org.lumen.projector.panel.Play6Menu.get(app).remote(),
+            org.lumen.core.android.LumenCore.start(app, () -> org.lumen.projector.panel.Play6Menu.remote(app),
                     org.lumen.projector.panel.Play6Menu::built);
         } catch (Throwable t) {
             Log.e(TAG, "onProcessStart", t);

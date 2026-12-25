@@ -41,4 +41,7 @@ public interface ValueSource {
 
     /** Any feature was written, by anybody: {@code after} is the device's state after it, null when it was not read. */
     default void wrote(FeatureId f, String value, MenuState after) {}
+
+    /** The input, the signal or the picture mode on screen may be another one now. */
+    default void moved() {}
 }

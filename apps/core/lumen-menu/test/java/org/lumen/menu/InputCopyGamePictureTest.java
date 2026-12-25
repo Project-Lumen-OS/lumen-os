@@ -16,7 +16,7 @@ public final class InputCopyGamePictureTest {
     private String stored = SAME;
 
     private InputCopy copy(boolean keepsGameValues) {
-        MenuProfile p = MenuProfile.parse("{\"schema\": 1, \"device\": \"test\", \"model\": \"T0001\", \"adapter\": \"test\","
+        MenuProfile p = MenuProfile.parse("{\"schema\": 1, \"device\": \"test\", \"model\": \"T0001\","
                 + "\"features\": {\"picture.mode\": {\"options\": [\"standard\"]}, \"picture.memc\": {\"options\": [\"off\", \"low\"]},"
                 + "\"picture.inputs\": {}, \"picture.inputs.same\": {}" + (keepsGameValues ? ", \"picture.inputs.game\": {}" : "") + "},"
                 + "\"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}");

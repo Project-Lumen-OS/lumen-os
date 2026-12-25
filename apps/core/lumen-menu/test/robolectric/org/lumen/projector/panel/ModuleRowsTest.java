@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
+
+import android.app.Application;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.FeatureKind;
+import org.lumen.menu.MenuState;
+import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.menu.ResultKind;
+import org.lumen.menu.Trait;
+import org.lumen.projector.R;
+import org.lumen.testkit.NamedResources;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+/** The settings that the app keeps itself: each has a rule for its row and keeps what it is given. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, shadows = NamedResources.class)
+public final class ModuleRowsTest {
+    /** Rows that need something this test's Android does not have: a hotspot, a screensaver, the image's service of the port. */
+    private static final Set<FeatureId> ELSEWHERE = EnumSet.of(FeatureId.NETWORK_HOTSPOT, FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.SIGNAL_REFRESH,
+            FeatureId.SIGNAL_PIN);
+
+    private Application app;
+    private ModuleScreens rows;
+
+    @Before
+    public void setUp() throws Exception {
+        NamedResources.use(R.class);
+        app = RuntimeEnvironment.getApplication();
+        org.robolectric.shadows.ShadowSystemProperties.override(org.lumen.privacy.StatisticsConsent.APPS_PROP, app.getPackageName());
+        TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\"]}");
+        rows = new ModuleScreens(app, MenuController.profile(app));
+    }
+
+    private MenuState read() {
+        MenuState.Builder b = MenuState.builder();
+        rows.read(MenuState.builder().build(), b);
+        return b.build();
+    }
+
+    /** The row of the power-on sound had no rule once and was hidden on every model for a week. */
+    @Test
+    public void everySettingOfTheAppHasARowAndAValue() {
+        MenuState now = read();
+        int asked = 0;
+        for (FeatureId f : FeatureId.with(Trait.OWN)) {
+            boolean setting = f.kind == FeatureKind.TOGGLE || f.kind == FeatureKind.CHOICE || f.kind == FeatureKind.SLIDER;
+            if (!setting || ELSEWHERE.contains(f) || InputPictures.ROWS.contains(f)) continue;
+            assertWithMessage(f.id).that(rows.features()).contains(f);
+            assertWithMessage(f.id).that(rows.available(f)).isTrue();
+            assertWithMessage(f.id).that(now.get(f)).isNotNull();
+            asked++;
+        }
+        assertThat(asked).isAtLeast(12);
+    }
+
+    private ResultKind set(FeatureId f, String value) {
+        List<Result> got = new ArrayList<>();
+        rows.set(f, value, got::add);
+        return got.get(0).kind;
+    }
+
+    @Test
+    public void aSettingIsReadBackAfterTheWrite() {
+        String[][] all = {{"settings.menu_side", "right"}, {"settings.menu_density", "compact"}, {"settings.power_key", "sleep"},
+                {"settings.gear_key", "picture"}, {"settings.anim_speed", "fast"}, {"settings.remote_quiet", "on"}, {"settings.no_contact", "on"},
+                {"sound.key_tone", "off"}, {"settings.screensaver_delay", "m10"}};
+        for (String[] c : all) {
+            FeatureId f = FeatureId.of(c[0]);
+            assertWithMessage(c[0]).that(set(f, c[1])).isEqualTo(ResultKind.DONE);
+            assertWithMessage(c[0]).that(read().get(f)).isEqualTo(c[1]);
+        }
+        assertThat(set(FeatureId.SETTINGS_REMOTE_QUIET, "perhaps")).isEqualTo(ResultKind.FAILED);
+        assertThat(set(FeatureId.SETTINGS_MENU_SIDE, "above")).isEqualTo(ResultKind.FAILED);
+        assertThat(set(FeatureId.PICTURE_MODE, "standard")).isEqualTo(ResultKind.FAILED);      // not one of its rows
+    }
+}

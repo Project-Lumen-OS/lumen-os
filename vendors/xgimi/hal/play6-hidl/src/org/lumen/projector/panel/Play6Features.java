@@ -11,6 +11,7 @@ import org.lumen.menu.HdrFormat;
 import org.lumen.menu.FeatureKind;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.ValueSource;
 import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.home.LauncherSwitcher;
 import org.lumen.projector.Device;
@@ -25,6 +26,8 @@ import org.lumen.projector.hal.Play6Values;
 import org.lumen.projector.hal.PqItem;
 import org.lumen.projector.ui.ScreenReturnActivity;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -90,11 +93,13 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
     public Set<FeatureId> implemented() { return Play6MenuGates.implemented(); }
 
     @Override
+    public List<ValueSource> sources() { return Collections.singletonList(rows); }
+
+    @Override
     public boolean ready() { return Hal.isReady(); }
 
     @Override
     public boolean available(FeatureId feature) {
-        if (SettingsRows.mine(feature)) return rows.available(feature);
         boolean launcher = false;
         if (FeatureId.SETTINGS_LAUNCHER == feature) {
             try {
@@ -139,7 +144,7 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
         Hal.query((g, g2) -> Play6Snapshot.read(g, g2, PARTS), sn -> {
             Play6MenuGates.Read r = sn == null || !Hal.isReady() ? null : convert(sn);
             last = r;
-            rows.read(state(), cb);
+            cb.accept(state());
         });
     }
 
@@ -192,9 +197,7 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
         return r;
     }
 
-    MenuState state() { return rows.with(deviceState()); }
-
-    private MenuState deviceState() {
+    MenuState state() {
         MenuState s = Play6MenuGates.state(last, this::text);
         if (last == null) return s;
         MenuState.Builder b = MenuState.builder();
@@ -215,7 +218,6 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
 
     private void set(FeatureId feature, String value, boolean confirmed, Consumer<Result> cb) {
         if (!ProjectorFeatures.offers(implemented(), feature)) { refuse(cb, null); return; }   // a slider by its row
-        if (rows.set(feature, value, this, cb)) return;
         if (!Hal.isReady()) { Ui.main().post(() -> cb.accept(Result.notReady())); return; }
         Play6MenuGates.Read r = last;
         if (r == null) { refuse(cb, "toast_not_ready"); return; }
@@ -303,17 +305,16 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
     @Override
     public boolean open(FeatureId screen, Runnable back) {
         if (!implemented().contains(screen)) return false;
-        // BACK from a device screen: the module's way back to the row that opened it; Play6Menu keeps the menu while
-        // such a screen is up (it is dropped when no menu window is left otherwise)
+        // BACK from a device screen: the module's way back to the row that opened it
         switch (screen) {
             case KEYSTONE_MANUAL:
-                Play6KeystonePanel.open(app, Play6Menu.holdFor(app, back));             // checks everything on p6-hal itself
+                Play6KeystonePanel.open(app, back);             // checks everything on p6-hal itself
                 return true;
             case KEYSTONE_ROTATION:
-                RotatePanel.open(app, Play6Menu.holdFor(app, back));
+                RotatePanel.open(app, back);
                 return true;
             case ZOOM_DIGITAL:
-                Play6ZoomShiftPanel.open(app, Play6Menu.holdFor(app, back));
+                Play6ZoomShiftPanel.open(app, back);
                 return true;
             case FOCUS_MANUAL:
                 Hal.openManualFocus(app);
@@ -321,7 +322,7 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
             case SETTINGS_SYSTEM:
                 if (!setupDone("system settings")) return false;
                 Ui.wakeFromDream(app);
-                if (ScreenReturnActivity.androidSettings(app, Play6Menu.holdFor(app, back))) return true;
+                if (ScreenReturnActivity.androidSettings(app, back)) return true;
                 Ui.toast(app, R.string.toast_failed);
                 return false;
             case SETTINGS_RECENTS:
@@ -346,7 +347,6 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
                 Log.i(TAG, "open " + screen + ": the menu's screen mirroring popup, not a screen");
                 return false;
             default:
-                if (SettingsRows.mine(screen)) return rows.open(screen);
                 Log.i(TAG, "open " + screen + ": not a screen of the Play 6 adapter");
                 return false;
         }

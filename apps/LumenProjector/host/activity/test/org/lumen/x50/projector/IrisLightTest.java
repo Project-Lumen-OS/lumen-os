@@ -831,7 +831,7 @@ public final class IrisLightTest {
     /** The shared menu rule: the option frees f/5.5 and f/7 only, up to the device's top; the dynamic iris stays held. */
     static void menuRule() {
         org.lumen.menu.MenuProfile p = org.lumen.menu.MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\","
-                + " \"adapter\": \"a\", \"features\": {\"lamp\": {\"min\": 1, \"max\": 10}, \"picture.iris\": {\"options\": "
+                + " \"features\": {\"lamp\": {\"min\": 1, \"max\": 10}, \"picture.iris\": {\"options\": "
                 + "[\"dynamic\", \"f2\", \"f3\", \"f4\", \"f5_5\", \"f7\"]}, \"picture.iris_light\": {}}, \"keys\": {\"gear_short\":"
                 + " \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}");
         for (String iris : new String[]{"f5_5", "f7"}) {

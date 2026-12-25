@@ -89,7 +89,7 @@ public final class ProKeyRuleTest {
                 && !ProKeyRule.closes(ProKeyRule.DPAD_RIGHT) && !ProKeyRule.closes(4) && !ProKeyRule.closes(85));
         ok("the bar goes 3 s after the last key", ProKeyRule.HIDE_MS == 3_000);
         // a choice of exactly off, on is drawn as a switch (MenuController.switchChoice): it flips; any other choice steps
-        MenuProfile two = MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"adapter\": \"a\", \"features\": {"
+        MenuProfile two = MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {"
                 + "\"picture.memc\": {\"options\": [\"off\", \"on\"]}, \"hdmi.range\": {\"options\": [\"auto\", \"full\", \"limited\"]}},"
                 + " \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}");
         ok("an off / on choice flips with no bar", ProKeyRule.kindOf(FeatureId.PICTURE_MEMC, two) == ProKeyRule.Kind.FLIP);

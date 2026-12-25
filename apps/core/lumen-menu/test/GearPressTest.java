@@ -23,7 +23,7 @@ public final class GearPressTest {
     }
 
     private static String profile(String keys) {
-        return "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {}, \"keys\": " + keys
+        return "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": " + keys
                 + ", \"game_menu\": {\"enabled\": false}}";
     }
 

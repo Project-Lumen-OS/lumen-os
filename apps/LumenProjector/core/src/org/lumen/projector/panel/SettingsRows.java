@@ -2,8 +2,6 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.Log;
 
 import org.lumen.audio.BootSound;
@@ -35,7 +33,6 @@ public final class SettingsRows implements ValueSource {
     public static final Set<FeatureId> FEATURES = Collections.unmodifiableSet(EnumSet.of(FeatureId.VOICE_LANGUAGE, FeatureId.VOICE_SPEAK, FeatureId.VOICE_KEY,
             FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.SETTINGS_DIAGNOSTICS));
     private static final String TAG = "SettingsRows", ON = "on";
-    private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     /** The per-model part. Callbacks run on the main thread. */
     public interface Device {
@@ -59,8 +56,6 @@ public final class SettingsRows implements ValueSource {
 
     private final Context app;
     private final Device dev;
-    /** The rows' values of the last read, kept on top of every state a write gives back. */
-    private volatile MenuState last;
 
     public SettingsRows(Context c, Device dev) {
         this.app = c.getApplicationContext();
@@ -77,8 +72,6 @@ public final class SettingsRows implements ValueSource {
         BootSound.stock(on -> dev.setMusic(on, rb -> Log.i(TAG, "stock power-on music " + on + " -> " + rb)));
     }
 
-    public static boolean mine(FeatureId f) { return FEATURES.contains(f); }
-
     @Override public Set<FeatureId> features() { return FEATURES; }
 
     @Override public boolean available(FeatureId f) {
@@ -88,11 +81,6 @@ public final class SettingsRows implements ValueSource {
             case SETTINGS_DIAGNOSTICS: return dev.diagnostics();
             default: return true;
         }
-    }
-
-    /** {@code base} with these rows' values on top. */
-    public void read(MenuState base, Consumer<MenuState> cb) {
-        MAIN.post(() -> cb.accept(merge(base)));
     }
 
     @Override public void read(MenuState now, MenuState.Builder b) {
@@ -108,41 +96,7 @@ public final class SettingsRows implements ValueSource {
         cb.accept(ProjectorFeatures.Result.done(null));
     }
 
-    @Override public boolean open(FeatureId f, Runnable back) { return open(f); }
-
-    private MenuState merge(MenuState base) {
-        MenuState.Builder b = MenuState.builder();
-        read(base, b);
-        MenuState part = b.build();
-        last = part;
-        return base == null ? part : base.with(part);
-    }
-
-    /** {@code st} with the rows' values of the last read (a write's read-back of the device rows alone). */
-    public MenuState with(MenuState st) {
-        MenuState l = last;
-        return st == null || l == null ? st : st.with(l);
-    }
-
-    /** Writes one of these rows, then the adapter's full read; false when {@code f} is not one of them. */
-    public boolean set(FeatureId f, String v, ProjectorFeatures adapter, Consumer<ProjectorFeatures.Result> cb) {
-        Runnable reread = () -> adapter.read(st -> cb.accept(ProjectorFeatures.Result.done(st)));
-        switch (f) {
-            case VOICE_LANGUAGE:
-                Assistant.setLanguage(app, VoiceSettings.tagOf(v));
-                reread.run();
-                return true;
-            case VOICE_SPEAK:
-                Speaker.setSpeakReplies(app, ON.equals(v));
-                reread.run();
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    /** Opens one of these screens; false when {@code f} is not one of them or it cannot open. */
-    public boolean open(FeatureId f) {
+    @Override public boolean open(FeatureId f, Runnable back) {
         switch (f) {
             case VOICE_KEY: return VoiceKeyActivity.open(app);
             case SETTINGS_UI_RESOLUTION:

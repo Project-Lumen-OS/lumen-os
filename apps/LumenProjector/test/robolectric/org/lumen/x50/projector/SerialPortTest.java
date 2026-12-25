@@ -48,7 +48,7 @@ public final class SerialPortTest {
     private final Device device = new Device();
     private final List<String> told = new ArrayList<>();
     private final List<Answer> answers = new ArrayList<>();
-    private final FeatureStore store = new FeatureStore(device, MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"adapter\": \"t\","
+    private final FeatureStore store = new FeatureStore(device, MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\","
             + " \"features\": {\"lamp\": {\"min\": 1, \"max\": 10}, \"picture.mode\": {\"options\": [\"ai\", \"sport\"]}, \"picture.reset_all\": {},"
             + " \"sound.mode\": {\"options\": [\"movie\", \"music\"]}, \"game.mode\": {\"options\": [\"off\", \"on\", \"auto\"]},"
             + " \"game.speed\": {\"options\": [\"basic\", \"top_speed\"]}},"

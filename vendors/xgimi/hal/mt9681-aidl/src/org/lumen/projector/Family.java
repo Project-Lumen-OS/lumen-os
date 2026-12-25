@@ -85,7 +85,4 @@ public final class Family {
     public static org.lumen.projector.ui.PanelHost menuHost(Context app) {
         return org.lumen.x50.projector.X50Menu.host(app);
     }
-
-    /** panel.ProjectorMenu: no owner rebuilds the menu on a locale change here, the first use in the new locale does. */
-    public static final boolean MENU_LOCALE_REBUILD = true;
 }

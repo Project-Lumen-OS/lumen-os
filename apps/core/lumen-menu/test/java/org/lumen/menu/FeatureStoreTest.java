@@ -18,7 +18,7 @@ import org.lumen.menu.ProjectorFeatures.Result;
 /** One state and one way to write it: the same rules, questions and events for whoever asks. */
 class FeatureStoreTest {
     private static final Confirm QUESTION = new Confirm("t", "m", "ok");
-    private static final MenuProfile PROFILE = MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"adapter\": \"t\", \"features\": {"
+    private static final MenuProfile PROFILE = MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {"
             + "\"picture.mode\": {\"options\": [\"standard\", \"movie\", \"hdr\"], \"support\": {\"hdr\": [\"hdr\"]}},"
             + "\"picture.pq\": {\"items\": [\"contrast\"], \"min\": 0, \"max\": 100}, \"picture.reset\": {}, \"game.speed\": {\"options\": [\"off\", \"top\"]},"
             + "\"voice.speak\": {}, \"dev.network_adb\": {}, \"input\": {}, \"settings.launcher\": {\"options\": [\"lumen\", \"other\"]}},"

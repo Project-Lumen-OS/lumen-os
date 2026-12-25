@@ -39,8 +39,8 @@ public final class LumenCore {
     private LumenCore() {}
 
     /**
-     * App start: how to reach the menu engine (built only when first asked) and the menu built now (null before its
-     * first build), the same suppliers the network API and the family menu use.
+     * App start: how to reach the menu engine (the store of the values, no view is built for it) and the menu built now (null
+     * while there is none).
      */
     public static synchronized void start(Context c, Supplier<Projector> projector, Supplier<MenuController> builtMenu) {
         try {

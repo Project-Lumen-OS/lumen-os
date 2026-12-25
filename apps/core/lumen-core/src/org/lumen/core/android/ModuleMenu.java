@@ -274,6 +274,8 @@ final class ModuleMenu {
 
         @Override public void addRows(Context c, Page page) {
             app = c.getApplicationContext();
+            views.clear();                                         // the rows of the menu that was built before this one
+            reads.clear();
             for (ModuleRows.Row r : rows) {
                 CharSequence title = text(app, module.pkg, r.title);
                 if (title == null) return;                         // gone before the menu was built
@@ -302,6 +304,17 @@ final class ModuleMenu {
             boolean on = sPlan.live(module.build);
             for (View v : views) v.setVisibility(on ? View.VISIBLE : View.GONE);
             if (on) for (Runnable r : reads.values()) WORK.execute(r);
+        }
+
+        @Override public void onMenuGone() {
+            for (ModuleRows.Row r : rows) {
+                String key = r.key(module.pkg);
+                BUILT.remove(key);
+                READS.remove(key);
+                READS.remove(key + NOTE_READ);
+            }
+            views.clear();
+            reads.clear();
         }
 
         private View row(Page page, CharSequence title, ModuleRows.Row r) {

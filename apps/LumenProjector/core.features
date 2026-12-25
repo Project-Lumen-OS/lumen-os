@@ -53,5 +53,3 @@ menu-play6          src/org/lumen/projector/panel/Play6Menu.java src/org/lumen/p
 lamp-standby        src/org/lumen/projector/power/LampStandby.java
 # the Play 6 texts
 texts-play6         res/values*/strings_p6.xml
-# a family with no menu page of its own (JMGO HIDL: Family.menuPages)
-no-family-pages     src/org/lumen/projector/panel/NoFamilyPages.java

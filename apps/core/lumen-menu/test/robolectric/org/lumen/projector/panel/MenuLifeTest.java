@@ -1,0 +1,226 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import static com.google.common.truth.Truth.assertThat;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Application;
+import android.content.Context;
+import android.os.Looper;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.FeatureStore;
+import org.lumen.menu.HdrFormat;
+import org.lumen.menu.MenuRequest;
+import org.lumen.menu.MenuSpec;
+import org.lumen.menu.ProjectorFeatures.Note;
+import org.lumen.projector.R;
+import org.lumen.projector.ui.ChoiceRow;
+import org.lumen.projector.ui.OverlayPanelHost;
+import org.lumen.projector.ui.Page;
+import org.lumen.projector.ui.PageAccess;
+import org.lumen.projector.ui.SliderRow;
+import org.lumen.testkit.NamedResources;
+import org.lumen.testkit.NoVirtualDevices;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+/** The menu from its first window to its end: what it shows is what the store holds, and nothing of it stays when it is gone. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, qualifiers = "w1920dp-h1080dp-mdpi", shadows = {NamedResources.class, NoVirtualDevices.class})
+public final class MenuLifeTest {
+    private Application app;
+    private final TestProjector device = new TestProjector(FeatureId.PICTURE_MODE, FeatureId.PICTURE_PQ, FeatureId.GAME_MODE,
+            FeatureId.SOUND_OUTPUT);
+    private FeatureStore store;
+
+    @Before
+    public void setUp() throws Exception {
+        NamedResources.use(R.class);
+        app = RuntimeEnvironment.getApplication();
+        TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\", \"movie\"]}, \"picture.pq\": {\"items\": [\"contrast\"], \"min\": 0, \"max\": 100}, \"game.mode\": {\"options\": [\"off\", \"on\", \"fast\"]},"
+                + " \"sound.output\": {\"options\": [\"speaker\", \"arc\"]}");
+        device.holds.put(FeatureId.PICTURE_MODE, "standard");
+        device.holds.put(FeatureId.PQ_CONTRAST, "25");
+        device.holds.put(FeatureId.GAME_MODE, "off");
+        device.holds.put(FeatureId.SOUND_OUTPUT, "speaker");
+        store = AppStore.of(app, device, new OneThread());
+    }
+
+    @After
+    public void close() {
+        OverlayPanelHost.get(app).dismissAll();
+        idle(2_000);
+    }
+
+    private static void idle(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
+
+    private MenuController menu() {
+        MenuController m = new MenuController(app, store, null, OverlayPanelHost.get(app));
+        idle(0);
+        return m;
+    }
+
+    /** Play 6 builds its menu for every opening. Its receivers piled up until Android stopped the app. */
+    @Test
+    public void aMenuTakesItsReceiversWithIt() {
+        MenuController first = menu();
+        first.show(MenuSpec.SOUND);                            // the sound page listens to the audio devices
+        idle(1_000);
+        first.dispose();
+        idle(2_000);
+        int before = shadowOf(app).getRegisteredReceivers().size();
+        for (int i = 0; i < 5; i++) {
+            MenuController m = menu();
+            m.show(MenuSpec.SOUND);
+            idle(1_000);
+            m.dispose();
+            idle(2_000);
+        }
+        assertThat(shadowOf(app).getRegisteredReceivers()).hasSize(before);
+        assertThat(first.isShowing()).isFalse();
+    }
+
+    @Test
+    public void aMenuThatIsGoneIsToldNothing() {
+        MenuController m = menu();
+        m.dispose();
+        View row = rowOf(m);
+        store.refresh();
+        assertThat(((ChoiceRow) row).getSelected()).isEqualTo(-1);
+        m.show(MenuRequest.ROW + FeatureId.GAME_MODE.id);     // BACK of a screen that it opened: it is there again
+        assertThat(((ChoiceRow) row).getSelected()).isEqualTo(0);
+    }
+
+    private static View rowOf(MenuController m) {
+        m.show(MenuRequest.ROW + FeatureId.GAME_MODE.id);
+        View row = null;
+        for (View v : ((QpdPanel) m.host().current()).currentPage().rows()) if (v instanceof ChoiceRow) row = v;
+        m.dispose();
+        idle(2_000);
+        ((ChoiceRow) row).setSelected(-1);
+        return row;
+    }
+
+    /** A module's rows are made anew for every menu; those of the menu before it are let go. */
+    @Test
+    public void theRowsOfOthersHearThatTheMenuIsGone() {
+        List<String> said = new ArrayList<>();
+        MenuController m = menu();
+        MenuController.addExtension(MenuSpec.PICTURE, new MenuController.Extension() {
+            @Override public void addRows(Context c, Page page) { said.add("rows"); }
+            @Override public void onMenuGone() { said.add("gone"); }
+        }, m);
+        m.dispose();
+        menu().dispose();
+        assertThat(said).containsExactly("rows", "gone", "rows", "gone").inOrder();
+    }
+
+    /** Read on Home, the input changed while the menu was closed, then the key: it answered "only on HDMI" from memory. */
+    @Test
+    public void aClosedMenuReadsBeforeItRefuses() {
+        MenuController m = menu();
+        TestProjector asked = device;
+        m.show((String) null);
+        m.dismiss();
+        idle(60_000);
+        device.sectionRefusal = Note.of("lumen_m_toast_failed");
+        int reads = asked.reads;
+        m.show(MenuSpec.GAME);
+        assertThat(asked.reads).isEqualTo(reads + 1);
+        assertThat(m.isShowing()).isFalse();
+        device.sectionRefusal = null;
+        m.show(MenuSpec.GAME);
+        assertThat(m.isShowing()).isTrue();
+    }
+
+    /** A value outside the list has words of its own: the vendor's game picture, a mode nobody knows. Never the bare token. */
+    @Test
+    public void aValueOutsideTheListIsNamedTheSameEverywhere() {
+        MenuController m = menu();
+        String[][] cases = {{"movie", word(R.string.lumen_m_pm_movie)}, {"game", word(R.string.lumen_m_pm_game)}, {"custom_26", word(R.string.lumen_other)}};
+        for (String[] c : cases) {
+            device.holds.put(FeatureId.PICTURE_MODE, c[0]);
+            m.show(MenuRequest.ROW + FeatureId.PICTURE_MODE.id);
+            store.refresh();
+            ChoiceRow row = null;
+            for (View v : ((QpdPanel) m.host().current()).currentPage().rows()) if (v instanceof ChoiceRow) row = (ChoiceRow) v;
+            assertThat(PageAccess.choiceLabel(row).toString()).isEqualTo(c[1]);
+            m.show((String) null);
+            assertThat(tile(m, MenuSpec.PICTURE).value().toString()).isEqualTo(c[1]);
+        }
+    }
+
+    /** The picture tile names an HDR signal after the mode; SDR has no name there. */
+    @Test
+    public void thePictureTileNamesTheSignal() {
+        MenuController m = menu();
+        device.holds.put(FeatureId.PICTURE_MODE, "movie");
+        m.show((String) null);
+        assertThat(tile(m, MenuSpec.PICTURE).value().toString()).isEqualTo(word(R.string.lumen_m_pm_movie));
+        device.format = HdrFormat.HDR10;
+        store.refresh();
+        assertThat(tile(m, MenuSpec.PICTURE).value().toString()).isEqualTo(app.getString(R.string.lumen_m_mode_with_format, word(R.string.lumen_m_pm_movie), word(R.string.lumen_m_fmt_hdr10)));
+    }
+
+    /** OK on a picture slider hides the menu for a strip; the strip ends with BACK and with the window. */
+    @Test
+    public void thePictureStripLivesInItsWindow() {
+        MenuController m = menu();
+        m.show(MenuRequest.ROW + FeatureId.PICTURE_PQ.id);
+        m.show(MenuRequest.PAGE + MenuSpec.PICTURE);
+        idle(1_000);
+        SliderRow row = null;
+        for (View v : ((QpdPanel) m.host().current()).currentPage().rows()) if (v instanceof SliderRow) row = (SliderRow) v;
+        assertThat(row.requestFocus()).isTrue();
+        press(m, KeyEvent.KEYCODE_DPAD_CENTER);
+        assertThat(strips(m)).isEqualTo(1);
+        press(m, KeyEvent.KEYCODE_DPAD_RIGHT);
+        idle(1_000);
+        assertThat(device.sent).containsExactly("picture.pq.contrast=26");
+        press(m, KeyEvent.KEYCODE_BACK);
+        assertThat(m.isShowing()).isTrue();
+        assertThat(strips(m)).isEqualTo(0);
+    }
+
+    private static void press(MenuController m, int key) {
+        View window = m.host().current().rootView().getRootView();
+        window.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
+        window.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
+        idle(1_000);
+    }
+
+    private static int strips(MenuController m) { return count(m.host().current().rootView()); }
+
+    private static int count(View v) {
+        int n = v instanceof AdjustStrip ? 1 : 0;
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) n += count(((ViewGroup) v).getChildAt(i));
+        return n;
+    }
+
+    private static QpdTile tile(MenuController m, String key) {
+        for (QpdTile t : tiles(m.host().current().rootView())) if (key.equals(t.key)) return t;
+        throw new AssertionError("no tile " + key);
+    }
+
+    private String word(int res) { return app.getString(res); }
+
+    private static List<QpdTile> tiles(View v) {
+        List<QpdTile> out = new ArrayList<>();
+        if (v instanceof QpdTile) out.add((QpdTile) v);
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) out.addAll(tiles(((ViewGroup) v).getChildAt(i)));
+        return out;
+    }
+}

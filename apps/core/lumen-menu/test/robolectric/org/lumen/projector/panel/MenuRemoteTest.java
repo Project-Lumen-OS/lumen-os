@@ -1,0 +1,201 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import static com.google.common.truth.Truth.assertThat;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Application;
+import android.os.Looper;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.concurrent.Callable;
+import java.util.concurrent.FutureTask;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.FeatureStore;
+import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.ProjectorFeatures.Note;
+import org.lumen.netapi.Projector;
+import org.lumen.netapi.Projector.Outcome;
+import org.lumen.projector.R;
+import org.lumen.testkit.NamedResources;
+import org.lumen.testkit.NoVirtualDevices;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+/** The projector for a caller without a screen (Lumen Core, the network): what it lists it can do, by the rules of the menu. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class})
+public final class MenuRemoteTest {
+    private static final String INPUTS = ", \"picture.inputs\": {}, \"picture.inputs.same\": {}, \"picture.inputs.copy\": {}, \"picture.inputs.undo\": {}";
+
+    private Application app;
+    private final TestProjector device = new TestProjector(FeatureId.PICTURE_MODE, FeatureId.PICTURE_PQ, FeatureId.PICTURE_RESET,
+            FeatureId.PICTURE_CUSTOM_NEW, FeatureId.KEYSTONE_MANUAL);
+    private final List<FeatureId> pages = new ArrayList<>();
+    private final List<String> told = new ArrayList<>();
+    private FeatureStore store;
+    private MenuRemote remote;
+
+    @Before
+    public void setUp() throws Exception {
+        NamedResources.use(R.class);
+        app = RuntimeEnvironment.getApplication();
+        TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\", \"movie\", \"hdr\"], \"support\": {\"hdr\": [\"hdr\"]}},"
+                + " \"picture.pq\": {\"items\": [\"contrast\"], \"min\": 0, \"max\": 50}, \"picture.reset\": {}, \"picture.custom_new\": {},"
+                + " \"keystone.manual\": {}, \"settings.anim_speed\": {\"options\": [\"normal\", \"fast\", \"off\"]},"
+                + " \"dev.network_adb\": {}, \"settings.licences\": {}" + INPUTS);
+        device.holds.put(FeatureId.PICTURE_MODE, "standard");
+        device.holds.put(FeatureId.PQ_CONTRAST, "25");
+        FeatureWatch.listen((f, v) -> told.add(f + "=" + v));
+        store = AppStore.of(app, device, new OneThread());
+        remote = new MenuRemote(app, store, pages::add);
+    }
+
+    /** On a thread of its own, as the callers are; the main thread works meanwhile. */
+    private static <T> T call(Callable<T> c) throws Exception {
+        FutureTask<T> t = new FutureTask<>(c);
+        new Thread(t).start();
+        while (!t.isDone()) {
+            shadowOf(Looper.getMainLooper()).idle();
+            Thread.sleep(1);
+        }
+        return t.get();
+    }
+
+    private Map<String, Projector.Feature> listed() throws Exception {
+        Map<String, Projector.Feature> out = new TreeMap<>();
+        for (Projector.Feature f : call(remote::features)) out.put(f.id, f);
+        return out;
+    }
+
+    @Test
+    public void everyRowThatIsListedCanBeServed() throws Exception {
+        Map<String, Projector.Feature> all = listed();
+        assertThat(all.keySet()).containsAtLeast("picture.mode", "picture.pq.contrast", "picture.reset", "picture.inputs.same", "picture.inputs.copy",
+                "settings.anim_speed", "keystone.manual");
+        assertThat(all.get("picture.pq.contrast").max).isEqualTo(50);
+        // not from outside, and nothing that only the menu's own window can do
+        assertThat(all.keySet()).containsNoneOf("dev.network_adb", "settings.licences", "picture.custom_new", "picture.pq", "picture.inputs");
+        for (Projector.Feature f : all.values()) {
+            Outcome o;
+            switch (f.kind) {
+                case Projector.TOGGLE: o = call(() -> remote.set(f.id, "on")); break;
+                case Projector.CHOICE: o = call(() -> remote.set(f.id, f.options.get(1))); break;
+                case Projector.SLIDER: o = call(() -> remote.set(f.id, "" + f.min)); break;
+                case Projector.ACTION: o = call(() -> remote.run(f.id)); break;
+                case Projector.SCREEN: o = call(() -> remote.open(f.id)); break;
+                default: continue;
+            }
+            if (!f.id.startsWith("picture.inputs.undo")) assertThat(f.id + " " + o.kind).isEqualTo(f.id + " " + Outcome.Kind.DONE);
+        }
+    }
+
+    @Test
+    public void whatIsNotListedIsRefused() throws Exception {
+        assertThat(call(() -> remote.set("dev.network_adb", "on")).kind).isEqualTo(Outcome.Kind.REFUSED);
+        assertThat(call(() -> remote.run("picture.custom_new")).kind).isEqualTo(Outcome.Kind.REFUSED);
+        assertThat(call(() -> remote.set("no.such", "on")).kind).isEqualTo(Outcome.Kind.FAILED);
+        assertThat(device.sent).isEmpty();
+    }
+
+    /** HDR modes are grey in the menu while the picture is SDR; from outside they could still be set. */
+    @Test
+    public void theRulesOfTheMenuHoldHereToo() throws Exception {
+        assertThat(call(() -> remote.set("picture.mode", "hdr")).kind).isEqualTo(Outcome.Kind.REFUSED);
+        device.refusal = Note.of("only_hdmi");
+        Outcome o = call(() -> remote.set("picture.pq.contrast", "30"));
+        assertThat(o.kind).isEqualTo(Outcome.Kind.REFUSED);
+        assertThat(o.reason).isEqualTo("only_hdmi");
+        assertThat(call(() -> remote.open("keystone.manual")).reason).isEqualTo("only_hdmi");
+        assertThat(device.sent).isEmpty();
+        assertThat(told).isEmpty();
+        device.ready = false;
+        assertThat(call(() -> remote.set("picture.pq.contrast", "30")).kind).isEqualTo(Outcome.Kind.NOT_READY);
+    }
+
+    @Test
+    public void theValuesAreThoseOfTheMenu() throws Exception {
+        Map<String, String> now = call(remote::read);
+        assertThat(now).containsEntry("picture.mode", "standard");
+        assertThat(now).containsEntry("picture.pq.contrast", "25");
+        assertThat(now).containsEntry("picture.inputs.same", "off");
+        assertThat(now).containsKey("settings.anim_speed");
+        assertThat(now).doesNotContainKey("dev.network_adb");
+    }
+
+    /** With "Same settings on all inputs", a value set from outside goes to the other inputs as one set in the menu does. */
+    @Test
+    public void aChangeFromOutsideIsSharedBetweenTheInputs() throws Exception {
+        assertThat(call(() -> remote.set("picture.inputs.same", "on")).kind).isEqualTo(Outcome.Kind.DONE);
+        assertThat(call(() -> remote.set("picture.pq.contrast", "40")).kind).isEqualTo(Outcome.Kind.DONE);
+        assertThat(told).containsAtLeast("picture.inputs.same=on", "picture.pq.contrast=40");
+        device.input = 2;                                      // another input with its own values
+        device.holds.put(FeatureId.PQ_CONTRAST, "10");
+        store.moved();
+        assertThat(device.holds.get(FeatureId.PQ_CONTRAST)).isEqualTo("40");
+    }
+
+    /** The stored lens positions are there with the row of the menu alone, and nothing moves while a screen holds the motors. */
+    @Test
+    public void theLensMovesOnlyWhereTheMenuHasTheRow() throws Exception {
+        class Lens extends TestProjector implements ProjectorFeatures.LensPositions {
+            String busy;
+            int at = 1;
+
+            Lens() { super(FeatureId.PICTURE_MODE, FeatureId.ZOOM_MEMORY); }
+
+            @Override public ProjectorFeatures.LensList lensList() {
+                return new ProjectorFeatures.LensList(List.of(1, 2), List.of("Film", "Game"), at, false);
+            }
+            @Override public String lensBusy() { return busy; }
+            @Override public ProjectorFeatures.Result lensRecall(int id) {
+                at = id;
+                return ProjectorFeatures.Result.done(null);
+            }
+        }
+        Lens lens = new Lens();
+        MenuRemote without = new MenuRemote(app, AppStore.of(app, lens, new OneThread()), pages::add);
+        assertThat(call(without::hasLensMemory)).isFalse();
+        assertThat(call(() -> without.lensRecall(2)).kind).isEqualTo(Outcome.Kind.FAILED);
+        assertThat(lens.at).isEqualTo(1);
+        TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\"]}, \"zoom.memory\": {}");
+        MenuRemote with = new MenuRemote(app, AppStore.of(app, lens, new OneThread()), pages::add);
+        assertThat(call(with::hasLensMemory)).isTrue();
+        assertThat(call(with::lensMemory).slots).hasSize(2);
+        assertThat(call(with::lensBusy)).isNull();
+        lens.busy = ProjectorFeatures.LensPositions.SCREEN_OPEN;
+        assertThat(call(with::lensBusy)).isEqualTo(ProjectorFeatures.LensPositions.SCREEN_OPEN);
+        assertThat(call(() -> with.lensRecall(2)).kind).isEqualTo(Outcome.Kind.DONE);
+        assertThat(lens.at).isEqualTo(2);
+    }
+
+    /** The inputs are Home and the ports of the TV input list, not the options of the power-on source: hdmi1 was unknown on the X50. */
+    @Test
+    public void theInputsAreThoseOfTheSourceKey() throws Exception {
+        assertThat(call(remote::inputs)).containsExactly("home");
+        assertThat(call(() -> remote.input("usb")).kind).isEqualTo(Outcome.Kind.FAILED);
+        assertThat(call(() -> remote.input())).isEqualTo("hdmi1");
+        device.input = 0;
+        assertThat(call(() -> remote.input())).isEqualTo("home");
+    }
+
+    /** A page of the menu that is no screen of the projector: the menu opens there. */
+    @Test
+    public void aPageOfTheMenuOpensTheMenu() throws Exception {
+        TestProjector paged = new TestProjector(FeatureId.SOUND_EQ) {
+            @Override public boolean open(FeatureId screen, Runnable back) { return false; }
+        };
+        TestProjector.profile(app, "\"sound.eq\": {}");
+        MenuRemote r = new MenuRemote(app, AppStore.of(app, paged, new OneThread()), pages::add);
+        assertThat(call(() -> r.open("sound.eq")).kind).isEqualTo(Outcome.Kind.DONE);
+        assertThat(pages).containsExactly(FeatureId.SOUND_EQ);
+    }
+}

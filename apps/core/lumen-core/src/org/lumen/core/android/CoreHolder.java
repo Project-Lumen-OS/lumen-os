@@ -58,8 +58,8 @@ final class CoreHolder {
             () -> Looper.myLooper() == Looper.getMainLooper(), MenuThread.WAIT_MS);
 
     /**
-     * The menu engine LumenCore.start hands over, null before: got on the menu's thread, since getting it builds the
-     * menu on its first use and the menu is the main thread's alone (MenuThread, a user report).
+     * The menu engine LumenCore.start hands over, null before: got on the menu's thread, since the first ask makes the store of the
+     * menu's values and that is the main thread's alone (MenuThread, a user report).
      */
     static Projector engine() {
         Supplier<Projector> p = projector;

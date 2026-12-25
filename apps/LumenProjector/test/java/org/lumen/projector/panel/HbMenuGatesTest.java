@@ -59,7 +59,7 @@ public final class HbMenuGatesTest {
     private static List<FeatureId> served(MenuProfile p) {
         List<FeatureId> out = new ArrayList<>();
         for (FeatureId f : p.features()) {
-            if (!MenuSpec.module(f)) out.add(f);
+            if (!f.own()) out.add(f);
         }
         return out;
     }
@@ -166,7 +166,7 @@ public final class HbMenuGatesTest {
         eq("senior colour: the shared rule's tokens (ElderColorRule)", java.util.Arrays.asList(org.lumen.menu.ElderColorRule.TOKENS),
                 p.options(FeatureId.EYE_ELDER_COLOR));
         for (FeatureId f : p.features()) {
-            if (f.kind == FeatureKind.CHOICE && f != FeatureId.EYE && f != FeatureId.EYE_ELDER_COLOR && !MenuSpec.module(f)
+            if (f.kind == FeatureKind.CHOICE && f != FeatureId.EYE && f != FeatureId.EYE_ELDER_COLOR && !f.own()
                     && !GENERAL.contains(f) && !MODEL.contains(f) && !SOUND.contains(f)) {
                 check("table for choice " + f, HbMenuGates.table(f) != null);
             }

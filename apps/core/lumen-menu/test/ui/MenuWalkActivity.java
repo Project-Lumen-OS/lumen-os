@@ -10,6 +10,7 @@ import android.view.View;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.projector.panel.AppStore;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.ui.ActivityPanelHost;
 import org.lumen.projector.ui.Page;
@@ -89,7 +90,7 @@ public class MenuWalkActivity extends Activity {
             notes.add(String.valueOf(t));                                    // dumped as walk.note
             android.widget.Toast.makeText(c, t, android.widget.Toast.LENGTH_SHORT).show();
         });
-        menu = new MenuController(getApplicationContext(), dev,
+        menu = new MenuController(getApplicationContext(), AppStore.of(getApplicationContext(), dev),
                 getIntent().getBooleanExtra("real_pages", false) ? realPages(dev) : null, host);
         String section = getIntent().getStringExtra("section");    // "general": All settings
         live = this;

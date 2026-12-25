@@ -54,8 +54,8 @@ public final class TitanUxMenuTest {
                 && !MenuLook.valid(FeatureId.SETTINGS_MENU_DENSITY, "left") && !MenuLook.valid(FeatureId.LAMP, "left"));
         ok("the default comes first in each option list", MenuLook.SIDES.get(0).equals(MenuLook.LEFT)
                 && MenuLook.DENSITIES.get(0).equals(MenuLook.NORMAL));
-        ok("both are module settings (no device call)", MenuSpec.MODULE_SETTINGS.contains(FeatureId.SETTINGS_MENU_SIDE)
-                && MenuSpec.MODULE_SETTINGS.contains(FeatureId.SETTINGS_MENU_DENSITY));
+        ok("both are module settings (no device call)", FeatureId.SETTINGS_MENU_SIDE.is(Trait.OWN)
+                && FeatureId.SETTINGS_MENU_DENSITY.is(Trait.OWN));
     }
 
     static void rehost() {

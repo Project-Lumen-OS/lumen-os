@@ -2,7 +2,6 @@
   "include": "vendors/xgimi/lines/hb/hb.menu.json",
   "device": "g0147",
   "model": "G0147",
-  "adapter": "apps/LumenProjector/vendor/xgimi/aidl-gmpf/src/org/lumen/projector/panel/AidlMenuFeatures.java",
   "note": "Z6X Pro Flagship G0147 (goat_elegant, the HB line): rows of the stock G0147 tree settings_tree_product_mengqinpro (official v3.2.1 FULL package, newsettings 6.03.02.32), the HB line's HAL rows (devices/g0130/research/allowed.tsv: the same gmpf interface 908de964). Picture modes, user mode bases and colour temperatures are this tree's own values (devices/g0147/hal/picture_modes.tsv): ai, sport, dynamics (bright), movie v3, HDR Vivid, performance; Movie 16 / Balance 17. Off against the G0130 profile: no Boost (feature.xml support_brightness_boost=0), no rainbow reduction, and the keystone rows the mengqinpro tree lacks (displacement_autoKeystone_v5, projection_area_self_adapt, curtain_projection_self_adapt, wall_color_calibration; feature.xml support_Adaptived_AK=0, support_wall_color_adjust=false) and senior colour (no more_elderly_color_enhancement node, no support_elder_color key). Stock rows Lumen has no row for stay off: real-time keystone (keystone_non_inductive_real_time), camera curtain alignment, eco mode.",
   "features": {
     "picture.mode": {"options": ["ai", "sport", "bright", "movie", "hdr_vivid", "performance"], "support": {"hdr_vivid": ["hdr_vivid"]}},

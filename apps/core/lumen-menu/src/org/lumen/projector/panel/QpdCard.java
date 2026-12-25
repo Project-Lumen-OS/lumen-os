@@ -171,7 +171,7 @@ final class QpdCard extends ViewGroup {
 
     /**
      * The window's first focus (and any focus coming into the card) lands on the remembered cell, not on the first
-     * focusable (the eye button), as the old TileGrid did.
+     * focusable (the eye button).
      */
     @Override
     protected boolean onRequestFocusInDescendants(int direction, android.graphics.Rect previouslyFocusedRect) {

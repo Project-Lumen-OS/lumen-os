@@ -154,7 +154,7 @@ def menu_cases(c, mc, iid, prod, twin, *_):
     D = G / "devices" / c
     m = lumen_apps.menu(str(D / "menu.json"))
     mx = lumen_apps.menu(str(G / "devices" / twin / "menu.json"))
-    check(m["device"] == c and m["model"] == mc and m["adapter"] == mx["adapter"], "menu profile of %s / %s, Mt9681Features" % (c, mc))
+    check(m["device"] == c and m["model"] == mc, "menu profile of %s / %s" % (c, mc))
     pm = m["features"]["picture.mode"]
     check(pm["options"] == TITAN_MODES + list(TITAN_DV), "%s: picture modes of the stock TITAN tree" % c)
     sup = pm.get("support", {})

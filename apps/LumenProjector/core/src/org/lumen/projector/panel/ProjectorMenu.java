@@ -6,10 +6,8 @@ import android.util.Log;
 
 import org.lumen.menu.FeatureStore;
 import org.lumen.menu.MenuProfile;
-import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.Family;
 import org.lumen.projector.Ui;
-import org.lumen.projector.ui.PanelHost;
 
 import java.util.Locale;
 
@@ -19,8 +17,8 @@ import java.util.Locale;
  * on first use and again after a locale change, and the game menu with the family's io when the profile and this
  * unit have it (Family.gameIo). The menu's windows live in the family's window host (Family.menuHost: null = the
  * overlay host of the menu; the MT9681 family: its activity host, never over LumenEyeGuard's cover), in the same host
- * the game menu's; a family whose menu is not rebuilt by its owner on a locale change (Family.MENU_LOCALE_REBUILD)
- * gets a new menu here on the first use in the new locale. Main thread only.
+ * the game menu's. A menu of another locale is built anew on its next use. The values live beside it in the one store of
+ * the process ({@link #store}), which needs no menu. Main thread only.
  *
  * Keys (profile keys): gear short = the user's choice, the quick menu or Picture settings (QuickPanel.gearShort,
  * MenuController.onGearShort), gear long = the profile's gear long action
@@ -32,6 +30,7 @@ public final class ProjectorMenu {
     private static FeatureStore sStore;
     private static MenuController sMenu;
     private static Locale sLocale;
+    private static MenuRemote sRemote;
 
     private ProjectorMenu() {}
 
@@ -47,19 +46,21 @@ public final class ProjectorMenu {
     /** The menu, built on first use (texts follow the locale it was built in). */
     public static MenuController get(Context c) {
         Context app = c.getApplicationContext();
-        if (Family.MENU_LOCALE_REBUILD && sMenu != null
-                && !app.getResources().getConfiguration().getLocales().get(0).equals(sLocale)) {
-            sMenu.close();                                           // v3 (R7): the owner builds a new menu
-            sMenu = null;
-        }
+        Locale now = app.getResources().getConfiguration().getLocales().get(0);
+        if (sMenu != null && !now.equals(sLocale)) onLocaleChanged();
         if (sMenu == null) {
-            PanelHost host = Family.menuHost(app);
-            ProjectorFeatures f = store(app).device();
-            sMenu = host == null ? new MenuController(app, f, Family.menuPages(app, f))
-                    : new MenuController(app, f, Family.menuPages(app, f), host);
-            if (Family.MENU_LOCALE_REBUILD) sLocale = app.getResources().getConfiguration().getLocales().get(0);
+            FeatureStore values = store(app);
+            sMenu = new MenuController(app, values, Family.menuPages(app, values.device()), Family.menuHost(app));
+            sLocale = now;
         }
         return sMenu;
+    }
+
+    /** The projector for Lumen Core: the store without a view. The menu is built only for a page of its own that is asked for. */
+    public static org.lumen.netapi.Projector remote(Context c) {
+        Context app = c.getApplicationContext();
+        if (sRemote == null) sRemote = new MenuRemote(app, store(app), f -> get(app).openPageOf(f));
+        return sRemote;
     }
 
     /** The menu if it was built, else null (no build just to refresh). */
@@ -67,12 +68,18 @@ public final class ProjectorMenu {
 
     /** The vendor's events settle before the input on screen takes its picture copies (the stock signal card's wait). */
     static final long INPUTS_SETTLE_MS = 1_500;
+    /** Several events of one change are one read. */
+    static final long REREAD_MS = 300;
+    private static final Runnable REREAD = () -> {
+        MenuController m = sMenu;
+        if (m != null) m.refreshIfShowing();
+    };
     private static Context sInputsApp;
     private static final Runnable INPUTS_CHECK = () -> {
         Context c = sInputsApp;
-        if (c == null || !MenuController.inputsStored(c)) return;      // nothing stored: stock, no menu built
+        if (c == null || !InputPictures.stored(c)) return;             // nothing stored: stock, nothing is read
         try {
-            get(c).checkInputs();
+            store(c).moved();
         } catch (Throwable t) {
             Log.w(TAG, "picture values of every input: " + t);
         }
@@ -83,12 +90,16 @@ public final class ProjectorMenu {
 
     /**
      * A TV event of the vendor HAL (any thread, it only posts): a stable new signal (type 0 "status:3", after an input or
-     * format change) or a picture mode event (5); 1.5 s later the input on screen takes the picture values a copy left
-     * for it (lumen-menu InputPictures), only when one is stored.
+     * format change), a picture mode (5), an HDR type (13) or a colour event (16): an open menu shows the new values, and
+     * after a signal or a mode, 1.5 s later, the input on screen takes the picture values a copy left for it (lumen-menu
+     * InputPictures), only when one is stored.
      */
     public static void onTvEvent(int type, String msg) {
         if (sInputsApp == null) return;
         boolean stable = type == 0 && msg != null && msg.trim().startsWith("status:3");
+        if (!stable && type != 5 && type != 13 && type != 16) return;
+        Ui.main().removeCallbacks(REREAD);
+        Ui.main().postDelayed(REREAD, REREAD_MS);
         if (!stable && type != 5) return;
         Ui.main().removeCallbacks(INPUTS_CHECK);
         Ui.main().postDelayed(INPUTS_CHECK, INPUTS_SETTLE_MS);
@@ -98,7 +109,7 @@ public final class ProjectorMenu {
     public static void onLocaleChanged() {
         MenuController m = sMenu;
         sMenu = null;
-        if (m != null) m.close();
+        if (m != null) m.dispose();
     }
 
     /**

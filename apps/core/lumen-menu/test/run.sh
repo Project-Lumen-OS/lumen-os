@@ -19,7 +19,7 @@ sh "$G/tools/apps/app" --root "$G" menu-view "$OUT/menu_view"; G=$OUT/menu_view 
   "$HERE/test/IrisRuleTest.java" "$HERE/test/FocusGuideTest.java" "$HERE/test/ElderColorRuleTest.java" "$HERE/test/ChoiceStepTest.java" "$HERE/test/OffersTest.java" "$HERE/test/KeystoneStepTest.java" \
   "$HERE/test/GeneralChoicesTest.java" "$HERE/test/chart/ChartTest.java" \
   "$HERE/test/PictureSettingsRuleTest.java" "$HERE/test/LockedRowTest.java" "$HERE/test/CustomModesTest.java" "$HERE/test/TitanUxMenuTest.java" "$HERE/test/InputCopyTest.java" \
-  "$HERE/test/ProKeyRuleTest.java" "$HERE/test/KeyEntryTest.java" "$HERE/test/BtPairStepTest.java" "$HERE/test/UnlistedValueTest.java" "$HERE/test/TileGateTest.java" "$HERE/test/BesideTest.java" \
+  "$HERE/test/ProKeyRuleTest.java" "$HERE/test/KeyEntryTest.java" "$HERE/test/BtPairStepTest.java" "$HERE/test/TileGateTest.java" "$HERE/test/BesideTest.java" \
   "$HERE"/src/org/lumen/menu/quick/*.java "$HERE/test/quick/QuickTest.java" "$HERE/test/quick/FullLayoutTest.java"
 bad=0
 red() { bad=1; }   # a red check: the summary says RED
@@ -68,9 +68,6 @@ else "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.BtPairStepTest "$HERE" || r
 # the zoom and shift screen: the stock dial scale, the picture in the panel
 sh "$HERE/test/zoomstage/run.sh" > "$OUT/zoomstage.txt" 2>&1 || { cat "$OUT/zoomstage.txt"; red; }
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.utils.MenuValuesTest || red
-# a choice value outside the options it lists names itself (the vendor's game picture, TITAN Noir Max beta25 "..."):
-# UnlistedValue
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.UnlistedValueTest || red
 # a tile's OK in the window on screen always does its job (TITAN Noir Max beta25: tiles dead until a restart):
 # TileGate; the host side is test/keytools (a waiting window tells its owner)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.TileGateTest || red

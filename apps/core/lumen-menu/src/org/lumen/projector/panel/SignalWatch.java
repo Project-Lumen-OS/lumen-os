@@ -3,12 +3,11 @@ package org.lumen.projector.panel;
 
 import android.util.Log;
 
+import org.lumen.menu.FeatureStore;
 import org.lumen.menu.MenuState;
-import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.Ui;
 
 import java.util.function.BooleanSupplier;
-import java.util.function.Supplier;
 
 /**
  * While the menu is open, reads the signal format alone (ProjectorFeatures.readFormat, one getter) and asks for a
@@ -18,16 +17,12 @@ import java.util.function.Supplier;
 final class SignalWatch implements Runnable {
     static final long POLL_MS = 1_500;
 
-    private final ProjectorFeatures dev;
+    private final FeatureStore store;
     private final BooleanSupplier open;
-    private final Supplier<MenuState> shown;
-    private final Runnable reread;
 
-    SignalWatch(ProjectorFeatures dev, BooleanSupplier open, Supplier<MenuState> shown, Runnable reread) {
-        this.dev = dev;
+    SignalWatch(FeatureStore store, BooleanSupplier open) {
+        this.store = store;
         this.open = open;
-        this.shown = shown;
-        this.reread = reread;
     }
 
     /** (Re)starts the watch; a no-op chain when the menu is closed. */
@@ -40,9 +35,9 @@ final class SignalWatch implements Runnable {
     public void run() {
         if (!open.getAsBoolean()) return;
         try {
-            dev.readFormat(now -> {
-                MenuState st = shown.get();
-                if (now != null && open.getAsBoolean() && st != null && now != st.format()) reread.run();
+            store.device().readFormat(now -> {
+                MenuState st = store.now();
+                if (now != null && open.getAsBoolean() && st != null && now != st.format()) store.refresh();
             });
         } catch (Throwable t) {
             Log.w(MenuController.TAG, "signal: " + t);

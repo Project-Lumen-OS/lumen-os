@@ -137,6 +137,9 @@ public final class FeatureStore {
     /** Values that change by themselves while a page is open ({@link ProjectorFeatures.Live}): kept, nobody is told. */
     public void live(MenuState part) { if (part != null) now = now == null ? part : now.with(part); }
 
+    /** The vendor changed the input, the signal or the picture mode, or a menu opened on them: the sources follow. */
+    public void moved() { for (ValueSource s : sources) s.moved(); }
+
     /** The device's state with the values of every source on it, then the listeners, then {@code then}. */
     private void complete(MenuState device, Runnable then) {
         if (device == null) {
@@ -251,7 +254,7 @@ public final class FeatureStore {
     }
 
     private void taken(FeatureId f, String value, MenuState after) {
-        if (value != null) written.accept(f.id, value);
+        if (value != null && f.kind != FeatureKind.ACTION) written.accept(f.id, value);
         for (ValueSource s : sources) s.wrote(f, value, after);
     }
 

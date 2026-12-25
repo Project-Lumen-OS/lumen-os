@@ -68,12 +68,12 @@ public final class MenuBackTest {
         @Override public boolean open(FeatureId screen, Runnable onClosed) { throw new AssertionError("no screen is opened"); }
     }
 
-    /** The settings button of this projector opens Picture. */
+    /** The settings button opens Picture. */
     @Before
     public void setUp() throws Exception {
         NamedResources.use(R.class);
         app = RuntimeEnvironment.getApplication();
-        String profile = "{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"adapter\": \"t\", \"features\": {"
+        String profile = "{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {"
                 + "\"picture.mode\": {\"options\": [\"standard\", \"movie\"]}, \"picture.settings\": {}, \"picture.dynamic_contrast\": {},"
                 + " \"sound.mode\": {\"options\": [\"music\", \"movie\"]}},"
                 + " \"sections\": {\"picture\": {\"stock\": \"t\", \"groups\": [{\"header\": \"image\", \"rows\": [\"picture.mode\","
@@ -86,8 +86,9 @@ public final class MenuBackTest {
             z.closeEntry();
         }
         assertThat(app.getAssets().addAssetPath(assets.getPath())).isGreaterThan(0);
-        menu = new MenuController(app, new Device(), null, OverlayPanelHost.get(app));
+        menu = new MenuController(app, AppStore.of(app, new Device(), new OneThread()), null, OverlayPanelHost.get(app));
         assertThat(menu.profile().problems()).isEmpty();
+        assertThat(GearKeyPrefs.set(app, "picture")).isTrue();
         idle(0);
     }
 

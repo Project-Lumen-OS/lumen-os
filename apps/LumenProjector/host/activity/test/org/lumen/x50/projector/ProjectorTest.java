@@ -1459,7 +1459,7 @@ public final class ProjectorTest {
                 Mt9681Features.featuresOf("G0155").contains(org.lumen.menu.FeatureId.KEYSTONE_ROTATION)
                 && Mt9681Features.featuresOf("G0111").contains(org.lumen.menu.FeatureId.KEYSTONE_ROTATION)
                 && !Mt9681Features.featuresOf("G0155").contains(org.lumen.menu.FeatureId.FOCUS_GUIDE)
-                && org.lumen.menu.MenuSpec.module(org.lumen.menu.FeatureId.FOCUS_GUIDE));
+                && org.lumen.menu.FeatureId.FOCUS_GUIDE.own());
         java.util.List<org.lumen.menu.FeatureId> family = java.util.Arrays.asList(org.lumen.menu.FeatureId.PICTURE_MEMC,
                 org.lumen.menu.FeatureId.PICTURE_COLOR_TEMP, org.lumen.menu.FeatureId.PICTURE_GAMUT, org.lumen.menu.FeatureId.PICTURE_COLOR_OPT,
                 org.lumen.menu.FeatureId.PICTURE_GAMMA, org.lumen.menu.FeatureId.PICTURE_GAMMA_INDEX, org.lumen.menu.FeatureId.PICTURE_HDR_MAPPING,

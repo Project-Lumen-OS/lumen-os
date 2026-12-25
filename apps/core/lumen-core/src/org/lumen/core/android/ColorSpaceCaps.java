@@ -51,17 +51,12 @@ final class ColorSpaceCaps {
     /** The menu's colour space row, or the family's own control, beside what the source sends. */
     static final class MenuUnit implements ColorSpaceCap.Unit {
         private final ColorSpaceCap.Path family;
-        private volatile List<String> options;
 
         MenuUnit(ColorSpaceCap.Path family) {
             this.family = family;
         }
 
-        /**
-         * The menu engine on the menu's thread (CoreHolder.engine, MenuThread): getting it builds the menu on its first
-         * use, and Core's capabilities are asked on binder threads (a module's first OP_CAPS lists the options of this
-         * one). A menu that did not build is no engine now: the row is not there yet, the next ask tries again.
-         */
+        /** The menu engine (CoreHolder.engine, on the menu's thread); none yet: the next ask tries again. */
         private static Projector engine() {
             try {
                 return CoreHolder.engine();
@@ -76,8 +71,6 @@ final class ColorSpaceCaps {
          * to read.
          */
         @Override public List<String> options() {
-            List<String> o = options;
-            if (o != null) return o;
             if (!ColorSpaceFacts.labelled(SignalState.running(), family != null)) return Collections.emptyList();
             List<String> found = new ArrayList<>();
             if (family != null) {
@@ -92,10 +85,7 @@ final class ColorSpaceCaps {
                     return Collections.emptyList();
                 }
             }
-            o = found.contains("bt2020") && found.contains("bt709") ? Collections.unmodifiableList(found)
-                    : Collections.<String>emptyList();
-            options = o;
-            return o;
+            return found.contains("bt2020") && found.contains("bt709") ? Collections.unmodifiableList(found) : Collections.emptyList();
         }
 
         @Override public ColorSpaceCap.Facts read(boolean withValue) throws Exception {

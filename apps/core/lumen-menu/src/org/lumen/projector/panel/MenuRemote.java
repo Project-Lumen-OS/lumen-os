@@ -13,14 +13,17 @@ import org.lumen.control.Command;
 import org.lumen.control.KeyAction;
 import org.lumen.control.RemoteKey;
 import org.lumen.control.android.AndroidSink;
+import org.lumen.menu.Answer;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
+import org.lumen.menu.FeatureStore;
+import org.lumen.menu.FeatureStore.Origin;
 import org.lumen.menu.LampOff;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuRequest;
-import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.ResultKind;
 import org.lumen.netapi.Projector;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.LampOffHost;
@@ -38,33 +41,37 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
- * The menu's engine without its windows, for the network API (apps/core/lumen-netapi): the same features, values,
- * stock refusals, writes, actions and screens the menu uses (the family's {@link ProjectorFeatures} and the module rows
- * of {@link ModuleScreens}), the remote's keys and volume (lumen-control), Turn off screen ({@link LampOff}), the Source
- * key's input switch (lumen-source) and Lumen Home's Sleep and Autofocus requests (SHOW_PANEL, answered by the
- * family's own receiver). No HAL call of its own. Called on the API's threads; device calls go to the main thread and
- * are waited for at most {@link #WAIT_MS}.
+ * The projector for callers without a screen (Lumen Core with the Store modules and the network API): the {@link FeatureStore}
+ * with its values, refusals and writes, the remote's keys and volume (lumen-control), Turn off screen ({@link LampOff}), the
+ * Source key's input switch (lumen-source) and Lumen Home's Sleep and Autofocus requests (SHOW_PANEL, answered by the family's
+ * own receiver). No HAL call and no view of its own. Called on the caller's threads; the store works on the main thread and is
+ * waited for at most {@link #WAIT_MS}.
  */
-final class MenuRemote implements Projector {
+public final class MenuRemote implements Projector {
     private static final String TAG = "LumenNetApi";
     static final long WAIT_MS = 5_000;
+    /** Values this old are read again before a rule is asked. */
+    static final long FRESH_MS = 1_000;
     static final String HOME = "home", HDMI = "hdmi", WHY = "netapi";
 
     private final Context app;
+    private final FeatureStore store;
     private final ProjectorFeatures dev;
     private final MenuProfile profile;
-    private final Runnable refresh;
+    private final Predicate<FeatureId> page;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final AndroidSink sink;
-    private List<Feature> features;
 
-    MenuRemote(Context app, ProjectorFeatures dev, MenuProfile profile, Runnable refresh) {
+    /** {@code page} opens the menu on the page of a row whose screen is a page of the menu, false when it has none. */
+    public MenuRemote(Context app, FeatureStore store, Predicate<FeatureId> page) {
         this.app = app;
-        this.dev = dev;
-        this.profile = profile;
-        this.refresh = refresh;
+        this.store = store;
+        this.dev = store.device();
+        this.profile = store.profile();
+        this.page = page;
         this.sink = new AndroidSink(app);
     }
 
@@ -78,48 +85,27 @@ final class MenuRemote implements Projector {
         return m;
     }
 
-    @Override public synchronized List<Feature> features() {
-        if (features == null) {
-            List<Feature> out = onMain(this::readFeatures);
-            if (out == null) return Collections.emptyList();
-            features = Collections.unmodifiableList(out);
-        }
-        return features;
+    /** What this projector can do now: asked each time, a unit can gain or lose a feature (a home screen, a receiver). */
+    @Override public List<Feature> features() {
+        List<Feature> out = onMain(this::offered);
+        return out == null ? Collections.emptyList() : out;
     }
 
-    /** The features the menu offers on this unit: the profile's, implemented by the adapter or a module, usable here. */
-    private List<Feature> readFeatures() {
+    private List<Feature> offered() {
         List<Feature> out = new ArrayList<>();
         for (FeatureId f : profile.features()) {
             String kind = kind(f);
-            if (kind == null || !usable(f)) continue;
-            if (f == FeatureId.PICTURE_PQ) {
-                for (FeatureId item : FeatureId.values()) {
-                    if (item.parent == f && profile.items(f).contains(item.item)) out.add(feature(item, SLIDER));
-                }
+            if (kind == null) continue;
+            if (f != FeatureId.PICTURE_PQ) {
+                if (offers(f)) out.add(feature(f, kind));
                 continue;
             }
-            out.add(feature(f, kind));
+            for (String item : profile.items(f)) if (offers(FeatureId.pq(item))) out.add(feature(FeatureId.pq(item), SLIDER));
         }
         return out;
     }
 
-    /**
-     * Rows the network never reaches (they stay on the projector's own remote): network debugging, the hotspot and its
-     * password, usage statistics, parental controls and the Android developer and update screens. The API's own switch
-     * is the row of its app (netapi of lumen-modules), a Store module's row, which the API never lists.
-     */
-    static final java.util.Set<FeatureId> LOCAL_ONLY = java.util.Collections.unmodifiableSet(java.util.EnumSet.of(
-            FeatureId.DEV_NETWORK_ADB, FeatureId.NETWORK_HOTSPOT,
-            FeatureId.NETWORK_HOTSPOT_NAME, FeatureId.NETWORK_HOTSPOT_PASSWORD, FeatureId.NETWORK_HOTSPOT_RESET,
-            FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_PARENTAL, FeatureId.DEV_ANDROID, FeatureId.SETTINGS_UPDATE,
-            FeatureId.SETTINGS_SYSTEM));
-
-    private boolean usable(FeatureId f) {
-        if (LOCAL_ONLY.contains(f)) return false;
-        if (MenuSpec.module(f)) return ModuleScreens.available(app, profile, f);
-        return ProjectorFeatures.offers(dev.implemented(), f) && dev.available(f);
-    }
+    private boolean offers(FeatureId f) { return store.offers(f, Origin.API); }
 
     private Feature feature(FeatureId f, String kind) {
         List<String> options = f.kind == FeatureKind.CHOICE ? profile.options(f) : Collections.emptyList();
@@ -127,7 +113,7 @@ final class MenuRemote implements Projector {
         if (SLIDER.equals(kind)) {
             boolean lamp = f == FeatureId.LAMP;                  // the menu's light range defaults (MenuController)
             min = profile.number(f.row(), "min", lamp ? 1 : 0);     // a picture slider: its row's range, as the menu
-            max = f == FeatureId.SOUND_VOLUME ? ModuleScreens.max(app, f) : profile.number(f.row(), "max", lamp ? 10 : 100);
+            max = profile.number(f.row(), "max", lamp ? 10 : 100);
         }
         return new Feature(f.id, kind, options, min, max);
     }
@@ -146,119 +132,75 @@ final class MenuRemote implements Projector {
     }
 
     @Override public Map<String, String> read() {
-        MenuState st = state();
-        Map<String, String> m = new LinkedHashMap<>();
-        if (st == null) return m;
-        for (Feature f : features()) {
-            FeatureId id = FeatureId.of(f.id);                       // a picture slider too (picture.pq.contrast)
-            String v = id == null ? null : st.get(id);
-            if (v != null) m.put(f.id, v);
-        }
-        return m;
-    }
-
-    /** One read of the device with the module rows on top, as the menu reads when it opens. */
-    private MenuState state() {
-        AtomicReference<MenuState> got = new AtomicReference<>();
-        CountDownLatch done = new CountDownLatch(1);
-        main.post(() -> {
-            try {
-                dev.read(st -> {
-                    got.set(ModuleScreens.merge(app, profile, st, false));
-                    done.countDown();
-                });
-            } catch (RuntimeException e) {
-                Log.w(TAG, "read: " + e);
-                done.countDown();
+        Map<String, String> got = this.<Map<String, String>>answer(done -> store.fresh(0, () -> {
+            Map<String, String> m = new LinkedHashMap<>();
+            MenuState st = store.now();
+            if (st != null) {
+                for (Feature f : offered()) {
+                    String v = st.get(FeatureId.of(f.id));           // a picture slider too (picture.pq.contrast)
+                    if (v != null) m.put(f.id, v);
+                }
             }
-        });
-        await(done);
-        return got.get();
+            done.accept(m);
+        }));
+        return got == null ? new LinkedHashMap<>() : got;
     }
 
     @Override public Outcome set(String id, String value) {
         FeatureId f = FeatureId.of(id);                              // a picture slider writes as the menu's own slider
-        if (f == null) return Outcome.FAILED;
-        if (MenuSpec.module(f.row())) {
-            Boolean ok = onMain(() -> ModuleScreens.set(app, f, value));
-            return after(ok == null ? Outcome.TIMEOUT : ok ? Outcome.DONE : Outcome.FAILED);
-        }
-        MenuState now = state();
-        return device(cb -> {
-            ProjectorFeatures.Note n = refusal(f, value, now);
-            if (n != null) cb.accept(Outcome.refused(n.res != null ? n.res : "refused"));
-            else dev.setConfirmed(f, value, r -> {
-                Outcome o = outcome(r);
-                if (o.kind == Outcome.Kind.DONE) FeatureWatch.changed(f, value);   // an event for Lumen Core's modules
-                cb.accept(o);
-            });
-        });
+        return f == null || value == null ? Outcome.FAILED : write(cb -> store.set(f, value, Origin.API, cb));
     }
 
     @Override public Outcome run(String id) {
         FeatureId f = FeatureId.known(id);
-        if (f == null) return Outcome.FAILED;
-        MenuState now = state();
-        return device(cb -> {
-            ProjectorFeatures.Note n = refusal(f, null, now);
-            if (n != null) cb.accept(Outcome.refused(n.res != null ? n.res : "refused"));
-            else dev.runConfirmed(f, r -> cb.accept(outcome(r)));
-        });
+        return f == null || f.kind != FeatureKind.ACTION ? Outcome.FAILED : write(cb -> store.run(f, Origin.API, cb));
     }
 
+    /** A write past values just read, as the menu's own while it is open. */
+    private Outcome write(Consumer<Consumer<Answer>> call) {
+        Outcome o = answer(done -> store.fresh(FRESH_MS, () -> call.accept(a -> done.accept(outcome(a)))));
+        return o == null ? Outcome.TIMEOUT : o;
+    }
+
+    /** A screen of this row: the projector's own, else its page in the menu. */
     @Override public Outcome open(String id) {
         FeatureId f = FeatureId.known(id);
         if (f == null) return Outcome.FAILED;
-        Boolean ok = onMain(() -> f == FeatureId.SETTINGS_SLEEP_TIMER ? ModuleScreens.open(app, f, null)
-                : dev.open(f, () -> { }));                           // no menu to come back to
-        return ok == null ? Outcome.TIMEOUT : ok ? Outcome.DONE : Outcome.refused("cannot_open_now");
+        Outcome o = answer(done -> store.fresh(FRESH_MS, () -> {
+            Answer no = store.check(f, null, Origin.API);
+            if (no != null) done.accept(outcome(no));
+            else done.accept(store.open(f, () -> { }) || page.test(f) ? Outcome.DONE : Outcome.refused("cannot_open_now"));
+        }));
+        return o == null ? Outcome.TIMEOUT : o;
     }
 
-    /** The stock refusal of the menu before anything moves: a blocked press or a locked row. */
-    private ProjectorFeatures.Note refusal(FeatureId f, String value, MenuState now) {
-        ProjectorFeatures.Note n = dev.blocked(f, value, now);
-        return n != null ? n : dev.locked(f, now);
-    }
-
-    private static Outcome outcome(ProjectorFeatures.Result r) {
-        if (r == null) return Outcome.FAILED;
-        switch (r.kind) {
+    private static Outcome outcome(Answer a) {
+        switch (a.kind) {
             case DONE: return Outcome.DONE;
-            case REFUSED: return Outcome.refused(r.reason != null ? r.reason : r.note != null ? r.note.res : "refused");
+            case REFUSED: return Outcome.refused(a.reason != null ? a.reason : "refused");
             case NOT_READY: return Outcome.NOT_READY;
             case ASK: return Outcome.refused("confirm_on_projector");
             default: return Outcome.FAILED;
         }
     }
 
-    /** Runs a device call on the main thread and waits for its answer; the open menu shows the new value. */
-    private Outcome device(Consumer<Consumer<Outcome>> call) {
-        AtomicReference<Outcome> got = new AtomicReference<>(Outcome.TIMEOUT);
+    /** {@code call} on the main thread and what it answers there, null when it did not within {@link #WAIT_MS}. */
+    private <T> T answer(Consumer<Consumer<T>> call) {
+        AtomicReference<T> got = new AtomicReference<>();
         CountDownLatch done = new CountDownLatch(1);
         main.post(() -> {
             try {
-                if (!dev.ready()) {
-                    got.set(Outcome.NOT_READY);
-                    done.countDown();
-                    return;
-                }
-                call.accept(o -> {
-                    got.set(o);
+                call.accept(v -> {
+                    got.set(v);
                     done.countDown();
                 });
             } catch (RuntimeException e) {
-                Log.w(TAG, "device call: " + e);
-                got.set(Outcome.FAILED);
+                Log.w(TAG, "call: " + e);
                 done.countDown();
             }
         });
         await(done);
-        return after(got.get());
-    }
-
-    private Outcome after(Outcome o) {
-        if (o == Outcome.DONE) main.post(refresh);
-        return o;
+        return got.get();
     }
 
     @Override public boolean key(String key, String action) {
@@ -309,10 +251,7 @@ final class MenuRemote implements Projector {
         return ok == null ? Outcome.TIMEOUT : Outcome.DONE;
     }
 
-    private boolean has(FeatureId f) {
-        for (Feature x : features()) if (x.id.equals(f.id)) return true;
-        return false;
-    }
+    private boolean has(FeatureId f) { return Boolean.TRUE.equals(onMain(() -> offers(f))); }
 
     /**
      * Home and the HDMI ports of this unit as the Source key steps through them (the TV input list, hdmi1 ...). Not the
@@ -326,14 +265,7 @@ final class MenuRemote implements Projector {
     }
 
     @Override public String input() {
-        AtomicReference<Integer> got = new AtomicReference<>();
-        CountDownLatch done = new CountDownLatch(1);
-        main.post(() -> dev.readInput(v -> {
-            got.set(v);
-            done.countDown();
-        }));
-        await(done);
-        Integer v = got.get();
+        Integer v = this.<Integer>answer(dev::readInput);
         return v == null ? null : v == 0 ? HOME : HDMI + v;
     }
 
@@ -415,17 +347,28 @@ final class MenuRemote implements Projector {
         return out;
     }
 
-    /** The steps on this (the API's move) thread, blocking until the motor stopped; the open menu reads again. */
+    /** The steps on this (the API's move) thread, blocking until the motor stopped; whoever shows the values reads again. */
     @Override public Outcome lensStep(String motor, String dir, int steps) {
         ProjectorFeatures.LensSteps st = steps();
         if (st == null || !lensMotors().contains(motor)) return Outcome.FAILED;
-        return after(outcome(st.lensStep(motor, dir, steps)));
+        return moved(st.lensStep(motor, dir, steps));
     }
 
-    /** The move on this (the API's move) thread, blocking until the vendor answered; the open menu reads again. */
+    /** The move on this (the API's move) thread, blocking until the vendor answered; whoever shows the values reads again. */
     @Override public Outcome lensRecall(int id) {
         ProjectorFeatures.LensPositions l = lens();
-        return l == null ? Outcome.FAILED : after(outcome(l.lensRecall(id)));
+        return l == null ? Outcome.FAILED : moved(l.lensRecall(id));
+    }
+
+    private Outcome moved(ProjectorFeatures.Result r) {
+        if (r == null) return Outcome.FAILED;
+        if (r.kind == ResultKind.DONE) main.post(store::refresh);
+        switch (r.kind) {
+            case DONE: return Outcome.DONE;
+            case REFUSED: return Outcome.refused(r.reason != null ? r.reason : "refused");
+            case NOT_READY: return Outcome.NOT_READY;
+            default: return Outcome.FAILED;
+        }
     }
 
     private interface MainCall<T> {
@@ -434,20 +377,7 @@ final class MenuRemote implements Projector {
 
     /** {@code c} on the main thread, its answer within {@link #WAIT_MS}, else null. */
     private <T> T onMain(MainCall<T> c) {
-        if (Looper.myLooper() == Looper.getMainLooper()) return c.call();
-        AtomicReference<T> got = new AtomicReference<>();
-        CountDownLatch done = new CountDownLatch(1);
-        main.post(() -> {
-            try {
-                got.set(c.call());
-            } catch (RuntimeException e) {
-                Log.w(TAG, "main call: " + e);
-            } finally {
-                done.countDown();
-            }
-        });
-        await(done);
-        return got.get();
+        return Looper.myLooper() == Looper.getMainLooper() ? c.call() : this.<T>answer(done -> done.accept(c.call()));
     }
 
     private static void await(CountDownLatch done) {

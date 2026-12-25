@@ -4,6 +4,7 @@ package org.lumen.menu.quick;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
+import org.lumen.menu.Trait;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -674,8 +675,8 @@ public final class QuickTest {
         for (List<MenuSpec.Tile> row : spec.rows) for (MenuSpec.Tile t : row) { card.add(t.id); card.add(t.orElse); }
         for (MenuSpec.Tile t : spec.sliders) card.add(t.id);
         for (QuickItem i : cat.items()) {
-            boolean own = card.contains(i.id) || d.has(i.id) || QuickCatalog.PICTURE_PAGE.equals(i.id) || MenuSpec.EVERY_MODEL.contains(FeatureId.of(i.id))
-                    || MenuSpec.QUICK_ONLY.contains(FeatureId.of(i.id)) && spec.profile.has(FeatureId.of(i.id));
+            boolean own = card.contains(i.id) || d.has(i.id) || QuickCatalog.PICTURE_PAGE.equals(i.id) || FeatureId.of(i.id).is(Trait.EVERY_MODEL)
+                    || FeatureId.of(i.id).is(Trait.QUICK_ONLY) && spec.profile.has(FeatureId.of(i.id));
             if (!want.contains(i.id) && !own || i.section != null && !want.contains(i.id)) extra.add(i.id);
             if (!cat.group(i.group).contains(i) || !cat.groups().contains(i.group)) unlisted.add(i.id);
         }

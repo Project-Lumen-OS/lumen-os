@@ -152,6 +152,7 @@ en = "The picture of an HDMI input comes up sooner after you choose it, and the 
 ru = "Картинка входа HDMI появляется быстрее после выбора, а сообщения этого входа выглядят так же, как все остальные."
 short = ["HDMI picture comes up sooner.", "Картинка HDMI появляется быстрее."]
 
+[[note]]
 id = "menu-fresh"
 day = "2026-12-26"
 for = "all -jmgo"

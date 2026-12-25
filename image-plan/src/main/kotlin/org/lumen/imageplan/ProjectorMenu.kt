@@ -26,8 +26,8 @@ internal object ProjectorMenu {
     private const val NOTE = "note"
     /** Which rows of the shared sections a layer may add. Only the widest layer says it, for a check of the old tree. */
     private const val MODEL_ROWS = "model_rows"
-    private val order = listOf("schema", "device", "model", "adapter", FEATURES, HINTS, "keys", GAME, SECTIONS, "pending")
-    private val replaced = setOf("schema", "device", "model", "adapter", NOTE, "pending")
+    private val order = listOf("schema", "device", "model", FEATURES, HINTS, "keys", GAME, SECTIONS, "pending")
+    private val replaced = setOf("schema", "device", "model", NOTE, "pending")
     /** Only the layer of the model itself names the device. */
     private val ownOnly = setOf("device", "model")
     /** Merged key by key. The names here come first, in this order, and any other one stays in the order of the layers. */

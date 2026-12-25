@@ -132,7 +132,8 @@ public final class App extends Application implements org.lumen.about.AboutHost 
         X50Serial.install(this);   // the stock serial port control's events (USB to RS-232 adapter)
         org.lumen.control.android.PhoneRemote.start(this);   // the stock XGIMI phone app's remote (apps/core/lumen-control: discovery, connect, commands on the LAN)
         // Lumen Core, the door of Lumen Store modules (apps/core/lumen-core): the same menu engine
-        org.lumen.core.android.LumenCore.start(this, () -> X50Menu.get(this).remote(), org.lumen.projector.panel.ProjectorMenu::built);
+        org.lumen.core.android.LumenCore.start(this, () -> org.lumen.projector.panel.ProjectorMenu.remote(this),
+                org.lumen.projector.panel.ProjectorMenu::built);
         try {
             // the stock UI refresh rate: the launcher, settings, store, files and setup at 120 Hz on a model whose stock
             // UI is a 120 Hz one (the panels and tools of this app and the eye cover are translucent over the screen below)

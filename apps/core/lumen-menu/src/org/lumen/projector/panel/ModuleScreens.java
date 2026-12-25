@@ -7,9 +7,13 @@ import org.lumen.audio.BootSound;
 import org.lumen.parental.ParentalClient;
 import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.FeatureKind;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
+import org.lumen.menu.ProjectorFeatures.Note;
+import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.menu.ValueSource;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.ScreenReturnActivity;
 import org.lumen.report.ReportScreen;
@@ -35,17 +39,47 @@ import org.lumen.system.SystemPages;
 import org.lumen.ui.TvFocus;
 import org.lumen.wallcolor.WallColor;
 
-/**
- * The screens and settings of shared modules the menu handles itself (MenuSpec.MODULE_SCREENS, MODULE_SETTINGS,
- * MODULE_INFO): one place, no device code.
- */
-final class ModuleScreens {
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Set;
+import java.util.function.Consumer;
+
+/** The screens and settings of shared modules that no device adapter has a part in ({@link FeatureId#own}). */
+final class ModuleScreens implements ValueSource {
     private static final String ON = "on", OFF = "off";
+    private static final Set<FeatureId> MINE = EnumSet.noneOf(FeatureId.class);
+
+    static {
+        for (FeatureId f : FeatureId.values()) if (f.own() && !InputPictures.ROWS.contains(f)) MINE.add(f);
+    }
+
+    private final Context app;
+    private final MenuProfile profile;
 
     /** The system details app (apps/LumenInfo). */
     static final String INFO_PACKAGE = "org.lumen.info";
 
-    private ModuleScreens() {}
+    ModuleScreens(Context app, MenuProfile profile) {
+        this.app = app;
+        this.profile = profile;
+    }
+
+    @Override public Set<FeatureId> features() { return Collections.unmodifiableSet(MINE); }
+
+    @Override public boolean available(FeatureId f) { return available(app, profile, f); }
+
+    @Override public void set(FeatureId f, String value, Consumer<Result> cb) {
+        cb.accept(set(app, f, value) ? Result.done(null) : Result.failed(null));
+    }
+
+    /** The hotspot's restore default: the first name and password again (stock network_ap_reset). */
+    @Override public void run(FeatureId f, Consumer<Result> cb) {
+        boolean ok = f == FeatureId.NETWORK_HOTSPOT_RESET
+                && Hotspot.reset(app, profile.text(FeatureId.NETWORK_HOTSPOT, "name"), hotspotNotes(app));
+        cb.accept(ok ? Result.done(null, Note.toast("lumen_m_hotspot_saved")) : Result.failed(null));
+    }
+
+    @Override public boolean open(FeatureId f, Runnable back) { return open(app, f, back); }
 
     /** The Android settings screen a General or For developers row opens, null for another row. */
     private static SettingsPage page(FeatureId f) {
@@ -111,11 +145,7 @@ final class ModuleScreens {
         if (f == FeatureId.SETTINGS_STATS) return true;
         // NoContact: one Android setting, every app. The Store and the updater of an older image would not obey it
         if (f == FeatureId.SETTINGS_NO_CONTACT) return !OlderImage.here();
-        if (MenuSpec.MODULE_PAGES.contains(f)) return true;           // the page row shows when a row of it is there
-        if (f == FeatureId.PICTURE_INPUTS_SAME || f == FeatureId.PICTURE_INPUTS_COPY) return true;   // InputPictures, the
-        if (f == FeatureId.PICTURE_INPUTS_UNDO) return true;           // menu's own rows (Undo hides itself with no copy)
-        if (f == FeatureId.PICTURE_INPUTS_GAME) return true;           // hides itself in the game picture
-        if (MenuSpec.MODULE_INFO.contains(f)) return true;
+        if (f.kind == FeatureKind.PAGE || f.kind == FeatureKind.INFO) return true;   // a page's row shows when a row of it is there
         if (f == FeatureId.SENSORS_PANEL) return SensorPanel.available(c);
         if (f == FeatureId.MIRROR_DIAG) return MirrorDiagPage.available(c);
         if (f == FeatureId.SETTINGS_LICENCES) return true;                // LicencesPage: the menu's own page, every model
@@ -181,14 +211,6 @@ final class ModuleScreens {
         return out;
     }
 
-    /** A module action row: the hotspot's restore default (the first name and password again, stock network_ap_reset). */
-    static boolean run(Context c, MenuProfile p, FeatureId f) {
-        if (f != FeatureId.NETWORK_HOTSPOT_RESET) return false;
-        if (!Hotspot.reset(c, p.text(FeatureId.NETWORK_HOTSPOT, "name"), hotspotNotes(c))) return false;
-        TvFocus.toast(c, R.string.lumen_m_hotspot_saved, false);
-        return true;
-    }
-
     /** The stock notes at the end of a hotspot switch: on with its name, off, the unknown error. */
     static Hotspot.Done hotspotNotes(Context c) {
         Context app = c.getApplicationContext();
@@ -226,18 +248,8 @@ final class ModuleScreens {
         return null;
     }
 
-    /**
-     * Writes a module setting (the menu, the network API, a Store module); false when {@code f} is not one or the setting
-     * did not take the value. A write that was taken is told to Lumen Core as a write to the device is (FeatureWatch):
-     * whatever follows one of these rows does so at once, not only when the app starts again.
-     */
+    /** Writes a module setting; false when {@code f} is not one or the setting did not take the value. */
     static boolean set(Context c, FeatureId f, String value) {
-        if (!write(c, f, value)) return false;
-        FeatureWatch.changed(f, value);
-        return true;
-    }
-
-    private static boolean write(Context c, FeatureId f, String value) {
         if (f == FeatureId.SIGNAL_PIN) SignalPanel.setPinned(c, ON.equals(value));
         else if (f == FeatureId.SIGNAL_REFRESH) SignalPanel.setRefresh(c, value);
         else if (f == FeatureId.SOUND_KEY_TONE) {                  // stock VoiceRepository.setKeyTone, then the read
@@ -347,27 +359,15 @@ final class ModuleScreens {
         b.hide(FeatureId.NETWORK_HOTSPOT_RESET);
     }
 
-    /**
-     * {@code st} with the module settings' values on top (null stays null: no device state, no values); the hotspot
-     * rows are read only when the menu built them (no Android hotspot calls where the rows are not there).
-     */
-    static MenuState merge(Context c, MenuProfile p, MenuState st, boolean hotspotRows) {
-        if (st == null) return null;
-        MenuState.Builder b = MenuState.builder();
-        if (hotspotRows) hotspot(c, p, b);
-        java.util.Set<FeatureId> mine = new java.util.LinkedHashSet<>(MenuSpec.MODULE_SETTINGS);
-        mine.addAll(MenuSpec.EVERY_MODEL);
-        mine.remove(FeatureId.NETWORK_HOTSPOT);                   // read with its rows above, only where the profile has it
-        for (FeatureId f : mine) {
-            String v = get(c, f);
-            if (v != null) b.put(f, v);
-        }
-        String delay = get(c, FeatureId.SETTINGS_SCREENSAVER_DELAY);
-        if (delay != null) delayOptions(c, b, delay);
-        if (p.has(FeatureId.SETTINGS_SCREENSAVER_SHOW)) showOptions(c, b);   // package lookups only where the row is
-        if (!NetworkAdb.usable(c)) b.disable(FeatureId.DEV_NETWORK_ADB);   // grey without USB debugging, as Android
-        facts(c, b);
-        return st.with(b.build());
+    /** The hotspot is asked for only where this projector has its rows: no Android hotspot calls elsewhere. */
+    @Override public void read(MenuState now, MenuState.Builder b) {
+        if (profile.has(FeatureId.NETWORK_HOTSPOT) && available(FeatureId.NETWORK_HOTSPOT)) hotspot(app, profile, b);
+        for (FeatureId f : MINE) b.put(f, get(app, f));
+        String delay = get(app, FeatureId.SETTINGS_SCREENSAVER_DELAY);
+        if (delay != null) delayOptions(app, b, delay);
+        if (profile.has(FeatureId.SETTINGS_SCREENSAVER_SHOW)) showOptions(app, b);   // package lookups only where the row is
+        if (!NetworkAdb.usable(app)) b.disable(FeatureId.DEV_NETWORK_ADB);   // grey without USB debugging, as Android
+        facts(app, b);
     }
 
     /** The short values of General's Android screens: the language, the time source, free space, version, model. */

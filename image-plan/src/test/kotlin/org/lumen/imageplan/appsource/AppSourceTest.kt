@@ -209,9 +209,8 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
     },
     "menu of all models" to {
         fun menu(change: Map<String, String> = emptyMap(), java: String = "") = checkout(*(mapOf(
-            MenuGuard.BASE to """{"model_rows": ["net.own"], "features": {"gen.a": {}, "pic.a": {}}}""", MenuGuard.IDS to "  GEN_A(\"gen.a\", FeatureKind.PAGE),\n  NET_OWN(\"net.own\", FeatureKind.PAGE),\n  MOD(\"mod.a\", FeatureKind.PAGE),\n",
-            MenuGuard.SPEC to listOf("GENERAL", "DEVELOPER", "SOURCE", "BLUETOOTH").joinToString("") { "{$it, new Object[][]{{FeatureId.GEN_A}}}\n" } + "{NETWORK, new Object[][]{{FeatureId.NET_OWN}}}\n" +
-                listOf("MODULE_SCREENS", "MODULE_SETTINGS", "HOTSPOT_ROWS", "MODULE_INFO", "MODULE_PAGES").joinToString("") { " $it = FeatureId.MOD;\n" },
+            MenuGuard.BASE to """{"model_rows": ["net.own"], "features": {"gen.a": {}, "pic.a": {}}}""", MenuGuard.IDS to "  GEN_A(\"gen.a\", FeatureKind.PAGE),\n  NET_OWN(\"net.own\", FeatureKind.PAGE),\n  MOD(\"mod.a\", FeatureKind.PAGE, Trait.OWN),\n  EACH(\"each.a\", FeatureKind.SLIDER, Trait.OWN, Trait.EVERY_MODEL),\n",
+            MenuGuard.SPEC to listOf("GENERAL", "DEVELOPER", "SOURCE", "BLUETOOTH").joinToString("") { "{$it, new Object[][]{{FeatureId.GEN_A}}}\n" } + "{NETWORK, new Object[][]{{FeatureId.NET_OWN}}}\n",
             "vendors/v/lines/near/near.menu.json" to """{"include": "${MenuGuard.BASE}", "features": {"net.own": {}}}""", "vendors/v/hal/one/src/H.java" to "import org.lumen.menu.FeatureId;\n$java",
             "devices/n1/menu.json" to """{"include": "vendors/v/lines/near/near.menu.json", "features": {"pic.b": {"n": 1}}}""", "devices/n2/menu.json" to """{"include": "vendors/v/lines/near/near.menu.json"}""",
         ) + change).toList().toTypedArray()).let { MenuGuard(it, ModelFolders(it)).problems() }

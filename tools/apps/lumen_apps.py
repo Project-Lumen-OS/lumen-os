@@ -211,13 +211,3 @@ def read_text(path):
         return m.text(path)
     with open(path, encoding="utf-8") as f:
         return f.read()
-
-
-def adapter_source(root, adapter):
-    """The source file of the adapter that a menu names. The menu has the place that it had when the menu last changed: the
-    adapters of apps/LumenProjector/vendor/<vendor>/<family> are in vendors/<vendor>/hal/<family> now."""
-    old = "apps/LumenProjector/vendor/"
-    if not os.path.exists(os.path.join(root, adapter)) and adapter.startswith(old) and "/" in adapter[len(old):]:
-        v, rest = adapter[len(old):].split("/", 1)
-        return "vendors/%s/hal/%s" % (v, rest)
-    return adapter

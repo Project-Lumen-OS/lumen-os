@@ -26,7 +26,7 @@ public final class InputCopyTest {
         else { fail++; System.out.println("FAIL " + what); }
     }
 
-    static final String PROFILE = "{\"schema\": 1, \"device\": \"test\", \"model\": \"T0001\", \"adapter\": \"test\", \"features\": {"
+    static final String PROFILE = "{\"schema\": 1, \"device\": \"test\", \"model\": \"T0001\", \"features\": {"
             + "\"picture.mode\": {\"options\": [\"movie\", \"game\", \"ai\"]},"
             + "\"picture.pq\": {\"items\": [\"brightness\", \"contrast\"], \"min\": 0, \"max\": 100},"
             + "\"picture.memc\": {\"options\": [\"off\", \"low\", \"high\"]},"
@@ -320,7 +320,7 @@ public final class InputCopyTest {
         ok("no input: FAILED, nothing stored", last.outcome == InputCopy.Outcome.FAILED && m.text.isEmpty() && d.writes.isEmpty());
 
         // 9. a profile without the level rows copies only its own rows
-        MenuProfile small = MenuProfile.parse("{\"schema\": 1, \"device\": \"t2\", \"model\": \"T0002\", \"adapter\": \"test\", \"features\": {"
+        MenuProfile small = MenuProfile.parse("{\"schema\": 1, \"device\": \"t2\", \"model\": \"T0002\", \"features\": {"
                 + "\"picture.mode\": {\"options\": [\"movie\"]}, \"picture.pq\": {\"items\": [\"brightness\"], \"min\": 0, \"max\": 100},"
                 + "\"picture.inputs\": {}, \"picture.inputs.copy\": {}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}");
         ok("small profile reads", small.ok());

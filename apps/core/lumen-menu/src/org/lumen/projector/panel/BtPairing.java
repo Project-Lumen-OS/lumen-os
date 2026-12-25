@@ -13,6 +13,7 @@ import org.lumen.menu.BtPairStep;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
+import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.Theme;
 
@@ -26,23 +27,18 @@ import java.nio.charset.StandardCharsets;
  * stops the broadcast only for a request the menu shows. Only the Bluetooth stack may send it (BLUETOOTH_PRIVILEGED).
  * The page: the stock title "«name» requests Bluetooth pairing", the code where there is one, Pair and Cancel (stock
  * newsettings BluInputPairDialog texts); BACK, HOME or the panel closing before Pair cancel the bond process, as the
- * base's prompt does when it is left.
+ * base's prompt does when it is left. One listener for the life of the process: a menu that is built again takes the place
+ * of the one before it.
  */
 final class BtPairing {
     private static final String TAG = "LumenBtPair";
     /** Right after lumen-remote's RemotePairing (IntentFilter.SYSTEM_HIGH_PRIORITY), before TvSettings (0). */
     static final int PRIORITY = IntentFilter.SYSTEM_HIGH_PRIORITY - 1;
 
-    /** The menu's part. */
-    interface Host {
-        /** the menu panel itself is on screen with its pages (not the brightness bar) */
-        boolean menuShown();
-
-        /** another panel of ours is on screen (game menu, power menu, brightness bar) */
-        boolean otherPanelShown();
-
-        /** closes whatever panel of ours is shown */
-        void closePanels();
+    /** The menu that shows the request. */
+    interface Menu {
+        /** it is on screen with its pages (not the brightness bar) */
+        boolean shown();
 
         void push(Page p);
 
@@ -50,18 +46,31 @@ final class BtPairing {
         void back(Page p);
     }
 
+    private static BtPairing sOne;
+
     private final Context app;
-    private final Host host;
+    private PanelHost windows;
+    private Menu menu;
     private BtPairStep.Pending pending;
     private Page page;
 
-    BtPairing(Context c, Host host) {
-        this.app = c.getApplicationContext();
-        this.host = host;
+    private BtPairing(Context app) { this.app = app; }
+
+    /** {@code menu} answers from now on, {@code windows} holds the other panels of ours (game menu, power menu, brightness bar). */
+    static void answer(Context c, PanelHost windows, Menu menu) {
+        Context app = c.getApplicationContext();
+        if (sOne == null || sOne.app != app) {
+            sOne = new BtPairing(app);
+            sOne.listen();
+        }
+        sOne.windows = windows;
+        sOne.menu = menu;
     }
 
-    /** Starts listening (once, for the life of the menu). */
-    void listen() {
+    /** {@code menu} is built no more; the panels of ours still give way to Android's prompt. */
+    static void gone(Menu menu) { if (sOne != null && sOne.menu == menu) sOne.menu = null; }
+
+    private void listen() {
         try {
             IntentFilter f = new IntentFilter(BluetoothDevice.ACTION_PAIRING_REQUEST);
             f.setPriority(PRIORITY);
@@ -80,13 +89,14 @@ final class BtPairing {
                 int variant = i.getIntExtra(BluetoothDevice.EXTRA_PAIRING_VARIANT, BluetoothDevice.ERROR);
                 int key = i.getIntExtra(BluetoothDevice.EXTRA_PAIRING_KEY, BluetoothDevice.ERROR);
                 if (d == null) return;
-                BtPairStep.Way w = BtPairStep.way(host.menuShown(), host.otherPanelShown(), variant, key);
+                boolean here = menu != null && menu.shown();
+                BtPairStep.Way w = BtPairStep.way(here, !here && windows.current() != null, variant, key);
                 Log.i(TAG, "request " + d.getAddress() + " variant " + variant + ": " + w);
                 if (w == BtPairStep.Way.MENU) {
                     if (isOrderedBroadcast()) abortBroadcast();          // no prompt behind the menu
                     show(d, BtPairStep.plan(variant, key));
                 } else if (w == BtPairStep.Way.CLOSE_PANEL) {
-                    host.closePanels();                                  // Android's prompt in front, with the keys
+                    windows.dismissAll();                                // Android's prompt in front, with the keys
                 }
             } catch (RuntimeException e) {
                 Log.w(TAG, "request: " + e);
@@ -143,7 +153,7 @@ final class BtPairing {
         });
         pending = p;
         page = pg;
-        host.push(pg);
+        menu.push(pg);
     }
 
     /** Closes the page of {@code p} when it is the page shown. */
@@ -152,7 +162,7 @@ final class BtPairing {
         Page pg = page;
         pending = null;
         page = null;
-        host.back(pg);
+        if (menu != null) menu.back(pg);
     }
 
     /** The stack calls of one device (system APIs; BLUETOOTH_PRIVILEGED for the confirmation and the cancel). */

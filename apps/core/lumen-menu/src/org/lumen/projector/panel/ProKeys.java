@@ -73,6 +73,9 @@ final class ProKeys {
         /** Reads the page's values again, as when it shows (its rows then call {@link Page#valuesShown}). */
         void read(Page page);
 
+        /** Runs {@code then} once the menu's values are those of now. */
+        void fresh(Runnable then);
+
         /** True (its stock note shown) when the whole page is closed now (the AI picture mode). */
         boolean refused();
 
@@ -163,7 +166,8 @@ final class ProKeys {
             return;
         }
         if (it.kind == Kind.OPEN) {
-            if (!menu.refused()) menu.openOn(it.row);
+            final View row = it.row;
+            menu.fresh(() -> { if (!menu.refused()) menu.openOn(row); });
             return;
         }
         final Item item = it;

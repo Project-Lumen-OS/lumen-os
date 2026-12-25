@@ -1,6 +1,5 @@
 {
   "include": "devices/_menu/base.menu.json",
-  "adapter": "apps/LumenProjector/vendor/xgimi/mt9681-aidl/src/org/lumen/x50/projector/Mt9681Features.java",
   "features": {
     "picture.memc": {"options": ["off", "low", "medium", "high", "original"], "ordered": true},
     "hdmi.edid": {"options": ["hdmi_1_4", "hdmi_2_0"], "ordered": true},

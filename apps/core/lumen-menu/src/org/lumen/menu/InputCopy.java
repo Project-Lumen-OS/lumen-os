@@ -5,6 +5,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -152,8 +153,8 @@ public final class InputCopy {
 
     // ================================================================== what the menu shows
 
-    /** Same settings on all inputs is on. */
-    public boolean same() { return stored().same; }
+    /** Same settings on all inputs is on (any thread). */
+    public boolean same() { return shown().same; }
 
     /** A copy or the switch is stored: only then does anything read the device ({@link #check}). */
     public boolean active() {
@@ -161,11 +162,10 @@ public final class InputCopy {
         return s.same || !s.entries.isEmpty();
     }
 
-    /** A copy of the picture mode and signal type of {@code now} can be undone. */
+    /** A copy of the picture mode and signal type of {@code now} can be undone (any thread). */
     public boolean canUndo(MenuState now) {
         String k = key(now);
-        Entry e = k == null ? null : stored().entries.get(k);
-        return e != null && e.undo > 0;
+        return k != null && shown().undo.contains(k);
     }
 
     /** Copy into Game is offered: the mode and signal type on screen were read and the mode is not the game picture. */
@@ -199,6 +199,9 @@ public final class InputCopy {
      */
     public void copyToGame(Consumer<Done> done) { serial(() -> doGame(done)); }
 
+    /** A write of {@code f} changes a value that the inputs share. */
+    public static boolean shares(FeatureId f) { return f != null && (indexOf(VALUES, f) >= 0 || RESETS.contains(f) || levelGroup(f) >= 0); }
+
     /** Undo the last copy of the mode and signal type on screen; Same settings on all inputs goes off with it. */
     public void undo(Consumer<Done> done) { serial(() -> doUndo(done)); }
 
@@ -218,10 +221,9 @@ public final class InputCopy {
      * every value of the row's mode and signal type that changed is shared with the other inputs.
      */
     public void afterWrite(FeatureId f, MenuState after) {
-        if (!stored().same || after == null || f == null) return;
-        boolean single = indexOf(VALUES, f) >= 0, reset = RESETS.contains(f);
+        if (!stored().same || after == null || !shares(f)) return;
+        boolean reset = RESETS.contains(f);
         int group = levelGroup(f);
-        if (!single && !reset && group < 0) return;
         serial(() -> source.read(input -> {
             Here h = here(input, after);
             if (h == null || lockOf(after) != null) { finish(); return; }
@@ -557,7 +559,29 @@ public final class InputCopy {
         return stored;
     }
 
-    private void save() { store.save(stored().text()); }
+    private void save() {
+        shown = new Shown(stored());
+        store.save(stored().text());
+    }
+
+    /** What the menu shows of the stored copies. It is read on another thread than the one that changes them. */
+    private static final class Shown {
+        final boolean same;
+        final Set<String> undo = new HashSet<>();
+
+        Shown(Stored s) {
+            same = s.same;
+            for (Map.Entry<String, Entry> e : s.entries.entrySet()) if (e.getValue().undo > 0) undo.add(e.getKey());
+        }
+    }
+
+    private volatile Shown shown;
+
+    private Shown shown() {
+        Shown s = shown;
+        if (s == null) shown = s = new Shown(Stored.parse(store.load()));
+        return s;
+    }
 
     /** The input, its state and key. */
     private static final class Here {

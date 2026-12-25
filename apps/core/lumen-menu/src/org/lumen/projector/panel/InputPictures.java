@@ -8,60 +8,54 @@ import android.util.Log;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import org.lumen.menu.FeatureId;
-import org.lumen.menu.HdrFormat;
 import org.lumen.menu.InputCopy;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
-import org.lumen.projector.R;
+import org.lumen.menu.ProjectorFeatures.Confirm;
+import org.lumen.menu.ProjectorFeatures.Note;
+import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.menu.ValueSource;
 
 /**
- * The page "Picture on every input" of the picture settings (rule 2.0: an option, off = stock): Same settings
- * on all inputs, Copy to all inputs, Undo copy and, where the profile has it, Copy into Game, over {@link InputCopy}
- * (plain Java, the device adapter's own
- * setters). The copies live in the app's preferences; nothing stored and the switch off = stock, nothing is read.
- * The menu asks before each copy and before an undo; the vendor's input, signal and picture mode events let the input
- * on screen take what it still has to take ({@link #check}, ProjectorMenu.onTvEvent).
+ * The page "Picture on every input" of the picture settings (an option, off = stock): Same settings on all inputs, Copy to all
+ * inputs, Undo copy and, where the profile has it, Copy into Game, over {@link InputCopy} (plain Java, the device adapter's own
+ * setters). The copies live in the app's preferences; nothing stored and the switch off = stock, nothing is read. Each copy and
+ * the undo have a question. Whoever writes a picture value, the switch shares it; the vendor's input, signal and picture mode
+ * events let the input on screen take what it still has to take.
  */
-final class InputPictures {
+final class InputPictures implements ValueSource {
     private static final String TAG = "LumenInputs";
     static final String PREFS = "lumen_input_pictures";
     static final String KEY = "copies";
     private static final String ON = "on", OFF = "off";
 
-    /** The rows of the page, all the menu's own (MenuSpec.MODULE_SCREENS and MODULE_SETTINGS). */
     static final Set<FeatureId> ROWS = Collections.unmodifiableSet(EnumSet.of(FeatureId.PICTURE_INPUTS_SAME,
             FeatureId.PICTURE_INPUTS_COPY, FeatureId.PICTURE_INPUTS_UNDO, FeatureId.PICTURE_INPUTS_GAME));
 
-    interface Host {
-        void confirm(CharSequence title, CharSequence msg, CharSequence ok, Runnable onOk);
-        void toast(int res);
-        /** A stock note (the picture page closed in an AI or Performance mode) for the row {@code f}. */
-        void note(ProjectorFeatures.Note n, FeatureId f);
-        void refresh();
-        MenuState state();
-        /** The label of a picture mode token as the mode list shows it. */
-        CharSequence modeLabel(String token);
-        CharSequence formatLabel(HdrFormat f);
-        CharSequence text(int res, Object... args);
-    }
-
-    private final Host host;
+    private final ProjectorFeatures dev;
     private final InputCopy copy;
+    private final ValueText text;
+    /** The model's profile has the page (base.menu.json: every model). */
+    private final boolean on;
+    private Runnable reread = () -> { };
 
-    InputPictures(Context app, ProjectorFeatures dev, MenuProfile profile, Host host) {
-        this.host = host;
+    InputPictures(Context app, ProjectorFeatures dev, MenuProfile profile) {
+        this.dev = dev;
         this.copy = new InputCopy(dev, profile, store(app));
+        this.text = new ValueText(app, profile);
+        this.on = profile.has(FeatureId.PICTURE_INPUTS_COPY);
     }
 
-    /** The model's profile has the page (base.menu.json: every model). */
-    static boolean on(MenuProfile p) { return p.has(FeatureId.PICTURE_INPUTS_COPY); }
+    /** What reads the values again after an input took its copies by itself. */
+    void reread(Runnable r) { reread = r; }
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
-    static InputCopy.Store store(Context c) {
+    private static InputCopy.Store store(Context c) {
         return new InputCopy.Store() {
             @Override public String load() {
                 try {
@@ -80,56 +74,66 @@ final class InputPictures {
     }
 
     /** A copy or the switch is stored (cheap, no device): only then do the vendor events lead to a read. */
-    static boolean stored(Context c) {
-        try {
-            String t = prefs(c).getString(KEY, "");
-            return t != null && !t.isEmpty();
-        } catch (RuntimeException e) {
-            return false;
-        }
-    }
+    static boolean stored(Context c) { return !store(c).load().isEmpty(); }
 
-    /** {@code st} with the switch's value and Undo copy shown only while the mode and signal type on screen have one. */
-    MenuState merge(MenuState st) {
-        if (st == null) return null;
-        MenuState.Builder b = MenuState.builder();
+    @Override public Set<FeatureId> features() { return ROWS; }
+
+    /** The switch, and Undo copy shown only while the mode and signal type on screen have one. */
+    @Override public void read(MenuState now, MenuState.Builder b) {
+        if (!on) return;
         b.put(FeatureId.PICTURE_INPUTS_SAME, copy.same() ? ON : OFF);
-        if (!copy.canUndo(st)) b.hide(FeatureId.PICTURE_INPUTS_UNDO);
-        if (!copy.canGame(st)) b.hide(FeatureId.PICTURE_INPUTS_GAME);   // the game picture on screen
-        return st.with(b.build());
+        b.hideIf(FeatureId.PICTURE_INPUTS_UNDO, !copy.canUndo(now));
+        b.hideIf(FeatureId.PICTURE_INPUTS_GAME, !copy.canGame(now));   // the game picture on screen
     }
 
-    /** A press on Copy to all inputs, Undo copy or Copy into Game. */
-    void action(FeatureId f) {
-        CharSequence[] what = what();
-        if (what == null) { host.toast(R.string.lumen_m_toast_not_ready); host.refresh(); return; }
-        if (f == FeatureId.PICTURE_INPUTS_COPY) {
-            host.confirm(host.text(R.string.lumen_m_inputs_copy), host.text(R.string.lumen_m_inputs_copy_ask, what[0], what[1]),
-                    host.text(R.string.lumen_m_inputs_copy), () -> copy.copy(d -> done(f, d, R.string.lumen_m_inputs_copied)));
-        } else if (f == FeatureId.PICTURE_INPUTS_UNDO) {
-            host.confirm(host.text(R.string.lumen_m_inputs_undo), host.text(R.string.lumen_m_inputs_undo_ask, what[0], what[1]),
-                    host.text(R.string.lumen_m_inputs_undo), () -> copy.undo(d -> done(f, d, R.string.lumen_m_inputs_undone)));
-        } else if (f == FeatureId.PICTURE_INPUTS_GAME) {
-            host.confirm(host.text(R.string.lumen_m_inputs_game), host.text(R.string.lumen_m_inputs_game_ask, what[0], what[1]),
-                    host.text(R.string.lumen_m_inputs_game),
-                    () -> copy.copyToGame(d -> done(f, d, R.string.lumen_m_inputs_game_done)));
+    /** Without a picture mode and a signal type there is nothing to name in the question and nothing to copy. */
+    @Override public Note blocked(FeatureId f, String value, MenuState now) {
+        return OFF.equals(value) || copy.key(now) != null ? null : Note.toast("lumen_m_toast_not_ready");
+    }
+
+    /** On asks first, it copies at once; off is stock again at once. */
+    @Override public Confirm confirm(FeatureId f, String value, MenuState now) {
+        if (OFF.equals(value)) return null;
+        Object[] what = {text.now(FeatureId.PICTURE_MODE, now), text.format(now)};
+        switch (f) {
+            case PICTURE_INPUTS_COPY: return new Confirm("lumen_m_inputs_copy", "lumen_m_inputs_copy_ask", "lumen_m_inputs_copy", false, what);
+            case PICTURE_INPUTS_UNDO: return new Confirm("lumen_m_inputs_undo", "lumen_m_inputs_undo_ask", "lumen_m_inputs_undo", false, what);
+            case PICTURE_INPUTS_GAME: return new Confirm("lumen_m_inputs_game", "lumen_m_inputs_game_ask", "lumen_m_inputs_game", false, what);
+            // the question takes the page title: the switch title is too long for the question header in ru, de, pl
+            default: return new Confirm("lumen_m_inputs", "lumen_m_inputs_same_ask", "lumen_turn_on", false, what);
         }
     }
 
-    /** The switch: on asks first (it copies at once), off is stock again at once. */
-    void setSame(boolean on) {
-        if (!on) { copy.setSame(false, d -> host.refresh()); return; }
-        CharSequence[] what = what();
-        if (what == null) { host.toast(R.string.lumen_m_toast_not_ready); host.refresh(); return; }
-        // the question takes the page title: the switch title is too long for the question header in ru, de, pl
-        host.confirm(host.text(R.string.lumen_m_inputs), host.text(R.string.lumen_m_inputs_same_ask, what[0], what[1]),
-                host.text(R.string.lumen_turn_on),
-                () -> copy.setSame(true, d -> done(FeatureId.PICTURE_INPUTS_SAME, d, R.string.lumen_m_inputs_copied)));
-        host.refresh();                                       // the row shows off until the copy is done
+    @Override public void set(FeatureId f, String value, Consumer<Result> cb) {
+        boolean same = ON.equals(value);
+        copy.setSame(same, d -> cb.accept(result(f, d, same ? "lumen_m_inputs_copied" : null)));
     }
 
-    /** A write the user made in the menu (its read-back): with the switch on, the change goes to every input. */
-    void afterWrite(FeatureId f, MenuState after) {
+    @Override public void run(FeatureId f, Consumer<Result> cb) {
+        if (f == FeatureId.PICTURE_INPUTS_COPY) copy.copy(d -> cb.accept(result(f, d, "lumen_m_inputs_copied")));
+        else if (f == FeatureId.PICTURE_INPUTS_UNDO) copy.undo(d -> cb.accept(result(f, d, "lumen_m_inputs_undone")));
+        else copy.copyToGame(d -> cb.accept(result(f, d, "lumen_m_inputs_game_done")));
+    }
+
+    private static Result result(FeatureId f, InputCopy.Done d, String done) {
+        Log.i(TAG, f.id + ": " + d);
+        switch (d.outcome) {
+            case LOCKED: return Result.refusedWith(d.note, null);
+            case FAILED: return Result.failed(null);
+            case DONE: return Result.done(null, done == null ? null : Note.toast(done));
+            default: return Result.done(null);
+        }
+    }
+
+    /** With the switch on, a change goes to every input; a new picture mode takes this input's copies. */
+    @Override public void wrote(FeatureId f, String value, MenuState after) {
+        if (!on) return;
+        if (f == FeatureId.PICTURE_MODE) moved();
+        else if (after != null) share(f, after);
+        else if (copy.same() && InputCopy.shares(f)) dev.read(st -> share(f, st));
+    }
+
+    private void share(FeatureId f, MenuState after) {
         try {
             copy.afterWrite(f, after);
         } catch (RuntimeException e) {
@@ -137,33 +141,17 @@ final class InputPictures {
         }
     }
 
-    /** The input on screen takes its copies now (a vendor event, the menu opened, a picture mode changed). */
-    void check() {
+    /** The input on screen takes its copies now (nothing stored: no read). */
+    @Override public void moved() {
+        if (!on || !dev.ready()) return;
         try {
             copy.check(d -> {
-                if (d.written > 0) Log.i(TAG, "input took " + d);
-                if (d.written > 0) host.refresh();
+                if (d.written == 0) return;
+                Log.i(TAG, "input took " + d);
+                reread.run();
             });
         } catch (RuntimeException e) {
             Log.w(TAG, "check: " + e);
         }
-    }
-
-    private void done(FeatureId f, InputCopy.Done d, int doneText) {
-        Log.i(TAG, f.id + ": " + d);
-        switch (d.outcome) {
-            case DONE: host.toast(doneText); break;
-            case LOCKED: host.note(d.note, f); break;
-            case FAILED: host.toast(R.string.lumen_m_toast_failed); break;
-            default: break;
-        }
-        host.refresh();
-    }
-
-    /** The picture mode and signal type on screen as the question names them, null while not read. */
-    private CharSequence[] what() {
-        MenuState st = host.state();
-        if (copy.key(st) == null) return null;
-        return new CharSequence[]{host.modeLabel(st.get(FeatureId.PICTURE_MODE)), host.formatLabel(st.format())};
     }
 }

@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import android.content.Context;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Consumer;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.HdrFormat;
+import org.lumen.menu.MenuState;
+import org.lumen.menu.ProjectorFeatures;
+
+/** A projector that takes every value at once and answers with what it holds. */
+class TestProjector implements ProjectorFeatures {
+    final Map<FeatureId, String> holds = new TreeMap<>();
+    final List<String> sent = new ArrayList<>();
+    final Set<FeatureId> implemented = EnumSet.noneOf(FeatureId.class);
+    HdrFormat format = HdrFormat.SDR;
+    boolean ready = true;
+    int reads, input = 1;
+    Note refusal, sectionRefusal;
+
+    TestProjector(FeatureId... f) { for (FeatureId x : f) implemented.add(x); }
+
+    MenuState state() {
+        MenuState.Builder b = MenuState.builder().hdr(format);
+        holds.forEach(b::put);
+        return b.build();
+    }
+
+    @Override public Set<FeatureId> implemented() { return implemented; }
+    @Override public boolean ready() { return ready; }
+    @Override public void read(Consumer<MenuState> cb) { reads++; cb.accept(state()); }
+    @Override public void readInput(Consumer<Integer> cb) { cb.accept(input); }
+    @Override public Note blocked(FeatureId f, String value, MenuState now) { return refusal; }
+    @Override public Note blockedPage(String section, MenuState now) { return sectionRefusal; }
+    @Override public void set(FeatureId f, String value, Consumer<Result> cb) {
+        sent.add(f + "=" + value);
+        holds.put(f, value);
+        cb.accept(Result.done(state()));
+    }
+    @Override public void run(FeatureId action, Consumer<Result> cb) { sent.add(action.id); cb.accept(Result.done(state())); }
+    @Override public boolean open(FeatureId screen, Runnable back) { sent.add("open " + screen); return true; }
+
+    /** Makes {@code features}, the inside of the object, the profile of the app. */
+    static void profile(Context app, String features) throws Exception {
+        String profile = "{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {" + features
+                + "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";
+        File assets = File.createTempFile("profile", ".zip", app.getCacheDir());     // the last one added is the one read
+        try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(assets))) {
+            z.putNextEntry(new ZipEntry("assets/" + MenuController.PROFILE_ASSET));
+            z.write(profile.getBytes(StandardCharsets.UTF_8));
+            z.closeEntry();
+        }
+        if (app.getAssets().addAssetPath(assets.getPath()) == 0) throw new AssertionError("no profile");
+        if (!MenuController.profile(app).ok()) throw new AssertionError(MenuController.profile(app).problems().toString());
+    }
+}

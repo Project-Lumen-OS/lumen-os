@@ -59,7 +59,7 @@ import static org.lumen.x50.projector.X50MenuTokens.*;
  *   paused, 24 heartbeat every 5 s, both undone when the page goes), read again every 500 ms as the stock dialog.
  * - Strong effect (Harman Kardon / DTS Virtual:X) and volume balance: the stock sound page calls (SoundHal, SoundSequences),
  *   on every X50 family model (the node is on each tree). The key sounds, colour vision and the focus picture are
- *   the shared menu's own rows (MenuSpec.MODULE_SETTINGS, MODULE_INFO). The temperature row reads
+ *   the shared menu's own rows ({@link FeatureId#own}). The temperature row reads
  *   TemperatureManager 6 (read only, the stock About page row) on every X50 family tree.
  * - Sleep timer and remote pairing send no vendor call: pages of the shared menu (lumen-menu SleepTimerPage, RemotePairing of apps/core/lumen-remote).
  * - Eye protection: only the stock user-row calls (DisplayManager 61 + persist.sys.humandetect.enable, 126; reads 62,

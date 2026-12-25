@@ -62,7 +62,7 @@ public final class LockedRowTest {
             @Override public boolean open(FeatureId screen, Runnable back) { return false; }
         }, FeatureId.PQ_BRIGHTNESS, read));
         // the light rows: the iris rule adds to the device's own lock, never replaces it
-        MenuProfile iris = MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"adapter\": \"a\", \"features\": "
+        MenuProfile iris = MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": "
                 + "{\"lamp\": {\"min\": 1, \"max\": 10}, \"picture.iris\": {\"options\": [\"dynamic\", \"f2\"]}}, "
                 + "\"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}");
         MenuState f2 = MenuState.builder().put(FeatureId.PICTURE_IRIS, "f2").number(FeatureId.LAMP, 7).build();

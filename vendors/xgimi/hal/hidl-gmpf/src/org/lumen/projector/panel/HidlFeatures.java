@@ -12,6 +12,7 @@ import org.lumen.menu.HdrFormat;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.ValueSource;
 import org.lumen.menu.Signal;
 import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.Hal;
@@ -98,10 +99,11 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
 
     @Override public Set<FeatureId> implemented() { return implemented; }
 
+    @Override public List<ValueSource> sources() { return Collections.singletonList(rows); }
+
     @Override public boolean ready() { return Hal.isReady(); }
 
     @Override public boolean available(FeatureId f) {
-        if (SettingsRows.mine(f)) return rows.available(f);
         switch (f) {
             case BOOST: return org.lumen.projector.Family.boostStep();
             case SETTINGS_LAUNCHER: return org.lumen.projector.home.LauncherSwitcher.choiceAvailable(app);
@@ -118,7 +120,7 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
     // ================================================================== read
 
     @Override public void read(Consumer<MenuState> cb) {
-        Hal.query(this::readNow, in -> rows.read(stateOf(in), cb));
+        Hal.query(this::readNow, in -> cb.accept(stateOf(in)));
     }
 
     /** The signal format alone (620): the picture page names it and the picture modes follow it while the menu is open. */
@@ -161,7 +163,7 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
         if (ok) AiSoundEngine.noteMode(in.soundEffect, "panel read-back");
         MenuState.Builder b = MenuState.builder();
         OutputRows.put(b, SoundOutput.state());
-        return rows.with(HidlMenuRules.state(in, this::text).with(b.build()));
+        return HidlMenuRules.state(in, this::text).with(b.build());
     }
 
     String text(String name, Object... args) {
@@ -307,7 +309,6 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
     @Override public void setConfirmed(FeatureId f, String v, Consumer<Result> cb) { set(f, v, true, cb); }
 
     private void set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
-        if (rows.set(f, v, this, cb)) return;
         for (Z9xRows s : sections) if (s.set(f, v, confirmed, cb)) return;
         Log.w(TAG, "set " + f + "=" + v + ": not a Z9X feature or token");
         cb.accept(Result.failed(null));
@@ -333,7 +334,7 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
                     Ui.wakeFromDream(app);
                     return ScreenReturnActivity.androidSettings(app, back);
                 default:
-                    return rows.open(s);
+                    return false;
             }
         } catch (RuntimeException e) {
             Log.w(TAG, "open " + s + ": " + e);

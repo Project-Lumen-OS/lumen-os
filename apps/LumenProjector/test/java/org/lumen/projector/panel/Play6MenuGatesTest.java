@@ -95,7 +95,7 @@ public final class Play6MenuGatesTest {
     @Test
     void everyOptionOfTheMenuHasAValue() {
         for (FeatureId f : p.features()) {
-            if (f.kind != FeatureKind.CHOICE || org.lumen.menu.MenuSpec.module(f)) continue;   // module settings: the menu writes them
+            if (f.kind != FeatureKind.CHOICE || f.own()) continue;   // module settings: the menu writes them
             List<String> opts = p.options(f);
             check(!opts.isEmpty(), f + ": options");
             for (String o : opts) check(writable(f, o), f + ": the adapter has no wire for option " + o);
@@ -145,7 +145,7 @@ public final class Play6MenuGatesTest {
             }
         }
         for (FeatureId f : p.features()) {
-            if (!MenuSpec.module(f)) check(on.contains(f), f + ": in the profile, not implemented");
+            if (!f.own()) check(on.contains(f), f + ": in the profile, not implemented");
         }
         Set<String> pend = new LinkedHashSet<>();
         for (String x : p.pending()) pend.add(x.contains(":") ? x.substring(0, x.indexOf(':')) : x);

@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -27,7 +29,7 @@ public enum FeatureId {
     KEYSTONE_ROTATION("keystone.rotation", FeatureKind.SCREEN),
     /**
      * Wall colour adaptation (stock wall_color_calibration, 2026-11-19): the card of apps/core/lumen-wallcolor on
-     * every model whose stock has it. A module screen ({@link MenuSpec#MODULE_SCREENS}): the menu opens it itself, the
+     * every model whose stock has it. A module screen ({@link Trait#OWN_SCREEN}): the menu opens it itself, the
      * device's part is its WallColorHal and devices/&lt;c&gt;/wallcolor.conf
      */
     KEYSTONE_WALL_COLOR("keystone.wall_color", FeatureKind.SCREEN, Trait.OWN_SCREEN),
@@ -249,30 +251,30 @@ public enum FeatureId {
     SETTINGS_LICENCES("settings.licences", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.WINDOW),
     /**
      * "Send a problem report": the shared report screen of apps/core/lumen-report, the same on every projector. A
-     * module screen ({@link MenuSpec#MODULE_SCREENS}): the menu opens it itself, the device adapter has no part in it
+     * module screen ({@link Trait#OWN_SCREEN}): the menu opens it itself, the device adapter has no part in it
      */
     SETTINGS_REPORT("settings.report", FeatureKind.SCREEN, Trait.OWN_SCREEN),
     /**
      * the signal panel of apps/core/lumen-signal (2026-11-18, variant A): a round button on the card's top row
-     * and a General row; each press goes card, full panel, hidden. A module screen ({@link MenuSpec#MODULE_SCREENS}):
+     * and a General row; each press goes card, full panel, hidden. A module screen ({@link Trait#OWN_SCREEN}):
      * the menu opens it itself, the device's part is its SignalReader and devices/&lt;c&gt;/signal.tsv
      */
     SIGNAL_PANEL("signal.panel", FeatureKind.SCREEN, Trait.OWN_SCREEN),
     /**
      * "Keep the signal card on screen" (2026-11-18, for people who film the screen): the small card stays over
      * every HDMI input until the option goes off or the panel's key closes it. Off by default. A module setting
-     * ({@link MenuSpec#MODULE_SETTINGS}): lumen-signal stores it, no device adapter
+     * ({@link Trait#OWN}): lumen-signal stores it, no device adapter
      */
     SIGNAL_PIN("signal.pin", FeatureKind.TOGGLE, Trait.OWN),
     /**
      * How often the visible panel reads the HDMI receiver: normal (a change and every 5 s, the default) or fast (every
      * second, rare frame stutter possible). Only where the model reads the receiver (lumen-signal HDMI_FORMAT, Z9X). A
-     * module setting ({@link MenuSpec#MODULE_SETTINGS})
+     * module setting ({@link Trait#OWN})
      */
     SIGNAL_REFRESH("signal.refresh", FeatureKind.CHOICE, Trait.OWN),
     /**
      * The sensor card of apps/core/lumen-sensors (2026-11-19: the old LumenSensors app as an overlay): a row of
-     * the For developers page of All settings; each press goes card, full sheet, hidden. A module screen ({@link MenuSpec#MODULE_SCREENS})
+     * the For developers page of All settings; each press goes card, full sheet, hidden. A module screen ({@link Trait#OWN_SCREEN})
      */
     SENSORS_PANEL("sensors.panel", FeatureKind.SCREEN, Trait.OWN_SCREEN),
     /**
@@ -306,7 +308,7 @@ public enum FeatureId {
     /**
      * The sound volume (the music stream, the level the remote's volume keys move): an item the quick menu editor
      * offers on every model (2026-11-18), never in the default menu. A module setting of every model
-     * ({@link MenuSpec#EVERY_MODEL}): no profile names it, no device adapter
+     * ({@link Trait#EVERY_MODEL}): no profile names it, no device adapter
      */
     SOUND_VOLUME("sound.volume", FeatureKind.SLIDER, Trait.OWN, Trait.EVERY_MODEL),
     /**
@@ -631,6 +633,13 @@ public enum FeatureId {
     }
 
     public boolean is(Trait t) { return traits.contains(t); }
+
+    /** The ids with this trait, in the order of this list. */
+    public static List<FeatureId> with(Trait t) {
+        List<FeatureId> out = new ArrayList<>();
+        for (FeatureId f : values()) if (f.is(t)) out.add(f);
+        return out;
+    }
 
     /** The app or the menu handles it itself, the device adapter has no part in it. */
     public boolean own() { return is(Trait.OWN) || is(Trait.OWN_SCREEN); }

@@ -167,17 +167,14 @@ public final class Family {
     }
 
     /** panel.ProjectorMenu: no page of its own beyond the shared menu's. */
-    public static org.lumen.projector.panel.NoFamilyPages menuPages(Context app, org.lumen.menu.ProjectorFeatures f) {
-        return new org.lumen.projector.panel.NoFamilyPages();
+    public static org.lumen.projector.panel.MenuController.Pages menuPages(Context app, org.lumen.menu.ProjectorFeatures f) {
+        return null;
     }
 
     /** panel.ProjectorMenu: the menu's windows in the menu's own overlay host. */
     public static org.lumen.projector.ui.PanelHost menuHost(Context app) {
         return null;
     }
-
-    /** panel.ProjectorMenu: no owner rebuilds the menu on a locale change here, the first use in the new locale does. */
-    public static final boolean MENU_LOCALE_REBUILD = true;
 
     /** panel.ProjectorMenu: no game menu on this family (null of the io type the menu asks for, a package type of the
      *  menu module). */

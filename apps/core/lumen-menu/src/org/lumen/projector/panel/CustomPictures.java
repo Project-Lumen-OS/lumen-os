@@ -16,10 +16,16 @@ import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.NameCheck;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.ProjectorFeatures.Confirm;
+import org.lumen.menu.ProjectorFeatures.Note;
+import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
+import org.lumen.menu.ValueSource;
 import org.lumen.projector.R;
 import org.lumen.ui.TvFocus;
 
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -30,31 +36,25 @@ import java.util.function.Consumer;
  * that entry asks for a name, makes the mode from the one in use and opens its picture settings. "Based on" and
  * "Delete" show only while a user mode is in use. The device adapter sends the vendor calls.
  */
-public final class CustomPictures {
+public final class CustomPictures implements ValueSource {
     private static final String TAG = "LumenCustomPicture";
 
-    interface Host {
-        boolean ready();
-        void run(FeatureId f, java.util.function.Consumer<ProjectorFeatures.Result> cb);
-        void confirm(CharSequence title, CharSequence msg, CharSequence ok, Runnable onOk);
-        void toast(int res);
-        /** The page of the picture settings of the mode in use (stock openImageMode4SettingInner). */
-        void openSettings();
-        /** Leaves the page on screen (stock: BACK after a delete). */
-        void back();
-        void refresh();
-        MenuState state();
-    }
+    private static final Set<FeatureId> ROWS = Collections.unmodifiableSet(EnumSet.of(FeatureId.PICTURE_CUSTOM_NEW,
+            FeatureId.PICTURE_CUSTOM_DELETE));
 
     private final Context app;
-    private final Host host;
+    private final ProjectorFeatures dev;
+    private final MenuProfile profile;
 
-    CustomPictures(Context app, Host host) {
+    CustomPictures(Context app, ProjectorFeatures dev, MenuProfile profile) {
         this.app = app;
-        this.host = host;
+        this.dev = dev;
+        this.profile = profile;
     }
 
-    static boolean on(MenuProfile p) { return p.has(FeatureId.PICTURE_CUSTOM_NEW); }
+    @Override public Set<FeatureId> features() { return ROWS; }
+
+    @Override public boolean available(FeatureId f) { return dev.implemented().contains(f) && dev.available(f); }
 
     /** The id the vendor gave the last new mode: its name goes into the stock list only after the adapter has answered. */
     private static volatile Integer made;
@@ -91,12 +91,11 @@ public final class CustomPictures {
     }
 
     /**
-     * {@code st} with the user modes as picture.mode options after the stock ones (their names as labels), and the
-     * user mode rows shown only while one of them is in use (stock isCustomizeImageMode).
+     * The user modes as picture.mode options after the stock ones (their names as labels), and the user mode rows shown
+     * only while one of them is in use (stock isCustomizeImageMode).
      */
-    static MenuState merge(Context c, MenuProfile p, MenuState st) {
-        if (st == null || !on(p)) return st;
-        return st.with(load(c).rows(p.options(FeatureId.PICTURE_MODE), st));
+    @Override public void read(MenuState now, MenuState.Builder b) {
+        if (profile.has(FeatureId.PICTURE_CUSTOM_NEW)) b.add(load(app).rows(profile.options(FeatureId.PICTURE_MODE), now));
     }
 
     /** Who waits for the name typed on the shared edit screen (one at a time, the screen is modal). */
@@ -140,49 +139,52 @@ public final class CustomPictures {
         };
     }
 
-    /** The mode list's "Custom" entry: the name, then the new mode, then its picture settings. */
-    void create() {
-        if (load(app).full()) { host.refresh(); return; }
-        namingList = load(app);
-        naming = this::make;
+    /** The mode list's "Custom" entry: asks for the name of a new mode; {@code then} gets it. */
+    static void askName(Context app, Consumer<String> then) {
+        CustomModes there = load(app);
+        if (there.full()) return;
+        namingList = there;
+        naming = then;
         if (!TextEditActivity.open(app, TextFields.PICTURE_MODE_NAME)) naming = null;
     }
 
-    private void make(String name) {
-        if (!host.ready()) { host.toast(R.string.lumen_m_toast_not_ready); return; }
-        host.run(FeatureId.PICTURE_CUSTOM_NEW, r -> {
+    /** A new mode called {@code name}, made from the one in use. */
+    @Override public void set(FeatureId f, String name, Consumer<Result> cb) {
+        if (f != FeatureId.PICTURE_CUSTOM_NEW) { cb.accept(Result.failed(null)); return; }
+        if (!dev.ready()) { cb.accept(Result.notReady()); return; }
+        dev.run(FeatureId.PICTURE_CUSTOM_NEW, r -> {
             Integer id = r == null || r.after == null ? null : CustomModes.value(r.after.get(FeatureId.PICTURE_MODE));
             // stock adds the name as soon as the vendor gave the id, before the mode is selected
             if (id != null && !save(app, load(app).plus(new CustomMode(name, id)))) Log.w(TAG, "name of " + id + " not stored");
             Log.i(TAG, "new mode " + name + " -> " + id + " " + (r == null ? null : r.kind));
-            if (r == null || r.kind != ResultKind.DONE || id == null) {
-                host.toast(R.string.lumen_m_toast_failed);
-                host.refresh();
-                return;
-            }
-            host.refresh();
-            host.openSettings();
+            cb.accept(r == null || r.kind != ResultKind.DONE || id == null ? Result.failed(null) : r);
         });
     }
 
-    /** "Delete" of the user mode in use: the stock question, the vendor delete, the name, then back. */
-    void delete() {
-        MenuState st = host.state();
-        CustomMode m = st == null ? null : load(app).of(st.get(FeatureId.PICTURE_MODE));
-        if (m == null) { host.refresh(); return; }
-        host.confirm(app.getString(R.string.lumen_m_custom_delete_ask), null, app.getString(R.string.lumen_m_custom_confirm),
-                () -> host.run(FeatureId.PICTURE_CUSTOM_DELETE, r -> {
-                    boolean done = r != null && r.kind == ResultKind.DONE;
-                    Log.i(TAG, "delete " + m + " " + (r == null ? null : r.kind));
-                    if (!done) {
-                        host.toast(R.string.lumen_m_toast_failed);
-                        host.refresh();
-                        return;
-                    }
-                    made = null;
-                    if (!save(app, load(app).minus(m.value))) host.toast(R.string.lumen_m_toast_failed);
-                    host.refresh();
-                    host.back();
-                }));
+    @Override public Note blocked(FeatureId f, String value, MenuState now) {
+        // a delete with no mode of the user in use: the rows only show what is there
+        return f == FeatureId.PICTURE_CUSTOM_DELETE && inUse(now) == null ? Note.text(null, false) : null;
+    }
+
+    @Override public Confirm confirm(FeatureId f, String value, MenuState now) {
+        return f == FeatureId.PICTURE_CUSTOM_DELETE ? new Confirm("lumen_m_custom_delete_ask", null, "lumen_m_custom_confirm") : null;
+    }
+
+    private CustomMode inUse(MenuState now) { return now == null ? null : load(app).of(now.get(FeatureId.PICTURE_MODE)); }
+
+    /** "Delete" of the user mode in use: the vendor's delete, then the name. */
+    @Override public void run(FeatureId f, Consumer<Result> cb) {
+        if (f != FeatureId.PICTURE_CUSTOM_DELETE) { cb.accept(Result.failed(null)); return; }
+        if (!dev.ready()) { cb.accept(Result.notReady()); return; }
+        dev.read(st -> {
+            CustomMode m = inUse(st);
+            if (m == null) { cb.accept(Result.failed(st)); return; }
+            dev.run(FeatureId.PICTURE_CUSTOM_DELETE, r -> {
+                Log.i(TAG, "delete " + m + " " + (r == null ? null : r.kind));
+                boolean gone = r != null && r.kind == ResultKind.DONE;
+                if (gone) made = null;
+                cb.accept(gone && save(app, load(app).minus(m.value)) ? r : Result.failed(null));
+            });
+        });
     }
 }

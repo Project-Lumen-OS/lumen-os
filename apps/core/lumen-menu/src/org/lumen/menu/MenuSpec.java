@@ -240,47 +240,6 @@ public final class MenuSpec {
     }
 
     /**
-     * Screens of shared modules that the menu opens itself (no adapter code, no per-device copy): a profile names
-     * them like any feature, so a model without the row has none, and the adapter does not implement them. Pair
-     * remote and Remote buttons (apps/core/lumen-remote) are two rows of General on every model (2026-11-24: the X50
-     * family had its own pairing page with Remote buttons inside it).
-     */
-    public static final Set<FeatureId> MODULE_SCREENS = Collections.unmodifiableSet(EnumSet.of(FeatureId.SETTINGS_REPORT,
-            FeatureId.SETTINGS_REMOTE, FeatureId.SETTINGS_REMOTE_KEYS,
-            FeatureId.SIGNAL_PANEL, FeatureId.SENSORS_PANEL, FeatureId.SETTINGS_SCREENSAVER_NOW,
-            FeatureId.KEYSTONE_WALL_COLOR, FeatureId.SETTINGS_PARENTAL, FeatureId.SETTINGS_CASTING, FeatureId.NETWORK_WIFI,
-            FeatureId.NETWORK_HOTSPOT_NAME,
-            FeatureId.NETWORK_HOTSPOT_PASSWORD, FeatureId.NETWORK_HOTSPOT_RESET, FeatureId.SOURCE_LIST,
-            FeatureId.BLUETOOTH_ADD, FeatureId.SETTINGS_HDMI, FeatureId.MIRROR_DIAG, FeatureId.SETTINGS_LICENCES,
-            FeatureId.SETTINGS_LANGUAGE, FeatureId.SETTINGS_DATE_TIME, FeatureId.SETTINGS_STORAGE, FeatureId.SETTINGS_UPDATE,
-            FeatureId.SETTINGS_ABOUT, FeatureId.DEV_SYSTEM_INFO, FeatureId.DEV_ANDROID, FeatureId.SETTINGS_SLEEP_TIMER,
-            // the menu's own actions of the picture page of every input (InputCopy), as the hotspot's restore default
-            FeatureId.PICTURE_INPUTS_COPY, FeatureId.PICTURE_INPUTS_UNDO, FeatureId.PICTURE_INPUTS_GAME));
-
-    /**
-     * Settings of shared modules the menu reads and writes itself (ModuleScreens, no device adapter): a profile names
-     * them like any feature, the module decides whether the row is there on this model. The key sounds and colour
-     * vision are Android settings (lumen-system), the same on every projector whose stock tree has the row, and so is
-     * the hotspot switch (lumen-system Hotspot). The power-on melody is Lumen's own sound (lumen-audio BootSound), the
-     * same on every projector.
-     */
-    public static final Set<FeatureId> MODULE_SETTINGS = Collections.unmodifiableSet(EnumSet.of(FeatureId.SIGNAL_PIN,
-            FeatureId.SIGNAL_REFRESH, FeatureId.SOUND_KEY_TONE, FeatureId.SETTINGS_COLOUR_VISION,
-            FeatureId.SETTINGS_SCREENSAVER_DELAY, FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.NETWORK_HOTSPOT,
-            FeatureId.POWER_ON_MUSIC,
-            FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_POWER_KEY,
-            FeatureId.SETTINGS_GEAR_KEY, FeatureId.DEV_NETWORK_ADB, FeatureId.BLUETOOTH_ABS_VOLUME,
-            FeatureId.PICTURE_INPUTS_SAME, FeatureId.SETTINGS_REMOTE_QUIET,
-            FeatureId.SETTINGS_ANIM_SPEED, FeatureId.SETTINGS_STATS,
-            FeatureId.SETTINGS_NO_CONTACT));
-
-    /**
-     * Rows with no place in All settings that the quick menu editor still offers: picture off (option B 2026-11-26: it
-     * left General, the power menu and the quick menu keep it).
-     */
-    public static final Set<FeatureId> QUICK_ONLY = Collections.unmodifiableSet(EnumSet.of(FeatureId.LAMP_OFF));
-
-    /**
      * {row, the tile it belongs to}: a profile with the row names the tile too (MenuProfile), as boost needs lamp: the
      * Bluetooth page is the Bluetooth tile's, the Input source list opens what the Input tile opens.
      */
@@ -291,32 +250,6 @@ public final class MenuSpec {
     public static final Set<FeatureId> HOTSPOT_ROWS = Collections.unmodifiableSet(EnumSet.of(FeatureId.NETWORK_WIFI,
             FeatureId.NETWORK_HOTSPOT, FeatureId.NETWORK_HOTSPOT_NAME, FeatureId.NETWORK_HOTSPOT_PASSWORD,
             FeatureId.NETWORK_HOTSPOT_RESET));
-
-    /**
-     * Rows that only show the profile's own data (the focus page's remote picture: the profile hint), so no device
-     * adapter has a part in them.
-     */
-    public static final Set<FeatureId> MODULE_INFO = Collections.unmodifiableSet(EnumSet.of(FeatureId.FOCUS_GUIDE));
-
-    /**
-     * Pages of the menu's own grouping (the smart focus page of the Image correction page): only rows of other features
-     * open behind them, so no device adapter has a part in the page row itself.
-     */
-    public static final Set<FeatureId> MODULE_PAGES = Collections.unmodifiableSet(EnumSet.of(FeatureId.FOCUS_SETTINGS,
-            FeatureId.SETTINGS_ADVANCED, FeatureId.SETTINGS_POWER_ON_OFF, FeatureId.PICTURE_INPUTS));
-
-    /**
-     * Module settings every projector has, so no profile names them: the quick menu editor offers them (the volume,
-     * 2026-11-18: an optional item, never in the default menu). Nothing in the section pages, the snapshots or
-     * the device adapters.
-     */
-    public static final Set<FeatureId> EVERY_MODEL = Collections.unmodifiableSet(EnumSet.of(FeatureId.SOUND_VOLUME));
-
-    /** True for a module screen or setting: the menu handles it, the device adapter has no part in it. */
-    public static boolean module(FeatureId f) {
-        return MODULE_SCREENS.contains(f) || MODULE_SETTINGS.contains(f) || MODULE_INFO.contains(f)
-                || MODULE_PAGES.contains(f) || EVERY_MODEL.contains(f);
-    }
 
     /**
      * All settings, the category rail in this order: General first (option B 2026-11-26), then the stock 1.3.38

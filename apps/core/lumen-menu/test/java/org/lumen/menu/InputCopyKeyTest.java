@@ -21,7 +21,7 @@ public final class InputCopyKeyTest {
     };
 
     private static InputCopy copy(boolean intoGame) {
-        MenuProfile p = MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T0001\", \"adapter\": \"test\", \"features\": {"
+        MenuProfile p = MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T0001\", \"features\": {"
                 + "\"picture.mode\": {\"options\": [\"standard\"]}, \"picture.inputs\": {}, \"picture.inputs.copy\": {}"
                 + (intoGame ? ", \"picture.inputs.game\": {}" : "") + "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, "
                 + "\"game_menu\": {\"enabled\": false}}");

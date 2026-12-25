@@ -62,12 +62,18 @@ internal class MenuGuard(private val checkout: Checkout, private val folders: Mo
     /** The rows of the shared sections and of the modules, by the sources of the menu. */
     private fun sharedRows(): Set<String> {
         val menu = checkout.text(SPEC)
-        val ids = Regex("(?m)^\\s+([A-Z][A-Z0-9_]*)\\(\"([a-z0-9_.]+)\", FeatureKind\\.[A-Z]+[,)]").findAll(checkout.text(IDS)).associate { it.groupValues[1] to it.groupValues[2] }
-        val rows = sections.flatMap { constants(menu, "{$it, new Object[][]{", "}}}") } + moduleRows(menu)
+        val ids = ids.associate { it.groupValues[1] to it.groupValues[2] }
+        val rows = sections.flatMap { constants(menu, "{$it, new Object[][]{", "}}}") } + moduleRows
         return rows.map { ids[it] ?: refuse("$IDS: no row $it, which $SPEC has") }.toSet()
     }
 
-    private fun moduleRows(menu: String): Set<String> = sets.flatMap { constants(menu, " $it = ", ";") }.toSet()
+    /** The name, the id and the facts of every row. */
+    private val ids by lazy { Regex("(?m)^\\s+([A-Z][A-Z0-9_]*)\\(\"([a-z0-9_.]+)\", FeatureKind\\.[A-Z]+([^)]*)\\)").findAll(checkout.text(IDS)).toList() }
+
+    /** The rows that the app keeps itself on every model. The volume is one that no profile names. */
+    private val moduleRows by lazy {
+        ids.filter { own.containsMatchIn(it.groupValues[3]) && "Trait.EVERY_MODEL" !in it.groupValues[3] }.map { it.groupValues[1] }.toSet().ifEmpty { refuse("$IDS: no row of a module") }
+    }
 
     private fun constants(text: String, from: String, to: String): List<String> {
         val start = text.indexOf(from)
@@ -78,7 +84,7 @@ internal class MenuGuard(private val checkout: Checkout, private val folders: Mo
 
     /** A vendor interface that handles a row of a module itself. */
     private fun handled(): List<String> {
-        val rows = Regex("FeatureId\\.(${moduleRows(checkout.text(SPEC)).joinToString("|")})\\b|case (${moduleRows(checkout.text(SPEC)).joinToString("|")}):")
+        val rows = Regex("FeatureId\\.(${moduleRows.joinToString("|")})\\b|case (${moduleRows.joinToString("|")}):")
         return (listOf("apps/LumenProjector") + checkout.entries("vendors").map { "vendors/$it/hal" }).filter(checkout::isFolder).flatMap { checkout.files(it).values }.filter { it.endsWith(".java") && "/src/" in it }.flatMap { file ->
             val text = checkout.text(file)
             if ("org.lumen.menu.FeatureId" !in text && "package org.lumen.menu" !in text) emptyList()
@@ -91,6 +97,6 @@ internal class MenuGuard(private val checkout: Checkout, private val folders: Mo
         const val SPEC = "apps/core/lumen-menu/src/org/lumen/menu/MenuSpec.java"
         const val IDS = "apps/core/lumen-menu/src/org/lumen/menu/FeatureId.java"
         private val sections = listOf("GENERAL", "DEVELOPER", "NETWORK", "SOURCE", "BLUETOOTH")
-        private val sets = listOf("MODULE_SCREENS", "MODULE_SETTINGS", "HOTSPOT_ROWS", "MODULE_INFO", "MODULE_PAGES")
+        private val own = Regex("Trait\\.OWN(_SCREEN)?\\b")
     }
 }

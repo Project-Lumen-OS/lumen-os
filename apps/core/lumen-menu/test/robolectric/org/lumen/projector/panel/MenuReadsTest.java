@@ -6,6 +6,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
 import android.os.Looper;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -82,14 +83,12 @@ public final class MenuReadsTest {
             return f != FeatureId.EYE || usable;
         }
 
-        /** Every read that still waits gets the same answer: the newest one counts. */
+        /** Every read that waits now gets this answer. */
         void answerAll(MenuState st) {
             List<Consumer<MenuState>> all = new ArrayList<>(reads);
             reads.clear();
             for (Consumer<MenuState> r : all) r.accept(st);
         }
-
-        Consumer<MenuState> lastRead() { return reads.get(reads.size() - 1); }
     }
 
     @Before
@@ -125,7 +124,7 @@ public final class MenuReadsTest {
 
     /** The same with {@code more} features in the profile. */
     private MenuController menu(String gameModes, boolean eye, String more) throws Exception {
-        String profile = "{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"adapter\": \"t\", \"features\": {"
+        String profile = "{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {"
                 + "\"picture.mode\": {\"options\": [\"standard\", \"movie\"]}, \"game.mode\": {\"options\": [" + gameModes + "]}"
                 + (eye ? ", \"eye\": {\"options\": [\"off\", \"on\"]}" : "") + more
                 + "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";
@@ -136,7 +135,7 @@ public final class MenuReadsTest {
             z.closeEntry();
         }
         assertThat(app.getAssets().addAssetPath(assets.getPath())).isGreaterThan(0);
-        MenuController m = new MenuController(app, device, null, windows());
+        MenuController m = new MenuController(app, AppStore.of(app, device, new OneThread()), null, windows());
         idle(0);
         return m;
     }
@@ -167,18 +166,15 @@ public final class MenuReadsTest {
     }
 
     // ------------------------------------------------------------------ reads
-    /** The user changed the input while the old one was still being read: its answer comes last and is dropped. */
+    /** The user changed the input while the old one was still being read: its answer is dropped, the new one is read. */
     @Test
     public void aLateAnswerDoesNotReplaceTheNewerOne() throws Exception {
         MenuController m = menu("\"off\", \"on\"", false);
         m.show(MenuSpec.PICTURE);
-        Consumer<MenuState> home = device.lastRead();
         m.refresh();
-        Consumer<MenuState> hdmi = device.lastRead();
-        assertThat(hdmi).isNotSameInstanceAs(home);
-        hdmi.accept(state("movie", "off"));
-        assertThat(marks()).containsExactly(false, true).inOrder();
-        home.accept(state("standard", "off"));
+        device.answerAll(state("standard", "off"));
+        assertThat(marks()).containsExactly(false, false).inOrder();
+        device.answerAll(state("movie", "off"));
         assertThat(marks()).containsExactly(false, true).inOrder();
     }
 
@@ -190,12 +186,10 @@ public final class MenuReadsTest {
         device.answerAll(state("standard", "off"));
         assertThat(marks()).containsExactly(true, false).inOrder();
         m.refresh();
-        Consumer<MenuState> between = device.lastRead();
         m.refresh();
-        Consumer<MenuState> newest = device.lastRead();
-        between.accept(state("movie", "on"));
+        device.answerAll(state("movie", "on"));
         assertThat(marks()).containsExactly(true, false).inOrder();
-        newest.accept(state(null, "off"));
+        device.answerAll(state(null, "off"));
         assertThat(marks()).containsExactly(false, false).inOrder();
     }
 
@@ -254,8 +248,8 @@ public final class MenuReadsTest {
         assertThat(told).containsExactly("game.mode=fast");
 
         // taken without a word about the new state: the menu asks
+        while (!device.reads.isEmpty()) device.answerAll(state("standard", "fast"));
         PageAccess.activate(rows(CheckRow.class).get(0));
-        device.reads.clear();
         device.written.get(2).accept(ProjectorFeatures.Result.done(null));
         assertThat(device.reads).hasSize(1);
         assertThat(marks()).containsExactly(false, false, true).inOrder();
@@ -285,8 +279,6 @@ public final class MenuReadsTest {
         device.answerAll(state("standard", "off"));
         PageAccess.activate(row);
         assertThat(told).containsExactly("settings.no_contact=on", "settings.no_contact=off").inOrder();
-        assertThat(ModuleScreens.set(app, FeatureId.SETTINGS_REMOTE_QUIET, "perhaps")).isFalse();    // not taken: not told
-        assertThat(told).hasSize(2);
     }
 
     /**
@@ -311,6 +303,60 @@ public final class MenuReadsTest {
             org.lumen.privacy.OlderImage.teller(null);
             org.lumen.privacy.OlderImage.updater(null);
         }
+    }
+
+    /** A list that opened before its value was read moves to the marked row, until the user has pressed a key. */
+    @Test
+    public void aListOpensOnTheModeThatIsSet() throws Exception {
+        MenuController m = menu("\"off\", \"on\", \"fast\"", false);
+        m.show(MenuSpec.PICTURE);
+        idle(1_000);
+        device.answerAll(state("movie", "off"));
+        idle(1_000);
+        assertThat(focused()).isEqualTo(1);
+        View window = OverlayPanelHost.get(app).current().rootView().getRootView();
+        window.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP));
+        window.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_UP));
+        rows(CheckRow.class).get(0).requestFocus();                           // where Android takes the key
+        idle(1_000);
+        assertThat(focused()).isEqualTo(0);
+        m.refresh();
+        device.answerAll(state("movie", "off"));
+        idle(1_000);
+        assertThat(focused()).isEqualTo(0);
+    }
+
+    private int focused() {
+        List<CheckRow> all = rows(CheckRow.class);
+        for (int i = 0; i < all.size(); i++) if (all.get(i).isFocused()) return i;
+        return -1;
+    }
+
+    /** Eye protection of a model with a switch only: OK on its tile switches it, by what the device last said. */
+    @Test
+    public void theEyeTileSwitches() throws Exception {
+        device.implemented.add(FeatureId.EYE);
+        MenuController m = menu("\"off\", \"on\"", true);
+        m.show((String) null);
+        press(FeatureId.EYE.id);
+        assertThat(device.writes).isEmpty();                                  // not read yet: never a guess
+        while (!device.reads.isEmpty()) device.answerAll(MenuState.builder().put(FeatureId.EYE, "off").build());
+        press(FeatureId.EYE.id);
+        assertThat(device.writes).containsExactly("eye=on");
+        device.written.get(0).accept(ProjectorFeatures.Result.done(MenuState.builder().put(FeatureId.EYE, "on").build()));
+        press(FeatureId.EYE.id);
+        assertThat(device.writes).containsExactly("eye=on", "eye=off").inOrder();
+        assertThat(OverlayPanelHost.get(app).current().isShowing()).isTrue();
+    }
+
+    private void press(String tile) {
+        for (QpdTile t : tiles(OverlayPanelHost.get(app).current().rootView())) {
+            if (!tile.equals(t.key)) continue;
+            t.requestFocus();
+            t.onKeyDown(KeyEvent.KEYCODE_DPAD_CENTER, new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER));
+            t.onKeyUp(KeyEvent.KEYCODE_DPAD_CENTER, new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER));
+        }
+        idle(500);
     }
 
     /** Off and on are one switch, in the popup too: no list of two. */

@@ -136,37 +136,8 @@ public final class MenuState {
                 + (signal == null ? "" : " signal " + signal.token) + (format == null ? "" : " format " + format);
     }
 
-    /**
-     * This state with {@code part} on top (a live update, ProjectorFeatures.Live: only the values and runtime parts
-     * {@code part} names change; its hidden and disabled rows are added).
-     */
-    public MenuState with(MenuState part) {
-        if (part == null) return this;
-        Builder b = new Builder();
-        b.v.putAll(values);
-        b.v.putAll(part.values);
-        b.hidden.addAll(hidden);
-        b.hidden.addAll(part.hidden);
-        b.options.putAll(options);
-        b.options.putAll(part.options);
-        b.labels.putAll(labels);
-        b.labels.putAll(part.labels);
-        b.placeholders.putAll(placeholders);
-        b.placeholders.putAll(part.placeholders);
-        b.tiles.putAll(tiles);
-        b.tiles.putAll(part.tiles);
-        b.notes.putAll(notes);
-        b.notes.putAll(part.notes);
-        b.disabled.addAll(disabled);
-        b.disabled.addAll(part.disabled);
-        b.greyed.addAll(part.greyed.isEmpty() ? greyed : part.greyed);
-        tops.forEach((k, t) -> { if (!part.values.containsKey(k)) b.tops.put(k, t); });   // a new value: its own top
-        b.tops.putAll(part.tops);
-        b.signal = part.signal != null ? part.signal : signal;
-        b.format = part.format != null ? part.format : format;
-        b.source = part.source != null ? part.source : source;
-        return b.build();
-    }
+    /** This state with {@code part} on top ({@link Builder#add}). */
+    public MenuState with(MenuState part) { return part == null ? this : builder().add(this).add(part).build(); }
 
     public static final class Builder {
         private final TreeMap<String, String> v = new TreeMap<>();
@@ -273,6 +244,28 @@ public final class MenuState {
         /** One getHdrType read and the IMAX Enhanced content flag: the format the page names, the kind of Signal.of. */
         public Builder hdr(HdrFormat f, boolean imax) {
             return format(f).signal(Signal.of(f, imax));
+        }
+
+        /** Everything {@code part} names on top of what is here: only that changes, its hidden and disabled rows are added. */
+        public Builder add(MenuState part) {
+            tops.keySet().removeAll(part.values.keySet());        // a new value has its own top or none
+            tops.putAll(part.tops);
+            v.putAll(part.values);
+            hidden.addAll(part.hidden);
+            options.putAll(part.options);
+            labels.putAll(part.labels);
+            placeholders.putAll(part.placeholders);
+            tiles.putAll(part.tiles);
+            notes.putAll(part.notes);
+            disabled.addAll(part.disabled);
+            if (!part.greyed.isEmpty()) {
+                greyed.clear();
+                greyed.addAll(part.greyed);
+            }
+            if (part.signal != null) signal = part.signal;
+            if (part.format != null) format = part.format;
+            if (part.source != null) source = part.source;
+            return this;
         }
 
         /** The adapter's own snapshot behind these values ({@link MenuState#source}). */

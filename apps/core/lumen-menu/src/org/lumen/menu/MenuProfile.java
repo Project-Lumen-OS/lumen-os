@@ -51,7 +51,7 @@ public final class MenuProfile {
     public static final Set<String> GAME_THEMES = set("ps", "xbox", "switch", "pad", "apple", "windows", "computer");
     public static final Set<String> PQ_ITEMS = set("brightness", "contrast", "saturation", "sharpness");
 
-    private static final Set<String> TOP = set("schema", "device", "model", "adapter", "features", "hints", "keys",
+    private static final Set<String> TOP = set("schema", "device", "model", "features", "hints", "keys",
             "game_menu", "sections", "pending");
     /**
      * A choice whose options have an order of their own (levels, numbers, on and off, times): {"ordered": true}, LEFT /
@@ -72,7 +72,7 @@ public final class MenuProfile {
     private static final Set<String> GAME_KEYS = set("enabled", "items", "themes", "cec_detect", "gated", "sound",
             "vrr_top_speed", "cs", "ar_wide");
 
-    private final String device, model, adapter;
+    private final String device, model;
     private final LinkedHashMap<FeatureId, Map<String, Object>> features = new LinkedHashMap<>();
     private final LinkedHashMap<FeatureId, String> hints = new LinkedHashMap<>();
     private final LinkedHashMap<String, String> keys = new LinkedHashMap<>();
@@ -95,7 +95,6 @@ public final class MenuProfile {
         if (!(sc instanceof Long) || (Long) sc != SCHEMA) problem("schema must be " + SCHEMA);
         device = str(j.get("device"), "device");
         model = str(j.get("model"), "model");
-        adapter = str(j.get("adapter"), "adapter");
         readFeatures(j.get("features"));
         readHints(j.get("hints"));
         readKeys(j.get("keys"));
@@ -484,9 +483,6 @@ public final class MenuProfile {
     public String device() { return device; }
 
     public String model() { return model; }
-
-    /** The adapter's source file (relative to the source tree), read by the contract test. */
-    public String adapter() { return adapter; }
 
     /** THE gate: a feature exists in the menu only when this is true (never a disabled row). */
     public boolean has(FeatureId feature) { return ok() && features.containsKey(feature); }

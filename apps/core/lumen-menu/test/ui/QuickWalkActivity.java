@@ -14,6 +14,7 @@ import org.lumen.menu.FeatureKind;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.projector.panel.AppStore;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.ui.ActivityPanelHost;
 import org.lumen.projector.ui.ChoiceRow;
@@ -91,7 +92,7 @@ public class QuickWalkActivity extends Activity {
                 });
         ActivityPanelHost host = ActivityPanelHost.install(getApplicationContext(),
                 (c, t) -> android.widget.Toast.makeText(c, t, android.widget.Toast.LENGTH_SHORT).show());
-        menu = new MenuController(getApplicationContext(), dev, null, host);
+        menu = new MenuController(getApplicationContext(), AppStore.of(getApplicationContext(), dev), null, host);
         new Handler(Looper.getMainLooper()).postDelayed(() -> menu.show(null), 700);
         // a remote key action handed to the menu the way the projector app's key receiver does it, with the menu
         // window left in front (an am start of this activity stops the panel activity first, which closes every

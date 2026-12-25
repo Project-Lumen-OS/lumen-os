@@ -127,7 +127,6 @@ lumen-menu-gm3d	test	-	apps/core/lumen-menu/test/gm3d/run.sh
 lumen-menu-keytools	test	-	apps/core/lumen-menu/test/keytools/run.sh
 lumen-menu-projection	test	fonts	apps/core/lumen-menu/test/projection/run.sh
 lumen-menu-qpd	test	-	apps/core/lumen-menu/test/qpd/run.sh
-lumen-menu-remote-inputs	test	-	apps/core/lumen-menu/test/remote_inputs/run.sh
 lumen-menu-screens	test	fonts	apps/core/lumen-menu/test/screens/run.sh
 lumen-menu-sound	test	-	apps/core/lumen-menu/test/sound/run.sh
 lumen-menu-ui	device	-	apps/core/lumen-menu/test/ui/run.sh

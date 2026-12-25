@@ -113,7 +113,7 @@ public final class SoundRowsTest {
             ok(model + ": implements " + f, r.f.implemented().contains(f));
         }
         ok(model + ": key sounds are the shared menu's own row, not the adapter's",
-                !r.f.implemented().contains(FeatureId.SOUND_KEY_TONE) && org.lumen.menu.MenuSpec.module(FeatureId.SOUND_KEY_TONE));
+                !r.f.implemented().contains(FeatureId.SOUND_KEY_TONE) && FeatureId.SOUND_KEY_TONE.own());
         r.sound.type = SoundHal.PROCESS_DTS_VX;
         r.sound.balance = true;
         MenuState s = r.read();
@@ -139,7 +139,7 @@ public final class SoundRowsTest {
         ok(model + ": HDMI settings = the shared menu's module page (HdmiPage), not the adapter's",
                 !Arrays.asList(Mt9681Features.BASE).contains(FeatureId.SETTINGS_HDMI)
                         && !Arrays.asList(Mt9681Features.OPENED).contains(FeatureId.SETTINGS_HDMI)
-                        && org.lumen.menu.MenuSpec.module(FeatureId.SETTINGS_HDMI));
+                        && FeatureId.SETTINGS_HDMI.own());
     }
 
     static void noClient() {

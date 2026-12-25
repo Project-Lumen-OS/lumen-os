@@ -1,6 +1,5 @@
 {
   "include": "devices/_menu/base.menu.json",
-  "adapter": "apps/LumenProjector/vendor/xgimi/hidl-gmpf/src/org/lumen/projector/panel/HidlFeatures.java",
   "features": {
     "picture.mode": {
       "note": "the modes whose vendor id is the same on every stock tree of the HIDL family (AI 10, sport 9, HDR Vivid 26, colour accuracy 29, office 25, performance 5: Z9X dapeng, RS 20 athenaultra, Dangbei mudanpro); a model whose tree has more modes lists them itself with its own ids (devices/g0082: Standard 1)",

@@ -13,6 +13,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.projector.panel.AppStore;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.ui.ActivityPanelHost;
 import org.lumen.projector.ui.HeaderRow;
@@ -61,7 +62,7 @@ public class MenuBuildActivity extends Activity {
         try {
             ActivityPanelHost host = ActivityPanelHost.install(app,
                     (c, t) -> android.widget.Toast.makeText(c, t, android.widget.Toast.LENGTH_SHORT).show());
-            menu = new MenuController(app, standIn(), null, host);
+            menu = new MenuController(app, AppStore.of(app, standIn()), null, host);
             done.add("build");
         } catch (Throwable t) {
             fail("build", t);

@@ -3,14 +3,11 @@ package org.lumen.projector.panel;
 
 import android.content.Context;
 import android.util.Log;
-import android.view.View;
 
 import org.lumen.menu.FeatureStore;
 import org.lumen.menu.MenuProfile;
 import org.lumen.projector.Device;
 import org.lumen.projector.Ui;
-import org.lumen.projector.ui.OverlayHost;
-import org.lumen.projector.ui.Panel;
 
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -20,11 +17,9 @@ import java.util.function.Consumer;
  * 8 and 10). One MenuController (quick panel D) with the Play 6 adapter (Play6Features) and pages (Play6MenuPages); no
  * game menu (the stock Play 6 has none: menu.json game_menu off, gear long = the fallback, Android TV settings).
  *
- * Low memory: the controller is built when the
- * menu opens and dropped as soon as no menu window of it is left on screen (the root view of its window left the
- * window manager), unless a device screen or an Android page opened from the menu will come back to it on BACK
- * ({@link #holdFor}, MenuController.setScreenHold). The menu is also built again when the language (the old one
- * closed first, R7) or the eye protection presence (NUI reader) changed. Main thread only.
+ * Low memory: the controller is built when the menu opens and dropped as soon as no window of it is left. The values
+ * live on in the store. The menu is also built again when the language (the old one closed first, R7) or the eye protection
+ * presence (NUI reader) changed. Main thread only.
  */
 public final class Play6Menu {
     private static final String TAG = "LumenMenu";
@@ -33,9 +28,9 @@ public final class Play6Menu {
     private static FeatureStore sShown;
     private static MenuController sMenu;
     private static Locale sLocale;
+    private static MenuRemote sRemote;
+    private static FeatureStore sRemoteOf;
     private static boolean sEye;
-    /** A device screen opened from the menu is up and comes back to it on BACK: keep the controller. */
-    private static boolean sHeld;
 
     private Play6Menu() {}
 
@@ -57,16 +52,32 @@ public final class Play6Menu {
         FeatureStore store = store(app);
         if (sMenu != null && (!now.equals(sLocale) || store != sShown)) {
             Log.i(TAG, "menu built again: " + (store != sShown ? "eye protection " + (sEye ? "available" : "gone") : "language " + now));
-            sMenu.close();
-            sMenu = null;
+            drop();
         }
         if (sMenu == null) {
-            sMenu = new MenuController(app, store.device(), new Play6MenuPages(app));
-            sMenu.setScreenHold(back -> holdFor(app, back));         // an Android page opened from the menu, BACK
+            sMenu = new MenuController(app, store, new Play6MenuPages(app), null);
+            sMenu.setOwner(OWNER);
             sLocale = now;
             sShown = store;
         }
         return sMenu;
+    }
+
+    private static void drop() {
+        MenuController m = sMenu;
+        sMenu = null;
+        if (m != null) m.dispose();
+    }
+
+    /** The projector for Lumen Core: the store without a view. The menu is built only for a page of its own that is asked for. */
+    public static org.lumen.netapi.Projector remote(Context c) {
+        Context app = c.getApplicationContext();
+        FeatureStore store = store(app);
+        if (sRemote == null || store != sRemoteOf) {
+            sRemote = new MenuRemote(app, store, f -> get(app).openPageOf(f));
+            sRemoteOf = store;
+        }
+        return sRemote;
     }
 
     /** Process start: the professional settings rows become "Remote buttons" actions of this menu (lumen-menu ProKeys). */
@@ -82,25 +93,7 @@ public final class Play6Menu {
      * gone. Main thread.
      */
     public static void use(Context c, Consumer<MenuController> what) {
-        sHeld = false;
         what.accept(get(c));
-        watch(c.getApplicationContext());
-    }
-
-    /**
-     * BACK of a device screen opened from the menu (Play6Features.open): the controller is kept while the screen is
-     * up; {@code back} (the module's way back to the row that opened it) runs on the same controller.
-     */
-    static Runnable holdFor(Context c, Runnable back) {
-        final Context app = c.getApplicationContext();
-        sHeld = true;
-        final MenuController m = sMenu;
-        return () -> {
-            sHeld = false;
-            if (m != null && sMenu == null) sMenu = m;               // released meanwhile: the same one comes back
-            if (back != null) back.run();
-            watch(app);
-        };
     }
 
     /**
@@ -121,29 +114,20 @@ public final class Play6Menu {
         }
     }
 
-    /** After a show: drop the controller once its window is gone and no other menu window of ours is up. */
-    private static void watch(Context app) {
-        Panel p = OverlayHost.get(app).current();
-        View root = p instanceof QpdPanel ? p.rootView() : null;
-        if (root == null) {
-            Ui.main().post(() -> releaseIfClosed(app));
-            return;
+    /** The menu goes with its last window. The way back from a screen that it opened keeps it, and it is the menu again then. */
+    private static final MenuController.Owner OWNER = new MenuController.Owner() {
+        @Override public void opens(MenuController m) {
+            if (sMenu == m) return;
+            drop();
+            sMenu = m;
         }
-        root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            @Override public void onViewAttachedToWindow(View v) {}
 
-            @Override public void onViewDetachedFromWindow(View v) {
-                v.removeOnAttachStateChangeListener(this);
-                Ui.main().post(() -> releaseIfClosed(app));
-            }
-        });
-    }
-
-    private static void releaseIfClosed(Context app) {
-        if (sMenu == null || sHeld) return;
-        Panel p = OverlayHost.get(app).current();
-        if (p instanceof QpdPanel && p.isShowing()) return;             // a newer menu window of the same controller
-        Log.i(TAG, "menu window closed: controller released");
-        sMenu = null;
-    }
+        @Override public void idle(MenuController m) {
+            Ui.main().post(() -> {
+                if (sMenu != m || m.isShowing()) return;
+                Log.i(TAG, "menu window closed: controller released");
+                drop();
+            });
+        }
+    };
 }

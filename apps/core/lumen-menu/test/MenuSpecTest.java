@@ -266,34 +266,34 @@ public final class MenuSpecTest {
             // every feature of the profile shows up somewhere (no dead profile entries)
             List<String> t = tokens(full);
             for (FeatureId id : p.features()) {
-                check(t.contains(id.id) || MenuSpec.QUICK_ONLY.contains(id), dev + ": " + id + " in the profile but not in the menu");
+                check(t.contains(id.id) || id.is(Trait.QUICK_ONLY), dev + ": " + id + " in the profile but not in the menu");
             }
             reachedOnce(dev, MenuSpec.of(p));
         }
         // (3) broken profiles: no menu (fail closed)
         String[] bad = {
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"lamp\": {\"min\": 1, \"max\": 10}, \"eye\": {\"options\": [\"off\",\"on\"]}, \"lens.warp\": {}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}}, \"hints\": {\"picture.mode\": \"picture_mode\"}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"boost\": {\"level\": 11}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"picture.mode\": {}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"eye\": {\"options\": [\"on\",\"off\"]}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"game_menu\"}, \"game_menu\": {\"enabled\": false}}",
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"vrr\", \"lat\"], \"themes\": [], \"cec_detect\": false}}",
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, \"eye\": {}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"picture.mode\": {\"options\": []}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
-                "{\"schema\": 1, \"device\": \"x\", \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"lamp\": {\"min\": 1, \"max\": 10}, \"eye\": {\"options\": [\"off\",\"on\"]}, \"lens.warp\": {}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}}, \"hints\": {\"picture.mode\": \"picture_mode\"}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"boost\": {\"level\": 11}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"picture.mode\": {}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"eye\": {\"options\": [\"on\",\"off\"]}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"game_menu\"}, \"game_menu\": {\"enabled\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"vrr\", \"lat\"], \"themes\": [], \"cec_detect\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, \"eye\": {}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"picture.mode\": {\"options\": []}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
                 "{\"schema\": 2}",
                 // a later row of a page without its page (MenuSpec.pageOf reads every row of a group)
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, \"picture.cc.lightness\": {\"min\": 0, \"max\": 100}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, \"picture.cc.lightness\": {\"min\": 0, \"max\": 100}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
                 // a row of a page without its page (picture.wb2.red_gain needs picture.wb2, which needs picture.wb)
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, \"picture.wb2\": {}, \"picture.wb2.red_gain\": {\"min\": 0, \"max\": 100}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, \"picture.wb2\": {}, \"picture.wb2.red_gain\": {\"min\": 0, \"max\": 100}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}",
                 "not json",
                 // game_menu.sound: a prefix of off surround story clarity balanced, at least three, only with snd
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"lat\", \"snd\"], \"sound\": [\"off\", \"story\", \"surround\"], \"themes\": [], \"cec_detect\": false}}",
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"lat\", \"snd\"], \"sound\": [\"off\", \"surround\"], \"themes\": [], \"cec_detect\": false}}",
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"lat\"], \"sound\": [\"off\", \"surround\", \"story\"], \"themes\": [], \"cec_detect\": false}}",
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"lat\", \"snd\"], \"sound\": [\"off\", \"surround\", \"story\", \"balanced\"], \"themes\": [], \"cec_detect\": false}}",
-                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"lat\", \"snd\"], \"sound\": [\"off\", \"surround\", \"story\", \"clarity\", \"balanced\", \"loud\"], \"themes\": [], \"cec_detect\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"lat\", \"snd\"], \"sound\": [\"off\", \"story\", \"surround\"], \"themes\": [], \"cec_detect\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"lat\", \"snd\"], \"sound\": [\"off\", \"surround\"], \"themes\": [], \"cec_detect\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"lat\"], \"sound\": [\"off\", \"surround\", \"story\"], \"themes\": [], \"cec_detect\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"lat\", \"snd\"], \"sound\": [\"off\", \"surround\", \"story\", \"balanced\"], \"themes\": [], \"cec_detect\": false}}",
+                "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"lat\", \"snd\"], \"sound\": [\"off\", \"surround\", \"story\", \"clarity\", \"balanced\", \"loud\"], \"themes\": [], \"cec_detect\": false}}",
         };
         for (String b : bad) {
             MenuProfile p = MenuProfile.parse(b);
@@ -309,14 +309,14 @@ public final class MenuSpecTest {
         stockOrders();
         hotspotProfile(root);
         // game_menu.sound: the default three without it, the named list with it (X50: five)
-        String gs = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"lat\", \"snd\"], %s\"themes\": [], \"cec_detect\": false}}";
+        String gs = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": true, \"items\": [\"lat\", \"snd\"], %s\"themes\": [], \"cec_detect\": false}}";
         MenuProfile g3 = MenuProfile.parse(String.format(gs, ""));
         check(g3.ok() && g3.gameSounds().equals(java.util.Arrays.asList("off", "surround", "story")) && !g3.gameSoundNamed(),
                 "game sound default: off surround story");
         MenuProfile g5 = MenuProfile.parse(String.format(gs, "\"sound\": [\"off\", \"surround\", \"story\", \"clarity\", \"balanced\"], "));
         check(g5.ok() && g5.gameSounds().size() == 5 && g5.gameSoundNamed(), "game sound: five named values");
         // game_menu.vrr_top_speed (the RS30's support_vrr_only_at_top_speed): a boolean, only with the vrr and lat items
-        String gv = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": %s, \"items\": [%s], \"themes\": [], \"cec_detect\": false%s}}";
+        String gv = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": %s, \"items\": [%s], \"themes\": [], \"cec_detect\": false%s}}";
         MenuProfile v0 = MenuProfile.parse(String.format(gv, "true", "\"lat\", \"vrr\"", ""));
         check(v0.ok() && !v0.gameVrrTopSpeed(), "vrr_top_speed: off without the key");
         MenuProfile v1 = MenuProfile.parse(String.format(gv, "true", "\"lat\", \"vrr\"", ", \"vrr_top_speed\": true"));
@@ -332,7 +332,7 @@ public final class MenuSpecTest {
             check(!vb.ok() && !vb.gameVrrTopSpeed(), "vrr_top_speed refused: " + b[0] + b[1]);
         }
         // an empty but valid profile: only the gear (All settings with nothing but itself)
-        MenuProfile empty = MenuProfile.parse("{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}");
+        MenuProfile empty = MenuProfile.parse("{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}");
         check(empty.ok(), "empty profile invalid " + empty.problems());
         MenuSpec me = MenuSpec.of(empty);
         check(me.round.size() == 2 && "theme".equals(me.round.get(0).id) && "general".equals(me.round.get(1).id)
@@ -340,17 +340,17 @@ public final class MenuSpecTest {
         cardRows(root);
         check(me.boostLevel() == -1, "Boost without the feature");
         // a section whose rows all have tiles of their own: no section tile (an empty popup), All settings keeps it
-        MenuSpec tiled = MenuSpec.of(MenuProfile.parse("{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"keystone.ak_now\": {}, \"zoom\": {}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}"));
+        MenuSpec tiled = MenuSpec.of(MenuProfile.parse("{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"keystone.ak_now\": {}, \"zoom\": {}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}"));
         check(tiled.hasSection("keystone") && !tiled.popups.containsKey("keystone") && !tiled.hasTile("keystone")
                 && tiled.hasTile("keystone.ak_now") && tiled.hasTile("zoom") && tiled.allSettings.contains("keystone"),
                 "tiled-only section: tile or All settings wrong " + cardIds(tiled) + " " + tiled.allSettings);
         // both zoom candidates: the slot shows the first, so the second stays a popup row (reached once)
-        MenuSpec both = MenuSpec.of(MenuProfile.parse("{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"keystone.manual\": {}, \"zoom\": {}, \"zoom.digital\": {}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}"));
+        MenuSpec both = MenuSpec.of(MenuProfile.parse("{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"keystone.manual\": {}, \"zoom\": {}, \"zoom.digital\": {}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}"));
         check(both.popupRowsOf("keystone").equals(java.util.Arrays.asList(FeatureId.KEYSTONE_MANUAL, FeatureId.ZOOM_DIGITAL)),
                 "both zoom candidates: popup " + both.popupRowsOf("keystone"));
         reachedOnce("both zoom candidates", both);
         // a page whose rows the profile lacks is no page, and its row is gone from its section or page
-        MenuProfile bare = MenuProfile.parse("{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, \"picture.wb\": {}, \"picture.wb2\": {}, \"picture.cc\": {}, \"picture.cc.hue\": {\"min\": 0, \"max\": 100}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}");
+        MenuProfile bare = MenuProfile.parse("{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, \"picture.wb\": {}, \"picture.wb2\": {}, \"picture.cc\": {}, \"picture.cc.hue\": {\"min\": 0, \"max\": 100}}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}");
         MenuSpec bs = MenuSpec.of(bare);
         check(bare.ok() && !bs.pages.containsKey(FeatureId.PICTURE_WB2) && !bs.pages.containsKey(FeatureId.PICTURE_WB)
                 && !bs.rowsOf(MenuSpec.PICTURE).contains(FeatureId.PICTURE_WB) && bs.rowsOf(MenuSpec.PICTURE).contains(FeatureId.PICTURE_CC)
@@ -358,7 +358,7 @@ public final class MenuSpecTest {
                 "a page without rows: no page, no row for it");
         // x50-iris-quick: the stock iris orders (X50 and TITAN dynamic first, RS30 dynamic last) give each option its
         // own step, a choice of one option is no slider tile, a profile without the iris has the brightness slider only
-        String irisHead = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"lamp\": {\"min\": 1, \"max\": 10}";
+        String irisHead = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"lamp\": {\"min\": 1, \"max\": 10}";
         String irisTail = "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";
         MenuSpec diana = MenuSpec.of(MenuProfile.parse(irisHead + ", \"picture.iris\": {\"options\": [\"dynamic\", \"f2\", \"f3\", \"f4\", \"f5_5\", \"f7\"]}" + irisTail));
         MenuSpec athena = MenuSpec.of(MenuProfile.parse(irisHead + ", \"picture.iris\": {\"options\": [\"f2\", \"f3\", \"f4\", \"f5_5\", \"f7\", \"dynamic\"]}" + irisTail));
@@ -427,7 +427,7 @@ public final class MenuSpecTest {
             check(kind.get(f) == Boolean.TRUE, "choice order: " + f + " stops at its ends (" + kind.get(f) + ")");
         }
         // the key itself
-        String head = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {";
+        String head = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {";
         String tail = "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";
         MenuProfile on = MenuProfile.parse(head + "\"picture.memc\": {\"options\": [\"off\", \"low\"], \"ordered\": true}, "
                 + "\"picture.gamut\": {\"options\": [\"native\", \"p3\"]}" + tail);
@@ -456,19 +456,16 @@ public final class MenuSpecTest {
         }
     }
 
-    /**
-     * The key sounds, colour vision and the focus picture are the menu's own rows on every model whose stock tree has
-     * them: Android settings through lumen-system with a read back, the picture from the profile hint.
-     */
+    /** The screensaver rows of each model. That the menu's own rows are there and keep what they are given: ModuleRowsTest. */
     static void moduleRows(Path root) throws Exception {
-        check(MenuSpec.MODULE_SETTINGS.contains(FeatureId.SOUND_KEY_TONE)
-                && MenuSpec.MODULE_SETTINGS.contains(FeatureId.SETTINGS_COLOUR_VISION)
-                && MenuSpec.MODULE_INFO.contains(FeatureId.FOCUS_GUIDE) && MenuSpec.module(FeatureId.FOCUS_GUIDE),
+        check(FeatureId.SOUND_KEY_TONE.is(Trait.OWN)
+                && FeatureId.SETTINGS_COLOUR_VISION.is(Trait.OWN)
+                && FeatureId.FOCUS_GUIDE.is(Trait.OWN) && FeatureId.FOCUS_GUIDE.own(),
                 "key sounds, colour vision and the focus picture are module rows");
-        check(!MenuSpec.MODULE_SETTINGS.contains(FeatureId.FOCUS_GUIDE) && !MenuSpec.MODULE_INFO.contains(FeatureId.SOUND_KEY_TONE),
+        check(!FeatureId.FOCUS_GUIDE.is(Trait.OWN) && !FeatureId.SOUND_KEY_TONE.is(Trait.OWN),
                 "the focus picture takes no value, the key sounds are a setting");
-        check(MenuSpec.MODULE_SCREENS.contains(FeatureId.SETTINGS_SCREENSAVER_NOW)
-                && MenuSpec.MODULE_SETTINGS.contains(FeatureId.SETTINGS_SCREENSAVER_DELAY), "the screensaver rows are module rows");
+        check(FeatureId.SETTINGS_SCREENSAVER_NOW.is(Trait.OWN_SCREEN)
+                && FeatureId.SETTINGS_SCREENSAVER_DELAY.is(Trait.OWN), "the screensaver rows are module rows");
         // stock trees (stock analysis): screen_saver_simple on Z9X, HB, X50, X50 Max, RS30, Play 6, not
         // TITAN; TITAN has the rows as its X50 Ultra twin (2026-12-07: Gallery and Photos on every model); the Z9X
         // and HB keep their own screensaver page in Projector settings
@@ -490,7 +487,7 @@ public final class MenuSpecTest {
         }
         // the Show row: a module setting of lumen-system's one list (ScreensaverShow, ScreensaverDreams), offered only with
         // a dream installed, its options those installed under their own names, every write read back
-        check(MenuSpec.MODULE_SETTINGS.contains(FeatureId.SETTINGS_SCREENSAVER_SHOW)
+        check(FeatureId.SETTINGS_SCREENSAVER_SHOW.is(Trait.OWN)
                 && FeatureId.SETTINGS_SCREENSAVER_SHOW.kind == FeatureKind.CHOICE, "the Show row is a module setting, a choice");
         MenuProfile x50 = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/g0111/menu.json")), StandardCharsets.UTF_8));
         List<FeatureId> general = MenuSpec.of(x50).rowsOf("general");
@@ -504,7 +501,7 @@ public final class MenuSpecTest {
      * lacks is skipped, a line never opens a page or popup, and the order changes nothing but the order.
      */
     private static void stockOrders() {
-        String base = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, "
+        String base = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, "
                 + "\"keystone.ak_now\": {}, \"keystone.manual\": {}, \"keystone.on_power\": {}, \"keystone.restore\": {}}, "
                 + "\"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}%s}";
         String ok = ", \"sections\": {\"keystone\": {\"stock\": \"t\", \"groups\": [{\"rows\": [\"keystone.on_power\", \"keystone.ak_now\"]}, "
@@ -570,7 +567,7 @@ public final class MenuSpecTest {
      * section, its rows open behind it with their headers, and every malformed page is refused (fail closed).
      */
     private static void stockPages() {
-        String base = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, "
+        String base = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, "
                 + "\"lamp\": {\"min\": 1, \"max\": 10}, \"picture.mode\": {\"options\": [\"ai\", \"sport\"]}, \"picture.settings\": {}, "
                 + "\"picture.dynamic_black\": {}, \"picture.black_tuning\": {\"min\": -40, \"max\": 40}, \"picture.reset\": {}%s}, "
                 + "\"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}%s}";
@@ -642,12 +639,12 @@ public final class MenuSpecTest {
         check(m.allSettings.contains(MenuSpec.NETWORK), "hotspot: Network is a category of All settings (stock rail)");
         check("Lumen Z9X".equals(z.text(FeatureId.NETWORK_HOTSPOT, "name")) && "ap0".equals(z.text(FeatureId.NETWORK_HOTSPOT, "iface")),
                 "hotspot: the Z9X default name and AP interface");
-        for (FeatureId f : MenuSpec.HOTSPOT_ROWS) check(MenuSpec.module(f), "hotspot: " + f + " is a module row");
+        for (FeatureId f : MenuSpec.HOTSPOT_ROWS) check(f.own(), "hotspot: " + f + " is a module row");
         MenuProfile p6 = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/g0058/menu.json")),
                 StandardCharsets.UTF_8));
         check(!p6.has(FeatureId.NETWORK_HOTSPOT) && !MenuSpec.of(p6).hasSection(MenuSpec.NETWORK),
                 "hotspot: Play 6 has no hotspot rows until its live check");
-        String head = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"adapter\": \"a\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, ";
+        String head = "{\"schema\": 1, \"device\": \"x\", \"model\": \"m\", \"features\": {\"eye\": {\"options\": [\"off\",\"on\"]}, ";
         String rows = "\"network.wifi\": {}, \"network.hotspot\": {\"name\": \"Lumen X\", \"iface\": \"ap0\"}, \"network.hotspot_name\": {}, "
                 + "\"network.hotspot_password\": {}, \"network.hotspot_reset\": {}";
         String tail = "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";

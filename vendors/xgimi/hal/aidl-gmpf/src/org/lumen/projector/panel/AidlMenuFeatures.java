@@ -16,6 +16,7 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureNow;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.ValueSource;
 import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.Hal;
 import org.lumen.projector.KeyReceiver;
@@ -34,6 +35,7 @@ import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.ScreenReturnActivity;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -103,7 +105,7 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
     public boolean ready() { return Hal.isReady(); }
 
     @Override
-    public boolean available(FeatureId f) { return !SettingsRows.mine(f) || rows.available(f); }
+    public List<ValueSource> sources() { return Collections.singletonList(rows); }
 
     // ================================================================== read
 
@@ -111,7 +113,7 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
     public void read(Consumer<MenuState> cb) {
         Hal.query(this::snapshot, sn -> {
             last = sn;
-            rows.read(state(sn), cb);
+            cb.accept(state(sn));
         });
     }
 
@@ -163,9 +165,7 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
     }
 
     /** Main thread: the menu state of a snapshot (null = nothing read: an empty state). */
-    MenuState state(Snapshot sn) { return rows.with(deviceState(sn)); }
-
-    private MenuState deviceState(Snapshot sn) {
+    MenuState state(Snapshot sn) {
         MenuState.Builder b = MenuState.builder();
         if (sn == null) return b.build();
         boolean hdmi = sn.hdmiConfirmed();
@@ -227,7 +227,6 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
     @Override
     public void set(FeatureId feature, String value, Consumer<Result> cb) {
         if (!ProjectorFeatures.offers(implemented(), feature)) { refuse(cb, null); return; }   // a slider by its row
-        if (rows.set(feature, value, this, cb)) return;
         switch (feature) {
             case SOUND_OUTPUT: case SOUND_FORMAT: sound.setOutput(feature, value, cb); return;
             case SETTINGS_LAUNCHER: general.setLauncher(value, cb); return;
@@ -380,7 +379,6 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
                 Log.i(TAG, "open " + screen + ": a page of the menu, not a screen");
                 return false;
             default:
-                if (SettingsRows.mine(screen)) return rows.open(screen);
                 Log.i(TAG, "open " + screen + ": not a screen of the HB adapter");
                 return false;
         }

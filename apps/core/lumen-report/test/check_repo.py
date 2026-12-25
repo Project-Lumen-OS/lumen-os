@@ -132,18 +132,7 @@ for p in profiles:
     j = json.loads(read(p))
     if "settings.report" not in j.get("features", {}):
         fail("%s does not name settings.report" % os.path.relpath(p, G))
-    ad = os.path.join(G, lumen_apps.adapter_source(G, j["adapter"]))
-    if os.path.isfile(ad) and "SETTINGS_REPORT" in read(ad):
-        fail("%s: the adapter handles settings.report (the menu opens module screens itself)" % j["device"])
-MC = read(os.path.join(G, "apps/core/lumen-menu/src/org/lumen/projector/panel/MenuController.java"))
-# ModuleScreens.available takes the profile since hotspot (5b81d69f): a module row may read its profile options
-for w in ["if (MenuSpec.module(f)) return profile.has(f) && ModuleScreens.available(app, profile, f);",
-          "closeThen(() -> { if (!ModuleScreens.open(app, f, back)) host.toast(R.string.lumen_m_toast_failed); });"]:
-    if w not in MC:
-        fail("MenuController lost: " + w)
-if "ReportScreen.open(c)" not in read(os.path.join(G, "apps/core/lumen-menu/src/org/lumen/projector/panel/ModuleScreens.java")):
-    fail("ModuleScreens does not open the report screen")
-print("ok   menu: %d profiles name settings.report, opened as a module screen" % len(profiles))
+print("ok   menu: %d profiles name settings.report" % len(profiles))
 
 S = os.path.join(M, "src/org/lumen/report")
 wiring = [

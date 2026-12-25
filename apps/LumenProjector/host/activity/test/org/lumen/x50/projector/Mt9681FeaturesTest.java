@@ -599,7 +599,6 @@ public final class Mt9681FeaturesTest {
         ok("g0100 profile valid " + m.problems(), m.ok());
         ok("g0111 profile is device g0111 / model G0111", "g0111".equals(u.device()) && "G0111".equals(u.model()));
         ok("g0100 profile is device g0100 / model G0100", "g0100".equals(m.device()) && "G0100".equals(m.model()));
-        ok("adapter of both profiles = Mt9681Features", u.adapter().equals(m.adapter()));
         ok("X50 Ultra: the adapter implements exactly the profile", exact("G0111", u));
         ok("X50 Ultra Max: the adapter implements exactly the profile", exact("G0100", m));
         // but the option Allow lowering brightness at F5.5 and F7: offered where the model reads its units' tables
@@ -692,8 +691,7 @@ public final class Mt9681FeaturesTest {
         }
         MenuProfile t = profile(gsi, "h0062");
         ok("h0062 profile valid " + t.problems(), t.ok());
-        ok("h0062 profile is device h0062 / model H0062, adapter Mt9681Features", "h0062".equals(t.device()) && "H0062".equals(t.model())
-                && u.adapter().equals(t.adapter()));
+        ok("h0062 profile is device h0062 / model H0062", "h0062".equals(t.device()) && "H0062".equals(t.model()));
         // stock dianahypro has no (rs232-parental) 通用-家长设置 (general_v2 parental_settings); it has no screen_saver_simple
         // either, but the screensaver rows with Show (Gallery and Photos) are on as on its X50 Ultra twin (2026-12-07)
         java.util.Set<FeatureId> noSaver = new java.util.LinkedHashSet<>(u.features());
@@ -711,15 +709,13 @@ public final class Mt9681FeaturesTest {
         ok("TITAN eye options off / follow / rest (stock more_eye_state)", t.options(FeatureId.EYE).equals(List.of("off", "follow", "rest")));
         MenuProfile tm = profile(gsi, "h0063");
         ok("h0063 profile valid " + tm.problems(), tm.ok());
-        ok("h0063 profile is device h0063 / model H0063, adapter Mt9681Features", "h0063".equals(tm.device()) && "H0063".equals(tm.model())
-                && u.adapter().equals(tm.adapter()));
+        ok("h0063 profile is device h0063 / model H0063", "h0063".equals(tm.device()) && "H0063".equals(tm.model()));
         ok("TITAN Noir Max profile = the Pro profile (stock dianahymax = dianahypro, byte for byte)", tm.features().equals(t.features())
                 && tm.hints().equals(t.hints()) && tm.pending().isEmpty());
         ok("TITAN Noir Max picture.mode tokens = the TITAN list", tm.options(FeatureId.PICTURE_MODE).equals(ModelMenu.TITAN.listTokens()));
         MenuProfile tn = profile(gsi, "h0061");
         ok("h0061 profile valid " + tn.problems(), tn.ok());
-        ok("h0061 profile is device h0061 / model H0061, adapter Mt9681Features", "h0061".equals(tn.device()) && "H0061".equals(tn.model())
-                && u.adapter().equals(tn.adapter()));
+        ok("h0061 profile is device h0061 / model H0061", "h0061".equals(tn.device()) && "H0061".equals(tn.model()));
         ok("TITAN Noir profile = the Pro profile (stock dianahy = dianahypro, byte for byte, the same feature.xml)",
                 tn.features().equals(t.features()) && tn.hints().equals(t.hints()) && tn.pending().isEmpty());
         ok("TITAN Noir picture.mode tokens = the TITAN list", tn.options(FeatureId.PICTURE_MODE).equals(ModelMenu.TITAN.listTokens()));
@@ -1338,7 +1334,7 @@ public final class Mt9681FeaturesTest {
 
     static Set<FeatureId> served(MenuProfile p) {
         Set<FeatureId> out = new HashSet<>(p.features());
-        out.removeIf(MenuSpec::module);                  // the menu's own screens, settings and info rows
+        out.removeIf(FeatureId::own);                  // the menu's own screens, settings and info rows
         return out;
     }
 

@@ -65,13 +65,7 @@ final class StereoCaps {
 
     /** The menu's stock 3D row: Projector features / read / set of {@link #FEATURE}. */
     static final class MenuStereo implements StereoCap.Unit {
-        private volatile List<String> modes;
-
-        /**
-         * The menu engine on the menu's thread (CoreHolder.engine, MenuThread): getting it builds the menu on its first
-         * use, and Core's capabilities are asked on binder threads (a module's first OP_CAPS lists the limits of this
-         * one). A menu that did not build is no engine now: the 3D row is not there yet, the next ask tries again.
-         */
+        /** The menu engine (CoreHolder.engine, on the menu's thread); none yet: the next ask tries again. */
         private static Projector engine() {
             try {
                 return CoreHolder.engine();
@@ -82,8 +76,6 @@ final class StereoCaps {
         }
 
         @Override public List<String> modes() {
-            List<String> m = modes;
-            if (m != null) return m;
             Projector p = engine();
             if (p == null) return Collections.emptyList();
             List<String> found = new ArrayList<>();
@@ -96,9 +88,7 @@ final class StereoCaps {
                 Log.w(TAG, "features: " + e);
                 return Collections.emptyList();
             }
-            m = Collections.unmodifiableList(found);
-            modes = m;
-            return m;
+            return Collections.unmodifiableList(found);
         }
 
         @Override public String read() {

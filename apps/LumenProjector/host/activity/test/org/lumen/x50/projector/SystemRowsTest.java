@@ -38,7 +38,7 @@ public final class SystemRowsTest {
         Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(model);
         ok(model + ": implements the temperature, colour vision is the shared menu's own row",
                 !r.f.implemented().contains(FeatureId.SETTINGS_COLOUR_VISION) && r.f.implemented().contains(FeatureId.SETTINGS_TEMPERATURE)
-                        && org.lumen.menu.MenuSpec.module(FeatureId.SETTINGS_COLOUR_VISION));
+                        && FeatureId.SETTINGS_COLOUR_VISION.own());
         r.hal.temperature = 41;
         MenuState s = r.read();
         ok(model + ": temperature read from TemperatureManager 6 as text", "41 °C".equals(s.get(FeatureId.SETTINGS_TEMPERATURE))

@@ -160,9 +160,6 @@ public final class Family {
         return null;
     }
 
-    /** panel.ProjectorMenu: the app drops the menu on a locale change itself (App, ProjectorMenu.onLocaleChanged). */
-    public static final boolean MENU_LOCALE_REBUILD = false;
-
     /** panel.ProjectorMenu: the game menu io, only when this unit has game items (AidlFeatures GAME_MODE + GAME_BAR). */
     public static org.lumen.projector.panel.HbGameIo gameIo(Context c) {
         return org.lumen.projector.panel.AidlMenuFeatures.gameItems().isEmpty() ? null : new org.lumen.projector.panel.HbGameIo(c);

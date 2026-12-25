@@ -6,6 +6,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
 import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
+import org.lumen.menu.Trait;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -69,8 +70,8 @@ public final class QuickCatalog {
                 kinds.putIfAbsent(PICTURE_PAGE, ItemKind.SECTION);
             }
         }
-        for (FeatureId f : MenuSpec.EVERY_MODEL) if (usable.test(f.id)) kinds.putIfAbsent(f.id, kindOf(spec, f.id));
-        for (FeatureId f : MenuSpec.QUICK_ONLY) {
+        for (FeatureId f : FeatureId.with(Trait.EVERY_MODEL)) if (usable.test(f.id)) kinds.putIfAbsent(f.id, kindOf(spec, f.id));
+        for (FeatureId f : FeatureId.with(Trait.QUICK_ONLY)) {
             if (spec.profile.has(f) && usable.test(f.id)) kinds.putIfAbsent(f.id, kindOf(spec, f.id));
         }
         Map<FeatureId, String> full = fullMenu(spec);

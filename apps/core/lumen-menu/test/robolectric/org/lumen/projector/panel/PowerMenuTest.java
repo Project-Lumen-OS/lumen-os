@@ -110,7 +110,7 @@ public final class PowerMenuTest {
         // the windows belong to the app of this test
         ReflectionHelpers.setStaticField(OverlayHost.class, "sInstance", null);
         ReflectionHelpers.setStaticField(OverlayPanelHost.class, "sInstance", null);
-        String profile = "{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"adapter\": \"t\", \"features\": {"
+        String profile = "{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {"
                 + "\"lamp.off\": {}, \"settings.sleep_timer\": {}}, \"keys\": {\"gear_short\": \"picture\", \"gear_long\": \"none\"},"
                 + " \"game_menu\": {\"enabled\": false}}";
         File assets = File.createTempFile("profile", ".zip", app.getCacheDir());
@@ -350,7 +350,7 @@ public final class PowerMenuTest {
     /** Every projector's menu has this page for its Sleep timer row, whatever pages its family adds. */
     @Test
     public void inTheMenuThePageStaysAndMarksTheChoice() {
-        MenuController quick = new MenuController(app, new Device(), null, host);
+        MenuController quick = new MenuController(app, AppStore.of(app, new Device(), new OneThread()), null, host);
         SleepTimerPage page = (SleepTimerPage) quick.devicePage(FeatureId.SETTINGS_SLEEP_TIMER);
         CheckRow off = (CheckRow) page.rows().get(1), half = (CheckRow) page.rows().get(3);
         assertThat(off.isChecked()).isTrue();
@@ -365,7 +365,7 @@ public final class PowerMenuTest {
     /** The device has no part in the row: it throws when a screen of its own is asked for. */
     @Test
     public void theRowOfAllSettingsOpensThePageInsideTheMenu() {
-        MenuController quick = new MenuController(app, new Device(), null, host);
+        MenuController quick = new MenuController(app, AppStore.of(app, new Device(), new OneThread()), null, host);
         quick.show(MenuRequest.place(MenuRequest.SHOW_PANEL, "general"));
         idle(1_000);
         QpdPanel panel = (QpdPanel) host.current();
@@ -384,7 +384,7 @@ public final class PowerMenuTest {
     /** Network control and add-ons ask for the screen: the timer alone, as Home's tile. */
     @Test
     public void aRequestFromOutsideShowsTheTimerAlone() throws Exception {
-        MenuRemote remote = new MenuRemote(app, new Device(), MenuController.profile(app), () -> { });
+        MenuRemote remote = new MenuRemote(app, AppStore.of(app, new Device(), new OneThread()), f -> false);
         FutureTask<Outcome> asked = new FutureTask<>(() -> remote.open(FeatureId.SETTINGS_SLEEP_TIMER.id));
         new Thread(asked).start();
         for (int i = 0; i < 200 && !asked.isDone(); i++) {
