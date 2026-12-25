@@ -28,11 +28,14 @@ The Android settings screens every Lumen app opens, in one place:
 
 - `GeoIp`: the place and the time zone of the network address, asked of three public services one after the other
   (docs/privacy/endpoints.tsv). Home's weather and the time zone step of the first start use it.
-- `ProjectorApp`: which projector app this image has, and the requests to it: `show(context, place)` opens the menu at a
-  place, `source(context)` is the Source key, `notice(context, text)` the shared card. It asks Android which system app
-  answers `org.lumen.projector.action.SHOW_PANEL`, so no app lists models or packages. An app that uses it holds the
-  permission of the request and has `<queries>` for that action in its manifest. Test: `test/java` (JUnit).
+- `ProjectorApp`: the requests of the other Lumen apps to the projector app: `show(context, place)` opens the menu at a
+  place, `source(context)` is the Source key, `send(context, intent)` any other request, `answers(context, action)` whether
+  there is somebody to ask. Android says which app of the image has a receiver for the action, so no app lists models or
+  packages. An app that asks holds the permission of the request and names `org.lumen.projector.action.SHOW_PANEL` in the
+  `<queries>` of its manifest. Tests: `./gradlew :lumen-system:check`; the manifests of all sides are held together by
+  `ManifestTest` of apps/LumenProjector/test.
 
 A source module (tools/arch/README.md): an app names it in its recipe with `module lumen-system`. Users: the shared
-projector menu (`apps/core/lumen-menu`, its tiles; every recipe with `module lumen-menu` names this module too) and the
-first-run app (`apps/setup/app.layers`: the remote step's "other remote"). Tests: `sh apps/core/lumen-system/test/run.sh` (ColourVisionTest runs on host stubs of android.* in `test/stubs`).
+projector menu (`apps/core/lumen-menu`, its tiles; every recipe with `module lumen-menu` names this module too), the first
+start, Home, the Store, the updater and the HDMI app. Other tests: `sh apps/core/lumen-system/test/run.sh` (ColourVisionTest
+runs on host stubs of android.* in `test/stubs`).

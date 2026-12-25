@@ -219,8 +219,9 @@
             android:authorities="org.lumen.projector.setupbridge"
             android:exported="true"
             android:permission="org.lumen.projector.permission.SETUP_BRIDGE" />
-        <!-- Lumen Home: Projector tab tiles / header settings (SHOW_PANEL), header input button (SHOW_SOURCE), standby
-             state on every Home start (call() only, permission checked in call()). -->
+        <!-- The requests of the other Lumen apps (lumen-system ProjectorApp): a place of the menu (SHOW_PANEL: Home's tiles, the
+             Store, the HDMI app), the Source key's step (SHOW_SOURCE: the HDMI app); and the standby state (call() only,
+             permission checked in call()). -->
         <receiver
             android:name=".PanelReceiver"
             android:exported="true"

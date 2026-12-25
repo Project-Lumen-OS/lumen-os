@@ -23,7 +23,7 @@ and `lumen_night_*`, written by tools/theme/gen_theme.py); no recipe names these
 ## Lumen 2.0 look (FINAL_A.md, 2026-11-18)
 
 One token set for Home, Setup and the menus: `Palette` (two colour sets, `LumenTheme.LIGHT` the default, the warm
-Sand set Песок the maintainer picked on 2026-11-19 because a white field is full laser power, and `LumenTheme.DARK`, `lumen_light_*` in `res/values/lumen_tokens.xml` are the first set's numbers for XML), `Tokens`
+Sand set Песок the maintainer picked on 2026-11-19 because a white field is full laser power, and `LumenTheme.DARK`; XML reads the light set as `lumen_light_*`), `Tokens`
 (type, radii, spacing, focus scales, motion times), `Motion` (curves, the system "remove animations" switch).
 
 The theme switch is ONE mechanism for every app: `LumenTheme` stores the choice in Settings.Secure `lumen_ui_theme`
@@ -54,6 +54,6 @@ The settings page shape of Lumen (Android TV settings, pick 2026-11-26 for the p
 guide on the left (path, title, explanation, one fact, a privacy line) and the pane on the right with `PaneRow`s
 (icon, title, second line, a switch or a chevron; focused = the palette's filled pill, 1.03, lifted), list pages
 (`section`, `item`), a `PaneProgress` (title, a gliding bar that keeps a slow pulse, step line) and a `code` box.
-Sizes are design px of the approved mock in `PaneStyle`, colours only from `Palette`, the font from `Inter`. A theme change builds the page again in the new
-palette (ThemeFade). User: lumen-report ReportActivity; a new page of this shape uses these classes, never a copy.
+Sizes are design px of the approved mock in `PaneStyle`, colours only from `Palette`, the font from `Inter`.
+A theme change builds the page again in the new palette (ThemeFade). User: lumen-report ReportActivity; a new page of this shape uses these classes, never a copy.
 
