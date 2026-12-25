@@ -333,6 +333,9 @@ setup	test	headers,sdk	apps/setup/test/run.sh
 setup-pointer	test	-	apps/setup/test/pointer/run.sh
 setup-pointer-mutate	mutants	-	apps/setup/test/pointer/mutate.py
 sign-apps	test	-	tools/sign/test/sign_apps_test.py
+sign-order	test	sdk,program:openssl	tools/sign/test/sign_order_test.py
+sign-order-module	test	sdk,program:openssl,env:LUMEN_APEX_TOOLS,env:LUMEN_MODULE_KEYS,env:LUMEN_MODULE	tools/sign/test/sign_order_module_test.py
+sign-order-mutate	mutants	sdk,program:openssl	tools/sign/test/sign_order_mutate.py
 support-apps-lumeninfo	test	-	support/apps/LumenInfo/test/run.sh
 theme-mutate	mutants	-	tools/theme/test/mutate.py
 theme-places	test	-	tools/theme/test/places_test.py
