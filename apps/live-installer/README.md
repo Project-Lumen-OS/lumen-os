@@ -9,10 +9,13 @@ version without a line is refused. `./gradlew :image-plan:modelTables -PmodelTab
 the catalog of Lumen OS Live is made of the same lines.
 
 - Build: `./gradlew app -Papp=LumenDsuInstall` (app + root engine).
-- Tests of the rules (which version, which image): `./gradlew :live-installer:check`.
-- Installs on made-up partitions: `sh apps/live-installer/test/run.sh` (with `LF_REAL_SUPER_HEADS="hb:... x50:..."` for the real stock heads).
-- The lock of the final install (no leaving or closing it with the remote until it ends, DESIGN.md 2b): quick suite
-  `sh apps/live-installer/test/lock_tests.sh` (+ `wrapper_tests.sh`), mutants `python3 apps/live-installer/test/lock_mutate.py`.
+- Tests: `./gradlew :live-installer:check`. Whole installs on made-up projectors, each guard before a write, the readers of the formats of
+  a stock system, and the keys and the lock of the screens until the install ends (DESIGN.md 2b). They want `python3` and `mke2fs`.
+- Whether these tests see a guard that is gone: `./gradlew :live-installer:pitCheck`. A new mutant that survives needs a test, or its
+  proof in `test/pit-equivalents.tsv`.
+- What the programs of an image and erofs-utils say about what the installer writes: `./gradlew suite-live-installer`. The root wrapper:
+  `./gradlew suite-live-installer-wrapper`.
+- Files of real projectors are never in the tree. Who has them runs `RealStockTest`, which names the variable for each.
 - The check details on screen are plain words (`CheckText`, `res/values*/strings_details.xml`). The app speaks all 17
   languages, from right to left where the language does: `./gradlew :live-installer:check` reads its texts and draws its
   screens in each of them. The

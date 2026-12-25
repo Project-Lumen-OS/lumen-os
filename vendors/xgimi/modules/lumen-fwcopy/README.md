@@ -170,5 +170,5 @@ record call, no journal. `RootMain fwcopy` (LumenDsuInstall) is that dry run on 
   last partition and inside the first stage, the run again ends with the set equal and the other area holding the
   running vendor's file, the running half (its area too) byte for byte as before.
 - The installer's side (consent bound to the plan id, the copy step, the read again before the switch, the write
-  guard, the slot-set rule): Z9xTests, X50Tests and SlotSetTests of the installer app, with a mutator each in
-  `tools/devices/test`.
+  guard, the slot-set rule): CopyTest, ConsentTest, WriteGuardTest, FirstStageTest and SlotSetTest of
+  `./gradlew :live-installer:check`.

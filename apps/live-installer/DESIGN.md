@@ -40,8 +40,8 @@ or with verity_corrupted even when it is marked successful), no stock update pen
 or `state` Unverified..MergeFailed: refusal `ota`, the user waits on stock), no `-cow` in the running table (an update
 still using them, by `snapshots/<name>` or a `<name>-base|-src|-cow-img|-user-cow*` device: `ota`, otherwise the
 leftovers of a finished update, which libsnapshot drops only when the next update starts: refusal `leftover`, waiting
-never helps, only a stick restore or the computer install clears them, `Snapshots.java`, tests `ota:`, mutants
-`tools/devices/test/dsu_ota_mutate.py`), the plan of the new table fits,
+never helps, only a stick restore or the computer install clears them, `Snapshots.java`, tests
+`UpdateTest` and `CowClearTest`), the plan of the new table fits,
 static slot partitions (must-be-same equal; copy-list noted), vbmeta, every allow-listed codec/audio file found
 with the right sha256, boot HAL client kind, gsid. Info lines: keep plugged in (battery n/a), restore stick, erase.
 The **plan id** = sha256 over everything the install will do (tables, extents, slot hashes, vbmeta, blobs image,
@@ -104,8 +104,8 @@ written, host test).
    folders, links; refuses inline data, encryption, compression, meta_bg, a pending journal), its file copied under
    the work dir's `apex/files/<name>/`, which counts as a stock root, and the blobs line names the reason when a stock
    APEX or a file in it cannot be read. Host proof: the real stock 6.15.58 VNDK APEX gives both allow-listed
-   libstagefright_foundation files (d6cd92ce..., 8e36f8ea...) through the engine (test `apex-ext4`, real file from
-   the maintainer's stock dump, never committed).
+   libstagefright_foundation files (d6cd92ce..., 8e36f8ea...) (`RealStockTest`, real file from the maintainer's stock
+   dump, never committed).
 7b. **google** (section 2a): `lumen_gapps_addon_t` = the checked add-on image, only when Google services are Yes.
 8. **table**: LP metadata slot t, primary + backup, then read back, the running slot's table re-hashed (must be
    unchanged), `system_t` / `lumen_blobs_t` re-mapped **through the new table** and compared again.
@@ -180,12 +180,12 @@ So the choice never picks another system image (`Google.java`):
   partition it does not list, `lumen_gapps_addon` included, goes along to the updated slot (the same mechanism that keeps
   `lumen_blobs`, `release/ota/image/lumen_gapps_addon.sh` header). `Google.channel` is that rule; an image with Google inside
   follows its own channel, with Yes only.
-- Proof: `test/GoogleTests.java` (choice, default, saved choice, channel, add-on image, fake HB end to
-  end, refusals), `test/FetchTests.java` (the download against a GitHub-like server on a bad line: a speed limit per
+- Proof: `GoogleTest` (choice, default, saved choice, channel, add-on image, fake HB end to
+  end, refusals), `FetchTest` (the download against a GitHub-like server on a bad line: a speed limit per
   connection, a flow that goes silent after 16 KB, the whole path freezing again and again, a first answer that never
   comes, 404 and 503, a redirect off the hosts, resume after a cancel, the older one-connection .part), `test/gapps_image_tests.sh` (fsck.erofs, dump.erofs owner/mode/label, erofs_kcheck, the
   image's lumen_gapps_addon.sh `check` and boot run accept the add-on built from the fixture zip AND from the real
-  MindTheGapps arm ATV zip of the HB), mutants `tools/devices/test/dsu_google_mutate.py`.
+  MindTheGapps arm ATV zip of the HB).
 - Not proven on a projector: the HB kernel mounting this writer's erofs (fsck.erofs and the script accept it; the
   computer installer's mkfs.erofs image is the one proven live on hb-t9), Google sign-in after an in-trial install,
   an update keeping the add-on made this way.
@@ -223,9 +223,9 @@ progress so he sees the end. Layers (`InstallLock.java` holds the rules):
   gets `blocked`); a heartbeat that stops for 30 s while the progress shows (the root side died with its wrapper,
   or never started) makes the app end the writing state (`failed`, msg "the installer stopped answering") and show
   the error screen: the keys come back in every case.
-- Proof: `test/lock_tests.sh` (LockTests: writing rule, key rule over every key code, heartbeat watch,
-  heartbeat; the wiring of manifest, InstallActivity, WriteActivity, RootMain), `test/wrapper_tests.sh` (wake lock,
-  end states), mutants `test/lock_mutate.py`; the projector app (`InstallGuardTest`, `KeyOrderTest` and `KeyReceiverTest`
+- Proof: `InstallLockTest` (writing rule, key rule over every key code, heartbeat, heartbeat watch), `InstallKeysTest` on Android without
+  a projector (the question about the copy, the request, the keys on each screen, lock task mode, a root side that dies),
+  `test/wrapper_tests.sh` (wake lock, end states); the projector app (`InstallGuardTest`, `KeyOrderTest` and `KeyReceiverTest`
   of `./gradlew :LumenProjector:check`) and Lumen Home (`InstallGuardTest` of
   `./gradlew :home:check`: the rule, and every key of Home). Not proven on a projector: the
   lock task mode on the Lumen TV framework (log line "lock task mode 1" of WriteActivity), Home refused while locked,
@@ -239,8 +239,8 @@ progress so he sees the end. Layers (`InstallLock.java` holds the rules):
 Not used by design, even if it accepted the payload: under Virtual A/B its COW images would live in the DSU's own
 /data (`/data/gsi/ota` of `userdata_gsi`), which does not exist when slot t boots outside the DSU, and the data wipe
 of the first boot would meet a pending merge. The direct path (LP table + dm-linear) has no state outside the two
-slots and was already verified byte for byte against liblp on the HB and X50 super (flasherlib; the Java port gives
-the same table as flasherlib on both real heads, host test).
+slots and was already verified byte for byte against liblp on the HB and X50 super (the first prototype,
+`test/plan_reference.py`; `LpTest` holds the Java planner to it).
 
 ## 4. Per model (Profile.java)
 
@@ -288,9 +288,9 @@ latch closed: no menu, no boot handshake; and the 6.17.12 audio policy source 93
   (`/mnt/vendor/xgimiconfig/<model>/system.ini`; missing folder: FAIL, unreadable `/mnt/vendor/xgimiconfig`: WARN).
 - The app shows its own localized text from `sys.lumen.dsu.model` / `.stock` / `.gate` (`gate_dry`, `gate_refuse`
   in `res/values{,-ru}`: "Модель G0148 с прошивкой 6.17.12 пока не допущена к установке из пробы ...").
-- A change goes into `[release]` of the model, then `modelTables` writes the row. `DsuTests.revisions()` plays every model code
-  x {6.16.24, 6.17.12, other, unknown} through with the verdict of its row: published gate, dry run, real install or refusal
-  with nothing written. The rules of the lookup are in `test/java` (`./gradlew :live-installer:check`).
+- A change goes into `[release]` of the model, then `modelTables` writes the row. `RevisionInstallTest` plays every model code
+  x {6.16.24, 6.17.12, other, unknown} through with the verdict of its row, `InstallTest` installs on each open one. The rules of the
+  lookup are in `RevisionsTest`.
 
 ### 4.1 X50 (G0111): facts from the full dump (2026-11-08)
 Real bytes used by the host tests (never committed): the super head (first MiB = the earlier `x50_super_head.bin`,
@@ -354,7 +354,7 @@ boot areas, uenv, xgimidatabase / xgimisps / xgimicri / persist / project_id / t
 HAL's unbootable call ask the guard before opening anything, in the dry run as well (a dry run that would be refused
 fails the same way). Allowed: exactly the list above. A profile that listed boot or vendor, a plan that placed system_b
 on a stock extent, a write into slot a's metadata, a write to `vbmeta_a` before the switch: refused, nothing written
-(tests `z9x: guard: ...`, mutants `tools/devices/test/dsu_z9x_mutate.py`).
+(`WriteGuardTest`; `./gradlew :live-installer:pitest` asks whether the tests see a guard that is gone).
 
 Way back on the Z9X:
 - before the switch every failure leaves stock active with nothing of slot a changed (the HB rule, section 3);
@@ -373,7 +373,7 @@ Way back on the Z9X:
   table header in super is byte-equal to the recorded one and the recorded sector still starts with the recorded
   4096 bytes. An update to slot s rewrites that table first (libsnapshot), and lumen_blobs goes along to the new slot,
   so the record then names the running slot: from then on there is no stock slot and the first-start escape below
-  does not act. Host proof: `test/run.sh` installs the fake HB with the engine and runs the gate's
+  does not act. Host proof: `test/readers.sh` installs the fake HB with the engine and runs the gate's
   `hb:first_engine` cases on its super, lumen_blobs_b and vbmeta_a (a hung first start goes back to stock,
   refused after one byte of slot a's table changes). Not yet run on a projector.
 - Texts: all 17 languages, plain words, no semicolons, no long dashes, no technical words (`InstallerTextsTest`). The check
@@ -414,7 +414,7 @@ on the builder (not done here); host check: the patch applies to the pinned syst
 | claim | status |
 |---|---|
 | DSU of Lumen 1.0.9 boots on XGIMI with the stock gsid, next boot back | PROVEN live, a test Z9X, 2026-11-08 |
-| LP reader/writer byte-exact on HB and X50 super; Java = flasherlib plan on both | PROVEN host (real heads) |
+| LP reader/writer byte-exact on HB and X50 super; the same plan as the first prototype | PROVEN host (real heads) |
 | HB plan: system_b at sector 4147200, 1279 MiB free in aligned gaps, 1.0.9 HB image (604 MiB) + blobs fit | PROVEN host (real HB head) |
 | blobs partition accepted by the image's lumen_blobs.sh (Z9X and HB lists) | PROVEN host |
 | BCB bytes = installer's pinned request; BCAB decode/predict on HB bytes | PROVEN host |
@@ -427,7 +427,7 @@ on the builder (not done here); host check: the patch applies to the pinned syst
 | MBOOT boots a slot whose vbmeta is the stock vbmeta with flags 3 | PROVEN on this HB (Visit 1 2026-10-29 wrote stock vbmeta + flags 3 to both slots; stock and Lumen booted, OTA T7 switched a -> b -> a) |
 | slot t boots with copied optee/armfw/xgimiconfig; A/B fallback to s | LIKELY (the copies are byte-equal to s on the dump except filler) |
 | first-start escape: BCB, set-active read-back, refusals, the last step of each family | PROVEN host (`tools/devices/test/lumen_ota_test.sh` first_*); live UNPROVEN |
-| X50: dump facts of 4.1, plan on the real X50 head, fake X50 install end to end (G0111 and G0100: X50Tests, mutants dsu_x50_mutate.py), the image's x50_blobs.sh accepts the engine's 16 MiB partition (11 of 11, sys.lumen.nui=ok) | PROVEN host |
+| X50: dump facts of 4.1, plan on the real X50 head, fake X50 install end to end (every model of the family: `X50Test`), the image's x50_blobs.sh accepts the engine's 16 MiB partition (11 of 11, sys.lumen.nui=ok) | PROVEN host |
 | X50: boot HAL in the DSU, MBOOT with flag-3 vbmeta_b, slot b first boot, recovery wipe via BCB, A/B fallback | UNPROVEN (the maintainer's T1-T3, the design notes) |
 
 ## 9. First HB test (exact)
