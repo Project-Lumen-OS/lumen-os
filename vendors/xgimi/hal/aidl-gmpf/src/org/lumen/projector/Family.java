@@ -45,11 +45,6 @@ public final class Family {
     /** power.StandbyActivity: the hold never lasts longer, also with the waking key held down. */
     public static final long WAKE_HOLD_MAX_MS = 1500;
 
-    /**
-     * dream.DreamSettings (hb-t8c fix2): the stock HB screensaver timer 1:1 (newsettings res/raw/screen.json node
-     * screen_waiting_time_close): Never, 1, 5, 10, 30 min, 1 h in that order (DreamSettings.DELAY_NEVER = Never).
-     */
-    public static final int[] DREAM_DELAYS = {-1, 1, 5, 10, 30, 60};
     /** dream.DreamSettings: the stock default is Never (def_screen_off_timeout 2147483647), applied once. */
     public static final boolean DREAM_DEFAULT_NEVER = true;
 

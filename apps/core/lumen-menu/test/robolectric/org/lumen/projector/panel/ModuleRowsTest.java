@@ -69,6 +69,34 @@ public final class ModuleRowsTest {
         assertThat(asked).isAtLeast(12);
     }
 
+    /** The switch of the screensaver is a module's; without it, or with it on, the shared rows are open. */
+    @Test
+    public void aScreensaverThatIsOffCannotBeShownOrStarted() {
+        for (String on : new String[] {null, "on", "off"}) {
+            MenuState.Builder b = MenuState.builder();
+            rows.read(MenuState.builder().put(FeatureId.SETTINGS_SCREENSAVER, on).build(), b);
+            MenuState now = b.build();
+            assertWithMessage("" + on).that(now.disabled(FeatureId.SETTINGS_SCREENSAVER_SHOW)).isEqualTo("off".equals(on));
+            assertWithMessage("" + on).that(now.disabled(FeatureId.SETTINGS_SCREENSAVER_NOW)).isEqualTo("off".equals(on));
+            assertWithMessage("" + on).that(now.disabled(FeatureId.SETTINGS_SCREENSAVER_DELAY)).isFalse();
+        }
+    }
+
+    /** A model lists the times of its stock; one that was stored elsewhere is listed too, at its place. */
+    @Test
+    public void theTimesAreThoseOfTheModel() throws Exception {
+        TestProjector.profile(app, "\"settings.screensaver_delay\": {\"options\": [\"m5\", \"m15\", \"m120\"], \"ordered\": true}");
+        rows = new ModuleScreens(app, MenuController.profile(app));
+        assertThat(set(FeatureId.SETTINGS_SCREENSAVER_DELAY, "m15")).isEqualTo(ResultKind.DONE);
+        assertThat(read().options(FeatureId.SETTINGS_SCREENSAVER_DELAY)).containsExactly("m5", "m15", "m120").inOrder();
+        assertThat(set(FeatureId.SETTINGS_SCREENSAVER_DELAY, "m20")).isEqualTo(ResultKind.DONE);
+        assertThat(read().options(FeatureId.SETTINGS_SCREENSAVER_DELAY)).containsExactly("m5", "m15", "m20", "m120").inOrder();
+        ValueText words = new ValueText(app, MenuController.profile(app));
+        String[][] all = {{"never", app.getString(R.string.lumen_m_dream_never)}, {"m20", app.getString(R.string.lumen_m_dream_minutes, 20)},
+                {"m120", app.getString(R.string.lumen_m_dream_hours, 2)}};
+        for (String[] w : all) assertThat(words.option(FeatureId.SETTINGS_SCREENSAVER_DELAY, w[0], null).toString()).isEqualTo(w[1]);
+    }
+
     private ResultKind set(FeatureId f, String value) {
         List<Result> got = new ArrayList<>();
         rows.set(f, value, got::add);

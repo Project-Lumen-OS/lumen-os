@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screensaver rows of General and the console rows of Game mode, translation of values/lumen_strings_modules.xml. -->
+<resources>
+    <string name="lumen_m_dream_note">عند الإيقاف، ينتقل جهاز العرض إلى السكون بعد مدة عدم النشاط</string>
+    <string name="lumen_m_dream_light">سطوع شاشة التوقف</string>
+    <string name="lumen_m_dream_light_note">يخفض سطوع جهاز العرض أثناء تشغيل شاشة التوقف لتوفير الطاقة وتقليل الضجيج</string>
+    <string name="lumen_m_dream_light_lowest">الأدنى</string>
+    <string name="lumen_m_dream_light_low">منخفض</string>
+    <string name="lumen_m_dream_light_unchanged">بدون تغيير</string>
+    <string name="lumen_m_dream_standby">وضع الاستعداد بعد</string>
+    <string name="lumen_m_dream_choose_photos">اختيار الصور</string>
+    <string name="lumen_m_game_auto_console">تلقائي لأجهزة الألعاب</string>
+    <string name="lumen_m_game_hfr_consoles">120 هرتز لأجهزة الألعاب</string>
+    <string name="lumen_m_game_input_console">هذا الإدخال جهاز ألعاب</string>
+</resources>

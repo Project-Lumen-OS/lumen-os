@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screensaver rows of General and the console rows of Game mode, translation of values/lumen_strings_modules.xml. -->
+<resources>
+    <string name="lumen_m_dream_note">Kapalıyken projektör boşta kalma süresinden sonra uyku moduna geçer</string>
+    <string name="lumen_m_dream_light">Ekran koruyucu parlaklığı</string>
+    <string name="lumen_m_dream_light_note">Ekran koruyucu çalışırken projektör parlaklığını düşürür: daha az enerji, daha sessiz</string>
+    <string name="lumen_m_dream_light_lowest">En düşük</string>
+    <string name="lumen_m_dream_light_low">Düşük</string>
+    <string name="lumen_m_dream_light_unchanged">Değişmez</string>
+    <string name="lumen_m_dream_standby">Bekleme moduna geçiş süresi</string>
+    <string name="lumen_m_dream_choose_photos">Fotoğraf seç</string>
+    <string name="lumen_m_game_auto_console">Konsol için otomatik mod</string>
+    <string name="lumen_m_game_hfr_consoles">Konsollar için 120 Hz</string>
+    <string name="lumen_m_game_input_console">Bu giriş bir oyun konsolu</string>
+</resources>

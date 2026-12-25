@@ -155,6 +155,9 @@ final class MenuLabels {
             case "game.mode": return R.string.lumen_m_panel_game_mode;
             case "game.speed": return R.string.lumen_m_panel_game_speed;
             case "game.native_fps": return R.string.lumen_m_game_native_fps;
+            case "game.auto_console": return R.string.lumen_m_game_auto_console;
+            case "game.hfr_consoles": return R.string.lumen_m_game_hfr_consoles;
+            case "game.input_console": return R.string.lumen_m_game_input_console;
             case "hdmi.edid": return R.string.lumen_m_hdmi_mode;
             case "hdmi.range": return R.string.lumen_m_hdmi_range;
             case "keystone.ak_now": return R.string.lumen_m_panel_ak_now;
@@ -192,6 +195,10 @@ final class MenuLabels {
             case "settings.hdmi": return R.string.lumen_m_hdmi_options;
             case "settings.colour_vision": return R.string.lumen_m_colour_vision;
             case "settings.temperature": return R.string.lumen_m_temperature;
+            case "settings.screensaver": return R.string.lumen_m_dream;
+            case "settings.screensaver_light": return R.string.lumen_m_dream_light;
+            case "settings.screensaver_standby": return R.string.lumen_m_dream_standby;
+            case "settings.screensaver_photos": return R.string.lumen_m_dream_choose_photos;
             case "settings.screensaver_now": return R.string.lumen_m_dream_now;
             case "settings.screensaver_delay": return R.string.lumen_m_dream_delay;
             case "settings.screensaver_show": return R.string.lumen_m_dream_show;
@@ -220,6 +227,8 @@ final class MenuLabels {
             case "picture.keep_contrast": return R.string.lumen_m_keep_contrast_note;
             case "picture.dble_off_3d": return R.string.lumen_m_dble_off_3d_note;
             case "picture.iris_light": return R.string.lumen_m_iris_light_note;
+            case "settings.screensaver": return R.string.lumen_m_dream_note;
+            case "settings.screensaver_light": return R.string.lumen_m_dream_light_note;
             default: return 0;
         }
     }
@@ -375,7 +384,7 @@ final class MenuLabels {
             case "picture.pq.saturation": return R.drawable.lumen_ic_palette;
             case "picture.pq.sharpness": return R.drawable.lumen_ic_sharpness;
             // the full menu's rows as quick tiles (2026-11-24, Lucide, tools/qpd_icons.py): a row of a page takes
-            // its page's icon (MenuController.quickIcon)
+            // its page's icon (QuickCard.icon)
             case "picture.memc": return R.drawable.lumen_qpd_ic_memc;
             case "picture.ai_contrast": return R.drawable.lumen_qpd_ic_ai;
             case "picture.dynamic_black":
@@ -616,12 +625,9 @@ final class MenuLabels {
             case "projection.mode|auto": return R.string.lumen_m_panel_proj_auto;
             case "projection.mode|ceiling": return R.string.lumen_m_panel_proj_ceiling;
             case "projection.mode|table": return R.string.lumen_m_panel_proj_table;
-            case "settings.screensaver_delay|never": return R.string.lumen_m_dream_never;
-            case "settings.screensaver_delay|m1": return R.string.lumen_m_dream_m1;
-            case "settings.screensaver_delay|m5": return R.string.lumen_m_dream_m5;
-            case "settings.screensaver_delay|m10": return R.string.lumen_m_dream_m10;
-            case "settings.screensaver_delay|m30": return R.string.lumen_m_dream_m30;
-            case "settings.screensaver_delay|m60": return R.string.lumen_m_dream_m60;
+            case "settings.screensaver_light|lowest": return R.string.lumen_m_dream_light_lowest;
+            case "settings.screensaver_light|low": return R.string.lumen_m_dream_light_low;
+            case "settings.screensaver_light|unchanged": return R.string.lumen_m_dream_light_unchanged;
             case "settings.screensaver_show|sky": return R.string.lumen_m_dream_sky;
             case "settings.screensaver_show|gallery": return R.string.lumen_m_dream_gallery;
             case "settings.screensaver_show|photos": return R.string.lumen_m_dream_photos;
@@ -658,10 +664,6 @@ final class MenuLabels {
         }
     }
 
-    /**
-     * optionFormat: the label of every number token of a choice feature, a format with the number as %1$d (the screen
-     * sizes in inches, the white balance grey levels in percent), 0 when its tokens have labels of their own.
-     */
     /** Rows whose option tokens are their own label: the serial ID's letter a..z (shown as A..Z) and number 0..20. */
     static boolean ownLabels(String feature) {
         switch (feature) {
@@ -671,6 +673,19 @@ final class MenuLabels {
         }
     }
 
+    /** Rows whose option tokens are times ({@link org.lumen.system.ScreensaverDelay}): the words are made from the number. */
+    static boolean times(String feature) {
+        switch (feature) {
+            case "settings.screensaver_delay": return true;
+            case "settings.screensaver_standby": return true;
+            default: return false;
+        }
+    }
+
+    /**
+     * optionFormat: the label of every number token of a choice feature, a format with the number as %1$d (the screen
+     * sizes in inches, the white balance grey levels in percent), 0 when its tokens have labels of their own.
+     */
     static int optionFormat(String feature) {
         switch (feature) {
             case "picture.hdr.screen_size": return R.string.lumen_m_inches;

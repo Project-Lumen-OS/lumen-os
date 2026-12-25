@@ -5,6 +5,7 @@ import android.content.Context;
 
 import org.lumen.audio.BootSound;
 import org.lumen.parental.ParentalClient;
+import org.lumen.hdmiports.HdmiPort;
 import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
@@ -13,6 +14,7 @@ import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.menu.Trait;
 import org.lumen.menu.ValueSource;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.ScreenReturnActivity;
@@ -41,6 +43,7 @@ import org.lumen.wallcolor.WallColor;
 
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -50,7 +53,9 @@ final class ModuleScreens implements ValueSource {
     private static final Set<FeatureId> MINE = EnumSet.noneOf(FeatureId.class);
 
     static {
-        for (FeatureId f : FeatureId.values()) if (f.own() && !InputPictures.ROWS.contains(f) && !HomeRows.ROWS.contains(f)) MINE.add(f);
+        for (FeatureId f : FeatureId.values()) {
+            if (f.own() && !f.is(Trait.MODULE) && !InputPictures.ROWS.contains(f) && !HomeRows.ROWS.contains(f)) MINE.add(f);
+        }
     }
 
     private final Context app;
@@ -308,15 +313,6 @@ final class ModuleScreens implements ValueSource {
         return true;
     }
 
-    /** The start after list: the stock times, plus a stored time outside them with its own label. */
-    private static void delayOptions(Context c, MenuState.Builder b, String current) {
-        java.util.List<String> opts = ScreensaverDelay.options(current);
-        b.options(FeatureId.SETTINGS_SCREENSAVER_DELAY, opts);
-        if (!java.util.Arrays.asList(ScreensaverDelay.TOKENS).contains(current)) {
-            b.label(FeatureId.SETTINGS_SCREENSAVER_DELAY, current, delayLabel(c, current));
-        }
-    }
-
     /** The Show list: the dreams installed on this unit, each under its own name as TvSettings lists it. */
     private static void showOptions(Context c, MenuState.Builder b) {
         java.util.List<String> opts = ScreensaverDreams.options(c);
@@ -325,12 +321,6 @@ final class ModuleScreens implements ValueSource {
             CharSequence l = ScreensaverDreams.label(c, ScreensaverShow.dream(t));
             if (l != null) b.label(FeatureId.SETTINGS_SCREENSAVER_SHOW, t, l.toString());
         }
-    }
-
-    static String delayLabel(Context c, String token) {
-        Integer m = ScreensaverDelay.minutes(token);
-        if (m == null || m < 0) return c.getString(R.string.lumen_m_dream_never);
-        return m % 60 == 0 ? c.getString(R.string.lumen_m_dream_hours, m / 60) : c.getString(R.string.lumen_m_dream_minutes, m);
     }
 
     /**
@@ -355,13 +345,34 @@ final class ModuleScreens implements ValueSource {
         b.hide(FeatureId.NETWORK_HOTSPOT_RESET);
     }
 
+    /** {@link FeatureId#INPUT} while no HDMI input is on screen; an input is {@link #PORT} and its number. */
+    static final String HOME = "home", PORT = "hdmi";
+
+    /** What is on screen, by the name of what is plugged in there; nothing while the HDMI app does not say it. */
+    private static void input(Context c, MenuState.Builder b) {
+        int[] open = HdmiPorts.shown(c);
+        if (open == null) return;
+        if (open.length == 0) {
+            b.put(FeatureId.INPUT, HOME).label(FeatureId.INPUT, HOME, c.getString(R.string.lumen_m_input_android));
+            return;
+        }
+        String name = "HDMI " + open[0];
+        List<HdmiPort> ports = HdmiPorts.read(c);
+        if (ports != null) for (HdmiPort p : ports) if (p.port == open[0]) name = p.title != null ? p.title : HdmiPage.title(p);
+        b.put(FeatureId.INPUT, PORT + open[0]).label(FeatureId.INPUT, PORT + open[0], name);
+    }
+
     /** The hotspot is asked for only where this projector has its rows: no Android hotspot calls elsewhere. */
     @Override public void read(MenuState now, MenuState.Builder b) {
         if (profile.has(FeatureId.NETWORK_HOTSPOT) && available(FeatureId.NETWORK_HOTSPOT)) hotspot(app, profile, b);
         for (FeatureId f : MINE) b.put(f, get(app, f));
-        String delay = get(app, FeatureId.SETTINGS_SCREENSAVER_DELAY);
-        if (delay != null) delayOptions(app, b, delay);
+        if (profile.has(FeatureId.INPUT)) input(app, b);
+        FeatureId delay = FeatureId.SETTINGS_SCREENSAVER_DELAY;       // a stored time outside the model's list stays readable
+        b.options(delay, ScreensaverDelay.options(profile.options(delay), get(app, delay)));
         if (profile.has(FeatureId.SETTINGS_SCREENSAVER_SHOW)) showOptions(app, b);   // package lookups only where the row is
+        if (Boolean.FALSE.equals(now.on(FeatureId.SETTINGS_SCREENSAVER))) {      // switched off: there is none to show or start
+            b.disable(FeatureId.SETTINGS_SCREENSAVER_SHOW).disable(FeatureId.SETTINGS_SCREENSAVER_NOW);
+        }
         if (!NetworkAdb.usable(app)) b.disable(FeatureId.DEV_NETWORK_ADB);   // grey without USB debugging, as Android
         facts(app, b);
     }

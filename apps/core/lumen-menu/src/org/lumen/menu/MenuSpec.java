@@ -52,10 +52,10 @@ public final class MenuSpec {
     /** The group header that is a thin line, no text (stock setting_common_line between two groups). */
     public static final String LINE = "line";
     /**
-     * General's groups the code names: rows other modules add to General (the screensaver) go right after Display and
-     * menu and always above Help, so Send a problem report stays at the bottom (option B 2026-11-26).
+     * General's groups the code names. A model with more than the stock rows of the screensaver has all of them in a group of
+     * their own behind Display and menu ({@link #ownScreensaver}); the others have the stock ones in Display and menu.
      */
-    public static final String LANGUAGE_TIME = "language_time", DISPLAY_MENU = "display_menu", HELP = "help";
+    public static final String LANGUAGE_TIME = "language_time", DISPLAY_MENU = "display_menu", SCREENSAVER = "screensaver", HELP = "help";
     /** The header id of the picture page's first group (stock image_title_v4, "Picture"). */
     public static final String PICTURE_HEADER = "image";
     /**
@@ -180,7 +180,8 @@ public final class MenuSpec {
                             FeatureId.SOUND_KEY_TONE}}},
             {PROJECTION, new Object[][]{{null, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR}}},
             {GAME, new Object[][]{{null, FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM,
-                    FeatureId.GAME_NATIVE_FPS}}},
+                    FeatureId.GAME_NATIVE_FPS, FeatureId.GAME_AUTO_CONSOLE, FeatureId.GAME_HFR_CONSOLES,
+                    FeatureId.GAME_INPUT_CONSOLE}}},
             {EYE, new Object[][]{{null, FeatureId.EYE}}},
             {NETWORK, new Object[][]{                   // stock Settings > Network: Wi-Fi, a line, the hotspot rows
                     {null, FeatureId.NETWORK_WIFI},
@@ -198,6 +199,10 @@ public final class MenuSpec {
                     {DISPLAY_MENU, FeatureId.EYE, FeatureId.SETTINGS_SCREENSAVER_NOW, FeatureId.SETTINGS_SCREENSAVER_DELAY,
                             FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.EYE_ELDER_COLOR, FeatureId.SETTINGS_COLOUR_VISION,
                             FeatureId.SETTINGS_MENU_SIDE, FeatureId.SETTINGS_MENU_DENSITY, FeatureId.SETTINGS_ANIM_SPEED},
+                    {SCREENSAVER, FeatureId.SETTINGS_SCREENSAVER, FeatureId.SETTINGS_SCREENSAVER_DELAY,
+                            FeatureId.SETTINGS_SCREENSAVER_LIGHT, FeatureId.SETTINGS_SCREENSAVER_STANDBY,
+                            FeatureId.SETTINGS_SCREENSAVER_SHOW, FeatureId.SETTINGS_SCREENSAVER_PHOTOS,
+                            FeatureId.SETTINGS_SCREENSAVER_NOW},
                     {"remote_voice", FeatureId.SETTINGS_REMOTE, FeatureId.SETTINGS_REMOTE_KEYS,
                             FeatureId.SETTINGS_REMOTE_REMINDER, FeatureId.SETTINGS_GEAR_KEY, FeatureId.VOICE_SPEAK,
                             FeatureId.VOICE_KEY},
@@ -485,19 +490,30 @@ public final class MenuSpec {
 
     /**
      * Groups with the rows the profile has (a page row only with its page), minus {@code leaveOut}; empty ones go, and
-     * a line that would open the page is no line (a line only stands between two groups).
+     * a line that would open the page is no line (a line only stands between two groups). A row stands once: in the group of
+     * the screensaver where the model has that group, else where the table has it first.
      */
     private static List<Group> groups(Object[][] table, MenuProfile p, Set<FeatureId> leaveOut, Map<FeatureId, List<Group>> pages) {
         List<Group> groups = new ArrayList<>();
+        boolean saver = ownScreensaver(p);
         for (Object[] g : table) {
             List<FeatureId> rs = new ArrayList<>();
+            boolean its = SCREENSAVER.equals(g[0]);
+            if (its && !saver) continue;
             for (int i = 1; i < g.length; i++) {
                 FeatureId f = (FeatureId) g[i];
+                if (saver && !its && f.id.startsWith(FeatureId.SETTINGS_SCREENSAVER.id)) continue;
                 if (p.has(f) && !leaveOut.contains(f) && (f.kind != FeatureKind.PAGE || pages.containsKey(f))) rs.add(f);
             }
             if (!rs.isEmpty()) groups.add(new Group(groups.isEmpty() && LINE.equals(g[0]) ? null : (String) g[0], rs));
         }
         return groups;
+    }
+
+    /** The model has rows of the screensaver that only a module of its app gives. */
+    public static boolean ownScreensaver(MenuProfile p) {
+        return p.has(FeatureId.SETTINGS_SCREENSAVER) || p.has(FeatureId.SETTINGS_SCREENSAVER_LIGHT)
+                || p.has(FeatureId.SETTINGS_SCREENSAVER_STANDBY) || p.has(FeatureId.SETTINGS_SCREENSAVER_PHOTOS);
     }
 
     /** The features with a feature tile on the card: per slot the first candidate the profile has, else the second. */

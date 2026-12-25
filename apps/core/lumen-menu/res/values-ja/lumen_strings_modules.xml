@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screensaver rows of General and the console rows of Game mode, translation of values/lumen_strings_modules.xml. -->
+<resources>
+    <string name="lumen_m_dream_note">オフの場合、操作がない時間が過ぎるとプロジェクターはスリープします</string>
+    <string name="lumen_m_dream_light">スクリーンセーバーの明るさ</string>
+    <string name="lumen_m_dream_light_note">スクリーンセーバー中はプロジェクターの明るさを下げ、省電力で静かにします</string>
+    <string name="lumen_m_dream_light_lowest">最低</string>
+    <string name="lumen_m_dream_light_low">低</string>
+    <string name="lumen_m_dream_light_unchanged">変更しない</string>
+    <string name="lumen_m_dream_standby">スタンバイまでの時間</string>
+    <string name="lumen_m_dream_choose_photos">写真を選択</string>
+    <string name="lumen_m_game_auto_console">ゲーム機の自動ゲームモード</string>
+    <string name="lumen_m_game_hfr_consoles">ゲーム機で120Hz</string>
+    <string name="lumen_m_game_input_console">この入力はゲーム機</string>
+</resources>

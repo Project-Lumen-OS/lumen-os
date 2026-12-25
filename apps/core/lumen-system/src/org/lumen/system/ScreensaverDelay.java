@@ -9,17 +9,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The stock screensaver page's "start after" row (newsettings screen.json screen_waiting_time_close: Never, 1, 5, 10,
- * 30 min, 1 h) over Android's own idle time, Settings.System screen_off_timeout, as the Z9X HB DreamSettings stores it
- * ("Never" = Integer.MAX_VALUE). Tokens: never, or m + minutes. A stored time outside the stock list stays readable
- * as its own token, so the row never shows a value that is not there. Writing needs WRITE_SETTINGS (the projector
- * apps run as system or platform).
+ * The stock screensaver page's "start after" row (newsettings screen.json screen_waiting_time_close) over Android's own
+ * idle time, Settings.System screen_off_timeout, stored as the stock does ("Never" = Integer.MAX_VALUE). Tokens: never, or
+ * m + minutes. Which times a model lists is its menu profile's; a stored time outside the list stays readable as its own
+ * token, so the row never shows a value that is not there. Writing needs WRITE_SETTINGS (the projector apps run as system or
+ * platform).
  */
 public final class ScreensaverDelay {
     private static final String TAG = "LumenSystem";
 
-    /** The stock list, in its order. */
-    public static final String[] TOKENS = {"never", "m1", "m5", "m10", "m30", "m60"};
     public static final String NEVER = "never";
     /** The value Android reads as no idle time at all. */
     static final long NEVER_MS = Integer.MAX_VALUE;
@@ -43,12 +41,12 @@ public final class ScreensaverDelay {
         return m <= MAX_MINUTES ? m : null;
     }
 
-    /** The stock list, plus {@code current} at its place when it is not one of them. */
-    public static List<String> options(String current) {
-        List<String> out = new ArrayList<>(java.util.Arrays.asList(TOKENS));
+    /** {@code listed}, plus {@code current} at its place when it is not one of them. */
+    public static List<String> options(List<String> listed, String current) {
+        List<String> out = new ArrayList<>(listed);
         Integer cm = minutes(current);
         if (cm == null || out.contains(current)) return out;
-        int at = 1;
+        int at = 0;
         while (at < out.size() && minutes(out.get(at)) < cm) at++;
         out.add(at, current);
         return out;

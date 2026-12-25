@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screensaver rows of General and the console rows of Game mode, translation of values/lumen_strings_modules.xml. -->
+<resources>
+    <string name="lumen_m_dream_note">Si désactivé, le projecteur se met en veille après la durée d\'inactivité</string>
+    <string name="lumen_m_dream_light">Luminosité</string>
+    <string name="lumen_m_dream_light_note">Baisse la luminosité du projecteur pendant l\'économiseur d\'écran : moins d\'énergie et moins de bruit</string>
+    <string name="lumen_m_dream_light_lowest">Minimale</string>
+    <string name="lumen_m_dream_light_low">Basse</string>
+    <string name="lumen_m_dream_light_unchanged">Inchangée</string>
+    <string name="lumen_m_dream_standby">Veille après</string>
+    <string name="lumen_m_dream_choose_photos">Choisir des photos</string>
+    <string name="lumen_m_game_auto_console">Mode jeu auto pour consoles</string>
+    <string name="lumen_m_game_hfr_consoles">120 Hz pour les consoles</string>
+    <string name="lumen_m_game_input_console">Cette entrée est une console</string>
+</resources>

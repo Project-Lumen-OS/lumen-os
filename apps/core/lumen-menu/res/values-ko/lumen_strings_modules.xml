@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screensaver rows of General and the console rows of Game mode, translation of values/lumen_strings_modules.xml. -->
+<resources>
+    <string name="lumen_m_dream_note">끄면 대기 시간이 지난 후 프로젝터가 절전 모드로 전환됩니다</string>
+    <string name="lumen_m_dream_light">화면 보호기 밝기</string>
+    <string name="lumen_m_dream_light_note">화면 보호기가 실행되는 동안 프로젝터 밝기를 낮춰 전력을 절약하고 소음을 줄입니다</string>
+    <string name="lumen_m_dream_light_lowest">가장 낮음</string>
+    <string name="lumen_m_dream_light_low">낮음</string>
+    <string name="lumen_m_dream_light_unchanged">변경 안함</string>
+    <string name="lumen_m_dream_standby">대기 모드 전환 시간</string>
+    <string name="lumen_m_dream_choose_photos">사진 선택</string>
+    <string name="lumen_m_game_auto_console">콘솔 자동 게임 모드</string>
+    <string name="lumen_m_game_hfr_consoles">콘솔용 120Hz</string>
+    <string name="lumen_m_game_input_console">이 입력은 게임 콘솔</string>
+</resources>

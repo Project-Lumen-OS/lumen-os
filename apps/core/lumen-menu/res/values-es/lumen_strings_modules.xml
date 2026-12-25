@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screensaver rows of General and the console rows of Game mode, translation of values/lumen_strings_modules.xml. -->
+<resources>
+    <string name="lumen_m_dream_note">Si está desactivado, el proyector entra en reposo tras el tiempo de inactividad</string>
+    <string name="lumen_m_dream_light">Brillo del salvapantallas</string>
+    <string name="lumen_m_dream_light_note">Reduce el brillo del proyector mientras se muestra el salvapantallas: ahorra energía y hace menos ruido</string>
+    <string name="lumen_m_dream_light_lowest">Mínimo</string>
+    <string name="lumen_m_dream_light_low">Bajo</string>
+    <string name="lumen_m_dream_light_unchanged">Sin cambios</string>
+    <string name="lumen_m_dream_standby">Modo de espera tras</string>
+    <string name="lumen_m_dream_choose_photos">Elegir fotos</string>
+    <string name="lumen_m_game_auto_console">Automático en consolas</string>
+    <string name="lumen_m_game_hfr_consoles">120 Hz para consolas</string>
+    <string name="lumen_m_game_input_console">Esta entrada es una consola</string>
+</resources>

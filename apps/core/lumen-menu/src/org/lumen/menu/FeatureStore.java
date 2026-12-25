@@ -196,6 +196,7 @@ public final class FeatureStore {
         if (own == null && !dev.ready()) return Answer.of(ResultKind.NOT_READY, f, value, who);
         if (value != null && f.is(Trait.SKIP_SAME) && now != null && value.equals(now.get(f))) return Answer.same(f, value, who);
         if (value != null && SignalRule.greyed(profile, f, now).contains(value)) return Answer.refused(f, value, who, null, Answer.NOT_NOW);
+        if (now != null && now.disabled(f)) return Answer.refused(f, value, who, null, Answer.NOT_NOW);
         if (f.is(Trait.SETUP_GATED) && !dev.setupDone()) {
             return Answer.refused(f, value, who, Note.toast("lumen_m_toast_setup_running"), Answer.SETUP);
         }

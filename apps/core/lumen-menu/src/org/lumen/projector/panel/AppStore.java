@@ -19,7 +19,15 @@ import org.lumen.menu.ValueSource;
 
 /** The {@link FeatureStore} of a projector app on Android. The app's menu owner keeps the one it makes. */
 public final class AppStore {
+    private static final List<ValueSource> MODULES = new ArrayList<>();
+
     private AppStore() {}
+
+    /**
+     * Rows that a module of the app keeps itself (the screensaver, the consoles): where the module is, its rows are. At the
+     * start of the app, before anybody asks for a value.
+     */
+    public static void add(ValueSource rows) { MODULES.add(rows); }
 
     /** {@code home}: the app's home screens and recent apps, null: it has no such rows. */
     public static FeatureStore of(Context c, ProjectorFeatures dev, HomeRows.Owner home) { return of(c, dev, home, new OnAndroid()); }
@@ -30,7 +38,8 @@ public final class AppStore {
         Context app = c.getApplicationContext();
         MenuProfile p = MenuController.profile(app);
         InputPictures inputs = new InputPictures(app, dev, p);
-        List<ValueSource> own = new ArrayList<>(Arrays.asList(new ModuleScreens(app, p), new CustomPictures(app, dev, p), inputs));
+        List<ValueSource> own = new ArrayList<>(MODULES);
+        own.addAll(Arrays.asList(new ModuleScreens(app, p), new CustomPictures(app, dev, p), inputs));
         if (home != null) own.add(new HomeRows(app, home));
         FeatureStore s = new FeatureStore(dev, p, own, threads, FeatureWatch::changed);
         inputs.reread(s::refresh);

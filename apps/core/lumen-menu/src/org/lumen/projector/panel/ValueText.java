@@ -11,7 +11,9 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuState;
+import org.lumen.menu.sound.SoundOutputs;
 import org.lumen.projector.R;
+import org.lumen.system.ScreensaverDelay;
 
 /**
  * The words for a value, the same on a row, a tile, the bar of a remote key and in a question. A value that was read always has
@@ -40,6 +42,28 @@ final class ValueText {
         return brief != 0 ? app.getString(brief) : now(f, st);
     }
 
+    /** What is on screen and the format of its signal ("HDMI 1  ·  HDR10"), null while neither was read. */
+    CharSequence input(MenuState st) {
+        String v = st == null ? null : st.get(FeatureId.INPUT), name = v == null ? null : st.label(FeatureId.INPUT, v);
+        CharSequence format = format(st);
+        if (name == null) return format.length() == 0 ? null : format;
+        return format.length() == 0 ? name : name + "  \u00B7  " + format;
+    }
+
+    /** The game mode; {@code closed} on what is no HDMI input it is no mode that says anything, but that it needs one. */
+    CharSequence game(MenuState st, boolean closed) {
+        String v = st == null ? null : st.get(FeatureId.INPUT);
+        if (closed && ModuleScreens.HOME.equals(v)) return app.getString(R.string.lumen_hdmi_only);
+        return now(FeatureId.GAME_MODE, st);
+    }
+
+    /** The sound output that is chosen; none stored is the automatic choice. */
+    CharSequence output(MenuState st) {
+        if (st == null) return null;
+        String v = st.get(FeatureId.SOUND_OUTPUT);
+        return option(FeatureId.SOUND_OUTPUT, v == null || v.isEmpty() ? SoundOutputs.AUTO : v, st);
+    }
+
     /** The label of the option {@code token}. */
     CharSequence option(FeatureId f, String token, MenuState st) {
         String own = st == null ? null : st.label(f, token);
@@ -47,12 +71,19 @@ final class ValueText {
         int r = MenuLabels.option(f, token);
         if (r != 0) return app.getString(r);
         if (MenuLabels.ownLabels(f.id)) return token.toUpperCase(Locale.ROOT);
+        Integer minutes = MenuLabels.times(f.id) ? ScreensaverDelay.minutes(token) : null;
+        if (minutes != null) return time(minutes);
         if (token.matches("[0-9]{1,6}")) {
             int format = MenuLabels.optionFormat(f.id);
             return format == 0 ? token : app.getString(format, Integer.parseInt(token));
         }
         Log.w(MenuController.TAG, "no label for " + f + " option " + token);
         return app.getString(R.string.lumen_other);
+    }
+
+    private CharSequence time(int minutes) {
+        if (minutes < 0) return app.getString(R.string.lumen_m_dream_never);
+        return minutes % 60 == 0 ? app.getString(R.string.lumen_m_dream_hours, minutes / 60) : app.getString(R.string.lumen_m_dream_minutes, minutes);
     }
 
     /**

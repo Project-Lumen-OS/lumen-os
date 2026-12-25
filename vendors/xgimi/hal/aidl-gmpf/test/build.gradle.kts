@@ -5,6 +5,7 @@
 //                    HbDeviceStateTest: what Lumen Home hears of the battery and of the tiles
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
 //                    AidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
+//                    ScreensaverRowsTest and ConsoleRowsTest (there too): the rows that these two modules have in the menu
 //                    AidlPictureTest: the names and the values of the picture modes and colour temperatures
 //                    AidlSensorsTest: the sensors
 // The script in features/ is a suite of tools/suites.tsv.
@@ -20,7 +21,8 @@ val app = lumen.gsi.resolve("apps/LumenProjector/core")
 val adapter = listOf("gmpf", "aidl-gmpf").map { lumen.moduleDir.resolveSibling(it) }
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java",
     "org/lumen/projector/power/PowerPolicy.java",
-    "org/lumen/projector/device/DeviceStateProvider.java", "org/lumen/projector/panel/GmpfSensorReader.java")
+    "org/lumen/projector/device/DeviceStateProvider.java", "org/lumen/projector/panel/GmpfSensorReader.java",
+    "org/lumen/projector/dream/ScreensaverRows.java", "org/lumen/projector/game/ConsoleRows.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")

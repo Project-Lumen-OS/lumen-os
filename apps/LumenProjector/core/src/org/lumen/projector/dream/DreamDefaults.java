@@ -5,7 +5,6 @@ import org.lumen.system.ScreensaverShow;
 
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -58,30 +57,6 @@ final class DreamDefaults {
     static boolean savedToDefault(String saved, boolean galleryInstalled) {
         if (!galleryInstalled) return false;
         return isUnset(saved) || IDLE.equals(first(saved)) || (!GALLERY.equals(first(saved)) && onlyPrevious(saved));
-    }
-
-    static DreamShown shown(String comps) {
-        String t = ScreensaverShow.token(comps);
-        return t == null ? DreamShown.OTHER : DreamShown.valueOf(t.toUpperCase(java.util.Locale.ROOT));
-    }
-
-    /**
-     * The Show row's choices in the shared order (ScreensaverShow.options): the living sky, Gallery, Photos (each while
-     * installed), our clock (always: it is this app's own dream).
-     */
-    static DreamShown[] showChoices(boolean skyInstalled, boolean galleryInstalled, boolean photosInstalled) {
-        List<String> t = ScreensaverShow.options(d -> d.equals(SKY) ? skyInstalled : d.equals(GALLERY) ? galleryInstalled
-                : d.equals(PHOTOS) ? photosInstalled : d.equals(CLOCK));
-        DreamShown[] all = new DreamShown[t.size()];
-        for (int i = 0; i < all.length; i++) all[i] = DreamShown.valueOf(t.get(i).toUpperCase(java.util.Locale.ROOT));
-        return all;
-    }
-
-    /** Where {@code shown} is among the choices; -1 (the row shows no choice) for another dream. */
-    static int indexOf(DreamShown[] choices, DreamShown shown) {
-        if (shown == DreamShown.OTHER) return -1;
-        for (int i = 0; i < choices.length; i++) if (choices[i] == shown) return i;
-        return -1;
     }
 
     /** The blank standby dream is the active one (IdleOwner: screensaver off). */

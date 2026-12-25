@@ -180,13 +180,7 @@ public final class DreamLamp {
         } catch (Throwable t) {
             Log.w(TAG, "register dreaming receiver: " + t);
         }
-        try {
-            // the "Screensaver" section on the quick panel's All settings page
-            org.lumen.projector.panel.QuickPanel.addExtension(org.lumen.menu.MenuSpec.GENERAL,
-                    new DreamPanelRows());
-        } catch (Throwable t) {
-            Log.w(TAG, "quick panel rows: " + t);
-        }
+        org.lumen.projector.panel.AppStore.add(new ScreensaverRows(sApp));
         Log.i(TAG, "installed");
     }
 

@@ -44,8 +44,6 @@ public final class Family {
     /** power.StandbyActivity: the hold never lasts longer, also with the waking key held down. */
     public static final long WAKE_HOLD_MAX_MS = 0;
 
-    /** dream.DreamSettings: the stock "Start after" choices in minutes (DreamSettings.DELAY_NEVER = Never). */
-    public static final int[] DREAM_DELAYS = {5, 15, 30, 60, 120};
     /** dream.DreamSettings: the stock default of "Start after" is Never (the untouched Lumen default becomes it once). */
     public static final boolean DREAM_DEFAULT_NEVER = false;
 

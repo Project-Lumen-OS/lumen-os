@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screensaver rows of General and the console rows of Game mode, translation of values/lumen_strings_modules.xml. -->
+<resources>
+    <string name="lumen_m_dream_note">Gdy wyłączony, projektor przechodzi w uśpienie po czasie bezczynności</string>
+    <string name="lumen_m_dream_light">Jasność wygaszacza</string>
+    <string name="lumen_m_dream_light_note">Obniża jasność projektora podczas działania wygaszacza: mniej energii i ciszej</string>
+    <string name="lumen_m_dream_light_lowest">Najniższa</string>
+    <string name="lumen_m_dream_light_low">Niska</string>
+    <string name="lumen_m_dream_light_unchanged">Bez zmian</string>
+    <string name="lumen_m_dream_standby">Tryb gotowości po</string>
+    <string name="lumen_m_dream_choose_photos">Wybierz zdjęcia</string>
+    <string name="lumen_m_game_auto_console">Automatycznie dla konsol</string>
+    <string name="lumen_m_game_hfr_consoles">120 Hz dla konsol</string>
+    <string name="lumen_m_game_input_console">To wejście to konsola</string>
+</resources>

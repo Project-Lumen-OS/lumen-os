@@ -72,6 +72,17 @@
         "top_speed_hfr"
       ],
       "ordered": true
+    },
+    "settings.screensaver_delay": {
+      "note": "the times of Android TV's own list, as this line had them from the start",
+      "options": [
+        "m5",
+        "m15",
+        "m30",
+        "m60",
+        "m120"
+      ],
+      "ordered": true
     }
   },
   "after": {
@@ -89,10 +100,7 @@
     "picture.custom_delete": "HidlStock has no PICTURE_CUSTOM_DELETE: not on this model's stock tree or hardware (kept off as before)",
     "picture.anti_rbe": "HidlStock has no PICTURE_ANTI_RBE: not on this model's stock tree or hardware (kept off as before)",
     "eye.elder_color": "HidlStock has no EYE_ELDER_COLOR: not on this model's stock tree or hardware (kept off as before)",
-    "picture.dynamic_contrast": "HidlStock has no PICTURE_DYNAMIC_CONTRAST: not on this model's stock tree or hardware (kept off as before)",
-    "settings.screensaver_now": "Z9X keeps the system screensaver (module row, kept off as before): open for review",
-    "settings.screensaver_delay": "Z9X keeps the system screensaver (module row, kept off as before): open for review",
-    "settings.screensaver_show": "Z9X has the Show choice in its own screensaver section (core dream/DreamPanelRows, the same lumen-system ScreensaverShow list), kept off here so it is not shown twice"
+    "picture.dynamic_contrast": "HidlStock has no PICTURE_DYNAMIC_CONTRAST: not on this model's stock tree or hardware (kept off as before)"
   },
   "hints": {
     "keystone.curtain": null

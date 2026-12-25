@@ -93,6 +93,8 @@ public final class MenuSpecTest {
             String formats = fs < 0 ? "" : labels.substring(fs, labels.indexOf("\n    }\n", fs));
             int os = labels.indexOf("static boolean ownLabels(");
             String own = os < 0 ? "" : labels.substring(os, labels.indexOf("\n    }\n", os));
+            int ms = labels.indexOf("static boolean times(");
+            String times = ms < 0 ? "" : labels.substring(ms, labels.indexOf("\n    }\n", ms));
             // a row's title is a case of title(): the icon table has the same case texts (picture.black_tuning has both)
             int ts = labels.indexOf("static int title(String id) {");
             String titles = ts < 0 ? "" : labels.substring(ts, labels.indexOf("\n    }\n", ts));
@@ -100,6 +102,7 @@ public final class MenuSpecTest {
             for (FeatureId id : p.features()) {
                 for (String o : p.options(id)) check(labels.contains("case \"" + id + "|" + o + "\":")
                                 || o.matches("[0-9]{1,6}") && formats.contains("case \"" + id + "\":")
+                                || o.matches("never|m[0-9]+") && times.contains("case \"" + id + "\": return true;")
                                 || o.matches("[a-z]|[0-9]{1,2}") && own.contains("case \"" + id + "\": return true;"),
                         dev + ": no label for " + id + " option " + o);
                 // two options of one row never show the same text (the user could not tell them apart)
@@ -459,22 +462,31 @@ public final class MenuSpecTest {
     /** The screensaver rows of each model. That the menu's own rows are there and keep what they are given: ModuleRowsTest. */
     static void moduleRows(Path root) throws Exception {
         // stock trees (stock analysis): screen_saver_simple on Z9X, HB, X50, X50 Max, RS30, Play 6, not
-        // TITAN; TITAN has the rows as its X50 Ultra twin (2026-12-07: Gallery and Photos on every model); the Z9X
-        // and HB keep their own screensaver page in Projector settings
-        String[][] saver = {{"g0111", "1"}, {"g0100", "1"}, {"g0155", "1"}, {"g0170", "1"}, {"g0058", "1"}, {"h0061", "1"},
-                {"h0062", "1"}, {"h0063", "1"}, {"g0082", "0"}, {"g0130", "0"}};
+        // TITAN; TITAN has the rows as its X50 Ultra twin (2026-12-07: Gallery and Photos on every model). The gmpf families
+        // have the switch of their screensaver module too, and then all its rows in a group of their own
+        String[][] saver = {{"g0111", "0"}, {"g0100", "0"}, {"g0155", "0"}, {"g0170", "0"}, {"g0058", "0"}, {"h0061", "0"},
+                {"h0062", "0"}, {"h0063", "0"}, {"g0082", "1"}, {"g0092", "1"}, {"g0063", "1"}, {"g0130", "1"}, {"g0147", "1"}};
         for (String[] d : saver) {
             MenuProfile p = MenuProfile.parse(new String(Files.readAllBytes(root.resolve("devices/" + d[0] + "/menu.json")),
                     StandardCharsets.UTF_8));
-            boolean has = p.features().contains(FeatureId.SETTINGS_SCREENSAVER_NOW) && p.features().contains(FeatureId.SETTINGS_SCREENSAVER_DELAY);
-            check(has == "1".equals(d[1]), d[0] + ": screensaver rows where the stock tree or its twin has them");
-            if (has) check(p.options(FeatureId.SETTINGS_SCREENSAVER_DELAY).equals(java.util.Arrays.asList("never", "m1", "m5", "m10", "m30", "m60")),
-                    d[0] + ": the stock start after list");
+            check(p.has(FeatureId.SETTINGS_SCREENSAVER_NOW) && p.has(FeatureId.SETTINGS_SCREENSAVER_DELAY) && p.has(FeatureId.SETTINGS_SCREENSAVER_SHOW),
+                    d[0] + ": the screensaver rows of every model");
+            boolean tv = java.util.Arrays.asList("g0082", "g0092", "g0063").contains(d[0]);
+            check(p.options(FeatureId.SETTINGS_SCREENSAVER_DELAY).equals(tv ? java.util.Arrays.asList("m5", "m15", "m30", "m60", "m120")
+                    : java.util.Arrays.asList("never", "m1", "m5", "m10", "m30", "m60")), d[0] + ": the start after list");
+            List<String> own = new ArrayList<>(), shared = new ArrayList<>();
+            for (MenuSpec.Group g : MenuSpec.of(p).sections.get(MenuSpec.GENERAL)) {
+                for (FeatureId f : g.rows) if (f.id.startsWith("settings.screensaver")) (MenuSpec.SCREENSAVER.equals(g.header) ? own : shared).add(f.id);
+            }
+            boolean module = "1".equals(d[1]);
+            check((module ? shared : own).isEmpty(), d[0] + ": the rows of the screensaver stand together");
+            check((module ? own : shared).equals(module ? java.util.Arrays.asList("settings.screensaver", "settings.screensaver_delay",
+                    "settings.screensaver_light", "settings.screensaver_standby", "settings.screensaver_show", "settings.screensaver_photos",
+                    "settings.screensaver_now") : java.util.Arrays.asList("settings.screensaver_now", "settings.screensaver_delay",
+                    "settings.screensaver_show")), d[0] + ": in their order " + own + shared);
+            check(p.has(FeatureId.GAME_AUTO_CONSOLE) == module, d[0] + ": the console rows where the app finds consoles");
             check(p.features().contains(FeatureId.SETTINGS_TEMPERATURE), d[0] + ": the system temperature row (sys_tempe, every tree)");
-            // the Show row (Lumen OS 1.1 Gallery and Photos) with the screensaver rows; the Z9X and HB
-            // have it in their own screensaver section (core dream/DreamPanelRows)
-            check(p.features().contains(FeatureId.SETTINGS_SCREENSAVER_SHOW) == has, d[0] + ": the Show row with the screensaver rows");
-            if (has) check(p.options(FeatureId.SETTINGS_SCREENSAVER_SHOW).equals(java.util.Arrays.asList("sky", "gallery", "photos", "clock"))
+            check(p.options(FeatureId.SETTINGS_SCREENSAVER_SHOW).equals(java.util.Arrays.asList("sky", "gallery", "photos", "clock"))
                     && !p.ordered(FeatureId.SETTINGS_SCREENSAVER_SHOW), d[0] + ": Show lists the four screensavers, a named list that goes round");
         }
         // the Show row: a module setting of lumen-system's one list (ScreensaverShow, ScreensaverDreams), offered only with

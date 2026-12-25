@@ -70,41 +70,13 @@ public final class DreamDefaultsTest {
         eq("sky is not the standby dream", false, DreamDefaults.isIdle(SKY));
         eq("unset is not the standby dream", false, DreamDefaults.isIdle(null));
 
-        // ---- 1.0.1 quick panel "Show" row: which of the sky / the clock is active
-        eq("show sky", DreamShown.SKY, DreamDefaults.shown(SKY));
-        eq("show sky, short form", DreamShown.SKY, DreamDefaults.shown("org.lumen.home/.sky.SkyDreamService"));
-        eq("show clock", DreamShown.CLOCK, DreamDefaults.shown(CLOCK));
-        eq("show clock first in a list", DreamShown.CLOCK, DreamDefaults.shown(CLOCK + "," + SKY));
-        eq("show user's dream", DreamShown.OTHER, DreamDefaults.shown(USERS));
-        eq("show standby dream (off)", DreamShown.OTHER, DreamDefaults.shown(IDLE));
-        eq("show unset", DreamShown.OTHER, DreamDefaults.shown(null));
-
-        // ---- 1.1 the Photos screensaver (Lumen Home): a choice of the Show row, never a default
+        // ---- 1.1 the Photos screensaver (Lumen Home): only the user's choice, never a default
         eq("photos is Lumen Home's", "org.lumen.home/org.lumen.home.photos.PhotoDreamService", PHOTOS);
-        eq("show photos", DreamShown.PHOTOS, DreamDefaults.shown(PHOTOS));
-        eq("show photos, short form", DreamShown.PHOTOS, DreamDefaults.shown("org.lumen.home/.photos.PhotoDreamService"));
         eq("photos chosen stays", DreamActive.KEEP, DreamDefaults.active(PHOTOS, true));
         eq("photos chosen, off: returns as photos", false, DreamDefaults.savedToDefault(PHOTOS, true));
         eq("gallery is Lumen Home's", "org.lumen.home/org.lumen.home.photos.GalleryDreamService", DreamDefaults.GALLERY);
-        eq("show gallery", DreamShown.GALLERY, DreamDefaults.shown(DreamDefaults.GALLERY));
-        eq("show gallery, short form", DreamShown.GALLERY, DreamDefaults.shown("org.lumen.home/.photos.GalleryDreamService"));
         eq("gallery chosen stays", DreamActive.ALREADY, DreamDefaults.active(DreamDefaults.GALLERY, true));
         eq("gallery chosen, off: returns as gallery", false, DreamDefaults.savedToDefault(DreamDefaults.GALLERY, true));
-        eq("show choices: sky, gallery, photos, clock", "[SKY, GALLERY, PHOTOS, CLOCK]",
-                java.util.Arrays.toString(DreamDefaults.showChoices(true, true, true)));
-        eq("show choices: no gallery", "[SKY, PHOTOS, CLOCK]", java.util.Arrays.toString(DreamDefaults.showChoices(true, false, true)));
-        eq("show choices: no photos", "[SKY, GALLERY, CLOCK]", java.util.Arrays.toString(DreamDefaults.showChoices(true, true, false)));
-        eq("show choices: no Home", "[CLOCK]", java.util.Arrays.toString(DreamDefaults.showChoices(false, false, false)));
-        eq("show choices: photos without the sky", "[PHOTOS, CLOCK]",
-                java.util.Arrays.toString(DreamDefaults.showChoices(false, false, true)));
-        eq("show choices: gallery without the sky", "[GALLERY, CLOCK]",
-                java.util.Arrays.toString(DreamDefaults.showChoices(false, true, false)));
-        eq("selected gallery", 1, DreamDefaults.indexOf(DreamDefaults.showChoices(true, true, true), DreamShown.GALLERY));
-        eq("selected photos", 2, DreamDefaults.indexOf(DreamDefaults.showChoices(true, true, true), DreamShown.PHOTOS));
-        eq("selected clock", 3, DreamDefaults.indexOf(DreamDefaults.showChoices(true, true, true), DreamShown.CLOCK));
-        eq("selected another dream: none", -1, DreamDefaults.indexOf(DreamDefaults.showChoices(true, true, true), DreamShown.OTHER));
-        eq("selected photos while not listed: none", -1,
-                DreamDefaults.indexOf(DreamDefaults.showChoices(true, true, false), DreamShown.PHOTOS));
 
         // ---- component names
         eq("normalize short", SKY, DreamDefaults.normalize(" org.lumen.home/.sky.SkyDreamService "));

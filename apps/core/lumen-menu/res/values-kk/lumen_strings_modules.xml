@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screensaver rows of General and the console rows of Game mode, translation of values/lumen_strings_modules.xml. -->
+<resources>
+    <string name="lumen_m_dream_note">Өшірулі болса, проектор әрекетсіз уақыттан кейін ұйқы режиміне өтеді</string>
+    <string name="lumen_m_dream_light">Жарықтық</string>
+    <string name="lumen_m_dream_light_note">Скринсейвер жұмыс істеп тұрғанда проектор жарықтығын азайтады: қуат үнемделеді, желдеткіш тынышырақ</string>
+    <string name="lumen_m_dream_light_lowest">Ең төмен</string>
+    <string name="lumen_m_dream_light_low">Төмен</string>
+    <string name="lumen_m_dream_light_unchanged">Өзгеріссіз</string>
+    <string name="lumen_m_dream_standby">Күту режиміне өту уақыты</string>
+    <string name="lumen_m_dream_choose_photos">Фото таңдау</string>
+    <string name="lumen_m_game_auto_console">Консоль үшін авторежим</string>
+    <string name="lumen_m_game_hfr_consoles">Консольдер үшін 120 Гц</string>
+    <string name="lumen_m_game_input_console">Бұл кірісте ойын консолі</string>
+</resources>

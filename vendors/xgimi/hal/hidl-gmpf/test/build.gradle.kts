@@ -2,6 +2,7 @@
 // Host tests of the HIDL gmpf adapter (Z9X, RS 20 line) on Gradle (docs/TESTING.md): ./gradlew :hidl-gmpf:check
 //   robolectricTest  HidlSessionTest: the HAL session of the app over a made-up IGmpf, every call and its time
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
+//                    ScreensaverRowsTest and ConsoleRowsTest (there too): the rows that these two modules have in the menu
 //                    StandbyTraceTest: the standby, every call to the light and to Android with its time;
 //                    StandbyStateTest: what others hear of it; BootDarkTest: which boot is powered off again
 //                    HidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
@@ -22,7 +23,8 @@ val app = lumen.gsi.resolve("apps/LumenProjector/core")
 val adapter = listOf("gmpf", "hidl", "hidl-gmpf").map { lumen.moduleDir.resolveSibling(it) }
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java", "org/lumen/projector/KeyReceiver.java",
     "org/lumen/projector/power/PowerPolicy.java", "org/lumen/projector/display/HidlStereo.java",
-    "org/lumen/projector/power/StandbyStateProvider.java", "org/lumen/report/AliveWatch.java")
+    "org/lumen/projector/power/StandbyStateProvider.java", "org/lumen/report/AliveWatch.java",
+    "org/lumen/projector/dream/ScreensaverRows.java", "org/lumen/projector/game/ConsoleRows.java")
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/audio/HidlPeq.java",
     "org/lumen/projector/panel/GmpfSensorReader.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())

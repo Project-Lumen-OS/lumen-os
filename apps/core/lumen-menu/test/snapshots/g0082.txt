@@ -69,6 +69,9 @@ section game
   choice game.mode [off, on, auto] ordered
   choice game.speed [basic, basic_hfr, top_speed, top_speed_hfr] ordered
   choice game.allm [signal, device]
+  toggle game.auto_console
+  toggle game.hfr_consoles
+  toggle game.input_console
 section eye
   choice eye [off, on] ordered
 section network
@@ -99,6 +102,14 @@ section general
   choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]
   choice settings.anim_speed [normal, fast, off]
+  -- screensaver
+  toggle settings.screensaver
+  choice settings.screensaver_delay [m5, m15, m30, m60, m120] ordered
+  choice settings.screensaver_light [lowest, low, unchanged] ordered
+  choice settings.screensaver_standby [m60, m240, m480, m720, m1440] ordered
+  choice settings.screensaver_show [sky, gallery, photos, clock]
+  screen settings.screensaver_photos
+  screen settings.screensaver_now
   -- remote_voice
   screen settings.remote
   screen settings.remote_keys

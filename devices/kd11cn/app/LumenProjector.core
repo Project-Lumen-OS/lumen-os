@@ -58,7 +58,6 @@ res/drawable/brand_icon_projector.xml
 res/values-ar/strings.xml
 res/values-ar/strings_ak.xml
 res/values-ar/strings_display.xml
-res/values-ar/strings_dream.xml
 res/values-ar/strings_home.xml
 res/values-ar/strings_kst.xml
 res/values-ar/strings_panel.xml
@@ -71,7 +70,6 @@ res/values-ar/strings_str.xml
 res/values-be/strings.xml
 res/values-be/strings_ak.xml
 res/values-be/strings_display.xml
-res/values-be/strings_dream.xml
 res/values-be/strings_home.xml
 res/values-be/strings_kst.xml
 res/values-be/strings_panel.xml
@@ -84,7 +82,6 @@ res/values-be/strings_str.xml
 res/values-de/strings.xml
 res/values-de/strings_ak.xml
 res/values-de/strings_display.xml
-res/values-de/strings_dream.xml
 res/values-de/strings_home.xml
 res/values-de/strings_kst.xml
 res/values-de/strings_panel.xml
@@ -97,7 +94,6 @@ res/values-de/strings_str.xml
 res/values-es/strings.xml
 res/values-es/strings_ak.xml
 res/values-es/strings_display.xml
-res/values-es/strings_dream.xml
 res/values-es/strings_home.xml
 res/values-es/strings_kst.xml
 res/values-es/strings_panel.xml
@@ -110,7 +106,6 @@ res/values-es/strings_str.xml
 res/values-fr/strings.xml
 res/values-fr/strings_ak.xml
 res/values-fr/strings_display.xml
-res/values-fr/strings_dream.xml
 res/values-fr/strings_home.xml
 res/values-fr/strings_kst.xml
 res/values-fr/strings_panel.xml
@@ -123,7 +118,6 @@ res/values-fr/strings_str.xml
 res/values-it/strings.xml
 res/values-it/strings_ak.xml
 res/values-it/strings_display.xml
-res/values-it/strings_dream.xml
 res/values-it/strings_home.xml
 res/values-it/strings_kst.xml
 res/values-it/strings_panel.xml
@@ -136,7 +130,6 @@ res/values-it/strings_str.xml
 res/values-ja/strings.xml
 res/values-ja/strings_ak.xml
 res/values-ja/strings_display.xml
-res/values-ja/strings_dream.xml
 res/values-ja/strings_home.xml
 res/values-ja/strings_kst.xml
 res/values-ja/strings_panel.xml
@@ -149,7 +142,6 @@ res/values-ja/strings_str.xml
 res/values-kk/strings.xml
 res/values-kk/strings_ak.xml
 res/values-kk/strings_display.xml
-res/values-kk/strings_dream.xml
 res/values-kk/strings_home.xml
 res/values-kk/strings_kst.xml
 res/values-kk/strings_panel.xml
@@ -162,7 +154,6 @@ res/values-kk/strings_str.xml
 res/values-ko/strings.xml
 res/values-ko/strings_ak.xml
 res/values-ko/strings_display.xml
-res/values-ko/strings_dream.xml
 res/values-ko/strings_home.xml
 res/values-ko/strings_kst.xml
 res/values-ko/strings_panel.xml
@@ -175,7 +166,6 @@ res/values-ko/strings_str.xml
 res/values-pl/strings.xml
 res/values-pl/strings_ak.xml
 res/values-pl/strings_display.xml
-res/values-pl/strings_dream.xml
 res/values-pl/strings_home.xml
 res/values-pl/strings_kst.xml
 res/values-pl/strings_panel.xml
@@ -188,7 +178,6 @@ res/values-pl/strings_str.xml
 res/values-pt-rBR/strings.xml
 res/values-pt-rBR/strings_ak.xml
 res/values-pt-rBR/strings_display.xml
-res/values-pt-rBR/strings_dream.xml
 res/values-pt-rBR/strings_home.xml
 res/values-pt-rBR/strings_kst.xml
 res/values-pt-rBR/strings_panel.xml
@@ -201,7 +190,6 @@ res/values-pt-rBR/strings_str.xml
 res/values-pt/strings.xml
 res/values-pt/strings_ak.xml
 res/values-pt/strings_display.xml
-res/values-pt/strings_dream.xml
 res/values-pt/strings_home.xml
 res/values-pt/strings_kst.xml
 res/values-pt/strings_panel.xml
@@ -214,7 +202,6 @@ res/values-pt/strings_str.xml
 res/values-ru/strings.xml
 res/values-ru/strings_ak.xml
 res/values-ru/strings_display.xml
-res/values-ru/strings_dream.xml
 res/values-ru/strings_home.xml
 res/values-ru/strings_kst.xml
 res/values-ru/strings_panel.xml
@@ -227,7 +214,6 @@ res/values-ru/strings_str.xml
 res/values-tr/strings.xml
 res/values-tr/strings_ak.xml
 res/values-tr/strings_display.xml
-res/values-tr/strings_dream.xml
 res/values-tr/strings_home.xml
 res/values-tr/strings_kst.xml
 res/values-tr/strings_panel.xml
@@ -240,7 +226,6 @@ res/values-tr/strings_str.xml
 res/values-uk/strings.xml
 res/values-uk/strings_ak.xml
 res/values-uk/strings_display.xml
-res/values-uk/strings_dream.xml
 res/values-uk/strings_home.xml
 res/values-uk/strings_kst.xml
 res/values-uk/strings_panel.xml
@@ -253,7 +238,6 @@ res/values-uk/strings_str.xml
 res/values-zh-rCN/strings.xml
 res/values-zh-rCN/strings_ak.xml
 res/values-zh-rCN/strings_display.xml
-res/values-zh-rCN/strings_dream.xml
 res/values-zh-rCN/strings_home.xml
 res/values-zh-rCN/strings_kst.xml
 res/values-zh-rCN/strings_panel.xml
@@ -266,7 +250,6 @@ res/values-zh-rCN/strings_str.xml
 res/values-zh-rTW/strings.xml
 res/values-zh-rTW/strings_ak.xml
 res/values-zh-rTW/strings_display.xml
-res/values-zh-rTW/strings_dream.xml
 res/values-zh-rTW/strings_home.xml
 res/values-zh-rTW/strings_kst.xml
 res/values-zh-rTW/strings_panel.xml

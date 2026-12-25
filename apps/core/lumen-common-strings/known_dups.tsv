@@ -44,7 +44,7 @@ Language	apps/keyboard:keyboardview_keycode_language apps/setup:done_language	sa
 Later	apps/LumenProjector/host/activity:cu_later apps/core/lumen-updater:btn_later	built without a recipe: apps/core/lumen-updater; translations differ: zh-rCN zh-rTW
 Left	apps/core/lumen-gamemenu:lumen_gm_fps_1 apps/core/lumen-menu:lumen_m_menu_left apps/keyboard:keyboardview_keycode_left	not in all 17 locales: apps/keyboard:keyboardview_keycode_left(14); translations differ: fr it pl pt pt-rBR tr
 Listening…	apps/core/lumen-voice:lumen_voice_listening apps/home:voice_listening	translations differ: ar it ko zh-rTW
-Low	apps/LumenProjector/core:dream_light_low apps/core/lumen-common-strings:lumen_low apps/core/lumen-common-strings:lumen_low_2	translations differ: be fr it ja pl pt pt-rBR ru uk
+Low	apps/core/lumen-common-strings:lumen_low apps/core/lumen-common-strings:lumen_low_2 apps/core/lumen-menu:lumen_m_dream_light_low	translations differ: be fr it ja pl pt pt-rBR ru uk
 Lumen Keyboard	apps/keyboard:ime_name apps/keyboard:ime_service_name	same translations
 Manual focus	apps/core/lumen-common-strings:lumen_manual_focus apps/setup:pic_focus_manual	translations differ: kk tr
 Manual keystone	apps/core/lumen-common-strings:lumen_manual_keystone apps/setup:pic_kst_manual	translations differ: be es fr kk ko pt pt-rBR ru tr uk

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screensaver rows of General and the console rows of Game mode, translation of values/lumen_strings_modules.xml. -->
+<resources>
+    <string name="lumen_m_dream_note">关闭后，投影仪在闲置时间结束后进入休眠</string>
+    <string name="lumen_m_dream_light">屏保亮度</string>
+    <string name="lumen_m_dream_light_note">屏保运行时降低投影仪亮度，更省电、更安静</string>
+    <string name="lumen_m_dream_light_lowest">最低</string>
+    <string name="lumen_m_dream_light_low">低</string>
+    <string name="lumen_m_dream_light_unchanged">不变</string>
+    <string name="lumen_m_dream_standby">多久后待机</string>
+    <string name="lumen_m_dream_choose_photos">选择照片</string>
+    <string name="lumen_m_game_auto_console">游戏机自动游戏模式</string>
+    <string name="lumen_m_game_hfr_consoles">游戏机 120Hz</string>
+    <string name="lumen_m_game_input_console">此输入为游戏机</string>
+</resources>

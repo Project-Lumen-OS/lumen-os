@@ -41,7 +41,14 @@
     "picture.inputs.same": {"state": "unread", "why": "a row of picture.inputs, off with its page"},
     "picture.inputs.copy": {"state": "unread", "why": "a row of picture.inputs, off with its page"},
     "picture.inputs.undo": {"state": "unread", "why": "a row of picture.inputs, off with its page"},
-    "picture.inputs.game": {"state": "unread", "why": "a row of picture.inputs, off with its page; besides, the stock picture values of this model exist only in Custom (stock dayao tree: brightness, contrast, saturation, sharpness IGmpf 688-695, colour temperature 685, dynamic contrast only while 666 reads 3; research/play6-notes/SETTINGS_PLAN.md picture rows), so its game picture 4 has no user value to copy into"}
+    "picture.inputs.game": {"state": "unread", "why": "a row of picture.inputs, off with its page; besides, the stock picture values of this model exist only in Custom (stock dayao tree: brightness, contrast, saturation, sharpness IGmpf 688-695, colour temperature 685, dynamic contrast only while 666 reads 3; research/play6-notes/SETTINGS_PLAN.md picture rows), so its game picture 4 has no user value to copy into"},
+    "game.auto_console": {"state": "adapter", "why": "the console recognition of core game/GameProfile is not in the Play 6 app"},
+    "game.hfr_consoles": {"state": "adapter", "why": "the console recognition of core game/GameProfile is not in the Play 6 app"},
+    "game.input_console": {"state": "adapter", "why": "the console recognition of core game/GameProfile is not in the Play 6 app"},
+    "settings.screensaver": {"state": "adapter", "why": "the screensaver module (core dream) is not in the Play 6 app: Android's own screensaver, its stock rows stand in Display and menu"},
+    "settings.screensaver_light": {"state": "adapter", "why": "the screensaver module (core dream) is not in the Play 6 app: Android's own screensaver, its stock rows stand in Display and menu"},
+    "settings.screensaver_standby": {"state": "adapter", "why": "the screensaver module (core dream) is not in the Play 6 app: Android's own screensaver, its stock rows stand in Display and menu"},
+    "settings.screensaver_photos": {"state": "adapter", "why": "the screensaver module (core dream) is not in the Play 6 app: Android's own screensaver, its stock rows stand in Display and menu"}
   },
   "hints": {"game.mode": "game_mode"},
   "keys": {"gear_long": "none"},

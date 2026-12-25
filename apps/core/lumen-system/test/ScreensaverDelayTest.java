@@ -5,8 +5,9 @@ import android.content.Context;
 import android.provider.Settings;
 
 import java.util.Arrays;
+import java.util.List;
 
-/** ScreensaverDelay against a map-backed Settings.System: the stock list, Never, a time outside the list, refusals. */
+/** ScreensaverDelay against a map-backed Settings.System: times, Never, a time outside a model's list, refusals. */
 public final class ScreensaverDelayTest {
     private static int failed;
 
@@ -19,22 +20,23 @@ public final class ScreensaverDelayTest {
 
     public static void main(String[] a) {
         Context c = new Context();
-        check(Arrays.equals(ScreensaverDelay.TOKENS, new String[]{"never", "m1", "m5", "m10", "m30", "m60"}),
-                "the stock list: Never, 1, 5, 10, 30 min, 1 h");
+        List<String> stock = Arrays.asList("never", "m1", "m5", "m10", "m30", "m60"), tv = Arrays.asList("m5", "m15", "m30", "m60", "m120");
         check("never".equals(ScreensaverDelay.get(c)), "nothing stored: never");
         long[] ms = {Integer.MAX_VALUE, 60_000L, 300_000L, 600_000L, 1_800_000L, 3_600_000L};
         for (int i = 0; i < ms.length; i++) {
-            String t = ScreensaverDelay.TOKENS[i];
+            String t = stock.get(i);
             check(ScreensaverDelay.set(c, t), t + ": set and read back");
             check(Long.valueOf(ms[i]).equals(v()), t + ": screen_off_timeout " + ms[i] + ", got " + v());
         }
         Settings.System.VALUES.put(Settings.System.SCREEN_OFF_TIMEOUT, 900_000L);
         check("m15".equals(ScreensaverDelay.get(c)), "15 min stored (the Android default): read as m15");
-        check(ScreensaverDelay.options("m15").equals(Arrays.asList("never", "m1", "m5", "m10", "m15", "m30", "m60")),
-                "a time outside the list is offered at its place: " + ScreensaverDelay.options("m15"));
-        check(ScreensaverDelay.options("m5").equals(Arrays.asList(ScreensaverDelay.TOKENS)), "a stock time adds nothing");
-        check(ScreensaverDelay.options("never").equals(Arrays.asList(ScreensaverDelay.TOKENS)), "never adds nothing");
-        check(ScreensaverDelay.options("m2000").equals(Arrays.asList(ScreensaverDelay.TOKENS)), "a time over a day adds nothing");
+        check(ScreensaverDelay.options(stock, "m15").equals(Arrays.asList("never", "m1", "m5", "m10", "m15", "m30", "m60")),
+                "a time outside the list is offered at its place: " + ScreensaverDelay.options(stock, "m15"));
+        check(ScreensaverDelay.options(tv, "never").equals(Arrays.asList("never", "m5", "m15", "m30", "m60", "m120")), "never comes first");
+        check(ScreensaverDelay.options(tv, "m240").equals(Arrays.asList("m5", "m15", "m30", "m60", "m120", "m240")), "a longer one last");
+        for (String t : new String[]{"m5", "never", "m2000", null}) {
+            check(ScreensaverDelay.options(stock, t).equals(stock), "a listed time, one over a day and none add nothing: " + t);
+        }
         check("never".equals(ScreensaverDelay.token(0)) && "never".equals(ScreensaverDelay.token(-1)), "0 and -1: never");
         check("m1".equals(ScreensaverDelay.token(10_000L)), "under a minute: m1");
         for (String bad : new String[]{null, "", "m0", "m", "5", "m01", "m99999", "always"}) {

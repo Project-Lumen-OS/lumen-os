@@ -154,6 +154,9 @@ SUBTITLES = {
                            "is for",
     "picture.iris_light": "the maintainer's hint of the option Allow lowering brightness at F5.5 and F7 (2026-11-30: lower "
                           "only, never above the stock light level)",
+    "settings.screensaver": "what off means for the light, from the screensaver section that the Z9X, RS 20 and HB had before its "
+                            "rows became rows of the menu (kept, 2026-12-25)",
+    "settings.screensaver_light": "what the row does to the light, from the same section (kept, 2026-12-25)",
 }
 TIP_TEXTS = {
     "focus_guide_front": "how to hold the remote for the focus (a key hint)",

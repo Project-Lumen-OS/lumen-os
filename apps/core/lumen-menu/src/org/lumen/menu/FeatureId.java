@@ -176,6 +176,12 @@ public enum FeatureId {
      * other motion levels stay off (org.lumen.aipq.GameOriginalFrame); where the model's motion row has the Original frame
      */
     GAME_NATIVE_FPS("game.native_fps", FeatureKind.TOGGLE),
+    /** the game mode starts by itself when a console is found on the HDMI input (core game/GameProfile); on as it comes */
+    GAME_AUTO_CONSOLE("game.auto_console", FeatureKind.TOGGLE, Trait.MODULE),
+    /** the found console is offered 120 Hz: the game speed goes from Standard to Standard + HFR with the game mode */
+    GAME_HFR_CONSOLES("game.hfr_consoles", FeatureKind.TOGGLE, Trait.MODULE),
+    /** the HDMI input on screen has a console, for one that cannot be found (CEC off, no ALLM, 60 Hz) */
+    GAME_INPUT_CONSOLE("game.input_console", FeatureKind.TOGGLE, Trait.MODULE),
     /** projection: options auto, table, ceiling */
     PROJECTION_MODE("projection.mode", FeatureKind.CHOICE, Trait.SKIP_SAME, Trait.INLINE_RADIO),
     /** rear projection */
@@ -426,20 +432,27 @@ public enum FeatureId {
     SETTINGS_COLOUR_VISION("settings.colour_vision", FeatureKind.CHOICE, Trait.OWN),
     /** the system temperature the vendor reports, as text (the stock About page's sys_tempe row) */
     SETTINGS_TEMPERATURE("settings.temperature", FeatureKind.INFO),
+    /** the screensaver comes at the idle time; off: the projector goes into its own standby then (core dream/IdleOwner) */
+    SETTINGS_SCREENSAVER("settings.screensaver", FeatureKind.TOGGLE, Trait.MODULE),
+    /** the light level while a screensaver runs (core dream/DreamLamp); options lowest, low, unchanged */
+    SETTINGS_SCREENSAVER_LIGHT("settings.screensaver_light", FeatureKind.CHOICE, Trait.MODULE),
+    /** how long a screensaver runs before the projector goes into standby (core dream/IdleOwner); options are times */
+    SETTINGS_SCREENSAVER_STANDBY("settings.screensaver_standby", FeatureKind.CHOICE, Trait.MODULE),
+    /** the photos of Lumen Home's Photos screensaver, while it is installed */
+    SETTINGS_SCREENSAVER_PHOTOS("settings.screensaver_photos", FeatureKind.SCREEN, Trait.MODULE, Trait.CLOSE_FIRST),
     /**
      * the stock screensaver page's start now row (screen_saver_simple enter_screen_saver_text): Android's screensaver
      * (lumen-system ScreensaverStart), a module screen
      */
-    SETTINGS_SCREENSAVER_NOW("settings.screensaver_now", FeatureKind.SCREEN, Trait.OWN_SCREEN),
+    SETTINGS_SCREENSAVER_NOW("settings.screensaver_now", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.SETUP_GATED),
     /**
-     * the stock screensaver page's start after row (screen_waiting_time_close: never, m1, m5, m10, m30, m60): Android's
-     * idle time (lumen-system ScreensaverDelay), a module setting
+     * the stock screensaver page's start after row (screen_waiting_time_close): Android's idle time (lumen-system
+     * ScreensaverDelay), a module setting; options are times, those of the model's stock
      */
     SETTINGS_SCREENSAVER_DELAY("settings.screensaver_delay", FeatureKind.CHOICE, Trait.OWN),
     /**
      * which screensaver shows (Lumen OS 1.1: the living sky, Gallery, Photos, the clock, each while installed as a
-     * dream; Android's active dream, lumen-system ScreensaverShow / ScreensaverDreams), a module setting; the Z9X HB
-     * screensaver section has the same choice (core dream/DreamPanelRows)
+     * dream; Android's active dream, lumen-system ScreensaverShow / ScreensaverDreams), a module setting
      */
     SETTINGS_SCREENSAVER_SHOW("settings.screensaver_show", FeatureKind.CHOICE, Trait.OWN),
     /**
@@ -637,7 +650,7 @@ public enum FeatureId {
     }
 
     /** The app or the menu handles it itself, the device adapter has no part in it. */
-    public boolean own() { return is(Trait.OWN) || is(Trait.OWN_SCREEN); }
+    public boolean own() { return is(Trait.OWN) || is(Trait.OWN_SCREEN) || is(Trait.MODULE); }
 
     /** The feature a remote key was given: its id, or the old name of its row; null for neither. */
     public static FeatureId ofKey(String key) {

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screensaver rows of General and the console rows of Game mode, translation of values/lumen_strings_modules.xml. -->
+<resources>
+    <string name="lumen_m_dream_note">Калі выключана, праектар засынае пасля часу бяздзейнасці</string>
+    <string name="lumen_m_dream_light">Яркасць застаўкі</string>
+    <string name="lumen_m_dream_light_note">Зніжае яркасць праектара, пакуль працуе застаўка: менш энергіі і цішэй вентылятар</string>
+    <string name="lumen_m_dream_light_lowest">Мінімальная</string>
+    <string name="lumen_m_dream_light_low">Нізкая</string>
+    <string name="lumen_m_dream_light_unchanged">Без змен</string>
+    <string name="lumen_m_dream_standby">Рэжым чакання праз</string>
+    <string name="lumen_m_dream_choose_photos">Выбраць фота</string>
+    <string name="lumen_m_game_auto_console">Аўтаматычна для кансоляў</string>
+    <string name="lumen_m_game_hfr_consoles">120 Гц для кансоляў</string>
+    <string name="lumen_m_game_input_console">Кансоль на гэтым уваходзе</string>
+</resources>

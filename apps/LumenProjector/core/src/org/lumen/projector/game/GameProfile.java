@@ -176,7 +176,7 @@ public final class GameProfile {
     private static final int KST_TOLERANCE = 2;
 
 
-    private static GameProfile sInstance;
+    private static volatile GameProfile sInstance;
 
     // ------------------------------------------------------------------ state (main thread)
     private final Context app;
@@ -326,7 +326,7 @@ public final class GameProfile {
         Log.i(TAG, "120 Hz for consoles " + on);
     }
 
-    /** HDMI port of the session on screen (1/2), 0 = none. Main thread. */
+    /** HDMI port of the session on screen (1/2), 0 = none. Any thread. */
     public static int activePort() {
         GameProfile p = sInstance;
         return p == null ? 0 : p.sessionPort;
@@ -405,12 +405,7 @@ public final class GameProfile {
             if ((type >= 105 && type <= 118) || type == 120) noteKeystoneChanged(app, "AK event " + type);
         });
         resync("start");
-        try {
-            org.lumen.projector.panel.QuickPanel.addExtension(org.lumen.menu.MenuSpec.GAME,
-                    new GamePanelRows());
-        } catch (Throwable t) {
-            Log.w(TAG, "quick panel rows: " + t);
-        }
+        org.lumen.projector.panel.AppStore.add(new ConsoleRows(app));
         Log.i(TAG, "installed (applied HDMI1=" + applied[1] + (restoreDeferred[1] ? " deferred" : "")
                 + " HDMI2=" + applied[2] + (restoreDeferred[2] ? " deferred" : "") + ")");
     }

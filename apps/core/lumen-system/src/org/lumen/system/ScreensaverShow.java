@@ -6,9 +6,8 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * Which screensaver the projector shows: the Show choice of the menu's General page (settings.screensaver_show) and of
- * the Z9X HB screensaver section (core dream/DreamPanelRows): Lumen Home's living sky, Gallery and Photos and the
- * projector app's clock, each offered only while installed as a dream. Plain Java (dreams as "pkg/cls" strings, no
+ * Which screensaver the projector shows: the Show choice of the menu's General page (settings.screensaver_show): Lumen
+ * Home's living sky, Gallery and Photos and the projector app's clock, each offered only while installed as a dream. Plain Java (dreams as "pkg/cls" strings, no
  * Android call): the components, the token of the active one and the list; ScreensaverDreams reads and writes Android.
  */
 public final class ScreensaverShow {

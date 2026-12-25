@@ -5,6 +5,8 @@ package org.lumen.menu;
 public enum Trait {
     /** the app keeps it itself, no device adapter has a part in it: a setting, an info row, a page or an action ({@link ValueSource}) */
     OWN,
+    /** as {@link #OWN}, but a module of the app keeps it, on the models whose app has the module (the screensaver, the consoles) */
+    MODULE,
     /** the menu opens this screen itself, no device adapter has a part in it */
     OWN_SCREEN,
     /** every projector has it, no profile names it */

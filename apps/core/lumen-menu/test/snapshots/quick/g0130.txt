@@ -18,6 +18,13 @@ catalogue
     settings.menu_side choice wide/small/round
     settings.menu_density choice wide/small/round
     settings.anim_speed choice wide/small/round
+    settings.screensaver toggle small/wide/round
+    settings.screensaver_delay choice wide/small/round
+    settings.screensaver_light choice wide/small/round
+    settings.screensaver_standby choice wide/small/round
+    settings.screensaver_show choice wide/small/round
+    settings.screensaver_photos action wide/small/round
+    settings.screensaver_now action wide/small/round
     settings.remote action wide/small/round
     settings.remote_keys action wide/small/round
     settings.remote_reminder toggle small/wide/round

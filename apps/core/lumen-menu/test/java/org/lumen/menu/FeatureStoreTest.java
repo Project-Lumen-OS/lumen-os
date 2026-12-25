@@ -21,7 +21,7 @@ class FeatureStoreTest {
     private static final MenuProfile PROFILE = MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {"
             + "\"picture.mode\": {\"options\": [\"standard\", \"movie\", \"hdr\"], \"support\": {\"hdr\": [\"hdr\"]}},"
             + "\"picture.pq\": {\"items\": [\"contrast\"], \"min\": 0, \"max\": 100}, \"picture.reset\": {}, \"game.speed\": {\"options\": [\"off\", \"top\"]},"
-            + "\"voice.speak\": {}, \"dev.network_adb\": {}, \"input\": {}, \"settings.launcher\": {\"options\": [\"lumen\", \"other\"]}},"
+            + "\"voice.speak\": {}, \"dev.network_adb\": {}, \"game.auto_console\": {}, \"input\": {}, \"settings.launcher\": {\"options\": [\"lumen\", \"other\"]}},"
             + "\"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}");
 
     /** The projector: answers when the test says so, and writes down what it was sent. */
@@ -174,6 +174,7 @@ class FeatureStoreTest {
         assertThat(store.offers(FeatureId.EYE, Origin.MENU)).isFalse();                 // not in the profile
         assertThat(store.offers(FeatureId.VOICE_SPEAK, Origin.MODULE)).isTrue();
         assertThat(store.offers(FeatureId.DEV_NETWORK_ADB, Origin.MENU)).isTrue();
+        assertThat(store.offers(FeatureId.GAME_AUTO_CONSOLE, Origin.MENU)).isFalse();   // in the profile, and no module keeps it
         for (Origin o : new Origin[] {Origin.API, Origin.MODULE, Origin.SERIAL}) {
             assertThat(store.offers(FeatureId.DEV_NETWORK_ADB, o)).isFalse();
             assertThat(set(FeatureId.DEV_NETWORK_ADB, "on", o).reason).isEqualTo(Answer.NOT_OFFERED);
@@ -245,6 +246,14 @@ class FeatureStoreTest {
         for (Origin o : Origin.values()) assertThat(set(FeatureId.PICTURE_MODE, "hdr", o).reason).isEqualTo(Answer.NOT_NOW);
         device.setup = false;
         for (Origin o : Origin.values()) assertThat(set(FeatureId.SETTINGS_LAUNCHER, "other", o).reason).isEqualTo(Answer.SETUP);
+        assertThat(device.sent).isEmpty();
+    }
+
+    /** A row that is closed now is closed for everybody: the network used to write what the menu showed grey. */
+    @Test void aClosedRowIsClosedForEveryCaller() {
+        store.refresh();
+        device.answer(MenuState.builder().put(FeatureId.GAME_SPEED, "off").disable(FeatureId.GAME_SPEED).build());
+        for (Origin o : Origin.values()) assertThat(set(FeatureId.GAME_SPEED, "top", o).reason).isEqualTo(Answer.NOT_NOW);
         assertThat(device.sent).isEmpty();
     }
 

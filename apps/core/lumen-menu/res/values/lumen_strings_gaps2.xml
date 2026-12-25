@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Stock gap rows, round 2: the screensaver rows reuse the Z9X / HB screensaver page texts (apps/LumenProjector/core
-     res strings_dream.xml), the senior colour lock means the stock cur_mode_not_support_elder_adjustment. -->
+<!-- Stock gap rows, round 2: the screensaver rows of every model. The senior colour lock means the stock
+     cur_mode_not_support_elder_adjustment. -->
 <resources>
     <string name="lumen_m_hdr_screensaver">@string/lumen_screensaver</string>
     <string name="lumen_m_dream_now">@string/lumen_start_screensaver</string>
@@ -8,11 +8,6 @@
     <string name="lumen_m_dream_never">@string/lumen_never</string>
     <string name="lumen_m_dream_minutes">@string/lumen_1_d_min</string>
     <string name="lumen_m_dream_hours">@string/lumen_1_d_h</string>
-    <string name="lumen_m_dream_m1">1 min</string>
-    <string name="lumen_m_dream_m5">5 min</string>
-    <string name="lumen_m_dream_m10">10 min</string>
-    <string name="lumen_m_dream_m30">30 min</string>
-    <string name="lumen_m_dream_m60">1 h</string>
     <string name="lumen_m_elder_mode_lock">Not available in this picture mode</string>
     <!-- the Show row of the screensaver (settings.screensaver_show): the row shows each dream's own name when it can
          read it (ModuleScreens), these are its fallbacks -->
