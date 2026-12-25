@@ -1,19 +1,12 @@
 # LumenDsuInstall: install Lumen OS from a DSU try, without a computer (design, 2026-11-08)
 
-> **Rules.** Live writes of this path on their own only on the **Z9X HB G0130 on stock 6.16.24** (section 4.2:
-> the HB is gated row by row on model code x stock version in `Revisions.java`, verdicts from the support matrix
-> the design notes), with a verified HB restore stick. In code: `Profile.LIVE_MODELS = [G0130]`
-> and `Revisions.live("hb") = [G0130 6.16.24, G0130 6.17.12, G0148 6.17.12]` (tests pin both; the G0148 row opened
-> on 2026-11-11 for the public beta 1.0.10-beta9, before a live G0148 test). Since 2026-11-11 (
-> decision, his own unit) the **Z9X G0082 on stock 6.15.58 and 6.15.62** writes for real too, gated the same way
-> (`Revisions.live("z9x")`, 6.15.19 plan and dry run only; the design notes), and every write of every
-> model passes `Engine.WriteGuard` (section 4.3); since 2026-11-13 the **X50 Ultra G0111 on stock 1.2.64**
-> writes for real too (`Revisions.live("x50")`; the Ultra Max G0100 stays trial only, `Revisions.G0100_LIVE = false`
-> until a real Ultra Max dump is checked; 1.2.54 plan and dry run only; the maintainer switch of beta1..beta3 is gone; preconditions, write plan and GO in
-> the design notes); since 2026-11-14 the X50 images and since an earlier change the TITAN images carry
-> the shared updater, so on every model the stock vbmeta gets flags 3 after the verified switch (updates go to the
-> stock slot); RS30 (G0155) and Play 6
-> (G0058) are refused by model. Nothing in this document was run on a projector.
+> **Rules.** A real write is open for a model code on an exact stock version, and nobody but the table `[release]` of
+> `devices/<code>/model.toml` says which ones: `live` installs, `dry` checks and tries only, `refuse` stops at the check, and a
+> version without a line is refused. The task `modelTables` makes `InstallModels.java` of these lines, `Revisions` looks them up,
+> and the signed list of Lumen OS Live is made of the same ones. Every write of every model passes `Engine.WriteGuard`
+> (section 4.3). On every model the stock vbmeta gets flags 3 after the verified switch, because updates go to the
+> stock slot. A model without a profile (MIRA, AURA, the Play 6) is refused by its code. The dates in this document are those of
+> the first installs, its lists of versions are not kept up: the file of the model has them.
 
 Labels: **PROVEN** = live on a unit (date), or a host test against real stock bytes / the real image scripts.
 **LIKELY** = follows from proven facts and AOSP source. **UNPROVEN** = needs the HB live test (section 8).
@@ -250,9 +243,11 @@ the same table as flasherlib on both real heads, host test).
 
 ## 4. Per model (Profile.java)
 
+`layout` in the table `[installer]` of a family names the function of `Profile.java` that has the rules for its partitions: `hb`,
+`z9x`, `x50`, `rs20` and `rs30`. The last two are the rules of the X50 with another ABI, blobs size and image check.
+
 | | HB G0130 | Z9X G0082 | X50 G0111 |
 |---|---|---|---|
-| live | (G0130, 6.16.24) only; DRY or REFUSE rows by the matrix (4.2) | (G0082, 6.15.58), (G0082, 6.15.62); 6.15.19 DRY | (G0111, 1.2.64); G0100 1.2.64 and 1.2.54 DRY (2026-11-13, `G0100_LIVE` false) |
 | image check | `ro.lumen.device=goat_elegant`, no abilist64 | `ro.lumen.version`, `ro.lumen.image_family=z9x`, no `ro.lumen.device`, abilist64 | `ro.lumen.device=g0111`, `ro.lumen.image_family=x50`, abilist64 |
 | shared / dropped | vendor, product, system_ext / lumen_gapps_addon | vendor / product, system_ext, lumen_gapps_addon | vendor, product, system_ext / lumen_gapps_addon |
 | copied s -> t if different | optee, armfw, xgimiconfig | optee, owl, satf, xgimiconfig | optee, owl, satf, xgimiconfig (vbmeta_system dropped 2026-11-13, HB review F5) |
@@ -263,11 +258,10 @@ the same table as flasherlib on both real heads, host test).
 | /data | ext4 | f2fs | f2fs |
 | offer | Setup welcome row + Updater (HB layers) + home-screen entry `.Offer` | home-screen entry `.Offer` (OfferReceiver) | home-screen entry `.Offer` (OfferReceiver) |
 
-### 4.2 HB revisions: model code x stock version (`Revisions.java`, 2026-11-09)
+### 4.2 HB: model code x stock version (2026-11-09)
 The Z9X HB (goat_elegant, MT9660) ships under three model codes, **G0130, G0118, G0148**, on stock **6.16.24** and
-**6.17.12**. The HB profile (partition layout, HAL, blobs size) is shared; what each revision may do is a data table,
-not code: one row per (profile, model code, stock version) with a verdict and per-revision quirks, plus an `*` row per
-model for every other version. `Profile.of` maps every model code of the rows to the HB profile; a goat_elegant code
+**6.17.12**. The HB profile (partition layout, HAL, blobs size) is shared; what each code may do on a stock version is a line
+of `[release]` in `devices/g0130/model.toml`. `Profile.of` maps every model code of the rows to the HB profile; a goat_elegant code
 without rows (e.g. G0101) is "not supported". The stock version is `ro.vendor.build.version.incremental` of the
 running vendor (`v6.16.24`; in a DSU try `/vendor` is the stock vendor), fallback: the `v<x.y.z>:` segment of
 `ro.vendor.build.fingerprint`; the Lumen Installer reads the same property on stock.
@@ -287,23 +281,17 @@ latch closed: no menu, no boot handshake; and the 6.17.12 audio policy source 93
 - **LIVE**: check, dry run, real install. **DRY**: check and dry run; `sys.lumen.dsu.live=0`, a real install is refused
   before any write with a text naming the model, the stock version and the cleared rows; no switch opens it (the X50
   maintainer switch is not read for the HB). **REFUSE**: the check fails on the `revision` line, no plan id, no dry run.
-- Quirks per row: `product` = the stock `ro.vendor.xgimi.product.name` of that model (mismatch: FAIL "cross-flashed";
-  empty: WARN); `blobsSet` = the `set=` the image's blobs allow-list must carry for that stock (LIVE row:
-  `hb-v61624-a`). For every HB row the stock vendor must have the model's own config folder
+- Each row also has the stock product name of the code, `ro.vendor.xgimi.product.name` (`product` and `model_products` in
+  `[device]`; mismatch: FAIL "cross-flashed"; empty: WARN), and the `set=` that the image's blobs allow-list must carry
+  (`blobs_set` in `[installer]`, here `hb-v61624-a`). For every HB row the stock vendor must have the model's own config folder
   (`/mnt/vendor/xgimiconfig/<model>/system.ini`; missing folder: FAIL, unreadable `/mnt/vendor/xgimiconfig`: WARN).
 - The app shows its own localized text from `sys.lumen.dsu.model` / `.stock` / `.gate` (`gate_dry`, `gate_refuse`
   in `res/values{,-ru}`: "Модель G0148 с прошивкой 6.17.12 пока не допущена к установке из пробы ...").
-- A matrix change goes into `Revisions.TABLE` row by row, each with its case in `DsuTests.revisions()` (every model x
-  {6.16.24, 6.17.12, other, unknown}: verdict, published gate, dry run, real install or refusal with nothing
-  written); 12 mutants of the gate (row flips, product, config, version parser, live reset) are killed by them.
-- **The computer installer needs the same table** (not changed here, matrix section 6): `installer/lib/devices.conf`
-  has one `hb.MODEL=G0130` and one `hb.VENDOR_OK=v6.16.24`. It needs a pair list (`hb.MODELS_OK=G0130:v6.16.24,...`,
-  `MODEL` kept as the first entry for old readers) with the same verdicts, the product-name and xgimiconfig-folder
-  checks, `SYSTEM_MAX` = 2021269504 (minimum over supported versions), per-version `from=` alternatives in
-  `blobs_allow.txt` (6.17.12 source `93a25325...` with `282,285d;402,403d;440,442d` gives the allowed target
-  `1f5cb656...`) in `lumen-install.sh` and `.ps1`, a Russian refusal naming model and version (G0118: "send a
-  LumenDump"), and a case per model x version in `installer_hb.sh` / `installer_ps1_hb.sh`. The Lumen Installer APK
-  takes the same rows from its signed list of projectors (`tools/devices/installer_index.py` builds it from this table).
+- A change goes into `[release]` of the model, then `modelTables` writes the row. `DsuTests.revisions()` plays every model code
+  x {6.16.24, 6.17.12, other, unknown} through with the verdict of its row: published gate, dry run, real install or refusal
+  with nothing written. The rules of the lookup are in `test/java` (`./gradlew :live-installer:check`).
+- The computer installer has its own list (`hb.MODELS_OK` in `installer/lib/devices.conf`), because it is one download without
+  the rest of the tree. `installer_ps1_parity.py` holds it to `[release]`.
 
 ### 4.1 X50 (G0111): facts from the full dump (2026-11-08)
 Real bytes used by the host tests (never committed): the super head (first MiB = the earlier `x50_super_head.bin`,
@@ -342,8 +330,7 @@ sha256 `67d133c5...57a6`) and the misc A/B block. Everything else read on the bu
 ### 4.3 Z9X G0082 live (decision 2026-11-11) and the write guard
 
 Our own Z9X (G0082, horse_popular, MT9952, stock 6.15.58 in slot a after a stick restore, bootloader unlocked
-from the factory, MBOOT not ours) is the second live unit. Rows: `Revisions.live("z9x") = [G0082 6.15.58, G0082
-6.15.62]` (the two stocks the Z9X computer install and OTA already support; the design notes: the 20
+from the factory, MBOOT not ours) is the second live unit. Open are 6.15.58 and 6.15.62 (the two stocks the Z9X computer install and OTA already support; the design notes: the 20
 applied dtbo overlays, kernel, first stage, vbmeta keys and chains, VNDK APEX, c2 libs and the vendor HALs Lumen uses
 are byte-identical), 6.15.19 DRY (older vendor, no dump of its super), every other version REFUSE. Stock product
 `Product_dapeng`, blobs set `z9x-v61558-b` (the image's `/system/etc/lumen/blobs_allow.txt`, the same file since 1.0.8).

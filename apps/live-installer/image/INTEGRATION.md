@@ -29,8 +29,8 @@ Composer hooks:
   ./gradlew apps`), the rc and the script, `verify.tsv` checks paths, modes, labels and the rc gating,
   `x50_prop.txt` sets `ro.lumen.dsu_install=1`. No Setup / Updater fork (the X50 Setup is the Z9X base APK with the
   base's platform key, a g0111 fork would lose its signature permissions; there is no updater): the offer is the
-  app's own home-screen entry `.Offer`, switched on by `OfferReceiver` only during a DSU try. The install is gated by the engine's table
-  (`Revisions.java`: G0111 / G0100 LIVE on 1.2.64); the old maintainer switch `ro.lumen.dsu_install.stock_write` is read by
+  app's own home-screen entry `.Offer`, switched on by `OfferReceiver` only during a DSU try. The install is gated by the decisions in
+  `[release]` of the model; the old maintainer switch `ro.lumen.dsu_install.stock_write` is read by
   nothing and still refused in any build.prop by verify.tsv.
 - Z9X (2026-11-11, A-Z test image): the Z9X image's
   tar-patch recipe with `EXTRA_PRIV_APKS=LumenDsuInstall.apk` (re-signed

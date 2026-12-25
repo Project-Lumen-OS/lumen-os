@@ -30,7 +30,7 @@ release and ota for all models that get a beta, and stops where a signature or a
 |---|---|---|
 | `candidates` | which version of which stock was released for a build | `registry.toml` |
 | `starts` | the stocks that Lumen OS Live may start | `ci/live-starts.tsv` |
-| `install` | the stocks on which Lumen OS may be installed for good | `revisions.tsv` |
+| `install` | the stocks on which Lumen OS may be installed for good | `revisions.tsv`, and `InstallModels.java` of the installer |
 
 Two more tables in `image-plan` are about what went out:
 

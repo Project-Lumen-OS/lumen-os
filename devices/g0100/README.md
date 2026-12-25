@@ -9,10 +9,8 @@ temperature tables) and calibration files: the design notes.
 - Image: the X50 recipe `devices/g0111/image/compose_x50.sh` with `X50_CODENAME=g0100` (identity `ro.lumen.device=g0100`,
   `ro.lumen.model=G0100`, the stock G0100 model properties), every APK and the platform set signed with the g0100 keys
   (`{keys}/g0100`, public certificates in `certs/`).
-- Trial only (2026-11-11, kept for beta4 on 2026-11-13): the trial starts, the install from the trial gets the
-  check and the dry run only (apps/live-installer `Revisions.G0100_LIVE = false`) until a dump of a real Ultra Max
-  has been checked. The engine path is the X50 Ultra one (the design notes). The computer installer
-  has no profile for it.
+- The install from the trial is open since 2026-11-24 on the stock versions that `[release]` in `model.toml` names. It is the one
+  of the X50 Ultra. The computer installer has no profile for it.
 - Light level (DisplayManager 6 / 7 / 152), iris (GmTvManager 199 / 200) and DLP dynamic black (172 / 174) as the
   stock tree has them (`vendors/xgimi/lines/x50/hal/stock_rows.tsv`, `Gmpf.stockGuard`). No ambient light getter, no laser current call.
 - `app/*.layers`: the same recipes as devices/g0111/app.

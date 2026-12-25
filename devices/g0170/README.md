@@ -35,7 +35,6 @@ mapped), that the vendor starts no hd_server2 when eye protection is on (the RS3
 HumanDetect SOURCE_MODE 4), the iris values f/3.5 and f/5.0 on the wall, the zoom, shift and pan-tilt rows, HDMI 3
 without CEC (stock tbl_Hdmi_Hardware_Mapping), the wall colour camera.
 
-## Trial only
-As the G0155: no computer installer profile, no install for good, no OTA, no release channel; the in-trial installer
-refuses the RS30 codes (`LumenDsuInstall` Profile.refusal). Lumen Installer starts the published trial from the catalog
-(`catalog.conf`).
+## Install
+From a trial of Lumen OS Live, on the stock versions that `[release]` in `model.toml` names. The computer installer's profile
+writes nothing to it.

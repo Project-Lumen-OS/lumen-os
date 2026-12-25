@@ -83,7 +83,7 @@ After XGIMI's own update the other half still holds the build before it. What th
 | X50 family G0111 G0100 H0062 H0063 | copies the whole set from the running half |
 | Z9X G0082 | the older build is one of the known builds of the same boot chain: its own chain stays, nothing of it is written (the installer's `SlotSet`). Anything else: the whole set is copied from the running half |
 
-No family refuses because the halves differ. A refusal is left for a stock version the installer's `Revisions` table
+No family refuses because the halves differ. A refusal is left for a stock version that `[release]` of the model
 does not know, a missing half, halves of different size and a running half that starts with 4 KiB of zeros.
 
 ### The first boot stage (`PostWrite`, 2026-11-18)

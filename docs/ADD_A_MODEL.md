@@ -47,11 +47,11 @@ Most words follow from who the model is. `{code}`, `{name}`, `{id}` and `{slug}`
 | table | what it says |
 |---|---|
 | `[facts]` | who the model is: `code`, `name` (what users see), `id` (its name in downloads and updates, never changed once it was shipped) and `slug` (the short name in tags and files) |
-| `[device]` | the projector: what differs from its family. `models` only if it is sold under more codes than one. `apps` is the one list of the apps in its image, `vendor_firmware` that of the stock versions, `product` the product name of its stock firmware, `phone_remote` the version of the phone remote in it |
+| `[device]` | the projector: what differs from its family. `models` only if it is sold under more codes than one. `apps` is the one list of the apps in its image, `vendor_firmware` that of the stock versions, `product` the product name of its stock firmware (`ro.vendor.xgimi.product.name`, the installer refuses a projector that says another one), `phone_remote` the version of the phone remote in it |
 | `[image]` | what its image is made of: `recipe`, `base`, `uffd` (does the stock kernel have userfaultfd), `projector` (which build of the Projector, `ProjectorCase.kt`), `flags`, `budget` and the words of the recipe, see [FORMAT.md](../image-plan/layer/FORMAT.md#modelstsv). `{product}` stands for the product name here, `{platform_cert}` for the SHA-256 of `certs/platform.x509.pem` |
 | `[capabilities]` | what a script of the image has to know and cannot see on the projector, see `Capability.kt`. Mostly the family says it |
 | `[release]` | the decisions of the owner about this model. No family can have this table, because nothing of it follows from a sister |
-| `[catalog]` `[installer]` `[ota]` | where its builds and updates are. They follow from `[facts]`. Only the way back to the original system is of the model itself: `restore_file`, `restore_files` and `restore_stock` in `[catalog]` |
+| `[catalog]` `[installer]` `[ota]` | where its builds and updates are. They follow from `[facts]`. Only the way back to the original system is of the model itself: `restore_file`, `restore_files` and `restore_stock` in `[catalog]`. `layout` in `[installer]` is a word of the family: the rules for its partitions when Lumen OS is installed from a trial, a function in `Profile.java` of `apps/live-installer` |
 | `[cast]` `[wallcolor]` | screen mirroring and the wall colour, mostly said by the family |
 
 The model of the example is whole with this:
@@ -66,6 +66,7 @@ id = 'rs20x'
 slug = 'rs20x'
 
 [device]
+product = 'Product_x'
 app_prefix = 'Rs20X'
 
 [catalog]
@@ -82,7 +83,7 @@ install = [
 | key of `[release]` | what it says |
 |---|---|
 | `decision` | `OPEN`, `LIVE_ONLY` (never installed), `OUTSIDE_WAVE` (in no beta), `NEVER_PUBLISHED` or `HOLD` (no image at all) |
-| `install` | one line for each code and each stock version, `CODE STOCK live`, `dry` or `refuse`: may it be installed for good? `dry` is the word for a model that nobody has tried yet: only the check and a dry run. A pair without a line stops the build, and a version that is not named here is refused on the projector. A model with `install_flow = 'live'` has neither |
+| `install` | one line for each code and each stock version, `CODE STOCK live`, `dry` or `refuse`: may it be installed for good? `dry` is the word for a model that nobody has tried yet: only the check and a dry run. Behind `dry` and `refuse` stands the reason for the report of the installer, and `refuse` needs one. A pair without a line stops the build, and a version that is not named here is refused on the projector. The installer, the catalog of Lumen OS Live and the planner all read these lines. A model with `install_flow = 'live'` has neither |
 | `starts` | `CODE STOCK SOURCE` for each stock that Lumen OS Live may start, with one of two sources: `catalog SERIAL, VERSION`, the published catalog that offers it, or `owner DD.MM.YYYY, WHERE IT IS WRITTEN`. It can come later. Until then the image can be built and its beta is closed |
 | `candidates` | `STOCK VERSION DECISION`, a version of a release that may be built. Without it every image is 0.0.0 |
 
@@ -94,7 +95,7 @@ git add devices/g0990
 ./gradlew guards
 ```
 
-`modelTables` writes `registry.toml`, `revisions.tsv`, `layer/models.tsv`, `ci/live-starts.tsv` and the row of the Projector in `apps/packages.tsv`, all in `image-plan`, and the tables that the apps and the statistics carry (`AppTables.kt` has the list). Nobody edits them by hand, and `guards` refuses one that says something else than the models. It also names a script that several models share and that does not know the new code: add it to the list there, as the message says.
+`modelTables` writes `registry.toml`, `revisions.tsv`, `layer/models.tsv`, `ci/live-starts.tsv` and the row of the Projector in `apps/packages.tsv`, all in `image-plan`, and the tables that the apps, the installer and the statistics carry (`AppTables.kt` and `InstallTables.kt` have the list). Nobody edits them by hand, and `guards` refuses one that says something else than the models. It also names a script that several models share and that does not know the new code: add it to the list there, as the message says.
 
 The guards look only at files that Git knows, so `git add` comes first.
 

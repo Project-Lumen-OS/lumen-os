@@ -67,7 +67,6 @@ Virtual:X tables are the G0171 files; its own are the light engine drive (dlp/dl
 dispcomm.ini), its 1D LUTs, HDR.ini, Tof.ini and the amplifier tables. The vendor reads all of them itself, under stock
 and under Lumen OS Live alike.
 
-## Trial only
-As the G0155: no computer installer profile, no install for good, no OTA, no release channel; the in-trial installer
-refuses the RS30 codes (`LumenDsuInstall` Profile.refusal). Lumen Installer starts the published trial from the catalog
-(`model.toml` [catalog]); each stock version goes back with its own official XR06C.bin.
+## Install
+From a trial of Lumen OS Live, on the stock versions that `[release]` in `model.toml` names. The computer installer's profile
+writes nothing to it. Each stock version goes back with its own official XR06C.bin.

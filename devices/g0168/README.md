@@ -42,6 +42,6 @@ recipes, the gmpf hash rule of the G0170 (`GmpfModel.G0168`).
 Needs a live check on a unit (not provable from the package): the iris values on the wall, the zoom, shift and
 pan-tilt rows with its own motor ranges, the B872C remote, the wall colour camera.
 
-## Trial only
-As the G0170: the computer installer's profile writes nothing to it, no OTA, no release channel; the in-trial installer refuses the
-RS30 codes (`LumenDsuInstall` Profile.refusal). Lumen Installer starts the published trial from the catalog.
+## Install
+From a trial of Lumen OS Live, on the stock versions that `[release]` in `model.toml` names. The computer installer's profile
+writes nothing to it.
