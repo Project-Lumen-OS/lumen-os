@@ -53,7 +53,7 @@ At the end `/big/arm64` has the image in `target/product/generic_arm64/system.im
 | property | what for |
 |---|---|
 | `-PbaseTargets=bootctl` | only these modules of Android instead of the image |
-| `-PbaseJobs=8` `-PbaseMemory=40g` `-PbaseNice=19` | how much of the computer the build may take. Without the first one it is 12 jobs. Many Java steps take 3 GB each and start together: 20 GB are enough for 5 jobs, not for 9 |
+| `-PbaseJobs=8` `-PbaseMemory=40g` `-PbaseNice=19` | how much of the computer the build may take. Without the first one it is 12 jobs. Many Java steps take 3 GB each and start together: 20 GB are enough for 5 jobs, not for 9. For `arm64` the step that reads all `Android.bp` files needs more: it was killed at 24 GB with swap and went through with 32 GB |
 | `-PbaseFloorMb=6144` | the build is stopped if less memory is free. 0 is never |
 | `-PbaseCcache=<directory>` `-PbaseCcacheProgram=<static ccache>` | a cache for the C compiler |
 
