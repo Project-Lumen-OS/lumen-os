@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """naming.py (release titles and tags) and models_table.py (the README / install guide tables): python3 naming_test.py"""
-import json
 import os
 import re
 import subprocess
@@ -100,8 +99,7 @@ class Naming(unittest.TestCase):
 
 class Registry(unittest.TestCase):
     """The one registry of what users see (2026-12-08): every model has a name
-    (the maker first, no CJK, no code) and a slug for its release tags (never a bare model code); a value two kinds of a
-    model.toml use is one [facts] key; every consumer shows the name with the code, never the code alone."""
+    (the maker first, no CJK, no code) and a slug for its release tags (never a bare model code); every consumer shows the name with the code, never the code alone."""
     CJK = re.compile("[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]")
 
     def models(self):
@@ -125,23 +123,10 @@ class Registry(unittest.TestCase):
                 self.assertNotIn(s, seen, (c, s, "a slug once published is never another model's"))
                 seen[s] = c
 
-    def test_a_value_two_kinds_use_is_one_fact(self):
-        import tomllib
+    def test_the_image_has_the_name_and_the_slug_of_the_registry(self):
         for c in self.models():
-            t = tomllib.load(open(os.path.join(G, "devices", c, "model.toml"), "rb"))
-            b, cat, dev, facts = t.get("build", {}), t.get("catalog", {}), t.get("device", {}), t.get("facts", {})
             d = naming.devices.get(G, c)
-            if "var.NAME" in b:
-                self.assertEqual((b["var.NAME"], dev.get("name")), ({"fact": "name"}, {"fact": "name"}), c)
-            if "var.TAGP" in b:
-                self.assertEqual(b["var.TAGP"], {"fact": "slug"}, c)
-                self.assertEqual(cat.get("tag"), {"fact": "slug", "suffix": "-{version}"}, c)
-                self.assertEqual(facts["slug"], naming.slug_of(c), c)
-            if "name" in facts:
-                self.assertEqual(facts["name"], d["name"], c)
-            bpath = os.path.join(G, "devices", c, "build.conf")
-            # image = 'none': no image recipe yet, so no image name or tag to hold to the registry
-            bconf = naming.devices.layered.effective(bpath) if naming.devices.layered.exists(bpath) else {}
+            bconf = naming.devices.layered.effective(os.path.join(G, "devices", c, "build.conf"))
             if "var.NAME" in bconf:
                 self.assertEqual(bconf["var.NAME"], d["name"], (c, "the image's name is the registry's"))
             if "var.TAGP" in bconf:
@@ -149,7 +134,9 @@ class Registry(unittest.TestCase):
 
     def test_consumers_show_the_name_with_the_code(self):
         sys.path.insert(0, os.path.join(G, "tools", "stats"))
-        import gen_models
+        import github_downloads
+        sys.path.insert(0, os.path.join(G, "tools", "stats", "server"))
+        import lumen_stats
         sys.path.insert(0, os.path.join(G, "tools", "devices"))
         import installer_catalog as ic
         for c in self.models():
@@ -162,16 +149,16 @@ class Registry(unittest.TestCase):
             rx = ic.tag_re(conf)
             for p in naming.tag_patterns(c):
                 self.assertEqual(rx.match(p.replace("{version}", "1.0.10-beta3")).group(1), "1.0.10-beta3", (c, p))
-        labels = json.loads(gen_models.server_block().split("LABELS = ", 1)[1])
+        labels, tags = lumen_stats.LABELS, dict(github_downloads.DEVICES)
         for c in self.models():
             d = naming.devices.get(G, c)
             for k in [naming.devices.layered.old_name(G, c)] + [m.lower() for m in d["models"]]:
                 self.assertIn(k, labels, c)
                 self.assertRegex(labels[k], r"^(XGIMI|JMGO|Dangbei) .+ \([A-Z0-9, ]+\)$", k)
-        # the stats server and the download counter carry the generated blocks of this registry
-        for path, block in ((gen_models.SERVER, gen_models.server_block()), (gen_models.DOWNLOADS, gen_models.downloads_block())):
-            with open(path, encoding="utf-8") as f:
-                self.assertEqual(f.read(), gen_models.spliced(path, block), path)
+            self.assertEqual(labels[naming.devices.layered.old_name(G, c)], naming.brand_label(d), c)
+            # the counter of the downloads finds the model by every tag that it has or had
+            for p in naming.tag_patterns(c):
+                self.assertEqual(tags[p.split("-{version}")[0]], naming.devices.layered.old_name(G, c), (c, p))
 
 
 class Table(unittest.TestCase):

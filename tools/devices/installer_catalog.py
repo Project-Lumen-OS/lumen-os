@@ -49,7 +49,7 @@ certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say whi
            catalog gives it (--live DIR, or the FILE of check: same model, same image and sha256) and never becomes a
            new row; with no published catalog to compare such a build is left out
 
-  dlp      a model whose registry entry has dlp_controller (a published fact, tools/devices/dlp_parts.py) gets
+  dlp      a model whose registry entry has dlp_controller (a published fact) gets
            "dlp_controller": the part the card Firmware versions of Lumen Installer 1.0.14 shows; the app itself
            knows no model, older versions ignore the key
 
@@ -633,18 +633,14 @@ def image_models(read):
 
 # ------------------------------------------------------------------------------------------------ descriptors
 def read_conf(path):
-    out = {}
-    for n, line in enumerate(registry.layered.read_text(str(path)).splitlines(), 1):
-        if not line.strip() or line.lstrip().startswith("#"):
-            continue
-        if "=" not in line:
-            die("%s:%d: no '='" % (path, n))
-        k, v = (x.strip() for x in line.split("=", 1))
+    """the table [catalog] of a model"""
+    try:
+        out = registry.layered.effective(str(path))
+    except registry.layered.LayerError as e:
+        die(str(e))
+    for k in out:
         if k not in CONF_KEYS and not re.fullmatch(NOTE_KEY, k):
-            die("%s:%d: unknown key %s" % (path, n, k))
-        if k in out:
-            die("%s:%d: %s twice" % (path, n, k))
-        out[k] = v
+            die("%s: unknown key %s" % (path, k))
     for k in ("tag", "image"):
         if not out.get(k):
             die("%s: %s missing" % (path, k))

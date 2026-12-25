@@ -40,36 +40,37 @@ openssl req -x509 -newkey rsa:4096 -sha256 -nodes -days 10000 -subj "/CN=G0990 t
 
 ### model.toml
 
-This file and those of its families are the only description of a model. `extends` names the nearest family, here the one of the stock version. For each key of the tables below the word of the nearest folder counts, and an empty text `''` takes away what a family says. So a model says only what is different.
+This file and those of its families are the only description of a model. `extends` names the nearest family, here the one of the stock version. For each key of the tables below the word of the nearest folder counts, and an empty text `''` takes away what a family says. `without = 'catalog installer ota'` beside `extends` takes whole tables of the families away, as for a projector that Lumen OS is only started live on. So a model says only what is different, and `guards` names a line that repeats its family.
+
+Most words follow from who the model is. `{code}`, `{name}`, `{id}` and `{slug}` stand for the four lines of `[facts]`, any other key that a model writes there can be used in the same way, and `{codename}` is the name of its folder. `vendors/xgimi/xgimi.toml` has the rules that are made of them, from the tags of the releases to the update channels. Any other name in braces, like `{version}`, belongs to whoever reads the text.
 
 | table | what it says |
 |---|---|
-| `[facts]` | texts that several tables of this file name with `{ fact = 'slug' }`. `slug` is the short name in tags and file names (`rs20plus` becomes `rs20x`) |
-| `[device]` | the projector: `name`, `models` (its codes, the first one is the name of the folder), `installer_id`, and what differs from its family. `apps` is the one list of the apps in its image, `vendor_firmware` that of the stock versions, `product` the product name of its stock firmware |
-| `[image]` | what its image is made of: `recipe`, `base`, `uffd` (does the stock kernel have userfaultfd), `projector` (which build of the Projector, `ProjectorCase.kt`), `flags`, `budget` and the words of the recipe, see [FORMAT.md](../image-plan/layer/FORMAT.md#modelstsv). `{codename}` `{code}` `{name}` `{id}` `{slug}` `{product}` stand for the model, `{platform_cert}` for the SHA-256 of `certs/platform.x509.pem`. Any other name in braces belongs to the recipe |
+| `[facts]` | who the model is: `code`, `name` (what users see), `id` (its name in downloads and updates, never changed once it was shipped) and `slug` (the short name in tags and files) |
+| `[device]` | the projector: what differs from its family. `models` only if it is sold under more codes than one. `apps` is the one list of the apps in its image, `vendor_firmware` that of the stock versions, `product` the product name of its stock firmware, `phone_remote` the version of the phone remote in it |
+| `[image]` | what its image is made of: `recipe`, `base`, `uffd` (does the stock kernel have userfaultfd), `projector` (which build of the Projector, `ProjectorCase.kt`), `flags`, `budget` and the words of the recipe, see [FORMAT.md](../image-plan/layer/FORMAT.md#modelstsv). `{product}` stands for the product name here, `{platform_cert}` for the SHA-256 of `certs/platform.x509.pem` |
 | `[capabilities]` | what a script of the image has to know and cannot see on the projector, see `Capability.kt`. Mostly the family says it |
 | `[release]` | the decisions of the owner about this model. No family can have this table, because nothing of it follows from a sister |
-| `[catalog]` `[installer]` `[ota]` | belong to a release |
+| `[catalog]` `[installer]` `[ota]` | where its builds and updates are. They follow from `[facts]`. Only the way back to the original system is of the model itself: `restore_file`, `restore_files` and `restore_stock` in `[catalog]` |
+| `[cast]` `[wallcolor]` | screen mirroring and the wall colour, mostly said by the family |
 
-The model of the example needs no table `[image]`, because the family of the RS 20 has all of its words. What it says for itself is:
+The model of the example is whole with this:
 
 ```toml
 extends = 'vendors/xgimi/firmware/rs20-1.6.52'
 
 [facts]
-codename = 'g0990'
+code = 'G0990'
 name = 'XGIMI RS 20 X'
+id = 'rs20x'
 slug = 'rs20x'
 
 [device]
-codename = { fact = 'codename' }
-name = { fact = 'name' }
-models = 'G0990'
-installer_id = 'rs20x'
-# ... and the other keys of g0063 with the new name
+app_prefix = 'Rs20X'
 
-[installer]
-profile = 'g0990'
+[catalog]
+restore_file = 'XGIMI_HORSEPOPULAR_XR0990A.bin'
+# ... and the two other keys of the way back
 
 [release]
 decision = 'OPEN'
@@ -81,7 +82,7 @@ install = [
 | key of `[release]` | what it says |
 |---|---|
 | `decision` | `OPEN`, `LIVE_ONLY` (never installed), `OUTSIDE_WAVE` (in no beta), `NEVER_PUBLISHED` or `HOLD` (no image at all) |
-| `install` | one line for each code and each stock version, `CODE STOCK live`, `dry` or `refuse`: may it be installed for good? `dry` is the word for a model that nobody has tried yet: only the check and a dry run. A pair without a line stops the build, and a version that is not named here is refused on the projector. `profile` in `[installer]` is the name of the model in the installer. A model with `install_flow = 'live'` has neither |
+| `install` | one line for each code and each stock version, `CODE STOCK live`, `dry` or `refuse`: may it be installed for good? `dry` is the word for a model that nobody has tried yet: only the check and a dry run. A pair without a line stops the build, and a version that is not named here is refused on the projector. A model with `install_flow = 'live'` has neither |
 | `starts` | `CODE STOCK SOURCE` for each stock that Lumen OS Live may start, with one of two sources: `catalog SERIAL, VERSION`, the published catalog that offers it, or `owner DD.MM.YYYY, WHERE IT IS WRITTEN`. It can come later. Until then the image can be built and its beta is closed |
 | `candidates` | `STOCK VERSION DECISION`, a version of a release that may be built. Without it every image is 0.0.0 |
 
@@ -90,15 +91,12 @@ install = [
 ```sh
 git add devices/g0990
 ./gradlew :image-plan:modelTables -PmodelTablesWrite=true
-python3 -B tools/devices/cast_models.py write
-python3 -B tools/stats/gen_models.py --write
-python3 -B tools/control/gen_vcontrol.py --write
 ./gradlew guards
 ```
 
-`modelTables` writes `registry.toml`, `revisions.tsv`, `layer/models.tsv`, `ci/live-starts.tsv` and the row of the Projector in `apps/packages.tsv`, all in `image-plan`. Nobody edits them by hand, and `guards` refuses one that says something else than the models. It also names a script that several models share and that does not know the new code: add it to the list there, as the message says.
+`modelTables` writes `registry.toml`, `revisions.tsv`, `layer/models.tsv`, `ci/live-starts.tsv` and the row of the Projector in `apps/packages.tsv`, all in `image-plan`, and the tables that the apps and the statistics carry (`AppTables.kt` has the list). Nobody edits them by hand, and `guards` refuses one that says something else than the models. It also names a script that several models share and that does not know the new code: add it to the list there, as the message says.
 
-One place outside of the folder names each model too: copy the row of the similar one in `devices/_control/vcontrol.tsv` (the phone remote of XGIMI) before the third generator runs. The guards look only at files that Git knows, so `git add` comes first.
+The guards look only at files that Git knows, so `git add` comes first.
 
 All other apps are those of its sisters. If one is not, `assembleApps` names it and the files that are different. Which words a model of another recipe needs is in [the table of the recipes](../image-plan/ADDING_A_MODEL.md#the-words-and-files-of-each-recipe).
 

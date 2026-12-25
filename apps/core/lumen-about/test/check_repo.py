@@ -230,15 +230,11 @@ FORBID = (
     (r"XGIMI_[A-Z0-9][A-Z0-9_]*\.bin", "names a firmware file in the code"),
     (r"product-library\.static\.xgimi\.com/firmware/[A-Za-z]", "names an official address in the code"),
 )
-# the one table of model data is data: assets/lumen_about/dlp_parts.tsv, written from the registry's dlp_controller
-# keys by tools/devices/dlp_parts.py (run.sh checks it equals the registry); no class names a model code
-table = os.path.join(M, "assets/lumen_about/dlp_parts.tsv")
-if not os.path.isfile(table) or not read(table).startswith("# Written by tools/devices/dlp_parts.py"):
-    fail("assets/lumen_about/dlp_parts.tsv is not the table tools/devices/dlp_parts.py writes")
-dlp_tool = read(os.path.join(G, "tools/devices/dlp_parts.py"))
+# the one table of model data is data: assets/lumen_about/dlp_parts.tsv, made by the task modelTables; no class names a
+# model code
 if 'TABLE = "lumen_about/dlp_parts.tsv"' not in read(os.path.join(S, "DlpParts.java")) or \
-        'TABLE = "apps/core/lumen-about/assets/lumen_about/dlp_parts.tsv"' not in dlp_tool:
-    fail("DlpParts.TABLE must name the asset tools/devices/dlp_parts.py writes")
+        not os.path.isfile(os.path.join(M, "assets/lumen_about/dlp_parts.tsv")):
+    fail("DlpParts.TABLE must name the asset of this module")
 # the page's Android side, which no host test runs: the provider reads the table from the app's assets and hands it
 # to the facts, which ask it with the unit's own model code
 prov_code = re.sub(r"/\*.*?\*/|//[^\n]*", "", prov, flags=re.S)

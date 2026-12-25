@@ -10,8 +10,8 @@ import java.util.regex.Pattern;
  * comments (EN_DLP_TI8445 = 13, E_FPGA_DEV_TYPE_160T = 3): the FPGA's name comes from the unit itself. The DLP type
  * does not name the chip: it is the vendor's driver, one value for several chips (one enum value runs a single
  * DLPC8455 on one projector and two DLPC8555 on another). It proves a TI controller, so the row names the maker, and
- * the part only where the caller hands in a published fact of the model (the registry's dlp_controller key, which
- * reaches the code as data: the signed catalog row of the model, or the table tools/devices/dlp_parts.py writes into
+ * the part only where the caller hands in a published fact of the model (its key dlp_controller, which
+ * reaches the code as data: the signed catalog row of the model, or the table that the task modelTables writes into
  * the module's assets); this class knows no model. A value the file does not name, or a firmware without the file,
  * gives "" and the row stays hidden. The chips' own versions come from the light engine line of the projector HAL
  * (DisplayManager getDlpImageVersion, the line the stock factory app reads: "CRISubType:255,ext-fpga version:1.3.5.8

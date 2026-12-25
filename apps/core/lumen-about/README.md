@@ -47,11 +47,10 @@ library of every family (X50/TITAN, RS30, MIRA, Z9X, HB) never sends them; its o
 picks DLPC3439 or DLPC3440 for older DlpType values, there is no DLP kernel driver, property or node, and the only way
 to send an arbitrary command is the vendor's debug command (`dlpDebug`), which Lumen never calls
 (the working notes, call sites of every stock `libxgimi.so`). So the part comes, as the
-LAST fallback, from a published fact of the model, the registry key `dlp_controller` (`devices/<c>/device.conf` or its
-family file, the evidence in its comment, `2 x` for two chips). It reaches the code only as data, the code names no
-model: `tools/devices/dlp_parts.py write` turns the keys into the module's table `assets/lumen_about/dlp_parts.tsv`
-(a line per model code, code TAB part), which the About page reads through `DlpParts` (`test/run.sh` runs
-`dlp_parts.py check`); Lumen OS Live on the XGIMI system does not take the table, the same key reaches it in its
+LAST fallback, from a published fact of the model, the key `dlp_controller` of its table `[device]` (`devices/<c>/model.toml` or the
+file of its family, the evidence in its comment, `2 x` for two chips). It reaches the code only as data, the code names no
+model: the task `modelTables` makes the module's table `assets/lumen_about/dlp_parts.tsv` of the keys
+(a line per model code, code TAB part), which the About page reads through `DlpParts`; Lumen OS Live on the XGIMI system does not take the table, the same key reaches it in its
 model's row of the signed catalog (`dlp_controller`, written by `tools/devices/installer_catalog.py`, read from 1.0.14
 on). Every other model shows the maker, Texas Instruments, which the enum names. What the chip does report is its firmware: the controller firmware comes from the chip (below), the
 image info file is only the fallback.

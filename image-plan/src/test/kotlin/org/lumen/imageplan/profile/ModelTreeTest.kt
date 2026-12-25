@@ -135,6 +135,11 @@ private val tree = mapOf(
     Capability.HDMI_RECEIVER.script to codes("ONE001 ONE002 TWO001 LIVE001"),
     Capability.EYE_CARD.script to "case x in\n  LIVE001) OWN=1 ;;\n  *) OWN=0 ;;\nesac\n",
     Capability.EDID_BRIDGE.script to codes("ONE001 ONE002 TWO001"),
+    "devices/one001/menu.json" to "{\"include\": \"devices/_menu/menu.json\", \"off\": {\"focus.now\": \"no motor\"}}",
+    "devices/_menu/menu.json" to "{\"features\": {\"focus.af_now\": {}, \"focus.now\": {}}}",
+    "devices/ALIASES.tsv" to "# old name, code\nfar_neutral\ttwo001\n",
+    AppTables.SERVER to "import sys\n${AppTables.BEGIN}OLD = 1\n${AppTables.END}print(FAMILIES)\n",
+    AppTables.DOWNLOADS to "${AppTables.BEGIN}${AppTables.END}",
     PACKAGES to "key\tapp\tmodel\nHome\tLumenHome\tone001\nProjector-gone\tLumenProjector\tgone\nAirPlay\tLumenAirPlay\t-\n",
 ).mapValues { (name, text) -> if (name.endsWith(".toml")) text.trimIndent() + "\n" else text }
 
@@ -273,6 +278,26 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(tables(edit(LINE, "family = 'neutral_family'", "family = 'neutral_family'\nvendor = 'v'")).problems(), listOf("$LINE: [device] vendor says what $VENDOR says"))
         val both = arrayOf(edit(ONE, "[image]", "keys_dir = '{keys}/one001'\n[image]"), edit(TWO, "[image]", "keys_dir = '{keys}/two001'\n[image]"))
         same(tables(*both).problems(), listOf("vendors/v/lines/near: every model of it says [device] keys_dir with the same text, so the family says it", "vendors/v/hal-tables/bare: every model of it says [device] keys_dir with the same text, so the family says it"))
+    },
+    // What the apps and the statistics know about a model that tells them its code alone.
+    "apps" to {
+        val made = tables().all()
+        fun table(name: String) = made.entries.single { it.key.endsWith("/$name") }.value
+        same(table("Models.java").lines().filter { "case" in it }.map { it.trim() }, listOf("LIVE001" to "live001", "NONE001" to "none001", "ONE001" to "one001", "ONE002" to "one001", "TWO001" to "far_neutral").map { (code, name) -> "case \"$code\": return \"$name\";" })
+        // Only a model whose stock had a phone remote answers, each code with its own version, and under the name of the stock.
+        same(table("VcontrolModels.java").lines().filter { "case" in it }.map { it.trim() }, listOf("ONE001" to "10, \"v1.0\"", "ONE002" to "20, \"v2.0\"").map { (code, of) -> "case \"$code\": return new VcontrolModels(\"neutral_family\", $of, true);" })
+        same("false" in tables("devices/one001/menu.json" to tree.getValue("devices/one001/menu.json").replace("focus.now", "focus.af_now")).all().values.single { "class VcontrolModels" in it }.lines().first { "ONE001" in it }, true)
+        for (wrong in listOf("10", "ten v1.0", "10 1.0", "10 v1.0 TWO001:20:v2.0", "10 v1.0 ONE002:20")) check(runCatching { tables(edit(ONE, "10 v1.0 ONE002:20:v2.0", wrong)).all() }.exceptionOrNull()?.message.orEmpty().startsWith("$ONE: [device] phone_remote: ")) { wrong }
+        same(table("cast/models.tsv").lines().drop(1), listOf("ONE001\tone001\tarm64\t1", "ONE002\tone001\tarm64\t1", "TWO001\tfar_neutral\tarm64\t1", ""))
+        same(table("dlp_parts.tsv").lines().filter { !it.startsWith("#") }, listOf("ONE001", "ONE002", "TWO001").map { "$it\tNEUTRAL 1" } + "")
+        val server = made.getValue(AppTables.SERVER)
+        same(server.startsWith("import sys\n${AppTables.BEGIN}FAMILIES = {\n    \"live001\": {\n        \"LIVE001\": \"live001\"\n    },\n") && server.endsWith("\n}\n${AppTables.END}print(FAMILIES)\n") && "OLD" !in server, true)
+        val labels = server.substringAfter("LABELS = ")
+        same(listOf("one001", "one002", "far_neutral", "two001").map { name -> labels.lines().single { it.startsWith("    \"$name\"") }.substringAfter(": ").trim('"', ',') }, listOf("Neutral One (ONE001), Neutral Other (ONE002)", "Neutral Other (ONE002)", "Neutral Two (TWO001)", "Neutral Two (TWO001)"))
+        same(made.getValue(AppTables.DOWNLOADS).lines()[1], "DEVICES = [(\"lumen-installer\", \"installer\"), (\"second\", \"far_neutral\"), (\"first\", \"one001\"), (\"live\", \"live001\"), (\"none\", \"none001\"), (\"hb\", \"goat_elegant\"), (\"v\", \"horse_popular\")]")
+        same(tables(*made.toList().toTypedArray()).all(), made)
+        refused("$TWO: the code ONE002 belongs to one001 too") { tables(edits(TWO, "[device]" to "[device]\nmodels = '{code} ONE002'", "'TWO001 v2.0.0 refuse'" to "'TWO001 v2.0.0 refuse', 'ONE002 v2.0.0 refuse'")).all() }
+        refused("${AppTables.SERVER}: has no lines \"${AppTables.BEGIN.trim()}\" and \"${AppTables.END.trim()}\"") { tables(AppTables.SERVER to "import sys\n").all() }
     },
     // The digest is that of the file which zipfile of Python makes of the same two entries, as the published images have it.
     "certificates" to {

@@ -1,5 +1,5 @@
 /*
- * This projector's row of the casting model table (assets/cast/models.tsv, tools/devices/cast_models.py), keyed on
+ * This projector's row of the casting model table (assets/cast/models.tsv, made by the task modelTables), keyed on
  * ro.boot.xgimi.modelname: the model data of the shared casting feature (no model checks in code).
  *
  * Copyright (C) 2026 Lumen OS

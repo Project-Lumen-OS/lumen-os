@@ -57,7 +57,7 @@ only (back to stock at the next restart); no install for good, no updater, no ch
   - the HDMI receiver info reader (`apps/core/lumen-signal/image/lumen_hdmirx.sh`): the node /proc/utopia_mdb/HDMIRX
     comes from the vendor modules, `mdrv-system.ko` is the G0130 file (690d429c), `utpa2k.ko` a newer build with the
     same HDMIRX node and the same info lines the reader keeps.
-- Phone remote: `devices/_control/vcontrol.tsv` G0147 20500501 v2.5.5.1 (the stock `vcontrol_release838.apk`,
+- Phone remote: `phone_remote` in `model.toml`, 20500501 v2.5.5.1 (the stock `vcontrol_release838.apk`,
   sha256 8107cd71..., its AndroidManifest).
 - CEC defaults: the stock framework-res.apk is the G0130 v6.16.24 file (375fae00).
 - Remotes (`remotes.tsv`, `focus_guide.tsv`), stats model map, cast table, the resume key of the HB family (the stock

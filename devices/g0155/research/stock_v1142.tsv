@@ -21,7 +21,7 @@ fact	gmpf_hash	3a8aa5e6c42eb994e5922a154ac5a0bae146628f	vendor/lib/xgimi.hardwar
 fact	gmpf_methods	1228	codes.sh over vendor/lib/xgimi.hardware.gmpf-V1-ndk.so and system_ext/framework/com.xgimi.middle.jar = research/aidl_codes.tsv (dump and OTA byte-equal)
 fact	framework_res_sha256	b3e0b30b7a9584005d4c64e1a18adf3e2abb382e8d6c23f1d181401981ecea69	system/framework/framework-res.apk (devices/_image/cec_stock.tsv G0155-v1.1.42)
 fact	newsettings_sha256	f3c91fb51e65c7c446ac2b606c5bd9f21cd074a46bfbdb497b591e07a926fbbb	system/priv-app/release_838_newsettings (settings_tree_product_athena35ultramax, research/RS30_MENU_STOCK.md)
-fact	vcontrol	v2.5.5.2 20500502	vendor/priv-app/vcontrol_release838 (sha256 350d0640, devices/_control/vcontrol.tsv G0155)
+fact	vcontrol	v2.5.5.2 20500502	vendor/priv-app/vcontrol_release838 (sha256 350d0640)
 fact	slot	_b	getprop ro.boot.slot_suffix of the unit, ro.boot.dynamic_partitions true
 fact	verified_boot	orange	getprop ro.boot.verifiedbootstate of the unit (bootloader 01.01.261007)
 fact	remote_firmware	B870C_CY07_CY_V1.0.5	getprop persist.xgimi.rc.version of the unit (the remote that was paired)

@@ -13,10 +13,9 @@ X50 Ultra Max, RS30 Ultra Max, TITAN H0061 to H0063). One code path, model diffe
 | DLNA renderer | Lumen Play (com.xgimiru.player) | Lumen Store app (no image since an earlier change) |
 | Quick menu tile `mirroring`, All settings row `settings.casting` | devices/<c>/menu.json, lumen-menu | all |
 
-Model data: `devices/<c>/cast.conf` (`airplay=1`, `miracast=1`, `mirror_4k=0|1`). `tools/devices/cast_models.py check`
+Model data: the table `[cast]` of the model or its family (`airplay`, `miracast`, `mirror_4k`). `tools/devices/cast_models.py`
 enforces the rule (every recipe ships the sink and its Wi-Fi Direct overlay with the sink's permission files and no
-Store app, the two menu entries),
-`write` generates `apps/airplay/assets/cast/models.tsv`, which the app reads by `ro.boot.xgimi.modelname`.
+Store app, the two menu entries). The task `modelTables` makes `apps/airplay/assets/cast/models.tsv`, which the app reads by `ro.boot.xgimi.modelname`.
 Only the Play 6 (1080p) has `mirror_4k=0`: the 4K (HEVC) mirroring option is hidden there.
 
 The DLNA card shows Lumen Play's real state: the casting screen asks its renderer for the device description on

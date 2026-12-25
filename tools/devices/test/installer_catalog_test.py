@@ -392,8 +392,7 @@ def dlp_cases(c):
     """the published DLP controller (Lumen OS Live 1.0.14 shows it on its Firmware versions card, the app names no
     model): the row of every model whose registry entry has dlp_controller carries it, word for word, no other row has
     the key, and the strict format refuses what Catalog.java's NAME rule refuses"""
-    import dlp_parts
-    want = dlp_parts.parts(str(G))
+    want = {m: d["dlp_controller"] for d in ic.registry.load(str(G)).values() if "dlp_controller" in d for m in d["models"]}
     got = {e["model"]: e["dlp_controller"] for e in c["models"] if "dlp_controller" in e}
     check(got == {m: p for m, p in want.items() if m in {e["model"] for e in c["models"]}} and got.get("H0063") == "TI DLPC8455"
           and got.get("G0111") == "TI DLPC8455" and "G0082" not in got and "G0130" not in got,

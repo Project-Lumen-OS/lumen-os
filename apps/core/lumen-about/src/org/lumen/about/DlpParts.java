@@ -3,9 +3,9 @@ package org.lumen.about;
 
 /**
  * The published DLP controller of a model code, read from the module's table assets/lumen_about/dlp_parts.tsv (TABLE):
- * one line per model code, the code and the controller as its maker names it, separated by a tab. tools/devices/
- * dlp_parts.py writes the table from the registry's dlp_controller keys (devices/&lt;codename&gt;/device.conf, the
- * published fact behind each one in its comment). The code knows no model: a model is a line of data. Lumen Installer
+ * one line per model code, the code and the controller as its maker names it, separated by a tab. The
+ * task modelTables makes the table of the keys dlp_controller of the models (devices/&lt;codename&gt;/model.toml and the
+ * files of the families, the published fact behind each one in its comment). The code knows no model: a model is a line of data. Lumen Installer
  * on the XGIMI system does not take the table, its controller comes from the model's row of the signed catalog.
  */
 final class DlpParts {

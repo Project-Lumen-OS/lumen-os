@@ -1,8 +1,7 @@
 # lumen-stats
 
 The one statistics client of every Lumen projector. `Ping` is the protocol (plain Java: the body, when to send, the
-channel of a version), `Models` the device registry table (`python3 tools/stats/gen_models.py --write`, checked by
-`test/run.sh`), `Device` the reads of the running system (model from the registry by `ro.boot.xgimi.modelname`, the
+channel of a version), `Models` the table of the models (made by the task `modelTables`), `Device` the reads of the running system (model from the registry by `ro.boot.xgimi.modelname`, the
 serial, a DSU trial run, version and build), `StatsClient.maybeSend` the send with a host's `StatsState`.
 
 The projector job and the updater both send through `StatsClient`, with separate delivery state but the same

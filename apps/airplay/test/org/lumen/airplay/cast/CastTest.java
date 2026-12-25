@@ -100,7 +100,7 @@ public final class CastTest {
         ok("mirroring rows follow the card", CastRules.mirroringRows(CardState.OFF) && !CastRules.mirroringRows(CardState.ABSENT));
         // the model table: the generated asset of the tree
         CastModels m = CastModels.parse(new String(Files.readAllBytes(Paths.get(a[0])), StandardCharsets.UTF_8));
-        // every model code of a device with an image recipe (devices/<c>/build.conf, test/run.sh reads the registry)
+        // every model code of a model with an image and casting data (test/run.sh gives them)
         String[] every = a.length > 1 ? a[1].trim().split("\\s+") : new String[0];
         ok("the shipping models are given (test/run.sh)", every.length > 0 && !every[0].isEmpty());
         ok("every shipping model in the table (" + m.size() + ")", m.size() == every.length);
