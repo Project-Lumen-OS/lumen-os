@@ -2,6 +2,8 @@
 # What the finished image of every model of the RS30 recipe is asked: RS30, MIRA, AURA and Dangbei (image-plan/layer/FORMAT.md, "Image checks").
 # Who the image says it is.
 *	prop-is	product/etc/build.prop	ro.lumen.device={codename}	ro.lumen.model={model}	ro.lumen.models={model}	ro.lumen.version={v}	ro.build.characteristics=tv	ro.xgimi.product.name={product}
+# A paired remote finds the projector after a restart.
+*	prop-is	product/etc/build.prop	bluetooth.core.gap.le.privacy.enabled=false
 # The boot classes of the base are compiled for this garbage collector, which the recipe asks of the base.
 *	prop-is	product/etc/build.prop	ro.dalvik.vm.enable_uffd_gc=true
 # The updates and the installation for good, and nothing at all of them in a model that is only started from Lumen OS Live.

@@ -122,7 +122,7 @@ signature grant (the build of the image writes the list of the privileged apps f
 
 ## Tests
 
-`./gradlew :lumen-remote:check`: when the reminder comes and when it does not, the battery report, the boot reasons.
+`./gradlew :lumen-remote:check`: when the reminder comes and when it does not, the battery report, the boot reasons, the Bluetooth address of every image.
 
 `sh test/run.sh` (JDK 17+, python3): the table check, `RemoteMatchTest`, the shared engine on the fake
 Bluetooth world compared with the traces of the two implementations it replaced (`test/parity`: the goldens were

@@ -17,6 +17,9 @@ ro.system.build.date.utc=@UTC@
 [product]
 ro.product.product.model=@NAME@
 +bluetooth.device.default_name=@NAME@
+# The Bluetooth remotes of XGIMI answer the public address alone. With a private one, as Android has it, a paired remote
+# may not find the projector after a restart
++bluetooth.core.gap.le.privacy.enabled=false
 # a TV, as stock (the GSI says emulator)
 ro.build.characteristics=tv
 # the release name (Settings > About shows it through about_version.py)
