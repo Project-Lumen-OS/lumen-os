@@ -248,11 +248,11 @@ final class GmpfModules implements ProjectorModules {
     }
 
     /**
-     * The stock video format behaviour: on these families the Dolby logos of the stock HDMI player only; their stock system UI has
-     * no screen tip, and the Z9X and the HB no Dolby Vision (the RS 20 Dolby Vision start and screen page: not yet). Its own
-     * thread: the reads are Hal.readNow on the caller's thread.
+     * The stock video format behaviour: on these families the Dolby logos of the stock HDMI player only, and Lumen's mark of
+     * HDR10+; their stock system UI has no screen tip, and the Z9X and the HB no Dolby Vision (the RS 20 Dolby Vision start and
+     * screen page: not yet). Its own thread: the reads are Hal.readNow on the caller's thread.
      */
-    private static void videoFormat(Context app) {
+    static void videoFormat(Context app) {
         Executor lane = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-video-format"));
         VideoFormat.install(app, VideoFormatRules.Model.parse(null), lane, new VideoFormat.Hal() {
             @Override public int hdrType() throws Exception { return Hal.readNow((g, g2) -> g.getHdrType()); }

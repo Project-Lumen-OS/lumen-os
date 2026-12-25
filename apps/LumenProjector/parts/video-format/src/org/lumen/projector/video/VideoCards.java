@@ -31,11 +31,13 @@ import org.lumen.ui.theme.Ui;
  * blur, no dim, the video stays on its own plane). Main thread only.
  * <ul>
  * <li>The screen tip (stock GlobalNoticeDialog of VideoCurtainGuideHelper): title, text and the OK line, top right,
- * {@link VideoFormatRules#TIP_MS}; it takes the keys while it shows: BACK closes it, OK closes it and opens the screen
- * page of the format (Dolby Vision: picture.dv_screen, stock page3_custom picture_dolby_curtain; the others
- * picture.hdr, stock page_float_custom picture_hdr_enhancement), other keys do nothing, as stock.</li>
+ * {@link VideoFormatRules#TIP_MS}, and above them the name of the format, which the stock leaves out: its six tips have the
+ * same words, and that of HDR10+ comes in the place of that of HDR10. It takes the keys while it shows: BACK closes it, OK
+ * closes it and opens the screen page of the format (Dolby Vision: picture.dv_screen, stock page3_custom
+ * picture_dolby_curtain; the others picture.hdr, stock page_float_custom picture_hdr_enhancement), other keys do nothing, as
+ * stock.</li>
  * <li>The logos (stock VideoLogoWindow: top right, 246 x 64, right margin 96, {@link VideoFormatRules#BADGE_MS}): a
- * video slot (Dolby Vision) and an audio slot (Dolby Audio, Dolby Atmos), each with its own timer; never takes keys.</li>
+ * video slot (Dolby Vision, HDR10+) and an audio slot (Dolby Audio, Dolby Atmos), each with its own timer; never takes keys.</li>
  * </ul>
  */
 final class VideoCards {
@@ -54,6 +56,18 @@ final class VideoCards {
     /** The menu place OK opens for {@code f}. */
     static String place(Format f) {
         return MenuRequest.ROW_PAGE + (f == Format.DOLBY_VISION ? "picture.dv_screen" : "picture.hdr");
+    }
+
+    /** The format as the picture page of the menu names it. */
+    private static int name(Format f) {
+        switch (f) {
+            case HDR10: return R.string.lumen_m_fmt_hdr10;
+            case IMAX_ENHANCED: return R.string.lumen_m_pm_imax;
+            case DOLBY_VISION: return R.string.lumen_m_fmt_dolby;
+            case HLG: return R.string.lumen_m_fmt_hlg;
+            case HDR10_PLUS: return R.string.lumen_m_fmt_hdr10_plus;
+            default: return R.string.lumen_m_fmt_vivid;
+        }
     }
 
     private static GradientDrawable capsule(Context c) {
@@ -94,6 +108,7 @@ final class VideoCards {
         card.setBackground(capsule(app));
         int ph = Ui.px(app, Theme.VIDEO_TIP_PAD_H), pv = Ui.px(app, Theme.VIDEO_TIP_PAD_V);
         card.setPadding(ph, pv, ph, pv);
+        card.addView(text(app, app.getString(name(f)), Theme.VIDEO_TIP_TEXT, Theme.NOTIFY_DESC));
         card.addView(text(app, app.getString(R.string.video_tip_title), Theme.VIDEO_TIP_TITLE, Theme.TEXT));
         TextView desc = text(app, app.getString(R.string.video_tip_desc), Theme.VIDEO_TIP_TEXT, Theme.NOTIFY_DESC);
         desc.setPadding(0, Ui.px(app, Theme.VIDEO_TIP_TEXT_GAP), 0, 0);
@@ -135,11 +150,12 @@ final class VideoCards {
 
     // ================================================================== the logos
 
-    private static String name(Context c, Badge b) {
+    private static int name(Badge b) {
         switch (b) {
-            case DOLBY_VISION: return c.getString(R.string.video_badge_dolby_vision);
-            case DOLBY_AUDIO: return c.getString(R.string.video_badge_dolby_audio);
-            default: return c.getString(R.string.video_badge_dolby_atmos);
+            case DOLBY_VISION: return name(Format.DOLBY_VISION);
+            case HDR10_PLUS: return name(Format.HDR10_PLUS);
+            case DOLBY_AUDIO: return R.string.video_badge_dolby_audio;
+            default: return R.string.video_badge_dolby_atmos;
         }
     }
 
@@ -177,9 +193,8 @@ final class VideoCards {
             }
             sLogos = row;
         }
-        boolean video = b == Badge.DOLBY_VISION;
-        TextView t = video ? sVideo : sAudio;
-        String name = name(app, b);
+        TextView t = b.picture ? sVideo : sAudio;
+        String name = app.getString(name(b));
         t.setText(name);
         t.setSingleLine(true);
         // the name on the capsule's straight part, never over its round ends (VideoFormatRules.logoWidth)
@@ -188,7 +203,7 @@ final class VideoCards {
                 Ui.pxf(app, Theme.VIDEO_LOGO_H));
         t.setLayoutParams(slot);
         t.setVisibility(View.VISIBLE);
-        Runnable off = video ? VIDEO_OFF : AUDIO_OFF;
+        Runnable off = b.picture ? VIDEO_OFF : AUDIO_OFF;
         MAIN.removeCallbacks(off);
         MAIN.postDelayed(off, VideoFormatRules.BADGE_MS);
         Log.i(TAG, "logo " + b);

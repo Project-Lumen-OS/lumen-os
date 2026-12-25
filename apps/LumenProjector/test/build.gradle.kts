@@ -30,7 +30,8 @@
 //                    game mode of each kind of projector starts and ends by itself; GameKeepTest: what it gets back after a start
 //                    picture: the picture modes of every model against its finished menu; panel: the menu rules of the three
 //                    gmpf families (HidlStock and AidlStock on GmpfRules, GmpfTables, Play6MenuGates); audio: the rules of the sound settings
-//   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn
+//   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn; X50FormatMarkTest: on the vendor's
+//                    event, on every model of the MT9681 family
 //                    EyeKeysTest: the keys while the eye protection window is up; LevelLoanTest: the light level that a page of
 //                    the Play 6 borrows
 //                    GameMenuIoTest: the values of the game menu on their way to the vendor and back; X50GameMenuTest: its VRR rule
@@ -47,6 +48,7 @@
 //                    VendorGuardTest: every call to the vendor of the MT9681 family (VendorDoors) with every number, on every model and firmware:
 //                    what goes out and what is refused before; ForeignModelTest: a start on another model; X50SensorsTest: its sensors
 //                    ModuleMenuRowsTest: the rows of a Store module in a menu that is built again
+//                    HudSwitchTest: the switch of the module Picture HUD, from its row to the line over the picture
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
 //                    X50CardsTest: the calls of the corners and the rotation of the MT9681 family, when its pages may open, and how its lens
@@ -159,5 +161,6 @@ tasks.named<Test>("robolectricTest") {
         "vendors/xgimi/hal/mt9681-aidl.features")
     lumen.fileProperties(this, mapOf("projector.models" to ofModels, "lumen.models" to ofModels))
     lumen.fileProperty(this, "projector.parts", lumen.gsi.resolve("apps/LumenProjector/parts"))
+    lumen.fileProperty(this, "projector.menu.texts", lumen.core("lumen-menu").resolve("res/values/lumen_strings_menu.xml"))
     lumen.fileProperty(this, "projector.font", lumen.core("lumen-ui").resolve("assets/fonts/InterVariable.ttf"))
 }

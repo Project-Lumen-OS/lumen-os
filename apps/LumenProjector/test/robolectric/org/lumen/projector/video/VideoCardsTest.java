@@ -16,9 +16,7 @@ import android.os.Looper;
 import android.text.Layout;
 import android.util.DisplayMetrics;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.view.WindowManagerGlobal;
 import android.widget.TextView;
 
 import java.io.File;
@@ -45,6 +43,7 @@ import org.lumen.projector.video.VideoFormatRules.Badge;
 import org.lumen.projector.video.VideoFormatRules.Format;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
+import org.lumen.testkit.OwnWindows;
 import org.lumen.ui.Inter;
 import org.lumen.ui.theme.Ui;
 import org.robolectric.RobolectricTestRunner;
@@ -57,7 +56,7 @@ import org.w3c.dom.NodeList;
 /**
  * The cards of a video format start as they are drawn (VideoCards, with Inter and the app's own texts): in every
  * language, on the 1080p and on the 4K interface, no letter leaves its card, every mark goes by itself after its three
- * seconds, and HDR10+ gets its own screen tip when it follows HDR10.
+ * seconds, and HDR10+ gets its own screen tip when it follows HDR10, and its mark after that.
  */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -112,12 +111,13 @@ public final class VideoCardsTest {
         return out;
     }
 
-    /** The texts of the cards in {@code language}, English where it has none, as Android looks them up. */
+    /** The texts of the cards in {@code language}, English where it has none, as Android looks them up. The formats have their names from the menu. */
     static Map<String, String> texts(String language) throws Exception {
         Map<String, String> out = new TreeMap<>();
-        for (String folder : language.isEmpty() ? new String[] {"values"} : new String[] {"values", "values-" + language}) {
-            NodeList all = DocumentBuilderFactory.newInstance().newDocumentBuilder()
-                    .parse(new File(RES, folder + "/strings_video.xml")).getElementsByTagName("string");
+        List<File> files = new ArrayList<>(List.of(new File(System.getProperty("projector.menu.texts")), new File(RES, "values/strings_video.xml")));
+        if (!language.isEmpty()) files.add(new File(RES, "values-" + language + "/strings_video.xml"));
+        for (File f : files) {
+            NodeList all = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(f).getElementsByTagName("string");
             for (int i = 0; i < all.getLength(); i++) {
                 out.put(all.item(i).getAttributes().getNamedItem("name").getNodeValue(),
                         all.item(i).getTextContent().replace("\\'", "'").replace("\\\"", "\""));
@@ -146,30 +146,6 @@ public final class VideoCardsTest {
 
     // ------------------------------------------------------------------ what is on screen
 
-    /** The window called {@code title}, null when it is not there. */
-    static View window(String title) {
-        WindowManagerGlobal g = WindowManagerGlobal.getInstance();
-        for (String name : g.getViewRootNames()) if (name.startsWith(title)) return g.getRootView(name);
-        return null;
-    }
-
-    /** The texts to be seen in {@code v}. */
-    static List<TextView> shown(View v) {
-        List<TextView> out = new ArrayList<>();
-        if (v == null || v.getVisibility() != View.VISIBLE) return out;
-        if (v instanceof TextView) out.add((TextView) v);
-        if (v instanceof ViewGroup) {
-            for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) out.addAll(shown(((ViewGroup) v).getChildAt(i)));
-        }
-        return out;
-    }
-
-    private static List<String> marks() {
-        List<String> out = new ArrayList<>();
-        for (TextView t : shown(window(MARKS))) out.add(t.getText().toString());
-        return out;
-    }
-
     /** The letters of {@code card} stay on its fill, are not cut, and the card is on the screen. */
     private static void fits(String what, View card, Rect ink) {
         int w = card.getWidth(), h = card.getHeight();
@@ -193,7 +169,7 @@ public final class VideoCardsTest {
         }
         assertWithMessage(what + ": letters drawn").that(ink.width()).isGreaterThan(0);
         assertWithMessage(what + ": pixels of its letters outside of the card").that(outside).isEqualTo(0);
-        for (TextView t : shown(card)) {
+        for (TextView t : OwnWindows.shown(card)) {
             Layout l = t.getLayout();
             assertWithMessage(what + ": height of \"" + t.getText() + "\"").that(l.getHeight())
                     .isAtMost(t.getHeight() - t.getPaddingTop() - t.getPaddingBottom());
@@ -220,7 +196,7 @@ public final class VideoCardsTest {
                     app = start(screen, language);
                     VideoCards.badge(app, b);
                     idle(100);
-                    List<TextView> all = shown(window(MARKS));
+                    List<TextView> all = OwnWindows.shown(OwnWindows.of(MARKS));
                     assertThat(all).hasSize(1);
                     TextView mark = all.get(0);
                     String what = b + " (" + language + ", " + screen + ")";
@@ -240,12 +216,26 @@ public final class VideoCardsTest {
         for (String screen : SCREENS) {
             for (String language : languages()) {
                 app = start(screen, language);
-                VideoCards.tip(app, Format.HDR10_PLUS);
+                VideoCards.tip(app, Format.IMAX_ENHANCED);                       // the longest name
                 idle(100);
-                View card = window(TIP);
-                assertThat(shown(card)).hasSize(3);
+                View card = OwnWindows.of(TIP);
+                assertThat(OwnWindows.shown(card)).hasSize(4);
                 fits("screen tip (" + language + ", " + screen + ")", card, new Rect());
             }
+        }
+    }
+
+    /** The words of the six tips are the same but for this one. */
+    @Test
+    public void theTipSaysWhichFormatItIsFor() throws Exception {
+        Map<Format, String> names = Map.of(Format.HDR10, "HDR10", Format.HDR10_PLUS, "HDR10+", Format.HLG, "HLG", Format.HDR_VIVID, "HDR Vivid",
+                Format.DOLBY_VISION, "Dolby Vision", Format.IMAX_ENHANCED, "IMAX Enhanced");
+        app = start(SCREENS[0], "");
+        for (Format f : Format.values()) {
+            VideoCards.tip(app, f);
+            idle(100);
+            assertThat(OwnWindows.words(TIP).get(0)).isEqualTo(names.get(f));
+            assertThat(OwnWindows.words(TIP).get(1)).isEqualTo("Adjust the screen");
         }
     }
 
@@ -255,9 +245,9 @@ public final class VideoCardsTest {
             app = start(SCREENS[0], "");
             VideoCards.badge(app, b);
             idle(VideoFormatRules.BADGE_MS - 100);
-            assertThat(marks()).hasSize(1);
+            assertThat(OwnWindows.words(MARKS)).hasSize(1);
             idle(200);
-            assertWithMessage(b + " after its time").that(window(MARKS)).isNull();
+            assertWithMessage(b + " after its time").that(OwnWindows.of(MARKS)).isNull();
         }
     }
 
@@ -269,14 +259,14 @@ public final class VideoCardsTest {
         idle(2_000);
         VideoCards.badge(app, Badge.DOLBY_ATMOS);
         idle(500);
-        assertThat(marks()).containsExactly("Dolby Vision", "Dolby Atmos").inOrder();
+        assertThat(OwnWindows.words(MARKS)).containsExactly("Dolby Vision", "Dolby Atmos").inOrder();
         idle(1_000);
-        assertThat(marks()).containsExactly("Dolby Atmos");
+        assertThat(OwnWindows.words(MARKS)).containsExactly("Dolby Atmos");
         idle(2_000);
-        assertThat(window(MARKS)).isNull();
+        assertThat(OwnWindows.of(MARKS)).isNull();
     }
 
-    /** What the vendor sends for a film whose HDR10+ data comes a moment after its HDR10 picture. */
+    /** What the vendor sends for a film whose HDR10+ data comes a moment after its HDR10 picture: "the card of HDR10+ does not come at all". */
     @Test
     public void hdr10PlusAfterHdr10HasItsOwnTip() throws Exception {
         app = start(SCREENS[0], "");
@@ -293,21 +283,23 @@ public final class VideoCardsTest {
         VideoFormat.onTvEvent(VideoFormatRules.EVENT_HDR_TYPE, "Hdrtype:1");
         VideoFormat.onTvEvent(VideoFormatRules.EVENT_PICTURE_MODE, "picturemode:24");
         idle(1_000);
-        View first = window(TIP);
-        assertThat(shown(first)).hasSize(3);
+        View first = OwnWindows.of(TIP);
+        assertThat(OwnWindows.words(TIP).get(0)).isEqualTo("HDR10");
         hdrType[0] = 5;
         VideoFormat.onTvEvent(VideoFormatRules.EVENT_HDR_TYPE, "Hdrtype:5");
         VideoFormat.onTvEvent(VideoFormatRules.EVENT_PICTURE_MODE, "picturemode:24");
         idle(100);
-        assertThat(window(TIP)).isNotNull();
-        assertThat(window(TIP)).isNotSameInstanceAs(first);
+        assertThat(OwnWindows.of(TIP)).isNotSameInstanceAs(first);
+        assertThat(OwnWindows.words(TIP).get(0)).isEqualTo("HDR10+");
+        assertWithMessage("the tip stands where the mark would").that(OwnWindows.of(MARKS)).isNull();
         idle(VideoFormatRules.TIP_MS - 200);
-        assertThat(window(TIP)).isNotNull();                                         // its whole time, not the rest of HDR10's
+        assertThat(OwnWindows.of(TIP)).isNotNull();                                  // its whole time, not the rest of HDR10's
         idle(200);
-        assertThat(window(TIP)).isNull();
+        assertThat(OwnWindows.of(TIP)).isNull();
         VideoFormat.onTvEvent(VideoFormatRules.EVENT_HDR_TYPE, "Hdrtype:0");
         VideoFormat.onTvEvent(VideoFormatRules.EVENT_HDR_TYPE, "Hdrtype:5");
         idle(100);
-        assertThat(window(TIP)).isNull();                                            // once for good, as stock
+        assertThat(OwnWindows.of(TIP)).isNull();                                     // once for good, as stock
+        assertWithMessage("the next film").that(OwnWindows.words(MARKS)).containsExactly("HDR10+");
     }
 }

@@ -20,6 +20,10 @@ import java.util.regex.Pattern;
  * 2 or 3): "Hdrtype:2" with support_dolby_vision sets the Dolby default mode 1 and shows the Dolby Vision logo; any
  * other HDR type with the mode at 1 sets it back to 0 and hides the logo. The "switch to Dolby Vision" prompt 6 s later
  * is the version 0 branch only: no current model takes it, so it is not built.</li>
+ * <li>HDR10+ start: the stock has no logo for it, only the tip, once for good and with the same words for every format. So a
+ * film that begins as HDR10 shows two tips one after the other that look the same, and the next one nothing. The mark HDR10+ is
+ * Lumen's own: at every "Hdrtype:5" that the tip did not take, on every family (each vendor sends it, over HDMI once the
+ * signal is stable and over the apps with the film).</li>
  * <li>Dolby audio logos (InputActivity.updateAudioInfo of the HDMI player): event 3 "status:5" (AC3) and "status:6"
  * (E-AC3) Dolby Audio, event 12 Dolby Atmos only with the audio output 0 (speaker) and the sound process type 3; the
  * same type is not shown twice in a row.</li>
@@ -51,7 +55,14 @@ public final class VideoFormatRules {
         public String key() { return "curtain_guide_shown_" + name(); }
     }
 
-    public enum Badge { DOLBY_VISION, DOLBY_AUDIO, DOLBY_ATMOS }
+    /** The marks, each in the slot of the picture or in the one of the sound. */
+    public enum Badge {
+        DOLBY_VISION(true), HDR10_PLUS(true), DOLBY_AUDIO(false), DOLBY_ATMOS(false);
+
+        final boolean picture;
+
+        Badge(boolean picture) { this.picture = picture; }
+    }
 
     /**
      * A logo slot's width in px: the stock slot ({@code minW}, VideoLogoWindow 246 design px), wider when its name and
@@ -148,6 +159,7 @@ public final class VideoFormatRules {
         }
         if (tip(m, type, msg, io)) return;
         dolby(m, type, msg, io);
+        if (type == EVENT_HDR_TYPE && msg != null && hdrFormat(msg) == Format.HDR10_PLUS) io.showBadge(Badge.HDR10_PLUS);
     }
 
     private static Format hdrFormat(String msg) {

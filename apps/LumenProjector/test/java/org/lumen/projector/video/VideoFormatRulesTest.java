@@ -99,6 +99,28 @@ public final class VideoFormatRulesTest {
         assertWithMessage("unknown picture mode event text: nothing past HDR10").that(run(X50, io, r, 5, "x")).isEmpty();
     }
 
+    /**
+     * The stock has only the tip for it, once for good. The mark comes with every start after it, and with every start at all where the stock
+     * has no tip, after the mode of Dolby Vision was taken back as for any other format.
+     */
+    @Test void hdr10PlusHasAMarkOfItsOwn() throws Exception {
+        FakeIo io = new FakeIo();
+        VideoFormatRules r = new VideoFormatRules();
+        assertWithMessage("first film: the tip").that(run(X50, io, r, 13, "Hdrtype:5")).containsExactly("mark HDR10_PLUS", "tip HDR10_PLUS").inOrder();
+        assertWithMessage("next film: the mark").that(run(X50, io, r, 13, "Hdrtype:5")).containsExactly("dolbyMode", "badge HDR10_PLUS").inOrder();
+        io.dolbyMode = 1;
+        assertWithMessage("after Dolby Vision").that(run(X50, io, r, 13, "Hdrtype:5"))
+                .containsExactly("dolbyMode", "setDolbyMode 0", "badge off", "badge HDR10_PLUS").inOrder();
+        Model ofTheGmpfFamilies = Model.parse(null);
+        for (Model m : new Model[] {HB, ofTheGmpfFamilies}) {
+            assertWithMessage("no tip: the mark at once").that(run(m, new FakeIo(), new VideoFormatRules(), 13, "Hdrtype:5")).containsExactly("badge HDR10_PLUS");
+            for (int other : new int[] {0, 1, 2, 3, 4, 6}) {
+                assertWithMessage("no mark for " + other).that(run(m, new FakeIo(), new VideoFormatRules(), 13, "Hdrtype:" + other)).isEmpty();
+            }
+            assertWithMessage("another event").that(run(m, new FakeIo(), new VideoFormatRules(), 5, "Hdrtype:5")).isEmpty();
+        }
+    }
+
     /** The tip comes first, the mode with the next start. */
     @Test void dolbyVisionSetsItsModeOnce() throws Exception {
         FakeIo io = new FakeIo();
