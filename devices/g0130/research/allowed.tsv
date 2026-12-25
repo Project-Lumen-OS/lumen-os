@@ -144,7 +144,7 @@ GmTvManager	148	getGamePictureMode	getGamePicture [-]; (HDMI 1 | 2), -1 read as 
 GmTvManager	149	setDarkBoostOnoff	setDarkBoost [-]; game bar dark enhance, (bool, game picture 0..4, HDMI 1 | 2), stock HB xhplayer GameMenuActivity (research/GAME_BAR.md) OtherViewModel.setDarkEnhance
 GmTvManager	150	getDarkBoostState	getDarkBoost [-]; (game picture 0..4, HDMI 1 | 2), stock HB xhplayer GameMenuActivity (research/GAME_BAR.md) OtherViewModel.getDarkEnhance
 GmTvManager	151	getDisplayArea	getDisplayArea (HbAreaReset): read, stock xhplayer InputActivity.checkAndResetDisplayArea (HB G0130 / G0148)
-GmTvManager	153	getHdmiHwConfig	getHdmiHwConfig [-]; read only by shape (no set counterpart), LumenInfo reads it already (allowed_lumeninfo.tsv); signal panel port row (CEC, ARC, physical address)
+GmTvManager	153	getHdmiHwConfig	getHdmiHwConfig [-]; read only by shape (no set counterpart); signal panel port row (CEC, ARC, physical address)
 GmTvManager	163	getExtDecInfo	getExtDecInfo [Z9X IGmpf2 279]; read only, keys "format&isimax" and "format&isfmm" only (Gmpf2Base refuses any other); signal panel IMAX Enhanced and Filmmaker Mode rows
 GmTvManager	164	ResetPictureToDefault	resetPicture [Z9X IGmpf2 278]
 GmTvManager	165	setOneOfMultiPointWB	setMultiPointWb [Z9X IGmpf2 282]

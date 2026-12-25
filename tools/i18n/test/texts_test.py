@@ -42,22 +42,22 @@ def small_tree():
     return files
 
 
-def findings(files, fewer=None, foreign=None):
+def findings(files, foreign=None):
     root = tempfile.mkdtemp(prefix="texts.")
     try:
         for (res, folder), rows in files.items():
             os.makedirs(os.path.join(root, res, folder))
             with open(os.path.join(root, res, folder, "strings.xml"), "w", encoding="utf-8") as f:
                 f.write("<resources>\n%s\n</resources>\n" % "\n".join(rows))
-        return texts.check(root, fewer or {}, foreign or {})[0]
+        return texts.check(root, foreign or {})[0]
     finally:
         shutil.rmtree(root)
 
 
-def broken(what, word, folder, change, fewer=None):
+def broken(what, word, folder, change):
     files = small_tree()
     change(files[(APP, folder)])
-    out = findings(files, fewer)
+    out = findings(files)
     ok("%s is named" % what, len(out) == 1 and word in out[0], out)
 
 
@@ -85,8 +85,7 @@ def main(argv):
     files[(APP, "values-ar")][2] = plural("ar").replace('"one">%1$d d', '"one">day')
     ok("Arabic may say one without a number", findings(files) == [], findings(files))
     files = {k: v for k, v in small_tree().items() if k[0] != APP or k[1] in ("values", "values-ru")}
-    ok("an app with one more language needs a row", len(findings(files)) == 16, findings(files))
-    ok("with the row it is green", findings(files, {APP: (["ru"], "why")}) == [], findings(files, {APP: (["ru"], "why")}))
+    ok("an app with one language more than English is red", len(findings(files)) == 16, findings(files))
     ok("a row nobody needs is named", any("needs no row" in x for x in findings(small_tree(), foreign={"apps/b/res/values/strings.xml": "why"})))
     print("texts_test: %d failed" % len(fails) if fails else "texts_test: GREEN")
     return 1 if fails else 0

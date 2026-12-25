@@ -67,7 +67,7 @@ internal class AppCatalog(private val checkout: Checkout, private val folders: M
     }
 
     companion object {
-        val roots = listOf("apps", "apps/overlays", "support/apps")
+        val roots = listOf("apps", "apps/overlays")
         private const val NONE = "-"
     }
 }

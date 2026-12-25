@@ -16,7 +16,7 @@ private fun guards(p: Profile, apps: List<String>): (String) -> Boolean {
     // Flags describe only package membership. They cannot request an update, install or release.
     val flags = mapOf("image" to false, "unsigned" to false, "lumen" to true,
         "xgimi" to (p.hardware.vendor == "xgimi"), "ota" to ("LumenUpdater" in apps),
-        "install" to ("LumenDsuInstall" in apps), "info" to ("LumenInfo" in apps))
+        "install" to ("LumenDsuInstall" in apps))
     return { guard ->
         val terms = if (guard == "*") emptyList() else guard.split(',')
         require(terms.distinctBy { it.removePrefix("!") }.size == terms.size) { "conflicting condition" }

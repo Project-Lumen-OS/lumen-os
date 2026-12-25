@@ -41,7 +41,6 @@ devices-family	test	-	tools/devices/test/family_test.py
 devices-first-start	test	-	tools/devices/test/first_start_test.sh
 devices-gen-device-keys	test	-	tools/devices/test/gen_device_keys_test.sh
 devices-gmpf-model-mutate	mutants	-	tools/devices/test/gmpf_model_mutate.sh
-devices-hb-gmpf-hash	test	-	tools/devices/test/hb_gmpf_hash_test.sh
 devices-image-plan	test	-	tools/devices/test/image_plan_test.py
 devices-installer-catalog	test	-	tools/devices/test/installer_catalog_test.py
 devices-keylayout-gear	test	-	tools/devices/test/keylayout_gear_test.py
@@ -199,7 +198,6 @@ setup	test	headers,sdk	apps/setup/test/run.sh
 sign-order	test	sdk,program:openssl	tools/sign/test/sign_order_test.py
 sign-order-module	test	sdk,program:openssl,env:LUMEN_APEX_TOOLS,env:LUMEN_MODULE_KEYS,env:LUMEN_MODULE	tools/sign/test/sign_order_module_test.py
 sign-order-mutate	mutants	sdk,program:openssl	tools/sign/test/sign_order_mutate.py
-support-apps-lumeninfo	test	-	support/apps/LumenInfo/test/run.sh
 theme-theme	test	-	tools/theme/test/theme_test.py
 tmp-globs	test	-	tools/arch/tmp_glob_check.py
 tools-hal-gen-codes	test	-	vendors/xgimi/tools/hal/gen_codes_test.sh

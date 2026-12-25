@@ -26,15 +26,11 @@ internal fun Planner.publicImageChecks() {
     testImageChecks()
 }
 
-/**
- * LumenInfo is built for the hb line and stands in its test images only. The same for the
- * updater of the Play 6, whose public image takes no update over the network.
- */
+/** The updater of the Play 6 is built and stands in its test images only: the public image takes no update over the network. */
 private fun Planner.testImageChecks() {
-    val info = Triple("LumenInfo", "priv-app/LumenInfo/LumenInfo.apk", "hb:143:3")
     val updater = Triple("LumenUpdater", "app/LumenUpdater/LumenUpdater.apk", "play6:125:3")
     // The recipe places the app, so every model with this recipe has it. The numbers are the ones of the public images.
-    val public = mapOf("hb" to info, "play6" to updater)
+    val public = mapOf("play6" to updater)
     val sizes = mapOf("g0130" to 15, "g0147" to 13, "g0058" to 14)
     check(registry.profiles.filterValues { it.apps.test.isNotEmpty() }.mapValues { it.value.apps.test } ==
         registry.profiles.filterValues { it.recipe in public }.mapValues { listOf(public.getValue(it.value.recipe).first) })

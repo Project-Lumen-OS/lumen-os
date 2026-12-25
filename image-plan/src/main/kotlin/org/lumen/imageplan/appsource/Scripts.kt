@@ -14,7 +14,7 @@ import org.lumen.imageplan.ProjectorMenu
  * the words. The checkout may be a copy with an error in it, or only the part of one that the question needs.
  */
 internal class Scripts(private val root: Path, private val say: (String) -> Unit) {
-    private val checkout = Checkout(root, listOf("apps", "devices", "keys/public", "support/apps", "vendors"), listOf("apps/sdk", "apps/third_party"), links = true)
+    private val checkout = Checkout(root, listOf("apps", "devices", "keys/public", "vendors"), listOf("apps/sdk", "apps/third_party"), links = true)
     private val folders = ModelFolders(checkout)
     private val recipes = Recipes(checkout, folders)
     private val models get() = checkout.entries("devices").filter { !it.startsWith("_") && folders.isModel(it) }

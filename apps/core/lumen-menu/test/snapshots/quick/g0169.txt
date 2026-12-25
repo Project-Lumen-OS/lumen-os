@@ -166,7 +166,6 @@ catalogue
     signal.pin toggle small/wide
     signal.refresh choice wide/small
     dev.mirror_diag action wide/small
-    dev.system_info action wide/small
     dev.network_adb toggle small/wide
     dev.android action wide/small
   focus

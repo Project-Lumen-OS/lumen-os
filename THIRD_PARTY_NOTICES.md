@@ -176,7 +176,6 @@ finds these files and checks that none of them carries the Lumen licence.
   - `devices/h0061/research/` (1)
   - `devices/h0062/research/` (2)
   - `devices/h0063/research/` (1)
-  - `support/apps/LumenInfo/` (4)
   - `vendors/xgimi/hal/` (2)
   - `vendors/xgimi/lines/` (9)
 

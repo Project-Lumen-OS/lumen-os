@@ -7,11 +7,14 @@ import static org.robolectric.Shadows.shadowOf;
 import android.content.Context;
 import android.os.UserManager;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.lumen.hal.AidlTransport;
+import org.lumen.hal.GmpfHash;
+import org.lumen.hal.HashRule;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -24,6 +27,8 @@ import org.robolectric.util.ReflectionHelpers;
 public final class AidlSessionTest extends GmpfSession {
     @Before public void process() {
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
+        FakeServices.hash = GmpfHash.HB;
+        prop(HashRule.FIRMWARE_PROP, "v6.16.24");
         unlocked(true);
     }
 
@@ -67,6 +72,27 @@ public final class AidlSessionTest extends GmpfSession {
         startProcess();
         assertThat(Vendor.calls()).containsExactly("0 ProjectorFocus 1(callback)", "0 System 33()").inOrder();
         assertThat(hal.isHandshakeDone()).isTrue();
+    }
+
+    /** What a start asks of a vendor that says it is the interface {@code hash}, on the stock {@code firmware}. */
+    private List<String> asked(String hash, String firmware) {
+        ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
+        FakeServices.hash = hash;
+        prop(HashRule.FIRMWARE_PROP, firmware);
+        prop("init.svc.bootanim", "stopped");
+        startProcess();
+        run(5_000);
+        return Vendor.calls();
+    }
+
+    @Test public void nothingIsSentToAnInterfaceThatIsNotTheOneOfItsFirmware() {
+        assertThat(asked(GmpfHash.HB, "v6.18.3")).isNotEmpty();
+        assertThat(asked(GmpfHash.HB_V61712, "v6.17.12")).isNotEmpty();
+        for (String firmware : new String[] {"v6.16.24", "v6.18.3", "V6.17.12", ""}) assertThat(asked(GmpfHash.HB_V61712, firmware)).isEmpty();
+        for (String other : new String[] {"", "notfrozen", GmpfHash.RS30, GmpfHash.HB.substring(1)}) {
+            assertThat(asked(other, "v6.17.12")).isEmpty();
+            assertThat(hal.isHandshakeDone()).isFalse();
+        }
     }
 
     @Test public void aLateVendorIsLookedForTwiceASecond() {

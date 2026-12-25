@@ -13,7 +13,6 @@
     <string name="lumen_m_storage_free">%1$s frei</string>
     <string name="lumen_m_update">Systemupdate</string>
     <string name="lumen_m_about">Über diesen Projektor</string>
-    <string name="lumen_m_system_info">Systemdetails</string>
     <string name="lumen_m_network_adb">Debugging über Netzwerk</string>
     <string name="lumen_m_android_dev">Android-Entwickleroptionen</string>
 </resources>

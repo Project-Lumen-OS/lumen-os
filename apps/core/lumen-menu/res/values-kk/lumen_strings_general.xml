@@ -13,7 +13,6 @@
     <string name="lumen_m_storage_free">Бос орын: %1$s</string>
     <string name="lumen_m_update">Жүйені жаңарту</string>
     <string name="lumen_m_about">Құрылғы туралы</string>
-    <string name="lumen_m_system_info">Жүйе мәліметтері</string>
     <string name="lumen_m_network_adb">Желі арқылы жөндеу</string>
     <string name="lumen_m_android_dev">Android әзірлеуші параметрлері</string>
 </resources>

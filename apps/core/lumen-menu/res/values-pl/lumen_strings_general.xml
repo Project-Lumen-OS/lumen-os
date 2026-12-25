@@ -13,7 +13,6 @@
     <string name="lumen_m_storage_free">Wolne: %1$s</string>
     <string name="lumen_m_update">Aktualizacja systemu</string>
     <string name="lumen_m_about">O projektorze</string>
-    <string name="lumen_m_system_info">Szczegóły systemu</string>
     <string name="lumen_m_network_adb">Debugowanie przez sieć</string>
     <string name="lumen_m_android_dev">Opcje programisty Androida</string>
 </resources>

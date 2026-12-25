@@ -133,7 +133,6 @@ section developer
   screen dev.mirror_diag
   -- system
   screen settings.ui_resolution
-  screen dev.system_info
   toggle dev.network_adb
   screen dev.android
 page picture.inputs

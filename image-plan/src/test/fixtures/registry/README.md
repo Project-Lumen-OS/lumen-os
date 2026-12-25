@@ -18,7 +18,7 @@ Somebody who adds or changes a **rule** of the registry or of a table: a new fie
 | `g0171` | 3 | arm32, the Projector in `priv-app/`, only for Lumen Live. `v1.2.11` is open, the two others were only tried. |
 | `twin000` | 2 | Another model with the stocks, apps and places of `g0171`, and open for everything: evidence and exceptions of one are none for the other. |
 | `eye000` | 3 | The recipe with includes, on arm64: LumenEyeGuard, both kinds of overlays, 17 apps. The records, layers and releases of `packInputsTest` are about it. |
-| `hb000` | 2 | A recipe that names neither owner nor label of a package, and an app that only a test image has. |
+| `hb000` | 2 | A recipe that names neither owner nor label of a package. |
 | `ext4000` | 2 | ext4 in place of EROFS, no line, no beta, and a test app that has a package of its own. |
 | `other000` | 1 | Another maker: a stock of four numbers, the included recipe for everybody but xgimi, never published, no menu in its Projector. |
 | `line000` | 1 | Another line with the recipe of `g0082`: the same apps by name and other packages of three of them. |

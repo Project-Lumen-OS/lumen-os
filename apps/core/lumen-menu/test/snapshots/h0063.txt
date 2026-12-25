@@ -145,7 +145,6 @@ section developer
   info settings.temperature
   screen dev.mirror_diag
   -- system
-  screen dev.system_info
   toggle dev.network_adb
   screen dev.android
 page settings.serial

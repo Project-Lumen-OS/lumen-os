@@ -10,7 +10,7 @@ allm	GmTvManager 131 getAllmStatus	ALLM sent by the source on this HDMI port
 game	DisplayManager 148 getGameModeProp	the game mode runs now
 vrr	GmTvManager 146 getVRREnableState	VRR on this HDMI port
 freesync	GmTvManager 173 getAmdFreeSyncState	FreeSync state
-port_hw	GmTvManager 153 getHdmiHwConfig	CEC, ARC and physical address of the port (LumenInfo reads it too)
+port_hw	GmTvManager 153 getHdmiHwConfig	CEC, ARC and physical address of the port
 hgig	GmTvManager 192 getHGiGMode	HGiG (stock hgig_mode=1)
 tone_map	GmTvManager 175 GetHDRDyToneMappingStatus	HDR dynamic tone mapping switch
 temp_system	TemperatureManager 6 getSystemTemperature	temperature inside

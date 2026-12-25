@@ -113,7 +113,6 @@ section developer
   screen settings.diagnostics
   screen dev.mirror_diag
   -- system
-  screen dev.system_info
   toggle dev.network_adb
   screen dev.android
 page settings.power_on_off

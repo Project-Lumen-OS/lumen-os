@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.lumen.hal.GmpfHash;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.shadows.ShadowServiceManager;
@@ -24,6 +25,8 @@ public class FakeServices extends ShadowServiceManager {
     private static final String GET_HDMI_INFO = "GmTv 38";
     private static final Map<String, Service> SERVICES = new HashMap<>();
 
+    /** The answer to the question which interface this is, that of V6.16.24 unless a test says otherwise. */
+    static volatile String hash = GmpfHash.HB;
     /** The callback that the app registered. */
     static volatile IBinder callback;
 
@@ -76,7 +79,7 @@ public class FakeServices extends ShadowServiceManager {
             if (code == GET_VERSION || code == GET_HASH) {
                 reply.writeNoException();
                 if (code == GET_VERSION) reply.writeInt(1);
-                else reply.writeString("908de964b7da427ad21df846e629b80ffdc183ab");
+                else reply.writeString(hash);
                 return true;
             }
             int first = 0, last = 0;

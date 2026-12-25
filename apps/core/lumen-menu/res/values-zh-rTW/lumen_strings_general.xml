@@ -13,7 +13,6 @@
     <string name="lumen_m_storage_free">可用 %1$s</string>
     <string name="lumen_m_update">系統更新</string>
     <string name="lumen_m_about">關於這台投影機</string>
-    <string name="lumen_m_system_info">系統詳細資料</string>
     <string name="lumen_m_network_adb">網路偵錯</string>
     <string name="lumen_m_android_dev">Android 開發人員選項</string>
 </resources>

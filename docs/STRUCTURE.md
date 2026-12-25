@@ -14,7 +14,6 @@
 | `release/`, `tools/release/`, `tools/sign/` | what follows an image: signature, update package, publication ([RELEASE.md](RELEASE.md)) |
 | `installer/` | the installer for a computer. Only the Play 6 needs it |
 | `keys/public/` | public certificates. There is no private key here but the test key that Android itself publishes |
-| `support/` | tools for developers, never in a released image |
 | `tools/` | generators and checks. `tools/container` is the environment of the build, `tools/suites.tsv` the list of all tests that are scripts |
 | `docs/` | these guides, and the guides for people who only use Lumen OS (`docs/install`, `docs/guide`) |
 

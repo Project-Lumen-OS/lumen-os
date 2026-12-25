@@ -15,7 +15,7 @@ tasks.register<AssembleApps>("assembleApps") {
     runtime.from(planner)
     checkout.set(layout.projectDirectory.dir(".."))
     packages.set("image-plan/apps/packages.tsv")
-    takes(listOf("apps", "devices", "image-plan/apps/packages.tsv", "keys/public", "support/apps", "vendors"), without = listOf("apps/sdk", "apps/third_party"))
+    takes(listOf("apps", "devices", "image-plan/apps/packages.tsv", "keys/public", "vendors"), without = listOf("apps/sdk", "apps/third_party"))
     registry.set(layout.projectDirectory.file("registry.toml"))
     tables.from("app-operations.tsv", "revisions.tsv")
     names.set(providers.gradleProperty("app").map { it.split(',').map(String::trim).filter(String::isNotEmpty).toSet() }.orElse(emptySet()))

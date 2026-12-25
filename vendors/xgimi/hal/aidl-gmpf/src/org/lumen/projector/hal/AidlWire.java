@@ -6,7 +6,7 @@ import android.os.RemoteException;
 import android.util.Log;
 
 import org.lumen.hal.AidlTransport;
-import org.lumen.hal.HashRule;
+import org.lumen.hal.GmpfHash;
 import org.lumen.hal.gmpf.GmpfWire;
 import org.lumen.hal.gmpf.AudioEventSink;
 import org.lumen.hal.gmpf.TvEventSink;
@@ -29,11 +29,9 @@ import org.lumen.hal.gmpf.TvEventSink;
  */
 final class AidlWire extends AidlTransport<GmpfCall> implements GmpfWire<GmpfCall> {
     static final String TAG = "LumenGmpf";
-    /** xgimi.hardware.gmpf V1; the accepted interface hashes per firmware are GmpfHash.RULE. */
+    /** xgimi.hardware.gmpf V1; the accepted interface hashes per firmware are {@link GmpfHash#HB_RULE}. */
     static final int VERSION = 1;
     private static final String PKG = "xgimi.hardware.gmpf.";
-    /** The guard rule (GmpfHash): V61624 on any firmware, V61712 only on v6.17.12. */
-    private static final HashRule RULE = new HashRule(GmpfHash.V61624, GmpfHash.V61712_FIRMWARE, GmpfHash.V61712);
     private static final GmpfIface[] HANDSHAKE = {GmpfIface.SYSTEM, GmpfIface.POWER, GmpfIface.FOCUS};
     static final ProxyRet<Void> RET_VOID = r -> null;
     static final ProxyRet<Boolean> RET_BOOL = In::bool;
@@ -49,7 +47,7 @@ final class AidlWire extends AidlTransport<GmpfCall> implements GmpfWire<GmpfCal
     private static volatile Runnable sDeathListener;
 
     AidlWire() {
-        super(TAG, VERSION, RULE, GmpfCall.GET_INTERFACE_VERSION, GmpfCall.GET_INTERFACE_HASH);
+        super(TAG, VERSION, GmpfHash.HB_RULE, GmpfCall.GET_INTERFACE_VERSION, GmpfCall.GET_INTERFACE_HASH);
     }
 
     @Override protected RemoteException replyError(String msg) { return new ReplyException(msg); }

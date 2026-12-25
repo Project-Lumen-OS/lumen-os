@@ -269,7 +269,7 @@ running vendor (`v6.16.24`; in a DSU try `/vendor` is the stock vendor), fallbac
 The verdicts are the support matrix of the design notes (section 5, 2026-11-09) applied to
 THIS image. The maintainer's first rule ("real writes only for G0130 on 6.17.12 until the matrix says otherwise") was
 replaced by the matrix: G0130 on 6.16.24 is the verified combination; 6.17.12 is "allow with changes" that this image
-does not have yet (the 6.17.12 vendor gmpf HAL hash 715affd0 instead of 908de964, so LumenProjector / HbBoot / LumenInfo
+does not have yet (the 6.17.12 vendor gmpf HAL hash 715affd0 instead of 908de964, so LumenProjector / HbBoot
 latch closed: no menu, no boot handshake; and the 6.17.12 audio policy source 93a25325 the blobs list cannot derive).
 
 | model | stock 6.16.24 | stock 6.17.12 | any other / unknown |

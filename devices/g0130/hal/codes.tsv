@@ -8,12 +8,11 @@
 # columns: interface (stock name; "-" = AIDL meta call, valid on every interface), NAME, code, stock method,
 # args (AIDL signature), kind (get / set / call / meta), apps, source (evidence)
 java	LumenProjector	vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/hal/HalCodes.java
-java	LumenInfo	support/apps/LumenInfo/src/org/lumen/info/hal/HalCodes.java
 stock	*	devices/g0130/research/aidl_codes.tsv
 stock	*	devices/g0130/research/aidl_codes_v61712.tsv
 # interface	NAME	code	method	args	kind	apps	source
--	META_GET_INTERFACE_HASH	0x00FFFFFE	getInterfaceHash	String()	meta	LumenProjector,LumenInfo	AIDL meta transaction (android.os.IBinder); client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
--	META_GET_INTERFACE_VERSION	0x00FFFFFF	getInterfaceVersion	int()	meta	LumenProjector,LumenInfo	AIDL meta transaction (android.os.IBinder); client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
+-	META_GET_INTERFACE_HASH	0x00FFFFFE	getInterfaceHash	String()	meta	LumenProjector	AIDL meta transaction (android.os.IBinder); client AidlCaller; allow allowed.tsv
+-	META_GET_INTERFACE_VERSION	0x00FFFFFF	getInterfaceVersion	int()	meta	LumenProjector	AIDL meta transaction (android.os.IBinder); client AidlCaller; allow allowed.tsv
 DisplayManager	DM_SET_PROJECTOR_PUT_MODE	2	setProjectorPutMode	void(byte)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_GET_PROJECTOR_PUT_MODE	3	getProjectorPutMode	byte()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_SET_DLP_LUMENS_MODE	4	setDlpLumensMode	void(byte)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
@@ -27,9 +26,8 @@ DisplayManager	DM_SET_CORRECT_KEYSTONE_FULL_PIONT	15	setCorrectKeystoneFullPiont
 DisplayManager	DM_GET_CORRECT_KEYSTONE_FULL_PIONT	16	getCorrectKeystoneFullPiont	KstPoint(byte)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_SET_SCREEN_ON_OFF	27	setScreenOnOff	void(boolean)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_GET_SCREEN_ON_OFF	28	getScreenOnOff	boolean()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-DisplayManager	DM_GET_SCREEN_RESOLUTION	31	getScreenResolution	ScreenResolution()	get	LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client HbGmpf; allow allowed_lumeninfo.tsv
 DisplayManager	DM_CORRECT_KEYSTONE_RESET	38	correctKeystoneReset	void(byte)	call	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-DisplayManager	DM_GET_OUTPUT_TIMING_INFO	57	getOutputTimingInfo	boolean(OutputTimingInfo)	get	LumenProjector,LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
+DisplayManager	DM_GET_OUTPUT_TIMING_INFO	57	getOutputTimingInfo	boolean(OutputTimingInfo)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_SET_HUMAN_DETECT_ON_OFF	61	setHumanDetectOnOff	boolean(boolean)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_GET_HUMAN_DETECT_ON_OFF	62	getHumanDetectOnOff	boolean()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_ZOOM_CONTROL	63	zoomControl	int(int, int)	call	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
@@ -49,12 +47,11 @@ DisplayManager	DM_SET_DIGITAL_ZOOM_STEP	96	setDigitalZoomStep	int(int)	set	Lumen
 DisplayManager	DM_GET_ZOOM_STEP_RANGE	97	getZoomStepRange	int(st_ZoomStepRange)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_GET_CURRENT_ZOOM_STEP2	98	getCurrentZoomStep2	int(st_ZoomStep)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_SWITCH_DISP_COLOR_SPACE	102	switchDispColorSpace	int(int)	call	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-DisplayManager	DM_GET_DISP_COLOR_SPACE	103	getDispColorSpace	int(int, int)	get	LumenProjector,LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
+DisplayManager	DM_GET_DISP_COLOR_SPACE	103	getDispColorSpace	int(int, int)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_START_AUTO_COLOR	108	startAutoColor	boolean()	call	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv; 2026-11-19: wall colour adaptation as stock, start
 DisplayManager	DM_SET_AUTO_COLOR_DEFAULT	114	setAutoColorDefault	boolean()	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv; 2026-11-19: wall colour adaptation as stock, use the original colour and the reset
 DisplayManager	DM_SET_AUTO_COLOR_CALIBRATION	115	setAutoColorCalibration	boolean()	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv; 2026-11-19: wall colour adaptation as stock, use the matched colour (not the factory calibration 112 / 113)
 DisplayManager	DM_SET_AE_ON_OFF	150	setAEOnOff	int(boolean)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv; 2026-11-19: wall colour adaptation as stock, auto exposure off before the start
-DisplayManager	DM_GET_COLOR_SPACE_INFO	145	getColorSpaceInfo	boolean(int, int, ColorSpaceInfo_st)	get	LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client HbGmpf; allow allowed_lumeninfo.tsv
 DisplayManager	DM_SET_GAME_MODE_STATE	146	setGameModeState	boolean(int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_SET_GAME_MODE_TYPE	147	setGameModeType	boolean(int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 DisplayManager	DM_GET_GAME_MODE_PROP	148	getGameModeProp	boolean(GameModeProp_st)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
@@ -76,20 +73,15 @@ GmAudioManager	AM_GET_AUDIO_OUTPUT	3	getAudioOutput	byte()	get	LumenProjector	st
 GmAudioManager	AM_SET_SOUNDEFFECT	6	setSoundeffect	void(byte)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmAudioManager	AM_GET_SOUNDEFFECT	7	getSoundeffect	byte()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmAudioManager	AM_SET_AUTO_SOUNDEFFECT	8	setAutoSoundeffect	void(byte)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-GmAudioManager	AM_GET_AUDIO_DELAY	13	getAudioDelay	int()	get	LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client HbGmpf; allow allowed_lumeninfo.tsv
 GmAudioManager	AM_SET_PEQ_ENABLE	15	SetPEQEnable	int(boolean)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmAudioManager	AM_SET_PEQ	16	SetPEQ	int(int, int, int, int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-GmAudioManager	AM_GET_ARC_TYPE	28	getARCType	byte()	get	LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client HbGmpf; allow allowed_lumeninfo.tsv
-GmAudioManager	AM_GET_SPDIF_TYPE	29	getSpdifType	byte()	get	LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client HbGmpf; allow allowed_lumeninfo.tsv
-GmAudioManager	AM_IS_AUDIO_DEVICE_CONNECTED	33	isAudioDeviceConnected	boolean(byte)	get	LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client HbGmpf; allow allowed_lumeninfo.tsv
-GmAudioManager	AM_GET_AUDIO_DEVICE_SUPPORT_TYPE	34	getAudioDeviceSupportType	byte(byte)	get	LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client HbGmpf; allow allowed_lumeninfo.tsv
 GmFactoryManager	FM_SET_POWER_ON_MODE	36	setPowerOnMode	void(byte)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv; 2026-11-19: Power On Auto Boot row, written only on the user's flip
 GmFactoryManager	FM_GET_POWER_ON_MODE	37	getPowerOnMode	byte()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv; 2026-11-19: Power On Auto Boot row, written only on the user's flip
 GmFactoryManager	FM_SAVE_POWER_ON_AK_FLAG	45	savePowerOnAKFlag	void(boolean)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmFactoryManager	FM_GET_POWER_ON_AK_FLAG	46	getPowerOnAKFlag	boolean()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_GM_TV_CALLBACK	1	setGmTvCallback	void(IGmTvCallback)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SWITCH_INPUT_SOURCE	3	switchInputSource	boolean(int)	call	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-GmTvManager	TV_GET_CURRENT_INPUT_SOURCE	4	getCurrentInputSource	int()	get	LumenProjector,LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
+GmTvManager	TV_GET_CURRENT_INPUT_SOURCE	4	getCurrentInputSource	int()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_CONTRAST	5	setContrast	boolean(int, int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_CONTRAST	6	getContrast	int(int)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_BRIGHTNESS	7	setBrightness	boolean(int, int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
@@ -115,27 +107,25 @@ GmTvManager	TV_GET_3DNR	30	get3DNR	int(int)	get	LumenProjector	stock devices/g01
 GmTvManager	TV_SET_MEMC_LEVEL	31	setMemcLevel	boolean(int, int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_MEMC_LEVEL	32	getMemcLevel	int(int)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_PICTURE_MODE	33	setPictureMode	boolean(int, int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-GmTvManager	TV_GET_PICTURE_MODE	34	getPictureMode	int(int)	get	LumenProjector,LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
+GmTvManager	TV_GET_PICTURE_MODE	34	getPictureMode	int(int)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_ASPECT_RATIO	35	setAspectRatio	boolean(int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_ASPECT_RATIO	36	getAspectRatio	int()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-GmTvManager	TV_GET_HDMI_INFO	38	getHdmiInfo	stHdmiInfo()	get	LumenProjector,LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
-GmTvManager	TV_GET_EDID_VERSION	39	getEdidVersion	int()	get	LumenProjector,LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
+GmTvManager	TV_GET_HDMI_INFO	38	getHdmiInfo	stHdmiInfo()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
+GmTvManager	TV_GET_EDID_VERSION	39	getEdidVersion	int()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_EDID_VERSION	40	setEdidVersion	boolean(int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_UCD_LEVEL	45	setUcdLevel	boolean(int, int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_UCD_LEVEL	49	getUcdLevel	int(int)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-GmTvManager	TV_GET_HDR_ENABLE	51	getHdrEnable	boolean()	get	LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client HbGmpf; allow allowed_lumeninfo.tsv
 GmTvManager	TV_SET_CEC_WAKE_UP	52	setCecWakeUp	boolean(boolean)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv; newsettings SignalRepository setDeviceAutoStart / setCEC / isDeviceAutoStart (G0130 :914-917, G0148 :1024-1057) -> GmDeviceManager -> IGmTvManager; lumen-cec CecSettings vendor wake (cec-wakeflag-1129)
 GmTvManager	TV_GET_CEC_WAKE_UP_STATE	53	getCecWakeUpState	boolean()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv; newsettings SignalRepository setDeviceAutoStart / setCEC / isDeviceAutoStart (G0130 :914-917, G0148 :1024-1057) -> GmDeviceManager -> IGmTvManager; lumen-cec CecSettings vendor wake (cec-wakeflag-1129)
 GmTvManager	TV_GET_WAKE_UP_SOURCE	58	getWakeUpSource	int()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_HDMI_RANGE	63	setHdmiRange	boolean(byte)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-GmTvManager	TV_GET_HDMI_RANGE	64	getHdmiRange	byte()	get	LumenProjector,LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
+GmTvManager	TV_GET_HDMI_RANGE	64	getHdmiRange	byte()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_EARC_ENABLE	65	setEARCEnable	boolean(boolean)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_EARC_ENABLE_STATE	66	getEARCEnableState	boolean()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-GmTvManager	TV_GET_HDMI_CONNECT_STATUS	70	getHdmiConnectStatus	boolean(byte)	get	LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client HbGmpf; allow allowed_lumeninfo.tsv
 GmTvManager	TV_GET_DOLBY_VISION_PIC_MODE	75	getDolbyVisionPicMode	int()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-GmTvManager	TV_GET_HDR_TYPE	78	getHdrType	int()	get	LumenProjector,LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
+GmTvManager	TV_GET_HDR_TYPE	78	getHdrType	int()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_EARC_STATUS	79	getEARCStatus	int()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-GmTvManager	TV_GET_SIGNAL_STATUS	106	getSignalStatus	int()	get	LumenProjector,LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
+GmTvManager	TV_GET_SIGNAL_STATUS	106	getSignalStatus	int()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_HSY_PICTURE_MODE_ENABLE	112	getHsyPictureModeEnable	boolean(int)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_TV_DYNAMIC_CONTRAST_ENABLE	113	setTvDynamicContrastEnable	boolean(int, boolean)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_TV_DYNAMIC_CONTRAST_ENABLE	114	getTvDynamicContrastEnable	boolean(int)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
@@ -144,11 +134,9 @@ GmTvManager	TV_GET_TV_GAMMA_LEVEL	116	getTvGammaLevel	int(int)	get	LumenProjecto
 GmTvManager	TV_SET_HSY_COLOR_MODEL	117	setHsyColorModel	boolean(int, int, byte[])	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_HSY_COLOR_MODEL	118	getHsyColorModel	boolean(int, int, byte[])	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_HSY_PICTURE_MODE_ENABLE	119	setHsyPictureModeEnable	boolean(int, boolean)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-GmTvManager	TV_GET_VIDEO_INFO	122	getVideoInfo	boolean(stVideoInfo)	get	LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client HbGmpf; allow allowed_lumeninfo.tsv
 GmTvManager	TV_SET_ALLM_ENABLE	129	setAllmEnable	boolean(boolean)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_ALLM_ENABLE_STATE	130	getAllmEnableState	boolean()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-GmTvManager	TV_GET_ALLM_STATUS	131	getAllmStatus	boolean(int)	get	LumenProjector,LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
-GmTvManager	TV_IS_HDR_VIVID_PLAYING	135	isHdrVividPlaying	boolean()	get	LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client HbGmpf; allow allowed_lumeninfo.tsv
+GmTvManager	TV_GET_ALLM_STATUS	131	getAllmStatus	boolean(int)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_VRR_MODE_ENABLE	145	setVRRModeEnable	int(int, int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_VRR_ENABLE_STATE	146	getVRREnableState	int(int)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_GAME_PICTURE_MODE	147	setGamePictureMode	int(int, int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
@@ -156,7 +144,7 @@ GmTvManager	TV_GET_GAME_PICTURE_MODE	148	getGamePictureMode	int(int)	get	LumenPr
 GmTvManager	TV_SET_DARK_BOOST_ONOFF	149	setDarkBoostOnoff	int(boolean, int, int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_DARK_BOOST_STATE	150	getDarkBoostState	boolean(int, int)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_DISPLAY_AREA	151	getDisplayArea	boolean(stDisplayArea)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
-GmTvManager	TV_GET_HDMI_HW_CONFIG	153	getHdmiHwConfig	stHdmiHwCfg(int)	get	LumenProjector,LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
+GmTvManager	TV_GET_HDMI_HW_CONFIG	153	getHdmiHwConfig	stHdmiHwCfg(int)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_EXT_DEC_INFO	163	getExtDecInfo	int(String)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_RESET_PICTURE_TO_DEFAULT	164	ResetPictureToDefault	boolean(int, int, int)	call	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_ONE_OF_MULTI_POINT_WB	165	setOneOfMultiPointWB	boolean(int, stOneOfMultiPointWB)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
@@ -210,4 +198,4 @@ SystemManager	SM_SET_PUSH_PULL_SCREEN_ON_OFF	140	setPushPullScreenOnOff	boolean(
 SystemManager	SM_GET_SCREEN_ROTATION_INFO	142	getScreenRotationInfo	boolean(ScreenRotationInfo_st)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 SystemManager	SM_SET_PUSH_PULL_SCREEN_STATE	147	setPushPullScreenState	boolean(int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 SystemManager	SM_GET_MACHINE_USAGE_TIME	206	getMachineUsageTime	int(int)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; the projector hours of Settings > About (stock newsettings SysInfoRepository.getDeviceUsedTime: getMachineUsageTime(1), minutes); client Gmpf2Client; allow allowed.tsv
-TemperatureManager	TM_GET_SYSTEM_TEMPERATURE	6	getSystemTemperature	byte()	get	LumenProjector,LumenInfo	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller, HbGmpf; allow allowed.tsv, allowed_lumeninfo.tsv
+TemperatureManager	TM_GET_SYSTEM_TEMPERATURE	6	getSystemTemperature	byte()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv

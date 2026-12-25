@@ -13,7 +13,6 @@
     <string name="lumen_m_storage_free">空き容量 %1$s</string>
     <string name="lumen_m_update">システム アップデート</string>
     <string name="lumen_m_about">このプロジェクターについて</string>
-    <string name="lumen_m_system_info">システムの詳細</string>
     <string name="lumen_m_network_adb">ネットワーク経由のデバッグ</string>
     <string name="lumen_m_android_dev">Android の開発者向けオプション</string>
 </resources>

@@ -2,9 +2,8 @@
 package org.lumen.audio;
 
 /**
- * The brand names of audio formats as people read them, the same in every language: the one place the diagnostic
- * app LumenInfo (the format the audio sink was set to) and the Sound info module (the format of a track in a file)
- * take them from. A name is a product name, not a translatable text. Plain Java.
+ * The brand names of audio formats as people read them, the same in every language: the Store module Sound info (the
+ * format of a track in a file) takes them from here. A name is a product name, not a translatable text. Plain Java.
  */
 public final class CodecNames {
     private CodecNames() {}

@@ -119,7 +119,6 @@ catalogue
     settings.diagnostics action wide/small
     dev.mirror_diag action wide/small
     settings.ui_resolution action wide/small
-    dev.system_info action wide/small
     dev.network_adb toggle small/wide
     dev.android action wide/small
   focus

@@ -25,5 +25,4 @@ format aidl): `AidlTransport` and the paced call log `HalLog`. Taken on 2026-11-
 Consumers: LumenEyeGuard (8 calls), LumenProjector (the menu) and the HB projector app (aidl-gmpf `AidlWire`, since
 2026-11-25: the HB rules as the family hooks `replyError` (ReplyException for a delivered failure), `closesOnFailedGuard`,
 `watchesDeath` / `vendorDied`, the stable parcelables of its calls through `proxyCall` with `Out` / `In`, the callbacks
-it registers at every connect through `sendCallback`; the X50 family keeps the defaults). `LumenInfo` HbGmpf (a
-diagnostic app outside the release images) and LumenSensors keep their own transports until they move.
+it registers at every connect through `sendCallback`; the X50 family keeps the defaults).

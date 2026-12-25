@@ -6,6 +6,14 @@ package org.lumen.hal;
  * {@link HashRule} of each model line built from them.
  */
 public final class GmpfHash {
+    /** Z9X HB line, stock V6.16.24 */
+    public static final String HB = "908de964b7da427ad21df846e629b80ffdc183ab";
+    /**
+     * Z9X HB line, stock V6.17.12: all 1159 rows of the V6.16.24 table (one signature changed, FOCUS 102
+     * doProImgFusionOverlap, never sent) plus 40 appended methods, devices/g0130/research/aidl_codes_v61712.tsv.
+     */
+    public static final String HB_V61712 = "715affd032170b4d256c28c9bbc3c6cbaf5de492";
+    public static final String HB_V61712_FIRMWARE = "v6.17.12";
     /** X50 Ultra and Ultra Max, stock v1.2.64 */
     public static final String X50 = "715affd032170b4d256c28c9bbc3c6cbaf5de492";
     /** X50 Ultra and Ultra Max, stock v1.2.54: the v1.2.64 table without DisplayManager 217..223 */
@@ -61,6 +69,7 @@ public final class GmpfHash {
      */
     public static final String MIRA = "20a6fcc512dc6f26121c70204d9f90ea90988680";
 
+    public static final HashRule HB_RULE = new HashRule(HB, HB_V61712_FIRMWARE, HB_V61712);
     public static final HashRule X50_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254, X50_V1338_FIRMWARE, X50_V1338);
     public static final HashRule RS30_RULE = new HashRule(RS30);
     public static final HashRule RS30_ULTRA_RULE = new HashRule(RS30_ULTRA);

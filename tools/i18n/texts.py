@@ -5,15 +5,15 @@ else: res/values/FILE.xml is the English, res/values-<locale>/FILE.xml the same 
 
   python3 tools/i18n/texts.py [ROOT]      exit 0 green, 1 red (one line for each finding)
 
-Read are all res/values*/ folders of apps/, vendors/, devices/, platform/ and support/. The rules:
+Read are all res/values*/ folders of apps/, vendors/, devices/ and platform/. The rules:
   - each file with English texts has its twin in all 17 locale folders, with exactly its names: an alias
     (@string/lumen_x, a text of apps/core/lumen-common-strings or of another module) and a text marked
     translatable="false" stand in res/values only;
   - the same placeholders (%1$s, %d) as the English, no empty text, the plural forms that CLDR has for the language;
   - no bare ASCII quotation mark (aapt2 drops it: use the typographic ones, or \\");
   - an alias names a text that exists.
-FEWER names the folders that speak fewer languages, FOREIGN the files that come from other projects with languages of
-their own. A row that is no longer needed is red too.
+FOREIGN names the files that come from other projects with languages of their own. A row that is no longer needed is
+red too.
 """
 import os
 import re
@@ -27,15 +27,12 @@ PLURALS = {"ru": "one few many other", "uk": "one few many other", "be": "one fe
            "pl": "one few many other", "kk": "one other", "de": "one other", "tr": "one other", "fr": "one many other",
            "es": "one many other", "it": "one many other", "pt": "one many other", "pt-rBR": "one many other",
            "zh-rCN": "other", "zh-rTW": "other", "ja": "other", "ko": "other", "ar": "zero one two few many other"}
-FEWER = {
-    "support/apps/LumenInfo/res": (["ru"], "an app for developers"),
-}
 FOREIGN = {
     "apps/keyboard/res/values/strings.xml": "the keyboard of AOSP with its own translations",
     "apps/overlays/lineage-platform/res/values/strings.xml": "the texts of LineageOS in its own languages, gen_lineage_rro.py",
     "apps/overlays/tvsettings/stub/res/values/stub.xml": "names for the linker, never in an image",
 }
-TOPS = ("apps", "vendors", "devices", "platform", "support")
+TOPS = ("apps", "vendors", "devices", "platform")
 SKIP = {"build", "out", "test", "tests", ".git", "sdk", "third_party"}
 ALIAS = re.compile(r"@string/(\w+)")
 PLACE = re.compile(r"%(?:(\d+)\$)?[-#+ 0,(]*\d*(?:\.\d+)?([sdfxXc%])")
@@ -107,13 +104,12 @@ def quotes(texts):
     return [n for n, t in texts.items() if any(QUOTE.search(x) for x in (t.values() if isinstance(t, dict) else [t]))]
 
 
-def check(root, fewer=None, foreign=None):
-    fewer, foreign = FEWER if fewer is None else fewer, FOREIGN if foreign is None else foreign
+def check(root, foreign=None):
+    foreign = FOREIGN if foreign is None else foreign
     bad, names, aliased, used = [], {}, [], set()
     n = 0
     for res in res_folders(root):
         rel = os.path.relpath(res, root).replace(os.sep, "/")
-        languages = fewer[rel][0] if rel in fewer else LOCALES
         folders = sorted(d for d in os.listdir(res) if d.startswith("values-"))
         for f in sorted({f for d in folders + ["values"] for f in xml_files(os.path.join(res, d))}):
             where = "%s/values/%s" % (rel, f)
@@ -126,14 +122,12 @@ def check(root, fewer=None, foreign=None):
                 continue
             n += len(english)
             bad += ["%s: %s: a bare quotation mark" % (where, name) for name in quotes(english)]
-            if rel in fewer and english:
-                used.add(rel)
             seen = {}
             for d in folders:
                 locale = d[len("values-"):]
                 twin = os.path.join(res, d, f)
                 texts, extra, marked = read(twin) if os.path.isfile(twin) else ({}, {}, set())
-                if locale not in languages:
+                if locale not in LOCALES:
                     if texts or extra or marked:
                         bad.append("%s/%s/%s: no language of these texts" % (rel, d, f))
                     continue
@@ -146,14 +140,14 @@ def check(root, fewer=None, foreign=None):
                 for name in english:
                     if name in texts:
                         bad += ["%s: %s: %s" % (here, name, why) for why in compare(english[name], texts[name], locale)]
-            for locale in languages:
+            for locale in LOCALES:
                 missing = sorted(set(english) - set(seen.get(locale, {})))
                 if missing:
                     bad.append("%s/values-%s/%s: missing: %s" % (rel, locale, f, " ".join(missing)))
     shared = set().union(*(v for k, v in names.items() if k.startswith("apps/core/")), set())
     bad += ["%s: %s: no text %s" % (where, name, target) for rel, where, name, target in aliased
             if target not in names[rel] and target not in shared]
-    bad += ["texts.py: %s needs no row in FEWER or FOREIGN any more" % x for x in sorted((set(fewer) | set(foreign)) - used)]
+    bad += ["texts.py: %s needs no row in FOREIGN any more" % x for x in sorted(set(foreign) - used)]
     return bad, n
 
 

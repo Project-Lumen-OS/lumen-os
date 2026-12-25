@@ -5,7 +5,7 @@
 # Read by tools/devices/devices.py and tools/i18n/share.py,
 # which takes the folders below as the Z9X apps' inputs. Since arch-cleanup 4e every app folder is named by its
 # function; one whose own recipe app.layers names its APK needs no row here (apps/keyboard: LumenKeyboard,
-# apps/files: LumenFiles, support/apps/LumenDump; devices.py reads that), and the recipe a model builds an app with
+# apps/files: LumenFiles; devices.py reads that), and the recipe a model builds an app with
 # names its layers (the mt9681 platform's app/LumenEyeGuard.layers: apps/eyeguard on vendors/<vendor>/apps/eyeguard).
 LumenHome	apps/home
 LumenSetup	apps/setup
@@ -21,8 +21,6 @@ LumenUpdater	apps/updater
 # the in-trial installer (decision 2026-12-02: the folder says what it is; package org.lumen.dsuinstall and
 # /system/priv-app/LumenDsuInstall/LumenDsuInstall.apk unchanged, so installed apps keep updating)
 LumenDsuInstall	apps/live-installer
-# the developer app of the HB test images (rule: never in a release image), with the other support tools
-LumenInfo	support/apps/LumenInfo
 # the shared resource overlays of apps/overlays (2026-12-02 architecture cleanup step 3d): the TvSettings RRO
 # of the Z9X and the Play 6 (one source plus each model's data, the recipes devices/<code>/app/<APK>.layers; the
 # Z9X row first) and the Lineage platform RRO

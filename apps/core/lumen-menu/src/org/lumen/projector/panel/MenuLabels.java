@@ -47,7 +47,6 @@ final class MenuLabels {
             case "settings.storage": return R.string.lumen_m_storage;
             case "settings.update": return R.string.lumen_m_update;
             case "settings.about": return R.string.lumen_m_about;
-            case "dev.system_info": return R.string.lumen_m_system_info;
             case "dev.network_adb": return R.string.lumen_m_network_adb;
             case "dev.android": return R.string.lumen_m_android_dev;
             case "signal.panel": return R.string.lumen_m_signal;

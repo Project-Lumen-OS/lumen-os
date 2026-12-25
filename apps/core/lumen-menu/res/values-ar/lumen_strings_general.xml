@@ -13,7 +13,6 @@
     <string name="lumen_m_storage_free">المساحة المتاحة %1$s</string>
     <string name="lumen_m_update">تحديث النظام</string>
     <string name="lumen_m_about">حول جهاز العرض</string>
-    <string name="lumen_m_system_info">تفاصيل النظام</string>
     <string name="lumen_m_network_adb">تصحيح الأخطاء عبر الشبكة</string>
     <string name="lumen_m_android_dev">خيارات مطوري Android</string>
 </resources>

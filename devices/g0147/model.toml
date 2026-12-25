@@ -24,7 +24,7 @@ slug = 'z6xproflagship'
 vendor_firmware = 'v3.2.1'
 # the stock phone remote: FULL package v3.2.1 (apk sha256 8107cd71)
 phone_remote = '20500501 v2.5.5.1'
-apps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenTvInput LumenSetup LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+apps = 'LumenProjector LumenFrameworkOverlay LumenTvInput LumenSetup LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 install_flow = 'live'
 ota_engine = 'none'
 ota_wire_id = 'none'

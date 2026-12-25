@@ -17,7 +17,7 @@ It needs the checkout and nothing else: no Android SDK, no network. The result i
 | `reports/models.tsv` | which package each model gets of each app |
 | `reports/trees.tsv` | every tree with its recipe, its version and its models |
 
-The task runs again only if a file below `apps`, `devices`, `vendors`, `support/apps` or `keys/public`, or a table of the models, has changed. A recipe reaches no other file.
+The task runs again only if a file below `apps`, `devices`, `vendors` or `keys/public`, or a table of the models, has changed. A recipe reaches no other file.
 
 ## Where a recipe is
 

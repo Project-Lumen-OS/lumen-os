@@ -215,7 +215,7 @@ public final class MenuSpec {
             {DEVELOPER, new Object[][]{{null, FeatureId.SIGNAL_PANEL, FeatureId.SENSORS_PANEL, FeatureId.SIGNAL_PIN,
                     FeatureId.SIGNAL_REFRESH, FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_DIAGNOSTICS,
                     FeatureId.MIRROR_DIAG},
-                    {"system", FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.DEV_SYSTEM_INFO, FeatureId.DEV_NETWORK_ADB,
+                    {"system", FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.DEV_NETWORK_ADB,
                             FeatureId.DEV_ANDROID}}},
     };
     /**

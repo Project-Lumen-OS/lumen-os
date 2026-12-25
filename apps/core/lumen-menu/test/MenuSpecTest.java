@@ -132,7 +132,7 @@ public final class MenuSpecTest {
             List<FeatureId> devRows = new ArrayList<>();
             for (FeatureId d : new FeatureId[]{FeatureId.SIGNAL_PANEL, FeatureId.SENSORS_PANEL, FeatureId.SIGNAL_PIN,
                     FeatureId.SIGNAL_REFRESH, FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_DIAGNOSTICS, FeatureId.MIRROR_DIAG,
-                    FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.DEV_SYSTEM_INFO, FeatureId.DEV_NETWORK_ADB, FeatureId.DEV_ANDROID}) {
+                    FeatureId.SETTINGS_UI_RESOLUTION, FeatureId.DEV_NETWORK_ADB, FeatureId.DEV_ANDROID}) {
                 if (p.has(d)) devRows.add(d);
             }
             // option B 2026-11-26: General is the first page of All settings, Send a problem report opens its last

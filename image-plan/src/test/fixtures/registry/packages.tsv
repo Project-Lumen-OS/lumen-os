@@ -8,7 +8,6 @@ FW_Z9	LumenFrameworkOverlay	org.lumen.overlay.framework	108	1.0.8	g0082,line000
 Files	LumenFiles	org.lumen.files	1	1.0	ext4000,eye000,g0082,g0171,hb000,line000,other000,twin000
 Home	LumenHome	org.lumen.home	1	1.0	ext4000,eye000,g0082,g0171,hb000,line000,other000,twin000
 INSTALLER	LumenPackageInstallerOverlay	org.lumen.overlay.packageinstaller	111	1.0.11	ext4000,eye000,g0082,g0171,hb000,line000,other000,twin000
-Info	LumenInfo	org.lumen.info	5	0.5	hb000
 Keyboard	LumenKeyboard	org.lumen.keyboard	1	1.0	ext4000,eye000,g0082,g0171,hb000,line000,other000,twin000
 LINEAGE	LumenLineagePlatformOverlay	org.lumen.overlay.lineageplatform	108	1.0.8	ext4000,eye000,g0082,hb000,line000,other000
 Miracast	LumenMiracast	org.lumen.miracast	112	1.0.12	ext4000,eye000,g0082,g0171,hb000,line000,other000,twin000

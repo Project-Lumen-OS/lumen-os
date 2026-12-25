@@ -16,7 +16,7 @@ private const val MANIFEST = "AndroidManifest.xml"
 /** For the cases that go as far as the name and the version of a package. */
 private val named = "apps/small/$MANIFEST" to "<manifest package=\"org.lumen.small\"/>"
 
-private val places = listOf("apps", "devices", "support/apps", "vendors")
+private val places = listOf("apps", "devices", "vendors")
 private val plain = mapOf(
     RECIPE to HEAD, "apps/small/$MANIFEST" to "<manifest/>\none\ntwo\n", "apps/small/README.md" to "notes", "apps/small/src/a/A.java" to "a", "apps/small/src/a/B.java" to "b",
     "apps/core/lumen-x/module.conf" to "# shared\nname=lumen-x\npackage=org.lumen.x\n", "apps/core/lumen-x/src/org/lumen/x/X.java" to CLASS,

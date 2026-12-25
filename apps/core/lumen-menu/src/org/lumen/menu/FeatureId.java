@@ -541,8 +541,6 @@ public enum FeatureId {
     SETTINGS_UPDATE("settings.update", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.LOCAL_ONLY, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** Android's about page (General, Storage and updates; the value is the model name), every model */
     SETTINGS_ABOUT("settings.about", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
-    /** the system details app (LumenInfo, For developers, System) */
-    DEV_SYSTEM_INFO("dev.system_info", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /** ADB over network (For developers, System): the switch of Android's developer options, port 5555 */
     DEV_NETWORK_ADB("dev.network_adb", FeatureKind.TOGGLE, Trait.OWN, Trait.LOCAL_ONLY),
     /** Android's developer options page (For developers, System), every model */

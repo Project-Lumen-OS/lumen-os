@@ -56,8 +56,6 @@ final class ModuleScreens implements ValueSource {
     private final Context app;
     private final MenuProfile profile;
 
-    /** The system details app (apps/LumenInfo). */
-    static final String INFO_PACKAGE = "org.lumen.info";
 
     ModuleScreens(Context app, MenuProfile profile) {
         this.app = app;
@@ -121,7 +119,6 @@ final class ModuleScreens implements ValueSource {
     static boolean available(Context c, FeatureId f) {
         if (f == FeatureId.SOUND_VOLUME) return audio(c) != null;
         if (page(f) != null) return SystemPages.has(c, page(f));       // the row only where the screen is there
-        if (f == FeatureId.DEV_SYSTEM_INFO) return info(c) != null;
         if (f == FeatureId.DEV_NETWORK_ADB) return true;
         if (f == FeatureId.SOURCE_LIST) return true;                   // the Input tile's sources (MenuController)
         if (f == FeatureId.SETTINGS_HDMI) {                            // HdmiPage: where the image has the HDMI app
@@ -176,7 +173,6 @@ final class ModuleScreens implements ValueSource {
     static boolean open(Context c, FeatureId f, Runnable back) {
         if (f == FeatureId.NETWORK_WIFI) return ScreenReturnActivity.open(c, ways(SettingsPage.NETWORK), back);
         if (page(f) != null) return ScreenReturnActivity.open(c, ways(page(f)), back);
-        if (f == FeatureId.DEV_SYSTEM_INFO) return ScreenReturnActivity.open(c, java.util.Collections.singletonList(info(c)), back);
         if (f == FeatureId.NETWORK_HOTSPOT_NAME) return TextEditActivity.open(c, TextFields.HOTSPOT_NAME);
         if (f == FeatureId.NETWORK_HOTSPOT_PASSWORD) return TextEditActivity.open(c, TextFields.HOTSPOT_PASSWORD);
         if (f == FeatureId.SETTINGS_SLEEP_TIMER) {               // from outside the menu: its row opens the page there

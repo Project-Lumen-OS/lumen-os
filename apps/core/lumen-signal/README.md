@@ -210,8 +210,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 
 Readers (no new HAL client, the apps' own getters): `apps/LumenProjector/core/.../panel/GmpfSignalReader` (Z9X and, through
 the base layer, the HB), `vendors/xgimi/hal/mt9681-aidl/.../X50SignalReader` (X50 family), `apps/LumenProjector/.../panel/Play6SignalReader`.
-LumenSensors and LumenInfo keep their own readers for now: they are separate APKs (LumenInfo only on the HB image)
-with their own transports, the projector apps' clients are the shared ones (lumen-gmpf).
+The projector apps' clients are the shared ones (lumen-gmpf).
 
 Never read: IGmpf 194, IGmpf 275, IGmpf2 252 on the Z9X (`vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv` forbids the calls).
 

@@ -13,7 +13,6 @@
     <string name="lumen_m_storage_free">Свободно %1$s</string>
     <string name="lumen_m_update">Обновление системы</string>
     <string name="lumen_m_about">Об устройстве</string>
-    <string name="lumen_m_system_info">Сведения о системе</string>
     <string name="lumen_m_network_adb">Отладка по сети</string>
     <string name="lumen_m_android_dev">Параметры разработчика Android</string>
 </resources>

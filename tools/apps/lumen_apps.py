@@ -99,7 +99,7 @@ def is_framework_overlay(root, every, model, app):
 
 
 def folders(every):
-    """{app: [folder]}: the folders of an app, by apps/app_dirs.tsv and by the last layer of its recipes below apps/ and support/."""
+    """{app: [folder]}: the folders of an app, by apps/app_dirs.tsv and by the last layer of its recipes below apps/."""
     out = {}
     with open(os.path.join(TREE, "apps", "app_dirs.tsv"), encoding="utf-8") as f:
         for row in (line.rstrip("\n").split("\t") for line in f if not line.startswith("#")):
@@ -107,7 +107,7 @@ def folders(every):
                 out.setdefault(row[0], []).append(row[1])
     for (_, app), lines in every.items():
         for x in lines:
-            if x[0] == "top" and x[1].startswith(("apps/", "support/")) and x[1] not in out.setdefault(app, []):
+            if x[0] == "top" and x[1].startswith("apps/") and x[1] not in out.setdefault(app, []):
                 out[app].append(x[1])
     return out
 

@@ -20,7 +20,7 @@ only. tools/i18n/texts.py checks that every language is complete and that every 
 
 A group is kept (known_dups.tsv) when its translations differ (another grammatical context, or a translation that
 still has to be agreed), when a place lacks locales (an app shows English for those), when a place is built without
-a recipe (LumenInfo, LumenKeyboard, LumenMiracast, LumenTvInput's apps/tvinput) or the text has markup.
+a recipe (LumenKeyboard, LumenMiracast, LumenTvInput's apps/tvinput) or the text has markup.
 Exit 0 green, 1 red, 2 usage.
 """
 import os
@@ -60,7 +60,7 @@ def strings_in(path):
 def load():
     """{unit: {loc: {name: (file, attrs, raw)}}} of every <string> under apps/*/res and apps/*/*/res."""
     units = {}
-    for f in files(".xml", "apps", "support/apps"):
+    for f in files(".xml", "apps"):
         parts = f.split("/")
         i = parts.index("res") if "res" in parts else 0
         if i + 3 != len(parts) or not parts[i + 1].startswith("values"):
@@ -101,7 +101,7 @@ def recipes():
         if len(p) == 2:
             dirs[p[0]] = p[1]
     out = []
-    for f in files(".layers", "apps", "devices", "vendors", "support"):
+    for f in files(".layers", "apps", "devices", "vendors"):
         units, mods, app, tops = set(), [], None, []
         for line in open(os.path.join(ROOT, f), encoding="utf-8"):
             w = line.split("#")[0].split()
