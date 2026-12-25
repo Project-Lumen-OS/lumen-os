@@ -14,12 +14,15 @@ How to use the projector on Lumen OS 1.0.5. How to install the system is in the
 | Source | choose the input: HDMI 1, HDMI 2 or the home screen | |
 | Keystone (lens), if your remote has it | the Keystone page of the quick panel | |
 | Microphone | a hint on how to talk | the voice assistant while held (with Google speech recognition) |
+| Picture mode, picture settings, brightness (the remote of the RS30 and some others) | that page of the projector menu | |
 | Four diamonds | all apps | |
 | Ambient | the living-sky screensaver | |
 | App keys (iQIYI, bilibili) | the app you gave them | |
 | Power | menu: turn off screen, sleep, power off, restart, sleep timer | sleep: the lamp goes off at once |
 
 Give the app keys any app in "Projector > Remote keys".
+
+The microphone key wakes a sleeping projector too: it opens the search, and you hold the key once more to speak.
 
 A remote that sleeps connects by itself at its first key. If you want the projector to remind you of a remote that did not
 connect within a minute, turn on "Show the remote reminder at start" in All settings, General. It is off as it comes, and

@@ -289,6 +289,31 @@ ru = "Проектор сообщает, что батарея пульта ра
 short = ["Notice of a low remote battery.", "Сообщение о разряженной батарее пульта."]
 
 [[note]]
+id = "remote-picture-buttons"
+day = "2026-12-26"
+for = "z9x rs20 t10 hb x50 titan"
+from = "remote-keys-1226.md"
+en = "The picture buttons of an RS30 remote work here too: picture mode, professional settings and brightness."
+ru = "Кнопки изображения на пульте от RS30 работают и здесь: режим изображения, профессиональные настройки и яркость."
+short = ["Picture buttons of the RS30 remote.", "Кнопки изображения пульта RS30."]
+
+[[note]]
+id = "microphone-wakes"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei"
+from = "remote-keys-1226.md"
+en = "The microphone button wakes a sleeping projector and opens the search."
+ru = "Кнопка микрофона будит спящий проектор и открывает поиск."
+
+[[note]]
+id = "remote-after-restart"
+day = "2026-12-26"
+for = "rs30 mira aura dangbei"
+from = "remote-keys-1226.md"
+en = "After a restart the projector calls its remote from the same Bluetooth address, so that you do not have to pair the remote again."
+ru = "После перезапуска проектор ищет пульт с того же адреса Bluetooth, чтобы вам не пришлось подключать пульт заново."
+
+[[note]]
 id = "color-vision"
 day = "2026-12-26"
 for = "z9x rs20 t10"
