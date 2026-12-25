@@ -79,7 +79,7 @@ public final class PostWrite {
      * 0x6cc00-0x6d000 (blob, 0x6cc00-0x6cd0b and 0x6cef4-0x6cfff seen): G0130 before and after its update, G0148.
      */
     static final PostWrite HB_FIRST_STAGE = new PostWrite(FIRST_STAGE, FILE, WRITER,
-            FwModel.list("d57af229c8a351b9f1613a5de5d6fdf64e266e75f56564908c859a74d67ed8ea"), "mmcblk0boot0", "mmcblk0boot1",
+            Collections.singletonList("d57af229c8a351b9f1613a5de5d6fdf64e266e75f56564908c859a74d67ed8ea"), "mmcblk0boot0", "mmcblk0boot1",
             new long[] {0x46000, 0x46300}, new long[] {0x6cc00, 0x6d000});
 
     /**
@@ -89,7 +89,7 @@ public final class PostWrite {
      * (0x9a400-0x9a413, 0x9a6f4-0x9a7ff seen): G0082 6.15.62, G0111 1.2.64 (and G0155 1.1.42, another writer).
      */
     static final PostWrite MT5877_FIRST_STAGE = new PostWrite(FIRST_STAGE, FILE, WRITER,
-            FwModel.list("303152c9c20eedfbe65a6b5f93c2cc48ac382c0fd0aa75632e4efec6cdc6181c"), "mmcblk0boot0", "mmcblk0boot1",
+            Collections.singletonList("303152c9c20eedfbe65a6b5f93c2cc48ac382c0fd0aa75632e4efec6cdc6181c"), "mmcblk0boot0", "mmcblk0boot1",
             new long[] {0x66c00, 0x67000}, new long[] {0x9a400, 0x9a800});
 
     /**
@@ -100,6 +100,6 @@ public final class PostWrite {
      * the G0170 dump's rom_emmc_boot_b differs from its vendor file only inside them (620 bytes), the G0155 1.1.42 dump too.
      */
     static final PostWrite MT5877_ARM32_FIRST_STAGE = new PostWrite(FIRST_STAGE, FILE, WRITER,
-            FwModel.list("288c51e8c784520a41c14c9c650b8d67da8672535541c7c2f1a5cf05ff6a2ced"), "mmcblk0boot0", "mmcblk0boot1",
+            Collections.singletonList("288c51e8c784520a41c14c9c650b8d67da8672535541c7c2f1a5cf05ff6a2ced"), "mmcblk0boot0", "mmcblk0boot1",
             new long[] {0x66c00, 0x67000}, new long[] {0x9a400, 0x9a800});
 }
