@@ -22,7 +22,7 @@ import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
 /**
- * A slider tile of layout D (MenuSpec.sliders, bottom of the card): the brightness slider (alone as the remote
+ * A slider tile of the card (MenuSpec.sliders, bottom of the card): the brightness slider (alone as the remote
  * brightness bar too) and the iris slider under it. A SliderRow, so the steps, the 200 ms commit, the Boost edge and
  * every gate of MenuWindow.onKey work on it unchanged; only the look is new: the feature's icon, thin track with a
  * knob that grows on focus, the value on the right (the level, the Boost word in yellow, or a choice's option label).
@@ -50,7 +50,7 @@ final class CardSliderRow extends SliderRow {
     private float shown = -1f, animFrom, animTo = -1f;
     private long animAt;
 
-    /** The name drawn above the track (sliders the user added, list rows); layout D's own sliders show none. */
+    /** The name drawn above the track (sliders the user added, list rows); the card's own sliders show none. */
     private boolean named;
     private final CharSequence name;
     private final android.text.TextPaint nameP;

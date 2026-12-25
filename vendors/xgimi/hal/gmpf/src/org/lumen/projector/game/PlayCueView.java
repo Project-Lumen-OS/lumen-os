@@ -109,7 +109,7 @@ final class PlayCueView extends View {
             WindowManager.LayoutParams lp = OverlayHost.passive(ctx, Math.round(v.winW), Math.round(v.winH),
                     Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
             lp.y = Math.round((BOTTOM_GAP - MARGIN) * v.s);
-            lp.setTitle("Z9xPlayCue");
+            lp.setTitle("LumenPlayCue");
             if (!v.host.addStatic(v, lp)) return false;
             sShowing = v;
             return true;

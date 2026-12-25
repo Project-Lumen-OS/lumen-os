@@ -15,7 +15,6 @@
 //                    PairingPageTest: headphones that ask to be paired while the menu is open
 //                    HintPictureTest, AdjustStripTest, ShiftRangeViewTest, IconBoundsTest: what is drawn, in real pixels
 //                    SourcePageTest: the HDMI ports in the input picker, on the page HDMI and on the tile
-//                    PageAccessTest: what the menu reads out of the rows of the projector app
 //                    ScreenReturnTest: BACK from another app's screen; PowerMenuTest: the power menu and the sleep timer
 // A menu that is recorded and has changed: the new text lies in build/gradle/lumen-menu/recorded, see support/org/lumen/menu/Recorded.java.
 plugins {

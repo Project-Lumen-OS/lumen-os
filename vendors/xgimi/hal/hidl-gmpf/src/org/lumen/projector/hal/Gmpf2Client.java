@@ -34,7 +34,7 @@ public final class Gmpf2Client extends Gmpf2Base<HidlCode> {
     private static final int KEYSTONE_RATIO_RESET = 3;
 
     public Gmpf2Client() {
-        super(new HidlWire(IGMPF2, true), OpCodes.GMPF2, Z9xRules.RULES);
+        super(new HidlWire(IGMPF2, true), OpCodes.GMPF2, HidlRules.RULES);
     }
 
     // ------------------------------------------------------------------ keystone

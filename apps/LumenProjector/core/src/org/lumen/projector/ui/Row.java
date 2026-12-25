@@ -142,8 +142,17 @@ public abstract class Row extends View {
     /** CENTER / ENTER. Return true when handled. */
     protected boolean onActivate() { return false; }
 
+    /**
+     * OK on this row from somewhere else, a tile of the quick menu or a key of the remote: a switch flips, a page opens, an action runs,
+     * with the row's own locks, notes and commits. False on a greyed row.
+     */
+    public final boolean activate() { return rowEnabled && onActivate(); }
+
     /** LEFT (-1) / RIGHT (+1). Return true when handled (consumes the key). */
     protected boolean onStep(int dir, int repeatCount) { return false; }
+
+    /** The same for one step of a slider or a choice: LEFT (-1) or RIGHT (1). */
+    public final boolean step(int dir, int repeatCount) { return rowEnabled && onStep(dir, repeatCount); }
 
     /** Vertical centre of the title line (sliders use the upper half). */
     protected float titleCenterY() { return getHeight() / 2f; }

@@ -57,6 +57,8 @@ public class ChoiceRow extends Row {
 
     public int getSelected() { return index; }
 
+    public int getOptionCount() { return options.length; }
+
     /** The text the row shows now: the selected option, else the placeholder, else null. */
     public CharSequence getSelectedText() {
         return index >= 0 && index < options.length ? options[index] : placeholder;
@@ -66,6 +68,13 @@ public class ChoiceRow extends Row {
     public boolean opensOnCenter() { return onOpen != null; }
 
     public ChoiceRow setOnChoice(OnChoice l) { listener = l; return this; }
+
+    /** The next option, after the last one the first (a tile of the quick menu cycles). False on a greyed row. */
+    public boolean cycle() {
+        if (!isRowEnabled() || options.length == 0) return false;
+        if (index + 1 >= options.length) setSelected(-1);    // onStep starts again at the first option
+        return onStep(1, 0);
+    }
 
     public ChoiceRow setOnOpen(Runnable r) { onOpen = r; return this; }
 

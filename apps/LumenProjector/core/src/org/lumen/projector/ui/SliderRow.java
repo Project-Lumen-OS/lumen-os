@@ -112,7 +112,8 @@ public class SliderRow extends Row {
     private CharSequence label() {
         if (blank) return "";
         if (!known) return "—";
-        return formatter != null ? formatter.format(value) : Integer.toString(value);
+        CharSequence t = formatter != null ? formatter.format(value) : null;
+        return t != null ? t : Integer.toString(value);
     }
 
     @Override

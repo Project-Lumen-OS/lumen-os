@@ -37,6 +37,8 @@ public class TextRow extends View {
         setWillNotDraw(false);
     }
 
+    public CharSequence getText() { return text; }
+
     /** A long text the reader walks with the D-pad (Licences): it takes the focus and shows it as a row does. */
     public TextRow readable() {
         focusPaint = PanelTheme.fill(PanelTheme.ROW_BG_FOCUSED);

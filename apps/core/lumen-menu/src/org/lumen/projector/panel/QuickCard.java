@@ -30,7 +30,6 @@ import org.lumen.menu.quick.QuickStore;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.Page;
-import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
 import org.lumen.ui.LumenTheme;
@@ -95,7 +94,7 @@ final class QuickCard {
 
     /**
      * The quick menu to show: the stored one (Settings.Secure lumen_quick_menu of the current user) repaired for this
-     * projector now, or layout D when nothing is stored (QuickDefaults: the card MenuSpec gives, the pencil beside
+     * projector now, or the card of the model when nothing is stored (QuickDefaults: the card MenuSpec gives, the pencil beside
      * the gear). Read again at every open, so another user's or a reset menu shows at once.
      */
     void load() {
@@ -166,7 +165,7 @@ final class QuickCard {
         if (pl.as == Presentation.SLIDER) {
             FeatureId f = FeatureId.of(pl.id);
             CardSliderRow r = f == null ? null : slider(f);
-            if (r != null) r.setNamed(named || !spec.hasTile(pl.id));     // layout D's own sliders show no name
+            if (r != null) r.setNamed(named || !spec.hasTile(pl.id));     // the model's own sliders show no name
             return r;
         }
         boolean pencil = QuickCatalog.EDIT.equals(pl.id);
@@ -216,7 +215,7 @@ final class QuickCard {
         return it == null || it.section == null ? r : MenuLabels.icon(it.section);
     }
 
-    /** True for an item from the editor's catalogue that is no tile of layout D (or a slider tile in a tile look). */
+    /** True for an item from the editor's catalogue that is no tile of the model's card (or a slider tile in a tile look). */
     private boolean isItem(String id) {
         if (AddOnRows.isKey(id)) return catalog != null && catalog.has(id);
         FeatureId f = FeatureId.of(id);
@@ -236,7 +235,7 @@ final class QuickCard {
      * (signal, picture mode) only says so. Items without a row of their own open their panel right of the card. A
      * choice the card can draw as a slider (the iris) opens its row beside the card in every tile look, as the light
      * level opens its panel: a circle or a small tile shows no value, so a blind step would change it unseen.
-     * False for a tile of layout D.
+     * False for a tile of the model's card.
      */
     boolean press(String id) {
         if (!isItem(id)) return false;
@@ -251,8 +250,8 @@ final class QuickCard {
         Row row = rows.row(f);
         if (row instanceof SliderRow) menu.window.adjust(row);
         else if (row instanceof ChoiceRow && slides(id)) return menu.window.openChooser(id);
-        else if (row instanceof ChoiceRow && !((ChoiceRow) row).opensOnCenter()) PageAccess.cycle((ChoiceRow) row);
-        else if (row != null) PageAccess.activate(row);
+        else if (row instanceof ChoiceRow && !((ChoiceRow) row).opensOnCenter()) ((ChoiceRow) row).cycle();
+        else if (row != null) row.activate();
         else if (rows.form(f) == RowForm.RADIOS) menu.window.openPopup(MenuSpec.sectionOf(f));       // a radio list of its section
         else if (f.kind == FeatureKind.ACTION) menu.action(f);
         else return menu.window.openChooser(id);
@@ -280,7 +279,7 @@ final class QuickCard {
         if (boost != null) lastBoost = boost;
     }
 
-    /** The tiles of layout D that have words of their own. */
+    /** The tiles of the model's card that have words of their own. */
     private void tiles(MenuState st) {
         CardTile pic = card.tile(MenuSpec.PICTURE);
         if (pic != null) {

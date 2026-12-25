@@ -29,7 +29,6 @@ import org.lumen.projector.R;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.Page;
-import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.SliderRow;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
@@ -182,7 +181,7 @@ public final class MenuLifeTest {
             store.refresh();
             ChoiceRow row = null;
             for (View v : ((MenuView) m.host().current()).currentPage().rows()) if (v instanceof ChoiceRow) row = (ChoiceRow) v;
-            assertThat(PageAccess.choiceLabel(row).toString()).isEqualTo(c[1]);
+            assertThat(row.getSelectedText().toString()).isEqualTo(c[1]);
             m.show((String) null);
             assertThat(tile(m, MenuSpec.PICTURE).value().toString()).isEqualTo(c[1]);
         }

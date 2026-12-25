@@ -54,7 +54,7 @@ public class PagedPanel extends Panel {
     public void push(Page p) {
         Page cur = stack.peek();
         if (cur != null) {
-            cur.focusIndex = focusedIndex();
+            cur.setInitialFocus(focusedIndex());
             cur.hidden();
         }
         stack.push(p);
@@ -74,7 +74,7 @@ public class PagedPanel extends Panel {
     public void refreshPage() {
         Page cur = stack.peek();
         if (cur == null || list == null) return;
-        cur.focusIndex = focusedIndex();
+        cur.setInitialFocus(focusedIndex());
         render(false, 0);
     }
 
@@ -171,8 +171,8 @@ public class PagedPanel extends Panel {
             list.addView(v, lp);
         }
         View target = null;
-        if (page.focusIndex >= 0 && page.focusIndex < list.getChildCount()) {
-            View v = list.getChildAt(page.focusIndex);
+        if (page.getInitialFocus() >= 0 && page.getInitialFocus() < list.getChildCount()) {
+            View v = list.getChildAt(page.getInitialFocus());
             if (v.isFocusable()) target = v;
         }
         if (target == null) {

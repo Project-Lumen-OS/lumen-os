@@ -26,7 +26,6 @@ import org.junit.runner.RunWith;
 import org.lumen.menu.BtPairStep;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.R;
-import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
@@ -181,7 +180,7 @@ public final class PairingPageTest {
 
     private List<String> texts() {
         List<String> out = new ArrayList<>();
-        for (View v : screen.panel().currentPage().rows()) if (v instanceof TextRow) out.add(PageAccess.text((TextRow) v).toString());
+        for (View v : screen.panel().currentPage().rows()) if (v instanceof TextRow) out.add(((TextRow) v).getText().toString());
         return out;
     }
 }

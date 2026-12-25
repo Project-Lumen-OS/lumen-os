@@ -29,7 +29,6 @@ import org.lumen.projector.R;
 import org.lumen.projector.ui.HeaderRow;
 import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
-import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.testkit.NamedResources;
@@ -254,7 +253,7 @@ public final class EveryMenuTest {
     public void theRowsOfModulesStandAboveTheHelp() {
         screen.show(MenuSpec.GENERAL);
         List<String> headers = new ArrayList<>();
-        for (View v : screen.menu.pages.page(MenuSpec.GENERAL).rows()) if (v instanceof HeaderRow) headers.add(PageAccess.headerText((HeaderRow) v).toString());
+        for (View v : screen.menu.pages.page(MenuSpec.GENERAL).rows()) if (v instanceof HeaderRow) headers.add(((HeaderRow) v).getText().toString());
         String help = RuntimeEnvironment.getApplication().getString(MenuLabels.header(MenuSpec.HELP));
         assertThat(headers).containsAtLeast("before general", "after general", help).inOrder();
     }

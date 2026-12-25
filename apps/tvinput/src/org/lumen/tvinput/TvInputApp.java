@@ -12,7 +12,7 @@ import android.util.Log;
  * after user unlock and restarts it immediately if it dies. Nothing here talks to a HAL: the
  * watcher only registers passive callbacks with system_server (TvInputManager, HdmiControlManager).
  */
-public class Z9xTvInputApp extends Application {
+public class TvInputApp extends Application {
 
     private static final String TAG = "LumenHdmiApp";
 

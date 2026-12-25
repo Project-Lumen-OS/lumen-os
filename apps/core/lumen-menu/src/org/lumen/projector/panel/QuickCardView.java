@@ -29,7 +29,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The card of layout D: clock and date top left, the round buttons top right, then the lines of the user's quick menu
+ * The card of the quick menu: clock and date top left, the round buttons top right, then the lines of the user's quick menu
  * as QuickPacker packed them (tile rows, sliders, list rows) and the footer buttons. With nothing stored that is the
  * card MenuSpec gives (QuickDefaults): the tile rows, the brightness slider and the iris slider under it. One backing
  * card under all of it (tiles floating over video looked bad), in the light or the dark colours of the theme.

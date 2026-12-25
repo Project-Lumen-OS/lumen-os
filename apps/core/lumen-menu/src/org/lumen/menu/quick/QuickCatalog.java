@@ -20,7 +20,7 @@ import java.util.function.Predicate;
 
 /**
  * What the pencil editor offers on this projector, from one place (2026-11-24: every setting of the model's full
- * menu can be put into the quick menu): the card MenuSpec draws (layout D: its circles with the pencil, its tiles, its
+ * menu can be put into the quick menu): the card MenuSpec draws (its circles with the pencil, its tiles, its
  * sliders) with the whole Picture page beside the Picture tile, the volume every model has, then every row of the
  * model's full menu that has a quick look ({@link #fullMenu}). No list per model and no second list of tiles: a model differs only by its profile and by the
  * runtime checks {@code usable} (the mirroring receiver installed, a feature usable now) and {@code rowUsable} (the

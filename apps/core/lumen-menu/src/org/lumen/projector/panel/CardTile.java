@@ -29,7 +29,7 @@ import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
 /**
- * One cell of the quick panel layout D: a wide tile (icon, title, value line; the title runs left and right when it
+ * One cell of the card: a wide tile (icon, title, value line; the title runs left and right when it
  * does not fit), a small tile (icon only, the label slides up on focus: its state when it has one, else its title,
  * smaller where that fits, else running like a wide tile's title; a dot in the corner while its feature is on) or a
  * round header button. Focus as stock: scale 1.08 (round 1.12),

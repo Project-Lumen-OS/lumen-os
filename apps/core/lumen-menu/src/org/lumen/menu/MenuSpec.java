@@ -47,7 +47,7 @@ public final class MenuSpec {
     /** The theme button of the top row (2026-11-18, in place of voice search): Светлая, Тёмная, Авто. */
     public static final String THEME = "theme";
 
-    /** Tile sizes of layout D; a slider tile spans the card under the tile rows. */
+    /** Tile sizes of the card; a slider tile spans the card under the tile rows. */
     public static final String ROUND = "round", WIDE = "wide", SMALL = "small", SLIDER = "slider";
     /** The group header that is a thin line, no text (stock setting_common_line between two groups). */
     public static final String LINE = "line";

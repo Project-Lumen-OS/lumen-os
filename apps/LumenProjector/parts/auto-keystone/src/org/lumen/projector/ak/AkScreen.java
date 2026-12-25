@@ -632,7 +632,7 @@ public final class AkScreen {
         Bitmap b = sBitmap;
         if (b != null) sWarp.setPattern(b);
         sLp = OverlayHost.fullscreenParams();
-        sLp.setTitle("Z9xAkOverlay");
+        sLp.setTitle("LumenAutoKeystone");
     }
 
     /**

@@ -17,8 +17,7 @@ import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.ToggleRow;
 
 /**
- * The screen mirroring tile's popup of layout D (2026-11-11: the tile takes the USB tile's place; the receiver
- * is in the image, its default name is the device name and it asks before every connection): on / off, ask before
+ * The popup of the screen mirroring tile: on / off, ask before
  * connecting, the name phones and computers list, the status line, and the receiver's full settings screen.
  *
  * The receiver (org.lumen.miracast, apps/miracast) owns every value. This only reads and changes them through

@@ -14,7 +14,6 @@ import org.lumen.menu.ProKeyRule.Kind;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
-import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.ToggleRow;
@@ -129,7 +128,7 @@ final class ProKeys {
     /** What a row of the page is to a key (ProKeyRule.kind): a switch, a slider or choice in place, a page, nothing. */
     static Kind kind(View v) {
         return ProKeyRule.kind(v instanceof ToggleRow, AdjustMode.adjustableKind(v), v instanceof NavRow,
-                v instanceof NavRow && PageAccess.navChevron((NavRow) v));
+                v instanceof NavRow && ((NavRow) v).hasChevron());
     }
 
     /**
@@ -217,7 +216,7 @@ final class ProKeys {
         }
         if (a == Act.FLIP) {
             Log.i(TAG, it.key + ": switched");
-            PageAccess.activate(r);                           // the menu's own switch, no window at all
+            r.activate();                                     // the menu's own switch, no window at all
             return;
         }
         ProBar b = new ProBar(it.key, r, menu.host());

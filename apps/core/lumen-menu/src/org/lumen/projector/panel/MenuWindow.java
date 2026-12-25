@@ -26,7 +26,6 @@ import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.DialogPanel;
 import org.lumen.projector.ui.EqBandsRow;
 import org.lumen.projector.ui.Page;
-import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.Row;
@@ -312,7 +311,7 @@ final class MenuWindow {
     void openPro(Page pro, Row row) {
         int before = opens;
         showProPage();
-        if (pro != null && onTop(pro)) PageAccess.activate(row);
+        if (row != null && pro != null && onTop(pro)) row.activate();
         keyOpened(before);
     }
 
@@ -376,17 +375,17 @@ final class MenuWindow {
         }
         // the page under above keeps its row: a push stores the focus the page shows, none before it was ever shown
         Page under = above == null || open.size() < 2 ? null : open.get(open.size() - 2);
-        int underRow = PageAccess.focusIndex(under);
+        int underRow = under == null ? -1 : under.getInitialFocus();
         if (full()) {
             while (panel.pop()) { /* back to the card */ }
             for (Page p : open) panel.push(p);
-            PageAccess.setFocusIndex(under, underRow);
+            if (under != null) under.setInitialFocus(underRow);
             panel.resetAutoHide();
             return;
         }
         MenuView v = window(false);                             // fresh page stack each open; rows are reused
         for (Page p : open) v.push(p);                          // before the window exists: no slide
-        PageAccess.setFocusIndex(under, underRow);
+        if (under != null) under.setInitialFocus(underRow);
         quick.card.settle();
         put(v);
     }

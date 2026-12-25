@@ -14,7 +14,7 @@ import android.os.SystemProperties;
 import android.util.Log;
 
 /**
- * Z9X audio fix that replaces an init script of the first images.
+ * Ends a mute of the system sounds that nobody asked for.
  *
  * Facts (LineageOS 21 AudioService):
  *  - UI clicks are dropped while STREAM_SYSTEM is muted: playSoundEffectVolume() returns early
@@ -27,8 +27,8 @@ import android.util.Log;
  *  - Stream mute is never persisted across a reboot (VolumeStreamState.mIsMuted starts false and
  *    readSettings() reads no mute), so any mute present right after boot is spurious.
  *
- * Feature gate: nothing is ever unmuted unless sys.lumen.feat == "1" (z9x_features.rc), so a
- * kill-switch boot is v4-identical for audio too.
+ * Feature gate: nothing is ever unmuted unless sys.lumen.feat == "1", which the image sets
+ * when its additions are on.
  *
  * Arming (lamp stock analysis: the v5 unmute was cleared only because it ran after boot_completed):
  * no check runs before BOOT_COMPLETED. After BOOT_COMPLETED the fixer waits for
@@ -45,13 +45,13 @@ import android.util.Log;
  * and of their volume groups and changes no volume index. flags = 0: no volume UI.
  *
  * Public SDK API plus SystemProperties.get (read-only). Wiring (persistent, platform-signed app):
- *   Application.onCreate():            Z9xAudioFixer.install(this);
- *   BOOT_COMPLETED receiver onReceive: Z9xAudioFixer.onBootCompleted(context);
+ *   Application.onCreate():            MuteFixer.install(this);
+ *   BOOT_COMPLETED receiver onReceive: MuteFixer.onBootCompleted(context);
  * Manifest:
  *   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
  *   <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
  */
-public final class Z9xAudioFixer {
+public final class MuteFixer {
     private static final String TAG = "LumenAudio";
 
     /** AudioManager.STREAM_MUTE_CHANGED_ACTION (@hide, protected broadcast, registered receivers only). */
@@ -75,7 +75,7 @@ public final class Z9xAudioFixer {
     private static long sRateWindowStart;
     private static int sHealsInWindow;
 
-    private Z9xAudioFixer() {}
+    private MuteFixer() {}
 
     /** Call once from Application.onCreate() of the persistent app. Idempotent. */
     public static synchronized void install(Context context) {
@@ -111,7 +111,7 @@ public final class Z9xAudioFixer {
     public static void onBootCompleted(Context context) {
         install(context);
         final Context app = context.getApplicationContext();
-        synchronized (Z9xAudioFixer.class) {
+        synchronized (MuteFixer.class) {
             if (sArmed || sArming) return;                 // once per process
             sArming = true;
         }
@@ -127,7 +127,7 @@ public final class Z9xAudioFixer {
                     sHandler.postDelayed(this, LAMP_POLL_MS);
                     return;
                 }
-                synchronized (Z9xAudioFixer.class) {
+                synchronized (MuteFixer.class) {
                     sArmed = true;
                     sBootWindowEnd = SystemClock.elapsedRealtime() + BOOT_WINDOW_AFTER_ARM_MS;
                 }

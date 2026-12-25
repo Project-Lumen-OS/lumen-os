@@ -27,7 +27,6 @@ import org.lumen.projector.ui.CheckRow;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.NewProcess;
 import org.lumen.projector.ui.OverlayPanelHost;
-import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.Row;
 
 /** The real menu in its window, and the remote of the user in front of it. For the tests of the menu and for those of an adapter under it. */
@@ -136,7 +135,7 @@ public final class MenuOnScreen {
 
     /** What stands between the arrows of a choice on the page on top. */
     public String choiceSays(String key) {
-        CharSequence v = PageAccess.choiceLabel((ChoiceRow) row(key));
+        CharSequence v = ((ChoiceRow) row(key)).getSelectedText();
         return v == null ? null : v.toString();
     }
 

@@ -21,7 +21,6 @@ import org.lumen.projector.ui.CheckRow;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.HeaderRow;
 import org.lumen.projector.ui.NavRow;
-import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.SliderRow;
 import org.lumen.projector.ui.TextRow;
@@ -34,8 +33,7 @@ import java.util.Objects;
 import org.lumen.ui.theme.TextStyle;
 
 /**
- * One row of a layout D popup or of the All settings list, drawn in the prototype look (.po in a popup, .r in the
- * list) around a shared row (ui/*Row). The shared row stays the focusable view inside this frame: it gets every key and
+ * One row of a popup or of the All settings list, drawn around a shared row (ui/*Row). The shared row stays the focusable view inside this frame: it gets every key and
  * runs its own action, so every rule and vendor call is the one it always was; the frame only draws it: Inter, the
  * title on one or two lines (never cut; a title longer than two lines runs on focus with soft edges), the radio dot
  * on the left (filled ring for the chosen one), the 56 x 32 switch with a spring knob, value and chevron on the right,
@@ -51,7 +49,7 @@ final class MenuRowFrame extends ViewGroup {
     private static final CharSequence UNKNOWN = "\u2026";
 
     /**
-     * A radio row of layout D's own (the input picker): selected state, a value on the right, a status dot. Its own
+     * A radio row of the menu's own (the input picker): selected state, a value on the right, a status dot. Its own
      * name for the selected state: a row is a View, whose isSelected() is Android's selection, not the radio's.
      */
     interface Radio {
@@ -186,7 +184,7 @@ final class MenuRowFrame extends ViewGroup {
 
     /** A header without text: the stock line between two groups (MenuSpec.LINE), drawn as the divider alone. */
     boolean isLine() {
-        return kind == HEADER && PageAccess.headerText((HeaderRow) row).length() == 0
+        return kind == HEADER && ((HeaderRow) row).getText().length() == 0
                 && ((HeaderRow) row).getState().length() == 0;
     }
 
@@ -216,12 +214,12 @@ final class MenuRowFrame extends ViewGroup {
             case RADIO: return row instanceof Radio ? ((Radio) row).radioValue() : null;
             case NAV: return ((NavRow) row).getValue();
             case CHOICE: {
-                CharSequence l = PageAccess.choiceLabel((ChoiceRow) row);
+                CharSequence l = ((ChoiceRow) row).getSelectedText();
                 return l == null ? UNKNOWN : l;
             }
             case SLIDER: {
-                CharSequence l = PageAccess.sliderLabel((SliderRow) row);
-                return l == null ? UNKNOWN : l;
+                SliderRow s = (SliderRow) row;
+                return s.isBlank() || s.isKnown() ? s.valueText() : UNKNOWN;
             }
             case TOGGLE: return ((ToggleRow) row).isChecked() == null ? UNKNOWN : null;
             default: return null;
@@ -249,7 +247,7 @@ final class MenuRowFrame extends ViewGroup {
             }
             case NAV: {
                 float v = valueW(rowW, 0.42f);
-                boolean ch = PageAccess.navChevron((NavRow) row);
+                boolean ch = ((NavRow) row).hasChevron();
                 float w = v + (ch ? px(MenuLayout.CHEVRON) + (v > 0 ? px(MenuLayout.CHEVRON_GAP) : 0) : 0);
                 return w > 0 ? gap + w : 0f;
             }
@@ -315,8 +313,8 @@ final class MenuRowFrame extends ViewGroup {
     private String key() {
         StringBuilder b = new StringBuilder();
         b.append(row.getVisibility()).append('|').append(title()).append('|').append(valueText());
-        if (kind == HEADER) b.append(PageAccess.headerText((HeaderRow) row)).append('|').append(((HeaderRow) row).getState());
-        if (kind == TEXT) b.append(PageAccess.text((TextRow) row));
+        if (kind == HEADER) b.append(((HeaderRow) row).getText()).append('|').append(((HeaderRow) row).getState());
+        if (kind == TEXT) b.append(((TextRow) row).getText());
         if (kind == TOGGLE) b.append(((ToggleRow) row).isChecked() == null);
         return b.toString();
     }
@@ -338,14 +336,14 @@ final class MenuRowFrame extends ViewGroup {
                 break;
             }
             case HEADER: {
-                CharSequence t = PageAccess.headerText((HeaderRow) row);
+                CharSequence t = ((HeaderRow) row).getText();
                 boolean state = ((HeaderRow) row).getState().length() > 0;
                 StaticLayout l = descLayout(w, t.length() == 0 && state ? " " : t, headP, 1.2f);
                 h = t.length() == 0 && !state ? 0 : Math.round(px(look.list ? 20 : 16) + l.getHeight() + px(look.list ? 6 : 8));
                 break;
             }
             case TEXT: {
-                CharSequence t = PageAccess.text((TextRow) row);
+                CharSequence t = ((TextRow) row).getText();
                 StaticLayout l = descLayout(w, t, descP, look.desc.line);
                 h = t.length() == 0 ? 0 : Math.round(px(4) + l.getHeight() + px(12));   // an empty hint takes no room
                 break;
@@ -480,7 +478,7 @@ final class MenuRowFrame extends ViewGroup {
         if (kind == HEADER) {
             c.save();
             c.translate(px(MenuLayout.ROW_PAD), top + px(look.list ? 20 : 16));
-            descLayout(w, PageAccess.headerText((HeaderRow) row), headP, 1.2f).draw(c);
+            descLayout(w, ((HeaderRow) row).getText(), headP, 1.2f).draw(c);
             c.restore();
             drawHeaderState(c, w, top + px(look.list ? 20 : 16));
             return;
@@ -488,7 +486,7 @@ final class MenuRowFrame extends ViewGroup {
         if (kind == TEXT) {
             c.save();
             c.translate(px(MenuLayout.ROW_PAD), top + px(4));
-            descLayout(w, PageAccess.text((TextRow) row), descP, look.desc.line).draw(c);
+            descLayout(w, ((TextRow) row).getText(), descP, look.desc.line).draw(c);
             c.restore();
             return;
         }
@@ -611,7 +609,7 @@ final class MenuRowFrame extends ViewGroup {
             }
             case NAV: {
                 float x = end, cw = px(MenuLayout.CHEVRON), step = cw + px(MenuLayout.CHEVRON_GAP);
-                if (PageAccess.navChevron((NavRow) row)) {
+                if (((NavRow) row).hasChevron()) {
                     drawChevron(c, rtl ? x : x - cw, cy, cw, rtl, 1f, f);
                     x += rtl ? step : -step;
                 }

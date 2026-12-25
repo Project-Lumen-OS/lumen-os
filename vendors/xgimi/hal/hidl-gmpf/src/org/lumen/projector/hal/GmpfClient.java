@@ -35,7 +35,7 @@ public final class GmpfClient extends GmpfBase<HidlCode> {
     }
 
     private GmpfClient(HidlWire hidl, FocusEventSink sink) {
-        super(hidl, OpCodes.GMPF, Z9xRules.RULES);
+        super(hidl, OpCodes.GMPF, HidlRules.RULES);
         this.hidl = hidl;
         HidlFocusCallback.attach(sink);
     }

@@ -670,9 +670,9 @@ final class ReportCollector {
         if (!new File(pstore).exists()) pstore = "/sys/fs/pstore/console-ramoops";
         textFile("previous_boot/pstore_console.txt", pstore, ReportConfig.CAP_PSTORE);
         textFile("previous_boot/last_kmsg.txt", "/proc/last_kmsg", ReportConfig.CAP_PSTORE);
-        textFile("previous_boot/z9x_diag_history.txt", "/data/misc/lumen_diag/history.txt", ReportConfig.CAP_DIAG);
-        textFile("previous_boot/z9x_diag_prev_summary.txt", "/data/misc/lumen_diag/boot.1/prev_summary.txt", ReportConfig.CAP_DIAG);
-        textFile("previous_boot/z9x_diag_pm_boot.txt", "/data/misc/lumen_diag/boot.1/pm_boot.txt", ReportConfig.CAP_DIAG);
+        textFile("previous_boot/diag_history.txt", "/data/misc/lumen_diag/history.txt", ReportConfig.CAP_DIAG);
+        textFile("previous_boot/diag_prev_summary.txt", "/data/misc/lumen_diag/boot.1/prev_summary.txt", ReportConfig.CAP_DIAG);
+        textFile("previous_boot/diag_pm_boot.txt", "/data/misc/lumen_diag/boot.1/pm_boot.txt", ReportConfig.CAP_DIAG);
     }
 
     // ------------------------------------------------------------------ plain files (best effort)

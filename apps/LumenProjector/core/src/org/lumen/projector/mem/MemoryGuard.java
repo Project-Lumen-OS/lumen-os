@@ -40,7 +40,7 @@ import java.util.Set;
  *     the projector app only when it is empty or its holder is gone; a user's choice is never overridden.</li>
  * </ul>
  * P4 (standby trim) is gone in Lumen OS 1.0: the projector suspends (STR) instead of idling for minutes.
- * Everything runs on the worker "lumen-mem". Logs: tag Z9xMem / Z9xRecents.
+ * Everything runs on the worker "lumen-mem". Logs: tag LumenMem / LumenRecents.
  */
 public final class MemoryGuard {
     private static final String TAG = "LumenMem";

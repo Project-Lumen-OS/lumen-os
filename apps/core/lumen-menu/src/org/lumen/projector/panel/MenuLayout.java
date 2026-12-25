@@ -4,8 +4,8 @@ package org.lumen.projector.panel;
 import java.util.List;
 
 /**
- * Quick panel layout D (choice 2026-11-11, prototype qp_design/proto_d3.py): the plain-Java part, so host
- * tests can check it without Android. Sizes are design px of a 1920 x 1080 screen (Theme.px scales them).
+ * Where everything of the menu stands and which way its focus goes, without Android. Sizes are design px of a 1920 x 1080 screen
+ * (PanelTheme.px scales them).
  *
  * Grid: row 0 = the round buttons (the theme button, all settings), rows 1..n = the tile lines QuickPacker packed (a
  * wide tile and two small ones in today's card), last rows = the sliders. Rows are built from the tiles this projector

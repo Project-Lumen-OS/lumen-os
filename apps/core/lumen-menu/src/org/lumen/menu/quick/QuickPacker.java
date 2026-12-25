@@ -10,7 +10,7 @@ import java.util.List;
  * lines in item order, then the footer buttons. Tiles: a row holds four units (wide 2, small 1), any mix: a wide tile
  * and two small ones, two wide tiles side by side (half the card each, TITAN user 2026-12-01), four small ones (124
  * px squares in a row of four, else 120). Sliders take a line each, a run of sliders has 6 px
- * above and 18 px below (the slider of layout D in its 120 px row). List: one item per row. The card never scrolls: a
+ * above and 18 px below (the slider in its 120 px row). List: one item per row. The card never scrolls: a
  * menu taller than {@link #MAX_H} does not fit, the editor refuses the change that would make it so. Sizes are design
  * px of a 1920 x 1080 screen.
  */

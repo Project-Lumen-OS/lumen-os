@@ -31,7 +31,6 @@ import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.EqBandsRow;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Page;
-import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.PagedPanel;
 import org.lumen.projector.ui.SliderRow;
 import org.lumen.ui.Palette;
@@ -46,11 +45,11 @@ import java.util.List;
 import java.util.WeakHashMap;
 
 /**
- * The quick panel window of layout D. The card (tiles, slider) sits top left; every page the controller pushes
+ * The view of the menu in its window. The card (tiles, slider) sits top left; every page the controller pushes
  * (section pages, their sub-pages, confirmations) opens in a popup card beside the tile it belongs to. It is a
  * PagedPanel for the controller (push / pop / currentPage / refreshPage, DialogPanel.confirmPage), with its own page
- * stack: the root page is the card, pages above it are the popup. The rows themselves are the controller's, so
- * every action, rule and vendor call stays as it was; only where and how they are drawn changed (MenuRowFrame).
+ * stack: the root page is the card, pages above it are the popup. The rows themselves are the controller's, and
+ * {@link MenuRowFrame} draws them.
  *
  * All settings (the round gear button): the card gives way to the prototype's All settings screen, a rail of round
  * category buttons (the section pages), the list of the chosen page and a hint card for a row that has a stock hint
@@ -264,8 +263,8 @@ final class MenuView extends PagedPanel {
     public void push(Page p) {
         Page cur = stack.peek();
         if (cur != null && cur != p) {
-            if (stack.size() > 1) PageAccess.setFocusIndex(cur, focusedIndex());
-            PageAccess.hidden(cur);
+            if (stack.size() > 1) cur.setInitialFocus(focusedIndex());
+            cur.hidden();
         }
         stack.push(p);
         if (isAllMode()) allFocusList = true;
@@ -280,7 +279,7 @@ final class MenuView extends PagedPanel {
         if (stack.size() <= 1) return false;
         Page top = stack.pop();
         keyEntry.popped(stack.size());
-        PageAccess.hidden(top);
+        top.hidden();
         if (stack.size() <= 1) cats = null;              // leaving All settings
         else if (isAllMode()) allFocusList = true;
         if (root != null) render(-1);
@@ -294,7 +293,7 @@ final class MenuView extends PagedPanel {
     void refreshPage(int focusIndex) {
         if (root == null || stack.size() <= 1) return;
         int f = focusIndex >= 0 ? focusIndex : focusedIndex();
-        if (f >= 0) PageAccess.setFocusIndex(stack.peek(), f);    // nothing focused yet (BACK into a page): keep its row
+        if (f >= 0) stack.peek().setInitialFocus(f);    // nothing focused yet (BACK into a page): keep its row
         render(0);
     }
 
@@ -331,7 +330,7 @@ final class MenuView extends PagedPanel {
      */
     void openAll(List<Cat> categories, int index, String anchorKey, View focusRow) {
         if (categories == null || categories.isEmpty()) return;
-        while (stack.size() > 1) PageAccess.hidden(stack.pop());
+        while (stack.size() > 1) stack.pop().hidden();
         keyEntry.popped(stack.size());
         cats = new ArrayList<>(categories);
         cat = Math.max(0, Math.min(cats.size() - 1, index));
@@ -341,25 +340,25 @@ final class MenuView extends PagedPanel {
         int fi = focusRow == null ? -1 : p.rows().indexOf(focusRow);
         allFocusList = fi >= 0;
         allFocusRow = fi >= 0 ? focusRow : null;
-        PageAccess.setFocusIndex(p, fi);
+        p.setInitialFocus(fi);
         stack.push(p);
         if (root != null) render(1);
     }
 
     private void selectCategory(int index) {
         if (!isAllMode() || index == cat || index < 0 || index >= cats.size()) return;
-        while (stack.size() > 2) PageAccess.hidden(stack.pop());
-        PageAccess.hidden(stack.pop());
+        while (stack.size() > 2) stack.pop().hidden();
+        stack.pop().hidden();
         cat = index;
         Page p = cats.get(cat).page;
-        PageAccess.setFocusIndex(p, -1);
+        p.setInitialFocus(-1);
         stack.push(p);
         allFocusList = false;
         render(0);
     }
 
     private void closeAll() {
-        while (stack.size() > 1) PageAccess.hidden(stack.pop());
+        while (stack.size() > 1) stack.pop().hidden();
         keyEntry.popped(stack.size());                           // on the card: the menu is the user's own
         cats = null;
         render(-1);
@@ -375,7 +374,7 @@ final class MenuView extends PagedPanel {
         if (!isAllMode() || all == null) return;
         keyEntry.entered();                                      // BACK leads from this list to the rail again
         allFocusList = true;
-        all.focusList(PageAccess.focusIndex(stack.peek()));
+        all.focusList(stack.peek().getInitialFocus());
     }
 
     // ------------------------------------------------------------------ views
@@ -475,7 +474,7 @@ final class MenuView extends PagedPanel {
         if (root != null) root.getViewTreeObserver().removeOnGlobalFocusChangeListener(focusWatch);
         clearAccent();
         Page cur = stack.peek();
-        PageAccess.hidden(cur);
+        if (cur != null) cur.hidden();
         if (popup != null) popup.list.removeAllViews();
         hideSheet();
         if (all != null) all.clear();
@@ -702,7 +701,7 @@ final class MenuView extends PagedPanel {
         }
         // the page's shown hook first (it may enable / disable rows), then the focus, picked when it is applied
         safeShown(top);
-        final int want = PageAccess.focusIndex(top);
+        final int want = top.getInitialFocus();
         popup.post(() -> {
             if (!popup.isAttachedToWindow() || stack.peek() != top || isAllMode()) return;
             View t = popup.target(want);
@@ -768,7 +767,7 @@ final class MenuView extends PagedPanel {
         View row = allFocusRow;
         allFocusRow = null;
         if (allFocusList) {
-            int idx = row != null ? top.rows().indexOf(row) : PageAccess.focusIndex(top);
+            int idx = row != null ? top.rows().indexOf(row) : top.getInitialFocus();
             all.focusList(idx);
         } else {
             all.focusRail(cat);
@@ -805,7 +804,7 @@ final class MenuView extends PagedPanel {
 
     private void safeShown(Page p) {
         try {
-            PageAccess.shown(p);
+            p.shown();
         } catch (Throwable t) {
             Log.w(TAG, "page shown hook: " + t);
         }

@@ -197,7 +197,7 @@ public final class DreamSettings {
      *     v6.5: IdleOwner has already taken sleep_timeout over (with the same 24 h -> 4 h rule) and set
      *     it to -1, so this step only logs "kept".
      * screensaver_enabled, activate_on_sleep and screen_off_timeout are not touched here (v6.5: IdleOwner).
-     * Every decision is logged (tag Z9xDream, "defaults: ...").
+     * Every decision is logged (tag LumenDream, "defaults: ...").
      */
     public static void applyDefaultsOnce(Context ctx) {
         final Context app = ctx.getApplicationContext();

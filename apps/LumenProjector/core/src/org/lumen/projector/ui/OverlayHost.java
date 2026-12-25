@@ -398,7 +398,7 @@ public final class OverlayHost implements KeyTools.Host {
     public boolean addStatic(View v, WindowManager.LayoutParams lp) {
         if (!onMain("addStatic")) return false;
         try {
-            if (lp.getTitle() == null || lp.getTitle().length() == 0) lp.setTitle("Z9xStatic");
+            if (lp.getTitle() == null || lp.getTitle().length() == 0) lp.setTitle("LumenOverlay");
             if (v.getParent() != null) {                     // still held by the window manager: take it back first
                 Log.w(TAG, "addStatic: " + lp.getTitle() + " was still added, removing it first");
                 try { wm.removeViewImmediate(v); } catch (Throwable ignored) { }

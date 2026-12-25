@@ -37,7 +37,6 @@ import org.lumen.projector.R;
 import org.lumen.projector.ui.CheckRow;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.OverlayPanelHost;
-import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.ToggleRow;
 import org.lumen.testkit.NamedResources;
@@ -228,8 +227,8 @@ public final class MenuReadsTest {
         device.answerAll(state("standard", "off"));
         ChoiceRow row = rows(ChoiceRow.class).get(0);
         assertThat(row.getSelected()).isEqualTo(0);
-        PageAccess.step(row, 1, 0);
-        PageAccess.step(row, 1, 0);
+        row.step(1, 0);
+        row.step(1, 0);
         idle(MenuController.CHOICE_COMMIT_MS);
         assertThat(device.writes).containsExactly("game.mode=fast");
 
@@ -240,7 +239,7 @@ public final class MenuReadsTest {
         assertThat(marks()).containsExactly(false, false, true).inOrder();
 
         // refused: the device stays where it is, and so does the list
-        PageAccess.activate(rows(CheckRow.class).get(0));
+        rows(CheckRow.class).get(0).activate();
         assertThat(device.writes).containsExactly("game.mode=fast", "game.mode=off").inOrder();
         device.written.get(1).accept(ProjectorFeatures.Result.refused("lumen_m_toast_failed", state("standard", "fast")));
         assertThat(marks()).containsExactly(false, false, true).inOrder();
@@ -249,7 +248,7 @@ public final class MenuReadsTest {
 
         // taken without a word about the new state: the menu asks
         while (!device.reads.isEmpty()) device.answerAll(state("standard", "fast"));
-        PageAccess.activate(rows(CheckRow.class).get(0));
+        rows(CheckRow.class).get(0).activate();
         device.written.get(2).accept(ProjectorFeatures.Result.done(null));
         assertThat(device.reads).hasSize(1);
         assertThat(marks()).containsExactly(false, false, true).inOrder();
@@ -273,11 +272,11 @@ public final class MenuReadsTest {
         ToggleRow row = null;
         for (ToggleRow r : rows(ToggleRow.class)) if (FeatureId.SETTINGS_NO_CONTACT.id.equals(r.key())) row = r;
         assertThat(row).isNotNull();
-        PageAccess.activate(row);
+        row.activate();
         assertThat(device.writes).isEmpty();
         assertThat(told).containsExactly("settings.no_contact=on");
         device.answerAll(state("standard", "off"));
-        PageAccess.activate(row);
+        row.activate();
         assertThat(told).containsExactly("settings.no_contact=on", "settings.no_contact=off").inOrder();
     }
 
@@ -299,7 +298,7 @@ public final class MenuReadsTest {
             ToggleRow row = null;
             for (ToggleRow r : rows(ToggleRow.class)) if (FeatureId.VOICE_SPEAK.id.equals(r.key())) row = r;
             assertThat(row).isNotNull();
-            PageAccess.activate(row);
+            row.activate();
             assertThat(kept).containsExactly("voice.speak=off");
             assertThat(told).containsExactly("voice.speak=off");
             assertThat(device.writes).isEmpty();
@@ -396,7 +395,7 @@ public final class MenuReadsTest {
         assertThat(rows(ToggleRow.class)).hasSize(1);
         ToggleRow row = rows(ToggleRow.class).get(0);
         assertThat(row.isChecked()).isFalse();
-        PageAccess.activate(row);
+        row.activate();
         assertThat(device.writes).containsExactly("game.mode=on");
         device.written.get(0).accept(ProjectorFeatures.Result.done(state("standard", "on")));
         assertThat(row.isChecked()).isTrue();

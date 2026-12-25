@@ -377,7 +377,7 @@ final class MenuLabels {
             case "signal.panel": return R.drawable.lumen_qpd_ic_info;
             case "zoom": return R.drawable.lumen_qpd_ic_zoom;
             case "zoom.digital": return R.drawable.lumen_qpd_ic_zoom;
-            // the pencil editor's items beyond layout D's tiles
+            // the pencil editor's items beyond the tiles of the card
             case "edit": return R.drawable.lumen_ic_edit;
             case "lamp": return R.drawable.lumen_qpd_ic_sun;
             case "sound.volume": return R.drawable.lumen_ic_volume;

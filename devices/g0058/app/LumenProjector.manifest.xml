@@ -30,7 +30,7 @@
         android:directBootAware="true"
         android:allowBackup="false"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Z9x.Settings">
+        android:theme="@style/Theme.Lumen.Projector">
         <!-- Backup start of the handshake if the process was not started as persistent (the application does the
              same). The only component that runs before unlock. -->
         <receiver

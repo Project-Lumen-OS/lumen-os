@@ -32,7 +32,6 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.Page;
-import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
@@ -143,7 +142,7 @@ public final class MenuPlacesTest {
         });
         assertThat(home(MenuRequest.STOCK_SYSTEM)).isEqualTo("lumen_m_about");
         View first = panel().currentPage().rows().get(0);                    // what the way back erases, before the page itself
-        assertThat(PageAccess.text((TextRow) first).toString()).isEqualTo("lumen_cancel");
+        assertThat(((TextRow) first).getText().toString()).isEqualTo("lumen_cancel");
     }
 
     @Test

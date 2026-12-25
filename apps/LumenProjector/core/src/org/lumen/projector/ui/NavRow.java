@@ -37,6 +37,8 @@ public class NavRow extends Row {
 
     public NavRow setChevron(boolean show) { chevron = show; invalidate(); return this; }
 
+    public boolean hasChevron() { return chevron; }
+
     private float maxValueWidth() { return getWidth() * 0.42f; }
 
     @Override

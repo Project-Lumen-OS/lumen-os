@@ -14,7 +14,6 @@ import android.view.WindowManager;
 import org.lumen.menu.ProKeyRule;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.OverlayHost;
-import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.Row;
@@ -106,7 +105,7 @@ final class ProBar extends Panel {
         int dir = ProKeyRule.step(k, view != null && view.rtl);
         if (dir != 0) {
             if (down) {
-                PageAccess.step(row, dir, ev.getRepeatCount());
+                row.step(dir, ev.getRepeatCount());
                 sync();
             }
             return true;
@@ -185,9 +184,9 @@ final class ProBar extends Panel {
                 at = span[1];
             } else {
                 ChoiceRow c = (ChoiceRow) r;
-                CharSequence t = PageAccess.choiceLabel(c);
+                CharSequence t = c.getSelectedText();
                 value = t == null ? "\u2026" : t.toString();
-                steps = Math.max(1, PageAccess.choiceCount(c));
+                steps = Math.max(1, c.getOptionCount());
                 step = c.getSelected();
                 from = 0f;
                 at = steps < 2 || step < 0 ? 0f : step / (float) (steps - 1);

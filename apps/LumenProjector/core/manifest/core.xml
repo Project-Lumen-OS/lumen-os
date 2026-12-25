@@ -44,7 +44,7 @@
             android:directBootAware="false"
             android:exported="true"
             android:label="@string/recents_title"
-            android:theme="@style/Theme.Z9x.Recents"
+            android:theme="@style/Theme.Lumen.Recents"
             android:launchMode="singleTask"
             android:taskAffinity=""
             android:excludeFromRecents="true"

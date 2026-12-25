@@ -14,7 +14,7 @@ import java.util.List;
 public class Page {
     private CharSequence title;
     final ArrayList<View> rows = new ArrayList<>();
-    int focusIndex = -1;
+    private int focusIndex = -1;
     private Runnable onShown;
     private Runnable onHidden;
     private final ArrayList<Runnable> whenRead = new ArrayList<>();
@@ -42,6 +42,9 @@ public class Page {
     /** Index of the row to focus first (default: first focusable). */
     public Page setInitialFocus(int index) { focusIndex = index; return this; }
 
+    /** The row that has the focus when the page is shown, -1 for the first that can take it. */
+    public int getInitialFocus() { return focusIndex; }
+
     /** Runs each time the page becomes visible (load values from the HAL here, async). */
     public Page setOnShown(Runnable r) { onShown = r; return this; }
 
@@ -55,7 +58,8 @@ public class Page {
     /** Runs when the page is left (pop, push of a child, panel closed). */
     public Page setOnHidden(Runnable r) { onHidden = r; return this; }
 
-    void shown() { if (onShown != null) onShown.run(); }
+    /** For the window that shows the page. */
+    public void shown() { if (onShown != null) onShown.run(); }
 
     /**
      * Runs {@code r} once, when the rows next show a read of the device (a remote key that acts on a row needs its
@@ -71,5 +75,6 @@ public class Page {
         for (Runnable r : now) r.run();
     }
 
-    void hidden() { if (onHidden != null) onHidden.run(); }
+    /** For the window that showed it. */
+    public void hidden() { if (onHidden != null) onHidden.run(); }
 }

@@ -21,7 +21,7 @@ import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.audio.AiSoundEngine;
 import org.lumen.projector.audio.AudioPathReporter;
 import org.lumen.projector.audio.VendorSoundWatch;
-import org.lumen.projector.audio.Z9xAudioFixer;
+import org.lumen.projector.audio.MuteFixer;
 import org.lumen.projector.cec.CecPolicy;
 import org.lumen.projector.cec.CecStockDefaults;
 import org.lumen.projector.cec.CecVendorWake;
@@ -105,7 +105,7 @@ final class GmpfModules implements ProjectorModules {
 
     @Override public List<ModuleStep> steps(App app) {
         List<ModuleStep> s = new ArrayList<>();
-        s.add(ModuleStep.of("Z9xAudioFixer", () -> Z9xAudioFixer.install(app)));
+        s.add(ModuleStep.of("MuteFixer", () -> MuteFixer.install(app)));
         // the path that the media take, told to the vendor as the stock audioserver does (IGmpf 59)
         s.add(ModuleStep.of("AudioPathReporter", () -> AudioPathReporter.install(app)));
         // after the path switch
@@ -207,7 +207,7 @@ final class GmpfModules implements ProjectorModules {
         ModuleStep.run("boot-dark", () -> StandbyController.onBootCompleted(c));
         ModuleStep.run("power-on source", () -> BootSourceMove.onBootCompleted(c));
         AndroidBoot.run(c, "boot completed");
-        ModuleStep.run("audio", () -> Z9xAudioFixer.onBootCompleted(c));
+        ModuleStep.run("audio", () -> MuteFixer.onBootCompleted(c));
         ModuleStep.run("audio path", () -> AudioPathReporter.onBootCompleted(c));
         ModuleStep.run("sound output", SoundOutput::onBootCompleted);
         ModuleStep.run("AI sound", () -> AiSoundEngine.onBootCompleted(c));           // after the vendor restored its own

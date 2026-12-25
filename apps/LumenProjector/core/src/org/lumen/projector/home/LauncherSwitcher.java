@@ -60,7 +60,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * update re-enabling tvlauncher, an image update), never starting HOME.
  *
  * C3 HOME priorities: LumenSetup 10 (priv-app), Lumen Home 3, tvlauncher 2, so the fallback holder is
- * deterministic. Log tag Z9xLauncher: {@code apply mode=... role=ok disabled=[...] ms=...}.
+ * deterministic. Log tag LumenLauncher: {@code apply mode=... role=ok disabled=[...] ms=...}.
  */
 public final class LauncherSwitcher {
     private static final String TAG = "LumenLauncher";

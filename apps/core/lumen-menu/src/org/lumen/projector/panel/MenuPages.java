@@ -26,7 +26,6 @@ import org.lumen.projector.ui.CheckRow;
 import org.lumen.projector.ui.HeaderRow;
 import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
-import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.TextRow;
 
@@ -256,7 +255,7 @@ final class MenuPages {
     /** The page's first group title when the page starts with one (no row above it), else null. */
     private static HeaderRow firstTitle(Page p) {
         for (View v : p.rows()) {
-            if (v instanceof HeaderRow && PageAccess.headerText((HeaderRow) v).length() > 0) return (HeaderRow) v;
+            if (v instanceof HeaderRow && ((HeaderRow) v).getText().length() > 0) return (HeaderRow) v;
             if (v instanceof Row) break;                                   // a row before any header
         }
         return null;
@@ -368,7 +367,7 @@ final class MenuPages {
 
     // ================================================================== popups
 
-    /** The wide tiles of picture, sound and game open a radio list (layout D). */
+    /** The wide tiles of picture, sound and game open a radio list. */
     private void buildPopups() {
         if (radioPopup(MenuSpec.PICTURE, FeatureId.PICTURE_MODE, R.string.lumen_m_panel_picture_mode)) pictureModes(menu.now());
         if (radioPopup(MenuSpec.SOUND, FeatureId.SOUND_MODE, R.string.lumen_m_panel_sound_mode)) {
@@ -459,7 +458,7 @@ final class MenuPages {
     void layGamePopup() {
         Page g = popups.get(MenuSpec.GAME), full = pages.get(MenuSpec.GAME);
         if (g == null || full == null) return;
-        int f = PageAccess.focusIndex(g);
+        int f = g.getInitialFocus();
         g.clear();
         View mode = rows.row(FeatureId.GAME_MODE);
         for (View v : full.rows()) {

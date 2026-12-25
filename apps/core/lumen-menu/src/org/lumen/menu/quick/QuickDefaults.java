@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * Today's layout D as a quick menu (what a user who never edits sees, nothing stored): the round buttons with the
+ * The card of the model as a quick menu (what a user who never edits sees, nothing stored): the round buttons with the
  * pencil before the gear, per row one wide tile and the next two small ones (the order QuickCardView always drew), the slider
  * tiles at the bottom. Packed by {@link QuickPacker} it draws exactly the card MenuSpec gives.
  */

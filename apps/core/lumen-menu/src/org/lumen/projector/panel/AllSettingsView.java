@@ -32,7 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * All settings of layout D (prototype #all): a rail of round category buttons on the left (the quick panel's section
+ * All settings: a rail of round category buttons on the left (the quick panel's section
  * pages), the list of the chosen page in the middle (the controller's own rows, drawn by MenuRowFrame in the list
  * look) and, on the right, the hint card of the focused row when that item has a stock hint picture (picture mode,
  * rear projection on the Z9X). MenuView owns the page stack and the keys; this view only shows them.

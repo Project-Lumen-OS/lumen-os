@@ -23,6 +23,8 @@ public class HeaderRow extends View {
         setWillNotDraw(false);
     }
 
+    public CharSequence getText() { return text; }
+
     public void setText(CharSequence t) { text = t == null ? "" : t; invalidate(); }
 
     /** The text on the right (the picture page's signal format), "" for none. */

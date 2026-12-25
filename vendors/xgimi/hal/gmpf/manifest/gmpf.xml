@@ -9,7 +9,7 @@
             android:directBootAware="false"
             android:exported="false"
             android:label="@string/app_name"
-            android:theme="@style/Theme.Z9x.Standby"
+            android:theme="@style/Theme.Lumen.Standby"
             android:taskAffinity="org.lumen.projector.standby"
             android:launchMode="singleInstance"
             android:excludeFromRecents="true"

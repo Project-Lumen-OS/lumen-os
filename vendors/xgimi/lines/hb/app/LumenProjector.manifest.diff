@@ -29,7 +29,7 @@
 +        android:directBootAware="true"
          android:allowBackup="false"
          android:supportsRtl="true"
-         android:theme="@style/Theme.Z9x.Settings">
+         android:theme="@style/Theme.Lumen.Projector">
          <!-- protected broadcasts of the system, which reach a receiver that is not exported -->
          <receiver
              android:name=".BootReceiver"
