@@ -52,25 +52,12 @@ public final class CoreUpdate {
             java.util.regex.Pattern.compile("<uses-permission(?:-sdk-23)?\\s+android:name=\"([^\"]+)\"");
 
     /**
-     * The permissions a Core manifest requests (its uses-permission rows), with the unified diff of a model layer applied
-     * by lines ({@code diff} null: none): the rows the diff takes away, then the ones it adds (a moved row stays).
+     * The permissions a finished Core manifest requests (its uses-permission rows).
      */
-    public static Set<String> requested(String manifest, String diff) {
+    public static Set<String> requested(String manifest) {
         Set<String> out = new TreeSet<>();
         java.util.regex.Matcher m = USES.matcher(manifest == null ? "" : manifest);
         while (m.find()) out.add(m.group(1));
-        if (diff == null) return out;
-        Set<String> minus = new TreeSet<>(), plus = new TreeSet<>();
-        for (String line : diff.split("\n")) {
-            if (line.startsWith("---") || line.startsWith("+++")) continue;
-            java.util.regex.Matcher d = USES.matcher(line);
-            while (d.find()) {
-                if (line.startsWith("-")) minus.add(d.group(1));
-                else if (line.startsWith("+")) plus.add(d.group(1));
-            }
-        }
-        out.removeAll(minus);
-        out.addAll(plus);
         return out;
     }
 
@@ -94,8 +81,6 @@ public final class CoreUpdate {
     public static final class ImagePermissions {
         public final Map<String, Set<String>> modelsOf = new LinkedHashMap<>();
         public final Map<String, Set<String>> permissionsOf = new LinkedHashMap<>();
-        /** The manifest of each recipe and the diff its model layer applies (tree paths; the tree guard reads them). */
-        public final Map<String, List<String>> sourcesOf = new LinkedHashMap<>();
 
         /** The table of {@code text}; a malformed row is an error (where and why). */
         public static ImagePermissions parse(String text) throws Catalog.Bad {
@@ -122,14 +107,6 @@ public final class CoreUpdate {
                     if (ps == null) throw new Catalog.Bad(at, "perm of an unknown family " + f[1]);
                     if (!f[2].matches(Catalog.PERMISSION)) throw new Catalog.Bad(at, "permission " + f[2]);
                     if (!ps.add(f[2])) throw new Catalog.Bad(at, "permission " + f[2] + " twice");
-                } else if ("source".equals(f[0]) && f.length <= 4) {
-                    if (!t.modelsOf.containsKey(f[1]) || t.sourcesOf.containsKey(f[1])) throw new Catalog.Bad(at, "source of " + f[1]);
-                    List<String> paths = new ArrayList<>();
-                    for (int i = 2; i < f.length; i++) {
-                        if (!f[i].matches("[A-Za-z0-9_./-]+") || f[i].contains("..")) throw new Catalog.Bad(at, "path " + f[i]);
-                        paths.add(f[i]);
-                    }
-                    t.sourcesOf.put(f[1], paths);
                 } else {
                     throw new Catalog.Bad(at, "row " + f[0]);
                 }

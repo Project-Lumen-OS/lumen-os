@@ -40,15 +40,12 @@ val res = (listOf("lumen-ui", "lumen-icons", "lumen-common-strings").map(lumen::
 lumen.resourceNames("org.lumen.store", *res)
 lumen.resourceNames("org.lumen.icons", *res)
 
-// the HB image's manifest patch: a data path of its model (devices/g0130) that the model's line holds (extends=)
-val modelLine = Regex("(?m)^extends = '([^']+)'$").find(lumen.gsi.resolve("devices/g0130/model.toml").readText())!!.groupValues[1]
-
+val manifests = lumen.manifests()
 tasks.test {
+    lumen.fileProperty(this, "lumen.manifests", manifests)
     lumen.readsTree(this, "keys/public/lumen-module.x509.pem", "keys/public/FINGERPRINTS.txt",
-        // CoreUpdateTest: the image Core table against the Core manifests it names, and what the watchdog shares
-        "apps/store/core_permissions.tsv", "apps/LumenProjector/AndroidManifest.xml",
-        "vendors/xgimi/hal/mt9681-aidl/AndroidManifest.xml", "devices/g0058/app/LumenProjector.manifest.xml",
-        "devices/g0130/model.toml", "$modelLine/app/LumenProjector.manifest.diff", "devices/kd11cn/app/LumenProjector.manifest.diff",
+        // CoreUpdateTest: the image Core table, and what the watchdog shares
+        "apps/store/core_permissions.tsv",
         "platform/image/lumen_core_watch.sh", "platform/image/lumen_core_watch.rc",
         "apps/core/lumen-core/src/org/lumen/core/CoreHealth.java", "platform/image/etc/sysconfig-nogms.xml",
         "apps/store/AndroidManifest.xml", "apps/store/assets/lumen_store/catalog_url.txt",

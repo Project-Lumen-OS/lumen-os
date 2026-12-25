@@ -285,7 +285,7 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         refused("${from}apps/small/manifest/b.xml: no manifest") { app("<application/>") }
         // The package of the app stands in for the word. Two that need one permission ask once, whatever the order of the words.
         fun joined(vararg parts: String) = ManifestParts.join("<manifest package=\"p\">\n    <application>\n    </application>\n</manifest>\n", parts.withIndex().associate { (at, text) -> "$at" to "<manifest>\n$text</manifest>\n" })
-        check("android:authorities=\"p.alive\"" in joined("<application>\n<provider android:name=\"q.A\" android:authorities=\"\\${applicationId}.alive\" />\n</application>\n"))
+        check("android:authorities=\"p.alive\"" in joined("<application>\n<provider android:name=\"q.A\" android:authorities=\"\${applicationId}.alive\" />\n</application>\n"))
         val (scan, flag) = "android:name=\"scan\"" to "android:flags=\"never\""
         check(joined("<uses-permission $scan $flag />\n", "<uses-permission\n    $flag\n    $scan />\n<uses-permission android:name=\"more\" />\n") ==
             "<manifest package=\"p\">\n    <application>\n    </application>\n<uses-permission $scan $flag />\n<uses-permission android:name=\"more\" />\n</manifest>\n")

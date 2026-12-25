@@ -283,7 +283,6 @@ public final class CoreUpdateTest {
 
     static final String TABLE = "# t\n"
             + "family\tcore\tg0082\tg0063\n"
-            + "source\tcore\tapps/LumenProjector/AndroidManifest.xml\n"
             + "perm\tcore\tandroid.permission.DUMP\n"
             + "perm\tcore\tandroid.permission.HDMI_CEC\n"
             + "family\thost\tg0111\n"
@@ -308,21 +307,16 @@ public final class CoreUpdateTest {
         // the table itself, strictly
         for (String badRow : Arrays.asList("perm\tnope\tandroid.permission.DUMP\n", "family\tcore\tg0082\n",
                 "family\tx\tg0082\n", "perm\tcore\tandroid.permission.DUMP\n", "perm\tcore\tnot one\n", "what\tcore\tg1\n",
-                "source\tnope\ta/b.xml\n", "source\thost\t../x.xml\n", "family\tY\tg0001\n", "family\tz\tG0001\n")) {
+                "family\tY\tg0001\n", "family\tz\tG0001\n")) {
             assertThrows(Catalog.Bad.class, () -> CoreUpdate.ImagePermissions.parse(TABLE + badRow), badRow);
         }
     }
 
     @Test
-    public void requestedPermissionsOfAManifestAndItsDiff() {
+    public void requestedPermissionsOfAManifest() {
         String mf = "<manifest>\n  <uses-permission android:name=\"a.b.ONE\" />\n  <uses-permission-sdk-23 android:name=\"a.b.TWO\" />\n"
-                + "  <uses-permission android:name=\"a.b.GONE\" />\n</manifest>\n";
-        assertThat(CoreUpdate.requested(mf, null)).containsExactly("a.b.GONE", "a.b.ONE", "a.b.TWO");
-        String diff = "--- a/AndroidManifest.xml\n+++ b/AndroidManifest.xml\n@@ -1,3 +1,3 @@\n"
-                + "-  <uses-permission android:name=\"a.b.GONE\" />\n+  <uses-permission android:name=\"a.b.NEW\" />\n"
-                + "-  <uses-permission android:name=\"a.b.ONE\" />\n+  <uses-permission android:name=\"a.b.ONE\" />\n"
-                + "   <uses-permission android:name=\"a.b.CONTEXT\" />\n";
-        assertThat(CoreUpdate.requested(mf, diff)).containsExactly("a.b.NEW", "a.b.ONE", "a.b.TWO");
+                + "  <permission android:name=\"a.b.OWN\" />\n</manifest>\n";
+        assertThat(CoreUpdate.requested(mf)).containsExactly("a.b.ONE", "a.b.TWO");
     }
 
     // ------------------------------------------------------------------ the tree
@@ -334,29 +328,16 @@ public final class CoreUpdateTest {
         return new String(Files.readAllBytes(root().resolve(rel)), StandardCharsets.UTF_8);
     }
 
-    /**
-     * A source of the image table: the tree's file, else for a model's data path devices/CODE/NAME the NAME of the
-     * model's line (its model.toml extends=), as a recipe reads {device}/NAME (image-plan/README-apps.md).
-     */
-    static String readSource(String rel) throws Exception {
-        if (Files.isRegularFile(root().resolve(rel))) return read(rel);
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("devices/([a-z0-9]+)/(.+)").matcher(rel);
-        if (!m.matches()) return read(rel);
-        java.util.regex.Matcher e = java.util.regex.Pattern.compile("(?m)^extends = '([^']+)'$")
-                .matcher(read("devices/" + m.group(1) + "/model.toml"));
-        return e.find() ? read(e.group(1) + "/" + m.group(2)) : read(rel);
-    }
-
     /** The image table equals what every Core manifest of the tree requests: a new uses-permission needs its row. */
     @Test
     public void theImageTableIsTheTreesCoreManifests() throws Exception {
         CoreUpdate.ImagePermissions t = CoreUpdate.ImagePermissions.parse(read("apps/store/core_permissions.tsv"));
         assertThat(t.modelsOf.keySet()).containsExactly("core", "host", "g0058", "g0130", "kd11cn");
         for (String f : t.modelsOf.keySet()) {
-            List<String> src = t.sourcesOf.get(f);
-            assertThat(src).isNotNull();
-            Set<String> want = CoreUpdate.requested(readSource(src.get(0)), src.size() > 1 ? readSource(src.get(1)) : null);
-            assertWithMessage(f).that(t.permissionsOf.get(f)).containsExactlyElementsIn(want);
+            for (String model : t.modelsOf.get(f)) {
+                String manifest = Files.readString(Paths.get(System.getProperty("lumen.manifests"), model, "LumenProjector.xml"));
+                assertWithMessage(model).that(CoreUpdate.requested(manifest)).containsExactlyElementsIn(t.permissionsOf.get(f));
+            }
         }
         // every model with an image Core is in one recipe (the device folders of the projectors)
         for (String model : Arrays.asList("g0082", "g0111", "g0155", "g0058", "g0130", "kd11cn", "g0067", "h0062")) {

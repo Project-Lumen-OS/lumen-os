@@ -71,8 +71,7 @@ lumen.classes("main", app + lumen.gsi.resolve("vendors/xgimi/hal/mt9681-aidl/src
         "video/VideoFormatRules").map { "org/lumen/projector/$it.java" }.toTypedArray())
 
 tasks.named<Test>("test") {
-    lumen.readsTree(this, "apps/LumenProjector/AndroidManifest.xml", "vendors/xgimi/hal/mt9681-aidl/AndroidManifest.xml",
-        "devices/g0058/app/LumenProjector.manifest.xml", "devices/kd11cn/app/LumenProjector.manifest.diff", "vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff",
+    lumen.readsTree(this,
         "apps/home/AndroidManifest.xml", "apps/tvinput/AndroidManifest.xml", "apps/store/AndroidManifest.xml", "apps/updater/AndroidManifest.xml",
         "devices/g0058/apps/updater/AndroidManifest.xml")
 }
@@ -90,10 +89,13 @@ lumen.classes("main", app + listOf("gmpf", "hidl-gmpf", "aidl-gmpf", "play6-hidl
     "org/lumen/projector/panel/HidlStock.java", "org/lumen/projector/panel/AidlStock.java", "org/lumen/projector/panel/Play6MenuGates.java",
     "org/lumen/menu/ElderColorRule.java")
 
+val manifests = lumen.manifests()
+
 // the finished menu of every model and its recipe as it reads for it, as the packages get them
 val ofModels = lumen.models()
 tasks.named<Test>("test") {
     lumen.fileProperty(this, "projector.models", ofModels)
+    lumen.fileProperty(this, "projector.manifests", manifests)
     lumen.readsTree(this, "devices", "vendors/xgimi/lines", "vendors/xgimi/hal/mt9681-aidl.features", "vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector")
 }
 

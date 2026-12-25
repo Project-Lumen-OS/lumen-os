@@ -61,15 +61,10 @@ final class ConsentVisibilityTest {
         return false;
     }
 
-    /** The manifest of a recipe: the one of its last layer that has one. */
-    private static Path manifest(List<String[]> recipe) {
-        Path last = null;
-        for (String[] line : recipe) {
-            Path at = TREE.resolve(line.length > 1 ? line[1] : "");
-            if (line[0].equals("file") && line[2].equals("AndroidManifest.xml")) last = at;
-            if (line[0].matches("base|top") && Files.isRegularFile(at.resolve("AndroidManifest.xml"))) last = at.resolve("AndroidManifest.xml");
-        }
-        return last;
+    /** The finished manifest of an app: the one of the model, or the one that is the same for all of them. */
+    private static Path manifest(String model, String app) {
+        Path all = Path.of(System.getProperty("lumen.manifests")), own = all.resolve(model).resolve(app + ".xml");
+        return Files.isRegularFile(own) ? own : all.resolve("-").resolve(app + ".xml");
     }
 
     private static PackageManager.App facts(String manifest) {
@@ -85,13 +80,15 @@ final class ConsentVisibilityTest {
         for (Map.Entry<String, Map<String, List<String[]>>> model : recipes().entrySet()) {
             Map<String, Path> manifests = new TreeMap<>();
             for (Map.Entry<String, List<String[]>> app : model.getValue().entrySet()) {
-                if (takesPart(app.getValue())) manifests.put(app.getKey(), manifest(app.getValue()));
+                if (takesPart(app.getValue())) manifests.put(app.getKey(), manifest(model.getKey(), app.getKey()));
             }
             assertWithMessage(model.getKey() + ": the apps with a module that says consent=statistics").that(Set.of("LumenProjector", "LumenUpdater")).containsAtLeastElementsIn(manifests.keySet());
-            if (manifests.isEmpty() || !asked.add(manifests.toString())) continue;
+            Map<Path, String> texts = new TreeMap<>();
+            for (Path manifest : manifests.values()) texts.put(manifest, Files.readString(manifest).replaceAll("(?s)<!--.*?-->", ""));
+            if (manifests.isEmpty() || !asked.add(String.join("", texts.values()))) continue;
             Map<String, PackageManager.App> apps = new TreeMap<>();
             for (Path manifest : manifests.values()) {
-                String text = Files.readString(manifest).replaceAll("(?s)<!--.*?-->", "");
+                String text = texts.get(manifest);
                 Matcher name = PACKAGE.matcher(text);
                 assertWithMessage(manifest + " names its package").that(name.find()).isTrue();
                 apps.put(name.group(1), facts(text));

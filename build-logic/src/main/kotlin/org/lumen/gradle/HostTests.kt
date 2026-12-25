@@ -207,6 +207,23 @@ open class LumenExtension(private val project: Project) {
     }
 
     /**
+     * The finished manifests of the apps, by the program that assembles them: MODEL/APP.xml, and -/APP.xml of an app that is the same for all models. A test gets
+     * the folder with [fileProperty].
+     */
+    fun manifests(): Provider<Directory> {
+        val out = project.layout.buildDirectory.dir("manifests")
+        val write = script("manifests", "sh", "-c", "rm -rf \"\$1\" && sh tools/apps/app manifests \"\$1\"", "manifests", out.get().asFile.path)
+        write.configure {
+            inputs.files(project.fileTree(gsi) {
+                for (top in listOf("apps", "devices", "vendors")) include(listOf("AndroidManifest.xml", "manifest/*.xml", "*.manifest.xml", "*.manifest.diff", "module.conf", "*.features", "*.toml", "*menu.json", "app/*", "app.*").map { "$top/**/$it" })
+                exclude("**/test/**", "**/build/**", "apps/sdk/**", "apps/third_party/**")
+            }).withPathSensitivity(PathSensitivity.RELATIVE)
+            outputs.dir(out)
+        }
+        return write.map { out.get() }
+    }
+
+    /**
      * The classes under test of source set [set] by their files, for a class that needs many others: javac takes those
      * out of the source folders [sources] by itself, the same files that the app is built from.
      */
