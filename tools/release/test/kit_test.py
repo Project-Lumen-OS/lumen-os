@@ -16,7 +16,8 @@ sys.path[:0] = [R, os.path.join(G, "release", "ota", "test")]
 import finished_fixture as fx  # noqa: E402
 import naming  # noqa: E402
 
-LIVE = next(m for m, r in naming.wave().items() if r["way"] == "live" and naming.devices.get(G, m)["ota_engine"] == "update_engine")
+# a release of Lumen OS Live alone: one of a model with updates, as long as this wave has any
+LIVE = sorted((m for m, r in naming.wave().items() if r["way"] == "live"), key=lambda m: naming.devices.get(G, m)["ota_engine"] != "update_engine")[0]
 V = naming.wave()[LIVE]["next"]
 
 

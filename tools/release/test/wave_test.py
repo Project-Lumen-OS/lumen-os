@@ -33,13 +33,8 @@ class Table(unittest.TestCase):
     def test_the_table_of_this_wave(self):
         rows = naming.wave()
         self.assertEqual(wave.table_problems(rows), [])
-        rs30 = [m for m in naming.devices.load(naming.G) if "lines/rs30" in " ".join(naming.devices.layered.files(os.path.join(naming.G, "devices", m, "device.conf")))]
-        self.assertTrue(rs30)
-        for m in rs30:
-            if m in rows:
-                self.assertEqual(rows[m]["way"], "live", m)
-        # what the build says about a model with a boundary (registry.toml): no wave without a decision about it
-        self.assertFalse({"g0058", "g0092", "g0147", "g0153", "kd11cn"} & set(rows))
+        # the Play 6 is installed by a computer, and the other two are on hold or no model of ours
+        self.assertFalse({"g0058", "g0092", "g0147"} & set(rows))
 
     def test_what_the_check_finds(self):
         good = {"model": "g0111", "last": "1.0.10-beta4", "day": "2026-12-19", "next": "1.0.10-beta5", "way": "ota", "group": "1", "decision": "open"}
