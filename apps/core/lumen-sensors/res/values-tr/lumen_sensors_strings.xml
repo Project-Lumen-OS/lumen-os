@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turkish translation of res/values/lumen_sensors_strings.xml. -->
+<resources>
+    <string name="lumen_sensors_temp_system">Projektörün içi</string>
+    <string name="lumen_sensors_temp_light">Işık kaynağı</string>
+    <string name="lumen_sensors_temp_dmd">DMD çipi</string>
+    <string name="lumen_sensors_temp_soc">İşlemci</string>
+    <string name="lumen_sensors_tof">Duvara uzaklık</string>
+    <string name="lumen_sensors_accel">İvmeölçer, g</string>
+    <string name="lumen_sensors_gyro">Jiroskop</string>
+    <string name="lumen_sensors_cpu">İşlemci yükü</string>
+    <string name="lumen_sensors_ram">Kullanılan bellek</string>
+    <string name="lumen_sensors_percent">%%%1$s</string>
+    <string name="lumen_sensors_metres">%1$s m</string>
+    <string name="lumen_sensors_none">Henüz değer yok</string>
+    <string name="lumen_sensors_hint_hide">Gizle</string>
+    <string name="lumen_sensors_hint_refresh">Yenile</string>
+</resources>

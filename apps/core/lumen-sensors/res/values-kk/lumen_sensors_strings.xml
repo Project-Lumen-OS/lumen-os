@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kazakh translation of res/values/lumen_sensors_strings.xml. -->
+<resources>
+    <string name="lumen_sensors_temp_system">Проектордың іші</string>
+    <string name="lumen_sensors_temp_light">Жарық көзі</string>
+    <string name="lumen_sensors_temp_dmd">DMD чипі</string>
+    <string name="lumen_sensors_temp_soc">Процессор</string>
+    <string name="lumen_sensors_tof">Қабырғаға дейінгі қашықтық</string>
+    <string name="lumen_sensors_accel">Акселерометр, g</string>
+    <string name="lumen_sensors_gyro">Гироскоп</string>
+    <string name="lumen_sensors_cpu">Процессор жүктемесі</string>
+    <string name="lumen_sensors_ram">Пайдаланылған жад</string>
+    <string name="lumen_sensors_percent">%1$s%%</string>
+    <string name="lumen_sensors_metres">%1$s м</string>
+    <string name="lumen_sensors_none">Мәндер әлі жоқ</string>
+    <string name="lumen_sensors_hint_hide">Жасыру</string>
+    <string name="lumen_sensors_hint_refresh">Жаңарту</string>
+</resources>

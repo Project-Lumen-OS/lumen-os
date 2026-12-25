@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese translation of res/values/lumen_sensors_strings.xml. -->
+<resources>
+    <string name="lumen_sensors_temp_system">プロジェクター内部</string>
+    <string name="lumen_sensors_temp_light">光源</string>
+    <string name="lumen_sensors_temp_dmd">DMD チップ</string>
+    <string name="lumen_sensors_temp_soc">プロセッサー</string>
+    <string name="lumen_sensors_tof">壁までの距離</string>
+    <string name="lumen_sensors_accel">加速度センサー、g</string>
+    <string name="lumen_sensors_gyro">ジャイロセンサー</string>
+    <string name="lumen_sensors_cpu">プロセッサーの負荷</string>
+    <string name="lumen_sensors_ram">使用中のメモリ</string>
+    <string name="lumen_sensors_percent">%1$s%%</string>
+    <string name="lumen_sensors_metres">%1$s m</string>
+    <string name="lumen_sensors_none">まだ値がありません</string>
+    <string name="lumen_sensors_hint_hide">非表示</string>
+    <string name="lumen_sensors_hint_refresh">更新</string>
+</resources>

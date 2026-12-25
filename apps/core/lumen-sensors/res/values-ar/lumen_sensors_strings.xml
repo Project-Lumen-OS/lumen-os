@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic translation of res/values/lumen_sensors_strings.xml. -->
+<resources>
+    <string name="lumen_sensors_temp_system">داخل جهاز العرض</string>
+    <string name="lumen_sensors_temp_light">مصدر الضوء</string>
+    <string name="lumen_sensors_temp_dmd">شريحة DMD</string>
+    <string name="lumen_sensors_temp_soc">المعالج</string>
+    <string name="lumen_sensors_tof">المسافة إلى الجدار</string>
+    <string name="lumen_sensors_accel">مقياس التسارع، g</string>
+    <string name="lumen_sensors_gyro">الجيروسكوب</string>
+    <string name="lumen_sensors_cpu">حمل المعالج</string>
+    <string name="lumen_sensors_ram">الذاكرة المستخدمة</string>
+    <string name="lumen_sensors_percent">%1$s%%</string>
+    <string name="lumen_sensors_metres">%1$s م</string>
+    <string name="lumen_sensors_none">لا توجد قيم بعد</string>
+    <string name="lumen_sensors_hint_hide">إخفاء</string>
+    <string name="lumen_sensors_hint_refresh">تحديث</string>
+</resources>

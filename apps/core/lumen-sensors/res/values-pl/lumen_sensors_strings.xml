@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Polish translation of res/values/lumen_sensors_strings.xml. -->
+<resources>
+    <string name="lumen_sensors_temp_system">Wewnątrz projektora</string>
+    <string name="lumen_sensors_temp_light">Źródło światła</string>
+    <string name="lumen_sensors_temp_dmd">Układ DMD</string>
+    <string name="lumen_sensors_temp_soc">Procesor</string>
+    <string name="lumen_sensors_tof">Odległość od ściany</string>
+    <string name="lumen_sensors_accel">Akcelerometr, g</string>
+    <string name="lumen_sensors_gyro">Żyroskop</string>
+    <string name="lumen_sensors_cpu">Obciążenie procesora</string>
+    <string name="lumen_sensors_ram">Zajęta pamięć</string>
+    <string name="lumen_sensors_percent">%1$s%%</string>
+    <string name="lumen_sensors_metres">%1$s m</string>
+    <string name="lumen_sensors_none">Brak wartości</string>
+    <string name="lumen_sensors_hint_hide">Ukryj</string>
+    <string name="lumen_sensors_hint_refresh">Odśwież</string>
+</resources>

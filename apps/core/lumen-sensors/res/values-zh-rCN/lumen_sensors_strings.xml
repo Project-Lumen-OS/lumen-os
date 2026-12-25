@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simplified Chinese translation of res/values/lumen_sensors_strings.xml. -->
+<resources>
+    <string name="lumen_sensors_temp_system">投影仪内部</string>
+    <string name="lumen_sensors_temp_light">光源</string>
+    <string name="lumen_sensors_temp_dmd">DMD 芯片</string>
+    <string name="lumen_sensors_temp_soc">处理器</string>
+    <string name="lumen_sensors_tof">到墙面的距离</string>
+    <string name="lumen_sensors_accel">加速度计，g</string>
+    <string name="lumen_sensors_gyro">陀螺仪</string>
+    <string name="lumen_sensors_cpu">处理器负载</string>
+    <string name="lumen_sensors_ram">已用内存</string>
+    <string name="lumen_sensors_percent">%1$s%%</string>
+    <string name="lumen_sensors_metres">%1$s 米</string>
+    <string name="lumen_sensors_none">暂无数值</string>
+    <string name="lumen_sensors_hint_hide">隐藏</string>
+    <string name="lumen_sensors_hint_refresh">刷新</string>
+</resources>

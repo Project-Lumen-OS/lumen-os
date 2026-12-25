@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- lumen-sensors texts (English base); Russian in values-ru, as lumen-signal -->
+<!-- lumen-sensors: the sensor card and the full sheet. Short: a label shares one line of the card with its value. -->
 <resources>
-    <string name="lumen_sensors_title">Sensors</string>
-    <string name="lumen_sensors_sec_temp">Temperature</string>
-    <string name="lumen_sensors_sec_position">Position</string>
-    <string name="lumen_sensors_sec_system">System</string>
+    <string name="lumen_sensors_title">@string/lumen_sensors</string>
+    <string name="lumen_sensors_sec_temp">@string/lumen_temperature</string>
+    <string name="lumen_sensors_sec_position">@string/lumen_position</string>
+    <string name="lumen_sensors_sec_system">@string/lumen_system</string>
     <string name="lumen_sensors_temp_system">Inside the projector</string>
     <string name="lumen_sensors_temp_light">Light source</string>
     <string name="lumen_sensors_temp_dmd">DMD chip</string>
@@ -14,11 +14,11 @@
     <string name="lumen_sensors_gyro">Gyroscope</string>
     <string name="lumen_sensors_cpu">Processor load</string>
     <string name="lumen_sensors_ram">Memory in use</string>
-    <string name="lumen_sensors_degrees">%1$s °C</string>
+    <string name="lumen_sensors_degrees" translatable="false">%1$s °C</string>
     <string name="lumen_sensors_percent">%1$s %%</string>
     <string name="lumen_sensors_metres">%1$s m</string>
     <string name="lumen_sensors_none">No values yet</string>
     <string name="lumen_sensors_hint_hide">Hide</string>
-    <string name="lumen_sensors_hint_close">Close</string>
+    <string name="lumen_sensors_hint_close">@string/lumen_close</string>
     <string name="lumen_sensors_hint_refresh">Refresh</string>
 </resources>

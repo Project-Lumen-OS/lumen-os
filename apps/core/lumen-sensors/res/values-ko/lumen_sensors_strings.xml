@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Korean translation of res/values/lumen_sensors_strings.xml. -->
+<resources>
+    <string name="lumen_sensors_temp_system">프로젝터 내부</string>
+    <string name="lumen_sensors_temp_light">광원</string>
+    <string name="lumen_sensors_temp_dmd">DMD 칩</string>
+    <string name="lumen_sensors_temp_soc">프로세서</string>
+    <string name="lumen_sensors_tof">벽까지의 거리</string>
+    <string name="lumen_sensors_accel">가속도계, g</string>
+    <string name="lumen_sensors_gyro">자이로스코프</string>
+    <string name="lumen_sensors_cpu">프로세서 사용률</string>
+    <string name="lumen_sensors_ram">사용 중인 메모리</string>
+    <string name="lumen_sensors_percent">%1$s%%</string>
+    <string name="lumen_sensors_metres">%1$s m</string>
+    <string name="lumen_sensors_none">아직 값이 없음</string>
+    <string name="lumen_sensors_hint_hide">숨기기</string>
+    <string name="lumen_sensors_hint_refresh">새로고침</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Belarusian translation of res/values/lumen_sensors_strings.xml. -->
+<resources>
+    <string name="lumen_sensors_temp_system">Унутры праектара</string>
+    <string name="lumen_sensors_temp_light">Крыніца святла</string>
+    <string name="lumen_sensors_temp_dmd">Чып DMD</string>
+    <string name="lumen_sensors_temp_soc">Працэсар</string>
+    <string name="lumen_sensors_tof">Адлегласць да сцяны</string>
+    <string name="lumen_sensors_accel">Акселерометр, g</string>
+    <string name="lumen_sensors_gyro">Гіраскоп</string>
+    <string name="lumen_sensors_cpu">Загрузка працэсара</string>
+    <string name="lumen_sensors_ram">Занята памяці</string>
+    <string name="lumen_sensors_percent">%1$s %%</string>
+    <string name="lumen_sensors_metres">%1$s м</string>
+    <string name="lumen_sensors_none">Значэнняў пакуль няма</string>
+    <string name="lumen_sensors_hint_hide">Схаваць</string>
+    <string name="lumen_sensors_hint_refresh">Абнавіць</string>
+</resources>

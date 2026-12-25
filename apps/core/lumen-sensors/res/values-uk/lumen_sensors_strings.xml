@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ukrainian translation of res/values/lumen_sensors_strings.xml. -->
+<resources>
+    <string name="lumen_sensors_temp_system">Усередині проєктора</string>
+    <string name="lumen_sensors_temp_light">Джерело світла</string>
+    <string name="lumen_sensors_temp_dmd">Чип DMD</string>
+    <string name="lumen_sensors_temp_soc">Процесор</string>
+    <string name="lumen_sensors_tof">Відстань до стіни</string>
+    <string name="lumen_sensors_accel">Акселерометр, g</string>
+    <string name="lumen_sensors_gyro">Гіроскоп</string>
+    <string name="lumen_sensors_cpu">Завантаження процесора</string>
+    <string name="lumen_sensors_ram">Зайнято пам’яті</string>
+    <string name="lumen_sensors_percent">%1$s %%</string>
+    <string name="lumen_sensors_metres">%1$s м</string>
+    <string name="lumen_sensors_none">Значень поки немає</string>
+    <string name="lumen_sensors_hint_hide">Сховати</string>
+    <string name="lumen_sensors_hint_refresh">Оновити</string>
+</resources>

@@ -15,13 +15,13 @@ import org.lumen.signal.CardHold;
 import org.lumen.signal.PanelMode;
 import org.lumen.signal.PanelToggle;
 import org.lumen.signal.SignalPanel;
+import org.lumen.signal.SignalText;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -199,10 +199,7 @@ public final class SensorPanel {
                 return args.length == 0 ? c.getString(id) : c.getString(id, args);
             }
 
-            @Override public char decimal() {
-                Locale l = c.getResources().getConfiguration().getLocales().get(0);
-                return new java.text.DecimalFormatSymbols(l).getDecimalSeparator();
-            }
+            @Override public char decimal() { return SignalText.decimal(c.getResources().getConfiguration().getLocales().get(0)); }
         };
     }
 

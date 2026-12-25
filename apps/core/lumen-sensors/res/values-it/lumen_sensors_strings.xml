@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italian translation of res/values/lumen_sensors_strings.xml. -->
+<resources>
+    <string name="lumen_sensors_temp_system">Dentro il proiettore</string>
+    <string name="lumen_sensors_temp_light">Sorgente luminosa</string>
+    <string name="lumen_sensors_temp_dmd">Chip DMD</string>
+    <string name="lumen_sensors_temp_soc">Processore</string>
+    <string name="lumen_sensors_tof">Distanza dalla parete</string>
+    <string name="lumen_sensors_accel">Accelerometro, g</string>
+    <string name="lumen_sensors_gyro">Giroscopio</string>
+    <string name="lumen_sensors_cpu">Carico del processore</string>
+    <string name="lumen_sensors_ram">Memoria in uso</string>
+    <string name="lumen_sensors_percent">%1$s %%</string>
+    <string name="lumen_sensors_metres">%1$s m</string>
+    <string name="lumen_sensors_none">Ancora nessun valore</string>
+    <string name="lumen_sensors_hint_hide">Nascondi</string>
+    <string name="lumen_sensors_hint_refresh">Aggiorna</string>
+</resources>
