@@ -103,7 +103,6 @@
     <string name="lumen_fit_to_the_screen">스크린에 맞추기</string>
     <string name="lumen_flat">플랫</string>
     <string name="lumen_focus">초점</string>
-    <string name="lumen_front_ceiling">전면, 천장</string>
     <string name="lumen_full">전체</string>
     <string name="lumen_game">게임</string>
     <string name="lumen_game_hdmi">게임(HDMI)</string>
@@ -125,7 +124,6 @@
     <string name="lumen_hdmi_input_options">HDMI 입력 옵션</string>
     <string name="lumen_hdmi_mode">HDMI 모드</string>
     <string name="lumen_hdmi_only">HDMI 전용</string>
-    <string name="lumen_hdmi_settings">HDMI 설정</string>
     <string name="lumen_hdr_dynamic_tone_mapping">HDR 다이내믹 톤 매핑</string>
     <string name="lumen_headphones">헤드폰</string>
     <string name="lumen_high">높음</string>
@@ -209,7 +207,6 @@
     <string name="lumen_projector_speaker">프로젝터 스피커</string>
     <string name="lumen_quick_settings">빠른 설정</string>
     <string name="lumen_real_time_keystone">실시간 키스톤 보정</string>
-    <string name="lumen_rear_ceiling">후면, 천장</string>
     <string name="lumen_rear_projection">후면 투사</string>
     <string name="lumen_recent_apps">최근 앱</string>
     <string name="lumen_red">빨강</string>

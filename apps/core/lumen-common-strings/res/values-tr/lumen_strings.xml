@@ -103,7 +103,6 @@
     <string name="lumen_fit_to_the_screen">Ekrana sığdır</string>
     <string name="lumen_flat">Düz</string>
     <string name="lumen_focus">Odak</string>
-    <string name="lumen_front_ceiling">Önden, tavan</string>
     <string name="lumen_full">Tam</string>
     <string name="lumen_game">Oyun</string>
     <string name="lumen_game_hdmi">Oyun (HDMI)</string>
@@ -125,7 +124,6 @@
     <string name="lumen_hdmi_input_options">HDMI girişi seçenekleri</string>
     <string name="lumen_hdmi_mode">HDMI modu</string>
     <string name="lumen_hdmi_only">Yalnızca HDMI</string>
-    <string name="lumen_hdmi_settings">HDMI ayarları</string>
     <string name="lumen_hdr_dynamic_tone_mapping">HDR dinamik ton eşleme</string>
     <string name="lumen_headphones">Kulaklık</string>
     <string name="lumen_high">Yüksek</string>
@@ -209,7 +207,6 @@
     <string name="lumen_projector_speaker">Projektör hoparlörü</string>
     <string name="lumen_quick_settings">Hızlı ayarlar</string>
     <string name="lumen_real_time_keystone">Gerçek zamanlı yamuk düzeltme</string>
-    <string name="lumen_rear_ceiling">Arkadan, tavan</string>
     <string name="lumen_rear_projection">Arkadan projeksiyon</string>
     <string name="lumen_recent_apps">Son uygulamalar</string>
     <string name="lumen_red">Kırmızı</string>

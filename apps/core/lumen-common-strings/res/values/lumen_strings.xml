@@ -106,7 +106,6 @@
     <string name="lumen_fit_to_the_screen">Fit to the screen</string>
     <string name="lumen_flat">Flat</string>
     <string name="lumen_focus">Focus</string>
-    <string name="lumen_front_ceiling">Front, ceiling</string>
     <string name="lumen_full">Full</string>
     <string name="lumen_game">Game</string>
     <string name="lumen_game_hdmi">Game (HDMI)</string>
@@ -128,7 +127,6 @@
     <string name="lumen_hdmi_input_options">HDMI input options</string>
     <string name="lumen_hdmi_mode">HDMI mode</string>
     <string name="lumen_hdmi_only">HDMI only</string>
-    <string name="lumen_hdmi_settings">HDMI settings</string>
     <string name="lumen_hdr_dynamic_tone_mapping">HDR dynamic tone mapping</string>
     <string name="lumen_headphones">Headphones</string>
     <string name="lumen_high">High</string>
@@ -212,7 +210,6 @@
     <string name="lumen_projector_speaker">Projector speaker</string>
     <string name="lumen_quick_settings">Quick settings</string>
     <string name="lumen_real_time_keystone">Real-time keystone</string>
-    <string name="lumen_rear_ceiling">Rear, ceiling</string>
     <string name="lumen_rear_projection">Rear projection</string>
     <string name="lumen_recent_apps">Recent apps</string>
     <string name="lumen_red">Red</string>

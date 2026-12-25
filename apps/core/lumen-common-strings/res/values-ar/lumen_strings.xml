@@ -103,7 +103,6 @@
     <string name="lumen_fit_to_the_screen">ملاءمة الشاشة</string>
     <string name="lumen_flat">مستوٍ</string>
     <string name="lumen_focus">التركيز</string>
-    <string name="lumen_front_ceiling">أمامي، سقف</string>
     <string name="lumen_full">كامل</string>
     <string name="lumen_game">لعبة</string>
     <string name="lumen_game_hdmi">الألعاب (HDMI)</string>
@@ -125,7 +124,6 @@
     <string name="lumen_hdmi_input_options">خيارات مداخل HDMI</string>
     <string name="lumen_hdmi_mode">وضع HDMI</string>
     <string name="lumen_hdmi_only">HDMI فقط</string>
-    <string name="lumen_hdmi_settings">إعدادات HDMI</string>
     <string name="lumen_hdr_dynamic_tone_mapping">تعيين نغمات HDR الديناميكي</string>
     <string name="lumen_headphones">سماعات الرأس</string>
     <string name="lumen_high">مرتفع</string>
@@ -209,7 +207,6 @@
     <string name="lumen_projector_speaker">سماعة جهاز العرض</string>
     <string name="lumen_quick_settings">الإعدادات السريعة</string>
     <string name="lumen_real_time_keystone">تصحيح شبه المنحرف الفوري</string>
-    <string name="lumen_rear_ceiling">خلفي، سقف</string>
     <string name="lumen_rear_projection">عرض خلفي</string>
     <string name="lumen_recent_apps">التطبيقات الأخيرة</string>
     <string name="lumen_red">أحمر</string>

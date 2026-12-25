@@ -12,12 +12,9 @@ App	apps/files:files_d_app apps/files:kind_apk	translations differ: ar
 Aspect ratio	apps/core/lumen-common-strings:lumen_aspect_ratio apps/core/lumen-gamemenu:lumen_gm_ar	translations differ: ar be de es fr it ja kk pl pt pt-rBR ru tr uk
 Audio format	apps/core/lumen-common-strings:lumen_audio_format support/apps/LumenInfo:r_audio_format	not in all 17 locales: support/apps/LumenInfo:r_audio_format(1)
 Auto	apps/core/lumen-common-strings:lumen_auto apps/core/lumen-common-strings:lumen_auto_2 apps/core/lumen-common-strings:lumen_auto_output apps/core/lumen-common-strings:lumen_auto_short apps/core/lumen-gamemenu:lumen_gm_auto	translations differ: be de es fr it kk pl pt pt-rBR ru uk
-Auto focus	apps/LumenProjector/host/activity:row_auto_focus apps/setup:pic_af	pt and pt-rBR differ; translations differ: pt
-Auto keystone when moved	apps/LumenProjector/host/activity:row_move_ak apps/setup:pic_move_ak	translations differ: de es fr it ja pl pt pt-rBR tr
 Autofocus	apps/LumenProjector/core:toast_af apps/home:tile_autofocus	translations differ: fr it
 Balanced	apps/core/lumen-gamemenu:lumen_gm_snd_4 apps/core/lumen-menu:lumen_m_ct_balanced apps/core/lumen-menu:lumen_m_dl_balanced	translations differ: ar be es fr it pl pt pt-rBR ru uk
 Blue	apps/LumenProjector/core:p6_amb_c_blue apps/LumenProjector/core:p6_light_blue apps/core/lumen-common-strings:lumen_blue	translations differ: ja zh-rCN zh-rTW
-Bright	apps/LumenProjector/host/activity:pm_bright apps/core/lumen-common-strings:lumen_bright	translations differ: ko
 Cancel	apps/core/lumen-common-strings:lumen_cancel support/apps/LumenInfo:cancel	not in all 17 locales: support/apps/LumenInfo:cancel(1)
 Clarity	apps/LumenProjector/core:pro_clarity apps/core/lumen-gamemenu:lumen_gm_snd_3 apps/core/lumen-menu:lumen_m_hdr_clarity	pt and pt-rBR differ; translations differ: ar de es fr it ja ko pt pt-rBR ru zh-rCN zh-rTW
 Close	apps/core/lumen-common-strings:lumen_close support/apps/LumenInfo:close	not in all 17 locales: support/apps/LumenInfo:close(1)
@@ -27,7 +24,6 @@ Color space	apps/core/lumen-common-strings:lumen_color_space apps/core/lumen-gam
 Compact	apps/core/lumen-menu:lumen_m_menu_compact apps/home:home_look_compact	translations differ: fr ko
 Connect	apps/core/lumen-common-strings:lumen_connect apps/files:net_connect	translations differ: be ru uk
 Connected	apps/airplay:cast_state_connected apps/core/lumen-common-strings:lumen_connected apps/setup:done_remote_ok apps/setup:net_ok	translations differ: be fr it kk pl ru tr
-Connected: %1$s	apps/LumenProjector/core:p6_spk_connected apps/LumenProjector/host/activity:remote_connected	pt and pt-rBR differ; translations differ: be fr it ja kk pt ru tr zh-rCN zh-rTW
 Connecting…	apps/airplay:connecting apps/files:net_connecting apps/setup:net_connecting apps/tvinput:status_connecting	translations differ: zh-rTW
 Connection	apps/core/lumen-common-strings:lumen_connection support/apps/LumenInfo:r_net	not in all 17 locales: support/apps/LumenInfo:r_net(1)
 Continue	apps/core/lumen-common-strings:lumen_continue apps/home:hero_resume	translations differ: de fr it ja ko pl tr zh-rCN zh-rTW
@@ -41,9 +37,7 @@ Done	apps/LumenProjector/host/activity:done apps/core/lumen-common-strings:lumen
 Eye protection	apps/core/lumen-common-strings:lumen_eye_protection apps/core/lumen-common-strings:lumen_eye_protection_2 apps/eyeguard:eye_title	translations differ: es fr it pl zh-rCN zh-rTW
 File	apps/files:kind_other support/apps/LumenInfo:e_file	not in all 17 locales: support/apps/LumenInfo:e_file(1)
 Finish the setup first	apps/core/lumen-common-strings:lumen_finish_the_setup_first apps/tvinput:toast_setup_running	same translations
-Follow mode	apps/LumenProjector/host/activity:eye_mode_follow apps/LumenProjector/host/activity:eye_on_follow apps/core/lumen-menu:lumen_m_eye_follow	pt and pt-rBR differ
 Frame rate	apps/core/lumen-signal:lumen_signal_r_cadence support/apps/LumenInfo:r_framerate	not in all 17 locales: support/apps/LumenInfo:r_framerate(1)
-Game	apps/LumenProjector/host/activity:sound_game apps/core/lumen-common-strings:lumen_game	translations differ: ar be es it pl ru uk
 Game mode	apps/core/lumen-common-strings:lumen_game_mode apps/core/lumen-common-strings:lumen_game_mode_2	translations differ: be
 Gamma	apps/LumenProjector/core:pro_gamma_index_hb apps/core/lumen-common-strings:lumen_gamma	translations differ: ar zh-rCN zh-rTW
 Gray level	apps/LumenProjector/core:pro_segmentation_hb apps/core/lumen-menu:lumen_m_gray_level	pt and pt-rBR differ
@@ -52,7 +46,6 @@ HDMI	apps/tvinput:app_name apps/tvinput:viewer_label	same translations
 HDMI %1$d	apps/core/lumen-common-strings:lumen_hdmi_1_d apps/tvinput:input_label support/apps/LumenInfo:v_hdmi_n	not in all 17 locales: support/apps/LumenInfo:v_hdmi_n(1)
 HDMI ARC	apps/core/lumen-common-strings:lumen_hdmi_arc support/apps/LumenInfo:r_arc	not in all 17 locales: support/apps/LumenInfo:r_arc(1)
 HDMI inputs	apps/tvinput:service_label support/apps/LumenInfo:sec_hdmi	not in all 17 locales: support/apps/LumenInfo:sec_hdmi(1)
-HDMI settings	apps/core/lumen-common-strings:lumen_hdmi_settings apps/tvinput:settings_label	same translations
 HDR	apps/LumenProjector/core:p6_hdr support/apps/LumenInfo:e_hdr	not in all 17 locales: support/apps/LumenInfo:e_hdr(1)
 Hide	apps/core/lumen-sensors:lumen_sensors_hint_hide support/apps/LumenInfo:notif_hide	not in all 17 locales: support/apps/LumenInfo:notif_hide(1)
 High	apps/core/lumen-common-strings:lumen_high apps/core/lumen-common-strings:lumen_high_2	translations differ: be it ja pl pt pt-rBR ru uk
@@ -90,11 +83,9 @@ Open	apps/files:files_menu_open apps/home:menu_open	same translations
 Original	apps/core/lumen-common-strings:lumen_original apps/core/lumen-menu:lumen_m_original	translations differ: ar pl ru zh-rCN zh-rTW
 Other	apps/core/lumen-common-strings:lumen_other apps/home:folder_other	translations differ: de it ru
 Overlay	support/apps/LumenInfo:notif_channel support/apps/LumenInfo:sec_overlay	not in all 17 locales: support/apps/LumenInfo:notif_channel(1) support/apps/LumenInfo:sec_overlay(1)
-Pair the remote	apps/LumenProjector/host/activity:row_remote apps/core/lumen-menu:lumen_m_remote	pt and pt-rBR differ
 Parental controls	apps/core/lumen-menu:lumen_m_parental apps/core/lumen-parental:lumen_lp_title	pt and pt-rBR differ
 Password	apps/core/lumen-menu:lumen_m_hotspot_password apps/files:net_password apps/setup:net_password_hint	pt and pt-rBR differ; translations differ: pt
 Paused	apps/core/lumen-updater:dl_paused apps/core/lumen-voice:lumen_voice_paused	built without a recipe: apps/core/lumen-updater; translations differ: ar de es fr it ja kk ko pl pt pt-rBR
-Peace of mind mode	apps/LumenProjector/host/activity:eye_mode_full apps/LumenProjector/host/activity:eye_on_full apps/core/lumen-menu:lumen_m_eye_rest	pt and pt-rBR differ
 Performance	apps/core/lumen-common-strings:lumen_performance apps/core/lumen-common-strings:lumen_performance_2	translations differ: ru
 Picture	apps/core/lumen-common-strings:lumen_picture apps/core/lumen-gamemenu:lumen_gm_group_picture apps/core/lumen-menu:lumen_m_hdr_image	translations differ: be ja kk ko ru zh-rCN zh-rTW
 Picture mode	apps/core/lumen-common-strings:lumen_picture_mode apps/core/lumen-gamemenu:lumen_gm_pic	translations differ: be fr kk ko ru zh-rCN zh-rTW

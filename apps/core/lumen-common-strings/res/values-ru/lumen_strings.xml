@@ -103,7 +103,6 @@
     <string name="lumen_fit_to_the_screen">Вписывать в экран</string>
     <string name="lumen_flat">Ровный</string>
     <string name="lumen_focus">Фокус</string>
-    <string name="lumen_front_ceiling">Спереди, потолок</string>
     <string name="lumen_full">Полный</string>
     <string name="lumen_game">Игра</string>
     <string name="lumen_game_hdmi">Игры (HDMI)</string>
@@ -125,7 +124,6 @@
     <string name="lumen_hdmi_input_options">Настройки HDMI-входов</string>
     <string name="lumen_hdmi_mode">Режим HDMI</string>
     <string name="lumen_hdmi_only">Только HDMI</string>
-    <string name="lumen_hdmi_settings">Настройки HDMI</string>
     <string name="lumen_hdr_dynamic_tone_mapping">Динамическое отображение HDR</string>
     <string name="lumen_headphones">Наушники</string>
     <string name="lumen_high">Высокая</string>
@@ -209,7 +207,6 @@
     <string name="lumen_projector_speaker">Динамик проектора</string>
     <string name="lumen_quick_settings">Быстрые настройки</string>
     <string name="lumen_real_time_keystone">Трапеция в реальном времени</string>
-    <string name="lumen_rear_ceiling">Сзади, потолок</string>
     <string name="lumen_rear_projection">Обратная проекция</string>
     <string name="lumen_recent_apps">Недавние приложения</string>
     <string name="lumen_red">Красный</string>

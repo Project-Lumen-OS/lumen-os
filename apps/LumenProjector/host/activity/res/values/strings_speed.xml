@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The game speed row (MenuRow.GAME_SPEED). -->
+<!-- The question before top speed (Mt9681Features.question). -->
 <resources>
-    <string name="row_game_speed">@string/lumen_game_speed</string>
-    <string name="speed_standard">@string/lumen_standard_3</string>
     <string name="speed_top">@string/lumen_top_speed</string>
     <string name="speed_switch">@string/lumen_switch</string>
     <string name="speed_top_confirm">@string/lumen_top_speed_turns_keystone_correction</string>

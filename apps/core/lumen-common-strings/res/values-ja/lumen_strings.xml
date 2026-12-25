@@ -103,7 +103,6 @@
     <string name="lumen_fit_to_the_screen">スクリーンに合わせる</string>
     <string name="lumen_flat">フラット</string>
     <string name="lumen_focus">フォーカス</string>
-    <string name="lumen_front_ceiling">フロント・天吊り</string>
     <string name="lumen_full">フル</string>
     <string name="lumen_game">ゲーム</string>
     <string name="lumen_game_hdmi">ゲーム（HDMI）</string>
@@ -125,7 +124,6 @@
     <string name="lumen_hdmi_input_options">HDMI 入力のオプション</string>
     <string name="lumen_hdmi_mode">HDMI モード</string>
     <string name="lumen_hdmi_only">HDMI のみ</string>
-    <string name="lumen_hdmi_settings">HDMI 設定</string>
     <string name="lumen_hdr_dynamic_tone_mapping">HDR ダイナミックトーンマッピング</string>
     <string name="lumen_headphones">ヘッドホン</string>
     <string name="lumen_high">強</string>
@@ -209,7 +207,6 @@
     <string name="lumen_projector_speaker">プロジェクターのスピーカー</string>
     <string name="lumen_quick_settings">クイック設定</string>
     <string name="lumen_real_time_keystone">リアルタイム台形補正</string>
-    <string name="lumen_rear_ceiling">リア・天吊り</string>
     <string name="lumen_rear_projection">リア投写</string>
     <string name="lumen_recent_apps">最近使用したアプリ</string>
     <string name="lumen_red">赤</string>

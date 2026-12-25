@@ -103,7 +103,6 @@
     <string name="lumen_fit_to_the_screen">对齐幕布</string>
     <string name="lumen_flat">平直</string>
     <string name="lumen_focus">对焦</string>
-    <string name="lumen_front_ceiling">正投吊装</string>
     <string name="lumen_full">完整</string>
     <string name="lumen_game">游戏</string>
     <string name="lumen_game_hdmi">游戏（HDMI）</string>
@@ -125,7 +124,6 @@
     <string name="lumen_hdmi_input_options">HDMI 输入选项</string>
     <string name="lumen_hdmi_mode">HDMI 模式</string>
     <string name="lumen_hdmi_only">仅限 HDMI</string>
-    <string name="lumen_hdmi_settings">HDMI 设置</string>
     <string name="lumen_hdr_dynamic_tone_mapping">HDR 动态亮度映射</string>
     <string name="lumen_headphones">耳机</string>
     <string name="lumen_high">高</string>
@@ -209,7 +207,6 @@
     <string name="lumen_projector_speaker">投影仪扬声器</string>
     <string name="lumen_quick_settings">快捷设置</string>
     <string name="lumen_real_time_keystone">实时梯形校正</string>
-    <string name="lumen_rear_ceiling">背投吊装</string>
     <string name="lumen_rear_projection">背投</string>
     <string name="lumen_recent_apps">最近使用的应用</string>
     <string name="lumen_red">红色</string>

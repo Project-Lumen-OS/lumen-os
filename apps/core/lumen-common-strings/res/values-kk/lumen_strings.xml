@@ -103,7 +103,6 @@
     <string name="lumen_fit_to_the_screen">Экранға сыйғызу</string>
     <string name="lumen_flat">Тегіс</string>
     <string name="lumen_focus">Фокус</string>
-    <string name="lumen_front_ceiling">Алдыңғы, төбе</string>
     <string name="lumen_full">Толық</string>
     <string name="lumen_game">Ойын</string>
     <string name="lumen_game_hdmi">Ойындар (HDMI)</string>
@@ -125,7 +124,6 @@
     <string name="lumen_hdmi_input_options">HDMI кірістерінің параметрлері</string>
     <string name="lumen_hdmi_mode">HDMI режимі</string>
     <string name="lumen_hdmi_only">Тек HDMI</string>
-    <string name="lumen_hdmi_settings">HDMI параметрлері</string>
     <string name="lumen_hdr_dynamic_tone_mapping">HDR динамикалық бейнелеу</string>
     <string name="lumen_headphones">Құлаққап</string>
     <string name="lumen_high">Жоғары</string>
@@ -209,7 +207,6 @@
     <string name="lumen_projector_speaker">Проектор динамигі</string>
     <string name="lumen_quick_settings">Жылдам параметрлер</string>
     <string name="lumen_real_time_keystone">Нақты уақыттағы трапеция</string>
-    <string name="lumen_rear_ceiling">Артқы, төбе</string>
     <string name="lumen_rear_projection">Артқы проекция</string>
     <string name="lumen_recent_apps">Соңғы қолданбалар</string>
     <string name="lumen_red">Қызыл</string>

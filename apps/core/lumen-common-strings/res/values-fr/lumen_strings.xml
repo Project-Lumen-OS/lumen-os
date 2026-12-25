@@ -103,7 +103,6 @@
     <string name="lumen_fit_to_the_screen">Ajuster à l\'écran</string>
     <string name="lumen_flat">Neutre</string>
     <string name="lumen_focus">Mise au point</string>
-    <string name="lumen_front_ceiling">Avant, plafond</string>
     <string name="lumen_full">Complète</string>
     <string name="lumen_game">Jeu</string>
     <string name="lumen_game_hdmi">Jeu (HDMI)</string>
@@ -125,7 +124,6 @@
     <string name="lumen_hdmi_input_options">Options des entrées HDMI</string>
     <string name="lumen_hdmi_mode">Mode HDMI</string>
     <string name="lumen_hdmi_only">HDMI seul</string>
-    <string name="lumen_hdmi_settings">Paramètres HDMI</string>
     <string name="lumen_hdr_dynamic_tone_mapping">Mappage dynamique des tons HDR</string>
     <string name="lumen_headphones">Casque</string>
     <string name="lumen_high">Élevé</string>
@@ -209,7 +207,6 @@
     <string name="lumen_projector_speaker">Haut-parleur du projecteur</string>
     <string name="lumen_quick_settings">Réglages rapides</string>
     <string name="lumen_real_time_keystone">Trapèze en temps réel</string>
-    <string name="lumen_rear_ceiling">Arrière, plafond</string>
     <string name="lumen_rear_projection">Rétroprojection</string>
     <string name="lumen_recent_apps">Applications récentes</string>
     <string name="lumen_red">Rouge</string>
