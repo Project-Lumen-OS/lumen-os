@@ -561,6 +561,23 @@ ru = "Z9X HB G0148 и Z9X Flagship G0118 с прошивкой XGIMI V6.17.12: �
 short = ["G0148 and G0118: colour accuracy and colour space.", "G0148 и G0118: точная цветопередача и цветовое пространство."]
 
 [[note]]
+id = "mirroring-page"
+day = "2026-12-26"
+for = "all"
+from = "screen-mirroring-page-1226.md"
+en = "Screen mirroring has its own page again: turn it on or off, change the name, the picture quality and the question before connecting. It opens from the tile of Lumen Home and from the quick menu."
+ru = "У повтора экрана снова есть своя страница: включение, имя, качество картинки и вопрос перед подключением. Она открывается с плитки Lumen Home и из быстрого меню."
+short = ["Screen mirroring has its own page.", "У повтора экрана есть своя страница."]
+
+[[note]]
+id = "one-question"
+day = "2026-12-26"
+for = "all"
+from = "question-card-1226.md"
+en = "Questions and short notices look the same in every Lumen app. Back always means No."
+ru = "Вопросы и короткие сообщения выглядят одинаково во всех приложениях Lumen. Кнопка «Назад» всегда значит «Нет»."
+
+[[note]]
 id = "one-font"
 day = "2026-12-26"
 for = "all"

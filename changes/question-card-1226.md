@@ -1,0 +1,5 @@
+- All models: every question looks the same and works the same. The card of Files is now the card of the installer of Lumen OS Live, of Lumen AirPlay (name, code, licences), of the voice key and of the question of a phone that wants to show its screen. BACK is No, a question about a loss starts on No, a wrong value keeps the card open. Before, these were windows of Android in its own colours.
+- The question of a phone over a picture has the order of every other question now: Decline, then Allow, with the focus on Allow as before.
+- Short notices of Lumen Home, Lumen Store, the remote buttons, the HDMI app and Lumen AirPlay are drawn as those of the menu. The end of a mirroring is such a notice too, at the bottom in the middle.
+- Files: a running copy keeps its card with Cancel when the light and the dark look change.
+- Checked by tests, not yet on a projector.
