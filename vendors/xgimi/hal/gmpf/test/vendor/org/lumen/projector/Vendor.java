@@ -17,14 +17,17 @@ final class Vendor {
     /** What the vendor does with one call. */
     enum Fate { ANSWERED, LOST, REFUSED }
 
-    /** Registered with the service manager. */
-    static volatile boolean up;
+    /** Registered with the service manager; {@link #second}: also IGmpf2 of the HIDL family, its calls named "g2 51()". */
+    static volatile boolean up, second;
     static volatile int bootAnim, systemUi;
     /** "4000 391(1)": the milliseconds since {@link #began}, the call as the family's stock names it, its arguments. */
     static final List<String> CALLS = Collections.synchronizedList(new ArrayList<>());
     static final List<Runnable> DEATHS = Collections.synchronizedList(new ArrayList<>());
-    /** Reads that do not answer 0. */
+    /** Reads that do not answer {@link #otherwise}. */
     static final Map<String, Integer> ANSWERS = Collections.synchronizedMap(new HashMap<>());
+    static volatile int otherwise;
+    /** Reads that answer a struct: its fields, 32 bits each. */
+    static final Map<String, int[]> STRUCTS = Collections.synchronizedMap(new HashMap<>());
     /** "195" to "196": what the call writes, that read answers from then on. */
     private static final Map<String, String> SHOWS = Collections.synchronizedMap(new HashMap<>());
     private static final Map<String, Fate> FATES = Collections.synchronizedMap(new HashMap<>());
@@ -35,10 +38,13 @@ final class Vendor {
 
     static void reset() {
         up = true;
+        second = false;
+        otherwise = 0;
         bootAnim = systemUi = 0;
         CALLS.clear();
         DEATHS.clear();
         ANSWERS.clear();
+        STRUCTS.clear();
         SHOWS.clear();
         FATES.clear();
         TIMES.clear();
@@ -60,12 +66,18 @@ final class Vendor {
         TIMES.put(call, 1);
     }
 
+    static int answer(String call) { return ANSWERS.getOrDefault(call, otherwise); }
+
     /** The vendor keeps what {@code write} brings, and {@code read} answers it. */
-    static void keeps(int write, int read) { SHOWS.put(String.valueOf(write), String.valueOf(read)); }
+    static void keeps(int write, int read) { keeps(String.valueOf(write), String.valueOf(read)); }
+
+    static void keeps(String write, String read) { SHOWS.put(write, read); }
+
+    static void keepsNothing() { SHOWS.clear(); }
 
     /** A write arrived with {@code value}. */
-    static void written(int code, int value) {
-        String read = SHOWS.get(String.valueOf(code));
+    static void written(String call, int value) {
+        String read = SHOWS.get(call);
         if (read != null) ANSWERS.put(read, value);
     }
 

@@ -1,0 +1,520 @@
+==== an app, Standard
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181()
+value boost: 'off'
+value eye: 'on'
+value eye.elder_color: 'medium'
+value focus.smart: 'on'
+value game.allm: 'signal'
+value game.speed: 'basic_hfr'
+value input: 'android'
+value keystone.curtain: 'on'
+value keystone.obstacle: 'on'
+value keystone.on_move: 'on'
+value keystone.on_power: 'on'
+value lamp: '6'
+value picture.color_temp: 'movie'
+value picture.memc: 'low'
+value picture.mode: 'standard'
+value picture.pq.brightness: '50'
+value picture.pq.contrast: '51'
+value picture.pq.saturation: '52'
+value picture.pq.sharpness: '53'
+value power.on_ac: 'on'
+value projection.mode: 'auto'
+value projection.rear: 'off'
+value settings.temperature: '41 °C'
+value sound.earc: 'on'
+value sound.mode: 'movie'
+hidden: []
+format: SDR
+signal: SDR
+tiles: input=null, game=null
+notes: game=null, sound.enhancement=null
+label of AI: null
+instead of a colour temperature: null
+equalizer disabled: false
+rows: [eye, keystone.ak_now, keystone.fit_now, keystone.manual, keystone.on_power, keystone.curtain, keystone.obstacle, keystone.restore, zoom, focus.af_now, focus.manual, focus.smart, lamp, boost, picture.mode, picture.pq, picture.color_temp, picture.memc, picture.pro, picture.reset, picture.reset_all, picture.custom_new, picture.custom_base, picture.custom_delete, picture.aspect, hdmi.range, hdmi.edid, sound.mode, sound.earc, sound.output, sound.format, input, bluetooth, network, mirroring, game.mode, game.speed, game.allm, projection.mode, projection.rear, settings.system, settings.cec, power.on_ac, keystone.on_move, settings.diagnostics, lamp.off, eye.elder_color, settings.temperature, picture.pq.brightness, picture.pq.contrast, picture.pq.saturation, picture.pq.sharpness]
+set eye=on: DONE | Display 61(1) READ
+set eye=off: DONE | Display 61(0) READ
+set keystone.ak_now: DONE | Display 77() READ System 37() System 33() ProjectorFocus 27()
+set keystone.fit_now: DONE | System 37() System 33() ProjectorFocus 36() ProjectorFocus 53(11)
+set keystone.on_power=on: DONE | GmFactory 45(1) READ
+set keystone.on_power=off: DONE | GmFactory 45(0) READ
+set keystone.curtain=on: DONE | ProjectorFocus 35(1) ProjectorFocus 33(1) READ
+set keystone.curtain=off: DONE | ProjectorFocus 35(0) READ
+set keystone.obstacle=on: DONE | ProjectorFocus 33(1) READ
+set keystone.obstacle=off: DONE | ProjectorFocus 33(0) ProjectorFocus 35(0) READ
+set keystone.restore: DONE | Display 77() MotionDetection 7() MotionDetection 15(2, 0) Display 77() Display 38(0) Display 84() Display 63(5, 10) MotionDetection 15(2, 1) READ
+set focus.af_now: DONE | ProjectorFocus 8(44)
+set focus.smart=on: DONE | ProjectorFocus 85(1) MotionDetection 4(1) READ
+set focus.smart=off: DONE | ProjectorFocus 85(0) MotionDetection 4(0) READ
+set lamp=1: DONE | Display 152() Display 174() Display 6(1) READ
+set lamp=10: DONE | Display 152() Display 174() Display 6(10) READ
+set boost=on: DONE | GmTv 34(0) Display 152() Display 174() Display 151(1) Display 152() GmTv 34(0) READ
+set boost=off: DONE | GmTv 34(0) Display 152() Display 174() Display 151(0) Display 152() GmTv 34(0) READ
+set picture.mode=ai: DONE | GmTv 34(0) GmTv 33(0, 10) GmTv 78() GmTv 34(0) GmTv 33(0, 16) READ
+set picture.mode=standard: DONE | GmTv 34(0) READ
+set picture.mode=sport: DONE | GmTv 34(0) GmTv 33(0, 9) GmTv 78() GmTv 34(0) READ
+set picture.mode=color_accuracy: DONE | GmTv 34(0) Display 152() GmTv 33(0, 29) GmTv 78() GmTv 34(0) READ
+set picture.mode=office: FAILED | READ
+set picture.mode=performance: DONE | GmTv 34(0) GmTv 33(0, 5) GmTv 78() GmTv 34(0) READ
+set picture.mode=custom_51: DONE | GmTv 34(0) GmTv 33(0, 51) GmTv 34(0) READ GmTv 198(51)
+set picture.mode=game: FAILED | READ
+set picture.color_temp=d65: FAILED | READ
+set picture.color_temp=color_temp_1: FAILED | READ
+set picture.color_temp=standard: DONE | Display 174() Display 4(0) Display 148() READ
+set picture.color_temp=movie: DONE | Display 174() Display 4(16) Display 148() READ
+set picture.memc=off: DONE | GmTv 31(0, 0) Display 148() READ
+set picture.memc=low: DONE | GmTv 31(0, 1) Display 148() READ
+set picture.memc=medium: DONE | GmTv 31(0, 2) Display 148() READ
+set picture.memc=high: DONE | GmTv 31(0, 3) Display 148() READ
+set picture.reset: DONE | GmTv 164(0, 0, 1) GmTv 164(0, 0, 2) READ
+set picture.reset_all: DONE | GmTv 164(0, -8, 0) READ
+set picture.custom_new: DONE | GmTv 195(-1) GmTv 33(0, 52) GmTv 34(0) READ GmTv 198(52)
+set picture.custom_base=standard: FAILED | GmTv 34(0) READ
+set picture.custom_base=sport: FAILED | GmTv 34(0) READ
+set picture.custom_delete: FAILED | GmTv 34(0) READ
+set picture.aspect=auto: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set picture.aspect=r4_3: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set picture.aspect=r16_9: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set picture.aspect=original: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set hdmi.range=auto: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set hdmi.range=full: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set hdmi.range=limited: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set hdmi.edid=compat: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set hdmi.edid=enhanced: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set sound.mode=ai: DONE | GmAudio 6(3) GmAudio 7() READ
+set sound.mode=movie: DONE | GmAudio 6(1) READ
+set sound.mode=music: DONE | GmAudio 6(2) READ
+set sound.mode=sports: DONE | GmAudio 6(12) READ
+set sound.mode=karaoke: DONE | GmAudio 6(4) READ
+set sound.earc=on: DONE | GmTv 65(1) READ
+set sound.earc=off: DONE | GmTv 65(0) READ
+set game.mode=off: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set game.mode=on: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set game.mode=auto: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set game.speed=basic: FAILED | READ
+set game.speed=basic_hfr: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set game.speed=top_speed: FAILED | READ
+set game.speed=top_speed_hfr: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set game.allm=signal: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set game.allm=device: REFUSED panel_game_hdmi_only | GmTv 4() READ
+set projection.mode=auto: DONE | Display 3() MotionDetection 9() READ
+set projection.mode=table: DONE | Display 3() MotionDetection 9() MotionDetection 8(0) READ
+set projection.mode=ceiling: DONE | Display 3() MotionDetection 9() MotionDetection 8(0) Display 2(1) System 140(0) READ
+set projection.rear=on: DONE | Display 3() Display 2(2) READ
+set projection.rear=off: DONE | Display 3() READ
+set power.on_ac=on: DONE | GmFactory 36(1) GmFactory 37() READ
+set power.on_ac=off: DONE | GmFactory 36(0) GmFactory 37() READ
+set keystone.on_move=on: DONE | MotionDetection 6(1) MotionDetection 7() READ
+set keystone.on_move=off: DONE | MotionDetection 6(0) MotionDetection 7() READ
+set lamp.off: FAILED | Display 168(0, 1) Display 28()
+set eye.elder_color=off: DONE | GmTv 34(0) GmTv 179() GmTv 180(0) GmTv 179() READ
+set eye.elder_color=low: DONE | GmTv 34(0) GmTv 179() GmTv 182(0) GmTv 179() GmTv 181() READ
+set eye.elder_color=medium: DONE | GmTv 34(0) GmTv 179() GmTv 182(1) GmTv 179() GmTv 181() READ
+set eye.elder_color=high: DONE | GmTv 34(0) GmTv 179() GmTv 182(2) GmTv 179() GmTv 181() READ
+set picture.pq.brightness=55: DONE | GmTv 7(0, 55) READ
+set picture.pq.contrast=55: DONE | GmTv 5(0, 55) READ
+set picture.pq.saturation=55: DONE | GmTv 9(0, 55) READ
+set picture.pq.sharpness=55: DONE | GmTv 11(0, 55) READ
+==== an app in HDR10 with the user's Boost and dynamic black
+value boost: 'on'
+format: HDR10
+signal: HDR10
+set lamp=1: DONE | Display 152() GmTv 34(0) Display 152() Display 174() Display 151(0) Display 152() GmTv 34(0) Display 174() Display 174() Display 6(1) Display 174() READ
+set lamp=10: DONE | Display 152() GmTv 34(0) Display 152() Display 174() Display 151(0) Display 152() GmTv 34(0) Display 174() Display 174() Display 6(10) Display 174() READ
+set boost=on: DONE | GmTv 34(0) Display 152() Display 174() Display 151(1) Display 152() GmTv 34(0) Display 174() READ
+set boost=off: DONE | GmTv 34(0) Display 152() Display 174() Display 151(0) Display 152() GmTv 34(0) Display 174() READ
+set picture.mode=color_accuracy: REFUSED boost_blocks_change | GmTv 34(0) Display 152() READ
+set picture.color_temp=standard: DONE | Display 174() Display 4(0) Display 174() Display 148() READ
+set picture.color_temp=movie: DONE | Display 174() Display 4(16) Display 174() Display 148() READ
+==== an app in Dolby Vision
+format: DOLBY_VISION
+signal: DOLBY
+set picture.mode=ai: DONE | GmTv 34(0) GmTv 33(0, 10) GmTv 78() GmTv 34(0) READ
+==== an app in 3D
+==== an app with the original frame rate
+==== the picture mode AI
+value picture.mode: 'ai'
+rule picture.pq closed: lumen_m_ps_ai (toast)
+rule picture.pq: lumen_m_ps_ai (toast)
+rule picture.color_temp closed: lumen_m_ps_ai (toast)
+rule picture.color_temp: lumen_m_ps_ai (toast)
+rule picture.color_temp=d65: lumen_m_ps_ai (toast)
+rule picture.color_temp=color_temp_1: lumen_m_ps_ai (toast)
+rule picture.color_temp=standard: lumen_m_ps_ai (toast)
+rule picture.color_temp=movie: lumen_m_ps_ai (toast)
+rule picture.memc closed: lumen_m_ps_ai (toast)
+rule picture.memc: lumen_m_ps_ai (toast)
+rule picture.memc=off: lumen_m_ps_ai (toast)
+rule picture.memc=low: lumen_m_ps_ai (toast)
+rule picture.memc=medium: lumen_m_ps_ai (toast)
+rule picture.memc=high: lumen_m_ps_ai (toast)
+rule picture.pro closed: lumen_m_ps_ai (toast)
+rule picture.pro: lumen_m_ps_ai (toast)
+rule picture.reset closed: lumen_m_ps_ai (toast)
+rule picture.reset: lumen_m_ps_ai (toast)
+rule picture.custom_base closed: lumen_m_ps_ai (toast)
+rule picture.custom_base: lumen_m_ps_ai (toast)
+rule picture.custom_base=standard: lumen_m_ps_ai (toast)
+rule picture.custom_base=sport: lumen_m_ps_ai (toast)
+rule picture.custom_delete closed: lumen_m_ps_ai (toast)
+rule picture.custom_delete: lumen_m_ps_ai (toast)
+rule picture.pq.brightness closed: lumen_m_ps_ai (toast)
+rule picture.pq.brightness: lumen_m_ps_ai (toast)
+rule picture.pq.brightness=55: lumen_m_ps_ai (toast)
+rule picture.pq.contrast closed: lumen_m_ps_ai (toast)
+rule picture.pq.contrast: lumen_m_ps_ai (toast)
+rule picture.pq.contrast=55: lumen_m_ps_ai (toast)
+rule picture.pq.saturation closed: lumen_m_ps_ai (toast)
+rule picture.pq.saturation: lumen_m_ps_ai (toast)
+rule picture.pq.saturation=55: lumen_m_ps_ai (toast)
+rule picture.pq.sharpness closed: lumen_m_ps_ai (toast)
+rule picture.pq.sharpness: lumen_m_ps_ai (toast)
+rule picture.pq.sharpness=55: lumen_m_ps_ai (toast)
+set picture.mode=ai: DONE | GmTv 34(0) READ
+set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
+==== the scene Film of AI
+value picture.mode: 'ai'
+set picture.mode=ai: DONE | GmTv 34(0) READ
+set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
+==== Performance
+value boost: 'on'
+value picture.mode: 'performance'
+rule picture.pq closed: lumen_m_ps_performance (toast)
+rule picture.pq: lumen_m_ps_performance (toast)
+rule picture.color_temp closed: lumen_m_ps_performance (toast)
+rule picture.color_temp: lumen_m_ps_performance (toast)
+rule picture.color_temp=d65: lumen_m_ps_performance (toast)
+rule picture.color_temp=color_temp_1: lumen_m_ps_performance (toast)
+rule picture.color_temp=standard: lumen_m_ps_performance (toast)
+rule picture.color_temp=movie: lumen_m_ps_performance (toast)
+rule picture.memc closed: lumen_m_ps_performance (toast)
+rule picture.memc: lumen_m_ps_performance (toast)
+rule picture.memc=off: lumen_m_ps_performance (toast)
+rule picture.memc=low: lumen_m_ps_performance (toast)
+rule picture.memc=medium: lumen_m_ps_performance (toast)
+rule picture.memc=high: lumen_m_ps_performance (toast)
+rule picture.pro closed: lumen_m_ps_performance (toast)
+rule picture.pro: lumen_m_ps_performance (toast)
+rule picture.reset closed: lumen_m_ps_performance (toast)
+rule picture.reset: lumen_m_ps_performance (toast)
+rule picture.custom_base closed: lumen_m_ps_performance (toast)
+rule picture.custom_base: lumen_m_ps_performance (toast)
+rule picture.custom_base=standard: lumen_m_ps_performance (toast)
+rule picture.custom_base=sport: lumen_m_ps_performance (toast)
+rule picture.custom_delete closed: lumen_m_ps_performance (toast)
+rule picture.custom_delete: lumen_m_ps_performance (toast)
+rule picture.pq.brightness closed: lumen_m_ps_performance (toast)
+rule picture.pq.brightness: lumen_m_ps_performance (toast)
+rule picture.pq.brightness=55: lumen_m_ps_performance (toast)
+rule picture.pq.contrast closed: lumen_m_ps_performance (toast)
+rule picture.pq.contrast: lumen_m_ps_performance (toast)
+rule picture.pq.contrast=55: lumen_m_ps_performance (toast)
+rule picture.pq.saturation closed: lumen_m_ps_performance (toast)
+rule picture.pq.saturation: lumen_m_ps_performance (toast)
+rule picture.pq.saturation=55: lumen_m_ps_performance (toast)
+rule picture.pq.sharpness closed: lumen_m_ps_performance (toast)
+rule picture.pq.sharpness: lumen_m_ps_performance (toast)
+rule picture.pq.sharpness=55: lumen_m_ps_performance (toast)
+set lamp=1: REFUSED | Display 152() GmTv 34(0) Display 152() READ
+set lamp=10: REFUSED | Display 152() GmTv 34(0) Display 152() READ
+set boost=off: REFUSED | GmTv 34(0) Display 152() READ
+set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
+set picture.mode=performance: DONE | GmTv 34(0) READ
+set eye.elder_color=off: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
+set eye.elder_color=low: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
+set eye.elder_color=medium: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
+set eye.elder_color=high: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
+value picture.color_temp: -
+==== Office
+value boost: 'on'
+value picture.mode: 'other'
+set lamp=1: REFUSED | Display 152() GmTv 34(0) Display 152() READ
+set lamp=10: REFUSED | Display 152() GmTv 34(0) Display 152() READ
+set boost=off: REFUSED | GmTv 34(0) Display 152() READ
+set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
+set eye.elder_color=off: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
+set eye.elder_color=low: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
+set eye.elder_color=medium: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
+set eye.elder_color=high: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
+value picture.color_temp: -
+==== a picture mode of the user
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() GmTv 198(51)
+value picture.custom_base: 'standard'
+value picture.mode: 'custom_51'
+set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
+set picture.mode=custom_51: DONE | GmTv 34(0) READ
+set picture.custom_base=standard: DONE | GmTv 34(0) GmTv 197(51, 1) GmTv 198(51) Display 148() READ
+set picture.custom_base=sport: DONE | GmTv 34(0) GmTv 197(51, 9) GmTv 198(51) Display 148() READ
+set picture.custom_delete: DONE | GmTv 34(0) GmTv 196(51) GmTv 34(0) READ
+==== HDMI, the game mode waits
+value game.mode: 'auto'
+value hdmi.edid: 'enhanced'
+value hdmi.range: 'auto'
+value input: 'hdmi1'
+value picture.aspect: 'auto'
+set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
+set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
+set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ
+set picture.aspect=original: DONE | GmTv 4() GmTv 35(4) READ
+set hdmi.range=auto: DONE | GmTv 4() GmTv 63(0) READ
+set hdmi.range=full: DONE | GmTv 4() GmTv 63(1) READ
+set hdmi.range=limited: DONE | GmTv 4() GmTv 63(2) READ
+set hdmi.edid=compat: DONE | GmTv 4() GmTv 40(0) READ
+set hdmi.edid=enhanced: DONE | GmTv 4() GmTv 40(1) READ
+set game.mode=off: DONE | GmTv 4() Display 147(0) Display 146(1) READ
+set game.mode=on: DONE | GmTv 4() Display 77() Display 76(1) Display 147(0) Display 146(0) READ
+set game.mode=auto: DONE | GmTv 4() Display 147(1) READ
+set game.speed=basic_hfr: DONE | GmTv 4() Display 76(1) READ
+set game.speed=top_speed_hfr: DONE | GmTv 4() Display 76(2) READ Display 38(0) Display 84()
+set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
+set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
+==== HDMI, the game mode Auto runs over the user's picture mode
+value game.mode: 'auto'
+value hdmi.edid: 'enhanced'
+value hdmi.range: 'auto'
+value input: 'hdmi1'
+value picture.aspect: 'auto'
+rule picture.mode closed: lumen_m_ps_game (toast)
+rule picture.mode: lumen_m_ps_game (toast)
+rule picture.mode=ai: lumen_m_ps_game (toast)
+rule picture.mode=standard: lumen_m_ps_game (toast)
+rule picture.mode=sport: lumen_m_ps_game (toast)
+rule picture.mode=color_accuracy: lumen_m_ps_game (toast)
+rule picture.mode=office: lumen_m_ps_game (toast)
+rule picture.mode=performance: lumen_m_ps_game (toast)
+rule picture.mode=custom_51: lumen_m_ps_game (toast)
+rule picture.mode=game: lumen_m_ps_game (toast)
+rule picture.memc closed: lumen_m_ps_game (toast)
+rule picture.memc: lumen_m_ps_game (toast)
+rule picture.memc=off: lumen_m_ps_game (toast)
+rule picture.memc=low: lumen_m_ps_game (toast)
+rule picture.memc=medium: lumen_m_ps_game (toast)
+rule picture.memc=high: lumen_m_ps_game (toast)
+set picture.mode=ai: REFUSED blocked_game | GmTv 34(0) GmTv 4() READ
+set picture.mode=sport: REFUSED blocked_game | GmTv 34(0) GmTv 4() READ
+set picture.mode=color_accuracy: REFUSED blocked_game | GmTv 34(0) GmTv 4() READ
+set picture.mode=performance: REFUSED blocked_game | GmTv 34(0) GmTv 4() READ
+set picture.mode=custom_51: REFUSED blocked_game | GmTv 34(0) GmTv 4() READ
+set picture.color_temp=standard: DONE | Display 174() Display 4(0) Display 148() GmTv 4() GmTv 78() READ
+set picture.color_temp=movie: DONE | Display 174() Display 4(16) Display 148() GmTv 4() GmTv 78() READ
+set picture.memc=off: DONE | GmTv 31(0, 0) Display 148() GmTv 4() GmTv 78() READ
+set picture.memc=low: DONE | GmTv 31(0, 1) Display 148() GmTv 4() GmTv 78() READ
+set picture.memc=medium: DONE | GmTv 31(0, 2) Display 148() GmTv 4() GmTv 78() READ
+set picture.memc=high: DONE | GmTv 31(0, 3) Display 148() GmTv 4() GmTv 78() READ
+set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
+set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
+set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ
+set picture.aspect=original: DONE | GmTv 4() GmTv 35(4) READ
+set hdmi.range=auto: DONE | GmTv 4() GmTv 63(0) READ
+set hdmi.range=full: DONE | GmTv 4() GmTv 63(1) READ
+set hdmi.range=limited: DONE | GmTv 4() GmTv 63(2) READ
+set hdmi.edid=compat: DONE | GmTv 4() GmTv 40(0) READ
+set hdmi.edid=enhanced: DONE | GmTv 4() GmTv 40(1) READ
+set game.mode=off: DONE | GmTv 4() Display 147(0) Display 146(1) READ
+set game.mode=on: DONE | GmTv 4() Display 77() Display 76(1) Display 147(0) Display 146(0) READ
+set game.mode=auto: DONE | GmTv 4() Display 147(1) READ
+set game.speed=basic_hfr: DONE | GmTv 4() Display 76(1) READ
+set game.speed=top_speed_hfr: DONE | GmTv 4() Display 76(2) READ Display 38(0) Display 84()
+set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
+set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
+==== HDMI, the game mode On runs at top speed with its own picture
+value game.mode: 'on'
+value game.speed: 'top_speed_hfr'
+value hdmi.edid: 'enhanced'
+value hdmi.range: 'auto'
+value input: 'hdmi1'
+value picture.aspect: 'auto'
+value picture.mode: 'game'
+rule picture.mode closed: lumen_m_ps_game (toast)
+rule picture.mode: lumen_m_ps_game (toast)
+rule picture.mode=ai: lumen_m_ps_game (toast)
+rule picture.mode=standard: lumen_m_ps_game (toast)
+rule picture.mode=sport: lumen_m_ps_game (toast)
+rule picture.mode=color_accuracy: lumen_m_ps_game (toast)
+rule picture.mode=office: lumen_m_ps_game (toast)
+rule picture.mode=performance: lumen_m_ps_game (toast)
+rule picture.mode=custom_51: lumen_m_ps_game (toast)
+rule picture.mode=game: lumen_m_ps_game (toast)
+rule picture.memc closed: lumen_m_ps_game (toast)
+rule picture.memc: lumen_m_ps_game (toast)
+rule picture.memc=off: lumen_m_ps_game (toast)
+rule picture.memc=low: lumen_m_ps_game (toast)
+rule picture.memc=medium: lumen_m_ps_game (toast)
+rule picture.memc=high: lumen_m_ps_game (toast)
+set keystone.ak_now: REFUSED panel_kst_game_mode | Display 77() Display 148() READ
+set keystone.restore: REFUSED panel_kst_game_mode | Display 77() READ
+set picture.mode=ai: REFUSED blocked_game | GmTv 34(0) READ
+set picture.mode=standard: REFUSED blocked_game | GmTv 34(0) READ
+set picture.mode=sport: REFUSED blocked_game | GmTv 34(0) READ
+set picture.mode=color_accuracy: REFUSED blocked_game | GmTv 34(0) READ
+set picture.mode=performance: REFUSED blocked_game | GmTv 34(0) READ
+set picture.mode=custom_51: REFUSED blocked_game | GmTv 34(0) READ
+set picture.color_temp=standard: DONE | Display 174() Display 4(0) Display 148() GmTv 4() GmTv 78() READ
+set picture.color_temp=movie: DONE | Display 174() Display 4(16) Display 148() GmTv 4() GmTv 78() READ
+set picture.memc=off: DONE | GmTv 31(0, 0) Display 148() GmTv 4() GmTv 78() READ
+set picture.memc=low: DONE | GmTv 31(0, 1) Display 148() GmTv 4() GmTv 78() READ
+set picture.memc=medium: DONE | GmTv 31(0, 2) Display 148() GmTv 4() GmTv 78() READ
+set picture.memc=high: DONE | GmTv 31(0, 3) Display 148() GmTv 4() GmTv 78() READ
+set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
+set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
+set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ
+set picture.aspect=original: DONE | GmTv 4() GmTv 35(4) READ
+set hdmi.range=auto: DONE | GmTv 4() GmTv 63(0) READ
+set hdmi.range=full: DONE | GmTv 4() GmTv 63(1) READ
+set hdmi.range=limited: DONE | GmTv 4() GmTv 63(2) READ
+set hdmi.edid=compat: DONE | GmTv 4() GmTv 40(0) READ
+set hdmi.edid=enhanced: DONE | GmTv 4() GmTv 40(1) READ
+set game.mode=off: DONE | GmTv 4() Display 147(0) Display 146(1) READ
+set game.mode=on: DONE | GmTv 4() Display 77() Display 76(2) Display 147(0) Display 146(0) READ
+set game.mode=auto: DONE | GmTv 4() Display 147(1) READ
+set game.speed=basic_hfr: DONE | GmTv 4() Display 76(1) READ
+set game.speed=top_speed_hfr: DONE | GmTv 4() Display 76(2) READ Display 38(0) Display 84()
+set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
+set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
+==== HDMI at 120 Hz, the game mode Off, no HFR speed
+value game.mode: 'off'
+value hdmi.edid: 'enhanced'
+value hdmi.range: 'auto'
+value input: 'hdmi1'
+value picture.aspect: 'auto'
+set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
+set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
+set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ
+set picture.aspect=original: DONE | GmTv 4() GmTv 35(4) READ
+set hdmi.range=auto: DONE | GmTv 4() GmTv 63(0) READ
+set hdmi.range=full: DONE | GmTv 4() GmTv 63(1) READ
+set hdmi.range=limited: DONE | GmTv 4() GmTv 63(2) READ
+set hdmi.edid=compat: DONE | GmTv 4() GmTv 40(0) READ
+set hdmi.edid=enhanced: DONE | GmTv 4() GmTv 40(1) READ
+set game.mode=off: DONE | GmTv 4() Display 147(0) Display 146(1) READ
+set game.mode=on: DONE | GmTv 4() Display 77() Display 76(0) Display 147(0) Display 146(0) READ
+set game.mode=auto: DONE | GmTv 4() Display 147(1) READ
+set game.speed=basic_hfr: DONE | GmTv 4() Display 76(1) READ
+set game.speed=top_speed_hfr: DONE | GmTv 4() Display 76(2) READ Display 38(0) Display 84()
+set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
+set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
+==== HDMI, answers that no list has
+value game.mode: 'off'
+value game.speed: 'top_speed_hfr'
+value input: 'hdmi1'
+value picture.mode: 'other'
+format: HDR
+signal: HDR
+set keystone.ak_now: DONE | Display 77() Display 148() READ System 37() System 33() ProjectorFocus 27()
+set keystone.restore: REFUSED panel_kst_game_mode | Display 77() READ
+set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
+set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
+set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
+set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ
+set picture.aspect=original: DONE | GmTv 4() GmTv 35(4) READ
+set hdmi.range=auto: DONE | GmTv 4() GmTv 63(0) READ
+set hdmi.range=full: DONE | GmTv 4() GmTv 63(1) READ
+set hdmi.range=limited: DONE | GmTv 4() GmTv 63(2) READ
+set hdmi.edid=compat: DONE | GmTv 4() GmTv 40(0) READ
+set hdmi.edid=enhanced: DONE | GmTv 4() GmTv 40(1) READ
+set game.mode=off: DONE | GmTv 4() Display 147(0) Display 146(1) READ
+set game.mode=on: DONE | GmTv 4() Display 77() Display 76(3) Display 147(0) Display 146(0) READ
+set game.mode=auto: DONE | GmTv 4() Display 147(1) READ
+set game.speed=basic_hfr: DONE | GmTv 4() Display 76(1) READ
+set game.speed=top_speed_hfr: DONE | GmTv 4() Display 76(2) READ Display 38(0) Display 84()
+set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
+set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
+value picture.color_temp: -
+value picture.memc: -
+value sound.mode: -
+==== HDMI, the vendor says no
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179()
+value eye: 'off'
+value eye.elder_color: 'off'
+value focus.smart: 'off'
+value game.allm: 'device'
+value hdmi.edid: 'enhanced'
+value hdmi.range: 'auto'
+value input: 'hdmi1'
+value keystone.curtain: 'off'
+value keystone.obstacle: 'off'
+value keystone.on_move: 'off'
+value keystone.on_power: 'off'
+value picture.aspect: 'auto'
+value power.on_ac: 'off'
+value projection.mode: 'table'
+value sound.earc: 'off'
+set eye=on: FAILED | Display 61(1) READ
+set eye=off: FAILED | Display 61(0) READ
+set keystone.fit_now: DONE | System 37() System 33() ProjectorFocus 36()
+set keystone.restore: DONE | Display 77() MotionDetection 7() Display 77() Display 38(0) Display 84() Display 63(5, 10) READ
+set boost=on: FAILED | GmTv 34(0) Display 152() Display 174() Display 151(1) Display 152() GmTv 34(0) READ
+set picture.mode=ai: FAILED | GmTv 34(0) GmTv 33(0, 10) READ
+set picture.mode=sport: FAILED | GmTv 34(0) GmTv 33(0, 9) READ
+set picture.mode=color_accuracy: FAILED | GmTv 34(0) Display 152() GmTv 33(0, 29) READ
+set picture.mode=performance: FAILED | GmTv 34(0) GmTv 33(0, 5) READ
+set picture.mode=custom_51: FAILED | GmTv 34(0) GmTv 33(0, 51) GmTv 34(0) READ
+set picture.memc=off: FAILED | GmTv 31(0, 0) READ
+set picture.memc=low: FAILED | GmTv 31(0, 1) READ
+set picture.memc=medium: FAILED | GmTv 31(0, 2) READ
+set picture.memc=high: FAILED | GmTv 31(0, 3) READ
+set picture.reset: FAILED | GmTv 164(0, 0, 1) READ
+set picture.reset_all: FAILED | GmTv 164(0, -8, 0) READ
+set picture.custom_new: FAILED | GmTv 195(-1) GmTv 33(0, 52) GmTv 34(0) READ
+set picture.aspect=auto: FAILED | GmTv 4() GmTv 35(2) READ
+set picture.aspect=r4_3: FAILED | GmTv 4() GmTv 35(0) READ
+set picture.aspect=r16_9: FAILED | GmTv 4() GmTv 35(1) READ
+set picture.aspect=original: FAILED | GmTv 4() GmTv 35(4) READ
+set hdmi.range=auto: FAILED | GmTv 4() GmTv 63(0) READ
+set hdmi.range=full: FAILED | GmTv 4() GmTv 63(1) READ
+set hdmi.range=limited: FAILED | GmTv 4() GmTv 63(2) READ
+set hdmi.edid=compat: FAILED | GmTv 4() GmTv 40(0) READ
+set hdmi.edid=enhanced: FAILED | GmTv 4() GmTv 40(1) READ
+set sound.earc=on: FAILED | GmTv 65(1) READ
+set sound.earc=off: FAILED | GmTv 65(0) READ
+set game.mode=off: FAILED | GmTv 4() Display 147(0) Display 146(1) READ
+set game.mode=on: FAILED | GmTv 4() Display 77() Display 76(1) Display 147(0) Display 146(0) READ
+set game.mode=auto: FAILED | GmTv 4() Display 147(1) READ
+set game.speed=basic_hfr: DONE | GmTv 4() Display 76(1) Display 77() READ
+set game.speed=top_speed_hfr: FAILED | GmTv 4() Display 76(2) Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() Display 77() READ
+set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
+set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
+set projection.mode=auto: DONE | Display 3() MotionDetection 9() MotionDetection 8(1) READ
+set projection.mode=table: DONE | Display 3() MotionDetection 9() READ
+set power.on_ac=on: FAILED | GmFactory 36(1) GmFactory 37() READ
+set keystone.on_move=on: FAILED | MotionDetection 6(1) MotionDetection 7() READ
+set lamp.off: DONE | Display 168(0, 1) Display 27(0) Display 28()
+set eye.elder_color=off: DONE | GmTv 34(0) GmTv 179() GmTv 179() READ
+set eye.elder_color=low: FAILED | GmTv 34(0) GmTv 179() GmTv 180(1) GmTv 182(0) GmTv 179() READ
+set eye.elder_color=medium: FAILED | GmTv 34(0) GmTv 179() GmTv 180(1) GmTv 182(1) GmTv 179() READ
+set eye.elder_color=high: FAILED | GmTv 34(0) GmTv 179() GmTv 180(1) GmTv 182(2) GmTv 179() READ
+set picture.pq.brightness=55: FAILED | GmTv 7(0, 55) READ
+set picture.pq.contrast=55: FAILED | GmTv 5(0, 55) READ
+set picture.pq.saturation=55: FAILED | GmTv 9(0, 55) READ
+set picture.pq.sharpness=55: FAILED | GmTv 11(0, 55) READ
+==== the vendor is away
+a read: 
+format: null
+signal: null
+value boost: -
+value eye: -
+value eye.elder_color: -
+value focus.smart: -
+value game.allm: -
+value game.speed: -
+value input: -
+value keystone.curtain: -
+value keystone.obstacle: -
+value keystone.on_move: -
+value keystone.on_power: -
+value lamp: -
+value picture.color_temp: -
+value picture.memc: -
+value picture.mode: -
+value picture.pq.brightness: -
+value picture.pq.contrast: -
+value picture.pq.saturation: -
+value picture.pq.sharpness: -
+value power.on_ac: -
+value projection.mode: -
+value projection.rear: -
+value settings.temperature: -
+value sound.earc: -
+value sound.mode: -

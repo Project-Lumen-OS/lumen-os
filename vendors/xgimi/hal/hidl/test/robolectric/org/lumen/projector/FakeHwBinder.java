@@ -18,6 +18,8 @@ import org.robolectric.shadow.api.Shadow;
 public class FakeHwBinder {
     private static final int GET_SYSTEM_UI_STATE = 390, SET_SYSTEM_UI_STATE = 391, GET_BOOT_ANIM_STATE = 394, SET_BOOT_ANIM_STATE = 395;
     private static final int GO_TO_BOOT_COMPLETED = 237, CONNECT_FOCUS_MANAGER = 298;
+    /** getHdmiInfo answers its struct alone, the others a yes before it. */
+    private static final String GET_HDMI_INFO = "662";
 
     /** The callback that the app registered. */
     static volatile HwBinder callback;
@@ -27,7 +29,8 @@ public class FakeHwBinder {
     @Implementation protected void __constructor__() {}
 
     @Implementation protected static IHwBinder getService(String descriptor, String name, boolean retry) {
-        if (Vendor.up && "xgimi.hardware.gmpf@1.0::IGmpf".equals(descriptor)) return new Service();
+        if (Vendor.up && "xgimi.hardware.gmpf@1.0::IGmpf".equals(descriptor)) return new Service("");
+        if (Vendor.up && Vendor.second && "xgimi.hardware.gmpf@1.0::IGmpf2".equals(descriptor)) return new Service("g2 ");
         throw new NoSuchElementException(descriptor);
     }
 
@@ -44,12 +47,20 @@ public class FakeHwBinder {
     }
 
     private static final class Service implements IHwBinder {
+        private final String prefix;
+
+        Service(String prefix) { this.prefix = prefix; }
+
         @Override public void transact(int code, HwParcel request, HwParcel reply, int flags) throws RemoteException {
             FakeHwParcel q = Shadow.extract(request), r = Shadow.extract(reply);
-            Vendor.Fate f = Vendor.asked(code + "(" + q.arguments() + ")");
+            Vendor.Fate f = Vendor.asked(prefix + code + "(" + q.arguments() + ")");
             if (f == Vendor.Fate.LOST) throw new RemoteException("lost");
             r.refused = f == Vendor.Fate.REFUSED;
-            if (q.first() != null && !r.refused) Vendor.written(code, q.first());
+            if (q.last() != null && !r.refused) Vendor.written(prefix + code, q.last());
+            if (!prefix.isEmpty()) {
+                answer(prefix + code, r);
+                return;
+            }
             switch (code) {
                 case SET_SYSTEM_UI_STATE: Vendor.systemUi = q.readInt32(); break;
                 case SET_BOOT_ANIM_STATE: Vendor.bootAnim = q.readInt32(); break;
@@ -57,8 +68,14 @@ public class FakeHwBinder {
                 case GET_BOOT_ANIM_STATE: r.writeInt32(Vendor.bootAnim); break;
                 case GO_TO_BOOT_COMPLETED: r.writeInt32(1); break;
                 case CONNECT_FOCUS_MANAGER: q.readInt32(); callback = (HwBinder) q.readStrongBinder(); break;
-                default: r.writeInt32(Vendor.ANSWERS.getOrDefault(String.valueOf(code), 0));
+                default: answer(String.valueOf(code), r);
             }
+        }
+
+        private static void answer(String call, FakeHwParcel r) {
+            int[] fields = Vendor.STRUCTS.get(call);
+            if (fields == null || !call.equals(GET_HDMI_INFO)) r.writeInt32(Vendor.answer(call));
+            if (fields != null) r.writeStruct(fields);
         }
 
         @Override public IHwInterface queryLocalInterface(String descriptor) { return null; }

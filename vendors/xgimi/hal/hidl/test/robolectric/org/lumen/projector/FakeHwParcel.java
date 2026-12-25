@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector;
 
+import android.os.HwBlob;
 import android.os.HwParcel;
 import android.os.IHwBinder;
 import android.os.Process;
@@ -12,6 +13,7 @@ import java.util.List;
 
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
+import org.robolectric.shadow.api.Shadow;
 
 /** A HIDL parcel in a test: its values in their order, a number is read back in every width. */
 @Implements(value = HwParcel.class, isInAndroidSdk = false)
@@ -27,8 +29,8 @@ public class FakeHwParcel {
         return String.join(", ", out);
     }
 
-    /** The first value when it is a number, else null. */
-    Integer first() { return values.peek() instanceof Number ? ((Number) values.peek()).intValue() : null; }
+    /** The last value when it is a number, else null: what a write brings, after the window that it is for. */
+    Integer last() { return values.peekLast() instanceof Number ? ((Number) values.peekLast()).intValue() : null; }
 
     private int number() { return ((Number) values.remove()).intValue(); }
 
@@ -61,6 +63,19 @@ public class FakeHwParcel {
     @Implementation protected void writeString(String v) { values.add(v); }
 
     @Implementation protected void writeStrongBinder(IHwBinder v) { values.add(v); }
+
+    /** A struct of the vendor, for {@link #readBuffer}. */
+    void writeStruct(int[] fields) { values.add(fields); }
+
+    @Implementation protected void writeBuffer(HwBlob blob) { values.add("buffer"); }
+
+    /** With {@link FakeHwBlob}: the struct of the answer, else nothing but zeros. */
+    @Implementation protected HwBlob readBuffer(long size) {
+        HwBlob b = new HwBlob((int) size);
+        Object v = values.poll();
+        if (v instanceof int[]) Shadow.<FakeHwBlob>extract(b).fill((int[]) v);
+        return b;
+    }
 
     @Implementation protected boolean readBool() { return number() != 0; }
 

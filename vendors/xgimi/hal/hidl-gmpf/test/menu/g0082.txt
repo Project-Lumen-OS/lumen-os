@@ -1,0 +1,776 @@
+==== an app, Standard
+a read: 696() 620() 666(0) 177() 175() 668(0) 692(0) 694(0) 690(0) 688(0) 192() 193() 647() 664() 62() 43() 26() 151() 289() 291() 553() 544() 438() 586() 173() 579() 41() 632() 634() 661() 157() 662() g2 51() g2 287(0) g2 321() g2 283(0) g2 311() g2 90() g2 55()
+value boost: 'off'
+value eye: 'on'
+value focus.smart: 'on'
+value game.allm: 'signal'
+value game.mode: ''
+value game.speed: 'basic_hfr'
+value keystone.curtain: 'on'
+value keystone.obstacle: 'on'
+value keystone.on_move: 'on'
+value keystone.on_power: 'on'
+value keystone.realtime: 'on'
+value lamp: '6'
+value picture.3d: 'off'
+value picture.ai_contrast: 'on'
+value picture.color_temp: 'd65'
+value picture.dble_off_3d: 'off'
+value picture.memc: 'low'
+value picture.mode: 'standard'
+value picture.native_fps_off_3d: 'off'
+value picture.pq.brightness: '50'
+value picture.pq.contrast: '51'
+value picture.pq.saturation: '52'
+value picture.pq.sharpness: '53'
+value picture.super_res: 'on'
+value picture.ultra120: 'off'
+value power.on_ac: 'on'
+value projection.mode: 'auto'
+value projection.rear: 'off'
+value settings.temperature: '41 °C'
+value sound.earc: 'on'
+value sound.enhancement: 'harman'
+value sound.eq: 'eq_preset_flat'
+value sound.leveling: 'on'
+value sound.mode: 'movie'
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect]
+format: SDR
+signal: SDR
+tiles: input=panel_src_android  ·  SDR, game=panel_tile_hdmi_only
+notes: game=panel_game_hdmi_only, sound.enhancement=null
+label of AI: sound_ai_sub
+instead of a colour temperature: null
+equalizer disabled: false
+rows: [eye, keystone.ak_now, keystone.fit_now, keystone.manual, keystone.rotation, keystone.realtime, keystone.on_power, keystone.curtain, keystone.obstacle, keystone.restore, zoom, focus.af_now, focus.manual, focus.smart, lamp, boost, picture.mode, picture.pq, picture.color_temp, picture.memc, picture.ai_contrast, picture.super_res, picture.ultra120, picture.pro, picture.reset, picture.reset_all, picture.3d, picture.dble_off_3d, picture.native_fps_off_3d, picture.aspect, hdmi.range, hdmi.edid, sound.enhancement, sound.mode, sound.eq, sound.leveling, sound.earc, sound.output, sound.format, input, bluetooth, network, mirroring, game.mode, game.speed, game.allm, projection.mode, projection.rear, settings.system, settings.cec, power.on_ac, keystone.on_move, settings.ui_resolution, settings.diagnostics, lamp.off, settings.temperature, picture.pq.brightness, picture.pq.contrast, picture.pq.saturation, picture.pq.sharpness]
+rule page game: row: panel_game_hdmi_only
+rule eye:  asks panel_eye/panel_eye_off_msg/panel_turn_off
+rule eye=on:  asks panel_eye/panel_eye_on_msg/panel_turn_on
+rule eye=off:  asks panel_eye/panel_eye_off_msg/panel_turn_off
+rule picture.mode=performance:  asks panel_pm_performance/panel_pm_performance_msg/panel_switch
+rule picture.ultra120=on:  asks panel_ultra120/panel_ultra120_msg/panel_switch
+rule picture.reset:  asks panel_picture_reset/panel_picture_reset_msg/panel_reset
+rule picture.reset_all:  asks picture_reset_all/picture_reset_all_msg/panel_reset
+rule game.speed: row: panel_game_hdmi_only
+rule game.speed=basic: row: panel_game_hdmi_only
+rule game.speed=basic_hfr: row: panel_game_hdmi_only
+rule game.speed=top_speed: row: panel_game_hdmi_only
+rule game.speed=top_speed_hfr: row: panel_game_hdmi_only
+set eye=on: DONE | 152(1) READ
+set eye=off: DONE | 152(0) READ
+set keystone.ak_now: DONE | 390() 394() 647() 696() 666(0) 192() 193() 326()
+set keystone.fit_now: DONE | 390() 394() 289() 272(11)
+set keystone.realtime=on: DONE | 585(1) READ
+set keystone.realtime=off: DONE | 585(0) READ
+set keystone.on_power=on: DONE | 552(1) READ
+set keystone.on_power=off: DONE | 552(0) READ
+set keystone.curtain=on: DONE | 290(1) 292(1) READ
+set keystone.curtain=off: DONE | 290(0) READ
+set keystone.obstacle=on: DONE | 292(1) READ
+set keystone.obstacle=off: DONE | 292(0) 290(0) READ
+set keystone.restore: DONE note kst_restore_done | 586() 573(2, 0) 207(0) 130() 181(50) 153(5, 10) g2 46(3) 186(0) 150(buffer) 185(buffer) 158(0) 573(2, 1) READ
+set focus.af_now: DONE | 307(44)
+set focus.smart=on: DONE | g2 91(1) 587(1) READ
+set focus.smart=off: DONE | g2 91(0) 587(0) READ
+set lamp=1: DONE | 176(1) READ
+set lamp=10: DONE | 176(10) READ
+set boost=on: DONE | 192() 193() g2 52(1) READ
+set boost=off: DONE | g2 52(0) READ
+set picture.mode=ai: DONE | 667(0, 10) 620() 666(0) 667(0, 16) READ
+set picture.mode=standard: DONE | 667(0, 1) 620() 666(0) READ
+set picture.mode=sport: DONE | 667(0, 9) 620() 666(0) READ
+set picture.mode=color_accuracy: DONE | 667(0, 29) 620() 666(0) READ
+set picture.mode=office: DONE | 667(0, 25) 620() 666(0) READ
+set picture.mode=performance: DONE | 667(0, 5) 620() 666(0) READ
+set picture.mode=custom_51: FAILED | 
+set picture.mode=game: FAILED | 
+set picture.color_temp=d65: DONE | 174(16) READ
+set picture.color_temp=color_temp_1: DONE | 174(17) READ
+set picture.color_temp=standard: FAILED | 
+set picture.color_temp=movie: FAILED | 
+set picture.memc=off: DONE | 669(0, 0) READ
+set picture.memc=low: DONE | 669(0, 1) READ
+set picture.memc=medium: DONE | 669(0, 2) READ
+set picture.memc=high: DONE | 669(0, 3) READ
+set picture.ai_contrast=on: DONE | g2 288(0, 1) READ
+set picture.ai_contrast=off: DONE | g2 288(0, 0) READ
+set picture.super_res=on: DONE | g2 322(1) READ
+set picture.super_res=off: DONE | g2 322(0) READ
+set picture.ultra120=on: DONE | 192() 193() 696() 161(4) 157() READ
+set picture.ultra120=off: DONE | 161(6) 157() READ
+set picture.reset: DONE | g2 278(0, 0, 1) READ
+set picture.reset_all: DONE | g2 278(0, -8, 0) READ
+set picture.3d=off: DONE | 190(1) READ
+set picture.3d=sbs: DONE | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() 190(2) READ
+set picture.dble_off_3d=on: DONE | 192() 193() READ
+set picture.dble_off_3d=off: DONE | READ
+set picture.native_fps_off_3d=on: DONE | READ
+set picture.native_fps_off_3d=off: DONE | READ
+set picture.aspect=auto: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set picture.aspect=r4_3: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set picture.aspect=r16_9: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set picture.aspect=original: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set hdmi.range=auto: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set hdmi.range=full: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set hdmi.range=limited: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set hdmi.edid=compat: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set hdmi.edid=enhanced: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set sound.enhancement=harman: DONE note row: 'panel_harman' | 41() 42(0) 44(0) 27(2) 62() 43() 26() 62() 26() 43() READ
+set sound.enhancement=dts_vx: DONE note row: sound_not_confirmed | 41() 42(0) 44(0) 27(5) 62() 43() 26() 62() 26() 43() READ
+set sound.mode=ai: DONE note 'panel_sound_mode: sound_ai_sub' | 61(3) 62() 43() 26() 62() READ
+set sound.mode=movie: DONE note 'panel_sound_mode: panel_sound_movie' | 61(1) 43() 26() 62() READ
+set sound.mode=music: DONE note 'panel_sound_mode: panel_sound_music' | 61(2) 43() 26() 62() READ
+set sound.mode=sports: DONE note 'panel_sound_mode: panel_sound_sports' | 61(12) 43() 26() 62() READ
+set sound.mode=karaoke: DONE note 'panel_sound_mode: panel_sound_karaoke' | 61(4) 43() 26() 62() READ
+set sound.leveling=on: DONE | 42(1) 43() 26() 62() READ
+set sound.leveling=off: DONE | 42(0) 43() 26() 62() READ
+set sound.earc=on: DONE | 633(1) READ
+set sound.earc=off: DONE | 633(0) READ
+set game.mode=off: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set game.mode=on: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 620() 192() 193() 696() READ
+set game.mode=auto: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 620() 192() 193() 696() READ
+set game.speed=basic: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set game.speed=basic_hfr: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set game.speed=top_speed: ASK asks panel_speed_top/game_top_speed_confirm/panel_switch | 186(0)
+set game.speed=top_speed after yes: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set game.speed=top_speed_hfr: ASK asks panel_speed_top/game_top_speed_confirm/panel_switch | 186(0)
+set game.speed=top_speed_hfr after yes: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set game.allm=signal: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set game.allm=device: REFUSED panel_game_hdmi_only note panel_game_hdmi_only | 696() READ
+set projection.mode=auto: DONE | 173() 579() READ
+set projection.mode=table: DONE | 173() 579() 580(0) READ
+set projection.mode=ceiling: ASK asks panel_projection_mode/panel_proj_confirm_ceiling/panel_switch | 173() 579() READ
+set projection.mode=ceiling after yes: DONE | 173() 579() 580(0) 172(1) g2 201(0) READ
+set projection.rear=on: ASK asks panel_projection_mode/panel_proj_confirm_flip/panel_switch | 173() READ
+set projection.rear=on after yes: DONE | 173() 580(0) 172(2) READ
+set projection.rear=off: DONE | 173() READ
+set power.on_ac=on: DONE | 543(1) 544() READ
+set power.on_ac=off: DONE | 543(0) 544() READ
+set keystone.on_move=on: DONE | 585(1) READ
+set keystone.on_move=off: DONE | 585(0) READ
+set lamp.off: FAILED | g2 35(0, 1) 196()
+set picture.pq.brightness=55: DONE | 693(0, 55) READ
+set picture.pq.contrast=55: DONE | 695(0, 55) READ
+set picture.pq.saturation=55: DONE | 691(0, 55) READ
+set picture.pq.sharpness=55: DONE | 689(0, 55) READ
+==== an app in HDR10 with the user's Boost and dynamic black
+value boost: 'on'
+format: HDR10
+signal: HDR10
+tiles: input=panel_src_android  ·  HDR10, game=panel_tile_hdmi_only
+set picture.3d=sbs: REFUSED rules_not_hdr note @panel_3d: rules_not_hdr | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() READ
+==== an app in Dolby Vision
+format: DOLBY_VISION
+signal: DOLBY
+tiles: input=panel_src_android  ·  HDR, game=panel_tile_hdmi_only
+rule page game: row: rules_dv_active
+rule picture.mode: row: rules_dv_active
+rule picture.mode=ai: row: rules_dv_active
+rule picture.mode=standard: row: rules_dv_active
+rule picture.mode=sport: row: rules_dv_active
+rule picture.mode=color_accuracy: row: rules_dv_active
+rule picture.mode=office: row: rules_dv_active
+rule picture.mode=performance: row: rules_dv_active asks panel_pm_performance/panel_pm_performance_msg/panel_switch
+rule picture.mode=custom_51: row: rules_dv_active
+rule picture.mode=game: row: rules_dv_active
+rule game.speed: row: rules_dv_active
+rule game.speed=basic: row: rules_dv_active
+rule game.speed=basic_hfr: row: rules_dv_active
+rule game.speed=top_speed: row: rules_dv_active
+rule game.speed=top_speed_hfr: row: rules_dv_active
+set picture.mode=ai: DONE | 667(0, 10) 620() 666(0) READ
+set picture.3d=sbs: REFUSED rules_not_hdr note @panel_3d: rules_not_hdr | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() READ
+set game.mode=on: REFUSED game_blocked_dv note @panel_game_mode: game_blocked_dv | 620() READ
+set game.mode=auto: REFUSED game_blocked_dv note @panel_game_mode: game_blocked_dv | 620() READ
+==== an app in 3D
+value picture.3d: 'sbs'
+rule page game: row: panel_boost_3d
+rule keystone.rotation: row: panel_ultra120_3d
+rule keystone.realtime: row: panel_ultra120_3d
+rule keystone.realtime=on: row: panel_ultra120_3d
+rule keystone.realtime=off: row: panel_ultra120_3d
+rule lamp: @panel_lamp: panel_boost_3d
+rule lamp=1: @panel_lamp: panel_boost_3d
+rule lamp=10: @panel_lamp: panel_boost_3d
+rule boost: @panel_lamp: panel_boost_3d
+rule boost=on: @panel_lamp: panel_boost_3d
+rule boost=off: @panel_lamp: panel_boost_3d
+rule picture.mode: row: panel_boost_3d
+rule picture.mode=ai: row: panel_boost_3d
+rule picture.mode=standard: row: panel_boost_3d
+rule picture.mode=sport: row: panel_boost_3d
+rule picture.mode=color_accuracy: row: panel_boost_3d
+rule picture.mode=office: row: panel_boost_3d
+rule picture.mode=performance: row: panel_boost_3d asks panel_pm_performance/panel_pm_performance_msg/panel_switch
+rule picture.mode=custom_51: row: panel_boost_3d
+rule picture.mode=game: row: panel_boost_3d
+rule picture.color_temp: row: panel_boost_3d
+rule picture.color_temp=d65: row: panel_boost_3d
+rule picture.color_temp=color_temp_1: row: panel_boost_3d
+rule picture.color_temp=standard: row: panel_boost_3d
+rule picture.color_temp=movie: row: panel_boost_3d
+rule picture.ultra120=on: row: panel_boost_3d asks panel_ultra120/panel_ultra120_msg/panel_switch
+rule picture.aspect: row: panel_ultra120_3d
+rule picture.aspect=auto: row: panel_ultra120_3d
+rule picture.aspect=r4_3: row: panel_ultra120_3d
+rule picture.aspect=r16_9: row: panel_ultra120_3d
+rule picture.aspect=original: row: panel_ultra120_3d
+rule game.speed: row: panel_boost_3d
+rule game.speed=basic: row: panel_boost_3d
+rule game.speed=basic_hfr: row: panel_boost_3d
+rule game.speed=top_speed: row: panel_boost_3d
+rule game.speed=top_speed_hfr: row: panel_boost_3d
+rule keystone.on_move: row: panel_ultra120_3d
+rule keystone.on_move=on: row: panel_ultra120_3d
+rule keystone.on_move=off: row: panel_ultra120_3d
+set keystone.ak_now: DONE | 390() 394() 647() 696() 666(0) 192() 193()
+set boost=on: REFUSED panel_boost_3d note panel_boost_3d | 192() READ
+set picture.ultra120=on: REFUSED panel_ultra120_3d note panel_ultra120_3d | 192() READ
+set picture.dble_off_3d=on: DONE | 192() 193() 696() 666(0) 620() 620() 666(0) g2 29() READ
+set game.mode=on: REFUSED panel_boost_3d note @panel_game_mode: panel_boost_3d | 620() 192() READ
+set game.mode=auto: REFUSED panel_boost_3d note @panel_game_mode: panel_boost_3d | 620() 192() READ
+==== an app with the original frame rate
+rule picture.memc: row: pro_memc_blocked
+rule picture.memc=off: row: pro_memc_blocked
+rule picture.memc=low: row: pro_memc_blocked
+rule picture.memc=medium: row: pro_memc_blocked
+rule picture.memc=high: row: pro_memc_blocked
+rule picture.ultra120=on: row: rules_not_native_fps asks panel_ultra120/panel_ultra120_msg/panel_switch
+set picture.3d=sbs: REFUSED three_d_native_fps note @panel_3d: three_d_native_fps | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() READ
+==== the picture mode AI
+value picture.mode: 'ai'
+rule picture.pq closed: lumen_m_ps_ai_basic (toast)
+rule picture.color_temp closed: lumen_m_ps_ai_basic (toast)
+rule picture.color_temp: lumen_m_ps_ai_basic (toast)
+rule picture.color_temp=d65: lumen_m_ps_ai_basic (toast)
+rule picture.color_temp=color_temp_1: lumen_m_ps_ai_basic (toast)
+rule picture.color_temp=standard: lumen_m_ps_ai_basic (toast)
+rule picture.color_temp=movie: lumen_m_ps_ai_basic (toast)
+rule picture.memc closed: lumen_m_ps_ai_basic (toast)
+rule picture.memc: lumen_m_ps_ai_basic (toast)
+rule picture.memc=off: lumen_m_ps_ai_basic (toast)
+rule picture.memc=low: lumen_m_ps_ai_basic (toast)
+rule picture.memc=medium: lumen_m_ps_ai_basic (toast)
+rule picture.memc=high: lumen_m_ps_ai_basic (toast)
+rule picture.ai_contrast closed: lumen_m_ps_ai (toast)
+rule picture.ai_contrast: lumen_m_ps_ai (toast)
+rule picture.ai_contrast=on: lumen_m_ps_ai (toast)
+rule picture.ai_contrast=off: lumen_m_ps_ai (toast)
+rule picture.super_res closed: lumen_m_ps_ai (toast)
+rule picture.super_res: lumen_m_ps_ai (toast)
+rule picture.super_res=on: lumen_m_ps_ai (toast)
+rule picture.super_res=off: lumen_m_ps_ai (toast)
+rule picture.ultra120 closed: lumen_m_ps_ai (toast)
+rule picture.ultra120: lumen_m_ps_ai (toast)
+rule picture.ultra120=on: lumen_m_ps_ai (toast) asks panel_ultra120/panel_ultra120_msg/panel_switch
+rule picture.ultra120=off: lumen_m_ps_ai (toast)
+rule picture.pro closed: lumen_m_ps_ai (toast)
+rule picture.pro: lumen_m_ps_ai (toast)
+rule picture.reset closed: lumen_m_ps_ai_basic (toast)
+rule picture.reset: lumen_m_ps_ai_basic (toast) asks panel_picture_reset/panel_picture_reset_msg/panel_reset
+rule picture.pq.brightness closed: lumen_m_ps_ai_basic (toast)
+rule picture.pq.brightness: lumen_m_ps_ai_basic (toast)
+rule picture.pq.brightness=55: lumen_m_ps_ai_basic (toast)
+rule picture.pq.contrast closed: lumen_m_ps_ai_basic (toast)
+rule picture.pq.contrast: lumen_m_ps_ai_basic (toast)
+rule picture.pq.contrast=55: lumen_m_ps_ai_basic (toast)
+rule picture.pq.saturation closed: lumen_m_ps_ai_basic (toast)
+rule picture.pq.saturation: lumen_m_ps_ai_basic (toast)
+rule picture.pq.saturation=55: lumen_m_ps_ai_basic (toast)
+rule picture.pq.sharpness closed: lumen_m_ps_ai_basic (toast)
+rule picture.pq.sharpness: lumen_m_ps_ai_basic (toast)
+rule picture.pq.sharpness=55: lumen_m_ps_ai_basic (toast)
+==== the scene Film of AI
+value picture.mode: 'ai'
+==== Performance
+value boost: 'on'
+value picture.color_temp: ''
+value picture.mode: 'performance'
+rule lamp: @panel_lamp: panel_lamp_mode_locked[@panel_pm_performance]
+rule lamp=1: @panel_lamp: panel_lamp_mode_locked[@panel_pm_performance]
+rule lamp=10: @panel_lamp: panel_lamp_mode_locked[@panel_pm_performance]
+rule boost: @panel_lamp: panel_lamp_mode_locked[@panel_pm_performance]
+rule boost=on: @panel_lamp: panel_lamp_mode_locked[@panel_pm_performance]
+rule boost=off: @panel_lamp: panel_lamp_mode_locked[@panel_pm_performance]
+rule picture.pq closed: lumen_m_ps_performance_basic (toast)
+rule picture.color_temp closed: lumen_m_ps_performance_basic (toast)
+rule picture.color_temp: lumen_m_ps_performance_basic (toast)
+rule picture.color_temp=d65: lumen_m_ps_performance_basic (toast)
+rule picture.color_temp=color_temp_1: lumen_m_ps_performance_basic (toast)
+rule picture.color_temp=standard: lumen_m_ps_performance_basic (toast)
+rule picture.color_temp=movie: lumen_m_ps_performance_basic (toast)
+rule picture.memc closed: lumen_m_ps_performance_basic (toast)
+rule picture.memc: lumen_m_ps_performance_basic (toast)
+rule picture.memc=off: lumen_m_ps_performance_basic (toast)
+rule picture.memc=low: lumen_m_ps_performance_basic (toast)
+rule picture.memc=medium: lumen_m_ps_performance_basic (toast)
+rule picture.memc=high: lumen_m_ps_performance_basic (toast)
+rule picture.ai_contrast closed: lumen_m_ps_performance (toast)
+rule picture.ai_contrast: lumen_m_ps_performance (toast)
+rule picture.ai_contrast=on: lumen_m_ps_performance (toast)
+rule picture.ai_contrast=off: lumen_m_ps_performance (toast)
+rule picture.super_res closed: lumen_m_ps_performance (toast)
+rule picture.super_res: lumen_m_ps_performance (toast)
+rule picture.super_res=on: lumen_m_ps_performance (toast)
+rule picture.super_res=off: lumen_m_ps_performance (toast)
+rule picture.ultra120 closed: lumen_m_ps_performance (toast)
+rule picture.ultra120: lumen_m_ps_performance (toast)
+rule picture.ultra120=on: lumen_m_ps_performance (toast) asks panel_ultra120/panel_ultra120_msg/panel_switch
+rule picture.ultra120=off: lumen_m_ps_performance (toast)
+rule picture.pro closed: lumen_m_ps_performance (toast)
+rule picture.pro: lumen_m_ps_performance (toast)
+rule picture.reset closed: lumen_m_ps_performance_basic (toast)
+rule picture.reset: lumen_m_ps_performance_basic (toast) asks panel_picture_reset/panel_picture_reset_msg/panel_reset
+rule picture.pq.brightness closed: lumen_m_ps_performance_basic (toast)
+rule picture.pq.brightness: lumen_m_ps_performance_basic (toast)
+rule picture.pq.brightness=55: lumen_m_ps_performance_basic (toast)
+rule picture.pq.contrast closed: lumen_m_ps_performance_basic (toast)
+rule picture.pq.contrast: lumen_m_ps_performance_basic (toast)
+rule picture.pq.contrast=55: lumen_m_ps_performance_basic (toast)
+rule picture.pq.saturation closed: lumen_m_ps_performance_basic (toast)
+rule picture.pq.saturation: lumen_m_ps_performance_basic (toast)
+rule picture.pq.saturation=55: lumen_m_ps_performance_basic (toast)
+rule picture.pq.sharpness closed: lumen_m_ps_performance_basic (toast)
+rule picture.pq.sharpness: lumen_m_ps_performance_basic (toast)
+rule picture.pq.sharpness=55: lumen_m_ps_performance_basic (toast)
+set picture.3d=sbs: REFUSED rules_not_performance note @panel_3d: rules_not_performance | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() READ
+==== Office
+value boost: 'on'
+value picture.color_temp: ''
+value picture.mode: 'office'
+instead of a colour temperature: panel_ct_3
+rule lamp: @panel_lamp: panel_lamp_mode_locked[@panel_pm_office]
+rule lamp=1: @panel_lamp: panel_lamp_mode_locked[@panel_pm_office]
+rule lamp=10: @panel_lamp: panel_lamp_mode_locked[@panel_pm_office]
+rule boost: @panel_lamp: panel_lamp_mode_locked[@panel_pm_office]
+rule boost=on: @panel_lamp: panel_lamp_mode_locked[@panel_pm_office]
+rule boost=off: @panel_lamp: panel_lamp_mode_locked[@panel_pm_office]
+rule picture.color_temp: row: rules_not_office
+rule picture.color_temp=d65: row: rules_not_office
+rule picture.color_temp=color_temp_1: row: rules_not_office
+rule picture.color_temp=standard: row: rules_not_office
+rule picture.color_temp=movie: row: rules_not_office
+==== a picture mode of the user
+value picture.mode: 'other'
+==== HDMI, the game mode waits
+value game.mode: 'auto'
+value hdmi.edid: 'enhanced'
+value hdmi.range: 'auto'
+value picture.aspect: 'auto'
+hidden: [game.speed]
+tiles: input=panel_src_hdmi1  ·  SDR, game=lumen_m_panel_auto
+notes: game=null, sound.enhancement=null
+set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193() 326()
+set picture.ultra120=on: DONE | 192() 193() 696() 662() 161(4) 157() READ
+set picture.3d=sbs: DONE | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() 662() 190(2) READ
+set picture.aspect=auto: DONE | 696() 665(2) READ
+set picture.aspect=r4_3: DONE | 696() 665(0) READ
+set picture.aspect=r16_9: DONE | 696() 665(1) READ
+set picture.aspect=original: DONE | 696() 665(4) READ
+set hdmi.range=auto: DONE | 696() 635(0) READ
+set hdmi.range=full: DONE | 696() 635(1) READ
+set hdmi.range=limited: DONE | 696() 635(2) READ
+set hdmi.edid=compat: DONE note row: hdmi_mode_note | 696() 660(0) READ
+set hdmi.edid=enhanced: DONE note row: hdmi_mode_note | 696() 660(1) READ
+set game.mode=off: DONE | 696() g2 56(0) g2 57(1) READ
+set game.mode=on: DONE | 620() 192() 193() 696() 647() 648(1) g2 56(0) g2 57(0) READ
+set game.mode=auto: DONE | 620() 192() 193() 696() g2 56(1) READ
+set game.speed=basic: DONE | 696() 648(0) READ
+set game.speed=basic_hfr: DONE | 696() 648(1) READ
+set game.speed=top_speed after yes: DONE | 696() 648(3) READ 207(0) 130()
+set game.speed=top_speed_hfr after yes: DONE | 696() 648(2) READ 207(0) 130()
+set game.allm=signal: DONE | 696() g2 312(1) READ
+set game.allm=device: DONE | 696() g2 312(0) READ
+rule page game: -
+rule game.speed: -
+rule game.speed=basic: -
+rule game.speed=basic_hfr: -
+rule game.speed=top_speed: -
+rule game.speed=top_speed_hfr: -
+==== HDMI, the game mode Auto runs over the user's picture mode
+value game.mode: 'auto'
+value hdmi.edid: 'enhanced'
+value hdmi.range: 'auto'
+value picture.aspect: 'auto'
+hidden: [game.speed]
+tiles: input=panel_src_hdmi1  ·  SDR, game=lumen_m_panel_auto
+notes: game=null, sound.enhancement=null
+rule picture.mode closed: lumen_m_ps_game (toast)
+rule picture.mode: row: blocked_game
+rule picture.mode=ai: row: blocked_game
+rule picture.mode=standard: row: blocked_game
+rule picture.mode=sport: row: blocked_game
+rule picture.mode=color_accuracy: row: blocked_game
+rule picture.mode=office: row: blocked_game
+rule picture.mode=performance: row: blocked_game asks panel_pm_performance/panel_pm_performance_msg/panel_switch
+rule picture.mode=custom_51: row: blocked_game
+rule picture.mode=game: row: blocked_game
+rule picture.memc closed: lumen_m_ps_game (toast)
+rule picture.memc: lumen_m_ps_game (toast)
+rule picture.memc=off: lumen_m_ps_game (toast)
+rule picture.memc=low: lumen_m_ps_game (toast)
+rule picture.memc=medium: lumen_m_ps_game (toast)
+rule picture.memc=high: lumen_m_ps_game (toast)
+rule picture.super_res closed: lumen_m_ps_game (toast)
+rule picture.super_res: lumen_m_ps_game (toast)
+rule picture.super_res=on: lumen_m_ps_game (toast)
+rule picture.super_res=off: lumen_m_ps_game (toast)
+rule picture.ultra120 closed: lumen_m_ps_game (toast)
+rule picture.ultra120: lumen_m_ps_game (toast)
+rule picture.ultra120=on: lumen_m_ps_game (toast) asks panel_ultra120/panel_ultra120_msg/panel_switch
+rule picture.ultra120=off: lumen_m_ps_game (toast)
+rule picture.aspect: row: blocked_game
+rule picture.aspect=auto: row: blocked_game
+rule picture.aspect=r4_3: row: blocked_game
+rule picture.aspect=r16_9: row: blocked_game
+rule picture.aspect=original: row: blocked_game
+rule hdmi.edid: row: rules_close_hfr
+rule hdmi.edid=compat: row: rules_close_hfr
+rule hdmi.edid=enhanced: row: rules_close_hfr
+set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193() 326()
+set picture.ultra120=on: DONE | 192() 193() 696() 662() 161(4) 157() READ
+set picture.3d=sbs: REFUSED blocked_game note @panel_3d: blocked_game | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() 662() READ
+set picture.aspect=auto: DONE | 696() 665(2) READ
+set picture.aspect=r4_3: DONE | 696() 665(0) READ
+set picture.aspect=r16_9: DONE | 696() 665(1) READ
+set picture.aspect=original: DONE | 696() 665(4) READ
+set hdmi.range=auto: DONE | 696() 635(0) READ
+set hdmi.range=full: DONE | 696() 635(1) READ
+set hdmi.range=limited: DONE | 696() 635(2) READ
+set hdmi.edid=compat: DONE note row: hdmi_mode_note | 696() 660(0) READ
+set hdmi.edid=enhanced: DONE note row: hdmi_mode_note | 696() 660(1) READ
+set game.mode=off: DONE | 696() g2 56(0) g2 57(1) READ
+set game.mode=on: DONE | 620() 192() 193() 696() 647() 648(1) g2 56(0) g2 57(0) READ
+set game.mode=auto: DONE | 620() 192() 193() 696() g2 56(1) READ
+set game.speed=basic: DONE | 696() 648(0) READ
+set game.speed=basic_hfr: DONE | 696() 648(1) READ
+set game.speed=top_speed after yes: DONE | 696() 648(3) READ 207(0) 130()
+set game.speed=top_speed_hfr after yes: DONE | 696() 648(2) READ 207(0) 130()
+set game.allm=signal: DONE | 696() g2 312(1) READ
+set game.allm=device: DONE | 696() g2 312(0) READ
+rule page game: -
+rule game.speed: -
+rule game.speed=basic: -
+rule game.speed=basic_hfr: -
+rule game.speed=top_speed: -
+rule game.speed=top_speed_hfr: -
+==== HDMI, the game mode On runs at top speed with its own picture
+value game.mode: 'on'
+value game.speed: 'top_speed_hfr'
+value hdmi.edid: 'enhanced'
+value hdmi.range: 'auto'
+value picture.aspect: 'auto'
+value picture.mode: 'game'
+hidden: [game.allm]
+tiles: input=panel_src_hdmi1  ·  SDR, game=lumen_m_panel_on
+notes: game=null, sound.enhancement=null
+rule keystone.rotation: row: rules_not_top_speed
+rule picture.mode closed: lumen_m_ps_game (toast)
+rule picture.mode: row: blocked_game
+rule picture.mode=ai: row: blocked_game
+rule picture.mode=standard: row: blocked_game
+rule picture.mode=sport: row: blocked_game
+rule picture.mode=color_accuracy: row: blocked_game
+rule picture.mode=office: row: blocked_game
+rule picture.mode=performance: row: blocked_game asks panel_pm_performance/panel_pm_performance_msg/panel_switch
+rule picture.mode=custom_51: row: blocked_game
+rule picture.mode=game: row: blocked_game
+rule picture.memc closed: lumen_m_ps_game (toast)
+rule picture.memc: lumen_m_ps_game (toast)
+rule picture.memc=off: lumen_m_ps_game (toast)
+rule picture.memc=low: lumen_m_ps_game (toast)
+rule picture.memc=medium: lumen_m_ps_game (toast)
+rule picture.memc=high: lumen_m_ps_game (toast)
+rule picture.super_res closed: lumen_m_ps_game (toast)
+rule picture.super_res: lumen_m_ps_game (toast)
+rule picture.super_res=on: lumen_m_ps_game (toast)
+rule picture.super_res=off: lumen_m_ps_game (toast)
+rule picture.ultra120 closed: lumen_m_ps_game (toast)
+rule picture.ultra120: lumen_m_ps_game (toast)
+rule picture.ultra120=on: lumen_m_ps_game (toast) asks panel_ultra120/panel_ultra120_msg/panel_switch
+rule picture.ultra120=off: lumen_m_ps_game (toast)
+rule picture.aspect: row: blocked_game
+rule picture.aspect=auto: row: blocked_game
+rule picture.aspect=r4_3: row: blocked_game
+rule picture.aspect=r16_9: row: blocked_game
+rule picture.aspect=original: row: blocked_game
+rule hdmi.edid: row: rules_close_hfr
+rule hdmi.edid=compat: row: rules_close_hfr
+rule hdmi.edid=enhanced: row: rules_close_hfr
+set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193()
+set picture.ultra120=on: DONE | 192() 193() 696() 662() 161(4) 157() READ
+set picture.3d=sbs: REFUSED blocked_game note @panel_3d: blocked_game | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() 662() READ
+set picture.aspect=auto: DONE | 696() 665(2) READ
+set picture.aspect=r4_3: DONE | 696() 665(0) READ
+set picture.aspect=r16_9: DONE | 696() 665(1) READ
+set picture.aspect=original: DONE | 696() 665(4) READ
+set hdmi.range=auto: DONE | 696() 635(0) READ
+set hdmi.range=full: DONE | 696() 635(1) READ
+set hdmi.range=limited: DONE | 696() 635(2) READ
+set hdmi.edid=compat: DONE note row: hdmi_mode_note | 696() 660(0) READ
+set hdmi.edid=enhanced: DONE note row: hdmi_mode_note | 696() 660(1) READ
+set game.mode=off: DONE | 696() g2 56(0) g2 57(1) READ
+set game.mode=on: DONE | 620() 192() 193() 696() 647() 648(2) g2 56(0) g2 57(0) READ
+set game.mode=auto: DONE | 620() 192() 193() 696() g2 56(1) READ
+set game.speed=basic: DONE | 696() 648(0) g2 55() g2 57(0) READ
+set game.speed=basic_hfr: DONE | 696() 648(1) g2 55() g2 57(0) READ
+set game.speed=top_speed: DONE | 696() 648(3) g2 55() g2 57(0) READ 207(0) 130()
+set game.speed=top_speed_hfr: DONE | 696() 648(2) g2 55() g2 57(0) READ 207(0) 130()
+set game.allm=signal: DONE | 696() g2 312(1) READ
+set game.allm=device: DONE | 696() g2 312(0) READ
+rule page game: -
+rule game.speed: -
+rule game.speed=basic: -
+rule game.speed=basic_hfr: -
+rule game.speed=top_speed: -
+rule game.speed=top_speed_hfr: -
+set game.speed=top_speed after yes: -
+set game.speed=top_speed_hfr after yes: -
+==== HDMI at 120 Hz, the game mode Off, no HFR speed
+value game.mode: 'off'
+value game.speed: 'basic'
+value hdmi.edid: 'enhanced'
+value hdmi.range: 'auto'
+value picture.aspect: 'auto'
+hidden: [game.allm, game.speed]
+tiles: input=panel_src_hdmi1  ·  SDR, game=lumen_m_panel_off
+notes: game=null, sound.enhancement=null
+rule picture.ultra120=on: row: panel_ultra120_refused asks panel_ultra120/panel_ultra120_msg/panel_switch
+set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193() 326()
+set picture.ultra120=on: REFUSED panel_ultra120_refused note panel_ultra120_refused | 192() 193() 696() 662() READ
+set picture.3d=sbs: REFUSED rules_not_hfr note @panel_3d: rules_not_hfr | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() 662() READ
+set picture.aspect=auto: DONE | 696() 665(2) READ
+set picture.aspect=r4_3: DONE | 696() 665(0) READ
+set picture.aspect=r16_9: DONE | 696() 665(1) READ
+set picture.aspect=original: DONE | 696() 665(4) READ
+set hdmi.range=auto: DONE | 696() 635(0) READ
+set hdmi.range=full: DONE | 696() 635(1) READ
+set hdmi.range=limited: DONE | 696() 635(2) READ
+set hdmi.edid=compat: DONE note row: hdmi_mode_note | 696() 660(0) READ
+set hdmi.edid=enhanced: DONE note row: hdmi_mode_note | 696() 660(1) READ
+set game.mode=off: DONE | 696() g2 56(0) g2 57(1) READ
+set game.mode=on: DONE | 620() 192() 193() 696() 647() 648(0) g2 56(0) g2 57(0) READ
+set game.mode=auto: DONE | 620() 192() 193() 696() g2 56(1) READ
+set game.speed=basic: DONE | 696() 648(0) READ
+set game.speed=basic_hfr: DONE | 696() 648(1) READ
+set game.speed=top_speed after yes: DONE | 696() 648(3) READ 207(0) 130()
+set game.speed=top_speed_hfr after yes: DONE | 696() 648(2) READ 207(0) 130()
+set game.allm=signal: DONE | 696() g2 312(1) READ
+set game.allm=device: DONE | 696() g2 312(0) READ
+rule page game: -
+rule game.speed: -
+rule game.speed=basic: -
+rule game.speed=basic_hfr: -
+rule game.speed=top_speed: -
+rule game.speed=top_speed_hfr: -
+==== HDMI, answers that no list has
+value game.mode: 'off'
+value game.speed: 'top_speed'
+value hdmi.edid: 'compat'
+value picture.color_temp: ''
+value picture.mode: 'other'
+value sound.enhancement: 'dts_vx'
+value sound.eq: 'eq_off_dts'
+value sound.mode: ''
+hidden: [game.allm, game.speed, hdmi.range, picture.aspect, picture.memc]
+format: HDR
+signal: HDR
+tiles: input=panel_src_hdmi1  ·  HDR, game=lumen_m_panel_off
+notes: game=null, sound.enhancement=sound_output_not_ready
+set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193() 326()
+set picture.ultra120=on: DONE | 192() 193() 696() 662() 161(4) 157() READ
+set picture.3d=sbs: REFUSED rules_not_hdr note @panel_3d: rules_not_hdr | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() 662() READ
+set picture.aspect=auto: DONE | 696() 665(2) READ
+set picture.aspect=r4_3: DONE | 696() 665(0) READ
+set picture.aspect=r16_9: DONE | 696() 665(1) READ
+set picture.aspect=original: DONE | 696() 665(4) READ
+set hdmi.range=auto: DONE | 696() 635(0) READ
+set hdmi.range=full: DONE | 696() 635(1) READ
+set hdmi.range=limited: DONE | 696() 635(2) READ
+set hdmi.edid=compat: DONE note row: hdmi_mode_note | 696() 660(0) READ
+set hdmi.edid=enhanced: DONE note row: hdmi_mode_note | 696() 660(1) READ
+set sound.enhancement=harman: DONE note row: sound_not_confirmed | 41() 42(0) 44(0) 27(2) 62() 61(4) 43() 26() 26() 43() READ
+set sound.enhancement=dts_vx: DONE note row: 'sound_output_not_ready' | 41() 42(0) 44(0) 27(5) 62() 61(4) 43() 26() 26() 43() READ
+set sound.mode=ai: DONE note 'panel_sound_mode: sound_ai_sub' | 61(3) 62() 43() 26() READ
+set sound.mode=movie: DONE note 'panel_sound_mode: panel_sound_movie' | 61(1) 43() 26() READ
+set sound.mode=music: DONE note 'panel_sound_mode: panel_sound_music' | 61(2) 43() 26() READ
+set sound.mode=sports: DONE note 'panel_sound_mode: panel_sound_sports' | 61(12) 43() 26() READ
+set sound.mode=karaoke: DONE note 'panel_sound_mode: panel_sound_karaoke' | 61(4) 43() 26() READ
+set sound.leveling=on: DONE | 42(1) 43() 26() READ
+set sound.leveling=off: DONE | 42(0) 43() 26() READ
+set game.mode=off: DONE | 696() g2 56(0) g2 57(1) READ
+set game.mode=on: DONE | 620() 192() 193() 696() 647() 648(3) g2 56(0) g2 57(0) READ
+set game.mode=auto: DONE | 620() 192() 193() 696() g2 56(1) READ
+set game.speed=basic: DONE | 696() 648(0) READ
+set game.speed=basic_hfr: DONE | 696() 648(1) READ
+set game.speed=top_speed after yes: DONE | 696() 648(3) READ 207(0) 130()
+set game.speed=top_speed_hfr after yes: DONE | 696() 648(2) READ 207(0) 130()
+set game.allm=signal: DONE | 696() g2 312(1) READ
+set game.allm=device: DONE | 696() g2 312(0) READ
+value picture.memc: -
+rule page game: -
+rule game.speed: -
+rule game.speed=basic: -
+rule game.speed=basic_hfr: -
+rule game.speed=top_speed: -
+rule game.speed=top_speed_hfr: -
+==== HDMI, the vendor says no
+value eye: 'off'
+value focus.smart: 'off'
+value game.allm: 'device'
+value hdmi.edid: 'enhanced'
+value hdmi.range: 'auto'
+value keystone.curtain: 'off'
+value keystone.obstacle: 'off'
+value keystone.on_move: 'off'
+value keystone.on_power: 'off'
+value keystone.realtime: 'off'
+value picture.ai_contrast: 'off'
+value picture.aspect: 'auto'
+value picture.super_res: 'off'
+value power.on_ac: 'off'
+value projection.mode: 'table'
+value sound.earc: 'off'
+value sound.leveling: 'off'
+hidden: [game.allm, game.speed]
+tiles: input=panel_src_hdmi1  ·  SDR, game=null
+notes: game=null, sound.enhancement=null
+set eye=on: FAILED | 152(1) READ
+set eye=off: FAILED | 152(0) READ
+set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193() 326()
+set keystone.fit_now: DONE | 390() 394() 289()
+set keystone.restore: FAILED | 586() 207(0) 130() 181(50) 153(5, 10) g2 46(3) 186(0) 150(buffer) READ
+set boost=on: FAILED | 192() 193() g2 52(1) READ
+set boost=off: FAILED | g2 52(0) READ
+set picture.mode=ai: FAILED | 667(0, 10) READ
+set picture.mode=standard: FAILED | 667(0, 1) READ
+set picture.mode=sport: FAILED | 667(0, 9) READ
+set picture.mode=color_accuracy: FAILED | 667(0, 29) READ
+set picture.mode=office: FAILED | 667(0, 25) READ
+set picture.mode=performance: FAILED | 667(0, 5) READ
+set picture.ultra120=on: REFUSED panel_ultra120_refused note panel_ultra120_refused | 192() 193() 696() 662() 161(4) READ
+set picture.ultra120=off: REFUSED panel_ultra120_refused note panel_ultra120_refused | 161(6) READ
+set picture.reset_all: FAILED | g2 278(0, -8, 0) READ
+set picture.3d=off: REFUSED panel_3d_not_now note @panel_3d: panel_3d_not_now | 190(1) READ
+set picture.3d=sbs: REFUSED panel_3d_need_video note @panel_3d: panel_3d_need_video | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() 662() READ
+set picture.aspect=auto: DONE | 696() 665(2) READ
+set picture.aspect=r4_3: DONE | 696() 665(0) READ
+set picture.aspect=r16_9: DONE | 696() 665(1) READ
+set picture.aspect=original: DONE | 696() 665(4) READ
+set hdmi.range=auto: FAILED | 696() 635(0) READ
+set hdmi.range=full: FAILED | 696() 635(1) READ
+set hdmi.range=limited: FAILED | 696() 635(2) READ
+set hdmi.edid=compat: FAILED | 696() 660(0) READ
+set hdmi.edid=enhanced: FAILED | 696() 660(1) READ
+set sound.enhancement=harman: DONE note row: sound_not_confirmed | 41() 44(0) 27(2) 62() 43() 26() 62() 26() 43() READ
+set sound.enhancement=dts_vx: DONE note row: sound_not_confirmed | 41() 44(0) 27(5) 62() 43() 26() 62() 26() 43() READ
+set sound.leveling=on: FAILED | 42(1) 43() 26() 62() READ
+set sound.leveling=off: FAILED | 42(0) 43() 26() 62() READ
+set sound.earc=on: FAILED | 633(1) READ
+set sound.earc=off: FAILED | 633(0) READ
+set game.mode=off: FAILED | 696() g2 56(0) g2 57(1) READ
+set game.mode=on: FAILED | 620() 192() 193() 696() 647() 648(1) g2 56(0) g2 57(0) READ
+set game.mode=auto: FAILED | 620() 192() 193() 696() g2 56(1) READ
+set game.speed=basic: FAILED | 696() 648(0) 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() READ
+set game.speed=basic_hfr: DONE | 696() 648(1) 647() READ
+set game.speed=top_speed after yes: FAILED | 696() 648(3) 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() READ
+set game.speed=top_speed_hfr after yes: FAILED | 696() 648(2) 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() 647() READ
+set game.allm=signal: DONE | 696() g2 312(1) READ
+set game.allm=device: DONE | 696() g2 312(0) READ
+set projection.mode=auto: ASK asks panel_projection_mode/panel_proj_confirm_flip/panel_switch | 173() 579() READ
+set projection.mode=auto after yes: DONE | 173() 579() 580(1) READ
+set projection.mode=table: DONE | 173() 579() READ
+set power.on_ac=on: FAILED | 543(1) 544() READ
+set lamp.off: DONE | g2 35(0, 1) 195(0) 196()
+rule page game: -
+rule game.speed: -
+rule game.speed=basic: -
+rule game.speed=basic_hfr: -
+rule game.speed=top_speed: -
+rule game.speed=top_speed_hfr: -
+==== the vendor is away
+a read: 
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, sound.earc, sound.leveling]
+format: null
+signal: null
+tiles: input=null, game=null
+notes: game=null, sound.enhancement=null
+equalizer disabled: true
+rule boost: null
+rule boost=on: null
+rule boost=off: null
+rule picture.mode: null
+rule picture.mode=ai: null
+rule picture.mode=standard: null
+rule picture.mode=sport: null
+rule picture.mode=color_accuracy: null
+rule picture.mode=office: null
+rule picture.mode=performance: null asks panel_pm_performance/panel_pm_performance_msg/panel_switch
+rule picture.mode=custom_51: null
+rule picture.mode=game: null
+rule picture.color_temp: null
+rule picture.color_temp=d65: null
+rule picture.color_temp=color_temp_1: null
+rule picture.color_temp=standard: null
+rule picture.color_temp=movie: null
+rule picture.memc: null
+rule picture.memc=off: null
+rule picture.memc=low: null
+rule picture.memc=medium: null
+rule picture.memc=high: null
+rule picture.aspect: null
+rule picture.aspect=auto: null
+rule picture.aspect=r4_3: null
+rule picture.aspect=r16_9: null
+rule picture.aspect=original: null
+rule sound.enhancement: null
+rule sound.enhancement=harman: null
+rule sound.enhancement=dts_vx: null
+rule sound.mode: null
+rule sound.mode=ai: null
+rule sound.mode=movie: null
+rule sound.mode=music: null
+rule sound.mode=sports: null
+rule sound.mode=karaoke: null
+rule game.speed: null
+rule game.speed=basic: null
+rule game.speed=basic_hfr: null
+rule game.speed=top_speed: null
+rule game.speed=top_speed_hfr: null
+rule game.allm: null
+rule game.allm=signal: null
+rule game.allm=device: null
+value boost: -
+value eye: -
+value focus.smart: -
+value game.allm: -
+value game.speed: -
+value keystone.curtain: -
+value keystone.obstacle: -
+value keystone.on_move: -
+value keystone.on_power: -
+value keystone.realtime: -
+value lamp: -
+value picture.3d: -
+value picture.ai_contrast: -
+value picture.color_temp: -
+value picture.dble_off_3d: -
+value picture.memc: -
+value picture.mode: -
+value picture.native_fps_off_3d: -
+value picture.pq.brightness: -
+value picture.pq.contrast: -
+value picture.pq.saturation: -
+value picture.pq.sharpness: -
+value picture.super_res: -
+value picture.ultra120: -
+value power.on_ac: -
+value projection.mode: -
+value projection.rear: -
+value settings.temperature: -
+value sound.earc: -
+value sound.enhancement: -
+value sound.eq: -
+value sound.leveling: -
+value sound.mode: -
+rule page game: -

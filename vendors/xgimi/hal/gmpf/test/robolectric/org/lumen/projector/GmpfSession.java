@@ -53,6 +53,7 @@ public abstract class GmpfSession {
         prop("vendor.xgimi.ledOn", "");
         prop("init.svc.bootanim", "running");
         Vendor.reset();
+        TestWindow.close();
     }
 
     /** A boot up to the last call of the handshake. */

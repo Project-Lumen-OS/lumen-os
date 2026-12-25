@@ -21,6 +21,7 @@ import org.robolectric.shadows.ShadowServiceManager;
 public class FakeServices extends ShadowServiceManager {
     private static final String PKG = "xgimi.hardware.gmpf.I", DEFAULT = "/default";
     private static final int GET_VERSION = 0x00FFFFFF, GET_HASH = 0x00FFFFFE;
+    private static final String GET_HDMI_INFO = "GmTv 38";
     private static final Map<String, Service> SERVICES = new HashMap<>();
 
     /** The callback that the app registered. */
@@ -78,7 +79,7 @@ public class FakeServices extends ShadowServiceManager {
                 else reply.writeString("908de964b7da427ad21df846e629b80ffdc183ab");
                 return true;
             }
-            int first = 0;
+            int first = 0, last = 0;
             String arguments;
             if (name.equals("ProjectorFocus") && code == 1) {
                 callback = data.readStrongBinder();
@@ -88,6 +89,7 @@ public class FakeServices extends ShadowServiceManager {
                 while (data.dataAvail() > 0) {
                     int w = data.readInt();
                     if (words.isEmpty()) first = w;
+                    last = w;
                     words.add(String.valueOf(w));
                 }
                 arguments = String.join(", ", words);
@@ -95,6 +97,7 @@ public class FakeServices extends ShadowServiceManager {
             Vendor.Fate f = Vendor.asked(name + " " + code + "(" + arguments + ")");
             if (f == Vendor.Fate.LOST) throw new RemoteException("lost");
             if (f == Vendor.Fate.REFUSED) return false;
+            if (!arguments.isEmpty()) Vendor.written(name + " " + code, last);
             reply.writeNoException();
             switch (name + " " + code) {
                 case "System 36": Vendor.systemUi = first; break;
@@ -102,9 +105,19 @@ public class FakeServices extends ShadowServiceManager {
                 case "System 37": reply.writeInt(Vendor.systemUi); break;
                 case "System 33": reply.writeInt(Vendor.bootAnim); break;
                 case "Power 2": reply.writeInt(1); break;
-                default: reply.writeInt(Vendor.ANSWERS.getOrDefault(name + " " + code, 0));
+                default: answer(name + " " + code, reply);
             }
             return true;
+        }
+
+        /** A struct is a word that it is there, its size with this word, and its fields; a yes stands before it, but for getHdmiInfo. */
+        private static void answer(String call, Parcel reply) {
+            int[] fields = Vendor.STRUCTS.get(call);
+            if (fields == null || !call.equals(GET_HDMI_INFO)) reply.writeInt(Vendor.answer(call));
+            if (fields == null) return;
+            reply.writeInt(1);
+            reply.writeInt((fields.length + 1) * Integer.BYTES);
+            for (int f : fields) reply.writeInt(f);
         }
     }
 }

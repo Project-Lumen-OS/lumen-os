@@ -166,6 +166,7 @@ public final class HidlSessionTest extends GmpfSession {
 
     @Test public void theKeystoneOfTheUserAsksTheStatesAndTheStockRulesFirst() {
         boot();
+        TestWindow.open();
         assertThat(hal.requestKeystone(false)).isEqualTo(HalController.REQ_OK);
         settle();
         List<String> asked = order();

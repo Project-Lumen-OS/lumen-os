@@ -4,6 +4,7 @@
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
 //                    StandbyTraceTest: the standby, every call to the light and to Android with its time;
 //                    StandbyStateTest: what others hear of it; BootDarkTest: which boot is powered off again
+//                    HidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
 //                    HidlPictureTest: the names and the values of the picture modes and colour temperatures
 //                    HidlStereoTest: the stock's 3D over the same IGmpf
 //                    MotorControllerTest: the focus motor, also as the Play 6 drives it
@@ -28,4 +29,4 @@ lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("re
 lumen.resourceNames("org.lumen.icons")
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
 
-tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "devices/g0082/sensors.tsv", "devices/g0082/hal", "vendors/xgimi/lines/rs20/hal") }
+tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "devices/g0082/sensors.tsv", "devices/g0082/hal", "vendors/xgimi/lines/rs20/hal", "vendors/xgimi/hal/hidl-gmpf/test/menu") }
