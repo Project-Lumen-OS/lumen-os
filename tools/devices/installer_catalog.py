@@ -840,7 +840,7 @@ def notes_of(conf):
     return dict(sorted(note.items(), key=lambda x: x[0] != "en"))
 
 
-def entries_of(d, conf, rows, iconf):
+def entries_of(d, conf, rows):
     out = []
     ways = restore_of(d, conf)
     lc, note = live_conf(d.get("vendor", "xgimi")), notes_of(conf)
@@ -859,7 +859,7 @@ def entries_of(d, conf, rows, iconf):
             if not certs:
                 die("%s: certs missing (catalog.conf, no installer.conf entry)" % d["codename"])
             e = {"model": m, "name": name, "board": d["hardware"], "product": None,
-                 "config_check": bool(iconf.get(d["installer_id"], {}).get("MODEL_CONFIG")),
+                 "config_check": installer_index.config_check(d),
                  "stock": [{"version": v, "install": False} for v in d["vendor_firmware"]], "refused": [],
                  "certs": certs}
         e["platform"] = d["platform"]
@@ -1075,14 +1075,14 @@ def build(serial=None, net=None, trial_rules=True, published=None):
     # rows keep the order of the published catalog, the registry folders by their old names (devices/ALIASES.tsv)
     devs = [d for _, d in sorted(registry.load(str(G)).items(), key=lambda e: registry.layered.old_name(str(G), e[0]))
             if d.get("image") != "none"]
-    rows, iconf = model_rows(devs), installer_index.installer_conf()
+    rows = model_rows(devs)
     models = []
     for d in devs:
         cp = G / "devices" / d["codename"] / "catalog.conf"
         if not registry.layered.exists(str(cp)):
             continue
         conf = read_conf(cp)
-        ents = entries_of(d, conf, rows, iconf)
+        ents = entries_of(d, conf, rows)
         found = builds_of(d, conf, ents[0]["certs"], rels, net)
         apps = app_updates_of(d, conf, rels, net)
         for e in ents:

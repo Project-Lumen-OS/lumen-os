@@ -197,9 +197,6 @@ PACKAGE_TAG = {"public-beta": "z9x-{version}"}
 # --version: x.y.z, and for a beta channel also x.y.z-betaN
 VERSION_RE = re.compile(r"\d+\.\d{1,2}\.\d{1,2}")
 BETA_VERSION_RE = re.compile(r"(\d+\.\d{1,2}\.\d{1,2})-beta([1-9]\d?)")
-# requires.vendor_incremental when no --vendor is given: the XGIMI firmware the installer accepts
-# (installer/lib/devices.conf z9x.VENDOR_OK, a test keeps them equal).
-VENDOR_DEFAULT = ["v6.15.58", "v6.15.62", "v6.15.19"]
 
 
 def image_props(image):
@@ -339,7 +336,7 @@ def z9x_main(argv):
     ap.add_argument("--delta", action="append", default=[], help="ZIP=FROM_BUILD_ID")
     ap.add_argument("--changelog", required=True, help='JSON {"en": "...", "ru": "...", ...}')
     ap.add_argument("--vendor", action="append", default=[],
-                    help="allowed ro.vendor.build.version.incremental (default: %s)" % " ".join(VENDOR_DEFAULT))
+                    help="allowed ro.vendor.build.version.incremental (default: vendor_firmware of the Z9X in its model.toml)")
     ap.add_argument("--blobs-set", action="append", default=[])
     ap.add_argument("--min-version-code", type=int, default=10000)
     ap.add_argument("--channel", default="stable", choices=CHANNELS)
@@ -379,7 +376,7 @@ def z9x_main(argv):
         "schema": 1, "device": "z9x", "channel": a.channel, "published_utc": int(time.time()),
         "version": a.version, "version_code": a.version_code, "build_utc": a.build_utc,
         "build_id": a.build_id,
-        "requires": {"vendor_incremental": a.vendor or VENDOR_DEFAULT, "min_version_code": a.min_version_code,
+        "requires": {"vendor_incremental": a.vendor or ota_conf.devices.get(ota_conf.ROOT, "g0082")["vendor_firmware"], "min_version_code": a.min_version_code,
                      "blobs_set": a.blobs_set},
         "changelog": ch, "packages": pk,
     }

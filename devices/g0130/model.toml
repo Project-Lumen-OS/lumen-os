@@ -10,8 +10,8 @@ slug = 'z9x-hb'
 updates = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb'
 
 [device]
-# one XGIMI build for the model codes G0130, G0148 and G0118; the installer's MODELS_OK says which stock firmware each
-# code may run, models[0] is the installer's MODEL. G0118 is the stock Flagship
+# one XGIMI build for the model codes G0130, G0148 and G0118; [release] says which stock firmware each
+# code may run. G0118 is the stock Flagship
 # edition (xgimiconfig/G0118/system.ini BluetoothDeviceName "Z9X 4K" + the word for flagship): its own name, the same
 # image (boot chain, vendor and partitions are the G0148 6.17.12 ones byte for byte, only the speaker amplifier differs:
 # TI, not Awinic)
@@ -57,6 +57,8 @@ restore_stock = 'G0130:v6.16.24>v6.16.24,v6.17.12>v6.17.12 G0148:v6.17.12>v6.17.
 profile = '{id}'
 layout = 'hb'
 blobs_set = 'hb-v61624-a'
+# the stock has a folder of settings for each model code, and Lumen OS Live asks whether that of the unit is there
+config_check = 'yes'
 stable_manifest = '{updates}/update-hb-nogms.json'
 stable_channel = 'hb-nogms'
 stable_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/{slug}-{version}/'

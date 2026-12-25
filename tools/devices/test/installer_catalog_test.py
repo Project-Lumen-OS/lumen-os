@@ -450,7 +450,7 @@ def index_cases(t):
     for bad in ("H0062 v1.3.38 open", "H0062 v1.3.39 live", "H0063 v1.3.38 live", "H0062 v1.3.38"):
         got = decided(bad)
         check(got == "refused", "[release] install: %r is refused: %s" % (bad, got))
-    # a model with refused stock versions only (the G0118 until 2026-12-01, MODELS_NOT_YET empty since) is
+    # a model with refused stock versions only (the G0118 until 2026-12-01) is
     # listed as not yet supported, never left out: every model of today has an open one, so this one is made
     real = ii.table
 
@@ -500,18 +500,10 @@ def restore_cases(c):
           "way back: every file on XGIMI's release server under the stick name")
     check(all("restore" in e for e in c["models"]),
           "way back: every model of the catalog has its official file (the RS30 Ultra Max Flagship since its v1.1.42 one)")
-    # Read the guides the computer installer links, not its profile IDs as directory names.
-    conf = (G / "installer/lib/devices.conf").read_text(encoding="utf-8")
-    guide_paths = dict(line.split(".GUIDE=", 1) for line in conf.splitlines() if not line.startswith("#") and ".GUIDE=" in line)
-    docs = {m: (G / "docs/install" / guide_paths[profile] / "en.md").read_text(encoding="utf-8")
-            for m, profile in (("G0082", "z9x"), ("G0130", "hb"), ("G0148", "hb"), ("G0058", "play6"))}
+    docs = {m: (G / "docs/install" / guide / "en.md").read_text(encoding="utf-8")
+            for m, guide in (("G0082", "hidl"), ("G0130", "aidl"), ("G0148", "aidl"), ("G0058", "computer-install"))}
     check(all(f["url"] in docs[e["model"]] for e in c["models"] if e["model"] in docs for f in e["restore"]["files"]),
           "way back: every official address of the Z9X, HB and Play 6 is the one their guide links")
-    play6 = next(e for e in c["models"] if e["model"] == "G0058")["restore"]
-    check("play6.RESTORE_BIN=" + play6["file"] in conf and all(
-        "%s:%s" % (f["version"].upper(), f["url"]) in conf for f in play6["files"]),
-          "way back: the Play 6 files are the computer installer's RESTORE_BIN and RESTORE_URL")
-    check("x50.RESTORE_BIN=" + STICKS["G0111"] in conf, "way back: the X50 Ultra stick name is the computer installer's")
     check(all(ic.stock_key(f["version"]) >= ic.stock_key(f["stock"])
               for e in c["models"] if "restore" in e for f in e["restore"]["files"]),
           "way back: no stock goes back with an older file (the stick may refuse it)")
@@ -863,7 +855,7 @@ def guard_cases(c, t):
           "an HB image that names G0118: its row, under its own stock edition name: %s" % nm)
     # the same names for a model with no installer.conf row (the certificates in catalog.conf)
     hb = ic.registry.get(str(G), "g0130")
-    ents = ic.entries_of(hb, {"certs": "devices/g0130/certs/ota.x509.pem"}, {}, {})
+    ents = ic.entries_of(hb, {"certs": "devices/g0130/certs/ota.x509.pem"}, {})
     check([(x["model"], x["name"]) for x in ents] == [("G0130", "XGIMI Z9X HB"), ("G0148", "XGIMI Z9X HB (G0148)"),
                                                       ("G0118", "XGIMI Z9X Flagship (G0118)")],
           "a model without installer rows: the same names: %s" % [(x["model"], x["name"]) for x in ents])
