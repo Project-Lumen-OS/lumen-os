@@ -67,10 +67,6 @@ final class Detector {
         private final long[] stops = new long[REPEAT_STOPS];
         private int nStops;
 
-        Track() {
-            this(SERVICE);
-        }
-
         Track(String service) {
             this.service = service == null ? SERVICE : service.trim();
         }

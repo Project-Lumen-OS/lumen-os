@@ -74,7 +74,6 @@ final class Watch {
     private NuiState last;
     /** the last tick saw eye protection switched off by the user */
     private boolean off;
-    private Armed lastArmed;
     /** the armed state is logged on a change and at most every 60 s otherwise (not every tick) */
     private final LogPace logPace = new LogPace();
 
@@ -206,7 +205,6 @@ final class Watch {
                 else if (d.armed() && guard.blanked()) Log.i(TAG, "human detection " + d + " while the light is off: "
                         + "restored after " + Guard.RESTORE_AFTER + " checks with the drawer ok");
                 else Log.i(TAG, "human detection " + d);
-                lastArmed = d;
             }
             if (!s.equals(last) || why != null) {
                 String msg = (why != null ? why + ": " : "") + "drawer " + s;

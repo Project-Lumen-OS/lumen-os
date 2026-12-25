@@ -101,17 +101,12 @@ final class Guard {
     /** the latest tick saw eye protection switched off (a drawer check finishing then blanks nothing) */
     private boolean offNow;
 
-    /** Drawer state only (detection taken as armed). */
-    Step tick(NuiState s, boolean bootCompleted, long now) {
-        return tick(s, null, bootCompleted, now);
-    }
-
     Step tick(NuiState s, Armed d, boolean bootCompleted, long now) {
         current = s;
         if (bootCompleted && bootSeenAt < 0) bootSeenAt = now;
         boolean check = false;
-        boolean off = d != null && d.off();
-        boolean needBlank = d != null && d.notArmed();
+        boolean off = d.off();
+        boolean needBlank = d.notArmed();
         if (needBlank) cause = d.cause;
         // the card promised the picture back by itself (one detector restart) and the reason changed since: tell again
         if (needBlank && blank && blankTold && pending == null && toldCause == BlankCause.DETECTOR_RESTARTED
@@ -119,7 +114,7 @@ final class Guard {
             pending = GuardNotice.BLANKED;
             pendingReason = s;
         }
-        if (blank) armedStreak = off || d != null && d.armed() && s.ready() ? armedStreak + 1 : 0;
+        if (blank) armedStreak = off || d.armed() && s.ready() ? armedStreak + 1 : 0;
         if (!off && (s.unsafe() || needBlank) || blank) {
             if (!episode) {
                 episode = true;
@@ -225,11 +220,6 @@ final class Guard {
      */
     boolean coverWanted() {
         return blank && confirmedSafe && !(inFlight && inFlightRestore);
-    }
-
-    /** True while a check is running (the watch thread never starts a second one). */
-    boolean busy() {
-        return inFlight;
     }
 
     /** True while the picture is to be kept off (a blank episode). */

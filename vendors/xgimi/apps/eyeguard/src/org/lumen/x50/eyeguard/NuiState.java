@@ -27,8 +27,6 @@ final class NuiState {
         this.svc = svc;
     }
 
-    static NuiState of(String nui, String svc, boolean bootCompleted) { return of(nui, svc, "", bootCompleted); }
-
     /** {@code stub}: sys.lumen.nui_fifo, "ready" where the image's fifo stub answers the vendor (the Lumen eye card). */
     static NuiState of(String nui, String svc, String stub, boolean bootCompleted) {
         String n = nui == null ? "" : nui;
@@ -68,7 +66,7 @@ final class NuiState {
     }
 
     @Override public int hashCode() {
-        return (kind.hashCode() * 31 + nui.hashCode()) * 31 + svc.hashCode();
+        return toString().hashCode();
     }
 
     @Override public String toString() {

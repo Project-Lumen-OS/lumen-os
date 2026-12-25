@@ -10,8 +10,6 @@
 # name	kind	needs	command from the root of the tree
 airplay-native	test	program:c++	apps/airplay/test/native/run.sh
 airplay-ui	hand	-	apps/airplay/test/ui/run.sh
-apps-eyeguard	test	-	vendors/xgimi/apps/eyeguard/test/run.sh
-apps-eyeguard-mutate	mutants	-	vendors/xgimi/apps/eyeguard/test/mutate.sh
 apps-program	test	-	tools/apps/test/app_test.py
 brand-bootanim-check	test	-	tools/brand/test/bootanim_check_test.py
 brand-brand	test	python:PIL,python:numpy	tools/brand/test/brand_test.py

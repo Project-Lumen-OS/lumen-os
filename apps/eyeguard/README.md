@@ -21,5 +21,5 @@ The XGIMI half (boot handshake, detector service, the user's switch read from th
 code table, the app entry and watch loop) is `vendors/xgimi/apps/eyeguard` (README there, with the full behaviour and
 the stock evidence). The recipe `vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers` layers both halves and the shared
 modules lumen-ui, lumen-eye and lumen-hal; both keep the package path `org/lumen/x50/eyeguard`. Tests:
-`./gradlew :eyeguard:check` (Robolectric: the windows, the notices in every language, and the whole app of both halves with a
-vendor service) and `sh vendors/xgimi/apps/eyeguard/test/run.sh [APK]` with its `mutate.sh` (the rules).
+`./gradlew :eyeguard:check` for both halves: the rules in plain Java, the windows, the notices in every language, and the whole app
+with a vendor service on an X50 Ultra and on an RS30. `./gradlew :eyeguard:pitCheck` breaks the rules on purpose.

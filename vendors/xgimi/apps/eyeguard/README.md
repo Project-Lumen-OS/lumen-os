@@ -3,8 +3,8 @@
 This folder is the vendor half of the app `org.lumen.x50.eyeguard` (APK LumenEyeGuard): the stock boot handshake
 (`Handshake`, `BootEnv`), the armed check (`Armed`, `Detector`, `StockSwitch`, `BlankCause`), the drawer state
 (`NuiState`, `NuiKind`), the model check (`Device`), the HAL transport and its generated code table (`Gmpf`, `GmpfCall`,
-`GmpfIface`, `HalCodes`), the app entry and its watch loop (`App`, `Watch`) and the host tests (`test/`). The generic
-half, `apps/eyeguard` (manifest, texts, cover, notice, guard state, log pace), is the top layer of the one recipe
+`GmpfIface`, `HalCodes`) and the app entry with its watch loop (`App`, `Watch`). The generic
+half, `apps/eyeguard` (manifest, texts, cover, notice, guard state, log pace, the tests of both halves), is the top layer of the one recipe
 `vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers`; both halves keep the package path.
 
 It runs on every model of the MT9681 family (X50, TITAN, RS30, MIRA, AURA). On stock, eye follow (eye-protection mode 0, "eye follow") keeps the picture running and the stock program
@@ -85,8 +85,8 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   (FAILED). A dialog (`NoticeActivity`, dark card, TvFocus OK button) when it runs as a persistent system app, a long
   toast otherwise.
 - The complete call list is `devices/g0111/research/allowed_x50eyeguard.tsv` (8 calls), enforced by
-  the rules of the packages on the sources (`appRules`) and the dex (`dexRules`); `EyeGuardTest` refuses any Call or row of 61, 66, 101,
-  126. Interface guard: version 1 and the X50 hash `715affd0...` (stock v1.2.64, any firmware) or `ecadd76e...` only
+  the rules of the packages on the sources (`appRules`) and the dex (`dexRules`). None of 61, 66, 101 and 126 is one of them, and every test of
+  the whole app looks at what its vendor got. Interface guard: version 1 and the X50 hash `715affd0...` (stock v1.2.64, any firmware) or `ecadd76e...` only
   on stock v1.2.54 (`org.lumen.hal.HashRule`; that table, `devices/g0111/research/aidl_codes_v1254.tsv`, has every call
   of this app with the same code), or nothing is sent.
 - Works on every model of `org.lumen.hal.GmpfModel` (`Device`: `ro.lumen.device` and `ro.boot.xgimi.modelname` name the
@@ -97,9 +97,8 @@ dialogs) and the eye card over the cover, never as a side effect of a safety act
 
 ## Build and test
 
-    sh vendors/xgimi/apps/eyeguard/test/run.sh [APK]   # host tests (Device, NuiState, Armed, StockSwitch, Handshake, Enforce, Guard, vendor calls) + HAL check
-    sh vendors/xgimi/apps/eyeguard/test/mutate.sh      # mutations of handshake, armed check, switch, cover, restore, call table: each must turn run.sh red
-    ./gradlew :eyeguard:check              # the windows, the notices and the whole app on Android 14 (Robolectric)
+    ./gradlew :eyeguard:check              # the rules in plain Java; the windows, the notices and the whole app on Android 14 (Robolectric)
+    ./gradlew :eyeguard:pitCheck           # each rule broken on purpose: a test has to see it
     ./gradlew app -Papp=LumenEyeGuard      # the package of the recipe (both halves and the modules), not signed
 
 It is not signed. A release signs it with the platform key of the model (`tools/sign/README.md`) and installs it as

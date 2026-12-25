@@ -102,22 +102,17 @@ final class Armed {
      * loop or a detector that does not come back, DETECTOR_UNSTEADY: Detector.Track#notSteady). PENDING inside those
      * windows. A model without a
      * detector service (det.inVendor(), the RS30) has nothing more to prove: h as it is, the reason noted when ARMED.
-     */
-    static Armed withDetector(Armed h, long now, String vendorStart, Detector.Track det) {
-        return withDetector(h, now, vendorStart, -1L, det);
-    }
-
-    /**
-     * {@link #withDetector(Armed, long, String, Detector.Track)} for a switch turned on after the boot: onAt =
-     * elapsedRealtime when 62 was seen going from off to on ({@link StockSwitch.Edge}, -1 none). The vendor starts
+     *
+     * A switch turned on after the boot: onAt = elapsedRealtime when 62 was seen going from off to on
+     * ({@link StockSwitch.Edge}, -1 none). The vendor starts
      * hd_server2 only then (with the switch off it never does), so the detector gets its {@link Detector#START_MS} to
      * start and {@link Detector#STABLE_MS} to run steadily from that moment: PENDING meanwhile, the picture stays on
      * as on stock. Not started or not steady after that = NOT_ARMED (fail closed).
      */
     static Armed withDetector(Armed h, long now, String vendorStart, long onAt, Detector.Track det) {
         if (h.notArmed()) return h;
-        if (det != null && det.inVendor()) return h.armed() ? new Armed(ArmState.ARMED, h.why + ", " + Detector.IN_VENDOR) : h;
-        String svc = det == null ? Detector.SERVICE : det.service;
+        if (det.inVendor()) return h.armed() ? new Armed(ArmState.ARMED, h.why + ", " + Detector.IN_VENDOR) : h;
+        String svc = det.service;
         long start;
         try {
             start = Long.parseLong(vendorStart == null ? "" : vendorStart.trim()) / 1_000_000L;
@@ -127,7 +122,7 @@ final class Armed {
         if (start <= 0) return new Armed(ArmState.NOT_ARMED, "no start time of xgimi_middle (" + vendorStart + ")", BlankCause.NO_ANSWER);
         boolean switchedOn = onAt > start;
         long from = switchedOn ? onAt : start;
-        if (det == null || !det.started) {
+        if (!det.started) {
             if (now <= from + Detector.START_MS) return new Armed(ArmState.PENDING, "human detection server " + svc + " not started yet");
             return new Armed(ArmState.NOT_ARMED, "human detection server " + svc + " never started (" + Detector.START_MS / 1000
                     + (switchedOn ? " s after the switch was turned on)" : " s after the vendor start)"), BlankCause.DETECTOR_MISSING);
@@ -202,15 +197,6 @@ final class Armed {
     /** the user switched eye protection off: nothing to guard (stock: no detection, the picture stays on) */
     boolean off() {
         return kind == ArmState.OFF;
-    }
-
-    @Override public boolean equals(Object o) {
-        return o instanceof Armed && ((Armed) o).kind == kind && ((Armed) o).why.equals(why)
-                && ((Armed) o).cause == cause;
-    }
-
-    @Override public int hashCode() {
-        return kind.hashCode() * 31 + why.hashCode();
     }
 
     @Override public String toString() {

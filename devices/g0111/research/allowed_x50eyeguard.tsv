@@ -12,8 +12,8 @@
 # HumanDetect_OnOff (the stock switch "smart eye protection"), 126 setHumanDetectMode writes hd_cutout_mask_mod (the
 # follow / safe mode). 66 setHumanDetectScreenOnOff is not stored but drives the vendor's own eye-protection cover (light
 # flag 0x400, events 503 / 603), so it is gone too, with its getter 67. The blank is the app's own black full-screen
-# window (Cover). Only getters of the settings remain: 127 mode, 62 switch. EyeGuardTest refuses rows and Calls for 61,
-# 66, 101, 126 (NEVER_SEND).
+# window (Cover). Only getters of the settings remain: 127 mode, 62 switch. The tests of the
+# whole app (./gradlew :eyeguard:check) look at every call that their vendor gets: never 61, 66, 101 or 126.
 # service	code	method	signature	reason
 -	0x00FFFFFF	getInterfaceVersion	int()	meta: version guard before the first call (must be 1)
 -	0x00FFFFFE	getInterfaceHash	String()	meta: hash guard (must be 715affd032170b4d256c28c9bbc3c6cbaf5de492)

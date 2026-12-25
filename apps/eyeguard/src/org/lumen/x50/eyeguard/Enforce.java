@@ -60,10 +60,6 @@ final class Enforce {
 
     private Enforce() {}
 
-    static Outcome run(Hal hal) {
-        return run(hal, false);
-    }
-
     /** blank: cover the picture (the mode only read for the log); otherwise read the mode. */
     static Outcome run(Hal hal, boolean blank) {
         if (!blank) return mode(hal);
