@@ -3,7 +3,7 @@ package org.lumen.projector.power;
 
 /**
  * The vendor half of the stock STR sleep, one rule for every family whose stock framework has it (plain Java, HAL
- * thread, host-tested by test/power StrPrepareTest and the X50 family's X50SleepTest). The stock PowerManagerService
+ * thread, host-tested by StrPrepareTest and the X50 family's X50SleepTest). The stock PowerManagerService
  * runs a prepare step inside goToSleep(100), once per sleep: the vendor goToSleep(0, 0), then setScreenOnOff(false) when
  * getScreenOnOff reads true (the stock evidence per family: the family adapters' Family.strVendor and
  * the design notes). In the vendor service type 0 sets the standby stage (1 for

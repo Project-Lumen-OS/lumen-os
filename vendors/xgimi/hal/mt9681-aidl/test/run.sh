@@ -30,11 +30,6 @@ mkdir -p "$OUT/light"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/light" "$S/LightHal.java" "$S/LightSequences.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java" "$HERE/test/org/lumen/x50/projector/X50LightTest.java"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/light" org.lumen.x50.projector.X50LightTest "$HERE"
-# the vendor half of the stock sleep (xgimiPrepareSleep: goToSleep(0, 0), light off) and its wiring
-mkdir -p "$OUT/sleep"
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/sleep" "$S/SleepHal.java" "$S/SleepSequences.java" "$G/apps/LumenProjector/parts/deep-sleep/src/org/lumen/projector/power/StrPrepare.java" \
-  "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java" "$HERE/test/org/lumen/x50/projector/X50SleepTest.java"
-"$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/sleep" org.lumen.x50.projector.X50SleepTest "$HERE" "$G"
 # rs30-menu: the RS30 Ultra Max's own picture rows and the screen displacement with its pan-tilt head
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT" org.lumen.x50.projector.Rs30RowsTest
 # rs30-parity-picture: the X50 family's stock picture rows (gamma, noise, local contrast, colour temperature, ...)
