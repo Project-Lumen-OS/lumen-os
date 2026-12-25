@@ -77,7 +77,7 @@ EOF
   fi
   [ "$MAIN" = P6WireTrace ] && echo "$HERE/P6Api.java" >> "$T/srcs"
   # the model's picture modes, which the clients hold their values to, with the menu ids it names them by
-  for c in projector/picture/PictureModes menu/FeatureId menu/FeatureKind; do echo "$S/$c.java"; done >> "$T/srcs"
+  for c in projector/picture/PictureModes menu/FeatureId menu/FeatureKind menu/Trait; do echo "$S/$c.java"; done >> "$T/srcs"
   mkdir -p "$T/classes"
   sort -u "$T/srcs" | sed 's/.*/"&"/' > "$T/srcs.q"
   J="$JH/bin/java -Dtables=$T/tree/assets/lumen_hal/picture_modes.tsv"
