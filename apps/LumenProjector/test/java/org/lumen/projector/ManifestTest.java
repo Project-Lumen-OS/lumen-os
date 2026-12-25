@@ -90,6 +90,35 @@ public final class ManifestTest {
         }
     }
 
+    /**
+     * This app can come from the Store to an image that is older, whose framework sends the keys of the remote and whose HDMI app asks
+     * for the next source by the names of these classes. Nobody else may send a key.
+     */
+    @Test
+    public void olderImagesFindTheReceiversThatTheyName() throws Exception {
+        for (String m : WHOLE) {
+            List<String> receivers = names(m, "receiver");
+            assertWithMessage(m).that(receivers).contains(".KeyReceiver");
+            assertWithMessage(m).that(receivers).contains(m.equals(WHOLE[1]) ? ".SourceReceiver" : ".source.SourceRequestReceiver");
+        }
+        assertWithMessage("the package that they name").that(all(WHOLE[1], "manifest").get(0).getAttribute("package")).isEqualTo("org.lumen.x50.projector");
+    }
+
+    /** One process for every projector app, and the two boot broadcasts that it waits for. */
+    @Test
+    public void everyProjectorAppRunsTheOneProcess() throws Exception {
+        for (String m : WHOLE) {
+            String own = all(m, "manifest").get(0).getAttribute("package");
+            assertWithMessage(m).that(full(own, of(all(m, "application").get(0), "name"))).isEqualTo("org.lumen.projector.App");
+            assertWithMessage(m).that(of(all(m, "application").get(0), "persistent")).isEqualTo("true");
+            List<String> receivers = new ArrayList<>();
+            for (String r : names(m, "receiver")) receivers.add(full(own, r));
+            assertWithMessage(m).that(receivers).contains("org.lumen.projector.BootReceiver");
+        }
+    }
+
+    private static String full(String own, String name) { return name.startsWith(".") ? own + name : name; }
+
     private static List<String> names(String path, String tag) throws Exception {
         List<String> out = new ArrayList<>();
         for (Element e : all(path, tag)) out.add(of(e, "name"));

@@ -24,14 +24,14 @@
 //                    installer, another or an unknown app is in front; EyeCardTest: the switch over the cover, and what it sends
 //                    Mt9681StartTest: what has to start before what on the MT9681 family; SerialPortTest: what a command of its
 //                    serial port writes; X50KeySleepTest: how it sleeps; X50MenuPagesTest: its own page;
-//                    ProjectorRemoteHostTest: when nobody asks for the remote, and who hears of one
+//                    ProjectorRemoteHostTest: what of the remote module may lie over the picture, and who hears of a remote
 //                    VendorEventsTest: the callbacks of the vendor that starts, and of one that starts again
 //                    X50SensorsTest: its sensors; ModelGuardTest: what its vendor client refuses on a model without the row
 //                    ModuleMenuRowsTest: the rows of a Store module in a menu that is built again
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
 //                    GeometryActivityTest: when a page of the MT9681 family may open, and how long it has the motors
-//                    X50RemoteHostTest: what of the remote module may lie over its picture; X50VoiceTest: the mic key of the MT9681 family; RecentsActivityTest: the long press of Home; HomeRowsTest: the home
+//                    X50VoiceTest: the mic key of the MT9681 family; RecentsActivityTest: the long press of Home; HomeRowsTest: the home
 //                    screen and the recent apps in the menu; CastOffTest: Google's Cast receiver
 // The other suites run from core/test and host/activity/test (their run.sh).
 plugins {

@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
-/** When nobody asks for a remote that is out of reach, and who hears of one that comes or goes; on the app of the MT9681 family. */
+/** When the reminder of the remote and its battery notice may lie over the picture, and who hears of one that comes or goes; on the app of the MT9681 family. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public final class ProjectorRemoteHostTest {
@@ -44,7 +44,7 @@ public final class ProjectorRemoteHostTest {
 
     private void front(String pkg) {
         ActivityManager.RunningTaskInfo t = new ActivityManager.RunningTaskInfo();
-        t.topActivity = new ComponentName(pkg, pkg + ".Main");
+        t.topActivity = pkg == null ? null : new ComponentName(pkg, pkg + ".Main");
         shadowOf(app.getSystemService(ActivityManager.class)).setTasks(Arrays.asList(t));
     }
 
@@ -61,12 +61,19 @@ public final class ProjectorRemoteHostTest {
         assertThat(gate(true)).isEqualTo(RemoteHost.FREE);
     }
 
-    @Test public void theQuestionWaitsForTheEyeProtectionAndTheAutoKeystone() {
-        front("org.lumen.x50.eyeguard");
-        assertThat(gate(true)).isEqualTo(RemoteHost.LATER);
-        front("org.example.film");
+    /** Every window of this app lies above the cover of that family, which is an activity of another one. */
+    @Test public void nothingComesOverTheEyeProtection() {
+        for (String over : new String[] {"org.lumen.x50.eyeguard", null}) {              // null: Android does not say what is in front
+            front(over);
+            assertThat(gate(true)).isEqualTo(RemoteHost.LATER);
+            assertThat(gate(false)).isEqualTo(RemoteHost.LATER);
+        }
+    }
+
+    @Test public void nothingComesOverThePatternOfAnAutoKeystone() {
         ReflectionHelpers.setStaticField(AkScreen.class, "sShown", true);
         assertThat(gate(true)).isEqualTo(RemoteHost.LATER);
+        assertThat(gate(false)).isEqualTo(RemoteHost.LATER);
     }
 
     @Test public void lumenSetupAndLumenHomeHearOfARemote() {
