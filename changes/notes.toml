@@ -770,6 +770,15 @@ en = "The signal panel and the sensor card speak your language. They were in Eng
 ru = "Панель «Сигнал» и карточка датчиков теперь на вашем языке. Раньше они были только на английском и русском."
 
 [[note]]
+id = "one-button"
+day = "2026-12-26"
+for = "all"
+from = "one-button-1226.md"
+en = "Buttons, lists and questions look the same in setup, updates, the Store and the parental pages, and only the chosen button is filled."
+ru = "Кнопки, списки и вопросы одинаковы в первой настройке, обновлении, Store и родительском контроле, закрашена только выбранная кнопка."
+short = ["The same buttons everywhere.", "Одинаковые кнопки во всех экранах."]
+
+[[note]]
 id = "installer-languages"
 day = "2026-12-26"
 for = "all"

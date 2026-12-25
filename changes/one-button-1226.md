@@ -1,0 +1,5 @@
+- All models: one button in Lumen Setup, the updater, Lumen Store, the parental pages, the prompt about a lost remote, the notice of the eye protection and the questions of every app; on Lumen OS Live the installer has it too. Only the button with the focus is filled. At rest the main one is an outline in the accent colour, any other a quiet pill. The blue outline around the focused button of a question is gone.
+- Lumen Setup: its rows, switches and lists are those of the other Lumen pages. The lists of languages, time zones and names scroll on the question card and start on the current entry, and the arrows no longer leave a card for the page below it.
+- The prompt about a lost remote shows the same picture of the remote as Lumen Setup: the signs on the Back and Home keys can be seen, and on the dark theme the remote is lighter.
+- Distances, corners and opacities that differed by a hair between screens (2 px, 3 %) are the same now.
+- Checked by tests and by a compiler, not yet on a projector.
