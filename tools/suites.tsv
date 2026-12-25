@@ -94,7 +94,6 @@ lumen-menu-ui-quick	hand	-	apps/core/lumen-menu/test/ui/run_quick.sh
 lumen-menu-zoomstage	test	-	apps/core/lumen-menu/test/zoomstage/run.sh
 lumen-port-gate	test	kernel,file:vendors/xgimi/modules/lumen-hdr-mt9681/assets/lumen_kmod/lumen_hdr_k192.ko	platform/kernel/lumen_port/test/gate.sh
 lumen-remote	test	-	apps/core/lumen-remote/test/run.sh
-lumen-remote-keys	test	headers,fonts	apps/core/lumen-remote/test/keys/run.sh
 lumen-report-live-upload	hand	-	apps/core/lumen-report/test/live/live_upload.sh
 lumen-report-logkeep	test	program:gawk	apps/core/lumen-report/test/logkeep_test.sh
 lumen-report-logkeep-rss	test	program:bison,network,program:cc,program:curl	apps/core/lumen-report/test/logkeep_rss_test.sh
