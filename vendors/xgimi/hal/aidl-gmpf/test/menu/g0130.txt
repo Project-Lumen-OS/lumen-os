@@ -95,9 +95,9 @@ set picture.memc=off: DONE | GmTv 31(0, 0) Display 148() READ
 set picture.memc=low: DONE | GmTv 31(0, 1) Display 148() READ
 set picture.memc=medium: DONE | GmTv 31(0, 2) Display 148() READ
 set picture.memc=high: DONE | GmTv 31(0, 3) Display 148() READ
-set picture.pro.reset: DONE | GmTv 164(0, 0, 2) READ
-set picture.reset: DONE | GmTv 164(0, 0, 1) GmTv 164(0, 0, 2) READ
-set picture.reset_all: DONE | GmTv 164(0, -8, 0) READ
+set picture.pro.reset: DONE | GmTv 164(0, 0, 2) Display 148() READ
+set picture.reset: DONE | GmTv 164(0, 0, 1) GmTv 164(0, 0, 2) Display 148() READ
+set picture.reset_all: DONE | GmTv 164(0, -8, 0) Display 148() READ
 set picture.custom_new: DONE | GmTv 195(-1) GmTv 33(0, 52) GmTv 34(0) READ GmTv 198(52) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 set picture.custom_base=standard: FAILED | GmTv 34(0) READ
 set picture.custom_base=sport: FAILED | GmTv 34(0) READ
@@ -168,19 +168,19 @@ set picture.wb2.blue_gain=55: DONE | GmTv 21(0, 55) Display 148() GmTv 22(0)
 set picture.wb2.red_offset=55: DONE | GmTv 23(0, 55) Display 148() GmTv 24(0)
 set picture.wb2.green_offset=55: DONE | GmTv 25(0, 55) Display 148() GmTv 26(0)
 set picture.wb2.blue_offset=55: DONE | GmTv 27(0, 55) Display 148() GmTv 28(0)
-set picture.wb2.reset: DONE | GmTv 164(0, 0, 458752) READ
+set picture.wb2.reset: DONE | Display 174() GmTv 164(0, 0, 458752) Display 174() Display 148() READ
 set picture.wb11.level=5: DONE | GmTv 166(5)
 set picture.wb11.level=100: DONE | GmTv 166(100)
 set picture.wb11.red=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 55, 42, 43) Display 148() GmTv 166(5)
 set picture.wb11.green=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 55, 43) Display 148() GmTv 166(5)
 set picture.wb11.blue=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 55) Display 148() GmTv 166(5)
-set picture.wb11.reset: DONE | GmTv 164(0, 0, 393216) READ
+set picture.wb11.reset: DONE | Display 174() GmTv 164(0, 0, 393216) Display 174() Display 148() READ
 set picture.cc.color=red: DONE | 
 set picture.cc.color=skin: DONE | 
 set picture.cc.hue=55: DONE | GmTv 118(0, 0, 7) GmTv 117(0, 0, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 118(0, 0, 7)
 set picture.cc.saturation=55: DONE | GmTv 118(0, 1, 7) GmTv 117(0, 1, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 118(0, 1, 7)
 set picture.cc.lightness=55: DONE | GmTv 118(0, 2, 7) GmTv 117(0, 2, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 118(0, 2, 7)
-set picture.cc.reset: DONE | GmTv 164(0, 0, 851968) READ
+set picture.cc.reset: DONE | Display 174() GmTv 164(0, 0, 851968) Display 174() Display 148() READ
 set eye.elder_color=off: DONE | GmTv 34(0) GmTv 179() GmTv 180(0) GmTv 179() READ
 set eye.elder_color=low: DONE | GmTv 34(0) GmTv 179() GmTv 182(0) GmTv 179() GmTv 181() READ
 set eye.elder_color=medium: DONE | GmTv 34(0) GmTv 179() GmTv 182(1) GmTv 179() GmTv 181() READ
@@ -766,6 +766,9 @@ set picture.memc=off: DONE | GmTv 31(0, 0) Display 148() GmTv 4() GmTv 78() READ
 set picture.memc=low: DONE | GmTv 31(0, 1) Display 148() GmTv 4() GmTv 78() READ
 set picture.memc=medium: DONE | GmTv 31(0, 2) Display 148() GmTv 4() GmTv 78() READ
 set picture.memc=high: DONE | GmTv 31(0, 3) Display 148() GmTv 4() GmTv 78() READ
+set picture.pro.reset: DONE | GmTv 164(0, 0, 2) Display 148() GmTv 4() GmTv 148(1) GmTv 18(0) GmTv 17(0, 1) GmTv 20(0) GmTv 19(0, 1) GmTv 22(0) GmTv 21(0, 1) GmTv 24(0) GmTv 23(0, 1) GmTv 26(0) GmTv 25(0, 1) GmTv 28(0) GmTv 27(0, 1) GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 43) GmTv 166(10) GmTv 166(20) GmTv 166(30) GmTv 166(40) GmTv 166(50) GmTv 166(60) GmTv 166(70) GmTv 166(80) GmTv 166(90) GmTv 166(100) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) READ
+set picture.reset: DONE | GmTv 164(0, 0, 1) GmTv 164(0, 0, 2) Display 148() GmTv 4() GmTv 148(1) GmTv 8(0) GmTv 7(0, 50) GmTv 6(0) GmTv 5(0, 51) GmTv 10(0) GmTv 9(0, 52) GmTv 12(0) GmTv 11(0, 53) GmTv 18(0) GmTv 17(0, 1) GmTv 20(0) GmTv 19(0, 1) GmTv 22(0) GmTv 21(0, 1) GmTv 24(0) GmTv 23(0, 1) GmTv 26(0) GmTv 25(0, 1) GmTv 28(0) GmTv 27(0, 1) GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 43) GmTv 166(10) GmTv 166(20) GmTv 166(30) GmTv 166(40) GmTv 166(50) GmTv 166(60) GmTv 166(70) GmTv 166(80) GmTv 166(90) GmTv 166(100) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) GmTv 78() READ Display 148() GmTv 4() GmTv 148(1) GmTv 147(1, 1) GmTv 148(1) GmTv 114(0) GmTv 113(0, 1) Display 148() GmTv 148(1)
+set picture.reset_all: DONE | GmTv 164(0, -8, 0) Display 148() GmTv 4() GmTv 148(1) GmTv 8(0) GmTv 7(0, 50) GmTv 6(0) GmTv 5(0, 51) GmTv 10(0) GmTv 9(0, 52) GmTv 12(0) GmTv 11(0, 53) GmTv 18(0) GmTv 17(0, 1) GmTv 20(0) GmTv 19(0, 1) GmTv 22(0) GmTv 21(0, 1) GmTv 24(0) GmTv 23(0, 1) GmTv 26(0) GmTv 25(0, 1) GmTv 28(0) GmTv 27(0, 1) GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 43) GmTv 166(10) GmTv 166(20) GmTv 166(30) GmTv 166(40) GmTv 166(50) GmTv 166(60) GmTv 166(70) GmTv 166(80) GmTv 166(90) GmTv 166(100) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) GmTv 78() READ Display 148() GmTv 4() GmTv 148(1) GmTv 147(1, 1) GmTv 148(1) GmTv 114(0) GmTv 113(0, 1) Display 148() GmTv 148(1)
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
 set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
 set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ
@@ -778,8 +781,8 @@ set hdmi.edid=enhanced: DONE note row: hdmi_mode_note | GmTv 4() GmTv 40(1) READ
 set game.mode=off: DONE | GmTv 4() Display 147(0) Display 146(1) READ
 set game.mode=on: DONE | GmTv 4() Display 77() Display 76(1) Display 147(0) Display 146(0) READ
 set game.mode=auto: DONE | GmTv 4() Display 147(1) READ
-set game.speed=basic_hfr: DONE | GmTv 4() GmTv 146(1) GmTv 145(0, 1) Display 76(1) READ GmTv 4() Display 148() GmTv 146(1) GmTv 145(1, 1) GmTv 146(1) GmTv 78()
-set game.speed=top_speed_hfr: DONE | GmTv 4() Display 76(2) READ GmTv 4() Display 148() GmTv 146(1) GmTv 145(1, 1) GmTv 146(1) GmTv 78() Display 38(0) Display 84()
+set game.speed=basic_hfr: DONE | GmTv 4() GmTv 146(1) GmTv 145(0, 1) Display 76(1) READ GmTv 4() Display 148() GmTv 146(1) GmTv 145(1, 1) GmTv 146(1) GmTv 148(1) GmTv 147(1, 1) GmTv 148(1) GmTv 114(0) GmTv 113(0, 1)
+set game.speed=top_speed_hfr: DONE | GmTv 4() Display 76(2) READ GmTv 4() Display 148() GmTv 146(1) GmTv 145(1, 1) GmTv 146(1) GmTv 148(1) GmTv 147(1, 1) GmTv 148(1) GmTv 114(0) GmTv 113(0, 1) Display 38(0) Display 84()
 set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
 set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
 set picture.dynamic_contrast=on: DONE | GmTv 113(0, 1) Display 148() GmTv 4() GmTv 78() READ
@@ -807,12 +810,15 @@ set picture.wb2.blue_gain=55: DONE | GmTv 21(0, 55) Display 148() GmTv 4() GmTv 
 set picture.wb2.red_offset=55: DONE | GmTv 23(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 24(0)
 set picture.wb2.green_offset=55: DONE | GmTv 25(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 26(0)
 set picture.wb2.blue_offset=55: DONE | GmTv 27(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 28(0)
+set picture.wb2.reset: DONE | Display 174() GmTv 164(0, 0, 458752) Display 174() Display 148() GmTv 4() GmTv 148(1) GmTv 18(0) GmTv 17(0, 1) GmTv 20(0) GmTv 19(0, 1) GmTv 22(0) GmTv 21(0, 1) GmTv 24(0) GmTv 23(0, 1) GmTv 26(0) GmTv 25(0, 1) GmTv 28(0) GmTv 27(0, 1) READ
 set picture.wb11.red=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 55, 42, 43) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
 set picture.wb11.green=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 55, 43) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
 set picture.wb11.blue=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 55) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
+set picture.wb11.reset: DONE | Display 174() GmTv 164(0, 0, 393216) Display 174() Display 148() GmTv 4() GmTv 148(1) GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 43) GmTv 166(10) GmTv 166(20) GmTv 166(30) GmTv 166(40) GmTv 166(50) GmTv 166(60) GmTv 166(70) GmTv 166(80) GmTv 166(90) GmTv 166(100) READ
 set picture.cc.hue=55: DONE | GmTv 118(0, 0, 7) GmTv 117(0, 0, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 0, 7)
 set picture.cc.saturation=55: DONE | GmTv 118(0, 1, 7) GmTv 117(0, 1, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 1, 7)
 set picture.cc.lightness=55: DONE | GmTv 118(0, 2, 7) GmTv 117(0, 2, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 2, 7)
+set picture.cc.reset: DONE | Display 174() GmTv 164(0, 0, 851968) Display 174() Display 148() GmTv 4() GmTv 148(1) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) READ
 set picture.pq.brightness=55: DONE | GmTv 7(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.contrast=55: DONE | GmTv 5(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.saturation=55: DONE | GmTv 9(0, 55) Display 148() GmTv 4() GmTv 78() READ
@@ -863,6 +869,9 @@ set picture.memc=off: DONE | GmTv 31(0, 0) Display 148() GmTv 4() GmTv 78() READ
 set picture.memc=low: DONE | GmTv 31(0, 1) Display 148() GmTv 4() GmTv 78() READ
 set picture.memc=medium: DONE | GmTv 31(0, 2) Display 148() GmTv 4() GmTv 78() READ
 set picture.memc=high: DONE | GmTv 31(0, 3) Display 148() GmTv 4() GmTv 78() READ
+set picture.pro.reset: DONE | GmTv 164(0, 0, 2) Display 148() GmTv 4() GmTv 148(1) GmTv 18(0) GmTv 17(0, 1) GmTv 20(0) GmTv 19(0, 1) GmTv 22(0) GmTv 21(0, 1) GmTv 24(0) GmTv 23(0, 1) GmTv 26(0) GmTv 25(0, 1) GmTv 28(0) GmTv 27(0, 1) GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 43) GmTv 166(10) GmTv 166(20) GmTv 166(30) GmTv 166(40) GmTv 166(50) GmTv 166(60) GmTv 166(70) GmTv 166(80) GmTv 166(90) GmTv 166(100) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) READ
+set picture.reset: DONE | GmTv 164(0, 0, 1) GmTv 164(0, 0, 2) Display 148() GmTv 4() GmTv 148(1) GmTv 8(0) GmTv 7(0, 50) GmTv 6(0) GmTv 5(0, 51) GmTv 10(0) GmTv 9(0, 52) GmTv 12(0) GmTv 11(0, 53) GmTv 18(0) GmTv 17(0, 1) GmTv 20(0) GmTv 19(0, 1) GmTv 22(0) GmTv 21(0, 1) GmTv 24(0) GmTv 23(0, 1) GmTv 26(0) GmTv 25(0, 1) GmTv 28(0) GmTv 27(0, 1) GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 43) GmTv 166(10) GmTv 166(20) GmTv 166(30) GmTv 166(40) GmTv 166(50) GmTv 166(60) GmTv 166(70) GmTv 166(80) GmTv 166(90) GmTv 166(100) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) GmTv 78() READ Display 148() GmTv 4() GmTv 148(1) GmTv 147(1, 1) GmTv 148(1) GmTv 114(0) GmTv 113(0, 1) Display 148() GmTv 148(1)
+set picture.reset_all: DONE | GmTv 164(0, -8, 0) Display 148() GmTv 4() GmTv 148(1) GmTv 8(0) GmTv 7(0, 50) GmTv 6(0) GmTv 5(0, 51) GmTv 10(0) GmTv 9(0, 52) GmTv 12(0) GmTv 11(0, 53) GmTv 18(0) GmTv 17(0, 1) GmTv 20(0) GmTv 19(0, 1) GmTv 22(0) GmTv 21(0, 1) GmTv 24(0) GmTv 23(0, 1) GmTv 26(0) GmTv 25(0, 1) GmTv 28(0) GmTv 27(0, 1) GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 43) GmTv 166(10) GmTv 166(20) GmTv 166(30) GmTv 166(40) GmTv 166(50) GmTv 166(60) GmTv 166(70) GmTv 166(80) GmTv 166(90) GmTv 166(100) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) GmTv 78() READ Display 148() GmTv 4() GmTv 148(1) GmTv 147(1, 1) GmTv 148(1) GmTv 114(0) GmTv 113(0, 1) Display 148() GmTv 148(1)
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
 set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
 set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ
@@ -875,8 +884,8 @@ set hdmi.edid=enhanced: DONE note row: hdmi_mode_note | GmTv 4() GmTv 40(1) READ
 set game.mode=off: DONE | GmTv 4() Display 147(0) Display 146(1) READ
 set game.mode=on: DONE | GmTv 4() Display 77() Display 76(2) Display 147(0) Display 146(0) READ
 set game.mode=auto: DONE | GmTv 4() Display 147(1) READ
-set game.speed=basic_hfr: DONE | GmTv 4() GmTv 146(1) GmTv 145(0, 1) Display 76(1) READ GmTv 4() Display 148() GmTv 146(1) GmTv 145(1, 1) GmTv 146(1) GmTv 78()
-set game.speed=top_speed_hfr: DONE | GmTv 4() Display 76(2) READ GmTv 4() Display 148() GmTv 146(1) GmTv 145(1, 1) GmTv 146(1) GmTv 78() Display 38(0) Display 84()
+set game.speed=basic_hfr: DONE | GmTv 4() GmTv 146(1) GmTv 145(0, 1) Display 76(1) READ GmTv 4() Display 148() GmTv 146(1) GmTv 145(1, 1) GmTv 146(1) GmTv 148(1) GmTv 147(1, 1) GmTv 148(1) GmTv 114(0) GmTv 113(0, 1)
+set game.speed=top_speed_hfr: DONE | GmTv 4() Display 76(2) READ GmTv 4() Display 148() GmTv 146(1) GmTv 145(1, 1) GmTv 146(1) GmTv 148(1) GmTv 147(1, 1) GmTv 148(1) GmTv 114(0) GmTv 113(0, 1) Display 38(0) Display 84()
 set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
 set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
 set picture.dynamic_contrast=on: DONE | GmTv 113(0, 1) Display 148() GmTv 4() GmTv 78() READ
@@ -904,12 +913,15 @@ set picture.wb2.blue_gain=55: DONE | GmTv 21(0, 55) Display 148() GmTv 4() GmTv 
 set picture.wb2.red_offset=55: DONE | GmTv 23(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 24(0)
 set picture.wb2.green_offset=55: DONE | GmTv 25(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 26(0)
 set picture.wb2.blue_offset=55: DONE | GmTv 27(0, 55) Display 148() GmTv 4() GmTv 78() GmTv 28(0)
+set picture.wb2.reset: DONE | Display 174() GmTv 164(0, 0, 458752) Display 174() Display 148() GmTv 4() GmTv 148(1) GmTv 18(0) GmTv 17(0, 1) GmTv 20(0) GmTv 19(0, 1) GmTv 22(0) GmTv 21(0, 1) GmTv 24(0) GmTv 23(0, 1) GmTv 26(0) GmTv 25(0, 1) GmTv 28(0) GmTv 27(0, 1) READ
 set picture.wb11.red=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 55, 42, 43) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
 set picture.wb11.green=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 55, 43) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
 set picture.wb11.blue=55: DONE | GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 55) Display 148() GmTv 4() GmTv 78() GmTv 166(5)
+set picture.wb11.reset: DONE | Display 174() GmTv 164(0, 0, 393216) Display 174() Display 148() GmTv 4() GmTv 148(1) GmTv 166(5) GmTv 165(5, 1, 20, 5, 41, 42, 43) GmTv 166(10) GmTv 166(20) GmTv 166(30) GmTv 166(40) GmTv 166(50) GmTv 166(60) GmTv 166(70) GmTv 166(80) GmTv 166(90) GmTv 166(100) READ
 set picture.cc.hue=55: DONE | GmTv 118(0, 0, 7) GmTv 117(0, 0, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 0, 7)
 set picture.cc.saturation=55: DONE | GmTv 118(0, 1, 7) GmTv 117(0, 1, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 1, 7)
 set picture.cc.lightness=55: DONE | GmTv 118(0, 2, 7) GmTv 117(0, 2, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 2, 7)
+set picture.cc.reset: DONE | Display 174() GmTv 164(0, 0, 851968) Display 174() Display 148() GmTv 4() GmTv 148(1) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) READ
 set picture.pq.brightness=55: DONE | GmTv 7(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.contrast=55: DONE | GmTv 5(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.saturation=55: DONE | GmTv 9(0, 55) Display 148() GmTv 4() GmTv 78() READ
@@ -1083,15 +1095,15 @@ set picture.wb2.blue_gain=55: FAILED | GmTv 21(0, 55) GmTv 22(0)
 set picture.wb2.red_offset=55: FAILED | GmTv 23(0, 55) GmTv 24(0)
 set picture.wb2.green_offset=55: FAILED | GmTv 25(0, 55) GmTv 26(0)
 set picture.wb2.blue_offset=55: FAILED | GmTv 27(0, 55) GmTv 28(0)
-set picture.wb2.reset: FAILED | GmTv 164(0, 0, 458752) READ
+set picture.wb2.reset: FAILED | Display 174() GmTv 164(0, 0, 458752) Display 174() READ
 set picture.wb11.red=55: FAILED | GmTv 166(5) GmTv 166(5)
 set picture.wb11.green=55: FAILED | GmTv 166(5) GmTv 166(5)
 set picture.wb11.blue=55: FAILED | GmTv 166(5) GmTv 166(5)
-set picture.wb11.reset: FAILED | GmTv 164(0, 0, 393216) READ
+set picture.wb11.reset: FAILED | Display 174() GmTv 164(0, 0, 393216) Display 174() READ
 set picture.cc.hue=55: FAILED | GmTv 118(0, 0, 7) GmTv 118(0, 0, 7)
 set picture.cc.saturation=55: FAILED | GmTv 118(0, 1, 7) GmTv 118(0, 1, 7)
 set picture.cc.lightness=55: FAILED | GmTv 118(0, 2, 7) GmTv 118(0, 2, 7)
-set picture.cc.reset: FAILED | GmTv 164(0, 0, 851968) READ
+set picture.cc.reset: FAILED | Display 174() GmTv 164(0, 0, 851968) Display 174() READ
 set eye.elder_color=off: DONE | GmTv 34(0) GmTv 179() GmTv 179() READ
 set eye.elder_color=low: FAILED | GmTv 34(0) GmTv 179() GmTv 180(1) GmTv 182(0) GmTv 179() READ
 set eye.elder_color=medium: FAILED | GmTv 34(0) GmTv 179() GmTv 180(1) GmTv 182(1) GmTv 179() READ
