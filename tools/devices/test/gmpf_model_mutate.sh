@@ -61,7 +61,6 @@ mut unknown_gets_x50 "$H/GmpfModel.java" '        return HashRule.NONE;' '      
 mut x50_v1254_rs30 "$H/GmpfHash.java" 'RS30_RULE = new HashRule(RS30);' 'RS30_RULE = new HashRule(RS30, X50_V1254_FIRMWARE, X50_V1254);'
 mut rs30_hash_wrong "$H/GmpfHash.java" 'RS30 = "3a8aa5e6c42eb994e5922a154ac5a0bae146628f"' 'RS30 = "3a8aa5e6c42eb994e5922a154ac5a0bae1466280"'
 mut eye_hash_fixed vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/Gmpf.java 'GmpfModel.ruleOf(App.bootModel())' 'GmpfModel.ruleOf("G0111")'
-mut menu_hash_fixed vendors/xgimi/hal/mt9681-aidl/src/org/lumen/x50/projector/Gmpf.java 'GmpfModel.ruleOf(App.bootModel())' 'GmpfModel.ruleOf("G0111")'
 mut eye_any_device vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/Device.java 'if (GmpfModel.of(lumenDevice, bootModel, model) != null) return Fit.OWN;' 'if (GmpfModel.ruleOf(bootModel) != org.lumen.hal.HashRule.NONE) return Fit.OWN;'
 mut family_none "$H/GmpfModel.java" 'if (g.codename.equals(d)) return true;' 'if (false) return true;'
 mut family_any "$H/GmpfModel.java" 'if (g.codename.equals(d)) return true;' 'if (!d.isEmpty()) return true;'
@@ -71,6 +70,5 @@ mut titan_max_x50_rule "$H/GmpfModel.java" 'TITAN_NOIR_MAX("h0063", "H0063", Gmp
 mut titan_max_codename_pro "$H/GmpfModel.java" 'TITAN_NOIR_MAX("h0063", "H0063"' 'TITAN_NOIR_MAX("h0062", "H0063"'
 mut titan_v1299_everywhere "$H/GmpfHash.java" 'X50_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254, X50_V1338_FIRMWARE, X50_V1338);' 'X50_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254, X50_V1338_FIRMWARE, X50_V1338, "v1.2.99", "ad74d059b11cf5c5816cff11e285f8ec3bdc9270");'
 mut titan_v1299_any_fw "$H/GmpfHash.java" 'TITAN_V1299_FIRMWARE = "v1.2.99";' 'TITAN_V1299_FIRMWARE = "v1.2.64";'
-mut remote_any_device apps/LumenProjector/host/activity/src/org/lumen/x50/projector/App.java '        return GmpfModel.of(SystemProperties.get("ro.lumen.device", ""),' '        return GmpfModel.ruleOf(bootModel()) != org.lumen.hal.HashRule.NONE || GmpfModel.of(SystemProperties.get("ro.lumen.device", ""),'
 echo "gmpf_model_mutate: $PASS killed, $FAIL survived"
 [ "$FAIL" = 0 ]

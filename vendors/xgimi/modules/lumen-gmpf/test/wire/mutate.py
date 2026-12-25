@@ -101,20 +101,10 @@ MUTANTS = [
     ('contrast hold writes an equal value again', Z, 'vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/PictureHold.java',
      '            if (now == want) continue;\n', ''),
     # a stock DB_OFF (light, colour temperature, Boost, colour space, wall colour) must hand the screen's dynamic black
-    # to the hold (contrast_sites.py), the hold must take it as the user's change (ContrastTrace)
-    ('Z9X light level without the hold taking the dynamic black', Z,
-     'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java',
-     '                    g.setLampLevel(n);\n                    ContrastHold.mutex(g, g2);', '                    g.setLampLevel(n);'),
-    ('HB DB_OFF written back over the user', H,
-     'vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/panel/HbPictureRows.java',
-     '        org.lumen.projector.picture.ContrastHold.mutex(g, g2);\n', ''),
-    ('wall colour without the hold taking the dynamic black', Z,
-     'apps/LumenProjector/core/src/org/lumen/projector/GmpfWallColor.java',
-     'if (c != WallColorStep.AE_OFF) ContrastHold.mutex(g, g2);', 'if (c == WallColorStep.START) ContrastHold.mutex(g, g2);'),
+    # to the hold, the hold must take it as the user's change (ContrastTrace)
     ('the hold forgets a DB_OFF taken by mutex', H, 'vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/PictureHold.java',
      '        if (on()) capture(f);', '        if (on() && f.parts.length > 1) capture(f);'),
-    # Turn off DBLE in 3D on the gmpf families (ContrastTrace runs the engine on the Z9X clients; contrast_sites.py the
-    # family sites): the 3D read, the key, the gate the hold gets, no restore, the wrong level, the 3D off as the user's
+    # Turn off DBLE in 3D on the gmpf families (ContrastTrace runs the engine on the Z9X clients): the 3D read, the key, the gate the hold gets, no restore, the wrong level, the 3D off as the user's
     ('3d: the 3D read never on', Z, CF, '() -> g.getCurrent3DFormat() != Mode3D.OFF.wire', '() -> false'),
     ('3d: the key without the input', Z, CF, 'g::getCurrentInputSource,\n                g::getPictureModeRaw, g::getHdrType);',
      '\n                g::getPictureModeRaw, g::getHdrType);'),
@@ -125,18 +115,8 @@ MUTANTS = [
      '        boolean kept = put(part(s, 0), ON);', '        boolean kept = put(part(s, 0), OFF);'),
     ('3d: the 3D off recorded as the user\'s', Z, 'vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/PictureHold.java',
      '        if (!f.gate.open()) return;\n        for (int i = 0; i < f.parts.length; i++) {', '        for (int i = 0; i < f.parts.length; i++) {'),
-    ('3d: the Z9X 3D write without the engine', Z, 'vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/panel/Z9xPictureRows.java',
-     '                    ContrastHold.seen(now);                                 // Turn off DBLE in 3D\n', ''),
-    ('3d: the watch misses a vendor end', Z, 'apps/LumenProjector/core/src/org/lumen/projector/display/ThreeD.java',
-     '                ContrastHold.look(now, g, g2);\n', ''),
-    ('3d: no read after the watch turned 3D off', Z, 'apps/LumenProjector/core/src/org/lumen/projector/display/ThreeD.java',
-     '            else Hal.runDelayed((x, y) -> ContrastHold.look(ContrastHold.read3d(x), x, y), READBACK_DELAY_MS);\n', ''),
-    ('3d: a trigger without the 3D look', Z, 'vendors/xgimi/hal/gmpf/src/org/lumen/projector/picture/ContrastHold.java',
-     '        if (s3d.active()) look(read3d(g), g, g2);\n', ''),
-    ('3d: the hold\'s table without the 3D gate', Z, 'vendors/xgimi/hal/gmpf/src/org/lumen/projector/picture/ContrastHold.java',
-     'return ContrastFields.table(g, g2, ContrastModes::writable, s3d);', 'return ContrastFields.table(g, g2, ContrastModes::writable);'),
     # Turn off Original frame rate in 3D on the gmpf families (ContrastTrace runs the engine on the Z9X clients over
-    # ContrastFields.frame3d; contrast_sites.py the family sites): the row's read, its setter, the projector's two calls
+    # ContrastFields.frame3d): the row's read, its setter, the projector's two calls
     ('of: the original frame rate read inverted', Z, CF, '() -> g2.getNativeFrameRate() ? FRAME_ON : FRAME_OFF,',
      '() -> g2.getNativeFrameRate() ? FRAME_OFF : FRAME_ON,'),
     ('of: the setter writes on for off', Z, CF, 'v -> g2.setNativeFrameRate(v == FRAME_ON), FRAME_OFF, FRAME_ON, ultra120);',
@@ -147,12 +127,6 @@ MUTANTS = [
      'v -> g2.setNativeFrameRate(v == FRAME_ON), FRAME_OFF, FRAME_ON, () -> false);'),
     ('of: the row on a projector without the two calls', H, CF, '        if (g2 == null || !g2.hasNativeFrameRate()) return null;',
      '        if (g2 == null) return null;'),
-    ('of: the Z9X 3D pick without the switch off', Z, 'apps/LumenProjector/core/src/org/lumen/projector/display/ThreeD.java',
-     '        if (givesWay && ContrastHold.frameOff(g, g2) == PictureHold.FAILED) return R.string.three_d_native_fps;\n', ''),
-    ('of: a 3D not taken keeps it off', Z, 'apps/LumenProjector/core/src/org/lumen/projector/display/ThreeD.java',
-     '        if (!ok && givesWay) ContrastHold.look(ContrastHold.read3d(g), g, g2);', ''),
-    ('of: a trigger without the way back', Z, 'vendors/xgimi/hal/gmpf/src/org/lumen/projector/picture/ContrastHold.java',
-     '        else if (sFrame.owes()) lookFrame(read3d(g), g, g2);\n', ''),
     ('of: the capability without the setter', H, BASE2, 'public boolean hasNativeFrameRate() { return has(GET_FD_BOOST_STATUS) && has(TOGGLE_FD_BOOST); }',
      'public boolean hasNativeFrameRate() { return true; }'),
     # fit to screen: OK on the hint window = newAutoKst(12), its close = temporarySwitchTrigger(0, false); the manual

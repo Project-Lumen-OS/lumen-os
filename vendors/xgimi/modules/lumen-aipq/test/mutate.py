@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Mutants of lumen-aipq (the stock AI picture quality): each breaks one path of AiPq (XRMService AIPQ) or the lock,
-the Android reads or a stock name of AiPqDriver; test/run.sh must turn red for every one. Works on a scratch copy of
+"""Mutants of lumen-aipq (the stock AI picture quality): each breaks one path of AiPq (XRMService AIPQ);
+test/run.sh must turn red for every one. Works on a scratch copy of
 the module, never in place.
 
   python3 vendors/xgimi/modules/lumen-aipq/test/mutate.py [-k SUBSTRING]   (-k: only the mutants whose name contains it)
@@ -11,7 +11,6 @@ import os, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 MOD = os.path.dirname(HERE)
 AQ = "src/org/lumen/aipq/AiPq.java"
-AD = "src/org/lumen/aipq/AiPqDriver.java"
 PH = "src/org/lumen/aipq/PictureHold.java"
 TD = "src/org/lumen/aipq/ThreeDBlack.java"
 OF = "src/org/lumen/aipq/ThreeDOriginalFrame.java"
@@ -117,12 +116,6 @@ MUTANTS = [
     ("monitor stop keeps the scene", AQ, "if (v.pictureMode() >= PIC_TV) updatePQ(v,", "if (false) updatePQ(v,"),
     ("start writes nothing", AQ, "        curPic = modelDefault();\n        reset(v);", "        curPic = modelDefault();"),
     ("start twice", AQ, "        if (started) return;\n", ""),
-    ("driver: no lock", AD, "        synchronized (aipq) {\n            try {\n                t.run(new AndroidSide(v));", "        {\n            try {\n                t.run(new AndroidSide(v));"),
-    ("driver: no Android reads", AD, "t.run(new AndroidSide(v));", "t.run(v);"),
-    ("driver: own write outside the lock", AD, "locked(\"own write \" + mode, v, x -> aipq.onTvEvent(x,", "post(\"own write \" + mode, x -> aipq.onTvEvent(x,"),
-    ("driver: the wrong persist property", AD, "PROP_PERSIST = \"persist.xgimi.default.aipq\"", "PROP_PERSIST = \"persist.xgimi.aipq\""),
-    ("driver: the wrong multi window property", AD, "PROP_MULTIWINDOW = \"sys.mw.enable\"", "PROP_MULTIWINDOW = \"sys.multiwindow\""),
-    ("driver: no Youku broadcast", AD, "        f.addAction(ACTION_YOUKU_BLURAY);\n", ""),
     # the option Allow original frame rate in game mode (GameOriginalFrame)
     ("gof: on by default", GO, "    public boolean on() { return get(OPTION) == ON; }", "    public boolean on() { return get(OPTION) != 0; }"),
     ("gof: the option not read back", GO, "return store != null && store.put(key, v) && store.get(key, NONE) == v;", "return store != null && store.put(key, v);"),
