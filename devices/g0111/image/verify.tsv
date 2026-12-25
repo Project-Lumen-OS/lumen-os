@@ -275,7 +275,7 @@ xgimi	blob-scan
 # devices/<C>/certs/apex/FINGERPRINTS.txt, by the retired sign_x50_base.py): vendors/xgimi/lines/x50/base-parity.md
 *	apk	system/priv-app/LumenHome/LumenHome.apk	stage/LumenHome.apk	devices/g0111/image/build_home_x50.sh
 *	apk-signer	pcert
-*	apk-dex	classes.dex	@0@ does not name org.lumen.x50.projector (not the device-aware Home)	org.lumen.x50.projector
+*	apk-dex	classes.dex	@0@ does not ask Android for the projector app of the image	Lorg/lumen/system/ProjectorApp;
 *	apk-note	Home system/priv-app/LumenHome/LumenHome.apk sha256 @sha@ on the {codename} key, oat removed
 *	apk-signer	pcert
 *	apk	system/product/app/LeanbackIME/LeanbackIME.apk	stage/LumenKeyboard.apk	tools/devices/build_apps.sh
@@ -296,7 +296,7 @@ xgimi	apk-note	TvSettings RRO system/product/overlay/LumenTvSettingsOverlay.apk 
 *	apk	system/app/LumenTvInput/LumenTvInput.apk	stage/LumenTvInput.apk	tools/devices/build_apps.sh g0111
 *	apk-signer	pcert
 *	apk-package	org.lumen.tvinput	@0@ is package @got@, not org.lumen.tvinput (the base app's package)
-*	apk-dex	classes.dex	@0@ is not the base TV input of LumenTvInput.layers (a source picker, or no PortState)	!Lorg/lumen/tvinput/InputPickerActivity;	Lorg/lumen/tvinput/PortState;
+*	apk-dex	classes.dex	@0@ is not the HDMI app of apps/tvinput (a source picker, or no PortState)	!Lorg/lumen/tvinput/InputPickerActivity;	Lorg/lumen/tvinput/PortState;
 *	apk-note	TV input system/app/LumenTvInput/LumenTvInput.apk sha256 @sha@ on the {codename} key, oat removed
 # every APK of Lumen's own packages is this tree's build: byte for byte an APK staged in IN/stage (Gradle apks, signed
 # on the Mac) or a prebuilt pin (devices/_image/prebuilt.tsv); a base copy only by a row of devices/_image/kept_apks.tsv
