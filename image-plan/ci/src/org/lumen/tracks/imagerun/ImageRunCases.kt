@@ -988,13 +988,13 @@ private fun graphRelease() {
 /** Nobody has started the computer with the keys yet. The run ends instead of waiting on a runner, says who waits, and goes on where it stopped. */
 private fun graphWaits() {
     val root = place("graph-waits")
-    val given = LocalRunner.neutralInputs(place("graph-waits-inputs"), small)
+    val given = LocalRunner.neutralInputs(place("graph-waits-inputs"), small + stocks("g0155").associate { "g0155-$it" to "g0155" })
     var signs = false
     val host = hosts(root, given, signs = { signs })
     val run = host.images(LocalStart(mapOf("models" to "g0082 g0155", "kind" to "beta"), 1), REVISION)
     val first = run.upTo(null)
     first.states("plan" to "success", "common" to "success", "image" to "failure", "report" to "failure")
-    val pairs = stocks("g0082").map { "g0082-$it" } + "g0155-v1.1.78"
+    val pairs = listOf("g0082", "g0155").flatMap { model -> live(model).first.map { "$model-$it" } }
     for (pair in pairs) first.said("$pair waits for its signature")
     first.said("${pairs.size} of ${pairs.size} images wait for their signature")
     check("${pairs.size} of them wait for their signature: ${pairs.sorted().joinToString(" ")}. Start `sign_job.py`" in Files.readString(root.resolve("artifacts-1/public/public.md")))
@@ -1027,7 +1027,7 @@ private fun graphWaits() {
     LocalRunner.neutralSigner(spoiled.resolve("handover"))
     val object1 = Files.walk(spoiled.resolve("handover")).use { all -> all.filter { "/answer/objects/" in "$it" }.toList() }.single()
     Files.writeString(object1, "something else\n")
-    other.again().run { states("plan" to "success", "common" to "success", "image" to "failure", "report" to "failure"); said("the signed files of g0155-v1.1.78 are refused") }
+    other.again().run { states("plan" to "success", "common" to "success", "image" to "failure", "report" to "failure"); said("the signed files of g0155-${live("g0155").first.first()} are refused") }
 }
 
 /** One model of a start is at its last beta and the other one is not. Then its number is raised by the form. */
