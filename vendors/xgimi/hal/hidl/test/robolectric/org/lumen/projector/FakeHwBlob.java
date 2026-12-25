@@ -43,6 +43,8 @@ public class FakeHwBlob {
 
     @Implementation protected int getInt32(long at) { return bytes.getInt((int) at); }
 
+    @Implementation protected float getFloat(long at) { return bytes.getFloat((int) at); }
+
     @Implementation protected void putInt8(long at, byte v) { bytes.put((int) at, v); }
 
     @Implementation protected void putInt16(long at, short v) { bytes.putShort((int) at, v); }

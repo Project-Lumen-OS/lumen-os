@@ -15,6 +15,7 @@ import org.junit.Test;
 import org.lumen.hal.AidlTransport;
 import org.lumen.hal.GmpfHash;
 import org.lumen.hal.HashRule;
+import org.lumen.menu.FeatureId;
 import org.lumen.projector.panel.GmpfZoom;
 import org.lumen.projector.ui.OverlayHost;
 import org.robolectric.annotation.Config;
@@ -86,5 +87,13 @@ public final class AidlZoomTest extends GmpfSession {
         assertThat(order()).contains("Display 95(12)");
         press(KeyEvent.KEYCODE_DPAD_LEFT);
         assertThat(order()).containsExactly("Display 98()", "Display 190()").inOrder();
+    }
+
+    /** The rotation of the picture is no part of this app, so nothing opens, whoever asks. */
+    @Test public void theRotationHasNoScreen() {
+        boot();
+        assertThat(Family.menu().features(app).open(FeatureId.KEYSTONE_ROTATION, null)).isFalse();
+        settle();
+        assertThat(OverlayHost.get(app).current()).isNull();
     }
 }
