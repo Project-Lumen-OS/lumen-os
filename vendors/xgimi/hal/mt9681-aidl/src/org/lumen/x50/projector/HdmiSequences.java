@@ -6,7 +6,7 @@ import org.lumen.projector.game.GameState;
 /**
  * The stock X50 HDMI call sequences of the menu (plain Java, host-tested by test/HdmiAudioTest). Worker thread only
  * (Gmpf refuses the main thread). The HDMI-only rows act only while TV 4 getCurrentInputSource reads an HDMI input:
- * the stock rows live on the input's own signal page, and the vendor applies EDID / range / game mode to the input on
+ * the stock rows live on the input's own signal page, and the vendor applies EDID and range to the input on
  * screen (setEdidVersion takes no port).
  */
 final class HdmiSequences {
@@ -32,106 +32,6 @@ final class HdmiSequences {
         needHdmi(h);
         if (HdmiHal.EDID.needsWrite(h.edidVersion(), row)) h.edidVersionSet(HdmiHal.EDID.wire(row));
         return h.edidVersion();
-    }
-
-    /**
-     * Game mode level, stock gmuiapi DisplayManager.setGameMode as the HB QuickPanelController.onGameMode sends it:
-     * off = 147(0) + 146(1); on = 77 read, 76(that option) again, 147(0) + 146(0); auto = 147(1). Read back with 77 + 148
-     * (GameState.mode: UNKNOWN = the vendor's answer does not fit).
-     */
-    static int gameModeSet(HdmiHal h, int level) throws Exception {
-        if (level < GameState.OFF || level > GameState.AUTO) throw new IllegalArgumentException("game mode " + level);
-        needHdmi(h);
-        boolean ok;
-        if (level == GameState.OFF) {
-            ok = h.gameTypeSet(HdmiHal.GAME_TYPE_MANUAL);
-            ok &= h.gameStateSet(false);
-        } else if (level == GameState.ON) {
-            int o = h.gameOption();
-            if (o >= 0 && o <= HdmiHal.GAME_OPTION_MAX) h.gameOptionSet(o);
-            ok = h.gameTypeSet(HdmiHal.GAME_TYPE_MANUAL);
-            ok &= h.gameStateSet(true);
-        } else {
-            ok = h.gameTypeSet(HdmiHal.GAME_TYPE_AUTO);
-        }
-        if (!ok) throw new IllegalStateException("147 / 146 returned false");
-        return gameModeRead(h);
-    }
-
-    /** 77 then 148: the game mode level, UNKNOWN when the reply does not fit. */
-    static int gameModeRead(HdmiHal h) throws Exception {
-        int opt = h.gameOption();
-        return GameState.mode(GameState.of(h.gameProp(), opt));
-    }
-
-    /** ALLM, stock PictureRepository.setGameEnhanceTiming: TV 129 setAllmEnable(z), read back TV 130. */
-    static boolean allmSet(HdmiHal h, boolean on) throws Exception {
-        h.allmSet(on);
-        return h.allm();
-    }
-
-    // ------------------------------------------------------------------ game speed (stock game mode level)
-
-    /**
-     * The X50 settings tree game_enhance_mode page lists, after the game mode and the ALLM choice, the level title and
-     * two radios: image_mode_game_basic (\u57fa\u7840) and image_mode_game_low_latency (top speed). Shown = PictureViewModel
-     * refreshImageGameMode: option 2 or 3 = top speed, else basic. The X50 feature.xml has support_hfr=true and
-     * display_gamemode_version=3 (FeatureUtils.isGameMode4), so the high frame rate half of the option is kept.
-     */
-    static boolean topSpeed(int option) {
-        return option == HdmiHal.GAME_OPTION_TOP_HFR || option == HdmiHal.GAME_OPTION_TOP;
-    }
-
-    /** Stock setGameModeOptionHrrNormal from top speed: isHighFrameRate (option 2) ? 1 : 0. */
-    static int basicOption(int option) {
-        return option == HdmiHal.GAME_OPTION_TOP_HFR ? HdmiHal.GAME_OPTION_BASIC_HFR : HdmiHal.GAME_OPTION_BASIC;
-    }
-
-    /** Stock switchGameModeSpeed from basic: isHighFrameRate (option 1) ? 2 : 3. */
-    static int topOption(int option) {
-        return option == HdmiHal.GAME_OPTION_BASIC_HFR ? HdmiHal.GAME_OPTION_TOP_HFR : HdmiHal.GAME_OPTION_TOP;
-    }
-
-    /** DisplayManager 77 with an HDMI input on screen; -1 when the vendor answers outside 0..3. */
-    static int gameSpeedRead(HdmiHal h) throws Exception {
-        needHdmi(h);
-        int o = h.gameOption();
-        return o >= HdmiHal.GAME_OPTION_BASIC && o <= HdmiHal.GAME_OPTION_MAX ? o : -1;
-    }
-
-    /** The keystone reset the top speed switch needs (stock GmDisplayManager.setIChipReset = Sequences.cornerReset). */
-    interface CornerReset {
-        boolean reset() throws Exception;
-    }
-
-    /**
-     * Basic, stock PictureViewModel.setGameModeOptionHrrNormal: nothing when 77 already reads basic (0 / 1, "no need to
-     * switch"), else 76(basicOption) on the IO thread; read back 77. No keystone call. Returns the option shown after.
-     */
-    static int gameSpeedBasic(HdmiHal h) throws Exception {
-        int cur = gameSpeedRead(h);
-        if (cur < 0 || !topSpeed(cur)) return cur;
-        h.gameOptionSet(basicOption(cur));
-        return gameSpeedRead(h);
-    }
-
-    /**
-     * Top speed, stock PictureViewModel.switchGameModeSpeed (after the user confirmed the stock dialog "switch to top
-     * speed to reduce latency? the picture goes back to its default shape"): nothing when 77 already reads top speed,
-     * else 76(topOption) then setIChipReset (the corner reset: DM 38(0), 84, 85(0, 0) if 6) because top speed bypasses
-     * the keystone warp. MiddlewareManager.syncSuperFrame is the vendor middleware's own bookkeeping and is not sent.
-     */
-    static int gameSpeedTop(HdmiHal h, CornerReset k) throws Exception {
-        int cur = gameSpeedRead(h);
-        if (cur < 0 || topSpeed(cur)) return cur;
-        h.gameOptionSet(topOption(cur));
-        try {
-            k.reset();
-        } catch (UnsupportedOperationException e) {
-            // the model's HAL gate refuses the keystone reset (AidlTransport.NotOffered, ModelMenu.NO_CALLS): the
-            // speed alone, nothing sent
-        }
-        return gameSpeedRead(h);
     }
 
     /** eARC, stock VoiceRepository.setEarcSound: TV 65 setEARCEnable(z), read back TV 66. */

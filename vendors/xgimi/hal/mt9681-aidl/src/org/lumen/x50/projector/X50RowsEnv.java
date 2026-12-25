@@ -3,6 +3,7 @@ package org.lumen.x50.projector;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
+import org.lumen.projector.game.GameHal;
 
 import java.util.List;
 import java.util.Set;
@@ -13,6 +14,8 @@ import java.util.function.Supplier;
 final class X50RowsEnv {
     final Hal hal;
     final HdmiHal hdmi;
+    /** The calls of the game mode (null where the app has no such client: its rows are not written then). */
+    final GameHal game;
     /** The stock 3D calls (picture.3d). */
     final ThreeDHal threeD;
     /** The RS30's own picture rows (null where the app has no such client: those rows read nothing, refuse writes). */
@@ -41,21 +44,22 @@ final class X50RowsEnv {
     /** The adapter's readNow (HAL thread): the read-back of every write. */
     final Supplier<MenuState> now;
 
-    X50RowsEnv(Hal hal, HdmiHal hdmi, PictureHal picture, ProPictureHal pro, ColorHal color, ThreeDHal threeD, SoundHal sound,
+    X50RowsEnv(Hal hal, HdmiHal hdmi, GameHal game, PictureHal picture, ProPictureHal pro, ColorHal color, ThreeDHal threeD, SoundHal sound,
                Sequences.Props props, String bootModel, Executor halThread, Executor main, Mt9681Features.Host host,
                Set<FeatureId> features, Supplier<MenuState> now) {
-        this(hal, hdmi, picture, pro, color, threeD, sound, props, bootModel, "", halThread, main, host, features, now, null);
+        this(hal, hdmi, game, picture, pro, color, threeD, sound, props, bootModel, "", halThread, main, host, features, now, null);
     }
 
     /**
      * {@code firmware}: the running stock firmware ("" unknown), {@code eyeOptions}: the eye options of this model's menu
      * profile (null: the switch).
      */
-    X50RowsEnv(Hal hal, HdmiHal hdmi, PictureHal picture, ProPictureHal pro, ColorHal color, ThreeDHal threeD, SoundHal sound,
+    X50RowsEnv(Hal hal, HdmiHal hdmi, GameHal game, PictureHal picture, ProPictureHal pro, ColorHal color, ThreeDHal threeD, SoundHal sound,
                Sequences.Props props, String bootModel, String firmware, Executor halThread, Executor main,
                Mt9681Features.Host host, Set<FeatureId> features, Supplier<MenuState> now, List<String> eyeOptions) {
         this.hal = hal;
         this.hdmi = hdmi;
+        this.game = game;
         this.threeD = threeD;
         this.picture = picture;
         this.pro = pro;

@@ -13,9 +13,12 @@ import org.lumen.menu.ResultKind;
 import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.display.StereoRun;
 import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.game.GameHal;
 import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.game.GameState;
+import org.lumen.projector.game.GameWrites;
 import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.panel.GameRows;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -111,6 +114,9 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
         /** eARC switch changed by the user (EarcLink.userChanged). */
         void earcChanged(boolean on);
+
+        /** The writes of the game mode, on the thread of the game menu (X50Game); null in an app without the game mode. */
+        default GameWrites game() { return null; }
 
         /** Sleep on the HAL thread (read-back retries). */
         void pause(long ms);
@@ -345,6 +351,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
     private final Hal hal;
     private final HdmiHal hdmi;
+    private final GameHal game;
     /** The client of the content kind read (GmTvManager 78 getHdrType), null where none. */
     private final ProPictureHal pro;
     private final Executor halThread, main;
@@ -364,6 +371,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
     private final X50SoundRows sound;
     private final X50ProjectionRows projection;
     private final X50HdmiRows hdmiRows;
+    private final X50GameRows gameRows;
     private final X50PowerRows power;
     private final X50CustomRows custom;
     /** The sections that only some models have. */
@@ -373,36 +381,37 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
     /** The stored lens positions where this unit offers the lens memory row (zoom.memory), else null. */
     private final LensPositions lens;
 
-    Mt9681Features(Hal hal, HdmiHal hdmi, Sequences.Props props, String bootModel, Executor halThread, Executor main, Host host) {
-        this(hal, hdmi, null, null, null, null, null, props, bootModel, halThread, main, host);
+    Mt9681Features(Hal hal, HdmiHal hdmi, GameHal game, Sequences.Props props, String bootModel, Executor halThread, Executor main, Host host) {
+        this(hal, hdmi, game, null, null, null, null, null, props, bootModel, halThread, main, host);
     }
 
     /**
-     * {@code pictureHal}: the client of the family rows first ported for the RS30, {@code pro}: the client of the family's
+     * {@code game}: the calls of the game mode, {@code pictureHal}: the client of the family rows first ported for the RS30, {@code pro}: the client of the family's
      * stock picture rows, {@code color}: the colour and screen pages, {@code threeD}: the stock 3D calls, {@code soundHal}:
      * the stock sound page calls (all Gmpf in the app), null where none.
      */
-    Mt9681Features(Hal hal, HdmiHal hdmi, PictureHal pictureHal, ProPictureHal pro, ColorHal color, ThreeDHal threeD,
+    Mt9681Features(Hal hal, HdmiHal hdmi, GameHal game, PictureHal pictureHal, ProPictureHal pro, ColorHal color, ThreeDHal threeD,
                 SoundHal soundHal, Sequences.Props props, String bootModel, Executor halThread, Executor main, Host host) {
-        this(hal, hdmi, pictureHal, pro, color, threeD, soundHal, props, bootModel, "", halThread, main, host);
+        this(hal, hdmi, game, pictureHal, pro, color, threeD, soundHal, props, bootModel, "", halThread, main, host);
     }
 
     /** {@code firmware}: the running stock firmware (ro.vendor.build.version.incremental) for the firmware rows. */
-    Mt9681Features(Hal hal, HdmiHal hdmi, PictureHal pictureHal, ProPictureHal pro, ColorHal color, ThreeDHal threeD,
+    Mt9681Features(Hal hal, HdmiHal hdmi, GameHal game, PictureHal pictureHal, ProPictureHal pro, ColorHal color, ThreeDHal threeD,
                 SoundHal soundHal, Sequences.Props props, String bootModel, String firmware, Executor halThread,
                 Executor main, Host host) {
-        this(hal, hdmi, pictureHal, pro, color, threeD, soundHal, props, bootModel, firmware, halThread, main, host, null);
+        this(hal, hdmi, game, pictureHal, pro, color, threeD, soundHal, props, bootModel, firmware, halThread, main, host, null);
     }
 
     /**
      * {@code eyeOptions}: the eye options of this model's menu profile (MenuProfile.options(EYE), null: the switch), which
      * decide whether the eye row sends the vendor modes (X50MenuTokens.eyeModes).
      */
-    Mt9681Features(Hal hal, HdmiHal hdmi, PictureHal pictureHal, ProPictureHal pro, ColorHal color, ThreeDHal threeD,
+    Mt9681Features(Hal hal, HdmiHal hdmi, GameHal game, PictureHal pictureHal, ProPictureHal pro, ColorHal color, ThreeDHal threeD,
                 SoundHal soundHal, Sequences.Props props, String bootModel, String firmware, Executor halThread,
                 Executor main, Host host, List<String> eyeOptions) {
         this.hal = hal;
         this.hdmi = hdmi;
+        this.game = game;
         this.pro = pro;
         this.halThread = halThread;
         this.main = main;
@@ -411,7 +420,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         this.features = unitIrisLight(host == null ? rows : withScreens(rows, host.screens()), bootModel, host == null ? null : host.narrowLight());
         PictureHolds.offer(this.features);                  // the settings Same contrast and DBLE everywhere holds
         this.imaxMode = ModelMenu.of(bootModel).pictureTokens().contains(X50MenuTokens.PM_IMAX);
-        X50RowsEnv env = new X50RowsEnv(hal, hdmi, pictureHal, pro, color, threeD, soundHal, props, bootModel, firmware,
+        X50RowsEnv env = new X50RowsEnv(hal, hdmi, game, pictureHal, pro, color, threeD, soundHal, props, bootModel, firmware,
                 halThread, main, host, features, this::readNow, eyeOptions);
         this.eye = new X50EyeRows(env);
         this.keystone = new X50KeystoneRows(env);
@@ -421,10 +430,11 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         this.sound = new X50SoundRows(env);
         this.projection = new X50ProjectionRows(env);
         this.hdmiRows = new X50HdmiRows(env);
+        this.gameRows = new X50GameRows(env, proRows, this::writeGame);
         this.power = new X50PowerRows(env);
         this.custom = new X50CustomRows(env);
         this.parts = host == null ? new X50Rows[0] : host.sections(env);
-        X50Rows[] own = {keystone, picture, proRows, colorRows, eye, sound, hdmiRows, projection, power, custom};
+        X50Rows[] own = {keystone, picture, proRows, colorRows, eye, sound, hdmiRows, gameRows, projection, power, custom};
         this.writers = Arrays.copyOf(own, own.length + parts.length);
         System.arraycopy(parts, 0, writers, own.length, parts.length);
         this.lens = host != null && features.contains(FeatureId.ZOOM_MEMORY) ? host.lens() : null;
@@ -454,9 +464,10 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         projection.readRows(b);
         sound.readEarc(b);
         hdmiRows.readRows(b);
+        gameRows.readRows(b, hdmiRows.onHdmi());
         power.readRows(b);
         custom.readRows(b);
-        b.put(FeatureId.PICTURE_MODE, picture.now(hdmiRows.gameRuns(), custom.userIds()).token);
+        b.put(FeatureId.PICTURE_MODE, picture.now(gameRows.gameRuns(), custom.userIds()).token);
         readTemperature(b);
         HdrFormat format = formatNow();
         b.hdr(format, imaxNow(format));                              // the format named and the kind SignalRule greys by
@@ -469,7 +480,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
     /** The stock game check of the geometry entries, read now (HAL thread); a failed read counts as not refused. */
     boolean gameFastNow() {
         try {
-            return GeometrySession.gameFast(hdmi.gameOption(), hal::pictureMode, hdmi::gameProp);
+            return GeometrySession.gameFast(game.gameOption(), hal::pictureMode, hdmi::gameProp);
         } catch (Exception e) {
             return false;
         }
@@ -570,7 +581,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         });
     }
 
-    private interface Job { Result run() throws Exception; }
+    interface Job { Result run() throws Exception; }
 
     private void onHal(Consumer<Result> cb, Job j) {
         halThread.execute(() -> {
@@ -595,14 +606,6 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         if (!ProjectorFeatures.offers(features, feature)) return Result.refused(R_UNAVAILABLE, readNow());   // a slider by its row
         Result page = proRows.pageRule(feature);
         if (page != null) return page;
-        if (FeatureId.GAME_MODE == feature) {            // TITAN testers: the game mode switch keeps the tone mapping
-            Result[] game = {null};
-            proRows.keepHdrMapping(() -> game[0] = hdmiRows.set(feature, value));
-            if (game[0] != null) {
-                reported(feature, value, game[0]);
-                return game[0];
-            }
-        }
         for (X50Rows w : writers) {
             Result r = w.set(feature, value);
             if (r != null) {
@@ -615,6 +618,15 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
             }
         }
         return Result.refused(R_UNAVAILABLE, readNow());
+    }
+
+    /** One write of the rows of the game mode (X50GameRows). */
+    private void writeGame(FeatureId feature, String value, Job j, Consumer<Result> cb) {
+        onHal(cb, () -> {
+            Result r = j.run();
+            reported(feature, value, r);
+            return r;
+        });
     }
 
     private void reported(FeatureId feature, String value, Result r) {
@@ -662,6 +674,10 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
             setConfirmed(feature, value, cb);
             return;
         }
+        if (GameRows.has(feature) && question(feature, value, null, null, null) == null) {
+            setConfirmed(feature, value, cb);
+            return;
+        }
         onHal(cb, () -> {
             Confirm ask = questionNow(feature, value);
             return ask == null ? setNow(feature, value) : Result.ask(ask, readNow());
@@ -685,6 +701,9 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
     @Override public void setConfirmed(FeatureId feature, String value, Consumer<Result> cb) {
         if (FeatureId.SOUND_OUTPUT == feature || FeatureId.SOUND_FORMAT == feature) main.execute(() -> cb.accept(setHost(feature, value)));
         else if (FeatureId.PICTURE_3D == feature) set3d(value, cb);
+        else if (GameRows.has(feature) && features.contains(feature)) {
+            if (!gameRows.write(feature, value, cb)) onHal(cb, () -> Result.failed(readNow()));
+        }
         else onHal(cb, () -> setNow(feature, value));
     }
 

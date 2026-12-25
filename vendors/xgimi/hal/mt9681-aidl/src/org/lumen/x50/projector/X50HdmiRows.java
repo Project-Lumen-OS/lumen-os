@@ -5,62 +5,37 @@ import org.lumen.hdmi.EdidModes;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
-import org.lumen.projector.game.GameState;
 
 import static org.lumen.menu.utils.MenuValues.indexOf;
-import static org.lumen.menu.utils.MenuValues.onOff;
 import static org.lumen.menu.utils.MenuValues.read;
 import static org.lumen.x50.projector.X50MenuTokens.*;
 
-/**
- * HDMI rows (range, EDID, aspect ratio, game mode, ALLM, game speed): read and written only on an HDMI input. The Lumen
- * option Allow original frame rate in game mode on the Game page (X50GameFrame) is read and written on any input.
- */
+/** The rows of the HDMI input on the window: range, HDMI mode and aspect ratio, read and written only there. */
 final class X50HdmiRows extends X50Rows {
     X50HdmiRows(X50RowsEnv env) { super(env); }
 
+    /** The last {@link #readRows} pass found an HDMI input on the window (TV 4). */
+    private boolean onHdmi;
+
+    /** HAL thread, after {@link #readRows}. */
+    boolean onHdmi() { return onHdmi; }
+
     void readRows(MenuState.Builder b) {
-        gameRunning = false;                                             // of an earlier read: the input may be gone since then
-        if (frameGameRow()) b.on(FeatureId.GAME_NATIVE_FPS, PictureHolds.frameGame().on());
-        boolean onHdmi = false;
         try {
             onHdmi = HdmiRules.isHdmi(hdmi.currentInputSource());
         } catch (Exception e) {
             onHdmi = false;
         }
-        if (onHdmi) {
-            read(b, x -> {
-                int r = hdmi.hdmiRange();
-                if (r >= 0 && r < RANGE_TOKENS.length) x.put(FeatureId.HDMI_RANGE, RANGE_TOKENS[r]);
-            });
-            read(b, x -> x.put(FeatureId.HDMI_EDID, HdmiHal.EDID.row(hdmi.edidVersion()) == EdidModes.ENHANCED ? EDID_20 : EDID_14));
-            if (features.contains(FeatureId.PICTURE_ASPECT)) {
-                read(b, x -> x.put(FeatureId.PICTURE_ASPECT, aspectToken(HdmiSequences.aspectRead(hdmi))));
-            }
-            read(b, x -> {
-                int opt = hdmi.gameOption();                              // HdmiSequences.gameModeRead: 77, then 148
-                GameState now = GameState.of(hdmi.gameProp(), opt);
-                if (now != null) {
-                    int g = now.mode();
-                    gameRunning = now.running;
-                    x.put(FeatureId.GAME_MODE, GAME_TOKENS[g]);
-                    // stock: the ALLM choice exists only in Auto (the vendor reads 130 as false otherwise)
-                    if (HdmiRules.allmShown(g)) x.put(FeatureId.GAME_ALLM, hdmi.allm() ? ALLM_SIGNAL : ALLM_DEVICE);
-                    // stock: the game speed (level) radios exist only while the game mode reads On (PictureFactory)
-                    if (HdmiRules.speedShown(g)) {
-                        int o = HdmiSequences.gameSpeedRead(hdmi);
-                        if (o >= 0) x.put(FeatureId.GAME_SPEED, HdmiSequences.topSpeed(o) ? SPEED_TOP : SPEED_BASIC);
-                    }
-                }
-            });
+        if (!onHdmi) return;
+        read(b, x -> {
+            int r = hdmi.hdmiRange();
+            if (r >= 0 && r < RANGE_TOKENS.length) x.put(FeatureId.HDMI_RANGE, RANGE_TOKENS[r]);
+        });
+        read(b, x -> x.put(FeatureId.HDMI_EDID, HdmiHal.EDID.row(hdmi.edidVersion()) == EdidModes.ENHANCED ? EDID_20 : EDID_14));
+        if (features.contains(FeatureId.PICTURE_ASPECT)) {
+            read(b, x -> x.put(FeatureId.PICTURE_ASPECT, aspectToken(HdmiSequences.aspectRead(hdmi))));
         }
     }
-
-    /** The last {@link #readRows} pass read a running game mode (148) on an HDMI input. */
-    private boolean gameRunning;
-
-    /** HAL thread, after {@link #readRows}: the vendor runs its own game picture, whatever the picture getter answers. */
-    boolean gameRuns() { return gameRunning; }
 
     @Override Result set(FeatureId feature, String value) throws Exception {
         switch (feature) {
@@ -82,42 +57,10 @@ final class X50HdmiRows extends X50Rows {
                 if (HdmiSequences.aspectGameRefused(hal.pictureMode(), hdmi.gameProp())) return Result.refused(R_GAME, readNow());
                 return check(HdmiSequences.aspectSet(hdmi, v) == v);
             }
-            case GAME_MODE: {
-                int g = indexOf(GAME_TOKENS, value);
-                if (g < 0) throw new IllegalArgumentException("game mode " + value);
-                if (frameGameRow()) X50GameFrame.look(hdmi, env.pro, env.picture, features);   // the user's value first
-                boolean done = HdmiSequences.gameModeSet(hdmi, g) == g;
-                return check(done);
-            }
-            case GAME_NATIVE_FPS: {                                       // Lumen option, off = stock (GameOriginalFrame)
-                if (!frameGameRow()) return Result.refused(R_UNAVAILABLE, readNow());
-                boolean done = PictureHolds.frameGame().option(onOff(value));
-                if (done) X50GameFrame.look(hdmi, env.pro, env.picture, features);   // game mode on now: kept or given back
-                return check(done);
-            }
-            case GAME_ALLM: {
-                boolean signal = ALLM_SIGNAL.equals(value);
-                if (!signal && !ALLM_DEVICE.equals(value)) throw new IllegalArgumentException("allm " + value);
-                HdmiSequences.needHdmi(hdmi);
-                if (!HdmiRules.allmShown(HdmiSequences.gameModeRead(hdmi))) return Result.refused(R_UNAVAILABLE, readNow());
-                return check(HdmiSequences.allmSet(hdmi, signal) == signal);
-            }
-            case GAME_SPEED: {
-                HdmiSequences.needHdmi(hdmi);
-                if (!HdmiRules.speedShown(HdmiSequences.gameModeRead(hdmi))) return Result.refused(R_UNAVAILABLE, readNow());
-                int o;
-                if (SPEED_BASIC.equals(value)) o = HdmiSequences.gameSpeedBasic(hdmi);
-                else if (SPEED_TOP.equals(value)) o = HdmiSequences.gameSpeedTop(hdmi, () -> Sequences.cornerReset(hal));
-                else throw new IllegalArgumentException("game speed " + value);
-                return check(o >= 0 && HdmiSequences.topSpeed(o) == SPEED_TOP.equals(value));
-            }
             default:
                 return null;
         }
     }
-
-    /** The option Allow original frame rate in game mode: this unit's row (Mt9681Features), the motion row's calls. */
-    private boolean frameGameRow() { return features.contains(FeatureId.GAME_NATIVE_FPS) && env.picture != null; }
 
     /** The picture.aspect token of a 36 value, null for a value the stock row does not offer. */
     static String aspectToken(int v) {

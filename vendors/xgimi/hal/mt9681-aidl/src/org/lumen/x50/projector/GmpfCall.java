@@ -56,7 +56,7 @@ enum GmpfCall implements AidlTransport.Method {
     GET_POWER_ON_MODE(GmpfIface.FACTORY, HalCodes.FM_GET_POWER_ON_MODE, "getPowerOnMode"),
     SAVE_POWER_ON_AK_FLAG(GmpfIface.FACTORY, HalCodes.FM_SAVE_POWER_ON_AK_FLAG, "savePowerOnAKFlag"),
     GET_POWER_ON_AK_FLAG(GmpfIface.FACTORY, HalCodes.FM_GET_POWER_ON_AK_FLAG, "getPowerOnAKFlag"),
-    // x50-hdmi: HDMI picture, sound path, EDID, range, eARC, ALLM, game mode (HdmiHal)
+    // x50-hdmi: HDMI picture, sound path, EDID, range, eARC (HdmiHal), ALLM, game mode (core GameHal)
     SWITCH_INPUT_SOURCE(GmpfIface.TV, HalCodes.TV_SWITCH_INPUT_SOURCE, "switchInputSource"),
     GET_CURRENT_INPUT_SOURCE(GmpfIface.TV, HalCodes.TV_GET_CURRENT_INPUT_SOURCE, "getCurrentInputSource"),
     GET_EDID_VERSION(GmpfIface.TV, HalCodes.TV_GET_EDID_VERSION, "getEdidVersion"),
@@ -164,9 +164,9 @@ enum GmpfCall implements AidlTransport.Method {
     /** the same flag on the RS30 Ultra v1.2.5 table (GmpfFirmware.SHIFT_PAGE_107) */
     GET_UITILT_SHIFT_SWITH_STATUS_V125(GmpfIface.FOCUS, HalCodes.PF_GET_UITILT_SHIFT_SWITH_STATUS_V125, "getUitiltShiftSwithStatus", "0..1", GmpfFirmware.SHIFT_PAGE_107),
     SET_PUSH_PULL_SCREEN_STATE(GmpfIface.SYSTEM, HalCodes.SM_SET_PUSH_PULL_SCREEN_STATE, "setPushPullScreenState", "0..1"),
-    // core-menu-x50game: the stock X50 game menu (xhplayer GameModeApi / OtherViewModel / FpsCell, GameHal), each
+    // core-menu-x50game: the stock X50 game menu (xhplayer GameModeApi / OtherViewModel / FpsCell, core GameHal), each
     // with its argument range; stock call sites in stock analysis Gated in
-    // GameSequences: no setter before its getter answered in range this boot, every write read back.
+    // core GameWrites: no setter before its getter answered in range this boot, every write read back.
     SET_VRR_MODE_ENABLE(GmpfIface.TV, HalCodes.TV_SET_VRR_MODE_ENABLE, "setVRRModeEnable", "0..1,1..3"),
     GET_VRR_ENABLE_STATE(GmpfIface.TV, HalCodes.TV_GET_VRR_ENABLE_STATE, "getVRREnableState", "1..3"),
     SET_GAME_PICTURE_MODE(GmpfIface.TV, HalCodes.TV_SET_GAME_PICTURE_MODE, "setGamePictureMode", "0..4,1..3"),

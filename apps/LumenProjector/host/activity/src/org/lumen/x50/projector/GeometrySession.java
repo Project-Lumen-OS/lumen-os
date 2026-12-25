@@ -47,7 +47,7 @@ final class GeometrySession {
 
     /** The same check from the 77 option already read; 34 and 148 are read only at top speed, in that order. */
     static boolean gameFast(int option, IntRead pictureMode, PropRead prop) throws Exception {
-        if (!HdmiSequences.topSpeed(option)) return false;
+        if (!GameState.topSpeed(option)) return false;
         if (pictureMode.get() == GeometryHal.PICTURE_GAME) return true;
         return GameState.running(prop.get());
     }

@@ -6,7 +6,7 @@
 # line or a model has otherwise is its signal.model.tsv (assets/lumen_signal/model.tsv): "-item" = this row is not there, a row of
 # the same item in place of this one, a row that only that model has. The ports of the receiver differ, so every line names them.
 item	call	note
-hdmi_info	GmTvManager 122 getVideoInfo	input size, HDMI or DVI, frame rate (GameSequences reads it too)
+hdmi_info	GmTvManager 122 getVideoInfo	input size, HDMI or DVI, frame rate (the game menu reads it too)
 hdr	GmTvManager 78 getHdrType	SDR, HDR10, HDR10+, HLG, Dolby Vision, HDR Vivid (each named exactly)
 chip_rate	DisplayManager 179 getDispOutputFps	rate on the chip, the judder line
 range	GmTvManager 64 getHdmiRange	the colour range setting

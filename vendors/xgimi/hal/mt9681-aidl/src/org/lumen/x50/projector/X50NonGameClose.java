@@ -57,7 +57,7 @@ final class X50NonGameClose {
     /** lumen-hal, X50InputWindow right after its TV 3: a port on the video window gets its check after the windows. */
     static void onSwitch(int source) {
         final int session = ++sSession;
-        if (source < GameHal.SOURCE_MIN || source > GameHal.SOURCE_MAX) return;
+        if (!HdmiRules.isHdmi(source)) return;
         HalThread.postDelayed("non game close", g -> {
             if (session == sSession) check(g, "session start");
         }, NonGameClose.AFTER_MS);
@@ -73,7 +73,7 @@ final class X50NonGameClose {
             Log.w(TAG, "non game check (" + why + "): TV 4: " + t);
             return;
         }
-        if (src < GameHal.SOURCE_MIN || src > GameHal.SOURCE_MAX) return;                     // no port on screen
+        if (!HdmiRules.isHdmi(src)) return;                                                  // no port on screen
         try {
             Log.i(TAG, "HDMI " + src + " non game check (" + why + "): "
                     + NonGameClose.check(vendor(g), src, gameDevice(src)));

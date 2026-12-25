@@ -105,7 +105,7 @@ interface PictureHal {
     /** DisplayManager 102 switchDispColorSpace(value), one of the five GAMUT_ values only (the model's own: ModelMenu). */
     int gamutSet(int value) throws Exception;
 
-    /** GmTvManager 121 getAisrType() (the game menu reads the same call, GameHal). */
+    /** GmTvManager 121 getAisrType() (the game menu reads the same call, core GameHal). */
     int aisr() throws Exception;
 
     /** GmTvManager 120 setAisrType(on ? 1 : 0). */

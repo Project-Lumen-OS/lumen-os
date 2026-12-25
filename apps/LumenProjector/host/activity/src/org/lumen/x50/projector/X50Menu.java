@@ -16,8 +16,10 @@ import android.util.Log;
 
 import org.lumen.audio.OutputState;
 import org.lumen.audio.SoundOutput;
+import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.game.GameWrites;
 import org.lumen.projector.panel.CustomPictures;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.panel.QuickPanel;
@@ -55,7 +57,7 @@ final class X50Menu {
     /** The adapter on the menu's HAL thread with the Android side of this app. */
     static org.lumen.menu.ProjectorFeatures newFeatures(Context app) {
         Gmpf g = new Gmpf();
-        return new Mt9681Features(g, g, g, g, g, g, g, SystemProperties::set, Unit.model(),
+        return new Mt9681Features(g, g, g, g, g, g, g, g, SystemProperties::set, Unit.model(),
                 SystemProperties.get(HashRule.FIRMWARE_PROP, ""), HAL, MAIN::post, new AndroidSide(app),
                 MenuController.profile(app).options(FeatureId.EYE));      // the eye switch or its modes: the menu layer
     }
@@ -125,7 +127,12 @@ final class X50Menu {
             }
         }
 
-        @Override public int hdmiPort() { return GameBridge.activePort(); }
+        @Override public int hdmiPort() {
+            int port = InputWindow.get().port();
+            return port == InputWindow.NONE ? -1 : port;
+        }
+
+        @Override public GameWrites game() { return X50Game.writes(); }
 
         @Override public Set<Integer> userModes() { return CustomPictures.ids(app); }
 

@@ -8,13 +8,14 @@ import org.lumen.projector.ak.AkScreen;
 import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.host.MenuParts;
 import org.lumen.projector.host.ProjectorModules;
-import org.lumen.projector.panel.X50GameIo;
+import org.lumen.projector.panel.GameMenuIo;
 import org.lumen.x50.projector.EyeCover;
 import org.lumen.x50.projector.HalThread;
 import org.lumen.x50.projector.Mt9681Keys;
 import org.lumen.x50.projector.Mt9681Menu;
 import org.lumen.x50.projector.Mt9681Modules;
 import org.lumen.x50.projector.X50AkHost;
+import org.lumen.x50.projector.X50GameMenu;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -68,8 +69,8 @@ public final class Family {
     /** power.StandbyStateProvider "cec_wake": none (that request comes only during a lamp-only standby). */
     public static Bundle cecWake(Context ctx, Bundle extras) { return null; }
 
-    /** panel.GameMenu: the game menu io of this family (the X50 calls). */
-    public static X50GameIo gameIo(Context c) { return new X50GameIo(); }
+    /** panel.GameMenu: the projector for the game menu. */
+    public static GameMenuIo gameIo(Context c) { return X50GameMenu.io(c); }
 
     // ---- ak.AkOverlay: the stock's auto keystone screen, with the measured boards as the pattern
     public static void akInstall(Context c) { AkScreen.install(c, new X50AkHost()); }

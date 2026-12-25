@@ -41,21 +41,6 @@ interface HdmiHal {
     int RANGE_AUTO = 0;
     int RANGE_LIMITED = 2;
 
-    /**
-     * DisplayManager 76 setGameModeOption / 77 getGameModeOption, stock GmDisplayManager GAME_MODE_OPTION_*: 0 basic,
-     * 1 basic + high frame rate, 2 top speed + high frame rate, 3 top speed (newsettings PictureViewModel
-     * isHighFrameRate = option 1 or 2; switchGameModeSpeed sends 2 from 1, 3 from 0).
-     */
-    int GAME_OPTION_BASIC = 0;
-    int GAME_OPTION_BASIC_HFR = 1;
-    int GAME_OPTION_TOP_HFR = 2;
-    int GAME_OPTION_TOP = 3;
-    int GAME_OPTION_MAX = 3;
-
-    /** DisplayManager 147 setGameModeType: 0 manual, 1 auto (stock gmuiapi DisplayManager.setGameMode). */
-    int GAME_TYPE_MANUAL = 0;
-    int GAME_TYPE_AUTO = 1;
-
     /** GmTvManager 79 getEARCStatus: vendor EN_CEC_EarcStatus, 3 = eARC linked (stock XRMService "== 3"). */
     int EARC_LINKED = 3;
 
@@ -91,20 +76,7 @@ interface HdmiHal {
 
     int earcStatus() throws Exception;
 
-    boolean allm() throws Exception;
-
-    boolean allmSet(boolean on) throws Exception;
-
-    int gameOption() throws Exception;
-
-    boolean gameOptionSet(int option) throws Exception;
-
-    /** DisplayManager 146 setGameModeState: true sends 0 (on), false sends 1 (off). */
-    boolean gameStateSet(boolean on) throws Exception;
-
-    boolean gameTypeSet(int type) throws Exception;
-
-    /** DisplayManager 148 getGameModeProp: {state, type, gameModeOpt}. */
+    /** DisplayManager 148 getGameModeProp: {state, type, gameModeOpt}; every write of the game mode is in core GameHal. */
     int[] gameProp() throws Exception;
 
     /** GmTvManager 36 getAspectRatio() (XgimiService MtkVideo.getVideoArcType). */

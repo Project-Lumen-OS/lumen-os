@@ -5,18 +5,18 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.projector.game.AllmGame;
-import org.lumen.projector.panel.X50GameIo;
+import org.lumen.projector.game.GameWrites;
 
 /**
  * The MT9681 driver of core {@link AllmGame}: the stock player's game mode start from the ALLM events (TV 19 / 20) and
  * the game picture re-send (stock afterGameModeApi) after a start, a vendor game mode event (16), a stable signal and an
  * HDR type change, then the user's picture mode of the game mode when the option allows it (core GamePicture,
- * X50GamePicture), then the user's HDR pick of the game mode (core GameHdr, GameSequences.hdrKeep) after the vendor's
+ * X50GamePicture), then the user's HDR pick of the game mode (core GameHdr, GameWrites.hdrKeep) after the vendor's
  * own forced tone mapping, then the user's original frame in game mode when the option Allow original frame rate in game
  * mode keeps it (org.lumen.aipq.GameOriginalFrame, X50GameFrame), which also looks before a start of its own.
  * TV events (lumen-hdmi TvEvents, binder thread); every call on the lumen-hal thread: TV 4, DM 77,
- * DM 148, TV 130, TV 131, then for a start DM 76(the option read) and DM 146(0); the re-send through the game menu's
- * gates (GameSequences.reassert: the VRR and game picture getters and setters, read back). The close branches stay in
+ * DM 148, TV 130, TV 131, then for a start DM 76(the option read) and DM 146(0); the re-send as after a
+ * new speed (core GameWrites.reassert: the VRR and game picture getters and setters, read back). The close branches stay in
  * {@link X50NonGameClose}. Only on a model whose stock menu has the game mode row.
  */
 final class X50GameAuto {
@@ -24,6 +24,8 @@ final class X50GameAuto {
     /** lumen-hal: the newest re-send request (an older pending one is dropped) and the end of the echo window. */
     private static int sAsk;
     private static long sEchoUntil;
+    /** One re-send with all its read-backs is over by then: until it says so itself, every event is its echo. */
+    private static final long CHAIN_MS = 8_000;
 
     private X50GameAuto() {}
 
@@ -43,7 +45,7 @@ final class X50GameAuto {
             Log.w(TAG, "ALLM start check: TV 4: " + t);
             return;
         }
-        if (src < GameHal.SOURCE_MIN || src > GameHal.SOURCE_MAX) return;                     // no port on screen
+        if (!HdmiRules.isHdmi(src)) return;                                                  // no port on screen
         try {
             String r = AllmGame.check(vendor(g), type, msg, src, X50NonGameClose.gameDevice(src));
             Log.i(TAG, "HDMI " + src + " ALLM start check (" + type + " " + msg + "): " + r);
@@ -61,14 +63,18 @@ final class X50GameAuto {
         HalThread.postDelayed("game picture", g2 -> {
             if (ask != sAsk) return;
             int src = g2.currentInputSource();                                                // TV 4
-            if (src < GameHal.SOURCE_MIN || src > GameHal.SOURCE_MAX) return;
-            String r = X50GameIo.gates().reassert(g2, src);
-            String pic = pictureKeep(g2);                                                   // core GamePicture
-            String frame = X50GameFrame.look(g2, g2, g2, X50GameFrame.rows(Unit.model()));   // GameOriginalFrame
-            String hdr = X50GameIo.gates().hdrKeep(g2, src);                                // core GameHdr
-            sEchoUntil = SystemClock.uptimeMillis() + AllmGame.ECHO_MS;
-            Log.i(TAG, "HDMI " + src + " game picture (" + why + "): " + r + "; held levels: " + pic
-                    + "; original frame: " + frame + "; HDR pick: " + hdr);
+            if (!HdmiRules.isHdmi(src)) return;
+            sEchoUntil = SystemClock.uptimeMillis() + CHAIN_MS;                               // our own writes begin
+            final GameWrites writes = X50Game.writes();
+            writes.reassert(src, r -> HalThread.post("game picture", g3 -> {
+                String pic = pictureKeep(g3);                                               // core GamePicture
+                String frame = X50GameFrame.look(g3, g3, g3, X50GameFrame.rows(Unit.model()));   // GameOriginalFrame
+                writes.hdrKeep(src, hdr -> {                                                // core GameHdr
+                    sEchoUntil = SystemClock.uptimeMillis() + AllmGame.ECHO_MS;
+                    Log.i(TAG, "HDMI " + src + " game picture (" + why + "): " + r + "; held levels: " + pic
+                            + "; original frame: " + frame + "; HDR pick: " + hdr);
+                });
+            }));
         }, AllmGame.AFTER_MS);
     }
 

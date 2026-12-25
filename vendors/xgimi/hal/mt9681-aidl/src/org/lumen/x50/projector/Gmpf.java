@@ -12,6 +12,8 @@ import org.lumen.hal.AidlTransport.EventSink;
 import org.lumen.hal.GmpfModel;
 import org.lumen.menu.ElderColorRule;
 import org.lumen.menu.FeatureId;
+import org.lumen.projector.game.GameHal;
+import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.Placement;
 
 import java.util.List;
@@ -47,9 +49,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * MotionDetectionManager 25 getMotionAttitude. The stock dialog also sends setMotionACalEnable(true) every 5 s
  * (MotionDetectionManager 24) and switches the move-triggered auto keystone off while it is open; neither is sent here.
  *
- * core-menu-x50game: the stock X50 game menu's calls (GameHal: GmTvManager 120 / 121 / 122 / 145..150, GmAudioManager
+ * core-menu-x50game: the stock X50 game menu's calls (core GameHal: GmTvManager 120 / 121 / 122 / 145..150, GmAudioManager
  * 75 / 76, DisplayManager 179; xhplayer call sites in stock analysis), each with its argument
- * range, sent only through GameSequences (gate per item: getter in range first, every write read back).
+ * range, sent only through core GameWrites (gate per item: getter in range first, every write read back).
  *
  * rs30-power: the light of the shared "Turn off screen" and of the power key that gives it back ({@link LightHal}, the
  * stock com.xgimi.shutdown PowerUtils.shutScreen and services.jar kPPowerPress): 168 setScreenOnOffWithAction(false, 1)
@@ -776,7 +778,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
     }
 
     @Override public boolean gameOptionSet(int option) throws RemoteException {
-        if (option < 0 || option > HdmiHal.GAME_OPTION_MAX) {
+        if (!GameState.isSpeed(option)) {
             throw new IllegalArgumentException("setGameModeOption " + option + " is not a stock value (0..3)");
         }
         return call(GmpfCall.SET_GAME_MODE_OPTION, p -> p.writeInt(option), Parcel::readBoolean);
@@ -786,12 +788,12 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
         return call(GmpfCall.SET_GAME_MODE_STATE, p -> p.writeInt(on ? 0 : 1), Parcel::readBoolean);
     }
 
-    @Override public boolean gameTypeSet(int type) throws RemoteException {
-        if (type != HdmiHal.GAME_TYPE_MANUAL && type != HdmiHal.GAME_TYPE_AUTO) {
-            throw new IllegalArgumentException("setGameModeType " + type + " is not a stock value (0, 1)");
-        }
-        return call(GmpfCall.SET_GAME_MODE_TYPE, p -> p.writeInt(type), Parcel::readBoolean);
+    @Override public boolean gameTypeSet(boolean auto) throws RemoteException {
+        return call(GmpfCall.SET_GAME_MODE_TYPE, p -> p.writeInt(auto ? 1 : 0), Parcel::readBoolean);
     }
+
+    /** The keystone of top speed, stock AK.unAKMode = setIChipReset. */
+    @Override public void cornerReset() throws Exception { Sequences.cornerReset(this); }
 
     /**
      * 148 getGameModeProp(out GameModeProp_st): reply = boolean, then the out parcelable (int non-null, int size,
@@ -878,14 +880,17 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
     // ---------------------------------------------------------------- core-menu-x50game (GameHal), values fixed
     // Layouts as the stock proxies of com.xgimi.middle.jar (xgimi/hardware/gmpf/IGmTvManager, IGmAudioManager,
     // IDisplayManager Stub$Proxy); each method checks its arguments against the stock values before anything is sent.
+    /** Styles 0 standard, 1 FPS, 2 RPG, 3 RTS, 4 sports; sounds 190 off, 191 surround, 192 story, 193 clarity, 194 balanced. */
+    private static final int GAME_PICTURE_MAX = 4, GAME_SOUND_OFF = 190, GAME_SOUND_BALANCED = 194;
+
     private static void source(String what, int s) {
-        if (s < GameHal.SOURCE_MIN || s > GameHal.SOURCE_MAX) {
+        if (!HdmiRules.isHdmi(s)) {
             throw new IllegalArgumentException(what + " source " + s + " is not a stock X50 HDMI source (1..3)");
         }
     }
 
     private static void picture(String what, int m) {
-        if (m < GameHal.PICTURE_MIN || m > GameHal.PICTURE_MAX) {
+        if (m < 0 || m > GAME_PICTURE_MAX) {
             throw new IllegalArgumentException(what + " game picture " + m + " is not a stock value (0..4)");
         }
     }
@@ -929,7 +934,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
     }
 
     @Override public boolean aisrSet(boolean on) throws RemoteException {
-        return call(GmpfCall.SET_AISR_TYPE, p -> p.writeInt(on ? GameHal.AISR_ON : GameHal.AISR_OFF), Parcel::readBoolean);
+        return call(GmpfCall.SET_AISR_TYPE, p -> p.writeInt(on ? 1 : 0), Parcel::readBoolean);
     }
 
     // ---------------------------------------------------------------- the family rows (PictureHal)
@@ -1315,7 +1320,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
     }
 
     /** GmTvManager 131 getAllmStatus(source 1..3): the ALLM flag the source sends now. */
-    boolean allmStatus(int source) throws RemoteException {
+    @Override public boolean allmStatus(int source) throws RemoteException {
         source("getAllmStatus", source);
         return call(GmpfCall.GET_ALLM_STATUS, p -> p.writeInt(source), Parcel::readBoolean);
     }
@@ -1406,10 +1411,22 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
     }
 
     @Override public boolean gameSoundSet(int mode) throws RemoteException {
-        if (mode < GameHal.SOUND_OFF || mode > GameHal.SOUND_SEND_MAX) {
+        if (mode < GAME_SOUND_OFF || mode > GAME_SOUND_BALANCED) {
             throw new IllegalArgumentException("setGamingSoundEffectMode " + mode + " is not a value Lumen sends (190..194)");
         }
         return call(GmpfCall.SET_GAMING_SOUND_EFFECT_MODE, p -> p.writeInt(mode), Parcel::readBoolean);
+    }
+
+    /** {width, height, 1/100 Hz} of the HDMI picture from 122, null without a real one. */
+    @Override public int[] signal() throws RemoteException { return X50Game.signal(videoInfo()); }
+
+    /**
+     * Stock OtherViewModel.getDisplayColorSpace: 103 of the HDMI port with the picture mode that 34 reads; -1 without 103 when that is
+     * no stock picture mode.
+     */
+    @Override public int colorSpace(int port) throws RemoteException {
+        int mode = pictureMode();
+        return mode < PictureHal.PICTURE_MODE_MIN || mode > PictureHal.PICTURE_MODE_MAX ? -1 : gamut(port, mode);
     }
 
     /**
@@ -1417,7 +1434,7 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
      * size, width, height, frameRate, bHdmiOrDvi, videoType (each read only while inside size), position moved to
      * start + size. Returns {ok, width, height, frameRate, bHdmiOrDvi, videoType}, null without a struct.
      */
-    @Override public int[] videoInfo() throws RemoteException {
+    int[] videoInfo() throws RemoteException {
         return call(GmpfCall.GET_VIDEO_INFO, null, Gmpf::readVideoInfo);
     }
 

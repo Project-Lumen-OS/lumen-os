@@ -55,6 +55,16 @@ src/org/lumen/projector/game/GameHdrPrefs.java
 src/org/lumen/projector/game/GamePicture.java
 src/org/lumen/projector/game/GamePicturePrefs.java
 src/org/lumen/projector/game/GameState.java
+# the game mode's calls, its writes and the game menu over them (X50Game: the steps of this family)
+src/org/lumen/projector/game/GameHal.java
+src/org/lumen/projector/game/GameItem.java
+src/org/lumen/projector/game/GameLane.java
+src/org/lumen/projector/game/GameRead.java
+src/org/lumen/projector/game/GameSteps.java
+src/org/lumen/projector/game/GameSwitch.java
+src/org/lumen/projector/game/GameWrites.java
+src/org/lumen/projector/panel/GameMenuIo.java
+src/org/lumen/projector/panel/GameRows.java
 # the one run of 3D (X50ThreeD)
 src/org/lumen/projector/display/StereoRun.java
 # the one autofocus card (2026-12-09, RS30 Ultra Max tester): the vendor's camera passes wait for it (X50AfCard)
