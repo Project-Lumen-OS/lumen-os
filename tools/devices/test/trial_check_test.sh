@@ -2,17 +2,14 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # tools/devices/trial_check.py on small erofs images made here: the shared reader (blobs.conf), the X50 family's
 # older reader, no stock-slot reader, an unreadable file, a folder that spans several blocks, compressed and plain
-# images, and a catalog whose trial builds are checked (a computer-only build is not). Needs mkfs.erofs: MKFS_EROFS,
-# PATH, or installer/tools/erofs-utils/<os>/mkfs.erofs of the tree; without it the test is red.
+# images, and a catalog whose trial builds are checked (a computer-only build is not). Needs mkfs.erofs: MKFS_EROFS
+# or PATH; without it the test is red.
 #   sh tools/devices/test/trial_check_test.sh            (TRIAL_CHECK=FILE tests another copy of the script)
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 TC=${TRIAL_CHECK:-$G/tools/devices/trial_check.py}
 MK=${MKFS_EROFS:-$(command -v mkfs.erofs 2>/dev/null)}
-for d in linux-x86_64 darwin-arm64 darwin-x86_64; do
-  [ -n "$MK" ] || { [ -x "$G/installer/tools/erofs-utils/$d/mkfs.erofs" ] && MK=$G/installer/tools/erofs-utils/$d/mkfs.erofs; }
-done
 [ -n "$MK" ] || { echo "trial_check_test: FAIL no mkfs.erofs (set MKFS_EROFS)"; exit 2; }
 W=$(mktemp -d "${TMPDIR:-/tmp}/trial_check_test.XXXXXX") || exit 2
 trap 'rm -rf "$W"' EXIT
