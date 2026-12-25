@@ -107,7 +107,11 @@ public final class Mt9681FeaturesTest {
         @Override public org.lumen.menu.ProjectorFeatures.LensPositions lens() {
             return lensHal == null ? null : new LensRecall(new LensMemory(lensHal, parts, store));
         }
-        @Override public NarrowLight narrowLight() { return IrisLight.LIGHT; }
+        /** The screens of the app, null: every one. */
+        Set<FeatureId> screens;
+        @Override public Set<FeatureId> screens() { return screens != null ? screens : Mt9681Features.Host.super.screens(); }
+        NarrowLight narrow = IrisLight.LIGHT;
+        @Override public NarrowLight narrowLight() { return narrow; }
         /** lensMotors(), lensStep(): the motors the app's screens move here, a step recorded. */
         java.util.Set<String> motors = java.util.Collections.emptySet();
         @Override public java.util.Set<String> lensMotors() { return motors; }
@@ -368,6 +372,28 @@ public final class Mt9681FeaturesTest {
                 && x.hal.log.contains("setPictureMode(0,2)") && "imax".equals(done.after.get(FeatureId.PICTURE_MODE)));
     }
 
+    /** An app without the parts that only some models have: their rows are not offered, and a call for one sends nothing. */
+    static void withoutParts() throws Exception {
+        Host bare = new Host();
+        bare.screens = java.util.EnumSet.of(FeatureId.FOCUS_MANUAL, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_CEC);
+        bare.narrow = null;
+        ProjectorTest.Fake hal = new ProjectorTest.Fake();
+        hal.menu = ModelMenu.of("G0111");
+        Mt9681Features f = new Mt9681Features(hal, new HdmiAudioTest.Fake(), (k, v) -> { }, "G0111", DIRECT, DIRECT, bare);
+        for (FeatureId gone : new FeatureId[] {FeatureId.ZOOM, FeatureId.ZOOM_MOVE, FeatureId.ZOOM_MEMORY, FeatureId.KEYSTONE_MANUAL,
+                FeatureId.KEYSTONE_ROTATION, FeatureId.KEYSTONE_COLOR_UNIFORMITY, FeatureId.PICTURE_DB_SUBTITLE_TOP, FeatureId.PICTURE_IRIS_LIGHT}) {
+            ok("without its part: " + gone + " is not offered", !f.implemented().contains(gone));
+            ok("without its part: " + gone + " does not open", !f.open(gone, () -> { }));
+        }
+        ok("the screens of every model stay", f.implemented().contains(FeatureId.FOCUS_MANUAL) && f.open(FeatureId.FOCUS_MANUAL, () -> { }));
+        ok("without the lens memory: no list and no move", f.lensList() == null && f.lensRecall(1).kind == ResultKind.FAILED);
+        hal.log.clear();
+        for (FeatureId row : new FeatureId[] {FeatureId.SERIAL_SWITCH, FeatureId.BOOST, FeatureId.SETTINGS_HIGH_ALTITUDE}) {
+            ok("without its part: " + row + " is refused", f.setNow(row, "on").kind == ResultKind.REFUSED);
+        }
+        ok("nothing of a missing part is sent: " + hal.log, hal.log.stream().noneMatch(c -> c.startsWith("set") || c.contains("Console") || c.contains("HighAltitude")));
+    }
+
     public static void main(String[] a) throws Exception {
         FamilyModels.tables();
         File app = new File(a[0]), gsi = new File(a[1]);
@@ -380,6 +406,7 @@ public final class Mt9681FeaturesTest {
         boostAndTuning();
         iris();
         irisLock();
+        withoutParts();
         threeD(gsi);
         picturePage();
         imaxEnhanced();
