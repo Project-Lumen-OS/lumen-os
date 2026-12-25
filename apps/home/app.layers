@@ -9,6 +9,9 @@ module    lumen-ui
 module    lumen-system
 # the one HDMI port state of the Inputs chips (org.lumen.tvinput PortState through apps/core/lumen-hdmiports)
 module    lumen-hdmiports
+# the turn of speaking that the search shares with the voice assistant (apps/core/lumen-voice): Home has no assistant
+file      apps/core/lumen-voice/src/org/lumen/voice/SpeechTurn.java src/org/lumen/voice/SpeechTurn.java
+file      apps/core/lumen-voice/src/org/lumen/voice/SystemRecognizer.java src/org/lumen/voice/SystemRecognizer.java
 # the parental controls of the models whose stock has the parent page (apps/core/lumen-parental)
 module    lumen-parental
 # the switch "No contact with Lumen servers" in front of the Gallery's address of our own (apps/core/lumen-privacy)

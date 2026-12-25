@@ -15,7 +15,6 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.text.Editable;
 import android.text.InputType;
@@ -636,7 +635,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         if (mVoice == null) mVoice = new VoiceInput(this, this);
         mVoiceDown = downUptime;
         hideIme();
-        mVoice.start(downUptime > 0 ? downUptime : SystemClock.uptimeMillis());
+        mVoice.start(downUptime);
     }
 
     /** MIC_UP (main thread): end of push-to-talk; a short tap (under TAP_MS) means keyboard search. */
@@ -689,6 +688,14 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         mField.setTextColor(Theme.TEXT1);
         showStatus(getString(R.string.voice_unavailable));
         showIme();
+    }
+
+    @Override
+    public void onPack(boolean question) {
+        mMic.setListening(false);
+        mField.setTextColor(Theme.TEXT1);
+        showStatus(getString(R.string.lumen_voice_downloading));
+        if (!question) showIme();
     }
 
     @Override

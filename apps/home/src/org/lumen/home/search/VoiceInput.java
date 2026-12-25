@@ -1,37 +1,26 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.search;
 
-import android.Manifest;
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.os.Bundle;
-import android.os.Process;
 import android.os.SystemClock;
-import android.provider.Settings;
-import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
-import android.speech.SpeechRecognizer;
 import android.util.Log;
 
 import org.lumen.home.App;
 import org.lumen.home.Prefs;
+import org.lumen.voice.SpeechTurn;
+import org.lumen.voice.SystemRecognizer;
 
-import java.util.ArrayList;
 import java.util.Locale;
 
 /**
- * Voice input through the system recognizer (Settings.Secure voice_recognition_service, today Speech
- * Services by Google, which keeps its microphone access without the Assistant). Never the
- * Assistant. Only permanent failures (RECORD_AUDIO not grantable, the language not supported even online)
- * are remembered for 24 h so the next mic press goes straight to the keyboard (no recognizer at all is
- * not: {@link #available} is asked at every search start, 1.0.1);
- * a recognizer permission problem or a failed start for {@value #SHORT_FAIL_MEMORY_MS} ms; transient
- * errors (the recognition process died, e.g. an lmkd kill during a 4K film; a client error; busy) fall
- * back to the keyboard for this press only.
+ * The voice of the search: a turn of speaking (apps/core/lumen-voice SpeechTurn, the same as the voice assistant's), and
+ * what the search remembers of its failures. Only what stays so (RECORD_AUDIO not grantable, a language that is not
+ * supported even online) is remembered for 24 h, so the next mic press goes straight to the keyboard; a recogniser that
+ * may not listen or does not start for {@value #SHORT_FAIL_MEMORY_MS} ms. Anything else (its process died, no network, a
+ * missing language pack, no recogniser yet) counts for this press only.
  */
-final class VoiceInput implements RecognitionListener {
+final class VoiceInput implements SpeechTurn.Listener {
     interface Listener {
         void onListening();
 
@@ -43,6 +32,9 @@ final class VoiceInput implements RecognitionListener {
 
         void onFailed(boolean remembered);
 
+        /** The language needs a pack, which was asked for; {@code question}: the recogniser asks about it on screen now. */
+        void onPack(boolean question);
+
         void onEnd();
     }
 
@@ -51,37 +43,17 @@ final class VoiceInput implements RecognitionListener {
     private static final long NO_MEMORY = 0;
     private final Context mCtx;
     private final Listener mL;
-    private SpeechRecognizer mRec;
-    private boolean mActive;
-    private long mStartAt;
-    private boolean mOnline;      // EXTRA_PREFER_OFFLINE dropped after a "language unavailable" error
-    private Intent mLastIntent;
+    private final SpeechTurn mTurn;
 
     VoiceInput(Context c, Listener l) {
         mCtx = c;
         mL = l;
+        mTurn = SystemRecognizer.turn(c, RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH, this);
     }
 
-    /**
-     * Is there a speech recognizer at all (Lumen OS without Google has none until the user installs one)?
-     * A cheap query, asked at every search start, so a recognizer installed later works at once.
-     */
+    /** Is there a speech recogniser at all: asked at every search start. */
     static boolean available(Context c) {
-        try {
-            String s = Settings.Secure.getString(c.getContentResolver(), "voice_recognition_service");
-            ComponentName cn = s != null && !s.isEmpty() ? ComponentName.unflattenFromString(s) : null;
-            if (cn != null && !cn.getPackageName().equals("com.google.android.katniss")) {
-                try {
-                    c.getPackageManager().getServiceInfo(cn, 0);
-                    return true;
-                } catch (PackageManager.NameNotFoundException ignored) {
-                    // a configured recognizer that is gone: fall through to any other one
-                }
-            }
-            return SpeechRecognizer.isRecognitionAvailable(c);
-        } catch (Throwable t) {
-            return false;
-        }
+        return SystemRecognizer.available(c);
     }
 
     static boolean recentlyFailed() {
@@ -89,198 +61,83 @@ final class VoiceInput implements RecognitionListener {
     }
 
     boolean active() {
-        return mActive;
+        return mTurn.active();
     }
 
-    /** @param keyDownUptime uptime of the mic key DOWN (for the dt log), or 0 */
-    boolean start(long keyDownUptime) {
-        if (!ensureMicPermission()) {
+    /** @param keyDownUptime uptime of the mic key DOWN, which ends the turn when it goes up, or 0: a silence ends it */
+    void start(long keyDownUptime) {
+        if (!SystemRecognizer.available(mCtx)) {
+            fail("no recognizer", NO_MEMORY);                          // one that is installed later works at the next press
+            return;
+        }
+        if (!SystemRecognizer.permission(mCtx)) {
             fail("no RECORD_AUDIO", FAIL_MEMORY_MS);
-            return false;
+            return;
         }
-        ComponentName cn = null;
-        String s = Settings.Secure.getString(mCtx.getContentResolver(), "voice_recognition_service");
-        if (s != null && !s.isEmpty()) cn = ComponentName.unflattenFromString(s);
-        if (cn != null && cn.getPackageName().equals("com.google.android.katniss")) cn = null; // never the Assistant
-        try {
-            if (mRec == null) {
-                if (cn == null && !SpeechRecognizer.isRecognitionAvailable(mCtx)) {
-                    // not remembered (1.0.1): asking costs nothing, and a recognizer installed later must
-                    // work at the next press
-                    fail("no recognizer", NO_MEMORY);
-                    return false;
-                }
-                mRec = cn != null ? SpeechRecognizer.createSpeechRecognizer(mCtx, cn) : SpeechRecognizer.createSpeechRecognizer(mCtx);
-                mRec.setRecognitionListener(this);
-            }
-            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH);
-            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag());
-            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-            i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !mOnline);
-            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 300);
-            i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, mCtx.getPackageName());
-            mActive = true;
-            mStartAt = SystemClock.uptimeMillis();
-            mLastIntent = i;
-            mRec.startListening(i);
-            long dt = keyDownUptime > 0 ? mStartAt - keyDownUptime : -1;
-            Log.i(App.TAG, "voice start dt=" + dt + " recognizer=" + (cn != null ? cn.flattenToShortString() : "default"));
-            mL.onListening();
-            return true;
-        } catch (Throwable t) {
-            fail("start " + t, SHORT_FAIL_MEMORY_MS);
-            return false;
-        }
+        Log.i(App.TAG, "voice start dt=" + (keyDownUptime > 0 ? SystemClock.uptimeMillis() - keyDownUptime : -1));
+        mTurn.start(Locale.getDefault().toLanguageTag(), keyDownUptime > 0);
     }
 
     /** MIC_UP: the user released the key. */
     void stop() {
-        if (mRec != null && mActive) {
-            try {
-                mRec.stopListening();
-            } catch (Throwable ignored) {
-            }
-        }
+        mTurn.release();
     }
 
     void cancel() {
-        mActive = false;
-        if (mRec != null) {
-            try {
-                mRec.cancel();
-            } catch (Throwable ignored) {
-            }
-        }
+        mTurn.cancel();
     }
 
     void destroy() {
-        cancel();
-        if (mRec != null) {
-            try {
-                mRec.destroy();
-            } catch (Throwable ignored) {
-            }
-            mRec = null;
-        }
-    }
-
-    private boolean ensureMicPermission() {
-        if (mCtx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) return true;
-        try { // pre-granted by default-permissions-z9xhome.xml; self-grant fallback (GRANT_RUNTIME_PERMISSIONS)
-            mCtx.getPackageManager().grantRuntimePermission(mCtx.getPackageName(), Manifest.permission.RECORD_AUDIO,
-                    Process.myUserHandle());
-            Log.i(App.TAG, "voice: RECORD_AUDIO self-granted");
-        } catch (Throwable t) {
-            Log.w(App.TAG, "voice: self-grant failed: " + t);
-        }
-        return mCtx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+        mTurn.close();
     }
 
     /** @param memoryMs how long the next mic presses skip voice (0 = this press only) */
     private void fail(String why, long memoryMs) {
-        mActive = false;
         Log.w(App.TAG, "voice failed: " + why + (memoryMs > 0 ? " (voice off for " + memoryMs / 60_000 + " min)" : " (this press only)"));
         if (memoryMs > 0) App.get().prefs().putLong(Prefs.K_VOICE_FAIL_UNTIL, System.currentTimeMillis() + memoryMs);
         mL.onFailed(memoryMs > 0);
     }
 
-    /** The recognition service died (SERVER_DISCONNECTED): a fresh SpeechRecognizer for the next press. */
-    private void dropRecognizer() {
-        SpeechRecognizer r = mRec;
-        mRec = null;
-        if (r != null) {
-            try {
-                r.destroy();
-            } catch (Throwable ignored) {
-            }
-        }
-    }
-
-    // ------------------------------------------------------------------ RecognitionListener
+    // ------------------------------------------------------------------ SpeechTurn.Listener
 
     @Override
-    public void onReadyForSpeech(Bundle params) {
+    public void onListening() {
+        mL.onListening();
     }
 
     @Override
-    public void onBeginningOfSpeech() {
+    public void onLevel(float rmsDb) {
+        mL.onRms(rmsDb);
     }
 
     @Override
-    public void onRmsChanged(float rmsdB) {
-        mL.onRms(rmsdB);
+    public void onPartial(String text) {
+        mL.onPartial(text);
     }
 
     @Override
-    public void onBufferReceived(byte[] buffer) {
+    public void onText(String text) {
+        App.get().prefs().putLong(Prefs.K_VOICE_FAIL_UNTIL, 0);
+        mL.onFinal(text);
     }
 
     @Override
-    public void onEndOfSpeech() {
-    }
-
-    @Override
-    public void onError(int error) {
-        boolean wasActive = mActive;
-        mActive = false;
-        switch (error) {
-            case SpeechRecognizer.ERROR_NO_MATCH:
-            case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:
-                Log.i(App.TAG, "voice no speech (" + error + ")");
+    public void onEnd(SpeechTurn.End why) {
+        switch (why) {
+            case SILENCE:
                 mL.onEnd();
                 return;
-            case SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE:
-            case SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED:
-                // no offline pack for this language: try once more with online recognition
-                if (wasActive && !mOnline && mRec != null && mLastIntent != null) {
-                    mOnline = true;
-                    Log.i(App.TAG, "voice: offline language unavailable, retrying online");
-                    try {
-                        mLastIntent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false);
-                        mActive = true;
-                        mRec.startListening(mLastIntent);
-                        return;
-                    } catch (Throwable t) {
-                        mActive = false;
-                    }
-                }
-                // not even online: permanent for this language
-                if (wasActive) fail("error " + error + " (language)", mOnline ? FAIL_MEMORY_MS : SHORT_FAIL_MEMORY_MS);
+            case LANGUAGE:
+                SpeechTurn.Pack p = mTurn.pack();
+                if (p == SpeechTurn.Pack.MISSING || p == SpeechTurn.Pack.PENDING) mL.onPack(mTurn.getPack());
+                else fail("language", FAIL_MEMORY_MS);
                 return;
-            case SpeechRecognizer.ERROR_SERVER_DISCONNECTED:
-                // the recognition process died (lmkd during a film, an update): not a lasting failure
-                dropRecognizer();
-                if (wasActive) fail("error " + error + " (recognizer disconnected)", NO_MEMORY);
+            case PERMISSION:
+            case START:
+                fail(why.name(), SHORT_FAIL_MEMORY_MS);
                 return;
-            case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
-                if (wasActive) fail("error " + error + " (recognizer permissions)", SHORT_FAIL_MEMORY_MS);
-                return;
-            case SpeechRecognizer.ERROR_CLIENT:
-            case SpeechRecognizer.ERROR_RECOGNIZER_BUSY:
             default:
-                if (wasActive) fail("error " + error, NO_MEMORY);
+                fail(why.name(), NO_MEMORY);
         }
-    }
-
-    @Override
-    public void onResults(Bundle results) {
-        mActive = false;
-        ArrayList<String> l = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-        String t = l != null && !l.isEmpty() ? l.get(0) : "";
-        Log.i(App.TAG, "voice result len=" + t.length() + " ms=" + (SystemClock.uptimeMillis() - mStartAt));
-        App.get().prefs().putLong(Prefs.K_VOICE_FAIL_UNTIL, 0);
-        if (t.isEmpty()) mL.onEnd();
-        else mL.onFinal(t);
-    }
-
-    @Override
-    public void onPartialResults(Bundle partial) {
-        ArrayList<String> l = partial.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-        if (l != null && !l.isEmpty() && !l.get(0).isEmpty()) mL.onPartial(l.get(0));
-    }
-
-    @Override
-    public void onEvent(int eventType, Bundle params) {
     }
 }
