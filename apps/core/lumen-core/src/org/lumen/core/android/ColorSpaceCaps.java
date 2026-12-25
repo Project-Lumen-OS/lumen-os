@@ -21,8 +21,8 @@ import org.lumen.signal.SignalState;
  * every family: what the source sends is the projector's one signal state's ({@link ColorSpaceFacts}), the colour space is
  * the menu's row {@link #FEATURE} written through the menu engine, so every stock refusal and the read-back of the row
  * hold. It is offered only where the unit has both halves: the row (with the BT.2020 and BT.709 values), or the control a
- * family handed to Core ({@link #family}: the Z9X, the RS 20 and the HB, whose colour space is the professional picture
- * page, not a menu row), and a label of the source's colour space. No vendor call of its own.
+ * family handed to Core ({@link #family}: the Z9X, the RS 20 and the HB, whose stock closes the row in the AI picture
+ * modes), and a label of the source's colour space. No vendor call of its own.
  */
 final class ColorSpaceCaps {
     static final String TAG = "LumenColorSpace";

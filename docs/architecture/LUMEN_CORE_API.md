@@ -109,7 +109,7 @@ of this model has).
 | `hud` | Core, every model | info, put, line | the line at the top of the picture. Level 9: `put`, the calling module's fields on it, kept 2 s after its last put. Level 13: `line`, the module Picture HUD gives the line itself (section "Level 9") |
 | `hdmi_dv` | families whose image ships the EDID bridge; verbs only where an input's stock files carry the Dolby Vision block (MT9681 but MIRA) | info, set, back | level 10: Dolby Vision off per HDMI input in the same EDID copy set as `hdmi_audio` (section below); limits `ports` |
 | `dv_black` | MT9681 models with the DV screen page whose image's EDID bridge answers the dv verbs | info, set, back | level 11: the black floor of the projector's own Dolby Vision target from a RAM layer, and the matching EDID Target Min (section below); limits `tmin`, `value` |
-| `colorspace` | models whose signal reader has the stock colour space read (`getHdmiColorSpaceInfo`: X50 Ultra, Ultra Max on v1.3.38, every TITAN, the RS30 Flagship line G0155 / G0169 / G0171) and whose menu has the colour space row with BT.2020 and BT.709, and the gmpf families with the receiver bridge (Z9X, Z9X HB: the label from the receiver's AVI report, the write the professional picture page's own control) | info, set, auto | level 12: the HDMI input's HDR type and AVI colour space label (the signal panel's reads), the menu's or the family's colour space (section below), and the module's mark for the signal panel; limits `options`, `min_ms` |
+| `colorspace` | models whose signal reader has the stock colour space read (`getHdmiColorSpaceInfo`: X50 Ultra, Ultra Max on v1.3.38, every TITAN, the RS30 Flagship line G0155 / G0169 / G0171) and whose menu has the colour space row with BT.2020 and BT.709, and the gmpf families with the receiver bridge (Z9X, Z9X HB: the label from the receiver's AVI report, the write a control of the family beside the row) | info, set, auto | level 12: the HDMI input's HDR type and AVI colour space label (the signal panel's reads), the menu's or the family's colour space (section below), and the module's mark for the signal panel; limits `options`, `min_ms` |
 
 ## The signal (signal.info, apps/core/lumen-signal SignalState)
 
@@ -541,9 +541,9 @@ the menu's colour space row `picture.gamut` through the menu engine, so every st
 
 - Offered only where the reader has the colour space item (the firmware has the label call) and the row has BT.2020
   and BT.709: X50 Ultra, Ultra Max on v1.3.38, every TITAN and the RS30 Flagship line (G0155, G0169, G0171: the stock
-  xhplayer reads the same call). On the Z9X and the Z9X HB (no label call, no menu row) the family hands Core its own
-  colour space control (`LumenCore.colorSpace`, `ColorSpaceCap.Path`: the professional picture page's GMPF 111 / 112 with
-  its stock refusals) and the label is the receiver's AVI report (`HdmiRxInfo.colorSpaceLabel`, of the signal state's
+  xhplayer reads the same call). On the Z9X and the Z9X HB (no label call) the family hands Core its own
+  colour space control (`LumenCore.colorSpace`, `ColorSpaceCap.Path`: GMPF 111 / 112 of the row with its stock refusals,
+  but also in the AI picture modes of the Z9X, where the stock closes the page of the row) and the label is the receiver's AVI report (`HdmiRxInfo.colorSpaceLabel`, of the signal state's
   receiver report for the input and the picture size on screen now; no answer = no label). Elsewhere `caps`
   lists no `colorspace`.
 - `colorspace.info` (`on` = true also reads the row's value and the picture mode): `port` (the HDMI input on screen,
