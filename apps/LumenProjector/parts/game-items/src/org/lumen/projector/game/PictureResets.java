@@ -28,9 +28,11 @@ public final class PictureResets {
         /** One page: the 2-point white balance, the 11-point one, the colour correction. */
         WHITE, POINTS, COLORS;
 
-        private boolean sliders() { return this == BASIC || this == MODE || this == ALL; }
+        private boolean whole() { return this == MODE || this == ALL; }
 
-        private boolean professional() { return this == PROFESSIONAL || this == MODE || this == ALL; }
+        private boolean sliders() { return this == BASIC || whole(); }
+
+        private boolean professional() { return this == PROFESSIONAL || whole(); }
 
         private boolean page(Part p) { return this == p || professional(); }
     }
@@ -102,7 +104,7 @@ public final class PictureResets {
                 if (PictureValues.valid(all)) p.setColors(kind, all);
             });
         }
-        if (!part.sliders()) return;
+        if (!part.whole()) return;
         // nothing of the picture mode is the user's own any more: the style leads again, with what it has beside these values
         attempt(writes, "the style after a reset", () -> GamePicture.edited(port, h.hdrType(), true));
         writes.styleAgain(port, line -> writes.lane().log("HDMI " + port + " game picture style after a reset: " + line));

@@ -272,6 +272,17 @@ public final class GameWritesTest {
         assertThat(vendor.has.get("contrast in the picture")).isEqualTo(0);
     }
 
+    /** Their vendor puts the contrast of the style on as that of the MT9681 projectors does. */
+    @Test
+    void theGmpfProjectorsKeepTheContrastOfTheUserToo() {
+        for (GameSteps s : List.of(StockSteps.hidl(), StockSteps.aidl())) {
+            vendor.has.put("contrast", 0);
+            item(on(s), GameItem.PICTURE, 1);
+            assertThat(vendor.writes()).containsExactly("pic=1", "contrast=0").inOrder();
+            assertThat(vendor.has.get("contrast in the picture")).isEqualTo(0);
+        }
+    }
+
     @Test
     void aGmpfProjectorIsNotSentWhatItsStockDoesNotHave() {
         vendor.has.put("snd", 190);
@@ -283,8 +294,6 @@ public final class GameWritesTest {
             item(on(StockSteps.aidl()), i, i == GameItem.SOUND ? 191 : 1);
             assertWithMessage("the HB has no %s", i).that(vendor.writes()).isEmpty();
         }
-        item(on(StockSteps.hidl()), GameItem.PICTURE, 1);
-        assertWithMessage("no contrast call after a style of the Z9X").that(vendor.writes()).containsExactly("pic=1");
     }
 
     @Test
