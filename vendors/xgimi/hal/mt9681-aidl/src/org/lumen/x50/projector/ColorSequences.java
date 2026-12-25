@@ -4,7 +4,7 @@ package org.lumen.x50.projector;
 import org.lumen.menu.FeatureId;
 
 /**
- * The X50 family's stock colour and screen pages over {@link ColorHal} (plain Java, host-tested by ColorTest): each write
+ * The X50 family's stock colour and screen pages over {@link ColorHal} (plain Java, host-tested by X50ColorPagesTest): each write
  * as stock PictureViewModel sends it, then the stock read for the row, and the stock rules that hide, grey or refuse a
  * row for a content or a picture mode. The menu tokens of each row (devices/&lt;c&gt;/menu.json) map to the stock values
  * here and nowhere else.

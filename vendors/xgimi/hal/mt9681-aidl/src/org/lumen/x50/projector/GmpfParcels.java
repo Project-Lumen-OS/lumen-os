@@ -6,7 +6,7 @@ import org.lumen.hal.ParcelWords;
 /**
  * The int32 words of the gmpf calls that carry a parcelable, a byte array or a string, laid out as the stock AIDL Java
  * proxies write them (stable AIDL, VINTF parcelables; the working notes "Wire format"),
- * and the words of their replies read back. Plain Java, host-tested byte for byte (ColorTest); Gmpf writes these words
+ * and the words of their replies read back. Plain Java, host-tested word for word (X50ColorPagesTest); Gmpf writes these words
  * with writeInt one at a time, so the bytes equal the stock ones (the parcel keeps int32 little endian, as it packs a
  * byte[]). An {@code in} parcelable is the non-null marker 1, then SIZE (counting itself) and the fields in declaration
  * order; an {@code out} one comes back as the return value, the marker, then SIZE and the fields.
