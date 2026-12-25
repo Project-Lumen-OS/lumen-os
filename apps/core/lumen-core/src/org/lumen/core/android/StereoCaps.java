@@ -11,21 +11,18 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import org.lumen.core.StereoCap;
+import org.lumen.core.StereoReceiver;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.netapi.Projector;
-import org.lumen.signal.HdmiRxBridge;
-import org.lumen.signal.HdmiRxInfo;
-import org.lumen.signal.SignalItem;
-import org.lumen.signal.SignalPanel;
-import org.lumen.signal.SignalReader;
+import org.lumen.signal.SignalState;
 
 /**
  * Core's capability "stereo" (Core API 6, StereoCap) on the projector app: a family's own 3D path when it handed one
  * over ({@link #family}: a stock that hides 3D while the hardware shows it), else the menu's stock 3D row
  * ({@link #FEATURE}: its options, its stock refusals and read-back through the menu engine, the same path as the user's
- * row; no vendor call of its own). The HDMI receiver's 3D facts come from the image's receiver bridge (lumen-signal
- * HdmiRxBridge) on the models whose signal rows have it (the hdmi_format item). Menu changes of the 3D row reach the
- * capability off the main thread (a module's write waits for the main thread while it holds the capability).
+ * row; no vendor call of its own). The HDMI receiver's 3D facts are the projector's one signal state's (StereoReceiver).
+ * Menu changes of the 3D row reach the capability off the main thread (a module's write waits for the main thread while
+ * it holds the capability).
  */
 final class StereoCaps {
     static final String TAG = "LumenStereo";
@@ -33,8 +30,6 @@ final class StereoCaps {
     static final String FEATURE = "picture.3d";
     /** The menu's read is a full read of the unit: at most every 5 s (between reads Core answers what it saw). */
     static final long MENU_READ_MS = 5_000;
-    /** The receiver bridge: one reading a second at most, on a timer (its read costs the receiver milliseconds). */
-    static final long RECEIVER_MS = 1_000;
 
     private static volatile StereoCap.Unit sFamily;
     private static volatile StereoCap sCap;
@@ -55,7 +50,7 @@ final class StereoCaps {
     static synchronized void install() {
         if (sCap != null) return;
         StereoCap.Unit unit = sFamily != null ? sFamily : new MenuStereo();
-        StereoCap cap = new StereoCap(unit, new BridgeReceiver(sFamily != null), CoreHolder.EVENTS, SystemClock::uptimeMillis,
+        StereoCap cap = new StereoCap(unit, new StereoReceiver(SignalState::running), CoreHolder.EVENTS, SystemClock::uptimeMillis,
                 ONE);                              // a gone holder's mode goes off here, never on Core's gone (HAL) thread
         sCap = cap;
         LumenCore.capability(CoreProtocol.CAP_STEREO, cap);
@@ -120,31 +115,5 @@ final class StereoCaps {
         }
 
         @Override public long readMs() { return MENU_READ_MS; }
-    }
-
-    /** The image's HDMI receiver bridge, where the model's signal rows have it. */
-    static final class BridgeReceiver implements StereoCap.Receiver {
-        private final boolean costly;
-
-        /** {@code costly}: a family's own 3D path (its receiver stalls the picture on a read): no timer reads. */
-        BridgeReceiver(boolean costly) {
-            this.costly = costly;
-        }
-
-        static boolean present() {
-            SignalReader r = SignalPanel.reader();
-            return r != null && r.items().contains(SignalItem.HDMI_FORMAT);
-        }
-
-        @Override public StereoCap.Reading read() throws Exception {
-            if (!present()) return null;
-            HdmiRxInfo i = HdmiRxBridge.readNow();
-            if (i == null || i.port < 0 || i.width <= 0 || i.height <= 0) return null;
-            return new StereoCap.Reading(i.port, i.width, i.height, i.interlaced, i.structure);
-        }
-
-        @Override public long minMs() { return costly ? 2 * RECEIVER_MS : RECEIVER_MS; }
-
-        @Override public boolean periodic() { return !costly; }
     }
 }

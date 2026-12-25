@@ -61,7 +61,7 @@ public final class LumenCore {
             netApiHandover(sApp);                                // the network API's switch and clients, once
             hudHandover(sApp);                                   // the menu's old Picture HUD row, once
             OlderUpdater.start(sApp);                            // an image from before the common statistics choice
-            ReadingCaps.install();                               // signal and sensors: the family's panel readers
+            ReadingCaps.install();                               // signal and sensors: what the two panels show
             OverlayCaps.install(sApp, runs());                   // level 9: the overlay host and the line of the HUD
             org.lumen.projector.panel.FeatureWatch.listen((id, value) -> {   // every row written: an event for modules
                 event(CoreProtocol.EV_FEATURE, id + "=" + value);
@@ -172,7 +172,7 @@ public final class LumenCore {
 
     /**
      * The signal's transfer for the frames feed of Core API level 9 ("sdr", "pq", "hlg", "" unknown): the family's
-     * capture asks it per feed answer; it comes from Core's last signal read, never a read on the caller's thread.
+     * capture asks it per feed answer; it is what the projector's signal state knows, never a read on the caller's thread.
      */
     public static String transfer() { return OverlayCaps.transfer(); }
 

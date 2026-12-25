@@ -22,7 +22,7 @@ public final class CoreProtocolTest {
     public void wireConstantsStay() {
         // a change here breaks every installed module: the Core API level goes up instead
         assertThat(CoreProtocol.AUTHORITY).isEqualTo("org.lumen.core");
-        assertThat(CoreProtocol.API).isEqualTo(13);                   // 3: hdmi_audio, 4: module rows, 5: control, 6: stereo, 7: kmod, 8: cec, edid, 9: feed, overlay, hud, 10: hdmi_dv, 11: dv_black, 12: colorspace and the signal event, 13: hud.line (9: reserved for a later capability)
+        assertThat(CoreProtocol.API).isEqualTo(14);                   // 3: hdmi_audio, 4: module rows, 5: control, 6: stereo, 7: kmod, 8: cec, edid, 9: feed, overlay, hud, 10: hdmi_dv, 11: dv_black, 12: colorspace and the signal event, 13: hud.line, 14: the rates of signal.info (9: reserved for a later capability)
         assertThat(CoreProtocol.API_MIN).isEqualTo(1);                // a level 1 module (ClipGuard 1.0) still works
         assertThat(CoreProtocol.OP_CAPS).isEqualTo("caps");
         assertThat(CoreProtocol.CAP_SESSION + "." + "open").isEqualTo("session.open");
@@ -51,6 +51,10 @@ public final class CoreProtocolTest {
                 .containsExactly("want", "hist", "apl", "p995", "luma", "cb", "cr", "img", "fields").inOrder();
         assertThat(new int[] {CoreProtocol.FEED_MS, CoreProtocol.FEED_W, CoreProtocol.FEED_H, CoreProtocol.MAX_BYTES})
                 .isEqualTo(new int[] {250, 160, 90, 65536});
+        // level 14: the rates of signal.info, each its own key and unit
+        assertThat(java.util.Arrays.asList(CoreProtocol.KEY_RATE_CENTI, CoreProtocol.KEY_RATE_MILLI, CoreProtocol.KEY_VIDEO_MILLI,
+                CoreProtocol.KEY_PANEL_HZ, CoreProtocol.KEY_ANDROID_CENTI))
+                .containsExactly("rate_centi", "rate_milli", "video_milli", "panel_hz", "android_centi").inOrder();
         // level 6: the 3D modules name these
         assertThat(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_SET).isEqualTo("stereo.set");
         assertThat(CoreProtocol.STEREO_RECEIVER).isEqualTo("receiver");

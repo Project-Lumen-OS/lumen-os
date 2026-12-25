@@ -20,7 +20,7 @@ import org.lumen.projector.hal.GmpfClient;
  * calls the page makes, on Core's thread through Hal.readNow, with the family's own stock refusals ({@code
  * Family.proColorSpaceRefusal}: the Office and Boost rules of the Z9X, Boost and the AI picture modes of the HB) and no
  * toast: a refusal comes back as its reason. The label of the source is the receiver's report (the family's signal rows
- * have hdmi_format), see ColorSpaceCaps; Core offers the capability only then. Handed to Core by GmpfModules before
+ * have hdmi_format), see ColorSpaceFacts; Core offers the capability only then. Handed to Core by GmpfModules before
  * LumenCore.start.
  */
 public final class FamilyColorSpace implements ColorSpaceCap.Path {
@@ -72,11 +72,6 @@ public final class FamilyColorSpace implements ColorSpaceCap.Path {
             Family.afterColorSpace(g, g2);
             return null;
         });
-    }
-
-    /** The bridge's dump costs the receiver about 0.3 s on the Z9X and 1.7 s on the HB (the family's pace). */
-    @Override public long receiverMs() {
-        return Family.COLOR_SPACE_RECEIVER_MS;
     }
 
     /** Per-input picture tables: HDMI 1 / 2 as is, every other input 0 (stock PictureManager, as ProPicture.read). */

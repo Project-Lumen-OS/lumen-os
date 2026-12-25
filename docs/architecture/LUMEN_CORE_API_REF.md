@@ -4,7 +4,7 @@ Generated from `apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.
 Core's own capabilities by `apps/core/lumen-core/test/java/org/lumen/core/CoreApiTest.java`; do not edit by
 hand. The design and the family capabilities: `docs/architecture/LUMEN_CORE_API.md`.
 
-API level 13, oldest level answered 1.
+API level 14, oldest level answered 1.
 
 ## Operations
 
@@ -62,6 +62,7 @@ API level 13, oldest level answered 1.
 |---|---|
 | `KEY_AFTER` | `after` |
 | `KEY_ALLOWANCE` | `allowance` |
+| `KEY_ANDROID_CENTI` | `android_centi` |
 | `KEY_API_MIN` | `api_min` |
 | `KEY_API` | `api` |
 | `KEY_APL` | `apl` |
@@ -144,6 +145,7 @@ API level 13, oldest level answered 1.
 | `KEY_OSD` | `osd` |
 | `KEY_OWNER` | `owner` |
 | `KEY_P995` | `p995` |
+| `KEY_PANEL_HZ` | `panel_hz` |
 | `KEY_PAUSED` | `paused` |
 | `KEY_PEAK` | `peak` |
 | `KEY_PERMILLE` | `permille` |
@@ -157,6 +159,8 @@ API level 13, oldest level answered 1.
 | `KEY_POWERS` | `powers` |
 | `KEY_PRESENT` | `present` |
 | `KEY_PROFILE` | `profile` |
+| `KEY_RATE_CENTI` | `rate_centi` |
+| `KEY_RATE_MILLI` | `rate_milli` |
 | `KEY_RATE_MS` | `rate_ms` |
 | `KEY_REASONS` | `reasons` |
 | `KEY_REASON` | `reason` |
@@ -191,6 +195,7 @@ API level 13, oldest level answered 1.
 | `KEY_VALUE` | `value` |
 | `KEY_VENDORS` | `vendors` |
 | `KEY_VERBS` | `verbs` |
+| `KEY_VIDEO_MILLI` | `video_milli` |
 | `KEY_WAIT_MS` | `wait_ms` |
 | `KEY_WANT` | `want` |
 | `KEY_WHITE` | `white` |

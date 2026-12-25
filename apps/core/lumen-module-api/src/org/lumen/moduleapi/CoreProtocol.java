@@ -33,8 +33,10 @@ public final class CoreProtocol {
      * Level 12: {@link #CAP_COLOR_SPACE} (the HDMI signal's colour space label and the projector's colour space row, for
      * the Auto colour space module) and {@link #EV_SIGNAL} posted for the vendor's signal and HDR type events.
      * Level 13: {@link #HUD_LINE} (the module Picture HUD gives the line that was Core's own until then).
+     * Level 14: the rates of signal.info one by one ({@link #KEY_RATE_MILLI}, {@link #KEY_VIDEO_MILLI},
+     * {@link #KEY_PANEL_HZ}, {@link #KEY_ANDROID_CENTI}).
      */
-    public static final int API = 13;
+    public static final int API = 14;
     /** The oldest level this Core still answers: a level 1 module (frames.level, dble.off / dble.back) keeps working. */
     public static final int API_MIN = 1;
     /** The Core's provider authority (the one projector app of the image; a second provider of it cannot install). */
@@ -102,7 +104,11 @@ public final class CoreProtocol {
      * puts its row back to off when the vendor ended 3D).
      */
     public static final String ROWS_SET = "set";
-    /** signal.info: the input signal now (source, resolution, refresh, HDR type, 3D). */
+    /**
+     * signal.info: the signal on screen now, what the signal panel shows: {@link #KEY_PORT} (0 = the projector's apps),
+     * {@link #KEY_WIDTH}, {@link #KEY_HEIGHT} and {@link #KEY_RATE_CENTI} of the HDMI input (0 over the apps and without a
+     * signal), {@link #KEY_HDR_TYPE} (of a film an app plays too), the rates of level 14 and the source's flags.
+     */
     public static final String CAP_SIGNAL = "signal";
     /** sensors.read: temperatures and fans the family reads. */
     public static final String CAP_SENSORS = "sensors";
@@ -578,6 +584,20 @@ public final class CoreProtocol {
     public static final String KEY_MOVING = "moving";
     /** stereo.receiver: the HDMI input the receiver reads (the receiver's own port number). */
     public static final String KEY_PORT = "port";
+    /**
+     * signal.info: the HDMI input's rate in 1/100 Hz, the nominal rate of the timing (2397 for 23.976 Hz, 5994 for 59.94),
+     * 0 = no input with a signal; and in mHz (level 14: 23976, 59940), absent when there is none.
+     */
+    public static final String KEY_RATE_CENTI = "rate_centi";
+    public static final String KEY_RATE_MILLI = "rate_milli";
+    /**
+     * signal.info, level 14, each absent when unknown, none ever stands in for another: the frame rate of the film an app
+     * plays in mHz (only over the apps and only while it is proven), the panel's own timing in whole Hz (over the apps),
+     * and Android's display mode in 1/100 Hz.
+     */
+    public static final String KEY_VIDEO_MILLI = "video_milli";
+    public static final String KEY_PANEL_HZ = "panel_hz";
+    public static final String KEY_ANDROID_CENTI = "android_centi";
     /** stereo.receiver: the signal is interlaced. */
     public static final String KEY_INTERLACED = "interlaced";
     /** stereo.receiver: the HDMI 3D_Structure the source announces (0 frame packing, 6 top and bottom, 8 side by side

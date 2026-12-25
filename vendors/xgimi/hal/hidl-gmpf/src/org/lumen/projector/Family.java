@@ -365,9 +365,6 @@ public final class Family {
         org.lumen.projector.picture.ContrastHold.mutex(g, g2);
     }
 
-    /** panel.FamilyColorSpace: the receiver's dump takes about 0.3 s here (Z9X capture): the module's two reads 500 ms apart are two. */
-    public static final long COLOR_SPACE_RECEIVER_MS = 400;
-
     /** panel.ProPicture, HAL thread: 2026-11-04 (stock image_dynamic_black_bit_enhancement): refused in Office (666 6 or 25). */
     public static boolean proDynamicBlackRefused(Context app, CharSequence title, GmpfClient g, String tag) {
         PanelRules.In in = new PanelRules.In();

@@ -47,7 +47,6 @@ for f in $FAMILIES; do
   chk "$f: the manual write uses the shared Boost rule" "$OUT/manual" 'FamilyColorSpace.boostRefused(g2)'
   chk "$f: the refusal rules" "$f" "public static String proColorSpaceRefusal("
   chk "$f: the dynamic black after 112" "$f" "public static void afterColorSpace("
-  chk "$f: the receiver's pace" "$f" "public static final long COLOR_SPACE_RECEIVER_MS"
 done
 if grep -n 'Notify.show\|RuleNotes.show' "$C"; then echo "FAIL FamilyColorSpace shows a toast (a module's write is silent)"; bad=1; fi
 [ "$bad" = 0 ] && echo "ok   colour space control wiring"

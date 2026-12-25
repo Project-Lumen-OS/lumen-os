@@ -5,10 +5,7 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.util.Log;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -21,6 +18,9 @@ import org.lumen.core.LightGovernor;
 import org.lumen.core.OverlayCap;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.projector.ui.CoreOverlay;
+import org.lumen.signal.Need;
+import org.lumen.signal.SignalItem;
+import org.lumen.signal.SignalState;
 
 /**
  * What modules may show over the picture, on a unit: the capabilities "overlay" (OverlayCap: one module card at a time)
@@ -30,11 +30,11 @@ import org.lumen.projector.ui.CoreOverlay;
  * governor. Every family. And the transfer of the frames feed ({@link #transfer}).
  */
 final class OverlayCaps {
-    private static final String TAG = "LumenHud";
-    /** The signal type is read at most once a second (ReadingCaps.MIN_MS). */
-    static final long SIGNAL_MS = ReadingCaps.MIN_MS;
-    /** Core itself as a reader of the signal. */
-    private static final Object CORE = new CoreCalls.Caller(false, true, "lumen-hud");
+    /** The frames feed as a client of the signal state: the HDR kind, of a film an app plays too. */
+    private static final Object FEED = "frames feed";
+    private static final Need KIND = Need.of(2_000, SignalItem.HDR).localHdr();
+    /** The feed answers several times a second, its wish to the state is renewed once. */
+    private static final long RENEW_MS = SignalState.LEASE_MS / 3;
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final ScheduledExecutorService LOOP = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -42,9 +42,7 @@ final class OverlayCaps {
         t.setDaemon(true);
         return t;
     });
-    /** The last signal read: its hdr_type (null unknown) and when (uptime ms, -1 never). */
-    private static volatile Integer sHdr;
-    private static volatile long sHdrAt = -1, sAskAt = -1;
+    private static volatile long sWished = -RENEW_MS;
 
     private OverlayCaps() {}
 
@@ -86,35 +84,18 @@ final class OverlayCaps {
         }
     }
 
-    /** The family's signal reader through the "signal" capability (its own one read a second at most). */
-    private static void readSignal() {
-        CoreCalls.Capability c = CoreHolder.CAPABILITIES.get(CoreProtocol.CAP_SIGNAL);
-        if (c == null) return;
-        try {
-            Map<String, Object> r = c.call("info", new HashMap<>(), CORE);
-            Object t = r == null ? null : r.get("hdr_type");
-            signalRead(t instanceof Integer ? (Integer) t : null);
-        } catch (Exception e) {
-            Log.w(TAG, "signal: " + e);
-        }
-    }
-
-    /** A signal read of anyone (a module's signal.info): the feed's transfer follows it. */
-    static void signalRead(Integer hdrType) {
-        sHdr = hdrType;
-        sHdrAt = SystemClock.uptimeMillis();
-    }
-
     /**
-     * The signal's transfer for the frames feed ("sdr", "pq", "hlg", "" unknown) from the last signal read; an old
-     * read (over 3 s) asks for a new one on the HUD thread, never on the caller's (the feed answers at once).
+     * The signal's transfer for the frames feed ("sdr", "pq", "hlg", "" unknown), as the projector's one signal state knows
+     * it now: another input's kind is never in it. The feed answers at once, so a first one can say unknown.
      */
     static String transfer() {
+        SignalState s = SignalState.running();
+        if (s == null) return "";
         long now = SystemClock.uptimeMillis();
-        if ((sHdrAt < 0 || now - sHdrAt > 3 * SIGNAL_MS) && (sAskAt < 0 || now - sAskAt >= SIGNAL_MS)) {
-            sAskAt = now;
-            LOOP.execute(OverlayCaps::readSignal);
+        if (now - sWished >= RENEW_MS) {
+            sWished = now;
+            s.lease(FEED, KIND);
         }
-        return sHdrAt < 0 || now - sHdrAt > 10 * SIGNAL_MS ? "" : HudCap.transfer(sHdr);
+        return HudCap.transfer(s.now().hdrType());
     }
 }

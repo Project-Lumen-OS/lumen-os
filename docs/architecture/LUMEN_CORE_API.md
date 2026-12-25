@@ -21,12 +21,12 @@ company: it does not go away and keeps its meaning. What is new gets a new level
   (`apps/LumenProjector/core/AndroidManifest.xml`, `apps/LumenProjector/host/activity/AndroidManifest.xml`) with
   `knownCerts` = the Lumen module key (`res/values/lumen_core_certs.xml`). `CoreGuard` checks the caller's signer again
   on every call (a provider's call() is not checked by Android).
-- Levels: `CoreProtocol.API` = 13, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
+- Levels: `CoreProtocol.API` = 14, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
   `hdmi_audio`, level 4 = module rows: `rows`, level 5 = `control` and a running module's live line under its row,
   level 6 = `stereo` and `rows.set`, level 7 = `kmod`, level 8 = `cec` and `edid`, level 9 = the analysis feed
   `frames.feed`, the overlay host `overlay`, the HUD fields `hud` and `byte[]` in the door's Bundle (section "Level
   9"), level 10 = `hdmi_dv`, level 11 = `dv_black`, level 12 = `colorspace` and the `signal` event, level 13 =
-  `hud.line`. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
+  `hud.line`, level 14 = the rates of `signal.info` one by one. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
   (lumen-privacy `UnitId`: 4 hex digits of a slow hash of the serial, never the serial; "" when the serial is not
   readable) and `stock` (the stock firmware's version, "" when unknown), what a module may send to Lumen's servers
   instead of `serial_sha256` (a plain hash of a structured serial, so never part of a report); a catalog build names
@@ -90,7 +90,7 @@ limits, so a module adapts instead of guessing by model. Every answer carries `e
 | `stereo` | Core, every model whose hardware shows 3D (StereoCap, `LumenCore` StereoCaps) | info, set, back, receiver | level 6: the projector's 3D mode for the 3D Store modules (`modes3d`, `auto3d`). `info`: the modes this unit takes (`options`) and the mode now (`value`, read at most once per the unit's limit); `set VALUE`: a mode or `off`, the stock refusals pass through (`refused`, `reason`: `no_video`, `hdr`, `uhd`, `vendor` or the menu's own text), the last module to set holds the mode; `back`: the holder's mode goes off, only while it still shows (a mode the user or the vendor changed is never touched); the holder's stop, death or removal does the same (the kill switch). `receiver` (where `lumen_hdmirx` ships, at most once per `receiver_ms`): the HDMI receiver's active size, interlace and the 3D_Structure the source announces in a whole, checked VS packet (-1 none). The 3D path is data: the menu's stock `picture.3d` row on every family that has one (the menu engine's refusals and read-back, no vendor call of Core), a family's own runtime path where the stock menu hides 3D while the hardware shows it (`LumenCore.stereo`, aidl-gmpf `display/RuntimeStereo`: DisplayManager 22/24, its conditions checked first, the light level given back, the end of the video watched). Limits: `modes`, `read_ms`, `receiver_ms`, `receiver_periodic` |
 | `frames` | family capture | info, lit, stats, level, close, feed | MT9681: one capture thread for all modules, numbers only; level 9 `feed`: per-frame stats and a 160 x 90 thumbnail at 4 a second, reduced once for every subscriber (section "Level 9") |
 | `dble` | family | off, back | vendor dynamic black off, held per module (stored choice untouched), busy while an owner holds it |
-| `signal` | every model with a signal panel | info | the family's SignalReader: port, size, refresh, HDR type, VRR/ALLM/game, range, DV mode, chip timing; at most one read a second |
+| `signal` | every model with a signal panel | info | what the signal panel shows, from the projector's one signal state (section "The signal" below): port, size, rates, HDR type, VRR/ALLM/game, range, DV mode, chip timing, the receiver's report; ask once a second at most |
 | `sensors` | every model with a sensor card | read | the family's SensorReader: temperatures (system, light, DMD, SoC), ToF; at most one read a second |
 | `hdmi_audio` | families whose image ships the EDID bridge (MT9681 today) | info, pcm, back | the HDMI inputs' EDID offers LPCM 5.1 / 7.1 while the sound goes to an eARC receiver (level 3, below) |
 | `kmod` | Core, every model; loads only where the image's kprofiles.tsv has a row for the running kernel | info, load, unload, param | level 7: the calling module's own kernel modules into the running stock kernel through the image's root loader `lumen_kmod` (below); limits `profile` (empty: this kernel loads nothing), `hub_api` |
@@ -101,6 +101,34 @@ limits, so a module adapts instead of guessing by model. Every answer carries `e
 | `hdmi_dv` | families whose image ships the EDID bridge; verbs only where an input's stock files carry the Dolby Vision block (MT9681 but MIRA) | info, set, back | level 10: Dolby Vision off per HDMI input in the same EDID copy set as `hdmi_audio` (section below); limits `ports` |
 | `dv_black` | MT9681 models with the DV screen page whose image's EDID bridge answers the dv verbs | info, set, back | level 11: the black floor of the projector's own Dolby Vision target from a RAM layer, and the matching EDID Target Min (section below); limits `tmin`, `value` |
 | `colorspace` | models whose signal reader has the stock colour space read (`getHdmiColorSpaceInfo`: X50 Ultra, Ultra Max on v1.3.38, every TITAN, the RS30 Flagship line G0155 / G0169 / G0171) and whose menu has the colour space row with BT.2020 and BT.709, and the gmpf families with the receiver bridge (Z9X, Z9X HB: the label from the receiver's AVI report, the write the professional picture page's own control) | info, set, auto | level 12: the HDMI input's HDR type and AVI colour space label (the signal panel's reads), the menu's or the family's colour space (section below), and the module's mark for the signal panel; limits `options`, `min_ms` |
+
+## The signal (signal.info, apps/core/lumen-signal SignalState)
+
+The projector keeps one state of the signal on screen. The signal panel, `signal.info`, `colorspace`, `stereo.receiver`,
+the `transfer` of the frames feed and the network API all look at it, so they never disagree, and the vendor is read once
+for all of them (at most two calls a second together, [README](../../apps/core/lumen-signal/README.md)).
+
+- `port`: the HDMI input on screen, 0 = the projector's apps. `width`, `height`, `interlaced`, `dvi`, `vrr`, `allm`, `range`,
+  `dv_mode`: the HDMI input's. Over the apps the sizes are 0 and the others are absent.
+- Every answer is about the signal on screen now. A new input, a new format (the vendor's event) or another size drops what
+  the old one told, and a value that nobody has read for the new one yet, or that the vendor does not answer, is absent.
+  An answer waits for the first reads of a signal, 1.5 s at the most.
+- The rates, each with its own key and unit, none ever stands in for another:
+
+| key | level | what | unit |
+|---|---|---|---|
+| `rate_centi` | 2 | the HDMI input's nominal rate: 2397 for 23.976 Hz, 5994 for 59.94, whatever the vendor rounds to; 0 over the apps and without a signal | 1/100 Hz |
+| `rate_milli` | 14 | the same, 23976 and 59940; absent when there is none | mHz |
+| `video_milli` | 14 | the frame rate of the film an app plays, only over the apps, only where the model's own rows have it and only while it is proven | mHz |
+| `panel_hz` | 14 | the panel's own timing, over the apps, where the model's rows have it | Hz |
+| `android_centi` | 14 | Android's display mode | 1/100 Hz |
+| `chip_rate_centi` | 2 | the picture on the chip, cut to whole Hz; 0 where the model does not read it | 1/100 Hz |
+
+  Before level 14 `rate_centi` was the vendor's raw read (2390, 5990) and over the apps the film's rate in mHz in the same
+  field (24000, which reads as 240 Hz). A module that wants the content's rate takes `video_milli` when it is there, else
+  `rate_centi`, else its own default.
+- `hdr_type`, `hdr`: the vendor's kind, over the apps a local film's, or the kind of the receiver's HDR packet where the
+  vendor missed it, as the panel names it (`colorspace.info` keeps the vendor's own word).
 
 ## The light (LightGovernor, apps/core/lumen-core)
 
@@ -165,7 +193,8 @@ several frames.
 
 What this gives ClipGuard's scene rules (FenceMan's HTPC rules, clipguard SceneRules): a bright scene
 gate on APL or peak with hysteresis, and a hold at cuts (DBLE off on the first bright frame seen, held N frames of the
-signal, at the frame rate ClipGuard reads from `signal.info` every second: 32 frames of a 24p film = 1.33 s). No
+signal, at the frame rate ClipGuard reads from `signal.info` every second: 32 frames of a 24p film = 1.33 s; over the apps
+`rate_centi` is 0 and the film's rate, where it is known, is `video_milli`). No
 look-ahead on HDMI without input lag: the reaction is the capture of the frame after the cut (at most one pace) plus
 `dble_ms` plus the laser's own response, that is a frame or two at best; the first bright frame can still clip, the slow
 climb after it no longer does. ClipGuard switches DBLE only; it never changes the picture.
@@ -397,8 +426,9 @@ draws it.
 `signal.info` also carries what the HDMI receiver itself reports (lumen-signal `HdmiRxInfo` through the image's
 `lumen_hdmirx` bridge, the signal panel's source; images of the Z9X, HB and the MT9681 family): `format` (`rgb` |
 `yuv444` | `yuv422` | `yuv420`), `depth`, `colorimetry`, `quant`, `eotf`, `master_max`, `master_min`, `max_cll`,
-`max_fall`, each only when the report has it. Core asks the bridge in the background on a signal change only (at most
-every 5 s; the HB's read stalls the picture about 0.4 s), so the fields come with a later answer of the same signal.
+`max_fall`, each only when the report has it. One report serves the panel and every module: it is asked for each new
+signal in the background, and an open one is checked again every minute (not on the HB, whose read stalls the picture about
+0.4 s), so the fields come with a later answer of the same signal. They go with the signal they describe.
 
 ### 4. Wire names (CoreProtocol, level 9)
 
@@ -495,7 +525,7 @@ parser clamps ranges (Tmin 0.00001..2, default 0.005).
 ## Colour space of the HDMI input (colorspace, level 12)
 
 For the Auto colour space module (`auto-colorspace`, its README.md). Core owns the
-vendor path, the module only decides. No new vendor call: the reads are the signal panel's reader
+vendor path, the module only decides. No new vendor call: the reads are the signal state's
 (`SignalItem.HDR` = getHdrType, `COLOR_SPACE` = getHdmiColorSpaceInfo, the input's size, the game flag), the write is
 the menu's colour space row `picture.gamut` through the menu engine, so every stock refusal and the read-back hold.
 
@@ -503,8 +533,8 @@ the menu's colour space row `picture.gamut` through the menu engine, so every st
   and BT.709: X50 Ultra, Ultra Max on v1.3.38, every TITAN and the RS30 Flagship line (G0155, G0169, G0171: the stock
   xhplayer reads the same call). On the Z9X and the Z9X HB (no label call, no menu row) the family hands Core its own
   colour space control (`LumenCore.colorSpace`, `ColorSpaceCap.Path`: the professional picture page's GMPF 111 / 112 with
-  its stock refusals) and the label is the receiver's AVI report (`HdmiRxInfo.colorSpaceLabel`, read through the
-  image's receiver bridge for the input and the picture size the HAL reports now; no answer = no label). Elsewhere `caps`
+  its stock refusals) and the label is the receiver's AVI report (`HdmiRxInfo.colorSpaceLabel`, of the signal state's
+  receiver report for the input and the picture size on screen now; no answer = no label). Elsewhere `caps`
   lists no `colorspace`.
 - `colorspace.info` (`on` = true also reads the row's value and the picture mode): `port` (the HDMI input on screen,
   0 = the internal player or the home screen, never read), `present`, `hdr_type`, `label` (1 BT.2020, 2 DCI-P3, 3

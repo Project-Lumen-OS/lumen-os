@@ -376,9 +376,6 @@ public final class Family {
         org.lumen.projector.picture.ContrastHold.mutex(g, g2);
     }
 
-    /** panel.FamilyColorSpace: the receiver's dump takes about 1.7 s here and holds the picture lock (HB capture). */
-    public static final long COLOR_SPACE_RECEIVER_MS = 2_000;
-
     /**
      * The picture rows and panel.ProPicture: this model's stock has the Boost step of the light slider (feature.xml
      * support_brightness_boost 1 / 2, one list per model code). Without it the vendor holds lens mode 1 as the normal

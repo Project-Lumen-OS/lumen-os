@@ -6,35 +6,23 @@ import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import org.lumen.core.ColorSpaceCap;
+import org.lumen.core.ColorSpaceFacts;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.netapi.Projector;
-import org.lumen.signal.HdmiRxBridge;
-import org.lumen.signal.HdmiRxInfo;
-import org.lumen.signal.SignalItem;
 import org.lumen.signal.SignalPanel;
-import org.lumen.signal.SignalReader;
-import org.lumen.signal.SignalValues;
+import org.lumen.signal.SignalState;
 
 /**
  * Core's capability "colorspace" (Core API 12, ColorSpaceCap) and the event EV_SIGNAL on the projector app, one for
- * every family: the reads are the signal panel's own (its reader: the HDR type, the colour space the vendor reads from
- * the source's AVI InfoFrame, the input's size, the game flag), the colour space is the menu's row {@link #FEATURE}
- * written through the menu engine, so every stock refusal and the read-back of the row hold. It is offered only where
- * the unit has both halves on its stock: the row (with the BT.2020 and BT.709 values) and a label of the source's colour
- * space. No vendor call of its own.
- *
- * <p>The label is the vendor's (reader item COLOR_SPACE, GmTvManager 204) where the stock has the call. A family whose
- * stock has none but whose image carries the HDMI receiver bridge (the model's signal rows have HDMI_FORMAT) and that
- * handed Core its own colour space control ({@link #family}: the Z9X and the HB, whose colour space is the professional
- * picture page, not a menu row) takes it from the receiver's report of the AVI InfoFrame
- * ({@link HdmiRxInfo#colorSpaceLabel}), for the input and the picture size the HAL reports now, never a stale or another
- * input's answer.
+ * every family: what the source sends is the projector's one signal state's ({@link ColorSpaceFacts}), the colour space is
+ * the menu's row {@link #FEATURE} written through the menu engine, so every stock refusal and the read-back of the row
+ * hold. It is offered only where the unit has both halves: the row (with the BT.2020 and BT.709 values), or the control a
+ * family handed to Core ({@link #family}: the Z9X, the RS 20 and the HB, whose colour space is the professional picture
+ * page, not a menu row), and a label of the source's colour space. No vendor call of its own.
  */
 final class ColorSpaceCaps {
     static final String TAG = "LumenColorSpace";
@@ -42,9 +30,6 @@ final class ColorSpaceCaps {
     static final String FEATURE = "picture.gamut", MODE = "picture.mode", BOOST = "boost";
     /** One fresh read at most every 400 ms: the module's two reads are 500 ms apart. */
     static final long MIN_MS = 400;
-    /** The vendor's colour space codes the label carries (stock OSD): 1 BT.2020, 2 DCI-P3, 3 BT.709. */
-    private static final Set<SignalItem> READ = EnumSet.of(SignalItem.HDR, SignalItem.COLOR_SPACE, SignalItem.HDMI_INFO,
-            SignalItem.GAME);
 
     private static volatile ColorSpaceCap.Path sFamily;
 
@@ -63,12 +48,10 @@ final class ColorSpaceCaps {
         SignalPanel.setAutoSpace(cap::autoToken);           // the panel's "BT.2020 (Auto)"
     }
 
-    /** The menu's colour space row, or the family's own control, over the signal panel's reader. */
+    /** The menu's colour space row, or the family's own control, beside what the source sends. */
     static final class MenuUnit implements ColorSpaceCap.Unit {
         private final ColorSpaceCap.Path family;
         private volatile List<String> options;
-        private HdmiRxInfo rx;
-        private long rxAt = Long.MIN_VALUE;
 
         MenuUnit(ColorSpaceCap.Path family) {
             this.family = family;
@@ -90,17 +73,12 @@ final class ColorSpaceCaps {
 
         /**
          * The row's tokens when the model has the row (or the family its control), BT.2020 and BT.709 on it, and a label
-         * to read: the reader's colour space item, or the receiver's report for a family control.
+         * to read.
          */
         @Override public List<String> options() {
             List<String> o = options;
             if (o != null) return o;
-            SignalReader r = SignalPanel.reader();
-            if (r == null) return Collections.emptyList();
-            boolean vendorLabel = r.items().contains(SignalItem.COLOR_SPACE);
-            boolean receiverLabel = family != null && SignalPanel.reader() != null
-                    && SignalPanel.reader().items().contains(SignalItem.HDMI_FORMAT);
-            if (!vendorLabel && !receiverLabel) return Collections.emptyList();
+            if (!ColorSpaceFacts.labelled(SignalState.running(), family != null)) return Collections.emptyList();
             List<String> found = new ArrayList<>();
             if (family != null) {
                 found.addAll(family.options());
@@ -121,22 +99,8 @@ final class ColorSpaceCaps {
         }
 
         @Override public ColorSpaceCap.Facts read(boolean withValue) throws Exception {
-            SignalReader r = SignalPanel.reader();
-            ColorSpaceCap.Facts f = new ColorSpaceCap.Facts();
-            if (r == null) return f;
-            List<SignalItem> items = new ArrayList<>();
-            for (SignalItem i : r.items()) if (READ.contains(i) && i.hal) items.add(i);
-            int port = r.hdmiPort();
-            f.port = port;
-            if (port <= 0) return f;                          // the internal player and the home screen are never read
-            SignalValues v = ReadingCaps.await(cb -> r.read(items, port, cb::accept));
-            if (v != null) {
-                f.present = v.width > 0 && v.height > 0;
-                f.hdrType = v.hdrType;
-                f.label = v.colorSpaceCode;
-                f.game = Boolean.TRUE.equals(v.game);
-                if (f.label == null && family != null && f.present) f.label = receiverLabel(port, v);
-            }
+            ColorSpaceCap.Facts f = ColorSpaceFacts.read(SignalState.running(), family != null);
+            if (f.port <= 0) return f;                        // the internal player and the home screen are never read
             if (withValue) {
                 if (family != null) {
                     String[] now = family.state();
@@ -156,29 +120,6 @@ final class ColorSpaceCaps {
                 }
             }
             return f;
-        }
-
-        /**
-         * The label of the source in the vendor's numbering from the receiver's own report of the AVI InfoFrame (the
-         * image's bridge, one read per the family's gap), only when it is the HDMI input on screen and the picture size
-         * the HAL reports; null = not told (the module never writes on it).
-         */
-        private synchronized Integer receiverLabel(int input, SignalValues v) {
-            try {
-                long now = SystemClock.uptimeMillis();
-                if (rx == null || rxAt == Long.MIN_VALUE || now - rxAt >= family.receiverMs()) {
-                    rx = HdmiRxBridge.readNow();
-                    rxAt = SystemClock.uptimeMillis();
-                }
-            } catch (Exception e) {
-                Log.w(TAG, "receiver: " + e);
-                rx = null;
-                return null;
-            }
-            int want = SignalPanel.rxPort(input);
-            HdmiRxInfo i = rx;
-            if (i == null || !i.usable() || want < 0 || i.port != want || !i.sameSize(v.width, v.height)) return null;
-            return i.colorSpaceLabel();
         }
 
         @Override public String write(String token) throws Exception {

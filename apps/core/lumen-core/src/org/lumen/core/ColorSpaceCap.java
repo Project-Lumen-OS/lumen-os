@@ -59,12 +59,6 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
 
         /** Writes {@code token} as the control writes it, with the family's stock refusals: null when done, else the reason. */
         String write(String token) throws Exception;
-
-        /**
-         * The shortest time between two reads of the receiver's report (the bridge's dump takes about 0.3 s on the Z9X
-         * and 1.7 s on the HB): a second read of a check inside it is answered with the first one's label.
-         */
-        default long receiverMs() { return 1_000; }
     }
 
     /** The family's path: its signal reads and its colour space row. */
