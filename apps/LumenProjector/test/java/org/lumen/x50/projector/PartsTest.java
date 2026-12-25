@@ -26,15 +26,18 @@ import org.junit.jupiter.api.Test;
 public final class PartsTest {
     private static final Path TREE = Path.of(System.getProperty("lumen.gsi"));
 
+    /** The adapters with optional parts, and where a family of each has its class Parts. */
+    private static final Map<String, String> ADAPTERS = Map.of("mt9681-aidl", "parts/src/org/lumen/x50/projector/Parts.java", "gmpf", "parts/src/org/lumen/projector/Parts.java");
+
     /** The class of each part in the table of the features: the one *Part.java among its files. */
-    private static Map<String, String> classes() throws IOException {
-        Path adapter = TREE.resolve("vendors/xgimi/hal/mt9681-aidl");
+    private static Map<String, String> classes(String name) throws IOException {
+        Path adapter = TREE.resolve("vendors/xgimi/hal/" + name);
         List<String> parts;
-        try (Stream<Path> files = Files.list(adapter.resolve("src/org/lumen/x50/projector"))) {
+        try (Stream<Path> files = Files.walk(adapter.resolve("src"))) {
             parts = files.map(f -> adapter.relativize(f).toString()).filter(f -> f.endsWith("Part.java")).collect(Collectors.toList());
         }
         Map<String, String> of = new HashMap<>();
-        for (String line : Files.readAllLines(adapter.resolveSibling("mt9681-aidl.features"))) {
+        for (String line : Files.readAllLines(adapter.resolveSibling(name + ".features"))) {
             if (line.startsWith("#")) continue;
             String[] words = line.split("\\s+");
             for (String file : parts) {
@@ -47,8 +50,10 @@ public final class PartsTest {
 
     @Test
     void theClassOfAFamilyNamesThePartsOfItsRecipe() throws IOException {
-        Map<String, String> classes = classes();
-        assertThat(classes).hasSize(11);
+        Map<String, Map<String, String>> parts = new HashMap<>();
+        for (String adapter : ADAPTERS.keySet()) parts.put(adapter, classes(adapter));
+        assertThat(parts.get("mt9681-aidl")).hasSize(11);
+        assertThat(parts.get("gmpf")).containsExactly("rotation", "RotationPart");
         List<Path> recipes = new ArrayList<>();
         for (String root : new String[] {"vendors/xgimi/lines", "devices"}) {
             try (Stream<Path> folders = Files.list(TREE.resolve(root))) {
@@ -57,10 +62,13 @@ public final class PartsTest {
         }
         assertThat(recipes).isNotEmpty();
         for (Path recipe : recipes) {
+            List<String> of = ADAPTERS.keySet().stream().filter(a -> Files.isRegularFile(recipe.resolveSibling(ADAPTERS.get(a)))).collect(Collectors.toList());
+            assertWithMessage("the class Parts beside " + recipe).that(of).hasSize(1);
+            Map<String, String> classes = parts.get(of.get(0));
             List<String> taken = Files.readAllLines(recipe).stream().filter(l -> l.startsWith("feature "))
                     .flatMap(l -> Arrays.stream(l.split("\\s+")).skip(1)).map(classes::get).filter(Objects::nonNull)      // a part of the core has no class here
                     .collect(Collectors.toList());
-            String own = Files.readString(recipe.resolveSibling("parts/src/org/lumen/x50/projector/Parts.java"));
+            String own = Files.readString(recipe.resolveSibling(ADAPTERS.get(of.get(0))));
             List<String> named = Pattern.compile("new (\\w+)\\(\\)").matcher(own).results().map(r -> r.group(1)).collect(Collectors.toList());
             assertWithMessage(recipe.toString()).that(named).containsExactlyElementsIn(taken);
         }

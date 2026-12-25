@@ -17,8 +17,10 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ValueSource;
 import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.Family;
+import org.lumen.projector.GmpfPart;
 import org.lumen.projector.Hal;
 import org.lumen.projector.MotorSteps;
+import org.lumen.projector.Parts;
 import org.lumen.projector.R;
 import org.lumen.projector.SettingsDevice;
 import org.lumen.projector.Ui;
@@ -290,11 +292,18 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
                 }
                 GmpfZoom.open(app, back);
                 return true;
-            case KEYSTONE_ROTATION: GmpfRotateIo.open(app, back); return true;
             case FOCUS_MANUAL: Hal.openManualFocus(app); return true;
             case SETTINGS_SYSTEM: return androidSettings(back);
-            default: return false;
+            default: return openPart(s, back);
         }
+    }
+
+    private boolean openPart(FeatureId s, Runnable back) {
+        for (GmpfPart p : Parts.ALL) if (p.screen() == s) {
+            p.open(app, back);
+            return true;
+        }
+        return false;
     }
 
     private boolean topSpeedHoldsZoom() {

@@ -11,4 +11,6 @@ base      vendors/xgimi/hal/hidl-gmpf
 file      apps/LumenProjector/AndroidManifest.xml AndroidManifest.xml
 feature   icon
 feature   autofocus-card auto-keystone video-format game-items quick-3d earc hdmi-core-caps deep-sleep update-state
-feature   corners rotation zoom zoom-steps
+feature   corners zoom zoom-steps
+# what only some models have: named by the family or the model
+include   {device}/app/LumenProjector.parts

@@ -41,7 +41,6 @@ import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.GameMenu;
 import org.lumen.projector.panel.GamePictureFreePrefs;
 import org.lumen.projector.panel.GmpfCorners;
-import org.lumen.projector.panel.GmpfRotateIo;
 import org.lumen.projector.panel.GmpfSensorReader;
 import org.lumen.projector.panel.GmpfSignalReader;
 import org.lumen.projector.panel.GmpfTables;
@@ -133,9 +132,9 @@ final class GmpfModules implements ProjectorModules {
         s.add(ModuleStep.of("RemotePairing", () -> RemotePairing.install(app, new ProjectorRemoteHost())));
         s.add(ModuleStep.of("EyeGuard", () -> EyeGuard.install(app)));
         s.add(ModuleStep.of("Assistant", () -> Assistant.install(app, new AssistantHost(false))));
-        // the zoom and the rotation screen close a session that a dead process left open (connect hooks)
+        // the zoom and the screens that only some models have close a session that a dead process left open (connect hooks)
         s.add(ModuleStep.of("GmpfZoom", () -> GmpfZoom.install(app)));
-        s.add(ModuleStep.of("GmpfRotateIo", () -> GmpfRotateIo.install(app)));
+        for (GmpfPart p : Parts.ALL) s.add(ModuleStep.of("part " + p.screen(), () -> p.start(app)));
         s.add(ModuleStep.of("family stock rules", Family::useStockRules));
         s.add(CommonSteps.menuKeys(app));
         // the light that a screensaver dimmed comes back; the idle time is ours (a screensaver, never a sleep of Android)

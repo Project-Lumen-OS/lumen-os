@@ -10,4 +10,7 @@
 | `play6-hidl` | Play 6 |
 | `mt9681-aidl` | every projector with the MT9681 chip: X50, TITAN, RS30, MIRA. It takes nothing of gmpf |
 
+What only some models of `gmpf` have, such as the rotation of the picture, is a feature of `gmpf.features` and a `GmpfPart`. The model or its family takes it in `app/LumenProjector.parts` and names it in the class
+`Parts` beside that file; the shared code asks `Parts.ALL`. A menu with the row and an app without the part, or the other way round, is refused.
+
 A class that two of these need and that names nothing of XGIMI belongs into a part of [apps/LumenProjector](../../../apps/LumenProjector/README.md). Which folders an app gets is in the recipes, `../app/LumenProjector.common` for all of them.

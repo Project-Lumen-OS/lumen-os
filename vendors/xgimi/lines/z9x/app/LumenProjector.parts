@@ -1,0 +1,3 @@
+# The optional parts of the projector app on the Z9X and the RS 20 (vendors/xgimi/hal/gmpf.features)
+feature rotation
+base    vendors/xgimi/lines/z9x/app/parts

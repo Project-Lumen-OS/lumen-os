@@ -15,7 +15,9 @@ base      vendors/xgimi/hal/aidl-gmpf
 # 3D is not in the menu of this line, only in Lumen Core
 feature   autofocus-card auto-keystone video-format game-items quick-3d earc hdmi-core-caps deep-sleep update-state
 feature   device-state
-feature   corners rotation zoom zoom-steps
+feature   corners zoom zoom-steps
+# what only some models have: named by the family
+include   {device}/app/LumenProjector.parts
 # sharedUserId system, direct boot, the receivers and the provider of this line
 file      apps/LumenProjector/AndroidManifest.xml AndroidManifest.xml
 feature   icon
