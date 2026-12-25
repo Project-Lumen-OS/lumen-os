@@ -16,6 +16,7 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.hdmi.HdmiLink;
+import org.lumen.hdmiports.GameDevices;
 import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.KeyReceiver;
@@ -53,7 +54,7 @@ import java.util.Set;
  *   <li>CEC: HdmiControlManager.getConnectedDevices (SystemApi, HDMI_CEC) on our own thread
  *       "lumen-game", re-polled at +1/+3/+6 s after a session start, hotplug or CEC device change
  *       (AOSP adds a device with an unknown vendor and empty name first) and every 12 s while
- *       undecided; {@link ConsoleMatcher}. Hotplug via HdmiControlManager.HotplugEventListener.</li>
+ *       undecided; the rule is lumen-hdmiports GameDevice. Hotplug via HdmiControlManager.HotplugEventListener.</li>
  *   <li>HAL reads (lumen-hal, every 3 s while an HDMI session is on screen and the screen is on, for the
  *       first 2 min of an undecided session or after a CEC / hotplug / screen-on / settings change;
  *       then every {@link #SLOW_TICK_MS}): IGmpf 662 getHdmiInfo (struct order UNVERIFIED: gated by
@@ -62,7 +63,8 @@ import java.util.Set;
  *
  * <h3>Detection order</h3>
  * 1. the user marked this input as a console ("This input is a console");
- * 2. a CEC console behind the session's port (after 1 s);
+ * 2. a CEC console behind the session's port (after 1 s; one that only its vendor id tells after
+ *    {@link #UNNAMED_MS} more, its name may still come and say otherwise);
  * 3. ALLM received for >= 2 s;
  * 4. a source at >= 100 Hz (plausible 662).
  * 2-4 only with "Auto game mode for consoles" on (default on). A 60 Hz console with CEC off and no
@@ -137,7 +139,7 @@ public final class GameProfile {
     private static final String K_U120_PENDING = "u120_pending";
     /** Our own memory that the keystone is the full frame (default false = unknown, not neutral). */
     private static final String K_KST_NEUTRAL = "kst_neutral";
-    private static final String K_PREV_STATE = "prev_state";    // MODE_*: game mode before us
+    private static final String K_PREV_STATE = "prev_state";    // GameState.mode: game mode before us
     private static final String K_PREV_PANEL = "prev_panel";    // panel game_mode before us (-1 none)
     private static final String K_ATTEMPTS = "restore_attempts";
 
@@ -147,11 +149,11 @@ public final class GameProfile {
     /** QuickPanel.KEY_ULTRA_120: last Ultra 120 Hz value set (the panel syncs it from 157). */
     private static final String PANEL_KEY_ULTRA_120 = "ultra_120";
 
-    private static final int MODE_UNKNOWN = -1, MODE_OFF = 0, MODE_ON = 1, MODE_AUTO = 2;
-
     private static final long TICK_MS = 3_000;
     private static final long MONITOR_TICK_MS = 6_000;
     private static final long CEC_SETTLE_MS = 1_000;
+    /** A console without a name of its own counts this long after it was first listed: CEC names come up to a second later. */
+    private static final long UNNAMED_MS = 2_000;
     private static final long ALLM_HOLD_MS = 2_000;
     /** The non game check waits this many ticks at most for a stable picture. */
     private static final int NON_GAME_TRIES = 10;
@@ -189,7 +191,8 @@ public final class GameProfile {
     /** 0 = no HDMI session on screen. Written on main only; volatile for the HAL-thread gate. */
     private volatile int sessionPort;
     private long sessionStart;
-    private ConsoleMatcher.Match cec;        // console seen behind sessionPort
+    private GameDevices.Console cec;         // console seen behind sessionPort
+    private long cecSince;                   // first seen under its present name
     private long allmSince;                  // first ALLM=true of the current run, 0 = none
     private boolean allmSeen;
     private HdmiSignal signal;    // last plausible-or-not read of 662
@@ -672,20 +675,23 @@ public final class GameProfile {
         }
         if (list != null) {
             for (HdmiDeviceInfo d : list) {
-                String line = ConsoleMatcher.describe(d);
+                String line = GameDevices.describe(d);
                 if (devicesLogged.add(line)) Log.i(TAG, "CEC device " + line);
             }
             if (devicesLogged.size() > 64) devicesLogged.clear();
         }
         final boolean known = list != null;
-        final ConsoleMatcher.Match m = ConsoleMatcher.find(list, port);
+        final GameDevices.Console m = GameDevices.find(list, port);
         main.post(() -> safe("cec result", () -> onCec(port, g, known, m)));
     }
 
-    private void onCec(int port, int g, boolean listKnown, ConsoleMatcher.Match m) {
+    private void onCec(int port, int g, boolean listKnown, GameDevices.Console m) {
         if (g != gen || port != sessionPort) return;
         if (m != null) {
-            if (cec == null || !cec.key().equals(m.key())) Log.i(TAG, "console on HDMI " + port + ": " + m);
+            if (cec == null || !cec.key().equals(m.key())) {
+                Log.i(TAG, "console on HDMI " + port + ": " + m);
+                cecSince = SystemClock.uptimeMillis();
+            }
             if (cecLostAt != 0) Log.i(TAG, "console back on HDMI " + port + ": restore canceled");
             cec = m;
             cecLostAt = 0;
@@ -819,7 +825,8 @@ public final class GameProfile {
         int trigger = 0;
         if (isConsolePort(app, port)) {
             trigger = TRIGGER_MANUAL;
-        } else if (auto && cec != null && now - sessionStart >= CEC_SETTLE_MS) {
+        } else if (auto && cec != null && now - sessionStart >= CEC_SETTLE_MS
+                && (cec.name != null || now - cecSince >= UNNAMED_MS)) {
             trigger = TRIGGER_CEC;
         } else if (auto && allmSince != 0 && now - allmSince >= ALLM_HOLD_MS) {
             trigger = TRIGGER_ALLM;
@@ -908,7 +915,7 @@ public final class GameProfile {
         final HdmiSignal sig = signal;
         final boolean top = topSpeedAllowed();
         final boolean hfr = isHfrEnabled(app);
-        final ConsoleMatcher.Match match = cec;
+        final GameDevices.Console match = cec;
         Log.i(TAG, "apply on HDMI " + port + " trigger=" + trigger + " console=" + match + " signal=" + sig);
         // The tvinput provider read (cross-process, may cold-start it) runs here on lumen-game, never on
         // the FIFO lumen-hal thread, so a slow tvinput cannot hold up lamp-off / keystone work.
@@ -945,7 +952,7 @@ public final class GameProfile {
         });
     }
 
-    private void postApplied(int port, int g, int trigger, ConsoleMatcher.Match match, HdmiSignal sig,
+    private void postApplied(int port, int g, int trigger, GameDevices.Console match, HdmiSignal sig,
                              Outcome o) {
         main.post(() -> safe("applied", () -> onApplied(port, g, trigger, match, sig, o)));
     }
@@ -956,7 +963,7 @@ public final class GameProfile {
     }
 
     /** lumen-game: write-ahead snapshot (commit), then the HAL writes. */
-    private void commitAndWrite(Snap sn, int port, int g, int trigger, ConsoleMatcher.Match match,
+    private void commitAndWrite(Snap sn, int port, int g, int trigger, GameDevices.Console match,
                                 HdmiSignal sig, Outcome o) {
         boolean saved = false;
         try {
@@ -1101,7 +1108,7 @@ public final class GameProfile {
             // the panel's game mode was set by the other port's profile: the user's value is in that snapshot
             sn.prevPanel = prefs.getInt(k(K_PREV_PANEL, other), -1);
         }
-        if (sn.prevState == MODE_UNKNOWN && sn.prevPanel >= MODE_OFF && sn.prevPanel <= MODE_AUTO) {
+        if (sn.prevState == GameState.UNKNOWN && sn.prevPanel >= GameState.OFF && sn.prevPanel <= GameState.AUTO) {
             sn.prevState = sn.prevPanel;
         }
 
@@ -1157,7 +1164,7 @@ public final class GameProfile {
         // Mirrors right after 57, before 207: a failing 207 must not leave them out (the restore uses
         // the panel value while 55 is not trusted). With Auto kept the panel still shows Auto.
         SharedPreferences panel = app.getSharedPreferences(PANEL_PREFS, Context.MODE_PRIVATE);
-        if (!keepType) panel.edit().putInt(PANEL_KEY_GAME_MODE, MODE_ON).apply();
+        if (!keepType) panel.edit().putInt(PANEL_KEY_GAME_MODE, GameState.ON).apply();
         if (ok57 && panel.getBoolean(PANEL_KEY_ULTRA_120, false)) {
             // the vendor closes force_120hz when game mode turns on: mirror it, give it back later
             prefs.edit().putBoolean(K_U120_PENDING, true).apply();
@@ -1201,7 +1208,7 @@ public final class GameProfile {
         }
     }
 
-    private void onApplied(int port, int g, int trigger, ConsoleMatcher.Match match, HdmiSignal sig,
+    private void onApplied(int port, int g, int trigger, GameDevices.Console match, HdmiSignal sig,
                            Outcome o) {
         applyInFlight = false;
         applied[port] = prefs.getBoolean(k(K_ACTIVE, port), false);
@@ -1298,10 +1305,8 @@ public final class GameProfile {
         }
     }
 
-    // ---- IGmpf2 55 (getGameModeProp): field order {state, type, opt} VERIFIED on a test Z9X 2026-10-30
-    // (Gmpf2Client.getGameModeProp, the parity report). Lumen 1.0.8-test1 and older learned the order
-    // only from a reading with 647 = 2 / 3; the old "layout55" pref is no longer read. A reply that does not
-    // fit (opt != 647, state / type not 0 / 1) is not used: callers fall back to the panel's persisted value.
+    // ---- IGmpf2 55 (getGameModeProp, GameState): a reply that does not fit 647 is not used, callers fall back to the
+    // panel's persisted value.
     /** 55 failed in this process (not persisted). Written on lumen-hal only. */
     private volatile boolean unusable55;
 
@@ -1311,7 +1316,7 @@ public final class GameProfile {
      * gmuiapi DisplayManager.setGameMode of the Game mode row).
      */
     static boolean keepsType(int prevState) {
-        return prevState == MODE_AUTO;
+        return prevState == GameState.AUTO;
     }
 
     /**
@@ -1323,24 +1328,20 @@ public final class GameProfile {
         if (r != null) Log.i(TAG, "HDMI " + port + " game mode type: " + r);
     }
 
-    /** HAL thread: MODE_* from 55 when the reading fits the 647 read just before, else MODE_UNKNOWN. */
+    /** HAL thread: GameState.mode of 55 when the reading fits the 647 read just before, else UNKNOWN. */
     private int readGameState(Gmpf2Client g2, int opt647) {
-        if (unusable55) return MODE_UNKNOWN;
+        if (unusable55) return GameState.UNKNOWN;
         int[] p;
         try {
             p = g2.getGameModeProp();
         } catch (Throwable t) {
             unusable55 = true;
             Log.i(TAG, "55 unreadable (" + t + "): using the persisted value");
-            return MODE_UNKNOWN;
+            return GameState.UNKNOWN;
         }
-        int m = Gmpf2Client.gameModeOf(p, opt647);
-        if (m < 0) {
-            Log.i(TAG, "55 = " + (p == null ? "null" : "{" + p[0] + "," + p[1] + "," + p[2] + "}") + " vs 647="
-                    + opt647 + ": does not fit, not used");
-            return MODE_UNKNOWN;
-        }
-        return m == 2 ? MODE_AUTO : m == 1 ? MODE_ON : MODE_OFF;
+        GameState now = GameState.of(p, opt647);
+        if (now == null) Log.i(TAG, "55 = " + java.util.Arrays.toString(p) + " vs 647=" + opt647 + ": does not fit, not used");
+        return GameState.mode(now);
     }
 
     // ================================================================== top speed later (main thread)
@@ -1369,11 +1370,11 @@ public final class GameProfile {
                     // a quick-panel change wins: game mode must still be ON (55, else the panel's
                     // persisted value), and the vendor refuses game mode in 3D
                     int st = readGameState(g2, cur.wire);
-                    if (st == MODE_UNKNOWN) {
+                    if (st == GameState.UNKNOWN) {
                         st = app.getSharedPreferences(PANEL_PREFS, Context.MODE_PRIVATE)
-                                .getInt(PANEL_KEY_GAME_MODE, MODE_UNKNOWN);
+                                .getInt(PANEL_KEY_GAME_MODE, GameState.UNKNOWN);
                     }
-                    if (st != MODE_ON) {
+                    if (st != GameState.ON) {
                         Log.i(TAG, "top speed: game mode is " + st + " now (user change): no upgrade this session");
                         stop = true;
                         return;
@@ -1501,30 +1502,31 @@ public final class GameProfile {
             }
         }
         // 56/57: only if game mode is still the "on, manual" we set
-        int prevState = prefs.getInt(k(K_PREV_STATE, port), MODE_UNKNOWN);
+        int prevState = prefs.getInt(k(K_PREV_STATE, port), GameState.UNKNOWN);
         int prevPanel = prefs.getInt(k(K_PREV_PANEL, port), -1);
         SharedPreferences panel = app.getSharedPreferences(PANEL_PREFS, Context.MODE_PRIVATE);
-        if (prevState != MODE_ON) {
+        if (prevState != GameState.ON) {
             boolean stillOurs;
             GameModeOption cur = null;
             try { cur = gm.getGameModeOption(); } catch (Throwable t) { Log.d(TAG, "647: " + t); }
-            int st = cur == null ? MODE_UNKNOWN : readGameState(g2, cur.wire);
-            if (st != MODE_UNKNOWN) {
-                stillOurs = st == MODE_ON;
+            int st = cur == null ? GameState.UNKNOWN : readGameState(g2, cur.wire);
+            if (st != GameState.UNKNOWN) {
+                stillOurs = st == GameState.ON;
             } else {
                 // 55 untrusted: the quick panel's persisted value still says "on" (= nobody changed it there)
-                stillOurs = panel.getInt(PANEL_KEY_GAME_MODE, -1) == MODE_ON;
+                stillOurs = panel.getInt(PANEL_KEY_GAME_MODE, -1) == GameState.ON;
             }
             if (stillOurs) {
                 try {
-                    if (prevState == MODE_AUTO) {
+                    if (prevState == GameState.AUTO) {
                         ok &= g2.setGameModeType(GameModeType.AUTO);          // 56(1)
                     } else {
-                        // MODE_OFF, or UNKNOWN (assumption, labelled: off is the stock default)
+                        // OFF, or UNKNOWN (assumption, labelled: off is the stock default)
                         ok &= g2.setGameModeType(GameModeType.MANUAL);        // 56(0)
                         ok &= g2.setGameModeState(false);                                  // 57(1)
                     }
-                    int panelBack = prevPanel >= MODE_OFF ? prevPanel : (prevState == MODE_AUTO ? MODE_AUTO : MODE_OFF);
+                    int panelBack = prevPanel >= GameState.OFF ? prevPanel
+                            : prevState == GameState.AUTO ? GameState.AUTO : GameState.OFF;
                     panel.edit().putInt(PANEL_KEY_GAME_MODE, panelBack).apply();
                 } catch (Throwable t) {
                     Log.w(TAG, "restore 56/57: " + t);
@@ -1655,7 +1657,7 @@ public final class GameProfile {
     }
 
     // ================================================================== Play cue (main thread)
-    private void showCue(int port, int g, int trigger, ConsoleMatcher.Match match, HdmiSignal sig,
+    private void showCue(int port, int g, int trigger, GameDevices.Console match, HdmiSignal sig,
                          boolean top) {
         if (g != gen || port != sessionPort || !validPort(port) || !applied[port] || !screenOn) return;
         if (!KeyReceiver.isSetupComplete(app)) return;
@@ -1670,12 +1672,7 @@ public final class GameProfile {
         // known, is the first chip.
         String title = app.getString(R.string.game_cue_title);
         List<String> chips = new ArrayList<>(5);
-        if (match != null && !match.osdName.isEmpty()) {
-            chips.add(match.osdName);
-        } else if (match != null) {
-            chips.add(app.getString(match.brand == ConsoleBrand.PLAYSTATION ? R.string.game_brand_playstation
-                    : match.brand == ConsoleBrand.XBOX ? R.string.game_brand_xbox : R.string.game_brand_nintendo));
-        }
+        if (match != null) chips.add(match.label());
         chips.add(app.getString(R.string.game_chip_low_latency));
         if (sig != null && sig.plausible() && sig.frameRateCenti >= 11_000) {
             chips.add(app.getString(R.string.game_chip_hz, Math.round(sig.frameRateCenti / 100f)));

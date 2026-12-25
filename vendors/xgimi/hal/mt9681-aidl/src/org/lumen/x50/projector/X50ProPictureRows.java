@@ -7,6 +7,7 @@ import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.game.GameHdr;
 import org.lumen.projector.game.GamePicture;
+import org.lumen.projector.game.GameState;
 
 import static org.lumen.menu.utils.MenuValues.onOff;
 import static org.lumen.menu.utils.MenuValues.read;
@@ -151,7 +152,7 @@ final class X50ProPictureRows extends X50Rows {
      */
     private void pickedInGame(int hdrType, boolean on) {
         try {
-            GameHdr.chose(HdmiSequences.gameOn(hdmi.gameProp()), hdrType, on ? GameHdr.MAPPING : GameHdr.OFF);
+            GameHdr.chose(GameState.running(hdmi.gameProp()), hdrType, on ? GameHdr.MAPPING : GameHdr.OFF);
         } catch (Exception e) {
             // no pick: the vendor's value stays as stock
         }

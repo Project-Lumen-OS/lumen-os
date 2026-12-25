@@ -4,6 +4,7 @@ package org.lumen.projector.utils;
 import android.content.Context;
 import android.util.Log;
 
+import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -28,8 +29,8 @@ public final class HbHalReads {
         try {
             GameModeOption o = g.getGameModeOption();
             if (o == null || !o.isTopSpeed()) return false;
-            int[] p = g2.getGameModeProp();
-            return p == null || Gmpf2Client.gameModeOf(p, o.wire) < 0 || p[0] == 0;
+            GameState now = GameState.of(g2.getGameModeProp(), o.wire);
+            return now == null || now.running;
         } catch (Throwable t) {
             return false;
         }

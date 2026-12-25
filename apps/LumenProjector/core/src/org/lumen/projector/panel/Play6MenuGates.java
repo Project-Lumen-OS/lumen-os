@@ -8,6 +8,7 @@ import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Note;
+import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.Placement;
 
 import java.util.Collections;
@@ -44,8 +45,6 @@ public final class Play6MenuGates {
     /** IGmpf 661 / 660 EDID version. */
     static final int EDID_14 = 1, EDID_20 = 2;
     /** IGmpf 172 / 173 put mode. */
-    /** game/GameMode modes (IGmpf2 33 read through GameMode.modeOf). */
-    static final int GAME_OFF = 0, GAME_ON = 1, GAME_AUTO = 2;
     /** IGmpf 684 / 685: cool 0, standard 1, warm 2, custom 3. */
     static final int CT_CUSTOM = 3;
 
@@ -95,8 +94,8 @@ public final class Play6MenuGates {
     /** IGmpf 61 sound modes (stock sound_effect order). */
     static final Table SOUND_MODE = new Table(new String[]{"ai", "music", "movie", "karaoke", "sports", "standard"},
             new int[]{3, 2, 1, 4, 12, 20});
-    /** game/GameMode. */
-    static final Table GAME_MODE = new Table(new String[]{"off", "on", "auto"}, new int[]{GAME_OFF, GAME_ON, GAME_AUTO});
+    static final Table GAME_MODE = new Table(new String[]{"off", "on", "auto"},
+            new int[]{GameState.OFF, GameState.ON, GameState.AUTO});
     /** Home screen choice (LauncherSwitcher): 0 Lumen, 1 classic. */
     static final Table LAUNCHER = new Table(new String[]{"lumen", "classic"}, new int[]{0, 1});
     /** sound.output tokens -> audio/AudioOutputKind names (no wired headphones on the Play 6). */
@@ -219,8 +218,8 @@ public final class Play6MenuGates {
         int[] hdmiInfo;
         /** IGmpf2 identity guard open at the read. */
         boolean gmpf2;
-        /** game/GameMode.modeOf of IGmpf2 33, -1 = not read. */
-        int gameMode = -1;
+        /** GameState.mode of IGmpf2 33. */
+        int gameMode = GameState.UNKNOWN;
         /** AudioOutputChoice.kind name, or null. */
         String outputKind;
         /** LauncherSwitcher token (lumen / classic), null when the choice is not available. */

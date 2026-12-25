@@ -2,6 +2,7 @@
 package org.lumen.x50.projector;
 
 import org.lumen.audio.SoundbarMode;
+import org.lumen.projector.game.GameState;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -163,21 +164,9 @@ final class AudioRules {
         return (r + (dir < 0 ? 2 : 1)) % 3;
     }
 
-    /** Game mode rows: 0 off, 1 on, 2 auto (stock gmuiapi DisplayManager.setGameMode levels). */
-    static final int GAME_OFF = 0, GAME_ON = 1, GAME_AUTO = 2;
-
-    /**
-     * Game mode of a 148 reply {state, type, opt} (HB Gmpf2Client.gameModeOf): 2 auto (type 1), 1 on (state 0), 0 off
-     * (state 1); -1 when it does not fit (null, opt differs from the 77 read just before, state or type not 0 / 1).
-     */
-    static int gameModeOf(int[] p, int opt77) {
-        if (p == null || p.length < 3 || p[2] != opt77 || (p[0] != 0 && p[0] != 1) || (p[1] != 0 && p[1] != 1)) return -1;
-        if (p[1] == 1) return GAME_AUTO;
-        return p[0] == 0 ? GAME_ON : GAME_OFF;
-    }
-
+    /** The next Game mode row (GameState OFF, ON, AUTO) in {@code dir}. */
     static int gameStep(int read, int dir) {
-        int r = read < GAME_OFF || read > GAME_AUTO ? GAME_OFF : read;
+        int r = read < GameState.OFF || read > GameState.AUTO ? GameState.OFF : read;
         return (r + (dir < 0 ? 2 : 1)) % 3;
     }
 
@@ -187,7 +176,7 @@ final class AudioRules {
      * getAllmEnableState (TV 130) answers false for any game type but auto ("gameType:%d(not auto), return false").
      */
     static boolean allmShown(int level) {
-        return level == GAME_AUTO;
+        return level == GameState.AUTO;
     }
 
     /**
@@ -197,6 +186,6 @@ final class AudioRules {
      * (display_gamemode_version 3 in the feature.xml of every X50 / TITAN / RS30 / MIRA model of the 1.3.38 image).
      */
     static boolean speedShown(int level) {
-        return level == GAME_ON;
+        return level == GameState.ON;
     }
 }

@@ -105,6 +105,7 @@ S/X50GamePicture.java
 S/X50GameFrame.java
 G/apps/LumenProjector/core/src/org/lumen/projector/game/GameHdr.java
 G/apps/LumenProjector/core/src/org/lumen/projector/game/GamePicture.java
+G/apps/LumenProjector/core/src/org/lumen/projector/game/GameState.java
 S/Serial*.java
 S/CecHal.java
 S/CecSequences.java

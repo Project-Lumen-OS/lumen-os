@@ -5,6 +5,7 @@ import android.util.Log;
 
 import org.lumen.projector.Hal;
 import org.lumen.projector.game.GameProfile;
+import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.Gmpf2Base;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -111,8 +112,8 @@ public final class GmpfSignalReader implements SignalReader {
                     case PICTURE_MODE: v.pictureMode = tokens.pictureMode(g.getPictureModeRaw()); break;
                     case MEMC: v.memc = tokens.memc(g.getMemcLevel()); break;
                     case GAME: {
-                        int[] p = g2.getGameModeProp();
-                        if (p != null && p.length >= 1) v.game = p[0] == 0;
+                        GameState game = GameState.of(g2.getGameModeProp());
+                        if (game != null) v.game = game.running;
                         break;
                     }
                     default: break;

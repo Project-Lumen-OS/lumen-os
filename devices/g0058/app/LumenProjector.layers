@@ -20,7 +20,7 @@ base      vendors/xgimi/hal/gmpf devices/g0058/app/LumenProjector.gmpf
 base      vendors/xgimi/hal/play6-hidl
 base      apps/LumenProjector/core devices/g0058/app/LumenProjector.aipq
 # the optional parts of the core the Play 6 stock has (apps/LumenProjector/core.features)
-feature   speaker-mode battery-notices game-console cec-framework-wake ambient-light lens-mode lamp-level play6-start
+feature   speaker-mode battery-notices cec-framework-wake ambient-light lens-mode lamp-level play6-start
 feature   menu-play6 lamp-standby texts-play6
 # the unit's model property for the identity check of core Device (the vendor's model_prop, as the HB recipe ships it)
 file      vendors/xgimi/vendor.conf assets/lumen_vendor/vendor.conf

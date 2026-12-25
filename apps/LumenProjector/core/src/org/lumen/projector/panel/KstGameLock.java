@@ -21,7 +21,7 @@ public final class KstGameLock {
      * True = refuse the manual keystone.
      * opt647: 647 wire value. hdmi: HDMI on screen (696 1 / 2 or a tvinput HDMI session; off HDMI the vendor's
      * 55 says off anyway, probe.md). game55: 55 state on (field 0 == 0) when the reply fits 647
-     * (Gmpf2Client.gameModeOf >= 0), null = unknown. pic666: 666 raw, null = not read.
+     * (game/GameState.of), null = unknown. pic666: 666 raw, null = not read.
      * 55 unknown: the option alone, as 1.0.7 and Snapshot.isTopSpeedGame.
      */
     public static boolean refuse(int opt647, boolean hdmi, Boolean game55, Integer pic666) {

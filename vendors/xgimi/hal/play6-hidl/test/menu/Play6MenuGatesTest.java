@@ -8,6 +8,7 @@ import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.Placement;
 
 import java.nio.charset.StandardCharsets;
@@ -26,14 +27,14 @@ import java.util.regex.Pattern;
 /**
  * Play 6 menu rules (Play6MenuGates, plain Java) against the real profile devices/g0058/menu.json read by
  * the module's parser, and against the wire values of the Play 6 HAL clients (Play6Gmpf, the shared GmpfBase and the
- * value enums they send) and game/GameMode, read from their source:
+ * value enums they send), read from their source:
  *  - tokens: every option the profile offers (and every pending token) has a Play 6 wire value, one per token;
  *  - presence: every profile and pending id is implemented, eye only with the NUI reader (available), nothing unknown;
  *  - rule: in every picture mode, input, IGmpf2 and game state, a row is shown (not hidden) exactly where the
  *    stock tree has it, a shown value row always has its value, a hidden one never, and a write is let through
  *    exactly where the row is shown; the stock refusals before a press (blocked) and the stock questions (confirm);
  *  - ranges, projection and aspect mapping.
- * java ... Play6MenuGatesTest <menu.json> <hal sources, ':'-separated> <GameMode.java>
+ * java ... Play6MenuGatesTest <menu.json> <hal sources, ':'-separated>
  */
 public final class Play6MenuGatesTest {
     private static int passed, failed;
@@ -57,8 +58,7 @@ public final class Play6MenuGatesTest {
         check(p.ok(), "profile parses: " + p.problems());
         Map<String, Integer> gmpf = new HashMap<>();
         for (String f : a[1].split(":")) gmpf.putAll(wireValues(f));
-        Map<String, Integer> game = constants(a[2]);
-        wires(gmpf, game);
+        wires(gmpf);
         tokens(p);
         presence(p);
         ownerRule();
@@ -100,9 +100,9 @@ public final class Play6MenuGatesTest {
         check(m.containsKey(name) && m.get(name) == mine, "wire " + name + ": gates " + mine + ", source " + m.get(name));
     }
 
-    // ------------------------------------------------------------------ wire values = Play6Gmpf / GameMode
+    // ------------------------------------------------------------------ wire values = Play6Gmpf
 
-    private static void wires(Map<String, Integer> g, Map<String, Integer> game) {
+    private static void wires(Map<String, Integer> g) {
         same(g, "PictureMode.AI", Play6MenuGates.PM_AI);
         same(g, "PictureMode.MOVIE", Play6MenuGates.PM_MOVIE);
         same(g, "PictureMode.SPORT", Play6MenuGates.PM_SPORT);
@@ -138,9 +138,9 @@ public final class Play6MenuGatesTest {
         }
         check(Play6MenuGates.COLOR_TEMP.wire("cool") == 0 && Play6MenuGates.COLOR_TEMP.wire("standard") == 1
                 && Play6MenuGates.COLOR_TEMP.wire("warm") == 2, "colour temperature wires (685: 0 cool, 1 standard, 2 warm, 3 custom)");
-        same(game, "OFF", Play6MenuGates.GAME_OFF);
-        same(game, "ON", Play6MenuGates.GAME_ON);
-        same(game, "AUTO", Play6MenuGates.GAME_AUTO);
+        check("auto".equals(Play6MenuGates.GAME_MODE.token(GameState.mode(GameState.of(new int[]{0, 1, 0}))))
+                && "on".equals(Play6MenuGates.GAME_MODE.token(GameState.mode(GameState.of(new int[]{0, 0, 0}))))
+                && "off".equals(Play6MenuGates.GAME_MODE.token(GameState.mode(GameState.of(new int[]{1, 0, 0})))), "game mode row of IGmpf2 33");
         check(Play6MenuGates.PICTURE_MODE.wire("custom") == Play6MenuGates.PM_CUSTOM, "picture custom wire");
         check(Play6MenuGates.COLOR_TEMP.wire("custom") == Play6MenuGates.CT_CUSTOM, "colour temperature custom wire");
     }

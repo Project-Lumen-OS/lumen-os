@@ -16,10 +16,6 @@
     <string name="game_chip_top_speed">@string/lumen_top_speed</string>
     <string name="game_chip_allm" translatable="false">ALLM</string>
 
-    <!-- Console names (brands, not translated) when the console sent no name over HDMI-CEC. -->
-    <string name="game_brand_playstation" translatable="false">PlayStation</string>
-    <string name="game_brand_xbox" translatable="false">Xbox</string>
-    <string name="game_brand_nintendo" translatable="false">Nintendo Switch</string>
     <!-- Quick panel, Game section: the console profile moves game speed Standard to Standard + HFR
          so the console is offered 120 Hz. -->
     <string name="game_hfr_consoles">120 Hz for consoles</string>

@@ -23,7 +23,7 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkOverlay;
-import org.lumen.projector.game.GameMode;
+import org.lumen.projector.game.GameState;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
@@ -41,7 +41,7 @@ import org.lumen.ui.theme.Theme.Text;
  * design notes 1.3 (stock KeyStoneWind on the non-GMPF2 platform):
  *
  *   enter: refused while game mode runs with option 2 or 3 (stock isGameKeystoneMutex: 647 is 2 or 3
- *          and game/GameMode.isOn, 666 reads 4 or IGmpf2 33's state field reads 0) -> 586
+ *          and game mode on: 666 reads 4 or IGmpf2 33 says it runs) -> 586
  *          real-time keystone -> IGmpf2 125(1) setPushPullScreenState (stock order: 125 first); when
  *          it is not delivered (guard closed, a transport error) the card closes BEFORE any IGmpf write
  *          -> 573(2,false) only when real-time keystone is on -> 130 read (log only; 129 is never sent:
@@ -345,17 +345,17 @@ public final class Play6KeystonePanel extends Panel {
                 reason = R.string.kst_reason_ak_busy;
                 throw new IllegalStateException("auto keystone running");
             }
-            // stock isGameKeystoneMutex: game mode on (GameMode.isOn: 666 == 4, or IGmpf2 33 state 0;
-            // the 33 order {state, type, option} is confirmed, t15) AND 647 option 2 / 3; reads only, an unreadable
-            // value counts as "not blocking" (as stock's simpleCatch)
+            // stock isGameKeystoneMutex: game mode on (666 == 4, the Game picture it brings, or IGmpf2 33) AND 647
+            // option 2 / 3; reads only, an unreadable value counts as "not blocking" (as stock's simpleCatch)
             int pm = -1, opt = -1;
             int[] prop33 = null;
             try { pm = io.getPictureModeRaw(); } catch (Throwable t) { Log.w(TAG, "666: " + t); }
             try { prop33 = io.getGameModeProp(); } catch (Throwable t) { Log.w(TAG, "IGmpf2 33: " + t); }
             try { opt = io.getGameModeOptionRaw(); } catch (Throwable t) { Log.w(TAG, "647: " + t); }
-            if ((opt == GAME_OPTION_TOP_SPEED || opt == GAME_OPTION_TOP_SPEED_HFR) && GameMode.isOn(pm, prop33, opt)) {
+            if ((opt == GAME_OPTION_TOP_SPEED || opt == GAME_OPTION_TOP_SPEED_HFR)
+                    && (Play6MenuGates.gamePicture(pm) || GameState.running(prop33))) {
                 reason = R.string.panel_kst_game_mode;
-                throw new IllegalStateException("game mode keystone mutex (666=" + pm + " 33 raw " + GameMode.raw(prop33)
+                throw new IllegalStateException("game mode keystone mutex (666=" + pm + " 33 " + java.util.Arrays.toString(prop33)
                         + " 647=" + opt + ")");
             }
             // IGmpf2 125(1) before any IGmpf write (plan 1.3): not delivered = no session at all

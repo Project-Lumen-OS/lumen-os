@@ -26,7 +26,7 @@ interface DimHal {
     /** The 3D format now (0 = 2D). */
     int format3d() throws Exception;
 
-    /** The game mode properties (HdmiSequences.gameOn). */
+    /** The game mode properties (GameState.running). */
     int[] gameProp() throws Exception;
 
     /** The vendor's dynamic black (DBLE) read: Sequences.dynamicBlackOn. */

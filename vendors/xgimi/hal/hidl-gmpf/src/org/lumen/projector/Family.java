@@ -128,7 +128,8 @@ public final class Family {
         Integer pic = null;                          // 666, read only when 55 says the game is off
         if (hdmi) {
             try { p = g2.getGameModeProp(); } catch (Throwable t) { Log.w(tag, "g2 55: " + t); }
-            if (Gmpf2Client.gameModeOf(p, wire647) >= 0) game55 = p[0] == 0;
+            org.lumen.projector.game.GameState now = org.lumen.projector.game.GameState.of(p, wire647);
+            if (now != null) game55 = now.running;
             if (Boolean.FALSE.equals(game55)) {
                 try { pic = g.getPictureModeRaw(); } catch (Throwable t) { Log.w(tag, "666: " + t); }
             }

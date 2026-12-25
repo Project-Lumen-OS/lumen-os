@@ -3,6 +3,7 @@ package org.lumen.x50.projector;
 
 import org.lumen.hdmi.EdidModes;
 import org.lumen.menu.FeatureId;
+import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.Placement;
 
 import java.util.ArrayList;
@@ -220,9 +221,9 @@ final class Menu {
 
     static String gameKey(int level) {
         switch (level) {
-            case AudioRules.GAME_OFF: return "game_off";
-            case AudioRules.GAME_ON: return "game_on";
-            case AudioRules.GAME_AUTO: return "game_auto";
+            case GameState.OFF: return "game_off";
+            case GameState.ON: return "game_on";
+            case GameState.AUTO: return "game_auto";
             default: return "unavailable";
         }
     }

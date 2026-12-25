@@ -31,8 +31,6 @@ import java.util.List;
 public final class GamePicture {
     /** No value: an unread level, nothing held. */
     public static final int NONE = -1;
-    /** getGameModeProp state of a running game mode. */
-    public static final int GAME_ON = 0;
     /** The picture mode token of the vendor's own game picture (label "Game"). */
     public static final String GAME_TOKEN = "game";
     /**
@@ -70,7 +68,7 @@ public final class GamePicture {
 
     /** The family's stock calls, on its HAL thread. */
     public interface Vendor {
-        /** getGameModeProp {state, type, option} (IGmpf2 55, MT9681 / HB DisplayManager 148). */
+        /** getGameModeProp, decoded by {@link GameState} (IGmpf2 55, MT9681 / HB DisplayManager 148). */
         int[] prop() throws Exception;
 
         /** getHdrType (gmpf HIDL 620, gmpf AIDL / MT9681 TV 78). */
@@ -84,11 +82,6 @@ public final class GamePicture {
     }
 
     private GamePicture() {}
-
-    /** True when {@code prop} (getGameModeProp) reads a running game mode. */
-    public static boolean running(int[] prop) {
-        return prop != null && prop.length > 0 && prop[0] == GAME_ON;
-    }
 
     /** True when a picture mode read ({@code raw}, null = not read) is the vendor's game picture {@link #MODE}. */
     public static boolean isGame(Integer raw) {
@@ -121,7 +114,7 @@ public final class GamePicture {
     public static String restore(Vendor v, Store s) throws Exception {
         if (any(s, PICK)) for (String k : s.keys()) if (k.startsWith(PICK)) s.put(k, NONE);
         if (!any(s, HELD)) return "kept: nothing held";
-        if (running(v.prop())) return "kept: game mode on, the held levels come back when it ends";
+        if (GameState.running(v.prop())) return "kept: game mode on, the held levels come back when it ends";
         int hdr = v.hdrType();
         int mode = v.mode();
         StringBuilder b = new StringBuilder();

@@ -27,7 +27,7 @@ public final class PictureSettingsRule {
     private PictureSettingsRule() {}
 
     /** Raw stock values the rule tests. */
-    public static final int GAME_STATE_ON = 0, MODE_AI = 10, MODE_PERFORMANCE = 5, HDR_DOLBY_VISION = 2;
+    public static final int MODE_AI = 10, MODE_PERFORMANCE = 5, HDR_DOLBY_VISION = 2;
     /**
      * The stock texts (lumen-menu string resources): game mode (every page), AI and Performance on a page of
      * professional settings (ai_ / performance_image_mode_mutex_prof_setting) and on the basic page of picture mode 3.0

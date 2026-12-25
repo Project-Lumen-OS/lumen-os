@@ -8,6 +8,7 @@ import org.lumen.projector.cec.EarcRules;
 import org.lumen.projector.cec.EarcStep;
 import org.lumen.testkit.Check;
 import org.lumen.testkit.HalTrace;
+import org.lumen.projector.game.GameState;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -167,7 +168,7 @@ public final class HdmiAudioTest {
             g.log.clear();
             refused = false;
             try {
-                HdmiSequences.gameModeSet(g, AudioRules.GAME_ON);
+                HdmiSequences.gameModeSet(g, GameState.ON);
             } catch (HdmiSequences.NoHdmi e) {
                 refused = true;
             }
@@ -185,23 +186,23 @@ public final class HdmiAudioTest {
         ok("range auto <- limited (left)", HdmiSequences.rangeStep(f, -1) == 2);
         f = new Fake();
         f.prop = new int[] {1, 0, 1};
-        ok("game off = 147(0), 146(1), then 77 + 148", HdmiSequences.gameModeSet(f, AudioRules.GAME_OFF) == AudioRules.GAME_OFF
+        ok("game off = 147(0), 146(1), then 77 + 148", HdmiSequences.gameModeSet(f, GameState.OFF) == GameState.OFF
                 && f.log.equals(List.of("4", "147(0)", "146(1)", "77", "148")));
         f.log.clear();
-        ok("game on = 77, 76(the option again), 147(0), 146(0), 77, 148", HdmiSequences.gameModeSet(f, AudioRules.GAME_ON) == AudioRules.GAME_ON
+        ok("game on = 77, 76(the option again), 147(0), 146(0), 77, 148", HdmiSequences.gameModeSet(f, GameState.ON) == GameState.ON
                 && f.log.equals(List.of("4", "77", "76(1)", "147(0)", "146(0)", "77", "148")));
         f.log.clear();
-        ok("game auto = 147(1) only", HdmiSequences.gameModeSet(f, AudioRules.GAME_AUTO) == AudioRules.GAME_AUTO
+        ok("game auto = 147(1) only", HdmiSequences.gameModeSet(f, GameState.AUTO) == GameState.AUTO
                 && f.log.equals(List.of("4", "147(1)", "77", "148")));
         f.log.clear();
         f.option = 9;
-        HdmiSequences.gameModeSet(f, AudioRules.GAME_ON);
+        HdmiSequences.gameModeSet(f, GameState.ON);
         ok("game on with an option outside 0..3: 76 not sent", !f.log.contains("76(9)"));
         f = new Fake();
         f.okSet = false;
         boolean threw = false;
         try {
-            HdmiSequences.gameModeSet(f, AudioRules.GAME_OFF);
+            HdmiSequences.gameModeSet(f, GameState.OFF);
         } catch (IllegalStateException e) {
             threw = true;
         }
@@ -387,16 +388,11 @@ public final class HdmiAudioTest {
         ok("HDMI mode values 0 / 1 (SignalEnum 1 / 2 minus gmuiapi's 1, edid_2_version_val=1; live 2026-11-15: 0 loads"
                 + " edid14_2.bin, 1 edid20_non_hrr_2.bin)", HdmiHal.EDID.wire(EdidModes.COMPATIBLE) == 0
                 && HdmiHal.EDID.wire(EdidModes.ENHANCED) == 1);
-        ok("game mode of 148: {1,0,o} off, {0,0,o} on, {x,1,o} auto", AudioRules.gameModeOf(new int[] {1, 0, 1}, 1) == 0
-                && AudioRules.gameModeOf(new int[] {0, 0, 1}, 1) == 1 && AudioRules.gameModeOf(new int[] {0, 1, 1}, 1) == 2);
-        ok("game mode of a reply that does not fit = -1", AudioRules.gameModeOf(null, 1) == -1
-                && AudioRules.gameModeOf(new int[] {0, 0, 2}, 1) == -1 && AudioRules.gameModeOf(new int[] {2, 0, 1}, 1) == -1
-                && AudioRules.gameModeOf(new int[] {0, 0}, 0) == -1);
         // t16: the ALLM row as stock newsettings (game_enhance_mode page): only in Auto, two choices
-        ok("ALLM row shown in Auto only", AudioRules.allmShown(AudioRules.GAME_AUTO) && !AudioRules.allmShown(AudioRules.GAME_OFF)
-                && !AudioRules.allmShown(AudioRules.GAME_ON) && !AudioRules.allmShown(-1) && !AudioRules.allmShown(3));
-        ok("game speed row shown in On only (stock PictureFactory, isGameMode4)", AudioRules.speedShown(AudioRules.GAME_ON)
-                && !AudioRules.speedShown(AudioRules.GAME_OFF) && !AudioRules.speedShown(AudioRules.GAME_AUTO)
+        ok("ALLM row shown in Auto only", AudioRules.allmShown(GameState.AUTO) && !AudioRules.allmShown(GameState.OFF)
+                && !AudioRules.allmShown(GameState.ON) && !AudioRules.allmShown(-1) && !AudioRules.allmShown(3));
+        ok("game speed row shown in On only (stock PictureFactory, isGameMode4)", AudioRules.speedShown(GameState.ON)
+                && !AudioRules.speedShown(GameState.OFF) && !AudioRules.speedShown(GameState.AUTO)
                 && !AudioRules.speedShown(-1) && !AudioRules.speedShown(3));
         ok("ALLM values: 130 true = on ALLM signal, false = on a game console", "allm_signal".equals(Menu.allmKey(true))
                 && "allm_device".equals(Menu.allmKey(false)));

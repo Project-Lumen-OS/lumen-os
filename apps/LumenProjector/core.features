@@ -31,11 +31,9 @@ slide-coalescing    test/slider/
 sleep-timer-card    src/org/lumen/projector/power/HbSleepTimerPanel.java
 menu-pages-aidl     src/org/lumen/projector/panel/HbMenuPages.java test/menu/
 stock-labels-aidl   res/values*/strings_hb.xml
-# the Play 6 stock parts: the Bluetooth speaker mode and its Bluetooth role, the battery cards and their test hook,
-# the game console check of game mode Auto
+# the Play 6 stock parts: the Bluetooth speaker mode and its Bluetooth role, the battery cards and their test hook
 speaker-mode        src/org/lumen/projector/speaker/
 battery-notices     src/org/lumen/projector/battery/
-game-console        src/org/lumen/projector/game/GameConsole.java
 # Lumen Core's hdmi_audio over the image's EDID bridge (lumen_edid.rc / lumen_edid.sh of the vendor layer): only the families
 # whose image ships the bridge (the MT9681 recipes name the file in their core list)
 earc-pcm            src/org/lumen/projector/cec/EarcPcm.java

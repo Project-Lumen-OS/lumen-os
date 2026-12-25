@@ -5,6 +5,7 @@ import android.content.Context;
 import android.util.Log;
 
 import org.lumen.projector.R;
+import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -64,8 +65,8 @@ public final class RuleNotes {
         in.hdmi = src == GmpfClient.SOURCE_HDMI1 || src == GmpfClient.SOURCE_HDMI2 || Boolean.TRUE.equals(TifHdmiState.read(app));
         if (in.hdmi && in.opt647 != null && g2 != null) {
             try {
-                int[] p = g2.getGameModeProp();
-                if (Gmpf2Client.gameModeOf(p, in.opt647) >= 0) in.game55 = p[0] == 0;
+                GameState game = GameState.of(g2.getGameModeProp(), in.opt647);
+                if (game != null) in.game55 = game.running;
             } catch (Throwable t) { Log.d(TAG, "g2 55: " + t); }
         }
         try { in.pic666 = g.getPictureModeRaw(); } catch (Throwable t) { Log.d(TAG, "666: " + t); }

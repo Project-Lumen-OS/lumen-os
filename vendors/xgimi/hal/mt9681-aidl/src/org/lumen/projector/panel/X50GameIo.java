@@ -4,6 +4,7 @@ package org.lumen.projector.panel;
 import android.os.SystemClock;
 import android.util.Log;
 
+import org.lumen.projector.game.GameState;
 import org.lumen.x50.projector.GameBridge;
 import org.lumen.x50.projector.GameHal;
 import org.lumen.x50.projector.GameSequences;
@@ -213,10 +214,7 @@ public final class X50GameIo implements GameMenu.Io {
     @Override public Boolean vrrTopSpeed() { return run.vrrTopSpeed(); }
 
     @Override public void gameRunning(Consumer<Boolean> cb) {
-        run.query("game running", (h, k) -> {
-            int[] p = h.gameProp();
-            return p != null && p.length >= 1 && p[0] == 0;
-        }, cb::accept);
+        run.query("game running", (h, k) -> GameState.running(h.gameProp()), cb::accept);
     }
 
     @Override public void fps(Consumer<Integer> cb) {

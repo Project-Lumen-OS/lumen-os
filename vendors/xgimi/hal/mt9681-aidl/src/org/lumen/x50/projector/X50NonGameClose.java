@@ -6,8 +6,8 @@ import android.hardware.hdmi.HdmiControlManager;
 import android.hardware.hdmi.HdmiDeviceInfo;
 import android.util.Log;
 
+import org.lumen.hdmiports.GameDevices;
 import org.lumen.menu.FeatureId;
-import org.lumen.projector.game.ConsoleMatcher;
 import org.lumen.projector.game.NonGameClose;
 
 import java.util.List;
@@ -20,7 +20,7 @@ import java.util.List;
  * {@link NonGameClose#AFTER_MS} after HdmiSource put a port on the video window ({@link #onSwitch}), and on the same three
  * events ({@link #onTvEvent}, the X50AiPq event sink) while TV 4 reads a port. Calls on the lumen-hal thread: DM 77,
  * DM 148, TV 130, TV 131 (switch on only), DM 146(1). The game device is a console behind the port in the framework's
- * CEC list (core ConsoleMatcher, as GameProfile). Only on a model whose stock menu has the game mode row.
+ * CEC list (lumen-hdmiports GameDevice, as GameProfile). Only on a model whose stock menu has the game mode row.
  */
 final class X50NonGameClose {
     private static final String TAG = "LumenGame";
@@ -101,7 +101,7 @@ final class X50NonGameClose {
         try {
             HdmiControlManager m = c.getSystemService(HdmiControlManager.class);
             List<HdmiDeviceInfo> l = m == null ? null : m.getConnectedDevices();
-            return l == null ? null : ConsoleMatcher.console(l, port);
+            return l == null ? null : GameDevices.find(l, port) != null;
         } catch (Throwable t) {
             Log.w(TAG, "CEC device list: " + t);
             return null;

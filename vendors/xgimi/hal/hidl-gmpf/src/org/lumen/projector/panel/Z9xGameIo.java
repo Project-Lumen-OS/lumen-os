@@ -17,6 +17,7 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.game.GameProfile;
+import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.HdmiSignal;
@@ -134,8 +135,7 @@ public final class Z9xGameIo implements GameMenu.Io {
             if (o != null) s.opt = o.wire;
         } catch (Throwable t) { Log.d(TAG, "647: " + t); }
         try {
-            int[] p = g2.getGameModeProp();
-            s.running = p != null && p.length >= 1 && p[0] == 0;
+            s.running = GameState.running(g2.getGameModeProp());
         } catch (Throwable t) { Log.d(TAG, "55: " + t); }
         try {
             HdmiSignal sig = g.getHdmiInfo();
@@ -236,10 +236,7 @@ public final class Z9xGameIo implements GameMenu.Io {
     @Override public boolean isConsolePort(int port) { return GameProfile.isConsolePort(app, port); }
 
     @Override public void gameRunning(Consumer<Boolean> cb) {
-        Hal.query((g, g2) -> {
-            int[] p = g2.getGameModeProp();
-            return p != null && p.length >= 1 && p[0] == 0;
-        }, cb::accept);
+        Hal.query((g, g2) -> GameState.running(g2.getGameModeProp()), cb::accept);
     }
 
     @Override public void fps(Consumer<Integer> cb) {

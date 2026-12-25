@@ -7,6 +7,7 @@ import org.lumen.aipq.PictureHold;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
+import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -115,8 +116,8 @@ public final class ThreeD {
         in.hdmi = src == GmpfClient.SOURCE_HDMI1 || src == GmpfClient.SOURCE_HDMI2;
         if (in.opt647 != null) {
             try {
-                int[] p = g2.getGameModeProp();
-                if (Gmpf2Client.gameModeOf(p, in.opt647) >= 0) in.game55 = p[0] == 0;
+                GameState game = GameState.of(g2.getGameModeProp(), in.opt647);
+                if (game != null) in.game55 = game.running;
             } catch (Throwable t) { Log.d(TAG, "IGmpf2 55: " + t); }
         }
         try { in.pic666 = g.getPictureModeRaw(); } catch (Throwable t) { Log.d(TAG, "666: " + t); }

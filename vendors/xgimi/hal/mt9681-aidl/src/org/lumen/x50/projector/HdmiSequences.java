@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
-import org.lumen.menu.PictureSettingsRule;
+import org.lumen.projector.game.GameState;
 
 /**
  * The stock X50 HDMI call sequences of the menu (plain Java, host-tested by test/HdmiAudioTest). Worker thread only
@@ -51,16 +51,16 @@ final class HdmiSequences {
     /**
      * Game mode level, stock gmuiapi DisplayManager.setGameMode as the HB QuickPanelController.onGameMode sends it:
      * off = 147(0) + 146(1); on = 77 read, 76(that option) again, 147(0) + 146(0); auto = 147(1). Read back with 77 + 148
-     * (AudioRules.gameModeOf; -1 = the vendor's answer does not fit).
+     * (GameState.mode: UNKNOWN = the vendor's answer does not fit).
      */
     static int gameModeSet(HdmiHal h, int level) throws Exception {
-        if (level < AudioRules.GAME_OFF || level > AudioRules.GAME_AUTO) throw new IllegalArgumentException("game mode " + level);
+        if (level < GameState.OFF || level > GameState.AUTO) throw new IllegalArgumentException("game mode " + level);
         needHdmi(h);
         boolean ok;
-        if (level == AudioRules.GAME_OFF) {
+        if (level == GameState.OFF) {
             ok = h.gameTypeSet(HdmiHal.GAME_TYPE_MANUAL);
             ok &= h.gameStateSet(false);
-        } else if (level == AudioRules.GAME_ON) {
+        } else if (level == GameState.ON) {
             int o = h.gameOption();
             if (o >= 0 && o <= HdmiHal.GAME_OPTION_MAX) h.gameOptionSet(o);
             ok = h.gameTypeSet(HdmiHal.GAME_TYPE_MANUAL);
@@ -72,10 +72,10 @@ final class HdmiSequences {
         return gameModeRead(h);
     }
 
-    /** 77 then 148: the game mode level, -1 when the reply does not fit. */
+    /** 77 then 148: the game mode level, UNKNOWN when the reply does not fit. */
     static int gameModeRead(HdmiHal h) throws Exception {
         int opt = h.gameOption();
-        return AudioRules.gameModeOf(h.gameProp(), opt);
+        return GameState.mode(GameState.of(h.gameProp(), opt));
     }
 
     /** ALLM, stock PictureRepository.setGameEnhanceTiming: TV 129 setAllmEnable(z), read back TV 130. */
@@ -178,15 +178,10 @@ final class HdmiSequences {
 
     /**
      * Stock SettingMutexManager.checkImageRatioMutex, first rule: no aspect ratio in the game picture mode (34 reads 4)
-     * or while the game mode is on (148 state 0), toast image_ratio_game_mode_tip.
+     * or while the game mode is on (148), toast image_ratio_game_mode_tip.
      */
     static boolean aspectGameRefused(int pictureMode, int[] gameProp) {
-        return pictureMode == GAME_PICTURE_MODE || gameOn(gameProp);
-    }
-
-    /** 148 getGameModeProp (state, type, option): the game mode is on when the state reads 0, as stock tests it. */
-    static boolean gameOn(int[] prop) {
-        return prop != null && prop.length > 0 && prop[0] == PictureSettingsRule.GAME_STATE_ON;
+        return pictureMode == GAME_PICTURE_MODE || GameState.running(gameProp);
     }
 
     /**
@@ -194,7 +189,7 @@ final class HdmiSequences {
      * vendor would keep beyond the input must not close the picture rows: nothing could open them again.
      */
     static boolean gameHere(HdmiHal h) throws Exception {
-        return gameOn(h.gameProp()) && AudioRules.isHdmi(h.currentInputSource());
+        return GameState.running(h.gameProp()) && AudioRules.isHdmi(h.currentInputSource());
     }
 
     /** 36: the aspect ratio value, one of the four HdmiHal.ASPECT_ values or what the vendor answers. */

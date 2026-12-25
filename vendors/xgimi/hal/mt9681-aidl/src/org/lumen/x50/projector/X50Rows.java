@@ -4,6 +4,7 @@ package org.lumen.x50.projector;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.game.GameState;
 
 import java.util.Set;
 
@@ -47,7 +48,7 @@ abstract class X50Rows {
     boolean afterReset(GameRun inGame) {
         boolean game = false;
         try {
-            game = HdmiSequences.gameOn(hdmi.gameProp());                                    // DM 148
+            game = GameState.running(hdmi.gameProp());                                    // DM 148
             if (game) inGame.run(hdmi.currentInputSource());                                // TV 4
         } catch (Exception e) {
             // the next page open reads what the vendor has

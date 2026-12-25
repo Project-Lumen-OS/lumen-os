@@ -3,6 +3,7 @@ package org.lumen.x50.projector;
 
 import org.lumen.aipq.DynamicLight;
 import org.lumen.projector.dble.DbleSwitch;
+import org.lumen.projector.game.GameState;
 
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
@@ -90,7 +91,7 @@ final class X50DynamicLight {
             try {
                 if (blackFrameOff.getAsBoolean() || !h.screenOn()) return true;      // Full frame to black has priority
                 if (h.hdrType() != 0 || h.format3d() != 0) return true;
-                if (HdmiSequences.gameOn(h.gameProp())) return true;
+                if (GameState.running(h.gameProp())) return true;
                 DbleSwitch.Check d = DBLE.check(dble);
                 if (d == DbleSwitch.Check.RESTORED) hal.execute(DBLE::retake);       // the vendor re-applied it: off again
                 return d == DbleSwitch.Check.PAUSE;                                   // the user turned DBLE on

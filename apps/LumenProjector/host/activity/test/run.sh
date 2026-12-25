@@ -96,7 +96,8 @@ mkdir -p "$OUT/game"
   "$S/HdmiHal.java" "$G/apps/core/lumen-hdmi/src/org/lumen/hdmi/EdidModes.java" "$S/GameHal.java" "$S/PictureHal.java" "$S/GameSequences.java" "$S/Keep.java" "$S/PictureHolds.java" "$G/apps/core/lumen-light-rules/src/org/lumen/aipq/OptionStore.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/PictureHold.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDBlack.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/ThreeDOriginalFrame.java" "$G/vendors/xgimi/modules/lumen-aipq/src/org/lumen/aipq/GameOriginalFrame.java" "$G/apps/core/lumen-menu/src/org/lumen/menu/FeatureId.java" "$G/apps/core/lumen-menu/src/org/lumen/menu/FeatureKind.java" "$HERE/src/org/lumen/projector/panel/X50GameIo.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GameHdr.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GamePicture.java" \
-  "$G/apps/core/lumen-menu/src/org/lumen/projector/panel/GmModel.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java" \
+  "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GameState.java" \
+  "$G/apps/core/lumen-menu/src/org/lumen/projector/panel/GmModel.java" "$G/apps/core/lumen-hdmiports/src/org/lumen/hdmiports/GameDevice.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java" "$HERE/test/org/lumen/projector/panel/X50GameTest.java" \
   "$HERE/test/org/lumen/x50/projector/PictureHoldsAccess.java"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/game" org.lumen.projector.panel.X50GameTest "$HERE" "$G"
@@ -109,7 +110,7 @@ mkdir -p "$OUT/earc"
   "$G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcLink.java" "$G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcRules.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcStep.java" "$HERE/src/org/lumen/projector/Family.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/power/SleepRule.java" \
-  "$S/AudioPath.java" "$S/HalOutput.java" "$S/HdmiHal.java" "$S/AudioRules.java" "$G/apps/core/lumen-hdmi/src/org/lumen/hdmi/EdidModes.java" \
+  "$S/AudioPath.java" "$S/HalOutput.java" "$S/HdmiHal.java" "$S/AudioRules.java" "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GameState.java" "$G/apps/core/lumen-hdmi/src/org/lumen/hdmi/EdidModes.java" \
   "$G/apps/core/lumen-audio/src/org/lumen/audio/VendorAudio.java" "$G/apps/core/lumen-audio/src/org/lumen/audio/VendorCall.java" \
   "$G/apps/core/lumen-audio/src/org/lumen/audio/VendorOutput.java" "$G/apps/core/lumen-audio/src/org/lumen/audio/SoundbarMode.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java"

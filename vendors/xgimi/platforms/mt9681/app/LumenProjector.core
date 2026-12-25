@@ -20,8 +20,7 @@ src/org/lumen/projector/game/GameHdr.java
 src/org/lumen/projector/game/GameHdrPrefs.java
 src/org/lumen/projector/game/GamePicture.java
 src/org/lumen/projector/game/GamePicturePrefs.java
-src/org/lumen/projector/game/ConsoleMatcher.java
-src/org/lumen/projector/game/ConsoleBrand.java
+src/org/lumen/projector/game/GameState.java
 # the one autofocus card (2026-12-09, RS30 Ultra Max tester): the vendor's camera passes wait for it (X50AfCard)
 src/org/lumen/projector/AfCardHost.java
 src/org/lumen/projector/AfCardWindow.java

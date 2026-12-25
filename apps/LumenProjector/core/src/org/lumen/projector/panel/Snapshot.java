@@ -3,6 +3,7 @@ package org.lumen.projector.panel;
 
 import android.util.Log;
 
+import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.ColorTemp;
 import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
@@ -142,11 +143,10 @@ final class Snapshot {
             s.allm = opt("g2 311", g2::getAllmAutoSwitch);
             s.smartAf = opt("g2 90", g2::getSmartAutofocus);
             if (s.gameOption != null) {
-                int[] p = opt("g2 55", g2::getGameModeProp);
-                int m = Gmpf2Client.gameModeOf(p, s.gameOption);
-                if (m >= 0) {
-                    s.gameMode55 = m;
-                    s.gameActive55 = p[0] == 0;
+                GameState game = GameState.of(opt("g2 55", g2::getGameModeProp), s.gameOption);
+                if (game != null) {
+                    s.gameMode55 = game.mode();
+                    s.gameActive55 = game.running;
                 }
             }
         }

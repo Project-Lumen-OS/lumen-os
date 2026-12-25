@@ -23,6 +23,7 @@ import org.lumen.projector.audio.AudioOutputChoice;
 import org.lumen.projector.audio.AudioPathReporter;
 import org.lumen.projector.audio.HbOutputOptions;
 import org.lumen.projector.game.GamePicture;
+import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -314,7 +315,7 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
     private static void gameValue(FeatureId feature, GmpfClient g, Gmpf2Client g2) {
         if (!GamePicture.ownKept() || !PictureSettingsRule.onPage(PICTURE_PAGES, feature)) return;
         try {
-            if (!GamePicture.running(g2.getGameModeProp())) return;                     // getGameModeProp
+            if (!GameState.running(g2.getGameModeProp())) return;                     // getGameModeProp
             GamePicture.edited(g.getCurrentInputSource(), g.getHdrType(), false);       // TV 4, TV 78
         } catch (Exception e) {
             // nothing kept: the style may go out again over this value

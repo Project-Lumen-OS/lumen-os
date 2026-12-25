@@ -22,7 +22,7 @@ public final class GmpfGameHdr {
      * game mode's pick (read only where a store is installed, the app's game module).
      */
     public static void picked(GmpfClient g, Gmpf2Client g2) throws Exception {
-        if (!GameHdr.installed() || !GameHdr.running(g2.getGameModeProp())) return;        // reads only in game mode
+        if (!GameHdr.installed() || !GameState.running(g2.getGameModeProp())) return;        // reads only in game mode
         int type = g.getHdrType();
         if (type == GameHdr.HDR10) GameHdr.chose(true, type, g2.getHdrDynamicToneMapping() ? GameHdr.MAPPING : GameHdr.OFF);
     }

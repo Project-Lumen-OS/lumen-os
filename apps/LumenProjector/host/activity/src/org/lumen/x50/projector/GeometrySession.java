@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
+import org.lumen.projector.game.GameState;
+
 /**
  * What the stock manual geometry windows of the X50 family send around their keys, plain Java over {@link GeometryHal}
  * (host-tested, test/GeometryTest), one instance per page on screen, its HAL thread only.
@@ -47,8 +49,7 @@ final class GeometrySession {
     static boolean gameFast(int option, IntRead pictureMode, PropRead prop) throws Exception {
         if (!HdmiSequences.topSpeed(option)) return false;
         if (pictureMode.get() == GeometryHal.PICTURE_GAME) return true;
-        int[] p = prop.get();
-        return p != null && p.length > 0 && p[0] == 0;
+        return GameState.running(prop.get());
     }
 
     boolean isOpen() { return open; }

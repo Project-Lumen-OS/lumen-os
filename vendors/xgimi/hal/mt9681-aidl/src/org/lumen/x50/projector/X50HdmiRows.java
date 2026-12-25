@@ -6,6 +6,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.projector.game.GamePicture;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.game.GameState;
 
 import static org.lumen.menu.utils.MenuValues.indexOf;
 import static org.lumen.menu.utils.MenuValues.onOff;
@@ -39,10 +40,10 @@ final class X50HdmiRows extends X50Rows {
             }
             read(b, x -> {
                 int opt = hdmi.gameOption();                              // HdmiSequences.gameModeRead: 77, then 148
-                int[] prop = hdmi.gameProp();
-                int g = AudioRules.gameModeOf(prop, opt);
-                if (g >= AudioRules.GAME_OFF && g <= AudioRules.GAME_AUTO) {
-                    gameRunning = GamePicture.running(prop);
+                GameState now = GameState.of(hdmi.gameProp(), opt);
+                if (now != null) {
+                    int g = now.mode();
+                    gameRunning = now.running;
                     x.put(FeatureId.GAME_MODE, GAME_TOKENS[g]);
                     // stock: the ALLM choice exists only in Auto (the vendor reads 130 as false otherwise)
                     if (AudioRules.allmShown(g)) x.put(FeatureId.GAME_ALLM, hdmi.allm() ? ALLM_SIGNAL : ALLM_DEVICE);
@@ -56,7 +57,7 @@ final class X50HdmiRows extends X50Rows {
         }
     }
 
-    /** The last {@link #readRows} pass read a running game mode (148 state 0) on an HDMI input. */
+    /** The last {@link #readRows} pass read a running game mode (148) on an HDMI input. */
     private boolean gameRunning;
 
     /**

@@ -42,7 +42,7 @@ public final class AllmGame {
         /** The game mode option (gmpf IGmpf 647, MT9681 DisplayManager 77); -1 when unreadable. */
         int option() throws Exception;
 
-        /** getGameModeProp {state, type, option} (IGmpf2 55, MT9681 DisplayManager 148). */
+        /** getGameModeProp, decoded by {@link GameState} (IGmpf2 55, MT9681 DisplayManager 148). */
         int[] prop() throws Exception;
 
         /** The ALLM switch, getAllmEnableState (IGmpf2 311, HB / MT9681 TV 130); false whenever the type is not Auto. */
@@ -84,10 +84,10 @@ public final class AllmGame {
         if (k == Kind.NONE) return "kept: not a start event";
         int option = v.option();
         if (option < 0) return "kept: option unreadable, nothing sent";
-        int[] prop = v.prop();
-        if (prop == null || prop.length < 3 || prop[2] != option) return "kept: getGameModeProp does not fit";
-        if (prop[1] != 1) return "kept: the game mode type is not Auto";
-        if (prop[0] == 0) return "kept: game mode runs already";
+        GameState now = GameState.of(v.prop(), option);
+        if (now == null) return "kept: getGameModeProp does not fit";
+        if (!now.auto) return "kept: the game mode type is not Auto";
+        if (now.running) return "kept: game mode runs already";
         boolean start;
         switch (k) {
             case ALLM_ON: start = v.allmSwitch(); break;

@@ -4,7 +4,7 @@ package org.lumen.x50.projector;
 import org.lumen.aipq.GameOriginalFrame;
 import org.lumen.aipq.PictureHold;
 import org.lumen.menu.FeatureId;
-import org.lumen.projector.game.GamePicture;
+import org.lumen.projector.game.GameState;
 
 import java.util.Set;
 import java.util.function.Consumer;
@@ -52,7 +52,7 @@ final class X50GameFrame {
         if (!e.busy()) return "kept: option off";
         String r;
         try {
-            boolean game = GamePicture.running(hdmi.gameProp());                                   // DM 148
+            boolean game = GameState.running(hdmi.gameProp());                                   // DM 148
             String where = where(hdmi, pro);
             if (where == null) return "kept: no HDMI input on screen";
             int x = e.look(game, where, PictureSequences.frame3d(pic));

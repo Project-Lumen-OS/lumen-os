@@ -3,6 +3,7 @@ package org.lumen.x50.projector;
 
 import org.lumen.projector.game.GameHdr;
 import org.lumen.projector.game.GamePicture;
+import org.lumen.projector.game.GameState;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -191,8 +192,7 @@ public final class GameSequences {
             if (o >= HdmiHal.GAME_OPTION_BASIC && o <= HdmiHal.GAME_OPTION_MAX) r.option = o;
         } catch (Throwable t) { /* no option */ }
         try {
-            int[] p = h.gameProp();
-            r.running = p != null && p.length >= 1 && p[0] == 0;
+            r.running = GameState.running(h.gameProp());
         } catch (Throwable t) { /* not running */ }
         try {
             int[] v = h.videoInfo();
@@ -523,8 +523,7 @@ public final class GameSequences {
      */
     public String styleAgain(GameHal h, int port) {
         try {
-            int[] p = h.gameProp();
-            if (p == null || p.length < 1 || p[0] != 0) return "game mode off, no style sent";
+            if (!GameState.running(h.gameProp())) return "game mode off, no style sent";
             needSource(h, port);
             noteRead(PIC, h.gamePicture(port));
         } catch (Throwable t) {
@@ -549,8 +548,7 @@ public final class GameSequences {
      */
     public String reassert(GameHal h, int port) {
         try {
-            int[] p = h.gameProp();
-            if (p == null || p.length < 1 || p[0] != 0) return "game mode off, nothing sent";
+            if (!GameState.running(h.gameProp())) return "game mode off, nothing sent";
             needSource(h, port);
         } catch (Throwable t) {
             return "nothing sent: " + t.getMessage();

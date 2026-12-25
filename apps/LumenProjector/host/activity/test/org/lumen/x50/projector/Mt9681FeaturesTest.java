@@ -1834,8 +1834,6 @@ public final class Mt9681FeaturesTest {
         x = r.set(FeatureId.PICTURE_MEMC, "low");
         ok("sport, no game: memc sent, the rule read 148 first, then 34", x.kind == ResultKind.DONE && pic.log.contains("setMemcLevel(0,1)")
                 && r.hdmi.log.indexOf("148") == 0 && r.hal.log.indexOf("getPictureMode(0)") == 0);
-        ok("the 148 game state as stock tests it", HdmiSequences.gameOn(new int[] {0, 1, 2}) && !HdmiSequences.gameOn(new int[] {1, 0, 2})
-                && !HdmiSequences.gameOn(null) && !HdmiSequences.gameOn(new int[0]));
         ok("the family trees are one image_mode_setting page with the professional texts",
                 PictureSettingsRule.NOTE_AI.equals(PictureSettingsRule.why(X50ProPictureRows.PICTURE_PAGES, FeatureId.PQ_BRIGHTNESS, false, 10, 0))
                 && PictureSettingsRule.NOTE_PERFORMANCE.equals(PictureSettingsRule.why(X50ProPictureRows.PICTURE_PAGES, FeatureId.PICTURE_MEMC, false, 5, 0)));

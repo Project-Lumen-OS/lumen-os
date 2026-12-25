@@ -28,8 +28,6 @@ public final class GameHdr {
     public static final int OFF = 0, MAPPING = 1, HGIG = 2;
     /** getHdrType of an HDR10 signal, the only one the HDR item takes (stock MutexManager hdr_settings_mutex). */
     public static final int HDR10 = 1;
-    /** getGameModeProp state of a running game mode. */
-    public static final int GAME_ON = 0;
 
     /** Where the pick lives (the app's own preferences on the device). */
     public interface Store {
@@ -40,7 +38,7 @@ public final class GameHdr {
 
     /** The family's stock calls, on its HAL thread. */
     public interface Vendor {
-        /** getGameModeProp {state, type, option} (IGmpf2 55, MT9681 / HB DisplayManager 148). */
+        /** getGameModeProp, decoded by {@link GameState} (IGmpf2 55, MT9681 / HB DisplayManager 148). */
         int[] prop() throws Exception;
 
         /** getHdrType (Z9X 620, HB / MT9681 TV 78). */
@@ -67,11 +65,6 @@ public final class GameHdr {
         return mode >= OFF && mode <= HGIG;
     }
 
-    /** True when {@code prop} (getGameModeProp) reads a running game mode. */
-    public static boolean running(int[] prop) {
-        return prop != null && prop.length > 0 && prop[0] == GAME_ON;
-    }
-
     /**
      * The user's own pick, read back after the write: kept when game mode runs and the signal is HDR10. True when it
      * is the kept value now (saved only when it changed).
@@ -92,7 +85,7 @@ public final class GameHdr {
     public static String apply(Vendor v, Store s) throws Exception {
         int want = s.load();
         if (!valid(want)) return "kept: no HDR pick in game yet";
-        if (!running(v.prop())) return "kept: game mode off";
+        if (!GameState.running(v.prop())) return "kept: game mode off";
         int type = v.hdrType();
         if (type != HDR10) return "kept: HDR type " + type + ", not HDR10";
         if (!v.offers(want)) return "kept: " + name(want) + " is not on this model";

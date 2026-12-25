@@ -81,18 +81,8 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> {
         return wire.i32RetBool(key(SET_GAME_MODE_STATE), on ? GAME_MODE_ON : GAME_MODE_OFF);
     }
 
-    /** getGameModeProp() -> {state, type, gameModeOpt}; callers decode it with {@link #gameModeOf}. */
+    /** getGameModeProp() -> {state, type, gameModeOpt}; game/GameState of the app decodes it. */
     public int[] getGameModeProp() throws RemoteException { return wire.boolStruct(key(GET_GAME_MODE_PROP), GAME_PROP_FIELDS); }
-
-    /**
-     * Game mode of a getGameModeProp reply {state, type, opt}: 2 auto (type 1), 1 on (state 0), 0 off (state 1); -1
-     * when it does not fit (null, opt != the getGameModeOption read just before, state or type not 0 / 1). No HAL call.
-     */
-    public static int gameModeOf(int[] p, int opt647) {
-        if (p == null || p.length < 3 || p[2] != opt647 || (p[0] != 0 && p[0] != 1) || (p[1] != 0 && p[1] != 1)) return -1;
-        if (p[1] == 1) return 2;
-        return p[0] == 0 ? 1 : 0;
-    }
 
     public boolean getAllmAutoSwitch() throws RemoteException { return wire.retBool(key(GET_ALLM_ENABLE_STATE)); }
     // ------------------------------------------------------------------ signal panel reads (lumen-signal)

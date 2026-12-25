@@ -79,8 +79,8 @@ public final class GmpfGameType {
         return new GameTypeAuto.Vendor() {
             @Override public int type() throws Exception {
                 GameModeOption o = g.getGameModeOption();                                               // 647
-                int m = Gmpf2Client.gameModeOf(g2.getGameModeProp(), o == null ? -1 : o.wire);           // 55
-                return m < 0 ? GameTypeAuto.UNKNOWN : m == 2 ? GameTypeAuto.AUTO : GameTypeAuto.MANUAL;
+                GameState now = GameState.of(g2.getGameModeProp(), o == null ? -1 : o.wire);             // 55
+                return now == null ? GameTypeAuto.UNKNOWN : now.auto ? GameTypeAuto.AUTO : GameTypeAuto.MANUAL;
             }
             @Override public boolean refused() throws Exception {                   // the row: Dolby Vision, then 3D
                 return g.getHdrType() == GmpfClient.HDR_DOLBY_VISION || g.getCurrent3DFormat() != 1 || g.is3DTo2DEnabled();

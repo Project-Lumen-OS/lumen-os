@@ -17,7 +17,7 @@ import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.audio.AudioOutputChoice;
-import org.lumen.projector.game.GameMode;
+import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Values;
@@ -180,7 +180,7 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
         r.edid = sn.edid;
         r.earc = sn.earc;
         r.gmpf2 = sn.gmpf2 && Hal.hasGmpf2();
-        r.gameMode = sn.gameProp == null ? -1 : GameMode.modeOf(sn.gameProp);
+        r.gameMode = GameState.mode(GameState.of(sn.gameProp));
         r.eqOk = sn.eqOk;
         try {
             r.outputKind = AudioOutputChoice.kind(app).name();

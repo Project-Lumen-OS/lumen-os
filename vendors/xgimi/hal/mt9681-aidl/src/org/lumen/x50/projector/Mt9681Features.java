@@ -10,6 +10,7 @@ import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.game.GamePicture;
+import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.Placement;
 
 import java.util.ArrayList;
@@ -610,7 +611,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         // the family's picture settings rows sit on one page (the stock picture page rule, as the menu's lock uses)
         if (!GamePicture.ownKept() || !PictureSettingsRule.onPage(PictureSettingsRule.ONE_PAGE, feature)) return;
         try {
-            if (!HdmiSequences.gameOn(hdmi.gameProp())) return;                            // DM 148
+            if (!GameState.running(hdmi.gameProp())) return;                            // DM 148
             GamePicture.edited(hdmi.currentInputSource(), pro == null ? -1 : pro.hdrType(), false);   // TV 4, TV 78
         } catch (Exception e) {
             // nothing kept: the style may go out again over this value

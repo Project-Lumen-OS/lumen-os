@@ -4,6 +4,7 @@ package org.lumen.x50.projector;
 import org.lumen.hal.HashRule;
 import org.lumen.hal.GmpfModel;
 import org.lumen.hal.GmpfFirmware;
+import org.lumen.projector.game.GameState;
 import android.os.SystemProperties;
 import android.os.Handler;
 import android.os.Looper;
@@ -167,8 +168,8 @@ public final class X50SignalReader implements SignalReader {
                         }
                         break;
                     case GAME: {
-                        int[] p = g.gameProp();
-                        if (p != null && p.length >= 1) v.game = p[0] == 0;
+                        GameState game = GameState.of(g.gameProp());
+                        if (game != null) v.game = game.running;
                         break;
                     }
                     default: break;
