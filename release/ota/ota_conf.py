@@ -22,7 +22,7 @@ appears at most once, unknown keys are an error; a list is space-separated. Keys
   ab_ota_partitions  the static partitions update_engine copies from the running slot (ro.product.ab_ota_partitions
                      of the image, comma-separated there): exactly the XGIMI set of the device's models in
                      vendors/xgimi/modules/lumen-fwcopy (fwset.py), never vbmeta, never a dynamic partition, no mboot on the HB
-  scanner            optional, and no model has one today: the check of a finished public image, run as: python3 -B SCANNER
+  scanner            optional: the check of a finished public image, release/ota/check_finished.py, run as: python3 -B SCANNER
                      --model CODENAME IMAGE --dump DUMP_EROFS (exit 0 = it may go out). Without one no package is made
   stage_channel      optional: a channel that may also list the packages of another channel of this device
                      (staged rollout: test units first; the device itself only checks its own channel)
@@ -469,7 +469,7 @@ def check_image(dev, img, dump=None, scan=True):
         raise OtaError("%s: size is not a multiple of 4096" % img)
     dump = dump or tool("dump.erofs")
     if scan and not c.get("scanner"):
-        raise OtaError("%s: nothing checks a finished public image yet, so no update is made of it (tools/release/README.md)"
+        raise OtaError("%s: its ota table names no check of a finished image (scanner), so no update is made of it (tools/release/README.md)"
                        % os.path.basename(img))
     if scan:
         print("+ %s %s (the device's public-image check)" % (c["scanner"], os.path.basename(img)), flush=True)

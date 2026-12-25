@@ -103,7 +103,9 @@ mktree() {  # dir [ota.conf sed expression] [registry: s10 (OTA switched on, def
   fi
   if [ -n "$sedx" ]; then desc_text "$G/devices/$DEV/ota.conf" | sed -e "$sedx" > "$R/devices/$DEV/ota.conf"
   else desc_text "$G/devices/$DEV/ota.conf" > "$R/devices/$DEV/ota.conf"; fi
-  echo "scanner=scanner.py" >> "$R/devices/$DEV/ota.conf"
+  # its own check in the place of the one of the tree, which wants a whole image with its receipt
+  grep -v '^scanner=' "$R/devices/$DEV/ota.conf" > "$R/ota.conf.new"; echo "scanner=scanner.py" >> "$R/ota.conf.new"
+  mv "$R/ota.conf.new" "$R/devices/$DEV/ota.conf"
   cat > "$R/scanner.py" << 'EOF'
 import subprocess, sys
 a = sys.argv

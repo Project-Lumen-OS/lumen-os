@@ -107,6 +107,7 @@ ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice 
 # the updater copies it itself as the last step before the switch (vendors/xgimi/modules/lumen-fwcopy FwModel.lastCopy),
 # the image names it in ro.lumen.ota.last_copy
 last_copy = 'xgimiconfig'
+scanner = 'release/ota/check_finished.py'
 stage_channel = 'titannoir-test'
 
 [cast]

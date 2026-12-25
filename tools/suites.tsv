@@ -321,6 +321,7 @@ projector-host-activity-wbtable	test	-	apps/LumenProjector/host/activity/test/wb
 release-changes	test	-	tools/release/test/changes_test.py
 release-channel-guard	test	-	tools/release/test/channel_guard_test.py
 release-delta	test	-	tools/release/test/delta_test.py
+release-finished	test	-	release/ota/test/check_finished_test.py
 release-model	test	-	tools/release/test/model_test.py
 release-model-mutate	mutants	-	tools/release/test/model_mutate.sh
 release-naming	test	-	tools/release/test/naming_test.py
