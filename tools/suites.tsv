@@ -81,7 +81,6 @@ lineage-patches-wifi	test	network,program:curl,program:patch	lineage/patches/wif
 live-installer	simulation	room:2	apps/live-installer/test/run.sh
 live-installer-lock-mutate	mutants	-	apps/live-installer/test/lock_mutate.py
 lumen-about	test	headers,sdk	apps/core/lumen-about/test/run.sh
-lumen-download	test	-	apps/core/lumen-download/test/run.sh
 lumen-download-bench	hand	-	apps/core/lumen-download/test/bench/run.sh
 lumen-gamemenu	test	-	apps/core/lumen-gamemenu/test/run.sh
 lumen-gamemenu-gm3d	test	-	apps/core/lumen-gamemenu/test/gm3d/run.sh

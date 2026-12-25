@@ -6,7 +6,7 @@
 #      service);
 #   2. per updater recipe (Z9X, HB, Play 6), assembled: the statistics adapter (StatsTest), the facts of the two
 #      install ways (KindTest), the model table of README.md (TargetFactsTest), the service wiring (one UpdateService, the install drop of each InstallWay);
-#   3. PackageDownload over the shared download (test/download.sh; the download itself: apps/core/lumen-download/test/run.sh);
+#   3. PackageDownload over the shared download (test/download.sh; the download itself: ./gradlew :lumen-download:check);
 #   4. always the newest build (NewestTest: a fake GitHub over HTTPS on loopback) and the wiring of every path into Newest;
 #   5. deltas only for their exact source build, the full package after any delta failure (DeltaTest).
 # Host only, no device, no network (the download test talks to its own server on loopback). Writes only a temp dir. The model checks stay with the

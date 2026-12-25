@@ -1,21 +1,20 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.updater;
 
-import org.lumen.download.DownloadTest;
-import org.lumen.download.DownloadTest.Server;
 import org.lumen.download.HttpError;
 import org.lumen.download.ParallelDownload;
+import org.lumen.download.ReleaseServer;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 
-import static org.lumen.download.DownloadTest.FAST;
-import static org.lumen.download.DownloadTest.dl;
-import static org.lumen.download.DownloadTest.fresh;
-import static org.lumen.download.DownloadTest.random;
-import static org.lumen.download.DownloadTest.same;
-import static org.lumen.download.DownloadTest.sha;
+import static org.lumen.download.ReleaseServer.FAST;
+import static org.lumen.download.ReleaseServer.dl;
+import static org.lumen.download.ReleaseServer.fresh;
+import static org.lumen.download.ReleaseServer.random;
+import static org.lumen.download.ReleaseServer.same;
+import static org.lumen.download.ReleaseServer.sha;
 
 /**
  * Host check of the updater's PackageDownload (network wait, retries, the whole-file sha256 with one more pass, 404
@@ -35,11 +34,11 @@ public final class PackageDownloadTest {
 
     static final class Host implements PackageDownload.Host {
         final String want;
-        final Server s;
+        final ReleaseServer s;
         final byte[] good;
         int offline, verifies, offlineChecks;
 
-        Host(String want, Server s, byte[] good) {
+        Host(String want, ReleaseServer s, byte[] good) {
             this.want = want;
             this.s = s;
             this.good = good;
@@ -77,7 +76,7 @@ public final class PackageDownloadTest {
     static void hashRetry() throws Exception {
         byte[] good = random(2 << 20, 10), bad = good.clone();
         bad[12345] ^= 1;
-        Server s = new Server(bad);
+        ReleaseServer s = new ReleaseServer(bad);
         Host h = new Host(sha(good), s, good);
         h.offlineChecks = 2;
         File f = fresh(dir, "hash.zip");
@@ -86,7 +85,7 @@ public final class PackageDownloadTest {
         ok("sha mismatch: checked twice (" + h.verifies + ")", h.verifies == 2);
         ok("offline: waited for the network (" + h.offline + ")", h.offline == 2);
 
-        Server always = new Server(bad);
+        ReleaseServer always = new ReleaseServer(bad);
         Host h2 = new Host(sha(good), always, null);
         File g = fresh(dir, "hash2.zip");
         boolean broken = false;

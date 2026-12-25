@@ -65,10 +65,11 @@ after a growing pause while the others go on; a round fails only when no data ca
 
 ## Tests
 
-- `test/run.sh`: the module compiles with the JDK alone, then `DownloadTest` against a local GitHub-like server
+- `./gradlew :lumen-download:check`: DownloadTest against a server that behaves as the releases of GitHub do
   (redirect to a link that expires, Range with ETag and If-Range, a throttle per connection, one crawling connection
-  at the end, cut connections, a server without Range, a file that changes on the server, a legacy prefix, 404). Its `Server` and helpers are public
-  for the apps' own download tests (the updater's `PackageDownloadTest`).
+  at the end, cut connections, a server without Range, a file that changes on the server, a file of an older app, 404).
+  The module compiles with the JDK alone. `test/support` has that server (`ReleaseServer`) and the one that redirects
+  (`RedirectMock`) for the tests of the apps.
 - `test/bench/run.sh URL SIZE SHA256`: one connection, then the parallel download of a
   real release asset through `throttle_proxy.py` (RATE bytes/s per connection, default 1.1 MB/s). At
   1.1 MB/s per connection: one connection 1.15 MB/s, the parallel download 8.1 MB/s on average over a whole beta OTA,

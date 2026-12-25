@@ -205,7 +205,7 @@ Host test `test/org/lumen/updater/DeltaTest.java`.
   statistics adapter on every assembled updater, the service wiring, no model name in the code.
 - `test/download.sh`: PackageDownload over the shared download against the GitHub-like server of
   apps/core/lumen-download's test (the network wait, a corrupt first pass for the sha256 retry, 404 ends it, a
-  complete file is checked without network). The download itself: `sh apps/core/lumen-download/test/run.sh`.
+  complete file is checked without network). The download itself: `./gradlew :lumen-download:check`.
 - `test/run.sh` also pins the model table above per recipe (TargetFactsTest) and the two install ways (KindTest).
 - Model data (the one updater app apps/updater, its target specs): `./gradlew :updater:check`, one JUnit class for the
   three targets.

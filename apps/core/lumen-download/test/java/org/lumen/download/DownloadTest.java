@@ -1,258 +1,44 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.download;
 
-import com.sun.net.httpserver.HttpExchange;
+import static com.google.common.truth.Truth.assertWithMessage;
+import static org.lumen.download.ReleaseServer.FAST;
+import static org.lumen.download.ReleaseServer.ONE;
+import static org.lumen.download.ReleaseServer.dl;
+import static org.lumen.download.ReleaseServer.opener;
+import static org.lumen.download.ReleaseServer.random;
+import static org.lumen.download.ReleaseServer.same;
+import static org.lumen.download.ReleaseServer.sha;
+
 import com.sun.net.httpserver.HttpServer;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.InetSocketAddress;
 import java.net.URL;
 import java.nio.file.Files;
-import java.security.MessageDigest;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
-import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * Host check of the parallel download (Segments, ConnectionScaler, Rate, ParallelDownload) against a local server that behaves like GitHub releases: a stable URL that redirects to a signed CDN link, links that
- * expire (403), Range with ETag and If-Range, a throttle per connection, cut connections, a server ignoring Range.
- */
-public final class DownloadTest {
-    private static int fails, runs;
-    private static File dir;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.io.TempDir;
+
+/** The parallel download: its plan of ranges, its count of connections, its speed, and all of it against a server that behaves as the releases of GitHub do. */
+@Timeout(240)
+final class DownloadTest {
+    @TempDir File dir;
 
     private static void ok(String what, boolean cond) {
-        runs++;
-        if (!cond) {
-            fails++;
-            System.out.println("FAIL " + what);
-        }
+        assertWithMessage(what).that(cond).isTrue();
     }
 
-    /** GitHub releases in small: /stable/f redirects to /cdn/GEN/f, an older GEN answers 403. */
-    public static final class Server {
-        final HttpServer http;
-        public volatile byte[] data;
-        volatile String etag = "\"v1\"";
-        public volatile boolean ignoreRange, gone;
-        volatile long perConnBps;
-        /**
-         * The slowRange-th range request is sent at slowBps, as one crawling connection of a projector: 1 KB pieces at a
-         * steady pace (no catching up after a busy moment of the host). At slowCap bytes the server closes it.
-         */
-        volatile int slowRange;
-        volatile long slowBps, slowCap;
-        /** What the slow answer sent of its length, once it ended (-1 before). */
-        volatile long slowSent = -1, slowLen;
-        /**
-         * While above 0, every answer keeps back its last holdEnd bytes (read again every 10 ms): a download that cannot
-         * finish, so a stop by the progress callback never comes after the last byte, however late its tick is.
-         */
-        volatile int holdEnd;
-        /**
-         * While fewer than trickleUntil answers were open at once (maxActive), the second half of every range answer
-         * crawls (1 KB per 10 ms, at most 512 KB each, then full speed again): the download's speed windows always see
-         * data, however late a busy host runs them, and no range ends before the connection count could grow.
-         */
-        volatile int trickleUntil;
-        /** An answer whose file changed under it (swapAt) ends there: the CDN serves the new file only. */
-        volatile boolean dropStale;
-        final AtomicInteger ranges = new AtomicInteger();
-        volatile int cutAfter;
-        volatile long expireAt = -1, swapAt = -1;
-        volatile byte[] swapData;
-        final AtomicInteger cuts = new AtomicInteger(), gen = new AtomicInteger(), wholeFirst = new AtomicInteger();
-        final AtomicLong served = new AtomicLong();
-        final AtomicInteger active = new AtomicInteger(), maxActive = new AtomicInteger();
-        public final AtomicInteger stableHits = new AtomicInteger(), refused = new AtomicInteger(), fullBodies = new AtomicInteger();
-        final List<Long> rangeStarts = Collections.synchronizedList(new ArrayList<>());
+    private File fresh(String name) { return ReleaseServer.fresh(dir, name); }
 
-        public Server(byte[] data) throws IOException {
-            this.data = data;
-            http = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 64);
-            http.setExecutor(Executors.newCachedThreadPool());
-            http.createContext("/stable/", this::stable);
-            http.createContext("/cdn/", this::cdn);
-            http.start();
-        }
-
-        public String url() { return "http://127.0.0.1:" + http.getAddress().getPort() + "/stable/f.zip"; }
-
-        public void stop() { http.stop(0); }
-
-        /** Ends the hold and waits until every answer has ended, also those of a stopped client (their bytes counted). */
-        void quiet() throws InterruptedException {
-            holdEnd = 0;
-            while (active.get() > 0) Thread.sleep(10);
-        }
-
-        private void stable(HttpExchange x) throws IOException {
-            stableHits.incrementAndGet();
-            if (gone) {
-                x.sendResponseHeaders(404, -1);
-            } else {
-                x.getResponseHeaders().add("Location", "/cdn/" + gen.get() + "/f.zip");
-                x.sendResponseHeaders(302, -1);
-            }
-            x.close();
-        }
-
-        private void cdn(HttpExchange x) throws IOException {
-            int g = Integer.parseInt(x.getRequestURI().getPath().split("/")[2]);
-            if (g != gen.get()) {
-                refused.incrementAndGet();
-                x.sendResponseHeaders(403, -1);
-                x.close();
-                return;
-            }
-            byte[] d = data;
-            String range = x.getRequestHeaders().getFirst("Range");
-            String ifRange = x.getRequestHeaders().getFirst("If-Range");
-            long a = 0, b = d.length - 1, bps = perConnBps;
-            boolean slow = false;
-            // RFC 9110: a weak validator in If-Range never matches; wholeFirst = a client that lost Range on the redirect
-            boolean partial = range != null && !ignoreRange && wholeFirst.getAndDecrement() <= 0
-                    && (ifRange == null || ifRange.equals(etag) && !ifRange.startsWith("W/"));
-            if (partial) {
-                String[] r = range.substring("bytes=".length()).split("-", -1);
-                a = Long.parseLong(r[0]);
-                if (!r[1].isEmpty()) b = Math.min(b, Long.parseLong(r[1]));
-                if (!"bytes=0-0".equals(range)) {
-                    rangeStarts.add(a);
-                    if (ranges.incrementAndGet() == slowRange) {
-                        bps = slowBps;
-                        slow = true;
-                    }
-                }
-                x.getResponseHeaders().add("Content-Range", "bytes " + a + "-" + b + "/" + d.length);
-            } else {
-                fullBodies.incrementAndGet();
-            }
-            x.getResponseHeaders().add("ETag", etag);
-            x.getResponseHeaders().add("Accept-Ranges", "bytes");
-            long len = b - a + 1;
-            int now = active.incrementAndGet();
-            maxActive.accumulateAndGet(now, Math::max);
-            boolean cut = cuts.getAndDecrement() > 0;
-            long sent = 0;
-            try (OutputStream o = x.getResponseBody()) {
-                // a cut answer is chunked: closing it early ends the body at once, as a dropped connection would
-                x.sendResponseHeaders(partial ? 206 : 200, cut ? 0 : len);
-                long t0 = System.nanoTime(), paced = 0, trickled = 0;
-                while (sent < len) {
-                    boolean trickle = partial && len > 1 && sent >= len / 2 && trickled < (512 << 10)
-                            && maxActive.get() < trickleUntil;
-                    int n = (int) Math.min(slow || trickle ? 1024 : 16384, len - sent);
-                    if (cut && sent + n > cutAfter) break;
-                    if (dropStale && data != d) break;
-                    if (slow && slowCap > 0 && sent + n > slowCap) break;
-                    n = held(len, sent, n);
-                    o.write(d, (int) (a + sent), n);
-                    sent += n;
-                    long total = served.addAndGet(n);
-                    if (expireAt >= 0 && total >= expireAt) {
-                        expireAt = -1;
-                        gen.incrementAndGet();
-                    }
-                    if (swapAt >= 0 && total >= swapAt) {
-                        swapAt = -1;
-                        data = swapData;
-                        etag = "\"v2\"";
-                    }
-                    if (slow) {
-                        Thread.sleep(n * 1000L / bps);
-                    } else if (trickle) {
-                        trickled += n;
-                        Thread.sleep(10);
-                        t0 = System.nanoTime();     // the throttle goes on from here, no burst to catch up
-                        paced = sent;
-                    } else if (bps > 0) {
-                        long due = t0 + (sent - paced) * 1_000_000_000L / bps;
-                        long wait = due - System.nanoTime();
-                        if (wait > 0) Thread.sleep(wait / 1_000_000L, (int) (wait % 1_000_000L));
-                    }
-                }
-            } catch (IOException | InterruptedException e) {
-                // the client hung up (a cut range, a probe, a stop)
-            } finally {
-                if (slow) {
-                    slowLen = len;
-                    slowSent = sent;
-                }
-                active.decrementAndGet();
-                x.close();
-            }
-        }
-
-        /** Bytes of the next piece an answer of len bytes may send at sent: up to the hold line, or wait there. */
-        private int held(long len, long sent, int n) throws InterruptedException {
-            while (true) {
-                long hold = holdEnd;
-                if (hold <= 0 || sent + n <= len - hold) return n;
-                if (sent < len - hold) return (int) (len - hold - sent);
-                Thread.sleep(10);
-            }
-        }
-    }
-
-    public static ParallelDownload.Opener opener() {
-        return new ParallelDownload.Opener() {
-            @Override
-            public HttpURLConnection open(String url) throws IOException {
-                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-                c.setInstanceFollowRedirects(true);
-                c.setConnectTimeout(2000);
-                c.setReadTimeout(2000);           // below the 5 s stall of the test tuning, as 30 s is below 60 s
-                c.setUseCaches(false);
-                return c;
-            }
-
-            @Override
-            public boolean allowed(URL u) { return "127.0.0.1".equals(u.getHost()); }
-        };
-    }
-
-    public static final ParallelDownload.Tuning FAST = new ParallelDownload.Tuning(4, 8, 64 << 10, 300, 200, 5000);
-    static final ParallelDownload.Tuning ONE = new ParallelDownload.Tuning(1, 1, 64 << 10, 300, 200, 5000);
-
-    public static ParallelDownload dl(ParallelDownload.Tuning t) {
-        return new ParallelDownload(opener(), r -> new Thread(r, "dl-test"), t, m -> { });
-    }
-
-    public static byte[] random(int n, long seed) {
-        byte[] b = new byte[n];
-        new Random(seed).nextBytes(b);
-        return b;
-    }
-
-    public static String sha(byte[] b) throws Exception {
-        StringBuilder h = new StringBuilder();
-        for (byte x : MessageDigest.getInstance("SHA-256").digest(b)) h.append(String.format("%02x", x & 0xff));
-        return h.toString();
-    }
-
-    public static File fresh(File dir, String name) {
-        File f = new File(dir, name);
-        ParallelDownload.discard(f);
-        return f;
-    }
-
-    static File fresh(String name) { return fresh(dir, name); }
-
-    public static boolean same(File f, byte[] want) throws IOException {
-        return f.isFile() && Arrays.equals(Files.readAllBytes(f.toPath()), want);
-    }
-
-    // ------------------------------------------------------------------ planner, scaler, rate
-    static void planner() {
+    @Test void thePlanOfRanges() {
         Segments s = Segments.plan(10L << 20, 4, 2L << 20);
         List<long[]> m = s.missing();
         ok("plan: 4 ranges", m.size() == 4);
@@ -288,7 +74,7 @@ public final class DownloadTest {
     }
 
     /** The last ranges, too small to halve: a connection at least twice as fast takes over a slow one's rest. */
-    static void tailPlanner() {
+    @Test void aSlowRestGoesToAFasterConnection() {
         Segments s = Segments.plan(300, 2, 100);
         Segments.Seg a = s.claim(0, 0), b = s.claim(0, 0);
         s.commit(a, s.reserve(a, 150));
@@ -328,7 +114,7 @@ public final class DownloadTest {
         ok("tail: a stalled connection keeps only the bytes in flight", w != null && w.pos == 180 && n.end == 180);
     }
 
-    static void scaler() {
+    @Test void connectionsAreAddedWhileTheTotalGrows() {
         ConnectionScaler s = new ConnectionScaler(4, 8, 1.10);
         ok("scaler starts at 4", s.target() == 4);
         ok("scaler: the first window is a warm-up", s.onWindow(1.0, true) == 4);
@@ -349,7 +135,7 @@ public final class DownloadTest {
         ok("scaler start above max", new ConnectionScaler(9, 8, 1.1).target() == 8);
     }
 
-    static void rate() {
+    @Test void theSpeed() {
         Rate r = new Rate(10000);
         ok("rate: nothing at first", r.add(0, 0) == 0);
         ok("rate: nothing under a second", r.add(500, 500) == 0);
@@ -358,10 +144,9 @@ public final class DownloadTest {
         ok("rate: old samples drop out", r.add(21000, 3000) == 2000);
     }
 
-    // ------------------------------------------------------------------ against the server
-    static void parallel() throws Exception {
+    @Test void severalConnectionsAtOnce() throws Exception {
         byte[] d = random(8 << 20, 1);
-        Server s = new Server(d);
+        ReleaseServer s = new ReleaseServer(d);
         s.perConnBps = 2L << 20;
         // the ranges crawl from their middle until a fifth connection is open: the counts below are the server's own
         // events, not a race of the 300 ms windows against the throttle (CI under IO load, a busy Mac: once 4)
@@ -376,7 +161,7 @@ public final class DownloadTest {
         ok("parallel: at least 4 connections at once (" + s.maxActive.get() + ")", s.maxActive.get() >= 4);
         ok("parallel: adds connections while the total grows (" + s.maxActive.get() + ")", s.maxActive.get() >= 5);
         ok("parallel: served once (" + s.served.get() + ")", s.served.get() <= d.length + (1 << 20));
-        Server one = new Server(d);
+        ReleaseServer one = new ReleaseServer(d);
         one.perConnBps = 2L << 20;
         File g = fresh("one.zip");
         t0 = System.nanoTime();
@@ -390,9 +175,9 @@ public final class DownloadTest {
         one.stop();
     }
 
-    static void resume() throws Exception {
+    @Test void aStoppedDownloadGoesOn() throws Exception {
         byte[] d = random(6 << 20, 2);
-        Server s = new Server(d);
+        ReleaseServer s = new ReleaseServer(d);
         s.perConnBps = 512 << 10;
         File f = fresh("res.zip");
         boolean stopped = false;
@@ -429,9 +214,9 @@ public final class DownloadTest {
         s.stop();
     }
 
-    static void expiredLink() throws Exception {
+    @Test void anExpiredLinkIsAskedForAgain() throws Exception {
         byte[] d = random(4 << 20, 3);
-        Server s = new Server(d);
+        ReleaseServer s = new ReleaseServer(d);
         s.perConnBps = 1L << 20;
         s.expireAt = 512 << 10;         // the links expire while the first ranges run, then every range is cut
         s.cutAfter = 300 << 10;
@@ -444,9 +229,9 @@ public final class DownloadTest {
         s.stop();
     }
 
-    static void refusedAtStart() throws Exception {
+    @Test void aLinkThatExpiresBeforeTheFirstRange() throws Exception {
         byte[] d = random(2 << 20, 13);
-        Server s = new Server(d);
+        ReleaseServer s = new ReleaseServer(d);
         s.expireAt = 1;                 // the link expires right after the probe: every first range request gets 403
         File f = fresh("refused.zip");
         ParallelDownload.Tuning tight = new ParallelDownload.Tuning(4, 8, 64 << 10, 300, 200, 800);
@@ -459,9 +244,9 @@ public final class DownloadTest {
      * The switch "no contact" goes on after the size probe resolved the CDN link and before the download: not one range
      * request may reach the CDN (an opener like the updater's, whose own open() does not read the switch).
      */
-    static void switchAfterProbe() throws Exception {
+    @Test void noContactAfterTheProbe() throws Exception {
         byte[] d = random(2 << 20, 14);
-        Server s = new Server(d);
+        ReleaseServer s = new ReleaseServer(d);
         java.util.concurrent.atomic.AtomicBoolean off = new java.util.concurrent.atomic.AtomicBoolean();
         ParallelDownload.Opener plain = opener();
         ParallelDownload.Opener o = new ParallelDownload.Opener() {
@@ -483,9 +268,9 @@ public final class DownloadTest {
         s.stop();
     }
 
-    static void noRange() throws Exception {
+    @Test void aServerWithoutRanges() throws Exception {
         byte[] d = random(3 << 20, 4);
-        Server s = new Server(d);
+        ReleaseServer s = new ReleaseServer(d);
         s.ignoreRange = true;
         File f = fresh("norange.zip");
         dl(FAST).run(s.url(), f, d.length, sha(d), (b, t, sp) -> true);
@@ -495,9 +280,9 @@ public final class DownloadTest {
         s.stop();
     }
 
-    static void rangeLostOnRedirect() throws Exception {
+    @Test void aRangeLostOnTheRedirect() throws Exception {
         byte[] d = random(2 << 20, 11);
-        Server s = new Server(d);
+        ReleaseServer s = new ReleaseServer(d);
         s.wholeFirst.set(1);
         File f = fresh("redirect.zip");
         dl(FAST).run(s.url(), f, d.length, sha(d), (b, t, sp) -> true);
@@ -562,7 +347,7 @@ public final class DownloadTest {
         };
     }
 
-    static void redirectsByHand() throws Exception {
+    @Test void everyRedirectIsJudged() throws Exception {
         Hop a = new Hop(), b = new Hop();
         java.util.concurrent.atomic.AtomicBoolean off = new java.util.concurrent.atomic.AtomicBoolean();
         ParallelDownload.Opener o = byHand(off);
@@ -650,7 +435,7 @@ public final class DownloadTest {
     }
 
     /** a header given as `first` goes to the first address only; the switch going on stops the hop (the shared test double) */
-    static void redirectGate() throws Exception {
+    @Test void aCredentialStaysAtTheFirstAddress() throws Exception {
         java.util.concurrent.atomic.AtomicBoolean off = new java.util.concurrent.atomic.AtomicBoolean();
         ParallelDownload.Opener o = new ParallelDownload.Opener() {
             @Override public HttpURLConnection open(String url) throws IOException {
@@ -687,9 +472,9 @@ public final class DownloadTest {
         }
     }
 
-    static void weakEtag() throws Exception {
+    @Test void aWeakEtag() throws Exception {
         byte[] d = random(2 << 20, 12);
-        Server s = new Server(d);
+        ReleaseServer s = new ReleaseServer(d);
         s.etag = "W/\"v1\"";
         File f = fresh("weak.zip");
         dl(FAST).run(s.url(), f, d.length, sha(d), (b, t, sp) -> true);
@@ -699,9 +484,9 @@ public final class DownloadTest {
         s.stop();
     }
 
-    static void cutConnections() throws Exception {
+    @Test void cutConnectionsAreMadeAgain() throws Exception {
         byte[] d = random(4 << 20, 5);
-        Server s = new Server(d);
+        ReleaseServer s = new ReleaseServer(d);
         s.cutAfter = 100 << 10;
         s.cuts.set(6);
         File f = fresh("cut.zip");
@@ -710,9 +495,9 @@ public final class DownloadTest {
         s.stop();
     }
 
-    static void changedOnServer() throws Exception {
+    @Test void aFileThatChangesOnTheServer() throws Exception {
         byte[] d = random(4 << 20, 6), d2 = random(4 << 20, 7);
-        Server s = new Server(d);
+        ReleaseServer s = new ReleaseServer(d);
         s.perConnBps = 1L << 20;
         s.swapData = d2;
         s.swapAt = d.length / 3;
@@ -722,7 +507,7 @@ public final class DownloadTest {
         File f = fresh("swap.zip");
         dl(FAST).run(s.url(), f, d.length, sha(d2), (b, t, sp) -> true);
         ok("changed during the download: the new file, whole", same(f, d2));
-        Server t = new Server(d);
+        ReleaseServer t = new ReleaseServer(d);
         File g = fresh("swap2.zip");
         t.holdEnd = 64 << 10;           // stopped at a third, never with the whole old file
         try {
@@ -740,9 +525,9 @@ public final class DownloadTest {
         t.stop();
     }
 
-    static void legacyPrefix() throws Exception {
+    @Test void aFileOfAnOlderAppGoesOn() throws Exception {
         byte[] d = random(4 << 20, 8);
-        Server s = new Server(d);
+        ReleaseServer s = new ReleaseServer(d);
         File f = fresh("legacy.zip");
         Files.write(f.toPath(), Arrays.copyOf(d, 1 << 20));
         dl(FAST).run(s.url(), f, d.length, sha(d), (b, t, sp) -> true);
@@ -762,9 +547,9 @@ public final class DownloadTest {
      * under IO load took 10.4 s with the takeover working): the client hung up on the slow answer after a few KB. A slow
      * answer that reaches 256 KB (32 s of crawl) is closed by the server; the retry is fast, the case red.
      */
-    static void slowTail() throws Exception {
+    @Test void theEndDoesNotWaitForACrawlingConnection() throws Exception {
         byte[] d = random(4 << 20, 10);
-        Server s = new Server(d);
+        ReleaseServer s = new ReleaseServer(d);
         s.perConnBps = 2L << 20;
         s.slowRange = 2;
         s.slowBps = 8 << 10;
@@ -779,8 +564,8 @@ public final class DownloadTest {
         s.stop();
     }
 
-    static void gone() throws Exception {
-        Server s = new Server(random(1 << 20, 9));
+    @Test void aFileThatIsGone() throws Exception {
+        ReleaseServer s = new ReleaseServer(random(1 << 20, 9));
         s.gone = true;
         int code = 0;
         try {
@@ -792,45 +577,4 @@ public final class DownloadTest {
         s.stop();
     }
 
-    public static void main(String[] a) throws Exception {
-        Thread watchdog = new Thread(() -> {
-            try {
-                Thread.sleep(240_000);
-            } catch (InterruptedException e) {
-                return;
-            }
-            System.out.println("FAIL download tests hang (240 s)");
-            System.exit(2);
-        });
-        watchdog.setDaemon(true);
-        watchdog.start();
-        dir = Files.createTempDirectory("lumen_dl").toFile();
-        try {
-            planner();
-            tailPlanner();
-            scaler();
-            rate();
-            parallel();
-            resume();
-            expiredLink();
-            refusedAtStart();
-            switchAfterProbe();
-            noRange();
-            rangeLostOnRedirect();
-            redirectsByHand();
-            redirectGate();
-            weakEtag();
-            cutConnections();
-            changedOnServer();
-            legacyPrefix();
-            slowTail();
-            gone();
-        } catch (Throwable e) {     // the servers' threads would keep a failed run alive
-            e.printStackTrace(System.out);
-            System.out.println("FAIL " + e);
-            System.exit(1);
-        }
-        System.out.println("download passed=" + (runs - fails) + " failed=" + fails);
-        System.exit(fails == 0 ? 0 : 1);
-    }
 }

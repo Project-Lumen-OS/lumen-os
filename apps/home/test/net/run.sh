@@ -15,7 +15,7 @@ S=$HERE/src/org/lumen/home
 T=$HERE/test/net/org/lumen/home
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$S/photos/UrlHttp.java" "$S/photos/Http.java" "$S/img/ArtDownload.java" \
-  "$G"/apps/core/lumen-download/src/org/lumen/download/*.java "$G/apps/core/lumen-download/test/org/lumen/download/RedirectMock.java" \
+  "$G"/apps/core/lumen-download/src/org/lumen/download/*.java "$G/apps/core/lumen-download/test/support/org/lumen/download/RedirectMock.java" \
   "$G/apps/core/lumen-privacy/src/org/lumen/privacy/LumenServers.java" \
   "$T/photos/UrlHttpGateTest.java" "$T/img/ArtDownloadGateTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.home.photos.UrlHttpGateTest

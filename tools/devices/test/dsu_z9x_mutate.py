@@ -28,7 +28,7 @@ ICONS_SRC = "../core/lumen-icons/src/org/lumen/icons/"
 # the shared parallel download of the Google services package (apps/core/lumen-download), plain Java
 DOWNLOAD_SRC = "../core/lumen-download/src/org/lumen/download/"
 # the test double of the redirect cases (lumen-download's test dir has nothing else the app tests use)
-DOWNLOAD_TEST = "../core/lumen-download/test/org/lumen/download/"
+DOWNLOAD_TEST = "../core/lumen-download/test/support/org/lumen/download/"
 # the two plain-Java classes of apps/core/lumen-privacy the tests use, as apps/live-installer/test/run.sh compiles them
 PRIVACY_SRC = "../core/lumen-privacy/src/org/lumen/privacy/"
 PRIVACY_FILES = ("Choice.java", "LumenServers.java")
@@ -144,9 +144,9 @@ def copy_app(w):
                     os.path.join(w, "vendors", "xgimi", "modules", "lumen-fwcopy", "src"))
     shutil.copytree(os.path.join(ICONS, "src"), os.path.join(w, "apps", "core", "lumen-icons", "src"))
     shutil.copytree(os.path.join(GSI, "apps", "core", "lumen-download", "src"), os.path.join(w, "apps", "core", "lumen-download", "src"))
-    dt = os.path.join(w, "apps", "core", "lumen-download", "test", "org", "lumen", "download")
+    dt = os.path.join(w, "apps", "core", "lumen-download", "test", "support", "org", "lumen", "download")
     os.makedirs(dt)
-    shutil.copy(os.path.join(GSI, "apps", "core", "lumen-download", "test", "org", "lumen", "download", "RedirectMock.java"), dt)
+    shutil.copy(os.path.join(GSI, "apps", "core", "lumen-download", "test", "support", "org", "lumen", "download", "RedirectMock.java"), dt)
     shutil.copytree(os.path.join(GSI, "apps", "core", "lumen-privacy", "src"), os.path.join(w, "apps", "core", "lumen-privacy", "src"))
     return tree
 

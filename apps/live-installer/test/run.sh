@@ -49,7 +49,7 @@ echo "== javac (engine + the lumen-snapshot, lumen-fwcopy and lumen-download mod
 for f in "$APP"/src/org/lumen/dsuinstall/*.java "$GSI"/apps/core/lumen-snapshot/src/org/lumen/snapshot/*.java \
          "$GSI"/vendors/xgimi/modules/lumen-fwcopy/src/org/lumen/fwcopy/*.java \
          "$GSI"/apps/core/lumen-download/src/org/lumen/download/*.java \
-         "$GSI"/apps/core/lumen-download/test/org/lumen/download/RedirectMock.java \
+         "$GSI"/apps/core/lumen-download/test/support/org/lumen/download/RedirectMock.java \
          "$GSI"/apps/core/lumen-icons/src/org/lumen/icons/IconStatus.java \
          "$GSI"/apps/core/lumen-privacy/src/org/lumen/privacy/Choice.java \
          "$GSI"/apps/core/lumen-privacy/src/org/lumen/privacy/LumenServers.java "$HERE"/*.java; do
