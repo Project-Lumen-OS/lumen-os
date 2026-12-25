@@ -10,6 +10,7 @@ import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.view.KeyEvent;
 
 import java.time.Duration;
@@ -19,6 +20,7 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.battery.Battery;
@@ -44,6 +46,7 @@ import org.robolectric.shadows.AudioDeviceInfoBuilder;
 import org.robolectric.shadows.ShadowAudioManager;
 import org.robolectric.shadows.ShadowChoreographer;
 import org.robolectric.shadows.ShadowPowerManager;
+import org.robolectric.shadows.ShadowSystemProperties;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
@@ -272,5 +275,43 @@ public final class LampStandbyTest {
         List<String> calls = AndroidCalls.calls();
         assertThat(calls).containsExactly("100 focus back", "100 unmute", "100 let go p6:standby",
                 "100 broadcast STANDBY_CHANGED standby=false").inOrder();
+    }
+
+    // ------------------------------------------------------------------ the deep sleep, which only a test unit has
+    /** A boot that may sleep {@code n - 1} times. */
+    private static void sleepsLeft(int n) {
+        ShadowSystemProperties.override("persist.lumen.p6.str", "1");
+        ShadowSystemProperties.override("persist.xgimi.max_str_cnt", String.valueOf(n));
+        Object boot = ReflectionHelpers.getStaticField(SleepRule.class, "BOOT");
+        ReflectionHelpers.setField(boot, "mStrCount", 1);
+        ReflectionHelpers.setField(boot, "mMax", null);
+        SleepRule.woke();
+        ReflectionHelpers.setStaticField(Hal.class, "sGateOpen", true);
+    }
+
+    @Test public void theLightGoesOffBeforeTheDeepSleep() {
+        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
+        sleepsLeft(15);
+        AndroidCalls.calls();
+        AndroidCalls.began();
+        new Play6Sleep().sleep(app, "power key");
+        AppProcess.settle();
+        assertThat(AndroidCalls.calls()).containsExactly("0 light off: before STR", "0 sleep 4 1").inOrder();
+    }
+
+    @Test public void theLastDeepSleepOfABootIsAPowerOff() {
+        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
+        for (Runnable way : new Runnable[] {() -> new Play6Sleep().sleep(app, "power key"), () -> Play6Sleep.onScreenOff(app)}) {
+            start();
+            sleepsLeft(1);
+            AndroidCalls.calls();
+            way.run();
+            run(2_000);
+            String calls = String.join("\n", AndroidCalls.calls());
+            assertThat(calls).contains("shutdown userrequested");
+            assertThat(calls).doesNotContain("sleep 4");
+            assertThat(calls).doesNotContain("before STR");
+        }
+        sleepsLeft(15);
     }
 }

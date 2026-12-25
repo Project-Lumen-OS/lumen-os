@@ -2,6 +2,7 @@
 package org.lumen.projector;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
@@ -22,6 +23,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.projector.power.MotionHold;
 import org.lumen.projector.power.PowerPolicy;
+import org.lumen.projector.power.SleepRule;
 import org.lumen.projector.power.StandbyActivity;
 import org.lumen.projector.power.StandbyController;
 import org.lumen.projector.power.StandbyState;
@@ -95,6 +97,12 @@ public final class StandbyTraceTest {
         usb(false);
         display(true);
         shadowOf(app.getSystemService(AudioManager.class)).setIsMusicActive(true);
+        sleepsLeft(15);
+        try {
+            ReflectionHelpers.callStaticMethod(Class.forName("org.lumen.projector.power.VendorSleep"), "onWake");      // the sleep of another test
+        } catch (ClassNotFoundException e) {
+            throw new AssertionError(e);
+        }
         start();
     }
 
@@ -410,5 +418,80 @@ public final class StandbyTraceTest {
         soon();
         assertThat(marks().getBoolean("pw_dark_next_boot", true)).isFalse();
         assertThat(AndroidCalls.calls()).contains("20 sleep 4 0");
+    }
+
+    // ------------------------------------------------------------------ the limit of the stock
+    /** A boot that may sleep {@code n - 1} times. */
+    private static void sleepsLeft(int n) {
+        ShadowSystemProperties.override("persist.xgimi.max_str_cnt", String.valueOf(n));
+        Object boot = ReflectionHelpers.getStaticField(SleepRule.class, "BOOT");
+        ReflectionHelpers.setField(boot, "mStrCount", 1);
+        ReflectionHelpers.setField(boot, "mMax", null);
+        SleepRule.woke();
+    }
+
+    private void isAPowerOff() {
+        assertThat(told("shutdown")).containsExactly("shutdown userrequested");
+        assertThat(told("sleep ")).isEmpty();
+        assertThat(light().stream().filter(c -> c.contains("241("))).isEmpty();
+        run(60_000);
+        assertThat(told("sleep ")).isEmpty();
+    }
+
+    private final List<String> heard = new ArrayList<>();
+
+    /** The calls to Android that begin with {@code what}, without their times. */
+    private List<String> told(String what) {
+        heard.addAll(AndroidCalls.calls());
+        List<String> out = new ArrayList<>();
+        for (String c : heard) if (c.substring(c.indexOf(' ') + 1).startsWith(what)) out.add(c.substring(c.indexOf(' ') + 1));
+        return out;
+    }
+
+    @Test public void theLastSleepOfABootIsAPowerOff() {
+        sleepsLeft(1);
+        began();
+        enter("sleep timer");
+        soon();
+        isAPowerOff();
+    }
+
+    /** A soundbar or adb puts Android to sleep. */
+    @Test public void theLastSleepIsAPowerOffAlsoWhenLumenDidNotStartIt() {
+        sleepsLeft(1);
+        began();
+        screen(false);
+        run(1_000);
+        isAPowerOff();
+    }
+
+    @Test public void everySleepCountsOnceWhoeverStartsIt() {
+        sleepsLeft(3);
+        for (int n = 1; n < 3; n++) {
+            began();
+            enter("power key");
+            soon();
+            screen(false);
+            run(1_000);
+            assertWithMessage("sleep " + n).that(light().stream().filter(c -> c.contains("241(0, 0)")).count()).isEqualTo(1);
+            screen(true);
+            run(3_000);
+        }
+        began();
+        heard.clear();
+        screen(false);
+        run(1_000);
+        isAPowerOff();
+    }
+
+    /** A power off would leave Lumen OS Live for the system of the vendor. */
+    @Test public void lumenOsLiveSleeps() {
+        sleepsLeft(1);
+        ShadowSystemProperties.override("ro.gsid.image_running", "1");
+        began();
+        enter("sleep timer");
+        soon();
+        assertThat(told("sleep ")).containsExactly("sleep 4 0");
+        assertThat(told("shutdown")).isEmpty();
     }
 }
