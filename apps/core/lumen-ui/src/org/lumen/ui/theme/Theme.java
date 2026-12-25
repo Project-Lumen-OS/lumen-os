@@ -219,8 +219,6 @@ public final class Theme {
         @ThemeColor public static final int WHITE_ART_GAME_T_VALUE = 0xD9FFFFFF;
         @ThemeColor public static final int WHITE_ART_LIST_QPD_STYLE = 0x80FFFFFF;
         @ThemeColor public static final int WHITE_ART_LIST_RIGHT = 0x59FFFFFF;
-        @ThemeColor public static final int WHITE_ART_SHIFT_ARROW = 0xE6FFFFFF;
-        @ThemeColor public static final int WHITE_ART_SHIFT_ARROW_SPENT = 0x40FFFFFF;
         @ThemeColor public static final int WHITE_ART_SHIFT_AXIS = 0x59FFFFFF;
         @ThemeColor public static final int WHITE_ART_SHIFT_DIGITAL_FILL = 0x29FFFFFF;
         @ThemeColor public static final int WHITE_ART_SHIFT_DISC = 0x14FFFFFF;
@@ -366,10 +364,6 @@ public final class Theme {
         /** Variant of ART: GridArt. */
         @ThemeAlpha public static final float ART_SETUP = 0.85f;
         /** Variant of ART: ShiftRangeView. */
-        @ThemeAlpha public static final float ART_SHIFT_ARROW = 0.9f;
-        /** Variant of ART: ShiftRangeView. */
-        @ThemeAlpha public static final float ART_SHIFT_ARROW_SPENT = 0.25f;
-        /** Variant of ART: ShiftRangeView. */
         @ThemeAlpha public static final float ART_SHIFT_AXIS = 0.35f;
         /** Variant of ART: ShiftRangeView. */
         @ThemeAlpha public static final float ART_SHIFT_DIGITAL_FILL = 0.16f;
@@ -489,7 +483,7 @@ public final class Theme {
         @ThemeAlpha public static final float MUTED_SKY = 0.78f;
         /** Variant of MUTED: OrbView. */
         @ThemeAlpha public static final float MUTED_VOICE = 0.6f;
-        /** Variant of MUTED: LensActivity, LensMemoryActivity, MoveActivity +1. */
+        /** Variant of MUTED: LensMemoryActivity. */
         @ThemeAlpha public static final float MUTED_X50_HINT_A = 0.75f;
         /** Variant of MUTED: SubtitleMaskActivity. */
         @ThemeAlpha public static final float MUTED_X50_MASK = 0.78f;
@@ -903,11 +897,6 @@ public final class Theme {
          */
         public static final TextStyle LABEL_X50_ROW_CURRENT = new TextStyle(40, Weight.BOLD);
         /**
-         * Variant of LABEL: LensActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more
-         * away (open question) (40 px, bold 700)
-         */
-        public static final TextStyle LABEL_X50_TAB = new TextStyle(40, Weight.BOLD);
-        /**
          * Variant of TITLE: NoticeActivity (the system face (sans-serif-medium)); kept at today's size: its role is
          * 30 % or more away (open question) (40 px, medium 500)
          */
@@ -923,8 +912,8 @@ public final class Theme {
          */
         public static final TextStyle TITLE_LIVE_STEP = new TextStyle(44, Weight.MEDIUM, 1.18f, 0f);
         /**
-         * Variant of TITLE: RotatePanel, Play6ZoomShiftPanel +2 (the system face (EdgeGrid / panel text)); kept at
-         * today's size: its role is 30 % or more away (open question) (40 px, regular 400)
+         * Variant of TITLE: RotatePanel, SpeakerMode (the system face (EdgeGrid / panel text)); kept at today's size:
+         * its role is 30 % or more away (open question) (40 px, regular 400)
          */
         public static final TextStyle TITLE_PANEL = new TextStyle(40, Weight.REGULAR);
         /**
@@ -937,11 +926,6 @@ public final class Theme {
          * px, medium 500)
          */
         public static final TextStyle TITLE_WALL = new TextStyle(40, Weight.MEDIUM);
-        /**
-         * Variant of TITLE: MoveActivity, LensActivity (X50 1.x screens, in sp); kept at today's size: its role is 30
-         * % or more away (open question) (44 px, bold 700)
-         */
-        public static final TextStyle TITLE_X50 = new TextStyle(44, Weight.BOLD);
         /**
          * Variant of TITLE: LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or
          * more away (open question) (48 px, bold 700)
@@ -1133,7 +1117,7 @@ public final class Theme {
         @ThemeDimen public static final int CARD_UPDATER_CARD = 36;
         /** Variant of CARD: NoticeActivity. */
         @ThemeDimen public static final int CARD_UPDATER_CARD_A = 40;
-        /** Variant of CARD: LensActivity, LensMemoryActivity, MoveActivity +1. */
+        /** Variant of CARD: LensMemoryActivity. */
         @ThemeDimen public static final int CARD_X50 = 56;
         /** Variant of CHIP: FocusCard. */
         @ThemeDimen public static final int CHIP_FOCUS = 32;
@@ -1416,8 +1400,6 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_H_WALL_INTRO = 56;
         /** Variant of CARD_PAD_H: WallColorWindows. */
         @ThemeDimen public static final int CARD_PAD_H_WALL_RESULT = 18;
-        /** Variant of CARD_PAD_H: LensActivity, MoveActivity. */
-        @ThemeDimen public static final int CARD_PAD_H_X50 = 64;
         /** Variant of CARD_PAD_V: MirrorActivity. */
         @ThemeDimen public static final int CARD_PAD_V_AIRPLAY_ARTIST = 16;
         /** Variant of CARD_PAD_V: MirrorActivity. */
@@ -1462,8 +1444,6 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_V_WALL_SAVE_ASK = 48;
         /** Variant of CARD_PAD_V: LensMemoryActivity. */
         @ThemeDimen public static final int CARD_PAD_V_X50_ASK_NAME = 16;
-        /** Variant of CARD_PAD_V: LensActivity, MoveActivity. */
-        @ThemeDimen public static final int CARD_PAD_V_X50_CARD = 36;
         /** Variant of CARD_PAD_V: LensMemoryActivity. */
         @ThemeDimen public static final int CARD_PAD_V_X50_CARD_A = 40;
         /** Variant of CHIP_PAD_H: CastActivity. */
@@ -1480,8 +1460,6 @@ public final class Theme {
         @ThemeDimen public static final int CHIP_PAD_H_STORE_TAG = 12;
         /** Variant of CHIP_PAD_V: FocusCard. */
         @ThemeDimen public static final int CHIP_PAD_V_FOCUS = 32;
-        /** Variant of CHIP_PAD_V: LensActivity. */
-        @ThemeDimen public static final int CHIP_PAD_V_X50 = 16;
         /** Variant of EDGE: ListPanel. */
         @ThemeDimen public static final int EDGE_HOME_LIST_PANEL = 10;
         /** Variant of EDGE: SourceMenu. */
@@ -1590,8 +1568,6 @@ public final class Theme {
         @ThemeDimen public static final int ITEM_GAP_LIVE_BUTTONS = 36;
         /** Variant of ITEM_GAP: InstallActivity. */
         @ThemeDimen public static final int ITEM_GAP_LIVE_CHECKED = 24;
-        /** Variant of ITEM_GAP: Play6ZoomShiftPanel. */
-        @ThemeDimen public static final int ITEM_GAP_PANEL = 96;
         /** Variant of ITEM_GAP: PaneStyle. */
         @ThemeDimen public static final int ITEM_GAP_PANE_GAP = 12;
         /** Variant of ITEM_GAP: PaneStyle. */

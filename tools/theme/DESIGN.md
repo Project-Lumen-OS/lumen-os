@@ -276,7 +276,7 @@ from tokens.json (every role, every palette field), so it never drifts from the 
 | `CAUTION_1X` | #FFFDD663 | 1.x: a check that passed with a remark (the in-Live install's details). |
 | `UPDATE_WARN` | #FFF6AE2D | The updater's warning line (a firmware part the update cannot check). |
 
-White or black at the opacity of an alpha role or variant, `Theme.Color.WHITE_<ALPHA ROLE OR VARIANT>`: `WHITE_MUTED`, `WHITE_TRANSPARENT`, `BLACK_TRANSPARENT`, `WHITE_ART`, `WHITE_HAIRLINE`, `WHITE_INK`, `BLACK_SCRIM`, `BLACK_SHADOW`, `WHITE_TINT`, `WHITE_TRACK`, `BLACK_TRACK`, `WHITE_ART_EDIT_ICON`, `WHITE_ART_GAME_AIM_ROWS`, `WHITE_ART_GAME_AIM_ROWS_A`, `WHITE_ART_GAME_AIM_ROWS_B`, `WHITE_ART_GAME_AIM_ROWS_FILL`, `WHITE_ART_GAME_FILL`, `WHITE_ART_GAME_GM_OVERLAYS`, `WHITE_ART_GAME_OPTION_ROW`, `WHITE_ART_GAME_T_VALUE`, `WHITE_ART_LIST_QPD_STYLE`, `WHITE_ART_LIST_RIGHT`, `WHITE_ART_SHIFT_ARROW`, `WHITE_ART_SHIFT_ARROW_SPENT`, `WHITE_ART_SHIFT_AXIS`, `WHITE_ART_SHIFT_DIGITAL_FILL`, `WHITE_ART_SHIFT_DISC`, `WHITE_ART_SHIFT_DISC_EDGE`, `WHITE_ART_SHIFT_OUTLINE`, `WHITE_ART_SHIFT_PANEL_EDGE`, `WHITE_ART_SHIFT_PANEL_FILL`, `WHITE_ART_SHIFT_TICK_DIM`, `WHITE_ART_TIP_PICTURE_MODES`, `BLACK_ART_TIP_PICTURE_MODES`, `WHITE_ART_TIP_ROOM`, `WHITE_ART_ZOOM_TAB_OFF`, `BLACK_ART_ZOOM_TAB_ON`, `WHITE_GLOW_VOICE_A`, `WHITE_GLOW_VOICE_B`, `BLACK_HAIRLINE_FIT_GUIDE`, `WHITE_HAIRLINE_GAME`, `WHITE_HAIRLINE_POWER`, `WHITE_HAIRLINE_VOICE`, `WHITE_INK_CUE_PLAY_CUE`, `BLACK_INK_FIT_GUIDE`, `WHITE_MUTED_CUE`, `WHITE_MUTED_DREAM`, `BLACK_MUTED_FIT_GUIDE_CARD`, `BLACK_MUTED_FIT_GUIDE_DESC`, `WHITE_MUTED_GAME_TILE`, `WHITE_MUTED_HOME_A`, `WHITE_MUTED_HOME_B`, `WHITE_MUTED_HOME_C`, `WHITE_MUTED_HOME_EYEBROW_TEXT`, `WHITE_MUTED_HOME_THEME`, `WHITE_MUTED_HOME_THEME_A`, `WHITE_MUTED_MIRACAST`, `WHITE_MUTED_PANEL_TEXT_FOCUSED_DIM`, `BLACK_MUTED_PANEL_TEXT_FOCUSED_DIM`, `WHITE_MUTED_PANEL_THEME`, `WHITE_MUTED_VOICE`, `WHITE_MUTED_X50_MASK`, `BLACK_SCRIM_FIELD`, `BLACK_SCRIM_FILES_BAR`, `BLACK_SCRIM_GAME_CONFIRM`, `BLACK_SCRIM_GAME_SHADE`, `BLACK_SCRIM_GAME_SHADE_A`, `BLACK_SCRIM_GAME_SHIFT`, `BLACK_SCRIM_HOME_CONTEXT_PANEL`, `BLACK_SCRIM_HOME_D`, `BLACK_SCRIM_HOME_TOP_SCRIM`, `BLACK_SCRIM_POWER_A`, `BLACK_SCRIM_POWER_B`, `BLACK_SCRIM_RECENTS`, `BLACK_SCRIM_UPDATER`, `BLACK_SHADOW_FILES`, `BLACK_SHADOW_GAME`, `BLACK_SHADOW_HOME_CLOCK`, `BLACK_SHADOW_HOME_META`, `BLACK_SHADOW_HOME_STILL`, `BLACK_SHADOW_HOME_TITLE`, `BLACK_SHADOW_PANEL`, `BLACK_SHADOW_QPD`, `BLACK_SHADOW_SLIDER`, `WHITE_TINT_CUE_A`, `WHITE_TINT_GAME_CHIP`, `WHITE_TINT_HOME_BUTTON_FOCUS`, `WHITE_TINT_HOME_STILL`, `WHITE_TINT_KEYBOARD`, `WHITE_TINT_LANGUAGES`, `WHITE_TINT_X50`, `WHITE_TRACK_CUE`, `WHITE_TRACK_HOME_OFF_A`, `WHITE_TRACK_LANGUAGES_SWITCH_FOCUSED`, `WHITE_TRACK_LANGUAGES_SWITCH_OFF`, `BLACK_TRACK_PANEL_THEME`, `WHITE_TRACK_PANEL_TRACK`, `WHITE_TRACK_QPD_RAIL_CIRCLE_FOCUSED`, `WHITE_TRACK_QPD_SWITCH_ON_FOCUSED`.
+White or black at the opacity of an alpha role or variant, `Theme.Color.WHITE_<ALPHA ROLE OR VARIANT>`: `WHITE_MUTED`, `WHITE_TRANSPARENT`, `BLACK_TRANSPARENT`, `WHITE_ART`, `WHITE_HAIRLINE`, `WHITE_INK`, `BLACK_SCRIM`, `BLACK_SHADOW`, `WHITE_TINT`, `WHITE_TRACK`, `BLACK_TRACK`, `WHITE_ART_EDIT_ICON`, `WHITE_ART_GAME_AIM_ROWS`, `WHITE_ART_GAME_AIM_ROWS_A`, `WHITE_ART_GAME_AIM_ROWS_B`, `WHITE_ART_GAME_AIM_ROWS_FILL`, `WHITE_ART_GAME_FILL`, `WHITE_ART_GAME_GM_OVERLAYS`, `WHITE_ART_GAME_OPTION_ROW`, `WHITE_ART_GAME_T_VALUE`, `WHITE_ART_LIST_QPD_STYLE`, `WHITE_ART_LIST_RIGHT`, `WHITE_ART_SHIFT_AXIS`, `WHITE_ART_SHIFT_DIGITAL_FILL`, `WHITE_ART_SHIFT_DISC`, `WHITE_ART_SHIFT_DISC_EDGE`, `WHITE_ART_SHIFT_OUTLINE`, `WHITE_ART_SHIFT_PANEL_EDGE`, `WHITE_ART_SHIFT_PANEL_FILL`, `WHITE_ART_SHIFT_TICK_DIM`, `WHITE_ART_TIP_PICTURE_MODES`, `BLACK_ART_TIP_PICTURE_MODES`, `WHITE_ART_TIP_ROOM`, `WHITE_ART_ZOOM_TAB_OFF`, `BLACK_ART_ZOOM_TAB_ON`, `WHITE_GLOW_VOICE_A`, `WHITE_GLOW_VOICE_B`, `BLACK_HAIRLINE_FIT_GUIDE`, `WHITE_HAIRLINE_GAME`, `WHITE_HAIRLINE_POWER`, `WHITE_HAIRLINE_VOICE`, `WHITE_INK_CUE_PLAY_CUE`, `BLACK_INK_FIT_GUIDE`, `WHITE_MUTED_CUE`, `WHITE_MUTED_DREAM`, `BLACK_MUTED_FIT_GUIDE_CARD`, `BLACK_MUTED_FIT_GUIDE_DESC`, `WHITE_MUTED_GAME_TILE`, `WHITE_MUTED_HOME_A`, `WHITE_MUTED_HOME_B`, `WHITE_MUTED_HOME_C`, `WHITE_MUTED_HOME_EYEBROW_TEXT`, `WHITE_MUTED_HOME_THEME`, `WHITE_MUTED_HOME_THEME_A`, `WHITE_MUTED_MIRACAST`, `WHITE_MUTED_PANEL_TEXT_FOCUSED_DIM`, `BLACK_MUTED_PANEL_TEXT_FOCUSED_DIM`, `WHITE_MUTED_PANEL_THEME`, `WHITE_MUTED_VOICE`, `WHITE_MUTED_X50_MASK`, `BLACK_SCRIM_FIELD`, `BLACK_SCRIM_FILES_BAR`, `BLACK_SCRIM_GAME_CONFIRM`, `BLACK_SCRIM_GAME_SHADE`, `BLACK_SCRIM_GAME_SHADE_A`, `BLACK_SCRIM_GAME_SHIFT`, `BLACK_SCRIM_HOME_CONTEXT_PANEL`, `BLACK_SCRIM_HOME_D`, `BLACK_SCRIM_HOME_TOP_SCRIM`, `BLACK_SCRIM_POWER_A`, `BLACK_SCRIM_POWER_B`, `BLACK_SCRIM_RECENTS`, `BLACK_SCRIM_UPDATER`, `BLACK_SHADOW_FILES`, `BLACK_SHADOW_GAME`, `BLACK_SHADOW_HOME_CLOCK`, `BLACK_SHADOW_HOME_META`, `BLACK_SHADOW_HOME_STILL`, `BLACK_SHADOW_HOME_TITLE`, `BLACK_SHADOW_PANEL`, `BLACK_SHADOW_QPD`, `BLACK_SHADOW_SLIDER`, `WHITE_TINT_CUE_A`, `WHITE_TINT_GAME_CHIP`, `WHITE_TINT_HOME_BUTTON_FOCUS`, `WHITE_TINT_HOME_STILL`, `WHITE_TINT_KEYBOARD`, `WHITE_TINT_LANGUAGES`, `WHITE_TINT_X50`, `WHITE_TRACK_CUE`, `WHITE_TRACK_HOME_OFF_A`, `WHITE_TRACK_LANGUAGES_SWITCH_FOCUSED`, `WHITE_TRACK_LANGUAGES_SWITCH_OFF`, `BLACK_TRACK_PANEL_THEME`, `WHITE_TRACK_PANEL_TRACK`, `WHITE_TRACK_QPD_RAIL_CIRCLE_FOCUSED`, `WHITE_TRACK_QPD_SWITCH_ON_FOCUSED`.
 
 ### Palette (follows the light / dark theme: `LumenTheme.palette(context)`)
 
@@ -384,8 +384,6 @@ XML: the colours listed in the `apps/core/lumen-ui/res/values/lumen_tokens.xml` 
 | `ART_LIST_QPD_STYLE` | `ART` | 0.5 | QpdRowFrame |
 | `ART_LIST_RIGHT` | `ART` | 0.35 | QpdRowFrame |
 | `ART_SETUP` | `ART` | 0.85 | GridArt |
-| `ART_SHIFT_ARROW` | `ART` | 0.9 | ShiftRangeView |
-| `ART_SHIFT_ARROW_SPENT` | `ART` | 0.25 | ShiftRangeView |
 | `ART_SHIFT_AXIS` | `ART` | 0.35 | ShiftRangeView |
 | `ART_SHIFT_DIGITAL_FILL` | `ART` | 0.16 | ShiftRangeView |
 | `ART_SHIFT_DISC` | `ART` | 0.08 | ShiftRangeView |
@@ -446,7 +444,7 @@ XML: the colours listed in the `apps/core/lumen-ui/res/values/lumen_tokens.xml` 
 | `MUTED_PANEL_THEME` | `MUTED` | 0.5 | Theme |
 | `MUTED_SKY` | `MUTED` | 0.78 | SkyDreamService |
 | `MUTED_VOICE` | `MUTED` | 0.6 | OrbView |
-| `MUTED_X50_HINT_A` | `MUTED` | 0.75 | LensActivity, LensMemoryActivity, MoveActivity +1 |
+| `MUTED_X50_HINT_A` | `MUTED` | 0.75 | LensMemoryActivity |
 | `MUTED_X50_MASK` | `MUTED` | 0.78 | SubtitleMaskActivity |
 | `SCRIM_FIELD` | `SCRIM` | 0.45 | TextEditActivity |
 | `SCRIM_FILES_A` | `SCRIM` | 0.45 | Sheet |
@@ -597,14 +595,12 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `LABEL_UPDATER_ROW` | `LABEL` | 34 | 400 | 1.18 |  | Ui ROW (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `LABEL_X50_ROW` | `LABEL` | 40 | 400 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
 | `LABEL_X50_ROW_CURRENT` | `LABEL` | 40 | 700 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
-| `LABEL_X50_TAB` | `LABEL` | 40 | 700 |  |  | LensActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_EYE_NOTICE` | `TITLE` | 40 | 500 |  |  | NoticeActivity (the system face (sans-serif-medium)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_LIVE_CARD` | `TITLE` | 42 | 500 | 1.18 |  | Look CARD_TITLE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_LIVE_STEP` | `TITLE` | 44 | 500 | 1.18 |  | Look STEP (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `TITLE_PANEL` | `TITLE` | 40 | 400 |  |  | RotatePanel, Play6ZoomShiftPanel +2 (the system face (EdgeGrid / panel text)); kept at today's size: its role is 30 % or more away (open question) |
+| `TITLE_PANEL` | `TITLE` | 40 | 400 |  |  | RotatePanel, SpeakerMode (the system face (EdgeGrid / panel text)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_UPDATER_NOTICE` | `TITLE` | 52 | 400 | 1.18 |  | Ui NOTICE_TITLE (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_WALL` | `TITLE` | 40 | 500 |  |  | WallColorWindows; kept at today's size: its role is 30 % or more away (open question) |
-| `TITLE_X50` | `TITLE` | 44 | 700 |  |  | MoveActivity, LensActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_X50_MEMORY` | `TITLE` | 48 | 700 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
 | `VALUE_UPDATER` | `VALUE` | 32 | 400 | 1.18 |  | Ui ROW_VALUE (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `DISPLAY_UPDATER_PROGRESS` | `DISPLAY` | 80 | 300 | 1.05 |  | UpdaterActivity progress figure: the share done of a download or an install, read across the room beside the bytes and the time left |
@@ -698,7 +694,7 @@ System faces (`Theme.Type.X`, `org.lumen.ui.Inter.face`): `SYSTEM` sans-serif: T
 | `CARD_STORE_MENU` | `CARD` | 24 | StoreStyle |
 | `CARD_UPDATER_CARD` | `CARD` | 36 | Ui |
 | `CARD_UPDATER_CARD_A` | `CARD` | 40 | NoticeActivity |
-| `CARD_X50` | `CARD` | 56 | LensActivity, LensMemoryActivity, MoveActivity +1 |
+| `CARD_X50` | `CARD` | 56 | LensMemoryActivity |
 | `CHIP_FOCUS` | `CHIP` | 32 | FocusCard |
 | `CHIP_X50_INTRO` | `CHIP` | 28 | SubtitleMaskActivity |
 | `CHIP_X50_TABS` | `CHIP` | 20 | SubtitleMaskActivity |
@@ -842,7 +838,6 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `CARD_PAD_H_UPDATER_CARD` | `CARD_PAD_H` | 16 | Ui |
 | `CARD_PAD_H_WALL_INTRO` | `CARD_PAD_H` | 56 | WallColorWindows |
 | `CARD_PAD_H_WALL_RESULT` | `CARD_PAD_H` | 18 | WallColorWindows |
-| `CARD_PAD_H_X50` | `CARD_PAD_H` | 64 | LensActivity, MoveActivity |
 | `CARD_PAD_V_AIRPLAY_ARTIST` | `CARD_PAD_V` | 16 | MirrorActivity |
 | `CARD_PAD_V_AIRPLAY_AUDIO_BOX` | `CARD_PAD_V` | 96 | MirrorActivity |
 | `CARD_PAD_V_AIRPLAY_CENTER_BOX` | `CARD_PAD_V` | 48 | MirrorActivity |
@@ -865,7 +860,6 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `CARD_PAD_V_WALL_RESULT` | `CARD_PAD_V` | 18 | WallColorWindows |
 | `CARD_PAD_V_WALL_SAVE_ASK` | `CARD_PAD_V` | 48 | WallColorWindows |
 | `CARD_PAD_V_X50_ASK_NAME` | `CARD_PAD_V` | 16 | LensMemoryActivity |
-| `CARD_PAD_V_X50_CARD` | `CARD_PAD_V` | 36 | LensActivity, MoveActivity |
 | `CARD_PAD_V_X50_CARD_A` | `CARD_PAD_V` | 40 | LensMemoryActivity |
 | `CHIP_PAD_H_CAST` | `CHIP_PAD_H` | 18 | CastActivity |
 | `CHIP_PAD_H_FOCUS` | `CHIP_PAD_H` | 64 | FocusCard |
@@ -874,7 +868,6 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `CHIP_PAD_H_STORE_BADGE` | `CHIP_PAD_H` | 9 | StoreStyle |
 | `CHIP_PAD_H_STORE_TAG` | `CHIP_PAD_H` | 12 | StoreStyle |
 | `CHIP_PAD_V_FOCUS` | `CHIP_PAD_V` | 32 | FocusCard |
-| `CHIP_PAD_V_X50` | `CHIP_PAD_V` | 16 | LensActivity |
 | `EDGE_HOME_LIST_PANEL` | `EDGE` | 10 | ListPanel |
 | `EDGE_HOME_SOURCE_MENU` | `EDGE` | 124 | SourceMenu |
 | `EDGE_INPUT_SIZE_OVERLAYS` | `EDGE` | 48 | PassthroughActivity |
@@ -929,7 +922,6 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `ITEM_GAP_KEY_GUIDE` | `ITEM_GAP` | 48 | KeyGuide |
 | `ITEM_GAP_LIVE_BUTTONS` | `ITEM_GAP` | 36 | InstallActivity |
 | `ITEM_GAP_LIVE_CHECKED` | `ITEM_GAP` | 24 | InstallActivity |
-| `ITEM_GAP_PANEL` | `ITEM_GAP` | 96 | Play6ZoomShiftPanel |
 | `ITEM_GAP_PANE_GAP` | `ITEM_GAP` | 12 | PaneStyle |
 | `ITEM_GAP_PANE_GAP_DENSE` | `ITEM_GAP` | 4 | PaneStyle |
 | `ITEM_GAP_PANE_ITEM_GAP` | `ITEM_GAP` | 22 | PaneStyle |
