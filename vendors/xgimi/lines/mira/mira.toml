@@ -24,10 +24,11 @@ installer_id = '{codename}'
 flags = 'pub'
 budget = '3063230464'
 'word.ALLOWF' = 'vendors/xgimi/lines/mira/image/mira_blobs_allow.txt'
-# no updates: none of these words of the RS30
+# no updates, so none of these words of the RS30
 'word.OTADEV' = ''
 'word.ota_channel' = ''
 'word.OTA_GATE' = ''
+'word.GAPPS_ALLOW' = ''
 
 [capabilities]
 eye_card = 'none'
