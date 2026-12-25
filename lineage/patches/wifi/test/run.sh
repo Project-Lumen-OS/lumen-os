@@ -18,7 +18,7 @@ ORIG_SHA=09f1efd6f50393088b3c8ed0df35a29f94239cd515200c473e6c2d9223fa92de
 CACHE=${TMPDIR:-/tmp}/lumen-wifi-$REV
 if [ ! -f "$CACHE/SupplicantP2pIfaceHalAidlImpl.java" ]; then
   mkdir -p "$CACHE"
-  curl -fsSL -o "$CACHE/SupplicantP2pIfaceHalAidlImpl.java.part" \
+  curl -fsSL --retry 8 --retry-all-errors -o "$CACHE/SupplicantP2pIfaceHalAidlImpl.java.part" \
     "https://raw.githubusercontent.com/LineageOS/android_packages_modules_Wifi/$REV/$P/SupplicantP2pIfaceHalAidlImpl.java"
   mv "$CACHE/SupplicantP2pIfaceHalAidlImpl.java.part" "$CACHE/SupplicantP2pIfaceHalAidlImpl.java"
 fi

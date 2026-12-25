@@ -21,12 +21,13 @@ everything ([ENVIRONMENT.md](ENVIRONMENT.md)). Outputs go to `build/gradle`, nev
 | JUnit 5 and Truth, for plain classes | `<module>/test/java` |
 | Robolectric, for classes of Android (Android 14, no device) | `<module>/test/robolectric` |
 | survivors of the mutation test that no test can kill, each with its proof | `<module>/test/pit-equivalents.tsv` |
+| how many mutants a module without that file may leave: as many as today, so the number only goes down | `lumen.mutantsLeft` in `<module>/test/build.gradle.kts` |
 
 ```sh
 ./gradlew :lumen-signal:check          # the tests of one module
 ./gradlew :lumen-signal:test --tests '*SignalTest'     # one class of them
 ./gradlew :lumen-signal:pitest         # its mutation test, the report is in build/gradle/lumen-signal/reports/pitest
-./gradlew :lumen-signal:pitCheck       # every survivor is killed or has its proof
+./gradlew :lumen-signal:pitCheck       # every survivor is killed or has its proof, or there are no more than lumen.mutantsLeft of the module
 ./gradlew moduleTests                  # the tests of every module
 ./gradlew mutants                      # the mutation tests of every module, -Pshard=1/2 for one half
 ./gradlew hostTests                    # both

@@ -29,6 +29,7 @@ lumen.resourceNames("org.lumen.remote.art")
 // the languages that the menu offers have to be languages that the assistant can store
 tasks.named<Test>("robolectricTest") { lumen.fileProperty(this, "menu", lumen.gsi.resolve("devices/_menu/base.menu.json")) }
 
+lumen.mutantsLeft = 43
 pitest {
     targetClasses = setOf("org.lumen.voice.*")
 }

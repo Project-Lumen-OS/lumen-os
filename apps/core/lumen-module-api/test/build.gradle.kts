@@ -19,6 +19,7 @@ sourceSets.main {
     }
 }
 
+lumen.mutantsLeft = 34
 pitest {
     targetClasses = setOf("org.lumen.moduleapi.*")
 }

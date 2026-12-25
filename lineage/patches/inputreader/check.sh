@@ -21,7 +21,7 @@ for p in "$HERE"/*.patch; do
     if [ -n "${LINEAGE:-}" ]; then
       cp "$LINEAGE/$f" "$W/$f"
     else
-      curl -fsSL -o "$W/$f" "https://raw.githubusercontent.com/LineageOS/android_frameworks_native/$REV/${f#frameworks/native/}"
+      curl -fsSL --retry 8 --retry-all-errors -o "$W/$f" "https://raw.githubusercontent.com/LineageOS/android_frameworks_native/$REV/${f#frameworks/native/}"
     fi
   done
   (cd "$W" && patch -p1 --forward --fuzz=0 --no-backup-if-mismatch -s < "$p") \
