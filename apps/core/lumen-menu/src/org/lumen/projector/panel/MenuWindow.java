@@ -270,11 +270,14 @@ final class MenuWindow {
         View row = rows.row(f);
         String sec = pages.home(f);
         unlessRefused(sec, () -> unlessRefused(() -> menu.store.refusal(f, null),
-                n -> { openSection(sec, row, null); menu.note(n, f); },
+                n -> { show(sec, row); menu.note(n, f); },
                 () -> {
                     Page above = pages.behind(f);
                     if (above != null) above.setInitialFocus(-1);
-                    openSection(sec, row, above);
+                    if (MenuSpec.allSettingsOnly(sec)) {      // General has no popup: its page in All settings, and that page on top
+                        openAll(sec, row);
+                        push(above);
+                    } else openSection(sec, row, above);
                 }));
     }
 

@@ -1,0 +1,3 @@
+- Every projector: the small pictures beside the rows of the menu have their full colours. The light beam in the picture of Rear projection could hardly be seen, and the picture of the picture modes grew pale after the menu had drawn it a second time.
+- Every projector: a page behind a row of General that is asked for over the network (Advanced settings, Serial port control) opens there, above General. Until now the quick menu came in its place.
+- Checked by tests, not yet on a projector.
