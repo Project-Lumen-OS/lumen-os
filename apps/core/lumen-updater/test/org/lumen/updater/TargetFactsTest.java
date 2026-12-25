@@ -22,7 +22,7 @@ public final class TargetFactsTest {
         got.put("guide", String.valueOf(t.guide));
         got.put("dir", t.dir.name());
         got.put("install", t.install.name());
-        got.put("checks", t.gateProp != null ? "prop:" + t.gateProp + ":" + t.checks.name() : t.checks.name());
+        got.put("checks", t.checks.name());
         got.put("dsu", String.valueOf(t.dsuHandover));
         got.put("hide", String.valueOf(t.hideWithoutDevice));
         got.put("vabc", String.join(",", t.compressedSnapshots));

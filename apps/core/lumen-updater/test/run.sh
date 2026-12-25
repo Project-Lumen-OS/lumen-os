@@ -82,10 +82,10 @@ done
 facts() {
   case $1 in
     g0082) echo "props=ro.lumen device=z9x versions=LEGACY channels=FIXED default=${D}z9x/update-public-nogms.json" \
-      "beta=${D}z9x/update-public-beta.json guide=${GD}hidl/ dir=APP_DATA install=UPDATE_ENGINE checks=Z9X_GATE" \
+      "beta=${D}z9x/update-public-beta.json guide=${GD}hidl/ dir=APP_DATA install=UPDATE_ENGINE checks=WITHOUT_PROBE" \
       "dsu=false hide=false vabc=" ;;
     g0130) echo "props=ro.lumen device=prop:ro.lumen.ota.device versions=O1 channels=PAIR default= beta=null" \
-      "guide=null dir=APP_DATA install=UPDATE_ENGINE checks=prop:ro.lumen.ota.boot_gate:LUMEN_GATE dsu=true" \
+      "guide=null dir=APP_DATA install=UPDATE_ENGINE checks=LUMEN_GATE dsu=true" \
       "hide=true vabc=$VABC_IDS" ;;
     g0058) echo "props=ro.lumen device=play6 versions=LEGACY channels=FIXED default=${D}play6/update-play6.json" \
       "beta=null guide=${GD} dir=CACHE install=RECOVERY checks=RECOVERY dsu=false hide=false vabc=" ;;

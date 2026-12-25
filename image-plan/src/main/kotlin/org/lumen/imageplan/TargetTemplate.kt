@@ -30,7 +30,6 @@ internal object TargetTemplate {
         "dir" to ".dir(OtaDir.%s)",
         "install" to ".install(InstallKind.%s)",
         "checks" to ".checks(InstallChecks.%s)",
-        "checks_from" to ".checksFrom(\"%s\", InstallChecks.%s)",
         "dsu_handover" to ".dsuHandover(%s)",
         "hide_without_device" to ".hideWithoutDevice(%s)",
         "compressed_snapshots" to ".compressedSnapshots(%s)",

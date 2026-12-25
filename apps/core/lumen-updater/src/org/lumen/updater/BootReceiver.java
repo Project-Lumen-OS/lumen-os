@@ -8,7 +8,7 @@ import android.util.Log;
 
 /**
  * After every boot: tell the user how a pending update ended ({@link Outcome#afterBoot}: new build
- * running = success; the build it started from running again + lumen_ota_v1.sh "rolledback" = the update
+ * running = success; the build it started from running again + lumen_ota.sh "rolledback" = the update
  * could not start and the previous version was restored), clean up, and (re)schedule the checks.
  * A success is not final yet: the gate's health check reports 90 s after boot (sys.lumen.ota=unhealthy +
  * sys.lumen.ota.why, the slot is already marked then, no rollback), so CheckJob JOB_GATE looks again

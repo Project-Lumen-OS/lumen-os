@@ -20,7 +20,5 @@ public enum Check {
     /** not too hot */
     THERMAL,
     /** update_engine answers and no merge cleans up */
-    ENGINE,
-    /** the image names a boot gate this updater does not know: always refused */
-    UNKNOWN_GATE
+    ENGINE
 }

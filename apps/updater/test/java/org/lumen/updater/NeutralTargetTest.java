@@ -16,9 +16,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * The neutral Target (apps/updater/target.spec) with the image properties of each model that ships it:
- * ro.lumen.ota.boot_gate picks the install checks (lumen_ota by default), and the X50 family (G0111 wire id x50,
- * G0100 x50max) reads its own channel pair on the tag x50: update-&lt;id&gt;-test.json (beta, what the beta images
+ * The neutral Target (apps/updater/target.spec) with the image properties of each model that ships it: the X50 family
+ * (G0111 wire id x50, G0100 x50max) reads its own channel pair on the tag x50: update-&lt;id&gt;-test.json (beta, what the beta images
  * read) beside update-&lt;id&gt;-nogms.json (stable), never the installer's update-&lt;id&gt;-beta.json and never another
  * model's manifest, and its storage check accepts the compressed snapshots its vendor declares (the HB's refuses
  * them). Any other X50 model (H0062, H0063) is the same code with its own image properties
@@ -34,7 +33,7 @@ public final class NeutralTargetTest {
 
     private static String res(Preflight.Block b) { return b == null ? "ok" : b.res + "(" + b.arg + ")"; }
 
-    private static void image(String device, String url, String vc, String gate) {
+    private static void image(String device, String url, String vc) {
         SystemProperties.VALUES.clear();
         SystemProperties.DENY.clear();
         Ota.setBeta(null);
@@ -45,7 +44,6 @@ public final class NeutralTargetTest {
         SystemProperties.VALUES.put("ro.lumen.version", Ota.versionName(Integer.parseInt(vc)));
         SystemProperties.VALUES.put("ro.lumen.ota.guide", GUIDE);
         SystemProperties.VALUES.put("ro.vendor.build.version.incremental", "v1.2.64");
-        if (gate != null) SystemProperties.VALUES.put("ro.lumen.ota.boot_gate", gate);
     }
 
     private static Preflight.Block app(String device, String channel, int vc) {
@@ -61,26 +59,13 @@ public final class NeutralTargetTest {
     }
 
     @Test
-    void theBootGatePicksTheChecks() {
-        // the boot gate: lumen_ota without the property (HB, X50), the Z9X base's gate by its name, anything else refused
-        image("hb", R + "z9x-hb/update-hb-nogms.json", "1001012", null);
-        eq("no gate property", InstallChecks.LUMEN_GATE, Ota.T.checks());
-        image("hb", R + "z9x-hb/update-hb-nogms.json", "1001012", "lumen_ota");
-        eq("lumen_ota", InstallChecks.LUMEN_GATE, Ota.T.checks());
-        image("x50", R + "x50/update-x50-test.json", "1001005", "lumen_ota_v1");
-        eq("lumen_ota_v1", InstallChecks.Z9X_GATE, Ota.T.checks());
-        image("x50", R + "x50/update-x50-test.json", "1001005", "z9x");
-        eq("a model name is no gate", InstallChecks.UNKNOWN, Ota.T.checks());
-    }
-
-    @Test
     void theX50Family() {
         String[][] family = {{"G0111", "x50"}, {"G0100", "x50max"}};
         for (String[] m : family) {
             String code = m[0], dev = m[1];
             String beta = R + "x50/update-" + dev + "-test.json", stable = R + "x50/update-" + dev + "-nogms.json";
-            image(dev, beta, "1001005", null);
-            eq(code + " checks", InstallChecks.LUMEN_GATE, Ota.T.checks());
+            image(dev, beta, "1001005");
+            eq(code + " checks", InstallChecks.LUMEN_GATE, Ota.T.checks);
             eq(code + " beta image reads beta", beta, Ota.manifestUrl());
             eq(code + " beta switch", true, Ota.betaAvailable());
             eq(code + " beta on by default", true, Ota.betaOn());
@@ -134,14 +119,14 @@ public final class NeutralTargetTest {
     @Test
     void otherModelsKeepLegacySnapshots() {
         // the HB keeps legacy snapshots: compression on is refused, off goes on to the partition list
-        image("hb", R + "z9x-hb/update-hb-nogms.json", "1001012", null);
+        image("hb", R + "z9x-hb/update-hb-nogms.json", "1001012");
         SystemProperties.VALUES.put("ro.virtual_ab.enabled", "true");
         SystemProperties.VALUES.put("ro.virtual_ab.compression.enabled", "false");
         eq("hb legacy snapshots", "blk_partitions(no build list)", res(Preflight.storage()));
         SystemProperties.VALUES.put("ro.virtual_ab.compression.enabled", "true");
         eq("hb compression on", "blk_vab(compression on)", res(Preflight.storage()));
         // a wire id outside the table (a later model before its ota.conf says vabc=yes) counts as legacy
-        image("x50pro", R + "x50/update-x50pro-test.json", "1001006", null);
+        image("x50pro", R + "x50/update-x50pro-test.json", "1001006");
         SystemProperties.VALUES.put("ro.virtual_ab.enabled", "true");
         SystemProperties.VALUES.put("ro.virtual_ab.compression.enabled", "true");
         eq("unknown wire id compression on", "blk_vab(compression on)", res(Preflight.storage()));
@@ -150,7 +135,7 @@ public final class NeutralTargetTest {
     @Test
     void withoutAWireIdNothingIsTaken() {
         // an X50 image without a wire id (every X50 image up to 1.0.10-beta4) takes nothing
-        image("", R + "x50/update-x50-test.json", "1001004", null);
+        image("", R + "x50/update-x50-test.json", "1001004");
         eq("no wire id: no manifest", "", Ota.manifestUrl());
         eq("no wire id: refused", "err_signature()", res(app("x50", "x50-test", 1001006)));
     }
@@ -158,10 +143,10 @@ public final class NeutralTargetTest {
     @Test
     void anImageMayNameEitherFileOfThePair() {
         String stable = R + "z9x-hb/update-hb-nogms.json", beta = R + "z9x-hb/update-hb-test.json";
-        image("hb", beta + "?x=1", "1001099", null);
+        image("hb", beta + "?x=1", "1001099");
         assertWithMessage("both files").that(Ota.channels(beta + "?x=1")).isEqualTo(new String[] {stable, beta});
         eq("a release follows no beta, whatever its image names", stable, Ota.manifestUrl());
-        image("hb", beta, "1001005", null);
+        image("hb", beta, "1001005");
         Ota.setBeta(false);
         eq("turned off", stable, Ota.manifestUrl());
     }

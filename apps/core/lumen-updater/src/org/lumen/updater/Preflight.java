@@ -21,7 +21,7 @@ import org.lumen.fwcopy.FwSet;
 
 /**
  * Checks before an update is offered or installed. Every check reads a property, a file of the
- * image, a sticky broadcast or asks update_engine. install() runs this model's list (UpdateTarget.checks(),
+ * image, a sticky broadcast or asks update_engine. install() runs this model's list (UpdateTarget.checks,
  * InstallChecks) in order, the first refusal wins. The one write: the lumen_ota gate probe asks the boot gate for a
  * fresh read (sys.lumen.ota.request=probe) and waits for it, so install() must run on a worker thread
  * (UpdaterActivity.bg and the UpdateService worker are its only callers).
@@ -113,7 +113,7 @@ public final class Preflight {
 
     /** Everything that must hold right before the install starts: this model's checks in order. */
     public static Block install(Context c) {
-        for (Check k : Ota.T.checks().list) {
+        for (Check k : Ota.T.checks.list) {
             Block b = run(k, c);
             if (b != null) return b;
         }
@@ -131,7 +131,7 @@ public final class Preflight {
             case POWER: return power(c);
             case THERMAL: return thermal(c);
             case ENGINE: return engine();
-            default: return new Block("blk_hal", "boot gate " + Ota.prop(Ota.T.gateProp == null ? "" : Ota.T.gateProp));
+            default: throw new IllegalStateException(k.name());
         }
     }
 

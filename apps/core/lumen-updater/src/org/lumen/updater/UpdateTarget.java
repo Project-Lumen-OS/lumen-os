@@ -33,9 +33,7 @@ public final class UpdateTarget {
     final String guide;
     final OtaDir dir;
     final InstallKind install;
-    /** The checks before an install: fixed, or picked by the image property {@link #gateProp}. */
     final InstallChecks checks;
-    final String gateProp;
     /** A DSU trial hands the update screen over to the in-trial installer and does no update work. */
     final boolean dsuHandover;
     /** Without a wire id the update screen (and the TvSettings row) is hidden. */
@@ -58,7 +56,6 @@ public final class UpdateTarget {
         dir = b.dir;
         install = b.install;
         checks = b.checks;
-        gateProp = b.gateProp;
         dsuHandover = b.dsuHandover;
         hideWithoutDevice = b.hideWithoutDevice;
         compressedSnapshots = Collections.unmodifiableSet(new TreeSet<>(b.compressedSnapshots));
@@ -69,13 +66,6 @@ public final class UpdateTarget {
 
     /** The payloads of this image use compressed snapshots (VABC). */
     boolean compressedSnapshots() { return compressedSnapshots.contains(device()); }
-
-    /** The install checks of this image (an unknown boot gate name gets a list that always refuses). */
-    InstallChecks checks() {
-        if (gateProp == null) return checks;
-        String g = Ota.prop(gateProp).trim();
-        return g.isEmpty() ? checks : InstallChecks.named(g);
-    }
 
     /** One section of this model's install guide. */
     String guide(String lang, String section) {
@@ -89,7 +79,6 @@ public final class UpdateTarget {
     /** The values of one model; every field must be named (build() refuses a missing one). */
     public static final class Builder {
         private String props, device, deviceProp, defaultManifest = "", stableFile, betaUrl, fallbackFile = "", guide;
-        private String gateProp;
         private VersionScheme versions;
         private ChannelRule channels;
         private OtaDir dir;
@@ -110,7 +99,6 @@ public final class UpdateTarget {
         public Builder dir(OtaDir d) { dir = d; return this; }
         public Builder install(InstallKind k) { install = k; return this; }
         public Builder checks(InstallChecks c) { checks = c; return this; }
-        public Builder checksFrom(String prop, InstallChecks byDefault) { gateProp = prop; checks = byDefault; return this; }
         public Builder dsuHandover(boolean on) { dsuHandover = on; return this; }
         public Builder hideWithoutDevice(boolean on) { hideWithoutDevice = on; return this; }
         public Builder compressedSnapshots(String... wireIds) {

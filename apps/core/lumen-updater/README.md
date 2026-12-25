@@ -29,19 +29,18 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 | `guide` | install guide folder; null = the image's `ro.lumen.ota.guide` or the install overview (`docs/install/`) |
 | `dir` | `OtaDir.APP_DATA` (device-protected, update_engine reads the metadata by path) or `CACHE` (/cache/lumen_ota for the recovery) |
 | `install` | `InstallKind.UPDATE_ENGINE` (the other slot) or `RECOVERY` (whole package after a restart) |
-| `checks` / `checksFrom` | `InstallChecks`: the ordered checks before an install, fixed or named by an image property |
+| `checks` | `InstallChecks`: the ordered checks before an install |
 | `dsuHandover` | in a DSU trial (Lumen OS Live) the update screen checks for a newer version and says it comes through the XGIMI system (LiveScreen), offers the in-trial installer (Install permanently), and no update work runs |
 | `hideWithoutDevice` | without a wire id the update screen and its TvSettings row are hidden |
 | `compressedSnapshots` | the wire ids whose payloads use compressed snapshots (ota.conf `vabc=yes`); STORAGE wants the vendor's `ro.virtual_ab.compression.enabled` to match ("compression on" / "compression off" otherwise) |
 
 `InstallChecks` (first refusal wins):
 
-| name (image property value) | checks | published by |
+| name | checks | published by |
 |---|---|---|
-| `Z9X_GATE` (`lumen_ota_v1`) | VBMETA, PENDING, THERMAL, ENGINE | release/ota/image/lumen_ota_v1.sh |
-| `LUMEN_GATE` (`lumen_ota`) | VBMETA, STORAGE, GATE_PROBE, SLOT_STATE, THERMAL, ENGINE | tools/devices/ota/image/lumen_ota.sh |
+| `LUMEN_GATE` | VBMETA, STORAGE, GATE_PROBE, SLOT_STATE, THERMAL, ENGINE | release/ota/image/lumen_ota.sh |
+| `WITHOUT_PROBE` | VBMETA, PENDING, THERMAL, ENGINE | the same gate (Z9X) |
 | `RECOVERY` | RECOVERY_CERT, POWER, THERMAL | lumen_recovery.sh (Play 6) |
-| any other value | always refused (blk_hal "boot gate ...") | |
 
 ## The models
 
@@ -54,11 +53,11 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 | versions | LEGACY | O1 | LEGACY | O1 (ro.lumen.version_code) |
 | channel | FIXED: z9x/update-public-nogms.json, beta z9x/update-public-beta.json | PAIR: z9x-hb/update-hb-nogms.json + update-hb-test.json | FIXED: play6/update-play6.json, no beta | PAIR: x50/update-x50-test.json (beta, what beta images read) + update-x50-nogms.json; never the installer's update-x50-beta.json |
 | install | UPDATE_ENGINE | UPDATE_ENGINE | RECOVERY | UPDATE_ENGINE |
-| checks | Z9X_GATE | ro.lumen.ota.boot_gate, default LUMEN_GATE | RECOVERY | LUMEN_GATE (the image gets tools/devices/ota/image/lumen_ota.sh like the HB) |
+| checks | WITHOUT_PROBE | LUMEN_GATE | RECOVERY | LUMEN_GATE |
 | DSU hand-over | no | yes | no | yes |
 | OTA certificate | {keys} ota (otacerts.zip) | goat_elegant ota | Play 6 ota | devices/<codename>/certs/ota.x509.pem (g0111: CN Lumen OS g0111 OTA, RSA-4096; g0100 its own) |
 | signing | Z9X platform key | HB platform key | Play 6 platform key | the model's platform key |
-| snapshots (STORAGE) | not checked (Z9X_GATE) | legacy (vendor compression off) | not checked | compressed, lz4 (vendor compression on), wire ids x50 x50max titannoir titanpro titanmax and the 19 RS ids |
+| snapshots (STORAGE) | not checked (WITHOUT_PROBE) | legacy (vendor compression off) | not checked | compressed, lz4 (vendor compression on), wire ids x50 x50max titannoir titanpro titanmax and the 19 RS ids |
 
 ## Which channel, which update
 
@@ -131,9 +130,8 @@ apps/updater/LumenUpdater.layers, for the X50 Ultra, Ultra Max and the TITAN) an
 (H0063), super group
 group_oem 4613734400, lz4 snapshots, manifests on the tag x50, ab_ota_partitions = optee owl satf xgimiconfig (what the
 in-trial install itself writes into the Lumen slot). The public image (flag `ota` of its plan)
-carries the updater in /system/app/LumenUpdater, otacerts.zip with the model's OTA certificates, the neutral boot gate
-(lumen_ota.rc / lumen_ota.sh / update_verifier.rc, devices/g0111/image/ota_gate.conf: hal=aidl) in place of the base's
-Z9X gate, and reads update-<wire id>-test.json (beta images; never the installer's update-<wire id>-beta.json). An
+carries the updater in /system/app/LumenUpdater, otacerts.zip with the model's OTA certificates, the boot gate
+(lumen_ota.rc / lumen_ota.sh / update_verifier.rc, devices/g0111/image/ota_gate.conf: hal=aidl), and reads update-<wire id>-test.json (beta images; never the installer's update-<wire id>-beta.json). An
 update goes through update_engine into the other slot, which on an installed X50 is the stock slot a: the first
 update replaces the stock system there, the XGIMI USB stick is the way back. LumenDsuInstall gives the stock vbmeta flags 3 after the switch on every
 model (every image of the family carries the updater) so that first update boots. A TITAN installed from a build before

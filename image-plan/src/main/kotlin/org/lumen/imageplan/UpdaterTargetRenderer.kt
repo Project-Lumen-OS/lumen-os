@@ -68,10 +68,6 @@ internal object UpdaterTargetRenderer {
             val substitution = when {
                 field in enumFields -> listOf(one(name).uppercase(Locale.ROOT))
                 field in booleanFields -> listOf(one(bool))
-                field == "checks_from" -> {
-                    require(args.size == 2 && text.matches(args[0]) && name.matches(args[1]))
-                    listOf(args[0], args[1].uppercase(Locale.ROOT))
-                }
                 field == "default_manifest" -> listOf(download(one(text)))
                 field == "beta" -> {
                     require(args.size == 2 && args.all(text::matches))

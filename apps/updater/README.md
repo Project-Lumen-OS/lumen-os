@@ -44,7 +44,7 @@ the builder lines is the order of the calls in `Target.java`.
 | `guide PATH` | `.guide(UpdateTarget.PROJECT_URL + "/blob/main/PATH")` |
 | `dir app_data\|cache` | `.dir(OtaDir.APP_DATA\|CACHE)` |
 | `install update_engine\|recovery` | `.install(InstallKind.UPDATE_ENGINE\|RECOVERY)` |
-| `checks NAME` / `checks_from PROPERTY NAME` | `.checks(InstallChecks.NAME)` / `.checksFrom("PROPERTY", InstallChecks.NAME)` |
+| `checks NAME` | `.checks(InstallChecks.NAME)` |
 | `dsu_handover true\|false`, `hide_without_device true\|false` | `.dsuHandover(..)`, `.hideWithoutDevice(..)` |
 | `compressed_snapshots ota.conf` | `.compressedSnapshots(...)`: the `wire_id` of every `devices/*/ota.conf` with `vabc=yes`, sorted |
 
