@@ -379,11 +379,12 @@ private fun Registry.versionCodeChecks() {
     check(profiles.filterValues { it.parts.versionCode == VersionCode.ORDERED_LATE }.keys == setOf("g0082"))
     check(profiles.values.all { (it.parts.versionCode == VersionCode.UNMARKED) == (it.recipe == "play6") })
     fun version(name: String) = checkNotNull(ReleaseVersion.read(name)) { name }
-    val ordered = mapOf("0.0.0" to 99, "1.0.7" to 1000799, "1.0.10" to 1001099, "1.0.10-beta1" to 1001001, "1.0.10-beta49" to 1001049, "1.0.10-beta50" to null,
-        "1.0.10-rc1" to 1001051, "1.0.10-rc48" to 1001098, "1.0.10-rc49" to null, "1.0.11-beta1" to 1001101, "2.13.4" to 2130499, "2.11.3-rc1" to 2110351, "12.99.99-rc48" to 12999998, "999.99.99" to 999999999)
-    for ((name, code) in ordered) {
-        for (rule in listOf(VersionCode.ORDERED, VersionCode.ORDERED_LATE)) check(rule.inside(version(name)) == code) { "$rule $name" }
-    }
+    // The table that every program with a rule for the code is held to. "-" stands for a version that has none.
+    val examples = Files.readAllLines(Path.of("../release/ota/version_codes.tsv")).filterNot { it.startsWith("#") }.map { it.split('\t') }
+    check(examples.size > 15 && examples.all { it.size == 2 })
+    for ((name, code) in examples) for (rule in listOf(VersionCode.ORDERED, VersionCode.ORDERED_LATE))
+        check(ReleaseVersion.read(name)?.let(rule::inside) == code.takeIf { it != "-" }?.toInt()) { "$rule $name" }
+    check(VersionCode.ORDERED.inside(version("999.99.99")) == 999999999)
     for ((name, code) in mapOf("0.0.0" to 0, "1.0.10" to 10010, "1.0.10-beta5" to 10010, "1.0.10-beta50" to 10010))
         check(VersionCode.UNMARKED.inside(version(name)) == code) { name }
     val early = mapOf("1.0.7" to 10008, "1.0.9" to 10011, "1.0.10" to 10012, "1.0.10-beta1" to 10012, "1.0.11-beta1" to 10013, "1.0.11-beta2" to null, "1.0.11" to null, "2.0.0" to null)

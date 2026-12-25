@@ -64,12 +64,17 @@ public final class PingTest {
         eq("prefix final", "stable", Ping.channel("rs30-1.0.10"));
         eq("test build", "stable", Ping.channel("play6-t40"));
         eq("null channel", "stable", Ping.channel(null));
-        // version code of an image without one (HB scheme)
+        // version code of an image without one
         eq("vc beta", 1001003, Ping.versionCode("x50-1.0.10-beta3"));
         eq("vc final", 1001099, Ping.versionCode("1.0.10"));
-        eq("vc rc", 1001102, Ping.versionCode("rs30-1.0.11-rc2"));
+        eq("vc rc", 1001152, Ping.versionCode("rs30-1.0.11-rc2"));
         eq("vc none", 0, Ping.versionCode("play6-t40"));
         eq("vc null", 0, Ping.versionCode(null));
+        for (String row : Files.readAllLines(g.resolve("release/ota/version_codes.tsv"), StandardCharsets.UTF_8)) {
+            if (row.startsWith("#")) continue;
+            String[] f = row.split("\t");
+            eq("vc of the table " + f[0], f[1].equals("-") ? "0" : f[1], Ping.versionCode(f[0]));
+        }
         // allowed(configured, on, setupDone, hold, trial, noContact)
         eq("all set", true, Ping.allowed(true, true, true, false, false, false));
         eq("held by the host", false, Ping.allowed(true, true, true, true, false, false));

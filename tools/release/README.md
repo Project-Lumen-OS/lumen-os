@@ -10,7 +10,7 @@ every repository in one directory, `{keys}` in the texts and descriptors. `LUMEN
 |---|---|
 | signing of packages, of the base and of the APEX modules, and the check of a signed image | `tools/sign/`, `tools/devices/sign_device.py`, `check_device_signers.py`, `gen_device_keys.sh`, `tools/play6/`, `lineage/bases/arm64/image/`, `devices/*/image/sign*` |
 | update packages, their payload, manifests and checks | `release/ota/` without `image/`, `licences.py` and `check_publish.py`, `tools/devices/ota.py` |
-| the kit, the names, the channels, the publication, what stays online | `tools/release/`, `tools/gradle/stage_release.py` |
+| the kit, the names, the channels, the publication, what stays online | `tools/release/` |
 | the catalog of the installer | `tools/devices/installer_catalog.py`, `installer_msgs_lang.py`, `trial_check.py`. They need a table of the separate Lumen Installer that is not here |
 | what these need beside it | `tools/lumen/apkinfo.py`, `nogms_remove.txt`, `tools/erofs_kcheck.py`, `tools/devices/image_plan.py` |
 
@@ -44,7 +44,7 @@ name, `build-host` in the descriptors, and `IMAGE_HOST` gives another one for on
 | kit of Lumen OS Live | build host | `bash tools/release/ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES`: `system_dsu.img`, which is the image with an AVB hashtree footer under a key that is thrown away, `trial.sh` out of `vendors/<vendor>/trial.sh.in`, SHA256SUMS of both, notes |
 | build record | build host | `build_info.py`, run by `ota.sh kit`: BUILD_INFO.txt out of the receipt and the image |
 | delta | both | `python3 tools/release/delta.py` (below): the update from the build the channel names now, beside the full package |
-| sign | signing computer | `./gradlew signRelease -Pmodel=CODE -Pversion=V -Pkit=KIT` (`tools/release/sign.sh`; `./gradlew release` = sign + verify + a GitHub draft): SHA256SUMS, the two channel manifests, the payload digests; only small files cross the line, keys never leave the signing computer |
+| sign | signing computer | `bash tools/release/sign.sh CODENAME VERSION KIT`: SHA256SUMS, the two channel manifests, the payload digests; only small files cross the line, keys never leave the signing computer |
 | verify | any | `bash tools/release/verify.sh CODENAME VERSION DIR`: sums, signatures (sibling refuses), trial.sh, manifests, payload |
 | source | build host | BEFORE the images are built: P, the commit they are built from, is on `main` of this repository; every build of the release runs with `LUMEN_SOURCE_COMMIT=P` (the build writes `ro.lumen.source_commit=P` next to `ro.lumen.build_id`, and BUILD_INFO.txt of the kit gets `source_commit=P`); `bash tools/release/source_gate.sh KIT` (publish.sh runs it first): P on the public main, nothing held back, the public BUILD_INFO.txt (test `tools/devices/test/source_commit_test.sh`) |
 | withdraw | build host | `bash tools/release/withdraw.sh CODENAME VERSION KIT/live_before [--first] [--really TAG]` ([a wave of betas](#a-wave-of-betas)) |

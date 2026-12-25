@@ -12,6 +12,7 @@ H = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(H)
 sys.path.insert(0, R)
 import model  # noqa: E402
+import ota_conf  # noqa: E402
 import delta  # noqa: E402
 
 G = model.G
@@ -267,6 +268,19 @@ class Facts(unittest.TestCase):
         self.assertTrue(f["OTA_KEY"].endswith("/.lumen-keys/ota.pk8"), f["OTA_KEY"])
         self.assertEqual(open(f["CERT"], "rb").read(),
                          open(RELEASE_CERT, "rb").read())
+
+    def test_version_codes(self):
+        """VCODE is the code of the version by the table that every program is held to, a release and a candidate too."""
+        rows = [line.rstrip("\n").split("\t") for line in open(os.path.join(G, "release", "ota", "version_codes.tsv"), encoding="utf-8")
+                if not line.startswith("#")]
+        self.assertGreater(len(rows), 15)
+        for v, code in rows:
+            if code == "-":
+                self.assertRaises(ota_conf.OtaError, ota_conf.version_code, v)
+                continue
+            self.assertEqual(ota_conf.version_code(v), int(code), v)
+            for c in ("g0111", "g0082", "g0130"):
+                self.assertEqual(model.facts(c, v)["VCODE"], code, "%s %s" % (c, v))
 
     def test_one_shared_channel(self):
         f = model.facts("g0130", "1.0.10-beta36")

@@ -18,7 +18,8 @@ image name), for KIND=ota FULL (the full package: named by the wire id with an o
 rules of release/ota without --device, with SUPER_GROUP from the build table) OTA_KEY (the private OTA key)
 WIRE MANIFEST_TAG CHANNEL_LIST (each release channel as NAME:SHAPE, SHAPE installer = the Lumen Installer file of an
 image, updater = the packages file make_manifest.py writes) CHANNELS (their files with the .sig) STABLE_CHANNEL (the
-model's own stable channel on MANIFEST_TAG, the catalog's stable_manifest) STABLE_FILES (its file with the .sig) VCODE.
+model's own stable channel on MANIFEST_TAG, the catalog's stable_manifest) STABLE_FILES (its file with the .sig) VCODE
+(ota_conf.version_code, the one rule of every tool of a release).
 The channels are model data: the Installer's beta channel (catalog beta_manifest, on MANIFEST_TAG) and the updater's
 staging channel (ota stage_channel). One file when both are the same channel (it then carries the packages); a model
 without an ota table has the Installer's beta channel only, in the packages shape its updater reads. Every model with
@@ -34,21 +35,13 @@ G = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..
 sys.path[:0] = [os.path.join(G, "tools", "devices"), os.path.join(G, "release", "ota")]
 import devices  # noqa: E402
 import layered  # noqa: E402
+import ota_conf  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import naming  # noqa: E402
 
 REPO = "Project-Lumen-OS/lumen-os"
 # ota_engine (devices/README.md) -> the kind of release: trial image only, updates over the air, the computer installer
 KINDS = {"none": "trial", "update_engine": "ota", "recovery-block": "computer"}
-
-
-def version_code(v):
-    """x.y.z[-betaN] -> the O1 code of the release (1.0.10-beta12 = 1001012, the published X50 manifests' value)."""
-    m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:-(?:beta|rc)(\d+))?", v)
-    if not m:
-        raise ValueError("version %r is not x.y.z or x.y.z-betaN" % v)
-    a, b, c, n = (int(x or 0) for x in m.groups())
-    return a * 1000000 + b * 10000 + c * 100 + n
 
 
 def facts(codename, version=None):
@@ -114,7 +107,7 @@ def facts(codename, version=None):
                 out["FULL"] = out["IMAGE"][:-len("-system.img")] + "-full-ota.zip"
             out["ASSETS"] = " ".join(("SHA256SUMS", "SHA256SUMS.sig", out["FULL"][:-len("-ota.zip")] + "-payload_metadata.bin",
                                       out["FULL"], out["IMAGE"]))
-            out["VCODE"] = str(version_code(version))
+            out["VCODE"] = str(ota_conf.version_code(version))
         elif kind == "computer":
             out["IMAGE"] = img = out.pop("IMAGE_PATTERN").replace("{version}", version)
             out["INSTALLER"] = img[:-len("-nogms-system.img")] + "-installer.zip"
@@ -157,7 +150,6 @@ def ota_facts(codename, d, bconf):
     keys = os.path.expanduser(d["keys_dir"])
     out = {"IMAGE_PATTERN": cat["image"], "MANIFEST_TAG": tag}
     if devices.ota_conf(d):
-        import ota_conf
         oc = ota_conf.device(G, codename)["ota"]
         stage = oc.get("stage_channel")
         if oc["manifest_tag"] != tag or not stage:

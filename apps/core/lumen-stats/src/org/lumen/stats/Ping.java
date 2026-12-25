@@ -37,7 +37,7 @@ public final class Ping {
     public static final String EVENT_LIVE_PREPARE = "live_prepare", EVENT_LIVE_INSTALL = "live_install";
 
     private static final Pattern PRERELEASE = Pattern.compile("-(beta|rc)[0-9]*$");
-    private static final Pattern XYZ = Pattern.compile("([0-9]{1,3})\\.([0-9]{1,2})\\.([0-9]{1,2})(?:-(?:beta|rc)([0-9]{1,2}))?$");
+    private static final Pattern XYZ = Pattern.compile("([0-9]{1,3})\\.([0-9]{1,2})\\.([0-9]{1,2})(?:-(beta|rc)([1-9][0-9]?))?$");
 
     public static boolean configured() { return URLS.length > 0; }
 
@@ -70,13 +70,20 @@ public final class Ping {
     }
 
     /**
-     * A version code for an image without one (ro.lumen.version_code missing): x*1e6 + y*1e4 + z*100 + n, n the
-     * beta or rc number, 99 for a final (the HB scheme), from the x.y.z at the end of the version; 0 if none.
+     * A version code for an image without one (ro.lumen.version_code missing), by the rule of every release (release/ota/version_codes.tsv):
+     * x*1e6 + y*1e4 + z*100 + the number of the beta, 50 + that of a candidate, 99 for a final, from the x.y.z at the end of the
+     * version; 0 if none.
      */
     public static int versionCode(String version) {
         Matcher m = XYZ.matcher(version == null ? "" : version);
         if (!m.find()) return 0;
-        int n = m.group(4) == null ? 99 : Integer.parseInt(m.group(4));
+        int n = 99;
+        if (m.group(4) != null) {
+            boolean candidate = "rc".equals(m.group(4));
+            n = Integer.parseInt(m.group(5));
+            if (n > (candidate ? 48 : 49)) return 0;
+            if (candidate) n += 50;
+        }
         return Integer.parseInt(m.group(1)) * 1000000 + Integer.parseInt(m.group(2)) * 10000
                 + Integer.parseInt(m.group(3)) * 100 + n;
     }

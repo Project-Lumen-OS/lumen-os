@@ -4,9 +4,9 @@
 every update_engine model (tools/release/README.md): one package reader, one signed writer; the
 checks, the defaults and the key come from the model.
 
-    make_manifest.py --version 1.0.1 --version-code 10002 --build-id lumen-1.0.1-20261020 \\
-        --build-utc 1792490000 --image system.img --full DIR/lumen-os-1.0.1-full-ota.zip \\
-        [--delta DIR/lumen-os-1.0.1-from-1.0.0-ota.zip=lumen-1.0.0-20261008 ...] \\
+    make_manifest.py --version 1.1.0 --version-code 1010099 --build-id lumen-1.1.0-20261225 \\
+        --build-utc 1792490000 --image system.img --full DIR/lumen-os-1.1.0-full-ota.zip \\
+        [--delta DIR/lumen-os-1.1.0-from-1.0.12-ota.zip=lumen-1.0.12-20261208 ...] \\
         --changelog changelog.json [--vendor v6.15.58 ...] [--blobs-set z9x-v61558-b ...] \\
         [--min-version-code 10000] [--channel public-nogms|public-beta|public|stable] [--repo Project-Lumen-OS/lumen-os] --out DIR
                                                                                        the Z9X (no ota.conf)
@@ -40,9 +40,8 @@ never published; stable: the maintainer's private image), and every package's lu
 image's edition. Beta channel (the updater's "Beta updates" switch): public-beta is the no-Google edition's beta,
 update-public-beta.json beside update-public-nogms.json on the channel tag z9x (never releases/latest). Its packages
 come from a no-Google image (one that reads update-public-nogms.json) and their URLs point at the version's own
-pre-release z9x-<version>, where --version may carry -betaN (only with --channel public-beta). Version codes:
-version_code below (from 1.0.11 on x.y.z-betaN = x*1000000 + y*10000 + z*100 + N, the final
-x.y.z ends in 99), so a unit on a beta is offered the next beta and the final.
+pre-release z9x-<version>, where --version may carry -betaN (only with --channel public-beta). --version-code is the one of
+ota_conf.version_code, so a unit on a beta is offered the next beta and the final.
 
 A --device model: the registry must say ota_engine=update_engine and list the channel; key <keys_dir>/ota/ota.pk8 of
 the registry, verified with devices/<codename>/certs/ota.x509.pem, then the whole file checked again by
@@ -319,21 +318,6 @@ def bind_to_clean_image(image, zips, old_image=None, has_full=True):
     return "public"
 
 
-Z9X_PUBLISHED = {"1.0.11-beta1": 10013}   # it went out before the Z9X took the common formula
-
-
-def version_code(version):
-    """ro.lumen.version_code of a Z9X release: major*10000 + minor*100 + patch + 1, + 2 since 1.0.8 (1.0.9 = 10011), and from
-    1.0.11 on the formula of all models (ota_conf.version_code). The updater offers only a higher code."""
-    if version in Z9X_PUBLISHED:
-        return Z9X_PUBLISHED[version]
-    x, y, z = (int(n) for n in version.split("-")[0].split("."))
-    if (x, y, z) >= (1, 0, 11):
-        return ota_conf.version_code(version)
-    base = x * 10000 + y * 100 + z
-    return base + (2 if base >= 10008 else 1)
-
-
 def check_version(version, channel):
     """--version is x.y.z (minor, patch below 100); a beta channel (PACKAGE_TAG) also takes x.y.z-betaN."""
     if VERSION_RE.fullmatch(version):
@@ -370,10 +354,11 @@ def z9x_main(argv):
                          ".sig; the signing computer signs these exact bytes with the OTA key (tools/release/sign.sh)")
     a = ap.parse_args(argv)
 
-    # version_code : major*10000 + minor*100 + patch + 1 since 1.0.0 (the 1.0 test builds carry
-    # 10000), + 2 from 1.0.8 (the withdrawn first 1.0.8 build had 10009), decision O1 from 1.0.11
     check_version(a.version, a.channel)
-    vc = version_code(a.version)
+    try:
+        vc = ota_conf.version_code(a.version)
+    except ota_conf.OtaError as e:
+        die(str(e))
     if vc != a.version_code:
         die(f"version_code {a.version_code} != {vc}")
     ch = changelog(a.changelog)

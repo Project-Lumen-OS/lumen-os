@@ -20,7 +20,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GUARD = os.path.join(HERE, "..", "channel_guard.py")
 REL = os.path.join(HERE, "..")
 MTAG = "chan-tag"   # the channel release of the CI cases: a neutral name, the guard and the fake gh read no model from it
-G = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 passed = failed = 0
 os.environ["LUMEN_GUARD_RETRY_SLEEP"] = "0"   # the guard's retry pauses (3 s steps) are not what a test waits for
 
@@ -648,7 +647,7 @@ def pairs_rule():
 
 
 def scripts_rule():
-    """No marker and no probe of its own in the scripts: publish.sh and stage_release.py leave the judgement to the
+    """No marker and no probe of its own in the scripts: publish.sh leaves the judgement to the
     guard (live state, every mode), and nothing uploads a channel file with --clobber that the guard did not judge."""
     pub = open(os.path.join(REL, "publish.sh"), encoding="utf-8").read()
     eq("publish.sh: no curl probe of the channel files", False, "c1$c2" in pub or "curl -sL -m 60 -o /dev/null" in pub)
@@ -656,9 +655,7 @@ def scripts_rule():
        True, "--save-live" in pub and "--put" in pub)
     eq("publish.sh: no --clobber upload of a channel file",
        [], [l for l in pub.splitlines() if "--clobber" in l and "die " not in l and ("MANIFEST_TAG" in l or "channel/" in l)])
-    stage = open(os.path.join(G, "tools", "gradle", "stage_release.py"), encoding="utf-8").read()
-    eq("stage_release.py asks the guard with the live URL", True, "channel_guard.py" in stage and "--live-base" in stage)
-    for n, text in (("publish.sh", pub), ("stage_release.py", stage), ("channel_guard.py", open(GUARD, encoding="utf-8").read()),
+    for n, text in (("publish.sh", pub), ("channel_guard.py", open(GUARD, encoding="utf-8").read()),
                     ("ota.sh", open(os.path.join(REL, "ota.sh"), encoding="utf-8").read())):
         eq("%s: no first-file marker" % n, False, "first_channel_files" in text)
 

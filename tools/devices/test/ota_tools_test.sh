@@ -702,7 +702,7 @@ import json; json.dump({'schema': 1, 'device': 'z9x', 'channel': 'public-nogms',
     env KEYS_DIR="$Z9K" DUMP="$DUMP_EROFS" python3 -B "$G/release/ota/sign_payload.py" "$D" --image "$NEW"
   [ ! -f "$D/payload.sig" ] && ok "the Z9X key signed nothing" || bad "release/ota/sign_payload.py wrote a signature"
   refuse "release/ota/make_manifest.py refuses an HB image" "its packages belong in --channel hb-nogms" \
-    env KEYS_DIR="$Z9K" DUMP="$DUMP_EROFS" python3 -B "$G/release/ota/make_manifest.py" --version 1.0.8 --version-code 10010 \
+    env KEYS_DIR="$Z9K" DUMP="$DUMP_EROFS" python3 -B "$G/release/ota/make_manifest.py" --version 1.0.8 --version-code 1000899 \
     --build-id x --build-utc 1 --image "$NEW" --full "$WORK/zips/lumen-os-hb-1.0.8-beta1-nogms-full-ota.zip" \
     --changelog "$WORK/changelog.json" --channel public-nogms --out "$WORK/zmo"
   [ ! -e "$WORK/zmo" ] && ok "release/ota/make_manifest.py wrote nothing" || bad "release/ota/make_manifest.py wrote a manifest"

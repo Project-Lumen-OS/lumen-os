@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# The version code of a release, by example: x.y.z[-betaN|-rcN] is x*1000000 + y*10000 + z*100 + n, n is N of a beta, 50 + N of a
+# candidate and 99 of the release itself. "-" is a version that has no code. Every program that makes or compares a code is held to
+# this table by its own test: release/ota/ota_conf.py (every tool of a release), VersionCode of image-plan (what an image has inside),
+# VersionScheme of lumen-updater (what a projector offers) and Ping of lumen-stats.
+# version	code
+0.0.0	99
+1.0.7	1000799
+1.0.8-beta3	1000803
+1.0.9	1000999
+1.0.10-beta1	1001001
+1.0.10-beta5	1001005
+1.0.10-beta49	1001049
+1.0.10-beta50	-
+1.0.10-beta0	-
+1.0.10-beta	-
+1.0.10-rc1	1001051
+1.0.10-rc2	1001052
+1.0.10-rc48	1001098
+1.0.10-rc49	-
+1.0.10-rc0	-
+1.0.10	1001099
+1.0.10-test	-
+1.0.11-beta1	1001101
+2.11.3-rc1	2110351
+2.13.4	2130499
+12.99.99-rc48	12999998
