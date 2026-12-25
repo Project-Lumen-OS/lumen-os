@@ -6,7 +6,7 @@ package org.lumen.projector.panel;
  * DisplayHelper / KeyStoneManager.isGameKeystoneMutex): refused only while a game really runs (IGmpf2 55 state
  * on, or the vendor's game picture 666 == 4) AND 647 is top speed (2 / 3). Basic (0 / 1) is never locked
  * (support_Trapezoid_GAME=true). Plain Java, no Android, no HAL: the family reads the values (Family.kstGameLocked),
- * this class only decides (sh test/kstgame/run.sh).
+ * this class only decides.
  */
 public final class KstGameLock {
     /** IGmpf 666 value of the vendor's game picture mode (stock getPictureMode() == 4). */

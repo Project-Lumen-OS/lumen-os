@@ -8,7 +8,10 @@
 //                    a projector that refuses, loses or changes them; ZoomSessionTest, ZoomStepsTest: the same for the zoom, with and without
 //                    its screen
 //                    StereoRunTest: 3D from the pick to the end of its video
-//                    AkPatternSpecTest: the unit of the corners that the vendor reports for the auto keystone pattern
+//                    AkPatternSpecTest: the unit of the corners that the vendor reports for the auto keystone pattern; AkStepsTest, AkBoardsTest:
+//                    its steps and its boards; AfAfterTest, AfTipsTest: what follows the autofocus, and the tip of a slow one
+//                    EarcRulesTest: the output of an eARC soundbar; VideoFormatRulesTest: the tips and the logos of the video formats;
+//                    StrPrepareTest: one deep sleep after the other
 //                    TileActionTest: when a tile of Lumen Home is not run; ManifestTest: what each app declares for the menu and for
 //                    older images
 //                    ModelMenuTest: what the MT9681 projectors take from the tables of their model; StockTablesTest: the tables of each
@@ -45,7 +48,7 @@
 //                    CornerViewTest, ZoomStageTest: their pictures and words in every language
 //                    X50VoiceTest: the mic key of the MT9681 family; RecentsActivityTest: the long press of Home; HomeRowsTest: the home
 //                    screen and the recent apps in the menu; CastOffTest: Google's Cast receiver
-// The other suites run from the tests of the parts and of the adapters (their run.sh).
+// The other suites run from the tests of the adapters (their run.sh).
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")
@@ -62,7 +65,8 @@ lumen.classes("main", app + lumen.gsi.resolve("vendors/xgimi/hal/mt9681-aidl/src
         .map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),
     *listOf("CornerSession", "GeometryOwner", "HeldMotor", "OwedCalls", "Placement", "Way", "ZoomScale", "ZoomSession", "ZoomSteps").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
     "org/lumen/projector/home/TileAction.java", "org/lumen/projector/display/StereoRun.java",
-    "org/lumen/projector/ak/AkPatternSpec.java")
+    *listOf("AfAfter", "AfTips", "ak/AkBoards", "ak/AkPatternSpec", "ak/AkSteps", "cec/EarcRules", "power/StrPrepare",
+        "video/VideoFormatRules").map { "org/lumen/projector/$it.java" }.toTypedArray())
 
 tasks.named<Test>("test") {
     lumen.readsTree(this, "apps/LumenProjector/AndroidManifest.xml", "vendors/xgimi/hal/mt9681-aidl/AndroidManifest.xml",

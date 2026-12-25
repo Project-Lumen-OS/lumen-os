@@ -5,7 +5,7 @@
 //   robolectricTest  AidlSessionTest: the HAL session of the app over made-up gmpf services, every call and its time
 //                    HbDeviceStateTest: what Lumen Home hears of the battery and of the tiles
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
-//                    GmpfStartTest (there too): what has to start before what
+//                    GmpfStartTest (there too): what has to start before what; StrGateTest (there too): what keeps it out of the deep sleep
 //                    AidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
 //                    ScreensaverRowsTest and ConsoleRowsTest (there too): the rows that these two modules have in the menu
 //                    GamePrefsTest (there too): the settings for consoles as an older version left them
@@ -26,7 +26,7 @@ val app = lumen.projector
 val adapter = listOf("gmpf-base", "gmpf", "aidl-gmpf").map { lumen.moduleDir.resolveSibling(it) }
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java", "org/lumen/projector/App.java",
     "org/lumen/projector/power/PowerPolicy.java",
-    "org/lumen/projector/device/DeviceStateProvider.java", "org/lumen/projector/panel/GmpfSensorReader.java",
+    "org/lumen/projector/device/DeviceStateProvider.java", "org/lumen/projector/panel/GmpfSensorReader.java", "org/lumen/projector/power/StrNoticeRules.java",
     "org/lumen/projector/dream/ScreensaverRows.java", "org/lumen/projector/game/ConsoleRows.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app + adapter).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
@@ -36,4 +36,4 @@ lumen.classes("main", listOf("vendors/xgimi/hal/aidl-gmpf/src", "apps/LumenProje
     "org/lumen/projector/panel/ColorSpaceRule.java")
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor").map { lumen.moduleDir.resolveSibling(it) })
 
-tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "vendors/xgimi/lines/hb/sensors.tsv", "devices/g0130/hal", "devices/g0147/hal", "vendors/xgimi/hal/aidl-gmpf/test/menu", "devices/g0130/research/aidl_codes.tsv") }
+tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "vendors/xgimi/lines/hb/sensors.tsv", "devices/g0130/image/hb_lumen_prop.txt", "devices/g0130/hal", "devices/g0147/hal", "vendors/xgimi/hal/aidl-gmpf/test/menu", "devices/g0130/research/aidl_codes.tsv") }

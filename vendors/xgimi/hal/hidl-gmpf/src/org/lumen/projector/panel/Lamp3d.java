@@ -8,7 +8,7 @@ package org.lumen.projector.panel;
  * a slider step does nothing; the press shows "Turn off 3D and try again"; the row is neither greyed nor hidden.
  * 3D = stock get3dMode() != 1: IGmpf 192 != 1, or 193 (3D as 2D) on, the same test as Snapshot.is3dActive. A failed
  * 192 read does not block, like the panel's other 3D gates (snap.fmt3d != null && ...). Also the picture mode lock of
- * the same rule list ({@link #modeLocks}). Plain Java: sh test/lamp3d/run.sh
+ * the same rule list ({@link #modeLocks}). Plain Java.
  */
 final class Lamp3d {
     /** KeyEvent.KEYCODE_DPAD_LEFT / KEYCODE_DPAD_RIGHT (plain Java, no android.view import). */

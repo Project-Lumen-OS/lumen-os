@@ -2,8 +2,8 @@
 package org.lumen.x50.projector;
 
 /**
- * The vendor calls of the stock 3D of the X50 family (X50 Ultra, Ultra Max, RS30, TITAN), implemented by {@link Gmpf},
- * faked by test/threed. Plain Java, no Android type. Stock caller of each: newsettings PictureRepository.setImage3D
+ * The vendor calls of the stock 3D of the X50 family (X50 Ultra, Ultra Max, RS30, TITAN), implemented by {@link Gmpf}.
+ * Plain Java, no Android type. Stock caller of each: newsettings PictureRepository.setImage3D
  * (the refusal list), PictureManager.set3dMode / get3dMode, through GmDisplayManager and the gmuiapi V3DisplayManager;
  * every one is a row of devices/g0111/research/allowed_lumenprojector.tsv with its argument range.
  */

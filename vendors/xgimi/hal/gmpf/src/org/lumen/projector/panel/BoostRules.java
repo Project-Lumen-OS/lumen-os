@@ -2,8 +2,7 @@
 package org.lumen.projector.panel;
 
 /**
- * Z9X HB: when Boost (lens display mode 1, DISPLAY 151 / 152) can be left, and what a refused 52(0) means. Plain Java
- * for the host test (core test/beta6).
+ * Z9X HB: when Boost (lens display mode 1, DISPLAY 151 / 152) can be left, and what a refused 52(0) means. Plain Java.
  *
  * Stock evidence (G0130 V6.16.24):
  * - The vendor's own rule table (the stock pq database of the model): settings_default row 17 gives lens_mode 1

@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the HIDL gmpf adapter (Z9X, RS 20 line) on Gradle (docs/TESTING.md): ./gradlew :hidl-gmpf:check
+//   test             PanelRulesTest, KstGameLockTest, Lamp3dTest: what the stock refuses
+//                    BoostRulesTest and DreamDefaultsTest (gmpf/test/java): the Boost of the user and of a picture mode; which screensaver an
+//                    update replaces
 //   robolectricTest  HidlSessionTest: the HAL session of the app over a made-up IGmpf, every call and its time
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
 //                    ScreensaverRowsTest and ConsoleRowsTest (there too): the rows that these two modules have in the menu
 //                    GamePrefsTest (there too): the settings for consoles as an older version left them
 //                    GmpfStartTest (there too): what has to start before what
 //                    StandbyTraceTest: the standby, every call to the light and to Android with its time;
+//                    StrGateTest (gmpf/test/robolectric): what keeps a projector out of the deep sleep
 //                    StandbyStateTest: what others hear of it; BootDarkTest: which boot is powered off again
 //                    HidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
 //                    HidlGameTest (gmpf/test/robolectric GameDoorsTrace): a speed of the game mode from the projector menu and the game menu
@@ -30,10 +34,13 @@ lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter 
     "org/lumen/projector/power/StandbyStateProvider.java", "org/lumen/report/AliveWatch.java",
     "org/lumen/projector/dream/ScreensaverRows.java", "org/lumen/projector/game/ConsoleRows.java")
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/audio/HidlPeq.java",
-    "org/lumen/projector/panel/GmpfSensorReader.java")
+    "org/lumen/projector/panel/GmpfSensorReader.java", "org/lumen/projector/power/StrNoticeRules.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app + adapter).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
+lumen.classes("main", (adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory },
+    *listOf("dream/DreamDefaults", "panel/BoostRules", "panel/KstGameLock", "panel/Lamp3d", "panel/PanelRules").map { "org/lumen/projector/$it.java" }.toTypedArray())
+sourceSets["test"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/java"))
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
 
-tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "vendors/xgimi/lines/z9x/sensors.tsv", "devices/g0082/hal", "vendors/xgimi/lines/rs20/hal", "vendors/xgimi/hal/hidl-gmpf/test/menu", "vendors/xgimi/hal-tables/gmpf-hidl") }
+tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "vendors/xgimi/lines/z9x/sensors.tsv", "devices/g0130/image/hb_lumen_prop.txt", "devices/g0082/hal", "vendors/xgimi/lines/rs20/hal", "vendors/xgimi/hal/hidl-gmpf/test/menu", "vendors/xgimi/hal-tables/gmpf-hidl") }

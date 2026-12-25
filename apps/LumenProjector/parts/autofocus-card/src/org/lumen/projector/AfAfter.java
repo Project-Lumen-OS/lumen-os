@@ -4,7 +4,7 @@ package org.lumen.projector;
 /**
  * The one action queued for "after the autofocus" (AfCardOverlay.runAfterCard, the quick panel the AF card closed).
  * Plain Java, no Android: AfCardOverlay keeps the windows and the timers, this class only decides who runs the
- * action and makes sure it runs at most once (sh test/afcard/run.sh).
+ * action and makes sure it runs at most once.
  *
  * The action is handed out by whichever comes first:
  * <ul>

@@ -2,7 +2,7 @@
 package org.lumen.projector.power;
 
 /**
- * HB beta6: the plain-Java decisions of {@link StrNotice} (host test test/beta6): which STR blocker it is and when the USB
+ * The decisions of {@link StrNotice}, plain Java: which STR blocker it is and when the USB
  * notice is due.
  */
 final class StrNoticeRules {
