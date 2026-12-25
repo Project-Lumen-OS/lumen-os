@@ -88,6 +88,7 @@ section general
   screen settings.sleep_timer
   -- display_menu
   choice eye [off, on] ordered
+  choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
   choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]
   choice settings.anim_speed [normal, fast, off]

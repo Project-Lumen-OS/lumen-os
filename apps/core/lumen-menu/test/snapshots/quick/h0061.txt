@@ -30,6 +30,7 @@ catalogue
     settings.launcher choice wide/small/round
     settings.recents action wide/small/round
     settings.casting action wide/small/round
+    settings.parental action wide/small/round
     settings.serial action wide/small/round
     serial.switch toggle small/wide/round
     serial.id_group choice wide/small/round

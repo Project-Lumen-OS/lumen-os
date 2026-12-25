@@ -123,6 +123,7 @@ section general
   choice settings.launcher [lumen, classic]
   screen settings.recents
   screen settings.casting
+  screen settings.parental
   page settings.serial
   -- more
   page settings.advanced

@@ -718,18 +718,15 @@ public final class Mt9681FeaturesTest {
         MenuProfile t = profile(gsi, "h0062");
         ok("h0062 profile valid " + t.problems(), t.ok());
         ok("h0062 profile is device h0062 / model H0062", "h0062".equals(t.device()) && "H0062".equals(t.model()));
-        // stock dianahypro has no (rs232-parental) 通用-家长设置 (general_v2 parental_settings); it has no screen_saver_simple
-        // either, but the screensaver rows with Show (Gallery and Photos) are on as on its X50 Ultra twin (2026-12-07)
+        // stock dianahypro has neither the parental page nor screen_saver_simple; both are Lumen's own and there as on the X50 Ultra
         java.util.Set<FeatureId> noSaver = new java.util.LinkedHashSet<>(u.features());
-        noSaver.remove(FeatureId.SETTINGS_PARENTAL);
         noSaver.add(FeatureId.PICTURE_ANTI_RBE_MODE);         // its picture_anti_rbe_entrance page has the mode (dianapro has not)
         // Turn off Original frame rate in 3D is in both profiles (the unit's real_cinema_mode decides, RealCinema)
         if (!StockLight.of("H0062").narrowLight()) noSaver.remove(FeatureId.PICTURE_IRIS_LIGHT);   // no unit tables read there
-        ok("TITAN Noir Pro profile = the Ultra profile but the parent page (stock dianahypro has none), plus the rainbow "
-                + "reduction mode; the screensaver rows with Show as on the Ultra",
+        ok("TITAN Noir Pro profile = the Ultra profile plus the rainbow reduction mode",
                 new java.util.LinkedHashSet<>(t.features()).equals(noSaver) && t.features().contains(FeatureId.SETTINGS_SCREENSAVER_DELAY)
                 && t.features().contains(FeatureId.SETTINGS_SCREENSAVER_SHOW)
-                && u.features().contains(FeatureId.SETTINGS_PARENTAL)
+                && t.features().contains(FeatureId.SETTINGS_PARENTAL)
                 && t.hints().equals(u.hints()) && t.pending().isEmpty());
         ok("TITAN picture.mode tokens = its tree list in its order", t.options(FeatureId.PICTURE_MODE).equals(FamilyModels.listTokens("H0062")));
         ok("TITAN eye options off / follow / rest (stock more_eye_state)", t.options(FeatureId.EYE).equals(List.of("off", "follow", "rest")));
