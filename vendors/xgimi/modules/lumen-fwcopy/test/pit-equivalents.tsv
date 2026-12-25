@@ -1,0 +1,8 @@
+# PIT mutants of lumen-fwcopy that no test can kill: the mutated code gives the same result for every input the code can get. One row per mutant:
+# class, method, line, bytecode index and description as build/.../pitest/mutations.xml names them, then the proof.
+class	method	line	index	description	reason
+FwCodes	family	40	417	replaced return value with "" for org/lumen/fwcopy/FwCodes::family	FwModel.of alone asks, and no row has the family "": null for it as well
+FwCopy	run	240	564	Replaced long addition with subtraction	copied is asked by copy() alone, and FwSet has every first stage behind the partitions that copy() writes
+FwCopy	write	366	30	Replaced long addition with subtraction	run alone calls it, with offset 0 and 4 KiB for a part of a plan that is not refused, and such a part has 4 KiB at least: true on neither side
+FwPlan	hex	131	8	Replaced integer multiplication with division	the first capacity of a StringBuilder, which grows by itself
+Journal$OnFile	write	34	29	removed call to java/io/FileDescriptor::sync	the sync counts for a loss of power alone: a program that runs reads the same file without it

@@ -15,7 +15,7 @@ half is written too, exactly the way XGIMI's own post-install step writes it, on
   update_engine copies that list from the running half (SOURCE_COPY with its own hash checks, the target half
   unbootable while it writes, read-back verify).
 - The image tools: `release/ota/fwset.py` reads the rows of `FwModel.java` for `ota_conf.py`;
-  `test/FwListsTest` pins every list in the tree (images, ota.conf, image checks) to the module.
+  `FwListsTest` pins every list in the tree (images, ota.conf, image checks) to the module.
 
 Classes: `FwModel` (per model family the stock `ro.product.ab_ota_partitions`, the A/B pairs of the stock dump, what
 the model keeps out of the copy or out of Lumen's own update, the first stage its stock post-install step writes; a new
@@ -154,13 +154,11 @@ record call, no journal. `RootMain fwcopy` (LumenDsuInstall) is that dry run on 
 
 ## Tests
 
-- `sh vendors/xgimi/modules/lumen-fwcopy/test/run.sh`: FwCopyTests (fake block devices: every branch, power cuts at many points
-  with and without the journal, read and write errors, corrupted writes, changing sources, size changes, the sync
-  order, the HB mboot copied by the install and absent from the update list, a kept part of a model, single copies,
-  missing halves, the dry run), FirstStageTests (the first stage: order and force_ro around the write, every refusal,
-  force_ro faults, a bad write, EXT_CSD or the file changing after the plan, the slot-set rule, power cuts inside it,
-  the rows of every model) and FwListsTest (every list in the tree).
-- `python3 vendors/xgimi/modules/lumen-fwcopy/test/mutate.py`: every safety rule broken once, every mutant must be killed.
+- `./gradlew :lumen-fwcopy:check`, over a projector in memory with the faults of a real one: FwSetTest (what is copied on each model, by the install and
+  by an update, and what never), PostWriteTest (the first stage of each model), FwPlanTest (what differs, and every reason to refuse it), FwCopyTest (the
+  order of a copy, the rehearsal, read and write errors, sources and sizes that change, force_ro faults, a loss of power at many points with and without
+  the journal) and FwListsTest (every list in the tree).
+- `./gradlew :lumen-fwcopy:pitCheck`: every rule broken once, and every mutant is killed or has its proof.
 - `bash vendors/xgimi/modules/lumen-fwcopy/test/fwsim.sh DUMP OTA_IMG`: the module on real partition images (the G0111 1.2.64
   dump with XGIMI's 1.2.54 images written over half b), a power cut in the middle, the run again, a third run.
 - `bash vendors/xgimi/modules/lumen-fwcopy/test/fwsim_hb.sh SLOTSET`: the module on both real halves of an HB after its stock

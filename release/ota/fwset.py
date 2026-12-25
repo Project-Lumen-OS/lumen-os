@@ -3,7 +3,7 @@
 """fwset.py: the XGIMI set of a model for the Python tools, read from the one place it is kept, the Java module
 vendors/xgimi/modules/lumen-fwcopy (FwModel rows, FwSet.NEVER and FwSet.DYNAMIC). The installer and the updater compile that
 module; this reader lets ota_conf.py check devices/<codename>/ota.conf ab_ota_partitions against the same data instead
-of a second copy (vendors/xgimi/modules/lumen-fwcopy/test FwListsTest pins both readers to one answer). A row is named
+of a second copy (FwListsTest of that module pins both readers to one answer). A row is named
 by its word, `layout` in the table [installer] of its models.
 """
 import os
