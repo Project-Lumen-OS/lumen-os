@@ -1,0 +1,116 @@
+fail=
+state=installing
+step=check
+mount system_a
+mount system_ext_a
+mount product_a
+said stock vendor_a is the running ROOT/stock/vendor: read there, not mounted again
+said stock APEX com.android.vndk.v33: the flattened ROOT/stock/system/system/apex/com.android.vndk.current
+gsi_tool status
+said ok model: XGIMI Z9X HB (G0130)
+said ok revision: G0130 on stock 6.16.24: cleared for the install from a DSU try
+said ok product: stock product Product_dapengse
+said ok config: the stock vendor has the config folder of the G0130
+said ok dsu: Lumen OS runs as a DSU try
+said ok image: the running image is Lumen OS for this projector
+said ok orange: boot state orange
+said ok ab: stock runs in slot a, Lumen OS goes to slot b
+said ok misc: A/B block: a: priority 15, tries 2, successful 1; b: priority 14, tries 3, successful 0; boot HAL merge status none (0), source slot a
+said ok ota: no update pending (update state none)
+said ok leftover: no leftovers of an earlier XGIMI update in the stock table
+said ok source: running image system_gsi, 3 MiB, AVB hash tree to check it against
+said ok super: room in super: 48 MiB free, Lumen OS takes 7 MiB; stock system_a stays where it is
+said ok slots: copied from stock after you allow it: armfw, optee, vbmeta_system, xgimiconfig; already the same: boot, bootdata, dtbo, mboot, tvconfig, tvservice, rom_emmc_boot; never copied: product, system, system_ext, vbmeta, vendor
+said ok vbmeta: vbmeta_b: the stock vbmeta with verification off (flags 3); vbmeta_a of stock: flags 0, flags 3 only after the slot switch (updates boot from slot a; stock starts with it)
+said ok blobs: 3 codec and audio files from the stock slot, set hb-v61624-a
+said ok hal: boot HAL bootctl
+said ok gsi: gsid answers (running)
+said ok google: Google services: no
+said info power: keep the projector plugged in and do not switch it off until Lumen OS has started
+said info stick: have the XGIMI restore USB stick for this model ready (the way back if anything fails)
+said info erase: ALL data on the projector is erased on the next start (stock apps, accounts, settings, files)
+step=verify
+said image matches its hash tree (2 MiB)
+said image sha256 4623262c9ad18e714a450c48ad25ed67da836bc5dbb1bbbc05417a9aa221b92a
+step=unbootable
+hal setUnbootable 1
+said slot b marked unbootable: a: priority 15, tries 2, successful 1; b: priority 14, tries 0, successful 0
+step=backup
+step=slots
+said the XGIMI files to copy: armfw, optee, vbmeta_system, xgimiconfig (1 MiB) from half a to half b, each source read twice with the same sha256
+write-open /dev/block/by-name/armfw_b
+write /dev/block/by-name/armfw_b 0+4096 ad7facb2
+write-open /dev/block/by-name/optee_b
+write /dev/block/by-name/optee_b 0+4096 ad7facb2
+write-open /dev/block/by-name/vbmeta_system_b
+write /dev/block/by-name/vbmeta_system_b 0+4096 ad7facb2
+write-open /dev/block/by-name/xgimiconfig_b
+write /dev/block/by-name/xgimiconfig_b 0+4096 ad7facb2
+write-open /dev/block/by-name/armfw_b
+write /dev/block/by-name/armfw_b 4096+258048 a9ac5eec
+write /dev/block/by-name/armfw_b 0+4096 9db2be71
+said copied and read back: armfw_a -> armfw_b (485865ea8c62e280f765047b711a5b9a213dc97773b7d4478bb4d0abd9f6b31c)
+write-open /dev/block/by-name/optee_b
+write /dev/block/by-name/optee_b 4096+258048 90d6d7bc
+write /dev/block/by-name/optee_b 0+4096 42af6c0f
+said copied and read back: optee_a -> optee_b (5dfed845a194d97c675d45c2bb5c60a23961a4b18059d2938a9a47afc953a4e0)
+write-open /dev/block/by-name/vbmeta_system_b
+write /dev/block/by-name/vbmeta_system_b 4096+258048 baff32f2
+write /dev/block/by-name/vbmeta_system_b 0+4096 75d03998
+said copied and read back: vbmeta_system_a -> vbmeta_system_b (e122c5b1b186b974e7eba45c13a679cd89528116a9d1422cdb78d47a7b8568d3)
+write-open /dev/block/by-name/xgimiconfig_b
+write /dev/block/by-name/xgimiconfig_b 4096+258048 0fed0e74
+write /dev/block/by-name/xgimiconfig_b 0+4096 563c5177
+said copied and read back: xgimiconfig_a -> xgimiconfig_b (b03db020c08ce8df936c705735add4ea1733e1b57706d2208f4daf719b286ef8)
+step=vbmeta
+write-open /dev/block/by-name/vbmeta_b
+write /dev/block/by-name/vbmeta_b 0+65536 a0ac5fbe
+said written: vbmeta_b (flags 3)
+step=system
+dmCreate lumen_dsu_system rw
+write-open dm lumen_dsu_system
+write /dev/block/by-name/super 16777216+1048576 b8a71b03
+write /dev/block/by-name/super 17825792+1048576 b0a90381
+write /dev/block/by-name/super 18874368+28672 68c0cd56
+said written: lumen_dsu_system (3 MiB at sector 32768)
+dmDelete lumen_dsu_system
+step=blobs
+dmCreate lumen_dsu_blobs rw
+write-open dm lumen_dsu_blobs
+write /dev/block/by-name/super 19922944+4194304 c6401c87
+said written: lumen_dsu_blobs (4 MiB at sector 38912)
+dmDelete lumen_dsu_blobs
+step=google
+said Google services: not chosen
+step=table
+write-open /dev/block/by-name/super
+write /dev/block/by-name/super 77824+844 07e33435
+said written: LP metadata slot 1 (primary)
+write-open /dev/block/by-name/super
+write /dev/block/by-name/super 274432+844 07e33435
+said written: LP metadata slot 1 (backup)
+dmCreate lumen_dsu_check ro
+dmDelete lumen_dsu_check
+said checked through the new table: system_b
+dmCreate lumen_dsu_check ro
+dmDelete lumen_dsu_check
+said checked through the new table: lumen_blobs_b
+step=wipe
+write-open /dev/block/by-name/misc
+write /dev/block/by-name/misc 0+2048 a829dc57
+said written: misc: recovery --wipe_data request
+step=activate
+hal setActive 1
+hal setActive 0
+hal setUnbootable 1
+write-open /dev/block/by-name/misc
+write /dev/block/by-name/misc 0+2048 e5a00aa9
+said written: misc: wipe request taken back
+write-open /dev/block/by-name/super
+write /dev/block/by-name/super 77824+65536 80590b12
+said written: LP slot 1 primary restored
+write-open /dev/block/by-name/super
+write /dev/block/by-name/super 274432+65536 80590b12
+said written: LP slot 1 backup restored
+fail=activate
+state=failed_stock_safe

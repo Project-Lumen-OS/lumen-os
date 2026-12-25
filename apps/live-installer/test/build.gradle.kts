@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the installer of Lumen OS Live (docs/TESTING.md): ./gradlew :live-installer:check
 //   test             JUnit 5 + Truth (test/java): the check, the dry run and the whole install on made-up projectors (Scenario), each write guard,
+//                    the recorded sequences of a check, a dry run and an install (SequenceTest, test/recorded)
 //                    and the readers of the formats of a stock system. It needs python3 and mke2fs. RealStockTest wants files of real projectors
 //   robolectricTest  on Android 14 without a device (test/robolectric): its texts (InstallerTextsTest), its screens in every
 //                    language (InstallerScreensTest), the keys and the lock of a running install (InstallKeysTest)
@@ -29,6 +30,8 @@ lumen.resourceNames("org.lumen.icons")
 tasks.test {
     maxHeapSize = "1g"
     lumen.fileProperty(this, "installer.res", lumen.moduleDir.resolve("res"))
+    lumen.fileProperty(this, "installer.recorded", lumen.moduleDir.resolve("test/recorded"))
+    systemProperty("lumen.recorded", layout.buildDirectory.dir("recorded").get().asFile.path)
     lumen.fileProperty(this, "avbtool", lumen.gsi.resolve("tools/sign/third_party/avbtool.py"))
     lumen.readsTree(this, "apps/live-installer/test/plan_reference.py", "release/ota/image/blobs_allow.txt", "release/ota/image/gapps_allow.txt",
         "release/ota/test/gapps_heads", "devices/g0111/image/x50_blobs_allow.txt", "devices/g0130/image/blobs_allow.txt", "devices/g0130/image/gapps_allow.txt")

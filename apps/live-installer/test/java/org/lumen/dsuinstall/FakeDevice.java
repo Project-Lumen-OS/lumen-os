@@ -29,7 +29,17 @@ final class FakeDevice implements Device {
     final Map<String, List<String>> stacks = new HashMap<>();   // mount point -> dm names under it (top first)
     final Map<String, String> mountPoints = new HashMap<>();    // mount point -> its folder in the fake
     final Map<String, String> payloadDirs = new HashMap<>();    // sha256 of a payload -> prepared dir
-    final List<String> gsiCalls = new ArrayList<>(), log = new ArrayList<>(), events = new ArrayList<>();
+    /** everything that happened, in its order: what was said, done and written, and the properties the app follows (SequenceTest) */
+    final List<String> journal = java.util.Collections.synchronizedList(new ArrayList<>());
+    final List<String> gsiCalls = noted("gsi_tool "), log = noted("said "), events = noted("");
+
+    /** a list whose every new line goes into the journal too */
+    private List<String> noted(String what) {
+        return new ArrayList<String>() {
+            @Override public boolean add(String s) { journal.add(what + s); return super.add(s); }
+        };
+    }
+
     List<String> stack = new ArrayList<>();
     boolean failSetActive, noopSetActive, failUnbootable;
     /**
@@ -84,6 +94,7 @@ final class FakeDevice implements Device {
             return;
         }
         props.put(key, value);
+        if (key.matches("sys\\.lumen\\.dsu\\.(step|state|fail|plan|live|fwcopy|fwcopy_plan)")) journal.add(key.substring(14) + "=" + value);
         if (onProp != null) onProp.accept(key, value);
     }
 
@@ -162,6 +173,7 @@ final class FakeDevice implements Device {
 
         @Override public void write(long off, byte[] b, int o, int n) throws IOException {
             dirty = true;
+            journal.add("write " + path + " " + off + "+" + n + " " + Bin.hex(Bin.sha256(java.util.Arrays.copyOfRange(b, o, o + n))).substring(0, 8));
             file.write(off, storage.written(path, off, java.util.Arrays.copyOfRange(b, o, o + n)), 0, n);
         }
 
