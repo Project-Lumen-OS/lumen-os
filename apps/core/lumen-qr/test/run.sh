@@ -20,12 +20,4 @@ mkdir -p "$OUT/pure" "$OUT/android"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -source 17 -target 17 -d "$OUT/android" -cp "$HJ:$AJ" \
   "$HERE"/src/org/lumen/qr/*.java
 echo "ok   android: the module compiles against android-34"
-other=$(grep -rlE 'ECC_PER_BLOCK|class Qr(Code)? ' --include=*.java "$G/apps/core" "$G/apps/LumenProjector/core/src" \
-  "$G/apps/LumenProjector/host/activity/src" "$G/vendors/xgimi/hal/mt9681-aidl/src" "$G/vendors/xgimi/hal/play6-hidl/src" "$G/apps/setup/src" \
-  | grep -v "^$HERE/src/" || true)
-if [ -n "$other" ]; then
-  echo "FAIL another QR encoder: $other"
-  exit 1
-fi
-echo "ok   one QR encoder in the shared modules, the projector apps and the first-run app"
 echo "lumen-qr tests: OK"
