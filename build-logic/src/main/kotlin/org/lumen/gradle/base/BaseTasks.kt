@@ -55,7 +55,7 @@ object BaseContainer {
         appendLine("attempts $ATTEMPTS")
         for ((name, _) in recipe.patches) appendLine("patch $name")
         for (file in files) appendLine("file $file")
-        appendLine("docker ${build(recipe, host, files.toList()).joinToString(" ")}")
+        appendLine("docker ${build(recipe, host, PatchedSources.mounts(recipe.patches)).joinToString(" ")}")
     }
 }
 

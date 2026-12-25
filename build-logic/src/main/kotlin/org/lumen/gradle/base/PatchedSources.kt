@@ -46,7 +46,7 @@ class PatchedSources(private val sources: File, private val out: File) {
         overrides.erase()
         Files.move(new.toPath(), overrides.toPath())
         list.writeText(paths.joinToString("") { "${InputStore.sha256(File(overrides, it))}  $it\n" })
-        return directories.toList() + paths.filter { path -> directories.none { path.startsWith("$it/") } }
+        return mounts(directories, paths)
     }
 
     private fun apply(name: String, change: SourcePatch.FilePatch, new: File, directories: MutableSet<String>) {
@@ -63,6 +63,16 @@ class PatchedSources(private val sources: File, private val out: File) {
             } else throw GradleException("$name: ${change.path} is not in $sources")
         } else if (change.creates) throw PatchRefused("${change.path}: the patch makes a file that is there already")
         copy.writeBytes(change.apply(if (copy.isFile) copy.readBytes() else ByteArray(0)))
+    }
+
+    companion object {
+        /** The places that [make] names for these patches, without the sources: a patch that makes a file has its whole directory. */
+        fun mounts(patches: List<Pair<String, File>>): List<String> {
+            val changes = patches.flatMap { (_, file) -> SourcePatch.parse(file.readBytes()).files }
+            return mounts(changes.filter { it.creates }.map { it.path.substringBeforeLast('/', "") }.toSortedSet(), changes.map { it.path }.distinct().sorted())
+        }
+
+        private fun mounts(directories: Set<String>, paths: List<String>) = directories.toList() + paths.filter { path -> directories.none { path.startsWith("$it/") } }
     }
 
     /** Copies [from] to [to] with its links as links, but leaves the files that a patch has changed already. */

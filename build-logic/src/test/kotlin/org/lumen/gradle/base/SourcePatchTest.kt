@@ -22,7 +22,7 @@ class SourcePatchTest {
     private fun apply(text: String, before: String) = String(SourcePatch.parse(text.toByteArray()).files.single().apply(before.toByteArray()))
     private fun lay(vararg texts: String): List<String> {
         patches = texts.mapIndexed { i, text -> "set/$i" to dir.put("$i.patch", text) }
-        return PatchedSources(sources, out).make(patches)
+        return PatchedSources(sources, out).make(patches).also { assertEquals(it, PatchedSources.mounts(patches), "the plan names other places") }
     }
     private fun result(path: String) = File(out, "overrides/$path").readText()
 
