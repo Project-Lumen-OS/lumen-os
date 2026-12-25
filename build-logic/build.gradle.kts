@@ -3,6 +3,7 @@
 //   lumen.host-test, lumen.pitest, lumen.robolectric  the host tests of a module (test/build.gradle.kts)
 //   lumen.pipeline                                   the root build: every task of group lumen
 //   lumen.inputs                                     files from outside, doctor, SDK, own base (docs/ENVIRONMENT.md)
+//   lumen.release                                    the steps of a release behind the signed images (docs/RELEASE.md)
 //   lumen.kotlin-cli                                 the Kotlin command line of our tools (tools/kt)
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -29,7 +30,7 @@ tasks.test {
     val root = rootDir.parentFile
     systemProperty("repository", root.path)
     inputs.files(listOf("inputs.lock", "android-sdk.lock", "android-tools.lock", "image-plan/layer/bases.tsv").map(root::resolve),
-        fileTree(root.resolve("lineage")), fileTree(root.resolve("tools/container")), root.resolve("platform/kernel/tools/Dockerfile.clang11"),
+        fileTree(root.resolve("lineage")), fileTree(root.resolve("tools/container")), fileTree(root.resolve("tools/release")), root.resolve("platform/kernel/tools/Dockerfile.clang11"),
         fileTree(root.resolve("image-plan/packaging-tasks/src/main/kotlin/org/lumen/gradle/erofs")))
         .withPropertyName("repositoryFiles").withPathSensitivity(PathSensitivity.RELATIVE)
 }
@@ -67,6 +68,10 @@ gradlePlugin {
         create("inputs") {
             id = "lumen.inputs"
             implementationClass = "org.lumen.gradle.InputsPlugin"
+        }
+        create("release") {
+            id = "lumen.release"
+            implementationClass = "org.lumen.gradle.ReleasePlugin"
         }
         create("kotlinCli") {
             id = "lumen.kotlin-cli"

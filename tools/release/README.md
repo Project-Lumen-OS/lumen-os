@@ -1,10 +1,10 @@
 # tools/release: one release kit for every model
 
-**State.** The new build ([image-plan](../../image-plan/README.md)) ends with an image that is not signed. What follows it, the
-signatures, the update packages, the catalogs and the publication, still has its former form in Python and shell and waits for
-stages of its own in Gradle. Until then this repository makes no release. The private keys lie outside of
-every repository in one directory, `{keys}` in the texts and descriptors. `LUMEN_KEYS` names it, without it it is
-`~/.lumen-keys`. These parts belong to it and stay until then:
+**State.** The build ([image-plan](../../image-plan/README.md)) ends with an image, and the programs here make a release of it. The tasks of the
+group `release` start them: `releaseCheck`, `releaseRun`, `releaseStatus`, `releaseGo`, `releasePublish`, `releaseAgain` and `releaseWithdraw`
+([docs/RELEASE.md](../../docs/RELEASE.md#from-the-signed-images-to-the-publication)). They are the same programs as in the table below. The private keys lie
+outside of every repository in one directory, `{keys}` in the texts and descriptors. `LUMEN_KEYS` names it, without it it is
+`~/.lumen-keys`. These parts belong to a release:
 
 | what | where |
 |---|---|
@@ -39,13 +39,13 @@ name, `build-host` in the descriptors, and `IMAGE_HOST` gives another one for on
 | image | build host | `./gradlew image -Pmodel=CODE -PimageVersion=V -PsignedFiles=DIR` with what came back. Without it the image is unsigned, and none has the version of a release. What follows takes the signed image with its receipt `summary.tsv` beside it |
 | finished image | build host | `python3 -B release/ota/check_finished.py --model CODE IMAGE`: the receipt, the signers, the [policy of the images](../../image-plan/policy/README.md) (adb, keys, the version code, foreign apps, files of the manufacturer), the film database key, the boot gate, the lists of the privileged packages, the update certificates. The tools of `release/ota` ask it by themselves (`scanner` in the `[ota]` tables), `ota.sh` asks it for the others, the computer release of the Play 6 (ext4) among them |
 | digests | build host | `bash tools/release/ota.sh unsigned CODENAME VERSION IMAGE OUT` (models with updates): make_ota.py unsigned (`--device` with an ota table, else the model's `SUPER_GROUP`), then `sign_payload.py --check-only` recomputes `payload.hash` / `metadata.hash` without a key; the signing computer signs them with `sign.sh CODENAME VERSION DIR --digests`. |
-| finish | build host | `bash tools/release/ota.sh finish CODENAME VERSION IMAGE OUT CHANGELOG.json`: the package, its signature (own certificate yes, sibling no), ota_extractor byte for byte (without an ota table also `check_release_assets.py`), the file of every updater channel unsigned (`make_manifest.py --unsigned`) |
+| finish | build host | `bash tools/release/ota.sh finish CODENAME VERSION IMAGE OUT CHANGELOG.json`: the package, its signature (own certificate yes, sibling no), ota_extractor byte for byte (without an ota table also `check_release_assets.py`), the file of every updater channel unsigned (`make_manifest.py --unsigned`). Red without the [OTA tools](../../docs/RELEASE.md#the-ota-tools), which prove the package |
 | kit | build host | `bash tools/release/ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES CHANGELOG.json`: hard links, SHA256SUMS, notes, one file per channel of `CHANNEL_LIST` (an installer file in the shape of the live one; the first one of a model, 404 on the live URL, is made from the registry and the image, whose blobs set is in `blobs_allow.txt` or in the allow list the repo's recipe installs, when the image carries the recipe's `blobs.conf`, list and reader byte for byte, `LIVE_BETA` = a file or URL to copy from instead) |
 | kit of Lumen OS Live | build host | `bash tools/release/ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES`: `system_dsu.img`, which is the image with an AVB hashtree footer under a key that is thrown away, `trial.sh` out of `vendors/<vendor>/trial.sh.in`, SHA256SUMS of both, notes |
 | build record | build host | `build_info.py`, run by `ota.sh kit`: BUILD_INFO.txt out of the receipt and the image |
 | delta | both | `python3 tools/release/delta.py` (below): the update from the build the channel names now, beside the full package |
 | sign | signing computer | `bash tools/release/sign.sh CODENAME VERSION KIT`: SHA256SUMS, the two channel manifests, the payload digests; only small files cross the line, keys never leave the signing computer |
-| verify | any | `bash tools/release/verify.sh CODENAME VERSION DIR`: sums, signatures (sibling refuses), trial.sh, manifests, payload |
+| verify | any | `bash tools/release/verify.sh CODENAME VERSION DIR`: sums, signatures (sibling refuses), trial.sh, manifests, and the payload of an update package, which needs the OTA tools |
 | source | build host | BEFORE the images are built: P, the commit they are built from, is on `main` of this repository; every build of the release runs with `LUMEN_SOURCE_COMMIT=P` (the build writes `ro.lumen.source_commit=P` next to `ro.lumen.build_id`, and BUILD_INFO.txt of the kit gets `source_commit=P`); `bash tools/release/source_gate.sh KIT` (publish.sh runs it first): P on the public main, nothing held back, the public BUILD_INFO.txt (test `tools/devices/test/source_commit_test.sh`) |
 | withdraw | build host | `bash tools/release/withdraw.sh CODENAME VERSION KIT/live_before [--first] [--really TAG]` ([a wave of betas](#a-wave-of-betas)) |
 | publish | build host | `bash tools/release/publish.sh CODENAME VERSION KIT` with `GH_TOKEN` of an account that may write releases, and nothing else: the source gate, pre-release on the source commit P (make_latest=false), upload with BUILD_INFO.txt, download back + verify, the beta channel files (never the stable one), Latest unchanged; `--dry-run` first (no token) |
@@ -91,12 +91,12 @@ there when it is started again. It waits for the signing computer (`DIR/ask`, `w
 tag and the commit of one model after its dry run, and without it nothing is published.
 
 ```sh
-python3 -B tools/release/wave.py check --tags tags.txt       # the table against the registry and the releases
+./gradlew releaseCheck -Ptags=tags.txt                       # the table against the registry and the releases
 python3 -B tools/release/wave.py candidates                  # the lines `candidates` for each devices/<model>/model.toml
-python3 -B tools/release/wave.py run --work DIR --images image-plan/build/images
+./gradlew releaseRun -Pwork=DIR -Pimages=image-plan/build/images
 python3 -B tools/release/wave.py sign DIR/ask                # on the signing computer, then the queue again
-python3 -B tools/release/wave.py go --work DIR g0111 TAG COMMIT
-GH_TOKEN=... python3 -B tools/release/wave.py run --work DIR --publish
+./gradlew releaseGo -Pwork=DIR -Pmodel=g0111 -Ptag=TAG -Pcommit=COMMIT
+GH_TOKEN=... ./gradlew releasePublish -Pwork=DIR
 ```
 
 After each group of models the catalog is built and signed again, because people with Lumen OS Live see a beta only through it.
@@ -141,7 +141,7 @@ system.img of the source release (its signed SHA256SUMS), the delta zip and meta
 | step | host | command |
 |---|---|---|
 | source | build host | `delta.py source CODENAME --channel <live updater channel URL> --out SRC`: downloads and checks the source image (signature of SHA256SUMS, sha256, its build_id and version_code = the channel's) |
-| build | build host | `delta.py build CODENAME --source SRC --like FULL_DIR --new NEW.img --out DIR`: make_ota unsigned with --old (same timestamp and super group as the full package in FULL_DIR), then APPLY_OK: update_engine's apply code on the host turns SRC's image into NEW byte for byte |
+| build | build host | `delta.py build CODENAME --source SRC --like FULL_DIR --new NEW.img --out DIR`: make_ota unsigned with --old (same timestamp and super group as the full package in FULL_DIR), then APPLY_OK: update_engine's apply code (`delta_generator` of the OTA tools) turns SRC's image into NEW byte for byte |
 | sign | signing computer | copy DIR/{ota.json,payload.hash,metadata.hash,source.json} to the signing computer, `delta.py sign CODENAME DIR`, payload.sig + metadata.sig back (refused by every other model's certificate) |
 | finish | build host | `delta.py finish CODENAME DIR --old SRC/<image> --new NEW.img`: the signed `...-from-<old>-ota.zip` + `-payload_metadata.bin`, applied again from the zip |
 | entry | build host | `delta.py entry CODENAME DIR --manifest <the updater channel json> --base-url https://github.com/<repo>/releases/download/<TAG>/`: the `incremental` entry, then the signing computer signs the manifest as usual |

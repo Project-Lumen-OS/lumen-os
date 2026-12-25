@@ -9,12 +9,41 @@ The packages are signed before the image is packed, not behind it: `signOrder` s
 | image | the packages, the system layer and the base become one image, and the checks ask it ([BUILD.md](BUILD.md)) | works. Our bases are not public, everybody else needs one of his own |
 | review | a person looks at every path that the image changes. A release differs in nothing from what was reviewed | works |
 | sign | packages and APEX modules get the keys of their model. The build orders the files and proves what comes back ([README of image-plan](../image-plan/README.md#signed-files)) | works, in one way for every model. The computer with the keys runs [tools/sign](../tools/sign/README.md) |
-| release | the files, the sums and the notes on GitHub | not in Gradle yet, `tools/release` |
-| ota | the update package, its signature and the file that installed systems ask for an update | not in Gradle yet, `release/ota` |
-| live-catalogue | Lumen OS Live offers the version for the stocks that it may start | not in Gradle yet, the new workflow only rehearses it |
+| ota | the update package, its signature and the file that installed systems ask for an update | works, [below](#from-the-signed-images-to-the-publication) |
+| release | the files, the sums and the notes on GitHub | works for a beta, below. A stable has no program yet |
+| live-catalogue | Lumen OS Live offers the version for the stocks that it may start | `tools/devices/installer_catalog.py` makes and signs it, a person uploads it |
 
-The workflow `release.yml` has these stages in this order. Each one needs somebody who lets it go, and today each one ends with `not connected yet`. [tools/release/README.md](../tools/release/README.md) describes the scripts that do the work until then. `tools/release/wave.py` runs those of the stages
-release and ota for all models that get a beta, and stops where a signature or a person is needed.
+The workflow `release.yml` has stages of the same names. Each one needs somebody who lets it go, and today each one ends with `not connected yet`.
+
+## From the signed images to the publication
+
+One computer takes the signed images of all models that get a beta through these steps. It goes as far as each model gets, and goes on from there when it is started again. The programs behind the tasks and every step are described in [tools/release/README.md](../tools/release/README.md).
+
+```sh
+./gradlew doctor -Prelease=true                                  # what this computer lacks for a release
+./gradlew releaseCheck                                           # the table of the next betas against the registry
+./gradlew releaseRun -Pwork=<dir> -Pimages=image-plan/build/images     # update packages, notes, sums, a dry run. Publishes nothing
+./gradlew releaseStatus -Pwork=<dir>                             # how far each model is and what it waits for
+./gradlew releaseGo -Pwork=<dir> -Pmodel=g0111 -Ptag=<tag> -Pcommit=<commit>    # a person lets one model go
+GH_TOKEN=... ./gradlew releasePublish -Pwork=<dir>               # what has its go, and nothing else
+```
+
+`-Pmodels=g0111,g0063` narrows most of them. `releaseRun` stops twice for the computer with the keys: `<dir>/ask` has the small files to sign, and their signatures come back into it. `releaseAgain` forgets a step, and `releaseWithdraw` takes a bad beta back.
+
+### The OTA tools
+
+An update package is made and proven by two programs of Android, `delta_generator` and `ota_extractor`. They are the input `ota-tools` of `inputs.lock`. The project does not give the file out, it lies in the release `build-inputs-1` of the private repository beside the bases. Whoever has it, says once where:
+
+```sh
+./gradlew fetchInputs -Pinputs=ota-tools -PlumenInputs=<directory with the file>
+```
+
+`release/ota` and `tools/release` take the two programs from there, unless `DELTA_GENERATOR`, `OTA_EXTRACTOR` or `PATH` name others. Without them no package is finished and none is accepted. They come out of the sources of the `arm64` base ([BASE.md](BASE.md)), and the last line that the second command prints is the row for `inputs.lock`:
+
+```sh
+./gradlew buildBase -Pbase=arm64 -PbaseTargets=delta_generator,ota_extractor -PbaseSources=/big/android -PbaseOut=/big/ota-tools
+bash release/ota/pack_ota_tools.sh /big/ota-tools/host/linux-x86 <directory>
+```
 
 ## Checking build, beta, stable
 
