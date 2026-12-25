@@ -115,7 +115,7 @@ lumen-cec-defaults	test	headers	apps/core/lumen-cec/test/defaults/run.sh
 lumen-cec-parity	test	-	apps/core/lumen-cec/test/parity/run.sh
 lumen-cec-wakeflag	test	-	apps/core/lumen-cec/test/wakeflag/run.sh
 lumen-contrib	test	-	apps/core/lumen-contrib/test/run.sh
-lumen-control	outdated	-	apps/core/lumen-control/test/run.sh
+lumen-control	test	headers,sdk	apps/core/lumen-control/test/run.sh
 lumen-download	test	-	apps/core/lumen-download/test/run.sh
 lumen-download-bench	device	-	apps/core/lumen-download/test/bench/run.sh
 lumen-files-access	test	-	apps/core/lumen-files-access/test/run.sh

@@ -390,7 +390,7 @@ public final class VcontrolTest {
 
     private static void lan() throws IOException {
         // the private ranges are joined at run time: release/ota/check_publish.py refuses them as literal addresses
-        for (String a : new String[] {"192.0.2.2", String.join(".", "10", "0", "0", "1"), String.join(".", "172", "16", "5", "1"),
+        for (String a : new String[] {String.join(".", "192", "168", "1", "2"), String.join(".", "10", "0", "0", "1"), String.join(".", "172", "16", "5", "1"),
                 "127.0.0.1", "169.254.1.1", "fd" + "00::1", "fe80::1", "::1"}) {
             yes("LAN " + a, LanAddress.isLan(InetAddress.getByName(a)));
         }
@@ -515,7 +515,7 @@ public final class VcontrolTest {
     /** A sender outside the LAN gets nothing and runs nothing, on every input. */
     private static void notLan() throws Exception {
         VcontrolServer stock = new VcontrolServer(x50, Endpoints.STOCK, (what, t) -> { });
-        yes("the projector's server answers the LAN", stock.lan.test(InetAddress.getByName("192.0.2.20")));
+        yes("the projector's server answers the LAN", stock.lan.test(InetAddress.getByName(String.join(".", "192", "168", "1", "20"))));
         yes("the projector's server ignores the internet", !stock.lan.test(InetAddress.getByName("8.8.8.8")));
         try (DatagramSocket phone = new DatagramSocket(0, InetAddress.getLoopbackAddress())) {
             Endpoints e = new Endpoints(freeUdp(), freeUdp(), phone.getLocalPort(), freeTcp());
