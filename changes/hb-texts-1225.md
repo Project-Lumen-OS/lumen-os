@@ -1,0 +1,1 @@
+- Z9X HB (G0130, G0148, G0118): the window that asks to line the picture up with the screen before auto keystone, and the note that a setting turns off dynamic black enhancement, are now in all 17 languages. Before, they were in English and Russian only. Checked by tests, not yet on a projector.
