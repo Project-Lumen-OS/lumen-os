@@ -31,11 +31,11 @@ A build of Android never gives the same bytes twice. A base of your own is there
 
 ## Building one
 
-You need Docker, 400 GB of free disk, 32 GB of memory and some hours.
+You need Docker, 250 GB of free disk, 32 GB of memory and some hours. The sources take 115 GB, the build of a base 65 to 80 GB.
 
 ```sh
 ./gradlew basePlan -Pbase=arm64                                  # what will be done, without doing it
-./gradlew baseSources -PbaseSources=/big/android                 # the Android sources, about 200 GB
+./gradlew baseSources -PbaseSources=/big/android                 # the Android sources, 115 GB
 ./gradlew basePatches -Pbase=arm64 -PbaseSources=/big/android    # do the patches belong to these sources?
 ./gradlew buildBase -Pbase=arm64 -PbaseSources=/big/android -PbaseOut=/big/arm64
 ```
@@ -43,14 +43,17 @@ You need Docker, 400 GB of free disk, 32 GB of memory and some hours.
 * The sources are those of `lineage/manifests/lumen-lineage-21.xml`, every project at one commit. Where the manifest names a tag, `tags.tsv` beside it has the commit. If the download stops, start it again.
 * The sources are only read. A patched file is a copy in `overrides` of the build and is mounted over the original, so one tree of sources serves all bases. A patch has to fit exactly, line by line.
 * The Android build runs in the container of `lineage/Dockerfile`, where every version is fixed.
+* Sources that are copied from another computer need `.repo` too. The object store in it may be left out but for the commit that each project stands at: the build asks `repo` for them and writes them into `etc/build-manifest.xml` of the image.
 * Keep the directory of the build. The next build of the same base then makes only what has changed.
+
+Where Gradle itself runs in a container without docker, `basePatches` and `basePlan` do their part there. The last lines of the plan are the order for docker and the source key.
 
 At the end `/big/arm64` has the image in `target/product/generic_arm64/system.img`, its SHA-256 in `BASE_INFO.txt` and in `base-sources.txt` everything it was made from. How an image is built on it is in [SELFBUILD.md](../image-plan/SELFBUILD.md).
 
 | property | what for |
 |---|---|
 | `-PbaseTargets=bootctl` | only these modules of Android instead of the image |
-| `-PbaseJobs=8` `-PbaseMemory=40g` `-PbaseNice=19` | how much of the computer the build may take. Without the first one it is 12 jobs |
+| `-PbaseJobs=8` `-PbaseMemory=40g` `-PbaseNice=19` | how much of the computer the build may take. Without the first one it is 12 jobs. Many Java steps take 3 GB each and start together: 20 GB are enough for 5 jobs, not for 9 |
 | `-PbaseFloorMb=6144` | the build is stopped if less memory is free. 0 is never |
 | `-PbaseCcache=<directory>` `-PbaseCcacheProgram=<static ccache>` | a cache for the C compiler |
 

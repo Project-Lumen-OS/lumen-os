@@ -3,7 +3,7 @@
 The project does not give out the three Android bases that `inputs.lock` names. So everybody else builds one, and makes the image on it. An Android build does not repeat byte for byte, so your base has another SHA-256 than ours.
 The image goes through the same steps, tables and questions, and every answer about it says `SELF_BUILD` with the SHA-256 of your base.
 
-1. **Build the base** as [BASE.md](../docs/BASE.md) says. That needs Docker, 400 GB of disk and some hours.
+1. **Build the base** as [BASE.md](../docs/BASE.md) says. That needs Docker, 250 GB of disk and some hours.
 
    ```sh
    ./gradlew baseSources
