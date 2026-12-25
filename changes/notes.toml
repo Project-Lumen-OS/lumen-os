@@ -430,7 +430,6 @@ for = "x50 titan rs30 mira aura dangbei"
 from = "eye-cover-1226.md"
 en = "While the eye protection covers the picture, only the gear key and the power key work. The gear asks whether to turn the protection off. Source, voice and the other keys no longer open anything over it."
 ru = "Пока защита глаз закрывает изображение, работают только шестерёнка и кнопка питания. Шестерёнка спрашивает, выключить ли защиту. Кнопки источника, голоса и другие больше ничего поверх не открывают."
-short = ["No key opens anything over the eye protection.", "Кнопки ничего не открывают поверх защиты глаз."]
 
 [[note]]
 id = "eye-not-yet"
