@@ -114,16 +114,12 @@ public final class Theme {
         @ThemeColor public static final int SURFACE_1X = 0xFF1E232C;
         /** 1.x: a raised card or pill on the dark field. */
         @ThemeColor public static final int SURFACE2_1X = 0xFF263041;
-        /** 1.x: the light blue accent (XML lumen_night_accent): section headers of the X50 menu. */
+        /** 1.x: the light blue accent (XML lumen_night_accent). */
         @ThemeColor public static final int ACCENT_1X = 0xFF8AB4F8;
         /** Selected text in Home's text fields (XML lumen_night_text_highlight). */
         @ThemeColor public static final int TEXT_HIGHLIGHT = 0x662A5CC4;
-        /** 1.x: the X50 menu sheet and its cards over the picture. */
+        /** 1.x: the cards of the X50 screens over the picture. */
         @ThemeColor public static final int SHEET_1X = 0xF2101418;
-        /** 1.x: a row value of the X50 menu. */
-        @ThemeColor public static final int VALUE_1X = 0xFFC9D3DA;
-        /** 1.x: the amber line of the X50 menu when the projector service does not answer. */
-        @ThemeColor public static final int HAL_WARN_1X = 0xFFFFB74D;
         /** 1.x: text of the key hint pill at the bottom of the manual focus screen. */
         @ThemeColor public static final int KEY_HINT_TEXT = 0xFFF2F5FA;
         /** 1.x: fill of the manual focus key hint pill. */
@@ -603,8 +599,6 @@ public final class Theme {
         @ThemeAlpha public static final float DIM_SKY = 0.45f;
         /** Variant of DIM: QpdTile:142. */
         @ThemeAlpha public static final float DIM_TILE = 0.4f;
-        /** Variant of DIM: MenuActivity:769. */
-        @ThemeAlpha public static final float DIM_X50 = 0.5f;
         /** Variant of GLOW: TileView:285. */
         @ThemeAlpha public static final float GLOW_HOME_SHOWCASE = 0.08f;
         /** Variant of GLOW: TileView:285. */
@@ -1226,16 +1220,6 @@ public final class Theme {
          */
         public static final TextStyle LABEL_UPDATER_ROW = new TextStyle(Type.T34, Weight.REGULAR, Type.L1_18, 0f);
         /**
-         * Variant of LABEL: MenuActivity (X50 1.x menu, in sp); kept at today's size: its role is 30 % or more away
-         * (open question) (36 px, regular 400)
-         */
-        public static final TextStyle LABEL_X50 = new TextStyle(Type.T36, Weight.REGULAR);
-        /**
-         * Variant of LABEL: MenuActivity (X50 1.x menu, in sp); kept at today's size: its role is 30 % or more away
-         * (open question) (36 px, bold 700)
-         */
-        public static final TextStyle LABEL_X50_FOCUSED = new TextStyle(Type.T36, Weight.BOLD);
-        /**
          * Variant of LABEL: LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or
          * more away (open question) (40 px, regular 400)
          */
@@ -1321,11 +1305,6 @@ public final class Theme {
          * away (open question) (60 px, bold 700)
          */
         public static final TextStyle VALUE_X50_BIG = new TextStyle(Type.T60, Weight.BOLD);
-        /**
-         * Variant of VALUE: MenuActivity (X50 1.x menu, in sp); kept at today's size: its role is 30 % or more away
-         * (open question) (36 px, regular 400)
-         */
-        public static final TextStyle VALUE_X50_CHOICE = new TextStyle(Type.T36, Weight.REGULAR);
         /** Variant of KEYBOARD: xml the enter key's label (36 px, regular 400) */
         public static final TextStyle KEYBOARD_ENTER = new TextStyle(Type.T36, Weight.REGULAR);
         /** Variant of KEYBOARD: xml the long press hint in a key's corner (20 px, regular 400) */
@@ -2081,8 +2060,6 @@ public final class Theme {
         @ThemeDimen public static final int ICON_GAP_UPDATER_ROW = 32;
         /** Variant of ICON_GAP: UpdaterActivity:608. */
         @ThemeDimen public static final int ICON_GAP_UPDATER_SIDE = 40;
-        /** Variant of ICON_GAP: MenuActivity:226. */
-        @ThemeDimen public static final int ICON_GAP_X50 = 24;
         /** Variant of INSET: CastActivity:388. */
         @ThemeDimen public static final int INSET_CAST_CARD = 12;
         /** Variant of INSET: CastActivity:388. */
@@ -2369,8 +2346,6 @@ public final class Theme {
         @ThemeDimen public static final int PAGE_PAD_H_UPDATER_SIDE = 40;
         /** Variant of PAGE_PAD_H: FocusActivity:144. */
         @ThemeDimen public static final int PAGE_PAD_H_X50_BAR = 56;
-        /** Variant of PAGE_PAD_H: MenuActivity:198. */
-        @ThemeDimen public static final int PAGE_PAD_H_X50_PAGE = 40;
         /** Variant of PAGE_PAD_V: CastActivity:294. */
         @ThemeDimen public static final int PAGE_PAD_V_CAST_COLS = 64;
         /** Variant of PAGE_PAD_V: CastActivity:294. */
@@ -2435,8 +2410,6 @@ public final class Theme {
         @ThemeDimen public static final int PAGE_PAD_V_UPDATER = 64;
         /** Variant of PAGE_PAD_V: FocusActivity:144,145. */
         @ThemeDimen public static final int PAGE_PAD_V_X50_BAR = 28;
-        /** Variant of PAGE_PAD_V: MenuActivity:199. */
-        @ThemeDimen public static final int PAGE_PAD_V_X50_PAGE = 48;
         /** Variant of ROW_GAP: CastActivity:399. */
         @ThemeDimen public static final int ROW_GAP_CAST = 24;
         /** Variant of ROW_GAP: EyeMaskView. */
@@ -2649,8 +2622,6 @@ public final class Theme {
         @ThemeDimen public static final int SECTION_GAP_WALL_SAVE_ASK = 36;
         /** Variant of SECTION_GAP: WallColorWindows:90. */
         @ThemeDimen public static final int SECTION_GAP_WALL_TOP = 40;
-        /** Variant of SECTION_GAP: MenuActivity:133. */
-        @ThemeDimen public static final int SECTION_GAP_X50 = 28;
         /** Variant of TEXT_GAP: Ask, a field under its label, the lines of a list. */
         @ThemeDimen public static final int TEXT_GAP_ASK_FIELD = 8;
         /** Variant of TEXT_GAP: CastActivity:305. */
@@ -2781,10 +2752,8 @@ public final class Theme {
         @ThemeDimen public static final int TITLE_GAP_WALL_INTRO = 28;
         /** Variant of TITLE_GAP: WallColorWindows:180. */
         @ThemeDimen public static final int TITLE_GAP_WALL_SAVE_ASK = 20;
-        /** Variant of TITLE_GAP: LensMemoryActivity:76, MenuActivity:538,792. */
+        /** Variant of TITLE_GAP: LensMemoryActivity:76. */
         @ThemeDimen public static final int TITLE_GAP_X50_PLACEMENT_LIST = 24;
-        /** Variant of TITLE_GAP: MenuActivity:121,134. */
-        @ThemeDimen public static final int TITLE_GAP_X50_TITLE = 8;
     }
 
     /** Shadows: blur and offset (design px); the colour is the palette's shadow / elevation or a BLACK_A step. */
@@ -3044,8 +3013,6 @@ public final class Theme {
         @ThemeScale public static final float TV_BUTTON = 1.04f;
         /** Focus scale of the round About button of the installers (the in-Live install). */
         @ThemeScale public static final float INFO_BUTTON = 1.08f;
-        /** Focus scale of a quick menu list row. */
-        @ThemeScale public static final float MENU_LIST = 1.04f;
         /** Where a popup's scale starts. */
         @ThemeScale public static final float POPUP_FROM = 0.96f;
         /** A pressed tile. */
