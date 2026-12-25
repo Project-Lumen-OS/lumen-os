@@ -315,6 +315,7 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
             case PICTURE_PRO:
             case SOUND_EQ:
             case SETTINGS_AMBIENT_SPEAKER:
+            case SETTINGS_CEC:
                 // pages inside the menu, not screens: Play6MenuPages gives them through MenuController.Pages
                 Log.i(TAG, "open " + screen + ": a page of the menu, not a screen");
                 return false;

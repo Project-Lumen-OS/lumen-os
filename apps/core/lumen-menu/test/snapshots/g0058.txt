@@ -56,6 +56,7 @@ section eye
   choice eye [off, on] ordered
 section source
   screen source.list
+  screen settings.cec
   screen settings.hdmi
 section bluetooth
   screen bluetooth.add

@@ -155,7 +155,7 @@ public final class Play6MenuGates {
             FeatureId.INPUT, FeatureId.BLUETOOTH, FeatureId.NETWORK, FeatureId.MIRRORING,
             FeatureId.GAME_MODE, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR,
             FeatureId.SETTINGS_SYSTEM,
-            FeatureId.SETTINGS_AMBIENT_SPEAKER,
+            FeatureId.SETTINGS_AMBIENT_SPEAKER, FeatureId.SETTINGS_CEC,
             FeatureId.SETTINGS_DIAGNOSTICS, FeatureId.SETTINGS_TEMPERATURE,
     };
 

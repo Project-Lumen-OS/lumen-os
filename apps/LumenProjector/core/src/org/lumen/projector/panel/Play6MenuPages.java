@@ -10,6 +10,8 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.audio.PeqEngine;
+import org.lumen.projector.cec.CecPage;
+import org.lumen.projector.cec.CecSwitches;
 import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.NavRow;
@@ -27,7 +29,8 @@ import org.lumen.projector.ui.ToggleRow;
  *    does not have is GONE (rule), never disabled; after local contrast the user's option Same contrast and DBLE
  *    everywhere (picture/ContrastHold, off = stock) with its note;
  *  - sound.eq: the equalizer of the built-in speaker (PeqPage), only while it can work;
- *  - settings.ambient_speaker (pending in menu.json until the module has the id): the stock ambient speaker page.
+ *  - settings.ambient_speaker (pending in menu.json until the module has the id): the stock ambient speaker page;
+ *  - settings.cec: the shared HDMI-CEC page (apps/core/lumen-cec).
  * Built once per menu (Play6Menu drops the menu, and these pages with it, when its window closes); the menu's pages API
  * (R6) for repaint, close and the setup gate. Main thread; every HAL call on p6-hal through
  * Hal.query.
@@ -41,7 +44,7 @@ final class Play6MenuPages implements MenuController.Pages {
     private final Context app;
     /** The menu these pages belong to (MenuController.Pages: given with every page call). */
     private MenuController menu;
-    private Page pro, speaker;
+    private Page pro, speaker, cec;
     private PeqPage eq;
     private Play6Snapshot snap = new Play6Snapshot();
 
@@ -68,6 +71,7 @@ final class Play6MenuPages implements MenuController.Pages {
             case PICTURE_PRO: return pro();
             case SOUND_EQ: return eq();
             case SETTINGS_AMBIENT_SPEAKER: return speaker();
+            case SETTINGS_CEC: return cec();
             default: return null;                     // input, mirroring and the rest: Play6Features.open
         }
     }
@@ -292,6 +296,13 @@ final class Play6MenuPages implements MenuController.Pages {
     }
 
     private void applyEq() { eq.show(0, Hal.isReady() && Boolean.TRUE.equals(snap.eqOk), null); }
+
+    // ================================================================== HDMI-CEC
+
+    private Page cec() {
+        if (cec == null) cec = CecPage.of(app, menu, new CecSwitches());
+        return cec;
+    }
 
     // ================================================================== the ambient speaker
 

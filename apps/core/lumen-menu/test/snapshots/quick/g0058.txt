@@ -77,6 +77,7 @@ catalogue
     picture.aspect choice wide/small/round
   source
     source.list action wide/small/round
+    settings.cec action wide/small/round
     settings.hdmi action wide/small/round
   bluetooth
     bluetooth action wide/small/round
