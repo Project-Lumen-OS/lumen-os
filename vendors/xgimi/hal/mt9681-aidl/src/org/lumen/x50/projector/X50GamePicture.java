@@ -12,7 +12,7 @@ import java.util.Set;
  * The settings of an MT9681 projector that add frames of delay, for core {@link GamePicture}: the user's own levels that the removed
  * option Allow picture mode in game mode held come back when the game mode reads off. Motion compensation is written as its row does
  * (stock MOTION_COMPENSATION_ACTION_V4: TV 161 FD boost, then 31 / 32), noise reduction too (stock setNoiseReductionMode: 29 / 30),
- * each only where the model's rows offer it. HAL thread only.
+ * each only where the model's rows offer it. HAL thread only. Plain Java.
  */
 final class X50GamePicture {
     private X50GamePicture() {}
@@ -31,10 +31,5 @@ final class X50GamePicture {
             }));
         }
         return out;
-    }
-
-    /** The held levels back once the game mode reads off. Nothing read without a hold. */
-    static String keep(Gmpf g) throws Exception {
-        return GamePicture.busy() ? GamePicture.restore(g, g::pictureMode, latency(g, g, Mt9681Features.featuresOf(Unit.model()))) : "nothing held";
     }
 }

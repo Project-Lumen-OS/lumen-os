@@ -55,7 +55,7 @@ final class X50Game {
         GamePicture.sendStyleWith(port -> writes.styleAgain(port, r -> Log.i(TAG, "HDMI " + port + " game picture style after a reset: " + r)));
         X50GameFrame.log(s -> Log.i(TAG, s));
         if (sSession != null || !Mt9681Features.featuresOf(Unit.model()).contains(FeatureId.GAME_MODE)) return;
-        final GameKeep keep = new GameKeep(writes, h -> "held levels: " + X50GamePicture.keep((Gmpf) h), h -> "original frame: " + frame(h));
+        final GameKeep keep = new GameKeep(writes, h -> "held levels: " + levels((Gmpf) h), h -> "original frame: " + frame(h));
         final GameSession session = new GameSession(writes.lane(), new GameThread(), new GameSession.Host() {
             @Override public GamePeer peer(int port) { return GamePeers.behind(app, port); }
 
@@ -82,6 +82,12 @@ final class X50Game {
         if (session == null) return;
         session.onTvEvent(type, msg);
         sKeep.onTvEvent(type, msg);
+    }
+
+    /** Nothing is read without a held level. */
+    private static String levels(Gmpf g) throws Exception {
+        if (!GamePicture.busy()) return "nothing held";
+        return GamePicture.restore(g, g::pictureMode, X50GamePicture.latency(g, g, Mt9681Features.featuresOf(Unit.model())));
     }
 
     private static String frame(GameHal h) {
