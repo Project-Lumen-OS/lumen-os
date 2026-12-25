@@ -94,12 +94,13 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         return lost + shown("the row $RAINBOW", RAINBOW in menu, has.values.any { it }, "stock_anti_rbe.tsv") + shown("the row ${RAINBOW}_mode", "${RAINBOW}_mode" in menu, modes, "stock_anti_rbe.tsv") + hidden + calls
     }
 
-    /** Lumen offers one value for all only where the stock keeps a value for each input and picture mode. */
+    /** Lumen offers one value for all inputs and picture modes where the model has a setting that it can hold, and on the MT9681 only if its stock keeps a value for each of them. */
     private fun contrast(model: TreeModel, menu: Menu): List<String> {
-        if (model[TreeModel.DEVICE, AppTables.GMPF_HASH] == null) return shown("the row $CONTRAST", CONTRAST in menu, false, "it is of the MT9681 projectors")
+        val holds = held.any { it in menu }
+        if (model[TreeModel.DEVICE, AppTables.GMPF_HASH] == null) return if (CONTRAST in menu && !holds) listOf("the row $CONTRAST is there, and the menu has none of ${held.joinToString(", ")}") else emptyList()
         return model.codes.flatMap { code ->
             val stock = contrast[code] ?: return@flatMap listOf("$TABLES/stock_pq_hold.tsv has no row for $code")
-            shown("the row $CONTRAST", CONTRAST in menu, stock == "yes" && held.any { it in menu }, "stock_pq_hold.tsv")
+            shown("the row $CONTRAST", CONTRAST in menu, stock == "yes" && holds, "stock_pq_hold.tsv")
         }
     }
 

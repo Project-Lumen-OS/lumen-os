@@ -199,7 +199,8 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("$table: there is no model gone", change = with(table, "t0002\t", "gone\tGONE\ta\tno\t-\topen\tx\tno\nt0002\t"))
         val hold = "devices/_menu/stock_pq_hold.tsv"
         named("the row picture.keep_contrast is there, and its stock has no such thing (stock_pq_hold.tsv)", change = with(hold, "\tyes\t", "\tunread\t"))
-        named("t0002: the row picture.keep_contrast is there, and its stock has no such thing (it is of", change = with("$TWO/menu.json", "\"mirroring\": {}", "\"mirroring\": {}, \"picture.keep_contrast\": {}"))
+        named("t0002: the row picture.keep_contrast is there, and the menu has none of picture.ai_contrast", change = with("$TWO/menu.json", "\"mirroring\": {}", "\"mirroring\": {}, \"picture.keep_contrast\": {}"))
+        named(change = with("$TWO/menu.json", "\"mirroring\": {}", "\"mirroring\": {}, \"picture.dynamic_black\": {}, \"picture.keep_contrast\": {}"))
         named("stock_pq_hold.tsv has no row for O0001", "stock_pq_hold.tsv: no model has the code O0009", change = with(hold, "O0001", "O0009"))
     },
     "profile against the stock" to {
