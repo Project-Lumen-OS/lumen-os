@@ -2,9 +2,6 @@
 <!-- Belarusian translation of res/values/strings_panel.xml. -->
 <resources>
     <string name="panel_reset_keystone_msg">Відарыс вернецца да поўнага кадра без карэкцыі. Працягнуць?</string>
-    <string name="panel_reset_keystone_done">Трапецыя скінута</string>
-    <string name="panel_kst_wait">Счытванне вуглоў…</string>
-    <string name="panel_kst_limit">Гэты кут далей не зрушваецца</string>
     <string name="panel_kst_game_mode">У гульнявым рэжыме «Турба» карэкцыя трапецыі выключана</string>
     <string name="panel_proj_confirm_flip">Відарыс будзе перавернуты. Працягнуць?</string>
     <string name="panel_proj_confirm_ceiling">Перайсці на столевы мантаж? Відарыс перавернецца, а некаторыя функцыі, напрыклад трапецыя ў рэальным часе, стануць недаступныя.</string>

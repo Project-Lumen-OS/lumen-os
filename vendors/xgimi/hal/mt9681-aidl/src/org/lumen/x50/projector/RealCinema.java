@@ -62,7 +62,7 @@ final class RealCinema {
 
     /**
      * The unit's own feature.xml of {@code model}, null when the name is not a model code or the file cannot be read
-     * (also the stock keystone step of the corner page, CornerActivity).
+     * (also the stock keystone step of the corners, X50Corners).
      */
     static String featureXml(String model) {
         if (model == null || !model.matches("[A-Z][0-9]{4}")) return null;

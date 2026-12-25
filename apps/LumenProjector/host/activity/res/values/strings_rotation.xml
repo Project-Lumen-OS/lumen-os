@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- the picture rotation (RotateActivity), the part rotation: the texts of apps/LumenProjector/core strings_stock.xml rot_* -->
-<resources>
-    <string name="rot_title">@string/lumen_picture_rotation</string>
-    <string name="rot_unavailable">@string/lumen_picture_rotation_is_not_available</string>
-    <string name="rot_hint">@string/lumen_right_left_rotate_ok_back</string>
-    <string name="rot_limit">@string/lumen_this_is_the_largest_angle</string>
-    <string name="rot_refused">@string/lumen_the_projector_did_not_rotate</string>
-</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">모서리 위치를 읽는 중…</string>
+    <string name="corners_hint_move">화살표: 모서리 이동 · OK: 다음 모서리</string>
+    <string name="corners_hint_pixel">OK 길게: 1픽셀 단위 켜기 / 끄기</string>
+    <string name="corners_hint_view">톱니바퀴 키: 격자 / 테스트 차트 / 화면 위 테두리 / 테스트 사각형</string>
+    <string name="corners_hint_reset">톱니바퀴 키 길게 누르기: 초기화 · 뒤로: 저장</string>
+    <string name="corners_step_standard">단계: 표준</string>
+    <string name="corners_step_pixel">단계: 1픽셀</string>
+    <string name="corners_limit">이 모서리는 더 이상 이동할 수 없습니다</string>
+    <string name="corners_saved">키스톤이 저장되었습니다</string>
+    <string name="corners_unavailable">수동 키스톤을 사용할 수 없음</string>
+    <string name="corners_reset_needed">먼저 초기화가 필요합니다</string>
+    <string name="corners_reset_first">전체 화면으로 되돌리려면 톱니바퀴 키를 길게 누르세요</string>
+    <string name="corners_not_ready">프로젝터 서비스가 아직 연결되지 않았습니다</string>
+    <string name="corners_no_window">조정 화면을 열 수 없습니다</string>
+    <string name="corners_no_answer">프로젝터가 응답하지 않았습니다</string>
+    <string name="corners_not_read">현재 모서리를 읽을 수 없습니다</string>
+    <string name="corners_outside">보고된 모서리가 화면 밖에 있습니다</string>
+    <string name="corners_wrong_order">보고된 모서리 순서가 예상과 다릅니다</string>
+    <string name="corners_out_of_reach">현재 모서리가 수동 조정 범위를 벗어났습니다</string>
+    <string name="corners_not_applied">프로젝터가 모서리를 적용하지 않았습니다</string>
+    <string name="corners_check_refuses">프로젝터가 모든 모서리 검사를 거부합니다</string>
+</resources>

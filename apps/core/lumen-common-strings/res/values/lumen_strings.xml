@@ -22,7 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android: Smart View, Cast or Wireless display in the quick settings. Windows: press Win and K together, then pick %1$s.</string>
     <string name="lumen_android_tv_classic">Android TV (classic)</string>
     <string name="lumen_apps">Apps</string>
-    <string name="lumen_arrows_move_the_corner_ok">Arrows: move the corner · OK: next corner</string>
     <string name="lumen_arrows_move_the_picture_back">Arrows: move the picture · Back: done</string>
     <string name="lumen_arrows_move_the_picture_ok">Arrows: move the picture · Hold OK: size · Back: done</string>
     <string name="lumen_ask_before_connecting">Ask before connecting</string>
@@ -143,7 +142,7 @@
     <string name="lumen_isf_night">ISF Night</string>
     <string name="lumen_karaoke">Karaoke</string>
     <string name="lumen_keystone">Keystone</string>
-    <string name="lumen_keystone_saved">Keystone saved</string>
+    <string name="lumen_keystone_reset_done">Keystone reset</string>
     <string name="lumen_licenses">Licenses</string>
     <string name="lumen_light">Light</string>
     <string name="lumen_light_by_day_dark_after">Light by day, dark after sunset</string>
@@ -157,9 +156,7 @@
     <string name="lumen_manual">Manual</string>
     <string name="lumen_manual_focus">Manual focus</string>
     <string name="lumen_manual_keystone">Manual keystone</string>
-    <string name="lumen_manual_keystone_unavailable">Manual keystone unavailable</string>
     <string name="lumen_medium">Medium</string>
-    <string name="lumen_menu_grid_over_the_picture">Menu: grid / test chart / over the picture / test quad</string>
     <string name="lumen_mid">Mid</string>
     <string name="lumen_mirroring_quality">Mirroring quality</string>
     <string name="lumen_motion_smoothing">Motion smoothing</string>
@@ -196,7 +193,6 @@
     <string name="lumen_picture_mode">Picture mode</string>
     <string name="lumen_picture_reset_to_original">Picture reset to original</string>
     <string name="lumen_picture_rotation">Picture rotation</string>
-    <string name="lumen_picture_rotation_is_not_available">Picture rotation is not available now</string>
     <string name="lumen_position">Position</string>
     <string name="lumen_power_off">Power off</string>
     <string name="lumen_power_saving">Power saving</string>
@@ -222,7 +218,6 @@
     <string name="lumen_restart">Restart</string>
     <string name="lumen_restart_now">Restart now</string>
     <string name="lumen_right_bigger_left_smaller_ok">Right: bigger · Left: smaller · Hold OK: position · Back: done</string>
-    <string name="lumen_right_left_rotate_ok_back">Right / Left: rotate · Menu: back to the start · Back: done</string>
     <string name="lumen_saturation">Saturation</string>
     <string name="lumen_scan_with_a_phone_to">Scan with a phone to open</string>
     <string name="lumen_screen_casting">Screen casting</string>
@@ -266,23 +261,14 @@
     <string name="lumen_system_settings">Android settings</string>
     <string name="lumen_table">Table</string>
     <string name="lumen_temperature">Temperature</string>
-    <string name="lumen_the_adjustment_screen_could_not">The adjustment screen could not be opened</string>
-    <string name="lumen_the_current_corners_are_beyond">The current corners are beyond the manual range</string>
-    <string name="lumen_the_current_corners_could_not">The current corners could not be read</string>
+    <string name="lumen_the_lens_is_moving">The lens is moving</string>
     <string name="lumen_the_picture_is_at_the">The picture is at the edge</string>
-    <string name="lumen_the_projector_did_not_answer">The projector did not answer</string>
-    <string name="lumen_the_projector_did_not_apply">The projector did not apply the corner</string>
     <string name="lumen_the_projector_did_not_move">The projector did not move the picture</string>
-    <string name="lumen_the_projector_did_not_rotate">The projector did not rotate the picture</string>
     <string name="lumen_the_projector_is_not_ready">The projector is not ready yet</string>
-    <string name="lumen_the_projector_service_is_not">The projector service is not connected yet</string>
-    <string name="lumen_the_reported_corners_are_in">The reported corners are in an unexpected order</string>
-    <string name="lumen_the_reported_corners_lie_outside">The reported corners lie outside the picture</string>
     <string name="lumen_the_source_reconnects_if_the">The source reconnects. If the picture disappears, choose Compatible.</string>
     <string name="lumen_the_xgimi_recovery_usb_stick">The XGIMI recovery USB stick for this model brings the XGIMI system back. The guide on the project page shows how.</string>
     <string name="lumen_theme">Theme</string>
     <string name="lumen_this_is_the_biggest_picture">This is the biggest picture</string>
-    <string name="lumen_this_is_the_largest_angle">This is the largest angle</string>
     <string name="lumen_this_is_the_smallest_picture">This is the smallest picture</string>
     <string name="lumen_time_zone">Time zone</string>
     <string name="lumen_top_left">Top left</string>

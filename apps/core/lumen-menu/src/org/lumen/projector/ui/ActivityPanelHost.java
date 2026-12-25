@@ -534,6 +534,7 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
         public void onWindowFocusChanged(boolean hasFocus) {
             super.onWindowFocusChanged(hasFocus);
             if (!hasFocus) keys.focusLost();
+            panel.onFocus(hasFocus);
             if (hasFocus) {
                 hadFocus = true;
                 removeCallbacks(focusLostCheck);
@@ -561,6 +562,7 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
         @Override
         protected void onDetachedFromWindow() {
             removeCallbacks(focusLostCheck);
+            panel.onFocus(false);
             super.onDetachedFromWindow();
         }
     }

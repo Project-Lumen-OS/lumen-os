@@ -22,7 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android: Smart View, Przesyłanie lub Wyświetlacz bezprzewodowy w szybkich ustawieniach. Windows: naciśnij razem Win i K, potem wybierz %1$s.</string>
     <string name="lumen_android_tv_classic">Android TV (klasyczny)</string>
     <string name="lumen_apps">Aplikacje</string>
-    <string name="lumen_arrows_move_the_corner_ok">Strzałki: przesuń róg · OK: następny róg</string>
     <string name="lumen_arrows_move_the_picture_back">Strzałki: przesuń obraz · Wstecz: gotowe</string>
     <string name="lumen_arrows_move_the_picture_ok">Strzałki: przesuń obraz · Przytrzymaj OK: rozmiar · Wstecz: gotowe</string>
     <string name="lumen_ask_before_connecting">Pytaj przed połączeniem</string>
@@ -140,7 +139,7 @@
     <string name="lumen_isf_night">ISF noc</string>
     <string name="lumen_karaoke">Karaoke</string>
     <string name="lumen_keystone">Trapez</string>
-    <string name="lumen_keystone_saved">Korekcja trapezu zapisana</string>
+    <string name="lumen_keystone_reset_done">Trapez zresetowany</string>
     <string name="lumen_licenses">Licencje</string>
     <string name="lumen_light">Jasny</string>
     <string name="lumen_light_by_day_dark_after">Jasny w dzień, ciemny po zachodzie słońca</string>
@@ -154,9 +153,7 @@
     <string name="lumen_manual">Ręcznie</string>
     <string name="lumen_manual_focus">Ręczna ostrość</string>
     <string name="lumen_manual_keystone">Ręczna korekcja trapezu</string>
-    <string name="lumen_manual_keystone_unavailable">Ręczna korekcja trapezu niedostępna</string>
     <string name="lumen_medium">Średnia</string>
-    <string name="lumen_menu_grid_over_the_picture">Menu: siatka / plansza testowa / na obrazie / czworokąt testowy</string>
     <string name="lumen_mid">Średni</string>
     <string name="lumen_mirroring_quality">Jakość dublowania ekranu</string>
     <string name="lumen_motion_smoothing">Płynność ruchu</string>
@@ -193,7 +190,6 @@
     <string name="lumen_picture_mode">Tryb obrazu</string>
     <string name="lumen_picture_reset_to_original">Przywrócono pierwotny obraz</string>
     <string name="lumen_picture_rotation">Obrót obrazu</string>
-    <string name="lumen_picture_rotation_is_not_available">Obrót obrazu jest teraz niedostępny</string>
     <string name="lumen_position">Położenie</string>
     <string name="lumen_power_off">Wyłącz</string>
     <string name="lumen_power_saving">Oszczędzanie energii</string>
@@ -219,7 +215,6 @@
     <string name="lumen_restart">Restartuj</string>
     <string name="lumen_restart_now">Uruchom ponownie</string>
     <string name="lumen_right_bigger_left_smaller_ok">W prawo: większy · W lewo: mniejszy · Przytrzymaj OK: położenie · Wstecz: gotowe</string>
-    <string name="lumen_right_left_rotate_ok_back">W prawo / W lewo: obróć · Menu: jak na początku · Wstecz: gotowe</string>
     <string name="lumen_saturation">Nasycenie</string>
     <string name="lumen_scan_with_a_phone_to">Zeskanuj telefonem, aby otworzyć</string>
     <string name="lumen_screen_casting">Przesyłanie ekranu</string>
@@ -263,23 +258,14 @@
     <string name="lumen_system_settings">Ustawienia Androida</string>
     <string name="lumen_table">Stół</string>
     <string name="lumen_temperature">Temperatura</string>
-    <string name="lumen_the_adjustment_screen_could_not">Nie udało się otworzyć ekranu regulacji</string>
-    <string name="lumen_the_current_corners_are_beyond">Bieżące rogi wykraczają poza zakres ręczny</string>
-    <string name="lumen_the_current_corners_could_not">Nie udało się odczytać bieżących rogów</string>
+    <string name="lumen_the_lens_is_moving">Obiektyw się przesuwa</string>
     <string name="lumen_the_picture_is_at_the">Obraz jest przy krawędzi</string>
-    <string name="lumen_the_projector_did_not_answer">Projektor nie odpowiedział</string>
-    <string name="lumen_the_projector_did_not_apply">Projektor nie zastosował narożnika</string>
     <string name="lumen_the_projector_did_not_move">Projektor nie przesunął obrazu</string>
-    <string name="lumen_the_projector_did_not_rotate">Projektor nie obrócił obrazu</string>
     <string name="lumen_the_projector_is_not_ready">Projektor nie jest jeszcze gotowy</string>
-    <string name="lumen_the_projector_service_is_not">Usługa projektora nie jest jeszcze połączona</string>
-    <string name="lumen_the_reported_corners_are_in">Zgłoszone rogi są w nieoczekiwanej kolejności</string>
-    <string name="lumen_the_reported_corners_lie_outside">Zgłoszone rogi leżą poza obrazem</string>
     <string name="lumen_the_source_reconnects_if_the">Źródło połączy się ponownie. Jeśli obraz zniknie, wybierz Zgodny.</string>
     <string name="lumen_the_xgimi_recovery_usb_stick">Pendrive odzyskiwania XGIMI dla tego modelu przywraca system XGIMI. Instrukcja na stronie projektu pokazuje, jak to zrobić.</string>
     <string name="lumen_theme">Motyw</string>
     <string name="lumen_this_is_the_biggest_picture">To największy obraz</string>
-    <string name="lumen_this_is_the_largest_angle">To największy kąt</string>
     <string name="lumen_this_is_the_smallest_picture">To najmniejszy obraz</string>
     <string name="lumen_time_zone">Strefa czasowa</string>
     <string name="lumen_top_left">Lewy górny</string>

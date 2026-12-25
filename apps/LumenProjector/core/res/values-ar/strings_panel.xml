@@ -2,9 +2,6 @@
 <!-- Arabic translation of res/values/strings_panel.xml. -->
 <resources>
     <string name="panel_reset_keystone_msg">ستعود الصورة إلى الإطار الكامل دون تصحيح. هل تريد المتابعة؟</string>
-    <string name="panel_reset_keystone_done">تمت إعادة ضبط شبه المنحرف</string>
-    <string name="panel_kst_wait">جارٍ قراءة الزوايا…</string>
-    <string name="panel_kst_limit">لا يمكن تحريك هذه الزاوية أكثر</string>
     <string name="panel_kst_game_mode">تصحيح شبه المنحرف متوقف في وضع اللعب «توربو»</string>
     <string name="panel_proj_confirm_flip">سيتم قلب الصورة. هل تريد المتابعة؟</string>
     <string name="panel_proj_confirm_ceiling">هل تريد التبديل إلى التثبيت في السقف؟ سيتم قلب الصورة ولن تتوفر بعض الميزات، مثل تصحيح شبه المنحرف الفوري.</string>

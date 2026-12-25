@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Polish translation of res/values/strings_kst.xml. -->
 <resources>
-    <string name="kst_hint_more">Przytrzymaj OK: reset · Wstecz: zapisz</string>
     <string name="kst_reason_game">W trybie gry „Maksymalna szybkość” na HDMI korekcja jest wyłączona</string>
-    <string name="kst_reason_check">Projektor odrzuca każde sprawdzenie rogów</string>
-    <string name="kst_outside_title">Najpierw potrzebny reset</string>
-    <string name="kst_reset_first">Przytrzymaj OK, aby wrócić do pełnego obrazu</string>
     <string name="zoom_refused">Projektor nie przesunął zoomu</string>
     <string name="zoom_unavailable">Zoom optyczny jest teraz niedostępny</string>
     <string name="zoom_reset_done">Zoom zresetowany</string>

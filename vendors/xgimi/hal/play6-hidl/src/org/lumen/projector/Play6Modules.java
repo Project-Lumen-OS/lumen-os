@@ -37,7 +37,6 @@ import org.lumen.projector.lens.LensWatcher;
 import org.lumen.projector.panel.GmpfSensorReader;
 import org.lumen.projector.panel.MenuSignalText;
 import org.lumen.projector.panel.Play6AdjustSession;
-import org.lumen.projector.panel.Play6KeystonePanel;
 import org.lumen.projector.panel.Play6SignalReader;
 import org.lumen.projector.panel.ProfileSound;
 import org.lumen.projector.picture.PictureModes;
@@ -172,8 +171,7 @@ public final class Play6Modules implements ProjectorModules {
         s.add(ModuleStep.of("gate", () -> logGate(app)));
         // test builds only: a connected hook for once, so it reads after 307(17)
         s.add(ModuleStep.of("Probe", () -> Probe.install(app)));
-        // connected hooks: what a session of the corners, of a zoom or rotation card and a lowered light still owe
-        s.add(ModuleStep.of("Play6KeystonePanel", () -> Play6KeystonePanel.install(app)));
+        // connected hooks: what a card that adjusts the picture and a lowered light still owe
         s.add(ModuleStep.of("Play6AdjustSession", () -> Play6AdjustSession.install(app)));
         s.add(ModuleStep.of("AmbientLight", () -> AmbientLight.install(app)));
         // connected hook, and a speaker Bluetooth role left set goes back to normal

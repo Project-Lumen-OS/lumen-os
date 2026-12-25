@@ -5,6 +5,25 @@ src/org/lumen/projector/AiScenePolicy.java
 # thread prefix, the assistant's keystone and low power, the manual focus HAL checks and motor)
 src/org/lumen/projector/voice/AssistantHost.java
 src/org/lumen/projector/ManualFocusWindow.java
+src/org/lumen/projector/panel/FocusCard.java
+res/values/strings_focus.xml
+res/values-ar/strings_focus.xml
+res/values-be/strings_focus.xml
+res/values-de/strings_focus.xml
+res/values-es/strings_focus.xml
+res/values-fr/strings_focus.xml
+res/values-it/strings_focus.xml
+res/values-ja/strings_focus.xml
+res/values-kk/strings_focus.xml
+res/values-ko/strings_focus.xml
+res/values-pl/strings_focus.xml
+res/values-pt/strings_focus.xml
+res/values-pt-rBR/strings_focus.xml
+res/values-ru/strings_focus.xml
+res/values-tr/strings_focus.xml
+res/values-uk/strings_focus.xml
+res/values-zh-rCN/strings_focus.xml
+res/values-zh-rTW/strings_focus.xml
 # the core classes folded for the Play 6 (step 3b part 4): what differs is the play6-hidl Family (the eye mask without
 # the vendor UI watchdog, the keys' power, focus, shortcut and screensaver
 # rules)
@@ -67,10 +86,51 @@ src/org/lumen/projector/panel/Play6ZoomShiftPanel.java
 src/org/lumen/projector/panel/ZoomIo.java
 # the device pages of its menu (core feature menu-play6)
 src/org/lumen/projector/panel/Play6MenuPages.java
-# the 4-point corner card (core feature menu-play6; its corners extended by play6-hidl hal/Play6KstPoint)
-src/org/lumen/projector/panel/Play6KeystonePanel.java
-src/org/lumen/projector/panel/KeystoneIo.java
-src/org/lumen/projector/panel/Corners.java
+# the card of the four corners (its corners extended by play6-hidl hal/Play6KstPoint), and what every card of the geometry asks
+src/org/lumen/projector/geometry/AcceptedLine.java
+src/org/lumen/projector/geometry/CardIo.java
+src/org/lumen/projector/geometry/CardVendor.java
+src/org/lumen/projector/geometry/CornerSession.java
+src/org/lumen/projector/geometry/Corners.java
+src/org/lumen/projector/geometry/CornersIo.java
+src/org/lumen/projector/panel/CornerPanel.java
+src/org/lumen/projector/panel/CornerView.java
+res/values/strings_corners.xml
+res/values-ar/strings_corners.xml
+res/values-be/strings_corners.xml
+res/values-de/strings_corners.xml
+res/values-es/strings_corners.xml
+res/values-fr/strings_corners.xml
+res/values-it/strings_corners.xml
+res/values-ja/strings_corners.xml
+res/values-kk/strings_corners.xml
+res/values-ko/strings_corners.xml
+res/values-pl/strings_corners.xml
+res/values-pt/strings_corners.xml
+res/values-pt-rBR/strings_corners.xml
+res/values-ru/strings_corners.xml
+res/values-tr/strings_corners.xml
+res/values-uk/strings_corners.xml
+res/values-zh-rCN/strings_corners.xml
+res/values-zh-rTW/strings_corners.xml
+res/values/strings_rotation.xml
+res/values-ar/strings_rotation.xml
+res/values-be/strings_rotation.xml
+res/values-de/strings_rotation.xml
+res/values-es/strings_rotation.xml
+res/values-fr/strings_rotation.xml
+res/values-it/strings_rotation.xml
+res/values-ja/strings_rotation.xml
+res/values-kk/strings_rotation.xml
+res/values-ko/strings_rotation.xml
+res/values-pl/strings_rotation.xml
+res/values-pt/strings_rotation.xml
+res/values-pt-rBR/strings_rotation.xml
+res/values-ru/strings_rotation.xml
+res/values-tr/strings_rotation.xml
+res/values-uk/strings_rotation.xml
+res/values-zh-rCN/strings_rotation.xml
+res/values-zh-rTW/strings_rotation.xml
 # the door to the menu
 src/org/lumen/projector/panel/QuickPanel.java
 # the R classes of the modules with their own resources (as every projector app)

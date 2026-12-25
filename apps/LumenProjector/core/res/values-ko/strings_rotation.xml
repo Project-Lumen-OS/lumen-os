@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the picture rotation (panel.RotatePanel), on every projector that has it -->
+<resources>
+    <string name="rot_unavailable">화면 회전을 지금 사용할 수 없습니다</string>
+    <string name="rot_hint">오른쪽 / 왼쪽: 회전 · 메뉴: 처음 상태 · 뒤로: 완료</string>
+    <string name="rot_limit">최대 각도입니다</string>
+    <string name="rot_refused">프로젝터가 화면을 회전하지 않았습니다</string>
+</resources>

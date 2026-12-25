@@ -22,7 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android: 빠른 설정의 Smart View, 전송 또는 무선 디스플레이. Windows: Win과 K를 함께 누른 다음 %1$s 선택.</string>
     <string name="lumen_android_tv_classic">Android TV(클래식)</string>
     <string name="lumen_apps">앱</string>
-    <string name="lumen_arrows_move_the_corner_ok">화살표: 모서리 이동 · OK: 다음 모서리</string>
     <string name="lumen_arrows_move_the_picture_back">화살표: 화면 이동 · 뒤로: 완료</string>
     <string name="lumen_arrows_move_the_picture_ok">화살표: 화면 이동 · OK 길게: 크기 · 뒤로: 완료</string>
     <string name="lumen_ask_before_connecting">연결 전에 묻기</string>
@@ -140,7 +139,7 @@
     <string name="lumen_isf_night">ISF 야간</string>
     <string name="lumen_karaoke">노래방</string>
     <string name="lumen_keystone">키스톤</string>
-    <string name="lumen_keystone_saved">키스톤이 저장되었습니다</string>
+    <string name="lumen_keystone_reset_done">키스톤 보정을 초기화했습니다</string>
     <string name="lumen_licenses">라이선스</string>
     <string name="lumen_light">밝게</string>
     <string name="lumen_light_by_day_dark_after">낮에는 밝게, 해가 지면 어둡게</string>
@@ -154,9 +153,7 @@
     <string name="lumen_manual">수동</string>
     <string name="lumen_manual_focus">수동 초점</string>
     <string name="lumen_manual_keystone">수동 키스톤 보정</string>
-    <string name="lumen_manual_keystone_unavailable">수동 키스톤을 사용할 수 없음</string>
     <string name="lumen_medium">중간</string>
-    <string name="lumen_menu_grid_over_the_picture">메뉴: 격자 / 테스트 차트 / 화면 위 테두리 / 테스트 사각형</string>
     <string name="lumen_mid">보통</string>
     <string name="lumen_mirroring_quality">화면 미러링 화질</string>
     <string name="lumen_motion_smoothing">모션 스무딩</string>
@@ -193,7 +190,6 @@
     <string name="lumen_picture_mode">화질 모드</string>
     <string name="lumen_picture_reset_to_original">원래 화면으로 되돌렸습니다</string>
     <string name="lumen_picture_rotation">화면 회전</string>
-    <string name="lumen_picture_rotation_is_not_available">화면 회전을 지금 사용할 수 없습니다</string>
     <string name="lumen_position">위치</string>
     <string name="lumen_power_off">전원 끄기</string>
     <string name="lumen_power_saving">절전 모드</string>
@@ -219,7 +215,6 @@
     <string name="lumen_restart">다시 시작</string>
     <string name="lumen_restart_now">지금 다시 시작</string>
     <string name="lumen_right_bigger_left_smaller_ok">오른쪽: 크게 · 왼쪽: 작게 · OK 길게: 위치 · 뒤로: 완료</string>
-    <string name="lumen_right_left_rotate_ok_back">오른쪽 / 왼쪽: 회전 · 메뉴: 처음 상태 · 뒤로: 완료</string>
     <string name="lumen_saturation">채도</string>
     <string name="lumen_scan_with_a_phone_to">휴대전화로 스캔하여 열기</string>
     <string name="lumen_screen_casting">화면 전송</string>
@@ -263,23 +258,14 @@
     <string name="lumen_system_settings">Android 설정</string>
     <string name="lumen_table">테이블</string>
     <string name="lumen_temperature">온도</string>
-    <string name="lumen_the_adjustment_screen_could_not">조정 화면을 열 수 없습니다</string>
-    <string name="lumen_the_current_corners_are_beyond">현재 모서리가 수동 조정 범위를 벗어났습니다</string>
-    <string name="lumen_the_current_corners_could_not">현재 모서리를 읽을 수 없습니다</string>
+    <string name="lumen_the_lens_is_moving">렌즈가 움직이는 중입니다</string>
     <string name="lumen_the_picture_is_at_the">화면이 가장자리에 있습니다</string>
-    <string name="lumen_the_projector_did_not_answer">프로젝터가 응답하지 않았습니다</string>
-    <string name="lumen_the_projector_did_not_apply">프로젝터가 모서리를 적용하지 않았습니다</string>
     <string name="lumen_the_projector_did_not_move">프로젝터가 화면을 이동하지 않았습니다</string>
-    <string name="lumen_the_projector_did_not_rotate">프로젝터가 화면을 회전하지 않았습니다</string>
     <string name="lumen_the_projector_is_not_ready">프로젝터가 아직 준비되지 않았습니다</string>
-    <string name="lumen_the_projector_service_is_not">프로젝터 서비스가 아직 연결되지 않았습니다</string>
-    <string name="lumen_the_reported_corners_are_in">보고된 모서리 순서가 예상과 다릅니다</string>
-    <string name="lumen_the_reported_corners_lie_outside">보고된 모서리가 화면 밖에 있습니다</string>
     <string name="lumen_the_source_reconnects_if_the">소스가 다시 연결됩니다. 화면이 사라지면 호환을 선택하세요.</string>
     <string name="lumen_the_xgimi_recovery_usb_stick">이 모델용 XGIMI 복구 USB 메모리로 XGIMI 시스템을 되돌릴 수 있습니다. 방법은 프로젝트 페이지의 가이드에 있습니다.</string>
     <string name="lumen_theme">테마</string>
     <string name="lumen_this_is_the_biggest_picture">가장 큰 화면입니다</string>
-    <string name="lumen_this_is_the_largest_angle">최대 각도입니다</string>
     <string name="lumen_this_is_the_smallest_picture">가장 작은 화면입니다</string>
     <string name="lumen_time_zone">시간대</string>
     <string name="lumen_top_left">왼쪽 위</string>

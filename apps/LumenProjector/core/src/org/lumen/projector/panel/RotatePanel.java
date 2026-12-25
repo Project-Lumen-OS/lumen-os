@@ -15,40 +15,39 @@ import android.widget.TextView;
 
 import org.lumen.menu.OkPress;
 import org.lumen.menu.EdgeFrame;
-import org.lumen.projector.Family;
-import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
+import org.lumen.projector.geometry.CardVendor;
 import org.lumen.projector.geometry.GeometryOwner;
-import org.lumen.projector.ui.Notify;
-import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
+import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.Theme;
-import org.lumen.ui.theme.Theme.Type;
 
 import java.util.Locale;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
- * "Picture rotation", the stock RotateWind (picture_screen_rotation): straightens a picture that sits slightly tilted
- * on the screen (a projector that does not stand level), by the keystone engine, without moving anything. A
- * full-screen grid (EdgeGrid) shows the picture's edge.
- *   RIGHT: 0.5 degrees clockwise, LEFT: counter-clockwise, MENU: back to the angle the screen opened with, OK: the
- *   test chart on / off (hidden at open), BACK: done.
- * The HAL steps are the family's (Family.rotateIo, RotateIo): the bracket on open and close, the {min, max, current,
- * start} read and the relative turn. The step is the stock default (user_manu_screen_rotation_step 0.5).
- * How keys become steps is family data (Family.ADJUST_COALESCE): one step at a time between two fresh reads, keys
- * dropped while a step runs (gmpf), or the keys queued and sent as few turns as possible, the target angle shown at
- * once and one read 1.5 s after the last turn (Play 6: its IGmpf2 138 is slow). "Reset keystone" also straightens
- * the picture again.
+ * "Picture rotation", the stock RotateWind (picture_screen_rotation), one card for every projector: straightens a picture that
+ * sits slightly tilted on the screen, because the projector does not stand level, with the keystone engine and without moving
+ * anything. The stock frame shows the edge of the picture. RIGHT turns 0.5 degrees clockwise and LEFT against the clock, the gear
+ * goes back to the angle that the card opened with, OK shows the test chart, BACK is done. "Reset keystone" straightens the
+ * picture again too.
+ *
+ * <p>Two ways to follow the keys: one step at a time between two reads, and keys that come meanwhile are lost; or, where a turn is
+ * slow (the Play 6), the keys add up, the card shows at once where they lead, they go out in as few turns as possible, and the
+ * vendor is read again 1.5 s after the last one.
  */
 public final class RotatePanel extends Panel {
-    static final String TAG = Family.TAG_PREFIX + "Rotate";
+    static final String TAG = "LumenRotate";
 
     private static final float STEP = 0.5f;
+    /** The largest turn at once that the clients let through: one step at a time, and where the keys add up. */
+    private static final float TURN_MAX = 10f, SLOW_TURN_MAX = 45f;
     private static final long MIN_STEP_GAP_MS = 150;
     private static final long RESYNC_MS = 1_500;
-    private static final long AUTO_HIDE_MS = 60_000;
+    private static final long IDLE_MS = 60_000;
+    /** The vendor went away before it was asked, or with the closing calls: nobody waits for it for ever. */
+    private static final long START_MS = 6_000, LEAVE_MS = 10_000;
 
     private static final int WAIT = 0, READY = 1, FAILED = 2;
 
@@ -56,25 +55,32 @@ public final class RotatePanel extends Panel {
     private static volatile boolean sUnsupported;
 
     private final Context app;
-    private final Runnable onBackExit;
+    private final PanelHost windows;
+    private final CardVendor<RotateIo> vendor;
+    /** The keys add up. */
+    private final boolean slow;
+    private final Runnable back;
     private volatile int state = WAIT;
-    private volatile boolean inFlight, closed, backExit, active, moved;
+    private volatile boolean inFlight, closed, leadsBack, active, moved;
     private volatile long lastStepAt;
     private volatile float min, max, cur, opened;
-    /** ADJUST_COALESCE: main thread adds, HAL thread takes (under the lock): degrees still to send, positive = clockwise. */
+    /** {@link #slow}: what the main thread adds and the vendor's takes, under the lock: degrees still to send, positive = clockwise. */
     private final Object lock = new Object();
     private float pending;
     private boolean undo;
     private int gen;
     private TextView value, status;
     private EdgeFrameView frame;
+    private View content;
     private final OkPress okPress = new OkPress();
 
-    private RotatePanel(Context app, Runnable onBackExit) {
+    private RotatePanel(Context app, PanelHost windows, CardVendor<RotateIo> vendor, boolean slow, Runnable back) {
         this.app = app;
-        this.onBackExit = onBackExit;
+        this.windows = windows;
+        this.vendor = vendor;
+        this.slow = slow;
+        this.back = back;
     }
-
 
     public static boolean isUnsupported() { return sUnsupported; }
 
@@ -83,32 +89,21 @@ public final class RotatePanel extends Panel {
         sUnsupported = true;
     }
 
-    /** App start: the family's recovery of a card a dead process left open (Family.rotateInstall). */
-    public static void install(Context ctx) {
-        Family.rotateInstall(ctx.getApplicationContext());
-    }
-
-    /** Main thread. {@code onBackExit} (may be null) runs after a BACK exit. */
-    public static void open(Context ctx, Runnable onBackExit) {
-        Context app = ctx.getApplicationContext();
-        if (!Family.adjustHalReady()) { refuse(app, "HAL not ready", R.string.rot_unavailable); return; }
-        if (GeometryOwner.keystoneRuns()) { refuse(app, "auto keystone running", R.string.kst_reason_ak_busy); return; }
-        if (GeometryOwner.busy()) { Log.i(TAG, "another adjustment card is open"); return; }
-        final RotatePanel p = new RotatePanel(app, onBackExit);
-        if (!OverlayHost.get(app).show(p)) { refuse(app, "overlay window could not be added", R.string.rot_unavailable); return; }
-        GeometryOwner.opened(GeometryOwner.Tool.ROTATION, p);
-        if (!Hal.run((g, g2) -> p.enter(Family.rotateIo(app, g, g2)))) {
-            p.fail("not queued");
-            return;
+    /** Main thread. {@code back} (may be null) runs after BACK and after a refusal. False: the card is not on screen, and a note says why. */
+    public static boolean open(Context c, PanelHost windows, CardVendor<RotateIo> vendor, boolean slow, Runnable back) {
+        Context app = c.getApplicationContext();
+        RotatePanel p = new RotatePanel(app, windows, vendor, slow, back);
+        int why = vendor.ready() ? EdgeGrid.taken() : R.string.rot_unavailable;
+        if (why == 0 && !windows.show(p)) why = R.string.rot_unavailable;
+        if (why != 0) {
+            Log.w(TAG, "not opened: " + app.getResources().getResourceEntryName(why));
+            windows.note(app.getString(why));
+            return false;
         }
-        if (Family.ADJUST_WATCHDOG_MS > 0) Ui.main().postDelayed(() -> {
-            if (GeometryOwner.holds(p) && p.state == WAIT && p.isShowing()) p.fail("enter did not run within " + Family.ADJUST_WATCHDOG_MS + " ms");
-        }, Family.ADJUST_WATCHDOG_MS);
-    }
-
-    private static void refuse(Context app, String log, int res) {
-        Log.w(TAG, "refused: " + log);
-        Notify.show(app, res);
+        GeometryOwner.opened(GeometryOwner.Tool.ROTATION, p);
+        if (!vendor.run(p::enter)) p.fail(R.string.rot_unavailable, "not queued");
+        Ui.main().postDelayed(() -> { if (p.state == WAIT) p.fail(R.string.rot_unavailable, "the vendor did not answer"); }, START_MS);
+        return true;
     }
 
     // =================================================================== HAL thread
@@ -116,33 +111,38 @@ public final class RotatePanel extends Panel {
     private void enter(RotateIo io) {
         if (closed) { Log.i(TAG, "enter skipped: the card is already closed"); return; }
         try {
+            int rule = io.refusal();
+            if (rule != 0) {
+                ui(() -> fail(rule, "refused by a rule of the stock"));
+                return;
+            }
             active = true;
             if (!io.open("rotate enter")) {
                 active = false;
-                ui(() -> fail("open not delivered"));
+                ui(() -> fail(R.string.rot_unavailable, "open not delivered"));
                 return;
             }
             float[] r = io.rotation();
             min = r[0];
             max = r[1];
             cur = opened = r[2];
-            Log.i(TAG, "rotation -> min " + r[0] + " max " + r[1] + " cur " + r[2] + " start " + r[3]);
+            Log.i(TAG, "rotation from " + r[0] + " to " + r[1] + ", now " + r[2]);
             io.supported();
             state = READY;
             ui(this::render);
             if (closed) exitNow(io, "closed during enter");
         } catch (Throwable t) {
             Log.w(TAG, "enter failed: " + t);
-            if (io.refused(t)) markUnsupported("rotation: " + t.getMessage());
+            if (io.badReply(t)) markUnsupported("rotation: " + t.getMessage());
             exitNow(io, "enter failed");
-            ui(() -> fail("enter"));
+            ui(() -> fail(R.string.rot_unavailable, "enter"));
         }
     }
 
     private void exitNow(RotateIo io, String who) {
         if (!active) return;
         active = false;
-        if (!io.close(who, moved)) Log.w(TAG, who + ": close incomplete, left to the connect hook");
+        if (!io.close(who, moved)) Log.w(TAG, who + ": a closing call is still owed");
     }
 
     /** One step towards {@code clockwise}, or (undo) back to the opening angle, between two fresh reads. */
@@ -156,7 +156,7 @@ public final class RotatePanel extends Panel {
                 float diff = opened - now;
                 if (Math.abs(diff) < 0.05f) return;
                 cw = diff > 0;
-                deg = Math.min(Math.abs(diff), 10f);
+                deg = Math.min(Math.abs(diff), TURN_MAX);
             } else {
                 cw = clockwise;
                 deg = STEP;
@@ -181,19 +181,19 @@ public final class RotatePanel extends Panel {
         }
     }
 
-    /** ADJUST_COALESCE: sends what the keys queued, as few turns as possible, then lets the main thread re-read later. */
+    /** {@link #slow}: sends what the keys queued, as few turns as possible, then lets the main thread re-read later. */
     private void drain(RotateIo io) {
         try {
             while (state == READY && !closed) {
                 float deg;
                 synchronized (lock) {
                     if (undo) { pending = opened - cur; undo = false; }
-                    deg = pending;
-                    pending = 0;
+                    deg = Math.max(-SLOW_TURN_MAX, Math.min(SLOW_TURN_MAX, pending));
+                    pending -= deg;
                 }
                 if (Math.abs(deg) < 0.05f) break;
                 boolean cw = deg > 0;
-                float abs = Math.min(Math.abs(deg), 45f);               // the client's rotation step bound
+                float abs = Math.abs(deg);
                 boolean ok = io.rotate(cw, abs);
                 moved = true;
                 if (ok) cur = Math.max(min, Math.min(max, cur + (cw ? abs : -abs)));
@@ -213,10 +213,10 @@ public final class RotatePanel extends Panel {
     /** Main thread, 1.5 s after the last turn: one read, unless more steps came meanwhile. */
     private void resync(int g) {
         if (g != gen || inFlight || closed || state != READY) return;
-        Hal.run((gm, g2) -> {
+        vendor.run(io -> {
             if (g != gen || inFlight || closed) return;
             try {
-                cur = Family.rotateIo(app, gm, g2).rotation()[2];
+                cur = io.rotation()[2];
                 ui(this::render);
             } catch (Throwable t) {
                 Log.d(TAG, "re-read: " + t);
@@ -227,7 +227,7 @@ public final class RotatePanel extends Panel {
     // =================================================================== keys and window (main thread)
 
     @Override
-    protected long autoHideMs() { return AUTO_HIDE_MS; }
+    protected long autoHideMs() { return vendor.closesIdle() ? IDLE_MS : 0; }
 
     /**
      * The remote's gear is this card's MENU: back to the start (stock RotateWind: MENU opens its side menu with the
@@ -248,11 +248,11 @@ public final class RotatePanel extends Panel {
         boolean left = code == KeyEvent.KEYCODE_DPAD_LEFT, right = code == KeyEvent.KEYCODE_DPAD_RIGHT;
         if (!ok && !left && !right) return code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN;
         if (ev.getAction() != KeyEvent.ACTION_DOWN || ev.getRepeatCount() > 0 && ok) return true;
-        if (!Family.ADJUST_COALESCE) {
+        if (!slow) {
             if (state != READY || inFlight || SystemClock.uptimeMillis() - lastStepAt < MIN_STEP_GAP_MS) return true;
             inFlight = true;
             final Boolean cw = ok ? null : (Boolean) right;
-            if (!Hal.run((g, g2) -> step(Family.rotateIo(app, g, g2), cw))) inFlight = false;
+            if (!vendor.run(io -> step(io, cw))) inFlight = false;
             return true;
         }
         if (state != READY) return true;
@@ -272,12 +272,12 @@ public final class RotatePanel extends Panel {
         showTarget();
         if (!inFlight) {
             inFlight = true;
-            if (!Hal.run((g, g2) -> drain(Family.rotateIo(app, g, g2)))) inFlight = false;
+            if (!vendor.run(this::drain)) inFlight = false;
         }
         return true;
     }
 
-    /** ADJUST_COALESCE: the angle the queued steps lead to, shown at once (the projector catches up). */
+    /** {@link #slow}: the angle the queued steps lead to, shown at once (the projector catches up). */
     private void showTarget() {
         if (value == null) return;
         float t;
@@ -289,25 +289,40 @@ public final class RotatePanel extends Panel {
 
     @Override
     protected boolean onBack() {
-        backExit = true;
+        leadsBack = true;
         return false;
     }
 
     @Override
     protected void onDismissed() {
         closed = true;
-        GeometryOwner.closed(this);
-        if (!Hal.run((g, g2) -> exitNow(Family.rotateIo(app, g, g2), "rotate close"))) {
-            Log.w(TAG, "close not queued: left to the connect hook");
-        }
-        if (backExit && onBackExit != null) Ui.main().post(onBackExit);
+        Runnable left = () -> GeometryOwner.closed(this);
+        boolean queued = vendor.run(io -> {
+            try {
+                exitNow(io, "rotate close");
+            } finally {
+                left.run();
+            }
+        });
+        if (queued) Ui.main().postDelayed(left, LEAVE_MS);
+        else left.run();
+        if (leadsBack && back != null) back.run();
     }
 
-    private void fail(String why) {
+    /** The card closes and says why, once. */
+    private void fail(int text, String why) {
+        if (state == FAILED || !isShowing()) return;
         Log.w(TAG, "unavailable: " + why);
         state = FAILED;
-        Notify.show(app, R.string.rot_unavailable);
-        dismiss();
+        leadsBack = true;
+        windows.note(app.getString(text));
+        windows.dismiss(this);
+    }
+
+    @Override
+    protected void onShown(View root) {
+        super.onShown(root);
+        content.requestFocus();
     }
 
     @Override
@@ -318,12 +333,15 @@ public final class RotatePanel extends Panel {
     @Override
     protected View onCreateView(Context c) {
         FrameLayout root = new FrameLayout(c);
+        root.setFocusableInTouchMode(true);                                   // the activity host gives the keys to a view with the focus
+        root.setDefaultFocusHighlightEnabled(false);
+        content = root;
         frame = new EdgeFrameView(c, EdgeFrame.FRAME).withChart();
         root.addView(frame, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
         LinearLayout card = EdgeGrid.card(c);
-        card.addView(EdgeGrid.text(c, c.getString(R.string.rot_title), Text.TITLE_PANEL.size, Theme.TEXT));
-        value = EdgeGrid.text(c, c.getString(R.string.zoom_wait), Text.DISPLAY.size, Theme.TEXT);
+        card.addView(EdgeGrid.text(c, c.getString(R.string.lumen_picture_rotation), Text.TITLE_PANEL.size, Theme.TEXT));
+        value = EdgeGrid.text(c, c.getString(R.string.lumen_preparing), Text.DISPLAY.size, Theme.TEXT);
         card.addView(value);
         card.addView(EdgeGrid.text(c, c.getString(R.string.rot_hint), Text.HINT.size, Theme.TEXT_DIM));
         card.addView(EdgeGrid.text(c, c.getString(R.string.lumen_focus_chart_hint), Text.HINT.size, Theme.TEXT_DIM));
@@ -331,6 +349,7 @@ public final class RotatePanel extends Panel {
         card.addView(status);
         root.addView(card, new FrameLayout.LayoutParams(Theme.px(c, 900), ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER));
+        render();                                                  // the window came back
         return root;
     }
 

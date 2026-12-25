@@ -74,7 +74,7 @@ public final class Mt9681Keys implements KeyActions {
 
     /** While the manual focus is on screen the key only closes it, as the stock FocusAdjust does. */
     @Override public void focusKey(Context c) {
-        if (!GeometryOwner.keystoneRuns() && !FocusActivity.closeOnFocusKey()) autoFocus(c, true);
+        if (!GeometryOwner.keystoneRuns() && !FocusPanel.closeOnFocusKey()) autoFocus(c, true);
     }
 
     @Override public void autofocus(Context c) { autoFocus(c, true); }
@@ -94,12 +94,12 @@ public final class Mt9681Keys implements KeyActions {
     /** An auto keystone, also the vendor's own, runs the focus motor by itself, and its camera measures the pattern: no page and no note then. */
     @Override public boolean focusStepRefused(Context c, boolean say) { return GeometryOwner.keystoneRuns(); }
 
-    @Override public void manualFocus(Context c) { if (!GeometryOwner.keystoneRuns()) FocusActivity.open(c); }
+    @Override public void manualFocus(Context c) { if (!GeometryOwner.keystoneRuns()) FocusPanel.open(c, null); }
 
     /** Through the page of the manual focus, as the stock FocusAdjust: it opens if it has to, and the lens moves while the key is held. */
     @Override public void focusStep(Context c, int way, boolean first) {
         if (!first) Focuser.feed();
-        else if (FocusActivity.open(c)) Focuser.press(way == 1 ? Hal.FOCUS_NEAR : Hal.FOCUS_FAR);
+        else if (FocusPanel.open(c, null)) Focuser.press(way == 1 ? Hal.FOCUS_NEAR : Hal.FOCUS_FAR);
     }
 
     /** The stock's apps are Chinese services: all apps. */

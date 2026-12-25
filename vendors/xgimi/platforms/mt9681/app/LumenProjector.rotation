@@ -1,0 +1,22 @@
+# The card of the picture rotation (feature rotation): what the MT9681 projectors with it take of the one projector app's core. One
+# path per line, relative to apps/LumenProjector/core.
+src/org/lumen/projector/panel/RotateIo.java
+src/org/lumen/projector/panel/RotatePanel.java
+res/values/strings_rotation.xml
+res/values-ar/strings_rotation.xml
+res/values-be/strings_rotation.xml
+res/values-de/strings_rotation.xml
+res/values-es/strings_rotation.xml
+res/values-fr/strings_rotation.xml
+res/values-it/strings_rotation.xml
+res/values-ja/strings_rotation.xml
+res/values-kk/strings_rotation.xml
+res/values-ko/strings_rotation.xml
+res/values-pl/strings_rotation.xml
+res/values-pt/strings_rotation.xml
+res/values-pt-rBR/strings_rotation.xml
+res/values-ru/strings_rotation.xml
+res/values-tr/strings_rotation.xml
+res/values-uk/strings_rotation.xml
+res/values-zh-rCN/strings_rotation.xml
+res/values-zh-rTW/strings_rotation.xml

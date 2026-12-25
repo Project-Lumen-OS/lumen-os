@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the picture rotation (panel.RotatePanel), on every projector that has it -->
+<resources>
+    <string name="rot_unavailable">Паварот відарыса зараз недаступны</string>
+    <string name="rot_hint">Управа / Улева: паварот · Меню: як было · Назад: гатова</string>
+    <string name="rot_limit">Гэта найбольшы вугал</string>
+    <string name="rot_refused">Праектар не павярнуў відарыс</string>
+</resources>

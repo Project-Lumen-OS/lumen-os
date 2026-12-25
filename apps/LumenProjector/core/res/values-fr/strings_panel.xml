@@ -2,9 +2,6 @@
 <!-- French translation of res/values/strings_panel.xml. -->
 <resources>
     <string name="panel_reset_keystone_msg">L\'image revient au cadre complet, sans correction. Continuer ?</string>
-    <string name="panel_reset_keystone_done">Trapèze réinitialisé</string>
-    <string name="panel_kst_wait">Lecture des coins…</string>
-    <string name="panel_kst_limit">Ce coin ne peut pas aller plus loin</string>
     <string name="panel_kst_game_mode">Le trapèze est désactivé en mode jeu Turbo</string>
     <string name="panel_proj_confirm_flip">L\'image va être retournée. Continuer ?</string>
     <string name="panel_proj_confirm_ceiling">Passer en montage au plafond ? L\'image sera retournée et certaines fonctions, comme le trapèze en temps réel, ne seront plus disponibles.</string>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">جارٍ قراءة الزوايا…</string>
+    <string name="corners_hint_move">الأسهم: تحريك الزاوية · OK: الزاوية التالية</string>
+    <string name="corners_hint_pixel">اضغط مطولًا على OK: خطوة بكسل واحد تشغيل / إيقاف</string>
+    <string name="corners_hint_view">زر الترس: شبكة / نمط الاختبار / فوق الصورة / شكل اختبار</string>
+    <string name="corners_hint_reset">اضغط مطولًا على زر الترس: إعادة الضبط · رجوع: حفظ</string>
+    <string name="corners_step_standard">الخطوة: عادية</string>
+    <string name="corners_step_pixel">الخطوة: بكسل واحد</string>
+    <string name="corners_limit">لا يمكن تحريك هذه الزاوية أكثر</string>
+    <string name="corners_saved">تم حفظ شبه المنحرف</string>
+    <string name="corners_unavailable">تصحيح شبه المنحرف اليدوي غير متاح</string>
+    <string name="corners_reset_needed">يلزم إعادة الضبط أولًا</string>
+    <string name="corners_reset_first">اضغط مطولًا على زر الترس للعودة إلى الصورة الكاملة</string>
+    <string name="corners_not_ready">خدمة جهاز العرض غير متصلة بعد</string>
+    <string name="corners_no_window">تعذّر فتح شاشة الضبط</string>
+    <string name="corners_no_answer">لم يستجب جهاز العرض</string>
+    <string name="corners_not_read">تعذّرت قراءة الزوايا الحالية</string>
+    <string name="corners_outside">الزوايا المُبلّغ عنها خارج الصورة</string>
+    <string name="corners_wrong_order">الزوايا المُبلّغ عنها بترتيب غير متوقع</string>
+    <string name="corners_out_of_reach">الزوايا الحالية خارج نطاق الضبط اليدوي</string>
+    <string name="corners_not_applied">لم يطبّق جهاز العرض الزاوية</string>
+    <string name="corners_check_refuses">جهاز العرض يرفض كل فحص للزوايا</string>
+</resources>

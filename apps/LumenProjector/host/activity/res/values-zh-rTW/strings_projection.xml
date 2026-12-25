@@ -6,5 +6,4 @@
     <string name="game_fast_keystone">遊戲模式「極速」下不支援手動梯形校正</string>
     <string name="game_fast_zoom">遊戲模式「極速」下不支援縮放與位移</string>
     <string name="game_fast_rotation">遊戲模式「極速」下不支援畫面旋轉</string>
-    <string name="lm_moving">鏡頭移動中</string>
 </resources>

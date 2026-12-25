@@ -2,9 +2,6 @@
 <!-- Simplified Chinese translation of res/values/strings_panel.xml. -->
 <resources>
     <string name="panel_reset_keystone_msg">画面将恢复为未校正的完整画面。是否继续？</string>
-    <string name="panel_reset_keystone_done">梯形校正已重置</string>
-    <string name="panel_kst_wait">正在读取角点…</string>
-    <string name="panel_kst_limit">此角已无法继续移动</string>
     <string name="panel_kst_game_mode">极速游戏模式下梯形校正已关闭</string>
     <string name="panel_proj_confirm_flip">画面将翻转。是否继续？</string>
     <string name="panel_proj_confirm_ceiling">切换为吊装？画面将翻转，实时梯形校正等部分功能将无法使用。</string>

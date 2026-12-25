@@ -84,7 +84,7 @@ public final class GmpfClient extends GmpfBase<HidlCode> {
         return hidl.send(HalCodes.GMPF_CORRECT_KEYSTONE, hidl.request().i8(KEYSTONE_ONE_AXIS_CENTRE), HidlCaller.RET_I32);
     }
 
-    /** The corners-only reset of the stock manual keystone screen: setIChipReset alone. Caller: ManualKeystonePanel. */
+    /** The corners-only reset of the stock manual keystone screen: setIChipReset alone. Caller: GmpfCorners. */
     public void resetKeystoneCorners() throws RemoteException {
         chipReset();
     }

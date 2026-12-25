@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Korean translation of res/values/strings_kst.xml. -->
 <resources>
-    <string name="kst_hint_more">OK 길게: 초기화 · 뒤로: 저장</string>
     <string name="kst_reason_game">HDMI 최고 속도 게임 모드에서는 키스톤이 꺼집니다</string>
-    <string name="kst_reason_check">프로젝터가 모든 모서리 검사를 거부합니다</string>
-    <string name="kst_outside_title">먼저 초기화가 필요합니다</string>
-    <string name="kst_reset_first">전체 화면으로 되돌리려면 OK를 길게 누르세요</string>
     <string name="zoom_refused">프로젝터가 줌을 움직이지 않았습니다</string>
     <string name="zoom_unavailable">지금은 광학 줌을 사용할 수 없습니다</string>
     <string name="zoom_reset_done">줌이 초기화되었습니다</string>

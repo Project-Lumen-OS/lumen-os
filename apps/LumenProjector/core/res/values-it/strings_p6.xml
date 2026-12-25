@@ -24,7 +24,6 @@
     <string name="p6_eco_off_title">Disattivare il risparmio energetico?</string>
     <string name="p6_eco_off_msg">Sul supporto con batteria XGIMI o con un power bank, disattivare il risparmio energetico può aumentare i consumi o spegnere il proiettore.</string>
     <string name="p6_eco_turn_on">Attiva</string>
-    <string name="p6_kst_hint_back">Indietro: salva</string>
     <string name="zs_hint_stock">Frecce: sposta l’immagine · Volume + / −: dimensione · Menu: ripristina · Indietro: fatto</string>
     <string name="zs_menu_reset">Ripristina</string>
     <string name="zs_reset_done">Ripristinato: immagine intera, al centro</string>

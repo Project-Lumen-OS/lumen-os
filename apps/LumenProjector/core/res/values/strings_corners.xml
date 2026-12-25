@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">Reading the corners…</string>
+    <string name="corners_hint_move">Arrows: move the corner · OK: next corner</string>
+    <string name="corners_hint_pixel">Hold OK: 1-pixel steps on / off</string>
+    <string name="corners_hint_view">Gear key: grid / test chart / over the picture / test quad</string>
+    <string name="corners_hint_reset">Hold the gear key: reset · Back: save and exit</string>
+    <string name="corners_step_standard">Step: standard</string>
+    <string name="corners_step_pixel">Step: 1 pixel</string>
+    <string name="corners_limit">This corner cannot move further</string>
+    <string name="corners_saved">Keystone saved</string>
+    <string name="corners_unavailable">Manual keystone unavailable</string>
+    <string name="corners_reset_needed">Reset needed first</string>
+    <string name="corners_reset_first">Hold the gear key to reset to the full picture first</string>
+    <string name="corners_not_ready">The projector service is not connected yet</string>
+    <string name="corners_no_window">The adjustment screen could not be opened</string>
+    <string name="corners_no_answer">The projector did not answer</string>
+    <string name="corners_not_read">The current corners could not be read</string>
+    <string name="corners_outside">The reported corners lie outside the picture</string>
+    <string name="corners_wrong_order">The reported corners are in an unexpected order</string>
+    <string name="corners_out_of_reach">The current corners are beyond the manual range</string>
+    <string name="corners_not_applied">The projector did not apply the corner</string>
+    <string name="corners_check_refuses">The projector rejects every corner check</string>
+</resources>

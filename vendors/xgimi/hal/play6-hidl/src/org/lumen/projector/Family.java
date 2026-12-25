@@ -158,23 +158,6 @@ public final class Family {
     public static final java.util.Set<String> STOCK_BT_NAMES = new java.util.HashSet<>(java.util.Arrays.asList(
             "我的Play 6", "我的Play6", "INUI_TV", "XGIMI TV", "AOSP TV on ARM"));
 
-    // ---- panel.RotatePanel (and the other adjustment cards): the family's HAL steps and how keys become steps
-    /** Keys are queued and sent as few steps as possible: IGmpf2 138 is slow on the Play 6. */
-    public static final boolean ADJUST_COALESCE = true;
-    /** An adjustment card whose HAL open did not run within this time fails. */
-    public static final long ADJUST_WATCHDOG_MS = 6_000;
-
-    public static boolean adjustHalReady() { return Hal.isReady() && Hal.hasGmpf2(); }
-
-
-    public static org.lumen.projector.panel.RotateIo rotateIo(Context app, org.lumen.projector.hal.Play6Gmpf g,
-            org.lumen.projector.hal.Play6Gmpf2 g2) {
-        return org.lumen.projector.panel.Play6PanelIo.rotate(app, g, g2);
-    }
-
-    /** The Play 6 cards recover through Play6AdjustSession.install. */
-    public static void rotateInstall(Context app) { }
-
     // ---- device.DeviceStateProvider: what Lumen Home asks
     /** The state that Battery has agreed on last; {@code present} is false before the first read. */
     public static org.lumen.projector.device.BatteryFacts battery() {

@@ -16,20 +16,21 @@
  * Coordinate space: the Play 6 panel is 1920x1080 (G58/panel/xgimi_1080p_lvds.ini m_wPanelWidth = 1920,
  * m_wPanelHeight = 1080; the stock logo prop reads 0,1 .. 1919,1080, C 2.1). Range check: corners must lie
  * in 0..1920 x 0..1080 (read-back tolerant of the edge value). UNVERIFIED on the device: that 186 reports
- * this space (test B9). There is no built-in full frame here (the Z9X one is its vendor default): the
- * full frame is taken from the device first (plan 1.3). Everything else (e.g. [0][2], [2][0], set only
+ * this space (test B9). There is no built-in full frame here (the Z9X one is its vendor default): after
+ * a reset it is what the vendor reports. Everything else (e.g. [0][2], [2][0], set only
  * in 8-point mode) stays 0 on send and is only logged on read.
  */
 package org.lumen.projector.hal;
 
 import android.os.HwBlob;
 
-import org.lumen.projector.panel.Corners;
+import org.lumen.projector.geometry.Corners;
 
 public final class Play6KstPoint extends Corners {
     public static final int WIRE_SIZE = 326;
     public static final int MODE_FOUR_POINT = 0;
-    /** Panel size of the Play 6 (see the header): 186 / 150 / 185 coordinates are in this space. */
+    /** The panel (see the header). The edge itself counts as a place here: nobody knows the vendor's own whole picture. */
+    private static final int PANEL_W = 1920, PANEL_H = 1080;
     private static final int ROW_STRIDE = 36;
     private static final int POINTS_OFFSET = 2;
 
@@ -38,6 +39,8 @@ public final class Play6KstPoint extends Corners {
 
     /** Raw summary of the 186 blob this set was parsed from (kstMode + points), null otherwise. */
     private String raw;
+
+    public Play6KstPoint() { super(PANEL_W, PANEL_H, PANEL_W, PANEL_H); }
 
     @Override
     public Play6KstPoint set(int corner, int px, int py) {
@@ -99,11 +102,5 @@ public final class Play6KstPoint extends Corners {
                     .append(b.getInt16(off)).append(',').append(b.getInt16(off + 2));
         }
         return sb.toString();
-    }
-
-    @Override
-    public String toString() {
-        return "Play6KstPoint{TL " + x(TL) + "," + y(TL) + " TR " + x(TR) + "," + y(TR)
-                + " BR " + x(BR) + "," + y(BR) + " BL " + x(BL) + "," + y(BL) + "}";
     }
 }

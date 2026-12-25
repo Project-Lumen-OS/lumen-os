@@ -2,9 +2,6 @@
 <!-- Italian translation of res/values/strings_panel.xml. -->
 <resources>
     <string name="panel_reset_keystone_msg">L\'immagine torna al formato pieno senza correzione. Continuare?</string>
-    <string name="panel_reset_keystone_done">Trapezio ripristinato</string>
-    <string name="panel_kst_wait">Lettura degli angoli…</string>
-    <string name="panel_kst_limit">Questo angolo non può spostarsi oltre</string>
     <string name="panel_kst_game_mode">Il trapezio è disattivato nella modalità gioco Turbo</string>
     <string name="panel_proj_confirm_flip">L\'immagine verrà capovolta. Continuare?</string>
     <string name="panel_proj_confirm_ceiling">Passare al montaggio a soffitto? L\'immagine verrà capovolta e alcune funzioni, come il trapezio in tempo reale, non saranno disponibili.</string>

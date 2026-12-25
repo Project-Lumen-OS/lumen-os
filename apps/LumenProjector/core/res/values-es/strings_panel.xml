@@ -2,9 +2,6 @@
 <!-- Spanish translation of res/values/strings_panel.xml. -->
 <resources>
     <string name="panel_reset_keystone_msg">La imagen volverá al encuadre completo sin corregir. ¿Continuar?</string>
-    <string name="panel_reset_keystone_done">Trapecio restablecido</string>
-    <string name="panel_kst_wait">Leyendo las esquinas…</string>
-    <string name="panel_kst_limit">Esta esquina no se puede mover más</string>
     <string name="panel_kst_game_mode">El trapecio está desactivado en el modo de juego Turbo</string>
     <string name="panel_proj_confirm_flip">La imagen se invertirá. ¿Continuar?</string>
     <string name="panel_proj_confirm_ceiling">¿Cambiar a montaje en techo? La imagen se invertirá y algunas funciones, como el trapecio en tiempo real, no estarán disponibles.</string>

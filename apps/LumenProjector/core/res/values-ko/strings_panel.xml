@@ -2,9 +2,6 @@
 <!-- Korean translation of res/values/strings_panel.xml. -->
 <resources>
     <string name="panel_reset_keystone_msg">화면이 보정 전 전체 화면으로 돌아갑니다. 계속할까요?</string>
-    <string name="panel_reset_keystone_done">키스톤 보정을 초기화했습니다</string>
-    <string name="panel_kst_wait">모서리 위치를 읽는 중…</string>
-    <string name="panel_kst_limit">이 모서리는 더 이상 이동할 수 없습니다</string>
     <string name="panel_kst_game_mode">게임 모드 ‘터보’에서는 키스톤 보정이 꺼집니다</string>
     <string name="panel_proj_confirm_flip">화면이 뒤집힙니다. 계속할까요?</string>
     <string name="panel_proj_confirm_ceiling">천장 설치로 전환할까요? 화면이 뒤집히고 실시간 키스톤 보정 등 일부 기능을 사용할 수 없게 됩니다.</string>

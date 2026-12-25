@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">Зчитування кутів…</string>
+    <string name="corners_hint_move">Стрілки: зсув кута · OK: наступний кут</string>
+    <string name="corners_hint_pixel">Утримуйте OK: крок 1 піксель увімк. / вимк.</string>
+    <string name="corners_hint_view">Кнопка-шестірня: сітка / тестова таблиця / поверх зображення / тест-контур</string>
+    <string name="corners_hint_reset">Утримуйте кнопку-шестірню: скидання · Назад: зберегти</string>
+    <string name="corners_step_standard">Крок: звичайний</string>
+    <string name="corners_step_pixel">Крок: 1 піксель</string>
+    <string name="corners_limit">Цей кут далі не зсувається</string>
+    <string name="corners_saved">Трапецію збережено</string>
+    <string name="corners_unavailable">Ручна трапеція недоступна</string>
+    <string name="corners_reset_needed">Спочатку потрібне скидання</string>
+    <string name="corners_reset_first">Утримуйте кнопку-шестірню, щоб скинути до повного зображення</string>
+    <string name="corners_not_ready">Служба проєктора ще не підключена</string>
+    <string name="corners_no_window">Не вдалося відкрити екран налаштування</string>
+    <string name="corners_no_answer">Проєктор не відповів</string>
+    <string name="corners_not_read">Не вдалося прочитати поточні кути</string>
+    <string name="corners_outside">Проєктор повідомив кути поза зображенням</string>
+    <string name="corners_wrong_order">Проєктор повідомив кути в неочікуваному порядку</string>
+    <string name="corners_out_of_reach">Поточні кути поза межами ручного налаштування</string>
+    <string name="corners_not_applied">Проектор не застосував кут</string>
+    <string name="corners_check_refuses">Проєктор відхиляє будь-яку перевірку кутів</string>
+</resources>

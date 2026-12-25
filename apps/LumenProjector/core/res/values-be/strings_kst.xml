@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Belarusian translation of res/values/strings_kst.xml. -->
 <resources>
-    <string name="kst_hint_more">Утрымлівайце OK: скід · Назад: захаваць</string>
     <string name="kst_reason_game">У гульнявым рэжыме «Турба» на HDMI трапецыя выключана</string>
-    <string name="kst_reason_check">Праектар адхіляе любую праверку вуглоў</string>
-    <string name="kst_outside_title">Спачатку патрэбны скід</string>
-    <string name="kst_reset_first">Утрымлівайце OK, каб скінуць да поўнай выявы</string>
     <string name="zoom_refused">Праектар не зрушыў зум</string>
     <string name="zoom_unavailable">Аптычны зум зараз недаступны</string>
     <string name="zoom_reset_done">Зум скінуты</string>

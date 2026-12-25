@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- German translation of res/values/strings_kst.xml. -->
 <resources>
-    <string name="kst_hint_more">OK halten: zurücksetzen · Zurück: speichern</string>
     <string name="kst_reason_game">Im Spielmodus „Höchstgeschwindigkeit“ an HDMI ist die Korrektur aus</string>
-    <string name="kst_reason_check">Der Projektor lehnt jede Eckenprüfung ab</string>
-    <string name="kst_outside_title">Zuerst zurücksetzen</string>
-    <string name="kst_reset_first">OK halten, um auf das volle Bild zurückzusetzen</string>
     <string name="zoom_refused">Der Projektor hat den Zoom nicht bewegt</string>
     <string name="zoom_unavailable">Optischer Zoom ist gerade nicht verfügbar</string>
     <string name="zoom_reset_done">Zoom zurückgesetzt</string>

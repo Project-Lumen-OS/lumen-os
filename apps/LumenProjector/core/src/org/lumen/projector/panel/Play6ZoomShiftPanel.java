@@ -130,8 +130,7 @@ public final class Play6ZoomShiftPanel extends Panel {
     static void open(Context ctx, Runnable onBackExit) {
         final Context app = ctx.getApplicationContext();
         if (!Hal.isReady() || !Hal.hasGmpf2()) { refuse(app, "HAL not ready or IGmpf2 guard closed", R.string.zs_unavailable); return; }
-        if (GeometryOwner.keystoneRuns()) { refuse(app, "auto keystone running", R.string.kst_reason_ak_busy); return; }
-        if (GeometryOwner.busy()) { Log.i(TAG, "another adjustment card is open"); return; }
+        if (EdgeGrid.taken() != 0) { refuse(app, "the motors are taken", EdgeGrid.taken()); return; }
         final Play6ZoomShiftPanel p = new Play6ZoomShiftPanel(app, onBackExit);
         if (!OverlayHost.get(app).show(p)) { refuse(app, "overlay window could not be added", R.string.zs_unavailable); return; }
         GeometryOwner.opened(GeometryOwner.Tool.ZOOM, p);

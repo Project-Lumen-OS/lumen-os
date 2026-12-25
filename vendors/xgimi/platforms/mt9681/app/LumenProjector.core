@@ -40,6 +40,8 @@ src/org/lumen/projector/power/TimerStyle.java
 src/org/lumen/projector/power/StrPrepare.java
 src/org/lumen/projector/panel/ProjectorMenu.java
 # the rules of the geometry: who has the motors, how the projector stands, the zoom dial, held motors, closes owed to the vendor
+src/org/lumen/projector/geometry/CardIo.java
+src/org/lumen/projector/geometry/CardVendor.java
 src/org/lumen/projector/geometry/GeometryOwner.java
 src/org/lumen/projector/geometry/HeldMotor.java
 src/org/lumen/projector/geometry/MotorThread.java
@@ -48,6 +50,27 @@ src/org/lumen/projector/geometry/OwedStore.java
 src/org/lumen/projector/geometry/Placement.java
 src/org/lumen/projector/geometry/Way.java
 src/org/lumen/projector/geometry/ZoomScale.java
+# the cards that adjust the picture: their window; the manual focus. The corners and the rotation are parts (LumenProjector.corners, .rotation)
+src/org/lumen/projector/panel/EdgeGrid.java
+src/org/lumen/projector/panel/FocusCard.java
+res/values/strings_focus.xml
+res/values-ar/strings_focus.xml
+res/values-be/strings_focus.xml
+res/values-de/strings_focus.xml
+res/values-es/strings_focus.xml
+res/values-fr/strings_focus.xml
+res/values-it/strings_focus.xml
+res/values-ja/strings_focus.xml
+res/values-kk/strings_focus.xml
+res/values-ko/strings_focus.xml
+res/values-pl/strings_focus.xml
+res/values-pt/strings_focus.xml
+res/values-pt-rBR/strings_focus.xml
+res/values-ru/strings_focus.xml
+res/values-tr/strings_focus.xml
+res/values-uk/strings_focus.xml
+res/values-zh-rCN/strings_focus.xml
+res/values-zh-rTW/strings_focus.xml
 src/org/lumen/projector/game/NonGameClose.java
 src/org/lumen/projector/game/AllmGame.java
 src/org/lumen/projector/game/GameHdr.java

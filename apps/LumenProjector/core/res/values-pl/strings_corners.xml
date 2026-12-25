@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">Odczytywanie rogów…</string>
+    <string name="corners_hint_move">Strzałki: przesuń róg · OK: następny róg</string>
+    <string name="corners_hint_pixel">Przytrzymaj OK: kroki 1 piksel wł. / wył.</string>
+    <string name="corners_hint_view">Klawisz z kołem zębatym: siatka / plansza testowa / na obrazie / czworokąt testowy</string>
+    <string name="corners_hint_reset">Przytrzymaj klawisz z kołem zębatym: resetuj · Wstecz: zapisz</string>
+    <string name="corners_step_standard">Krok: standardowy</string>
+    <string name="corners_step_pixel">Krok: 1 piksel</string>
+    <string name="corners_limit">Tego rogu nie można przesunąć dalej</string>
+    <string name="corners_saved">Korekcja trapezu zapisana</string>
+    <string name="corners_unavailable">Ręczna korekcja trapezu niedostępna</string>
+    <string name="corners_reset_needed">Najpierw potrzebny reset</string>
+    <string name="corners_reset_first">Przytrzymaj klawisz z kołem zębatym, aby wrócić do pełnego obrazu</string>
+    <string name="corners_not_ready">Usługa projektora nie jest jeszcze połączona</string>
+    <string name="corners_no_window">Nie udało się otworzyć ekranu regulacji</string>
+    <string name="corners_no_answer">Projektor nie odpowiedział</string>
+    <string name="corners_not_read">Nie udało się odczytać bieżących rogów</string>
+    <string name="corners_outside">Zgłoszone rogi leżą poza obrazem</string>
+    <string name="corners_wrong_order">Zgłoszone rogi są w nieoczekiwanej kolejności</string>
+    <string name="corners_out_of_reach">Bieżące rogi wykraczają poza zakres ręczny</string>
+    <string name="corners_not_applied">Projektor nie zastosował narożnika</string>
+    <string name="corners_check_refuses">Projektor odrzuca każde sprawdzenie rogów</string>
+</resources>

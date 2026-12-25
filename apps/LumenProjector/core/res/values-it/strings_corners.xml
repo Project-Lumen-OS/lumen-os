@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">Lettura degli angoli…</string>
+    <string name="corners_hint_move">Frecce: sposta l\'angolo · OK: angolo successivo</string>
+    <string name="corners_hint_pixel">Tieni premuto OK: passi di 1 pixel sì / no</string>
+    <string name="corners_hint_view">Tasto ingranaggio: griglia / immagine di prova / sopra l\'immagine / quadrilatero di prova</string>
+    <string name="corners_hint_reset">Tieni premuto il tasto ingranaggio: ripristina · Indietro: salva</string>
+    <string name="corners_step_standard">Passo: standard</string>
+    <string name="corners_step_pixel">Passo: 1 pixel</string>
+    <string name="corners_limit">Questo angolo non può spostarsi oltre</string>
+    <string name="corners_saved">Trapezio salvato</string>
+    <string name="corners_unavailable">Trapezio manuale non disponibile</string>
+    <string name="corners_reset_needed">Prima serve un ripristino</string>
+    <string name="corners_reset_first">Tieni premuto il tasto ingranaggio per tornare all\'immagine intera</string>
+    <string name="corners_not_ready">Il servizio del proiettore non è ancora connesso</string>
+    <string name="corners_no_window">Impossibile aprire la schermata di regolazione</string>
+    <string name="corners_no_answer">Il proiettore non ha risposto</string>
+    <string name="corners_not_read">Impossibile leggere gli angoli attuali</string>
+    <string name="corners_outside">Gli angoli indicati sono fuori dall\'immagine</string>
+    <string name="corners_wrong_order">Gli angoli indicati sono in un ordine inatteso</string>
+    <string name="corners_out_of_reach">Gli angoli attuali superano l\'intervallo manuale</string>
+    <string name="corners_not_applied">Il proiettore non ha applicato l\'angolo</string>
+    <string name="corners_check_refuses">Il proiettore rifiuta ogni verifica degli angoli</string>
+</resources>

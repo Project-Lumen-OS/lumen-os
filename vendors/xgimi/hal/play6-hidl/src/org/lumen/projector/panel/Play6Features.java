@@ -300,10 +300,10 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
         // BACK from a device screen: the module's way back to the row that opened it
         switch (screen) {
             case KEYSTONE_MANUAL:
-                Play6KeystonePanel.open(app, back);             // checks everything on p6-hal itself
+                Play6PanelIo.openCorners(app, back);
                 return true;
             case KEYSTONE_ROTATION:
-                RotatePanel.open(app, back);
+                Play6PanelIo.openRotation(app, back);
                 return true;
             case ZOOM_DIGITAL:
                 Play6ZoomShiftPanel.open(app, back);

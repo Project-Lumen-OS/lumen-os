@@ -40,7 +40,7 @@ lamp-level          src/org/lumen/projector/power/LampLevel.java src/org/lumen/p
 # the Play 6 start of its persistent process (the start gate and the modules of its stock), the owner of its shared
 # menu and the plain-Java rules of its menu adapter
 play6-start         src/org/lumen/projector/Device.java
-menu-play6          src/org/lumen/projector/panel/Play6MenuGates.java src/org/lumen/projector/panel/Play6ZoomShiftPanel.java src/org/lumen/projector/panel/ZoomIo.java src/org/lumen/projector/panel/Play6MenuPages.java src/org/lumen/projector/panel/Play6KeystonePanel.java src/org/lumen/projector/panel/KeystoneIo.java src/org/lumen/projector/panel/Corners.java
+menu-play6          src/org/lumen/projector/panel/Play6MenuGates.java src/org/lumen/projector/panel/Play6ZoomShiftPanel.java src/org/lumen/projector/panel/ZoomIo.java src/org/lumen/projector/panel/Play6MenuPages.java
 # the Play 6 lamp-only standby (the stock power menu's Screen off: the lamp off, Android awake, any key wakes)
 lamp-standby        src/org/lumen/projector/power/LampStandby.java
 # the Play 6 texts

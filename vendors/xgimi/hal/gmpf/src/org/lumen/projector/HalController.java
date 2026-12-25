@@ -274,7 +274,7 @@ final class HalController {
 
     /**
      * The hooks that ran on the last connect (hal thread only). On a restart within a boot (crash, APK update) and with the
-     * direct boot split the HAL connects before the modules are installed (DreamLamp, TimerLamp, ManualKeystonePanel,
+     * direct boot split the HAL connects before the modules are installed (DreamLamp, TimerLamp, GmpfCorners,
      * OpticalZoomPanel, EarcLink...): their hooks would wait for the next reconnect, and their recovery is for this case
      * (seen on a Z9X HB: a dim lamp stayed dim after a reboot).
      */

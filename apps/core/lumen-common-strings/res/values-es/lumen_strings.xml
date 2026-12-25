@@ -22,7 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android: Smart View, Enviar o Pantalla inalámbrica en los ajustes rápidos. Windows: pulsa Win y K a la vez y elige %1$s.</string>
     <string name="lumen_android_tv_classic">Android TV (clásica)</string>
     <string name="lumen_apps">Apps</string>
-    <string name="lumen_arrows_move_the_corner_ok">Flechas: mover esquina · OK: siguiente esquina</string>
     <string name="lumen_arrows_move_the_picture_back">Flechas: mover la imagen · Atrás: listo</string>
     <string name="lumen_arrows_move_the_picture_ok">Flechas: mover la imagen · Mantén OK: tamaño · Atrás: listo</string>
     <string name="lumen_ask_before_connecting">Preguntar antes de conectar</string>
@@ -140,7 +139,7 @@
     <string name="lumen_isf_night">ISF noche</string>
     <string name="lumen_karaoke">Karaoke</string>
     <string name="lumen_keystone">Trapecio</string>
-    <string name="lumen_keystone_saved">Trapecio guardado</string>
+    <string name="lumen_keystone_reset_done">Trapecio restablecido</string>
     <string name="lumen_licenses">Licencias</string>
     <string name="lumen_light">Claro</string>
     <string name="lumen_light_by_day_dark_after">Claro de día, oscuro tras la puesta de sol</string>
@@ -154,9 +153,7 @@
     <string name="lumen_manual">Manual</string>
     <string name="lumen_manual_focus">Enfoque manual</string>
     <string name="lumen_manual_keystone">Trapecio manual</string>
-    <string name="lumen_manual_keystone_unavailable">Trapecio manual no disponible</string>
     <string name="lumen_medium">Medio</string>
-    <string name="lumen_menu_grid_over_the_picture">Menú: cuadrícula / carta de ajuste / sobre la imagen / cuadro de prueba</string>
     <string name="lumen_mid">Medio</string>
     <string name="lumen_mirroring_quality">Calidad de la duplicación de pantalla</string>
     <string name="lumen_motion_smoothing">Suavizado de movimiento</string>
@@ -193,7 +190,6 @@
     <string name="lumen_picture_mode">Modo de imagen</string>
     <string name="lumen_picture_reset_to_original">Imagen original restablecida</string>
     <string name="lumen_picture_rotation">Rotación de la imagen</string>
-    <string name="lumen_picture_rotation_is_not_available">Rotación de la imagen no disponible ahora</string>
     <string name="lumen_position">Posición</string>
     <string name="lumen_power_off">Apagar</string>
     <string name="lumen_power_saving">Ahorro de energía</string>
@@ -219,7 +215,6 @@
     <string name="lumen_restart">Reiniciar</string>
     <string name="lumen_restart_now">Reiniciar ahora</string>
     <string name="lumen_right_bigger_left_smaller_ok">Derecha: más grande · Izquierda: más pequeña · Mantén OK: posición · Atrás: listo</string>
-    <string name="lumen_right_left_rotate_ok_back">Derecha / Izquierda: girar · Menú: como al principio · Atrás: listo</string>
     <string name="lumen_saturation">Saturación</string>
     <string name="lumen_scan_with_a_phone_to">Escanea con el móvil para abrir</string>
     <string name="lumen_screen_casting">Transmisión de pantalla</string>
@@ -263,23 +258,14 @@
     <string name="lumen_system_settings">Ajustes de Android</string>
     <string name="lumen_table">Mesa</string>
     <string name="lumen_temperature">Temperatura</string>
-    <string name="lumen_the_adjustment_screen_could_not">No se pudo abrir la pantalla de ajuste</string>
-    <string name="lumen_the_current_corners_are_beyond">Las esquinas actuales superan el rango manual</string>
-    <string name="lumen_the_current_corners_could_not">No se pudieron leer las esquinas actuales</string>
+    <string name="lumen_the_lens_is_moving">La lente se mueve</string>
     <string name="lumen_the_picture_is_at_the">La imagen está en el borde</string>
-    <string name="lumen_the_projector_did_not_answer">El proyector no respondió</string>
-    <string name="lumen_the_projector_did_not_apply">El proyector no aplicó la esquina</string>
     <string name="lumen_the_projector_did_not_move">El proyector no movió la imagen</string>
-    <string name="lumen_the_projector_did_not_rotate">El proyector no giró la imagen</string>
     <string name="lumen_the_projector_is_not_ready">El proyector aún no está preparado</string>
-    <string name="lumen_the_projector_service_is_not">El servicio del proyector aún no está conectado</string>
-    <string name="lumen_the_reported_corners_are_in">Las esquinas indicadas están en un orden inesperado</string>
-    <string name="lumen_the_reported_corners_lie_outside">Las esquinas indicadas están fuera de la imagen</string>
     <string name="lumen_the_source_reconnects_if_the">La fuente se vuelve a conectar. Si la imagen desaparece, elige Compatible.</string>
     <string name="lumen_the_xgimi_recovery_usb_stick">La memoria USB de recuperación de XGIMI para este modelo devuelve el sistema de XGIMI. La guía de la página del proyecto explica cómo.</string>
     <string name="lumen_theme">Tema</string>
     <string name="lumen_this_is_the_biggest_picture">Esta es la imagen más grande</string>
-    <string name="lumen_this_is_the_largest_angle">Es el ángulo máximo</string>
     <string name="lumen_this_is_the_smallest_picture">Esta es la imagen más pequeña</string>
     <string name="lumen_time_zone">Zona horaria</string>
     <string name="lumen_top_left">Arriba a la izquierda</string>

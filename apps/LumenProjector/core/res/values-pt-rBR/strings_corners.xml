@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">Lendo os cantos…</string>
+    <string name="corners_hint_move">Setas: mover canto · OK: próximo canto</string>
+    <string name="corners_hint_pixel">Segure OK: passos de 1 pixel liga / desliga</string>
+    <string name="corners_hint_view">Tecla de engrenagem: grade / padrão de teste / sobre a imagem / quadrilátero de teste</string>
+    <string name="corners_hint_reset">Segure a tecla de engrenagem: redefinir · Voltar: salvar</string>
+    <string name="corners_step_standard">Passo: padrão</string>
+    <string name="corners_step_pixel">Passo: 1 pixel</string>
+    <string name="corners_limit">Este canto não pode ir mais longe</string>
+    <string name="corners_saved">Trapézio salvo</string>
+    <string name="corners_unavailable">Trapézio manual indisponível</string>
+    <string name="corners_reset_needed">Primeiro é preciso redefinir</string>
+    <string name="corners_reset_first">Segure a tecla de engrenagem para voltar à imagem completa</string>
+    <string name="corners_not_ready">O serviço do projetor ainda não está conectado</string>
+    <string name="corners_no_window">Não foi possível abrir a tela de ajuste</string>
+    <string name="corners_no_answer">O projetor não respondeu</string>
+    <string name="corners_not_read">Não foi possível ler os cantos atuais</string>
+    <string name="corners_outside">Os cantos informados estão fora da imagem</string>
+    <string name="corners_wrong_order">Os cantos informados estão em ordem inesperada</string>
+    <string name="corners_out_of_reach">Os cantos atuais estão além do ajuste manual</string>
+    <string name="corners_not_applied">O projetor não aplicou o canto</string>
+    <string name="corners_check_refuses">O projetor rejeita qualquer verificação de cantos</string>
+</resources>

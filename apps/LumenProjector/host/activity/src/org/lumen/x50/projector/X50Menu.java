@@ -119,7 +119,7 @@ final class X50Menu {
         @Override public boolean open(FeatureId screen, Runnable back) {
             switch (screen) {
                 case FOCUS_MANUAL:
-                    return FocusActivity.openFromMenu(app);
+                    return FocusPanel.open(app, back);
                 case SETTINGS_SYSTEM:
                     return ScreenReturnActivity.androidSettings(app, back);
                 default:

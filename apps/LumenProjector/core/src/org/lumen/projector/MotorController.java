@@ -11,6 +11,7 @@ import org.lumen.projector.geometry.MotorThread;
 import org.lumen.projector.geometry.OwedStore;
 import org.lumen.projector.hal.ManualFocus;
 import org.lumen.projector.hal.ReplyException;
+import org.lumen.projector.panel.FocusCard;
 
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
@@ -26,7 +27,7 @@ import java.util.concurrent.TimeUnit;
  * A stop is sent only when something may be moving (or the window entered 17): any manualFocus call interrupts a running
  * autofocus of the vendor.
  */
-final class MotorController {
+final class MotorController implements FocusCard.Lens {
     private static final String TAG = "LumenMotor";
     /** Its stop is owed (geometry.OwedCalls). */
     private static final String OWED = "focus_moving";
@@ -103,13 +104,13 @@ final class MotorController {
     }
 
     /** Key DOWN with repeatCount 0. way 1 = stock LEFT, 0 = stock RIGHT. */
-    void start(int way) { thread.post("start " + way, () -> startNow(way)); }
+    @Override public void start(int way) { thread.post("start " + way, () -> startNow(way)); }
 
     /** Key repeat (no HAL call). */
-    void feed() { thread.feed(); }
+    @Override public void feed() { thread.feed(); }
 
     /** Key UP, focus loss, screen off, a motor limit: stop if anything may be moving. */
-    void stop() { thread.post("stop", this::stopNow); }
+    @Override public void stop() { thread.post("stop", this::stopNow); }
 
     /** The window closed: stop if anything may be moving, or to leave the manual mode. */
     void exit() {

@@ -24,7 +24,6 @@
     <string name="p6_eco_off_title">절전 모드를 끌까요?</string>
     <string name="p6_eco_off_msg">XGIMI 배터리 스탠드나 보조 배터리를 사용할 때 절전 모드를 끄면 전력 소모가 늘거나 프로젝터가 꺼질 수 있습니다.</string>
     <string name="p6_eco_turn_on">켜기</string>
-    <string name="p6_kst_hint_back">뒤로: 저장</string>
     <string name="zs_hint_stock">화살표: 화면 이동 · 볼륨 + / −: 크기 · 메뉴: 초기화 · 뒤로: 완료</string>
     <string name="zs_menu_reset">초기화</string>
     <string name="zs_reset_done">초기화됨: 전체 화면, 가운데</string>

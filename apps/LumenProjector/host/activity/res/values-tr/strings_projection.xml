@@ -6,5 +6,4 @@
     <string name="game_fast_keystone">Manuel trapez düzeltme Turbo oyun modunda kullanılamaz</string>
     <string name="game_fast_zoom">Yakınlaştırma ve kaydırma Turbo oyun modunda kullanılamaz</string>
     <string name="game_fast_rotation">Görüntü döndürme Turbo oyun modunda kullanılamaz</string>
-    <string name="lm_moving">Lens hareket ediyor</string>
 </resources>

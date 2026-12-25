@@ -10,6 +10,8 @@ import org.lumen.projector.geometry.OwedCalls;
 import org.lumen.projector.geometry.OwedStore;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.hal.ReplyException;
+import org.lumen.projector.ui.OverlayPanelHost;
 
 /**
  * The gmpf HAL steps of the screen rotation card (RotatePanel, Lumen OS 1.0.4, the stock RotateWind of the Z9X).
@@ -28,10 +30,16 @@ public final class GmpfRotateIo implements RotateIo {
     private final GmpfClient g;
     private final Gmpf2Client g2;
 
-    public GmpfRotateIo(Context app, GmpfClient g, Gmpf2Client g2) {
+    private GmpfRotateIo(Context app, GmpfClient g, Gmpf2Client g2) {
         this.owed = OwedStore.calls(app);
         this.g = g;
         this.g2 = g2;
+    }
+
+    /** Main thread. */
+    static void open(Context c, Runnable back) {
+        Context app = c.getApplicationContext();
+        RotatePanel.open(app, OverlayPanelHost.get(app), new GmpfCard<RotateIo>((g, g2) -> new GmpfRotateIo(app, g, g2)), false, back);
     }
 
     /** App start: closes a rotation screen a dead process left open, after every HAL (re)connect. */
@@ -75,10 +83,7 @@ public final class GmpfRotateIo implements RotateIo {
     public boolean rotate(boolean clockwise, float deg) throws Exception { return g2.rotateScreen(clockwise, deg); }
 
     @Override
-    public void supported() { }
-
-    @Override
-    public boolean refused(Throwable t) { return false; }
+    public boolean badReply(Throwable t) { return t instanceof ReplyException; }
 
     private interface Reply { boolean get() throws Exception; }
 

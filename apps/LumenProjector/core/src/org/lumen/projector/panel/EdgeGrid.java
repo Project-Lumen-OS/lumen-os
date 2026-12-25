@@ -9,17 +9,25 @@ import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.projector.R;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Theme;
 import org.lumen.ui.theme.Theme.Radius;
 import org.lumen.ui.theme.Theme.Space;
 
 /**
- * The shared pieces of the geometry cards (zoom and shift, rotation): the full-screen window and the card. The picture
- * edge behind a card is the stock frame, org.lumen.projector.panel.EdgeFrameView (lumen-menu).
+ * What the geometry cards (corners, zoom and shift, rotation) have in common: who may stop them from opening, the full-screen
+ * window and the card. The picture edge behind a card is the stock frame, org.lumen.projector.panel.EdgeFrameView (lumen-menu).
  */
 final class EdgeGrid {
     private EdgeGrid() {}
+
+    /** Why no card opens now: something without a card has the motors. 0 = nothing; another card is no reason, it closes. */
+    static int taken() {
+        GeometryOwner.Refusal why = GeometryOwner.refusal();
+        return why == null ? 0 : why == GeometryOwner.Refusal.KEYSTONE ? R.string.lumen_auto_keystone_is_running_try : R.string.lumen_the_lens_is_moving;
+    }
 
     static WindowManager.LayoutParams fullscreen(Context c, String tag) {
         WindowManager.LayoutParams lp = OverlayHost.fullscreenParams();

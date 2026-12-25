@@ -88,13 +88,13 @@ public final class Family {
         return true;
     }
 
-    /** panel.ManualKeystonePanel: the title of the screen. */
-    public static final int KST_TITLE = R.string.panel_kst_manual;
-    /** panel.ManualKeystonePanel: 18 setKstPrepare(true, 0) at the first move (persist.lumen.kst_prepare can turn it off). */
+    /** panel.GmpfCorners: the title of the screen. */
+    public static final int KST_TITLE = R.string.lumen_manual_keystone;
+    /** panel.GmpfCorners: 18 setKstPrepare(true, 0) at the first move (persist.lumen.kst_prepare can turn it off). */
     public static final boolean KST_PREPARE = true;
 
     /**
-     * panel.ManualKeystonePanel, HAL thread, 647 is top speed: whether a top-speed game really runs on HDMI (stock
+     * panel.GmpfCorners, HAL thread, 647 is top speed: whether a top-speed game really runs on HDMI (stock
      * isGameKeystoneMutex: 55 state on or 666 == 4, and 647 = 2 / 3, KstGameLock; 55 unknown = 647 alone, as 1.0.7).
      * Appends the reads to {@code st}.
      */
@@ -114,7 +114,7 @@ public final class Family {
         return org.lumen.projector.panel.KstGameLock.refuse(wire647, hdmi, game55, pic);
     }
 
-    /** panel.ManualKeystonePanel, HAL thread: the refusal text when 3D is on (192 / 193, the Z9X stock support_Trapezoid_3D=0), else 0. */
+    /** panel.GmpfCorners, HAL thread: the refusal text when 3D is on (192 / 193, the Z9X stock support_Trapezoid_3D=0), else 0. */
     public static int kst3dReason(GmpfClient g, StringBuilder st, String tag) {
         org.lumen.projector.panel.PanelRules.In in3 = new org.lumen.projector.panel.PanelRules.In();
         try { in3.fmt192 = g.getCurrent3DFormat(); } catch (Throwable t) { Log.w(tag, "192: " + t); }
@@ -123,14 +123,14 @@ public final class Family {
         return org.lumen.projector.panel.PanelRules.is3d(in3) ? R.string.panel_ultra120_3d : 0;
     }
 
-    /** panel.ManualKeystonePanel, HAL thread: stock KeyStoneWind.java:708 / :1034, 194 setPushPullScreenState while open. */
+    /** panel.GmpfCorners, HAL thread: stock KeyStoneWind.java:708 / :1034, 194 setPushPullScreenState while open. */
     public static void kstScreenOpen(Gmpf2Client g2, boolean open, String tag) {
         int v = open ? 1 : 0;
         try { Log.i(tag, "194(" + v + ") -> " + g2.setAdjustScreenOpen(open)); } catch (Throwable t) { Log.w(tag, "194(" + v + "): " + t); }
     }
 
     /**
-     * panel.ManualKeystonePanel, HAL thread, hold OK: the stock screen reset KeyStoneWind MENU > Reset ->
+     * panel.GmpfCorners, HAL thread: the stock screen reset KeyStoneWind MENU > Reset ->
      * setCorrectKeystoneReset = setIChipReset, 207(0) and 129(0,0) if 130 reads 6 (GmpfClient.resetKeystoneCorners):
      * the corners only, no lens move. The log text of what was sent, or null when it failed (logged).
      */
@@ -451,19 +451,5 @@ public final class Family {
     public static void hdmiEvent(Context ctx, android.content.Intent intent) {
         org.lumen.projector.game.HdmiEvents.onEvent(ctx, intent);
     }
-
-    // ---- panel.RotatePanel (and the other adjustment cards): the family's HAL steps and how keys become steps
-    /** Keys are queued and sent as few steps as possible (false: one step at a time between two fresh reads). */
-    public static final boolean ADJUST_COALESCE = false;
-    /** An adjustment card whose HAL open did not run within this time fails (0: no watchdog). */
-    public static final long ADJUST_WATCHDOG_MS = 0;
-
-    public static boolean adjustHalReady() { return Hal.isReady(); }
-
-    public static org.lumen.projector.panel.RotateIo rotateIo(Context app, GmpfClient g, Gmpf2Client g2) {
-        return new org.lumen.projector.panel.GmpfRotateIo(app, g, g2);
-    }
-
-    public static void rotateInstall(Context app) { org.lumen.projector.panel.GmpfRotateIo.install(app); }
 
 }

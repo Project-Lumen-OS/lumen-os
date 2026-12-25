@@ -284,7 +284,7 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
     @Override public boolean open(FeatureId s, Runnable back) {
         if (!implemented().contains(s)) return false;
         switch (s) {
-            case KEYSTONE_MANUAL: ManualKeystonePanel.open(app, back); return true;
+            case KEYSTONE_MANUAL: GmpfCorners.open(app, back); return true;
             case ZOOM:
                 if (stock.topSpeedHoldsKeystone() && last != null && last.topSpeedRuns()) {
                     Notify.show(app, app.getString(R.string.panel_kst_game_mode));
@@ -292,7 +292,7 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
                 }
                 OpticalZoomPanel.open(app, back);
                 return true;
-            case KEYSTONE_ROTATION: RotatePanel.open(app, back); return true;
+            case KEYSTONE_ROTATION: GmpfRotateIo.open(app, back); return true;
             case FOCUS_MANUAL: Hal.openManualFocus(app); return true;
             case SETTINGS_SYSTEM: return androidSettings(back);
             default: return false;

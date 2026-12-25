@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The texts that only the Play 6 shows (core feature texts-play6). strings_kst.xml of the Z9X is not shared, so the
-     texts of the manual keystone that the Play 6 card uses stand here too, with the same names and words (kst_*). -->
+<!-- The texts that only the Play 6 shows (core feature texts-play6) -->
 <resources>
     <!-- low-battery cards and notices (plan 3.3, battery/BatteryNotices); %1$d = the battery level. The Battery
          tile and page are gone since t13 (stock analysis 6.1 B8: Lumen Home shows the battery) -->
@@ -41,24 +40,8 @@
     <string name="p6_eco_off_msg">On the XGIMI battery stand or a power bank, turning power saving off can increase consumption or make the projector turn off.</string>
     <string name="p6_eco_turn_on">Turn on</string>
     <string name="p6_eco_turn_off">@string/lumen_turn_off</string>
-    <!-- manual keystone card: second hint line (no reset on the Play 6) -->
-    <string name="p6_kst_hint_back">Back: save and exit</string>
-    <!-- manual keystone card: the texts of the Z9X strings_kst.xml the Play 6 card uses (same wording) -->
-    <string name="kst_hint_move">@string/lumen_arrows_move_the_corner_ok</string>
-    <string name="kst_hint_view">@string/lumen_menu_grid_over_the_picture</string>
-    <string name="kst_refused">@string/lumen_manual_keystone_unavailable</string>
-    <string name="kst_reason_not_ready">@string/lumen_the_projector_service_is_not</string>
-    <string name="kst_reason_ak_busy">@string/lumen_auto_keystone_is_running_try</string>
-    <string name="kst_reason_window">@string/lumen_the_adjustment_screen_could_not</string>
-    <string name="kst_reason_read">@string/lumen_the_current_corners_could_not</string>
-    <string name="kst_reason_range">@string/lumen_the_reported_corners_lie_outside</string>
-    <string name="kst_reason_shape">@string/lumen_the_reported_corners_are_in</string>
-    <string name="kst_reason_outside">@string/lumen_the_current_corners_are_beyond</string>
-    <string name="kst_reason_hal">@string/lumen_the_projector_did_not_answer</string>
-    <string name="kst_reason_not_applied">@string/lumen_the_projector_did_not_apply</string>
-    <string name="kst_saved">@string/lumen_keystone_saved</string>
-    <!-- zoom and shift, picture rotation cards (the texts of the Z9X strings_kst.xml / strings_stock.xml
-         rows with the same names, same wording; panel/Play6ZoomShiftPanel, panel/Play6RotatePanel) -->
+    <!-- the zoom and shift card (the texts of the Z9X strings_kst.xml / strings_stock.xml rows with the same names, same
+         wording; panel/Play6ZoomShiftPanel) -->
     <string name="zoom_wait">@string/lumen_preparing</string>
     <string name="zoom_position">@string/lumen_size_1_d_of_2</string>
     <string name="zoom_limit_big">@string/lumen_this_is_the_biggest_picture</string>
@@ -75,11 +58,6 @@
     <string name="zs_reset_done">Reset: the full picture, in the center</string>
     <string name="zs_edge">@string/lumen_the_picture_is_at_the</string>
     <string name="zs_refused">@string/lumen_the_projector_did_not_move</string>
-    <string name="rot_title">@string/lumen_picture_rotation</string>
-    <string name="rot_unavailable">@string/lumen_picture_rotation_is_not_available</string>
-    <string name="rot_hint">@string/lumen_right_left_rotate_ok_back</string>
-    <string name="rot_limit">@string/lumen_this_is_the_largest_angle</string>
-    <string name="rot_refused">@string/lumen_the_projector_did_not_rotate</string>
     <!-- ambient light (ambient/AmbientLight, quick panel Ambient light page; stock colors and effects) -->
     <string name="p6_amb_color">Light color</string>
     <string name="p6_amb_c_orange">Orange</string>

@@ -2,9 +2,6 @@
 <!-- German translation of res/values/strings_panel.xml. -->
 <resources>
     <string name="panel_reset_keystone_msg">Das Bild wird wieder ohne Korrektur im vollen Format angezeigt. Fortfahren?</string>
-    <string name="panel_reset_keystone_done">Trapezkorrektur zurückgesetzt</string>
-    <string name="panel_kst_wait">Ecken werden gelesen…</string>
-    <string name="panel_kst_limit">Diese Ecke lässt sich nicht weiter verschieben</string>
     <string name="panel_kst_game_mode">Im Spielmodus „Turbo“ ist die Trapezkorrektur aus</string>
     <string name="panel_proj_confirm_flip">Das Bild wird umgedreht. Fortfahren?</string>
     <string name="panel_proj_confirm_ceiling">Zur Deckenmontage wechseln? Das Bild wird umgedreht, und einige Funktionen wie die Echtzeit-Trapezkorrektur sind dann nicht verfügbar.</string>

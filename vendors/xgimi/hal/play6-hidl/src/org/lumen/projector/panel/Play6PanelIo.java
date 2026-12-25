@@ -2,7 +2,15 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
+import android.util.Log;
 
+import org.lumen.projector.Hal;
+import org.lumen.projector.R;
+import org.lumen.projector.game.GameState;
+import org.lumen.projector.geometry.CardIo;
+import org.lumen.projector.geometry.CardVendor;
+import org.lumen.projector.geometry.Corners;
+import org.lumen.projector.geometry.CornersIo;
 import org.lumen.projector.geometry.Way;
 import org.lumen.projector.hal.AbsentException;
 import org.lumen.projector.hal.Play6Gmpf;
@@ -10,15 +18,43 @@ import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6KstPoint;
 import org.lumen.projector.hal.ReplyException;
 import org.lumen.projector.hal.ShiftDir;
+import org.lumen.projector.ui.OverlayPanelHost;
 
 /**
- * The Play 6 HAL steps of the core cards of its menu (RotateIo, ZoomIo, KeystoneIo), over the IGmpf / IGmpf2 clients one Hal.run hands
- * out, with the adjustment bracket of Play6AdjustSession. HAL thread only, like the clients.
+ * The HAL steps of the cards that adjust the picture on the Play 6 (the corners, the rotation, zoom and shift), over the clients
+ * that one Hal.run hands out, each in the bracket of {@link Play6AdjustSession}. HAL thread only, like the clients.
  */
 public final class Play6PanelIo {
+    private static final String TAG = "LumenCorners";
+    /** 647: top speed, with or without the high frame rate. */
+    private static final int TOP_SPEED = 2, TOP_SPEED_HFR = 3;
+
     private Play6PanelIo() {}
 
-    public static RotateIo rotate(Context app, Play6Gmpf g, Play6Gmpf2 g2) {
+    private interface Steps<I> {
+        I of(Play6Gmpf g, Play6Gmpf2 g2);
+    }
+
+    /** The bracket is on IGmpf2, so without it no card opens. */
+    private static <I extends CardIo> CardVendor<I> vendor(Steps<I> steps) {
+        return new CardVendor<I>() {
+            @Override public boolean ready() { return Hal.hasGmpf2(); }
+
+            @Override public boolean run(Job<I> job) { return Hal.run((g, g2) -> job.run(steps.of(g, g2))); }
+        };
+    }
+
+    /** Main thread. */
+    static void openCorners(Context app, Runnable back) {
+        CornerPanel.open(app, OverlayPanelHost.get(app), vendor((g, g2) -> corners(app, g, g2)), R.string.lumen_manual_keystone, back);
+    }
+
+    /** Main thread. A turn is slow on this vendor (IGmpf2 138), so the keys add up. */
+    static void openRotation(Context app, Runnable back) {
+        RotatePanel.open(app, OverlayPanelHost.get(app), vendor((g, g2) -> rotate(app, g, g2)), true, back);
+    }
+
+    private static RotateIo rotate(Context app, Play6Gmpf g, Play6Gmpf2 g2) {
         return new RotateIo() {
             @Override public boolean open(String who) {
                 if (!Play6AdjustSession.pushPullOn(app, g2, who)) return false;
@@ -39,7 +75,7 @@ public final class Play6PanelIo {
                 } catch (Throwable ignored) { }
             }
 
-            @Override public boolean refused(Throwable t) { return t instanceof ReplyException || t instanceof AbsentException; }
+            @Override public boolean badReply(Throwable t) { return t instanceof ReplyException || t instanceof AbsentException; }
         };
     }
 
@@ -69,31 +105,49 @@ public final class Play6PanelIo {
         };
     }
 
-    static KeystoneIo keystone(Play6Gmpf g, Play6Gmpf2 g2) {
-        return new KeystoneIo() {
-            @Override public boolean getMoveAk() throws Exception { return g.getMoveAk(); }
+    /**
+     * The stock KeyStoneWind of a platform without setKstPrepare, on a panel of 1920 x 1080: 666, IGmpf2 33 and 647 for the game
+     * rule, 125(1), 586 and 573(2, false), 186 the corners, 150 the check, 185 the new corners and 186 again after each (the vendor
+     * may put them elsewhere), then 573(2, true) and 125(0). What it reports for the whole picture is not known, so the reset (207,
+     * 130, as the zoom card sends it) is whatever it reports after it. No boot logo here.
+     */
+    static CornersIo corners(Context app, Play6Gmpf g, Play6Gmpf2 g2) {
+        return new CornersIo() {
+            /** isGameKeystoneMutex: top speed, and the game mode runs or has set its picture. What cannot be read keeps nothing shut, as in the stock. */
+            @Override public int refusal() {
+                int picture = -1, option = -1;
+                int[] game = null;
+                try { picture = g.getPictureModeRaw(); } catch (Exception e) { Log.w(TAG, "666: " + e); }
+                try { game = g2.getGameModeProp(); } catch (Exception e) { Log.w(TAG, "IGmpf2 33: " + e); }
+                try { option = g.getGameModeOptionRaw(); } catch (Exception e) { Log.w(TAG, "647: " + e); }
+                boolean fast = option == TOP_SPEED || option == TOP_SPEED_HFR;
+                return fast && (Play6MenuGates.gamePicture(picture) || GameState.running(game)) ? R.string.panel_kst_game_mode : 0;
+            }
 
-            @Override public boolean setRealtimeAkTemporarily(boolean on) throws Exception { return g.setRealtimeAkTemporarily(on); }
+            @Override public boolean open(String who) {
+                if (!Play6AdjustSession.pushPullOn(app, g2, who)) return false;
+                Play6AdjustSession.pauseRealtime(app, g, who);
+                try {
+                    Log.i(TAG, "keystone mode " + g.getKeystoneMode());
+                } catch (Exception e) {
+                    Log.w(TAG, "130: " + e);
+                }
+                return true;
+            }
 
-            @Override public boolean setAdjustScreenOpen(boolean open) throws Exception { return g2.setAdjustScreenOpen(open); }
+            @Override public Corners read() throws Exception { return g.getKeystonePoints(); }
 
-            @Override public int getPictureModeRaw() throws Exception { return g.getPictureModeRaw(); }
+            @Override public boolean check(Corners c) throws Exception { return g.checkKeystonePoints((Play6KstPoint) c); }
 
-            @Override public int[] getGameModeProp() throws Exception { return g2.getGameModeProp(); }
+            @Override public int apply(Corners c) throws Exception { return g.applyKeystonePoints((Play6KstPoint) c); }
 
-            @Override public int getGameModeOptionRaw() throws Exception { return g.getGameModeOptionRaw(); }
+            @Override public String reset() throws Exception { return "207(0) sent, mode " + g.resetKeystone(); }
 
-            @Override public int getKeystoneMode() throws Exception { return g.getKeystoneMode(); }
+            @Override public boolean readsBack() { return true; }
 
-            @Override public Corners getKeystonePoints() throws Exception { return g.getKeystonePoints(); }
+            @Override public boolean close(String who, boolean moved) { return Play6AdjustSession.close(app, g, g2, who); }
 
-            @Override public boolean checkKeystonePoints(Corners p) throws Exception { return g.checkKeystonePoints((Play6KstPoint) p); }
-
-            @Override public int applyKeystonePoints(Corners p) throws Exception { return g.applyKeystonePoints((Play6KstPoint) p); }
-
-            @Override public Corners newCorners() { return new Play6KstPoint(); }
-
-            @Override public boolean refused(Throwable t) { return t instanceof ReplyException; }
+            @Override public boolean badReply(Throwable t) { return t instanceof ReplyException; }
         };
     }
 

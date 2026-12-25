@@ -6,5 +6,4 @@
     <string name="game_fast_keystone">Ручна трапеція недоступна в ігровому режимі Турбо</string>
     <string name="game_fast_zoom">Масштаб і зсув недоступні в ігровому режимі Турбо</string>
     <string name="game_fast_rotation">Поворот зображення недоступний в ігровому режимі Турбо</string>
-    <string name="lm_moving">Об\'єктив рухається</string>
 </resources>

@@ -6,5 +6,4 @@
     <string name="game_fast_keystone">Ręczna korekcja trapezu jest niedostępna w trybie gry Turbo</string>
     <string name="game_fast_zoom">Powiększenie i przesunięcie są niedostępne w trybie gry Turbo</string>
     <string name="game_fast_rotation">Obrót obrazu jest niedostępny w trybie gry Turbo</string>
-    <string name="lm_moving">Obiektyw się przesuwa</string>
 </resources>

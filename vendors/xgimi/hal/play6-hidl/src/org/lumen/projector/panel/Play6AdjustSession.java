@@ -16,19 +16,18 @@ import org.lumen.projector.hal.ReplyException;
 import java.util.List;
 
 /**
- * The vendor session shared by the two Play 6 picture adjustment cards (design notes
- * 1.3): {@link Play6ZoomShiftPanel} (stock ZoomDisplacementWind) and {@link RotatePanel} (stock RotateWind).
- * Both stock windows bracket their work the same way, and so do we:
+ * The vendor session of the three Play 6 cards that adjust the picture (design notes 1.3): the corners ({@link CornerPanel},
+ * stock KeyStoneWind), {@link Play6ZoomShiftPanel} (stock ZoomDisplacementWind) and {@link RotatePanel} (stock RotateWind).
+ * The stock windows bracket their work the same way, and so do we:
  *   open:  IGmpf2 125(1) setPushPullScreenState (stock GmSystemManager.setPushPullScreenState(1), first); when it
- *          is not delivered the card closes BEFORE any IGmpf write (as the manual keystone card, plan 1.3);
+ *          is not delivered the card closes BEFORE any IGmpf write (plan 1.3);
  *          586 real-time keystone, and only when it is on 573(2,false) (stock mAkStatus); the zoom card then
  *          121 zoomStart(0).
  *   close: the zoom card 120 zoomFinish(0); 573(2,true) only when this session paused it; IGmpf2 125(0).
  *          Never 158 generateLogoByTrapezoid and nothing of MBOOT, env or calibration.
  * What a session still owes the vendor is written down before each opening call ({@link OwedCalls}), so a process death
- * mid-session is settled by {@link #install} 5 s after the next IGmpf (re)connect, with a bounded retry. The manual
- * keystone card keeps its own markers (prefs "p6_kst"); the three cards never run together (each open checks the
- * others). HAL thread only, except install.
+ * mid-session is settled by {@link #install} 5 s after the next IGmpf (re)connect, with a bounded retry. One card is open
+ * at a time, so they owe the same things. HAL thread only, except install.
  */
 public final class Play6AdjustSession {
     static final String TAG = "LumenAdjust";
@@ -54,6 +53,8 @@ public final class Play6AdjustSession {
         OwedStore.takeOver(app, "p6_adjust", "rt_paused", KEYSTONE);
         OwedStore.takeOver(app, "p6_adjust", "push_pull", SCREEN);
         OwedStore.takeOver(app, "p6_adjust", "zoom_session", ZOOM);
+        OwedStore.takeOver(app, "p6_kst", "rt_paused", KEYSTONE);
+        OwedStore.takeOver(app, "p6_kst", "push_pull", SCREEN);
         Hal.addConnectedListener(() -> {
             OwedCalls owed = OwedStore.calls(app);
             if (!owed.owed(ZOOM) && !owed.owed(KEYSTONE) && !owed.owed(SCREEN)) return;      // nothing owed: no task
@@ -168,7 +169,9 @@ public final class Play6AdjustSession {
     // ------------------------------------------------------------------ recovery
     private static boolean recover(Context app, Play6Gmpf g, Play6Gmpf2 g2, String who) {
         // the open card settles them
-        if (GeometryOwner.isOpen(GeometryOwner.Tool.ZOOM) || GeometryOwner.isOpen(GeometryOwner.Tool.ROTATION)) return true;
+        for (GeometryOwner.Tool t : new GeometryOwner.Tool[] {GeometryOwner.Tool.CORNERS, GeometryOwner.Tool.ZOOM, GeometryOwner.Tool.ROTATION}) {
+            if (GeometryOwner.isOpen(t)) return true;
+        }
         Log.i(TAG, who + ": closing a card that was left open");
         return close(app, g, g2, who);
     }

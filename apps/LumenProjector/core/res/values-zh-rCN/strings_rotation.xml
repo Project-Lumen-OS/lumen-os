@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the picture rotation (panel.RotatePanel), on every projector that has it -->
+<resources>
+    <string name="rot_unavailable">画面旋转暂不可用</string>
+    <string name="rot_hint">右 / 左：旋转 · 菜单：恢复初始 · 返回：完成</string>
+    <string name="rot_limit">已是最大角度</string>
+    <string name="rot_refused">投影仪未旋转画面</string>
+</resources>

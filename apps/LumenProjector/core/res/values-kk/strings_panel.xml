@@ -2,9 +2,6 @@
 <!-- Kazakh translation of res/values/strings_panel.xml. -->
 <resources>
     <string name="panel_reset_keystone_msg">Кескін түзетусіз толық кадрға оралады. Жалғастыру керек пе?</string>
-    <string name="panel_reset_keystone_done">Трапеция қалпына келтірілді</string>
-    <string name="panel_kst_wait">Бұрыштар оқылуда…</string>
-    <string name="panel_kst_limit">Бұл бұрышты бұдан әрі жылжыту мүмкін емес</string>
     <string name="panel_kst_game_mode">«Турбо» ойын режимінде трапецияны түзету өшірулі</string>
     <string name="panel_proj_confirm_flip">Кескін аударылады. Жалғастыру керек пе?</string>
     <string name="panel_proj_confirm_ceiling">Төбеге орнату режиміне ауысу керек пе? Кескін аударылады және кейбір функциялар, мысалы, трапецияны нақты уақытта түзету, қолжетімсіз болады.</string>

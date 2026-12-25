@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">Lecture des coins…</string>
+    <string name="corners_hint_move">Flèches : déplacer le coin · OK : coin suivant</string>
+    <string name="corners_hint_pixel">Maintenir OK : pas de 1 pixel oui / non</string>
+    <string name="corners_hint_view">Touche engrenage : grille / mire de test / sur l\'image / quadrilatère de test</string>
+    <string name="corners_hint_reset">Maintenir la touche engrenage : réinitialiser · Retour : enregistrer</string>
+    <string name="corners_step_standard">Pas : standard</string>
+    <string name="corners_step_pixel">Pas : 1 pixel</string>
+    <string name="corners_limit">Ce coin ne peut pas aller plus loin</string>
+    <string name="corners_saved">Trapèze enregistré</string>
+    <string name="corners_unavailable">Trapèze manuel indisponible</string>
+    <string name="corners_reset_needed">Réinitialisation nécessaire</string>
+    <string name="corners_reset_first">Maintenez la touche engrenage pour revenir à l\'image complète</string>
+    <string name="corners_not_ready">Le service du projecteur n\'est pas encore connecté</string>
+    <string name="corners_no_window">L\'écran de réglage n\'a pas pu s\'ouvrir</string>
+    <string name="corners_no_answer">Le projecteur n\'a pas répondu</string>
+    <string name="corners_not_read">Impossible de lire les coins actuels</string>
+    <string name="corners_outside">Les coins indiqués sont hors de l\'image</string>
+    <string name="corners_wrong_order">Les coins indiqués sont dans un ordre inattendu</string>
+    <string name="corners_out_of_reach">Les coins actuels dépassent la plage manuelle</string>
+    <string name="corners_not_applied">Le projecteur n\'a pas appliqué le coin</string>
+    <string name="corners_check_refuses">Le projecteur refuse toute vérification des coins</string>
+</resources>

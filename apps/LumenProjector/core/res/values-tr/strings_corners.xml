@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">Köşeler okunuyor…</string>
+    <string name="corners_hint_move">Oklar: köşeyi taşı · OK: sonraki köşe</string>
+    <string name="corners_hint_pixel">OK basılı tut: 1 piksel adım aç / kapat</string>
+    <string name="corners_hint_view">Dişli tuşu: ızgara / test deseni / görüntü üzerinde / test dörtgeni</string>
+    <string name="corners_hint_reset">Dişli tuşunu basılı tutun: sıfırla · Geri: kaydet</string>
+    <string name="corners_step_standard">Adım: standart</string>
+    <string name="corners_step_pixel">Adım: 1 piksel</string>
+    <string name="corners_limit">Bu köşe daha fazla taşınamaz</string>
+    <string name="corners_saved">Yamuk düzeltme kaydedildi</string>
+    <string name="corners_unavailable">Manuel yamuk düzeltme kullanılamıyor</string>
+    <string name="corners_reset_needed">Önce sıfırlama gerekli</string>
+    <string name="corners_reset_first">Tam görüntüye dönmek için dişli tuşunu basılı tutun</string>
+    <string name="corners_not_ready">Projektör hizmeti henüz bağlanmadı</string>
+    <string name="corners_no_window">Ayar ekranı açılamadı</string>
+    <string name="corners_no_answer">Projektör yanıt vermedi</string>
+    <string name="corners_not_read">Geçerli köşeler okunamadı</string>
+    <string name="corners_outside">Bildirilen köşeler görüntünün dışında</string>
+    <string name="corners_wrong_order">Bildirilen köşeler beklenmedik sırada</string>
+    <string name="corners_out_of_reach">Geçerli köşeler manuel aralığın dışında</string>
+    <string name="corners_not_applied">Projektör köşeyi uygulamadı</string>
+    <string name="corners_check_refuses">Projektör her köşe denetimini reddediyor</string>
+</resources>

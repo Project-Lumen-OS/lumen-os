@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Arabic translation of res/values/strings_kst.xml. -->
 <resources>
-    <string name="kst_hint_more">اضغط مطولًا على OK: إعادة ضبط · رجوع: حفظ</string>
     <string name="kst_reason_game">شبه المنحرف متوقف في وضع الألعاب بأقصى سرعة عبر HDMI</string>
-    <string name="kst_reason_check">جهاز العرض يرفض كل فحص للزوايا</string>
-    <string name="kst_outside_title">يلزم إعادة الضبط أولًا</string>
-    <string name="kst_reset_first">اضغط مطولًا على OK للعودة إلى الصورة الكاملة</string>
     <string name="zoom_refused">لم يحرّك جهاز العرض التكبير</string>
     <string name="zoom_unavailable">التكبير البصري غير متاح الآن</string>
     <string name="zoom_reset_done">تمت إعادة ضبط التكبير</string>

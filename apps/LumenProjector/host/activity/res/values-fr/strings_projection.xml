@@ -6,5 +6,4 @@
     <string name="game_fast_keystone">La correction trapézoïdale manuelle est indisponible en mode jeu Turbo</string>
     <string name="game_fast_zoom">Le zoom et le décalage sont indisponibles en mode jeu Turbo</string>
     <string name="game_fast_rotation">La rotation de l’image est indisponible en mode jeu Turbo</string>
-    <string name="lm_moving">L\'objectif se déplace</string>
 </resources>

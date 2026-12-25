@@ -22,7 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android: Smart View, Трансляция или Беспроводной дисплей в быстрых настройках. Windows: нажмите вместе Win и K и выберите %1$s.</string>
     <string name="lumen_android_tv_classic">Android TV (классический)</string>
     <string name="lumen_apps">Приложения</string>
-    <string name="lumen_arrows_move_the_corner_ok">Стрелки: сдвиг угла · OK: следующий угол</string>
     <string name="lumen_arrows_move_the_picture_back">Стрелки: сдвиг картинки · Назад: готово</string>
     <string name="lumen_arrows_move_the_picture_ok">Стрелки: сдвиг картинки · Удерживайте OK: размер · Назад: готово</string>
     <string name="lumen_ask_before_connecting">Спрашивать перед подключением</string>
@@ -140,7 +139,7 @@
     <string name="lumen_isf_night">ISF ночь</string>
     <string name="lumen_karaoke">Караоке</string>
     <string name="lumen_keystone">Трапеция</string>
-    <string name="lumen_keystone_saved">Трапеция сохранена</string>
+    <string name="lumen_keystone_reset_done">Трапеция сброшена</string>
     <string name="lumen_licenses">Лицензии</string>
     <string name="lumen_light">Светлая</string>
     <string name="lumen_light_by_day_dark_after">Светлая днём, тёмная после заката</string>
@@ -154,9 +153,7 @@
     <string name="lumen_manual">Вручную</string>
     <string name="lumen_manual_focus">Ручной фокус</string>
     <string name="lumen_manual_keystone">Ручная коррекция трапеции</string>
-    <string name="lumen_manual_keystone_unavailable">Ручная трапеция недоступна</string>
     <string name="lumen_medium">Средняя</string>
-    <string name="lumen_menu_grid_over_the_picture">Меню: сетка / тестовая таблица / поверх картинки / тест-контур</string>
     <string name="lumen_mid">Средний</string>
     <string name="lumen_mirroring_quality">Качество повтора экрана</string>
     <string name="lumen_motion_smoothing">Плавность движения</string>
@@ -193,7 +190,6 @@
     <string name="lumen_picture_mode">Режим изображения</string>
     <string name="lumen_picture_reset_to_original">Изображение возвращено к исходному</string>
     <string name="lumen_picture_rotation">Поворот изображения</string>
-    <string name="lumen_picture_rotation_is_not_available">Поворот изображения сейчас недоступен</string>
     <string name="lumen_position">Положение</string>
     <string name="lumen_power_off">Выключить</string>
     <string name="lumen_power_saving">Энергосбережение</string>
@@ -219,7 +215,6 @@
     <string name="lumen_restart">Перезагрузить</string>
     <string name="lumen_restart_now">Перезагрузить</string>
     <string name="lumen_right_bigger_left_smaller_ok">Вправо: больше · Влево: меньше · Удерживайте OK: положение · Назад: готово</string>
-    <string name="lumen_right_left_rotate_ok_back">Вправо / Влево: поворот · Меню: как было · Назад: готово</string>
     <string name="lumen_saturation">Насыщенность</string>
     <string name="lumen_scan_with_a_phone_to">Отсканируйте телефоном, чтобы открыть</string>
     <string name="lumen_screen_casting">Трансляция экрана</string>
@@ -263,23 +258,14 @@
     <string name="lumen_system_settings">Настройки Android</string>
     <string name="lumen_table">Стол</string>
     <string name="lumen_temperature">Температура</string>
-    <string name="lumen_the_adjustment_screen_could_not">Не удалось открыть экран настройки</string>
-    <string name="lumen_the_current_corners_are_beyond">Текущие углы за пределами ручной настройки</string>
-    <string name="lumen_the_current_corners_could_not">Не удалось прочитать текущие углы</string>
+    <string name="lumen_the_lens_is_moving">Объектив перемещается</string>
     <string name="lumen_the_picture_is_at_the">Картинка у края</string>
-    <string name="lumen_the_projector_did_not_answer">Проектор не ответил</string>
-    <string name="lumen_the_projector_did_not_apply">Проектор не применил угол</string>
     <string name="lumen_the_projector_did_not_move">Проектор не сдвинул картинку</string>
-    <string name="lumen_the_projector_did_not_rotate">Проектор не повернул картинку</string>
     <string name="lumen_the_projector_is_not_ready">Проектор ещё не готов</string>
-    <string name="lumen_the_projector_service_is_not">Служба проектора ещё не подключена</string>
-    <string name="lumen_the_reported_corners_are_in">Проектор сообщил углы в неожиданном порядке</string>
-    <string name="lumen_the_reported_corners_lie_outside">Проектор сообщил углы за пределами картинки</string>
     <string name="lumen_the_source_reconnects_if_the">Источник переподключится. Если изображение пропадёт, выберите «Совместимый».</string>
     <string name="lumen_the_xgimi_recovery_usb_stick">Флешка восстановления XGIMI для этой модели возвращает систему XGIMI. Как это сделать, написано в инструкции на странице проекта.</string>
     <string name="lumen_theme">Оформление</string>
     <string name="lumen_this_is_the_biggest_picture">Это самая большая картинка</string>
-    <string name="lumen_this_is_the_largest_angle">Это наибольший угол</string>
     <string name="lumen_this_is_the_smallest_picture">Это самая маленькая картинка</string>
     <string name="lumen_time_zone">Часовой пояс</string>
     <string name="lumen_top_left">Левый верхний</string>

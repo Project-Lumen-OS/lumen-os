@@ -6,6 +6,6 @@
     <string name="game_fast_keystone">Manual keystone is not available in game mode at Top speed</string>
     <string name="game_fast_zoom">Zoom and shift are not available in game mode at Top speed</string>
     <string name="game_fast_rotation">Picture rotation is not available in game mode at Top speed</string>
-    <string name="lm_moving">The lens is moving</string>
+    <string name="lm_moving">@string/lumen_the_lens_is_moving</string>
     <string name="zs_refused">@string/lumen_the_projector_did_not_move</string>
 </resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">Счытванне вуглоў…</string>
+    <string name="corners_hint_move">Стрэлкі: зрух кута · OK: наступны кут</string>
+    <string name="corners_hint_pixel">Утрымлівайце OK: крок 1 піксель укл. / выкл.</string>
+    <string name="corners_hint_view">Кнопка-шасцярня: сетка / тэставая табліца / па-над карцінкай / тэст-контур</string>
+    <string name="corners_hint_reset">Утрымлівайце кнопку-шасцярню: скід · Назад: захаваць</string>
+    <string name="corners_step_standard">Крок: звычайны</string>
+    <string name="corners_step_pixel">Крок: 1 піксель</string>
+    <string name="corners_limit">Гэты кут далей не зрушваецца</string>
+    <string name="corners_saved">Трапецыя захавана</string>
+    <string name="corners_unavailable">Ручная трапецыя недаступная</string>
+    <string name="corners_reset_needed">Спачатку патрэбны скід</string>
+    <string name="corners_reset_first">Утрымлівайце кнопку-шасцярню, каб скінуць да поўнай выявы</string>
+    <string name="corners_not_ready">Служба праектара яшчэ не падключана</string>
+    <string name="corners_no_window">Не ўдалося адкрыць экран наладкі</string>
+    <string name="corners_no_answer">Праектар не адказаў</string>
+    <string name="corners_not_read">Не ўдалося прачытаць бягучыя вуглы</string>
+    <string name="corners_outside">Праектар паведаміў вуглы па-за выявай</string>
+    <string name="corners_wrong_order">Праектар паведаміў вуглы ў нечаканым парадку</string>
+    <string name="corners_out_of_reach">Бягучыя вуглы па-за межамі ручной наладкі</string>
+    <string name="corners_not_applied">Праектар не ўжыў кут</string>
+    <string name="corners_check_refuses">Праектар адхіляе любую праверку вуглоў</string>
+</resources>

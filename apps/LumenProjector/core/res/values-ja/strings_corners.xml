@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">角の位置を読み込んでいます…</string>
+    <string name="corners_hint_move">矢印：角を移動 · OK：次の角</string>
+    <string name="corners_hint_pixel">OK長押し：1ピクセル単位 オン / オフ</string>
+    <string name="corners_hint_view">歯車キー：グリッド / テストチャート / 映像の上に枠 / テスト四角形</string>
+    <string name="corners_hint_reset">歯車キーを長押し：リセット · 戻る：保存</string>
+    <string name="corners_step_standard">ステップ：標準</string>
+    <string name="corners_step_pixel">ステップ：1ピクセル</string>
+    <string name="corners_limit">この角はこれ以上移動できません</string>
+    <string name="corners_saved">台形補正を保存しました</string>
+    <string name="corners_unavailable">手動台形補正は使用できません</string>
+    <string name="corners_reset_needed">先にリセットが必要です</string>
+    <string name="corners_reset_first">歯車キーを長押しすると全画面に戻ります</string>
+    <string name="corners_not_ready">プロジェクターサービスがまだ接続されていません</string>
+    <string name="corners_no_window">調整画面を開けませんでした</string>
+    <string name="corners_no_answer">プロジェクターが応答しませんでした</string>
+    <string name="corners_not_read">現在の角を読み取れませんでした</string>
+    <string name="corners_outside">報告された角が画面の外にあります</string>
+    <string name="corners_wrong_order">報告された角の順序が想定外です</string>
+    <string name="corners_out_of_reach">現在の角が手動調整の範囲外です</string>
+    <string name="corners_not_applied">プロジェクターがこの角を適用しませんでした</string>
+    <string name="corners_check_refuses">プロジェクターが角のチェックをすべて拒否します</string>
+</resources>

@@ -116,11 +116,11 @@ final class GmpfGeometryRows extends GmpfRows {
             if (o != null && o.isTopSpeed()) return TOP_SPEED;
         }
         if (GmpfFeatures.keystoneRuns()) return Result.refusedWith(Note.of("toast_kst_busy"), null);
-        boolean paused = ManualKeystonePanel.pauseRealtime(app, g, "menu restore");
+        boolean paused = GmpfCorners.pauseRealtime(app, g, "menu restore");
         try {
             return own.restoreKeystone(g, g2);
         } finally {
-            if (paused) ManualKeystonePanel.resumeRealtime(app, g, "menu restore");
+            if (paused) GmpfCorners.resumeRealtime(app, g, "menu restore");
         }
     }
 }

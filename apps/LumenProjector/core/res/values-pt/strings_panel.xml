@@ -2,9 +2,6 @@
 <!-- Portuguese (Brazil) translation of res/values/strings_panel.xml. -->
 <resources>
     <string name="panel_reset_keystone_msg">A imagem volta ao quadro completo, sem correção. Continuar?</string>
-    <string name="panel_reset_keystone_done">Trapézio redefinido</string>
-    <string name="panel_kst_wait">Lendo os cantos…</string>
-    <string name="panel_kst_limit">Este canto não pode ir mais longe</string>
     <string name="panel_kst_game_mode">O trapézio fica desativado no modo de jogo Turbo</string>
     <string name="panel_proj_confirm_flip">A imagem será invertida. Continuar?</string>
     <string name="panel_proj_confirm_ceiling">Mudar para montagem no teto? A imagem será invertida e algumas funções, como o trapézio em tempo real, ficarão indisponíveis.</string>

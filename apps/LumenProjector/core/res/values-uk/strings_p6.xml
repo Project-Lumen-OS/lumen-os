@@ -24,7 +24,6 @@
     <string name="p6_eco_off_title">Вимкнути енергозбереження?</string>
     <string name="p6_eco_off_msg">На підставці XGIMI з батареєю або від павербанка вимкнення енергозбереження може збільшити витрату енергії або призвести до вимкнення проєктора.</string>
     <string name="p6_eco_turn_on">Увімкнути</string>
-    <string name="p6_kst_hint_back">Назад: зберегти</string>
     <string name="zs_hint_stock">Стрілки: зсунути зображення · Гучність + / −: розмір · Меню: скидання · Назад: готово</string>
     <string name="zs_menu_reset">Скинути</string>
     <string name="zs_reset_done">Скидання: повне зображення по центру</string>

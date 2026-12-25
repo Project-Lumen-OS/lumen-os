@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">Ecken werden gelesen…</string>
+    <string name="corners_hint_move">Pfeile: Ecke verschieben · OK: nächste Ecke</string>
+    <string name="corners_hint_pixel">OK halten: 1-Pixel-Schritte ein / aus</string>
+    <string name="corners_hint_view">Zahnradtaste: Raster / Testbild / über dem Bild / Testviereck</string>
+    <string name="corners_hint_reset">Zahnradtaste halten: zurücksetzen · Zurück: speichern</string>
+    <string name="corners_step_standard">Schritt: Standard</string>
+    <string name="corners_step_pixel">Schritt: 1 Pixel</string>
+    <string name="corners_limit">Diese Ecke lässt sich nicht weiter verschieben</string>
+    <string name="corners_saved">Trapezkorrektur gespeichert</string>
+    <string name="corners_unavailable">Manuelle Trapezkorrektur nicht verfügbar</string>
+    <string name="corners_reset_needed">Zuerst zurücksetzen</string>
+    <string name="corners_reset_first">Zahnradtaste halten, um auf das volle Bild zurückzusetzen</string>
+    <string name="corners_not_ready">Der Projektordienst ist noch nicht verbunden</string>
+    <string name="corners_no_window">Der Einstellbildschirm konnte nicht geöffnet werden</string>
+    <string name="corners_no_answer">Der Projektor hat nicht geantwortet</string>
+    <string name="corners_not_read">Die aktuellen Ecken konnten nicht gelesen werden</string>
+    <string name="corners_outside">Die gemeldeten Ecken liegen außerhalb des Bildes</string>
+    <string name="corners_wrong_order">Die gemeldeten Ecken haben eine unerwartete Reihenfolge</string>
+    <string name="corners_out_of_reach">Die aktuellen Ecken liegen außerhalb des manuellen Bereichs</string>
+    <string name="corners_not_applied">Der Projektor hat die Ecke nicht übernommen</string>
+    <string name="corners_check_refuses">Der Projektor lehnt jede Eckenprüfung ab</string>
+</resources>

@@ -124,8 +124,9 @@
         android:persistent="true"
         android:allowBackup="false"
         android:supportsRtl="true">
-        <!-- The shared quick menu D (apps/core/lumen-menu, X50Menu) in its activity host: the lumen-menu module's window
-             activity (ActivityPanelHost), translucent, own task; never an overlay window. -->
+        <!-- The shared quick menu D (apps/core/lumen-menu, X50Menu) and the cards of the corners, the rotation and the manual focus in
+             their activity host: the lumen-menu module's window activity (ActivityPanelHost), translucent, own task; never an
+             overlay window. -->
         <activity
             android:name="org.lumen.projector.ui.PanelActivity"
             android:exported="false"
@@ -142,15 +143,6 @@
             android:launchMode="singleTask"
             android:noHistory="true"
             android:taskAffinity="org.lumen.x50.projector.eye"
-            android:theme="@style/MenuTheme" />
-        <!-- The manual focus overlay (stock SystemUI FocusAdjust): the remote's manual focus key, its focus left / right
-             keys and the menu's manual focus row open it; own task, so closing it returns to whatever was below. -->
-        <activity
-            android:name=".FocusActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTask"
-            android:taskAffinity="org.lumen.x50.projector.focus"
             android:theme="@style/MenuTheme" />
         <activity
             android:name=".LauncherActivity"

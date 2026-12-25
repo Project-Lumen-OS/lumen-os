@@ -20,5 +20,5 @@ public final class Play6MenuParts implements MenuParts {
     @Override public boolean kept() { return false; }
 
     /** BACK leads to the keystone page of the menu. */
-    @Override public void corners(Context app) { Play6KeystonePanel.open(app, () -> QuickPanel.show(app, MenuSpec.KEYSTONE)); }
+    @Override public void corners(Context app) { Play6PanelIo.openCorners(app, () -> QuickPanel.show(app, MenuSpec.KEYSTONE)); }
 }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the picture rotation (panel.RotatePanel), on every projector that has it -->
+<resources>
+    <string name="rot_unavailable">Görüntü döndürme şu anda kullanılamıyor</string>
+    <string name="rot_hint">Sağ / Sol: döndür · Menü: başlangıçtaki gibi · Geri: bitti</string>
+    <string name="rot_limit">Bu en büyük açı</string>
+    <string name="rot_refused">Projektör görüntüyü döndürmedi</string>
+</resources>

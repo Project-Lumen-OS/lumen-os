@@ -46,7 +46,7 @@ public final class Gmpf2Client extends Gmpf2Base<HidlCode> {
 
     /**
      * 18 setKstPrepare(enter, 0): stock MiddleWareApi.notifyKeystone(isEnter, 0) around the manual keystone screen
-     * ((true, 0) before the first corner move, (false, 0) when it closes). Caller: panel.ManualKeystonePanel only.
+     * ((true, 0) before the first corner move, (false, 0) when it closes). Caller: panel.GmpfCorners only.
      */
     public boolean setKstPrepare(boolean enter) throws RemoteException {
         wire.ready();

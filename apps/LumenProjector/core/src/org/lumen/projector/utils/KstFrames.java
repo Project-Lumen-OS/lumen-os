@@ -12,11 +12,6 @@ public final class KstFrames {
 
     /** 186 corners within a few panel px of the full frame. */
     public static boolean isFullFrame(KstPoint p) {
-        if (p == null) return false;
-        KstPoint f = KstPoint.fullFrame();
-        for (int c = KstPoint.TL; c <= KstPoint.BL; c++) {
-            if (Math.abs(p.x(c) - f.x(c)) > FULL_FRAME_TOLERANCE || Math.abs(p.y(c) - f.y(c)) > FULL_FRAME_TOLERANCE) return false;
-        }
-        return true;
+        return p != null && p.near(KstPoint.fullFrame(), FULL_FRAME_TOLERANCE);
     }
 }

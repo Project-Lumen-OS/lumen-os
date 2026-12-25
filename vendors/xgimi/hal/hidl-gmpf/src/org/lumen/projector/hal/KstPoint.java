@@ -28,7 +28,7 @@
  *    (stock analysis 0x20bde45): the full frame is 0..3839 x 0..2159.
  * Range check (our rule): mode-0 corners must lie in 0..3840 x 0..2160 (read-back tolerant of the
  * edge value); moves are clamped to 0..MAX_X x 0..MAX_Y and the full frame is the vendor default
- * above. The UI maps panel -> screen itself (ManualKeystonePanel: 1:1 at the 3840x2160 UI, the Lumen OS
+ * above. The UI maps panel -> screen itself (CornerView: 1:1 at the 3840x2160 UI, the Lumen OS
  * 1.0.1 default; 2:1 at 1080p). Everything else
  * (e.g. [0][2], [2][0], set only in 8-point mode) stays 0 on send and is only logged on read.
  */
@@ -36,7 +36,9 @@ package org.lumen.projector.hal;
 
 import android.os.HwBlob;
 
-public final class KstPoint {
+import org.lumen.projector.geometry.Corners;
+
+public final class KstPoint extends Corners {
     public static final int WIRE_SIZE = 326;
     public static final int MODE_FOUR_POINT = 0;
     /** DLP panel size (see the header): 186/150/185 coordinates are in this space (= the 4K UI, not a 1080p UI). */
@@ -48,14 +50,13 @@ public final class KstPoint {
     private static final int ROW_STRIDE = 36;
     private static final int POINTS_OFFSET = 2;
 
-    /** Corner index order used by the getters/setters below. */
-    public static final int TL = 0, TR = 1, BR = 2, BL = 3;
+    /** Where the corners TL, TR, BR, BL are in the grid. */
     private static final int[][] CORNER_RC = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
 
-    private final int[] x = new int[4];
-    private final int[] y = new int[4];
     /** Raw summary of the 186 blob this set was parsed from (kstMode + points), null otherwise. */
     private String raw;
+
+    public KstPoint() { super(PANEL_W, PANEL_H, MAX_X, MAX_Y); }
 
     /** A full-frame 4-point set (no keystone): TL(0,0) TR(3839,0) BR(3839,2159) BL(0,2159), the vendor default. */
     public static KstPoint fullFrame() {
@@ -67,26 +68,9 @@ public final class KstPoint {
         return p;
     }
 
-    public int x(int corner) { return x[corner]; }
+    @Override public KstPoint copy() { return (KstPoint) super.copy(); }
 
-    public int y(int corner) { return y[corner]; }
-
-    /** Sets one corner; throws IllegalArgumentException outside 0..3840 x 0..2160 (panel space). */
-    public KstPoint set(int corner, int px, int py) {
-        if (corner < 0 || corner > 3) throw new IllegalArgumentException("corner " + corner);
-        HidlCaller.checkRange("x", px, 0, PANEL_W);
-        HidlCaller.checkRange("y", py, 0, PANEL_H);
-        x[corner] = px;
-        y[corner] = py;
-        return this;
-    }
-
-    public KstPoint copy() {
-        KstPoint p = new KstPoint();
-        System.arraycopy(x, 0, p.x, 0, 4);
-        System.arraycopy(y, 0, p.y, 0, 4);
-        return p;
-    }
+    @Override protected Corners blank() { return new KstPoint(); }
 
     /** Mode-0 blob for 150 / 185. */
     HwBlob toBlob() {
@@ -95,8 +79,8 @@ public final class KstPoint {
         b.putInt8(0, (byte) MODE_FOUR_POINT);
         for (int c = 0; c < 4; c++) {
             long off = POINTS_OFFSET + CORNER_RC[c][0] * ROW_STRIDE + CORNER_RC[c][1] * 4L;
-            b.putInt16(off, (short) x[c]);
-            b.putInt16(off + 2, (short) y[c]);
+            b.putInt16(off, (short) x(c));
+            b.putInt16(off + 2, (short) y(c));
         }
         return b;
     }
@@ -121,7 +105,7 @@ public final class KstPoint {
     }
 
     /** The raw 186 values (kstMode, mapped corners, [0][2]/[2][0]) or "-" for a set built locally. */
-    public String raw() { return raw != null ? raw : "-"; }
+    @Override public String raw() { return raw != null ? raw : "-"; }
 
     private static String raw(HwBlob b) {
         StringBuilder sb = new StringBuilder("mode=").append(b.getInt8(0));
@@ -133,11 +117,4 @@ public final class KstPoint {
         }
         return sb.toString();
     }
-
-    @Override
-    public String toString() {
-        return "KstPoint{TL " + x[TL] + "," + y[TL] + " TR " + x[TR] + "," + y[TR]
-                + " BR " + x[BR] + "," + y[BR] + " BL " + x[BL] + "," + y[BL] + "}";
-    }
-
 }

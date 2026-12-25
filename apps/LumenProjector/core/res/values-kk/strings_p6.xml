@@ -24,7 +24,6 @@
     <string name="p6_eco_off_title">Қуат үнемдеуді өшіру керек пе?</string>
     <string name="p6_eco_off_msg">XGIMI батареялы тұғырында немесе пауэрбанкпен қуат үнемдеуді өшірсеңіз, қуат шығыны артуы немесе проектор өшіп қалуы мүмкін.</string>
     <string name="p6_eco_turn_on">Қосу</string>
-    <string name="p6_kst_hint_back">Артқа: сақтау</string>
     <string name="zs_hint_stock">Көрсеткілер: суретті жылжыту · Дыбыс + / −: өлшем · Мәзір: қалпына келтіру · Артқа: дайын</string>
     <string name="zs_menu_reset">Қалпына келтіру</string>
     <string name="zs_reset_done">Қалпына келтірілді: толық сурет ортада</string>

@@ -6,5 +6,4 @@
     <string name="game_fast_keystone">Manuelle Trapezkorrektur ist im Spielmodus Turbo nicht verfügbar</string>
     <string name="game_fast_zoom">Zoom und Verschiebung sind im Spielmodus Turbo nicht verfügbar</string>
     <string name="game_fast_rotation">Bilddrehung ist im Spielmodus Turbo nicht verfügbar</string>
-    <string name="lm_moving">Das Objektiv bewegt sich</string>
 </resources>

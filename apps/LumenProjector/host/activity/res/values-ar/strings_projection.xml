@@ -6,5 +6,4 @@
     <string name="game_fast_keystone">تصحيح شبه المنحرف اليدوي غير متاح في وضع الألعاب توربو</string>
     <string name="game_fast_zoom">التكبير والإزاحة غير متاحين في وضع الألعاب توربو</string>
     <string name="game_fast_rotation">تدوير الصورة غير متاح في وضع الألعاب توربو</string>
-    <string name="lm_moving">العدسة تتحرك</string>
 </resources>

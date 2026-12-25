@@ -148,7 +148,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
          */
         default String lensBusy() { return null; }
 
-        /** The lens motors the app's screens move on this model (FocusActivity, LensActivity's pages). Any thread. */
+        /** The lens motors the app's screens move on this model (FocusPanel, LensActivity's pages). Any thread. */
         default java.util.Set<String> lensMotors() { return java.util.Collections.emptySet(); }
 
         /** The network API's steps of one motor with the screens' engines (Focuser, DirectLens); the caller's thread. */

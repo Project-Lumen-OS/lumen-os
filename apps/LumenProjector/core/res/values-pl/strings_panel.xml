@@ -2,9 +2,6 @@
 <!-- Polish translation of res/values/strings_panel.xml. -->
 <resources>
     <string name="panel_reset_keystone_msg">Obraz wróci do pełnej klatki bez korekcji. Kontynuować?</string>
-    <string name="panel_reset_keystone_done">Trapez zresetowany</string>
-    <string name="panel_kst_wait">Odczytywanie rogów…</string>
-    <string name="panel_kst_limit">Tego rogu nie można przesunąć dalej</string>
     <string name="panel_kst_game_mode">W trybie gry Turbo korekcja trapezu jest wyłączona</string>
     <string name="panel_proj_confirm_flip">Obraz zostanie odwrócony. Kontynuować?</string>
     <string name="panel_proj_confirm_ceiling">Przełączyć na montaż sufitowy? Obraz zostanie odwrócony, a niektóre funkcje, np. korekcja trapezu na bieżąco, będą niedostępne.</string>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">Leyendo las esquinas…</string>
+    <string name="corners_hint_move">Flechas: mover esquina · OK: siguiente esquina</string>
+    <string name="corners_hint_pixel">Mantén OK: pasos de 1 píxel sí / no</string>
+    <string name="corners_hint_view">Tecla del engranaje: cuadrícula / carta de ajuste / sobre la imagen / cuadro de prueba</string>
+    <string name="corners_hint_reset">Mantén pulsada la tecla del engranaje: restablecer · Atrás: guardar</string>
+    <string name="corners_step_standard">Paso: estándar</string>
+    <string name="corners_step_pixel">Paso: 1 píxel</string>
+    <string name="corners_limit">Esta esquina no se puede mover más</string>
+    <string name="corners_saved">Trapecio guardado</string>
+    <string name="corners_unavailable">Trapecio manual no disponible</string>
+    <string name="corners_reset_needed">Primero hay que restablecer</string>
+    <string name="corners_reset_first">Mantén pulsada la tecla del engranaje para volver a la imagen completa</string>
+    <string name="corners_not_ready">El servicio del proyector aún no está conectado</string>
+    <string name="corners_no_window">No se pudo abrir la pantalla de ajuste</string>
+    <string name="corners_no_answer">El proyector no respondió</string>
+    <string name="corners_not_read">No se pudieron leer las esquinas actuales</string>
+    <string name="corners_outside">Las esquinas indicadas están fuera de la imagen</string>
+    <string name="corners_wrong_order">Las esquinas indicadas están en un orden inesperado</string>
+    <string name="corners_out_of_reach">Las esquinas actuales superan el rango manual</string>
+    <string name="corners_not_applied">El proyector no aplicó la esquina</string>
+    <string name="corners_check_refuses">El proyector rechaza cualquier comprobación de esquinas</string>
+</resources>

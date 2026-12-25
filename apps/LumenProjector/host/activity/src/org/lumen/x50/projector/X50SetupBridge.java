@@ -5,6 +5,7 @@ import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
 
+import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkScreen;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.setup.SetupBridge;
@@ -73,11 +74,10 @@ public final class X50SetupBridge extends SetupBridge {
                 if (ModelMenu.lacks(Unit.model(), org.lumen.menu.FeatureId.KEYSTONE_MANUAL)) {
                     return err("unsupported");                          // no four-corner row on this model (G0153)
                 }
-                if (GeometryOwner.refusal() != null) return err("busy");
-                return ModelParts.open(app, org.lumen.menu.FeatureId.KEYSTONE_MANUAL, null) ? ok() : err("unsupported");
+                return card(app, () -> ModelParts.open(app, org.lumen.menu.FeatureId.KEYSTONE_MANUAL, null));
             case "focus_manual":
                 // the stock manual focus overlay (as the remote's manual focus key), not the menu
-                return GeometryOwner.refusal() == null && FocusActivity.open(app) ? ok() : err("busy");
+                return card(app, () -> FocusPanel.open(app, null));
             case "toggles_get":
                 return toggles(hal);
             case "toggle_set": {
@@ -90,6 +90,13 @@ public final class X50SetupBridge extends SetupBridge {
             default:
                 return null;
         }
+    }
+
+    /** A card opens on the main thread, when nothing else has the motors and the cover of the eye protection is not in front. */
+    private static Bundle card(Context app, Runnable open) {
+        if (GeometryOwner.refusal() != null || !EyeCover.allows(app, "a card for the setup")) return err("busy");
+        Ui.main().post(open);
+        return ok();
     }
 
     private static Bundle toggles(Hal hal) throws Exception {

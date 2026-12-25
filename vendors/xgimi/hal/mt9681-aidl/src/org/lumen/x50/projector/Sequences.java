@@ -3,7 +3,6 @@ package org.lumen.x50.projector;
 
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.Placement;
-import org.lumen.projector.geometry.Way;
 
 /**
  * The stock X50 call sequences the menu runs (plain Java, host-tested). One sequence at a time on the menu's HAL thread
@@ -252,34 +251,10 @@ final class Sequences {
     // ------------------------------------------------------------------ manual four-corner keystone
 
     /**
-     * The stock arrow probe (KeyStoneWind.setCorrectKeystone(key, isCheck = true)): 16 read, the corner moved one step
-     * ({@code stepX} / {@code stepY}: the screen's org.lumen.menu.KeystoneStep, stock or pixel), 64 check; nothing
-     * applied. With pixel steps the probe asks for the pixel move, so a corner a stock step from the limit still moves.
-     */
-    static boolean cornerCanMove(Hal h, int corner, Way d, float stepX, float stepY) throws Exception {
-        Keystone.Grid g = h.keystoneGet();
-        return h.keystoneCheck(Keystone.move(g, corner, d, stepX, stepY));
-    }
-
-    /**
-     * One corner key: the stock arrow for that direction must be on (the probe above); then
-     * KeyStoneWind.setCorrectKeystone(key, false): 16 read, the corner moved, 15 apply, 64 check (the stock "limit").
-     * The same calls in pixel steps, only the coordinates move by 1 (DisplayManager 15 takes whole pixels).
-     */
-    static CornerResult cornerMove(Hal h, int corner, Way d, float stepX, float stepY) throws Exception {
-        if (!cornerCanMove(h, corner, d, stepX, stepY)) return CornerResult.LIMIT;
-        Keystone.Grid m = Keystone.move(h.keystoneGet(), corner, d, stepX, stepY);
-        h.keystoneApply(m);
-        h.keystoneCheck(m);
-        return CornerResult.MOVED;
-    }
-
-    /**
      * The stock reset key of the four-corner screen: newsettings KeyStoneWind.onKey, KEYCODE_MENU (82) on ACTION_UP with
      * feature support_laser_device false (the X50) = KeyStoneManager.setCorrectKeystoneReset() =
      * GmDisplayManager.setIChipReset(), the same calls as {@link #iChipReset} and nothing else (no
-     * setLowConfigureKeyStoneValue, zoom or lens shift), then onKeyEnter(false): the focused corner stays and its
-     * arrows are probed again (the UI's). On the X50 remote (persist.xgimi.rc.version B970C, SystemUtils.isNewRc) the
+     * setLowConfigureKeyStoneValue, zoom or lens shift); the focused corner stays. On the X50 remote (persist.xgimi.rc.version B970C, SystemUtils.isNewRc) the
      * stock shows the gear-with-menu icon and long_press_reset "hold to restore the default picture": holding the gear
      * sends MENU.
      */

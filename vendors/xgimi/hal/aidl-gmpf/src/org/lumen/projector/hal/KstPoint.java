@@ -15,19 +15,18 @@
  * (same UNVERIFIED mapping; the first device read of 16 must show corners inside the panel before the gate opens).
  *
  * Rule 3 of the design notes: a set that is sent always starts from a grid read with 16
- * getCorrectKeystoneFullPiont(0): its own (a read set and its copies) or, for a set built with new KstPoint() (the
- * Z9X ManualKeystonePanel builds its targets so, after reading 16 first), the last grid read in this process. A
+ * getCorrectKeystoneFullPiont(0): its own (a read set and its copies) or, for a set built with new KstPoint(), the last
+ * grid read in this process. A
  * read of another length is rejected, and a set with no read grid behind it is refused before sending
  * (IllegalStateException); only fullFrame() may fall back to an all-zero grid of the confirmed length, as the Z9X
  * blob did. Only the four corners are sent; every other element is 0 (hb-t8c: 16 returns uninitialised memory there).
  */
 package org.lumen.projector.hal;
 
-import static org.lumen.hal.gmpf.utils.Args.checkRange;
-
 import org.lumen.hal.AidlTransport;
+import org.lumen.projector.geometry.Corners;
 
-public final class KstPoint {
+public final class KstPoint extends Corners {
     /** Z9X public API (size of the HIDL blob); not used on the HB, where the wire is the AIDL parcelable below. */
     public static final int WIRE_SIZE = 326;
     /** Number of PointCoordinate elements the stock wrapper sends and reads (9 x 9). */
@@ -41,12 +40,9 @@ public final class KstPoint {
     public static final int MAX_X = PANEL_W - 1;
     public static final int MAX_Y = PANEL_H - 1;
 
-    /** Corner index order used by the getters/setters below. */
-    public static final int TL = 0, TR = 1, BR = 2, BL = 3;
+    /** Where the corners TL, TR, BR, BL are in the grid. */
     private static final int[][] CORNER_RC = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
 
-    private final int[] x = new int[4];
-    private final int[] y = new int[4];
     /** The grid as read from the vendor (x, y per element), null for a set built locally. */
     private int[] gridX, gridY;
     private byte mode = MODE_FOUR_POINT;
@@ -56,6 +52,8 @@ public final class KstPoint {
     private static volatile int[][] sLastGrid;
     /** Raw summary of the read set (kstMode + points), null otherwise. */
     private String raw;
+
+    public KstPoint() { super(PANEL_W, PANEL_H, MAX_X, MAX_Y); }
 
     /** A full-frame 4-point set (no keystone): TL(0,0) TR(3839,0) BR(3839,2159) BL(0,2159), the vendor default. */
     public static KstPoint fullFrame() {
@@ -68,24 +66,8 @@ public final class KstPoint {
         return p;
     }
 
-    public int x(int corner) { return x[corner]; }
-
-    public int y(int corner) { return y[corner]; }
-
-    /** Sets one corner; throws IllegalArgumentException outside 0..3840 x 0..2160 (panel space). */
-    public KstPoint set(int corner, int px, int py) {
-        if (corner < 0 || corner > 3) throw new IllegalArgumentException("corner " + corner);
-        checkRange("x", px, 0, PANEL_W);
-        checkRange("y", py, 0, PANEL_H);
-        x[corner] = px;
-        y[corner] = py;
-        return this;
-    }
-
-    public KstPoint copy() {
-        KstPoint p = new KstPoint();
-        System.arraycopy(x, 0, p.x, 0, 4);
-        System.arraycopy(y, 0, p.y, 0, 4);
+    @Override public KstPoint copy() {
+        KstPoint p = (KstPoint) super.copy();
         if (gridX != null) {
             p.gridX = gridX.clone();
             p.gridY = gridY.clone();
@@ -94,6 +76,8 @@ public final class KstPoint {
         p.full = full;
         return p;
     }
+
+    @Override protected Corners blank() { return new KstPoint(); }
 
     /** Mode-0 fields for 64 / 15 (inside the parcelable frame AidlWire writes): the read grid, four corners replaced. */
     void writeTo(AidlTransport.Out o) {
@@ -116,8 +100,8 @@ public final class KstPoint {
         final int[] gx = new int[WIRE_POINTS], gy = new int[WIRE_POINTS];
         for (int c = 0; c < 4; c++) {
             int i = CORNER_RC[c][0] * GRID + CORNER_RC[c][1];
-            gx[i] = x[c];
-            gy[i] = y[c];
+            gx[i] = x(c);
+            gy[i] = y(c);
         }
         o.i8((byte) MODE_FOUR_POINT);
         o.typedArray(WIRE_POINTS, (e, k) -> {
@@ -159,7 +143,7 @@ public final class KstPoint {
     }
 
     /** The raw 16 values (kstMode, length, mapped corners, [0][2] / [2][0]) or "-" for a set built locally. */
-    public String raw() { return raw != null ? raw : "-"; }
+    @Override public String raw() { return raw != null ? raw : "-"; }
 
     private static String raw(byte mode, int n, int[] gx, int[] gy) {
         StringBuilder sb = new StringBuilder("mode=").append(mode).append(" n=").append(n);
@@ -169,11 +153,5 @@ public final class KstPoint {
             sb.append(" [").append(q[0]).append("][").append(q[1]).append("]=").append(gx[i]).append(',').append(gy[i]);
         }
         return sb.toString();
-    }
-
-    @Override
-    public String toString() {
-        return "KstPoint{TL " + x[TL] + "," + y[TL] + " TR " + x[TR] + "," + y[TR]
-                + " BR " + x[BR] + "," + y[BR] + " BL " + x[BL] + "," + y[BL] + "}";
     }
 }

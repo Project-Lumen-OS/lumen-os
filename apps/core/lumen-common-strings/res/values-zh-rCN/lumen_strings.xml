@@ -22,7 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android：快捷设置里的 Smart View、投放或无线显示。Windows：同时按 Win 和 K，然后选择 %1$s。</string>
     <string name="lumen_android_tv_classic">Android TV（经典）</string>
     <string name="lumen_apps">应用</string>
-    <string name="lumen_arrows_move_the_corner_ok">方向键：移动角点 · OK：下一个角</string>
     <string name="lumen_arrows_move_the_picture_back">方向键：移动画面 · 返回：完成</string>
     <string name="lumen_arrows_move_the_picture_ok">方向键：移动画面 · 长按 OK：大小 · 返回：完成</string>
     <string name="lumen_ask_before_connecting">连接前询问</string>
@@ -140,7 +139,7 @@
     <string name="lumen_isf_night">ISF 夜晚</string>
     <string name="lumen_karaoke">K 歌</string>
     <string name="lumen_keystone">梯形校正</string>
-    <string name="lumen_keystone_saved">梯形校正已保存</string>
+    <string name="lumen_keystone_reset_done">梯形校正已重置</string>
     <string name="lumen_licenses">许可</string>
     <string name="lumen_light">浅色</string>
     <string name="lumen_light_by_day_dark_after">白天浅色，日落后深色</string>
@@ -154,9 +153,7 @@
     <string name="lumen_manual">手动</string>
     <string name="lumen_manual_focus">手动对焦</string>
     <string name="lumen_manual_keystone">手动梯形校正</string>
-    <string name="lumen_manual_keystone_unavailable">手动梯形校正不可用</string>
     <string name="lumen_medium">中</string>
-    <string name="lumen_menu_grid_over_the_picture">菜单：网格 / 测试图 / 画面上边框 / 测试四边形</string>
     <string name="lumen_mid">中</string>
     <string name="lumen_mirroring_quality">屏幕镜像画质</string>
     <string name="lumen_motion_smoothing">运动补偿</string>
@@ -193,7 +190,6 @@
     <string name="lumen_picture_mode">图像模式</string>
     <string name="lumen_picture_reset_to_original">已恢复原始画面</string>
     <string name="lumen_picture_rotation">画面旋转</string>
-    <string name="lumen_picture_rotation_is_not_available">画面旋转暂不可用</string>
     <string name="lumen_position">位置</string>
     <string name="lumen_power_off">关机</string>
     <string name="lumen_power_saving">节能模式</string>
@@ -219,7 +215,6 @@
     <string name="lumen_restart">重启</string>
     <string name="lumen_restart_now">立即重启</string>
     <string name="lumen_right_bigger_left_smaller_ok">右：放大 · 左：缩小 · 长按 OK：位置 · 返回：完成</string>
-    <string name="lumen_right_left_rotate_ok_back">右 / 左：旋转 · 菜单：恢复初始 · 返回：完成</string>
     <string name="lumen_saturation">饱和度</string>
     <string name="lumen_scan_with_a_phone_to">用手机扫描即可打开</string>
     <string name="lumen_screen_casting">投屏</string>
@@ -263,23 +258,14 @@
     <string name="lumen_system_settings">Android 设置</string>
     <string name="lumen_table">桌面</string>
     <string name="lumen_temperature">温度</string>
-    <string name="lumen_the_adjustment_screen_could_not">无法打开调节界面</string>
-    <string name="lumen_the_current_corners_are_beyond">当前角点超出手动调节范围</string>
-    <string name="lumen_the_current_corners_could_not">无法读取当前角点</string>
+    <string name="lumen_the_lens_is_moving">镜头移动中</string>
     <string name="lumen_the_picture_is_at_the">画面已到边缘</string>
-    <string name="lumen_the_projector_did_not_answer">投影仪没有响应</string>
-    <string name="lumen_the_projector_did_not_apply">投影仪未应用该角点</string>
     <string name="lumen_the_projector_did_not_move">投影仪未移动画面</string>
-    <string name="lumen_the_projector_did_not_rotate">投影仪未旋转画面</string>
     <string name="lumen_the_projector_is_not_ready">投影仪尚未就绪</string>
-    <string name="lumen_the_projector_service_is_not">投影仪服务尚未连接</string>
-    <string name="lumen_the_reported_corners_are_in">返回的角点顺序异常</string>
-    <string name="lumen_the_reported_corners_lie_outside">返回的角点超出画面</string>
     <string name="lumen_the_source_reconnects_if_the">信号源会重新连接。如果画面消失，请选择兼容模式。</string>
     <string name="lumen_the_xgimi_recovery_usb_stick">使用适用于此型号的 XGIMI 恢复 U 盘即可恢复 XGIMI 系统。具体方法见项目页面上的指南。</string>
     <string name="lumen_theme">主题</string>
     <string name="lumen_this_is_the_biggest_picture">已是最大画面</string>
-    <string name="lumen_this_is_the_largest_angle">已是最大角度</string>
     <string name="lumen_this_is_the_smallest_picture">已是最小画面</string>
     <string name="lumen_time_zone">时区</string>
     <string name="lumen_top_left">左上</string>

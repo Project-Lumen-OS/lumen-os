@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">Считываю углы…</string>
+    <string name="corners_hint_move">Стрелки: сдвиг угла · OK: следующий угол</string>
+    <string name="corners_hint_pixel">Удерживайте OK: шаг 1 пиксель вкл. / выкл.</string>
+    <string name="corners_hint_view">Кнопка-шестерёнка: сетка / тестовая таблица / поверх картинки / тест-контур</string>
+    <string name="corners_hint_reset">Удерживайте кнопку-шестерёнку: сброс · Назад: сохранить</string>
+    <string name="corners_step_standard">Шаг: обычный</string>
+    <string name="corners_step_pixel">Шаг: 1 пиксель</string>
+    <string name="corners_limit">Этот угол дальше не сдвигается</string>
+    <string name="corners_saved">Трапеция сохранена</string>
+    <string name="corners_unavailable">Ручная трапеция недоступна</string>
+    <string name="corners_reset_needed">Сначала нужен сброс</string>
+    <string name="corners_reset_first">Удерживайте кнопку-шестерёнку, чтобы сбросить к полной картинке</string>
+    <string name="corners_not_ready">Служба проектора ещё не подключена</string>
+    <string name="corners_no_window">Не удалось открыть экран настройки</string>
+    <string name="corners_no_answer">Проектор не ответил</string>
+    <string name="corners_not_read">Не удалось прочитать текущие углы</string>
+    <string name="corners_outside">Проектор сообщил углы за пределами картинки</string>
+    <string name="corners_wrong_order">Проектор сообщил углы в неожиданном порядке</string>
+    <string name="corners_out_of_reach">Текущие углы за пределами ручной настройки</string>
+    <string name="corners_not_applied">Проектор не применил угол</string>
+    <string name="corners_check_refuses">Проектор отклоняет любую проверку углов</string>
+</resources>

@@ -39,15 +39,15 @@ import org.lumen.projector.host.ProjectorModules;
 import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.GameMenu;
 import org.lumen.projector.panel.GamePictureFreePrefs;
+import org.lumen.projector.panel.GmpfCorners;
+import org.lumen.projector.panel.GmpfRotateIo;
 import org.lumen.projector.panel.GmpfSensorReader;
 import org.lumen.projector.panel.GmpfSignalReader;
 import org.lumen.projector.panel.GmpfTables;
-import org.lumen.projector.panel.ManualKeystonePanel;
 import org.lumen.projector.panel.MenuSignalText;
 import org.lumen.projector.panel.OpticalZoomPanel;
 import org.lumen.projector.panel.ProfileSound;
 import org.lumen.projector.panel.ProjectorMenu;
-import org.lumen.projector.panel.RotatePanel;
 import org.lumen.projector.power.PowerPolicy;
 import org.lumen.projector.power.StandbyController;
 import org.lumen.projector.power.StrNotice;
@@ -134,7 +134,7 @@ final class GmpfModules implements ProjectorModules {
         s.add(ModuleStep.of("Assistant", () -> Assistant.install(app, new AssistantHost(false))));
         // the zoom and the rotation screen close a session that a dead process left open (connect hooks)
         s.add(ModuleStep.of("OpticalZoomPanel", () -> OpticalZoomPanel.install(app)));
-        s.add(ModuleStep.of("RotatePanel", () -> RotatePanel.install(app)));
+        s.add(ModuleStep.of("GmpfRotateIo", () -> GmpfRotateIo.install(app)));
         s.add(ModuleStep.of("family stock rules", Family::useStockRules));
         s.add(CommonSteps.menuKeys(app));
         // the light that a screensaver dimmed comes back; the idle time is ours (a screensaver, never a sleep of Android)
@@ -187,7 +187,7 @@ final class GmpfModules implements ProjectorModules {
             Hal.addConnectedListener(() -> Hal.run((g, g2) -> audioEvents(g)));
         }));
         // the real-time keystone goes on if a session of the corners could not say so (connect hook)
-        s.add(ModuleStep.of("ManualKeystonePanel", () -> ManualKeystonePanel.install(app)));
+        s.add(ModuleStep.of("GmpfCorners", () -> GmpfCorners.install(app)));
         s.add(ModuleStep.of("SetupEvents", () -> SetupEvents.install(app)));
         for (ModuleStep o : own) s.add(o);
         s.add(CommonSteps.lumenCore(app));

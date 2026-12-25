@@ -7,6 +7,7 @@ import android.os.HandlerThread;
 import org.lumen.menu.LensPulse;
 import org.lumen.projector.geometry.HeldMotor;
 import org.lumen.projector.geometry.MotorThread;
+import org.lumen.projector.panel.FocusCard;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -35,6 +36,15 @@ final class Focuser {
         t.start();
         H = new Handler(t.getLooper());
     }
+
+    /** For the keys of the manual focus. */
+    static final FocusCard.Lens LENS = new FocusCard.Lens() {
+        @Override public void start(int way) { press(way == FocusCard.LEFT ? Hal.FOCUS_NEAR : Hal.FOCUS_FAR); }
+
+        @Override public void feed() { Focuser.feed(); }
+
+        @Override public void stop() { Focuser.stop(); }
+    };
 
     private static final MotorThread THREAD = new MotorThread(H, MOTOR, Unit.TAG, "focus", MOTOR::timeUp);
 

@@ -103,27 +103,27 @@ public final class Family {
         return AidlFeatures.on(AidlFeatures.F.WIRED_HEADPHONE);
     }
 
-    /** panel.ManualKeystonePanel: the stock title (newsettings KeyStoneWind.resetView :1733, keystone_txt_title). */
-    public static final int KST_TITLE = R.string.kst_precise_hb;
-    /** panel.ManualKeystonePanel: setKstPrepare(x, 0) is the refused REVIEW row 9.3 (type 0): HW warp only (hb-t8c). */
+    /** panel.GmpfCorners: the stock title (newsettings KeyStoneWind.resetView :1733, keystone_txt_title). */
+    public static final int KST_TITLE = R.string.lumen_fine_corner_adjustment;
+    /** panel.GmpfCorners: setKstPrepare(x, 0) is the refused REVIEW row 9.3 (type 0): HW warp only (hb-t8c). */
     public static final boolean KST_PREPARE = false;
 
-    /** panel.ManualKeystonePanel, HAL thread, 647 is top speed: the HDMI input alone locks the screen (no 55 / 666 read). */
+    /** panel.GmpfCorners, HAL thread, 647 is top speed: the HDMI input alone locks the screen (no 55 / 666 read). */
     public static boolean kstGameLocked(GmpfClient g, Gmpf2Client g2, int wire647, boolean hdmi, StringBuilder st, String tag) {
         return hdmi;
     }
 
-    /** panel.ManualKeystonePanel: no 3D on the HB stock (support_3D=0): never refused, nothing read. */
+    /** panel.GmpfCorners: no 3D on the HB stock (support_3D=0): never refused, nothing read. */
     public static int kst3dReason(GmpfClient g, StringBuilder st, String tag) {
         return 0;
     }
 
-    /** panel.ManualKeystonePanel: no screen state call on the HB stock screen. */
+    /** panel.GmpfCorners: no screen state call on the HB stock screen. */
     public static void kstScreenOpen(Gmpf2Client g2, boolean open, String tag) {
     }
 
     /**
-     * panel.ManualKeystonePanel, HAL thread, hold OK (hb-t8b): the stock "precise correction" reset KeyStoneWind.onKey
+     * panel.GmpfCorners, HAL thread (hb-t8b): the stock "precise correction" reset KeyStoneWind.onKey
      * :1203-1212 -> setIChipReset = 38(0), 84, 85(0,0) only after 84 returned 6 (GmpfClient.resetKeystoneStock), the
      * corners only. Null with KEYSTONE_RESET off (the full frame path runs alone); refused in top-speed game mode by
      * resetKeystoneStock itself (it throws: nothing else runs).
@@ -408,20 +408,6 @@ public final class Family {
     public static void hdmiEvent(Context ctx, android.content.Intent intent) {
         org.lumen.projector.game.HdmiEvents.onEvent(ctx, intent);
     }
-
-    // ---- panel.RotatePanel (and the other adjustment cards): the family's HAL steps and how keys become steps
-    /** Keys are queued and sent as few steps as possible (false: one step at a time between two fresh reads). */
-    public static final boolean ADJUST_COALESCE = false;
-    /** An adjustment card whose HAL open did not run within this time fails (0: no watchdog). */
-    public static final long ADJUST_WATCHDOG_MS = 0;
-
-    public static boolean adjustHalReady() { return Hal.isReady(); }
-
-    public static org.lumen.projector.panel.RotateIo rotateIo(Context app, GmpfClient g, Gmpf2Client g2) {
-        return new org.lumen.projector.panel.GmpfRotateIo(app, g, g2);
-    }
-
-    public static void rotateInstall(Context app) { org.lumen.projector.panel.GmpfRotateIo.install(app); }
 
     // ---- device.DeviceStateProvider: what Lumen Home asks
     /** No model of the line has an internal battery. */

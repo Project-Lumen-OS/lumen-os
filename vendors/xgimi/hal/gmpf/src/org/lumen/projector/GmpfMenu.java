@@ -6,9 +6,9 @@ import android.content.Context;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.host.MenuParts;
+import org.lumen.projector.panel.GmpfCorners;
 import org.lumen.projector.panel.GmpfFeatures;
 import org.lumen.projector.panel.GmpfMenuPages;
-import org.lumen.projector.panel.ManualKeystonePanel;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.panel.QuickPanel;
 
@@ -30,6 +30,6 @@ final class GmpfMenu implements MenuParts {
     @Override public MenuController.Pages pages(Context app, ProjectorFeatures f) { return new GmpfMenuPages(app, (GmpfFeatures) f); }
 
     @Override public void corners(Context app) {
-        ManualKeystonePanel.open(app, cornersLeadBack ? () -> QuickPanel.show(app, MenuSpec.KEYSTONE) : null);
+        GmpfCorners.open(app, cornersLeadBack ? () -> QuickPanel.show(app, MenuSpec.KEYSTONE) : null);
     }
 }

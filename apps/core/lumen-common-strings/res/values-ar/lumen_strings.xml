@@ -22,7 +22,6 @@
     <string name="lumen_android_smart_view_cast_or">Android: Smart View أو البث أو العرض اللاسلكي في الإعدادات السريعة. Windows: اضغط Win و K معًا ثم اختر %1$s.</string>
     <string name="lumen_android_tv_classic">Android TV (الكلاسيكية)</string>
     <string name="lumen_apps">التطبيقات</string>
-    <string name="lumen_arrows_move_the_corner_ok">الأسهم: تحريك الزاوية · OK: الزاوية التالية</string>
     <string name="lumen_arrows_move_the_picture_back">الأسهم: تحريك الصورة · رجوع: تم</string>
     <string name="lumen_arrows_move_the_picture_ok">الأسهم: تحريك الصورة · اضغط مطولًا على OK: الحجم · رجوع: تم</string>
     <string name="lumen_ask_before_connecting">السؤال قبل الاتصال</string>
@@ -140,7 +139,7 @@
     <string name="lumen_isf_night">ISF ليلي</string>
     <string name="lumen_karaoke">كاريوكي</string>
     <string name="lumen_keystone">شبه المنحرف</string>
-    <string name="lumen_keystone_saved">تم حفظ شبه المنحرف</string>
+    <string name="lumen_keystone_reset_done">تمت إعادة ضبط شبه المنحرف</string>
     <string name="lumen_licenses">التراخيص</string>
     <string name="lumen_light">فاتح</string>
     <string name="lumen_light_by_day_dark_after">فاتح نهارًا وداكن بعد الغروب</string>
@@ -154,9 +153,7 @@
     <string name="lumen_manual">يدوي</string>
     <string name="lumen_manual_focus">تركيز يدوي</string>
     <string name="lumen_manual_keystone">تصحيح شبه المنحرف يدويًا</string>
-    <string name="lumen_manual_keystone_unavailable">تصحيح شبه المنحرف اليدوي غير متاح</string>
     <string name="lumen_medium">متوسط</string>
-    <string name="lumen_menu_grid_over_the_picture">القائمة: شبكة / نمط الاختبار / فوق الصورة / شكل اختبار</string>
     <string name="lumen_mid">متوسط</string>
     <string name="lumen_mirroring_quality">جودة عكس الشاشة</string>
     <string name="lumen_motion_smoothing">تنعيم الحركة</string>
@@ -193,7 +190,6 @@
     <string name="lumen_picture_mode">وضع الصورة</string>
     <string name="lumen_picture_reset_to_original">عادت الصورة إلى وضعها الأصلي</string>
     <string name="lumen_picture_rotation">تدوير الصورة</string>
-    <string name="lumen_picture_rotation_is_not_available">تدوير الصورة غير متاح الآن</string>
     <string name="lumen_position">الموضع</string>
     <string name="lumen_power_off">إيقاف التشغيل</string>
     <string name="lumen_power_saving">توفير الطاقة</string>
@@ -219,7 +215,6 @@
     <string name="lumen_restart">إعادة التشغيل</string>
     <string name="lumen_restart_now">إعادة التشغيل الآن</string>
     <string name="lumen_right_bigger_left_smaller_ok">يمين: أكبر · يسار: أصغر · اضغط مطولًا على OK: الموضع · رجوع: تم</string>
-    <string name="lumen_right_left_rotate_ok_back">يمين / يسار: تدوير · القائمة: كما في البداية · رجوع: تم</string>
     <string name="lumen_saturation">التشبع</string>
     <string name="lumen_scan_with_a_phone_to">امسح الرمز بالهاتف لفتحه</string>
     <string name="lumen_screen_casting">بث الشاشة</string>
@@ -263,23 +258,14 @@
     <string name="lumen_system_settings">إعدادات Android</string>
     <string name="lumen_table">طاولة</string>
     <string name="lumen_temperature">درجة الحرارة</string>
-    <string name="lumen_the_adjustment_screen_could_not">تعذّر فتح شاشة الضبط</string>
-    <string name="lumen_the_current_corners_are_beyond">الزوايا الحالية خارج نطاق الضبط اليدوي</string>
-    <string name="lumen_the_current_corners_could_not">تعذّرت قراءة الزوايا الحالية</string>
+    <string name="lumen_the_lens_is_moving">العدسة تتحرك</string>
     <string name="lumen_the_picture_is_at_the">الصورة عند الحافة</string>
-    <string name="lumen_the_projector_did_not_answer">لم يستجب جهاز العرض</string>
-    <string name="lumen_the_projector_did_not_apply">لم يطبّق جهاز العرض الزاوية</string>
     <string name="lumen_the_projector_did_not_move">لم يحرّك جهاز العرض الصورة</string>
-    <string name="lumen_the_projector_did_not_rotate">لم يدوّر جهاز العرض الصورة</string>
     <string name="lumen_the_projector_is_not_ready">جهاز العرض غير جاهز بعد</string>
-    <string name="lumen_the_projector_service_is_not">خدمة جهاز العرض غير متصلة بعد</string>
-    <string name="lumen_the_reported_corners_are_in">الزوايا المُبلّغ عنها بترتيب غير متوقع</string>
-    <string name="lumen_the_reported_corners_lie_outside">الزوايا المُبلّغ عنها خارج الصورة</string>
     <string name="lumen_the_source_reconnects_if_the">سيُعاد اتصال المصدر. إذا اختفت الصورة فاختر متوافق.</string>
     <string name="lumen_the_xgimi_recovery_usb_stick">تعيد ذاكرة USB للاستعادة من XGIMI الخاصة بهذا الطراز نظام XGIMI. يشرح الدليل في صفحة المشروع الطريقة.</string>
     <string name="lumen_theme">المظهر</string>
     <string name="lumen_this_is_the_biggest_picture">هذه أكبر صورة</string>
-    <string name="lumen_this_is_the_largest_angle">هذه أكبر زاوية</string>
     <string name="lumen_this_is_the_smallest_picture">هذه أصغر صورة</string>
     <string name="lumen_time_zone">المنطقة الزمنية</string>
     <string name="lumen_top_left">أعلى اليسار</string>

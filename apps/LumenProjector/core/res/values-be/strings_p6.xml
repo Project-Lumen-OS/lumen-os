@@ -24,7 +24,6 @@
     <string name="p6_eco_off_title">Выключыць энергазберажэнне?</string>
     <string name="p6_eco_off_msg">На падстаўцы XGIMI з батарэяй або ад павербанка выключэнне энергазберажэння можа павялічыць расход энергіі або прывесці да выключэння праектара.</string>
     <string name="p6_eco_turn_on">Уключыць</string>
-    <string name="p6_kst_hint_back">Назад: захаваць</string>
     <string name="zs_hint_stock">Стрэлкі: зрушыць выяву · Гучнасць + / −: памер · Меню: скід · Назад: гатова</string>
     <string name="zs_menu_reset">Скінуць</string>
     <string name="zs_reset_done">Скід: поўная выява па цэнтры</string>

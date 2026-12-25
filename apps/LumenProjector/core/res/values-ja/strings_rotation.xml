@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the picture rotation (panel.RotatePanel), on every projector that has it -->
+<resources>
+    <string name="rot_unavailable">画面の回転は現在使用できません</string>
+    <string name="rot_hint">右 / 左: 回転 · メニュー: 最初の状態 · 戻る: 完了</string>
+    <string name="rot_limit">これが最大の角度です</string>
+    <string name="rot_refused">プロジェクターが画面を回転しませんでした</string>
+</resources>

@@ -482,6 +482,7 @@ public final class OverlayHost implements KeyTools.Host {
             super.onWindowFocusChanged(hasFocus);
             KeyHook.windowFocus(this, hasFocus);              // the keys are this panel's, never a developer card's
             if (!hasFocus) keys.focusLost();
+            panel.onFocus(hasFocus);
             if (hasFocus) {
                 hadFocus = true;
                 removeCallbacks(focusLostCheck);
@@ -509,6 +510,7 @@ public final class OverlayHost implements KeyTools.Host {
         protected void onDetachedFromWindow() {
             removeCallbacks(focusLostCheck);
             KeyHook.windowFocus(this, false);
+            panel.onFocus(false);
             super.onDetachedFromWindow();
         }
     }

@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Italian translation of res/values/strings_kst.xml. -->
 <resources>
-    <string name="kst_hint_more">Tieni premuto OK: ripristina · Indietro: salva</string>
     <string name="kst_reason_game">Il trapezio è disattivato nella modalità gioco «Massima velocità» su HDMI</string>
-    <string name="kst_reason_check">Il proiettore rifiuta ogni verifica degli angoli</string>
-    <string name="kst_outside_title">Prima serve un ripristino</string>
-    <string name="kst_reset_first">Tieni premuto OK per tornare all\'immagine intera</string>
     <string name="zoom_refused">Il proiettore non ha mosso lo zoom</string>
     <string name="zoom_unavailable">Lo zoom ottico non è disponibile ora</string>
     <string name="zoom_reset_done">Zoom reimpostato</string>

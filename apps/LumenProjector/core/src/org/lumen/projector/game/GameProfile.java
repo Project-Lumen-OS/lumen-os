@@ -1262,14 +1262,9 @@ public final class GameProfile {
         }
         try {
             KstPoint p = gm.getKeystonePoints();
-            KstPoint f = KstPoint.fullFrame();
-            for (int c = 0; c < 4; c++) {
-                if (Math.abs(p.x(c) - f.x(c)) > KST_TOLERANCE || Math.abs(p.y(c) - f.y(c)) > KST_TOLERANCE) {
-                    Log.i(TAG, "keystone active " + p + ": top speed not used");
-                    return false;
-                }
-            }
-            return true;
+            if (p.near(KstPoint.fullFrame(), KST_TOLERANCE)) return true;
+            Log.i(TAG, "keystone active " + p + ": top speed not used");
+            return false;
         } catch (Throwable t) {
             Log.i(TAG, "186 unreadable (" + t + "): keystone treated as active");
             return false;

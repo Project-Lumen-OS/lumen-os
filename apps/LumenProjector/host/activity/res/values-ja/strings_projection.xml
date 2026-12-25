@@ -6,5 +6,4 @@
     <string name="game_fast_keystone">ゲームモード 最速 では手動台形補正は使えません</string>
     <string name="game_fast_zoom">ゲームモード 最速 ではズームと移動は使えません</string>
     <string name="game_fast_rotation">ゲームモード 最速 では画面の回転は使えません</string>
-    <string name="lm_moving">レンズが移動しています</string>
 </resources>

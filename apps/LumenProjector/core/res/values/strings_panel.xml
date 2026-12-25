@@ -20,16 +20,7 @@
     <string name="panel_ak_now">@string/lumen_auto_keystone_now</string>
     <string name="panel_reset_keystone">@string/lumen_reset_keystone</string>
     <string name="panel_reset_keystone_msg">The picture goes back to the full uncorrected frame. Continue?</string>
-    <string name="panel_reset_keystone_done">Keystone reset</string>
-
-    <!-- manual keystone card -->
-    <string name="panel_kst_manual">@string/lumen_manual_keystone</string>
-    <string name="panel_kst_wait">Reading the corners…</string>
-    <string name="panel_kst_corner_tl">@string/lumen_top_left</string>
-    <string name="panel_kst_corner_tr">@string/lumen_top_right</string>
-    <string name="panel_kst_corner_br">@string/lumen_bottom_right</string>
-    <string name="panel_kst_corner_bl">@string/lumen_bottom_left</string>
-    <string name="panel_kst_limit">This corner cannot move further</string>
+    <string name="panel_reset_keystone_done">@string/lumen_keystone_reset_done</string>
     <string name="panel_kst_game_mode">Keystone is off in the top-speed game mode</string>
 
     <!-- projection mode -->

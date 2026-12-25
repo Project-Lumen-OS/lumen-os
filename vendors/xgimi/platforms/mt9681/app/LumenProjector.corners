@@ -1,0 +1,26 @@
+# The card of the four corners (feature corners): what the MT9681 projectors with it take of the one projector app's core. One path
+# per line, relative to apps/LumenProjector/core.
+src/org/lumen/projector/geometry/AcceptedLine.java
+src/org/lumen/projector/geometry/CornerSession.java
+src/org/lumen/projector/geometry/Corners.java
+src/org/lumen/projector/geometry/CornersIo.java
+src/org/lumen/projector/panel/CornerPanel.java
+src/org/lumen/projector/panel/CornerView.java
+res/values/strings_corners.xml
+res/values-ar/strings_corners.xml
+res/values-be/strings_corners.xml
+res/values-de/strings_corners.xml
+res/values-es/strings_corners.xml
+res/values-fr/strings_corners.xml
+res/values-it/strings_corners.xml
+res/values-ja/strings_corners.xml
+res/values-kk/strings_corners.xml
+res/values-ko/strings_corners.xml
+res/values-pl/strings_corners.xml
+res/values-pt/strings_corners.xml
+res/values-pt-rBR/strings_corners.xml
+res/values-ru/strings_corners.xml
+res/values-tr/strings_corners.xml
+res/values-uk/strings_corners.xml
+res/values-zh-rCN/strings_corners.xml
+res/values-zh-rTW/strings_corners.xml

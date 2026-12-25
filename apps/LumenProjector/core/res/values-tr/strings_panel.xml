@@ -2,9 +2,6 @@
 <!-- Turkish translation of res/values/strings_panel.xml. -->
 <resources>
     <string name="panel_reset_keystone_msg">Görüntü düzeltmesiz tam kareye döner. Devam edilsin mi?</string>
-    <string name="panel_reset_keystone_done">Yamuk düzeltme sıfırlandı</string>
-    <string name="panel_kst_wait">Köşeler okunuyor…</string>
-    <string name="panel_kst_limit">Bu köşe daha fazla taşınamaz</string>
     <string name="panel_kst_game_mode">Turbo oyun modunda yamuk düzeltme kapalıdır</string>
     <string name="panel_proj_confirm_flip">Görüntü ters çevrilecek. Devam edilsin mi?</string>
     <string name="panel_proj_confirm_ceiling">Tavan montajına geçilsin mi? Görüntü ters çevrilir ve gerçek zamanlı yamuk düzeltme gibi bazı işlevler kullanılamaz.</string>

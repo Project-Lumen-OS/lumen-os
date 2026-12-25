@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">正在读取角点…</string>
+    <string name="corners_hint_move">方向键：移动角点 · OK：下一个角</string>
+    <string name="corners_hint_pixel">长按 OK：1 像素步长 开 / 关</string>
+    <string name="corners_hint_view">齿轮键：网格 / 测试图 / 画面上边框 / 测试四边形</string>
+    <string name="corners_hint_reset">长按齿轮键：复位 · 返回：保存</string>
+    <string name="corners_step_standard">步长：标准</string>
+    <string name="corners_step_pixel">步长：1 像素</string>
+    <string name="corners_limit">此角已无法继续移动</string>
+    <string name="corners_saved">梯形校正已保存</string>
+    <string name="corners_unavailable">手动梯形校正不可用</string>
+    <string name="corners_reset_needed">需要先重置</string>
+    <string name="corners_reset_first">长按齿轮键恢复为完整画面</string>
+    <string name="corners_not_ready">投影仪服务尚未连接</string>
+    <string name="corners_no_window">无法打开调节界面</string>
+    <string name="corners_no_answer">投影仪没有响应</string>
+    <string name="corners_not_read">无法读取当前角点</string>
+    <string name="corners_outside">返回的角点超出画面</string>
+    <string name="corners_wrong_order">返回的角点顺序异常</string>
+    <string name="corners_out_of_reach">当前角点超出手动调节范围</string>
+    <string name="corners_not_applied">投影仪未应用该角点</string>
+    <string name="corners_check_refuses">投影仪拒绝所有角点检查</string>
+</resources>

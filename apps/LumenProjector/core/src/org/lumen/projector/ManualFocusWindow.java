@@ -2,10 +2,7 @@
 package org.lumen.projector;
 
 import android.content.Context;
-import android.graphics.drawable.GradientDrawable;
 import android.util.Log;
-import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -14,34 +11,17 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
-import org.lumen.icons.KeyHintView;
-import org.lumen.menu.FocusChart;
-import org.lumen.projector.panel.FocusChartView;
-import org.lumen.projector.panel.MenuController;
+import org.lumen.projector.panel.FocusCard;
 import org.lumen.projector.ui.ToolWindow;
-import org.lumen.ui.theme.Theme;
 
 /**
- * Manual focus of the Z9X, RS 20, HB and Play 6: a small bottom panel "Manual focus  ◀ ▶   OK/Back: done" in a
- * translucent overlay window over the picture (ToolWindow), as the stock SystemUI FocusAdjust window: the app in front
- * is never paused. As an activity it paused the player below and resumed it on close, and DRM Play Lite restarted its
- * stream then (a user report; stock Z9X HB FocusAdjust: WindowManager.addView type 2010, no activity).
- * Opening -> manualFocus(17); DPAD_LEFT DOWN (repeat 0) -> start(1), DPAD_RIGHT -> start(0), repeats -> feed, UP ->
- * stop; any other key DOWN -> stop first, then close (the volume keys pass through); a window shown over it (focus
- * loss) -> stop.
- * Lumen 1.0.8 (parity focus items 9, 10, 11): "any other key closes" as stock FocusAdjust (every key but
- * LEFT / RIGHT / BACK and service keys hides it); an autofocus start (focus key, AF card) closes it through
- * {@link #closeForAutofocus} without manualFocus(2).
- * No idle close, on every family (decision 2026-11-28, a deliberate deviation from stock FocusAdjust, which
- * hides 3 s after the last key, HIDE_MENU_DELAY_TIME 3000): no timer closes the window; a key closes it, an autofocus
- * start closes it, and HOME, recents, the assistant or sleep close it (the overlay host).
- * A Lumen tool screen (ToolWindow, org.lumen.menu.KeyTools): while it is on screen a menu panel on screen steps
- * aside, so LEFT / RIGHT / OK / BACK reach this window only, and the panel has the keys again where it was when this
- * closes; the remote's menu key (the gear) closes it like any other key.
- * The stock focus chart (org.lumen.menu.FocusChart: cp01_focus_bk, the MIRA line's short one, the centre dial) fills
- * the window behind the panel from the first frame where the model's stock has one; OK shows or hides it (tester
- * 2026-11-27, the one key that no longer closes) and the panel says so; LEFT / RIGHT turn the dial's rings.
- * All motor work goes through MotorController (its own thread).
+ * The manual focus of the overlay projectors ({@link FocusCard}) in a window over the picture (ToolWindow), as the stock SystemUI
+ * FocusAdjust: the app in front is never paused. As an activity it paused the player below, and DRM films began anew when it
+ * closed (a user report).
+ * It opens with manualFocus(17). A window that is shown over it (the focus goes) stops the lens. An autofocus that starts (the focus
+ * key, its card) closes it through {@link #closeForAutofocus} without manualFocus(2); HOME, recents, the assistant and sleep close it
+ * through the overlay host. A menu panel on screen steps aside meanwhile and is back where it was afterwards; the gear closes this
+ * window like any other key. All motor work goes through MotorController (its own thread).
  */
 public final class ManualFocusWindow extends ToolWindow {
     private static final String TAG = Family.TAG_PREFIX + "ManualFocus";
@@ -50,8 +30,7 @@ public final class ManualFocusWindow extends ToolWindow {
     private static ManualFocusWindow sOpen;
 
     private final MotorController motor;
-    private KeyHintView hint;
-    private FocusChartView chart;
+    private FocusCard card;
     /** Closing because an autofocus starts: leave the 17 mode without manualFocus(2). */
     private boolean closingForAf;
 
@@ -88,42 +67,10 @@ public final class ManualFocusWindow extends ToolWindow {
 
     @Override
     protected View onCreateView(Context app) {
+        card = new FocusCard(app, motor);
         FrameLayout root = new Wheel(app);
-        root.addView(hint(app), hintParams(app));
-        // the model's stock chart (profile focus.manual chart) behind the panel from the first frame, as stock
-        String style = FocusChart.style(MenuController.profile(app));
-        chart = new FocusChartView(app, FocusChart.drawn(style));
-        chart.setVisibility(FocusChart.shownAtOpen(style) ? View.VISIBLE : View.GONE);
-        root.addView(chart, 0, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT));
-        hint.setText(app.getString(R.string.manual_focus_panel) + "     " + app.getString(R.string.lumen_focus_chart_hint));
+        root.addView(card.view(), new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         return root;
-    }
-
-    /** The key hint pill at the bottom centre over the chart (1.x look: the KEY_HINT_* colours). */
-    private View hint(Context c) {
-        hint = new KeyHintView(c);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Theme.Color.KEY_HINT_BG);
-        bg.setCornerRadius(dp(c, Theme.Radius.CHIP_FOCUS / 2));
-        bg.setStroke(dp(c, Theme.Stroke.W2 / 2), Theme.Color.KEY_HINT_EDGE);
-        hint.setBackground(bg);
-        hint.setPaddingRelative(dp(c, Theme.Space.CHIP_PAD_H_FOCUS / 2), dp(c, Theme.Space.CHIP_PAD_V_FOCUS / 2),
-                dp(c, Theme.Space.CHIP_PAD_H_FOCUS / 2), dp(c, Theme.Space.CHIP_PAD_V_FOCUS / 2));
-        hint.setTextColor(Theme.Color.KEY_HINT_TEXT);
-        hint.setTextSize(TypedValue.COMPLEX_UNIT_PX, org.lumen.ui.theme.Ui.sizeSp(c, Theme.Text.HINT));
-        return hint;
-    }
-
-    private static FrameLayout.LayoutParams hintParams(Context c) {
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        lp.bottomMargin = dp(c, Theme.Space.EDGE / 2);
-        return lp;
-    }
-
-    private static int dp(Context c, int v) {
-        return org.lumen.ui.theme.Ui.boxDp(c, v); // the 960x540 dp box: keeps its pixels at the stock density
     }
 
     @Override
@@ -163,43 +110,9 @@ public final class ManualFocusWindow extends ToolWindow {
 
     @Override
     protected boolean onKey(KeyEvent ev) {
-        final int code = ev.getKeyCode();
-        final int action = ev.getAction();
-        if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) {
-            if (action == KeyEvent.ACTION_DOWN) {
-                if (ev.getRepeatCount() == 0) motor.start(code == KeyEvent.KEYCODE_DPAD_LEFT ? 1 : 0);
-                else motor.feed();
-                if (chart != null) chart.turn(code == KeyEvent.KEYCODE_DPAD_LEFT ? 1 : -1);
-            } else if (action == KeyEvent.ACTION_UP) {
-                motor.stop();                                     // any UP, also canceled
-            }
-            return true;
-        }
-        switch (code) {
-            case KeyEvent.KEYCODE_VOLUME_UP:
-            case KeyEvent.KEYCODE_VOLUME_DOWN:
-            case KeyEvent.KEYCODE_VOLUME_MUTE:
-                return false;                                     // volume keys keep working
-            case KeyEvent.KEYCODE_DPAD_CENTER:
-            case KeyEvent.KEYCODE_ENTER:
-            case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                // OK shows or hides the chart at its first DOWN; a lone UP (the press that opened us) does nothing
-                if (action == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0 && chart != null) {
-                    chart.setVisibility(chart.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
-                }
-                return true;
-            case KeyEvent.KEYCODE_UNKNOWN:
-                // a scancode no layout maps (a remote's low battery report was one): stock never delivers keyCode 0 to
-                // a window (the stock window manager consumes it), so it closes nothing here either
-                return true;
-            default:
-                break;
-        }
-        if (action == KeyEvent.ACTION_DOWN) {
-            motor.stop();                                         // any other key: stop first, then close
-            close();
-        }
-        return true;                                              // its UP stays here too
+        FocusCard.Answer a = card.key(ev);
+        if (a == FocusCard.Answer.CLOSES) close();
+        return a != FocusCard.Answer.PASSES;
     }
 
     /**

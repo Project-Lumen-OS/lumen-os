@@ -65,6 +65,9 @@ public abstract class Panel {
     /** A tool panel's held gear (main thread, auto-hide timer restarted first): nothing unless the panel uses it. */
     protected void onMenuHeld() {}
 
+    /** The window got or lost the keys, also when it goes: a motor that a held key moves has to stop, as no UP comes any more. */
+    protected void onFocus(boolean has) {}
+
     /** Window added and laid out: start the enter animation. Default: slide in from the right. */
     protected void onShown(View root) {
         float dx = Theme.pxf(root.getContext(), Theme.PANEL_SLIDE);

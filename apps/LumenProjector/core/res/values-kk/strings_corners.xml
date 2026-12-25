@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the four corners (panel.CornerPanel), on every projector that has it -->
+<resources>
+    <string name="corners_wait">Бұрыштар оқылуда…</string>
+    <string name="corners_hint_move">Көрсеткілер: бұрышты жылжыту · OK: келесі бұрыш</string>
+    <string name="corners_hint_pixel">OK басып тұру: 1 пиксель қадам қосу / өшіру</string>
+    <string name="corners_hint_view">Тісті доңғалақ түймесі: тор / сынақ кестесі / сурет үстінде / тест контуры</string>
+    <string name="corners_hint_reset">Тісті доңғалақ түймесін басып тұрыңыз: бастапқы күйге қайтару · Артқа: сақтау</string>
+    <string name="corners_step_standard">Қадам: қалыпты</string>
+    <string name="corners_step_pixel">Қадам: 1 пиксель</string>
+    <string name="corners_limit">Бұл бұрышты бұдан әрі жылжыту мүмкін емес</string>
+    <string name="corners_saved">Трапеция сақталды</string>
+    <string name="corners_unavailable">Қолмен трапеция қолжетімсіз</string>
+    <string name="corners_reset_needed">Алдымен қалпына келтіру керек</string>
+    <string name="corners_reset_first">Толық кескінге қайтару үшін тісті доңғалақ түймесін басып тұрыңыз</string>
+    <string name="corners_not_ready">Проектор қызметі әлі қосылмаған</string>
+    <string name="corners_no_window">Баптау экранын ашу мүмкін болмады</string>
+    <string name="corners_no_answer">Проектор жауап бермеді</string>
+    <string name="corners_not_read">Ағымдағы бұрыштарды оқу мүмкін болмады</string>
+    <string name="corners_outside">Проектор кескіннен тыс бұрыштарды хабарлады</string>
+    <string name="corners_wrong_order">Проектор бұрыштарды күтпеген ретпен хабарлады</string>
+    <string name="corners_out_of_reach">Ағымдағы бұрыштар қолмен баптау шегінен тыс</string>
+    <string name="corners_not_applied">Проектор бұрышты қолданбады</string>
+    <string name="corners_check_refuses">Проектор кез келген бұрыш тексерісін қабылдамайды</string>
+</resources>

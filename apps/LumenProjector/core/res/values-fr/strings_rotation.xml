@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The card of the picture rotation (panel.RotatePanel), on every projector that has it -->
+<resources>
+    <string name="rot_unavailable">Rotation de l’image indisponible pour le moment</string>
+    <string name="rot_hint">Droite / Gauche : pivoter · Menu : comme au début · Retour : terminé</string>
+    <string name="rot_limit">C’est l’angle maximal</string>
+    <string name="rot_refused">Le projecteur n’a pas fait pivoter l’image</string>
+</resources>

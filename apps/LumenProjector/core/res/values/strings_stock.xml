@@ -4,12 +4,7 @@
 <resources>
     <string name="hdmi_mode">@string/lumen_hdmi_mode</string>
     <string name="hdmi_mode_note">@string/lumen_the_source_reconnects_if_the</string>
-    <!-- the zoom screen's Position page (panel.OpticalZoomPanel) and Picture rotation (panel.RotatePanel) -->
+    <!-- the zoom screen's Position page (panel.OpticalZoomPanel) -->
     <string name="zs_edge">@string/lumen_the_picture_is_at_the</string>
     <string name="zs_refused">@string/lumen_the_projector_did_not_move</string>
-    <string name="rot_title">@string/lumen_picture_rotation</string>
-    <string name="rot_unavailable">@string/lumen_picture_rotation_is_not_available</string>
-    <string name="rot_hint">@string/lumen_right_left_rotate_ok_back</string>
-    <string name="rot_limit">@string/lumen_this_is_the_largest_angle</string>
-    <string name="rot_refused">@string/lumen_the_projector_did_not_rotate</string>
 </resources>

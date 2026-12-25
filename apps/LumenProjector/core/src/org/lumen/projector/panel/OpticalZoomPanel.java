@@ -144,7 +144,7 @@ public final class OpticalZoomPanel extends Panel {
     static void open(Context ctx, Runnable onBackExit) {
         final Context app = ctx.getApplicationContext();
         if (!Hal.isReady()) { Notify.show(app, R.string.zoom_unavailable); return; }
-        if (GeometryOwner.keystoneRuns()) { Notify.show(app, R.string.kst_reason_ak_busy); return; }
+        if (GeometryOwner.keystoneRuns()) { Notify.show(app, R.string.lumen_auto_keystone_is_running_try); return; }
         if (GeometryOwner.isOpen(GeometryOwner.Tool.ZOOM)) return;
         // the family's refusal rules first (Z9X 2026-11-04, stock pictureZoom, common.json:355, node zoom_and_move:
         // refused in a top-speed game, then in 3D, before the screen replaces the quick panel)
@@ -153,7 +153,7 @@ public final class OpticalZoomPanel extends Panel {
 
     private static void openNow(Context app, Runnable onBackExit) {
         if (!Hal.isReady()) { Notify.show(app, R.string.zoom_unavailable); return; }
-        if (GeometryOwner.keystoneRuns()) { Notify.show(app, R.string.kst_reason_ak_busy); return; }
+        if (GeometryOwner.keystoneRuns()) { Notify.show(app, R.string.lumen_auto_keystone_is_running_try); return; }
         if (GeometryOwner.isOpen(GeometryOwner.Tool.ZOOM)) return;
         OpticalZoomPanel p = new OpticalZoomPanel(app, onBackExit);
         if (!OverlayHost.get(app).show(p)) { Notify.show(app, R.string.zoom_unavailable); return; }
@@ -480,7 +480,7 @@ public final class OpticalZoomPanel extends Panel {
     private void shiftStep(GmpfClient g, ShiftDir d) {
         try {
             if (state != READY || closed) return;
-            if (!shiftAkPaused && !shifted) shiftAkPaused = ManualKeystonePanel.pauseRealtime(app, g, "zoom shift");
+            if (!shiftAkPaused && !shifted) shiftAkPaused = GmpfCorners.pauseRealtime(app, g, "zoom shift");
             int check = g.shiftPicture(d, true);
             int r = check == 0 ? g.shiftPicture(d, false) : check;
             Log.i(TAG, "141(" + d + ") check " + check + " -> " + r);
@@ -506,7 +506,7 @@ public final class OpticalZoomPanel extends Panel {
         }
         if (shiftAkPaused) {
             shiftAkPaused = false;
-            ManualKeystonePanel.resumeRealtime(app, g, "zoom shift");
+            GmpfCorners.resumeRealtime(app, g, "zoom shift");
         }
     }
 
