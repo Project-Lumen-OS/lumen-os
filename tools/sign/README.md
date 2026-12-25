@@ -1,0 +1,44 @@
+# Signing the files of an image
+
+The build makes unsigned images and never sees a private key. For a release it writes an **order**: the files that need another signature, each once,
+and for each model a table with what happens to them. `sign_order.py` signs them on the computer that has the keys and gives back an **answer**
+of the same form. The build puts the signed files into the image and asks each of them whether anything but its signature is different. Both
+forms stand in the head of `sign_order.py`.
+
+```sh
+# on a build computer, once for a new version of these files or of the base
+tools/sign/pack_signer.sh <base build>/out/host/linux-x86 <public AOSP module keys> signer.tar.xz
+
+# on the computer with the keys. It needs a JDK 21, the build-tools 36.0.0 of Android, openssl and Python 3, no root and no checkout
+tar xf signer.tar.xz
+python3 lumen-signer/tools/sign/sign_order.py ORDER SIGNED --keys DIR --check     # asks the order and the keys, signs nothing
+python3 lumen-signer/tools/sign/sign_order.py ORDER SIGNED --keys DIR
+```
+
+`JAVA_HOME` and `BUILD_TOOLS` name the two tools, without them it is `~/tools/jdk-21` and `~/tools/build-tools-36.0.0`.
+
+| what | which key |
+|---|---|
+| a package of Lumen OS, a package of the base with the AOSP platform certificate | `DIR/<model>/platform`, for the one image of the HB line `DIR/goat_elegant/platform` |
+| a module with such a package in it | the package as above. The module keeps the public AOSP keys that it has in the base |
+| every package and module of the Z9X | `DIR/<role>` and `DIR/apex/<module>` |
+
+A key is `<name>.pk8` with `<name>.x509.pem`, the one of the payload of a module is `<module>.pem` with `<module>.avbpubkey`. The folders have the mode 700,
+the private files 600.
+
+An order with the certificate of another key ends before the first signature. So does one with a file that it does not name. The program keeps
+what it has signed in `~/.cache/lumen/sign-order`, so the files of a base are signed once for each model. An order for all models with the Z9X takes three to
+four minutes on 20 threads, the same one again some seconds. It wants up to 7 GB of disk.
+
+## Tests
+
+| suite | what it asks |
+|---|---|
+| `./gradlew suite-sign-order` | made-up packages and throwaway keys: the answer, what is not signed twice, what is refused |
+| `./gradlew suite-sign-order-module` | a real module of a base with throwaway keys, compared with the original node by node by a reader of its own. The head of the test names the three variables that it needs |
+| `./gradlew suite-sign-order-mutate` | whether these two notice code that is broken on purpose. The faults in the part for the modules are only asked when it is started by hand with the three variables |
+
+## The other programs here
+
+`sign_apps.py`, `apex_sign.py`, `sign_tar.py`, `sign_play6.py` and `../devices/sign_device.py` belong to the former way, in which the signing computer had the
+whole base ([tools/release/README.md](../release/README.md)). `sign_order.py` uses parts of them. `check_image.py` looks into a finished image.
