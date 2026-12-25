@@ -3,6 +3,7 @@ package org.lumen.projector.panel;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.menu.ResultKind;
 import org.lumen.menu.utils.MenuValues;
 import org.lumen.projector.AiScenePolicy;
 import org.lumen.projector.hal.MemcLevel;
@@ -61,8 +62,10 @@ final class GmpfPictureRows extends GmpfRows {
         final Integer n = number(v, GmpfTables.LIGHT_MIN, GmpfTables.LIGHT_MAX);
         if (n == null) return false;
         menu.write(f, "light " + n, (g, g2) -> {
-            Result no = own.beforeLight(g, g2);
-            return no != null ? no : own.change("panel_lamp", g, g2, () -> g.setLampLevel(n));
+            Result first = own.beforeLight(g, g2);
+            if (first != null && first.kind != ResultKind.DONE) return first;
+            Result said = own.change("panel_lamp", g, g2, () -> g.setLampLevel(n));
+            return said != null ? said : first;
         }, cb);
         return true;
     }

@@ -29,7 +29,7 @@ abstract class GmpfOwnRows extends GmpfRows {
     /** The ids of the user's picture modes. */
     Set<Integer> userModes() { return Collections.emptySet(); }
 
-    /** Before a light level: a refusal, or null when it may go out. */
+    /** Before a light level, which goes out unless this is a refusal or a failure: null, or done with what the stock says about it. */
     Result beforeLight(GmpfClient g, Gmpf2Client g2) throws Exception { return null; }
 
     /** Before a picture mode of the model: a refusal, done when it is in use already, or null when it goes out. */

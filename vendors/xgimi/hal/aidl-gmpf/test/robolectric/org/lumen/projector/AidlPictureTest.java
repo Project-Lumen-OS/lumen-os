@@ -283,5 +283,40 @@ public final class AidlPictureTest extends GmpfSession {
         }
     }
 
+    // ------------------------------------------------------------------ a light level in the user's Boost, which only comes from outside of the menu
+    private static final String BOOST = "Display 152", BOOST_OFF = "Display 151(0)", LIGHT = "Display 6(3)";
+
+    /** A light level while the user's Boost and the dynamic black are on; {@code atTheEnd}: what the vendor does when Boost ends. */
+    private Result lightInBoost(Runnable atTheEnd) throws Exception {
+        professional();
+        Vendor.ANSWERS.put(BOOST, 1);
+        Vendor.ANSWERS.put(BLACK, 1);
+        Vendor.during(BOOST_OFF, atTheEnd);
+        return set(FeatureId.LAMP, "3");
+    }
+
+    @Test public void aLightLevelEndsTheBoostAndGoesOut() throws Exception {
+        Result r = lightInBoost(() -> Vendor.ANSWERS.put(BOOST, 0));
+        assertThat(order()).containsAtLeast(BOOST_OFF, LIGHT).inOrder();
+        assertThat(r.kind).isEqualTo(ResultKind.DONE);
+        assertThat(r.note).isNull();
+    }
+
+    @Test public void aLightLevelGoesOutTooWhenTheDynamicBlackFallsWithTheBoost() throws Exception {
+        Result r = lightInBoost(() -> {
+            Vendor.ANSWERS.put(BOOST, 0);
+            Vendor.ANSWERS.put(BLACK, 0);
+        });
+        assertThat(order()).containsAtLeast(BOOST_OFF, LIGHT).inOrder();
+        assertThat(r.kind).isEqualTo(ResultKind.DONE);
+        assertThat(r.note.res).isEqualTo("pro_dynamic_black_off_hb");
+    }
+
+    @Test public void aLightLevelStaysInWhenTheBoostDoesNotEnd() throws Exception {
+        Result r = lightInBoost(() -> { });
+        assertThat(sent(LIGHT)).isFalse();
+        assertThat(r.kind).isEqualTo(ResultKind.FAILED);
+    }
+
     @After public void theOptionIsOff() { ContrastHold.install(null); }
 }
