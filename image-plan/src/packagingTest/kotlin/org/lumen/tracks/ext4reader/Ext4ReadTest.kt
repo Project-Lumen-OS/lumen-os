@@ -89,6 +89,19 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
             println("  $name ${census.nodes.size} nodes")
         }
     },
+    // A base that is there is not read again, and the one before it goes.
+    "current" to {
+        val (old, new) = image("plain") to image("names")
+        val base = fresh().resolve("base")
+        fun ask(raw: ByteArray) = BaseTree.current(file(raw), sum(raw), base)
+        ask(old.raw)
+        val first = Files.getAttribute(base, "unix:ino")
+        ask(old.raw)
+        check(Files.getAttribute(base, "unix:ino") == first) { "read twice" }
+        ask(new.raw)
+        check(Files.readAllBytes(base.resolve("census.tsv")).contentEquals(new.census))
+        check(Files.walk(base.resolve("tree")).use { it.count() } == Ext4Census.decode(new.census).nodes.size.toLong()) { "something of the other image is left" }
+    },
     // 4 GiB and five bytes, of which three are stored. The tree of this image is not written.
     "long" to {
         val image = image("short")

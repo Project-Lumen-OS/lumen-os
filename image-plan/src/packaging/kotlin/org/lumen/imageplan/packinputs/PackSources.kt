@@ -107,7 +107,7 @@ internal class PackShared(private val module: Path, private val order: PackOrder
 
     /** Reads the image of a base into its tree and census, unless they are there. Whoever takes a file or an attribute of them compares it with the records. */
     fun tree(ground: LayerGround) = order.places(ground).let { places ->
-        if (Files.notExists(places.tree)) BaseTree.read(places.image, (order.self?.ground ?: ground).file, places.tree.also { Files.createDirectories(it.parent) })
+        BaseTree.current(places.image, (order.self?.ground ?: ground).file, places.tree.also { Files.createDirectories(it.parent) })
     }
 
     /** The records of the base of [model]. One of somebody's own is held to what the model needs. */

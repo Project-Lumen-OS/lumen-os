@@ -37,6 +37,13 @@ internal object BaseTree {
     fun read(image: Path, expectedSha256: String, destination: Path, limits: Ext4Limits = Ext4Limits()): Ext4Census =
         LargeFile.open(image).use { read(it, expectedSha256, destination, limits) }
 
+    /** Reads [image] into [destination] unless it is there. What is left of another image, such as the base before this one, makes room for it. */
+    fun current(image: Path, expectedSha256: String, destination: Path) {
+        val census = destination.resolve(CENSUS_NAME)
+        if (Files.isRegularFile(census, NOFOLLOW_LINKS) && Ext4Census.decode(Files.readAllBytes(census)).imageSha256 != expectedSha256) discard(destination)
+        if (Files.notExists(destination, NOFOLLOW_LINKS)) read(image, expectedSha256, destination)
+    }
+
     /**
      * The digest, the census and every file come from the same open [file]. All of it has to have that digest at the end
      * too, because a writer with a mapping of the file can change it and leave its size and times alone. A change that is
