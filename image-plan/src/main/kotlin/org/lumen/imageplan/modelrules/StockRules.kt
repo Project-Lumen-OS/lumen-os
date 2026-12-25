@@ -153,7 +153,7 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         fun on(key: String) = said(key) in setOf("true", "1")
         val signal = signal(model)
         val rows = listOf("support_elder_color" to "eye.elder_color", "support_dolby_vision" to "picture.dv_screen.size", "support_optical_zoom" to "zoom", "support_pantilt_type" to "zoom.move").flatMap { (key, row) -> shown("the row $row", row in menu, on(key), key) }
-        val options = listOf(Triple("support_dolby_vision", "picture.mode", "dv_bright"), Triple("support_dolby_vision", "picture.mode", "dv_dark"), Triple("support_dts_vx_effect", "sound.enhancement", "dts_vx"), Triple("support_spdif", "sound.output", "spdif"))
+        val options = listOf(Triple("support_dolby_vision", "picture.mode", "dv_bright"), Triple("support_dolby_vision", "picture.mode", "dv_dark"), Triple("support_dts_vx_effect", "sound.enhancement", "dts_vx"))
             .flatMap { (key, row, option) -> shown("$option of $row", option in menu.options(row), on(key), key) }
         val lines = listOf("support_filmmaker" to "filmmaker", "support_imax" to "imax", "support_amd_free_sync_premium" to "freesync", "hgig_mode" to "hgig", "support_dolby_vision" to "dv_mode").flatMap { (key, item) -> shown("$item of the signal panel", item in signal, on(key), key) }
         // Each version of the stock can say it in another way, and the menu keeps the strictest for a unit whose own file cannot be read.
@@ -162,6 +162,8 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         val eye = if (detector == "0") shown("the row eye", "eye" in menu, false, "support_human_detect_source_type") else if (said("support_human_detect_type") == "1") same("the choice of eye", menu.options("eye"), listOf("off", "on")) else emptyList()
         return rows + options + lines + eye + shown("the original frame of picture.memc", "original" in menu.options("picture.memc"), said("real_cinema_mode") !in setOf("-", "0", "false"), "real_cinema_mode") +
             shown("hfr of the game menu", "hfr" in menu.gameItems, on("support_hfr"), "support_hfr") + same("vrr_top_speed of the game menu", menu.topSpeedOnly, speed) +
+            // Lumen has no row for the optical output of the MIRA projectors.
+            (if (on("support_spdif")) emptyList() else shown("spdif of sound.output", "spdif" in menu.options("sound.output"), false, "support_spdif")) +
             (if (said("support_brightness_boost") in setOf("0", "-")) shown("Boost", "boost" in menu || "boost" in menu.options("picture.mode"), false, "support_brightness_boost") else emptyList()) +
             (if (said("edid_2_version_val") == "1") same("the choice of hdmi.edid", menu.options("hdmi.edid"), listOf("hdmi_1_4", "hdmi_2_0")) else emptyList()) +
             shown("a [device] person_detector", model[TreeModel.DEVICE, "person_detector"] != null, detector !in setOf("0", "4"), "support_human_detect_source_type") +

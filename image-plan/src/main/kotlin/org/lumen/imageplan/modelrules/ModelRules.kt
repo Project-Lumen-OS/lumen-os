@@ -20,11 +20,12 @@ internal class RuleBroken(problem: String) : IllegalArgumentException(problem)
  * * [KeyRules] about the layouts of the remotes, as the image has them in the end,
  * * [StockRules] about its menu and its profile, against what somebody has read in its stock.
  *
- * [read] gives a file of the checkout and [list] the names in one of its folders.
+ * [described] are all models, also those that the project does not take. [read] gives a file of the checkout and [list] the names in one of its folders.
  */
-internal class ModelRules(private val models: List<TreeModel>, private val read: (String) -> String?, private val list: (String) -> List<String>, private val firmware: AppFirmware) {
+internal class ModelRules(private val described: List<TreeModel>, private val read: (String) -> String?, private val list: (String) -> List<String>, private val firmware: AppFirmware) {
     fun faults(): List<String> {
         val folders = RuleFiles(read, list)
+        val models = described.filter { it[TreeModel.DEVICE, "image"] != "none" }
         val plans = models.mapNotNull { model -> folders.text("image-plan/layer/plans/${model.id}.tsv")?.let { model to PlanFile(model.id, it) } }
         if (plans.isEmpty()) throw RuleBroken("no model has a plan")
         val menus = ModelMenus(read)
@@ -32,7 +33,7 @@ internal class ModelRules(private val models: List<TreeModel>, private val read:
         val services = ServiceRules(folders)
         val keys = KeyRules(folders)
         val stock = StockRules(folders, menus, firmware)
-        val questions = plans.flatMap { (model, plan) -> listOf({ image.faults(model, plan) }, { services.faults(plan) }, { keys.faults(model, plan) }) } + models.map { model -> { stock.faults(model) } } + { services.unused() } + { stock.unused(models) }
+        val questions = plans.flatMap { (model, plan) -> listOf({ image.faults(model, plan) }, { services.faults(plan) }, { keys.faults(model, plan) }) } + models.map { model -> { stock.faults(model) } } + { services.unused() } + { stock.unused(described) }
         return questions.flatMap { question -> try { question() } catch (wrong: IllegalArgumentException) { listOf(wrong.message ?: "$wrong") } }.distinct()
     }
 }
@@ -99,7 +100,7 @@ fun main(args: Array<String>) {
     val list = { name: String -> root.resolve(name).let { folder -> if (Files.isDirectory(folder, NOFOLLOW_LINKS)) Files.list(folder).use { all -> all.map { "${it.fileName}" }.toList() } else emptyList() } }
     val read = ModelTree.reader(root)
     val faults = try {
-        val models = ModelTree(read).models(ModelTree.folders(root)).filter { it[TreeModel.DEVICE, "image"] != "none" }
+        val models = ModelTree(read).models(ModelTree.folders(root))
         ModelRules(models, read, list, AppFirmware.Compiled).faults().also { println("MODEL RULES ${models.size} models, ${it.size} problems") }
     } catch (refused: IllegalArgumentException) { listOf(refused.message ?: "$refused") }
     faults.forEach { System.err.println("MODEL RULES $it") }

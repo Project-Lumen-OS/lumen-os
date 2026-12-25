@@ -14,9 +14,6 @@ short	lumen_core_watch	-	the Lumen Core watchdog after each boot: ends within it
 short	lumen_dsu_check	-	Lumen OS Live install step on request
 short	lumen_dsu_install	-	Lumen OS Live install step on request
 short	lumen_dsu_reboot	-	Lumen OS Live install step on request
-short	x50-logsize-main	-	one logcat -G call
-short	x50-logsize-system	-	one logcat -G call
-short	x50-logsize-crash	-	one logcat -G call
 short	lumen_ota_info	-	OTA gate step, one call
 short	lumen_ota_decide	-	OTA gate step, one call
 short	lumen_ota_health	-	OTA gate step, one call
@@ -24,16 +21,13 @@ short	lumen_ota_mark	-	OTA gate step, one call
 short	lumen_ota_watch	-	only while an update is pending: ends at boot_completed or its deadline (840 s at most)
 short	lumen_ota_finish	-	the updater's last install step on request: copies the last-copy partitions into the other half (two tries each, every read or write bounded by a timeout), answers, exits
 short	lumen_ota_next	-	Lumen OS Live's reinstall request on request: writes one small file in /metadata, answers, exits
-short	update_verifier	-	exec_start at zygote-start: the boot waits for it
+awaited	update_verifier	-	init.rc of Android waits for it at zygote-start
 short	lumen_rescue_ok	-	marks the boot good once
 short	lumen_bootinfo	-	copies three boot values once
 short	lumen_diag	-	the base boot logger: ends 15 min after the start once healthy, 60 min at most
-short	lumen_earlylog	-	diag images: 400 rounds (about an hour), then it exits
 short	lumen_escape	-	ends at boot_completed or after 15 min awake (back to stock, or the last step of the model)
 short	lumen_gapps	-	Play 6 one-time step
-short	lumen_recovery	-	Play 6 one-time step
 command	/system/bin/sh /system/etc/xgimi/lumen_poweroff.sh	-	exec at a real power-off: init waits for it
-command	/vendor/bin/modprobe -d /vendor/lib/modules pwm-mt5896.ko	-	exec: loads one kernel module, init waits
 command	/system/bin/sh /system/etc/lumen/lumen_ota.sh count	-	exec at post-fs-data: counts the boot try, init waits
 command	/system/bin/sh /system/etc/lumen/lumen_carry.sh load	-	exec at post-fs-data: puts the carried XGIMI picture store in place once (well under 1 MiB) before the vendor opens it, init waits
 command	/system/bin/sh /system/etc/lumen/lumen_carry.sh choice	-	exec at post-fs-data: reads the statistics choice once (one 64-byte block of misc, zeroed after a hit, and one small /metadata file), sets one persist prop; no wait or loop, init waits

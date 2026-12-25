@@ -29,7 +29,8 @@ internal class InitFile(val name: String, text: String) {
  *
  * * `lasting`, it runs as long as the projector, and its init file says exactly this number,
  * * `stock`, a service of the vendor whose init file is the one of the stock and says none,
- * * `short`, it ends by itself, so init must not start it again: it is `oneshot`, or init waits for it with `exec_start`,
+ * * `short`, it ends by itself, so init must not start it again: it is `oneshot`,
+ * * `awaited`, an init file of Android starts it with `exec_start` and waits for its end,
  * * `command`, what stands behind `exec` or `exec_background`. It ends by itself too.
  */
 internal class ServiceRules(private val files: RuleFiles) {
@@ -45,11 +46,10 @@ internal class ServiceRules(private val files: RuleFiles) {
 
     fun faults(plan: PlanFile): List<String> {
         val inits = plan.files.filterKeys { it.endsWith(".rc") }.values.distinct().map { InitFile(it, files.need(it)) }
-        val awaited = inits.flatMap { it.sections }.flatMap { it.option("exec_start") }.map { it[0] }.toSet()
-        return inits.flatMap { init -> init.sections.flatMap { section -> if (section.head.startsWith("service ")) service(init.name, section, awaited) else commands(init.name, section) } }
+        return inits.flatMap { init -> init.sections.flatMap { section -> if (section.head.startsWith("service ")) service(init.name, section) else commands(init.name, section) } }
     }
 
-    private fun service(file: String, section: InitFile.Section, awaited: Set<String>): List<String> {
+    private fun service(file: String, section: InitFile.Section): List<String> {
         val name = section.words[1]
         val where = "$file: the service $name"
         val places = section.option(OPTION)
@@ -61,7 +61,8 @@ internal class ServiceRules(private val files: RuleFiles) {
         return wrong + when (decision.kind) {
             LASTING -> if (place == decision.place) emptyList() else listOf("$where runs as long as the projector: $TABLE says ${decision.place}, and the file ${place ?: "nothing, which is -1000"}")
             "stock" -> if (place == null) emptyList() else listOf("$where is the one of the stock, which has no $OPTION")
-            "short" -> if (section.lines.any { it == "oneshot" } || name in awaited) emptyList() else listOf("$where ends by itself, says $TABLE, and init would start it again and again: no oneshot")
+            "awaited" -> emptyList()
+            "short" -> if (section.lines.any { it == "oneshot" }) emptyList() else listOf("$where ends by itself, says $TABLE, and init would start it again and again: no oneshot")
             else -> listOf("$where: $TABLE says that it is a ${decision.kind}")
         }
     }
@@ -76,6 +77,6 @@ internal class ServiceRules(private val files: RuleFiles) {
         const val TABLE = "image-plan/policy/services.tsv"
         const val OPTION = "oom_score_adjust"
         const val LASTING = "lasting"
-        val kinds = setOf(LASTING, "stock", "short", "command")
+        val kinds = setOf(LASTING, "stock", "short", "awaited", "command")
     }
 }
