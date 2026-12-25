@@ -118,13 +118,12 @@ signature grant (or the HB priv-app allowlist). `tools/remotes/check_images.py` 
 
 `sh test/run.sh` (JDK 17+, python3): the table check, `RemoteMatchTest`, the shared engine on the fake
 Bluetooth world compared with the traces of the two implementations it replaced (`test/parity`: the goldens were
-recorded from the old code at 389dc716 by `parity/record_old.sh`, and `parity.py` lists every scenario where the
+recorded from the old code at 389dc716, and `parity.py` lists every scenario where the
 shared engine differs on purpose), the resource check and the timing pin.
 
 Remote buttons: `sh test/keys/run.sh [PNG_DIR]` (the tables against the layouts, the global keys of every framework
 overlay, the texts of every locale, the wiring of each projector app, `KeysTest` on host stubs with the screens drawn
 in Russian and English, their icons, radio buttons and names checked by pixels, the module's vector icons drawn by
 `VectorIcon` from the XML).
-On an emulator: `sh apps/core/lumen-menu/test/ui/run_keys.sh SERIAL` (every bindable XGIMI remote key of the table,
-resolved through its layout, takes the global key path to the screen and binds). A key mapped to a code Android 14
+A key mapped to a code Android 14
 PhoneWindowManager eats before the global keys (any KEYCODE_*_APP_*, ALL_APPS) never arrives: check_keys.py refuses it.

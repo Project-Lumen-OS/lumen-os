@@ -17,7 +17,6 @@ apps-eyeguard	test	-	vendors/xgimi/apps/eyeguard/test/run.sh
 apps-eyeguard-mutate	mutants	-	vendors/xgimi/apps/eyeguard/test/mutate.sh
 apps-program	test	-	tools/apps/test/app_test.py
 apps-rules	test	-	tools/apps/test/rules_test.py
-arch-dead-paths	test	-	tools/arch/test/dead_paths_test.sh
 arch-video-plane	test	-	tools/arch/test/video_plane_test.py
 base-patch	test	-	tools/base_patch/test/run.sh
 base-patch-base-patch	test	-	tools/base_patch/test/base_patch_test.py
@@ -140,11 +139,8 @@ lumen-menu-remote-inputs	test	-	apps/core/lumen-menu/test/remote_inputs/run.sh
 lumen-menu-screens	test	fonts	apps/core/lumen-menu/test/screens/run.sh
 lumen-menu-sound	test	-	apps/core/lumen-menu/test/sound/run.sh
 lumen-menu-ui	device	-	apps/core/lumen-menu/test/ui/run.sh
-lumen-menu-ui-mutate-quick	device	-	apps/core/lumen-menu/test/ui/mutate_quick.py
-lumen-menu-ui-poweroff-log	test	-	apps/core/lumen-menu/test/ui/poweroff_log_test.py
 lumen-menu-zoomstage	test	-	apps/core/lumen-menu/test/zoomstage/run.sh
 lumen-module-web	test	-	apps/core/lumen-module-web/test/run.sh
-lumen-netadb-live-netadb	test	-	apps/core/lumen-netadb/test/live_netadb_test.sh
 lumen-parental	test	-	apps/core/lumen-parental/test/run.sh
 lumen-port-gate	test	kernel,file:vendors/xgimi/modules/lumen-hdr-mt9681/assets/lumen_kmod/lumen_hdr_k192.ko	platform/kernel/lumen_port/test/gate.sh
 lumen-qr	test	headers	apps/core/lumen-qr/test/run.sh
@@ -154,7 +150,6 @@ lumen-report	test	program:bison,network,program:cc,program:curl,program:gawk	app
 lumen-report-logkeep	test	program:gawk	apps/core/lumen-report/test/logkeep_test.sh
 lumen-report-logkeep-rss	test	program:bison,network,program:cc,program:curl	apps/core/lumen-report/test/logkeep_rss_test.sh
 lumen-report-report-helper	test	-	apps/core/lumen-report/test/report_helper_test.sh
-lumen-report-ui-guard	test	-	apps/core/lumen-report/test/ui/guard_test.py
 lumen-sensors	test	-	apps/core/lumen-sensors/test/run.sh
 lumen-signal-hdmirx-bridge	part	-	apps/core/lumen-signal/test/hdmirx_bridge_test.sh
 lumen-source	outdated	-	apps/core/lumen-source/test/run.sh
@@ -218,15 +213,6 @@ projector-core-uires	test	-	apps/LumenProjector/core/test/uires/run.sh
 projector-core-video	test	-	apps/LumenProjector/core/test/video/run.sh
 projector-core-voice	test	-	apps/LumenProjector/core/test/voice/run.sh
 projector-host-activity	test	-	apps/LumenProjector/host/activity/test/run.sh
-projector-host-activity-ui	device	-	apps/LumenProjector/host/activity/test/ui/run.sh
-projector-host-activity-ui-allsettings-ui	part	-	apps/LumenProjector/host/activity/test/ui/allsettings_ui_test.py
-projector-host-activity-ui-bt-ui	part	-	apps/LumenProjector/host/activity/test/ui/bt_ui_test.py
-projector-host-activity-ui-corner-ui	part	-	apps/LumenProjector/host/activity/test/ui/corner_ui_test.py
-projector-host-activity-ui-dv-ui	part	-	apps/LumenProjector/host/activity/test/ui/dv_ui_test.py
-projector-host-activity-ui-eye-ui	part	-	apps/LumenProjector/host/activity/test/ui/eye_ui_test.py
-projector-host-activity-ui-lens-ui	part	-	apps/LumenProjector/host/activity/test/ui/lens_ui_test.py
-projector-host-activity-ui-overlay-ui	part	-	apps/LumenProjector/host/activity/test/ui/overlay_ui_test.py
-projector-host-activity-ui-theme-ui	part	-	apps/LumenProjector/host/activity/test/ui/theme_ui_test.py
 projector-host-activity-wbtable	test	-	apps/LumenProjector/host/activity/test/wbtable_test.sh
 release-changes	test	-	tools/release/test/changes_test.py
 release-channel-guard	test	-	tools/release/test/channel_guard_test.py

@@ -2,8 +2,7 @@
 """Raw UI literals of the Lumen apps: colours, alpha, text sizes and weights, radii, strokes, spacing, elevation,
 motion and window flags written as numbers in Java or in resource XML instead of a theme token.
 
-One scanner for the inventory (tools/theme/inventory.py) and the build check (tools/theme/check_theme.py), so both
-count the same thing. A hit is (category, value, file, line, text). The theme itself (the generated files and the
+The scanner of the build check (tools/theme/check_theme.py). A hit is (category, value, file, line, text). The theme itself (the generated files and the
 token source) is not scanned; a line may opt out with a trailing comment `// theme: <reason>` (Java) or an XML comment
 `<!-- theme: <reason> -->` on the same line: a value that is data, not look (a stock vendor colour code, a QR card).
 """

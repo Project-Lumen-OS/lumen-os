@@ -71,7 +71,7 @@ public class MenuWalkActivity extends Activity {
                         case "run": case "runConfirmed":
                             ((Consumer<ProjectorFeatures.Result>) a[1]).accept(ProjectorFeatures.Result.failed(null)); return null;
                         case "readFormat": ((Consumer<Object>) a[0]).accept(null); return null;
-                        case "readInput":                                        // the input on screen (inputs_walk.py)
+                        case "readInput": // the input on screen
                             ((Consumer<Integer>) a[0]).accept(getIntent().getIntExtra("input", 1)); return null;
                         case "open":                                   // the Android settings row as every adapter
                             return a[0] == FeatureId.SETTINGS_SYSTEM
@@ -94,7 +94,7 @@ public class MenuWalkActivity extends Activity {
         String section = getIntent().getStringExtra("section");    // "general": All settings
         live = this;
         if (!getIntent().getBooleanExtra("idle", false)) new Handler(Looper.getMainLooper()).postDelayed(() -> menu.show(section), 700);
-        if (!sGearReceiver) {                                       // the gear's short press (test/ui/gear_walk.py)
+        if (!sGearReceiver) {                                       // the gear's short press
             sGearReceiver = true;
             getApplicationContext().registerReceiver(new android.content.BroadcastReceiver() {
                 @Override public void onReceive(android.content.Context c, android.content.Intent i) {
@@ -108,24 +108,23 @@ public class MenuWalkActivity extends Activity {
     /**
      * {@code am broadcast -a org.lumen.menu.walk.GEAR -p PKG}: the remote's settings button, short press, as the
      * projector apps' key receivers hand it to the menu (MenuController.onGearShort, QuickPanel.gearShort and the X50
-     * KeyReceiver, checked by test/keytools/wiring.py): on a projector the gear is a global key and reaches the app in
+     * KeyReceiver): on a projector the gear is a global key and reaches the app in
      * any window, so a broadcast, not a key of this activity. {@code --ez idle true} starts with no menu open.
      */
     static final String GEAR = "org.lumen.menu.walk.GEAR";
     private static boolean sGearReceiver;
 
     /**
-     * Device rows of the stand-in that answer as a real adapter does (test/ui/async_rows_walk.py): {@code echo} names
+     * Device rows of the stand-in that answer as a real adapter does: {@code echo} names
      * them (comma list of feature ids), each starts on its first option ("on" for a switch) or on {@code id=value}; a
      * write stores the value and answers 150 ms later with the adapter's own read-back of its device rows alone
      * (Result.done(read), as SettingsRows.set and every family's adapter), which carries none of the menu's own values.
      * {@code echo_hide} (comma list of row:switch) hides a row while its switch is off, {@code echo_grey} (comma list of
-     * id|option) closes options as the device does (MenuState greyIf): the TITAN rainbow reduction mode
-     * (test/ui/rbe_mode_walk.py).
+     * id|option) closes options as the device does (MenuState greyIf): the TITAN rainbow reduction mode.
      */
     private final java.util.Map<FeatureId, String> echo = new java.util.LinkedHashMap<>();
     private boolean late;
-    /** {@code game=on}: the game mode runs, locked / blocked answer as every adapter's PictureSettingsRule (game_lock_walk.py). */
+    /** {@code game=on}: the game mode runs, locked / blocked answer as every adapter's PictureSettingsRule. */
     private boolean game;
     /** Writes the stand-in took, in order (dumped as walk.set). */
     private final List<String> sets = new java.util.ArrayList<>();
@@ -147,7 +146,7 @@ public class MenuWalkActivity extends Activity {
      * {@code rows_gate} (boolean): implemented() names rows only, as every family's adapter does (a picture slider is
      * offered by its picture.pq row, ProjectorFeatures.offers), and set() refuses without a word what the gate does not
      * offer; {@code echo_refuse} (comma list of ids): echo rows the stand-in refuses the same way, nothing stored
-     * (test/ui/pq_walk.py: the picture sliders, Z9X HB 2026-11-30).
+     * (the picture sliders, Z9X HB 2026-11-30).
      */
     private final java.util.Set<FeatureId> refuse = EnumSet.noneOf(FeatureId.class);
 
@@ -162,7 +161,7 @@ public class MenuWalkActivity extends Activity {
     /**
      * {@code echo_toast} (comma list of id=value:res): a write of that value to an echo row is stored and answered
      * done with the toast of string resource res, as an adapter's done-with-a-note (the X50 original frame whose stock
-     * timing step the TITAN v1.2.99 vendor refused: test/ui/original_frame_walk.py).
+     * timing step the TITAN v1.2.99 vendor refused).
      */
     private final java.util.Map<String, String> toastOn = new java.util.LinkedHashMap<>();
 
@@ -212,7 +211,7 @@ public class MenuWalkActivity extends Activity {
 
     private MenuState echoState() {
         MenuState.Builder b = MenuState.builder();
-        String format = getIntent().getStringExtra("format");           // the signal format read (inputs_walk.py)
+        String format = getIntent().getStringExtra("format");           // the signal format read
         if (format != null) b.format(org.lumen.menu.HdrFormat.valueOf(format));
         org.lumen.menu.MenuProfile p = MenuController.profile(getApplicationContext());
         for (java.util.Map.Entry<FeatureId, String> e : echo.entrySet()) {

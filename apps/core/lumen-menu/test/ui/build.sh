@@ -6,11 +6,7 @@
 # platform 34) and a JDK 17+.
 #   bash apps/core/lumen-menu/test/ui/build.sh OUT DEVICE APP   -> OUT/walk.apk, OUT/package
 # WALK=QuickWalkActivity builds the quick menu walk (test/ui/quick_walk.py) instead; WITHOUT="id ..." removes those
-# features from the model's profile in the test APK (a model without them, e.g. picture.memc). EXTRA_SRC="path ..." also
-# compiles those sources of the assembled tree (classes a walk reaches only by reflection), EXTRA_PERMS="perm ..." asks
-# those permissions too (the power walk: the sleep and the overlays of the power key). EXTRA_ACTIVITIES="class ..."
-# declares those activities of the tree too (exported, translucent: the manual focus walk), TREE_PATCH=script runs on
-# the assembled tree before the build (test-only gates such as the X50 model check; never the repo).
+# features from the model's profile in the test APK (a model without them, e.g. picture.memc).
 set -eu
 OUT=$1 DEV=$2 APPNAME=$3 WALK=${WALK:-MenuWalkActivity}
 G=$(cd "$(dirname "$0")/../../../../.." && pwd)
@@ -20,7 +16,6 @@ HJ=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 APP=$OUT/tree; B=$OUT/b
 rm -rf "$APP" "$B"; mkdir -p "$B/gen" "$B/classes" "$B/dex" "$B/src/org/lumen/menu/walk"
 sh "$G/tools/apps/app" --root "$G" tree "$DEV" "$APPNAME" "$APP"
-[ -n "${TREE_PATCH:-}" ] && sh "$TREE_PATCH" "$APP"
 if [ -n "${WITHOUT:-}" ]; then
   python3 - "$APP/assets/lumen_menu/menu.json" $WITHOUT <<'EOP'
 import json, sys
@@ -69,7 +64,6 @@ cat > "$B/AndroidManifest.xml" <<EOM
   <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
   <!-- the quick menu is stored in Settings.Secure (SecureQuickStore): pm grant on the emulator -->
   <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
-$(for p in ${EXTRA_PERMS:-}; do echo "  <uses-permission android:name=\"$p\" />"; done)
   $SEES
   <application android:label="menu walk" android:hasCode="true"$RTL>
     <activity android:name="org.lumen.menu.walk.$WALK" android:exported="true" android:launchMode="singleTask"
@@ -85,7 +79,6 @@ $(for p in ${EXTRA_PERMS:-}; do echo "  <uses-permission android:name=\"$p\" />"
         android:configChanges="locale|layoutDirection|fontScale|density|uiMode|keyboard|keyboardHidden|navigation|screenLayout|screenSize|smallestScreenSize|orientation"
         android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
     $ABOUT
-$(for a in ${EXTRA_ACTIVITIES:-}; do echo "    <activity android:name=\"$a\" android:exported=\"true\" android:theme=\"@android:style/Theme.Translucent.NoTitleBar.Fullscreen\" />"; done)
     <activity android:name="org.lumen.remote.keys.KeyBindActivity" android:exported="false"
         android:launchMode="singleTask" android:taskAffinity="org.lumen.remote.keybind"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
@@ -102,7 +95,6 @@ XP=$(grep -v '^#' "$APP/R_EXTRA_PACKAGES" 2>/dev/null | grep . | tr '\n' ':' | s
   "$B/src/org/lumen/menu/walk/$WALK.java" "$APP/src/org/lumen/remote/keys/KeyBindActivity.java" \
   "$APP/src/org/lumen/projector/panel/TextEditActivity.java" \
   $(ls "$APP/src/org/lumen/projector/cec/CecPage.java" "$APP/src/org/lumen/about/XgimiSystemActivity.java" 2>/dev/null) \
-  $(for f in ${EXTRA_SRC:-}; do ls "$APP/src/$f" 2>/dev/null; done) \
   $(find "$B/gen" -name R.java) > "$B/javac.log" 2>&1 || { head -40 "$B/javac.log"; exit 1; }
 "$BT/d8" --min-api 34 --lib "$AJ" --output "$B/dex" $(find "$B/classes" -name '*.class')
 cp "$B/base.apk" "$B/u.apk"

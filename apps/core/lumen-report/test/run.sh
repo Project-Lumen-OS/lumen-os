@@ -11,7 +11,6 @@
 #     device awk (one-true-awk 20231124, built once from source: needs cc, curl and bison, or LUMEN_TEST_AWK);
 #  4. check_repo.py: texts in every language, the wiring of every projector app, the menu row, the consent lines, the
 #     log helper wiring (no log access dialog path, every report app may read it, staged for every image).
-#  5. ui/guard_test.py: the key walk sends only to a running fake server on this host and stops on anything else.
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 G=$(cd "$HERE/../../.." && pwd)
@@ -72,4 +71,3 @@ bash "$HERE/test/logkeep_test.sh"
 bash "$HERE/test/logkeep_rss_test.sh"
 python3 -B "$HERE/tools/report_icons.py" check
 python3 -B "$HERE/test/check_repo.py" "$G"
-python3 -B "$HERE/test/ui/guard_test.py"

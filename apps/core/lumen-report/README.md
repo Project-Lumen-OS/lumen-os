@@ -203,10 +203,6 @@ comes from the log helper (above), so no app ever shows Android's log access dia
   scrub, caps, modes, cleanup), `check_repo.py` (texts in every language, recipes, manifests, menu row, consent
   lines, the standby contract of the apps that send STANDBY_CHANGED). Run it
  .
-- `sh apps/core/lumen-report/test/ui/run_walk.sh SERIAL OUT [DEVICE:APP ...]`: the screen's key walk on a ROOTED
-  emulator (persist.lumen.report.url must take, else it stops before any Send: an unrooted image would send the test
-  reports to our real server), against `test/ui/fake_server.py` on the host; asserts focus, pages, the switch, the
-  code, failed and offline in Russian and English, light and dark, one screenshot per state.
 - Server: `python3 tools/stats/server/test_lumen_reports.py`.
 
 ## Our server or Cloudflare

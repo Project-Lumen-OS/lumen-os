@@ -60,8 +60,7 @@ needs a person at the unit (TEST_PLAN_RU.md).
 
 ## Proofs before the merge (2026-11-23, nothing live yet)
 
-- STA untouched: `python3 lineage/patches/wifi/test/dexclass_diff.py BASE.jar PATCHED.jar OUT` compares every class
-  of the base `service-wifi.jar` (d7118f07...) with the patched one (5be60c45...) on the normalised `dexdump -d`
+- STA untouched: every class of the base `service-wifi.jar` (d7118f07...) compared with the patched one (5be60c45...) on the normalised `dexdump -d`
   (names, flags, signatures, every instruction with its operands, try/catch, line tables, the head of each payload).
   3947 classes, 3944 identical. Different: `SupplicantP2pIfaceHalAidlImpl` (the patch), the new
   `SupplicantP2pV3Calls`, and `ISupplicantP2pIface` with its `Stub$Proxy`, which only gain `getInterfaceHash()` (R8

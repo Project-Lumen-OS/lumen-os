@@ -69,7 +69,7 @@ public class QuickWalkActivity extends Activity {
                         case "ready": case "available": case "setupDone": return true;
                         case "read":
                             // lumen_walk_async_read=1: the answer comes on a later main thread turn, as from a
-                            // projector's adapter (its HAL read runs on a worker): test/ui/ok_after_swap_walk.py
+                            // projector's adapter (its HAL read runs on a worker)
                             if (global("lumen_walk_async_read").contains("1")) {
                                 Consumer<MenuState> to = (Consumer<MenuState>) a[0];
                                 new Handler(Looper.getMainLooper()).post(() -> to.accept(state()));
@@ -95,7 +95,7 @@ public class QuickWalkActivity extends Activity {
         new Handler(Looper.getMainLooper()).postDelayed(() -> menu.show(null), 700);
         // a remote key action handed to the menu the way the projector app's key receiver does it, with the menu
         // window left in front (an am start of this activity stops the panel activity first, which closes every
-        // window and hides what a key does to an open one): test/ui/ok_after_swap_walk.py
+        // window and hides what a key does to an open one)
         keyActions = new android.content.BroadcastReceiver() {
             @Override public void onReceive(android.content.Context c, android.content.Intent i) {
                 String act = i.getStringExtra("act"), place = i.getStringExtra("place");
@@ -225,7 +225,7 @@ public class QuickWalkActivity extends Activity {
         w.println("walk.focus " + describe(focus) + (focus instanceof Row ? " " + rowText(focus) : ""));
         Object page = cur == null ? null : call(cur, "currentPage");
         w.println("walk.page title=" + (page == null ? null : call(page, "getTitle")));
-        // the side panel as drawn: a popup left faded out under its page is no popup to the user (shortcut_3d_walk.py)
+        // the side panel as drawn: a popup left faded out under its page is no popup to the user
         View pop = (View) field(cur, "popup");
         Object held = field(cur, "held");
         w.println("walk.popup " + (pop == null ? "none" : "visible=" + (pop.getVisibility() == View.VISIBLE)

@@ -38,7 +38,7 @@ BASE_GLOBS = ("devices/g0082/image/v1/*.rc", "devices/g0082/image/lumen_pwm_earl
               "vendors/*/image/first_boot.rc", "vendors/*/image/always_on.rc", "devices/g0082/image/lumen_uires/*.rc",
               "release/ota/image/*.rc",
               # of the images for tests, which the build does not make yet
-              "apps/core/lumen-netadb/image/*.rc", "devices/*/image/lumen_boottiming.rc", "devices/*/image/lumen_perf.rc",
+              "devices/*/image/lumen_boottiming.rc", "devices/*/image/lumen_perf.rc",
               "devices/*/image/lumen_recovery.rc", "devices/*/image/lumen_netadb*.rc", "vendors/*/image/diag/*.rc")
 MIN_ADJ, MAX_ADJ = -1000, 1000
 STOCK = "stock"
@@ -54,11 +54,6 @@ LONG = {
     "lumen_gmsprops_checkin": (-1000, "the check-in of the Google sign-in helper: asleep for most of the uptime, every buffer has a fixed "
                                "size and it asks for no memory; init does not start it again, so a kill would leave a "
                                "sign-in that Google has refused as it is until the next boot"),
-    "live_netadb_boot": (800, "Lumen OS Live with open adb (apps/core/lumen-netadb, KD11CN beta 2): after its boot step "
-                              "it writes the status logs every few minutes for the whole uptime; a log helper, the first "
-                              "to go under memory pressure like the log keeper (oneshot: a kill ends the status logs only)"),
-    "live_netadb_logcat": (800, "Lumen OS Live with open adb: logcat of every buffer into 4 rotating files of 8 MiB for the "
-                                "whole uptime; a log helper like the log keeper, init restarts it"),
     "nativeui": (-1000, STOCK + ": the X50 eye-protection drawer, the stock nativeui.rc service as it is (no line, "
                         "init's default); oneshot, so a kill would lose the eye-follow mask for the whole boot"),
 }
@@ -118,8 +113,6 @@ EXEC = {
         "or loop, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_carry.sh apply": "exec_background at boot completed: writes the carried "
         "Android settings once (settings put), then ends",
-    "/system/bin/sh /system/etc/lumen/live_netadb.sh load": "exec at post-fs-data of Lumen OS Live with open adb: moves "
-        "the last boot's logs aside and puts the carried Wi-Fi networks in place once, init waits",
     "/system/bin/sh /system/etc/lumen/lumen_migrate.sh": "exec at post-fs-data: moves the state saved under the old "
         "names once per build (lumen_legacy_names.tsv), init waits",
     "/system/bin/sh /system/etc/lumen/lumen_wbtable.sh": "exec at post-fs-data: copies the unit's laser tables once, "

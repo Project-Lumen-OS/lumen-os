@@ -111,7 +111,7 @@ public final class KeyBindActivity extends Activity implements KeyScreen.Env {
         return e.getAction() == KeyEvent.ACTION_UP && used(code) || super.dispatchKeyEvent(e);
     }
 
-    /** The screen for dumpsys: the emulator key walk (apps/core/lumen-menu/test/ui/keys_walk.py) reads this line. */
+    /** The screen for dumpsys. */
     @Override
     public void dump(String prefix, FileDescriptor fd, PrintWriter w, String[] args) {
         super.dump(prefix, fd, w, args);

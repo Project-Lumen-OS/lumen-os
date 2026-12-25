@@ -66,7 +66,7 @@ def titles(rows):
 
 
 def open_buttons():
-    """From a fresh start of the walk activity to the Remote buttons screen (keys_walk.py starts here too)."""
+    """From a fresh start of the walk activity to the Remote buttons screen."""
     sh("am force-stop " + PKG)
     sh("input keyevent 3")
     time.sleep(1)

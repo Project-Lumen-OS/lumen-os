@@ -23,7 +23,6 @@
 | a text role (size + weight) | `org.lumen.ui.theme.TextStyle` |
 | annotations for token-only fields and parameters | `@ThemeColor`, `@ThemeDimen`, `@ThemeAlpha`, `@ThemeWeight`, `@ThemeMs`, `@ThemeScale` |
 | raw value scanner, ratchet check, its baseline | `tools/theme/scan.py`, `tools/theme/check_theme.py`, `tools/theme/baseline.tsv` |
-| inventory of every raw value with near-duplicate clusters | `tools/theme/inventory.py` |
 | tests | `tools/theme/test/theme_test.py`, `apps/core/lumen-ui/test/run.sh` (ThemeTest, ThemeApiTest) |
 | gates | `./gradlew guardTheme` and the suite `theme-theme` |
 
@@ -125,8 +124,7 @@ host.addStatic(card, OverlayHost.fullscreenPassive(app));
 
 ## Near-duplicates: one value, one token
 
-The inventory (`tools/theme/inventory.py`) lists clusters of values that look the same on the wall. A migration folds
-each cluster into ONE token:
+Values that look the same on the wall are a cluster. A migration folds each cluster into ONE token:
 
 - colours: alpha within 10/255 and every rgb channel within 8 of the most used value of the cluster;
 - sizes, radii, strokes, spacing, shadows, durations: within 7 % or 1 unit (whichever is larger) of the most used value;
