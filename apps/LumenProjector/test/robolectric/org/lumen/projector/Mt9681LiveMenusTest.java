@@ -216,7 +216,7 @@ public final class Mt9681LiveMenusTest implements LiveMenu.World {
     @Test public void everyRowIsAnsweredAndEveryOptionTaken() {
         MenuCheck check = menu.rows().leaves(FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT)       // Android's sound: SoundOutputTest, OutputRowsTest
                 .leaves(FeatureId.KEYSTONE_ANGLE_H, FeatureId.KEYSTONE_ANGLE_V)                   // read while their page is open
-                .leaves(FeatureId.PICTURE_BLACK_TUNING, FeatureId.SERIAL_ID_GROUP, FeatureId.SERIAL_ID_NUMBER)    // a text and a broken number have no words in the parcel of this test, which the transport checks: SerialTest, ProjectorTest
+                .leaves(FeatureId.PICTURE_BLACK_TUNING, FeatureId.SERIAL_ID_GROUP, FeatureId.SERIAL_ID_NUMBER)    // a text and a broken number have no words in the parcel of this test, which the transport checks: X50SerialPageTest, X50LightRowsTest
                 .shows(FeatureId.PICTURE_STYLE_FILTER, "custom");                                 // set in the stock, here only taken back
         if (model.menu.has(FeatureId.PICTURE_IRIS_LIGHT)) check.hides(FeatureId.PICTURE_IRIS_LIGHT);        // this unit has no tables of its laser
         if (model.menu.has(FeatureId.PICTURE_DB_SWITCH)) {                                        // by the firmware: the switch, or a page with the level and the masks
