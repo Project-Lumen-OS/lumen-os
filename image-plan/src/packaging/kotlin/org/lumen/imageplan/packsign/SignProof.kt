@@ -16,15 +16,21 @@ internal class SignKeys(val certificate: String, val payload: ByteArray)
 internal object SignProof {
     /** The files of the first signature scheme. They are in the packages of the bases, and a new signature may take them away. */
     val signature = Regex("META-INF/(MANIFEST\\.MF|[^/]+\\.(SF|RSA|DSA|EC))")
+    /** The one file that the computer with the keys adds, to the one package [HOME] and only if it came without: the key of the film database. It is not given to the computers that build. */
+    const val FILM = "assets/tmdb_key"
+    const val HOME = "LumenHome"
+    private val film = Regex("[A-Za-z0-9._-]{16,512}")
     private const val LIBRARY = ".so"
     /** Those that Android asks for, the bigger one first. */
     private val pages = listOf(16384L, 4096L)
     private const val WORD = 4L
 
-    /** [certificate] is the SHA-256 of the one that the signed package has to have. */
-    fun apk(unsigned: PaxReaderSource, signed: PaxReaderSource, certificate: String) {
+    /** [certificate] is the SHA-256 of the one that the signed package has to have. Only the package [home] may have [FILM] on top. */
+    fun apk(unsigned: PaxReaderSource, signed: PaxReaderSource, certificate: String, home: Boolean = false) {
         val (before, after) = SignZip(unsigned) to SignZip(signed)
-        entries(before, after)
+        val given = if (home && before.entries.none { it.name == FILM }) after.entries.singleOrNull { it.name == FILM } else null
+        if (given != null) signNeed(given.size <= 512 && film.matches(after.content(given).decodeToString())) { "$FILM has something else than a key" }
+        entries(before, after, given = given?.name)
         signer(after, certificate) { LayerManifest.least(after.content(after["AndroidManifest.xml"])) }
     }
 
@@ -58,10 +64,10 @@ internal object SignProof {
     /**
      * The same entries in the same order, without the files of the first scheme. With [packed] the bytes of each of them are the same as they lie in the file, with every word of both headers. The
      * container of a module is put together anew, so there only what comes out of an entry has to be the same, and the program that packs a module has an order of its own, so there [ordered] is false.
-     * [other] are the entries that somebody else asks.
+     * [other] are the entries that somebody else asks, and [given] is one that is new.
      */
-    private fun entries(before: SignZip, after: SignZip, other: Set<String> = emptySet(), packed: Boolean = true, ordered: Boolean = true) {
-        val (old, new) = listOf(before, after).map { zip -> zip.entries.filterNot { signature.matches(it.name) } }
+    private fun entries(before: SignZip, after: SignZip, other: Set<String> = emptySet(), packed: Boolean = true, ordered: Boolean = true, given: String? = null) {
+        val (old, new) = listOf(before, after).map { zip -> zip.entries.filterNot { signature.matches(it.name) || it.name == given } }
         val (oldNames, newNames) = listOf(old, new).map { all -> all.map { it.name } }
         (oldNames - newNames.toSet()).firstOrNull()?.let { throw SignRefused("the entry $it is missing") }
         (newNames - oldNames.toSet()).firstOrNull()?.let { throw SignRefused("the entry $it is one too many") }

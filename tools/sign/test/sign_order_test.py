@@ -172,6 +172,49 @@ with tempfile.TemporaryDirectory() as t:
     code, text = run(order(t + "/o4", "g0058", [("platform", certificate(play6))], rows(own, base)))
     check("the keys of the Play 6 lie in the folder of its own name", code == 0 and all("certificate SHA-256 digest: " + certificate(play6) in said(os.path.join(t, "o4-signed/objects", f)) for f in os.listdir(t + "/o4-signed/objects")), text)
 
+    # ---- the key of the film database, which Lumen Home gets here
+    def home(name, version, *more, film=None, model="g0111", file=own):
+        top = order("%s/%s" % (t, name), model, [("platform", cert[two])], [("system/app/0/a.apk", "apk", "platform", own, "-"), ("system/priv-app/LumenHome/LumenHome.apk", "apk", "platform", file, "-")], [("version", version)])
+        code, text = run(top, *more)
+        signed_files = {} if code else {line.split("\t")[0]: top + "-signed/objects/" + line.split("\t")[2] for line in read(top + "-signed/%s/signed.tsv" % model).decode().splitlines()[3:]}
+        return code, text, signed_files
+    film = write(t + "/film", b"0123456789abcdef0123456789abcdef\n")
+    os.chmod(film, 0o600)
+    code, text, _ = home("h1", "1.0.10-beta5")
+    check("no release without it", code == 1 and "g0111: Lumen Home has no key of the film database, and there is none in %s/tmdb_key" % keys in text, text)
+    code, text, got = home("h2", "0.0.0")
+    check("a checking build goes without", code == 0 and all(sign_order.FILM not in zipfile.ZipFile(f).namelist() for f in got.values()), text)
+    code, text, got = home("h3", "1.0.10-beta5", "--film-key", film)
+    a, b = [got[p] for p in sorted(got)]
+    check("Lumen Home gets it as its last entry, and no other package does", code == 0 and zipfile.ZipFile(b).namelist() == zipfile.ZipFile(own).namelist() + [sign_order.FILM] and zipfile.ZipFile(b).read(sign_order.FILM) == read(film).strip()
+          and zipfile.ZipFile(a).namelist() == zipfile.ZipFile(own).namelist(), text)
+    check("its signature holds, and a stored library stays on its page", "certificate SHA-256 digest: " + cert[two] in said(b) and lies_on(["-P", "16"], b), said(b))
+    check("nobody reads the key in the log", read(film).strip().decode() not in text, text)
+    with_key = shutil.copy(own, t + "/with-key.apk")
+    with zipfile.ZipFile(with_key, "a") as z:
+        z.writestr(zipfile.ZipInfo(sign_order.FILM, (2009, 1, 1, 0, 0, 0)), b"another-key-of-somebody")
+    code, text, got = home("h4", "1.0.10-beta5", "--film-key", film, file=with_key)
+    check("one that has a key keeps it", code == 0 and zipfile.ZipFile(got["system/priv-app/LumenHome/LumenHome.apk"]).read(sign_order.FILM) == b"another-key-of-somebody", text)
+    os.chmod(film, 0o644)
+    check("a key that others can read is refused", "must have the mode 600" in home("h5", "1.0.10-beta5", "--film-key", film)[1])
+    os.chmod(film, 0o600)
+    write(film, b"two\nlines of something\n")
+    check("a file that is no key is refused", "is no file with a key in one line" in home("h6", "1.0.10-beta5", "--film-key", film)[1])
+    for path, more, good in (("system/priv-app/LumenHome/LumenHome.apk", "film", True), ("system/app/0/a.apk", "film", False), ("system/priv-app/LumenHome/LumenHome.apk", "other", False)):
+        lies = t + "/check-%d" % good + more + path.replace("/", "-")
+        after = shutil.copy(own, t + "/after.apk")
+        with zipfile.ZipFile(after, "a") as z:
+            z.writestr(sign_order.FILM if more == "film" else "assets/other", b"x")
+        signed(after, two, "--v1-signing-enabled", "false")
+        write(lies + "/order/objects/" + sha(read(own)), read(own))
+        write(lies + "/signed/objects/" + sha(read(after)), read(after))
+        try:
+            sign_order.check_pair(lies + "/order", lies + "/signed", types.SimpleNamespace(path=path, kind="apk", sha=sha(read(own))), sha(read(after)), os.path.getsize(after), cert[two], None)
+            seen = True
+        except sign_order.Refused as e:
+            seen = str(e)
+        check("the last check about one more file (%s in %s)" % (more, path), (seen is True) == good, seen)
+
     # ---- what it does not do again
     before = {f: os.stat(os.path.join(fin, f)).st_mtime_ns for f in files(fin)}
     tables = {m: read(o + "-signed/%s/signed.tsv" % m) for m in answer}

@@ -64,7 +64,7 @@ private class SignCases(val lab: InputsLab, val files: ByteArray) {
     fun about(least: Int?) = manifest(LayerTag("manifest", listOf(LayerWord("package", 0, 3, "neutral")), LayerTag("uses-sdk", listOfNotNull(least?.let { LayerWord("minSdkVersion", 0x0101020c, 0x10, null, it) }))))
     fun items(least: Int? = 26) = listOf(SignItem("AndroidManifest.xml", about(least), stored = false), SignItem("classes.dex", code), SignItem("lib/neutral.so", library, step = 4096), SignItem("res/late.xml", "neutral ".repeat(90).toByteArray(), stored = false, late = true), SignItem("res/a.txt", "neutral\n"))
     fun small(text: String) = listOf(SignItem("AndroidManifest.xml", about(26), stored = false), SignItem("a.txt", text))
-    fun proven(before: ByteArray, after: ByteArray, key: SignKey = Keys.own) = SignProof.apk(PaxReaderArray(before), PaxReaderArray(after), key.sha256)
+    fun proven(before: ByteArray, after: ByteArray, key: SignKey = Keys.own, home: Boolean = false) = SignProof.apk(PaxReaderArray(before), PaxReaderArray(after), key.sha256, home)
 
     // Modules
     fun inner(key: SignKey, text: String = "inner\n") = SignLab.inner(small(text), key)
@@ -236,6 +236,17 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         other("the entry res/a.txt is packed in another way") { it.put("res/a.txt") { item -> SignItem(item.name, item.bytes, stored = false) } }
         other("the entry lib/neutral.so does not begin at a multiple of 4096 any more") { it.put("lib/neutral.so") { item -> SignItem(item.name, item.bytes) } }
         other("the entry classes.dex does not begin at a multiple of 4 any more") { it.put("classes.dex") { item -> SignItem(item.name, item.bytes, step = 1) } }
+        // Lumen Home gets the key of the film database where the other keys are. That one file, that one package, and only if it came without.
+        val film = SignItem(SignProof.FILM, "0123456789abcdef")
+        proven(before, after(items() + film), home = true)
+        proven(before, after(), home = true)
+        refuse("the entry ${SignProof.FILM} is one too many") { proven(before, after(items() + film)) }
+        refuse("the entry res/b.txt is one too many") { proven(before, after(items() + film + SignItem("res/b.txt", "b")), home = true) }
+        refuse("the entry res/a.txt is missing") { proven(before, after(items().dropLast(1) + film), home = true) }
+        for (other in listOf("", "too short", "0123456789 abcdef", "0123456789abcdef\n")) refuse("${SignProof.FILM} has something else than a key") { proven(before, after(items() + SignItem(SignProof.FILM, other)), home = true) }
+        val with = SignLab.sign(SignLab.zip(items() + film), Keys.platform)
+        proven(with, after(items() + film), home = true)
+        refuse("the entry ${SignProof.FILM} is another one") { proven(with, after(items() + SignItem(SignProof.FILM, "0123456789abcdeX")), home = true) }
         // The same length and the same checksum in the header, and still another content.
         refuse("the entry classes.dex has another content") { proven(before, after().also { bytes -> val at = SignZip(PaxReaderArray(bytes))["classes.dex"].data.toInt(); bytes[at + 9]++ }) }
         "sound=5"

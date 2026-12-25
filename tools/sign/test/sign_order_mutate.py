@@ -63,7 +63,14 @@ MUTANTS = {
     "old_objects_stay": ("- named:       # of an order", "- named - set(os.listdir(os.path.join(a.signed, \"objects\"))):       # of an order"),
     "others_thrown_away": ("return {signed for o in others if o.model in models for", "return {signed for o in others if o.model is None for"),
     "check_no_certificate": ("need(V2 in found and all(v == [certificate] for v in found.values()), ", "need(V2 in found, "),
-    "check_no_content": ("need(entries(before) == entries(after), ", "need(True, "),
+    "check_no_content": ("need(was == now, ", "need(True, "),
+    # the key of the film database
+    "film_key_for_all": ("    if os.path.basename(path) != HOME:\n        return False\n", ""),
+    "film_key_not_in_finished": ('self.t.sha] + film, make)', 'self.t.sha], make)'),
+    "release_without_film_key": ('need(all(o.facts["version"] == "0.0.0" for o in wants), ', "need(True, "),
+    "open_film_key": ('need(not os.stat(file).st_mode & 0o077, "%s must have the mode 600" % file)', "pass"),
+    "any_film_key": ("need(FILM_KEY.fullmatch(key), ", "need(True, "),
+    "film_key_anywhere_in_check": ("if os.path.basename(row.path) == HOME and now", "if now"),
     "check_unsigned_taken": ("need(signed != row.sha, ", "need(True, "),
     "check_mode_signs": ("    if a.check:\n        return\n", ""),
     # two file systems

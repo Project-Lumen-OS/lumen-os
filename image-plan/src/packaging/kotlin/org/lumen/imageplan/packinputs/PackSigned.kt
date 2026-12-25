@@ -148,7 +148,7 @@ internal class PackSigning(private val sources: PackSources, private val inputs:
         val inner = row.inner.mapValues { order.certificates.getValue(it.value).sha256 }
         val name = row.path.substringAfterLast('/').substringBeforeLast('.')
         when (row.kind) {
-            SignSeen.APK -> SignProof.apk(unsigned, signed, order.certificates.getValue(row.role).sha256)
+            SignSeen.APK -> SignProof.apk(unsigned, signed, order.certificates.getValue(row.role).sha256, home = name == SignProof.HOME)
             SignSeen.CAPEX -> SignProof.capex(unsigned, signed, named(name, SignModule.unpacked(SignZip(unsigned))), inner)
             else -> SignModule(unsigned).let { module -> SignProof.apex(module, SignModule(signed), named(name, module), inner) }
         }

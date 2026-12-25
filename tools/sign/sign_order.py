@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """sign_order.py: sign the files that the orders of a build name. Only on the computer that has the keys.
 
-  sign_order.py ORDER SIGNED --keys DIR [--models g0111,g0155] [--jobs N] [--apex-tools DIR] [--module-keys DIR] [--finished DIR] [--check]
+  sign_order.py ORDER SIGNED --keys DIR [--models g0111,g0155] [--jobs N] [--apex-tools DIR] [--module-keys DIR] [--finished DIR] [--film-key FILE] [--check]
 
 The build makes ORDER out of its unsigned images, and it puts the files of SIGNED into them. Nothing else goes over the line, in either
 direction. This program needs no Gradle and no checkout: tools/sign/pack_signer.sh packs it with its tools for a computer that has a JDK,
@@ -28,6 +28,9 @@ One with the role `release` gets the keys of its own name, <keys of the model>/a
 --keys itself. Every other model has one key, <keys>/<model>/platform, and changes only what has the AOSP platform certificate or no signature yet. The
 Play 6 has keys of its own for the modules that change with it.
 
+The key of the film database lies with the other keys (--film-key, else DIR/tmdb_key, one line). Lumen Home gets it here, as its last entry assets/tmdb_key, if it came
+without one. So no build computer has it. An order for a release is refused without it: Lumen Home would show no posters.
+
 The keys of all orders are held to the certificates of the orders before the first signature. A payload is rebuilt with the AOSP tools of
 --apex-tools, first as it is: the result must be the file system of the base byte for byte, so the tools are proven on each module. Then with
 the signed packages, and each node must have the owner, mode, label, capabilities and times that it had. Refused: a file that no order names, one
@@ -52,6 +55,7 @@ import sys
 import tempfile
 import time
 import zipfile
+import zlib
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -74,6 +78,8 @@ PATH = re.compile(r"[A-Za-z0-9_@+.-]+(/[A-Za-z0-9_@+.-]+)*")
 MIN_SDK = ["--min-sdk-version", "34"]
 ALGORITHM = "SHA256_RSA4096"
 V2, V3 = 0x7109871A, 0xF05368C0
+HOME, FILM = "LumenHome.apk", "assets/tmdb_key"          # the one package that gets one more file, and that file
+FILM_KEY = re.compile(rb"[A-Za-z0-9._-]{16,512}")
 V1_FILE = re.compile(r"META-INF/([^/]+\.(SF|RSA|DSA|EC)|MANIFEST\.MF)")
 AOSP_TOOLS = ("apexer", "mke2fs", "e2fsdroid", "resize2fs", "sefcontext_compile", "debugfs_static")
 RESERVED_INODES = 10
@@ -219,6 +225,45 @@ def entries(data):
         return [(i.filename, i.compress_type, i.CRC, i.file_size, i.compress_size, i.date_time, i.external_attr) for i in z.infolist() if not V1_FILE.fullmatch(i.filename)]
 
 
+def lacks_film_key(path, file):
+    """whether this is Lumen Home without the key of the film database"""
+    if os.path.basename(path) != HOME:
+        return False
+    with zipfile.ZipFile(file) as z:
+        return FILM not in z.namelist()
+
+
+def film_key(file, chosen, folder):
+    """The key for the packages that lack one, None if no order has such a one or a checking build does without it"""
+    wants = [o for o in chosen for r in o.rows if r.kind == "apk" and lacks_film_key(r.path, os.path.join(folder, "objects", r.sha))]
+    if not os.path.isfile(file):
+        need(all(o.facts["version"] == "0.0.0" for o in wants), "%s: Lumen Home has no key of the film database, and there is none in %s" % (", ".join(o.model for o in wants), file))
+        return None
+    need(not os.stat(file).st_mode & 0o077, "%s must have the mode 600" % file)
+    key = read(file).strip()
+    need(FILM_KEY.fullmatch(key), "%s is no file with a key in one line" % file)
+    return key if wants else None
+
+
+def with_film_key(file, key, to):
+    """The package file with one entry more behind all others. No byte in front of the directory changes, and none of its rows"""
+    data = read(file)
+    end = data.rfind(b"PK\5\6")
+    count, length, directory = struct.unpack_from("<HII", data, end + 10)
+    need(directory + length == end and not signing_block(data), "%s is no plain package without a signature" % file)
+    packer = zlib.compressobj(9, zlib.DEFLATED, -15)
+    body, name = packer.compress(key) + packer.flush(), FILM.encode()
+    # version 2.0, deflated, 1 January 2009 as in every package of the build
+    fact = struct.pack("<HHHHHIIIHH", 20, 0, 8, 0, (2009 - 1980) << 9 | 1 << 5 | 1, zlib.crc32(key), len(body), len(key), len(name), 0)
+    entry = b"PK\3\4" + fact + name + body
+    row = b"PK\1\2" + struct.pack("<H", 20) + fact + struct.pack("<HHHII", 0, 0, 0, 0, directory) + name
+    with open(to, "wb") as f:
+        f.write(data[:directory] + entry + data[directory:end] + row)
+        f.write(struct.pack("<4sHHHHIIH", b"PK\5\6", 0, 0, count + 1, count + 1, length + len(row), directory + len(entry), 0))
+    need(entries(read(to))[:-1] == entries(data) and zipfile.ZipFile(to).read(FILM) == key, "%s was not rebuilt as it was" % file)
+    return to
+
+
 class ModuleKey(Key):
     """The two keys of a module: the container has the certificate, the payload the key <name>.pem with its public half <name>.avbpubkey."""
 
@@ -336,8 +381,8 @@ class Finished:
 
 
 class Signer:
-    def __init__(self, tools, finished, work):
-        self.t, self.finished, self.work, self.made, self.proven = tools, finished, work, [], set()
+    def __init__(self, tools, finished, work, film=None):
+        self.t, self.finished, self.work, self.made, self.proven, self.film = tools, finished, work, [], set(), film
 
     def once(self, what, make):
         """The finished file for what (all that decides its bytes), make(folder) signs it if there is none."""
@@ -371,7 +416,11 @@ class Signer:
         return self.t.aosp.get(digest) or (self.t.aosp_inside if inside and OF_AOSP.search(name) else None)
 
     def package(self, file, sha, what, key, role, inside=False):
-        return self.once(["apk", sha, key.sha, self.t.sha], lambda w: self.sign_package(file, sha, what, key, role, inside, os.path.join(w, "a.apk")))
+        film = [sha256(self.film)] if self.film and lacks_film_key(what, file) else []
+
+        def make(w):
+            return self.sign_package(with_film_key(file, self.film, os.path.join(w, "film.apk")) if film else file, sha, what, key, role, inside, os.path.join(w, "a.apk"))
+        return self.once(["apk", sha, key.sha, self.t.sha] + film, make)
 
     def sign_package(self, file, sha, what, key, role, inside, to):
         """The schemes of a package stay as they are, one without a signature gets v2 and v3. The bytes in front of the signature stay too, but if a stored
@@ -581,7 +630,10 @@ def check_pair(order_folder, signed_folder, row, signed, size, certificate, key)
     found = certificates(after)
     need(V2 in found and all(v == [certificate] for v in found.values()), "%s has the certificates %s, not %s" % (row.path, sorted(set(sum(found.values(), []))), certificate))
     if row.kind == "apk":
-        need(entries(before) == entries(after), row.path + " has other files than the unsigned one")
+        was, now = entries(before), entries(after)
+        if os.path.basename(row.path) == HOME and now and now[-1][0] == FILM and FILM not in [e[0] for e in was]:
+            now.pop()
+        need(was == now, row.path + " has other files than the unsigned one")
         return
     a, b = apexlib.read_apex(before), apexlib.read_apex(after)
     need(b["kind"] == row.kind and all(v == [certificate] for v in certificates(b["apex"]).values()), row.path + " holds a module with another certificate")
@@ -618,11 +670,12 @@ def sign_all(a, chosen, others, pool, work):
     tools = Tools(a, chosen)
     keys = dict(zip(chosen, all_of(pool, [(Keys, tools, o, a, work) for o in chosen])))
     all_of(pool, [(object_is, a.order, sha, size) for sha, size in sorted({(r.sha, r.size) for o in chosen for r in o.rows})])
-    log("the keys are those of the orders, and the %d files are those that they name" % len({r.sha for o in chosen for r in o.rows}))
+    film = film_key(a.film_key or os.path.join(a.keys, "tmdb_key"), chosen, a.order)
+    log("the keys are those of the orders, and the %d files are those that they name%s" % (len({r.sha for o in chosen for r in o.rows}), ". Lumen Home gets the key of the film database" if film else ""))
     if a.check:
         return
     named = there_already(a.signed, chosen, others)
-    signer = Signer(tools, Finished(a.finished), work)
+    signer = Signer(tools, Finished(a.finished), work, film)
 
     def one(o, r):
         file = os.path.join(a.order, "objects", r.sha)
@@ -656,6 +709,7 @@ def main(argv):
         folder = os.path.join(ROOT, folder)
         ap.add_argument(name, default=folder if os.path.isdir(folder) else None)
     ap.add_argument("--finished", default=os.path.expanduser("~/.cache/lumen/sign-order"))
+    ap.add_argument("--film-key")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
     a.keys = os.path.abspath(os.path.expanduser(a.keys))
