@@ -5,7 +5,7 @@ extends = 'vendors/xgimi/platforms/mt9681'
 [facts]   # given by more than one kind of this folder
 # the RS30 models install for good and take updates (2026-12-16): the installer and the updater; the MIRA and AURA
 # line (vendors/xgimi/lines/mira) gives its own list without them
-apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
 
 [device]
 # Lumen OS device registry, family file: the two RS30 models on the RS30 recipe (image-plan/layer/recipes/rs30.tsv: RS30

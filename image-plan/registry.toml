@@ -33,8 +33,8 @@ projector = 'hb'
 
 [layer_mira]
 parent = 'layer_rs30'
-buildApps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
-deviceApps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+buildApps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
+deviceApps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
 stock = 'v1.3.1 v1.4.3'
 line = 'mira'
 
@@ -68,8 +68,8 @@ stock = 'v1.6.52'
 parent = 'layer_mt9681'
 abi = 'arm32'
 engine = 'none'
-buildApps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
-deviceApps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+buildApps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
+deviceApps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
 line = 'rs30'
 
 [layer_rs30_flagship]
@@ -332,8 +332,8 @@ beta = 'REVIEW_ONLY'
 [model_g0153]
 parent = 'layer_rs30_flagship'
 flow = 'live'
-buildApps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
-deviceApps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+buildApps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
+deviceApps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
 stock = 'v6.9.26'
 brand = 'dangbei'
 members = 'g0153'

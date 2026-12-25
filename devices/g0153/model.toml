@@ -8,7 +8,7 @@ codename = 'g0153'
 name = 'Dangbei S9 Ultra Max'
 slug = 'dangbeis9ultramax'
 # the RS30 line's apps without the installer and the updater
-apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
 
 [device]
 # Lumen OS device registry: Dangbei S9 Ultra Max (G0153, Lumen codename g0153; devices/g0153/README.md). Data only,

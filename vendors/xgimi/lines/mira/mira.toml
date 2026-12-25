@@ -5,7 +5,7 @@ extends = 'vendors/xgimi/lines/rs30'
 [device]
 # Lumen OS Live only (the install for good is open on the RS models only, since 2026-12-16): the RS30 line's
 # apps without the installer and the updater
-apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
 # Lumen OS device registry, line file: MIRA line (MIRA 4K G0109, MIRA 4K Pro G0110, AURA 3 Max G0104) (vendors/xgimi/lines/mira/README.md). Data only, read by
 # tools/devices/devices.py through tools/devices/layered.py (devices/README.md). One XGIMI build serves every model of
 # the line (the model chosen at boot from ro.boot.xgimi.modelname): the models here differ only in their own files.
@@ -21,6 +21,6 @@ installer_id = '{codename}'
 
 [build]
 # What the tools that sign and release an image read (tools/devices/devices.py). What is in an image is said by image-plan.
-apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+apps = 'LumenEyeGuard LumenPowerOverlay LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
 remote_dir = '{codename}-out'
 'var.TAGP' = '{codename}'
