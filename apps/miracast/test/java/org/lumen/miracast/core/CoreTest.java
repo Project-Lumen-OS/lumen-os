@@ -758,10 +758,7 @@ public final class CoreTest {
         Thread idrAsker = new Thread(() -> {
             long end = System.currentTimeMillis() + 60_000;
             while (System.currentTimeMillis() < end) {
-                if (units.v.size() >= 2) {
-                    conn.requestIdr();
-                    return;
-                }
+                if (units.v.size() >= 2 && conn.requestIdr()) return;      // refused while the answer to PLAY, on another socket, is not read yet
                 try {
                     Thread.sleep(10);
                 } catch (InterruptedException e) {
