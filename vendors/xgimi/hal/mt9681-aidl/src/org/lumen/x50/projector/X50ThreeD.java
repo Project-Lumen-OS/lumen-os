@@ -10,7 +10,7 @@ import java.util.concurrent.Executor;
 
 /**
  * The stock 3D of the X50 family (picture.3d of the shared menu: the 3D tile, its popup and the last Picture row) over
- * {@link ThreeDHal}, run by {@link StereoRun}. Plain Java, host-tested by Mt9681FeaturesTest.
+ * {@link ThreeDHal}, run by {@link StereoRun}. Plain Java, host-tested by X50StereoTest.
  *
  * Stock path (newsettings PictureRepository$setImage3D$1, the same bytecode in the X50 1.2.64, TITAN 1.2.99 and RS30
  * 1.1.42 builds; calls and evidence in devices/g0111/research/allowed_lumenprojector.tsv):

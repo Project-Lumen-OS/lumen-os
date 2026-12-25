@@ -104,7 +104,7 @@ final class PictureHolds {
         return s;
     }
 
-    /** GmTvManager 78 getHdrType: SDR 0, HDR10 1 (ProPictureSequences.HDR_SDR / HDR_HDR10, pinned by TitanUxTest). */
+    /** GmTvManager 78 getHdrType: SDR 0, HDR10 1 (ProPictureSequences.HDR_SDR / HDR_HDR10, pinned by X50HeldPictureTest). */
     static final int SDR = 0, HDR10 = 1;
 
     /** A picture the option holds in: SDR or HDR10 (GmTvManager 78). */
