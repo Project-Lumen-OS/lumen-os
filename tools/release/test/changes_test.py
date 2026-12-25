@@ -53,6 +53,13 @@ with tempfile.TemporaryDirectory() as d:
     check(rc == 0 and "- A note\n  continued\n- B note\n- old one\n- old two\n" in text and text.startswith("# Next\n\n## Next beta\n"),
           "fold: the notes newest first at the top of the first list (%r)" % text[:160])
     check(sorted(os.listdir(os.path.join(d, "changes"))) == ["README.md"], "fold: the folded notes are deleted")
+    # the list as it stands today, without a heading of its own
+    open(os.path.join(d, "CHANGELOG-next.md"), "w").write("# Next\n\nEvery line ...\n- old one\n")
+    open(os.path.join(d, "changes", "d-1.md"), "w").write("- D note\n")
+    git(d, "add", "-A"); git(d, "commit", "-q", "-m", "d")
+    rc, out = run(d, "fold")
+    check(rc == 0 and open(os.path.join(d, "CHANGELOG-next.md")).read() == "# Next\n\nEvery line ...\n- D note\n- old one\n",
+          "fold: a list without a heading takes the notes at its top")
     open(os.path.join(d, "changes", "c-1.md"), "w").write("This is no list\n")
     rc, out = run(d, "check")
     check(rc == 1 and "not a list item: This is no list" in out, "check: a note that is no list is red")

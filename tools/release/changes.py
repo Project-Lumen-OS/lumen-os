@@ -46,8 +46,8 @@ def bad_lines(text):
 def fold(root):
     path = os.path.join(root, NEXT)
     lines = open(path, encoding="utf-8").read().split("\n")
-    # the top of the first list: the first '- ' line after the first '## ' heading
-    i = next(k for k, l in enumerate(lines) if l.startswith("## "))
+    # the top of the first list: the first '- ' line, behind the first '## ' heading if there is one
+    i = next((k for k, l in enumerate(lines) if l.startswith("## ")), 0)
     while i < len(lines) and not lines[i].startswith("- "):
         i += 1
     add = []
