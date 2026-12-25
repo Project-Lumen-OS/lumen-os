@@ -30,6 +30,7 @@ The computer with the keys is never connected to a build. It opens the connectio
 (sign_job.py). Nobody waits for it: whoever asks looks whether the answer is there, and goes on later. The name of a folder has the first 16 signs
 of the SHA-256 of its job.tsv. So the same question has the same folder whoever asks it again, and a file that has changed is another question.
 Nothing here believes the folder: each file is compared with its digest, and whoever asked holds the answer to the public certificates.
+A question that is older than 30 days is taken away when a new one comes, answered or not. Whoever still needs it asks again.
 """
 import hashlib
 import os
@@ -37,6 +38,7 @@ import re
 import shutil
 import sys
 import tempfile
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from key_files import Refused, need  # noqa: E402
@@ -47,6 +49,8 @@ WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,40}")
 SHA = re.compile(r"[0-9a-f]{64}")
 PATH = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")
 MAX_TABLE = 4 << 20
+NAME = re.compile(r"(%s)-[A-Za-z0-9.-]+-[0-9a-f]{16}" % "|".join(KINDS))
+KEEP = 30 * 86400     # seconds
 
 
 def look(file):
@@ -129,12 +133,21 @@ class Job:
         return job
 
 
+def tidy(place):
+    """takes away what nobody came back for"""
+    for n in os.listdir(place):
+        job = os.path.join(place, n, JOB)
+        if NAME.fullmatch(n) and os.path.isfile(job) and os.path.getmtime(job) < time.time() - KEEP:
+            shutil.rmtree(os.path.join(place, n), ignore_errors=True)
+
+
 def ask(place, kind, model, version, certificate, source, names):
     """Lays the files names of source down as a question -> (the job, its folder). One that is there already stays as it is"""
     need(os.path.isdir(place), "there is no folder %s for the questions to the signing computer" % place)
     job = Job(kind, model, version, certificate, {n: look(os.path.join(source, n)) for n in names})
     folder = os.path.join(place, job.name)
     if not os.path.isdir(folder):
+        tidy(place)
         draft = tempfile.mkdtemp(prefix=".ask-", dir=place)
         try:
             for n in job.files:

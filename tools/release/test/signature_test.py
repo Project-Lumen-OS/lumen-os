@@ -103,6 +103,16 @@ class Signatures(unittest.TestCase):
         write(self.kit + "/SHA256SUMS", "another kit\n")     # another question
         self.assertNotEqual(self.waits(*asked), folder)
 
+    def test_old_questions_go(self):
+        old, new = [self.ask("sums", self.one, {"SHA256SUMS": n}) for n in ("old", "new")]
+        kept = write(self.place + "/notes/job.tsv", "of somebody else")
+        for path in (old + "/job.tsv", kept):
+            os.utime(path, (1, 1))
+        self.assertEqual(self.ask("sums", self.one, {"SHA256SUMS": "new"}), new)     # nothing new, nothing goes
+        self.assertTrue(os.path.isdir(old))
+        self.ask("sums", self.one, {"SHA256SUMS": "newest"})
+        self.assertEqual((os.path.isdir(old), os.path.isdir(new), os.path.isfile(kept)), (False, True, True))
+
     def test_digests_and_a_key_that_lies_elsewhere(self):
         for n in ("payload.hash", "metadata.hash"):
             write(self.t + "/out/" + n, hashlib.sha256(n.encode()).digest())
