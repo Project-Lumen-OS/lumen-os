@@ -8,6 +8,7 @@
 //                    picture: the picture modes of every model against its finished menu; panel: the menu rules of the three
 //                    gmpf families (HidlMenuRules, HbMenuGates, Play6MenuGates)
 //   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn
+//                    LevelLoanTest: the light level that a page of the Play 6 borrows
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
 //                    PanelReceiverTest: where a menu request leads on the MT9681 family; SerialPortTest: what a command of its
 //                    serial port writes; X50KeySleepTest: how it sleeps; X50MenuPagesTest: its own page
@@ -63,6 +64,7 @@ val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.r
 lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory } + core.resolve("src")
     + host.resolve("src") + listOf("mt9681-aidl", "gmpf", "hidl-gmpf").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") },
     "org/lumen/projector/video/VideoCards.java", "org/lumen/projector/video/VideoFormat.java",
+    "org/lumen/projector/power/LevelLoan.java",
     "org/lumen/projector/panel/PlacementRows.java", "org/lumen/projector/geometry/OwedStore.java", "org/lumen/x50/projector/PanelReceiver.java", "org/lumen/x50/projector/X50Serial.java",
     "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/X50KeySleep.java")
 val res = (modules + core + host).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()

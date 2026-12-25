@@ -22,6 +22,7 @@ import org.json.JSONObject;
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
 import org.lumen.projector.power.LampLevel;
+import org.lumen.projector.power.LevelLoan;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.ui.theme.Theme;
@@ -69,8 +70,7 @@ public final class AmbientLight extends Panel {
     private static final String PREFS = "p6_ambient";
     /** Projector brightness while the light shows, 1..10; 0 = leave it. */
     private static final String K_LEVEL = "level";
-    /** Marker: {saved level * 100 + our level}; 176(saved) owed while 177 still reads our level. */
-    private static final String K_RESTORE = "restore";
+    private static final LevelLoan LOAN = new LevelLoan(TAG);
     private static final long RECOVER_DELAY_MS = 7_000;
 
     private static final long BREATH_IN_MS = 2_500, BREATH_HOLD_MS = 4_000, BREATH_OUT_MS = 2_500;
@@ -221,8 +221,10 @@ public final class AmbientLight extends Panel {
     public static void install(Context ctx) {
         final Context app = ctx.getApplicationContext();
         Hal.addConnectedListener(() -> {
-            if (prefs(app).getInt(K_RESTORE, 0) == 0) return;
-            Hal.runDelayed((g, g2) -> { if (sOpen == null && !sHeldBySpeaker) restore(app, Hal.lampLevel(g), "connect"); }, RECOVER_DELAY_MS);
+            if (!LevelLoan.owed(prefs(app))) return;
+            Hal.runDelayed((g, g2) -> {
+                if (sOpen == null && !sHeldBySpeaker) LOAN.giveBack(prefs(app), Hal.lampLevel(g), "connect");
+            }, RECOVER_DELAY_MS);
         });
     }
 
@@ -240,45 +242,15 @@ public final class AmbientLight extends Panel {
         if (on) {
             final int want = level(app);
             if (want > 0) Hal.run((g, g2) -> dim(app, Hal.lampLevel(g), want));
-        } else if (sOpen == null && prefs(app).getInt(K_RESTORE, 0) != 0) {
-            Hal.run((g, g2) -> restore(app, Hal.lampLevel(g), "speaker light off"));
+        } else if (sOpen == null && LevelLoan.owed(prefs(app))) {
+            Hal.run((g, g2) -> LOAN.giveBack(prefs(app), Hal.lampLevel(g), "speaker light off"));
         }
     }
 
-    /** p6-hal: 177, then 176(want) only when want is lower; marker first. */
+    /** p6-hal: the light down to {@code want}, and back at once when the light was closed before this ran. */
     private static void dim(Context app, LampLevel g, int want) {
-        try {
-            int cur = g.get();                                  // 177
-            if (cur < 1 || cur > 10 || want >= cur) {
-                Log.i(TAG, "brightness: 177 reads " + cur + ", wanted " + want + ": left as it is");
-                return;
-            }
-            prefs(app).edit().putInt(K_RESTORE, cur * 100 + want).commit();
-            g.set(want);                                        // 176
-            Log.i(TAG, "brightness: 176(" + want + ") (was " + cur + "), 177 now " + g.get());
-            if (sOpen == null && !sHeldBySpeaker) restore(app, g, "closed meanwhile");   // closed before this ran
-        } catch (Throwable t) {
-            Log.w(TAG, "brightness: " + t);
-        }
-    }
-
-    /** p6-hal: 176(saved) when 177 still reads our level; the marker is cleared either way once read. */
-    private static void restore(Context app, LampLevel g, String who) {
-        int m = prefs(app).getInt(K_RESTORE, 0);
-        if (m == 0) return;
-        int saved = m / 100, ours = m % 100;
-        try {
-            int cur = g.get();                                  // 177
-            if (cur == ours && saved >= 1 && saved <= 10) {
-                g.set(saved);                                   // 176
-                Log.i(TAG, who + ": brightness back to " + saved + " (177 now " + g.get() + ")");
-            } else {
-                Log.i(TAG, who + ": 177 reads " + cur + ", not our " + ours + ": left as it is");
-            }
-            prefs(app).edit().putInt(K_RESTORE, 0).commit();
-        } catch (Throwable t) {
-            Log.w(TAG, who + ": brightness restore: " + t + " (marker kept)");
-        }
+        LOAN.dim(prefs(app), g, want);
+        if (sOpen == null && !sHeldBySpeaker) LOAN.giveBack(prefs(app), g, "closed meanwhile");
     }
 
     // ================================================================== window
@@ -342,7 +314,7 @@ public final class AmbientLight extends Panel {
         if (lampOff && !org.lumen.projector.power.LampStandby.isActive()) {
             org.lumen.projector.power.Lamp.on("ambient end", on -> Log.i(TAG, "lamp on -> 196 reads " + on));
         }
-        if (prefs(app).getInt(K_RESTORE, 0) != 0 && !Hal.run((g, g2) -> restore(app, Hal.lampLevel(g), "off"))) {
+        if (LevelLoan.owed(prefs(app)) && !Hal.run((g, g2) -> LOAN.giveBack(prefs(app), Hal.lampLevel(g), "off"))) {
             Log.w(TAG, "brightness restore not queued: left to the connect hook");
         }
     }

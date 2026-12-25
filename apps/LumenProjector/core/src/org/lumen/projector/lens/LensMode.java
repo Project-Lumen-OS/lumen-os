@@ -35,6 +35,7 @@ import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.power.LampLevel;
 import org.lumen.projector.power.LampStandby;
+import org.lumen.projector.power.LevelLoan;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
@@ -87,8 +88,7 @@ public final class LensMode extends Panel {
     private static final String PREFS = "p6_lens";
     /** Last item per lens (+ lens id), as stock DevicesUtils.setClickedMirror. */
     private static final String K_ITEM = "item_";
-    /** Marker {saved level * 100 + our level}: 176(saved) owed while 177 still reads our level. */
-    private static final String K_RESTORE = "restore";
+    private static final LevelLoan LOAN = new LevelLoan(TAG);
     static final long STILL_MAX_MS = 1_500;
     static final long CROSSFADE_MS = 1_500;
     private static final long DIP_MS = Motion.MS350, REVEAL_MS = Motion.MS800, SHOW_MS = Motion.MS600,
@@ -96,15 +96,12 @@ public final class LensMode extends Panel {
     private static final long AUDIO_FADE_MS = 900;
     private static final long CAPTION_MS = 5_000, LEVEL_MS = 2_000;
     private static final long RECOVER_DELAY_MS = 7_000;
-    private static final int LEVEL_MIN = 1, LEVEL_MAX = 10;
 
     private static volatile LensMode sActive;
     /** Content is being read for an open (main thread). */
     private static boolean sOpening;
     private static SafeHandler sWorker;
     private static final CopyOnWriteArrayList<Runnable> REMOVED = new CopyOnWriteArrayList<>();
-    // brightness keys, p6-hal only (one session at a time; reset at every start)
-    private static int sSavedLevel = -1, sLevel = -1;
 
     private final Context app;
     private final int lens;
@@ -164,8 +161,8 @@ public final class LensMode extends Panel {
     static void install(Context ctx) {
         final Context app = ctx.getApplicationContext();
         Hal.addConnectedListener(() -> {
-            if (prefs(app).getInt(K_RESTORE, 0) == 0) return;
-            Hal.runDelayed((g, g2) -> { if (sActive == null) restoreLevel(app, Hal.lampLevel(g), "connect"); }, RECOVER_DELAY_MS);
+            if (!LevelLoan.owed(prefs(app))) return;
+            Hal.runDelayed((g, g2) -> { if (sActive == null) LOAN.giveBack(prefs(app), Hal.lampLevel(g), "connect"); }, RECOVER_DELAY_MS);
         });
     }
 
@@ -244,52 +241,14 @@ public final class LensMode extends Panel {
     }
 
     // ================================================================== brightness (p6-hal)
-    /** p6-hal: one UP / DOWN step from the level read at the first press; 177 read back for the display. */
+    /** p6-hal: one UP / DOWN step, shown as the projector took it. */
     private static void stepLevel(Context app, LampLevel g, int delta) throws android.os.RemoteException {
-        if (sLevel < LEVEL_MIN) {
-            int cur = g.get();                                   // 177
-            if (cur < LEVEL_MIN || cur > LEVEL_MAX) {
-                Log.w(TAG, "brightness: 177 reads " + cur + ": keys ignored");
-                return;
-            }
-            sSavedLevel = cur;
-            sLevel = cur;
-        }
-        int next = Math.max(LEVEL_MIN, Math.min(LEVEL_MAX, sLevel + delta));
-        if (next != sLevel) {
-            prefs(app).edit().putInt(K_RESTORE, sSavedLevel * 100 + next).commit();
-            g.set(next);                                         // 176
-            int now = g.get();                                   // 177 (the vendor may cap it on battery)
-            Log.i(TAG, "brightness: 176(" + next + "), 177 now " + now + " (before the lens mode " + sSavedLevel + ")");
-            sLevel = now >= LEVEL_MIN && now <= LEVEL_MAX ? now : next;
-            if (sLevel != next) prefs(app).edit().putInt(K_RESTORE, sSavedLevel * 100 + sLevel).commit();
-        }
-        final int shown = sLevel;
+        final int shown = LOAN.step(prefs(app), g, delta);
+        if (shown == 0) return;
         Ui.main().post(() -> {
             LensMode p = sActive;
             if (p != null) p.showLevel(shown);
         });
-    }
-
-    /** p6-hal: 176(saved) when 177 still reads our level; the marker is cleared once read. */
-    private static void restoreLevel(Context app, LampLevel g, String who) {
-        sSavedLevel = -1;
-        sLevel = -1;
-        int m = prefs(app).getInt(K_RESTORE, 0);
-        if (m == 0) return;
-        int saved = m / 100, ours = m % 100;
-        try {
-            int cur = g.get();                                   // 177
-            if (cur == ours && saved >= LEVEL_MIN && saved <= LEVEL_MAX && saved != ours) {
-                g.set(saved);                                    // 176
-                Log.i(TAG, who + ": brightness back to " + saved + " (177 now " + g.get() + ")");
-            } else {
-                Log.i(TAG, who + ": 177 reads " + cur + ", ours " + ours + ", before " + saved + ": left as it is");
-            }
-            prefs(app).edit().putInt(K_RESTORE, 0).commit();
-        } catch (Throwable t) {
-            Log.w(TAG, who + ": brightness restore: " + t + " (marker kept)");
-        }
     }
 
     // ================================================================== window
@@ -411,8 +370,7 @@ public final class LensMode extends Panel {
     /** Main thread, once the window is added: keystone, audio focus, the brightness session. */
     private void begin() {
         Hal.run((g, g2) -> {
-            sSavedLevel = -1;
-            sLevel = -1;
+            LOAN.begin();
             Log.i(TAG, "keystone reset (full frame, as stock): 207(0), 130 -> " + Hal.keystoneReset(g));
         });
         try {
@@ -462,7 +420,7 @@ public final class LensMode extends Panel {
         } catch (Throwable t) {
             Log.w(TAG, "abandon focus: " + t);
         }
-        if (!Hal.run((g, g2) -> restoreLevel(app, Hal.lampLevel(g), "off"))) Log.w(TAG, "brightness restore not queued: left to the connect hook");
+        if (!Hal.run((g, g2) -> LOAN.giveBack(prefs(app), Hal.lampLevel(g), "off"))) Log.w(TAG, "brightness restore not queued: left to the connect hook");
         boolean interactive = true;
         try { interactive = app.getSystemService(PowerManager.class).isInteractive(); } catch (Throwable ignored) { }
         boolean standby = LampStandby.isActive();

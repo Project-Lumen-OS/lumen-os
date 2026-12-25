@@ -41,10 +41,10 @@ hdmi-core-caps      src/org/lumen/projector/cec/HdmiCoreCaps.java
 device-state        src/org/lumen/projector/device/
 # the Play 6 CEC wake: the framework's Turn on with an HDMI device ends the lamp-only standby (no STR, no PM51)
 cec-framework-wake  src/org/lumen/projector/cec/CecFrameworkWake.java
-# the Play 6 ambient light and magnetic lens mode pages, and the light level they dim (the family's Hal.lampLevel)
+# the Play 6 ambient light and magnetic lens mode pages, and the light level they borrow (the family's Hal.lampLevel)
 ambient-light       src/org/lumen/projector/ambient/
 lens-mode           src/org/lumen/projector/lens/LensMode.java
-lamp-level          src/org/lumen/projector/power/LampLevel.java
+lamp-level          src/org/lumen/projector/power/LampLevel.java src/org/lumen/projector/power/LevelLoan.java
 # the Play 6 start of its persistent process (the start gate and the modules of its stock), the owner of its shared
 # menu and the plain-Java rules of its menu adapter
 play6-start         src/org/lumen/projector/Play6App.java src/org/lumen/projector/Device.java
