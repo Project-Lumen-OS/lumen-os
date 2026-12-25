@@ -1,21 +1,31 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
-import org.lumen.hdmiports.GameDevice;
+import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.Arrays;
 import java.util.List;
 
-/** Host tests of the Lumen game menu logic (GmModel). sh test/run.sh */
-public final class GmModelTest {
-    private static int pass, fail;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.lumen.hdmiports.GameDevice;
 
+/** The rules of the game menu: its items and what a model has of them, what refuses what, the presets, the focus, the pictures and the timers. */
+final class GmModelTest {
     private static void ok(boolean c, String what) {
-        if (c) pass++; else { fail++; System.out.println("FAIL " + what); }
+        assertWithMessage(what).that(c).isTrue();
     }
 
-    private static void eq(Object a, Object b, String what) {
-        ok(a == null ? b == null : a.equals(b), what + " (got " + a + ", want " + b + ")");
+    private static void eq(Object got, Object want, String what) {
+        assertWithMessage(what).that(got).isEqualTo(want);
+    }
+
+    /** What the profile of a model sets, as it is where a profile says nothing. */
+    @BeforeEach void aProfileThatSaysNothing() {
+        GmModel.setSounds(3);
+        GmModel.setWideWire(null);
+        GmModel.setCsOptions(null);
+        GmModel.setVrrTopSpeed(false);
     }
 
     private static String arr(int[] a) { return Arrays.toString(a); }
@@ -34,29 +44,12 @@ public final class GmModelTest {
         return s;
     }
 
-    public static void main(String[] a) {
-        items();
-        caps();
-        rawValues();
-        rules();
-        presets();
-        focus();
-        aim();
-        shift();
-        theme();
-        menuTheme();
-        frames();
-        timers();
-        System.out.println("GmModelTest: " + pass + " passed, " + fail + " failed");
-        if (fail > 0) System.exit(1);
-    }
-
     /**
      * Stock screen shift (xhplayer SCREEN_OFFSET / ScreenOffsetDialog): shown only with the aspect item, refused on
      * picking unless the aspect is 21:9 / 32:9, the band in UI lines from the panel area (vOffset = 1080f / disp_height),
      * 3 lines per key kept on screen, the panel line sent = (int) (top / vOffset).
      */
-    static void shift() {
+    @Test void theShiftOfThePicture() {
         GmModel.setWideWire(java.util.Arrays.asList(5, 6));
         GmModel.Caps c = new GmModel.Caps();
         c.allow(java.util.Arrays.asList(GmModel.AR, GmModel.SO));
@@ -90,7 +83,7 @@ public final class GmModelTest {
         eq(GmModel.shiftWire(101, 2000), 187, "so: panel line truncated as stock (101 / 0.54)");
     }
 
-    static void items() {
+    @Test void theItems() {
         eq(GmModel.ORDER.length, 15, "15 tiles (v3: colour space and HDR of the HB bar; X50 stock FreeSync, screen shift, theme)");
         eq(String.join(",", GmModel.ORDER), "lat,vrr,hfr,fs,pic,cs,dark,sr,ar,so,hdr,snd,aim,fps,theme", "dock order of the prototype, FreeSync in Speed, screen shift after the aspect, the theme last as stock");
         eq(GmModel.GROUPS.length, 5, "5 groups (the theme in its own Menu group)");
@@ -136,7 +129,7 @@ public final class GmModelTest {
         eq(GmModel.options(GmModel.PIC).toString(), "[0, 1, 2, 3, 4]", "game pictures 0..4");
     }
 
-    static void caps() {
+    @Test void whatAModelHas() {
         GmModel.Caps c = new GmModel.Caps();
         for (String k : GmModel.GATED) ok(!c.visible(k), "gated hidden before any read: " + k);
         for (String k : GmModel.PROVEN) ok(c.visible(k), "proven always visible: " + k);
@@ -177,7 +170,7 @@ public final class GmModelTest {
         eq(sb.toString().trim(), "0|lat|hfr 1|sr|ar|so 3|aim|fps 4|theme", "empty Sound group left out");
     }
 
-    static void rawValues() {
+    @Test void theValuesOfTheVendor() {
         eq(GmModel.plain(GmModel.VRR, -1), 0, "300 -1 = off");
         eq(GmModel.plain(GmModel.VRR, 1), 1, "300 1 = on");
         eq(GmModel.plain(GmModel.VRR, 2), GmModel.BAD, "300 2 bad");
@@ -228,7 +221,7 @@ public final class GmModelTest {
         eq(GmModel.hfrOf(-1), GmModel.BAD, "647 -1 bad");
     }
 
-    static void rules() {
+    @Test void whatRefusesWhat() {
         GmModel.State s = state(0, 0, 1, 0, 0, 0, 0, 0);
         eq(GmModel.refuse(GmModel.VRR, 1, s), GmModel.OK, "VRR on with Auto");
         s.set(GmModel.AR, 2);
@@ -337,7 +330,7 @@ public final class GmModelTest {
 
     static String plan(int p, GmModel.State s, GmModel.Caps c) { return GmModel.plan(p, s, c).toString(); }
 
-    static void presets() {
+    @Test void thePresets() {
         GmModel.Caps c = allCaps();
         GmModel.State s = state(0, 0, 0, 0, 0, 0, 0, 0);
         eq(plan(GmModel.P_COMPETE, s, c), "[speed=2, vrr=1, pic=1, dark=1, snd=1]", "competitive from all off");
@@ -381,7 +374,7 @@ public final class GmModelTest {
         eq(GmModel.preset(GmModel.P_STORY).toString(), "{lat=0, vrr=0, hfr=0, pic=2, dark=0, sr=1, snd=2}", "story values");
     }
 
-    static void focus() {
+    @Test void theFocus() {
         int D = GmModel.Z_DOCK, P = GmModel.Z_PRESETS;
         eq(arr(GmModel.move(D, 0, 0, GmModel.LEFT, 10, 3)), "[0, 0, 0]", "dock LEFT at the first tile stays");
         eq(arr(GmModel.move(D, 9, 9, GmModel.RIGHT, 10, 3)), "[0, 9, 9]", "dock RIGHT at the last tile stays");
@@ -405,7 +398,7 @@ public final class GmModelTest {
         eq(GmModel.popupMove(1, GmModel.LEFT, 4), 1, "popup LEFT does nothing");
     }
 
-    static void aim() {
+    @Test void theCrosshair() {
         int S = GmModel.AIM_ROW_STYLE, C = GmModel.AIM_ROW_COLOUR;
         eq(arr(GmModel.aimMove(S, 0, 0, GmModel.LEFT)), "[1, 9, 0]", "style LEFT wraps to the last");
         eq(arr(GmModel.aimMove(S, 9, 0, GmModel.RIGHT)), "[1, 0, 0]", "style RIGHT wraps to the first");
@@ -439,7 +432,7 @@ public final class GmModelTest {
      * The menu theme row (stock xhplayer MENU_THEME): values in the stock order, Auto when nothing (or something
      * unknown) is stored, Default and Mecha hidden until their own art lands, the picture of each value.
      */
-    static void menuTheme() {
+    @Test void thePickedPicture() {
         eq(String.join(",", GmModel.THEMES), "default,switch,ps,xbox,mecha,auto", "stock order: Default, Switch, Play Station, Xbox, Mecha, Auto");
         eq(GmModel.count(GmModel.TH), 6, "six theme values");
         eq(GmModel.options(GmModel.TH).toString(), "[1, 2, 3, 5]", "offered now: Switch, PlayStation, Xbox, Auto (Default and Mecha wait for their art)");
@@ -467,7 +460,7 @@ public final class GmModelTest {
         eq(GmModel.visibleGroups(c).size(), 2, "no empty Menu group");
     }
 
-    static void theme() {
+    @Test void thePictureOfADevice() {
         eq(GmModel.theme("PlayStation 5", 0, true), GmModel.TH_PS, "PlayStation 5");
         eq(GmModel.theme("PS5", 0, true), GmModel.TH_PS, "PS5");
         eq(GmModel.theme("PS4 Pro", 0, true), GmModel.TH_PS, "PS4");
@@ -526,7 +519,7 @@ public final class GmModelTest {
                 && !GmModel.isKnownComputer(GmModel.TH_COMPUTER) && !GmModel.isKnownComputer(GmModel.TH_PS), "known computers");
     }
 
-    static void frames() {
+    @Test void theFramesOfAPicture() {
         eq(GmModel.frameAt(0), 1, "turn starts after the hero frame");
         eq(GmModel.frameAt(-5), 1, "negative time = start");
         eq(GmModel.frameAt(GmModel.TURN_MS - 1), 0, "turn ends on the hero frame");
@@ -554,7 +547,7 @@ public final class GmModelTest {
         eq(GmModel.framePath("xbox", GmModel.IDLE_BASE + 7), "gamemenu/xbox/idle_07.webp", "idle path");
     }
 
-    static void timers() {
+    @Test void theTimers() {
         eq(GmModel.autoHideMs(true), 30_000L, "first time 30 s");
         eq(GmModel.autoHideMs(false), 10_000L, "then 10 s");
         eq(GmModel.fpsShown(5990), 60, "59.90 Hz shows 60");

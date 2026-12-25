@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package android.os;
 
-/** Host stub (test/run.sh). */
+/** Host stub. */
 public final class SystemClock {
     private SystemClock() {}
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package android.view;
 
-/** Host stub (test/run.sh): the key codes and fields GmController reads (values of android.view.KeyEvent). */
+/** Host stub: the key codes and fields GmController reads (values of android.view.KeyEvent). */
 public class KeyEvent {
     public static final int ACTION_DOWN = 0, ACTION_UP = 1;
     public static final int KEYCODE_BACK = 4, KEYCODE_DPAD_UP = 19, KEYCODE_DPAD_DOWN = 20, KEYCODE_DPAD_LEFT = 21,

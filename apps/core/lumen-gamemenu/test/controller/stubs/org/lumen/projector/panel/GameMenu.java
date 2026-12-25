@@ -3,7 +3,7 @@ package org.lumen.projector.panel;
 
 import java.util.function.Consumer;
 
-/** Host stub (test/run.sh): the GameMenu members GmController uses, same shapes as the real class. */
+/** Host stub: the GameMenu members GmController uses, same shapes as the real class. */
 final class GameMenu {
     static final String TAG = "Z9xGameMenu";
     static GmModel.Caps CAPS = new GmModel.Caps();

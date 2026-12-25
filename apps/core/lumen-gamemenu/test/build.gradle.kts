@@ -1,12 +1,24 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the game menu (docs/TESTING.md): ./gradlew :lumen-gamemenu:check
+//   test             JUnit 5 + Truth (test/java): GmModelTest (the rules), Gm3dTest (the model on the card, its reader and its motion),
+//                    FramesTest (the strip of frames that stands in for it)
+//   controllerTest   GmControllerTest (test/controller): the keys and the picture of the device, over stand-ins for the window
 //   robolectricTest  GameMenuTest (test/robolectric): the way in from the projector menu, the first game, a unit without it,
 //                    the credits
-// Rules, keys, pictures, texts and the packed models still run from test/run.sh and test/gm3d/run.sh.
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")
 }
+
+val src = listOf(lumen.moduleDir, lumen.core("lumen-hdmiports")).map { it.resolve("src") }
+lumen.classes("main", src, *listOf("GmModel", "Gm3dModel", "Gm3dMotion", "Gm3dGate").map { "org/lumen/projector/panel/$it.java" }.toTypedArray())
+tasks.test {
+    lumen.fileProperty(this, "gm3d", lumen.moduleDir.resolve("assets/gm3d"))
+    lumen.fileProperty(this, "frames", lumen.moduleDir.resolve("assets/gamemenu"))
+}
+
+lumen.stubs("controller", "controller", src, "org/lumen/projector/panel/GmController.java")
+tasks.named<JavaCompile>("compileControllerJava") { options.sourcepath = options.sourcepath!!.plus(files(tasks.named("resourceNames"))) }
 
 // the menu that it hangs on reaches into most of the shared modules, as in every projector app
 val modules = lumen.gsi.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()

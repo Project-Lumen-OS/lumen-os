@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
+
+import org.junit.jupiter.api.Test;
 
 /**
- * Real-time game menu controller, plain Java parts (test/gm3d/run.sh): the packed model files (assets/gm3d) and their
- * reader, the motion and camera, the gate between the model and the frame strip.
+ * The controller that turns on the card: the packed models (assets/gm3d) and their reader, damaged files, the motion and the camera, and the gate
+ * between the model and the strip of frames.
  */
-public final class Gm3dTest {
-    private static int pass, fail;
-
+final class Gm3dTest {
     private static void ok(boolean c, String what) {
-        if (c) pass++;
-        else { fail++; System.out.println("FAIL " + what); }
+        assertWithMessage(what).that(c).isTrue();
     }
 
     private static ByteBuffer file(Path p) throws IOException {
@@ -45,14 +45,14 @@ public final class Gm3dTest {
 
     static final String[] THEMES = GmModel.FRAME_THEMES;
 
-    public static void main(String[] a) throws Exception {
-        Path dir = Paths.get(a[0]);
-        // ---------------------------------------------------------------- every console theme has its model
-        Gm3dModel.Env env = Gm3dModel.parseEnv(file(dir.resolve("env.lge")));
+    private static final Path DIR = Path.of(System.getProperty("gm3d"));
+
+    @Test void everyConsoleHasItsModel() throws Exception {
+        Gm3dModel.Env env = Gm3dModel.parseEnv(file(DIR.resolve("env.lge")));
         ok(env.layers >= 4 && env.roughness[env.layers - 1] == 1f, "environment layers up to roughness 1");
         ok(env.width == 2 * env.height, "environment is an equirect (2:1)");
         for (String t : THEMES) {
-            Path p = dir.resolve(t + ".lgm");
+            Path p = DIR.resolve(t + ".lgm");
             ok(Files.exists(p), "no model for " + t);
             if (!Files.exists(p)) continue;
             long size = Files.size(p);
@@ -85,8 +85,10 @@ public final class Gm3dTest {
             framing(t, m);
             corrupt(t, file(p));
         }
-        // ---------------------------------------------------------------- environment refusals
-        ByteBuffer e = copy(file(dir.resolve("env.lge")));
+    }
+
+    @Test void aDamagedEnvironmentIsRefused() throws Exception {
+        ByteBuffer e = copy(file(DIR.resolve("env.lge")));
         ByteBuffer e1 = copy(e);
         e1.putInt(0, 0x31454747);
         ok(refusedEnv(e1), "env: bad magic accepted");
@@ -105,10 +107,6 @@ public final class Gm3dTest {
         ByteBuffer e3 = copy(e);
         e3.putFloat(16, 0.9f);   // first roughness above the second: order broken
         ok(refusedEnv(e3), "env: roughness order not checked");
-        motion();
-        gate();
-        System.out.println("Gm3dTest: " + pass + " passed, " + fail + " failed");
-        System.exit(fail == 0 ? 0 : 1);
     }
 
     /** Refused as a format error (anything else thrown counts as accepted: the reader must say why). */
@@ -133,7 +131,6 @@ public final class Gm3dTest {
         }
     }
 
-    // ---------------------------------------------------------------- damaged files are refused (strip fallback)
     private static int u32(ByteBuffer b, int at) { return b.getInt(at); }
 
     private static void corrupt(String t, ByteBuffer good) throws Exception {
@@ -226,7 +223,6 @@ public final class Gm3dTest {
         return o + m.materials.length * 68;
     }
 
-    // ---------------------------------------------------------------- framing: every pose keeps the model in the card
     private static void framing(String t, Gm3dModel m) {
         float worst = 0;
         float[] model = new float[16], vp = new float[16], cam = new float[3];
@@ -278,8 +274,7 @@ public final class Gm3dTest {
         ok(half > 0.92f && half < 0.96f, t + ": hero pose fills " + half + " of the card (render margin 1.05: 0.952)");
     }
 
-    // ---------------------------------------------------------------- motion
-    private static void motion() {
+    @Test void theMotion() {
         ok(Gm3dMotion.yawAt(0) == 0f, "turn starts at the hero pose");
         ok(Gm3dMotion.yawAt(-5) == 0f, "negative time");
         // the strip's turn frame shown at time t is about the continuous angle (one frame = 12 degrees ahead at most)
@@ -351,8 +346,8 @@ public final class Gm3dTest {
         ok(Math.abs(model[13] - 0.5f) < 1e-6, "float moves the model up");
     }
 
-    // ---------------------------------------------------------------- gate: the model first, the strip on any failure
-    private static void gate() {
+    /** The model first, the strip after any failure. */
+    @Test void theGate() {
         Gm3dGate.sBroken = false;
         Gm3dGate g = new Gm3dGate();
         ok(g.state() == Gm3dGate.OFF && !g.frames() && !g.live(), "starts off");

@@ -3,7 +3,7 @@ package android.view;
 
 import android.content.Context;
 
-/** Host stub (test/run.sh): counts redraw requests, records the focus flags and focus requests. */
+/** Host stub: counts redraw requests, records the focus flags and focus requests. */
 public class View {
     public int invalidations;
     public boolean focusable, focusableInTouchMode, highlight = true, focused, sounds = true;

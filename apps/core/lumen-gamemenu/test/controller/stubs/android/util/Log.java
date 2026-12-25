@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package android.util;
 
-/** Host stub (test/run.sh): quiet. */
+/** Host stub: quiet. */
 public final class Log {
     private Log() {}
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
-/** Host stub (test/run.sh): the crosshair and frame counter settings in memory. */
+/** Host stub: the crosshair and frame counter settings in memory. */
 final class GmOverlays {
     boolean aim;
     int style = 1, colour, x = 960, y = 540, fps;

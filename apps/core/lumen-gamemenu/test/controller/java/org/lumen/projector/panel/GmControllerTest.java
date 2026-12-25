@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
-import org.lumen.hdmiports.GameDevice;
+import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.content.Context;
 import android.view.KeyEvent;
@@ -10,24 +10,33 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.Consumer;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.lumen.hdmiports.GameDevice;
+
 /**
- * Host tests of the game menu keys and the device picture (real GmController + GmModel over the stubs in
- * test/stubs). sh test/run.sh
+ * The keys of the game menu and the picture of the device, over stand-ins for the window and the projector.
  *
- * The a test Z9X (2026-11-11): in the VRR popup UP / DOWN moved the focus without a redraw, because only the console
+ * A Z9X of 2026-11-11: in the VRR popup UP / DOWN moved the focus without a redraw, because only the console
  * frame timer or a live ALLM chip repainted the menu; the render harness always had both (PS theme, ALLM on). These
  * tests run the menu as a computer without ALLM, where nothing repaints by itself, and require a redraw after every
  * handled key. They also feed the CEC list as the PS5 sends it (placeholder first, name later).
  */
-public final class GmControllerTest {
-    private static int pass, fail;
-
+final class GmControllerTest {
     private static void ok(boolean c, String what) {
-        if (c) pass++; else { fail++; System.out.println("FAIL " + what); }
+        assertWithMessage(what).that(c).isTrue();
     }
 
-    private static void eq(Object a, Object b, String what) {
-        ok(a == null ? b == null : a.equals(b), what + " (got " + a + ", want " + b + ")");
+    private static void eq(Object got, Object want, String what) {
+        assertWithMessage(what).that(got).isEqualTo(want);
+    }
+
+    /** What the profile of a model sets, as it is where a profile says nothing. */
+    @BeforeEach void aProfileThatSaysNothing() {
+        GmModel.setSounds(3);
+        GmModel.setWideWire(null);
+        GmModel.setCsOptions(null);
+        GmModel.setVrrTopSpeed(false);
     }
 
     /** A projector that answers at once (the real one answers on the HAL thread, the logic is the same). */
@@ -92,7 +101,7 @@ public final class GmControllerTest {
      * family's activity host a key reaches the panel only down the focus chain, so the drawn view must be focusable,
      * also in touch mode, without the default focus highlight, and ask for the focus when it shows.
      */
-    static void keyFocus() {
+    @Test void theMenuTakesTheFocus() {
         GmController c = shown(true, GmModel.Source.NONE, false);
         GmView v = c.gmView();
         ok(v.focusable, "the game menu view is focusable");
@@ -102,23 +111,6 @@ public final class GmControllerTest {
         ok(v.focused, "the game menu asks for the key focus when it shows");
     }
 
-    public static void main(String[] a) {
-        keyFocus();
-        popups();
-        hdrRule();
-        freeSyncRule();
-        shiftItem();
-        everyKeyRedraws();
-        device();
-        menuTheme();
-        System.out.println("GmControllerTest: " + pass + " passed, " + fail + " failed");
-        if (fail > 0) System.exit(1);
-    }
-
-    /**
-     * The X50 stock HDR item (xhplayer MutexManager.mutex on picking it): OK on its tile opens the popup only while the
-     * signal is HDR10 (getHdrType 1); any other type, or none, shows the stock refusal text and opens nothing.
-     */
     /** A FakeIo that answers the screen shift as the X50 vendor would (panel 2160, 21:9 frame) and logs each op. */
     static final class ShiftIo extends FakeIo {
         final java.util.List<String> ops = new java.util.ArrayList<>();
@@ -140,7 +132,7 @@ public final class GmControllerTest {
      * unless 21:9 / 32:9; then the band reads the area, UP / DOWN send one move each with the panel line, short OK does
      * nothing, a long OK resets once per press, BACK leaves the band and keeps the menu.
      */
-    static void shiftItem() {
+    @Test void theShiftOfThePicture() {
         GmModel.setWideWire(java.util.Arrays.asList(5, 6));
         String rule = new Context().getString(org.lumen.projector.R.string.lumen_gm_rule_so_ratio);
         GameMenu.CAPS = new GmModel.Caps();
@@ -194,7 +186,7 @@ public final class GmControllerTest {
         ok(!c.shifting, "so: the menu closing ends the band");
     }
 
-    static void hdrRule() {
+    @Test void hdrOnlyWithHdr10() {
         String refusal = new Context().getString(org.lumen.projector.R.string.lumen_gm_rule_hdr_signal);
         for (int type : new int[] {GmModel.HDR_SDR, GmModel.HDR_HDR10, GmModel.HDR_DOLBY_VISION, GmModel.HDR_HLG,
                 GmModel.HDR_HDR10_PLUS, GmModel.HDR_VIVID, -1}) {
@@ -222,7 +214,7 @@ public final class GmControllerTest {
      * the tile shows once 173 answered; with 21:9 / 32:9 OK shows the 16:9 text and opens nothing; while FreeSync is on,
      * HFR off is refused with the FreeSync text and nothing is written.
      */
-    static void freeSyncRule() {
+    @Test void whenFreeSyncOpens() {
         String wide = new Context().getString(org.lumen.projector.R.string.lumen_gm_rule_vrr_wide);
         String hfr = new Context().getString(org.lumen.projector.R.string.lumen_gm_rule_hfr_fs);
         GameMenu.CAPS = new GmModel.Caps();
@@ -251,7 +243,7 @@ public final class GmControllerTest {
     }
 
     /** Every popup: opened by OK on its tile, focus on the value in use, UP / DOWN move the focus and redraw. */
-    static void popups() {
+    @Test void theLists() {
         GmController probe = shown(false, GmModel.Source.NONE, false);
         List<String> tiles = probe.tiles();
         eq(tiles.size(), 12, "all twelve tiles visible with every getter answering (screen shift with the aspect tile, the theme)");
@@ -300,7 +292,7 @@ public final class GmControllerTest {
     }
 
     /** A random walk over every state (dock, presets, popups, the Turbo question): each handled key redraws. */
-    static void everyKeyRedraws() {
+    @Test void everyKeyRedraws() {
         int[] keys = {KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT,
                 KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_BACK};
         Random r = new Random(11);
@@ -339,7 +331,7 @@ public final class GmControllerTest {
      * art, a pick changes the card's picture at once and is kept for that HDMI port only; the card still names the
      * device and what it is.
      */
-    static void menuTheme() {
+    @Test void thePickedPicture() {
         GmController c = shown(false, new GmModel.Source("MacBook Pro", 0, false), false);
         eq(c.menuTheme, GmModel.THEME_AUTO, "nothing stored: Auto");
         eq(c.theme, GmModel.TH_APPLE, "Auto: the device's own picture");
@@ -393,7 +385,7 @@ public final class GmControllerTest {
     }
 
     /** The picture follows the CEC list and ALLM while the menu is open. */
-    static void device() {
+    @Test void thePictureOfTheDevice() {
         GmController c = shown(false, new GmModel.Source("Playback_1", 0xFFFFFF, true), false);
         eq(c.theme, GmModel.TH_COMPUTER, "placeholder name, unknown vendor, no ALLM: laptop icon");
         eq(c.cecName, null, "the placeholder is never shown as a name");

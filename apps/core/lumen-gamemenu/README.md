@@ -21,4 +21,4 @@ the held gear does what it does without a game menu, and the key "Game menu" of 
 
 Settings of the user stay in the preferences `lumen_gamemenu`.
 
-Tests: `./gradlew :lumen-gamemenu:check`, `sh test/run.sh` (rules, keys, pictures, texts) and `sh test/gm3d/run.sh`.
+Tests: `./gradlew :lumen-gamemenu:check`.

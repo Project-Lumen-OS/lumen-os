@@ -5,7 +5,7 @@ import android.content.Context;
 import android.view.View;
 
 /**
- * Host stub of the game menu view (test/run.sh): every method GmController calls, recorded. A redraw is any
+ * Host stub of the game menu view: every method GmController calls, recorded. A redraw is any
  * invalidate() (View stub) or a call that the real GmView ends with invalidate().
  */
 final class GmView extends View {
