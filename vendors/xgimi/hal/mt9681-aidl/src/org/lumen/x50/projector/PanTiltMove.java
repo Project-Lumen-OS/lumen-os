@@ -90,7 +90,7 @@ final class PanTiltMove {
     void open() throws Exception {
         ak = h.moveAk();
         if (!ak) return;
-        GeometryOwed.owe(GeometryOwed.MOVE_AK);
+        GeometryOwed.pauseMoveAk(GeometryOwed.MOVE_AK);
         h.moveAkTriggerSet(false);
     }
 

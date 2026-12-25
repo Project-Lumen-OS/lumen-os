@@ -6,6 +6,8 @@ import org.lumen.projector.geometry.OwedCalls;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * What the geometry of this family owes the vendor ({@link OwedCalls}): the stops of its three held motors, the zoom
@@ -30,12 +32,17 @@ final class GeometryOwed {
     static final int[] TYPES = {0, 1, 2};
 
     private static volatile OwedCalls sCalls = memory();
+    /** Who holds the move auto keystone paused now. The mark of a dead process, or of a close that got lost, holds nothing. */
+    private static final Set<String> PAUSES = ConcurrentHashMap.newKeySet();
 
     private GeometryOwed() {}
 
     static OwedCalls memory() { return new OwedCalls(new OwedCalls.Memory(), (key, e) -> { }); }
 
-    static void install(OwedCalls calls) { sCalls = calls; }
+    static void install(OwedCalls calls) {
+        sCalls = calls;
+        PAUSES.clear();
+    }
 
     static String prepare(int type) { return PREPARE + type; }
 
@@ -58,9 +65,20 @@ final class GeometryOwed {
         };
     }
 
-    /** The close of a page ({@link #MOVE_AK}) or of the angles ({@link #ANGLES_AK}); the other one may still need the pause. */
+    /** Before a page ({@link #MOVE_AK}) or the angles ({@link #ANGLES_AK}) pause it. */
+    static void pauseMoveAk(String key) {
+        PAUSES.add(key);
+        owe(key);
+    }
+
+    /** The close of a page or of the angles. While the other one is open it still needs the pause; else this pays what is left of it too. */
     static void resumeMoveAk(String key, OwedCalls.Call resume) throws Exception {
-        if (!owed(key.equals(MOVE_AK) ? ANGLES_AK : MOVE_AK)) resume.run();
+        PAUSES.remove(key);
+        if (PAUSES.isEmpty()) {
+            resume.run();
+            String other = key.equals(MOVE_AK) ? ANGLES_AK : MOVE_AK;
+            if (owed(other)) paid(other);
+        }
         paid(key);
     }
 

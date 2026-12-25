@@ -95,6 +95,50 @@ public final class GeometryOwedTest {
         assertThat(vendor.sent).contains(RESUME);
     }
 
+    /** The three tries of a start can all fail, and then the mark is there for as long as the process lives. */
+    @Test
+    public void aPauseThatADeadProcessLeftDoesNotKeepTheKeystoneOffAfterTheNextPage() throws Exception {
+        Sequences.AngleWatch angles = new Sequences.AngleWatch(vendor.hal);
+        PanTiltMove page = new PanTiltMove(vendor.head, true);
+        angles.start();
+        vendor.lost.add(RESUME);
+        assertThat(restart()).isEqualTo(1);
+        vendor.lost.clear();
+        vendor.sent.clear();
+        page.open();
+        page.close();
+        assertThat(vendor.sent).contains(RESUME);
+        assertThat(restart()).isEqualTo(0);
+        assertThat(vendor.sent).isEmpty();
+
+        page.open();
+        vendor.lost.add(RESUME);
+        assertThat(restart()).isEqualTo(1);
+        vendor.lost.clear();
+        vendor.sent.clear();
+        angles = new Sequences.AngleWatch(vendor.hal);
+        angles.start();
+        angles.stop();
+        assertThat(vendor.sent).contains(RESUME);
+    }
+
+    @Test
+    public void aResumeThatGotLostIsMadeUpForByTheNextPage() throws Exception {
+        Sequences.AngleWatch angles = new Sequences.AngleWatch(vendor.hal);
+        PanTiltMove page = new PanTiltMove(vendor.head, true);
+        angles.start();
+        vendor.lost.add(RESUME);
+        assertThrows(IOException.class, angles::stop);
+        vendor.lost.clear();
+        vendor.sent.clear();
+        page.open();
+        page.close();
+        assertThat(vendor.sent).contains(RESUME);
+        vendor.sent.clear();
+        assertThat(restart()).isEqualTo(0);
+        assertThat(vendor.sent).isEmpty();
+    }
+
     @Test
     public void bothPausesOfADeadProcessAreResumedOnce() {
         GeometryOwed.owe(GeometryOwed.ANGLES_AK);

@@ -313,7 +313,7 @@ final class Sequences {
             active = true;
             akPaused = h.get(HalToggle.MOVE_AK);
             if (akPaused) {
-                GeometryOwed.owe(GeometryOwed.ANGLES_AK);
+                GeometryOwed.pauseMoveAk(GeometryOwed.ANGLES_AK);
                 h.moveAkTriggerSet(false);
             }
             h.motionCalSet(true);
