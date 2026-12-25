@@ -21,6 +21,7 @@ src/org/lumen/projector/audio/DigitalOutputFormat.java
 src/org/lumen/projector/ak/AkOverlay.java
 src/org/lumen/projector/setup/SetupBridge.java
 src/org/lumen/projector/setup/SetupBridgeProvider.java
+src/org/lumen/projector/setup/SetupEvents.java
 src/org/lumen/projector/speaker/BtRole.java
 src/org/lumen/projector/speaker/SpeakerMode.java
 src/org/lumen/projector/battery/BatteryNotices.java
@@ -43,6 +44,9 @@ src/org/lumen/projector/power/LampStandby.java
 # UnitModel reads it)
 src/org/lumen/projector/Device.java
 src/org/lumen/projector/UnitModel.java
+# the battery and the unsupported tiles for Lumen Home (core feature device-state)
+src/org/lumen/projector/device/BatteryFacts.java
+src/org/lumen/projector/device/DeviceStateProvider.java
 # the screen rotation and the zoom / shift cards of its menu and their HAL steps (core feature menu-play6, play6-hidl
 # panel/Play6PanelIo)
 src/org/lumen/projector/panel/RotatePanel.java

@@ -144,7 +144,7 @@ src/org/lumen/projector/source/TifHdmiState.java
 
 # Java with seams: these classes also call classes that every projector app provides itself (Hal,
 # KeyReceiver, power/StandbyController, power/PowerKey, power/SleepTimer, panel/QuickPanel,
-# setup/SetupEvents, eye/EyeGuard, cec/CecPolicy, ak/AkOverlay), with the members
+# eye/EyeGuard, cec/CecPolicy, ak/AkOverlay), with the members
 # and meaning these files expect
 src/org/lumen/projector/mem/MemoryGuard.java
 src/org/lumen/projector/recents/RecentsActivity.java

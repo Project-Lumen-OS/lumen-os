@@ -351,6 +351,17 @@ public final class Family {
     /** The Play 6 cards recover through Play6AdjustSession.install. */
     public static void rotateInstall(Context app) { }
 
+    // ---- device.DeviceStateProvider: what Lumen Home asks
+    /** The state that Battery has agreed on last; {@code present} is false before the first read. */
+    public static org.lumen.projector.device.BatteryFacts battery() {
+        org.lumen.projector.battery.Battery.State s = org.lumen.projector.battery.Battery.current();
+        if (s == null) return new org.lumen.projector.device.BatteryFacts(null, false, false, false, false);
+        return new org.lumen.projector.device.BatteryFacts(Device.hasBattery() ? s.level : null, Boolean.TRUE.equals(s.adapter),
+                s.charging(), Boolean.TRUE.equals(s.full), Boolean.TRUE.equals(s.eco));
+    }
+
+    public static String[] unsupportedHomeTiles(Context c) { return Device.unsupportedHomeTiles(c); }
+
     /** Settings > About hours: the Play 6 stock HAL has no usage counter (getMachineUsageTime / getLightUsageInfo). */
     public static org.lumen.about.UsageHours usageHours(Context app) { return org.lumen.about.UsageHours.NONE; }
 }

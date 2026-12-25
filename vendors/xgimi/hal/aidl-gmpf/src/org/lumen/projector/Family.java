@@ -786,6 +786,18 @@ public final class Family {
 
     public static void rotateInstall(Context app) { org.lumen.projector.panel.GmpfRotateIo.install(app); }
 
+    // ---- device.DeviceStateProvider: what Lumen Home asks
+    /** No model of the line has an internal battery. */
+    public static org.lumen.projector.device.BatteryFacts battery() { return org.lumen.projector.device.BatteryFacts.NONE; }
+
+    /** The tiles whose page the menu of this model does not have (the feature table). */
+    public static String[] unsupportedHomeTiles(Context c) {
+        java.util.List<String> off = new java.util.ArrayList<>();
+        if (!AidlFeatures.on(AidlFeatures.F.EYE_PROTECTION)) off.add("section:eye");
+        if (!AidlFeatures.on(AidlFeatures.F.GAME_MODE)) off.add("section:hdmi");
+        return off.toArray(new String[0]);
+    }
+
     /**
      * Settings > About projector hours and light source hours (lumen-about AboutHost, core App): the IGmpf2 client's
      * getMachineUsageTime(1) minutes and getLightUsageInfo JSON, as the stock About page; a call this projector's HAL

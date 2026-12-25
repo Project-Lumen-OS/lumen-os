@@ -469,7 +469,7 @@ public final class Battery {
         sStableSince = s.at;
         Log.i(TAG, "read " + s.describe() + (old == null ? " (first agreed read)" : ""));
         final Context app = sApp;
-        DeviceStateProvider.notifyIfChanged(app);
+        DeviceStateProvider.batteryRead(app);
         Ui.main().post(() -> {
             BatteryNotices.onStableChanged(app, old, s);
             for (Runnable r : LISTENERS) {

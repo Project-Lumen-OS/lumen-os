@@ -5,6 +5,7 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
+import android.content.Intent;
 import android.os.Looper;
 
 import java.time.Duration;
@@ -14,6 +15,7 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.projector.setup.SetupEvents;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.testkit.NamedResources;
@@ -27,7 +29,7 @@ import org.robolectric.util.ReflectionHelpers;
 
 /**
  * The app's process with its HAL session (HalController) in virtual time, on a projector whose {@link Vendor} the test plays,
- * and what the session does the same on every gmpf projector: the focus events.
+ * and what the session does the same on every gmpf projector: the focus events, also as Lumen Setup hears of them.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class})
@@ -44,6 +46,7 @@ public abstract class GmpfSession {
         ReflectionHelpers.setStaticField(OverlayHost.class, "sInstance", null);
         Hal.CONNECT_LISTENERS.clear();
         Hal.LISTENERS.clear();
+        ReflectionHelpers.setStaticField(SetupEvents.class, "sApp", null);
         prop("sys.boot_completed", "");
         prop("vendor.xgimi.ledOn", "");
         prop("init.svc.bootanim", "running");
@@ -79,6 +82,37 @@ public abstract class GmpfSession {
         assertThat(notice(18, "AF_Success_Into_Adjust")).isEqualTo("af_done_fine_tune");
         assertThat(notice(18, "")).isNull();
         assertThat(notice(5, "")).isNull();
+    }
+
+    @Test public final void setupHearsOfTheConnectionAndOfAnAutofocusOnceItsStateIsTrue() {
+        SetupEvents.install(app);
+        boot();
+        assertThat(setupEvents()).containsExactly("org.lumen.setup hal", "org.lumen.home hal").inOrder();
+        reported(335, "");
+        run(100);
+        assertThat(setupEvents()).isEmpty();
+        run(100);
+        assertThat(setupEvents()).containsExactly("org.lumen.setup af busy", "org.lumen.home af busy").inOrder();
+        reported(5, "");
+        run(200);
+        assertThat(setupEvents()).containsExactly("org.lumen.setup af", "org.lumen.home af").inOrder();
+        reported(330, "{}");
+        run(1_000);
+        assertThat(setupEvents()).isEmpty();
+    }
+
+    /** What Lumen Setup and Lumen Home were sent since the last look. */
+    private List<String> setupEvents() {
+        SafeHandler worker = ReflectionHelpers.getStaticField(SetupEvents.class, "sWorker");
+        shadowOf(worker.getLooper()).idle();
+        List<String> out = new ArrayList<>();
+        for (Intent i : shadowOf(app).getBroadcastIntents()) {
+            if (!SetupEvents.ACTION.equals(i.getAction())) continue;
+            assertThat(i.getFlags() & Intent.FLAG_RECEIVER_REGISTERED_ONLY).isNotEqualTo(0);
+            out.add(i.getPackage() + " " + i.getStringExtra("what") + (i.getBooleanExtra("afBusy", false) ? " busy" : ""));
+        }
+        shadowOf(app).clearBroadcastIntents();
+        return out;
     }
 
     /** The text of the notice that follows a focus event, null without one. */

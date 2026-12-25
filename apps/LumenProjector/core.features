@@ -40,6 +40,8 @@ earc-pcm            src/org/lumen/projector/cec/EarcPcm.java
 # Lumen Core's HDMI reads (Core API 8): the CEC history of capability cec and capability edid (read only) over lumen-hdmi;
 # the families whose projector app has lumen-hdmi (the MT9681 families, the Z9X, the Z9X HB, the RS 20)
 hdmi-core-caps      src/org/lumen/projector/cec/HdmiCoreCaps.java
+# what Lumen Home asks about the projector (the battery, the tiles to hide): the models whose Home needs it, the Play 6 and the HB
+device-state        src/org/lumen/projector/device/
 # the Play 6 CEC wake: the framework's Turn on with an HDMI device ends the lamp-only standby (no STR, no PM51)
 cec-framework-wake  src/org/lumen/projector/cec/CecFrameworkWake.java
 # the Play 6 ambient light and magnetic lens mode pages, and the light level they dim (the family's Hal.lampLevel)

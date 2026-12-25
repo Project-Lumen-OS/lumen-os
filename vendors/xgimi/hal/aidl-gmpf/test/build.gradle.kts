@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the AIDL gmpf adapter (Z9X HB) on Gradle (docs/TESTING.md): ./gradlew :aidl-gmpf:check
 //   robolectricTest  AidlSessionTest: the HAL session of the app over made-up gmpf services, every call and its time
+//                    HbDeviceStateTest: what Lumen Home hears of the battery and of the tiles
 // The scripts in features/ and stereo/ are suites of tools/suites.tsv.
 plugins {
     id("lumen.host-test")
@@ -12,7 +13,8 @@ val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.r
     .filter { it.resolve("module.conf").isFile }
 val app = lumen.gsi.resolve("apps/LumenProjector/core")
 val adapter = listOf("gmpf", "aidl-gmpf").map { lumen.moduleDir.resolveSibling(it) }
-lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java")
+lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java",
+    "org/lumen/projector/device/DeviceStateProvider.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 sourceSets["robolectricTest"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/robolectric"))

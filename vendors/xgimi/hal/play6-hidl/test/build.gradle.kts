@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+// Host tests of the Play 6 adapter on Gradle (docs/TESTING.md): ./gradlew :play6-hidl:check
+//   robolectricTest  Play6DeviceStateTest: what Lumen Home hears of the battery and of the tiles; Play6SetupEventsTest: the remote
+//                    module that starts late, as Lumen Setup hears of it
+// The scripts beside this file are suites of tools/suites.tsv.
+plugins {
+    id("lumen.host-test")
+    id("lumen.robolectric")
+}
+
+// the classes of the adapter come before those of the core with the same names, as in the recipe of the app
+val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.resolve(it).listFiles()!!.sorted() }
+    .filter { it.resolve("module.conf").isFile }
+val app = lumen.gsi.resolve("apps/LumenProjector/core")
+val adapter = listOf("play6-hidl", "hidl", "gmpf").map { lumen.moduleDir.resolveSibling(it) }
+lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory },
+    "org/lumen/projector/device/DeviceStateProvider.java", "org/lumen/projector/setup/SetupEvents.java")
+lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
+lumen.resourceNames("org.lumen.icons")
