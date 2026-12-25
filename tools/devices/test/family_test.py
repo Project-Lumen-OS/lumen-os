@@ -115,7 +115,7 @@ for c, p, vals, problems in registry.model_folders(G):
             members.setdefault(b, []).append((c, p))
 for fam, ms in sorted(members.items()):
     # a HAL code table folder (vendors/<v>/hal-tables/<t>) holds the generated classes of one vendor library, which a
-    # model folder may not hold (tools/arch/layers.py L3: devices/ is data only): it serves the models of that library,
+    # model folder may not hold (devices/ is data only): it serves the models of that library,
     # one or more
     if len(ms) < 2:
         if not re.match(r"vendors/[^/]+/hal-tables/", fam):

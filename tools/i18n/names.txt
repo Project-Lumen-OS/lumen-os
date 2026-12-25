@@ -1,7 +1,7 @@
 # tools/i18n/text_style.py NAMES: names and their own capitals (products, brands, trademarks, the keys of the
 # remote, the menu's named modes). One name per line, sorted; a reason after a tab and #. A set, so two branches that
 # each add a name merge clean (.gitattributes: merge=union): add yours on its own line, never rewrite a neighbour.
-# Vendor and model words stay in text_style.py itself (a generic data file may not name them: tools/arch/layers.py).
+# Vendor and model words stay in text_style.py itself.
 Accounts
 AirPlay
 Alice

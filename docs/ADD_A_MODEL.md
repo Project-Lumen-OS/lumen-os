@@ -143,7 +143,7 @@ For the list in the workflow of the images run `./gradlew :image-plan:imageForms
 | `vendors/xgimi/remotes/remotes.tsv` | the code in the row of each remote that comes with the projector or works with it |
 | `devices/_menu/stock_anti_rbe.tsv` | does the original menu have a switch against the rainbow effect? |
 | `devices/_image/cec_stock.tsv` | the digest of the HDMI-CEC settings, then `python3 -B tools/devices/cec_defaults.py write` |
-| `apps/core/lumen-menu/test/snapshots` | the menu as text: `sh apps/core/lumen-menu/test/run.sh --update`. Read what it has written. The two new files need rows in `tools/arch/KNOWN_LAYERS.tsv`, because their names are those of a model |
+| `apps/core/lumen-menu/test/snapshots` | the menu as text: `sh apps/core/lumen-menu/test/run.sh --update`. Read what it has written. |
 | `vendors/xgimi/modules/lumen-fwcopy/src/org/lumen/fwcopy/FwModel.java` | only with updates: the partitions that the firmware writes itself |
 | `tools/devices/test/check_release_x50_test.py`, `apps/core/lumen-updater/test` | they count the models. Raise the number |
 

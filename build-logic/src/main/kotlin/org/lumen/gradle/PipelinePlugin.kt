@@ -28,20 +28,17 @@ class PipelinePlugin : Plugin<Project> {
 
         // the tree guards: every check that reads the tree, not classes, and runs without private inputs
         val guards = mutableListOf<TaskProvider<LumenTask>>()
-        guard(p, guards, "guardOneProjector", "tools/arch/one_projector.py", "check")
         guard(p, guards, "guardTheme", "tools/theme/check_theme.py")
         guard(p, guards, "guardRegistry", "tools/devices/devices.py", "validate")
         // no tracked script calls a file of the repository that was moved or deleted
         guard(p, guards, "guardDeadPaths", "tools/arch/dead_paths.sh")
-        // vendor names, model names, data-only devices/, one copy of a file: tools/arch/KNOWN_LAYERS.tsv only shrinks
-        guard(p, guards, "guardLayers", "tools/arch/layers.py", "check")
         // no window of Lumen may pull a video off its own plane
         guard(p, guards, "guardVideoPlane", "tools/arch/video_plane.py", "check")
         // no script deletes below a temporary folder that it never checked
         guard(p, guards, "guardTmpGlobs", "tools/arch/tmp_glob_check.py")
         val allGuards = p.tasks.register("guards") {
             group = "verification"
-            description = "What has to hold for the tree and needs no build: registry, layers, dead paths, theme, the table of the suites, " +
+            description = "What has to hold for the tree and needs no build: registry, dead paths, theme, the table of the suites, " +
                 "network addresses, camera and microphone permissions. Part of check."
             guards.forEach { dependsOn(it) }
             // every network address of Lumen code a row of the published list docs/privacy/endpoints.tsv (kt

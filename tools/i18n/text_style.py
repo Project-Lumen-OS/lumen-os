@@ -47,8 +47,7 @@ def _names(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "names.
 
 
 NAMES = _names()
-# the vendor and model words stay here, not in the data file (a generic file may not name a vendor or a model:
-# tools/arch/layers.py L1; this file's KNOWN row holds them)
+# the vendor and model words
 NAMES |= {"XGIMI", "Titan", "TITAN", "Noir", "Z9X", "X50", "RS30", "Play6", "HB"}
 ABBREVIATIONS = {
     "3D", "2D", "4K", "8K", "HDMI", "HDR", "HDR10", "HLG", "SDR", "ARC", "EARC", "CEC", "USB", "LED", "DLP", "AI", "PQ",

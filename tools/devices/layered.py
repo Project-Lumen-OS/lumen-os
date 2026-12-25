@@ -490,7 +490,7 @@ def family_dir(root, family):
 
 def vendor_path(root, rel):
     """REL in the vendor layer, relative to ROOT: the one vendors/<vendor>/REL that exists. A generic tool or test
-    names the data of a vendor this way, never by the vendor's name (tools/arch/layers.py L1). LayerError when no
+    names the data of a vendor this way, never by the vendor's name. LayerError when no
     vendor or more than one has it."""
     top = os.path.join(root, VENDORS)
     hits = [v for v in (sorted(os.listdir(top)) if os.path.isdir(top) else [])

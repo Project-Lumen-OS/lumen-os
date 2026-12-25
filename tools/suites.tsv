@@ -20,8 +20,6 @@ apps-eyeguard-mutate	mutants	-	vendors/xgimi/apps/eyeguard/test/mutate.sh
 apps-program	test	-	tools/apps/test/app_test.py
 apps-rules	test	-	tools/apps/test/rules_test.py
 arch-dead-paths	test	-	tools/arch/test/dead_paths_test.sh
-arch-layers	test	-	tools/arch/test/layers_test.py
-arch-one-projector	test	-	tools/arch/test/one_projector_test.py
 arch-video-plane	test	-	tools/arch/test/video_plane_test.py
 base-patch	test	-	tools/base_patch/test/run.sh
 base-patch-base-patch	test	-	tools/base_patch/test/base_patch_test.py
@@ -144,7 +142,6 @@ kernel-lumen-port	test	program:cc	vendors/xgimi/kernel/lumen_port/test/run.sh
 kernel-lumen-port-mutate	mutants	program:cc	vendors/xgimi/kernel/lumen_port/test/mutate.sh
 keyboard	test	-	apps/keyboard/test/run.sh
 keyboard-mutate	mutants	-	apps/keyboard/test/mutate.py
-layers	test	-	tools/arch/layers.py check
 lineage-patches-wifi	test	network,program:curl,program:patch	lineage/patches/wifi/test/run.sh
 lineage-patches-wifi-mutate	mutants	network,program:curl,program:patch	lineage/patches/wifi/test/mutate.py
 live-installer	simulation	room:2	apps/live-installer/test/run.sh

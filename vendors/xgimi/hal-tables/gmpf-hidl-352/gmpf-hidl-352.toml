@@ -10,4 +10,4 @@ extends = 'vendors/xgimi/lines/rs20'
 # position (GetCurrentZoomLimitStep / SetOpticalZoomLimitStep), SetBrightnessBoostForTest and the multi-point keystone
 # calls are absent, so the shared Gmpf2Client has no zoom limit position here (Gmpf2Client.hasZoomLimit). One model runs
 # this library in Lumen today (the T10 G0070; the package also carries G0069 G0071 G0096 G0128 H0046): the generated
-# classes cannot live in its devices/ folder (tools/arch/layers.py L3), so the table keeps its own folder.
+# classes cannot live in its devices/ folder, so the table keeps its own folder.
