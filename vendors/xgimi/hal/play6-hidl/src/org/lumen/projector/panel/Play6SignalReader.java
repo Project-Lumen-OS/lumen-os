@@ -67,13 +67,11 @@ public final class Play6SignalReader implements SignalReader {
                     case ASPECT: v.aspectSetting = SignalFormat.aspectSettingToken(g.getAspectRatioRaw()); break;
                     case ALLM: v.allm = g2.getAllmStatus(); break;
                     case TEMP_SYSTEM: v.tempSystem = SignalFormat.temp(g.getSystemTemperature()); break;
-                    // the menu's own reads and rules (Play6MenuGates.state): Game shows no mode, AI scenes as AI,
-                    // MEMC only in Movie, TV and Custom
+                    // the menu's own reads and rules (Play6MenuGates.state): MEMC only in Movie, TV and Custom
                     case PICTURE_MODE: {
                         int raw = g.getPictureModeRaw();
                         sPictureMode = raw;
-                        v.pictureMode = Play6MenuGates.gamePicture(raw) ? null
-                                : Play6MenuGates.PICTURE_MODE.token(Play6MenuGates.shownPictureMode(raw));
+                        v.pictureMode = Play6MenuGates.pictureNow(raw).token;
                         break;
                     }
                     case MEMC: if (Play6MenuGates.memcMode(sPictureMode)) v.memc = Play6MenuGates.MEMC.token(g.getMemcLevel()); break;

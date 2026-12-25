@@ -24,6 +24,8 @@ feature   speaker-mode battery-notices cec-framework-wake ambient-light lens-mod
 feature   menu-play6 lamp-standby texts-play6 device-state
 # the unit's model property for the identity check of core Device (the vendor's model_prop, as the HB recipe ships it)
 file      vendors/xgimi/vendor.conf assets/lumen_vendor/vendor.conf
+# the model's picture mode and colour temperature lists (gmpf picture/PictureModes)
+file      devices/g0058/hal/picture_modes.tsv assets/lumen_hal/picture_modes.tsv
 # the shared projector menu of every Lumen projector with the Play 6 profile; the
 # Play 6 adapter is play6-hidl panel/Play6Features (+ Play6MenuPages and the core feature menu-play6)
 module    lumen-system

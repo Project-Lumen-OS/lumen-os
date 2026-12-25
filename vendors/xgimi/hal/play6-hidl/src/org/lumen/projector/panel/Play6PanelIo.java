@@ -5,7 +5,6 @@ import android.content.Context;
 
 import org.lumen.projector.geometry.Way;
 import org.lumen.projector.hal.AbsentException;
-import org.lumen.projector.hal.ColorTemp;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6KstPoint;
@@ -19,10 +18,11 @@ import org.lumen.projector.hal.Play6Values;
  * out, with the adjustment bracket of Play6AdjustSession. HAL thread only, like the clients.
  */
 public final class Play6PanelIo {
-    /** Picture styles in the row order of the professional page (174 values, stock color_style_*). */
-    static final int[] STYLE_ORDER = {ColorTemp.STANDARD.wire, ColorTemp.MOVIE_D65.wire, ColorTemp.OFFICE.wire,
-            ColorTemp.CUSTOM.wire};
-    static final int STYLE_CUSTOM = ColorTemp.CUSTOM.wire;
+    /** The picture styles of the Custom picture mode, DLP lumens modes (174, stock color_style_*). */
+    private static final int STYLE_STANDARD = 0, STYLE_MOVIE_D65 = 16, STYLE_OFFICE = 12;
+    static final int STYLE_CUSTOM = 6;
+    /** In the row order of the professional page. */
+    static final int[] STYLE_ORDER = {STYLE_STANDARD, STYLE_MOVIE_D65, STYLE_OFFICE, STYLE_CUSTOM};
 
     private Play6PanelIo() {}
 
@@ -33,7 +33,7 @@ public final class Play6PanelIo {
 
     /** 174: a picture style of STYLE_ORDER. */
     static void pictureStyle(Play6Gmpf g, int style) throws Exception {
-        g.setColorTemp(Play6Values.pictureStyle(style));
+        g.setColorTemp(style);
     }
 
     /** Stock PictureViewModel: the HDMI input in HDMI 1.4 mode (EDID 1) takes no HDR change (the input, then its EDID). */

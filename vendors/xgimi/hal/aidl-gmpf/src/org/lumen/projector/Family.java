@@ -7,11 +7,14 @@ import android.media.AudioManager;
 import android.os.Handler;
 import android.util.Log;
 
+import org.lumen.menu.PictureNow;
 import org.lumen.menu.PictureSpot;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.AidlFeatures;
+import org.lumen.projector.panel.AidlMenuFeatures;
 import org.lumen.projector.panel.FamilyColorSpace;
+import org.lumen.projector.picture.PictureModes;
 
 /**
  * What the AIDL gmpf family (the Z9X HB, its three model codes) answers where the one projector core asks its family
@@ -186,10 +189,14 @@ public final class Family {
     /** The unit's model code (core UnitModel), "" when unknown. */
     private static volatile String sModel = "";
 
-    /** App.onCreate, before HalController: the feature table (AidlFeatures) of the unit's model code (UnitModel). */
+    /**
+     * App.onCreate, before HalController: the feature table (AidlFeatures) of the unit's model code (UnitModel) and the
+     * model's picture modes.
+     */
     public static void init(Context app, String model) {
         AidlFeatures.init(app, model);
         sModel = model == null ? "" : model;
+        PictureModes.load(() -> app.getAssets().open(PictureModes.ASSET));
     }
 
     /** App.startModules: CEC volume control / System Audio follow the sound output choice (start, choice, listener). */
@@ -261,10 +268,11 @@ public final class Family {
         org.lumen.projector.game.GmpfGameHdr.picked(g, g2);
     }
 
-    /** App: the signal panel's tokens of this family's gmpf values. */
-    public static org.lumen.projector.panel.HbSignalTokens signalTokens() {
-        return new org.lumen.projector.panel.HbSignalTokens();
-    }
+    /** panel.GmpfSignalReader, HAL thread: the picture mode of a TV 34 answer, as the menu names it. */
+    public static PictureNow pictureNow(Context app, Integer raw) { return AidlMenuFeatures.pictureNow(app, raw); }
+
+    /** panel.GmpfSignalReader: the motion compensation level of a TV 32 answer, as the menu names it. */
+    public static String memcToken(int level) { return AidlMenuFeatures.memcToken(level); }
 
     /** App: the interface resolution row only with AidlFeatures.F.UI_RESOLUTION ON (PENDING). */
     public static boolean uiResolution() {

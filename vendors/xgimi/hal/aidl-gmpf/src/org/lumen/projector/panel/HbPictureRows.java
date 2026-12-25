@@ -5,17 +5,16 @@ import android.util.Log;
 
 import org.lumen.menu.CustomModes;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.PictureNow;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
-import org.lumen.projector.game.GamePicture;
-import org.lumen.projector.hal.ColorTemp;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.MemcLevel;
-import org.lumen.projector.hal.PictureMode;
 import org.lumen.projector.hal.PictureReset;
 import org.lumen.projector.hal.PqItem;
+import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.ui.Notify;
 
 import java.util.function.Consumer;
@@ -28,6 +27,8 @@ import static org.lumen.projector.utils.HbHalReads.safeBoost;
 final class HbPictureRows extends HbRows {
     /** Picture slider range (stock 0..100). */
     private static final int PQ_MIN = 0, PQ_MAX = 100;
+    /** The picture mode that the stock refuses in the user's Boost. */
+    private static final String COLOR_ACCURACY = "color_accuracy";
 
     HbPictureRows(AidlMenuFeatures menu) { super(menu); }
 
@@ -56,10 +57,10 @@ final class HbPictureRows extends HbRows {
             case PICTURE_MODE:
                 return setPictureMode(value, g, g2);
             case PICTURE_COLOR_TEMP: {
-                Integer w = HbMenuGates.COLOR_TEMP.wire(value);
+                Integer w = PictureModes.model().wire(feature, value);
                 if (w == null) throw new IllegalArgumentException("colour temperature " + value);
                 Boolean db = dynamicBlack(g2);
-                g.setColorTemp(w == 0 ? ColorTemp.STANDARD : ColorTemp.MOVIE);   // DISPLAY 4
+                g.setColorTemp(w);                                              // DISPLAY 4
                 dynamicBlackOff(g, g2, db, R.string.panel_color_temp);
                 return null;
             }
@@ -70,7 +71,7 @@ final class HbPictureRows extends HbRows {
                 return null;
             }
             case PICTURE_CUSTOM_BASE: {                                         // stock PictureRepository.setCustomBasePictureMode
-                Integer w = HbMenuGates.CUSTOM_BASE.wire(value);
+                Integer w = PictureModes.model().wire(feature, value);
                 if (w == null) throw new IllegalArgumentException("custom base " + value);
                 int mode = userModeNow(g);
                 g.setCustomPictureBase(mode, w);                                // TV 197
@@ -99,7 +100,8 @@ final class HbPictureRows extends HbRows {
             case PICTURE_CUSTOM_NEW:                                            // stock picture_customize: create, select
                 write("TV 195 new user picture mode", cb, (g, g2) -> {
                     int id = g.createCustomPictureMode();                       // TV 195 (-1: from the mode in use)
-                    if (id < 0 || !AidlMenuFeatures.userMode(id)) throw new IllegalStateException("195 returned " + id);
+                    if (!PictureNow.free(id, PictureModes.model()::mode)) throw new IllegalStateException("195 returned " + id);
+                    CustomPictures.made(id);
                     selectUserMode(id, g);
                     return null;
                 });
@@ -152,15 +154,15 @@ final class HbPictureRows extends HbRows {
     }
 
     /** HAL thread: the user picture mode in use; the rows of one are shown only then. */
-    private static int userModeNow(GmpfClient g) throws Exception {
+    private int userModeNow(GmpfClient g) throws Exception {
         int mode = g.getPictureModeRaw();
-        if (!AidlMenuFeatures.userMode(mode)) throw new IllegalStateException("picture mode " + mode + " is not a user mode");
+        if (AidlMenuFeatures.pictureNow(app, mode).kind != PictureNow.Kind.USER) throw new IllegalStateException("picture mode " + mode + " is not a user mode");
         return mode;
     }
 
     /** "Boost belongs to <picture mode>: choose another picture mode" (Performance / Office), stock HB text. */
     private String boostLocked(Integer pictureModeWire) {
-        String tok = pictureModeWire == null ? null : HbMenuGates.PICTURE_MODE.token(pictureModeWire);
+        String tok = AidlMenuFeatures.pictureNow(app, pictureModeWire).token;
         int label = tok == null ? 0 : MenuLabels.option(FeatureId.PICTURE_MODE, tok);
         String mode = app.getString(label != 0 ? label : R.string.panel_picture_mode);
         String text = app.getString(R.string.hb_boost_locked, mode);
@@ -175,24 +177,23 @@ final class HbPictureRows extends HbRows {
     private String setPictureMode(String value, GmpfClient g, Gmpf2Client g2) throws Exception {
         Integer user = CustomModes.value(value);
         if (user != null) {                                                     // stock picture_customize_<id>
-            if (!AidlMenuFeatures.userMode(user)) throw new IllegalArgumentException("picture mode " + value);
+            if (!AidlMenuFeatures.userModes(app).contains(user)) throw new IllegalArgumentException("picture mode " + value);
             Integer raw = g.getPictureModeRaw();
             if (raw != null && raw.equals(user)) return null;
             if (gameModeOn(g, raw)) return "blocked_game";
             selectUserMode(user, g);
             return null;
         }
-        Integer w = HbMenuGates.PICTURE_MODE.wire(value);
+        Integer w = PictureModes.model().wire(FeatureId.PICTURE_MODE, value);
         if (w == null) throw new IllegalArgumentException("picture mode " + value);
-        PictureMode m = PictureMode.fromWire(w);
-        Integer raw = g.getPictureModeRaw();
-        if (raw != null && PictureMode.fromWire(raw) == m) return null;
+        int raw = g.getPictureModeRaw();
+        if (PictureNow.plain(raw) == w) return null;
         if (gameModeOn(g, raw)) return "blocked_game";
-        if (m == PictureMode.COLOR_ACCURACY && BoostRules.blocksColorAccuracy(safeBoost(g2), raw, boostStep())) {
+        if (COLOR_ACCURACY.equals(value) && BoostRules.blocksColorAccuracy(safeBoost(g2), raw, boostStep())) {
             return "boost_blocks_change";
         }
-        if (!g.setPictureMode(m)) throw new IllegalStateException("TV 33 false");
-        org.lumen.projector.AiScenePolicy.afterOwnWrite(g, m.wire);
+        if (!g.setPictureMode(w)) throw new IllegalStateException("TV 33 false");
+        org.lumen.projector.AiScenePolicy.afterOwnWrite(g, w);
         return null;
     }
 
@@ -217,10 +218,10 @@ final class HbPictureRows extends HbRows {
 
     /**
      * HAL thread: game mode on for the picture rules (stock isGameModeBasic): the game picture (TV 34 reads
-     * GamePicture.MODE), or 148 state on HDMI.
+     * PictureNow.GAME_ID), or 148 state on HDMI.
      */
     private boolean gameModeOn(GmpfClient g, Integer pictureMode) {
-        if (GamePicture.isGame(pictureMode)) return true;
+        if (pictureMode != null && pictureMode == PictureNow.GAME_ID) return true;
         Snapshot sn = last();
         if (sn != null && sn.gameActive55 != null) return sn.gameActive55 && hdmiNow(g);
         return prefs.getInt(QuickPanel.KEY_GAME_MODE, -1) == 1 && hdmiNow(g);

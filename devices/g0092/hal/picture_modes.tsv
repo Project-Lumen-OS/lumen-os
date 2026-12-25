@@ -1,0 +1,12 @@
+# The picture tables of this stock settings tree, read by the projector app (vendors/xgimi/hal/gmpf picture/PictureModes;
+# the recipe ships the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
+# Source: research/picture_modes.tsv, the modes that this model's menu offers. The vendor value 1 is Movie on this tree and 7
+# its own Standard: both have no row, so they read as Other and are never sent.
+picture.mode	ai	10	image_mode_ai
+picture.mode	sport	9	image_mode_sport
+picture.mode	hdr_vivid	26	image_mode_hdr_vivid
+picture.mode	color_accuracy	29	image_mode_prof_color_accuracy
+picture.mode	office	25	image_mode_office_platform_9270
+picture.mode	performance	5	image_mode_performance
+picture.color_temp	d65	16	image_mode_3_color_temp_mdpro
+picture.color_temp	color_temp_1	17	image_mode_3_color_temp_mdpro

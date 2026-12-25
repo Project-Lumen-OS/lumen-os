@@ -7,8 +7,6 @@ import org.lumen.projector.Device;
 import org.lumen.projector.battery.Battery;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.hal.AbsentException;
-import org.lumen.projector.hal.ColorTemp;
-import org.lumen.projector.hal.PictureMode;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.PqItem;
@@ -81,7 +79,7 @@ final class Play6Snapshot {
     /** IGmpf2 228 gamma index, 230 dynamic contrast (Custom only, guard open). */
     Integer gamma;
     Boolean dynContrast;
-    /** 651 local contrast (Movie, TV, Custom), 649 HDR auto (the stock HDR modes, hdrMode). */
+    /** 651 local contrast (Movie, TV, Custom), 649 HDR auto (the stock HDR modes, Play6MenuGates.hdrMode). */
     Integer localContrast;
     Boolean hdrAuto;
     // GAME (HDMI only): 634 colour range, 661 EDID version
@@ -95,9 +93,6 @@ final class Play6Snapshot {
     // ROOT | AMBIENT
     /** IGmpf2 71 getIsAutoAtmoSphereLight: the stock gate of the ambient light settings (tile and page). */
     Boolean ambientOk;
-
-    /** 666 values 10..17: the AI scene sub-modes (stock analysis 3.3). */
-    private static final int AI_SCENE_FIRST = 10, AI_SCENE_LAST = 17;
 
     private interface Get<T> { T get() throws Exception; }
 
@@ -138,14 +133,14 @@ final class Play6Snapshot {
         }
         if (any(parts, PICTURE) && s.pictureMode != null) {
             int pm = s.pictureMode;
-            if (memcMode(pm)) s.memc = opt("668", g::getMemcLevel);
-            if (memcMode(pm)) s.localContrast = opt("651", g::getLocalContrast);
-            if (hdrMode(pm)) s.hdrAuto = opt("649", g::getHdrAuto);
-            if (pm == PictureMode.CUSTOM.wire) {
+            if (Play6MenuGates.memcMode(pm)) s.memc = opt("668", g::getMemcLevel);
+            if (Play6MenuGates.memcMode(pm)) s.localContrast = opt("651", g::getLocalContrast);
+            if (Play6MenuGates.hdrMode(pm)) s.hdrAuto = opt("649", g::getHdrAuto);
+            if (Play6MenuGates.custom(pm)) {
                 s.nr = opt("670", g::getNoiseReduction);
                 s.colorTemp = opt("684", g::getColorTemperature);
                 s.style = opt("175", g::getLumensModeRaw);
-                if (s.style != null && s.style == ColorTemp.CUSTOM.wire) s.rgb = opt("179", g::getRgbLevels);
+                if (s.style != null && s.style == Play6PanelIo.STYLE_CUSTOM) s.rgb = opt("179", g::getRgbLevels);
                 if (s.colorTemp != null && s.colorTemp == 3) {
                     s.wb[0] = opt("682", () -> g.getWb(WbItem.RED_GAIN));
                     s.wb[1] = opt("680", () -> g.getWb(WbItem.GREEN_GAIN));
@@ -237,31 +232,6 @@ final class Play6Snapshot {
 
     private static boolean any(int parts, int mask) {
         return (parts & mask) != 0;
-    }
-
-    /**
-     * The picture mode the panel shows for a 666 read: 10..17 (the AI scene sub-modes, by the order of the
-     * EN_PICTURE_MODE table in libxgimi.so: 10 AI_TV_PLAY .. 16 AI_MOVIE, 17 AI_FOOTBALL; UNVERIFIED on the
-     * device, stock analysis 3.3) as AI (10); every other value as read. Choosing AI still sends 667(0, 10).
-     */
-    static Integer shownPictureMode(Integer pm) {
-        // Integer.valueOf: a bare int in the ternary would unbox a null pm (NPE seen 2026-10-21 when a page opened
-        // before the first read)
-        return pm != null && pm >= AI_SCENE_FIRST && pm <= AI_SCENE_LAST ? Integer.valueOf(PictureMode.AI.wire) : pm;
-    }
-
-    /** Motion smoothing (668 / 669) exists only in Movie (1), TV (7) and Custom (3) (stock dayao tree). */
-    /**
-     * The modes whose stock page has HDR (image_mode_hdr in the stock tree: AI, Movie, Sport, TV, Custom, Office;
-     * not Performance and not Game; audit 2026-10-24, B4).
-     */
-    static boolean hdrMode(int pm) {
-        return pm == PictureMode.AI.wire || pm == PictureMode.MOVIE.wire || pm == PictureMode.SPORT.wire
-                || pm == PictureMode.TV.wire || pm == PictureMode.CUSTOM.wire || pm == PictureMode.OFFICE.wire;
-    }
-
-    static boolean memcMode(int pm) {
-        return pm == PictureMode.MOVIE.wire || pm == PictureMode.TV.wire || pm == PictureMode.CUSTOM.wire;
     }
 
     /**

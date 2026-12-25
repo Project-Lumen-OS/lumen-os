@@ -21,6 +21,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * The signal's reader (apps/core/lumen-signal SignalState) for the X50 family (X50 Ultra, Ultra Max, RS30 Ultra Max, Titan)
@@ -29,7 +30,7 @@ import java.util.function.Consumer;
  * rate (also with 122: it tells 23.976 from 24 Hz) and 148 game mode, and the panel's own reads: GmTvManager 131 ALLM,
  * 173 FreeSync, 163 IMAX Enhanced and
  * Filmmaker Mode, 153 the port, 75 Dolby Vision mode, 192 HGiG, 175 tone mapping, TemperatureManager 7 (red laser)
- * and 6, and the menu's own picture mode (GmTvManager 34) and MEMC reads (32, FD boost for Original, only on models
+ * and 6, and the menu's own picture mode (X50PictureNow: GmTvManager 34 with the game and the Dolby Vision mode) and MEMC reads (32, FD boost for Original, only on models
  * whose menu has MEMC). Which of these a model shows is its devices/&lt;c&gt;/signal.tsv.
  */
 public final class X50SignalReader implements SignalReader {
@@ -49,6 +50,11 @@ public final class X50SignalReader implements SignalReader {
     private static final int OK = 0, WIDTH = 1, HEIGHT = 2, RATE = 3, FIELDS = 5;
     /** whole Hz a panel timing can be (DisplayManager 57 verticalFreq): the 24p timings 119 and 120 up to a 240 Hz mode */
     private static final int PANEL_HZ_MIN = 24, PANEL_HZ_MAX = 240;
+
+    private final Supplier<Set<Integer>> userIds;
+
+    /** {@code userIds}: the vendor ids of the user's picture modes (lumen-menu CustomPictures.ids), any thread. */
+    public X50SignalReader(Supplier<Set<Integer>> userIds) { this.userIds = userIds; }
 
     /**
      * The colour space line (GmTvManager 204) only where the running firmware has the call (org.lumen.hal.GmpfFirmware;
@@ -91,7 +97,7 @@ public final class X50SignalReader implements SignalReader {
         });
     }
 
-    static SignalValues readOnHal(Gmpf g, List<SignalItem> items, int port) {
+    private SignalValues readOnHal(Gmpf g, List<SignalItem> items, int port) {
         SignalValues v = new SignalValues();
         for (SignalItem i : items) {
             try {
@@ -157,8 +163,10 @@ public final class X50SignalReader implements SignalReader {
                     case TONE_MAP: v.toneMap = g.hdrMapping() == 1; break;
                     case TEMP_LIGHT: v.tempLight = SignalFormat.temp(g.laserTemperature()); break;
                     case TEMP_SYSTEM: v.tempSystem = SignalFormat.temp(g.systemTemperature()); break;
-                    // the menu's own reads and tokens (X50PictureRows): picture mode, MEMC with Original (FD boost)
-                    case PICTURE_MODE: v.pictureMode = ModelMenu.of(App.bootModel()).pictureToken(g.pictureMode()); break;
+                    // the menu's own reads and tokens: picture mode, MEMC with Original (FD boost)
+                    case PICTURE_MODE:
+                        v.pictureMode = X50PictureNow.read(g, g, g, ModelMenu.of(App.bootModel()), userIds.get()).token;
+                        break;
                     case MEMC: v.memc = PictureSequences.memcToken(PictureSequences.memcRead(g)); break;
                     case COLOR_SPACE:
                         if (port >= HdmiHal.SOURCE_HDMI1 && port <= HdmiHal.SOURCE_HDMI3) {

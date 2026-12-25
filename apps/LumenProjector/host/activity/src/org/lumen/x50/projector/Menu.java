@@ -3,6 +3,7 @@ package org.lumen.x50.projector;
 
 import org.lumen.hdmi.EdidModes;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.PictureNow;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.Placement;
 
@@ -124,23 +125,17 @@ final class Menu {
         }
     }
 
-    /**
-     * Picture mode text key of a vendor id (34 read back): "pm_" + the token of the model's own modes (ModelMenu), and
-     * the names of the other stock ids the vendor may report (standard, movie, game, user, performance, HDR Vivid);
-     * anything else is "other", never the raw number.
-     */
+    /** Picture mode text key of a mode of the list; one that this model's list does not have is "other", never the raw number. */
     static String pictureModeKey(ModelMenu m, int id) {
-        String token = m.pictureToken(id);
-        if (token != null) return "pm_" + token;
-        switch (id) {
-            case 1: return "pm_standard";
-            case 7: return "pm_movie";
-            case 4: return "pm_game";
-            case 3: return "pm_user";
-            case 5: return "pm_performance";
-            case 26: return "pm_hdr_vivid";
-            default: return "pm_other";
-        }
+        return pictureKey(X50PictureNow.of(m, id, false, Collections.emptySet(), null));
+    }
+
+    /** Text key of the picture mode on screen; the Dolby Vision modes have the texts of the shared menu. */
+    static String pictureKey(PictureNow now) {
+        if (now.kind == PictureNow.Kind.UNREAD) return "unavailable";
+        if (now.kind == PictureNow.Kind.USER) return "pm_user";
+        boolean dolby = now.kind == PictureNow.Kind.DOLBY && !PictureNow.OTHER.equals(now.token);
+        return (dolby ? "lumen_m_" : "pm_") + now.token;
     }
 
     /** Why the dynamic black row is greyed: the office / PC picture mode, else (HDR Vivid) just "not available". */

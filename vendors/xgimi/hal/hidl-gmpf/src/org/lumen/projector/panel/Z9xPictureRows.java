@@ -9,16 +9,15 @@ import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.Family;
 import org.lumen.projector.display.ThreeD;
-import org.lumen.projector.hal.ColorTemp;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.HdmiSignal;
 import org.lumen.projector.hal.MemcLevel;
 import org.lumen.projector.hal.OutputTiming;
 import org.lumen.projector.hal.OutputTimingInfo;
-import org.lumen.projector.hal.PictureMode;
 import org.lumen.projector.hal.PictureReset;
 import org.lumen.projector.hal.PqItem;
 import org.lumen.projector.picture.ContrastHold;
+import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.source.TifHdmiState;
 
 import java.util.function.Consumer;
@@ -88,22 +87,20 @@ final class Z9xPictureRows extends Z9xRows {
                 }, cb);
                 return true;
             case PICTURE_MODE: {                                          // QPC:1682
-                int w = HidlMenuRules.pmWire(v);
-                PictureMode m = w < 0 ? null : PictureMode.fromWire(w);
-                if (m == null) return false;
-                write("667 picture mode " + m, (g, g2) -> {
-                    if (!g.setPictureMode(m)) throw new IllegalStateException("667 returned false");
-                    org.lumen.projector.AiScenePolicy.afterOwnWrite(g, m.wire);
+                Integer mode = PictureModes.model().wire(f, v);
+                if (mode == null) return false;
+                write("667 picture mode " + v + " " + mode, (g, g2) -> {
+                    if (!g.setPictureMode(mode)) throw new IllegalStateException("667 returned false");
+                    org.lumen.projector.AiScenePolicy.afterOwnWrite(g, mode);
                     return null;
                 }, cb);
                 return true;
             }
             case PICTURE_COLOR_TEMP: {                                    // QPC:1058
-                int i = HidlMenuRules.indexOf(HidlMenuRules.CT, v);
-                if (i < 0) return false;
-                final ColorTemp c = ColorTemp.values()[i];
-                write("174 color temp " + c, (g, g2) -> {
-                    g.setColorTemp(c);
+                Integer mode = PictureModes.model().wire(f, v);
+                if (mode == null) return false;
+                write("174 color temp " + v + " " + mode, (g, g2) -> {
+                    g.setColorTemp(mode);
                     ContrastHold.mutex(g, g2);                              // the vendor's DB_OFF:setlumensmode
                     return null;
                 }, cb);

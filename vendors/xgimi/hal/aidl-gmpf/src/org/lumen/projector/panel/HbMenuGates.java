@@ -23,9 +23,8 @@ import java.util.function.Predicate;
  * off removes its rows. Lumen rule: hide, never a disabled row.
  *
  * (2) the option tokens of the profile and the HB wire value of each (the values the HB vendor takes, GmpfClient
- * enums): the menu only ever sees the tokens. The picture mode, user mode base and colour temperature lists differ
- * per stock tree: they are the model's data (PictureTables, devices/<code>/hal/picture_modes.tsv), the rest is
- * the same on every model of the line.
+ * enums): the menu only ever sees the tokens. These are the same on every model of the line; the picture mode, user mode
+ * base and colour temperature lists differ per stock tree and are the model's data (picture/PictureModes).
  */
 public final class HbMenuGates {
     private HbMenuGates() {}
@@ -129,12 +128,6 @@ public final class HbMenuGates {
         final FeatureId feature;
         final Map<String, Integer> wire;
 
-        /** A table of the model's data: its rows as PictureTables read them last. */
-        Table(FeatureId feature) {
-            this.feature = feature;
-            wire = PictureTables.view(feature);
-        }
-
         Table(FeatureId feature, Object... pairs) {
             this.feature = feature;
             LinkedHashMap<String, Integer> m = new LinkedHashMap<>();
@@ -155,12 +148,6 @@ public final class HbMenuGates {
         }
     }
 
-    /** TV 33 / 34 picture mode (PictureMode): the model's stock image_mode_4_state rows (PictureTables). */
-    static final Table PICTURE_MODE = new Table(FeatureId.PICTURE_MODE);
-    /** TV 197 / 198 base of a user picture mode: the model's image_mode_custom_base_* list (PictureTables). */
-    static final Table CUSTOM_BASE = new Table(FeatureId.PICTURE_CUSTOM_BASE);
-    /** DISPLAY 4 / 5 lumens mode: the model's image_mode_4_color_temp_* list (PictureTables). */
-    static final Table COLOR_TEMP = new Table(FeatureId.PICTURE_COLOR_TEMP);
     /** TV 31 / 32 MEMC. */
     static final Table MEMC = new Table(FeatureId.PICTURE_MEMC, "off", 0, "low", 1, "medium", 2, "high", 3);
     /** TV 35 / 36 aspect ratio of the quick menu (21:9 / 32:9 = 5 / 6 belong to the game menu only). */
@@ -186,7 +173,7 @@ public final class HbMenuGates {
     /** Home screen choice. */
     static final Table LAUNCHER = new Table(FeatureId.SETTINGS_LAUNCHER, "lumen", 0, "classic", 1);
 
-    static final Table[] TABLES = {PICTURE_MODE, COLOR_TEMP, CUSTOM_BASE, MEMC, ASPECT, HDMI_RANGE, EDID, SOUND_MODE,
+    static final Table[] TABLES = {MEMC, ASPECT, HDMI_RANGE, EDID, SOUND_MODE,
             GAME_SPEED, GAME_MODE, ALLM, PROJECTION, OUTPUT, FORMAT, LAUNCHER};
 
     static Table table(FeatureId feature) {

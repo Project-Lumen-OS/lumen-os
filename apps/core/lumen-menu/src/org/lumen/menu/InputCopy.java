@@ -163,7 +163,7 @@ public final class InputCopy {
 
     /** A copy of the picture mode and signal type of {@code now} can be undone. */
     public boolean canUndo(MenuState now) {
-        String k = keyHere(now);
+        String k = key(now);
         Entry e = k == null ? null : stored().entries.get(k);
         return e != null && e.undo > 0;
     }

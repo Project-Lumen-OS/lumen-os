@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.game;
 
+import org.lumen.menu.PictureNow;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.MemcLevel;
 import org.lumen.projector.hal.NoiseReduction;
-import org.lumen.projector.hal.PictureMode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,12 +20,6 @@ import java.util.List;
  */
 public final class GmpfGamePicture {
     private GmpfGamePicture() {}
-
-    /** The AI scenes 10..17 read as the AI mode (PictureMode.fromWire), so a scene change is no picture mode change. */
-    static int plain(int raw) {
-        PictureMode m = PictureMode.fromWire(raw);
-        return m == null ? raw : m.wire;
-    }
 
     /** The gmpf calls of the shared rule. */
     static GamePicture.Vendor vendor(final GmpfClient g, final Gmpf2Client g2) {
@@ -51,7 +45,7 @@ public final class GmpfGamePicture {
         return new GamePicture.Vendor() {
             @Override public int[] prop() throws Exception { return g2.getGameModeProp(); }
             @Override public int hdrType() throws Exception { return g.getHdrType(); }
-            @Override public int mode() throws Exception { return plain(g.getPictureModeRaw()); }
+            @Override public int mode() throws Exception { return PictureNow.plain(g.getPictureModeRaw()); }   // a scene change is no mode change
             @Override public List<GamePicture.Latency> latency() { return latency; }
         };
     }

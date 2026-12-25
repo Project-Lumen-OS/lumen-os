@@ -3,6 +3,7 @@ package org.lumen.projector.panel;
 
 import android.util.Log;
 
+import org.lumen.menu.PictureNow;
 import org.lumen.projector.Hal;
 import org.lumen.projector.game.GameProfile;
 import org.lumen.projector.game.GameState;
@@ -22,12 +23,14 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.IntFunction;
 
 /**
  * The signal's reader (apps/core/lumen-signal SignalState) over this app's own gmpf clients: Z9X HIDL IGmpf 662 / 620 / 157 /
  * 634 / 661 / 438 / 439 (LED sensor), IGmpf2 310 / 300 / 271 / 279 / 55 / 269, and on the HB the same client methods
  * over its AIDL codes (TV 38 / 78, DM 57, TV 64 / 39 / 131 / 146 / 173 / 163 / 153 / 192 / 175, DM 148, TEMPERATURE 6),
- * and the menu's own picture mode and MEMC reads (Z9X IGmpf 666 / 668, HB TV 34 / 32) named by {@link SignalMenuTokens}.
+ * and the menu's own picture mode and MEMC reads (Z9X IGmpf 666 / 668, HB TV 34 / 32), named by the family as its menu
+ * names them.
  * A call a model's code table lacks throws before anything is sent, so its row stays hidden. Never IGmpf 194, 275 or
  * IGmpf2 252. Which of these a model shows is its devices/&lt;c&gt;/signal.tsv.
  */
@@ -43,20 +46,24 @@ public final class GmpfSignalReader implements SignalReader {
     /** getHdmiHwConfig fields: hwPortId, cecEnable, arcEnable, physicalAddr. */
     private static final int HW_CEC = 1, HW_ARC = 2, HW_ADDRESS = 3, HW_FIELDS = 4;
 
-    private final SignalMenuTokens tokens;
+    private final IntFunction<PictureNow> picture;
+    private final IntFunction<String> memc;
 
-    /** {@code tokens}: this model's menu tables for the picture mode and motion smoothing rows. */
-    public GmpfSignalReader(SignalMenuTokens tokens) { this.tokens = tokens; }
+    /** What the family's menu makes of a picture mode answer (HAL thread) and of a motion compensation level. */
+    public GmpfSignalReader(IntFunction<PictureNow> picture, IntFunction<String> memc) {
+        this.picture = picture;
+        this.memc = memc;
+    }
 
     @Override public Set<SignalItem> items() { return ITEMS; }
 
     @Override public int hdmiPort() { return Math.max(0, GameProfile.activePort()); }
 
     @Override public void read(List<SignalItem> items, int port, Consumer<SignalValues> cb) {
-        Hal.query((g, g2) -> readOnHal(g, g2, items, port, tokens), cb::accept);
+        Hal.query((g, g2) -> readOnHal(g, g2, items, port), cb::accept);
     }
 
-    static SignalValues readOnHal(GmpfClient g, Gmpf2Client g2, List<SignalItem> items, int port, SignalMenuTokens tokens) {
+    private SignalValues readOnHal(GmpfClient g, Gmpf2Client g2, List<SignalItem> items, int port) {
         SignalValues v = new SignalValues();
         for (SignalItem i : items) {
             try {
@@ -105,9 +112,9 @@ public final class GmpfSignalReader implements SignalReader {
                     case TONE_MAP: v.toneMap = g2.getHdrDynamicToneMapping(); break;
                     case TEMP_LIGHT: v.tempLight = SignalFormat.temp(g.getSensorTemperature(LED_SENSOR)); break;
                     case TEMP_SYSTEM: v.tempSystem = SignalFormat.temp(g.getSystemTemperature()); break;
-                    // the menu's own reads (Snapshot: 666 picture mode, 668 MEMC) named with the menu's tokens
-                    case PICTURE_MODE: v.pictureMode = tokens.pictureMode(g.getPictureModeRaw()); break;
-                    case MEMC: v.memc = tokens.memc(g.getMemcLevel()); break;
+                    // the menu's own reads (Snapshot: 666 picture mode, 668 MEMC)
+                    case PICTURE_MODE: v.pictureMode = picture.apply(g.getPictureModeRaw()).token; break;
+                    case MEMC: v.memc = memc.apply(g.getMemcLevel()); break;
                     case GAME: {
                         GameState game = GameState.of(g2.getGameModeProp());
                         if (game != null) v.game = game.running;

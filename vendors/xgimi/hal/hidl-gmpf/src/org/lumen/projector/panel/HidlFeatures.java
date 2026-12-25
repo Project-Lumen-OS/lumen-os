@@ -217,21 +217,8 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
         return in;
     }
 
-    /** The colour temperatures of this line's stock map (the menu profile's options), read once. */
-    private volatile List<String> ctOptions;
-
-    private List<String> ctOptions() {
-        List<String> o = ctOptions;
-        if (o == null) {
-            o = org.lumen.projector.panel.MenuController.profile(app).options(FeatureId.PICTURE_COLOR_TEMP);
-            ctOptions = o;
-        }
-        return o;
-    }
-
     /** The app's own stores the 1.0.10 panel read next to the HAL (prefs, pending changes, audio, home screen). */
     private void addStores(HidlMenuRules.In in) {
-        in.ctOptions = ctOptions();
         in.storedGameMode = prefs.getInt(KEY_GAME_MODE, -1);
         boolean u120 = prefs.getBoolean(KEY_ULTRA_120, false);
         if (in.ultra120 != null && in.ultra120 != u120) prefs.edit().putBoolean(KEY_ULTRA_120, in.ultra120).apply();   // QPC:2126

@@ -1,0 +1,14 @@
+# The picture tables of this stock settings tree, read by the projector app (vendors/xgimi/hal/gmpf picture/PictureModes;
+# the recipe ships the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
+# Source: the stock settings app of the RS 20 line (newsettings release_838 of v1.6.55), trees settings_tree_product_athena*.
+# No Standard there: the vendor value 1, Standard on the Z9X tree, is another mode of these trees, so it reads as Other. The
+# stock modes without a row (rs20/stock.tsv, gap rows) are neither offered nor named. Colour temp 2 (0) is this line's own.
+picture.mode	ai	10	image_mode_ai
+picture.mode	sport	9	image_mode_sport
+picture.mode	hdr_vivid	26	image_mode_hdr_vivid
+picture.mode	color_accuracy	29	image_mode_prof_color_accuracy
+picture.mode	office	25	image_mode_office_platform_9270
+picture.mode	performance	5	image_mode_performance
+picture.color_temp	d65	16	image_mode_3_color_temp
+picture.color_temp	color_temp_1	17	image_mode_3_color_temp
+picture.color_temp	color_temp_2	0	image_mode_3_color_temp

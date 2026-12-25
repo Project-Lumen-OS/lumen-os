@@ -2,11 +2,13 @@
 package org.lumen.projector.panel;
 
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.PictureNow;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Values;
 import org.lumen.projector.hal.PqItem;
+import org.lumen.projector.picture.PictureModes;
 
 import java.util.function.Consumer;
 
@@ -27,7 +29,7 @@ final class Play6PictureRows extends Play6Rows {
                 return null;
             }
             case PICTURE_COLOR_TEMP: {
-                Integer w = Play6MenuGates.COLOR_TEMP.wire(value);
+                Integer w = PictureModes.model().wire(feature, value);
                 if (w == null) throw new IllegalArgumentException("colour temperature " + value);
                 if (!Play6MenuGates.custom(g.getPictureModeRaw())) return "";
                 g.setColorTemperature(w);                                            // 685
@@ -88,12 +90,11 @@ final class Play6PictureRows extends Play6Rows {
 
     /** Picture mode: locked in Game (refusal; Performance was asked by the menu, Play6MenuGates.confirm), else 667(0, m). */
     void setPictureMode(String value, Play6MenuGates.Read r, Consumer<Result> cb) {
-        Integer m = Play6MenuGates.PICTURE_MODE.wire(value);
-        if (m == null) { refuse(cb, null); return; }
-        if (m.equals(Play6MenuGates.shownPictureMode(r.pictureMode))) { refuse(cb, null); return; }
+        Integer m = PictureModes.model().wire(FeatureId.PICTURE_MODE, value);
+        if (m == null || r.pictureMode != null && PictureNow.plain(r.pictureMode) == m) { refuse(cb, null); return; }
         write("667 picture mode " + m, cb, (g, g2) -> {
             if (Play6MenuGates.gamePicture(g.getPictureModeRaw())) return "p6_pic_game_hint";
-            if (!g.setPictureMode(Play6Values.pictureMode(m))) throw new IllegalStateException("667 returned false");
+            if (!g.setPictureMode(m)) throw new IllegalStateException("667 returned false");
             org.lumen.projector.AiScenePolicy.afterOwnWrite(g, m);
             return null;
         });

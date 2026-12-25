@@ -595,6 +595,10 @@ public final class SignalTest {
         assertWithMessage("game mode on: the picture mode row says the game mode runs beside the kept picture mode")
                 .that(s.cardRows.toString().contains("M:picture.mode = picture.mode=standard") && s.cardRows.toString().contains("r_game_mode"))
                 .isTrue();
+        v.pictureMode = "game";
+        assertWithMessage("the game picture named: the row says Game once, without the note")
+                .that(SignalSheet.build(v, allItems(), MENU).cardRows.toString()).contains("M:picture.mode = picture.mode=game]");
+        v.pictureMode = "standard";
         v.game = false;
         assertWithMessage("game mode off: no game note on the picture mode row")
                 .that(!v.sheet(allItems(), MENU).cardRows.toString().contains("r_game_mode")).isTrue();

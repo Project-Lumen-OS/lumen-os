@@ -59,6 +59,8 @@ file      devices/g0082/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv
 # the unit's model code for the family adapter (core UnitModel reads the vendor's model_prop): the auto keystone
 # pattern of the unit's stock feature list (hidl-gmpf Family.akInstall: the RS 20 stock draws the board)
 file      vendors/xgimi/vendor.conf assets/lumen_vendor/vendor.conf
+# the model's picture mode and colour temperature lists (gmpf picture/PictureModes)
+file      {device}/hal/picture_modes.tsv assets/lumen_hal/picture_modes.tsv
 # the shared gmpf clients (GmpfBase / Gmpf2Base and their call layer) under the Z9X GmpfClient / Gmpf2Client
 module    lumen-gmpf
 # the shared media route rules (apps/core/lumen-audio: MediaPath, ArcAside)

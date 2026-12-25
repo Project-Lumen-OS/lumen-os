@@ -13,13 +13,13 @@ import java.util.List;
  * only in picture 4; the porting layer's PlatformPicture::setPqMode keeps m_bGameModeEnable only for PQ mode 1). Any
  * other picture mode loads with the game flag 0: the input lag and the 4:4:4 path of the game mode go, while
  * getGameModeProp still reads on. No vendor call sets the flag for another picture,
- * so the option was dead on every line and is gone; the menu names the game picture while the game mode runs
- * ({@link #GAME_TOKEN}).
+ * so the option was dead on every line and is gone; the menu names the game picture while the game mode runs (lumen-menu
+ * PictureNow).
  *
  * <h3>Copy into Game</h3> The menu's copy of a picture mode's values into the game picture (lumen-menu InputCopy) needs
- * both: the adapter names the game picture ({@link #GAME_TOKEN}; MT9681 by the game mode state, the gmpf AIDL line by
- * {@link #modeToken}) and the vendor keeps user values of picture 4 (the field rules of its picture database list mode 4
- * on the MT9681 lines and the gmpf AIDL line). The gmpf HIDL line's rules list no picture field for mode 4 (the vendor
+ * both: the adapter names the game picture (the gmpf getters read its id 4, the MT9681 getter answers the user's mode
+ * there, so that family goes by the game mode state) and the vendor keeps user values of picture 4 (the field rules of
+ * its picture database list mode 4 on the MT9681 lines and the gmpf AIDL line). The gmpf HIDL line's rules list no picture field for mode 4 (the vendor
  * keeps no user value of that line's game picture), so its menu keeps the row off with that reason.
  *
  * <h3>Left over</h3> While the option was on, Lumen turned the settings that add frames of delay (motion compensation,
@@ -31,14 +31,6 @@ import java.util.List;
 public final class GamePicture {
     /** No value: an unread level, nothing held. */
     public static final int NONE = -1;
-    /** The picture mode token of the vendor's own game picture (label "Game"). */
-    public static final String GAME_TOKEN = "game";
-    /**
-     * The vendor's id of its game picture, picture mode 4 on every line with a game mode (its picture table sets the PQ
-     * game flag in row 4 only). The gmpf getters (HIDL 666, AIDL TV 34) read it while the game mode runs; the MT9681
-     * getter answers the user's mode there, so that family names the game picture by the game mode state instead.
-     */
-    public static final int MODE = 4;
 
     private static final String PICK = "pick_", HELD = "held_";
 
@@ -82,19 +74,6 @@ public final class GamePicture {
     }
 
     private GamePicture() {}
-
-    /** True when a picture mode read ({@code raw}, null = not read) is the vendor's game picture {@link #MODE}. */
-    public static boolean isGame(Integer raw) {
-        return raw != null && raw == MODE;
-    }
-
-    /**
-     * The picture mode token of a gmpf read: the game picture is {@link #GAME_TOKEN} (the picture mode row shows Game,
-     * Copy into Game keys its values by it), any other read keeps the adapter's own token {@code other}.
-     */
-    public static String modeToken(Integer raw, String other) {
-        return isGame(raw) ? GAME_TOKEN : other;
-    }
 
     /** The store key of the user's own level of setting {@code name} in {@code mode} with {@code hdrType}. */
     public static String heldKey(int mode, int hdrType, String name) {

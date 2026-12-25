@@ -3,8 +3,8 @@ package org.lumen.projector.panel;
 
 import android.util.Log;
 
+import org.lumen.menu.PictureNow;
 import org.lumen.projector.game.GameState;
-import org.lumen.projector.hal.ColorTemp;
 import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -36,12 +36,9 @@ import org.lumen.projector.hal.SoundEffect;
 final class Snapshot {
     private static final String TAG = "LumenPanel";
 
-    Integer source, hdr, pictureMode, lamp, colorTemp, memc, fmt3d, gameOption, aspect, soundEffect,
+    Integer source, hdr, pictureMode, lamp, memc, fmt3d, gameOption, aspect, soundEffect,
             soundProcess, putMode;
-    /**
-     * Lumen OS 1.0.8: raw IGmpf 175 lumens mode, null = read failed. colorTemp = its wire only when the device's
-     * ColorTemp lists it (Z9X 16 / 17, HB 0 / 16), else null, as before.
-     */
+    /** Raw IGmpf 175 lumens mode, null = read failed: the colour temperature, or the mode that a picture mode holds. */
     Integer lumensMode;
     final Integer[] pq = new Integer[4];   // PqItem order: BRIGHTNESS, CONTRAST, SATURATION, SHARPNESS
     /** Lumen OS 1.0.4: IGmpf2 283 original frame rate (stock blocks motion smoothing while it is on). */
@@ -55,6 +52,9 @@ final class Snapshot {
     Boolean powerOnAc;
     /** System temperature, deg C (Z9X IGmpf 438, HB TemperatureManager 6): the General row; null = read failed. */
     Integer temperature;
+    /** HB only, set by AidlMenuFeatures: what the pictureMode answer is, and the base (TV 198) while it is a user mode. */
+    PictureNow picture;
+    Integer customBase;
     /** HB only, set by AidlMenuFeatures where its gate is on: senior colour token (TV 179 / 181), rainbow reduction (DM 203). */
     String elderColor;
     Boolean antiRbe;
@@ -92,7 +92,6 @@ final class Snapshot {
         s.pictureMode = opt("666", g::getPictureModeRaw);
         s.lamp = opt("177", g::getLampLevel);
         s.lumensMode = opt("175", g::getLumensModeRaw);
-        s.colorTemp = listedColorTemp(s.lumensMode);
         s.memc = opt("668", g::getMemcLevel);
         PqItem[] items = PqItem.values();
         for (int i = 0; i < items.length && i < s.pq.length; i++) {
@@ -154,13 +153,6 @@ final class Snapshot {
     }
 
     /** 3D (or 3D-to-2D) active. Stock is3dMode: getCurrent3DFormat() != 1. Unknown counts as active. */
-    /** Wire of a listed ColorTemp, null otherwise. Not a HAL call. */
-    private static Integer listedColorTemp(Integer raw) {
-        if (raw == null) return null;
-        for (ColorTemp c : ColorTemp.values()) if (c.wire == raw) return c.wire;
-        return null;
-    }
-
     boolean is3dActive() {
         if (fmt3d == null) return true;
         return fmt3d != 1 || Boolean.TRUE.equals(is3dTo2d);

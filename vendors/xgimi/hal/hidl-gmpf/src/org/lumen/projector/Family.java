@@ -6,6 +6,7 @@ import android.media.AudioDeviceCallback;
 import android.os.Handler;
 import android.util.Log;
 
+import org.lumen.menu.PictureNow;
 import org.lumen.menu.PictureSpot;
 import org.lumen.projector.audio.AudioPorts;
 import org.lumen.projector.hal.Gmpf2Client;
@@ -13,9 +14,11 @@ import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.KstPoint;
 import org.lumen.projector.hal.SoundProcess;
 import org.lumen.projector.panel.FamilyColorSpace;
+import org.lumen.projector.panel.HidlMenuRules;
 import org.lumen.projector.panel.PanelRules;
 import org.lumen.projector.panel.RefusalReason;
 import org.lumen.projector.panel.RuleNotes;
+import org.lumen.projector.picture.PictureModes;
 
 /**
  * What the HIDL gmpf family (the Z9X and the RS 20 line) answers where the one projector core asks its family
@@ -199,9 +202,13 @@ public final class Family {
     /** The unit's model code (core UnitModel, through this recipe's vendor.conf asset), "" when unknown. */
     private static volatile String sModel = "";
 
-    /** App.onCreate, before HalController: the unit's model code from the core (the auto keystone pattern reads its feature list). */
+    /**
+     * App.onCreate, before HalController: the unit's model code from the core (the auto keystone pattern reads its feature
+     * list) and the model's picture modes.
+     */
     public static void init(Context app, String model) {
         sModel = model == null ? "" : model;
+        PictureModes.load(() -> app.getAssets().open(PictureModes.ASSET));
     }
 
     /** App.startModules: the family's own CEC modules (none on this family). */
@@ -274,10 +281,11 @@ public final class Family {
     public static void onHdmiPlayerStart(Context app, org.lumen.projector.hal.GmpfClient g) {
     }
 
-    /** App: the signal panel's tokens of this family's gmpf values. */
-    public static org.lumen.projector.panel.Z9xSignalTokens signalTokens() {
-        return new org.lumen.projector.panel.Z9xSignalTokens();
-    }
+    /** panel.GmpfSignalReader, HAL thread: the picture mode of a 666 answer, as the menu names it. */
+    public static PictureNow pictureNow(Context app, Integer raw) { return HidlMenuRules.pictureNow(raw); }
+
+    /** panel.GmpfSignalReader: the motion compensation level of a 668 answer, as the menu names it. */
+    public static String memcToken(int level) { return HidlMenuRules.memcToken(level); }
 
     /** App: the interface resolution row (display.UiResolution) runs on this family. */
     public static boolean uiResolution() {

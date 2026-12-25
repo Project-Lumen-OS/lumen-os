@@ -5,13 +5,13 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
-import org.lumen.menu.CustomModes;
 import org.lumen.menu.ElderColorRule;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
 import org.lumen.menu.TemperatureText;
 import org.lumen.menu.FeatureKind;
 import org.lumen.menu.MenuState;
+import org.lumen.menu.PictureNow;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.Hal;
@@ -28,11 +28,12 @@ import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.AidlFeatures;
-import org.lumen.projector.hal.PictureMode;
+import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.source.TifHdmiState;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.ScreenReturnActivity;
 
+import java.util.Collections;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -125,20 +126,26 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
         Hal.query((g, g2) -> g.getCurrentInputSource(), in -> cb.accept(in));
     }
 
-    /** The base of the user picture mode of the last snapshot (TV 198), null outside one; HAL thread writes it. */
-    private volatile Integer customBase;
-
     /**
-     * A picture mode id the vendor enum does not name: one CreateNewCustomImageMode made (TV 34 reads it back). The
-     * vendor's game picture is none (GamePicture.MODE: the game mode loads it, no user mode entry names it).
+     * HAL thread: what a TV 34 answer is on this model. The vendor's getter reads the game picture itself while the game
+     * mode runs; Dolby Vision has no list of its own on this line.
      */
-    static boolean userMode(Integer raw) {
-        return raw != null && raw >= 0 && !GamePicture.isGame(raw) && PictureMode.fromWire(raw) == null;
+    public static PictureNow pictureNow(Context c, Integer raw) {
+        return PictureNow.of(raw, false, PictureModes.model()::mode, userModes(c), null);
     }
+
+    /** The vendor ids of the user's picture modes; none on a unit whose stock has no such modes. */
+    static Set<Integer> userModes(Context c) {
+        return AidlFeatures.on(AidlFeatures.F.CUSTOM_PICTURE_MODE) ? CustomPictures.ids(c) : Collections.emptySet();
+    }
+
+    /** The motion compensation option of a TV 32 level, null for a level the menu does not list. */
+    public static String memcToken(int level) { return HbMenuGates.MEMC.token(level); }
 
     /** HAL thread. */
     private Snapshot snapshot(GmpfClient g, Gmpf2Client g2) {
         Snapshot sn = Snapshot.read(g, g2);
+        sn.picture = pictureNow(app, sn.pictureMode);
         sn.tifHdmi = TifHdmiState.read(app);
         Set<FeatureId> on = implemented();
         if (on.contains(FeatureId.EYE_ELDER_COLOR)) {
@@ -147,11 +154,9 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
         if (on.contains(FeatureId.PICTURE_ANTI_RBE)) {
             try { sn.antiRbe = g.getRainbowReductionStatus() == ON; } catch (Throwable t) { Log.d(TAG, "read 203: " + t); }
         }
-        Integer base = null;
-        if (on.contains(FeatureId.PICTURE_CUSTOM_BASE) && userMode(sn.pictureMode)) {
-            try { base = g.customPictureBase(sn.pictureMode); } catch (Throwable t) { Log.d(TAG, "read 198: " + t); }
+        if (on.contains(FeatureId.PICTURE_CUSTOM_BASE) && sn.picture.kind == PictureNow.Kind.USER) {
+            try { sn.customBase = g.customPictureBase(sn.pictureMode); } catch (Throwable t) { Log.d(TAG, "read 198: " + t); }
         }
-        customBase = base;
         sn.soundPathActive = AudioPathReporter.isActive(g);
         sn.soundPath = AudioPathReporter.confirmedPath();
         return sn;
@@ -177,18 +182,13 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
         b.number(FeatureId.LAMP, sn.lamp);
         if (AidlFeatures.on(AidlFeatures.F.BOOST)) b.on(FeatureId.BOOST, sn.boost);
         // picture
-        PictureMode pm = sn.pictureMode == null ? null : PictureMode.fromWire(sn.pictureMode);
-        boolean user = userMode(sn.pictureMode) && implemented().contains(FeatureId.PICTURE_CUSTOM_NEW);
-        // the vendor's game picture (TV 34 reads 4 while the game mode runs) is named: the row shows Game, Copy into Game
-        // keys its values by it (InputCopy.GAME; this line's vendor store keeps user values of picture 4)
-        String own = user ? CustomModes.token(sn.pictureMode) : pm == null ? null : HbMenuGates.PICTURE_MODE.token(pm.wire);
-        b.put(FeatureId.PICTURE_MODE, GamePicture.modeToken(sn.pictureMode, own));
-        Integer base = customBase;
-        if (user && base != null) b.put(FeatureId.PICTURE_CUSTOM_BASE, HbMenuGates.CUSTOM_BASE.token(base));
+        PictureModes modes = PictureModes.model();
+        b.put(FeatureId.PICTURE_MODE, sn.picture.token);
+        b.put(FeatureId.PICTURE_CUSTOM_BASE, modes.token(FeatureId.PICTURE_CUSTOM_BASE, sn.customBase));
         b.hdr(HdrFormat.ofHdrType(sn.hdr));                     // the picture page names it, the support lists grey by its kind
         String[] items = {"brightness", "contrast", "saturation", "sharpness"};    // PqItem order
         for (int i = 0; i < items.length && i < sn.pq.length; i++) b.number(FeatureId.pq(items[i]), sn.pq[i]);
-        if (AidlFeatures.on(AidlFeatures.F.COLOR_TEMP)) b.put(FeatureId.PICTURE_COLOR_TEMP, HbMenuGates.COLOR_TEMP.token(sn.colorTemp));
+        if (AidlFeatures.on(AidlFeatures.F.COLOR_TEMP)) b.put(FeatureId.PICTURE_COLOR_TEMP, modes.token(FeatureId.PICTURE_COLOR_TEMP, sn.lumensMode));
         b.put(FeatureId.PICTURE_MEMC, HbMenuGates.MEMC.token(sn.memc));
         b.on(FeatureId.PICTURE_ANTI_RBE, sn.antiRbe);
         b.put(FeatureId.EYE_ELDER_COLOR, sn.elderColor);

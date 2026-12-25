@@ -14,6 +14,7 @@ import android.util.Log;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.panel.CustomPictures;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.ui.ActivityPanelHost;
@@ -22,6 +23,7 @@ import org.lumen.projector.ui.ScreenReturnActivity;
 import org.lumen.ui.TvFocus;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
@@ -107,7 +109,7 @@ public final class X50Menu {
     static void installGameMenu(Context c) {
         Context app = c.getApplicationContext();
         ProjectorMenu.installGameMenu(app);                     // X50GameIo in the activity host (Family)
-        org.lumen.signal.SignalPanel.install(app, new X50SignalReader(), new org.lumen.projector.panel.MenuSignalText());
+        org.lumen.signal.SignalPanel.install(app, new X50SignalReader(() -> CustomPictures.ids(app)), new org.lumen.projector.panel.MenuSignalText());
         org.lumen.sensors.SensorPanel.install(app, new X50SensorReader());
         org.lumen.wallcolor.WallColor.install(app, new X50WallColor());
         Log.i(App.TAG, "game menu installed (activity host, HDMI 1..3)");
@@ -183,6 +185,10 @@ public final class X50Menu {
         }
 
         @Override public int hdmiPort() { return GameBridge.activePort(); }
+
+        @Override public Set<Integer> userModes() { return CustomPictures.ids(app); }
+
+        @Override public void userModeMade(int id) { CustomPictures.made(id); }
 
         @Override public void autoFocus() {
             KeyReceiver.focusNotice(app);

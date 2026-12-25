@@ -1,5 +1,5 @@
 # The picture modes of the Dangbei D7X Pro (G0092) stock settings tree, in stock order, with their vendor ids, held
-# against the G0082 table of the HIDL gmpf family (the menu rules' PM / PM_WIRE arrays). Source: the unit's own
+# against the G0082 table (devices/g0082/hal/picture_modes.tsv). Source: the unit's own
 # newsettings 6.02.05.68_db (a user report, release_838_newsettings.slim.apk): the children of
 # image/image_mode_3_state of raw/settings_tree_product_mudanpro and each node's definition in res raw (*.json: "action",
 # "other" = the vendor id setPictureMode sends).

@@ -10,8 +10,6 @@ import java.util.function.ToIntFunction;
 public final class Play6Values {
     private Play6Values() {}
 
-    public static PictureMode pictureMode(int v) { return of(PictureMode.values(), v, m -> m.wire, "picture mode"); }
-    public static ColorTemp pictureStyle(int v) { return of(ColorTemp.values(), v, m -> m.wire, "picture style"); }
     public static MemcLevel memc(int v) { return of(MemcLevel.values(), v, m -> m.wire, "memc level"); }
     public static NoiseReduction noiseReduction(int v) { return of(NoiseReduction.values(), v, m -> m.wire, "noise reduction"); }
     public static HdmiRange hdmiRange(int v) { return of(HdmiRange.values(), v, m -> m.wire, "hdmi range"); }

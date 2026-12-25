@@ -1,4 +1,4 @@
-# The picture tables of this image's stock settings tree, read by the aidl-gmpf menu adapter (panel/PictureTables;
+# The picture tables of this image's stock settings tree, read by the projector app (gmpf picture/PictureModes;
 # the HB line recipe ships it as assets/lumen_hal/picture_modes.tsv through {device}/hal/picture_modes.tsv). One row per
 # option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
 # Source: the stock settings app of G0147 v3.2.1 (newsettings 6.03.02.32 of the official FULL package), tree

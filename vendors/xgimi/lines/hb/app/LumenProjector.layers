@@ -64,7 +64,7 @@ file      {device}/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv
 # the feature table (aidl-gmpf AidlFeatures): which model codes the menu was checked against, what each one hides
 file      vendors/xgimi/vendor.conf assets/lumen_vendor/vendor.conf
 file      {device}/hal/model_features.tsv assets/lumen_hal/model_features.tsv
-# the model's picture mode, user mode base and colour temperature lists (aidl-gmpf panel/PictureTables)
+# the model's picture mode, user mode base and colour temperature lists (gmpf picture/PictureModes)
 file      {device}/hal/picture_modes.tsv assets/lumen_hal/picture_modes.tsv
 # the shared gmpf clients (GmpfBase / Gmpf2Base and their call layer); the HB clients, its AIDL transport, its codes
 # and rules are aidl-gmpf hal/ (GmpfClient, Gmpf2Client, AidlWire, HbCodes, HbRules)

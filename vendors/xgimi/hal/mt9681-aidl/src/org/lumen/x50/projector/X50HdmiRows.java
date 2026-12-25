@@ -60,14 +60,8 @@ final class X50HdmiRows extends X50Rows {
     /** The last {@link #readRows} pass read a running game mode (148) on an HDMI input. */
     private boolean gameRunning;
 
-    /**
-     * After every other row (the user mode's token included): while the game mode runs the vendor runs its own game
-     * picture, whatever the picture getter answers (core GamePicture), so the picture mode row names it.
-     */
-    void readGameTruth(MenuState.Builder b) {
-        if (!gameRunning) return;
-        read(b, x -> x.put(FeatureId.PICTURE_MODE, GamePicture.GAME_TOKEN));
-    }
+    /** HAL thread, after {@link #readRows}: the vendor runs its own game picture, whatever the picture getter answers. */
+    boolean gameRuns() { return gameRunning; }
 
     @Override Result set(FeatureId feature, String value) throws Exception {
         switch (feature) {

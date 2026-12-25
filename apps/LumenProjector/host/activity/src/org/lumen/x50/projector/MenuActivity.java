@@ -34,9 +34,11 @@ import android.widget.TextView;
 
 import org.lumen.icons.Icons;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.PictureNow;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.projector.cec.EarcLink;
 import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.panel.CustomPictures;
 import org.lumen.remote.RemotePairing;
 
 import java.util.EnumMap;
@@ -722,8 +724,9 @@ public final class MenuActivity extends Activity {
     private void readPicture() {
         int mode = -1;
         try {
-            mode = hal.pictureMode();
-            show(MenuRow.PICTURE_MODE, str(Menu.pictureModeKey(stockMenu, mode)));
+            PictureNow now = X50PictureNow.read(hal, hdmi, gmpf, stockMenu, CustomPictures.ids(this));
+            mode = now.raw;
+            show(MenuRow.PICTURE_MODE, str(Menu.pictureKey(now)));
         } catch (Exception e) {
             fail(MenuRow.PICTURE_MODE, e);
         }

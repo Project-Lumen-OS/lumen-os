@@ -56,6 +56,12 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
     static final int WINDOW_MAIN = 0;
     /** EN_XGIMI_PICTURE_MODE AI scenes: tv 10 .. football 17 (stock XRMService defaultvideoinfo). */
     static final int AI_SCENE_FIRST = 10, AI_SCENE_LAST = 17;
+    /** Picture modes with a rule of their own: the vendor loads its game picture itself, the Youku modes need its app. */
+    private static final int PICTURE_MODE_GAME = 4, PICTURE_MODE_OFFICE = 25;
+    private static final int[] PICTURE_MODES_YOUKU = {19, 20};
+    /** setDlpLumensMode values that are no colour temperature: 7 most light, 8 least light, 15 test and Performance. */
+    private static final int[] LUMENS_MODES_NOT_SENT = {7, 8, 15};
+    private static final int LUMENS_MODE_MAX = 24;
     private static final int PERCENT_MAX = 100;
     private static final int FOCUS_STATUS_REMOTE_AF = 44;      // stock FocusUIV2.autoFocus (remote key)
     private static final int FOCUS_STATUS_UI_READY = 17;       // stock FocusUIV2.start: the power-on AF flow
@@ -359,12 +365,16 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
         wire.u8(key(SET_DLP_LUMENS_LEVEL), checkRange("lamp level", level, LAMP_MIN, LAMP_MAX));
     }
 
-    /** getDlpLumensMode() raw; Snapshot keeps the colour temperature only for this projector's ColorTemp values. */
+    /** getDlpLumensMode() raw: the colour temperature, or the lumens mode that a picture mode holds. */
     public int getLumensModeRaw() throws RemoteException { return wire.retU8(key(GET_DLP_LUMENS_MODE)); }
-    /** setDlpLumensMode(c): this projector's ColorTemp values only. Re-read the lamp level afterwards. */
-    public void setColorTemp(ColorTemp c) throws RemoteException {
+    /**
+     * setDlpLumensMode(mode): a colour temperature of this model's own list (picture_modes.tsv), never the most light, the
+     * least light or the test mode. Re-read the lamp level afterwards.
+     */
+    public void setColorTemp(int mode) throws RemoteException {
+        if (oneOf(mode, LUMENS_MODES_NOT_SENT)) throw new IllegalArgumentException("lumens mode " + mode + " is no colour temperature");
         gate(GmpfGate.COLOR_TEMP, "setDlpLumensMode");
-        wire.u8(key(SET_DLP_LUMENS_MODE), c.wire);
+        wire.u8(key(SET_DLP_LUMENS_MODE), checkRange("lumens mode", mode, 0, LUMENS_MODE_MAX));
     }
 
     /** Light / screen on. */
@@ -431,12 +441,18 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
     public int getSystemTemperature() throws RemoteException { return wire.retU8(key(GET_SYSTEM_TEMPERATURE)); }
 
     // ------------------------------------------------------------------ picture (window 0)
-    /** getPictureMode(0): 10..17 = AI. */
+    /** getPictureMode(0), raw: org.lumen.menu.PictureNow names it. */
     public int getPictureModeRaw() throws RemoteException { return wire.i32RetI32(key(GET_PICTURE_MODE), WINDOW_MAIN); }
-    /** setPictureMode(0, m). Re-read every PQ getter afterwards (vendor side effects). */
-    public boolean setPictureMode(PictureMode m) throws RemoteException {
-        if (m == PictureMode.OFFICE) gate(GmpfGate.OFFICE_MODE, "setPictureMode(OFFICE)");
-        return wire.i32I32RetBool(key(SET_PICTURE_MODE), WINDOW_MAIN, m.wire);
+    /**
+     * setPictureMode(0, mode): a mode of this model's own list (picture_modes.tsv), never the game picture, a scene of the
+     * AI mode ({@link #setAiScene}) or a Youku mode. Re-read every PQ getter afterwards (vendor side effects).
+     */
+    public boolean setPictureMode(int mode) throws RemoteException {
+        if (mode == PICTURE_MODE_GAME || mode > AI_SCENE_FIRST && mode <= AI_SCENE_LAST || oneOf(mode, PICTURE_MODES_YOUKU)) {
+            throw new IllegalArgumentException("picture mode " + mode + " is none that a user picks");
+        }
+        if (mode == PICTURE_MODE_OFFICE) gate(GmpfGate.OFFICE_MODE, "setPictureMode(OFFICE)");
+        return wire.i32I32RetBool(key(SET_PICTURE_MODE), WINDOW_MAIN, checkRange("picture mode", mode, 0, PICTURE_MODE_MAX));
     }
     /**
      * setPictureMode(0, scene) of the AI picture quality (org.lumen.aipq.AiPq): an AI scene 10..17 only, the one

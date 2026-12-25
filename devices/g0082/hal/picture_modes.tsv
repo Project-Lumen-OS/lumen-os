@@ -1,0 +1,13 @@
+# The picture tables of this stock settings tree, read by the projector app (vendors/xgimi/hal/gmpf picture/PictureModes;
+# the recipe ships the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
+# Source: the stock settings app of the Z9X G0082, tree settings_tree_product_dapeng; a picture mode's value is the one its
+# node sends with IGmpf 667, a colour temperature value a key of its node's map (IGmpf 174 / 175, the DLP lumens mode).
+picture.mode	ai	10	image_mode_ai
+picture.mode	standard	1	image_mode_standard
+picture.mode	sport	9	image_mode_sport
+picture.mode	hdr_vivid	26	image_mode_hdr_vivid
+picture.mode	color_accuracy	29	image_mode_prof_color_accuracy
+picture.mode	office	25	image_mode_office_platform_9270
+picture.mode	performance	5	image_mode_performance
+picture.color_temp	d65	16	image_mode_3_color_temp_dapeng
+picture.color_temp	color_temp_1	17	image_mode_3_color_temp_dapeng

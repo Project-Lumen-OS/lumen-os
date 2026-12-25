@@ -115,6 +115,12 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         /** The HDMI port of the session on screen (1..3, the colour gamut's source), -1 for none. Any thread, no HAL call. */
         default int hdmiPort() { return -1; }
 
+        /** The vendor ids of the user's picture modes (lumen-menu CustomPictures.ids). Any thread. */
+        default Set<Integer> userModes() { return Collections.emptySet(); }
+
+        /** The vendor made the user's picture mode {@code id} just now (CustomPictures.made). */
+        default void userModeMade(int id) {}
+
         /** Runs {@code r} on the main thread {@code ms} later (the level angle reads and their heartbeat). */
         void later(Runnable r, long ms);
 
@@ -439,7 +445,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         hdmiRows.readRows(b);
         power.readRows(b);
         custom.readRows(b);
-        hdmiRows.readGameTruth(b);   // after the user mode's token: what the vendor runs (the wire golden reads 78 here)
+        b.put(FeatureId.PICTURE_MODE, picture.now(hdmiRows.gameRuns(), custom.userIds()).token);
         readTemperature(b);
         HdrFormat format = formatNow();
         b.hdr(format, imaxNow(format));                              // the format named and the kind SignalRule greys by

@@ -3,18 +3,20 @@ package org.lumen.projector.panel;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
-import org.lumen.menu.InputCopy;
 import org.lumen.menu.TemperatureText;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
+import org.lumen.menu.PictureNow;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.Signal;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.picture.PictureModes;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -24,7 +26,7 @@ import java.util.List;
  * ({@link #state}), the notes that refuse a press before anything moves ({@link #blocked}) and the stock questions
  * ({@link #confirm}). HidlFeatures fills {@link In} from one HAL read (Snapshot) plus the app's own stores.
  */
-final class HidlMenuRules {
+public final class HidlMenuRules {
     private HidlMenuRules() {}
 
     /** Resolves a string resource of the app by name (the projector: Context; the harness: the res/ XML of a locale). */
@@ -38,16 +40,11 @@ final class HidlMenuRules {
     /** Wire values (GmpfClient enums), kept here so the rules stay plain Java. */
     static final int SOURCE_MEDIA = 0, SOURCE_HDMI1 = 1, SOURCE_HDMI2 = 2;
     static final int HDR_SDR = 0, HDR_HDR10 = 1, HDR_DOLBY_VISION = 2, HDR_HLG = 4, HDR_HDR10_PLUS = 5, HDR_VIVID = 6;
-    static final int PICTURE_MODE_GAME = 4;
     static final int SPEAKER_PATH = 0;
-    /** picture.mode tokens and 667 wires in stock order (QPC:105 PM_ORDER); 666 10..17 all read as AI. */
-    static final String[] PM = {"ai", "standard", "sport", "hdr_vivid", "color_accuracy", "office", "performance"};
-    static final int[] PM_WIRE = {10, 1, 9, 26, 29, 25, 5};
     /** sound.mode tokens and 61 wires (SoundProfiles.MODES: AI, then the four amp tables; no Standard). */
     static final String[] SOUND = {"ai", "movie", "music", "sports", "karaoke"};
     static final int[] SOUND_WIRE = {3, 1, 2, 12, 4};
     static final String[] MEMC = {"off", "low", "medium", "high"};
-    static final String[] CT = ColorTempRule.TOKENS;                    // ColorTempRule.WIRES 16, 17, 0
     static final String[] RANGE = {"auto", "full", "limited"};
     static final String[] ASPECT = {"auto", "r4_3", "r16_9", "original"};
     static final int[] ASPECT_WIRE = {2, 0, 1, 4};                     // QPC:120 ASPECT_ORDER
@@ -94,11 +91,6 @@ final class HidlMenuRules {
         Boolean dbleOff3d;
         /** Turn off Original frame rate in 3D (ContrastHold.onFrame3d) where the projector has its calls, else null. */
         Boolean fpsOff3d;
-        /**
-         * The colour temperatures this line's stock map lists (the menu profile's picture.color_temp options); null =
-         * the short map (D65, Colour temp 1). A lumens mode the line does not list marks nothing, as stock.
-         */
-        List<String> ctOptions;
         /** The HAL read failed (QPC apply(null)): only the app's own stores above are known. */
         boolean failed;
 
@@ -135,22 +127,22 @@ final class HidlMenuRules {
 
         /** QPC:1667 gameModeOn: the vendor game picture, else 55 when known, else "On" set by us, on HDMI. */
         boolean gameModeOn() {
-            if (pictureMode != null && pictureMode == PICTURE_MODE_GAME) return true;
+            if (pictureMode != null && pictureMode == PictureNow.GAME_ID) return true;
             if (gameActive55 != null) return gameActive55 && hdmiConfirmed();
             return storedGameMode == 1 && hdmiConfirmed();
         }
     }
 
-    /** The menu's name of a 666 answer; the vendor's own game picture is one, though no mode of the list. */
-    static String pmToken(Integer wire) {
-        if (wire == null) return null;
-        if (wire == PICTURE_MODE_GAME) return InputCopy.GAME;
-        if (wire >= 10 && wire <= 17) return "ai";
-        for (int i = 0; i < PM_WIRE.length; i++) if (PM_WIRE[i] == wire) return PM[i];
-        return null;
+    /**
+     * What a 666 answer is on this model: the getter reads the game picture itself while the game mode runs, and these
+     * trees have neither user modes nor a list for Dolby Vision.
+     */
+    public static PictureNow pictureNow(Integer raw) {
+        return PictureNow.of(raw, false, PictureModes.model()::mode, Collections.emptySet(), null);
     }
 
-    static int pmWire(String token) { return wireOf(PM, PM_WIRE, token); }
+    /** The motion compensation option of a 668 level, null for a level the menu does not list. */
+    public static String memcToken(int level) { return level >= 0 && level < MEMC.length ? MEMC[level] : null; }
 
     static String soundToken(Integer wire) { return tokenOf(SOUND, SOUND_WIRE, wire); }
 
@@ -193,7 +185,7 @@ final class HidlMenuRules {
         // ---- picture mode (the profile's support lists grey the modes this content does not allow)
         b.signal(Signal.ofHdrType(in.hdr));
         b.format(HdrFormat.ofHdrType(in.hdr));
-        b.put(FeatureId.PICTURE_MODE, pmToken(in.pictureMode));
+        b.put(FeatureId.PICTURE_MODE, pictureNow(in.pictureMode).token);
         // ---- lamp + Boost (the menu puts the slider on the Boost step while Boost reads on)
         b.number(FeatureId.LAMP, in.lamp).on(FeatureId.BOOST, in.boost);
         // ---- Ultra 120 Hz: 157, else the value set last; never grey (QPC:2124)
@@ -256,11 +248,13 @@ final class HidlMenuRules {
         }
         Integer lm = in.lumensMode;
         if (ColorTempRule.isOffice(lm)) b.placeholder(FeatureId.PICTURE_COLOR_TEMP, t.get("panel_ct_3"));
-        if (ColorTempRule.known(ok, lm)) b.put(FeatureId.PICTURE_COLOR_TEMP, ColorTempRule.token(lm, in.ctOptions));
+        if (ColorTempRule.known(ok, lm)) {                               // a mode the model does not list marks nothing, as stock
+            String ct = PictureModes.model().token(FeatureId.PICTURE_COLOR_TEMP, lm);
+            b.put(FeatureId.PICTURE_COLOR_TEMP, ct != null ? ct : "");
+        }
         b.hideIf(FeatureId.PICTURE_COLOR_TEMP, ColorTempRule.hidden(ok, lm));
-        boolean memcKnown = in.memc != null && in.memc >= 0 && in.memc <= 3;
-        if (memcKnown) b.put(FeatureId.PICTURE_MEMC, MEMC[in.memc]);
-        b.hideIf(FeatureId.PICTURE_MEMC, ok && !memcKnown);
+        String memc = in.memc == null ? null : memcToken(in.memc);
+        b.put(FeatureId.PICTURE_MEMC, memc).hideIf(FeatureId.PICTURE_MEMC, ok && memc == null);
         ThreeDMode m3d = ThreeDMode.read(in.fmt3d, in.is3dTo2d);            // 192 / 193, stock get3dModeToResult
         if (m3d != null) b.put(FeatureId.PICTURE_3D, m3d.token);
         b.on(FeatureId.PICTURE_DBLE_OFF_3D, in.dbleOff3d).hideIf(FeatureId.PICTURE_DBLE_OFF_3D, ok && in.dbleOff3d == null);

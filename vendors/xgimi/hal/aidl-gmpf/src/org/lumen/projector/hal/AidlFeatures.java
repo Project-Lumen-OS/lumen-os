@@ -28,7 +28,6 @@ package org.lumen.projector.hal;
 import android.content.Context;
 import android.util.Log;
 
-import org.lumen.projector.panel.PictureTables;
 
 import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
@@ -290,12 +289,6 @@ public final class AidlFeatures {
             rows(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         } catch (Throwable t) {
             Log.w(TAG, MODEL_TABLE + " not readable (" + t + "): every model-dependent row hidden");
-        }
-        // the model's picture mode, user mode base and colour temperature lists (model data, never another tree's)
-        try (InputStream in = app.getAssets().open(PictureTables.ASSET)) {
-            PictureTables.load(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-        } catch (Throwable t) {
-            Log.w(TAG, PictureTables.ASSET + " not readable (" + t + "): no picture mode, base or colour temperature options");
         }
         String path = featureXml(model);
         String xml = null;

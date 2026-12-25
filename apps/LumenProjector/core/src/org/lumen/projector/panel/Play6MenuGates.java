@@ -6,10 +6,12 @@ import org.lumen.menu.HdrFormat;
 import org.lumen.menu.TemperatureText;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
+import org.lumen.menu.PictureNow;
 import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.picture.PictureModes;
 
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -33,11 +35,11 @@ public final class Play6MenuGates {
 
     // ------------------------------------------------------------------ wire values (Play6Gmpf, test/menu checks them)
 
-    /** IGmpf 666 / 667 picture modes (stock dayao tree). */
-    static final int PM_AI = 10, PM_MOVIE = 1, PM_SPORT = 9, PM_TV = 7, PM_CUSTOM = 3, PM_OFFICE = 25,
-            PM_PERFORMANCE = 5, PM_GAME = 4;
-    /** 666 values 10..17: the AI scene sub-modes, shown as AI. */
-    static final int AI_SCENE_FIRST = 10, AI_SCENE_LAST = 17;
+    /**
+     * IGmpf 666 picture modes that the stock dayao tree has a rule for. Their names, and the values that go out, are the
+     * model's table (picture/PictureModes).
+     */
+    private static final int PM_MOVIE = 1, PM_SPORT = 9, PM_TV = 7, PM_CUSTOM = 3, PM_OFFICE = 25, PM_PERFORMANCE = 5;
     /** IGmpf 696 current source: the one HDMI port. */
     public static final int SOURCE_HDMI1 = 1;
     /** IGmpf 664 / 665 aspect ratio; 3 (point to point) is a read-only value shown as Original. */
@@ -76,12 +78,6 @@ public final class Play6MenuGates {
         }
     }
 
-    /** Picture modes in the stock dayao order (picture.mode, until the module labels movie / tv / custom: pending). */
-    static final Table PICTURE_MODE = new Table(
-            new String[]{"ai", "movie", "sport", "tv", "custom", "office", "performance"},
-            new int[]{PM_AI, PM_MOVIE, PM_SPORT, PM_TV, PM_CUSTOM, PM_OFFICE, PM_PERFORMANCE});
-    /** IGmpf 685 colour temperature (Custom only). */
-    static final Table COLOR_TEMP = new Table(new String[]{"cool", "standard", "warm", "custom"}, new int[]{0, 1, 2, 3});
     /** IGmpf 669 motion compensation. */
     static final Table MEMC = new Table(new String[]{"off", "low", "medium", "high"}, new int[]{0, 1, 2, 3});
     /** IGmpf 635 HDMI colour range. */
@@ -114,29 +110,30 @@ public final class Play6MenuGates {
 
     // ------------------------------------------------------------------ the stock mode rules
 
-    /** The picture mode the menu shows for a 666 read: the AI scene sub-modes (10..17) as AI, Game (4) as nothing. */
-    static Integer shownPictureMode(Integer raw) {
-        if (raw == null) return null;
-        return raw >= AI_SCENE_FIRST && raw <= AI_SCENE_LAST ? Integer.valueOf(PM_AI) : raw;
+    /**
+     * What a 666 answer is: the getter reads the game picture itself while the game mode runs (the picture mode is locked
+     * then), and this tree has neither user modes nor a list for Dolby Vision.
+     */
+    static PictureNow pictureNow(Integer raw) {
+        return PictureNow.of(raw, false, PictureModes.model()::mode, Collections.emptySet(), null);
     }
 
-    /** 666 reads 4: the MStar Game picture mode that game mode sets (picture mode then locked). */
-    static boolean gamePicture(Integer raw) { return raw != null && raw == PM_GAME; }
+    /** The game picture is on screen. */
+    static boolean gamePicture(Integer raw) { return pictureNow(raw).kind == PictureNow.Kind.GAME; }
 
     /** Custom picture mode: the picture items, colour temperature, dynamic contrast, picture reset exist only here. */
     public static boolean custom(Integer raw) { return raw != null && raw == PM_CUSTOM; }
 
     /** Motion compensation and local contrast: Movie, TV and Custom (stock dayao tree). */
     public static boolean memcMode(Integer raw) {
-        Integer pm = shownPictureMode(raw);
-        return pm != null && (pm == PM_MOVIE || pm == PM_TV || pm == PM_CUSTOM);
+        return raw != null && (raw == PM_MOVIE || raw == PM_TV || raw == PM_CUSTOM);
     }
 
     /** HDR: AI, Movie, Sport, TV, Custom and Office (not Performance, not Game). */
     static boolean hdrMode(Integer raw) {
-        Integer pm = shownPictureMode(raw);
-        return pm != null && (pm == PM_AI || pm == PM_MOVIE || pm == PM_SPORT || pm == PM_TV || pm == PM_CUSTOM
-                || pm == PM_OFFICE);
+        if (raw == null) return false;
+        int pm = PictureNow.plain(raw);
+        return pm == PictureNow.AI_ID || pm == PM_MOVIE || pm == PM_SPORT || pm == PM_TV || pm == PM_CUSTOM || pm == PM_OFFICE;
     }
 
     /** "Original" changes the picture only for a signal smaller than the 1920 x 1080 panel (vendor needs >= 600 x 448). */
@@ -267,9 +264,9 @@ public final class Play6MenuGates {
         if (r.gmpf2) b.on(FeatureId.FOCUS_SMART, r.smartAf);
         if (r.lamp != null && lampValue(r.lamp)) b.number(FeatureId.LAMP, r.lamp);
         b.on(FeatureId.LAMP_ECO, r.eco);
-        // picture: Game (4) shows no mode (locked, the stock hint on top of the page); AI scenes as AI
+        // picture: in Game the mode is locked, the stock hint on top of the page
+        b.put(FeatureId.PICTURE_MODE, pictureNow(r.pictureMode).token);
         if (gamePicture(r.pictureMode)) b.note(MenuSpec.PICTURE, text.apply("p6_pic_game_hint"));
-        else b.put(FeatureId.PICTURE_MODE, PICTURE_MODE.token(shownPictureMode(r.pictureMode)));
         boolean custom = custom(r.pictureMode);
         for (int i = 0; i < PQ_ITEMS.length; i++) {
             Integer v = r.pq[i];
@@ -278,7 +275,7 @@ public final class Play6MenuGates {
             else b.hide(f);
         }
         if (custom) {
-            b.put(FeatureId.PICTURE_COLOR_TEMP, COLOR_TEMP.token(r.colorTemp));
+            b.put(FeatureId.PICTURE_COLOR_TEMP, PictureModes.model().token(FeatureId.PICTURE_COLOR_TEMP, r.colorTemp));
             if (r.gmpf2) b.on(FeatureId.PICTURE_DYNAMIC_CONTRAST, r.dynContrast);
         } else {
             b.hide(FeatureId.PICTURE_RESET);
@@ -334,7 +331,7 @@ public final class Play6MenuGates {
      */
     static Note blocked(FeatureId feature, String value, Read r) {
         if (r == null) return null;                            // not read yet: the menu's not ready path
-        if (value == null) return null;                        // the picture mode in Game: refusal's stock hint below
+        if (value == null && feature != FeatureId.PICTURE_MODE) return null;   // the list of modes stays closed in Game
         String no = refusal(feature, r);
         return no == null || no.isEmpty() ? null : Note.of(no);
     }
@@ -356,9 +353,8 @@ public final class Play6MenuGates {
         if (r == null || value == null) return null;
         switch (feature) {
             case PICTURE_MODE: {
-                Integer m = PICTURE_MODE.wire(value);
-                boolean change = m != null && !m.equals(shownPictureMode(r.pictureMode));
-                return change && m == PM_PERFORMANCE
+                Integer m = PictureModes.model().wire(feature, value);
+                return m != null && m == PM_PERFORMANCE && !m.equals(r.pictureMode)
                         ? new Confirm("panel_pm_performance", "panel_pm_performance_msg", "panel_switch") : null;
             }
             case HDMI_EDID: {
@@ -393,8 +389,7 @@ public final class Play6MenuGates {
         switch (feature) {
             case PICTURE_MODE:
                 if (gamePicture(r.pictureMode)) return "p6_pic_game_hint";
-                // a mode outside the stock list (or none read) is not shown, so it is not changed either
-                return PICTURE_MODE.token(shownPictureMode(r.pictureMode)) == null ? "" : null;
+                return r.pictureMode == null ? "" : null;      // not read: not shown, so not changed either
             case PICTURE_DYNAMIC_CONTRAST:
                 return custom(r.pictureMode) && r.gmpf2 ? null : "";
             case PICTURE_MEMC:

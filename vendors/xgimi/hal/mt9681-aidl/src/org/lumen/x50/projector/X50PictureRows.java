@@ -5,12 +5,14 @@ import org.lumen.menu.CustomModes;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.IrisRule;
 import org.lumen.menu.MenuState;
+import org.lumen.menu.PictureNow;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ThreeDMode;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import static org.lumen.menu.utils.MenuValues.onOff;
 import static org.lumen.menu.utils.MenuValues.read;
@@ -42,6 +44,13 @@ final class X50PictureRows extends X50Rows {
     boolean dynamicBlack() { return stock(FeatureId.PICTURE_DYNAMIC_BLACK); }
 
     boolean iris() { return stock(FeatureId.PICTURE_IRIS); }
+
+    /** The picture mode answer of the last read (34), null when it failed, and the Dolby Vision mode while it plays. HAL thread. */
+    private Integer mode;
+    private String dolby;
+
+    /** HAL thread, after the rows of one read pass: the picture mode on screen. */
+    PictureNow now(boolean gameRuns, Set<Integer> userIds) { return X50PictureNow.of(env.menu, mode, gameRuns, userIds, dolby); }
 
     /** Why the picture mode of the last read keeps the iris row closed (Sequences.irisLock), null when open or unread. */
     private volatile String irisLock;
@@ -124,8 +133,8 @@ final class X50PictureRows extends X50Rows {
     }
 
     /**
-     * Light level and Boost (one 152 read: the Boost is on or off only when it answered), iris, picture mode, dynamic
-     * contrast, dynamic black and its level tuning (gone while the dynamic black type reads 0, stock PictureFactory
+     * Light level and Boost (one 152 read: the Boost is on or off only when it answered), iris, picture mode (its row
+     * comes last: {@link #now}), dynamic contrast, dynamic black and its level tuning (gone while the dynamic black type reads 0, stock PictureFactory
      * bindPicture vibrant_correct), in the stock read order.
      */
     void readLightAndModes(MenuState.Builder b) {
@@ -148,10 +157,13 @@ final class X50PictureRows extends X50Rows {
         });
         if (irisLight()) b.on(FeatureId.PICTURE_IRIS_LIGHT, IrisLight.on());
         irisLock = null;
+        mode = null;
+        dolby = null;
         read(b, x -> {
-            int mode = hal.pictureMode();
-            if (iris()) irisLock = Sequences.irisLock(mode, env.light);
-            x.put(FeatureId.PICTURE_MODE, dolbyPlays() ? ColorSequences.dvPictureToken(env.color.dvMode()) : env.menu.pictureToken(mode));
+            int m = hal.pictureMode();
+            if (iris()) irisLock = Sequences.irisLock(m, env.light);
+            dolby = X50PictureNow.dolby(env.menu, env.color);
+            mode = m;
         });
         read(b, x -> x.on(FeatureId.PICTURE_DYNAMIC_CONTRAST, hal.dynamicContrast()));
         if (dynamicBlack() || blackTuning()) {
@@ -185,17 +197,7 @@ final class X50PictureRows extends X50Rows {
     /** This model's picture mode list has the Dolby Vision modes (ModelMenu.dolbyModes), with a client to send them. */
     private boolean dolbyModes() { return env.menu.dolbyModes && env.color != null; }
 
-    /**
-     * Dolby Vision plays and the picture mode list is its Bright and Dark (stock PictureFactory.handleDolbyVideo: the
-     * picture mode shown is the getDolbyVisionPicMode one, the normal modes are closed). One 78 read, false when it fails.
-     */
-    private boolean dolbyPlays() {
-        try {
-            return dolbyModes() && ColorSequences.dvShown(env.color.hdrType());
-        } catch (Exception e) {
-            return false;
-        }
-    }
+    private boolean dolbyPlays() { return X50PictureNow.dolbyPlays(env.menu, env.color); }
 
     /** Stock image_mode_picture_dolby_bright / _soft: setDolbyVisionPicMode(other), the 75 read back. */
     private Result dolbyModeSet(int mode) throws Exception {

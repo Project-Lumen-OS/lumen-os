@@ -24,6 +24,7 @@ import org.lumen.projector.diag.Probe;
 import org.lumen.projector.home.LauncherSwitcher;
 import org.lumen.projector.mem.MemoryGuard;
 import org.lumen.projector.panel.Play6KeystonePanel;
+import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.power.Play6Sleep;
 import org.lumen.projector.power.UiReady17;
 import org.lumen.remote.RemotePairing;
@@ -200,6 +201,7 @@ public final class Play6App {
         step("Assistant.install", () -> org.lumen.projector.voice.Assistant.install(app, new org.lumen.projector.voice.AssistantHost()));
         // connected hook + SCREEN_ON hook (no HAL call here): IGmpf 698 follows tvinput's HDMI sessions (t14)
         step("HdmiSource.install", () -> org.lumen.projector.source.HdmiSource.install(app));
+        step("picture modes", () -> PictureModes.load(() -> app.getAssets().open(PictureModes.ASSET)));
         step("SignalPanel.install", () -> org.lumen.signal.SignalPanel.install(app, new org.lumen.projector.panel.Play6SignalReader(),
                 new org.lumen.projector.panel.MenuSignalText()));
         step("SensorPanel.install", () -> org.lumen.sensors.SensorPanel.install(app, new org.lumen.projector.panel.Play6SensorReader()));
