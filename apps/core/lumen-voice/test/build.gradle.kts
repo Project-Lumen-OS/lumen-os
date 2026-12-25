@@ -20,10 +20,9 @@ sourceSets.main {
 
 // the assistant shows itself through the menu's windows, and the menu reaches into most of the shared modules
 val modules = lumen.gsi.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
-val app = lumen.gsi.resolve("apps/LumenProjector/core")
-lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory } + app.resolve("src"),
+lumen.androidClasses((modules + lumen.projector).map { it.resolve("src") }.filter { it.isDirectory },
     "org/lumen/voice/MicKey.java", "org/lumen/voice/VoiceKeyActivity.java")
-lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
+lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 

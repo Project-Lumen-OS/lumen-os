@@ -178,6 +178,9 @@ open class LumenExtension(private val project: Project) {
     /** The same for several JVM keys at once. */
     fun fileProperties(test: Test, files: Map<String, Any>) = files.forEach { (k, f) -> fileProperty(test, k, f) }
 
+    /** The folders of the projector app that belong to no maker: what every such app has, and each part of apps/LumenProjector/parts. */
+    val projector: List<File> get() = File(gsi, "apps/LumenProjector").let { app -> listOf(app.resolve("core")) + app.resolve("parts").listFiles { file -> file.isDirectory }!!.sorted() }
+
     /**
      * `-Dlumen.gsi=<tree>` for tests that read files of the tree (where an old harness took "$G" as args[0]);
      * `reads`: the files and folders it reads, relative to the tree, so a change of them reruns the test and an

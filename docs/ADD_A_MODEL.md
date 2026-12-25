@@ -145,6 +145,7 @@ Two things have to be read on the unit before the first start, because no table 
 **A new maker:** `vendors/<maker>` with `vendor.conf` (name, the property with the model code, the interfaces to the hardware) and `live.conf` (how Lumen OS Live finds out what the projector is).
 
 **A new interface to the hardware** is code: an adapter in `vendors/<maker>/hal/<interface>` that gives the menu and the services the same functions as the other ones, a table of the calls that it may make in `hal-tables`, and tests for both.
+What the projector app of every maker has already, and which parts of it wait for an adapter, is in [apps/LumenProjector](../apps/LumenProjector/README.md). Everything below `vendors/xgimi` belongs to XGIMI alone.
 Without it a projector can start Lumen OS and play, but its light, focus and keystone do not answer.
 
 **A new file system, chip or way to install** is a new recipe in `image-plan/layer/recipes`, or a condition in an existing one ([FORMAT.md](../image-plan/layer/FORMAT.md)).

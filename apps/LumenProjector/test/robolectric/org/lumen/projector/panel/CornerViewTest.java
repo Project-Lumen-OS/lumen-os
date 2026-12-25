@@ -35,6 +35,7 @@ import org.robolectric.annotation.GraphicsMode;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class})
 public final class CornerViewTest {
+    private static final File PARTS = new File(System.getProperty("projector.parts"));
     private static final String[] SCREENS = {"w1280dp-h720dp-land-hdpi", "w1280dp-h720dp-land-xxhdpi"};
     private static final int W = 3840, H = 2160;
 
@@ -92,8 +93,8 @@ public final class CornerViewTest {
         Application app = RuntimeEnvironment.getApplication();
         NamedResources.use(R.class);
         Legible.inter(new File(System.getProperty("projector.font")));
-        File core = new File(System.getProperty("projector.res")), apps = core.getParentFile().getParentFile().getParentFile();
-        NamedResources.texts(AppTexts.shown(language, new File(apps, "core/lumen-common-strings/res"), core));
+        File apps = PARTS.getParentFile().getParentFile();
+        NamedResources.texts(AppTexts.shown(language, new File(apps, "core/lumen-common-strings/res"), new File(PARTS, "corners/res")));
         CornerView v = new CornerView(app, R.string.lumen_manual_keystone, session);
         int w = app.getResources().getDisplayMetrics().widthPixels, h = app.getResources().getDisplayMetrics().heightPixels;
         v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
@@ -138,7 +139,7 @@ public final class CornerViewTest {
     }
 
     @Test public void theCardSaysAllItsKeysInEveryLanguage() throws Exception {
-        List<String> languages = AppTexts.languages(new File(System.getProperty("projector.res")), "strings_corners.xml");
+        List<String> languages = AppTexts.languages(new File(PARTS, "corners/res"), "strings_corners.xml");
         assertThat(languages).hasSize(18);
         for (String screen : SCREENS) {
             for (String language : languages) {

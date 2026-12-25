@@ -18,8 +18,8 @@ lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/project
 // the classes of the adapter come before those of the core with the same names, as in the recipe of the app
 val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.resolve(it).listFiles()!!.sorted() }
     .filter { it.resolve("module.conf").isFile }
-val app = lumen.gsi.resolve("apps/LumenProjector/core")
-val adapter = listOf("play6-hidl", "hidl", "gmpf").map { lumen.moduleDir.resolveSibling(it) }
+val app = lumen.projector
+val adapter = listOf("play6-hidl", "hidl", "gmpf-base").map { lumen.moduleDir.resolveSibling(it) }
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory },
     "org/lumen/projector/device/DeviceStateProvider.java", "org/lumen/projector/setup/SetupEvents.java",
     "org/lumen/projector/power/Play6Sleep.java", "org/lumen/projector/App.java")

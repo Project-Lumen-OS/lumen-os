@@ -3,13 +3,9 @@ app       LumenProjector
 include   vendors/xgimi/app/LumenProjector.gmpf
 # what the arguments of a call may be, asked by the HIDL transport as by the AIDL one
 file      vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java src/org/lumen/hal/ArgSpec.java
-# the gmpf types of the shared clients, the HIDL transport and the adapter of the Play 6 with its menu
-base      vendors/xgimi/hal/gmpf devices/g0058/app/LumenProjector.gmpf
+# the HIDL transport and the adapter of the Play 6 with its menu
 base      vendors/xgimi/hal/hidl
 base      vendors/xgimi/hal/play6-hidl
-base      apps/LumenProjector/core apps/LumenProjector/core.shared
-base      apps/LumenProjector/core devices/g0058/app/LumenProjector.aipq
-# what its stock has of the optional parts (apps/LumenProjector/core.features)
 feature   device-state
 feature   corners rotation zoom
 # its components: the stock boot handshake, the providers and pages of the Play 6

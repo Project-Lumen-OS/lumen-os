@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * The eARC link of the MT9681 family (X50 Ultra, Ultra Max, the TITANs, RS30, MIRA, AURA) with the stored audio format
  * sent again on every link change, as the Z9X (hidl-gmpf) and the HB (aidl-gmpf) do. Runs the core cec/EarcLink (the
- * LumenProjector.core list), the adapter's Family as the recipe takes them, over a fake vendor (TV 79 and
+ * part earc), the adapter's Family as the recipe takes them, over a fake vendor (TV 79 and
  * the GmTv event 11 "eARCstate") and host stubs of the Android classes (this folder: stubs/, doubles/), run by the
  * LumenProjector host suite (vendors/xgimi/hal/mt9681-aidl/test/run.sh, its wire golden).
  *

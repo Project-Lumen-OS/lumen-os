@@ -17,7 +17,7 @@ BUDGET = CORE + 'hal/gmpf/utils/ReadBudget.java'
 HH = 'vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/hal/'
 PH = 'vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/hal/'
 Z, H, P = 'g0082', 'g0130', 'g0058'
-CF = 'vendors/xgimi/hal/gmpf/src/org/lumen/projector/picture/ContrastFields.java'
+CF = 'vendors/xgimi/hal/gmpf-base/src/org/lumen/projector/picture/ContrastFields.java'
 PM = 'vendors/xgimi/hal/play6-hidl/src/org/lumen/projector/picture/ContrastModes.java'
 
 MUTANTS = [

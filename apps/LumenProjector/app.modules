@@ -1,5 +1,9 @@
-# What the projector app of every maker is made of: the shared modules. A recipe takes them with 'include apps/LumenProjector/app.modules'
-# (image-plan/README-apps.md) and adds only what its projector has: the folders of its maker, the data of its model, more modules.
+# What the projector app of every maker is made of (README.md of this folder). A recipe takes it with 'include apps/LumenProjector/app.modules' and adds
+# only what its projector has: the parts that its adapter serves, the folders of its maker, the data of its model, more modules.
+# what every projector app does, whoever made the projector
+base      apps/LumenProjector/core
+# what only some of them do: a folder there is one part, and 'feature NAME' takes it
+parts     apps/LumenProjector/parts
 # the shared texts: every text two places show, once
 module    lumen-common-strings
 module    lumen-system

@@ -9,6 +9,8 @@ internal sealed interface Part {
 
     /** Every file of the folder [from], or those that the file [list] names. */
     class Folder(val from: String, val list: String?, override val at: String) : Part
+    /** The optional parts in the folder [from]: each folder in it is one, taken by the line `feature` with its name. */
+    class Optional(val from: String, override val at: String) : Part
     class Module(val from: String, override val at: String) : Part
     /** The file [from] as [to]. */
     class Single(val from: String, val to: String, override val at: String) : Part
@@ -99,6 +101,7 @@ internal class Recipes(private val checkout: Checkout, private val folders: Mode
                     read(said[0], above + file)
                 }
                 "base" -> { need(said.size in 1..2); parts += Part.Folder(said[0].removeSuffix("/"), said.getOrNull(1), at) }
+                "parts" -> { need(said.size == 1); parts += Part.Optional(said[0].removeSuffix("/"), at) }
                 "module" -> { need(said.size == 1); parts += Part.Module(if ('/' in said[0]) said[0].removeSuffix("/") else module(said[0], at), at) }
                 "file" -> { need(said.size == 2); if (said[0].endsWith("/menu.json")) refuse("$at: ${said[0]} is one layer of a menu. Take it with the word menu"); parts += Part.Single(said[0], inside(said[1]), at) }
                 "menu" -> { need(said.size == 2); parts += Part.Menu(said[0], inside(said[1]), at) }

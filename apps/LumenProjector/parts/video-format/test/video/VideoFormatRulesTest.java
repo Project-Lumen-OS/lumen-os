@@ -15,7 +15,7 @@ import org.lumen.projector.video.VideoFormatRules.Model;
  * The stock video format rules (VideoFormatRules): the screen tip once per format (stock VideoCurtainGuideHelper), the
  * Dolby Vision start (stock DolbyHelper, picture mode version not 0), the Dolby audio logos of the stock HDMI player
  * (InputActivity.updateAudioInfo) and the order of the stock chain (VideoHorizonUI: the tip first, an event it took goes
- * no further). Run: sh test/video/run.sh (from apps/LumenProjector/core).
+ * no further). Run: sh apps/LumenProjector/parts/video-format/test/video/run.sh.
  */
 public final class VideoFormatRulesTest {
     private static int failed;

@@ -22,9 +22,8 @@ tasks.named<JavaCompile>("compileControllerJava") { options.sourcepath = options
 
 // the menu that it hangs on reaches into most of the shared modules, as in every projector app
 val modules = lumen.gsi.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
-val app = lumen.gsi.resolve("apps/LumenProjector/core")
-lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory } + app.resolve("src"), "org/lumen/projector/panel/GameMenu.java",
+lumen.androidClasses((modules + lumen.projector).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/panel/GameMenu.java",
     "org/lumen/projector/panel/AppStore.java")
-lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
+lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")

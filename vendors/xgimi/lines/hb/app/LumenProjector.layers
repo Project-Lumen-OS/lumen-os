@@ -12,9 +12,11 @@ file      {device}/hal/model_features.tsv assets/lumen_hal/model_features.tsv
 # the gmpf layer and the AIDL gmpf adapter: clients, codes, rules, its part of the menu
 base      vendors/xgimi/hal/gmpf
 base      vendors/xgimi/hal/aidl-gmpf
-base      apps/LumenProjector/core
-# what the stock of this line has of the optional parts (apps/LumenProjector/core.features). 3D is not in its menu, only in Lumen Core
-feature   quick-3d hdmi-core-caps device-state
+# 3D is not in the menu of this line, only in Lumen Core
+feature   autofocus-card auto-keystone video-format game-menu quick-3d earc hdmi-core-caps deep-sleep update-state
+feature   device-state
 feature   corners rotation zoom zoom-steps
 # sharedUserId system, direct boot, the receivers and the provider of this line
+file      apps/LumenProjector/AndroidManifest.xml AndroidManifest.xml
+feature   icon
 patch     vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff

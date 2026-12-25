@@ -9,10 +9,6 @@ file      {device}/signal.model.tsv assets/lumen_signal/model.tsv
 file      {device}/hal/stock_rows.tsv assets/lumen_hal/stock_rows.tsv
 # the adapter: the clients of the interface with their codes and call sequences, the menu, the screens, the manifest
 base      vendors/xgimi/hal/mt9681-aidl
-# the reader of the picture modes
-base      vendors/xgimi/hal/gmpf vendors/xgimi/platforms/mt9681/app/LumenProjector.gmpf
-base      apps/LumenProjector/core vendors/xgimi/platforms/mt9681/app/LumenProjector.projector
-base      apps/LumenProjector/core vendors/xgimi/platforms/mt9681/app/LumenProjector.core
-feature   quick-3d hdmi-core-caps
+feature   autofocus-card auto-keystone video-format game-menu quick-3d earc hdmi-core-caps deep-sleep update-state
 # what only some models have, such as the RS-232 port, the lens memory or the pan-tilt head: named by the family
 include   {device}/app/LumenProjector.parts

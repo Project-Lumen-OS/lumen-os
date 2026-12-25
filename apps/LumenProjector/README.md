@@ -1,0 +1,51 @@
+# LumenProjector
+
+The app that is the projector: its menu, its keys, its picture, light and geometry. There is one for all makers, and the folder of a file says whose it is.
+
+| folder | what |
+| --- | --- |
+| `core` | what every projector app does, whoever made the projector: the process and its boot, the keys of the remote, the door to the menu, overlay windows and cards, recent apps, the choice of the home screen, memory |
+| `parts/<part>` | what only some of them do, and more than one adapter serves. Each folder is one part with its classes, texts and tests, and a recipe takes it with `feature <part>` |
+| `app.modules` | what every recipe includes: `core`, the door to `parts`, and the shared modules of `apps/core` |
+| `AndroidManifest.xml` | the manifest of `org.lumen.projector` |
+| `vendors/<maker>/hal/<interface>` | everything that one interface to the hardware has alone: the clients with their codes, the rows of the menu, its own screens and texts |
+| `vendors/xgimi/app` | what every XGIMI projector app takes beside that, and what those with the gmpf interface take |
+
+`core` and `parts` name no maker and no interface. They ask the class `Family` of the adapter, or an interface of their own that the adapter implements, as `ZoomIo` and `AkHost`.
+
+| part | what | what it asks of the adapter | needs |
+| --- | --- | --- | --- |
+| `overlay-host` | the texts and themes of an app whose menu is an overlay window, the app keys, the events of the HDMI app | | |
+| `icon` | icon and banner of `org.lumen.projector` | | |
+| `menu-requests` | the pages and tiles that other apps ask for | | `power-key` |
+| `power-key` | the power key and its menu, sleep, the sleep timer | `SleepPath` | |
+| `update-state` | hears that an update is at work | | `power-key` |
+| `deep-sleep` | what the vendor wants to be told before the chip sleeps | `StrPrepare.Vendor` | |
+| `geometry` | who has the motors, held motors, closes owed to the vendor, how the projector stands | `CardIo`, `CardVendor` | |
+| `focus` | the card of the manual focus | `FocusCard.Lens` | |
+| `corners` | the card of the four corners | `CornersIo` | `geometry` |
+| `rotation` | the card of the picture rotation | `RotateIo` | `geometry` |
+| `zoom` | the screen of the zoom, the lens shift and the screen shift | `ZoomIo`, `ShiftIo` | `geometry` |
+| `zoom-steps` | the steps of a motor zoom without a screen, for the network API | | `zoom` |
+| `autofocus-card` | the card and the tips of an autofocus | `AfCardHost` | |
+| `auto-keystone` | the pattern and the steps of the auto keystone | `AkHost` | |
+| `game-mode` | the game mode that goes on and off by itself | `GameHal`, `GameSession.Host` | |
+| `game-menu` | the values of the game menu on their way to the vendor and back | `GameMenuIo.Unit` | `game-mode` |
+| `quick-3d` | the one run of 3D | `StereoRun.Unit` | |
+| `video-format` | the cards of HDR, Dolby Vision and Dolby sound | `VideoFormat.Hal` | |
+| `picture-modes` | the picture modes and colour temperatures of the model, `hal/picture_modes.tsv` | | |
+| `earc` | the sound format over eARC | `Family.earcStatus` | |
+| `hdmi-core-caps` | what Lumen Core reads of CEC and EDID | | |
+| `device-state` | the battery and the tiles that Lumen Home hides | `Family.battery` | |
+| `setup-bridge` | what Lumen Setup may ask | a subclass of `SetupBridge` | |
+| `remote-host` | the pairing of the remote | | `power-key`, `setup-bridge` |
+| `voice` | the host of the voice assistant | `KeyActions` | |
+
+## A projector of another maker
+
+`devices/kd11cn/app/LumenProjector.layers` is the smallest recipe: `include apps/LumenProjector/app.modules`, the adapter of the maker, and `feature overlay-host icon`. It gives an app that starts, takes keys and opens its menu. Then the
+adapter answers one interface after the other, and each answer is one more word behind `feature`. Nothing of `vendors/xgimi` is needed for it.
+
+A part that only one adapter serves stays in the folder of that adapter. It moves here on the day a second one does.
+
+`./gradlew :LumenProjector:check` has the tests of core and parts over every adapter. Tests that are scripts lie in `parts/<part>/test`.

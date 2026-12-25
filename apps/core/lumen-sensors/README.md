@@ -51,6 +51,6 @@ again. Opened from the same group (`FeatureId.SETTINGS_DIAGNOSTICS`, the device 
 | `SensorPanel`, `SensorWindow`, `SensorReceiver` | controller, overlay window, the intent |
 | `DiagPanel` | the diagnostics sheet |
 
-Readers: `vendors/xgimi/hal/gmpf/.../panel/GmpfSensorReader` (Z9X, RS 20, HB and Play 6),
+Readers: `vendors/xgimi/hal/gmpf-base/.../panel/GmpfSensorReader` (Z9X, RS 20, HB and Play 6),
 `vendors/xgimi/hal/mt9681-aidl/.../X50SensorReader`. Tests: `./gradlew :lumen-sensors:check` for the module, and what a
 reader sends in the tests of its HAL adapter (`HidlSensorsTest`, `AidlSensorsTest`, `Play6SensorsTest`, `X50SensorsTest`).

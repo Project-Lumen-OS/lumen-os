@@ -63,6 +63,7 @@ import org.w3c.dom.NodeList;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class})
 public final class VideoCardsTest {
+    private static final File RES = new File(System.getProperty("projector.parts"), "video-format/res");
     /** The interface at 1920 x 1080 and at 3840 x 2160, both at the density of the projectors. */
     static final String[] SCREENS = {"w1280dp-h720dp-land-hdpi", "w1280dp-h720dp-land-xxhdpi"};
     static final String TIP = "LumenVideoTip", MARKS = "LumenVideoLogo";
@@ -104,7 +105,7 @@ public final class VideoCardsTest {
     /** The languages of the cards by the name of their folder: "" is values/, "pt-rBR" values-pt-rBR/. */
     static List<String> languages() {
         List<String> out = new ArrayList<>();
-        for (File d : new File(System.getProperty("projector.res")).listFiles()) {
+        for (File d : RES.listFiles()) {
             if (new File(d, "strings_video.xml").isFile()) out.add(d.getName().replaceFirst("^values-?", ""));
         }
         out.sort(null);
@@ -116,7 +117,7 @@ public final class VideoCardsTest {
         Map<String, String> out = new TreeMap<>();
         for (String folder : language.isEmpty() ? new String[] {"values"} : new String[] {"values", "values-" + language}) {
             NodeList all = DocumentBuilderFactory.newInstance().newDocumentBuilder()
-                    .parse(new File(System.getProperty("projector.res"), folder + "/strings_video.xml")).getElementsByTagName("string");
+                    .parse(new File(RES, folder + "/strings_video.xml")).getElementsByTagName("string");
             for (int i = 0; i < all.getLength(); i++) {
                 out.put(all.item(i).getAttributes().getNamedItem("name").getNodeValue(),
                         all.item(i).getTextContent().replace("\\'", "'").replace("\\\"", "\""));

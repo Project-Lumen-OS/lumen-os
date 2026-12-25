@@ -67,6 +67,7 @@ internal class Scripts(private val root: Path, private val say: (String) -> Unit
         listOf(line("app", this.app)) + features.map { line("feature", it) } + parts.map { part ->
             when (part) {
                 is Part.Folder -> line("base", part.from, part.list)
+                is Part.Optional -> line("parts", part.from)
                 is Part.Module -> line("module", module(part.from))
                 is Part.Single -> line("file", part.from, part.to)
                 is Part.Menu -> line("menu", part.from, part.to)

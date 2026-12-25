@@ -283,7 +283,7 @@ public final class CoreUpdateTest {
 
     static final String TABLE = "# t\n"
             + "family\tcore\tg0082\tg0063\n"
-            + "source\tcore\tapps/LumenProjector/core/AndroidManifest.xml\n"
+            + "source\tcore\tapps/LumenProjector/AndroidManifest.xml\n"
             + "perm\tcore\tandroid.permission.DUMP\n"
             + "perm\tcore\tandroid.permission.HDMI_CEC\n"
             + "family\thost\tg0111\n"

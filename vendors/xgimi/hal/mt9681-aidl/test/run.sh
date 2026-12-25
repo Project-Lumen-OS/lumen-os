@@ -32,7 +32,7 @@ mkdir -p "$OUT/light"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/light" org.lumen.x50.projector.X50LightTest "$HERE"
 # the vendor half of the stock sleep (xgimiPrepareSleep: goToSleep(0, 0), light off) and its wiring
 mkdir -p "$OUT/sleep"
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/sleep" "$S/SleepHal.java" "$S/SleepSequences.java" "$G/apps/LumenProjector/core/src/org/lumen/projector/power/StrPrepare.java" \
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/sleep" "$S/SleepHal.java" "$S/SleepSequences.java" "$G/apps/LumenProjector/parts/deep-sleep/src/org/lumen/projector/power/StrPrepare.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java" "$HERE/test/org/lumen/x50/projector/X50SleepTest.java"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/sleep" org.lumen.x50.projector.X50SleepTest "$HERE" "$G"
 # rs30-menu: the RS30 Ultra Max's own picture rows and the screen displacement with its pan-tilt head
@@ -85,8 +85,8 @@ fi
 find "$G/vendors/xgimi/hal/mt9681-aidl/test/earc" -name '*.java' | sed 's/.*/"&"/' > "$OUT/earc_files.txt"   # paths with spaces
 mkdir -p "$OUT/earc"
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/earc" @"$OUT/earc_files.txt" \
-  "$G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcLink.java" "$G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcRules.java" \
-  "$G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcStep.java" "$HERE/src/org/lumen/projector/Family.java" \
+  "$G/apps/LumenProjector/parts/earc/src/org/lumen/projector/cec/EarcLink.java" "$G/apps/LumenProjector/parts/earc/src/org/lumen/projector/cec/EarcRules.java" \
+  "$G/apps/LumenProjector/parts/earc/src/org/lumen/projector/cec/EarcStep.java" "$HERE/src/org/lumen/projector/Family.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/earc" org.lumen.x50.projector.EarcFormatTest
 # the shared transport this app sends through: no vendor call from the main thread

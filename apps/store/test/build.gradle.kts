@@ -46,7 +46,7 @@ val modelLine = Regex("(?m)^extends = '([^']+)'$").find(lumen.gsi.resolve("devic
 tasks.test {
     lumen.readsTree(this, "keys/public/lumen-module.x509.pem", "keys/public/FINGERPRINTS.txt",
         // CoreUpdateTest: the image Core table against the Core manifests it names, and what the watchdog shares
-        "apps/store/core_permissions.tsv", "apps/LumenProjector/core/AndroidManifest.xml",
+        "apps/store/core_permissions.tsv", "apps/LumenProjector/AndroidManifest.xml",
         "vendors/xgimi/hal/mt9681-aidl/AndroidManifest.xml", "devices/g0058/app/LumenProjector.manifest.xml",
         "devices/g0130/model.toml", "$modelLine/app/LumenProjector.manifest.diff", "devices/kd11cn/app/LumenProjector.manifest.diff",
         "platform/image/lumen_core_watch.sh", "platform/image/lumen_core_watch.rc",

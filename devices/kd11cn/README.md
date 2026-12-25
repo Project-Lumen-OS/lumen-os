@@ -93,8 +93,8 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
   `com.jmgo.tofautofocus`). Fan and temperature: hippo drives the fans (`GeneralFanPolicy`: a PID over the laser NTC
   temperatures, `FAN_CURVE`, duty 230, sleep level 35) and lowers the laser when hot; Lumen writes no fan value until
   a unit shows what the fan does without hippo (the working notes 4).
-- The one projector app on this model: `app/LumenProjector.layers` (the shared modules, the core classes that name no
-  vendor `app/LumenProjector.core`, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`; manifest
+- The one projector app on this model: `app/LumenProjector.layers` (what the app of every maker has,
+  `apps/LumenProjector`, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`; manifest
   `app/LumenProjector.manifest.diff`: sharedUserId system as stock's hippo). It starts the overlays, the menu keys and
   the DLP light of sleep and wake (`DlpLight`: light off at screen off under a wake lock, on 1000 ms after screen on;
   no real wake check, Lumen has no JMGO step that sends Android back to sleep). The image carries it in

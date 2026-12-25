@@ -18,7 +18,7 @@ image-plan/README-apps.md (recipe line `module    lumen-remote` in `devices/<dev
 | `RemoteState` | snapshot for the Setup bridge (`remote_state`) and the menus |
 | `RemoteHost` | the only per-app part: setup event, what of the app keeps the reminder and the battery notice off the picture (`promptGate`), standby |
 
-Host: `apps/LumenProjector/core/.../remote/ProjectorRemoteHost.java`, the same in every projector app that has the module. Bluetooth itself is AOSP on every image (the stock
+Host: `apps/LumenProjector/parts/remote-host/.../ProjectorRemoteHost.java`, the same in every projector app that has the module. Bluetooth itself is AOSP on every image (the stock
 vendor HAL `IBluetoothHci/default` on X50, RS30 and Titan, same rc), so there is no per-model Bluetooth code.
 
 ## Remote buttons (package `org.lumen.remote.keys`)

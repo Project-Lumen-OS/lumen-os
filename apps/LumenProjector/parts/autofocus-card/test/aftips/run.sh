@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The projector's autofocus tips (focus event 336): AfTips against stock.
-#   bash apps/LumenProjector/core/test/aftips/run.sh
+#   bash apps/LumenProjector/parts/autofocus-card/test/aftips/run.sh
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}

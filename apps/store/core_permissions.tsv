@@ -11,7 +11,7 @@
 #                                 data path devices/<code>/NAME may be held by its line, as {device}/NAME of a recipe
 #   perm KEY PERMISSION           one uses-permission of that Core
 family	core	g0063	g0067	g0070	g0077	g0078	g0079	g0082	g0086	g0087	g0088	g0089
-source	core	apps/LumenProjector/core/AndroidManifest.xml
+source	core	apps/LumenProjector/AndroidManifest.xml
 perm	core	android.permission.ACCESS_NETWORK_STATE
 perm	core	android.permission.ACCESS_WIFI_STATE
 perm	core	android.permission.BLUETOOTH
@@ -152,7 +152,7 @@ perm	g0058	org.lumen.projector.permission.SETUP_BRIDGE
 perm	g0058	org.lumen.projector.permission.STANDBY_STATE
 perm	g0058	org.lumen.tvinput.permission.HDMI_STATE
 family	g0130	g0130
-source	g0130	apps/LumenProjector/core/AndroidManifest.xml	devices/g0130/app/LumenProjector.manifest.diff
+source	g0130	apps/LumenProjector/AndroidManifest.xml	devices/g0130/app/LumenProjector.manifest.diff
 perm	g0130	android.permission.ACCESS_NETWORK_STATE
 perm	g0130	android.permission.ACCESS_WIFI_STATE
 perm	g0130	android.permission.BLUETOOTH
@@ -203,7 +203,7 @@ perm	g0130	org.lumen.permission.MODULE_HOST
 perm	g0130	org.lumen.projector.permission.STANDBY_STATE
 perm	g0130	org.lumen.tvinput.permission.HDMI_STATE
 family	kd11cn	kd11cn
-source	kd11cn	apps/LumenProjector/core/AndroidManifest.xml	devices/kd11cn/app/LumenProjector.manifest.diff
+source	kd11cn	apps/LumenProjector/AndroidManifest.xml	devices/kd11cn/app/LumenProjector.manifest.diff
 perm	kd11cn	android.permission.ACCESS_NETWORK_STATE
 perm	kd11cn	android.permission.ACCESS_WIFI_STATE
 perm	kd11cn	android.permission.BLUETOOTH

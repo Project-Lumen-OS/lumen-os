@@ -33,6 +33,7 @@ import org.robolectric.util.ReflectionHelpers;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class})
 public final class ZoomStageTest {
+    private static final File PARTS = new File(System.getProperty("projector.parts"));
     private static final String[] SCREENS = {"w1280dp-h720dp-land-hdpi", "w1280dp-h720dp-land-xxhdpi"};
     private static final PictureSpot MOVED = PictureSpot.of(new int[] {700, 216, 3772, 216, 3772, 1944, 700, 1944}, 3840, 2160, PictureSpot.LEFT | PictureSpot.UP);
 
@@ -41,8 +42,8 @@ public final class ZoomStageTest {
         Application app = RuntimeEnvironment.getApplication();
         NamedResources.use(R.class);
         Legible.inter(new File(System.getProperty("projector.font")));
-        File core = new File(System.getProperty("projector.res")), modules = new File(core.getParentFile().getParentFile().getParentFile(), "core");
-        List<File> res = new ArrayList<>(List.of(core));
+        File modules = new File(PARTS.getParentFile().getParentFile(), "core");
+        List<File> res = new ArrayList<>(List.of(new File(PARTS, "zoom/res")));
         for (File m : modules.listFiles()) if (new File(m, "res").isDirectory()) res.add(new File(m, "res"));
         NamedResources.texts(AppTexts.shown(language, res.toArray(new File[0])));
         return app;
@@ -84,7 +85,7 @@ public final class ZoomStageTest {
     }
 
     @Test public void everyLanguageHasRoomForItsWords() throws Exception {
-        List<String> languages = AppTexts.languages(new File(System.getProperty("projector.res")), "strings_zoom.xml");
+        List<String> languages = AppTexts.languages(new File(PARTS, "zoom/res"), "strings_zoom.xml");
         assertWithMessage("languages").that(languages).hasSize(18);
         for (String screen : SCREENS) {
             for (String l : languages) {

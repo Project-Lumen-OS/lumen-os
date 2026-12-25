@@ -8,7 +8,7 @@ file      vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java src/org
 base      vendors/xgimi/hal/gmpf
 base      vendors/xgimi/hal/hidl
 base      vendors/xgimi/hal/hidl-gmpf
-base      apps/LumenProjector/core
-# what the stock of these models has of the optional parts (apps/LumenProjector/core.features)
-feature   quick-3d hdmi-core-caps
+file      apps/LumenProjector/AndroidManifest.xml AndroidManifest.xml
+feature   icon
+feature   autofocus-card auto-keystone video-format game-menu quick-3d earc hdmi-core-caps deep-sleep update-state
 feature   corners rotation zoom zoom-steps

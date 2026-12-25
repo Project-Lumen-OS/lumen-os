@@ -22,7 +22,7 @@ public final class ManifestTest {
     private static final String ANDROID = "http://schemas.android.com/apk/res/android", RETURN = "org.lumen.projector.ui.ScreenReturnActivity",
             KEYS = "org.lumen.remote.keys.KeyBindActivity", TEXT = "org.lumen.projector.panel.TextEditActivity", P = "org.lumen.projector.action.";
     /** The manifests that are whole files, and the patches of the first one. */
-    private static final String[] WHOLE = {"apps/LumenProjector/core/AndroidManifest.xml", "vendors/xgimi/hal/mt9681-aidl/AndroidManifest.xml",
+    private static final String[] WHOLE = {"apps/LumenProjector/AndroidManifest.xml", "vendors/xgimi/hal/mt9681-aidl/AndroidManifest.xml",
             "devices/g0058/app/LumenProjector.manifest.xml"};
     private static final String[] PATCHES = {"vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff", "devices/kd11cn/app/LumenProjector.manifest.diff"};
 

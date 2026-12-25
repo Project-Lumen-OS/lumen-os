@@ -6,7 +6,7 @@
   check_forks.py [--root DIR] (--device CODENAME | --all) [--forks FILE]
   --forks FILE   check this table instead of the registry's (one device only)
 
-1. Every device whose forks is not none: rows are copy <TAB> origin <TAB> origin sha256 <TAB> note [<TAB> check]
+Every device whose forks is not none: rows are copy <TAB> origin <TAB> origin sha256 <TAB> note [<TAB> check]
    (the header row and '#' lines are skipped). Both files exist, no copy is listed twice, and the origin's sha256
    still equals the recorded one (a change means: review it, port what applies, record the new sha256). A row whose
    note starts with 'same:' is a byte-identical copy: the copy's sha256 must also equal the recorded one (an edited
@@ -15,14 +15,8 @@
      keys                     the same handled key codes (Keys.*, KeyEvent.KEYCODE_*) and scancodes (Java)
      wire_size=N              WIRE_SIZE is N in the copy and in the origin (Java)
      config_equal=NAME,...    these items of an Android resource XML are equal in both
-2. A device folder with res_not_shared.txt (the Play 6): every file under apps/LumenProjector/core/res is listed in
-   apps/LumenProjector/core.shared or in the device's core list (devices/<codename>/app/*.aipq), or matches a pattern
-   of devices/<codename>/res_not_shared.txt (pattern <TAB> reason), never both; every pattern matches a file. Until
-   core.shared exists the shared files are reported as pending and do not fail.
 A device with forks=none is an origin only: "no forks", exit 0. Exit 0 = green, 1 = red, 2 = usage.
 """
-import fnmatch
-import glob
 import hashlib
 import os
 import re
@@ -33,8 +27,6 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import devices  # noqa: E402
-
-CORE = "apps/LumenProjector/core"
 
 
 def mask(src):
@@ -174,51 +166,6 @@ def check_table(root, codename, table, errors, notes):
     notes.append("%s: %s: %d row(s)" % (codename, name, rows))
 
 
-def check_res(root, codename, errors, notes):
-    """Part 2: every resource of the one projector app has a place (core.shared, the device's core list, or
-    devices/<codename>/res_not_shared.txt)."""
-    rns = os.path.join(root, "devices", codename, "res_not_shared.txt")
-    if not os.path.isfile(rns):
-        return
-    rname = os.path.relpath(rns, root)
-    core = os.path.join(root, CORE)
-    res = sorted(os.path.relpath(os.path.join(d, f), core)
-                 for d, _, fs in os.walk(os.path.join(core, "res")) for f in fs if f != ".DS_Store")
-    patterns = []
-    for n, line in enumerate(open(rns, encoding="utf-8"), 1):
-        if not line.strip() or line.startswith("#"):
-            continue
-        pat, _, reason = line.rstrip("\n").partition("\t")
-        if not reason.strip():
-            errors.append("%s:%d: %s has no reason" % (rname, n, pat))
-        patterns.append((n, pat.strip()))
-    shared = None
-    files_path = os.path.join(root, CORE + ".shared")
-    if os.path.isfile(files_path):
-        shared = {l.split("#", 1)[0].strip() for l in open(files_path, encoding="utf-8")} - {""}
-        # the core files the device's recipe takes from the one projector app itself
-        for core_list in sorted(glob.glob(os.path.join(root, "devices", codename, "app", "*.aipq"))):
-            shared |= {l.split("#", 1)[0].strip() for l in open(core_list, encoding="utf-8")} - {""}
-    used, pending = set(), []
-    for r in res:
-        hit = [n for n, pat in patterns if fnmatch.fnmatchcase(r, pat)]
-        used.update(hit)
-        if shared is not None and r in shared and hit:
-            errors.append("%s is in FILES and in %s (line %s)" % (r, rname, hit[0]))
-        elif shared is not None and r not in shared and not hit:
-            errors.append("%s is neither in %s.shared (or the device's core list) nor in %s" % (r, CORE, rname))
-        elif shared is None and not hit:
-            pending.append(r)
-    for n, pat in patterns:
-        if n not in used:
-            errors.append("%s:%d: %s matches no file of %s" % (rname, n, pat, CORE))
-    if shared is None:
-        notes.append("%s: resources: %d files, %d not shared (%s), %d pending until %s.shared exists"
-                     % (codename, len(res), len(res) - len(pending), rname, len(pending), CORE))
-    else:
-        notes.append("%s: resources: %d files placed (FILES or %s)" % (codename, len(res), rname))
-
-
 def check_device(root, d, forks_file):
     errors, notes = [], []
     c = d["codename"]
@@ -230,8 +177,6 @@ def check_device(root, d, forks_file):
         errors.append("%s: %s does not exist" % (c, table))
     else:
         check_table(root, c, table, errors, notes)
-    if not forks_file:
-        check_res(root, c, errors, notes)
     for x in notes:
         print("check_forks: " + x)
     for x in errors:

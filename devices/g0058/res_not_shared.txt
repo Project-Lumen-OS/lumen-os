@@ -1,8 +1,0 @@
-# Resource files of apps/LumenProjector/core that the Play 6 projector app does not share (the design notes
-# 2.4). Every file of apps/LumenProjector/core/res is either listed in apps/LumenProjector/core.shared (shared) or matches
-# a pattern here; tools/devices/check_forks.py (check F) fails otherwise, and on a pattern that matches nothing.
-# Format: pattern (relative to apps/LumenProjector/core, shell glob, values* covers the 17 locale copies) <TAB> reason
-res/values*/strings_ak.xml	decided when the AK overlay is ported (P2)
-res/drawable/brand_icon_projector.xml	single source apps/core/lumen-ui/share/brand (tools/brand/gen_drawables.py), not in FILES
-res/drawable/brand_banner_projector.xml	single source apps/core/lumen-ui/share/brand (tools/brand/gen_drawables.py), not in FILES
-res/values*/strings_video.xml	the stock video format cards (core video/VideoCards: the screen tip, the Dolby logos); the Play 6 does not run them

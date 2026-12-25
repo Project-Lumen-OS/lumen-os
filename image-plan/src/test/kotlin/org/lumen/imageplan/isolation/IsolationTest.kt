@@ -12,8 +12,10 @@ import org.lumen.imageplan.appsource.Checkout
 
 private const val CORE = "apps/proj/core"
 private const val HOST = "apps/proj/host"
+private const val PARTS = "apps/proj/parts"
 private const val GAME = "apps/core/lumen-gamemenu"
 private const val ZOOM = "src/org/lumen/p/Zoom.java"
+private const val CLOCK = "src/org/lumen/p/Clock.java"
 private const val TEXTS = "res/values/strings_zoom.xml"
 private const val PAD = "assets/g/pad.webp"
 private const val HDMI = "apps/core/lumen-signal/image/lumen_hdmirx"
@@ -30,7 +32,7 @@ private fun plan(id: String, vararg files: Pair<String, String>) = "image-plan/l
 private val checkout = mapOf(
     "$CORE/AndroidManifest.xml" to manifest(""), "$CORE/src/org/lumen/p/App.java" to "app", "$HOST/src/org/lumen/p/Host.java" to "host",
     "$HOST.features" to "zoom row:zoom $ZOOM $TEXTS manifest/zoom.xml\nold src/org/lumen/p/Old.java\n",
-    "$HOST/$ZOOM" to "zoom", "$HOST/$TEXTS" to "<resources/>", "$HOST/manifest/zoom.xml" to manifest(SCREEN), "$HOST/src/org/lumen/p/Old.java" to "old",
+    "$HOST/$ZOOM" to "zoom", "$HOST/$TEXTS" to "<resources/>", "$HOST/manifest/zoom.xml" to manifest(SCREEN), "$HOST/src/org/lumen/p/Old.java" to "old", "$PARTS/clock/$CLOCK" to "clock",
     "$GAME/module.conf" to "name=lumen-gamemenu\npackage=org.lumen.g\n", "$GAME/$PAD" to "pad",
     "vendors/v/hal/a/src/org/lumen/h/A.java" to "a", "vendors/v/hal/a/image/a.sh" to "sh a", "vendors/v/hal/b/src/org/lumen/h/B.java" to "b",
     "vendors/v/image/kprofiles.tsv" to "# kernels\nprofile\tk1\tarm64\nhub\tk1\t1\tport_k1.ko\taa\nhub\tk2\t1\tport_k2.ko\tbb\n", "inputs.lock" to "name\tfile\tsize\nport-k1\tport_k1.ko\t5000\nport-k2\tport_k2.ko\t7000\n",
@@ -38,7 +40,7 @@ private val checkout = mapOf(
     "vendors/v/lines/two/two.toml" to "[build]\nx = 'y'\n", "vendors/v/lines/two/hal/app/src/org/lumen/h/Codes.java" to "codes two",
     "$HDMI.sh" to "sh hdmi", "$HDMI.rc" to "service hdmi", "$LOADER.sh" to "sh kmod", "$LOADER.rc" to "service kmod", "apps/log.sh" to "log",
     "apps/proj/one.layers" to "app Proj\nbase $CORE\nbase $HOST\nbase vendors/v/hal/a\nbase vendors/v/lines/one/hal/app\nmodule lumen-gamemenu\nmenu devices/m1/menu.json assets/lumen_menu/menu.json\nfeature zoom\n",
-    "apps/proj/two.layers" to "app Proj\nbase $CORE\nbase $HOST\nbase vendors/v/hal/a\nbase vendors/v/lines/two/hal/app\nmenu devices/m2/menu.json assets/lumen_menu/menu.json\nfeature old\n",
+    "apps/proj/two.layers" to "app Proj\nbase $CORE\nbase $HOST\nbase vendors/v/hal/a\nbase vendors/v/lines/two/hal/app\nmenu devices/m2/menu.json assets/lumen_menu/menu.json\nparts $PARTS\nfeature old clock\n",
     "apps/proj/three.layers" to "app Proj\nbase $CORE\nbase vendors/v/hal/b\n",
     "devices/m1/menu.json" to """{"features": {"zoom": {}}, "game_menu": {"enabled": true}}""", "devices/m2/menu.json" to """{"features": {"eye": {}}}""",
     model("m1", "extends = 'vendors/v/lines/one'\n${device("hal_family = 'a'\nkernel = 'k1'\n")}${able("yes")}"), model("m2", "extends = 'vendors/v/lines/two'\n${device("hal_family = 'a'\nkernel = 'none'\n")}${able("no")}"),
@@ -101,7 +103,7 @@ private val cases = linkedMapOf<String, IsolationLab.() -> Unit>(
         // Every optional thing with its size, and nothing that all three have.
         fun parts(id: String) = answers.single { it.image.id == id }.parts.mapKeys { (part, _) -> "${part.first.name.lowercase()} ${part.second}" }
         check(parts("m1") == mapOf("class zoom" to 16L, "class game-menu" to 3L, "service hdmi_receiver" to 19L, "service kernel-modules" to 19L, "service a-programs" to 4L, "kernel port_k1.ko" to 5000L, "hal a" to 1L, "hal one" to 9L)) { parts("m1") }
-        check(parts("m2") == mapOf("class old" to 3L, "service a-programs" to 4L, "hal a" to 1L, "hal two" to 9L)) { parts("m2") }
+        check(parts("m2") == mapOf("class old" to 3L, "class clock" to 5L, "service a-programs" to 4L, "hal a" to 1L, "hal two" to 9L)) { parts("m2") }
         check(parts("m3") == mapOf("service kernel-modules" to 19L, "kernel port_k2.ko" to 7000L, "hal b" to 1L)) { parts("m3") }
         val table = IsolationTables.images(answers).lines()
         check(table.take(3) == listOf("model\tstock\tbase\timage\tfile system\toptional bytes", "m1\tv1\tbase-m1\timages/m1/system.img\terofs\t5071", "m1\tv2\tbase-m1\timages/m1/system.img\terofs\t5071") && table.size == 8) { table }
@@ -111,6 +113,8 @@ private val cases = linkedMapOf<String, IsolationLab.() -> Unit>(
     "class" to {
         named(missing("m1", "the class $ZOOM (zoom)") + "its menu shows the row zoom") { lose("m1", ZOOM) }
         named(missing("m2", "the class src/org/lumen/p/Old.java (old)") + "apps/proj/two.layers names the part") { lose("m2", "src/org/lumen/p/Old.java") }
+        named(missing("m2", "the class $CLOCK (clock)") + "apps/proj/two.layers names the part") { lose("m2", CLOCK) }
+        named(foreign("m1", "the class $CLOCK (clock)", "$PARTS/clock/$CLOCK as $CLOCK in P-m1") + NOBODY) { give("m1", "m2", CLOCK) }
         named(foreign("m2", "the class $ZOOM (zoom)", "$HOST/$ZOOM as $ZOOM in P-m2") + NOBODY) { give("m2", "m1", ZOOM) }
         // A copy in a folder of the model itself is the same class.
         named(foreign("m2", "the class $ZOOM (zoom)", "devices/m2/Z.java as src/Z.java in P-m2")) { give("m2", "m1", ZOOM) { it.replace("$HOST/$ZOOM", "devices/m2/Z.java").replace(ZOOM, "src/Z.java") } }

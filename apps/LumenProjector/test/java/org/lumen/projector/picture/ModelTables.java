@@ -15,7 +15,7 @@ import org.lumen.menu.MenuProfile;
 /** What the packages of the projector app get for each model: its finished menu and its picture modes (the task `models`). */
 public final class ModelTables {
     private static final Path MODELS = Path.of(System.getProperty("projector.models")), TREE = Path.of(System.getProperty("lumen.gsi"));
-    private static final String APP = "LumenProjector", GMPF = "vendors/xgimi/hal/gmpf", MT9681 = "vendors/xgimi/hal/mt9681-aidl";
+    private static final String APP = "LumenProjector", GMPF = "vendors/xgimi/hal/gmpf-base";
 
     private ModelTables() {}
 
@@ -30,7 +30,6 @@ public final class ModelTables {
     public static Map<String, String> gmpfModels() {
         Map<String, String> tables = shipped(PictureModes.ASSET), out = new TreeMap<>();
         for (String[] line : recipes()) if ("base".equals(line[1]) && GMPF.equals(line[2])) out.put(line[0], tables.get(line[0]));
-        for (String[] line : recipes()) if ("base".equals(line[1]) && MT9681.equals(line[2])) out.remove(line[0]);
         return out;
     }
 

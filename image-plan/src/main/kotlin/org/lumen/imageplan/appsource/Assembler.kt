@@ -35,7 +35,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
         /** The module of each file that one has given. */
         private val closed = mutableMapOf<String, String>()
         private val features = mutableSetOf<String>()
-        /** The files that a table of features names. */
+        /** The files of the optional parts. */
         private val optional = mutableSetOf<String>()
         /** The rows of the menu that a feature is there for. */
         private val rows = sortedMapOf<String, MutableSet<String>>()
@@ -46,7 +46,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
             for (line in recipe.drops) drop(line)
             val patched = recipe.patches.mapNotNull { line -> tried(line.at) { patch(line) } }.toSet()
             val top = recipe.top?.let { line -> tried(line.at) { top(line, patched) } }.orEmpty()
-            for (name in recipe.features - features) problems += "${recipe.path}: no table of its folders has the feature $name"
+            for (name in recipe.features - features) problems += "${recipe.path}: none of its folders has the feature $name"
             shown()
             val all = joined((given + top).toSortedMap()).filterKeys(::isProduct)
             if (problems.isEmpty() && MANIFEST !in all) problems += "${recipe.path}: the app has no $MANIFEST"
@@ -79,6 +79,13 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
         private fun take(part: Part) {
             when (part) {
                 is Part.Folder -> for ((name, from) in chosen(part.from, listed(part), part.list)) give(part.at, name, plain(from))
+                is Part.Optional -> for ((feature, files) in partsOf(checkout, part.from)) {
+                    features += feature
+                    if (feature in recipe.features) for ((name, from) in files) if (skips.none { it.skips(name) }) {
+                        give(part.at, name, plain(from))
+                        optional += name
+                    }
+                }
                 is Part.Module -> {
                     val module = AppModule.read(checkout, part.from)
                     modules += part.at to module
@@ -234,6 +241,15 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
         private val permission = Regex("<uses-permission\\s[^>]*android:name=\"android\\.permission\\.([A-Z0-9_]+)\"")
         private val single = setOf(MANIFEST, "R_EXTRA_PACKAGES")
         private val places = listOf("res/", "assets/", "src/", "lib/", "stub/")
+        /** The files of each part in a folder of optional parts, by their names in an app. A file beside the parts is for people. */
+        fun partsOf(checkout: Checkout, folder: String): Map<String, Map<String, String>> {
+            if (!checkout.isFolder(folder)) refuse("no folder $folder")
+            return checkout.entries(folder).filter { checkout.isFolder("$folder/$it") }.associateWith { part ->
+                if (!Recipes.FEATURE.matches(part)) refuse("$folder/$part: the name of a part has small letters, digits and hyphens")
+                checkout.files("$folder/$part")
+            }
+        }
+
         /** What a package is made of. Any other file of a layer is for people or for tests. */
         fun isProduct(name: String): Boolean = name in single || places.any(name::startsWith)
     }

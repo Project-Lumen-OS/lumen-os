@@ -18,7 +18,7 @@ company: it does not go away and keeps its meaning. What is new gets a new level
   of a stable AIDL family keeps exactly one HAL transport (`./gradlew :image-plan:appRules`), and a provider call needs
   no bind before the first call. Wire names: `apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.java`.
 - Permission `org.lumen.permission.CORE`, `signature|knownSigner`, declared by the projector app of every family
-  (`apps/LumenProjector/core/AndroidManifest.xml`, `vendors/xgimi/hal/mt9681-aidl/AndroidManifest.xml`) with
+  (`apps/LumenProjector/AndroidManifest.xml`, `vendors/xgimi/hal/mt9681-aidl/AndroidManifest.xml`) with
   `knownCerts` = the Lumen module key (`res/values/lumen_core_certs.xml`). `CoreGuard` checks the caller's signer again
   on every call (a provider's call() is not checked by Android).
 - Levels: `CoreProtocol.API` = 14, `API_MIN` = 1 (a level 1 module, ClipGuard 1.0, keeps working). Level 3 =
@@ -64,7 +64,7 @@ company: it does not go away and keeps its meaning. What is new gets a new level
 
 | projector app | families | preinstalled module (image key) | Store module (module key) |
 |---|---|---|---|
-| `apps/LumenProjector/core` manifest: platform-signed, no sharedUserId (platform_app; priv-app where the family's recipe puts it) | the gmpf, HIDL and Play 6 families | `signature`: same platform key | `knownSigner` |
+| `apps/LumenProjector` manifest: platform-signed, no sharedUserId (platform_app; priv-app where the family's recipe puts it) | the gmpf, HIDL and Play 6 families | `signature`: same platform key | `knownSigner` |
 | `vendors/xgimi/hal/mt9681-aidl` manifest: platform-signed, `sharedUserId android.uid.system` (system_app) | MT9681 (X50/TITAN, RS30, MIRA/AURA) | `signature`: same platform key | `knownSigner` |
 
 The permission's owner is the projector package in both cases; Android grants `signature` against its signer and

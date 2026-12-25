@@ -17,10 +17,9 @@ tasks.named<Test>("test") { lumen.readsTree(this, "image-plan/layer/plans", "dev
 
 // the window of the reminder is one of the projector app
 val modules = lumen.gsi.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
-val app = lumen.gsi.resolve("apps/LumenProjector/core")
-lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory } + app.resolve("src"),
+lumen.androidClasses((modules + lumen.projector).map { it.resolve("src") }.filter { it.isDirectory },
     "org/lumen/remote/RemotePairing.java", "org/lumen/remote/LowBattery.java", "org/lumen/remote/keys/KeyTable.java")
-lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
+lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "vendors/xgimi/remotes/fixed_keys.tsv", "vendors/xgimi/remotes/key_actions.tsv") }

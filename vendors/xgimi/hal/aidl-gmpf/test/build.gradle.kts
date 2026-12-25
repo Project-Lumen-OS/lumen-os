@@ -22,8 +22,8 @@ plugins {
 // the session reaches the focus card, the keystone screens and the menu, so the compiler takes what it needs of the whole app
 val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.resolve(it).listFiles()!!.sorted() }
     .filter { it.resolve("module.conf").isFile }
-val app = lumen.gsi.resolve("apps/LumenProjector/core")
-val adapter = listOf("gmpf", "aidl-gmpf").map { lumen.moduleDir.resolveSibling(it) }
+val app = lumen.projector
+val adapter = listOf("gmpf-base", "gmpf", "aidl-gmpf").map { lumen.moduleDir.resolveSibling(it) }
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java", "org/lumen/projector/App.java",
     "org/lumen/projector/power/PowerPolicy.java",
     "org/lumen/projector/device/DeviceStateProvider.java", "org/lumen/projector/panel/GmpfSensorReader.java",
@@ -31,7 +31,7 @@ lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter 
 lumen.resourceNames("org.lumen.projector", *(modules + app + adapter).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
-lumen.classes("main", listOf("vendors/xgimi/hal/aidl-gmpf/src", "apps/LumenProjector/core/src", "apps/core/lumen-core/src", "apps/core/lumen-menu/src",
+lumen.classes("main", listOf("vendors/xgimi/hal/aidl-gmpf/src", "apps/LumenProjector/parts/quick-3d/src", "apps/core/lumen-core/src", "apps/core/lumen-menu/src",
     "apps/core/lumen-module-api/src", "apps/core/lumen-netapi/src").map(lumen.gsi::resolve), "org/lumen/projector/display/RuntimeStereo.java",
     "org/lumen/projector/panel/ColorSpaceRule.java")
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor").map { lumen.moduleDir.resolveSibling(it) })

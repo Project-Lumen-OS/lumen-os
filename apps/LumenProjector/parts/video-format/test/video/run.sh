@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Stock video format behaviour, host checks: VideoFormatRules (the screen tip once per format, the Dolby Vision start,
-# the Dolby audio logos, the stock chain order). sh test/video/run.sh (from apps/LumenProjector/core)
+# the Dolby audio logos, the stock chain order). sh apps/LumenProjector/parts/video-format/test/video/run.sh
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}

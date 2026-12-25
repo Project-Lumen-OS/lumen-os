@@ -13,7 +13,7 @@ P=$HERE/src/org/lumen/projector
   "$P/panel/BoostRules.java" "$P/panel/BoostLeave.java" "$P/panel/BoostOutcome.java" "$T/BoostRulesTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/boost" org.lumen.projector.panel.BoostRulesTest
 PS=$HERE/test/power/stubs
-SHARED=$HERE/../../../../apps/LumenProjector/core/src/org/lumen/projector/power
+SHARED=$HERE/../../../../apps/LumenProjector/parts/power-key/src/org/lumen/projector/power
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/notice" \
   "$P/power/StrGate.java" "$SHARED/UpdateBusy.java" "$P/power/StrNoticeRules.java" "$P/power/StrNoticeKind.java" "$T/StrNoticeTest.java" \
   "$PS/android/content/Context.java" "$PS/android/content/BroadcastReceiver.java" "$PS/android/content/Intent.java" \

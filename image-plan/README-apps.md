@@ -38,10 +38,11 @@ One word with its arguments on a line. `#` begins a note. Names are relative to 
 | `app NAME` | the name of the package, once |
 | `base DIR [LIST]` | every file of the folder, or only those that the file LIST names |
 | `module NAME` | a shared module of `apps/core` or `vendors/*/modules`, or one by its path |
+| `parts DIR` | a folder of optional parts: each folder in it is one, with `src/`, `res/`, `assets/` and `manifest/` of its own, and stays out without its line `feature` |
 | `file SRC DEST` | one file. `{device}/wallcolor.conf` gives the words of the table `[wallcolor]` of the model with its families, one `key=value` a line |
 | `menu SRC DEST` | the merged menu of the model, from its layer `menu.json` and those below it |
 | `gen PROGRAM DATA DEST` | a generated source. There is one generator: `Target.java` of the updater, from its `target.spec` |
-| `feature NAME...` | take these optional parts. `<DIR>.features` beside a folder says which files belong to which part, and without its line a part stays out. A word `row:zoom.memory` in that table is a row of the menu that the part is there for |
+| `feature NAME...` | take these optional parts, the folders of `parts` and those of a table: `<DIR>.features` beside a folder says which of its files belong to which part, and without its line a part stays out. Both may have a part of the same name, the shared half and the half of the adapter. A word `row:zoom.memory` in that table is a row of the menu that the part is there for |
 | `skip PATTERN...` | never take these files from any folder |
 | `drop PATTERN` | take these files of the lines above away again |
 | `patch DIFF` | change one file by a unified diff, which has to fit exactly |
@@ -72,7 +73,7 @@ Each message names the file and the line. Everything that is wrong in one app is
 
 **Use a module in an app.** Add `module lumen-qr` to its recipe, or to the fragment that the recipe includes. If the module needs others (`depends` in its `module.conf`), the message names them. If its resources are used in Java, add its package to `R_EXTRA_PACKAGES` of the app.
 
-**Make a part optional.** Name its files and its rows in `<DIR>.features` beside the folder, one feature and what belongs to it on a line, and `feature NAME` in the recipes of the models that have it. Its activities and permissions are in `manifest/NAME.xml`, a manifest with nothing but what the part adds, and the task puts them into the manifest of the app:
+**Make a part optional.** If several adapters serve it, give it a folder of its own in the folder that the recipe takes with `parts`, as `apps/LumenProjector/parts/zoom`, and write `feature zoom` into the recipes that have it. Nothing else says which files are its own. If it is a part of one adapter, name its files and its rows in `<DIR>.features` beside the folder, one feature and what belongs to it on a line, and `feature NAME` in the recipes of the models that have it. Its activities and permissions are in `manifest/NAME.xml`, a manifest with nothing but what the part adds, and the task puts them into the manifest of the app:
 
 ```
 lens-memory  row:zoom.memory src/org/lumen/x50/projector/LensMemoryActivity.java manifest/lens-memory.xml

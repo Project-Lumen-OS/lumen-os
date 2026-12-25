@@ -1,11 +1,10 @@
-# Recipe of the one projector app on the JMGO KD11CN (image-plan/README-apps.md): the shared modules of every projector app,
-# the core by the list of its vendor-neutral files (LumenProjector.core),
-# the JMGO HIDL family adapter (Family, the module list, the keys, the menu adapter) and JMGO's HAL bridge
-# jmgo-shark, the manifest as the core one plus this model's patch.
+# The projector app of the JMGO KD11CN: what the app of every maker has, the JMGO adapter (Family, the parts of the process, the keys, the menu) and the
+# bridge to its hardware, jmgo-shark. A part of apps/LumenProjector/parts joins with its line `feature` when the adapter serves it.
 app       LumenProjector
 include   apps/LumenProjector/app.modules
 module    jmgo-shark
 base      vendors/jmgo/hal/jmgo-hidl
-base      apps/LumenProjector/core devices/kd11cn/app/LumenProjector.core
-# sharedUserId system as stock's hippo, no component of a class this app lacks (image-plan/README-apps.md)
+file      apps/LumenProjector/AndroidManifest.xml AndroidManifest.xml
+feature   overlay-host icon
+# sharedUserId system as stock's hippo, no component of a class this app lacks
 patch     devices/kd11cn/app/LumenProjector.manifest.diff

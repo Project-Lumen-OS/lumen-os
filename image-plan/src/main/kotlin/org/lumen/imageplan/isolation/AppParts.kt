@@ -17,9 +17,10 @@ import org.lumen.imageplan.digest
 import org.lumen.imageplan.profile.TreeModel
 
 /**
- * The optional parts of the apps: the tables `<folder>.features`, and the module with the game menu.
+ * The optional parts of the apps: the folders that a recipe takes with `parts`, the tables `<folder>.features`, and the module with the game menu.
  *
- * A model needs a part whose table names a row of the menu (`row:NAME`) if its menu shows that row, and any other part if the recipe of its app names it. An app has a file of a
+ * A model needs a part whose table names a row of the menu (`row:NAME`) if its menu shows that row, and any other part if the recipe of its app names it. The table of an adapter speaks for the
+ * shared part of the same name too. An app has a file of a
  * part if it comes from there or is the same byte for byte, and a component if its manifest declares it.
  */
 internal class AppParts(private val checkout: Checkout, images: List<ModelImage>) : Side {
@@ -44,7 +45,10 @@ internal class AppParts(private val checkout: Checkout, images: List<ModelImage>
 
     /** The parts in the folders of this recipe, taken or not. */
     private fun offered(recipe: Recipe): List<Piece> = (recipe.parts.filterIsInstance<Part.Folder>().map { it.from } + listOfNotNull(recipe.top?.text)).distinct().flatMap(::table) +
-        recipe.parts.filterIsInstance<Part.Module>().filter { it.from == GAME }.flatMap { table(GAME) }
+        recipe.parts.filterIsInstance<Part.Optional>().flatMap { folders(it.from) } + recipe.parts.filterIsInstance<Part.Module>().filter { it.from == GAME }.flatMap { table(GAME) }
+
+    private fun belongs(name: String) = Assembler.isProduct(name) || name.startsWith(ManifestParts.PLACE)
+    private fun folders(folder: String): List<Piece> = tables.getOrPut("$folder/") { Assembler.partsOf(checkout, folder).map { (part, files) -> Piece(part, emptySet(), files.filterKeys(::belongs)) } }
 
     private fun table(folder: String): List<Piece> = tables.getOrPut(folder) {
         if (folder == GAME) return@getOrPut listOf(Piece(MENU, emptySet(), AppModule.read(checkout, folder).files(emptyList()).filterKeys(Assembler::isProduct)))
@@ -52,7 +56,7 @@ internal class AppParts(private val checkout: Checkout, images: List<ModelImage>
         checkout.lines(table).groupBy({ it.words.first() }) { it.words.drop(1) }.map { (part, said) ->
             val (rows, names) = said.flatten().partition { it.startsWith(Assembler.ROW) }
             val patterns = names.map(::Pattern)
-            Piece(part, rows.map { it.removePrefix(Assembler.ROW) }.toSet(), checkout.files(folder).filterKeys { name -> (Assembler.isProduct(name) || name.startsWith(ManifestParts.PLACE)) && patterns.any { it.means(name) } })
+            Piece(part, rows.map { it.removePrefix(Assembler.ROW) }.toSet(), checkout.files(folder).filterKeys { name -> belongs(name) && patterns.any { it.means(name) } })
         }
     }
 

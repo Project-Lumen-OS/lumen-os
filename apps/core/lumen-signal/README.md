@@ -208,8 +208,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 | `SignalPanel`, `SignalWindow`, `SignalReceiver` | the panel: controller (a client of the state), overlay window, the intent `SIGNAL_PANEL` |
 | `OkHold`, `CardHold`, `PanelMotion` | holding OK on a card (pure rules, the key filter hook, the grow and fold motion), shared with lumen-sensors |
 
-Readers (no new HAL client, the apps' own getters): `apps/LumenProjector/core/.../panel/GmpfSignalReader` (Z9X and, through
-the base layer, the HB), `vendors/xgimi/hal/mt9681-aidl/.../X50SignalReader` (X50 family), `apps/LumenProjector/.../panel/Play6SignalReader`.
+Readers (no new HAL client, the apps' own getters): `vendors/xgimi/hal/gmpf/.../panel/GmpfSignalReader` (Z9X, RS 20 and HB), `vendors/xgimi/hal/mt9681-aidl/.../X50SignalReader` (X50 family), `vendors/xgimi/hal/play6-hidl/.../panel/Play6SignalReader`.
 The projector apps' clients are the shared ones (lumen-gmpf).
 
 Never read: IGmpf 194, IGmpf 275, IGmpf2 252 on the Z9X (`vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv` forbids the calls).

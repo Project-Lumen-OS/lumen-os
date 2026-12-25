@@ -126,7 +126,7 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
     "feature" to {
         val table = "apps/small.features" to "b-part $B\n"
         check(small("", table).names == listOf(MANIFEST, A) && small("feature b-part\n", table).names == listOf(MANIFEST, A, B))
-        refused("$RECIPE: no table of its folders has the feature c-part") { small("feature c-part\n", table) }
+        refused("$RECIPE: none of its folders has the feature c-part") { small("feature c-part\n", table) }
         refused("$RECIPE:4: $B belongs to a feature. Leave out its line feature instead") { small("feature b-part\ndrop $B\n", table) }
         refused("apps/small.features:2: apps/small has no file src/Z.java") { small("", "apps/small.features" to "b-part $B\nz src/Z.java\n") }
         refused("apps/small.features: $B belongs to b-part and c-part, one is allowed") { small("feature b-part\n", "apps/small.features" to "b-part $B\nc-part src/*B.java\n") }
@@ -260,6 +260,17 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         refused("$AT: devices/n1/menu.json shows the row pic.b, and the recipe does not name the feature b-part") { app("", "pic.b", "pic.c") }
         refused("$AT: the feature b-part is for a model whose menu shows pic.b or pic.c, and devices/n1/menu.json does not") { app("feature b-part\n", "pic.a") }
         check(B in small("feature b-part\n", table).names) // an app without a menu
+    },
+    // A folder below the folder of the parts is one of them. Nothing else has to say so.
+    "folder of parts" to {
+        val parts = arrayOf("apps/parts/README.md" to "for people", "apps/parts/b-part/$B" to "b", "apps/parts/b-part/README.md" to "why", "apps/parts/b-part/test/T.java" to "t", "apps/parts/c-part/$B" to "another")
+        fun app(lines: String, vararg more: Pair<String, String?>) = small("parts apps/parts\nskip README*.md\n$lines", *parts, *more)
+        check(app("").names == listOf(MANIFEST, A) && app("feature b-part\n").run { names == listOf(MANIFEST, A, B) && files.getValue(B).origin == "apps/parts/b-part/$B" })
+        refused("$AT: $B is given twice, from apps/parts/b-part/$B and apps/parts/c-part/$B") { app("feature b-part c-part\n") }
+        refused("$RECIPE: none of its folders has the feature d-part") { app("feature d-part\n") }
+        refused("$RECIPE:6: $B belongs to a feature. Leave out its line feature instead") { app("feature b-part\ndrop $B\n") }
+        refused("$AT: apps/parts/Odd: the name of a part has small letters, digits and hyphens") { app("", "apps/parts/Odd/$B" to "b") }
+        refused("$AT: no folder apps/none") { small("parts apps/none\n") }
     },
     "manifest of a part" to {
         val manifest = "apps/small/$MANIFEST" to "<manifest package=\"p\">\n    <application>\n        <activity android:name=\".A\" />\n    </application>\n</manifest>\n"
