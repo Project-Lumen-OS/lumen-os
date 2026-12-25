@@ -65,8 +65,8 @@ class HostTestPlugin : Plugin<Project> {
             options.compilerArgs.addAll(listOf("-proc:none", "-nowarn"))
         }
         p.tasks.withType(Test::class.java).configureEach { junit(this) }
-        // the host-test lane of the root build (./gradlew hostTests, PipelinePlugin)
-        p.rootProject.tasks.matching { it.name == "hostTests" }.configureEach { dependsOn(p.tasks.named("check")) }
+        // one of the two lanes of ./gradlew hostTests (PipelinePlugin)
+        p.rootProject.tasks.matching { it.name == "moduleTests" }.configureEach { dependsOn(p.tasks.named("check")) }
         testInputs(p)
     }
 
@@ -298,7 +298,7 @@ open class LumenExtension(private val project: Project) {
  * timestamped folders, and the test JVM's -D files (lumen.fileProperty, lumen.readsTree) given to PIT's test JVMs too.
  * Run: ./gradlew :module:pitest (not part of check: a mutation run takes minutes). `pitCheck` reads the report with
  * tools/gradle/pit_report.py: a survivor must be killed or proven equivalent in the module's test/pit-equivalents.tsv
- * (./gradlew hostTests runs check, pitest and pitCheck of every module: the host-test lane of CI).
+ * (./gradlew mutants asks it of every module, -Pshard=1/2 of the first half of them, as the jobs of check.yml do).
  */
 class PitestPlugin : Plugin<Project> {
     override fun apply(p: Project) {
@@ -311,8 +311,8 @@ class PitestPlugin : Plugin<Project> {
         pit.outputFormats.set(setOf("XML", "HTML"))
         pit.timestampedReports.set(false)
         pit.exportLineCoverage.set(true)
-        // one module at a time, and it takes half of the workers of the build
-        pit.threads.set(maxOf(1, p.gradle.startParameter.maxWorkerCount / 2))
+        // one module at a time, and it takes half of the workers of the build, or all of them where only mutants are asked
+        pit.threads.set(p.providers.gradleProperty("shard").map { p.gradle.startParameter.maxWorkerCount }.orElse(maxOf(1, p.gradle.startParameter.maxWorkerCount / 2)))
         val alone = HostRoom.forMutants(p)
         pit.verbose.set(false)
         // explicit heaps for PIT's own JVMs (without one a JVM takes a quarter of the memory it sees, 8 GiB under a
@@ -330,6 +330,7 @@ class PitestPlugin : Plugin<Project> {
         })
         p.tasks.withType(PitestTask::class.java).configureEach {
             usesService(alone)
+            notCompatibleWithConfigurationCache("the plugin of PIT keeps the project in its task")
             for (c in test(p).jvmArgumentProviders) {
                 when (c) {
                     is FileArg -> inputs.files(c.files).withPathSensitivity(PathSensitivity.RELATIVE)
@@ -350,7 +351,6 @@ class PitestPlugin : Plugin<Project> {
             command.set(cmd)
             output.set(p.layout.buildDirectory.file("reports/pit.txt").get().asFile)
         }
-        p.rootProject.tasks.matching { it.name == "hostTests" }.configureEach { dependsOn(p.tasks.named("pitCheck")) }
     }
 
     private fun test(p: Project): Test = p.tasks.named("test", Test::class.java).get()

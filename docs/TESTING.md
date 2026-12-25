@@ -27,7 +27,9 @@ everything ([ENVIRONMENT.md](ENVIRONMENT.md)). Outputs go to `build/gradle`, nev
 ./gradlew :lumen-signal:test --tests '*SignalTest'     # one class of them
 ./gradlew :lumen-signal:pitest         # its mutation test, the report is in build/gradle/lumen-signal/reports/pitest
 ./gradlew :lumen-signal:pitCheck       # every survivor is killed or has its proof
-./gradlew hostTests                    # all three for every module
+./gradlew moduleTests                  # the tests of every module
+./gradlew mutants                      # the mutation tests of every module, -Pshard=1/2 for one half
+./gradlew hostTests                    # both
 ```
 
 A module joins by having `test/build.gradle.kts` (`apps/core/<module>/test`, `apps/<app>/test`,
@@ -128,6 +130,6 @@ Gradle. Every file is checked against `gradle/verification-metadata.xml`, and th
 ## On GitHub
 
 [check.yml](../.github/workflows/check.yml) asks every pull request and every commit of `main` for the guards of the tree, the
-checks of image-plan that need no input, `hostTests`, `apps`, `hostSuites` and `simulations`, on runners of GitHub ([CI.md](CI.md)).
+checks of image-plan that need no input, `moduleTests`, `mutants`, `apps`, `hostSuites` and `simulations`, on runners of GitHub ([CI.md](CI.md)).
 There a suite that does not run is an error (`-PsuitesComplete=true`), unless it needs something that nobody gives out. The reports of
 the tests and the answers of the suites are attached to the run.

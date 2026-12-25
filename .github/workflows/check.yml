@@ -67,7 +67,7 @@ jobs:
           git diff --exit-code
 
   modules:
-    # The JUnit and Robolectric tests of the modules, and whether they see broken code.
+    # The JUnit and Robolectric tests of the modules.
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -89,17 +89,14 @@ jobs:
           path: ~/.gradle/caches/build-cache-1
           key: host-tests-none
           restore-keys: host-tests-
-      - name: Host tests and their mutants
+      - name: Tests of the modules
         shell: bash
-        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue --build-cache hostTests
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue --build-cache moduleTests
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: host-test-reports
-          path: |
-            build/gradle/*/reports/tests
-            build/gradle/*/reports/pitest
-            build/gradle/*/reports/pit.txt
+          path: build/gradle/*/reports/tests
           if-no-files-found: ignore
           retention-days: 14
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -114,6 +111,50 @@ jobs:
         with:
           path: ~/.gradle/caches/build-cache-1
           key: host-tests-${{ github.sha }}
+
+  mutants:
+    # Whether the tests of the modules see broken code (PIT), each half of the modules on a machine of its own.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      # Files of Maven Central and Google, each one compared with gradle/verification-metadata.xml by the build, whatever a cache holds.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
+          restore-keys: downloads-
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: github.event_name == 'pull_request'
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: mutants-${{ matrix.shard }}-none
+          restore-keys: mutants-${{ matrix.shard }}-
+      - name: Mutants of one half
+        shell: bash
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue --build-cache --max-workers=4 -Pshard=${{ matrix.shard }}/2 mutants
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mutant-reports-${{ matrix.shard }}
+          path: |
+            build/gradle/*/reports/pitest
+            build/gradle/*/reports/pit.txt
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: mutants-${{ matrix.shard }}-${{ github.sha }}
 
   apps:
     # Every package of every app that goes into an image.
@@ -225,7 +266,7 @@ jobs:
 
   host-tests:
     # GitHub takes a wanted job that was left out for a good one. So this one runs whatever becomes of the others, and is red unless all of them are green.
-    needs: [modules, apps, suites, simulations]
+    needs: [modules, mutants, apps, suites, simulations]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -234,4 +275,4 @@ jobs:
         shell: bash
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: test "$RESULTS" = "success success success success" || { echo "::error::modules, apps, suites, simulations -> $RESULTS"; exit 1; }
+        run: test "$RESULTS" = "success success success success success" || { echo "::error::modules, mutants, apps, suites, simulations -> $RESULTS"; exit 1; }

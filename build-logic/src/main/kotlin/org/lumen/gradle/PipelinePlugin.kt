@@ -87,10 +87,24 @@ class PipelinePlugin : Plugin<Project> {
             if (p.tasks.findByName("hostSuites") != null) dependsOn("hostSuites", "mutantSuites", "simulations")
             images?.let { dependsOn(it.task(":checkAll")) }
         }
-        // the host-test lane: every module's check, pitest and pitCheck join it (HostTestPlugin, PitestPlugin)
+        // every module's check joins it (HostTestPlugin, KotlinCliPlugin)
+        p.tasks.register("moduleTests") {
+            group = "verification"
+            description = "check of every Gradle module: its JUnit and Robolectric tests"
+        }
+        p.tasks.register("mutants") {
+            group = "verification"
+            description = "PIT and its survivor check of every module that has them. -Pshard=1/2: the first of two halves"
+            dependsOn(p.providers.gradleProperty("shard").orElse("1/1").map { shard ->
+                val (part, of) = requireNotNull(Regex("([1-9])/([1-9])").matchEntire(shard)) { "-Pshard is <part>/<number of parts>, not $shard" }.destructured.let { (a, b) -> a.toInt() to b.toInt() }
+                require(part <= of) { "-Pshard=$shard: there are only $of parts" }
+                p.subprojects.filter { "pitCheck" in it.tasks.names }.sortedBy { it.path }.filterIndexed { place, _ -> place % of == part - 1 }.map { it.tasks.named("pitCheck") }
+            })
+        }
         p.tasks.register("hostTests") {
             group = "verification"
-            description = "check, PIT and the PIT survivor check of every Gradle module"
+            description = "moduleTests and mutants"
+            dependsOn("moduleTests", "mutants")
         }
     }
 

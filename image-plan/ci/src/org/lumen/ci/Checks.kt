@@ -62,7 +62,10 @@ private fun checkWorkflow(text: String) {
     fun asks(job: String, vararg tasks: String) = check(tasks.all { Regex("(?m)[ :]$it$").containsMatchIn(jobs[job].orEmpty()) }) { "the job $job of check.yml does not ask for ${tasks.asList()}" }
     asks("tree", "guards")
     asks("images", "ciPublicClone :image-plan:imageRunTest")
-    asks("modules", "hostTests")
+    asks("modules", "moduleTests")
+    asks("mutants", "mutants")
+    // The halves of the mutants are the whole: as many machines as parts.
+    check(Regex("shard: \\[([0-9, ]+)]").find(jobs.getValue("mutants"))?.groupValues?.get(1)?.split(", ") == Regex("matrix\\.shard }}/(\\d) ").find(jobs.getValue("mutants"))?.groupValues?.get(1)?.let { of -> (1..of.toInt()).map { "$it" } }) { "check.yml leaves out a part of the mutants" }
     asks("apps", "fetchInputs -Pinputs=framework-headers apps")
     asks("suites", "fetchInputs -Pinputs=framework-headers hostSuites")
     asks("simulations", "simulations")

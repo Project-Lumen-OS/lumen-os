@@ -47,8 +47,8 @@ class KotlinCliPlugin : Plugin<Project> {
         d.add("testImplementation", HostTestPlugin.coords(libs, "truth"))
         d.add("testRuntimeOnly", "org.junit.platform:junit-platform-launcher")
         p.tasks.withType(Test::class.java).configureEach { HostTestPlugin.junit(this) }
-        // the host-test lane of the root build (./gradlew hostTests, PipelinePlugin)
-        p.rootProject.tasks.matching { it.name == "hostTests" }.configureEach { dependsOn(p.tasks.named("check")) }
+        // one of the two lanes of ./gradlew hostTests (PipelinePlugin)
+        p.rootProject.tasks.matching { it.name == "moduleTests" }.configureEach { dependsOn(p.tasks.named("check")) }
         HostTestPlugin.testInputs(p)
     }
 }
