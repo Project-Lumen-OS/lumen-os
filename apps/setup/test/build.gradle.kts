@@ -2,8 +2,9 @@
 // Lumen Setup host tests on Gradle (docs/TESTING.md): ./gradlew :setup:check
 //   test             FirstLocale: the language of the first screen
 //   robolectricTest  SetupState on Android's own preferences (test/robolectric): what is left when the process dies;
-//                    SetupScreensTest: the steps and their questions in every language, and where the focus goes
-// The flow, the texts and the pointer still run from test/run.sh.
+//                    SetupScreensTest: the steps and their questions in every language, and where the focus goes;
+//                    FlowTest: the rules behind the steps (the counter, the search for the remote, the networks, the order of the
+//                    languages, a QR code that a phone can read)
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")
