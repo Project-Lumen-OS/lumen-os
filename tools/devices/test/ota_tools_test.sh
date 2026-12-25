@@ -392,7 +392,7 @@ if want device_; then
     py "$OTA/make_otacerts.py" --root "$FX" --device g0082 --out "$WORK/x.zip"
   refuse "the Play 6 refused" "recovery-block" \
     py "$OTA/make_ota.py" --root "$FX" --device g0058 unsigned --new "$NEW" --version 1.0.8-beta1 --out "$WORK/x"
-  refuse "a registry without updates: no manifest" "no ota_conf=yes" \
+  refuse "a registry without updates: no manifest" "ota_engine=none" \
     mm --root "$FXPRE" --image "$NEW" --full x --changelog "$WORK/changelog.json" --channel hb-nogms --out "$WORK/x"
 fi
 
