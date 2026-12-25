@@ -16,6 +16,8 @@
 //                    EyeKeysTest: the keys while the eye protection window is up; LevelLoanTest: the light level that a page of
 //                    the Play 6 borrows
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
+//                    EyeCoverTest: what opens on the MT9681 family while the eye protection, the installer, another or an unknown app
+//                    is in front; EyeCardTest: the switch over the cover, and what it sends
 //                    PanelReceiverTest: where a menu request leads on the MT9681 family; SerialPortTest: what a command of its
 //                    serial port writes; X50KeySleepTest: how it sleeps; X50MenuPagesTest: its own page
 //                    VendorEventsTest: the callbacks of the vendor that starts, and of one that starts again
@@ -94,7 +96,7 @@ lumen.androidClasses(plain + core.resolve("src")
     "org/lumen/projector/eye/EyeKeys.java", "org/lumen/projector/power/LevelLoan.java",
     "org/lumen/projector/panel/PlacementRows.java", "org/lumen/projector/geometry/OwedStore.java", "org/lumen/x50/projector/PanelReceiver.java", "org/lumen/x50/projector/X50Serial.java",
     "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/X50KeySleep.java",
-    "org/lumen/x50/projector/GeometryActivity.java", "org/lumen/x50/projector/Gmpf.java",
+    "org/lumen/x50/projector/GeometryActivity.java", "org/lumen/x50/projector/Gmpf.java", "org/lumen/x50/projector/KeyReceiver.java",
     "org/lumen/x50/projector/X50VendorEvents.java",
     "org/lumen/x50/projector/X50VoiceHost.java", "org/lumen/projector/home/HomeScreens.java", "org/lumen/projector/sys/AndroidBoot.java",
     *listOf("AltitudeGmpf", "BoostGmpf", "ZoomGmpf").map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),
@@ -108,7 +110,7 @@ lumen.resourceNames("org.lumen.x50.projector", *res)
 lumen.resourceNames("org.lumen.icons")
 
 tasks.named<Test>("robolectricTest") {
-    lumen.readsTree(this, "vendors/xgimi/platforms/mt9681/sensors.tsv")
+    lumen.readsTree(this, "vendors/xgimi/platforms/mt9681/sensors.tsv", "apps/eyeguard/AndroidManifest.xml")
     lumen.fileProperty(this, "projector.res", core.resolve("res"))
     lumen.fileProperty(this, "projector.font", lumen.core("lumen-ui").resolve("assets/fonts/InterVariable.ttf"))
 }

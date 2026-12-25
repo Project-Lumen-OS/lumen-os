@@ -63,6 +63,15 @@ public final class ManifestTest {
         }
     }
 
+    /** The way out of LumenEyeGuard's cover: without its window the gear key does nothing there, and only this app may open it. */
+    @Test
+    public void theMt9681AppHasTheWindowOfTheEyeCard() throws Exception {
+        Element card = activity(WHOLE[1], ".EyeCardActivity");
+        assertWithMessage("a cover under it stays on").that(of(card, "theme")).isEqualTo(of(activity(WHOLE[1], "org.lumen.projector.ui.PanelActivity"), "theme"));
+        assertWithMessage("other apps").that(of(card, "exported")).isEqualTo("false");
+        assertWithMessage("a task of its own").that(of(card, "taskAffinity")).isEqualTo("org.lumen.x50.projector.eye");
+    }
+
     /** The actions of the remote's keys arrive where the menu requests do; each family has one receiver for both. */
     @Test
     public void theReceiverOfTheMenuRequestsTakesTheKeysToo() throws Exception {
