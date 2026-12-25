@@ -117,9 +117,6 @@ final class QpdLayout {
         return factory != null && !OFF.equals(factory) && options.contains(factory) ? factory : options.get(1);
     }
 
-    /** The eye protection tile opens its popup (RIGHT, long OK) only where the page has more than the switch. */
-    static boolean eyeHasPopup(List<String> options) { return options.size() > 2; }
-
     /**
      * A screen mirroring switch after a change: the value the receiver reports back; when it did not answer, the
      * value from before (the switch never shows a state nobody confirmed).

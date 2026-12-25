@@ -70,9 +70,7 @@ public class MenuBuildActivity extends Activity {
             return;
         }
         step("no tile popup of an All settings only section", () -> {
-            java.lang.reflect.Field f = MenuController.class.getDeclaredField("popups");
-            f.setAccessible(true);
-            for (Object key : ((java.util.Map<?, ?>) f.get(menu)).keySet()) {
+            for (Object key : ((java.util.Map<?, ?>) field(field(menu, "pages"), "popups")).keySet()) {
                 if (MenuSpec.allSettingsOnly(String.valueOf(key))) throw new IllegalStateException("a popup of " + key);
             }
         });
@@ -95,8 +93,8 @@ public class MenuBuildActivity extends Activity {
                 checkShown(sec);
             }));
         }
-        // option B 2026-11-26: rows other modules add to General (the screensaver of the Z9X and the HB) stand
-        // right after Display and menu (before Remote and voice) and above Help, before and after the build
+        // option B 2026-11-26: rows of Store modules in General stand before Remote and voice and above Help, before and
+        // after the build
         if (spec.sections.containsKey(MenuSpec.GENERAL)) steps.add(() -> step("general: module rows above Help", () -> {
             menu.show(MenuSpec.GENERAL);
             Page p = ((PagedPanel) menu.host().current()).currentPage();
@@ -121,9 +119,7 @@ public class MenuBuildActivity extends Activity {
         // top, in the menu's own rows (three switches, the Back note, the power-on choice, the ports header)
         steps.add(() -> step("hdmi page", () -> {
             menu.show(FeatureId.SETTINGS_HDMI.id);
-            java.lang.reflect.Field pf = MenuController.class.getDeclaredField("panel");
-            pf.setAccessible(true);
-            Object panel = pf.get(menu);
+            Object panel = menu.host().current();
             Object page = panel.getClass().getMethod("currentPage").invoke(panel);
             String title = String.valueOf(page.getClass().getMethod("getTitle").invoke(page));
             if (!title.equals(getString(org.lumen.projector.R.string.lumen_m_hdmi_options))) {
@@ -140,9 +136,7 @@ public class MenuBuildActivity extends Activity {
         // the erase warning on top (Continue, Cancel), Continue then shows the page of the menu with its QR code row
         steps.add(() -> step("xgimi system page", () -> {
             menu.show(org.lumen.menu.MenuRequest.XGIMI_SYSTEM);
-            java.lang.reflect.Field pf = MenuController.class.getDeclaredField("panel");
-            pf.setAccessible(true);
-            Object panel = pf.get(menu);
+            Object panel = menu.host().current();
             Object page = panel.getClass().getMethod("currentPage").invoke(panel);
             String title = String.valueOf(page.getClass().getMethod("getTitle").invoke(page));
             if (!title.equals(getString(org.lumen.projector.R.string.lumen_about_back))) {
@@ -190,12 +184,19 @@ public class MenuBuildActivity extends Activity {
         }, i == 0 ? 700 : 150);
     }
 
-    /** The private popup path of a tile (MenuController.openPopup: a tile's OK, RIGHT on the last tile of a row). */
+    private static Object field(Object o, String name) throws ReflectiveOperationException {
+        java.lang.reflect.Field f = o.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(o);
+    }
+
+    /** The popup of a tile as its OK and RIGHT on the last tile of a row open it (MenuWindow.openPopup). */
     private void openPopup(String id) throws Exception {
-        Method m = MenuController.class.getDeclaredMethod("openPopup", String.class);
+        Object window = field(menu, "window");
+        Method m = window.getClass().getDeclaredMethod("openPopup", String.class);
         m.setAccessible(true);
         try {
-            m.invoke(menu, id);
+            m.invoke(window, id);
         } catch (InvocationTargetException e) {
             Throwable c = e.getCause();
             if (c instanceof Exception) throw (Exception) c;
@@ -232,7 +233,7 @@ public class MenuBuildActivity extends Activity {
         Log.e(TAG, what, t);
     }
 
-    /** A module's rows (Extension): its own group title, one row, as the screensaver rows of General. */
+    /** A module's rows (Extension): its own group title, one row. */
     private static String headerText(HeaderRow h) throws ReflectiveOperationException {
         java.lang.reflect.Field f = HeaderRow.class.getDeclaredField("text");
         f.setAccessible(true);

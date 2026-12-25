@@ -126,8 +126,8 @@ public class QuickWalkActivity extends Activity {
 
     private String afterAction(String act) {
         try {
-            Object adjust = field(menu, "adjust");
-            return "act=" + act + " edit=" + (field(menu, "edit") != null)
+            Object adjust = field(field(menu, "window"), "adjust");
+            return "act=" + act + " edit=" + (field(field(menu, "quick"), "edit") != null)
                     + " strip=" + (adjust != null && (Boolean) call(adjust, "active"));
         } catch (Throwable t) {
             return "act=" + act + " error=" + t;
@@ -235,7 +235,7 @@ public class QuickWalkActivity extends Activity {
         if (page != null && Boolean.TRUE.equals(call(cur, "isAllMode"))) {
             for (Object row : (List<?>) call(page, "rows")) if (row instanceof Row) w.println("walk.row " + rowText(row));
         }
-        Object card = field(menu, "card");
+        Object card = field(field(menu, "quick"), "card");
         if (card != null) {
             w.println("walk.cardrows " + call(card, "rows"));
             int[] at = (int[]) call(card, "focusedCell");
@@ -250,7 +250,7 @@ public class QuickWalkActivity extends Activity {
                         + " box=" + tv.getLeft() + "," + tv.getTop() + "," + tv.getWidth() + "," + tv.getHeight());
             }
         }
-        Object edit = field(menu, "edit");
+        Object edit = field(field(menu, "quick"), "edit");
         w.println("walk.edit " + (edit == null ? "none" : "mode=" + field(edit, "mode") + " list=" + field(edit, "list")
                 + " query=" + field(edit, "query")));
         if (edit != null) {
@@ -261,15 +261,15 @@ public class QuickWalkActivity extends Activity {
             boxes((View) field(edit, "sheet"), boxes);
             w.println("walk.pickbox " + String.join(" | ", boxes));
         }
-        Object adjust = field(menu, "adjust");
+        Object adjust = field(field(menu, "window"), "adjust");
         Object srow = adjust == null ? null : field(adjust, "row");
         w.println("walk.adjust active=" + (adjust != null && (Boolean) call(adjust, "active")) + " row="
                 + (srow instanceof Row ? ((Row) srow).getTitle() : null) + " walk=" + (adjust != null && field(adjust, "walk") != null));
-        Object cat = field(menu, "quickCatalog");
-        Map<?, ?> rows = (Map<?, ?>) field(menu, "rows");
+        Object cat = field(field(menu, "quick"), "catalog");
+        Object rows = field(menu, "rows");
         for (String id : global("lumen_walk_watch")) {
             FeatureId f = FeatureId.of(id);
-            Object row = f == null || rows == null ? null : rows.get(f);
+            Object row = f == null || rows == null ? null : call(rows, "row", f);
             w.println("walk.watch " + id + " value=" + VALUES.get(id) + " catalogue=" + (cat != null && (Boolean) call(cat, "has", id))
                     + " row=" + rowText(row));
         }

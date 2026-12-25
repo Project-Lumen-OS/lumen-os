@@ -30,12 +30,17 @@ class TestProjector implements ProjectorFeatures {
     boolean ready = true;
     int reads, input = 1;
     Note refusal, sectionRefusal;
+    /** What else it says with every answer: rows it hides or closes, names of its own. */
+    Consumer<MenuState.Builder> extra = b -> { };
+    /** It takes no value, and says so. */
+    boolean refuses;
 
     TestProjector(FeatureId... f) { for (FeatureId x : f) implemented.add(x); }
 
     MenuState state() {
         MenuState.Builder b = MenuState.builder().hdr(format);
         holds.forEach(b::put);
+        extra.accept(b);
         return b.build();
     }
 
@@ -47,6 +52,7 @@ class TestProjector implements ProjectorFeatures {
     @Override public Note blockedPage(String section, MenuState now) { return sectionRefusal; }
     @Override public void set(FeatureId f, String value, Consumer<Result> cb) {
         sent.add(f + "=" + value);
+        if (refuses) { cb.accept(Result.refused("lumen_m_toast_failed", state())); return; }
         holds.put(f, value);
         cb.accept(Result.done(state()));
     }
@@ -54,9 +60,12 @@ class TestProjector implements ProjectorFeatures {
     @Override public boolean open(FeatureId screen, Runnable back) { sent.add("open " + screen); return true; }
 
     /** Makes {@code features}, the inside of the object, the profile of the app. */
-    static void profile(Context app, String features) throws Exception {
+    static void profile(Context app, String features) throws Exception { profile(app, features, ""); }
+
+    /** The same with the model's own order of its pages in {@code sections}, the inside of that object. */
+    static void profile(Context app, String features, String sections) throws Exception {
         String profile = "{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {" + features
-                + "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";
+                + "}, \"sections\": {" + sections + "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";
         File assets = File.createTempFile("profile", ".zip", app.getCacheDir());     // the last one added is the one read
         try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(assets))) {
             z.putNextEntry(new ZipEntry("assets/" + MenuController.PROFILE_ASSET));

@@ -124,7 +124,7 @@ public final class BesideTest {
     /**
      * Every row of every Store module, also the modules that name no place (General's and the developer page's rows end
      * at their section), has its section in every model's profile: the menu puts a module's row on a section page of
-     * the profile and says "not shown: this profile has no such section" (MenuController.place) for any other, so a
+     * the profile and says "not shown: this profile has no such section" (MenuPages.place) for any other, so a
      * profile without the section would hide the row for good, quietly. The places snapshot above lists only the
      * modules with places, and prints the section of a row whatever the profile has.
      */
@@ -165,7 +165,7 @@ public final class BesideTest {
         for (File d : new File(gsi, "devices").listFiles()) if (new File(d, "menu.json").isFile()) devs.add(d.getName());
         Collections.sort(devs);
         StringBuilder out = new StringBuilder("# MODULE/ROW<TAB>where it stands<TAB>the models: every row with places, by the rule of the menu (BesideTest). At run\n"
-                + "# time MenuController.place also needs the projector to show the row that it stands beside.\n");
+                + "# time MenuPages.place also needs the projector to show the row that it stands beside.\n");
         Map<String, List<String>> models = new java.util.TreeMap<>();
         for (String dev : devs) {
             String j = new String(Files.readAllBytes(new File(gsi, "devices/" + dev + "/menu.json").toPath()), StandardCharsets.UTF_8);
@@ -175,7 +175,7 @@ public final class BesideTest {
             boolean familyPage = spec.profile.has(FeatureId.PICTURE_PRO) && FeatureId.PICTURE_PRO.kind == FeatureKind.SCREEN;
             for (Map.Entry<String, Map<String, List<String>>> m : places.entrySet()) {
                 for (Map.Entry<String, List<String>> r : m.getValue().entrySet()) {
-                    // the run-time order (MenuController.findAnchor): each anchor as a row of the profile, else on the
+                    // the run-time order (MenuPages.findAnchor): each anchor as a row of the profile, else on the
                     // family's own professional page by its last word, the first one found wins
                     String hit = null;
                     List<String> words = new ArrayList<>();

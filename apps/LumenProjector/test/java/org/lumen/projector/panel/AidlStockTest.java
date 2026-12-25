@@ -133,17 +133,10 @@ public final class AidlStockTest {
         }
         assertWithMessage("the last choice is no answer of the vendor").that(off.get(FeatureId.GAME_MODE)).isNull();
         assertThat(off.note(MenuSpec.GAME)).isEqualTo("panel_game_hdmi_only");
-        assertThat(off.tile(MenuSpec.GAME)).isEqualTo("panel_tile_hdmi_only");
         assertThat(without().gamePage(apps).res).isEqualTo("panel_game_hdmi_only");
         assertThat(on.note(MenuSpec.GAME)).isNull();
-        assertThat(on.tile(MenuSpec.GAME)).isEqualTo("lumen_m_panel_auto");
+        assertThat(on.get(FeatureId.GAME_MODE)).isEqualTo("auto");
         assertThat(without().gamePage(in(Snapshot.HDMI1))).isNull();
-    }
-
-    @Test
-    void theTileOfTheInputsNamesTheInputAndItsSignal() {
-        assertThat(state(without(), in(Snapshot.MEDIA)).tile(FeatureId.INPUT.id)).isEqualTo("panel_src_android  \u00b7  HDR10");
-        assertThat(state(without(), in(Snapshot.HDMI2)).tile(FeatureId.INPUT.id)).isEqualTo("panel_src_hdmi2  \u00b7  HDR10");
     }
 
     @Test
@@ -182,7 +175,6 @@ public final class AidlStockTest {
         for (FeatureId f : new FeatureId[] {FeatureId.BOOST, FeatureId.GAME_MODE, FeatureId.HDMI_EDID, FeatureId.SOUND_LEVELING, FeatureId.PICTURE_3D}) {
             assertWithMessage(f.id).that(st.has(f) || st.hidden(f)).isFalse();
         }
-        assertThat(st.tile(MenuSpec.GAME)).isNull();
     }
 
     @Test

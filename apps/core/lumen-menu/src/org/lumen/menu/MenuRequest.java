@@ -30,14 +30,14 @@ public final class MenuRequest {
     public static final String PAGE = "page:";
     /**
      * The place of the picture's professional settings (stock image/mode_setting, the page under the picture mode: the
-     * X50 family's picture.settings, the picture.pro page of Z9X, HB and Play 6), MenuController.showProPage.
+     * X50 family's picture.settings, the picture.pro page of Z9X, HB and Play 6), MenuWindow.showProPage.
      */
     public static final String PRO_PAGE = "picture.pro_page";
     /** A place that is one row of the menu (ROW + its feature id), focused where its section shows it. */
     public static final String ROW = "row:";
     /**
      * A place that is the page one row opens (ROW_PAGE + the row's feature id), above the popup of the row's section,
-     * BACK going to the row (MenuController.showRowPage): the screen tip's OK (core video/VideoCards).
+     * BACK going to the row (MenuWindow.showRowPage): the screen tip's OK (core video/VideoCards).
      */
     public static final String ROW_PAGE = "rowpage:";
     /** The place of the game menu (GameMenuEntry.onRequest: the menu, or the stock note why not). */

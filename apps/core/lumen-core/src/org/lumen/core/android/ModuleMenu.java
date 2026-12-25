@@ -14,7 +14,6 @@ import android.util.Log;
 import android.view.View;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -39,10 +38,9 @@ import org.lumen.projector.ui.ToggleRow;
 
 /**
  * The menu rows Store modules declare (ModuleRows, 2026-12-12), on every family: each installed module's rows on
- * their page through the menu's own extension API (lumen-menu MenuController.addExtension, the one the screensaver
- * and game rows use), titles, summaries and option labels from the module's own resources (its translations), values
- * kept by Core (ModuleRowValues in the module's settings store), the rows a module allows on the quick menu and the
- * favourite keys (lumen-menu AddOnRows). A module replaced shows its new rows; a module removed hides its rows and
+ * their page through the menu's own extension API (lumen-menu MenuController.addExtension), titles, summaries and option
+ * labels from the module's own resources (its translations), values kept by Core (ModuleRowValues in the module's
+ * settings store), the rows a module allows on the quick menu and the favourite keys (lumen-menu AddOnRows). A module replaced shows its new rows; a module removed hides its rows and
  * loses its values, its quick menu places and its keys (also when it went while the app was not running: the known
  * modules are kept). A module with a {@code run} row on runs (ModuleRuns). Package changes rescan. Main thread for the
  * menu, one worker for scans.
@@ -63,10 +61,8 @@ final class ModuleMenu {
     private static volatile boolean sAwake = true;
     private static Set<String> sCerts = java.util.Collections.emptySet();
     private static boolean sStarted;
-    /** The rows built on pages now, by row key (a quick tile works through them). */
-    private static final Map<String, View> BUILT = new java.util.concurrent.ConcurrentHashMap<>();
-    /** The rows of each module build registered on pages, by row key: their values read again after a write. */
-    private static final Map<String, Runnable> READS = new java.util.concurrent.ConcurrentHashMap<>();
+    /** The groups of rows that stand in a menu now: a value that changes is read again there. */
+    private static final List<Rows> SHOWN = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     private ModuleMenu() {}
 
@@ -120,24 +116,32 @@ final class ModuleMenu {
         applyRuns();
     }
 
-    /** A row's value changed (menu, quick menu, a key, the network API): the runs follow, the row reads again. */
+    /** A row's value changed (menu, quick menu, a key, the network API): the runs follow, the row and its tile read again. */
     static void changed(String key) {
         applyRuns();
-        Runnable read = READS.get(key);
-        if (read != null) WORK.execute(read);
-        Runnable note = READS.get(key + NOTE_READ);
-        if (note != null) WORK.execute(note);
+        readAgain(key);
+        readAgain(key + NOTE_READ);
+        MAIN.post(() -> {
+            MenuController m = LumenCore.builtMenu();
+            if (m != null) m.moduleRowsChanged();
+        });
     }
 
-    /** The READS key suffix of a row's live line (CoreProtocol.noteKey). */
+    private static void readAgain(String what) {
+        for (Rows r : SHOWN) {
+            Runnable read = r.reads.get(what);
+            if (read != null) WORK.execute(read);
+        }
+    }
+
+    /** The key suffix of the read of a row's live line (CoreProtocol.noteKey). */
     private static final String NOTE_READ = "#note";
 
     /** A running module wrote or removed the live line under one of its rows (settings key note.ID): it reads again. */
     static void noteChanged(String pkg, String settingsKey) {
         if (pkg == null || settingsKey == null || !settingsKey.startsWith(CoreProtocol.NOTE_KEY_PREFIX)) return;
         String id = settingsKey.substring(CoreProtocol.NOTE_KEY_PREFIX.length());
-        Runnable note = READS.get(ModuleRows.Row.key(pkg, id) + NOTE_READ);
-        if (note != null) WORK.execute(note);
+        readAgain(ModuleRows.Row.key(pkg, id) + NOTE_READ);
     }
 
     private static void applyRuns() {
@@ -205,16 +209,16 @@ final class ModuleMenu {
             return r == null ? null : text(app, ModuleRows.Row.pkgOf(key), r.title);
         }
 
-        @Override public View row(String key) {
-            return sPlan.row(key) == null ? null : BUILT.get(key);
-        }
-
-        @Override public CharSequence value(Context c, String key) {
+        @Override public AddOnRows.Value value(Context c, String key) {
             ModuleRows.Row r = sPlan.row(key);
             String pkg = ModuleRows.Row.pkgOf(key);
-            if (r == null || sValues == null || r.kind == ModuleRows.Kind.SCREEN) return null;
-            String v = sValues.get(pkg, r);
-            return r.kind == ModuleRows.Kind.CHOICE ? text(app, pkg, r.options.get(v)) : v;
+            if (r == null || sValues == null) return null;
+            switch (r.kind) {
+                case SCREEN: return new AddOnRows.Value(null, null);
+                case TOGGLE: return new AddOnRows.Value(ModuleRows.ON.equals(sValues.get(pkg, r)), null);
+                case CHOICE: return new AddOnRows.Value(null, text(app, pkg, r.options.get(sValues.get(pkg, r))));
+                default: return new AddOnRows.Value(null, sValues.get(pkg, r));
+            }
         }
 
         @Override public boolean press(Context c, String key) {
@@ -263,8 +267,9 @@ final class ModuleMenu {
     static final class Rows implements MenuController.Extension {
         private final ModuleMenuPlan.Entry module;
         private final List<ModuleRows.Row> rows;
+        /** What stands in the menu of now, and what reads each of them again. */
         private final List<View> views = new ArrayList<>();
-        private final Map<View, Runnable> reads = new HashMap<>();
+        private final Map<String, Runnable> reads = new java.util.concurrent.ConcurrentHashMap<>();
         private Context app;
 
         Rows(ModuleMenuPlan.Entry module, List<ModuleRows.Row> rows) {
@@ -285,18 +290,18 @@ final class ModuleMenu {
                 // (lumen-menu Beside, ProKeys) know a module's row by it, a favourite key keeps do:mod:PACKAGE/ID
                 if (v instanceof Row) ((Row) v).setKey(r.key(module.pkg));
                 views.add(v);
-                BUILT.put(r.key(module.pkg), v);
                 CharSequence summary = r.summary() == null ? null : text(app, module.pkg, r.summary());
                 if (summary != null) {
                     TextRow line = page.add(new TextRow(app, summary));
                     views.add(line);
                     // a module that runs may put a live line there while its row is on (the network API's code)
-                    if (r.runs()) read(line, r.key(module.pkg) + NOTE_READ, () -> {
+                    if (r.runs()) reads.put(r.key(module.pkg) + NOTE_READ, () -> {
                         String n = sValues == null ? null : sValues.note(module.pkg, r);
                         MAIN.post(() -> line.setText(n != null ? n : summary));
                     });
                 }
             }
+            if (!SHOWN.contains(this)) SHOWN.add(this);
             onPageShown();
         }
 
@@ -307,12 +312,7 @@ final class ModuleMenu {
         }
 
         @Override public void onMenuGone() {
-            for (ModuleRows.Row r : rows) {
-                String key = r.key(module.pkg);
-                BUILT.remove(key);
-                READS.remove(key);
-                READS.remove(key + NOTE_READ);
-            }
+            SHOWN.remove(this);
             views.clear();
             reads.clear();
         }
@@ -325,7 +325,7 @@ final class ModuleMenu {
                         row.setPending(true);
                         write(r, wanted ? ModuleRows.ON : ModuleRows.OFF);
                     }));
-                    read(t, key, () -> {
+                    reads.put(key, () -> {
                         String v = sValues.get(module.pkg, r);
                         MAIN.post(() -> t.setPending(false).setChecked(ModuleRows.ON.equals(v)));
                     });
@@ -339,7 +339,7 @@ final class ModuleMenu {
                         labels[i] = l == null ? tokens.get(i) : l;
                     }
                     ChoiceRow ch = page.add(new ChoiceRow(app, title, labels, (row, index) -> write(r, tokens.get(index))));
-                    read(ch, key, () -> {
+                    reads.put(key, () -> {
                         int i = tokens.indexOf(sValues.get(module.pkg, r));
                         MAIN.post(() -> ch.setSelected(i));
                     });
@@ -348,7 +348,7 @@ final class ModuleMenu {
                 case SLIDER: {
                     SliderRow s = page.add(new SliderRow(app, title, r.min, r.max, (row, value) -> write(r, String.valueOf(value))));
                     s.setStep(r.step);
-                    read(s, key, () -> {
+                    reads.put(key, () -> {
                         int v = Integer.parseInt(sValues.get(module.pkg, r));
                         MAIN.post(() -> s.setValue(v));
                     });
@@ -359,11 +359,6 @@ final class ModuleMenu {
                 default:
                     return null;
             }
-        }
-
-        private void read(View v, String key, Runnable r) {
-            reads.put(v, r);
-            READS.put(key, r);
         }
 
         private void write(ModuleRows.Row r, String value) {

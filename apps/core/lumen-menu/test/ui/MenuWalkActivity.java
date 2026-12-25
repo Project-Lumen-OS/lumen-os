@@ -276,23 +276,17 @@ public class MenuWalkActivity extends Activity {
                 List<View> rows = page.rows();
                 for (int i = 0; i < rows.size(); i++) w.println("walk.row i=" + i + " " + describe(rows.get(i)));
             }
-            Object all = field(menu, "rows");                          // every feature row the menu built, all pages
-            if (all instanceof java.util.Map) {
-                for (java.util.Map.Entry<?, ?> e : ((java.util.Map<?, ?>) all).entrySet()) {
-                    w.println("walk.all f=" + ((FeatureId) e.getKey()).id + " " + describe((View) e.getValue()));
-                }
+            Object all = field(field(menu, "rows"), "all");            // what follows a feature: its rows, on all pages
+            java.util.Map<FeatureId, Integer> radios = new java.util.EnumMap<>(FeatureId.class);
+            for (Object b : all instanceof List ? (List<?>) all : java.util.Collections.emptyList()) {
+                FeatureId f = (FeatureId) field(b, "feature");
+                View v = (View) field(b, "view");
+                if (Boolean.TRUE.equals(field(b, "row"))) w.println("walk.all f=" + f.id + " " + describe(v));
+                if (f == null || !f.is(org.lumen.menu.Trait.INLINE_RADIO) || !(v instanceof org.lumen.projector.ui.CheckRow)) continue;
+                w.println("walk.radio f=" + f.id + " i=" + (radios.merge(f, 1, Integer::sum) - 1) + " " + describe(v));   // in their order
             }
             for (java.util.Map.Entry<FeatureId, String> e : echo.entrySet()) {   // what the stand-in device holds
                 w.println("walk.echo f=" + e.getKey().id + " v=" + e.getValue());
-            }
-            Object radios = field(menu, "inline");                     // the inline radio rows of a choice, in order
-            if (radios instanceof java.util.Map) {
-                for (java.util.Map.Entry<?, ?> e : ((java.util.Map<?, ?>) radios).entrySet()) {
-                    List<?> l = (List<?>) e.getValue();
-                    for (int i = 0; i < l.size(); i++) {
-                        w.println("walk.radio f=" + ((FeatureId) e.getKey()).id + " i=" + i + " " + describe((View) l.get(i)));
-                    }
-                }
             }
         };
         source(w);

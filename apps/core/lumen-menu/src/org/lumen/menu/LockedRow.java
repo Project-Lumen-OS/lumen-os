@@ -6,7 +6,7 @@ package org.lumen.menu;
  * or Performance picture mode or while the game mode runs). Stock draws a closed cell with its text at alpha 110 of
  * 255 (newsettings ChoiceCell.setThemeColor, the disabled colours of ArrowCellView), so the row looks off at once. The
  * row keeps its value and stays focusable: a press answers the stock toast through {@link ProjectorFeatures#blocked}
- * and nothing moves. Plain Java, host tested (test/LockedRowTest), used by MenuController.apply.
+ * and nothing moves. Plain Java, host tested (test/LockedRowTest), used by RowBinder.
  */
 public final class LockedRow {
     private LockedRow() {}

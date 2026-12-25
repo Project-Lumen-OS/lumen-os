@@ -61,7 +61,7 @@ public final class SoundState {
      * A read-back keeps the equalizer rows as they are: the same sound mode is shown and the user is changing it (a
      * band being adjusted, or a preset step waiting for its commit). Otherwise the read would put the saved preset
      * back before the step is committed, and the commit would then send the old preset (the maintainer's "blinks and
-     * cannot be changed"); the shared choice rows keep a step the same way (MenuController.applyChoice).
+     * cannot be changed"); the shared choice rows keep a step the same way (RowBinder.showSteps).
      */
     static boolean eqKeepRows(int mode, int shownMode, boolean bandsBusy, boolean presetPending) {
         return mode == shownMode && (bandsBusy || presetPending);

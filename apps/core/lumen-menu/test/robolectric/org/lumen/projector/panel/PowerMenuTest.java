@@ -351,7 +351,7 @@ public final class PowerMenuTest {
     @Test
     public void inTheMenuThePageStaysAndMarksTheChoice() {
         MenuController quick = new MenuController(app, AppStore.of(app, new Device(), new OneThread()), null, host);
-        SleepTimerPage page = (SleepTimerPage) quick.devicePage(FeatureId.SETTINGS_SLEEP_TIMER);
+        SleepTimerPage page = (SleepTimerPage) quick.pages.devicePage(FeatureId.SETTINGS_SLEEP_TIMER);
         CheckRow off = (CheckRow) page.rows().get(1), half = (CheckRow) page.rows().get(3);
         assertThat(off.isChecked()).isTrue();
         half.onKeyDown(OK, new KeyEvent(KeyEvent.ACTION_DOWN, OK));

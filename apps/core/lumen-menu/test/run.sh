@@ -78,7 +78,7 @@ sh "$HERE/test/zoomstage/run.sh" > "$OUT/zoomstage.txt" 2>&1 || { cat "$OUT/zoom
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.KeystoneStepTest || red
 # a picture slider passes an adapter's gate by its picture.pq row (ProjectorFeatures.offers, FeatureId.row)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.OffersTest "$G" || red
-# section headers never stand without rows: MenuSpec.headerShown, the rule MenuController.apply runs
+# section headers never stand without rows: MenuSpec.headerShown, the rule RowBinder.header runs
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.HeaderTest "$G" || red
 # the Keystone section in each model's stock order (sections.keystone = its stock tree, test/stock/projection_screen.json)
 python3 -B "$HERE/test/stock_order.py" "$G" || red
@@ -101,9 +101,8 @@ python3 -B "$HERE/test/stock_modes.py" "$LAYERS_ROOT" || red     # picture mode 
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.InputCopyTest || red
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.TitanUxMenuTest "$G" || red
 # remote keys given one professional picture setting (2026-11-30): the rule, every row of each profile page
-# (PRO_KEYS_TABLE=path keeps the per-model table), the device pages through test/prokeys/pages.py
+# (PRO_KEYS_TABLE=path keeps the per-model table); a page that a family builds itself: MenuRowsTest
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.ProKeyRuleTest "$G" ${PRO_KEYS_TABLE:+"$PRO_KEYS_TABLE"} || red
-python3 -B "$HERE/test/prokeys/pages.py" "$LAYERS_ROOT" || red
 # the stock "Turn off screen" (LampOff): one key and recovery rule for every app that offers lamp.off
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.LampOffTest || red
 # a power press during the start does nothing (BootKeys)

@@ -24,7 +24,7 @@ final class FullPageRows {
     /** A group of the page: its header (null: none) and the views of each row in the stock order. */
     static final class Block {
         final View header;
-        /** Rows other modules added go right after this group (General's Display and menu: the screensaver). */
+        /** Rows other modules added go right after this group. */
         final boolean anchor;
         final List<FeatureId> ids = new ArrayList<>();
         final Map<FeatureId, List<View>> views = new HashMap<>();
@@ -87,7 +87,7 @@ final class FullPageRows {
     }
 
     /**
-     * Rows another module stands beside row {@code f} (MenuController.place, a Store module's places): they ride with
+     * Rows another module stands beside row {@code f} (MenuPages.place, a Store module's places): they ride with
      * it at {@code at} of its views, so the user's order moves them with it and never to the page's end.
      */
     void ride(FeatureId f, int at, List<View> views) {
@@ -112,7 +112,7 @@ final class FullPageRows {
     /**
      * Lays {@code p} out for {@code l}: the note line, each group in the user's order without its hidden rows (a group
      * whose rows are all hidden loses its header too), the rest as it stands (rows other modules added) right after the
-     * anchor group (General's Display and menu, so they stay above Help), else at the end, {@code last} at the very end (the editor's own row, never hidden).
+     * anchor group (in General above Help), else at the end, {@code last} at the very end (the editor's own row, never hidden).
      */
     void apply(Page p, String section, FullLayout l, View last) {
         List<View> rest = new ArrayList<>();

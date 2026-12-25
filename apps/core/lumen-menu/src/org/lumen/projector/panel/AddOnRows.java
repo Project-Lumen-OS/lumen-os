@@ -3,7 +3,6 @@ package org.lumen.projector.panel;
 
 import android.content.Context;
 import android.util.Log;
-import android.view.View;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,10 +18,10 @@ import org.lumen.remote.keys.KeyBinds;
 
 /**
  * The menu rows Store modules declare (lumen-core ModuleMenu, 2026-12-12) where a row of the model's own menu can
- * go besides its page: the quick menu (the pencil editor lists them under their page's category, a tile works through
- * the row on the page) and the remote's favourite keys ("Remote buttons": a press flips a switch or steps a choice).
- * A row the module did not allow there ({@code pin}) is not offered. Keys are the row keys PACKAGE/ID; a removed
- * module's places go with it ({@link #forget}). Main thread.
+ * go besides its page: the quick menu (the pencil editor lists them under their page's category) and the remote's
+ * favourite keys ("Remote buttons"). A press flips a switch, steps a choice or opens a screen, and Core does it. A row the
+ * module did not allow there ({@code pin}) is not offered. Keys are the row keys PACKAGE/ID; a removed module's places go
+ * with it ({@link #forget}). Main thread.
  */
 public final class AddOnRows {
     private static final String TAG = "LumenModules";
@@ -51,6 +50,17 @@ public final class AddOnRows {
         }
     }
 
+    /** What a row shows now: the state of a switch, or the words of a choice and a slider; a row that opens a screen has neither. */
+    public static final class Value {
+        public final Boolean on;
+        public final CharSequence words;
+
+        public Value(Boolean on, CharSequence words) {
+            this.on = on;
+            this.words = words;
+        }
+    }
+
     /** What Core answers about the installed modules' rows. */
     public interface Source {
         /** The rows of the installed modules that may go on the quick menu or a key, in menu order. */
@@ -59,11 +69,8 @@ public final class AddOnRows {
         /** The row's title (the module's own text), null when the row is gone. */
         CharSequence title(String key);
 
-        /** The row as its page built it (a tile works through it), null before its page was built. */
-        View row(String key);
-
-        /** The row's value as its page shows it, null when unknown. */
-        CharSequence value(Context c, String key);
+        /** What its page shows for the row now, null when the row is gone. */
+        Value value(Context c, String key);
 
         /** One press: a switch flips, a choice or a slider steps round, a screen opens. False when the row is gone. */
         boolean press(Context c, String key);
@@ -78,8 +85,6 @@ public final class AddOnRows {
         source = s;
         KeyActions.addMore(KEYS);
     }
-
-    static Source source() { return source; }
 
     /** True when {@code key} is the key of a module row (PACKAGE/ID), installed or not. */
     public static boolean isKey(String key) {
@@ -112,9 +117,15 @@ public final class AddOnRows {
         return t == null ? "" : t;
     }
 
-    static View row(String key) {
+    static Value value(Context c, String key) {
         Source s = source;
-        return s == null ? null : s.row(key);
+        return s == null ? null : s.value(c, key);
+    }
+
+    /** One press on its tile. False when the row is gone. */
+    static boolean press(Context c, String key) {
+        Source s = source;
+        return s != null && s.press(c, key);
     }
 
     /**

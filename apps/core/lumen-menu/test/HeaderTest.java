@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 /**
- * Section headers of every page (MenuSpec.headerShown, what MenuController.apply runs): a header is on screen only
+ * Section headers of every page (MenuSpec.headerShown, what RowBinder.header runs): a header is on screen only
  * while one of its rows is, greyed rows keep it. java org.lumen.menu.HeaderTest &lt;gsi root&gt;.
  */
 public final class HeaderTest {

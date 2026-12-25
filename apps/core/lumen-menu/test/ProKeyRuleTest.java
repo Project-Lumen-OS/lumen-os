@@ -16,7 +16,7 @@ import java.util.TreeMap;
  * A remote key given one professional picture setting (2026-11-30, ProKeyRule): the rule alone, then every
  * profile whose professional page is built from the profile (the X50 family's picture.settings): every row of the page
  * takes a key (switch, bar or page), none is missing, no name twice, only the one-shot rows (reset, delete) take none.
- * The device pages (picture.pro of the gmpf families and the Play 6) are checked by test/prokeys/pages.py.
+ * How a key acts on a page that a family builds itself: MenuRowsTest.
  *   java org.lumen.menu.ProKeyRuleTest ROOT [TABLE_OUT]
  */
 public final class ProKeyRuleTest {
@@ -88,7 +88,7 @@ public final class ProKeyRuleTest {
         ok("bar: LEFT, RIGHT, BACK (4) and media keys are not its close keys", !ProKeyRule.closes(ProKeyRule.DPAD_LEFT)
                 && !ProKeyRule.closes(ProKeyRule.DPAD_RIGHT) && !ProKeyRule.closes(4) && !ProKeyRule.closes(85));
         ok("the bar goes 3 s after the last key", ProKeyRule.HIDE_MS == 3_000);
-        // a choice of exactly off, on is drawn as a switch (MenuController.switchChoice): it flips; any other choice steps
+        // a choice of exactly off, on is drawn as a switch (RowForm): it flips; any other choice steps
         MenuProfile two = MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {"
                 + "\"picture.memc\": {\"options\": [\"off\", \"on\"]}, \"hdmi.range\": {\"options\": [\"auto\", \"full\", \"limited\"]}},"
                 + " \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}");
@@ -105,14 +105,14 @@ public final class ProKeyRuleTest {
         }
         boolean device = p.has(FeatureId.PICTURE_PRO) && FeatureId.PICTURE_PRO.kind != FeatureKind.PAGE;
         if (page == null) {
-            ok(model + ": the professional page is a device page (picture.pro, test/prokeys/pages.py) or none", device || !p.has(FeatureId.PICTURE_SETTINGS));
+            ok(model + ": the professional page is a device page (picture.pro) or none", device || !p.has(FeatureId.PICTURE_SETTINGS));
             return null;
         }
         List<String> keys = new ArrayList<>();
         List<ProKeyRule.Kind> kinds = new ArrayList<>();
         List<String> none = new ArrayList<>();
         for (FeatureId f : spec.pageRowsOf(page)) {
-            if (f == FeatureId.PICTURE_PQ) {                // one slider row per picture slider (MenuController.addRow)
+            if (f == FeatureId.PICTURE_PQ) {                // one slider row per picture slider (MenuPages.add)
                 for (String item : p.items(f)) { keys.add(FeatureId.pq(item).id); kinds.add(ProKeyRule.Kind.BAR); }
                 continue;
             }

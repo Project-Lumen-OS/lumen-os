@@ -31,6 +31,8 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.OverlayPanelHost;
+import org.lumen.projector.ui.PageAccess;
+import org.lumen.projector.ui.TextRow;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
@@ -130,6 +132,8 @@ public final class MenuPlacesTest {
     @Test
     public void theOldAddressesOpenTheirPageAndNotTheCard() {
         assertThat(home(MenuRequest.XGIMI_SYSTEM)).isEqualTo("lumen_about_back");
+        View first = panel().currentPage().rows().get(0);                    // what the way back erases, before the page itself
+        assertThat(PageAccess.text((TextRow) first).toString()).isEqualTo("lumen_about_erases");
         assertThat(home(FeatureId.SETTINGS_HDMI.id)).isEqualTo("lumen_m_hdmi_options");
     }
 

@@ -36,7 +36,6 @@ value sound.mode: 'movie'
 hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect]
 format: SDR
 signal: SDR
-tiles: input=panel_src_android  ·  SDR, game=panel_tile_hdmi_only
 notes: game=panel_game_hdmi_only, sound.enhancement=null
 label of AI: sound_ai_sub
 instead of a colour temperature: null
@@ -156,12 +155,10 @@ set picture.pq.sharpness=55: DONE | 689(0, 55) READ
 value boost: 'on'
 format: HDR10
 signal: HDR10
-tiles: input=panel_src_android  ·  HDR10, game=panel_tile_hdmi_only
 set picture.3d=sbs: REFUSED rules_not_hdr note @panel_3d: rules_not_hdr | 157() g2 283(0) 647() 696() g2 55() 666(0) 175() 180() 620() READ
 ==== an app in Dolby Vision
 format: DOLBY_VISION
 signal: DOLBY
-tiles: input=panel_src_android  ·  HDR, game=panel_tile_hdmi_only
 rule page game: row: rules_dv_active
 rule picture.mode: row: rules_dv_active
 rule picture.mode=ai: row: rules_dv_active
@@ -359,7 +356,6 @@ value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
 hidden: [game.speed]
-tiles: input=panel_src_hdmi1  ·  SDR, game=lumen_m_panel_auto
 notes: game=null, sound.enhancement=null
 set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193() 326()
 set picture.ultra120=on: DONE | 192() 193() 696() 662() 161(4) 157() READ
@@ -394,7 +390,6 @@ value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
 hidden: [game.speed]
-tiles: input=panel_src_hdmi1  ·  SDR, game=lumen_m_panel_auto
 notes: game=null, sound.enhancement=null
 rule picture.mode closed: lumen_m_ps_game (toast)
 rule picture.mode: row: blocked_game
@@ -463,7 +458,6 @@ value hdmi.range: 'auto'
 value picture.aspect: 'auto'
 value picture.mode: 'game'
 hidden: [game.allm]
-tiles: input=panel_src_hdmi1  ·  SDR, game=lumen_m_panel_on
 notes: game=null, sound.enhancement=null
 rule keystone.rotation: row: rules_not_top_speed
 rule picture.mode closed: lumen_m_ps_game (toast)
@@ -534,7 +528,6 @@ value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
 hidden: [game.allm, game.speed]
-tiles: input=panel_src_hdmi1  ·  SDR, game=lumen_m_panel_off
 notes: game=null, sound.enhancement=null
 rule picture.ultra120=on: row: panel_ultra120_refused asks panel_ultra120/panel_ultra120_msg/panel_switch
 set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193() 326()
@@ -576,7 +569,6 @@ value sound.mode: ''
 hidden: [game.allm, game.speed, hdmi.range, picture.aspect, picture.memc]
 format: HDR
 signal: HDR
-tiles: input=panel_src_hdmi1  ·  HDR, game=lumen_m_panel_off
 notes: game=null, sound.enhancement=sound_output_not_ready
 set keystone.ak_now: DONE | 390() 394() 647() 696() g2 55() 666(0) 192() 193() 326()
 set picture.ultra120=on: DONE | 192() 193() 696() 662() 161(4) 157() READ
@@ -635,7 +627,6 @@ value projection.mode: 'table'
 value sound.earc: 'off'
 value sound.leveling: 'off'
 hidden: [game.allm, game.speed]
-tiles: input=panel_src_hdmi1  ·  SDR, game=null
 notes: game=null, sound.enhancement=null
 set eye=on: FAILED | 152(1) READ
 set eye=off: FAILED | 152(0) READ
@@ -707,7 +698,6 @@ a read:
 hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, sound.earc, sound.leveling]
 format: null
 signal: null
-tiles: input=null, game=null
 notes: game=null, sound.enhancement=null
 equalizer disabled: true
 rule boost: null

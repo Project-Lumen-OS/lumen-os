@@ -26,7 +26,7 @@ import java.util.Set;
  * The sound output page and its audio format page (variant C, 2026-11-18) for every projector: the rows come
  * from SoundOutputs over the device's read (sound.output value and options, sound.format) and lumen-audio OutputScan
  * (real names, paired Bluetooth devices, where media plays now); a choice goes through the menu's usual path
- * (MenuController.choose: refusals, questions, the device adapter's set), Connect is a normal Bluetooth connect of the
+ * (MenuController.change: refusals, questions, the device adapter's set), Connect is a normal Bluetooth connect of the
  * paired device (BtA2dp.connect). Main thread.
  */
 final class OutputPages {
@@ -74,12 +74,6 @@ final class OutputPages {
     void apply(MenuState st) {
         if (outPage != null && host.onTop(outPage)) showOutputs(st);
         if (formatPage != null && host.onTop(formatPage)) showFormats(st);
-    }
-
-    /** The value the Sound page's row shows: the choice (a runtime name when the device gives one). */
-    CharSequence summary(MenuState st) {
-        String v = st == null ? null : st.get(FeatureId.SOUND_OUTPUT);
-        return v == null || v.isEmpty() ? host.label(FeatureId.SOUND_OUTPUT, SoundOutputs.AUTO) : host.label(FeatureId.SOUND_OUTPUT, v);
     }
 
     // ------------------------------------------------------------------ the output page

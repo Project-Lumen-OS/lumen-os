@@ -27,7 +27,6 @@ value sound.mode: 'movie'
 hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect]
 format: SDR
 signal: SDR
-tiles: input=panel_src_android  ·  SDR, game=panel_tile_hdmi_only
 notes: game=panel_game_hdmi_only, sound.enhancement=null
 label of AI: null
 instead of a colour temperature: null
@@ -123,7 +122,6 @@ set picture.pq.sharpness=55: DONE | GmTv 11(0, 55) Display 148() READ
 value boost: 'on'
 format: HDR10
 signal: HDR10
-tiles: input=panel_src_android  ·  HDR10, game=panel_tile_hdmi_only
 set lamp=1: DONE | Display 152() GmTv 34(0) Display 152() Display 174() Display 151(0) Display 152() GmTv 34(0) Display 174() Display 174() Display 6(1) Display 174() READ
 set lamp=10: DONE | Display 152() GmTv 34(0) Display 152() Display 174() Display 151(0) Display 152() GmTv 34(0) Display 174() Display 174() Display 6(10) Display 174() READ
 set boost=on: DONE | GmTv 34(0) Display 152() Display 174() Display 151(1) Display 152() GmTv 34(0) Display 174() READ
@@ -134,7 +132,6 @@ set picture.color_temp=movie: DONE | Display 174() Display 4(16) Display 174() D
 ==== an app in Dolby Vision
 format: DOLBY_VISION
 signal: DOLBY
-tiles: input=panel_src_android  ·  HDR, game=panel_tile_hdmi_only
 set picture.mode=ai: DONE | GmTv 34(0) GmTv 33(0, 10) GmTv 78() GmTv 34(0) READ
 ==== an app in 3D
 ==== an app with the original frame rate
@@ -258,7 +255,6 @@ value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
 hidden: []
-tiles: input=panel_src_hdmi1  ·  SDR, game=lumen_m_panel_auto
 notes: game=null, sound.enhancement=null
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
 set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
@@ -283,7 +279,6 @@ value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
 hidden: []
-tiles: input=panel_src_hdmi1  ·  SDR, game=lumen_m_panel_auto
 notes: game=null, sound.enhancement=null
 rule picture.mode closed: lumen_m_ps_game (toast)
 rule picture.mode: lumen_m_ps_game (toast)
@@ -341,7 +336,6 @@ value hdmi.range: 'auto'
 value picture.aspect: 'auto'
 value picture.mode: 'game'
 hidden: []
-tiles: input=panel_src_hdmi1  ·  SDR, game=lumen_m_panel_on
 notes: game=null, sound.enhancement=null
 rule picture.mode closed: lumen_m_ps_game (toast)
 rule picture.mode: lumen_m_ps_game (toast)
@@ -400,7 +394,6 @@ value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
 hidden: []
-tiles: input=panel_src_hdmi1  ·  SDR, game=lumen_m_panel_off
 notes: game=null, sound.enhancement=null
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
 set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
@@ -427,7 +420,6 @@ value picture.mode: 'other'
 hidden: [hdmi.range, picture.aspect, picture.memc]
 format: HDR
 signal: HDR
-tiles: input=panel_src_hdmi1  ·  HDR, game=lumen_m_panel_off
 notes: game=null, sound.enhancement=null
 set keystone.ak_now: DONE | Display 77() Display 148() READ System 37() System 33() ProjectorFocus 27()
 set keystone.restore: REFUSED panel_kst_game_mode | Display 77() READ
@@ -469,7 +461,6 @@ value power.on_ac: 'off'
 value projection.mode: 'table'
 value sound.earc: 'off'
 hidden: []
-tiles: input=panel_src_hdmi1  ·  SDR, game=null
 notes: game=null, sound.enhancement=null
 set eye=on: FAILED | Display 61(1) READ
 set eye=off: FAILED | Display 61(0) READ
@@ -525,7 +516,6 @@ a read:
 hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, sound.earc]
 format: null
 signal: null
-tiles: input=null, game=null
 notes: game=null, sound.enhancement=null
 value boost: -
 value eye: -

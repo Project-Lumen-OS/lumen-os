@@ -53,9 +53,9 @@ final class ProKeys {
         final String key;
         final CharSequence title;
         final Kind kind;
-        final View row;
+        final Row row;
 
-        Item(String key, CharSequence title, Kind kind, View row) {
+        Item(String key, CharSequence title, Kind kind, Row row) {
             this.key = key;
             this.title = title;
             this.kind = kind;
@@ -80,10 +80,10 @@ final class ProKeys {
         boolean refused();
 
         /** True (its stock note shown) when stock keeps this menu row closed now. */
-        boolean locked(View row);
+        boolean locked(Row row);
 
         /** The professional page in the menu, then the page {@code row} opens on top of it. */
-        void openOn(View row);
+        void openOn(Row row);
 
         PanelHost host();
 
@@ -144,7 +144,10 @@ final class ProKeys {
             keys.add(k != null && AddOnRows.isKey(k) && !AddOnRows.keysAllowed(k) ? null : k);
             kinds.add(kind(v));
         }
-        for (int i : ProKeyRule.offered(keys, kinds)) out.add(new Item(keys.get(i), ((Row) rows.get(i)).getTitle(), kinds.get(i), rows.get(i)));
+        for (int i : ProKeyRule.offered(keys, kinds)) {
+            Row r = (Row) rows.get(i);
+            out.add(new Item(keys.get(i), r.getTitle(), kinds.get(i), r));
+        }
         return out;
     }
 
@@ -166,7 +169,7 @@ final class ProKeys {
             return;
         }
         if (it.kind == Kind.OPEN) {
-            final View row = it.row;
+            final Row row = it.row;
             menu.fresh(() -> { if (!menu.refused()) menu.openOn(row); });
             return;
         }
@@ -184,7 +187,7 @@ final class ProKeys {
     /** The row read again: flip it, or its bar; nothing while stock keeps it closed. */
     private void act(Item it, Page page) {
         gen++;                                                // done: the read timeout has nothing left to drop
-        Row r = (Row) it.row;
+        Row r = it.row;
         boolean shown = r.getVisibility() == View.VISIBLE, enabled = r.isRowEnabled();
         // the page's and the row's own refusals say their stock note, as a press in the menu does
         boolean refused = menu.refused(), locked = !refused && shown && enabled && menu.locked(r);

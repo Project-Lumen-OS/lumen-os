@@ -8,7 +8,7 @@ package org.lumen.menu;
  * refused the step ("output bt: not offered now") and sent its real value back (Headphones) inside the step window, so
  * the row kept showing "Bluetooth" over the stored choice. Rule: on every answer that did not take the step (refused,
  * failed, not ready) the row forgets the step at once and shows the device's value; a done step or a question keeps it
- * until the read-back. Plain Java, host tested (test/ChoiceStepTest). Used by MenuController.after.
+ * until the read-back. Plain Java, host tested (test/ChoiceStepTest). Used by RowBinder.
  */
 public final class ChoiceStep {
     private ChoiceStep() {}

@@ -24,7 +24,7 @@ import org.lumen.ui.theme.Ui;
 /**
  * A slider tile of layout D (MenuSpec.sliders, bottom of the card): the brightness slider (alone as the remote
  * brightness bar too) and the iris slider under it. A SliderRow, so the steps, the 200 ms commit, the Boost edge and
- * every gate of MenuController.onKey work on it unchanged; only the look is new: the feature's icon, thin track with a
+ * every gate of MenuWindow.onKey work on it unchanged; only the look is new: the feature's icon, thin track with a
  * knob that grows on focus, the value on the right (the level, the Boost word in yellow, or a choice's option label).
  */
 final class QpdSliderRow extends SliderRow {

@@ -268,7 +268,6 @@ public abstract class MenuTrace extends GmpfSession {
         now.put("hidden", new TreeSet<>(st.hiddenSet()).toString());
         now.put("format", String.valueOf(st.format()));
         now.put("signal", String.valueOf(st.signal()));
-        now.put("tiles", FeatureId.INPUT + "=" + st.tile(FeatureId.INPUT.id) + ", " + MenuSpec.GAME + "=" + st.tile(MenuSpec.GAME));
         now.put("notes", MenuSpec.GAME + "=" + st.note(MenuSpec.GAME) + ", " + FeatureId.SOUND_ENHANCEMENT + "=" + st.note(FeatureId.SOUND_ENHANCEMENT));
         now.put("label of AI", String.valueOf(st.label(FeatureId.SOUND_MODE, "ai")));
         now.put("instead of a colour temperature", String.valueOf(st.placeholder(FeatureId.PICTURE_COLOR_TEMP)));

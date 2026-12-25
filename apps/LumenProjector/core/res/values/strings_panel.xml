@@ -5,11 +5,6 @@
 <resources>
     <string name="panel_title">@string/lumen_quick_settings</string>
 
-    <!-- info line -->
-    <string name="panel_src_android" translatable="false">Android TV</string>
-    <string name="panel_src_hdmi1" translatable="false">HDMI 1</string>
-    <string name="panel_src_hdmi2" translatable="false">HDMI 2</string>
-
     <!-- common values / buttons -->
     <string name="panel_off">@string/lumen_off</string>
     <string name="panel_auto">@string/lumen_auto_short</string>
@@ -96,7 +91,6 @@
     <string name="eye_bright_reduced">Short projection distance: brightness lowered automatically</string>
     <string name="eye_unavailable">Eye protection is not ready. Restart the projector and try again.</string>
 
-    <string name="panel_tile_hdmi_only">@string/lumen_hdmi_only</string>
     <!-- Lumen OS 1.0.2: 3D on the Picture page (display.HidlStereo; the stock 3D modes) -->
     <string name="panel_3d">@string/lumen_3d</string>
     <string name="panel_3d_need_video">3D works while a video plays: start the video first</string>

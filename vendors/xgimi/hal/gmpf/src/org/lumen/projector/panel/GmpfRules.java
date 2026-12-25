@@ -81,7 +81,6 @@ public final class GmpfRules {
     static MenuState state(GmpfStock stock, Snapshot in, Text t) {
         Rows r = new Rows(stock.features());
         r.b.hdr(HdrFormat.ofHdrType(in.hdr));
-        r.b.tile(FeatureId.INPUT, in.failed ? null : input(in, t));
         r.on(FeatureId.EYE, in.eye).put(FeatureId.EYE_ELDER_COLOR, in.elderColor)
                 .hideIf(FeatureId.EYE_ELDER_COLOR, !in.failed && in.elderColor == null);
         r.on(FeatureId.POWER_ON_AC, in.powerOnAc).put(FeatureId.SETTINGS_TEMPERATURE, TemperatureText.of(in.temperature));
@@ -156,11 +155,6 @@ public final class GmpfRules {
         r.hideIf(FeatureId.GAME_ALLM, !(here && in.allm != null && (!byMode || "auto".equals(mode))));
         if (!ok || !r.has(FeatureId.GAME_MODE)) return;
         if (!here) r.b.note(MenuSpec.GAME, t.get("panel_game_hdmi_only"));
-        r.b.tile(MenuSpec.GAME, !here ? t.get("panel_tile_hdmi_only") : mode == null ? null : t.get(gameName(mode)));
-    }
-
-    private static String gameName(String mode) {
-        return "on".equals(mode) ? "lumen_m_panel_on" : "auto".equals(mode) ? "lumen_m_panel_auto" : "lumen_m_panel_off";
     }
 
     private static void sound(Rows r, GmpfStock stock, Snapshot in, Text t) {
@@ -202,26 +196,6 @@ public final class GmpfRules {
             case "sports": return "panel_sound_sports";
             case "karaoke": return "panel_sound_karaoke";
             default: return "panel_sound_standard";
-        }
-    }
-
-    /** "HDMI 1  ·  HDR10" for the tile of the inputs; Dolby Vision has no name of its own there. */
-    private static String input(Snapshot in, Text t) {
-        String from = in.source == null ? null : in.source == Snapshot.HDMI1 ? t.get("panel_src_hdmi1")
-                : in.source == Snapshot.HDMI2 ? t.get("panel_src_hdmi2") : t.get("panel_src_android");
-        HdrFormat f = HdrFormat.ofHdrType(in.hdr);
-        String signal = f == null ? null : signal(f);
-        return from == null ? signal == null ? "" : signal : signal == null ? from : from + "  \u00b7  " + signal;
-    }
-
-    private static String signal(HdrFormat f) {
-        switch (f) {
-            case SDR: return "SDR";
-            case HDR10: return "HDR10";
-            case HDR10_PLUS: return "HDR10+";
-            case HLG: return "HLG";
-            case HDR_VIVID: return "HDR Vivid";
-            default: return "HDR";
         }
     }
 

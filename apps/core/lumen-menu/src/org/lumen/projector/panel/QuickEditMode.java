@@ -207,7 +207,7 @@ final class QuickEditMode {
     /** The text screen; the words typed show the items they find (nothing typed: the whole list again). */
     private void search() {
         if (!host.search(query, text -> {
-            if (!host.panel().hasSide() || mode != CATALOGUE && mode != ROWS) return;   // the editor closed meanwhile
+            if (host.panel() == null || !host.panel().hasSide() || mode != CATALOGUE && mode != ROWS) return;   // the editor closed meanwhile
             query = text == null || text.trim().isEmpty() ? null : text.trim();
             if (query == null) showCatalogue(SEARCH);
             else showRows(null);

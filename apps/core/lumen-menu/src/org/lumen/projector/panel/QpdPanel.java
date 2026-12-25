@@ -121,7 +121,7 @@ final class QpdPanel extends PagedPanel {
      */
     private boolean popupLeaving;
     /**
-     * The page a remote key opened (MenuController.showByKey): BACK on it closes the window at once, as stock newsettings
+     * The page a remote key opened (MenuWindow.showByKey): BACK on it closes the window at once, as stock newsettings
      * closes a page an outside caller opened; a page opened from there goes back to it first (KeyEntry).
      */
     private final KeyEntry keyEntry = new KeyEntry();
@@ -256,6 +256,9 @@ final class QpdPanel extends PagedPanel {
     }
 
     @Override public int depth() { return stack.size(); }
+
+    /** {@code p} is on screen or under the page that is. */
+    boolean has(Page p) { return stack.contains(p); }
 
     @Override
     public void push(Page p) {

@@ -254,8 +254,6 @@ public final class QpdLayoutTest {
         eq("unknown value: nothing sent", null, QpdLayout.eyeToggle(null, sw, null, null));
         eq("a value outside the options: nothing sent", null, QpdLayout.eyeToggle("2", sw, null, null));
         eq("no options: nothing sent", null, QpdLayout.eyeToggle("on", java.util.Collections.emptyList(), null, null));
-        check("switch: no popup", !QpdLayout.eyeHasPopup(sw));
-        check("modes: popup", QpdLayout.eyeHasPopup(modes));
         java.util.Set<String> withEye = new java.util.HashSet<>(POPUPS);
         withEye.add("eye");
         eq("eye: right without modes stays", "STAY", mv(g, "eye", QpdLayout.RIGHT));

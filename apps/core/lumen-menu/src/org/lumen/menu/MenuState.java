@@ -25,7 +25,6 @@ public final class MenuState {
     private final Map<String, List<String>> options;
     private final Map<String, String> labels;
     private final Map<String, String> placeholders;
-    private final Map<String, String> tiles;
     private final Map<String, String> notes;
     private final Set<String> disabled;
     private final Set<String> greyed;
@@ -40,7 +39,6 @@ public final class MenuState {
         options = Collections.unmodifiableMap(new TreeMap<>(b.options));
         labels = Collections.unmodifiableMap(new TreeMap<>(b.labels));
         placeholders = Collections.unmodifiableMap(new TreeMap<>(b.placeholders));
-        tiles = Collections.unmodifiableMap(new TreeMap<>(b.tiles));
         notes = Collections.unmodifiableMap(new TreeMap<>(b.notes));
         disabled = Collections.unmodifiableSet(new TreeSet<>(b.disabled));
         greyed = Collections.unmodifiableSet(new TreeSet<>(b.greyed));
@@ -88,9 +86,6 @@ public final class MenuState {
     /** Text a choice shows when its value matches none of the options (stock "Colour temp 3"), or null. */
     public String placeholder(FeatureId feature) { return placeholders.get(key(feature)); }
 
-    /** The value line of a card tile ({@link MenuSpec.Tile#id}: input and HDR type, the game mode), or null. */
-    public String tile(String id) { return tiles.get(id); }
-
     /** A text line shown under the row of {@code feature} now (why a choice does not run yet), or null. */
     public String note(FeatureId feature) { return notes.get(key(feature)); }
 
@@ -131,7 +126,7 @@ public final class MenuState {
 
     @Override public String toString() {
         return values + (hidden.isEmpty() ? "" : " hidden " + hidden) + (options.isEmpty() ? "" : " options " + options)
-                + (tiles.isEmpty() ? "" : " tiles " + tiles) + (notes.isEmpty() ? "" : " notes " + notes)
+                + (notes.isEmpty() ? "" : " notes " + notes)
                 + (tops.isEmpty() ? "" : " tops " + tops)
                 + (signal == null ? "" : " signal " + signal.token) + (format == null ? "" : " format " + format);
     }
@@ -145,7 +140,6 @@ public final class MenuState {
         private final TreeMap<String, List<String>> options = new TreeMap<>();
         private final TreeMap<String, String> labels = new TreeMap<>();
         private final TreeMap<String, String> placeholders = new TreeMap<>();
-        private final TreeMap<String, String> tiles = new TreeMap<>();
         private final TreeMap<String, String> notes = new TreeMap<>();
         private final TreeSet<String> disabled = new TreeSet<>();
         private final TreeSet<String> greyed = new TreeSet<>();
@@ -204,13 +198,6 @@ public final class MenuState {
             return this;
         }
 
-        public Builder tile(String id, String text) {
-            if (id != null && text != null) tiles.put(id, text);
-            return this;
-        }
-
-        public Builder tile(FeatureId feature, String text) { return tile(feature == null ? null : feature.id, text); }
-
         public Builder note(FeatureId feature, String text) { return note(feature == null ? null : feature.id, text); }
 
         /** A line at the top of a section page (a {@link MenuSpec} section id). */
@@ -255,7 +242,6 @@ public final class MenuState {
             options.putAll(part.options);
             labels.putAll(part.labels);
             placeholders.putAll(part.placeholders);
-            tiles.putAll(part.tiles);
             notes.putAll(part.notes);
             disabled.addAll(part.disabled);
             if (!part.greyed.isEmpty()) {

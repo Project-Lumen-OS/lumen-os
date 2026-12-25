@@ -23,7 +23,7 @@ import java.util.Set;
  * The All settings page as a list model, for every page of every devices/&lt;c&gt;/menu.json: the lines MenuController
  * builds (headers, rows, hint lines), every combination of greyed rows walked with UP / DOWN through QpdLayout's list
  * rules (what QpdAll.moveInList runs), and every combination of hidden rows through MenuSpec.headerShown (what
- * MenuController.apply runs). Plain Java: java org.lumen.projector.panel.FullPageTest &lt;gsi root&gt;.
+ * RowBinder runs). Plain Java: java org.lumen.projector.panel.FullPageTest &lt;gsi root&gt;.
  */
 public final class FullPageTest {
     private static final int HEADER = 0, ROW = 1, TEXT = 2;
@@ -134,7 +134,7 @@ public final class FullPageTest {
             boolean shown = line ? spec.lineShown(above, g.rows, st) : spec.headerShown(g.rows, st);
             boolean rowsBelow = false, rowsAbove = false;
             for (int k = i + 1; k < ls.size() && ls.get(k).group == l.group; k++) {
-                rowsBelow |= ls.get(k).kind == ROW && !st.hidden(ls.get(k).feature);     // MenuController.apply's rows
+                rowsBelow |= ls.get(k).kind == ROW && !st.hidden(ls.get(k).feature);     // RowBinder's rows
             }
             for (int k = 0; k < i; k++) rowsAbove |= ls.get(k).kind == ROW && !st.hidden(ls.get(k).feature);
             check(shown == (rowsBelow && (!line || rowsAbove)), where + ": header " + g.header + " shown " + shown
