@@ -43,7 +43,6 @@ tasks.named<Test>("test") {
     ))
 }
 
-lumen.mutantsLeft = 21
 pitest {
     targetClasses = setOf("org.lumen.netapi.*")
 }

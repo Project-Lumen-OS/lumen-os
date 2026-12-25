@@ -238,4 +238,23 @@ class LensMemoryTest {
     }
 
     private fun obj() = org.lumen.control.vcontrol.Json.Obj()
+
+    /** Whoever is told to stop while the lens moves gets no answer, and the lens goes on. */
+    @Test fun aWaitThatIsInterruptedLeavesTheMoveRunning() {
+        val release = CountDownLatch(1)
+        val moves = Router.LensMoves(p)
+        Thread.currentThread().interrupt()
+        val answer = moves.step({ release.await(60, TimeUnit.SECONDS); Projector.Outcome.DONE }, 60_000)
+        assertThat(Thread.interrupted()).isTrue()
+        assertThat(answer).isNull()
+        assertThat(moves.running()).isTrue()
+        release.countDown()
+    }
+
+    @Test fun noMoveKeepsTheProcess() {
+        var daemon = false
+        val caller = Thread { Router.LensMoves(p).step({ daemon = Thread.currentThread().isDaemon; Projector.Outcome.DONE }, 60_000) }
+        caller.apply { isDaemon = false; start(); join() }
+        assertThat(daemon).isTrue()
+    }
 }

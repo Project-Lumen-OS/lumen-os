@@ -2,6 +2,7 @@
 package org.lumen.netapi
 
 import com.google.common.truth.Truth.assertThat
+import java.io.BufferedOutputStream
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import org.junit.jupiter.api.Test
@@ -83,6 +84,12 @@ class HttpTest {
         assertThat(text).contains("Connection: close\r\n")
         assertThat(text).doesNotContain("Access-Control")
         assertThat(text).endsWith("\r\n\r\n{\"a\":\"é\"}")
+    }
+
+    @Test fun theAnswerIsOutWhenTheWriteReturns() {
+        val out = ByteArrayOutputStream()
+        Http.write(BufferedOutputStream(out), Http.Response(200, "{}"))
+        assertThat(out.toString(Charsets.UTF_8)).endsWith("\r\n\r\n{}")
     }
 
     @Test fun reasons() {

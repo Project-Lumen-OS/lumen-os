@@ -44,8 +44,9 @@ public final class HttpServer {
     private final Log log;
     final Predicate<InetAddress> lan;
     private final AtomicInteger open = new AtomicInteger();
-    private volatile ServerSocket socket;
-    private Thread acceptor;
+    /** The bound port, null while stopped. */
+    volatile ServerSocket socket;
+    Thread acceptor;
 
     public HttpServer(Handler router, int port, Log log) {
         this(router, port, log, LanAddress::isLan, READ_TIMEOUT_MS);

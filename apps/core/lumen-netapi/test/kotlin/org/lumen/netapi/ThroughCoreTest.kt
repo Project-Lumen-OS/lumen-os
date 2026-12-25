@@ -164,6 +164,30 @@ class ThroughCoreTest {
         assertThat(asked).isEqualTo(1)
     }
 
+    /** A Core that answers with lists of different lengths: what is missing is empty, nothing breaks. */
+    @Test fun listsOfDifferentLengths() {
+        val answers = mapOf(
+            CoreProtocol.OP_FEATURES to mapOf(CoreProtocol.KEY_IDS to arrayOf("mode", "eye", "last"), CoreProtocol.KEY_KINDS to arrayOf("choice", "toggle"),
+                CoreProtocol.KEY_OPTIONS to arrayOf("a|b", ""), CoreProtocol.KEY_MIN to intArrayOf(1, 2), CoreProtocol.KEY_MAX to intArrayOf(5, 6)),
+            CoreProtocol.OP_READ to mapOf(CoreProtocol.KEY_IDS to arrayOf("mode", "eye"), CoreProtocol.KEY_VALUES to arrayOf("a")),
+            "control.lens_memory" to mapOf(CoreProtocol.KEY_SLOTS to intArrayOf(1, 2), CoreProtocol.KEY_NAMES to arrayOf("Sofa")))
+        val c = CoreProjector { op, _ -> HashMap<String, Any>(answers[op] ?: emptyMap()).apply { put(CoreProtocol.KEY_OK, op in answers) } }
+        assertThat(c.features().map { "${it.id} ${it.kind} ${it.options} ${it.min} ${it.max}" })
+            .containsExactly("mode choice [a, b] 1 5", "eye toggle [] 2 6", "last ${Projector.INFO} [] 0 0").inOrder()
+        assertThat(c.read()).containsExactly("mode", "a")
+        assertThat(c.lensMemory()!!.slots.map { "${it.id} ${it.name}" }).containsExactly("1 Sofa", "2 ").inOrder()
+        val more = CoreProjector { _, _ -> hashMapOf(CoreProtocol.KEY_OK to true, CoreProtocol.KEY_IDS to arrayOf("mode"), CoreProtocol.KEY_VALUES to arrayOf("a", "b")) }
+        assertThat(more.read()).containsExactly("mode", "a")
+    }
+
+    @Test fun aNoticeGoesToTheProjectorWithItsArgument() {
+        val sent = mutableListOf<String>()
+        val c = CoreProjector { op, args -> sent += "$op ${args[CoreProtocol.KEY_ID]} '${args[CoreProtocol.KEY_VALUE]}'"; hashMapOf<String, Any>() }
+        c.notice("paired", "HTWebRemote")
+        c.notice("paired", null)
+        assertThat(sent).containsExactly("control.notice paired 'HTWebRemote'", "control.notice paired ''").inOrder()
+    }
+
     // ---------------------------------------------------------------- the app's own state in Core
 
     /** A store in Core for the app (lumen-core ModuleSettings and rows.value in miniature). */

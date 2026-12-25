@@ -2,6 +2,8 @@
 package org.lumen.netapi;
 
 import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -132,11 +134,10 @@ public final class Http {
             if (length > MAX_BODY) throw new Bad(413, "too_large", "body over " + MAX_BODY + " bytes");
         }
         byte[] body = new byte[length];
-        int got = 0;
-        while (got < length) {
-            int n = in.read(body, got, length - got);
-            if (n < 0) throw new Bad(400, "bad_request", "body shorter than Content-Length");
-            got += n;
+        try {
+            new DataInputStream(in).readFully(body);
+        } catch (EOFException e) {
+            throw new Bad(400, "bad_request", "body shorter than Content-Length");
         }
         return new Request(start[0], start[1], headers, new String(body, StandardCharsets.UTF_8));
     }

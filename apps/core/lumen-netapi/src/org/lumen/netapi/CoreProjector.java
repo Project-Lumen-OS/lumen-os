@@ -37,7 +37,7 @@ public final class CoreProjector implements Projector {
 
     private Map<String, Object> control(String verb, Object... kv) {
         Map<String, Object> a = new HashMap<>();
-        for (int k = 0; k + 1 < kv.length; k += 2) a.put((String) kv[k], kv[k + 1]);
+        for (int k = 0; k < kv.length; k += 2) a.put((String) kv[k], kv[k + 1]);
         return call(CoreProtocol.CAP_CONTROL + CoreProtocol.CAPABILITY_SEPARATOR + verb, a);
     }
 
@@ -84,8 +84,8 @@ public final class CoreProjector implements Projector {
 
     @Override public Map<String, String> read() {
         Map<String, Object> r = call(CoreProtocol.OP_READ, null);
+        if (!CorePort.ok(r)) return Collections.emptyMap();
         Map<String, String> m = new LinkedHashMap<>();
-        if (!CorePort.ok(r)) return m;
         String[] ids = strings(r, CoreProtocol.KEY_IDS), values = strings(r, CoreProtocol.KEY_VALUES);
         for (int k = 0; k < ids.length && k < values.length; k++) m.put(ids[k], values[k]);
         return m;

@@ -111,6 +111,48 @@ class HttpServerTest {
         assertThat(server!!.running()).isFalse()
     }
 
+    private fun warned(): List<String> = synchronized(warnings) { warnings.toList() }
+
+    @Test fun aStopThatIsInterruptedLeavesTheMarkOfIt() {
+        val busy = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val port = start { busy.countDown(); release.await(60, TimeUnit.SECONDS); false }
+        Socket(InetAddress.getLoopbackAddress(), port).use {
+            assertThat(busy.await(60, TimeUnit.SECONDS)).isTrue()         // the accept thread is still on this peer
+            Thread.currentThread().interrupt()
+            server!!.stop()
+            assertThat(Thread.interrupted()).isTrue()
+            assertThat(server!!.running()).isFalse()
+            release.countDown()
+        }
+    }
+
+    /** A port that breaks by itself is said in the log, one that is stopped is not (stopClosesThePort). */
+    @Test fun aBrokenPortIsLogged() {
+        start()
+        val accept = server!!.acceptor
+        server!!.socket.close()
+        accept.join(60_000)
+        assertThat(warned()).containsExactly("accept")
+    }
+
+    @Test fun aPeerThatBreaksOffIsLogged() {
+        val port = start()
+        Socket(InetAddress.getLoopbackAddress(), port).use { c ->
+            c.setSoLinger(true, 0)                                       // its close resets the connection
+            c.getOutputStream().write("GET /v1".toByteArray())
+        }
+        val end = System.nanoTime() + 60_000_000_000
+        while (warned().isEmpty() && System.nanoTime() < end) Thread.sleep(5)
+        assertThat(warned()).containsExactly("connection")
+        assertThat(send(port, "GET /v1/info HTTP/1.1\r\n\r\n")).startsWith("HTTP/1.1 200")
+    }
+
+    @Test fun noThreadOfItKeepsTheProcess() {
+        Thread { start() }.apply { isDaemon = false; start(); join() }
+        assertThat(server!!.acceptor.isDaemon).isTrue()
+    }
+
     @Test fun aTakenPortLeavesTheApiOff() {
         ServerSocket(0).use { taken ->
             val s = HttpServer(router, taken.localPort, { what, _ -> warnings += what }, { true }, 400)

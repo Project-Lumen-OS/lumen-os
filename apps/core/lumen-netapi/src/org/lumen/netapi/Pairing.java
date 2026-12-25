@@ -187,7 +187,7 @@ public final class Pairing {
     static String name(String client) {
         String n = client == null ? "" : client.replaceAll("[\\t\\r\\n\\p{Cntrl}]", " ").trim();
         if (n.isEmpty()) n = "client";
-        return n.length() > MAX_NAME ? n.substring(0, MAX_NAME) : n;
+        return n.substring(0, Math.min(n.length(), MAX_NAME));
     }
 
     static String hash(String token) {
