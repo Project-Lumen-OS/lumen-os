@@ -254,16 +254,13 @@ public final class ManualKeystonePanel extends Panel {
         this.onBackExit = onBackExit;
     }
 
-    /** Main thread. Same as {@link #open(Context, Runnable)} without a BACK target. */
-    static void open(Context ctx) { open(ctx, null); }
-
     /**
      * Main thread. Opens the overlay (replacing the quick panel) and starts the enter sequence.
      * {@code onBackExit} (may be null) runs on the main thread after a BACK exit (not after a
      * timeout / HOME / screen off) and after a refusal of the enter checks, e.g. to show the quick
      * panel again.
      */
-    static void open(Context ctx, Runnable onBackExit) {
+    public static void open(Context ctx, Runnable onBackExit) {
         final Context app = ctx.getApplicationContext();
         if (!Hal.isReady()) { refuse(app, "HAL not connected", R.string.kst_reason_not_ready); return; }
         if (akBusy()) {
