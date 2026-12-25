@@ -2,7 +2,7 @@
 
 Status (2026-11-12): TEST images only (`rs30-tN-net`), trial only. Nothing has been written to any RS30 unit.
 
-Decisions (2026-11-12): Lumen OS reaches this model only as a trial, like the X50 (no computer installer, no
+Decisions (2026-11-12): Lumen OS reaches this model only as a trial, like the X50 (no
 install for good); features exist in its menu only where its stock has them; the pan-tilt head, 3D and the 29 calls
 new against the X50 come later. 3D is in the menu since branch quick-3d-x50 (the X50 calls, its five stock
 modes).

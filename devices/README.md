@@ -39,7 +39,7 @@ devices/g0111  ->  vendors/xgimi/lines/x50-ultra  ->  vendors/xgimi/lines/x50  -
 | `[image]` | what its image is made of: `recipe`, `base`, `uffd`, `projector`, `flags`, `budget` and the words of the recipe, see [FORMAT.md](../image-plan/layer/FORMAT.md#modelstsv) |
 | `[release]` | the decisions of the owner. No family can have it, because nothing follows from a sister |
 | `[build]` | `tag`, what the names of its releases begin with |
-| `[catalog]` `[installer]` `[ota]` | where its builds and updates are. They follow from `[facts]`. Of the model itself is only the way back to the original system: `restore_file`, `restore_files`, `restore_stock`. `layout` in `[installer]` is a word of the family: the rules for its partitions, in `Profile.java` of the installer and in `FwModel.java` |
+| `[catalog]` `[installer]` `[ota]` | where its builds and updates are. They follow from `[facts]`. Of the model itself is only the way back to the original system: `restore_file`, `restore_files`, `restore_stock`. `layout` in `[installer]` is a word of the family: the rules for its partitions, in `Profile.java` of the installer and in `FwModel.java`. A model with `status = 'computer_only'` says there what the installer for a computer has to know |
 | `[cast]` `[wallcolor]` | screen mirroring and the wall colour |
 
 **`[release]`**
@@ -105,6 +105,7 @@ of a model do not mention: a question that nobody has answered yet. Nobody keeps
 | `GmpfModels.java` | the apps for the stable AIDL interface of XGIMI: which hashes a firmware may answer with |
 | `Models.java` `VcontrolModels.java` `cast/models.tsv` `dlp_parts.tsv` | statistics, the phone remote, screen mirroring, the page About |
 | the marked blocks of `lumen_stats.py` and `github_downloads.py` | the server |
+| `projector.conf` in `installer/lib` | the installer for a computer, which goes out with the releases of the Play 6 |
 
 They are committed, so a change of a family is read there model by model. Nobody edits them, and `guards` refuses one that says something else. Two files are only made for an image, by `modelFiles`:
 `capabilities_prop.txt` and `otacerts.zip`.

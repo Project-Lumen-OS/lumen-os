@@ -3,8 +3,7 @@
 # (devices/h0062): the official overseas FULL OTAs XR03EOS V1.2.54 and V1.2.99 carry both models, the model chosen at
 # boot from xgimiconfig/<model>. Its laser current tables are the Ultra Max's (current.ini = G0100's, current01.ini its
 # own). It reports ro.product.device horse_popular like the X50, this entry gives the pair (horse_popular, H0063) its
-# own name h0063, its own keys and its own image, so no tool takes it for another model. No unit was read, and the
-# computer installer refuses the model. Light level, iris and DLP dynamic black as its stock tree has them
+# own name h0063, its own keys and its own image, so no tool takes it for another model. No unit was read. Light level, iris and DLP dynamic black as its stock tree has them
 # (vendors/xgimi/lines/titan/hal/stock_rows.tsv).
 extends = 'vendors/xgimi/lines/titan'
 

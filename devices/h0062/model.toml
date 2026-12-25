@@ -3,7 +3,7 @@
 # (devices/g0111): the overseas FULL OTAs XR03EOS V1.2.54 and V1.2.99 have the same kernel and kernel config, boot
 # ramdisk, fstab, boot HAL, super group and partition list as the G0111 1.2.64 dump. It reports ro.product.device
 # horse_popular like the X50, this entry gives the pair (horse_popular, H0062) its own name h0062, its own keys and its
-# own image, so no tool takes it for an X50. No unit was read, and the computer installer refuses the model. Light
+# own image, so no tool takes it for an X50. No unit was read. Light
 # level, iris and DLP dynamic black as its stock tree has them (vendors/xgimi/lines/titan/hal/stock_rows.tsv).
 extends = 'vendors/xgimi/lines/titan'
 

@@ -87,5 +87,4 @@ vendor's multi-point ToF detection, the iris, zoom, shift and pan-tilt rows, HDM
 A LumenDump of a test unit (stock v1.1.66) would confirm its partitions against the OTA.
 
 ## Install
-From a trial of Lumen OS Live, on the stock versions that `[release]` in `model.toml` names. The computer installer's profile
-writes nothing to it.
+From a trial of Lumen OS Live, on the stock versions that `[release]` in `model.toml` names.

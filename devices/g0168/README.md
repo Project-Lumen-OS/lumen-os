@@ -9,7 +9,7 @@ Live), trial only. Nothing has been written to any RS30 unit and no image has ru
 read: five Lumen Installer reports of two units on stock v1.2.5 (a user report 2026-12-01 to a user report 2026-12-15: built
 2026-11-12 17:38:12 CST, branch MT9681_YDN3.5_2-3Q_MP_20260729, kernel 5.15.192 g556dfa37d275, remote
 B872C_CY07_CY_V1.0.5). The image says `ro.lumen.device=g0168`, `ro.lumen.model=G0168`; its own keys live in
-`{keys}/g0168`, the certificates in `certs/` and `installer/certs/rs30prohighlight/`.
+`{keys}/g0168`, the certificates in `certs/`.
 
 ## The G0170 build
 G0168 runs the XGIMI build of the RS30 Ultra 高亮版 G0170, not a build of its own: the same build.date.utc, vendor
@@ -43,5 +43,4 @@ Needs a live check on a unit (not provable from the package): the iris values on
 pan-tilt rows with its own motor ranges, the B872C remote, the wall colour camera.
 
 ## Install
-From a trial of Lumen OS Live, on the stock versions that `[release]` in `model.toml` names. The computer installer's profile
-writes nothing to it.
+From a trial of Lumen OS Live, on the stock versions that `[release]` in `model.toml` names.

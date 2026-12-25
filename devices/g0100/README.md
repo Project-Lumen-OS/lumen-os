@@ -10,7 +10,7 @@ temperature tables) and calibration files: the design notes.
   `ro.lumen.model=G0100`, the stock G0100 model properties), every APK and the platform set signed with the g0100 keys
   (`{keys}/g0100`, public certificates in `certs/`).
 - The install from the trial is open since 2026-11-24 on the stock versions that `[release]` in `model.toml` names. It is the one
-  of the X50 Ultra. The computer installer has no profile for it.
+  of the X50 Ultra.
 - Light level (DisplayManager 6 / 7 / 152), iris (GmTvManager 199 / 200) and DLP dynamic black (172 / 174) as the
   stock tree has them (`vendors/xgimi/lines/x50/hal/stock_rows.tsv`, `Gmpf.stockGuard`). No ambient light getter, no laser current call.
 - `app/*.layers`: the same recipes as devices/g0111/app.

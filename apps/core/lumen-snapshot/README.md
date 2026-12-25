@@ -10,5 +10,4 @@ One reading of Android's Virtual A/B update state for every app that judges a st
   device-mapper names of a partition under update, the `-cow` suffix and the `cow` group of its COW partitions.
 
 Users: `apps/live-installer` (`Snapshots`) and `apps/installer` (`core/StockUpdate`), each through its own
-`app.layers`. Lumen Installer's probe script keeps the same names; `tools/devices/test/cow_rules_parity.py` checks
-them against this module.
+`app.layers`. Lumen Installer's probe script keeps the same names.

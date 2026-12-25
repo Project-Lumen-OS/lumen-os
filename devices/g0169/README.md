@@ -68,5 +68,4 @@ dispcomm.ini), its 1D LUTs, HDR.ini, Tof.ini and the amplifier tables. The vendo
 and under Lumen OS Live alike.
 
 ## Install
-From a trial of Lumen OS Live, on the stock versions that `[release]` in `model.toml` names. The computer installer's profile
-writes nothing to it. Each stock version goes back with its own official XR06C.bin.
+From a trial of Lumen OS Live, on the stock versions that `[release]` in `model.toml` names. Each stock version goes back with its own official XR06C.bin.

@@ -5,8 +5,7 @@
 # at boot from xgimiconfig/<model>; H0061 has the Pro's feature.xml, keypad and settings tree byte for byte, its own
 # light engine tables (dlp.ini, no DLP flash image, no per colour space calibration LUTs) and light level 3 as the stock
 # default. It reports ro.product.device horse_popular like the X50, this entry gives the pair (horse_popular, H0061) its
-# own name h0061, its own keys and its own image, so no tool takes it for another model. No unit was read, and the
-# computer installer refuses the model. Light level, iris and DLP dynamic black as its stock tree has them
+# own name h0061, its own keys and its own image, so no tool takes it for another model. No unit was read. Light level, iris and DLP dynamic black as its stock tree has them
 # (vendors/xgimi/lines/titan/hal/stock_rows.tsv).
 extends = 'vendors/xgimi/lines/titan'
 

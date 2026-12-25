@@ -42,7 +42,7 @@ its remote firmware string (`persist.xgimi.rc.version` of both reports) matches 
 layout files of its /vendor are not in a report (see below).
 
 ## What the image needs
-The Lumen Installer report has no file hashes: the blobs list (`installer/lib/blobs_allow.txt`, set z9x-v61558-b), the
+The Lumen Installer report has no file hashes: the blobs list (`release/ota/image/blobs_allow.txt`, set z9x-v61558-b), the
 HIDL gmpf libraries the HAL check reads, the key layout files and framework-res (CEC table) need the sha256 of the
 unit's own files. One read-only sha256 list of the stock partitions (or one full LumenDump) settles them: equal to the
 Z9X files = the Z9X recipe as it is; any other file = that file from a full dump.

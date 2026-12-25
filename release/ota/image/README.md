@@ -36,8 +36,8 @@ where there is one.
 
 Implemented in 1.0.1 by `tools/lumen_v1.sh VARIANT=public` (2026-10-09). The private image keeps the
 MediaTek Codec2 libs and the base's XGIMI / MediaTek audio files inside `/system` (as v6.5). A public
-image must not: it gets all nine from the user's own system via the installer (`installer/`, `blobs`
-step: stock or a running Lumen OS) into the logical partition `lumen_blobs_<slot>`, and `lumen_blobs.sh`
+image must not: it gets all nine from the user's own stock system when Lumen OS Live installs it
+(`apps/live-installer`, `Blobs.java`) into the logical partition `lumen_blobs_<slot>`, and `lumen_blobs.sh`
 bind-mounts them at boot (post-fs-data exec, after init.rc's part: default mount namespace, APEXes
 active; before `on boot`, where audioserver, the vendor audio HAL and the codecs start).
 
@@ -73,33 +73,25 @@ and **no** `libcodec2store.so`. Props: `ro.lumen.variant=public`, `ro.lumen.ota.
 (`public_preflight`, `public_base_check`: the allow-list's bind= hashes are the base's own files, the
 public rc is the base rc minus those binds), `release/ota/check_finished.py` on the finished image and
 `release/ota/check_release_assets.py` on the release files. Host tests: `sh release/ota/test/blobs.sh`,
-`bash release/ota/test/installer_blobs.sh`, `bash release/ota/test/public_members.sh`.
+`bash release/ota/test/public_members.sh`.
 
 ## 2b. The Google services add-on (PUBLIC images, both editions; used by Lumen OS without Google)
 
 Implemented 2026-10-10 (only "Lumen OS без Google" is published, and the guide tells a user how
-to add Google services himself). The user downloads the official MindTheGapps Android 14 ATV arm64 zip; the
-installer's `gapps --zip FILE` (`installer/lumen-install.sh` / `.ps1`) accepts it only when its sha256 has a
-block in `gapps_allow.txt`, creates or resizes the logical partition `lumen_gapps_addon_<slot>` in super in fastbootd
-(after checking super's free space; `part=` bytes, 512 MiB today), formats it with `fastboot format:ext4`,
-restarts, fills it over adb root with `installer/lib/gapps_fill.sh` (exactly the 23 allow-listed files, `unzip -p`
-of each member into its own path, each checked by sha256, then `MANIFEST`), runs the image's
-`lumen_gapps_addon.sh check`, and then wipes the data like `flash` (not with `--keep-data`). `gapps --remove` deletes
-the partition (also from fastboot mode) with the same wipe.
+to add Google services himself). The user downloads the official MindTheGapps Android 14 ATV arm64 zip, or lets Lumen
+OS Live download it. The install accepts it only when its sha256 has a block in `gapps_allow.txt`, builds an erofs image of
+exactly the listed files (each checked by sha256, owner root, 0755 / 0644, `system_file` on every inode, then `MANIFEST`) and
+writes it into the logical partition `lumen_gapps_addon_<slot>` (`apps/live-installer`, `Google.java` and `Erofs.java`).
 
-Since 2026-10-30 the full install with `--gapps-zip` builds
-the partition on the computer instead: an erofs image of the same tree (root, 0755 / 0644, `system_file` on
-every inode, the same MANIFEST), bit for bit the one `installer/lib/gapps_images.txt` names, flashed into
-`lumen_gapps_addon_<slot>` in the same fastbootd session as system and before the one wipe. `lumen_gapps_addon.sh` mounts erofs
-(with `context=`, then without), then ext4, with the same checks; `sys.lumen.gapps_addon.fs` says which. The installer
-reads the line `# lumen-gapps-fs: erofs ext4` of the image's `lumen_gapps_addon.sh` before it builds an erofs add-on:
-keep it in every image.
+The installer for a computer made that partition until 2026-12: as ext4, filled on the projector, or as the same erofs image. Such
+projectors keep it across updates, so `lumen_gapps_addon.sh` mounts erofs (with `context=`, then without), then ext4, with the
+same checks; `sys.lumen.gapps_addon.fs` says which.
 
 | Source | Image path | Mode | Label |
 |---|---|---|---|
 | `lumen_gapps_addon.sh` | `system/etc/lumen/lumen_gapps_addon.sh` | 0755 | system_file |
 | `lumen_gapps_addon.rc` | `system/etc/init/lumen_gapps_addon.rc` | 0644 | system_file |
-| `gapps_allow.txt` | `system/etc/lumen/gapps_allow.txt` (= `installer/lib/gapps_allow.txt`) | 0644 | system_file |
+| `gapps_allow.txt` | `system/etc/lumen/gapps_allow.txt` | 0644 | system_file |
 | `lumen-gapps-addon-sysconfig.xml` | `system/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml` (dirs `gapps`, `gapps/sysconfig` 0755) | 0644 | system_file |
 
 `lumen_gapps_addon.sh` (exec at post-fs-data, like `lumen_blobs.sh`): only with `ro.lumen.gms=0` and the partition; not
@@ -144,12 +136,11 @@ DfuService, GoogleOneTimeInitializer, GoogleCalendarSyncAdapter, GoogleFeedback)
 helpers that are not in the zip (LineageCustomizer, LineageGoogleSetupWraithOverlay).
 
 Gates: `lumen_v1.sh` preflight (`gapps_preflight`: the rc is the one exec, the script's only mounts, setprops
-and writes, its one repair write bounded to those 20 bytes, no unpacking, no read-write mount; the allow-list = the
-installer's copy and passes
+and writes, its one repair write bounded to those 20 bytes, no unpacking, no read-write mount; the allow-list passes
 `release/ota/gapps_allow.py check`; the sysconfig layer = z9x-sysconfig.xml minus z9x-sysconfig-nogms.xml),
 and the plan of each model (`image-plan/layer/parts/gapps_addon.tsv`: the files byte for byte with their modes and labels).
 Host tests: `sh release/ota/test/gapps.sh` (suite gapps_addon, mutants `gapps_mutate.py`),
-`bash release/ota/test/gapps_preflight.sh` (suite gapps_preflight), `bash release/ota/test/installer_gapps.sh`,
+`bash release/ota/test/gapps_preflight.sh` (suite gapps_preflight),
 `bash release/ota/test/public_members.sh`.
 
 ## 3. Properties and broadcasts the projector app may use

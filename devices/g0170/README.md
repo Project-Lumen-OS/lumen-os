@@ -36,5 +36,4 @@ HumanDetect SOURCE_MODE 4), the iris values f/3.5 and f/5.0 on the wall, the zoo
 without CEC (stock tbl_Hdmi_Hardware_Mapping), the wall colour camera.
 
 ## Install
-From a trial of Lumen OS Live, on the stock versions that `[release]` in `model.toml` names. The computer installer's profile
-writes nothing to it.
+From a trial of Lumen OS Live, on the stock versions that `[release]` in `model.toml` names.
