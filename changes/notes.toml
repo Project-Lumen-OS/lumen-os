@@ -211,6 +211,23 @@ en = "The menu shows at once what the projector changed by itself, and a page th
 ru = "Меню сразу показывает то, что проектор изменил сам, а страница, открытая кнопкой пульта, больше не отказывает из-за того, что было на экране раньше. Переключатель «Одинаковые настройки на всех входах» переносит и то, что изменили по сети или из дополнения."
 short = ["The menu follows the projector at once.", "Меню сразу следует за проектором."]
 
+[[note]]
+id = "voice-search"
+day = "2026-12-26"
+for = "all -jmgo"
+from = "voice-1226.md"
+en = "Voice search of Lumen Home listens as long as you hold the microphone button. It could stop before you had said a word. If the projector lacks your language for speech recognition, it offers to download it."
+ru = "Голосовой поиск Lumen Home слушает, пока вы держите кнопку микрофона. Раньше он мог закончить раньше, чем вы успевали что-то сказать. Если на проекторе нет вашего языка для распознавания речи, он предложит его скачать."
+short = ["Voice search listens while you hold the button.", "Голосовой поиск слушает, пока вы держите кнопку."]
+
+[[note]]
+id = "voice-assistant"
+day = "2026-12-26"
+for = "z9x hb rs20 t10"
+from = "voice-1226.md"
+en = "The microphone button also works after a speech recognition app was removed: another one listens, or the search opens. What you say is no longer kept in the system log."
+ru = "Кнопка микрофона работает и после удаления приложения распознавания речи: слушает другое или открывается поиск. Сказанное больше не попадает в системный журнал."
+
 # ---------------------------------------------------------------- since the betas of 19 December
 [[note]]
 id = "for-good"
