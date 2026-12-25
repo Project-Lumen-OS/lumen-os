@@ -3,7 +3,7 @@ package org.lumen.x50.projector;
 
 import org.lumen.audio.VendorOutput;
 
-/** AUDIO 2 / 3 of one HAL thread call (Gmpf refuses every byte that is not a stock path). Host tested (HdmiAudioTest). */
+/** AUDIO 2 / 3 of one HAL thread call (Gmpf refuses every byte that is not a stock path). Host tested (X50InputTest). */
 final class HalOutput implements VendorOutput {
     private final HdmiHal g;
 
