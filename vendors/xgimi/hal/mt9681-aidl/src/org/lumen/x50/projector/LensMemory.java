@@ -13,7 +13,7 @@ import java.util.Map;
 
 /**
  * The stock lens memory list of the X50 Ultra and Ultra Max (newsettings DataRepository / DataViewModel), plain Java over
- * {@link LensMemoryHal} on the page's HAL thread (host-tested, test/GeometryTest). Save = 109 with the next id (the
+ * {@link LensMemoryHal} on the page's HAL thread (host-tested, LensMemoryTest). Save = 109 with the next id (the
  * largest id + 1, 1 for an empty list, stock getLensMemoryNewId) and a name the user typed (stock refuses an empty or a
  * taken name); rename = 108 rename_only; save here again = 108 update_all; delete = 110; OK on a position = 107: the
  * vendor moves zoom and lens shift back and puts back what it stored with them (keystone corners, light level, iris)

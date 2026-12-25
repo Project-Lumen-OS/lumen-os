@@ -5,7 +5,7 @@ import org.lumen.projector.game.GameState;
 
 /**
  * What the stock manual geometry windows of the X50 family send around their keys, plain Java over {@link GeometryHal}
- * (host-tested, test/GeometryTest), one instance per page on screen, its HAL thread only.
+ * (host-tested, GeometrySessionTest), one instance per page on screen, its HAL thread only.
  * <ul>
  * <li>{@link #gameFast}: the stock check before the auto keystone, the corners, the zoom page, the screen displacement
  * and the rotation (assets/platform/common.json mutex lists autoKeystone, manualKeystone, pictureZoom,

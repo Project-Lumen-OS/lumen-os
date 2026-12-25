@@ -6,7 +6,7 @@ package org.lumen.x50.projector;
  * (stock newsettings keystone/view/keystone/KeyStoneWind), the picture rotation (keystone/view/RotateWind) and the
  * stock game mode check every keystone, zoom, shift and rotation entry makes first (mutex/helper/DisplayHelper
  * isGameKeystoneMutex). One method per vendor call, Gmpf sends them; plain Java so GeometrySession and ScreenRotation
- * are host-tested (test/GeometryTest).
+ * are host-tested (GeometrySessionTest).
  */
 interface GeometryHal {
     /** DisplayManager 185 setKstPrepare type of the corner and rotation pages (MiddleWareApi.notifyKeystone(x, 0)). */

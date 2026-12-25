@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.x50.projector;
+
+import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.io.IOException;
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.lumen.projector.geometry.OwedCalls;
+
+/** What a page of the corners or of the rotation tells the vendor around its own calls, in the order of each stock page. */
+public final class GeometrySessionTest {
+    private static final String SCREEN_ON = "pushPullScreenState[1]", SCREEN_OFF = "pushPullScreenState[0]", PAUSE = "moveAkTriggerSet[false]", RESUME = "moveAkTriggerSet[true]",
+            ENTER = "kstPrepare[true, 0]", LEAVE = "kstPrepare[false, 0]";
+    private static final int RUNS = 0, IDLE = 1;
+
+    private final List<String> sent = new ArrayList<>();
+    private final Set<String> lost = new HashSet<>();
+    private boolean keystoneAfterAMove = true;
+    private int speed, picture = 9;
+    private int[] game = {IDLE, 0, 0};
+    private final GeometryHal vendor = (GeometryHal) Proxy.newProxyInstance(GeometryHal.class.getClassLoader(), new Class<?>[] {GeometryHal.class}, (proxy, m, args) -> {
+        switch (m.getName()) {
+            case "moveAk": return keystoneAfterAMove;
+            case "gameOption": return speed;
+            case "gameProp": return game;
+            case "pictureMode": return picture;
+            default:
+        }
+        String call = m.getName() + Arrays.toString(args);
+        sent.add(call);
+        if (lost.contains(call)) throw new IOException("lost");
+        return true;
+    });
+
+    @BeforeEach
+    void aNewProcess() { GeometryOwed.install(new OwedCalls(new OwedCalls.Memory(), (key, e) -> { })); }
+
+    private GeometrySession opened(GeometrySession.Kind kind) throws Exception {
+        GeometrySession s = new GeometrySession(vendor, kind);
+        s.open();
+        s.open();
+        s.key();
+        s.key();
+        assertThat(sent).containsExactly(SCREEN_ON, PAUSE, ENTER).inOrder();
+        sent.clear();
+        return s;
+    }
+
+    @Test
+    void eachPageClosesInTheOrderOfItsStock() throws Exception {
+        GeometrySession corners = opened(GeometrySession.Kind.KEYSTONE);
+        corners.close();
+        assertThat(sent).containsExactly(LEAVE, RESUME, SCREEN_OFF).inOrder();
+        corners.close();
+        assertThat(sent).hasSize(3);
+        sent.clear();
+        opened(GeometrySession.Kind.ROTATION).close();
+        assertThat(sent).containsExactly(SCREEN_OFF, RESUME, LEAVE).inOrder();
+    }
+
+    @Test
+    void whatWasNotOpenedIsNotClosed() throws Exception {
+        keystoneAfterAMove = false;
+        GeometrySession s = new GeometrySession(vendor, GeometrySession.Kind.KEYSTONE);
+        s.key();
+        s.close();
+        assertThat(sent).isEmpty();
+        s.open();
+        s.close();
+        assertWithMessage("no key, and the keystone after a move was off").that(sent).containsExactly(SCREEN_ON, SCREEN_OFF).inOrder();
+    }
+
+    /** Else the vendor would keep its light down, or its keystone off, because of another call. */
+    @Test
+    void aCallThatGotLostDoesNotKeepTheOthersBack() throws Exception {
+        for (GeometrySession.Kind kind : GeometrySession.Kind.values()) {
+            for (String one : new String[] {LEAVE, RESUME, SCREEN_OFF}) {
+                sent.clear();
+                GeometrySession s = opened(kind);
+                lost.add(one);
+                assertThrows(IOException.class, s::close, kind + " " + one);
+                assertWithMessage(kind + " " + one).that(sent).containsExactly(LEAVE, RESUME, SCREEN_OFF);
+                lost.clear();
+                aNewProcess();
+            }
+        }
+    }
+
+    /** At its top speed the vendor bypasses its picture engine, and a keystone would do nothing or break the picture. */
+    @Test
+    void theTopSpeedOfAGameHasNoKeystone() throws Exception {
+        for (int option = 0; option <= 4; option++) {
+            boolean top = option == 2 || option == 3;
+            speed = option;
+            for (int mode : new int[] {9, GeometryHal.PICTURE_GAME}) {
+                picture = mode;
+                for (int[] state : new int[][] {{RUNS, 0, option}, {IDLE, 0, option}, null}) {
+                    game = state;
+                    boolean plays = mode == GeometryHal.PICTURE_GAME || state != null && state[0] == RUNS;
+                    assertWithMessage(option + " " + mode + " " + Arrays.toString(state)).that(GeometrySession.gameFast(vendor)).isEqualTo(top && plays);
+                }
+            }
+        }
+    }
+}

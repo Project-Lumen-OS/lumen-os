@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
  * keystone corners; no autofocus. An iris, light level or corners the unit could not read are left as they are; a copy
  * without the zoom or the shift is not {@link #whole} and moves nothing, for a picture put back in part is worse than one
  * more autofocus. The family gives the lens through {@link Lens} (its HAL calls, the MT9681 adapter's LensMemory.lens);
- * plain Java, host-tested (test/GeometryTest, LensRecall).
+ * plain Java, host-tested (LensRestoreTest, LensMemoryTest).
  *
  * The vendor's own recall zooms in one smooth run, but it leaves the focus where it is, so the picture is sharp only
  * after its autofocus. The steps of the zoom page take the focus along, so the restore without autofocus uses them.
