@@ -39,7 +39,8 @@ import org.lumen.gradle.inputs.InputStore
  *   ./gradlew simulations       the long ones: whole installations and updates on made-up partitions
  *
  * A suite runs from the root of the tree with a temporary folder and an empty home of its own, so it cannot lean on a file
- * that only one developer has. What it needs and this computer lacks makes it a named SKIP and never a silent one.
+ * that only one developer has. What it needs and this computer lacks makes it a named SKIP and never a silent one. With
+ * -PsuitesComplete=true it is an error, so that a computer that has to run everything cannot lose a suite unseen.
  */
 data class Suite(val name: String, val kind: String, val needs: List<String>, val command: List<String>) {
     companion object {
@@ -66,7 +67,6 @@ object Needs {
     val KNOWN = mapOf(
         "headers" to "the framework header jar: ./gradlew fetchInputs -Pinputs=framework-headers, or -PlumenHeaders=FILE",
         "sdk" to "the Android SDK: ./gradlew sdk, or ANDROID_HOME",
-        "apps" to "the finished packages of the images: ./gradlew apps",
         "kernel" to "the built modules of the kernel hub (lumen-port-* of inputs.lock) in kernel/lumen_port/prebuilt of the vendor",
         "program" to "a program of this computer",
         "python" to "a module of Python 3",
@@ -77,12 +77,15 @@ object Needs {
         "file" to "a file that Git does not hold",
         "env" to "a variable with the place of files of a stock firmware, see the head of the test")
 
+    /** What no computer gets out of the repository and its public inputs, so nobody can be asked for it. */
+    private val PRIVATE = setOf("file", "env", "kernel")
+    fun isPrivate(need: String) = need.substringBefore(":") in PRIVATE
+
     fun missing(need: String, root: File, env: Map<String, String>): String? {
         val what = need.substringAfter(":", "")
         val there = when (need.substringBefore(":")) {
             "headers" -> env["HEADERS_JAR"]?.let { File(it).isFile } == true
             "sdk" -> env["ANDROID_HOME"]?.let { File(it, "build-tools").isDirectory && File(it, "platforms").isDirectory } == true
-            "apps" -> File(root, "image-plan/build/apps/packages/apps.tsv").isFile
             "kernel" -> File(root, "vendors").listFiles()?.any { v -> File(v, "kernel/lumen_port/prebuilt").listFiles()?.any { it.name.endsWith(".ko") } == true } == true
             "program" -> env.getValue("PATH").split(File.pathSeparator).any { File(it, what).canExecute() }
             "network" -> env[OFFLINE] == null
@@ -189,6 +192,7 @@ interface SuiteParameters : WorkParameters {
     val work: Property<File>
     val log: Property<File>
     val answer: Property<File>
+    val complete: Property<Boolean>
 }
 
 /** One row of the table. It may read any file of the tree, so no answer of it is kept. */
@@ -203,6 +207,9 @@ abstract class HostSuite : DefaultTask() {
 
     /** One line for the summary: `ok`, `SKIP` or `RED`, the seconds, and why. */
     @get:Internal abstract val answer: Property<File>
+
+    /** Whether a suite that does not run is an error. */
+    @get:Internal abstract val complete: Property<Boolean>
 
     @get:Inject abstract val workers: WorkerExecutor
 
@@ -219,6 +226,7 @@ abstract class HostSuite : DefaultTask() {
             work.set(task.work)
             log.set(task.log)
             answer.set(task.answer)
+            complete.set(task.complete)
         }
     }
 }
@@ -230,8 +238,8 @@ abstract class RunSuite : WorkAction<SuiteParameters> {
         dir.erase()
         val tmp = File(dir, "tmp").apply { mkdirs() }
         val vars = p.env.get() + mapOf("TMPDIR" to tmp.path, "HOME" to File(dir, "home").apply { mkdirs() }.path)
-        val lacks = p.needs.get().mapNotNull { Needs.missing(it, p.root.get(), vars) }
-        if (lacks.isNotEmpty()) return say("SKIP", 0, "needs " + lacks.joinToString("; "))
+        val lacks = p.needs.get().mapNotNull { need -> Needs.missing(need, p.root.get(), vars)?.let { need to it } }
+        if (lacks.isNotEmpty()) return skip(0, "needs " + lacks.joinToString("; ") { it.second }, lacks.any { Needs.isPrivate(it.first) })
         // The store names a file by its SHA-256, and d8 takes a library only under a name that ends in .jar.
         val headers = File(vars.getValue("HEADERS_JAR"))
         val named = if (headers.name.endsWith(".jar") || !headers.isFile) headers
@@ -241,7 +249,7 @@ abstract class RunSuite : WorkAction<SuiteParameters> {
         val gigabytes = SuiteRoom.need(p.needs.get())
         if (!room.take(gigabytes)) {
             dir.erase()
-            return say("SKIP", 0, "needs $gigabytes ${Needs.KNOWN.getValue("room")} and ${SuiteRoom.KEPT} more for the rest of the computer")
+            return skip(0, "needs $gigabytes ${Needs.KNOWN.getValue("room")} and ${SuiteRoom.KEPT} more for the rest of the computer")
         }
         var process: Process? = null
         // The folder goes in every case: green, red, a build that somebody stops, and a Gradle that ends in the middle.
@@ -268,7 +276,7 @@ abstract class RunSuite : WorkAction<SuiteParameters> {
         val last = lines.lastOrNull()?.take(160) ?: ""
         when (rc) {
             0 -> say("ok", seconds, last)
-            77 -> say("SKIP", seconds, last)
+            77 -> skip(seconds, last)
             else -> {
                 say("RED", seconds, "exit $rc, $last")
                 val told = lines.filter { it.startsWith("FAIL") || "ERROR" in it || "rror:" in it }.take(20).ifEmpty { lines.takeLast(20) }
@@ -287,6 +295,11 @@ abstract class RunSuite : WorkAction<SuiteParameters> {
             else -> listOf("sh")
         }
         return by + c
+    }
+
+    private fun skip(seconds: Long, why: String, excused: Boolean = false) {
+        say("SKIP", seconds, why)
+        if (parameters.complete.get() && !excused) throw GradleException("suite ${parameters.name.get()} did not run: $why")
     }
 
     private fun say(word: String, seconds: Long, why: String) {
@@ -380,6 +393,7 @@ object HostSuites {
             work.set(File(scratch, s.name))
             log.set(File(out, "suites/log/${s.name}.log"))
             answer.set(File(out, "suites/answer/${s.name}.tsv"))
+            complete.set(pr.gradleProperty("suitesComplete").map { it == "true" }.orElse(false))
             usesService(room)
             if (p.findProject(":kt") != null) dependsOn(":kt:installDist")
             dependsOn(AppsProgram.tasks(p))

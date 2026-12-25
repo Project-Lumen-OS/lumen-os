@@ -6,6 +6,8 @@ import java.nio.file.Files
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import org.gradle.api.GradleException
+import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -46,6 +48,32 @@ class HostSuitesTest {
         assertEquals(emptyList<String>(), File(tree, "image-plan").list().orEmpty().toList())
         File(dir, "work").erase()
         assertEquals("of others\n", File(dir, "checkout/apps/third_party/lib/x.c").readText())
+    }
+
+    @Test
+    fun `a computer that has to run everything loses no suite unseen`() {
+        dir.put("tree/a/test/run.sh", "#!/bin/sh\necho it lacks something\nexit 77\n")
+        dir.put("tree/tools/container/programs.tsv", "path\tpackage\tversion\tsha256\tuse\tpurpose\n")
+        val answer = File(dir, "answer.tsv")
+        fun run(complete: Boolean, vararg needs: String): String {
+            val given = ProjectBuilder.builder().withProjectDir(File(dir, "project").apply { mkdirs() }).build().objects.newInstance(SuiteParameters::class.java)
+            given.name.set("neutral")
+            given.root.set(File(dir, "tree"))
+            given.command.set(listOf("a/test/run.sh"))
+            given.needs.set(needs.toList())
+            given.env.set(mapOf("PATH" to System.getenv("PATH"), "HEADERS_JAR" to "/nowhere.jar"))
+            given.work.set(File(dir, "work"))
+            given.log.set(File(dir, "suite.log"))
+            given.answer.set(answer)
+            given.complete.set(complete)
+            object : RunSuite() { override fun getParameters() = given }.execute()
+            return answer.readText()
+        }
+        assertEquals("SKIP\t0\tit lacks something\n", run(false))
+        assertEquals("suite neutral did not run: it lacks something", refusal<GradleException> { run(true) })
+        assertTrue("did not run: needs nobody-has-this" in refusal<GradleException> { run(true, "program:nobody-has-this") })
+        // What nobody gives out is no fault of the computer.
+        assertTrue(run(true, "file:not/there").startsWith("SKIP\t0\tneeds not/there"))
     }
 
     @Test

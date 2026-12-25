@@ -6,8 +6,8 @@
 #       device      a walk through the screens of an emulator, started by hand with its serial number
 #       outdated    fails on the tree of today, and nobody had started it for long: to repair or to remove
 #       part        started by another suite or by a Gradle module, listed so that nobody takes it for forgotten
-# needs: - or a list with commas: headers, sdk, apps (the finished packages), kernel, fonts, network, program:NAME, python:MODULE, file:PATH, env:VARIABLE. What this computer lacks is
-# named, and the suite does not run. copy: the suite writes into the tree and gets a copy of it. room:GB is the most that a suite writes at a time, 1 if the row does not say it: it waits until so much of the disk is free.
+# needs: - or a list with commas: headers, sdk, kernel, fonts, network, program:NAME, python:MODULE, file:PATH, env:VARIABLE. What this computer lacks is
+# named, and the suite does not run (with -PsuitesComplete=true, as on GitHub, that is an error unless the need is file, env or kernel). copy: the suite writes into the tree and gets a copy of it. room:GB is the most that a suite writes at a time, 1 if the row does not say it: it waits until so much of the disk is free.
 # name	kind	needs	command from the root of the tree
 airplay	test	program:c++	apps/airplay/test/run.sh
 airplay-native	test	program:c++	apps/airplay/test/native/run.sh
@@ -31,12 +31,12 @@ devices-cec-defaults	test	-	tools/devices/test/cec_defaults_test.sh
 devices-check-forks	test	-	tools/devices/test/check_forks_test.sh
 devices-check-release-x50	test	-	tools/devices/test/check_release_x50_test.py
 devices-devices	test	-	tools/devices/test/devices_test.sh
-devices-dsu-apex-mutate	simulation	-	tools/devices/test/dsu_apex_mutate.py
-devices-dsu-google-mutate	simulation	-	tools/devices/test/dsu_google_mutate.py
-devices-dsu-ota-mutate	simulation	env:LF_COW_HEADS	tools/devices/test/dsu_ota_mutate.py
-devices-dsu-slotset-mutate	simulation	-	tools/devices/test/dsu_slotset_mutate.py
-devices-dsu-x50-mutate	simulation	-	tools/devices/test/dsu_x50_mutate.py
-devices-dsu-z9x-mutate	simulation	-	tools/devices/test/dsu_z9x_mutate.py
+devices-dsu-apex-mutate	mutants	-	tools/devices/test/dsu_apex_mutate.py
+devices-dsu-google-mutate	mutants	-	tools/devices/test/dsu_google_mutate.py
+devices-dsu-ota-mutate	mutants	env:LF_COW_HEADS	tools/devices/test/dsu_ota_mutate.py
+devices-dsu-slotset-mutate	mutants	-	tools/devices/test/dsu_slotset_mutate.py
+devices-dsu-x50-mutate	mutants	-	tools/devices/test/dsu_x50_mutate.py
+devices-dsu-z9x-mutate	mutants	-	tools/devices/test/dsu_z9x_mutate.py
 devices-family	test	-	tools/devices/test/family_test.py
 devices-first-start	test	-	tools/devices/test/first_start_test.sh
 devices-gen-device-keys	test	-	tools/devices/test/gen_device_keys_test.sh
@@ -145,7 +145,9 @@ modules-lumen-hal-mutate	mutants	-	vendors/xgimi/modules/lumen-hal/test/mutate.s
 modules-lumen-hdr-mt9681-guard	test	-	vendors/xgimi/modules/lumen-hdr-mt9681/test/guard_test.sh
 modules-lumen-hdr-mt9681-kernel-client	test	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_test.sh
 modules-lumen-hdr-mt9681-kernel-client-mutate	mutants	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_mutate.sh
-modules-lumen-hdr-mt9681-kernel-host	test	python:imageio_ffmpeg	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/host_test.py
+modules-lumen-hdr-mt9681-kernel-frames	test	program:cc,env:LH_CLIP,env:LH_INI,env:LH_PY	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/run_host.sh
+modules-lumen-hdr-mt9681-kernel-host	test	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/run_host.sh
+modules-lumen-hdr-mt9681-kernel-host-frames	part	-	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/host_test.py
 nogms-ota	test	-	release/ota/test/nogms_ota.py
 platform-image-core-watch	test	-	platform/image/test/core_watch_test.sh
 platform-image-core-watch-mutate	mutants	-	platform/image/test/core_watch_mutate.sh

@@ -10,7 +10,7 @@ A computer with Linux amd64, 8 GB of memory and 25 GB of free disk. One command 
 
 ## The programs
 
-Either install them on Ubuntu 26.04, `doctor` names the packages, or use the container. It has the same programs in exactly the versions that the published images were made with:
+Either install them on Ubuntu 26.04 with `bash tools/container/install.sh image inputs sdk check`, or use the container. It has the same programs in exactly the versions that the published images were made with:
 
 ```sh
 docker build -t lumen-build tools/container
