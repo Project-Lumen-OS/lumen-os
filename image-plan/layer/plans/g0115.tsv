@@ -98,7 +98,7 @@ file	-	etc/init/lumen_wbtable.rc	vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtab
 file	-	etc/lumen/lumen_wbtable.sh	vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.sh	-	0755	0	0	u:object_r:system_file:s0
 append	-	product/etc/selinux/product_sepolicy.cil	vendors/xgimi/hal/mt9681-aidl/image/lumen_vss_capture.cil	-	-	-	-	-
 file	-	etc/lumen/lumen_port_k192.ko	inputs/lumen-port-k192	-	0644	0	0	u:object_r:system_file:s0
-file	-	product/etc/default-permissions/x50-projector.xml	apps/LumenProjector/host/activity/image/x50-projector.xml	-	0644	0	0	u:object_r:system_file:s0
+file	-	product/etc/default-permissions/x50-projector.xml	vendors/xgimi/hal/mt9681-aidl/image/x50-projector.xml	-	0644	0	0	u:object_r:system_file:s0
 edit	props-edits	build.prop	vendors/xgimi/lines/rs30/image/rs30_prop.txt	-	-	-	-	-
 edit	props-edits	product/etc/build.prop	vendors/xgimi/lines/rs30/image/rs30_prop.txt	-	-	-	-	-
 edit	props-model	product/etc/build.prop	devices/g0115/image/g0115_model_prop.txt	-	-	-	-	-
