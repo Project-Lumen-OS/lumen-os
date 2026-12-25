@@ -38,8 +38,8 @@ devices-family	test	-	tools/devices/test/family_test.py
 devices-gen-device-keys	test	-	tools/devices/test/gen_device_keys_test.sh
 devices-gmpf-model-mutate	mutants	-	tools/devices/test/gmpf_model_mutate.sh
 devices-installer-catalog	test	-	tools/devices/test/installer_catalog_test.py
-devices-installer-hb	simulation	-	tools/devices/test/installer_hb.sh
-devices-installer-ps1-hb	simulation	program:pwsh	tools/devices/test/installer_ps1_hb.sh
+devices-installer-hb	simulation	file:installer/tools/erofs-utils/linux-x86_64	tools/devices/test/installer_hb.sh
+devices-installer-ps1-hb	simulation	program:pwsh,file:installer/tools/erofs-utils/linux-x86_64	tools/devices/test/installer_ps1_hb.sh
 devices-installer-x50	simulation	-	tools/devices/test/installer_x50.sh
 devices-installer-x50-blobs	simulation	-	tools/devices/test/installer_x50_blobs.sh
 devices-lumen-ota	simulation	-	tools/devices/test/lumen_ota_test.sh
