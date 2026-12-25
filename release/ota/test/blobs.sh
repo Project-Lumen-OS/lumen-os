@@ -3,8 +3,7 @@
 # Host tests of release/ota/image/lumen_blobs.sh, the one blobs reader of every model, with the Z9X's data (its settings
 # release/ota/image/blobs.conf: binds the user's own MediaTek / XGIMI files from lumen_blobs<slot> at post-fs-data), of
 # its refusal of odd settings and of the format of release/ota/image/blobs_allow.txt and blobs.conf. POSIX sh, no
-# projector (the other models' data: devices/g0111/test/x50_blobs_test.sh, tools/devices/test/blobs_trial_test.sh;
-# every model's installed path against the readers before the move: tools/devices/test/blobs_parity.py):
+# projector (the other models' data: devices/g0111/test/x50_blobs_test.sh, tools/devices/test/blobs_trial_test.sh):
 #   sh release/ota/test/blobs.sh          every case under sh, dash and ksh (the ones installed)
 #   sh release/ota/test/blobs.sh bad_     only the cases whose name starts with this
 # Every case gets a fake root (Z9X_ROOT): system/etc/lumen/blobs.conf is the Z9X's, blobs_allow.txt a TEST allow-list with the

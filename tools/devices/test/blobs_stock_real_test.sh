@@ -4,7 +4,7 @@
 # each model's real settings and allow-list: Z9X G0082 6.15.19 / 6.15.58 / 6.15.62, Z9X HB G0130 6.16.24 and G0148
 # 6.17.12, X50 Ultra G0111 1.2.64, RS30 Ultra Max G0155 1.1.42, TITAN Noir Pro H0062 1.2.99 and 1.2.54. Runs where
 # the dumps are. Nothing of a dump is ever copied out of that host or into the tree:
-#   sh tools/devices/test/blobs_stock_real_test.sh [DUMPS_DIR]      (default ~/devices; no dumps: skip, exit 0)
+#   sh tools/devices/test/blobs_stock_real_test.sh [DUMPS_DIR]      (default ~/devices; no dumps: skip, exit 77)
 # Every case gets a fake root (Z9X_ROOT) as a trial run on stock slot A sees it: dev/block/mapper/<partition>_a is a
 # pointer to the dump's partition folder, which this test's mount stub links read-only into the reader's mount point
 # (cp -al: the dump's own files, layout, symlinks and APEX files; a loop mount of an APEX payload is debugfs rdump);
@@ -19,7 +19,7 @@ G=$(cd "$HERE/../../.." && pwd)
 . "$G/tools/devices/descriptor.sh"   # a table of a model as a file
 D=${1:-$HOME/devices}
 READER=$G/release/ota/image/lumen_blobs.sh
-[ -d "$D/g0082_mt9952" ] || { echo "blobs_stock_real_test: skip (no stock dumps in $D)"; exit 0; }
+[ -d "$D/g0082_mt9952" ] || { echo "SKIP no stock dumps in $D"; exit 77; }
 PATH=$PATH:/usr/sbin:/sbin
 command -v debugfs >/dev/null 2>&1 && command -v unzip >/dev/null 2>&1 || { echo "need debugfs and unzip"; exit 1; }
 mkdir -p "$HOME/scratch" && W=$(mktemp -d "$HOME/scratch/blobs_real.XXXXXX") || exit 1   # next to the dumps: cp -al

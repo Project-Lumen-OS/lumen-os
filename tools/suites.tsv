@@ -12,9 +12,8 @@ airplay-native	test	program:c++	apps/airplay/test/native/run.sh
 apps-program	test	-	tools/apps/test/app_test.py
 brand-bootanim-check	test	-	tools/brand/test/bootanim_check_test.py
 brand-brand	test	python:PIL,python:numpy	tools/brand/test/brand_test.py
-blobs-parity	simulation	-	tools/devices/test/blobs_parity.py
 devices-blobs-reader-mutate	mutants	-	tools/devices/test/blobs_reader_mutate.py
-devices-blobs-stock-real	simulation	-	tools/devices/test/blobs_stock_real_test.sh
+devices-blobs-stock-real	hand	-	tools/devices/test/blobs_stock_real_test.sh
 devices-blobs-trial	simulation	-	tools/devices/test/blobs_trial_test.sh
 devices-airplay-source	test	-	tools/devices/test/airplay_source_test.py
 devices-check-release-x50	test	-	tools/devices/test/check_release_x50_test.py
