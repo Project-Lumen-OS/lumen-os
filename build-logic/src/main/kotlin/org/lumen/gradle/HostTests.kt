@@ -265,6 +265,7 @@ open class LumenExtension(private val project: Project) {
         val names = project.tasks.named("resourceNames", ResourceNames::class.java)
         names.configure { packages.add(pkg); folders.from(*res) }
         project.tasks.named("compileAndroidJava", JavaCompile::class.java).configure {
+            source(project.files(names).asFileTree)       // also for a class that looks a text up by its name
             options.sourcepath = (options.sourcepath ?: project.files()).plus(project.files(names))
         }
         project.extensions.getByType(SourceSetContainer::class.java).getByName("robolectricTest")

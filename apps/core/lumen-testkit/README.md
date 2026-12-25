@@ -8,7 +8,7 @@ such a harness ends the same as one JUnit test. A new test uses Truth.
 generated `R` classes with their names, `AppTexts` reads the real texts of a `res` folder for it, in the language of the test and
 with its aliases, `Legible` finds a text that is cut or a word that is broken in a window that is laid out, `NoVirtualDevices`
 lets a window open on Android 14, `AndroidCalls` writes down what an app asks of Android's power and sound, `AppProcess` lets an
-app that keeps its state in static fields end and start again in virtual time. A module gets them with
+app that keeps its state in static fields end and start again in virtual time, `FakeCore` is Lumen Core as a Store module reaches it. A module gets them with
 `lumen.resourceNames(...)` in its `test/build.gradle.kts`.
 
 Test code only: no recipe may name it (`module lumen-testkit` would put test code into an APK).
