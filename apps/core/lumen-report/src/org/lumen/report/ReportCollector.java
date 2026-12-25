@@ -175,8 +175,8 @@ final class ReportCollector {
             step(ReportView.STEP_SECTIONS);
             logcat("ota_log.txt", ReportConfig.CAP_OTA, ReportConfig.SHORT_EXEC_TIMEOUT_MS, false,
                     "-d", "-b", "main,system", "-v", "threadtime", "-v", "uid",
-                    "-s", "lumen_ota_v1:V", "LumenUpdater:V", "update_engine:V", "update_verifier:V");
-            textFile("ota_gate_log.txt", "/metadata/lumen_ota_v1/log.txt", ReportConfig.CAP_OTA);
+                    "-s", "lumen_ota:V", "lumen_escape:V", "LumenUpdater:V", "update_engine:V", "update_verifier:V");
+            textFile("ota_gate_log.txt", "/metadata/lumen_ota/log.txt", ReportConfig.CAP_OTA);
             miracastDiag();
             hdmi();
             settings();
