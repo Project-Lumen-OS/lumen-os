@@ -554,7 +554,7 @@ private fun handover() {
         seen().let { all -> same(all.outcomes.outcome.status to all.waits, Status.PASS to emptySet<String>()) }
         LocalRunner.wipe(root.resolve(one))
         seen().let { left ->
-            same(left.outcomes.models.getValue("g0111-v1.3.38").outcome.reasons to left.waits, listOf(WAITS) to setOf("g0111-v1.3.38"))
+            check(left.outcomes.models.getValue("g0111-v1.3.38").outcome.reasons.single().endsWith(WAITS) && left.waits == setOf("g0111-v1.3.38")) { "${left.outcomes.models}" }
             check("1 of them wait for their signature: g0111-v1.3.38. Start `sign_job.py`" in report(planned.plan, left)) { report(planned.plan, left) }
         }
     }

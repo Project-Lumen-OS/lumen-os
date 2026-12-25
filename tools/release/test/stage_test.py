@@ -60,11 +60,11 @@ class Stage(unittest.TestCase):
         self.assertFalse(os.path.exists(self.t + "/word/images"))
 
     def test_a_signature_that_is_missing_and_a_real_stop(self):
-        self.why = {"g0111": ("digests", wave.Unsigned("the signature: /home/me/handover/x"))}
+        self.why = {"g0111": ("digests", wave.Unsigned("the signature: /srv/neutral/handover/x"))}
         code, report, said = self.run_it("take")
         self.assertEqual((code, report), (3, ["* g0111 1.0.10-beta5: waits for the signature (digests)", "* g0109 1.0.10-beta2: done"]))
-        self.assertIn("/home/me/handover/x", said)     # in the log alone
-        for other in (wave.Stop("all is lost in /home/me"), wave.Wait("room on the disk"), OSError("x")):
+        self.assertIn("/srv/neutral/handover/x", said)     # in the log alone
+        for other in (wave.Stop("all is lost in /srv/neutral"), wave.Wait("room on the disk"), OSError("x")):
             self.why["g0109"] = ("kit", other)
             self.assertEqual(self.run_it("take")[:2], (1, ["* g0111 1.0.10-beta5: waits for the signature (digests)", "* g0109 1.0.10-beta2: stopped at kit, the reason is in the log"]))
         self.run_it("ota")
@@ -94,7 +94,7 @@ class Stage(unittest.TestCase):
                     raise answer
                 return answer
             return mock.patch.object(stage.catalogue, "run", run)
-        for answer, code, line in ((True, 0, "are out"), (False, 0, "are right already"), (signature.Waits("/home/me/x"), 3, "wait for their signature")):
+        for answer, code, line in ((True, 0, "are out"), (False, 0, "are right already"), (signature.Waits("/srv/neutral/x"), 3, "wait for their signature")):
             with lists(answer):
                 got = self.run_it("live-catalogue")
                 self.assertEqual((got[0], got[1]), (code, ["* the lists of Lumen OS Live " + line]))
