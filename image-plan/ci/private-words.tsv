@@ -1,9 +1,9 @@
 # What looks like a private word in this repository and is none (ci/src/org/lumen/ci/PrivateWords.kt reads it, part of ciContracts).
 # file from the root of the repository	kind	the text	why it may stand there
 apps/core/lumen-control/src/org/lumen/control/vcontrol/VcontrolServer.java	a private host	this.lan	a made-up name for a test, or the name that the server gives itself
-apps/core/lumen-control/test/org/lumen/control/vcontrol/VcontrolTest.java	a private address	100.64.0.1	a made-up address of the test
-apps/core/lumen-control/test/org/lumen/control/vcontrol/VcontrolTest.java	a private address	169.254.1.1	a made-up address of the test
-apps/core/lumen-control/test/org/lumen/control/vcontrol/VcontrolTest.java	a private host	stock.lan	a made-up name for a test, or the name that the server gives itself
+apps/core/lumen-control/test/java/org/lumen/control/vcontrol/LanTest.java	a private address	100.64.0.1	a made-up address of the test
+apps/core/lumen-control/test/java/org/lumen/control/vcontrol/LanTest.java	a private address	169.254.1.1	a made-up address of the test
+apps/core/lumen-control/test/java/org/lumen/control/vcontrol/VcontrolServerTest.java	a private host	stock.lan	a made-up name for a test, or the name that the server gives itself
 apps/core/lumen-menu/src/org/lumen/projector/panel/TextFields.java	a secret	PASSWORD = "hotspot_password"	the name of a field and no value
 apps/core/lumen-netapi/src/org/lumen/netapi/HttpServer.java	a private host	this.lan	a made-up name for a test, or the name that the server gives itself
 apps/core/lumen-netapi/test/kotlin/org/lumen/netapi/HttpServerTest.kt	a private host	s.lan	a made-up name for a test, or the name that the server gives itself
