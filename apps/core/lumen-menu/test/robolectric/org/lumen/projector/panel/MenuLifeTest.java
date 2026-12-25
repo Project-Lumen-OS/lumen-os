@@ -144,7 +144,7 @@ public final class MenuLifeTest {
     public void theRowsOfOthersHearThatTheMenuIsGone() {
         List<String> said = new ArrayList<>();
         MenuController m = menu();
-        MenuController.addExtension(MenuSpec.PICTURE, new MenuController.Extension() {
+        MenuController.addExtension(MenuSpec.PICTURE, null, new MenuController.Extension() {
             @Override public void addRows(Context c, Page page) { said.add("rows"); }
             @Override public void onMenuGone() { said.add("gone"); }
         }, m);

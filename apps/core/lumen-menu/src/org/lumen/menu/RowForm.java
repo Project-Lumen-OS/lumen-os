@@ -58,10 +58,4 @@ public enum RowForm {
         if (f.is(Trait.INLINE_RADIO)) return RADIOS;
         return f == FeatureId.PICTURE_MODE ? LIST : STEPS;
     }
-
-    /** It has the state on or off. */
-    public boolean isSwitch() { return this == SWITCH || this == MODES; }
-
-    /** Its value is one of a few options that LEFT and RIGHT step through. */
-    public boolean steps() { return this == STEPS || this == LIST; }
 }

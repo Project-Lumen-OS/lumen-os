@@ -98,14 +98,9 @@ public final class MenuController {
 
     private static final Map<String, List<Placed>> EXTENSIONS = new LinkedHashMap<>();
 
-    /** Registers rows for {@code section} (a MenuSpec section id) in every menu built from now on and in the shown one. */
-    public static void addExtension(String section, Extension x, MenuController built) {
-        addExtension(section, Collections.emptyList(), x, built);
-    }
-
     /**
-     * The same for rows that stand beside other rows (lumen-core ModuleMenu: a Store module's places, 2026-12-15):
-     * right after the first row of {@code beside} (menu row keys, {@link org.lumen.menu.Beside#matches}) this menu shows, on
+     * Registers rows for {@code section} (a MenuSpec section id) in every menu built from now on and in {@code built}
+     * (lumen-core ModuleMenu: a Store module's places): right after the first row of {@code beside} (menu row keys, {@link org.lumen.menu.Beside#matches}) this menu shows, on
      * that row's page (a page of the profile, a family's own professional page, a section); none shown: at the end of
      * {@code section}.
      */

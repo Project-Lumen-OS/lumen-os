@@ -58,7 +58,7 @@ public class MenuBuildActivity extends Activity {
         setContentView(v);
         Context app = getApplicationContext();
         MenuSpec spec = MenuSpec.of(MenuController.profile(app));
-        for (String sec : spec.sections.keySet()) MenuController.addExtension(sec, new ModuleRows("before " + sec), null);
+        for (String sec : spec.sections.keySet()) MenuController.addExtension(sec, null, new ModuleRows("before " + sec), null);
         try {
             ActivityPanelHost host = ActivityPanelHost.install(app,
                     (c, t) -> android.widget.Toast.makeText(c, t, android.widget.Toast.LENGTH_SHORT).show());
@@ -76,7 +76,7 @@ public class MenuBuildActivity extends Activity {
         });
         for (String sec : spec.sections.keySet()) {
             step("module added after the build " + sec,
-                    () -> MenuController.addExtension(sec, new ModuleRows("after " + sec), menu));
+                    () -> MenuController.addExtension(sec, null, new ModuleRows("after " + sec), menu));
         }
         List<Runnable> steps = new ArrayList<>();
         steps.add(() -> step("card", () -> menu.show(null)));
