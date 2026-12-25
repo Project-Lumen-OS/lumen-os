@@ -10,20 +10,22 @@
 #   - the commands sent to the projector are the same strings in both scripts and hold no double quote (PowerShell
 #     5.1 does not pass those to adb.exe intact);
 #   - Fb-Allowed (ps1) lets 'flash misc' through only while the erase request is written;
+#   - Load-Projector (ps1) reads the real lib/projector.conf, and a copy with a broken line, an unknown key, a key twice or
+#     one left out is refused;
 #   - the way back to stock (P6-Fw-Last, P6-Restore-Md5, P6-Restore-Url, P6-Fw-Back) and the AIC gate's reading of
 #     the vendor dongle.cfg (P6-Vendor-Aic) give what p6_fw_last, p6_restore_md5, p6_restore_url, p6_fw_back and
-#     p6_vendor_aic give, on devices.conf's own values.
+#     p6_vendor_aic give, on the values of lib/projector.conf.
 # The functions are taken out of the parsed scripts; the installers' main parts are not run.
 #   bash release/ota/test/installer_ps1_play6.sh
 # Needs PowerShell: pwsh on PATH, else docker with mcr.microsoft.com/powershell:lts-alpine-3.20. Without either it
-# says 'skip'. What it cannot test: Windows PowerShell 5.1 itself, adb.exe and fastboot.exe on Windows.
+# is skipped. What it cannot test: Windows PowerShell 5.1 itself, adb.exe and fastboot.exe on Windows.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 INST=$(cd "$HERE/../../../installer" && pwd)
 IMAGE=mcr.microsoft.com/powershell:lts-alpine-3.20
 if command -v pwsh >/dev/null 2>&1; then RUN=local
 elif command -v docker >/dev/null 2>&1 && docker image inspect "$IMAGE" >/dev/null 2>&1; then RUN=docker
-else echo "skip installer_ps1_play6 (no pwsh, no docker image $IMAGE)"; exit 0; fi
+else echo "skip installer_ps1_play6 (no pwsh, no docker image $IMAGE)"; exit 77; fi
 if [ "$RUN" = docker ]; then W=$(mktemp -d "$HOME/.lumen-ps1-p6.XXXXXX"); else W=$(mktemp -d "${TMPDIR:-/tmp}/lumen-ps1-p6.XXXXXX"); fi
 W=$(cd "$W" && pwd) || exit 1
 trap 'rm -rf "$W"' EXIT
@@ -46,12 +48,16 @@ printf '%s\n' "D/gmpf_main(  311): powerEvent:type{POWER_BATTERY_LEVEL},val{91}"
 printf '%s\n' "I/P6Battery( 900): P6Battery: read level=64 adapter=true source=3" > "$W/fx/pwr3"
 printf '%s\n' "D/gmpf_main(  311): IsAdapterPowered:0" "D/gmpf_main(  311): powerEvent:type{POWER_ADPATER},val{AdapterInsert}" > "$W/fx/pwr4"
 : > "$W/fx/pwr5"
-conf() { awk -v k="play6.$1" 'index($0, k "=") == 1 { print substr($0, length(k) + 2) }' "$INST/lib/devices.conf"; }
-# the way back to stock: VENDOR_OK, RESTORE_MD5 and RESTORE_URL of devices.conf, chip / serial prefix / firmware it ran
+conf() { sed -n "s/^$1=//p" "$INST/lib/projector.conf"; }
+# the way back to stock: VENDOR_OK, RESTORE_MD5 and RESTORE_URL of projector.conf, chip / serial prefix / firmware it ran
 conf VENDOR_OK > "$W/fx/vendor_ok"; conf RESTORE_MD5 > "$W/fx/restore_md5"; conf RESTORE_URL > "$W/fx/restore_url"
 FWA=$(awk '{ print $1 }' "$W/fx/vendor_ok"); FWZ=$(awk '{ print $NF }' "$W/fx/vendor_ok")
 printf '%s\n' "3|$FWA" "0|$FWZ" "|$FWA" "|$FWZ" "grep: /vendor/lib/firmware/dongle.cfg: No such file or directory|$FWZ" "0|$FWA" > "$W/fx/aic"
 printf '%s\n' "0e8d:7663 XHN $FWA" "0e8d:7663 XHN $FWZ" "0e8d:7663 XHN v0.0.0" "368b:8d90 XHN $FWA" "- XHF $FWA" "- XHN -" "0e8d:7663 - -" > "$W/fx/back"
+
+cp "$INST/lib/projector.conf" "$W/fx/conf_real"
+{ cat "$W/fx/conf_real"; echo "MODEL G0058"; } > "$W/fx/conf_line"; { cat "$W/fx/conf_real"; echo "FLASH_ALSO=vendor"; } > "$W/fx/conf_key"
+{ cat "$W/fx/conf_real"; echo "MODEL=G9999"; } > "$W/fx/conf_twice"; grep -v '^LOGICAL=' "$W/fx/conf_real" > "$W/fx/conf_less"
 
 # the shell installer's functions, taken out of the script (from 'name() {' to the first line '}')
 # (a one-line function: that line only)
@@ -91,10 +97,10 @@ $errs = $null; $tok = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile("$W/lumen-install.ps1", [ref]$tok, [ref]$errs)
 if ($errs.Count) { $errs | ForEach-Object { "PARSE $($_.Extent.StartLineNumber): $($_.Message)" }; exit 1 }
 "parse ok"
-$vars = @("P6BcbArgs", "P6BcbSha", "P6UsbCmd", "P6PwrCmd", "P6MntCmd", "P6AicCmd")
+$vars = @("PKeys", "P6BcbArgs", "P6BcbSha", "P6UsbCmd", "P6PwrCmd", "P6MntCmd", "P6AicCmd")
 $asg = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and $n.Left -is [System.Management.Automation.Language.VariableExpressionAst] -and $vars -contains $n.Left.VariablePath.UserPath }, $false)
 foreach ($a in $asg) { . ([scriptblock]::Create($a.Extent.Text)) }
-$want = @("P6-Chip-Name", "P6-Usb-Parse", "P6-Power-Parse", "P6-Bcb-Bytes", "Fb-Allowed", "P6-Fw-First", "P6-Fw-Last", "P6-Restore-Md5", "P6-Restore-Url", "P6-Fw-Back", "P6-Vendor-Aic")
+$want = @("P6-Chip-Name", "P6-Usb-Parse", "P6-Power-Parse", "P6-Bcb-Bytes", "Fb-Allowed", "P6-Fw-First", "P6-Fw-Last", "P6-Restore-Md5", "P6-Restore-Url", "P6-Fw-Back", "P6-Vendor-Aic", "Load-Projector")
 $defs = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $want -contains $n.Name }, $true)
 foreach ($d in $defs) { . ([scriptblock]::Create($d.Extent.Text)) }
 $script:StVendor = ""
@@ -126,11 +132,16 @@ foreach ($i in 1..5) {
 "cmd pwr $P6PwrCmd"
 "cmd mnt $P6MntCmd"
 "cmd aic $P6AicCmd"
-$script:Projector = "play6"; $script:Prof = @{ FLOW = "play6-wifi" }; $script:P6BcbOk = $false
+$script:P6BcbOk = $false
 "allow misc off $(Fb-Allowed flash misc)"
 $script:P6BcbOk = $true
 "allow misc on $(Fb-Allowed flash misc)"
 "allow userdata on $(Fb-Allowed format userdata) $(Fb-Allowed flash userdata) $(Fb-Allowed flash vendor)"
+function Die($m) { throw $m }
+foreach ($c in @("real", "line", "key", "twice", "less")) {
+  $ProjectorConf = "$W/fx/conf_$c"
+  try { Load-Projector; "conf $c $($script:Prof['MODEL']) $($script:ImgGlob)" } catch { "conf $c refused: $_" }
+}
 EOF
 if [ "$RUN" = local ]; then out=$(pwsh -NoProfile -File "$W/t.ps1" -W "$W" 2>&1)
 else out=$(docker run --rm -v "$W":/w "$IMAGE" pwsh -NoProfile -File /w/t.ps1 -W /w 2>&1 | grep -v "^WARNING: The requested image's platform" | sed "s|/w/|$W/|g"); fi
@@ -184,5 +195,7 @@ case "$MD5Z:$URLZ" in a14277a6c73676487a7de5ede36dc017:https://*/XGIMI_DRAGONHEA
   *) bad "the newest firmware $Z: md5 '$MD5Z' url '$URLZ'" ;; esac
 grep -qx "allow misc off False" "$W/ps.out" && grep -qx "allow misc on True" "$W/ps.out" && grep -qx "allow userdata on False False False" "$W/ps.out" \
   && ok "Fb-Allowed: misc only while the erase request is written" || bad "Fb-Allowed: $(grep '^allow' "$W/ps.out")"
+grep -qxF "conf real $(conf MODEL) lumen-os-$(conf IMAGE_TOKEN)-*-system.img" "$W/ps.out" && [ "$(grep -cE '^conf (line|key|twice) refused: internal: .*line [0-9]+ is not valid' "$W/ps.out")" = 3 ] \
+  && grep -q '^conf less refused: internal: .* has no LOGICAL' "$W/ps.out" && ok "lib/projector.conf read, and a broken one refused" || bad "projector.conf: $(grep '^conf' "$W/ps.out")"
 echo "installer ps1 play6: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

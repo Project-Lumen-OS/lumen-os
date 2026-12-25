@@ -1,6 +1,0 @@
-== exit 1
-== output
-12:00:00 STOP: unknown option --bogus
-== adb
-== fastboot
-== unexpected

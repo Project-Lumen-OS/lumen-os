@@ -3,7 +3,7 @@
 # Lumen OS installer, XGIMI Play 6, 'gapps --zip FILE' (lumen-install.sh / lumen-install.ps1): runs ON the
 # projector as root (adb root over Wi-Fi), pushed to /data/local/tmp/lumen-gapps/fill.sh together with
 # allow.txt (the installer's lib/play6/gapps_allow.txt), lumen-gapps.xml (lib/play6/lumen-gapps.xml) and, for
-# 'fill', the user's zip (gapps.zip). Play 6 fork of installer/lib/gapps_fill.sh (the Z9X one is unchanged).
+# 'fill', the user's zip (gapps.zip).
 # The logical partition lumen_gapps (in super, no slot suffix, created by the installer in fastboot mode) is
 # shown inside /system at every start by the image's /system/etc/xgimi/lumen_gapps.sh, which takes only files
 # in its listed folders plus the file gmsversion. This script writes exactly that layout, the same files as

@@ -10,7 +10,7 @@
 # Made and checked by tools/play6/gapps_allow.py (format and rules in its doc): the lean set of the Play 6
 # (GmsCore, Google Services Framework, Play Store, TV sign-in, TV account picker, Android TV Remote Service,
 # GoogleExtShared and their XML files), the same files as the maintainer's tested partition. Play 6 only: the
-# Z9X has its own list (installer/lib/gapps_allow.txt). Never remove a published zip= block: a projector
+# Z9X has its own list (release/ota/image/gapps_allow.txt). Never remove a published zip= block: a projector
 # keeps its partition across Lumen OS updates.
 #
 # zip=<sha256> <file name> size=<bytes> part=<partition bytes> gmsversion=<value> sysconfig=<sha256> url=<official download URL>

@@ -10,7 +10,6 @@
   devices.py [--root DIR] names                     model code and the name users see, tab-separated, one line per
                                                     model code of every supported device
   devices.py [--root DIR] validate                  every device.conf: format, keys, enums, uniqueness, paths
-  devices.py [--root DIR] check-installer [CONF]    installer/lib/devices.conf agrees with the registry
   devices.py [--root DIR] check-wire                the OTA device ids written in the tools (or in the device's
                                                     ota.conf) agree with the registry
 
@@ -50,8 +49,9 @@ platform and hardware):
   hal_transport     the vendor gmpf HAL: hidl, aidl
   image_fs          system image file system: erofs, ext4
   slots             single, ab, ab-virtual
-  install_flow      z9x-usb, play6-wifi (the two built-in flows of the installer), ab-fastbootd, or live (Lumen OS Live
-                    only: a test image started from /data, no install path; no installer profile)
+  install_flow      play6-wifi: the installer for a computer (installer/). live: Lumen OS Live only, a test image started
+                    from /data, no install path, no installer profile. z9x-usb, ab-fastbootd: installed for good out of
+                    a trial of Lumen OS Live. The two words are older than that way and mean the same now
   ota_engine        update_engine, recovery-block, none
   ota_wire_id       device id in OTA metadata and manifests, never changed once shipped (none without OTA);
                     with OTA it equals installer_id
@@ -60,7 +60,7 @@ platform and hardware):
   certs             optional: the folder of the public certificates of those keys (platform, ota, apex/), when it
                     is not devices/<codename>/certs (tools/devices/gen_device_keys.sh)
   channel           update channels, or the release tag prefix (list; none)
-  installer_id      the id in installer/lib/devices.conf ([a-z0-9]+, fixed by shipped downloads)
+  installer_id      its name in downloads and updates ([a-z0-9]+, fixed by shipped downloads)
   fastboot_product  fastbootd 'getvar product'
   forks             the table of deliberate copies of another device's files (tools/devices/check_forks.py), or none
   hal_calls         each app of the image that talks to the vendor HAL with the list of its calls, APP:LIST (list), or none. The rules of
@@ -126,19 +126,8 @@ ENUMS = {
 }
 PATHS = ("certs", "forks", "hal_codes", "hal_banned")
 PATH_LISTS = ("hal_codes_also", "hal_codes_iface", "hal_calls", "hal_unbanned")   # the last two as APP:PATH
-BUILT_IN_FLOWS = ("z9x-usb", "play6-wifi")
-# the installer profile keys that may say TODO (installer/lib/devices.conf header, the installers' TODO_KEYS)
-INSTALLER_TODO_KEYS = ("VENDOR_OK", "LOGICAL", "KEEP", "SYSTEM_MAX", "BLOBS_ALLOW", "BLOBS_SIZE", "RESTORE_BIN")
-
-
-def is_todo(v):
-    """A value that is not known yet: it starts with TODO (TODO, or TODO:<what decides it>)."""
-    return isinstance(v, str) and v.startswith("TODO")
-
-
 KEY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 VALUE_RE = re.compile(r"^[A-Za-z0-9 ._:/~,-]*$")
-INSTALLER_LINE = re.compile(r"^([a-z0-9]+)\.([A-Z0-9_]+)=(.*)$")
 # where the tools and the model's data write an OTA device id by hand, per ota_engine, for a device without ota_conf:
 # (file with {codename}, text with {id}). check-wire reads them, never edits them (release/ota is a Z9X gate input); the
 # updater's target spec names the id the updater checks (apps/updater/README.md)
@@ -481,122 +470,6 @@ def validate(root):
     return errs, notes
 
 
-def installer_profiles(conf):
-    """installer/lib/devices.conf -> {id: {KEY: value}} (the installer parses it strictly; this reads it only)."""
-    out = {}
-    with open(conf, encoding="utf-8") as f:
-        for n, line in enumerate(f, 1):
-            line = line.rstrip("\n")
-            if not line.strip() or line.startswith("#"):
-                continue
-            m = INSTALLER_LINE.match(line)
-            if not m:
-                raise RegistryError("%s:%d: not id.KEY=value" % (conf, n))
-            out.setdefault(m.group(1), {})[m.group(2)] = m.group(3)
-    return out
-
-
-def check_installer(root, conf):
-    """-> (errors, notes): every installer id is a registry device and says the same about it.
-
-    A profile with FAMILY (a projector on another one's XGIMI product image: the registry entry's family is that
-    device's family) names no FB_PRODUCT of its own; the family's profile gives it, and must equal the entry's
-    fastboot_product. Across profiles the identity must stay apart: (MODEL, BOARD), IMAGE_TOKEN, the LUMEN_PROP value
-    and the CERT file (its certificate bytes) are each one projector's; a CERT next to which the registry keeps the
-    device's own certificates (devices/<codename>/certs/ota.x509.pem) is that certificate byte for byte.
-
-    A profile that is not finished says TODO only for INSTALLER_TODO_KEYS and only with FLOW=ab-fastbootd; a registry
-    entry that still says TODO for any key keeps its profile unfinished. ABI, when given, is the entry's abi."""
-    errs, notes = [], []
-    reg = load(root)
-    prof = installer_profiles(conf)
-    by_iid = {d["installer_id"]: d for d in reg.values()}
-    inst = os.path.dirname(os.path.dirname(os.path.abspath(conf)))   # installer/ (conf is installer/lib/devices.conf)
-    for iid, p in sorted(prof.items()):
-        d = by_iid.get(iid)
-        if d is None:
-            errs.append("installer id %s: no registry device has installer_id=%s" % (iid, iid))
-            continue
-        todo = sorted(k for k, v in p.items() if is_todo(v))
-        for k in todo:
-            if k not in INSTALLER_TODO_KEYS or p.get("FLOW") != "ab-fastbootd":
-                errs.append("installer id %s: %s=TODO (TODO only with FLOW=ab-fastbootd, for %s)"
-                            % (iid, k, " ".join(INSTALLER_TODO_KEYS)))
-        rtodo = sorted(k for k, v in d.items() if is_todo(v[0] if isinstance(v, list) and v else v))
-        if rtodo and not todo:
-            errs.append("installer id %s: finished (no TODO), but registry %s still says TODO for %s"
-                        % (iid, d["codename"], " ".join(rtodo)))
-        if todo:
-            notes.append("installer id %s: NOT FINISHED, TODO for %s (registry %s: %s), the installer writes nothing to it"
-                         % (iid, " ".join(todo), d["codename"], " ".join(rtodo) or "no TODO"))
-        if "ABI" in p and p["ABI"] != d["abi"]:
-            errs.append("installer id %s: ABI=%r, registry %s says abi %r" % (iid, p["ABI"], d["codename"], d["abi"]))
-        fb = p.get("FB_PRODUCT")
-        if "FAMILY" in p:
-            fam, fp = p["FAMILY"], prof.get(p["FAMILY"], {})
-            fd = by_iid.get(fam)
-            if "FB_PRODUCT" in p:
-                errs.append("installer id %s: FAMILY and FB_PRODUCT (FAMILY gives the fastbootd product)" % iid)
-            elif fam == iid or not fp or "FAMILY" in fp or not fp.get("FB_PRODUCT") or fp.get("MODEL") == p.get("MODEL"):
-                errs.append("installer id %s: FAMILY=%s is not another profile with its own FB_PRODUCT and model" % (iid, fam))
-            elif fd is None or family(d) != family(fd):
-                errs.append("installer id %s: FAMILY=%s, but the registry family of %s is %s" % (iid, fam, d["codename"], family(d)))
-            else:
-                fb = fp["FB_PRODUCT"]
-                notes.append("installer id %s: fastbootd product %s of its family %s (%s)" % (iid, fb, fam, fd["codename"]))
-        want = {"NAME": d["name"], "MODEL": d["models"][0], "BOARD": d["hardware"],
-                "VENDOR_OK": " ".join(d["vendor_firmware"])}
-        if "IMAGE_FS" in p:
-            want["IMAGE_FS"] = d["image_fs"]
-        if "FLOW" in p:
-            want["FLOW"] = d["install_flow"]
-        elif d["install_flow"] not in BUILT_IN_FLOWS:
-            errs.append("installer id %s: no FLOW line, but %s is not a built-in flow" % (iid, d["install_flow"]))
-        for k, v in want.items():
-            if p.get(k) != v and not is_todo(p.get(k)):
-                errs.append("installer id %s: %s=%r, registry %s says %r" % (iid, k, p.get(k), d["codename"], v))
-        # a model x firmware table (MODELS_OK): its models are the registry's models, its firmware the registry's
-        if "MODELS_OK" in p:
-            tm, tf = [], set()
-            for e in p["MODELS_OK"].split():
-                m, _, fl = e.partition(":")
-                tm.append(m)
-                tf.update(x for x in fl.split(",") if x)
-            if tm != d["models"]:
-                errs.append("installer id %s: MODELS_OK models %s, registry %s models %s" % (iid, tm, d["codename"], d["models"]))
-            if tf != set(d["vendor_firmware"]):
-                errs.append("installer id %s: MODELS_OK firmware %s, registry %s vendor_firmware %s"
-                            % (iid, sorted(tf), d["codename"], d["vendor_firmware"]))
-        if fb != d["fastboot_product"]:
-            errs.append("installer id %s: FB_PRODUCT=%r, registry %s says %r" % (iid, fb, d["codename"], d["fastboot_product"]))
-        ns = d["prop_namespace"] + "."
-        for k in ("VERSION_PROP", "LUMEN_PROP"):
-            if k in p and not p[k].split()[0].startswith(ns):
-                errs.append("installer id %s: %s %s is not in %s" % (iid, k, p[k].split()[0], d["prop_namespace"]))
-        own = os.path.join(root, "devices", d["codename"], "certs", "ota.x509.pem")
-        if p.get("CERT") and os.path.isfile(own):
-            cf = os.path.join(inst, p["CERT"])
-            if not os.path.isfile(cf) or open(cf, "rb").read() != open(own, "rb").read():
-                errs.append("installer id %s: CERT %s is not devices/%s/certs/ota.x509.pem" % (iid, p["CERT"], d["codename"]))
-        notes.append("installer id %s = %s: agrees" % (iid, d["codename"]))
-    seen = {}
-    for iid, p in sorted(prof.items()):
-        cf = os.path.join(inst, p["CERT"]) if p.get("CERT") else ""
-        keys = [("MODEL+BOARD", "%s %s" % (p.get("MODEL"), p.get("BOARD"))), ("IMAGE_TOKEN", p.get("IMAGE_TOKEN")),
-                ("LUMEN_PROP value", (p.get("LUMEN_PROP") or "").partition(" ")[2] or None),
-                ("CERT", open(cf, "rb").read() if os.path.isfile(cf) else None)]
-        for what, v in keys:
-            if not v:
-                continue
-            other = seen.setdefault((what, v), iid)
-            if other != iid:
-                errs.append("installer ids %s and %s share their %s: one projector's identity each" % (other, iid, what))
-    for d in reg.values():
-        if d["installer_id"] not in prof:
-            notes.append("%s: no installer lines (installer id %s)" % (d["codename"], d["installer_id"]))
-    return errs, notes
-
-
 def wire_conf(root, d):
     """-> (the name of the device's OTA data, its wire_id) for a device with ota_conf=yes; None without them."""
     rel = WIRE_CONF.format(codename=d["codename"])
@@ -673,9 +546,6 @@ def main(argv):
             if not _paths(root):
                 return _report(cmd, ["no devices/*/device.conf under %s" % root], [])
             return _report(cmd, *validate(root))
-        if cmd == "check-installer" and len(argv) <= 2:
-            conf = argv[1] if len(argv) == 2 else os.path.join(root, "installer/lib/devices.conf")
-            return _report(cmd, *check_installer(root, conf))
         if cmd == "check-wire" and len(argv) == 1:
             return _report(cmd, *check_wire(root))
     except (RegistryError, layered.LayerError) as e:

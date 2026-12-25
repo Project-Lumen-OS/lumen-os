@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""One language of the installers' message catalog (installer/lib/messages.tsv) out and back in.
+"""One language of the texts of the installer for a computer (installer/lib/messages.tsv) out and back in.
 
     python3 tools/devices/installer_msgs_lang.py export LANG [--all] > LANG.tsv    rows to translate: id, English, LANG text
     python3 tools/devices/installer_msgs_lang.py import LANG LANG.tsv               writes the LANG column of those ids
@@ -20,10 +20,8 @@ from pathlib import Path
 G = Path(__file__).resolve().parents[2]
 CAT = G / "installer" / "lib" / "messages.tsv"
 OPTS = [("bash lumen-install.sh", "lumen-install.cmd"), ("--platform-tools", "-PlatformTools"),
-        ("--erofs-utils", "-ErofsUtils"), ("--blobs=embedded", "-Blobs embedded"),
-        ("--blobs=partition", "-Blobs partition"), ("--wipe=factory-reset", "-Wipe factory-reset"),
         ("--unsigned-image", "-UnsignedImage"), ("--gapps-zip", "-GappsZip"), ("--keep-data", "-KeepData"),
-        ("--no-blobs", "-NoBlobs"), ("--device", "-Device"), ("--serial", "-Serial"), ("--image", "-Image"),
+        ("--device", "-Device"), ("--serial", "-Serial"), ("--image", "-Image"),
         ("--remove", "-Remove"), ("--lang", "-Lang"), ("--zip", "-Zip"), ("--ip", "-Ip")]
 
 

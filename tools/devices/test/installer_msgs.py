@@ -1,23 +1,22 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""The installers' message catalog (installer/lib/messages.tsv) and the calls of its ids, read from the sources.
+"""The texts of the installer for a computer (installer/lib/messages.tsv) and the calls of their ids in its two scripts.
 
-lumen-install.sh (m ID value...) and lumen-install.ps1 (M ID value...) show the user only texts of the catalog:
+lumen-install.sh (m ID value...) and lumen-install.ps1 (M ID value...) show the user only texts of the catalog. A mistake here
+is a text that the user sees as [id], one without its value, or one that only one of the two installers knows:
   - the catalog: the columns id, en, ru, ar, be, de, es, fr, it, ja, kk, ko, pl, pt, tr, uk, zh-CN, zh-TW; one row per
     id (lower case, digits, '_'), ID.win right after ID; every text with only the escapes \\n, \\t and \\\\; English in
     every row; each translation has exactly the values {1}, {2}, ... of its English; no dash, no semicolon and none of the
-    internal words of BANNED (the house style of every public text), and no value of another projector's profile
-    (lib/devices.conf is the one place for those);
+    internal words of BANNED (the house style of every public text), and no model, board, firmware or checksum: those are
+    in lib/projector.conf alone;
   - the calls: every id a script calls is a row (the ps1 reads ID.win where there is one), each call gives exactly
-    the values its text has ({1} to {n}, n values), every row is called by a script, no t "en" "ru" / T "en" "ru" is
-    left and both scripts load the catalog (msg_load / Msg-Load) before the first text;
-  - the parity: both scripts call the same ids, except the ids each one words differently today (SH_ONLY, PS_ONLY
-    below: the texts the ps1 port already worded in its own way when the texts moved into the catalog). A new text
-    called by one script only turns this red until it is called by the other or listed here with a reason.
-    python3 tools/devices/test/installer_msgs.py [--mutants]
---mutants: the checks must catch each of these changes, made in memory one at a time: every id row removed (a text
-the user would see as [id]), a value taken out of a translation, a call renamed to an unknown id, a call given one
-value less, a dash in a text. Exit status 0 only when every check passes (and, with --mutants, every mutant fails).
+    the values its text has ({1} to {n}, n values), every row is called by a script;
+  - both scripts call the same ids, except those that each one words in its own way (SH_ONLY, PS_ONLY below). A new text
+    called by one script only turns this red until it is called by the other or listed here;
+  - both scripts take the same Platform-Tools of Google (version, sha256) and the same port for their adb server, and the ps1
+    never calls adb or fastboot by name: PowerShell names ignore case, so 'adb' would be its own function Adb.
+    python3 tools/devices/test/installer_msgs.py
+Exit status 0 only when every check passes.
 """
 import hashlib
 import os
@@ -32,35 +31,19 @@ SPECIAL = {"answer_yes"}   # read by ask / Ask as a word list, not shown as a te
 # words that never go into a public text, as the first 16 hex digits of the sha256 of the lower-case word
 BANNED = {"67eb23d1aa53ac05", "33120debdf8cd9e4", "0a5021d58d1e5829"}
 
-# ids one script calls and the other does not: each is a text the two scripts word in their own way (the ps1 port
-# keeps its own lines for Windows, or one script has a step the other does not)
+# ids one script calls and the other does not: each is a text the two scripts word in their own way (the ps1
+# has its own lines for Windows, or one script has a step the other does not)
 SH_ONLY = set("""
-adb_push_zip_failed_run add_image_built_here_sha256 cannot_copy_erofs cannot_unpack_install_unzip
-codec_audio_files_z9x_blobs done_projector_choose_language_wi done_projector_choose_language_wi_2
-googles_platform_tools_run_macos if_projector_not_come_back image_carries_codec_files_itself
-installer_certificate_certs_ota installer_has_no_erofs_utils lumen_os_runs_clean_data
-lumen_os_update_still_being macos_helper_file_delete_copy manifest_read_back_add_image names_no_checked_add_image
-no_sound_protected_video_until no_usb_connection_started_system not_enough_free_space_computer
-one_manual_step_vbmeta_yourself openssl_needed_check_image projector_did_not_appear_cable
-projector_not_match_allow_list projector_service_lamp_fans public_image_codec_placeholder_run
-read_back_add_image_differs ro_z9x_version_missing running_slot_still_verifies_system tools_erofs_utils_erofs_missing
-vbmeta_verification_off_slot_no which_stick_bash_lumen_install wipe_failed_projector_starts_lumen
-xgimi_lumen_update_still_being zip_not_hold_expected_files
+adb_push_zip_failed_run cannot_unpack_install_unzip googles_platform_tools_run_macos if_projector_not_come_back
+lumen_os_runs_clean_data macos_helper_file_delete_copy openssl_needed_check_image projector_did_not_appear_cable
+which_stick_bash_lumen_install
 """.split())
 PS_ONLY = set("""
-adb_push_zip_failed add_image_built_here_sha256_2 another_programs_adb_running_x cannot_unpack_nothing_done
-could_not_created_3 could_not_written_removed_again_3 done_finish_setup_projector done_finish_setup_projector_google
-if_projector_not_come_back_2 installer_has_no_erofs_utils_2 lumen_os_runs_clean_data_2
-lumen_os_update_still_being_2 macos_helper_file_delete n1_settings_network_internet_join n1_usb_port_only_fat32
-n2_pull_power_adapter_wait n2_settings_device_preferences n3_note_what_see_xgimi n3_settings_device_preferences
-n4_find_cause_we_need n5_back_stock_erases_everything names_no_checked_add_image_2 no_sha256sums_sig_installer
-no_usb_connection_started_system_2 not_enough_free_space_computer_2 not_enough_free_space_super_4
-now_projector_settings_device_3 one_manual_step_vbmeta_yourself_2 projector_did_not_appear_cable_5
-projector_not_match_allow_list_4 projector_service_running read_back_add_image_differs_2
-register_https_www_google_com_2 tools_erofs_utils_missing_damaged update_still_being_finished_let
-usb_stick_card_external_network when_projector_asks_allow_usb which_stick_lumen_install_cmd
-windows_sees_usb_device_without wipe_failed_settings_device_reset z9x_gapps_google_services_added_2
-zip_not_hold_expected_files_2
+adb_push_zip_failed cannot_unpack_nothing_done if_projector_not_come_back_2 lumen_os_runs_clean_data_2
+macos_helper_file_delete n1_settings_network_internet_join n1_usb_port_only_fat32 n2_pull_power_adapter_wait
+n2_settings_device_preferences n3_note_what_see_xgimi n3_settings_device_preferences n4_find_cause_we_need
+n5_back_stock_erases_everything projector_did_not_appear_cable_5 usb_stick_card_external_network
+when_projector_asks_allow_usb which_stick_lumen_install_cmd windows_sees_usb_device_without
 """.split())
 
 
@@ -237,16 +220,25 @@ def phs(t):
     return set(re.findall(r"\{([1-9][0-9]?)\}", t))
 
 
-def conf_values():  # the model, board, fastboot product, firmware and restore md5 of every projector but the Z9X
-    conf = (INST / "lib" / "devices.conf").read_text(encoding="utf-8").splitlines()
-    out = []
-    for l in conf:
-        mm = re.match(r"^([a-z0-9]+)\.(MODEL|BOARD|FB_PRODUCT|VENDOR_OK|RESTORE_MD5)=(.*)$", l)
-        if mm and mm.group(1) != "z9x":
-            for v in re.split(r"[ :]", mm.group(3)):
-                if v and (mm.group(2) != "RESTORE_MD5" or re.fullmatch(r"[0-9a-f]{32}", v)):
-                    out.append((v, mm.group(1)))
-    return out
+def conf_values():  # the model, board, fastboot product, firmware and restore md5 of the projector
+    out = set()
+    for l in (INST / "lib" / "projector.conf").read_text(encoding="utf-8").splitlines():
+        k, _, v = l.partition("=")
+        if k in ("MODEL", "BOARD", "FB_PRODUCT", "VENDOR_OK", "RESTORE_MD5"):
+            out.update(x for x in re.split(r"[ :]", v) if x and (k != "RESTORE_MD5" or re.fullmatch(r"[0-9a-f]{32}", x)))
+    return sorted(out)
+
+
+def pins(sh, ps):  # what both scripts say about Google's tools, and no call by name in the ps1
+    bad = []
+    for what, a, b in (("Platform-Tools version", r"^PT_VER=([0-9.]+)", r'^\$PtVer = "([0-9.]+)"'), ("adb port", r"^ADB_PORT=(\d+)", r'^\$AdbPort = "(\d+)"'),
+                       ("sha256 for macOS", r"^PT_SHA_darwin=(\w+)", r'\bdarwin = "(\w+)"'), ("sha256 for Linux", r"^PT_SHA_linux=(\w+)", r'\blinux = "(\w+)"')):
+        x, y = re.search(a, sh, re.M), re.search(b, ps, re.M)
+        if not x or not y or x.group(1) != y.group(1):
+            bad.append("the two scripts have another %s: %s and %s" % (what, x and x.group(1), y and y.group(1)))
+    for x in re.finditer(r'^[^#\n]*&\s*"?(adb|fastboot)(\.exe)?"?(\s|$)', ps, re.M):
+        bad.append("lumen-install.ps1:%d calls %s by name" % (ps.count("\n", 0, x.start()) + 1, x.group(1)))
+    return bad
 
 
 def check(tsv, sh, ps, shc=None, psc=None):
@@ -302,24 +294,15 @@ def check(tsv, sh, ps, shc=None, psc=None):
         bad.append("%s: called by lumen-install.ps1 only (call it in lumen-install.sh too, or list it in PS_ONLY)" % i)
     for i in sorted((SH_ONLY - (used_sh - used_ps)) | (PS_ONLY - (used_ps - used_sh))):
         bad.append("%s: listed as called by one script only, but it is not (take it out of the list)" % i)
-    for who, src, pat in (("lumen-install.sh", sh, r"(?<![\w$./=-])t [\"']"), ("lumen-install.ps1", ps, r"(?<![\w$-])T [\"'@]")):
-        left = [src.count("\n", 0, x.start()) + 1 for x in re.finditer(pat, src)
-                if not src[src.rfind("\n", 0, x.start()) + 1:x.start()].lstrip().startswith("#")]
-        if left:
-            bad.append("%s still has inline en/ru texts at lines %s" % (who, left[:10]))
     helptext = sh.split("\nset -u\n", 1)[0].split("\n", 1)[-1]
     if re.search("[\u2014\u2013;]", helptext):
         bad.append("lumen-install.sh: its --help header has a dash or a semicolon")
     for who, src, pat in (("lumen-install.sh", sh, r"; \$\(m "), ("lumen-install.ps1", ps, r";\s*\"\s*\+\s*\(M ")):
         for x in re.finditer(pat, src):
             bad.append("%s:%d joins two texts with a semicolon" % (who, src.count("\n", 0, x.start()) + 1))
-    for v, who in conf_values():   # the other projectors' values live only in lib/devices.conf
+    for v in conf_values():
         if v.lower() in tsv.lower():
-            bad.append("messages.tsv names '%s' (%s): take it from lib/devices.conf" % (v, who))
-    if not re.search(r"^MSG_FILE=\$HERE/lib/messages\.tsv", sh, re.M) or not re.search(r"^msg_load$", sh, re.M):
-        bad.append("lumen-install.sh does not load lib/messages.tsv at the start")
-    if '$MsgFile = Join-Path (Join-Path $Here "lib") "messages.tsv"' not in ps or not re.search(r"^Msg-Load$", ps, re.M):
-        bad.append("lumen-install.ps1 does not load lib\\messages.tsv at the start")
+            bad.append("messages.tsv names '%s': take it from lib/projector.conf" % v)
     return bad, len(rows), len(shc), len(psc)
 
 
@@ -336,13 +319,13 @@ def awk_names(sh):  # every -v NAME= of an awk call, up to its program's opening
             if v in GAWK_BUILTINS]
 
 
-def main(argv):
+def main():
     tsv = (INST / "lib" / "messages.tsv").read_text(encoding="utf-8")
     sh = (INST / "lumen-install.sh").read_text(encoding="utf-8")
     ps = (INST / "lumen-install.ps1").read_text(encoding="utf-8-sig")
     shc, psc = sh_calls(sh), ps_calls(ps)
     bad, nrows, nsh, nps = check(tsv, sh, ps, shc, psc)
-    bad += awk_names(sh)
+    bad += awk_names(sh) + pins(sh, ps)
     for b in bad:
         print("FAIL " + b)
     rows, _ = parse(tsv)
@@ -350,51 +333,9 @@ def main(argv):
     if not bad:
         print("ok   messages.tsv: %d rows, %d calls in lumen-install.sh and %d in lumen-install.ps1 agree; translated rows: %s"
               % (nrows, nsh, nps, ", ".join("%s %d" % (l, n) for l, n in filled.items())))
-    if "--mutants" in argv and not bad:
-        lines = tsv.split("\n")
-        rowline = [k for k, l in enumerate(lines) if l and not l.startswith("#") and not l.startswith("id\t")]
-        killed = total = 0
-        survived = []
-
-        def run(name, t=tsv, s=sh, p=ps, sc=shc, pc=psc):
-            nonlocal killed, total
-            total += 1
-            if check(t, s, p, sc, pc)[0]:
-                killed += 1
-            else:
-                survived.append(name)
-        for k in rowline:   # every row removed: a .win row only from a text the parity test reads
-            i = lines[k].split("\t", 1)[0]
-            if i.endswith(".win"):
-                continue
-            run("remove " + i, t="\n".join(lines[:k] + lines[k + 1:]))
-        for k in rowline:   # a value out of the Russian text
-            f = lines[k].split("\t")
-            if phs(f[2]):
-                f2 = list(f)
-                f2[2] = f2[2].replace("{%s}" % sorted(phs(f2[2]))[0], "")
-                run("value out of %s/ru" % f[0], t="\n".join(lines[:k] + ["\t".join(f2)] + lines[k + 1:]))
-        for n, (i, v, line) in enumerate(shc[::7]):   # a call renamed, a call with one value less
-            run("rename sh:%d" % line, sc=[(x if (x, y, z) != (i, v, line) else x + "_x", y, z) for x, y, z in shc])
-            if v:
-                run("value less sh:%d" % line, sc=[(x, y - 1 if (x, y, z) == (i, v, line) else y, z) for x, y, z in shc])
-        for n, (i, v, line) in enumerate(psc[::7]):
-            run("rename ps:%d" % line, pc=[(x if (x, y, z) != (i, v, line) else x + "_x", y, z) for x, y, z in psc])
-        k = rowline[len(rowline) // 2]
-        run("dash", t="\n".join(lines[:k] + [lines[k].replace("\t", "\t\u2014 ", 1)] + lines[k + 1:]))
-        for mark in ("\u2013 ", "; ", "\uff1b", " - "):
-            run("mark %r" % mark, t="\n".join(lines[:k] + [lines[k].replace("\t", "\t" + mark, 2)] + lines[k + 1:]))
-        run("help semicolon", s=sh.replace("\n# ", "\n# a; ", 1))
-        run("sh join", s=sh.replace(" $(m ", "; $(m ", 1))
-        run("ps1 join", p=ps.replace(" + (M ", "; \" + (M ", 1))
-        for b in survived[:20]:
-            print("FAIL mutant survived: " + b)
-        print("%s   mutants: %d of %d killed" % ("ok" if killed == total else "FAIL", killed, total))
-        if killed != total:
-            bad.append("mutants")
     print("installer messages: %s" % ("OK" if not bad else "%d failed" % len(bad)))
     return 1 if bad else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(main())

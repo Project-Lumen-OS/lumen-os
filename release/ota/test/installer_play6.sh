@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Mock test of the installer's XGIMI Play 6 profile (installer/lumen-install.sh, profile play6 of
-# installer/lib/devices.conf). On macOS or Linux, no projector, no network:
+# Mock test of the installer for a computer (installer/lumen-install.sh, the XGIMI Play 6). On macOS or Linux, no
+# projector, no network:
 #   bash release/ota/test/installer_play6.sh
 # A copy of the installer goes into a temp dir with a throwaway test certificate as certs/play6/ota.x509.pem,
-# release.conf DEVICE=play6, and a fake 1 MiB ext4 image (the ext4 magic at byte 1080) listed in a SHA256SUMS
+# a release.conf of its version, and a fake 1 MiB ext4 image (the ext4 magic at byte 1080) listed in a SHA256SUMS
 # signed by that key. The projector is a fake with a state machine (state in $FB):
 #   mode          stock | lumen | fastboot | recovery: what runs on the projector
 #   addr          the ADDR:PORT it answers at over Wi-Fi (adb connect / disconnect / get-state / devices; a
@@ -16,16 +16,16 @@
 #   stale         an old connection still says 'device' after the projector went away (a new one does not)
 #   am broadcast  FACTORY_RESET: logged; as root (unless reset_noop) the projector goes to its recovery and
 #                 the data is erased (marker and apps gone, provisioning flags 0)
-#   fastboot      devices / getvar all (the Play 6 layout, made from lib/devices.conf) / flash system /
+#   fastboot      devices / getvar all (the Play 6 layout, made from lib/projector.conf) / flash system /
 #                 flash misc (kept as misc.bin; misc_fail: refused) / reboot (-> lumen when system was written,
 #                 with props.written if there; else back to the old system; after flash misc, unless bcb_ignored,
 #                 XGIMI's recovery erases the data first: marker and apps gone, off Wi-Fi (net_down, or back after
 #                 rejoin_after more connect attempts))
 #   pre-checks    shell: the USB device list ($FB/usb), XGIMI's power log ($FB/power), the mounted stick ($FB/mounts)
 # Fake date, df, sleep, debugfs (the image's build.prop files) and diskutil (the restore stick) make it repeatable.
-# Cases: detection and refusals (unknown model, another MT5889 model, a Z9X over Wi-Fi, a second slot),
-# firmware (both versions pass, others stop with the message), the address (none, mDNS), image checks (Z9X
-# erofs image, sparse image, a SHA256SUMS of another key, no certificate, an image of another release by its
+# Cases: detection and refusals (unknown model, another MT5889 model, a second slot),
+# firmware (both versions pass, others stop with the message), the address (none, mDNS), image checks (an
+# erofs image, a sparse image, several images, a SHA256SUMS of another key, no certificate, an image of another release by its
 # name, a name that is not a release name, --unsigned-image with <img>.sha256, debugfs content read from the
 # build.prop files in init's order), the whole install (exact fastboot commands; adb connect ... reboot
 # fastboot ... root ... one factory reset with --user 0), --keep-data, every fastbootd refusal (getvar all;
@@ -35,15 +35,19 @@
 # or over an older Lumen OS: the next run writes again, an image that names its version differently: a
 # warning), the wipe guards (another projector, ERASE not typed again, no root, no answer after adb root, a
 # reset that does not start, a stale connection, a reset already done by a cut-off run), verify (clean, data
-# still there, not allowed), the commands
-# the Play 6 does not need, the stick check, status / reset per projector, which download picks the projector
-# (a Z9X download stays the Z9X with a Play 6 install saved), backup over Wi-Fi, Russian texts, and a
+# still there, not allowed), the
+# stick check, status and reset (also beside the progress that an older installer kept of another projector), a broken
+# lib/projector.conf (a STOP before any adb call), backup over Wi-Fi, Russian texts, and a
 # later flash over super with the Google services add-on lumen_gapps (passes, its space counted; any other
 # extra partition refused). 'gapps' and 'gsf' themselves: release/ota/test/installer_play6_gapps.sh.
 # The light first start (2026-10-31): system and the 2 KiB erase request in misc in one fastboot visit, XGIMI's
 # recovery erases before the first start; the earlier way as the fallback (misc refused, the request not carried
 # out, --keep-data, an install begun by an older installer); the pre-checks (battery, adapter, chip, serial batch,
 # the USB port, the stick's file system) and the help when the projector does not come back.
+# The installer's own Platform-Tools (pt_): a changed file in tools/platform-tools, a download that fails or is not
+# Google's file (fake curl), the checked folder used again, --platform-tools with tools that are good or too old, adb that
+# hangs and a fastboot flash that hangs (there the watchdog runs on a fake clock, LUMEN_TEST_CLOCK, that ends a limit only
+# when the fake hangs, never on a slow host), and the own adb server, stopped once and by its owner.
 # Every case: the fastboot log never holds a format, erase, -w, flashing, set_active, oem, boot,
 # snapshot-update, *-logical-partition or a flash of anything but system and misc; misc only ever gets the
 # 2048 bytes of the erase request (never with --keep-data); and adb never sends the factory reset unless the
@@ -57,16 +61,15 @@ trap 'rm -rf "$W"' EXIT
 PASS=0; FAIL=0; CFAIL=0; CASE=
 SER=P6TESTSER001
 ADDR=192.0.2.50:5555
-CONF=$INST/lib/devices.conf
-conf() { awk -v k="$1.$2" 'index($0, k "=") == 1 { print substr($0, length(k) + 2) }' "$CONF"; }
-NAME=$(conf play6 NAME); MODEL=$(conf play6 MODEL); BOARD=$(conf play6 BOARD); PRODUCT=$(conf play6 FB_PRODUCT)
-FW1=$(conf play6 VENDOR_OK | awk '{print $1}'); FW2=$(conf play6 VENDOR_OK | awk '{print $2}')
+conf() { sed -n "s/^$1=//p" "$INST/lib/projector.conf"; }
+NAME=$(conf NAME); MODEL=$(conf MODEL); BOARD=$(conf BOARD); PRODUCT=$(conf FB_PRODUCT)
+FW1=$(conf VENDOR_OK | awk '{print $1}'); FW2=$(conf VENDOR_OK | awk '{print $2}')
 # one supported firmware (2026-10-13: only the latest XGIMI firmware): the second slot of the tests is the same one
 FW2=${FW2:-$FW1}
-P6URL2=$(conf play6 RESTORE_URL | tr ' ' '\n' | awk -v v="V${FW2#v}:" 'index($0, v) == 1 { print substr($0, length(v) + 1) }')
-P6MD52=$(conf play6 RESTORE_MD5 | tr ' ' '\n' | awk -F: -v v="V${FW2#v}" '$2 == v { print $1 }')
+P6URL2=$(conf RESTORE_URL | tr ' ' '\n' | awk -v v="V${FW2#v}:" 'index($0, v) == 1 { print substr($0, length(v) + 1) }')
+P6MD52=$(conf RESTORE_MD5 | tr ' ' '\n' | awk -F: -v v="V${FW2#v}" '$2 == v { print $1 }')
 if [ "$FW1" = "$FW2" ]; then FWLIST="V${FW1#v} only"; else FWLIST="V${FW1#v} and V${FW2#v} only"; fi
-TOK=$(conf play6 IMAGE_TOKEN)
+TOK=$(conf IMAGE_TOKEN)
 IMGN=lumen-os-$TOK-1.1.0-nogms-system.img
 
 mkdir -p "$W/bin" "$W/keys" "$W/nodbg"
@@ -78,7 +81,9 @@ done
 cat > "$W/bin/adb" <<'EOF'
 #!/bin/sh
 # fake adb of an XGIMI Play 6 over Wi-Fi (see the header of installer_play6.sh)
-case "$1" in start-server|kill-server) exit 0 ;; esac   # the installer's own adb server (port 5038)
+[ "${ANDROID_ADB_SERVER_PORT-}" = 5038 ] || [ "$1" = version ] || echo "UNEXPECTED adb server port ${ANDROID_ADB_SERVER_PORT-none}: $*" >> "$FB/unexpected"
+case "$1" in start-server|kill-server) echo "$1" >> "$FB/server.log"; exit 0 ;; esac   # the installer's own adb server
+[ -e "$FB/hang_connect" ] && [ "$1" = connect ] && { touch "$FB/hung"; exec /bin/sleep 30; }
 echo "$*" >> "$FB/adb.log"
 mode=$(cat "$FB/mode")
 up() { case "$mode" in stock|lumen) [ ! -e "$FB/net_down" ] ;; *) return 1 ;; esac; }
@@ -178,7 +183,8 @@ if [ "$1" = devices ]; then [ "$(cat "$FB/mode")" = fastboot ] && printf '%s\tfa
 [ "$(cat "$FB/mode")" = fastboot ] || { echo "< waiting for any device >" >&2; exit 1; }
 case "$1 ${2-}" in
   "getvar all") cat "$FB/getvar" >&2 ;;
-  "flash system") [ -e "$FB/flash_fail" ] && { echo "FAILED (remote: 'write failed')" >&2; exit 1; }
+  "flash system") [ -e "$FB/hang_flash" ] && { touch "$FB/hung"; exec /bin/sleep 30; }
+                  [ -e "$FB/flash_fail" ] && { echo "FAILED (remote: 'write failed')" >&2; exit 1; }
                   touch "$FB/flashed"; echo "Writing 'system' OKAY" >&2 ;;
   "flash misc") cp "$3" "$FB/misc.bin"; [ -e "$FB/misc_fail" ] && { echo "FAILED (remote: 'partition not found')" >&2; exit 1; }
                 touch "$FB/bcb"; echo "Writing 'misc' OKAY" >&2 ;;
@@ -279,9 +285,8 @@ begin() {
   C=$W/$1; rm -rf "$C"; mkdir -p "$C/inst/certs/play6" "$C/fb" "$C/state" "$C/backup"
   FB=$C/fb
   cp "$INST/lumen-install.sh" "$C/inst/"; cp -R "$INST/lib" "$C/inst/"
-  cp "$INST/certs/ota.x509.pem" "$C/inst/certs/"
   cp "$W/keys/k.pem" "$C/inst/certs/play6/ota.x509.pem"
-  printf 'DEVICE=play6\nVERSION=1.1.0\n' > "$C/inst/release.conf"
+  echo VERSION=1.1.0 > "$C/inst/release.conf"
   mkimg "$C/inst/$IMGN"; sign "$C/inst" k
   printf '%s\n' "$PROPS_STOCK" > "$FB/props.stock"; printf '%s\n' "$PROPS_LUMEN" > "$FB/props.lumen"
   printf '%s\n' "ro.lumen.device=play6" "ro.lumen.version=1.1.0" "ro.adb.secure=1" > "$FB/buildprop"
@@ -357,7 +362,7 @@ expect_out "SHA256SUMS signature: Lumen OS key for the $NAME"; expect_out "image
 expect_out "edition: Lumen OS without Google"; expect_out "check passed. Nothing was written"
 [ "$(state serial)" = "$SER" ] && [ "$(state ip)" = "$ADDR" ] && [ "$(state vendor)" = "$FW2" ] && [ "$(state dev_lumen)" = 0 ] \
   || fail "state: $(cat "$C/state/play6/state")"
-[ ! -e "$C/state/state" ] || fail "the Z9X state file was written"
+[ "$(ls "$C/state")" = play6 ] || fail "something beside the folder play6: $(ls "$C/state")"
 [ -z "$(writes)" ] || fail "adb wrote: $(writes)"
 expect_cmds ""
 end
@@ -383,7 +388,7 @@ begin check_unknown_model_refused
 setp stock ro.boot.xgimi.modelname G0099; setp stock ro.boot.hardware mt9999
 inst '' --ip 192.0.2.50 check
 expect_rc 1
-expect_out "this projector is not supported: model 'G0099', board 'mt9999'. Lumen OS installs on XGIMI Z9X (G0082) and $NAME ($MODEL). Nothing was done."
+expect_out "this projector is not supported: model 'G0099', board 'mt9999'. This installer is only for the $NAME ($MODEL). Other projectors get Lumen OS without a computer: https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/en.md. Nothing was done."
 expect_cmds ""; [ -z "$(writes)" ] || fail "adb wrote: $(writes)"
 end
 
@@ -392,12 +397,6 @@ setp stock ro.boot.xgimi.modelname G0057
 inst '' --ip 192.0.2.50 check
 expect_rc 1; expect_out "this projector is not supported: model 'G0057', board '$BOARD'"
 expect_cmds ""
-end
-
-begin check_z9x_over_wifi_refused
-setp stock ro.boot.xgimi.modelname G0082; setp stock ro.boot.hardware mt9952
-inst '' --ip 192.0.2.50 check
-expect_rc 1; expect_out "is an XGIMI Z9X: it installs over the USB cable, without --ip"
 end
 
 begin check_second_slot_refused
@@ -439,16 +438,22 @@ if grep -q '—' "$C/out"; then fail "an em dash in the Russian text"; fi
 end
 
 # ------------------------------------------------------------------ the image
-begin image_z9x_erofs_refused
+begin image_erofs_refused
 mkimg "$C/inst/$IMGN" erofs; sign "$C/inst" k
 inst '' --ip 192.0.2.50 check
-expect_rc 1; expect_out "is an XGIMI Z9X image (erofs)"
+expect_rc 1; expect_out "is not an ext4 system image"
 end
 
-begin image_z9x_name_refused
+begin image_name_refused
 mkimg "$C/lumen-os-1.0.2-nogms-system.img" erofs
 inst '' --ip 192.0.2.50 --image "$C/lumen-os-1.0.2-nogms-system.img" check
 expect_rc 1; expect_out "is not an image for the $NAME (its name must contain '$TOK')"
+end
+
+begin image_several_refused
+mkimg "$C/lumen-os-$TOK-1.0.9-nogms-system.img"
+inst '' --ip 192.0.2.50 check
+expect_rc 1; expect_out "several images found"; expect_out "--image FILE"
 end
 
 begin image_sparse_refused
@@ -517,7 +522,7 @@ expect_rc 1; expect_out "is not named like a release file (lumen-os-$TOK-<versio
 end
 
 begin image_no_version_in_release_conf
-printf 'DEVICE=play6\n' > "$C/inst/release.conf"
+echo '# no version' > "$C/inst/release.conf"
 inst '' --ip 192.0.2.50 check
 expect_rc 1; expect_out "internal: release.conf has no VERSION"
 end
@@ -1188,17 +1193,6 @@ inst ''
 expect_rc 0; expect_cmds ""; expect_out "data erased"; expect_out "Done. On the projector"
 end
 
-# ------------------------------------------------------------------ the Z9X commands the Play 6 does not need
-for c in blobs vbmeta; do
-  begin "not_needed_$c"
-  inst '' --ip 192.0.2.50 "$c"
-  expect_rc 1
-  expect_out "'$c' is not needed on the $NAME"
-  [ ! -s "$FB/adb.log" ] || fail "adb used: $(cat "$FB/adb.log")"
-  end
-done
-# gapps and gsf of the Play 6: release/ota/test/installer_play6_gapps.sh
-
 # ------------------------------------------------------------------ super with the Google services add-on (lumen_gapps)
 gapps_part() {  # size: the add-on partition lumen_gapps in super, as 'gapps' leaves it
   sed -i.bak '/^all: Done$/d' "$FB/getvar"
@@ -1235,11 +1229,11 @@ expect_out "the partitions in super are not the known ones"
 end
 
 # ------------------------------------------------------------------ the restore stick (read only)
-BIN=$(conf play6 RESTORE_BIN)
-stick() {  # a stick folder with the firmware file (fake, its md5 put into the copy's devices.conf) + factory.txt
+BIN=$(conf RESTORE_BIN)
+stick() {  # a stick folder with the firmware file (fake, its md5 put into the copy's projector.conf) + factory.txt
   mkdir -p "$C/stick"; printf 'FAKE XGIMI FIRMWARE' > "$C/stick/$BIN"; : > "$C/stick/factory.txt"
   m=$( (md5sum "$C/stick/$BIN" 2>/dev/null || md5 -r "$C/stick/$BIN") | cut -d' ' -f1)
-  sed -i.bak "s/^play6\.RESTORE_MD5=.*/play6.RESTORE_MD5=$m:V9.9.9/" "$C/inst/lib/devices.conf"
+  sed -i.bak "s/^RESTORE_MD5=.*/RESTORE_MD5=$m:V9.9.9/" "$C/inst/lib/projector.conf"
   echo FDisk_partition_scheme > "$FB/stick_pt"; echo "MS-DOS FAT32" > "$FB/stick_fs"; echo 1 > "$FB/stick_parts"
 }
 begin stick_ready
@@ -1266,56 +1260,170 @@ inst '' stick "$C/stick"
 expect_rc 1; expect_out "is not a firmware file the installer knows"; expect_out "no factory.txt"
 end
 
-# ------------------------------------------------------------------ progress per projector
-begin status_reset_per_projector
-mkdir -p "$C/state/play6"; printf '%s\n' "serial=ZF62TEST0001" step_check=done > "$C/state/state"
+# ------------------------------------------------------------------ saved progress
+begin status_reset
+# the folder of an installer of 2026 can have the progress of another projector too: --device play6 leaves that alone
+mkdir -p "$C/state/play6"; echo "serial=OTHER0001" > "$C/state/state"
 printf '%s\n' "serial=$SER" step_check=done > "$C/state/play6/state"
 inst '' status
-expect_out "serial=ZF62TEST0001"; expect_out "$NAME:"; expect_out "  serial=$SER"
+expect_rc 0; expect_out "$NAME:"; expect_out "  serial=$SER"; expect_no_out OTHER0001
 inst '' --device play6 reset
-[ ! -e "$C/state/play6" ] && [ -f "$C/state/state" ] || fail "play6 reset removed the wrong progress"
-inst '' --device play6 status
-expect_out "no saved progress"
+expect_rc 0; [ ! -e "$C/state/play6" ] && [ -f "$C/state/state" ] || fail "reset removed the wrong progress"
+inst '' status
+expect_rc 0; expect_out "no saved progress"
+inst '' reset
+expect_rc 0; [ ! -e "$C/state" ] || fail "reset left $(ls -R "$C/state")"
 end
 
-begin two_unfinished_installs
-# only our own builds (not bound to a download) let an unfinished install name the projector
-mkdir -p "$C/state/play6"; printf '%s\n' "serial=ZF62TEST0001" step_check=done > "$C/state/state"
-printf '%s\n' "serial=$SER" step_check=done > "$C/state/play6/state"
-rm -f "$C/inst/release.conf"
-inst '' --unsigned-image check
-expect_rc 1; expect_out "two unfinished installs are saved"
-end
-
-begin play6_download_ignores_unfinished_z9x
-# a Play 6 download is for the Play 6, whatever the computer keeps for a Z9X
-mkdir -p "$C/state/play6"; printf '%s\n' "serial=ZF62TEST0001" step_check=done > "$C/state/state"
-printf '%s\n' "serial=$SER" "ip=$ADDR" step_check=done > "$C/state/play6/state"
-inst '' check
-expect_rc 0; expect_out "check passed"
-end
-
-begin unfinished_play6_continues_without_ip
-# no --ip, a download without DEVICE (the Z9X's): the unfinished Play 6 install picks the profile and its address
+begin saved_address_continues_without_ip
 mkdir -p "$C/state/play6"; printf '%s\n' "serial=$SER" "ip=$ADDR" step_check=done > "$C/state/play6/state"
-rm -f "$C/inst/release.conf"
-inst '' --unsigned-image check
+inst '' check
 expect_rc 0; expect_out "connecting to $ADDR over Wi-Fi"; expect_out "check passed"
-expect_out "this installer folder came with the XGIMI Z9X release. Your own image is used (--unsigned-image)"
 end
 
-begin z9x_download_ignores_unfinished_play6
-# a Z9X download behaves as it always did, also with an unfinished Play 6 install on this computer (device
-# separation): its commands are the Z9X ones (release/ota/test/installer_profiles.sh compares them byte for byte)
-mkdir -p "$C/state/play6"; printf '%s\n' "serial=$SER" "ip=$ADDR" step_check=done > "$C/state/play6/state"
-cp "$C/state/play6/state" "$C/p6state"
-rm -f "$C/inst/release.conf"
-inst 'no\n' vbmeta
-expect_rc 1; expect_out "ONE MANUAL STEP: vbmeta"; expect_no_out "$NAME"
-inst '' check
-expect_rc 1; expect_no_out "$NAME"; expect_no_out "download"
-if grep -qvE '^(version|devices)$' "$FB/adb.log"; then fail "adb did more than list devices: $(cat "$FB/adb.log")"; fi
-cmp -s "$C/p6state" "$C/state/play6/state" || fail "the Play 6 progress changed"
+begin other_device_refused
+inst '' --device z9x --ip 192.0.2.50 check
+expect_rc 1; expect_out "STOP: --device play6"; [ ! -s "$FB/adb.log" ] || fail "adb used"
+end
+
+begin unknown_command_and_option
+inst '' --ip 192.0.2.50 vbmeta
+expect_rc 1; expect_out "unknown command vbmeta (see --help)"
+inst '' --ip 192.0.2.50 --no-blobs check
+expect_rc 1; expect_out "unknown option --no-blobs"
+[ ! -s "$FB/adb.log" ] && [ ! -s "$FB/fb.log" ] || fail "adb or fastboot used"
+end
+
+# ------------------------------------------------------------------ what the projector is (lib/projector.conf)
+conf_case() {  # name sed-expression expected-text
+  begin "$1"
+  sed -i.bak "$2" "$C/inst/lib/projector.conf"
+  inst '' --ip 192.0.2.50 check
+  expect_rc 1; expect_out "$3"; [ ! -s "$FB/adb.log" ] && [ ! -s "$FB/fb.log" ] || fail "adb or fastboot used"
+  end
+}
+conf_case conf_bad_line '$a\
+MODEL G0058' "internal: lib/projector.conf line"
+conf_case conf_unknown_key '$a\
+FLASH_ALSO=vendor' "internal: lib/projector.conf line"
+conf_case conf_bad_value 's/^NAME=.*/NAME=$(reboot)/' "internal: lib/projector.conf line"
+conf_case conf_twice '$a\
+MODEL=G9999' "internal: lib/projector.conf line"
+conf_case conf_key_left_out '/^LOGICAL=/d' "internal: lib/projector.conf has no LOGICAL"
+begin conf_missing
+rm -f "$C/inst/lib/projector.conf"
+inst '' --ip 192.0.2.50 check
+expect_rc 1; expect_out "internal: lib/projector.conf is missing: re-download the installer"; [ ! -s "$FB/adb.log" ] || fail "adb used"
+end
+
+# ------------------------------------------------------------------ the installer's own Platform-Tools
+case "$(uname -s)" in Darwin) PT_OS=darwin ;; *) PT_OS=linux ;; esac
+pt_folder() {  # the fakes as the checked tools/platform-tools of the copy, with the marker that a real download leaves
+  local d=$C/inst/tools/platform-tools
+  mkdir -p "$d"; cp "$W/bin/adb" "$W/bin/fastboot" "$d/"
+  { echo "zip $(sed -n "s/^PT_SHA_$PT_OS=//p" "$INST/lumen-install.sh")"
+    (cd "$d" && for f in adb fastboot; do { sha256sum "$f" 2>/dev/null || shasum -a 256 "$f"; } | awk '{ print $1, $2 }'; done); } > "$d/.lumen-platform-tools"
+}
+fake_curl() {  # junk|fail: a curl that writes junk to the -o file, or cannot connect
+  mkdir -p "$C/curl"
+  if [ "$1" = junk ]; then
+    printf '#!/bin/sh\necho "curl $*" >> "%s/curl.log"\nwhile [ $# -gt 1 ]; do [ "$1" = -o ] && printf "NOT-GOOGLE" > "$2"; shift; done\nexit 0\n' "$FB" > "$C/curl/curl"
+  else
+    printf '#!/bin/sh\necho "curl $*" >> "%s/curl.log"\nexit 6\n' "$FB" > "$C/curl/curl"
+  fi
+  chmod 755 "$C/curl/curl"
+}
+# adb and fastboot first on PATH, as another program may have put them there: they must never run
+mkdir -p "$W/decoy"
+for f in adb fastboot; do printf '#!/bin/sh\necho "UNEXPECTED %s of PATH: $*" >> "$FB/unexpected"\nexit 1\n' $f > "$W/decoy/$f"; done
+cat > "$W/clock" <<'EOF'
+#!/bin/sh
+# the installer's watchdog clock in the cases with a time limit (LUMEN_TEST_CLOCK): the limit (LUMEN_TIMEOUT_MAX
+# seconds) runs out only once a fake adb or fastboot hangs ($FB/hung, taken here), never because a busy host is slow
+# (CI: the 'fastboot reboot' after the hung flash once took over 2 s); the other waits (the 0.1 s polls, the 3 s
+# grace before KILL) are real ones
+[ "$1" = "${LUMEN_TIMEOUT_MAX:-none}" ] || exec /bin/sleep "$1"
+until rm "$FB/hung" 2>/dev/null; do [ -d "$FB" ] || exit 1; /bin/sleep 0.05; done
+EOF
+chmod 755 "$W/decoy/"* "$W/clock"
+inst_pt() {  # answers args...: like inst, but with the installer's own adb and fastboot, no given folder
+  local ans=$1; shift
+  printf '%b' "$ans" | env PATH="$C/curl:$W/decoy:$W/bin:$PATH" FB="$FB" FB_SERIAL=$SER LUMEN_STATE_DIR="$C/state" ANDROID_ADB_SERVER_PORT=5037 ADB_SERVER_SOCKET=tcp:9 \
+    LUMEN_BACKUP_DIR="$C/backup" LANG=en_US.UTF-8 ${TMAX:+LUMEN_TIMEOUT_MAX=$TMAX LUMEN_TEST_CLOCK=$W/clock} bash "$C/inst/lumen-install.sh" "$@" > "$C/out" 2>&1
+  RC=$?
+}
+not_downloaded() { [ ! -e "$FB/curl.log" ] || fail "downloaded: $(cat "$FB/curl.log")"; }
+no_adb() { [ ! -s "$FB/adb.log" ] && [ ! -e "$FB/server.log" ] || fail "adb ran: $(cat "$FB/adb.log" "$FB/server.log" 2>/dev/null | tr '\n' ';')"; }
+
+begin pt_reused_without_download
+pt_folder; fake_curl fail; inst_pt '' --ip 192.0.2.50 check
+expect_rc 0; expect_out "Platform-Tools 35.0.2 (tools/platform-tools, checked), own adb server on port 5038"; not_downloaded
+end
+
+begin pt_changed_file_not_used
+# a file in tools/platform-tools differs from the marker: not used, a new download, and that one is not Google's file
+pt_folder; printf '\n# changed\n' >> "$C/inst/tools/platform-tools/adb"
+fake_curl junk; inst_pt '' --ip 192.0.2.50 check
+expect_rc 1; expect_out "downloading Google's Android SDK Platform-Tools"; expect_out "is not Google's file (sha256 differs): removed, not used"
+grep -q "dl.google.com/android/repository/platform-tools_r[0-9.]*-$PT_OS.zip" "$FB/curl.log" || fail "not the pinned URL: $(cat "$FB/curl.log")"
+ls "$C/inst/tools/"*.part >/dev/null 2>&1 && fail "the partial download was kept"
+no_adb
+end
+
+begin pt_download_fails
+fake_curl fail; inst_pt '' --ip 192.0.2.50 check
+expect_rc 1; expect_out "the download failed (no internet?)"; expect_out "--platform-tools DIR"; no_adb
+end
+
+begin pt_given_dir
+# --platform-tools DIR: used without the marker, version checked, nothing downloaded
+mkdir -p "$C/pt"; cp "$W/bin/adb" "$W/bin/fastboot" "$C/pt/"
+fake_curl fail; inst_pt '' --platform-tools "$C/pt" --ip 192.0.2.50 check
+expect_rc 0; expect_out "Platform-Tools 35.0.2 ($C/pt), own adb server on port 5038"; expect_out "check passed"; not_downloaded
+end
+
+begin pt_given_dir_too_old
+mkdir -p "$C/pt"; sed 's/35\.0\.2/34.0.5/' "$W/bin/fastboot" > "$C/pt/fastboot"; cp "$W/bin/adb" "$C/pt/"; chmod 755 "$C/pt/fastboot"
+inst_pt '' --platform-tools "$C/pt" --ip 192.0.2.50 check
+expect_rc 1; expect_out "too old or does not run: need Platform-Tools 35 or newer. Nothing was done."
+[ "$(cat "$FB/adb.log")" = version ] || fail "adb did more: $(tr '\n' ';' < "$FB/adb.log")"
+end
+
+begin pt_adb_hangs
+# adb hangs: stopped at the time limit, the own server stopped
+pt_folder; touch "$FB/hang_connect"
+TMAX=2 inst_pt '' --ip 192.0.2.50 check
+expect_rc 1; expect_out "STOP: 'adb connect $ADDR' did not answer within 2 s and was stopped"; expect_no_out "check passed"
+[ "$(tr '\n' ' ' < "$FB/server.log")" = "start-server kill-server " ] || fail "the own adb server: $(tr '\n' ';' < "$FB/server.log")"
+end
+
+begin pt_flash_hangs
+pt_folder; touch "$FB/hang_flash"
+TMAX=2 inst_pt 'no\nERASE\n\n' --ip 192.0.2.50
+expect_rc 1; expect_out "did not finish in 2 s and was stopped: the write is incomplete"
+expect_out "system was not written completely. The projector stays in fastboot mode"
+expect_cmds "$S getvar all;$S flash system inst/$IMGN;"
+end
+
+begin pt_server_stopped_by_owner_only
+# the own adb server is stopped once, by the installer's own shell, never by a child it forked: bash can run the EXIT
+# trap in a watchdog child of pt_run that gets its TERM before it has dropped the traps (CI run 47407521754: a second
+# kill-server; 77 of 16000 runs of pt_run's shape on a loaded builder). Here that child is forced: the EXIT trap's
+# command run in a background subshell, between the installer's functions (extracted as they are) and its exit
+{ echo 'm() { echo "$*"; }; say() { echo "$*"; }; ok() { say "$*"; }; die() { say "STOP: $*"; exit 1; }'
+  echo "PT_OPT='$W/bin'; ADB_PORT=5038; PT_SLEEP=/bin/sleep; PT_SERVER=0; PT_OWNER="
+  sed -n '/^# -* adb and fastboot (own copy/,/^adbs()/p' "$C/inst/lumen-install.sh" | sed '$d'
+  cat <<'EOF'
+pt_setup
+[ "$(trap -p EXIT)" = "trap -- 'pt_cleanup' EXIT" ] || { echo "EXIT trap not pt_cleanup: $(trap -p EXIT)"; exit 2; }
+( pt_cleanup ) </dev/null & wait $!
+echo child-ended >> "$FB/server.log"; exit 1
+EOF
+} > "$C/owner.sh"
+env FB="$FB" FB_SERIAL=$SER bash "$C/owner.sh" > "$C/out" 2>&1; RC=$?
+expect_rc 1; expect_out "own_adb_server_port 5038"
+[ "$(tr '\n' ' ' < "$FB/server.log")" = "start-server child-ended kill-server " ] \
+  || fail "not one kill-server from the installer's own shell: $(tr '\n' ';' < "$FB/server.log")"
 end
 
 begin bad_ip_refused

@@ -46,7 +46,7 @@ ok("Material Symbols icon", L.component("apps/core/lumen-icons/res/drawable/lume
 ok("Lucide icon", L.component("apps/core/lumen-report/res/drawable/lumen_report_ic_check.xml") == "lucide")
 ok("AirPlay stays GPL", L.component("apps/airplay/src/org/lumen/airplay/A.java") == "airplay")
 ok("the PC installer is own", L.component("installer/lumen-install.sh", b"") == "own")
-ok("the installer profiles test is own", L.component("release/ota/test/installer_profiles.sh", b"") == "own")
+ok("the test of the installer is own", L.component("release/ota/test/installer_play6.sh", b"") == "own")
 shield = b"# SPDX-License-" + b"Identifier: LicenseRef-PolyForm-" + b"Shield-1.0.0\nx=1\n"
 ok("an own header of another PolyForm licence is rewritten", L.fixed("tools/x.py", shield) ==
    b"# SPDX-License-Identifier: " + L.OWN.encode() + b"\nx=1\n")

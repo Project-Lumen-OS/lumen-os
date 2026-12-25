@@ -45,8 +45,8 @@ check "the image has it once" '[ "$(grep -c -P "^file\t-\tetc/init/lumen_early_m
 STOCK=$G/vendors/xgimi/image/test/early_mik_stock.tsv
 FUSION_OK="002bb22bdc8fff87ddceda226a9b5e496424a011d845fa62f51c13ed408fdddd"   # chain order compared (kheaders..mik)
 PINFILES="/vendor/etc/init/init.fusion.rc /vendor/etc/init/hw/init.mt5889.rc /vendor/etc/init/hw/init.xgimi.gmpf.rc /vendor/bin/gmpf_main /vendor/lib/libporting.so /vendor/lib/modules/mik.ko"
-fws=$( { desc_text "$G/devices/g0058/device.conf" | sed -n 's/^vendor_firmware=//p'; sed -n 's/^play6\.VENDOR_OK=//p' "$G/installer/lib/devices.conf"; } | tr ' ' '\n' | grep . | sort -u | tr '\n' ' ')
-check "the registry and the installer name at least one firmware" '[ -n "$fws" ]'
+fws=$(desc_text "$G/devices/g0058/device.conf" | sed -n 's/^vendor_firmware=//p')
+check "the model names at least one firmware" '[ -n "$fws" ]'
 for fw in $fws; do
   have=$(awk -F'\t' -v f="$fw" '$1==f {print $2}' "$STOCK" | sort | tr '\n' ' ')
   want=$(echo $PINFILES | tr ' ' '\n' | sort | tr '\n' ' ')

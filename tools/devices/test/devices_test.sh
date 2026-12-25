@@ -5,10 +5,9 @@
 #
 #   bash tools/devices/test/devices_test.sh
 #
-# The good registry must pass validate, check-installer and check-wire; every broken copy (a bad line, an unknown
+# The good registry must pass validate and check-wire; every broken copy (a bad line, an unknown
 # key, a key given twice, a folder that is not the codename, two devices with one installer id, an AIDL check
-# without its allowlist, an installer file that disagrees, a wire id the tools do not carry) must fail. Exit 0 only
-# when every case gives what it should.
+# without its allowlist, a wire id the tools do not carry) must fail. Exit 0 only when every case gives what it should.
 #
 # Identity cases: two entries on one family (ro.product.device) are allowed only with different model codes; a research entry
 # (status=research) carries only who the projector is, is left out of list and load(), and get refuses it.
@@ -55,26 +54,10 @@ EOF
   printf '# service\tcode\tmethod\treason\n' > "$1/apps/${4}Boot/allowed.tsv"
   cp "$1/apps/${4}Boot/allowed.tsv" "$1/apps/${4}Boot/banned.tsv"
 }
-inst() { # dir codename installer_id: installer lines that agree with conf
-  mkdir -p "$1/installer/lib"
-  cat >> "$1/installer/lib/devices.conf" <<EOF
-$3.NAME=Test $2
-$3.MODEL=T$3
-$3.BOARD=th$3
-$3.FB_PRODUCT=$2
-$3.VENDOR_OK=v1.0.1 v1.0.0
-$3.IMAGE_FS=erofs
-$3.VERSION_PROP=ro.lumen.version
-$3.LUMEN_PROP=ro.lumen.device $2
-$3.FLOW=ab-fastbootd
-EOF
-}
-good() { # dir: two projectors, installer lines for both
+good() { # dir: two projectors
   rm -rf "$1"; mkdir -p "$1"
   conf "$1" alpha_one ta Ta
   conf "$1" beta_two tb Tb
-  inst "$1" alpha_one ta
-  inst "$1" beta_two tb
 }
 expect() { # name want(0|1) command...
   n=$1 want=$2; shift 2
@@ -86,7 +69,6 @@ expect() { # name want(0|1) command...
 R=$W/r
 good "$R"
 expect good_validate 0 py --root "$R" validate
-expect good_check_installer 0 py --root "$R" check-installer
 expect good_check_wire 0 py --root "$R" check-wire
 expect good_get 0 test "$(py --root "$R" get beta_two vendor_firmware)" = "v1.0.1 v1.0.0"
 expect get_unknown_device 1 py --root "$R" get gamma_three name
@@ -116,14 +98,6 @@ good "$R"; sed -i.bak '/^hal_banned=/d' "$R/devices/alpha_one/device.conf"
 expect calls_need_banned 1 py --root "$R" validate
 good "$R"; sed -i.bak 's#^hal_calls=.*#hal_calls=apps/TaBoot/allowed.tsv#' "$R/devices/alpha_one/device.conf"
 expect calls_need_an_app 1 py --root "$R" validate
-good "$R"; sed -i.bak 's/^tb.BOARD=.*/tb.BOARD=other/' "$R/installer/lib/devices.conf"
-expect installer_mismatch 1 py --root "$R" check-installer
-good "$R"; sed -i.bak '/^tb.FLOW=/d' "$R/installer/lib/devices.conf"
-expect installer_no_flow 1 py --root "$R" check-installer
-good "$R"; echo "tc.NAME=Unknown" >> "$R/installer/lib/devices.conf"
-expect installer_unknown_id 1 py --root "$R" check-installer
-good "$R"; sed -i.bak 's/^tb.VERSION_PROP=.*/tb.VERSION_PROP=ro.build.version.incremental/' "$R/installer/lib/devices.conf"
-expect installer_prop_namespace 1 py --root "$R" check-installer
 good "$R"; sed -i.bak -e 's/^ota_engine=.*/ota_engine=update_engine/' -e 's/^ota_wire_id=.*/ota_wire_id=ta/' \
   "$R/devices/alpha_one/device.conf"
 mkdir -p "$R/release/ota"; echo 'md = "pre-device=zz\n"' > "$R/release/ota/make_ota.py"; echo '"device": "ta"' > "$R/release/ota/make_manifest.py"
@@ -139,7 +113,6 @@ research() { # dir codename family model: a research entry (only who the project
 }
 good "$R"; research "$R" gamma_x alpha_one Tzz
 expect family_other_model_ok 0 py --root "$R" validate
-expect family_check_installer_unchanged 0 py --root "$R" check-installer
 expect family_check_wire_unchanged 0 py --root "$R" check-wire
 expect research_not_listed 0 test "$(py --root "$R" list | cut -f1 | tr '\n' ' ')" = "alpha_one beta_two "
 expect research_get_refused 1 py --root "$R" get gamma_x name
@@ -169,66 +142,11 @@ good "$R"; research "$R" gamma_x alpha_one Tzz; sed -i.bak 's/^family=.*/family=
 expect bad_family 1 py --root "$R" validate
 good "$R"; research "$R" alpha_x beta_two Tzz; research "$R" gamma_x alpha_x Tyy
 expect codename_is_other_family 1 py --root "$R" validate
-good "$R"; research "$R" gamma_x alpha_one Tzz; echo "tg.NAME=Test gamma_x" >> "$R/installer/lib/devices.conf"
-expect installer_id_of_research_refused 1 py --root "$R" check-installer
 good "$R"; conf "$R" delta_four td Td; sed -i.bak 's/^models=.*/models=Tta/' "$R/devices/delta_four/device.conf"
 echo "family=alpha_one" >> "$R/devices/delta_four/device.conf"
 expect family_supported_same_model 1 py --root "$R" validate
 sed -i.bak 's/^models=.*/models=Ttd/' "$R/devices/delta_four/device.conf"
 expect family_supported_other_model_ok 0 py --root "$R" validate
-# FAMILY: a projector on another one's product image takes that one's fastbootd product (it names none itself)
-fam() { # dir: delta_four on alpha_one's product image, with installer lines that say FAMILY=ta
-  good "$1"; conf "$1" delta_four td Td; echo "family=alpha_one" >> "$1/devices/delta_four/device.conf"
-  sed -i.bak 's/^fastboot_product=.*/fastboot_product=alpha_one/' "$1/devices/delta_four/device.conf"
-  inst "$1" delta_four td; sed -i.bak -e 's/^td\.FB_PRODUCT=.*/td.FAMILY=ta/' "$1/installer/lib/devices.conf"
-}
-fam "$R"
-expect installer_family_ok 0 py --root "$R" check-installer
-fam "$R"; echo "td.FB_PRODUCT=alpha_one" >> "$R/installer/lib/devices.conf"
-expect installer_family_and_fb_product 1 py --root "$R" check-installer
-fam "$R"; sed -i.bak 's/^td\.FAMILY=.*/td.FAMILY=tb/' "$R/installer/lib/devices.conf"
-expect installer_family_not_the_registry_family 1 py --root "$R" check-installer
-fam "$R"; sed -i.bak 's/^td\.FAMILY=.*/td.FAMILY=td/' "$R/installer/lib/devices.conf"
-expect installer_family_of_itself 1 py --root "$R" check-installer
-fam "$R"; sed -i.bak 's/^fastboot_product=.*/fastboot_product=other/' "$R/devices/delta_four/device.conf"
-expect installer_family_product_differs 1 py --root "$R" check-installer
-# one projector's identity each: (MODEL, BOARD), IMAGE_TOKEN, the LUMEN_PROP value, the CERT bytes
-good "$R"; printf '%s\n' ta.IMAGE_TOKEN=same tb.IMAGE_TOKEN=same >> "$R/installer/lib/devices.conf"
-expect installer_same_image_token 1 py --root "$R" check-installer
-good "$R"; sed -i.bak 's/^tb\.LUMEN_PROP=.*/tb.LUMEN_PROP=ro.lumen.device alpha_one/' "$R/installer/lib/devices.conf"
-expect installer_same_lumen_value 1 py --root "$R" check-installer
-good "$R"; mkdir -p "$R/installer/certs/ta" "$R/installer/certs/tb"
-printf 'CERT-A\n' > "$R/installer/certs/ta/ota.x509.pem"; printf 'CERT-B\n' > "$R/installer/certs/tb/ota.x509.pem"
-printf '%s\n' ta.CERT=certs/ta/ota.x509.pem tb.CERT=certs/tb/ota.x509.pem >> "$R/installer/lib/devices.conf"
-expect installer_own_certs_ok 0 py --root "$R" check-installer
-cp "$R/installer/certs/ta/ota.x509.pem" "$R/installer/certs/tb/ota.x509.pem"
-expect installer_same_cert 1 py --root "$R" check-installer
-printf 'CERT-B\n' > "$R/installer/certs/tb/ota.x509.pem"; mkdir -p "$R/devices/beta_two/certs"
-printf 'CERT-B\n' > "$R/devices/beta_two/certs/ota.x509.pem"
-expect installer_cert_is_the_devices 0 py --root "$R" check-installer
-printf 'CERT-C\n' > "$R/devices/beta_two/certs/ota.x509.pem"
-expect installer_cert_not_the_devices 1 py --root "$R" check-installer
-# TODO: a profile that is not finished (only the keys the port may still lack, only with FLOW=ab-fastbootd); a
-# registry entry that still says TODO keeps its profile unfinished; ABI is the registry's abi
-good "$R"; echo "tb.SYSTEM_MAX=TODO" >> "$R/installer/lib/devices.conf"
-expect installer_todo_ok 0 py --root "$R" check-installer
-expect installer_todo_noted 0 sh -c 'python3 -B "$1/devices.py" --root "$2" check-installer | grep -q "installer id tb: NOT FINISHED, TODO for SYSTEM_MAX"' sh "$D" "$R"
-good "$R"; echo "tb.IMAGE_TOKEN=TODO" >> "$R/installer/lib/devices.conf"
-expect installer_todo_identity_key 1 py --root "$R" check-installer
-good "$R"; sed -i.bak 's/^tb\.FLOW=.*/tb.FLOW=play6-wifi/' "$R/installer/lib/devices.conf"
-sed -i.bak 's/^install_flow=.*/install_flow=play6-wifi/' "$R/devices/beta_two/device.conf"
-expect installer_other_flow_ok 0 py --root "$R" check-installer
-echo "tb.KEEP=TODO" >> "$R/installer/lib/devices.conf"
-expect installer_todo_other_flow 1 py --root "$R" check-installer
-good "$R"; sed -i.bak 's/^vendor_sdk=.*/vendor_sdk=TODO/' "$R/devices/beta_two/device.conf"
-expect registry_todo_profile_finished 1 py --root "$R" check-installer
-echo "tb.RESTORE_BIN=TODO" >> "$R/installer/lib/devices.conf"
-expect registry_todo_profile_unfinished 0 py --root "$R" check-installer
-good "$R"; echo "tb.ABI=arm32" >> "$R/installer/lib/devices.conf"
-expect installer_abi_is_the_registrys 0 py --root "$R" check-installer
-sed -i.bak 's/^tb\.ABI=.*/tb.ABI=arm64/' "$R/installer/lib/devices.conf"
-expect installer_abi_not_the_registrys 1 py --root "$R" check-installer
-
 # ---- the real tree
 # since 2026-11-07 the X50 is a supported device of its own (test images only): never the Z9X's entry
 expect real_x50_family 0 test "$(py get g0111 family)" = horse_popular
@@ -237,9 +155,6 @@ expect real_x50_own_ids 0 sh -c 'test "$(python3 -B "$1/devices.py" get g0111 in
   test "$(python3 -B "$1/devices.py" get g0111 ota_wire_id)" = x50 &&
   test "$(python3 -B "$1/devices.py" get g0111 channel)" = "x50-nogms x50-test x50-beta"' sh "$D"
 expect real_x50_listed 0 sh -c 'python3 -B "$1/devices.py" list | cut -f1 | grep -qx g0111' sh "$D"
-# the RS30 Ultra Max (G0155): a third entry of the family; its installer profile is data that is not finished (TODO)
-expect real_rs30_profile_unfinished 0 sh -c 'cd "$2" && python3 -B "$1/devices.py" check-installer | grep -q "installer id rs30: NOT FINISHED, TODO for "' sh "$D" "$G"
-
 # ---- OTA: one id per device, ota_conf=yes, the wire id in ota.conf
 ue() { # dir codename wire_id [ota_conf value]: the device gets update_engine OTA
   sed -i.bak -e 's/^ota_engine=.*/ota_engine=update_engine/' -e "s/^ota_wire_id=.*/ota_wire_id=$3/" \

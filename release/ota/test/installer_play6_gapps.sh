@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Mock test of 'lumen-install.sh gapps' and 'gsf' on the XGIMI Play 6 (installer/, profile play6): the Google
+# Mock test of 'lumen-install.sh gapps' and 'gsf' on the XGIMI Play 6 (installer/): the Google
 # services add-on in the logical partition lumen_gapps. On macOS or Linux, no projector, no network, no
 # Google file:
 #   bash release/ota/test/installer_play6_gapps.sh
@@ -24,8 +24,7 @@
 # zip, stock system, no add-on support, Google built in, no adb root, not confirmed, --zip with --remove); no
 # room in super (nothing created); a failed fill (no wipe, Google stays off); a failed push; a projector left
 # in fastboot mode by an earlier run; --remove with the wipe, with --keep-data, with nothing to remove; the
-# status (on, none, off, broken); gsf with and without Google; Z9X untouched (the Z9X allow-list and fill
-# script are not used). The full install with --gapps-zip (Lumen OS and Google services in one pass):
+# status (on, none, off, broken); gsf with and without Google. The full install with --gapps-zip (Lumen OS and Google services in one pass):
 # a signed fake image (a throwaway test key), stock on the projector, 'flash system', lumen_gapps and the erase
 # request in misc in the same fastboot session (the fake recovery erases /data and /cache before the start, the
 # projector is off Wi-Fi until the user joins it again), the light first start, the fill, one factory reset;
@@ -34,7 +33,7 @@
 # an earlier install still in use (the 'off' restart), the zip refused before anything is written, Rooted debugging
 # off (adb root says "disabled by system setting": turned on when asked, or not: STOP, then the next run goes on
 # from there), a run without --gapps-zip that finishes without Google, the refusals (with a command, with
-# --keep-data, with --wipe=factory-reset, an install saved here without Google), no room for both in super.
+# --keep-data, an install saved here without Google), no room for both in super.
 # Every case fails on an unexpected adb or fastboot command, on a fastboot format, erase,
 # -w, flashing, set_active, oem, boot or flash (but system and the 2048-byte erase request in misc), and on a
 # logical-partition command for any partition but lumen_gapps.
@@ -48,10 +47,9 @@ trap 'rm -rf "$W"' EXIT
 PASS=0; FAIL=0; CFAIL=0; CASE=
 SER=P6TESTSER001
 ADDR=192.0.2.50:5555
-CONF=$INST/lib/devices.conf
-conf() { awk -v k="$1.$2" 'index($0, k "=") == 1 { print substr($0, length(k) + 2) }' "$CONF"; }
-NAME=$(conf play6 NAME); MODEL=$(conf play6 MODEL); BOARD=$(conf play6 BOARD); PRODUCT=$(conf play6 FB_PRODUCT)
-FW=$(conf play6 VENDOR_OK | awk '{print $1}')
+conf() { sed -n "s/^$1=//p" "$INST/lib/projector.conf"; }
+NAME=$(conf NAME); MODEL=$(conf MODEL); BOARD=$(conf BOARD); PRODUCT=$(conf FB_PRODUCT)
+FW=$(conf VENDOR_OK | awk '{print $1}')
 
 mkdir -p "$W/bin" "$W/stubs" "$W/fx" "$W/keys"
 openssl req -x509 -newkey rsa:2048 -nodes -keyout "$W/keys/k.key" -out "$W/keys/k.pem" -subj /CN=lumen-test -days 2 >/dev/null 2>&1 \
@@ -134,7 +132,7 @@ st=$(state "$ADDR")
 if [ "$1" = get-state ]; then [ "$st" = device ] && { echo device; exit 0; }; echo "error: device $st" >&2; exit 1; fi
 [ "$st" = device ] || { echo "error: device '$ADDR' $st" >&2; exit 1; }
 gp() { awk -v k="$1" 'index($0, k "=") == 1 { print substr($0, length(k) + 2); exit }' "$T/props"; }
-run_dev() {  # a script on the projector (as root only); its output through files, as in installer_gapps.sh: a
+run_dev() {  # a script on the projector (as root only); its output through files, because a
   # script that hangs cannot hold the installer's pipe open, the installer's watchdog (LUMEN_TIMEOUT_MAX) ends the call
   [ -f "$FB/root" ] || { echo "sh: $1: Permission denied"; return 1; }
   s=$1; shift
@@ -240,7 +238,7 @@ begin() {
   C=$W/$1; rm -rf "$C"; mkdir -p "$C/inst" "$C/fb" "$C/t" "$C/state" "$C/backup" "$C/dev"
   FB=$C/fb; T=$C/t; DEV=$C/dev
   cp "$INST/lumen-install.sh" "$C/inst/"; cp -R "$INST/lib" "$INST/certs" "$C/inst/"
-  printf 'DEVICE=play6\nVERSION=1.0.5\n' > "$C/inst/release.conf"
+  echo VERSION=1.0.5 > "$C/inst/release.conf"
   cp "$W/fx/allow.txt" "$C/inst/lib/play6/gapps_allow.txt"
   mkdir -p "$DEV/dev/block/mapper" "$DEV/mnt" "$DEV/cache" "$DEV/data/local/tmp" "$DEV/proc" "$DEV/system/etc/xgimi"
   for d in app priv-app etc/permissions etc/sysconfig etc/default-permissions product/app product/priv-app product/overlay \
@@ -305,7 +303,6 @@ end() {
   fi
   if [ "$BROADCAST" = 0 ] && grep -q 'am broadcast' "$FB/adb.log"; then fail "factory reset sent"; fi
   if grep -q 'am broadcast' "$FB/adb.log" && [ "$(grep -c 'am broadcast' "$FB/adb.log")" != 1 ]; then fail "more than one factory reset"; fi
-  if grep -E 'lib/gapps_allow\.txt|lib/gapps_fill\.sh' "$FB/adb.log" | grep -qv 'lib/play6/'; then fail "a Z9X file was used"; fi
   if [ "$CFAIL" = 0 ]; then PASS=$((PASS + 1)); echo "ok   $CASE"
   else FAIL=$((FAIL + 1)); echo "FAIL $CASE"; [ ! -f "$C/out" ] || sed 's/^/     | /' "$C/out" | tail -15; fi
 }
@@ -395,7 +392,7 @@ expect_out "is not the MindTheGapps file this installer accepts for the $NAME"; 
 if grep -qvx 'version' "$FB/adb.log"; then fail "adb used: $(cat "$FB/adb.log")"; fi
 end
 
-begin refuse_z9x_zip_name
+begin refuse_other_zip_name
 cp "$OTHER" "$C/MindTheGapps-14.0.0-arm64-ATV-full-20240523_192016.zip"
 inst '' --ip 192.0.2.50 gapps --zip "$C/MindTheGapps-14.0.0-arm64-ATV-full-20240523_192016.zip"
 expect_rc 1; expect_out "is not the MindTheGapps file this installer accepts for the $NAME"
@@ -534,13 +531,6 @@ inst '' --ip 192.0.2.50 gsf
 expect_rc 0; expect_out "nothing to register"; expect_out "gapps --zip FILE"
 end
 
-begin z9x_files_untouched
-# the Play 6 gapps never reads or pushes the Z9X list or fill script: break both in the copy, it still works
-echo broken > "$C/inst/lib/gapps_allow.txt"; echo broken > "$C/inst/lib/gapps_fill.sh"
-inst 'WRITE\n\n\n' --ip 192.0.2.50 --keep-data gapps --zip "$ZIP"
-expect_rc 0; expect_cmds "$CREATE"
-end
-
 # ---------------------------------------------------------------- the full install with --gapps-zip (one pass, one wipe)
 release() {  # [stock]: a signed release image next to the installer copy (throwaway test key); the projector on stock
   cp "$W/keys/k.pem" "$C/inst/certs/play6/ota.x509.pem"
@@ -664,8 +654,6 @@ inst '' --ip 192.0.2.50 --gapps-zip "$ZIP" flash
 expect_rc 1; expect_out "--gapps-zip belongs to the full install (no command)"
 inst '' --ip 192.0.2.50 --gapps-zip "$ZIP" --keep-data
 expect_rc 1; expect_out "--gapps-zip installs with one data wipe, not with --keep-data"
-inst '' --ip 192.0.2.50 --gapps-zip "$ZIP" --wipe=factory-reset
-expect_rc 1; expect_out "not with --wipe=factory-reset"
 expect_cmds ""; if grep -q -- "-s " "$FB/adb.log"; then fail "the projector was used"; fi
 end
 

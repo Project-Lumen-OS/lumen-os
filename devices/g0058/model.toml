@@ -16,6 +16,7 @@ hardware = 'mt5889'
 abi = 'arm32'
 vendor_sdk = '30'
 apps = 'LumenProjector LumenFrameworkOverlay LumenTvSettingsOverlay LumenHome LumenTvInput LumenLineagePlatformOverlay LumenSetup LumenUpdater LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
+# the oldest first: the installer for a computer takes the file of the last one as the way back of the newer batch, whose Wi-Fi chip only that one drives
 vendor_firmware = 'v1.7.116 v1.8.127'
 hal_transport = 'hidl'
 hal_family = 'play6-hidl'
@@ -74,6 +75,12 @@ restore_stock = 'G0058:v1.7.116>v1.7.116,v1.8.127>v1.8.127'
 [installer]
 # no A/B, no /metadata, no trial system: the computer installer only
 status = 'computer_only'
+# What that installer has to know beside the words above. ./gradlew :image-plan:modelTables writes installer/lib/projector.conf of all of them.
+# The partitions of super, and how many of its bytes stay free for its metadata.
+logical = 'system vendor'
+super_reserve = '4194304'
+# the MD5 of each official file of restore_files, which the installer asks of the files on the recovery stick
+restore_md5 = 'v1.7.116:55ae66ed7e14a20759ea4b9d5686d591 v1.8.127:a14277a6c73676487a7de5ede36dc017'
 
 [cast]
 # stock logs v1.7.116 features.txt (android.hardware.wifi.direct) and v1.1.67 boot logcat (wirelessscreen running)

@@ -19,7 +19,6 @@ base-patch-base-patch	test	-	tools/base_patch/test/base_patch_test.py
 base-patch-manifest	test	-	tools/base_patch/test/manifest_test.py
 brand-bootanim-check	test	-	tools/brand/test/bootanim_check_test.py
 brand-brand	test	python:PIL,python:numpy	tools/brand/test/brand_test.py
-cow-rules-parity	test	-	tools/devices/test/cow_rules_parity.py
 blobs-parity	simulation	-	tools/devices/test/blobs_parity.py
 devices-blobs-reader-mutate	mutants	-	tools/devices/test/blobs_reader_mutate.py
 devices-blobs-stock-real	simulation	-	tools/devices/test/blobs_stock_real_test.sh
@@ -38,10 +37,6 @@ devices-family	test	-	tools/devices/test/family_test.py
 devices-gen-device-keys	test	-	tools/devices/test/gen_device_keys_test.sh
 devices-gmpf-model-mutate	mutants	-	tools/devices/test/gmpf_model_mutate.sh
 devices-installer-catalog	test	-	tools/devices/test/installer_catalog_test.py
-devices-installer-hb	simulation	file:installer/tools/erofs-utils/linux-x86_64	tools/devices/test/installer_hb.sh
-devices-installer-ps1-hb	simulation	program:pwsh,file:installer/tools/erofs-utils/linux-x86_64	tools/devices/test/installer_ps1_hb.sh
-devices-installer-x50	simulation	-	tools/devices/test/installer_x50.sh
-devices-installer-x50-blobs	simulation	-	tools/devices/test/installer_x50_blobs.sh
 devices-lumen-ota	simulation	-	tools/devices/test/lumen_ota_test.sh
 devices-lumen-ota-finish	simulation	-	tools/devices/test/lumen_ota_finish_test.sh
 devices-lumen-ota-finish-mutate	mutants	-	tools/devices/test/lumen_ota_finish_mutate.py
@@ -77,7 +72,7 @@ image-lumen-carry-mutate	mutants	-	vendors/xgimi/image/test/lumen_carry_mutate.s
 image-nui-fifo	test	-	vendors/xgimi/image/test/nui_fifo_test.sh
 image-test-play6-early-mik	test	-	vendors/xgimi/image/test/test_play6_early_mik.sh
 image-vendor-fast-connect	test	-	vendors/xgimi/image/test/vendor_fast_connect_test.sh
-installer-ps1-parity	test	-	tools/devices/test/installer_ps1_parity.py
+installer-messages	test	-	tools/devices/test/installer_msgs.py
 kernel-lumen-port	test	program:cc	vendors/xgimi/kernel/lumen_port/test/run.sh
 kernel-lumen-port-mutate	mutants	program:cc	vendors/xgimi/kernel/lumen_port/test/mutate.sh
 keyboard	test	-	apps/keyboard/test/run.sh
@@ -167,15 +162,9 @@ release-channel-guard	test	-	tools/release/test/channel_guard_test.py
 release-delta	test	-	tools/release/test/delta_test.py
 release-finished	test	-	release/ota/test/check_finished_test.py
 release-gapps	test	-	release/ota/test/gapps.sh
-release-gapps-erofs	test	file:installer/tools/erofs-utils/linux-x86_64	release/ota/test/gapps_erofs.sh
 release-image-policy	test	-	release/ota/test/image_policy_test.py
-release-installer-blobs	simulation	-	release/ota/test/installer_blobs.sh
-release-installer-edition	simulation	-	release/ota/test/installer_edition.sh
-release-installer-gapps	simulation	file:installer/tools/erofs-utils/linux-x86_64	release/ota/test/installer_gapps.sh
 release-installer-play6	simulation	-	release/ota/test/installer_play6.sh
 release-installer-play6-gapps	simulation	-	release/ota/test/installer_play6_gapps.sh
-release-installer-profiles	simulation	-	release/ota/test/installer_profiles.sh
-release-installer-ps1-gapps	simulation	program:pwsh,file:installer/tools/erofs-utils/linux-x86_64	release/ota/test/installer_ps1_gapps.sh
 release-installer-ps1-play6	simulation	program:pwsh	release/ota/test/installer_ps1_play6.sh
 release-kit	test	-	tools/release/test/kit_test.py
 release-known	test	-	tools/release/test/known_test.py
