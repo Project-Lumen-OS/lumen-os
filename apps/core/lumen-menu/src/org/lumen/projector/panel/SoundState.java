@@ -2,8 +2,7 @@
 package org.lumen.projector.panel;
 
 /**
- * What the Sound page shows for "Sound enhancement" and the equalizer, from the vendor reads (plain Java, host tested
- * by sh test/sound/run.sh).
+ * What the Sound page shows for "Sound enhancement" and the equalizer, from the vendor reads (plain Java).
  *
  * Stock (settings SoundHelper.getDtsModeV5 over GmAudioManager.getSoundProcessTypeFusion): 43 on reads as 100 (the
  * old DTS switch, no row of the Z9X list), 26 == 5 is DTS Virtual:X, every other process is Harman Kardon; the row
@@ -16,7 +15,7 @@ package org.lumen.projector.panel;
  * Lumen keeps one difference on purpose: a process that is neither 2 nor 5 (or 43 on, or a failed read) shows no
  * choice ("—") instead of stock's Harman, so choosing either option sends it.
  */
-final class SoundState {
+public final class SoundState {
     private SoundState() {}
 
     /** IGmpf 26 process values (GmpfClient.SoundProcess). */
@@ -54,7 +53,7 @@ final class SoundState {
     }
 
     /** The equalizer works in Harman (AMP) mode only: in DTS the vendor's DTS tuning owns the same PEQ. */
-    static boolean eqUsable(Integer process, Boolean dts43) {
+    public static boolean eqUsable(Integer process, Boolean dts43) {
         return Boolean.FALSE.equals(dts43) && process != null && process == HARMAN;
     }
 

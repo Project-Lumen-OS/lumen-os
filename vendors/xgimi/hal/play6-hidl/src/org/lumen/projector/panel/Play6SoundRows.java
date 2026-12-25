@@ -22,7 +22,7 @@ final class Play6SoundRows extends Play6Rows {
                 Integer w = Play6MenuGates.SOUND_MODE.wire(value);
                 if (w == null) throw new IllegalArgumentException("sound mode " + value);
                 g.setSoundEffect(Play6Values.soundEffect(w));                        // 61
-                org.lumen.projector.audio.P6SoundEq.afterSoundModeChange(app);
+                org.lumen.projector.audio.Play6Peq.afterSoundMode();
                 return null;
             }
             case SOUND_EARC:

@@ -104,7 +104,7 @@ public final class AiSoundEngine {
     private static final long STABLE_MS = 2_000;
     private static final long MIN_GAP_MS = 10_000;
     private static final long BLOCKED_RETRY_MS = 10_000;
-    /** Same schedule as SoundEq (the same vendor restore can land as late as these). */
+    /** As the equalizer (HidlPeq): the same vendor restore can land as late as these. */
     private static final long[] BOOT_RESEND_MS = {20_000, 130_000, 180_000};
     /** Idempotent re-send of the current sub-mode while AI is on, the screen on and the speaker in use. */
     private static final long PERIODIC_RESEND_MS = 60_000;

@@ -23,6 +23,6 @@ lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("re
 lumen.resourceNames("org.lumen.icons")
 lumen.classes("main", listOf("vendors/xgimi/hal/aidl-gmpf/src", "apps/LumenProjector/core/src", "apps/core/lumen-core/src", "apps/core/lumen-menu/src",
     "apps/core/lumen-module-api/src", "apps/core/lumen-netapi/src").map(lumen.gsi::resolve), "org/lumen/projector/display/RuntimeStereo.java")
-sourceSets["robolectricTest"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/robolectric"))
+sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor").map { lumen.moduleDir.resolveSibling(it) })
 
 tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "devices/g0130/hal", "devices/g0147/hal") }

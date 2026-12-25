@@ -8,7 +8,6 @@ import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.Ui;
 import org.lumen.projector.audio.AiSoundEngine;
-import org.lumen.projector.audio.SoundEq;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
@@ -32,7 +31,7 @@ final class HbSoundRows extends HbRows {
         }
     }
 
-    /** HAL thread: sound mode, AI through the engine, the equalizer curve rewritten after a user change. */
+    /** HAL thread: sound mode, AI through the engine. */
     private String setSoundMode(String value, GmpfClient g) throws Exception {
         Integer w = HbMenuGates.SOUND_MODE.wire(value);
         if (w == null) throw new IllegalArgumentException("sound mode " + value);
@@ -44,7 +43,6 @@ final class HbSoundRows extends HbRows {
             AiSoundEngine.noteMode(e.wire, "user");
         }
         SoundProfiles.rememberMode(app, e);
-        SoundEq.afterUserModeChange(g, "6(" + e.wire + ")");
         return null;
     }
 

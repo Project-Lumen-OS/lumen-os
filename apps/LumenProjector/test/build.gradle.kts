@@ -10,7 +10,7 @@
 //                    of them against its finished menu
 //                    game (core/game): the rules of the game mode against vendors that record their calls
 //                    picture: the picture modes of every model against its finished menu; panel: the menu rules of the three
-//                    gmpf families (HidlMenuRules, HbMenuGates, Play6MenuGates)
+//                    gmpf families (HidlMenuRules, HbMenuGates, Play6MenuGates); audio: the rules of the sound settings
 //   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn
 //                    EyeKeysTest: the keys while the eye protection window is up; LevelLoanTest: the light level that a page of
 //                    the Play 6 borrows
@@ -50,6 +50,10 @@ tasks.named<Test>("test") {
 // the rules of the game mode
 lumen.classes("main", listOf("apps/LumenProjector/core/src", "apps/core/lumen-menu/src").map(lumen.gsi::resolve),
     *listOf("GameState", "AllmGame", "NonGameClose", "GameHdr", "GamePicture", "GameTypeAuto").map { "org/lumen/projector/game/$it.java" }.toTypedArray())
+
+// when a sound setting is written again, and how often an absent audio policy is asked
+lumen.classes("main", listOf("apps/LumenProjector/core/src", "vendors/xgimi/hal/gmpf/src").map(lumen.gsi::resolve),
+    *listOf("AudioPortRules", "EqWrite", "WakeReapply").map { "org/lumen/projector/audio/$it.java" }.toTypedArray())
 
 // the picture modes and the menu rules of the gmpf families
 lumen.classes("main", listOf("gmpf", "hidl-gmpf", "aidl-gmpf").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") }, "org/lumen/projector/picture/PictureModes.java",

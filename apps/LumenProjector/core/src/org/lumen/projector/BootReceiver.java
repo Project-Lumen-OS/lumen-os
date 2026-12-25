@@ -12,7 +12,7 @@ import org.lumen.projector.sys.SystemFixes;
 
 /**
  * BOOT_COMPLETED (and LOCKED_BOOT_COMPLETED, harmless): kick the HAL handshake, the audio fixer, the
- * v6.3.1 audio path report, the v6.4 equalizer boot re-apply and the v6.1 runtime system fixes (module "sys", BOOT_COMPLETED only),
+ * v6.3.1 audio path report and the v6.1 runtime system fixes (module "sys", BOOT_COMPLETED only),
  * and the v6.5 boot-dark check (StandbyController.onBootCompleted).
  * Lumen OS 1.0: Recents boot-clean, first-boot disables and the ASSISTANT role (MemoryGuard; the
  * runtime USER_UNLOCKED receiver in App triggers the same), and the launcher repair
@@ -63,11 +63,6 @@ public final class BootReceiver extends BroadcastReceiver {
             Log.e("LumenProjector", "BootReceiver audio path", t);
         }
         org.lumen.audio.SoundOutput.onBootCompleted();
-        try {
-            org.lumen.projector.audio.SoundEq.onBootCompleted(ctx);    // v6.4 equalizer after the vendor restore
-        } catch (Throwable t) {
-            Log.e("LumenProjector", "BootReceiver equalizer", t);
-        }
         try {
             org.lumen.projector.audio.AiSoundEngine.onBootCompleted(ctx);   // v6.4 AI sub-mode after the vendor restore
         } catch (Throwable t) {

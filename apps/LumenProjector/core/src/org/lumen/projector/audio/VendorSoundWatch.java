@@ -20,7 +20,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * v6.4: notices when the vendor runs its own sound-effect restore (wake / boot / output change), so
- * SoundEq and AiSoundEngine re-apply when the vendor actually wrote, not only on guessed delays.
+ * the equalizer and AiSoundEngine re-apply when the vendor actually wrote, not only on guessed delays.
  *
  * Signal (libxgimi disassembly, stock analysis + this build's notes):
  *  - Msrv_AudioManage_Control::_setSoundEffectsMode @0x159bdf0 always begins with
@@ -47,7 +47,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * A vendor change fires the listeners once the serial is stable for {@link #SETTLE_MS} (a wake runs
  * several calls in a row), at most once per {@link #MIN_FIRE_GAP_MS}. Polled every
  * {@link #POLL_MS} while the screen is on (one int read from a mapped page; no HAL, no binder).
- * When the area cannot be mapped the watch stays off and the one wake timer of SoundEq /
+ * When the area cannot be mapped the watch stays off and the one wake timer of the equalizer and of
  * AiSoundEngine (WakeReapply) is the re-apply trigger. Never throws.
  */
 public final class VendorSoundWatch {

@@ -28,7 +28,7 @@ public final class AudioPathReporter implements VendorAudio {
     private static final AudioPathReporter VENDOR = new AudioPathReporter();
     private static Context sApp;
 
-    /** Run on the HAL thread after a 59(P) of this process was confirmed (SoundEq / AiSoundEngine re-apply). */
+    /** Run on the HAL thread after a 59(P) of this process was confirmed (the equalizer and AiSoundEngine write again). */
     public interface PathListener { void onPathConfirmed(int path); }
 
     private AudioPathReporter() {}

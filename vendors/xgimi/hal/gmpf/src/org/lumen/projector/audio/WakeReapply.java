@@ -4,11 +4,10 @@ package org.lumen.projector.audio;
 import org.lumen.projector.hal.AudioPath;
 
 /**
- * When Lumen writes a sound setting of the built-in speaker again after a wake (plain Java, host tested by
- * apps/core/lumen-menu/test/sound/run.sh).
+ * When Lumen writes a sound setting of the built-in speaker again after a wake (plain Java).
  *
  * Stock restores the sound settings once per wake: the vendor's own Resume restore, one run. Lumen's settings that this
- * restore can undo (the SoundEq curve, the AI sound sub-mode, the Play 6 equalizer) are written again ONCE: when
+ * restore can undo (the curve of PeqEngine, the AI sound sub-mode) are written again ONCE: when
  * VendorSoundWatch sees the vendor restore run (the vendor is done with it), or, where no watch reads it, one timer
  * after SCREEN_ON. A second write only when the HAL refused the first (its reply: the PEQ has no getter, the reply of
  * 50 / 51 is the read-back). Never while the output is HDMI ARC / eARC: these settings sit on the built-in speaker path.

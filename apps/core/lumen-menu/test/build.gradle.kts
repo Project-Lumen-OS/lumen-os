@@ -4,6 +4,7 @@
 //                    (InputCopy*Test), MenuRequestTest (the places other apps and the keys ask for), PowerPressTest and
 //                    PowerCountdownTest (the remote's power key, the 15 seconds of Power off), OutputRowsTest (the sound output and
 //                    format rows of every projector), ThreeDModeTest (what the vendor's answers about 3D are called), LensSpotTest (where the lens shift stands)
+//                    SoundStateTest and RepaintGateTest: the Sound page, and a page that reads when it is drawn
 //   robolectricTest  the real MenuController with its rows and popups over a device whose answers the test gives: late reads,
 //                    refused writes, features the unit does not have, BACK and the page a request opens, the end of a menu; the
 //                    caller without a screen (MenuRemoteTest); ScreenReturnTest: BACK from another app's screen; PowerMenuTest: the
@@ -17,6 +18,8 @@ plugins {
 lumen.classes("main", listOf(lumen.moduleDir, lumen.core("lumen-audio")).map { it.resolve("src") }, "org/lumen/menu/InputCopy.java", "org/lumen/menu/FeatureStore.java", "org/lumen/menu/PictureNow.java",
     "org/lumen/menu/MenuRequest.java", "org/lumen/menu/PowerPress.java", "org/lumen/menu/PowerCountdown.java", "org/lumen/menu/PowerItem.java",
     "org/lumen/menu/sound/OutputRows.java", "org/lumen/menu/ThreeDMode.java", "org/lumen/menu/LensSpot.java")
+
+lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/projector/panel/SoundState.java", "org/lumen/projector/panel/RepaintGate.java")
 
 // the menu reaches into most of the shared modules, as in every projector app
 val modules = lumen.gsi.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()

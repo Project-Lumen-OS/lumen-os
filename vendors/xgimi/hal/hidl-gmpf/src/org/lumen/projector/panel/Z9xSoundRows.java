@@ -9,7 +9,7 @@ import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.audio.AiSoundEngine;
-import org.lumen.projector.audio.SoundEq;
+import org.lumen.projector.audio.PeqEngine;
 import org.lumen.projector.cec.EarcLink;
 import org.lumen.projector.hal.SoundEffect;
 
@@ -32,7 +32,7 @@ final class Z9xSoundRows extends Z9xRows {
                 prefs.edit().putBoolean(SoundProfiles.KEY_VOLUME_LEVELING, on).apply();
                 write("42 volume leveling " + on, (g, g2) -> {
                     boolean ok = g.setVolumeBalance(on);
-                    SoundEq.afterVendorCall(g, "42(" + on + ")");
+                    PeqEngine.afterVendorCall(g, "42(" + on + ")");
                     if (!ok) throw new IllegalStateException("42 returned false");
                     return null;
                 }, cb);
@@ -82,7 +82,7 @@ final class Z9xSoundRows extends Z9xRows {
                 AiSoundEngine.noteMode(e.wire, "user");
             }
             SoundProfiles.rememberMode(app, e);
-            SoundEq.afterUserModeChange(g, "61(" + e.wire + ")");
+            PeqEngine.afterVendorCall(g, "61(" + e.wire + ")");
             String label = e == SoundEffect.AI
                     ? text("sound_ai_sub", text(HidlMenuRules.soundLabelRes(AiSoundEngine.shownSubMode() == null ? 1
                     : AiSoundEngine.shownSubMode().wire))) : text(HidlMenuRules.soundLabelRes(e.wire));

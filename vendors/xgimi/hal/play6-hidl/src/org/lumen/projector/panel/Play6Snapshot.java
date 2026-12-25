@@ -82,7 +82,7 @@ final class Play6Snapshot {
     Boolean hdrAuto;
     // GAME (HDMI only): 634 colour range, 661 EDID version
     Integer hdmiRange, edid;
-    // SOUND: the equalizer can work now (26 AMP, 43 no DTS, 60 speaker; audio/P6SoundEq)
+    /** SOUND: the equalizer can work now (audio/Play6Peq). */
     Boolean eqOk;
     /** IGmpf 632 eARC mode (stock voice_earc_sound_v5: true = Auto, false = Off); null = not read. */
     Boolean earc;
@@ -118,7 +118,7 @@ final class Play6Snapshot {
             Battery.noteEco(s.eco);                     // p6-hal, as Battery's own reads
         }
         if (any(parts, ROOT | SOUND)) s.soundEffect = opt("62", g::getSoundEffectRaw);
-        if (any(parts, SOUND)) s.eqOk = org.lumen.projector.audio.P6SoundEq.usable(g);
+        if (any(parts, SOUND)) s.eqOk = org.lumen.projector.audio.Play6Peq.usable(g);
         if (any(parts, SOUND)) s.earc = opt("632", g::getEarc);
         if (any(parts, ROOT | EYE) && Device.hasEyeProtection()) s.eye = opt("151", g::getEyeProtection);
         if (any(parts, ROOT | KEYSTONE)) {

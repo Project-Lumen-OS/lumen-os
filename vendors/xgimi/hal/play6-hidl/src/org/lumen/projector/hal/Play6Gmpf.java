@@ -30,8 +30,6 @@ public final class Play6Gmpf extends GmpfBase<Integer> {
     public static final int PICTURE_GAME = 4;
     /** getAspectRatioRaw: 3 point to point (shown as Original); above ASPECT_MAX the panel repairs it. */
     public static final int ASPECT_POINT = 3, ASPECT_MAX = 4;
-    /** getSoundProcessRaw: the AMP process, the Play 6 default (CustomerEnvTbl sound_process_type 2). */
-    public static final int SOUND_PROCESS_AMP = 2;
     /** Sanity bounds of a digital zoom step (the stock dial has tens of steps). */
     public static final int ZOOM_STEP_MIN = -200, ZOOM_STEP_MAX = 200;
 

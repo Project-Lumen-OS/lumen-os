@@ -53,7 +53,7 @@ import java.util.function.Consumer;
  *  - the rows of the stock picture settings page refuse while the game mode is on, in the AI picture mode (raw 10)
  *    and in Performance, with the stock text on the row (shared PictureSettingsRule);
  *  - the vendor turns dynamic black off after a light / lumens mode / Boost change: the stock notice says so;
- *  - sound: AI sound engine, equalizer repair after a mode change, eARC through EarcLink, output and format
+ *  - sound: AI sound engine, eARC through EarcLink, output and format
  *    through lumen-audio SoundOutput.
  * Values cross as the profile's tokens (HbMenuGates tables); the menu never sees a code.
  */

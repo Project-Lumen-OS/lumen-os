@@ -12,7 +12,6 @@ import org.lumen.projector.audio.AudioPorts;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.KstPoint;
-import org.lumen.projector.hal.SoundProcess;
 import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.HidlMenuRules;
 import org.lumen.projector.panel.PanelRules;
@@ -63,25 +62,9 @@ public final class Family {
     /** ManualFocusWindow: the Z9X stock systemui FocusAdjust.java:586-603: a mouse wheel moves the lens for 200 ms per notch. */
     public static final boolean FOCUS_WHEEL = true;
 
-    /** audio.SoundEq: {@link #eqMode} when the vendor owns the PEQ (nothing is sent). */
-    public static final int EQ_VENDOR = Integer.MIN_VALUE;
-
-    /**
-     * audio.SoundEq, HAL thread: the sound mode (62) whose curve Lumen applies, or {@link #EQ_VENDOR}. On this family
-     * Lumen owns the PEQ only in the AMP (Harman) process: 43 false and 26 = Harman.
-     */
-    public static int eqMode(GmpfClient g, String why, String tag) {
-        Boolean dts = null;
-        Integer proc = null;
-        int mode = -1;
-        try { dts = g.getDtsEffects(); } catch (Throwable t) { Log.w(tag, why + ": 43 " + t); }
-        try { proc = g.getSoundProcessRaw(); } catch (Throwable t) { Log.w(tag, why + ": 26 " + t); }
-        try { mode = g.getSoundEffectRaw(); } catch (Throwable t) { Log.w(tag, why + ": 62 " + t); }
-        if (!Boolean.FALSE.equals(dts) || proc == null || proc != SoundProcess.HARMAN.wire) {
-            Log.i(tag, why + ": not the AMP (Harman) process (26=" + proc + " 43=" + dts + "): the vendor owns the PEQ, nothing sent");
-            return EQ_VENDOR;
-        }
-        return mode;
+    /** GmpfModules: a curve for every sound mode, in the Harman Kardon process. */
+    static void installEqualizer(Context app) {
+        org.lumen.projector.audio.HidlPeq.install(app);
     }
 
     /** audio.AudioPathReporter, GmpfModules.sound: an audio device callback, only while the audio policy answers (AudioPorts). */

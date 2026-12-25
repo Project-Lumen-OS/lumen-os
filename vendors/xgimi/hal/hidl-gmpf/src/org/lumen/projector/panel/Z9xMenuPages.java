@@ -2,50 +2,26 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.os.SystemClock;
-import android.util.Log;
 
 import org.lumen.menu.FeatureId;
-import org.lumen.projector.R;
-import org.lumen.projector.Ui;
-import org.lumen.projector.audio.EqCurve;
-import org.lumen.projector.audio.SoundEq;
-import org.lumen.projector.ui.ChoiceRow;
-import org.lumen.projector.ui.EqBandsRow;
-import org.lumen.projector.ui.NavRow;
-import org.lumen.projector.ui.Notify;
+import org.lumen.projector.audio.PeqEngine;
 import org.lumen.projector.ui.Page;
-import org.lumen.projector.ui.TextRow;
 
 /**
  * Z9X: the device pages shown INSIDE the shared menu (MenuController.Pages), the ones the Z9X
  * 1.0.10 quick panel had: the professional picture pages (ProPicture), HDMI-CEC
- * (CecPage) and the equalizer of the current sound mode (the module's EqBandsRow; values per sound mode in
- * audio.SoundEq). Built once per menu (the menu is rebuilt on a locale change).
+ * (CecPage) and the equalizer of the current sound mode (PeqPage). Built once per menu (the menu is rebuilt on a locale
+ * change).
  */
 public final class Z9xMenuPages implements MenuController.Pages {
-    private static final String TAG = "LumenMenu";
-    /** Equalizer presets in EqCurve.PRESET_* order (Custom last). */
-    static final String[] EQ_PRESET_LABELS = {"eq_preset_flat", "eq_preset_bass", "eq_preset_voice", "eq_preset_night",
-            "eq_preset_custom"};
-    private static final long EQ_LIMIT_NOTE_GAP_MS = 2_000;
-
     private final Context app;
     private final SharedPreferences prefs;
     private final HidlFeatures dev;
     private MenuController menu;
     private ProPicture pro;
     private Page cec;
-    // equalizer (QPC:1264)
-    private Page eqPage;
-    private TextRow eqHint;
-    private ChoiceRow eqPreset;
-    private EqBandsRow eqBands;
-    private NavRow eqReset;
-    private int eqMode = -1;
-    private long eqLimitNoteAt;
+    private PeqPage eq;
 
     public Z9xMenuPages(Context c, HidlFeatures dev) {
         app = c.getApplicationContext();
@@ -53,8 +29,6 @@ public final class Z9xMenuPages implements MenuController.Pages {
         this.dev = dev;
         dev.setEqListener(this::applyEq);
     }
-
-    private String s(int res) { return app.getString(res); }
 
     private String named(String name) { return dev.text(name); }
 
@@ -93,116 +67,36 @@ public final class Z9xMenuPages implements MenuController.Pages {
         return cec;
     }
 
-    // ================================================================== equalizer (v6.4, not in stock; QPC:1264)
-    /** The preset label of the current sound mode's equalizer when it is usable (AMP mode, a valid mode), else null. */
-    static String eqPresetLabel(Context app, HidlMenuRules.In in) {
-        if (in == null || in.soundEffect == null || !SoundEq.validMode(in.soundEffect)) return null;
-        if (!SoundState.eqUsable(in.soundProcess, in.dtsOn)) return null;
-        int p = SoundEq.load(app, in.soundEffect).preset;
-        return EQ_PRESET_LABELS[Math.max(0, Math.min(EQ_PRESET_LABELS.length - 1, p))];
+    // ================================================================== equalizer
+    /** The text that names the preset of the current sound mode while the equalizer works, else null. */
+    static String eqPresetLabel(HidlMenuRules.In in) {
+        PeqEngine eq = PeqEngine.get();
+        if (eq == null || in == null || in.soundEffect == null || !eq.profile.hasMode(in.soundEffect)) return null;
+        return SoundState.eqUsable(in.soundProcess, in.dtsOn) ? PeqPage.name(eq.setting(in.soundEffect).preset) : null;
     }
 
     private Page eq() {
-        if (eqPage != null) return eqPage;
-        eqPage = new Page(named("eq_title"));
-        eqPage.setOnShown(() -> { if (menu != null) menu.refresh(); });
-        eqHint = eqPage.add(new TextRow(app, ""));
-        CharSequence[] presetLabels = new CharSequence[EQ_PRESET_LABELS.length];
-        for (int i = 0; i < presetLabels.length; i++) presetLabels[i] = named(EQ_PRESET_LABELS[i]);
-        eqPreset = eqPage.add(new ChoiceRow(app, named("eq_preset"), presetLabels, (row, i) -> safe("eq preset", () -> {
-            if (!SoundEq.validMode(eqMode) || i < 0 || i > EqCurve.PRESET_CUSTOM) return;
-            SoundEq.savePreset(app, eqMode, i);
-            eqBands.setValues(SoundEq.load(app, eqMode).gains());
-            SoundEq.requestUserApply();
-        })));
-        eqPreset.setCommitDelay(300);
-        eqPreset.setWraps(true);                               // named presets go round (ChoiceRow.setWraps)
-        String[] bandLabels = new String[EqCurve.BANDS];
-        for (int b = 0; b < EqCurve.BANDS; b++) bandLabels[b] = EqCurve.freqLabel(b);
-        eqBands = eqPage.add(new EqBandsRow(app, bandLabels, EqCurve.MIN_HALF, EqCurve.MAX_HALF, new EqBandsRow.Listener() {
-            @Override public int onChange(EqBandsRow row, int band, int wanted) {
-                int[] v = row.getValues();
-                int old = v[band];
-                v[band] = wanted;
-                // the COMBINED curve stays <= +6 dB (7 bands at +6 each would add up to +8.7 dB)
-                if (wanted > old && !EqCurve.withinCap(v)) {
-                    long now = SystemClock.uptimeMillis();
-                    if (now - eqLimitNoteAt > EQ_LIMIT_NOTE_GAP_MS) {
-                        eqLimitNoteAt = now;
-                        Notify.show(app, named("eq_title"), named("eq_limit"));
-                    }
-                    return old;
-                }
-                eqPreset.setSelected(EqCurve.matchPreset(v));
-                return wanted;
-            }
-            @Override public void onLimit(EqBandsRow row, int band, boolean up) {
-                // 60 Hz stops at +3 dB (not +6): say why instead of silently ignoring UP
-                if (!up || band != 0 || row.getValues()[0] < EqCurve.MAX_HALF[0]) return;
-                long now = SystemClock.uptimeMillis();
-                if (now - eqLimitNoteAt > EQ_LIMIT_NOTE_GAP_MS) {
-                    eqLimitNoteAt = now;
-                    Notify.show(app, named("eq_title"), named("eq_bass_limit"));
-                }
-            }
-            @Override public void onCommit(EqBandsRow row) {
-                safe("eq commit", () -> {
-                    if (!SoundEq.validMode(eqMode)) return;
-                    SoundEq.saveCustom(app, eqMode, row.getValues());
-                    eqPreset.setSelected(SoundEq.load(app, eqMode).preset);
-                    SoundEq.requestUserApply();
-                });
-            }
-        }));
-        eqBands.setFormatter(v -> EqCurve.label(v) + " " + named("eq_db"));
-        eqBands.setHints(named("eq_hint_select"), named("eq_hint_adjust"));
-        eqReset = eqPage.add(new NavRow(app, named("eq_reset"), () -> safe("eq reset", () -> {
-            if (!SoundEq.validMode(eqMode)) return;
-            SoundEq.saveCustom(app, eqMode, new int[EqCurve.BANDS]);
-            SoundEq.savePreset(app, eqMode, EqCurve.PRESET_FLAT);
-            eqBands.setValues(new int[EqCurve.BANDS]);
-            eqPreset.setSelected(EqCurve.PRESET_FLAT);
-            SoundEq.requestUserApply();
-            Notify.show(app, named("eq_title"), named("eq_reset_done"));
-        })));
-        eqReset.setChevron(false);
+        if (eq != null) return eq.page();
+        PeqEngine engine = PeqEngine.get();
+        if (engine == null) return null;
+        eq = new PeqPage(app, engine, () -> { if (menu != null) menu.refresh(); });
         applyEq(dev.last());
-        return eqPage;
+        return eq.page();
     }
 
-    /** Main thread, after every read (QPC:1330 applyEq): the rows for the current sound mode and process. */
+    /** Main thread, after every read: the curve of the current sound mode, or why there is none. */
     private void applyEq(HidlMenuRules.In in) {
-        if (eqPage == null) return;
-        boolean ok = in != null;
-        int mode = ok && in.soundEffect != null && SoundEq.validMode(in.soundEffect) ? in.soundEffect : -1;
-        boolean amp = ok && SoundState.eqUsable(in.soundProcess, in.dtsOn);
-        boolean dts = ok && SoundState.dtsStored(in.soundProcess, in.dtsOn);
-        boolean usable = amp && mode >= 0;
-        if (!SoundState.eqKeepRows(mode, eqMode, eqBands.isBusy(), eqPreset.isCommitPending())) {   // the user is changing them
-            eqMode = usable ? mode : -1;
-            SoundEq.Setting st = usable ? SoundEq.load(app, mode) : null;
-            eqPreset.setSelected(st != null ? st.preset : -1);
-            eqBands.setValues(st != null ? st.gains() : null);
-        }
-        eqPreset.setRowEnabled(usable);
-        eqBands.setRowEnabled(usable);
-        eqReset.setRowEnabled(usable);
-        CharSequence hint;
-        if (!ok) hint = named("toast_not_ready");
-        else if (dts) hint = named("eq_dts_note");
-        else if (!amp) hint = named("sound_unknown_hint");
-        else if (mode < 0) hint = named("eq_no_mode");
-        else if (in.soundPathActive && in.soundPath != HidlMenuRules.SPEAKER_PATH) hint = named("eq_speaker_only");
-        else hint = dev.text("eq_hint_mode", named(HidlMenuRules.soundLabelRes(mode)));
-        eqHint.setText(hint);
-        if (menu != null) menu.refreshPage(eqPage);
-    }
-
-    private static void safe(String what, Runnable r) {
-        try {
-            r.run();
-        } catch (Throwable t) {
-            Log.e(TAG, what + " failed", t);
-        }
+        if (eq == null) return;
+        int mode = in != null && in.soundEffect != null && PeqEngine.get().profile.hasMode(in.soundEffect) ? in.soundEffect : -1;
+        boolean harman = in != null && SoundState.eqUsable(in.soundProcess, in.dtsOn);
+        String why;
+        if (in == null) why = named("toast_not_ready");
+        else if (SoundState.dtsStored(in.soundProcess, in.dtsOn)) why = named("eq_dts_note");
+        else if (!harman) why = named("sound_unknown_hint");
+        else if (mode < 0) why = named("eq_no_mode");
+        else if (in.soundPathActive && in.soundPath != HidlMenuRules.SPEAKER_PATH) why = named("eq_speaker_only");
+        else why = dev.text("eq_hint_mode", named(HidlMenuRules.soundLabelRes(mode)));
+        eq.show(mode, harman, why);
+        if (menu != null) menu.refreshPage(eq.page());
     }
 }

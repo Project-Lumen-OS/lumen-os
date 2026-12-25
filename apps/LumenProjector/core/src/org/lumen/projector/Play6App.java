@@ -186,9 +186,9 @@ public final class Play6App {
         step("AmbientLight.install", () -> org.lumen.projector.ambient.AmbientLight.install(app));
         // connected hook (no HAL call here) + a speaker Bluetooth role left set goes back to normal
         step("SpeakerMode.install", () -> org.lumen.projector.speaker.SpeakerMode.install(app));
+        // connected hook + SCREEN_ON hook (no HAL call here): the equalizer of the built-in speaker
+        step("Play6Peq.install", () -> org.lumen.projector.audio.Play6Peq.install(app));
         // stock parity: closing / opening the projector (IGmpf 227 event type 4) starts / ends the ambient speaker
-        // 2026-10-21: the equalizer's re-apply triggers (no HAL call here)
-        step("P6SoundEq.install", () -> org.lumen.projector.audio.P6SoundEq.install(app));
         step("SpeakerMode.installLidTrigger", () -> org.lumen.projector.speaker.SpeakerMode.installLidTrigger(app));
         // connected hook + screen hooks (no HAL call here): the magnetic lens mode, IGmpf2 84 / 75 polled while lit
         step("LensWatcher.install", () -> org.lumen.projector.lens.LensWatcher.install(app));

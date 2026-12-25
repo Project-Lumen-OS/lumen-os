@@ -66,22 +66,8 @@ public final class Family {
     /** ManualFocusWindow: not ported to the HB (its stock wheel path is not read yet). */
     public static final boolean FOCUS_WHEEL = false;
 
-    /** audio.SoundEq: {@link #eqMode} when the vendor owns the PEQ (nothing is sent). */
-    public static final int EQ_VENDOR = Integer.MIN_VALUE;
-
-    /**
-     * audio.SoundEq, HAL thread: the sound mode (62) whose curve Lumen applies, or {@link #EQ_VENDOR}. The HB has no
-     * Harman / DTS:X process (26 / 43 are not sent there): the feature
-     * gate AidlFeatures.F.EQUALIZER decides, PENDING until a device check of the HB speaker path turns it ON.
-     */
-    public static int eqMode(GmpfClient g, String why, String tag) {
-        if (!AidlFeatures.on(AidlFeatures.F.EQUALIZER)) {
-            Log.i(tag, why + ": equalizer is " + AidlFeatures.state(AidlFeatures.F.EQUALIZER) + " on the HB, nothing sent");
-            return EQ_VENDOR;
-        }
-        int mode = -1;
-        try { mode = g.getSoundEffectRaw(); } catch (Throwable t) { Log.w(tag, why + ": 62 " + t); }
-        return mode;
+    /** GmpfModules: none. Its stock has no such row, and nobody has traced the way of the sound to the speaker here. */
+    static void installEqualizer(Context app) {
     }
 
     /** audio.AudioPathReporter, GmpfModules.sound: an audio device callback, registered at once (an HB trial review is pending). */

@@ -47,7 +47,7 @@ import org.lumen.projector.hal.SoundProcess;
  * ever sent 42; volume_balance_enable is not in CustomerEnvTbl). A sound-enhancement choice sends
  * 42(false) only while 41 reads true (42 mutes the amp ~750 ms on the speaker path).
  *
- * v6.4 equalizer: every 27 / 44 here is followed by audio.SoundEq.afterVendorCall (the vendor's
+ * v6.4 equalizer: every 27 / 44 here is followed by audio.PeqEngine.afterVendorCall (the vendor's
  * setAdvSnd turns the SoC PEQ off on a process change); that forced apply also covers a 61 sent by
  * ensureMode in the same task.
  *
@@ -168,7 +168,7 @@ public final class SoundProfiles {
         ensureMode(app, g);
         // v6.4: the process change ran setAdvSnd (SoC PEQ off); the EQ of the mode is re-applied in AMP
         // mode, nothing is sent in DTS (the vendor's own DTS bands live there).
-        org.lumen.projector.audio.SoundEq.afterVendorCall(g, "27(" + proc.wire + ")");
+        org.lumen.projector.audio.PeqEngine.afterVendorCall(g, "27(" + proc.wire + ")");
         Integer process = null;
         Boolean dts = null;
         try { process = g.getSoundProcessRaw(); } catch (Throwable t) { Log.w(TAG, "26: " + t); }

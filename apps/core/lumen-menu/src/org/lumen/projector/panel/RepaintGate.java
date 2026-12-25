@@ -2,7 +2,7 @@
 package org.lumen.projector.panel;
 
 /**
- * A repaint of the page on screen is not a showing of it (plain Java, host tested by sh test/sound/run.sh).
+ * A repaint of the page on screen is not a showing of it (plain Java).
  *
  * Every render of the panel runs the shown page's shown hook, and most hooks read the device again (refresh). A
  * repaint that follows a read (apply(), or a device page repainting itself from its read listener) must not read

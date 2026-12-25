@@ -95,7 +95,7 @@ public final class AidlFeaturesTest {
         check(AidlFeatures.on(AidlFeatures.F.GAME_MODE), "GAME_MODE ON");
         check(AidlFeatures.on(AidlFeatures.F.EYE_PROTECTION), "EYE_PROTECTION ON");
         for (AidlFeatures.F f : new AidlFeatures.F[] {AidlFeatures.F.ZOOM_SHIFT, AidlFeatures.F.ROTATION,
-                AidlFeatures.F.EQUALIZER, AidlFeatures.F.UI_RESOLUTION, AidlFeatures.F.MOTION}) {
+                AidlFeatures.F.UI_RESOLUTION, AidlFeatures.F.MOTION}) {
             check(AidlFeatures.state(f) == AidlFeatures.State.PENDING, f + " PENDING");
             check(!AidlFeatures.on(f), f + " not on");
         }

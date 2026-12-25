@@ -140,8 +140,6 @@ public final class AidlFeatures {
          * always there and its output is kept connected (lumen-audio OutputRoles).
          */
         WIRED_HEADPHONE(State.ON, "support_wired_headphone", "false"),
-        /** SoC PEQ equalizer: the HB audio path (Atmos, DTS DRC) is not traced; hidden until a device check. */
-        EQUALIZER(State.PENDING, null),
         /** eARC, HDMI range, EDID: voice_earc_*, signal_*. */
         HDMI(State.ON, null),
         /**

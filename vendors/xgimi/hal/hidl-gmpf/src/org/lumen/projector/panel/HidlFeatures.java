@@ -227,7 +227,7 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
                 org.lumen.projector.home.LauncherSwitcher.currentMode(app));
         SoundEffect sub = AiSoundEngine.shownSubMode();
         in.aiSubWire = sub == null ? 1 : sub.wire;
-        in.eqPresetLabel = Z9xMenuPages.eqPresetLabel(app, in);
+        in.eqPresetLabel = Z9xMenuPages.eqPresetLabel(in);
     }
 
     // ================================================================== rules

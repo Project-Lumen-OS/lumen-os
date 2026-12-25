@@ -793,7 +793,7 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
 
     private static void noteSoundWrite() { lastSoundWriteAt = SystemClock.elapsedRealtime(); }
 
-    /** SetPEQ(band 1..13, gain 0.1 dB, fc 50..20000 Hz, q 0.5..16.0 in tenths). Caller: audio.SoundEq only. */
+    /** SetPEQ(band 1..13, gain 0.1 dB, fc 50..20000 Hz, q 0.5..16.0 in tenths). Caller: audio.PeqEngine only. */
     public int setPeqBand(int band, int gainTenthDb, int fcHz, int qTenth) throws RemoteException {
         return wire.i32x4RetI32(key(SET_PEQ), checkRange("peq band", band, 1, PEQ_BANDS),
                 checkRange("peq gain", gainTenthDb, PEQ_GAIN_MIN, PEQ_GAIN_MAX),

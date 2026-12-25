@@ -40,13 +40,13 @@ final class GmpfModules {
         try { AudioPathReporter.install(app); } catch (Throwable t) { Log.e(TAG, "AudioPathReporter.install", t); }
         // the sound output (stock Sound > Sound output) and the CEC side of it, after the path switch
         org.lumen.audio.SoundOutput.install(app, sound(app));
-        // ===== v6.4: equalizer re-apply triggers (SoC PEQ, IGmpf 50/51) and AI sound (61(3) + 63 per app) =====
-        try { org.lumen.projector.audio.SoundEq.install(app); } catch (Throwable t) { Log.e(TAG, "SoundEq.install", t); }
+        // the equalizer of the built-in speaker where the family has one, then the AI sound (61(3) + 63 per app)
+        try { Family.installEqualizer(app); } catch (Throwable t) { Log.e(TAG, "equalizer", t); }
         try { org.lumen.projector.audio.AiSoundEngine.install(app); } catch (Throwable t) { Log.e(TAG, "AiSoundEngine.install", t); }
         // the vendor's TV events: one callback after every connect of the HAL, before the parts below add themselves
         try { org.lumen.projector.source.GmpfTvEvents.install(); } catch (Throwable t) { Log.e(TAG, "GmpfTvEvents.install", t); }
         try { AiScenePolicy.install(app); } catch (Throwable t) { Log.e(TAG, "AiScenePolicy.install", t); }
-        // vendor sound-restore detector (re-apply EQ / AI sub-mode when the vendor actually wrote)
+        // vendor sound-restore detector (the equalizer and the AI sub-mode are written again when the vendor wrote)
         try { org.lumen.projector.audio.VendorSoundWatch.install(app); } catch (Throwable t) { Log.e(TAG, "VendorSoundWatch.install", t); }
         try {
             OverlayHost.get(app);
@@ -222,7 +222,6 @@ final class GmpfModules {
         try { PowerPolicy.onScreenOn(c.getApplicationContext()); } catch (Throwable t) { Log.w(TAG, "PowerPolicy.onScreenOn: " + t); }
         try { org.lumen.projector.cec.CecPolicy.onScreenOn(c.getApplicationContext()); } catch (Throwable t) { Log.w(TAG, "CecPolicy.onScreenOn: " + t); }
         try { AudioPathReporter.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "AudioPathReporter.onScreenOn: " + t); }
-        try { org.lumen.projector.audio.SoundEq.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "SoundEq.onScreenOn: " + t); }
         try { org.lumen.projector.audio.AiSoundEngine.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "AiSoundEngine.onScreenOn: " + t); }
         try { org.lumen.projector.audio.VendorSoundWatch.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "VendorSoundWatch.onScreenOn: " + t); }
         InputWindow.get().onScreenOn();

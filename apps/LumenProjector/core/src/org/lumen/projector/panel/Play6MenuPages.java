@@ -9,6 +9,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
+import org.lumen.projector.audio.PeqEngine;
 import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.NavRow;
@@ -25,7 +26,7 @@ import org.lumen.projector.ui.ToggleRow;
  *    picture style 175 / 174 with the R / G / B light levels 179 / 178 and the light reset 176(10)); a row the mode
  *    does not have is GONE (rule), never disabled; after local contrast the user's option Same contrast and DBLE
  *    everywhere (picture/ContrastHold, off = stock) with its note;
- *  - sound.eq: the Lumen equalizer presets on the Play 6 speaker (audio/P6SoundEq), only while it can work;
+ *  - sound.eq: the equalizer of the built-in speaker (PeqPage), only while it can work;
  *  - settings.ambient_speaker (pending in menu.json until the module has the id): the stock ambient speaker page.
  * Built once per menu (Play6Menu drops the menu, and these pages with it, when its window closes); the menu's pages API
  * (R6) for repaint, close and the setup gate. Main thread; every HAL call on p6-hal through
@@ -40,7 +41,8 @@ final class Play6MenuPages implements MenuController.Pages {
     private final Context app;
     /** The menu these pages belong to (MenuController.Pages: given with every page call). */
     private MenuController menu;
-    private Page pro, eq, speaker;
+    private Page pro, speaker;
+    private PeqPage eq;
     private Play6Snapshot snap = new Play6Snapshot();
 
     // picture.pro rows
@@ -52,8 +54,6 @@ final class Play6MenuPages implements MenuController.Pages {
     private KeepContrastRow keep;
     private NavRow rgbReset;
     private TextRow proEmpty;
-    // sound.eq
-    private ChoiceRow eqRow;
     // ambient speaker
     private NavRow spkOn;
     private ChoiceRow ambColor, ambEffect, ambLevel, lidRow;
@@ -286,30 +286,12 @@ final class Play6MenuPages implements MenuController.Pages {
     // ================================================================== sound.eq
 
     private Page eq() {
-        if (eq != null) return eq;
-        Page p = new Page(s(R.string.eq_title));
-        // 2026-10-21: the equalizer of the Z9X on the Play 6 speaker (audio/P6SoundEq), only while it can work
-        eqRow = p.add(new P6ChoiceRow(app, s(R.string.eq_title), labels(app, R.string.eq_preset_flat, R.string.eq_preset_bass,
-                R.string.eq_preset_voice, R.string.eq_preset_night), (row, i) -> {
-                    if (!Boolean.TRUE.equals(snap.eqOk)) { refresh(Play6Snapshot.SOUND); return; }
-                    org.lumen.projector.audio.P6SoundEq.choose(app, i);
-                }));
-        eqRow.setCommitDelay(CHOICE_COMMIT_MS);
-        eqRow.setWraps(true);                        // named presets go round (ChoiceRow.setWraps)
-        eqRow.setVisibility(View.GONE);
-        p.setOnShown(() -> refresh(Play6Snapshot.SOUND));
-        eq = p;
-        return p;
+        PeqEngine engine = PeqEngine.get();
+        if (eq == null && engine != null) eq = new PeqPage(app, engine, () -> refresh(Play6Snapshot.SOUND));
+        return eq == null ? null : eq.page();
     }
 
-    private void applyEq() {
-        boolean on = Hal.isReady() && Boolean.TRUE.equals(snap.eqOk);
-        visible(eqRow, on);                           // DTS on or not the speaker: no row (P5 asks to hide the entry)
-        if (on) {
-            eqRow.setSelected(org.lumen.projector.audio.P6SoundEq.preset(app));
-            eqRow.setRowEnabled(true);
-        }
-    }
+    private void applyEq() { eq.show(0, Hal.isReady() && Boolean.TRUE.equals(snap.eqOk), null); }
 
     // ================================================================== the ambient speaker
 

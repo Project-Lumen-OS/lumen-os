@@ -204,7 +204,7 @@ public final class Play6MenuGates {
         int gameMode = GameState.UNKNOWN;
         /** LauncherSwitcher token (lumen / classic), null when the choice is not available. */
         String launcher;
-        /** audio/P6SoundEq can work now (the Play 6 speaker, DTS off); null = not read. */
+        /** The equalizer (audio/Play6Peq) can work now (the Play 6 speaker, DTS off); null = not read. */
         Boolean eqOk;
     }
 
