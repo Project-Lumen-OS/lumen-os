@@ -92,6 +92,7 @@ base      apps/LumenProjector/core
 # what this model's stock has of the optional parts of the core (apps/LumenProjector/core.features)
 feature   quick-3d panel-rules kst-restore audio-ports curtain-align
 feature   hdmi-core-caps boost-rules
+feature   corners rotation
 drop      src/org/lumen/projector/hal/HalCodes.java
 drop      src/org/lumen/projector/hal/OpCodes.java
 top       {device}/hal/app

@@ -45,3 +45,8 @@ menu-play6          src/org/lumen/projector/panel/Play6MenuGates.java src/org/lu
 lamp-standby        src/org/lumen/projector/power/LampStandby.java
 # the Play 6 texts
 texts-play6         res/values*/strings_p6.xml
+# the cards of the four corners and of the picture rotation. An MT9681 family takes each for its row of the menu (host/activity.features), the
+# families with the gmpf menu and the Play 6 have both
+corners             src/org/lumen/projector/geometry/AcceptedLine.java src/org/lumen/projector/geometry/CornerSession.java src/org/lumen/projector/geometry/Corners.java src/org/lumen/projector/geometry/CornersIo.java
+corners             src/org/lumen/projector/panel/CornerPanel.java src/org/lumen/projector/panel/CornerView.java res/values*/strings_corners.xml
+rotation            src/org/lumen/projector/panel/RotateIo.java src/org/lumen/projector/panel/RotatePanel.java res/values*/strings_rotation.xml

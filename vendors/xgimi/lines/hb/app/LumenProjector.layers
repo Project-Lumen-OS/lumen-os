@@ -96,6 +96,7 @@ feature   curtain-align boost-rules
 feature   stock-labels-aidl
 feature   hdmi-core-caps device-state
 feature   quick-3d
+feature   corners rotation
 # the HB manifest: sharedUserId system, direct boot, the HB receivers and provider (image-plan/README-apps.md)
 patch     vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff
 # never part of an app tree: build output, APKs, notes

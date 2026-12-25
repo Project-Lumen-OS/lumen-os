@@ -86,6 +86,7 @@ base      apps/LumenProjector/core
 # what this model's stock has of the optional parts of the core (apps/LumenProjector/core.features)
 feature   quick-3d panel-rules kst-restore audio-ports curtain-align
 feature   hdmi-core-caps boost-rules
+feature   corners rotation
 # the sessions of Turn off light on black frames and Dynamic laser run in their Lumen Store modules on Lumen Core
 skip      src/org/lumen/aipq/BlackFrameRun.java src/org/lumen/aipq/DynamicLightRun.java
 skip      build/ test/ tools/ *.apk CHANGES*.md README*.md .DS_Store
