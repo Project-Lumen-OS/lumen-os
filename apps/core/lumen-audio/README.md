@@ -47,8 +47,8 @@ The sound of every Lumen projector: where it goes, how loud the vendor's chip pl
   volume or mute change (unchanged values skipped). So the volume is applied once, after the Dolby chain, for Android
   PCM, offload and the HDMI input alike (before, the same index was applied in the mixer for PCM, as an offload stream
   gain and in the DSP for HDMI: PCM apps sounded much louder than offload at one index on the Z9X).
-- The model data: `devices/<code>/audio/chip_volume.tsv`, shipped as the app asset `lumen_audio/chip_volume.tsv` by the
-  model's recipe (`file` line). One row per output: AudioDeviceInfo type, chip key (`spk_volume`, `headphone_volume`,
+- The model data: `audio/chip_volume.tsv` of the model or of its family, shipped as the app asset `lumen_audio/chip_volume.tsv`
+  (`vendors/xgimi/app/LumenProjector.common`). One row per output: AudioDeviceInfo type, chip key (`spk_volume`, `headphone_volume`,
   `bluetooth_volume` with `;device=` on the Android 14 stocks, `usb_volume`, `xgimi_pcm_volume`), and its vendor path;
   `fixed` rows (stock fixed volume devices), `levels after-end` (the Play 6 HAL keeps no level per sink). HDMI ARC /
   eARC keep AOSP's full volume behaviour: the sound is the stock one (mixer at 0 dB, no chip key, the soundbar's own

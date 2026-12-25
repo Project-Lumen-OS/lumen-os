@@ -1,0 +1,8 @@
+# What the projector app of every model with the gmpf interface has: Z9X, RS 20, Z9X HB and Play 6.
+include   vendors/xgimi/app/LumenProjector.common
+# the shared clients of the interface. The adapters have the transport, the codes and the rules
+module    lumen-gmpf
+# the eye protection window, the same as in LumenEyeGuard
+module    lumen-eye
+# where the vendor says which model this is
+file      vendors/xgimi/vendor.conf assets/lumen_vendor/vendor.conf

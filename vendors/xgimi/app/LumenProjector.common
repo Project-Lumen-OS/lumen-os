@@ -1,0 +1,17 @@
+# What the projector app of every XGIMI model has beside the shared modules. {device}/NAME is the file of the model, or of the nearest of its families
+# that has one.
+include   apps/LumenProjector/app.modules
+# the input on the video window and what follows it
+module    lumen-hdmi
+# the voice assistant: the mic key, the capsule, its commands and its rows of the menu
+module    lumen-voice
+# HDMI-CEC: the page, the vendor's wake flag, what the devices hear of the standby, and the stock defaults of every model
+module    lumen-cec
+file      devices/_image/cec_defaults.tsv assets/lumen_cec/defaults.tsv
+# the data of the model: its menu, the rows of the signal panel and of the sensor card, its inputs, its volume steps, its picture modes
+menu      {device}/menu.json assets/lumen_menu/menu.json
+file      {device}/signal.tsv assets/lumen_signal/items.tsv
+file      {device}/sensors.tsv assets/lumen_sensors/items.tsv
+file      {device}/source.tsv assets/lumen_source/source.tsv
+file      {device}/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv
+file      {device}/hal/picture_modes.tsv assets/lumen_hal/picture_modes.tsv

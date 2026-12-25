@@ -1,0 +1,16 @@
+# The projector app of the Z9X and of the RS 20 line, which differ in their version, their menu and the codes of their firmware.
+include   vendors/xgimi/app/LumenProjector.gmpf
+module    lumen-gamemenu
+file      {device}/wallcolor.conf assets/lumen_wallcolor/model.conf
+# what the arguments of a call may be, asked by the HIDL transport as by the AIDL one
+file      vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java src/org/lumen/hal/ArgSpec.java
+# the gmpf layer, the HIDL transport and the HIDL gmpf adapter: clients, code tables, its part of the menu
+base      vendors/xgimi/hal/gmpf
+base      vendors/xgimi/hal/hidl
+base      vendors/xgimi/hal/hidl-gmpf
+base      apps/LumenProjector/core
+# what the stock of these models has of the optional parts (apps/LumenProjector/core.features)
+feature   quick-3d panel-rules kst-restore audio-ports curtain-align
+feature   hdmi-core-caps boost-rules
+feature   corners rotation zoom zoom-steps
+skip      test/ tools/

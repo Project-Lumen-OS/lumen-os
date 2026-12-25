@@ -201,7 +201,7 @@ open class LumenExtension(private val project: Project) {
             "rm -rf \"\$1\" && mkdir -p \"\$1\" && sh tools/apps/app menus \"\$1\" && sh tools/apps/app every-recipe > \"\$1/recipes.tsv\"",
             "models", out.get().asFile.path)
         write.configure {
-            inputs.files(project.fileTree(gsi) { include("devices/**", "vendors/**/*.json", "vendors/**/*.toml", "vendors/**/*.layers", "vendors/**/*.tsv") })
+            inputs.files(project.fileTree(gsi) { include("devices/**", "vendors/**/*.json", "vendors/**/*.toml", "vendors/**/*.tsv", "vendors/**/app/*", "apps/*/app.*") })
                 .withPathSensitivity(PathSensitivity.RELATIVE)
             outputs.dir(out)
         }

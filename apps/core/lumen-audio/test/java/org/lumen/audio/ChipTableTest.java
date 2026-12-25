@@ -6,9 +6,12 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import org.junit.jupiter.api.Test;
 
@@ -48,18 +51,20 @@ final class ChipTableTest {
 
     /** An app without the table leaves the volume to Android's mixer and the DSP at once: far too quiet, or silent. */
     @Test
-    void everyRecipeOfTheVendorShipsATable() throws Exception {
-        int n = 0;
-        for (String top : new String[] {"devices", "vendors/xgimi/lines", "vendors/xgimi/platforms"}) {
-            for (File d : new File(TREE, top).listFiles()) {
-                File f = new File(d, "app/LumenProjector.layers");
-                String s = f.isFile() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : "";
-                if (!s.contains("vendors/xgimi/hal/")) continue;
-                n++;
-                assertWithMessage(top + "/" + d.getName()).that(s).contains("/audio/chip_volume.tsv assets/lumen_audio/chip_volume.tsv\n");
-            }
+    void everyProjectorAppOfTheVendorShipsATable() throws Exception {
+        Map<String, List<String>> apps = new TreeMap<>();
+        for (String line : Files.readAllLines(Path.of(System.getProperty("lumen.models"), "recipes.tsv"))) {
+            String[] cells = line.split("\t");   // the model, the app, a line of its recipe
+            if (cells[1].equals("LumenProjector")) apps.computeIfAbsent(cells[0], m -> new ArrayList<>()).add(cells[2]);
         }
-        assertWithMessage("recipes found").that(n).isAtLeast(5);
+        int n = 0;
+        for (Map.Entry<String, List<String>> app : apps.entrySet()) {
+            if (app.getValue().stream().noneMatch(l -> l.contains("vendors/xgimi/hal/"))) continue;
+            n++;
+            assertWithMessage(app.getKey()).that(app.getValue().stream().filter(l -> l.matches("file +\\S+/audio/chip_volume\\.tsv assets/lumen_audio/chip_volume\\.tsv")).count())
+                    .isEqualTo(1);
+        }
+        assertWithMessage("projector apps found").that(n).isAtLeast(30);
     }
 
     @Test

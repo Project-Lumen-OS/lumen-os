@@ -35,4 +35,4 @@ lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
 
-tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "devices/g0082/sensors.tsv", "devices/g0082/hal", "vendors/xgimi/lines/rs20/hal", "vendors/xgimi/hal/hidl-gmpf/test/menu") }
+tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "vendors/xgimi/lines/z9x/sensors.tsv", "devices/g0082/hal", "vendors/xgimi/lines/rs20/hal", "vendors/xgimi/hal/hidl-gmpf/test/menu") }
