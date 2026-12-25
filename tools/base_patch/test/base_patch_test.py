@@ -96,8 +96,38 @@ def main():
         bp.rows = lambda: [dict(row, out=bp.PENDING)]
         check("patched_apk refuses an unpinned fix", raises(lambda: bp.patched_apk("system/app/X/X.apk", apk, w,
                                                                                    fix_dir)))
+        # what the image build takes: the result of the whole chain, made anew from the file in its place below a base
+        mid = b"dex\n035\0" + b"C" * 4000
+        chain = [dict(row, id="one", out=hashlib.sha256(mid).hexdigest()),
+                 dict(row, id="two", base=hashlib.sha256(mid).hexdigest())]
+        bp.rows = lambda: chain
+        real_build = bp.build_dex
+
+        def built(r, dex, out_dir):
+            os.makedirs(os.path.dirname(bp.dex_file(r, out_dir)), exist_ok=True)
+            open(bp.dex_file(r, out_dir), "wb").write({"one": mid, "two": new_dex}[r["id"]])
+        base, files = os.path.join(w, "base"), os.path.join(w, "files")
+        try:
+            bp.build_dex = built
+            check("files refuses a base without the file", raises(lambda: bp.made_files(base, files)))
+            os.makedirs(os.path.join(base, "system/app/X"))
+            make_apk(os.path.join(base, "system/app/X/X.apk"), base_dex)
+            bp.made_files(base, files)
+            made = {n: open(os.path.join(files, n), "rb").read() for n in sorted(os.listdir(files))}
+            check("files gives the classes with every fix and the manifest",
+                  made == {"X.dex": new_dex, "X.xml": b"<manifest/>" * 50})
+            make_apk(os.path.join(base, "system/app/X/X.apk"), mid)
+            check("files refuses another base dex", raises(lambda: bp.made_files(base, files)))
+        finally:
+            bp.build_dex = real_build
     finally:
         bp.rows = real_rows
+
+    # the image build brings the two libraries from inputs.lock, under the same names and digests
+    with open(os.path.join(bp.G, "inputs.lock"), encoding="utf-8") as f:
+        lock = {c[1]: (c[7], c[3]) for c in (line.split("\t") for line in f) if len(c) > 7}
+    check("inputs.lock has the libraries of tools.tsv",
+          all(lock.get(n) == (url, pin) for n, url, pin in bp.table("tools.tsv") if n.endswith(".jar")))
 
     # 3. compare(): dexdump texts of a base and a relaid result
     head = "Class #%d            -\n  Class descriptor  : '%s'\n"

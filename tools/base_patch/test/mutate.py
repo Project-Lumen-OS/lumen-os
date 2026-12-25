@@ -54,6 +54,7 @@ MUTANTS = {
     "other_chain_taken": (BP, "            if c[0][\"base\"] == have:\n", "            if True:\n"),
     "chain_last_only": (BP, "    for r in fixes:\n", "    for r in fixes[-1:]:\n"),
     "chain_first_only": (BP, "    for r in fixes:\n", "    for r in fixes[:1]:\n"),
+    "files_first_fix_only": (BP, "            for r in chain(path, data):\n", "            for r in chain(path, data)[:1]:\n"),
     "build_skips_chain": (BP, "        dex = open(fixed_dex(prev, dex, out_dir), \"rb\").read()\n", "        pass\n"),
     "link_never_stops": (BP, "    if bad:\n        raise Stop(f\"{len(bad)} references", "    if False:\n        raise Stop(f\"{len(bad)} references"),
     "link_any_static": (BP, "            elif where != op.startswith(STATIC_OPS) and not holder.startswith(\"[\"):",
@@ -172,6 +173,7 @@ def main():
         g = os.path.dirname(os.path.dirname(P))
         for d in COPY:
             shutil.copytree(os.path.join(g, d), os.path.join(tree, d), ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy(os.path.join(g, "inputs.lock"), tree)
         rc, out = run(tree)
         if rc != 0:
             print(out)

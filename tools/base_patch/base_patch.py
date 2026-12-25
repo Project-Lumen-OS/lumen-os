@@ -6,6 +6,9 @@
                                                   -> DIR/ID/classes.dex (default build/base_patch); prints its sha256
   base_patch.py apply PATH APK OUT.apk [--dex-dir DIR]
                                                   APK with the patched classes.dex (what a signer does before it signs)
+  base_patch.py files BASE OUT                    every file of patches.tsv below BASE, by its image path
+                                                  -> OUT/NAME.dex and OUT/NAME.xml, its classes.dex and its
+                                                  AndroidManifest.xml with all of its fixes (what the image build takes)
   base_patch.py list
 
 A fix is the source of the replaced class (with its nested classes) in the folder named by its id; the class column
@@ -609,6 +612,29 @@ def patched_apk(path, apk, work, dex_dir=None):
     return out
 
 
+def made_files(base, out_dir):
+    """OUT/NAME.dex and OUT/NAME.xml of every file of patches.tsv, made anew from the files below base. The manifest is
+    there without a fix too: then it is the one of the base."""
+    work = tempfile.mkdtemp(prefix="base-patch-")
+    try:
+        for path in dict.fromkeys(r["path"] for r in rows()):
+            apk = os.path.join(base, path)
+            if not os.path.isfile(apk):
+                raise Stop(f"{base} has no {path}")
+            data, xml = apk_dex(apk), apk_manifest(apk)
+            for r in chain(path, data):
+                data = open(fixed_dex(r, data, work), "rb").read()
+                xml = fixed_manifest(r, xml)
+            name = os.path.splitext(os.path.basename(path))[0]
+            os.makedirs(out_dir, exist_ok=True)
+            for ending, content in (("dex", data), ("xml", xml)):
+                with open(os.path.join(out_dir, f"{name}.{ending}"), "wb") as f:
+                    f.write(content)
+                print(f"{sha256(content)}  {name}.{ending}")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -621,11 +647,16 @@ def main():
     a.add_argument("apk")
     a.add_argument("out")
     a.add_argument("--dex-dir")
+    m = sp.add_parser("files")
+    m.add_argument("base")
+    m.add_argument("out")
     sp.add_parser("list")
     x = ap.parse_args()
     try:
         if x.cmd == "build":
             build(x.id, x.apk, x.out)
+        elif x.cmd == "files":
+            made_files(x.base, x.out)
         elif x.cmd == "apply":
             work = tempfile.mkdtemp(prefix="base-patch-")
             try:
