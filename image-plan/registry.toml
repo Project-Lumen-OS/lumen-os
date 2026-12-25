@@ -367,7 +367,7 @@ candidates = ['v6.9.26 1.0.10-beta1 owner-20261225']
 [model_g0155]
 parent = 'layer_rs30_flagship'
 engine = 'update_engine'
-stock = 'v1.1.42 v1.1.78 v1.1.66'
+stock = 'v1.2.28 v1.1.42 v1.1.78 v1.1.66'
 brand = 'xgimi'
 members = 'g0155'
 recipe = 'rs30'
@@ -389,7 +389,7 @@ candidates = ['v1.2.5 1.0.10-beta1 owner-20261225']
 [model_g0169]
 parent = 'layer_rs30_flagship'
 engine = 'update_engine'
-stock = 'v1.2.11 v1.1.78 v1.1.66'
+stock = 'v1.2.28 v1.2.11 v1.1.78 v1.1.66'
 brand = 'xgimi'
 members = 'g0169'
 recipe = 'rs30'
@@ -411,7 +411,7 @@ candidates = ['v1.2.5 1.0.10-beta18 owner-20261225']
 [model_g0171]
 parent = 'layer_rs30_flagship'
 engine = 'update_engine'
-stock = 'v1.2.11 v1.1.78 v1.1.66'
+stock = 'v1.2.28 v1.2.11 v1.1.78 v1.1.66'
 brand = 'xgimi'
 members = 'g0171'
 recipe = 'rs30'

@@ -20,7 +20,8 @@ slug = 'rs30proflagship'
 # The G0155's data with its own identity (the Flagship line file): its settings tree athena35profs is the athena35ultramax
 # tree node for node, its feature.xml is the G0155's of the same build (VRR at any game speed since 1.1.66), its gmpf
 # table and stock files are the G0155's v1.1.42 ones byte for byte.
-# Stock firmware: v1.2.11 (recommended), v1.1.66, the build a test unit runs (research/stock_v1166.tsv: every
+# Stock firmware: v1.2.28 (recommended, XGIMI's update of 2026-12-17: research/stock_v1228.tsv, read from the official FULL
+# OTA and a test unit, every input of the image is the v1.2.11 one), v1.2.11, v1.1.66, the build a test unit ran (research/stock_v1166.tsv: every
 # input of the image is the same on both, its gmpf table, blobs, vendor policy, kernel config, model files and tree),
 # and v1.1.78, the next build of the v1.1.66 branch that units took from XGIMI's updater (research/stock_v1178.tsv,
 # a user report: the same inputs again).
@@ -28,7 +29,7 @@ slug = 'rs30proflagship'
 codename = { fact = 'codename' }
 name = { fact = 'name' }
 models = 'G0171'
-vendor_firmware = 'v1.2.11 v1.1.78 v1.1.66'
+vendor_firmware = 'v1.2.28 v1.2.11 v1.1.78 v1.1.66'
 app_prefix = 'G0171'
 installer_id = 'g0171'
 # install for good and updates (2026-12-16): the wire id is the published installer id; the updater's pair
@@ -63,11 +64,13 @@ stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/downloa
 # project, the same object as XR06C and XR08C): v1.1.66 (folder 65.9 min before the unit's ro.build.date Wed Oct 21
 # 03:26:58 CST 2026; plain md5 ETag 13f9c2c74b626ce4dbc090eb8db6bdc4), v1.1.78 (folder 23.6 min before the ro.build.date
 # Wed Nov 4 15:58:11 CST 2026 of a user report; ETag 9c641376ef8aea51c918299ed90d77b2, its FULL zip post-timestamp is
-# that unit's ro.build.date.utc) and v1.2.11 (folder 23.7 min before the ro.build.date Mon Nov 16 16:14:58 CST 2026 of
-# a user report; ETag 63b9ece7e05776f63d1f5e813581780e).
+# that unit's ro.build.date.utc), v1.2.11 (folder 23.7 min before the ro.build.date Mon Nov 16 16:14:58 CST 2026 of
+# a user report; ETag 63b9ece7e05776f63d1f5e813581780e) and v1.2.28 (HEAD 2026-12-25, folder 15.6 min before the
+# ro.build.date Thu Dec 17 14:24:31 CST 2026 of a test unit; ETag 0285b02ac05255b83efb135f122bdd54, its FULL zip
+# post-timestamp is that unit's ro.build.date.utc).
 restore_file = 'XGIMI_HORSEPOPULAR_XR05C.bin'
-restore_files = 'v1.1.66:2360939264:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.1.66_20261021-022104/XGIMI_HORSEPOPULAR_XR05C.bin v1.1.78:2360873728:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.1.78_20261104-153435/XGIMI_HORSEPOPULAR_XR05C.bin v1.2.11:2441351936:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.2.11_20261116-155115/XGIMI_HORSEPOPULAR_XR05C.bin'
-restore_stock = 'G0171:v1.2.11>v1.2.11,v1.1.78>v1.1.78,v1.1.66>v1.1.66'
+restore_files = 'v1.1.66:2360939264:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.1.66_20261021-022104/XGIMI_HORSEPOPULAR_XR05C.bin v1.1.78:2360873728:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.1.78_20261104-153435/XGIMI_HORSEPOPULAR_XR05C.bin v1.2.11:2441351936:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.2.11_20261116-155115/XGIMI_HORSEPOPULAR_XR05C.bin v1.2.28:2442924800:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.2.28_20261217-140855/XGIMI_HORSEPOPULAR_XR05C.bin'
+restore_stock = 'G0171:v1.2.28>v1.2.28,v1.2.11>v1.2.11,v1.1.78>v1.1.78,v1.1.66>v1.1.66'
 
 [wallcolor]
 # devices/g0171/wallcolor.conf: the stock wall colour adaptation of G0171 (apps/core/lumen-wallcolor README.md), in the

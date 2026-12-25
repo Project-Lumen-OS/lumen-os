@@ -19,7 +19,7 @@ mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_prop.txt
 uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 tag	{TAGP}-{v}-pub
 epoch	{bidepoch}
-budget	3104694272
+budget	3035316224
 type	nativeui_main_exec
 operation	by	path	source	value	mode	uid	gid	label
 line	base	build.prop	-	ro.system.product.cpu.abilist=armeabi-v7a,armeabi	-	-	-	-

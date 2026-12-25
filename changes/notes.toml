@@ -93,6 +93,15 @@ ru = "После игры по HDMI режим изображения на гл�
 short = ["The game picture ends with the game.", "Игровая картинка заканчивается вместе с игрой."]
 
 [[note]]
+id = "stock-1228"
+day = "2026-12-25"
+for = "g0155 g0169 g0171"
+from = "stock-1228.md"
+en = "XGIMI firmware V1.2.28 is supported."
+ru = "Поддерживается прошивка XGIMI V1.2.28."
+short = ["Works on XGIMI firmware V1.2.28.", "Работает на прошивке XGIMI V1.2.28."]
+
+[[note]]
 id = "hdmi-relink"
 day = "2026-12-24"
 for = "all"

@@ -178,7 +178,7 @@ g0155	mark	# ---- XGIMI X50 Ultra (G0111) test image: devices/g0111/image/x50_pr
 g0155	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0155	tag	{TAGP}-{v}-pub
 g0155	epoch	{bidepoch}
-g0155	budget	3104694272
+g0155	budget	3035316224
 g0168	like	g0155
 g0168	word.ALLOWF	devices/g0168/image/g0168_blobs_allow.txt
 g0168	word.MODEL	G0168
@@ -198,7 +198,7 @@ g0169	word.OTADEV	g0169
 g0169	word.PRODUCT	Product_athena35ultrafs
 g0169	word.TAGP	rs30ultraflagship
 g0169	word.ota_channel	g0169-test
-g0169	budget	3036237824
+g0169	budget	3035316224
 g0170	like	g0155
 g0170	word.ALLOWF	devices/g0170/image/g0170_blobs_allow.txt
 g0170	word.MODEL	G0170
@@ -218,7 +218,7 @@ g0171	word.OTADEV	g0171
 g0171	word.PRODUCT	Product_athena35profs
 g0171	word.TAGP	rs30proflagship
 g0171	word.ota_channel	g0171-test
-g0171	budget	3036237824
+g0171	budget	3035316224
 g0114	like	g0155
 g0114	word.ALLOWF	vendors/xgimi/lines/rs30-v1/image/rs30old_blobs_allow.txt
 g0114	word.MODEL	G0114

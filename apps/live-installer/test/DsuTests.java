@@ -497,9 +497,9 @@ public final class DsuTests {
                 check(!Revisions.live(p.id).isEmpty(), p.model + " has LIVE rows");
                 eq(Revisions.lookup(p.id, p.model, "9.9.9").verdict, RevisionVerdict.REFUSE, p.model + " other versions refused");
             }
-            eq(Revisions.live("g0171").toString(), "[G0171 1.2.11]", "G0171 LIVE rows");
-            eq(Revisions.live("g0155").toString(), "[G0155 1.1.78, G0155 1.1.66]", "G0155 LIVE rows");
-            eq(Revisions.live("g0169").toString(), "[G0169 1.2.11, G0169 1.1.78]", "G0169 LIVE rows");
+            eq(Revisions.live("g0171").toString(), "[G0171 1.2.28, G0171 1.2.11]", "G0171 LIVE rows");
+            eq(Revisions.live("g0155").toString(), "[G0155 1.2.28, G0155 1.1.78, G0155 1.1.66]", "G0155 LIVE rows");
+            eq(Revisions.live("g0169").toString(), "[G0169 1.2.28, G0169 1.2.11, G0169 1.1.78]", "G0169 LIVE rows");
             eq(Revisions.lookup("g0171", "G0171", "v1.1.78").verdict, RevisionVerdict.DRY, "G0171 earlier build");
             eq(Revisions.lookup("g0171", "G0171", "v1.1.66").verdict, RevisionVerdict.DRY, "G0171 first build");
             eq(Revisions.lookup("g0169", "G0169", "v1.1.66").verdict, RevisionVerdict.DRY, "G0169 earlier build");

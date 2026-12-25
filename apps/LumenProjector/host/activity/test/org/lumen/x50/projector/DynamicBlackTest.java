@@ -91,9 +91,9 @@ public final class DynamicBlackTest {
                             && f.offered(GmpfModel.ruleOf("G0155"), V1344) == (f == GmpfFirmware.HDMI_COLOR_SPACE));
         }
         // the colour space line on the RS30 Flagship line: one hash for G0155, G0169 and G0171 on every firmware read
-        // (v1.1.42, v1.1.66, v1.1.78, v1.2.11); not on any RS30 line or model with another table (no 204 or no stock reader)
+        // (v1.1.42, v1.1.66, v1.1.78, v1.2.11, v1.2.28); not on any RS30 line or model with another table (no 204 or no stock reader)
         for (String m : new String[]{"G0155", "G0169", "G0171"}) {
-            for (String fw : new String[]{"v1.1.42", "v1.1.66", "v1.1.78", "v1.2.11"}) {
+            for (String fw : new String[]{"v1.1.42", "v1.1.66", "v1.1.78", "v1.2.11", "v1.2.28"}) {
                 ok(m + " " + fw + ": the colour space line is offered", GmpfFirmware.HDMI_COLOR_SPACE.offered(GmpfModel.ruleOf(m), fw));
             }
         }

@@ -63,6 +63,25 @@ MDLA and local dimming modules, and in xgimiconfig G0171 `dlp/dispcomm.ini` (the
 (the duv window) and a new empty `dlp2` folder. `vendor_firmware` lists it next to the other two, and it goes back with
 its own file (the bootloader images changed: a USB flash back to v1.1.66 was never proven).
 
+## Stock v1.2.28 (XGIMI's update of the v1.2.11 branch)
+A test unit got v1.2.28 from XGIMI's updater (2026-12-25: built 2026-12-17 14:24:31 CST, branch
+MT9681_YND3.5_4K120HZ_OTA1_Release_20261117, slot `_a`, bootloader 01.01.261217). The official build sits in folder
+`MTK9681_DOHKO_1.2.28_20261217-140855` (15.6 min before the build; XR05C.bin 2442924800 B, ETag
+0285b02ac05255b83efb135f122bdd54; FULL zip 1818875052 B, md5 = ETag c13e5639dd469e596b9a31d23eb246f7, its post-timestamp
+is the unit's `ro.build.date.utc`). XR05C, XR06C and XR08C are one object each again, so it is the build of the G0155 and
+the G0169 too. Every file of it was held against v1.2.11 (`research/stock_v1228.tsv`), and the files read on the unit are
+those of the OTA. Every input of the trial image is the same: gmpf libraries and service, blobs set, vendor init, policy,
+VINTF and fstab, the kernel build, the partition list, the super group and its compression, the model files, xgimipq.db,
+framework-res and the settings tree. The vendor image is 921600 B larger, so the size budget of the system image is that
+much smaller. What changed are vendor internals: libxgimi.so, the factory service, the Mali, Wi-Fi, MDLA and local dimming
+modules, the PMU firmware, the first stage, mboot, optee, owl, some XGIMI apps, and in xgimiconfig G0171 nine colour
+tables and the images of the two DLP controllers (11.6.27 and 11.8.9).
+
+Decision of 2026-12-25: v1.2.28 is supported on every model that it was made for, as v1.2.11 is, and is the recommended
+one. Lumen OS Live starts on it (the test unit, the same day). An install for good on it was not tried yet. It goes back
+with its own official file (whether the stick takes an older one was never proven, and v1.2.11 has older DLP controller
+images).
+
 Needs a live check on a unit (not provable from the OTA): the remote B872C (its HID ids), eye protection with the
 vendor's multi-point ToF detection, the iris, zoom, shift and pan-tilt rows, HDMI 3 without CEC, the wall colour camera.
 A LumenDump of a test unit (stock v1.1.66) would confirm its partitions against the OTA.
