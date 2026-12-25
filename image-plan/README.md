@@ -163,6 +163,7 @@ The same task refuses a list of global keys that Android would not read, a butto
 | kernel modules | `kernel` in `[device]`, by the table `image/kprofiles.tsv` of the vendor | every `.ko` in the plan and in the apps |
 | vendor interface | `hal_family`, and the family with a table of codes (`hal/app`) | the folders that the classes of the app come from |
 | packages | `apps` of the model | the packages that it gets |
+| what the image keeps of its base and others do not | the libraries for the Android of its vendor, `vendor_sdk` in `[device]` | the rows of [debloat.tsv](../platform/image/debloat.tsv) that name its recipe in the column `kept` |
 
 A new part needs nothing here, and neither does a new model. The task prints model, stock versions, base, image and the size of each optional part (of its sources, before anything is compiled), and writes them to `build/reports/isolation/images.tsv` and `parts.tsv`.
 

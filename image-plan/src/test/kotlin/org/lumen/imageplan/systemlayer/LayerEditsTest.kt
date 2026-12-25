@@ -306,6 +306,7 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         // Who keeps a path keeps what lies below it, and the row still has to be about something in his base.
         val kept = arrayOf("system/app/One\ttwo three\tneutral", "system/link")
         check(gone(*kept) == whole + "system/link" && gone(*kept, recipe = "two") == setOf("system/link") && gone(*kept, recipe = "three") == setOf("system/link"))
+        check(table(*kept).kept("two") == listOf("system/app/One") && table(*kept).kept("one").isEmpty())
         refuse("line 3: not in the base: system/app/Three") { gone("system/app/Three\tone\tneutral") }
         // A star ends at the next directory.
         check(gone("system/app/Two*") == setOf("system/app/Two.apk", "system/app/Two2.apk"))

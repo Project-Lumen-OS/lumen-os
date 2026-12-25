@@ -6,7 +6,7 @@ This text belongs to the files that `inputs.lock` lists. The release `build-inpu
 
 Six files in each of them have zeros in the place of their content: the packages `TVLauncherNoGMS` and `TVRecommendationsNoGMS` in `product/priv-app` with their compiled code. LineageOS takes them as finished packages without a licence of their own. No image of Lumen OS uses them. In `base-arm64` the error correction data behind the file system is zeros too, because parts of the packages could be computed from it.
 
-* **Licences.** LineageOS and Android consist of many projects with licences of their own, most of them Apache-2.0, others GPL, LGPL, BSD, MIT and more. Every image has a list of the Android build with texts and the files they are for: `system/etc/NOTICE.xml.gz`. The build leaves six projects of LineageOS out of that list. Their texts are in [licences](licences):
+* **Licences.** LineageOS and Android consist of many projects with licences of their own, most of them Apache-2.0, others GPL, LGPL, BSD, MIT and more. Every image has a list of the Android build with texts and the files they are for: `system/etc/NOTICE.xml.gz`. The build leaves six projects of LineageOS out of that list. Their texts are in [licences](licences). Of these programs an image of Lumen OS has only ntfs-3g, the others are only in the bases:
 
   | program | licence |
   |---|---|

@@ -20,11 +20,14 @@ private const val TEXTS = "res/values/strings_zoom.xml"
 private const val PAD = "assets/g/pad.webp"
 private const val HDMI = "apps/core/lumen-signal/image/lumen_hdmirx"
 private const val LOADER = "platform/image/lumen_kmod"
+private const val LEFT = "platform/image/debloat.tsv"
+private fun vndk(version: Int) = "system_ext/apex/com.android.vndk.v$version.apex"
+private fun left(vararg rows: String) = "layer-debloat\t1\npath\tkept\twhy\n" + rows.joinToString("") { "$it\ta reason\n" }
 
 private fun manifest(inside: String) = "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"org.lumen.p\">\n    <application>\n$inside    </application>\n</manifest>\n"
 private const val SCREEN = "        <activity android:name=\".ZoomActivity\" />\n"
-private fun model(id: String, words: String) = "devices/$id/model.toml" to "$words\n[image]\nbase = 'base-$id'\n"
-private fun device(more: String) = "[device]\nvendor = 'v'\nvendor_firmware = 'v1 v2'\nimage_fs = 'erofs'\napps = 'Proj'\n$more"
+private fun model(id: String, words: String) = "devices/$id/model.toml" to "$words\n[image]\nbase = 'base-$id'\nrecipe = 'r-$id'\n"
+private fun device(more: String, sdk: String = "34") = "[device]\nvendor = 'v'\nvendor_sdk = '$sdk'\nvendor_firmware = 'v1 v2'\nimage_fs = 'erofs'\napps = 'Proj'\n$more"
 private fun able(hdmi: String) = "[capabilities]\nhdmi_receiver = '$hdmi'\neye_card = 'none'\nedid_bridge = 'no'\n"
 private fun plan(id: String, vararg files: Pair<String, String>) = "image-plan/layer/plans/$id.tsv" to "layer-plan\t2\nmodel\t$id\noperation\tby\tpath\tsource\tvalue\tmode\tuid\tgid\tlabel\n" +
     (listOf("etc/log.sh" to "apps/log.sh") + files).joinToString("") { (path, source) -> "file\t-\t$path\t$source\t-\n" }
@@ -39,12 +42,13 @@ private val checkout = mapOf(
     "vendors/v/lines/one/one.toml" to "[build]\nx = 'y'\n", "vendors/v/lines/one/hal/app/src/org/lumen/h/Codes.java" to "codes one",
     "vendors/v/lines/two/two.toml" to "[build]\nx = 'y'\n", "vendors/v/lines/two/hal/app/src/org/lumen/h/Codes.java" to "codes two",
     "$HDMI.sh" to "sh hdmi", "$HDMI.rc" to "service hdmi", "$LOADER.sh" to "sh kmod", "$LOADER.rc" to "service kmod", "apps/log.sh" to "log",
+    LEFT to left("app/Camera\t-", "${vndk(30)}\tr-m3", "${vndk(33)}\t-", "${vndk(34)}\tr-m1 r-m2"), "image-plan/bases/base-m3/inventory.tsv" to "system/${vndk(30)}\tf\t0644\t0\t0\tlabel\t0x0\t6000\taa\t-\n",
     "apps/proj/one.layers" to "app Proj\nbase $CORE\nbase $HOST\nbase vendors/v/hal/a\nbase vendors/v/lines/one/hal/app\nmodule lumen-gamemenu\nmenu devices/m1/menu.json assets/lumen_menu/menu.json\nfeature zoom\n",
     "apps/proj/two.layers" to "app Proj\nbase $CORE\nbase $HOST\nbase vendors/v/hal/a\nbase vendors/v/lines/two/hal/app\nmenu devices/m2/menu.json assets/lumen_menu/menu.json\nparts $PARTS\nfeature old clock\n",
     "apps/proj/three.layers" to "app Proj\nbase $CORE\nbase vendors/v/hal/b\n",
     "devices/m1/menu.json" to """{"features": {"zoom": {}}, "game_menu": {"enabled": true}}""", "devices/m2/menu.json" to """{"features": {"eye": {}}}""",
     model("m1", "extends = 'vendors/v/lines/one'\n${device("hal_family = 'a'\nkernel = 'k1'\n")}${able("yes")}"), model("m2", "extends = 'vendors/v/lines/two'\n${device("hal_family = 'a'\nkernel = 'none'\n")}${able("no")}"),
-    model("m3", "${device("hal_family = 'b'\nkernel = 'k2'\n")}${able("no")}"),
+    model("m3", "${device("hal_family = 'b'\nkernel = 'k2'\n", "30")}${able("no")}"),
     plan("m1", "etc/hdmi.sh" to "$HDMI.sh", "etc/hdmi.rc" to "$HDMI.rc", "etc/kmod.sh" to "$LOADER.sh", "etc/kmod.rc" to "$LOADER.rc", "etc/port_k1.ko" to "inputs/port-k1", "etc/a.sh" to "vendors/v/hal/a/image/a.sh"),
     plan("m2", "etc/a.sh" to "vendors/v/hal/a/image/a.sh"), plan("m3", "etc/kmod.sh" to "$LOADER.sh", "etc/kmod.rc" to "$LOADER.rc", "etc/port_k2.ko" to "inputs/port-k2"),
 )
@@ -102,13 +106,13 @@ private val cases = linkedMapOf<String, IsolationLab.() -> Unit>(
         check(answers.all { it.faults.isEmpty() }) { answers.flatMap { it.faults } }
         // Every optional thing with its size, and nothing that all three have.
         fun parts(id: String) = answers.single { it.image.id == id }.parts.mapKeys { (part, _) -> "${part.first.name.lowercase()} ${part.second}" }
-        check(parts("m1") == mapOf("class zoom" to 16L, "class game-menu" to 3L, "service hdmi_receiver" to 19L, "service kernel-modules" to 19L, "service a-programs" to 4L, "kernel port_k1.ko" to 5000L, "hal a" to 1L, "hal one" to 9L)) { parts("m1") }
-        check(parts("m2") == mapOf("class old" to 3L, "class clock" to 5L, "service a-programs" to 4L, "hal a" to 1L, "hal two" to 9L)) { parts("m2") }
-        check(parts("m3") == mapOf("service kernel-modules" to 19L, "kernel port_k2.ko" to 7000L, "hal b" to 1L)) { parts("m3") }
+        check(parts("m1") == mapOf("class zoom" to 16L, "class game-menu" to 3L, "service hdmi_receiver" to 19L, "service kernel-modules" to 19L, "service a-programs" to 4L, "kernel port_k1.ko" to 5000L, "hal a" to 1L, "hal one" to 9L, "base com.android.vndk.v34.apex" to 0L)) { parts("m1") }
+        check(parts("m2") == mapOf("class old" to 3L, "class clock" to 5L, "service a-programs" to 4L, "hal a" to 1L, "hal two" to 9L, "base com.android.vndk.v34.apex" to 0L)) { parts("m2") }
+        check(parts("m3") == mapOf("service kernel-modules" to 19L, "kernel port_k2.ko" to 7000L, "hal b" to 1L, "base com.android.vndk.v30.apex" to 6000L)) { parts("m3") }
         val table = IsolationTables.images(answers).lines()
         check(table.take(3) == listOf("model\tstock\tbase\timage\tfile system\toptional bytes", "m1\tv1\tbase-m1\timages/m1/system.img\terofs\t5071", "m1\tv2\tbase-m1\timages/m1/system.img\terofs\t5071") && table.size == 8) { table }
         check("m3\tkernel\tport_k2.ko\t7000" in IsolationTables.parts(answers).lines())
-        check(IsolationTables.line(answers.last()) == "ISOLATION m3 v1 v2 -> base-m3 -> images/m3/system.img: port_k2.ko 7K, kernel-modules 1K, b 1K") { IsolationTables.line(answers.last()) }
+        check(IsolationTables.line(answers.last()) == "ISOLATION m3 v1 v2 -> base-m3 -> images/m3/system.img: port_k2.ko 7K, com.android.vndk.v30.apex 6K, kernel-modules 1K, b 1K") { IsolationTables.line(answers.last()) }
     },
     "class" to {
         named(missing("m1", "the class $ZOOM (zoom)") + "its menu shows the row zoom") { lose("m1", ZOOM) }
@@ -167,6 +171,13 @@ private val cases = linkedMapOf<String, IsolationLab.() -> Unit>(
         named(foreign("m1", "the vendor interface vendors/v/lines/two (two)", "P-m1"), foreign("m1", "the class src/org/lumen/h/Codes2.java (no part of Proj)", "vendors/v/lines/two")) { give("m1", "m2", "src/org/lumen/h/Codes.java") { it.replace("h/Codes.java\t", "h/Codes2.java\t") } }
         named(missing("m3", "the vendor interface vendors/v/hal/b (b)") + "it is the hal_family of the model") { lose("m3", "src/org/lumen/h/B.java") }
         named(foreign("m3", "the vendor interface vendors/v/hal/a (a)", "P-m3")) { give("m3", "m1", "src/org/lumen/h/A.java") }
+    },
+    "base" to {
+        named(missing("m1", "the part of the base ${vndk(33)} (com.android.vndk.v33.apex)") + "vendor_sdk of its stock is 33", foreign("m1", "the part of the base ${vndk(34)} (com.android.vndk.v34.apex)", "$LEFT, which keeps it for the recipe r-m1") + NOBODY) {
+            model("m1", "vendor_sdk = '34'", "vendor_sdk = '33'")
+        }
+        // An app of the base that one recipe keeps has no reason in the files of any model.
+        named(foreign("m2", "the part of the base app/Camera (Camera)", "$LEFT, which keeps it for the recipe r-m2") + NOBODY) { write(LEFT, left("app/Camera\tr-m2", "${vndk(30)}\tr-m3", "${vndk(34)}\tr-m1 r-m2")) }
     },
     "package" to {
         named(missing("m3", "the package Other (Other)") + "its list apps has it", foreign("m3", "the package Proj (Proj)", "the package P-m3") + NOBODY) { model("m3", "apps = 'Proj'", "apps = 'Other'") }

@@ -19,7 +19,7 @@ internal class ModelImage(val model: TreeModel, val packages: List<AppTree>, val
 
 /** The kinds of things that not every image has. */
 internal enum class Kind(val word: String) {
-    CLASS("the class"), COMPONENT("the component"), RESOURCE("the resource"), SERVICE("the program"), KERNEL("the kernel module"), HAL("the vendor interface"), PACKAGE("the package")
+    CLASS("the class"), COMPONENT("the component"), RESOURCE("the resource"), SERVICE("the program"), KERNEL("the kernel module"), HAL("the vendor interface"), PACKAGE("the package"), BASE("the part of the base")
 }
 
 /** One such thing by its [name]. [part] is what it belongs to: a part of an app, a capability, a family of vendor interfaces. */
@@ -41,7 +41,8 @@ internal interface Side {
  * * [Sisters]: what only some of the models with one vendor interface have, and nobody says why,
  * * [SystemParts]: the programs that ask for a capability or serve one vendor interface, and the kernel module for the kernel of the stock,
  * * [VendorParts]: the adapter of the vendor interface and the table of its codes,
- * * [Packages]: the apps themselves.
+ * * [Packages]: the apps themselves,
+ * * [BaseParts]: what the image keeps of its base and others do not.
  *
  * No side has a list of models. What the build of an app refuses by itself is asked here once more of the finished sources, so a fault in the build shows too.
  */
@@ -78,7 +79,7 @@ internal class Isolation(private val images: List<ModelImage>, private val sides
             }
             if (images.isEmpty()) throw IllegalArgumentException("no model has a plan")
             val parts = AppParts(Checkout(root, listOf("apps", "devices", "vendors"), listOf("apps/sdk", "apps/third_party")), images)
-            return Isolation(images, listOf(parts, Sisters(parts, images), SystemParts(read, list, images), VendorParts(list, images), Packages()))
+            return Isolation(images, listOf(parts, Sisters(parts, images), SystemParts(read, list, images), VendorParts(list, images), Packages(), BaseParts(read)))
         }
     }
 }

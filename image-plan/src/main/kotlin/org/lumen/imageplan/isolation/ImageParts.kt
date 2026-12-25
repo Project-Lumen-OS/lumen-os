@@ -3,6 +3,7 @@ package org.lumen.imageplan.isolation
 
 import org.lumen.imageplan.profile.Capability
 import org.lumen.imageplan.profile.TreeModel
+import org.lumen.imageplan.systemlayer.LayerDebloat
 
 /** The adapter of a vendor interface, and the folder of the vendor's own code table if a family of the model has one. */
 private fun adapter(model: TreeModel): String? = model[TreeModel.DEVICE, "hal_family"]?.let { "vendors/${model.need(TreeModel.DEVICE, "vendor")}/hal/$it" }
@@ -73,4 +74,30 @@ internal class VendorParts(private val list: (String) -> List<String>, images: L
 internal class Packages : Side {
     override fun needs(image: ModelImage): Map<Item, String> = image.model.need(TreeModel.DEVICE, "apps").split(' ').filter { it.isNotEmpty() }.associate { Item(Kind.PACKAGE, it, it) to "its list apps has it" }
     override fun has(image: ModelImage): Map<Item, Found> = image.packages.associate { tree -> Item(Kind.PACKAGE, tree.app, tree.app) to Found("the package ${tree.key}", tree.files.values.sumOf { it.size }) }
+}
+
+/**
+ * What an image keeps of its base although the others leave it out: the rows of the removal list with a recipe in the column `kept`. The only reason for one is the vendor of the stock.
+ * An image has the libraries for the Android of its vendor, `vendor_sdk` in [device], and for no other one.
+ */
+internal class BaseParts(private val read: (String) -> String?) : Side {
+    private val list = LayerDebloat.read((read(LIST) ?: throw IllegalArgumentException("there is no $LIST")).encodeToByteArray())
+    private val sizes = HashMap<String, Map<String, Long>>()
+
+    private fun item(path: String) = Item(Kind.BASE, path.substringAfterLast('/'), path)
+    /** The size of a module of the [base], by the list of its files. */
+    private fun size(base: String, path: String): Long = sizes.getOrPut(base) {
+        read("image-plan/bases/$base/inventory.tsv").orEmpty().lineSequence().filter { VENDOR in it }.map { it.split('\t') }.associate { it[0].removePrefix("system/") to (it[7].toLongOrNull() ?: 0) }
+    }[path] ?: 0
+
+    override fun needs(image: ModelImage): Map<Item, String> = image.model.need(TreeModel.DEVICE, "vendor_sdk").let { mapOf(item("system_ext/apex/$VENDOR$it.apex") to "vendor_sdk of its stock is $it") }
+
+    override fun has(image: ModelImage): Map<Item, Found> = image.model.need(TreeModel.IMAGE, "recipe").let { recipe ->
+        list.kept(recipe).associate { item(it) to Found("$LIST, which keeps it for the recipe $recipe", size(image.model.need(TreeModel.IMAGE, "base"), it)) }
+    }
+
+    private companion object {
+        const val LIST = "platform/image/debloat.tsv"
+        const val VENDOR = "com.android.vndk.v"
+    }
 }

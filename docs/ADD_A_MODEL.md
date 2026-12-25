@@ -17,9 +17,10 @@ What you may do with the image is another question. It is not signed and has the
 | what | what for |
 |---|---|
 | `ro.boot.xgimi.modelname` (`ro.boot.jmgo.device` on a JMGO) | the model code. Its lower case form is the name of the folder |
-| `ro.board.platform`, `ro.vndk.version`, `ro.product.cpu.abi` | the chip, the Android version of the vendor part, 64 or 32 bit |
+| `ro.board.platform`, `ro.product.cpu.abi` | the chip, 64 or 32 bit |
 | `ro.vendor.build.version.incremental` | the stock version |
 | `ro.vendor.xgimi.product.name` | the product name. The installer refuses a projector that says another one |
+| `ro.vndk.version` | `vendor_sdk` in `[device]`: the Android version of the vendor part, and so which libraries of the base the image keeps for its programs |
 | `/proc/version` (`adb shell cat /proc/version`) | `kernel` in `[device]`: the name of the row with this line in `vendors/<maker>/image/kprofiles.tsv` |
 | `CONFIG_USERFAULTFD` in its boot image (`python3 platform/kernel/tools/kabi.py config BOOT_IMAGE`) | `uffd` in `[image]`, and with it the Android base ([BASE.md](BASE.md)) |
 | the library of the interface `gmpf` in its vendor partition (`python3 tools/hal/hidl_stock.py LIB`, or `bash tools/hal/aidl_stock.sh LIB JAR OUT`) | the numbers of its calls, to compare them with the table of the nearest family |

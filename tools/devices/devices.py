@@ -44,7 +44,8 @@ platform and hardware):
   platform          ro.board.platform
   hardware          ro.boot.hardware
   abi               userspace ABI of the system image: arm64, arm32
-  vendor_sdk        ro.vndk.version of the stock vendor. No tool reads it: a fact for whoever ports a call or a library
+  vendor_sdk        ro.vndk.version of the stock vendor. An image has the libraries for it and for no other one, the module
+                    com.android.vndk.v<vendor_sdk> of its base (platform/image/debloat.tsv, ./gradlew :image-plan:isolation)
   kernel            optional: the kernel of the stock by its name in vendors/<vendor>/image/kprofiles.tsv, or none if Lumen has no module
                     for it. An image has the module of this kernel and no other one (./gradlew :image-plan:isolation)
   vendor_firmware   supported ro.vendor.build.version.incremental, the first is the recommended one (list)

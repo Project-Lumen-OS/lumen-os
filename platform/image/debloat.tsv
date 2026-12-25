@@ -1,11 +1,12 @@
 layer-debloat	1
 path	kept	why
 system_ext/priv-app/LineageSetupWizard	-	Lumen Setup does the first start. This one took the home key and kept opening the screen for a Bluetooth remote
-system_ext/etc/permissions/privapp_whitelist_org.lineageos.setupwizard.xml	hb play6	it is about the package above alone
+system_ext/etc/permissions/privapp_whitelist_org.lineageos.setupwizard.xml	-	it is about the package above alone
 product/overlay/LineageSetupWizard__*__auto_generated_rro_product.apk	-	it is about the package above alone
 product/overlay/LineageGoogleSetupWraithOverlay	-	for the setup of Google, which no image has
 product/overlay/LineageGoogleSetupWraithPairingOverlay	-	for the setup of Google, which no image has
 product/priv-app/TvProvision	-	Lumen Setup says that the projector is set up
+product/etc/permissions/com.android.tv.provision.xml	-	it is about the package above alone
 product/priv-app/TvSampleLeanbackLauncher	-	Lumen Home is the only launcher
 product/etc/permissions/com.example.sampleleanbacklauncher.xml	-	it is about the package above alone
 product/priv-app/TVLauncherNoGMS	-	Lumen Home is the only launcher, and this one is a file of Google
@@ -14,27 +15,52 @@ product/priv-app/LineageCustomizer	-	the settings of that launcher
 system_ext/priv-app/Updater	-	Lumen OS updates its images itself
 product/overlay/Updater__*__auto_generated_rro_product.apk	-	it is about the package above alone
 system_ext/etc/permissions/privapp_whitelist_org.lineageos.updater.xml	-	it is about the package above alone
+system_ext/etc/default-permissions/default-permissions_org.lineageos.updater.xml	-	it is about the Updater of LineageOS alone
+system_ext/etc/init/init.lineage-updater.rc	-	it makes the folder of that Updater in /data
+addon.d	-	what an update of LineageOS keeps. Our updates do not read it
 system_ext/priv-app/EmulatorRadioConfig	-	for the emulator of Android
+system_ext/etc/permissions/com.android.emulator.radio.config.xml	-	it is about the package above alone
+product/etc/permissions/privapp-permissions-goldfish.xml	-	for the phone app of the emulator
+system_ext/bin/init.ranchu.adb.setup.sh	-	for the emulator
 product/overlay/EmulatorTetheringConfigOverlay.apk	-	for the emulator. It stands above the overlay of the vendor with the interface ap0
 product/overlay/CompanionDeviceManager__emulator__auto_generated_characteristics_rro.apk	-	for the emulator
 product/overlay/framework-res__emulator__auto_generated_characteristics_rro.apk	-	for the emulator
 product/overlay/EmulationPixel*	-	the screens of phones
 product/overlay/SystemUIEmulationPixel*	-	the screens of phones
-product/overlay/NavigationBarMode2Button	rs30	a navigation bar, which a television does not have
-system_ext/priv-app/TvFeedbackConsent	rs30	it asks for the consent to reports that nobody receives
-priv-app/DynamicSystemInstallationService	rs30	Lumen OS Live is started from the computer or by our own app
-priv-app/NfcNci	rs30	no projector has NFC
-etc/permissions/NfcNci.xml	rs30	it is about the package above alone
-app/SecureElement	rs30	no projector has a secure element
-app/PrintSpooler	rs30	nobody prints from a projector
-priv-app/ManagedProvisioning	rs30	for the work profiles of a company
-product/overlay/ManagedProvisioning__*__auto_generated_rro_product.apk	rs30	it is about the package above alone
-priv-app/LocalTransport	rs30	the test transport of the backups
-app/CameraExtensionsProxy	rs30	for the camera apps of phones
-app/BasicDreams	rs30	the sample screensavers of Android
-app/WallpaperBackup	rs30	a projector has no wallpaper of the user
-system_ext/apex/com.android.vndk.v30.apex	x50 z9x rs20 rs30 play6	the libraries for a vendor of Android 11, which the Play 6 has
-system_ext/apex/com.android.vndk.v31.apex	x50 z9x rs20 rs30	the libraries for a vendor of Android 12
-system_ext/apex/com.android.vndk.v32.apex	x50 z9x rs20 rs30	the libraries for a vendor of Android 12L
-system_ext/apex/com.android.vndk.v33.apex	x50 z9x rs20 rs30 hb	the libraries for a vendor of Android 13, which the HB line has
+product/overlay/NavigationBarMode2Button	-	a navigation bar, which a television does not have
+system_ext/priv-app/TvFeedbackConsent	-	it asks for the consent to reports that nobody receives
+system_ext/etc/permissions/privapp-permissions-com.android.tv.feedbackconsent.xml	-	it is about the package above alone
+system_ext/etc/sysconfig/config-com.android.tv.feedbackconsent.xml	-	it is about the package above alone
+priv-app/DynamicSystemInstallationService	-	Lumen OS Live is started from the computer or by our own app
+priv-app/NfcNci	-	no projector has NFC
+etc/permissions/NfcNci.xml	-	it is about the package above alone
+lib*/libnfc_nci_jni.so	-	the native half of that package
+app/SecureElement	-	no projector has a secure element
+app/PrintSpooler	-	nobody prints from a projector
+priv-app/ManagedProvisioning	-	for the work profiles of a company
+product/overlay/ManagedProvisioning__*__auto_generated_rro_product.apk	-	it is about the package above alone
+priv-app/LocalTransport	-	the test transport of the backups
+app/CameraExtensionsProxy	-	for the camera apps of phones
+app/BasicDreams	-	the sample screensavers of Android
+app/WallpaperBackup	-	a projector has no wallpaper of the user
+product/bin	-	the SSH server and client of LineageOS. Nothing starts them, and nothing else is in there
+product/lib*	-	the libraries of these programs, which nothing else on the product side loads
+product/etc/ssh	-	the settings of the SSH server
+product/etc/init/init.openssh.rc	-	the folder of the SSH server in /data
+system_ext/bin/bash	-	a program for the shell of a developer. The shell of Android has what our scripts call
+system_ext/bin/htop	-	a program for the shell of a developer. The shell of Android has what our scripts call
+system_ext/bin/nano	-	a program for the shell of a developer. The shell of Android has what our scripts call
+system_ext/bin/rsync	-	a program for the shell of a developer. The shell of Android has what our scripts call
+system_ext/bin/vim	-	a program for the shell of a developer. The shell of Android has what our scripts call
+system_ext/usr	-	the help and the colours of vim, 900 files
+system_ext/etc/vimrc	-	the settings of vim
+system_ext/etc/bash	-	the settings of bash
+system_ext/etc/nano	-	the colours of nano
+system_ext/etc/terminfo	-	2100 kinds of terminals, which only the programs above ask for
+system_ext/lib*/libncurses.so	-	only the programs above load it
+system_ext/lib*/libzstd.so	-	only rsync loads it
+system_ext/apex/com.android.vndk.v30.apex	play6	the libraries for a vendor of Android 11, which the Play 6 has
+system_ext/apex/com.android.vndk.v31.apex	-	the libraries for a vendor of Android 12, which no model has
+system_ext/apex/com.android.vndk.v32.apex	-	the libraries for a vendor of Android 12L, which no model has
+system_ext/apex/com.android.vndk.v33.apex	hb	the libraries for a vendor of Android 13, which the HB line has
 system_ext/apex/com.android.vndk.v34.apex	x50 z9x rs20 rs30	the libraries for a vendor of Android 14, which the other models have

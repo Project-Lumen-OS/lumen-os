@@ -20,6 +20,9 @@ internal class LayerDebloat private constructor(private val rows: List<Row>) {
         return paths.filterTo(sortedSetOf()) { it in gone || above(it).any(gone::contains) }
     }
 
+    /** The rows that [recipe] keeps, the exceptions. */
+    fun kept(recipe: String): List<String> = rows.filter { recipe in it.kept }.map { it.path }
+
     /** Why the list says something without a meaning, null if it does not: a recipe that nobody has, or a row that every one of [recipes] keeps. */
     fun wrong(recipes: Set<String>): String? = rows.firstNotNullOfOrNull { row ->
         (row.kept - recipes).minOrNull()?.let { "$NAME line ${row.line}: no model has the recipe $it" } ?: "$NAME line ${row.line}: every recipe keeps it".takeIf { row.kept == recipes }
