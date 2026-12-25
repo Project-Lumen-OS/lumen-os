@@ -1155,7 +1155,6 @@ public final class DsuTests {
     static void consent() {
         t("consent: the whole XGIMI set of every model with an install, the first stage included, fits the property the app's dialog reads", () -> {
             for (org.lumen.fwcopy.FwModel m : org.lumen.fwcopy.FwModel.ALL) {
-                if (m.refusal != null) continue;
                 List<String> all = new ArrayList<>(m.pairs);
                 all.removeAll(org.lumen.fwcopy.FwSet.NEVER);
                 String v = FwConsent.published(all);

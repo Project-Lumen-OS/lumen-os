@@ -314,7 +314,7 @@ public final class Preflight {
         }
         if (FwSet.checkUpdateList(model, list) == null) return null;
         FwModel m = FwModel.of(model);
-        if (m == null || m.refusal != null) return new Block("blk_partitions", "model " + (model.isEmpty() ? "?" : model));
+        if (m == null) return new Block("blk_partitions", "model " + (model.isEmpty() ? "?" : model));
         List<String> want = FwSet.updateNames(m);
         for (String n : names) if (!want.contains(n)) return new Block("blk_partitions", n);
         for (String n : want) if (!names.contains(n)) return new Block("blk_partitions", "no " + n);

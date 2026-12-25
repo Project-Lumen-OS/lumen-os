@@ -88,10 +88,10 @@ final class FamilyModels {
         List<String[]> out = new ArrayList<>();
         for (String[] p : MEMBERS) {
             boolean has = false;
-            for (org.lumen.hal.GmpfModel g : org.lumen.hal.GmpfModel.values()) has |= g.codename.equals(p[0]) && g.model.equals(p[1]);
+            for (org.lumen.hal.GmpfModel g : org.lumen.hal.GmpfModel.all()) has |= g.codename.equals(p[0]) && g.model.equals(p[1]);
             if (has == listed.contains(p[0])) {
                 throw new IllegalStateException(p[1] + (has ? ": an adapter row of test/family_gaps.tsv, but the adapter has its model row"
-                        : ": no model row of the adapter (org.lumen.hal.GmpfModel) and no adapter row with the reason in test/family_gaps.tsv"));
+                        : ": no gmpf_hash in its model.toml and no adapter row with the reason in test/family_gaps.tsv"));
             }
             if (has == row) out.add(p);
         }

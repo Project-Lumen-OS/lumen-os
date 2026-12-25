@@ -20,27 +20,7 @@ final class X50FirmwareRows {
     private X50FirmwareRows() {}
 
     /** The firmware row a feature needs, null for any other feature. */
-    static GmpfFirmware firmwareOf(FeatureId f) {
-        switch (f) {
-            case PICTURE_DB_PAGE:
-            case PICTURE_DB_SWITCH:
-            case PICTURE_DB_LEVEL:
-                return GmpfFirmware.DYNAMIC_BLACK_LEVEL;
-            case PICTURE_DB_SUBTITLE_TOP:
-            case PICTURE_DB_SUBTITLE_BOTTOM:
-            case PICTURE_DB_RESET:
-                return GmpfFirmware.SUBTITLE_MASK;
-            case KEYSTONE_COLOR_UNIFORMITY:
-                return GmpfFirmware.COLOR_UNIFORMITY;
-            case PICTURE_ANTI_RBE:
-            case PICTURE_ANTI_RBE_MODE:
-                return GmpfFirmware.RAINBOW_REDUCTION;
-            case ZOOM_MEMORY:
-                return GmpfFirmware.LENS_MEMORY;
-            default:
-                return null;
-        }
-    }
+    static GmpfFirmware firmwareOf(FeatureId f) { return GmpfFirmware.ofRow(f.id); }
 
     /** Does the stock menu of this model on {@code firmware} keep the AI contrast switch while HDR content plays? */
     static boolean aiContrastInHdr(String bootModel, String firmware) {

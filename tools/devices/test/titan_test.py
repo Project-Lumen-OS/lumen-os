@@ -38,13 +38,13 @@ import installer_catalog as ic  # noqa: E402
 import installer_index as ix  # noqa: E402
 import image_plan  # noqa: E402
 
-# codename, model, installer id, stock product, X50 counterpart (its HumanDetect.ini and laser tables), GmpfModel row,
+# codename, model, installer id, stock product, X50 counterpart (its HumanDetect.ini and laser tables),
 # update file of xgimiconfig/<model>/system.ini, sha256 of the stock vendor/etc/xgimimodelname/<model>/build.prop
-TITANS = (("h0061", "H0061", "titannoir", "Product_dianahy", "g0111", "TITAN_NOIR", "XGIMI_HORSEPOPULAR_XR06EOS.bin",
+TITANS = (("h0061", "H0061", "titannoir", "Product_dianahy", "g0111", "XGIMI_HORSEPOPULAR_XR06EOS.bin",
            "59f03b0e0958df6c4b5ef3a172489d61ad4289ab0c062fafe364f545df8795b3"),
-          ("h0062", "H0062", "titanpro", "Product_dianahypro", "g0111", "TITAN_NOIR_PRO", "XGIMI_HORSEPOPULAR_XR04EOS.bin",
+          ("h0062", "H0062", "titanpro", "Product_dianahypro", "g0111", "XGIMI_HORSEPOPULAR_XR04EOS.bin",
            "a75145a19fb35f7133ecbbbc66946b973577c95ca2a896d39a778c84344f9daf"),
-          ("h0063", "H0063", "titanmax", "Product_dianahymax", "g0100", "TITAN_NOIR_MAX", "XGIMI_HORSEPOPULAR_XR03EOS.bin",
+          ("h0063", "H0063", "titanmax", "Product_dianahymax", "g0100", "XGIMI_HORSEPOPULAR_XR03EOS.bin",
            "e6ba90c3f999ad4aaf209f85076517de549cbc9402e0253e0372c9feb5f5f64b"))
 TITAN_MODES = ["standard", "movie", "sport", "filmmaker", "imax", "isf_day", "isf_night", "performance"]
 # image_mode_imax_enhanced (vendor mode 2) is offered for IMAX Enhanced and HDR10 content only, its stock support list
@@ -82,22 +82,16 @@ def rows_of(p):
     return out
 
 
-def registry_cases(c, mc, iid, prod, twin, row, upd, msha):
+def registry_cases(c, mc, iid, prod, twin, upd, msha):
     root = str(G)
     errs, _ = registry.validate(root)
     check(not [e for e in errs if c in e], "the registry validates devices/%s: %s" % (c, [e for e in errs if c in e]))
     d = registry.get(root, c)
     check(d["family"] == "horse_popular" and d["models"] == [mc] and d["hardware"] == "mt9681" and d["platform"] == "mt5877",
           "%s: family horse_popular, model %s, mt9681 / mt5877 (the X50 platform)" % (c, mc))
-    check(registry.identify(root, "horse_popular", mc)["codename"] == c, "(horse_popular, %s) is %s" % (mc, c))
-    for m, cc in (("G0111", "g0111"), ("G0100", "g0100"), ("G0082", "g0082")):
-        e = registry.identify(root, "horse_popular", m)
-        check(e is not None and e["codename"] == cc, "(horse_popular, %s) is still %s" % (m, cc))
-    for m in ("H0060", "H0064", mc.lower()):
-        check(registry.identify(root, "horse_popular", m) is None, "%s names no entry" % m)
     others = [x for cc, x in registry.load(root).items() if cc != c]
     check(all(mc not in x["models"] for x in others), "no other entry holds " + mc)
-    check(all(x[k] != d[k] for x in others for k in ("installer_id", "app_prefix", "keys_dir")), "own installer id, app prefix, keys")
+    check(all(x[k] != d[k] for x in others for k in ("installer_id", "keys_dir")), "own installer id, keys")
     check(d["installer_id"] == iid and d["channel"] == [iid + "-nogms", iid + "-test", iid + "-beta"] and d["ota_wire_id"] == iid
           and d["ota_engine"] == "update_engine" and d.get("ota_conf") == "yes" and d["keys_dir"] == "~/.lumen-keys/" + c,
           "%s id, channels and OTA wire id (titan-open-1129: updates as on the X50), its own keys" % iid)
@@ -118,11 +112,11 @@ def revisions_cases(c, mc, iid, prod, *_):
     check(ix.products_of(iid) == {mc: prod}, "the stock product: " + prod)
 
 
-def hal_cases(c, mc, iid, prod, twin, row, *_):
-    model = (HAL / "GmpfModel.java").read_text(encoding="utf-8")
+def hal_cases(c, mc, iid, prod, twin, *_):
     hashes = (HAL / "GmpfHash.java").read_text(encoding="utf-8")
-    check('%s("%s", "%s", GmpfHash.TITAN_RULE, "hd_server2")' % (row, c, mc) in model,
-          "the X50 family table names %s / %s with the TITAN rule and hd_server2 (HumanDetect.ini of %s)" % (c, mc, twin))
+    d = registry.get(str(G), c)
+    check((d["gmpf_hash"], d["person_detector"]) == ("titan", "hd_server2"),
+          "%s / %s has the TITAN hash rule and hd_server2 (HumanDetect.ini of %s)" % (c, mc, twin))
     check('TITAN_V1299 = "ad74d059b11cf5c5816cff11e285f8ec3bdc9270"' in hashes and 'TITAN_V1299_FIRMWARE = "v1.2.99"' in hashes,
           "the v1.2.99 hash, only on v1.2.99")
     check('TITAN_V1344 = "5eae3414edfad2e275214353aac2a3de4093d9bd"' in hashes and 'TITAN_V1344_FIRMWARE = "v1.3.44"' in hashes
@@ -204,7 +198,7 @@ def menu_cases(c, mc, iid, prod, twin, *_):
           "the menu app carries the %s profile" % c)
 
 
-def image_cases(c, mc, iid, prod, twin, row, upd, msha):
+def image_cases(c, mc, iid, prod, twin, upd, msha):
     D = G / "devices" / c
     p = (D / "image" / ("%s_model_prop.txt" % c)).read_text(encoding="utf-8").splitlines()
     kv = [x for x in p if x and not x.startswith("#")]
@@ -236,7 +230,7 @@ def image_cases(c, mc, iid, prod, twin, row, upd, msha):
           and oc.get("stage_channel") == iid + "-test", "%s ota.conf: wire id, tag x50, package tag, stage channel %s" % (c, oc))
     check("+ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-%s-test.json" % iid in pub,
           "%s prop file: the public image reads %s-test" % (c, iid))
-    # the build makes otacerts.zip (./gradlew otaCerts), here the same program makes it for this model alone
+    # the build makes otacerts.zip (./gradlew modelFiles), here the same program makes it for this model alone
     with tempfile.TemporaryDirectory() as tmp:
         made = Path(tmp) / "otacerts.zip"
         r = subprocess.run([sys.executable, "-B", str(G / "release/ota/make_otacerts.py"), "--device", c, "--root", str(G), "--out", str(made)],

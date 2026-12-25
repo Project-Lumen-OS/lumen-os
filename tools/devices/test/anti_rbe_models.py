@@ -39,7 +39,7 @@ HASH = read(hal + "GmpfHash.java")
 CONSTS = dict(re.findall(r'static final String (\w+) = "([^"]*)";', HASH))
 RULES = {n: [a.strip().replace("GmpfHash.", "") for a in args.split(",")]
          for n, args in re.findall(r"static final HashRule (\w+) = new HashRule\(([^)]*)\)", HASH)}
-MODELS = {c: rule for c, rule in re.findall(r'\w+\("(\w+)", "\w+", GmpfHash\.(\w+), "[^"]*"\)', read(hal + "GmpfModel.java"))}
+MODELS = {c: rule for c, rule in re.findall(r'new GmpfModel\("(\w+)", "\w+", GmpfHash\.(\w+), "[^"]*"\)', read(hal + "GmpfModels.java"))}
 FW = re.search(r"RAINBOW_REDUCTION\(([^)]*)\)", read(hal + "GmpfFirmware.java"))
 FWROW = {a.strip().replace("GmpfHash.", "") for a in FW.group(1).split(",")} if FW else set()
 STOCK = [l.split("\t") for l in read("devices/_menu/stock_anti_rbe.tsv").splitlines() if l.strip() and not l.startswith("#")]

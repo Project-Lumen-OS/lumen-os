@@ -76,7 +76,7 @@ public final class FwCopy {
      */
     public FwPlan plan(FwSet set, String s, String t, Map<String, String> known, Collection<String> leave) throws IOException {
         if (!half(s) || !half(t) || s.equals(t)) throw new IllegalArgumentException("halves " + s + " and " + t);
-        String refusal = set.model.refusal;
+        String refusal = null;
         for (FwSet.Entry e : set.entries)
             if (refusal == null && e.verdict == Verdict.MISSING) refusal = e.name + " of the XGIMI set is not in both halves on this projector";
         List<FwPlan.Part> parts = new ArrayList<>();

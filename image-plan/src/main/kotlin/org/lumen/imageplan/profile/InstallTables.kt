@@ -10,7 +10,7 @@ import org.lumen.imageplan.Verdict
 internal class InstallTables(policies: Map<TreeModel, ReleasePolicy>) {
     private val open = policies.filterValues { it.profile != null }
 
-    /** How the partitions of a model lie and what may be done with them. Profile.java has a function of the same name for each one. */
+    /** How the partitions of a model lie and what may be done with them. Profile.java has a function of the same name for each one, and FwModel.java a row. */
     private enum class Layout { HB, Z9X, X50, RS20, RS30; val word = name.lowercase() }
 
     private fun layout(model: TreeModel): Layout = model.need(TreeModel.INSTALLER, LAYOUT).let { said ->
@@ -60,14 +60,33 @@ internal class InstallTables(policies: Map<TreeModel, ReleasePolicy>) {
                 );
             }
         }
-    """, list(profiles()), list(rows()))
+    """, javaItems(profiles()), javaItems(rows()))
 
-    private fun list(items: List<String>) = items.mapIndexed { index, item -> "    $item" + if (index == items.lastIndex) "" else "," }
+    /** Which partitions belong to the firmware of a projector follows from the same word as what may be done with them, for the installer and for the updates. */
+    fun codes(): String = javaSource("""
+        package org.lumen.fwcopy;
+
+        /** Which {@link FwModel} each model code has, layout in the table [installer] of its model. */
+        final class FwCodes {
+            private FwCodes() {}
+
+            /** Its family, null for a model that Lumen OS is not installed on. */
+            static String family(String xgimiModel) {
+                switch (xgimiModel == null ? "" : xgimiModel) {
+        #
+                    default: return null;
+                }
+            }
+        }
+    """, open.keys.flatMap { model -> model.codes.map { it to layout(model) } }.sortedBy { it.first }.map { (code, layout) -> "case \"$code\": return \"${layout.word}\";" })
+
+    fun all(): Map<String, String> = linkedMapOf(FILE to java(), CODES to codes())
 
     private fun literals(vararg texts: String?) = texts.joinToString { text -> if (text == null) "null" else "\"${text.replace("\\", "\\\\").replace("\"", "\\\"")}\"" }
 
     companion object {
         const val FILE = "apps/live-installer/src/org/lumen/dsuinstall/InstallModels.java"
+        const val CODES = "vendors/xgimi/modules/lumen-fwcopy/src/org/lumen/fwcopy/FwCodes.java"
         private const val LAYOUT = "layout"
         private const val BLOBS = "blobs_set"
         private const val PRODUCTS = "model_products"

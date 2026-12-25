@@ -28,9 +28,7 @@ MUTANTS = [
     ("rev_no_row_is_dry", R, 'known.label, "", RevisionVerdict.REFUSE, null, null,', 'known.label, "", RevisionVerdict.DRY, known.product, known.blobsSet,'),
     # ---- the profiles
     ("prof_no_eye", P, XP, XP.replace("ALLOW_WITH_EYE, true,", "ALLOW_WITH_EYE, false,")),
-    ("set_x50_keeps_mboot", FWM, 'MT5877_PAIRS,\n            list(""), null, "G0111', 'MT5877_PAIRS,\n            list("mboot"), null, "G0111'),
-    ("set_x50_no_h0063", FWM, 'list("G0111,G0100,H0061,H0062,H0063")', 'list("G0111,G0100,H0061,H0062")'),
-    ("set_x50_no_h0061", FWM, 'list("G0111,G0100,H0061,H0062,H0063")', 'list("G0111,G0100,H0062,H0063")'),
+    ("set_x50_keeps_mboot", FWM, 'MT5877_PAIRS,\n            list(""), "G0111', 'MT5877_PAIRS,\n            list("mboot"), "G0111'),
     ("prof_share_no_product", P, 'Arrays.asList("vendor", "product", "system_ext"));', 'Arrays.asList("vendor", "system_ext"));'),
     ("prof_blobs_4m", P, XP, XP.replace("16 << 20", "4 << 20")),
     ("prof_arm32", P, XP, XP.replace("name, true, 16", "name, false, 16")),

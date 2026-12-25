@@ -1200,12 +1200,12 @@ public final class ProjectorTest {
                 && org.lumen.hal.GmpfModel.ruleOf("H0061").accepted(org.lumen.hal.GmpfHash.X50_V1338, "v1.3.38")
                 && !org.lumen.hal.GmpfModel.ruleOf("H0063").accepted(org.lumen.hal.GmpfHash.X50_V1338, "v1.2.99")
                 && !org.lumen.hal.GmpfModel.ruleOf("H0063").accepted(org.lumen.hal.GmpfHash.TITAN_V1299, "v1.3.38")
-                && org.lumen.hal.GmpfModel.of("h0061", "H0061", "") == org.lumen.hal.GmpfModel.TITAN_NOIR
+                && org.lumen.hal.GmpfModel.of("h0061", "H0061", "").model.equals("H0061")
                 && org.lumen.hal.GmpfModel.of("h0062", "H0061", "") == null
                 && org.lumen.hal.GmpfModel.ruleOf("H0063").accepted(org.lumen.hal.GmpfHash.X50_V1254, "v1.2.54")
                 && !org.lumen.hal.GmpfModel.ruleOf("G0111").accepted(org.lumen.hal.GmpfHash.TITAN_V1299, "v1.2.99")
                 && !org.lumen.hal.GmpfModel.ruleOf("G0100").accepted(org.lumen.hal.GmpfHash.TITAN_V1299, "v1.2.99")
-                && org.lumen.hal.GmpfModel.of("h0062", "H0062", "") == org.lumen.hal.GmpfModel.TITAN_NOIR_PRO
+                && org.lumen.hal.GmpfModel.of("h0062", "H0062", "").model.equals("H0062")
                 && org.lumen.hal.GmpfModel.of("g0111", "H0062", "") == null && org.lumen.hal.GmpfModel.of("h0062", "G0111", "") == null
                 && !org.lumen.hal.GmpfHash.RS30.equals(org.lumen.hal.GmpfHash.X50));
         // stock v1.3.38 (stock analysis): the v1.2.64 table plus 53 appended methods, its hash only on that firmware

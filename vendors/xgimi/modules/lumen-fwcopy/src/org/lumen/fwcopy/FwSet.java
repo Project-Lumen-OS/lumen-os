@@ -155,7 +155,6 @@ public final class FwSet {
     public static String checkLastList(String code, String list) {
         FwModel m = FwModel.of(code);
         if (m == null) return "unknown model " + code;
-        if (m.refusal != null) return m.refusal;
         String want = lastList(m);
         String l = list == null ? "" : list.trim();
         return want.equals(l) ? null : "the image copies last " + (l.isEmpty() ? "nothing" : l) + ", the last copy of "
@@ -169,7 +168,6 @@ public final class FwSet {
     public static String checkUpdateList(String code, String list) {
         FwModel m = FwModel.of(code);
         if (m == null) return "unknown model " + code;
-        if (m.refusal != null) return m.refusal;
         String want = updateList(m);
         return want.equals(list.trim()) ? null : "the image lists " + list.trim() + ", the XGIMI set of " + m.family + " is " + want;
     }

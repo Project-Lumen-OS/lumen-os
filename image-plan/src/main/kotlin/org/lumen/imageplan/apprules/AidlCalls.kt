@@ -34,7 +34,7 @@ internal class AidlCalls(private val tree: AppTree) {
                 JavaSource.quoted(words[2]) ?: refuse("has no stock name"), words.getOrNull(3)?.let(JavaSource::quoted), words.getOrNull(4)?.takeIf { it != "null" }?.removePrefix("GmpfFirmware."), constant.at)
         }
         firmwares = if (calls.all { it.firmware == null }) emptyMap() else source(FIRMWARES).constants("GmpfFirmware").associate { constant ->
-            constant.name to constant.arguments.map { hashes[it.removePrefix("GmpfHash.")] ?: throw RuleRefused("${constant.at}: ${constant.name} names no hash of GmpfHash: $it") }.toSet()
+            constant.name to constant.arguments.filter { it.startsWith("GmpfHash.") }.map { hashes[it.removePrefix("GmpfHash.")] ?: throw RuleRefused("${constant.at}: ${constant.name} names no hash of GmpfHash: $it") }.toSet()
         }
     }
 
@@ -105,8 +105,7 @@ internal class AidlCalls(private val tree: AppTree) {
     fun accepted(model: String): Set<String>? {
         if (!tree.has(MODELS)) return null
         val rules = rule.findAll(source(HASHES).code).associate { found -> found.groupValues[1] to found.groupValues[2].split(',').mapNotNull { hashes[it.trim()] }.toSet() }
-        val row = source(MODELS).constants("GmpfModel").firstOrNull { JavaSource.quoted(it.arguments.first()) == model } ?: return emptySet()
-        return row.arguments.firstNotNullOfOrNull { rules[it.removePrefix("GmpfHash.")] }.orEmpty()
+        return rules[row.findAll(source(MODELS).text).firstOrNull { it.groupValues[1] == model }?.groupValues?.get(2)].orEmpty()
     }
 
     /** The code table of one firmware. */
@@ -121,13 +120,14 @@ internal class AidlCalls(private val tree: AppTree) {
         const val LIST = "GmpfCall.java"
         private const val FIRMWARES = "src/org/lumen/hal/GmpfFirmware.java"
         private const val HASHES = "src/org/lumen/hal/GmpfHash.java"
-        private const val MODELS = "src/org/lumen/hal/GmpfModel.java"
+        private const val MODELS = "src/org/lumen/hal/GmpfModels.java"
         private const val VALUES = "args"
         private const val FIRMWARE = "fw"
         private val questions = mapOf("getInterfaceVersion" to 0x00FFFFFF, "getInterfaceHash" to 0x00FFFFFE)
         private val word = Regex("\\b[0-9a-f]{40}\\b")
         private val number = Regex("\\bstatic\\s+final\\s+int\\s+(\\w+)\\s*=\\s*(0x[0-9a-fA-F]+|\\d+)\\s*;")
         private val hash = Regex("\\bstatic\\s+final\\s+String\\s+(\\w+)\\s*=\\s*\"([0-9a-f]{40})\"")
+        private val row = Regex("\\bnew\\s+GmpfModel\\(\"(\\w+)\",\\s*\"\\w+\",\\s*GmpfHash\\.(\\w+),")
         private val rule = Regex("\\bHashRule\\s+(\\w+)\\s*=\\s*new\\s+HashRule\\(([^)]*)\\)")
 
         /** The cell `name:...` between the signature and the reason. */

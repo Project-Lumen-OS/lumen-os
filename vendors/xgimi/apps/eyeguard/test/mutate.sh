@@ -123,15 +123,15 @@ mut det_stop_kept $SV/Detector.java 'if (!running) {
 mut det_no_pid_ok $SV/Detector.java '&& p.matches("[1-9][0-9]*")' ''
 mut det_stable_5s $SV/Detector.java 'STABLE_MS = 12_000L' 'STABLE_MS = 5_000L'
 mut det_start_300s $SV/Detector.java 'START_MS = 30_000L' 'START_MS = 300_000L'
-# RS30 beta1 live: the detector service is model data (GmpfModel.detector), none on the RS30 (detection in xgimi_middle)
-M=vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModel.java
-mut rs30_needs_server $M 'RS30_ULTRA_MAX("g0155", "G0155", GmpfHash.RS30_RULE, "")' 'RS30_ULTRA_MAX("g0155", "G0155", GmpfHash.RS30_RULE, "hd_server2")'
-mut x50_no_server $M 'X50_ULTRA("g0111", "G0111", GmpfHash.X50_RULE, "hd_server2")' 'X50_ULTRA("g0111", "G0111", GmpfHash.X50_RULE, "")'
-mut x50max_no_server $M 'X50_ULTRA_MAX("g0100", "G0100", GmpfHash.X50_RULE, "hd_server2")' 'X50_ULTRA_MAX("g0100", "G0100", GmpfHash.X50_RULE, "")'
-mut titan_no_server $M 'TITAN_NOIR_PRO("h0062", "H0062", GmpfHash.TITAN_RULE, "hd_server2")' 'TITAN_NOIR_PRO("h0062", "H0062", GmpfHash.TITAN_RULE, "")'
-mut titan_x50_image $M 'TITAN_NOIR_PRO("h0062", "H0062"' 'TITAN_NOIR_PRO("g0111", "H0062"'
-mut titan_max_no_server $M 'TITAN_NOIR_MAX("h0063", "H0063", GmpfHash.TITAN_RULE, "hd_server2")' 'TITAN_NOIR_MAX("h0063", "H0063", GmpfHash.TITAN_RULE, "")'
-mut titan_max_pro_image $M 'TITAN_NOIR_MAX("h0063", "H0063"' 'TITAN_NOIR_MAX("h0062", "H0063"'
+# RS30 beta1 live: the detector service is model data (GmpfModel.detector, person_detector in the files of the models), none on the RS30 (detection in xgimi_middle)
+M=vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModels.java
+mut rs30_needs_server $M 'GmpfModel("g0155", "G0155", GmpfHash.RS30_RULE, "")' 'GmpfModel("g0155", "G0155", GmpfHash.RS30_RULE, "hd_server2")'
+mut x50_no_server $M 'GmpfModel("g0111", "G0111", GmpfHash.X50_RULE, "hd_server2")' 'GmpfModel("g0111", "G0111", GmpfHash.X50_RULE, "")'
+mut x50max_no_server $M 'GmpfModel("g0100", "G0100", GmpfHash.X50_RULE, "hd_server2")' 'GmpfModel("g0100", "G0100", GmpfHash.X50_RULE, "")'
+mut titan_no_server $M 'GmpfModel("h0062", "H0062", GmpfHash.TITAN_RULE, "hd_server2")' 'GmpfModel("h0062", "H0062", GmpfHash.TITAN_RULE, "")'
+mut titan_x50_image $M 'GmpfModel("h0062", "H0062"' 'GmpfModel("g0111", "H0062"'
+mut titan_max_no_server $M 'GmpfModel("h0063", "H0063", GmpfHash.TITAN_RULE, "hd_server2")' 'GmpfModel("h0063", "H0063", GmpfHash.TITAN_RULE, "")'
+mut titan_max_pro_image $M 'GmpfModel("h0063", "H0063"' 'GmpfModel("h0062", "H0063"'
 mut unknown_no_server $SV/Detector.java 'm.detector == null ? SERVICE : m.detector' 'm.detector == null ? "" : m.detector'
 mut track_default_none $SV/Detector.java '            this(SERVICE);' '            this("");'
 mut track_null_none $SV/Detector.java 'service == null ? SERVICE : service.trim()' 'service == null ? "" : service.trim()'

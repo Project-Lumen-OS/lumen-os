@@ -73,7 +73,7 @@ public final class FwListsTest {
         g = Paths.get(System.getProperty("gsi"));
         String pr = "ro.product.ab_ota_partitions";
         want("release/ota/image/ota_props.txt", pr, FwModel.Z9X);
-        want("devices/g0082/build.conf", "var.AB_OTA", FwModel.Z9X);
+        has("image-plan/layer/models.tsv", "g0082\tword.AB_OTA\t" + FwSet.updateList(FwModel.Z9X) + "\n");
         want("devices/g0130/ota.conf", "ab_ota_partitions", FwModel.HB);
         want("devices/g0130/image/hb_ota_props.txt", pr, FwModel.HB);
         want("devices/g0111/ota.conf", "ab_ota_partitions", FwModel.X50);

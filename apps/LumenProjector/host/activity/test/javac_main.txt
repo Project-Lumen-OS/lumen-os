@@ -51,6 +51,7 @@ G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcRules.java
 S/HdmiSequences.java
 A/test/org/lumen/x50/projector/HdmiAudioTest.java
 G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModel.java
+G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModels.java
 G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java
 S/Mt9681Features.java
 S/Keep.java

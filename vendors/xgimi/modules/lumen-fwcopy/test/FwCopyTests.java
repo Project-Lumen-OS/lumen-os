@@ -53,7 +53,7 @@ public final class FwCopyTests {
     static final int SZ = 3 * FwCopy.CHUNK + 2 * FwCopy.HEAD;   // more than one chunk, a tail chunk
 
     /** No real model keeps a part out of the copy since 2026-11-17: the HB row as it was, for the rule itself. */
-    static final FwModel KEEPS = new FwModel("keeps", FwModel.list("X0003"), FwModel.HB.stockList, FwModel.HB.pairs, FwModel.list("mboot"), null,
+    static final FwModel KEEPS = new FwModel("keeps", FwModel.HB.stockList, FwModel.HB.pairs, FwModel.list("mboot"),
             "test", FwModel.list(""), FwModel.list(""));
 
     /** a stand-in post-install step: no real model's writer (its sha256 is in no row but the test's own) */
@@ -239,14 +239,14 @@ public final class FwCopyTests {
             eq(FwModel.HB.installOnly, "[mboot]", "the install only");
             eq(FwSet.updateNames(FwModel.HB), "[armfw, boot, bootdata, dtbo, optee, tvconfig, tvservice, vbmeta_system]", "the update names");
             eq(FwSet.updateList(FwModel.HB), "armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system", "the HB ota.conf list");
-            for (FwModel m : new FwModel[] {FwModel.Z9X, FwModel.X50, FwModel.of("G0155"), FwModel.MT5877_HIDL}) {
+            for (FwModel m : new FwModel[] {FwModel.Z9X, FwModel.X50, FwModel.of("G0155"), FwModel.RS20}) {
                 check(m.installOnly.isEmpty() && m.keepEqual.isEmpty(), m.family + ": nothing kept out");
                 List<String> c = FwSet.of(m, null).copy();
                 c.remove("rom_emmc_boot");
                 c.removeAll(m.lastCopy);
                 eq(FwSet.updateNames(m), c, m.family + ": the update list is the copied set without the first stage and the last copy");
             }
-            for (FwModel m : new FwModel[] {FwModel.Z9X, FwModel.X50, FwModel.HB, FwModel.of("G0155"), FwModel.MT5877_HIDL}) {
+            for (FwModel m : new FwModel[] {FwModel.Z9X, FwModel.X50, FwModel.HB, FwModel.of("G0155"), FwModel.RS20}) {
                 List<String> c = FwSet.of(m, null).copy();
                 check(c.contains("mboot") && c.contains("boot") && !c.contains("vbmeta"), m.family + " copy " + c);
                 eq(c.get(c.size() - 1), "rom_emmc_boot", m.family + ": the first stage is the last copy, after mboot and the rest");
@@ -256,17 +256,16 @@ public final class FwCopyTests {
         t("the rows are the stock dumps: ro.product.ab_ota_partitions and the by-name pairs, word for word", () -> {
             String mt = "boot,bootdata,dtbo,mboot,optee,owl,product,satf,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig";
             String mtPairs = "boot,bootdata,dtbo,mboot,optee,owl,rom_emmc_boot,satf,tvconfig,tvservice,vbmeta,vbmeta_system,xgimiconfig";
-            for (FwModel m : new FwModel[] {FwModel.Z9X, FwModel.X50, FwModel.RS30, FwModel.MT5877_HIDL, FwModel.MT5877_ARM32_LIVE_ONLY}) {
+            for (FwModel m : new FwModel[] {FwModel.Z9X, FwModel.X50, FwModel.RS30, FwModel.RS20}) {
                 eq(String.join(",", m.stockList), mt, m.family + " stock list (G0082 v61562, G0111 1.2.64, G0155, T10 1.6.3)");
                 eq(String.join(",", m.pairs), mtPairs, m.family + " pairs");
             }
             eq(String.join(",", FwModel.HB.stockList), "armfw,boot,bootdata,dtbo,mboot,optee,product,system,system_ext,tvconfig,tvservice,vbmeta,"
                     + "vbmeta_system,vendor,xgimiconfig", "HB stock list (G0130 6.16.24, G0148 6.17.12)");
             eq(String.join(",", FwModel.HB.pairs), "armfw,boot,bootdata,dtbo,mboot,optee,rom_emmc_boot,tvconfig,tvservice,vbmeta,vbmeta_system,xgimiconfig", "HB pairs");
-            check(FwModel.PLAY6.stockList.isEmpty() && FwModel.PLAY6.pairs.isEmpty(), "the Play 6 has no A/B");
         });
         t("the vendor's read-write config partition: the install copies it, the updater copies it last, update_engine never", () -> {
-            for (FwModel m : new FwModel[] {FwModel.X50, FwModel.HB, FwModel.of("G0155"), FwModel.MT5877_HIDL}) {
+            for (FwModel m : new FwModel[] {FwModel.X50, FwModel.HB, FwModel.of("G0155"), FwModel.RS20}) {
                 eq(m.lastCopy, "[xgimiconfig]", m.family + ": the last copy");
                 check(FwSet.of(m, null).copy().contains("xgimiconfig"), m.family + ": the install still copies it");
                 check(!FwSet.updateNames(m).contains("xgimiconfig"), m.family + ": not in the list update_engine copies");
@@ -277,14 +276,13 @@ public final class FwCopyTests {
             check(FwModel.Z9X.lastCopy.isEmpty() && FwSet.lastNames(FwModel.Z9X).isEmpty(), "z9x: no last copy");
             eq(FwSet.lastList(FwModel.Z9X), "", "z9x: no ro.lumen.ota.last_copy");
             check(FwSet.updateNames(FwModel.Z9X).contains("xgimiconfig"), "z9x: update_engine still copies it");
-            for (FwModel m : new FwModel[] {FwModel.MT5877_ARM32_LIVE_ONLY, FwModel.PLAY6}) eq(FwSet.lastNames(m), "[]", m.family + ": nothing");
             check(FwSet.checkLastList("G0111", "xgimiconfig") == null && FwSet.checkLastList("G0130", "xgimiconfig") == null, "right lists");
             check(FwSet.checkLastList("G0155", "xgimiconfig") == null && FwSet.checkLastList("G0063", "xgimiconfig") == null, "RS30 and RS 20: right lists");
             check(FwSet.checkLastList("G0082", "") == null, "z9x: the empty list is right");
             check(FwSet.checkLastList("G0111", "") != null, "x50: the empty list is wrong");
             check(FwSet.checkLastList("G0111", "xgimiconfig,boot") != null, "x50: more than the last copy");
             check(FwSet.checkLastList("G0082", "xgimiconfig") != null, "z9x: no last copy yet");
-            check(FwSet.checkLastList("G9999", "xgimiconfig") != null && FwSet.checkLastList("G0109", "") != null, "unknown and refusing models");
+            check(FwSet.checkLastList("G9999", "xgimiconfig") != null && FwSet.checkLastList("G0109", "") != null, "models without an install");
         });
         t("x50 family: the Z9X set (one XGIMI product image) without the last copy, all model codes", () -> {
             List<String> z = new java.util.ArrayList<>(FwSet.updateNames(FwModel.Z9X));
@@ -292,31 +290,26 @@ public final class FwCopyTests {
             eq(FwSet.updateNames(FwModel.X50), z, "list");
             for (String c : new String[] {"G0111", "G0100", "H0061", "H0062", "H0063"}) eq(FwModel.of(c).family, "x50", c);
         });
-        t("every model code is in one row only; the HB has three; unknown codes have none", () -> {
-            List<String> seen = new ArrayList<>();
-            for (FwModel m : FwModel.ALL) for (String c : m.codes) { check(!seen.contains(c), "twice: " + c); seen.add(c); }
+        t("the three codes of the HB have one row; unknown codes have none", () -> {
             eq(FwModel.of("G0118").family, "hb", "G0118");
             eq(FwModel.of("G0148").family, "hb", "G0148");
             eq(FwModel.of("G0082").family, "z9x", "G0082");
             for (String c : new String[] {"G0155", "G0169", "G0171", "G0168", "G0170", "G0114", "G0115", "G0124", "G0125"}) eq(FwModel.of(c).family, "rs30", c);
             for (String c : new String[] {"G0063", "G0067", "G0077", "G0078", "G0079", "G0086", "G0087", "G0088", "G0089", "G0070"})
-                eq(FwModel.of(c).family, "mt5877-hidl", c);
-            check(FwModel.of("G9999") == null && FwModel.of("") == null, "unknown");
+                eq(FwModel.of(c).family, "rs20", c);
+            check(FwModel.of("G9999") == null && FwModel.of("") == null && FwModel.of(null) == null, "unknown");
         });
-        t("every RS model copies (2026-12-16); MIRA/AURA and play 6 never copy (reason given); the Play 6 has no set at all", () -> {
-            check(FwModel.MT5877_ARM32_LIVE_ONLY.refusal != null && FwModel.PLAY6.refusal != null, "refusals");
-            check(FwModel.Z9X.refusal == null && FwModel.HB.refusal == null && FwModel.X50.refusal == null, "the others copy");
-            check(FwModel.of("G0155").refusal == null && FwModel.MT5877_HIDL.refusal == null, "RS30 and RS 20 lines copy");
+        t("every RS model copies (2026-12-16); a model without an install has no set: MIRA/AURA, the Z6X Pro, the Dangbei, the Play 6", () -> {
+            for (String c : new String[] {"G0104", "G0109", "G0110", "G0147", "G0153", "G0058"}) check(FwModel.of(c) == null, c);
             List<String> family = FwSet.updateNames(FwModel.of("G0111"));
             eq(FwSet.updateNames(FwModel.of("G0155")), family, "RS30: the X50 family's update list");
-            eq(FwSet.updateNames(FwModel.MT5877_HIDL), family, "RS 20 line: the X50 family's update list");
-            check(FwSet.of(FwModel.PLAY6, null).copy().isEmpty(), "play 6 empty");
+            eq(FwSet.updateNames(FwModel.RS20), family, "RS 20 line: the X50 family's update list");
             check(FwSet.checkUpdateList("G0109", "boot") != null && FwSet.checkUpdateList("G0058", "") != null, "no update list");
         });
         t("never copied whatever the data says: calibration, factory data, eMMC boot areas, vbmeta, logical partitions", () -> {
             List<String> bad = Arrays.asList("xgimicri", "xgimisps", "xgimidatabase", "persist", "project_id", "tvcertificate",
                     "tvcustomer", "frp", "rom_emmc_boot", "uenv", "vbmeta", "misc", "metadata", "userdata", "system", "vendor", "super");
-            FwModel m = new FwModel("evil", FwModel.list("X0001"), bad, bad, FwModel.list(""), null, "test", FwModel.list(""), FwModel.list(""));
+            FwModel m = new FwModel("evil", bad, bad, FwModel.list(""), "test", FwModel.list(""), FwModel.list(""));
             FwSet s = FwSet.of(m, null);
             check(s.copy().isEmpty(), "copied: " + s.copy());
             for (FwSet.Entry e : s.entries) eq(e.verdict, Verdict.LEFT_OUT, e.name);
@@ -324,7 +317,7 @@ public final class FwCopyTests {
             for (String n : new String[] {"mmcblk0", "mmcblk0boot0", "mmcblk0boot1"}) check(FwSet.NEVER.contains(n), n + " never");
         });
         t("one copy for both halves on the model (not a pair in its dump): left out", () -> {
-            FwModel m = new FwModel("one", FwModel.list("X0002"), FwModel.list("boot,tvconfig"), FwModel.list("boot"), FwModel.list(""), null, "test",
+            FwModel m = new FwModel("one", FwModel.list("boot,tvconfig"), FwModel.list("boot"), FwModel.list(""), "test",
                     FwModel.list(""), FwModel.list(""));
             FwSet s = FwSet.of(m, null);
             eq(s.copy(), "[boot]", "copy");
@@ -437,13 +430,6 @@ public final class FwCopyTests {
             FwResult res = r.c.run(p, Mode.REAL, true);
             check(!res.verified && !res.written && "plan".equals(res.step), "result " + res);
             check(b.events.isEmpty() && r.hal.calls.isEmpty(), "touched");
-        });
-        t("Lumen OS Live only (MIRA/AURA): the plan carries the model's refusal and a run writes nothing", () -> {
-            FwModel m = FwModel.MT5877_ARM32_LIVE_ONLY;
-            Run r = new Run(m, unit(m, "_b", "boot"), "_b", new Mem());
-            FwPlan p = r.plan();
-            eq(p.refusal, m.refusal, "refusal");
-            check(!r.c.run(p, Mode.REAL, true).written && r.b.events.isEmpty(), "written");
         });
     }
 

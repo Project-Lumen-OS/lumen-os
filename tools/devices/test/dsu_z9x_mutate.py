@@ -49,8 +49,8 @@ MUTANTS = [
     ("set_no_tvconfig", FWM, '+ "tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig");', '+ "tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig");'),
     ("set_no_mboot_pair", FWM, 'list("boot,bootdata,dtbo,mboot,optee,owl,rom_emmc_boot,satf,tvconfig,tvservice,"',
      'list("boot,bootdata,dtbo,optee,owl,rom_emmc_boot,satf,tvconfig,tvservice,"'),
-    ("set_z9x_keeps_boot", FWM, 'MT5877_STOCK, MT5877_PAIRS, list(""), null,\n            "G0082', 'MT5877_STOCK, MT5877_PAIRS, list("boot"), null,\n            "G0082'),
-    ("set_z9x_refused", FWM, 'list(""), null,\n            "G0082', 'list(""), "test refusal",\n            "G0082'),
+    ("set_z9x_keeps_boot", FWM, 'MT5877_STOCK, MT5877_PAIRS, list(""),\n            "G0082', 'MT5877_STOCK, MT5877_PAIRS, list("boot"),\n            "G0082'),
+    ("set_none", FWM, 'if (m.family.equals(family)) return m;', 'if (false) return m;'),
     ("prof_hal_bootctl", P, '4 << 20, "aidl", "f2fs", true, ALLOW_SHARED, false, "", "z9x",', '4 << 20, "bootctl", "f2fs", true, ALLOW_SHARED, false, "", "z9x",'),
     # the stock vbmeta of the running slot (flags 3) is a rule of the engine for every model since 392147cd3 (it was
     # a Profile flag): without it the Z9X install leaves vbmeta_a as it was

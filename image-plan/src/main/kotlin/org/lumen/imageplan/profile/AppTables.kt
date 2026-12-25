@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.profile
 
-import org.lumen.imageplan.Json
-import org.lumen.imageplan.ProjectorMenu
 import org.lumen.imageplan.PyText
 
 /** [text] of a class in Java with each one of [blocks] in the place of a line `#`. */
 internal fun javaSource(text: String, vararg blocks: List<String>): String = "// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0\n// ${AppTables.NOTE}\n" +
     blocks.fold(text.trimIndent()) { made, rows -> made.replaceFirst("\n#\n", rows.joinToString("") { "\n            $it" } + "\n") } + "\n"
 
+/** [items] as the last lines of a call with a comma behind each but the last one. */
+internal fun javaItems(items: List<String>): List<String> = items.mapIndexed { index, item -> "    $item" + if (index == items.lastIndex) "" else "," }
+
 /**
  * What the apps and the two programs of the statistics have to know about every model, because they meet a projector that tells them its model code alone. They have no
  * checkout to look into, so each one carries its table. [read] gives a file of the checkout.
  */
-internal class AppTables(private val models: List<TreeModel>, private val read: (String) -> String?) {
+internal class AppTables(private val models: List<TreeModel>, private val menus: ModelMenus, private val read: (String) -> String?) {
     /** The names that units and servers have used since before a folder had the name of its model code. They are never changed. */
     private val oldNames: Map<String, String> = read(ALIASES).orEmpty().lines().filter { it.isNotBlank() && !it.startsWith("#") }.associate { line -> line.split('\t').let { it[1] to it[0] } }
     private fun known(model: TreeModel): String = oldNames[model.id] ?: model.id
@@ -92,12 +93,7 @@ internal class AppTables(private val models: List<TreeModel>, private val read: 
 
     private fun wrongRemote(model: TreeModel, what: String): Nothing = throw TreeRefused(checkNotNull(model.origin(TreeModel.DEVICE, REMOTE)), "[${TreeModel.DEVICE}] $REMOTE: \"$what\" is no version code and version name")
 
-    private fun autofocus(model: TreeModel): Boolean {
-        val own = "devices/${model.id}/menu.json"
-        if (read(own) == null) return false
-        val menu = Json.parse(ProjectorMenu.text(own) { name -> (read(name) ?: throw TreeRefused(name, "is not there")).encodeToByteArray() }.encodeToByteArray())
-        return "focus.af_now" in ((menu as Json.Table).of["features"] as? Json.Table)?.of.orEmpty()
-    }
+    private fun autofocus(model: TreeModel): Boolean = "focus.af_now" in menus.of(model)?.on.orEmpty()
 
     /** Which quality of screen mirroring the casting screen offers. */
     fun casting(): String = "# model\tcodename\tabi\tmirror_4k. $NOTE\n" + codes.mapNotNull { (code, model) ->
@@ -111,6 +107,31 @@ internal class AppTables(private val models: List<TreeModel>, private val read: 
     fun controllers(): String = "# The DLP controller of each model code, read by DlpParts of apps/core/lumen-about.\n# $NOTE\n" + codes.mapNotNull { (code, model) ->
         model[TreeModel.DEVICE, "dlp_controller"]?.let { "$code\t$it\n" }
     }.joinToString("")
+
+    /**
+     * The models on the stable AIDL interface of XGIMI. `gmpf_hash` names the rule for the hashes that the interface may answer with on their firmwares: `rs30-old` is
+     * GmpfHash.RS30_OLD_RULE, so a word without such a rule does not compile.
+     */
+    fun interfaces(): String = javaSource("""
+        package org.lumen.hal;
+
+        import java.util.Arrays;
+        import java.util.List;
+
+        /** The rows of {@link GmpfModel}. */
+        final class GmpfModels {
+            private GmpfModels() {}
+
+            static List<GmpfModel> rows() {
+                return Arrays.asList(
+        #
+                );
+            }
+        }
+    """, codes.mapNotNull { (code, model) -> model[TreeModel.DEVICE, GMPF_HASH]?.let { rule ->
+        if (!ruleName.matches(rule)) throw TreeRefused(checkNotNull(model.origin(TreeModel.DEVICE, GMPF_HASH)), "[${TreeModel.DEVICE}] $GMPF_HASH: $rule is no name of a rule")
+        "new GmpfModel(\"${model.id}\", \"$code\", GmpfHash.${rule.uppercase().replace('-', '_')}_RULE, \"${model[TreeModel.DEVICE, DETECTOR].orEmpty()}\")"
+    } }.let(::javaItems))
 
     /** What the server of the statistics knows about the models: device names of the stock with their models, and what a page shows. */
     fun server(): String {
@@ -144,6 +165,7 @@ internal class AppTables(private val models: List<TreeModel>, private val read: 
     fun all(): Map<String, String> = linkedMapOf(
         "apps/core/lumen-stats/src/org/lumen/stats/Models.java" to statistics(),
         "apps/core/lumen-control/src/org/lumen/control/vcontrol/VcontrolModels.java" to phoneRemotes(),
+        "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModels.java" to interfaces(),
         "apps/airplay/assets/cast/models.tsv" to casting(),
         "apps/core/lumen-about/assets/lumen_about/dlp_parts.tsv" to controllers(),
         SERVER to within(SERVER, server()),
@@ -152,6 +174,10 @@ internal class AppTables(private val models: List<TreeModel>, private val read: 
     companion object {
         private const val ALIASES = "devices/ALIASES.tsv"
         private const val REMOTE = "phone_remote"
+        const val GMPF_HASH = "gmpf_hash"
+        /** The service of the vendor that looks for a person in front of the projector, if it has one of its own. */
+        private const val DETECTOR = "person_detector"
+        private val ruleName = Regex("[a-z0-9]+(-[a-z0-9]+)*")
         /** The own names of some codes of a model. */
         const val NAMES = "model_names"
         private const val CAST = "cast"

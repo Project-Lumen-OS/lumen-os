@@ -398,7 +398,7 @@ public final class Engine {
         // both slots; what differs is copied from the running slot after the user allowed it (2026-11-15), unless
         // slot t holds one whole other stock build of the same boot chain (SlotSet: then it stays, nothing written)
         FwModel fm = FwModel.of(p.model);
-        if (fm == null || fm.refusal != null) { add(p, "slots", FAIL, fm == null ? "no XGIMI set is known for " + p.model : fm.refusal); return; }
+        if (fm == null) { add(p, "slots", FAIL, "no XGIMI set is known for " + p.model); return; }
         p.fwSet = FwSet.of(fm, d.list(d.byName("")));
         if (!p.fwSet.names(org.lumen.fwcopy.Verdict.MISSING).isEmpty()) {
             add(p, "slots", FAIL, String.join(", ", p.fwSet.names(org.lumen.fwcopy.Verdict.MISSING)) + " exists in one slot only");

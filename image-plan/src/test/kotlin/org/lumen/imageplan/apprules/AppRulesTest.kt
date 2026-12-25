@@ -22,8 +22,8 @@ private const val CALLS = "src/org/lumen/one/GmpfCall.java"
 private val aidl = mapOf(
     transport,
     "$AIDL/GmpfHash.java" to java("$AIDL/X", "final class GmpfHash {\n    public static final String OLD = \"$OLD\";\n    public static final String NEW = \"$NEW\";\n    public static final String NEW_FIRMWARE = \"v2\";\n    public static final HashRule RULE = new HashRule(OLD, NEW_FIRMWARE, NEW);\n}"),
-    "$AIDL/GmpfModel.java" to java("$AIDL/X", "enum GmpfModel {\n    /** the first */ ONE(\"m1\", \"M1\", GmpfHash.RULE, \"\"),\n    TWO(\"m2\", \"M2\", GmpfHash.RULE, \"\");\n}"),
-    "$AIDL/GmpfFirmware.java" to java("$AIDL/X", "enum GmpfFirmware {\n    PAGE(GmpfHash.OLD),\n    LENS(GmpfHash.NEW);\n}"),
+    "$AIDL/GmpfModels.java" to java("$AIDL/X", "final class GmpfModels {\n    static List<GmpfModel> rows() {\n        return Arrays.asList(\n                new GmpfModel(\"m1\", \"M1\", GmpfHash.RULE, \"\"),\n                new GmpfModel(\"m2\", \"M2\", GmpfHash.RULE, \"\")\n        );\n    }\n}"),
+    "$AIDL/GmpfFirmware.java" to java("$AIDL/X", "enum GmpfFirmware {\n    PAGE(\"zoom.page\", GmpfHash.OLD),\n    LENS(\"\", GmpfHash.NEW);\n}"),
     "src/org/lumen/one/GmpfIface.java" to java("src/org/lumen/one/X", "enum GmpfIface implements AidlTransport.Service {\n    LAMP(\"vendor.hal.ILampManager\"), LENS(\"vendor.hal.ILensManager\");\n}"),
     "src/org/lumen/one/HalCodes.java" to java("src/org/lumen/one/X", "final class HalCodes {\n    static final int META = 0x00FFFFFF;\n    static final int LAMP_SET = 5;\n    static final int LAMP_GET = 6;\n    static final int LENS_7 = 7;\n}"),
     CALLS to java("src/org/lumen/one/X", "enum GmpfCall implements AidlTransport.Method {\n    VERSION(null, HalCodes.META, \"getInterfaceVersion\"),\n    SET(GmpfIface.LAMP, HalCodes.LAMP_SET, \"setLamp\", \"1..10\"),   // the light, not (1, 2)\n    GET(GmpfIface.LAMP, HalCodes.LAMP_GET, \"getLamp\"),\n" +
@@ -43,7 +43,7 @@ private val codesOrigin = "vendors/v/hal/two/$CODES"
 private val plain = mapOf(
     "devices/m1/model.toml" to "extends = 'vendors/v/lines/one'\n[device]\nmodels = 'M1'\n", "devices/m2/model.toml" to "extends = 'vendors/v/lines/one'\n[device]\nmodels = 'M2 M2X'\n",
     "devices/m3/model.toml" to "[device]\nmodels = 'M3'\nvendor = 'w'\nhal_calls = 'LumenProjector:devices/m3/hal/codes.tsv'\nhal_banned = 'devices/m3/hal/banned.tsv'\n",
-    "vendors/v/lines/one/one.toml" to "[device]\nvendor = 'v'\nhal_calls = 'LumenProjector:vendors/v/allowed.tsv'\nhal_banned = 'vendors/v/banned.tsv'\nhal_unbanned = 'LumenProjector:vendors/v/unbanned.tsv'\nhal_codes = 'vendors/v/old.tsv'\nhal_codes_also = 'vendors/v/new.tsv'\n",
+    "vendors/v/lines/one/one.toml" to "[device]\nvendor = 'v'\nhal_calls = 'LumenProjector:vendors/v/allowed.tsv'\nhal_banned = 'vendors/v/banned.tsv'\nhal_unbanned = 'LumenProjector:vendors/v/unbanned.tsv'\nhal_codes = 'vendors/v/old.tsv'\nhal_codes_also = 'vendors/v/new.tsv'\n[capabilities]\nhdmi_receiver = 'yes'\n",
     "vendors/v/old.tsv" to "# the first firmware, hash $OLD\nLampManager\t5\tsetLamp\tint(int)\t-\tjava\nLampManager\t6\tgetLamp\tint()\t-\tjava\nLensManager\t7\topenPage\tvoid(boolean)\t-\tjava\n",
     "vendors/v/new.tsv" to "# the second firmware, hash $NEW\nLampManager\t5\tsetLamp\tint(int)\t-\tjava\nLampManager\t6\tgetLamp\tint()\t-\tjava\nLensManager\t7\tmoveLens\tvoid(int)\t-\tjava\nLensManager\t8\topenPage\tvoid(boolean)\t-\tjava\n",
     "vendors/v/allowed.tsv" to "# reviewed\n-\t0x00FFFFFF\tgetInterfaceVersion\tint()\tthe guard\nLampManager\t5\tsetLamp\tint(int)\targs:1..10\tthe light\nLampManager\t6\tgetLamp\tint()\tthe light\nLensManager\t7\topenPage\tvoid(boolean)\targs:0..1\tfw:PAGE\tthe page\nLensManager\t7\tmoveLens\tvoid(int)\tfw:LENS\tthe lens\n",
@@ -117,7 +117,7 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         // 7 opens a page on the old firmware and moves the lens on the new one.
         named("PAGE, LensManager 7 openPage, is moveLens in vendors/v/new.tsv", "is for every firmware, and $ALLOWED:5 says PAGE", change = listOf(one(CALLS, ", GmpfFirmware.PAGE", "")))
         named("PAGE, LensManager 7 openPage, is moveLens in vendors/v/new.tsv", one(CALLS, "GmpfFirmware.PAGE", "GmpfFirmware.LENS"), table(ALLOWED, "fw:PAGE", "fw:LENS"))
-        named("PAGE, LensManager 7 openPage, is moveLens in vendors/v/new.tsv", one("$AIDL/GmpfFirmware.java", "PAGE(GmpfHash.OLD)", "PAGE(GmpfHash.OLD, GmpfHash.NEW)"))
+        named("PAGE, LensManager 7 openPage, is moveLens in vendors/v/new.tsv", one("$AIDL/GmpfFirmware.java", "GmpfHash.OLD)", "GmpfHash.OLD, GmpfHash.NEW)"))
         named("names no firmwares of GmpfFirmware: NONE", one(CALLS, "GmpfFirmware.PAGE", "GmpfFirmware.NONE"), table(ALLOWED, "fw:PAGE", "fw:NONE"))
         named("vendors/v/new.tsv: it says no hash of its interface", table("vendors/v/new.tsv", ", hash $NEW", ""))
         named("the app opens on [$OLD, $NEW], and the code tables of the model are of [$OLD]", table(ONE, "hal_codes_also = 'vendors/v/new.tsv'\n", ""))
@@ -223,7 +223,7 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
     "tables of the modules" to {
         val item = "P1:src/org/lumen/signal/SignalItem.java" to java("src/org/lumen/signal/X", "public enum SignalItem {\n    HDR(\"hdr\", true, ReadSpeed.CARD, true),\n    FORMAT(\"hdmi_format\", false, ReadSpeed.CARD, true, true),\n    SCREEN(\"screen\", false, ReadSpeed.CARD, false);\n}")
         fun items(rows: String, own: String? = null) = listOf(item, "P1:assets/lumen_signal/items.tsv" to "# notes\nitem\tcall\n$rows", "P1:assets/lumen_signal/model.tsv" to own) +
-            listOf("apps/core/lumen-signal/image/lumen_hdmirx.sh" to "MODELS=\" M1 M2 M2X \"\n") + listOf("m1", "m2").map { "image-plan/layer/plans/$it.tsv" to "" }
+            listOf("m1", "m2").map { "image-plan/layer/plans/$it.tsv" to "" }
         named(change = items("hdr\tx\n", "-hdr\tx\n"))
         named("the module knows no screen", change = items("hdr\tx\nscreen\tx\n"))
         named("hdr is there twice", change = items("hdr\tx\nhdr\ty\n"))
@@ -238,9 +238,7 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         named("P1 of m2: the signal panel has the row hdmi_format, and the image does not have", change = format + plans(second = ""))
         named("the signal panel has no row hdmi_format, and the image has", change = items("hdmi_format\tbridge ports=1:2\n", "-hdmi_format\tx\n") + plans())
         named("hdmi_format does not say which port of the receiver each HDMI input is", change = items("hdmi_format\tbridge\n") + plans())
-        val fewer = "apps/core/lumen-signal/image/lumen_hdmirx.sh" to "MODELS=\" M1 M2 \"\n"
-        named("m2: apps/core/lumen-signal/image/lumen_hdmirx.sh does not serve M2X", change = format + plans() + fewer)
-        named(change = format + plans(second = "${placed}edit\tmodel-code\tetc/lumen/lumen_hdmirx.sh\t-\tM2X\t-\n") + fewer)
+        named("m2: [capabilities] hdmi_receiver is 'no', so apps/core/lumen-signal/image/lumen_hdmirx.sh refuses", change = format + plans() + ("devices/m2/model.toml" to plain.getValue("devices/m2/model.toml") + "[capabilities]\nhdmi_receiver = 'no'\n"))
     },
     "logs for a report" to {
         val report = "P1:src/org/lumen/report/ReportActivity.java" to java("src/org/lumen/report/X", "class ReportActivity {}")

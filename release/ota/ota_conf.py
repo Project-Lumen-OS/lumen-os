@@ -209,11 +209,12 @@ def device(root, codename, publish=False):
     if not devices.layered.exists(os.path.join(root, rel)):
         raise OtaError("%s: no %s" % (d["name"], rel))
     c = parse(os.path.join(root, rel))
-    want = fwset.update_list(d["models"])
+    layout = devices.layered.effective(os.path.join(root, "devices", codename, "installer.conf")).get("layout")
+    want = fwset.update_list(layout)
     if want is None or c["ab_ota_partitions"] != want:
         raise OtaError("%s: ab_ota_partitions=%s, the XGIMI set of %s (vendors/xgimi/modules/lumen-fwcopy) is %s"
                        % (rel, " ".join(c["ab_ota_partitions"]), " ".join(d["models"]), " ".join(want or ["none"])))
-    last = fwset.last_list(d["models"])
+    last = fwset.last_list(layout)
     if c.get("last_copy", []) != (last or []):
         raise OtaError("%s: last_copy=%s, the last copy of %s (vendors/xgimi/modules/lumen-fwcopy) is %s"
                        % (rel, " ".join(c.get("last_copy", [])) or "(none)", " ".join(d["models"]),

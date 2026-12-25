@@ -1734,7 +1734,7 @@ public final class EyeGuardTest {
                 && hashes.contains("X50_V1254_FIRMWARE = \"v1.2.54\";")
                 && hashes.contains("X50_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254, X50_V1338_FIRMWARE, X50_V1338);")
                 && hashes.contains("RS30_RULE = new HashRule(RS30);")
-                && models.contains("X50_ULTRA(\"g0111\", \"G0111\", GmpfHash.X50_RULE, \"hd_server2\")")
+                && GmpfModel.ruleOf("G0111") == GmpfHash.X50_RULE
                 && gmpf.contains("super(TAG, GmpfModel.VERSION, GmpfModel.ruleOf(App.bootModel()), Call.GET_INTERFACE_VERSION,"));
         String codes54 = read(new File(devices, "g0111/research/aidl_codes_v1254.tsv"));
         ok("aidl_codes_v1254: the v1.2.54 hash", codes54.contains("Interface hash ecadd76e79d0cdf0ad9fd7237cba71c772d83729"));

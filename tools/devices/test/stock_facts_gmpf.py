@@ -49,7 +49,7 @@ def java_consts(text):
 
 
 HASH_JAVA = read("vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java")
-MODEL_JAVA = read("vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModel.java")
+MODEL_JAVA = read("vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModels.java")
 FIRMWARE_JAVA = read("vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfFirmware.java")
 CONSTS = java_consts(HASH_JAVA)
 RULES = {n: [CONSTS.get(a.strip().replace("GmpfHash.", ""), a.strip()) for a in args.split(",")]
@@ -65,7 +65,6 @@ for dc in [os.path.join(G, "devices", c, "device.conf") for c in layered.models(
         continue
     checked += 1
     dev = layered.effective(dc)
-    bconf = layered.effective(os.path.join(G, "devices", c, "build.conf"))
     model = dev["models"].split()[0]
     fw = {}          # version -> facts of that firmware (a line file, or a model file with its own firmware)
     tree, feature, hw, mfact = {}, {}, {}, {}
@@ -95,8 +94,8 @@ for dc in [os.path.join(G, "devices", c, "device.conf") for c in layered.models(
     # firmware: every stock version of the registry has its facts, its hash is a GmpfHash value the model's rule takes
     ok(pre + "vendor_firmware %s = the firmware facts %s" % (dev["vendor_firmware"], sorted(fw)),
        sorted(dev["vendor_firmware"].split()) == sorted(fw))
-    m = re.search(r'\w+\("%s", "%s", GmpfHash\.(\w+), "([^"]*)"\)' % (c, model), MODEL_JAVA)
-    ok(pre + "a GmpfModel row", m is not None)
+    m = re.search(r'new GmpfModel\("%s", "%s", GmpfHash\.(\w+), "([^"]*)"\)' % (c, model), MODEL_JAVA)
+    ok(pre + "a gmpf_hash", m is not None)
     rule = RULES.get(m.group(1), []) if m else []
     for ver, ff in sorted(fw.items()):
         h = ff.get("gmpf_hash", "")
@@ -180,14 +179,12 @@ for dc in [os.path.join(G, "devices", c, "device.conf") for c in layered.models(
             ok(pre + "wall colour camera = camera.ini CameraType", wc.get("camera", "").startswith("CameraType %s," % hw["camera_type"][0]))
     cast = kv("devices/%s/cast.conf" % c)
     ok(pre + "AirPlay and Miracast (Wi-Fi Direct in the stock vendor)", cast.get("airplay") == "1" and cast.get("miracast") == "1")
-    # descriptors: kernel of the stock build, model props of the stock file, the restore file of its own stock
-    kb = bconf.get("var.KBOOT", "")
-    ok(pre + "recipe kernel from the stock build (a dump's boot_b or the official boot.img)", kb in ("{DUMP}/boot_b.img.gz", "{DUMP}/img/boot.img"))
+    # descriptors: model props of the stock file, the restore file of its own stock
     if "model_prop_sha256" in mfact:
-        mp = read("devices/%s/image/%s" % (c, bconf.get("var.MPROPF", "")))
+        mp = read("devices/%s/image/%s_model_prop.txt" % (c, c))
         ok(pre + "model props from the stock file %s" % mfact["model_prop_sha256"][:8], mfact["model_prop_sha256"] in mp)
     if "product" in mfact:
-        ok(pre + "var.PRODUCT = system.ini ProductName", bconf.get("var.PRODUCT") == mfact["product"])
+        ok(pre + "product = system.ini ProductName", dev.get("product") == mfact["product"])
     cat = os.path.join(G, "devices", c, "catalog.conf")
     if "restore_bin" in mfact and layered.exists(cat):
         cc = kv(os.path.relpath(cat, G))
