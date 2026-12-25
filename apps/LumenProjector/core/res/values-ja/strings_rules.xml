@@ -8,6 +8,4 @@
     <string name="rules_not_hfr">高フレームレートでは使用できません</string>
     <string name="rules_close_hfr">高フレームレートをオフにしてからもう一度お試しください</string>
     <string name="rules_dv_active">Dolby Vision の映像モードを使用中です</string>
-    <string name="af_init_failed">オートフォーカスを開始できませんでした</string>
-    <string name="af_done_fine_tune">フォーカスを合わせました。微調整するにはフォーカスボタンを長押ししてください。</string>
 </resources>

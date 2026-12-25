@@ -7,4 +7,6 @@
     <string name="panel_ct_3">Temperatura 3</string>
     <string name="panel_lamp_mode_locked">W trybie %1$s nie można zmienić jasności</string>
     <string name="three_d_native_fps">Najpierw wyłącz oryginalną liczbę klatek</string>
+    <string name="af_init_failed">Nie udało się uruchomić autofokusa</string>
+    <string name="af_done_fine_tune">Ostrość ustawiona. Aby ją dostroić, przytrzymaj przycisk ostrości.</string>
 </resources>

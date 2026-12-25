@@ -29,14 +29,15 @@ public final class AidlSessionTest extends GmpfSession {
 
     private void unlocked(boolean yes) { shadowOf(app.getSystemService(UserManager.class)).setUserUnlocked(yes); }
 
-    /** A boot up to the last call. */
-    private void boot() {
+    @Override protected void boot() {
         startProcess();
         prop("init.svc.bootanim", "stopped");
         run(1_000);
         assertThat(hal.isHandshakeDone()).isTrue();
         Vendor.calls();
     }
+
+    @Override protected void report(int type, String value) { FakeServices.event(type, value); }
 
     @Test public void aBootWaitsForTheAnimationAndForTheUnlock() {
         unlocked(false);

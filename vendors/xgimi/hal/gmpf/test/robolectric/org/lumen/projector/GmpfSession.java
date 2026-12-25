@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector;
 
+import static com.google.common.truth.Truth.assertThat;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
@@ -11,7 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.Before;
+import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
@@ -22,7 +25,10 @@ import org.robolectric.shadows.ShadowSystemClock;
 import org.robolectric.shadows.ShadowSystemProperties;
 import org.robolectric.util.ReflectionHelpers;
 
-/** The app's process with its HAL session (HalController) in virtual time, on a projector whose {@link Vendor} the test plays. */
+/**
+ * The app's process with its HAL session (HalController) in virtual time, on a projector whose {@link Vendor} the test plays,
+ * and what the session does the same on every gmpf projector: the focus events.
+ */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class})
 public abstract class GmpfSession {
@@ -42,6 +48,48 @@ public abstract class GmpfSession {
         prop("vendor.xgimi.ledOn", "");
         prop("init.svc.bootanim", "running");
         Vendor.reset();
+    }
+
+    /** A boot up to the last call of the handshake. */
+    protected abstract void boot();
+
+    /** The vendor reports a focus event. */
+    protected abstract void report(int type, String value);
+
+    private void reported(int type, String value) {
+        report(type, value);
+        settle();
+    }
+
+    @Test public final void anAutofocusThatCannotStartGivesTheFocusKeyBack() {
+        boot();
+        reported(335, "");
+        assertThat(hal.isAfBusy()).isTrue();
+        assertThat(hal.requestAutofocus()).isEqualTo(HalController.REQ_BUSY);
+        reported(7, "");
+        assertThat(hal.isAfBusy()).isFalse();
+        run(1_000);
+        assertThat(hal.requestAutofocus()).isEqualTo(HalController.REQ_OK);
+    }
+
+    @Test public final void theEndOfAnAutofocusIsTold() {
+        boot();
+        assertThat(notice(7, "")).isEqualTo("af_init_failed");
+        assertThat(notice(2, "")).isEqualTo("toast_af_failed");
+        assertThat(notice(18, "AF_Success_Into_Adjust")).isEqualTo("af_done_fine_tune");
+        assertThat(notice(18, "")).isNull();
+        assertThat(notice(5, "")).isNull();
+    }
+
+    /** The text of the notice that follows a focus event, null without one. */
+    private String notice(int type, String value) {
+        Notify.setHeld(true);
+        ReflectionHelpers.setStaticField(Notify.class, "sHeldTitle", null);
+        reported(type, value);
+        CharSequence title = ReflectionHelpers.getStaticField(Notify.class, "sHeldTitle");
+        ReflectionHelpers.setStaticField(Notify.class, "sHeldTitle", null);
+        Notify.setHeld(false);
+        return title == null ? null : title.toString();
     }
 
     static void prop(String key, String value) { ShadowSystemProperties.override(key, value); }

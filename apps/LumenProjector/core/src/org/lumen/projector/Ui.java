@@ -57,12 +57,4 @@ public final class Ui {
     public static void toastLong(final Context ctx, final int resId) {
         Notify.show(ctx, resId);
     }
-
-    /**
-     * v6: "projector features are off after a failed boot". v6.1 removed the kill switch, so this
-     * can only mean the HAL is not connected yet.
-     */
-    static void featureOffNotice(Context ctx) {
-        toast(ctx, R.string.toast_not_ready);
-    }
 }

@@ -47,9 +47,7 @@ public final class WireTrace {
         g2 = Class.forName("org.lumen.projector.hal.Gmpf2Client").getConstructor().newInstance();
         block("connect", () -> {
             for (Method m : gc.getMethods()) {
-                if (!m.getName().equals("connect")) continue;
-                Class<?>[] t = m.getParameterTypes();
-                return t.length == 2 ? m.invoke(g, proxy(t[0]), 7L) : m.invoke(g, proxy(t[0]));
+                if (m.getName().equals("connect")) return m.invoke(g, proxy(m.getParameterTypes()[0]));
             }
             throw new IllegalStateException("no connect");
         });

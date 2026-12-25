@@ -7,4 +7,6 @@
     <string name="panel_ct_3">色温度 3</string>
     <string name="panel_lamp_mode_locked">%1$sモードでは明るさを変更できません</string>
     <string name="three_d_native_fps">先にオリジナルフレームレートをオフにしてください</string>
+    <string name="af_init_failed">オートフォーカスを開始できませんでした</string>
+    <string name="af_done_fine_tune">フォーカスを合わせました。微調整するにはフォーカスボタンを長押ししてください。</string>
 </resources>

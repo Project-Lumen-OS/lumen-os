@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Notes of the stock refusal rules (panel/PanelRules) and two stock autofocus tips, shown under the row title. Our
-     own words with the stock meaning. Z9X only (not a shared file of apps/LumenProjector/core). -->
+<!-- Notes of the stock refusal rules (panel/PanelRules), shown under the row title. Our own words with the stock
+     meaning. Z9X only (not a shared file of apps/LumenProjector/core). -->
 <resources>
     <string name="rules_not_performance">@string/lumen_not_available_in_the_performance_mode</string>
     <string name="rules_not_office">@string/lumen_not_available_in_the_office_mode</string>
@@ -14,8 +14,4 @@
     <string name="rules_dv_active">The Dolby Vision picture mode is in use</string>
     <!-- Brightness note, the %1$s of panel_lamp_mode_locked when the lumens mode is Custom (IGmpf 175 = 6). -->
     <string name="rules_custom">@string/lumen_custom_2</string>
-    <!-- Autofocus could not start (vendor event 7). -->
-    <string name="af_init_failed">Autofocus could not start</string>
-    <!-- After autofocus, when fine-tuning is offered (vendor event 18 AF_Success_Into_Adjust). -->
-    <string name="af_done_fine_tune">Focus done. Hold the focus button to fine-tune it.</string>
 </resources>

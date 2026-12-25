@@ -76,15 +76,11 @@ final class MotorController {
         return false;
     }
 
-    private boolean halUsable() {
-        return HalController.featureEnabled() && client.isConnected();
-    }
-
     // ------------------------------------------------------------------ public (any thread)
     /** Overlay opened: manualFocus(17). */
     void enter() {
         h.post(() -> {
-            if (!halUsable() || kstInFlight.get() || moving) return;
+            if (!client.isConnected() || kstInFlight.get() || moving) return;
             if (AkOverlay.isActive()) { Log.i(TAG, "manualFocus(17) refused: auto keystone overlay active"); return; }
             try {
                 client.manualFocus(ManualFocus.ENTER);
@@ -192,7 +188,7 @@ final class MotorController {
 
     private void startNow(int d) {
         if (d != 0 && d != 1) return;
-        if (!halUsable()) return;
+        if (!client.isConnected()) return;
         if (kstInFlight.get()) {
             Log.i(TAG, "move refused: auto keystone in flight");
             Ui.toast(app, R.string.toast_kst_busy);

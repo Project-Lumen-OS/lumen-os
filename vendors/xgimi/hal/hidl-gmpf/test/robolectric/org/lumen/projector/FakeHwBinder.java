@@ -20,7 +20,7 @@ public class FakeHwBinder {
     private static final int GO_TO_BOOT_COMPLETED = 237, CONNECT_FOCUS_MANAGER = 298;
 
     /** The callback that the app registered. */
-    static volatile IHwBinder callback;
+    static volatile HwBinder callback;
 
     @Implementation protected static void __staticInitializer__() {}
 
@@ -37,7 +37,7 @@ public class FakeHwBinder {
         q.writeInt32(type);
         q.writeString(value);
         try {
-            callback.transact(1, q, new HwParcel(), 0);
+            callback.onTransact(1, q, new HwParcel(), 0);
         } catch (RemoteException e) {
             throw new AssertionError(e);
         }
@@ -55,7 +55,7 @@ public class FakeHwBinder {
                 case GET_SYSTEM_UI_STATE: r.writeInt32(Vendor.systemUi); break;
                 case GET_BOOT_ANIM_STATE: r.writeInt32(Vendor.bootAnim); break;
                 case GO_TO_BOOT_COMPLETED: r.writeInt32(1); break;
-                case CONNECT_FOCUS_MANAGER: q.readInt32(); callback = q.readStrongBinder(); break;
+                case CONNECT_FOCUS_MANAGER: q.readInt32(); callback = (HwBinder) q.readStrongBinder(); break;
                 default: r.writeInt32(Vendor.ANSWERS.getOrDefault(String.valueOf(code), 0));
             }
         }

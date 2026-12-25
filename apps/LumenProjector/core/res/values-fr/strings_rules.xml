@@ -8,6 +8,4 @@
     <string name="rules_not_hfr">Indisponible à fréquence d’images élevée</string>
     <string name="rules_close_hfr">Désactivez la fréquence d’images élevée et réessayez</string>
     <string name="rules_dv_active">Le mode d’image Dolby Vision est utilisé</string>
-    <string name="af_init_failed">L’autofocus n’a pas pu démarrer</string>
-    <string name="af_done_fine_tune">Mise au point terminée. Maintenez la touche de mise au point pour l’affiner.</string>
 </resources>

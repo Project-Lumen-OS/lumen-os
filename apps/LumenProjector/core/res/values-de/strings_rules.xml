@@ -8,6 +8,4 @@
     <string name="rules_not_hfr">Bei hoher Bildrate nicht verfügbar</string>
     <string name="rules_close_hfr">Hohe Bildrate ausschalten und erneut versuchen</string>
     <string name="rules_dv_active">Der Dolby-Vision-Bildmodus ist aktiv</string>
-    <string name="af_init_failed">Autofokus konnte nicht starten</string>
-    <string name="af_done_fine_tune">Fokus eingestellt. Zum Feinjustieren die Fokustaste gedrückt halten.</string>
 </resources>

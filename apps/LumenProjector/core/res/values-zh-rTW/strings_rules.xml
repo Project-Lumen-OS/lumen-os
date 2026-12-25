@@ -8,6 +8,4 @@
     <string name="rules_not_hfr">高影格率下無法使用</string>
     <string name="rules_close_hfr">請關閉高影格率後再試</string>
     <string name="rules_dv_active">正在使用杜比視界影像模式</string>
-    <string name="af_init_failed">自動對焦無法啟動</string>
-    <string name="af_done_fine_tune">對焦完成。長按對焦鍵可進行微調。</string>
 </resources>

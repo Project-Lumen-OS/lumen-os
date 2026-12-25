@@ -8,6 +8,4 @@
     <string name="rules_not_hfr">Недоступно при высокой частоте кадров</string>
     <string name="rules_close_hfr">Выключите высокую частоту кадров и повторите</string>
     <string name="rules_dv_active">Используется режим изображения Dolby Vision</string>
-    <string name="af_init_failed">Не удалось запустить автофокус</string>
-    <string name="af_done_fine_tune">Фокус настроен. Для точной настройки удерживайте кнопку фокуса.</string>
 </resources>

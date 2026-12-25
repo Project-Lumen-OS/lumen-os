@@ -7,4 +7,6 @@
     <string name="panel_ct_3">Тэмпература 3</string>
     <string name="panel_lamp_mode_locked">У рэжыме «%1$s» яркасць не мяняецца</string>
     <string name="three_d_native_fps">Спачатку выключыце зыходную частату кадраў</string>
+    <string name="af_init_failed">Не ўдалося запусціць аўтафокус</string>
+    <string name="af_done_fine_tune">Фокус наладжаны. Для дакладнай налады ўтрымлівайце кнопку фокусу.</string>
 </resources>

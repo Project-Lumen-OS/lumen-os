@@ -23,8 +23,7 @@ public final class HidlSessionTest extends GmpfSession {
 
     @Before public void process() { ShadowProcess.setPid(PID); }
 
-    /** A cold boot up to the last call. */
-    private void boot() {
+    @Override protected void boot() {
         prop("sys.boot_completed", "1");
         prop("vendor.xgimi.ledOn", "true");
         prop("init.svc.bootanim", "stopped");
@@ -32,6 +31,8 @@ public final class HidlSessionTest extends GmpfSession {
         assertThat(hal.isHandshakeDone()).isTrue();
         Vendor.calls();
     }
+
+    @Override protected void report(int type, String value) { FakeHwBinder.event(type, value); }
 
     @Test public void aColdBootWaitsForTheLampAndForTheAnimation() {
         startProcess();

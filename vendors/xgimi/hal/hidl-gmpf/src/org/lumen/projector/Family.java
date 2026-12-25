@@ -91,7 +91,8 @@ public final class Family {
 
     /**
      * setup.SetupBridgeProvider: whether this family's stock has the Setup action or toggle {@code what}
-     * (kst_fit, kst_manual, curtain_fit_state, or a toggle name). Every one is there on this family.
+     * (kst_fit, kst_auto, kst_manual, curtain_fit_state, or a toggle name); HalController asks for its keystones and
+     * switches too. Every one is there on this family.
      */
     public static boolean setupHas(String what) {
         return true;
@@ -530,17 +531,38 @@ public final class Family {
         Hal.requestKeystone(c, false);
     }
 
+    // ---- HalController
+    /** HalController: what this family's vendor expects at power-on. */
+    static Handshake handshake(HalController hc) {
+        return new HidlHandshake(hc);
+    }
+
+    /**
+     * HalController, keystone thread: "Auto keystone now" of the user is refused, with its notice, in a top-speed game and in
+     * 3D, as the stock autoKeystone does. "Fit to screen now" has no such rule.
+     */
+    static boolean keystoneRefused(Context app, GmpfClient g, Gmpf2Client g2) {
+        RefusalReason w = PanelRules.keystone(RuleNotes.readKeystone(app, g, g2));
+        if (w == RefusalReason.NONE) return false;
+        Log.i("LumenHal", "keystone refused: stock rule " + w);
+        RuleNotes.show(app, app.getString(R.string.panel_ak_now), w, false);
+        return true;
+    }
+
+    /** HalController, HAL thread: the vendor saw the picture leave the screen (event 120): a hint names "Fit to screen now". */
+    static void offerCurtainFit(Context app) {
+        Ui.toastLong(app, R.string.toast_curtain_offer);
+    }
+
     // ---- ManualFocusWindow: the HAL state before the window opens and once it is on screen, its focus motor
-    /** ManualFocusWindow.open: true (and the notice shown) when the HAL feature is off or not connected. */
+    /** ManualFocusWindow.open: true (and the notice shown) while the HAL is not connected. */
     static boolean focusOpenRefused(Context ctx) {
-        if (!HalController.featureEnabled()) { Ui.featureOffNotice(ctx); return true; }
         if (!HalController.get(ctx).isConnected()) { Ui.toast(ctx, R.string.toast_not_ready); return true; }
         return false;
     }
 
-    /** ManualFocusWindow.onOpened: true (and the notice shown) when the HAL feature is off. */
+    /** ManualFocusWindow.onOpened: nothing to refuse once the window is up. */
     static boolean focusResumeRefused(Context ctx) {
-        if (!HalController.featureEnabled()) { Ui.featureOffNotice(ctx); return true; }
         return false;
     }
 
@@ -632,11 +654,9 @@ public final class Family {
         ManualFocusWindow.open(ctx);
     }
 
-    /** KeyReceiver: a focus step key while the projector features are off: the notice, true (the key does nothing). */
+    /** KeyReceiver: a focus step key always goes to the motor's owner, which asks for the HAL itself. */
     static boolean focusStepRefused(Context ctx, boolean firstDown) {
-        if (HalController.featureEnabled()) return false;
-        if (firstDown) Ui.featureOffNotice(ctx);
-        return true;
+        return false;
     }
 
     /** KeyReceiver: autofocus on the Focus key (1 s debounce inside). */

@@ -7,4 +7,6 @@
     <string name="panel_ct_3">색온도 3</string>
     <string name="panel_lamp_mode_locked">%1$s 모드에서는 밝기를 바꿀 수 없습니다</string>
     <string name="three_d_native_fps">먼저 원본 프레임 속도를 끄세요</string>
+    <string name="af_init_failed">자동 초점을 시작할 수 없습니다</string>
+    <string name="af_done_fine_tune">초점을 맞췄습니다. 미세 조정하려면 초점 버튼을 길게 누르세요.</string>
 </resources>

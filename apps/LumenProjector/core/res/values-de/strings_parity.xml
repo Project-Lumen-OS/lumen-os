@@ -7,4 +7,6 @@
     <string name="panel_ct_3">Farbtemp. 3</string>
     <string name="panel_lamp_mode_locked">Im Modus %1$s lässt sich die Helligkeit nicht ändern</string>
     <string name="three_d_native_fps">Zuerst die originale Bildrate ausschalten</string>
+    <string name="af_init_failed">Autofokus konnte nicht starten</string>
+    <string name="af_done_fine_tune">Fokus eingestellt. Zum Feinjustieren die Fokustaste gedrückt halten.</string>
 </resources>

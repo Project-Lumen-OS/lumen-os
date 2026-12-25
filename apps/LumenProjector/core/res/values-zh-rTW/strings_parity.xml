@@ -7,4 +7,6 @@
     <string name="panel_ct_3">色溫 3</string>
     <string name="panel_lamp_mode_locked">%1$s模式下無法調整亮度</string>
     <string name="three_d_native_fps">請先關閉原始影格率</string>
+    <string name="af_init_failed">自動對焦無法啟動</string>
+    <string name="af_done_fine_tune">對焦完成。長按對焦鍵可進行微調。</string>
 </resources>

@@ -7,4 +7,6 @@
     <string name="panel_ct_3">Temp. colore 3</string>
     <string name="panel_lamp_mode_locked">In modalità %1$s la luminosità non si può cambiare</string>
     <string name="three_d_native_fps">Disattiva prima la frequenza fotogrammi originale</string>
+    <string name="af_init_failed">Impossibile avviare la messa a fuoco automatica</string>
+    <string name="af_done_fine_tune">Messa a fuoco completata. Tieni premuto il tasto di messa a fuoco per regolarla con precisione.</string>
 </resources>

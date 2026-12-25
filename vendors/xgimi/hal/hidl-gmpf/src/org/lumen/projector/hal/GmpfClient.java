@@ -3,7 +3,6 @@ package org.lumen.projector.hal;
 
 import android.os.HwBlob;
 import android.os.HwParcel;
-import android.os.IHwBinder;
 import android.os.RemoteException;
 
 /**
@@ -43,8 +42,8 @@ public final class GmpfClient extends GmpfBase<Integer> {
     }
 
     /** HwBinder.getService(IGmpf, "default", retry=false) + linkToDeath. Does not wait. True when connected. Never throws. */
-    public boolean connect(IHwBinder.DeathRecipient death, long cookie) {
-        return hidl.connect(death, cookie);
+    public boolean connect(DeathListener death) {
+        return hidl.connect(cookie -> death.onVendorDied(), 0);
     }
 
     // ------------------------------------------------------------------ keystone

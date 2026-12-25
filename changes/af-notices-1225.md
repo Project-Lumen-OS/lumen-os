@@ -1,0 +1,1 @@
+- Z9X HB (G0130, G0118, G0148): when autofocus cannot start, the projector says so and the focus key works again at once, before it did nothing for up to 15 seconds. After an autofocus that offers fine-tuning the notice of the stock system comes: hold the focus button. Both as on the Z9X and the RS 20. Checked by tests, not yet on a projector.

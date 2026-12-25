@@ -7,4 +7,6 @@
     <string name="panel_ct_3">Температура 3</string>
     <string name="panel_lamp_mode_locked">«%1$s» режимінде жарықтық өзгермейді</string>
     <string name="three_d_native_fps">Алдымен бастапқы кадр жиілігін өшіріңіз</string>
+    <string name="af_init_failed">Автофокусты іске қосу мүмкін болмады</string>
+    <string name="af_done_fine_tune">Фокус орнатылды. Дәл баптау үшін фокус түймесін басып тұрыңыз.</string>
 </resources>

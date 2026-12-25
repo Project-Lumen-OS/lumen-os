@@ -1,6 +1,6 @@
 C connect
   GETSERVICE xgimi.hardware.gmpf@1.0::IGmpf/default false
-  LINK xgimi.hardware.gmpf@1.0::IGmpf 7
+  LINK xgimi.hardware.gmpf@1.0::IGmpf 0
   = true
 # pass nui-off features-on
 C applyKeystonePoints(KstPoint)(KstPoint{TL 0,0 TR 3839,0 BR 3839,2159 BL 0,2159}) s0

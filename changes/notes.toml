@@ -378,6 +378,15 @@ from = "hb-texts-1225.md"
 en = "The hint before auto keystone and the note on dynamic black enhancement now speak your language. They were in English and Russian only."
 ru = "Подсказка перед автокоррекцией трапеции и сообщение о динамическом улучшении чёрного теперь на вашем языке. Раньше они были только на английском и русском."
 
+[[note]]
+id = "af-notices"
+day = "2026-12-25"
+for = "hb"
+from = "af-notices-1225.md"
+en = "When autofocus cannot start, the projector says so, and the focus button works again at once."
+ru = "Если автофокус не смог запуститься, проектор говорит об этом, и кнопка фокуса сразу снова работает."
+short = ["Autofocus says when it cannot start.", "Автофокус сообщает, если не запустился."]
+
 # ---------------------------------------------------------------- since the beta of 8 December: Z9X
 [[note]]
 id = "full-menu"

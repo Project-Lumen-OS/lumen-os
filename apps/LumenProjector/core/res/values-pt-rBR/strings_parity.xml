@@ -7,4 +7,6 @@
     <string name="panel_ct_3">Temp. de cor 3</string>
     <string name="panel_lamp_mode_locked">No modo %1$s não é possível alterar o brilho</string>
     <string name="three_d_native_fps">Primeiro desative a taxa de quadros original</string>
+    <string name="af_init_failed">Não foi possível iniciar o foco automático</string>
+    <string name="af_done_fine_tune">Foco ajustado. Mantenha o botão de foco pressionado para o ajuste fino.</string>
 </resources>

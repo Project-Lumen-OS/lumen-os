@@ -8,6 +8,4 @@
     <string name="rules_not_hfr">Niedostępne przy wysokiej liczbie klatek</string>
     <string name="rules_close_hfr">Wyłącz wysoką liczbę klatek i spróbuj ponownie</string>
     <string name="rules_dv_active">Używany jest tryb obrazu Dolby Vision</string>
-    <string name="af_init_failed">Nie udało się uruchomić autofokusa</string>
-    <string name="af_done_fine_tune">Ostrość ustawiona. Aby ją dostroić, przytrzymaj przycisk ostrości.</string>
 </resources>

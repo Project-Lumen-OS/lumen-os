@@ -8,6 +8,4 @@
     <string name="rules_not_hfr">Yüksek kare hızında kullanılamaz</string>
     <string name="rules_close_hfr">Yüksek kare hızını kapatıp tekrar deneyin</string>
     <string name="rules_dv_active">Dolby Vision görüntü modu kullanılıyor</string>
-    <string name="af_init_failed">Otomatik odak başlatılamadı</string>
-    <string name="af_done_fine_tune">Odak ayarlandı. İnce ayar için odak düğmesini basılı tutun.</string>
 </resources>

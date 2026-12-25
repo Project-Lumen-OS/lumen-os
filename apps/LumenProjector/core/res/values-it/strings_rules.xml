@@ -8,6 +8,4 @@
     <string name="rules_not_hfr">Non disponibile con frequenza fotogrammi alta</string>
     <string name="rules_close_hfr">Disattiva la frequenza fotogrammi alta e riprova</string>
     <string name="rules_dv_active">È in uso la modalità immagine Dolby Vision</string>
-    <string name="af_init_failed">Impossibile avviare la messa a fuoco automatica</string>
-    <string name="af_done_fine_tune">Messa a fuoco completata. Tieni premuto il tasto di messa a fuoco per regolarla con precisione.</string>
 </resources>

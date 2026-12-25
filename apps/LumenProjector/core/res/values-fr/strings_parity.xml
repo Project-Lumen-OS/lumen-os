@@ -7,4 +7,6 @@
     <string name="panel_ct_3">Temp. couleur 3</string>
     <string name="panel_lamp_mode_locked">En mode %1$s, la luminosité ne peut pas être modifiée</string>
     <string name="three_d_native_fps">Désactivez d’abord la fréquence d’images d’origine</string>
+    <string name="af_init_failed">L’autofocus n’a pas pu démarrer</string>
+    <string name="af_done_fine_tune">Mise au point terminée. Maintenez la touche de mise au point pour l’affiner.</string>
 </resources>
