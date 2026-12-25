@@ -2,7 +2,7 @@
 # stock v1.6.3 (MTK9681/xuanwu-home-guonei/MTK9681_LIBRA_JY_1.6.3_20261021-142404, the FULL OTA unpacked)
 # and a unit's Lumen Installer dump of the same build (a user report: its boot and
 # bootdata of slot a are the package's images). The package's own facts first (one model runs it in Lumen, so they live
-# here and not in a firmware folder), then the model's. tools/devices/test/stock_facts.py holds the model's data (registry,
+# here and not in a firmware folder), then the model's. ./gradlew :image-plan:modelRules holds the model's data (registry,
 # HAL table, menu, restore rows, remotes) against these lines. Columns: kind, key, value, evidence.
 fact	firmware	v1.6.3	META-INF/com/android/metadata post-build MediaTek/mt5877_an64_db/mt5877:14/UQ1A.240105.004.A1/v1.6.3:user/test-keys
 fact	folder	release/MTK9681/xuanwu-home-guonei/MTK9681_LIBRA_JY_1.6.3_20261021-142404	product-library CDN, 1-byte range answers 206

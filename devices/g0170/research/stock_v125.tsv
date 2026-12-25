@@ -3,7 +3,7 @@
 # Every partition of the active slot _b equals the official v1.2.5 FULL OTA image byte for byte (boot, dtbo, vbmeta,
 # vbmeta_system, system, vendor, product, system_ext, tvconfig, tvservice, bootdata, mboot, owl, satf; AVB chain
 # verifies), the only change is a file the unit writes itself (xgimiconfig G0170/HDR_BIN/dolby_user_01.txt).
-# tools/devices/test/stock_facts_gmpf.py holds the G0170 data files against these lines. Columns (tab separated):
+# ./gradlew :image-plan:modelRules holds the G0170 data files against these lines. Columns (tab separated):
 # kind, key, value, evidence.
 fact	fingerprint	XGIMI/Product_athena35ultrahl/horse_popular:14/UQ1A.240105.004.A1/v1.2.5:user/test-keys	getprop ro.build.fingerprint
 fact	vendor_fingerprint	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/xgimi11121735:user/test-keys	getprop ro.vendor.build.fingerprint

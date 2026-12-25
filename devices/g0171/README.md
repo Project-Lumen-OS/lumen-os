@@ -19,7 +19,7 @@ bc51d09645ec211e590552d9934c896d). XR06C (G0157, G0169) and XR08C (G0155) in tha
 build, the model chosen at boot. The zip's metadata post-timestamp is the unit's `ro.build.date.utc`. The
 recipe takes the stock kernel (Linux
 5.15.192-android14-11, arm64 kernel under the 32-bit userspace) from its boot.img (`build.conf` var.DUMP, var.KBOOT). Facts: `research/stock_v1211.tsv`, held against the data by
-`tools/devices/test/stock_facts_gmpf.py`.
+`./gradlew :image-plan:modelRules`.
 
 ## What it shares with the G0155
 The G0155's data with its own identity, through the Flagship line file `vendors/xgimi/lines/rs30-flagship` (on the RS30

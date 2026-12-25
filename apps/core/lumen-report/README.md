@@ -98,7 +98,7 @@ paired Bluetooth names, the projector's own name, account and user names, phone 
 The report app is not the system uid on every model (Z9X: an app uid), and Android 13+ gives such an app only its own
 log lines unless the user answers a log access dialog. Reports never ask (2026-11-26): every image carries the
 root oneshot `image/lumen_report.{rc,sh}` (`/system/etc/init`, `/system/etc/lumen`, asked of every model by
-`tools/devices/test/image_plan_test.py`). `RootLogs`
+`./gradlew :image-plan:modelRules`). `RootLogs`
 sets `sys.lumen.report.req` to a fresh token ([0-9a-z-], at most 24), the helper writes `/dev/lumen_report`
 (tmpfs; folder 0750, files 0640, owner root, group = the uid of the report app from packages.list, `HOSTS`):
 `token`, `logcat.txt` (main, system, events, the last 6 MiB), `crash.txt`, `kernel.txt` (dmesg, 1 MiB),

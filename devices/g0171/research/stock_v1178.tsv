@@ -14,7 +14,7 @@
 # differs are vendor internals (libxgimi.so: the boot projection mode refresh and a second LED driver board; the Mali,
 # Wi-Fi, MDLA and local dimming modules; the PMU firmware, the first stage, mboot, optee and owl) and three config files
 # of G0171 (dlp/dispcomm.ini, whitebalance/whitebalance.ini, the new dlp2 folder), which run as the unit's own vendor
-# under stock and under Lumen OS Live alike. tools/devices/test/stock_facts_gmpf.py holds the G0171 data files against
+# under stock and under Lumen OS Live alike. ./gradlew :image-plan:modelRules holds the G0171 data files against
 # these lines. Columns (tab separated): kind, key, value, evidence.
 fact	fingerprint	XGIMI/Product_athena35profs/horse_popular:14/UQ1A.240105.004.A1/v1.1.78:user/test-keys	getprop ro.build.fingerprint (report LR-UFWMGW; the FULL OTA post-build is the MediaTek one, below)
 fact	post_build	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/v1.1.78:user/test-keys	META-INF/com/android/metadata post-build of the official FULL OTA

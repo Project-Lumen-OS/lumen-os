@@ -50,7 +50,7 @@ else "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.quick.QuickTest "$G" || red
 # modules put their rows on every model (test/snapshots/places/modules.txt, --update rewrites it: review the diff)
 UP=; [ "${1:-}" != "--update" ] || UP=--update
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.BesideTest "$G" "$HERE/test/fixtures/modules" "$HERE/test/snapshots/places/modules.txt" ${UP:+"$UP"} || red
-# the gear key: one shared press rule (GearPress); that every app runs it is checked by tools/devices/test/keylayout_gear_test.py
+# the gear key: one shared press rule (GearPress)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.GearPressTest "$G" || red   # with every profile: the settings button
 # BACK on a place a remote key opened closes the menu at once, as stock (KeyEntry, MenuRequest.KEY)
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.KeyEntryTest || red

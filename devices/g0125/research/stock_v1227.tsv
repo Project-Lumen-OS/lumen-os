@@ -1,7 +1,7 @@
 # The stock facts of the XGIMI RS30 Pro (G0125) behind its model data, read from the official v1.2.27 FULL OTA (no dump of a
 # unit; the firmware facts are the line's vendors/xgimi/lines/rs30-v1/research/stock_v*.tsv) (feature.xml or system.ini differs on an older firmware: see the line file). The tree rows name
 # the nodes of settings_tree_product_athena3pro that differ from settings_tree_product_athena35ultramax (the G0155 tree,
-# the RS30 family's menu). tools/devices/test/stock_facts.py holds the data against these lines.
+# the RS30 family's menu). ./gradlew :image-plan:modelRules holds the data against these lines.
 # Columns (tab separated): kind, key, value, evidence.
 fact	product	Product_athena3pro	xgimiconfig/G0125/system.ini ProductName
 fact	show_name	RS30 Pro	xgimiconfig/G0125/system.ini DeviceShowName

@@ -11,7 +11,7 @@ import org.lumen.imageplan.systemlayer.LayerModelProps
  *
  * 1. A path below /system/etc that an init file of the plan names is made by the plan. An image without /system/etc/empty_dir once started and went back to the other half of the
  *    storage after 45 seconds, because a bind mount failed.
- * 2. An image has what every image has, in the parts [COMMON] of the recipes.
+ * 2. An image has what every image has, the rows of the parts [COMMON], whichever recipe it follows.
  * 3. One that Lumen OS Live can install for good can also get the Google services and has the net under its first start: the watch over a start that never completes, and the
  *    gate with its data that takes the projector back.
  * 4. One that is only started from Lumen OS Live has nothing of the updates and nothing of the installation.
@@ -19,7 +19,8 @@ import org.lumen.imageplan.systemlayer.LayerModelProps
  * 6. The properties of the stock model are those of their table, for every code and stock on which Lumen OS may be installed.
  */
 internal class ImageRules(private val files: RuleFiles) {
-    private val common: List<List<String>> by lazy { COMMON.flatMap { files.rows("image-plan/layer/parts/$it.tsv") }.filter { it.size > 5 && it[0] == "*" && it[1] == "file" }.also { if (it.isEmpty()) throw RuleBroken("the parts ${COMMON.joinToString(" and ")} have no file") } }
+    /** Operation, by, path and source of each row. */
+    private val common: List<List<String>> by lazy { COMMON.flatMap { files.rows("image-plan/layer/parts/$it.tsv") }.filter { it.size > 5 && it[0] == "*" && it[1] != "include" }.map { it.subList(1, 5) }.also { if (it.isEmpty()) throw RuleBroken("the parts ${COMMON.joinToString(" and ")} have no row") } }
 
     fun faults(model: TreeModel, plan: PlanFile): List<String> = (paths(plan) + everywhere(plan) + installation(plan) + compiled(plan)).map { "${plan.model}: $it" } + properties(model, plan)
 
@@ -32,7 +33,7 @@ internal class ImageRules(private val files: RuleFiles) {
         }
     }
 
-    private fun everywhere(plan: PlanFile): List<String> = common.filter { row -> plan.rows.none { it.operation == "file" && it.path == row[3] && it.sources == listOf(row[4]) } }.map { "the image has no ${it[3]} from ${it[4]}, which every image has" }
+    private fun everywhere(plan: PlanFile): List<String> = plan.rows.map { it.first }.toSet().let { own -> common.map { row -> row.map { it.replace("{codename}", plan.model) } }.filter { it !in own } }.map { "the plan has no row \"${it.joinToString(" ")}\", which every image has" }
 
     private fun installation(plan: PlanFile): List<String> {
         val placed = plan.rows.filter { it.operation in setOf("file", "empty", "link") }.map { it.path }

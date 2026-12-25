@@ -10,7 +10,7 @@ read a vendor's packages are data in vendors/<vendor>/vendor.conf (extract.<kind
 
 Kinds and their formats (tab-separated, '#' comment lines), each read by the generic tools named:
   hal-codes    INTERFACE  CODE  METHOD(ARGS)            vendors/xgimi/tools/hal/codes_table.py, gen_codes.py, derive.py (by name)
-  stock-facts  KIND  KEY  VALUE  EVIDENCE               devices/<c>/stock.tsv, tools/devices/test/stock_facts.py
+  stock-facts  KIND  KEY  VALUE  EVIDENCE               devices/<c>/stock.tsv, ./gradlew :image-plan:modelRules
   menu-tree    NODE  PARENT  TYPE  OPTIONS              the stock settings tree a menu profile cites (one row a node)
   remotes      NAME  VENDOR_ID  PRODUCT_ID  KEYMAP      vendors/xgimi/remotes/remotes.tsv rows
   restore      PARTITION  SIZE  SHA256  SOURCE          the restore rows of the installer and the USB stick

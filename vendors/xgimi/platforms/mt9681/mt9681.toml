@@ -59,7 +59,7 @@ ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice 
 last_copy = 'xgimiconfig'
 
 [cast]
-# only differences of the hardware (tools/devices/cast_models.py): every model has every receiver. Read on every dump and
+# only differences of the hardware (./gradlew :image-plan:modelRules): every model has every receiver. Read on every dump and
 # package so far: android.hardware.wifi.direct in mtv_core_hardware.xml, wpa_supplicant with -N -ip2p0 -c p2p_supplicant.conf
 # (init.common.rc), c2.mtk.avc/hevc.decoder up to 4096x2304 with low latency
 airplay = '1'

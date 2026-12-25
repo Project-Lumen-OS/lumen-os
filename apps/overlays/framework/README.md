@@ -57,5 +57,4 @@ A new model of a known family needs nothing here. A new family adds its data fol
   restart, and its three files come from this folder. `GlobalKeys` and `RemoteKeys` there: the key routing.
 - `tools/devices/cec_defaults.py check` (`./gradlew guardGenerated`): `lumen_cec.xml` equals the stock
   table, and the recipe of every projector of XGIMI takes it.
-- `tools/devices/test/keylayout_gear_test.py`: the gear of every remote.
-- `tools/devices/test/resume_key_test.py` and `layerEditsTest` of image-plan: the power key values of each family.
+- `./gradlew :image-plan:modelRules` (`KeyRules`): the gear and the power buttons of every remote in every image, with the power key values of each family.

@@ -2,7 +2,7 @@
 # XGIMI_HORSEPOPULAR_XR04C2_FULL_V1.2.5.zip (md5 = its ETag.5: payload
 # images in new/img, file trees in new/fs) and a user report of a unit on stock v1.2.5 (getprop).
 # The build is the G0170 one (devices/g0170/research/stock_v125.tsv): the same fingerprint but the product name, the
-# same boot, vendor and vbmeta images, gmpf hash and framework-res. tools/devices/test/stock_facts_gmpf.py holds the
+# same boot, vendor and vbmeta images, gmpf hash and framework-res. ./gradlew :image-plan:modelRules holds the
 # G0168 data files against these lines. Columns (tab separated): kind, key, value, evidence.
 fact	fingerprint	XGIMI/Product_athena35pro/horse_popular:14/UQ1A.240105.004.A1/v1.2.5:user/test-keys	getprop ro.build.fingerprint (LR-UVPX3C)
 fact	build_utc	1794476292	getprop ro.build.date.utc, the G0170 build

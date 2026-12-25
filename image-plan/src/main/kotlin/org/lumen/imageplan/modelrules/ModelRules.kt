@@ -61,6 +61,8 @@ internal class PlanFile(val model: String, text: String) {
         /** The files of this tree and of the build that the row takes. */
         val sources: List<String> get() = cells[3].split(',').filter { it != "-" }
         val value get() = cells[4]
+        /** Operation, by, path and source, as they stand in a recipe. */
+        val first: List<String> get() = cells.take(4)
     }
 
     private val lines = text.lines()

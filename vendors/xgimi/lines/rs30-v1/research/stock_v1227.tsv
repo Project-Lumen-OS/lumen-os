@@ -1,6 +1,6 @@
 # The firmware facts of RS30 old line (RS30 Pro G0125, Pro Max G0124, Ultra G0114, Ultra Max G0115) v1.2.27 behind the line's data, read from the official FULL OTA (no dump of a unit):
 # https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirdultra/MTK9681_DOHKO_1.2.27_20260629-223527/XGIMI_HORSEPOPULAR_XR08C_FULL_V1.2.27.zip. Unpacked (unpack.sh + codes.sh). The model rows (tree, feature, hw) are in
-# devices/<codename>/research/stock_v1227.tsv; tools/devices/test/stock_facts.py holds the data against both.
+# devices/<codename>/research/stock_v1227.tsv; ./gradlew :image-plan:modelRules holds the data against both.
 # Columns (tab separated): kind, key, value, evidence.
 fact	fingerprint	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/v1.2.27:user/test-keys	META-INF/com/android/metadata post-build of the official FULL OTA
 fact	build_utc	1782747376	post-timestamp (ro.build.date.utc of a unit on it)

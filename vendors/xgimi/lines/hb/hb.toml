@@ -65,7 +65,7 @@ eye_card = 'lumen'
 edid_bridge = 'no'
 
 [cast]
-# only differences of the hardware (tools/devices/cast_models.py): every model has every receiver. From the stock vendor
+# only differences of the hardware (./gradlew :image-plan:modelRules): every model has every receiver. From the stock vendor
 # partitions of a G0130 and a G0148 (that one also has the AIC8800 Wi-Fi driver)
 airplay = '1'
 miracast = '1'

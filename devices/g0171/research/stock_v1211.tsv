@@ -4,7 +4,7 @@
 #; its metadata post-timestamp is the ro.build.date.utc of the unit in the
 # a user report (apps/installer/test/fixtures/stock/G0171/getprop.txt). One XGIMI build for XR05C
 # (G0171), XR06C (G0157, G0169) and XR08C (G0155): the .bin and the FULL zip of the three names are one object each.
-# tools/devices/test/stock_facts_gmpf.py holds the G0171 data files against these lines. Columns (tab separated):
+# ./gradlew :image-plan:modelRules holds the G0171 data files against these lines. Columns (tab separated):
 # kind, key, value, evidence.
 fact	fingerprint	XGIMI/Product_athena35profs/horse_popular:14/UQ1A.240105.004.A1/v1.2.11:user/test-keys	getprop ro.build.fingerprint (report LR-UBWTHB; the FULL OTA post-build is the MediaTek one, below)
 fact	post_build	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/v1.2.11:user/test-keys	META-INF/com/android/metadata post-build of the official FULL OTA
@@ -26,7 +26,7 @@ fact	verified_boot	orange	getprop ro.boot.verifiedbootstate (bootloader 01.01.26
 fact	remote_firmware	B872C_CY07_CY_V1.0.5	getprop persist.xgimi.rc.version (the remote that was paired)
 fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt voice remotes
 fact	kl_3840_sha256	a2b8400d8f89a18363fb18d796cd74a2187e99cef2225a1810306da04fa05a03	vendor/usr/keylayout/Vendor_000d_Product_3840.kl
-fact	power_hal	b2135eea	vendor/bin/hw/mediatek.hardware.power-service sha256 prefix (tools/devices/test/resume_key_test.py rs30: the G0155 / G0169 one)
+fact	power_hal	b2135eea	vendor/bin/hw/mediatek.hardware.power-service sha256 prefix (the G0155 / G0169 one)
 fact	blob_nativeui	8315e9167933b23ee1162f9b63ff2e8e064da7fcbd8389ff3aee4bf40f0abaa9	system/bin/nativeui (image/g0171_blobs_allow.txt, the G0155 v1.1.42 file)
 fact	blob_gmpf_ndk	46a62afae62ce2355a6ae9d035043bbc73f4891b9c34d031dc8dd7f151cf6591	system/lib/xgimi.hardware.gmpf-V1-ndk.so (image/g0171_blobs_allow.txt, the G0155 v1.1.42 file)
 fact	group_oem	4613734400	payload dynamic_partition_metadata group_oem (system, vendor, product, system_ext; build.conf budget)

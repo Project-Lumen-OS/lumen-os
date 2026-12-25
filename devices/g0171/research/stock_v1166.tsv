@@ -12,7 +12,7 @@
 # remote list and key layout, the power HAL, framework-res, vcontrol and the settings tree athena35profs (and every node
 # definition it uses). What differs are vendor internals (xgimi.hardware.gmpf-service, libxgimi.so, the Mali, Wi-Fi and
 # MDLA kernel modules, the vendor apps), which run as the unit's own vendor under stock and under Lumen OS Live alike.
-# tools/devices/test/stock_facts_gmpf.py holds the G0171 data files against these lines. Columns (tab separated):
+# ./gradlew :image-plan:modelRules holds the G0171 data files against these lines. Columns (tab separated):
 # kind, key, value, evidence.
 fact	fingerprint	XGIMI/Product_athena35profs/horse_popular:14/UQ1A.240105.004.A1/v1.1.66:user/test-keys	getprop ro.build.fingerprint (a test unit; the FULL OTA post-build is the MediaTek one, below)
 fact	post_build	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/v1.1.66:user/test-keys	META-INF/com/android/metadata post-build of the official FULL OTA

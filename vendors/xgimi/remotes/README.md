@@ -2,8 +2,8 @@
 
 `remotes.tsv` lists every XGIMI remote and remote-like input device found in the stock dumps.
 The columns are described in the file header. `tools/remotes/gen_catalog.py`
-turns it into `apps/core/lumen-remote/src/org/lumen/remote/RemoteCatalog.java`; `tools/remotes/check_images.py`
-checks that every image installs a Lumen key layout for each row with `lumen_kl=1`.
+turns it into `apps/core/lumen-remote/src/org/lumen/remote/RemoteCatalog.java`; `./gradlew :image-plan:modelRules`
+asks that every image has a Lumen key layout for each row with `lumen_kl=1`, and what its power buttons and its gear do.
 
 "Remote buttons" (apps/core/lumen-remote README) reads three more tables here, also turned into Java by
 `gen_catalog.py` (`keys/KeyTable.java`): `keys.tsv` (the shortcut keys of each remote, what stock does with them and

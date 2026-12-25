@@ -13,9 +13,9 @@ X50 Ultra Max, RS30 Ultra Max, TITAN H0061 to H0063). One code path, model diffe
 | DLNA renderer | Lumen Play (com.xgimiru.player) | Lumen Store app (no image since an earlier change) |
 | Quick menu tile `mirroring`, All settings row `settings.casting` | devices/<c>/menu.json, lumen-menu | all |
 
-Model data: the table `[cast]` of the model or its family (`airplay`, `miracast`, `mirror_4k`). `tools/devices/cast_models.py`
-enforces the rule (every recipe ships the sink and its Wi-Fi Direct overlay with the sink's permission files and no
-Store app, the two menu entries). The task `modelTables` makes `apps/airplay/assets/cast/models.tsv`, which the app reads by `ro.boot.xgimi.modelname`.
+Model data: the table `[cast]` of the model or its family (`airplay`, `miracast`, `mirror_4k`). `./gradlew :image-plan:modelRules`
+asks for them (every model has the sink and its Wi-Fi Direct overlay among its apps, and the two menu entries), and the policy of the images for no
+Store app. The task `modelTables` makes `apps/airplay/assets/cast/models.tsv`, which the app reads by `ro.boot.xgimi.modelname`.
 Only the Play 6 (1080p) has `mirror_4k=0`: the 4K (HEVC) mirroring option is hidden there.
 
 The DLNA card shows Lumen Play's real state: the casting screen asks its renderer for the device description on
@@ -79,6 +79,6 @@ The receiver is GPL-3.0 (UxPlay). Every image that ships it must offer the Corre
 
 - `sh apps/airplay/test/run.sh` (rules, model table, manifest wiring)
 - `./gradlew :miracast:check` (the protocol of the sink, its page, its question over a picture, its control provider)
-- `python3 tools/devices/test/cast_models_test.py` (the rule, red cases, the source zip)
+- `python3 tools/devices/test/airplay_source_test.py` (the source zip)
 - lumen-menu, HB menu, LumenProjector, RS30 image tests (snapshots carry the new tile and row)
 - Renders (headless emulator, demo states): the working notes

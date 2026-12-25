@@ -142,8 +142,8 @@ private val cases = linkedMapOf<String, () -> Unit>(
     "files of an image" to {
         named("one001: apps/log/log.rc names /system/etc/empty_dir, and no row", change = with(PLAN, "directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/other\t-\t-"))
         for (name in installed.dropLast(1)) named("one001: it can be installed for good and has no $name", change = with(PLAN, "\t$name\t", "\tetc/x\t"))
-        named("two001: the image has no etc/lumen/log.sh from apps/log/log.sh", "log.rc names /system/etc/lumen/log.sh", change = with(LIVE, everywhere[1], "line\t-\tx\t-\t-"))
-        named("one001: the image has no etc/init/log.rc from apps/log/log.rc", change = with(PLAN, "apps/log/log.rc", "made/log.rc"))
+        named("two001: the plan has no row \"file - etc/lumen/log.sh apps/log/log.sh\"", "log.rc names /system/etc/lumen/log.sh", change = with(LIVE, everywhere[1], "line\t-\tx\t-\t-"))
+        named("one001: the plan has no row \"file - etc/init/log.rc apps/log/log.rc\"", change = with(PLAN, "apps/log/log.rc", "made/log.rc"))
         for (name in listOf("etc/lumen/ota_gate.conf", "etc/security/otacerts.zip", "bin/bootctl", "etc/init/lumen_ota.rc", "app/LumenUpdater/LumenUpdater.apk"))
             named("two001: it is only started from Lumen OS Live and has $name", change = with(LIVE, "directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/empty_dir\t-\t-\t-\t0\t0\t-\nfile\t-\t$name\tmade/x\t-"))
         named("one001: it takes compiled files of the framework away: framework/oat/arm/services.odex", change = mapOf("image/away.txt" to "framework/oat/arm/services.odex\n"))
@@ -162,7 +162,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("the service log runs as long as the projector: $TABLE says 800, and the file -1000", change = with(rc, adjust, "    oom_score_adjust -1000\n"))
         named("init has no option oom_score_adj", "the file nothing", change = with(rc, adjust, "    oom_score_adj 800\n"))
         named("says oom_score_adjust 2 times", change = with(rc, adjust, adjust + adjust))
-        for (value in listOf("1001", "high", "800 900")) named("oom_score_adjust is one number between -1000 and 1000", "runs as long", change = with(rc, "adjust 800", "adjust $value").takeIf { value != "800 900" } ?: with(TABLE, "log\t800", "log\t900") + with(rc, "adjust 800", "adjust 800 900"))
+        for (value in listOf("1001", "high", "800 900")) named("oom_score_adjust is one number between -1000 and 1000", "runs as long", change = with(TABLE, "log\t800", "log\t700") + with(rc, "adjust 800", "adjust $value"))
         named("the service drawer is the one of the stock", change = with(rc, "service drawer /system/bin/drawer\n", "service drawer /system/bin/drawer\n    oom_score_adjust 0\n"))
         named("the service once ends by itself", change = with(rc, "log.sh once\n    oneshot", "log.sh once\n    user root"))
         named("the service verifier ends by itself", change = with(rc, "exec_start verifier", "start log"))
@@ -196,7 +196,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("one001: the row picture.anti_rbe is there, and its stock has no such thing", "GmpfFirmware offers picture.anti_rbe on ONE001 v1.0.1", "GmpfFirmware offers picture.anti_rbe on ONE001 v1.0.2", change = with(table, "yes\ttrue", "no\t-"))
         named("GmpfFirmware does not offer picture.anti_rbe on ONE001 v1.0.1", "GmpfFirmware does not offer picture.anti_rbe on ONE001 v1.0.2", firmware = Fake(rainbow = false))
         named("one001: the row picture.anti_rbe_mode is missing, and its stock has it", change = with(table, "x\tno", "x\tyes"))
-        named("one001: $table has no row for ONE001", "GmpfFirmware", "picture.anti_rbe is there", change = with(table, "ONE001", "ONE009"), firmware = Fake(rainbow = false).let { Fake() })
+        named("one001: $table has no row for ONE001", change = with(table, "ONE001", "ONE009"))
         named("hal/model_features.tsv hides ANTI_RBE on ONE001", change = mapOf("$ONE/hal/model_features.tsv" to "# code\toff\nONE001\tBOOST ANTI_RBE\n"))
         named("$table: there is no model gone", change = with(table, "two001\t", "gone\tGONE\ta\tno\t-\topen\tx\tno\ntwo001\t"))
         val hold = "devices/_menu/stock_pq_hold.tsv"

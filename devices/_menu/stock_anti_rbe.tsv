@@ -1,5 +1,5 @@
 # devices/_menu/stock_anti_rbe.tsv: the stock facts behind the rainbow reduction row (picture.anti_rbe) of every model,
-# held against the menu data by tools/devices/test/anti_rbe_models.py. Stock newsettings shows the row only where the
+# held against the menu data by ./gradlew :image-plan:modelRules. Stock newsettings shows the row only where the
 # model's settings tree has the picture_anti_rbe node AND its feature.xml says supported_rainbow_reduction=true
 # (PictureFactory: FeatureUtils.getSupportAntiRainbow, absent = false); the switch is DisplayManager 205
 # setRainbowReductionStatus(on ? 1 : 0), read back 203 == 1. Trees: each model's own newsettings and the newsettings of

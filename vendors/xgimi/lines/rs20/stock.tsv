@@ -1,6 +1,6 @@
 # vendors/xgimi/lines/rs20/stock.tsv: what the RS 20 line shares (devices/<code>/stock.tsv has each model's facts). Every
 # node a model's stock tree has and the Z9X tree lacks is either a row of the model's menu or a gap here: a stock row the
-# Z9X app has no code for, so it is not shown (never faked). tools/devices/test/stock_facts.py checks both. Columns: kind,
+# Z9X app has no code for, so it is not shown (never faked). ./gradlew :image-plan:modelRules checks both. Columns: kind,
 # key, value, evidence.
 fact	line	MTK9681/athenaultra DOHKO origin/MTK9681_YDN_SWK_TEMP_20260212	ro.vendor.xgimi.buildbrach of v1.6.50, v1.6.52 and v1.6.55
 fact	scope	install	2026-12-16: install for good and updates on every RS model in the next betas (2026-11-24 to then: trial builds)

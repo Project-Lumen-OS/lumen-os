@@ -64,8 +64,9 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
     private val nodes by lazy { files.rows("$TABLES/stock_nodes.tsv").map { it[0] to PyText.words(it[1]) } }
 
     fun faults(model: TreeModel): List<String> {
+        val shown = menus.of(model)?.on
         // Without a menu nobody has read the stock of the model yet.
-        val shown = menus.of(model)?.on ?: return emptyList()
+        if (shown == null) return casting(model, null).map { "${model.id}: $it" }
         val menu = Menu(ProjectorMenu.text("devices/${model.id}/menu.json") { files.need(it).encodeToByteArray() })
         val facts = StockFacts(files, model)
         return (casting(model, shown) + rainbow(model, menu) + contrast(model, menu) + if (facts.none) emptyList() else profile(model, facts) + restore(model, facts) + choices(facts, menu) + tree(facts, menu) + features(model, facts, menu)).map { "${model.id}: $it" }
@@ -78,8 +79,8 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
     private fun shown(what: String, has: Boolean, stock: Boolean, why: String): List<String> = if (has == stock) emptyList() else listOf("$what is ${if (has) "there, and its stock has no such thing" else "missing, and its stock has it"} ($why)")
 
     /** Every model has both receivers for the screen of a phone. That of Android is part of the image, the one of Apple comes from the Store. */
-    private fun casting(model: TreeModel, rows: Set<String>): List<String> = listOf("LumenMiracast", "LumenWifiP2pOverlay").filter { it !in PyText.words(model.need(TreeModel.DEVICE, "apps")) }.map { "[device] apps has no $it, so no phone can show its screen" } +
-        listOf("airplay", "miracast").filter { model["cast", it] != "1" }.map { "[cast] $it is not '1'" } + listOf("mirroring", "settings.casting").filter { it !in rows }.map { "the menu has no row $it" }
+    private fun casting(model: TreeModel, rows: Set<String>?): List<String> = listOf("LumenMiracast", "LumenWifiP2pOverlay").filter { it !in PyText.words(model.need(TreeModel.DEVICE, "apps")) }.map { "[device] apps has no $it, so no phone can show its screen" } +
+        (if (rows == null) emptyList() else listOf("airplay", "miracast").filter { model["cast", it] != "1" }.map { "[cast] $it is not '1'" } + listOf("mirroring", "settings.casting").filter { it !in rows }.map { "the menu has no row $it" })
 
     private fun rainbow(model: TreeModel, menu: Menu): List<String> {
         val rows = rainbow[model.id].orEmpty()

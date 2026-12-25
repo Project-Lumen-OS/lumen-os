@@ -1,5 +1,5 @@
 # devices/_menu/stock_nodes.tsv: the stock settings-tree nodes (XGIMI newsettings settings_tree_product_*) behind a menu
-# row or option of the Z9X app, so tools/devices/test/stock_facts.py can hold a model's menu against its own stock tree:
+# row or option of the Z9X app, so ./gradlew :image-plan:modelRules can hold a model's menu against its own stock tree:
 # a row or option the model shows needs one of its nodes in that tree (never a row the stock does not have). The nodes
 # are the Z9X tree's (settings_tree_product_dapeng); a model's stock.tsv lists the nodes its tree has or lacks against
 # that tree (diff rows). Columns: row[:option], nodes (any one), evidence.

@@ -13,7 +13,7 @@
 # internals (libxgimi.so, the first stage file, PMU firmware, Mali, MDLA and local dimming modules, the factory service,
 # three oscar factory json), services.jar, the BT APEX and the DLP files of G0109 / G0110 and the shared G0000 folder.
 # The model rows stay in devices/<codename>/research/stock_v131.tsv (the same trees and files on both firmwares);
-# tools/devices/test/stock_facts_gmpf.py holds the data against these lines. Columns (tab separated): kind, key, value,
+# ./gradlew :image-plan:modelRules holds the data against these lines. Columns (tab separated): kind, key, value,
 # evidence.
 fact	fingerprint	MediaTek/mt5877_db/mt5877:14/UQ1A.240105.004.A1/v1.4.3:user/test-keys	META-INF/com/android/metadata post-build of the official FULL OTA
 fact	unit_fingerprint	XGIMI/Product_bollywoodpro/horse_popular:14/UQ1A.240105.004.A1/v1.4.3:user/test-keys	getprop ro.build.fingerprint (reports LR-UZRES4, LR-UAPTEF)
@@ -32,7 +32,7 @@ fact	vcontrol	v2.5.4.8 20500408	vendor/priv-app/vcontrol_release838 (the v1.3.1 
 fact	ab_ota_partitions	boot,bootdata,dtbo,mboot,optee,owl,product,satf,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig	product/etc/build.prop ro.product.ab_ota_partitions
 fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt voice remotes (the v1.3.1 file, sha256 36f52f69)
 fact	kl_3840_sha256	3ba67e814863727b51ef6ce04c0cc99c60a0a20a3753a919443d14d304773e4d	vendor/usr/keylayout/Vendor_000d_Product_3840.kl (the v1.3.1 file)
-fact	power_hal	befdb23d	vendor/bin/hw/mediatek.hardware.power-service sha256 prefix (the v1.3.1 file, tools/devices/test/resume_key_test.py)
+fact	power_hal	befdb23d	vendor/bin/hw/mediatek.hardware.power-service sha256 prefix (the v1.3.1 file)
 fact	blob_nativeui	c9755f628cea7c3b435ef1af3fadcb71f49df6c245568b5647fb2f0b5c2c5448	system/bin/nativeui (image/mira_blobs_allow.txt, the v1.3.1 file)
 fact	blob_gmpf_ndk	d3938119d84da9e880692daf463e904745aef6b39b5fa70d238f40e68c0e0d78	system/lib/xgimi.hardware.gmpf-V1-ndk.so (image/mira_blobs_allow.txt, the v1.3.1 file)
 fact	slot	_b	getprop ro.boot.slot_suffix of the unit, ro.boot.verifiedbootstate orange, bootloader 01.01.260825
