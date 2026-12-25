@@ -163,7 +163,7 @@ final class InputPictures {
     /** The picture mode and signal type on screen as the question names them, null while not read. */
     private CharSequence[] what() {
         MenuState st = host.state();
-        if (InputCopy.key(st) == null) return null;
+        if (copy.keyHere(st) == null) return null;
         return new CharSequence[]{host.modeLabel(st.get(FeatureId.PICTURE_MODE)), host.formatLabel(st.format())};
     }
 }

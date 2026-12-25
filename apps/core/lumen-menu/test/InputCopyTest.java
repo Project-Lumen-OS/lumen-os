@@ -40,7 +40,7 @@ public final class InputCopyTest {
             + "\"picture.noise\": {\"options\": [\"off\", \"low\"]}, \"picture.dynamic_black\": {},"
             + "\"lamp\": {\"min\": 0, \"max\": 100},"
             + "\"picture.ultra120\": {},"
-            + "\"picture.inputs\": {}, \"picture.inputs.same\": {}, \"picture.inputs.copy\": {}, \"picture.inputs.undo\": {}"
+            + "\"picture.inputs\": {}, \"picture.inputs.same\": {}, \"picture.inputs.copy\": {}, \"picture.inputs.undo\": {}, \"picture.inputs.game\": {}"
             + "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";
 
     /** The values a fresh store has (the same for every input: the factory tables are equal per input). */

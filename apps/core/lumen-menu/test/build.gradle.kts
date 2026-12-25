@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // lumen-menu host tests on Gradle (docs/TESTING.md): ./gradlew :lumen-menu:check
-//   test             JUnit 5 + Truth: InputCopyUnreadTest (a picture mode that was not read is copied nowhere), MenuRequestTest
-//                    (the places other apps and the keys ask for)
+//   test             JUnit 5 + Truth: InputCopyUnreadTest (a picture mode that was not read is copied nowhere),
+//                    InputCopyGamePictureTest (nor is a game picture that keeps no values), MenuRequestTest (the places other
+//                    apps and the keys ask for)
 //   robolectricTest  MenuReadsTest (test/robolectric): the real MenuController with its rows and popups over a device
 //                    whose answers the test gives: late reads, refused writes, features the unit does not have, what Core hears of;
 //                    MenuBackTest, MenuPlacesTest: BACK, and the page a request opens; ScreenReturnTest: BACK from another app's screen

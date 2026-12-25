@@ -166,7 +166,7 @@ public final class InputCopy {
 
     /** A copy of the picture mode and signal type of {@code now} can be undone. */
     public boolean canUndo(MenuState now) {
-        String k = key(now);
+        String k = keyHere(now);
         Entry e = k == null ? null : stored().entries.get(k);
         return e != null && e.undo > 0;
     }
@@ -182,6 +182,15 @@ public final class InputCopy {
         String mode = st.get(FeatureId.PICTURE_MODE);
         HdrFormat f = st.format();
         return mode == null || f == null ? null : mode + "|" + f.name();
+    }
+
+    /**
+     * {@link #key} on this projector: null also for the game picture where the vendor keeps no user values of it (a profile
+     * without Copy into Game), so no action and no shared change ever writes into it there.
+     */
+    public String keyHere(MenuState st) {
+        boolean game = st != null && GAME.equals(st.get(FeatureId.PICTURE_MODE));
+        return game && !inProfile(FeatureId.PICTURE_INPUTS_GAME) ? null : key(st);
     }
 
     // ================================================================== the user's actions
@@ -501,8 +510,8 @@ public final class InputCopy {
         });
     }
 
-    private static Here here(Integer input, MenuState st) {
-        String k = key(st);
+    private Here here(Integer input, MenuState st) {
+        String k = keyHere(st);
         return input == null || input < 0 || k == null ? null : new Here(input, st, k);
     }
 

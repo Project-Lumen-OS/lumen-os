@@ -3,6 +3,7 @@ package org.lumen.projector.panel;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
+import org.lumen.menu.InputCopy;
 import org.lumen.menu.TemperatureText;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
@@ -140,8 +141,10 @@ final class HidlMenuRules {
         }
     }
 
+    /** The menu's name of a 666 answer; the vendor's own game picture is one, though no mode of the list. */
     static String pmToken(Integer wire) {
         if (wire == null) return null;
+        if (wire == PICTURE_MODE_GAME) return InputCopy.GAME;
         if (wire >= 10 && wire <= 17) return "ai";
         for (int i = 0; i < PM_WIRE.length; i++) if (PM_WIRE[i] == wire) return PM[i];
         return null;
