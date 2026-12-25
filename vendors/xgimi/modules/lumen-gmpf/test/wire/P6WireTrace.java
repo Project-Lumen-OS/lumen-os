@@ -4,6 +4,9 @@ package org.lumen.projector.hal;
 import android.os.HwParcel;
 import android.os.Wire;
 
+import org.lumen.projector.picture.PictureModes;
+
+import java.io.FileInputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,6 +32,7 @@ public final class P6WireTrace {
     private static final int[] FEW = {-1, 0, 1, 2, 5, 13, 50, 100, 160};
 
     public static void main(String[] a) throws Exception {
+        PictureModes.load(() -> new FileInputStream(System.getProperty("tables")));     // the model's own, as the app at its start
         P6Api.init();
         block("connect", 0, () -> P6Api.call("g.connect(DeathRecipient,long)", P6Api.deathRecipient(), 7L), "connect");
         String[][] passes = {{"nui-off", HASH_V1_7_116, "v1.7.116"}, {"nui-on", HASH_V1_1_67, "v1.1.67"}};

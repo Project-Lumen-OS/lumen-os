@@ -254,7 +254,7 @@ public final class ColorTest {
             ok(model + ": a normal mode is refused while Dolby Vision plays, nothing sent", n.kind == ResultKind.REFUSED
                     && !Mt9681FeaturesTest.any(r.hal.log, "setPictureMode") && c.writes().isEmpty());
             c.dvMode = 2;
-            ok(model + ": a Dolby Vision mode outside the stock list shows no value", r.read().get(FeatureId.PICTURE_MODE) == null);
+            ok(model + ": a Dolby Vision mode outside the stock list is Other", "other".equals(r.read().get(FeatureId.PICTURE_MODE)));
             c.dvMode = 0;
             ok(model + ": no new user mode while Dolby Vision plays: the entry hidden, the action refused",
                     r.read().hidden(FeatureId.PICTURE_CUSTOM_NEW) && r.run(FeatureId.PICTURE_CUSTOM_NEW).kind == ResultKind.REFUSED);

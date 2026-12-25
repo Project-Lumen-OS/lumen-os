@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
 import org.lumen.menu.GeneralChoices;
@@ -8,44 +12,32 @@ import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
-import org.lumen.projector.game.GameState;
+import org.lumen.projector.picture.ModelTables;
+import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.geometry.Placement;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
- * Play 6 menu rules (Play6MenuGates, plain Java) against the real profile devices/g0058/menu.json read by
- * the module's parser, and against the wire values of the Play 6 HAL clients (Play6Gmpf, the shared GmpfBase and the
- * value enums they send), read from their source:
- *  - tokens: every option the profile offers (and every pending token) has a Play 6 wire value, one per token;
- *  - presence: every profile and pending id is implemented, eye only with the NUI reader (available), nothing unknown;
- *  - rule: in every picture mode, input, IGmpf2 and game state, a row is shown (not hidden) exactly where the
- *    stock tree has it, a shown value row always has its value, a hidden one never, and a write is let through
- *    exactly where the row is shown; the stock refusals before a press (blocked) and the stock questions (confirm);
- *  - ranges, projection and aspect mapping.
- * java ... Play6MenuGatesTest <menu.json> <hal sources, ':'-separated>
+ * The menu rules of the Play 6 against its finished menu:
+ *  - every option of the menu (and every pending token) has a vendor value, one per token;
+ *  - every feature of the menu is implemented, eye protection only with the reader of its events;
+ *  - in every picture mode, input, IGmpf2 and game state a row is there exactly where the stock tree has it, a shown value
+ *    row has its value, a hidden one never, and a write is let through exactly where its row is shown (but for the picture
+ *    mode in Game, which is named and locked); the stock refusals before a press and the stock questions;
+ *  - ranges, projection and aspect ratio.
  */
 public final class Play6MenuGatesTest {
-    private static int passed, failed;
+    private final MenuProfile p = ModelTables.menu("g0058");
 
-    private static void check(boolean ok, String what) {
-        if (ok) passed++;
-        else {
-            failed++;
-            System.out.println("FAIL " + what);
-        }
-    }
+    @BeforeEach
+    void thePlay6() { ModelTables.use("g0058"); }
+
+    private static void check(boolean ok, String what) { assertWithMessage(what).that(ok).isTrue(); }
 
     private static final String[] PQ = {"brightness", "contrast", "saturation", "sharpness"};
     /** Features whose value depends on the mode / input (refusal must follow the state). */
@@ -53,104 +45,26 @@ public final class Play6MenuGatesTest {
             FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT,
             FeatureId.GAME_MODE, FeatureId.FOCUS_SMART};
 
-    public static void main(String[] a) throws Exception {
-        MenuProfile p = MenuProfile.parse(new String(Files.readAllBytes(Paths.get(a[0])), StandardCharsets.UTF_8));
-        check(p.ok(), "profile parses: " + p.problems());
-        Map<String, Integer> gmpf = new HashMap<>();
-        for (String f : a[1].split(":")) gmpf.putAll(wireValues(f));
-        wires(gmpf);
-        tokens(p);
-        presence(p);
-        ownerRule();
-        ranges();
-        projection();
-        aspect();
-        hooks();
-        System.out.println("play6 menu gates: " + passed + " passed, " + failed + " failed");
-        if (failed > 0) System.exit(1);
-    }
-
-    /** The wire values of a hal source as "Class.NAME": its int constants and its enum constants {@code NAME(n)}. */
-    private static Map<String, Integer> wireValues(String path) throws Exception {
-        String cls = Paths.get(path).getFileName().toString().replace(".java", "");
-        Map<String, Integer> m = new HashMap<>();
-        for (Map.Entry<String, Integer> e : constants(path).entrySet()) m.put(cls + "." + e.getKey(), e.getValue());
-        String src = new String(Files.readAllBytes(Paths.get(path)), StandardCharsets.UTF_8);
-        Matcher body = Pattern.compile("\\benum " + cls + " \\{([^;}]*)").matcher(src);
-        if (body.find()) {
-            Matcher c = Pattern.compile("([A-Z][A-Z0-9_]*)\\((-?\\d+)\\)").matcher(body.group(1));
-            while (c.find()) m.put(cls + "." + c.group(1), Integer.parseInt(c.group(2)));
+    /** The values of the vendor calls (IGmpf 635, 660, 665, 61; IGmpf2 33 through GameMode). */
+    @Test
+    void theTablesSendTheValuesOfTheVendor() {
+        Object[][] want = {{Play6MenuGates.EDID, "compat", 1, "enhanced", 2}, {Play6MenuGates.ASPECT, "auto", 2, "r4_3", 0, "r16_9", 1, "original", 4},
+                {Play6MenuGates.HDMI_RANGE, "auto", 0, "full", 1, "limited", 2},
+                {Play6MenuGates.SOUND_MODE, "ai", 3, "music", 2, "movie", 1, "karaoke", 4, "sports", 12, "standard", 20},
+                {Play6MenuGates.GAME_MODE, "off", 0, "on", 1, "auto", 2}};
+        for (Object[] w : want) {
+            Play6MenuGates.Table t = (Play6MenuGates.Table) w[0];
+            check(t.tokens.length == (w.length - 1) / 2, "options " + Arrays.toString(t.tokens));
+            for (int i = 1; i < w.length; i += 2) check(w[i + 1].equals(t.wire((String) w[i])), w[i] + " = " + t.wire((String) w[i]));
         }
-        return m;
-    }
-
-    /** {@code public static final int A = 1, B = 2;} of a source file. */
-    private static Map<String, Integer> constants(String path) throws Exception {
-        String src = new String(Files.readAllBytes(Paths.get(path)), StandardCharsets.UTF_8);
-        Map<String, Integer> m = new HashMap<>();
-        Matcher d = Pattern.compile("public static final int ([^;]+);").matcher(src);
-        while (d.find()) {
-            Matcher e = Pattern.compile("([A-Z0-9_]+)\\s*=\\s*(-?\\d+)").matcher(d.group(1));
-            while (e.find()) m.put(e.group(1), Integer.parseInt(e.group(2)));
-        }
-        return m;
-    }
-
-    private static void same(Map<String, Integer> m, String name, int mine) {
-        check(m.containsKey(name) && m.get(name) == mine, "wire " + name + ": gates " + mine + ", source " + m.get(name));
-    }
-
-    // ------------------------------------------------------------------ wire values = Play6Gmpf
-
-    private static void wires(Map<String, Integer> g) {
-        same(g, "PictureMode.AI", Play6MenuGates.PM_AI);
-        same(g, "PictureMode.MOVIE", Play6MenuGates.PM_MOVIE);
-        same(g, "PictureMode.SPORT", Play6MenuGates.PM_SPORT);
-        same(g, "PictureMode.TV", Play6MenuGates.PM_TV);
-        same(g, "PictureMode.CUSTOM", Play6MenuGates.PM_CUSTOM);
-        same(g, "PictureMode.OFFICE", Play6MenuGates.PM_OFFICE);
-        same(g, "PictureMode.PERFORMANCE", Play6MenuGates.PM_PERFORMANCE);
-        same(g, "Play6Gmpf.PICTURE_GAME", Play6MenuGates.PM_GAME);
-        same(g, "GmpfBase.SOURCE_HDMI1", Play6MenuGates.SOURCE_HDMI1);
-        same(g, "AspectRatio.R4_3", Play6MenuGates.ASPECT_4_3);
-        same(g, "AspectRatio.R16_9", Play6MenuGates.ASPECT_16_9);
-        same(g, "AspectRatio.AUTO", Play6MenuGates.ASPECT_AUTO);
-        same(g, "Play6Gmpf.ASPECT_POINT", Play6MenuGates.ASPECT_POINT);
-        same(g, "AspectRatio.ORIGINAL", Play6MenuGates.ASPECT_ORIGINAL);
-        same(g, "Play6Gmpf.EDID_V14", Play6MenuGates.EDID_14);
-        same(g, "Play6Gmpf.EDID_V20", Play6MenuGates.EDID_20);
-        same(g, "Play6Gmpf.EDID_V14", Play6MenuGates.EDID.wire("compat"));             // compatible = HDMI 1.4
-        same(g, "Play6Gmpf.EDID_V20", Play6MenuGates.EDID.wire("enhanced"));
-        same(g, "AspectRatio.R4_3", Play6MenuGates.ASPECT.wire("r4_3"));
-        same(g, "AspectRatio.R16_9", Play6MenuGates.ASPECT.wire("r16_9"));
-        same(g, "AspectRatio.AUTO", Play6MenuGates.ASPECT.wire("auto"));
-        same(g, "AspectRatio.ORIGINAL", Play6MenuGates.ASPECT.wire("original"));
-        same(g, "HdmiRange.AUTO", Play6MenuGates.HDMI_RANGE.wire("auto"));
-        same(g, "HdmiRange.LIMITED", Play6MenuGates.HDMI_RANGE.wire("limited"));
-        String[][] sound = {{"ai", "SoundEffect.AI"}, {"music", "SoundEffect.MUSIC"}, {"movie", "SoundEffect.MOVIE"},
-                {"karaoke", "SoundEffect.KARAOKE"}, {"sports", "SoundEffect.SPORTS"}, {"standard", "SoundEffect.STANDARD"}};
-        for (String[] s : sound) same(g, s[1], Play6MenuGates.SOUND_MODE.wire(s[0]));
-        check(Play6MenuGates.HDMI_RANGE.wire("full") == 1, "HDMI range full = 1 (635: 0 auto, 1 full, 2 limited)");
-        for (String[] m : new String[][] {{"ai", "PictureMode.AI"}, {"movie", "PictureMode.MOVIE"}, {"sport", "PictureMode.SPORT"},
-                {"tv", "PictureMode.TV"}, {"custom", "PictureMode.CUSTOM"}, {"office", "PictureMode.OFFICE"},
-                {"performance", "PictureMode.PERFORMANCE"}}) {
-            same(g, m[1], Play6MenuGates.PICTURE_MODE.wire(m[0]));
-        }
-        check(Play6MenuGates.COLOR_TEMP.wire("cool") == 0 && Play6MenuGates.COLOR_TEMP.wire("standard") == 1
-                && Play6MenuGates.COLOR_TEMP.wire("warm") == 2, "colour temperature wires (685: 0 cool, 1 standard, 2 warm, 3 custom)");
-        check("auto".equals(Play6MenuGates.GAME_MODE.token(GameState.mode(GameState.of(new int[]{0, 1, 0}))))
-                && "on".equals(Play6MenuGates.GAME_MODE.token(GameState.mode(GameState.of(new int[]{0, 0, 0}))))
-                && "off".equals(Play6MenuGates.GAME_MODE.token(GameState.mode(GameState.of(new int[]{1, 0, 0})))), "game mode row of IGmpf2 33");
-        check(Play6MenuGates.PICTURE_MODE.wire("custom") == Play6MenuGates.PM_CUSTOM, "picture custom wire");
-        check(Play6MenuGates.COLOR_TEMP.wire("custom") == Play6MenuGates.CT_CUSTOM, "colour temperature custom wire");
+        check(PictureModes.model().wire(FeatureId.PICTURE_COLOR_TEMP, "custom") == Play6MenuGates.CT_CUSTOM, "colour temperature custom wire");
+        check(Play6MenuGates.custom(PictureModes.model().wire(FeatureId.PICTURE_MODE, "custom")), "picture custom wire");
     }
 
     // ------------------------------------------------------------------ tokens
 
     private static Play6MenuGates.Table table(FeatureId feature) {
         switch (feature) {
-            case PICTURE_MODE: return Play6MenuGates.PICTURE_MODE;
-            case PICTURE_COLOR_TEMP: return Play6MenuGates.COLOR_TEMP;
             case PICTURE_MEMC: return Play6MenuGates.MEMC;
             case HDMI_RANGE: return Play6MenuGates.HDMI_RANGE;
             case HDMI_EDID: return Play6MenuGates.EDID;
@@ -167,6 +81,8 @@ public final class Play6MenuGatesTest {
         Play6MenuGates.Table t = table(feature);
         if (t != null) return t.wire(token) != null;
         switch (feature) {
+            case PICTURE_MODE:
+            case PICTURE_COLOR_TEMP: return PictureModes.model().wire(feature, token) != null;
             case SOUND_OUTPUT: return Play6MenuGates.outputKind(token) != null;
             case PROJECTION_MODE: return Placement.of(token) != null;
             case EYE: return "on".equals(token) || "off".equals(token);
@@ -176,7 +92,8 @@ public final class Play6MenuGatesTest {
         }
     }
 
-    private static void tokens(MenuProfile p) {
+    @Test
+    void everyOptionOfTheMenuHasAValue() {
         for (FeatureId f : p.features()) {
             if (f.kind != FeatureKind.CHOICE || org.lumen.menu.MenuSpec.module(f)) continue;   // module settings: the menu writes them
             List<String> opts = p.options(f);
@@ -189,8 +106,7 @@ public final class Play6MenuGatesTest {
             FeatureId pf = FeatureId.of(pend.substring(0, c));
             check(pf != null && writable(pf, pend.substring(c + 1)), "pending " + pend + ": no wire");
         }
-        for (Play6MenuGates.Table t : new Play6MenuGates.Table[] {Play6MenuGates.PICTURE_MODE, Play6MenuGates.COLOR_TEMP,
-                Play6MenuGates.MEMC, Play6MenuGates.HDMI_RANGE, Play6MenuGates.EDID, Play6MenuGates.ASPECT,
+        for (Play6MenuGates.Table t : new Play6MenuGates.Table[] {Play6MenuGates.MEMC, Play6MenuGates.HDMI_RANGE, Play6MenuGates.EDID, Play6MenuGates.ASPECT,
                 Play6MenuGates.SOUND_MODE, Play6MenuGates.GAME_MODE, Play6MenuGates.LAUNCHER}) {
             check(new LinkedHashSet<>(Arrays.asList(t.tokens)).size() == t.tokens.length, "table tokens unique " + Arrays.toString(t.tokens));
             Set<Integer> w = new LinkedHashSet<>();
@@ -236,7 +152,8 @@ public final class Play6MenuGatesTest {
 
     // ------------------------------------------------------------------ presence
 
-    private static void presence(MenuProfile p) {
+    @Test
+    void everyFeatureOfTheMenuIsImplemented() {
         Set<FeatureId> on = Play6MenuGates.implemented();
         check(on.contains(FeatureId.EYE), "eye implemented (its row only where available)");
         for (boolean eye : new boolean[] {false, true}) for (boolean l : new boolean[] {false, true}) for (boolean bat : new boolean[] {false, true}) {
@@ -300,7 +217,8 @@ public final class Play6MenuGatesTest {
     /** The row of {@code f} is on screen: not hidden. */
     private static boolean shown(MenuState s, FeatureId f) { return !s.hidden(f); }
 
-    private static void ownerRule() {
+    @Test
+    void aRowIsThereExactlyWhereTheStockTreeHasIt() {
         List<Integer> modes = new ArrayList<>();
         modes.add(null);
         for (int i = 0; i <= 30; i++) modes.add(i);
@@ -316,15 +234,17 @@ public final class Play6MenuGatesTest {
                 boolean custom = pm != null && pm == 3;
                 boolean memc = pm != null && (pm == 1 || pm == 7 || pm == 3);
                 boolean hdmi = src != null && src == 1;
-                boolean ai = pm != null && pm >= 10 && pm <= 17;
+                boolean ai = pm != null && pm >= 10 && pm <= 17, inGame = pm != null && pm == 4;
                 boolean knownMode = pm != null && (ai || pm == 1 || pm == 9 || pm == 7 || pm == 3 || pm == 25 || pm == 5);
                 for (String it : PQ) check(shown(s, FeatureId.pq(it)) == custom, "pq " + it + " only in Custom" + at);
                 check(shown(s, FeatureId.PICTURE_COLOR_TEMP) == custom, "colour temperature only in Custom" + at);
                 check(shown(s, FeatureId.PICTURE_DYNAMIC_CONTRAST) == (custom && g2), "dynamic contrast: Custom and IGmpf2" + at);
                 check(shown(s, FeatureId.PICTURE_RESET) == custom, "picture reset only in Custom" + at);
                 check(shown(s, FeatureId.PICTURE_MEMC) == memc, "motion compensation: Movie, TV, Custom" + at);
-                check(shown(s, FeatureId.PICTURE_MODE) == knownMode, "picture mode: a stock mode, never Game" + at);
-                check(("p6_pic_game_hint".equals(s.note(MenuSpec.PICTURE))) == (pm != null && pm == 4), "Game: the stock hint on the picture page" + at);
+                check(shown(s, FeatureId.PICTURE_MODE) == (pm != null), "picture mode: there as soon as it was read" + at);
+                check("game".equals(s.get(FeatureId.PICTURE_MODE)) == inGame, "the game picture is named Game" + at);
+                check("other".equals(s.get(FeatureId.PICTURE_MODE)) == (pm != null && !knownMode && !inGame), "a mode nobody lists is Other" + at);
+                check(("p6_pic_game_hint".equals(s.note(MenuSpec.PICTURE))) == inGame, "Game: the stock hint on the picture page" + at);
                 if (ai) check("ai".equals(s.get(FeatureId.PICTURE_MODE)), "AI scene sub-mode shown as AI" + at);
                 check(shown(s, FeatureId.HDMI_RANGE) == hdmi && shown(s, FeatureId.HDMI_EDID) == hdmi && shown(s, FeatureId.PICTURE_ASPECT) == hdmi,
                         "HDMI rows only on the HDMI input" + at);
@@ -344,15 +264,15 @@ public final class Play6MenuGatesTest {
                 // a write is let through exactly where its row is shown
                 for (FeatureId f : GATED) {
                     boolean let = Play6MenuGates.refusal(f, r) == null;
-                    check(let == shown(s, f), "write " + f + (let ? " let through, row hidden" : " refused, row shown") + at);
+                    check(let == (shown(s, f) && !(inGame && f == FeatureId.PICTURE_MODE)), "write " + f + (let ? " let through, row hidden" : " refused, row shown") + at);
                 }
                 for (String it : PQ) {
                     check((Play6MenuGates.refusal(FeatureId.pq(it), r) == null) == custom, "write pq " + it + at);
                 }
                 check((Play6MenuGates.refusal(FeatureId.PICTURE_RESET, r) == null) == custom, "picture reset write only in Custom" + at);
-                if (pm != null && pm == 4) {
-                    check("p6_pic_game_hint".equals(Play6MenuGates.refusal(FeatureId.PICTURE_MODE, r)), "Game: the stock hint" + at);
-                }
+                if (inGame) check("p6_pic_game_hint".equals(Play6MenuGates.refusal(FeatureId.PICTURE_MODE, r)), "Game: the stock hint" + at);
+                ProjectorFeatures.Note list = Play6MenuGates.blocked(FeatureId.PICTURE_MODE, null, r);
+                check(inGame ? list != null && "p6_pic_game_hint".equals(list.res) : list == null, "the list of modes is closed only in Game" + at);
                 if (!hdmi) {
                     for (FeatureId f : new FeatureId[] {FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT, FeatureId.GAME_MODE}) {
                         check("panel_game_hdmi_only".equals(Play6MenuGates.refusal(f, r)), f + ": HDMI note" + at);
@@ -384,7 +304,8 @@ public final class Play6MenuGatesTest {
 
     // ------------------------------------------------------------------ ranges
 
-    private static void ranges() {
+    @Test
+    void aValueOutsideTheStockListIsNotShown() {
         for (int v = -2; v <= 12; v++) {
             Play6MenuGates.Read r = read(3, 1, true, 0);
             r.lamp = v;
@@ -420,7 +341,8 @@ public final class Play6MenuGatesTest {
 
     // ------------------------------------------------------------------ projection
 
-    private static void projection() {
+    @Test
+    void rearProjectionFollowsThePutMode() {
         for (int pmode = 0; pmode <= 3; pmode++) {
             Play6MenuGates.Read r = read(1, 0, true, 0);
             r.putMode = pmode;
@@ -433,7 +355,8 @@ public final class Play6MenuGatesTest {
 
     // ------------------------------------------------------------------ aspect
 
-    private static void aspect() {
+    @Test
+    void originalIsOfferedOnlyWhereItChangesThePicture() {
         int[] small = {1280, 720}, full = {1920, 1080}, tiny = {320, 240};
         check(Play6MenuGates.originalFits(small) && !Play6MenuGates.originalFits(full) && !Play6MenuGates.originalFits(tiny)
                 && !Play6MenuGates.originalFits(null), "original fits only a smaller signal");
@@ -451,7 +374,8 @@ public final class Play6MenuGatesTest {
         check(c != null && title.equals(c.title) && msg.equals(c.message) && ok.equals(c.ok), what + ": " + c);
     }
 
-    private static void hooks() {
+    @Test
+    void theStockQuestions() {
         Play6MenuGates.Read r = read(1, 1, true, 0);
         asks("keystone restore", Play6MenuGates.confirm(FeatureId.KEYSTONE_RESTORE, null, null, false, false),
                 "panel_reset_keystone", "panel_reset_keystone_msg", "panel_reset");
@@ -460,7 +384,7 @@ public final class Play6MenuGatesTest {
         asks("Performance", Play6MenuGates.confirm(FeatureId.PICTURE_MODE, "performance", r, false, false),
                 "panel_pm_performance", "panel_pm_performance_msg", "panel_switch");
         check(Play6MenuGates.confirm(FeatureId.PICTURE_MODE, "sport", r, false, false) == null, "another mode: no question");
-        r.pictureMode = Play6MenuGates.PM_PERFORMANCE;
+        r.pictureMode = 5;
         check(Play6MenuGates.confirm(FeatureId.PICTURE_MODE, "performance", r, false, false) == null, "Performance already: no question");
         // HDMI mode
         r = read(1, 1, true, 0);

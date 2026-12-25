@@ -76,13 +76,16 @@ EOF
     esac
   fi
   [ "$MAIN" = P6WireTrace ] && echo "$HERE/P6Api.java" >> "$T/srcs"
+  # the model's picture modes, which the clients hold their values to, with the menu ids it names them by
+  for c in projector/picture/PictureModes menu/FeatureId menu/FeatureKind; do echo "$S/$c.java"; done >> "$T/srcs"
   mkdir -p "$T/classes"
-  sed 's/.*/"&"/' "$T/srcs" > "$T/srcs.q"
+  sort -u "$T/srcs" | sed 's/.*/"&"/' > "$T/srcs.q"
+  J="$JH/bin/java -Dtables=$T/tree/assets/lumen_hal/picture_modes.tsv"
   "$JH/bin/javac" -encoding UTF-8 -nowarn -proc:none -source 17 -target 17 -d "$T/classes" @"$T/srcs.q" 2> "$T/javac.log" \
     || { cat "$T/javac.log" >&2; echo "wire: $D does not compile" >&2; exit 1; }
-  "$JH/bin/java" -cp "$T/classes" org.lumen.projector.hal.$MAIN "$DEV" > "$T/trace.txt"
+  $J -cp "$T/classes" org.lumen.projector.hal.$MAIN "$DEV" > "$T/trace.txt"
   CG=$HERE/golden/$D.contrast.txt
-  [ $CT = 1 ] && "$JH/bin/java" -cp "$T/classes" org.lumen.projector.hal.ContrastTrace "$DEV" > "$T/contrast.txt"
+  [ $CT = 1 ] && $J -cp "$T/classes" org.lumen.projector.hal.ContrastTrace "$DEV" > "$T/contrast.txt"
   if [ $CT = 0 ]; then
     :
   elif [ -n "${OUT:-}" ]; then

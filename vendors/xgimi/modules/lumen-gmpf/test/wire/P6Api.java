@@ -139,11 +139,11 @@ final class P6Api {
         put("g.setNoiseReduction(int)", a -> g.setNoiseReduction(Play6Values.noiseReduction(i(a, 0))));
         put("g.setPeqBand(int,int,int,int)", a -> g.setPeqBand(i(a, 0), i(a, 1), i(a, 2), i(a, 3)));
         put("g.setPeqEnabled(boolean)", a -> g.setPeqEnabled(b(a, 0)));
-        put("g.setPictureMode(int)", a -> g.setPictureMode(Play6Values.pictureMode(i(a, 0))));
+        put("g.setPictureMode(int)", a -> g.setPictureMode(i(a, 0)));
         // ai-mode-stock: the AI scene of the stock AI picture quality and its GmTvManager event callback (IGmpf 702)
         put("g.setAiScene(int)", a -> g.setAiScene(i(a, 0)));
         put("g.setTvListener(TvEventSink)", a -> v(() -> g.setTvListener((org.lumen.hal.gmpf.TvEventSink) a[0])));
-        put("g.setPictureStyle(int)", a -> v(() -> g.setColorTemp(Play6Values.pictureStyle(i(a, 0)))));
+        put("g.setPictureStyle(int)", a -> v(() -> g.setColorTemp(i(a, 0))));
         put("g.setPowerListener(Play6PowerCallback)", a -> v(() -> g.setPowerListener((Play6PowerCallback) a[0])));
         put("g.setPowerOnAk(boolean)", a -> v(() -> g.setPowerOnAk(b(a, 0))));
         put("g.setPutMode(int)", a -> v(() -> g.setPutMode(Play6Values.putMode(i(a, 0)))));

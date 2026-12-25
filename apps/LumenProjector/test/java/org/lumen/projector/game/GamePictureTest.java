@@ -93,14 +93,6 @@ public final class GamePictureTest {
 
     @Test
     void theGamePictureHasAName() {
-        assertWithMessage("the game picture's token").that("game".equals(GamePicture.GAME_TOKEN)).isTrue();
-        assertWithMessage("the game picture is mode 4, nothing read is none")
-                .that(GamePicture.isGame(4) && !GamePicture.isGame(null)
-                && !GamePicture.isGame(1) && !GamePicture.isGame(10) && !GamePicture.isGame(51) && GamePicture.MODE == 4).isTrue();
-        assertWithMessage("a read of the game picture is named Game, any other keeps its token")
-                .that("game".equals(GamePicture.modeToken(4, null)) && "game".equals(GamePicture.modeToken(4, "custom_4"))
-                && "standard".equals(GamePicture.modeToken(1, "standard")) && GamePicture.modeToken(null, null) == null
-                && "custom_51".equals(GamePicture.modeToken(51, "custom_51"))).isTrue();
         assertWithMessage("hold keys differ per mode, HDR type and setting")
                 .that(!GamePicture.heldKey(CINEMA, SDR, "memc").equals(GamePicture.heldKey(CINEMA, HDR10, "memc"))
                 && !GamePicture.heldKey(CINEMA, SDR, "memc").equals(GamePicture.heldKey(FMM, SDR, "memc"))

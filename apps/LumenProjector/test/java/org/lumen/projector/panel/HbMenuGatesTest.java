@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
+import org.junit.jupiter.api.Test;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
 import org.lumen.menu.GeneralChoices;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuSpec;
+import org.lumen.projector.picture.ModelTables;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -18,28 +19,19 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * HB menu gates (apps/LumenProjector panel/HbMenuGates) against the real profile devices/g0130/menu.json, read by
- * the module's own parser: every profile feature has exactly one gate row (same order), the G0130 / G0148 / unknown
- * model / feature.xml-off gating, the game menu items, the option tokens of every table equal the profile's options,
- * the HB wire values (stock dapengse tree / allowed.tsv), the light range without the Boost step, and projection.
- *
- *   java -cp ... org.lumen.projector.panel.HbMenuGatesTest <devices/g0130/menu.json> <its picture_modes.tsv>
+ * The gates and tables of the AIDL gmpf projectors against the finished menu of the G0130: every feature of the menu has
+ * exactly one gate row, what a unit without a stock feature loses, the items of the game menu, the option tokens and the
+ * vendor values of every table that is the same on all models of the line, and the light range without the Boost step.
  */
 public final class HbMenuGatesTest {
-    private static int pass, fail;
+    private final MenuProfile p = ModelTables.menu("g0130");
 
-    private static void check(String what, boolean ok) {
-        if (ok) pass++;
-        else { fail++; System.out.println("FAIL " + what); }
-    }
+    private static void check(String what, boolean ok) { assertWithMessage(what).that(ok).isTrue(); }
 
-    private static void eq(String what, Object want, Object got) {
-        check(what + ": want " + want + ", got " + got, want == null ? got == null : want.equals(got));
-    }
+    private static void eq(String what, Object want, Object got) { assertWithMessage(what).that(got).isEqualTo(want); }
 
     /** AidlFeatures switches of a G0130 on 6.17.12 (every key the gates name ON). */
     private static final Predicate<String> G0130 = f -> true;
-    /** G0148 / unknown model / unreadable feature.xml: AidlFeatures.modelOff = BOOST and COLOR_TEMP off. */
     /** The id texts of a set of features (the checks below name features by their id). */
     private static List<String> ids(java.util.Collection<FeatureId> fs) {
         List<String> out = new ArrayList<>();
@@ -47,9 +39,13 @@ public final class HbMenuGatesTest {
         return out;
     }
 
+    /** CHOICE rows whose options are the model's own table (PictureModes, ModelPictureModesTest). */
+    private static final Set<FeatureId> MODEL = Set.of(FeatureId.PICTURE_MODE, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_COLOR_TEMP);
+
     /** CHOICE rows of the shared settings rows (SettingsRows), checked against GeneralChoices instead of a gates table. */
     private static final Set<FeatureId> GENERAL = java.util.Collections.singleton(FeatureId.VOICE_LANGUAGE);
 
+    /** G0148 / unknown model / unreadable feature.xml: AidlFeatures.modelOff = BOOST and COLOR_TEMP off. */
     private static final Predicate<String> G0148 = f -> !f.equals("BOOST") && !f.equals("COLOR_TEMP");
 
     private static Predicate<String> without(String... off) {
@@ -57,8 +53,7 @@ public final class HbMenuGatesTest {
         return f -> !s.contains(f);
     }
 
-    /** A feature waiting for the module: its option tokens are listed as "feature|token" under the profile's pending. */
-    /** the profile features the HB adapter serves: all but the module screens and settings the menu handles itself */
+    /** The profile features the HB adapter serves: all but the module screens and settings the menu handles itself */
     private static List<FeatureId> served(MenuProfile p) {
         List<FeatureId> out = new ArrayList<>();
         for (FeatureId f : p.features()) {
@@ -67,19 +62,15 @@ public final class HbMenuGatesTest {
         return out;
     }
 
+    /** A feature waiting for the module: its option tokens are listed as "feature|token" under the profile's pending. */
     private static boolean pending(MenuProfile p, String feature) {
         for (String x : p.pending()) if (x.startsWith(feature + "|")) return true;
         return false;
     }
 
-    public static void main(String[] a) throws Exception {
-        // the model's picture tables (PictureTables), read as the app reads its asset at start
-        PictureTables.load(new String(Files.readAllBytes(Paths.get(a[1])), StandardCharsets.UTF_8));
-        String json = new String(Files.readAllBytes(Paths.get(a[0])), StandardCharsets.UTF_8);
-        MenuProfile p = MenuProfile.parse(json);
+    @Test
+    void everyFeatureOfTheMenuHasOneGate() {
         check("profile parses: " + p.problems(), p.ok());
-        eq("device", "goat_elegant", p.device());
-
         // ---- one gate row per profile feature, in the profile order, every gate a feature id the module knows
         List<String> gateIds = new ArrayList<>(), shown = new ArrayList<>();
         for (Object[] g : HbMenuGates.GATES) {
@@ -95,7 +86,10 @@ public final class HbMenuGatesTest {
         for (String id : gateIds) check("known feature " + id, FeatureId.known(id) != null);
         for (String id : gateIds) check("gate row " + id + " is a profile feature or pending", p.has(FeatureId.known(id)) || pending(p, id));
 
-        // ---- presence per unit
+    }
+
+    @Test
+    void aUnitLosesWhatItsStockDoesNotHave() {
         Set<String> all = new HashSet<>(ids(HbMenuGates.implemented(G0130)));
         eq("G0130: every gate row", new HashSet<>(gateIds), all);
         check("G0130: every profile feature", all.containsAll(ids(served(p))));
@@ -141,7 +135,10 @@ public final class HbMenuGatesTest {
         for (Object[] g : HbMenuGates.GATES) check("all off: " + g[0] + (g[1] == null ? " kept (no switch)" : " gone"),
                 none.contains(g[0].toString()) == (g[1] == null));
 
-        // ---- game menu items
+    }
+
+    @Test
+    void theGameMenuHasTheItemsOfTheUnit() {
         eq("game items G0130 = profile game_menu.items", p.gameItems(), new ArrayList<>(HbMenuGates.gameItems(G0130)));
         check("game: no super resolution", !HbMenuGates.gameItems(G0130).contains("sr"));
         check("game: no game sound", !HbMenuGates.gameItems(G0130).contains("snd"));
@@ -152,7 +149,10 @@ public final class HbMenuGatesTest {
         eq("keys: gear long", "game_menu", p.gearLong());
         check("game menu enabled", p.gameMenu());
 
-        // ---- every token table = the profile's options of its feature (same order)
+    }
+
+    @Test
+    void everyTableHasTheOptionsOfTheMenu() {
         for (HbMenuGates.Table t : HbMenuGates.TABLES) {
             if (pending(p, t.feature.id)) {
                 check("pending table " + t.feature + " is not a profile feature", !p.has(t.feature));
@@ -168,21 +168,22 @@ public final class HbMenuGatesTest {
                 p.options(FeatureId.EYE_ELDER_COLOR));
         for (FeatureId f : p.features()) {
             if (f.kind == FeatureKind.CHOICE && f != FeatureId.EYE && f != FeatureId.EYE_ELDER_COLOR && !MenuSpec.module(f)
-                    && !GENERAL.contains(f)) {
+                    && !GENERAL.contains(f) && !MODEL.contains(f)) {
                 check("table for choice " + f, HbMenuGates.table(f) != null);
             }
         }
 
-        // ---- HB wire values (stock tree order, GmpfClient enums, allowed.tsv)
-        eq("picture mode wires", Arrays.asList(10, 1, 9, 29, 26, 5), new ArrayList<>(HbMenuGates.PICTURE_MODE.wire.values()));
-        eq("colour temperature wires", Arrays.asList(0, 16), new ArrayList<>(HbMenuGates.COLOR_TEMP.wire.values()));
+    }
+
+    @Test
+    void theTablesSendTheValuesOfTheVendor() {
         eq("aspect wires", Arrays.asList(2, 1, 0, 4), new ArrayList<>(HbMenuGates.ASPECT.wire.values()));
         eq("EDID wires (1.4, 2.0 only)", Arrays.asList(0, 1), new ArrayList<>(HbMenuGates.EDID.wire.values()));
         eq("sound mode wires (no Standard 20)", Arrays.asList(3, 2, 1, 4, 12), new ArrayList<>(HbMenuGates.SOUND_MODE.wire.values()));
         eq("game speed wires", Arrays.asList(1, 2), new ArrayList<>(HbMenuGates.GAME_SPEED.wire.values()));
         eq("game mode 0 off 1 on 2 auto", Arrays.asList(0, 1, 2), new ArrayList<>(HbMenuGates.GAME_MODE.wire.values()));
         eq("ALLM signal = true", Integer.valueOf(1), HbMenuGates.ALLM.wire("signal"));
-        eq("unknown read-back shows nothing", null, HbMenuGates.PICTURE_MODE.token(4));
+        eq("unknown read-back shows nothing", null, HbMenuGates.MEMC.token(4));
         eq("unknown token sends nothing", null, HbMenuGates.MEMC.wire("max"));
         eq("speed 0 shows as basic", "basic_hfr", HbMenuGates.gameSpeedToken(0));
         eq("speed 3 shows as top speed", "top_speed_hfr", HbMenuGates.gameSpeedToken(3));
@@ -200,7 +201,10 @@ public final class HbMenuGatesTest {
                 HbMenuGates.outputTokens(Arrays.asList("AUTO", "BT", "BT", "HDMI")));
         eq("output options: none read", new ArrayList<String>(), HbMenuGates.outputTokens(null));
 
-        // ---- light without the Boost step
+    }
+
+    @Test
+    void theLightNeverSendsTheBoostStep() {
         eq("light min", 1, p.number(FeatureId.LAMP, "min", -1));
         eq("light max", 10, p.number(FeatureId.LAMP, "max", -1));
         eq("Boost level", 11, p.number(FeatureId.BOOST, "level", -1));
@@ -208,12 +212,12 @@ public final class HbMenuGatesTest {
         check("light 0 never sent", !HbMenuGates.lampValue(0));
         check("Boost step never sent as a light level", !HbMenuGates.lampValue(11));
 
-        // ---- hints: only stock HB pictures
+    }
+
+    @Test
+    void theHintsAreStockPictures() {
         eq("hint picture mode", "picture_mode", p.hint(FeatureId.PICTURE_MODE));
         eq("hint rear", "rear_projection", p.hint(FeatureId.PROJECTION_REAR));
         check("no eye hint (the HB tree has none)", p.hint(FeatureId.EYE) == null);
-
-        System.out.println("HbMenuGatesTest: " + pass + " passed, " + fail + " failed");
-        System.exit(fail == 0 ? 0 : 1);
     }
 }

@@ -1152,9 +1152,10 @@ public final class ProjectorTest {
                 && Menu.pictureModeKey(ModelMenu.X50, 29).equals("pm_color_accuracy") && Menu.pictureModeKey(ModelMenu.X50, 25).equals("pm_office"));
         ok("raw numbers never shown", Menu.pictureModeKey(ModelMenu.X50, 31).equals("pm_other") && Menu.pictureModeKey(ModelMenu.X50, -1).equals("pm_other")
                 && Menu.pictureModeKey(ModelMenu.X50, 40).equals("pm_other"));
-        ok("read-back names of stock ids outside the list", Menu.pictureModeKey(ModelMenu.X50, 1).equals("pm_standard")
-                && Menu.pictureModeKey(ModelMenu.X50, 7).equals("pm_movie") && Menu.pictureModeKey(ModelMenu.X50, 5).equals("pm_performance")
-                && Menu.pictureModeKey(ModelMenu.X50, 26).equals("pm_hdr_vivid"));
+        ok("an id of another stock tree has no name here", Menu.pictureModeKey(ModelMenu.X50, 1).equals("pm_other")
+                && Menu.pictureModeKey(ModelMenu.X50, 7).equals("pm_other") && Menu.pictureModeKey(ModelMenu.X50, 5).equals("pm_other"));
+        ok("HDR Vivid and the game picture have a name on every tree", Menu.pictureModeKey(ModelMenu.X50, 26).equals("pm_hdr_vivid")
+                && Menu.pictureModeKey(ModelMenu.X50, 4).equals("pm_game"));
         ok("RS30 names: 1 is Movie and 40 Bright there", Menu.pictureModeKey(ModelMenu.RS30, 1).equals("pm_movie")
                 && Menu.pictureModeKey(ModelMenu.RS30, 40).equals("pm_bright") && Menu.pictureModeKey(ModelMenu.RS30, 24).equals("pm_other"));
         // dynamic black

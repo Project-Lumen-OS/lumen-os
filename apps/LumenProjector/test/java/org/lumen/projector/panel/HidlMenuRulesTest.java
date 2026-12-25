@@ -1,24 +1,88 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures.Note;
+import org.lumen.projector.picture.ModelTables;
 
 /**
- * The Z9X rows of the stock picture settings pages through the shared PictureSettingsRule (HidlMenuRules.blocked): the
- * 1.0.10 PanelRules.basicOrPro decisions on every row that asked it, the stock text of the row's page (basic or
- * professional), and the per-row reads that answer before the rule. sh test/rules/run.sh
+ * The menu rules of the HIDL gmpf projectors: what the picture mode, colour temperature and motion rows show for a vendor
+ * answer, and the rows of the stock picture settings pages through the shared PictureSettingsRule (the decisions of the
+ * 1.0.10 panel on every row that asked it, the stock text of the row's page, the reads that answer before the rule).
  */
-public final class Z9xPictureSettingsTest {
-    private static int failed, passed;
+public final class HidlMenuRulesTest {
+    private static void eq(String what, Object want, Object got) { assertWithMessage(what).that(got).isEqualTo(want); }
 
-    private static void eq(String what, Object want, Object got) {
-        if (want == got || (want != null && want.equals(got))) {
-            passed++;
-        } else {
-            failed++;
-            System.out.println("FAIL " + what + ": want " + want + ", got " + got);
+    @BeforeEach
+    void theZ9x() { ModelTables.use("g0082"); }
+
+    private static MenuState state(HidlMenuRules.In in) { return HidlMenuRules.state(in, (name, args) -> name); }
+
+    private static String mode(Integer raw) { return state(in(false, raw, 0)).get(FeatureId.PICTURE_MODE); }
+
+    private static String colorTemp(Integer lumensMode) {
+        HidlMenuRules.In in = in(false, 1, 0);
+        in.lumensMode = lumensMode;
+        return state(in).get(FeatureId.PICTURE_COLOR_TEMP);
+    }
+
+    @Test
+    void thePictureModeHasTheNameOfTheModelsOwnTree() {
+        eq("Standard on the Z9X", "standard", mode(1));
+        for (int scene = 10; scene <= 17; scene++) eq("scene " + scene, "ai", mode(scene));
+        eq("Office", "office", mode(25));
+        ModelTables.use("g0063");                                        // an RS 20: no Standard in its tree
+        eq("1 on the RS 20", "other", mode(1));
+        eq("sport on the RS 20", "sport", mode(9));
+        ModelTables.use("g0070");                                        // the T10 has no Office either
+        eq("Office on the T10", "other", mode(25));
+    }
+
+    @Test
+    void theGamePictureIsNamedAndAModeNobodyKnowsIsOther() {
+        eq("the game picture", "game", mode(4));
+        eq("an id outside the list", "other", mode(7));
+        eq("not read", null, mode(null));
+        // the row of the game picture is there, its list stays closed with the stock note
+        eq("the list in Game", "blocked_game", note(FeatureId.PICTURE_MODE, null, in(null, 4, 0)));
+        eq("a step in Game", "blocked_game", note(FeatureId.PICTURE_MODE, "sport", in(null, 4, 0)));
+        eq("the list from an unknown mode", null, note(FeatureId.PICTURE_MODE, null, in(false, 7, 0)));
+    }
+
+    @Test
+    void theColourTemperatureMarksOnlyWhatTheModelLists() {
+        eq("D65", "d65", colorTemp(16));
+        eq("Colour temp 1", "color_temp_1", colorTemp(17));
+        for (int held : new int[] {0, 6, 7, 8, 12, 15}) eq("lumens mode " + held + " marks nothing", "", colorTemp(held));
+        ModelTables.use("g0063");
+        eq("Colour temp 2 of the RS 20", "color_temp_2", colorTemp(0));
+        // Office has the stock label, a failed read hides the row, a failed read of everything keeps it closed
+        HidlMenuRules.In office = in(false, 25, 0);
+        office.lumensMode = 12;
+        eq("Office label", "panel_ct_3", state(office).placeholder(FeatureId.PICTURE_COLOR_TEMP));
+        eq("Performance has none", null, state(in(false, 5, 0)).placeholder(FeatureId.PICTURE_COLOR_TEMP));
+        HidlMenuRules.In failed = in(false, 1, 0);
+        failed.lumensMode = null;
+        eq("175 failed", true, state(failed).hidden(FeatureId.PICTURE_COLOR_TEMP));
+        eq("nothing read: the row stays", false, state(null).hidden(FeatureId.PICTURE_COLOR_TEMP));
+        eq("nothing read: no value", null, state(null).get(FeatureId.PICTURE_COLOR_TEMP));
+    }
+
+    @Test
+    void aMotionLevelOutsideTheListHidesTheRow() {
+        HidlMenuRules.In in = in(false, 1, 0);
+        in.memc = 2;
+        eq("medium", "medium", state(in).get(FeatureId.PICTURE_MEMC));
+        for (Integer level : new Integer[] {null, -1, 4}) {
+            in.memc = level;
+            eq("level " + level + " has no value", null, state(in).get(FeatureId.PICTURE_MEMC));
+            eq("level " + level + " hides the row", true, state(in).hidden(FeatureId.PICTURE_MEMC));
         }
     }
 
@@ -43,7 +107,8 @@ public final class Z9xPictureSettingsTest {
         return n == null ? null : n.res;
     }
 
-    public static void main(String[] a) {
+    @Test
+    void theRowsOfThePictureSettingsPagesCloseAsOnTheStockPages() {
         eq("the Z9X dapeng tree: picture mode 3.0", PictureSettingsRule.BASIC_AND_PRO, HidlMenuRules.PICTURE_PAGES);
         final String G = PictureSettingsRule.NOTE_GAME, AI = PictureSettingsRule.NOTE_AI,
                 PERF = PictureSettingsRule.NOTE_PERFORMANCE, AI_B = PictureSettingsRule.NOTE_AI_BASIC,
@@ -122,7 +187,5 @@ public final class Z9xPictureSettingsTest {
             String r = note(f, null, in(true, 10, 0));
             eq(f + " is not refused with a page text", false, r != null && r.startsWith("lumen_m_ps_"));
         }
-        System.out.println("Z9xPictureSettingsTest: " + passed + " passed, " + failed + " failed");
-        if (failed > 0) System.exit(1);
     }
 }

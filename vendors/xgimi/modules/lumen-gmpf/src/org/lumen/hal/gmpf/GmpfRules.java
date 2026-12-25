@@ -14,6 +14,12 @@ public interface GmpfRules {
     /** The EDID versions setEdidVersion may send. */
     int[] edidVersions();
 
+    /** The picture modes setPictureMode may send: those of this model's own list. */
+    int[] pictureModes();
+
+    /** The lumens modes setDlpLumensMode may send: the colour temperatures (Play 6: picture styles) of this model. */
+    int[] lumensModes();
+
     /** An optical zoom step needs a limit position read of 0 in the session, whatever the limit count says. */
     boolean stepNeedsLimitRead();
 }

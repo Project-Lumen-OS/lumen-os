@@ -5,6 +5,9 @@ import android.os.HwParcel;
 import android.os.Parcel;
 import android.os.Wire;
 
+import org.lumen.projector.picture.PictureModes;
+
+import java.io.FileInputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -39,6 +42,7 @@ public final class WireTrace {
 
     public static void main(String[] a) throws Exception {
         dev = a[0];
+        PictureModes.load(() -> new FileInputStream(System.getProperty("tables")));     // the model's own, as the app at its start
         Wire.PROPS.put("ro.vendor.build.version.incremental", "V6.16.24");
         Class<?> gc = Class.forName("org.lumen.projector.hal.GmpfClient");
         java.lang.reflect.Constructor<?> ctor = gc.getConstructors()[0];
@@ -293,6 +297,9 @@ public final class WireTrace {
         step("zoom", r(0), "zoomSessionFinish");
         step("zoom", r(true), "setKstPrepareForZoom", false);
         step("zoom", r(0), "setOpticalZoomStep", 1);
+        // the picture modes and colour temperatures of the model leave, every other value is refused
+        for (int mode = 0; mode <= 40; mode++) step("table", r(true), "setPictureMode", mode);
+        for (int mode = 0; mode <= 24; mode++) step("table", r(), "setColorTemp", mode);
         Object topSpeed = enumValue("GameModeOption", 2);
         step("option", r(true), "setGameModeOption", topSpeed);
         step("option", r(6, true), "resetKeystoneForTopSpeedGame");

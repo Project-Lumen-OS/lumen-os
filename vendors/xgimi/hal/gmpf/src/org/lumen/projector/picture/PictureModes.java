@@ -84,6 +84,9 @@ public final class PictureModes {
     /** The options of {@code feature} in the stock order; empty for a feature this model's table has no rows of. */
     public List<String> tokens(FeatureId feature) { return new ArrayList<>(of(feature).keySet()); }
 
+    /** The vendor values of {@code feature}: all that may be sent for it on this model. */
+    public int[] wires(FeatureId feature) { return of(feature).values().stream().mapToInt(Integer::intValue).toArray(); }
+
     /** The vendor value of an option, null for a token that this model does not have. */
     public Integer wire(FeatureId feature, String token) { return token == null ? null : of(feature).get(token); }
 

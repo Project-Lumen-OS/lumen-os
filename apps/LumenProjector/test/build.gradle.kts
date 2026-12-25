@@ -4,8 +4,9 @@
 //                    arrows, counted steps, the ends of the travel and calls that got lost
 //                    geometry (core/geometry): the rules of keystone, zoom and motors, all plain Java
 //                    TileActionTest: when a tile of Lumen Home is not run; ManifestTest: what each app declares for the menu
-//                    game (core/game): the rules of the game mode against vendors that record their calls; GamePictureRowTest: the
-//                    picture mode row of the gmpf HIDL family in a game
+//                    game (core/game): the rules of the game mode against vendors that record their calls
+//                    picture: the picture modes of every model against its finished menu; panel: the menu rules of the three
+//                    gmpf families (HidlMenuRules, HbMenuGates, Play6MenuGates)
 //   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
 //                    PanelReceiverTest: where a menu request leads on the MT9681 family; SerialPortTest: what a command of its
@@ -28,10 +29,28 @@ tasks.named<Test>("test") {
         "devices/g0058/app/LumenProjector.manifest.xml", "devices/kd11cn/app/LumenProjector.manifest.diff", "vendors/xgimi/lines/hb/app/LumenProjector.manifest.diff")
 }
 
-// the rules of the game mode, and the picture mode row that they show on the gmpf HIDL family
-lumen.classes("main", listOf("apps/LumenProjector/core/src", "apps/core/lumen-menu/src", "vendors/xgimi/hal/hidl-gmpf/src").map(lumen.gsi::resolve),
-    "org/lumen/projector/panel/HidlMenuRules.java",
+// the rules of the game mode
+lumen.classes("main", listOf("apps/LumenProjector/core/src", "apps/core/lumen-menu/src").map(lumen.gsi::resolve),
     *listOf("GameState", "AllmGame", "NonGameClose", "GameHdr", "GamePicture", "GameTypeAuto").map { "org/lumen/projector/game/$it.java" }.toTypedArray())
+
+// the picture modes and the menu rules of the gmpf families
+lumen.classes("main", listOf("gmpf", "hidl-gmpf", "aidl-gmpf").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") }, "org/lumen/projector/picture/PictureModes.java",
+    "org/lumen/projector/panel/HidlMenuRules.java", "org/lumen/projector/panel/HbMenuGates.java", "org/lumen/projector/panel/Play6MenuGates.java")
+
+// the finished menu of every model and its recipe as it reads for it, as the packages get them
+val ofModels = layout.buildDirectory.dir("models")
+val models = lumen.script("models", "sh", "-c", "rm -rf \"\$1\" && mkdir -p \"\$1\" && sh tools/apps/app menus \"\$1\" && sh tools/apps/app every-recipe > \"\$1/recipes.tsv\"",
+    "models", ofModels.get().asFile.path)
+models {
+    inputs.files(fileTree(lumen.gsi) { include("devices/**", "vendors/**/*.json", "vendors/**/*.toml", "vendors/**/*.layers", "vendors/**/*.tsv") })
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(ofModels)
+}
+tasks.named<Test>("test") {
+    dependsOn(models)
+    lumen.fileProperty(this, "projector.models", ofModels)
+    lumen.readsTree(this, "devices", "vendors/xgimi/lines")
+}
 
 // the cards and the power key reach the menu, and the menu reaches into most of the shared modules
 val core = lumen.gsi.resolve("apps/LumenProjector/core")

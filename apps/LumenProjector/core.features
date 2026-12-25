@@ -9,7 +9,7 @@ quick-3d        src/org/lumen/projector/display/ThreeD.java src/org/lumen/projec
 panel-rules     src/org/lumen/projector/panel/PanelRules.java src/org/lumen/projector/panel/RefusalReason.java
 panel-rules     src/org/lumen/projector/panel/RuleNotes.java src/org/lumen/projector/panel/ColorTempRule.java
 panel-rules     src/org/lumen/projector/panel/Lamp3d.java src/org/lumen/projector/panel/KstGameLock.java
-panel-rules     res/values*/strings_rules.xml test/rules/ test/picture/ test/kstgame/ test/lamp3d/
+panel-rules     res/values*/strings_rules.xml test/rules/ test/kstgame/ test/lamp3d/
 # the restore section at the end of the keystone page
 kst-restore     res/values*/strings_kst_restore.xml
 # the audio device callbacks behind the audio policy check, with the no sound notice of Lumen OS Live
@@ -27,7 +27,7 @@ boost-rules         src/org/lumen/projector/panel/BoostRules.java src/org/lumen/
 boost-rules         src/org/lumen/projector/panel/BoostOutcome.java test/beta6/
 color-space-rule    src/org/lumen/projector/panel/ColorSpaceRule.java test/colorspace/
 slide-coalescing    test/slider/
-menu-pages-aidl     src/org/lumen/projector/panel/HbMenuPages.java test/menu/
+menu-pages-aidl     src/org/lumen/projector/panel/HbMenuPages.java
 stock-labels-aidl   res/values*/strings_hb.xml
 # the Play 6 stock parts: the Bluetooth speaker mode and its Bluetooth role, the battery cards and their test hook
 speaker-mode        src/org/lumen/projector/speaker/

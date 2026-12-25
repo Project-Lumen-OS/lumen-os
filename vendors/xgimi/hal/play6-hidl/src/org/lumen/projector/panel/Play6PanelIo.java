@@ -18,11 +18,9 @@ import org.lumen.projector.hal.Play6Values;
  * out, with the adjustment bracket of Play6AdjustSession. HAL thread only, like the clients.
  */
 public final class Play6PanelIo {
-    /** The picture styles of the Custom picture mode, DLP lumens modes (174, stock color_style_*). */
-    private static final int STYLE_STANDARD = 0, STYLE_MOVIE_D65 = 16, STYLE_OFFICE = 12;
-    static final int STYLE_CUSTOM = 6;
-    /** In the row order of the professional page. */
-    static final int[] STYLE_ORDER = {STYLE_STANDARD, STYLE_MOVIE_D65, STYLE_OFFICE, STYLE_CUSTOM};
+    /** The picture styles in the row order of the professional page. */
+    static final int[] STYLE_ORDER = {Play6Gmpf.STYLE_STANDARD, Play6Gmpf.STYLE_MOVIE_D65, Play6Gmpf.STYLE_OFFICE, Play6Gmpf.STYLE_CUSTOM};
+    static final int STYLE_CUSTOM = Play6Gmpf.STYLE_CUSTOM;
 
     private Play6PanelIo() {}
 

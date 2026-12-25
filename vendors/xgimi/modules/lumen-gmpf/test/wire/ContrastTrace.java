@@ -9,7 +9,9 @@ import org.lumen.aipq.ThreeDOriginalFrame;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.picture.ContrastFields;
 import org.lumen.projector.picture.ContrastModes;
+import org.lumen.projector.picture.PictureModes;
 
+import java.io.FileInputStream;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
@@ -149,6 +151,7 @@ public final class ContrastTrace {
     // ------------------------------------------------------------------ the trace
     public static void main(String[] a) throws Exception {
         dev = a[0];
+        PictureModes.load(() -> new FileInputStream(System.getProperty("tables")));     // the model's own, as the app at its start
         Wire.PROPS.put("ro.vendor.build.version.incremental", "V6.16.24");
         Wire.PROPS.put("sys.lumen.nui_fifo", "ready");
         connect();
@@ -390,7 +393,7 @@ public final class ContrastTrace {
         return t3d.look(m != null && m.glasses(), ContrastFields.dble3d(g, g2, ContrastModes::writable));
     }
 
-    /** The raw picture mode (IGmpf 666) and its name (hal/PictureMode, Play6MenuGates PM_*). */
+    /** The raw picture mode (IGmpf 666) and its name (PictureModes, Play6MenuGates PM_*). */
     private static String name(int m) {
         String n;
         if (dev.equals("p6")) {

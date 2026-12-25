@@ -83,13 +83,14 @@ CALLER_CHECK = os.path.join(G, "apps/check_hal_callers.py")
 MODULE = os.path.join(G, "vendors/xgimi/modules/lumen-gmpf/src")
 WIRE_TEST = os.path.join(G, "vendors/xgimi/modules/lumen-gmpf/test/wire")
 GOLDEN = os.path.join(WIRE_TEST, "golden/g0058.txt")
+PICTURE_MODES = os.path.join(G, "devices/g0058/hal/picture_modes.tsv")
 STUB_PID = os.path.join(WIRE_TEST, "stubs/android/os/Process.java")
 
 HAL = "src/org/lumen/projector/hal"
 GMPF_PKG = "src/org/lumen/hal/gmpf"
 HAL_FILES = {"HidlCaller", "HalCodes", "Play6Gmpf", "Play6Gmpf2", "Play6Gmpf2Wire", "Play6Codes", "Play6Rules",
              "Play6Values", "Play6KstPoint", "Play6PowerCallback", "Play6MusicPlayerCallback", "Gmpf2Identity",
-             "Gmpf2Vendor", "IdentityException", "AbsentException", "PictureMode", "ColorTemp"}
+             "Gmpf2Vendor", "IdentityException", "AbsentException"}
 INTERNAL = ("HidlCaller", "HidlWire", "Play6Gmpf2Wire", "Play6Codes", "Play6Rules", "HalCodes", "Gmpf2Identity",
             "Gmpf2Vendor", "GmpfWire", "GmpfCodes", "GmpfCaller", "HidlFocusCallback")
 FORBIDDEN_FILES = {"GmpfClient.java", "Gmpf2Client.java", "KstPoint.java"}
@@ -502,8 +503,9 @@ class Eval:
         """The values a numeric parameter is held to by a check statement of the member, or None."""
         g = re.search(r"\boneOf\s*\(\s*%s\s*,\s*([^;]*?)\)\s*\)\s*throw\b" % re.escape(n), m.body)
         if g:
-            if re.match(r"^rules\(\)\s*\.\s*edidVersions\(\s*\)?$", g.group(1).strip()):
-                return set(EDID_VALUES)
+            r = re.match(r"^rules\(\)\s*\.\s*(edidVersions|pictureModes|lumensModes)\(\s*\)?$", g.group(1).strip())
+            if r:
+                return set(RULE_VALUES[r.group(1)])
             vals = [self.value(a, m, {}) for a in javascan.split_top(g.group(1))]
             return None if any(v is None for v in vals) else set().union(*vals)
         g = re.search(r"(?<![\w.])checkRange\s*\(\s*[^,]+,\s*%s\s*,\s*([^,]+),\s*([^,)]+)\)\s*;" % re.escape(n), m.body)
@@ -514,7 +516,7 @@ class Eval:
         return None
 
 
-EDID_VALUES = []
+RULE_VALUES = {}                          # the value sets of Play6Rules, by the method of GmpfRules
 
 
 def tree_of(arg):
@@ -666,10 +668,13 @@ def main():
 
     # ---- rule 4: Note C on the sources
     rules_src = javascan.mask(open(t.files["Play6Rules"], encoding="utf-8").read())
-    edid = re.search(r"\bint\s*\[\]\s*EDID\s*=\s*\{([^}]*)\}", rules_src)
-    EDID_VALUES[:] = [t.consts["Play6Gmpf"].get(x.strip().split(".")[-1]) for x in edid.group(1).split(",")] if edid else []
-    if not edid or None in EDID_VALUES:
-        find("Play6Rules", "no int[] EDID of Play6Gmpf constants")
+    for method, name in (("edidVersions", "EDID"), ("lumensModes", "STYLES")):
+        got = re.search(r"\bint\s*\[\]\s*%s\s*=\s*\{([^}]*)\}" % name, rules_src)
+        RULE_VALUES[method] = [t.consts["Play6Gmpf"].get(x.strip().split(".")[-1]) for x in got.group(1).split(",")] if got else []
+        if not got or None in RULE_VALUES[method]:
+            find("Play6Rules", "no int[] %s of Play6Gmpf constants" % name)
+    # pictureModes() is the model's table
+    RULE_VALUES["pictureModes"] = [int(r.split("\t")[2]) for r in open(PICTURE_MODES, encoding="utf-8") if r.startswith("picture.mode\t")]
     sites = []                                             # (entry member, (cls, code), [value sets], where, site offset)
     entries = {}
     unproven = []

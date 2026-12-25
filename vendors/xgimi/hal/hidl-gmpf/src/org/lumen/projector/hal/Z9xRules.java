@@ -6,6 +6,8 @@ import android.os.RemoteException;
 import org.lumen.hal.gmpf.GmpfGate;
 import org.lumen.hal.gmpf.GmpfOp;
 import org.lumen.hal.gmpf.GmpfRules;
+import org.lumen.menu.FeatureId;
+import org.lumen.projector.picture.PictureModes;
 
 /** The Z9X rules of the shared gmpf calls: no feature table, the three stock EDID values, the limit zone rule of 1.0.8. */
 final class Z9xRules implements GmpfRules {
@@ -21,6 +23,10 @@ final class Z9xRules implements GmpfRules {
     }
 
     @Override public int[] edidVersions() { return EDID; }
+
+    @Override public int[] pictureModes() { return PictureModes.model().wires(FeatureId.PICTURE_MODE); }
+
+    @Override public int[] lumensModes() { return PictureModes.model().wires(FeatureId.PICTURE_COLOR_TEMP); }
 
     @Override public boolean stepNeedsLimitRead() { return false; }
 }

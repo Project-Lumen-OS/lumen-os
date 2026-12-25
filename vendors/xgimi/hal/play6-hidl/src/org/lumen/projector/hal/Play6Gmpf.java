@@ -24,6 +24,8 @@ public final class Play6Gmpf extends GmpfBase<Integer> {
 
     /** EDID of the HDMI input (660 / 661): 1 HDMI 1.4, 2 HDMI 2.0. */
     public static final int EDID_V14 = 1, EDID_V20 = 2;
+    /** The picture styles of the Custom picture mode, DLP lumens modes (174 / 175, stock color_style_*). */
+    public static final int STYLE_STANDARD = 0, STYLE_MOVIE_D65 = 16, STYLE_OFFICE = 12, STYLE_CUSTOM = 6;
     /** getPictureModeRaw: the MStar Game picture mode, set by the vendor in game mode only (never sent). */
     public static final int PICTURE_GAME = 4;
     /** getAspectRatioRaw: 3 point to point (shown as Original); above ASPECT_MAX the panel repairs it. */

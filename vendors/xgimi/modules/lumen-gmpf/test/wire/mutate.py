@@ -77,7 +77,6 @@ MUTANTS = [
     ('Play 6 gamma index 9 allowed', P, PH + 'Play6Gmpf2.java', 'GAMMA_MAX = 8;', 'GAMMA_MAX = 9;'),
     ('Play 6 keystone read in another mode', P, PH + 'Play6Gmpf.java', 'KST_MODE_FOUR_POINT = 0;', 'KST_MODE_FOUR_POINT = 1;'),
     ('Play 6 EDID 2.0 refused', P, PH + 'Play6Rules.java', '{Play6Gmpf.EDID_V14, Play6Gmpf.EDID_V20}', '{Play6Gmpf.EDID_V14}'),
-    ('Play 6 picture mode AI value changed', P, PH + 'PictureMode.java', 'AI(10)', 'AI(11)'),
     ('Play 6 vendor listener without our pid', P, PH + 'Play6Gmpf.java', 'q.writeInt32(Process.myPid());', 'q.writeInt32(0);'),
     ('Play 6 focus events not delivered', P, PH + 'Play6Gmpf.java', '        if (sink != null) HidlFocusCallback.attach(sink);\n', ''),
     # the option Same contrast and DBLE everywhere (ContrastTrace, golden/<codename>.contrast.txt): the one table, the

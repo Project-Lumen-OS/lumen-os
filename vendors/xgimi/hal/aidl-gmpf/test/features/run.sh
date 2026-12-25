@@ -38,14 +38,10 @@ else
   echo "FAIL no model rows: no registry (LUMEN_GSI) and no lumen_hal/model_features.tsv asset"; exit 1
 fi
 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17)}
-# the model's picture tables the model data reader loads at start (panel/PictureTables over the menu's FeatureId)
-MENU=$HERE/src/org/lumen/menu
-[ -d "$MENU" ] || MENU=${LUMEN_GSI:-$HERE/../../../..}/apps/core/lumen-menu/src/org/lumen/menu
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" \
   "$HERE/src/org/lumen/projector/hal/AidlFeatures.java" \
-  "$HERE/src/org/lumen/projector/panel/PictureTables.java" "$MENU/FeatureId.java" "$MENU/FeatureKind.java" \
   "$T/stubs/android/util/Log.java" "$T/stubs/android/os/RemoteException.java" \
   "$T/stubs/android/content/Context.java" "$T/stubs/android/content/res/AssetManager.java" \
   "$T/stubs/org/lumen/projector/hal/NotOnHbException.java" "$T/AidlFeaturesTest.java"

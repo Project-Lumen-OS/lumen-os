@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.picture;
+
+import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
+
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.MenuProfile;
+
+/**
+ * The picture modes of every projector of the gmpf families against its own menu. An option without a value could not be
+ * chosen, a value of another tree would be kept by the vendor in the user's stock settings.
+ */
+public final class ModelPictureModesTest {
+    private static final List<FeatureId> LISTS = List.of(FeatureId.PICTURE_MODE, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_COLOR_TEMP);
+
+    private static PictureModes of(String model) { return ModelTables.modes(ModelTables.gmpfModels().get(model)); }
+
+    @Test
+    void everyModelHasATableWithExactlyTheOptionsOfItsMenu() {
+        Map<String, String> models = ModelTables.gmpfModels();
+        assertThat(models.keySet()).containsAtLeast("g0058", "g0063", "g0070", "g0082", "g0130", "g0147");
+        for (Map.Entry<String, String> m : models.entrySet()) {
+            assertWithMessage(m.getKey() + " ships " + PictureModes.ASSET).that(m.getValue()).isNotNull();
+            MenuProfile menu = ModelTables.menu(m.getKey());
+            PictureModes modes = ModelTables.modes(m.getValue());
+            for (FeatureId f : LISTS) {
+                assertWithMessage(m.getKey() + " " + f + " in " + m.getValue()).that(modes.tokens(f))
+                        .containsExactlyElementsIn(menu.has(f) ? menu.options(f) : List.of()).inOrder();
+            }
+            assertWithMessage(m.getKey() + ": the game picture is the vendor's own").that(modes.mode(4)).isNull();
+        }
+    }
+
+    @Test
+    void theModelWithoutAnImageAgreesWithItsMenuToo() {
+        PictureModes modes = ModelTables.modes("devices/g0092/hal/picture_modes.tsv");
+        for (FeatureId f : LISTS) assertThat(modes.tokens(f)).containsExactlyElementsIn(ModelTables.menu("g0092").options(f)).inOrder();
+        assertWithMessage("1 is Movie on this tree").that(modes.mode(1)).isNull();
+    }
+
+    @Test
+    void oneValueHasTheNameThatTheTreeOfTheModelGivesIt() {
+        assertThat(of("g0082").mode(1)).isEqualTo("standard");
+        assertThat(of("g0130").mode(1)).isEqualTo("standard");
+        assertThat(of("g0147").mode(1)).isEqualTo("movie");
+        assertThat(of("g0058").mode(1)).isEqualTo("movie");
+        for (String rs20 : List.of("g0063", "g0086", "g0070")) assertWithMessage(rs20 + " has no Standard").that(of(rs20).mode(1)).isNull();
+    }
+
+    @Test
+    void dynamicsAndBalanceOfTheZ6XProAreSentWithTheirOwnValues() {
+        assertThat(of("g0147").wire(FeatureId.PICTURE_MODE, "bright")).isEqualTo(28);
+        assertThat(of("g0147").mode(28)).isEqualTo("bright");
+        assertThat(of("g0147").wire(FeatureId.PICTURE_COLOR_TEMP, "balanced")).isEqualTo(17);
+        assertThat(of("g0147").wire(FeatureId.PICTURE_COLOR_TEMP, "movie")).isEqualTo(16);
+    }
+}

@@ -6,6 +6,8 @@ import android.os.RemoteException;
 import org.lumen.hal.gmpf.GmpfGate;
 import org.lumen.hal.gmpf.GmpfOp;
 import org.lumen.hal.gmpf.GmpfRules;
+import org.lumen.menu.FeatureId;
+import org.lumen.projector.picture.PictureModes;
 
 /**
  * The HB rules of the shared gmpf calls: every gate is a row of the feature table (AidlFeatures, off wins), a call the
@@ -25,6 +27,10 @@ final class HbRules implements GmpfRules {
     @Override public RemoteException absent(GmpfOp op) { return new NotOnHbException(op.method()); }
 
     @Override public int[] edidVersions() { return EDID; }
+
+    @Override public int[] pictureModes() { return PictureModes.model().wires(FeatureId.PICTURE_MODE); }
+
+    @Override public int[] lumensModes() { return PictureModes.model().wires(FeatureId.PICTURE_COLOR_TEMP); }
 
     @Override public boolean stepNeedsLimitRead() { return true; }
 

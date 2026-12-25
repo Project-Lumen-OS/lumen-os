@@ -78,7 +78,6 @@ hal-gmpf-lamp	test	-	vendors/xgimi/hal/gmpf/test/lamp/run.sh
 hal-gmpf-lamp-mutate	mutants	-	vendors/xgimi/hal/gmpf/test/lamp/mutate.py
 hal-named-codes	test	file:research/play6/z9x_gmpf_codes.txt	vendors/xgimi/tools/hal/check_codes.py
 hal-play6-hidl-afrules	test	-	vendors/xgimi/hal/play6-hidl/test/afrules/run.sh
-hal-play6-hidl-menu	test	-	vendors/xgimi/hal/play6-hidl/test/menu/run.sh
 home-data	test	sdk,headers	apps/home/test/data/run.sh
 home-home2	test	-	apps/home/test/home2/run.sh
 home-install	test	headers	apps/home/test/install/run.sh
@@ -197,8 +196,6 @@ projector-core-earc	test	-	apps/LumenProjector/core/test/earc/run.sh
 projector-core-install	test	headers	apps/LumenProjector/core/test/install/run.sh
 projector-core-kstgame	test	-	apps/LumenProjector/core/test/kstgame/run.sh
 projector-core-lamp3d	test	-	apps/LumenProjector/core/test/lamp3d/run.sh
-projector-core-menu	test	-	apps/LumenProjector/core/test/menu/run.sh
-projector-core-picture	test	-	apps/LumenProjector/core/test/picture/run.sh
 projector-core-power	test	-	apps/LumenProjector/core/test/power/run.sh
 projector-core-rules	test	-	apps/LumenProjector/core/test/rules/run.sh
 projector-core-slider	test	-	apps/LumenProjector/core/test/slider/run.sh
