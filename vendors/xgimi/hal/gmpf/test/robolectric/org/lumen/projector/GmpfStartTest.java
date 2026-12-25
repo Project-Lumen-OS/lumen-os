@@ -28,14 +28,14 @@ public final class GmpfStartTest {
         for (ModuleStep s : Family.modules().steps(null)) order.add(s.name);
         for (String path : new String[] {"Z9xAudioFixer", "AudioPathReporter"}) before(path, "SoundOutput", "the output is chosen on the path");
         before("equalizer", "AiSoundEngine", "the AI sound is written over it");
-        for (String hears : new String[] {"EarcLink", "SignalPanel", "HdmiRelink", "HdmiAudio", "VideoFormat", "ProjectorMenu.installInputs"}) {
+        for (String hears : new String[] {"GmpfGame", "EarcLink", "SignalPanel", "HdmiRelink", "HdmiAudio", "VideoFormat", "ProjectorMenu.installInputs"}) {
             before("GmpfTvEvents", hears, "the vendor gets its callback at the first connection");
         }
         before("OverlayHost", "AkOverlay", "its windows");
         before("PowerPolicy", "HDMI-CEC", "the standby that CEC ends");
         for (String offered : new String[] {"FamilyColorSpace", "HdmiCoreCaps"}) before(offered, "LumenCore.start", "a module asks for it at once");
         if (order.contains("RuntimeStereoHal")) before("RuntimeStereoHal", "LumenCore.start", "a module asks for it at once");
-        if (order.contains("game type once")) before("game type once", "GameProfile", "the console profile runs it");
+        before("old game values", "GmpfGame", "it reads only what is left");
         assertWithMessage("no part twice").that(order).containsNoDuplicates();
     }
 }

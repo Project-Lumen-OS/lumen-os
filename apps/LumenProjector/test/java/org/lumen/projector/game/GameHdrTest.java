@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.game;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import org.junit.jupiter.api.Test;
@@ -15,7 +16,7 @@ import org.junit.jupiter.api.Test;
  */
 public final class GameHdrTest {
     /** The vendor: game state (0 on), the signal's HDR type, the tone mapping switch and HGiG; dtmo of the source. */
-    static class Model implements GameHdr.Vendor, GameHdr.Writer {
+    static class Model extends NoGameHal {
         int state = 1, hdr = 1, dtmo = 1;
         boolean dtm = true, hgig, hasHgig = true, stuck;
         int normalDtm = 1;              // the tone mapping the normal picture mode's key holds
@@ -32,16 +33,15 @@ public final class GameHdrTest {
             dtm = normalDtm == 1;
         }
 
-        @Override public int[] prop() { calls += "148 "; return new int[] {state, 1, 0}; }
+        @Override public int[] gameProp() { calls += "148 "; return new int[] {state, 1, 0}; }
         @Override public int hdrType() { calls += "78 "; return hdr; }
-        @Override public int mode() {
+        int mode() {
             calls += "192 ";
             if (hgig) return GameHdr.HGIG;
             calls += "175 ";
             return dtm ? GameHdr.MAPPING : GameHdr.OFF;
         }
-        @Override public boolean offers(int mode) { return mode != GameHdr.HGIG || hasHgig; }
-        @Override public boolean write(int mode) {
+        boolean write(int mode) {
             calls += "174(" + (mode == GameHdr.MAPPING ? 1 : 0) + ") ";
             if (!stuck) dtm = mode == GameHdr.MAPPING;
             if (hasHgig) {
@@ -61,11 +61,14 @@ public final class GameHdrTest {
     }
 
     private static String apply(Model m, Mem s) {
+        GameHdr.install(s);
         try {
-            GameHdr.Due d = GameHdr.due(m, s);
+            GameHdr.Due d = GameHdr.due(m, m.hasHgig, m::mode);
             return d.mode == GameHdr.NONE ? d.line : d.line(m.write(d.mode));
         } catch (Exception e) {
             throw new AssertionError(e);
+        } finally {
+            GameHdr.install(null);
         }
     }
 
@@ -88,7 +91,7 @@ public final class GameHdrTest {
         Mem s = new Mem();
         m.gameOn();
         assertWithMessage("HGiG picked in game, HDR10: kept")
-                .that(GameHdr.chose(s, GameState.running(m.prop()), m.hdr, GameHdr.HGIG) && s.v == GameHdr.HGIG).isTrue();
+                .that(GameHdr.chose(s, GameState.running(m.gameProp()), m.hdr, GameHdr.HGIG) && s.v == GameHdr.HGIG).isTrue();
         m.hgig = true;
         m.dtm = false;
         m.gameOff();
@@ -121,7 +124,7 @@ public final class GameHdrTest {
         Model m = new Model();
         m.gameOn();
         assertWithMessage("tone mapping off picked in game: kept")
-                .that(GameHdr.chose(s, GameState.running(m.prop()), m.hdr, GameHdr.OFF)).isTrue();
+                .that(GameHdr.chose(s, GameState.running(m.gameProp()), m.hdr, GameHdr.OFF)).isTrue();
         m.dtm = false;
         m.gameOff();
         m.gameOn();
@@ -139,7 +142,7 @@ public final class GameHdrTest {
         Model m = new Model();
         m.dtmo = 0;
         m.gameOn();
-        GameHdr.chose(s, GameState.running(m.prop()), m.hdr, GameHdr.MAPPING);
+        GameHdr.chose(s, GameState.running(m.gameProp()), m.hdr, GameHdr.MAPPING);
         m.gameOff();
         m.gameOn();
         assertWithMessage("dtmo 0: forced off at the start").that(!m.dtm).isTrue();
@@ -246,19 +249,44 @@ public final class GameHdrTest {
                 .that(!GameHdr.installed() && !GameHdr.picked() && !GameHdr.chose(true, 1, GameHdr.OFF)).isTrue();
         try {
             q.calls = "";
-            assertWithMessage("no store: nothing read")
-                    .that(GameHdr.apply(q, q).startsWith("kept") && q.calls.isEmpty()).isTrue();
+            GameHdr.mappingWritten(q);
+            assertWithMessage("no store: nothing read").that(apply(q, null).startsWith("kept") && q.calls.isEmpty()).isTrue();
             Mem app = new Mem();
             GameHdr.install(app);
             assertWithMessage("installed, nothing picked yet").that(GameHdr.installed() && !GameHdr.picked()).isTrue();
             assertWithMessage("installed: a pick in game is kept")
                     .that(GameHdr.chose(true, 1, GameHdr.OFF) && app.v == GameHdr.OFF && GameHdr.picked()).isTrue();
-            assertWithMessage("installed: the check uses it")
-                    .that(GameHdr.apply(q, q).startsWith("back") && !q.dtm).isTrue();
-            GameHdr.install(null);
+            assertWithMessage("installed: the check uses it").that(apply(q, app).startsWith("back") && !q.dtm).isTrue();
             assertWithMessage("dropped: no pick").that(!GameHdr.installed() && !GameHdr.picked()).isTrue();
         } catch (Exception e) {
             throw new AssertionError(e);
+        }
+    }
+
+    // the row of the tone mapping: in a game with HDR10 its value is the pick of the game mode
+    @Test
+    void theRowOfTheToneMapping() throws Exception {
+        Model m = new Model() {
+            @Override public int hdrMapping() { calls += "175 "; return dtm ? 1 : 0; }
+        };
+        Mem s = new Mem();
+        GameHdr.install(s);
+        try {
+            m.dtm = false;
+            GameHdr.mappingWritten(m);
+            assertWithMessage("no game: nothing more is read").that(m.calls.equals("148 ") && s.v == GameHdr.NONE).isTrue();
+            m.state = 0;
+            m.hdr = 0;
+            GameHdr.mappingWritten(m);
+            assertWithMessage("SDR").that(s.v).isEqualTo(GameHdr.NONE);
+            m.hdr = 1;
+            GameHdr.mappingWritten(m);
+            assertThat(s.v).isEqualTo(GameHdr.OFF);
+            m.dtm = true;
+            GameHdr.mappingWritten(m);
+            assertThat(s.v).isEqualTo(GameHdr.MAPPING);
+        } finally {
+            GameHdr.install(null);
         }
     }
 }

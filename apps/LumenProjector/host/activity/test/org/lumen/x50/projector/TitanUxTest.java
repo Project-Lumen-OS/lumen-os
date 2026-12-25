@@ -1511,7 +1511,7 @@ public final class TitanUxTest {
                 && o.note != null && o.note.toast && X50MenuTokens.R_ORIGINAL_VIDEO.equals(o.note.res)
                 && has(pic.log, "fail(setOutputTiming)"));
         pic.timingFails = false;
-        ok(at + "the game mode driver's rows have the option (X50GameAuto)", X50GameFrame.rows(m).contains(FeatureId.GAME_NATIVE_FPS));
+        ok(at + "the game mode's rows have the option (X50Game)", X50GameFrame.rows(m).contains(FeatureId.GAME_NATIVE_FPS));
         // the stock mutex refuses before any write: Ultra 120 Hz on, 3D
         pic.fd = 0;
         pic.timing = PictureSequences.TIMING_120;
@@ -1765,7 +1765,7 @@ public final class TitanUxTest {
      * originalFrame; the TITAN v1.2.99 adds the stock timing step, RealCinema.timingStep), off by default = stock: game
      * mode loads the game picture's own value (off) and Lumen
      * reads nothing. On: the user's original frame seen outside game mode (the game mode row's write looks first) goes
-     * into the game picture with 160(0, 1) once game mode runs (X50GameAuto's re-send moment); game mode ending needs no
+     * into the game picture with 160(0, 1) once game mode runs (core GameKeep); game mode ending needs no
      * write; the game picture's own value comes back with 160(0, 0) and 31(0, 0) when the user's value is another level
      * or the option goes off. Ultra 120 Hz on (the stock refusal) and another HDR type or input leave it alone.
      */
@@ -1822,7 +1822,7 @@ public final class TitanUxTest {
         pic.log.clear();
         ok(at + "game mode on: the row's write notes the user's original frame first", r.set(FeatureId.GAME_MODE, "on").kind
                 == ResultKind.DONE && e.keeps(here) && pic.fd == 0 && !has(pic.log, "toggleFDBoost"));
-        // X50GameAuto's re-send moment after the start: the original frame into the game picture
+        // core GameKeep after the start: the original frame into the game picture
         pic.log.clear();
         r.clear();
         String l = X50GameFrame.look(r.hdmi, pro, pic, impl);
@@ -2114,7 +2114,7 @@ public final class TitanUxTest {
     /**
      * The game mode's HDR pick (core GameHdr) on the picture settings' tone mapping row: a write in game mode with HDR10
      * is the pick (148 read after it), outside game mode it is not; with a pick the game mode switch runs alone (the
-     * pick comes back at the re-send after the vendor's game mode event, X50GameAuto), without one the TITAN keep stays.
+     * pick comes back at the re-send after the vendor's game mode event, core GameKeep), without one the TITAN keep stays.
      */
     static void gamePick(String m, Mt9681FeaturesTest.Rig r, ProPictureTest.FakePro pro) {
         Pick store = new Pick();

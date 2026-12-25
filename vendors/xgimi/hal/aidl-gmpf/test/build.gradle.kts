@@ -8,6 +8,7 @@
 //                    GmpfStartTest (there too): what has to start before what
 //                    AidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
 //                    ScreensaverRowsTest and ConsoleRowsTest (there too): the rows that these two modules have in the menu
+//                    GamePrefsTest (there too): the settings for consoles as an older version left them
 //                    AidlGameTest (gmpf/test/robolectric GameDoorsTrace): a speed of the game mode from the projector menu and the game menu
 //                    AidlPictureTest: the names and the values of the picture modes and colour temperatures
 //                    AidlSensorsTest: the sensors

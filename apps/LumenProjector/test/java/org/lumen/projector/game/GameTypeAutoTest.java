@@ -17,18 +17,19 @@ import org.junit.jupiter.api.Test;
  */
 public final class GameTypeAutoTest {
     /** The vendor: per input type (0 Manual, 1 Auto) and state, the input on screen, the stock row's Auto refusal. */
-    static final class Model implements GameTypeAuto.Vendor {
+    static final class Model extends NoGameHal {
         final int[] type = {1, 0, 0};        // index = input (0 media, 1 HDMI 1, 2 HDMI 2): an old build left HDMI Manual
         int src = 1;
         boolean dv, threeD, stuck, unreadable, throwsWrite;
         String calls = "";
 
-        @Override public int type() {
+        @Override public GameState gameNow() {
             calls += "55 ";
-            return unreadable ? GameTypeAuto.UNKNOWN : type[src];
+            return unreadable ? null : GameState.of(new int[] {1, type[src], 0});
         }
-        @Override public boolean refused() { calls += "620 192 "; return dv || threeD; }
-        @Override public boolean auto() {
+        @Override public boolean refusesAuto() { calls += "620 192 "; return dv || threeD; }
+        @Override public boolean gameTypeSet(boolean auto) {
+            assertWithMessage("never to Manual").that(auto).isTrue();
             calls += "56(1) ";
             if (throwsWrite) throw new IllegalStateException("binder died");
             if (stuck) return false;
@@ -57,11 +58,7 @@ public final class GameTypeAutoTest {
     }
 
     private static String once(Model m, Mem s, int port) {
-        try {
-            return GameTypeAuto.once(m, s, port);
-        } catch (Exception e) {
-            throw new AssertionError(e);
-        }
+        return GameTypeAuto.once(m, s, port);
     }
 
     // first start of the new build: HDMI 1 on screen reads Manual (an old console session left it): Auto, once
@@ -91,12 +88,12 @@ public final class GameTypeAutoTest {
         m.calls = "";
         String r = once(m, s, 1);
         assertWithMessage("second run in the same process: no HAL call: " + r + " " + m.calls)
-                .that(r.startsWith("kept") && m.calls.isEmpty()).isTrue();
+                .that(r == null && m.calls.isEmpty()).isTrue();
         Mem next = new Mem(disk);
         m.calls = "";
         r = once(m, next, 1);
         assertWithMessage("next process: no HAL call: " + r + " " + m.calls)
-                .that(r.startsWith("kept") && m.calls.isEmpty()).isTrue();
+                .that(r == null && m.calls.isEmpty()).isTrue();
     }
 
     // a later user choice survives: Off (Manual) on HDMI 1 after the move, then a reboot
@@ -111,7 +108,7 @@ public final class GameTypeAutoTest {
         m.calls = "";
         String r = once(m, boot, 1);
         assertWithMessage("the user's later Manual stays after a reboot: " + r)
-                .that(r.startsWith("kept") && m.type[1] == GameTypeAuto.MANUAL
+                .that(r == null && m.type[1] == GameTypeAuto.MANUAL
                 && m.calls.isEmpty()).isTrue();
     }
 
@@ -125,7 +122,7 @@ public final class GameTypeAutoTest {
         m2.calls = "";
         String r = once(m2, new Mem(disk2), 1);
         assertWithMessage("the flag alone keeps a later Manual: " + r)
-                .that(r.startsWith("kept") && m2.type[1] == GameTypeAuto.MANUAL
+                .that(r == null && m2.type[1] == GameTypeAuto.MANUAL
                 && m2.calls.isEmpty()).isTrue();
     }
 
@@ -140,7 +137,7 @@ public final class GameTypeAutoTest {
         m.calls = "";
         String r = once(m, new Mem(disk), 2);
         assertWithMessage("a choice made before the input's move stays: " + r)
-                .that(r.startsWith("kept") && m.type[2] == GameTypeAuto.MANUAL
+                .that(r == null && m.type[2] == GameTypeAuto.MANUAL
                 && m.calls.isEmpty()).isTrue();
     }
 
@@ -193,10 +190,10 @@ public final class GameTypeAutoTest {
         assertWithMessage("a refused write is tried " + GameTypeAuto.TRIES + " times at most: " + writes)
                 .that(writes == GameTypeAuto.TRIES).isTrue();
         assertWithMessage("then it is left: " + r)
-                .that(r.startsWith("kept") && !GameTypeAuto.pending(new Mem(d5), 1)).isTrue();
+                .that(r == null && !GameTypeAuto.pending(new Mem(d5), 1)).isTrue();
     }
 
-    // a dead binder on the write counts as a try; an unreadable first read sends nothing (thrown to the caller)
+    // a dead binder on the write counts as a try
     @Test
     void aDeadBinderOnTheWriteCounts() {
         Model m6 = new Model();
@@ -206,6 +203,14 @@ public final class GameTypeAutoTest {
         assertWithMessage("a write that throws counts as a try: " + r)
                 .that(r.startsWith("could not") && new Mem(d6).tries(1) == 1
                 && GameTypeAuto.pending(new Mem(d6), 1)).isTrue();
+    }
+
+    // a first read that fails sends nothing and counts nothing
+    @Test
+    void aFirstReadThatFails() {
+        Map<String, Object> d = new HashMap<>();
+        String r = GameTypeAuto.once(new NoGameHal() { }, new Mem(d), 1);
+        assertWithMessage(r).that(r.startsWith("not read") && d.isEmpty() && GameTypeAuto.pending(new Mem(d), 1)).isTrue();
     }
 
     // an unreadable type (a reply that does not fit): the move is forced, its write's answer decides

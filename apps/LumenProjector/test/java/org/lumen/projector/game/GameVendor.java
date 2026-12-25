@@ -23,7 +23,16 @@ final class GameVendor implements GameHal {
     /** A new speed is read after this time only: the vendor applies the picture again first. */
     long speedTakes;
     boolean runs = true, auto;
+    /** The speed that getGameModeProp tells, when it is another one than getGameModeOption's. */
+    int otherSpeed = -1;
+    /** The keystone is the full frame, 3D is on, the picture of the input is up. */
+    boolean fullFrame = true, stereo, ready = true;
+    /** 1/100 Hz of the input. */
+    int rate = 6_000;
+    /** A start of the game mode turns Ultra 120 Hz off; the game mode does not go off. */
+    boolean gameEndsUltra, stays;
     int[] signal = {3840, 2160, 11988}, area = {0, 257, 3840, 1646};
+    private final Map<Integer, int[]> inputs = new HashMap<>();
     private final Lane lane;
     private int coming = -1;
     private long since;
@@ -36,17 +45,30 @@ final class GameVendor implements GameHal {
         has.put("lines", 2160);
     }
 
-    /** The HAL thread with a clock that jumps from job to job. */
-    static final class Lane implements GameLane {
+    /** The vendor keeps the game mode for each input: {@code port} is on the window now, 0 for the apps. */
+    void shows(int port) {
+        inputs.put(has.get("source"), new int[] {bit(runs), bit(auto), has.getOrDefault("speed", 0)});
+        int[] i = inputs.getOrDefault(port, new int[] {0, 1, 0});
+        has.put("source", port);
+        runs = i[0] == 1;
+        auto = i[1] == 1;
+        has.put("speed", i[2]);
+    }
+
+    /** The HAL thread and the thread of the session, with a clock that jumps from job to job. */
+    static final class Lane implements GameLane, GameTimer {
         private static final class Waiting {
             final long at;
             final Job job;
             final Runnable lost;
+            /** Of the other thread, which does not need the HAL. */
+            final Runnable own;
 
-            Waiting(long at, Job job, Runnable lost) {
+            Waiting(long at, Job job, Runnable lost, Runnable own) {
                 this.at = at;
                 this.job = job;
                 this.lost = lost;
+                this.own = own;
             }
         }
 
@@ -55,7 +77,14 @@ final class GameVendor implements GameHal {
         long now;
         boolean away;
 
-        @Override public void post(String what, long ms, Job job, Runnable lost) { queue.add(new Waiting(now + ms, job, lost)); }
+        @Override public void post(String what, long ms, Job job, Runnable lost) { queue.add(new Waiting(now + ms, job, lost, null)); }
+
+        @Override public void later(Runnable r, long ms) {
+            drop(r);
+            queue.add(new Waiting(now + ms, null, null, r));
+        }
+
+        @Override public void drop(Runnable r) { queue.removeIf(w -> w.own == r); }
 
         @Override public long now() { return now; }
 
@@ -70,6 +99,7 @@ final class GameVendor implements GameHal {
                 if (next == null) break;
                 queue.remove(next);
                 now = Math.max(now, next.at);
+                if (next.own != null) { next.own.run(); continue; }
                 if (away) { next.lost.run(); continue; }
                 try {
                     next.job.run(vendor);
@@ -131,12 +161,13 @@ final class GameVendor implements GameHal {
     @Override public int[] gameProp() {
         calls.add("game?");
         if (silent.contains("game")) throw new IllegalStateException("the game mode does not answer");
-        return new int[] {runs ? 0 : 1, bit(auto), has.getOrDefault("speed", 0)};
+        return new int[] {runs ? 0 : 1, bit(auto), otherSpeed >= 0 ? otherSpeed : has.getOrDefault("speed", 0)};
     }
 
     @Override public boolean gameStateSet(boolean on) {
         calls.add("game=" + (on ? "on" : "off"));
-        runs = on;
+        if (on || !stays) runs = on;
+        if (on && gameEndsUltra) has.put("ultra", 0);
         return yes;
     }
 
@@ -151,6 +182,12 @@ final class GameVendor implements GameHal {
         if (silent.contains("keystone")) throw GameHal.none("setIChipReset");
     }
 
+    @Override public Boolean fullFrame() { return fullFrame; }
+    @Override public GameLink link() { calls.add("link?"); return new GameLink(ready, ready ? rate : 0, "test"); }
+    @Override public boolean stereo() { return stereo; }
+    @Override public Boolean ultra120() { return get("ultra") == 1; }
+    @Override public boolean ultra120On() { return set("ultra", 1); }
+    @Override public boolean allm() { return get("switch") == 1; }
     @Override public boolean allmStatus(int port) { return get("allm") == 1; }
     @Override public int[] signal() { calls.add("signal?"); return signal; }
     @Override public int hdrType() { return get("hdr"); }

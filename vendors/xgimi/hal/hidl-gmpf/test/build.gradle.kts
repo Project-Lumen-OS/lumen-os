@@ -3,6 +3,7 @@
 //   robolectricTest  HidlSessionTest: the HAL session of the app over a made-up IGmpf, every call and its time
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
 //                    ScreensaverRowsTest and ConsoleRowsTest (there too): the rows that these two modules have in the menu
+//                    GamePrefsTest (there too): the settings for consoles as an older version left them
 //                    GmpfStartTest (there too): what has to start before what
 //                    StandbyTraceTest: the standby, every call to the light and to Android with its time;
 //                    StandbyStateTest: what others hear of it; BootDarkTest: which boot is powered off again

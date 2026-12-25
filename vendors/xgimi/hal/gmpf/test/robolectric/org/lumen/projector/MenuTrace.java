@@ -34,6 +34,7 @@ import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.audio.PeqEngine;
 import org.lumen.projector.game.GamePicture;
+import org.lumen.projector.game.GmpfGame;
 import org.lumen.projector.hal.GmpfBase;
 import org.lumen.projector.picture.ContrastHold;
 import org.robolectric.shadows.ShadowLooper;
@@ -168,7 +169,7 @@ public abstract class MenuTrace extends GmpfSession {
         ReflectionHelpers.setStaticField(AiScenePolicy.class, "sDriver", null);
         AiScenePolicy.install(app);
         Family.useStockRules();
-        Family.installGameKeeps(app);
+        GmpfGame.keeps(app);
         TestWindow.open();
         quiet();
         Family.installEqualizer(app);

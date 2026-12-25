@@ -1738,6 +1738,7 @@ public final class Mt9681FeaturesTest {
         org.lumen.projector.game.GamePicture.install(store);
         try {
             pro.hdrType = 1;                                   // HDR10
+            r.hdmi.hdr = 1;
             r.hal.picMode = 9;                                 // the mode the old option had picked
             pic.memc = 0;                                      // Lumen's off under that pick
             pro.noise = 0;
@@ -1753,8 +1754,8 @@ public final class Mt9681FeaturesTest {
                     x.kind == ResultKind.REFUSED && !r.hal.log.contains("setPictureMode"));
             MenuState s = r.read();
             ok("game mode on: the picture mode row closed", r.f.locked(FeatureId.PICTURE_MODE, s) != null);
-            GamePicture.Vendor v = X50GamePicture.vendor(r.hal, r.hdmi, pic, pro, Mt9681Features.featuresOf("G0155"));
-            java.util.concurrent.Callable<String> keep = () -> X50GamePicture.keep(v);
+            java.util.List<GamePicture.Latency> latency = X50GamePicture.latency(pic, pro, Mt9681Features.featuresOf("G0155"));
+            java.util.concurrent.Callable<String> keep = () -> GamePicture.restore(r.hdmi, r.hal::pictureMode, latency);
             String k = keep.call();
             ok("game mode on: the held levels wait (" + k + ")", k.startsWith("kept: game mode on") && pic.memc == 0
                     && pro.noise == 0 && store.get("pick_1") == GamePicture.NONE
@@ -1774,6 +1775,7 @@ public final class Mt9681FeaturesTest {
         } finally {
             org.lumen.projector.game.GamePicture.install(null);
             pro.hdrType = hdr;
+            r.hdmi.hdr = null;
             r.hal.picMode = mode;
             pic.memc = memc;
             pro.noise = noise;

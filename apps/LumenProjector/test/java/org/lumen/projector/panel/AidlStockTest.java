@@ -125,13 +125,12 @@ public final class AidlStockTest {
         FeatureId[] rows = {FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT, FeatureId.GAME_MODE, FeatureId.GAME_SPEED,
                 FeatureId.GAME_ALLM};
         Snapshot apps = in(Snapshot.MEDIA);
-        apps.storedGameMode = 1;
         MenuState off = state(without(), apps), on = state(without(), in(Snapshot.HDMI1));
         for (FeatureId f : rows) {
             assertWithMessage(f + " off HDMI").that(off.hidden(f)).isTrue();
             assertWithMessage(f + " on HDMI").that(on.hidden(f)).isFalse();
         }
-        assertWithMessage("the last choice is no answer of the vendor").that(off.get(FeatureId.GAME_MODE)).isNull();
+        assertWithMessage("the vendor tells it for an input alone").that(off.get(FeatureId.GAME_MODE)).isNull();
         assertThat(off.note(MenuSpec.GAME)).isEqualTo("panel_game_hdmi_only");
         assertThat(without().gamePage(apps).res).isEqualTo("panel_game_hdmi_only");
         assertThat(on.note(MenuSpec.GAME)).isNull();

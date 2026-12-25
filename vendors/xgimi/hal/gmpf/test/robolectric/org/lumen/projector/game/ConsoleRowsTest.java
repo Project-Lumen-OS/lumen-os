@@ -2,15 +2,18 @@
 package org.lumen.projector.game;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.app.Application;
-import android.content.Intent;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
@@ -18,16 +21,16 @@ import org.lumen.menu.ResultKind;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
-/**
- * The console rows: a mark belongs to the HDMI input on screen, and without one there is nothing to mark.
- * The module stays installed for the life of a process, so the test has classes of its own (instrumentedPackages).
- */
+/** The console rows: a mark belongs to the HDMI input on screen, and without one there is nothing to mark. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, instrumentedPackages = "org.lumen.alone")
+@Config(sdk = 34)
 public final class ConsoleRowsTest {
     private final Application app = RuntimeEnvironment.getApplication();
-    private final ConsoleRows rows = new ConsoleRows(app);
+    private final GamePrefs prefs = new GamePrefs(app);
+    private int changes;
+    private final ConsoleRows rows = new ConsoleRows(prefs, () -> changes++);
     private final List<ResultKind> done = new ArrayList<>();
 
     private MenuState read() {
@@ -38,9 +41,12 @@ public final class ConsoleRowsTest {
 
     private void set(FeatureId f, String value) { rows.set(f, value, (Result r) -> done.add(r.kind)); }
 
-    private void shown(int port, boolean active) {
-        GameProfile.onHdmiEvent(app, new Intent().putExtra("port", port).putExtra("active", active).putExtra("reason", "test"));
-    }
+    /** The HDMI app shows {@code port}. */
+    private static void shown(int port) { ReflectionHelpers.setField(InputWindow.get(), "session", port); }
+
+    @Before
+    @After
+    public void noInput() { shown(InputWindow.NONE); }
 
     @Test
     public void theMarkIsKeptForEachInput() {
@@ -50,19 +56,18 @@ public final class ConsoleRowsTest {
         set(FeatureId.GAME_INPUT_CONSOLE, "on");
         assertThat(done).containsExactly(ResultKind.FAILED);
 
-        GameProfile.install(app);
-        shown(2, true);
+        shown(2);
         assertThat(read().on(FeatureId.GAME_INPUT_CONSOLE)).isFalse();
         set(FeatureId.GAME_INPUT_CONSOLE, "on");
         assertThat(read().on(FeatureId.GAME_INPUT_CONSOLE)).isTrue();
-        shown(2, false);
-        shown(1, true);
+        assertWithMessage("the game mode hears of it at once").that(changes).isEqualTo(1);
+        shown(1);
         assertThat(read().on(FeatureId.GAME_INPUT_CONSOLE)).isFalse();
-        assertThat(GameProfile.isConsolePort(app, 2)).isTrue();
-        shown(1, false);
+        assertThat(prefs.marked(2)).isTrue();
 
         set(FeatureId.GAME_AUTO_CONSOLE, "off");
         set(FeatureId.GAME_HFR_CONSOLES, "on");
+        assertWithMessage("120 Hz waits for the next input").that(changes).isEqualTo(2);
         assertThat(read().on(FeatureId.GAME_AUTO_CONSOLE)).isFalse();
         assertThat(read().on(FeatureId.GAME_HFR_CONSOLES)).isTrue();
     }

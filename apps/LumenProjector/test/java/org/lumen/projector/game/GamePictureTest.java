@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.game;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.ArrayList;
@@ -21,7 +22,7 @@ public final class GamePictureTest {
     static final int CINEMA = 2, FMM = 25, SDR = 0, HDR10 = 1;
 
     /** The vendor: game state, mode on screen, per key levels of MEMC and noise reduction. */
-    static final class Model implements GamePicture.Vendor {
+    static final class Model extends NoGameHal {
         int state = 1, hdr = HDR10, mode = CINEMA;
         boolean stuckLevel;
         final Map<String, Integer> stored = new HashMap<>();
@@ -40,29 +41,23 @@ public final class GamePictureTest {
 
         int level(String n) { return stored.get(mode + "/" + hdr + "/" + n); }
 
-        final class Level implements GamePicture.Latency {
-            final String name;
+        private int read(String name) { calls += name + "? "; return level(name); }
 
-            Level(String name) { this.name = name; }
-
-            @Override public String name() { return name; }
-            @Override public int read() { calls += name + "? "; return level(name); }
-            @Override public int off() { return 0; }
-            @Override public boolean write(int v) {
+        private GamePicture.Latency latency(String name) {
+            return new GamePicture.Latency(name, 0, 5, () -> read(name), v -> {
                 calls += name + "(" + v + ") ";
                 if (!stuckLevel) store(mode, hdr, name, v);
-                return read() == v;
-            }
+                return read(name) == v;
+            });
         }
 
         final List<GamePicture.Latency> latency = new ArrayList<>();
 
-        { latency.add(new Level("memc")); latency.add(new Level("nr")); }
+        { latency.add(latency("memc")); latency.add(latency("nr")); }
 
-        @Override public int[] prop() { calls += "148 "; return new int[] {state, 1, 0}; }
+        @Override public int[] gameProp() { calls += "148 "; return new int[] {state, 1, 0}; }
         @Override public int hdrType() { calls += "78 "; return hdr; }
-        @Override public int mode() { calls += "34 "; return mode; }
-        @Override public List<GamePicture.Latency> latency() { return latency; }
+        int mode() { calls += "34 "; return mode; }
     }
 
     /** The app's preferences in memory. */
@@ -76,11 +71,14 @@ public final class GamePictureTest {
 
     private static String restore(Model m, Mem s) {
         try {
-            return GamePicture.restore(m, s);
+            return GamePicture.restore(m, m::mode, m.latency, s);
         } catch (Exception e) {
             throw new AssertionError(e);
         }
     }
+
+    /** With the app's store. */
+    private static String restore(Model m) throws Exception { return GamePicture.restore(m, m::mode, m.latency); }
 
     /** A store as a unit with the old option on left it: a pick for HDR10 and Cinema's levels held. */
     private static Mem old() {
@@ -164,6 +162,19 @@ public final class GamePictureTest {
                 && r.equals("nothing held for mode " + FMM) && s.get(GamePicture.heldKey(CINEMA, HDR10, "memc")) == 2).isTrue();
     }
 
+    /** A model without the setting answers something that is no level: nothing is written there. */
+    @Test
+    void aSettingThatThisModelDoesNotHave() {
+        for (int answer : new int[] {-1, 5}) {
+            Model m = new Model();
+            m.store(CINEMA, HDR10, "memc", answer);
+            Mem s = old();
+            restore(m, s);
+            assertWithMessage(m.calls).that(m.calls).doesNotContain("memc(");
+            assertThat(m.level("nr")).isEqualTo(1);
+        }
+    }
+
     /** It is told and its hold goes anyway: no loop on every event. */
     @Test
     void aWriteTheVendorRefuses() {
@@ -181,7 +192,7 @@ public final class GamePictureTest {
         assertWithMessage("no store: not busy, nothing restored").that(!GamePicture.busy()).isTrue();
         try {
             assertWithMessage("no store: no call")
-                    .that(GamePicture.restore(new Model()).equals("kept: no store")).isTrue();
+                    .that(restore(new Model()).equals("kept: no store")).isTrue();
             Mem app = new Mem();
             GamePicture.install(app);
             assertWithMessage("an empty store is not busy").that(!GamePicture.busy()).isTrue();
@@ -189,7 +200,7 @@ public final class GamePictureTest {
             assertWithMessage("a hold makes it busy").that(GamePicture.busy()).isTrue();
             Model g = new Model();
             assertWithMessage("the app's store restores")
-                    .that(GamePicture.restore(g).contains("memc back to 2") && !GamePicture.busy()).isTrue();
+                    .that(restore(g).contains("memc back to 2") && !GamePicture.busy()).isTrue();
         } finally {
             GamePicture.install(null);
         }
@@ -203,9 +214,9 @@ public final class GamePictureTest {
     @Test
     void theUsersOwnValuesLead() {
         int[] reads = {0};
-        GamePicture.HdrRead sdr = () -> { reads[0]++; return SDR; };
-        GamePicture.HdrRead hdr10 = () -> { reads[0]++; return HDR10; };
-        GamePicture.HdrRead broken = () -> { throw new IllegalStateException("78 refused"); };
+        GamePicture.Get sdr = () -> { reads[0]++; return SDR; };
+        GamePicture.Get hdr10 = () -> { reads[0]++; return HDR10; };
+        GamePicture.Get broken = () -> { throw new IllegalStateException("78 refused"); };
 
         Mem s = new Mem();
         assertWithMessage("nothing kept: the style may go out, the HDR type not read")
@@ -237,9 +248,9 @@ public final class GamePictureTest {
 
     @Test
     void theAppsStoreOfTheOwnValues() {
-        GamePicture.HdrRead sdr = () -> SDR;
-        GamePicture.HdrRead hdr10 = () -> HDR10;
-        GamePicture.HdrRead broken = () -> { throw new IllegalStateException("78 refused"); };
+        GamePicture.Get sdr = () -> SDR;
+        GamePicture.Get hdr10 = () -> HDR10;
+        GamePicture.Get broken = () -> { throw new IllegalStateException("78 refused"); };
         // nothing kept and the style leads before it is there
         GamePicture.installOwn(null);
         GamePicture.sendStyleWith(null);

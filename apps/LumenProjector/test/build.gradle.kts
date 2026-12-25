@@ -13,7 +13,9 @@
 //                    of them against its finished menu; PartsTest: the optional parts that the recipe of a family takes are the
 //                    ones that its class Parts names
 //                    game (core/game): the rules of the game mode against vendors that record their calls; GameWritesTest: what each
-//                    family is sent for a speed and for the items of the game menu, and that the light never waits for it
+//                    family is sent for a speed and for the items of the game menu, and that the light never waits for it;
+//                    GameHoldTest: evenings with a console, a player, two inputs and a process that dies; GameSessionTest: when the
+//                    game mode of each kind of projector starts and ends by itself; GameKeepTest: what it gets back after a start
 //                    picture: the picture modes of every model against its finished menu; panel: the menu rules of the three
 //                    gmpf families (HidlStock and AidlStock on GmpfRules, GmpfTables, Play6MenuGates); audio: the rules of the sound settings
 //   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn
