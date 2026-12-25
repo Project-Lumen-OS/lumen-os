@@ -53,12 +53,12 @@ and its `devices/<code>/ota.conf` adds its wire id to the compressed-snapshot li
 
 ## Tests
 
-`apps/updater/test/<kind>/run.sh` assembles one model's updater and runs the host tests of its target:
-`neutral` (the HB and X50 family target: channels, beta, install checks, the boot gate, the compressed-snapshot list
-against `ota.conf`, the recipe copies), `fixed` (the Z9X: the fixed channel tag with its beta file, the guide links)
-and `recovery` (the Play 6: its own channel, no beta). The shared code has its own suite
-(`apps/core/lumen-updater/test/run.sh`, with the facts of every recipe's target, `TargetFactsTest`). Suites:
-the rows with `apps/updater` in `tools/suites.tsv`.
+`./gradlew :updater:check` assembles the updater of three models and runs `UpdaterTargetsTest` on each of them, one class with a row
+of facts for each target: the Z9X (a fixed release tag with its beta file), the neutral target with an image of the HB, and the Play 6
+(its own tag, no beta, the recovery). It asks which manifest is read, what is offered and what never is, the rules of a manifest, the
+links of the guide, and what the system knows the app by. The neutral target has three classes of its own: the X50 family and the
+recipe copies, the install checks, and the boot gate. The shared code has its own suite (`apps/core/lumen-updater/test/run.sh`, with
+the facts of every recipe's target, `TargetFactsTest`).
 
 ## History
 

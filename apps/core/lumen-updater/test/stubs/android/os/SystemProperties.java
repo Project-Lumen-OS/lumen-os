@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Host test stand-in for the hidden android.os.SystemProperties (test/run.sh): values from a map. set() logs
+ * Host test stand-in for the hidden android.os.SystemProperties (test/run.sh, apps/updater/test): values from a map. set() logs
  * "key=value" to SETS and throws for a key in DENY, as the real one does when SELinux refuses the write.
  */
 public final class SystemProperties {
@@ -23,6 +23,8 @@ public final class SystemProperties {
         String v = VALUES.get(key);
         return v == null ? def : v;
     }
+
+    public static String get(String key) { return get(key, ""); }
 
     public static void set(String key, String val) {
         if (DENY.contains(key)) throw new RuntimeException("failed to set system property (check logcat for reason)");

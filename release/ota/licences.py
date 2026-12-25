@@ -135,7 +135,7 @@ RULES = [(re.compile(rx), key) for rx, key in [
     # Lumen's own classes added to TvSettings by a fix ('+' rows of tools/base_patch/patches.tsv), next to the AOSP ones
     (r"^tools/base_patch/tvsettings_access/HighPower(?:Activity|App)\.java$", "own"),
     (r"^tools/base_patch/(?:tvsettings_[^/]+/|test/lineage21[^/]*/|test/(?:about_)?stubs/)", "aosp"),
-    (r"^apps/core/lumen-updater/test/parity/json/org/json/", "aosp"),
+    (r"^apps/core/lumen-updater/test/json/org/json/", "aosp"),
     (r"^tools/sign/third_party/", "aosp"),
     (r"^(?:tools/sign/testcerts|apps/sdk/testkeys)/", "aosp"),
     (r"^lineage/patches/.*\.patch$", "aosp"),

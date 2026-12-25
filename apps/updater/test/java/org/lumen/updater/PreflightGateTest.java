@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.updater;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
 import android.os.SystemProperties;
 
 import java.io.File;
@@ -9,8 +11,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 /**
- * Host test of the install checks around the boot gate (sh apps/updater/test/neutral/run.sh, next to PreflightHbTest):
+ * The install checks around the boot gate (next to PreflightHbTest):
  * <ul>
  * <li>probe(): the request sequence ("", hal cleared, then "probe"), a fresh answer only after the request,
  *     a run still going (init ignores the start: waited for, or asked once more), the 20 s limit, a refused
@@ -23,21 +28,13 @@ import java.util.Arrays;
  * looks, as lumen_ota_decide does (lumen_ota.sh decide: hal "probing", then the props, then hal ok or bad:).
  */
 public final class PreflightGateTest {
-    private static int failed, passed;
     private static final String HB_LIST = "armfw,boot,bootdata,dtbo,optee,tvconfig,tvservice,vbmeta_system";
     /** the HB list of the images before the last copy (FwModel.lastCopy): update_engine copied xgimiconfig too */
     private static final String HB_LIST_BEFORE = HB_LIST + ",xgimiconfig";
     private static final String STOCK_LIST =
             "armfw,boot,bootdata,dtbo,mboot,optee,tvconfig,tvservice,vbmeta,vbmeta_system,xgimiconfig";
 
-    private static void eq(String what, Object want, Object got) {
-        if (want == null ? got == null : want.equals(got)) {
-            passed++;
-        } else {
-            failed++;
-            System.out.println("FAIL " + what + ": want " + want + ", got " + got);
-        }
-    }
+    private static void eq(String what, Object want, Object got) { assertWithMessage(what).that(got).isEqualTo(want); }
 
     private static String res(Preflight.Block b) { return b == null ? "ok" : b.res; }
 
@@ -109,7 +106,16 @@ public final class PreflightGateTest {
         return f.getPath();
     }
 
-    public static void main(String[] a) throws IOException {
+    @BeforeEach
+    void aFreshStart() {
+        SystemProperties.VALUES.clear();
+        SystemProperties.SETS.clear();
+        SystemProperties.DENY.clear();
+        Ota.setBeta(null);
+    }
+
+    @Test
+    void theAnswerIsFresh() {
         // the request sequence and a fresh answer: the stale props say "not marked", the probe reads "marked"
         staleBoot();
         Gate g = gate();
@@ -126,11 +132,14 @@ public final class PreflightGateTest {
         eq("second probe", "ok", res(Preflight.probe()));
         eq("second request sequence", Arrays.asList("sys.lumen.ota.request=", "sys.lumen.ota.hal=",
                 "sys.lumen.ota.request=probe"), SystemProperties.SETS);
+    }
 
+    @Test
+    void anEarlierRunIsWaitedFor() {
         // the second probe of one install while the first run still logs: init would ignore the start
         staleBoot();
         put("init.svc.lumen_ota_decide", "running");
-        g = gate();
+        Gate g = gate();
         g.busy = 3;
         eq("earlier run, service seen", "ok", res(Preflight.probe()));
         eq("earlier run waited for", 1, count(Preflight.REQUEST + "=probe"));
@@ -149,7 +158,10 @@ public final class PreflightGateTest {
         g.busy = 100000;
         eq("service never stops", "timeout", arg(Preflight.probe()));
         eq("service never stops: nothing set", 0, SystemProperties.SETS.size());
+    }
 
+    @Test
+    void theFirstReadOfABoot() {
         // the gate never ran this boot (hal empty) and answers now
         staleBoot();
         put("sys.lumen.ota.hal", null);
@@ -159,13 +171,16 @@ public final class PreflightGateTest {
 
         // only the service state shows the run (hal goes from the stale ok straight to ok)
         staleBoot();
-        g = gate();
+        Gate g = gate();
         g.viaService = true;
         eq("run seen by init.svc", "ok", res(Preflight.probe()));
+    }
 
+    @Test
+    void whatTheGatePublishesDecides() {
         // what the gate publishes decides: bad HAL, another slot next, a merge
         staleBoot();
-        g = gate();
+        Gate g = gate();
         g.hal = "bad:bootable unknown";
         eq("probe answers bad", "ok", res(Preflight.probe()));
         eq("bad HAL after the probe", "blk_hal", res(Preflight.slotState()));
@@ -180,10 +195,13 @@ public final class PreflightGateTest {
         g.merge = "merging";
         Preflight.probe();
         eq("merge after the probe", "blk_merge", res(Preflight.slotState()));
+    }
 
+    @Test
+    void noAnswer() {
         // no answer within 20 s: refused, and the wait is the 20 s budget (800 looks of 25 ms)
         staleBoot();
-        g = gate();
+        Gate g = gate();
         g.answers = false;
         Preflight.Block b = Preflight.probe();
         eq("no answer", "blk_probe", res(b));
@@ -217,31 +235,43 @@ public final class PreflightGateTest {
         SystemProperties.DENY.add("sys.lumen.ota.hal");
         gate();
         eq("hal not clearable, normal gate", "ok", res(Preflight.probe()));
+    }
 
+    @Test
+    void aRefusedRequest() {
         // a refused setprop (SELinux) is a clear refusal, not a crash
         staleBoot();
         SystemProperties.DENY.add(Preflight.REQUEST);
-        g = gate();
-        b = Preflight.probe();
+        Gate g = gate();
+        Preflight.Block b = Preflight.probe();
         eq("setprop refused", "blk_probe", res(b));
         eq("setprop refused arg", "setprop refused", arg(b));
         eq("setprop refused: no wait", 0, g.looks);
         eq("Ota.setProp refused", false, Ota.setProp(Preflight.REQUEST, "probe"));
+    }
 
+    @Test
+    void aPendingUpdateIsNotAskedAbout() {
         // pending: no request at all
         staleBoot();
         put("sys.lumen.ota", "pending");
         gate();
         eq("pending", "blk_pending", res(Preflight.probe()));
         eq("pending: nothing set", 0, SystemProperties.SETS.size());
+    }
 
+    @Test
+    void anInterruptEndsTheWait() {
         // an interrupt (UpdateService stop) ends the wait
         staleBoot();
         Preflight.pause = ms -> { throw new InterruptedException(); };
-        b = Preflight.probe();
+        Preflight.Block b = Preflight.probe();
         eq("interrupted", "interrupted", arg(b));
         eq("interrupt flag kept", true, Thread.interrupted());
+    }
 
+    @Test
+    void storage() {
         // storage(): Virtual A/B on, compression off (no wire id here: legacy snapshots)
         staleBoot();
         put("ro.virtual_ab.enabled", "true");
@@ -259,7 +289,10 @@ public final class PreflightGateTest {
         eq("compression on arg", "compression on", arg(Preflight.storage()));
         put("ro.virtual_ab.compression.enabled", null);
         eq("compression unset", "no build list", arg(Preflight.storage()));
+    }
 
+    @Test
+    void partitions() {
         // partitions(): what update_engine copies to the other slot
         // the list must be exactly the model's XGIMI set (vendors/xgimi/modules/lumen-fwcopy): the HB without mboot
         String hb = "G0130";
@@ -295,7 +328,10 @@ public final class PreflightGateTest {
         eq("the set in another order", "order", arg(Preflight.partitions("", "boot,armfw" + HB_LIST.substring(10), "boot,armfw" + HB_LIST.substring(10), hb)));
         eq("empty entry", "bad entry", arg(Preflight.partitions("", "boot,,dtbo", "boot,,dtbo", hb)));
         eq("space list", "bad entry", arg(Preflight.partitions("", "boot dtbo", "boot dtbo", hb)));
+    }
 
+    @Test
+    void theListOfTheBuild() throws IOException {
         // buildList(): the last line of the key, comments and other keys ignored
         File dir = Files.createTempDirectory("lumen_preflight").toFile();
         File bp = new File(dir, "build.prop");
@@ -307,8 +343,5 @@ public final class PreflightGateTest {
         eq("build.prop missing", null, Preflight.buildList(new File(dir, "none")));
         bp.delete();
         dir.delete();
-
-        System.out.println("preflight gate tests passed=" + passed + " failed=" + failed);
-        System.exit(failed == 0 ? 0 : 1);
     }
 }

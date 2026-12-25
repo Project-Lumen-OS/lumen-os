@@ -1,12 +1,22 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.updater;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
 import android.os.SystemProperties;
 
-import java.util.Collections;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
- * The neutral Target (apps/updater/target.spec) with the image properties of each model that ships it (run.sh):
+ * The neutral Target (apps/updater/target.spec) with the image properties of each model that ships it:
  * ro.lumen.ota.boot_gate picks the install checks (lumen_ota by default), and the X50 family (G0111 wire id x50,
  * G0100 x50max) reads its own channel pair on the tag x50: update-&lt;id&gt;-test.json (beta, what the beta images
  * read) beside update-&lt;id&gt;-nogms.json (stable), never the installer's update-&lt;id&gt;-beta.json and never another
@@ -15,20 +25,12 @@ import java.util.Collections;
  * (apps/core/lumen-updater/README.md).
  */
 public final class NeutralTargetTest {
-    private static int pass, fail;
     static final String R = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/";
     static final String GUIDE = "https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/mt9681-aidl";
-    /** ro.product.ab_ota_partitions of the X50 images (devices/g0111/image/x50_prop_pub.txt) */
-    /** the XGIMI set of the X50 family (vendors/xgimi/modules/lumen-fwcopy): the boot chain with the four of before */
+    /** ro.product.ab_ota_partitions of the X50 images, the XGIMI set of the family (vendors/xgimi/modules/lumen-fwcopy) */
     static final String X50_LIST = "boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system";
 
-    private static void eq(String name, Object want, Object got) {
-        if (want == null ? got == null : want.equals(got)) pass++;
-        else {
-            fail++;
-            System.out.println("FAIL " + name + ": want " + want + ", got " + got);
-        }
-    }
+    private static void eq(String what, Object want, Object got) { assertWithMessage(what).that(got).isEqualTo(want); }
 
     private static String res(Preflight.Block b) { return b == null ? "ok" : b.res + "(" + b.arg + ")"; }
 
@@ -47,13 +49,19 @@ public final class NeutralTargetTest {
     }
 
     private static Preflight.Block app(String device, String channel, int vc) {
-        return Preflight.applicable(1, device, channel, java.util.Arrays.asList("v1.2.64", "v1.2.54"), vc, 0);
+        return Preflight.applicable(1, device, channel, Arrays.asList("v1.2.64", "v1.2.54"), vc, 0);
     }
 
-    public static void main(String[] a) {
-        // run.sh passes the wire ids of devices/*/ota.conf vabc=yes (the models with this recipe)
-        eq("compressed snapshots = ota.conf vabc=yes", a.length == 1 ? a[0] : "?",
-                String.join(",", Ota.T.compressedSnapshots));
+    @BeforeEach
+    void aFreshStart() {
+        SystemProperties.VALUES.clear();
+        SystemProperties.SETS.clear();
+        SystemProperties.DENY.clear();
+        Ota.setBeta(null);
+    }
+
+    @Test
+    void theBootGatePicksTheChecks() {
         // the boot gate: lumen_ota without the property (HB, X50), the Z9X base's gate by its name, anything else refused
         image("hb", R + "z9x-hb/update-hb-nogms.json", "1001012", null);
         eq("no gate property", InstallChecks.LUMEN_GATE, Ota.T.checks());
@@ -63,7 +71,10 @@ public final class NeutralTargetTest {
         eq("lumen_ota_v1", InstallChecks.Z9X_GATE, Ota.T.checks());
         image("x50", R + "x50/update-x50-test.json", "1001005", "z9x");
         eq("a model name is no gate", InstallChecks.UNKNOWN, Ota.T.checks());
+    }
 
+    @Test
+    void theX50Family() {
         String[][] family = {{"G0111", "x50"}, {"G0100", "x50max"}};
         for (String[] m : family) {
             String code = m[0], dev = m[1];
@@ -118,6 +129,10 @@ public final class NeutralTargetTest {
             SystemProperties.VALUES.remove("ro.virtual_ab.compression.enabled");
             eq(code + " compression unset", "blk_vab(compression off)", res(Preflight.storage()));
         }
+    }
+
+    @Test
+    void otherModelsKeepLegacySnapshots() {
         // the HB keeps legacy snapshots: compression on is refused, off goes on to the partition list
         image("hb", R + "z9x-hb/update-hb-nogms.json", "1001012", null);
         SystemProperties.VALUES.put("ro.virtual_ab.enabled", "true");
@@ -130,11 +145,38 @@ public final class NeutralTargetTest {
         SystemProperties.VALUES.put("ro.virtual_ab.enabled", "true");
         SystemProperties.VALUES.put("ro.virtual_ab.compression.enabled", "true");
         eq("unknown wire id compression on", "blk_vab(compression on)", res(Preflight.storage()));
+    }
+
+    @Test
+    void withoutAWireIdNothingIsTaken() {
         // an X50 image without a wire id (every X50 image up to 1.0.10-beta4) takes nothing
         image("", R + "x50/update-x50-test.json", "1001004", null);
         eq("no wire id: no manifest", "", Ota.manifestUrl());
         eq("no wire id: refused", "err_signature()", res(app("x50", "x50-test", 1001006)));
-        System.out.println("neutral target tests passed=" + pass + " failed=" + fail);
-        if (fail > 0) System.exit(1);
+    }
+
+    @Test
+    void anImageMayNameEitherFileOfThePair() {
+        String stable = R + "z9x-hb/update-hb-nogms.json", beta = R + "z9x-hb/update-hb-test.json";
+        image("hb", beta + "?x=1", "1001099", null);
+        assertWithMessage("both files").that(Ota.channels(beta + "?x=1")).isEqualTo(new String[] {stable, beta});
+        eq("a release follows no beta, whatever its image names", stable, Ota.manifestUrl());
+        image("hb", beta, "1001005", null);
+        Ota.setBeta(false);
+        eq("turned off", stable, Ota.manifestUrl());
+    }
+
+    /** A model without a target.spec of its own builds the updater with the recipe beside this app, byte for byte. */
+    @Test
+    void everyOtherModelHasThisRecipe() throws IOException {
+        Path tree = Path.of(System.getProperty("lumen.gsi"));
+        String recipe = Files.readString(tree.resolve("apps/updater/LumenUpdater.layers"));
+        List<Path> recipes;
+        try (Stream<Path> devices = Files.find(tree.resolve("devices"), 3, (p, f) -> p.endsWith("app/LumenUpdater.layers"));
+                Stream<Path> lines = Files.find(tree.resolve("vendors"), 5, (p, f) -> p.endsWith("app/LumenUpdater.layers"))) {
+            recipes = Stream.concat(devices, lines).filter(p -> !Files.exists(p.getParent().resolveSibling("apps/updater/target.spec"))).toList();
+        }
+        for (Path own : recipes) eq(tree.relativize(own).toString(), recipe, Files.readString(own));
+        assertWithMessage("recipes of the models").that(recipes).isNotEmpty();
     }
 }

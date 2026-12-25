@@ -1,32 +1,27 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.updater;
 
+import static com.google.common.truth.Truth.assertWithMessage;
+
 import android.os.SystemProperties;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 /**
- * Host test of the device-neutral Preflight and Ota (sh apps/updater/test/neutral/run.sh)
- * with the properties of an HB image (wire id hb, channel hb-nogms on the fixed pre-release tag z9x-hb). The
- * properties come from the SystemProperties stand-in of test/ota/stubs. Cases: the device must be hb; an empty
- * device prop fails closed; the gate blocks (hal not ok, slot not marked, merge not none, pending, another slot
+ * The device-neutral Preflight and Ota with the properties of an HB image (wire id hb, channel hb-nogms on the
+ * fixed pre-release tag z9x-hb). Cases: the device must be hb; an empty device prop fails closed; the gate blocks (hal not ok, slot not marked, merge not none, pending, another slot
  * starts next); version codes of a project decision; the guide links. The probe and the build checks: PreflightGateTest.
  */
 public final class PreflightHbTest {
-    private static int failed, passed;
     private static final String TAG_URL = "https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb/";
     private static final List<String> ANY = Collections.emptyList();
 
-    private static void eq(String what, Object want, Object got) {
-        if (want == null ? got == null : want.equals(got)) {
-            passed++;
-        } else {
-            failed++;
-            System.out.println("FAIL " + what + ": want " + want + ", got " + got);
-        }
-    }
+    private static void eq(String what, Object want, Object got) { assertWithMessage(what).that(got).isEqualTo(want); }
 
     private static String res(Preflight.Block b) { return b == null ? "ok" : b.res; }
 
@@ -58,9 +53,17 @@ public final class PreflightHbTest {
         return Preflight.applicable(1, device, channel, ANY, vc, 0);
     }
 
-    public static void main(String[] a) {
+    @BeforeEach
+    void aFreshStart() {
+        SystemProperties.VALUES.clear();
+        SystemProperties.SETS.clear();
+        SystemProperties.DENY.clear();
+        Ota.setBeta(null);
         hbImage();
+    }
 
+    @Test
+    void theDeviceAndTheEdition() {
         // device hb: the manifest's device must be this image's wire id
         eq("device", "hb", Ota.device());
         eq("hb final over beta1", "ok", res(app("hb", "hb-nogms", 1000899)));
@@ -89,13 +92,20 @@ public final class PreflightHbTest {
         set("ro.vendor.build.version.incremental", null);
         eq("vendor unknown arg", "?|V2", arg(Preflight.applicable(1, "hb", "hb-nogms", Arrays.asList("V2"), 1000899, 0)));
         set("ro.vendor.build.version.incremental", "V1");
+    }
+
+    @Test
+    void theArgumentsOfARefusal() {
         // the stored argument splits for a text with two placeholders, an older stored one keeps its first
         eq("format two", "[V1, V2, V3]", Arrays.toString(Preflight.formatArgs("V1|V2, V3", 2)));
         eq("format old stored arg", "[V1, ?]", Arrays.toString(Preflight.formatArgs("V1", 2)));
         eq("format one placeholder keeps the whole arg", "[a|b]", Arrays.toString(Preflight.formatArgs("a|b", 1)));
         eq("format null", "[]", Arrays.toString(Preflight.formatArgs(null, 1)));
         eq("format zero placeholders", 1, Preflight.formatArgs("x", 0).length);
+    }
 
+    @Test
+    void anOlderReleaseIsNoRefusal() {
         // A tester's HB (2026-11-19): 1.0.10-beta20 on vendor v6.17.12 read the stable channel (1.0.9, vendor
         // v6.16.24 only) and showed the firmware refusal for an OLDER release than the installed one
         set("ro.lumen.version", "1.0.10-beta20");
@@ -126,7 +136,10 @@ public final class PreflightHbTest {
         // a test image starts with beta on: it reads both manifests (Channels), so the stable one counts too
         eq("test image also takes hb-nogms", "ok", res(app("hb", "hb-nogms", 1000899)));
         eq("USB file of a test image", "update-hb-test.json", Ota.channelFile());
+    }
 
+    @Test
+    void withoutItsFactsAnImageTakesNothing() {
         // an empty device prop fails closed: no manifest URL, no USB file, nothing applicable
         hbImage();
         set("ro.lumen.ota.device", null);
@@ -142,7 +155,10 @@ public final class PreflightHbTest {
         eq("no https: refused", "blk_channel", res(app("hb", "hb-nogms", 1000899)));
         set("ro.lumen.ota.manifest_url", null);
         eq("no url: refused", "blk_channel", res(app("hb", "hb-nogms", 1000899)));
+    }
 
+    @Test
+    void theStateOfTheRunningSlot() {
         // the gate's state of the running slot (Preflight.install, after the vbmeta check)
         hbImage();
         eq("gate ok", "ok", res(Preflight.slotState()));
@@ -206,7 +222,10 @@ public final class PreflightHbTest {
         set("sys.lumen.vbmeta_other.flags", null);
         eq("never published", "blk_vbmeta_unknown", res(Preflight.vbmeta()));
         set("sys.lumen.vbmeta_other.flags", "3");
+    }
 
+    @Test
+    void versionCodes() {
         // version codes
         eq("beta1", 1000801, Ota.versionCode("1.0.8-beta1"));
         eq("beta12", 1000812, Ota.versionCode("1.0.8-beta12"));
@@ -238,7 +257,10 @@ public final class PreflightHbTest {
         eq("version code from the version", 1000701, Ota.currentVersionCode());
         set("ro.lumen.version_code", "x");
         eq("unreadable version code", 1000701, Ota.currentVersionCode());
+    }
 
+    @Test
+    void theGuide() {
         // guide links (UpdaterActivity: vbmeta step and rescue)
         hbImage();
         eq("guide without an override", Ota.PROJECT_URL + "/blob/main/docs/install/en.md#vbmeta", Ota.guide("en", "vbmeta"));
@@ -251,7 +273,5 @@ public final class PreflightHbTest {
         eq("guide without a device", Ota.PROJECT_URL + "/blob/main/docs/install/en.md#vbmeta", Ota.guide("en", "vbmeta"));
 
         eq("reboot reason", "lumen-ota", Ota.REBOOT_REASON);
-        System.out.println("preflight hb tests passed=" + passed + " failed=" + failed);
-        System.exit(failed == 0 ? 0 : 1);
     }
 }

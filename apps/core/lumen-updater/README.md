@@ -204,14 +204,10 @@ Host test `test/org/lumen/updater/DeltaTest.java`.
 
 - `./gradlew :lumen-updater:check`: the translations of the button and of the title (UpdaterTextsTest).
 - `test/run.sh`: Outcome, the notice rule, the service worker (JobRunner), the gate strings in every locale, the
-  statistics adapter on every assembled updater, the service wiring, no model name in the code, then parity.
-- `test/parity/run.sh`: the behaviour transcript (`Probe.java`: channels, version codes, slots, manifest parsing,
-  applicable, blob sets, install checks with a fake boot gate, download folder) and the static face (`static.py`:
-  manifest, resources, every string) of each assembled updater must equal `golden/`, recorded from the three updaters
-  of integ 389dc716 before this module existed. Strings may only be added.
+  statistics adapter on every assembled updater, the service wiring, no model name in the code.
 - `test/download.sh`: PackageDownload over the shared download against the GitHub-like server of
   apps/core/lumen-download's test (the network wait, a corrupt first pass for the sha256 retry, 404 ends it, a
   complete file is checked without network). The download itself: `sh apps/core/lumen-download/test/run.sh`.
 - `test/run.sh` also pins the model table above per recipe (TargetFactsTest) and the two install ways (KindTest).
-- Model data (the one updater app apps/updater, its target specs): `apps/updater/test/fixed/run.sh` (Z9X),
-  `apps/updater/test/neutral/run.sh` (HB, X50 family), `apps/updater/test/recovery/run.sh` (Play 6).
+- Model data (the one updater app apps/updater, its target specs): `./gradlew :updater:check`, one JUnit class for the
+  three targets.

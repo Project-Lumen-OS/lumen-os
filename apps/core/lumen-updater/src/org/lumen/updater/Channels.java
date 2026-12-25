@@ -8,7 +8,7 @@ package org.lumen.updater;
  * the stable channel keeps working while no beta is published. With beta off, or on an edition without a beta
  * channel, only the one manifest is read, as before. Shared by every device's updater: it uses only the Ota calls
  * each Ota fork keeps (channels, betaOn, manifestUrl, channelFile, imageManifestUrl). Plain Java, host test
- * BetaTest.
+ * UpdaterTargetsTest.
  */
 final class Channels {
     private Channels() {}
