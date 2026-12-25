@@ -2,21 +2,6 @@
 <!-- Module "power" strings. English base; translations go to
      values-<lang>/strings_power.xml. Prefix every name with "power_". -->
 <resources>
-
-    <!-- Quick panel item (All settings, panel_standby_off_after): v6.5 a short POWER press puts the
-         projector in standby (light off, ready to wake instantly); after the chosen time it powers
-         off completely (PowerPolicy.quickWakeChoices / quickWakeLabel, StandbyController).
-         The power key, the sleep timer and the idle time ("screensaver off" / the screensaver's
-         "Turn off after") all enter this standby.
-         Choices: Right away, 5 min ... 4 h. "Never" is not offered in v6.5 (display-on, lamp-off
-         standby thermals not logged yet; a stored "Never" becomes 4 h); power_standby_never stays
-         for the label. -->
-    <string name="power_standby_now">Right away</string>
-    <string name="power_standby_never">Never</string>
-    <string name="power_quick_wake_minutes">@string/lumen_1_d_min</string>
-    <string name="power_quick_wake_hours">@string/lumen_1_d_h</string>
-    <!-- Lumen OS 1.0 (real STR): replaces power_standby_summary in the quick panel's All settings page
-         (the standby window row is gone; power_standby_* stay only for the allow_str=0 kill switch). -->
     <string name="power_sleep_summary">The power key, the sleep timer and the idle time turn the light off and put the projector to sleep. Press power to wake it within seconds, right where you left off.</string>
     <!-- Thin wordmark on the wake / power-off curtain (WakeCurtain). Our own mark, not translated. -->
     <string name="power_wordmark" translatable="false">Lumen</string>

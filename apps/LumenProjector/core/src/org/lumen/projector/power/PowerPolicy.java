@@ -7,7 +7,6 @@ import android.os.PowerManager;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
-import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 
@@ -42,17 +41,15 @@ import java.io.FileReader;
  *
  * CEC: Lumen OS 1.0 hands "wake on One Touch Play" to the cec module (org.lumen.projector.cec: the
  * panel's "Turn on with an HDMI device", default on through LumenFrameworkOverlay, guarded and mirrored
- * into the PM51 wake source cec0). The v6.5 one-shot switch-off (marker {@link #KEY_CEC_WAKE_OFF}) is
- * gone: it would undo that default on a fresh install. The marker key stays reserved.
+ * into the PM51 wake source cec0).
  *
  * IGmpf 241 goToSleep only as the stock prepare, (0, 0) once per STR sleep ({@link VendorSleep}, GitHub issue 5).
  * Never: any other 241 / 422 goToShutdown / 229 / 233 / 543, PowerManager.forceSuspend,
  * Wol/Wow/Cec setters, fan control (IGmpf 434 has no physical effect). 148 is only ever sent with true.
  * Read-only diagnostics (230, 639, 196) are logged once after the HAL connected.
  *
- * Public API for the quick panel: {@link #getQuickWakeMinutes}, {@link #setQuickWakeMinutes},
- * {@link #quickWakeChoices}, {@link #quickWakeLabel} (the v6.5 standby window; Lumen OS 1.0 uses it only
- * with allow_str=0 and no longer shows the row). Read synchronously in {@link #install}.
+ * The standby window of v6.5 ({@link #quickWakeMinutesNow}) counts only with allow_str=0; no row shows it any more. Read
+ * synchronously in {@link #install}.
  */
 public final class PowerPolicy {
     private static final String TAG = "LumenPower";
@@ -61,9 +58,6 @@ public final class PowerPolicy {
     private static final String KEY_QUICK_WAKE_MIN = "quick_wake_min";
     /** One-shot marker of the v6.5 migration of a stored v6.4 value 0. */
     private static final String KEY_QUICK_WAKE_V65 = "quick_wake_v65";
-    /** v6.5 one-shot marker (CEC "TV wake on One Touch Play" switched off); unused since Lumen OS 1.0. */
-    @SuppressWarnings("unused")
-    private static final String KEY_CEC_WAKE_OFF = "cec_tv_wake_otp_off_v65";
 
     /**
      * "Never": stay in standby / sleep (wakelock held, no power-off). Still understood by
@@ -239,49 +233,12 @@ public final class PowerPolicy {
         });
     }
 
-    // =================================================================== panel API
+    // =================================================================== the standby window of v6.5
 
-    /** Choices for the quick panel, in display order (minutes; 0 = right away; no "never" in v6.5). */
-    public static int[] quickWakeChoices() {
-        return QUICK_WAKE_CHOICES.clone();
-    }
-
-    /** Current standby window in minutes (0 = right away). Any thread (one small read at most). */
-    public static int getQuickWakeMinutes(Context ctx) {
-        return quickWakeMinutesNow(ctx);
-    }
-
-    /** Same, for the power module: loads the pref first if that has not happened yet. */
+    /** The standby window in minutes (0 = right away); loads the pref first if that has not happened yet. */
     static int quickWakeMinutesNow(Context ctx) {
         if (!sPrefsLoaded && ctx != null) loadPrefs(ctx.getApplicationContext());
         return sQuickWakeMin;
-    }
-
-    /** Stores a new standby window. Any thread; applies from the next standby / sleep. */
-    public static void setQuickWakeMinutes(Context ctx, int minutes) {
-        int v = valid(minutes) ? minutes : QUICK_WAKE_DEFAULT_MIN;
-        if (!sPrefsLoaded) loadPrefs(ctx.getApplicationContext());   // the migration must not undo v
-        sQuickWakeMin = v;
-        final Context app = ctx.getApplicationContext();
-        Runnable save = () -> {
-            try {
-                prefs(app).edit().putInt(KEY_QUICK_WAKE_MIN, v).apply();
-                Log.i(TAG, "standby window set to " + v);
-            } catch (Throwable t) {
-                Log.w(TAG, "save standby window: " + t);
-            }
-        };
-        if (sWorker != null) sWorker.post(save); else save.run();
-    }
-
-    /** Display label for a choice: "Right away", "5 min", "2 h", "Never". */
-    public static String quickWakeLabel(Context ctx, int minutes) {
-        if (minutes == QUICK_WAKE_OFF) return ctx.getString(R.string.power_standby_now);
-        if (minutes == QUICK_WAKE_ALWAYS) return ctx.getString(R.string.power_standby_never);
-        if (minutes >= 60 && minutes % 60 == 0) {
-            return ctx.getString(R.string.power_quick_wake_hours, minutes / 60);
-        }
-        return ctx.getString(R.string.power_quick_wake_minutes, minutes);
     }
 
     private static boolean valid(int m) {

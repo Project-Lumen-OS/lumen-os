@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Portuguese (Brazil) translation of res/values/strings_power.xml. -->
 <resources>
-    <string name="power_standby_now">Imediatamente</string>
-    <string name="power_standby_never">Nunca</string>
     <string name="power_sleep_summary">O botão liga/desliga, o timer e a inatividade apagam a luz e colocam o projetor em suspensão. Aperte liga/desliga e ele volta em segundos, exatamente de onde parou.</string>
 </resources>

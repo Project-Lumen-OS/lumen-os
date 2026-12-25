@@ -22,8 +22,7 @@
     <string name="dream_light_low">Low</string>
     <string name="dream_light_unchanged">Unchanged</string>
     <!-- v6.5 review: the screensaver ends in the lamp-only standby (light off, ready to wake
-         instantly), followed by the separate "Standby, then power off after" window
-         (power_standby_summary); so this is "Standby after", not "Turn off after". No "Never". -->
+         instantly); so this is "Standby after", not "Turn off after". No "Never". -->
     <string name="dream_sleep_after">Standby after</string>
     <!-- Lumen OS 1.0.1: quick panel row "Show  < Live landscape | Clock >" (the clock option is dream_label). -->
     <string name="dream_show">@string/lumen_show</string>

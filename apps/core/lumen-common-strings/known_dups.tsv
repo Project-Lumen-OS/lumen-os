@@ -96,7 +96,6 @@ Movie	apps/core/lumen-common-strings:lumen_movie apps/core/lumen-menu:lumen_m_ct
 Moving	apps/core/lumen-menu:lumen_qe_moving apps/files:files_moving	pt and pt-rBR differ; translations differ: ar it pt
 Name	apps/core/lumen-menu:lumen_qpd_mirror_name apps/files:files_d_name apps/files:net_name support/apps/LumenInfo:e_monitor	not in all 17 locales: support/apps/LumenInfo:e_monitor(1); translations differ: ru
 Native	apps/LumenProjector/core:pro_cs_native apps/core/lumen-menu:lumen_gm_cs_0 apps/core/lumen-menu:lumen_m_gamut_native support/apps/LumenInfo:v_native	not in all 17 locales: support/apps/LumenInfo:v_native(1); translations differ: ar be es it kk pt pt-rBR ru tr uk zh-rCN zh-rTW
-Never	apps/LumenProjector/core:power_standby_never apps/core/lumen-common-strings:lumen_never	translations differ: ko tr zh-rCN
 New	apps/core/lumen-menu:lumen_qe_new apps/files:usb_new	translations differ: be es it ja ko pl uk zh-rCN zh-rTW
 New folder	apps/files:files_new_folder apps/home:folder_new	translations differ: es
 Next	apps/LumenProjector/core:voice_next apps/keyboard:label_next_key	not in all 17 locales: apps/keyboard:label_next_key(14)

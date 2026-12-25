@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Korean translation of res/values/strings_power.xml. -->
 <resources>
-    <string name="power_standby_now">즉시</string>
-    <string name="power_standby_never">안 함</string>
     <string name="power_sleep_summary">전원 버튼, 절전 타이머, 무입력 시간이 지나면 광원이 꺼지고 프로젝터가 절전 상태가 됩니다. 전원 버튼을 누르면 몇 초 만에 멈춘 곳에서 다시 시작합니다.</string>
 </resources>

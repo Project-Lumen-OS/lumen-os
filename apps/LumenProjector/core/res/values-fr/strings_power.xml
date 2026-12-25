@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- French translation of res/values/strings_power.xml. -->
 <resources>
-    <string name="power_standby_now">Immédiatement</string>
-    <string name="power_standby_never">Jamais</string>
     <string name="power_sleep_summary">Le bouton marche, la minuterie de veille et l\'inactivité éteignent la lumière et mettent le projecteur en veille. Un appui sur marche le réveille en quelques secondes, là où vous en étiez.</string>
 </resources>
