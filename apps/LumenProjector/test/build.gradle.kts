@@ -78,16 +78,8 @@ lumen.classes("main", listOf("gmpf", "hidl-gmpf", "aidl-gmpf").map { lumen.gsi.r
     "org/lumen/menu/ElderColorRule.java")
 
 // the finished menu of every model and its recipe as it reads for it, as the packages get them
-val ofModels = layout.buildDirectory.dir("models")
-val models = lumen.script("models", "sh", "-c", "rm -rf \"\$1\" && mkdir -p \"\$1\" && sh tools/apps/app menus \"\$1\" && sh tools/apps/app every-recipe > \"\$1/recipes.tsv\"",
-    "models", ofModels.get().asFile.path)
-models {
-    inputs.files(fileTree(lumen.gsi) { include("devices/**", "vendors/**/*.json", "vendors/**/*.toml", "vendors/**/*.layers", "vendors/**/*.tsv") })
-        .withPathSensitivity(PathSensitivity.RELATIVE)
-    outputs.dir(ofModels)
-}
+val ofModels = lumen.models()
 tasks.named<Test>("test") {
-    dependsOn(models)
     lumen.fileProperty(this, "projector.models", ofModels)
     lumen.readsTree(this, "devices", "vendors/xgimi/lines", "apps/LumenProjector/host/activity.features")
 }
