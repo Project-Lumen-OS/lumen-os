@@ -4,8 +4,6 @@
 <resources>
     <string name="lumen_m_boost_effect">Boost 讓畫面更亮，但顏色會變淡。色彩空間保持不變。</string>
     <string name="lumen_m_cec_entry">HDMI 裝置 (CEC)</string>
-    <string name="lumen_m_hdmi_range_auto_full">自動 (Full)</string>
-    <string name="lumen_m_hdmi_range_auto_limited">自動 (Limited)</string>
     <string name="lumen_m_kst_size_position">大小和位置</string>
     <string name="lumen_m_kst_smart">智慧</string>
     <string name="lumen_m_kst_restore">回復預設畫面</string>

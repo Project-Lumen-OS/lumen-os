@@ -4,8 +4,6 @@
 <resources>
     <string name="lumen_m_boost_effect">Boost робіць відарыс ярчэйшым, але колеры становяцца бляднейшымі. Каляровая прастора не мяняецца.</string>
     <string name="lumen_m_cec_entry">HDMI-прылады (CEC)</string>
-    <string name="lumen_m_hdmi_range_auto_full">Аўта (Full)</string>
-    <string name="lumen_m_hdmi_range_auto_limited">Аўта (Limited)</string>
     <string name="lumen_m_kst_size_position">Памер і становішча</string>
     <string name="lumen_m_kst_smart">Разумны</string>
     <string name="lumen_m_kst_restore">Вярнуць экран да зыходнага</string>

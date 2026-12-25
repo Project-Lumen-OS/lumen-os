@@ -15,8 +15,7 @@ import java.util.TreeSet;
  * <p>v3 runtime parts (the profile says the MODEL has a feature, these say what is usable
  * NOW): {@link #hidden} rows (the Lumen rule: hide, never a disabled row: HDMI rows off HDMI, a row whose getter
  * failed), {@link #options} subsets of a choice (picture modes of this content, the connected sound outputs),
- * {@link #label} texts of runtime tokens (an output's device name, "AI · Music"), {@link #shownAs} module labels of
- * another token for an option (Auto of the HDMI colour range with the range in use), a {@link #placeholder} for a choice
+ * {@link #label} texts of runtime tokens (an output's device name, "AI · Music"), a {@link #placeholder} for a choice
  * whose value matches no option, {@link #tile} value lines of the card, {@link #note} lines under a row and the
  * {@link #top} level a slider may take now.
  */
@@ -25,7 +24,6 @@ public final class MenuState {
     private final Set<String> hidden;
     private final Map<String, List<String>> options;
     private final Map<String, String> labels;
-    private final Map<String, String> shown;
     private final Map<String, String> placeholders;
     private final Map<String, String> tiles;
     private final Map<String, String> notes;
@@ -41,7 +39,6 @@ public final class MenuState {
         hidden = Collections.unmodifiableSet(new TreeSet<>(b.hidden));
         options = Collections.unmodifiableMap(new TreeMap<>(b.options));
         labels = Collections.unmodifiableMap(new TreeMap<>(b.labels));
-        shown = Collections.unmodifiableMap(new TreeMap<>(b.shown));
         placeholders = Collections.unmodifiableMap(new TreeMap<>(b.placeholders));
         tiles = Collections.unmodifiableMap(new TreeMap<>(b.tiles));
         notes = Collections.unmodifiableMap(new TreeMap<>(b.notes));
@@ -87,9 +84,6 @@ public final class MenuState {
 
     /** The text of a runtime option token (key "feature|token"), or null = the module's label. */
     public String label(FeatureId feature, String token) { return labels.get(feature + "|" + token); }
-
-    /** The token whose module label an option shows now (key "feature|token"), or null = its own label. */
-    public String shownAs(FeatureId feature, String token) { return shown.get(feature + "|" + token); }
 
     /** Text a choice shows when its value matches none of the options (stock "Colour temp 3"), or null. */
     public String placeholder(FeatureId feature) { return placeholders.get(key(feature)); }
@@ -157,8 +151,6 @@ public final class MenuState {
         b.options.putAll(part.options);
         b.labels.putAll(labels);
         b.labels.putAll(part.labels);
-        b.shown.putAll(shown);
-        b.shown.putAll(part.shown);
         b.placeholders.putAll(placeholders);
         b.placeholders.putAll(part.placeholders);
         b.tiles.putAll(tiles);
@@ -181,7 +173,6 @@ public final class MenuState {
         private final TreeSet<String> hidden = new TreeSet<>();
         private final TreeMap<String, List<String>> options = new TreeMap<>();
         private final TreeMap<String, String> labels = new TreeMap<>();
-        private final TreeMap<String, String> shown = new TreeMap<>();
         private final TreeMap<String, String> placeholders = new TreeMap<>();
         private final TreeMap<String, String> tiles = new TreeMap<>();
         private final TreeMap<String, String> notes = new TreeMap<>();
@@ -234,12 +225,6 @@ public final class MenuState {
 
         public Builder label(FeatureId feature, String token, String text) {
             if (feature != null && token != null && text != null) labels.put(feature + "|" + token, text);
-            return this;
-        }
-
-        /** The option {@code token} shows the module label of {@code as} (the value written stays {@code token}). */
-        public Builder shownAs(FeatureId feature, String token, String as) {
-            if (feature != null && token != null && as != null) shown.put(feature + "|" + token, as);
             return this;
         }
 

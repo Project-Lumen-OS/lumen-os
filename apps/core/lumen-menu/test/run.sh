@@ -18,7 +18,7 @@ sh "$G/tools/apps/app" --root "$G" menu-view "$OUT/menu_view"; G=$OUT/menu_view 
   "$HERE/test/GearPressTest.java" "$HERE/test/MenuValuesTest.java" "$HERE/test/LampOffTest.java" "$HERE/test/PowerPressTest.java" "$HERE/test/BootKeysTest.java" "$HERE/test/SignalRuleTest.java" "$HERE/test/HdrFormatTest.java" "$HERE/test/HeaderTest.java" "$HERE/test/SliderOffTest.java" \
   "$HERE/test/IrisRuleTest.java" "$HERE/test/FocusGuideTest.java" "$HERE/test/ElderColorRuleTest.java" "$HERE/test/ChoiceStepTest.java" "$HERE/test/OffersTest.java" "$HERE/test/KeystoneStepTest.java" \
   "$HERE/test/GeneralChoicesTest.java" "$HERE/test/chart/ChartTest.java" \
-  "$HERE/test/PictureSettingsRuleTest.java" "$HERE/test/LockedRowTest.java" "$HERE/test/HdmiRangeRuleTest.java" "$HERE/test/CustomModesTest.java" "$HERE/test/TitanUxMenuTest.java" "$HERE/test/InputCopyTest.java" \
+  "$HERE/test/PictureSettingsRuleTest.java" "$HERE/test/LockedRowTest.java" "$HERE/test/CustomModesTest.java" "$HERE/test/TitanUxMenuTest.java" "$HERE/test/InputCopyTest.java" \
   "$HERE/test/ProKeyRuleTest.java" "$HERE/test/KeyEntryTest.java" "$HERE/test/BtPairStepTest.java" "$HERE/test/UnlistedValueTest.java" "$HERE/test/TileGateTest.java" "$HERE/test/BesideTest.java" \
   "$HERE"/src/org/lumen/menu/quick/*.java "$HERE/test/quick/QuickTest.java" "$HERE/test/quick/FullLayoutTest.java"
 bad=0
@@ -100,7 +100,6 @@ python3 -B "$HERE/test/stock_modes.py" "$LAYERS_ROOT" || red     # picture mode 
 # ...and looks closed (2026-11-15: the rows looked fully active in AI): every enabled row of the menu takes the
 # stock disabled alpha while the adapter's locked hook (the shared PictureSettingsRule) closes it, keeps its focus
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.LockedRowTest || red
-"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.HdmiRangeRuleTest || red
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.CustomModesTest || red
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.InputCopyTest || red
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.menu.TitanUxMenuTest "$G" || red

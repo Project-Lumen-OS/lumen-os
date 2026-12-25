@@ -11,8 +11,6 @@
     <string name="lumen_m_hdmi_range">@string/lumen_color_range</string>
     <string name="lumen_m_hdmi_range_full">@string/lumen_full</string>
     <string name="lumen_m_hdmi_range_limited">@string/lumen_limited</string>
-    <string name="lumen_m_hdmi_range_auto_full">Auto (Full)</string>
-    <string name="lumen_m_hdmi_range_auto_limited">Auto (Limited)</string>
     <string name="lumen_m_kst_more">@string/lumen_other</string>
     <string name="lumen_m_kst_size_position">Size and position</string>
     <string name="lumen_m_kst_smart">Smart</string>

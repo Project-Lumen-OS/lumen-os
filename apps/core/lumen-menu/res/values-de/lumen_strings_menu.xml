@@ -4,8 +4,6 @@
 <resources>
     <string name="lumen_m_boost_effect">Boost macht das Bild heller, aber die Farben wirken blasser. Der Farbraum bleibt unverändert.</string>
     <string name="lumen_m_cec_entry">HDMI-Geräte (CEC)</string>
-    <string name="lumen_m_hdmi_range_auto_full">Auto (Full)</string>
-    <string name="lumen_m_hdmi_range_auto_limited">Auto (Limited)</string>
     <string name="lumen_m_kst_size_position">Größe und Position</string>
     <string name="lumen_m_kst_smart">Intelligent</string>
     <string name="lumen_m_kst_restore">Bild auf Standard zurücksetzen</string>

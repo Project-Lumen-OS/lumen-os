@@ -4,8 +4,6 @@
 <resources>
     <string name="lumen_m_boost_effect">Boost rozjaśnia obraz, ale kolory stają się bledsze. Przestrzeń barw się nie zmienia.</string>
     <string name="lumen_m_cec_entry">Urządzenia HDMI (CEC)</string>
-    <string name="lumen_m_hdmi_range_auto_full">Auto (Full)</string>
-    <string name="lumen_m_hdmi_range_auto_limited">Auto (Limited)</string>
     <string name="lumen_m_kst_size_position">Rozmiar i położenie</string>
     <string name="lumen_m_kst_smart">Smart</string>
     <string name="lumen_m_kst_restore">Przywróć domyślny ekran</string>

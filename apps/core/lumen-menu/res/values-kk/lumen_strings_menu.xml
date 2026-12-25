@@ -4,8 +4,6 @@
 <resources>
     <string name="lumen_m_boost_effect">Boost суретті жарығырақ етеді, бірақ түстер солғындайды. Түс кеңістігі өзгермейді.</string>
     <string name="lumen_m_cec_entry">HDMI құрылғылары (CEC)</string>
-    <string name="lumen_m_hdmi_range_auto_full">Авто (Full)</string>
-    <string name="lumen_m_hdmi_range_auto_limited">Авто (Limited)</string>
     <string name="lumen_m_kst_size_position">Өлшемі мен орны</string>
     <string name="lumen_m_kst_smart">Ақылды</string>
     <string name="lumen_m_kst_restore">Экранды бастапқы күйге қайтару</string>

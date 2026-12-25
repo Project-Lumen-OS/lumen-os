@@ -4,8 +4,6 @@
 <resources>
     <string name="lumen_m_boost_effect">Boost робить картинку яскравішою, але кольори стають блідішими. Колірний простір не змінюється.</string>
     <string name="lumen_m_cec_entry">HDMI-пристрої (CEC)</string>
-    <string name="lumen_m_hdmi_range_auto_full">Авто (Full)</string>
-    <string name="lumen_m_hdmi_range_auto_limited">Авто (Limited)</string>
     <string name="lumen_m_kst_size_position">Розмір і положення</string>
     <string name="lumen_m_kst_smart">Розумний</string>
     <string name="lumen_m_kst_restore">Повернути екран до початкового</string>

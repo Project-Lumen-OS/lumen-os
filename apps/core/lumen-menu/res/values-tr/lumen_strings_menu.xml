@@ -4,8 +4,6 @@
 <resources>
     <string name="lumen_m_boost_effect">Boost görüntüyü daha parlak yapar, ancak renkler daha soluk görünür. Renk alanı değişmez.</string>
     <string name="lumen_m_cec_entry">HDMI cihazları (CEC)</string>
-    <string name="lumen_m_hdmi_range_auto_full">Otomatik (Full)</string>
-    <string name="lumen_m_hdmi_range_auto_limited">Otomatik (Limited)</string>
     <string name="lumen_m_kst_size_position">Boyut ve konum</string>
     <string name="lumen_m_kst_smart">Akıllı</string>
     <string name="lumen_m_kst_restore">Ekranı varsayılana döndür</string>

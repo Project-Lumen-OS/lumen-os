@@ -4,8 +4,6 @@
 <resources>
     <string name="lumen_m_boost_effect">يجعل Boost الصورة أكثر سطوعًا، لكن الألوان تبدو باهتة أكثر. تبقى مساحة الألوان كما هي.</string>
     <string name="lumen_m_cec_entry">أجهزة HDMI ‏(CEC)</string>
-    <string name="lumen_m_hdmi_range_auto_full">تلقائي (Full)</string>
-    <string name="lumen_m_hdmi_range_auto_limited">تلقائي (Limited)</string>
     <string name="lumen_m_kst_size_position">الحجم والموضع</string>
     <string name="lumen_m_kst_smart">ذكي</string>
     <string name="lumen_m_kst_restore">إعادة الشاشة إلى الوضع الافتراضي</string>

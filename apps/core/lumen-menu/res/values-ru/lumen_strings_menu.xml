@@ -4,8 +4,6 @@
 <resources>
     <string name="lumen_m_boost_effect">Boost делает картинку ярче, но цвета становятся бледнее. Цветовое пространство не меняется.</string>
     <string name="lumen_m_cec_entry">HDMI-устройства (CEC)</string>
-    <string name="lumen_m_hdmi_range_auto_full">Авто (Full)</string>
-    <string name="lumen_m_hdmi_range_auto_limited">Авто (Limited)</string>
     <string name="lumen_m_kst_size_position">Размер и положение</string>
     <string name="lumen_m_kst_smart">Умный</string>
     <string name="lumen_m_kst_restore">Вернуть экран к исходному</string>

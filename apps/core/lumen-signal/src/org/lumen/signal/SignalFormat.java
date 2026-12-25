@@ -285,7 +285,7 @@ public final class SignalFormat {
 
     /**
      * The range row's text key: the setting, and with Auto the range the signal asks for when the receiver told it
-     * ("Auto (Full)", the words of lumen-menu HdmiRangeRule); null when the setting was not read.
+     * ("Auto (Full)"); null when the setting was not read.
      */
     public static String rangeKey(String setting, String applied) {
         if (RANGE_AUTO.equals(setting) && HdmiRxInfo.FULL.equals(applied)) return SignalText.RANGE_AUTO_FULL;

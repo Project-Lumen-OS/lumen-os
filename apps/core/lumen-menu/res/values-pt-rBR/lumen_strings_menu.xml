@@ -4,8 +4,6 @@
 <resources>
     <string name="lumen_m_boost_effect">O Boost deixa a imagem mais brilhante, mas as cores ficam mais pálidas. O espaço de cor não muda.</string>
     <string name="lumen_m_cec_entry">Dispositivos HDMI (CEC)</string>
-    <string name="lumen_m_hdmi_range_auto_full">Automático (Full)</string>
-    <string name="lumen_m_hdmi_range_auto_limited">Automático (Limited)</string>
     <string name="lumen_m_kst_size_position">Tamanho e posição</string>
     <string name="lumen_m_kst_smart">Inteligente</string>
     <string name="lumen_m_kst_restore">Restaurar a tela padrão</string>

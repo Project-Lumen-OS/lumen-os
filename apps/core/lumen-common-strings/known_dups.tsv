@@ -17,8 +17,6 @@ Ask before connecting	apps/airplay:cast_row_ask apps/core/lumen-menu:lumen_qpd_m
 Aspect ratio	apps/core/lumen-common-strings:lumen_aspect_ratio apps/core/lumen-menu:lumen_gm_ar	translations differ: ar be de es fr it ja kk pl pt pt-rBR ru tr uk
 Audio format	apps/core/lumen-common-strings:lumen_audio_format support/apps/LumenInfo:r_audio_format	not in all 17 locales: support/apps/LumenInfo:r_audio_format(1)
 Auto	apps/core/lumen-common-strings:lumen_auto apps/core/lumen-common-strings:lumen_auto_2 apps/core/lumen-common-strings:lumen_auto_output apps/core/lumen-common-strings:lumen_auto_short apps/core/lumen-menu:lumen_gm_auto apps/core/lumen-signal:lumen_signal_aspect_auto apps/core/lumen-signal:lumen_signal_fmt_auto apps/core/lumen-signal:lumen_signal_range_auto	not in all 17 locales: apps/core/lumen-signal:lumen_signal_aspect_auto(1) apps/core/lumen-signal:lumen_signal_fmt_auto(1) apps/core/lumen-signal:lumen_signal_range_auto(1); translations differ: be de es fr it kk pl pt pt-rBR ru uk
-Auto (Full)	apps/core/lumen-menu:lumen_m_hdmi_range_auto_full apps/core/lumen-signal:lumen_signal_range_auto_full	not in all 17 locales: apps/core/lumen-signal:lumen_signal_range_auto_full(1)
-Auto (Limited)	apps/core/lumen-menu:lumen_m_hdmi_range_auto_limited apps/core/lumen-signal:lumen_signal_range_auto_limited	not in all 17 locales: apps/core/lumen-signal:lumen_signal_range_auto_limited(1)
 Auto focus	apps/LumenProjector/host/activity:row_auto_focus apps/setup:pic_af	pt and pt-rBR differ; translations differ: pt
 Auto keystone when moved	apps/LumenProjector/host/activity:row_move_ak apps/setup:pic_move_ak	translations differ: de es fr it ja pl pt pt-rBR tr
 Autofocus	apps/LumenProjector/core:toast_af apps/home:tile_autofocus	translations differ: fr it

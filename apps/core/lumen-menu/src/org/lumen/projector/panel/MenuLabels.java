@@ -511,8 +511,6 @@ final class MenuLabels {
             case "signal.refresh|normal": return R.string.lumen_m_signal_refresh_normal;
             case "signal.refresh|fast": return R.string.lumen_m_signal_refresh_fast;
             case "hdmi.range|auto": return R.string.lumen_m_panel_auto;
-            case "hdmi.range|auto_full": return R.string.lumen_m_hdmi_range_auto_full;
-            case "hdmi.range|auto_limited": return R.string.lumen_m_hdmi_range_auto_limited;
             case "hdmi.range|full": return R.string.lumen_m_hdmi_range_full;
             case "hdmi.range|limited": return R.string.lumen_m_hdmi_range_limited;
             case "picture.3d|off": return R.string.lumen_m_3d_off;

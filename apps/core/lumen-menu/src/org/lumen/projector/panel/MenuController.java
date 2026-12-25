@@ -910,9 +910,7 @@ public final class MenuController {
     private CharSequence optionLabel(FeatureId f, String token) {
         String rt = state == null ? null : state.label(f, token);
         if (rt != null) return rt;
-        String as = state == null ? null : state.shownAs(f, token);
-        int r = as == null ? 0 : MenuLabels.option(f, as);
-        if (r == 0) r = MenuLabels.option(f, token);
+        int r = MenuLabels.option(f, token);
         int fmt = r == 0 && token.matches("[0-9]{1,6}") ? MenuLabels.optionFormat(f.id) : 0;
         if (fmt != 0) return app.getString(fmt, Integer.parseInt(token));
         if (r == 0 && MenuLabels.ownLabels(f.id)) return token.toUpperCase(java.util.Locale.ROOT);
@@ -3062,8 +3060,7 @@ public final class MenuController {
     /** The menu names {@code token} itself (a runtime label or a MenuLabels option), not as the raw token. */
     private boolean labelled(FeatureId f, String token) {
         if (state != null && state.label(f, token) != null) return true;
-        String as = state == null ? null : state.shownAs(f, token);
-        return (as != null && MenuLabels.option(f, as) != 0) || MenuLabels.option(f, token) != 0;
+        return MenuLabels.option(f, token) != 0;
     }
 
     private static boolean hasRuntimeLabels(FeatureId f, List<String> opts, MenuState st) {

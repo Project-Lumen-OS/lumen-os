@@ -4,8 +4,6 @@
 <resources>
     <string name="lumen_m_boost_effect">Boost는 화면을 더 밝게 하지만 색이 옅어집니다. 색 공간은 그대로 유지됩니다.</string>
     <string name="lumen_m_cec_entry">HDMI 기기(CEC)</string>
-    <string name="lumen_m_hdmi_range_auto_full">자동 (Full)</string>
-    <string name="lumen_m_hdmi_range_auto_limited">자동 (Limited)</string>
     <string name="lumen_m_kst_size_position">크기와 위치</string>
     <string name="lumen_m_kst_smart">스마트</string>
     <string name="lumen_m_kst_restore">화면을 기본값으로 복원</string>

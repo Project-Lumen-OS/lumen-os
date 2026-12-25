@@ -62,24 +62,6 @@ res/values-tr/strings_ak.xml
 res/values-uk/strings_ak.xml
 res/values-zh-rCN/strings_ak.xml
 res/values-zh-rTW/strings_ak.xml
-res/values/strings_game.xml
-res/values-ar/strings_game.xml
-res/values-be/strings_game.xml
-res/values-de/strings_game.xml
-res/values-es/strings_game.xml
-res/values-fr/strings_game.xml
-res/values-it/strings_game.xml
-res/values-ja/strings_game.xml
-res/values-kk/strings_game.xml
-res/values-ko/strings_game.xml
-res/values-pl/strings_game.xml
-res/values-pt/strings_game.xml
-res/values-pt-rBR/strings_game.xml
-res/values-ru/strings_game.xml
-res/values-tr/strings_game.xml
-res/values-uk/strings_game.xml
-res/values-zh-rCN/strings_game.xml
-res/values-zh-rTW/strings_game.xml
 # the stock video format behaviour: screen tip, Dolby Vision start, Dolby logos (VideoFormatAdapter)
 src/org/lumen/projector/video/VideoFormatRules.java
 src/org/lumen/projector/video/VideoFormat.java
