@@ -2,6 +2,7 @@
 // Host tests of the AIDL gmpf adapter (Z9X HB) on Gradle (docs/TESTING.md): ./gradlew :aidl-gmpf:check
 //   robolectricTest  AidlSessionTest: the HAL session of the app over made-up gmpf services, every call and its time
 //                    HbDeviceStateTest: what Lumen Home hears of the battery and of the tiles
+//                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
 // The scripts in features/ and stereo/ are suites of tools/suites.tsv.
 plugins {
     id("lumen.host-test")
@@ -14,6 +15,7 @@ val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.r
 val app = lumen.gsi.resolve("apps/LumenProjector/core")
 val adapter = listOf("gmpf", "aidl-gmpf").map { lumen.moduleDir.resolveSibling(it) }
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java",
+    "org/lumen/projector/power/PowerPolicy.java",
     "org/lumen/projector/device/DeviceStateProvider.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
