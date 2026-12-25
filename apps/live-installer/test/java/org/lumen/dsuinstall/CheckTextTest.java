@@ -91,13 +91,15 @@ final class CheckTextTest {
         }
     }
 
-    /** the number that a person reads out for help: the step, then the rule */
+    /** the number that a person reads out for help: the step, then the rule. A number never changes its meaning */
     @Test
     void theHelpNumber() {
         List<String> steps = Arrays.asList(Engine.STEPS);
-        assertThat(CheckText.helpCode(steps, "system", "io")).isEqualTo("07-14");
-        assertThat(CheckText.helpCode(steps, "system", "stale")).isEqualTo("07-15");
-        assertThat(CheckText.helpCode(steps, "check", "check")).isEqualTo("01-01");
+        for (String[] c : new String[][] {{"check", "check", "01-01"}, {"verify", "verify", "02-02"}, {"verify", "leftover", "02-03"}, {"unbootable", "unbootable", "03-04"},
+                {"backup", "backup", "04-05"}, {"slots", "slots", "05-06"}, {"table", "table", "10-07"}, {"activate", "activate", "12-08"}, {"vbmeta", "guard", "06-09"},
+                {"vbmeta", "write", "06-10"}, {"system", "plan", "07-11"}, {"system", "system", "07-12"}, {"google", "google", "09-13"}, {"system", "io", "07-14"},
+                {"system", "stale", "07-15"}, {"system", "lumen_dsu_system", "07-16"}, {"blobs", "lumen_dsu_blobs", "08-17"}, {"google", "lumen_dsu_gapps", "09-18"}})
+            assertWithMessage(c[0] + " " + c[1]).that(CheckText.helpCode(steps, c[0], c[1])).isEqualTo(c[2]);
         assertThat(CheckText.helpCode(steps, "x", "y")).isEqualTo("00-00");
         assertThat(CheckText.FAILS).containsNoDuplicates();
     }

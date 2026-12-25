@@ -354,9 +354,7 @@ public final class Engine {
                 return;
             }
         }
-        // the image's update channel: ro.lumen.ota.manifest_url (HB, X50 family), the Z9X image's ro.lumen.ota.manifest_url
-        String chan = d.prop("ro.lumen.ota.manifest_url");
-        if (chan.isEmpty()) chan = d.prop("ro.lumen.ota.manifest_url");
+        String chan = d.prop("ro.lumen.ota.manifest_url");   // the image's update channel
         if (Google.channel(chan, p.googleOffer, p.google.on) == null && !chan.isEmpty()) {
             add(p, "google", FAIL, "no update channel for Google services " + p.google.word() + " on this image (" + chan + ")");
             return;

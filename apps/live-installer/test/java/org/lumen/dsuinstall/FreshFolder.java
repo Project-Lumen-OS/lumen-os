@@ -43,8 +43,7 @@ final class FreshFolder implements BeforeEachCallback, AfterEachCallback {
 
     private static void words(Scenario s) throws Exception {
         String fail = s.d.prop("sys.lumen.dsu.fail");
-        // space in super that keeps other bytes than it was given has no number of its own yet, the app shows 00 for it
-        if (!fail.isEmpty() && !fail.startsWith("lumen_dsu_")) assertWithMessage("the help number of the failure " + fail).that(CheckText.FAILS).contains(fail);
+        if (!fail.isEmpty()) assertWithMessage("the help number of the failure " + fail).that(CheckText.FAILS).contains(fail);
         File report = new File(s.d.workDir(), "report.txt");
         if (!report.isFile()) return;
         for (String l : Installs.report(s).split("\n")) {

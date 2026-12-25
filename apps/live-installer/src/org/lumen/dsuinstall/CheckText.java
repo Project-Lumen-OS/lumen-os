@@ -143,9 +143,13 @@ final class CheckText {
         return liveVersions.isEmpty() ? "gate_trial" : "gate_dry";
     }
 
-    /** The rule an install failure names (Engine.Failure.step), in a fixed order: new ones only at the end. */
+    /**
+     * The rule an install failure names (Engine.Failure.step), in a fixed order: new ones only at the end. The last three:
+     * the space of the system, of the codec files or of the Google services keeps other bytes than it was given.
+     */
     static final List<String> FAILS = Arrays.asList("check", "verify", "leftover", "unbootable", "backup", "slots",
-            "table", "activate", "guard", "write", "plan", "system", "google", "io", "stale");
+            "table", "activate", "guard", "write", "plan", "system", "google", "io", "stale",
+            "lumen_dsu_system", "lumen_dsu_blobs", "lumen_dsu_gapps");
 
     /**
      * A neutral code for a failure screen, no engine words (review F5): the number of the step it stopped at in steps
