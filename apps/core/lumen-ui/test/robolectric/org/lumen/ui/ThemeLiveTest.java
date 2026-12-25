@@ -15,13 +15,16 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
 
 /** A screen that is open takes another theme at once, without a restart. The animations of Android are removed here, ThemeFollowTest has the fade. */
 @RunWith(RobolectricTestRunner.class)
+@Config(shadows = NoVirtualDevices.class)
 public final class ThemeLiveTest {
     private final List<Palette> drawn = new ArrayList<>();
 
