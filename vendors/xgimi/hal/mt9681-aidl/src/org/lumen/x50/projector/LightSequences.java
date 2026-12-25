@@ -3,7 +3,7 @@ package org.lumen.x50.projector;
 
 /**
  * The stock light sequences of the shared "Turn off screen" on the X50 family (org.lumen.menu.LampOff, through
- * {@link X50LampOff}). Plain Java, HAL thread, host-tested (X50LightTest).
+ * {@link X50LampOff}). Plain Java, HAL thread, host-tested (X50ScreenCallsTest).
  */
 final class LightSequences {
     private LightSequences() {}

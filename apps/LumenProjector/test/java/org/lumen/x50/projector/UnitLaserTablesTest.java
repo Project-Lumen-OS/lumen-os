@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.x50.projector;
+
+import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
+import static org.lumen.x50.projector.LaserTables.currents;
+import static org.lumen.x50.projector.LaserTables.file;
+import static org.lumen.x50.projector.LaserTables.name;
+import static org.lumen.x50.projector.LaserTables.table;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * How far a unit may lower its light at f/5.5 and f/7, out of its own laser tables: never above the light that the stock has there, in any
+ * zoom, mode or white. Whatever is missing or looks different keeps the lock of the stock.
+ */
+public final class UnitLaserTablesTest {
+    private static final int F5_5 = IrisLight.F5_5, F7 = IrisLight.F7;
+
+    @TempDir Path dir;
+
+    private int[] tops() {
+        UnitLaserTables u = UnitLaserTables.read(dir.toFile());
+        return u == null ? null : new int[] {IrisLight.cap(u.at(F5_5)), IrisLight.cap(u.at(F7))};
+    }
+
+    @Test
+    void theTopIsTheLastLevelUnderTheStockLight() {
+        LaserTables.unit(dir, 8, 7);
+        assertThat(tops()).isEqualTo(new int[] {8, 7});
+        assertThat(UnitLaserTables.read(dir.toFile()).modes()).containsExactly(0, 16, 24);
+        assertThat(UnitLaserTables.read(dir.toFile()).at(40)).isEmpty();
+    }
+
+    /** The zoom may change at any time, so the darkest segment counts. */
+    @Test
+    void oneSegmentOfTheZoomIsEnoughToLowerTheTop() {
+        LaserTables.unit(dir, 10, 7);
+        LaserTables.write(dir, name(LaserTables.ZOOMS[1], F5_5), file(table(5)));
+        assertThat(tops()).isEqualTo(new int[] {5, 7});
+    }
+
+    @Test
+    void everyLaserCountsAndEveryLevelUnderTheTop() {
+        for (int laser = 0; laser < 3; laser++) {
+            int[][] t = table(10);
+            t[4][laser] = 1000;                                        // level 4 is brighter, 5 to 9 are not
+            List<int[][]> one = java.util.Collections.singletonList(java.util.Arrays.copyOfRange(t, 1, 11));
+            assertThat(IrisLight.cap(one)).isEqualTo(3);
+        }
+        assertThat(IrisLight.cap(List.of())).isEqualTo(0);
+        assertThat(IrisLight.cap(null)).isEqualTo(0);
+    }
+
+    @Test
+    void aFirstLevelAboveTheStockLightLeavesNothing() {
+        LaserTables.unit(dir, 8, 7);
+        int[][] t = table(7);
+        t[1] = currents(900);
+        LaserTables.write(dir, name("0", F7), file(t));
+        assertThat(tops()).isEqualTo(new int[] {8, 0});
+    }
+
+    /** The RS30 Flagships name a stop by its share of the light. */
+    @Test
+    void aStopMayBeNamedByItsPerMille() throws IOException {
+        LaserTables.unit(dir, 8, 7);
+        for (String zoom : LaserTables.ZOOMS) {
+            for (int iris : new int[] {F5_5, F7}) Files.move(dir.resolve(name(zoom, iris)), dir.resolve(LaserTables.perMille(zoom, iris)));
+        }
+        assertThat(tops()).isEqualTo(new int[] {8, 7});
+        Files.delete(dir.resolve(LaserTables.perMille("1500", F7)));
+        assertThat(tops()).isNull();
+    }
+
+    @Test
+    void anIncompleteCopyIsNone() throws IOException {
+        assertThat(UnitLaserTables.read(null)).isNull();
+        assertThat(UnitLaserTables.read(dir.resolve("none").toFile())).isNull();
+        for (String gone : new String[] {UnitLaserTables.DONE, UnitLaserTables.APERTURE, name("0", F5_5), name("1200", F7), name("1500", F5_5)}) {
+            LaserTables.unit(dir, 8, 7);
+            Files.delete(dir.resolve(gone));
+            assertWithMessage(gone).that(tops()).isNull();
+        }
+    }
+
+    @Test
+    void anApertureThatDoesNotNameTheStopsIsNone() {
+        LaserTables.unit(dir, 8, 7);
+        for (String ini : new String[] {"", "aperturePerMillCurve = {1000, 800, 600, 400, 200};\n",
+                "aperturePerMillCurve = {1000, 300};\napertureOnZoomRatio_1 = 0;\napertureStepIris1CurveZoomSeg_1 = {34, 4};\napertureStepIris2CurveZoomSeg_1 = {0, 39};\n"}) {
+            LaserTables.write(dir, UnitLaserTables.APERTURE, ini);
+            assertWithMessage(ini).that(tops()).isNull();
+        }
+    }
+
+    /** An update of the vendor may replace a current of these tables. One for its other lens does not matter. */
+    @Test
+    void aCurrentOfAnUpdateForThisLensIsNoTableOfTheUnit() {
+        LaserTables.unit(dir, 8, 7);
+        LaserTables.write(dir, UnitLaserTables.OTA, "[{\"key\": \"EN_LENS_FIVE_SEG+EN_LUMENS_MOVIE\"}]");
+        assertThat(tops()).isEqualTo(new int[] {8, 7});
+        LaserTables.write(dir, UnitLaserTables.OTA, "[{\"key\": \"EN_LENS_THREE_SEG+EN_LUMENS_MOVIE\"}]");
+        assertThat(tops()).isNull();
+    }
+
+    @Test
+    void aTableOfAnotherShapeIsNone() {
+        String good = file(table(7));
+        Map<String, String> bad = new TreeMap<>();
+        bad.put("ten entries", file(java.util.Arrays.copyOf(table(7), 10)));
+        int[][] twelve = java.util.Arrays.copyOf(table(7), 12);
+        twelve[11] = currents(300);
+        bad.put("twelve entries", file(twelve));
+        bad.put("no current", good.replaceFirst("\"s16G\":121", "\"s16G\":0"));
+        bad.put("a current as a text", good.replaceFirst("\"s16B\":122", "\"s16B\":\"122\""));
+        bad.put("a second red laser", good.replaceAll("\"s16R_2nd\":0", "\"s16R_2nd\":120"));
+        bad.put("a cyan laser", good.replaceAll("\"s16C\":0", "\"s16C\":7"));
+        bad.put("another map", good.replace("electricTablesMap", "otherMap"));
+        bad.put("no JSON", good.substring(0, good.length() / 2));
+        bad.put("other modes than the rest", good.replace("\"16\":", "\"17\":"));
+        bad.put("a megabyte", good + " ".repeat(1 << 20));
+        bad.forEach((what, text) -> {
+            LaserTables.unit(dir, 8, 7);
+            assertWithMessage(what).that(text).isNotEqualTo(good);
+            LaserTables.write(dir, name("1200", F7), text);
+            assertWithMessage(what).that(tops()).isNull();
+        });
+    }
+}
