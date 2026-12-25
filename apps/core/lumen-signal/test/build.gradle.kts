@@ -4,7 +4,8 @@
 //                    ReceiverReportTest, RateTest, ModelRowsTest (the rows of each model), the sheet, the cards' keys and
 //                    the receiver's dumps
 //   robolectricTest  PanelMotion, HomeScreen and PlaybackEvidence on Android 14 without a device (test/robolectric), the texts
-//                    (SignalTextsTest), the card and the full panel in every language (SignalLanguagesTest)
+//                    (SignalTextsTest), the card and the full panel in every language (SignalLanguagesTest), who gets the keys while
+//                    a card is on screen (CardKeysTest)
 //   script           the HDMI receiver bridge on a fake root
 //   pitest           ./gradlew :lumen-signal:pitest (mutation score of the plain classes)
 plugins {
@@ -33,7 +34,7 @@ sourceSets.main {
 // the Android classes of the Robolectric tests, with what they need of the other modules
 lumen.androidClasses(listOf(src, ui) + listOf("lumen-remote", "lumen-icons", "lumen-common-strings").map { lumen.core(it).resolve("src") }.filter { it.isDirectory },
     "org/lumen/signal/PanelMotion.java", "org/lumen/signal/HomeScreen.java", "org/lumen/signal/PlaybackEvidence.java", "org/lumen/signal/SignalWindow.java",
-    "org/lumen/signal/SignalPanel.java")
+    "org/lumen/signal/SignalPanel.java", "org/lumen/signal/CardHold.java")
 val res = listOf("lumen-signal", "lumen-common-strings", "lumen-remote", "lumen-icons", "lumen-ui").map { lumen.core(it).resolve("res") }
 lumen.resourceNames("org.lumen.projector", *res.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
