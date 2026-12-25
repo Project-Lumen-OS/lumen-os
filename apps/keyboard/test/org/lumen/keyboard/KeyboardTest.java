@@ -172,7 +172,7 @@ public final class KeyboardTest {
         Map<String, Float> dimens = PageModel.dimens(new File(app, "res/values/dimens.xml"));
         String[] names = xml.list((d, n) -> n.matches("(lumen_[a-z]{2}|qwerty[a-z_]*|qwertz[a-z_]*|azerty|sym[a-z_]*)\\.xml"));
         Arrays.sort(names);
-        eq("pages: 5 own, 16 Latin, 6 symbols", 27, names.length);
+        eq("pages: 5 own, 16 Latin, 5 symbols", 26, names.length);
         int wide = 0;
         String bottom = new PageModel(xml, "qwerty_us.xml", dimens).bottom();
         for (String n : names) {

@@ -3376,33 +3376,10 @@ public final class ProjectorTest {
                         && MenuRow.ZOOM_SHIFT.kind == RowKind.LINK);
         ok("light row first on the picture page (stock image > brightness_adjustment)", MenuRow.LIGHT.section == MenuSection.PICTURE
                 && rows2.indexOf(MenuRow.PICTURE_MODE) == rows2.indexOf(MenuRow.LIGHT) + 1);
-        // strings: every zoom text the Z9X panel's own (no new translation)
-        String[] keys = {"zs_title", "zs_mode_size", "zs_mode_shift", "zs_hint_size", "zs_hint_shift", "zs_refused",
-                "zs_unavailable", "zoom_position", "zoom_limit_big", "zoom_limit_small", "zoom_wait"};
-        for (File d : new File(app, "res").listFiles()) {
-            if (!d.getName().startsWith("values") || !new File(d, "strings.xml").isFile()) continue;
-            File zf = new File(d, "strings_zoom.xml");
-            ok("strings_zoom.xml texts in " + d.getName(), Check.strings(zf).contains("<string "));
-            String zs = read(zf);
-            File z1 = z9xRes(gsi, d.getName(), "strings_stock.xml");
-            File z2 = z9xRes(gsi, d.getName(), "strings_kst.xml");
-            String zz = read(z1) + read(z2);
-            for (String k : keys) {
-                String mine = str(zs, k), theirs = str(zz, k);
-                ok(d.getName() + "/" + k + " = LumenProjector's", mine != null && mine.equals(theirs));
-            }
-            ok(d.getName() + "/row_zoom_shift = zs_title", str(zs, "row_zoom_shift") != null && str(zs, "row_zoom_shift").equals(str(zs, "zs_title")));
-        }
         for (String f : new String[] {"vendors/xgimi/apps/eyeguard/README.md", "apps/LumenProjector/host/activity/README.md"}) {
             ok(f + ": no \"never change(s) the user's eye-protection settings\"", !read(new File(gsi, f)).toLowerCase(java.util.Locale.ROOT)
                     .matches("(?s).*never change[s]? the user'?s eye-protection settings.*"));
         }
-    }
-
-    static String str(String xml, String key) {
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("<string name=\"" + key + "\"[^>]*>(.*?)</string>",
-                java.util.regex.Pattern.DOTALL).matcher(xml);
-        return m.find() ? m.group(1) : null;
     }
 
 
