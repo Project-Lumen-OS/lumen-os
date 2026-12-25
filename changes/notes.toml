@@ -274,6 +274,24 @@ ru = "Первый запуск после установки и после об
 short = ["A much shorter first start.", "Первый запуск намного короче."]
 
 [[note]]
+id = "sound-output-marks"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei hb"
+from = "sound-output-1226.md"
+en = "The page Sound output marks the output that plays now. Before, it could mark headphones or a soundbar that were switched off. The audio format shows there only when a soundbar or the optical output can use it."
+ru = "Страница «Вывод звука» отмечает тот выход, на котором звук идёт сейчас. Раньше она могла отмечать выключенные наушники или саундбар. Формат звука виден там, только когда он нужен саундбару или оптическому выходу."
+short = ["The sound page marks what plays.", "Страница звука отмечает то, что играет."]
+
+[[note]]
+id = "soundbar-back"
+day = "2026-12-26"
+for = "z9x rs20 t10"
+from = "sound-output-1226.md"
+en = "Choose the soundbar in Sound output, and it comes back from its Bluetooth input by itself. It stays in the list while it is away, and the volume keys change the projector while the projector plays."
+ru = "Выберите саундбар на странице «Вывод звука», и он сам вернётся со своего входа Bluetooth. Он остаётся в списке, пока его звука нет, а кнопки громкости меняют громкость проектора, пока играет сам проектор."
+short = ["The soundbar comes back by itself.", "Саундбар возвращается сам."]
+
+[[note]]
 id = "ai-contrast"
 day = "2026-12-24"
 for = "titan"

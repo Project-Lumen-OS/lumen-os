@@ -91,17 +91,14 @@ paced by `HalLog`: a change at once, the same text at most once a minute).
 (the design notes: stock vs X50 table and evidence; allow list rows marked `x50-hdmi`, 61 rows
 in all). Background modules started by `App` (X50 only): `AudioPath` (the vendor sound path report of the stock
 libxgimiaudiopolicy.so: GmAudioManager 2 setAudioOutput(100 / P), read 3 + `vender.xgimi.audio.ready`, the HAL
-switch_start / switch_end around ARC, Bluetooth sink and level), `AudioOutput` (sound output Auto / Speaker / Soundbar
-(ARC, eARC) / Bluetooth / headphones / USB through `setPreferredDeviceForStrategy`, SPDIF never a media output, audio
-format PCM / Passthrough / Auto as `digital_output_format`, never chosen = PCM, CEC System Audio and volume control
-following the choice), `HdmiVolume` (`spk_volume` follows the music volume on the confirmed speaker, never on ARC),
+switch_start / switch_end around ARC, Bluetooth sink and level), the sound output and its format (`apps/core/lumen-audio`, `SoundOutput`), `HdmiVolume` (`spk_volume` follows the music volume on the confirmed speaker, never on ARC),
 `HdmiSource` (GmTvManager 3 switchInputSource(1..3 / 0) follows the HDMI port org.lumen.tvinput shows, as stock xhplayer
 TV.switchInputSource), `EarcLink` (TV 79 eARC link -> the plain HDMI ARC output, as stock XRMService seteARCStatus). Menu rows: Sound output, Audio format (with a soundbar), eARC (TV 65 / 66), and the HDMI section:
 HDMI version 1.4 / 2.0 (TV 39 / 40, values 1 / 2), colour range (TV 63 / 64), game mode Off / On / Auto (DISPLAY 147 /
 146 / 76, read 77 + 148), Auto game mode On ALLM signal / On game console (TV 129 / 130, shown only while the
 game mode reads Auto, as stock; a step sends the other value), HDMI input options (org.lumen.tvinput settings: source at
 power-on, HDMI-CEC, auto switch). The HDMI-only rows act only while TV 4 reads HDMI 1..3; otherwise they say so.
-Plain-Java rules `AudioRules`, `HdmiSequences`, `HdmiHal`; tests `test/org/lumen/x50/projector/HdmiAudioTest.java`. `KeyReceiver` takes every projector key (voice, focus, focus
+Plain-Java rules `HdmiRules`, `HdmiSequences`, `HdmiHal`; tests `test/org/lumen/x50/projector/HdmiAudioTest.java`. `KeyReceiver` takes every projector key (voice, focus, focus
 steps, keystone, lens, Ambient, app keys, sound mode, remote low battery).
 
 Gear key: the remote's gear (BT scan code 66, IR 192) is `KEYCODE_SETTINGS` in the Lumen key layouts
