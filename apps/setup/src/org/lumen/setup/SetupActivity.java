@@ -812,7 +812,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     /** The card for the next question. While it is up the step below takes no focus, whatever comes in from the network. */
     public Ask ask() {
         mAsk.hide();
-        View before = getCurrentFocus();
+        View before = mRoot.findFocus();
         ViewGroup[] below = {mSplit, mFull};
         for (ViewGroup g : below) g.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         mAsk.whenClosed(() -> {

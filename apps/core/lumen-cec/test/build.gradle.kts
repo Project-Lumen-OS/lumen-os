@@ -26,3 +26,4 @@ lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory }
     *listOf("CecPage", "CecStockDefaults", "CecSwitches", "HdmiWake", "StandbyToDevices").map { "org/lumen/projector/cec/$it.java" }.toTypedArray())
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
+lumen.resourceNames("org.lumen.remote.art")

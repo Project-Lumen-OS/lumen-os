@@ -25,6 +25,7 @@ lumen.androidClasses(modules.map { it.resolve("src") }.filter { it.isDirectory }
     "org/lumen/voice/MicKey.java", "org/lumen/voice/VoiceKeyActivity.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
+lumen.resourceNames("org.lumen.remote.art")
 
 // the languages that the menu offers have to be languages that the assistant can store
 tasks.named<Test>("robolectricTest") { lumen.fileProperty(this, "menu", lumen.gsi.resolve("devices/_menu/base.menu.json")) }

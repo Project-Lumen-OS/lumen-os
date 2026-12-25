@@ -27,6 +27,7 @@ lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter 
     "org/lumen/projector/panel/GmpfSensorReader.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
+lumen.resourceNames("org.lumen.remote.art")
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
 
 tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "devices/g0082/sensors.tsv", "devices/g0082/hal", "vendors/xgimi/lines/rs20/hal", "vendors/xgimi/hal/hidl-gmpf/test/menu") }

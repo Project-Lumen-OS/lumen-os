@@ -109,6 +109,7 @@ val res = (modules + core + host).map { it.resolve("res") }.filter { it.isDirect
 lumen.resourceNames("org.lumen.projector", *res)
 lumen.resourceNames("org.lumen.x50.projector", *res)
 lumen.resourceNames("org.lumen.icons")
+lumen.resourceNames("org.lumen.remote.art")
 
 tasks.named<Test>("robolectricTest") {
     lumen.readsTree(this, "vendors/xgimi/platforms/mt9681/sensors.tsv", "apps/eyeguard/AndroidManifest.xml")

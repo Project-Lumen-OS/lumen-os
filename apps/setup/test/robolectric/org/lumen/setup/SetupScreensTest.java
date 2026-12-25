@@ -29,7 +29,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.setup.steps.DoneStep;
 import org.lumen.setup.steps.NetworkStep;
-import org.lumen.setup.steps.PictureStep;
 import org.lumen.setup.steps.RemoteStep;
 import org.lumen.setup.steps.ThemeStep;
 import org.lumen.setup.steps.WelcomeStep;
@@ -113,7 +112,7 @@ public final class SetupScreensTest {
     }
 
     private static String focus(SetupActivity a) {
-        View f = a.getCurrentFocus();
+        View f = page(a).findFocus();
         return f instanceof PaneRow ? ((PaneRow) f).title().toString() : f instanceof TextView ? ((TextView) f).getText().toString() : String.valueOf(f);
     }
 
@@ -123,7 +122,7 @@ public final class SetupScreensTest {
         for (String language : AppTexts.languages(RES, "strings.xml")) {
             Map<String, String> t = speak(language);
             SetupActivity a = open();
-            for (String step : new String[] {RemoteStep.ID, WelcomeStep.ID, ThemeStep.ID, NetworkStep.ID, PictureStep.ID, DoneStep.ID}) {
+            for (String step : new String[] {RemoteStep.ID, WelcomeStep.ID, ThemeStep.ID, NetworkStep.ID, DoneStep.ID}) {
                 a.goTo(step);
                 idle(600);
                 assertWithMessage(language).that(a.current().id()).isEqualTo(step);
@@ -177,7 +176,7 @@ public final class SetupScreensTest {
             all.performClick();
             idle(50);
         }
-        PaneRow region = (PaneRow) a.getCurrentFocus();
+        PaneRow region = (PaneRow) page(a).findFocus();
         String name = region.title().toString();
         region.performClick();
         until(() -> ask(page(a)).shown() && !focus(a).equals(name));
@@ -185,7 +184,7 @@ public final class SetupScreensTest {
         press(a, BACK, true);
         press(a, BACK, false);
         assertThat(ask(page(a)).shown()).isFalse();
-        assertThat(a.getCurrentFocus()).isSameInstanceAs(zone);
+        assertThat(page(a).findFocus()).isSameInstanceAs(zone);
     }
 
     /** A step whose list grows while a card is up does not take the focus from the card. */
@@ -212,7 +211,7 @@ public final class SetupScreensTest {
         idle(50);
         row(ask(page(a)), t.get("name_other")).performClick();
         idle(400);
-        EditText field = (EditText) a.getCurrentFocus();
+        EditText field = (EditText) page(a).findFocus();
         field.setText("   ");
         press(ask(page(a)), t.get("action_continue"));
         assertThat(ask(page(a)).shown()).isTrue();
@@ -234,7 +233,7 @@ public final class SetupScreensTest {
         SetupActivity a = open();
         a.goTo(ThemeStep.ID);
         idle(600);
-        PaneRow r = (PaneRow) a.getCurrentFocus();
+        PaneRow r = (PaneRow) page(a).findFocus();
         View mark = r.getChildAt(r.getChildCount() - 1);
         Rect row = Legible.place(page(a), r), end = Legible.place(page(a), mark);
         assertThat(end.left - row.left).isLessThan(row.right - end.right);

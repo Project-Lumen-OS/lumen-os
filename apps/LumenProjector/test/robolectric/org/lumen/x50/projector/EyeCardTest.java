@@ -27,6 +27,7 @@ import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.page.Ask;
+import org.lumen.ui.page.PaneRow;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
@@ -94,23 +95,26 @@ public final class EyeCardTest {
         idle(500);
     }
 
-    private static List<TextView> buttons(View v) {
-        List<TextView> out = new ArrayList<>();
-        if (v instanceof TextView && v.isClickable() && v.isShown()) out.add((TextView) v);
+    /** The buttons and the rows of a list. */
+    private static List<View> buttons(View v) {
+        List<View> out = new ArrayList<>();
+        if ((v instanceof TextView || v instanceof PaneRow) && v.isClickable() && v.isShown()) out.add(v);
         for (int i = 0; v instanceof ViewGroup && i < ((ViewGroup) v).getChildCount(); i++) out.addAll(buttons(((ViewGroup) v).getChildAt(i)));
         return out;
     }
 
+    private static String name(View b) { return (b instanceof PaneRow ? ((PaneRow) b).title() : ((TextView) b).getText()).toString(); }
+
     private List<String> choices() {
         List<String> out = new ArrayList<>();
-        for (TextView b : buttons(ask)) out.add(b.getText().toString());
+        for (View b : buttons(ask)) out.add(name(b));
         return out;
     }
 
     /** Goes to the button and presses OK. */
     private void choose(String name) {
-        for (TextView b : buttons(ask)) {
-            if (!name.contentEquals(b.getText())) continue;
+        for (View b : buttons(ask)) {
+            if (!name.equals(name(b))) continue;
             b.requestFocus();
             press(OK);
             return;
@@ -118,7 +122,7 @@ public final class EyeCardTest {
         throw new AssertionError("no " + name + " in " + choices());
     }
 
-    private String focus() { return ((TextView) ask.findFocus()).getText().toString(); }
+    private String focus() { return name(ask.findFocus()); }
 
     // ------------------------------------------------------------------ a model with the switch alone
     @Test public void theCardAsksBeforeAnythingIsSent() {
