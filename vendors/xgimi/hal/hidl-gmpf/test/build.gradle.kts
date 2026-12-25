@@ -7,6 +7,7 @@
 //                    StandbyTraceTest: the standby, every call to the light and to Android with its time;
 //                    StandbyStateTest: what others hear of it; BootDarkTest: which boot is powered off again
 //                    HidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
+//                    HidlGameTest (gmpf/test/robolectric GameDoorsTrace): a speed of the game mode from the projector menu and the game menu
 //                    HidlPictureTest: the names and the values of the picture modes and colour temperatures
 //                    HidlStereoTest: the stock's 3D over the same IGmpf
 //                    MotorControllerTest: the focus motor, also as the Play 6 drives it

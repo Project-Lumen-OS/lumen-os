@@ -247,14 +247,14 @@ public final class GameHdrTest {
         try {
             q.calls = "";
             assertWithMessage("no store: nothing read")
-                    .that(GameHdr.apply(q).startsWith("kept") && q.calls.isEmpty()).isTrue();
+                    .that(GameHdr.apply(q, q).startsWith("kept") && q.calls.isEmpty()).isTrue();
             Mem app = new Mem();
             GameHdr.install(app);
             assertWithMessage("installed, nothing picked yet").that(GameHdr.installed() && !GameHdr.picked()).isTrue();
             assertWithMessage("installed: a pick in game is kept")
                     .that(GameHdr.chose(true, 1, GameHdr.OFF) && app.v == GameHdr.OFF && GameHdr.picked()).isTrue();
             assertWithMessage("installed: the check uses it")
-                    .that(GameHdr.apply(q).startsWith("back") && !q.dtm).isTrue();
+                    .that(GameHdr.apply(q, q).startsWith("back") && !q.dtm).isTrue();
             GameHdr.install(null);
             assertWithMessage("dropped: no pick").that(!GameHdr.installed() && !GameHdr.picked()).isTrue();
         } catch (Exception e) {
