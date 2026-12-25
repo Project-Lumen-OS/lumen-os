@@ -13,7 +13,8 @@ The packages are signed before the image is packed, not behind it: `signOrder` s
 | ota | the update package, its signature and the file that installed systems ask for an update | not in Gradle yet, `release/ota` |
 | live-catalogue | Lumen OS Live offers the version for the stocks that it may start | not in Gradle yet, the new workflow only rehearses it |
 
-The workflow `release.yml` has these stages in this order. Each one needs somebody who lets it go, and today each one ends with `not connected yet`. [tools/release/README.md](../tools/release/README.md) describes the scripts that do the work until then.
+The workflow `release.yml` has these stages in this order. Each one needs somebody who lets it go, and today each one ends with `not connected yet`. [tools/release/README.md](../tools/release/README.md) describes the scripts that do the work until then. `tools/release/wave.py` runs those of the stages
+release and ota for all models that get a beta, and stops where a signature or a person is needed.
 
 ## Checking build, beta, stable
 
@@ -43,4 +44,4 @@ So `1.0.10-beta5` is 1001005 and `1.0.10` is 1001099. One version has room for 4
 
 ## What went out
 
-[CHANGELOG.md](../CHANGELOG.md) has the changes of each version. What the next one brings stands in [CHANGELOG-next.md](../CHANGELOG-next.md) and [changes](../changes/README.md): whoever changes what users see adds a file there. The images are on the [releases page](https://github.com/Project-Lumen-OS/lumen-os/releases), with `SHA256SUMS` and its signature. The public certificates are in `keys/public` and `devices/<model>/certs`.
+[CHANGELOG.md](../CHANGELOG.md) has the changes of each version. What the next one brings stands in [CHANGELOG-next.md](../CHANGELOG-next.md) and [changes](../changes/README.md): whoever changes what users see adds a file there. What a release says to its users is written in [changes/notes.toml](../changes/notes.toml). The images are on the [releases page](https://github.com/Project-Lumen-OS/lumen-os/releases), with `SHA256SUMS` and its signature. The public certificates are in `keys/public` and `devices/<model>/certs`.
