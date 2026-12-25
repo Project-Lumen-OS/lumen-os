@@ -16,8 +16,8 @@
 //                    EyeKeysTest: the keys while the eye protection window is up; LevelLoanTest: the light level that a page of
 //                    the Play 6 borrows
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
-//                    EyeCoverTest: what opens on the MT9681 family while the eye protection, the installer, another or an unknown app
-//                    is in front; EyeCardTest: the switch over the cover, and what it sends
+//                    EyeCoverTest, KeyReceiverTest: what opens on the MT9681 family, and with which key, while the eye protection, the
+//                    installer, another or an unknown app is in front; EyeCardTest: the switch over the cover, and what it sends
 //                    PanelReceiverTest: where a menu request leads on the MT9681 family; SerialPortTest: what a command of its
 //                    serial port writes; X50KeySleepTest: how it sleeps; X50MenuPagesTest: its own page
 //                    VendorEventsTest: the callbacks of the vendor that starts, and of one that starts again

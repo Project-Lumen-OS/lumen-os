@@ -2,15 +2,13 @@
 package org.lumen.x50.projector;
 
 import static com.google.common.truth.Truth.assertThat;
-import static com.google.common.truth.Truth.assertWithMessage;
-import static org.robolectric.Shadows.shadowOf;
+import static org.lumen.x50.projector.Screen.GUARD;
+import static org.lumen.x50.projector.Screen.HOME;
+import static org.lumen.x50.projector.Screen.INSTALLER;
 
-import android.app.ActivityManager;
 import android.app.Application;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.view.KeyEvent;
 import android.view.View;
 
 import java.nio.file.Files;
@@ -31,66 +29,26 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-import org.robolectric.shadows.ShadowSystemProperties;
 import org.robolectric.util.ReflectionHelpers;
 
 /**
- * What opens while LumenEyeGuard covers the picture of an MT9681 projector: the eye card and nothing else, whichever key is pressed
- * and whoever asks. While the app in front cannot be read, nothing opens at all.
+ * What opens while LumenEyeGuard covers the picture of an MT9681 projector: the eye card and nothing else, whoever asks. While the app
+ * in front cannot be read, nothing opens at all. The keys: KeyReceiverTest.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class})
 public final class EyeCoverTest {
-    private static final String GUARD = "org.lumen.x50.eyeguard", HOME = "org.lumen.home", INSTALLER = "org.lumen.dsuinstall";
-    private static final int GEAR = KeyEvent.KEYCODE_SETTINGS, GEAR_HOLD = KeyEvent.KEYCODE_TV_MEDIA_CONTEXT_MENU,
-            VOICE = KeyEvent.KEYCODE_SEARCH, APPS = KeyEvent.KEYCODE_TV_SATELLITE, DREAM = KeyEvent.KEYCODE_TV_SATELLITE_SERVICE;
-    /** Every other key of the remotes that opens a page or starts something. */
-    private static final int[] OTHERS = {KeyEvent.KEYCODE_TV_INPUT, VOICE, APPS, DREAM, KeyEvent.KEYCODE_FOCUS, KeyEvent.KEYCODE_TV_CONTENTS_MENU,
-            KeyEvent.KEYCODE_MEDIA_STEP_BACKWARD, KeyEvent.KEYCODE_MEDIA_STEP_FORWARD, KeyEvent.KEYCODE_TV_NETWORK, KeyEvent.KEYCODE_TV_ZOOM_MODE,
-            KeyEvent.KEYCODE_TV_TIMER_PROGRAMMING, KeyEvent.KEYCODE_TV_NUMBER_ENTRY, KeyEvent.KEYCODE_TV_TERRESTRIAL_ANALOG, KeyEvent.KEYCODE_TV_AUDIO_DESCRIPTION};
-
     private final Application app = RuntimeEnvironment.getApplication();
     private final String own = app.getPackageName();
 
     @Before public void aProjector() {
-        NamedResources.use(R.class);
-        ShadowSystemProperties.override("ro.lumen.device", "g0111");
-        ShadowSystemProperties.override("ro.boot.xgimi.modelname", "G0111");
-        assertThat(App.isX50()).isTrue();
-        ReflectionHelpers.setStaticField(KeyReceiver.class, "sLastLongAt", -KeyReceiver.LONG_ONCE_MS);
-        ReflectionHelpers.setStaticField(KeyReceiver.class, "sMicDown", false);
+        Screen.ofX50();
         ReflectionHelpers.setStaticField(ActivityPanelHost.class, "sInstance", null);       // it keeps the application of its first test
     }
 
-    /** The apps on the screen, the front one first; null for one that Android does not name. */
-    private void screen(String... packages) {
-        List<ActivityManager.RunningTaskInfo> tasks = new ArrayList<>();
-        for (String p : packages) {
-            ActivityManager.RunningTaskInfo t = new ActivityManager.RunningTaskInfo();
-            t.topActivity = p == null ? null : new ComponentName(p, p + ".Main");
-            tasks.add(t);
-        }
-        shadowOf(app.getSystemService(ActivityManager.class)).setTasks(tasks);
-    }
+    private void screen(String... packages) { Screen.show(app, packages); }
 
-    private void event(int action, int code, long heldMs) {
-        new KeyReceiver().onReceive(app, new Intent(Intent.ACTION_GLOBAL_BUTTON)
-                .putExtra(Intent.EXTRA_KEY_EVENT, new KeyEvent(1_000, 1_000 + heldMs, action, code, 0)));
-    }
-
-    private void press(int code) {
-        event(KeyEvent.ACTION_DOWN, code, 0);
-        event(KeyEvent.ACTION_UP, code, 100);
-    }
-
-    /** What was started since the last call: classes of this app, actions of other ones. */
-    private List<String> started() {
-        List<String> out = new ArrayList<>();
-        for (Intent i; (i = shadowOf(app).getNextStartedActivity()) != null; ) {
-            out.add(i.getComponent() == null ? i.getAction() : i.getComponent().getShortClassName().replaceAll(".*\\.", ""));
-        }
-        return out;
-    }
+    private List<String> started() { return Screen.started(app); }
 
     private static Front front(String own, String... tops) {
         List<String> l = new ArrayList<>();
@@ -150,61 +108,6 @@ public final class EyeCoverTest {
     @Test public void theCoverIsLumenEyeGuard() throws Exception {
         String manifest = Files.readString(Path.of(System.getProperty("lumen.gsi"), "apps/eyeguard/AndroidManifest.xml"));
         assertThat(manifest).contains("package=\"" + EyeCover.GUARD + "\"");
-    }
-
-    // ------------------------------------------------------------------ the keys
-    @Test public void overTheCoverTheGearOpensTheEyeCard() {
-        screen(GUARD, HOME);
-        press(GEAR);
-        assertThat(started()).containsExactly("EyeCardActivity");
-        press(GEAR_HOLD);
-        assertThat(started()).containsExactly("EyeCardActivity");
-    }
-
-    /** A remote that reports a held gear as a long press and once more as its own hold: the card must not close again. */
-    @Test public void oneHoldOfTheGearIsOnePress() {
-        screen(GUARD, HOME);
-        event(KeyEvent.ACTION_UP, GEAR, 900);
-        event(KeyEvent.ACTION_UP, GEAR_HOLD, 0);
-        assertThat(started()).containsExactly("EyeCardActivity");
-    }
-
-    @Test public void noOtherKeyOpensAnythingOverTheCover() {
-        for (String[] s : new String[][] {{GUARD, HOME}, {own, GUARD, HOME}, {GUARD, INSTALLER}}) {
-            screen(s);
-            for (int code : OTHERS) {
-                press(code);
-                assertWithMessage(KeyEvent.keyCodeToString(code) + " over " + s[0]).that(started()).isEmpty();
-            }
-        }
-        assertThat(shadowOf(app).getBroadcastIntents()).isEmpty();
-    }
-
-    @Test public void noKeyOpensAnythingOverAnUnknownApp() {
-        screen((String) null);
-        press(GEAR);
-        press(GEAR_HOLD);
-        for (int code : OTHERS) press(code);
-        assertThat(started()).isEmpty();
-    }
-
-    @Test public void overAnyOtherAppTheKeysWork() {
-        screen(HOME);
-        press(VOICE);
-        press(APPS);
-        press(DREAM);
-        assertThat(started()).containsExactly(KeyReceiver.ACTION_VOICE, Intent.ACTION_ALL_APPS, "Somnambulator");
-    }
-
-    /** The cover came up while somebody spoke: Lumen Home must hear that the key is up. */
-    @Test public void aKeyThatWasDownBeforeTheCoverStillEnds() {
-        screen(HOME);
-        event(KeyEvent.ACTION_DOWN, VOICE, 0);
-        screen(GUARD, HOME);
-        event(KeyEvent.ACTION_UP, VOICE, 400);
-        List<String> sent = new ArrayList<>();
-        for (Intent i : shadowOf(app).getBroadcastIntents()) sent.add(i.getAction());
-        assertThat(sent).containsExactly(KeyReceiver.ACTION_MIC_UP);
     }
 
     // ------------------------------------------------------------------ requests and pages
