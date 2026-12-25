@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Korean translation of res/values/lumen_web_strings.xml. -->
+<resources>
+    <string name="lumen_web_open">휴대전화나 컴퓨터에서 여세요</string>
+    <string name="lumen_web_code">코드 %1$s</string>
+    <string name="lumen_web_note">코드 %1$s, %2$s</string>
+</resources>

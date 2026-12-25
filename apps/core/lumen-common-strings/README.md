@@ -15,7 +15,7 @@ module that holds an alias names it in `depends=`.
   fewer languages stand in its list, with the reason.
 - `python3 tools/i18n/share.py check` (a row of tools/suites.tsv): fails when one English text is
   defined in two places, unless `known_dups.tsv` names exactly those places with the reason (translations that
-  differ, an app with English and Russian only, an app built without a recipe). The list only shrinks.
+  differ, an app built without a recipe). The list only shrinks.
 - `python3 tools/i18n/share.py apply`: folds every set of places with the same English and the same translation in
   all 17 locales into this module, writes the aliases, the recipes and `depends=`; then
   `python3 tools/i18n/share.py known`.

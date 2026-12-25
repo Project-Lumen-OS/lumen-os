@@ -28,10 +28,6 @@ PLURALS = {"ru": "one few many other", "uk": "one few many other", "be": "one fe
            "es": "one many other", "it": "one many other", "pt": "one many other", "pt-rBR": "one many other",
            "zh-rCN": "other", "zh-rTW": "other", "ja": "other", "ko": "other", "ar": "zero one two few many other"}
 FEWER = {
-    "apps/core/lumen-module-web/res": (["ru"], "a page of the Store modules, not translated further yet"),
-    "apps/core/lumen-sensors/res": (["ru"], "not translated further yet"),
-    "apps/core/lumen-signal/res": (["ru"], "not translated further yet"),
-    "apps/live-installer/res": (["ru"], "not translated further yet: one language on a screen, so all of it or none"),
     "support/apps/LumenInfo/res": (["ru"], "an app for developers"),
 }
 FOREIGN = {

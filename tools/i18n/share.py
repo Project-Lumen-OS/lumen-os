@@ -127,24 +127,6 @@ def recipes():
     return out
 
 
-def own_texts(unit):
-    d = os.path.join(ROOT, unit, "res", "values")
-    return os.path.isdir(d) and any('translatable="false"' not in a for f in os.listdir(d) if f.endswith(".xml")
-                                    for _, a, _, _ in strings_in(os.path.join(d, f)))
-
-
-def partial_apps(recs):
-    """Units assembled into an app whose own texts lack locales (LumenInstaller, LumenDsuInstall, LumenFiles: English
-    and Russian): the module would add 16 locale folders to it, so its places stay copies."""
-    out = set()
-    for f, units, mods in recs:
-        tops = [u for u in units if u.startswith("apps/") and not u.startswith("apps/core/")
-                and own_texts(u)]
-        if any(not all(os.path.isdir(os.path.join(ROOT, u, "res", "values-" + l)) for l in LOCALES) for u in tops):
-            out |= units
-    return out
-
-
 def raw_built(recs):
     """Units some build compiles without a recipe: an app folder named by app_dirs.tsv with no recipe of its own,
     and every app folder no recipe assembles."""
@@ -169,9 +151,6 @@ def classify(d, recs):
         bad = sorted({u for u, _ in ks if u in raw or u not in built})
         if bad:
             why.append("built without a recipe: " + " ".join(bad))
-        part_app = sorted({u for u, _ in ks if u in partial_apps(recs)} - set(bad))
-        if part_app:
-            why.append("in an app with English and Russian only: " + " ".join(part_app))
         if "<" in en:
             why.append("markup")
         if len({d[k]["attrs"] for k in ks}) > 1:
@@ -341,7 +320,6 @@ def classes(d, recs):
     """[(English, [places])]: the places of one text that can be one text, i.e. the same English, attributes and
     translation in all 17 locales (pt = pt-rBR), no markup, every place built through a recipe."""
     raw, built = raw_built(recs)
-    raw = raw | partial_apps(recs)
     out = []
     for en, ks in sorted(groups(d).items()):
         by = {}

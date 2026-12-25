@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic translation of res/values/lumen_web_strings.xml. -->
+<resources>
+    <string name="lumen_web_open">افتح على هاتف أو حاسوب</string>
+    <string name="lumen_web_code">الرمز %1$s</string>
+    <string name="lumen_web_note">الرمز %1$s، %2$s</string>
+</resources>

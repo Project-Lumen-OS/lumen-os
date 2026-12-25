@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simplified Chinese translation of res/values/lumen_web_strings.xml. -->
+<resources>
+    <string name="lumen_web_open">在手机或电脑上打开</string>
+    <string name="lumen_web_code">代码 %1$s</string>
+    <string name="lumen_web_note">代码 %1$s，%2$s</string>
+</resources>

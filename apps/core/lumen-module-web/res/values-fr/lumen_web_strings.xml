@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French translation of res/values/lumen_web_strings.xml. -->
+<resources>
+    <string name="lumen_web_open">À ouvrir sur un téléphone ou un ordinateur</string>
+    <string name="lumen_web_code">Code %1$s</string>
+    <string name="lumen_web_note">Code %1$s, %2$s</string>
+</resources>
