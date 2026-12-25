@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Plain words for people (2026-11-11): short sentences, no semicolons, no long dashes, no technical terms.
-  test/strings_check.py checks every locale of both installer apps.
+  Plain words for people: short sentences, no semicolons, no long dashes, no technical terms, in every language (InstallerTextsTest).
 -->
 <resources>
     <string name="app_name">Install Lumen OS permanently</string>
-    <string name="offer_title">Install Lumen OS permanently</string>
-    <string name="offer_sub">This is Lumen OS Live. You can install Lumen OS permanently, without a computer. Your XGIMI system stays on the projector.</string>
-    <string name="offer_short">This is Lumen OS Live. Install permanently, no computer needed.</string>
+    <string name="offer_title">@string/app_name</string>
 
     <!-- welcome -->
     <string name="intro">You are in Lumen OS Live. Your XGIMI system is still there and has not changed. Here you can install Lumen OS permanently. It takes about 10 minutes.</string>
@@ -18,8 +15,8 @@
     <string name="google_no">No</string>
     <string name="google_fixed_on">This version of Lumen OS already has Google services.</string>
     <string name="google_fixed_off">This version of Lumen OS cannot add Google services.</string>
-    <string name="btn_continue">Continue</string>
-    <string name="btn_not_now">Not now</string>
+    <string name="btn_continue">@string/lumen_continue</string>
+    <string name="btn_not_now">@string/lumen_not_now</string>
     <string name="not_dsu">This screen works only in Lumen OS Live. Lumen OS is already installed here.</string>
 
     <!-- Google download -->
@@ -28,11 +25,10 @@
     <string name="dl_progress">%1$s of %2$s MB</string>
     <string name="dl_failed">The download stopped. Please check the internet connection and try again.</string>
     <string name="dl_bad">The downloaded file is damaged. It was deleted. Please try again.</string>
-    <string name="btn_retry">Try again</string>
-    <string name="btn_back">Back</string>
+    <string name="btn_retry">@string/lumen_try_again</string>
+    <string name="btn_back">@string/lumen_back</string>
 
     <!-- check -->
-    <string name="btn_check">Check</string>
     <string name="checking">Checking your projector. Nothing changes yet.</string>
     <string name="ready_title">All set</string>
     <string name="ready_body">Your projector is ready for Lumen OS.</string>
@@ -56,7 +52,7 @@
     <string name="chk_model">This projector model is not supported.</string>
     <string name="chk_revision">This projector with this XGIMI firmware is not supported yet.</string>
     <string name="chk_product">The XGIMI firmware on this projector belongs to another model. Please restore its own XGIMI firmware first.</string>
-    <string name="chk_config">The XGIMI firmware on this projector belongs to another model. Please restore its own XGIMI firmware first.</string>
+    <string name="chk_config">@string/chk_product</string>
     <string name="chk_switch">Installing is turned off in this version of Lumen OS.</string>
     <string name="chk_dsu">Lumen OS is not running as Lumen OS Live.</string>
     <string name="chk_image">This Lumen OS is made for another projector.</string>
@@ -83,9 +79,9 @@
     <string name="chk_google_channel">This version of Lumen OS cannot keep Google services after updates.</string>
 
     <!-- confirm and install -->
-    <string name="btn_install">Install</string>
-    <string name="btn_cancel">Cancel</string>
-    <string name="btn_close">Close</string>
+    <string name="btn_install">@string/lumen_install</string>
+    <string name="btn_cancel">@string/lumen_cancel</string>
+    <string name="btn_close">@string/lumen_close</string>
     <string name="confirm_title">Erase everything and install?</string>
     <string name="confirm_body">At the next start the projector erases everything on it. Apps, accounts, settings and files are removed. Then Lumen OS starts. Your XGIMI system stays in its own place. Keep the projector plugged in and do not switch it off. Keep the XGIMI recovery USB stick for this model nearby.</string>
     <string name="confirm_yes">Erase and install</string>
@@ -106,33 +102,33 @@
     <string name="step_dsu">Removing Lumen OS Live</string>
     <string name="done_title">Lumen OS is installed</string>
     <string name="done_body">Press Restart. The projector clears its memory once, which takes a few minutes. Then Lumen OS starts with its setup. If Lumen OS does not start, the projector goes back to the XGIMI system by itself after a few tries. If the picture stays dark for more than 15 minutes, unplug the projector, plug it in again and switch it on with a short press.</string>
-    <string name="btn_restart">Restart</string>
+    <string name="btn_restart">@string/lumen_restart</string>
     <string name="failed_title">Installing stopped</string>
     <string name="failed_safe">Your XGIMI system has not changed and starts as usual. You can try again.</string>
     <string name="failed_unsafe">Something went wrong after the switch to Lumen OS. Please do not restart yet. Take a photo of this screen with the help code and ask for help. The XGIMI recovery USB stick for this model can bring the XGIMI system back.</string>
 
     <!-- About -->
-    <string name="about_title">About</string>
-    <string name="about_unknown">unknown</string>
+    <string name="about_title">@string/lumen_about</string>
+    <string name="about_unknown">@string/lumen_unknown</string>
     <string name="about_device_title">This projector</string>
-    <string name="about_version">Lumen OS %1$s</string>
+    <string name="about_version" translatable="false">Lumen OS %1$s</string>
     <string name="about_device">Projector: %1$s (%2$s)</string>
     <string name="about_stock">XGIMI firmware: %1$s</string>
     <string name="about_what_title">What happens</string>
     <string name="about_what_1">Lumen OS is written next to your XGIMI system. The XGIMI system itself is not changed.</string>
-    <string name="about_what_2">Everything on the projector is erased once. Apps, accounts, settings and files are removed.</string>
+    <string name="about_what_2">@string/what_1</string>
     <string name="about_what_3">If Lumen OS cannot start, the projector goes back to the XGIMI system by itself.</string>
     <string name="about_back_title">How to go back</string>
     <string name="about_back_1">In Lumen OS Live just restart the projector. It goes back to the XGIMI system.</string>
-    <string name="about_back_2">The XGIMI recovery USB stick for this model brings the XGIMI system back. The guide on the project page shows how.</string>
-    <string name="about_lic_title">Licenses</string>
+    <string name="about_back_2">@string/lumen_the_xgimi_recovery_usb_stick</string>
+    <string name="about_lic_title">@string/lumen_licenses</string>
     <string name="about_lic_lumen">Lumen OS and this app: PolyForm Noncommercial License 1.0.0.</string>
     <string name="about_lic_aosp">Android (AOSP) and LineageOS: Apache License 2.0 and other open source licenses.</string>
     <string name="about_lic_google">Google services come from the MindTheGapps project. They belong to Google and follow Google\'s own terms.</string>
-    <string name="about_project_title">Project page</string>
-    <string name="about_project_1">github.com/Project-Lumen-OS/lumen-os</string>
+    <string name="about_project_title">@string/lumen_project_page</string>
+    <string name="about_project_1" translatable="false">github.com/Project-Lumen-OS/lumen-os</string>
     <string name="about_project_2">News and help: t.me/projector_lumenos</string>
-    <string name="stats_title">Send anonymous statistics</string>
+    <string name="stats_title">@string/lumen_send_anonymous_statistics</string>
     <string name="stats_sub_on">The model, the Lumen OS version and a 4-character code made from the serial that cannot be turned back into it. Once, when you restart after the install.</string>
     <string name="stats_sub_off">Nothing is sent, also after the install. You can change this here before installing.</string>
 </resources>

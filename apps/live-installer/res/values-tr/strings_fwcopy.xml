@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turkish translation of res/values/strings_fwcopy.xml. -->
+<resources>
+    <string name="fw_body">Lumen OS için projektördeki XGIMI sistem dosyalarının iki kopyasının da aynı olması gerekir. Bu yüzden şu anda kullanılan dosyalar, bir XGIMI güncellemesinde olduğu gibi, değiştirilmeden diğer kopyanın üzerine kopyalanır. Kalibrasyon ve ayarlar olduğu gibi kalır.</string>
+    <string name="fw_allow">İzin ver ve devam et</string>
+</resources>

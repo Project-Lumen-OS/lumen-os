@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ukrainian translation of res/values/strings_fwcopy.xml. -->
+<resources>
+    <string name="fw_body">Для Lumen OS обидві копії системних файлів XGIMI на проєкторі мають збігатися, тому файли, з якими він працює зараз, копіюються поверх другої копії без змін, як під час оновлення XGIMI. Калібрування й налаштування не змінюються.</string>
+    <string name="fw_allow">Дозволити й продовжити</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish translation of res/values/strings_details.xml. -->
+<resources>
+    <string name="det_model">Modelo del proyector: compatible</string>
+    <string name="det_revision">Versión del firmware de XGIMI: compatible</string>
+    <string name="det_revision_info">Versión del firmware de XGIMI: por ahora solo comprobación</string>
+    <string name="det_firmware">Firmware de XGIMI: hecho para este proyector</string>
+    <string name="det_firmware_warn">Firmware de XGIMI: no se pudo comprobar del todo</string>
+    <string name="det_dsu">Lumen OS se ejecuta como Lumen OS Live</string>
+    <string name="det_dsu_warn">Lumen OS no se ejecuta como Lumen OS Live. Solo se hace la comprobación.</string>
+    <string name="det_image">Este Lumen OS está hecho para este proyector</string>
+    <string name="det_orange">El proyector acepta Lumen OS</string>
+    <string name="det_ab">Hay un sitio libre para Lumen OS junto al sistema XGIMI</string>
+    <string name="det_misc">El sistema XGIMI arrancó bien la última vez</string>
+    <string name="det_ota">No hay ninguna actualización de XGIMI pendiente</string>
+    <string name="det_ota_warn">No se pudo saber si hay una actualización de XGIMI pendiente</string>
+    <string name="det_ota_replaced">Hay una actualización de XGIMI sin terminar. La instalación la sustituye.</string>
+    <string name="det_leftover">No hay restos de una actualización antigua de XGIMI</string>
+    <string name="det_leftover_info">Los restos de una actualización antigua de XGIMI se limpian durante la instalación</string>
+    <string name="det_source">Lumen OS se puede leer y está comprobado</string>
+    <string name="det_super">Espacio en el proyector: suficiente. Tu sistema XGIMI se queda en su sitio.</string>
+    <string name="det_slots">Firmware propio del proyector: listo para copiar</string>
+    <string name="det_slotset">La segunda copia del firmware de XGIMI: una versión anterior, Lumen OS puede arrancar con ella</string>
+    <string name="det_vbmeta">Ajustes de arranque para Lumen OS: listos</string>
+    <string name="det_blobs">Archivos de sonido y vídeo del sistema XGIMI: listos para copiar</string>
+    <string name="det_hal">El proyector responde como Lumen OS necesita</string>
+    <string name="det_gsi">Lumen OS Live responde</string>
+    <string name="det_gsi_warn">Lumen OS Live no respondió. La instalación lo quita de todos modos.</string>
+    <string name="det_eye">Protección ocular: activada</string>
+    <string name="det_google_inside">Servicios de Google: ya incluidos en este Lumen OS</string>
+    <string name="det_power">No desenchufes el proyector hasta que Lumen OS haya arrancado</string>
+    <string name="det_stick">Ten a mano la memoria USB de recuperación de XGIMI para este modelo</string>
+    <string name="det_erase">En el próximo arranque se borra todo lo que hay en el proyector</string>
+    <string name="det_other">Otras comprobaciones: hechas</string>
+    <string name="det_other_warn">Una comprobación dio una respuesta poco clara. No impide la instalación.</string>
+    <string name="det_saved">En el proyector se ha guardado un informe completo para pedir ayuda.</string>
+    <string name="det_stopped_at">Se detuvo en: %1$s</string>
+    <string name="det_help_code">Código de ayuda: %1$s</string>
+</resources>

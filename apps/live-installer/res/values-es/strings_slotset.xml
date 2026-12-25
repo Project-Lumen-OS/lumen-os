@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish translation of res/values/strings_slotset.xml. -->
+<resources>
+    <string name="chk_slotset">El proyector guarda una segunda copia de su propio firmware de XGIMI, y Lumen OS no puede arrancar con esa copia. No ha cambiado nada. Actualiza el proyector con un archivo oficial de firmware de XGIMI desde una memoria USB. Después vuelve a iniciar Lumen OS Live desde la app Lumen OS Live e instala. También puedes instalar Lumen OS desde un ordenador. La guía de la página del proyecto explica cómo.</string>
+</resources>

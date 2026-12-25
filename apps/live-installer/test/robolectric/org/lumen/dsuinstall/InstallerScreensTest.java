@@ -1,0 +1,193 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.dsuinstall;
+
+import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Activity;
+import android.app.Application;
+import android.content.pm.ApplicationInfo;
+import android.graphics.Rect;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.test.platform.app.InstrumentationRegistry;
+
+import java.io.File;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.lumen.testkit.Legible;
+import org.lumen.testkit.NamedResources;
+import org.lumen.testkit.NoVirtualDevices;
+import org.lumen.ui.page.Ask;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.shadows.ShadowSystemProperties;
+
+/** The screens of the installer in every language: all of it can be read, and the engine's own words are on none of them. */
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = 34, qualifiers = "w1920dp-h1080dp-mdpi", shadows = {NamedResources.class, NoVirtualDevices.class})
+public final class InstallerScreensTest {
+    private static final String ENGINE = "partition odm_a of super";
+    /** What the check of a projector says when all is well, and one of each kind of refusal. */
+    private static final String[] READY = {"0\tmodel\t" + ENGINE, "0\trevision\t" + ENGINE, "0\tproduct\t" + ENGINE, "1\tota\t" + ENGINE, "3\tleftover\t" + ENGINE,
+            "0\tsuper\t" + ENGINE, "0\tslotset\t" + ENGINE, "0\tvbmeta\t" + ENGINE, "0\tblobs\t" + ENGINE, "1\tgsi\t" + ENGINE, "3\tpower\t" + ENGINE, "3\tstick\t" + ENGINE},
+            BLOCKED = {"0\tmodel\t" + ENGINE, "2\tota\t" + ENGINE, "2\tleftover\t" + ENGINE, "2\tsuper\t" + ENGINE, "2\tslotset\t" + ENGINE, "2\teye\t" + ENGINE, "2\tsomething\t" + ENGINE};
+
+    /** The installer with the report of a check in place of the file that its root side writes. */
+    public static final class Installer extends InstallActivity {
+        String[] report = {};
+
+        @Override String[] report() { return report; }
+    }
+
+    private final Application app = RuntimeEnvironment.getApplication();
+
+    @Before
+    public void lumenOsLiveRuns() throws Exception {
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false);
+        Legible.inter(new File(System.getProperty("inter")));
+        app.getApplicationInfo().flags |= ApplicationInfo.FLAG_SUPPORTS_RTL;          // as its manifest says
+        ShadowSystemProperties.override("ro.gsid.image_running", "1");
+        ShadowSystemProperties.override("sys.lumen.dsu.live", "1");
+        ShadowSystemProperties.override("sys.lumen.dsu.plan", "0123456789abcdef".repeat(4));
+        ShadowSystemProperties.override("sys.lumen.dsu.model", "G0111");
+        ShadowSystemProperties.override("sys.lumen.dsu.step", "blobs");
+        ShadowSystemProperties.override("sys.lumen.dsu.fail", "io");
+    }
+
+    private static void idle() { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400)); }
+
+    private static Map<String, String> speak(String language) throws Exception {
+        RuntimeEnvironment.setQualifiers((language.isEmpty() ? "en" : language) + "-w1920dp-h1080dp-mdpi");
+        NamedResources.use(R.class);
+        Map<String, String> t = InstallerTextsTest.texts(language);
+        NamedResources.texts(t);
+        return t;
+    }
+
+    private static <A extends Activity> A open(Class<A> type) {
+        A a = Robolectric.buildActivity(type).setup().get();
+        idle();
+        return a;
+    }
+
+    private static ViewGroup page(Activity a) { return a.findViewById(android.R.id.content); }
+
+    private static Map<String, Consumer<Installer>> screens() {
+        Map<String, Consumer<Installer>> all = new LinkedHashMap<>();
+        all.put("welcome", a -> {
+            a.offer.kind = GoogleKind.ADDON;
+            a.googleOn = a.statsOn = true;
+            a.showIntro();
+        });
+        all.put("welcome, both off", a -> {
+            a.offer.kind = GoogleKind.ADDON;
+            a.googleOn = a.statsOn = false;
+            a.showIntro();
+        });
+        all.put("download failed", a -> a.downloadFailed(false, ""));
+        all.put("ready", a -> {
+            a.report = READY;
+            a.showChecked(true);
+            details(a).performClick();
+        });
+        all.put("blocked", a -> {
+            a.report = BLOCKED;
+            a.showChecked(false);
+            details(a).performClick();
+        });
+        all.put("progress", a -> {
+            a.showProgress();
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
+        });
+        all.put("done", InstallActivity::showDone);
+        all.put("failed, the old system starts", a -> a.showFailed(true));
+        all.put("failed", a -> {
+            a.showFailed(false);
+            details(a).performClick();
+        });
+        return all;
+    }
+
+    private static Button details(Installer a) { return page(a).findViewWithTag("details"); }
+
+    @Test
+    public void everyScreenCanBeReadInEveryLanguage() throws Exception {
+        List<String> faults = new ArrayList<>();
+        for (String language : InstallerTextsTest.languages()) {
+            speak(language);
+            Installer a = open(Installer.class);
+            for (Map.Entry<String, Consumer<Installer>> screen : screens().entrySet()) {
+                screen.getValue().accept(a);
+                idle();
+                look(faults, language + " " + screen.getKey(), page(a));
+            }
+            a.report = READY;
+            a.showChecked(true);
+            a.confirmErase();
+            idle();
+            look(faults, language + " question", ask());
+            ShadowDialog.getLatestDialog().dismiss();
+            look(faults, language + " about", page(open(AboutActivity.class)));
+        }
+        assertWithMessage(String.join("\n", faults)).that(faults).isEmpty();
+    }
+
+    private static void look(List<String> faults, String where, ViewGroup page) {
+        for (String f : Legible.faults(page)) faults.add(where + ": " + f);
+        for (TextView t : Legible.texts(page)) {
+            if (t instanceof Button && t.getLineCount() > 1) faults.add(where + ": the button \"" + t.getText() + "\" takes " + t.getLineCount() + " lines");
+            if (t.getText().toString().contains(ENGINE)) faults.add(where + ": words of the engine: " + t.getText());
+        }
+    }
+
+    private static Ask ask() { return find(ShadowDialog.getLatestDialog().getWindow().getDecorView()); }
+
+    private static Ask find(View v) {
+        if (v instanceof Ask) return (Ask) v;
+        for (int i = 0; v instanceof ViewGroup && i < ((ViewGroup) v).getChildCount(); i++) {
+            Ask a = find(((ViewGroup) v).getChildAt(i));
+            if (a != null) return a;
+        }
+        return null;
+    }
+
+    /** Arabic from right to left: the first button is the one on the right, its edge under that of the title. */
+    @Test
+    public void arabicReadsFromTheRight() throws Exception {
+        Map<String, String> t = speak("ar");
+        Installer a = open(Installer.class);
+        a.report = READY;
+        a.showChecked(true);
+        idle();
+        assertThat(page(a).getLayoutDirection()).isEqualTo(View.LAYOUT_DIRECTION_RTL);
+        Rect install = place(a, t.get("btn_install")), cancel = place(a, t.get("btn_cancel")), title = place(a, t.get("ready_title"));
+        assertThat(install.left).isGreaterThan(cancel.right);
+        assertThat(title.right - install.right).isLessThan(20);
+    }
+
+    private static Rect place(Activity a, String text) {
+        for (TextView v : Legible.texts(page(a))) {
+            if (text.contentEquals(v.getText())) return Legible.place(page(a), v);
+        }
+        throw new AssertionError("no " + text);
+    }
+}

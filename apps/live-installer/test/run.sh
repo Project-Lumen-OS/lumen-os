@@ -137,9 +137,6 @@ else echo "FAIL Cli z9xinstall:"; tail -5 "$ZO.out"; RC=1; fi
 echo "== the Google services add-on image (Erofs.java): erofs-utils and the image's own lumen_gapps_addon.sh accept it"
 bash "$HERE/gapps_image_tests.sh" "$W/c" || RC=1
 
-echo "== user texts of both installer apps: plain sentences (no ';', no long dashes), every locale has every key"
-python3 "$HERE/strings_check.py" "$GSI" || RC=1
-
 echo "== the first-start escape (lumen_ota.sh escape, stock_record) accepts the stock record and partitions this engine writes"
 # 1.0.10-beta6: the fake HB installed by the engine; the gate's first_engine cases read its super, lumen_blobs_b
 # and vbmeta_a as the installed slot b sees them on its first start (system_a not mapped)

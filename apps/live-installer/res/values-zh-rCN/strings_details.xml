@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simplified Chinese translation of res/values/strings_details.xml. -->
+<resources>
+    <string name="det_model">投影仪型号：支持</string>
+    <string name="det_revision">XGIMI 固件版本：支持</string>
+    <string name="det_revision_info">XGIMI 固件版本：目前仅可检查</string>
+    <string name="det_firmware">XGIMI 固件：适用于这台投影仪</string>
+    <string name="det_firmware_warn">XGIMI 固件：未能完整检查</string>
+    <string name="det_dsu">Lumen OS 正以 Lumen OS Live 方式运行</string>
+    <string name="det_dsu_warn">Lumen OS 不是以 Lumen OS Live 方式运行。仅进行检查。</string>
+    <string name="det_image">此 Lumen OS 适用于这台投影仪</string>
+    <string name="det_orange">投影仪接受 Lumen OS</string>
+    <string name="det_ab">XGIMI 系统旁边有空位可安装 Lumen OS</string>
+    <string name="det_misc">XGIMI 系统上次启动正常</string>
+    <string name="det_ota">没有等待中的 XGIMI 更新</string>
+    <string name="det_ota_warn">无法判断是否有等待中的 XGIMI 更新</string>
+    <string name="det_ota_replaced">有一个未完成的 XGIMI 更新。安装会将其替换。</string>
+    <string name="det_leftover">没有旧 XGIMI 更新的残留</string>
+    <string name="det_leftover_info">旧 XGIMI 更新的残留会在安装时清理</string>
+    <string name="det_source">Lumen OS 可以读取，并已通过检查</string>
+    <string name="det_super">投影仪空间：足够。XGIMI 系统会留在原处。</string>
+    <string name="det_slots">投影仪自带固件：可以复制</string>
+    <string name="det_slotset">XGIMI 固件的第二份副本：版本较旧，Lumen OS 可以由它启动</string>
+    <string name="det_vbmeta">Lumen OS 的启动设置：已就绪</string>
+    <string name="det_blobs">XGIMI 系统的音频和视频文件：可以复制</string>
+    <string name="det_hal">投影仪按 Lumen OS 的要求响应</string>
+    <string name="det_gsi">Lumen OS Live 有响应</string>
+    <string name="det_gsi_warn">Lumen OS Live 没有响应。安装时仍会将其移除。</string>
+    <string name="det_eye">人眼保护：已开启</string>
+    <string name="det_google_inside">Google 服务：此 Lumen OS 已包含</string>
+    <string name="det_power">在 Lumen OS 启动之前，请勿拔掉投影仪电源</string>
+    <string name="det_stick">请把适用于此型号的 XGIMI 恢复 U 盘放在手边</string>
+    <string name="det_erase">下次启动时会清除投影仪上的所有内容</string>
+    <string name="det_other">其他检查：已完成</string>
+    <string name="det_other_warn">有一项检查的结果不明确，但不影响安装。</string>
+    <string name="det_saved">供求助使用的完整报告已保存在投影仪上。</string>
+    <string name="det_stopped_at">停止于：%1$s</string>
+    <string name="det_help_code">帮助代码：%1$s</string>
+</resources>

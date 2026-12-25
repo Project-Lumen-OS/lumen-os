@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German translation of res/values/strings_slotset.xml. -->
+<resources>
+    <string name="chk_slotset">Der Projektor hat eine zweite Kopie seiner eigenen XGIMI-Firmware, und mit dieser Kopie kann Lumen OS nicht starten. Es wurde nichts geändert. Aktualisiere den Projektor mit einer offiziellen XGIMI-Firmwaredatei von einem USB-Stick. Starte danach Lumen OS Live noch einmal aus der App Lumen OS Live und installiere. Du kannst Lumen OS auch von einem Computer installieren. Die Anleitung auf der Projektseite zeigt, wie.</string>
+</resources>

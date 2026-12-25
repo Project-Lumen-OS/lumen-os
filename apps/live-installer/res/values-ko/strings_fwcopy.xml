@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Korean translation of res/values/strings_fwcopy.xml. -->
+<resources>
+    <string name="fw_body">Lumen OS를 사용하려면 프로젝터에 있는 XGIMI 시스템 파일의 두 사본이 같아야 합니다. 그래서 XGIMI 업데이트처럼 지금 사용 중인 파일을 변경 없이 다른 사본 위에 복사합니다. 보정과 설정은 그대로 유지됩니다.</string>
+    <string name="fw_allow">허용하고 계속</string>
+</resources>

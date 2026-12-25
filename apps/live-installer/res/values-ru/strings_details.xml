@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   The check details on screen in plain words (2026-11-13): one line per check of the engine (CheckText.key).
-  The engine's technical lines stay in the report saved for help, never on screen. test/strings_check.py checks
-  every locale.
+  The engine's technical lines stay in the report saved for help, never on screen.
 -->
 <resources>
     <string name="det_model">Модель проектора: поддерживается</string>
@@ -31,9 +30,7 @@
     <string name="det_gsi">Lumen OS Live отвечает</string>
     <string name="det_gsi_warn">Lumen OS Live не ответила. Установка всё равно её уберёт.</string>
     <string name="det_eye">Защита глаз: включена</string>
-    <string name="det_google_yes">Сервисы Google: да</string>
     <string name="det_google_inside">Сервисы Google: уже есть в этой Lumen OS</string>
-    <string name="det_google_no">Сервисы Google: нет</string>
     <string name="det_power">Не отключайте проектор от сети, пока Lumen OS не запустится</string>
     <string name="det_stick">Держите рядом флешку восстановления XGIMI для этой модели</string>
     <string name="det_erase">При следующем запуске с проектора всё сотрётся</string>

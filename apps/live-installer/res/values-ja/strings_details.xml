@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese translation of res/values/strings_details.xml. -->
+<resources>
+    <string name="det_model">プロジェクターのモデル：対応</string>
+    <string name="det_revision">XGIMI ファームウェアのバージョン：対応</string>
+    <string name="det_revision_info">XGIMI ファームウェアのバージョン：今のところ確認のみ</string>
+    <string name="det_firmware">XGIMI ファームウェア：このプロジェクター用</string>
+    <string name="det_firmware_warn">XGIMI ファームウェア：完全には確認できませんでした</string>
+    <string name="det_dsu">Lumen OS は Lumen OS Live として動作中</string>
+    <string name="det_dsu_warn">Lumen OS は Lumen OS Live として動作していません。確認のみ行います。</string>
+    <string name="det_image">この Lumen OS はこのプロジェクター用です</string>
+    <string name="det_orange">プロジェクターは Lumen OS を受け入れます</string>
+    <string name="det_ab">XGIMI システムの隣に Lumen OS 用の空きがあります</string>
+    <string name="det_misc">XGIMI システムは前回正しく起動しました</string>
+    <string name="det_ota">待機中の XGIMI アップデートはありません</string>
+    <string name="det_ota_warn">XGIMI アップデートが待機中かどうか確認できませんでした</string>
+    <string name="det_ota_replaced">未完了の XGIMI アップデートが待機中です。インストールすると置き換わります。</string>
+    <string name="det_leftover">古い XGIMI アップデートの残りはありません</string>
+    <string name="det_leftover_info">古い XGIMI アップデートの残りはインストール中に片付けられます</string>
+    <string name="det_source">Lumen OS は読み取り可能で、確認済みです</string>
+    <string name="det_super">プロジェクターの空き：十分。XGIMI システムは元の場所に残ります。</string>
+    <string name="det_slots">プロジェクター自身のファームウェア：コピーの準備完了</string>
+    <string name="det_slotset">XGIMI ファームウェアの 2 つ目のコピー：古いバージョンですが、Lumen OS はそこから起動できます</string>
+    <string name="det_vbmeta">Lumen OS の起動設定：準備完了</string>
+    <string name="det_blobs">XGIMI システムの音声と映像のファイル：コピーの準備完了</string>
+    <string name="det_hal">プロジェクターは Lumen OS に必要な応答をしています</string>
+    <string name="det_gsi">Lumen OS Live は応答しています</string>
+    <string name="det_gsi_warn">Lumen OS Live が応答しませんでした。インストール時に削除されます。</string>
+    <string name="det_eye">目の保護：オン</string>
+    <string name="det_google_inside">Google サービス：この Lumen OS に含まれています</string>
+    <string name="det_power">Lumen OS が起動するまで電源プラグを抜かないでください</string>
+    <string name="det_stick">このモデル用の XGIMI 復元用 USB メモリを手元に用意してください</string>
+    <string name="det_erase">次回の起動時にプロジェクターの内容がすべて消去されます</string>
+    <string name="det_other">その他の確認：完了</string>
+    <string name="det_other_warn">はっきりしない確認結果が 1 つあります。インストールには影響しません。</string>
+    <string name="det_saved">サポート用の詳しいレポートをプロジェクターに保存しました。</string>
+    <string name="det_stopped_at">止まった段階：%1$s</string>
+    <string name="det_help_code">サポートコード：%1$s</string>
+</resources>

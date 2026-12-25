@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.os.SystemProperties;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -77,7 +78,11 @@ public class AboutActivity extends Activity {
         LinearLayout c = Look.card(this);
         Look.focusRow(c);
         c.addView(Look.text(this, getString(title), Look.CARD_TITLE, Look.ACC_SOFT));
-        for (String l : lines) c.addView(Look.text(this, l, Look.ITEM, Look.TEXT), lp(0, dp(Space.ROW_GAP_LIVE_CARD), 0, 0));
+        for (String l : lines) {
+            TextView t = Look.text(this, l, Look.ITEM, Look.TEXT);
+            t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);      // the address of the project under its title in Arabic too
+            c.addView(t, lp(0, dp(Space.ROW_GAP_LIVE_CARD), 0, 0));
+        }
         col.addView(c, lp(0, 0, 0, dp(Space.ROW_GAP_LIVE_CARD_A)));
     }
 

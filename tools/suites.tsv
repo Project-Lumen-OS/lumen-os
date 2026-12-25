@@ -107,7 +107,6 @@ keyboard	test	-	apps/keyboard/test/run.sh
 lineage-patches-wifi	test	network,program:curl,program:patch	lineage/patches/wifi/test/run.sh
 live-installer	simulation	room:2	apps/live-installer/test/run.sh
 live-installer-lock-mutate	mutants	-	apps/live-installer/test/lock_mutate.py
-live-installer-strings	test	-	apps/live-installer/test/strings_check.py .
 lumen-about	test	headers,sdk	apps/core/lumen-about/test/run.sh
 lumen-cec-defaults	test	headers	apps/core/lumen-cec/test/defaults/run.sh
 lumen-cec-parity	test	-	apps/core/lumen-cec/test/parity/run.sh

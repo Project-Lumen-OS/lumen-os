@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese translation of res/values/strings_slotset.xml. -->
+<resources>
+    <string name="chk_slotset">プロジェクターには自身の XGIMI ファームウェアの 2 つ目のコピーがあり、Lumen OS はそのコピーからは起動できません。何も変更されていません。USB メモリに入れた XGIMI 公式ファームウェアファイルでプロジェクターを更新してください。その後、Lumen OS Live アプリから Lumen OS Live をもう一度起動してインストールしてください。パソコンから Lumen OS をインストールすることもできます。手順はプロジェクトページのガイドにあります。</string>
+</resources>

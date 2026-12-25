@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic translation of res/values/strings_slotset.xml. -->
+<resources>
+    <string name="chk_slotset">يحتفظ جهاز العرض بنسخة ثانية من برنامج XGIMI الثابت الخاص به، ولا يستطيع Lumen OS أن يبدأ من تلك النسخة. لم يتغير أي شيء. حدّث جهاز العرض بملف رسمي لبرنامج XGIMI الثابت من ذاكرة USB. بعد ذلك ابدأ Lumen OS Live من جديد من تطبيق Lumen OS Live وثبّت النظام. يمكنك أيضًا تثبيت Lumen OS من حاسوب. يشرح الدليل في صفحة المشروع الطريقة.</string>
+</resources>

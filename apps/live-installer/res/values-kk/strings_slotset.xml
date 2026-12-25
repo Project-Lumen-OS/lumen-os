@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kazakh translation of res/values/strings_slotset.xml. -->
+<resources>
+    <string name="chk_slotset">Проекторда оның өз XGIMI микробағдарламасының екінші көшірмесі сақталады, ал Lumen OS ол көшірмеден іске қосыла алмайды. Ештеңе өзгерген жоқ. Проекторды USB флешкадағы XGIMI-дің ресми микробағдарлама файлымен жаңартыңыз. Содан кейін Lumen OS Live қолданбасынан Lumen OS Live-ты қайта іске қосып, орнатыңыз. Lumen OS-ті компьютерден де орнатуға болады. Қалай жасау керектігі жоба бетіндегі нұсқаулықта жазылған.</string>
+</resources>

@@ -11,17 +11,13 @@ module    lumen-ui
 # the parallel resumable download of the Google services package, one with the updater and Lumen Installer
 # (apps/core/lumen-download)
 module    lumen-download
-# privacy (2026-12-15): the statistics choice kept for the installed system (lumen-privacy Choice) and the one
-# statistics ping of Lumen OS Live at Restart after the install (lumen-stats StatsClient.sendEvent: the unit of
-# lumen-privacy UnitId, never the serial; the switch "No contact with Lumen servers", lumen-privacy NoContact). Only
-# these files: the modules' texts would add languages this app does not have.
-file      apps/core/lumen-privacy/src/org/lumen/privacy/Choice.java src/org/lumen/privacy/Choice.java
-file      apps/core/lumen-privacy/src/org/lumen/privacy/StatisticsConsent.java src/org/lumen/privacy/StatisticsConsent.java
-file      apps/core/lumen-privacy/src/org/lumen/privacy/OlderImage.java src/org/lumen/privacy/OlderImage.java
-file      apps/core/lumen-privacy/src/org/lumen/privacy/UnitId.java src/org/lumen/privacy/UnitId.java
-file      apps/core/lumen-privacy/src/org/lumen/privacy/Scrypt.java src/org/lumen/privacy/Scrypt.java
-file      apps/core/lumen-privacy/src/org/lumen/privacy/NoContact.java src/org/lumen/privacy/NoContact.java
-file      apps/core/lumen-privacy/src/org/lumen/privacy/LumenServers.java src/org/lumen/privacy/LumenServers.java
+# the shared texts (apps/core/lumen-common-strings): every text two places show, once
+module    lumen-common-strings
+# the statistics choice kept for the installed system (Choice), the unit in place of the serial (UnitId), the switch "No contact
+# with Lumen servers" (NoContact)
+module    lumen-privacy
+# the one statistics ping of Lumen OS Live, at Restart after the install (StatsClient.sendEvent). File by file: an app with the
+# module lumen-stats asks for the consent of the installed system (consent=statistics), this one has a switch of its own
 file      apps/core/lumen-stats/src/org/lumen/stats/Ping.java src/org/lumen/stats/Ping.java
 file      apps/core/lumen-stats/src/org/lumen/stats/Post.java src/org/lumen/stats/Post.java
 file      apps/core/lumen-stats/src/org/lumen/stats/Device.java src/org/lumen/stats/Device.java

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German translation of res/values/strings_fwcopy.xml. -->
+<resources>
+    <string name="fw_body">Lumen OS braucht zwei gleiche Kopien der XGIMI-Systemdateien auf dem Projektor. Deshalb kopiert es die jetzt verwendeten unverändert über die andere Kopie, so wie ein XGIMI-Update. Kalibrierung und Einstellungen bleiben, wie sie sind.</string>
+    <string name="fw_allow">Erlauben und weiter</string>
+</resources>

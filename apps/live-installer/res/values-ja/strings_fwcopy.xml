@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese translation of res/values/strings_fwcopy.xml. -->
+<resources>
+    <string name="fw_body">Lumen OS には、プロジェクターにある 2 つの XGIMI システムファイルのコピーが同じである必要があります。そのため、XGIMI のアップデートと同じように、現在使用中のファイルを変更せずにもう一方へコピーします。キャリブレーションと設定はそのまま残ります。</string>
+    <string name="fw_allow">許可して続ける</string>
+</resources>

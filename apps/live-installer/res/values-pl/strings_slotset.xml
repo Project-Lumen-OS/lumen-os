@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Polish translation of res/values/strings_slotset.xml. -->
+<resources>
+    <string name="chk_slotset">Projektor przechowuje drugą kopię własnego oprogramowania XGIMI, a Lumen OS nie może się z niej uruchomić. Nic się nie zmieniło. Zaktualizuj projektor oficjalnym plikiem oprogramowania XGIMI z pendrive’a. Potem uruchom ponownie Lumen OS Live z aplikacji Lumen OS Live i zainstaluj. Możesz też zainstalować Lumen OS z komputera. Instrukcja na stronie projektu pokazuje, jak to zrobić.</string>
+</resources>

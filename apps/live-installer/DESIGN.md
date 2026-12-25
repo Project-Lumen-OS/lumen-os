@@ -377,9 +377,8 @@ Way back on the Z9X:
   does not act. Host proof: `test/run.sh` installs the fake HB with the engine and runs the gate's
   `hb:first_engine` cases on its super, lumen_blobs_b and vbmeta_a (a hung first start goes back to stock,
   refused after one byte of slot a's table changes). Not yet run on a projector.
-- Translations: en + ru only (15 locales to add before a release). Texts rewritten in plain words (2026-11-11):
-  no semicolons, no long dashes, no technical words (`test/strings_check.py`, both installer apps); the check list
-  shows `chk_<id>` texts, the engine's own lines only under Details.
+- Texts: all 17 languages, plain words, no semicolons, no long dashes, no technical words (`InstallerTextsTest`). The check
+  list shows `chk_<id>` texts, the engine's own lines stand in no screen.
 - The DSU guards of the design notes 4.1 (lumen_escape, OTA gate under `ro.gsid.image_running`).
 - **First-start escape** (1.0.10-beta4 on the HB, every model that can be installed for good since 2026-12-25;
   `release/ota/image/lumen_escape.sh` and `lumen_ota.sh escape`, review F4). A start that never completes (8 system_server

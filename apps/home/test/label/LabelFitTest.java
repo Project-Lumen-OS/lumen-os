@@ -71,7 +71,7 @@ public final class LabelFitTest {
         File dsu = new File(g, "apps/live-installer/res");
         float dock = 248 + 80, chip = 392 - (24 + 32 + 16) - 28, input = 392 - (28 + 40 + 20) - 28;
         List<String[]> names = texts(dsu, "app_name");
-        ok("the installer has its name in English and Russian", names.size() >= 2);
+        ok("the installer has its name in every language", names.size() == 18);
         boolean cutBefore = false;
         for (String[] n : names) {
             float w = width(n[1], 24);

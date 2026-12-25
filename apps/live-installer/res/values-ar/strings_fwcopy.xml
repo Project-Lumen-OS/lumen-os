@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic translation of res/values/strings_fwcopy.xml. -->
+<resources>
+    <string name="fw_body">يحتاج Lumen OS إلى أن تكون نسختا ملفات نظام XGIMI على جهاز العرض متطابقتين. لذلك ينسخ الملفات المستخدمة الآن فوق النسخة الأخرى دون أي تغيير، كما يفعل تحديث XGIMI. تبقى المعايرة والإعدادات كما هي.</string>
+    <string name="fw_allow">السماح والمتابعة</string>
+</resources>

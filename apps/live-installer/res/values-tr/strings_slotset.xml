@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turkish translation of res/values/strings_slotset.xml. -->
+<resources>
+    <string name="chk_slotset">Projektör kendi XGIMI yazılımının ikinci bir kopyasını saklar ve Lumen OS bu kopyayla başlayamaz. Hiçbir şey değişmedi. Projektörü, USB bellekteki resmî bir XGIMI yazılım dosyasıyla güncelleyin. Ardından Lumen OS Live’ı Lumen OS Live uygulamasından yeniden başlatın ve yükleyin. Lumen OS’i bilgisayardan da yükleyebilirsiniz. Nasıl yapılacağı proje sayfasındaki kılavuzda anlatılır.</string>
+</resources>

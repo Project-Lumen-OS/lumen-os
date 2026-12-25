@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kazakh translation of res/values/strings_details.xml. -->
+<resources>
+    <string name="det_model">Проектор моделі: қолдау бар</string>
+    <string name="det_revision">XGIMI микробағдарламасының нұсқасы: қолдау бар</string>
+    <string name="det_revision_info">XGIMI микробағдарламасының нұсқасы: әзірге тек тексеру</string>
+    <string name="det_firmware">XGIMI микробағдарламасы: осы проекторға арналған</string>
+    <string name="det_firmware_warn">XGIMI микробағдарламасын толық тексеру мүмкін болмады</string>
+    <string name="det_dsu">Lumen OS Lumen OS Live ретінде жұмыс істеп тұр</string>
+    <string name="det_dsu_warn">Lumen OS қазір Lumen OS Live ретінде жұмыс істеп тұрған жоқ. Тек тексеру жүреді.</string>
+    <string name="det_image">Бұл Lumen OS осы проекторға арналған</string>
+    <string name="det_orange">Проектор Lumen OS-ті қабылдайды</string>
+    <string name="det_ab">XGIMI жүйесінің жанында Lumen OS үшін бос орын бар</string>
+    <string name="det_misc">XGIMI жүйесі соңғы рет дұрыс іске қосылған</string>
+    <string name="det_ota">Күтіп тұрған XGIMI жаңартуы жоқ</string>
+    <string name="det_ota_warn">XGIMI жаңартуы күтіп тұрғаны анықталмады</string>
+    <string name="det_ota_replaced">XGIMI-дің аяқталмаған жаңартуы бар. Орнату оны ауыстырады.</string>
+    <string name="det_leftover">XGIMI-дің ескі жаңартуының қалдықтары жоқ</string>
+    <string name="det_leftover_info">XGIMI-дің ескі жаңартуының қалдықтары орнату кезінде тазаланады</string>
+    <string name="det_source">Lumen OS оқылады және тексерілген</string>
+    <string name="det_super">Проектордағы орын: жеткілікті. XGIMI жүйесі өз орнында қалады.</string>
+    <string name="det_slots">Проектордың өз микробағдарламасы: көшіруге дайын</string>
+    <string name="det_slotset">XGIMI микробағдарламасының екінші көшірмесі: ескірек нұсқа, Lumen OS одан іске қосыла алады</string>
+    <string name="det_vbmeta">Lumen OS іске қосу баптаулары: дайын</string>
+    <string name="det_blobs">XGIMI жүйесінің дыбыс және бейне файлдары: көшіруге дайын</string>
+    <string name="det_hal">Проектор Lumen OS талап ететіндей жауап береді</string>
+    <string name="det_gsi">Lumen OS Live жауап береді</string>
+    <string name="det_gsi_warn">Lumen OS Live жауап бермеді. Орнату оны бәрібір жояды.</string>
+    <string name="det_eye">Көзді қорғау: қосулы</string>
+    <string name="det_google_inside">Google қызметтері: осы Lumen OS ішінде бар</string>
+    <string name="det_power">Lumen OS іске қосылғанша проекторды розеткадан ажыратпаңыз</string>
+    <string name="det_stick">Осы модельге арналған XGIMI қалпына келтіру флешкасын жаныңызда ұстаңыз</string>
+    <string name="det_erase">Келесі іске қосылғанда проектордағының бәрі өшіріледі</string>
+    <string name="det_other">Басқа тексерулер: аяқталды</string>
+    <string name="det_other_warn">Бір тексеру түсініксіз жауап берді. Бұл орнатуға кедергі емес.</string>
+    <string name="det_saved">Көмек үшін толық есеп проекторда сақталды.</string>
+    <string name="det_stopped_at">Тоқтаған қадамы: %1$s</string>
+    <string name="det_help_code">Көмек коды: %1$s</string>
+</resources>

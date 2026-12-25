@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Korean translation of res/values/strings_slotset.xml. -->
+<resources>
+    <string name="chk_slotset">프로젝터에는 자체 XGIMI 펌웨어의 두 번째 사본이 있으며, Lumen OS는 그 사본에서 시작할 수 없습니다. 아무것도 바뀌지 않았습니다. USB 메모리에 담은 공식 XGIMI 펌웨어 파일로 프로젝터를 업데이트하세요. 그런 다음 Lumen OS Live 앱에서 Lumen OS Live를 다시 시작하고 설치하세요. 컴퓨터에서 Lumen OS를 설치할 수도 있습니다. 방법은 프로젝트 페이지의 가이드에 있습니다.</string>
+</resources>

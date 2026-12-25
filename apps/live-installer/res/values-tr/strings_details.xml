@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turkish translation of res/values/strings_details.xml. -->
+<resources>
+    <string name="det_model">Projektör modeli: destekleniyor</string>
+    <string name="det_revision">XGIMI yazılım sürümü: destekleniyor</string>
+    <string name="det_revision_info">XGIMI yazılım sürümü: şimdilik yalnızca kontrol</string>
+    <string name="det_firmware">XGIMI yazılımı: bu projektör için yapılmış</string>
+    <string name="det_firmware_warn">XGIMI yazılımı: tam olarak kontrol edilemedi</string>
+    <string name="det_dsu">Lumen OS, Lumen OS Live olarak çalışıyor</string>
+    <string name="det_dsu_warn">Lumen OS, Lumen OS Live olarak çalışmıyor. Yalnızca kontrol yapılır.</string>
+    <string name="det_image">Bu Lumen OS bu projektör için yapılmış</string>
+    <string name="det_orange">Projektör Lumen OS’i kabul ediyor</string>
+    <string name="det_ab">XGIMI sisteminin yanında Lumen OS için boş yer var</string>
+    <string name="det_misc">XGIMI sistemi son seferde düzgün başladı</string>
+    <string name="det_ota">Bekleyen XGIMI güncellemesi yok</string>
+    <string name="det_ota_warn">Bekleyen bir XGIMI güncellemesi olup olmadığı anlaşılamadı</string>
+    <string name="det_ota_replaced">Yarım kalmış bir XGIMI güncellemesi bekliyor. Yükleme onun yerini alır.</string>
+    <string name="det_leftover">Eski bir XGIMI güncellemesinden kalıntı yok</string>
+    <string name="det_leftover_info">Eski bir XGIMI güncellemesinin kalıntıları yükleme sırasında temizlenir</string>
+    <string name="det_source">Lumen OS okunabiliyor ve kontrol edildi</string>
+    <string name="det_super">Projektördeki yer: yeterli. XGIMI sisteminiz kendi yerinde kalır.</string>
+    <string name="det_slots">Projektörün kendi yazılımı: kopyalanmaya hazır</string>
+    <string name="det_slotset">XGIMI yazılımının ikinci kopyası: daha eski bir sürüm, Lumen OS onunla başlayabilir</string>
+    <string name="det_vbmeta">Lumen OS başlatma ayarları: hazır</string>
+    <string name="det_blobs">XGIMI sistemindeki ses ve video dosyaları: kopyalanmaya hazır</string>
+    <string name="det_hal">Projektör, Lumen OS’in gerektirdiği şekilde yanıt veriyor</string>
+    <string name="det_gsi">Lumen OS Live yanıt veriyor</string>
+    <string name="det_gsi_warn">Lumen OS Live yanıt vermedi. Yükleme onu yine de kaldırır.</string>
+    <string name="det_eye">Göz koruma: açık</string>
+    <string name="det_google_inside">Google hizmetleri: bu Lumen OS’te zaten var</string>
+    <string name="det_power">Lumen OS başlayana kadar projektörü prizden çekmeyin</string>
+    <string name="det_stick">Bu modelin XGIMI kurtarma USB belleğini yakınınızda bulundurun</string>
+    <string name="det_erase">Bir sonraki başlatmada projektördeki her şey silinir</string>
+    <string name="det_other">Diğer kontroller: tamam</string>
+    <string name="det_other_warn">Bir kontrol belirsiz bir yanıt verdi. Yüklemeye engel değil.</string>
+    <string name="det_saved">Yardım için ayrıntılı bir rapor projektöre kaydedildi.</string>
+    <string name="det_stopped_at">Durduğu adım: %1$s</string>
+    <string name="det_help_code">Yardım kodu: %1$s</string>
+</resources>

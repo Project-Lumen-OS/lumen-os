@@ -187,14 +187,14 @@ public class InstallActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(Space.ROW_PAD_H_LIVE_ROW), dp(Space.ROW_PAD_V_LIVE), dp(Space.ROW_PAD_H_LIVE_GOOGLE_ROW), dp(Space.ROW_PAD_V_LIVE));
+        row.setPaddingRelative(dp(Space.ROW_PAD_H_LIVE_ROW), dp(Space.ROW_PAD_V_LIVE), dp(Space.ROW_PAD_H_LIVE_GOOGLE_ROW), dp(Space.ROW_PAD_V_LIVE));
         LinearLayout txt = new LinearLayout(this);
         txt.setOrientation(LinearLayout.VERTICAL);
         txt.addView(Look.text(this, getString(R.string.stats_title), Look.CARD_TITLE, Look.TEXT));
         TextView s = Look.text(this, getString(statsOn ? R.string.stats_sub_on : R.string.stats_sub_off), Look.SUB, Look.DIM);
         txt.addView(s, margins(0, dp(Space.TEXT_GAP_LIVE_GOOGLE_ROW), 0, 0));
         row.addView(txt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        row.addView(Look.pill(this, getString(statsOn ? R.string.google_yes : R.string.google_no), statsOn));
+        row.addView(Look.pill(this, getString(statsOn ? R.string.google_yes : R.string.google_no), statsOn), margins(dp(Space.ITEM_GAP_LIVE_BUTTONS), 0, 0, 0));
         Look.focusRow(row);
         row.setOnClickListener(v -> {
             statsOn = !statsOn;
@@ -212,7 +212,7 @@ public class InstallActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(Space.ROW_PAD_H_LIVE_ROW), dp(Space.ROW_PAD_V_LIVE), dp(Space.ROW_PAD_H_LIVE_GOOGLE_ROW), dp(Space.ROW_PAD_V_LIVE));
+        row.setPaddingRelative(dp(Space.ROW_PAD_H_LIVE_ROW), dp(Space.ROW_PAD_V_LIVE), dp(Space.ROW_PAD_H_LIVE_GOOGLE_ROW), dp(Space.ROW_PAD_V_LIVE));
         LinearLayout txt = new LinearLayout(this);
         txt.setOrientation(LinearLayout.VERTICAL);
         txt.addView(Look.text(this, getString(R.string.google_title), Look.CARD_TITLE, Look.TEXT));
@@ -221,7 +221,7 @@ public class InstallActivity extends Activity {
         TextView s = Look.text(this, getString(sub), Look.SUB, Look.DIM);
         txt.addView(s, margins(0, dp(Space.TEXT_GAP_LIVE_GOOGLE_ROW), 0, 0));
         row.addView(txt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        row.addView(Look.pill(this, getString(googleOn ? R.string.google_yes : R.string.google_no), googleOn));
+        row.addView(Look.pill(this, getString(googleOn ? R.string.google_yes : R.string.google_no), googleOn), margins(dp(Space.ITEM_GAP_LIVE_BUTTONS), 0, 0, 0));
         if (offer.canChoose()) {
             Look.focusRow(row);
             row.setOnClickListener(v -> {
@@ -634,9 +634,12 @@ public class InstallActivity extends Activity {
         return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
-    LinearLayout.LayoutParams margins(int l, int t, int r, int b) {
+    /** {@code start} and {@code end} in the reading direction. */
+    LinearLayout.LayoutParams margins(int start, int t, int end, int b) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        p.setMargins(l, t, r, b);
+        p.setMargins(0, t, 0, b);
+        p.setMarginStart(start);
+        p.setMarginEnd(end);
         return p;
     }
 

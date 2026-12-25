@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Traditional Chinese (Taiwan) translation of res/values/strings_details.xml. -->
+<resources>
+    <string name="det_model">投影機型號：支援</string>
+    <string name="det_revision">XGIMI 韌體版本：支援</string>
+    <string name="det_revision_info">XGIMI 韌體版本：目前僅可檢查</string>
+    <string name="det_firmware">XGIMI 韌體：適用於這台投影機</string>
+    <string name="det_firmware_warn">XGIMI 韌體：未能完整檢查</string>
+    <string name="det_dsu">Lumen OS 正以 Lumen OS Live 方式執行</string>
+    <string name="det_dsu_warn">Lumen OS 不是以 Lumen OS Live 方式執行。僅進行檢查。</string>
+    <string name="det_image">此 Lumen OS 適用於這台投影機</string>
+    <string name="det_orange">投影機接受 Lumen OS</string>
+    <string name="det_ab">XGIMI 系統旁邊有空位可安裝 Lumen OS</string>
+    <string name="det_misc">XGIMI 系統上次啟動正常</string>
+    <string name="det_ota">沒有等待中的 XGIMI 更新</string>
+    <string name="det_ota_warn">無法判斷是否有等待中的 XGIMI 更新</string>
+    <string name="det_ota_replaced">有一個未完成的 XGIMI 更新。安裝會將其取代。</string>
+    <string name="det_leftover">沒有舊 XGIMI 更新的殘留</string>
+    <string name="det_leftover_info">舊 XGIMI 更新的殘留會在安裝時清理</string>
+    <string name="det_source">Lumen OS 可以讀取，並已通過檢查</string>
+    <string name="det_super">投影機空間：足夠。XGIMI 系統會留在原處。</string>
+    <string name="det_slots">投影機原廠韌體：可以複製</string>
+    <string name="det_slotset">XGIMI 韌體的第二份副本：版本較舊，Lumen OS 可以由它啟動</string>
+    <string name="det_vbmeta">Lumen OS 的啟動設定：已就緒</string>
+    <string name="det_blobs">XGIMI 系統的音訊和影片檔案：可以複製</string>
+    <string name="det_hal">投影機依 Lumen OS 的需求回應</string>
+    <string name="det_gsi">Lumen OS Live 有回應</string>
+    <string name="det_gsi_warn">Lumen OS Live 沒有回應。安裝時仍會將其移除。</string>
+    <string name="det_eye">人眼保護：已開啟</string>
+    <string name="det_google_inside">Google 服務：此 Lumen OS 已包含</string>
+    <string name="det_power">在 Lumen OS 啟動之前，請勿拔除投影機電源</string>
+    <string name="det_stick">請將此型號的 XGIMI 復原 USB 隨身碟放在手邊</string>
+    <string name="det_erase">下次啟動時會清除投影機上的所有內容</string>
+    <string name="det_other">其他檢查：已完成</string>
+    <string name="det_other_warn">有一項檢查的結果不明確，但不影響安裝。</string>
+    <string name="det_saved">供尋求協助使用的完整報告已儲存在投影機上。</string>
+    <string name="det_stopped_at">停止於：%1$s</string>
+    <string name="det_help_code">說明代碼：%1$s</string>
+</resources>

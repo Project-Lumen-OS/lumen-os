@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Traditional Chinese (Taiwan) translation of res/values/strings_slotset.xml. -->
+<resources>
+    <string name="chk_slotset">投影機保存著原廠 XGIMI 韌體的第二份副本，而 Lumen OS 無法由該副本啟動。沒有任何變更。請用 USB 隨身碟中的 XGIMI 官方韌體檔案更新投影機。之後從 Lumen OS Live 應用程式再次啟動 Lumen OS Live 並安裝。你也可以從電腦安裝 Lumen OS。方法請見專案頁面上的指南。</string>
+</resources>

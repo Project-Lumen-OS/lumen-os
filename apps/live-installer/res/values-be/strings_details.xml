@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Belarusian translation of res/values/strings_details.xml. -->
+<resources>
+    <string name="det_model">Мадэль праектара: падтрымліваецца</string>
+    <string name="det_revision">Версія прашыўкі XGIMI: падтрымліваецца</string>
+    <string name="det_revision_info">Версія прашыўкі XGIMI: пакуль толькі праверка</string>
+    <string name="det_firmware">Прашыўка XGIMI: ад гэтага праектара</string>
+    <string name="det_firmware_warn">Прашыўку XGIMI не ўдалося праверыць цалкам</string>
+    <string name="det_dsu">Lumen OS працуе як Lumen OS Live</string>
+    <string name="det_dsu_warn">Lumen OS зараз працуе не як Lumen OS Live. Ідзе толькі праверка.</string>
+    <string name="det_image">Гэта Lumen OS зроблена для гэтага праектара</string>
+    <string name="det_orange">Праектар прымае Lumen OS</string>
+    <string name="det_ab">Побач з сістэмай XGIMI ёсць вольнае месца для Lumen OS</string>
+    <string name="det_misc">Сістэма XGIMI мінулы раз запусцілася нармальна</string>
+    <string name="det_ota">Абнаўленне XGIMI не чакае ўсталявання</string>
+    <string name="det_ota_warn">Не ўдалося зразумець, ці чакае абнаўленне XGIMI</string>
+    <string name="det_ota_replaced">Ёсць незавершанае абнаўленне XGIMI. Усталяванне яго заменіць.</string>
+    <string name="det_leftover">Рэшткаў старога абнаўлення XGIMI няма</string>
+    <string name="det_leftover_info">Рэшткі старога абнаўлення XGIMI прыбяруцца пры ўсталяванні</string>
+    <string name="det_source">Lumen OS чытаецца і праходзіць праверку</string>
+    <string name="det_super">Месца на праектары: хапае. Сістэма XGIMI застаецца на сваім месцы.</string>
+    <string name="det_slots">Уласная прашыўка праектара: гатовая да капіявання</string>
+    <string name="det_slotset">Другая копія прашыўкі XGIMI: больш старая версія, Lumen OS можа з яе запусціцца</string>
+    <string name="det_vbmeta">Налады запуску Lumen OS: гатовыя</string>
+    <string name="det_blobs">Файлы гуку і відэа з сістэмы XGIMI: гатовыя да капіявання</string>
+    <string name="det_hal">Праектар адказвае так, як трэба Lumen OS</string>
+    <string name="det_gsi">Lumen OS Live адказвае</string>
+    <string name="det_gsi_warn">Lumen OS Live не адказала. Усталяванне ўсё роўна яе прыбярэ.</string>
+    <string name="det_eye">Ахова вачэй: уключана</string>
+    <string name="det_google_inside">Сэрвісы Google: ужо ёсць у гэтай Lumen OS</string>
+    <string name="det_power">Не выключайце праектар з разеткі, пакуль не запусціцца Lumen OS</string>
+    <string name="det_stick">Трымайце побач флэшку аднаўлення XGIMI для гэтай мадэлі</string>
+    <string name="det_erase">Пры наступным запуску з праектара ўсё сатрэцца</string>
+    <string name="det_other">Астатнія праверкі: пройдзены</string>
+    <string name="det_other_warn">Адна праверка дала няясны адказ. Усталяванню гэта не перашкаджае.</string>
+    <string name="det_saved">Поўная справаздача для дапамогі захавана на праектары.</string>
+    <string name="det_stopped_at">Спынілася на кроку: %1$s</string>
+    <string name="det_help_code">Код для дапамогі: %1$s</string>
+</resources>

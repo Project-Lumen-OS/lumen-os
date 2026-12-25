@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Traditional Chinese (Taiwan) translation of res/values/strings_fwcopy.xml. -->
+<resources>
+    <string name="fw_body">Lumen OS 需要投影機上的兩份 XGIMI 系統檔案保持一致，因此會像 XGIMI 更新那樣，把目前使用的檔案原封不動地複製到另一份上。校正和設定保持不變。</string>
+    <string name="fw_allow">允許並繼續</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic translation of res/values/strings_details.xml. -->
+<resources>
+    <string name="det_model">طراز جهاز العرض: مدعوم</string>
+    <string name="det_revision">إصدار برنامج XGIMI الثابت: مدعوم</string>
+    <string name="det_revision_info">إصدار برنامج XGIMI الثابت: للفحص فقط حاليًا</string>
+    <string name="det_firmware">برنامج XGIMI الثابت: مخصص لجهاز العرض هذا</string>
+    <string name="det_firmware_warn">برنامج XGIMI الثابت: تعذر فحصه بالكامل</string>
+    <string name="det_dsu">يعمل Lumen OS بصفته Lumen OS Live</string>
+    <string name="det_dsu_warn">لا يعمل Lumen OS بصفته Lumen OS Live. يجري الفحص فقط.</string>
+    <string name="det_image">هذا الإصدار من Lumen OS مخصص لجهاز العرض هذا</string>
+    <string name="det_orange">يقبل جهاز العرض Lumen OS</string>
+    <string name="det_ab">يوجد مكان فارغ لنظام Lumen OS بجانب نظام XGIMI</string>
+    <string name="det_misc">بدأ نظام XGIMI بشكل سليم في المرة الأخيرة</string>
+    <string name="det_ota">لا يوجد تحديث XGIMI قيد الانتظار</string>
+    <string name="det_ota_warn">تعذرت معرفة ما إذا كان هناك تحديث XGIMI قيد الانتظار</string>
+    <string name="det_ota_replaced">هناك تحديث XGIMI غير مكتمل. سيحل التثبيت محله.</string>
+    <string name="det_leftover">لا توجد بقايا من تحديث XGIMI قديم</string>
+    <string name="det_leftover_info">تُنظَّف بقايا تحديث XGIMI القديم أثناء التثبيت</string>
+    <string name="det_source">يمكن قراءة Lumen OS وقد تم فحصه</string>
+    <string name="det_super">المساحة على جهاز العرض: كافية. يبقى نظام XGIMI في مكانه.</string>
+    <string name="det_slots">البرنامج الثابت الخاص بجهاز العرض: جاهز للنسخ</string>
+    <string name="det_slotset">النسخة الثانية من برنامج XGIMI الثابت: إصدار أقدم، ويمكن أن يبدأ Lumen OS منها</string>
+    <string name="det_vbmeta">إعدادات بدء تشغيل Lumen OS: جاهزة</string>
+    <string name="det_blobs">ملفات الصوت والفيديو من نظام XGIMI: جاهزة للنسخ</string>
+    <string name="det_hal">يستجيب جهاز العرض بالطريقة التي يحتاج إليها Lumen OS</string>
+    <string name="det_gsi">يستجيب Lumen OS Live</string>
+    <string name="det_gsi_warn">لم يستجب Lumen OS Live. سيزيله التثبيت على أي حال.</string>
+    <string name="det_eye">حماية العين: تعمل</string>
+    <string name="det_google_inside">خدمات Google: موجودة مسبقًا في هذا الإصدار من Lumen OS</string>
+    <string name="det_power">أبقِ جهاز العرض موصولًا بالكهرباء حتى يبدأ Lumen OS</string>
+    <string name="det_stick">احتفظ بالقرب منك بذاكرة USB للاستعادة من XGIMI الخاصة بهذا الطراز</string>
+    <string name="det_erase">يُمسح كل ما على جهاز العرض عند التشغيل التالي</string>
+    <string name="det_other">الفحوص الأخرى: اكتملت</string>
+    <string name="det_other_warn">أعطى أحد الفحوص إجابة غير واضحة. لا يمنع ذلك التثبيت.</string>
+    <string name="det_saved">حُفظ تقرير كامل للمساعدة على جهاز العرض.</string>
+    <string name="det_stopped_at">توقف عند: %1$s</string>
+    <string name="det_help_code">رمز المساعدة: %1$s</string>
+</resources>

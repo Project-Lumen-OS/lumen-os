@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   The check details on screen in plain words (2026-11-13): one line per check of the engine (CheckText.key).
-  The engine's technical lines stay in the report saved for help, never on screen. test/strings_check.py checks
-  every locale.
+  The engine's technical lines stay in the report saved for help, never on screen.
 -->
 <resources>
     <string name="det_model">Projector model: supported</string>
@@ -31,9 +30,9 @@
     <string name="det_gsi">Lumen OS Live answers</string>
     <string name="det_gsi_warn">Lumen OS Live did not answer. Installing removes it anyway.</string>
     <string name="det_eye">Eye protection: on</string>
-    <string name="det_google_yes">Google services: yes</string>
+    <string name="det_google_yes">@string/ready_google_on</string>
     <string name="det_google_inside">Google services: already inside this Lumen OS</string>
-    <string name="det_google_no">Google services: no</string>
+    <string name="det_google_no">@string/ready_google_off</string>
     <string name="det_power">Keep the projector plugged in until Lumen OS has started</string>
     <string name="det_stick">Keep the XGIMI recovery USB stick for this model nearby</string>
     <string name="det_erase">Everything on the projector is erased at the next start</string>
