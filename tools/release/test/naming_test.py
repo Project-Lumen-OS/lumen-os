@@ -6,7 +6,9 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 H = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(H))
@@ -42,6 +44,21 @@ class Naming(unittest.TestCase):
                          "Lumen OS 1.0.10-beta1 \u00b7 AURA 3 Max (G0104) \u00b7 Live")
         self.assertEqual(naming.channel_title(["g0111", "g0100"]),
                          "Lumen OS updates \u00b7 X50 Ultra (G0111), X50 Ultra Max (G0100)")
+
+    def test_a_beta_of_lumen_os_live_alone(self):
+        """wave.tsv decides for one version of a model, the model keeps its updates"""
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(naming, "WAVE", os.path.join(t, "wave.tsv")):
+            with open(naming.WAVE, "w") as f:
+                f.write("# a comment\ng0114\t1.0.10-beta1\t2026-12-01\t1.0.10-beta2\tlive\t1\topen\ng0111\t-\t-\t1.0.10-beta2\tota\t1\topen\n")
+            self.assertEqual(naming.title("g0114", "1.0.10-beta2"), "Lumen OS 1.0.10-beta2 \u00b7 RS30 Ultra (G0114) \u00b7 Live")
+            self.assertEqual(naming.title("g0114", "1.0.10-beta3"), "Lumen OS 1.0.10-beta3 \u00b7 RS30 Ultra (G0114)")
+            self.assertEqual(naming.title("g0111", "1.0.10-beta2"), "Lumen OS 1.0.10-beta2 \u00b7 X50 Ultra (G0111)")
+            for bad in ("g0111\t-\t-\t1.0.10-beta2\tota\t1\n", "g0111\t-\t-\t1.0.10-beta2\tboth\t1\topen\n",
+                        "g0111\t-\t-\t1.0.10-beta2\tota\t1\topen\n" * 2):
+                with open(naming.WAVE, "w") as f:
+                    f.write(bad)
+                with self.assertRaises(SystemExit):
+                    naming.wave()
 
     def test_tags_are_the_catalog_patterns(self):
         self.assertEqual(naming.tag("g0130", "1.0.10-beta24"), "z9x-hb-1.0.10-beta24")

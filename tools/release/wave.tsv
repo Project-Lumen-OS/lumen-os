@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# tools/release/wave.tsv: the next beta of each model, one row for each model that gets one. Read by naming.py (which releases are
+# Lumen OS Live alone, so model.py, the kit and the title know it), notes.py (what is new for a model) and wave.py (the queue).
+#   model     its name in the registry
+#   last      its newest published beta, - for none
+#   day       the day on which that beta was published (UTC), - for none: a note that is younger is new for the model
+#   next      the version of this wave: the number after last, 1 for a first beta
+#   way       ota: the image, the update package and the channel files. live: Lumen OS Live alone, system_dsu.img and trial.sh, also for a
+#             model of the registry with updates: such a release has no channel file, and nobody installs it for good
+#   group     the order of publication: the groups one after the other, and Lumen OS Live gets its new list after each
+#   decision  open, or the word of the decision that releases this row. The same word stands in `candidates` of
+#             image-plan/registry.toml (wave.py candidates prints those rows). wave.py lets no model with the word open go
+# model	last	day	next	way	group	decision
+g0111	1.0.10-beta35	2026-12-19	1.0.10-beta36	ota	1	open
+g0100	1.0.10-beta35	2026-12-19	1.0.10-beta36	ota	2	open
+h0061	1.0.10-beta26	2026-12-19	1.0.10-beta27	ota	2	open
+h0062	1.0.10-beta26	2026-12-19	1.0.10-beta27	ota	2	open
+h0063	1.0.10-beta26	2026-12-19	1.0.10-beta27	ota	2	open
+g0087	1.0.10-beta16	2026-12-19	1.0.10-beta17	ota	3	open
+g0063	1.0.10-beta16	2026-12-19	1.0.10-beta17	ota	3	open
+g0067	1.0.10-beta16	2026-12-19	1.0.10-beta17	ota	3	open
+g0077	1.0.10-beta16	2026-12-19	1.0.10-beta17	ota	3	open
+g0078	1.0.10-beta16	2026-12-19	1.0.10-beta17	ota	3	open
+g0079	1.0.10-beta16	2026-12-19	1.0.10-beta17	ota	3	open
+g0086	1.0.10-beta16	2026-12-19	1.0.10-beta17	ota	3	open
+g0088	1.0.10-beta16	2026-12-19	1.0.10-beta17	ota	3	open
+g0089	1.0.10-beta16	2026-12-19	1.0.10-beta17	ota	3	open
+g0070	1.0.10-beta1	2026-12-19	1.0.10-beta2	ota	3	open
+g0130	1.0.10-beta40	2026-12-13	1.0.10-beta41	ota	4	open
+g0082	1.1.0-beta19	2026-12-08	1.1.0-beta20	ota	4	open
+g0104	1.0.10-beta9	2026-12-19	1.0.10-beta10	live	5	open
+g0109	1.0.10-beta15	2026-12-19	1.0.10-beta16	live	5	open
+g0110	1.0.10-beta15	2026-12-19	1.0.10-beta16	live	5	open
+g0114	1.0.10-beta8	2026-12-13	1.0.10-beta9	live	6	open
+g0115	1.0.10-beta8	2026-12-13	1.0.10-beta9	live	6	open
+g0124	1.0.10-beta9	2026-12-13	1.0.10-beta10	live	6	open
+g0125	1.0.10-beta9	2026-12-13	1.0.10-beta10	live	6	open
+g0155	1.0.10-beta22	2026-12-13	1.0.10-beta23	live	6	open
+g0168	-	-	1.0.10-beta1	live	6	open
+g0169	1.0.10-beta2	2026-12-13	1.0.10-beta3	live	6	open
+g0170	1.0.10-beta17	2026-12-13	1.0.10-beta18	live	6	open
+g0171	1.0.10-beta7	2026-12-13	1.0.10-beta8	live	6	open

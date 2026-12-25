@@ -11,7 +11,8 @@
                                                           list --json tagName -q '.[].tagName'`), newest version first,
                                                           old slugs included: the previous build of a line
 
-Title:  Lumen OS <version> · <Model> (<codes>)[ · Live]    (Live: the model has no install or update path)
+Title:  Lumen OS <version> · <Model> (<codes>)[ · Live]    (Live: the model has no install or update path, or wave.tsv gives
+        this version out as Lumen OS Live alone)
 Tag:    <slug>-<version>, the slug from devices/<c>/catalog.conf tag=, the pattern the Installer catalog matches.
         A model whose slug changed keeps its old tags as catalog.conf tags_before= (its published releases are never
         re-tagged): every reader of a published tag takes tag_patterns(), a new release takes tag().
@@ -63,6 +64,31 @@ def live_only(d):
     return d.get("ota_engine", "none") == "none"
 
 
+WAVE = os.path.join(G, "tools", "release", "wave.tsv")
+WAVE_COLUMNS = ("model", "last", "day", "next", "way", "group", "decision")
+
+
+def wave(path=None):
+    """{codename: row} of wave.tsv (its header has the columns), in the order of the file"""
+    out = {}
+    with open(path or WAVE, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            line = line.rstrip("\n")
+            if not line or line.startswith("#"):
+                continue
+            v = line.split("\t")
+            if len(v) != len(WAVE_COLUMNS) or not all(v) or v[0] in out or v[4] not in ("ota", "live"):
+                raise SystemExit("%s:%d: %s, each model once, way ota or live" % (path or WAVE, n, " ".join(WAVE_COLUMNS)))
+            out[v[0]] = dict(zip(WAVE_COLUMNS, v))
+    return out
+
+
+def live_version(codename, version):
+    """wave.tsv gives this version of the model out as Lumen OS Live alone"""
+    r = wave().get(codename)
+    return bool(r) and r["next"] == version and r["way"] == "live"
+
+
 def tag_pattern(codename):
     """devices/<c>/catalog.conf tag=, e.g. 'z9x-hb-{version}'"""
     p = os.path.join(G, "devices", codename, "catalog.conf")
@@ -97,7 +123,7 @@ def tag(codename, version):
 
 def title(codename, version):
     d = devices.get(G, codename)
-    return "Lumen OS %s%s%s%s" % (version, DOT, label(d), DOT + "Live" if live_only(d) else "")
+    return "Lumen OS %s%s%s%s" % (version, DOT, label(d), DOT + "Live" if live_only(d) or live_version(codename, version) else "")
 
 
 def channel_title(codenames):

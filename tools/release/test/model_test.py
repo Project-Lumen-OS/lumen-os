@@ -16,6 +16,7 @@ import delta  # noqa: E402
 
 G = model.G
 devices = model.devices
+OTHER = "9.0.0-beta3"   # a version that wave.tsv never gives out: only the registry says what kind of release it is
 RELEASE_CERT = os.path.join(G, "keys", "public", "ota.x509.pem")
 WIRE = model.facts("g0087", "1.0.10-beta16")["WIRE"]   # the published id of G0087, from its registry row
 
@@ -176,7 +177,7 @@ class Facts(unittest.TestCase):
                 continue   # no catalog, no release (naming.py): Lumen OS Live test images only (devices/kd11cn)
             if d.get("image") == "none":
                 continue   # no image recipe yet (no build.conf): nothing to release
-            f = model.facts(c, "1.0.10-beta3")
+            f = model.facts(c, OTHER)
             self.assertEqual(f["KIND"], {"update_engine": "ota", "none": "trial", "recovery-block": "computer"}[d["ota_engine"]], c)
             self.assertTrue(os.path.isfile(f["CERT"]), c)
             self.assertTrue(f["ASSETS"].split()[-1] == f["IMAGE"], c)
@@ -186,8 +187,19 @@ class Facts(unittest.TestCase):
                 self.assertEqual(f["CHANNELS"].split(), [("update-%s.json%s" % (ch, s)) for ch in names for s in ("", ".sig")], c)
                 self.assertTrue(all(x.split(":")[1] in ("installer", "updater") for x in f["CHANNEL_LIST"].split()), c)
                 self.assertEqual(sum(x.endswith(":updater") for x in f["CHANNEL_LIST"].split()), 1, c)
-                self.assertTrue(f["IMAGE"].endswith("-1.0.10-beta3-nogms-system.img"), c)
+                self.assertTrue(f["IMAGE"].endswith("-%s-nogms-system.img" % OTHER), c)
         self.assertGreaterEqual(n, 7)
+
+    def test_a_beta_of_lumen_os_live_alone(self):
+        """A model with updates whose row of wave.tsv says live: the release has the trial image, no channel and no version code"""
+        for c, row in model.naming.wave().items():
+            f = model.facts(c, row["next"])
+            self.assertEqual(f["KIND"], {"ota": "ota", "live": "trial"}[row["way"]], c)
+            if row["way"] == "live":
+                self.assertEqual(f["ASSETS"], "SHA256SUMS SHA256SUMS.sig trial.sh system_dsu.img", c)
+                self.assertTrue(f["TITLE"].endswith(" \u00b7 Live"), c)
+                self.assertFalse({"CHANNELS", "CHANNEL_LIST", "VCODE", "FULL"} & set(f), c)
+                self.assertTrue(os.path.isfile(f["CERT"]), c)
 
     def test_computer_release(self):
         """The Play 6 (ota_engine recovery-block): the image, SHA256SUMS signed with its Play 6 key and the computer
@@ -838,7 +850,7 @@ class Facts(unittest.TestCase):
                 continue
             if not devices.layered.exists(os.path.join(G, "devices", c, "catalog.conf")):
                 continue
-            f = model.facts(c, "1.0.10-beta3")
+            f = model.facts(c, OTHER)
             st = f["STABLE_CHANNEL"]
             n += 1
             self.assertEqual(f["STABLE_FILES"], "update-%s.json update-%s.json.sig" % (st, st), c)

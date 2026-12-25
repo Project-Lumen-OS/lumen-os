@@ -6,7 +6,8 @@
     python3 tools/release/model.py CODENAME [VERSION]          one KEY=value line each (shell: eval "$(...)")
     python3 tools/release/model.py CODENAME VERSION --json     the same as JSON
 
-Keys: CODENAME MODEL NAME PREFIX KIND (ota: installs and OTA, trial: trial image only, computer: the image and the
+Keys: CODENAME MODEL NAME PREFIX KIND (ota: installs and OTA, trial: trial image only, also for a
+version that wave.tsv gives out as Lumen OS Live alone, computer: the image and the
 computer installer zip of its release, no updates: ota_engine recovery-block, the Play 6) KEYS (the model's key folder,
 only on the signing computer) CERT (its public OTA certificate: the first of the Installer's certs, else devices/<codename>/certs, else for
 a computer release the first of its catalog certs) SIBLING_CERT
@@ -60,6 +61,8 @@ def facts(codename, version=None):
     kind = KINDS.get(d.get("ota_engine", "none"))
     if kind is None:
         raise ValueError("%s: ota_engine %s, this kit knows %s" % (codename, d["ota_engine"], " ".join(sorted(KINDS))))
+    if kind == "ota" and version and naming.live_version(codename, version):
+        kind = "trial"   # a model with updates whose beta goes out as Lumen OS Live alone: the trial image, no channel file
     fam = layered.files(os.path.join(G, "devices", codename, "device.conf"))[1:]
     # the sibling: another model of the nearest family file that has an OTA certificate (a model alone in its firmware
     # line file, the RS 20 G0087, takes one of the next family up, never a model without a certificate)
