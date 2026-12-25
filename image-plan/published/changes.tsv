@@ -10,8 +10,6 @@ new-entry	*	**	META-INF/*.RSA	-	The signature of the base, which the signing ste
 base-entry	*	system/apex/*.apex	apex_payload.img	-	The signing step signs the file system of an APEX too. This list does not say what is in it
 other-content	*	**.apk	-	-	The same entries. Only the signature behind them or their places in the file are other ones
 other-content	*	system/etc/selinux/plat_mac_permissions.xml	-	-	The certificates of the packages, which the signing step writes
-gone-path	*	system/apex/*.apex	-	system/apex/{1}.capex	The signing step unpacks a compressed APEX to sign it
-new-path	*	system/apex/*.capex	-	-	Compressed as in the base until the signing step unpacks it
 other-line	*	**	ro.build.date	-	The number and the time of a build belong to its image
 other-line	*	**	ro.build.date.utc	-	The number and the time of a build belong to its image
 other-line	*	**	ro.build.description	-	The number and the time of a build belong to its image

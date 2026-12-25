@@ -81,7 +81,12 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         // Mode 0644 whatever the packed file has, the rest is taken from it.
         (made["apex/b.apex"] as LayerMade.File).run { check(attributes == own.copy(mode = "0644") && content.decodeToString() == "module b.capex" && content.size == 14L && content.sha256 == digest("module b.capex")) { "$attributes" } }
         refuse("none is packed") { run("unpack", "app") }
+        // The text of a row names the modules that have to be plain afterwards. One that the base has not packed is, and nobody else is touched.
+        check(run("unpack", "apex", "a.c c").keys == setOf("apex/a.c.capex", "apex/a.c.apex"))
+        for (name in listOf("a", "e", "a.c.capex")) refuse("modules: no $name") { run("unpack", "apex", "b $name") }
+        refuse("none is packed") { run("unpack", "apex", "c") }
         put("system/apex/b.apex", "x"); refuse("b.apex is there twice") { run("unpack", "apex") }
+        refuse("b.apex is there twice") { run("unpack", "apex", "b") }
 
         fun unpack(module: ByteArray): LayerContent { clear(); put("system/apex/m.capex", module); return (run("unpack", "apex").getValue("apex/m.apex") as LayerMade.File).content }
         for (stored in listOf(true, false)) unpack(packed("apex_manifest.pb" to "x".bytes(), "original_apex" to plain, stored = stored)).let { check(it.size == plain.size.toLong() && it.bytes().contentEquals(plain)) }

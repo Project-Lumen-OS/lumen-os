@@ -89,6 +89,9 @@ no file for it), `props-vendor`, `props-more` for each further file, `props-word
 The packages of the base that need a fix: `edit base-fixes` puts other classes into the one of its row, and another manifest if a fix changes it. Everything else in the package stays byte for byte, only its
 signature goes. The first input is `patches.tsv`, which says what comes out for the classes that this base has, so nothing else gets in. A row whose fixes change the manifest names the `manifest.json` with its digests too.
 
+The modules: `edit unpack` makes the plain `.apex` out of every `.capex` in the directory, or only of those that its value names. The part `platform_modules` names the four with a package that has the platform certificate:
+signing changes that one, so they lie unpacked in every image but that of the Z9X, whose modules are packed again after it.
+
 The privileged apps: `edit priv-apps` makes the list and asks at once whether every app has its answers, so nothing may come after it. A recipe that
 places more behind its list has `edit priv-list` there and `check priv-answers` with path `.` after its last change. A recipe with lists of its own has only the check.
 

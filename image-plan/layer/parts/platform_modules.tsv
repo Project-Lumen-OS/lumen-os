@@ -1,0 +1,3 @@
+layer-recipe	2
+when	operation	by	path	source	value	mode	uid	gid	label
+*	edit	unpack	apex	-	com.android.configinfrastructure com.android.devicelock com.android.ondevicepersonalization com.android.permission	-	-	-	-

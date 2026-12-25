@@ -17,8 +17,8 @@ internal object LayerEditorsArm {
     val lineHands = LayerHands(LayerText.BLOCK, emptySet())
     private val properties = setOf(LayerPlaces.SYSTEM_PROPS, LayerPlaces.EXTENSION_PROPS, LayerPlaces.PRODUCT_PROPS)
 
-    /** Every packed module of a directory becomes the plain one. The big contents are unpacked again when they are staged. */
-    fun unpack(call: LayerCall): Map<String, LayerMade> = LayerEditApex.places(call.path, call.paths).flatMap { (packed, plain) ->
+    /** Every packed module of a directory becomes the plain one, or only those that the text of the row names. The big contents are unpacked again when they are staged. */
+    fun unpack(call: LayerCall): Map<String, LayerMade> = LayerEditApex.places(call.path, call.paths, call.value?.split(' ')).flatMap { (packed, plain) ->
         val file = call.file(packed)
         val attributes = call.node(packed)!!.attributes.copy(mode = "0644")
         listOf(packed to LayerMade.Gone, plain to LayerMade.File(LayerContent { LayerEditApex.unpack(file, it) }, attributes))

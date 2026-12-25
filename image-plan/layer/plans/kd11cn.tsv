@@ -84,6 +84,7 @@ empty	-	lib64/libcodec2_soft_common.so	-	-	0644	0	0	u:object_r:system_lib_file:s
 edit	base-fixes	priv-app/IntentResolver/IntentResolver.apk	tools/base_patch/patches.tsv,made/base-fixes/IntentResolver.dex,made/base-fixes/IntentResolver.xml	-	-	-	-	-
 edit	base-fixes	priv-app/PackageInstaller_tv/PackageInstaller_tv.apk	tools/base_patch/patches.tsv,made/base-fixes/PackageInstaller_tv.dex,made/base-fixes/PackageInstaller_tv.xml	-	-	-	-	-
 edit	base-fixes	system_ext/priv-app/TvSettingsTwoPanel/TvSettingsTwoPanel.apk	tools/base_patch/patches.tsv,made/base-fixes/TvSettingsTwoPanel.dex,made/base-fixes/TvSettingsTwoPanel.xml,tools/base_patch/tvsettings_access/manifest.json	-	-	-	-	-
+edit	unpack	apex	-	com.android.configinfrastructure com.android.devicelock com.android.ondevicepersonalization com.android.permission	-	-	-	-
 edit	zip-empty	etc/security/otacerts.zip	-	-	-	-	-	-
 edit	props-edits	build.prop	devices/kd11cn/image/kd11cn_prop_pub.txt	-	-	-	-	-
 edit	props-edits	product/etc/build.prop	devices/kd11cn/image/kd11cn_prop_pub.txt	-	-	-	-	-

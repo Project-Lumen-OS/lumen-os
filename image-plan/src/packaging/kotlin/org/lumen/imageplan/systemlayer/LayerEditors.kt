@@ -164,7 +164,7 @@ internal object LayerEditors {
         LayerEditor(LayerEditorsPlay6.COMPILED, 1..1, value = true, placed = true, many = true, files = ::listed, run = LayerEditorsPlay6::compiled),
         LayerEditor("boot-files", value = true, asks = true, run = LayerEditorsPlay6::bootFiles),
         // New editors go here, one line for each.
-        LayerEditor("unpack", run = LayerEditorsArm::unpack),
+        LayerEditor("unpack", value = null, run = LayerEditorsArm::unpack),
         LayerEditor("base-fixes", 3..4, many = true, files = { listOf(LayerFile(it.path!!, base = true)) }, run = LayerEditorsArm::fixes),
         LayerEditor("keep", 1..1, value = null, asks = true, many = true, files = { listOf(LayerFile(it.path!!, base = true)) + listed(it) }, run = LayerEditorsArm::keep),
         LayerEditor("oat-key", value = true, asks = true, files = { listOf(LayerFile(it.path!!, base = true)) }, run = LayerEditorsArm::compiled),

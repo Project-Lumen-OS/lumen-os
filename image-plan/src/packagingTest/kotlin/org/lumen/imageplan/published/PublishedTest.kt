@@ -189,14 +189,15 @@ private val cases = linkedMapOf<String, PublishedLab.() -> String>(
         val apex = "system/apex/com.neutral"
         val signed = compare({
             packages.getValue(BASE) += listOf("META-INF/MANIFEST.MF" to "m", "META-INF/COM.SF" to "s", "META-INF/COM.RSA" to "r")
-            files["$apex.apex"] = "signed"; links["system/bin/sh"] = "mksh"; modes["system/bin/sh"] = "0777"
+            links["system/bin/sh"] = "mksh"; modes["system/bin/sh"] = "0777"
             properties.getValue(PROPERTIES)[0] = "ro.lumen.build_id=0"
-        }, real) { files["$apex.capex"] = "compressed"; links["system/bin/sh"] = "mksh"; modes["system/bin/sh"] = "0644" }
+        }, real) { links["system/bin/sh"] = "mksh"; modes["system/bin/sh"] = "0644" }
         check(signed.isNotEmpty() && signed.all { it.decision != null }) { "${signed.filter { it.decision == null }}" }
-        check(compare({ files["$apex.apex"] = "signed" }, real) { }.single().open) { "an APEX that is gone with its compressed one" }
+        // The layer unpacks the modules that signing changes, so one that is packed again is a mistake like one that is gone.
+        for (packed in listOf(false, true)) check(compare({ files["$apex.apex"] = "signed" }, real) { if (packed) files["$apex.capex"] = "compressed" }.single { it.kind == PublishedKind.GONE_PATH }.open) { "an APEX that is gone" }
         check(compare({ packages.getValue(BASE)["META-INF/services/neutral"] = "x" }, real) { }.single().open)
         check(real.map { it.decision }.none { it.isBlank() })
-        named += 4
+        named += 5
         "rows=${real.size}"
     },
     "list" to {

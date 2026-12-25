@@ -5,6 +5,7 @@ when	operation	by	path	source	value	mode	uid	gid	label
 !image	remove	-	-	platform/image/arm64_debloat.txt	-	-	-	-	-
 !image	include	-	-	arm64_layer	-	-	-	-	-
 !image	include	-	-	base_fixes	-	-	-	-	-
+!image	include	-	-	platform_modules	-	-	-	-	-
 !image,!ota	edit	zip-empty	etc/security/otacerts.zip	-	-	-	-	-	-
 xgimi,!image	edit	props-edits	build.prop	{PROPF}	-	-	-	-	-
 xgimi,!image	edit	props-edits	product/etc/build.prop	{PROPF}	-	-	-	-	-
