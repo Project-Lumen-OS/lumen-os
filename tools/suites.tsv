@@ -165,6 +165,7 @@ projector-core-video	test	-	apps/LumenProjector/core/test/video/run.sh
 projector-host-activity	test	-	apps/LumenProjector/host/activity/test/run.sh
 projector-host-activity-wbtable	test	-	apps/LumenProjector/host/activity/test/wbtable_test.sh
 release-blobs	test	-	release/ota/test/blobs.sh
+release-catalogue	test	-	tools/release/test/catalogue_test.py
 release-changes	test	-	tools/release/test/changes_test.py
 release-channel-guard	test	-	tools/release/test/channel_guard_test.py
 release-delta	test	-	tools/release/test/delta_test.py
@@ -181,6 +182,7 @@ release-installer-profiles	simulation	-	release/ota/test/installer_profiles.sh
 release-installer-ps1-gapps	simulation	program:pwsh,file:installer/tools/erofs-utils/linux-x86_64	release/ota/test/installer_ps1_gapps.sh
 release-installer-ps1-play6	simulation	program:pwsh	release/ota/test/installer_ps1_play6.sh
 release-kit	test	-	tools/release/test/kit_test.py
+release-known	test	-	tools/release/test/known_test.py
 release-model	test	-	tools/release/test/model_test.py
 release-naming	test	-	tools/release/test/naming_test.py
 release-notes	test	-	tools/release/test/notes_test.py
@@ -189,11 +191,15 @@ release-ota-licences	test	-	release/ota/test/licences_test.py
 release-ota-tools	test	-	release/ota/test/ota_tools_test.py
 release-pack-installer	test	program:zip,program:unzip	release/ota/test/pack_installer.sh
 release-prune	test	-	tools/release/test/prune_test.py
+release-publish	test	-	tools/release/test/publish_test.py
+release-signature	test	program:openssl	tools/release/test/signature_test.py
+release-stable	test	-	tools/release/test/stable_test.py
 release-store-gate	test	-	tools/release/test/store_gate_test.py
 release-trust-kit	hand	-	release/ota/block/test_trust_kit.py
 release-wave	test	-	tools/release/test/wave_test.py
 release-withdraw	test	-	tools/release/test/withdraw_test.py
 setup	test	headers,sdk	apps/setup/test/run.sh
+sign-job-far	test	program:rsync	tools/sign/test/sign_job_far_test.py
 sign-order	test	sdk,program:openssl	tools/sign/test/sign_order_test.py
 sign-order-module	test	sdk,program:openssl,env:LUMEN_APEX_TOOLS,env:LUMEN_MODULE_KEYS,env:LUMEN_MODULE	tools/sign/test/sign_order_module_test.py
 sign-order-mutate	mutants	sdk,program:openssl	tools/sign/test/sign_order_mutate.py

@@ -8,14 +8,12 @@
 
 Keys: CODENAME MODEL NAME PREFIX KIND (ota: installs and OTA, trial: trial image only, also for a
 version that wave.tsv gives out as Lumen OS Live alone, computer: the image and the
-computer installer zip of its release, no updates: ota_engine recovery-block, the Play 6) KEYS (the model's key folder,
-only on the signing computer) CERT (its public OTA certificate: the first of the Installer's certs, else devices/<codename>/certs, else for
+computer installer zip of its release, no updates: ota_engine recovery-block, the Play 6) CERT (its public OTA certificate: the first of the Installer's certs, else devices/<codename>/certs, else for
 a computer release the first of its catalog certs) SIBLING_CERT
 (the OTA certificate of another model of its family: a signature that verifies with it is a wrong-key build) REPO TAG
 (and TITLE, both from naming.py) ASSETS (the release assets in upload order) IMAGE (the image asset, the catalog's
-image name), for KIND=ota FULL (the full package: named by the wire id with an ota table, by the image without one), for KIND=computer INSTALLER (the installer zip of the image, release/ota/pack_installer.sh) and OTA_KEY
-(the key that signs SHA256SUMS), and for KIND=ota: OTA_CONF (yes: the OTA tools run with --device from the model's ota table; no: the
-rules of release/ota without --device, with SUPER_GROUP from the build table) OTA_KEY (the private OTA key)
+image name), for KIND=ota FULL (the full package: named by the wire id with an ota table, by the image without one), for KIND=computer INSTALLER (the installer zip of the image, release/ota/pack_installer.sh), and for KIND=ota: OTA_CONF (yes: the OTA tools run with --device from the model's ota table; no: the
+rules of release/ota without --device, with SUPER_GROUP from the build table)
 WIRE MANIFEST_TAG CHANNEL_LIST (each release channel as NAME:SHAPE, SHAPE installer = the Lumen Installer file of an
 image, updater = the packages file make_manifest.py writes) CHANNELS (their files with the .sig) STABLE_CHANNEL (the
 model's own stable channel on MANIFEST_TAG, the catalog's stable_manifest) STABLE_FILES (its file with the .sig) VCODE
@@ -75,13 +73,13 @@ def facts(codename, version=None):
             if c != codename and f in layered.files(os.path.join(G, "devices", c, "device.conf"))[1:] and has_cert(c):
                 sib = c
                 break
-    if sib is None:   # as before: the first model of the vendor file (no certificate yet: sign.sh names it)
+    if sib is None:   # as before: the first model of the vendor file (no certificate yet: verify.sh names it)
         for c in sorted(devices.load(G)):
             if c != codename and fam and fam[-1] in layered.files(os.path.join(G, "devices", c, "device.conf")):
                 sib = c
                 break
     out = {"CODENAME": codename, "MODEL": d["models"][0], "NAME": re.sub(r"^XGIMI ", "", d["name"]), "PREFIX": prefix,
-           "KIND": kind, "KEYS": os.path.expanduser(d["keys_dir"]), "REPO": REPO,
+           "KIND": kind, "REPO": REPO,
            "CERT": os.path.join(G, "devices", codename, "certs", "ota.x509.pem"),
            "SIBLING_CERT": os.path.join(G, "devices", sib, "certs", "ota.x509.pem") if sib else ""}
     inst = os.path.join(G, "devices", codename, "installer.conf")
@@ -131,8 +129,7 @@ def computer_facts(codename, d):
     certs = cat.get("certs", "").split()
     if not certs:
         raise ValueError("%s: no catalog certs (the certificate its SHA256SUMS.sig verifies with)" % codename)
-    return {"IMAGE_PATTERN": img, "CATALOG_CERT": os.path.join(G, certs[0]),
-            "OTA_KEY": os.path.join(os.path.expanduser(d["keys_dir"]), "ota", "ota.pk8")}
+    return {"IMAGE_PATTERN": img, "CATALOG_CERT": os.path.join(G, certs[0])}
 
 
 URL = re.compile(r"https://github\.com/([^/]+/[^/]+)/releases/download/([^/]+)/update-([a-z0-9-]+)\.json")
@@ -149,7 +146,6 @@ def ota_facts(codename, d, bconf):
     tag, beta = m.group(2), m.group(3)
     if "-nogms-system.img" not in cat.get("image", "") or "{version}" not in cat["image"]:
         raise ValueError("%s: catalog image %r is not lumen-os-...{version}-nogms-system.img" % (codename, cat.get("image")))
-    keys = os.path.expanduser(d["keys_dir"])
     out = {"IMAGE_PATTERN": cat["image"], "MANIFEST_TAG": tag}
     if devices.ota_conf(d):
         oc = ota_conf.device(G, codename)["ota"]
@@ -158,14 +154,13 @@ def ota_facts(codename, d, bconf):
             raise ValueError("%s: catalog beta_manifest on %s, ota manifest_tag %s, stage_channel %r"
                              % (codename, tag, oc["manifest_tag"], stage))
         chans = [(stage, "updater")] if beta == stage else [(beta, "installer"), (stage, "updater")]
-        out.update({"OTA_CONF": "yes", "WIRE": oc["wire_id"], "OTA_KEY": os.path.join(keys, "ota", "ota.pk8")})
+        out.update({"OTA_CONF": "yes", "WIRE": oc["wire_id"]})
     else:
         sg = bconf.get("var.SUPER_GROUP", "")
         if not re.fullmatch(r"[A-Za-z0-9_]+=\d+", sg):
             raise ValueError("%s: no ota table, so its build table needs var.SUPER_GROUP NAME=SIZE (lpdump)" % codename)
         chans = [(beta, "updater")]
-        out.update({"OTA_CONF": "no", "WIRE": d["ota_wire_id"], "OTA_KEY": os.path.join(keys, "ota.pk8"),
-                    "SUPER_GROUP": sg})
+        out.update({"OTA_CONF": "no", "WIRE": d["ota_wire_id"], "SUPER_GROUP": sg})
     out["CHANNEL_LIST"] = " ".join("%s:%s" % c for c in chans)
     out["CHANNELS"] = " ".join("update-%s.json%s" % (ch, s) for ch, _ in chans for s in ("", ".sig"))
     # the model's own stable channel (every model has one): the catalog's

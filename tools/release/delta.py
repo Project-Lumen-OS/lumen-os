@@ -8,7 +8,7 @@ published build of that channel). Every file stays on GitHub: the source image i
 source release (its SHA256SUMS signed with the model's OTA key), the delta zip and its metadata become assets of the
 new release, the channel manifest lists the delta in its optional "incremental" list beside the full package. The
 updater takes a delta only when its running build is exactly the source and falls back to the full package when
-the delta fails (apps/core/lumen-updater DeltaRule). Keys never leave the signing computer: it signs two 32-byte digests.
+the delta fails (apps/core/lumen-updater DeltaRule). The computer with the keys signs two 32-byte digests (signature.py).
 
 The model's OTA rules come from its registry entry (device.conf ota_conf=yes: --device and its ota.conf, else the
 Z9X rules of the same release/ota tools), so no model is named here; `--like` is the new release's full package folder (its ota.json), whose timestamp and super
@@ -17,7 +17,8 @@ group the delta repeats.
   source CODENAME --channel URL|FILE [--tag TAG] --out SRC   build host: download and check the source release
   build  CODENAME --source SRC --like FULL_DIR|FULL.zip --new NEW.img --out DIR [--threads N]
                                                              build host: unsigned delta + apply check (host update_engine)
-  sign   CODENAME DIR                                        sign: payload.sig + metadata.sig from DIR's two digests
+  ask    CODENAME DIR HANDOVER                               build host: ask for the signature of DIR's two digests. Exit 3 while
+                                                             it is not there, then payload.sig + metadata.sig lie in DIR
   finish CODENAME DIR                                        build host: the signed zip + side-car, apply check again
   entry  CODENAME DIR --manifest update-X.json --base-url URL
                                                              add DIR's delta to the channel manifest (before signing it)
@@ -37,9 +38,10 @@ import urllib.request
 import zipfile
 
 G = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-sys.path[:0] = [os.path.join(G, "tools", "devices"), os.path.join(G, "release", "ota")]
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(G, "tools", "devices"), os.path.join(G, "release", "ota")]
 import devices  # noqa: E402
 import ota_conf  # noqa: E402  (image_props: dump.erofs, read only)
+import signature  # noqa: E402
 
 MAX_MANIFEST = 1 << 20
 
@@ -57,28 +59,14 @@ def sha256(path):
 
 
 def family(codename):
-    """The model's OTA tool set: folder, make_ota command, certificate, key (signing computer), version property namespace."""
+    """The model's OTA tool set: make_ota command, certificate, version property namespace."""
     d = devices.get(G, codename)
     if d.get("ota_engine", "none") != "update_engine":
         die(f"{codename}: no update_engine updates (ota_engine={d.get('ota_engine')}), no delta")
     if devices.ota_conf(d):
         return {"conf": True, "props": "ro.lumen", "cmd": ["release/ota/make_ota.py", "--device", codename],
-                "cert": os.path.join(G, "devices", codename, "certs", "ota.x509.pem"),
-                "key": os.path.join(os.path.expanduser(d["keys_dir"]), "ota", "ota.pk8")}
-    certs = os.path.join(G, "keys", "public")
-    return {"conf": False, "props": "ro.lumen", "cmd": ["release/ota/make_ota.py"],
-            "cert": os.path.join(certs, "ota.x509.pem"),
-            "key": os.path.join(os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"), "ota.pk8")}
-
-
-def other_certs(codename, own):
-    """Certificates of the other models: a signature of this model's key must verify with none of them."""
-    out = []
-    for c in sorted(devices.load(G)):
-        p = os.path.join(G, "devices", c, "certs", "ota.x509.pem")
-        if c != codename and os.path.isfile(p) and open(p, "rb").read() != open(own, "rb").read():
-            out.append(p)
-    return out
+                "cert": os.path.join(G, "devices", codename, "certs", "ota.x509.pem")}
+    return {"conf": False, "props": "ro.lumen", "cmd": ["release/ota/make_ota.py"], "cert": os.path.join(G, "keys", "public", "ota.x509.pem")}
 
 
 def image_facts(img, ns):
@@ -230,45 +218,29 @@ def cmd_build(a):
     json.dump(src, open(os.path.join(a.out, "source.json"), "w"), indent=1)
     apply_check(os.path.join(a.out, "payload.unsigned.bin"), old, a.new)
     print(f"BUILD_OK delta {src['version']} -> {like['version']}: {os.path.getsize(os.path.join(a.out, 'payload.unsigned.bin'))} B"
-          f" (sign: delta.py sign {a.codename} DIR with DIR/ota.json, payload.hash, metadata.hash, source.json)")
+          f" (next: delta.py ask {a.codename} DIR HANDOVER)")
 
 
-# ------------------------------------------------------------------ 3. sign (signing computer)
-def cmd_sign(a):
+# ------------------------------------------------------------------ 3. ask for the signature
+def cmd_ask(a):
     fam = family(a.codename)
-    if not os.path.isfile(fam["key"]):
-        die(f"no key {fam['key']} (sign only where the keys are)")
     info = json.load(open(os.path.join(a.dir, "ota.json")))
     src = json.load(open(os.path.join(a.dir, "source.json")))
     if info.get("type") != "delta" or info.get("old_sha256") != src["sha256"] or info.get("variant", "public") not in (
             "public", "public-" + info.get("device", "")):
         die("ota.json is not a public delta from source.json's image")
-    with tempfile.TemporaryDirectory() as t:
-        pub = os.path.join(t, "own.pem")
-        subprocess.run(["openssl", "x509", "-in", fam["cert"], "-pubkey", "-noout", "-out", pub], check=True)
-        others = []
-        for i, c in enumerate(other_certs(a.codename, fam["cert"])):
-            o = os.path.join(t, f"o{i}.pem")
-            subprocess.run(["openssl", "x509", "-in", c, "-pubkey", "-noout", "-out", o], check=True)
-            others.append((c, o))
-        for n in ("payload", "metadata"):
-            h = os.path.join(a.dir, n + ".hash")
-            raw = open(h, "rb").read()
-            if len(raw) != 32 or raw.hex() != info.get(n + "_hash"):
-                die(f"{n}.hash is not the 32-byte digest ota.json names")
-            s = os.path.join(a.dir, n + ".sig")
-            subprocess.run(["openssl", "pkeyutl", "-sign", "-keyform", "DER", "-inkey", fam["key"],
-                            "-pkeyopt", "digest:sha256", "-in", h, "-out", s], check=True)
-            ok = lambda p: subprocess.run(["openssl", "pkeyutl", "-verify", "-pubin", "-inkey", p, "-pkeyopt",
-                                           "digest:sha256", "-in", h, "-sigfile", s], capture_output=True).returncode == 0
-            if os.path.getsize(s) != 512 or not ok(pub):
-                die(f"{n}.sig does not verify with {fam['cert']}")
-            bad = [c for c, o in others if ok(o)]
-            if bad:
-                os.remove(s)
-                die(f"{n}.sig also verifies with {bad[0]}: wrong key")
-            print(f"signed {n}.hash ({raw.hex()[:16]}...), refused by {len(others)} other model certificate(s)")
-    print(f"SIGN_OK delta {src['version']} -> {info['version']}")
+    for n in ("payload", "metadata"):
+        raw = open(os.path.join(a.dir, n + ".hash"), "rb").read()
+        if len(raw) != 32 or raw.hex() != info.get(n + "_hash"):
+            die(f"{n}.hash is not the 32-byte digest ota.json names")
+    try:
+        signature.digests({"CODENAME": a.codename, "CERT": fam["cert"]}, info["version"], a.dir, a.handover)
+    except signature.Waits as e:
+        print(f"SIGNATURE_WAITS {e}")
+        sys.exit(3)
+    except signature.Refused as e:
+        die(str(e))
+    print(f"SIGNATURE_OK delta {src['version']} -> {info['version']}")
 
 
 # ------------------------------------------------------------------ 4. finish
@@ -353,7 +325,7 @@ def cmd_entry(a):
     open(a.manifest, "wb").write((json.dumps(m, indent=indent, ensure_ascii=False) + "\n").encode("utf-8"))
     for s in (a.manifest + ".sig",):
         if os.path.exists(s):
-            os.remove(s)   # the bytes changed: the signing computer signs the manifest again
+            os.remove(s)   # the bytes changed: the manifest needs another signature
     print(f"ENTRY_OK {os.path.basename(a.manifest)}: delta from {e['from_build_id']} {e['size']} B beside the full "
           f"package; sign the manifest")
 
@@ -370,7 +342,7 @@ def main(argv):
     b = sp.add_parser("build"); b.add_argument("codename"); b.add_argument("--source", required=True)
     b.add_argument("--like", required=True); b.add_argument("--new", required=True); b.add_argument("--out", required=True)
     b.add_argument("--threads", type=int, default=8)
-    g = sp.add_parser("sign"); g.add_argument("codename"); g.add_argument("dir")
+    g = sp.add_parser("ask"); g.add_argument("codename"); g.add_argument("dir"); g.add_argument("handover")
     f = sp.add_parser("finish"); f.add_argument("codename"); f.add_argument("dir")
     f.add_argument("--old"); f.add_argument("--new")
     e = sp.add_parser("entry"); e.add_argument("codename"); e.add_argument("dir")
@@ -378,7 +350,7 @@ def main(argv):
     p = sp.add_parser("apply"); p.add_argument("payload"); p.add_argument("--old", required=True)
     p.add_argument("--new", required=True)
     a = ap.parse_args(argv)
-    {"source": cmd_source, "build": cmd_build, "sign": cmd_sign, "finish": cmd_finish, "entry": cmd_entry,
+    {"source": cmd_source, "build": cmd_build, "ask": cmd_ask, "finish": cmd_finish, "entry": cmd_entry,
      "apply": cmd_apply}[a.cmd](a)
 
 

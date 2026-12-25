@@ -1,11 +1,11 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# pack_signer.sh: sign_order.py with all that it needs beside a JDK, the Android build-tools and the keys, as one archive.
+# pack_signer.sh: sign_job.py and sign_order.py with all that they need beside a JDK, the Android build-tools and the keys, as one archive.
 #   pack_signer.sh HOST MODULE_KEYS OUT.tar.xz
 # HOST         out/host/linux-x86 of the base build: the tools that made the modules of the base, with the libraries that they load
 # MODULE_KEYS  the public AOSP keys of the modules that keep them, <module>.{pem,pk8,x509.pem,avbpubkey}
 # The archive runs from any folder of a Linux computer with x86-64, without root and without a checkout:
-#   tar xf OUT.tar.xz && python3 lumen-signer/tools/sign/sign_order.py ORDER SIGNED --keys DIR
+#   tar xf OUT.tar.xz && python3 lumen-signer/tools/sign/sign_job.py HOST:HANDOVER --work DIR --keys DIR
 # It is not for publication: the AOSP tools in it come without their licence texts.
 set -euo pipefail
 [ $# = 3 ] || { sed -n '3,6p' "$0" >&2; exit 2; }
@@ -13,7 +13,7 @@ HOST=$(cd "$1" && pwd) KEYS=$(cd "$2" && pwd) OUT=$(realpath "$3") HERE=$(cd "$(
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 T=$W/lumen-signer
 mkdir -p "$T/tools/sign/third_party" "$T/apex-tools/bin" "$T/apex-tools/lib64" "$T/module-keys"
-cp "$HERE"/{sign_order,apexlib,key_files}.py "$HERE/keymap.json" "$T/tools/sign/"
+cp "$HERE"/{sign_job,handover,sign_order,apexlib,key_files}.py "$HERE/keymap.json" "$T/tools/sign/"
 cp "$HERE/third_party/avbtool.py" "$T/tools/sign/third_party/"
 for t in $(python3 -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import sign_order as s; print(*s.AOSP_TOOLS)' "$HERE"); do
   cp "$HOST/bin/$t" "$T/apex-tools/bin/"

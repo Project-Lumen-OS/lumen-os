@@ -4,22 +4,24 @@
 
     wave.py check [--tags FILE]             wave.tsv against the registry, and with the tag names of GitHub (one in a line) against what is out
     wave.py candidates [MODEL ...]          the lines `candidates` for the table [release] of each model.toml, without which no release version is built
-    wave.py run --work DIR --images DIR [MODEL ...] [--publish] [--free-gib N]
+    wave.py run --work DIR --images DIR [MODEL ...] [--publish] [--until STEP] [--handover DIR] [--free-gib N]
                                             every model as far as it gets, all of the table without a name. Run it again to go on
     wave.py status --work DIR [MODEL ...]   how far each model is and what it waits for
-    wave.py sign DIR/ask                    on the signing computer: sign.sh for every folder that waits there
     wave.py go --work DIR MODEL TAG COMMIT  the go for this one model, after its dry run. Nothing is published without it
     wave.py again --work DIR MODEL STEP     forget STEP and what came after it
 
 --images has what the build left: <model>-<stock>/system.img with its summary.tsv, one folder for each model. The steps are
 
-    updates          image notes unsigned digests finish kit sums verify dry go publish clean
-    Lumen OS Live    image notes kit sums verify dry go publish clean
+    updates          image notes unsigned digests finish kit sums verify dry go release channel clean
+    Lumen OS Live    image notes kit sums verify dry go release clean
+    a stable         the same, and `stable` before clean
 
 `image` asks check_finished.py, unsigned, finish and kit are those of ota.sh, verify and dry are verify.sh and publish.sh --dry-run.
-`digests` and `sums` wait for the signing computer: DIR/ask/<model>-<step> has the small files and job.tsv. Take DIR/ask there, run
-`wave.py sign`, bring it back and run the queue again. `go` waits for a person, and publish runs with --publish and GH_TOKEN only. `clean`
-takes the large files away and leaves the logs, the signed sums and live_before, which withdraw.sh wants.
+`digests`, `sums` and `stable` wait for the computer with the keys: signature.py lays their small files into the hand-over folder (--handover, else
+LUMEN_HANDOVER, else DIR/handover), a person starts tools/sign/sign_job.py there, and the next run of the queue takes the answer. `go` waits for a person,
+and what comes after it runs with --publish and GH_TOKEN only: `release` and `channel` are the two halves of publish.sh, and `stable` is stable.py for a version
+without a mark. `clean` takes the large files away and leaves the logs, the signed sums and live_before, which withdraw.sh wants. --until STEP goes no
+further than this step.
 
 Each step leaves one marker, DIR/<model>/done/<step>, with the sha256 of the image that it was made of. A step without a marker runs
 again from its beginning, and a marker of another image stops the model. One model that stops does not stop the others. Each build
@@ -41,11 +43,14 @@ G = os.path.dirname(os.path.dirname(H))
 sys.path[:0] = [H, os.path.join(G, "release", "ota"), os.path.join(G, "tools", "devices")]
 import check_finished  # noqa: E402
 import devices  # noqa: E402
+import github  # noqa: E402
 import model  # noqa: E402
 import naming  # noqa: E402
+import signature  # noqa: E402
+import stable  # noqa: E402
 
-STEPS = {"ota": "image notes unsigned digests finish kit sums verify dry go publish clean".split(),
-         "live": "image notes kit sums verify dry go publish clean".split()}
+ORDER = "image notes unsigned digests finish kit sums verify dry go release channel stable clean".split()
+LIVE_ALONE = ("unsigned", "digests", "finish", "channel")     # what a release of Lumen OS Live alone has not
 GIB = 1 << 30
 # what the steps of one model write at most, as a multiple of its image: payload twice, package, the image that ota_extractor rebuilds
 ROOM = {"ota": 5, "live": 2}
@@ -73,9 +78,21 @@ def tool(argv, log, env=None):
 
 
 # ------------------------------------------------------------------ the table
+STABLE = 99      # stands behind every beta of its x.y.z
+
+
 def number(version):
-    m = re.fullmatch(r"(\d+\.\d+\.\d+)-beta([1-9]\d*)", version)
-    return (m.group(1), int(m.group(2))) if m else (None, 0)
+    """1.0.10-beta5 -> ((1, 0, 10), 5), the stable 1.0.10 -> ((1, 0, 10), STABLE), anything else -> (None, 0)"""
+    m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:-beta([1-9]\d*))?", version)
+    return (tuple(int(x) for x in m.groups()[:3]), int(m.group(4) or STABLE)) if m else (None, 0)
+
+
+def follows(last, new):
+    """the next beta of the same x.y.z, its stable, or the first beta of a higher one"""
+    (base, n), (before, k) = number(new), number(last)
+    if before is None:
+        return n == 1
+    return base == before and (n == k + 1 or n == STABLE) and k != STABLE or base > before and n == 1
 
 
 def table_problems(rows, tags=None):
@@ -85,12 +102,11 @@ def table_problems(rows, tags=None):
             out.append("%s: no model of the registry" % m)
             continue
         base, n = number(r["next"])
-        last, k = number(r["last"])
-        if not base or n > 49:
-            out.append("%s: %s is no beta from 1 to 49" % (m, r["next"]))
+        if not base or n > 49 and n != STABLE or r["next"].endswith("-beta%d" % STABLE):
+            out.append("%s: %s is no beta from 1 to 49 and no stable" % (m, r["next"]))
         elif (r["last"] == "-") != (r["day"] == "-") or r["last"] != "-" and not re.fullmatch(r"20\d\d-\d\d-\d\d", r["day"]):
             out.append("%s: last and day belong together" % m)
-        elif n != 1 if r["last"] == "-" else (last != base or n != k + 1):
+        elif not follows(r["last"], r["next"]):
             out.append("%s: %s does not follow %s" % (m, r["next"], r["last"]))
         if r["way"] == "ota" and model.facts(m)["KIND"] != "ota":
             out.append("%s: takes no updates, its way is live" % m)
@@ -115,11 +131,12 @@ def candidates(rows, names):
 
 # ------------------------------------------------------------------ one model of the queue
 class Model:
-    def __init__(self, work, row, images=None, publish=False, free=0):
+    def __init__(self, work, row, images=None, publish=False, free=0, handover=None):
         self.row, self.code, self.version = row, row["model"], row["next"]
         self.facts = model.facts(self.code, self.version)
         self.work, self.dir, self.images, self.publish, self.free = work, os.path.join(work, self.code), images, publish, free
-        self.steps = STEPS[row["way"]]
+        self.handover = handover or os.environ.get("LUMEN_HANDOVER") or os.path.join(work, "handover")
+        self.steps = [s for s in ORDER if (row["way"] == "ota" or s not in LIVE_ALONE) and (s != "stable" or number(self.version)[1] == STABLE)]
         self.out, self.kit = os.path.join(self.dir, "out"), os.path.join(self.dir, "kit")
         self.notes = os.path.join(self.dir, "notes")
         self.image = os.path.join(self.dir, "image", self.facts["IMAGE"] if row["way"] == "ota" else "system.img")
@@ -144,8 +161,8 @@ class Model:
             f.write("version %s\nimage %s\ntree %s\nat %s\n" % (self.version, self.sha, head, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())))
         os.replace(tmp, self.marker(step))
 
-    def run(self):
-        """-> None when everything is done; Wait or Stop with the reason"""
+    def run(self, until=None):
+        """-> None when everything is done, or all up to the step until; Wait or Stop with the reason"""
         os.makedirs(os.path.join(self.dir, "log"), exist_ok=True)
         old = {s: d for s in self.steps for d in [self.done(s)] if d}
         if len({(d["version"], d["image"]) for d in old.values()}) > 1 or any(d["version"] != self.version for d in old.values()):
@@ -153,7 +170,7 @@ class Model:
         self.sha = next(iter(old.values()))["image"] if old else None
         if old and "clean" not in old and (not os.path.isfile(self.image) or check_finished.sha256_file(self.image) != self.sha):
             raise Stop("%s is no longer the image of the steps before: wave.py again %s image" % (self.image, self.code))
-        while self.next():
+        while self.next() and ORDER.index(self.next()) <= ORDER.index(until or ORDER[-1]):
             step, began = self.next(), time.time()
             getattr(self, "do_" + step)()
             self.mark(step)
@@ -211,35 +228,21 @@ class Model:
             if os.path.exists(os.path.join(self.out, n)):
                 os.remove(os.path.join(self.out, n))
 
-    def ask(self, step, src, names):
-        """the small files of a step go to the signing computer -> their folder once every signature is back"""
-        d = os.path.join(self.work, "ask", "%s-%s" % (self.code, step))
-        for n in names:
-            old = os.path.join(d, n)
-            if not os.path.isfile(old) or open(old, "rb").read() != open(os.path.join(src, n), "rb").read():
-                shutil.rmtree(d, ignore_errors=True)   # nothing there yet, or what was asked for an earlier image
-                break
-        if not os.path.isdir(d):
-            for n in names:
-                os.makedirs(os.path.dirname(os.path.join(d, n)), exist_ok=True)
-                shutil.copyfile(os.path.join(src, n), os.path.join(d, n))
-            with open(os.path.join(d, "job.tsv"), "w", encoding="utf-8") as f:
-                f.write("%s\t%s\t%s\n" % (self.code, self.version, step))
-        lacks = [s for s in map(signature, names) if not os.path.isfile(os.path.join(d, s))]
-        if lacks:
-            raise Wait("the signing computer: %s in %s" % (" ".join(lacks), d))
-        return d
+    def signed(self, ask, folder):
+        """signature.py puts the signatures beside the files of folder, once the computer with the keys has given them"""
+        os.makedirs(self.handover, exist_ok=True)
+        try:
+            ask(self.facts, self.version, folder, self.handover)
+        except signature.Waits as e:
+            raise Wait("the signature: %s" % e)
+        except signature.Refused as e:
+            raise Stop(str(e))
 
     def do_digests(self):
-        d = self.ask("digests", self.out, ["payload.hash", "metadata.hash"])
-        for n in ("payload.sig", "metadata.sig"):
-            shutil.copyfile(os.path.join(d, n), os.path.join(self.out, n))
+        self.signed(signature.digests, self.out)
 
     def do_sums(self):
-        names = ["SHA256SUMS"] + ["channel/update-%s.json" % c.split(":")[0] for c in self.facts.get("CHANNEL_LIST", "").split()]
-        d = self.ask("sums", self.kit, names)
-        for n in names:
-            shutil.copyfile(os.path.join(d, signature(n)), os.path.join(self.kit, signature(n)))
+        self.signed(signature.sums, self.kit)
 
     def do_verify(self):
         self.call("verify", ["bash", "tools/release/verify.sh", self.code, self.version, self.kit], "VERIFY_OK")
@@ -262,13 +265,28 @@ class Model:
             if f.read().strip() != self.go_word():
                 raise Stop("go: %s is about another build" % p)
 
-    def do_publish(self):
+    def may_publish(self, step):
         if not self.publish:
             raise Wait("run --publish with GH_TOKEN, the go is there")
         if not os.environ.get("GH_TOKEN"):
-            raise Stop("publish: GH_TOKEN is not set")
+            raise Stop("%s: GH_TOKEN is not set" % step)
         self.do_go()   # it may have been taken back since
-        self.call("publish", ["bash", "tools/release/publish.sh", self.code, self.version, self.kit], "VERIFY_GREEN")
+
+    def half(self, step):
+        self.may_publish(step)
+        self.call(step, ["bash", "tools/release/publish.sh", self.code, self.version, self.kit, "--only", step], "VERIFY_GREEN")
+
+    def do_release(self):
+        self.half("release")
+
+    def do_channel(self):
+        self.half("channel")
+
+    def do_stable(self):
+        self.may_publish("stable")
+        with open(os.path.join(self.dir, "log", "stable.log"), "a", encoding="utf-8") as log:
+            self.signed(lambda facts, version, folder, place: stable.run(facts, version, folder, place, github.GitHub(facts["REPO"]), True, lambda x: print(x, file=log)),
+                        os.path.join(self.dir, "stable"))
 
     def do_clean(self):
         for d in (self.out, os.path.dirname(self.image)):
@@ -277,11 +295,6 @@ class Model:
             for n in files:
                 if os.path.getsize(os.path.join(root, n)) >= KEEP_BELOW:
                     os.remove(os.path.join(root, n))
-
-
-def signature(name):
-    """payload.hash -> payload.sig, every other file -> its name and .sig, as sign.sh writes them"""
-    return name[:-len("hash")] + "sig" if name.endswith(".hash") else name + ".sig"
 
 
 # ------------------------------------------------------------------ the commands
@@ -306,15 +319,15 @@ def run(a, rows):
     held = lock(a.work)
     red, waits, absent = [], [], []
     for m in chosen(rows, a.models):
-        one = Model(a.work, rows[m], a.images, a.publish, a.free_gib * GIB)
+        one = Model(a.work, rows[m], a.images, a.publish, a.free_gib * GIB, a.handover)
         try:
-            one.run()
+            one.run(a.until)
         except Absent as e:
             absent.append(m)
             waits += [(m, one.next(), str(e))] if a.models else []
         except Wait as e:
             waits.append((m, one.next(), str(e)))
-        except (Stop, OSError, ValueError, KeyError) as e:
+        except (Stop, github.Failed, OSError, ValueError, KeyError) as e:
             red.append((m, one.next(), str(e) or type(e).__name__))
     for m, step, why in waits:
         print("WAITS    %s at %s for %s" % (m, step, why))
@@ -334,27 +347,6 @@ def status(a, rows):
         step = one.next()
         made = sum(1 for s in one.steps if one.done(s))
         print("%-8s %-16s %-5s group %s  %2d of %d  %s" % (m, one.version, rows[m]["way"], rows[m]["group"], made, len(one.steps), step or "finished"))
-    return 0
-
-
-def sign(folder):
-    """sign.sh for every job whose signatures are not there yet"""
-    jobs = 0
-    for d in sorted(os.listdir(folder)):
-        job = os.path.join(folder, d, "job.tsv")
-        if not os.path.isfile(job):
-            continue
-        with open(job, encoding="utf-8") as f:
-            code, version, step = f.read().rstrip("\n").split("\t")
-        if step not in ("digests", "sums") or d != "%s-%s" % (code, step):
-            raise SystemExit("wave: %s is no job of this folder" % job)
-        if os.path.isfile(os.path.join(folder, d, "payload.sig" if step == "digests" else "SHA256SUMS.sig")):
-            continue
-        argv = ["bash", "tools/release/sign.sh", code, version, os.path.abspath(os.path.join(folder, d))] + (["--digests"] if step == "digests" else [])
-        if subprocess.run(argv, cwd=G).returncode:
-            raise SystemExit("wave: %s is not signed" % d)
-        jobs += 1
-    print("SIGNED %d" % jobs)
     return 0
 
 
@@ -380,8 +372,8 @@ def again(a, rows):
     one = Model(a.work, rows[a.model])
     if a.step not in one.steps:
         raise SystemExit("wave: %s has the steps %s" % (a.model, " ".join(one.steps)))
-    if one.done("publish"):
-        raise SystemExit("wave: %s is published, take it back with withdraw.sh and give the next beta the next number" % one.facts["TAG"])
+    if one.done("release"):
+        raise SystemExit("wave: %s is out, take it back with withdraw.sh and give the next beta the next number" % one.facts["TAG"])
     for s in one.steps[one.steps.index(a.step):]:
         if one.done(s):
             os.remove(one.marker(s))
@@ -403,13 +395,13 @@ def main(argv):
     c.add_argument("--work", required=True, type=os.path.abspath)
     c.add_argument("--images", type=os.path.abspath)
     c.add_argument("--publish", action="store_true")
+    c.add_argument("--until", choices=ORDER)
+    c.add_argument("--handover", type=os.path.abspath)
     c.add_argument("--free-gib", type=float, default=15)
     c.add_argument("models", nargs="*")
     c = sp.add_parser("status")
     c.add_argument("--work", required=True, type=os.path.abspath)
     c.add_argument("models", nargs="*")
-    c = sp.add_parser("sign")
-    c.add_argument("folder")
     c = sp.add_parser("go")
     c.add_argument("--work", required=True, type=os.path.abspath)
     c.add_argument("model")
@@ -420,8 +412,6 @@ def main(argv):
     c.add_argument("model")
     c.add_argument("step")
     a = ap.parse_args(argv)
-    if a.cmd == "sign":
-        return sign(a.folder)
     rows = naming.wave()
     if a.cmd == "check":
         errs = table_problems(rows, open(a.tags, encoding="utf-8").read().split() if a.tags else None)

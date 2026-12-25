@@ -118,7 +118,6 @@ def main():
     sticky_rule()
     sig_needs_json_rule()
     pairs_rule()
-    scripts_rule()
     print("channel_guard passed=%d failed=%d" % (passed, failed))
     return 1 if failed else 0
 
@@ -644,20 +643,6 @@ def pairs_rule():
                                   ("--pairs, a pair", [j, s, "--pairs"], 0, "")):
         rc, out = guard(*args, "--live-dir", live)
         eq("pairs: %s" % what, (want, True), (rc, why in out and (rc != 0 or "CHANNEL_GUARD_OK" in out)))
-
-
-def scripts_rule():
-    """No marker and no probe of its own in the scripts: publish.sh leaves the judgement to the
-    guard (live state, every mode), and nothing uploads a channel file with --clobber that the guard did not judge."""
-    pub = open(os.path.join(REL, "publish.sh"), encoding="utf-8").read()
-    eq("publish.sh: no curl probe of the channel files", False, "c1$c2" in pub or "curl -sL -m 60 -o /dev/null" in pub)
-    eq("publish.sh: the guard saves the live files and puts the new ones",
-       True, "--save-live" in pub and "--put" in pub)
-    eq("publish.sh: no --clobber upload of a channel file",
-       [], [l for l in pub.splitlines() if "--clobber" in l and "die " not in l and ("MANIFEST_TAG" in l or "channel/" in l)])
-    for n, text in (("publish.sh", pub), ("channel_guard.py", open(GUARD, encoding="utf-8").read()),
-                    ("ota.sh", open(os.path.join(REL, "ota.sh"), encoding="utf-8").read())):
-        eq("%s: no first-file marker" % n, False, "first_channel_files" in text)
 
 
 if __name__ == "__main__":

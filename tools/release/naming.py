@@ -20,6 +20,7 @@ Every input is registry data (devices/<c>/device.conf name, models, ota_engine a
 The table [facts] of model.toml has the name users see (no CJK) and the slug, never a bare model code; test/naming_test.py
 guards both.
 """
+import functools
 import os
 import re
 import sys
@@ -133,12 +134,17 @@ def slug(name, code=None, taken=()):
     return s
 
 
+@functools.lru_cache(maxsize=4)
+def every_pattern(root):
+    """{codename: its tag patterns} of the tree root, read once: whoever asks about a tag asks about hundreds of them"""
+    return {c: tag_patterns(c) for c in devices.load(root) if devices.layered.exists(os.path.join(root, "devices", c, "catalog.conf"))}
+
+
 def taken_slugs():
     """every slug a model has or had: a slug once published is never another model's"""
     out = set()
-    for c in devices.load(G):
-        if devices.layered.exists(os.path.join(G, "devices", c, "catalog.conf")):
-            out.update(t.split("-{version}")[0] for t in tag_patterns(c))
+    for patterns in every_pattern(G).values():
+        out.update(t.split("-{version}")[0] for t in patterns)
     return out
 
 
@@ -146,10 +152,8 @@ def of_tag(t):
     """(codename, version) of a published tag under the model's current or an old slug, the longest slug first
     (rs30ultra before rs30); None if no model's"""
     best = None
-    for c in devices.load(G):
-        if not devices.layered.exists(os.path.join(G, "devices", c, "catalog.conf")):
-            continue
-        for p in tag_patterns(c):
+    for c, patterns in every_pattern(G).items():
+        for p in patterns:
             m = re.fullmatch(re.escape(p).replace(re.escape("{version}"), "(%s)" % VERSION), t)
             if m and (best is None or len(p) > best[2]):
                 best = (c, m.group(1), len(p))

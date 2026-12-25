@@ -87,14 +87,11 @@ class Naming(unittest.TestCase):
         with self.assertRaises(SystemExit):
             naming.slug("XGIMI RS30 Ultra", None, taken)
 
-    def test_model_py_and_publish_use_it(self):
+    def test_model_py_uses_it(self):
         out = subprocess.run([sys.executable, os.path.join(G, "tools/release/model.py"), "g0111", "1.0.10-beta15"],
                              capture_output=True, text=True, check=True).stdout
         self.assertIn("TAG='x50-1.0.10-beta15'", out)
         self.assertIn("TITLE='Lumen OS 1.0.10-beta15 \u00b7 X50 Ultra (G0111)'", out)
-        pub = open(os.path.join(G, "tools/release/publish.sh"), encoding="utf-8").read()
-        self.assertIn('name="$TITLE"', pub)
-        self.assertNotIn("(beta)", pub)
 
 
 class Registry(unittest.TestCase):

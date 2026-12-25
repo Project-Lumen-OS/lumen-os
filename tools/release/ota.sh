@@ -2,15 +2,14 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # ota.sh: the build-host half of one release (tools/release/README.md): of a model with update_engine updates, the same
 # steps for every such model, and the kit of a release of Lumen OS Live or for the computer; what differs (wire id, certificates, sibling, channel files, asset names) comes from
-# tools/release/model.py and the registry. Keys never come here: the signing computer signs the digests and the small files with
-# tools/release/sign.sh in between. Every subcommand ends <STEP>_OK or <STEP>_RED: <what>.
+# tools/release/model.py and the registry. Keys never come here: signature.py asks the signing computer for the digests and the small files
+# in between. Every subcommand ends <STEP>_OK or <STEP>_RED: <what>.
 #
 #   ota.sh unsigned CODENAME VERSION IMAGE OUT
 #       release/ota/make_ota.py unsigned -> OUT/{payload.unsigned.bin,payload.hash,metadata.hash,ota.json} (OTA_CONF=yes:
 #       --device; no: the timestamp of now and model.py SUPER_GROUP), then sign_payload.py --check-only: ota.json, the
 #       public-image check and both digests recomputed without a key.
-#       Next: the signing computer runs `sign.sh CODENAME VERSION DIR --digests` on OUT's payload.hash + metadata.hash and puts
-#       payload.sig + metadata.sig back into OUT.
+#       Next: `signature.py digests CODENAME VERSION OUT HANDOVER` until payload.sig + metadata.sig are in OUT.
 #   ota.sh finish CODENAME VERSION IMAGE OUT CHANGELOG.json
 #       make_ota.py finish (the release names of model.py; OTA_CONF=no: --cert and the release gate
 #       check_release_assets.py on the image and the package), the payload verifies with the model's certificate and
@@ -24,15 +23,15 @@
 #       the image does not list kept from the live file; a model without a live file yet, its first release with
 #       updates, gets trial_only from the registry and needs the image's own blobs set, blobs_allow.txt or the list the
 #       repo's recipe installs under the name its blobs.conf gives (the image's files byte for byte); LIVE_BETA = a
-#       seed file or URL instead of the live file). Next: the signing computer signs KIT's small files (sign.sh), then verify.sh and publish.sh here.
+#       seed file or URL instead of the live file). Next: `signature.py sums CODENAME VERSION KIT HANDOVER`, then verify.sh and publish.sh here.
 # A model whose release is the computer installer (model.py KIND=computer, no updates) takes two steps only:
 #   ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES
 #       release/ota/check_finished.py on IMAGE, then KIT = the image as a hard link, SHA256SUMS (the image line, also in OUT) and
-#       notes.md. Next: sign.sh.
+#       notes.md. Next: signature.py sums.
 #   ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES      (a release of Lumen OS Live alone, KIND=trial)
 #       release/ota/check_finished.py on IMAGE, then KIT = system_dsu.img, a copy of IMAGE with an AVB hashtree footer behind
 #       it (gsid of the stock system wants one; signed with a key that is made here and thrown away, nobody asks for it),
-#       trial.sh out of vendors/<vendor>/trial.sh.in, SHA256SUMS of both (also in OUT) and notes.md. Next: sign.sh.
+#       trial.sh out of vendors/<vendor>/trial.sh.in, SHA256SUMS of both (also in OUT) and notes.md. Next: signature.py sums.
 #   Every kit has BUILD_INFO.txt out of the receipt beside IMAGE (build_info.py), which source_gate.sh asks for.
 #   ota.sh installer CODENAME VERSION IMAGE OUT KIT
 #       after the signature: release/ota/pack_installer.sh writes model.py INSTALLER into KIT from the public
@@ -178,7 +177,7 @@ unsigned)
 finish)
   STEP=FINISH; CL=${6:-}
   [ -f "$CL" ] || die "no changelog JSON"
-  for f in payload.sig metadata.sig ota.json; do [ -s "$OUT/$f" ] || die "no $OUT/$f (sign.sh --digests first)"; done
+  for f in payload.sig metadata.sig ota.json; do [ -s "$OUT/$f" ] || die "no $OUT/$f (signature.py digests first)"; done
   # they prove the finished package, and nothing goes on without that
   GENERATOR=$(ota_tool delta_generator) && EXTRACTOR=$(ota_tool ota_extractor) || die "the programs that prove the package"
   if [ "$OTA_CONF" = yes ]; then
@@ -303,7 +302,7 @@ kit)
 installer)
   STEP=INSTALLER; K=${6:-}
   [ "$KIND" = computer ] && [ -n "$K" ] || die "usage: installer CODENAME VERSION IMAGE OUT KIT (a computer release)"
-  [ -f "$K/$IMAGE" ] && [ -f "$K/SHA256SUMS" ] && [ -f "$K/SHA256SUMS.sig" ] || die "kit first, then sign.sh"
+  [ -f "$K/$IMAGE" ] && [ -f "$K/SHA256SUMS" ] && [ -f "$K/SHA256SUMS.sig" ] || die "kit first, then signature.py sums"
   [ "$(sha "$K/$IMAGE")" = "$(sha "$IMG")" ] || die "$K/$IMAGE is not $IMG"
   ID=${INSTALLER_DIR:-${LUMEN_REPO:-$HOME/lumen-os}/installer}
   [ -d "$ID" ] || die "no installer folder $ID (the public export)"

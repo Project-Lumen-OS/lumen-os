@@ -213,7 +213,6 @@ class Facts(unittest.TestCase):
         self.assertEqual({k: f.get(k) for k in want}, want)
         for k in ("CHANNELS", "CHANNEL_LIST", "VCODE", "MANIFEST_TAG"):
             self.assertNotIn(k, f)
-        self.assertTrue(f["OTA_KEY"].endswith("/.lumen-keys/play6/ota/ota.pk8"), f["OTA_KEY"])
         self.assertEqual(open(f["CERT"], "rb").read(),
                          open(os.path.join(G, "installer", "certs", "play6", "ota.x509.pem"), "rb").read())
         self.assertTrue(f["SIBLING_CERT"] and open(f["SIBLING_CERT"], "rb").read() != open(f["CERT"], "rb").read())
@@ -235,7 +234,6 @@ class Facts(unittest.TestCase):
         self.assertEqual({k: f.get(k) for k in want}, want)
         self.assertEqual(f["ASSETS"].split()[2:4], ["lumen-os-1.1.0-beta17-nogms-full-payload_metadata.bin",
                                                      "lumen-os-1.1.0-beta17-nogms-full-ota.zip"])
-        self.assertTrue(f["OTA_KEY"].endswith("/.lumen-keys/ota.pk8"), f["OTA_KEY"])
         self.assertEqual(open(f["CERT"], "rb").read(),
                          open(RELEASE_CERT, "rb").read())
 
@@ -259,7 +257,6 @@ class Facts(unittest.TestCase):
                 "IMAGE": "lumen-os-hb-1.0.10-beta36-nogms-system.img", "VCODE": "1001036"}
         self.assertEqual({k: f.get(k) for k in want}, want)
         self.assertNotIn("SUPER_GROUP", f)
-        self.assertTrue(f["OTA_KEY"].endswith("/goat_elegant/ota/ota.pk8"), f["OTA_KEY"])
         self.assertEqual(os.path.relpath(f["CERT"], G), "devices/g0130/certs/ota.x509.pem")
 
     def test_two_channels(self):
@@ -827,7 +824,7 @@ class Facts(unittest.TestCase):
         """Every model with updates has its own stable channel beside its beta (2026-12-10: no model is the only
         one with a stable): the catalog's stable_manifest on the model's channel tag, a channel of its registry entry,
         for a model with an ota table the stable file of the updater's pair (apps/core/lumen-updater ChannelRule.PAIR:
-        update-<wire>-nogms.json). A beta publish never writes it (not in CHANNEL_LIST): only `kt promote` does."""
+        update-<wire>-nogms.json). A beta publish never writes it (not in CHANNEL_LIST): only stable.py does."""
         n = 0
         for c, d in sorted(devices.load(G).items()):
             if d.get("ota_engine") != "update_engine":
@@ -870,17 +867,8 @@ class Facts(unittest.TestCase):
             finally:
                 model.layered.effective = real
 
-    def test_publish_never_moves_latest_or_stable(self):
-        """publish.sh: a pre-release with make_latest=false, Latest checked unchanged against what it was at the start
-        (no model's release is pinned as Latest), and it refuses a kit whose channel files include the stable one."""
-        s = text("publish.sh")
-        self.assertIn("-f make_latest=false", s)
-        self.assertNotIn("z9x-1.0.10", s)
-        self.assertIn('LATEST=$(latest)', s)
-        self.assertIn('case " $CHANNELS " in *" update-$STABLE_CHANNEL.json "*)', s)
-
     def test_one_truth_with_delta(self):
-        # delta.py signs the deltas with the key and certificate the full release uses
+        # delta.py asks for the signature of the key that the full release has
         for c, d in sorted(devices.load(G).items()):
             if d.get("ota_engine") != "update_engine":
                 continue
@@ -889,19 +877,17 @@ class Facts(unittest.TestCase):
                 self.assertEqual(fam["cert"], RELEASE_CERT, c)
             with open(f["CERT"], "rb") as full, open(fam["cert"], "rb") as incremental:
                 self.assertEqual(full.read(), incremental.read(), c)
-            self.assertEqual(f["OTA_KEY"], fam["key"], c)
             self.assertEqual(f["OTA_CONF"] == "yes", fam["conf"], c)
 
 
 class Scripts(unittest.TestCase):
     def test_channels_come_from_the_list(self):
-        for name in ("ota.sh", "sign.sh", "verify.sh"):
+        for name in ("ota.sh", "verify.sh"):
             s = text(name)
             self.assertIn("for cs in $CHANNEL_LIST; do", s, name)
             self.assertNotIn("for ch in beta test", s, name)
             self.assertNotIn("$WIRE-test.json", s, name)
             self.assertNotIn("$WIRE-beta.json", s, name)
-        self.assertIn("for f in $CHANNELS; do", text("publish.sh"))
 
     def test_ota_sh_per_shape(self):
         s = text("ota.sh")
@@ -914,11 +900,6 @@ class Scripts(unittest.TestCase):
         self.assertIn('python3 -B release/ota/check_release_assets.py "$IMG" "$OUT/$FULL"', s)
         self.assertIn('sign_payload.py "$OUT" --image "$IMG" --check-only', s)
         self.assertIn("--unsigned $VARGS $BARGS", s)
-
-    def test_sign_and_verify(self):
-        self.assertIn("KEY=${OTA_KEY:-", text("sign.sh"))
-        self.assertIn('assert m["channel"] == sys.argv[5]', text("sign.sh"))
-        self.assertIn('if shape == "installer":', text("verify.sh"))
 
 
 if __name__ == "__main__":

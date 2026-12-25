@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# publish.sh CODENAME VERSION KIT [--dry-run] (the build host, with GH_TOKEN of an account that may write releases)
+# publish.sh CODENAME VERSION KIT [--dry-run | --only release | --only channel] (the build host, with GH_TOKEN of an account that may write releases)
 # One model's beta, whatever the model: KIT holds the release files named by tools/release/model.py ASSETS (images may
 # be hard links into the build output) and, for a model with updates, KIT/channel/ with the two signed channel
 # manifests and KIT/notes.md. Steps, each resumable (a rerun keeps what is already uploaded with the right size):
@@ -17,12 +17,15 @@
 #   4. a model with updates: its beta channel files to MANIFEST_TAG (a file that was not live goes up create-only, a
 #      live one replaces the live file; both by channel_guard.py --put), public bytes equal, signatures
 #   5. Latest unchanged; PUBLISHED <url> and VERIFY_GREEN
+# --only release ends before step 4: the files are out and no updater offers them yet. --only channel does steps 1, 3, 4 and 5 for a release that
+# is out: it uploads none of its files, and the channel changes only after all of them came back from the public page. Both together are the whole.
 # A beta never touches a stable channel: the model's stable file (model.py STABLE_FILES) changes in a step of
-# its own (tools/release/README.md "Stable").
+# its own (stable.py).
 # --dry-run uploads nothing and needs no token: steps 1 and, when TAG is already live, 3 on the live files (the check
 # of a published release). The catalog of Lumen Installer is the next step (tools/release/README.md).
 set -uo pipefail
-C=${1:?CODENAME}; V=${2:?VERSION}; K=$(cd "${3:?KIT}" && pwd); MODE=real; [ "${4:-}" = --dry-run ] && MODE=dry
+C=${1:?CODENAME}; V=${2:?VERSION}; K=$(cd "${3:?KIT}" && pwd); MODE=real; ONLY=both
+case "${4:-} ${5:-}" in " ") ;; "--dry-run ") MODE=dry ;; "--only release" | "--only channel") ONLY=$5 ;; *) echo "publish.sh: unknown word ${4:-} ${5:-}" >&2; exit 2 ;; esac
 H=$(cd "$(dirname "$0")" && pwd)
 eval "$(python3 -B "$H/model.py" "$C" "$V")"
 # the release's deltas (tools/release/delta.py) when the kit holds them: assets beside the full package
@@ -47,7 +50,8 @@ fetch() {  # URL OUT: retried, cache-busting query for the small channel files
   local i; for i in $(seq 1 10); do curl -sfL -m 1800 -o "$2" "$1" && return 0; sleep 15; done; return 1
 }
 
-log "== preflight $TAG ($MODE, $KIND)"
+[ $ONLY = channel ] && [ "$KIND" != ota ] && die "$C has no update channel in this release (KIND=$KIND)"
+log "== preflight $TAG ($MODE, $KIND$([ $ONLY = both ] || echo ", only the $ONLY"))"
 st=$(api "releases/tags/$TAG" 2>/dev/null | python3 -c 'import json,sys; r=json.load(sys.stdin); print(r["prerelease"], r["draft"])' 2>/dev/null || echo none)
 if [ $MODE = dry ] && [ "$st" != none ]; then
   log "$TAG is live ($st): the dry run checks the published files"
@@ -76,9 +80,13 @@ if [ "$KIND" = ota ]; then
     # channel_guard.py judges the live state of every channel file, the same way each time: only an exact 404 of the
     # default URL with no redirect is "not live yet" (the model's first release of that channel), a redirect that
     # ends in a 404 or any other error stops here; the live files that exist are saved in live_before (the rollback)
+    rm -rf "$K/live_now"
     python3 -B "$H/channel_guard.py" $(for f in $CHANNELS; do echo "$K/channel/$f"; done) \
-      --live-base "$B/$MANIFEST_TAG" --save-live "$K/live_before" >> "$R" 2>&1 \
+      --live-base "$B/$MANIFEST_TAG" --save-live "$K/live_now" >> "$R" 2>&1 \
       || die "channel_guard refuses a channel file or cannot read the live state: below its live version_code, another live trial_only, or no exact 404 / readable live file (see $R)"
+    # a second run, after the channel has changed already, must not take our own files for those of before
+    for f in $CHANNELS; do [ ! -f "$K/live_now/$f" ] || cmp -s "$K/live_now/$f" "$K/channel/$f" || cp "$K/live_now/$f" "$K/live_before/$f"; done
+    rm -rf "$K/live_now"
     log "ok live $MANIFEST_TAG channel files saved in live_before (the rollback), no channel goes back (channel_guard)"
   fi
 fi
@@ -87,6 +95,7 @@ if [ $MODE = real ]; then
   [ -n "${GH_TOKEN:-}" ] || die "GH_TOKEN is not set"
   [ -f "$K/notes.md" ] || die "no notes.md"
   log "== release $TAG"
+  if [ "$st" = none ] && [ $ONLY = channel ]; then die "$TAG is not out yet: --only release comes first"; fi
   if [ "$st" = none ]; then
     gh api -X POST "repos/$REPO/releases" -f tag_name="$TAG" -f target_commitish="$SRC" -f name="$TITLE" \
       -F body=@"$K/notes.md" -F draft=false -F prerelease=true -f make_latest=false > "$K/created.json" 2>> "$R" || die "create $TAG"
@@ -95,6 +104,8 @@ if [ $MODE = real ]; then
   tc=$(api "git/ref/tags/$TAG" 2> /dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["object"]["sha"])' 2> /dev/null)
   [ "$tc" = "$SRC" ] || die "the tag $TAG is on ${tc:-nothing}, not on the source commit $SRC"
   log "ok $TAG is on the source commit $SRC"
+fi
+if [ $MODE = real ] && [ $ONLY != channel ]; then
   mkdir -p "$K/pub"; cp "$K/BUILD_INFO.public.txt" "$K/pub/BUILD_INFO.txt"
   asset_ok "$TAG" BUILD_INFO.txt "$K/pub/BUILD_INFO.txt" || gh release upload "$TAG" "$K/pub/BUILD_INFO.txt" --repo "$REPO" \
     --clobber >> "$R" 2>&1 || die "upload $TAG/BUILD_INFO.txt"
@@ -105,7 +116,7 @@ if [ $MODE = real ]; then
     ok=0; for i in 1 2 3 4; do gh release upload "$TAG" "$K/$a" --repo "$REPO" --clobber >> "$R" 2>&1 && asset_ok "$TAG" "$a" "$K/$a" && ok=1 && break; sleep 20; done
     [ $ok = 1 ] || die "upload $TAG/$a (a rerun resumes)"; log "ok uploaded $TAG/$a"
   done
-elif [ "$st" = none ]; then
+elif [ $MODE = dry ] && [ "$st" = none ]; then
   log "PUBLISH_DRY_RUN_OK $TAG (not live yet: kit verified, nothing uploaded)"; exit 0
 fi
 log "== download back $TAG"
@@ -115,7 +126,10 @@ for a in $ASSETS; do
   if [ -f "$K/$a" ]; then [ "$(sha "$DL/$a")" = "$(sha "$K/$a")" ] && log "ok download back $a = $(sha "$K/$a")" || die "download back $a differs"
   else log "ok downloaded $a $(sha "$DL/$a")"; fi
 done
-if [ "$KIND" = ota ]; then
+CHECK=$DL/channel
+if [ "$KIND" = ota ] && [ $ONLY = release ]; then
+  CHECK=$K/channel   # nobody reads these yet: the files that will offer the release are held to what came back
+elif [ "$KIND" = ota ]; then
   if [ $MODE = real ]; then
     log "== $MANIFEST_TAG: the channel files"
     # the channels again right before the upload (another publish may have moved them since the preflight), and the
@@ -131,10 +145,10 @@ if [ "$KIND" = ota ]; then
     [ $ok = 1 ] && log "ok public $MANIFEST_TAG/$f $(sha "$DL/channel/$f")" || bad "public $MANIFEST_TAG/$f is not the new bytes"
   done
 fi
-bash "$H/verify.sh" "$C" "$V" "$DL" "$DL/channel" >> "$R" 2>&1 && log "ok downloads: $(tail -1 "$R")" || bad "verify.sh on the downloads (see $R)"
+bash "$H/verify.sh" "$C" "$V" "$DL" "$CHECK" >> "$R" 2>&1 && log "ok downloads: $(tail -1 "$R")" || bad "verify.sh on the downloads (see $R)"
 [ "$(latest)" = "$LATEST" ] && log "ok Latest still $LATEST" || bad "Latest changed"
 rm -rf "$DL"
 [ $FAIL = 0 ] || die "verification red"
 [ $MODE = dry ] && { log "PUBLISH_DRY_RUN_OK $TAG (live release verified, nothing uploaded)"; exit 0; }
-log "PUBLISHED https://github.com/$REPO/releases/tag/$TAG"
+log "PUBLISHED https://github.com/$REPO/releases/tag/$TAG$([ $ONLY != release ] || [ "$KIND" != ota ] || echo ", the channel follows with --only channel")"
 log VERIFY_GREEN

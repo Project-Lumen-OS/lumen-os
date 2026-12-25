@@ -139,7 +139,7 @@ class Kit(unittest.TestCase):
             self.assertIn("no update_engine updates", said, step)
         rc, said = sh(env, "bash", ota, "installer", "g0058", v, f.image, out, kit)
         self.assertNotEqual(rc, 0)
-        self.assertIn("kit first, then sign.sh", said)
+        self.assertIn("kit first, then signature.py sums", said)
         # an image with an open door goes into no kit
         f.files["system/system_ext/etc/build.prop"] = b"ro.adb.secure=0\n"
         other = os.path.join(self.t, "other")

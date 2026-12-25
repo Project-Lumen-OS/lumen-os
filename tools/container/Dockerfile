@@ -29,6 +29,7 @@ RUN apt-get update \
       gawk=1:5.3.2-1ubuntu1.1 \
       patch=2.8-2ubuntu0.26.04.2 \
       zip=3.0-15ubuntu3.1 \
+      rsync=3.5.2+ds1-2ubuntu0.26.04.1 \
       libfreetype6=2.14.2+dfsg-1ubuntu0.2 \
       libfontconfig1=2.17.1-3ubuntu1 \
       python3-pil=12.1.1-2ubuntu1.6 \

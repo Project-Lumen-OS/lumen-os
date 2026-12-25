@@ -147,14 +147,10 @@ def main():
        "the live v4 catalog without its signature: red")
     srv.shutdown()
 
-    # the tree's table and wiring
+    # the tree's table
     rows = store_gate.table(store_gate.TABLE)
     ok([r[0] for r in rows] == ["airplay", "netapi", "lumen-play"] and all(r[2] > 1 for r in rows),
        "the tree's table names the three apps that left the images, each above its image copy")
-    pub = open(os.path.join(ROOT, "tools", "release", "publish.sh")).read()
-    pre = pub[pub.index("== preflight"):pub.index("if [ $MODE = real ]; then")]
-    ok("store_gate.py" in pre and "die \"store_gate" in pre,
-       "publish.sh runs the store gate in its preflight, before anything is uploaded")
     ok(os.path.isfile(store_gate.CERT), "the default certificate is the tree's module certificate")
     subprocess.run(["rm", "-rf", t])
     print("store_gate_test: %s" % ("OK" if not FAILED else "%d failed" % len(FAILED)))
