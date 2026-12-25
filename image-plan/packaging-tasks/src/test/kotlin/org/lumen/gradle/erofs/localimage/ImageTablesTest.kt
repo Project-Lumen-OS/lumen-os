@@ -36,7 +36,9 @@ private val cases = linkedMapOf<String, () -> Unit>(
             val name = file.relativeTo(module).invariantSeparatorsPath
             check(name in names) { "$name is about no image" }
             val mine = seen.flatMap { it[name].orEmpty() }.toSet()
-            file.readLines().forEachIndexed { at, line -> check(line in mine) { "$name line ${at + 1} is about no image: $line" } }
+            // The installer knows a member of a family that has no image of its own.
+            fun foreign(line: String) = name == "revisions.tsv" && line.split('\t')[1] !in pairs.map { it.model }
+            file.readLines().forEachIndexed { at, line -> check(line in mine || foreign(line)) { "$name line ${at + 1} is about no image: $line" } }
         }
         check(all.size > 60) { "only ${all.size} tables" }
     },
