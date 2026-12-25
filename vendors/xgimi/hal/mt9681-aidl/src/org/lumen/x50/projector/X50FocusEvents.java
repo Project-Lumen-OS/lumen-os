@@ -17,8 +17,9 @@ import org.lumen.wallcolor.WallColor;
  * ProjectorFocusManagerWrapper.initCallback at its start) and the one place its events go: the wall colour messages
  * (11001) to lumen-wallcolor, then the auto keystone screen (core AkScreen: 105 .. 118, it says which it took), the
  * projector's own autofocus tips (core AfTipsOverlay: 336, the X50 and TITAN lines' autofocus without a test picture),
- * every other type to the autofocus card (core AfCardOverlay: 4 / 8 / 10 / 333 / 334 / 335 open it, 5 / 7 / 2 close it). Registered at the app's start, polled until the vendor answers, and again at
- * SCREEN_ON when the vendor binder is new; the wall colour start registers the same sink.
+ * every other type to the autofocus card (core AfCardOverlay: 4 / 8 / 10 / 333 / 334 / 335 open it, 5 / 7 / 2 close it).
+ * Registered at the app's start and after every new start of the vendor process, polled until it answers, and at SCREEN_ON
+ * when it is not there yet; the wall colour start registers the same sink.
  * Before 2026-12-09 the callback came only with the first wall colour start, so the vendor's autofocus never saw
  * its card and ended its camera passes after "wait ui open time out" (RS30 Ultra Max tester: close but never sharp).
  */
@@ -39,10 +40,11 @@ final class X50FocusEvents {
         AkScreen.install(c, new X50AkHost());
         GeometryOwner.keystone(AkScreen::isActive);               // also a keystone that the vendor started by itself
         AfCardOverlay.install(new X50AfCard(c));
+        Gmpf.whenVendorDied(() -> register(0));
         register(0);
     }
 
-    /** SCREEN_ON: the callback again if the vendor restarted (a new binder); a no-op otherwise. */
+    /** SCREEN_ON: the callback if the vendor has not got it yet; a no-op otherwise. */
     static void onScreenOn() {
         HalThread.post("focus callback screen on", g -> {
             if (g.focusCallbackSet(X50FocusEvents::onEvent)) Log.i(TAG, "focus event callback registered again (new vendor binder)");

@@ -9,17 +9,20 @@ import org.lumen.hdmi.TvEvents;
 /**
  * The vendor's event callbacks of the MT9681 projectors, once per vendor binder, on "lumen-hal": GmTvManager 1
  * setGmTvCallback (the TV events, lumen-hdmi TvEvents) and GmAudioManager 1 setAudioCallback (the audio events to the audio
- * HAL, as stock XgimiServices registerAudioEvent). The start waits for the vendor service. A vendor that restarted gets
- * them again at the next screen on.
+ * HAL, as stock XgimiServices registerAudioEvent). The start waits for the vendor service, and so does every new start of the
+ * vendor process: without them no picture mode, game, HDR or eARC event would come. The screen on asks once more.
  */
 final class X50VendorEvents {
     private static final String TAG = "LumenTvEvents";
     /** How long the start waits for the vendor service (xgimi_middle starts about 10 s into the boot), and the poll gap. */
     private static final long START_MAX_MS = 120_000L, START_POLL_MS = 2_000L;
 
-    /** Hears on "lumen-hal" that the vendor has the callbacks: at the start ({@code first}) and after a vendor restart. */
+    /**
+     * Hears on "lumen-hal" that the vendor has the callbacks. {@code loaded}: its process has just started, so it has loaded the
+     * picture values that it stores.
+     */
     interface Connected {
-        void on(boolean first);
+        void on(boolean loaded);
     }
 
     private static Connected sConnected;
@@ -29,13 +32,14 @@ final class X50VendorEvents {
     /** App.onCreate, once, after the sinks added themselves to TvEvents. */
     static void install(Connected c) {
         sConnected = c;
+        Gmpf.whenVendorDied(() -> start(0));
         start(0);
     }
 
     private static void start(long waited) {
         HalThread.postDelayed("vendor events start", g -> {
             try {
-                g.tvCallbackSet(TvEvents::dispatch);
+                if (!g.tvCallbackSet(TvEvents::dispatch)) return;          // the screen on was first
             } catch (Exception e) {
                 if (waited >= START_MAX_MS) {
                     Log.w(TAG, "GmTvManager event callback: no vendor for " + START_MAX_MS / 1000 + " s: " + e);
@@ -50,7 +54,7 @@ final class X50VendorEvents {
         }, waited == 0 ? 0 : START_POLL_MS);
     }
 
-    /** SCREEN_ON: the callbacks again if the vendor restarted. */
+    /** SCREEN_ON: the callbacks if the vendor has not got them yet. */
     static void onScreenOn() {
         HalThread.post("vendor events screen on", g -> {
             audio(g);

@@ -54,12 +54,12 @@ final class X50AiPq {
         VideoFormatAdapter.install(ctx);                                 // the stock screen tip, Dolby Vision start, Dolby logos
     }
 
-    /** The vendor has the event callbacks (X50VendorEvents, lumen-hal), {@code first}: it loaded its stored picture values. */
-    static void connected(boolean first) {
+    /** The vendor has the event callbacks (X50VendorEvents, lumen-hal), {@code loaded}: it loaded its stored picture values. */
+    static void connected(boolean loaded) {
         AiPqDriver d = sDriver;
         if (d == null) return;
         d.connected();
-        if (first) PictureChecks.screenOn(X50AiPq::holdCheck);
+        if (loaded) PictureChecks.screenOn(X50AiPq::holdCheck);
     }
 
     /** SCREEN_ON (XRMService.onScreenOn): the reset. */

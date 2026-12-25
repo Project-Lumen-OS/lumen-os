@@ -14,6 +14,9 @@ import org.lumen.menu.ElderColorRule;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.geometry.Placement;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
 /**
  * X50 ONLY (XGIMI G0111, X50 Ultra, mt9681): the one path from the projector menu to XGIMI's stable AIDL vendor
  * services "xgimi.hardware.gmpf.I{Display,ProjectorFocus,MotionDetection,GmFactory}Manager/default" (format aidl, V1,
@@ -88,6 +91,16 @@ class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHal, Lig
         super(TAG, GmpfModel.VERSION, GmpfModel.ruleOf(App.bootModel()), GmpfCall.GET_INTERFACE_VERSION,
                 GmpfCall.GET_INTERFACE_HASH);
     }
+
+    /** What a vendor process that starts again has to be told. */
+    private static final List<Runnable> AGAIN = new CopyOnWriteArrayList<>();
+
+    /** {@code r} runs after every death of the vendor process, on a binder thread: it only posts. */
+    static void whenVendorDied(Runnable r) { AGAIN.add(r); }
+
+    @Override protected boolean watchesDeath() { return true; }
+
+    @Override protected void vendorDied() { for (Runnable r : AGAIN) r.run(); }
 
     /**
      * The HAL call gate of this model (ModelMenu.refusesCall: a capability the model may not use sends none of its

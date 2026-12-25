@@ -45,10 +45,10 @@ import java.util.Set;
  *
  * Family rules (the HB, 2026-11-25): a family whose callers must tell a delivered failure from a lost one returns its own
  * {@link #replyError} (unimplemented, a bad reply, a refused interface), closes an interface whose guard call failed
- * after delivery ({@link #closesOnFailedGuard}), and links every binder to death ({@link #watchesDeath}): the first
+ * after delivery ({@link #closesOnFailedGuard}), and links its binders to death ({@link #watchesDeath}): the first
  * death notice of a vendor generation drops every interface, opens the closed ones again (a restarted service runs the
- * guard again) and calls {@link #vendorDied}. Calls with stable parcelables use {@link #proxyCall}. The defaults keep
- * the plain path of the X50 family.
+ * guard again) and calls {@link #vendorDied}. Calls with stable parcelables use {@link #proxyCall}. The MT9681 family
+ * takes the death watch alone, to give a restarted vendor its callbacks.
  */
 public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
     /** A vendor interface: the app's enum Iface implements it. */
@@ -207,7 +207,7 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
         return false;
     }
 
-    /** True: every new binder is linked to death (see the class comment). */
+    /** True: every new binder of the app's vendor HAL is linked to death (see the class comment), none of another service. */
     protected boolean watchesDeath() {
         return false;
     }
@@ -435,7 +435,7 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
                 IBinder b;
                 try {
                     b = ServiceManager.checkService(instance);
-                    if (b != null && watchesDeath()) b.linkToDeath(new Death(this, sGeneration), 0);
+                    if (b != null && i.guard() == null && watchesDeath()) b.linkToDeath(new Death(this, sGeneration), 0);
                 } catch (Throwable t) {
                     throw new RemoteException(instance + ": " + t);
                 }
