@@ -27,6 +27,7 @@ import org.lumen.menu.Model;
 import org.lumen.menu.RowForm;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.HeaderRow;
+import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.Row;
@@ -177,6 +178,75 @@ public final class EveryMenuTest {
             }
         }
         assertWithMessage(name).that(keys).containsAtLeastElementsIn(want).inOrder();
+    }
+
+    // ------------------------------------------------------------------ BACK, when the settings button opens Picture
+    private void settingsButton() {
+        if (screen.menu.isShowing()) screen.menu.dismiss();
+        MenuOnScreen.idle(1_000);
+        screen.menu.onGearShort();
+        MenuOnScreen.idle(1_000);
+    }
+
+    /** "category depth", and whether the focus is in the list or on the rail; "closed" without the menu. */
+    private String where() {
+        if (!screen.menu.isShowing()) return "closed";
+        return screen.panel().allCategory() + " " + screen.panel().depth() + (screen.root().findFocus() instanceof Row ? " list" : " rail");
+    }
+
+    /** "Back closes the entire menu from second-level pages if the settings button is set to go directly to Picture." Each page behind a row. */
+    @Test
+    public void backLeadsFromEveryPageBehindPictureToPicture() {
+        assertThat(GearKeyPrefs.set(RuntimeEnvironment.getApplication(), "picture")).isTrue();
+        settingsButton();
+        assertThat(where()).isEqualTo("picture 2 list");
+        int pages = 0;
+        for (Row row : MenuOnScreen.all(screen.root(), NavRow.class)) {
+            if (row.getVisibility() != View.VISIBLE || !row.requestFocus()) continue;
+            screen.press(MenuOnScreen.OK);
+            MenuOnScreen.idle(1_000);
+            if (where().equals("picture 3 list")) {
+                pages++;
+                screen.press(MenuOnScreen.BACK);
+                MenuOnScreen.idle(1_000);
+                assertWithMessage("BACK from " + row.getTitle()).that(where()).isEqualTo("picture 2 list");
+            } else if (!where().equals("picture 2 list")) settingsButton();       // a screen of its own or a card beside the picture
+        }
+        assertThat(pages).isGreaterThan(0);
+        screen.press(MenuOnScreen.BACK);
+        MenuOnScreen.idle(1_000);
+        assertWithMessage("the page that the button opened").that(where()).isEqualTo("closed");
+    }
+
+    /** The same for the list of every section that the user goes to from there. */
+    @Test
+    public void backLeadsFromTheListOfEverySectionToTheRail() {
+        assertThat(GearKeyPrefs.set(RuntimeEnvironment.getApplication(), "picture")).isTrue();
+        settingsButton();
+        for (int i = 0; i < 30 && where().endsWith("list"); i++) {               // LEFT is a step on a choice, so from another row
+            screen.press(MenuOnScreen.LEFT);
+            if (where().endsWith("list")) screen.press(MenuOnScreen.DOWN);
+        }
+        assertThat(where()).isEqualTo("picture 2 rail");
+        for (int i = 0; i < model.spec.allSettings.size(); i++) screen.press(MenuOnScreen.UP);
+        List<String> seen = new ArrayList<>();
+        for (int i = 0; i < model.spec.allSettings.size(); i++) {
+            MenuOnScreen.idle(500);
+            String section = screen.panel().allCategory();
+            if (!seen.contains(section)) seen.add(section);
+            screen.press(MenuOnScreen.RIGHT);
+            MenuOnScreen.idle(500);
+            if (where().endsWith("list")) {
+                screen.press(MenuOnScreen.BACK);
+                MenuOnScreen.idle(500);
+            }
+            assertWithMessage("BACK from the list of " + section).that(where()).isEqualTo(section + " 2 rail");
+            screen.press(MenuOnScreen.DOWN);
+        }
+        assertThat(seen).containsExactlyElementsIn(model.spec.allSettings);
+        screen.press(MenuOnScreen.BACK);
+        MenuOnScreen.idle(1_000);
+        assertThat(where()).isEqualTo("closed");
     }
 
     /** What a module adds to General stands above the help, which is the last group of the page. */
