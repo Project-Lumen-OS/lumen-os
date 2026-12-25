@@ -118,8 +118,6 @@ public final class Theme {
         @ThemeColor public static final int ACCENT_1X = 0xFF8AB4F8;
         /** Selected text in Home's text fields (XML z9x_text_highlight). */
         @ThemeColor public static final int TEXT_HIGHLIGHT = 0x662A5CC4;
-        /** 1.x: the end of the banner gradient Home draws for an app without one (XML z9x_banner_end). */
-        @ThemeColor public static final int BANNER_END_1X = 0xFF1B2A4A;
         /** 1.x: the X50 menu sheet and its cards over the picture. */
         @ThemeColor public static final int SHEET_1X = 0xF2101418;
         /** 1.x: a row value of the X50 menu. */

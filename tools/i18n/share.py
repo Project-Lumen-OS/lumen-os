@@ -25,7 +25,6 @@ Exit 0 green, 1 red, 2 usage.
 """
 import os
 import re
-import subprocess
 import sys
 
 sys.dont_write_bytecode = True
@@ -39,9 +38,14 @@ MODULE_NOTE = "# the shared texts (apps/core/lumen-common-strings): every text t
 STRING_RE = re.compile(r'(?ms)^[ \t]*<string\s+name="([^"]+)"([^>]*)>(.*?)</string>[ \t]*\n')
 
 
-def git_files(pattern):
-    out = subprocess.run(["git", "ls-files", pattern], cwd=ROOT, capture_output=True, text=True).stdout
-    return [p for p in out.split("\n") if p and os.path.isfile(os.path.join(ROOT, p))]
+def files(ending, *tops):
+    """The paths of all files with this ending below the folders TOPS, test and build folders left out."""
+    out = []
+    for top in tops:
+        for d, dirs, names in os.walk(os.path.join(ROOT, top)):
+            dirs[:] = [x for x in dirs if x not in ("build", "out", "test", "tests", ".git")]
+            out += [os.path.relpath(os.path.join(d, n), ROOT).replace(os.sep, "/") for n in names if n.endswith(ending)]
+    return sorted(out)
 
 
 def norm(raw):
@@ -56,10 +60,10 @@ def strings_in(path):
 def load():
     """{unit: {loc: {name: (file, attrs, raw)}}} of every <string> under apps/*/res and apps/*/*/res."""
     units = {}
-    for f in git_files("apps/*res/values*/*.xml") + git_files("support/apps/*res/values*/*.xml"):
+    for f in files(".xml", "apps", "support/apps"):
         parts = f.split("/")
-        i = parts.index("res")
-        if i + 3 != len(parts):
+        i = parts.index("res") if "res" in parts else 0
+        if i + 3 != len(parts) or not parts[i + 1].startswith("values"):
             continue
         unit, vdir = "/".join(parts[:i]), parts[i + 1]
         loc = "en" if vdir == "values" else vdir[len("values-"):]
@@ -97,7 +101,7 @@ def recipes():
         if len(p) == 2:
             dirs[p[0]] = p[1]
     out = []
-    for f in git_files("*.layers"):
+    for f in files(".layers", "apps", "devices", "vendors", "support"):
         units, mods, app, tops = set(), [], None, []
         for line in open(os.path.join(ROOT, f), encoding="utf-8"):
             w = line.split("#")[0].split()

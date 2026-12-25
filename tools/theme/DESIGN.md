@@ -242,7 +242,6 @@ from tokens.json (every role, every palette field), so it never drifts from the 
 | `SURFACE2_1X` | #FF263041 | 1.x: a raised card or pill on the dark field (XML z9x_surface2). |
 | `ACCENT_1X` | #FF8AB4F8 | 1.x: the light blue accent (XML z9x_accent): section headers of the X50 menu. |
 | `TEXT_HIGHLIGHT` | #662A5CC4 | Selected text in Home's text fields (XML z9x_text_highlight). |
-| `BANNER_END_1X` | #FF1B2A4A | 1.x: the end of the banner gradient Home draws for an app without one (XML z9x_banner_end). |
 | `SHEET_1X` | #F2101418 | 1.x: the X50 menu sheet and its cards over the picture. |
 | `VALUE_1X` | #FFC9D3DA | 1.x: a row value of the X50 menu. |
 | `HAL_WARN_1X` | #FFFFB74D | 1.x: the amber line of the X50 menu when the projector service does not answer. |

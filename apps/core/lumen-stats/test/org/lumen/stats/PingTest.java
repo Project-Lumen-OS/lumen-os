@@ -234,7 +234,7 @@ public final class PingTest {
         eq("event ping gated", true, sc.contains("Ping.eventAllowed(Ping.configured(), on, NoContact.on(c), event)"));
         eq("each address gated", true, sc.contains("Post.first(Ping.URLS, body, TIMEOUT_MS, false, url -> enabled.getAsBoolean() && NoContact.allows(c, url))"));
         eq("unit, not serial", true, sc.contains("Device.unit()") && !sc.contains("Device.serial()"));
-        eq("lumen-stats depends on lumen-privacy", true, read(g.resolve("apps/core/lumen-stats/module.conf")).contains(" lumen-privacy"));
+        eq("lumen-stats depends on lumen-privacy", true, read(g.resolve("apps/core/lumen-stats/module.conf")).contains("\ndepends=lumen-privacy\n"));
         for (String rcp : new String[] {"apps/updater/app.modules", "devices/g0058/app/LumenProjector.layers",
                 "vendors/xgimi/platforms/mt9681/app/LumenProjector.layers"}) {
             eq(rcp + " names lumen-stats", true, read(g.resolve(rcp)).contains("\nmodule    lumen-stats\n"));

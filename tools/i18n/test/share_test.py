@@ -54,7 +54,6 @@ def tree():
 
 
 def run(root, *args):
-    subprocess.run(["git", "add", "-A"], cwd=root, check=True, capture_output=True)
     p = subprocess.run([sys.executable, "-B", SHARE] + list(args), cwd=root, capture_output=True, text=True,
                        env=dict(os.environ, SHARE_ROOT=root))
     return p.returncode, p.stdout + p.stderr
@@ -68,7 +67,6 @@ def ok(name, cond, out=""):
 
 
 root = tree()
-subprocess.run(["git", "init", "-q"], cwd=root, check=True)
 rc, out = run(root, "check")
 ok("a text defined in five apps is red", rc == 1 and "'Off' is defined 5 times" in out, out)
 rc, out = run(root, "apply")
