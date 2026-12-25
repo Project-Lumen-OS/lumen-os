@@ -11,7 +11,7 @@ every repository, in one directory, `{keys}` in the descriptors. No program here
 | update packages, their payload, manifests and checks | `release/ota/` without `image/`, `licences.py` and `check_publish.py` |
 | the kit, the names, the channels, the publication, what stays online | `tools/release/` |
 | the catalog of the installer | `tools/devices/installer_catalog.py`, `installer_msgs_lang.py`. They need a table of the separate Lumen Installer that is not here |
-| what these need beside it | `tools/lumen/apkinfo.py`, `nogms_remove.txt`, `tools/erofs_kcheck.py`, `tools/devices/image_plan.py` |
+| what these need beside it | `tools/lumen/apkinfo.py`, `nogms_remove.txt`, `tools/devices/image_plan.py` |
 
 The build orders the signatures and puts the signed files into an image: `./gradlew signOrder` and `./gradlew image -PsignedFiles=<directory>`, see
 [image-plan](../../image-plan/README.md#signed-files). It reads which files need which key out of the finished tree.

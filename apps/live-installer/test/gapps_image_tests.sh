@@ -8,7 +8,7 @@
 #   1. Cli gapps builds the image (every file checked against the allow-list);
 #   2. fsck.erofs checks it and unpacks it; every unpacked file equals the zip member, nothing else is in it;
 #   3. dump.erofs: root, every directory, every file, MANIFEST: uid 0, gid 0, mode 0755 / 0644, an xattr (the label);
-#      tools/erofs_kcheck.py (the Z9X kernel's inline rule) finds nothing;
+#      erofs_kcheck.py (the Z9X kernel's inline rule) finds nothing;
 #   4. the image's lumen_gapps_addon.sh 'check' on the unpacked image says "ok: N files of NAME (erofs)" and a boot run sets
 #      sys.lumen.gapps_addon=ok, sys.lumen.gapps_addon.fs=erofs and the shared signal sys.lumen.gapps=mounted:6, mounted with
 #      context=system_file.
@@ -84,7 +84,7 @@ image() {
     [ "${mode#0}" = "${want#0}" ] || fail "$p: mode '$mode', want $want"
     printf '%s\n' "$info" | grep -qE "Xattr size: [1-9]" || fail "$p: no xattr (SELinux label)"
   done
-  python3 "$GSI/tools/erofs_kcheck.py" "$img" > "$W/kcheck.out" 2>&1 || fail "erofs_kcheck: $(tail -n 3 "$W/kcheck.out")"
+  python3 "$HERE/erofs_kcheck.py" "$img" > "$W/kcheck.out" 2>&1 || fail "erofs_kcheck: $(tail -n 3 "$W/kcheck.out")"
   # 4. the image's own script on the unpacked image
   root "$allow" "$img"
   out=$(zg check 2>&1)

@@ -89,7 +89,7 @@ holds each to its value instead: they only set how many cores compile apps.
   to be gone (`gone-ok`). The four APEXes with a platform APK keep the base build's module keys (as RS 20, RS30, HB,
   Play 6); beta29's containers were on the model's APEX certificates, so the `apex-certs` rule of `verify.tsv` went.
 - The boot animation is the shared zip over LineageOS's (beta29: over the 1.0.9 member; the frame check against the base
-  no longer applies, `bootanim_check.py` proves the zip itself).
+  no longer applies, the suite `brand-brand` proves the zip itself).
 
 ## TITAN and the other models
 

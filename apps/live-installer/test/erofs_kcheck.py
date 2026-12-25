@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""erofs_kcheck.py: check an erofs system image against the inline-data rule of the Z9X kernel.
+"""erofs_kcheck.py: check an erofs image that the installer writes against the inline-data rule of the Z9X kernel. The build asks the
+same of the images that it packs (PaxReaderImage.kt of image-plan).
 
     erofs_kcheck.py IMAGE [--max-report N]
 
@@ -23,7 +24,7 @@ import struct
 import sys
 
 EROFS_MAGIC = 0xE0F5E1E2
-FLAT_PLAIN, COMPRESSED_FULL, FLAT_INLINE, COMPRESSED_COMPACT, CHUNK_BASED = range(5)
+FLAT_PLAIN, FLAT_INLINE = 0, 2
 S_IFMT, S_IFDIR, S_IFLNK = 0o170000, 0o040000, 0o120000
 
 

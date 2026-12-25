@@ -5,7 +5,7 @@
   - the mark's facets equal the approved SVG of the board (D_Mark, column 2A) to 0.06 units
   - every contour that relies on the non-zero union is clockwise
   - the committed drawables are exactly what gen_drawables.py writes now, and parse as XML
-  - platform/image/bootanimation.zip passes gen_bootanim.py --check, hands part0 over to part1 without
+  - platform/image/bootanimation.zip passes the check of frames.py, hands part0 over to part1 without
     a step and keeps its still pixels still during the loop
   - its sound part0/audio.wav is Stored, PCM 16 bit 48 kHz stereo, 2.0 to 3.5 s, and the checker refuses a compressed, mono,
     44.1 kHz or too long one
@@ -15,14 +15,16 @@ import math
 import os
 import sys
 import unittest
-import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # tools/brand, the tools under test
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.join(HERE, "boot_animation")]
 sys.dont_write_bytecode = True
 import lumen_brand as B  # noqa: E402
 import gen_drawables  # noqa: E402
-import gen_bootanim  # noqa: E402
+import frames  # noqa: E402
+
+# the sound that the projector app plays when it wakes
+WAKE = os.path.join(frames.GSI, "apps", "core", "lumen-audio", "assets", "lumen_audio", "poweron.wav")
 
 # D_Mark.dc.html, column 2A: (M point, L point, arc end point, L point) of each facet
 BOARD = [
@@ -81,9 +83,9 @@ class DrawablesTest(unittest.TestCase):
 
 class BootAnimationTest(unittest.TestCase):
     def test_zip(self):
-        info = gen_bootanim.check_zip(gen_bootanim.OUT_DEFAULT, verbose=False)
-        self.assertEqual((info["w"], info["h"]), (gen_bootanim.BOX_W, gen_bootanim.BOX_H))
-        self.assertEqual(info["frames"], gen_bootanim.INTRO_FRAMES + gen_bootanim.LOOP_FRAMES)
+        info = frames.check_zip(frames.SHIPPED, verbose=False)
+        self.assertEqual((info["w"], info["h"]), (frames.BOX_W, frames.BOX_H))
+        self.assertEqual(info["frames"], frames.INTRO_FRAMES + frames.LOOP_FRAMES)
 
     def test_static_pixels_do_not_shimmer(self):
         # one palette per part: the decoded hand-over is exact and the still wordmark does not
@@ -92,13 +94,13 @@ class BootAnimationTest(unittest.TestCase):
         import zipfile
         import numpy as np
         from PIL import Image
-        with zipfile.ZipFile(gen_bootanim.OUT_DEFAULT) as z:
+        with zipfile.ZipFile(frames.SHIPPED) as z:
             def px(n):
                 return np.asarray(Image.open(io.BytesIO(z.read(n))).convert("RGB"))
-            last = px("part0/%03d.png" % (gen_bootanim.INTRO_FRAMES - 1))
-            loop = [px("part1/%03d.png" % i) for i in range(gen_bootanim.LOOP_FRAMES)]
+            last = px("part0/%03d.png" % (frames.INTRO_FRAMES - 1))
+            loop = [px("part1/%03d.png" % i) for i in range(frames.LOOP_FRAMES)]
         self.assertTrue((last == loop[0]).all())
-        below = int(gen_bootanim.Scene().cy + gen_bootanim.MARK_PX) + 2     # rows under the mark
+        below = int(frames.Scene().cy + frames.MARK_PX) + 2     # rows under the mark
         for i, f in enumerate(loop[1:], 1):
             self.assertTrue((f[below:] == loop[0][below:]).all(), "part1/%03d.png" % i)
 
@@ -106,21 +108,21 @@ class BootAnimationTest(unittest.TestCase):
 class BootSoundTest(unittest.TestCase):
     def test_entry_stored_format_length(self):
         import zipfile
-        with zipfile.ZipFile(gen_bootanim.OUT_DEFAULT) as z:
-            info = z.getinfo(gen_bootanim.AUDIO_ENTRY)
-            data = z.read(gen_bootanim.AUDIO_ENTRY)
+        with zipfile.ZipFile(frames.SHIPPED) as z:
+            info = z.getinfo(frames.AUDIO_ENTRY)
+            data = z.read(frames.AUDIO_ENTRY)
             names = z.namelist()
         self.assertEqual(info.compress_type, zipfile.ZIP_STORED)
         self.assertEqual(info.compress_size, info.file_size)
-        self.assertEqual(names.index(gen_bootanim.AUDIO_ENTRY), gen_bootanim.INTRO_FRAMES + 1)   # after part0's frames
-        w = gen_bootanim.wav_info(data)
+        self.assertEqual(names.index(frames.AUDIO_ENTRY), frames.INTRO_FRAMES + 1)   # after part0's frames
+        w = frames.wav_info(data)
         self.assertEqual((w["tag"], w["bits"], w["rate"], w["channels"]), (1, 16, 48000, 2))
         self.assertAlmostEqual(w["seconds"], 3.0, places=3)
 
     def test_level_and_edges(self):
         # -18 LUFS master, peak at most -6 dBFS, the first and last sample exactly zero (no click)
         import array
-        with open(gen_bootanim.AUDIO, "rb") as f:
+        with open(WAKE, "rb") as f:
             data = f.read()
         pcm = array.array("h", data[data.index(b"data") + 8:])
         peak = max(abs(v) for v in pcm) / 32768.0
@@ -131,7 +133,7 @@ class BootSoundTest(unittest.TestCase):
         import struct
         import tempfile
         import zipfile
-        with open(gen_bootanim.AUDIO, "rb") as f:
+        with open(WAKE, "rb") as f:
             good = f.read()
 
         def wav(ch=2, rate=48000, bits=16, seconds=3.0):
@@ -143,25 +145,25 @@ class BootSoundTest(unittest.TestCase):
         cases = {"mono": (wav(ch=1), zipfile.ZIP_STORED), "44.1 kHz": (wav(rate=44100), zipfile.ZIP_STORED),
                  "too long": (wav(seconds=4.0), zipfile.ZIP_STORED), "compressed": (good, zipfile.ZIP_DEFLATED)}
         import copy
-        with zipfile.ZipFile(gen_bootanim.OUT_DEFAULT) as src:
+        with zipfile.ZipFile(frames.SHIPPED) as src:
             entries = [(i, src.read(i.filename)) for i in src.infolist()]
         with tempfile.TemporaryDirectory() as d:
             for name, (data, method) in cases.items():
                 p = os.path.join(d, "x.zip")
                 with zipfile.ZipFile(p, "w", compression=zipfile.ZIP_STORED) as z:
                     for i, b in entries:        # writestr moves a ZipInfo's offset: write copies
-                        if i.filename == gen_bootanim.AUDIO_ENTRY:
+                        if i.filename == frames.AUDIO_ENTRY:
                             z.writestr(zipfile.ZipInfo(i.filename, i.date_time), data, compress_type=method)
                         else:
                             z.writestr(copy.copy(i), b)
                 with self.assertRaises(SystemExit, msg=name):
-                    gen_bootanim.check_zip(p, verbose=False)
+                    frames.check_zip(p, verbose=False)
             # the way of the cases themselves is right: with a good sound the same steps give a zip that passes
             p = os.path.join(d, "good.zip")
             with zipfile.ZipFile(p, "w", compression=zipfile.ZIP_STORED) as z:
                 for i, b in entries:
-                    z.writestr(copy.copy(i), good if i.filename == gen_bootanim.AUDIO_ENTRY else b)
-            gen_bootanim.check_zip(p, verbose=False)
+                    z.writestr(copy.copy(i), good if i.filename == frames.AUDIO_ENTRY else b)
+            frames.check_zip(p, verbose=False)
 
 
 if __name__ == "__main__":

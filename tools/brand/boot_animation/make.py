@@ -16,7 +16,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import numpy as np
 from PIL import Image
-import gen_bootanim as G
+import frames as G
 import lumen_brand as B
 
 RATE, SECONDS = 48000, 3.0
@@ -167,9 +167,9 @@ def main(out):
     second = [("part1/%03d.png" % i, G.png_bytes(im, pal_loop)) for i, im in enumerate(loop)]
     desc = "%d %d %d\nc 1 0 part0 #0A0908\nf 0 0 part1 %d #0A0908\n" % (G.BOX_W, G.BOX_H, G.FPS, G.FADE_FRAMES)
     with tempfile.TemporaryDirectory() as scratch:
-        G.AUDIO = os.path.join(scratch, "audio.wav")
-        sound(G.AUDIO)
-        with open(G.AUDIO, "rb") as f:
+        wav = os.path.join(scratch, "audio.wav")
+        sound(wav)
+        with open(wav, "rb") as f:
             audio = f.read()
         with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED) as z:
             for name, data in [("desc.txt", desc.encode())] + first + [("part0/audio.wav", audio)] + second:
